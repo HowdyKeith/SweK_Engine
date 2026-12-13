@@ -152,6 +152,11 @@ export function formatReport(r) {
         for (const kind of Object.keys(res.variants)) for (const stim of L.STIMULI) { const x = res.variants[kind][stim]; out.push(`${TAG} ${label} ${kind} ${stim}: ${x.spikes} spikes, first frame ${x.firstFrame === null ? "none" : x.firstFrame} (ball ${deg1(x.firstTheta)} degrees), N_act peak ${x.nActMax}`); }
     }
     for (const row of mitsubaForecastRows(r)) out.push(`${TAG} forecast ${row.id}: ${L.verdictOf(row)} -- ${row.text}`);
+    if (r.controls) {
+        const c = r.controls, ids = Object.keys(c.nActDiff);
+        out.push(`${TAG} added after the read: the frames at which N_act differs between the key's values and Mitsuba's: ${ids.map((id) => `${id.replace("-", " ")} ${c.nActDiff[id].length ? c.nActDiff[id].join(" ") : "none"}`).join("; ")}`);
+        for (const kind of Object.keys(c.windows)) { const w = c.windows[kind]; out.push(`${TAG} added after the read: ${kind} loom, N_act at frames ${w.from} to ${w.to}: key ${w.key.join(" ")}; mitsuba ${w.mitsuba.join(" ")}; Mitsuba's dark flux over the key's ${w.fluxRatio.map((x) => (x === null ? "-" : x.toFixed(4))).join(" ")}`); }
+    }
     return out;
 }
 
@@ -166,8 +171,32 @@ export function readFlights(file, { speed = B.STIM.speed, eye = F.makeEye(), uni
     const kv = keyVals || { loom: L.keyValues(eye, geo.loom, { pano: MITSUBA_FLIGHT.panoWidth }), pass: L.keyValues(eye, geo.pass, { pano: MITSUBA_FLIGHT.panoWidth }) };
     const mv = { loom: fev.values.slice(0, nL), pass: fev.values.slice(nL) }, maps = Object.fromEntries(["mosaic", "smooth"].map((k) => [k, B.makeFrameMap(eye, k)]));
     const ag = agreement({ mitsuba: fev.values, key: [...kv.loom, ...kv.pass], rows, eye });
-    const key = L.runExperiment({ eye, units, values: kv, variants: ["mosaic", "smooth"], speed, maps }), mitsuba = L.runExperiment({ eye, units, values: mv, variants: ["mosaic", "smooth"], speed, maps });
-    return { agreement: ag, key, mitsuba, seconds: fev.header.seconds === undefined ? null : fev.header.seconds, bytes, frames: rows.length, units: units.length, mitsubaVersion: fev.header.mitsuba, header: fev.header };
+    const key = L.runExperiment({ eye, units, values: kv, variants: ["mosaic", "smooth"], speed, maps, keepSeries: true }), mitsuba = L.runExperiment({ eye, units, values: mv, variants: ["mosaic", "smooth"], speed, maps, keepSeries: true });
+    const controls = controlsOf({ key, mitsuba, keyValues: kv, mitsubaValues: mv });
+    return { agreement: ag, key, mitsuba, controls, seconds: fev.header.seconds === undefined ? null : fev.header.seconds, bytes, frames: rows.length, units: units.length, mitsubaVersion: fev.header.mitsuba, header: fev.header };
+}
+
+// ---- ADDED AFTER THE READ (register 12.2): why Mitsuba and the key differ by one frame in the mosaic loom (M7, M9 missed) ---------------------------------------------------------------------------------
+
+/** The frames at which two N_act series differ (the series are arrays of whole numbers, one a frame). */
+export function nActDiffFrames(a, b) { const out = [], n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) out.push(i); return out; }
+/** The luminance the cells lose to the ball: the sum over cells of (sky - value). */
+export const darkFlux = (v, sky = V.lumaOf(...V.FIELD.sky.map((x) => x / 255))) => { let s = 0; for (let k = 0; k < v.length; k++) s += sky - v[k]; return s; };
+/**
+ * What the one-frame difference is made of, from the two runs (made with keepSeries) and the two sets of eye values: where the model's active-unit count N_act differs between the key's values and Mitsuba's, in every variant and flight;
+ * and, around the loom's first spike (from 4 frames before the earlier of the two first spikes to 4 after the later), the two N_act series and Mitsuba's dark flux over the key's, per frame. Pure.
+ */
+export function controlsOf({ key, mitsuba, keyValues, mitsubaValues, sky = V.lumaOf(...V.FIELD.sky.map((x) => x / 255)), before = 4, after = 4 }) {
+    const nActDiff = {}, windows = {};
+    for (const kind of Object.keys(key.variants)) for (const stim of L.STIMULI) { const id = `${kind}-${stim}`; if (key.series[id] && mitsuba.series[id]) nActDiff[id] = nActDiffFrames(Array.from(key.series[id]), Array.from(mitsuba.series[id])); }
+    for (const kind of Object.keys(key.variants)) {
+        const fk = key.variants[kind].loom.firstFrame, fm = mitsuba.variants[kind] ? mitsuba.variants[kind].loom.firstFrame : null, have = [fk, fm].filter((x) => x !== null && x !== undefined);
+        if (!have.length || !key.series[`${kind}-loom`] || !mitsuba.series[`${kind}-loom`]) continue;
+        const a = Math.max(0, Math.min(...have) - before), b = Math.min(key.series[`${kind}-loom`].length - 1, Math.max(...have) + after), frames = [];
+        for (let f = a; f <= b; f++) frames.push(f);
+        windows[kind] = { from: a, to: b, key: frames.map((f) => key.series[`${kind}-loom`][f]), mitsuba: frames.map((f) => mitsuba.series[`${kind}-loom`][f]), fluxRatio: frames.map((f) => { const d = darkFlux(keyValues.loom[f], sky); return d > 0 ? darkFlux(mitsubaValues.loom[f], sky) / d : null; }) };
+    }
+    return { nActDiff, windows };
 }
 
 // ---- the command ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -197,7 +226,7 @@ if (isMain) {
         for (const l of formatReport(r)) console.log(l);
         if (v["--out"]) {
             fs.mkdirSync(v["--out"], { recursive: true });
-            fs.writeFileSync(path.join(v["--out"], "mitsuba-flight.json"), JSON.stringify({ agreement: r.agreement, key: { variants: r.key.variants, baseline: r.key.baseline }, mitsuba: { variants: r.mitsuba.variants, baseline: r.mitsuba.baseline }, forecasts: mitsubaForecastRows(r).map((x) => ({ id: x.id, verdict: L.verdictOf(x), text: x.text })) }) + "\n");
+            fs.writeFileSync(path.join(v["--out"], "mitsuba-flight.json"), JSON.stringify({ agreement: r.agreement, key: { variants: r.key.variants, baseline: r.key.baseline }, mitsuba: { variants: r.mitsuba.variants, baseline: r.mitsuba.baseline }, forecasts: mitsubaForecastRows(r).map((x) => ({ id: x.id, verdict: L.verdictOf(x), text: x.text })), controls: r.controls }) + "\n");
             console.log(`${TAG} wrote mitsuba-flight.json into ${v["--out"]}`);
         }
     }
