@@ -719,3 +719,34 @@ The paper's square at the same r/v: both 50 spikes first frame 91 (57.3 degrees)
 7. **Cost** (X1): 94.9 s for 72 cell-variant-flight readings, the panoramas and the eight eye gathers per frame.
 
 **Not shown.** Why the mosaic's spike count is not monotone in the pitch; whether red's ON only is silent because the model's ON pathway cannot be driven by a small bright crescent or because it cannot be driven at all in this lattice (the dark square's ON only is silent for the opposite reason: there is nothing brighter), and how much of the red ball is brighter than the sky; the real map's cells (not used); a spectrum; the acceptance width; a different speed. Two of these are answered by controls added after this read, below.
+
+
+### 13.2 ADDED AFTER THE READ: what the two misses are, as far as it can be said (written after 13.1 was read; explanations sought, not forecasts, PRINTED by the command and the gate and never graded)
+
+Three controls, all in `tools/ship/flyEyeOptics.mjs` (`brightSquareControl`, `ballVsSky`, `latticeJitter`, run by `runControls` after the grid), each with rows in the gate's section 5b against the model or the panorama by hand, and their numbers on the registered flight pinned in its section 8. The first two I first ran as a scratch script, before the tool had the code, and saw: the tool's numbers are the scratch's (the gate pins them).
+
+**1. Can the ON pathway fire the Giant Fiber at all in this lattice? Yes.** The paper's square REVERSED (bright on a dark ground) at the same r/v: "both" 50 spikes first frame 91, **ON only 50 spikes first frame 91, OFF only 0**. The dark square gave OFF only 50 / 91 and ON only 0 (13.1). The model is symmetric for the squares, and an ON-only silence is therefore not a dead pathway: it says what the stimulus offers it.
+
+**2. How much of the red ball is brighter than the sky? Little, and less as the ball grows.** One ray a pixel, the pixels of the ball's disc, brighter / darker than the sky's value in that channel (frames 106, 134, 149, 153, 155; the ball 9.9, 19.4, 39.7, 55.6 and 69.9 degrees across):
+
+| ball | luma, green, blue | red |
+|---|---|---|
+| 9.9 degrees | 0 / 156 | 55 / 101 (26 percent brighter) |
+| 19.4 | 0 / 594 | 118 / 476 (20 percent) |
+| 39.7 | 0 / 2522 | 228 / 2294 (9.0 percent) |
+| 55.6 | 0 / 4954 | 220 / 4734 (4.4 percent) |
+| 69.9 | 0 / 7900 | 153 / 7747 (1.9 percent) |
+
+The green, blue and luma ball is darker than the sky at every pixel. The red ball is brighter on a lit crescent only, and the first spike is at frames 149 to 152 (39.7 to 50.5 degrees), where that crescent is 9 percent of the disc or less. **O4's premise, "a ball with both polarities", was true of the small ball and mostly false of the ball the Giant Fiber fires on, and I could have worked the fraction out before I registered the forecast at even odds**; I wrote the range of the ball's red (0.25 to 1.0 around the sky's 0.549) and not the share of the disc that is above it. With the control (1) this is the explanation, as far as a control can give one: red's ON only is silent because the red ball offers the ON pathway a thin crescent while it offers the OFF pathway nearly the whole disc, not because the ON pathway cannot be driven. **It is an explanation, not a test**: a looming BRIGHT ball on a dark sky, which is the test of ON only for a ball, is NOT built here (only the square).
+
+**3. Is the mosaic's non-monotone spike count a law of the pitch or of the lattice's position? Of the pitch.** The luma LOOM at three pitches with the eye's axis moved by -1, -0.5, 0, +0.5 and +1 degrees of azimuth (the ball stays at the stimulus's azimuth, so it is off the frame's centre by that much; the moved axis is a change of the lattice's position AND of where the ball falls in the frame, and the two cannot be told apart here). Mosaic spikes / first frame, then smooth:
+
+| pitch | mosaic, axis -1 / -0.5 / 0 / +0.5 / +1 | smooth, the same |
+|---|---|---|
+| 4.15 | 65/151, 65/151, 70/152, 70/152, 60/152 | 85/149, 90/150, 90/150, 90/150, 85/150 |
+| 5 | 85/151, 85/151, 90/152, 90/152, 90/152 | 85/149, 90/150, 90/150, 90/150, 85/150 |
+| 6.5 | 70/151, 70/151, 65/151, 65/151, 65/151 | 85/149, 90/150, 90/150, 85/150, 85/150 |
+
+Within a pitch the mosaic's count moves by 5 to 10 under a one degree move of the axis; between pitches it moves by more, and in the same order as 13.1: 4.15 at 60 to 70, 5 at 85 to 90, 6.5 at 65 to 70. **The 5 degree eye gives the mosaic more spikes than the 4.15 and the 6.5 degree eyes at every position tried**, so the pattern of 13.1 (90, 70, 90, 65, 65) is a property of the lattices and not of where one of them was put. **Why a 5 degree lattice should beat its neighbours I have not found**; the control only rules out position noise at the one degree scale. What it also says: the first-spike frame is 151 or 152 (mosaic) and 149 or 150 (smooth) at all fifteen positions, so **the first frame is stable to one frame under the lattice's position**, and the smooth 149 that made blue's first spike "earliest" in 13.1 (39.7 degrees) is also luma's at the axis -1 degree: **blue's one-frame earlier first spike is inside the lattice-position spread and is not a colour finding.** C2's "within 1 frame" is at the noise floor of this measurement, so C2 held on a margin that means nothing beyond "no more than the lattice's own spread". The same goes for P6: the mosaic-smooth gap is 1 or 2 frames at every pitch and position (1 at pitches 3 and 8 in 13.1), so the registered strict inequality asked for a difference smaller than the spread; it **cannot be tested at a resolution of one frame**, and it is missed as registered.
+
+**Where stage 5 stands after the controls.** The verdict (LOOM fires, RECEDE and PASS silent) holds from a 3 to an 8 degree pitch, in luminance, green, blue and red, with both pathways and with OFF alone; the first-spike frame is stable to the pitch, the colour channel, the pathway and a degree of lattice position, to within one or two frames (about 4 to 8 degrees of ball size). The dark ball is carried by the OFF pathway alone, and so is the red ball, which is mostly dark against the sky at the sizes that matter. What the pitch DOES change is the mosaic's spike count, not smoothly, and I do not know why. **Not done:** a bright looming ball (the ON test for a ball), the real map's cells, a spectrum, the acceptance width, a different speed, a real fly's temporal filter at the eye.

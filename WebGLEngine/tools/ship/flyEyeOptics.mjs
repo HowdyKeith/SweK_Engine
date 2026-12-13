@@ -9,7 +9,7 @@
 //   the CHANNEL        green (G only), blue (B only) and red (R only) of the DISPLAY's primaries, at pitch 5. NOT photoreceptors: the engine has no spectrum and no ultraviolet; the point is to vary the sign and size of the ball's contrast
 //   the POLARITY       the model's layer 1 taken apart: "off" (the darkening pathway only) and "on" (the brightening one only), for luminance and for red, at pitch 5; and the paper's square beside them
 // The model's own layer 1 is already a T4/T5 motion detector, so NO motion channel is added at the eye (it would filter twice). The real map's cells are not used: this command has no --eyemap, and the generic eye holds none of Zhao's values.
-// It prints, per run, the Giant Fiber's spikes and the first spike's frame, then the verdict of every forecast of section 13, freshly computed (HELD or MISSED), and writes AGGREGATES ONLY (no picture, no per-frame series).
+// It prints, per run, the Giant Fiber's spikes and the first spike's frame, then the verdict of every forecast of section 13, freshly computed (HELD or MISSED), then the controls added after the read (register 13.2: the paper's square reversed, the ball against the sky per channel, the lattice jitter; printed, never graded), and writes AGGREGATES ONLY (no picture, no per-frame series).
 // Exit status: 0 it ran, 2 a refusal (a bad option).
 "use strict";
 import fs from "node:fs";
@@ -146,6 +146,54 @@ export function runRegistered({ speed = OPTICS_DEFAULTS.speed, pano = OPTICS_DEF
     return r;
 }
 
+// ---- ADDED AFTER THE READ (register 13.2): what the two misses are, as far as it can be said ------------------------------------------------------------------------------
+// P6 missed on a tie and O4 missed on red's ON only being silent. Not forecasts: three controls, PRINTED and never graded.
+//   the bright square   the paper's square REVERSED (bright on a dark ground) through the same units, "both", OFF only and ON only: can the ON pathway fire the Giant Fiber at all in this lattice? (the dark square cannot say: it has nothing brighter)
+//   the ball and the sky  per channel, how many pixels of the ball's disc are brighter than the sky and how many darker, at five sizes of the ball (the red ball was forecast to have "both polarities"; how much of it is brighter?)
+//   the lattice jitter  the mosaic's spike count was 90, 70, 90, 65, 65 across the pitches: is that a law of the pitch or the lattice's position? The luma LOOM again, at three pitches, the eye's axis moved in azimuth by -1 to +1 degree (the ball stays where it is)
+export const JITTER = Object.freeze({ pitches: Object.freeze([4.15, 5, 6.5]), offsetsDeg: Object.freeze([-1, -0.5, 0, 0.5, 1]) });
+export const BALL_THETAS = Object.freeze([10, 20, 40, 60, 80]);
+
+/** The paper's square reversed (bright on a dark ground) at the same r/v, through the units at each polarity: { both, off, on }. */
+export function brightSquareControl({ speed = OPTICS_DEFAULTS.speed, units = loadUnits("R") } = {}) {
+    const sq = M.loomingSquare({ rv: B.STIM.r / speed, dark: false });
+    return Object.fromEntries(POLARITIES.map((p) => [p, runFlight(sq.frames, sq.theta, units, p)]));
+}
+
+/**
+ * The ball against the sky, per channel: for the last LOOM frame whose ball is no larger than each of `thetas` (degrees), the panorama at ONE ray a pixel (ss 1: no mixed pixel), the pixels that differ from the sky's value in that channel
+ * (the ball's) and how many of them are brighter and how many darker. Returns [{ theta, frame, red: { ball, brighter, darker }, green, blue, luma }].
+ */
+export function ballVsSky({ speed = OPTICS_DEFAULTS.speed, pano = OPTICS_DEFAULTS.pano, thetas = BALL_THETAS } = {}) {
+    const rows = B.stimulus("loom", { speed }), P0 = V.makePose(), sky = { red: V.FIELD.sky[0] / 255, green: V.FIELD.sky[1] / 255, blue: V.FIELD.sky[2] / 255, luma: V.lumaOf(V.FIELD.sky[0] / 255, V.FIELD.sky[1] / 255, V.FIELD.sky[2] / 255) };
+    return thetas.map((target) => {
+        let k = 0; for (let i = 0; i < rows.length; i++) if (rows[i].theta <= target) k = i;
+        const pp = panoramasFromScene(B.sceneOf(P0, rows[k]), P0, { width: pano, height: pano / 2, ss: 1 }), o = { theta: rows[k].theta, frame: k };
+        for (const ch of CHANNELS) { let ball = 0, brighter = 0, darker = 0; for (const v of pp[ch].data) { const d = v - sky[ch]; if (Math.abs(d) > 1e-9) { ball++; if (d > 0) brighter++; else darker++; } } o[ch] = { ball, brighter, darker }; }
+        return o;
+    });
+}
+
+/**
+ * The luma LOOM at each of `pitches`, the eye's axis moved by each of `offsets` degrees in azimuth (the ball stays at the stimulus's azimuth, so it is that far from the frame's centre), mosaic and smooth, polarity "both".
+ * Returns [{ pitch, offsetDeg, nCells, mosaic, smooth }] (pitch-major, offset-minor), each reading B.readRun's.
+ */
+export function latticeJitter({ speed = OPTICS_DEFAULTS.speed, pano = OPTICS_DEFAULTS.pano, units = loadUnits("R"), pitches = JITTER.pitches, offsets = JITTER.offsetsDeg } = {}) {
+    const rows = B.stimulus("loom", { speed }), theta = rows.map((r) => r.theta), P0 = V.makePose(), combos = [];
+    for (const pitch of pitches) for (const off of offsets) combos.push({ pitch, off, eye: F.makeEye({ pitchDeg: pitch, axisAzDeg: B.STIM.az + off }), values: [] });
+    for (const row of rows) { const lum = panoramasFromScene(B.sceneOf(P0, row), P0, { width: pano, height: pano / 2, ss: 2 }).luma; for (const c of combos) c.values.push(F.eyeView(lum, c.eye)); }
+    return combos.map((c) => {
+        const o = { pitch: c.pitch, offsetDeg: c.off, nCells: c.eye.n };
+        for (const kind of VARIANTS) { const map = B.makeFrameMap(c.eye, kind); o[kind] = runFlight(c.values.map((v) => B.eyeFrame(map, v)), theta, units, "both"); }
+        return o;
+    });
+}
+
+/** The three controls of register 13.2: { brightSquare, ballVsSky, jitter }. */
+export function runControls({ speed = OPTICS_DEFAULTS.speed, pano = OPTICS_DEFAULTS.pano, units = loadUnits("R"), pitches = JITTER.pitches, offsets = JITTER.offsetsDeg, thetas = BALL_THETAS } = {}) {
+    return { brightSquare: brightSquareControl({ speed, units }), ballVsSky: ballVsSky({ speed, pano, thetas }), jitter: latticeJitter({ speed, pano, units, pitches, offsets }) };
+}
+
 // ---- the forecasts of register section 13, as code ---------------------------------------------------------------------------------------------------------------
 
 const deg1 = (x) => (x === null || x === undefined ? "none" : x.toFixed(1));
@@ -213,12 +261,24 @@ export function formatReport(r) {
     for (const c of r.cells) for (const k of VARIANTS) { const v = c.variants[k]; L.push(`${TAG} ${c.channel} pitch ${c.pitch} (${c.nCells} cells) ${c.polarity} ${k}: LOOM ${readText(v.loom)}, RECEDE ${v.recede.spikes} spikes, PASS ${v.pass.spikes} spikes, N_act peak ${v.loom.nActMax}`); }
     for (const p of POLARITIES) if (r.square[p]) L.push(`${TAG} the paper's square, ${p}: ${readText(r.square[p])}, N_act peak ${r.square[p].nActMax}`);
     for (const row of forecastRows(r)) L.push(`${TAG} forecast ${row.id}: ${verdictOf(row)} -- ${row.text}`);
+    if (r.controls) L.push(...controlLines(r.controls));
+    return L;
+}
+
+/** The controls of register 13.2 as lines (none of them a forecast, none graded). */
+export function controlLines(c) {
+    const L = [], b = c.brightSquare;
+    L.push(`${TAG} control, the paper's square reversed (bright on a dark ground): both ${readText(b.both)}, OFF only ${readText(b.off)}, ON only ${readText(b.on)}`);
+    for (const x of c.ballVsSky) L.push(`${TAG} control, the ball against the sky at ${x.theta.toFixed(1)} degrees (frame ${x.frame}), pixels brighter / darker than the sky: ${CHANNELS.map((ch) => `${ch} ${x[ch].brighter} / ${x[ch].darker}`).join(", ")}`);
+    for (const x of c.jitter) L.push(`${TAG} control, lattice jitter, luma pitch ${x.pitch} (${x.nCells} cells), the axis ${x.offsetDeg > 0 ? "+" : ""}${x.offsetDeg} degrees: mosaic LOOM ${readText(x.mosaic)}, smooth LOOM ${readText(x.smooth)}`);
     return L;
 }
 
 /** The result as a json document: scalars only. */
 export function resultJson(r, opts) {
-    return { name: opts.name, eye: "generic", speed: r.speed, units: r.units, eyes: r.eyes, seconds: r.seconds, cells: r.cells, square: r.square, forecasts: forecastRows(r).map((x) => ({ id: x.id, verdict: verdictOf(x), text: x.text })) };
+    const j = { name: opts.name, eye: "generic", speed: r.speed, units: r.units, eyes: r.eyes, seconds: r.seconds, cells: r.cells, square: r.square, forecasts: forecastRows(r).map((x) => ({ id: x.id, verdict: verdictOf(x), text: x.text })) };
+    if (r.controls) j.controls = r.controls;
+    return j;
 }
 
 // ---- the command ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -235,6 +295,7 @@ if (isMain) {
     const o = readOptions(cli.values);
     if (!o.ok) refuse(o.message);
     const opts = o.opts, r = runRegistered({ speed: opts.speed, pano: opts.pano });
+    r.controls = runControls({ speed: opts.speed, pano: opts.pano });
     fs.mkdirSync(opts.out, { recursive: true });
     fs.writeFileSync(path.join(opts.out, `${opts.name}-optics.json`), JSON.stringify(resultJson(r, opts)) + "\n");
     for (const l of formatReport(r)) console.log(l);
