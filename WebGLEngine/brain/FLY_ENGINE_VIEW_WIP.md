@@ -388,3 +388,37 @@ Keith: "after 1 and 2 is 3, and 4 and 5" -- item 2 of the five is "a command tha
 **Discipline for this item.** The gate's measured lines (the `----` lines, which carry every F number) are held back from my own reading until the gate and the command are committed: during development I read only PASS and FAIL rows. The forecasts are then read ONCE, from the committed gate's own run, and printed with HELD or MISSED on every run after.
 
 **The code, in this order, each gated and sabotage-swept:** (1) `tools/ship/flyEngineGpu.mjs`: the pure core (the flight's views and the ball guard, the picture scales, the per-frame comparison, the forecast rows, the report), the device core (`runGpuFlight(cubes, views, ...)`: one handle per kernel, built once), and the command. (2) `tools/ship/flyEngineGpu-selfcheck.mjs`: pure rows, the device core on synthetic cubes (a frame's GPU numbers follow THAT frame's cube; the build happens once, counted on a wrapped device; a changed uniform refused), then the command end to end through the browser. (3) a sabotage sweep, logged in the gate's header.
+
+### 10.1 RESULT, the first read (2026-12-13: the command and its gate were committed at `1e372afeb` with 136 rows, 27.4 s, then the gate's own run was read; every number is SwiftShader's, a CPU in disguise)
+
+One thing to say first: a smoke run of the command at a NON-registered configuration (p1, 2 frames, size 64) had printed the F7 line before the gate was committed, because I grepped its output for the word `error` (the gate's header says it). That line read frame 0 hardest of two, the opposite of F7. The registered configuration (4 frames, size 128) was not seen before the commit, but the F7 read below is the read of one who had a hint.
+
+| | registered | read | |
+|---|---|---|---|
+| **F1** tables kernel, p1 flight of 4 frames, size 128, every frame | median <= 0.001, p95 <= 0.02, max <= 0.2 | median 0.000, p95 0.000 in every frame; max **0.033, 0.046, 0.033, 0.033** | **HELD**, the max 4 to 6 times under its bound |
+| **F2** first kernel, same flight | p95 > 0.02 and max <= 1.0 in every frame | p95 **0.247, 0.243, 0.232, 0.265**; max **0.821, 0.816, 0.775, 0.730** | **HELD** (the numbers of 8.1 again) |
+| **F3** straight ahead | first kernel 0 pixels; tables within 1 of the CPU's | CPU 2536 pixels in every frame; first kernel **0, 0, 0, 0**; tables **2536 x 4** | **HELD** |
+| **F4** the error along the flight | tables' last-frame max <= 3 x max(frame 0, 0.02) | 0.033 against a bound of 0.100 | **HELD** (the error did not grow) |
+| **F5** the CPU numbers against the render command's json, size 64, 3 frames, p1 | equal to 1e-12 | the worst of 3 x 1514 values differs by **0** (bit-equal), the colour scale is the same, the CPU pictures are the same bytes (title aside) | **HELD** |
+| **F6** one frame, tables kernel, end to end, resident, size 256 | longer than the CPU path | **354 ms against 277 ms** (median of 3 frames of the noise cube; 9.4 read 399 against 282); on the flight itself at size 128, 365 against 294 | **HELD** |
+| **F7** the hardest frame for the first kernel | the last: its max error is the largest of the flight (55 percent sure) | max by frame 0.821, 0.816, 0.775, 0.730: the largest is **frame 0** | **MISSED**; the error FALLS along the flight |
+| **F8** the gate | <= 60 s | 27.4 s | **HELD** |
+
+Seven of eight held; F7, the one forecast I had given close to even odds, missed. What else the run read (printed, no forecast): the first kernel's median error on the engine's own pictures is 0.000 to 0.007 percent of full scale (the noise cube's 0.04 is the hard case: a smooth picture hides the trigonometry), counts equal in 1.1 percent of cells and up to 75 pixels apart for the first kernel, 98.7 percent and at most 1 for the tables kernel. Per frame on SwiftShader: the first kernel 293 to 342 ms against the CPU path's 249 to 298 (the ratio 1.00 to 1.21); the tables kernel 336 to 473 (frame 3's includes a 61 ms readback, the one slow readback of the run). The dispatch is the frame (290 to 411 ms): packing the luminance takes 1 to 7 ms, the write, the unpack and the readback about 0, because the dispatch is awaited. The pipeline builds once: 39 and 43 ms. **What the run says:** (a) the GPU gather tracks the CPU gather frame after frame on a flight the engine drew, with one pipeline built once, the tables kernel inside 0.05 percent of full scale everywhere; (b) the pictures say where the first kernel is wrong (below); (c) on a software device a frame costs the CPU path's time or more, so nothing here is evidence that the GPU gather wins, and the real GPU's numbers are the bench's R3 to R9, still with the rig.
+
+I looked at the pictures: a contact sheet of frames 0 and 3 (the CPU's, the first kernel's, the two difference pictures, the left eye's), sent with this note. The first kernel's difference is a ring on the ball's rim and the ground's checker edges; the tables kernel's is black but for one cell.
+
+### 10.2 ADDED AFTER THE READ: why F7 missed, as far as it can be said (the F7 forecast registered this reading of a miss: "a first frame that is hardest says the ground's checker edges, not the ball's, are what the cones meet")
+
+Two measurements added after the read, both printed by the gate now (rows 137 and 138 are its checks of the arithmetic): (1) the worst cells of each frame, from the json; (2) the Spearman rank correlation, per frame, between a cell's |GPU - CPU| and its LOCAL CONTRAST (the range of the CPU picture's values over the cell and its six neighbours), both eyes, 1514 cells.
+
+* **The first kernel's error sits where the picture has an edge: correlation 0.82, 0.81, 0.82, 0.82** in the four frames. **The tables kernel's does not: 0.03, 0.02, 0.04, 0.11.**
+* In every frame the first kernel's single worst cell is a LEFT-eye cell 143 to 171 degrees from the ball, on the ground's checker (0.821, 0.816, 0.775, 0.730). The ball's own rim cells (right eye, 15 to 37 degrees from the ball's centre; the ball's radius on the sky is 14.5, 18.2, 24.6, 38.7 degrees over the four frames) are in the top five of every frame at 0.80, 0.77, 0.65, 0.71: both edges matter, the ground's is slightly the larger in each frame. So the registered reading of a first-frame maximum (the checker, not the ball) is what the cells show.
+* **Not explained:** why the ground's maximum falls from 0.82 to 0.73 as the eye moves toward the ball. I have not measured it; the candidate is the checker's squares changing their size on the sky, and I have not tested it.
+* **The tables kernel's largest error is one cell**, right eye #162 (on the ground, 9.4 degrees below the world horizon): 0.033 in frames 0, 2 and 3 and 0.000 in frame 1, to three digits the same in three frames whose CPU values for that cell differ (0.569, 0.495, 0.477). A step of fixed size recurring on different content is what one flipped sub-sample at a checker edge would give. Consistent with a texel flip; not tested.
+
+**What this does not say.** Nothing about a real GPU: the first kernel's trigonometry error is SwiftShader's (1.89e-4 in `sin` and `cos`), and the bench's R3, R4 and R9 are what say whether the correlation with edges is the device's. Nothing about the ground's falling maximum. The flight is the render command's straight one at constant heading; a turning fly is refused by the command's own check.
+
+### 10.3 THE SWEEP OF THE COMMAND, and the code that follows
+
+(filled in by the sweep)
