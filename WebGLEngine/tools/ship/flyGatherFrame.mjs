@@ -130,7 +130,7 @@ export function formatReport(r) {
  * `kit` is the device-facing and clock-facing functions the run calls, named so that a gate can hand in scripted ones; the default of each is the real one.
  */
 export async function runFrame({ size = FRAME_DEFAULTS.size, reps = FRAME_DEFAULTS.reps, warmup = FRAME_DEFAULTS.warmup, requireFn = null, say = () => {}, device = null, kit = {} } = {}) {
-    const K = { openDevice, makeTwoPassHandle, timeMode, noiseCube, benchAxes, ...kit };
+    const K = { openDevice, makeTwoPassHandle, timeMode, noiseCube, benchAxes, pack: G.packLuma, unpack: unpackWords, ...kit };
     const od = device || await K.openDevice({ requireFn, say });
     if (od.skipped) return od;
     const { adapter, dev, U, M, named } = od;
@@ -139,7 +139,7 @@ export async function runFrame({ size = FRAME_DEFAULTS.size, reps = FRAME_DEFAUL
         const h = K.makeTwoPassHandle({ dev, U, M, cube, P, axes, settings });
         const t0 = h.now(); await h.build(); const t1 = h.now(); await h.upload(); const t2 = h.now();
         h.resetOut();
-        const o = { cube, n, mode: MODE_DEFAULT, reps, warmup };
+        const o = { cube, n, mode: MODE_DEFAULT, reps, warmup, pack: K.pack, unpack: K.unpack };
         const parts = await timeParts(h, o), frame = await timeFrameClean(h, o), reuse = await timeReuse(h, o), alone = await K.timeMode(h, MODE_DEFAULT, { warmup, reps });
         const last = Array.from(await h.readOut()), wrote = last.slice(0, 3 * n).filter((v) => v !== LIVENESS_SENTINEL).length, pad = last.slice(3 * n, 3 * n + 3);
         h.destroy();
