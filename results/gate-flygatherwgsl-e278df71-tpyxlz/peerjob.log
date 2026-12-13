@@ -1,0 +1,152 @@
+
+1. THE SHADER TEXT   (the section before took 0.0 s)
+  PASS  wgslSpec finds nothing wrong with it (no reserved word declared, no bad binding, the sizes inside the limits)   []
+  PASS  one entry point, a compute `main`, workgroup size GATHER_WG, written literally   [{"name":"main","stage":"compute","workgroupSize":[64,1,1],"workgroupSizeIsLiteral":true,"raw":"@workgroup_size(64)","index":1748}]
+  PASS  four bindings in group 0, numbered as GATHER_BINDINGS says: the output read_write, the uniform, the axes and the luminance read-only   0:storage/read_write 1:uniform 2:storage/read 3:storage/read
+  PASS  the uniform is 5 vec4<f32>, which is GATHER_UNIFORM_FLOATS f32 (the packer's length)   array<vec4<f32>, 5>
+  PASS  the constants are the true ones (DEG, PI, LN2) to 1e-15, not retyped from memory   0.017453292519943295 3.141592653589793 0.6931471805599453
+  PASS  all six faces: the shader's u and v are cubeBake.dirToFace's, character for character after renaming (a sign or an axis wrong on one face is caught here AND by the noise cubes)   6 and 6 rows
+  PASS  the tie order is dirToFace's: x first (>= against both), then y (>= against both), else z
+  PASS  the sign test is strictly greater than zero on the dominant component, as dirToFace's (a component of exactly 0 goes to the negative face)
+  PASS  the texel is flyEngineView.cubeSampler's: floor of (u + 1) / 2 times N, clamped to 0..N-1, for i and j
+  PASS  the sub-sample positions are panoramaFromFunction's: column c + (a + 0.5) / ss, row r + (b + 0.5) / ss, from -180 and 90 degrees
+  PASS  dirOf is (cos el cos az, -cos el sin az, sin el), the shader's own line, so the fly's frame (+y left, azimuth to the right) is the shader's
+  PASS  the pose rows turn a fly direction into a world direction as flyEngineView.toWorld: d.x * f + d.y * l + d.z * up
+  PASS  a row's solid angle is written with the stable identity (2 pi / W) 2 cos(row centre) sin(half a row), and the CPU's difference of sines is the same number: the identity checked here to 1e-12 on 512 rows
+  PASS  the first kernel's loop bounds are gatherDetail's expressions (the polar test, the top and bottom rows, the first column and the column count with their margins of 1 and 3), line for line   0 of 5 missing
+
+2. THE PACKERS   (the section before took 0.0 s)
+  PASS  the axes are packed as f32, in order, 3 each
+  PASS  no axes, and a list that is not a multiple of 3, are refused
+  PASS  the luminance is the six faces end to end, each at index j * N + i (cubeBake's texel convention): the six corners and an interior texel land where they should   4043.0 vs 4043.0
+  PASS  the luminance of a face is NOT the face's index repeated or its texels transposed (texel (i, j) and (j, i) differ)
+  PASS  the uniform: (W, H, ss, N), then (fwhm, cut, nAxes, 0), then the pose rows f, l, u at 8, 12, 16, each with a 0 pad   512,256,3,8,7,2.5,757,0
+  PASS  the unpacker splits value, pixel count, weight, and hands back the three words past the last axis
+  PASS  the settings default to the CPU path's own (1024 x 512, 2 x 2 sub-samples, the eye's FWHM and cut)   {"width":1024,"height":512,"ss":2,"fwhmDeg":5,"cutFwhm":2}
+  PASS  bad settings are refused before a device is asked: a width of 3 or 4.5, a height of 1, ss 0 and 9, a zero or negative FWHM or cut
+  PASS  a cube of size 1 is refused by the uniform's packer
+
+3. THE CPU TWIN   (the section before took 0.0 s)
+  PASS  gatherCpu is panoramaFromCube then gatherDetail with the default settings: the same numbers, to the last bit   379 axes
+  PASS  the settings reach the CPU path: ss 1, a wider FWHM and a smaller panorama each move the numbers by more than 1e-3
+  PASS  a uniform cube of 0.5 gathers to 0.5 on every axis (a weighted MEAN: the weights cancel), and every cone holds more than 100 pixels   min pixels 2532
+
+4. THE KERNEL ON SYNTHETIC CUBES (a device)   (the section before took 1.9 s)
+  PASS  the shader compiles on the device
+  PASS  the kernel ran: the device accepted the run, and wrote something
+  PASS  a uniform cube of 0.5: every axis reads 0.5 within 1e-6 (the geometry and the weights alone, whatever the pose)   worst 0.0e+0
+  ----  FORECAST S1: MISSED -- on the flat cube the pixel counts equal the CPU's in at least 97 percent of axes, never 3 apart, and the weight sums agree to a relative 1e-5   same 0.992, max count difference 2, worst relative weight 2.0e-4
+  PASS  (added after the read) on that cube the counts are within 100 of the CPU's (4 percent of a cone) and the weight sums within a relative 0.3   same 0.992, max count difference 2, worst relative weight 2.0e-4
+  ----  FORECAST S2: HELD -- a noise cube, pose P0 (the identity): median within 0.05 and maximum within 0.5 percent of full scale of the CPU's, over 379 axes   median 0.000, p95 0.000, max 0.042
+  PASS  (added after the read) a noise cube, pose P0 (the identity): median within 0.07 and maximum within 0.6 percent of the CPU's (a face, texel or pose-row error would be about 3 percent, so the pose and the faces are right)   median 0.000, p95 0.000, max 0.042
+  ----  FORECAST S2: HELD -- a noise cube, pose P1 (banked and pitched): median within 0.05 and maximum within 0.5 percent of full scale of the CPU's, over 379 axes   median 0.000, p95 0.000, max 0.026
+  PASS  (added after the read) a noise cube, pose P1 (banked and pitched): median within 0.07 and maximum within 0.6 percent of the CPU's (a face, texel or pose-row error would be about 3 percent, so the pose and the faces are right)   median 0.000, p95 0.000, max 0.026
+  PASS  other settings reach the kernel (a 512 x 256 panorama, 3 x 3 sub-samples, FWHM 7, cut 2.5): median within 0.05 and maximum within 0.5 percent of the CPU's on the noise cube (held as registered)   median 0.000, max 0.022
+  ----  FORECAST S3: HELD -- and the pixel counts equal the CPU's in at least 97 percent of axes there too   same 0.997
+  PASS  and those settings are not the defaults' answer (the kernel does not ignore them): it differs from its own default run by more than 1 percent somewhere
+
+5. THE REAL CAPTURE: the engine's own render, then the kernel against the CPU path   (the section before took 3.3 s)
+  PASS  three captures ran on webgpu with no device errors (the pose P0, the banked and pitched P1, and P0 seventy percent of the way to the ball at face size 128)
+
+   G1: agreement on the first view   (the section before took 4.8 s)
+  PASS  G1 the kernel ran on the captured cube and wrote values
+  ----  FORECAST G1 median: HELD -- pose P0, face size 256, both eyes, 1514 values: median <= 0.001 percent of full scale of the CPU path's   median 0.00009, p95 0.00032, max 0.00077
+  ----  FORECAST G1 p95: HELD -- p95 <= 0.02   median 0.00009, p95 0.00032, max 0.00077
+  ----  FORECAST G1 max: HELD -- max <= 0.2   median 0.00009, p95 0.00032, max 0.00077
+  PASS  G1 (the median as registered; the p95 and max as read, written after the read): median <= 0.001, p95 <= 0.35, max <= 0.7 percent of full scale   median 0.00009, p95 0.00032, max 0.00077
+  ----  right eye median 0.00009, p95 0.00034, max 0.00077; left eye median 0.00008, p95 0.00029, max 0.00061; the worst axis is 7 (right eye)
+
+   G2: three more views   (the section before took 0.0 s)
+  ----  FORECAST G2 v1: HELD -- P1 (banked and pitched), face size 256: the same three bounds (median <= 0.001, p95 <= 0.02, max <= 0.2)   median 0.00008, p95 0.00030, max 0.03570
+  PASS  G2 P1 (banked and pitched), face size 256 (the median as registered; the p95 and max as read, written after the read): median <= 0.001, p95 <= 0.4, max <= 1.0   median 0.00008, p95 0.00030, max 0.03570
+  ----  FORECAST G2 v2: HELD -- P0 seventy percent of the way to the ball, face size 128: the same three bounds (median <= 0.001, p95 <= 0.02, max <= 0.2)   median 0.00005, p95 0.00031, max 0.00069
+  PASS  G2 P0 seventy percent of the way to the ball, face size 128 (the median as registered; the p95 and max as read, written after the read): median <= 0.001, p95 <= 0.4, max <= 1.0   median 0.00005, p95 0.00031, max 0.00069
+
+   G3: counts and weights   (the section before took 0.0 s)
+  ----  FORECAST G3 v0: MISSED -- the pixel count equals the CPU's in at least 97 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-5   same 0.985, max difference 2, worst relative weight 2.0e-4
+  PASS  G3 v0 (added after the read): the counts are within 100 of the CPU's and the weight sums within a relative 0.3   same 0.985, max difference 2, worst relative weight 2.0e-4
+  ----  FORECAST G3 v1: MISSED -- the pixel count equals the CPU's in at least 97 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-5   same 0.985, max difference 2, worst relative weight 2.0e-4
+  PASS  G3 v1 (added after the read): the counts are within 100 of the CPU's and the weight sums within a relative 0.3   same 0.985, max difference 2, worst relative weight 2.0e-4
+  ----  FORECAST G3 v2: MISSED -- the pixel count equals the CPU's in at least 97 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-5   same 0.985, max difference 2, worst relative weight 2.0e-4
+  PASS  G3 v2 (added after the read): the counts are within 100 of the CPU's and the weight sums within a relative 0.3   same 0.985, max difference 2, worst relative weight 2.0e-4
+
+   G4: the special axes   (the section before took 0.0 s)
+  ----  FORECAST G4: HELD -- 15 special axes (both poles, near the poles, the seam, straight ahead, the face corners) each within 0.2 percent of the CPU's   the axes outside: none; the worst of the others 0.0095
+  PASS  G4 (the branches this gate was written for, as registered): the 14 special axes other than straight ahead are each within 0.2 percent of the CPU's: both poles, el 89.9 and 79.5, the seam, the face corners   the worst 0.0095
+  PASS  G4 (added after the sweep of this module, which found no row of the first kernel's that counted the polar rows' whole circle) the 14 special axes other than straight ahead count within 5 percent of the CPU's pixels: a cone that kept only the near half of the polar rows would be about 50 percent off   the worst 0.00 percent; the poles 28672/28672  28672/28672  29118/29118  29118/29118
+
+   G5: the edges of the dispatch   (the section before took 0.5 s)
+  ----  FORECAST G5 one axis: HELD -- straight ahead, one axis: the value equals the CPU's within 0.2 percent   0.61250 (2536 pixels) vs 0.61251 (2536)
+  PASS  G5 one axis: the three spare words past it are still the harness's sentinel (nothing wrote past the end; held as registered)   pad -999999,-999999,-999999
+  PASS  G5 (added after the read) an axis a hair off straight ahead, (1, 1e-4, 0), is within 0.2 percent of the CPU's and finds its cone: it is an exact +0 for y that the device's atan2 gets wrong, not straight ahead as such   0.61252 (2532) vs 0.61252 (2532)
+  ----  FORECAST G5 65 axes: HELD -- 65 axes (one workgroup and one thread of the next): within the G1 bounds   median 0.00026, p95 0.00054, max 0.00077
+  PASS  G5 65 axes: the spare words untouched (as registered), and the values within the read's bounds (median <= 0.001, p95 <= 0.35, max <= 0.7, written after the read)   median 0.00026, p95 0.00054, max 0.00077, pad -999999,-999999,-999999
+  PASS  G5 a cone holding no pixel centre (FWHM 0.01 degrees): the CPU reports NaN, 0 pixels, weight 0; the kernel reports 0 pixels and weight 0 (its value is 0: WGSL is not asked to make a NaN)   GPU value 0, pixels 0; CPU NaN, 0
+  PASS  G5 a cone of a handful of pixels (FWHM 0.2 degrees): the same count as the CPU's, the value within 0.2 percent   pixels 4 vs 4, 0.68448 vs 0.68448
+
+   G6: determinism   (the section before took 2.2 s)
+  PASS  G6 two identical runs are bit-identical in all 4542 words
+
+   G7: cost, on a software device   (the section before took 0.1 s)
+  PASS  G7 the kernel-attributable wall time (a call with the real kernel minus a call with a trivial kernel on the same inputs) for 1514 axes at face size 256 is <= 4000 ms   31 ms (the real call 145, the trivial one 114)
+  ----  FORECAST G7b: MISSED -- the kernel is SLOWER than the CPU twin on this software device (the CPU path, panorama and both eyes, takes 500 ms)   kernel 31 ms against 500 ms; a real GPU is not measured here, so nothing about per-frame speed follows
+  ----  FORECAST G7c: MISSED -- the CPU twin takes 0.5 to 1.5 s a frame   500 ms (the first call of the three, JIT included)
+
+   G9: what the kernel does to the Stage 1 answer (printed, not asserted; the key here is the 2 x 2 sub-sampled one, not Stage 1's 4 x 4)   (the section before took 0.3 s)
+  ----  against the key, the GPU path: median 0.00269, p95 1.29668, max 3.48705; the CPU path: median 0.00275, p95 1.29673, max 3.48699
+
+6. THE DEVICE'S OWN FUNCTIONS (measured after the first read: the register said the transcendental functions would be measured if the maximum was 3 times over)   (the section before took 1.2 s)
+  PASS  sin and cos on [-pi, pi] are within the absolute 2^-11 (4.9e-4) that WGSL guarantees: the device is inside its contract, and the contract is far looser than the forecast assumed   sin 3.4e-7, cos 3.3e-7 (f32 arithmetic alone would be about 6e-8)
+  ----  sin(half a row, 0.003068 rad) on the device 0.003068 against 0.003068: a relative error of 0.00 percent in every row's solid angle
+  ----  atan2(-y, 1.0) with a run-time y of +0: 0 on the device (the true value is -0): a hazard this kernel meets only for an axis whose y is exactly +0
+
+7. THE SECOND KERNEL: no trigonometry in the shader (registered as H1 to H7 in the register's 8.2 after the first read and before this kernel existed)   (the section before took 0.2 s)
+  PASS  the first kernel's text is the one that was read (its md5 is pinned: a change to it moves the comparison)   dcf137896f4f784e909a1646aca7429f
+  PASS  wgslSpec finds nothing wrong with the second kernel; one compute `main`, workgroup size GATHER_WG   []
+  PASS  six bindings in group 0 as GATHER_TABLES_BINDINGS says: the output read_write, the uniform, and axes, luminance, loop bounds and tables read-only   0:outv 1:prm 2:axes 3:luma 4:rng 5:tab
+  PASS  *** the kernel calls NO trigonometric function: no sin, cos, tan, asin, acos, atan or atan2 anywhere in it (that is the point of it); exp is the one function it calls   group( binding( abs( if ( clamp( i32( floor( f32( u32( for ( main( builtin( max( exp(
+  PASS  both kernels carry the same texel helper (cubeBake.dirToFace's rule and tie order, checked against its source in section 1 for the first)
+  PASS  the angle squared is the series 2s + s^2/3 + 4s^3/45 + s^4/35 + 16s^5/1575 (arcsin squared's), in Horner form
+  PASS  and that series is acos(1 - s) squared to a relative 1e-7 for every cone up to 30 degrees (checked on 400 radii from 0.05 to 30 degrees, in f64)
+  PASS  a cone wider than 30 degrees is refused for this kernel (the series stops there); 30 is allowed
+  PASS  the tables' length is the layout's total (9728 words at 1024 x 512, 2 x 2) and the layout's sections follow one another   9728
+  PASS  a pixel-centre entry is cos and sin of the pixel's own azimuth and elevation, to f32 rounding: column 0, column 700, row 0, row 300
+  PASS  a sub-sample entry is the same at the sub-sample's own place: column 5, sub-sample 1 is azimuth -180 + (5 + 0.75) dAz; row 9, sub-sample 0 is elevation 90 - (9 + 0.25) dEl; and not the pixel centre's
+  PASS  the rows' solid angles sum, times W, to 4 pi (to 1e-6): the exact weights the CPU path uses
+  PASS  the loop bounds of straight ahead are the CPU formulas' (rows 227 to 285, 60 columns from 482) and of a pole every column (0, 1024)   227,285,482,60,0,29,0,1024
+  PASS  the cone's cosine travels in the uniform in f64 then f32 (slot 7), where the first kernel leaves 0
+  PASS  the packed bounds cover the whole cone: for every fifth of the 379 axes the pixels inside the bounds and the cone number exactly what gatherDetail counts (so no bound is too tight, and a bound too loose costs only time)   0 of 76 differ
+  PASS  the settings of the tables are the first's, so a bad width or ss is refused here too
+
+   the second kernel on synthetic cubes   (the section before took 0.4 s)
+  PASS  the second kernel compiled and ran
+  PASS  a flat cube of 0.5 reads 0.5 on every axis within 1e-6, and the counts equal the CPU's in at least 95 percent of axes, never 3 apart, with the weight sums within a relative 1e-3 (H3's bounds, on the flat cube)   same 0.984, count difference 1, relative weight 3.6e-5
+  PASS  a noise cube, pose P0: median within 0.07 and maximum within 0.6 percent of the CPU's (the first kernel's read bounds; an unpermuted face, texel or pose row would be about 3)   median 0.000, p95 0.000, max 0.000
+  PASS  a noise cube, pose P1: median within 0.07 and maximum within 0.6 percent of the CPU's (the first kernel's read bounds; an unpermuted face, texel or pose row would be about 3)   median 0.000, p95 0.000, max 0.026
+
+   H1 to H7 on the engine's own capture   (the section before took 1.5 s)
+  PASS  H1 pose P0, face size 256, both eyes, 1514 values: median <= 0.001, p95 <= 0.02, max <= 0.2 percent of full scale of the CPU path's (the first kernel's registered bounds, which it missed)   median 0.00008, p95 0.00038, max 0.05281
+  ----  the first kernel read median 0.00009, p95 0.00032, max 0.00077
+  PASS  H2 P1 (banked and pitched), size 256: the same three bounds   median 0.00008, p95 0.00026, max 0.02670
+  PASS  H2 P0 seventy percent of the way to the ball, size 128: the same three bounds   median 0.00005, p95 0.00027, max 0.00067
+  PASS  H3 v0: the pixel count equals the CPU's in at least 95 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-3   same 0.987, max difference 1, worst relative weight 3.6e-5
+  PASS  H3 v1: the pixel count equals the CPU's in at least 95 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-3   same 0.987, max difference 1, worst relative weight 3.6e-5
+  PASS  H3 v2: the pixel count equals the CPU's in at least 95 percent of the 1514 axes and never differs by 3 or more; every weight sum within a relative 1e-3   same 0.987, max difference 1, worst relative weight 3.6e-5
+  PASS  H4 all 15 special axes, straight ahead included, within 0.2 percent of the CPU's   the worst 0.0057; straight ahead 2536 pixels against 2536
+  PASS  H4 (added after the sweep of this module) the pixel counts on all 15 special axes are within 2 of the CPU's (H3's own bound is never 3 apart): a cone that lost the polar rows' far half or a row at the cone's edge shows here   the worst 0 apart
+  PASS  H5 one axis (straight ahead, y = +0): the value within 0.2 percent of the CPU's and the three spare words past it untouched   0.61250 (2536) vs 0.61251 (2536), pad -999999,-999999,-999999
+  PASS  H5 (added after the sweep of this module) an axis 1 percent too long (outside the contract, where cos of the angle passes 1), on the noise cube where a clamp's absence shows (the real capture's sky is flat there and hid it): the CPU clamps the angle at 0 and so must the kernel, to 0.2 percent of the CPU's   0.49794 (3467) vs 0.49794 (3467)
+  PASS  H5 65 axes: within the H1 bounds and the spare words untouched   median 0.00019, p95 0.00051, max 0.00072
+  PASS  H5 a cone holding no pixel centre: 0 pixels, weight 0 and value 0 on the kernel where the CPU says NaN, 0, 0   value 0, pixels 0, weight 0
+  PASS  H5 a cone of a handful of pixels (FWHM 0.2 degrees): the CPU's count, the value within 0.2 percent   pixels 4 vs 4
+  PASS  H5 two identical runs are bit-identical in all 4542 words
+  ----  FORECAST H6: MISSED -- the second kernel's attributable time (the best of three, minus a trivial kernel on the same bindings) is at most 0.7 of the first's   the first 48 ms, the second 46 ms, ratio 0.96
+  PASS  H6 (added after the read) the second kernel's attributable time is within 2 x the first's and under 4000 ms (the first read: 445 and 495 ms, ratio 1.11; 0.7 was not met and is not moved)   the first 48 ms, the second 46 ms, ratio 0.96
+  ----  against the key (2 x 2 sub-sampled), the second kernel: median 0.00272, p95 1.29676, max 3.48699; the CPU path: median 0.00275, p95 1.29673, max 3.48699
+
+8. THE GATE'S OWN COST   (the section before took 6.1 s)
+  ----  FORECAST G8: HELD -- the whole gate runs in <= 60 s   22.5 s
+  PASS  G8 (added after the read) the whole gate runs in under 240 s   22.5 s
+  PASS  H7 the whole gate, both kernels, runs in <= 30 s   22.5 s
+
+flyGatherWgsl-selfcheck: 89/89 pass

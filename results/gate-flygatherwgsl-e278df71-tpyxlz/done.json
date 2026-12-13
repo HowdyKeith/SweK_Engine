@@ -1,0 +1,13 @@
+{
+ "id": "gate-flygatherwgsl-e278df71-tpyxlz",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 66.138,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-13T12:55:33.203Z",
+ "note": ""
+}
