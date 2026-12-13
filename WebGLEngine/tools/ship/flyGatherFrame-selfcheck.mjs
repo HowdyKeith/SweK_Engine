@@ -6,6 +6,7 @@
 // construction (and the number of clock reads, which tells the partitioned loop from the clean one); the forecasts of register 15 at and across each boundary and in each detail; the report's lines, whole; runFrame with the device-facing
 // functions SCRIPTED (what the first sweep of stage 2d showed was missing there: 57 of 80 mutants of its run function were green because nothing read what the run does with what it is handed); the command, including where node-webgpu does
 // not resolve; and, where a device exists, the registered experiment itself (size 256, pose P1, 1515 axes), whose forecasts are PRINTED with HELD, MISSED or NOT READ and never asserted: a forecast that is asserted cannot miss.
+// (Section 7 runs the registered experiment at the registered 20 timed frames and 3 warm-ups, the command's own defaults, because a peer job runs a gate and not a command: what the rig's gate prints there is the read.)
 // WHAT IT DOES NOT READ: how fast a frame is. The registered numbers are the rig's; on a software adapter P4 to P9 are NOT READ.
 //
 // DISCIPLINE: the tool and this gate are committed before the registered experiment is read (this gate is first run with `| grep -v '  ----  '`, so only its PASS and FAIL rows are seen). I DID see before that, said plainly: a compile-only
@@ -27,6 +28,7 @@
 //     Q33 (P4 strict, `<` for `<=`): EQUIVALENT for these constants and not killed. At both edges of P4 the distance |f - 10.2| steps over 2.04 without ever equalling it (12.239999999999998 is inside, the next double up outside; 8.16 inside, the next
 //       double down outside), so no input separates `<` from `<=`. The last-digit edge rows of section 3 pin the edges as far as a double can.
 //   FINAL SWEEP, the whole list again (283 + 6 new mutants of the kit's pack and unpack, U29 replaced = 289) against the final gate (80 rows): 288 red, 1 green (Q33, equivalent as above). The tool file was restored to md5 77fd12c3c7b9e1301a2503f87ea9244a each time.
+//   AGAIN after section 7 was changed from 10 timed frames and 2 warm-ups to the registered 20 and 3 (a peer job runs a gate, so the gate's section 7 has to BE the registered experiment): the same 289 against the gate as committed: 288 red, 1 green (Q33). Same md5, restored each time.
 // FOUND BY THE GATE'S OWN FIRST DRAFT OF A ROW, NOT CHANGED: the command cannot be given `--warmup 0` (the shared parser refuses a number of zero: `--warmup needs a positive number`), though the loops allow a warm-up of 0.
 "use strict";
 import fs from "node:fs";
@@ -277,14 +279,14 @@ let device = null, deviceWhy = "";
 sec("7. THE DEVICE: the registered experiment (size 256, pose P1, 1515 axes), printed");
 if (!device) say("skipped: no device (" + deviceWhy + ")");
 else try {
-    const r = await X.runFrame({ size: 256, reps: 10, warmup: 2, device });
+    const r = await X.runFrame({ size: 256, reps: X.FRAME_DEFAULTS.reps, warmup: X.FRAME_DEFAULTS.warmup, device });
     ok("the run ran on a device and named it; the software flag is the adapter name's own", r.skipped === false && typeof r.adapter.name === "string" && r.adapter.name.length > 0 && r.software === /swiftshader|llvmpipe|software|lavapipe|warp|basic render/i.test(r.adapter.name), `${r.adapter.name}, software ${r.software}`);
     const all = [...X.PARTS.map((k) => r.parts[k]), r.framePartitioned, r.frame, r.reuse, r.alone];
-    ok("every time is finite and positive or zero (the pack and the unpack may round to nothing), min <= median <= max, with n = 10 each", all.every((s) => Number.isFinite(s.median) && s.median >= 0 && s.min >= 0 && s.min <= s.median && s.median <= s.max && s.n === 10) && r.frame.median > 0 && r.reuse.median > 0 && r.alone.median > 0 && r.parts.dispatch.median > 0 && r.parts.read.median > 0, all.map((s) => s.median.toFixed(3)).join(","));
+    ok("every time is finite and positive or zero (the pack and the unpack may round to nothing), min <= median <= max, with n = the registered 20 each", all.every((s) => Number.isFinite(s.median) && s.median >= 0 && s.min >= 0 && s.min <= s.median && s.median <= s.max && s.n === X.FRAME_DEFAULTS.reps) && r.frame.median > 0 && r.reuse.median > 0 && r.alone.median > 0 && r.parts.dispatch.median > 0 && r.parts.read.median > 0, all.map((s) => s.median.toFixed(3)).join(","));
     ok("the partitioned frame (the five parts of each frame added) is at least each part's median (every part is a difference of a monotone clock, so none is negative, and a sum of non-negative parts is at least each of them in every frame)", X.PARTS.every((k) => r.framePartitioned.median >= r.parts[k].median));
     ok("the dispatches ran: every one of the 3 x 1515 output words is not the sentinel, and the 3 spare words are untouched", r.wrote === 3 * r.n && r.padUntouched === true && r.n === 1515, `${r.wrote} of ${3 * r.n}`);
     ok("the report is JSON-clean: no function, no typed array", eq(JSON.parse(JSON.stringify(r)), r));
-    say("the registered experiment, with 10 timed frames and 2 warm-ups in each loop for this gate (the command's default is 20 and 3), and the forecasts of section 15 of brain/FLY_ENGINE_VIEW_WIP.md:");
+    say("the registered experiment, with the registered 20 timed frames and 3 warm-ups in each loop (the command's defaults; this section is what a peer's gate request reads), and the forecasts of section 15 of brain/FLY_ENGINE_VIEW_WIP.md:");
     for (const l of X.formatReport(r)) console.log(l);
     ok("the registered forecasts that this device can grade were all graded and printed (a verdict is not asserted: a missed forecast is printed)", X.forecastRows(r).every((x) => (r.software && !/^P[123]$/.test(x.id)) ? x.held === null : typeof x.held === "boolean"));
 } catch (e) { ok("the device section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
