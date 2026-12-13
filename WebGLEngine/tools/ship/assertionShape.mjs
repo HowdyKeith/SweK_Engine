@@ -1033,8 +1033,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // v4945 -- Rounds 12 to 15's gates and the merge of six more chat branches: +16 gates past the v4944 reading (2909 -> 2925), usesOk +16
     // (2878 -> 2894), definesOk +13 (2829 -> 2842), nameFirst +13 (2715 -> 2728), unknownSignature +3 (63 -> 66; I did not trace which three
     // gates they are), distinctDefinitions and condFirst unmoved (61, 100). Read off the gate's own census, not set.
-    gates: 2925, usesOk: 2894, definesOk: 2842, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2728, condFirst: 100, unknownSignature: 66,
+    // 2026-12-13 -- +3 gates past the v4945 reading (2925 -> 2928): tools/ship/bomberLineup150Scales-selfcheck.mjs, bomberReattackAim-selfcheck.mjs and
+    // bomberReattackLineup150-selfcheck.mjs, each defining its own name-first ok(name, cond, detail): usesOk, definesOk and nameFirst +3 each; distinct
+    // definitions unmoved (61). Re-recorded by the fly chat, whose gate chain this row stopped. Read off the gate's own census, not set.
+    gates: 2928, usesOk: 2897, definesOk: 2845, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2731, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
