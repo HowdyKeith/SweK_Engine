@@ -1,0 +1,114 @@
+// WebGLEngine/brain/flyPageGather.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyWholeFrame-selfcheck.mjs. Registered: brain/FLY_ENGINE_VIEW_WIP.md section 17 (committed at b7bf704c1, before this file existed).
+//
+// THE TWO-PASS GATHER ON THE ENGINE'S OWN DEVICE. brain/flyGatherTwoPass.mjs holds the kernels (pass 1 the panorama, pass 2 the cone gather, one workgroup per axis) and tools/ship/flyGatherTwoPass.mjs
+// runs them on a node-webgpu device. This is the same two kernels on ANY raw GPUDevice, so a page can run them on the device the engine already draws on, reading the luminance buffer that
+// brain/flyLumaPass.mjs's pass writes (`lumaBuffer`: binding 3 of pass 1 is that buffer itself, so the render target's luminance is never copied). Built once: the three tables, the axes and each axis's loop bounds
+// (uploaded), the panorama and output buffers, the 80-byte pose uniform, a staging buffer. Per frame: setPose(P) writes the uniform; frame() puts pass 1, pass 2 and the copy to the staging buffer in ONE command buffer,
+// submits, awaits the map and returns the output's words (3 per axis: the cone average, the pixel count, the weight sum, then 3 spare words that no thread writes); unpack(raw) is flyGatherWgsl.unpackGather.
+//
+// WHAT IT IS NOT: it does not draw and does not make the luminance (the caller's luminance pass fills `lumaBuffer`); it does not run the serial variant or the first kernels (the parallel two-pass is the variant 15 timed);
+// it takes no eye map: the axes are whatever flat list of unit vectors the caller hands in. Pure: no node import, so a page loads it (the engine's origin serves /brain/) and a gate loads it with node-webgpu.
+// NO DEVICE NUMBER WAS READ WHEN THIS FILE WAS WRITTEN. What it does on a device is the gate's (tools/ship/flyWholeFrame-selfcheck.mjs), registered as W1 to W4 (any device) and W5 to W10 (a card).
+"use strict";
+import * as T from "./flyGatherTwoPass.mjs";
+import * as G from "./flyGatherWgsl.mjs";
+
+/** The word every output word holds until a kernel writes it (a value the gather cannot make: a cone average is 0 to 1, a count and a weight are not negative). Exact in f32. */
+export const PAGE_SENTINEL = -999999;
+/** The bytes of the pose uniform (G.GATHER_UNIFORM_FLOATS f32). */
+export const POSE_BYTES = G.GATHER_UNIFORM_FLOATS * 4;
+
+const messageOf = (e) => String((e && e.message) || e).slice(0, 300);
+
+/**
+ * Builds the gather on `gpu` (a raw GPUDevice). `lumaBuffer` is the GPUBuffer of 6 * size * size f32 the luminance pass writes (it needs STORAGE usage and is only read here); `size` is the cube's size;
+ * `axes` the flat unit vectors (3 numbers each, at least 1, at most TWOPASS_MAX_AXES of them); `P` the pose of the first frame; `settings` as flyGatherTwoPass.twoPassSettings (the CPU path's defaults: a 1024 x 512
+ * panorama of 2 x 2 sub-samples). `U` and `M` are GPUBufferUsage and GPUMapMode (a page's globals by default; node-webgpu's own are handed in).
+ * Returns { n, outWords, panoWords, settings, buildMs, uploadMs, setPose(P), resetOut(), frame(), unpack(raw), readPano(), destroy() }. Every refusal is a thrown Error naming the argument; a shader that does not compile
+ * or a pipeline or bind group the device rejects is thrown too, with the device's own words (an empty read-back is not a measurement).
+ */
+export async function createPageGather({ gpu, lumaBuffer, size, axes, P, settings = {}, U = globalThis.GPUBufferUsage, M = globalThis.GPUMapMode, now = () => performance.now() } = {}) {
+    if (!gpu || typeof gpu.createShaderModule !== "function") throw new Error("createPageGather: gpu is not a GPUDevice");
+    if (!Number.isInteger(size) || size < 2) throw new Error("createPageGather: size " + size + " -- a whole number, at least 2");
+    if (!lumaBuffer || !(lumaBuffer.size >= 4 * 6 * size * size)) throw new Error("createPageGather: lumaBuffer must hold 6 x " + size + " x " + size + " f32 words (" + (4 * 6 * size * size) + " bytes)");
+    if (!axes || axes.length === 0 || axes.length % 3) throw new Error("createPageGather: axes need a flat list of 3 numbers each, at least one axis (" + (axes ? axes.length : "none") + " numbers)");
+    if (!P || !P.f || !P.l || !P.u) throw new Error("createPageGather: P needs f, l and u (flyEngineView.makePose)");
+    if (!U || !M) throw new Error("createPageGather: GPUBufferUsage and GPUMapMode are needed");
+    const s = T.twoPassSettings(settings), n = axes.length / 3, outWords = 3 * n + 3, outBytes = outWords * 4, panoWords = T.panoWords(s), panoBytes = panoWords * 4;
+    const dims = { pano: T.panoDispatch(s), gather: T.gather2Dispatch(n, "parallel") };   // refuses more axes than a workgroup each can carry
+    const bufs = [];
+    const mk = (bytes, usage) => { const b = gpu.createBuffer({ size: Math.max(16, bytes), usage }); bufs.push(b); return b; };
+    const withData = (data, usage) => { const w = Float32Array.from(data), b = mk(w.byteLength, usage); gpu.queue.writeBuffer(b, 0, w); return b; };
+    const sentinels = () => new Float32Array(outWords).fill(PAGE_SENTINEL);
+    const uniform = (Pose) => Float32Array.from(T.packUniformTwoPass({ size }, Pose, n, s));
+
+    // ---- built once: the pipelines (named errors) ----
+    const t0 = now(), pipes = {}, code = { pano: T.PANO_WGSL, gather: T.gather2Code("parallel") };
+    try {
+        for (const id of Object.keys(code)) {
+            gpu.pushErrorScope("validation");
+            const shader = gpu.createShaderModule({ code: code[id] });
+            const ci = await shader.getCompilationInfo(), errs = ci.messages.filter((m) => m.type === "error").map((m) => `${m.lineNum}:${m.linePos} ${m.message}`);
+            if (errs.length) { await gpu.popErrorScope(); throw new Error("createPageGather: the WGSL did not compile (" + id + "): " + errs.join("; ")); }
+            pipes[id] = await gpu.createComputePipelineAsync({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+            const v = await gpu.popErrorScope();
+            if (v) throw new Error("createPageGather: the device rejected the " + id + " pipeline: " + messageOf(v));
+        }
+    } catch (e) { for (const b of bufs) { try { b.destroy(); } catch { /* already gone */ } } throw e; }
+    const t1 = now();
+
+    // ---- uploaded once: the inputs, the buffers and the bind groups ----
+    const [axesIn, rangeIn, tabIn] = T.packGather2Inputs(axes, s);
+    const tabBuf = withData(tabIn.data, U.STORAGE | U.COPY_DST), axesBuf = withData(axesIn.data, U.STORAGE | U.COPY_DST), rangeBuf = withData(rangeIn.data, U.STORAGE | U.COPY_DST);
+    const outBuf = mk(outBytes, U.STORAGE | U.COPY_SRC | U.COPY_DST), readBuf = mk(outBytes, U.COPY_DST | U.MAP_READ);
+    const panoBuf = mk(panoBytes, U.STORAGE | U.COPY_SRC | U.COPY_DST), panoRead = mk(panoBytes, U.COPY_DST | U.MAP_READ), uniBuf = mk(POSE_BYTES, U.UNIFORM | U.COPY_DST);
+    gpu.queue.writeBuffer(outBuf, 0, sentinels());
+    gpu.queue.writeBuffer(uniBuf, 0, uniform(P));
+    const PB = T.PANO_BINDINGS, GB = T.GATHER2_BINDINGS;
+    gpu.pushErrorScope("validation");
+    const binds = {
+        pano: gpu.createBindGroup({ layout: pipes.pano.getBindGroupLayout(0), entries: [{ binding: PB.pano, resource: { buffer: panoBuf } }, { binding: PB.uniform, resource: { buffer: uniBuf } }, { binding: PB.luma, resource: { buffer: lumaBuffer } }, { binding: PB.tab, resource: { buffer: tabBuf } }] }),
+        gather: gpu.createBindGroup({ layout: pipes.gather.getBindGroupLayout(0), entries: [{ binding: GB.out, resource: { buffer: outBuf } }, { binding: GB.uniform, resource: { buffer: uniBuf } }, { binding: GB.axes, resource: { buffer: axesBuf } },
+            { binding: GB.range, resource: { buffer: rangeBuf } }, { binding: GB.tab, resource: { buffer: tabBuf } }, { binding: GB.pano, resource: { buffer: panoBuf } }] }),
+    };
+    const bad = await gpu.popErrorScope();
+    if (bad) { for (const b of bufs) { try { b.destroy(); } catch { /* already gone */ } } throw new Error("createPageGather: the device rejected a bind group: " + messageOf(bad)); }
+    await gpu.queue.onSubmittedWorkDone();
+    const t2 = now();
+
+    let checked = false;
+    return {
+        n, outWords, panoWords, settings: s, buildMs: t1 - t0, uploadMs: t2 - t1,
+        /** Writes the pose uniform (80 bytes). */
+        setPose(Pose) {
+            if (!Pose || !Pose.f || !Pose.l || !Pose.u) throw new Error("setPose: P needs f, l and u");
+            gpu.queue.writeBuffer(uniBuf, 0, uniform(Pose));
+        },
+        /** Puts the sentinel back in every output word (so one frame's answer is not read for another's). */
+        resetOut() { gpu.queue.writeBuffer(outBuf, 0, sentinels()); },
+        /** One frame: pass 1, pass 2 and the copy in one command buffer, submitted, then the map. Returns the output's words as a Float32Array (a copy). The first call is wrapped in an error scope: a device that REJECTS it throws. */
+        async frame() {
+            const first = !checked; checked = true;
+            if (first) gpu.pushErrorScope("validation");
+            const enc = gpu.createCommandEncoder();
+            let cp = enc.beginComputePass(); cp.setPipeline(pipes.pano); cp.setBindGroup(0, binds.pano); cp.dispatchWorkgroups(...dims.pano); cp.end();
+            cp = enc.beginComputePass(); cp.setPipeline(pipes.gather); cp.setBindGroup(0, binds.gather); cp.dispatchWorkgroups(...dims.gather); cp.end();
+            enc.copyBufferToBuffer(outBuf, 0, readBuf, 0, outBytes);
+            gpu.queue.submit([enc.finish()]);
+            if (first) { const v = await gpu.popErrorScope(); if (v) throw new Error("the device REJECTED the first frame -- an empty read-back is not a measurement: " + messageOf(v)); }
+            await readBuf.mapAsync(M.READ);
+            const raw = new Float32Array(readBuf.getMappedRange().slice(0)); readBuf.unmap();
+            return raw;
+        },
+        /** The output's words as gatherDetail's triple (flyGatherWgsl.unpackGather). */
+        unpack: (raw) => G.unpackGather(raw, n),
+        /** The panorama pass 1 wrote, panoWords f32 (a check, not a frame). */
+        async readPano() {
+            const enc = gpu.createCommandEncoder(); enc.copyBufferToBuffer(panoBuf, 0, panoRead, 0, panoBytes); gpu.queue.submit([enc.finish()]);
+            await panoRead.mapAsync(M.READ);
+            const out = new Float32Array(panoRead.getMappedRange().slice(0)); panoRead.unmap();
+            return out;
+        },
+        destroy() { for (const b of bufs) { try { b.destroy(); } catch { /* the device is going away */ } } },
+    };
+}
