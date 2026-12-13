@@ -278,3 +278,23 @@ The diagnosis is a claim that can be wrong, so it gets a test: **take every trig
 | **H7** the gate | <= 30 s | |
 
 **What a hold would say:** that the first kernel's misses came from the device's trigonometry and not from a mistake in the port, which is what the diagnosis claimed. **What it would not say:** anything about a real GPU, anything about speed there, or that the tables are the right design for a per-frame fly (they trade a little memory and a CPU build, once, for not trusting `sin`). **Not checked and not asked:** the same kernel inside `gfx/device.js`'s own device.
+
+### 8.3 RESULT, the second kernel's first read (2026-12-13: the whole gate run after the second kernel and its rows were committed at `a7ea32364`, unread; 84 of 85 rows passed, one failed, 21.0 s)
+
+| | registered (8.2) | read | |
+|---|---|---|---|
+| **H1** P0, size 256, 1514 values | median <= 0.001, p95 <= 0.02, max <= 0.2 | **0.00008 / 0.00038 / 0.05282** | HELD, with room: the median is 12 times inside, the p95 50 times, the max 4 times |
+| **H2** P1; the flight's last frame | the same bounds | 0.00008 / 0.00026 / 0.02669; 0.00005 / 0.00027 / 0.00066 | HELD |
+| **H3** counts and weights | count equal in >= 95 percent of axes, never 3 apart; weights within a relative 1e-3 | equal in 98.7 percent on all three views, never more than 1 apart; worst relative weight 3.6e-5 | HELD (the weights 28 times inside) |
+| **H4** the 15 special axes | all within 0.2, straight ahead included | the worst 0.0057; straight ahead 2536 pixels against 2536 | HELD |
+| **H5** dispatch edges, determinism | as G5 and G6 | one axis, 65 axes (median 0.00020, p95 0.00050, max 0.00072), the empty cone (0 pixels, weight 0), the four-pixel cone (4 against 4), the spare words untouched, bit-identical reruns | HELD |
+| **H6** cost | second <= 0.7 of the first | **first 445 ms, second 495 ms, ratio 1.11** | **MISSED** |
+| **H7** the gate | <= 30 s | 21.0 s | HELD |
+
+Against the analytic key (the 2 x 2 sub-sampled panorama of the scene itself) the second kernel reads median 0.00271 / p95 1.29676 / max 3.48698, and the CPU path 0.00275 / 1.29673 / 3.48699: the kernel adds nothing measurable to the CPU path's own distance from the key.
+
+**What the hold says.** The first kernel's misses (G1's p95 and max, G2, G3, G4's straight-ahead axis, G5) came from the device's trigonometry, as 8.1 diagnosed and 8.2 staked, and not from a mistake in the port: the second kernel is the same loop with the trigonometry replaced by CPU-computed tables and a series, and every row the first kernel missed now holds at the bound the first kernel was held to. The weight sums moved from a median 6.3 percent off to 3.6e-5 at worst. What that does and does not separate: the second kernel replaced `sin`, `cos`, `acos` and `atan2` all at once (tables from f64, the loop bounds from the CPU, a series for the angle), so it shows that the device's trigonometry as a whole was the cause, and it cannot say which of the functions mattered most; the 8.1 sentence that the error in `dt` scaled by `K` = 364 is what moved the weights stays labelled INFERRED, because no row here changes one function at a time.
+
+**What the miss says (H6).** The forecast was that about 16 transcendental calls a pixel turning into table reads would cut the attributable time to 0.7 of the first kernel's or less. It did not: on this software device (SwiftShader, a CPU in disguise) the table kernel is 11 percent slower. The register said a miss would mean memory reads cost as much here as the calls did, and that is what the number shows; I cannot tell from this device whether a real GPU, where a `sin` is a few cycles of a special-function unit and a table read is a cache hit or a trip to memory, would go the other way. The gate prints the forecast with its verdict on every run and holds the measurement in a row marked "added after the read" (within 2 x the first's and under 4 s); 0.7 is not moved.
+
+**What this still does not say.** Anything about a real GPU or about per-frame speed there (both kernels are slower than the CPU path on this device: 451 ms against 406). That the kernel runs inside `gfx/device.js`'s own device (not checked; the gate's device is node-webgpu's). Anything on webgl2, which has no compute shaders. That the tables are the right design for a per-frame fly: they are built from the panorama's size alone and so once, not per frame, but their build was not timed here. The first kernel is kept (a row compares them) and is the one a device with accurate trigonometry would use.
