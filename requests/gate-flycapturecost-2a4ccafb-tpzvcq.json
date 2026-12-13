@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flycapturecost-2a4ccafb-tpzvcq",
+ "kind": "gate",
+ "gate": "tools/ship/flyCaptureCost-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-13T17:31:38Z",
+ "commit": "2a4ccafb09a4d2979c8a97c76a2ce0f89a80a97a",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "2f: engine cube capture itemised + GPU luma pass; hardware read of Q3-Q9 (register 16). Gate 177 rows, swept, win32 probe clean."
+}
