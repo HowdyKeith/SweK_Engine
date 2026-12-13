@@ -434,3 +434,39 @@ Two measurements added after the read, both printed by the gate now (rows 137 an
 
 **What this does not say.** A mutant caught is a row that looks where the mutant is, not a proof that the module is right: the real flight's numbers are SwiftShader's, and the rig's real GPU is the open question (register 9.6, when its results come).
 
+
+## 11. STAGE 3: THE ENGINE'S EYE INTO THE CONNECTOME FLY (registered 2026-12-13, before the module or the command exists)
+
+**The question.** `brain/flyEmdLplc2Gf.mjs` is the connectome fly's looming path: an EMD array, LPLC2 units placed at the MEASURED lattice positions of the male-cns right-side cells (`latticeUnits`, 57 units kept of 91, side R), and the Giant Fiber, fed pixel frames of a 200 x 150 planar screen (118 x 103 degrees, luminance 0 to 1, a frame every 10 ms). Until now it was fed the paper's square. **When it is fed what the engine's own fly eye sees of the engine's own looming ball, does the Giant Fiber fire, and only for the loom?** Nothing about that has been measured: the eye (sections 1 to 10) and the model have never met.
+
+**What I have already seen (said before registering, so the forecasts are read as ones that saw it).** This session, on the PAPER's dark square on mid-grey through the 57 right-side units: r/v of 20, 40 and 80 ms put the first Giant Fiber spike at 66.4, 58.7 and 55.4 degrees of the square's angle, with 20, 50 and 90 spikes, N_act peaking at only 2, 4 and 8 of 57 units, and the receding square silent (0 spikes) in all three. So even the paper's own stimulus makes this lattice model fire LATE and from a handful of units. I have also read the answer key's colours: the sky is luminance 0.684, the ball 0.336 times its shading (the lamp, ambient 0.25), so the ball is a dark ball on a bright sky. I have NOT run the engine's eye through the model.
+
+**The bridge (a new pure module, `brain/flyEyeToFrame.mjs`; a command, `tools/ship/flyEyeLattice.mjs`).**
+* **Frame to direction.** The model's frame is a planar screen of square pixels spanning 118 degrees across 200 pixels (the same planar law `loomSidePx` uses: pixel pitch 2 tan(59 deg) / 200), centred on the EYE'S AXIS (the generic right eye: fly azimuth 60, elevation 0; a handed-in map: its mean direction). This is the assumption that the lattice's mean position (the centre of the 57 units) looks along the eye's axis. It is an assumption, not a measurement; Part 47/48's calibrated positions would replace it and are not used here.
+* **Two ways to turn 757 cell values into 30,000 pixels, both registered.** MOSAIC: each pixel takes the value of its nearest cell (a cell is one number over its patch, what an eye with 5-degree cells has), with a pixel more than 6 degrees from every cell set to mid-grey 0.5. SMOOTH: each pixel is the cells' Gaussian-weighted mean (the eye's own acceptance function, FWHM 5 degrees, cells within 10 degrees). Mosaic frames have no spatial change inside a cell's patch, so an EMD sees motion only along patch borders; smooth frames change everywhere. The pair is there because that difference is what I do not know how to forecast.
+* **The stimuli, all with the ground off** (a flat sky, so the ball is the only thing that moves; the ground's flow is a different question, not asked here), the eye fixed, the ball moved, 10 ms a frame, the ball's radius 1.5 cm, on the eye's axis direction (fly azimuth 60, elevation 0):
+  * **LOOM:** the ball's centre at distance d(t) = d0 - v t, v = 30 cm/s so r/v = 50 ms, from its angular size 2 asin(r/d) = 3.5 degrees (d0 = 49.1 cm) to 80 degrees (d = 2.33 cm): 157 frames.
+  * **RECEDE:** the same frames in reverse order (the paper's own control).
+  * **PASS:** the ball at a constant 5.8 cm (a constant 30 degrees across) crossing the frame sideways at 58 degrees per second, from 45 degrees left of the axis to 45 degrees right of it: 157 frames, one direction (the paper's unidirectional-motion control).
+  * Printed beside them, not forecast: the paper's square at the same r/v (50 ms) through the same 57 units, as the baseline.
+* **How it is read.** `runLattice` on the frames: spikes, the first spike's time and the ball's angular size then (the same index `loomAnalysis` uses: floor(t / 10 ms)), N_act's peak, the frame of the peak.
+* **Panoramas** come from the answer key (`panoramaFromScene`, no renderer, 512 x 256 with 2 x 2 sub-samples), and the same stimuli are also run once through the engine's own render (a cube a frame, size 64, in the headless browser) to ask whether that changes the verdict.
+* **Zhao's map stays outside the repository** (GPL-3; Keith 2026-11-30, Part 46). The command takes `--eyemap` under the same guards as `flyEngineRender` (a map inside the repository, or from another commit, or an `--out` inside the repository is REFUSED) and, with it, writes ONLY aggregates (spike counts, times, angles): no cell position, no direction, no picture. The generic eye holds none of Zhao's values. One run with the real map is made in a scratch directory outside the repository and its aggregates are the only thing reported.
+
+**Forecasts, written before any run (probability that it holds):**
+
+| # | What | P |
+|---|---|---|
+| F1 | LOOM, MOSAIC, generic eye: the Giant Fiber spikes at least once before the ball reaches 80 degrees | 40% |
+| F2 | LOOM, SMOOTH, generic eye: it spikes at least once | 70% |
+| F3 | RECEDE, both variants: 0 spikes | 90% |
+| F4 | PASS, both variants: 0 spikes | 85% |
+| F5 | in every LOOM that fires, the first spike's angle is LARGER than the paper's square's at the same r/v (the printed baseline, about 60 degrees at 50 ms) | 70% |
+| F6 | through the engine's own render (size 64), every stimulus x variant has the SAME verdict (fires or silent) as the answer key's | 75% |
+| F7 | LOOM, MOSAIC, the real map (outside the repository): it spikes at least once | 55% |
+| F8 | the real map, MOSAIC, RECEDE and PASS: both 0 spikes | 85% |
+| F9 | the gate's own run takes 90 seconds or less | 60% |
+
+**What each would say.** F1 held and F2 held: the connectome fly sees the engine's loom through the eye as it sees the paper's square; F1 missed and F2 held: the 5-degree mosaic is too coarse for a pixel-level EMD and it is the upsampling that decides, which is a finding about the bridge, not the fly; both missed: the eye's blur and the ball's lower contrast (0.35 against the paper's 0.5) take the loom below this lattice model's threshold, and the model needs a different input scale. F3 or F4 missed: the model fires for something that is not a loom when the eye feeds it (a ball's shading, a cell border), and that would be the first real surprise. F5 missed: the eye makes the loom EARLIER to the Giant Fiber than the paper's square does. F6 missed: the answer key and the engine's render differ enough to change a verdict. F7 missed while F1 held: the real map's cells are what the generic eye's are not. F8 missed: the real map's cell borders fire the model for a receding or a passing ball.
+
+**Not asked here:** the ground's flow (the eye moving through the checker), a flight (the eye moving at the ball), both eyes, the left lobe, the calibrated positions of Part 47 and 48, the other cell types, or whether a real fly would escape. Each is one more experiment, and not this one.
