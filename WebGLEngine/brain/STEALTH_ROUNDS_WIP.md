@@ -2061,3 +2061,11 @@ The Round 90 and 94 crab numbers are full-model simulations and already contain 
 **Verdict rule.** SUPPORTED if (P1) the chosen model's held-out log-likelihood exceeds M1's (with position) at both geometries AND (P2) model - M1 is higher than in Round 101 (-2.70 G1, -1.34 G2) at both. Otherwise NOT SUPPORTED.
 **Predictions.** P2: 85% (a coefficient informed by more data should help). P1: 35%. Verdict SUPPORTED: 30%.
 **NOT CHECKED:** the file order's true meaning, bootstrap intervals, the Zhou unit with position, G3, the exponential.
+
+
+## Round 102 RESULT (2026-12-13; one run of `tools/crabHeld102Agg.py`, read once, output as printed)
+**SUPPORTED as registered** (P1 and P2 both held; I gave the verdict 30%).
+- G1: chosen settings index 4 in 7 folds, index 5 in 4; held-out striped log-likelihood: model -281.95, M0 -284.68, M1 -282.99; model - M0 +2.73, model - M1 +1.04. Pooled predicted high gap +0.141 against observed +0.174; interval [-0.153, +0.092].
+- G2: index 5 in 10 folds, 26 in 1; model -280.66, M0 -284.68, M1 -282.99; model - M0 +4.02, model - M1 +2.34. Predicted high gap +0.121; interval [-0.173, +0.072].
+- *Inference.* Sharing the position coefficient across grey and striped training trials moves model - M1 from -2.70 and -1.34 (Round 101) to +1.04 and +2.34 (G1, G2), so Round 101's reversal was mostly the grey-only position fit and not evidence against the crab network. The advantage over M1 with position (+1.0 and +2.3) is smaller than without it (+3.6 and +2.8, Round 87), and I put no interval on it; Rounds 88, 91 and 92 found intervals for the like gain including 0 without position, and I would expect the same here (not computed). The position coefficient is now fitted on striped trials too (including the moving indicator), so the model's readout is no longer fitted on grey alone in the strict sense; only (a, b) are.
+**NOT CHECKED:** bootstrap interval for the gain with position, the Zhou unit with position, the file order's true meaning, G3, the exponential.
