@@ -11,5 +11,6 @@
  "commit": "109961def5bdce512ba83f8f4921707466883dba",
  "by": "vm",
  "timeoutS": 900,
- "note": "stage 2d: the two-pass gather gate on the rig's real GPU (reads W1 to W8 of register 14); 183 rows, about 36 s on SwiftShader"
+ "note": "stage 2d: the two-pass gather gate on the rig's real GPU (reads W1 to W8 of register 14); 183 rows, about 36 s on SwiftShader",
+ "sig": "a1edba6a3121c70f3cc5136055426dd392adc9c88ca8636eccf9cb04e45d8215"
 }
