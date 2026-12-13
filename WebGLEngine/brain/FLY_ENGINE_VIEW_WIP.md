@@ -1141,6 +1141,52 @@ On SwiftShader Q1 and Q2 are graded and **Q3 to Q9 are NOT READ**, as in 15: a s
 
 **Not done and not claimed.** The win32 spelling probe on the final tree and the rig's read (a gate request, `--platform win32`, next); Q3 to Q9; the gather in the page; webgl2; other sizes; a changing scene; GPU timestamps; other GPUs. A mean-luminance key check says the page drew the registered scene to within 0.01 of the mean; it does not say every pixel is right, and a card whose rasteriser rounds differently could move the mean by more, in which case the gate would be red on the rig and say so.
 
+### 16.3 RESULT on the rig's GPU, the read (2026-12-13: Keith approved the request `gate-flycapturecost-2a4ccafb-tpzvcq` and the rig's peer ran the gate at `2a4ccafb0`, 177 of 177 rows, 29.6 s of gate in a 77.5 s job; I read the log once: its row counts and its section 8 in full (sections 1 to 7 are PASS rows with no numbers); section 8 ran the registered experiment, cube 256, 20 timed frames and 3 warm-ups in each loop)
+
+**What I saw before the read:** nothing of the rig's numbers; only the SwiftShader read (16.1). **What I looked at AFTER the read, said plainly:** nothing but that log. The two derived figures below (the GPU route less the renders, and the shares of the sum) are arithmetic on the printed medians, not new measurements.
+
+The rig: `nvidia pascal`, hardware, and **the hardware launch ran** (section 8 says it was asked for the harness's hardware arguments and the software flag is false; it did not fall back to the default launch). The picture check passed: the engine's mean luminance 0.5757 against the answer key's 0.5757. The registered point estimate beside each part's read (medians, ms; min and max in the log):
+
+| part | registered | read | SwiftShader (16.1) |
+|---|---|---|---|
+| (R) the six renders | 2.5 | **3.30** (3.10 to 5.10) | 11.3 |
+| (C) `captureLiveCubemap` | 14 | **33.3** (26.4 to 72.4) | 25.5 |
+| (L) `packLuma` in the page | 3 | **3.35** (2.60 to 15.9) | 3.55 |
+| (U) upload and wait | 2 | **0.95** (0.80 to 2.30) | 1.25 |
+| the sum of C, L and U | | 37.6 | 30.3 |
+| the partitioned CPU route | | 37.8 (30.4 to 81.4) | 30.4 |
+| the CPU route | 19 | **40.0** (31.5 to 71.7) | 32.1 |
+| (P) the pass alone | 0.4 | **3.50** (3.40 to 4.50) | 6.95 |
+| the GPU route | 3 | **5.55** (3.30 to 7.50) | 17.8 |
+
+The accuracy: 393,216 values, the largest difference **1.49e-8**, 0 over 1e-6 (SwiftShader 5.96e-8); the captured picture's mean luminance 0.576 with all 393,216 values above zero.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **Q1** any device | the GPU luminance equals `packLuma` to 1e-6 | 90 | 1.49e-8 | **HELD** |
+| **Q2** any device | the CPU route's loop within 10 percent of the sum of C, L and U | 85 | 37.6 against 40.0, ratio 0.939 | **HELD** |
+| **Q3** | C >= 8 ms | 60 | 33.3 | **HELD** |
+| **Q4** | C >= 2 x R | 65 | 33.3 against 3.30, ratio 10.08 | **HELD** |
+| **Q5** | the CPU route between 10 and 35 ms | 70 | **40.0** | **MISSED** |
+| **Q6** | P <= 1 ms | 80 | **3.50** | **MISSED** |
+| **Q7** | the GPU route <= 0.35 of the CPU route | 70 | 5.55 against 40.0, ratio 0.139 | **HELD** |
+| **Q8** | the GPU route <= 6 ms | 55 | 5.55 | **HELD** (by 0.45 ms) |
+| **Q9** | L <= 4 ms | 70 | 3.35 | **HELD** |
+| **Q10** | the gate <= 120 s | 60 | 29.6 s here (77.5 s the peer's whole job) | **HELD** |
+
+**Eight held, two missed (Q5, Q6).** By confidence the expected number of holds was 7.05 of 10, so the count is a little better than forecast, and the misses are the ones I was surest of in the wrong direction: **Q6 at 80 percent is the worst.** The sizes of my point estimates were wrong where the card is involved: the capture by 2.4 times (14 against 33.3), the CPU route by 2.1 times, the GPU route by 1.8 times, and the pass alone by 8.8 times (0.4 against 3.50). The pack, which runs in JavaScript, was close (3 against 3.35); the upload was overestimated (2 against 0.95).
+
+**What it says.**
+* **The capture is the cost.** C is 88.6 percent of the sum of the three CPU parts (33.3 of 37.6), the pack 8.9 percent and the upload 2.5. The six renders are 10 percent of C (3.30 of 33.3), so the six awaited readbacks and the unpack are about 30 ms, which is the reading I registered as the one Q3 and Q4 would test (the readbacks, not the field's rendering): both held.
+* **Removing the cube's readback and the luminance upload takes the route from 40.0 to 5.55 ms**, 0.139 of it, 34.5 ms a frame (Q7). The estimate that 2f prints, composed from two devices (the GPU route plus 15.3's gather), is **6.85 ms against 41.3 for the CPU route plus the same gather**. It is an estimate, not a measured frame (2g measures it).
+* **The capture is dearer on this card than on SwiftShader (33.3 against 25.5 ms)**, while the renders are three times cheaper (3.30 against 11.3). A software adapter has no hop to a GPU process; here each of the six readbacks pays one. That is two numbers set beside each other, not a measured breakdown of the readback.
+* **The pass alone (3.50 ms) costs more than it adds to the route.** The GPU route less the six renders is 5.55 - 3.30 = 2.25 ms, less than P alone. My reading, NOT tested: six separate submits and a wait cost a wall clock that does not shrink when the passes sit behind the renders in the same queue, so P overstates what the pass adds. Q6's reasoning ("a pass over 1.5 MB is a small fraction of a millisecond") was about the GPU's time; the wall clock around six submits is what P measures, and I should not have forecast it at 1 ms. GPU timestamps would separate the two; they are not built.
+* **Spikes.** C reaches 72.4 ms and the partitioned route 81.4 ms against medians of 33.3 and 37.8: a frame in this loop can cost twice its median. The pack's maximum is 15.9 ms against a median of 3.35.
+
+**What this does not say.** (1) The gather in the page: 2g runs it there; nothing here is a measured whole frame. (2) A flight, a changing scene, another cube size or another GPU. (3) How much of the 30 ms is the six readbacks and how much the JavaScript unpack: C is one number. (4) Why the pass alone costs what it does (the reading above is a guess). **What stands:** 16.2's sweep and 16.1's SwiftShader read; no registered threshold was moved.
+
+**A disclosure for 2g (section 17, registered at `b7bf704c1` BEFORE this read).** The 2g estimates I registered (the GPU route 3.0, the GPU frame 4.8, the CPU frame 21 ms) were built on 2f's point estimates, and this read says all three were low. **I have not changed section 17 and will score it on the numbers registered there.** What this read makes likelier, said before 2g's own numbers exist: W7 (the GPU frame <= 6.5 ms) to MISS, since 5.55 plus a gather of 1.3 is already 6.85; W10 (the CPU frame between 12 and 40 ms) to MISS, since the CPU route alone is 40.0 before the gather is added; W6 (<= 16.7 ms) and W9 (the GPU frame <= 0.35 of the CPU frame, about 0.17 on these figures) to HOLD. W8 is the same run's GPU route plus 1.30, so this read does not shift it.
+
 ## 17. STAGE 2g: THE WHOLE FRAME ON ONE DEVICE -- THE GATHER IN THE ENGINE'S OWN PAGE (registered 2026-12-13, before the module, the tool or the gate exists)
 
 **Why.** Register 16 ends on an estimate it labels "composed from two devices": the GPU route measured in the engine's page (draw a face, run the luminance pass on it) plus the gather as 15.3 measured it in node-webgpu. No frame has run draw, luminance pass, gather, read-back and unpack on one device. Two things are unmeasured: **(1) what the gather costs when it runs beside the engine's own device in a browser (the read-back crosses a browser's GPU process; node-webgpu's does not); (2) what a whole frame costs there, and how it sits against the same frame with the cube captured and packed on the CPU (the frame 15 itemised, but with the engine's own capture in front of it).**
