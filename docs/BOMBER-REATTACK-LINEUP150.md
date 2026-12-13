@@ -50,3 +50,50 @@ If any check fails, LINE-UP-150 is VOID.
 **What it will not say.** It covers head-on only, at scale 2, with `regular` gunners, and one speed. Whether it fires because of a lower angle of attack is not measured here. A fired re-attack says only that the fix worked.
 
 **Cost:** 128 fights, about a minute. The tool will be `tools/ship/bomberReattackLineup150.mjs`. Its output, `brain/rig-results/bomber-reattack-lineup150.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-13; `brain/rig-results/bomber-reattack-lineup150.json`, 128 fights, committed unread at `70a9410b0`, sha256 7e2a156d62249626..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- While building the tool, seed 11 (not in the round's set).
+- There, LINE-UP-150's jet 2 fired 20 rounds in its re-attack, and the bomber went down (60 hits against LINE-UP's 46). It was the first re-attack seen to fire in this line.
+- The gate pins that fight. That early look pointed at readings 1 and 2.
+
+**All three checks pass:**
+- check 1, the re-attack happens: 65 of 71 silent jets that left began a second attack
+- check 2, the rule flies: 1 of 96
+- check 3, **it lines up: 65 of 65** hand-backs, even with the wider reversal
+
+| arm | rounds hit | hits after a first re-attack began | bombers shot down | rammed | jets lost to the gunners | jets flying at the end | re-attacks (lined up) | jets firing in a re-attack (rounds) |
+|---|---|---|---|---|---|---|---|---|
+| LINE-UP (120 m/s) | 1472 | **0** | **6** | 1 | 0 | 85 | 65 (65) | **0 (0)** |
+| LINE-UP-150 | 1890 | **418** | **28** | 1 | 0 | 85 | 65 (65) | **34 (567)** |
+| SILENT LINE-UP | 1472 | 0 | 6 | 1 | 0 | 85 | 65 (65) | 0 (0) |
+| SILENT LINE-UP-150 | 1890 | 418 | 28 | 1 | 0 | 85 | 65 (65) | 34 (567) |
+
+**READING 1 (the second pass): ITS SECOND PASS FIRES.** 34 jets fired in a re-attack, 567 rounds, against LINE-UP's 0. This is the first time a re-attack has fired in this whole line of rounds.
+
+**READING 2 (the bomber): IT BRINGS THE BOMBER DOWN.** 28 of 32 bombers shot down, against 6, by gunfire. Rams are 1 in each arm. The re-attacks landed 418 hits after the first one began, from 567 rounds fired in re-attacks.
+
+**READING 3 (the cost): NOT SHOWN.** No jet was lost to the gunners in either arm. 85 were flying at the end in both.
+
+**What it shows.**
+- **One number fixed the re-attack: the line-up speed.** The same straight line-up at 120 m/s fired nothing. At 150 m/s, the speed the jet's gun is boresighted for, it fires and kills.
+- That is what the aim round's result predicted: a slow jet flies nose-high, so its gun points over the bomber.
+- **Said plainly:** this round did not measure the angle of attack, so that the fix worked *through* the angle of attack is the aim round's reading, not this one's.
+- **The gunners make no difference here.** The firing and SILENT arms are identical to the round, and no jet was lost in either. The long extension keeps the jets out of the turrets' reach, as in the straight and line-up rounds.
+- **Not measured:** why 31 of the 65 re-attacks did not fire. The jets fly in close company, so the likeliest reading is that the bomber was already down, or a friend was in line, when the later ones arrived.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| Reading 1, ITS SECOND PASS FIRES | 55 | **came** (34) |
+| Reading 2, IT BRINGS THE BOMBER DOWN | 30 | **came** (28 against 6) |
+| Reading 3, IT COSTS JETS | 20 | did not (0 against 0) |
+| Check 1, the re-attack happens | 65 | **came** (65 of 71) |
+| Check 2, the rule flies | 85 | **came** (1 of 96) |
+| Check 3, it lines up | 50 | **came** (65 of 65) |
+
+**What it does not say.**
+- It covers head-on only, at scale 2, with `regular` gunners, one line-up speed and one geometry. Other scales and gunner crews are untried.
+- The rule takes about 2.5 minutes from the first pass to the second, so a 300 s fight holds about one re-attack per jet.

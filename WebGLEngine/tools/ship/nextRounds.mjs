@@ -5039,7 +5039,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-reattack-lineup150",
-        blocker: "OPEN -- REGISTERED 2026-12-13 (docs/BOMBER-REATTACK-LINEUP150.md): the line-up round's rule with the LINE-UP phase at 150 m/s, not 120; against LINE-UP, firing and silent; seeds 2701-2732; not yet flown",
+        blocker: "DONE -- read 2026-12-13 (docs/BOMBER-REATTACK-LINEUP150.md RESULT): ITS SECOND PASS FIRES (34 jets, 567 rounds, against 0) and IT BRINGS THE BOMBER DOWN (28 of 32 shot down, against 6; 418 hits after a first re-attack began); IT COSTS JETS NOT SHOWN (0 lost in either arm). All three checks pass, and it lines up 65 of 65. One number, the line-up speed 120 -> 150 m/s (the gun's boresight speed), turned a re-attack that never fired into one that kills. The angle of attack was not measured in this round",
         what: "The aim round: lined-up re-attacks miss with the gun 0.014 rad high, at 115 m/s and 0.033 rad angle of attack; the gun is boresighted for 0.012, the jet's trim at 150 m/s.",
         how: "Registered: one change, the line-up speed; checks that it re-attacks, flies and still lines up; readings on second-pass fire, bombers down and jets lost.",
         why: "Whether a lined-up re-attack at the gun's speed fires.",
