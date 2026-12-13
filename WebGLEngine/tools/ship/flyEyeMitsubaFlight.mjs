@@ -161,8 +161,8 @@ export function formatReport(r) {
 }
 
 /** The comparison made from a FEV1 file: the key's values for the same frames, the agreement, and the model's readings from both. Reads the answer key (about 100 ms a frame). */
-export function readFlights(file, { speed = B.STIM.speed, eye = F.makeEye(), units = L.loadUnits("R"), keyVals = null } = {}) {
-    const bytes = fs.statSync(file).size, fev = readFev1(fs.readFileSync(file)), spec = flightSpec({ speed }), rows = spec.frames;
+export function readFlights(file, { speed = B.STIM.speed, eye = F.makeEye(), units = L.loadUnits("R"), keyVals = null, specOf = flightSpec } = {}) {
+    const bytes = fs.statSync(file).size, fev = readFev1(fs.readFileSync(file)), spec = specOf({ speed }), rows = spec.frames;
     if (fev.header.frames !== rows.length || fev.header.cells !== eye.n) throw new Error(`readFlights: the file has ${fev.header.frames} frames of ${fev.header.cells} cells; the flights are ${rows.length} frames and the eye ${eye.n} cells`);
     const nL = spec.counts.loom, geo = { loom: B.stimulus("loom", { speed }), pass: B.stimulus("pass", { speed }) };
     // The answer key is made from the stage 3 flights' OWN rows (az, el, dist, theta: B.stimulus), as stage 3 made it; the spec's rows are the fly-frame centres Mitsuba was given and carry no `dist`, so a key made from them
