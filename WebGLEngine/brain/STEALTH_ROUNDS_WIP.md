@@ -2087,3 +2087,12 @@ The Round 90 and 94 crab numbers are full-model simulations and already contain 
 **Verdict rule.** SUPPORTED if in BOTH experiments the pos coefficient is negative with one-sided permutation p below 0.05. Otherwise NOT SUPPORTED.
 **Predictions.** Experiment 1 decline p < 0.05: 55%; Experiment 2: 45%; both: 30%.
 **NOT CHECKED:** the invisible-disc trials, treatment-by-position interactions, the first-trial effect, crab size, the data's relation to the paper's analysis code (not in the zip), whether the Santon file's order is presentation order.
+
+
+## Round 103 RESULT (2026-12-13; one run of `tools/segmentOrder103Agg.py`, read once, output as printed)
+**NOT SUPPORTED** (P1 held, P2 failed; I gave the verdict 30%).
+- Experiment 1 (224 visible trials, 56 crabs): response rate segments 1 to 4 0.518, 5 to 8 0.393; pos coefficient -1.177; one-sided within-crab permutation p 0.0400.
+- Experiment 2 (336 visible trials, 48 crabs): 0.482 and 0.512; coefficient -0.045; p 0.3923.
+- Pooled: 560 trials; 0.496 and 0.464; coefficient -0.376; p 0.0670. (Defect, found when reading: the crab IDs Crab001 to Crab056 are reused between the two experiments for different animals, so the pooled permutation treated 104 crabs as 56 and its p is not reliable; I did not rerun it.)
+- *Inference.* A decline of the response with presentation order shows in Experiment 1 (borderline, p 0.04) and not in Experiment 2, so this second dataset gives weak support only. Its effect (-1.2 logit over a session in Experiment 1) is of the size of the Santon file's (-1.56), but Experiment 2 has about none. The Santon row-order effect is therefore neither confirmed nor refuted as a real session decline. The task here is also different (eight treatments of one trial at a time within a crab, 5 s each; Santon's had at least 30 s gaps).
+**NOT CHECKED:** the invisible-disc trials, treatment-by-position interactions, a corrected pooled test, whether the Santon file's order is presentation order.
