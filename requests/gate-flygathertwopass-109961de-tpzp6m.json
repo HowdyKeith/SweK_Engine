@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flygathertwopass-109961de-tpzp6m",
+ "kind": "gate",
+ "gate": "tools/ship/flyGatherTwoPass-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-13T15:18:22Z",
+ "commit": "109961def5bdce512ba83f8f4921707466883dba",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "stage 2d: the two-pass gather gate on the rig's real GPU (reads W1 to W8 of register 14); 183 rows, about 36 s on SwiftShader"
+}
