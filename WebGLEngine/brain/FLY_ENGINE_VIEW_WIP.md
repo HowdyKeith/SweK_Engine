@@ -1226,3 +1226,38 @@ The accuracy: 393,216 values, the largest difference **1.49e-8**, 0 over 1e-6 (S
 On SwiftShader W1 to W4 are graded and **W5 to W10 are NOT READ**, as in 15 and 16: a software adapter's render and read-back are a CPU's.
 
 **What a hold would say, and would not.** W5 to W8 together say whether the composed estimate of 16 was right, that is, whether the gather behaves in the engine's page as it did in node; W6 and W7 say whether a whole fly-eye frame fits in a 60 Hz frame with room, and by how much; W9 says what removing the cube's capture and read-back from the frame is worth, end to end. **Not said:** a fly eye FLIGHT (the loops capture the same pose and scene; the pose uniform is rewritten each frame, so its write is in (F), but nothing in the scene changes), the two-pass kernel wired into `flyEngineGpu` (2h), webgl2 (no compute), another cube size or panorama, GPU timestamps, another GPU, the serial variant, the table kernel, a real fly eye's axes (the bench's generic ones stand in, same count). **What stays unchanged:** the engine's capture and device, the kernels and their gates, 14's and 15's numbers, 16's forecasts and their reading when it comes.
+
+### 17.1 RESULT on SwiftShader, the read (2026-12-13: the in-page gather, the timing module, the command and the gate were committed at `9af7ce01d`, 172 rows; the gate's own run, made BEFORE that commit with only its PASS and FAIL rows printed, was read once at its section 9 after the push. SAID FIRST, BELOW)
+
+**What I saw before the read, said plainly:** (1) a smoke page at `--size 32 --reps 2 --warmup 1`, of which I printed only booleans (software true, every time finite and above zero, all 3n output words written, the 3 spare words untouched, every eye value above zero, the eye values and the two routes within 0.1 percent): no time and no accuracy value. (2) **The gate's first run was red through a mistake of mine in the gate, not in the tool:** section 3 handed `panoDifference` the panorama object where it wants the object's `data`; the run died there with an uncaught exception after 42 passed rows (the exception row and the "ended before its summary" row were the two reds), before any registered number was printed; I fixed the call and the second run was 172 of 172. (3) 16.3 had already said, before this read, that the rig's 2f numbers make W7 and W10 likelier to miss and W6 and W9 likelier to hold; none of that is a number from this page. (4) **Two bounds I wrote into the gate before I saw their numbers, not registered forecasts:** the wiring check that the twin's mean eye value is within 0.05 of the answer key's (the scene ray cast along each of the 1515 axes through `flyEngineView.lumaAlong`) and that the routes are within 1 percent of the twin. The first complete run read 0.5759 against the key's 0.5748 and a largest difference of 0.027 percent, so neither bound was moved.
+
+The adapter: `google swiftshader`, SOFTWARE (the hardware launch reaches SwiftShader on this box). Medians, with min and max, ms (cube 256, 1515 axes, a 1024 x 512 panorama of 2 x 2 sub-samples, 3 warm-ups and 20 timed frames in each loop):
+
+| part | median | min, max |
+|---|---|---|
+| (R) the six renders | 14.0 | 13.2, 15.5 |
+| (GR) the GPU route of 16 | 19.3 | 17.7, 23.4 |
+| (G) the gather alone, in the page | 122.5 | 106.5, 206.5 |
+| (F) the GPU frame | 169.8 | 143.6, 198.3 |
+| (FC) the CPU frame | 181.1 | 149.6, 218.7 |
+| built once: the pipelines, the uploads | 119.4, 5.70 | |
+
+Accuracy, in percent of full scale over the 1514 body axes: the GPU frame against the CPU twin median **5.96e-6**, p95 9.64e-5, max **2.69e-2**, the pixel counts equal in 98.7 percent of axes and never more than 1 apart, the axis straight ahead 5.96e-6 (2536 pixels each); the CPU frame against the twin median 5.96e-6, p95 9.69e-5, max 2.69e-2; **the GPU frame against the CPU frame at every axis: 1.19e-5**. Liveness: 4545 of 4545 words written and the 3 spare words untouched. The twin's picture: mean 0.576, all 1515 values above zero.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **W1** any device | the page's eye values against the CPU twin: median <= 0.001 and max <= 0.1 percent | 85 | 5.96e-6 and 2.69e-2 | **HELD** |
+| **W2** any device | the GPU frame and the CPU frame agree to 0.001 percent at every axis | 85 | 1.19e-5 | **HELD** |
+| **W3** any device | all 3n words written, the 3 spare words untouched | 95 | 4545 of 4545, untouched | **HELD** |
+| **W4** any device | (F) within 15 percent of (GR) + (G) | 70 | 169.8 against 19.3 + 122.5 = 141.8, ratio **1.197** | **MISSED** |
+| **W5 to W10** the rig | | | | **NOT READ** (software) |
+| **W11** the gate's cost | <= 150 s | 50 | 25.4 s here | **HELD** |
+
+**Three held, one missed, six not read, and the cost held.** By confidence the expected number of holds of W1 to W4 was 3.35 of 4, so the count is as forecast; the miss is the 70 percent row.
+
+**What it says, and what it does not.**
+* **The gather runs in the engine's own page and is right.** The two routes agree to 1.19e-5 percent and both sit within 0.027 percent of the f64 twin. The largest error against the twin (2.69e-2) is the same to three figures for the GPU frame and for the CPU frame, whose luminances differ by about 6e-8, so that error belongs to the gather's f32 arithmetic (or the twin's) and not to the luminance pass. That is a reading of the printed numbers, not a test of where it arises.
+* **W4's miss: the loops measured apart sum to LESS than the frame that does them together, by 28 ms (20 percent).** I have not tested why. A guess, untested: on a CPU rasteriser the six renders between one frame's gather and the next can evict what the gather reads (the 2 MB panorama and the tables), which the gather loop, running the gather back to back, does not suffer. On a card W4 may hold or miss for a different reason; it is graded there again at W4's own bound.
+* **On this adapter the gather (122.5 ms) is six times the GPU route (19.3)**, the reverse of a card's expected order; nothing here is a number about a card, and W5 to W10 are NOT READ.
+
+**Not said:** anything about a card; a flight; the kernel in `flyEngineGpu`. **Not done and not claimed:** the sweep of the three files and the gate (next); the win32 spelling probe; the rig's read (a gate request, `--platform win32`); W5 to W10.
