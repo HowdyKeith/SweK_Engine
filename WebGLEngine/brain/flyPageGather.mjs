@@ -97,6 +97,16 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
             if (!Pose || !Pose.f || !Pose.l || !Pose.u) throw new Error("setPose: P needs f, l and u");
             gpu.queue.writeBuffer(uniBuf, 0, uniform(Pose));
         },
+        /** 2q (register 26): the panorama pass, the gather pass and the output's copy into `copyTo` (a buffer of at least outWords * 4 bytes), each optional, into the CALLER'S encoder -- the frame taken apart.
+         *  Nothing is submitted and no staging slot is touched. All three false is refused by name (an encoder with nothing in it is not a part). */
+        encodeParts(enc, { pano = true, gather = true, copyTo = null } = {}) {
+            if (!enc || typeof enc.beginComputePass !== "function") throw new Error("encodeParts: enc is not a command encoder");
+            if (!pano && !gather && !copyTo) throw new Error("encodeParts: no part asked for (pano, gather and copyTo all off)");
+            if (copyTo && !(copyTo.size >= outBytes)) throw new Error("encodeParts: copyTo holds " + (copyTo.size) + " bytes -- the output is " + outBytes);
+            if (pano) { const cp = enc.beginComputePass(); cp.setPipeline(pipes.pano); cp.setBindGroup(0, binds.pano); cp.dispatchWorkgroups(...dims.pano); cp.end(); }
+            if (gather) { const cp = enc.beginComputePass(); cp.setPipeline(pipes.gather); cp.setBindGroup(0, binds.gather); cp.dispatchWorkgroups(...dims.gather); cp.end(); }
+            if (copyTo) enc.copyBufferToBuffer(outBuf, 0, copyTo, 0, outBytes);
+        },
         /** Puts the sentinel back in every output word (so one frame's answer is not read for another's). */
         resetOut() { gpu.queue.writeBuffer(outBuf, 0, sentinels()); },
         /** One frame: pass 1, pass 2 and the copy in one command buffer, submitted, then the map. Returns the output's words as a Float32Array (a copy). The first call is wrapped in an error scope: a device that REJECTS it throws. */

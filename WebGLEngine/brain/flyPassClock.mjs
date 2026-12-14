@@ -62,6 +62,24 @@ export function createPassClock(gpu, { capacity = PASS_CLOCK_CAPACITY, U = globa
                 return durationsOf(Array.from(stamps), labels);
             } finally { try { res.destroy(); } catch (e) { /* gone */ } try { st.destroy(); } catch (e) { /* gone */ } }
         },
+        /** 2q (register 26): the stamps since the last read as [{ label, begin, end }] in ms from the EARLIEST of them, in the order the passes were begun (so the gap between two passes, even in two
+         *  submits, is a subtraction). Clears them, as read() does. A pass whose end is before its begin, or not a stamp, is { label, begin: NaN, end: NaN } (not dropped: a gap read from it is then NaN). */
+        async readStamps() {
+            const labels = taken; taken = [];
+            if (!labels.length) return [];
+            const bytes = labels.length * 16, res = gpu.createBuffer({ size: bytes, usage: U.QUERY_RESOLVE | U.COPY_SRC }), st = gpu.createBuffer({ size: bytes, usage: U.COPY_DST | U.MAP_READ });
+            try {
+                const enc = gpu.createCommandEncoder();
+                enc.resolveQuerySet(qset, 0, 2 * labels.length, res, 0);
+                enc.copyBufferToBuffer(res, 0, st, 0, bytes);
+                gpu.queue.submit([enc.finish()]);
+                await st.mapAsync(M.READ);
+                const s = Array.from(new BigUint64Array(st.getMappedRange().slice(0))); st.unmap();
+                const good = (i) => typeof s[2 * i] === "bigint" && typeof s[2 * i + 1] === "bigint" && s[2 * i + 1] >= s[2 * i];
+                const ok = labels.map((_, i) => good(i)), base = labels.reduce((m, _, i) => (ok[i] && (m === null || s[2 * i] < m) ? s[2 * i] : m), null);
+                return labels.map((label, i) => (ok[i] ? { label, begin: Number(s[2 * i] - base) / 1e6, end: Number(s[2 * i + 1] - base) / 1e6 } : { label, begin: NaN, end: NaN }));
+            } finally { try { res.destroy(); } catch (e) { /* gone */ } try { st.destroy(); } catch (e) { /* gone */ } }
+        },
         destroy() { on = false; if (qset) { try { qset.destroy(); } catch (e) { /* the device is going away */ } qset = null; } },
     };
 }
