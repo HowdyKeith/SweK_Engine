@@ -10,5 +10,6 @@
  "created": "2026-12-14T17:50:41Z",
  "commit": "24aedf51136cadff1f593da0c39668ee01831ab2",
  "by": "vm",
- "note": "2p, section 34: the one-pass atlas frame at 1, 16, 128, 1024 bodies, pipelined and lone, alternated; forecasts M4-M8 are the rig's"
+ "note": "2p, section 34: the one-pass atlas frame at 1, 16, 128, 1024 bodies, pipelined and lone, alternated; forecasts M4-M8 are the rig's",
+ "sig": "58a3b43e1ea5f549aea498900fc614063ec6a9d053e4e24431302fc02b00ae6e"
 }
