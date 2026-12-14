@@ -82,8 +82,9 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
 
     let checked = false, serial = 0;
     const out = new Array(ring).fill(null);   // the ticket each slot is holding, until it is collected
-    const encodeFrame = (dst) => {
+    const encodeFrame = (dst, prelude = null) => {
         const enc = gpu.createCommandEncoder();
+        if (prelude) prelude(enc);   // 2l (register 22): the caller's passes first, in the same command buffer
         let cp = enc.beginComputePass(); cp.setPipeline(pipes.pano); cp.setBindGroup(0, binds.pano); cp.dispatchWorkgroups(...dims.pano); cp.end();
         cp = enc.beginComputePass(); cp.setPipeline(pipes.gather); cp.setBindGroup(0, binds.gather); cp.dispatchWorkgroups(...dims.gather); cp.end();
         enc.copyBufferToBuffer(outBuf, 0, dst, 0, outBytes);
@@ -113,13 +114,15 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
             const raw = new Float32Array(readBuf.getMappedRange().slice(0)); readBuf.unmap();
             return raw;
         },
-        /** Pipelined: the passes and the copy into staging slot (serial mod ring), submitted, and that slot's map STARTED (not awaited). Returns a ticket { serial, slot }. */
-        async submit() {
+        /** Pipelined: the passes and the copy into staging slot (serial mod ring), submitted, and that slot's map STARTED (not awaited). Returns a ticket { serial, slot }.
+         *  2l (register 22): `prelude(enc)`, when given, encodes into the same encoder BEFORE the two passes, so one submit carries both. Not a function: refused by name. */
+        async submit({ prelude = null } = {}) {
+            if (prelude !== null && typeof prelude !== "function") throw new Error("submit: prelude must be a function of the encoder");
             const slot = serial % ring;
             if (out[slot]) throw new Error("submit: staging slot " + slot + " still holds ticket " + out[slot].serial + " -- collect it first (ring " + ring + ")");
             const first = !checked; checked = true;
             if (first) gpu.pushErrorScope("validation");
-            encodeFrame(slots[slot]);
+            encodeFrame(slots[slot], prelude);
             if (first) { const v = await gpu.popErrorScope(); if (v) throw new Error("the device REJECTED the first frame -- an empty read-back is not a measurement: " + messageOf(v)); }
             const ticket = { serial: serial++, slot, mapped: slots[slot].mapAsync(M.READ) };
             out[slot] = ticket;
