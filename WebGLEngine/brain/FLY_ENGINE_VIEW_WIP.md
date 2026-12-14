@@ -1480,3 +1480,40 @@ The adapter: google swiftshader (SOFTWARE); low-power and high-performance the s
 ### 19.2 THE SWEEP (before the read)
 
 24 one-spot mutants of the five files, the whole gate on each: 22 red by name at first, **X3 green** (the software flag read as `=== true`: every scripted page said software outright), **T10 red only through a crash** (an unguarded row read a null). And one finding that was a blind spot in the MEASUREMENT: **M1 (the ball's records never written to the card) was red only on the null backend's row**, because the twin is captured through the same field, so a ball the card never moved is stale in the twin too and I1 and I2 would not see it. The accuracy now also reads an answer key (the scene's analytic luminance, with and without the ball) and the gate's small page asserts the twin and the frame agree with it on at least half the ball's axes. That bound was 0.8 at first, a guess; the small page (size 64) read 0.68 and 0.82 and I set it to 0.5, which a stale ball fails. Re-run: M1 2 red (the new row among them), X3 1 red, T10 4 red with no crash. 113 rows became 118. The answer-key code changed the module BEFORE the registered read; the registered forecasts did not change.
+
+### 19.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flymotionframe-3e47c38a-tq0hdn` at `3e47c38a8`; peer "Greener", status ok, exit 0, a 60.4 s job, the gate's own clock 15.8 s, 118 of 118 rows; read ONCE at section 10)
+
+The adapter: nvidia pascal, hardware, the hardware launch (no fallback). Low-power and high-performance: the same card. Medians, ms (12 timed frames, 3 warm-ups each loop):
+
+| size | (S) static | (M) moving | draws | luma | pano | gather | GPU busy | (M) - busy |
+|---|---|---|---|---|---|---|---|---|
+| 128 | 5.50 | 5.75 | 0.06 | 0.04 | 0.06 | 0.37 | 0.52 | 5.23 |
+| 256 | 5.00 | 5.05 | 0.06 | 0.06 | 0.07 | 0.38 | 0.57 | 4.48 |
+| 512 | 5.00 | 5.00 | 0.10 | 0.15 | 0.13 | 0.50 | 0.88 | 4.12 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **I1** | every flight frame against its own twin | 85 | median 5.96e-6 every frame, max 2.13e-4 to 3.32e-2 | **HELD** |
+| **I2** | not a frame late | 90 | 58.5 to 60.0 against at most 3.32e-2 | **HELD** |
+| **I3** | all 3n words, spares untouched | 95 | 4545 of 4545, all six frames | **HELD** |
+| **I4** | stamps granted, every part above zero, every size | 80 | every part 0.04 ms or more | **HELD** |
+| **I5** | (M) <= 1.25 x (S) at 256 | 75 | 5.05 against 5.00, ratio 1.010 | **HELD** |
+| **I6** | (M) <= 8 ms at 256 | 65 | 5.05 | **HELD** |
+| **I7** | GPU busy <= 0.6 x (M) at 256 | 70 | 0.57 against 5.05, ratio 0.113 | **HELD** |
+| **I8** | pano + gather on the card, 0.2 to 1.0 ms at 256 | 60 | 0.07 + 0.38 = 0.44 | **HELD** |
+| **I9** | (M) at 512 <= 2 x (M) at 128 | 65 | 5.00 against 5.75, ratio 0.87 | **HELD** |
+| **I10** | the stamped draws at 512 >= 2 x those at 128 | 50 | 0.10 against 0.06, ratio 1.60 | **MISSED** |
+| **I11** | low-power and high-performance the same adapter | 60 | both nvidia pascal | **HELD** |
+| **I12** | the gate <= 180 s | 50 | 37.6 s on SwiftShader (19.1); 15.8 s here | **HELD** |
+
+**Eleven held, one missed** (by the registered confidences the expected count was 8.65). My point estimates against the reads at 256: (S) 6.4 against 5.00, (M) 6.8 against 5.05, GPU busy 1.5 against 0.57, overhead 5.3 against 4.48; (M) at 128 5.5 against 5.75, at 512 9 against 5.00. This time they were HIGH, the opposite of 17.3's, and the 512 estimate most of all.
+
+**What it says.**
+* **Motion is free on the card.** The moving frame costs what the static one does (5.05 against 5.00 ms at 256; at 512 the same 5.00): writing about a hundred records and a pose per frame is lost in the noise. And the eye is right in motion and never a frame late (I1 to I3), on a card as on SwiftShader, to the same figures.
+* **The frame is not the card's work: 89 percent of it is something else.** On the card the whole frame -- six cull-and-draw passes, six luminance passes, the panorama and the gather -- is 0.57 ms at 256. The frame is 5.05. About 4.5 ms is encoding, submitting, the waits and the map of the read-back (overhead is two loops' medians, as 19 defined it; the stamped frame's own wall clock, which adds read-backs, was 6.1 to 8.6). **The next millisecond is not in any shader; it is in how the frame is submitted and waited on** (eight submits and a map a frame). That is a reading of these numbers, not a tested cause.
+* **The frame does not grow with the cube:** 5.75, 5.05, 5.00 ms from 128 to 512, sixteen times the pixels. On the card the luminance pass does grow (0.04, 0.06, 0.15 ms) and the whole of the card's time nearly doubles (0.52 to 0.88), but that is under a millisecond inside a 5 ms frame.
+* **The gather is the card's biggest part** (0.38 of 0.57 ms at 256): the gather pass alone, against 18.3's 0.82 ms wall-clock dispatch in node-webgpu; that wall clock was mostly not the card either.
+* **I10 missed:** the draws grew 1.6 times, not 2, for sixteen times the pixels. At these sizes the cull and the six draws are fixed cost on this card (0.06 ms at 128 and at 256), as the miss line said it would mean.
+* **One GPU.** Chrome shows the rig one adapter for both preferences, so no second card was timed.
+
+**Not said, and one caution.** The stamps at the smallest parts read 0.04 to 0.07 ms with min and max equal to two places: they are near the clock's resolution on this card, so the draws' 0.06 at 128 and 256 is "under about a tenth of a millisecond", not a measured equality. Nothing about a scene of many objects, a turning eye, a display's vsync, webgl2, or a real fly eye's axes. The answer key on the rig reads the same as SwiftShader to the decimal (67.7 to 80.7 percent of ball axes): the twin and the frame are the engine's own on both devices.
