@@ -1,0 +1,13 @@
+{
+ "id": "gate-flysched-913e47e2-tq20bo",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 71.282,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T21:19:23.173Z",
+ "note": ""
+}

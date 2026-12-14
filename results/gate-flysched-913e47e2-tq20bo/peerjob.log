@@ -1,0 +1,69 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 40's configuration: 8 launches of 2 rounds, 2 warm-up and 10 pipelined steps a block, 2z's size, bodies, flight and ring, a clock of 1024 stamps; the ways B and F1 (1 and 1024 bodies, one level)
+  PASS  the thresholds (D2 a third; D3 15 percent; D4 r 0.6; D5 0.2 ms) and the claim 1/2
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, launches 1
+  PASS  schedArgs: the registered rounds, capacity, bodies, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): the clock of the registered capacity, the batch and the gather on its device, the gather wrapped by probeGather, the two fields B and F1, runSchedLaunch; everything destroyed
+  PASS  SCHED_SPEC: exactly the options --frames --launches --out --reps --size --warmup and the flags --hardware and --json, frozen
+
+2. schedOrder, framesOf, timeline, schedBlock, runSchedLaunch AND schedStats   (the section before took 0.0 s)
+  PASS  schedOrder: B, F1 on even rounds; F1, B on odd
+  PASS  framesOf, worked by hand: a work pass before any probe is ignored; a new frame at each probe; frame 0 probe 1 to 1.1, work 2 to 3 (two passes); frame 2 has one work pass (null); frame 3 a NaN (null)
+  PASS  timeline: the period is probe begin to probe begin (3), not work end to work end (4), when the frames' work differs
+  PASS  timeline, worked by hand: frame 1 against frame 0: period 4 - 1 = 3, busy 6 - 4 = 2, gap 4 - 3 = 1; a null on either side gives null
+  PASS  schedBlock: the probe on and the clock on, labels reset before every submit, each submit then the collect of the frame before, the last flushed, the clock off and the probe off, then the stamps read
+  PASS  schedBlock: per timed step (the warm-up dropped) submit 1, wait 2, step 3 (the first timed step waits on the warm-up's frame); the card's timeline from the stamps: period 10, busy 6, gap 4, three timed frames of four read
+  PASS  schedBlock: the card's timeline starts at the first TIMED frame: with a warm-up of 2 and periods 10, 11, 12, 13, the timed periods are 11, 12, 13   [11,12,13]
+  PASS  schedBlock: a submit that throws still flushes the frame in flight, and leaves the clock off and the probe off
+  PASS  runSchedLaunch: both ways counted with the probe off; rounds B, F1 then F1, B, each a stamped block
+  PASS  per way: 4 pooled steps, periods and gaps; medians B step 3, F1 step 3.5 (its waits 2.5); THE COST 0.5, the wait cost 0.5, the submit cost 0; no null frame
+  PASS  the cost is the STEPS' difference (0.75 = submit 0.25 + wait 0.5), the wait cost the waits' (0.5), the submit cost the submits' (0.25)   [0.75,0.5,0.25]
+  PASS  refusals by name: rounds 0, reps 0, warmup 0 (the first timed frame needs one before it), no clock, no probe, a ladder not B, F1
+  PASS  a timed frame whose stamps lost a work pass is counted in cardNulls (2 a way here: it and the frame after it) and left out of the medians
+  PASS  schedStats, worked by hand: costs 1 and 2, wait costs 1 and 1.75 (r 1), submit costs 0 and 0.25 (mean 0.125), F1 gap shares 1/2 and 2/3, pace 1 everywhere
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  five rows D1 to D5, all held on this fixture; on software (or no flag) D2 to D5 NOT READ
+  PASS  D1: seven launches miss; one null card frame misses; fewer periods than rounds x reps misses; a way at 1/3 misses
+  PASS  D2 ON its edge: a gap of exactly a third of the period (1 of 3) holds in every launch; a period one double longer in one launch misses
+  PASS  D3 either side of its edge (15 percent cannot be stood on exactly): a ratio of 1.14 or 0.86 holds, 1.16 or 0.84 misses, in either way
+  PASS  D4 ON its edge: r exactly 0.6 holds; costs that run opposite to the waits miss
+  PASS  D5 ON its edge: a mean submit cost of exactly 0.2 (two launches of 0.2) holds; a hair above misses
+  PASS  the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with each way's step, submit, wait and the card's period, busy and gap, and the costs; the spread across launches; the five forecasts last
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes EIGHT harness calls, each the same script and arguments with the hardware arguments; exits 0, prints the report then SCHED_JSON, writes --out as the same object
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter that changes does too
+  PASS  exit 2 on a bad option; exit 1 on a failed --out write after the SCHED_JSON line
+  PASS  a small real run (size 32, a flight of 2, two launches) exits 0 with a SCHED_JSON line, no page error
+  PASS  in both launches both ways counted 1/2 (the probe off) and EVERY timed pipelined frame's stamps read: 4 a way, no null, finite periods and gaps   [["4/0","4/0"],["4/0","4/0"]]
+
+5. THE REGISTERED EXPERIMENT (size 256; eight launches of B and F1, the card's clock on through the pipelined blocks; the engine's own device), printed   (the section before took 14.0 s)
+  PASS  the run ran eight pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 rounds, every way 20 timed steps
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 40 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 8 launches, each a fresh page: 2 rounds (B, F1 then F1, B), 2 warm-up and 10 pipelined steps a block, the card's clock on through every block
+  ----  launch 1: B step 1.30 (submit 0.400, wait 0.90), card period 1.36, busy 0.576, gap 0.78; F1 step 1.90 (submit 0.550, wait 1.05), card period 1.92, busy 1.663, gap 0.25; COST 0.60 (wait 0.15, submit 0.150)
+  ----  launch 2: B step 1.55 (submit 0.400, wait 1.00), card period 1.50, busy 0.575, gap 0.92; F1 step 2.95 (submit 0.600, wait 1.90), card period 2.08, busy 1.665, gap 0.40; COST 1.40 (wait 0.90, submit 0.200)
+  ----  launch 3: B step 1.10 (submit 0.300, wait 0.80), card period 1.13, busy 0.575, gap 0.55; F1 step 2.40 (submit 0.500, wait 1.95), card period 1.99, busy 1.667, gap 0.31; COST 1.30 (wait 1.15, submit 0.200)
+  ----  launch 4: B step 1.90 (submit 0.600, wait 1.20), card period 1.95, busy 0.566, gap 1.38; F1 step 2.65 (submit 0.850, wait 1.60), card period 2.65, busy 1.650, gap 1.00; COST 0.75 (wait 0.40, submit 0.250)
+  ----  launch 5: B step 1.35 (submit 0.400, wait 0.90), card period 1.33, busy 0.576, gap 0.75; F1 step 2.35 (submit 0.500, wait 1.40), card period 2.39, busy 1.668, gap 0.72; COST 1.00 (wait 0.50, submit 0.100)
+  ----  launch 6: B step 1.20 (submit 0.300, wait 0.90), card period 1.20, busy 0.578, gap 0.63; F1 step 2.25 (submit 0.500, wait 1.50), card period 2.12, busy 1.665, gap 0.46; COST 1.05 (wait 0.60, submit 0.200)
+  ----  launch 7: B step 1.20 (submit 0.400, wait 0.80), card period 1.18, busy 0.577, gap 0.60; F1 step 2.40 (submit 0.500, wait 1.85), card period 2.02, busy 1.668, gap 0.34; COST 1.20 (wait 1.05, submit 0.100)
+  ----  launch 8: B step 1.40 (submit 0.400, wait 0.80), card period 1.38, busy 0.564, gap 0.82; F1 step 2.05 (submit 0.600, wait 1.25), card period 2.16, busy 1.654, gap 0.51; COST 0.65 (wait 0.45, submit 0.200)
+  ----  across launches: page cost 0.60, 1.40, 1.30, 0.75, 1.00, 1.05, 1.20, 0.65; wait cost 0.15, 0.90, 1.15, 0.40, 0.50, 0.60, 1.05, 0.45 (r 0.897); submit cost mean 0.175; F1 gap share 0.131, 0.192, 0.154, 0.378, 0.301, 0.215, 0.170, 0.237
+  ----  FORECAST D1: HELD -- all 8 launches ran; every timed pipelined frame's stamps read a probe and at least two work passes, its period and gap finite   8 launches; timed frames read 20+20, 20+20, 20+20, 20+20, 20+20, 20+20, 20+20, 20+20
+  ----  FORECAST D2: MISSED -- in F1 the card is idle much of the time: in every launch the median gap is at least a third of the median period   0.131, 0.192, 0.154, 0.378, 0.301, 0.215, 0.170, 0.237
+  ----  FORECAST D3: MISSED -- the card runs at the page's pace: in every launch and way the median card period is within 15 percent of the median page step   1.043/1.009, 0.966/0.703, 1.026/0.828, 1.026/1.000, 0.983/1.016, 1.004/0.942, 0.984/0.842, 0.984/1.053
+  ----  FORECAST D4: HELD -- across the launches the wait cost carries the page's cost: r >= 0.6   r 0.897
+  ----  FORECAST D5: HELD -- the mean submit cost is at most 0.2 ms   0.175 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 15.0 s)
+  ----  forecast D6: HELD -- this gate ran in 29.2 s against the registered 540 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  D6 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 40 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 08dc671d5 -- the section exists, every one of its 6 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+38/38 checks pass
