@@ -10,5 +10,6 @@
  "created": "2026-12-14T13:07:54Z",
  "commit": "55c665733b26ce17c3c79a5ce623d2588f034a0f",
  "by": "vm",
- "note": "Fly eye 2o (register 25): when the page hears -- the empty round trip, a 16-byte read-back and the stamped turn frame, each alone; O3-O6 are the rig's. Read once at section 6."
+ "note": "Fly eye 2o (register 25): when the page hears -- the empty round trip, a 16-byte read-back and the stamped turn frame, each alone; O3-O6 are the rig's. Read once at section 6.",
+ "sig": "a11031e9e44924d6d5a3677da4a02eeaa76b5dd060554113cc5a432dacdf7d49"
 }
