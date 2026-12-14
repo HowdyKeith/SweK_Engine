@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyenginegpu-5a2ed70a-tq00ja",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 104.622,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T00:44:16.441Z",
+ "note": ""
+}
