@@ -783,7 +783,11 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
             }
         }
     }
-    function frame({ viewProj, view = null, proj = null, eye, clear = [0, 0, 0, 1], read = false, target = null }) {
+    function frame({ viewProj, view = null, proj = null, eye, clear = [0, 0, 0, 1], read = false, target = null, timing = false }) {
+        // 2026-12-14 (fly eye 2i, register 19 of brain/FLY_ENGINE_VIEW_WIP.md) -- `timing: true` hands gfx/device.js's own frame({ timing: true }) through: the cull's compute pass and the render pass
+        // are stamped on the card and the frame returns `gpuMs` (a promise of { compute, render, total, passes, renderPass }). Refused with a read and with two-phase occlusion (each makes a second frame or
+        // a read-back that this one promise would not describe). Off by default: nothing else changes.
+        if (timing && (read || twoPhase)) throw new Error("gpuDriven: frame({ timing: true }) is refused with " + (read ? "read: true" : "two-phase occlusion") + " -- it stamps one frame and returns one gpuMs");
         if (occ && (!view || !proj)) throw new Error("gpuDriven: an occluding scene needs `view` and `proj` separately -- the Hi-Z test works in view space");
         const day = typeof clock === "function" ? clock() : null;
         const u = packCullUniforms({ planes: frustumPlanes(viewProj), eye, thresholds: ranked.thresholds, count, lodCount, cap, fleetCount, clock: day });
@@ -802,7 +806,7 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
             // the same canvas, such as the traders over the orrery's bodies.
             if (clear === null) pass.begin(); else pass.clear(clear);
             drawPhase(pass, outBuf, cmdBuf, twin && twin.counts, ctx);
-        }, (read && !twoPhase) || target ? { ...((read && !twoPhase) ? { read: true } : {}), ...(target ? { target } : {}) } : undefined);
+        }, (read && !twoPhase) || target || timing ? { ...((read && !twoPhase) ? { read: true } : {}), ...(target ? { target } : {}), ...(timing ? { timing: true } : {}) } : undefined);
         // the pyramid for the NEXT frame comes from this frame's depth -- classic two-pass occlusion
         const built = occ ? buildHiz() : false;
         let readback2 = null, phase2 = false;
@@ -823,7 +827,7 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
         }
         return { backend: device.backend, path: gpuPath ? "compute+drawIndexedIndirect" : "cpu-twin+drawIndexed", lodCount, fleetCount, regionCount, count, uniforms: u,
                  occlusion: occ, twoPhase, phase2Ran: phase2, occUniforms: occU, pyramidUsed: !!(occU && occU[35] > 0), pyramidBuilt: built,
-                 ...(read ? { pixels: twoPhase ? readback2 : readback } : {}) };
+                 ...(read ? { pixels: twoPhase ? readback2 : readback } : {}), ...(timing ? { gpuMs: Promise.resolve(readback).then((x) => (x ? x.gpuMs : null)) } : {}) };
     }
     /**
      * Level 13 -- PICK: what is under pixel (x, y) of the last frame. The pick picture is the last compacted records

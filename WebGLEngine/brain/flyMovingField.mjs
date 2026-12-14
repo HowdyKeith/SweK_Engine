@@ -1,0 +1,62 @@
+// WebGLEngine/brain/flyMovingField.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyMotionFrame-selfcheck.mjs. Registered: brain/FLY_ENGINE_VIEW_WIP.md section 19 (committed at 924ebbbf6, before this file existed).
+//
+// STAGE 1'S FIELD, IN MOTION. flyEngineView.buildField hands render/gpuDriven.mjs the field's records as a Float32Array: the scene is static for its life. This builds the SAME field (the same three fleets, meshes,
+// pipeline and lamp, the same rows in the same order: the ground's tiles, then the bodies) with its records as a SOURCE whose GPU buffer this module owns ({ count, buffer, cpu }: on WebGPU the cull reads the buffer
+// every frame), so setScene(scene) moves the bodies by writing one buffer. Only the CENTRES and RADII move: a scene with another number of rows, or a body of another kind in a row (a ball where a marker was), is
+// refused, because the fleet of each row and its extras are uploaded once.
+// And the flight of register 19 (motionFlight): pose P1 (17's), the eye advancing along its forward axis, the ball sweeping from fly azimuth 60 to 0 at elevation 10, 6 cm away, so it crosses the frontal field.
+// Pure: no node import, so a page loads it (the engine's origin serves /brain/) and a gate loads it in node.
+// NO DEVICE NUMBER WAS READ WHEN THIS FILE WAS WRITTEN.
+"use strict";
+import * as V from "./flyEngineView.mjs";
+import { sphereMesh, litPipelineDesc, litBind } from "../render/litSphere.mjs";
+import { LAYOUTS, makeGpuDrivenScene } from "../render/gpuDriven.mjs";
+
+/** Register 19's flight: P1's heading (17's COST_SCENE), the ball 6 cm away of radius 1.5 at elevation 10 sweeping azimuth 60 -> 0, the eye advancing `advance` cm in all over `frames` frames. */
+export const MOTION_FLIGHT = Object.freeze({ forward: Object.freeze([0.5, 0.2, -0.84]), rollDeg: 25, ball: Object.freeze({ azFrom: 60, azTo: 0, el: 10, dist: 6, r: 1.5 }), frames: 6, advance: 1.5 });
+
+/**
+ * The flight: `frames` views { k, eye, P, scene }. Frame 0's pose is P1 from the field's eye; frame k's eye is frame 0's moved advance * k / (frames - 1) cm along the forward axis (the heading kept); the ball is placed
+ * relative to FRAME 0's pose (a fixed path in the world, not one that follows the eye), at azimuth azFrom + (azTo - azFrom) * k / (frames - 1). One frame: the start. Refuses frames below 1 and a negative advance.
+ */
+export function motionFlight({ frames = MOTION_FLIGHT.frames, advance = MOTION_FLIGHT.advance, ball = MOTION_FLIGHT.ball, forward = MOTION_FLIGHT.forward, rollDeg = MOTION_FLIGHT.rollDeg } = {}) {
+    if (!Number.isInteger(frames) || frames < 1) throw new Error("motionFlight: frames " + frames + " -- a whole number, at least 1");
+    if (!(Number.isFinite(advance) && advance >= 0)) throw new Error("motionFlight: advance " + advance + " -- a number, 0 or more (cm)");
+    const P0 = V.makePose({ forward: [...forward], rollDeg });
+    return Array.from({ length: frames }, (_, k) => {
+        const t = frames > 1 ? k / (frames - 1) : 0;
+        const eye = P0.eye.map((e, i) => e + P0.f[i] * advance * t), P = V.makePose({ eye, forward: [...forward], rollDeg });
+        const az = ball.azFrom + (ball.azTo - ball.azFrom) * t;
+        return Object.freeze({ k, t, eye: Object.freeze(eye), P, scene: V.makeScene({ balls: [V.bodyAt(P0, az, ball.el, ball.dist, ball.r)] }) });
+    });
+}
+
+/** Whether two scenes have the same rows: the same ground, the same number of bodies, each body the same kind. (The records of one can then be written over the other's.) Pure. */
+export function sameRows(a, b) {
+    return !!a && !!b && a.ground === b.ground && a.balls.length === b.balls.length && a.balls.every((x, i) => (x.kind === "marker") === (b.balls[i].kind === "marker"));
+}
+
+/**
+ * The field of `scene` on `device` (a gfx/device.js device), its records a source this returns { scene: the gpuDriven scene, count, setScene(next), recordsNow(), destroy() }.
+ * setScene writes next's records (refused when its rows are not scene's: see sameRows). recordsNow() is the CPU copy the cull's twin reads (WebGL2) and a gate compares.
+ */
+export function buildMovingField(device, scene) {
+    const first = V.sceneRecords(scene);
+    if (!first.count) throw new Error("flyMovingField.buildMovingField: a scene with no ground and no body has nothing to draw");
+    let now = first.records.slice(), shape = scene;
+    const buffer = device.buffer({ data: now, usage: ["storage"] });
+    const source = { count: first.count, buffer, cpu: () => now };
+    const mk = (name, mesh) => ({ name, lods: [{ name: "only", mesh }], layout: LAYOUTS.lit, pipeline: litPipelineDesc({ tints: [] }), bind: litBind(V.FIELD.lamp) });
+    const body = (c) => sphereMesh(V.FIELD.ballSubdiv, [c[0] / 255, c[1] / 255, c[2] / 255, 1]);
+    const fleets = [mk("ground", V.tileMesh()), mk("ball", body(V.FIELD.ball)), mk("marker", body(V.FIELD.marker))];
+    const sc = makeGpuDrivenScene(device, { fleets, fleetOf: first.fleetOf, thresholds: [], records: source, headings: first.extras });
+    return {
+        scene: sc, count: first.count,
+        setScene(next) {
+            if (!sameRows(shape, next)) throw new Error("flyMovingField.setScene: the next scene's rows are not this field's (" + (next ? next.balls.length : "no") + " bodies against " + shape.balls.length + ", ground " + (next ? next.ground : "?") + " against " + shape.ground + ") -- only centres and radii move");
+            now = V.sceneRecords(next).records; shape = next; buffer.write(now);
+        },
+        recordsNow: () => now,
+        destroy() { try { sc.destroy(); } catch (e) { /* the device is going away */ } try { buffer.destroy(); } catch (e) { /* already gone */ } },
+    };
+}
