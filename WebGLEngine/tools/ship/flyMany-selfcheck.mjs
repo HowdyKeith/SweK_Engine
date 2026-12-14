@@ -10,6 +10,10 @@
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 1 --warmup 1 --lone 1
 // --frames 2 and read only the counts (1/2 at every N) and the words (each N repeating in both frames; 1024 differing from 1 in both), the times masked. Before section 34 was written, one scratch sizing run
 // (section 34 says its numbers) chose the ladder.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 22 one-spot mutants (flyManyTiming M1-M20, flyMany X1-X2), each gate run stopped where section 7 begins: ALL 22 RED BY NAME -- M1 1, M2 2, M3 2,
+// M4 2, M5 2, M6 2, M7 2, M8 1, M9 2, M10 3, M11 2, M12 1, M13 1, M14 1, M15 1, M16 1, M17 1, M18 1, M19 1, M20 1, X1 6, X2 2. No green mutant, so no finding. (M16, count returning MANY_CLAIM, was guarded
+// from the start by the extra-buffers row 2w's sweep taught.)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
