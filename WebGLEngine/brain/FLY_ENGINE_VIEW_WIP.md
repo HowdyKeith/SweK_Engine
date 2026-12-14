@@ -1517,3 +1517,35 @@ The adapter: nvidia pascal, hardware, the hardware launch (no fallback). Low-pow
 * **One GPU.** Chrome shows the rig one adapter for both preferences, so no second card was timed.
 
 **Not said, and one caution.** The stamps at the smallest parts read 0.04 to 0.07 ms with min and max equal to two places: they are near the clock's resolution on this card, so the draws' 0.06 at 128 and 256 is "under about a tenth of a millisecond", not a measured equality. Nothing about a scene of many objects, a turning eye, a display's vsync, webgl2, or a real fly eye's axes. The answer key on the rig reads the same as SwiftShader to the decimal (67.7 to 80.7 percent of ball axes): the twin and the frame are the engine's own on both devices.
+
+## 20. STAGE 2j: THE FRAME'S OTHER 4.5 MS -- WHERE IT GOES, AND A PIPELINED READ-BACK (registered 2026-12-14, before any of its code exists)
+
+**Why.** 19.3 read the moving frame at 5.05 ms on the rig and the card's own work at 0.57: about 4.5 ms of every frame is not the card's. 19.3 offered a reading, untested: the frame's submits and its wait for the read-back. **Two questions: (1) where, on the CPU's clock, does the moving frame's time go -- writing the scene, encoding and submitting the six draws, the six luminance passes, the gather, waiting for the read-back, unpacking; (2) how much of the frame does a PIPELINED read-back save -- frame k's answer collected while frame k+1 is drawn -- and is the answer still exactly frame k's, one frame late by design.**
+
+**What I have seen (said before registering).** 19.1 and 19.3 in full (above); 17.3. The code read: `brain/flyPageGather.mjs` (`frame()` encodes both passes and the copy into ONE command buffer, submits, then awaits `mapAsync` on its one staging buffer), `brain/flyLumaPass.mjs` (`run(face)` is one encoder and one submit per face), `gfx/device.js`'s `frame` (one encoder and one submit per call, no wait unless asked to read), `brain/flyMotionTiming.mjs`. No number of this stage exists.
+
+**What is built.**
+* **An additive edit to `brain/flyPageGather.mjs`:** `ring` (default 1, today's behaviour) staging buffers, and two methods beside `frame()`: `submit()` encodes both passes and the copy into the next staging slot, submits, STARTS that slot's map without awaiting it and returns a ticket; `collect(ticket)` awaits that map and returns the words. A slot whose ticket was not collected is refused by name before it is reused. `frame()` is unchanged. Its gate (`flyWholeFrame-selfcheck`) is run after.
+* `brain/flyPipelineTiming.mjs` (pure): on the same pieces as 19's handle (the moving field, the clocked luminance pass, the gather built with `ring: 2`), three loops at size 256, each 3 warm-ups and 20 timed frames:
+  * **(M) THE MOVING FRAME**, 19's, unchanged (here through `submit()` then `collect()` at once, which is `frame()`'s order).
+  * **(I) THE ITEMIZED FRAME**: (M) with the clock read between its steps -- the scene write (W), the six draws' encode and submit (D), the six luminance passes' encode and submit (L), the pose and the gather's submit (G), the wait for the read-back (R), the unpack (U); total (I). No step waits that (M) does not.
+  * **(P) THE PIPELINED FRAME**: frame i draws flight frame i mod F and submits its gather, THEN collects frame i-1's answer and unpacks it; the clock per frame. The answer of the last frame is collected after the loop, untimed.
+* **Correctness, untimed, any device:** the flight (6 frames) run once unpipelined (`submit` then `collect`, each frame's words kept) and once pipelined; frame k's words from the pipelined run, collected at step k+1, compared with frame k's from the unpipelined run, word for word, and with frame k+1's.
+* `tools/ship/flyPipeline.mjs` and its gate, through `webgpuHarness.runInEngineOrigin` as 19's.
+
+**What I predict, before anything runs.** My reasoning: the card works 0.57 ms, so most of the 4.5 ms is either the CPU encoding thirteen submits (the six draws through gpuDriven and gfx/device.js are the heavy ones: a cull uniform, a compute pass and a render pass each) or the round trip of the map through the browser's GPU process; I think the round trip is the larger. A pipelined frame no longer waits for its own answer, so it costs about what the CPU spends encoding and submitting, plus the collect of an answer that is usually already mapped. Point estimates on the rig at 256: **(I): W 0.05, D 1.2, L 0.3, G 0.15, R 2.8, U 0.3, total 4.8; (P) 2.2 ms.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **J1** any device | the pipelined answer of every flight frame equals the unpipelined answer of the same frame, word for word | 90 | the ring hands back the wrong slot, or a frame's passes read a later frame's input |
+| **J2** any device | ONE FRAME LATE, EXACTLY: the words collected at step k+1 are frame k's (J1) and differ from frame k+1's, for every k | 90 | the lag is not one frame (zero would mean the collect waited for the frame just submitted) |
+| **J3** the rig | (P) <= 0.6 x (M) | 70 | the frame's cost is not the wait; pipelining hides little |
+| **J4** the rig | (P) <= 3 ms | 60 | |
+| **J5** the rig | in (I), the wait (R) is at least half of the total | 65 | the CPU's encoding and submitting is the frame, not the round trip |
+| **J6** the rig | in (I), the six draws' encode and submit (D) is at least 1.0 ms | 55 | gpuDriven's per-frame CPU work is small; the cost is elsewhere |
+| **J7** the rig | (I)'s total is within 15 percent of (M) (reading the clock between steps does not change the frame) | 75 | the itemizing itself costs, or the two loops differ in a way I have not seen |
+| **J8** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader J1 and J2 are graded and **J3 to J7 are NOT READ**, as in 16 to 19.
+
+**What a hold would say, and would not.** J5 and J6 say where the 4.5 ms is; J3 and J4 what pipelining is worth; J1 and J2 that it costs exactly one frame of latency and nothing in accuracy. **Not said:** one command buffer for the whole frame (the draws are gfx/device.js frames; merging them is a larger change, for after this says whether submits matter); other sizes; webgl2; a display's vsync; a real fly eye's axes.
