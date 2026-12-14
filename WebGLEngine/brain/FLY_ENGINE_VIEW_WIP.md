@@ -2817,3 +2817,32 @@ Pipelining hides most of the cadence, fewer submits and one render pass take mos
 On SwiftShader M1 to M3 are graded and **M4 to M8 are NOT READ**.
 
 **What a hold would say, and would not.** M5 with M6 would place the knee between 16 and 1024 bodies at subdiv 4. M7 would say a lone frame pays for the card's work once it passes the cadence. **Not said:** a cost per triangle (the culling's share is not separated); LOD (one level, as the field has); occlusion; another browser, OS or card.
+
+### 34.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `74a1bfc5d`, the sweep's log at `d00ea3972`, 52 rows, 0 red; the gate's own first run, printed with its `----` lines removed, then read ONCE)
+
+**What I saw before the read:** one small page (size 32, a flight of 2, one step of each kind), its times masked: the counts 1/2 at every N, every N's two frames repeating, and 1024 differing from 1 in both. No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, the ladder alternated in 3 rounds of 2 warm-ups, 10 pipelined and 4 lone steps per N. The device's queue: 1 call and 2 buffers at every N. ms:
+
+| N | pipelined median | p90 | max | lone median | lone p90 | round medians (pipelined) |
+|---|---|---|---|---|---|---|
+| 1 | 263.4 | 291.0 | 318.1 | 257.6 | 281.2 | 242.5, 277.9, 268.9 |
+| 16 | 280.0 | 310.1 | 334.7 | 263.9 | 304.7 | 277.0, 301.8, 268.6 |
+| 128 | 389.1 | 437.2 | 499.6 | 390.8 | 440.1 | 370.9, 427.8, 389.2 |
+| 1024 | 1216.5 | 1292.6 | 1394.6 | 1325.9 | 1553.5 | 1203.6, 1276.6, 1188.2 |
+
+Every N's six flight frames repeated word for word; the 1024-body words differed from the 1-body words in all six.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **M1** | 1 call, 2 buffers at every N | 90 | exactly | **HELD** |
+| **M2** | every N's frames repeat | 90 | 6 of 6 at every N | **HELD** |
+| **M3** | 1024 differs from 1 in every frame | 95 | all six | **HELD** |
+| M4-M8 | the rig's | | NOT READ (software) | |
+| **M9** | the gate <= 180 s | 50 | 165.7 s | **HELD** |
+
+**What it says, on software only.** The frame's submissions do not grow with the objects: the gpuDriven cull and its indirect draws keep it at one call. SwiftShader pays about 0.93 ms a body above 128 (389 to 1217 ms for 896 bodies), so on the CPU rasterizer the bodies are the frame from a hundred or so up. Whether the card shows a knee, and where, is the rig's to say.
+
+### 34.2 THE SWEEP
+
+22 one-spot mutants (flyManyTiming M1-M20, flyMany X1-X2), each gate run stopped where section 7 begins: **all 22 red by name**, no green mutant, so no finding. The mutant that went green in 2w (the count returning its claim) was guarded here from the first row by that round's extra-buffers fixture. The records were read off their gates and committed with the code: assertionShape 2955, runtimeGap 7239 files, cliArgs NEWER and orphanSets admit flyMany. `recordDrift` reads 2 red with or without this round's changes (checked with the tree stashed); it is not this round's and is left as found.
