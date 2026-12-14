@@ -2628,3 +2628,39 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, six scenes,
 * Pipelined: 5.05 ms (2i) -> 1.45 (2m) -> 1.20 (2t, V2, steady) -> 1.00 in the median with the atlas, unsteady (2v).
 * Alone: 4.1 to 4.25 ms -> 3.50 with the atlas -> 1.90 to 2.10 heard.
 * The card's own work: about 0.57 ms (19.3).
+
+## 32. STAGE 2w: THE ATLAS'S TAIL -- WHICH PART OF IT, IF ANY, MAKES THE PIPELINED FRAME UNSTEADY (registered 2026-12-14, before any of its code exists)
+
+**Why.** 31.3: pipelined, the one-pass atlas frame read 1.00 ms in the median against V2's 1.20, but its 90th percentile was 3.80 against 1.50 (max 6.6 against 2.2; min 0.20). That was one run of 30, the ways in blocks, one after the other. **Two questions: (1) is the tail real -- does it come back when the ways are alternated in rounds, so that drift cannot make it; (2) if so, which part of the atlas makes it: the large target and its six copies, the one long render pass, or the copies alone?**
+
+**What I have seen (said before registering).** 31.3, 31.1, 30.3. No number of this stage exists. Code read:
+* `brain/flyAtlasTiming.mjs` (V2, A1, pipeWay).
+* `render/gpuDriven.mjs`'s `frameViews`.
+* `gfx/device.js`'s `depthTarget`: ONE depth texture, destroyed and made again whenever the target's size changes. A1 alone renders one size, so it is not 31.3's tail; but alternating ways change the size at each switch, and the warm-ups must absorb that.
+
+**What is built.**
+* `brain/flyTailTiming.mjs` (pure), on 2v's page: four ways of the full frame, pipelined one frame in flight, hearing off.
+  * **(V2)** 2m's: six passes into six targets.
+  * **(A6)** six passes into the ATLAS -- six `frameViews` calls of one view each, deferred -- then the six copies, the batch and the gather (the atlas frames `before` it). The large target and the copies, with six passes.
+  * **(A1)** 2v's: one `frameViews` of six views, one pass, the copies, the batch, the gather.
+  * **(A0)** A1 WITHOUT the six copies. The luminance batch reads the face targets as the last copy left them, so A0's words are not the frame's; it is a timing rung, said so.
+
+  **Alternated:** 5 rounds; in each round every way in the order V2, A6, A1, A0, 3 warm-ups and 20 timed steps. 100 timed steps a way, pooled. Per way: the median, the 90th and 99th percentiles, the max, and **the tail share: the steps above 2.0 ms**. Counted, untimed: calls and command buffers for one lone frame each way.
+* **Correctness, untimed, any device:** A6's words equal A1's in every flight frame (both draw into the atlas through the same viewports; they differ only in how many passes).
+* `tools/ship/flyTail.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** I am not confident the tail is real: one run of 30 can put a few slow steps in the p90. If it is real, my guess is the copies (six texture copies in the same command buffer as the batch, a dependency the driver serializes on). Point estimates of the tail share on the rig: **V2 3, A6 12, A1 12, A0 5 percent; medians V2 1.2, A6 1.15, A1 1.0, A0 0.95 ms.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **W1** any device | A6's words equal A1's in every flight frame, word for word | 80 | six passes into the atlas rasterize differently from one |
+| **W2** any device | one lone frame counted: V2 2 calls / 7 buffers; A6 1 / 7; A1 1 / 2; A0 1 / 2 | 90 | a way is not what it claims |
+| **W3** the rig | V2's tail share <= 5 percent | 70 | V2 is not the steady frame 31.3 read |
+| **W4** the rig | A1's tail share >= 2 x V2's, and at least 5 percent | 50 | 31.3's tail was the run, not the atlas |
+| **W5** the rig | A0's tail share < A1's | 45 | the copies are not the tail |
+| **W6** the rig | A6's tail share >= A1's | 45 | the one long pass is the tail, not the target or the copies |
+| **W7** the gate's cost | at most 120 s on this machine | 50 | |
+
+On SwiftShader W1 and W2 are graded and **W3 to W6 are NOT READ**.
+
+**What a hold would say, and would not.** W4 with W5 or W6 would name the part to fix. A miss of W4 would say the atlas is as steady as V2, and 31.3's tail was one run. **Not said:** WHY the named part makes a tail (the driver's internals); a frame rate (offscreen, no vsync); another browser, OS or card.
