@@ -3431,3 +3431,44 @@ Page cost and wait cost: 793.8 and 792.4, 766.2 and 766.2, 862.9 and 862.3, 870.
 * S14 (the cost read off the waits): the scripted F1 cost more only in its wait.
 
 Three rows now break each symmetry. **One mutant was left out of the sweep, said in the gate's header:** D3's 15 percent edge cannot be stood on exactly (0.15 is not a binary fraction). The records were read off their gates and committed with the code: assertionShape 2960, runtimeGap 7254 files, cliArgs NEWER and orphanSets admit flySched.
+
+### 40.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flysched-913e47e2-tq20bo` at `913e47e21`; peer "Greener", status ok, exit 0, a 71.3 s job, the gate's own clock 29.2 s, 38 of 38 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight launches. Every way 1/2; **all 320 timed pipelined frames' timelines read.** Medians, ms (page: step = submit + wait; card: period, busy, gap):
+
+| launch | B page step (submit, wait) | B card period, busy, gap | F1 page step (submit, wait) | F1 card period, busy, gap | page cost | wait cost |
+|---|---|---|---|---|---|---|
+| 1 | 1.30 (0.40, 0.90) | 1.36, 0.576, 0.78 | 1.90 (0.55, 1.05) | 1.92, 1.663, 0.25 | 0.60 | 0.15 |
+| 2 | 1.55 (0.40, 1.00) | 1.50, 0.575, 0.92 | **2.95** (0.60, 1.90) | **2.08**, 1.665, 0.40 | 1.40 | 0.90 |
+| 3 | 1.10 (0.30, 0.80) | 1.13, 0.575, 0.55 | **2.40** (0.50, 1.95) | **1.99**, 1.667, 0.31 | 1.30 | 1.15 |
+| 4 | **1.90** (0.60, 1.20) | 1.95, 0.566, 1.38 | 2.65 (0.85, 1.60) | 2.65, 1.650, 1.00 | 0.75 | 0.40 |
+| 5 | 1.35 (0.40, 0.90) | 1.33, 0.576, 0.75 | 2.35 (0.50, 1.40) | 2.39, 1.668, 0.72 | 1.00 | 0.50 |
+| 6 | 1.20 (0.30, 0.90) | 1.20, 0.578, 0.63 | 2.25 (0.50, 1.50) | 2.12, 1.665, 0.46 | 1.05 | 0.60 |
+| 7 | 1.20 (0.40, 0.80) | 1.18, 0.577, 0.60 | **2.40** (0.50, 1.85) | **2.02**, 1.668, 0.34 | 1.20 | 1.05 |
+| 8 | 1.40 (0.40, 0.80) | 1.38, 0.564, 0.82 | 2.05 (0.60, 1.25) | 2.16, 1.654, 0.51 | 0.65 | 0.45 |
+
+* r (page cost, wait cost) **0.897**; submit cost mean **0.175**.
+* F1's gap share 0.131 to 0.378.
+* The card's period over the page's step: B 0.97 to 1.04 in every launch; F1 1.00 to 1.05 except **0.703, 0.828, 0.842 (launches 2, 3, 7)**.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **D1** | eight launches, every timed frame read | 85 | 320 of 320 | **HELD** |
+| D2 | F1's card idle at least a third of the period in every launch | 60 | 13 to 38 percent | **MISSED** |
+| D3 | the card's period within 15 percent of the page's step, every launch and way | 70 | F1 off in launches 2, 3, 7 | **MISSED** |
+| **D4** | the wait carries the page's cost, r >= 0.6 | 55 | 0.897 | **HELD** |
+| **D5** | the submit cost at most 0.2 ms | 70 | 0.175 | **HELD** |
+| **D6** | the gate <= 540 s here | 50 | 285.1 s (40.1); the rig 29.2 s | **HELD** |
+
+4 of 6 held, against 3.9 expected from the percentages.
+
+**What it says.**
+* **The card is steady inside the pipelined loop too.** Busy per frame is 0.564 to 0.578 ms for one body and 1.650 to 1.668 ms for 1024, in every launch. The bodies add **about 1.09 ms of card work per pipelined frame**. That is a little more than 39.3's lone render span (0.92): here busy also holds the gather, and the frame before can still be draining.
+* **The page sets a floor of its own, and the floor moves.** With one body the card is busy 0.58 ms of a period of 1.13 to 1.95 ms, so it is idle half the time or more. The step is the page's: about 0.3 to 0.6 ms in the submit call and 0.8 to 1.2 in the wait. **That floor differs between launches by 0.8 ms** (1.10 in launch 3, 1.90 in launch 4) with the same card work.
+* **With 1024 bodies the card is busy most of the frame (D2 missed: idle 13 to 38 percent), but not all of it.** A gap of 0.25 to 1.0 ms remains in every launch: even card-heavy, the pipelined loop leaves the card waiting on the page.
+* **The page's cost of the bodies is the card's added work measured against a moving floor, plus how late the page hears.** Launch 4's slow floor (1.90) absorbed most of the bodies' work (cost 0.75). Launch 3's fast floor (1.10) exposed it (1.30). And in launches 2, 3 and 7 the page's F1 steps ran longer than the card's periods. In those launches the page waited, frame after frame, past the moment the card had finished and was idle. The wait moves with the cost (r 0.90). The submit call grows a little with the bodies (0.175 ms on average) and does not move with it.
+* **In short: the millisecond that moves between launches is in the page's wait for completion -- when the page hears a frame is done -- and in the page's own floor. It is not in the card and not in encoding.** That is section 27's completion cadence again (about 3 ms for a lone trip there), showing up inside the pipelined loop.
+
+**A caution on D3 as read.** The card's periods and the page's steps cover the same frames, so over a block their MEANS agree. Their MEDIANS can differ, and in launches 2, 3 and 7 they did by 15 to 30 percent. That means the page's steps were bunched -- some long waits among short ones -- while the card's periods stayed even. The page was not slower on average than the card; it heard about completions unevenly.
+
+**Not said.** Why the page's floor differs between launches, and why completion reaches the page late (the browser, Dawn and the driver were not read; Chromium's own tracing would be the next instrument). Whether 2s's asking for completion (section 28) steadies the floor inside a pipelined loop: 29.3 found the ask hurt the pipelined frame, but not why. Another browser, OS or card.
