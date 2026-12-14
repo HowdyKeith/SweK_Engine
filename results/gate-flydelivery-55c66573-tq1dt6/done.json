@@ -1,0 +1,13 @@
+{
+ "id": "gate-flydelivery-55c66573-tq1dt6",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 49.853,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T13:18:49.061Z",
+ "note": ""
+}

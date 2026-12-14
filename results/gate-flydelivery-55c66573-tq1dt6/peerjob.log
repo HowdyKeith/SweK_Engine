@@ -1,0 +1,79 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 25's configuration: size 256, 40 timed and 3 warm-up round trips, the turn frame's flight of 6 and 90 degrees, a ring of 2
+  PASS  register 25's thresholds: 0.1 ms slack and 90 percent (O2), 0.5 ms (O3, O4), 0.6 (O5), 1.0 ms (O6); the tiny read-back 16 bytes
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  deliveryArgs: the registered yaw and ring and register 19's advance, the rest handed through
+  PASS  the page's script (as TEXT): the gather built on the pass clock's device, the turning flight, the turn handle, the delivery handle and its run, everything destroyed
+  PASS  DELIVERY_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE THREE ROUND TRIPS, on scripted pieces (the page's clock moves 1 ms per reading; the device answers in microtasks)   (the section before took 0.0 s)
+  PASS  makeDeliveryHandle refuses: a queue without onSubmittedWorkDone, a turn handle without submitWay or capture, a clock without timestamp-query
+  PASS  (E): the clock read, an EMPTY submit, onSubmittedWorkDone AWAITED (the clock read only after it resolves), the clock read: 1 ms here
+  PASS  (C): two 16-byte buffers made once (COPY_SRC|COPY_DST, COPY_DST|MAP_READ); the clock read; ONE command buffer copying 16 bytes, submitted; the map awaited; the clock read; then unmapped
+  PASS  (C) again: the same two buffers, none made
+  PASS  (R) stamped: labels pano and gather; the clock ON for the turn frame's submit (frame k, way R) and OFF right after; the page's clock read before that submit
+  PASS  (R) stamped: done and map watched after the submit, the page's clock read when EACH resolves; then the ticket collected; then the stamps read; card = pano + gather
+  PASS  (R) stamped: done and map are ms from the reading before the submit (one reading each, after it), so both are at least 1 here and differ by the readings between
+  PASS  (R) stamped: a submit that throws leaves the clock OFF
+  PASS  (R) stamped: a missing stamp -- the panorama's or the gather's -- makes R-card NaN, not a smaller number
+  PASS  (R) plain: the turn frame with the clock OFF, its words collected; no stamps read
+  PASS  capture(): the turn handle's capture of frame 0
+  PASS  destroy(): the two buffers, once
+
+3. THE MEASUREMENT, against a fake handle   (the section before took 0.0 s)
+  PASS  runDelivery: the capture; per frame the words off then on; then (E), (C) and (R) each warmup + reps, alone and in that order; (R) cycles the flight
+  PASS  the warm-ups are dropped: (E) 11 and 12 kept, (C) 21 and 22
+  PASS  the words: the same with the clock on and off in every frame here; one frame differing reads as different there only
+  PASS  R-done, R-map, R-card summarized over the timed reps; R-wait is map - card REP BY REP (2.5, 2.5, 4.75), not the difference of medians
+  PASS  doneFirst: the share of reps whose done came no later than map + 0.1 ms (two of three here)
+  PASS  doneFirst at its edge: done exactly map + 0.1 counts, a double later does not
+  PASS  cardPositive: true when every timed rep's card is above zero; one rep at 0 makes it false
+  PASS  refusals by name: reps 0; warmup -1
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows O1 to O6, graded on this hardware fixture; on software (or no flag) O3 to O6 NOT READ
+  PASS  O1: the same words and every card above zero holds; one frame differing, a zero card, or no frames misses
+  PASS  O2 at its edge: 90 percent holds, a double below misses
+  PASS  O3 at its edge: (E)'s median 0.5 ms holds, a double below misses
+  PASS  O4 at its edge: R-wait's median 0.5 ms holds, a double below misses; it reads R-wait, not R-map
+  PASS  O5 at its edge: (C) exactly 0.6 x R-map holds, a double below misses
+  PASS  O6 at its edge: (E)'s p90 - min exactly 1.0 ms holds, a hair less misses; it reads p90 and min
+  PASS  the report: `----` lines; the adapter; (E), (C), R-done, R-map, R-card and R-wait each with median and p90; the done-first share and the words; the six forecasts last
+
+5. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one DELIVERY_JSON line, writes --out as the same object; the page gets the options, yaw, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the DELIVERY_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the DELIVERY_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a DELIVERY_JSON line, no page error
+  PASS  in that page the stamps change nothing: the turn frame's words with the pass clock on equal them with it off, in all three frames
+  PASS  in that page every stamped rep's R-card is above zero (the device grants timestamp-query and the stamps land on the gather's passes)
+  PASS  every round trip timed twice, every summary finite, R-wait = what R-map and R-card leave (its min within R-map's max)
+
+6. THE REGISTERED EXPERIMENT (size 256; the empty round trip, the tiny read-back and the stamped turn frame, each alone; the engine's own device), printed   (the section before took 4.5 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 40 timed round trips of each kind, the words checked in all 6 frames
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 25 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; each round trip submitted and awaited alone; 3 warm-up and 40 timed each; the turn frame over a flight of 6
+  ----  (E) THE EMPTY ROUND TRIP (submit nothing, onSubmittedWorkDone): median 0.30, 90th percentile 0.30 (min 0.10, max 0.30) ms
+  ----  (C) THE TINY READ-BACK (16 bytes, mapAsync): median 0.60, 90th percentile 3.10 (min 0.50, max 3.50) ms
+  ----  (R) THE TURN FRAME, R-done (onSubmittedWorkDone): median 3.40, 90th percentile 4.10 (min 2.60, max 4.50) ms
+  ----  (R) THE TURN FRAME, R-map (the read-back's map): median 3.40, 90th percentile 4.10 (min 2.60, max 4.50) ms
+  ----  (R) THE TURN FRAME, R-card (the card's stamps, panorama + gather): median 0.45, 90th percentile 0.45 (min 0.43, max 0.46) ms
+  ----  (R) THE TURN FRAME, R-wait (R-map - R-card, rep by rep): median 2.95, 90th percentile 3.65 (min 2.15, max 4.05) ms
+  ----  R-done no later than R-map (to 0.1 ms) in 100.0 percent of reps; the clock on against off, word for word: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  FORECAST O1: HELD -- the stamps change nothing: (R)'s words with the clock on equal them with it off; every stamped rep's R-card above zero   words same,same,same,same,same,same; R-card above zero in every rep: true
+  ----  FORECAST O2: HELD -- R-done resolves no later than R-map (to 0.1 ms) in at least 90 percent of reps   100.0 percent
+  ----  FORECAST O3: MISSED -- (E)'s median >= 0.5 ms   0.30 ms
+  ----  FORECAST O4: HELD -- R-wait's median >= 0.5 ms   2.95 ms (R-map 3.40, R-card 0.45)
+  ----  FORECAST O5: MISSED -- (C)'s median >= 0.6 x R-map's median   0.60 against 3.40 ms, ratio 0.176
+  ----  FORECAST O6: MISSED -- (E)'s p90 minus its min >= 1 ms   0.30 - 0.10 = 0.20 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 2.0 s)
+  ----  forecast O7: HELD -- this gate ran in 6.7 s against the registered 120 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  O7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 25 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 279d21090 -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+47/47 checks pass
