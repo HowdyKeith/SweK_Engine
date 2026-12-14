@@ -3011,3 +3011,30 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, B, F1 and F
 On SwiftShader S1 is graded and **S2 to S5 are NOT READ**.
 
 **What a hold would say, and would not.** S3 held would say the page decides the cost, and 34.3's number was the ladder's. S2 held with S3 missed would say the cost moves from run to run on its own, and no single run of this card names it. **Not said:** why (the card's clocks and the driver's scheduling are not read); four launches is not a distribution; another browser, OS or card.
+
+### 36.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `d658dbc7c`, the sweep's fix at `286334aa5`, 32 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `d658dbc7c`, had 31 rows and 0 red, and its `----` lines were never read.)
+
+**What I saw before the read:** one small run (size 32, every number masked): the four launches ran P, L, P, L and S1 held. No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, four launches, each a fresh page: 2 rounds of every N ascending, 2 warm-ups and 10 pipelined steps, then 2 lone. Every launch, every N: 1 call and 2 buffers. ms:
+
+| launch | page | pipelined N 1 | pipelined N 1024 | round medians at 1024 | **cost, pipelined** | cost, lone |
+|---|---|---|---|---|---|---|
+| 1 | P | 232.4 | 1106.3 | 1081.6, 1121.4 | **874.0** | 934.8 |
+| 2 | L | 226.3 | 1100.8 | 1111.0, 1078.5 | **874.6** | 852.8 |
+| 3 | P | 231.6 | 1050.8 | 1047.6, 1082.5 | **819.2** | 869.1 |
+| 4 | L | 221.4 | 1037.4 | 1039.7, 1025.9 | **816.0** | 765.9 |
+
+The spread of the pipelined cost: span 58.6 ms (7 percent of it), median 846.6; mean per page P 846.6, L 845.3.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **S1** | four launches P, L, P, L, every N 1/2 | 90 | exactly | **HELD** |
+| S2-S5 | the rig's | | NOT READ (software) | |
+| **S6** | the gate <= 300 s | 50 | 243.8 s | **HELD** |
+
+**What it says, on software only.** On the CPU rasterizer the 1024-body cost is steady across fresh launches, within 7 percent, and the page makes no difference (P and L within 1.3 ms of 846). That is the reference the rig's spread is read against. It says nothing yet about the card.
+
+### 36.2 THE SWEEP
+
+17 one-spot mutants (flySpreadTiming P1-P13, flySpread X1-X4), each gate run stopped where section 5 begins. **16 red by name, and one green: a finding, fixed and re-run red.** P2 read the lone cost off the pipelined medians and stayed green, because the gate's fake handle charged a lone step what it charged a pipelined one, so the two costs could not differ. A handle whose lone frames cost 10 ms a body more now proves the lone cost is the lone medians' (the mutant then reads -8 for 32). The records were read off their gates and committed with the code: assertionShape 2957, runtimeGap 7245 files (typed arrays +2: the timing module holds none), cliArgs NEWER and orphanSets admit flySpread.
