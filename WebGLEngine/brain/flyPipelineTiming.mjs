@@ -54,6 +54,10 @@ export function makePipeHandle(env) {
         },
         /** One pipelined step: draw frame k and submit it, then collect `prev` (when given) and unpack it. Returns { ticket, raw (prev's words, or null) }. */
         async pipeStep(k, prev) { const ticket = await submitFrame(k); let raw = null; if (prev) { raw = await gather.collect(prev); gather.unpack(raw); } return { ticket, raw }; },
+        /** 2k (register 21): draw frame k and submit its gather, collecting nothing; the ticket. */
+        submitOnly: (k) => submitFrame(k),
+        /** 2k (register 21): collect a ticket and unpack it; its raw words. */
+        async collectOne(ticket) { const raw = await gather.collect(ticket); gather.unpack(raw); return raw; },
         /** Collects a ticket left over (untimed). */
         async flush(ticket) { return ticket ? gather.collect(ticket) : null; },
         /** Frame k unpipelined, its raw words (for the correctness check). */
