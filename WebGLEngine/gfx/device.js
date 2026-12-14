@@ -220,7 +220,9 @@ function nullBackend(opts = {}) {
                 storage: (n) => ops.push(["storage", n]), draw: (n, inst = 1) => ops.push(["draw", n, inst]),
                 drawIndexed: (n, inst = 1, first = 0) => ops.push(["drawIndexed", n, inst, first]),
                 dispatchIndirect: (c, b, off = 0) => { if (cleared) throw new Error("gfx/device: dispatchIndirect() must come before pass.clear() -- compute work runs before the frame's render pass"); ops.push(["dispatchIndirect", c && c.__compute ? "compute" : "?", !!(b && b.__buf), off]); },
-                drawIndexedIndirect: (b, off = 0) => ops.push(["drawIndexedIndirect", !!(b && b.__buf), off]) };
+                drawIndexedIndirect: (b, off = 0) => ops.push(["drawIndexedIndirect", !!(b && b.__buf), off]),
+                // 2026-12-14 (fly eye 2v, register 31) -- recorded, refused before the render pass as the WebGPU pass refuses it.
+                viewport: (x, y, w, h) => { if (!cleared) throw new Error("gfx/device: viewport() before pass.clear() -- the viewport is a render-pass state; the render pass begins at clear()"); ops.push(["viewport", x, y, w, h]); } };
             fn({ pass, device: dev }); ops.push(["submit"]);
             if (o && o.read) return Promise.resolve({ pixels: null, width: 0, height: 0, backend: "null", gpuMs: null });
             if (o && o.timing) return Promise.resolve({ gpuMs: null, backend: "null" }); },
@@ -398,6 +400,8 @@ function webgl2Backend(canvas, opts = {}) {
             const pass = {
                 dispatch: () => { throw _refuse("webgl2", "compute pipelines", CPU_TWIN); },
                 dispatchIndirect: () => { throw _refuse("webgl2", "compute pipelines", CPU_TWIN); },
+                // 2026-12-14 (fly eye 2v, register 31) -- not offered on WebGL2 in this stage (GL's viewport is bottom-up and its scissor a global state; the atlas path that uses it is WebGPU's).
+                viewport: () => { throw new Error("gfx/device: viewport() is not offered on webgl2 -- the six-viewport atlas (brain/FLY_ENGINE_VIEW_WIP.md section 31) is a WebGPU path"); },
                 // v4530 -- glClear(DEPTH_BUFFER_BIT) IS A NO-OP WHEN depthMask IS FALSE, and depthMask is a GLOBAL
                 // GL state that the LAST pipeline's use() left behind -- not this call's own pipeline, which every
                 // caller in this tree sets up AFTER clear() (clear(); use(pipe); ...; draw()). A pipeline that
@@ -860,7 +864,13 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
                 drawIndexed: (n, instances = 1, firstIndex = 0, baseVertex = 0, firstInstance = 0) => { ready(); if (!idx) throw new Error("gfx/device: drawIndexed() with no index buffer bound -- call pass.indices(buf) first"); rp.drawIndexed(n, instances, firstIndex, baseVertex, firstInstance); },
                 drawIndexedIndirect: (b, byteOffset = 0) => { ready(); if (!idx) throw new Error("gfx/device: drawIndexedIndirect() with no index buffer bound -- call pass.indices(buf) first");
                     if (!b || !b.usage || !b.usage.includes("indirect")) throw new Error("gfx/device: drawIndexedIndirect() needs a buffer created with usage \"indirect\"");
-                    rp.drawIndexedIndirect(b.gpu, byteOffset); }
+                    rp.drawIndexedIndirect(b.gpu, byteOffset); },
+                // 2026-12-14 (fly eye 2v, register 31 of brain/FLY_ENGINE_VIEW_WIP.md) -- the draws that follow land in the rectangle (x, y, w, h) of the target, top-left origin: setViewport with the
+                // full depth range and setScissorRect to the same rectangle, so six views can share ONE render pass (30.3: each render pass costs a lone frame about 0.12 to 0.4 ms on the rig).
+                // Refused before the render pass begins and for a rectangle that is not whole pixels inside the target.
+                viewport: (x, y, w, h) => { if (!rp) throw new Error("gfx/device: viewport() before pass.clear() -- the viewport is a render-pass state; the render pass begins at clear()");
+                    if (![x, y, w, h].every(Number.isInteger) || x < 0 || y < 0 || w < 1 || h < 1 || x + w > target.width || y + h > target.height) throw new Error("gfx/device: viewport(" + [x, y, w, h].join(", ") + ") is not a rectangle of whole pixels inside the " + target.width + " x " + target.height + " target");
+                    rp.setViewport(x, y, w, h, 0, 1); rp.setScissorRect(x, y, w, h); }
             };
             fn({ pass, device: dev }); if (rp) rp.end();
             if (timing) { enc.resolveQuerySet(qset, 0, QN, qres, 0); enc.copyBufferToBuffer(qres, 0, qstage, 0, QN * 8); }

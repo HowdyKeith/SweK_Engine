@@ -40,6 +40,31 @@
 import { complexityOf } from "./shaderComplexity.mjs";
 import { Frustum } from "./frustum.js";
 
+/**
+ * 2026-12-14 (fly eye 2v, register 31 of brain/FLY_ENGINE_VIEW_WIP.md) -- SEVERAL VIEWS IN ONE RENDER PASS. views: [{ scene, viewProj, eye, viewport: [x, y, w, h] }]; ONE device.frame: every view's cull (before
+ * the pass), one clear, then per view pass.viewport and its scene's draws. Options: target, clear (default opaque black), defer (as frame's). Refused by name: WebGL2 (pass.viewport is not offered there), no
+ * views, a view without a scene that has cullInto, two views of ONE scene (its one cull buffer would hold only the last view's), a viewport that is not whole pixels inside the target.
+ * 30.3 measured each render pass at about 0.12 to 0.4 ms of a lone frame's latency on the rig; this is six faces' worth of passes in one.
+ */
+export function frameViews(device, views, { target = null, clear = [0, 0, 0, 1], defer = null } = {}) {
+    if (!device || typeof device.frame !== "function") throw new Error("gpuDriven.frameViews: device is not a gfx/device.js device");
+    if (device.backend === "webgl2") throw new Error("gpuDriven.frameViews: not offered on webgl2 -- pass.viewport is a WebGPU path (brain/FLY_ENGINE_VIEW_WIP.md section 31)");
+    if (!Array.isArray(views) || views.length === 0) throw new Error("gpuDriven.frameViews: at least one view { scene, viewProj, eye, viewport }");
+    const seen = new Set(), tw = target ? (target.width ?? target.w) : null, th = target ? (target.height ?? target.h) : null;
+    views.forEach((v, i) => {
+        if (!v || !v.scene || typeof v.scene.cullInto !== "function") throw new Error("gpuDriven.frameViews: view " + i + " has no scene with cullInto");
+        if (seen.has(v.scene)) throw new Error("gpuDriven.frameViews: view " + i + " is a second view of one scene -- a scene's one cull buffer holds one view; give each view its own scene");
+        seen.add(v.scene);
+        const r = v.viewport;
+        if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isInteger) || r[0] < 0 || r[1] < 0 || r[2] < 1 || r[3] < 1 || (tw != null && r[0] + r[2] > tw) || (th != null && r[1] + r[3] > th)) throw new Error("gpuDriven.frameViews: view " + i + "'s viewport " + JSON.stringify(r) + " is not a rectangle of whole pixels inside the target");
+    });
+    return device.frame(({ pass }) => {
+        for (const v of views) v.scene.cullInto(pass, v);
+        pass.clear(clear);
+        for (const v of views) { pass.viewport(...v.viewport); v.scene.drawInto(pass); }
+    }, target || defer ? { ...(target ? { target } : {}), ...(defer ? { defer } : {}) } : undefined);
+}
+
 /** One drawIndexedIndirect command: indexCount, instanceCount, firstIndex, baseVertex, firstInstance. */
 export const INDIRECT_STRIDE_U32 = 5;
 export const INDIRECT_BYTES = INDIRECT_STRIDE_U32 * 4;
@@ -889,7 +914,26 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
         if (!gpuPath) return last ? last.compact : null;
         return new Float32Array(await device.read(outBuf));
     }
-    return { frame, pick, pickPicture, pickTo, readCounts, readCounts2, readCountsByFleet, readRecords, readPyramid, order: ranked, ranges, count, cap, lodCount, fleetCount, regionCount,
+    // 2026-12-14 (fly eye 2v, register 31 of brain/FLY_ENGINE_VIEW_WIP.md) -- the two halves of frame() for a caller that puts SEVERAL scenes in ONE render pass (frameViews below): cullInto(pass, { viewProj,
+    // eye }) writes this scene's cull uniforms and dispatches its cull (before the pass's clear), drawInto(pass) draws this scene with the camera of its last cullInto. One scene, one cull buffer: a pass holds
+    // ONE view of a scene. Refused with occlusion (its pyramid and second phase are frame()'s). frame() is unchanged.
+    let viewCtx = null, viewTwin = null;
+    function cullInto(pass, { viewProj, eye }) {
+        if (occ) throw new Error("gpuDriven: cullInto is refused for an occluding scene -- the Hi-Z pyramid and the second phase are frame()'s");
+        if (!viewProj || !eye) throw new Error("gpuDriven: cullInto needs { viewProj, eye }");
+        const day = typeof clock === "function" ? clock() : null;
+        const u = packCullUniforms({ planes: frustumPlanes(viewProj), eye, thresholds: ranked.thresholds, count, lodCount, cap, fleetCount, clock: day });
+        const ctx = { viewProj, eye, time: clockNow(), day };
+        lastCam = ctx; viewCtx = ctx; viewTwin = null;
+        if (!extraSrc.static) { extrasNow = extraSrc.cpu(); if (gpuPath) extraBuf.write(extrasNow); }
+        if (gpuPath) { if (cull) cull.write(u); else ubuf.write(u); cmdBuf.write(template); pass.dispatch(cullPipe, Math.ceil(count / CULL_WORKGROUP)); }
+        else { viewTwin = cullLodCpu(src.static || src.cpu(), u, fleetOfU32, extrasNow); outBuf.write(viewTwin.compact); last = viewTwin; }
+    }
+    function drawInto(pass) {
+        if (!viewCtx) throw new Error("gpuDriven: drawInto before cullInto -- there is no culled view to draw");
+        drawPhase(pass, outBuf, cmdBuf, viewTwin && viewTwin.counts, viewCtx);
+    }
+    return { frame, cullInto, drawInto, pick, pickPicture, pickTo, readCounts, readCounts2, readCountsByFleet, readRecords, readPyramid, order: ranked, ranges, count, cap, lodCount, fleetCount, regionCount,
              fleets: perFleet.map((f) => ({ name: f.name, index: f.index, layout: f.layout, topology: f.topology, order: f.ranked, ranges: f.packed.ranges, missing: f.packed.missing, pipe: f.pipe, vbuf: f.vbuf, ibuf: f.ibuf, stride: f.packed.stride })),   // v4518 -- vbuf/ibuf/stride: a consumer that rewrites a RANGE of its mesh in place (the voxel world's per-chunk slots) writes through the device buffer it already owns
              occlusion: occ, twoPhase, path: gpuPath ? "compute+drawIndexedIndirect" : "cpu-twin+drawIndexed",
              destroy() { for (const b of [ubuf, ubuf2, (src.buffer ? null : inBuf), cmdBuf, cmdBuf2, outBuf, outBuf2, rejBuf, fleetBuf, extraBuf, hizBuf, occBuf, ...lvlBufs, ...perFleet.flatMap((f) => [f.vbuf, f.ibuf])]) { try { b && b.destroy && b.destroy(); } catch (e) {} } } };
