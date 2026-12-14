@@ -10,5 +10,6 @@
  "created": "2026-12-14T14:34:40Z",
  "commit": "2c2f60bbf3a70d82eca57e4885ed56c1c5d79134",
  "by": "vm",
- "note": "Fly eye 2r (register 27): the cadence -- n = 0 to 16 gather passes a lone trip, the page's latency against the card's stamps; R3-R6 are the rig's. Read once at section 6."
+ "note": "Fly eye 2r (register 27): the cadence -- n = 0 to 16 gather passes a lone trip, the page's latency against the card's stamps; R3-R6 are the rig's. Read once at section 6.",
+ "sig": "527334a088e976b649521b3e7941519c7a5950cea76dcdb2149851fa6674b471"
 }
