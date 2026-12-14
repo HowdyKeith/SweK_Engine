@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyapart-30c27e91-tq1fr5",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 52.119,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T14:03:20.447Z",
+ "note": ""
+}

@@ -1,0 +1,100 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 26's configuration: size 256, 40 timed and 3 warm-up trips of each kind, the turning flight of 6 and 90 degrees, a ring of 2
+  PASS  register 26's thresholds 0.8 (Q2), 0.8 (Q3), 1.0 ms (Q4), 0.5 (Q5), 1.5 ms (Q6), 0.6 ms (Q7); the seven ways A, B, C, P, G, K, W in that order and what each ends on
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  apartArgs: the registered yaw and ring and register 19's advance, the rest handed through
+  PASS  the page's script (as TEXT): the gather built on the pass clock's device, the turning flight, the turn handle (its capture), the parts handle and its run, everything destroyed
+  PASS  APART_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE ENGINE'S EDITS: flyPageGather.encodeParts (node-webgpu) and flyPassClock.readStamps (a scripted device)   (the section before took 0.0 s)
+  PASS  encodeParts (all three) into the caller's encoder: the gather submits NOTHING itself, and the copied words are frame()'s
+  PASS  the panorama alone, then the gather and the copy in a second submit: frame()'s words again (the parts are the frame's passes, in two submits)
+  PASS  the copy alone after resetOut: the output's sentinel words, every one (no pass ran)
+  PASS  the parts read the pose written before them: another pose gives other words
+  PASS  refusals by name, nothing encoded: no part asked for; a copyTo smaller than the output; an enc that is not an encoder
+  PASS  encodeParts begins exactly the passes asked for: both 2, the panorama alone 1, the gather alone 1, the copy alone 0
+  PASS  frame() after the parts: unchanged, the same words
+  PASS  readStamps: one { label, begin, end } a pass, in the order begun, in ms from the EARLIEST stamp (5,000,000 ns -> 0): lead 0 to 0.1, pano 2.1 to 2.2, gather 2.25 to 2.65
+  PASS  readStamps clears what it read: a second call with no pass since returns []
+  PASS  a pass whose end is before its begin is { begin: NaN, end: NaN } (kept, not dropped), and the base is the earliest GOOD stamp (pass b from 0)
+  PASS  read() is unchanged beside it: durations summed per label (1 ns -> 1e-6 ms)
+
+3. THE SEVEN LONE TRIPS AND (L), on scripted pieces (the page's clock moves 1 ms per reading)   (the section before took 0.9 s)
+  PASS  makeApartHandle refuses: no onSubmittedWorkDone, a gather without encodeParts, a clock without timestamp-query or readStamps, no turn handle, an empty flight
+  PASS  way A: the pose, all three parts in ONE command buffer, the map awaited; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["pose","P1"],["parts","{\"pano\":true,\"gather\":true,\"copy\":true}",false],["submit",1],"map?","mapOK","now","unmap"]
+  PASS  way B: (A) without the pose write; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["parts","{\"pano\":true,\"gather\":true,\"copy\":true}",false],["submit",1],"map?","mapOK","now","unmap"]
+  PASS  way C: the pose and the two passes, no copy, the done signal awaited; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["pose","P1"],["parts","{\"pano\":true,\"gather\":true,\"copy\":false}",false],["submit",1],"done?","doneOK","now"]
+  PASS  way P: the pose and the panorama alone, done; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["pose","P1"],["parts","{\"pano\":true,\"gather\":false,\"copy\":false}",false],["submit",1],"done?","doneOK","now"]
+  PASS  way G: the gather alone, no pose, done; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["parts","{\"pano\":false,\"gather\":true,\"copy\":false}",false],["submit",1],"done?","doneOK","now"]
+  PASS  way K: the copy alone, no pose, the map; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["parts","{\"pano\":false,\"gather\":false,\"copy\":true}",false],["submit",1],"map?","mapOK","now","unmap"]
+  PASS  way W: the pose and an EMPTY submit, done; the page's clock read before the first call and after the resolution (and before the unmap): 1 ms here   ["now",["pose","P1"],["submit",0],"done?","doneOK","now"]
+  PASS  the staging buffer is made ONCE, COPY_DST | MAP_READ, outWords * 4 bytes, and reused
+  PASS  an unknown way, and a frame outside the flight, are refused by name
+  PASS  (L): labels lead, pano, gather; the clock ON; an EMPTY pass in its own command buffer, submitted ALONE; then the pose and all three parts stamped and submitted at once; the clock OFF; the map; then the stamps
+  PASS  (L): the start gap is the panorama's begin minus the empty pass's end (2.0), the inter-pass gap the gather's begin minus the panorama's end (0.05); in order
+  PASS  (L) not in order: a panorama beginning before the empty pass ended; a gather before the panorama ended; a NaN stamp; a missing pass -- each reads ordered false
+  PASS  (L) with a fourth stamp (a pass more than the three) reads ordered false, even when the three named ones are in order
+  PASS  (L): a stamp of 0 gap is in order (equal is allowed)
+  PASS  fullWords(k): the output reset to the sentinel, then (A) of frame k, then its words read; frameWords(k): the output reset, pose k, frame()
+  PASS  capture(): the turn handle's capture of frame 0 and nothing else; destroy(): the staging buffer once
+
+4. THE MEASUREMENT, against a fake handle   (the section before took 0.0 s)
+  PASS  runApart: the capture; per frame (A)'s words then frame()'s; then each way A, B, C, P, G, K, W in its own block of warmup + reps, frame i mod F; then (L)'s block
+  PASS  the warm-ups are dropped: (A)'s kept values are 4 and 5 (the fake adds the call's index), every way's n is 2
+  PASS  sameAsFrame per frame; one frame differing reads as different there only
+  PASS  (L): the start and inter-pass gaps summarized over the TIMED reps only (the warm-up's 9 and 1 dropped); ordered is false when any timed rep is out of order
+  PASS  ordered true when every timed rep is in order, even if a warm-up was not
+  PASS  refusals by name: reps 0; warmup -1
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows Q1 to Q7, graded on this hardware fixture; on software (or no flag) Q2 to Q7 NOT READ
+  PASS  Q1: the same words and the stamps in order holds; one frame differing, the stamps out of order, or no frames misses
+  PASS  Q2 at its edge: (B) exactly 0.8 x (A) holds, a double below misses
+  PASS  Q3 at its edge: (C) exactly 0.8 x (A) holds, a double below misses
+  PASS  Q4 at its edge: (K) 1.0 ms holds, a double above misses
+  PASS  Q5 at its edges: (P) and (G) each exactly 0.5 x (A) holds; either a double below misses
+  PASS  Q6 at its edge: the start gap 1.5 ms holds, a double below misses; it reads the START gap, not the inter-pass one
+  PASS  Q7 at its edge: (W) 0.6 ms holds, a double above misses
+  PASS  the report: `----` lines; the adapter; the seven ways in order, each with median and p90; the two gaps; the words and the order; the seven forecasts last
+
+6. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one APART_JSON line, writes --out as the same object; the page gets the options, yaw, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the APART_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the APART_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with an APART_JSON line, no page error
+  PASS  in that page the parts make the frame: (A)'s words equal frame()'s in all three frames
+  PASS  in that page the CARD'S stamps of (L) come back in order in every rep: the empty pass, then the panorama, then the gather (stamps across two submits are comparable)
+  PASS  every way timed twice, the gaps read twice, every summary finite
+
+7. THE REGISTERED EXPERIMENT (size 256; seven lone trips and the card's gap; the engine's own device), printed   (the section before took 5.9 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 40 timed trips of each of the seven kinds and of (L), the words checked in all 6 frames
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 26 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; each trip submitted and awaited alone; 3 warm-up and 40 timed each; the turning flight of 6
+  ----  (A) THE WHOLE FRAME (write, pano, gather, copy; map): median 3.00, 90th percentile 3.50 (min 2.40, max 4.10) ms
+  ----  (B) NO POSE WRITE (pano, gather, copy; map): median 3.00, 90th percentile 3.10 (min 2.40, max 4.10) ms
+  ----  (C) NO COPY (write, pano, gather; done): median 3.00, 90th percentile 3.40 (min 2.40, max 4.00) ms
+  ----  (P) THE PANORAMA ALONE (write, pano; done): median 3.00, 90th percentile 3.50 (min 0.90, max 4.00) ms
+  ----  (G) THE GATHER ALONE (gather; done): median 3.00, 90th percentile 3.60 (min 2.40, max 4.00) ms
+  ----  (K) THE COPY ALONE (18 KB; map): median 2.95, 90th percentile 3.30 (min 0.70, max 3.60) ms
+  ----  (W) THE WRITE ALONE (write, empty submit; done): median 2.50, 90th percentile 3.20 (min 0.60, max 3.60) ms
+  ----  (L) THE CARD'S START GAP (pano begin - the empty pass's end, card clock): median 0.19, 90th percentile 0.47 (min 0.17, max 0.50) ms
+  ----  (L) THE CARD'S INTER-PASS GAP (gather begin - pano end, card clock): median 0.00, 90th percentile 0.00 (min 0.00, max 0.00) ms
+  ----  (A) against frame(), word for word: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same; (L)'s stamps in order in every rep: true
+  ----  FORECAST Q1: HELD -- (A)'s words equal frame()'s; every (L) rep's stamps in order   words same,same,same,same,same,same; stamps in order: true
+  ----  FORECAST Q2: HELD -- (B)'s median >= 0.8 x (A)'s   3.00 against 3.00 ms, ratio 1.000
+  ----  FORECAST Q3: HELD -- (C)'s median >= 0.8 x (A)'s   3.00 against 3.00 ms, ratio 1.000
+  ----  FORECAST Q4: MISSED -- (K)'s median <= 1 ms   2.95 ms
+  ----  FORECAST Q5: HELD -- (P)'s and (G)'s medians each >= 0.5 x (A)'s   P 3.00, G 3.00 against A 3.00 ms
+  ----  FORECAST Q6: MISSED -- (L)'s start-gap median >= 1.5 ms   0.19 ms (the inter-pass gap 0.00)
+  ----  FORECAST Q7: MISSED -- (W)'s median <= 0.6 ms   2.50 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.9 s)
+  ----  forecast Q8: HELD -- this gate ran in 9.9 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  Q8 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 26 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 85d3fb9b8 -- the section exists, every one of its 8 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+62/62 checks pass
