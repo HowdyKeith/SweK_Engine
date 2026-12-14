@@ -3038,3 +3038,38 @@ The spread of the pipelined cost: span 58.6 ms (7 percent of it), median 846.6; 
 ### 36.2 THE SWEEP
 
 17 one-spot mutants (flySpreadTiming P1-P13, flySpread X1-X4), each gate run stopped where section 5 begins. **16 red by name, and one green: a finding, fixed and re-run red.** P2 read the lone cost off the pipelined medians and stayed green, because the gate's fake handle charged a lone step what it charged a pipelined one, so the two costs could not differ. A handle whose lone frames cost 10 ms a body more now proves the lone cost is the lone medians' (the mutant then reads -8 for 32). The records were read off their gates and committed with the code: assertionShape 2957, runtimeGap 7245 files (typed arrays +2: the timing module holds none), cliArgs NEWER and orphanSets admit flySpread.
+
+### 36.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyspread-d760f79c-tq1u5l` at `d760f79ce`; peer "Greener", status ok, exit 0, an 84.0 s job, the gate's own clock 40.3 s, 32 of 32 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all four launches. Size 256, each launch a fresh page: 2 rounds of every N ascending, 2 warm-ups and 10 pipelined steps, then 2 lone. Every launch, every N: 1 call and 2 buffers. ms:
+
+| launch | page | pipelined N 1 | pipelined N 1024 | round medians at 1024 | **cost, pipelined** | lone N 1 | lone N 1024 | cost, lone |
+|---|---|---|---|---|---|---|---|---|
+| 1 | P | 1.25 | 1.85 | 1.85, 2.40 | **0.60** | 4.10 | 4.55 | 0.45 |
+| 2 | L | 1.10 | 2.75 | 3.05, 2.75 | **1.65** | 3.50 | 3.65 | 0.15 |
+| 3 | P | 1.35 | 2.40 | 2.60, 2.10 | **1.05** | 4.10 | 3.65 | -0.45 |
+| 4 | L | 1.50 | 2.30 | 2.70, 2.30 | **0.80** | 3.55 | 4.20 | 0.65 |
+
+L's middle rungs: launch 2, N 16 1.20 and N 128 2.10; launch 4, N 16 1.20 and N 128 1.20. **The spread:** pipelined costs 0.60, 1.65, 1.05, 0.80 (span 1.05, median 0.93); mean P 0.82, L 1.22. Lone costs 0.45, 0.15, -0.45, 0.65.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **S1** | four launches, every N 1/2 | 90 | exactly | **HELD** |
+| **S2** | the pipelined cost spans more than 1.0 ms | 50 | 1.05 | **HELD** (just) |
+| S3 | L's mean exceeds P's by at least 0.5 ms | 40 | 1.22 against 0.82 (0.40) | **MISSED** |
+| **S4** | the median cost lies between 0.45 and 2.25 | 60 | 0.93 | **HELD** |
+| S5 | every lone cost at most 0.5 ms | 60 | 0.65 in launch 4 | **MISSED** |
+| **S6** | the gate <= 300 s here | 50 | 243.8 s (36.1); the rig 40.3 s | **HELD** |
+
+4 of 6 held, against 3.5 expected from the percentages.
+
+**What it says.**
+* **The card's cost of 1024 subdiv-4 bodies is about 0.9 ms over one body in the pipelined atlas frame,** the median of four launches (0.60 to 1.65). Both earlier readings sit at or outside the edges of this spread: 35.3's 0.45 at its low end, and 34.3's 2.25 above its top.
+* **One launch does not name the cost to better than about a millisecond.** The same field and frame, launched four times in 84 s on one rig, read a cost spanning 1.05 ms. On SwiftShader the same four launches spanned 7 percent of the cost (36.1); on the card the spread is larger than the cost's own size. Even one rung moves: N 128 read 2.10 in launch 2 and 1.20 in launch 4.
+* **The page is not shown to decide it (S3 missed).** L's launches read 0.40 ms more than P's on average, under the 0.5 registered, from two launches a page whose own spread is a millisecond. Not a finding in either direction.
+* **The lone frame does not resolve the bodies at all (S5 missed).** The lone costs scatter from -0.45 to 0.65 around zero, as 34.3 (M7) and 35.3 read. The completion cadence's own jitter is larger than the bodies' cost.
+* **What it does to 2x.** If the cost is about 0.9 ms and the second level removes about nine tenths of the triangles, the most it can give back is about 0.8 ms. That is under what one run can resolve. 35.3's "no gain pipelined" does not show the second level is useless; it shows a single run could not have seen a gain that size. **2p and 2x each read one run as if it named the card's cost, and this stage says one run cannot.**
+
+**Not said.** Why the card's cost moves between launches (clocks, the driver's scheduling, the browser: none is read). Four launches is not a distribution: the 0.9 ms median has no stated error beyond its range.
+
+**Next, if pursued:** any further comparison on this card at this size -- the second level included -- needs a design that measures the difference inside each launch, ways alternated within one page, over enough launches (eight or more) to state an error, rather than one launch's medians.
