@@ -2124,3 +2124,30 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip a
 **What it means for the fly-eye frame.** No shader change, submit count or skipped draw reaches this 3 ms. What can: keeping more than one frame in flight, so the cadence overlaps work (2k's depth 2 and 3 read the same 2.5 ms there, which says the cadence and the frame were then about equal); or a way of hearing that does not wait on it. **Which Chromium mechanism sets the cadence is not read here.** Testing that it is a cadence: time a lone trip of graded card work (a copy of 1 KB up to 16 MB) and see a two-level distribution whose upper level does not move with the work.
 
 **Not said:** the mechanism; whether it is the same on another browser, OS or card; node-webgpu.
+
+## 27. STAGE 2r: THE CADENCE -- A LONE TRIP'S WAIT AGAINST GRADED CARD WORK (registered 2026-12-14, before any of its code exists)
+
+**Why.** 26.3: every lone trip that gives the card work costs about 3 ms on the rig -- the whole frame, one pass, an 18 KB copy, an 80-byte write -- and the card starts at once (0.19 ms). My reading there, untested: the browser hears of completion either at a first check, if the work is already done (the minima 0.6 to 0.9), or at a later check about 2.5 to 3 ms on. **One question: is the wait a fixed cadence that does not move with the card's work -- flat while the work is shorter than it, and the work plus a bounded wait once it is longer?**
+
+**What I have seen (said before registering).** 26.3 and 25.3. No number of this stage exists. Code read: `brain/flyApartTiming.mjs`, `brain/flyPageGather.mjs`'s `encodeParts`, `brain/flyPassClock.mjs`'s `readStamps`. The gather pass alone is 0.38 ms on the card at 256 (19.3), and it rewrites the same output from the same panorama each time it runs.
+
+**What is built.**
+* `brain/flyCadenceTiming.mjs` (pure), on 2q's page (the gather built on the pass clock's device; the cube captured, the panorama made once, untimed): **graded card work, n gather passes in ONE command buffer, for n = 0 (one EMPTY compute pass), 1, 2, 4, 8 and 16**, every pass stamped. Each n: 3 warm-ups and 60 timed trips, each alone: encoded, the page's clock read, submitted, the done signal awaited, the clock read (**latency**); then the stamps: **card** = the last pass's end minus the first pass's begin. Per rep **after = latency - card**. Medians, 90th percentiles, min and max of each, per n; and per n the share of reps whose latency is under 1.5 ms.
+* **Correctness, untimed, any device:** n gathers' words (copied after them) equal one gather's, for every n >= 1; every timed rep's stamps in order and as many as the passes.
+* `tools/ship/flyCadence.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** If the browser checks once soon after the submit and then about 3 ms later: latency stays near 3 ms while the card's work (0.38 n) is under it, so n = 1, 2 and 4 read the same; an empty pass pays it too (it is a pass the card must run); at n = 16 (about 6 ms of work) the latency is the work plus at most one cadence; and a lone trip sometimes wins the first check. Point estimates on the rig: **card 0.38 at n = 1, 6.1 at n = 16; latency 2.8 at n = 0, 3.0 at n = 1 to 4, 3.5 at n = 8, 7.5 at n = 16 (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **R1** any device | the card's time grows with the work: at n = 16 at least 8 x at n = 1 (medians); every timed rep's stamps in order and as many as its passes | 80 | the stamps do not see the passes, or repeated passes are merged |
+| **R2** any device | n gathers' words equal one gather's for every n | 90 | a repeated pass is not the same pass |
+| **R3** the rig | the latency medians at n = 1, 2 and 4 lie within 0.5 ms of each other | 60 | the wait moves with the work: not a cadence |
+| **R4** the rig | the empty pass's latency median >= 2.0 ms | 50 | a pass with nothing in it does not pay the wait; real work does |
+| **R5** the rig | at n = 16, after's median is between 0 and 3.5 ms | 65 | past the cadence the wait is not bounded by one more check |
+| **R6** the rig | at n = 1, between 5 and 40 percent of reps under 1.5 ms | 45 | no two levels: every trip waits (or none) |
+| **R7** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader R1 and R2 are graded and **R3 to R6 are NOT READ**.
+
+**What a hold would say, and would not.** R3 to R6 together would say a lone trip's wait is a completion cadence of the browser, about 3 ms, independent of the card's work below it: the floor of any lone WebGPU read-back in this browser on this machine, and why only overlap (frames in flight) reaches it. **Not said:** which Chromium mechanism (not read here); another browser, OS or card; node-webgpu.
