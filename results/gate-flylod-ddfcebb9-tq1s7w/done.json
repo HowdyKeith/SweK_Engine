@@ -1,0 +1,13 @@
+{
+ "id": "gate-flylod-ddfcebb9-tq1s7w",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 58.441,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T18:23:50.316Z",
+ "note": ""
+}

@@ -1,0 +1,74 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 35's configuration: size 256, 1024 bodies, 3 rounds of 2 warm-up, 10 pipelined and 4 lone steps a way, 2m's flight of 6, a ring of 2, the coarse level subdiv 2 below r / d 0.05
+  PASS  the ways B, F1, F2 and their fields (1 body; 1024; 1024 with the coarse level); the thresholds (L2 a tenth; L3 a tenth; L4 2.6 to 4.6; L5 1.5; L6 0.5; L7 2 x); one frame claims 1 call, 2 buffers; 2p's flight, ring and rounds kept
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1, lone 0
+  PASS  lodArgs: the registered rounds, bodies, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 2p's still balls, one field of six scenes per way with its levels, the atlas, the engine's frameViews, the device's own counter, the run with the ball fleet's levels, everything destroyed; no hearing
+  PASS  LOD_SPEC: exactly the options --frames --lone --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --lone 2 and refuses a misspelt option
+
+2. buildMovingFields' TWO LEVELS (the null backend) AND THE CPU TWIN'S INSTANCES PER LEVEL   (the section before took 0.0 s)
+  PASS  without `coarse`: one level per fleet, no threshold (as before: the ball at subdiv 4, 5120 triangles)
+  PASS  with `coarse: { subdiv 2, threshold 0.05 }`: every scene two levels, the one threshold 0.05; the ball and the marker FINE (5120) at level 0 and COARSE (320) at level 1
+  PASS  the ground tile is its one mesh at both levels (the same object), so the ground draws the same at either
+  PASS  the coarse ball is the field's colour at subdiv 2, the fine one the field's ball at subdiv 4
+  PASS  refused by name: a coarse subdiv of 4 (not below the fine one), -1, 1.5; a threshold of 0, NaN, missing
+  ----  the CPU twin, frame 0 of the registered field, ball instances per level over the six faces: F1 [1059], F2 [26,1033]
+  PASS  the CPU twin's cull of the registered field (frame 0): F2's instances in all equal F1's; its fine instances are at least the bodies at r / d >= 0.05 (23, the moving ball among them) and fewer than twice them (a body can show on two faces)
+  PASS  maxConeChange: the largest |a[3k] - b[3k]| over k < n, the pixel and weight words ignored (0.3 here; 0.05 over the first two axes)
+  PASS  maxConeChange: a NaN anywhere reads NaN, not 0; refusals by name: n 0, a gather too short
+  PASS  fleetLevels: the named fleet's counts per level summed over the scenes (the ground's ignored); refusals by name: no scenes, a fleet not there
+
+3. runLod against a fake handle (its clock moves per way)   (the section before took 0.1 s)
+  PASS  runLod: every way counted and its levels read straight after its frame (B, F1, F2); then every way's frames in order; then F2's frames again; then rounds alternating B, F1, F2
+  PASS  per way: the pipelined steps pooled (4) and the lone (2), a median per round; F1 at 4 ms, F2 at 2, B at 1; the counts and the levels as read
+  PASS  the picture per frame: F2 against F1 (0.02) and F1 against B (0.5), from word 0 of each axis; F2 repeats in every frame
+  PASS  repeat marks only the frame F2 drew differently the second time (frame 1)
+  PASS  refusals by name: rounds 0, reps 0, warmup -1, lone 0, n 0, no levels, a handle whose ladder is not B, F1, F2
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows L1 to L7, all held at the point estimates; on software (or no flag) L4 to L7 NOT READ
+  PASS  L1: one way at 1/3 misses; a way not counted misses
+  PASS  L2 at its edges: fine exactly a tenth of F1's total holds, one more misses; a total one off misses; F2 with one level, or F1 with two, misses; none at all misses
+  PASS  L3 at its edge: a change exactly a tenth of F1's from B holds, a double above misses (in one frame); one frame not repeating misses; no frames misses
+  PASS  L4 at its edges: 2.6 and 4.6 hold; a double outside either misses
+  PASS  L5 at its edge: F2 at F1 - 1.5 holds, a double above misses
+  PASS  L6 at its edge: F2 at B + 0.5 holds, a double above misses
+  PASS  L7 at its edge: F2's p90 at 2 x its median holds, a double above misses (F1's p90 is not read)
+  PASS  the report: `----` lines; the adapter, the ways and the coarse level; the counts and the levels; each way's pipelined and lone summaries; the picture per frame; the seven forecasts last
+
+5. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one LOD_JSON line, writes --out as the same object; the page gets the options, rounds, bodies, advance, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the LOD_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the LOD_JSON line
+  PASS  a small real page (size 32, a flight of 2) exits 0 with a LOD_JSON line, no page error
+  PASS  in that page THE DEVICE'S OWN QUEUE counted 1 call and 2 buffers for every way   {"B":{"calls":1,"cbs":2},"F1":{"calls":1,"cbs":2},"F2":{"calls":1,"cbs":2}}
+  PASS  in that page the GPU's cull read F1's ball instances in one level and F2's in two summing to them; F2 repeated in both frames (the picture rows are not asserted at size 32)   {"B":[2],"F1":[1059],"F2":[26,1033]}
+  PASS  three rounds ran; every way pooled 3 pipelined and 3 lone steps, every median finite
+
+6. THE REGISTERED EXPERIMENT (size 256; B, F1, F2 alternated in 3 rounds; the engine's own device), printed   (the section before took 12.8 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, the ways B, F1, F2, 3 rounds, each way 30 pipelined and 12 lone steps, the picture in all 6 frames
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 35 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; the one-pass atlas frame, B, F1 and F2 (subdiv 2 below r / d 0.05), ALTERNATED in 3 rounds: 2 warm-up and 10 pipelined steps, then 4 lone, per way
+  ----  counted for one lone frame: B 1/2; F1 1/2; F2 1/2; ball instances per level over the six faces, frame 0: B [2], F1 [1059], F2 [26,1033]
+  ----  (B) 1 body, one level: pipelined median 1.50, p90 2.30, max 3.00 (min 0.30) ms of 30; lone median 3.60, p90 4.00, max 4.50 ms of 12; round medians 1.35, 1.65, 1.50
+  ----  (F1) 1024 bodies, one level: pipelined median 1.95, p90 4.30, max 4.50 (min 0.50) ms of 30; lone median 3.90, p90 5.60, max 5.60 ms of 12; round medians 2.40, 1.95, 2.25
+  ----  (F2) 1024 bodies, two levels: pipelined median 2.10, p90 3.50, max 4.50 (min 0.40) ms of 30; lone median 3.55, p90 5.00, max 5.10 ms of 12; round medians 2.00, 2.10, 2.20
+  ----  the picture, the largest cone-average change per frame, F2 against F1 (F1 against B): frame 0 0.00853 (0.318); frame 1 0.00856 (0.302); frame 2 0.0119 (0.321); frame 3 0.00522 (0.322); frame 4 0.00997 (0.324); frame 5 0.00595 (0.350)
+  ----  FORECAST L1: HELD -- every way: one lone frame is 1 call and 2 command buffers   B 1/2; F1 1/2; F2 1/2
+  ----  FORECAST L2: HELD -- frame 0: F2's ball instances in all equal F1's, and F2's at the fine level are at most 10 percent of them   F1 [1059], F2 [26,1033] (fine, coarse)
+  ----  FORECAST L3: HELD -- every flight frame: F2's words repeat, and its largest cone-average change from F1 is at most 0.1 x F1's from B   frame 0 repeats, 0.00853 against 0.318; frame 1 repeats, 0.00856 against 0.302; frame 2 repeats, 0.0119 against 0.321; frame 3 repeats, 0.00522 against 0.322; frame 4 repeats, 0.00997 against 0.324; frame 5 repeats, 0.00595 against 0.350
+  ----  FORECAST L4: MISSED -- F1's pipelined median is 2.6 to 4.6 ms   1.95 ms
+  ----  FORECAST L5: MISSED -- F2's pipelined median <= F1's - 1.5 ms   2.10 against 1.95 ms
+  ----  FORECAST L6: MISSED -- F2's pipelined median <= B's + 0.5 ms   2.10 against 1.50 ms
+  ----  FORECAST L7: HELD -- F2's pipelined p90 <= 2 x its median   p90 3.50, median 2.10 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 2.5 s)
+  ----  forecast L8: HELD -- this gate ran in 15.6 s against the registered 180 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  L8 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 35 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 9b68f54cf -- the section exists, every one of its 8 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+42/42 checks pass
