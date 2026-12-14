@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flysubmit-c09c0e72-tq0m6q",
+ "kind": "gate",
+ "gate": "tools/ship/flySubmit-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T03:11:14Z",
+ "commit": "c09c0e72fd6c2ce38724fba43ba76884a41426c3",
+ "by": "vm",
+ "note": "fly eye 2l: register 22 L3-L6 (13, 8 or 7 submits a frame; hardware read)"
+}
