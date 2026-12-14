@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flylod-ddfcebb9-tq1s7w",
+ "kind": "gate",
+ "gate": "tools/ship/flyLod-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T18:19:08Z",
+ "commit": "ddfcebb9c9f650f55000ec1f38770b3414fd4c79",
+ "by": "vm",
+ "note": "2x, section 35: a second level of detail for 1024 bodies (B, F1, F2 alternated); forecasts L4-L7 are the rig's"
+}
