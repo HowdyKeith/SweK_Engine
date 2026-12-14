@@ -3170,3 +3170,54 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight
 * the frame's submissions do not grow with the bodies;
 * 1024 subdiv-4 bodies cost this card about 1 ms of a pipelined atlas frame, moving launch to launch by about as much;
 * a second, coarse level below r / d 0.05 takes back about 0.9 ms of it, at a picture cost of a few percent, measurable only by pairing inside launches and over several.
+
+## 38. THE MANY-OBJECTS SERIES, 2p TO 2z: WHAT 1024 BODIES COST THE FLY-EYE FRAME, AND WHAT A SECOND LEVEL GIVES BACK -- A SUMMARY (written 2026-12-14, after every round below was read on the rig; no new measurement)
+
+**What the series asked.** Section 33 left the fly-eye frame at 1.00 ms pipelined, the one-pass atlas, with the card's own work about 0.57 ms of it, and a field of ONE moving body. 2p asked: as the field fills, where does the frame grow, and does it stay steady once the card's work is the larger part? The answer took four rounds, because the first two each read one run as if it named the card's cost.
+
+**The rounds, in order.**
+
+| round | what it did | what it read on the rig | what it was |
+|---|---|---|---|
+| 2p (34) | the atlas frame at 1, 16, 128, 1024 bodies (moving ball plus seeded still balls, subdiv 4), alternated in 3 rounds | 1.35, 1.30, 1.60, **3.60 ms** pipelined; lone flat at about 4 | one launch; its top rung did not repeat |
+| 2x (35) | a second level (subdiv 2 below r / d 0.05) against one level, at 1024, one launch | F1 **1.95**, F2 2.10: "no gain pipelined" | one launch; inside the drift |
+| 2y (36) | the cost repeated: four fresh launches, 35's two-field page and 34's ladder alternated | costs 0.60, 1.65, 1.05, 0.80: median **0.93**, span **1.05 ms** | one launch cannot name the cost to a millisecond |
+| 2z (37) | the second level re-tested: eight launches, F1 and F2 paired and swapped inside each, a 95 percent interval | **gain 0.91 ms (0.32 to 1.50)**, cost 1.26 (0.78 to 1.74) | the second level is worth having |
+
+**What the series found.**
+* **The frame's submissions do not grow with the bodies.** One call and two command buffers at every count, every round, on both devices: the GPU cull and its indirect draws carry 1024 bodies as they carry one.
+* **Up to about a hundred bodies the frame does not notice them** (34.3: 16 bodies 1.30 against 1.35).
+* **1024 subdiv-4 bodies cost this card about 1 ms** of the pipelined atlas frame -- about six million triangles a cube -- but **that cost moves from launch to launch by about as much as its own size.** 36.3's four launches spanned 0.60 to 1.65 ms; 37.3's eight spanned 0.25 to 1.95. On SwiftShader the same launches agree within 3 to 7 percent. So the card, not the measurement, is the unsteady part.
+* **The lone frame cannot see the bodies.** Its cost scatters around zero (34.3, 36.3: -0.45 to 0.65 ms). The browser's completion cadence (section 33: about 3 ms) is larger than the bodies' work and swallows it.
+* **A second level of detail takes back about 0.9 ms (95 percent 0.32 to 1.50), about 70 percent of the bodies' cost,** bringing the 1024-body frame to within about 0.35 ms of one body's. The ball and the marker draw subdiv 2 (320 triangles) below r / d 0.05, which is 26 of 1059 instances fine at frame 0. The GPU's cull, the CPU twin and the pure count agree on that split. The picture cost: the fly's cone averages move by at most about 0.012, against about 0.32 that the bodies themselves make (both devices).
+* **The gain moves with the cost.** Launches where the one-level frame ran cheaply gave little back (37.3: gains 0.00, 0.10, 0.25 ms where the cost was 1.20, 0.25, 0.80). When the card is in whatever state makes triangles cheap, there is nothing to take back.
+
+**What the engine gained on this branch** (additive; without the option nothing changes):
+* `brain/flyMovingField.mjs`'s `buildMovingFields(device, scene, count, { coarse: { subdiv, threshold } })` (2x): every fleet two levels, the ground tile its one mesh twice. Refused by name: a subdivision not below the fine one, a threshold that is not positive.
+* The measuring tools, each with its gate:
+  * `brain/flyManyTiming.mjs` (the still balls, the many-body flight, the handle and blocks every later round reused);
+  * `flyLodTiming.mjs` (`fleetLevels`, `maxConeChange`), `flySpreadTiming.mjs` and `flyPairTiming.mjs` (the paired gain and its t interval);
+  * the commands `tools/ship/flyMany.mjs`, `flyLod.mjs`, `flySpread.mjs`, `flyPair.mjs`.
+
+**What I said wrong, and corrected:**
+* **34's registration and 34.3 took one launch's 3.60 ms as the card's cost of 1024 bodies.** Section 35 built a cure on it (registered gain 1.5 ms). 35.3 read the cost at 0.45 and the cure at nothing, and said so. 36 measured the spread that both had ignored. 37 measured the cure inside launches and found it. **The lesson the series paid for: on this card at this size, a difference under about a millisecond needs a paired design over several launches, never one launch's medians.** 35.3 said this plainly, before 36 proved it.
+* 35's smoke run, at size 32, showed the picture rows before the registered read. That was declared in the gate and in 35.1, and nothing was changed after it.
+* Gate fixtures of mine, caught before any read: float means that were not exact (2z, four rows); edge rows that never stood on their edge (the 2z sweep's two green mutants); a fake whose lone and pipelined steps cost alike (the 2y sweep's green mutant).
+
+**The forecasts.** Across the four rig reads, **23 of 30 registered forecasts held, against 19.65 expected from the confidences I gave them.** By round:
+* 2p: 8 of 9 (6.25 expected);
+* 2x: 5 of 8 (5.5);
+* 2y: 4 of 6 (3.5);
+* 2z: 6 of 7 (4.4).
+
+The misses are the ones built on a single run's number (2x's L4 to L6) and the ones that asked the card to be steady (36's S5, 37's Z5). The correctness and count forecasts held every time.
+
+**Not known, said plainly:**
+* WHY a launch runs the triangles cheaply or dearly: clocks, the driver's scheduling and the browser were not read. This is the largest unknown the series leaves.
+* The best threshold or subdivision: one of each was measured. Popping when a body crosses the threshold: the flight was six frames.
+* Occlusion culling: the field never turned it on.
+* Body counts between 128 and 1024 (where the knee is), and above 1024.
+* Another browser, OS or card; WebGL2.
+* Whether any page of the engine should draw its fly eye with the second level by default. The series measured it; it does not make it the default anywhere.
+
+**Next, if pursued:** the card's state. Read what the launches that run cheaply have in common -- e.g. a long warm-up before timing, or the order of launches in a job -- before any further comparison at this size.
