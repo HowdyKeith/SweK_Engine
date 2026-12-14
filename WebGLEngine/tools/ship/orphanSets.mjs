@@ -782,6 +782,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/flyRing.mjs",
         "tools/ship/flySubmit.mjs",
         "tools/ship/flyOneSubmit.mjs",
+        // 2026-12-14 -- the same class, two more: stage 2n's command (section 24; ARRIVED in referenceKind's census after 2n committed it and I had not run that gate) and stage 2o's (section 25).
+        "tools/ship/flyTurn.mjs",
+        "tools/ship/flyDelivery.mjs",
         // 2026-11-22 -- COMMANDS, ADMITTED WITH THEIR REASON: the fly-wired line's registered studies and trainers (tools/ship/take*.mjs, train*.mjs) and three tools
         // (splatPack, denoiseLayers, bakeDendritePlaces). Each is a COMMAND a person runs by path (its header gives the line), imported only by its own gate, and
         // named in prose by the page's notes and the rig sheets -- the four-command class the v4673 reckoning below already names, fifty-eight more of it.
