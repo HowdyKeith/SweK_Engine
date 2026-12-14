@@ -2063,3 +2063,25 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each round 
 On SwiftShader Q1 is graded and **Q2 to Q7 are NOT READ**.
 
 **What a hold would say, and would not.** Q2, Q3, Q5 and Q6 together would say the lone frame's millisecond is spent getting compute work to the card, per submit -- which pipelining hides (24.3) and fewer submits reduce (23.3), and nothing in the shaders reaches. **Not said:** WHICH driver or Dawn step (residency, validation, the fence) -- this reads the card's clock and the page's, not Chromium's; node-webgpu; a busy queue.
+
+### 26.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `0695f3744`, the sweep's fixes and log at `748a4af74`, 62 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 62 of 62, read ONCE at section 7)
+
+**What I saw before the read:** from one small page (size 32), the booleans the gate's header lists; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-ups and 40 timed each. Medians (p90), ms: **(A) 151.6 (178.4); (B) 141.1 (158.2); (C) 124.3 (148.1); (P) 27.1 (37.1); (G) 86.8 (93.7); (K) 0.20 (0.30); (W) 0.20 (0.20). (L) the card's start gap 0.08 (0.14), the inter-pass gap 0.00.** (A) gave frame()'s words in all six frames; (L)'s stamps were in order in every rep.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **Q1** | (A) equals frame(); (L)'s stamps in order | 85 | all six the same; in order in all 40 | **HELD** |
+| Q2-Q7 | the rig's | | NOT READ (software) | |
+| **Q8** | the gate <= 120 s | 60 | 36.1 s | **HELD** |
+
+**What it says, on software only.** The parts are the frame, and the card's clock can be read across two submits, the gap between them read directly. On SwiftShader the frame's time is its passes (the gather 87, the panorama 27 ms); the copy and the write are 0.2 each, and the software card starts the frame 0.08 ms after the empty pass ends. That is a CPU's arithmetic, not a card's, and says nothing about the rig.
+
+### 26.2 THE SWEEP (before the read)
+
+21 one-spot mutants (flyPageGather E1-E4, flyPassClock S1-S4, flyApartTiming A1-A12, flyApart X1), the whole gate on each: 19 red by name, **two green, each a finding, fixed and re-run red**:
+* **E1:** `encodeParts` running the panorama when it was not asked for. An extra panorama changes no word; a row now counts the passes begun.
+* **A8:** (L) without its count of three stamps. No row had an extra stamp; one does now.
+
+X1 (the page's gather built on the raw device) is EQUIVALENT for this measurement: the handle opens every encoder through the clock's device, so the stamps land either way. Rows 60 -> 62. flyWholeFrame's contract row now names `encodeParts`. The dependent gates (flyMotionFrame, flyTurn, flyDelivery, flyOneSubmit, flyRing, flySubmit, flyPipeline) were run after the edits, all green. The records were read off their gates.
