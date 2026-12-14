@@ -9,6 +9,13 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; the words the same with the clock on and off in all three frames; R-card above zero in every rep; each round trip timed twice. No time and no done-first share.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 19 one-spot mutants (flyDeliveryTiming D1-D17, flyDelivery X1-X2), the whole gate on each: 17 red by name -- D1 1, D3 4, D4 1, D5 1, D6 4, D7 1, D8 1,
+// D10 1, D11 1, D12 1, D13 1, D14 1, D15 1, D16 1, D17 5, X1 4 (the gather built on the raw device: no stamps, and the small real page's R-card row goes red), X2 6 -- and TWO GREEN, each a finding, fixed and re-run:
+//   - D2 (the empty round trip not AWAITING onSubmittedWorkDone): the scripted queue's promise resolved at once and logged nothing when it did, so the order could not tell. It resolves a microtask later now
+//     and logs it; the (E) row asks for the clock read after it. Re-run: 1 red.
+//   - D9 (the panorama's missing stamp read as 0): the row dropped only the gather's stamp. It drops each in turn now. Re-run: 1 red.
+// Rows stay 47 (two rows tightened, none added).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -58,7 +65,7 @@ const scripted = ({ cardOf = () => ({ pano: 0.25, gather: 0.5 }), supported = tr
     const log = []; let t = 0, serial = 0;
     const now = () => { log.push("now"); return t++; };
     const buf = (o) => ({ ...o, async mapAsync(m) { log.push(["map", o.size, m]); }, unmap() { log.push(["unmap", o.size]); }, destroy() { log.push(["destroy", o.size]); } });
-    const gpu = { queue: { submit(x) { log.push(["submit", x.length]); }, async onSubmittedWorkDone() { log.push("done?"); } },
+    const gpu = { queue: { submit(x) { log.push(["submit", x.length]); }, onSubmittedWorkDone() { log.push("done?"); return Promise.resolve().then(() => log.push("doneOK")); } },   /* ADDED AFTER THE SWEEP (D2): it resolves a microtask later, and says so */
         createBuffer(o) { log.push(["createBuffer", o.size, o.usage]); return buf(o); },
         createCommandEncoder() { return { copyBufferToBuffer(a, ao, b, bo, n) { log.push(["copy", a.usage, b.usage, n]); }, finish() { return "CB"; } }; } };
     let on = false; const clock = { supported, on() { on = true; log.push("clockOn"); }, off() { on = false; log.push("clockOff"); }, labels(l) { log.push(["labels", l]); }, async read() { log.push("read"); return cardOf(); } };
@@ -71,7 +78,7 @@ const scripted = ({ cardOf = () => ({ pano: 0.25, gather: 0.5 }), supported = tr
     ok("makeDeliveryHandle refuses: a queue without onSubmittedWorkDone, a turn handle without submitWay or capture, a clock without timestamp-query", throwsWith(() => DT.makeDeliveryHandle({ ...s.env, gpu: { queue: {} } }), /onSubmittedWorkDone/) && throwsWith(() => DT.makeDeliveryHandle({ ...s.env, turn: { capture() {} } }), /turn is flyTurnTiming's handle/) && throwsWith(() => DT.makeDeliveryHandle({ ...scripted({ supported: false }).env }), /no timestamp-query/));
     const h = DT.makeDeliveryHandle(s.env);
     s.log.length = 0; const e = await h.empty();
-    ok("(E): the clock read, an EMPTY submit, onSubmittedWorkDone awaited, the clock read: 1 ms here", eq(s.log, ["now", ["submit", 0], "done?", "now"]) && e === 1);
+    ok("(E): the clock read, an EMPTY submit, onSubmittedWorkDone AWAITED (the clock read only after it resolves), the clock read: 1 ms here", eq(s.log, ["now", ["submit", 0], "done?", "doneOK", "now"]) && e === 1);
     s.log.length = 0; const c1 = await h.tiny();
     ok("(C): two 16-byte buffers made once (COPY_SRC|COPY_DST, COPY_DST|MAP_READ); the clock read; ONE command buffer copying 16 bytes, submitted; the map awaited; the clock read; then unmapped", eq(s.log, [["createBuffer", 16, 12], ["createBuffer", 16, 9], "now", ["copy", 12, 9, 16], ["submit", 1], ["map", 16, 1], "now", ["unmap", 16]]) && c1 === 1);
     s.log.length = 0; await h.tiny();
@@ -83,8 +90,9 @@ const scripted = ({ cardOf = () => ({ pano: 0.25, gather: 0.5 }), supported = tr
     ok("(R) stamped: done and map are ms from the reading before the submit (one reading each, after it), so both are at least 1 here and differ by the readings between", st.done >= 1 && st.map >= 1 && st.done !== st.map && Number.isInteger(st.done) && Number.isInteger(st.map));
     const sf = scripted({ failSubmit: true }), hf = DT.makeDeliveryHandle(sf.env);
     ok("(R) stamped: a submit that throws leaves the clock OFF", await rejectsWith(() => hf.stamped(0), /boom/) && sf.log.includes("clockOff") && sf.log.indexOf("clockOff") > sf.log.indexOf("clockOn"));
-    const sm = scripted({ cardOf: () => ({ pano: 0.25 }) }), hm = DT.makeDeliveryHandle(sm.env);
-    ok("(R) stamped: a missing stamp makes R-card NaN, not a smaller number", Number.isNaN((await hm.stamped(0)).card));
+    // ADDED AFTER THE SWEEP (D9: the panorama's missing stamp read as 0 was green -- the row dropped only the gather's). Each pass's stamp missing in turn.
+    const cardWithout = async (keep) => DT.makeDeliveryHandle(scripted({ cardOf: () => keep }).env).stamped(0).then((x) => x.card);
+    ok("(R) stamped: a missing stamp -- the panorama's or the gather's -- makes R-card NaN, not a smaller number", Number.isNaN(await cardWithout({ pano: 0.25 })) && Number.isNaN(await cardWithout({ gather: 0.5 })));
     s.log.length = 0; const pl = await h.plain(1);
     ok("(R) plain: the turn frame with the clock OFF, its words collected; no stamps read", eq(s.log.filter((x) => x !== "mapped"), [["submitWay", "R", 1, false], ["collect", 1]]) && eq(Array.from(pl), [1, 0]));
     s.log.length = 0; await h.capture();
