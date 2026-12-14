@@ -2026,3 +2026,40 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each round 
 **Next, if pursued:** take the lone turn frame apart. Time it without the pose write, without the copy and map (done signal only), with only the panorama pass, and with a stamp on an empty pass submitted just before it (the card's own gap between two submits). That would say whether the 2.95 ms is the card starting late, the write, or the copy. It is a round of its own, not pursued by default.
 
 **Not said:** Chromium's internals; node-webgpu; a busy queue's latency (every trip here was alone); a display's vsync.
+
+## 26. STAGE 2q: THE LONE TURN FRAME TAKEN APART -- WHERE ITS 2.95 MS GO (registered 2026-12-14, before any of its code exists)
+
+**Why.** 25.3: a turn frame sent alone takes 3.40 ms from submit to answer on the rig, its two passes 0.45 of it on the card; an empty submit returns in 0.30 and a 16-byte read-back in 0.60. About 2.95 ms is neither. Candidates (25.3): the pose's `writeBuffer`, the time from the submit to the first pass STARTING on the card, a gap between the passes, the 18 KB copy and its map. **One question: which of them is it?** (2p, the scene of many objects, moves after this.)
+
+**What I have seen (said before registering).** 25.3. And one probe page on SwiftShader, booleans only: an EMPTY compute pass with timestampWrites gets stamps (all nonzero), and stamps of passes in two consecutive submits come back in order. node-webgpu here has no timestamp-query. No time of this stage exists. Code read: `brain/flyPageGather.mjs` (the frame is one encoder: panorama pass, gather pass, copy to a staging slot; the pose a `writeBuffer` before it), `brain/flyPassClock.mjs`, `brain/flyDeliveryTiming.mjs`.
+
+**What is built.**
+* **Additive edits:** `brain/flyPageGather.mjs` gains `encodeParts(enc, { pano, gather, copyTo })` -- the panorama pass, the gather pass and the output's copy into a given buffer, each optional, into the caller's encoder (nothing else changes). `brain/flyPassClock.mjs` gains `readStamps()` -- the stamps since the last read as `[{ label, begin, end }]` in ms from the earliest of them (so gaps between passes, and between submits, can be read), beside `read()`. Their gates (`flyMotionFrame`, `flyTurn`, `flyDelivery`, `flyOneSubmit`) are run after.
+* `brain/flyApartTiming.mjs` (pure): on 2n's page (the cube captured once; the turn flight's poses), seven lone trips, each submitted and awaited ALONE, in blocks of 3 warm-ups and 40 timed, page clock from before the first call to the resolution:
+  * **(A) the whole lone frame**, built from parts: the pose written, the panorama, the gather and the copy in one command buffer, submitted, the map awaited. (25's R-map, rebuilt.)
+  * **(B) no pose write:** (A) without the `writeBuffer` (the pose left as it was).
+  * **(C) no copy:** the pose written, the two passes, submitted, the done signal awaited.
+  * **(P) the panorama alone:** the pose written, the panorama pass, the done signal.
+  * **(G) the gather alone:** the gather pass (no write), the done signal.
+  * **(K) the copy alone:** the 18 KB output copied into a staging buffer, the map.
+  * **(W) the write alone:** the pose written and an empty submit, the done signal.
+  * **(L) THE CARD'S GAP:** an EMPTY compute pass stamped and submitted alone, then (A) stamped and submitted at once behind it. From the stamps, per rep: **the start gap** (the panorama's begin minus the empty pass's end: how late the frame's work began on the card after work submitted just before it) and **the inter-pass gap** (the gather's begin minus the panorama's end).
+* **Correctness, untimed, any device:** (A)'s words equal `frame()`'s for the same pose; in (L) every rep's stamps in order (empty end <= panorama begin <= panorama end <= gather begin <= gather end).
+* `tools/ship/flyApart.mjs` and its gate.
+
+**What I predict, before anything runs.** My reasoning: the empty and tiny trips are cheap and the card's passes are 0.45, so the time is a cost paid to get compute work TO the card -- per submit that carries the passes (the driver making the big buffers resident, the pipelines and bind groups validated), not the write and not the copy. So: (B) and (C) cost what (A) does; (P) and (G) each pay most of it; (K) and (W) are cheap; and in (L) the frame starts late on the card. Point estimates on the rig: **(A) 3.4, (B) 3.3, (C) 3.2, (P) 2.8, (G) 3.0, (K) 0.7, (W) 0.4 ms; the start gap 2.2, the inter-pass gap 0.01 ms (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **Q1** any device | (A)'s words equal `frame()`'s; every (L) rep's stamps in order | 85 | the parts are not the frame, or the stamps are not where they are read |
+| **Q2** the rig | (B)'s median >= 0.8 x (A)'s: the pose write is not the wait | 75 | the 80-byte write is the cost |
+| **Q3** the rig | (C)'s median >= 0.8 x (A)'s: the copy and map are not the wait | 70 | the read-back of the answer is the cost |
+| **Q4** the rig | (K)'s median <= 1.0 ms | 70 | an 18 KB copy alone is slow |
+| **Q5** the rig | (P)'s median and (G)'s median each >= 0.5 x (A)'s: either pass alone pays most of it | 50 | the cost is a sum over passes, or one pass carries it |
+| **Q6** the rig | (L)'s start-gap median >= 1.5 ms: the work reaches the card late | 55 | the card starts at once; the time is after it starts or after it ends |
+| **Q7** the rig | (W)'s median <= 0.6 ms | 65 | a lone write costs what a frame does |
+| **Q8** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader Q1 is graded and **Q2 to Q7 are NOT READ**.
+
+**What a hold would say, and would not.** Q2, Q3, Q5 and Q6 together would say the lone frame's millisecond is spent getting compute work to the card, per submit -- which pipelining hides (24.3) and fewer submits reduce (23.3), and nothing in the shaders reaches. **Not said:** WHICH driver or Dawn step (residency, validation, the fence) -- this reads the card's clock and the page's, not Chromium's; node-webgpu; a busy queue.
