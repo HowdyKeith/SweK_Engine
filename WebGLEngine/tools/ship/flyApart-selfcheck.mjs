@@ -10,6 +10,13 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; (A) the same as frame() in all three frames; (L)'s stamps in order; every way timed twice and every median finite. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 21 one-spot mutants (flyPageGather E1-E4, flyPassClock S1-S4, flyApartTiming A1-A12, flyApart X1), the whole gate on each: 19 red by name -- E2 4, E3 1,
+// E4 1, S1 1, S2 7, S3 1, S4 2, A1 1, A2 1, A3 1, A4 1, A5 3, A6 1, A7 1, A9 1, A10 5, A11 1, A12 1, X1 1 -- and TWO GREEN, each a finding, fixed and re-run:
+//   - E1 (encodeParts running the panorama when it was not asked for): an extra panorama changes no word. A row now counts the compute passes each combination begins. Re-run: red.
+//   - A8 ((L)'s count of three stamps removed): no row had an EXTRA stamp, what stamps left over from another trip would be. A row with four stamps now. Re-run: red.
+// X1 (the page's gather built on the raw device, not the clock's) is red only by the script-text row, and is EQUIVALENT for this measurement: the parts handle opens every encoder through the clock's device itself,
+// so the stamps land whichever device the gather was built on. Said so, not counted as a gap. Rows 60 -> 62.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -87,6 +94,9 @@ sec("2. THE ENGINE'S EDITS: flyPageGather.encodeParts (node-webgpu) and flyPassC
         ok("the parts read the pose written before them: another pose gives other words", !same(w4, ref));
         const small = dev.createBuffer({ size: 16, usage: NU.COPY_DST | NU.MAP_READ });
         ok("refusals by name, nothing encoded: no part asked for; a copyTo smaller than the output; an enc that is not an encoder", throwsWith(() => g.encodeParts(dev.createCommandEncoder(), { pano: false, gather: false }), /no part asked for/) && throwsWith(() => g.encodeParts(dev.createCommandEncoder(), { copyTo: small }), /copyTo holds 16 bytes -- the output is/) && throwsWith(() => g.encodeParts({}, {}), /enc is not a command encoder/));
+        // ADDED AFTER THE SWEEP (E1: the panorama pass run when it was not asked for was green -- an extra panorama changes no word). The compute passes each combination begins, counted.
+        const passCount = (parts) => { let c = 0; const e = dev.createCommandEncoder(), pe = new Proxy(e, { get(t, p) { if (p === "beginComputePass") return (d) => { c++; return t.beginComputePass(d); }; const v = t[p]; return typeof v === "function" ? v.bind(t) : v; } }); g.encodeParts(pe, parts); e.finish(); return c; };
+        ok("encodeParts begins exactly the passes asked for: both 2, the panorama alone 1, the gather alone 1, the copy alone 0", passCount({}) === 2 && passCount({ gather: false }) === 1 && passCount({ pano: false }) === 1 && passCount({ pano: false, gather: false, copyTo: st }) === 0);
         ok("frame() after the parts: unchanged, the same words", same(await (async () => { g.resetOut(); return g.frame(); })(), ref));
         g.destroy(); st.destroy(); small.destroy();
     } catch (e) { ok("the encodeParts section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
@@ -147,6 +157,8 @@ const parts = (p, g, c) => JSON.stringify({ pano: p, gather: g, copy: c });
     ok("(L): the start gap is the panorama's begin minus the empty pass's end (2.0), the inter-pass gap the gather's begin minus the panorama's end (0.05); in order", Math.abs(L.startGap - 2.0) < 1e-12 && Math.abs(L.interGap - 0.05) < 1e-12 && L.ordered === true);
     const lo = async (st) => AT.makeApartHandle(scripted({ stamps: st }).env).lead(0);
     ok("(L) not in order: a panorama beginning before the empty pass ended; a gather before the panorama ended; a NaN stamp; a missing pass -- each reads ordered false", (await lo([{ label: "lead", begin: 0, end: 1 }, { label: "pano", begin: 0.5, end: 2 }, { label: "gather", begin: 2, end: 3 }])).ordered === false && (await lo([{ label: "lead", begin: 0, end: 1 }, { label: "pano", begin: 1, end: 2 }, { label: "gather", begin: 1.5, end: 3 }])).ordered === false && (await lo([{ label: "lead", begin: 0, end: NaN }, { label: "pano", begin: 1, end: 2 }, { label: "gather", begin: 2, end: 3 }])).ordered === false && (await lo([{ label: "lead", begin: 0, end: 1 }, { label: "pano", begin: 1, end: 2 }])).ordered === false);
+    // ADDED AFTER THE SWEEP (A8: the count of three stamps removed was green -- no row had an EXTRA stamp, which is what stamps left over from another trip would look like).
+    ok("(L) with a fourth stamp (a pass more than the three) reads ordered false, even when the three named ones are in order", (await lo([{ label: "lead", begin: 0, end: 1 }, { label: "pano", begin: 1, end: 2 }, { label: "gather", begin: 2, end: 3 }, { label: "gather", begin: 3, end: 4 }])).ordered === false);
     ok("(L): a stamp of 0 gap is in order (equal is allowed)", (await lo([{ label: "lead", begin: 0, end: 1 }, { label: "pano", begin: 1, end: 2 }, { label: "gather", begin: 2, end: 3 }])).ordered === true);
     const sw = scripted(), hw = AT.makeApartHandle(sw.env), wa = await hw.fullWords(1), wf = await hw.frameWords(1);
     ok("fullWords(k): the output reset to the sentinel, then (A) of frame k, then its words read; frameWords(k): the output reset, pose k, frame()", eq(sw.log.filter((x) => x[0] !== "createBuffer").slice(0, 2), ["resetOut", "now"]) && sw.log.filter((x) => x === "resetOut").length === 2 && eq(sw.log.slice(-3), ["resetOut", ["pose", "P1"], "frame"]) && eq(Array.from(wa), [7, 8]) && eq(Array.from(wf), [7, 8]));
