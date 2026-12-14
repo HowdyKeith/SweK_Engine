@@ -1366,3 +1366,83 @@ export function readWeight134(errLci, errW, g = LCI134) {
     if (!(Number.isFinite(errLci) && Number.isFinite(errW))) throw new Error("lplc2Population.readWeight134: two mean errors");
     return Math.abs(errLci - errW) >= g.weightLine - 1e-12 ? "THE PEAK TIMES TELL IT FROM A WEIGHT" : "THEY DO NOT";
 }
+
+// ==== PART 122 (registered first): discs that pop on -- Part 121's forms (DIV, SUB, BASE; NONE reported) against Ache 2019's Figure S3B ====
+/** sizes: Figure S3B's disc sizes (degrees); holdS: the disc held from t = 0; preS: blank frames before it (the loom's own pre-hold length); forms: Part 110's four; part, nearer: readings 1 and 2's lines (mV); within: the expectation's line (mV, reported only). */
+export const POPON122 = Object.freeze({ sizes: Object.freeze([5, 10, 20, 30, 60, 90]), holdS: 0.2, preS: POP.preS, forms: Object.freeze(["base", "div", "sub", "none"]), part: 0.3, nearer: 0.2, within: 1 });
+/** The pop-on's timeline: `pre` blank frames (no disc), then a disc of diameter `theta` held from t = 0 for holdS, one frame a step; t(k) = (k - pre) step, so frame `pre` is the first with the disc. */
+export function popOnTimeline(theta, { step = POP.step, preS = POPON122.preS, holdS = POPON122.holdS } = {}) {
+    if (!(Number.isFinite(theta) && theta > 0 && theta < 180)) throw new Error(`lplc2Population.popOnTimeline: the disc's diameter is degrees in (0, 180), got ${JSON.stringify(theta)}`);
+    const pre = Math.round(preS / step), hold = Math.round(holdS / step);
+    if (!(pre >= 1 && hold >= 1)) throw new Error("lplc2Population.popOnTimeline: at least one blank frame and one frame of the disc");
+    return { n: pre + hold, pre, hold, theta: (k) => (k >= pre ? theta : 0), t: (k) => (k - pre) * step };
+}
+/**
+ * The pop-on as Ache's model sees it (a stimulus for GF.components): the size `theta` from t = 0 on, and dtheta/dt the 1 ms grid's own -- theta / step over the one frame the disc appears in, 0 after
+ * (a step has no other velocity; von Reyn's LC4 term saturates on it). The step's edge sits a quarter frame before 0, so that no delay (d1 and d4 whole frames, d3 37.5 ms) lands on a float edge:
+ * on the grid this IS a disc appearing at t = 0 (each component comes on at the frame its delay names).
+ */
+export function popOnStimulus(theta, { step = POP.step } = {}) {
+    if (!(Number.isFinite(theta) && theta > 0 && theta < 180)) throw new Error(`lplc2Population.popOnStimulus: the disc's diameter is degrees in (0, 180), got ${JSON.stringify(theta)}`);
+    const start = -step / 4;
+    return { start, stop: Infinity, theta: (t) => (t >= start ? theta : 0), thetaDot: (t) => (t >= start && t < start + step ? theta / step : 0) };
+}
+/** PART 122's population run: runLoom on the pop-on's timeline (the per-cell population: `cellOf` each counted cell's own). Returns runLoom's { trace, theta, t, counted } and the timeline's `pre`. */
+export function popOnRun(theta, cells, { cellOf = null, W = POP.frame, model = null, frameOf = null } = {}) {
+    const tl = popOnTimeline(theta);
+    return { ...runLoom(null, cells, { timeline: tl, cellOf, W, model, frameOf }), pre: tl.pre };
+}
+/**
+ * PART 122's Giant Fiber on a pop-on of `theta`: on the run's 1 ms grid, V = wL form(L) + W_LC4 lc4Of(t) + W_i1 V_i1 (BASE only) + W_i2 V_i2, smoothed by Ache's rule. L is `scale` times the population's
+ * trace `delay` earlier (the first frames take the trace's first value, as gfWithPopulation); form(L) is Part 110's: L / (1 + b L) for div, L (1 - a) for sub, L for base and none. `wL` is W_LPLC2 unless
+ * given (0: LPLC2 silenced). Ache's components are taken on popOnStimulus. Returns { t, v, peak }.
+ */
+export function gfPopOn(theta, trace, scale, { form = "div", b = null, a = null, wL = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!POPON122.forms.includes(form)) throw new Error(`lplc2Population.gfPopOn: the form is one of ${POPON122.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.gfPopOn: lc4Of, the LC4 term at a time");
+    if (form === "div" && !(Number.isFinite(b) && b >= 0)) throw new Error(`lplc2Population.gfPopOn: div's b a finite number >= 0, got ${b}`);
+    if (form === "sub" && !(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error(`lplc2Population.gfPopOn: sub's a a number in [0, 1], got ${a}`);
+    if (wL !== null && !(Number.isFinite(wL) && wL >= 0)) throw new Error(`lplc2Population.gfPopOn: wL a finite number >= 0, got ${wL}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfPopOn: the delay is seconds >= 0, got ${delay}`);
+    const tl = popOnTimeline(theta); if (!Array.isArray(trace) || trace.length !== tl.n) throw new Error(`lplc2Population.gfPopOn: the trace has ${trace && trace.length} frames, the pop-on timeline ${tl.n}`);
+    const stim = popOnStimulus(theta), dk = Math.round(delay / POP.step), W = wL === null ? K.W_LPLC2 : wL, t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = tl.t(k), c = GF.components(stim, tk, K), L = scale * trace[Math.max(0, k - dk)];
+        const lp = form === "div" ? L / (1 + b * L) : form === "sub" ? L * (1 - a) : L, i1 = form === "base" ? K.W_i1 * c.i1 : 0;
+        t.push(tk); raw.push(W * lp + K.W_LC4 * lc4Of(tk) + i1 + K.W_i2 * c.i2);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+/** Each form's peak (its control), its peak with W_LPLC2 0 (LPLC2 silenced) and its LPLC2 share (the difference, mV) on one size's run. Returns { base, div, sub, none }, each { peak, silenced, share }. */
+export function popOnShares122(theta, trace, scale, { b = null, a = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    const out = {};
+    for (const form of POPON122.forms) {
+        const o = { form, b, a, lc4Of, delay, K }, peak = gfPopOn(theta, trace, scale, o).peak, silenced = gfPopOn(theta, trace, scale, { ...o, wL: 0 }).peak;
+        out[form] = { peak, silenced, share: peak.v - silenced.v };
+    }
+    return out;
+}
+const shares122 = (xs, who) => { if (!Array.isArray(xs) || xs.length !== POPON122.sizes.length || !xs.every(Number.isFinite)) throw new Error(`lplc2Population.${who}: one share (mV) at each of S3B's ${POPON122.sizes.length} sizes`); return xs; };
+/** The first of S3B's sizes (its index) at which the share reaches half its largest value; null when the largest is not above 0 (there is no half size). */
+export function halfSize122(shares) {
+    const s = shares122(shares, "halfSize122"), m = Math.max(...s);
+    return m > 0 ? s.findIndex((x) => x >= m / 2) : null;
+}
+/** Reading 1: DIV and SUB PART if their shares differ by at least 0.3 mV at one size or more, or their half sizes are at least one size step apart (one form with a half size and the other without: apart). */
+export function readPart122(div, sub, g = POPON122) {
+    const d = shares122(div, "readPart122"), s = shares122(sub, "readPart122"), maxDiff = Math.max(...d.map((x, i) => Math.abs(x - s[i]))), hD = halfSize122(d), hS = halfSize122(s);
+    const steps = (hD === null) !== (hS === null) ? Infinity : hD === null ? 0 : Math.abs(hD - hS);
+    return { word: maxDiff >= g.part - 1e-12 || steps >= 1 ? "PART" : "THEY DO NOT PART ON POP-ON DISCS", maxDiff, halfDiv: hD, halfSub: hS, steps };
+}
+/** The mean |error| (mV) of a form's shares against the fly's, over S3B's sizes. */
+export function shareError122(model, fly) {
+    const m = shares122(model, "shareError122"), f = shares122(fly, "shareError122");
+    return m.reduce((s, x, i) => s + Math.abs(x - f[i]), 0) / m.length;
+}
+/** Reading 2, only when reading 1 is PART: DIV NEARER or SUB NEARER if its mean |error| is lower by at least 0.2 mV, else NEITHER IS NEARER. */
+export function readNearer122(errDiv, errSub, part, g = POPON122) {
+    if (part !== "PART") return "NOT READ (reading 1: THEY DO NOT PART ON POP-ON DISCS)";
+    if (!(Number.isFinite(errDiv) && Number.isFinite(errSub))) throw new Error("lplc2Population.readNearer122: two mean errors");
+    return errDiv <= errSub - g.nearer + 1e-12 ? "DIV NEARER" : errSub <= errDiv - g.nearer + 1e-12 ? "SUB NEARER" : "NEITHER IS NEARER";
+}

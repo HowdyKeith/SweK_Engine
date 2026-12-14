@@ -47,6 +47,7 @@
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --vonreyn-delays [--write | --read]   Part 131: von Reyn's other two delays, the size term's delta1 and i2's delta4, on Part 106 (b)'s run (brain/lplc2PopulationGfVonReynDelays.json)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --grid --vonreyn-i2 [--write | --read]   Part 133: Part 102's grids re-coupled with i2 at von Reyn's delta4 and LC4 at delta2, no population run (brain/lplc2PopulationGfGridVonReynI2.json, both sides)
 //   node tools/ship/takeLplc2Population.mjs --gf --per-cell --lc4-inhibitor [--write | --read]   Part 134: an LC4-driven inhibitor (SAD023, PVLP010) in place of Ache's V_i2, from Part 102's traces at Ache's position (brain/lplc2PopulationGfLc4Inhibitor.json)
+//   node tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]   Part 122: discs that pop on, Part 121's forms on the right per-cell population at Ache's position against Ache 2019's Figure S3B (brain/lplc2PopulationGfPopOn.json)
 // The registration is Part 42 of brain/FLY_RETINOTOPY_RF_WIP.md.
 "use strict";
 import fs from "node:fs";
@@ -57,7 +58,7 @@ import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
-const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled", "--vonreyn-delays", "--vonreyn-i2", "--lc4-inhibitor"] });
+const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled", "--vonreyn-delays", "--vonreyn-i2", "--lc4-inhibitor", "--pop-on"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
 
 const LEFT_GF89 = cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.values["--side"] === "L";   // PART 89: the one place --side and --eyemap go without --calibrated
@@ -86,6 +87,51 @@ function leftPerCellOf93(field) {
 }
 const FLY93 = path.join(ENG, "brain", "ache2019Fig4b.json"), CAL93 = path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), LEFT91 = path.join(ENG, "brain", "lplc2PopulationGfPerCellLeft.json"), RIGHT86 = path.join(ENG, "brain", "lplc2PopulationGfPerCell.json");
 
+if (cli.flags.has("--pop-on")) {   // PART 122 (registered first): discs that pop on -- Part 121's forms (DIV, SUB, BASE; NONE reported) on the right per-cell population at Ache's position, against Ache 2019's Figure S3B
+    const others = [...cli.flags].filter((f) => !["--pop-on", "--gf", "--per-cell", "--write", "--read"].includes(f));
+    if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell")) || others.length || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --pop-on goes with --gf --per-cell alone (the right side at Ache's position)"); process.exit(2); }
+    if (cli.flags.has("--read") && cli.flags.has("--write")) { console.error("[takeLplc2Population] REFUSED: --read and --write together"); process.exit(2); }
+    const out = path.join(ENG, "brain", "lplc2PopulationGfPopOn.json"), gridIn = path.join(ENG, "brain", "lplc2PopulationGfGridSigmoidRight.json"), p121In = path.join(ENG, "brain", "lplc2PopulationGfPvlp011.json"), s3bIn = path.join(ENG, "brain", "ache2019FigS3B.json");
+    const G = P.POPON122, NAME = { div: "DIV", sub: "SUB", base: "BASE (Part 97, with V_i1)", none: "NONE (no inhibition)" }, samePk = (x, y) => x.t === y.t && x.v === y.v;
+    if (cli.flags.has("--read")) {
+        if (!fs.existsSync(out)) { console.error(`[takeLplc2Population] ${rel(out)} does not exist -- run --gf --per-cell --pop-on --write and commit it first`); process.exit(2); }
+        const run = JSON.parse(fs.readFileSync(out, "utf8")), fly = JSON.parse(fs.readFileSync(s3bIn, "utf8")), p121 = JSON.parse(fs.readFileSync(p121In, "utf8")), mv = (x) => x.toFixed(2), ms = (x) => (x * 1000).toFixed(0);
+        const again = run.rows.map((r) => P.popOnShares122(r.deg, r.trace, run.scale, { b: run.gain.b, a: run.gain.a, lc4Of: P.sigmoidLc4Of96(P.popOnStimulus(r.deg), run.fit, run.sv), delay: run.delay }));
+        const same = run.rows.length === G.sizes.length && run.rows.every((r, i) => r.deg === G.sizes[i] && G.forms.every((f) => samePk(r.forms[f].peak, again[i][f].peak) && samePk(r.forms[f].silenced, again[i][f].silenced) && r.forms[f].share === again[i][f].share));
+        if (!same || run.gain.b !== p121.gain.b || run.gain.a !== p121.gain.a || run.delay !== P.DELAY59 || run.flySha256 !== fly.pdfSha256 || fly.points.map((q) => q.deg).join() !== G.sizes.join()) { console.error("[takeLplc2Population] the run is not Part 121's forms on its own traces at S3B's sizes (gain, delay, sizes, the figure or a share recomputed) -- no reading made"); process.exit(1); }
+        const flyCtl = fly.points.map((q) => q.controlMv), flyShare = fly.points.map((q) => q.controlMv - q.lplc2SilencedMv), S = Object.fromEntries(G.forms.map((f) => [f, run.rows.map((r) => r.forms[f].share)])), CT = Object.fromEntries(G.forms.map((f) => [f, run.rows.map((r) => r.forms[f].peak.v)]));
+        console.log(`[takeLplc2Population] PART 122: Part 121's forms unchanged -- DIV's b ${run.gain.b.toFixed(5)}, SUB's a ${run.gain.a.toFixed(5)} (W_LPLC2 x ${(1 - run.gain.a).toFixed(4)}), the scale and delay Part 102's at Ache's position, von Reyn's LC4 at d1; the route's r/v 10 ms loom IS Part 102's there, frame for frame (checked before writing); every share recomputed from the committed traces (checked now). The disc: ${ms(run.preS)} ms blank, then held ${ms(run.holdS)} ms; the fly's numbers ${rel(s3bIn)} (e_read ${fly.eRead} mV)`);
+        for (const [i, r] of run.rows.entries()) { const o = (f) => `${mv(r.forms[f].peak.v)} at ${ms(r.forms[f].peak.t)} ms (silenced ${mv(r.forms[f].silenced.v)}, share ${mv(r.forms[f].share)})`;
+            console.log(`  ${String(r.deg).padStart(2)} deg (${r.counted} counted): THE FLY control ${mv(flyCtl[i])}, LPLC2 silenced ${mv(fly.points[i].lplc2SilencedMv)}, share ${mv(flyShare[i])}; DIV ${o("div")}; SUB ${o("sub")}; BASE ${o("base")}; NONE ${o("none")}`); }
+        const r1 = P.readPart122(S.div, S.sub), E = Object.fromEntries(G.forms.map((f) => [f, P.shareError122(S[f], flyShare)])), at = (h) => (h === null ? "none" : G.sizes[h] + " deg");
+        const worst = S.div.map((x, i) => Math.abs(x - S.sub[i])).indexOf(r1.maxDiff);
+        console.log(`  DIV against SUB: the shares' largest difference ${r1.maxDiff.toFixed(3)} mV at ${G.sizes[worst]} deg (the line ${G.part}); the share first reaches half its largest at DIV ${at(r1.halfDiv)}, SUB ${at(r1.halfSub)}`);
+        console.log(`  mean |error| of the LPLC2 share against the fly's: DIV ${E.div.toFixed(3)} mV, SUB ${E.sub.toFixed(3)} mV; REPORTED, NOT READ: BASE ${E.base.toFixed(3)} mV, NONE ${E.none.toFixed(3)} mV`);
+        for (const f of G.forms) { const d = CT[f].map((x, i) => x - flyCtl[i]); console.log(`  REPORTED, NOT READ: ${NAME[f]}'s control peak less the fly's: ${d.map(mv).join(", ")} mV; mean |error| ${(d.reduce((s, x) => s + Math.abs(x), 0) / d.length).toFixed(3)} mV; within ${G.within} mV at every size: ${d.every((x) => Math.abs(x) <= G.within) ? "YES" : "NO"}`); }
+        console.log(`[takeLplc2Population] READING 1 (do the forms part?): ${r1.word}`);
+        console.log(`[takeLplc2Population] READING 2 (which is nearer the fly?): ${P.readNearer122(E.div, E.sub, r1.word)} (DIV ${E.div.toFixed(3)} mV against SUB's ${E.sub.toFixed(3)} mV, the line ${G.nearer})`);
+        process.exit(0);
+    }
+    if (!cli.flags.has("--write")) { console.log(`[takeLplc2Population] --gf --per-cell --pop-on: would run the right per-cell population at Ache's position on a dark disc popping on at each of Figure S3B's sizes (${G.sizes.join(", ")} degrees; ${G.preS * 1000} ms blank, then held ${G.holdS * 1000} ms), after checking that its r/v 10 ms loom is Part 102's there (${rel(gridIn)}) frame for frame and that Part 121's gain (${rel(p121In)}) is the budget's on Part 102's r/v 40 ms trace; the fly's numbers are ${rel(s3bIn)}; and write the four forms' peaks and LPLC2 shares to ${rel(out)}; pass --write to run (once: Part 122 is registered)`); process.exit(0); }
+    if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
+    const grid = JSON.parse(fs.readFileSync(gridIn, "utf8")), p121 = JSON.parse(fs.readFileSync(p121In, "utf8")), fly = JSON.parse(fs.readFileSync(s3bIn, "utf8")), pos = grid.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el);
+    if (!pos || grid.delay !== P.DELAY59 || p121.delay !== P.DELAY59 || p121.scale !== pos.scale || fly.points.map((q) => q.deg).join() !== G.sizes.join()) { console.error("[takeLplc2Population] STOPPED (Part 122's check): Part 102's grid at Ache's position, Part 121's run and the figure do not agree (position, delay, scale or sizes); nothing written"); process.exit(1); }
+    const gain = P.pvlpGain110(pos.population.find((p) => p.rv === 0.04).trace, pos.scale);
+    if (gain.b !== p121.gain.b || gain.a !== p121.gain.a) { console.error("[takeLplc2Population] STOPPED (Part 122's check): Part 121's gain is not the budget's on Part 102's r/v 40 ms trace; nothing written"); process.exit(1); }
+    const cal = JSON.parse(fs.readFileSync(CAL93, "utf8")), R = rightPerCellOf93(), placed = P.placeCellsCalibrated(cal, { centre: { az: P.ACHE55.az, el: P.ACHE55.el, inside: true } });
+    const id = P.runLoom(0.01, placed.cells, { cellOf: R.cellOf }), ref = pos.population.find((p) => p.rv === 0.01).trace;
+    if (id.counted !== pos.counted || id.trace.length !== ref.length || id.trace.some((x, k) => x !== ref[k])) { console.error("[takeLplc2Population] STOPPED (Part 122's check): the route's r/v 10 ms loom is not Part 102's at Ache's position, frame for frame; nothing written"); process.exit(1); }
+    console.log(`[takeLplc2Population] PART 122: the route's r/v 10 ms loom IS Part 102's at Ache's position, frame for frame (${ref.length} frames, ${id.counted} counted); Part 121's gain IS the budget's`);
+    const rows = [];
+    for (const deg of G.sizes) {
+        const r = P.popOnRun(deg, placed.cells, { cellOf: R.cellOf }), lc4Of = P.sigmoidLc4Of96(P.popOnStimulus(deg), grid.fit, grid.sv);
+        rows.push({ deg, counted: r.counted, pre: r.pre, forms: P.popOnShares122(deg, r.trace, pos.scale, { b: p121.gain.b, a: p121.gain.a, lc4Of, delay: P.DELAY59 }), trace: r.trace });
+        console.log(`[takeLplc2Population] PART 122, ${deg} deg done`);
+    }
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 122", from: [rel(gridIn) + " at (" + P.ACHE55.az + ", " + P.ACHE55.el + ")", rel(p121In), rel(s3bIn), rel(CAL93)], flySha256: fly.pdfSha256, sizes: G.sizes, preS: G.preS, holdS: G.holdS, delay: P.DELAY59, fit: grid.fit, sv: grid.sv, scale: pos.scale, gain: p121.gain, identity: { rv: 0.01, frames: ref.length, counted: id.counted }, rows }, null, 1) + "\n");
+    console.log(`[takeLplc2Population] wrote ${rel(out)} -- commit it before reading it (--gf --per-cell --pop-on --read)`);
+    process.exit(0);
+}
 if (cli.flags.has("--vonreyn-i2")) {   // PART 133 (registered first): the grids with von Reyn's i2 delay -- Part 102's committed traces at every position re-coupled with Part 131's arm (b), the LC4 term at delta2; no population is run
     const others = [...cli.flags].filter((f) => !["--vonreyn-i2", "--gf", "--per-cell", "--grid", "--write", "--read"].includes(f));
     if (!(cli.flags.has("--gf") && cli.flags.has("--per-cell") && cli.flags.has("--grid")) || others.length || cli.values["--side"] !== undefined || cli.values["--eyemap"] !== undefined) { console.error("[takeLplc2Population] REFUSED: --vonreyn-i2 goes with --gf --per-cell --grid alone (both sides in one file)"); process.exit(2); }
