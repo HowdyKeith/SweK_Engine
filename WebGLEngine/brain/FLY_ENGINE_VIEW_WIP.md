@@ -1755,3 +1755,39 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 **Cautions.** The page's clock moves in steps of about 0.05 to 0.1 ms (20.3), so 0.14 a submit is from differences of 0.7 and 0.85 ms, not a fine measurement. The maxima (5.5 to 6.1 ms) did not move with the submits: some steps still take a whole round trip, whatever the way. Untested why.
 
 **Not said:** the six draws in one submit (the next round, if wanted, and a change to gfx/device.js or gpuDriven, which are the engine's); other sizes; a display's vsync.
+
+## 23. STAGE 2m: THE WHOLE FRAME IN ONE SUBMIT -- 7, 2 OR 1 (registered 2026-12-14, before any of its code exists)
+
+**Why.** 22.3: each submit costs about 0.14 ms of the pipelined frame, and seven submits leave it at 1.75 ms; six of the seven are the six draws, one `gfx/device.js` frame each. **Two questions: (1) can the six draws share one submit and still make each face's picture -- and the whole frame, the same word for word; (2) is the 0.14 ms a submit CALL or a COMMAND BUFFER: one call carrying seven command buffers tells which.**
+
+**What I have seen (said before registering).** 22.1 and 22.3. No number of this stage exists. **The hazard, read in the code before anything is built:** `gfx/device.js` keeps each pipeline's per-draw uniforms in a pool that RESETS TO ITS FIRST BUFFER at the start of every frame (v4497), and `render/gpuDriven.mjs` writes its cull uniforms into ONE buffer per scene with `queue.writeBuffer`. So six frames of ONE scene whose command buffers were held and submitted together would all read the last face's uniforms: the writes all land before the one submit. The design below gives each face its OWN scene (its own cull buffers and its own pipelines, so its own uniform pool), all six reading the one moving-records buffer.
+
+**What is built.**
+* **An additive edit to `gfx/device.js`:** `frame(fn, { defer: list })` -- the frame's command buffer is PUSHED onto `list` instead of submitted (refused with `read` and with `timing`, which need their own submit). Nothing changes without it.
+* **An additive edit to `render/gpuDriven.mjs`:** `frame({ defer })` hands it through (refused with read, two-phase occlusion and timing).
+* **An additive edit to `brain/flyPageGather.mjs`:** `submit({ before })` -- command buffers submitted in the SAME `queue.submit` call, ahead of the gather's own.
+* **An additive edit to `brain/flyMovingField.mjs`:** `buildMovingFields(device, scene, count)` -- `count` scenes of the field sharing ONE records buffer (setScene writes it once for all).
+* `brain/flyOneSubmitTiming.mjs` (pure): the same frame three ways, pipelined with one frame in flight, six targets, six scenes (one a face) in all three so that only the submits differ:
+  * **(V7)** 22's best: six draws, each its own submit; then one submit holding the six luminance passes and the gather. 7 calls, 7 command buffers.
+  * **(V2)** six draws DEFERRED, submitted together in ONE call; then the luminance passes and the gather in one more. 2 calls, 7 command buffers.
+  * **(V1)** the six deferred draws handed to the gather's submit as `before`: ONE call holding all seven command buffers.
+  Each 3 warm-ups and 30 timed frames, median and 90th percentile.
+* **Counted, untimed:** the device's submit CALLS and the COMMAND BUFFERS they carry, for one frame each way.
+* **Correctness, untimed, any device:** the flight made each way unpipelined; V2's and V1's words against V7's, word for word.
+* `tools/ship/flyOneSubmit.mjs` and its gate. The gates of `gfx/device.js` and `gpuDriven` that this edit touches are run after.
+
+**What I predict, before anything runs.** My reasoning: a submit call crosses to the browser's GPU process once, whatever it carries, so the cost is per CALL; V2 saves five calls (about 0.7 ms) and V1 six. I am not confident (55): the GPU process may handle each command buffer separately, and then V2 and V1 save little. Point estimates on the rig at 256: **(V7) 1.75, (V2) 1.1, (V1) 0.95 ms median.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **M1** any device | V2's and V1's words equal V7's for every flight frame, word for word | 80 | deferring the draws loses a face's state (the uniform hazard above, or one I have not seen) |
+| **M2** any device | submit calls counted 7, 2, 1, and the command buffers they carry 7, 7, 7 | 95 | a way is not what it claims |
+| **M3** the rig | (V1)'s median <= 0.75 x (V7)'s | 55 | the cost is per command buffer, not per call |
+| **M4** the rig | (V2)'s median <= 0.8 x (V7)'s | 55 | |
+| **M5** the rig | (V1)'s median <= 1.3 ms | 45 | |
+| **M6** the rig | (V1)'s 90th percentile <= (V7)'s | 55 | |
+| **M7** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader M1 and M2 are graded and **M3 to M6 are NOT READ**.
+
+**What a hold would say, and would not.** M3 to M5 would say a submit is priced per call, and what a one-submit fly-eye frame costs. **Not said:** fewer command buffers (merging the six draws into one encoder, one render pass a face, is a larger change to gfx/device.js); other sizes; a display's vsync.
