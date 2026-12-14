@@ -1931,3 +1931,34 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 **Where the fly-eye frame stands:** about 1.5 to 1.75 ms pipelined at 256, whether it draws or only turns. **The next millisecond is not in the GPU work this frame skips; it is in how the read-back's completion reaches the page.** Testing that reading means measuring the map's delivery itself (when the card finished, by a timestamp, against when the page heard): a round of its own, not pursued by default.
 
 **Not said:** a turn while translating; a real saccade's speed or blur; roll and pitch; a display's vsync; why (R)'s steps are bimodal.
+
+## 25. STAGE 2o: WHEN THE PAGE HEARS -- THE READ-BACK'S DELIVERY, AGAINST THE CARD'S WORK (registered 2026-12-14, before any of its code exists)
+
+**Why.** 24.3: the turn frame skips the six draws and is exact, but saves only 0.25 ms (1.50 against 1.75), and its steps run from 0.00 to 4.00 ms around a card time of about 0.45 ms. My reading there, untested: with one frame in flight and little on the queue, the page's step is set by when the browser delivers the read-back's completion, not by when the card finishes. **One question: of the time from a submit to the page holding the answer, how much is the card's work and how much is delivery -- and is the delivery a floor that an empty submit pays too?**
+
+**What I have seen (said before registering).** 24.3, 23.3, 21.3 and 19.3 (the card's pano 0.07 and gather 0.38 ms at 256). No number of this stage exists. The code read: `brain/flyPassClock.mjs` (stamps on compute passes through a wrapped device; read() resolves them afterwards in its own submit), `brain/flyPageGather.mjs` (`frame()`: one submit, then `mapAsync`), `brain/flyTurnTiming.mjs`. The page's `performance.now()` moves in steps of about 0.05 to 0.1 ms (23.3, 24.3: "min 0.00").
+
+**What is built.**
+* `brain/flyDeliveryTiming.mjs` (pure): three round trips on the engine's device in a page, each submitted and awaited ALONE (nothing else in flight), 3 warm-ups and 40 timed each:
+  * **(E) THE EMPTY ROUND TRIP:** `queue.submit([])`, then `await queue.onSubmittedWorkDone()`. The page's clock from before the submit to the promise's resolution.
+  * **(C) THE TINY READ-BACK:** one command buffer copying 16 bytes into a staging buffer, submitted, then `mapAsync` awaited. Submit to resolution.
+  * **(R) THE TURN FRAME, UNPIPELINED:** 2n's turn frame (pose, panorama, gather, copy; the cube captured once before, untimed), the panorama and gather passes STAMPED through the pass clock. Right after the submit both `onSubmittedWorkDone()` and the `mapAsync` are started; the page's clock is read when EACH resolves: **R-done** and **R-map**. The stamps (the card's time for the two passes, **R-card**) are read after the clock stops.
+  Medians, 90th percentiles, min and max of each; and **R-wait = R-map minus R-card**, rep by rep.
+* **Correctness, untimed, any device:** (R)'s words with the clock on equal (R)'s with it off (the stamps do not change the answer); every stamped rep's R-card is above zero.
+* `tools/ship/flyDelivery.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** My reasoning: if delivery is the floor, an empty submit pays most of it, a 16-byte read-back pays nearly what the frame pays, and the frame's wait beyond its card time is most of its latency. The done signal and the map ride the same completion, so they resolve together. Point estimates on the rig: **(E) 1.0, (C) 1.2, R-done 1.4, R-map 1.5, R-card 0.45 ms (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **O1** any device | the stamps change nothing: (R)'s words with the clock on equal them with it off; and every stamped rep's R-card is above zero | 85 | the clock perturbs the frame, or the stamps are not written |
+| **O2** any device | R-done resolves no later than R-map (to 0.1 ms) in at least 90 percent of reps | 60 | the map is delivered BEFORE the done signal: two paths, not one completion |
+| **O3** the rig | (E)'s median >= 0.5 ms: an empty round trip is not free | 60 | there is no floor; the frame's wait is something the work causes |
+| **O4** the rig | R-wait's median >= 0.5 ms: most of the frame's latency is not the card | 75 | the card's work is the latency after all |
+| **O5** the rig | (C)'s median >= 0.6 x R-map's median: 16 bytes wait nearly as long as the frame | 60 | the read-back's cost grows with the work, so it is not a fixed delivery |
+| **O6** the rig | (E)'s p90 minus its min >= 1.0 ms: the delivery is coarse | 50 | the floor is steady; 24.3's spread came from somewhere else |
+| **O7** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader O1 and O2 are graded and **O3 to O6 are NOT READ** (a software adapter's latencies are a CPU's).
+
+**What a hold would say, and would not.** O3 to O6 together would say the fly-eye frame's last millisecond is the browser's completion delivery, which no shader change and no submit count reaches -- and what is left to try is overlapping more frames or a different way of hearing. **Not said:** WHY the delivery takes what it takes (Chromium's internals are not read here); node-webgpu's delivery (another stack); a display's vsync; a busy queue's delivery (every trip here is alone).
