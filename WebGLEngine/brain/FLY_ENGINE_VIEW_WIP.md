@@ -2257,3 +2257,30 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip a
 On SwiftShader S1 is graded and **S2 to S6 are NOT READ**.
 
 **What a hold would say, and would not.** S3 to S6 would give the fly-eye frame (and any lone WebGPU read-back in this browser) a way under the 3 ms floor, at the price of the pokes. **Not said:** which Chromium mechanism, or why; the pokes' cost to other work; another browser, OS or card.
+
+### 28.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `a21e20423`, the sweep's log at `c6b412d7d`, 44 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 44 of 44, read ONCE at section 6)
+
+**What I saw before the read:** from one small page (size 32), the booleans the gate's header lists; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-ups and 40 timed each. Medians (p90), ms, and pokes a trip (median):
+
+| way | median | p90 | pokes a trip |
+|---|---|---|---|
+| (A) await | 208.9 | 238.1 | 0 |
+| (Y) yield, send nothing | 257.8 | 287.2 | 0 |
+| (E) an empty submit | 410.2 | 452.5 | 3449 |
+| (D) onSubmittedWorkDone() | 385.2 | 446.6 | 3429 |
+| (W) a 4-byte write | 368.1 | 476.1 | 16451 |
+| (P) an empty pass | 438.2 | 485.5 | 3444 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **S1** | every way's words equal (A)'s; every poker pokes | 85 | the same in all 6 frames, every way; thousands of pokes a trip | **HELD** |
+| S2-S6 | the rig's | | NOT READ (software) | |
+| **S7** | the gate <= 120 s | 70 | 118.1 s | **HELD** |
+
+**What it says, on software only.** Poking disturbs no answer. On SwiftShader it slows the frame: about 400 against 209 ms, and yielding alone costs about 50 ms. The software "card" is this machine's CPU, so the page's loop and the pokes compete with the frame's own work. On the rig the card is separate; S2 to S6 say what poking does there. A rig trip of about 3 ms at a turn of the loop every few microseconds is hundreds of pokes a trip: said now, before the rig reads it.
+
+### 28.2 THE SWEEP (before the read)
+
+15 one-spot mutants (flyHearTiming H1-H14, flyHear X1): **all 15 red by name**, none green. Each mutant's gate was stopped where section 6 begins. The records were read off their gates and committed with the code: assertionShape 2949, runtimeGap 7222 files, cliArgs NEWER, orphanSets admits flyHear.
