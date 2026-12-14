@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyturn-e6ba649b-tq0vs1",
+ "kind": "gate",
+ "gate": "tools/ship/flyTurn-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T06:38:25Z",
+ "commit": "e6ba649b92ae90715dde89e7b33703c062d6a9d2",
+ "by": "vm",
+ "note": "Fly eye 2n (register 24): a turning eye and the turn frame that skips the draws; N5-N7 are the rig's (R against V2 at size 256, one frame in flight). Read once at section 7."
+}
