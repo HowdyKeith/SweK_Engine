@@ -2151,3 +2151,35 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip a
 On SwiftShader R1 and R2 are graded and **R3 to R6 are NOT READ**.
 
 **What a hold would say, and would not.** R3 to R6 together would say a lone trip's wait is a completion cadence of the browser, about 3 ms, independent of the card's work below it: the floor of any lone WebGPU read-back in this browser on this machine, and why only overlap (frames in flight) reaches it. **Not said:** which Chromium mechanism (not read here); another browser, OS or card; node-webgpu.
+
+### 27.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `59c3a2120`, the sweep's log at `cd00be020`, 46 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 46 of 46, read ONCE at section 6)
+
+**What I saw before the read:** from one small page (size 32), the booleans the gate's header lists; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-ups and 60 timed per n. Medians (p90; min to max), ms:
+
+| n | latency | card (the stamps' span) | after (latency - card) | under 1.5 ms |
+|---|---|---|---|---|
+| 0 (one empty pass) | 0.20 (2.80; 0.10 to 3.20) | 0.00 | 0.20 (2.80; 0.10 to 3.20) | 80.0 percent |
+| 1 | 144.0 | 142.4 | 1.49 (2.64; 0.71 to 4.59) | 0 |
+| 2 | 297.9 | 296.1 | 1.43 (2.26; 0.70 to 4.34) | 0 |
+| 4 | 598.2 | 597.0 | 1.53 (2.03; 0.79 to 5.41) | 0 |
+| 8 | 1204.0 | 1202.3 | 1.54 (2.12; 0.80 to 3.40) | 0 |
+| 16 | 2409.0 | 2406.9 | 1.60 (2.34; 0.88 to 3.71) | 0 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **R1** | card at 16 >= 8 x at 1; stamps in order | 80 | 2406.9 against 142.4, ratio 16.9; in order in every rep | **HELD** |
+| **R2** | n gathers' words equal one gather's | 90 | the same for n = 1 to 16 | **HELD** |
+| R3-R6 | the rig's | | NOT READ (software) | |
+| **R7** | the gate <= 120 s | 60 | 322.1 s | **MISSED** |
+
+**What it says, on software only.**
+* The stamps see every repeated pass, and the card's time grows with the work in exact proportion (142 ms a gather here). Repeating the gather changes no word.
+* **Even on software the wait after the work is steady and does not grow with it:** about 1.5 ms (0.7 to 5.4) whether the work was 142 ms or 2.4 s. And the empty pass has the same two-level shape that 26.3 showed on the rig: 0.20 median, but a p90 of 2.80.
+* So something with a fixed cadence of a few ms sits between work ending and the page hearing, on this software adapter too. Whether its size is the rig's, R3 to R6 say.
+* **R7 missed:** 16 gathers of 142 ms each, 63 times, is minutes on a CPU. I sized the configuration for the card and gave the forecast no slack for SwiftShader.
+
+### 27.2 THE SWEEP (before the read)
+
+17 one-spot mutants (flyCadenceTiming C1-C16, flyCadence X1): **all 17 red by name**, none green. Each mutant's gate was STOPPED where section 6 (the registered run, about five minutes here) begins, so the reds counted are sections 1 to 5, the small real page included. X1 (the page's turn handle a stub) is red only by the script-text row: the words compare n against n = 1 from the same luminance, so a missing cube changes nothing they read. The records were read off their gates and committed with the code: assertionShape 2948, runtimeGap 7219 files, cliArgs NEWER, orphanSets admits flyCadence. **The gate is over the quick sweep's 3 s budget by far (322 s here)**, so it is a full-sweep gate.
