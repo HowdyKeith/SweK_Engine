@@ -2450,3 +2450,26 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, 2m's V2 on 
 On SwiftShader U1 and U2 are graded and **U3 to U7 are NOT READ**.
 
 **What a hold would say, and would not.** U3 to U6 would name the step the gain is lost at, which says where to look next (the render pass, or the second call). **Not said:** WHY that step loses it (Chromium's internals); the pipelined frame (29.3 already says hearing hurts it); the main thread's cost.
+
+### 30.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `1d6b0b470`, the sweep's fixes and log at `147c7499c`, 44 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 44 of 44, read ONCE at section 6)
+
+**What I saw before the read:** from one small page (size 32), the counts and booleans the gate's header lists; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, each lone frame 3 warm-ups and 30 timed, each way. Medians, ms, off / ON (asks a frame on): **(T) 181.6 / 342.6 (3414.5); (TL) 183.8 / 366.3 (3433.5); (D1) 179.3 / 351.5 (3479.5); (D6) 194.5 / 377.7 (3519.0); (V2) 190.3 / 384.6 (3539.0).** The device's queue counted the rungs as claimed (1/1, 1/1, 1/2, 1/7, 2/7). Every rung gave the same words with hearing on as off, in all six frames.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **U1** | each rung's words on equal off | 90 | the same in all thirty | **HELD** |
+| **U2** | asks on >= 1, off 0, every rung | 90 | about 3400 to 3540 on, 0 off | **HELD** |
+| U3-U7 | the rig's | | NOT READ (software) | |
+| **U8** | the gate <= 120 s | 60 | 130.4 s | **MISSED** |
+
+**What it says, on software only.** Every rung is right with hearing on. On SwiftShader every rung costs the same off (about 180 to 195 ms: the gather is the frame there) and hearing slows every rung about twice over, as in 28.1 and 29.1. U8 missed: ten ways at about 180 to 380 ms, 33 times each, came to 130 s here.
+
+### 30.2 THE SWEEP (before the read)
+
+17 one-spot mutants (flyGapTiming L1-L16, flyGap X1): 15 red by name, **two green, each a finding, fixed and re-run red**:
+* **L8:** the trip's clock read AFTER the rung's submit. The scripted submit took no time; a submit that takes 5 ms of the clock now proves it.
+* **L16:** countRung returning the claims instead of the counter. Every scripted rung counted what it claimed; a gather whose submit carries two extra buffers now proves it.
+
+Rows 42 -> 44. The records were read off their gates and committed with the code: assertionShape 2952, runtimeGap 7230 files, cliArgs NEWER, orphanSets admits flyGap.
