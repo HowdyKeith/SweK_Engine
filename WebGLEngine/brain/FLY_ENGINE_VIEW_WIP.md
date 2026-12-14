@@ -3308,3 +3308,53 @@ The adapter: google swiftshader (SOFTWARE). Eight launches as registered. Every 
 ### 39.2 THE SWEEP
 
 18 one-spot mutants (flyCardTiming K1-K16, flyCard X1-X2), each gate run stopped where section 5 begins. **17 red by name, and one green: a finding, fixed and re-run red.** K13 read C2 as `r > 0.6`, and no row stood on r = 0.6. A searched fixture (card costs 0, 1, 2, 3 against page costs 1, 0, 3, 2: r exactly 0.6 in binary) now does. The records were read off their gates and committed with the code: assertionShape 2959, runtimeGap 7251 files, cliArgs NEWER and orphanSets admit flyCard.
+
+### 39.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flycard-67b97c30-tq1ysl` at `67b97c307`; peer "Greener", status ok, exit 0, an 82.2 s job, the gate's own clock 39.9 s, 40 of 40 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight launches. Every way 1/2; **all 144 stamped frames read.** ms:
+
+| launch | page cost F1 - B | page gain F1 - F2 | card render span B / F1 / F2 | **card F1 - B** | **compute span (B)** |
+|---|---|---|---|---|---|
+| 1 | 1.10 | 0.50 | 0.071 / 0.992 / 0.175 | **0.921** | **0.424** |
+| 2 | 0.90 | 0.30 | 0.071 / 0.993 / 0.175 | **0.923** | **0.424** |
+| 3 | 0.80 | 0.70 | 0.070 / 0.993 / 0.176 | **0.924** | **0.423** |
+| 4 | 1.25 | 1.00 | 0.071 / 0.994 / 0.176 | **0.922** | **0.417** |
+| 5 | 0.75 | 0.55 | 0.071 / 0.994 / 0.176 | **0.923** | **0.423** |
+| 6 | 2.05 | 1.95 | 0.070 / 0.994 / 0.176 | **0.924** | **0.421** |
+| 7 | 1.70 | 1.00 | 0.071 / 0.995 / 0.176 | **0.923** | **0.422** |
+| 8 | 1.75 | 0.90 | 0.071 / 0.995 / 0.175 | **0.924** | **0.422** |
+
+* r **0.472**.
+* The card's F1 - F2 mean **0.818**; the page's gains average 0.86 and its costs 1.29.
+* Compute span max / min **1.018**.
+* Cheap launches 5, 3, 2, 1 at 0.423; dear 4, 7, 8, 6 at 0.420.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **C1** | eight launches, 1/2, every stamped frame read | 85 | 144 of 144 | **HELD** |
+| C2 | the card's F1 - B correlates with the page's cost, r >= 0.6 | 50 | 0.472 | **MISSED** |
+| C3 | the fixed compute span varies, max / min >= 1.2 | 45 | 1.018 | **MISSED** |
+| **C4** | the card's F1 - F2 at least 0.5 ms | 65 | 0.82 | **HELD** |
+| **C5** | the card's F1 - B at least 0.5 ms | 65 | 0.92 | **HELD** |
+| C6 | cheap launches run a faster card | 45 | 0.423 against 0.420 | **MISSED** |
+| **C7** | the gate <= 540 s here | 50 | 409.1 s (39.1); the rig 39.9 s | **HELD** |
+
+4 of 7 held, against 4.05 expected from the percentages.
+
+**What it says -- the answer to section 38's largest unknown, and it is the opposite of my guess.**
+* **The card is steady. The drift is not on it.** In all eight launches the card's own time for 1024 subdiv-4 bodies over one was **0.921 to 0.924 ms**, a spread of 0.3 percent. The fixed compute work took 0.417 to 0.424 ms, a spread of 1.8 percent. In the same launches the page's wall-clock cost of those bodies ran **0.75 to 2.05 ms**. There is no slow clock state and no warm card. Every launch's card did the same work in the same time.
+* **So the launch-to-launch drift of 36.3 and 37.3 lives between the page and the card**: in how the browser, Dawn and the driver schedule the submissions and the completion of a pipelined frame, not in the rendering. C2's r of 0.472 is correlation with a quantity that barely moves (0.003 ms of spread), and it means nothing either way.
+* **The card's own numbers name the costs the page could not.**
+  * **1024 bodies cost the card 0.92 ms over one body** -- the figure 36.3's median (0.93) and 37.3's mean (1.26) were reaching for.
+  * **The second level of detail takes back 0.82 ms of that on the card: 89 percent.** The F1 render span is 0.99 ms, F2's 0.18, one body's 0.07.
+  * The page's gain (mean 0.86) is that 0.82 plus scheduling noise.
+* **The page's cost exceeds the card's in most launches** (this run: mean 1.29 against 0.92; 37.3's mean was 1.26). Sometimes the pipelined frame pays more than the card's work for the bodies, and sometimes less (launch 5: 0.75). How much depends on the scheduling, not on the triangles.
+
+**Corrections this forces on earlier sections:**
+* **38 said "the card, not the measurement, is the unsteady part".** That was wrong. The card is the steady part; the unsteady part is the path from the page to the card and back.
+* **36.3 listed "clocks" first among the possible causes.** The clocks are ruled out at this size: the fixed work ran within 2 percent in every launch.
+* **My own registration** (a pascal running some launches at a lower clock) is ruled out by C3 and C6.
+
+**What it means for measuring.** To measure what the card does, stamp the card. On the card's own clock one launch is enough: 0.3 percent spread, where the page's wall clock needed eight paired launches and still carried an interval of plus or minus 0.6 ms. The page's wall clock answers a different question, the one the fly eye lives with: how long a pipelined frame takes. That number is set as much by scheduling as by the card.
+
+**Not said.** What in the browser, Dawn or the driver makes the page's cost move by a millisecond (none of them was read). Whether a different submission pattern would steady it. Another browser, OS or card.
