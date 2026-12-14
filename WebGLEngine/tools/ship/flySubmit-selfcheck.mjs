@@ -10,6 +10,9 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1 --frames 3
 // --json and printed only: software true, the submits counted 13, 8 and 7, V8 and V7 the same as V13 in every frame, each way timed twice with a finite median. No time was read.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 19 one-spot mutants (flyLumaBatch B1-B5, flyPageGather's prelude P1-P2, flySubmitTiming W1-W10, flySubmit X1-X2), the whole gate on each, every red counted
+// (52 rows): ALL 19 red by name, none green, no crash -- B1 2, B2 2, B3 2, B4 5, B5 1, P1 3, P2 1, W1 2, W2 3, W3 3, W4 2, W5 1, W6 1, W7 6, W8 1, W9 1, W10 1, X1 3, X2 1. No row was added.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
