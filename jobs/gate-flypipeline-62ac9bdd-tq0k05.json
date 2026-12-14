@@ -10,5 +10,6 @@
  "created": "2026-12-14T02:24:05Z",
  "commit": "62ac9bdd1dd9bb6aa3d80be72046b7c6ca0b055e",
  "by": "vm",
- "note": "fly eye 2j: register 20 J3-J7 (the frame itemized, a pipelined read-back; hardware read)"
+ "note": "fly eye 2j: register 20 J3-J7 (the frame itemized, a pipelined read-back; hardware read)",
+ "sig": "17ebff4ecf347749c59ac6adf62f667c8f90c6eb03b6890a8530d81bd579df8e"
 }
