@@ -11,6 +11,13 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (this gate is first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1
 // --frames 3 --json and printed only booleans: software true, a ring of 2, each frame collected one step later and the same as its own unpipelined words and not the next frame's, every time finite. No time was read.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 20 one-spot mutants (the ring in flyPageGather R1-R8, flyPipelineTiming P1-P10, flyPipeline C1-C2), the whole gate on each, every red counted (68 rows):
+// 17 red by name -- R2 5, R4 8, R5 1, R6 1, R7 7, R8 1, P1 1, P2 4, P4 2, P5 3, P6 1, P7 1, P8 1, P9 1, P10 1, C1 6, C2 1 -- and three findings, each fixed and re-run:
+//   - R1 (submit AWAITING its own map) was 0 red: it would undo the pipelining and every row still passed. A row now reads the staging buffer's mapState as submit returns ("pending"). Re-run: 1 red.
+//   - R3 (a slot reused without refusal) was red but ENDED THE GATE in an unhandled rejection (a map started on a mapped buffer). Unhandled rejections are now a named red row. Re-run: 3 red, no crash.
+//   - P3 (the draws' and the luminance passes' times swapped) was 0 red: the fake clock moved alike for both. A row now costs a draw 10 and a luminance pass 1. Re-run: 1 red.
+// Rows 68 -> 70.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -24,6 +31,8 @@ const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyPipeline.mjs");
 process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate ended in an uncaught exception   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); process.exit(1); });
 let n = 0, fails = 0, tLast = T_START, finished = false;
+// ADDED AFTER THE SWEEP (R3 ended the gate in an unhandled rejection: a map started on a buffer that was still mapped). A rejection nobody awaited is a named red row, and the gate goes on.
+process.on("unhandledRejection", (e) => { n++; fails++; console.log(`  FAIL  no promise was rejected without a handler   ${String((e && e.message) || e).slice(0, 200)}`); });
 process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended before its summary line"); process.exitCode = 1; } });
 const X = await import("./flyPipeline.mjs");
 const PT = await import("../../brain/flyPipelineTiming.mjs");
@@ -75,7 +84,7 @@ sec("2. THE GATHER'S RING, on node-webgpu with real compute (a wrapper logs when
         const { dev, U: NU, M: NM } = OD, N = 32, cube = B.noiseCube(N), axes = B.benchAxes(), nAx = axes.length / 3, S = { width: 256, height: 128, ss: 2 }, P0 = V.makePose({});
         const log = []; let bufId = 0;
         // the buffer itself is handed to native calls (bind groups, copies), so it is NOT wrapped in a Proxy (node-webgpu crashed on one): its mapAsync is replaced on the object, logging, then calling the original
-        const wrapBuf = (b) => { const id = bufId++, orig = b.mapAsync.bind(b); b.mapAsync = (...a) => { log.push("map:" + id); return orig(...a); }; return b; };
+        const byId = [], wrapBuf = (b) => { const id = bufId++, orig = b.mapAsync.bind(b); byId[id] = b; b.mapAsync = (...a) => { log.push("map:" + id); return orig(...a); }; return b; };
         const queue = new Proxy(dev.queue, { get(t, p) { if (p === "submit") return (x) => { log.push("submit"); return t.submit(x); }; const v = t[p]; return typeof v === "function" ? v.bind(t) : v; } });
         const gdev = new Proxy(dev, { get(t, p) { if (p === "createBuffer") return (d) => wrapBuf(t.createBuffer(d)); if (p === "queue") return queue; const v = t[p]; return typeof v === "function" ? v.bind(t) : v; } });
         const luma = dev.createBuffer({ size: 4 * 6 * N * N, usage: NU.STORAGE | NU.COPY_DST }); dev.queue.writeBuffer(luma, 0, G.packLuma(cube));
@@ -87,6 +96,8 @@ sec("2. THE GATHER'S RING, on node-webgpu with real compute (a wrapper logs when
         log.length = 0; const t0 = await g.submit(); const afterSubmit = log.slice();
         ok("submit(): one submit, then the slot's map STARTED at once (before submit returns), not awaited; ticket 0 in slot 0; one pending", afterSubmit.length === 2 && afterSubmit[0] === "submit" && /^map:\d+$/.test(afterSubmit[1]) && t0.serial === 0 && t0.slot === 0 && g.pending() === 1, afterSubmit.join(","));
         staging.push(afterSubmit[1]);
+        // ADDED AFTER THE SWEEP (R1, submit awaiting its own map, was 0 red: it would undo the pipelining and nothing here said so)
+        ok("submit() does NOT wait for its map: when it returns, that staging buffer's mapState is still \"pending\" (a submit that awaited the map would hand back a buffer already mapped)", byId[+afterSubmit[1].slice(4)].mapState === "pending", String(byId[+afterSubmit[1].slice(4)].mapState));
         log.length = 0; const t1 = await g.submit(); staging.push(log[1]);
         ok("the next submit goes to slot 1, a DIFFERENT staging buffer, while slot 0's answer is still out; two pending", t1.serial === 1 && t1.slot === 1 && staging[0] !== staging[1] && g.pending() === 2, staging.join(" "));
         ok("a third submit with both slots out is refused by name (slot 0 still holds ticket 0), and nothing is submitted", await (async () => { log.length = 0; const r = await rejectsWith(() => g.submit(), /submit: staging slot 0 still holds ticket 0 -- collect it first \(ring 2\)/); return r && log.length === 0; })());
@@ -156,6 +167,9 @@ sec("4. THE HANDLE, on scripted pieces");
     log.length = 0; t = 0; const it = await h.itemizedFrame(2);
     ok("(I): the same calls in the same order as (M), nothing added", log.map((x) => x[0]).join(",") === "scene," + "draw,luma,".repeat(6) + "pose,submit,collect,unpack");
     ok("(I)'s clock: W, then each face's draw and luminance (D and L summed over six), then G (pose and submit), R (the collect), U (the unpack); on a clock of 1 per reading: W 1, D 6, L 6, G 1, R 1, U 1, total 23 (24 readings: t0, t1, three a face, t2 to t5)", eq(it, { W: 1, D: 6, L: 6, G: 1, R: 1, U: 1, total: 23 }), JSON.stringify(it));
+    // ADDED AFTER THE SWEEP (P3, D and L swapped, was 0 red: the clock above moves the same for a draw as for a luminance pass). Here a draw costs 10 and a luminance pass 1.
+    { let t2 = 0; const h2 = PT.makePipeHandle({ ...env, now: () => t2++, field: { ...field, scene: { frame() { t2 += 10; } } }, pass: { run() { t2 += 1; } } }); const i2 = await h2.itemizedFrame(0);
+      ok("(I) keeps the draws and the luminance passes apart: with a draw costing 10 and a luminance pass 1 on the clock, D is 6 x 11 and L is 6 x 2", i2.D === 66 && i2.L === 12, JSON.stringify(i2)); }
     log.length = 0; const s0 = await h.pipeStep(0, null);
     ok("a pipelined step with nothing to collect: draw and submit frame k, no collect, raw null", log.map((x) => x[0]).join(",") === "scene," + "draw,luma,".repeat(6) + "pose,submit" && s0.raw === null);
     log.length = 0; const s1 = await h.pipeStep(1, s0.ticket);
