@@ -161,7 +161,8 @@ const build = (gpu, o = {}) => PG.createPageGather({ gpu, lumaBuffer: mkLuma(), 
     ok("the uploads are timed to their COMPLETION: the device's wait comes before the third clock read (clock, clock, wait, clock)", eq(g.log.filter((l) => l === "wait" || l === "clock"), ["clock", "clock", "wait", "clock"]));
     ok("with no clock handed in the default is a real one: both build times are finite and above zero", await (async () => { const d = await build(mkGpu()); return Number.isFinite(d.buildMs) && Number.isFinite(d.uploadMs) && d.buildMs > 0 && d.uploadMs > 0; })());
     ok("the numbers it reports: n, the words of the output (3n + 3), the words of the panorama (W x H), and the settings are the table kernel's", pg.n === 3 && pg.outWords === 12 && pg.panoWords === 32 && eq(pg.settings, s));
-    ok("the object's contract: n, outWords, panoWords, settings, buildMs, uploadMs, setPose, resetOut, frame, unpack, readPano, destroy", eq(Object.keys(pg).sort(), ["buildMs", "destroy", "frame", "n", "outWords", "panoWords", "readPano", "resetOut", "setPose", "settings", "unpack", "uploadMs"]));
+    // 2026-12-14 (register 20, stage 2j): the object gained ring, submit, collect and pending (a pipelined read-back, gated in tools/ship/flyPipeline-selfcheck.mjs); frame() is unchanged
+    ok("the object's contract: n, outWords, panoWords, settings, buildMs, uploadMs, setPose, resetOut, frame, unpack, readPano, destroy, and (2j) ring, submit, collect, pending", eq(Object.keys(pg).sort(), ["buildMs", "collect", "destroy", "frame", "n", "outWords", "panoWords", "pending", "readPano", "resetOut", "ring", "setPose", "settings", "submit", "unpack", "uploadMs"]));
     // one frame
     g.log.length = 0; g.subs.length = 0;
     const raw = await pg.frame();
