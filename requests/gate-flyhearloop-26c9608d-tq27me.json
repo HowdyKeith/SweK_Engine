@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyhearloop-26c9608d-tq27me",
+ "kind": "gate",
+ "gate": "tools/ship/flyHearLoop-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T23:51:50Z",
+ "commit": "26c9608d14e37c23cd393ec48a0ef68244a57e12",
+ "by": "vm",
+ "note": "3c, section 41: asking for completion inside the pipelined loop, read on the card's clock (B, BH, F1, F1H, eight launches); forecasts H2-H5 are the rig's"
+}
