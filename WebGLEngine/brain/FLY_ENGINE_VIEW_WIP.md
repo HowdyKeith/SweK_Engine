@@ -2473,3 +2473,44 @@ The adapter: google swiftshader (SOFTWARE). Size 256, each lone frame 3 warm-ups
 * **L16:** countRung returning the claims instead of the counter. Every scripted rung counted what it claimed; a gather whose submit carries two extra buffers now proves it.
 
 Rows 42 -> 44. The records were read off their gates and committed with the code: assertionShape 2952, runtimeGap 7230 files, cliArgs NEWER, orphanSets admits flyGap.
+
+### 30.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flygap-3f6bd322-tq1m9a` at `3f6bd3221`; peer "Greener", status ok, exit 0, a 59.2 s job, the gate's own clock 15.1 s, 44 of 44 rows; read ONCE at section 6)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each lone frame 3 warm-ups and 30 timed, each way. The device's queue counted the rungs as claimed; every rung gave the same words with hearing on as off, in all six frames. ms:
+
+| rung | calls / buffers | off median (p90) | ON median (p90; min to max) | asks a frame on | my estimate (on) |
+|---|---|---|---|---|---|
+| (T) panorama + gather | 1 / 1 | 3.00 (3.50) | **0.95** (4.50; 0.80 to 9.70) | 36.0 | 0.9 |
+| (TL) + the luminance passes | 1 / 1 | 3.00 (3.50) | **1.10** (1.20; 0.90 to 13.3) | 26.5 | 1.0 |
+| (D1) + one render pass | 1 / 2 | 3.00 (3.60) | **1.50** (1.70; 1.10 to 13.2) | 32.5 | 2.2 |
+| (D6) + six render passes | 1 / 7 | 3.95 (4.50) | **2.10** (2.40; 1.90 to 26.2) | 66.5 | 2.4 |
+| (V2) the six in their own call | 2 / 7 | 3.75 (4.10) | **2.10** (3.80; 1.90 to 16.1) | 67.5 | 2.55 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **U1** | each rung's words on equal off | 90 | the same in all thirty | **HELD** |
+| **U2** | asks on >= 1, off 0, every rung | 90 | 26.5 to 67.5 on, 0 off | **HELD** |
+| **U3** | (T) on <= 1.2 ms | 70 | 0.95 | **HELD** |
+| **U4** | (TL) on <= (T) on + 0.3 | 65 | 1.10 against 0.95 | **HELD** |
+| **U5** | (D1) on >= (TL) on + 0.8 | 40 | 1.50 against 1.10: +0.40 | **MISSED** |
+| **U6** | (V2) on >= (D6) on + 0.5 | 35 | 2.10 against 2.10: +0.00 | **MISSED** |
+| **U7** | every rung off >= 2.5 ms | 70 | 3.00 to 3.95 | **HELD** |
+| **U8** | the gate <= 120 s on this machine | 60 | 130.4 s on SwiftShader (30.1); 15.1 s here | **MISSED** |
+
+**Five held, three missed** (the expected count by the registered confidences was 5.2).
+
+**What it says.**
+* **The gap is not one step; it is the render passes, a little each.** With hearing on, the ladder climbs evenly:
+  * 0.95 ms for the turn frame (28.3's 0.90, reproduced);
+  * +0.15 ms for the luminance passes (more compute in the same buffer);
+  * +0.40 ms for the first render pass;
+  * +0.60 ms for the next five (about 0.12 each).
+  * **The second submit call costs nothing:** (V2) = (D6) = 2.10.
+  So of the full lone frame's 2.10 ms heard, about 1.1 is the compute frame and about 1.0 the six render passes. I forecast one big step at the first render pass (U5); there is a moderate one there and then a slope.
+* **The render passes cost about the same with hearing off.** Off, the frame sits on the 3 ms floor up to one render pass (T, TL and D1 all 3.00), and six take it past the floor (3.95 and 3.75). So six render passes are about 1 ms of real latency on this rig, though 19.3's stamps put the draws' card time at 0.06 ms. That millisecond is around the passes, not inside them: transitions, the six targets, the driver's handling of each pass. Not separated here.
+* **Hearing is mostly steady, with rare long spikes:** p90s 1.20 to 2.40 on most rungs, but a few trips of 10 to 26 ms. The turn frame's p90 this run was 4.50, against 1.00 in 28.3. Two runs, different spreads; the medians agree.
+* **This run's full lone frame heard is 2.10 ms (29.3: 2.55).** Its unheard median is 3.75 to 3.95 (29.3: 4.10).
+
+**What it means.** The next piece of the lone frame to win is the six render passes, not the submits. Fewer render passes means the six faces drawn into ONE target, one render pass with six viewports (the cube as an atlas). That is a change to the capture and to the luminance batch's reading of it: the "six faces in one engine frame" idea set aside in 23.3, now with a measured price of about 1 ms alone. For the PIPELINED frame (1.20 ms, 29.3), how much of this millisecond is hidden behind overlap is not measured.
+
+**Not said:** why a render pass costs about 0.12 to 0.4 ms of latency (Chromium, Dawn and the D3D12 driver not read); the spikes' cause; another browser, OS or card.
