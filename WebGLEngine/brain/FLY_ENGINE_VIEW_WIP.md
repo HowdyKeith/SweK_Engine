@@ -2588,3 +2588,43 @@ I made that backendParity edit to this gate's own file while the runner was stil
 **The sweep.** 19 one-spot mutants (device.js DV1-DV4, gpuDriven GD1-GD5, flyAtlasTiming AT1-AT9, flyAtlas X1): **all 19 red by name.** Three are red only one way:
 * DV1 (the scissor dropped), only by the source-text row: the viewport already clips.
 * GD3 (the WebGPU cull never dispatched) and AT9 (the atlas cleared to black, not the sky), only in the small real page: the null backend takes the CPU twin.
+
+### 31.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyatlas-39c092ea-tq1o4f` at `39c092eaf`; peer "Greener", status ok, exit 0, a 53.3 s job, the gate's own clock 10.5 s, 52 of 52 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, six scenes, 3 warm-ups and 30 timed each. The device's queue: V2 2 calls carrying 7 command buffers, A1 1 carrying 2. ms:
+
+| | median | p90 | min to max | my estimate |
+|---|---|---|---|---|
+| (V2) six passes, alone, off | 4.25 | 5.50 | 3.90 to 9.60 | 3.9 |
+| (V2) six passes, alone, ON | 2.10 | 2.50 | 1.90 to 2.90 | 2.1 |
+| **(A1) the atlas, alone, off** | **3.50** | 4.60 | 3.40 to 10.1 | 3.1 |
+| **(A1) the atlas, alone, ON** | **1.90** | 5.90 | 1.60 to 15.3 | 1.5 |
+| (V2) six passes, pipelined | 1.20 | 1.50 | 1.00 to 2.20 | 1.2 |
+| **(A1) the atlas, pipelined** | **1.00** | **3.80** | 0.20 to 6.60 | 1.05 |
+
+**A1 against V2:** frames 0, 1, 2, 3 and 5 the same; **frame 4 differs, 11 of 4548 words on 11 axes, the largest eye-value difference 1.97e-4 percent of full scale.**
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **V1** | A1's words equal V2's in every frame | 70 | five the same, frame 4 differs | **MISSED** |
+| **V2** | counted 2/7 and 1/2 | 90 | exactly | **HELD** |
+| **V3** | (A1) off <= (V2) off - 0.6 ms | 55 | 3.50 against 4.25: 0.75 saved | **HELD** |
+| **V4** | (A1) on <= 1.6 ms | 50 | 1.90 | **MISSED** |
+| **V5** | (A1) pipelined <= (V2) pipelined | 60 | 1.00 against 1.20 | **HELD** |
+| **V6** | (A1) pipelined <= 1.0 ms | 35 | 1.00 | **HELD** |
+| **V7** | the gate <= 120 s on this machine | 50 | 58.2 s on SwiftShader (31.1); 10.5 s here | **HELD** |
+
+**Five held, two missed** (the expected count by the registered confidences was 4.1).
+
+**What it says.**
+* **One render pass saves about three quarters of a millisecond off a lone frame,** as forecast (4.25 to 3.50 ms). Heard, it saves less: 2.10 to 1.90 ms (V4 missed at 1.6). And the heard atlas frame is unsteady: p90 5.90, max 15.3, against V2's 2.50 and 2.90.
+* **Pipelined, the atlas frame reads 1.00 ms in the median, the best this frame has read** (V2 1.20 in the same run). **But its tail is worse:** p90 3.80 and max 6.6, against V2's 1.50 and 2.2; its min is 0.20. The median gains a fifth of a millisecond; the 90th percentile loses two and a half. **For a frame that must come every few ms, the tail matters more than the median, and on this one run the atlas is the worse choice pipelined.** Why its spread is wider (the six copies, the larger target, the one long pass) is not tested. One run of 30.
+* **The words, on the card: frame 4 differs, by 2e-6 of full scale on 11 axes.** That is float rounding, not a pixel changing hands. On SwiftShader two frames differed by about 0.2 percent on 12 and 19 axes, which is pixels (31.1). So the reading of 31.1 -- rasterization at larger coordinates -- fits SwiftShader; on the card the rasterization agrees and a few sums differ in their last bits. **V1 is missed on both, by very different amounts:** on the rig the atlas is the same picture to six significant figures; on SwiftShader it is not quite.
+* **Fewer command buffers and one call were not the price.** A1 is one call carrying two command buffers, against V2's two carrying seven (V2 held). The saving lone (0.75 ms) is close to 30.3's price for five render passes (0.6 ms heard, about 0.95 off).
+
+**What it means.** The atlas is ready to use where a lone frame's latency matters (0.75 ms saved, the same picture on the card to 2e-6). For the fly eye's pipelined loop, V2 stays the steadier frame until the atlas's tail is understood. **Not said:** why the atlas's tail is wider; another browser, OS or card; WebGL2 (not offered).
+
+**Where the fly-eye frame stands, 2i to 2v (rig, size 256, the full moving frame).**
+* Pipelined: 5.05 ms (2i) -> 1.45 (2m) -> 1.20 (2t, V2, steady) -> 1.00 in the median with the atlas, unsteady (2v).
+* Alone: 4.1 to 4.25 ms -> 3.50 with the atlas -> 1.90 to 2.10 heard.
+* The card's own work: about 0.57 ms (19.3).
