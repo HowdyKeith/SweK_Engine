@@ -1844,3 +1844,37 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 **Cautions.** The page's clock moves in steps of about 0.05 to 0.1 ms; V2's max (4.10) is one slow step among 30. The two-scene-sets comparison (22.3's one scene, this six) is across runs.
 
 **Where the fly-eye frame stands, 2i to 2m:** 5.05 ms (2i, the moving frame) -> 5.80 itemized and 2.50 pipelined (2j) -> 2.50 at any depth (2k) -> 1.75 in seven submits (2l) -> **1.45 in two submit calls (2m)**, the answer exact and one frame late throughout.
+
+## 24. STAGE 2n: A TURNING EYE -- AND A FRAME THAT ONLY TURNS (registered 2026-12-14, before any of its code exists)
+
+**Why.** Every flight so far kept the heading (19's "not said": "the eye turning"). A fly turns in saccades: fast yaws with the body nearly in place. **The engine's cube is captured along the WORLD's axes** (`render/liveCubeCapture.mjs`'s `faceViewProj`, lookAt with world up), and the pose is applied only in the panorama pass, which turns each fly-frame direction into the world before it samples the cube. So when the eye only turns -- the same position, the same scene -- last frame's cube is still exact, and the six draws and six luminance passes need not run: the pose, the panorama and the gather are the whole frame. **Two questions: (1) is the fly's eye right while it turns; (2) does a frame that skips the capture when only the heading changed give the full frame's answer word for word, and what does it cost against 2m's V2.**
+
+**What I have seen (said before registering).** 19.3 (on the card at 256: draws 0.06, luma 0.06, pano 0.07, gather 0.38 ms) and 23.3 (V2 1.45 ms pipelined at 256). No number of this stage exists. The code read: `brain/flyMovingField.mjs` (`motionFlight`, `buildMovingFields`), `brain/flyEngineView.mjs`'s `makePose` (forward, up, roll -> the rows f, l, u), `brain/flyOneSubmitTiming.mjs`, `brain/flyMotionTiming.mjs`'s twin and answer key, `brain/flyPageGather.mjs` (the pose uniform written by `setPose`; `submit({ prelude })`: the luminance batch is the prelude, so a submit without one gathers from whatever the luminance buffer last held).
+
+**What is built.**
+* **An additive edit to `brain/flyMovingField.mjs`:** `turnFlight({ frames, yawDeg, ... })` -- P1's pose (19's), the eye FIXED, the heading yawed about the world's up axis by `yawDeg * k / (frames - 1)` (the roll kept); the ball static in the world (azimuth 30, elevation 10, 6 cm, placed from frame 0's pose). Registered: F = 6, a yaw of 90 degrees (18 a frame, more than three times the lattice's 5-degree spacing). And `needsCapture(prev, view)`: false only when the eye is the same point and the scene the same rows; anything else (a moved eye, a moved body, no previous view) needs the capture.
+* `brain/flyTurnTiming.mjs` (pure): the same pipelined frame (one in flight, six targets, six scenes, the gather's ring 2) two ways on the turning flight:
+  * **(V2)** 2m's kept frame: the six draws deferred into one call, then the luminance passes and the gather in a second. 2 calls, 7 command buffers.
+  * **(R) THE TURN FRAME:** the pose written and the gather submitted WITHOUT the luminance prelude -- the panorama and the gather from the cube already in the luminance buffer. 1 call, 1 command buffer. The cube is captured (V2's way) once, untimed, before (R)'s loop; every timed (R) frame has `needsCapture` false.
+  Each 3 warm-ups and 30 timed frames, median and 90th percentile.
+* **Counted, untimed:** submit calls and command buffers for one frame each way.
+* **Correctness, untimed, any device:** the turning flight made each way unpipelined: (R)'s words against (V2)'s, frame by frame, word for word; each (R) frame against (V2)'s PREVIOUS frame (a frame late, or a pose not applied, would match it); (V2)'s eye values against the CPU twin (the engine's capture from the eye, `gatherCpu` with pose k, f64), and the analytic answer key's ball axes (19.2's check) per frame.
+* **The hazard, made on purpose, untimed:** (R) used on 19's TRANSLATING flight (the eye advancing, the ball sweeping), with frame 0's capture -- a stale cube. Printed, not graded; the gate's small page asserts it, which is what makes the word-for-word check a test of `needsCapture`.
+* `tools/ship/flyTurn.mjs` and its gate.
+
+**What I predict, before anything runs.** My reasoning: the draws are deterministic, so a cube captured again from the same point is the same bytes, and (R) reads the same luminance V2 rewrites each frame; (R) leaves the card the panorama and the gather (about 0.45 ms on the card at 256 by 19.3) and one submit of one command buffer (about 0.1 ms by 22.3 and 23.3), so with one frame in flight the card's 0.45 is most of it. Point estimates on the rig at 256: **(V2) 1.45, (R) 0.7 ms median.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **N1** any device | (R)'s words equal (V2)'s for every turning frame, word for word | 85 | the turn frame does not read the cube V2 makes (a luminance buffer rewritten, a capture not deterministic) |
+| **N2** any device | NOT A FRAME LATE: every (R) frame k >= 1 differs from (V2)'s frame k - 1 | 95 | the pose is written late, or not read |
+| **N3** any device | every turning frame's (V2) eye values against its own twin: median <= 0.001 and max <= 0.1 percent of full scale (W1's bounds) | 85 | a large yaw breaks the pose where 19's flight's small poses did not |
+| **N4** any device | submit calls counted 2 and 1, command buffers 7 and 1, for (V2) and (R) | 95 | a way is not what it claims |
+| **N5** the rig | (R)'s median <= 0.6 x (V2)'s | 70 | the six draws and luminance passes were not what the frame paid for |
+| **N6** the rig | (R)'s median <= 0.9 ms | 55 | |
+| **N7** the rig | (R)'s 90th percentile <= (V2)'s | 75 | |
+| **N8** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader N1 to N4 are graded and **N5 to N7 are NOT READ**.
+
+**What a hold would say, and would not.** N1, N2 and N3 would say the eye is right while it turns, and that a saccade frame need not draw; N5 and N6 what a saccade frame costs. **Not said:** a turn while translating (every such frame needs the capture: the hazard says why, and its cost is V2's); a real saccade's angular speed and its blur (a frame is an instant); roll and pitch (the yaw only); a display's vsync.
