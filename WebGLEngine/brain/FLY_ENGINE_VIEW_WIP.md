@@ -1622,3 +1622,22 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, a ring of 2
 On SwiftShader K1 and K2 are graded and **K3 to K6 are NOT READ** (there is no second processor to overlap with: 20.1).
 
 **What a hold would say, and would not.** K3 to K5 say how many frames in flight the fly eye wants and what each costs in latency; K1 and K2 that the answer stays exact at any depth. **Not said:** the latency a display adds; a frame paced by vsync (these loops run flat out); other sizes; whether an answer two or three frames old is acceptable to whatever steers by it (a question for the controller, not for this measurement).
+
+### 21.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate committed at `8c3d855b9`, the sweep's log at `2e5f7b872`, 42 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 42 of 42, read ONCE at section 6)
+
+**What I saw before the read:** booleans from one smoke page (the gate's header lists them). No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, the gather's ring 4, 30 timed frames and 3 warm-ups each depth. **(P1) median 161.9, p90 184.2; (P2) 158.3, 178.9; (P3) 168.6, 184.9 ms.** At every depth every frame was collected at step k + d exactly, its own words, never the next frame's.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **K1** | every frame's words its own, d = 1, 2, 3 | 90 | all 18 the same | **HELD** |
+| **K2** | collected at step k + d exactly, d = 1, 2, 3 | 90 | every one | **HELD** |
+| K3-K6 | the rig's | | NOT READ (software) | |
+| **K7** | the gate <= 120 s | 60 | 27.1 s | **HELD** |
+
+**What it says.** The ring is exact at every depth: two and three frames in flight hand back each frame's own answer, exactly two and three frames late. **What it cannot say:** on SwiftShader the three depths cost the same (158 to 169 ms, inside each other's spread): one processor does both the page's work and the "GPU's", so there is nothing to overlap, as 20.1 found for one frame in flight.
+
+### 21.2 THE SWEEP (before the read)
+
+16 one-spot mutants, the whole gate on each: 15 red by name; **Q13 green and EQUIVALENT** (it wrapped `submitOnly` in an async function returning the same ticket; its label named an intent the edit did not carry out), said rather than covered. No row was added and no module changed.
