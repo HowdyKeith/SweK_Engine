@@ -1,0 +1,13 @@
+{
+ "id": "gate-flycadence-2c2f60bb-tq1hts",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 59.374,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T14:39:45.045Z",
+ "note": ""
+}

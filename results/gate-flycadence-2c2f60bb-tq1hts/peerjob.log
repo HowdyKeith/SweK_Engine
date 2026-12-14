@@ -1,0 +1,78 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.1 s)
+  PASS  register 27's configuration: size 256, 60 timed and 3 warm-up trips per n, n = 0, 1, 2, 4, 8, 16; the turning page's flight and ring
+  PASS  register 27's thresholds: 8 (R1), 0.5 ms (R3), 2.0 ms (R4), 0 to 3.5 ms (R5), under 1.5 ms in 5 to 40 percent (R6)
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  cadenceArgs: the turning page's yaw and ring and register 19's advance, the rest handed through
+  PASS  the page's script (as TEXT): the gather built on the pass clock's device, the turn handle (its capture), the cadence handle and its run, everything destroyed
+  PASS  CADENCE_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE TRIP AND THE WORDS, on scripted pieces (the page's clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  makeCadenceHandle refuses: no onSubmittedWorkDone, a gather without encodeParts, a clock without timestamp-query or readStamps, no turn handle
+  PASS  prepare(): the cube captured; the panorama alone, unstamped, submitted; the done signal awaited
+  PASS  trip(0): label empty; the clock ON for ONE empty pass and OFF after; the command buffer finished; THEN the page's clock read, ONE submit, the done signal awaited, the clock read; then the stamps
+  PASS  trip(3): label gather; THREE gather passes (encodeParts with pano off) into one encoder while the clock is on, no empty pass, one submit
+  PASS  trip(3): card is the LAST pass's end minus the FIRST pass's begin (1.4 here: 0 to 1.4), not a sum of durations (1.2)
+  PASS  ordered is false for: an overlap (a pass beginning before the one before ended); one stamp too few; one too many; a NaN; an end before its begin -- and true for back-to-back passes
+  PASS  no stamps at all: card NaN and ordered false
+  PASS  n refused by name: -1, 1.5, 65
+  PASS  words(n): the output reset to the sentinel; n gather passes and the copy into the staging buffer in ONE encoder, unstamped; one submit; the map; the words
+  PASS  words(0) is refused by name (no gather pass writes the output)
+  PASS  the staging buffer is made ONCE (COPY_DST | MAP_READ, outWords * 4 bytes) and destroyed once
+
+3. THE MEASUREMENT, against a fake handle   (the section before took 0.0 s)
+  PASS  runCadence: prepare; one gather's words, then each n >= 1's (n = 1 again); then each n's trips in its own block of warmup + reps, in ns order
+  PASS  the warm-ups are dropped: latency 4 and 5 kept (the fake adds the call's index); after = latency - card rep by rep (n = 4: 2 and 3)
+  PASS  sameWords per n >= 1 against n = 1; one n differing reads as different there only
+  PASS  fast: the share of timed reps with latency STRICTLY under 1.5 ms (1.4 counts, 1.5 does not): one in three
+  PASS  ordered is false when any TIMED rep is out of order, and stays true when only a warm-up was
+  PASS  ns with only 0: no words asked for, sameWords empty
+  PASS  refusals by name: reps 0; warmup -1; an empty ns; an n of 65 in ns (before anything runs)
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows R1 to R6, graded on this hardware fixture; on software (or no flag) R3 to R6 NOT READ
+  PASS  R1 at its edge: card at 16 exactly 8 x at 1 holds, a double below misses; the stamps out of order misses
+  PASS  R2: every n the same holds; one differing misses; none misses
+  PASS  R3 at its edge: a span of 0.5 ms across n = 1, 2, 4 holds, a double over misses; it reads all three
+  PASS  R4 at its edge: the empty pass's latency 2.0 holds, a double below misses
+  PASS  R5 at its edges: after at n = 16 of 0 and of 3.5 hold; a hair below 0, or above 3.5, misses; it reads after, not latency
+  PASS  R6 at its edges: 5 and 40 percent hold; a double outside either misses
+  PASS  an n the run did not time reads NOT READ by name (R1 without n = 16; R4 without n = 0), on any adapter
+  PASS  the report: `----` lines; the adapter; one line per n with latency, card, after and the fast share; the words and the order; the six forecasts last
+
+5. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one CADENCE_JSON line, writes --out as the same object; the page gets the options, yaw, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the CADENCE_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the CADENCE_JSON line
+  PASS  a small real page (size 32) exits 0 with a CADENCE_JSON line, no page error
+  PASS  in that page n gather passes give one gather's words for every n (1, 2, 4, 8, 16)
+  PASS  in that page every timed rep's stamps are in order and as many as its passes (the card's clock sees each repeated pass)
+  PASS  every n timed twice, every summary finite
+
+6. THE REGISTERED EXPERIMENT (size 256; n = 0 to 16 gather passes a trip, each alone; the engine's own device), printed   (the section before took 11.9 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, n = 0, 1, 2, 4, 8, 16, each 60 timed trips
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 27 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; n gather passes in one command buffer, each trip alone; 3 warm-up and 60 timed each
+  ----  n = 0 (one EMPTY pass): latency 2.90 (p90 3.40, 0.40 to 4.00); card 0.00 (p90 0.00, 0.00 to 0.00); after 2.90 (p90 3.40, 0.40 to 4.00) ms; under 1.5 ms in 33.3 percent
+  ----  n = 1: latency 3.00 (p90 3.70, 2.40 to 4.40); card 0.37 (p90 0.37, 0.36 to 0.38); after 2.64 (p90 3.33, 2.02 to 4.03) ms; under 1.5 ms in 0.0 percent
+  ----  n = 2: latency 3.00 (p90 3.50, 2.40 to 4.00); card 0.73 (p90 0.74, 0.72 to 0.75); after 2.26 (p90 2.77, 1.66 to 3.26) ms; under 1.5 ms in 0.0 percent
+  ----  n = 4: latency 3.10 (p90 4.00, 2.30 to 4.40); card 1.46 (p90 1.48, 1.44 to 1.50); after 1.62 (p90 2.53, 0.84 to 2.95) ms; under 1.5 ms in 0.0 percent
+  ----  n = 8: latency 4.90 (p90 5.70, 3.30 to 6.00); card 2.83 (p90 2.93, 2.72 to 2.95); after 1.99 (p90 2.92, 0.56 to 3.08) ms; under 1.5 ms in 0.0 percent
+  ----  n = 16: latency 6.80 (p90 7.50, 5.60 to 7.90); card 4.92 (p90 4.94, 4.87 to 5.47); after 1.83 (p90 2.57, 0.67 to 2.99) ms; under 1.5 ms in 0.0 percent
+  ----  n gathers against one, word for word: n 1 the same; n 2 the same; n 4 the same; n 8 the same; n 16 the same; every timed rep's stamps in order: true
+  ----  FORECAST R1: HELD -- the card's time at n = 16 >= 8 x at n = 1 (medians); every timed rep's stamps in order and as many as its passes   4.92 against 0.37 ms, ratio 13.40; in order: true
+  ----  FORECAST R2: HELD -- n gathers' words equal one gather's for every n   n 1 same, n 2 same, n 4 same, n 8 same, n 16 same
+  ----  FORECAST R3: HELD -- the latency medians at n = 1, 2 and 4 within 0.5 ms of each other   3.00, 3.00, 3.10 ms, span 0.10
+  ----  FORECAST R4: HELD -- the empty pass's latency median >= 2 ms   2.90 ms
+  ----  FORECAST R5: HELD -- at n = 16, after's median between 0 and 3.5 ms   1.83 ms (latency 6.80, card 4.92)
+  ----  FORECAST R6: MISSED -- at n = 1, between 5 and 40 percent of reps under 1.5 ms   0.0 percent
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 4.2 s)
+  ----  forecast R7: HELD -- this gate ran in 16.3 s against the registered 120 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  R7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 27 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 056b2acca -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+46/46 checks pass
