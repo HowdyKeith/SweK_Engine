@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyonesubmit-439c4e35-tq0o2f",
+ "kind": "gate",
+ "gate": "tools/ship/flyOneSubmit-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T03:51:51Z",
+ "commit": "439c4e35b04cb5b69c9844c472c2a1285d129122",
+ "by": "vm",
+ "note": "fly eye 2m: register 23 M3-M6 (the whole frame in one submit; hardware read)"
+}
