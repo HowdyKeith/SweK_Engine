@@ -151,6 +151,10 @@ export async function runFrame({ size = FRAME_DEFAULTS.size, reps = FRAME_DEFAUL
 
 // ---- the command ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+/** The registered experiment this command runs: brain/FLY_ENGINE_VIEW_WIP.md section 15, committed at 5dc698733 before this file existed, and its forecasts. (Added before the branch ships: it is what makes this
+ *  module an ANALYSIS RECORD to tools/ship/graveyard -- a module that holds a registered measurement and whose gate proves it -- rather than an orphaned utility; its gate reads it against the note.) */
+export const REGISTRATION = Object.freeze({ note: "brain/FLY_ENGINE_VIEW_WIP.md", section: 15, registeredAt: "5dc698733", forecasts: Object.freeze(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"]) });
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
     const cli = parseOrExit("flyGatherFrame", FRAME_SPEC);

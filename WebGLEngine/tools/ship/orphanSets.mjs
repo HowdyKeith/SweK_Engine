@@ -769,6 +769,19 @@ export const RECORDED = Object.freeze({
         "tools/bakeCompassRingTopology.mjs",
         "tools/bakeGfVisualTopology.mjs",
         // (2026-11-22: brain/lc4Topology.mjs and brain/lplc2Topology.mjs were admitted here ahead of their consumer; brain/evadeReflex.mjs now imports them, so they left.)
+        // 2026-12-14 -- ARRIVED with the fly-eye branch (claude/sweet-lovelace-8leivh), admitted before it ships: the ten commands of brain/FLY_ENGINE_VIEW_WIP.md's stages 2c to 2m, each the
+        // COMMAND its registration names (sections 10, 12, 13, 15, 17 and 19 to 23; each exports that registration as REGISTRATION, which is also why tools/ship/graveyard reads it as an analysis record),
+        // run by path, imported only by its own gate, and named in prose by the note that registered it -- the class of the commands below.
+        "tools/ship/flyEngineGpu.mjs",
+        "tools/ship/flyEyeMitsubaFlight.mjs",
+        "tools/ship/flyEyeOptics.mjs",
+        "tools/ship/flyGatherFrame.mjs",
+        "tools/ship/flyWholeFrame.mjs",
+        "tools/ship/flyMotionFrame.mjs",
+        "tools/ship/flyPipeline.mjs",
+        "tools/ship/flyRing.mjs",
+        "tools/ship/flySubmit.mjs",
+        "tools/ship/flyOneSubmit.mjs",
         // 2026-11-22 -- COMMANDS, ADMITTED WITH THEIR REASON: the fly-wired line's registered studies and trainers (tools/ship/take*.mjs, train*.mjs) and three tools
         // (splatPack, denoiseLayers, bakeDendritePlaces). Each is a COMMAND a person runs by path (its header gives the line), imported only by its own gate, and
         // named in prose by the page's notes and the rig sheets -- the four-command class the v4673 reckoning below already names, fifty-eight more of it.

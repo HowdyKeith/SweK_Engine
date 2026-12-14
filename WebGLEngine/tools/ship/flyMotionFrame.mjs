@@ -125,6 +125,10 @@ export async function main(argv, io) {
     return 0;
 }
 
+/** The registered experiment this command runs: brain/FLY_ENGINE_VIEW_WIP.md section 19, committed at 924ebbbf6 before this file existed, and its forecasts. (Added before the branch ships: it is what makes this
+ *  module an ANALYSIS RECORD to tools/ship/graveyard -- a module that holds a registered measurement and whose gate proves it -- rather than an orphaned utility; its gate reads it against the note.) */
+export const REGISTRATION = Object.freeze({ note: "brain/FLY_ENGINE_VIEW_WIP.md", section: 19, registeredAt: "924ebbbf6", forecasts: Object.freeze(["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "I9", "I10", "I11", "I12"]) });
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
     const code = await main(process.argv.slice(2), { out: (l) => console.log(l), err: (l) => console.error(l) });

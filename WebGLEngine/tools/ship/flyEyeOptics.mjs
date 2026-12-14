@@ -283,6 +283,10 @@ export function resultJson(r, opts) {
 
 // ---- the command ------------------------------------------------------------------------------------------------------------------------------------------------
 
+/** The registered experiment this command runs: brain/FLY_ENGINE_VIEW_WIP.md section 13, committed at f3775c39c before this file existed, and its forecasts. (Added before the branch ships: it is what makes this
+ *  module an ANALYSIS RECORD to tools/ship/graveyard -- a module that holds a registered measurement and whose gate proves it -- rather than an orphaned utility; its gate reads it against the note.) */
+export const REGISTRATION = Object.freeze({ note: "brain/FLY_ENGINE_VIEW_WIP.md", section: 13, registeredAt: "f3775c39c", forecasts: Object.freeze(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "C1", "C2", "C3", "C4", "C5", "O1", "O2", "O3", "O4", "O5", "X1", "X2"]) });
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
     const argv = process.argv.slice(2), refuse = (msg, code = 2) => { console.error(`${TAG} REFUSED: ${msg}`); process.exit(code); };

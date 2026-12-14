@@ -201,6 +201,10 @@ export function controlsOf({ key, mitsuba, keyValues, mitsubaValues, sky = V.lum
 
 // ---- the command ------------------------------------------------------------------------------------------------------------------------------------------------
 
+/** The registered experiment this command runs: brain/FLY_ENGINE_VIEW_WIP.md section 12, committed at 5524a0152 before this file existed, and its forecasts. (Added before the branch ships: it is what makes this
+ *  module an ANALYSIS RECORD to tools/ship/graveyard -- a module that holds a registered measurement and whose gate proves it -- rather than an orphaned utility; its gate reads it against the note.) */
+export const REGISTRATION = Object.freeze({ note: "brain/FLY_ENGINE_VIEW_WIP.md", section: 12, registeredAt: "5524a0152", forecasts: Object.freeze(["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"]) });
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
     const argv = process.argv.slice(2), refuse = (msg, code = 2) => { console.error(`${TAG} REFUSED: ${msg}`); process.exit(code); };
