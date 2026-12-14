@@ -12,6 +12,7 @@
 import { summarize } from "./flyCaptureTiming.mjs";
 import { bodyAccuracy } from "./flyWholeFrameTiming.mjs";
 import { PAGE_SENTINEL } from "./flyPageGather.mjs";
+import * as V from "./flyEngineView.mjs";
 
 /** Register 19's configuration. */
 export const MOTION_REGISTERED = Object.freeze({ sizes: Object.freeze([128, 256, 512]), reps: 12, warmup: 3, frames: 6, advance: 1.5, accuracySize: 256 });
@@ -19,6 +20,12 @@ export const MOTION_REGISTERED = Object.freeze({ sizes: Object.freeze([128, 256,
 export const MOTION_THRESHOLDS = Object.freeze({ medianPct: 0.001, maxPct: 0.1, lateFactor: 10, movingOverStatic: 1.25, movingMs: 8, busyOverMoving: 0.6, gatherLoMs: 0.2, gatherHiMs: 1.0, bigOverSmall: 2, drawsBigOverSmall: 2 });
 /** The parts (T) stamps, in the order they run. */
 export const STAMP_PARTS = Object.freeze(["draws", "luma", "pano", "gather"]);
+/**
+ * ADDED AFTER THE SWEEP (register 19.2; mutant M1, the ball's buffer never written, was red only on the null backend): the twin is captured THROUGH THE SAME FIELD, so a ball that never moves on the card is stale in
+ * the twin too and I1 and I2 cannot see it. The ANSWER KEY is the scene's own analytic luminance along each axis (flyEngineView.lumaAlong, from eye k with pose k), with and without the ball: a BALL AXIS is one where
+ * the two differ by more than `ballDiff`; on those the twin and the frame must be within `ballTol` of the key. Printed per frame, and the gate's small page asserts it; it is not one of the registered forecasts.
+ */
+export const BALL_KEY = Object.freeze({ ballDiff: 0.1, ballTol: 0.1 });
 
 const checkRun = (name, reps, warmup) => {
     if (!Number.isInteger(reps) || reps < 1) throw new Error(name + ": reps " + reps + " -- a whole number, at least 1");
@@ -72,6 +79,12 @@ export function makeMotionHandle(env) {
             ms.busy = ms.draws + ms.luma + ms.pano + ms.gather;
             return ms;
         },
+        /** The answer key of flight frame k: { key, keyNoBall }, the scene's analytic luminance along each axis from eye k with pose k, with the bodies and without them. CPU only. */
+        keyOf(k) {
+            const v = flight[k], bare = V.makeScene({ ground: v.scene.ground, balls: [] }), m = axes.length / 3, key = new Float64Array(m), keyNoBall = new Float64Array(m);
+            for (let i = 0; i < m; i++) { const d = V.toWorld(v.P, [axes[3 * i], axes[3 * i + 1], axes[3 * i + 2]]); key[i] = V.lumaAlong(v.scene, v.eye, d); keyNoBall[i] = V.lumaAlong(bare, v.eye, d); }
+            return { key, keyNoBall };
+        },
         /** Accuracy of flight frame k: the output reset and the luminance poisoned, the moving frame run; { raw, gpu (unpacked), twin (the CPU twin of this frame's capture) }. */
         async accuracyFrame(k) {
             gather.resetOut();
@@ -117,7 +130,10 @@ export async function measureMotionAccuracy(h) {
         const { raw, gpu, twin } = await h.accuracyFrame(k), n = h.n;
         let written = 0; for (let i = 0; i < 3 * n; i++) if (raw[i] !== PAGE_SENTINEL) written++;
         const spareUntouched = raw.length === 3 * n + 3 && raw[3 * n] === PAGE_SENTINEL && raw[3 * n + 1] === PAGE_SENTINEL && raw[3 * n + 2] === PAGE_SENTINEL;
-        frames.push({ k, vsOwn: bodyAccuracy(gpu, twin), vsPrev: prevTwin ? bodyAccuracy(gpu, prevTwin) : null, written, words: raw.length, spareUntouched });
+        const { key, keyNoBall } = h.keyOf(k), ball = { axes: 0, twinAgree: 0, gpuAgree: 0 };
+        for (let i = 0; i < n; i++) if (Math.abs(key[i] - keyNoBall[i]) > BALL_KEY.ballDiff) { ball.axes++; if (Math.abs(twin.values[i] - key[i]) <= BALL_KEY.ballTol) ball.twinAgree++; if (Math.abs(gpu.values[i] - key[i]) <= BALL_KEY.ballTol) ball.gpuAgree++; }
+        if (ball.axes) { ball.twinAgree /= ball.axes; ball.gpuAgree /= ball.axes; }
+        frames.push({ k, vsOwn: bodyAccuracy(gpu, twin), vsPrev: prevTwin ? bodyAccuracy(gpu, prevTwin) : null, written, words: raw.length, spareUntouched, ball });
         prevTwin = twin;
     }
     return { n: h.n, frames };
@@ -185,7 +201,7 @@ export function formatReport(r) {
             L.push(`  ----  size ${z.size}: (T) THE STAMPED FRAME, on the card: ` + STAMP_PARTS.map((p) => `${p} ${s(z.stamped[p])}`).join("; "));
             L.push(`  ----  size ${z.size}: (T) GPU busy ${s(z.stamped.busy)}; the stamped frame's own wall clock (printed only) ${s(z.stamped.wall)}; OVERHEAD, (M)'s median minus GPU busy's median (two loops' medians): ${f(z.moving.median - z.stamped.busy.median)} ms`);
         } else L.push(`  ----  size ${z.size}: (T) not run: no timestamp-query`);
-        if (z.accuracy) for (const x of z.accuracy.frames) L.push(`  ----  size ${z.size}, flight frame ${x.k}: against its own twin median ${sci(x.vsOwn.median)}, max ${sci(x.vsOwn.max)}, counts equal in ${(100 * x.vsOwn.same).toFixed(1)} percent; against the previous frame's twin ${x.vsPrev ? `max ${sci(x.vsPrev.max)}` : "(none)"}; ${x.written} of ${3 * z.accuracy.n} words written, the spare words ${x.spareUntouched ? "untouched" : "TOUCHED"}`);
+        if (z.accuracy) for (const x of z.accuracy.frames) L.push(`  ----  size ${z.size}, flight frame ${x.k}: against its own twin median ${sci(x.vsOwn.median)}, max ${sci(x.vsOwn.max)}, counts equal in ${(100 * x.vsOwn.same).toFixed(1)} percent; against the previous frame's twin ${x.vsPrev ? `max ${sci(x.vsPrev.max)}` : "(none)"}; ${x.written} of ${3 * z.accuracy.n} words written, the spare words ${x.spareUntouched ? "untouched" : "TOUCHED"}; the answer key's ball axes ${x.ball ? x.ball.axes : "?"}, within ${BALL_KEY.ballTol} of the key: the twin ${x.ball ? (100 * x.ball.twinAgree).toFixed(1) : "?"} percent, the frame ${x.ball ? (100 * x.ball.gpuAgree).toFixed(1) : "?"} percent (added after the sweep, not a forecast)`);
     }
     if (r.second) L.push(`  ----  the SECOND adapter (${r.second.adapter}), size ${r.second.size}: (M) ${s(r.second.moving)}`);
     for (const x of forecastRows(r)) L.push(`  ----  FORECAST ${x.id}: ${x.held === null ? "NOT READ" : x.held ? "HELD" : "MISSED"} -- ${x.text}   ${x.detail}`);

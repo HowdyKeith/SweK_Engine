@@ -14,6 +14,17 @@
 // DISCIPLINE: the four files, the gpuDriven edit and this gate are committed before the registered experiment is read (this gate is first run with `| grep -v '  ----  '`, so only its PASS and FAIL rows are seen).
 // Before that I ran the command once at --sizes 32 --reps 1 --warmup 1 --frames 2 --json and printed only booleans: software true, timestamp-query granted, every stamped part finite and above zero, two accuracy
 // frames with all 3n words written and the spare words untouched, the low-power and high-performance adapters the same, no second run. No time and no accuracy value was printed or read.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 24 one-spot mutants across the five files (flyMovingField M1-M5, flyPassClock C1-C5, flyMotionTiming T1-T10, flyMotionFrame X1-X3, gpuDriven G1), the whole
+// gate run on each, every red counted (the gate at 113 rows): 22 red by name, X3 GREEN, T10 red only because the gate CRASHED. Red counts: M1 1, M2 1, M3 1, M4 2, M5 1, C1 7, C2 5, C3 2, C4 1, C5 3, T1 2, T2 1,
+// T3 2, T4 4, T5 2, T6 1, T7 1, T8 1, T9 2, T10 4 (one an uncaught TypeError), X1 3, X2 2, X3 0, G1 2. Three findings, each fixed and re-run:
+//   - M1 (the ball's buffer never written) was red ONLY on the null backend's row. In a real page the twin is captured THROUGH THE SAME FIELD, so a ball the card never moved is stale in the twin too and I1 and
+//     I2 cannot see it: A BLIND SPOT IN THE MEASUREMENT, not only in the rows. flyMotionTiming now reads an ANSWER KEY (the scene's analytic luminance along each axis, flyEngineView.lumaAlong, with and without the
+//     ball) per flight frame, and the small page asserts the twin and the frame agree with it on the ball's axes. Its bound was 0.8 at first, a guess; the small page (size 64) read 0.68 and 0.82, the ball's edges,
+//     and the bound is 0.5, which a ball that never moved fails (the new ball axes show the background). Re-run: M1 2 red, the new row among them.
+//   - X3 (`software` read as `=== true`) was GREEN: every scripted page said software outright. A row now hands the command a harness that says nothing. Re-run: 1 red.
+//   - T10 (the previous twin never updated) ended the gate in an uncaught TypeError at the coarse row (a null vsPrev). That row reads through holds() now. Re-run: 4 red, no crash.
+// Rows 113 -> 118.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -172,12 +183,12 @@ sec("3. THE PASS CLOCK, against a scripted GPUDevice");
 
 // ============================================================================================================================================
 sec("4. THE LOOPS, against a fake handle (its clock moves 1 ms per reading; every call logged)");
-const fakeHandle = ({ F = 3, timestamps = true, n: nAx = 4, frameRaw = null } = {}) => {
+const fakeHandle = ({ F = 3, timestamps = true, n: nAx = 4, frameRaw = null, keyOf = () => ({ key: new Float64Array(nAx), keyNoBall: new Float64Array(nAx) }) } = {}) => {
     let t = 0; const log = [];
     const ms = (k) => ({ wall: 10 + k, draws: 1 + k, luma: 2, pano: 0.5, gather: 0.25, busy: 3.75 + k });
     return { log, F, n: nAx, size: 64, settings: { width: 1024, height: 512, ss: 2 }, buildMs: 7, uploadMs: 8, timestamps, now: () => t++,
         holdStatic() { log.push("hold"); }, async staticFrame() { log.push("S"); }, async movingFrame(k) { log.push("M" + k); }, async stampedFrame(k) { log.push("T" + k); return ms(k); },
-        async accuracyFrame(k) { log.push("A" + k); return frameRaw(k); } };
+        async accuracyFrame(k) { log.push("A" + k); return frameRaw(k); }, keyOf };
 };
 {
     const h = fakeHandle(), st = await MT.timeStatic(h, { reps: 4, warmup: 2 });
@@ -205,6 +216,11 @@ sec("5. THE ACCURACY");
     ok("one accuracy frame per flight frame, in order; frame 0 has no previous twin (vsPrev null)", A.n === N && fr.length === 3 && fr.map((x) => x.k).join() === "0,1,2" && fr[0].vsPrev === null && fr[1].vsPrev !== null);
     ok("vsOwn is bodyAccuracy of the frame against ITS twin; vsPrev against the PREVIOUS frame's twin (frame 1 is 0.01 off frame 0's at one axis: 1 percent of full scale)", holds(() => fr[0].vsOwn.max === 0 && fr[1].vsOwn.max === 0 && near(fr[1].vsPrev.max, 1, 1e-9) && eq(fr[1].vsPrev, WT.bodyAccuracy(vals(1), vals(0))) && near(fr[2].vsOwn.max, 0.5, 1e-9)));
     ok("liveness per frame: written counts the 3n words that are not the sentinel (frame 1 misses one), the spare words read as untouched only when all 3 are the sentinel (frame 2 wrote one)", fr[0].written === 15 && fr[0].spareUntouched && fr[1].written === 14 && fr[1].spareUntouched && fr[2].written === 15 && !fr[2].spareUntouched && fr.every((x) => x.words === 18));
+    // ADDED AFTER THE SWEEP (M1): the answer key's ball axes. Key values 0.9 on axes 1 and 3 (the ball) and 0.2 elsewhere; without the ball 0.2 everywhere. The twin agrees on axis 1 only (0.85), the frame on both (0.9, 0.95).
+    const hk = fakeHandle({ F: 1, n: N, keyOf: () => ({ key: Float64Array.from([0.2, 0.9, 0.2, 0.9, 0.2]), keyNoBall: new Float64Array(N).fill(0.2) }), frameRaw: () => ({ raw: mkRaw(), gpu: { values: [0.2, 0.9, 0.2, 0.95, 0.2], pixels: [1, 1, 1, 1, 1] }, twin: { values: [0.2, 0.85, 0.2, 0.5, 0.2], pixels: [1, 1, 1, 1, 1] } }) });
+    const bk = (await MT.measureMotionAccuracy(hk)).frames[0].ball;
+    ok("the answer key (added after the sweep): a ball axis is one where the key with and without the ball differ by more than 0.1 (2 of 5 here); the twin within 0.1 of the key on 1 of them, the frame on both", eq(MT.BALL_KEY, { ballDiff: 0.1, ballTol: 0.1 }) && bk.axes === 2 && bk.twinAgree === 0.5 && bk.gpuAgree === 1, JSON.stringify(bk));
+    ok("with no ball axis the fractions are 0, not NaN", holds(() => { const b = fr[0].ball; return b.axes === 0 && b.twinAgree === 0 && b.gpuAgree === 0; }));
     const h2 = fakeHandle({ F: 1, n: N, frameRaw: () => ({ raw: mkRaw({ long: true }), gpu: vals(0), twin: vals(0) }) });
     ok("a read one word too long is not untouched spare words (the length is part of the check)", (await MT.measureMotionAccuracy(h2)).frames[0].spareUntouched === false);
 }
@@ -244,6 +260,8 @@ sec("6. THE HANDLE, on scripted pieces");
     ok("an accuracy frame: the output reset and the luminance buffer filled with the sentinel BEFORE the frame, then the moving frame k, then the engine's capture of THAT scene from eye k, then the twin with pose k and the axes", k3 === "reset,write,scene," + "draw,luma,".repeat(6) + "pose,gather,capture,twin", k3);
     ok("the poison is the luminance pass's own buffer at offset 0, pass.words sentinels; the capture is on the engine's device, the field's scene, eye k, the size, near, far and background; the twin is gatherCpu(cube, P_k, axes)", holds(() => { const w = log.find((x) => x[0] === "write"), c = log.find((x) => x[0] === "capture"), tw = log.find((x) => x[0] === "twin"); return w[1] === "LUMA" && w[2] === 0 && eq(w[3], [PG.PAGE_SENTINEL, PG.PAGE_SENTINEL, PG.PAGE_SENTINEL, PG.PAGE_SENTINEL]) && c[1] === "DEV" && c[2] === field.scene && c[3] === fl[1].eye && eq(c[4], { size: 64, near: 0.1, far: 900, background: [0, 0, 0, 1] }) && tw[1] === "CUBE" && tw[2] === fl[1].P && tw[3] === axes; }));
     ok("the accuracy frame returns the raw words, the unpacked frame and the twin", a.raw.length === 9 && eq(a.gpu.values, [a.raw[0], a.raw[3]]) && eq(a.twin.values, [0.1, 0.2]));
+    ok("keyOf(k) (added after the sweep): the scene's analytic luminance along each axis from eye k with pose k, with the bodies and with none (the ground kept), and it touches no device", holds(() => { const kk = h.keyOf(2), v = fl[2], bare = V.makeScene({ ground: true, balls: [] }); const n0 = log.length;
+        return kk.key.length === 2 && [0, 1].every((i) => { const dd = V.toWorld(v.P, axes.slice(3 * i, 3 * i + 3)); return kk.key[i] === V.lumaAlong(v.scene, v.eye, dd) && kk.keyNoBall[i] === V.lumaAlong(bare, v.eye, dd); }) && log.length === n0; }));
     log.length = 0; h.destroy();
     ok("destroy(): the gather, the luminance pass, the field and the clock, each once", log.map((x) => x[0]).join() === "gatherDestroy,lumaDestroy,fieldDestroy,clockDestroy");
 }
@@ -253,7 +271,7 @@ sec("7. THE FORECASTS AND THE REPORT");
 const S_ = (m) => ({ n: 12, median: m, min: m, max: m });
 const mkSize = (size, { S = 6, M = 6.5, busy = 1.5, draws = 0.6, luma = 0.4, pano = 0.3, gather = 0.2, ts = true, acc = null } = {}) => ({ size, n: 1515, frames: 6, settings: { width: 1024, height: 512, ss: 2 }, build: { pipelinesMs: 9, uploadMs: 3 }, timestamps: ts, static: S_(S), moving: S_(M),
     stamped: ts ? { wall: S_(M + 1), draws: S_(draws), luma: S_(luma), pano: S_(pano), gather: S_(gather), busy: S_(busy) } : null, ...(acc ? { accuracy: acc } : {}) });
-const accOf = ({ own = [1e-6, 0.02], prev = 0.5, frames = 3, written = 3 * 1515, spare = true } = {}) => ({ n: 1515, frames: Array.from({ length: frames }, (_, k) => ({ k, vsOwn: { median: own[0], p95: own[0], max: own[1], same: 1, dMax: 0 }, vsPrev: k ? { median: 0.1, p95: 0.2, max: prev, same: 0.9, dMax: 3 } : null, written, words: 3 * 1515 + 3, spareUntouched: spare })) });
+const accOf = ({ own = [1e-6, 0.02], prev = 0.5, frames = 3, written = 3 * 1515, spare = true } = {}) => ({ n: 1515, frames: Array.from({ length: frames }, (_, k) => ({ k, vsOwn: { median: own[0], p95: own[0], max: own[1], same: 1, dMax: 0 }, vsPrev: k ? { median: 0.1, p95: 0.2, max: prev, same: 0.9, dMax: 3 } : null, written, words: 3 * 1515 + 3, spareUntouched: spare, ball: { axes: 20, twinAgree: 1, gpuAgree: 0.95 } })) });
 const mkR = (o = {}) => ({ adapter: "nvidia pascal", software: false, frames: 6, advance: 1.5, accuracySize: 256, adapters: { low: "a", high: "a" }, second: null, sizes: [mkSize(128, { M: 5 }), mkSize(256, { acc: accOf() }), mkSize(512, { M: 9, draws: 2 })], ...o });
 const row = (r, id) => MT.forecastRows(r).find((x) => x.id === id);
 const withSize = (size, patch) => mkR({ sizes: mkR().sizes.map((z) => (z.size === size ? { ...z, ...patch(z) } : z)) });
@@ -304,6 +322,9 @@ const browserWhy = H.webgpuSkipReason();
     ok("the page is handed the options, the accuracy size, the axes and the page script, with the hardware launch arguments when --hardware", seen.length === 1 && eq(seen[0].args, { sizes: [256], reps: 2, warmup: 1, frames: 3, advance: 0.5, accuracySize: 256, axes: [1, 0, 0] }) && seen[0].script === X.PAGE_SCRIPT && eq(seen[0].launchArgs, ["--hw"]) && seen[0].timeoutMs > 0);
     const j = JSON.parse(a.o.out.at(-1).slice(12));
     ok("the json carries the adapter's name, software, hardwareAsked, the flight, the sizes, both adapters, the second run and whether stamps were granted", j.adapter === "google swiftshader" && j.software === true && j.hardwareAsked === true && j.frames === 3 && j.advance === 0.5 && j.accuracySize === 256 && j.sizes.length === 1 && eq(j.adapters, { low: "x", high: "x" }) && j.second === null && j.timestampsGranted === true);
+    // ADDED AFTER THE SWEEP (X3 was 0 red): a harness that does not say `software` is NOT hardware (nothing is claimed for an adapter it did not describe); only an explicit false is hardware
+    const swOf = async (sw) => { const c = io({ runPage: async () => { const r = await goodPage([])({}); if (sw === undefined) delete r.software; else r.software = sw; return r; }, axes: () => [] }); await X.main(["--json"], c.io); return JSON.parse(c.o.out[0].slice(12)).software; };
+    ok("the json's software flag: true when the harness says true or says nothing, false only when it says false", (await swOf(true)) === true && (await swOf(undefined)) === true && (await swOf(false)) === false);
     const s2 = []; const b = io({ runPage: goodPage(s2), axes: () => [] }); await X.main(["--json"], b.io);
     ok("--json prints only the MOTION_JSON line; without --hardware no launch arguments are handed; the defaults are the registered configuration", b.o.out.length === 1 && /^MOTION_JSON /.test(b.o.out[0]) && !("launchArgs" in s2[0]) && eq(s2[0].args.sizes, [128, 256, 512]) && s2[0].args.reps === 12 && s2[0].args.warmup === 3 && s2[0].args.frames === 6);
     const cases = [[async () => ({ skipped: true, reason: "no browser" }), /no WebGPU page here: no browser/], [async () => ({ ok: false, error: "boom" }), /the moving frame did not run: boom/], [async () => ({ ok: true, result: { sizes: [], errs: ["lost"] } }), /the device reported errors: lost/], [async () => ({ ok: true, result: null, pageErrors: ["p1", "p2"] }), /did not run: p1 \| p2/]];
@@ -318,14 +339,19 @@ const browserWhy = H.webgpuSkipReason();
     ok("as a child process: a bad option exits 2 and names it, and nothing is run", ch.status === 2 && /--sizes 9,9/.test(ch.stderr) && !/MOTION_JSON/.test(ch.stdout), ch.stderr.slice(0, 160));
     if (browserWhy) say("no browser with WebGPU on this machine (" + browserWhy + "): the command's real runs and section 10 are skipped; every other section ran");
     else {
-        const rc = run(["--sizes", "16,24", "--reps", "1", "--warmup", "1", "--frames", "2", "--json"]), jc = JSON.parse((rc.stdout.match(/^MOTION_JSON (.*)$/m) || [])[1] || "null");
-        ok("a small real page (sizes 16 and 24, 1 frame, a flight of 2) exits 0 with a MOTION_JSON line: two sizes, the accuracy at the FIRST size only (256 not run), 2 flight frames", rc.status === 0 && jc && jc.sizes.length === 2 && jc.sizes[0].size === 16 && !!jc.sizes[0].accuracy && !("accuracy" in jc.sizes[1]) && jc.sizes[0].accuracy.frames.length === 2, rc.stderr.slice(0, 200));
+        const rc = run(["--sizes", "64,24", "--reps", "1", "--warmup", "1", "--frames", "2", "--json"]), jc = JSON.parse((rc.stdout.match(/^MOTION_JSON (.*)$/m) || [])[1] || "null");
+        ok("a small real page (sizes 64 and 24, 1 frame, a flight of 2) exits 0 with a MOTION_JSON line: two sizes, the accuracy at the FIRST size only (256 not run), 2 flight frames", rc.status === 0 && jc && jc.sizes.length === 2 && jc.sizes[0].size === 64 && !!jc.sizes[0].accuracy && !("accuracy" in jc.sizes[1]) && jc.sizes[0].accuracy.frames.length === 2, rc.stderr.slice(0, 200));
         if (jc) {
             const z = jc.sizes[0], A = z.accuracy;
             ok("in that page every accuracy frame wrote all 3n words and left the spare words alone", A.frames.every((x) => x.written === 3 * A.n && x.words === 3 * A.n + 3 && x.spareUntouched));
             ok("the device was granted timestamp-query (gfx/device.js asks for it by default) and both sizes ran the stamped loop with every part finite and at least 0", jc.timestampsGranted === true && jc.sizes.every((s) => s.timestamps && s.stamped && MT.STAMP_PARTS.every((p) => Number.isFinite(s.stamped[p].median) && s.stamped[p].median >= 0)));
             ok("every wall time is finite and positive, min <= median <= max, n = 1", jc.sizes.every((s) => [s.static, s.moving].every((d) => Number.isFinite(d.median) && d.median > 0 && d.min <= d.median && d.median <= d.max && d.n === 1)));
-            ok("a COARSE check that the picture is the moving scene (not I1 or I2): each frame within 1 percent of full scale of its own twin at every body axis, and frame 1 further from frame 0's twin than from its own", A.frames.every((x) => x.vsOwn.max <= 1) && A.frames[1].vsPrev.max > A.frames[1].vsOwn.max);
+            // GUARDED AFTER THE SWEEP (T10 ended the gate in an uncaught TypeError here, a null vsPrev): read through holds()
+            ok("a COARSE check that the picture is the moving scene (not I1 or I2): each frame within 1 percent of full scale of its own twin at every body axis, and frame 1 further from frame 0's twin than from its own", holds(() => A.frames.every((x) => x.vsOwn.max <= 1) && A.frames[1].vsPrev.max > A.frames[1].vsOwn.max));
+            // ADDED AFTER THE SWEEP (M1, the ball's buffer never written, was green here: the twin is captured through the same field, so it was stale too). The ANSWER KEY is the scene's own analytic luminance.
+            // THE BOUND, SAID PLAINLY: first written as 0.8, a guess; this page (size 64, NOT the registered configuration) read 0.68 and 0.82 for its two frames -- the ball's EDGES, where a cone average and a point key
+            // differ. A ball the card never moved shows the background on the new ball axes (near 0 away from the overlap of the two positions), so 0.5 still separates the two; M1 was re-run against it (19.2).
+            ok("THE BALL IS WHERE THE SCENE SAYS, in every flight frame: the answer key has ball axes, and on at least half of them both the twin and the frame are within 0.1 of the key (a ball the card never moved fails this)", holds(() => A.frames.every((x) => x.ball && x.ball.axes > 0 && x.ball.twinAgree >= 0.5 && x.ball.gpuAgree >= 0.5)), A.frames.map((x) => x.ball ? `${x.ball.axes}:${x.ball.twinAgree.toFixed(2)}/${x.ball.gpuAgree.toFixed(2)}` : "none").join(" "));
             ok("the two adapters were named, and the page reported no page error", typeof jc.adapters.low === "string" && typeof jc.adapters.high === "string" && jc.pageErrors.length === 0);
         }
     }
