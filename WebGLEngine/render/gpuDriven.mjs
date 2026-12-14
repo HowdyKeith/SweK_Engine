@@ -42,7 +42,7 @@ import { Frustum } from "./frustum.js";
 
 /**
  * 2026-12-14 (fly eye 2v, register 31 of brain/FLY_ENGINE_VIEW_WIP.md) -- SEVERAL VIEWS IN ONE RENDER PASS. views: [{ scene, viewProj, eye, viewport: [x, y, w, h] }]; ONE device.frame: every view's cull (before
- * the pass), one clear, then per view pass.viewport and its scene's draws. Options: target, clear (default opaque black), defer (as frame's). Refused by name: WebGL2 (pass.viewport is not offered there), no
+ * the pass), one clear, then per view pass.viewport and its scene's draws. Options: target, clear (default opaque black; null LOADS the target instead -- 2w, register 32), defer (as frame's). Refused by name: WebGL2 (pass.viewport is not offered there), no
  * views, a view without a scene that has cullInto, two views of ONE scene (its one cull buffer would hold only the last view's), a viewport that is not whole pixels inside the target.
  * 30.3 measured each render pass at about 0.12 to 0.4 ms of a lone frame's latency on the rig; this is six faces' worth of passes in one.
  */
@@ -60,7 +60,7 @@ export function frameViews(device, views, { target = null, clear = [0, 0, 0, 1],
     });
     return device.frame(({ pass }) => {
         for (const v of views) v.scene.cullInto(pass, v);
-        pass.clear(clear);
+        if (clear === null) pass.begin(); else pass.clear(clear);   // 2w (register 32): clear: null LOADS what the target holds, as frame()'s does -- a later pass drawing into the same atlas
         for (const v of views) { pass.viewport(...v.viewport); v.scene.drawInto(pass); }
     }, target || defer ? { ...(target ? { target } : {}), ...(defer ? { defer } : {}) } : undefined);
 }
