@@ -10,5 +10,6 @@
  "created": "2026-12-14T03:11:14Z",
  "commit": "c09c0e72fd6c2ce38724fba43ba76884a41426c3",
  "by": "vm",
- "note": "fly eye 2l: register 22 L3-L6 (13, 8 or 7 submits a frame; hardware read)"
+ "note": "fly eye 2l: register 22 L3-L6 (13, 8 or 7 submits a frame; hardware read)",
+ "sig": "5635edce02c803bfffcadfedb56d63b21085b5940cbe8baaae9c0c205ea269d6"
 }
