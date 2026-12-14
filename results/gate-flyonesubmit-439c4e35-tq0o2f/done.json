@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyonesubmit-439c4e35-tq0o2f",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 54.813,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T03:56:48.033Z",
+ "note": ""
+}

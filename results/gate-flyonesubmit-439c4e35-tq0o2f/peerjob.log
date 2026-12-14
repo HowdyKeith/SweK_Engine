@@ -1,0 +1,88 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 23's configuration: size 256, 30 timed and 3 warm-up frames, a flight of 6, a ring of 2
+  PASS  register 23's thresholds 0.75, 0.8, 1.3 ms; the ways V7, V2, V1 claiming 7, 2, 1 calls each carrying 7 command buffers
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  oneArgs: the registered advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): the calls AND the command buffers counted on the device's own queue, six scenes on one records buffer, six targets, the batch, the gather on the batch's buffer, everything destroyed
+
+2. THE ENGINE'S EDITS: the gather's `before` (node-webgpu), six scenes on one records buffer and gpuDriven's `defer` (the null backend)   (the section before took 0.0 s)
+  PASS  submit({ before }): ONE submit call carrying the caller's two command buffers and the gather's (3), and the answer is frame()'s   [3]
+  PASS  the caller's command buffers run BEFORE the gather's: one that clears the luminance buffer gives an all-zero picture
+  PASS  before that is not an array is refused by name, before anything is submitted
+  PASS  an empty before with a prelude is one ordinary call, frame()'s answer
+  PASS  buildMovingFields: six gpuDriven scenes, the field's 226 rows, the CPU copy frame 0's records
+  PASS  setScene writes the ONE records buffer ONCE for all six scenes
+  PASS  refusals by name: a count of 0 or a fraction; a scene with nothing to draw; a next scene with other rows (nothing written)
+  PASS  each scene draws on the null backend the same 226 instances, and destroy() does not throw twice
+  PASS  gpuDriven.frame({ defer }) hands { defer: <that list> } to device.frame; without it nothing is handed (undefined, as before)
+  PASS  gpuDriven refuses defer with read: true and with timing, by name
+
+3. THE THREE WAYS AND THE HAZARD PROBE, on scripted pieces   (the section before took 0.8 s)
+  PASS  makeOneHandle refuses: an empty flight, not six targets, not six scenes, a ring below 2, no counter
+  PASS  V7: frame k's scene; face f drawn by SCENE f into TARGET f from eye k, each submitted (no defer); pose k; the gather's submit with the batch as its prelude and nothing before
+  PASS  V2: the six draws DEFERRED into one list (scene f, target f), that list submitted in ONE queue call carrying the six, THEN pose k and the gather's submit with the prelude and nothing before
+  PASS  V1: the six draws deferred, NOT submitted on their own; pose k; the gather's ONE submit carrying them as `before` (in face order) with the prelude
+  PASS  the hazard probe V1one: V1 with SCENE 0 drawing all six faces (each into its own target), deferred into the gather's one submit
+  PASS  countWay: calls and command buffers across one frame: V7 7 and 7, V2 2 and 7, V1 1 and 7
+  PASS  countWay reads the command buffers the counter saw, not a constant: a gather submit carrying two extra makes V7 7 calls and 9 buffers
+  PASS  an unknown way is refused by name
+
+4. THE LOOP AND THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  timeWay: submit frame i mod F, then collect the one before; the last flushed after the loop; each step 1 ms
+  PASS  runOneSubmit: counted (V7, V2, V1), then the flight each way, then the hazard probe, then the ball check, then each way timed, in that order
+  PASS  the ball check (added after the sweep, F1): frame 0 with the last frame's bodies against frame 0 -- different here (the fake's words follow the frame)
+  PASS  the correctness compares each way against V7: a V2 that differs from V7 at frame 1 reads as different there, and V1 (which matches V7) reads as the same everywhere
+  PASS  the correctness (V2 and V1 against V7, all the same here) and the hazard (V1one against V7: different in every frame here)
+  PASS  a way that differs in one frame reads as different there only; a hazard probe that matches V7 reads as not different
+  PASS  refusals: an unknown way to timeWay; reps 0
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows M1 to M6, graded on this hardware fixture; on software (or no flag) M3 to M6 NOT READ
+  PASS  M1: all the same holds; one frame of V1 different misses; a way missing misses
+  PASS  M2: 7/7, 2/7, 1/7 holds; a call count off, or a command-buffer count off, for any way misses; a way not counted misses
+  PASS  M3 at its edge: (V1) exactly 0.75 x (V7) holds, a double up misses
+  PASS  M4 at its edge: (V2) exactly 0.8 x (V7) holds, a double up misses
+  PASS  M5 at its edge: (V1) 1.3 ms holds, a double up misses
+  PASS  M6 at its edge: (V1)'s p90 equal to (V7)'s holds, a double above misses; it reads p90
+  PASS  the report: `----` lines; adapter, six scenes; the calls and buffers counted; each way's median and p90; the correctness; the hazard line; the six forecasts last
+
+6. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one ONE_JSON line, writes --out as the same object; the page gets the options, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the ONE_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a ONE_JSON line
+  PASS  in that page gfx/device.js's DEFER works: the device's own queue saw 7, 2 and 1 submit calls, each way carrying 7 command buffers   {"V7":{"calls":7,"cbs":7},"V2":{"calls":2,"cbs":7},"V1":{"calls":1,"cbs":7}}
+  PASS  and with six scenes V2 and V1 give V7's words in every frame
+  PASS  THE HAZARD IS REAL: with ONE scene for all six deferred faces the frame differs from V7 in every frame (which is what makes the row above a test of the six scenes)
+  PASS  every way was timed twice (finite), no page error
+  PASS  THE BALL MOVES (added after the sweep, F1): frame 0 drawn with the last frame's bodies differs from frame 0 -- the six scenes read the one records buffer setScene writes
+  PASS  in a page, gfx/device.js's frame({ defer }): refused with read and with a non-array, by name; a deferred frame pushes ONE command buffer and submits nothing; submitting the list is one call; a plain frame still submits once   {"read":"gfx/device: frame({ defer }) is refused with read -- it needs its own submit","notArray":"gfx/device: frame({ defer }) takes an array the command buffer is pushed onto","deferredCalls":0,"pushed":1,"submittedCalls":1,"plainCalls":1}
+
+7. THE REGISTERED EXPERIMENT (size 256, 7, 2 and 1 submit calls a frame, one frame in flight; the engine's own device), printed   (the section before took 7.4 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, a ring of 2, a flight of 6, each way 30 timed frames, the hazard probed in all 6 frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 23 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256, 1515 axes, the gather's ring 2 (one frame in flight); six targets, six scenes; a flight of 6 frames; 3 warm-up and 30 timed frames each way
+  ----  counted in one unpipelined frame: V7 7 submit calls carrying 7 command buffers; V2 2 submit calls carrying 7 command buffers; V1 1 submit calls carrying 7 command buffers
+  ----  (V7) 7 SUBMIT CALLS A FRAME: median 1.90, 90th percentile 2.20 (min 1.30, max 2.70) ms
+  ----  (V2) 2 SUBMIT CALLS A FRAME: median 1.45, 90th percentile 1.80 (min 1.20, max 4.10) ms
+  ----  (V1) 1 SUBMIT CALL A FRAME: median 1.60, 90th percentile 1.80 (min 1.20, max 2.20) ms
+  ----  correctness, V2 against V7: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  correctness, V1 against V7: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  the ball moves (frame 0 drawn with the last frame's bodies, against frame 0): it differs
+  ----  the hazard, made on purpose (V1 with ONE scene for all six faces, not graded): frame 0 DIFFERS from V7; frame 1 DIFFERS from V7; frame 2 DIFFERS from V7; frame 3 DIFFERS from V7; frame 4 DIFFERS from V7; frame 5 DIFFERS from V7
+  ----  FORECAST M1: HELD -- V2's and V1's words equal V7's for every flight frame, word for word   V2: same,same,same,same,same,same; V1: same,same,same,same,same,same
+  ----  FORECAST M2: HELD -- submit calls counted 7, 2, 1, and the command buffers they carry 7, 7, 7   V7 7 calls, 7 buffers; V2 2 calls, 7 buffers; V1 1 calls, 7 buffers
+  ----  FORECAST M3: MISSED -- (V1)'s median <= 0.75 x (V7)'s   1.60 against 1.90 ms, ratio 0.842
+  ----  FORECAST M4: HELD -- (V2)'s median <= 0.8 x (V7)'s   1.45 against 1.90 ms, ratio 0.763
+  ----  FORECAST M5: MISSED -- (V1)'s median <= 1.3 ms   1.60 ms
+  ----  FORECAST M6: HELD -- (V1)'s 90th percentile <= (V7)'s   1.80 against 2.20 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.0 s)
+  ----  forecast M7: HELD -- this gate ran in 10.5 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  M7 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+53/53 checks pass
