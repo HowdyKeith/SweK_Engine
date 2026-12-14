@@ -25,6 +25,18 @@ const checkRun = (name, reps, warmup) => {
 };
 const same = (a, b) => a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
 
+/**
+ * ADDED AFTER THE SWEEP AND THE SWIFTSHADER READ, BEFORE THE RIG REQUEST (31.1: V1 missed at size 256 and the registration promised the miss would print BY HOW MUCH; the code printed only same/differs).
+ * Printed, not graded. How two gather outputs differ: the words that differ, of how many; the axes with any word different (3 words an axis: the cone average, the pixel count, the weight); the largest
+ * difference of an eye value (word 3k) in percent of full scale (a luminance of 1); the largest difference of any word. Pure.
+ */
+export function diffWords(a, b) {
+    if (!a || !b || a.length !== b.length) throw new Error("diffWords: two outputs of one length");
+    let words = 0, valuesMax = 0, maxAbs = 0; const axes = new Set(), n = Math.floor((a.length - 3) / 3);
+    for (let i = 0; i < a.length; i++) { if (Object.is(a[i], b[i])) continue; words++; const d = Math.abs(a[i] - b[i]); if (d > maxAbs) maxAbs = d; if (i < 3 * n) { axes.add(Math.floor(i / 3)); if (i % 3 === 0 && d > valuesMax) valuesMax = d; } }
+    return { words, of: a.length, axes: axes.size, valuesMaxPct: 100 * valuesMax, maxAbs };
+}
+
 /** The six viewports of an atlas of face size S: face f at [f S, 0, S, S]. Pure. */
 export function atlasViewports(S) { if (!Number.isInteger(S) || S < 1) throw new Error("atlasViewports: S " + S + " -- a whole number, at least 1"); return [0, 1, 2, 3, 4, 5].map((f) => [f * S, 0, S, S]); }
 
@@ -85,7 +97,7 @@ export async function runAtlas(h, { reps = ATLAS_REGISTERED.reps, warmup = ATLAS
     try {
         h.hearing(false);
         const counted = {}; for (const w of ATLAS_WAYS) counted[w] = await h.countWay(w, 0);
-        const sameAsV2 = []; for (let k = 0; k < h.F; k++) { const v2 = Float32Array.from((await h.trip("V2", k)).raw), a1 = Float32Array.from((await h.trip("A1", k)).raw); sameAsV2.push(same(a1, v2)); }
+        const sameAsV2 = [], diffs = []; for (let k = 0; k < h.F; k++) { const v2 = Float32Array.from((await h.trip("V2", k)).raw), a1 = Float32Array.from((await h.trip("A1", k)).raw); sameAsV2.push(same(a1, v2)); diffs.push(diffWords(a1, v2)); }
         const per = {};
         for (const key of ATLAS_TIMED) {
             const [w, mode] = key.split(":");
@@ -94,7 +106,7 @@ export async function runAtlas(h, { reps = ATLAS_REGISTERED.reps, warmup = ATLAS
             for (let i = 0; i < warmup + reps; i++) { const x = await h.trip(w, i % h.F); if (i >= warmup) t.push(x.ms); }
             per[key] = tailSummary(t);
         }
-        return { reps, warmup, frames: h.F, counted, sameAsV2, per };
+        return { reps, warmup, frames: h.F, counted, sameAsV2, diffs, per };
     } finally { h.hearing(false); }
 }
 
@@ -124,6 +136,7 @@ export function formatReport(r) {
     L.push(`  ----  counted for one lone frame: ` + ATLAS_WAYS.map((w) => `${w} ${r.counted[w].calls} call(s) carrying ${r.counted[w].cbs} command buffer(s)`).join("; "));
     for (const k of ATLAS_TIMED) { const s = r.per[k]; L.push(`  ----  ${NAMES[k]}: median ${f(s.median)}, 90th percentile ${f(s.p90)} (min ${f(s.min)}, max ${f(s.max)}) ms`); }
     L.push(`  ----  A1 against V2, word for word: ${r.sameAsV2.map((x, k) => `frame ${k} ${x ? "the same" : "DIFFERS"}`).join("; ")}`);
+    if (r.diffs) L.push(`  ----  BY HOW MUCH (added after the SwiftShader read, printed, not graded): ` + r.diffs.map((d, k) => `frame ${k} ${d.words} of ${d.of} words on ${d.axes} axes, eye value ${d.valuesMaxPct.toExponential(2)} percent of full scale`).join("; "));
     for (const x of forecastRows(r)) L.push(`  ----  FORECAST ${x.id}: ${x.held === null ? "NOT READ" : x.held ? "HELD" : "MISSED"} -- ${x.text}   ${x.detail}`);
     return L;
 }

@@ -2552,3 +2552,39 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each lone f
 On SwiftShader V1 and V2 are graded and **V3 to V6 are NOT READ**.
 
 **What a hold would say, and would not.** V1 and V3 to V5 would make the atlas the fly eye's way of drawing its cube: the same answer for less latency. **Not said:** WebGL2 (not offered); the cost of the copies alone; why a render pass costs what it does; another browser, OS or card.
+
+### 31.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `2cc10b8cf`, the sweep's log at `d01f102de`, 50 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 50 of 50, read ONCE at section 7)
+
+**What I saw before the read:** from one small page (size 32), the counts and booleans the gate's header lists -- A1's words the SAME as V2's in all three frames at size 32. No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, six scenes, 3 warm-ups and 30 timed each. The device's queue: V2 2 calls carrying 7 command buffers, A1 1 carrying 2. Medians (p90), ms: **(V2) off 183.7 (204.0), on 346.8 (379.9); (A1) off 182.8 (196.8), on 348.3 (385.0); pipelined (V2) 174.6 (193.0), (A1) 177.5 (190.6).** **A1 against V2: frames 1, 2, 3 and 5 the same; frames 0 and 4 DIFFER.**
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **V1** | A1's words equal V2's in every frame | 70 | four the same, two differ | **MISSED** |
+| **V2** | counted 2/7 and 1/2 | 90 | exactly | **HELD** |
+| V3-V6 | the rig's | | NOT READ (software) | |
+| **V7** | the gate <= 120 s | 50 | 58.2 s | **HELD** |
+
+**By how much -- added after this read.** V1's miss line in the registration says "then by how much is printed", and the code printed only same or differs: my omission. `diffWords` was added after the read and before the rig request. It is printed and not graded; the registered V1 stands as read. Its first run, on SwiftShader at 256:
+* frame 0: 12 of 4548 words differ, on 12 of 1515 axes (one word each); the largest eye-value difference 0.167 percent of full scale.
+* frame 4: 19 words on 19 axes; largest 0.223 percent.
+* frames 1, 2, 3 and 5: identical.
+
+So the atlas gives V2's picture almost everywhere, and on 1 axis in 80 to 125 in some frames it differs by a fifth of a percent. That is above W1's 0.1 percent maximum (the eye against its twin), so it is not nothing. **A reading, not tested:** the same triangles land at window x offset by f x 256 in the atlas, and the larger coordinates round differently at a few triangle edges, so a few pixels change hands. At size 32 the offsets are smaller and nothing changed.
+
+**What it says, on software only.** The one-pass atlas is ONE submit call carrying two command buffers, as built. On SwiftShader it costs what V2 does (the gather is the frame there). Whether it saves the rig's millisecond, V3 to V6 say.
+
+### 31.2 THE ENGINE'S GATES, AND THE SWEEP (before the read)
+
+**The engine's gates.** All 182 gates that import `gfx/device.js`, `render/gpuDriven.mjs`, the gather or the moving field were run three at a time, with the census gates. **None of the device's or gpuDriven's own gates went red.** Red:
+* the census records. Read off and committed: assertionShape 2953, runtimeGap 7233 files and WebGL 225 (two new files name WebGL2), cliArgs NEWER, orphanSets admits flyAtlas.
+* backendParity. This gate's viewport probe page held a shader with its entry attributes spelled out, which made the gate count as a WGSL-bearing module and a seventh device consumer. Its shader is now written with `~` for the attribute sign and turned back in the page, the precedent of the earlier fly-eye gates; green after.
+* definitionGates' two rows, the same as main's.
+* Two load rows, green alone: flyEngineView's 45 s budget and tslPhysics's contention count.
+
+I made that backendParity edit to this gate's own file while the runner was still going, against my own rule. It changes no count a census reads, and the census gates were re-run after; said so.
+
+**The sweep.** 19 one-spot mutants (device.js DV1-DV4, gpuDriven GD1-GD5, flyAtlasTiming AT1-AT9, flyAtlas X1): **all 19 red by name.** Three are red only one way:
+* DV1 (the scissor dropped), only by the source-text row: the viewport already clips.
+* GD3 (the WebGPU cull never dispatched) and AT9 (the atlas cleared to black, not the sky), only in the small real page: the null backend takes the CPU twin.
