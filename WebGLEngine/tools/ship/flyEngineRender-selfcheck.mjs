@@ -94,7 +94,9 @@ sec("1. THE REFUSALS");
     fs.writeFileSync(path.join(hk, "hooks.mjs"), `export async function resolve(spec, ctx, next) { if (/(^|\\/)playwrightResolve\\.mjs$/.test(spec)) return { url: ${JSON.stringify(stubUrl)}, shortCircuit: true }; return next(spec, ctx); }\n`);
     fs.writeFileSync(path.join(hk, "register.mjs"), `import { register } from "node:module"; register(${JSON.stringify(hooksUrl)});\n`);
     fs.writeFileSync(path.join(hk, "stub.mjs"), `export * from ${JSON.stringify(realUrl + "?real")};\nexport function resolvePlaywright() { return { chromium: null, from: "" }; }\nexport function browserSkipReason() { return "stub: this machine has no render path"; }\n`);
-    const noPath = spawnSync(process.execPath, ["--import", pathToFileURL(path.join(hk, "register.mjs")).href, CMD, "--out", path.join(tmp, "o4"), "--size", "32"], { cwd: ENG, encoding: "utf8", timeout: 60000 });
+    // the hook as a file URL, named once (Windows needs a URL for --import; tools/ship/windowsImport-selfcheck reads a variable assigned through pathToFileURL, not a call nested in a call)
+    const HOOK_URL = pathToFileURL(path.join(hk, "register.mjs")).href;
+    const noPath = spawnSync(process.execPath, ["--import", HOOK_URL, CMD, "--out", path.join(tmp, "o4"), "--size", "32"], { cwd: ENG, encoding: "utf8", timeout: 60000 });
     ok("a machine with no render path is refused with status 3 (not 2, not a silent 0), says why, and writes nothing", noPath.status === 3 && /no render path on this machine: stub: this machine has no render path/.test(noPath.stderr || "") && !fs.existsSync(path.join(tmp, "o4")), `${noPath.status} ${(noPath.stderr || "").trim().slice(0, 100)}`);
 
     // a flight that ends INSIDE the ball (added after the sweep, from a probe: --frames 3 --approach 0.8 at 6 cm drew frame 2 inside the 1.5 cm ball, the whole view its dark inside, with nothing said). The surface is reached at
@@ -103,7 +105,7 @@ sec("1. THE REFUSALS");
     ok("a flight that would end inside the ball is refused by name (0.8 of the way to a ball 6 cm off, whose surface is at 0.75), and writes nothing", inside.status === 2 && /puts the eye inside the ball/.test(inside.stderr) && /0\.750/.test(inside.stderr) && !fs.existsSync(path.join(tmp, "o5")), inside.stderr.trim().slice(0, 130));
     const onSurface = run(["--out", path.join(tmp, "o6"), "--frames", "2", "--ball-dist", "3", "--approach", "0.5"]);
     ok("and a flight that ends EXACTLY on the surface (0.5 of the way to a ball 3 cm off) is refused too: the eye is on the ball, not looking at it", onSurface.status === 2 && /puts the eye inside the ball/.test(onSurface.stderr) && /0\.500/.test(onSurface.stderr), onSurface.stderr.trim().slice(0, 130));
-    const hookRun = (args) => spawnSync(process.execPath, ["--import", pathToFileURL(path.join(hk, "register.mjs")).href, CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 60000 });
+    const hookRun = (args) => spawnSync(process.execPath, ["--import", HOOK_URL, CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 60000 });
     const oneFrame = hookRun(["--out", path.join(tmp, "o7"), "--ball-dist", "3", "--approach", "0.9"]), justShort = hookRun(["--out", path.join(tmp, "o8"), "--frames", "2", "--approach", "0.74"]);
     ok("with ONE frame --approach is not used, so 0.9 at 3 cm is not refused (the run goes on to the no-render-path stub, status 3), and 0.74 at 6 cm with two frames, just short of the surface, is not refused either", oneFrame.status === 3 && justShort.status === 3 && !/inside the ball/.test((oneFrame.stderr || "") + (justShort.stderr || "")), `${oneFrame.status} ${justShort.status}`);
 }
