@@ -10,5 +10,6 @@
  "created": "2026-12-14T01:27:23Z",
  "commit": "3e47c38a8a11da0910d6abf80efa2d1f8e22d96f",
  "by": "vm",
- "note": "fly eye 2i: register 19 I5-I11 (the whole frame in motion, GPU stamps, three sizes; hardware read)"
+ "note": "fly eye 2i: register 19 I5-I11 (the whole frame in motion, GPU stamps, three sizes; hardware read)",
+ "sig": "2529d8a2178e97f55678dc2438dbe02fcf52aaab4f70772ccfb2056564bd915b"
 }
