@@ -352,7 +352,7 @@ export const POSIX_AT_V4485 = Object.freeze({
     // 2026-12-10 (winPathLint's W4 taken to zero) -- 300 / 162 -> 305 / 297, calls 413 -> 418 (never 138 -> 8): every path.relative in a gate or
     // tool now normalises, so 135 callers changed class from never to normalising, and five new callers arrived (H103-H108's commands and
     // gates). The eight that never normalise build with path.join only. Read off the gate, not typed.
-    separator: Object.freeze({ callers: 305, calls: 418, normalised: 297, never: 8 }),
+    separator: Object.freeze({ callers: 311, calls: 430, normalised: 301, never: 10 }),   // 2026-12-14 (the fly-eye branch, before its ship), RE-TAKEN, read off the scan, not set: 305/418/297/8 -> 311/430/301/10. Main itself read 309/428/301/8 (within this row's tolerance of the record); the branch adds two callers, tools/ship/flyEngineRender.mjs and tools/ship/flyEyeViewRender.mjs, whose insideOf reads only a leading ".." + path.sep (each marked win32-ok with that reason) -- correct, and never normalising, so `never` 8 -> 10 without a defect.
     rulesTried: Object.freeze([53, 74, 90]),
     notClaimed: "that the 90 are defects. A relative path that is only printed is portable already; the ones " +
                 "that bite are compared against a stored form, and three static rules for 'compared against' " +
