@@ -1,0 +1,73 @@
+
+1. THE CONSTANTS, THE OPTIONS, THE PAGE'S SCRIPT AND THE TAIL SUMMARY   (the section before took 0.2 s)
+  PASS  register 21's configuration: size 256, 30 timed frames and 3 warm-ups, a flight of 6, a ring of 4, depths 1, 2, 3
+  PASS  register 21's thresholds: 0.8, 0.6, 0.85, 2.0 ms
+  PASS  no options: the registered configuration; every option read
+  PASS  refusals by name: size 7 and 1025, reps 0, warm-up 0, frames 4 (the deepest depth must collect inside the loop) and 61
+  PASS  ringArgs: the registered advance, ring and depths (a copy), the rest handed through
+  PASS  the page's script (as TEXT): the gather with the ring handed in, the registered depths, the error listener, everything destroyed
+  PASS  tailSummary: median, the 90th percentile as the ceil(0.9 n)-th smallest (the 9th of 10), min and max
+  PASS  the 90th percentile of 30 is the 27th smallest; of 1 is the one; no times are refused
+
+2. THE DEPTH LOOP AND THE CORRECTNESS, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  depth 2: each step submits flight frame i mod F; once 2 tickets wait, the OLDEST is collected in the same step; the 2 left are flushed after the loop, oldest first; nothing pending   S0,S1,S2,C0,S0,C1,S1,C2,F0,F1
+  PASS  each timed step is 1 ms on the fake's clock, the warm-up dropped, and the tail summary's fields
+  PASS  depth 1 is 20's pipelined loop: submit, then collect the one before
+  PASS  a step that throws flushes every ticket still waiting, oldest first, before the error comes out
+  PASS  refusals by name: a depth below 1 or not whole; a depth the gather's ring cannot hold (depth 3 on a ring of 3); reps 0
+  PASS  correctness at depth 3: frame k collected at step k + 3 (the last three by the flush, at steps 6, 7, 8), each its own words, none the next frame's
+  PASS  a ring that hands back the NEXT frame's words: frames read as not their own and as the next frame's
+  PASS  runRing: the flight unpipelined ONCE, then the correctness at each depth, then each depth timed, in that order; the fields handed through
+  PASS  runRing refuses a depth the ring cannot hold before running anything
+
+3. THE TWO NEW HANDLE METHODS, on scripted pieces   (the section before took 0.0 s)
+  PASS  submitOnly(k): frame k drawn and submitted, nothing collected; the ticket
+  PASS  collectOne(ticket): that ticket collected and unpacked; its raw words
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows, K1 to K6; on this hardware fixture each graded
+  PASS  on software (or no flag) K3 to K6 are NOT READ; K1 and K2 graded
+  PASS  K1: every frame its own at every depth holds; one frame at one depth not its own misses; a depth missing misses
+  PASS  K2: collected at step k + d; collected a step early at one depth misses; the next frame's words misses; a depth missing misses
+  PASS  K3 at its edge: (P2)'s median exactly 0.8 x (P1)'s holds, the next double up misses
+  PASS  K4 at its edge: (P2)'s p90 exactly 0.6 x (P1)'s holds (3 against 5), the next double up misses; it reads p90, not the median
+  PASS  K5 at its edge: (P3)'s median exactly 0.85 x (P2)'s holds, the next double up misses
+  PASS  K6 at its edge: (P2)'s median 2.0 ms holds, the next double up misses
+  PASS  a depth not timed makes the rows that need it NOT READ, saying which
+  PASS  the report: every line a `----` line; the adapter, size, ring; each depth's median, p90, min and max; the correctness per depth; the six forecasts last
+  PASS  the report names a frame that is not its own, or the next frame's
+
+5. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one RING_JSON line, writes --out as the same object
+  PASS  the page is handed the options, the ring, the depths and the axes, with the hardware launch arguments when --hardware
+  PASS  software: true when the harness says true or nothing, false only when it says false; the adapter named
+  PASS  exit 3, said on stderr: no browser, a failed page, a device error; exit 2 on a bad option before the page is asked
+  PASS  a failed --out write exits 1 after the RING_JSON line, naming the failure
+  PASS  a small real page (size 32, a flight of 5, 2 frames a depth) exits 0 with a RING_JSON line, a ring of 4, depths 1, 2, 3
+  PASS  in that page every depth is right and exactly d frames late, and every depth was timed (finite, p90 >= median)
+
+6. THE REGISTERED EXPERIMENT (size 256, 1, 2 and 3 frames in flight; the engine's own device), printed   (the section before took 6.3 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, a ring of 4, a flight of 6, depths 1, 2, 3 each with 30 timed frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 21 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256, 1515 axes, the gather's ring 4; a flight of 6 frames; 3 warm-up and 30 timed frames each depth
+  ----  (P1) 1 FRAME IN FLIGHT: median 2.60, 90th percentile 2.90 (min 0.70, max 5.00) ms
+  ----  (P2) 2 FRAMES IN FLIGHT: median 2.50, 90th percentile 3.20 (min 0.80, max 5.60) ms
+  ----  (P3) 3 FRAMES IN FLIGHT: median 2.80, 90th percentile 2.90 (min 0.70, max 5.10) ms
+  ----  correctness, 1 in flight: frame 0 at step 1; frame 1 at step 2; frame 2 at step 3; frame 3 at step 4; frame 4 at step 5; frame 5 at step 6
+  ----  correctness, 2 in flight: frame 0 at step 2; frame 1 at step 3; frame 2 at step 4; frame 3 at step 5; frame 4 at step 6; frame 5 at step 7
+  ----  correctness, 3 in flight: frame 0 at step 3; frame 1 at step 4; frame 2 at step 5; frame 3 at step 6; frame 4 at step 7; frame 5 at step 8
+  ----  FORECAST K1: HELD -- for d = 1, 2, 3, every frame's collected words equal its own unpipelined words   d 1: same,same,same,same,same,same; d 2: same,same,same,same,same,same; d 3: same,same,same,same,same,same
+  ----  FORECAST K2: HELD -- for d = 1, 2, 3, frame k is collected at step k + d exactly, and its words are not frame k+1's   d 1: 0->1 1->2 2->3 3->4 4->5 5->6; d 2: 0->2 1->3 2->4 3->5 4->6 5->7; d 3: 0->3 1->4 2->5 3->6 4->7 5->8
+  ----  FORECAST K3: MISSED -- (P2)'s median <= 0.8 x (P1)'s   2.50 against 2.60 ms, ratio 0.962
+  ----  FORECAST K4: MISSED -- (P2)'s 90th percentile <= 0.6 x (P1)'s   3.20 against 2.90 ms, ratio 1.103
+  ----  FORECAST K5: MISSED -- (P3)'s median <= 0.85 x (P2)'s   2.80 against 2.50 ms, ratio 1.120
+  ----  FORECAST K6: MISSED -- (P2)'s median <= 2 ms   2.50 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 2.0 s)
+  ----  forecast K7: HELD -- this gate ran in 8.5 s against the registered 120 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  K7 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+42/42 checks pass

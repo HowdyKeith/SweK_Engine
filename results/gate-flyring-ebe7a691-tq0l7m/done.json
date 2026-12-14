@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyring-ebe7a691-tq0l7m",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 53.222,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T02:55:39.844Z",
+ "note": ""
+}
