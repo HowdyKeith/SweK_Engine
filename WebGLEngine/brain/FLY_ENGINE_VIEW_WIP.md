@@ -3472,3 +3472,45 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight
 **A caution on D3 as read.** The card's periods and the page's steps cover the same frames, so over a block their MEANS agree. Their MEDIANS can differ, and in launches 2, 3 and 7 they did by 15 to 30 percent. That means the page's steps were bunched -- some long waits among short ones -- while the card's periods stayed even. The page was not slower on average than the card; it heard about completions unevenly.
 
 **Not said.** Why the page's floor differs between launches, and why completion reaches the page late (the browser, Dawn and the driver were not read; Chromium's own tracing would be the next instrument). Whether 2s's asking for completion (section 28) steadies the floor inside a pipelined loop: 29.3 found the ask hurt the pipelined frame, but not why. Another browser, OS or card.
+
+## 41. STAGE 3c: ASKING FOR COMPLETION INSIDE THE PIPELINED LOOP, READ ON THE CARD'S CLOCK -- DOES IT CLOSE THE CARD'S IDLE GAP, OR COST THE PAGE? (registered 2026-12-14, before any of its code exists)
+
+**Why.** 40.3: in the pipelined atlas frame the card stays steady, yet with 1024 bodies it idles 0.25 to 1.0 ms of every frame. The moving millisecond is the page's wait for completion (r 0.90) and the page's own floor. 2t (section 29) asked for completion while waiting -- `gfx/hearSooner`'s `awaitHeard`, through `flyPageGather`'s `hear` -- and the pipelined frame got WORSE: 1.20 to 1.75 ms and unsteady (29.3). That was read on the page's clock only, with one body, so it could not say why. **The questions, on the card's clock as well as the page's:**
+1. Does asking close the card's idle gap?
+2. Does it steady the page's floor between launches?
+3. Or does it cost the page more than it saves -- in the submit call, say, while the page asks?
+
+**What I have seen (said before registering).** 40.3; 29.3 (the numbers above). Code read:
+* `brain/flyPageGather.mjs`'s `setHear({ yieldTask })` / `setHear(null)` and `asks()`;
+* `gfx/hearSooner.mjs`'s `channelYield` (a MessageChannel yield) and `awaitHeard` (asks `onSubmittedWorkDone` each turn; never submits);
+* `brain/flySchedTiming.mjs`'s `schedBlock`.
+
+No number of this stage exists.
+
+**What is built.**
+* `brain/flyHearLoopTiming.mjs` (pure), on 3b's page: eight launches, each a fresh page, with the two fields B (1 body) and F1 (1024 bodies).
+* **Four ways: B, F1, and each heard -- BH and F1H** (the same fields, `setHear({ yieldTask: channelYield() })` for the block, `setHear(null)` after).
+* 2 rounds, the order B, BH, F1, F1H in round 1 and F1H, F1, BH, B in round 2.
+* Each block is 3b's `schedBlock`: 2 warm-ups and 10 pipelined steps, the card's clock on through the block. Per way the medians of: the page's step, submit and wait; the card's period, busy and gap; and the asks made in the block.
+* **Per launch: the hearing effect** -- F1H against F1, and BH against B, in step, gap and submit.
+* Across launches: the spread of each way's step.
+* `tools/ship/flyHearLoop.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** I expect 29.3 to repeat, and now to show where. Asking floods the event loop while the next frame is submitted, so the submit call grows, the page starts the next frame later, and the card's gap grows rather than shrinks. **Point estimates on the rig, F1 against F1H: step 2.4 against 2.8 ms; gap 0.5 against 0.8; submit 0.55 against 0.8. B against BH: step 1.35 against 1.6.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **H1** any device | all eight launches ran; every timed frame's timeline read; every heard block asked at least once and no unheard block asked | 85 | hearing did not switch per block, or the timeline was lost |
+| **H2** the rig | hearing does not shorten the pipelined 1024-body frame: mean over launches of step(F1H) - step(F1) >= 0 | 60 | asking helps the card-heavy pipelined frame (29.3's slowdown was a one-body result) |
+| **H3** the rig | hearing shrinks the card's idle gap with 1024 bodies: mean gap(F1H) < mean gap(F1) | 40 | asking does not let the page start the next frame sooner |
+| **H4** the rig | hearing steadies the floor: the standard deviation across launches of BH's step < B's | 35 | the floor's launch-to-launch spread is not in how the page hears |
+| **H5** the rig | hearing lengthens the submit call: mean submit(F1H) - submit(F1) >= 0.1 ms | 50 | the asks do not compete with the submit |
+| **H6** the gate's cost | at most 720 s on this machine | 50 | |
+
+On SwiftShader H1 is graded and **H2 to H5 are NOT READ**.
+
+**What a hold would say, and would not.**
+* H2 with H5, and H3 missed: asking costs the page in its submit, and the card waits longer -- 29.3 explained.
+* H3 held with H2 missed: asking gives the card back its gap.
+
+**Not said:** why the browser delivers the completion when it does; any other yield than a MessageChannel; another browser, OS or card.
