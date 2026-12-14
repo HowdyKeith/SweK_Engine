@@ -2664,3 +2664,24 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, six scenes,
 On SwiftShader W1 and W2 are graded and **W3 to W6 are NOT READ**.
 
 **What a hold would say, and would not.** W4 with W5 or W6 would name the part to fix. A miss of W4 would say the atlas is as steady as V2, and 31.3's tail was one run. **Not said:** WHY the named part makes a tail (the driver's internals); a frame rate (offscreen, no vsync); another browser, OS or card.
+
+### 32.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `b34f55846`, the sweep's fix and log at `855b06eeb`, 45 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 45 of 45, read ONCE at section 7)
+
+**What I saw before the read:** from two small pages (size 32), the counts and words the gate's header lists. The first showed A6 differing from A1 in every frame -- my bug, fixed before any time was read (below). No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, the four ways pipelined, alternated in 5 rounds of 3 warm-ups and 20 timed steps, 100 pooled a way. The device's queue: V2 2/7, A6 1/7, A1 1/2, A0 1/2. Medians (p90; p99; max), ms: **V2 218.9 (252.1; 276.2; 284.3); A6 211.9 (240.6; 270.1; 295.1); A1 203.9 (239.4; 271.8; 288.8); A0 210.1 (242.7; 292.8; 296.4).** Every step is above 2 ms on software, so the tail share there is 100 percent for every way and says nothing. A6 gave A1's words in all six frames.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **W1** | A6's words equal A1's in every frame | 80 | all six the same | **HELD** |
+| **W2** | counted 2/7, 1/7, 1/2, 1/2 | 90 | exactly | **HELD** |
+| W3-W6 | the rig's | | NOT READ (software) | |
+| **W7** | the gate <= 120 s | 50 | 117.8 s | **HELD** |
+
+**What it says, on software only.** Six passes into the atlas, the first clearing and the next five loading, rasterize what one pass does, word for word. On SwiftShader the four ways cost the same within the rounds' spread (round medians 185 to 241 ms). The tail is a question for the card.
+
+### 32.2 THE BUG BEFORE THE READ, AND THE SWEEP
+
+**The bug.** The first smoke run (counts and words only) read A6's words DIFFERENT from A1's in every frame. Each of A6's six `frameViews` calls cleared the WHOLE atlas, so only the last face survived. `render/gpuDriven.mjs`'s `frameViews` gained `clear: null` (begin, not clear: load the target, as `frame()`'s `clear: null` has done since Level 13), and A6 clears only its first pass. The gpuDriven gate and the atlas gate were run after; green.
+
+**The sweep.** 14 one-spot mutants (flyTailTiming T1-T12, gpuDriven G1, flyTail X1): 13 red by name, and **one green, a finding, fixed and re-run red**: T12, countWay returning the claims. Every scripted way counted what it claimed; a gather whose submit carries two extra buffers now proves it. G1's first spelling matched `frame()`'s line too and did not run; re-spelt on `frameViews'`, it is red twice. The records were read off their gates and committed with the code: assertionShape 2954, runtimeGap 7236 files, cliArgs NEWER, orphanSets admits flyTail.
