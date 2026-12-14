@@ -1,0 +1,88 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 31's configuration: size 256, 30 timed and 3 warm-up frames a way, 2m's moving flight of 6 and a ring of 2
+  PASS  register 31's thresholds 0.6 ms (V3), 1.6 ms (V4), 1.0 ms (V6); the ways V2 and A1 claiming 2/7 and 1/2 calls and command buffers; the six timed measurements in order
+  PASS  atlasViewports(S): face f at [f S, 0, S, S]; a bad S refused by name
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  atlasArgs: the registered advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 2m's six scenes, the atlas target 6S x S, the engine's frameViews, the device's own submit counter, the atlas handle and its run, everything destroyed
+  PASS  ATLAS_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE ENGINE'S EDITS: pass.viewport, cullInto / drawInto and frameViews (the null backend), WebGL2's refusal (source)   (the section before took 0.0 s)
+  PASS  null backend: viewport() before clear() is refused by name
+  PASS  null backend: viewport(x, y, w, h) after clear() is recorded
+  PASS  source: WebGL2's pass refuses viewport() by name; the WebGPU pass sets the viewport with the full depth range AND the scissor to the same rectangle, and refuses a rectangle outside the target
+  PASS  frameViews on the null backend: ONE frame (one submit); every view's cull (the twin's record write) BEFORE the one clear; then six viewports in face order, each followed by its scene's draws
+  PASS  frameViews refuses by name: a WebGL2 device; no views; a view without a scene with cullInto; two views of one scene; a viewport past the target, negative, empty or fractional; a non-device
+  PASS  frameViews hands device.frame { target, defer } when given, and nothing when neither is
+  PASS  drawInto before cullInto is refused by name; cullInto without a camera is refused by name
+  PASS  cullInto + clear + drawInto make the same ops as frame() (the null backend's twin path)   22 against 22
+  PASS  source: cullInto refuses an occluding scene by name (an occluding scene needs a WebGPU device, so the refusal is read here), and frame() is not rewritten to call it
+
+3. THE TWO WAYS, on scripted pieces   (the section before took 0.1 s)
+  PASS  makeAtlasHandle refuses: an empty flight, not six targets, not six scenes, an atlas not 6S x S, a gather without ring >= 2 or setHear, no frameViews, no yieldTask, no counter
+  PASS  (V2): frame k's scene; six draws, face f by scene f into target f, deferred; them submitted in one queue call; pose k; the gather's submit with the batch as prelude and nothing before; no copy
+  PASS  (A1): frame k's scene; ONE frameViews of the six scenes (scene f, face f's camera, viewport [f S, 0, S, S]) into the ATLAS with the background, deferred; no per-face draw, no separate queue call
+  PASS  (A1): the gather's ONE submit carries the atlas frame BEFORE its own, and its prelude makes six copies -- the atlas at (f S, 0) into target f, S x S -- THEN the luminance batch
+  PASS  countWay reads the counter: V2 2 calls carrying 7 buffers, A1 1 carrying 2 -- what ATLAS_CLAIMS says
+  PASS  trip(w, k): the way's submit and the collect; ms from before the first call to the words in hand (1 here); hearing(on/off) is the gather's setHear
+  PASS  an unknown way, and a frame outside the flight, are refused by name
+
+4. THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  runAtlas: hearing off; both ways counted; per frame V2's words then A1's; then V2 off, V2 on, A1 off, A1 on (each warmup + reps), then V2 and A1 pipelined; hearing OFF at the end
+  PASS  per: the six timed keys in order, each its timed reps (n 1): off 3 ms and on 1 ms here; the pipelined ones one frame in flight, 1 ms a step
+  PASS  sameAsV2: each frame A1 against V2; one frame differing reads as different there only
+  PASS  diffWords: 2 of 9 words differ, on 1 axis; the eye value's difference 0.05 is 5 percent of full scale; the largest word difference 1 (the pixel count); the spare words are not axes
+  PASS  runAtlas carries a diff per frame (0 words where the words are the same)
+  PASS  pipeWay: submit frame i mod F, collect the one before; the last flushed; each step 1 ms
+  PASS  a measurement that throws still leaves hearing OFF; refusals by name: reps 0, warmup -1
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows V1 to V6, graded on this hardware fixture; on software (or no flag) V3 to V6 NOT READ
+  PASS  V1: all the same holds; one frame differing misses; none misses
+  PASS  V2: 2/7 and 1/2 holds; a call or buffer count off for either way misses; a way not counted misses
+  PASS  V3 at its edge: (A1) off exactly (V2) off - 0.6 holds, a double above misses
+  PASS  V4 at its edge: (A1) on 1.6 ms holds, a double above misses
+  PASS  V5 at its edge: (A1) pipelined equal to (V2) pipelined holds, a double above misses
+  PASS  V6 at its edge: (A1) pipelined 1.0 ms holds, a double above misses
+  PASS  the report: `----` lines; the adapter; the counts; the six timed measurements in order; the words; the six forecasts last
+
+6. THE COMMAND, through a scripted page runner, the WebGPU viewport in a page, and a small real run   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one ATLAS_JSON line, writes --out as the same object; the page gets the options, advance, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the ATLAS_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the ATLAS_JSON line
+  PASS  in a page, the WebGPU pass.viewport: refused before clear and for a rectangle past the target, by name; a draw in the RIGHT half's viewport fills the right half and leaves the left half the clear colour   {"before":"gfx/device: viewport() before pass.clear() -- the viewport is a render-pass state; the render pass begins at clear()","outside":"gfx/device: viewport(4, 0, 5, 4) is not a rectangle of whole
+  PASS  a small real page (size 32, a flight of 3) exits 0 with an ATLAS_JSON line, no page error
+  PASS  in that page THE DEVICE'S OWN QUEUE counted V2 2 calls carrying 7 command buffers and A1 1 carrying 2 (the six faces in ONE frame)   {"V2":{"calls":2,"cbs":7},"A1":{"calls":1,"cbs":2}}
+  PASS  in that page THE ATLAS GIVES V2'S WORDS in all three frames, word for word (six viewports rasterize what six targets did)
+  PASS  every measurement timed twice, every median finite
+
+7. THE REGISTERED EXPERIMENT (size 256; V2 against the atlas, alone and pipelined; the engine's own device), printed   (the section before took 7.8 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, the six measurements each 30 timed frames, the words compared in all 6 frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 31 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 2m's full frame two ways, six scenes; 3 warm-up and 30 timed each
+  ----  counted for one lone frame: V2 2 call(s) carrying 7 command buffer(s); A1 1 call(s) carrying 2 command buffer(s)
+  ----  (V2) six passes, alone, hearing off: median 4.25, 90th percentile 5.50 (min 3.90, max 9.60) ms
+  ----  (V2) six passes, alone, hearing ON: median 2.10, 90th percentile 2.50 (min 1.90, max 2.90) ms
+  ----  (A1) the atlas, ONE pass, alone, hearing off: median 3.50, 90th percentile 4.60 (min 3.40, max 10.1) ms
+  ----  (A1) the atlas, ONE pass, alone, hearing ON: median 1.90, 90th percentile 5.90 (min 1.60, max 15.3) ms
+  ----  (V2) six passes, PIPELINED: median 1.20, 90th percentile 1.50 (min 1.00, max 2.20) ms
+  ----  (A1) the atlas, PIPELINED: median 1.00, 90th percentile 3.80 (min 0.20, max 6.60) ms
+  ----  A1 against V2, word for word: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 DIFFERS; frame 5 the same
+  ----  BY HOW MUCH (added after the SwiftShader read, printed, not graded): frame 0 0 of 4548 words on 0 axes, eye value 0.00e+0 percent of full scale; frame 1 0 of 4548 words on 0 axes, eye value 0.00e+0 percent of full scale; frame 2 0 of 4548 words on 0 axes, eye value 0.00e+0 percent of full scale; frame 3 0 of 4548 words on 0 axes, eye value 0.00e+0 percent of full scale; frame 4 11 of 4548 words on 11 axes, eye value 1.97e-4 percent of full scale; frame 5 0 of 4548 words on 0 axes, eye value 0.00e+0 percent of full scale
+  ----  FORECAST V1: MISSED -- A1's words equal V2's in every flight frame, word for word   frame 0 same, frame 1 same, frame 2 same, frame 3 same, frame 4 DIFFERS, frame 5 same
+  ----  FORECAST V2: HELD -- one lone frame counted: V2 2 calls, 7 command buffers; A1 1 call, 2 command buffers   V2 2/7; A1 1/2
+  ----  FORECAST V3: HELD -- (A1) off <= (V2) off - 0.6 ms   3.50 against 4.25 ms
+  ----  FORECAST V4: MISSED -- (A1) on <= 1.6 ms   1.90 ms
+  ----  FORECAST V5: HELD -- (A1) pipelined <= (V2) pipelined   1.00 against 1.20 ms
+  ----  FORECAST V6: HELD -- (A1) pipelined <= 1 ms   1.00 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.4 s)
+  ----  forecast V7: HELD -- this gate ran in 10.5 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  V7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 31 of brain/FLY_ENGINE_VIEW_WIP.md, committed at ba8ed2222 -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+52/52 checks pass
