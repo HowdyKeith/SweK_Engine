@@ -351,6 +351,7 @@ function webgl2Backend(canvas, opts = {}) {
             return tex; },
         frame: (fn, o) => {
             if (o && o.timing) throw _refuse("webgl2", "timestamp queries (frame({ timing: true }))", "time the frame with performance.now() around device.frame(), which is CPU time, and say so");
+            if (o && o.defer) throw _refuse("webgl2", "a deferred submit (frame({ defer }))", "WebGL2 has no command buffers to hold: draw the frame as it is");
             let cur = null, idx = null, cleared = false;
             // Level 13 -- an offscreen frame draws into an owned framebuffer (colour texture + depth renderbuffer)
             // sized to the canvas, so a pick picture is read back without touching what the page shows.
@@ -762,6 +763,13 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
             // back as `gpuMs` { compute, render, total, passes } in milliseconds. Needs the "timestamp-query" feature this
             // device was granted; without it the frame is refused by name rather than timed by performance.now() in disguise.
             const timing = !!(o && o.timing);
+            // 2026-12-14 (fly eye 2m, register 23 of brain/FLY_ENGINE_VIEW_WIP.md) -- `defer: list`: the frame's command buffer is PUSHED onto `list` instead of submitted, so a caller can
+            // submit several frames in ONE queue.submit call. The caller then owns the submit, and the ordering hazard with it: every queue.writeBuffer made while encoding (this frame's
+            // per-draw uniforms included, whose pool resets to its first buffer at each frame) lands BEFORE that one submit, so two deferred frames that write the same buffer see only the
+            // last write. Refused with `read` and with `timing`, which need their own submit and read-back. Without it nothing changes.
+            const defer = o && o.defer ? o.defer : null;
+            if (defer && !Array.isArray(defer)) throw new Error("gfx/device: frame({ defer }) takes an array the command buffer is pushed onto");
+            if (defer && (o.read || timing)) throw new Error("gfx/device: frame({ defer }) is refused with " + (o.read ? "read" : "timing") + " -- it needs its own submit");
             if (timing && !features.includes("timestamp-query")) throw new Error(`gfx/device: frame({ timing: true }) needs the "timestamp-query" feature, and this device was granted ${features.length ? features.join(", ") : "no optional features"} (device.capabilities.timestamps is false); time the frame with performance.now() around device.frame() instead, which is CPU time`);
             const QN = 64, tw = timing ? { compute: 0 } : null;
             if (timing && !qset) qset = gpu.createQuerySet({ type: "timestamp", count: QN });
@@ -857,7 +865,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
             fn({ pass, device: dev }); if (rp) rp.end();
             if (timing) { enc.resolveQuerySet(qset, 0, QN, qres, 0); enc.copyBufferToBuffer(qres, 0, qstage, 0, QN * 8); }
             if (ptimer) ptimer.finish(enc);
-            if (!(o && o.read)) { gpu.queue.submit([enc.finish()]); frameCheck(); return timing ? readTiming().then((gpuMs) => ({ gpuMs, backend: "webgpu" })) : undefined; }
+            if (!(o && o.read)) { const cb = enc.finish(); if (defer) defer.push(cb); else gpu.queue.submit([cb]); frameCheck(); return timing ? readTiming().then((gpuMs) => ({ gpuMs, backend: "webgpu" })) : undefined; }
             // Level 11 -- the readback: copy the presented texture before submit, then map. bytesPerRow is padded
             // to 256 as the API requires, and a bgra8unorm canvas is swizzled to RGBA so a caller comparing this
             // to the WebGL2 readback compares colours and not channel orders.

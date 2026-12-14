@@ -37,6 +37,31 @@ export function sameRows(a, b) {
 }
 
 /**
+ * 2m (register 23): `count` scenes of the field sharing ONE records buffer, so each face can have its own scene (its own cull uniforms and pipelines: a deferred frame of one scene would read another face's
+ * uniforms) while setScene still writes the bodies once for all. Returns { scenes, count: rows, setScene(next), recordsNow(), destroy() }; refusals as buildMovingField's, and a count below 1.
+ */
+export function buildMovingFields(device, scene, count) {
+    if (!Number.isInteger(count) || count < 1) throw new Error("flyMovingField.buildMovingFields: count " + count + " -- a whole number, at least 1");
+    const first = V.sceneRecords(scene);
+    if (!first.count) throw new Error("flyMovingField.buildMovingFields: a scene with no ground and no body has nothing to draw");
+    let now = first.records.slice(), shape = scene;
+    const buffer = device.buffer({ data: now, usage: ["storage"] });
+    const source = { count: first.count, buffer, cpu: () => now };
+    const mk = (name, mesh) => ({ name, lods: [{ name: "only", mesh }], layout: LAYOUTS.lit, pipeline: litPipelineDesc({ tints: [] }), bind: litBind(V.FIELD.lamp) });
+    const body = (c) => sphereMesh(V.FIELD.ballSubdiv, [c[0] / 255, c[1] / 255, c[2] / 255, 1]);
+    const scenes = Array.from({ length: count }, () => makeGpuDrivenScene(device, { fleets: [mk("ground", V.tileMesh()), mk("ball", body(V.FIELD.ball)), mk("marker", body(V.FIELD.marker))], fleetOf: first.fleetOf, thresholds: [], records: source, headings: first.extras }));
+    return {
+        scenes, count: first.count,
+        setScene(next) {
+            if (!sameRows(shape, next)) throw new Error("flyMovingField.setScene: the next scene's rows are not this field's (" + (next ? next.balls.length : "no") + " bodies against " + shape.balls.length + ", ground " + (next ? next.ground : "?") + " against " + shape.ground + ") -- only centres and radii move");
+            now = V.sceneRecords(next).records; shape = next; buffer.write(now);
+        },
+        recordsNow: () => now,
+        destroy() { for (const sc of scenes) { try { sc.destroy(); } catch (e) { /* the device is going away */ } } try { buffer.destroy(); } catch (e) { /* already gone */ } },
+    };
+}
+
+/**
  * The field of `scene` on `device` (a gfx/device.js device), its records a source this returns { scene: the gpuDriven scene, count, setScene(next), recordsNow(), destroy() }.
  * setScene writes next's records (refused when its rows are not scene's: see sameRows). recordsNow() is the CPU copy the cull's twin reads (WebGL2) and a gate compares.
  */

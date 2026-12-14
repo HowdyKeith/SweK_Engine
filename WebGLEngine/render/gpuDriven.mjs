@@ -783,10 +783,13 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
             }
         }
     }
-    function frame({ viewProj, view = null, proj = null, eye, clear = [0, 0, 0, 1], read = false, target = null, timing = false }) {
+    function frame({ viewProj, view = null, proj = null, eye, clear = [0, 0, 0, 1], read = false, target = null, timing = false, defer = null }) {
         // 2026-12-14 (fly eye 2i, register 19 of brain/FLY_ENGINE_VIEW_WIP.md) -- `timing: true` hands gfx/device.js's own frame({ timing: true }) through: the cull's compute pass and the render pass
         // are stamped on the card and the frame returns `gpuMs` (a promise of { compute, render, total, passes, renderPass }). Refused with a read and with two-phase occlusion (each makes a second frame or
         // a read-back that this one promise would not describe). Off by default: nothing else changes.
+        // 2026-12-14 (fly eye 2m, register 23) -- `defer: list` hands gfx/device.js's frame({ defer }) through: the frame's command buffer is pushed onto the list, not submitted. The scene's cull
+        // uniforms are ONE buffer written with queue.writeBuffer, so two deferred frames of ONE scene submitted together both read the second's: a caller deferring faces gives each its own scene.
+        if (defer && (read || twoPhase || timing)) throw new Error("gpuDriven: frame({ defer }) is refused with " + (read ? "read: true" : twoPhase ? "two-phase occlusion" : "timing") + " -- it needs its own submit");
         if (timing && (read || twoPhase)) throw new Error("gpuDriven: frame({ timing: true }) is refused with " + (read ? "read: true" : "two-phase occlusion") + " -- it stamps one frame and returns one gpuMs");
         if (occ && (!view || !proj)) throw new Error("gpuDriven: an occluding scene needs `view` and `proj` separately -- the Hi-Z test works in view space");
         const day = typeof clock === "function" ? clock() : null;
@@ -806,7 +809,7 @@ export function makeGpuDrivenScene(device, { lods = null, thresholds, records, c
             // the same canvas, such as the traders over the orrery's bodies.
             if (clear === null) pass.begin(); else pass.clear(clear);
             drawPhase(pass, outBuf, cmdBuf, twin && twin.counts, ctx);
-        }, (read && !twoPhase) || target || timing ? { ...((read && !twoPhase) ? { read: true } : {}), ...(target ? { target } : {}), ...(timing ? { timing: true } : {}) } : undefined);
+        }, (read && !twoPhase) || target || timing || defer ? { ...((read && !twoPhase) ? { read: true } : {}), ...(target ? { target } : {}), ...(timing ? { timing: true } : {}), ...(defer ? { defer } : {}) } : undefined);
         // the pyramid for the NEXT frame comes from this frame's depth -- classic two-pass occlusion
         const built = occ ? buildHiz() : false;
         let readback2 = null, phase2 = false;
