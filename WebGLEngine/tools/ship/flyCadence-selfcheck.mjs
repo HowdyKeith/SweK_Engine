@@ -9,6 +9,12 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; ns 0, 1, 2, 4, 8, 16; n gathers' words the same as one gather's for every n; every timed rep's stamps in order; each n timed twice and every median finite. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 17 one-spot mutants (flyCadenceTiming C1-C16, flyCadence X1), each gate run STOPPED when section 6 (the registered run, about 4 minutes on
+// SwiftShader) began -- the reds counted are sections 1 to 5, the small real page included: ALL 17 RED BY NAME -- C1 (no empty pass at n = 0) 3, C2 (the gathers with the panorama) 4, C3 (one pass short) 6,
+// C4 (the clock read before the finish) 1, C5 (card a sum of durations) 1, C6 (no stamp count) 2, C7 (overlap allowed) 1, C8 (latency read after the stamps) 1, C9 (words without the reset) 1, C10 (fast <=) 1,
+// C11 (after = latency) 1, C12 (words against themselves) 1, C13 (R3 skipping n = 2) 1, C14 (R5 without its upper bound) 1, C15 (n up to 640) 2, C16 (prepare without the capture) 1, X1 (the page's turn handle
+// a stub) 1 (the script-text row only: the words compare n against n = 1 from the same luminance, so a missing cube changes nothing they read). None green; nothing added after the sweep.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
