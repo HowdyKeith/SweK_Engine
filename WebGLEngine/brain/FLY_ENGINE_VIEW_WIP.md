@@ -2183,3 +2183,43 @@ The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-up
 ### 27.2 THE SWEEP (before the read)
 
 17 one-spot mutants (flyCadenceTiming C1-C16, flyCadence X1): **all 17 red by name**, none green. Each mutant's gate was STOPPED where section 6 (the registered run, about five minutes here) begins, so the reds counted are sections 1 to 5, the small real page included. X1 (the page's turn handle a stub) is red only by the script-text row: the words compare n against n = 1 from the same luminance, so a missing cube changes nothing they read. The records were read off their gates and committed with the code: assertionShape 2948, runtimeGap 7219 files, cliArgs NEWER, orphanSets admits flyCadence. **The gate is over the quick sweep's 3 s budget by far (322 s here)**, so it is a full-sweep gate.
+
+### 27.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flycadence-2c2f60bb-tq1hts` at `2c2f60bbf`; peer "Greener", status ok, exit 0, a 59.4 s job, the gate's own clock 16.3 s, 46 of 46 rows; read ONCE at section 6)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip alone, 3 warm-ups and 60 timed per n. Medians (p90; min to max), ms:
+
+| n | latency | card (the stamps' span) | after (latency - card) | under 1.5 ms | my estimate (latency) |
+|---|---|---|---|---|---|
+| 0 (one empty pass) | 2.90 (3.40; 0.40 to 4.00) | 0.00 | 2.90 (3.40; 0.40 to 4.00) | 33.3 percent | 2.8 |
+| 1 | 3.00 (3.70; 2.40 to 4.40) | 0.37 | 2.64 (3.33; 2.02 to 4.03) | 0 | 3.0 |
+| 2 | 3.00 (3.50; 2.40 to 4.00) | 0.73 | 2.26 (2.77; 1.66 to 3.26) | 0 | 3.0 |
+| 4 | 3.10 (4.00; 2.30 to 4.40) | 1.46 | 1.62 (2.53; 0.84 to 2.95) | 0 | 3.0 |
+| 8 | 4.90 (5.70; 3.30 to 6.00) | 2.83 | 1.99 (2.92; 0.56 to 3.08) | 0 | 3.5 |
+| 16 | 6.80 (7.50; 5.60 to 7.90) | 4.92 | 1.83 (2.57; 0.67 to 2.99) | 0 | 7.5 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **R1** | card at 16 >= 8 x at 1; stamps in order | 80 | 4.92 against 0.37, ratio 13.4; in order in every rep | **HELD** |
+| **R2** | n gathers' words equal one gather's | 90 | the same for n = 1 to 16 | **HELD** |
+| **R3** | latency at n = 1, 2, 4 within 0.5 ms | 60 | 3.00, 3.00, 3.10: a span of 0.10 | **HELD** |
+| **R4** | the empty pass's latency >= 2.0 ms | 50 | 2.90 | **HELD** |
+| **R5** | after at n = 16 between 0 and 3.5 ms | 65 | 1.83 (max 2.99) | **HELD** |
+| **R6** | at n = 1, 5 to 40 percent under 1.5 ms | 45 | 0 percent (min 2.40) | **MISSED** |
+| **R7** | the gate <= 120 s on this machine | 60 | 322.1 s on SwiftShader (27.1); 16.3 s here | **MISSED** |
+
+**Five held, two missed** (the expected count by the registered confidences was 4.5).
+
+**What it says.**
+* **The cadence is real, and it does not move with the work.** While the card's work grows four times (0.37 to 1.46 ms, n = 1 to 4), the page's latency does not move: 3.00, 3.00, 3.10. The wait after the work shrinks to make up the difference (2.64, 2.26, 1.62). That is a deadline the work finishes inside, not a cost the work pays.
+* **Past it, the latency is the work plus a bounded wait:** about 0.6 to 3.1 ms after the card ends (n = 8 and 16, medians 1.99 and 1.83, maxima 3.08 and 2.99). That fits a check about every 3 ms at a phase unrelated to when the work ends. **In one line: a lone trip's latency is about max(3 ms, the card's work + up to 3 ms).**
+* **R6 missed, and it sharpens 26.3's reading:** no lone trip with even one gather pass (0.37 ms on the card) ever came back under 1.5 ms, the fastest in 2.30 to 2.40. Only the EMPTY pass sometimes did (a third of its reps, as fast as 0.40), as did 25.3's 16-byte copy (median 0.60). So the early check that catches a trip exists, but it comes too soon for even a third of a millisecond of compute.
+* **What it means for the fly-eye frame:** its card work (0.45 ms at 256) sits well inside the 3 ms deadline. A lone frame is about 3 ms whatever the shader does; pipelined it was 1.45 to 1.90 (2m). Below that, only overlap or a different way of hearing will reach. Making the shaders faster will not, until a frame's card work passes about 3 ms (sizes much larger than 512, or many more axes).
+
+**Not said:** which Chromium mechanism sets the roughly 3 ms (not read here); whether another browser, OS or card has it; whether a page that keeps the queue busy gets the early check more often.
+
+**R7:** graded on this machine as registered (SwiftShader, 322 s); the rig's own clock was 16.3 s.
+
+**Where the series stands, 2i to 2r.**
+* 2i to 2m took the moving frame from 5.05 to 1.45 ms by pipelining and fewer submits.
+* 2n showed a turning eye can skip the draws and stay exact, but saves only 0.25 ms.
+* 2o, 2q and 2r found why: a lone round trip on this rig is bounded below by a completion cadence of about 3 ms that the card's work does not reach. On the card, the frame is 0.45 ms.
