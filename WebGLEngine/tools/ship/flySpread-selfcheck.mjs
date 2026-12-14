@@ -9,6 +9,10 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 1 --warmup 1 --lone 1
 // --frames 2 with every number masked: the four launches ran in order P, L, P, L and S1 held. The report's first line printed the REGISTERED rounds and steps rather than the run's; fixed before the gate.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 17 one-spot mutants (flySpreadTiming P1-P13, flySpread X1-X4), each gate run stopped where section 5 begins: 16 red by name -- P1 1, P3 1, P4 1, P5 1,
+// P6 6, P7 2, P8 1, P9 2, P10 1, P11 1, P12 1, P13 3, X1 3, X2 1, X3 2, X4 1 -- and ONE GREEN, a finding, fixed and re-run: P2 (the lone cost read off the pipelined medians). The fake handle's lone and pipelined
+// steps cost the same, so the two costs could not differ. A handle whose lone frames cost 10 ms a body more now proves the lone cost is the lone medians'. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -68,6 +72,12 @@ const fakeHandle = ({ ladder = [1, 4], F = 3, msOf = () => 1 } = {}) => {
     const h = fakeHandle({ msOf: (N) => (N === 1 ? 1 : 3) }), r = await SP.runLaunch(h, { rounds: 2, reps: 2, warmup: 1, lone: 1 });
     ok("runLaunch: every N counted, then ROUNDS of the ladder ascending, a pipelined block then the lone steps at each N; no picture drawn", h.log.slice(0, 2).join() === "N1,N4" && h.log.slice(2, 2 + 9).join() === "S1:0,S1:1,C0,S1:2,C1,F2,S1:0,C0,S4:0" && eq(h.log.filter((x) => x[0] === "S").map((x) => x.slice(1, x.indexOf(":"))).filter((x, i, a) => i === 0 || x !== a[i - 1]), ["1", "4", "1", "4"]));
     ok("per N: the pipelined steps pooled (4) and the lone (2), a median per round; THE COST is the top N's median less N 1's, pipelined (2) and lone (2)", r.ladder.every((N) => r.pipe[N].n === 4 && r.alone[N].n === 2 && r.perRound[N].length === 2) && r.cost.pipe === 2 && r.cost.lone === 2 && eq(r.counted, { 1: SP.SPREAD_CLAIM, 4: SP.SPREAD_CLAIM }));
+    // ADDED AFTER THE SWEEP (P2, the lone cost read off the PIPELINED medians, was green: this fake's lone and pipelined steps cost the same, so the two costs could not differ). A handle whose collect of the
+    // frame it has just submitted -- a lone step -- costs 10 ms a body more: lone 1 at 11 ms, lone 4 at 43, pipelined 1 and 3.
+    { const hb = fakeHandle({ msOf: (N) => (N === 1 ? 1 : 3) }); let last = null; const sub = hb.submit, col = hb.collect; let extra = 0;
+      const hl = { ...hb, now: () => hb.now() + extra, async submit(N, k) { last = await sub(N, k); return last; }, async collect(tk) { if (tk === last) extra += 10 * tk.N; return col(tk); } };
+      const rl = await SP.runLaunch(hl, { rounds: 1, reps: 2, warmup: 1, lone: 2 });
+      ok("the lone cost is read off the LONE medians: a handle whose lone frames cost 10 ms a body more reads lone 43 - 11 = 32, pipelined 3 - 1 = 2", rl.cost.lone === 32 && rl.cost.pipe === 2 && rl.alone[4].median === 43 && rl.alone[1].median === 11, JSON.stringify(rl.cost)); }
     const r3 = await SP.runLaunch(fakeHandle({ ladder: [1, 2, 8], msOf: (N) => ({ 1: 1, 2: 5, 8: 2.5 }[N]) }), { rounds: 1, reps: 1, warmup: 0, lone: 1 });
     ok("the cost is read off the TOP rung and N 1, not the dearest rung (ladder 1, 2, 8 at 1, 5, 2.5 ms: 1.5)", r3.cost.pipe === 1.5);
     ok("refusals by name: rounds 0, reps 0, warmup -1, lone 0; a ladder not starting at 1, not rising, or of one rung", await rejectsWith(() => SP.runLaunch(fakeHandle(), { rounds: 0 }), /rounds 0/) && await rejectsWith(() => SP.runLaunch(fakeHandle(), { reps: 0 }), /reps 0/) && await rejectsWith(() => SP.runLaunch(fakeHandle(), { warmup: -1 }), /warmup -1/) && await rejectsWith(() => SP.runLaunch(fakeHandle(), { lone: 0 }), /lone 0/) &&
