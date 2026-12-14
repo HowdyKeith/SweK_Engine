@@ -2780,3 +2780,40 @@ Pipelining hides most of the cadence, fewer submits and one render pass take mos
 * Whether any page of the engine yet draws its fly eye through the atlas. This series measured it; it does not make it the default anywhere.
 
 **Next, if pursued:** 2p, a scene of many objects. With the frame's overhead now within half a millisecond of the card's own work, more objects will show what the card's share becomes.
+
+## 34. STAGE 2p: A SCENE OF MANY OBJECTS -- WHEN THE CARD'S OWN WORK BECOMES THE FRAME (registered 2026-12-14, before any of its code exists)
+
+**Why.** Section 33: the pipelined fly-eye frame (the one-pass atlas, A1) reads 1.00 ms on the rig, p90 1.20, about 0.57 ms of it the card's own work, and the field holds ONE body. A lone frame reads 3.50 ms, most of it the completion cadence. **The question: as the field fills with objects, where does the frame start to grow, how fast, and does the pipelined frame stay steady once the card's work is the larger part of it?**
+
+**What I have seen (said before registering).**
+* Code read: `brain/flyEngineView.mjs` (`FIELD`: ballSubdiv 4, the 15 x 15 tile ground, far 400; `sceneRecords`, `makeScene`), `brain/flyMovingField.mjs` (`motionFlight`, `buildMovingFields`: one record buffer shared by the six scenes, `setScene` refusing other rows), `render/litSphere.mjs` (`sphereMesh`: an icosphere, subdiv 4 is 5120 triangles a body).
+* **One sizing run on SwiftShader, before this section, in a scratch file that is not committed:** the A1 frame submitted and collected alone, size 256, four steps per count, the field holding 1, 64, 512 and 4096 bodies (the moving ball and seeded still balls). Steps after the first, ms: **1 body 248-290; 64 bodies 285-344; 512 bodies 761-864; 4096 bodies 3933-4319.** That run chose the ladder and the run's size below (4096 bodies at 23 steps a round would cost the gate over seven minutes here). No number of the card exists for this stage.
+
+**What is built.**
+* `brain/flyManyTiming.mjs` (pure) on 2w's page. **The field:** motionFlight's six frames, the moving ball as row 0, then N - 1 STILL balls: seeded (a fixed linear congruential generator, seed 12345), centres uniform in x and z over +-110 cm, radius 0.5 to 1.5 cm, resting on the ground (y = r), none within 12 cm of the eye's start (horizontally), so the moving ball 6 cm away stays in view. The same seed gives every N the first N - 1 of one list.
+* **The ladder: N = 1, 16, 128, 1024 bodies** (1 is 2w's field exactly), each a field of its own (`buildMovingFields`, six scenes), all four built before any timing.
+* **The frame:** A1, hearing off -- one `frameViews` of six views into the atlas, the six copies, the batch, the gather.
+* **Alternated:** 3 rounds; in each round every N in order, ascending: a pipelined block (one frame in flight) of 2 warm-ups and 10 timed steps, then 4 LONE steps (submit, collect, timed). Pooled per N: 30 pipelined steps and 12 lone; the median, p90 and max of each.
+* **Counted, untimed:** calls and command buffers of one lone frame at every N.
+* **Correctness, untimed, any device:**
+  * each N's words repeat, word for word, when the same flight frame is drawn twice;
+  * the 1024-body field's words differ from the 1-body field's in every flight frame -- the still balls are seen.
+* `tools/ship/flyMany.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** The card draws about 1.2 cube faces per body (frustum culling), so 1024 bodies is about 6 million triangles a frame. I guess a pascal draws that in 1.5 to 2 ms. **Point estimates on the rig, pipelined medians: N 1: 1.0; 16: 1.0; 128: 1.2; 1024: 2.5 ms. Lone medians: 3.5, 3.5, 3.6, 5.0 ms.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **M1** any device | at every N, one lone frame is 1 call and 2 command buffers | 90 | the frame's submissions grow with the objects |
+| **M2** any device | at every N, a flight frame drawn twice gives the same words | 90 | the many-body frame is not deterministic |
+| **M3** any device | the 1024-body words differ from the 1-body words in every flight frame | 95 | the still balls are not drawn, or not seen |
+| **M4** the rig | pipelined median at N 1 is 0.8 to 1.4 ms | 75 | 2w's frame does not come back on this page |
+| **M5** the rig | pipelined median at N 16 <= N 1's + 0.2 ms | 70 | even a few bodies cost the frame |
+| **M6** the rig | pipelined median at N 1024 >= 1.5 x N 1's | 55 | six million triangles still hide behind the frame's overhead |
+| **M7** the rig | lone median at N 1024 >= lone at N 1 + 1.0 ms | 50 | the completion cadence still swallows the card's work |
+| **M8** the rig | pipelined p90 at N 1024 <= 2 x its median | 50 | a card-bound frame is unsteady |
+| **M9** the gate's cost | at most 180 s on this machine | 50 | |
+
+On SwiftShader M1 to M3 are graded and **M4 to M8 are NOT READ**.
+
+**What a hold would say, and would not.** M5 with M6 would place the knee between 16 and 1024 bodies at subdiv 4. M7 would say a lone frame pays for the card's work once it passes the cadence. **Not said:** a cost per triangle (the culling's share is not separated); LOD (one level, as the field has); occlusion; another browser, OS or card.
