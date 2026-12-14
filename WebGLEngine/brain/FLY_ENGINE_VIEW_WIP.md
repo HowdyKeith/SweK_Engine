@@ -2947,3 +2947,38 @@ The adapter: google swiftshader (SOFTWARE). Size 256, B, F1 and F2 alternated in
 ### 35.2 THE SWEEP
 
 21 one-spot mutants (flyMovingField F1-F5, flyLodTiming L1-L14, flyLod X1-X2), each gate run stopped where section 6 begins: **all 21 red by name**, no green mutant, so no finding. X2 (the page reading the ground fleet's levels instead of the ball's) is red only on the page's text: the ground also comes in two levels summing to F1's, so the small page cannot tell the two apart. The records were read off their gates and committed with the code: assertionShape 2956, runtimeGap 7242 files (performance.now +1: the gate only), cliArgs NEWER and orphanSets admit flyLod. 2p's gate re-run after the change to `buildMovingFields`: 52 of 52.
+
+### 35.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flylod-ddfcebb9-tq1s7w` at `ddfcebb9c`; peer "Greener", status ok, exit 0, a 58.4 s job, the gate's own clock 15.6 s, 42 of 42 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, B, F1 and F2 alternated in 3 rounds of 2 warm-ups, 10 pipelined and 4 lone steps. The device's queue: 1 call and 2 buffers for every way. **Ball instances per level, frame 0:** B [2]; F1 [1059]; F2 [26, 1033]. These are the GPU's own counts, the same as SwiftShader's and the CPU twin's. ms:
+
+| way | pipelined median | p90 | max | min | lone median | lone p90 | round medians (pipelined) |
+|---|---|---|---|---|---|---|---|
+| (B) 1 body | 1.50 | 2.30 | 3.00 | 0.30 | 3.60 | 4.00 | 1.35, 1.65, 1.50 |
+| (F1) 1024, one level | **1.95** | 4.30 | 4.50 | 0.50 | 3.90 | 5.60 | 2.40, 1.95, 2.25 |
+| (F2) 1024, two levels | 2.10 | 3.50 | 4.50 | 0.40 | 3.55 | 5.00 | 2.00, 2.10, 2.20 |
+
+**The picture, the largest cone-average change, F2 against F1 (F1 against B):** 0.00853 (0.318), 0.00856 (0.302), 0.0119 (0.321), 0.00522 (0.322), 0.00997 (0.324), 0.00595 (0.350). F2 repeated in all six frames.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **L1** | 1 call, 2 buffers every way | 90 | exactly | **HELD** |
+| **L2** | F2's instances equal F1's; fine at most a tenth | 85 | 1059 = 26 + 1033 | **HELD** |
+| **L3** | F2 repeats; its change at most a tenth of F1's from B | 75 | 0.005 to 0.012 against 0.30 to 0.35 | **HELD** |
+| L4 | F1's pipelined median 2.6 to 4.6 ms | 70 | **1.95** | **MISSED** |
+| L5 | F2 <= F1 - 1.5 ms | 70 | 2.10 against 1.95 | **MISSED** |
+| L6 | F2 <= B + 0.5 ms | 55 | 2.10 against 1.50 | **MISSED** |
+| **L7** | F2's p90 <= 2 x its median | 55 | 3.50 against 2.10 | **HELD** |
+| **L8** | the gate <= 180 s here | 50 | 128.0 s (35.1); the rig 15.6 s | **HELD** |
+
+5 of 8 held, against 5.5 expected from the percentages. **The three misses are one miss: L4.** The premise of this stage did not come back on the rig.
+
+**What it says.**
+* **34.3's 1024-body cost did not repeat.** 34.3 read the pipelined 1024-body frame at 3.60 ms (round medians 2.55, 3.70, 2.55). Here the same field, the same bodies, the same frame read 1.95 (2.40, 1.95, 2.25), 0.45 ms above one body, not 2.25. Two runs of one rig disagree by 1.65 ms about the very cost this stage set out to cut. I cannot say which is the card's usual state: the pages differ (34 held four fields and ran 1024 straight after 128; 35 holds three and runs F1 after B), and so may the card's clocks. **I took one run's number as the card's work and built a stage on it. The registration should have asked for 34.3's top rung to repeat before it, not beside it.**
+* **With the cost this small, the second level shows no gain pipelined.** F2 read 2.10 against F1's 1.95, inside the rounds' spread (F1 1.95 to 2.40, F2 2.00 to 2.20). Lone, F2 read 3.55 against F1's 3.90 and B's 3.60: the far mesh took the lone frame back to one body's, a third of a millisecond. That is the one place this run shows the triangles.
+* **What the second level costs the picture held on both devices.** A coarse far body changes a cone average by at most about 0.012, against about 0.32 that the bodies themselves make (2 to 4 percent). The GPU's cull split the bodies exactly as the CPU twin and the pure count said. So the option is safe to use; this run just does not show it is needed at 1024 bodies.
+* **F2 was the steadier frame:** p90 3.50 against F1's 4.30. One run, 30 steps; not more than a hint.
+
+**Not said.** What the card's cost of 1024 subdiv-4 bodies really is: two runs give 0.45 and 2.25 ms over one body. Why they disagree. The best threshold or subdivision. Popping. Another browser, OS or card.
+
+**Next, if pursued:** before any further cure, repeat the measurement that matters. Run B and F1 alone (or 34's ladder unchanged) several times on the rig, and read the spread of the 1024-body cost across runs, not within one. Only then is it clear whether there is a cost to take back.
