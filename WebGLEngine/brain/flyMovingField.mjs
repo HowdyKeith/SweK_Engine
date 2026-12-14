@@ -73,17 +73,26 @@ export function sameRows(a, b) {
 /**
  * 2m (register 23): `count` scenes of the field sharing ONE records buffer, so each face can have its own scene (its own cull uniforms and pipelines: a deferred frame of one scene would read another face's
  * uniforms) while setScene still writes the bodies once for all. Returns { scenes, count: rows, setScene(next), recordsNow(), destroy() }; refusals as buildMovingField's, and a count below 1.
+ * 2x (register 35): `coarse: { subdiv, threshold }` gives every fleet TWO levels and the ladder one threshold (gpuDriven's metric r / distance; below it the coarse level draws): the ball and the marker at
+ * FIELD.ballSubdiv ("fine") and coarse.subdiv ("coarse"), the ground tile its one mesh twice, so the ground draws the same at either level. Without it, one level, as before. Refused: a subdiv that is not a whole
+ * number from 0 to FIELD.ballSubdiv - 1, a threshold that is not a positive finite number.
  */
-export function buildMovingFields(device, scene, count) {
+export function buildMovingFields(device, scene, count, { coarse = null } = {}) {
     if (!Number.isInteger(count) || count < 1) throw new Error("flyMovingField.buildMovingFields: count " + count + " -- a whole number, at least 1");
+    if (coarse !== null) {
+        if (!Number.isInteger(coarse.subdiv) || coarse.subdiv < 0 || coarse.subdiv >= V.FIELD.ballSubdiv) throw new Error("flyMovingField.buildMovingFields: coarse subdiv " + coarse.subdiv + " -- a whole number from 0 to " + (V.FIELD.ballSubdiv - 1));
+        if (!(Number.isFinite(coarse.threshold) && coarse.threshold > 0)) throw new Error("flyMovingField.buildMovingFields: coarse threshold " + coarse.threshold + " -- a positive number (r / distance)");
+    }
     const first = V.sceneRecords(scene);
     if (!first.count) throw new Error("flyMovingField.buildMovingFields: a scene with no ground and no body has nothing to draw");
     let now = first.records.slice(), shape = scene;
     const buffer = device.buffer({ data: now, usage: ["storage"] });
     const source = { count: first.count, buffer, cpu: () => now };
-    const mk = (name, mesh) => ({ name, lods: [{ name: "only", mesh }], layout: LAYOUTS.lit, pipeline: litPipelineDesc({ tints: [] }), bind: litBind(V.FIELD.lamp) });
-    const body = (c) => sphereMesh(V.FIELD.ballSubdiv, [c[0] / 255, c[1] / 255, c[2] / 255, 1]);
-    const scenes = Array.from({ length: count }, () => makeGpuDrivenScene(device, { fleets: [mk("ground", V.tileMesh()), mk("ball", body(V.FIELD.ball)), mk("marker", body(V.FIELD.marker))], fleetOf: first.fleetOf, thresholds: [], records: source, headings: first.extras }));
+    const mk = (name, lods) => ({ name, lods, layout: LAYOUTS.lit, pipeline: litPipelineDesc({ tints: [] }), bind: litBind(V.FIELD.lamp) });
+    const sphere = (sub, c) => sphereMesh(sub, [c[0] / 255, c[1] / 255, c[2] / 255, 1]);
+    const body = (c) => (coarse ? [{ name: "fine", mesh: sphere(V.FIELD.ballSubdiv, c) }, { name: "coarse", mesh: sphere(coarse.subdiv, c) }] : [{ name: "only", mesh: sphere(V.FIELD.ballSubdiv, c) }]);
+    const tile = V.tileMesh(), ground = coarse ? [{ name: "fine", mesh: tile }, { name: "coarse", mesh: tile }] : [{ name: "only", mesh: tile }];
+    const scenes = Array.from({ length: count }, () => makeGpuDrivenScene(device, { fleets: [mk("ground", ground), mk("ball", body(V.FIELD.ball)), mk("marker", body(V.FIELD.marker))], fleetOf: first.fleetOf, thresholds: coarse ? [coarse.threshold] : [], records: source, headings: first.extras }));
     return {
         scenes, count: first.count,
         setScene(next) {
