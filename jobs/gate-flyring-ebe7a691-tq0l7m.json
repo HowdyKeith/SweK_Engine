@@ -10,5 +10,6 @@
  "created": "2026-12-14T02:50:10Z",
  "commit": "ebe7a691f6d1c0f0dd453512d71697f854eac0c9",
  "by": "vm",
- "note": "fly eye 2k: register 21 K3-K6 (one, two or three frames in flight; hardware read)"
+ "note": "fly eye 2k: register 21 K3-K6 (one, two or three frames in flight; hardware read)",
+ "sig": "d1f3addcae0f3227d3f7b107c202912a074827bbcc4aebc93c918504cce7565f"
 }
