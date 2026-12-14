@@ -10,6 +10,12 @@
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; needsCapture capture/turn/turn along the turn and capture on every frame of the translating flight; counts V2 2 calls carrying 7, R 1 carrying 1; (R) the same as (V2) in every
 // frame and different from (V2)'s previous frame; the hazard the same at frame 0 and DIFFERING at frames 1 and 2; 33, 31 and 31 answer-key ball axes; each way timed twice. No time and no twin figure.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 18 one-spot mutants (flyMovingField T1-T4, flyTurnTiming O1-O12, flyTurn X1-X2), the whole gate on each: ALL 18 RED BY NAME -- T1 (needsCapture always
+// false) 5, T2 (sameScene ignoring the radius) 2, T3 (half the yaw) 2, T4 (the yaw's sign) 3, O1 ((R) with the luminance prelude) 2, O2 ((R) without the pose) 3, O3 (a capture never held) 2, O4 (the hazard
+// not stale) 2, O5 (runTurn without its capture) 1, O6 (not-late against the frame's own) 3, O7 (timeTurnWay without its capture) 1, O8 (N5 strict) 1, O9 (countWay without the capture) 2, O10 (the twin with
+// pose 0) 1, O11 (the ball key against the key without bodies) 1, O12 (N3 without its frame count) 1, X1 (yaw 0 to the page) 3, X2 (the page flying without turning) 5. O3 and O9 are red through the handle's
+// own refusal ((R) with no cube captured) ending the gate: the guard firing, said so. No green mutant; nothing added after the sweep.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
