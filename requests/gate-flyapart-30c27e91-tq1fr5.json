@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyapart-30c27e91-tq1fr5",
+ "kind": "gate",
+ "gate": "tools/ship/flyApart-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T13:49:53Z",
+ "commit": "30c27e91f77d75120f1392853e1e2f68820b21b7",
+ "by": "vm",
+ "note": "Fly eye 2q (register 26): the lone turn frame taken apart -- seven lone trips and the card's start gap behind an empty pass; Q2-Q7 are the rig's. Read once at section 7."
+}
