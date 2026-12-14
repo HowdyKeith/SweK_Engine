@@ -2917,3 +2917,33 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the ladder 
 On SwiftShader L1 to L3 are graded and **L4 to L7 are NOT READ**.
 
 **What a hold would say, and would not.** L5 with L6 would say a second level makes 1024 bodies nearly free on this card, at a picture cost L3 bounds. **Not said:** the best threshold or subdivision (one of each); popping when a body crosses the threshold (the flight is six frames); occlusion; another browser, OS or card.
+
+### 35.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `427b53c14`, the sweep's log at `c89a92360`, 42 rows, 0 red; the gate's own first run, printed with its `----` lines removed, then read ONCE)
+
+**What I saw before the read, and it was more than counts.** One small page (size 32, a flight of 2, one step of each kind), the times masked. It showed the counts (1/2 for every way; ball instances F1 [1059], F2 [26, 1033]) and ALSO the picture rows at size 32: the largest cone-average change F2 against F1 was 0.144 and 0.0253, against F1 against B 0.419 and 0.357. So at size 32, L3 would miss in frame 0. **Size 32 is not the registered size, and nothing registered was changed after it** (the threshold, the subdivision and L3's tenth are as committed at `9b68f54cf`). The gate's header says the same.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, B, F1 and F2 alternated in 3 rounds of 2 warm-ups, 10 pipelined and 4 lone steps. The device's queue: 1 call and 2 buffers for every way.
+
+**The ball instances per level, frame 0, summed over the six faces:** B [2]; F1 [1059]; F2 [26 fine, 1033 coarse]. The CPU twin of the same cull on the null backend reads the same numbers. ms:
+
+| way | pipelined median | p90 | max | lone median | round medians |
+|---|---|---|---|---|---|
+| (B) 1 body | 250.7 | 276.2 | 298.8 | 247.6 | 241.3, 240.2, 268.6 |
+| (F1) 1024, one level | 1141.4 | 1268.2 | 1543.3 | 1115.1 | 1141.4, 1077.8, 1258.7 |
+| (F2) 1024, two levels | 366.4 | 418.7 | 439.6 | 366.5 | 380.0, 335.4, 370.0 |
+
+**The picture, the largest cone-average change per frame, F2 against F1 (F1 against B):** 0.00988 (0.311), 0.00686 (0.316), 0.0110 (0.321), 0.00575 (0.315), 0.00978 (0.324), 0.0100 (0.358). F2 repeated in all six frames.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **L1** | 1 call, 2 buffers every way | 90 | exactly | **HELD** |
+| **L2** | F2's instances equal F1's; fine at most a tenth | 85 | 1059 = 26 + 1033; 26 is 2.5 percent | **HELD** |
+| **L3** | F2 repeats; its change at most a tenth of F1's from B | 75 | repeats; 0.0058 to 0.0110 against 0.311 to 0.358 (2 to 3.5 percent) | **HELD** |
+| L4-L7 | the rig's | | NOT READ (software) | |
+| **L8** | the gate <= 180 s | 50 | 128.0 s | **HELD** |
+
+**What it says, on software only.** The threshold splits the bodies as computed: 26 fine instances out of 1059, where the pure count gave 22 bodies at r / d >= 0.05 (plus the moving ball, and a few bodies on two faces). The coarse far bodies change what the fly sees by about a hundredth of a cone average at most, while the bodies themselves change it by about a third. **Size 32 was a different matter:** a 32-pixel face puts the far bodies at a pixel or two, where subdiv 2 against subdiv 4 shows (0.144 against 0.419). That is a note for a lower resolution, not a reading of the registered one. On SwiftShader the second level takes the 1024-body frame from 1141 to 366 ms, B's 251 plus 115. The card's share is the rig's to read.
+
+### 35.2 THE SWEEP
+
+21 one-spot mutants (flyMovingField F1-F5, flyLodTiming L1-L14, flyLod X1-X2), each gate run stopped where section 6 begins: **all 21 red by name**, no green mutant, so no finding. X2 (the page reading the ground fleet's levels instead of the ball's) is red only on the page's text: the ground also comes in two levels summing to F1's, so the small page cannot tell the two apart. The records were read off their gates and committed with the code: assertionShape 2956, runtimeGap 7242 files (performance.now +1: the gate only), cliArgs NEWER and orphanSets admit flyLod. 2p's gate re-run after the change to `buildMovingFields`: 52 of 52.
