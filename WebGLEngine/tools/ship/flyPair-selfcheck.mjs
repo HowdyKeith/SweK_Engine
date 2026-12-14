@@ -9,6 +9,12 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 1 --warmup 1 --frames 2
 // --launches 2 with every number masked: both launches ran, every way's levels as in 35 (F1 [1059], F2 [26, 1033]); Z1 read MISSED there because two launches are not the registered eight.
+// The first blind run of this gate read 4 red, every one a fixture of mine: a mean of eight copies of 0.4 (or 0.7, 0.95, 0.5, 1.4) is not exact in binary, so the edge rows stood off their edges. Moved to
+// two equal launches or 0.75; the second blind run read 35 of 35. Its `----` lines, and the first run's, were not read before section 37.1.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 17 one-spot mutants (flyPairTiming Q1-Q14, flyPair X1-X3), each gate run stopped where section 5 begins: 15 red by name -- Q1 2, Q2 2, Q3 1, Q4 3,
+// Q5 3, Q6 4, Q8 1, Q9 1, Q11 1, Q12 2, Q13 1, Q14 1, X1 4, X2 1, X3 2 -- and TWO GREEN, a finding, fixed and re-run: Q7 (Z2 read as lo >= 0) and Q10 (Z5 read as sd <= 0.5). The edge rows stood a hair either
+// side of each edge, never on it. Two exact-edge rows now (an interval of exactly 0 to 0; five gains whose standard deviation is exactly 0.5). Re-run: both red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -105,6 +111,10 @@ const row = (r, id) => PT.forecastRows(r).find((x) => x.id === id);
     const edgeZ2 = (lo) => { const base = [-1, 1, -1, 1, -1, 1, -1, 1], s = PT.interval(base), m = lo + s.t * s.se; return base.map((x) => x + m); };
     ok("Z2 at its edge: an interval whose low end is a hair above zero holds, a hair below misses", row(mkR(edgeZ2(1e-9)), "Z2").held === true && row(mkR(edgeZ2(-1e-9)), "Z2").held === false);
     // (the edge rows use TWO equal launches: their mean is exact, where eight copies of 0.4 do not sum to an exact 3.2 -- the first blind run found that, four rows red, before any read)
+    // ADDED AFTER THE SWEEP (Q7, Z2 read as >= 0, and Q10, Z5 read as <= 0.5, were both green: the edge rows stood a hair either side of each edge and never ON it). Exact edges: two launches of gain 0 give
+    // an interval of exactly 0 to 0; five gains 0.25, 0.25, 0.75, 1.25, 1.25 have mean 0.75 and a standard deviation of exactly 0.5 (all dyadic).
+    ok("Z2 ON its edge: an interval of exactly 0 to 0 misses (the interval must lie ABOVE zero)", PT.interval([0, 0]).lo === 0 && row(mkR([0, 0]), "Z2").held === false);
+    ok("Z5 ON its edge: a standard deviation of exactly 0.5 misses (it must be UNDER 0.5)", PT.interval([0.25, 0.25, 0.75, 1.25, 1.25]).sd === 0.5 && row(mkR([0.25, 0.25, 0.75, 1.25, 1.25]), "Z5").held === false);
     ok("Z3 at its edge: a mean gain of exactly 0.4 holds, a double below misses", row(mkR([0.4, 0.4]), "Z3").held === true && row(mkR([0.4, 0.4].map(nextDown)), "Z3").held === false);
     ok("Z4 at its edge: mean gain 0.95 with mean cost 0.75 holds (exactly +0.2), a gain a double above misses", row(mkR([0.95, 0.95], [0.75, 0.75]), "Z4").held === true && row(mkR([0.95, 0.95].map(nextUp), [0.75, 0.75]), "Z4").held === false);
     const sdOf = (sd) => [-1, 1, -1, 1, -1, 1, -1, 1].map((x) => 0.6 + x * sd * Math.sqrt(7 / 8));
