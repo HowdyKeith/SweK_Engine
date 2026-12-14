@@ -3222,6 +3222,14 @@ The misses are the ones built on a single run's number (2x's L4 to L6) and the o
 
 **Next, if pursued:** the card's state. Read what the launches that run cheaply have in common -- e.g. a long warm-up before timing, or the order of launches in a job -- before any further comparison at this size.
 
+### 38.1 A CORRECTION TO 37.3 AND 38, FOUND WHILE DRAWING THE SUMMARY PAGE (2026-12-14; no new measurement)
+
+37.3 said that "the three launches whose F1 cost little (0.25 to 1.20) gave little gain, and the five whose F1 cost 0.90 to 1.95 gave 0.85 to 1.70", and 38 that "the gain moves with the cost". **Those two ranges overlap, and the scatter of 37.3's eight launches shows why the sentence is too strong:**
+* Launch 2 cost **1.20 ms and gave back 0.00**: its two-level frame ran as slowly as its one-level frame (2.40 both).
+* Launch 4 cost less, **0.90 ms, and gave back 0.85**.
+
+The gain follows the cost only loosely. Where the bodies cost little, little came back (launches 6 and 7: costs 0.25 and 0.80, gains 0.10 and 0.25). But a launch can also give nothing back at a middling cost. **Section 38's other findings stand**; its bullet "the gain moves with the cost" should read "the gain mostly follows the cost, with exceptions (37.3's launch 2)". The summary page says it that way.
+
 ## 39. STAGE 3a: THE CARD'S STATE -- IS THE LAUNCH-TO-LAUNCH DRIFT ON THE CARD, AND DOES THE CARD RUN SLOWER IN THE DEAR LAUNCHES? (registered 2026-12-14, before any of its code exists)
 
 **Why.** Section 38's largest unknown: the 1024-body cost moves from launch to launch by about its own size (36.3: 0.60 to 1.65 ms; 37.3: 0.25 to 1.95). The second level's gain moves with it (37.3: 0.00 to 1.70). Every one of those numbers is a wall clock in the page. **The questions: (1) is the drift in the card's own work, or between the page and the card; (2) if it is the card's, is it the card's speed -- does the same FIXED work take longer in the launches where the bodies cost more?**
