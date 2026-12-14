@@ -11,6 +11,18 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; calls 7, 2, 1 carrying 7, 7, 7 command buffers; V2 and V1 the same as V7 in every frame; the hazard (one scene for all faces) DIFFERING in all three frames; each way timed twice.
+//
+// THE ENGINE'S GATES (before the sweep): all 167 gates that import gfx/device.js, render/gpuDriven.mjs, flyPageGather or flyMovingField were run, three at a time. Four were red. backendParity (3 rows),
+// deviceReach (2) and harnessLiveness (1) are red WITH THE SAME ROWS at c795aed01, before any 2m code: the fly-eye WGSL kernels of earlier rounds on this branch, not this edit. deviceUnused (1 row, a late
+// bind-group refusal) was red ONCE under the three-way load and is green alone, twice at HEAD and twice at c795aed01: load-dependent, said so, not this edit.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 20 one-spot mutants (gfx/device.js D1-D3, gpuDriven G1-G2, flyPageGather P1-P3, flyMovingField F1-F2, flyOneSubmitTiming O1-O8, flyOneSubmit X1-X2), the whole
+// gate on each, every red counted (48 rows): 16 red by name -- D1 2, D2 4, G1 3, G2 1, P1 2, P2 2, P3 1, F2 1, O1 2, O2 3, O3 4, O4 2, O6 1, O7 1, X1 2, X2 1 -- and FOUR GREEN, each a finding, fixed and re-run:
+//   - D3 (gfx/device.js letting defer through with a read): the device's WebGPU side runs only in a page and no page asked. A probe page now checks the refusals and what a deferred frame does. Re-run: 1 red.
+//   - F1 (the six scenes each given a COPY of the records, not the shared buffer): the ball never moved and nothing saw it. The measurement now draws frame 0 with the last frame's bodies and the small page
+//     asserts it differs ("the ball moves"). Re-run: 1 red.
+//   - O5 (the command-buffer count fixed at 7) and O8 (the correctness compared against V2, not V7): every fake way agreed. Rows with a way that differs now. Re-run: 1 red each.
+// Rows 48 -> 53. The timing module gained rawWithLastBall and ballMoves AFTER the sweep and BEFORE the registered read.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -121,6 +133,9 @@ sec("3. THE THREE WAYS AND THE HAZARD PROBE, on scripted pieces");
     log.length = 0; await h.submitWay("V1one", 0);
     ok("the hazard probe V1one: V1 with SCENE 0 drawing all six faces (each into its own target), deferred into the gather's one submit", log.filter((e) => e[0] === "draw").every((e, f) => e[1] === 0 && e[2] === targets[f] && e[4] === f) && eq(log.find((e) => e[0] === "submit")[2], ["cb0", "cb0", "cb0", "cb0", "cb0", "cb0"]));
     ok("countWay: calls and command buffers across one frame: V7 7 and 7, V2 2 and 7, V1 1 and 7", eq(await h.countWay("V7"), { calls: 7, cbs: 7 }) && eq(await h.countWay("V2"), { calls: 2, cbs: 7 }) && eq(await h.countWay("V1"), { calls: 1, cbs: 7 }));
+    // ADDED AFTER THE SWEEP (O5: a count of command buffers fixed at 7 was green: every way carries 7). A gather whose submit carries two extra buffers must count as 9.
+    { const g2 = { ...gather, async submit(o) { if (o.prelude) o.prelude("ENC"); calls++; cbs += 3 + (o.before ? o.before.length : 0); return { serial: serial++ }; } }; const h2 = OT.makeOneHandle({ ...env, gather: g2 });
+      ok("countWay reads the command buffers the counter saw, not a constant: a gather submit carrying two extra makes V7 7 calls and 9 buffers", eq(await h2.countWay("V7"), { calls: 7, cbs: 9 })); }
     ok("an unknown way is refused by name", await rejectsWith(() => h.submitWay("V3", 0), /way V3 -- one of V7, V2, V1/));
 }
 
@@ -130,13 +145,18 @@ const fakeHandle = ({ F = 3, wordsOf = (w, k) => Float32Array.from([k, w === "V1
     let t = 0, s = 0; const log = [];
     return { log, F, n: 2, ring: 2, now: () => t++,
         async submitWay(w, k) { log.push(w + ":" + k); return { s: s++, w, k }; }, async collectOne(tk) { log.push("C" + tk.k); return wordsOf(tk.w, tk.k); },
-        async rawWay(w, k) { log.push("R" + w + k); return wordsOf(w, k); }, async countWay(w) { log.push("N" + w); return counts[w]; }, async flush(tk) { log.push("F" + (tk ? tk.k : "-")); return tk ? wordsOf(tk.w, tk.k) : null; } };
+        async rawWay(w, k) { log.push("R" + w + k); return wordsOf(w, k); }, async countWay(w) { log.push("N" + w); return counts[w]; }, async flush(tk) { log.push("F" + (tk ? tk.k : "-")); return tk ? wordsOf(tk.w, tk.k) : null; },
+        async rawWithLastBall() { log.push("BALL"); return wordsOf("V7", F - 1); } };
 };
 {
     const h = fakeHandle(), s = await OT.timeWay(h, "V1", { reps: 3, warmup: 1 });
     ok("timeWay: submit frame i mod F, then collect the one before; the last flushed after the loop; each step 1 ms", eq(h.log, ["V1:0", "V1:1", "C0", "V1:2", "C1", "V1:0", "C2", "F0"]) && s.n === 3 && s.median === 1);
     const hr = fakeHandle(), r = await OT.runOneSubmit(hr, { size: 64, reps: 1, warmup: 1 });
-    ok("runOneSubmit: counted (V7, V2, V1), then the flight each way, then the hazard probe, then each way timed, in that order", hr.log.slice(0, 15).join() === "NV7,NV2,NV1,RV70,RV71,RV72,RV20,RV21,RV22,RV10,RV11,RV12,RV1one0,RV1one1,RV1one2" && r.timing.map((x) => x.way).join() === "V7,V2,V1" && r.size === 64);
+    ok("runOneSubmit: counted (V7, V2, V1), then the flight each way, then the hazard probe, then the ball check, then each way timed, in that order", hr.log.slice(0, 16).join() === "NV7,NV2,NV1,RV70,RV71,RV72,RV20,RV21,RV22,RV10,RV11,RV12,RV1one0,RV1one1,RV1one2,BALL" && r.timing.map((x) => x.way).join() === "V7,V2,V1" && r.size === 64);
+    ok("the ball check (added after the sweep, F1): frame 0 with the last frame's bodies against frame 0 -- different here (the fake's words follow the frame)", r.ballMoves === true && (await OT.runOneSubmit(fakeHandle({ wordsOf: () => Float32Array.from([1]) }), { reps: 1, warmup: 1 })).ballMoves === false && (await OT.runOneSubmit(fakeHandle({ F: 1 }), { reps: 1, warmup: 1 })).ballMoves === null);
+    // ADDED AFTER THE SWEEP (O8: the comparison made against V2 instead of V7 was green: every fake way agreed). Here V2 differs at frame 1 and V1 does not.
+    const r3 = await OT.runOneSubmit(fakeHandle({ wordsOf: (w, k) => Float32Array.from([k, w === "V2" && k === 1 ? 0.1 : 0.5]) }), { reps: 1, warmup: 1 });
+    ok("the correctness compares each way against V7: a V2 that differs from V7 at frame 1 reads as different there, and V1 (which matches V7) reads as the same everywhere", eq(r3.correctness, [{ way: "V2", frames: [true, false, true] }, { way: "V1", frames: [true, true, true] }]));
     ok("the correctness (V2 and V1 against V7, all the same here) and the hazard (V1one against V7: different in every frame here)", eq(r.correctness, [{ way: "V2", frames: [true, true, true] }, { way: "V1", frames: [true, true, true] }]) && eq(r.hazard, [true, true, true]));
     const r2 = await OT.runOneSubmit(fakeHandle({ wordsOf: (w, k) => Float32Array.from([k, w === "V1" && k === 2 ? 0.1 : 0.5]) }), { reps: 1, warmup: 1 });
     ok("a way that differs in one frame reads as different there only; a hazard probe that matches V7 reads as not different", eq(r2.correctness[1], { way: "V1", frames: [true, true, false] }) && eq(r2.hazard, [false, false, false]));
@@ -182,9 +202,29 @@ const browserWhy = H.webgpuSkipReason();
             ok("and with six scenes V2 and V1 give V7's words in every frame", jc.correctness.every((c) => c.frames.length === 3 && c.frames.every(Boolean)));
             ok("THE HAZARD IS REAL: with ONE scene for all six deferred faces the frame differs from V7 in every frame (which is what makes the row above a test of the six scenes)", jc.hazard.length === 3 && jc.hazard.every(Boolean));
             ok("every way was timed twice (finite), no page error", jc.timing.every((t) => t.n === 2 && Number.isFinite(t.median)) && jc.pageErrors.length === 0);
+            ok("THE BALL MOVES (added after the sweep, F1): frame 0 drawn with the last frame's bodies differs from frame 0 -- the six scenes read the one records buffer setScene writes", jc.ballMoves === true);
         }
     }
 }
+
+    // ADDED AFTER THE SWEEP (D3: gfx/device.js letting `defer` through with a read was green: its WebGPU side runs only in a page, and no page asked). A page of its own: the refusals, and what a deferred frame does.
+    if (!browserWhy) try {
+        const pr = await H.runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: {}, script: `async () => {
+            const { requestDevice } = await import("/gfx/device.js");
+            const cv = document.createElement("canvas"); cv.width = 8; cv.height = 8;
+            const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+            const q = dev.gpu.queue, real = q.submit.bind(q); let calls = 0; q.submit = (x) => { calls++; return real(x); };
+            const t = dev.texture({ render: true, width: 8, height: 8 }), out = {};
+            const msg = (f) => { try { f(); return "no error"; } catch (e) { return String(e.message); } };
+            out.read = msg(() => dev.frame(({ pass }) => pass.clear([0, 0, 0, 1]), { target: t, defer: [], read: true }));
+            out.notArray = msg(() => dev.frame(({ pass }) => pass.clear([0, 0, 0, 1]), { target: t, defer: "x" }));
+            const list = [], c0 = calls; dev.frame(({ pass }) => pass.clear([0, 0, 0, 1]), { target: t, defer: list }); out.deferredCalls = calls - c0; out.pushed = list.length;
+            const c1 = calls; q.submit(list); out.submittedCalls = calls - c1;
+            const c2 = calls; dev.frame(({ pass }) => pass.clear([0, 0, 0, 1]), { target: t }); out.plainCalls = calls - c2;
+            dev.destroy(); return out; }` });
+        const o = pr.result || {};
+        ok("in a page, gfx/device.js's frame({ defer }): refused with read and with a non-array, by name; a deferred frame pushes ONE command buffer and submits nothing; submitting the list is one call; a plain frame still submits once", pr.ok && /frame\(\{ defer \}\) is refused with read/.test(o.read || "") && /takes an array the command buffer is pushed onto/.test(o.notArray || "") && o.deferredCalls === 0 && o.pushed === 1 && o.submittedCalls === 1 && o.plainCalls === 1, JSON.stringify(o).slice(0, 300));
+    } catch (e) { ok("the defer probe page ran", false, String(e && e.message).slice(0, 200)); }
 
 // ============================================================================================================================================
 sec("7. THE REGISTERED EXPERIMENT (size 256, 7, 2 and 1 submit calls a frame, one frame in flight; the engine's own device), printed");

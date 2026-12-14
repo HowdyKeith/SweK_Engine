@@ -52,6 +52,8 @@ export function makeOneHandle(env) {
         /** { calls, cbs } one unpipelined frame (k) made way w costs, by the device's counter. */
         async countWay(w, k = 0) { const a = counts(); const t = await pick(w)(k); const b = counts(); await gather.collect(t); return { calls: b.calls - a.calls, cbs: b.cbs - a.cbs }; },
         async flush(ticket) { return ticket ? gather.collect(ticket) : null; },
+        /** ADDED AFTER THE SWEEP (F1: six scenes NOT sharing the records buffer left the ball still, and nothing saw it). Frame 0 made way V7 but with the LAST frame's bodies written: its raw words. */
+        async rawWithLastBall() { const v = flight[0]; fields.setScene(flight[F - 1].scene); draws(v, null); gather.setPose(v.P); return gather.collect(await gather.submit({ prelude })); },
     };
 }
 
@@ -79,8 +81,10 @@ export async function runOneSubmit(h, { size = ONE_REGISTERED.size, reps = ONE_R
     const correctness = ["V2", "V1"].map((w) => ({ way: w, frames: words[w].map((x, k) => same(x, words.V7[k])) }));
     // the hazard of register 23, made on purpose: one scene for all six deferred faces. Printed and not graded; the gate's small page asserts it differs, which is what makes M1 a test of the six scenes.
     const hazard = []; for (let k = 0; k < h.F; k++) hazard.push(!same(Float32Array.from(await h.rawWay("V1one", k)), words.V7[k]));
+    // the ball moves: frame 0 with the last frame's bodies differs from frame 0 (needs a flight of more than one frame whose ball moves; printed, and the gate's small page asserts it)
+    const ballMoves = h.F > 1 ? !same(Float32Array.from(await h.rawWithLastBall()), words.V7[0]) : null;
     const timing = []; for (const w of WAYS) timing.push({ way: w, ...(await timeWay(h, w, { reps, warmup })) });
-    return { size, ring: h.ring, n: h.n, frames: h.F, reps, warmup, counted, correctness, hazard, timing };
+    return { size, ring: h.ring, n: h.n, frames: h.F, reps, warmup, counted, correctness, hazard, ballMoves, timing };
 }
 
 // ---- the forecasts of register 23 ---------------------------------------------------------------------------------------------------------------------------------
@@ -108,6 +112,7 @@ export function formatReport(r) {
     L.push(`  ----  counted in one unpipelined frame: ` + WAYS.map((w) => `${w} ${r.counted[w].calls} submit calls carrying ${r.counted[w].cbs} command buffers`).join("; "));
     for (const t of r.timing) L.push(`  ----  (${t.way}) ${CLAIMED[t.way].calls} SUBMIT CALL${CLAIMED[t.way].calls > 1 ? "S" : ""} A FRAME: median ${f(t.median)}, 90th percentile ${f(t.p90)} (min ${f(t.min)}, max ${f(t.max)}) ms`);
     for (const c of r.correctness) L.push(`  ----  correctness, ${c.way} against V7: ` + c.frames.map((x, k) => `frame ${k} ${x ? "the same" : "DIFFERS"}`).join("; "));
+    if (r.ballMoves !== undefined) L.push(`  ----  the ball moves (frame 0 drawn with the last frame's bodies, against frame 0): ${r.ballMoves === null ? "not checked (one frame)" : r.ballMoves ? "it differs" : "THE SAME: THE SCENES DO NOT READ THE RECORDS"}`);
     if (r.hazard) L.push(`  ----  the hazard, made on purpose (V1 with ONE scene for all six faces, not graded): ` + r.hazard.map((d, k) => `frame ${k} ${d ? "DIFFERS from V7" : "the same as V7"}`).join("; "));
     for (const x of forecastRows(r)) L.push(`  ----  FORECAST ${x.id}: ${x.held === null ? "NOT READ" : x.held ? "HELD" : "MISSED"} -- ${x.text}   ${x.detail}`);
     return L;
