@@ -1568,3 +1568,29 @@ The adapter: google swiftshader (SOFTWARE). Size 256, a ring of 2, 20 timed fram
 ### 20.2 THE SWEEP (before the read)
 
 20 one-spot mutants, the whole gate on each: 17 red by name at first. **R1 (submit awaiting its own map) was GREEN** -- it would undo the pipelining while every row passed; a row now reads the staging buffer's `mapState` as submit returns. **R3 (a slot reused) ended the gate in an unhandled rejection**; unhandled rejections are now a named red row. **P3 (the draws' and the luminance passes' times swapped) was GREEN**, because the fake clock moved alike for both; a row now costs a draw 10 and a luminance pass 1. Re-run: R1 1 red, R3 3 red with no crash, P3 1 red. 68 rows became 70. The modules did not change after the sweep; only the gate did.
+
+### 20.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flypipeline-62ac9bdd-tq0k05` at `62ac9bdd1`; peer "Greener", status ok, exit 0, a 56.1 s job, the gate's own clock 8.0 s, 70 of 70 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, a ring of 2, 20 timed frames and 3 warm-ups each loop. Medians, ms: **(M) 5.80 (min 4.90, max 7.50); (I) W 0.00, D 0.40, L 0.00, G 0.00, R 4.50, U 0.05, total 5.10; (P) 2.50 (min 0.80, max 5.50).** Every flight frame collected exactly one step later, its own words, never the next frame's.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **J1** | pipelined = unpipelined, word for word | 90 | all six the same | **HELD** |
+| **J2** | one frame late, exactly | 90 | at k+1 every time, never the next frame's | **HELD** |
+| **J3** | (P) <= 0.6 x (M) | 70 | 2.50 against 5.80, ratio 0.431 | **HELD** |
+| **J4** | (P) <= 3 ms | 60 | 2.50 | **HELD** |
+| **J5** | the wait R is at least half of (I) | 65 | 4.50 of 5.10, share 0.882 | **HELD** |
+| **J6** | the six draws' encode and submit D >= 1.0 ms | 55 | 0.40 | **MISSED** |
+| **J7** | (I) within 15 percent of (M) | 75 | 5.10 against 5.80, ratio 0.879 | **HELD** |
+| **J8** | the gate <= 120 s | 60 | 17.0 s on SwiftShader (20.1); 8.0 s here | **HELD** |
+
+**Seven held, one missed** (the expected count by the registered confidences was 5.65). My point estimates against the reads: D 1.2 against 0.40, L 0.3 against 0.00, R 2.8 against 4.50, total 4.8 against 5.10, (P) 2.2 against 2.50. **I had the frame's cost in the wrong place: I put a quarter of it in encoding, and encoding is under a tenth.**
+
+**What it says.**
+* **The frame's other 4.5 ms is the wait for the read-back.** Of the itemized frame's 5.10 ms, 4.50 is waiting for the answer to come back (R, 88 percent); everything the CPU does -- the scene write, all thirteen encodes and submits, the pose, the unpack -- is about half a millisecond, the six draws 0.40 of it. The card's own work is 0.57 (19.3). So about 4 ms of every frame is the round trip itself: the queue, the map, the browser's GPU process. 19.3's reading ("the next millisecond is in how the frame is submitted and waited on") was half right: it is the WAIT, not the submits.
+* **Pipelining the read-back takes the frame from 5.80 to 2.50 ms, 0.43 of it,** with the answer exactly right and exactly one frame late (J1, J2). The fly-eye frame now leaves about 85 percent of a 60 Hz frame free.
+* **J6 missed: the draws are cheap to encode** (0.40 ms for six cull-and-draw frames through gpuDriven and gfx/device.js). Merging the frame into one command buffer -- the change 20 deferred -- would save little of what the CPU spends; the wait is where the time was, and pipelining took most of it.
+
+**Cautions, said plainly.** (1) The page's clock is coarse: W, L and G read 0.00 and U 0.05 in the median, so the browser's `performance.now()` here moves in steps of roughly 0.05 to 0.1 ms; the small parts are "under about 0.1 ms each", and only D and R are well above the step. (2) (P)'s spread is wide (0.80 to 5.50 ms): a step whose previous answer is already mapped costs well under a millisecond, and one that still has to wait costs nearly a whole round trip; the median is 2.50 and I have not read the distribution further. (3) (M) here is 5.80 against 19.3's 5.05 for the same frame in another harness and another run; the 15 percent between two runs is in line with 17.3's note that medians move run to run.
+
+**Not said:** whether a ring of 3 hides more (the round trip, 4.5 ms, is longer than the pipelined frame, 2.5, so the answer may sometimes be two frames old by the time it is free: untested); one command buffer for the frame; other sizes; a display's vsync; webgl2; a real fly eye's axes.
