@@ -1,0 +1,78 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 32's configuration: size 256, 5 rounds of 3 warm-up and 20 timed steps a way, 2m's moving flight of 6 and a ring of 2
+  PASS  register 32's thresholds: the tail above 2.0 ms; V2 at most 5 percent (W3); A1 at least 2 x V2 and 5 percent (W4); the ways V2, A6, A1, A0 claiming 2/7, 1/7, 1/2, 1/2
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  tailArgs: the registered rounds, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 2m's six scenes, the atlas, the engine's frameViews, the device's own counter, the tail handle and its alternated run, everything destroyed; no hearing
+  PASS  TAIL_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. frameViews' `clear: null` (the null backend)   (the section before took 0.0 s)
+  PASS  clear: null LOADS (the pass begins with begin(), no clear); the default still clears (opaque black)
+  PASS  with clear: null the viewport is still set after the pass begins, and the draws follow it
+
+3. THE FOUR WAYS, on scripted pieces   (the section before took 0.0 s)
+  PASS  makeTailHandle refuses: an empty flight, not six targets, not six scenes, an atlas not 6S x S, a gather without ring >= 2, no frameViews, no counter
+  PASS  (V2): six draws into the six targets, deferred, submitted in their own call; the gather's submit with the batch, nothing before, no copy
+  PASS  (A6): SIX frameViews of ONE view each (face f, viewport [f S, 0, S, S]) into the atlas, deferred; the FIRST clears to the background, the next five LOAD (clear null)
+  PASS  (A6): the gather's ONE submit carries the six atlas frames before its own; its prelude: six copies (the atlas at f S into target f) THEN the batch
+  PASS  (A1): ONE frameViews of the six views into the atlas, cleared to the background; the gather's submit carries it before its own; six copies then the batch
+  PASS  (A0): A1 WITHOUT the copies -- one frameViews of six views, its frame before the gather's, the batch alone in the prelude
+  PASS  countWay reads the counter: V2 2/7, A6 1/7, A1 1/2, A0 1/2 -- what TAIL_CLAIMS says
+  PASS  countWay reads the device's counter, not TAIL_CLAIMS: a gather submit carrying two extra buffers makes A1 count 1 call and 4 buffers
+  PASS  an unknown way, and a frame outside the flight, are refused by name
+
+4. tailStats, pipeBlock and the alternated rounds, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  tailStats: median 1, p90 2 (the 9th of 10), p99 2.5, min 1, max 2.5; the tail share counts steps STRICTLY above 2.0 ms (one of ten: 2.0 is not in it)
+  PASS  tailStats: an even count's median is the mean of the middle two; no steps refused by name
+  PASS  pipeBlock: submit frame i mod F, collect the one before; the warm-up dropped; the last flushed
+  PASS  runTail: each way counted; A6's words then A1's per frame; then ROUNDS that alternate the ways V2, A6, A1, A0, V2, A6, A1, A0 (two rounds here)
+  PASS  per way: the rounds' timed steps POOLED (2 rounds x 2 = 4), their tail share (A6 at 2.5 ms and A1 at 3: all above 2.0; V2 and A0 none); a median per round
+  PASS  sameA6A1 per frame; one frame of A6 differing reads as different there only
+  PASS  refusals by name: rounds 0, reps 0, warmup -1
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows W1 to W6, graded on this hardware fixture; on software (or no flag) W3 to W6 NOT READ
+  PASS  W1: all the same holds; one frame differing misses; none misses
+  PASS  W2: the four claims hold; any one count off misses; a way not counted misses
+  PASS  W3 at its edge: V2's tail share 5 percent holds, a double above misses
+  PASS  W4 at its edges: A1 exactly 2 x V2 and at least 5 percent holds; a double below 2 x misses; 2 x V2 but under 5 percent misses
+  PASS  W5 at its edge: A0 a double below A1 holds, equal misses
+  PASS  W6 at its edge: A6 equal to A1 holds, a double below misses
+  PASS  the report: `----` lines; the adapter and the rounds; the counts; the four ways with median, p90, p99, max, the tail share and the round medians; the words; the six forecasts last
+
+6. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one TAIL_JSON line, writes --out as the same object; the page gets the options, rounds, advance, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the TAIL_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the TAIL_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a TAIL_JSON line, no page error
+  PASS  in that page THE DEVICE'S OWN QUEUE counted V2 2/7, A6 1/7, A1 1/2, A0 1/2   {"V2":{"calls":2,"cbs":7},"A6":{"calls":1,"cbs":7},"A1":{"calls":1,"cbs":2},"A0":{"calls":1,"cbs":2}}
+  PASS  in that page A6 -- six passes into the atlas, the first clearing and the next five loading -- gives A1's words in all three frames
+  PASS  five rounds ran; every way pooled 10 steps (5 x 2), every median finite
+
+7. THE REGISTERED EXPERIMENT (size 256; V2, A6, A1, A0 pipelined, alternated in 5 rounds; the engine's own device), printed   (the section before took 11.5 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, 5 rounds, each way 100 pooled timed steps, the words compared in all 6 frames
+  PASS  every summary finite, min <= median <= p90 <= p99 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 32 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; four ways pipelined one frame in flight, ALTERNATED in 5 rounds of 3 warm-up and 20 timed steps each
+  ----  counted for one lone frame: V2 2/7; A6 1/7; A1 1/2; A0 1/2
+  ----  (V2) six passes, six targets: median 1.20, p90 1.90, p99 7.40, max 9.30 (min 0.30) ms; above 2 ms in 6.0 percent of 100; round medians 1.45, 1.20, 1.20, 1.20, 1.20
+  ----  (A6) six passes, the atlas, copies: median 1.30, p90 1.60, p99 7.00, max 7.40 (min 0.40) ms; above 2 ms in 5.0 percent of 100; round medians 1.40, 1.40, 1.30, 1.30, 1.30
+  ----  (A1) one pass, the atlas, copies: median 1.00, p90 1.20, p99 3.80, max 7.30 (min 0.20) ms; above 2 ms in 2.0 percent of 100; round medians 1.10, 1.10, 1.00, 1.00, 1.00
+  ----  (A0) one pass, the atlas, NO copies (timing only): median 0.90, p90 1.10, p99 1.50, max 7.20 (min 0.30) ms; above 2 ms in 1.0 percent of 100; round medians 1.00, 0.90, 1.00, 0.90, 0.90
+  ----  A6 against A1, word for word: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  FORECAST W1: HELD -- A6's words equal A1's in every flight frame, word for word   frame 0 same, frame 1 same, frame 2 same, frame 3 same, frame 4 same, frame 5 same
+  ----  FORECAST W2: HELD -- one lone frame counted: V2 2/7, A6 1/7, A1 1/2, A0 1/2 calls and command buffers   V2 2/7; A6 1/7; A1 1/2; A0 1/2
+  ----  FORECAST W3: MISSED -- V2's tail share (steps above 2 ms) <= 5 percent   6.0 percent
+  ----  FORECAST W4: MISSED -- A1's tail share >= 2 x V2's and at least 5 percent   2.0 percent against 6.0 percent
+  ----  FORECAST W5: HELD -- A0's tail share < A1's   1.0 percent against 2.0 percent
+  ----  FORECAST W6: HELD -- A6's tail share >= A1's   5.0 percent against 2.0 percent
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.5 s)
+  ----  forecast W7: HELD -- this gate ran in 14.2 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  W7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 32 of brain/FLY_ENGINE_VIEW_WIP.md, committed at b947f3000 -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+45/45 checks pass

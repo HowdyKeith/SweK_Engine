@@ -1,0 +1,13 @@
+{
+ "id": "gate-flytail-55a66720-tq1pgw",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 56.318,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T17:23:16.319Z",
+ "note": ""
+}
