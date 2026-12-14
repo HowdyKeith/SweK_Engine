@@ -3127,3 +3127,46 @@ The adapter: google swiftshader (SOFTWARE). Size 256, eight launches, each a fre
 ### 37.2 THE SWEEP
 
 17 one-spot mutants (flyPairTiming Q1-Q14, flyPair X1-X3), each gate run stopped where section 5 begins. **15 red by name, and two green: a finding, fixed and re-run red.** Q7 read Z2 as `lo >= 0` and Q10 read Z5 as `sd <= 0.5`. My edge rows stood a hair either side of each edge and never on it. Two exact-edge rows now: an interval of exactly 0 to 0, and five gains (0.25, 0.25, 0.75, 1.25, 1.25) whose standard deviation is exactly 0.5. The records were read off their gates and committed with the code: assertionShape 2958, runtimeGap 7248 files, cliArgs NEWER and orphanSets admit flyPair.
+
+### 37.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flypair-e5680def-tq1wjy` at `e5680defc`; peer "Greener", status ok, exit 0, a 73.5 s job, the gate's own clock 29.8 s, 37 of 37 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight launches. Size 256, each launch a fresh page: 2 rounds (B, then F1 and F2 swapped), 2 warm-ups and 10 pipelined steps a block. Every launch, every way: 1 call and 2 buffers. F2's levels [26, 1033] in all eight. ms:
+
+| launch | B | F1 | F2 | **gain F1 - F2** | cost F1 - B | round medians F1 | round medians F2 |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.30 | 2.95 | 1.30 | **1.65** | 1.65 | 2.95, 2.40 | 1.35, 1.30 |
+| 2 | 1.20 | 2.40 | 2.40 | **0.00** | 1.20 | 2.40, 2.50 | 2.25, 2.40 |
+| 3 | 1.20 | 2.80 | 1.50 | **1.30** | 1.60 | 2.50, 2.95 | 1.50, 1.55 |
+| 4 | 1.65 | 2.55 | 1.70 | **0.85** | 0.90 | 2.55, 2.10 | 1.70, 2.05 |
+| 5 | 1.15 | 3.10 | 1.40 | **1.70** | 1.95 | 3.35, 1.75 | 2.15, 1.30 |
+| 6 | 1.85 | 2.10 | 2.00 | **0.10** | 0.25 | 2.10, 2.35 | 2.00, 1.40 |
+| 7 | 1.20 | 2.00 | 1.75 | **0.25** | 0.80 | 2.55, 1.75 | 1.75, 2.00 |
+| 8 | 1.30 | 3.00 | 1.60 | **1.40** | 1.70 | 3.00, 2.75 | 1.50, 2.00 |
+
+* **The gain:** mean **0.91 ms**, sd 0.71, se 0.25, 95 percent **0.32 to 1.50**.
+* **The cost:** mean 1.26, sd 0.57, 95 percent 0.78 to 1.74.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **Z1** | eight launches, 1/2, F2's split as 35's | 90 | all eight | **HELD** |
+| **Z2** | the gain's 95 percent interval above zero | 55 | 0.32 to 1.50 | **HELD** |
+| **Z3** | the mean gain at least 0.4 ms | 45 | 0.91 | **HELD** |
+| **Z4** | the mean gain at most the mean cost + 0.2 | 85 | 0.91 against 1.26 | **HELD** |
+| Z5 | the gain's sd under 0.5 ms | 50 | 0.71 | **MISSED** |
+| **Z6** | the mean cost 0.5 to 1.4 ms | 65 | 1.26 (0.78 to 1.74) | **HELD** |
+| **Z7** | the gate <= 480 s here | 50 | 356.5 s (37.1); the rig 29.8 s | **HELD** |
+
+6 of 7 held, against 4.4 expected from the percentages.
+
+**What it says.**
+* **The second level of detail is worth having on this card at 1024 bodies.** It saves **0.91 ms** of a pipelined atlas frame, with a 95 percent interval of 0.32 to 1.50 ms that lies clear of zero. That is about 70 percent of the bodies' cost (1.26 ms): the far mesh takes F2 back to within 0.35 ms of one body's frame. **This reverses 35.3's reading ("no gain pipelined").** 35.3 was one launch, and in this run three launches of eight (2, 6, 7) would have read the same: gains of 0.00, 0.10 and 0.25 ms.
+* **Pairing did not remove the launch-to-launch drift (Z5 missed, sd 0.71).** The gain moves with the cost: the three launches whose F1 cost little (0.25 to 1.20) gave little gain, and the five whose F1 cost 0.90 to 1.95 gave 0.85 to 1.70. In launch 2 F2 ran as slowly as F1 (2.40 both), and in launch 6 F1 ran nearly as fast as B. The card sometimes runs a launch in a state where the triangles do not cost, and then there is nothing to give back. What that state is, this run does not read.
+* **The cost repeats 36.3's within its error:** 1.26 ms (0.78 to 1.74) against 36.3's median of 0.93 from four launches.
+* **The picture cost is 35's:** about 3 percent of the bodies' own change, a cone average moved by at most about 0.012.
+
+**Not said.** Why some launches run cheaply (clocks, the driver: not read). Another threshold, subdivision or body count. Another browser, OS or card.
+
+**What the series now holds for many objects (2p to 2z):**
+* the frame's submissions do not grow with the bodies;
+* 1024 subdiv-4 bodies cost this card about 1 ms of a pipelined atlas frame, moving launch to launch by about as much;
+* a second, coarse level below r / d 0.05 takes back about 0.9 ms of it, at a picture cost of a few percent, measurable only by pairing inside launches and over several.
