@@ -1,0 +1,59 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 36's configuration: size 256, 2 rounds of 2 warm-up, 10 pipelined and 2 lone steps per N, 2m's flight of 6, a ring of 2; the pages P (1, 1024) and L (1, 16, 128, 1024), launched P, L, P, L
+  PASS  the thresholds (S2 span 1.0; S3 0.5; S4 0.45 to 2.25, the two earlier readings; S5 0.5) and the claim 1 call, 2 buffers; L is 2p's ladder, P its two ends
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1, lone 0
+  PASS  spreadArgs: the page's ladder, the registered rounds, advance and ring, the rest handed through; a page not registered refused by name
+  PASS  the page's script (as TEXT): one field per N of the launch's ladder at ONE level (no coarse), 2p's still balls, the atlas, the engine's frameViews, the device's own counter, runLaunch, everything destroyed; no hearing, no picture
+  PASS  SPREAD_SPEC: exactly the options --frames --lone --out --reps --size --warmup and the flags --hardware and --json, frozen; a misspelt option refused
+
+2. runLaunch AND spreadOf   (the section before took 0.0 s)
+  PASS  runLaunch: every N counted, then ROUNDS of the ladder ascending, a pipelined block then the lone steps at each N; no picture drawn
+  PASS  per N: the pipelined steps pooled (4) and the lone (2), a median per round; THE COST is the top N's median less N 1's, pipelined (2) and lone (2)
+  PASS  the lone cost is read off the LONE medians: a handle whose lone frames cost 10 ms a body more reads lone 43 - 11 = 32, pipelined 3 - 1 = 2   {"pipe":2,"lone":32}
+  PASS  the cost is read off the TOP rung and N 1, not the dearest rung (ladder 1, 2, 8 at 1, 5, 2.5 ms: 1.5)
+  PASS  refusals by name: rounds 0, reps 0, warmup -1, lone 0; a ladder not starting at 1, not rising, or of one rung
+  PASS  spreadOf: the costs in launch order, the span (2.1 - 0.5), the median (mean of the middle two, 1.1), the mean per page (P 0.6, L 1.8), the lone costs
+  PASS  spreadOf: an odd count's median is the middle one
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  five rows S1 to S5, all held at the point estimates (costs 0.5, 1.4, 0.6, 1.8); on software (or no flag) S2 to S5 NOT READ
+  PASS  S1: a launch missing, the launches out of order, a page with another ladder, or one N counting 1/3 each miss
+  PASS  S2 at its edge: a span of exactly 1.0 misses (more than), a double above holds
+  PASS  S3 at its edge: L's mean exactly 0.5 above P's holds, a double below misses
+  PASS  S4 at its edges: a median of 0.45 and of 2.25 hold; a double outside either misses
+  PASS  S5 at its edge: every lone cost at 0.5 holds; one a double above misses; one negative holds
+  PASS  the report: `----` lines; the adapter, the four launches and the run's own rounds and steps; a line per launch with every N's medians and its cost; the spread; the five forecasts last
+  PASS  the report's first line reads the run's own rounds and steps, not the registered ones (the smoke run's finding)
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes FOUR harness calls in order P, L, P, L (ladders 1, 1024 then 1, 16, 128, 1024), each the same script, axes and hardware arguments; exits 0, prints the report then SPREAD_JSON, writes --out as the same object
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter that changes between launches does too
+  PASS  exit 2 on a bad option; exit 1 on a failed --out write after the SPREAD_JSON line
+  PASS  a small real run (size 32, a flight of 2) exits 0 with a SPREAD_JSON line, four launches P, L, P, L, no page error
+  PASS  in every launch THE DEVICE'S OWN QUEUE counted 1 call and 2 buffers at every N, and every cost is finite
+
+5. THE REGISTERED EXPERIMENT (size 256; four launches P, L, P, L; the engine's own device), printed   (the section before took 32.4 s)
+  PASS  the run ran four pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 rounds, every N 20 pipelined and 4 lone steps
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 36 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 4 launches (P, L, P, L), each a fresh page: 2 rounds of every N ascending, 2 warm-up and 10 pipelined steps, then 2 lone
+  ----  launch 1 (P, N 1, 1024): pipelined medians 1 1.25, 1024 1.85; lone 1 4.10, 1024 4.55; round medians at 1024 1.85, 2.40; THE COST 0.60 pipelined, 0.45 lone
+  ----  launch 2 (L, N 1, 16, 128, 1024): pipelined medians 1 1.10, 16 1.20, 128 2.10, 1024 2.75; lone 1 3.50, 16 3.45, 128 4.00, 1024 3.65; round medians at 1024 3.05, 2.75; THE COST 1.65 pipelined, 0.15 lone
+  ----  launch 3 (P, N 1, 1024): pipelined medians 1 1.35, 1024 2.40; lone 1 4.10, 1024 3.65; round medians at 1024 2.60, 2.10; THE COST 1.05 pipelined, -0.45 lone
+  ----  launch 4 (L, N 1, 16, 128, 1024): pipelined medians 1 1.50, 16 1.20, 128 1.20, 1024 2.30; lone 1 3.55, 16 4.00, 128 3.50, 1024 4.20; round medians at 1024 2.70, 2.30; THE COST 0.80 pipelined, 0.65 lone
+  ----  the spread: pipelined costs 0.60, 1.65, 1.05, 0.80 ms (span 1.05, median 0.93); mean per page P 0.82, L 1.22; lone costs 0.45, 0.15, -0.45, 0.65
+  ----  FORECAST S1: HELD -- all 4 launches (P, L, P, L) ran, each with every N at 1 call and 2 buffers   P: 1 1/2 1024 1/2; L: 1 1/2 16 1/2 128 1/2 1024 1/2; P: 1 1/2 1024 1/2; L: 1 1/2 16 1/2 128 1/2 1024 1/2
+  ----  FORECAST S2: HELD -- the pipelined cost spans more than 1 ms across the launches   0.60, 1.65, 1.05, 0.80 ms: span 1.05
+  ----  FORECAST S3: MISSED -- the mean of L's costs exceeds P's by at least 0.5 ms   L 1.22, P 0.82 ms
+  ----  FORECAST S4: HELD -- the median of the costs lies between 0.45 and 2.25 ms   0.93 ms
+  ----  FORECAST S5: MISSED -- every launch's lone cost is at most 0.5 ms   0.45, 0.15, -0.45, 0.65 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 7.7 s)
+  ----  forecast S6: HELD -- this gate ran in 40.3 s against the registered 300 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  S6 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 36 of brain/FLY_ENGINE_VIEW_WIP.md, committed at cd01a2cd7 -- the section exists, every one of its 6 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+32/32 checks pass

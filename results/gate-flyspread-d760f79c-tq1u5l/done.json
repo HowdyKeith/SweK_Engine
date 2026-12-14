@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyspread-d760f79c-tq1u5l",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 83.98,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T19:04:46.714Z",
+ "note": ""
+}
