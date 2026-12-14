@@ -1594,3 +1594,31 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, a ring of 2
 **Cautions, said plainly.** (1) The page's clock is coarse: W, L and G read 0.00 and U 0.05 in the median, so the browser's `performance.now()` here moves in steps of roughly 0.05 to 0.1 ms; the small parts are "under about 0.1 ms each", and only D and R are well above the step. (2) (P)'s spread is wide (0.80 to 5.50 ms): a step whose previous answer is already mapped costs well under a millisecond, and one that still has to wait costs nearly a whole round trip; the median is 2.50 and I have not read the distribution further. (3) (M) here is 5.80 against 19.3's 5.05 for the same frame in another harness and another run; the 15 percent between two runs is in line with 17.3's note that medians move run to run.
 
 **Not said:** whether a ring of 3 hides more (the round trip, 4.5 ms, is longer than the pipelined frame, 2.5, so the answer may sometimes be two frames old by the time it is free: untested); one command buffer for the frame; other sizes; a display's vsync; webgl2; a real fly eye's axes.
+
+## 21. STAGE 2k: HOW MANY FRAMES IN FLIGHT -- ONE, TWO OR THREE (registered 2026-12-14, before any of its code exists)
+
+**Why.** 20.3: with one frame in flight (a ring of 2) the pipelined frame fell from 5.80 to 2.50 ms, but its steps ran from 0.80 to 5.50 ms: a step whose previous answer is already mapped is cheap, one that must still wait costs nearly a round trip. The round trip (R, 4.50 ms) is longer than a pipelined frame, so one frame in flight cannot always hide it. **The question: with TWO or THREE frames in flight (the answer two or three frames old), how much do the frame's median and its slow tail fall, and is each answer still exactly its own frame's, exactly that many frames late.**
+
+**What I have seen (said before registering).** 20.1 and 20.3 in full; 19.3. No number of this stage exists. The code: `brain/flyPipelineTiming.mjs` (its pipelined step submits frame k then collects ONE earlier ticket), `brain/flyPageGather.mjs`'s ring.
+
+**What is built.**
+* **An additive edit to `brain/flyPipelineTiming.mjs`'s handle:** `submitOnly(k)` (draw frame k and submit its gather; the ticket) and `collectOne(ticket)` (collect and unpack). Nothing else changes; its gate is run after.
+* `brain/flyRingTiming.mjs` (pure): **(Pd) THE FRAME WITH d IN FLIGHT** for d = 1, 2, 3: each step submits flight frame i mod F, then, once d tickets are waiting, collects the OLDEST; the clock per step; what is left is collected after the loop, untimed. Each loop 3 warm-ups and **30** timed frames (more than 20's, for the tail); reported as median, 90th percentile (the 27th of 30 sorted) and max. The gather is built ONCE with a ring of 4 (enough for 3 in flight), so the three loops differ only in d. (P1) is 20's (P), re-measured here so the three are one run.
+* **Correctness, untimed, any device, for each d:** the flight (6 frames) unpipelined, then with d in flight: frame k's words, collected at step k + d, against frame k's and frame k + 1's unpipelined words.
+* `tools/ship/flyRing.mjs` and its gate, through the harness as 20's.
+
+**What I predict, before anything runs.** My reasoning: a frame's CPU work is about half a millisecond and the round trip about 4.5; with d frames in flight a step waits only if the answer submitted d steps ago is not back, so the frame falls toward the larger of the CPU's work and the round trip divided by about d + 1, and the slow steps (a full wait) become rare. Point estimates on the rig at 256: **(P1) 2.5, (P2) 1.6, (P3) 1.2 ms median; the 90th percentile (P1) 5.0, (P2) 2.5, (P3) 1.8.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **K1** any device | for d = 1, 2, 3, every frame's collected words equal its own unpipelined words | 90 | the ring hands back the wrong slot when more than one ticket is out |
+| **K2** any device | for d = 1, 2, 3, frame k is collected at step k + d exactly, and its words are not frame k+1's | 90 | the lag is not d frames |
+| **K3** the rig | (P2)'s median <= 0.8 x (P1)'s | 55 | a second frame in flight hides little: the wait is not the round trip, or the steps are bound by something else |
+| **K4** the rig | (P2)'s 90th percentile <= 0.6 x (P1)'s | 60 | the slow steps are not waits a second frame can hide |
+| **K5** the rig | (P3)'s median <= 0.85 x (P2)'s | 50 | two in flight already hide what can be hidden |
+| **K6** the rig | (P2)'s median <= 2.0 ms | 55 | |
+| **K7** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader K1 and K2 are graded and **K3 to K6 are NOT READ** (there is no second processor to overlap with: 20.1).
+
+**What a hold would say, and would not.** K3 to K5 say how many frames in flight the fly eye wants and what each costs in latency; K1 and K2 that the answer stays exact at any depth. **Not said:** the latency a display adds; a frame paced by vsync (these loops run flat out); other sizes; whether an answer two or three frames old is acceptable to whatever steers by it (a question for the controller, not for this measurement).
