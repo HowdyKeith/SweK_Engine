@@ -2284,3 +2284,39 @@ The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-up
 ### 28.2 THE SWEEP (before the read)
 
 15 one-spot mutants (flyHearTiming H1-H14, flyHear X1): **all 15 red by name**, none green. Each mutant's gate was stopped where section 6 begins. The records were read off their gates and committed with the code: assertionShape 2949, runtimeGap 7222 files, cliArgs NEWER, orphanSets admits flyHear.
+
+### 28.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyhear-03aee8cb-tq1iy7` at `03aee8cb5`; peer "Greener", status ok, exit 0, a 57.4 s job, the gate's own clock 13.1 s, 44 of 44 rows; read ONCE at section 6)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the lone turn frame, each trip alone, 3 warm-ups and 40 timed each. Every way gave (A)'s words in all six frames. ms:
+
+| way | median | p90 | min to max | pokes a trip (median) | my estimate |
+|---|---|---|---|---|---|
+| (A) await | 3.00 | 3.50 | 2.40 to 3.90 | 0 | 3.0 |
+| (Y) yield, send nothing | 3.00 | 3.70 | 2.50 to 9.10 | 0 | 3.0 |
+| (E) an empty submit | 17.9 | 24.9 | 1.50 to 27.3 | 615.5 | 3.0 |
+| **(D) onSubmittedWorkDone()** | **0.90** | **1.00** | **0.70 to 1.10** | 32 | 2.0 |
+| **(W) a 4-byte write** | **0.90** | **1.00** | **0.80 to 8.90** | 61 | 1.5 |
+| (P) an empty pass | 35.7 | 43.6 | 5.30 to 51.5 | 871.5 | 1.4 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **S1** | every way's words equal (A)'s; every poker pokes | 85 | the same in all six frames; 32 to 872 pokes a trip | **HELD** |
+| **S2** | (Y) within 0.5 ms of (A) | 70 | 3.00 against 3.00 | **HELD** |
+| **S3** | the fastest poker <= 0.6 x (A) | 45 | (D) 0.90 against 3.00, ratio 0.30 | **HELD** |
+| **S4** | (D) <= 0.6 x (A) | 35 | 0.90 | **HELD** |
+| **S5** | (P) <= 0.6 x (A) | 40 | 35.7: twelve times SLOWER | **MISSED** |
+| **S6** | the fastest way <= 1.5 ms | 40 | 0.90 | **HELD** |
+| **S7** | the gate <= 120 s on this machine | 70 | 118.1 s on SwiftShader (28.1); 13.1 s here | **HELD** |
+
+**Six held, one missed** (the expected count by the registered confidences was 3.85: I gave the forecasts that held the least confidence).
+
+**What it says.**
+* **The 3 ms floor is broken: the lone fly-eye frame comes back in 0.90 ms, steadily (0.70 to 1.10).** The trick is to ask "done?" (`onSubmittedWorkDone()`, not awaited) on every turn of the event loop while waiting for the map. That is about 32 asks a trip, one every 28 microseconds. The card's work in that frame is 0.45 ms (19.3, 25.3), so about half of the 0.90 is the card and the rest is the trip itself. The 3 ms was the browser waiting to check, and asking makes it check.
+* **A small write does the same** (0.90, 61 pokes), with one slow trip of 40 (8.90).
+* **Submitting while waiting is much WORSE (S5 missed):** an empty submit each turn makes the trip 17.9 ms and an empty compute pass 35.7 ms, with 615 and 872 submits a trip. A flood of submits buries the frame behind the queue it builds. I forecast the empty pass as the best poke; it is the worst.
+* **Yielding alone changes nothing (3.00, as awaited).** So the floor is on the GPU process's side, not the page's event loop -- and a command that asks or carries data brings the check forward, while a submit, empty or not, does not.
+* **What it means:** a single fly-eye frame, drawn, gathered and read back alone, can be heard in about 0.9 ms instead of 3. That is under 2m's 1.45 ms PIPELINED frame, with no pipelining. **What it costs is not measured:** the loop keeps the page's main thread turning for the whole wait (about 32 turns), and what that takes from other work on the page is not read here.
+
+**Not said:** why `onSubmittedWorkDone()` and `writeBuffer` bring the check forward and a submit does not (Chromium's internals not read); whether polling helps the PIPELINED frame (2m's 1.45), which waits less; another browser, OS or card; the loop's CPU cost.
+
+**Next, if pursued:** put the poll into the engine's own read-back wait (a helper the gather's `collect` and `frame()` can use), and time 2m's pipelined frame and the lone frame with it. That would be a ship-able change, not only a measurement.
