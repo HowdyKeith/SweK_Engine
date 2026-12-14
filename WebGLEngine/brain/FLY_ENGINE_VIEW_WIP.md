@@ -3221,3 +3221,48 @@ The misses are the ones built on a single run's number (2x's L4 to L6) and the o
 * Whether any page of the engine should draw its fly eye with the second level by default. The series measured it; it does not make it the default anywhere.
 
 **Next, if pursued:** the card's state. Read what the launches that run cheaply have in common -- e.g. a long warm-up before timing, or the order of launches in a job -- before any further comparison at this size.
+
+## 39. STAGE 3a: THE CARD'S STATE -- IS THE LAUNCH-TO-LAUNCH DRIFT ON THE CARD, AND DOES THE CARD RUN SLOWER IN THE DEAR LAUNCHES? (registered 2026-12-14, before any of its code exists)
+
+**Why.** Section 38's largest unknown: the 1024-body cost moves from launch to launch by about its own size (36.3: 0.60 to 1.65 ms; 37.3: 0.25 to 1.95). The second level's gain moves with it (37.3: 0.00 to 1.70). Every one of those numbers is a wall clock in the page. **The questions: (1) is the drift in the card's own work, or between the page and the card; (2) if it is the card's, is it the card's speed -- does the same FIXED work take longer in the launches where the bodies cost more?**
+
+**What I have seen (said before registering).**
+* Section 38 and 37.3.
+* Code read:
+  * `brain/flyPassClock.mjs`: a Proxy of the GPUDevice whose encoders stamp every compute pass begun while the clock is on, labelled in order; `readStamps` gives `[{ label, begin, end }]` in ms from the earliest stamp.
+  * `gfx/device.js`: the engine's device asks for "timestamp-query" by default.
+  * `brain/flyPageGather.mjs`'s `submit({ before })`: the caller's command buffers go first in the same call.
+* No number of this stage exists.
+
+**What is built.**
+* `brain/flyCardTiming.mjs` (pure), on 2z's page: eight launches, each 35's B, F1 and F2, 2 rounds with F1 and F2 swapped, pipelined blocks of 2 warm-ups and 10 steps, as 37. Per launch: 2z's gain and cost again.
+* **Added: STAMPED LONE FRAMES.** After each way's pipelined block in each round: 3 lone frames with the pass clock on. Each one is submitted as:
+  * a **probe** -- an empty compute pass, stamped, in a command buffer placed first in the gather's submit (`before`);
+  * then the atlas frame's command buffers (the cull and the render pass: not stamped; the engine's device makes them);
+  * then the gather's own compute passes (the six faces' luminance, the panorama, the gather: stamped as **work**).
+
+  The gather and the luminance batch are built on the clock's device. Two spans per stamped frame, on the card's own clock:
+  * **render span = the first work pass's begin - the probe's end**: the card's time for the atlas frame (the cull, the render pass, the six copies);
+  * **compute span = the last work pass's end - the first one's begin**: the FIXED work, the same in every way and launch (256-pixel faces, 1515 axes). **Its time is a probe of the card's speed.**
+* Per launch and way: the median render span and compute span over its 6 stamped frames.
+* `tools/ship/flyCard.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** I guess the drift is on the card and is its clock: a pascal card running some launches at a lower clock state. That would put the drift in both spans together. **Point estimates on the rig: F1's render span over B's 0.9 ms; F1 - F2 0.7; the compute span about 0.4 ms in cheap launches and 0.5 in dear ones.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **C1** any device | all eight launches ran, every way 1 call and 2 buffers, every stamped frame read a probe and at least two work passes with finite spans | 85 | the stamps cannot be read this way |
+| **C2** the rig | across the launches, the card's F1 - B render span correlates with the page's F1 - B cost: Pearson r >= 0.6 | 50 | the drift is not in the card's own work -- it is between the page and the card |
+| **C3** the rig | the fixed compute span (way B) varies across launches: max / min >= 1.2 | 45 | the card's speed is the same in every launch |
+| **C4** the rig | the mean F1 - F2 render span is at least 0.5 ms | 65 | the second level's gain is not the card's work |
+| **C5** the rig | the mean F1 - B render span is at least 0.5 ms | 65 | the bodies' cost is not the card's work |
+| **C6** the rig | the four launches with the lowest F1 - B cost have a lower mean compute span (way B) than the four with the highest | 45 | cheap launches are not a fast card |
+| **C7** the gate's cost | at most 540 s on this machine | 50 | |
+
+On SwiftShader C1 is graded and **C2 to C6 are NOT READ**.
+
+**What a hold would say, and would not.** C2 with C3 and C6 would say the drift is the card's speed, launch to launch. C2 held with C3 missed would say the drift is in the card's work but not its speed (the scheduling of the render pass, say). C2 missed would put it outside the card. **Not said:**
+* the clock frequency itself (no page can read it);
+* why the card changes state;
+* what happens inside the unstamped render pass;
+* another browser, OS or card.
