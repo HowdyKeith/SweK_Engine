@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyatlas-39c092ea-tq1o4f",
+ "kind": "gate",
+ "gate": "tools/ship/flyAtlas-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T16:50:39Z",
+ "commit": "39c092eaf0d53590c509db9ced522149c066ec68",
+ "by": "vm",
+ "note": "Fly eye 2v (register 31): the six faces in one render pass (atlas) against V2, alone and pipelined; V3-V6 are the rig's; V1 and the by-how-much line read too. Read once at section 7."
+}
