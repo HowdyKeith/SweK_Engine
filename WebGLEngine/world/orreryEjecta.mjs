@@ -730,6 +730,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyMushroom-selfcheck.mjs",
         "tools/ship/flyMushroom.mjs",
         "tools/ship/flyMushroomOdours-selfcheck.mjs",
+        // 2026-12-14 (the fly-eye branch, before its ship) -- 35 -> 37: tools/ship/flyEyeLattice.mjs READS vendor/male-cns/giant-fiber-visual-retinotopy.json (the LPLC2 units at the
+        // lattice positions, its RETINO path) and its gate holds the 57 units read from it; a real read in both.
+        "tools/ship/flyEyeLattice.mjs",
+        "tools/ship/flyEyeLattice-selfcheck.mjs",
         "tools/ship/flyMushroomOdours.mjs",
         "tools/ship/maleCnsCompassRing-selfcheck.mjs",
         "tools/ship/maleCnsMushroomBody-selfcheck.mjs",

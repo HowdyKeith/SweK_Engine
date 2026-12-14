@@ -1033,8 +1033,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // v4945 -- Rounds 12 to 15's gates and the merge of six more chat branches: +16 gates past the v4944 reading (2909 -> 2925), usesOk +16
     // (2878 -> 2894), definesOk +13 (2829 -> 2842), nameFirst +13 (2715 -> 2728), unknownSignature +3 (63 -> 66; I did not trace which three
     // gates they are), distinctDefinitions and condFirst unmoved (61, 100). Read off the gate's own census, not set.
-    gates: 2925, usesOk: 2894, definesOk: 2842, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2728, condFirst: 100, unknownSignature: 66,
+    // 2026-12-14 (the fly-eye branch, claude/sweet-lovelace-8leivh, before its ship): RE-TAKEN, read off the census, not set -- the branch's 19 new gates (the fly-eye stages 2a to 2m), each using and
+    // defining ok() in the name-first shape, so gates, usesOk, definesOk and nameFirst each move by exactly 19 and the other five rows not at all: 2925/2894/2842/2728 -> 2944/2913/2861/2747.
+    gates: 2944, usesOk: 2913, definesOk: 2861, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2747, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
