@@ -1,0 +1,72 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 39's configuration: 2z's (8 launches of B, F1, F2, 2 rounds, 2 warm-up and 10 pipelined steps, 1024 bodies, 35's coarse level) and 3 stamped lone frames after every block
+  PASS  the thresholds (C2 r 0.6; C3 ratio 1.2; C4 0.5; C5 0.5) and the claim 1/2
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, launches 1
+  PASS  cardArgs: the registered rounds, stamped frames, bodies, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): the batch and the gather on the clock's device, the gather wrapped by probeGather with an empty compute pass made on that device, 35's three fields, runCardLaunch with the clock and the probe; everything destroyed
+  PASS  CARD_SPEC: exactly the options --frames --launches --out --reps --size --warmup and the flags --hardware and --json, frozen
+
+2. spansOf, pearson, probeGather, stampedLone, runCardLaunch AND cardStats   (the section before took 0.0 s)
+  PASS  spansOf, worked by hand: render = 1.6 - 0.1 = 1.5, compute = 2.1 - 1.6 = 0.5, three work passes
+  PASS  spansOf reads the FIRST work begin and the LAST work end whatever their order in the list
+  PASS  spansOf is null: no probe, two probes, one work pass, a NaN stamp, not a list
+  PASS  pearson, worked by hand: [1, 2, 3] against [2, 4, 6] is 1, against [6, 4, 2] is -1, [1, 2, 3, 4] against [1, 3, 2, 4] is 0.8; a list that does not vary gives NaN; unequal lengths refused
+  PASS  probeGather: off, submit passes the caller's options untouched (the same object); on, a fresh probe FIRST in before, the caller's after; the gather's ring and other members read through
+  PASS  probeGather refuses by name: no gather, no makeProbe
+  PASS  stampedLone: labels probe then work, the clock on, the probe on, submit and collect the frame, the clock off, the probe off, then the stamps read and spanned
+  PASS  stampedLone: a submit that throws still leaves the clock off and the probe off
+  PASS  runCardLaunch: every way counted; round 1 B, F1, F2 and round 2 B, F2, F1; each way's pipelined block (3 submits) then its 2 stamped lone frames
+  PASS  per way: 4 spans (2 rounds x 2), the medians render B 0.2, F1 1.4, F2 0.5 and compute 0.4, 0.41, 0.42; the page's gain 1.5 and cost 3 as in 2z
+  PASS  a stamped frame that read nothing is kept as null and its way's medians read NaN (not 0)
+  PASS  refusals by name: rounds 0, reps 0, warmup -1, stamped 0, no clock, no probe, no levels, a ladder not B, F1, F2
+  PASS  cardStats, worked by hand: the card's cost 1.5, 0.25, 1.0, 0.5 against the page's 1.5, 0.2, 1.0, 0.5; the card's gain mean (1.25 + 0.125 + 0.75 + 0.375) / 4 = 0.625; speed 0.5, 0.375, 0.5, 0.375 (ratio 4/3); cheap launches 2, 4 at 0.375, dear 3, 1 at 0.5
+  PASS  cardStats: with an odd count the middle launch is in neither half; fewer than two refused
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows C1 to C6, all held on this fixture (r 1, ratio 4/3, the card's gain and cost above 0.5, cheap faster); on software (or no flag) C2 to C6 NOT READ
+  PASS  C1: seven launches miss; one way at 1/3 misses; one stamped frame null, or with one work pass, or one missing, misses
+  PASS  C2: a card cost that tracks the page's holds; one that runs opposite misses; one that does not vary (r NaN) misses
+  PASS  C2 ON its edge: four launches whose r is exactly 0.6 hold (r >= 0.6)
+  PASS  C3 at its edge: max / min exactly 1.2 holds (0.5 against 0.6 is not exact: 0.625 against 0.75 is), a double below misses
+  PASS  C4 at its edge: a card gain of exactly 0.5 in every launch holds, a little below misses
+  PASS  C5 at its edge: a card cost of exactly 0.5 in every launch holds, a little below misses
+  PASS  C6: cheap launches faster holds; the same speed in all misses (lower, not equal); cheap launches slower misses
+  PASS  the report: `----` lines; the adapter and the run's own rounds, steps and stamped frames; a line per launch with the page's medians and the card's spans; the card against the page; the six forecasts last
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes EIGHT harness calls, each the same script and arguments with the hardware arguments; exits 0, prints the report then CARD_JSON, writes --out as the same object
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter that changes does too
+  PASS  exit 2 on a bad option; exit 1 on a failed --out write after the CARD_JSON line
+  PASS  a small real run (size 32, a flight of 2, two launches) exits 0 with a CARD_JSON line, no page error
+  PASS  in both launches every way counted 1/2 (the probe is off while counting) and EVERY stamped frame read a probe and at least two work passes with finite spans (6 a way)   [[6,6,6],[6,6,6]]
+
+5. THE REGISTERED EXPERIMENT (size 256; eight launches of B, F1, F2 with stamped lone frames; the engine's own device), printed   (the section before took 22.7 s)
+  PASS  the run ran eight pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 swapped rounds, every way 20 pipelined steps and 6 stamped frames
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 39 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 8 launches, each a fresh page: 2 rounds (B, then F1 and F2 swapped), 2 warm-up and 10 pipelined steps a block, then 3 stamped lone frames
+  ----  launch 1: page medians B 1.40, F1 2.50, F2 2.00 (cost 1.10, gain 0.50); card render spans B 0.071, F1 0.992, F2 0.175; compute spans B 0.424, F1 0.423, F2 0.422
+  ----  launch 2: page medians B 1.10, F1 2.00, F2 1.70 (cost 0.90, gain 0.30); card render spans B 0.071, F1 0.993, F2 0.175; compute spans B 0.424, F1 0.422, F2 0.427
+  ----  launch 3: page medians B 1.30, F1 2.10, F2 1.40 (cost 0.80, gain 0.70); card render spans B 0.070, F1 0.993, F2 0.176; compute spans B 0.423, F1 0.422, F2 0.422
+  ----  launch 4: page medians B 1.20, F1 2.45, F2 1.45 (cost 1.25, gain 1.00); card render spans B 0.071, F1 0.994, F2 0.176; compute spans B 0.417, F1 0.419, F2 0.417
+  ----  launch 5: page medians B 1.45, F1 2.20, F2 1.65 (cost 0.75, gain 0.55); card render spans B 0.071, F1 0.994, F2 0.176; compute spans B 0.423, F1 0.417, F2 0.424
+  ----  launch 6: page medians B 1.30, F1 3.35, F2 1.40 (cost 2.05, gain 1.95); card render spans B 0.070, F1 0.994, F2 0.176; compute spans B 0.421, F1 0.424, F2 0.420
+  ----  launch 7: page medians B 1.20, F1 2.90, F2 1.90 (cost 1.70, gain 1.00); card render spans B 0.071, F1 0.995, F2 0.176; compute spans B 0.422, F1 0.421, F2 0.419
+  ----  launch 8: page medians B 1.20, F1 2.95, F2 2.05 (cost 1.75, gain 0.90); card render spans B 0.071, F1 0.995, F2 0.175; compute spans B 0.422, F1 0.423, F2 0.418
+  ----  the card against the page: F1 - B render 0.921, 0.923, 0.924, 0.922, 0.923, 0.924, 0.923, 0.924 against cost 1.10, 0.90, 0.80, 1.25, 0.75, 2.05, 1.70, 1.75 (r 0.472); F1 - F2 render mean 0.818; compute (B) 0.424, 0.424, 0.423, 0.417, 0.423, 0.421, 0.422, 0.422 (max / min 1.018); cheap launches 5, 3, 2, 1 compute 0.423, dear 4, 7, 8, 6 0.420
+  ----  FORECAST C1: HELD -- all 8 launches ran, every way 1 call and 2 buffers, every stamped frame a probe and at least two work passes with finite spans   8 launches; stamped frames read 18, 18, 18, 18, 18, 18, 18, 18
+  ----  FORECAST C2: MISSED -- the card's F1 - B render span correlates with the page's F1 - B cost: r >= 0.6   r 0.472
+  ----  FORECAST C3: MISSED -- the fixed compute span (way B) varies across launches: max / min >= 1.2   0.424, 0.424, 0.423, 0.417, 0.423, 0.421, 0.422, 0.422 ms: ratio 1.018
+  ----  FORECAST C4: HELD -- the mean F1 - F2 render span is at least 0.5 ms   0.82 ms
+  ----  FORECAST C5: HELD -- the mean F1 - B render span is at least 0.5 ms   0.92 ms
+  ----  FORECAST C6: MISSED -- the cheaper half of the launches (by the page's cost) has a lower mean compute span than the dearer half   cheap 0.423, dear 0.420 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 17.0 s)
+  ----  forecast C7: HELD -- this gate ran in 39.9 s against the registered 540 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  C7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 39 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 8993c3313 -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+40/40 checks pass

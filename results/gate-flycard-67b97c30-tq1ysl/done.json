@@ -1,0 +1,13 @@
+{
+ "id": "gate-flycard-67b97c30-tq1ysl",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 82.151,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T20:46:45.620Z",
+ "note": ""
+}
