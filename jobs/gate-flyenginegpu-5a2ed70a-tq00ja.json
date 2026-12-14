@@ -10,5 +10,6 @@
  "created": "2026-12-13T19:23:34Z",
  "commit": "5a2ed70a8d0ffb73e9edf383937bdac5a22dfcce",
  "by": "vm",
- "note": "fly eye 2h: register 18 R1-R5 (two-pass kernel on the flight, hardware read)"
+ "note": "fly eye 2h: register 18 R1-R5 (two-pass kernel on the flight, hardware read)",
+ "sig": "408d9910dc17876eef52f59710b855483a4c944e86afccb0717f0ac88320e311"
 }
