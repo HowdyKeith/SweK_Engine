@@ -2034,6 +2034,18 @@ QUIET-EDGE is **45.0 percent** of the exits; the registered gate was **at least 
 
 **What this would not say.** That `avoidedge0@2.5` is better in traffic, batteries or bands not flown; it records that the registered rule (FOLLOW-UP 32) was met and gives later rounds one name for their baseline. A later round that finds the arm worse somewhere changes `STANDING` back through its own registration.
 
+## FOLLOW-UP 33 [SERIES B]: RESULT (built and gated 2026-12-14; no flights, no seeds spent): **DONE as registered: `avoidedge0@2.5` is the standing arm, G1 to G5 all hold on the first run**
+
+`brain/subStandingNav.mjs` (`STANDING`, read from `subAvoidEdgeCheapMissionNav.DESIGNATED`; `PREVIOUS = avoid@2.5`; `ARMS`; `flyStanding`), its gate `brain/subStandingNav-selfcheck.mjs` and the export-free command `tools/ship/takeStanding.mjs` (prints the standing arm; `--fly` flies one DEV mission, which reads seed 1, 450 s: collided, tick 1,737, fires 11, the golden flight of the cheap module's gate).
+
+**The registered tests.** **G1 holds** (the constants, and the source does not retype the arm's name). **G2 holds** (`flyStanding` equals the cheap module's flight field for field on 5 DEV missions at 450 s; with the trigger off it equals `avoid@2.5`'s; the standing arm differs from `avoid@2.5` on at least one of the five). **G3 holds** (HELD32 seeds 20,661 complete, 20,693 energy-out and 20,719 left reproduced exactly at the full limit: status, legs, ticks, path, fires, edgeFires). **G4 holds** (the three modules keep `avoid@2.5`, `avoidedge@2.5` and `avoidedge0@2.5` as their own `DESIGNATED`; the gates of the three modules and three study commands pass). **G5 holds** (the only importers are the command and the gate; no runtime file imports the module; the command has no exports). **Verdict: DONE.**
+
+**Predictions scored.** P1 held (90). P2 held (80). P3 held (85). P4 held (90). P5 held (60). **P6 held** (DONE on the first run of all five, 40). **P7 missed** (70: after closing rows one mutant is still left, `seconds: 450` to 300 in the command, which is EQUIVALENT on the one DEV mission because it collides at tick 1,737 before 300 s; said plainly). **P8 missed** (70: 21 mutants were listed, not 25).
+
+**Sabotage.** `subStandingNav.mjs` 12 listed, 12 red; `takeStanding.mjs` 9 listed, 7 red, 2 survived: the equivalent one above, and `--fly` always on, closed by a row running the command without the flag and re-run RED (1 of 1). Logged in the gate's header.
+
+**What this does not say.** It records that FOLLOW-UP 32's registered rule was met and gives later rounds one name for their baseline; nothing about batteries, traffic or bands not flown. Nothing at runtime consumes it, as registered. Later rounds compare against `STANDING`; a round that finds it worse changes it through its own registration.
+
 ## FOLLOW-UP 6: GIVE WAY, AND A WAY OUT OF THE EDGE BAND (Keith, 2026-11-16: "lets do all 3 next steps", the third being `nav-traffic-avoid-not-slow`; REGISTERED 2026-11-16, before any code and before any of its seeds was flown)
 
 **Why.** HELD5 left two failures in the traffic kind: 14 collisions with ships that a 2 m/s slow-down did not prevent, and 4 exits, which the diagnosis above traced to a vessel standing inside the blocked edge band with no route from its own cell. This round adds one fix for each and flies them alone and together.

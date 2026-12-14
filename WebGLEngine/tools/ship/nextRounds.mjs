@@ -4149,8 +4149,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-avoid-designate-quiet-edge-cheap",
-        blocker: "OPEN",
-        note: "[REGISTERED 2026-12-14 as FOLLOW-UP 33 of brain/SUB_FIELD_NAV_WIP.md: a new module brain/subStandingNav.mjs names avoidedge0@2.5 the standing arm; no historical DESIGNATED constant changes (about 60 gates assert them) and nothing at runtime imports these modules; gate tests G1 to G5, predictions P1 to P8; not built]",
+        blocker: "CLOSED",
+        note: "CLOSED 2026-12-14 (FOLLOW-UP 33 [SERIES B] of brain/SUB_FIELD_NAV_WIP.md): DONE. brain/subStandingNav.mjs names avoidedge0@2.5 the standing arm (STANDING, PREVIOUS avoid@2.5, ARMS, flyStanding), tools/ship/takeStanding.mjs is its command; G1 to G5 held on the first run (HELD32 flights reproduced, earlier modules keep their own DESIGNATED, nothing at runtime imports it). No flights, no seeds.",
         what: "Make avoidedge0@2.5 the designated arm in place of avoid@2.5, now that the registered rule (FOLLOW-UP 32) is met.",
         how: "Add brain/subStandingNav.mjs, its gate, tools/ship/takeStanding.mjs and a serial mutation pass; no flights, no seeds.",
         why: "The registered promotion rule was met on three sets; the default arm is still avoid@2.5.",

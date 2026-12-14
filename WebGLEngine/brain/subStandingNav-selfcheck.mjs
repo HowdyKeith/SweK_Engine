@@ -6,7 +6,7 @@
 //   G1 the constants  G2 flyStanding is the cheap module's flight, and with the trigger off avoid@2.5's  G3 three HELD32 flights reproduced from brain/subAvoidEdgeCheapHeld32.jsonl at the full limit
 //   G4 every earlier module keeps its own DESIGNATED and its gates still pass  G5 the only importers are takeStanding.mjs (an export-free command) and this gate
 //
-// SABOTAGE LOG: see the header lines below (filled in after the serial pass).
+// SABOTAGE LOG (serial, in place, a mutant at a time, in a separate worktree): subStandingNav.mjs 12 listed, 12 red (the constant read from the wrong module, PREVIOUS from the edge or the cheap arm, ARMS order, the fixed cap, the reference dropped, freeze dropped, flyStanding flying the previous arm, opts dropped, a default trigger-off, the arm name retyped, the export renamed); takeStanding.mjs 9 listed, 7 red and 2 survived: `seconds: 450` -> 300 is EQUIVALENT on the one DEV mission (it collides at tick 1737, before 300 s) and is left, said plainly; `--fly` always on survived and was closed by the row that runs the command without the flag, then re-run RED (1 of 1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -60,6 +60,7 @@ const importers = walk(ENG).filter((f) => /from\s+["'][^"']*subStandingNav\.mjs[
 ok("the importers are takeStanding.mjs and this gate, nothing else", JSON.stringify(importers) === JSON.stringify(["brain/subStandingNav-selfcheck.mjs", "tools/ship/takeStanding.mjs"]), importers.join(","));
 ok("takeStanding.mjs has no exports (an entry point, not a library)", !/^\s*export\s/m.test(fs.readFileSync(path.join(ENG, "tools/ship/takeStanding.mjs"), "utf8")));
 ok("the command prints the standing arm and, with --fly, a DEV flight", (() => { const r = spawnSync(process.execPath, [path.join(ENG, "tools/ship/takeStanding.mjs"), "--fly"], { cwd: ENG, encoding: "utf8", timeout: 120000 }); return r.status === 0 && /^standing arm: avoidedge0@2\.5 \(previous: avoid@2\.5\); comparators: avoidedge0@2\.5, avoid@2\.5, any\+predict\+edge\+yield@2\.5, any\+predict\+edge\+yield$/m.test(r.stdout) && /^DEV seed 1, 450 s: collided, 0 legs, 1737 ticks, fires 11$/m.test(r.stdout); })());
+ok("without --fly the command flies nothing and prints one line", (() => { const r = spawnSync(process.execPath, [path.join(ENG, "tools/ship/takeStanding.mjs")], { cwd: ENG, encoding: "utf8", timeout: 120000 }); return r.status === 0 && r.stdout.trim().split("\n").length === 1 && !/DEV seed/.test(r.stdout); })());
 ok("no runtime file imports the module (main.js, brain.js, autopilot)", !["main.js", "brain/brain.js", "brain/autopilotSub.mjs"].some((f) => fs.existsSync(path.join(ENG, f)) && /subStandingNav/.test(fs.readFileSync(path.join(ENG, f), "utf8"))));
 
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAILED`);
