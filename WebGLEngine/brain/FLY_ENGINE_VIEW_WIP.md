@@ -2353,3 +2353,32 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the lone tu
 On SwiftShader T1 and T2 are graded and **T3 to T7 are NOT READ**.
 
 **What a hold would say, and would not.** T3 to T7 would make `hear` worth turning on for the fly eye's page wherever a frame is read back -- the lone frame at about a third of its cost, and the pipelined one faster. **Not said:** the main thread's cost of turning the loop (not measured); `gfx/device.js`'s own `frame({ read })` (not wired in this stage); why the ask works; another browser, OS or card.
+
+### 29.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gates at `a882e193b`, the sweep's fixes and log at `ccd7ee865`, 48 rows here and 13 in gfx/hearSooner's own gate, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 48 of 48, read ONCE at section 7)
+
+**What I saw before the read:** from one small page (size 32), the booleans the gate's header lists; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, 2m's V2 on six scenes, 3 warm-ups and 30 timed each way. Medians (p90), ms: **(Loff) 196.6 (215.9); (Lon) 371.1 (410.2); (Poff) 218.0 (244.1); (Pon) 312.9 (372.8).** Asks a frame: 0, 3532.5, 0, 1853.9. Hearing on gave the same words as off in all six frames, alone and pipelined.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **T1** | hearing changes no word, lone and pipelined | 90 | the same in all twelve | **HELD** |
+| **T2** | asks >= 1 a frame on, 0 off | 90 | 3532.5 and 1853.9 on; 0 and 0 off | **HELD** |
+| T3-T7 | the rig's | | NOT READ (software) | |
+| **T8** | the gate <= 120 s | 70 | 51.9 s | **HELD** |
+
+**What it says, on software only.** The engine's switch reaches both of its waits and changes no answer. On SwiftShader hearing SLOWS the frame (about 371 against 197 ms alone), as 28.1's pokes did: the software card is this machine's CPU and the loop competes with it. **On a software adapter `hear` should stay off; on the rig, T3 to T7 say.**
+
+### 29.2 THE ENGINE'S GATES, AND THE SWEEP (before the read)
+
+**The engine's gates.** All 160 gates that import `flyPageGather`, `gfx/` or `hearSooner` were run, three at a time, and the census gates. Red:
+* the census records the five new files move. Read off their gates and committed: assertionShape 2951, runtimeGap 7227 files, cliArgs NEWER, orphanSets admits flyHearEngine.
+* flyWholeFrame's contract row, which now names `setHear` and `asks`.
+* definitionGates' two rows, the same as main's.
+* Three wall-clock or contention rows under the three-way load, each green alone: flyGatherWgsl's 30 s budget, tslPhysics's contention count, and flyEngineView's 45 s budget. flyEngineView was red once more alone right after the load, then green twice alone; it imports nothing this stage touched.
+
+**The sweep.** 22 one-spot mutants (gfx/hearSooner G1-G8, flyPageGather P1-P5, flyHearEngineTiming T1-T7, flyHearEngine X1-X2), each run against hearSooner's gate and this one: 20 red by name, **two green, each a finding, fixed and re-run red**:
+* **P1:** `frame()` not waiting through `awaitHeard`. node-webgpu had mapped before the first turn, so asking or not looked the same. A gather whose maps are held 20 ms longer now proves the route.
+* **T4:** the pipelined words compared against hearing-on, not hearing-off. No case had those differ; one does now.
+
+Writing P1's row, I first got the patch condition wrong (`MAP_READ` and `GPUMapMode.READ` are both 1, so it held nothing). The row passed anyway on a run where `frame()` happened to ask. Fixed before the commit; said so.
