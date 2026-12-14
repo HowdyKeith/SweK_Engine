@@ -1393,3 +1393,21 @@ Keith, after 17.3: "continue the other chats 2h: wire the two-pass kernel into f
 ### 18.2 THE SWEEP (before the read)
 
 Fifteen one-spot mutants of the new wiring in flyEngineGpu.mjs, the whole gate run on each, every red counted: all 15 red by name, none green (X1 the dispatch mode, X2 a stale luminance, X3 `all` without twopass, X4-X15 each forecast's reading and bound, and the uniform check for twopass). Logged in the gate's header. The module was restored by the runner and is the committed one.
+
+### 18.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyenginegpu-5a2ed70a-tq00ja` at `5a2ed70a8`; peer "Greener", nvidia / pascal / D3D12, status ok, exit 0, a 104.6 s job, 177 of 177 rows; read ONCE)
+
+| id | forecast | read | verdict |
+|---|---|---|---|
+| R1 | twopass dispatch median <= 2 ms | 0.82 ms | HELD |
+| R2 | twopass end to end median <= 16 ms | 2.17 ms | HELD |
+| R3 | twopass end to end <= 0.5 of the table kernel's | 2.17 against 27.62 ms, ratio 0.079 | HELD |
+| R4 | accuracy as H1 | every frame median and p95 0.000, max 0.033 / 0.046 / 0.033 / 0.033 | HELD |
+| R5 | the table kernel's dispatch median >= 15 ms | 26.12 ms | HELD |
+
+H1 to H5 hold on the rig as on SwiftShader (H3: 0 cells differ; H4: largest gap 6.32e-4 percent); H6 is n/a there by design. The gate took 57.7 s on the rig (H8, against 90, holds there too).
+
+**What it says.** On a hardware GPU, the engine's own flight through the two-pass kernel costs 2.2 ms a frame end to end, against 27.6 ms through the table kernel: 12.7 times faster, with the table kernel's answer. The dispatch alone (0.82 ms) is slower than 14.3's 0.63 on the noise cube at 256; the frame here includes packing and writing the luminance and reading back, so R2's 16 ms forecast was very generous. The win comes from where 14.3 said it would.
+
+**Not mine, said so.** The section-10 forecasts in the same run (F2, F3 and F6 MISSED, F7 HELD on this hardware) are stage 2e's, graded by the same code as before; their numbers are not part of this register and I make no new claim on them. The Spearman lines are added after the read and are not graded: the two-pass kernel's error tracks local contrast (0.57 to 0.61), the table kernel's barely (0.02 to 0.11) -- both well inside H1's bound, and a lead for a later round, not a finding of this one.
+
+**Where 2h stands.** Done: registered, built, gated (177 rows), swept (15 of 15 red), read on SwiftShader and on the rig. Nothing shipped; the branch waits for Keith's merge.
