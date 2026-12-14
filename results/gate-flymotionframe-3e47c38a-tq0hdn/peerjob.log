@@ -1,0 +1,178 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 19's configuration: sizes 128, 256, 512; 12 timed frames and 3 warm-ups; a flight of 6 frames advancing 1.5 cm; the accuracy at 256
+  PASS  register 19's thresholds, in one place: W1's accuracy bounds, the factor 10 of I2, 1.25, 8 ms, 0.6, 0.2 to 1.0 ms, 2 and 2
+  PASS  the flight's constants are 17's scene (P1's heading and roll, the ball at elevation 10, 6 cm, radius 1.5) with the sweep 60 to 0, 6 frames, 1.5 cm
+  PASS  the stamped parts, in the order they run: the draws, the luminance passes, the panorama pass, the gather pass
+  PASS  no options: the registered configuration, software launch, the report printed, no file
+  PASS  every option read: the sizes in the order given (spaces trimmed), the accuracy at the FIRST size when 256 is not run, the flags
+  PASS  with 256 among the sizes the accuracy is at 256 wherever it stands
+  PASS  each bad value is refused by name: a repeated size, sizes out of 8..1024, five sizes, a non-number, a fraction; reps 0 and 1001; warm-up 0; frames 1 and 61; advance below 0, above 3, not a number
+  PASS  the edges are in range: sizes 8 and 1024, four sizes, frames 2 and 60, advance 0 and 3, warm-up 1, reps 1000
+  PASS  the spec names exactly these six options and two flags
+  PASS  motionArgs copies the sizes and hands everything else through
+  PASS  the page's script (read as TEXT): the engine's modules; the luminance pass and the gather built on the CLOCK's device (so their passes can be stamped); the moving field on the engine's device; the accuracy at its size only; both power preferences asked and named; the second run only when they differ; the error listener; every device destroyed
+
+2. THE FLIGHT AND THE MOVING FIELD (gfx/device.js's null backend)   (the section before took 0.0 s)
+  PASS  the flight has 6 frames, k and t from 0 to 1 in equal steps
+  PASS  frame 0 is P1 from the field's eye; every frame keeps P1's heading (f, l, u the same to 1e-15)
+  PASS  the eye advances along the forward axis, 1.5 cm in all, in equal steps (frame k is k x 0.3 cm on)
+  PASS  the ball is frame 0's bodyAt at azimuth 60 - 12k, elevation 10, 6 cm, radius 1.5: a fixed path in the world, from frame 0's pose, not one that follows the eye
+  PASS  every frame's scene has the ground
+  PASS  one frame is the start (t 0, the eye not moved, azimuth 60); an advance of 0 keeps the eye; the ball's path is taken from the argument
+  PASS  refusals by name: frames 0, 1.5 and a word; an advance below 0 and not a number
+  PASS  sameRows: the same ground and the same kinds in the same rows; another count, a marker for a ball, no ground, or nothing at all is not the same
+  PASS  the moving field holds frame 0's records, the same rows as sceneRecords makes (226: the ground's 225 tiles and the ball), as its CPU copy
+  PASS  setScene writes the next scene's records ONCE into the source buffer (one write, at offset 0) and the CPU copy is the next scene's   write:storage:0
+  PASS  and only the ball's row moved between frames 0 and 4 (the ground's 225 tiles are the same numbers)
+  PASS  setScene refuses a scene with other rows, by name, and writes nothing
+  PASS  a scene with nothing to draw is refused by name
+  PASS  the field's scene draws on the null backend, and destroy() does not throw twice
+  PASS  gpuDriven.frame({ timing: true }) returns `gpuMs` as a promise (null on the null backend, which has no card), and without timing there is no gpuMs key
+  PASS  and the promise resolves to the device frame's gpuMs (null here)
+  PASS  timing is refused with read: true, by name
+  PASS  the option is handed to device.frame as { timing: true }, and an untimed frame hands nothing (undefined, as before the edit)   {"timing":true} / undefined
+
+3. THE PASS CLOCK, against a scripted GPUDevice   (the section before took 0.0 s)
+  PASS  refusals by name: no device; a capacity that is odd, below 2, or not whole
+  PASS  the default capacity is 256 stamps (16 frames of 8 passes between reads)
+  PASS  supported: the device's own features say timestamp-query; a device without it is not supported and on() refuses by name
+  PASS  the wrapped device passes every other call through to the REAL device (its own `this`), and its fields (queue) are the real ones
+  PASS  OFF: a compute pass is begun with the caller's own descriptor object, untouched, and no query set is made
+  PASS  ON: one timestamp query set of 256 is made on the first on(), and each pass gets stamps 2i and 2i+1 in order, spelled beginningOfPassWriteIndex / endOfPassWriteIndex, on that set
+  PASS  the caller's descriptor is COPIED, not written (its label kept, the original object left without stamps)
+  PASS  the labels: six passes under "luma", then pano, gather, and the last label repeating (gather) for a third pass; pending() counts 9
+  PASS  off again: the next pass is not stamped and pending() stays 9
+  PASS  read(): milliseconds SUMMED per label from the stamp pairs: luma 6 x 1 = 6, pano 0.5, gather 0.25 + 0.125 = 0.375   {"luma":6,"pano":0.5,"gather":0.375}
+  PASS  it resolves exactly the 18 stamps taken (0..17) into a resolve buffer of 9 x 16 bytes, copies 144 bytes to a staging buffer, submits once, then maps it for reading
+  PASS  read() clears: pending() is 0 after it, and a read with nothing taken returns {} without touching the device
+  PASS  after a read the stamps start from 0 again
+  PASS  over capacity: the pass that would overflow throws by name (a clock of 4 stamps holds 2 passes)
+  PASS  an empty label list means "compute"; a single label may be a non-array
+  PASS  a pass whose end stamp is BEFORE its begin is dropped (render/gpuTimer.durationsOf), and an equal pair reads 0, not dropped
+  PASS  the staging and resolve buffers are destroyed after each read, and destroy() destroys the query set once and switches the clock off
+
+4. THE LOOPS, against a fake handle (its clock moves 1 ms per reading; every call logged)   (the section before took 0.0 s)
+  PASS  (S): holdStatic once BEFORE the loop, then warm-up + timed static frames; each timed frame 1 ms on the fake's clock
+  PASS  (M): frame i of the loop draws flight frame i mod F through the warm-ups AND the timed frames (F = 3: 0 1 2 0 1 2 0), with no holdStatic
+  PASS  (T): stamped frames cycle the flight too, and each part is summarized over the TIMED frames only (warm-up frame 0 dropped: frames 1, 2, 0, 1)   {"n":4,"median":2,"min":1,"max":3}
+  PASS  the loops refuse reps below 1 and a fractional or negative warm-up, by name, and call nothing
+  PASS  runSize: the static loop, the moving loop, the stamped loop, then the accuracy, in that order; the build times and the size handed through
+  PASS  without timestamps no stamped frame is run and `stamped` is null; without accuracy asked there is no accuracy key
+
+5. THE ACCURACY   (the section before took 0.0 s)
+  PASS  one accuracy frame per flight frame, in order; frame 0 has no previous twin (vsPrev null)
+  PASS  vsOwn is bodyAccuracy of the frame against ITS twin; vsPrev against the PREVIOUS frame's twin (frame 1 is 0.01 off frame 0's at one axis: 1 percent of full scale)
+  PASS  liveness per frame: written counts the 3n words that are not the sentinel (frame 1 misses one), the spare words read as untouched only when all 3 are the sentinel (frame 2 wrote one)
+  PASS  the answer key (added after the sweep): a ball axis is one where the key with and without the ball differ by more than 0.1 (2 of 5 here); the twin within 0.1 of the key on 1 of them, the frame on both   {"axes":2,"twinAgree":0.5,"gpuAgree":1}
+  PASS  with no ball axis the fractions are 0, not NaN
+  PASS  a read one word too long is not untouched spare words (the length is part of the check)
+
+6. THE HANDLE, on scripted pieces   (the section before took 0.0 s)
+  PASS  makeMotionHandle refuses an empty flight by name
+  PASS  the handle's fields: F the flight's length, n, the size, the build times and settings from the gather, timestamps from the clock
+  PASS  a moving frame: frame k's scene written FIRST, then six times draw a face and run the luminance pass on it, then pose k, then the gather -- in that order, nothing else   scene,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,pose,gather
+  PASS  its draws use frame k's EYE for every face (the view-projection made from eye k and face f with the field's near and far), the background, read false, the target, and no timing
+  PASS  the static frame: holdStatic writes frame 0's scene; the frame itself writes no scene, draws from frame 0's eye, pose 0, the gather
+  PASS  a stamped frame: the clock ON before anything, the labels "luma" before the draws, ["pano", "gather"] before the gather, the clock OFF after the gather, THEN the stamps read   on,scene,labels,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,pose,labels,gather,off,read
+  PASS  its draws ask for timing: true, and the parts are the stamps: draws the six frames' totals summed (6 x 0.5 = 3), luma 1.5, pano 0.25, gather 0.125, busy their sum 4.875; the wall clock read before on() and after the unpack (1 ms on the fake)   {"wall":1,"draws":3,"luma":1.5,"pano":0.25,"gather":0.125,"busy":4.875}
+  PASS  a missing stamp is NaN, not 0: a draw whose gpuMs is null and a part the clock did not read make the part and busy NaN
+  PASS  a stamped frame whose gather throws switches the clock OFF before the error comes out, and reads nothing
+  PASS  an accuracy frame: the output reset and the luminance buffer filled with the sentinel BEFORE the frame, then the moving frame k, then the engine's capture of THAT scene from eye k, then the twin with pose k and the axes   reset,write,scene,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,draw,luma,pose,gather,capture,twin
+  PASS  the poison is the luminance pass's own buffer at offset 0, pass.words sentinels; the capture is on the engine's device, the field's scene, eye k, the size, near, far and background; the twin is gatherCpu(cube, P_k, axes)
+  PASS  the accuracy frame returns the raw words, the unpacked frame and the twin
+  PASS  keyOf(k) (added after the sweep): the scene's analytic luminance along each axis from eye k with pose k, with the bodies and with none (the ground kept), and it touches no device
+  PASS  destroy(): the gather, the luminance pass, the field and the clock, each once
+
+7. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  eleven rows, I1 to I11 in order, each with a text and a detail; on this hardware fixture every one is graded
+  PASS  on a software adapter I5 to I11 are NOT READ, saying so; I1 to I4 are graded
+  PASS  an adapter whose software flag is missing counts as software (nothing is claimed for an adapter the harness did not describe)
+  PASS  I1 at its edges: median exactly 0.001 and max exactly 0.1 hold; the next double above either misses, in one frame
+  PASS  I2 at its edge: the previous frame's max exactly 10 x the own max holds, a double below misses; read in EVERY frame k >= 1
+  PASS  I2 with a flight of one frame is NOT READ, saying why
+  PASS  I3: all 3n words and untouched spare words in every frame; one word short, or a spare word written, in one frame misses
+  PASS  I1 to I3 are NOT READ when no size carries the accuracy (the accuracy size not run), saying which size
+  PASS  I4: every stamped part above zero at every size holds; ONE part at 0 in one size misses; a size with no stamps misses (it is a forecast that the stamps exist)
+  PASS  I5 at its edge: (M) exactly 1.25 x (S) holds, the next double up misses
+  PASS  I6 at its edge: (M) 8 ms holds, the next double up misses; it reads size 256, not another size
+  PASS  I7 at its edge: busy exactly 0.6 x (M) holds, a double up misses
+  PASS  I8 at its edges: pano + gather exactly 0.2 and exactly 1.0 hold; a little under 0.2 and a little over 1.0 miss; the draws and luma are not in it
+  PASS  I9 at its edge: (M) at 512 exactly 2 x (M) at 128 holds, a double up misses
+  PASS  I10 at its edge: the draws at 512 exactly 2 x those at 128 hold, a double down misses
+  PASS  I11: the two adapters' names equal holds, different misses; a missing name is NOT READ
+  PASS  a size not run makes its rows NOT READ with the reason (no 256: I5 to I8; no 512: I9 and I10), never a crash
+  PASS  and a hardware size with no stamps makes I7, I8 and I10 NOT READ (no stamps), while I5, I6 and I9 are still graded
+  PASS  the report: every line a `----` line; the adapter and both power preferences named; per size its build, (S), (M), (T) on the card, busy, the stamped wall clock and the OVERHEAD as (M) minus busy, labelled as two loops' medians
+  PASS  the report's accuracy lines: one per flight frame at the accuracy size, frame 0 with no previous twin
+  PASS  the report ends with the eleven forecasts, HELD, MISSED or NOT READ, in order
+  PASS  software, no stamps and a second adapter: SOFTWARE said, (T) not run said, the second adapter's (M) printed
+
+8. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one MOTION_JSON line, and writes --out as the same object
+  PASS  the page is handed the options, the accuracy size, the axes and the page script, with the hardware launch arguments when --hardware
+  PASS  the json carries the adapter's name, software, hardwareAsked, the flight, the sizes, both adapters, the second run and whether stamps were granted
+  PASS  the json's software flag: true when the harness says true or says nothing, false only when it says false
+  PASS  --json prints only the MOTION_JSON line; without --hardware no launch arguments are handed; the defaults are the registered configuration
+  PASS  exit 3, said on stderr, nothing on stdout: no browser; a page that failed; a device error; a page that returned nothing (its page errors named)   true,true,true,true
+  PASS  a bad option exits 2 before the page is asked for anything, naming the option
+  PASS  a failed --out write exits 1 AFTER the report and the MOTION_JSON line are printed, naming the failure
+  PASS  as a child process: a bad option exits 2 and names it, and nothing is run   [flyMotionFrame] --sizes 9,9 -- 1 to 4 distinct whole numbers from 8 to 1024, comma-separated
+[flyMotionFrame] options: --sizes --reps --warmup --frames --advan
+  PASS  a small real page (sizes 64 and 24, 1 frame, a flight of 2) exits 0 with a MOTION_JSON line: two sizes, the accuracy at the FIRST size only (256 not run), 2 flight frames
+  PASS  in that page every accuracy frame wrote all 3n words and left the spare words alone
+  PASS  the device was granted timestamp-query (gfx/device.js asks for it by default) and both sizes ran the stamped loop with every part finite and at least 0
+  PASS  every wall time is finite and positive, min <= median <= max, n = 1
+  PASS  a COARSE check that the picture is the moving scene (not I1 or I2): each frame within 1 percent of full scale of its own twin at every body axis, and frame 1 further from frame 0's twin than from its own
+  PASS  THE BALL IS WHERE THE SCENE SAYS, in every flight frame: the answer key has ball axes, and on at least half of them both the twin and the frame are within 0.1 of the key (a ball the card never moved fails this)   31:0.68/0.68 109:0.82/0.82
+  PASS  the two adapters were named, and the page reported no page error
+
+9. NOTHING ELSE MOVED: the field without motion is the field   (the section before took 6.6 s)
+  PASS  the moving field and flyEngineView.buildField draw the same counts of instances on the null backend (the same rows, the same fleets)
+
+10. THE REGISTERED EXPERIMENT (sizes 128, 256, 512; the flight in motion; the engine's own device), printed   (the section before took 0.0 s)
+  PASS  the run ran in a page and named its adapter; the software flag is a boolean   nvidia pascal, software false
+  PASS  it ran the registered configuration: sizes 128, 256 and 512, 12 timed frames each loop, 1515 axes, the panorama 1024 x 512, a flight of 6 frames, the accuracy at 256 only
+  PASS  every wall time is finite and positive, min <= median <= max
+  PASS  the page reported no page error and the report is JSON-clean
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 19 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); low-power: nvidia pascal; high-performance: nvidia pascal; the flight: 6 frames, the eye advancing 1.5 cm, the ball sweeping azimuth 60 to 0
+  ----  size 128: 1515 axes, panorama 1024 x 512; built once, not graded: the pipelines 101.9 ms, the uploads 17.4 ms; timestamp-query granted
+  ----  size 128: (S) THE STATIC FRAME median 5.50 (min 5.00, max 9.50) ms
+  ----  size 128: (M) THE MOVING FRAME median 5.75 (min 5.00, max 7.10) ms
+  ----  size 128: (T) THE STAMPED FRAME, on the card: draws median 0.06 (min 0.06, max 0.06) ms; luma median 0.04 (min 0.03, max 0.04) ms; pano median 0.06 (min 0.06, max 0.06) ms; gather median 0.37 (min 0.36, max 0.37) ms
+  ----  size 128: (T) GPU busy median 0.52 (min 0.51, max 0.53) ms; the stamped frame's own wall clock (printed only) median 6.25 (min 5.50, max 10.3) ms; OVERHEAD, (M)'s median minus GPU busy's median (two loops' medians): 5.23 ms
+  ----  size 256: 1515 axes, panorama 1024 x 512; built once, not graded: the pipelines 2.10 ms, the uploads 5.20 ms; timestamp-query granted
+  ----  size 256: (S) THE STATIC FRAME median 5.00 (min 4.90, max 6.00) ms
+  ----  size 256: (M) THE MOVING FRAME median 5.05 (min 5.00, max 6.00) ms
+  ----  size 256: (T) THE STAMPED FRAME, on the card: draws median 0.06 (min 0.06, max 0.07) ms; luma median 0.06 (min 0.06, max 0.06) ms; pano median 0.07 (min 0.07, max 0.07) ms; gather median 0.38 (min 0.37, max 0.38) ms
+  ----  size 256: (T) GPU busy median 0.57 (min 0.56, max 0.58) ms; the stamped frame's own wall clock (printed only) median 8.60 (min 6.00, max 12.6) ms; OVERHEAD, (M)'s median minus GPU busy's median (two loops' medians): 4.48 ms
+  ----  size 256, flight frame 0: against its own twin median 5.96e-6, max 2.69e-2, counts equal in 98.7 percent; against the previous frame's twin (none); 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 31, within 0.1 of the key: the twin 67.7 percent, the frame 67.7 percent (added after the sweep, not a forecast)
+  ----  size 256, flight frame 1: against its own twin median 5.96e-6, max 3.32e-2, counts equal in 98.7 percent; against the previous frame's twin max 5.85e+1; 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 34, within 0.1 of the key: the twin 70.6 percent, the frame 70.6 percent (added after the sweep, not a forecast)
+  ----  size 256, flight frame 2: against its own twin median 5.96e-6, max 3.32e-2, counts equal in 98.7 percent; against the previous frame's twin max 5.93e+1; 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 37, within 0.1 of the key: the twin 73.0 percent, the frame 73.0 percent (added after the sweep, not a forecast)
+  ----  size 256, flight frame 3: against its own twin median 5.96e-6, max 2.13e-4, counts equal in 98.7 percent; against the previous frame's twin max 5.98e+1; 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 47, within 0.1 of the key: the twin 72.3 percent, the frame 72.3 percent (added after the sweep, not a forecast)
+  ----  size 256, flight frame 4: against its own twin median 5.96e-6, max 3.32e-2, counts equal in 98.7 percent; against the previous frame's twin max 6.00e+1; 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 74, within 0.1 of the key: the twin 75.7 percent, the frame 75.7 percent (added after the sweep, not a forecast)
+  ----  size 256, flight frame 5: against its own twin median 5.96e-6, max 3.32e-2, counts equal in 98.7 percent; against the previous frame's twin max 6.00e+1; 4545 of 4545 words written, the spare words untouched; the answer key's ball axes 109, within 0.1 of the key: the twin 80.7 percent, the frame 80.7 percent (added after the sweep, not a forecast)
+  ----  size 512: 1515 axes, panorama 1024 x 512; built once, not graded: the pipelines 5.30 ms, the uploads 6.70 ms; timestamp-query granted
+  ----  size 512: (S) THE STATIC FRAME median 5.00 (min 4.90, max 7.40) ms
+  ----  size 512: (M) THE MOVING FRAME median 5.00 (min 5.00, max 6.00) ms
+  ----  size 512: (T) THE STAMPED FRAME, on the card: draws median 0.10 (min 0.09, max 0.10) ms; luma median 0.15 (min 0.15, max 0.16) ms; pano median 0.13 (min 0.13, max 0.13) ms; gather median 0.50 (min 0.50, max 0.52) ms
+  ----  size 512: (T) GPU busy median 0.88 (min 0.87, max 0.90) ms; the stamped frame's own wall clock (printed only) median 6.10 (min 5.90, max 9.10) ms; OVERHEAD, (M)'s median minus GPU busy's median (two loops' medians): 4.12 ms
+  ----  FORECAST I1: HELD -- every flight frame's eye values against its own twin: median <= 0.001 and max <= 0.1 percent of full scale   median/max by frame 5.96e-6/2.69e-2 5.96e-6/3.32e-2 5.96e-6/3.32e-2 5.96e-6/2.13e-4 5.96e-6/3.32e-2 5.96e-6/3.32e-2
+  ----  FORECAST I2: HELD -- NOT A FRAME LATE: in every frame k >= 1 the max error against the previous frame's twin is at least 10 times the max against its own   previous/own max by frame 5.85e+1/3.32e-2 5.93e+1/3.32e-2 5.98e+1/2.13e-4 6.00e+1/3.32e-2 6.00e+1/3.32e-2
+  ----  FORECAST I3: HELD -- every flight frame writes all 3n words and leaves the 3 spare words alone   written by frame 4545,4545,4545,4545,4545,4545 of 4545, the spare words untouched
+  ----  FORECAST I4: HELD -- the device has timestamp-query and every stamped part reads above zero in the median, at every size   size 128: draws 0.06, luma 0.04, pano 0.06, gather 0.37; size 256: draws 0.06, luma 0.06, pano 0.07, gather 0.38; size 512: draws 0.10, luma 0.15, pano 0.13, gather 0.50 ms
+  ----  FORECAST I5: HELD -- (M) <= 1.25 x (S) at 256   (M) 5.05 against (S) 5.00 ms, ratio 1.010
+  ----  FORECAST I6: HELD -- (M) <= 8 ms at 256   5.05 ms
+  ----  FORECAST I7: HELD -- GPU busy <= 0.6 x (M) at 256   busy 0.57 against (M) 5.05 ms, ratio 0.113
+  ----  FORECAST I8: HELD -- the panorama and gather passes together, on the card, between 0.2 and 1 ms at 256   pano 0.07 + gather 0.38 = 0.44 ms
+  ----  FORECAST I9: HELD -- (M) at 512 <= 2 x (M) at 128   5.00 against 5.75 ms, ratio 0.87
+  ----  FORECAST I10: MISSED -- the stamped draws at 512 >= 2 x the stamped draws at 128   0.10 against 0.06 ms, ratio 1.60
+  ----  FORECAST I11: HELD -- the low-power and high-performance adapters are the same one   low-power: nvidia pascal; high-performance: nvidia pascal
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted: a missed forecast is printed)
+
+11. THE GATE'S OWN COST   (the section before took 8.9 s)
+  ----  forecast I12: HELD -- this gate ran in 15.8 s against the registered 180 s (the section 11 line is the last the gate prints before its verdict)
+  PASS  I12 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+118/118 checks pass
