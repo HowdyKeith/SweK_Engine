@@ -2223,3 +2223,37 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip a
 * 2i to 2m took the moving frame from 5.05 to 1.45 ms by pipelining and fewer submits.
 * 2n showed a turning eye can skip the draws and stay exact, but saves only 0.25 ms.
 * 2o, 2q and 2r found why: a lone round trip on this rig is bounded below by a completion cadence of about 3 ms that the card's work does not reach. On the card, the frame is 0.45 ms.
+
+## 28. STAGE 2s: HEARING SOONER -- DOES ANYTHING THE PAGE DOES WHILE IT WAITS BEAT THE CADENCE? (registered 2026-12-14, before any of its code exists)
+
+**Why.** 27.3: a lone trip's latency on the rig is about max(3 ms, the card's work + up to 3 ms). Even a 0.37 ms pass never came back under 2.3 ms; only an empty pass sometimes did, as fast as 0.40. The fly-eye frame's card work is 0.45 ms. **One question: can the page, while it waits, make the browser hear the frame's completion sooner -- by yielding, or by sending it something?** (2p, the scene of many objects, moves after this.)
+
+**What I have seen (said before registering).** 27.3, 26.3, 25.3. No number of this stage exists. What I know of the mechanism: nothing read, only the timings above. A guess, untested: the GPU process checks for finished work on a timer, and perhaps also when it receives a command from the page; if so, a cheap command sent while waiting might trigger an early check. Code read: `brain/flyApartTiming.mjs` (way (A)), `brain/flyCadenceTiming.mjs`. **The page's yield:** `setTimeout(0)` is clamped to 4 ms once nested, so every wait loop here yields with a `MessageChannel` message (no clamp).
+
+**What is built.**
+* `brain/flyHearTiming.mjs` (pure), on 2r's page: **the lone turn frame** (the pose written; panorama, gather and copy in one command buffer; submitted; its map started) waited for six ways, each trip alone, 3 warm-ups and 40 timed:
+  * **(A) await:** the map awaited (2q's (A)).
+  * **(Y) yield:** until the map resolves, yield to the event loop again and again, sending nothing (the control).
+  * **(E) poke with an empty submit:** each turn of the loop, `queue.submit([])`, then yield.
+  * **(D) poke with "done?":** each turn, `queue.onSubmittedWorkDone()` (not awaited), then yield.
+  * **(W) poke with a write:** each turn, a 4-byte `writeBuffer` into a scratch buffer, then yield.
+  * **(P) poke with an empty pass:** each turn, an empty compute pass submitted, then yield.
+  The page's clock is read just before the frame's submit and when its map resolves; per trip the pokes sent are counted. Medians, 90th percentiles, min and max; the median pokes per trip.
+* **Correctness, untimed, any device:** each way's words equal (A)'s for every flight frame (the pokes touch only a scratch buffer); every poking way sends at least one poke per trip (median).
+* `tools/ship/flyHear.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** If the GPU process checks for finished work when it gets a command: sending nothing (Y) changes nothing; an empty submit may not reach the GPU process as work (E unchanged); a write or an empty pass is real work and should trigger a check (W and P faster); "done?" may or may not. I am not confident in any of it. Point estimates on the rig at 256: **(A) 3.0, (Y) 3.0, (E) 3.0, (D) 2.0, (W) 1.5, (P) 1.4 ms (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **S1** any device | every way's words equal (A)'s in every flight frame; every poking way sends at least one poke a trip (median) | 85 | a poke disturbs the frame, or the loop never ran |
+| **S2** the rig | (Y)'s median within 0.5 ms of (A)'s | 70 | yielding alone changes when the page hears: the cadence is the page's, not the GPU process's |
+| **S3** the rig | the fastest of (E), (D), (W), (P) has a median <= 0.6 x (A)'s | 45 | nothing the page sends brings the check forward |
+| **S4** the rig | (D)'s median <= 0.6 x (A)'s | 35 | asking "done?" is not a command that checks |
+| **S5** the rig | (P)'s median <= 0.6 x (A)'s | 40 | an empty pass does not trigger a check |
+| **S6** the rig | the fastest way's median <= 1.5 ms | 40 | |
+| **S7** the gate's cost | at most 120 s on this machine | 70 | |
+
+On SwiftShader S1 is graded and **S2 to S6 are NOT READ**.
+
+**What a hold would say, and would not.** S3 to S6 would give the fly-eye frame (and any lone WebGPU read-back in this browser) a way under the 3 ms floor, at the price of the pokes. **Not said:** which Chromium mechanism, or why; the pokes' cost to other work; another browser, OS or card.
