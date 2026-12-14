@@ -3514,3 +3514,33 @@ On SwiftShader H1 is graded and **H2 to H5 are NOT READ**.
 * H3 held with H2 missed: asking gives the card back its gap.
 
 **Not said:** why the browser delivers the completion when it does; any other yield than a MessageChannel; another browser, OS or card.
+
+### 41.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `7eb40ca7`, the sweep's fix at `2c19b8b95`, 30 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `7eb40ca7`, read 29 of 29, and its `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches, times masked). Its ask counts showed: heard blocks asked about 6500 to 9900 times, unheard blocks none. No time.
+
+**Two expectations of mine were wrong in sections 1 to 4, before the blind run, both in the gate:**
+* a block collects twice, not three times (the last frame is flushed, not collected), so a heard scripted block asks 6 times, not 9;
+* the two F1H blocks that meet at the round boundary run as one stretch of submits.
+
+The adapter: google swiftshader (SOFTWARE). Eight launches as registered. Every way 1/2; every timed frame's timeline read; **every heard block asked (21,360 to 22,193 times in BH, 35,085 to 36,267 in F1H) and no unheard block asked.**
+
+**Hearing's effect, per launch, ms:**
+* F1H - F1 step: 277.2, 225.9, 266.1, 249.2, 292.4, 260.5, 250.6, 271.6 (**mean 261.7, about 34 percent slower**);
+* the card's gap: no change (0.04 ms both ways);
+* the submit: +0.169 ms on average;
+* BH - B step: +53.8 to +76.8, with **the card's gap growing from 0.04 to 4.0 to 7.4 ms**.
+
+The step spread across launches: B 3.2, BH 7.1, F1 20.7, F1H 18.9.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **H1** | eight launches, every timeline read, heard blocks asked, unheard did not | 85 | all of it | **HELD** |
+| H2-H5 | the rig's | | NOT READ (software) | |
+| **H6** | the gate <= 720 s | 50 | 450.6 s | **HELD** |
+
+**What it says, on software only.** On SwiftShader the card is the CPU, so 22,000 to 36,000 asks a block take the rasterizer's own time. The heard frame is 34 percent slower. With one body the device even goes idle (gap 4 to 7 ms) while the page asks. That is the worst case for asking. On a card the asks and the rendering are on different processors, and that is what H2 to H5 ask about.
+
+### 41.2 THE SWEEP
+
+17 one-spot mutants (flyHearLoopTiming L1-L15, flyHearLoop X1-X2), each gate run stopped where section 5 begins. **16 red by name, and one green: a finding, fixed and re-run red.** L13 read H5 as `> 0.1`. Its row stood beside the edge, and its text wrongly said 0.1 could not be stood on. An unheard submit of 0 against a heard one of 0.1 stands on it exactly. The records were read off their gates and committed with the code: assertionShape 2961, runtimeGap 7257 files, cliArgs NEWER and orphanSets admit flyHearLoop.
