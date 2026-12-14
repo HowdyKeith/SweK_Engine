@@ -9,6 +9,10 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 1 --warmup 1 --frames 2
 // --launches 2 with every number masked: both launches ran, every way 1/2, and every stamped frame read (18 of 18 in each launch); C1 read MISSED there because two launches are not the registered eight.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 18 one-spot mutants (flyCardTiming K1-K16, flyCard X1-X2), each gate run stopped where section 5 begins: 17 red by name -- K1 4, K2 4, K3 2, K4 5,
+// K5 1, K6 2, K7 1, K8 3, K9 1, K10 3, K11 2, K12 5, K14 1, K15 1, K16 2, X1 1, X2 2 -- and ONE GREEN, a finding, fixed and re-run: K13 (C2 read as r > 0.6). No row stood on r = 0.6; a searched fixture
+// (0, 1, 2, 3 against 1, 0, 3, 2: r exactly 0.6) now does. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -128,6 +132,8 @@ const row = (r, id) => CT.forecastRows(r).find((x) => x.id === id);
     // edges: r exactly 0.6 is hard to build exactly; C2 is read on its two sides and on r = NaN (a card cost that does not vary)
     const flat = mk8().map((x) => ({ ...x, render: { ...x.render, F1: 1.5, B: 0.25 } }));
     ok("C2: a card cost that tracks the page's holds; one that runs opposite misses; one that does not vary (r NaN) misses", row(mkR(), "C2").held === true && row(mkR(mk8().map((x, i) => ({ ...x, render: { ...x.render, F1: 0.25 + 3 - 0.25 * i } }))), "C2").held === false && row(mkR(flat), "C2").held === false);
+    // ADDED AFTER THE SWEEP (K13, C2 read as r > 0.6, was green: no row stood ON r = 0.6). A searched fixture: card costs 0, 1, 2, 3 against page costs 1, 0, 3, 2 give r exactly 0.6 in binary.
+    ok("C2 ON its edge: four launches whose r is exactly 0.6 hold (r >= 0.6)", (() => { const four = [0, 1, 2, 3].map((c, i) => L_([1, 0, 3, 2][i], 0.5, 0, c, 0, 0.4)); return CT.cardStats(four).r === 0.6 && row(mkR(four), "C2").held === true; })());
     const sp = (a, b) => mkR(mk8().map((x, i) => ({ ...x, compute: { ...x.compute, B: i === 0 ? a : b } })));
     ok("C3 at its edge: max / min exactly 1.2 holds (0.5 against 0.6 is not exact: 0.625 against 0.75 is), a double below misses", row(sp(0.625, 0.75), "C3").held === true && row(sp(0.625, nextDown(0.75)), "C3").held === false);
     const gainAt = (g) => mkR(mk8().map((x) => ({ ...x, render: { ...x.render, F1: 1, F2: 1 - g } })));
