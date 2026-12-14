@@ -11,6 +11,10 @@
 // and printed only the counts and the words. THE FIRST SMOKE RUN FOUND A BUG OF MINE, before any time was read: A6's words DIFFERED from A1's in every frame, because each of its six frameViews calls CLEARED the
 // whole atlas, so only the last face survived. frameViews gained `clear: null` (load, as frame()'s does) and A6 clears only its first pass; the second smoke run read the counts 2/7, 1/7, 1/2, 1/2 and A6 the same
 // as A1 in all three frames. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 14 one-spot mutants (flyTailTiming T1-T12, gpuDriven G1, flyTail X1), each gate run stopped where section 7 begins: 13 red by name -- T1 2, T2 2, T3 1,
+// T4 1, T5 1, T6 1, T7 1, T8 2, T9 1, T10 1, T11 2, G1 (frameViews ignoring clear: null) red on its re-run, X1 3 -- and ONE GREEN, a finding, fixed and re-run: T12 (countWay returning TAIL_CLAIMS): every
+// scripted way counted what it claimed. A gather whose submit carries two extra buffers now. Re-run: red. (G1's first spelling matched frame()'s line too and was not run; it was re-spelt on frameViews'.)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -105,6 +109,10 @@ const scripted = () => {
     ok("(A0): A1 WITHOUT the copies -- one frameViews of six views, its frame before the gather's, the batch alone in the prelude", fvs().length === 1 && fvs()[0][1].length === 6 && sub()[1].length === 1 && cps().length === 0 && s.log.some((e) => e[0] === "batchEncode"));
     const cs = scripted(), ch = TT.makeTailHandle(cs.env), counted = {}; for (const w of TT.TAIL_WAYS) counted[w] = await ch.countWay(w);
     ok("countWay reads the counter: V2 2/7, A6 1/7, A1 1/2, A0 1/2 -- what TAIL_CLAIMS says", eq(counted, TT.TAIL_CLAIMS));
+    // ADDED AFTER THE SWEEP (T12: countWay returning TAIL_CLAIMS was green -- every scripted way counts what it claims). A gather whose submit carries two extra buffers.
+    { const sc = scripted(), g0 = sc.env.gather; let extra = 0; const counts = () => { const c = sc.env.counts(); return { calls: c.calls, cbs: c.cbs + extra }; };
+      const hh = TT.makeTailHandle({ ...sc.env, gather: { ...g0, async submit(o) { const t = await g0.submit(o); extra += 2; return t; } }, counts });
+      ok("countWay reads the device's counter, not TAIL_CLAIMS: a gather submit carrying two extra buffers makes A1 count 1 call and 4 buffers", eq(await hh.countWay("A1"), { calls: 1, cbs: 4 })); }
     ok("an unknown way, and a frame outside the flight, are refused by name", await rejectsWith(() => h.submitWay("A2", 0), /way A2 -- one of V2, A6, A1, A0/) && await rejectsWith(() => h.raw("A1", 3), /frame 3 -- 0 to 2/));
 }
 
