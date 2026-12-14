@@ -1,0 +1,76 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 28's configuration: size 256, 40 timed and 3 warm-up trips a way, the turning page's flight and ring
+  PASS  register 28's thresholds 0.5 ms (S2), 0.6 (S3 to S5), 1.5 ms (S6); the ways A, Y, E, D, W, P in that order, the pokers E, D, W, P; a cap of 100000 turns
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  hearArgs: the turning page's yaw and ring and register 19's advance, the rest handed through
+  PASS  the page's script (as TEXT): a MessageChannel yield (no setTimeout clamp), the turn handle (its capture), the hearing handle and its run, everything destroyed
+  PASS  HEAR_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE SIX WAYS, on scripted pieces (the page's clock moves 1 ms per reading; the map resolves on the third yield)   (the section before took 0.0 s)
+  PASS  makeHearHandle refuses: a queue without onSubmittedWorkDone or writeBuffer, a gather without encodeParts, no turn handle, an empty flight, no yieldTask
+  PASS  (A) (its map resolving at once here): an encoder; the pose written; the panorama, gather and copy in that encoder; the command buffer finished; THEN the clock read and the ONE submit; the map started and awaited -- no yield, no poke; then the clock and the unmap
+  PASS  (Y): yield until the map resolves (three yields here), sending NOTHING; pokes 0; the clock read after the map resolves, before the unmap
+  PASS  (E): each turn an EMPTY submit (no command buffer) then a yield, until the map resolves: three pokes
+  PASS  (D): each turn onSubmittedWorkDone() -- called, NOT awaited -- then a yield: three pokes
+  PASS  (W): each turn a 4-byte write into the 16-byte scratch buffer (its word counting up: 1, 2, 3), then a yield: three pokes; the scratch made once, COPY_DST
+  PASS  (P): each turn a new encoder with ONE empty compute pass, submitted, then a yield: three pokes
+  PASS  a map already resolved when the loop starts: one poke and one yield, not none (the loop's check comes after a turn)
+  PASS  a map that never resolves is refused by name after 100000 turns (not an endless loop), for a poking way and for (Y)
+  PASS  an unknown way, and a frame outside the flight, are refused by name before anything is sent
+  PASS  words(w, k): the output reset to the sentinel, frame k submitted and waited for way w (its pokes sent), its words read
+  PASS  capture(): the turn handle's; destroy(): the staging and the scratch buffer, once each
+
+3. THE MEASUREMENT, against a fake handle   (the section before took 0.0 s)
+  PASS  runHear: the capture; (A)'s words per frame; every other way's per frame; then each way's trips in its own block of warmup + reps, frame i mod F, in HEAR_WAYS order
+  PASS  the warm-ups are dropped: (A)'s kept 4 and 5; the pokes summarized per way (5 for a poker, 0 for A and Y)
+  PASS  sameWords: each way but (A) against (A), frame by frame; one frame of (P) differing reads as different there only
+  PASS  refusals by name: reps 0; warmup -1
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows S1 to S6, graded on this hardware fixture; on software (or no flag) S2 to S6 NOT READ
+  PASS  S1: all the same and every poker poking holds; one frame differing, a way missing from sameWords, or a poker whose median pokes is 0, misses
+  PASS  S2 at its edges: (Y) 0.5 ms above or below (A) holds; a double beyond either misses
+  PASS  fastestPoker: the poker with the smallest median, the first in E, D, W, P order on a tie; A and Y never
+  PASS  S3 at its edge: the fastest poker exactly 0.6 x (A) holds, a double above misses; it reads the FASTEST poker
+  PASS  S4 at its edge: (D) exactly 0.6 x (A) holds, a double above misses
+  PASS  S5 at its edge: (P) exactly 0.6 x (A) holds, a double above misses
+  PASS  S6 at its edge: the fastest of ALL six ways at 1.5 ms holds, a double above misses; (A) or (Y) count too
+  PASS  the report: `----` lines; the adapter; the six ways in order with their medians and, for the pokers, the pokes a trip; the words; the six forecasts last
+
+5. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one HEAR_JSON line, writes --out as the same object; the page gets the options, yaw, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the HEAR_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the HEAR_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a HEAR_JSON line, no page error
+  PASS  in that page every way gives (A)'s words in all three frames (the pokes disturb nothing)
+  PASS  in that page every poking way sent at least one poke a trip (median), and (A) and (Y) none
+  PASS  every way timed twice, every median finite
+
+6. THE REGISTERED EXPERIMENT (size 256; the lone turn frame waited for six ways; the engine's own device), printed   (the section before took 8.4 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, each of the six ways 40 timed trips, the words checked in all 6 frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 28 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; the lone turn frame, each trip alone, waited for six ways; 3 warm-up and 40 timed each
+  ----  (A) AWAIT THE MAP: median 3.00, 90th percentile 3.50 (min 2.40, max 3.90) ms
+  ----  (Y) YIELD, SEND NOTHING: median 3.00, 90th percentile 3.70 (min 2.50, max 9.10) ms
+  ----  (E) POKE: AN EMPTY SUBMIT: median 17.9, 90th percentile 24.9 (min 1.50, max 27.3) ms; pokes a trip: median 615.5 (max 938.0)
+  ----  (D) POKE: onSubmittedWorkDone(): median 0.90, 90th percentile 1.00 (min 0.70, max 1.10) ms; pokes a trip: median 32.0 (max 39.0)
+  ----  (W) POKE: A 4-BYTE WRITE: median 0.90, 90th percentile 1.00 (min 0.80, max 8.90) ms; pokes a trip: median 61.0 (max 68.0)
+  ----  (P) POKE: AN EMPTY PASS: median 35.7, 90th percentile 43.6 (min 5.30, max 51.5) ms; pokes a trip: median 871.5 (max 1265.0)
+  ----  each way against (A), word for word: Y the same in all 6; E the same in all 6; D the same in all 6; W the same in all 6; P the same in all 6
+  ----  FORECAST S1: HELD -- every way's words equal (A)'s in every flight frame; every poking way sends at least one poke a trip (median)   Y same, E same, D same, W same, P same; pokes a trip (medians) E 615.5, D 32.0, W 61.0, P 871.5
+  ----  FORECAST S2: HELD -- (Y)'s median within 0.5 ms of (A)'s   3.00 against 3.00 ms
+  ----  FORECAST S3: HELD -- the fastest of (E), (D), (W), (P) has a median <= 0.6 x (A)'s   D 0.90 against A 3.00 ms
+  ----  FORECAST S4: HELD -- (D)'s median <= 0.6 x (A)'s   0.90 against 3.00 ms
+  ----  FORECAST S5: MISSED -- (P)'s median <= 0.6 x (A)'s   35.7 against 3.00 ms
+  ----  FORECAST S6: HELD -- the fastest way's median <= 1.5 ms   D 0.90 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 4.4 s)
+  ----  forecast S7: HELD -- this gate ran in 13.1 s against the registered 120 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  S7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 28 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 1f881b8d4 -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+44/44 checks pass
