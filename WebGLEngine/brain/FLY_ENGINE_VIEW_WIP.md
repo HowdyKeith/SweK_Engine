@@ -1641,3 +1641,33 @@ The adapter: google swiftshader (SOFTWARE). Size 256, the gather's ring 4, 30 ti
 ### 21.2 THE SWEEP (before the read)
 
 16 one-spot mutants, the whole gate on each: 15 red by name; **Q13 green and EQUIVALENT** (it wrapped `submitOnly` in an async function returning the same ticket; its label named an intent the edit did not carry out), said rather than covered. No row was added and no module changed.
+
+### 21.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyring-ebe7a691-tq0l7m` at `ebe7a691f`; peer "Greener", status ok, exit 0, a 53.2 s job, the gate's own clock 8.5 s, 42 of 42 rows; read ONCE at section 6)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the gather's ring 4, 30 timed frames and 3 warm-ups each depth.
+
+| depth | median | 90th percentile | min | max | my estimate (median, p90) |
+|---|---|---|---|---|---|
+| (P1) 1 in flight | 2.60 | 2.90 | 0.70 | 5.00 | 2.5, 5.0 |
+| (P2) 2 in flight | 2.50 | 3.20 | 0.80 | 5.60 | 1.6, 2.5 |
+| (P3) 3 in flight | 2.80 | 2.90 | 0.70 | 5.10 | 1.2, 1.8 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **K1** | every frame's words its own, d = 1, 2, 3 | 90 | all 18 the same | **HELD** |
+| **K2** | collected at step k + d exactly | 90 | every one | **HELD** |
+| **K3** | (P2)'s median <= 0.8 x (P1)'s | 55 | 2.50 against 2.60, ratio 0.962 | **MISSED** |
+| **K4** | (P2)'s p90 <= 0.6 x (P1)'s | 60 | 3.20 against 2.90, ratio 1.103 | **MISSED** |
+| **K5** | (P3)'s median <= 0.85 x (P2)'s | 50 | 2.80 against 2.50, ratio 1.120 | **MISSED** |
+| **K6** | (P2)'s median <= 2.0 ms | 55 | 2.50 | **MISSED** |
+| **K7** | the gate <= 120 s | 60 | 27.1 s on SwiftShader (21.1); 8.5 s here | **HELD** |
+
+**Three held, four missed** (the expected count by the registered confidences was 4.60). **Every timing forecast missed, all the same way: more frames in flight did not make the frame cheaper.**
+
+**What it says.**
+* **The pipelined frame is about 2.5 ms however many frames are in flight** (2.60, 2.50, 2.80; the p90s 2.90, 3.20, 2.90), and it repeats 20.3's one-in-flight read (2.50) in a second run. My model -- the frame falls toward the round trip divided by the depth -- is wrong: a frame does not wait for its OWN answer any more, yet each still costs about 2.5 ms. So the limit is a RATE, not a latency: something processes one frame's work in about 2.5 ms and does not overlap one frame's with the next.
+* **What that rate is, I have not measured.** 20.3 put the renderer's own encoding and submitting at about half a millisecond and the card's work at about 0.6 (19.3), so neither is 2.5 ms. A reading, untested: the browser's GPU process handles each of the frame's thirteen submits (six draws, six luminance passes, the gather) in turn, and that per-submit work, which the page's clock cannot see, is the rate. If so, **20.3's conclusion that one command buffer for the frame "would save little" was drawn from the wrong clock** -- it measured the renderer's side of the submits only -- and that change is back on the table as the test of this reading.
+* **Exactness holds at every depth** (K1, K2), on a card as on SwiftShader. Two or three frames in flight cost two or three frames of latency and buy nothing here, so **one frame in flight (a ring of 2) is the setting to keep**.
+* The steps still run from 0.7 to 5.6 ms at every depth: the slow steps are not a frame waiting for its own answer (depth does not move them), which is consistent with a queue that sometimes takes two frames' worth of work at once. Untested.
+
+**Not said:** what the GPU process does with a submit (this harness has no clock inside it); whether fewer submits change the rate (the round that would test it); a display's vsync; other sizes.
