@@ -10,5 +10,6 @@
  "created": "2026-12-14T15:43:22Z",
  "commit": "061a412ea2ddd8f979397347e4bb6f10952f8264",
  "by": "vm",
- "note": "Fly eye 2t (register 29): hearing sooner in the engine -- flyPageGather's hear (gfx/hearSooner) on 2m's V2, alone and pipelined, off and on; T3-T7 are the rig's. Read once at section 7."
+ "note": "Fly eye 2t (register 29): hearing sooner in the engine -- flyPageGather's hear (gfx/hearSooner) on 2m's V2, alone and pipelined, off and on; T3-T7 are the rig's. Read once at section 7.",
+ "sig": "f5f6cea4e377507b01e65b7d94c17a4e63136a29727480c9b10c7c9d49028d3f"
 }
