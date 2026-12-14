@@ -1549,3 +1549,22 @@ The adapter: nvidia pascal, hardware, the hardware launch (no fallback). Low-pow
 On SwiftShader J1 and J2 are graded and **J3 to J7 are NOT READ**, as in 16 to 19.
 
 **What a hold would say, and would not.** J5 and J6 say where the 4.5 ms is; J3 and J4 what pipelining is worth; J1 and J2 that it costs exactly one frame of latency and nothing in accuracy. **Not said:** one command buffer for the whole frame (the draws are gfx/device.js frames; merging them is a larger change, for after this says whether submits matter); other sizes; webgl2; a display's vsync; a real fly eye's axes.
+
+### 20.1 RESULT on SwiftShader, the read (2026-12-14: the code, the gate and the sweep's fixes committed at `06518f5a4`, 70 rows, 0 red; every run before it printed with its `----` lines removed; then the gate's own run, 70 of 70, read ONCE at section 7)
+
+**What I saw before the read:** booleans from one smoke page (the gate's header lists them). No time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, a ring of 2, 20 timed frames and 3 warm-ups each loop. Medians, ms: **(M) 148.4; (I) W 0.10, D 0.50, L 0.05, G 0.10, R 155.8, U 0.10, total 156.4; (P) 152.2.** Every flight frame collected exactly one step later, its own words, never the next frame's.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **J1** | pipelined answer = unpipelined answer, word for word, every frame | 90 | all six the same | **HELD** |
+| **J2** | one frame late, exactly | 90 | collected at k+1 every time; never the next frame's words | **HELD** |
+| J3-J7 | the rig's | | NOT READ (software) | |
+| **J8** | the gate <= 120 s | 60 | 17.0 s | **HELD** |
+
+**What it says.** The pipelined read-back is exactly right and exactly one frame late, on the engine's own device. **What it cannot say, and the reason is the device:** on SwiftShader the CPU's encoding and submitting is under 1 ms of a 156 ms frame and the WAIT is the rest, but the wait is SwiftShader doing the GPU's work on the same CPU, so pipelining hides nothing: (P) 152 against (M) 148. On SwiftShader there is no second processor to overlap with. Whether there is one on the rig, and how much it hides, is J3 to J7's.
+
+### 20.2 THE SWEEP (before the read)
+
+20 one-spot mutants, the whole gate on each: 17 red by name at first. **R1 (submit awaiting its own map) was GREEN** -- it would undo the pipelining while every row passed; a row now reads the staging buffer's `mapState` as submit returns. **R3 (a slot reused) ended the gate in an unhandled rejection**; unhandled rejections are now a named red row. **P3 (the draws' and the luminance passes' times swapped) was GREEN**, because the fake clock moved alike for both; a row now costs a draw 10 and a luminance pass 1. Re-run: R1 1 red, R3 3 red with no crash, P3 1 red. 68 rows became 70. The modules did not change after the sweep; only the gate did.
