@@ -1,0 +1,69 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 37's configuration: size 256, 1024 bodies, 8 launches of 2 rounds, 2 warm-up and 10 pipelined steps a block, 2m's flight of 6, a ring of 2, 35's coarse level (subdiv 2 below r / d 0.05)
+  PASS  the ways and fields are 35's (B, F1, F2); the thresholds (Z1 a tenth; Z3 0.4; Z4 +0.2; Z5 0.5; Z6 0.5 to 1.4); the claim 1/2
+  PASS  T975: 30 entries; df 1 12.706, df 7 2.365 (the registered eight launches), df 30 2.042; falling
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1, launches 1 and 32
+  PASS  pairArgs: the registered rounds, bodies, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 35's three fields with their levels from 2p's still balls, the atlas, the engine's frameViews, the device's own counter, runPairLaunch with the ball fleet's levels, everything destroyed; no hearing, no picture
+  PASS  PAIR_SPEC: exactly the options --frames --launches --out --reps --size --warmup and the flags --hardware and --json, frozen; a misspelt option refused
+
+2. roundOrder, interval, pairStats AND runPairLaunch   (the section before took 0.0 s)
+  PASS  roundOrder: B first always; F1, F2 in rounds 0, 2, ...; F2, F1 in rounds 1, 3, ...
+  PASS  interval, worked by hand: [1, 2, 3, 4] -> mean 2.5, sd sqrt(5/3) = 1.2910, se 0.6455, t(0.975, 3) 3.182, 95 percent 0.446 to 4.554
+  PASS  interval: eight equal values (0.75, exact in binary) give sd 0 and an interval of one point; refusals by name: one value, a NaN, 32 values
+  PASS  pairStats: the gains and costs in launch order and an interval of each; fewer than two launches refused
+  PASS  runPairLaunch: every way counted and its levels read straight after its frame; then round 1 B, F1, F2 and round 2 B, F2, F1, each a pipelined block; no lone step, no picture
+  PASS  per way: 4 pooled steps, 2 round medians; THE GAIN median(F1) - median(F2) = 1.5, THE COST median(F1) - median(B) = 3; counts and levels as read
+  PASS  a cost carried over from the way before (2 ms on a step straight after F1) lands on the WARM-UPS -- F2's first step in round 1, B's first in round 2 -- so F2's round medians stay 2, 2 and the gain reads 4 - 2 = 2
+  PASS  refusals by name: rounds 0, reps 0, warmup -1, no levels, a ladder not B, F1, F2
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows Z1 to Z6, all held at the point estimates (gains mean 0.6, sd 0.262; costs 0.9); on software (or no flag) Z2 to Z6 NOT READ
+  PASS  Z1: seven launches miss; one way at 1/3 misses; one launch whose F2 instances differ from F1's, or whose fine share is over a tenth, or with one level, misses
+  PASS  Z2 at its edge: an interval whose low end is a hair above zero holds, a hair below misses
+  PASS  Z2 ON its edge: an interval of exactly 0 to 0 misses (the interval must lie ABOVE zero)
+  PASS  Z5 ON its edge: a standard deviation of exactly 0.5 misses (it must be UNDER 0.5)
+  PASS  Z3 at its edge: a mean gain of exactly 0.4 holds, a double below misses
+  PASS  Z4 at its edge: mean gain 0.95 with mean cost 0.75 holds (exactly +0.2), a gain a double above misses
+  PASS  Z5 near its edge: a standard deviation of 0.499 holds, 0.501 misses
+  PASS  Z6 at its edges: mean costs 0.5 and 1.4 hold; a double outside either misses
+  PASS  the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with its medians, round medians, gain, cost and levels; the intervals; the six forecasts last
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes EIGHT harness calls, each the same script, arguments, axes and hardware arguments; exits 0, prints the report then PAIR_JSON, writes --out as the same object
+  PASS  --launches 3 makes three harness calls
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter or software flag that changes between launches does too
+  PASS  exit 2 on a bad option; exit 1 on a failed --out write after the PAIR_JSON line
+  PASS  a small real run (size 32, a flight of 2, two launches) exits 0 with a PAIR_JSON line, no page error
+  PASS  in both launches THE DEVICE'S OWN QUEUE counted 1/2 for every way, the GPU's cull split F2's bodies as F1's in two levels, the rounds swapped, the gain and cost finite   [{"B":[2],"F1":[1059],"F2":[26,1033]},{"B":[2],"F1":[1059],"F2":[26,1033]}]
+
+5. THE REGISTERED EXPERIMENT (size 256; eight launches of B, F1, F2; the engine's own device), printed   (the section before took 13.9 s)
+  PASS  the run ran eight pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 swapped rounds, every way 20 pipelined steps
+  PASS  every summary finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 37 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 8 launches, each a fresh page: 2 rounds (B, then F1 and F2 in swapped order), 2 warm-up and 10 pipelined steps a block
+  ----  launch 1: medians B 1.30, F1 2.95, F2 1.30; round medians F1 2.95, 2.40, F2 1.35, 1.30; GAIN 1.65, cost 1.65; levels F2 [26,1033]
+  ----  launch 2: medians B 1.20, F1 2.40, F2 2.40; round medians F1 2.40, 2.50, F2 2.25, 2.40; GAIN 0.00, cost 1.20; levels F2 [26,1033]
+  ----  launch 3: medians B 1.20, F1 2.80, F2 1.50; round medians F1 2.50, 2.95, F2 1.50, 1.55; GAIN 1.30, cost 1.60; levels F2 [26,1033]
+  ----  launch 4: medians B 1.65, F1 2.55, F2 1.70; round medians F1 2.55, 2.10, F2 1.70, 2.05; GAIN 0.85, cost 0.90; levels F2 [26,1033]
+  ----  launch 5: medians B 1.15, F1 3.10, F2 1.40; round medians F1 3.35, 1.75, F2 2.15, 1.30; GAIN 1.70, cost 1.95; levels F2 [26,1033]
+  ----  launch 6: medians B 1.85, F1 2.10, F2 2.00; round medians F1 2.10, 2.35, F2 2.00, 1.40; GAIN 0.10, cost 0.25; levels F2 [26,1033]
+  ----  launch 7: medians B 1.20, F1 2.00, F2 1.75; round medians F1 2.55, 1.75, F2 1.75, 2.00; GAIN 0.25, cost 0.80; levels F2 [26,1033]
+  ----  launch 8: medians B 1.30, F1 3.00, F2 1.60; round medians F1 3.00, 2.75, F2 1.50, 2.00; GAIN 1.40, cost 1.70; levels F2 [26,1033]
+  ----  the gain F1 - F2 over 8 launches: mean 0.91, sd 0.71, se 0.25, 95 percent 0.32 to 1.50 ms (t 2.365); the cost F1 - B: mean 1.26, sd 0.57, 95 percent 0.78 to 1.74 ms
+  ----  FORECAST Z1: HELD -- all 8 launches ran; every way 1 call and 2 buffers; F2's ball instances equal F1's in every launch, at most 10 percent fine   8 launches; levels F1 [1059] F2 [26,1033]
+  ----  FORECAST Z2: HELD -- the 95 percent interval of the mean gain lies above zero   0.91 ms, 0.32 to 1.50
+  ----  FORECAST Z3: HELD -- the mean gain is at least 0.4 ms   0.91 ms
+  ----  FORECAST Z4: HELD -- the mean gain is at most the mean cost + 0.2 ms   0.91 against 1.26 ms
+  ----  FORECAST Z5: MISSED -- the gain's standard deviation across launches is under 0.5 ms   0.71 ms
+  ----  FORECAST Z6: HELD -- the mean cost is 0.5 to 1.4 ms   1.26 ms (0.78 to 1.74)
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 15.7 s)
+  ----  forecast Z7: HELD -- this gate ran in 29.8 s against the registered 480 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  Z7 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 37 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 32b938b3a -- the section exists, every one of its 7 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+37/37 checks pass

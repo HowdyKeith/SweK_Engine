@@ -1,0 +1,13 @@
+{
+ "id": "gate-flypair-e5680def-tq1wjy",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 73.507,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T19:57:46.787Z",
+ "note": ""
+}
