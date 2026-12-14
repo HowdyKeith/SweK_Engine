@@ -2882,3 +2882,38 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the ladder 
 **Not said.** A cost per triangle (the GPU cull's share is not separated from the draw's); LOD or a lower subdivision (one level, the field's); occlusion; where between 128 and 1024 the knee is; another browser, OS or card.
 
 **Next, if pursued:** the knee and its cure. Either fill in the ladder between 128 and 1024 to place the knee, or keep 1024 bodies and give them a second LOD (gpuDriven's `thresholds`, unused by the field so far), to see how much of the 2.2 ms a cheaper far mesh takes back.
+
+## 35. STAGE 2x: A SECOND LEVEL OF DETAIL FOR THE MANY BODIES -- HOW MUCH OF THE CARD'S WORK A CHEAPER FAR MESH TAKES BACK (registered 2026-12-14, before any of its code exists)
+
+**Why.** 34.3: 1024 bodies at subdiv 4 (about six million triangles) make the card's work the frame -- the pipelined median 1.35 ms with one body, 3.60 with 1024, and pipelining's gain over a lone frame shrinks from 3.15 to 0.50 ms. Most of those bodies are far and small on the cube: a ball's angular size r / d is under 0.05 (a radius of at most about 6 pixels on a 256 face) for all but a couple of dozen. **The question: does a second, cheaper level for the far bodies give the frame back, and what does it cost in the picture the fly sees?**
+
+**What I have seen (said before registering).**
+* Code read: `render/gpuDriven.mjs` -- `rankLods` (levels ordered by triangles x shader cost, the thresholds descending), the cull shader's metric r / distance (a record below threshold k takes level k + 1), and fleets sharing ONE ladder (every fleet must bring thresholds + 1 levels), `readCountsByFleet` (instances per fleet per level, after a frame). `brain/flyMovingField.mjs`'s `buildMovingFields` (thresholds: [], one level per fleet). `brain/flyGatherWgsl.mjs`'s `unpackGather` (word 3k is axis k's cone average, 0 to 1).
+* **Computed, pure, before this section** (the 2p still balls and motionFlight's eyes, no device): bodies with r / d >= 0.05 per flight frame: 22, 23, 23, 24, 24, 22 of the 1023 still balls (and the moving ball, 1.5 cm at 6 cm, 0.25). At 0.03: 77-78; at 0.02: 176-177. Triangles per icosphere: subdiv 0 20, 1 80, 2 320, 3 1280, 4 5120. No time and no picture of this stage exists.
+
+**What is built.**
+* `brain/flyMovingField.mjs`'s `buildMovingFields` gains an option (additive; without it nothing changes): `{ coarse: { subdiv, threshold } }` -- every fleet gets two levels and the ladder one threshold. The ball and the marker: subdiv 4 (`"fine"`) and `coarse.subdiv` (`"coarse"`); the ground tile: its one mesh twice (two names), so the ground draws the same at either level.
+* `brain/flyLodTiming.mjs` (pure) on 2p's page and still balls. **Three ways, alternated in 3 rounds in the order B, F1, F2,** each a pipelined block of 2 warm-ups and 10 timed steps, then 4 lone steps -- the one-pass atlas frame, hearing off:
+  * **(B)** 2p's 1-body field, one level;
+  * **(F1)** 2p's 1024-body field, one level (subdiv 4: 2p's top rung);
+  * **(F2)** the same 1024 bodies, two levels: **subdiv 4 while r / d >= 0.05, subdiv 2 (320 triangles) below.**
+* **Counted, untimed:** calls and buffers of one lone frame per way; after a lone frame 0, the ball fleet's instances per level summed over the six faces (`readCountsByFleet`), F1 and F2.
+* **The picture, untimed:** each way's words for every flight frame; F2's drawn twice (repeat); per frame the largest change of a cone average over the 1515 axes, F2 against F1, beside F1 against B (the size of the change the bodies themselves make).
+* `tools/ship/flyLod.mjs` and its gate.
+
+**What I predict, before anything runs.** Triangles at F2: about 24 x 5120 + 1000 x 320, about 0.44 million a cube against F1's 5.2 million -- about a twelfth. If 34.3's 2.2 ms was the draws, F2 gives back nearly all of it; the cull of 1024 records stays. A subdiv 2 ball at 6 pixels differs from a subdiv 4 one by well under a pixel at the silhouette. **Point estimates on the rig, pipelined medians: B 1.3, F1 3.6, F2 1.6 ms; lone about 4.2 for all three.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **L1** any device | every way: one lone frame is 1 call and 2 command buffers | 90 | a second level costs a submission |
+| **L2** any device | frame 0: F2's ball instances in all equal F1's (the same bodies pass the cull), and F2's at the fine level are at most a tenth of them | 85 | the threshold does not split the bodies as computed |
+| **L3** any device | every flight frame: F2's words repeat, and F2's largest cone-average change from F1 is at most a tenth of F1's from B | 75 | the coarse mesh changes what the fly sees as much as the bodies do |
+| **L4** the rig | F1's pipelined median is 2.6 to 4.6 ms (34.3's 3.60 comes back) | 70 | 2p's top rung does not repeat |
+| **L5** the rig | F2's pipelined median <= F1's - 1.5 ms | 70 | the far mesh does not take back the card's work |
+| **L6** the rig | F2's pipelined median <= B's + 0.5 ms | 55 | something besides triangles -- the cull of 1024, the instances -- still costs the frame |
+| **L7** the rig | F2's pipelined p90 <= 2 x its median | 55 | the two-level frame is unsteady |
+| **L8** the gate's cost | at most 180 s on this machine | 50 | |
+
+On SwiftShader L1 to L3 are graded and **L4 to L7 are NOT READ**.
+
+**What a hold would say, and would not.** L5 with L6 would say a second level makes 1024 bodies nearly free on this card, at a picture cost L3 bounds. **Not said:** the best threshold or subdivision (one of each); popping when a body crosses the threshold (the flight is six frames); occlusion; another browser, OS or card.
