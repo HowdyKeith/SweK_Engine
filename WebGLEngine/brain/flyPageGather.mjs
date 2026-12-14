@@ -12,6 +12,7 @@
 "use strict";
 import * as T from "./flyGatherTwoPass.mjs";
 import * as G from "./flyGatherWgsl.mjs";
+import { awaitHeard } from "../gfx/hearSooner.mjs";
 
 /** The word every output word holds until a kernel writes it (a value the gather cannot make: a cone average is 0 to 1, a count and a weight are not negative). Exact in f32. */
 export const PAGE_SENTINEL = -999999;
@@ -30,13 +31,17 @@ const messageOf = (e) => String((e && e.message) || e).slice(0, 300);
 // 2026-12-14 (register 20, stage 2j) -- `ring` (default 1: nothing changes) and submit()/collect(): frame k's passes and copy go into staging slot k mod ring, the slot's map is STARTED and not awaited, and the
 // ticket is collected later (a pipelined read-back: the next frame is drawn while this one's answer comes back). A slot whose ticket was not collected is refused by name before it is reused, and frame() is
 // refused while any ticket is out (slot 0 is frame()'s own staging buffer). frame() itself is unchanged.
-export async function createPageGather({ gpu, lumaBuffer, size, axes, P, settings = {}, ring = 1, U = globalThis.GPUBufferUsage, M = globalThis.GPUMapMode, now = () => performance.now() } = {}) {
+// 2026-12-14 (register 29, stage 2t) -- `hear` (default null: nothing changes): { yieldTask } makes frame() and collect() wait for their maps through gfx/hearSooner.awaitHeard, asking the queue "done?" on
+// every turn (28.3: a lone trip 3.00 -> 0.90 ms on the rig). setHear(h) switches it; asks() counts the asks so far.
+export async function createPageGather({ gpu, lumaBuffer, size, axes, P, settings = {}, ring = 1, hear = null, U = globalThis.GPUBufferUsage, M = globalThis.GPUMapMode, now = () => performance.now() } = {}) {
     if (!gpu || typeof gpu.createShaderModule !== "function") throw new Error("createPageGather: gpu is not a GPUDevice");
     if (!Number.isInteger(size) || size < 2) throw new Error("createPageGather: size " + size + " -- a whole number, at least 2");
     if (!lumaBuffer || !(lumaBuffer.size >= 4 * 6 * size * size)) throw new Error("createPageGather: lumaBuffer must hold 6 x " + size + " x " + size + " f32 words (" + (4 * 6 * size * size) + " bytes)");
     if (!axes || axes.length === 0 || axes.length % 3) throw new Error("createPageGather: axes need a flat list of 3 numbers each, at least one axis (" + (axes ? axes.length : "none") + " numbers)");
     if (!P || !P.f || !P.l || !P.u) throw new Error("createPageGather: P needs f, l and u (flyEngineView.makePose)");
     if (!U || !M) throw new Error("createPageGather: GPUBufferUsage and GPUMapMode are needed");
+    const checkHear = (h) => { if (h !== null && (typeof h !== "object" || typeof h.yieldTask !== "function")) throw new Error("createPageGather: hear must be null or { yieldTask } (gfx/hearSooner.channelYield())"); return h; };
+    checkHear(hear);   // refused before any buffer is made
     if (!Number.isInteger(ring) || ring < 1 || ring > 8) throw new Error("createPageGather: ring " + ring + " -- a whole number from 1 to 8 (staging buffers for a pipelined read-back)");
     const s = T.twoPassSettings(settings), n = axes.length / 3, outWords = 3 * n + 3, outBytes = outWords * 4, panoWords = T.panoWords(s), panoBytes = panoWords * 4;
     const dims = { pano: T.panoDispatch(s), gather: T.gather2Dispatch(n, "parallel") };   // refuses more axes than a workgroup each can carry
@@ -80,6 +85,9 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
     await gpu.queue.onSubmittedWorkDone();
     const t2 = now();
 
+    let hearing = checkHear(hear);
+    const heard = { asks: 0 };
+    const waitMap = (p) => (hearing ? awaitHeard(p, { queue: gpu.queue, yieldTask: hearing.yieldTask, counter: heard }) : p);
     let checked = false, serial = 0;
     const out = new Array(ring).fill(null);   // the ticket each slot is holding, until it is collected
     const encodeFrame = (dst, prelude = null, before = null) => {
@@ -120,7 +128,7 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
             enc.copyBufferToBuffer(outBuf, 0, readBuf, 0, outBytes);
             gpu.queue.submit([enc.finish()]);
             if (first) { const v = await gpu.popErrorScope(); if (v) throw new Error("the device REJECTED the first frame -- an empty read-back is not a measurement: " + messageOf(v)); }
-            await readBuf.mapAsync(M.READ);
+            await waitMap(readBuf.mapAsync(M.READ));
             const raw = new Float32Array(readBuf.getMappedRange().slice(0)); readBuf.unmap();
             return raw;
         },
@@ -142,11 +150,15 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
         /** Awaits a ticket's map and returns its words (a copy); the slot is free again. A ticket that is not the slot's current one is refused. */
         async collect(ticket) {
             if (!ticket || out[ticket.slot] !== ticket) throw new Error("collect: " + (ticket ? "ticket " + ticket.serial + " is not the one staging slot " + ticket.slot + " holds" : "no ticket"));
-            await ticket.mapped;
+            await waitMap(ticket.mapped);
             const b = slots[ticket.slot], raw = new Float32Array(b.getMappedRange().slice(0)); b.unmap();
             out[ticket.slot] = null;
             return raw;
         },
+        /** 2t (register 29): hearing on ({ yieldTask }) or off (null) for the waits that follow. */
+        setHear(h) { hearing = checkHear(h); },
+        /** The "done?" asks the waits have made so far. */
+        asks: () => heard.asks,
         /** How many tickets are out. */
         pending: () => out.filter(Boolean).length,
         ring,
