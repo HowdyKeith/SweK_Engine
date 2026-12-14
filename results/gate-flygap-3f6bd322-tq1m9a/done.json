@@ -1,0 +1,13 @@
+{
+ "id": "gate-flygap-3f6bd322-tq1m9a",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 59.155,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T16:14:34.117Z",
+ "note": ""
+}

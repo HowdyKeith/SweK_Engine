@@ -1,0 +1,76 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 30's configuration: size 256, 30 timed and 3 warm-up frames a way, 2m's moving flight of 6 and a ring of 2
+  PASS  register 30's thresholds 1.2 ms (U3), 0.3 ms (U4), 0.8 ms (U5), 0.5 ms (U6), 2.5 ms (U7); the rungs T, TL, D1, D6, V2 claiming 1/1, 1/1, 1/2, 1/7 and 2/7 calls and command buffers
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  gapArgs: the registered advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 2m's six scenes, batch and gather, the device's own submit counter, the engine's channel yield, the ladder handle and its run, everything destroyed; 2m's handle not built
+  PASS  GAP_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE FIVE RUNGS, on scripted pieces (the page's clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  makeGapHandle refuses: an empty flight, not six targets, not six scenes, a gather without ring >= 2 or setHear/asks, no yieldTask, no counter
+  PASS  (T): pose k; the gather's submit with NO prelude and nothing before; no scene written, nothing drawn
+  PASS  (TL): pose k; the gather's submit WITH the luminance batch as its prelude, nothing before; nothing drawn
+  PASS  (D1): frame k's scene; ONE draw -- face 0 by scene 0 into target 0 from eye k -- deferred; pose k; the gather's submit with the prelude and that ONE buffer before it
+  PASS  (D6): the scene; SIX draws, face f by scene f into target f, deferred; pose; the gather's ONE submit carrying all six before its own (2m's V1)
+  PASS  (V2): the scene; six deferred draws; THEM submitted in their own queue call; then pose and the gather's submit with the prelude and nothing before (2m's V2)
+  PASS  countRung reads the counter: T 1/1, TL 1/1, D1 1/2, D6 1/7, V2 2/7 -- each what RUNG_CLAIMS says
+  PASS  hearing(on) is the gather's setHear with { yieldTask }, hearing(false) with null; trip(rung, k): the rung's submit and the collect, ms from before the first call (1 here), the asks across it (4 on, 0 off), the words
+  PASS  trip's clock starts BEFORE the rung's submit: a submit that takes 5 ms of the page's clock is in the trip's ms (6 here, not 1)
+  PASS  countRung reads the device's counter, not RUNG_CLAIMS: a gather submit carrying two extra buffers makes TL count 1 call and 3 buffers
+  PASS  an unknown rung, and a frame outside the flight, are refused by name before anything is submitted
+
+3. THE MEASUREMENT, against a fake handle   (the section before took 0.0 s)
+  PASS  runGap: hearing off and each rung counted; then per rung and frame the words OFF then ON; then per rung off then on, warmup + reps each; hearing OFF at the end
+  PASS  per: ten keys rung:off and rung:on, each the timed reps only (n 1) with the asks' median (7 on, 0 off)
+  PASS  same: per rung, each frame on against off; a rung whose words differ with hearing on reads as different there only
+  PASS  a measurement that throws still leaves hearing OFF
+  PASS  refusals by name: reps 0; warmup -1
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows U1 to U7, graded on this hardware fixture; on software (or no flag) U3 to U7 NOT READ
+  PASS  U1: all the same holds; one frame of one rung differing misses; a rung missing misses
+  PASS  U2: every rung asking >= 1 on and 0 off holds; one rung's on at 0.99, or one rung's off above 0, misses
+  PASS  U3 at its edge: (T) on 1.2 ms holds, a double above misses
+  PASS  U4 at its edge: (TL) on exactly (T) on + 0.3 holds, a double above misses
+  PASS  U5 at its edge: (D1) on exactly (TL) on + 0.8 holds, a double below misses
+  PASS  U6 at its edge: (V2) on exactly (D6) on + 0.5 holds, a double below misses
+  PASS  U7 at its edge: every rung off at 2.5 ms holds; one rung a double below misses; it reads the OFF medians
+  PASS  the report: `----` lines; the adapter; one line per rung with its calls and buffers, off and ON, and the asks; the words; the seven forecasts last
+
+5. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one GAP_JSON line, writes --out as the same object; the page gets the options, advance, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the GAP_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the GAP_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a GAP_JSON line, no page error
+  PASS  in that page THE DEVICE'S OWN QUEUE counted each rung as it claims: T 1/1, TL 1/1, D1 1/2, D6 1/7, V2 2/7 calls and command buffers   {"T":{"calls":1,"cbs":1},"TL":{"calls":1,"cbs":1},"D1":{"calls":1,"cbs":2},"D6":{"calls":1,"cbs":7},"V2":{"calls":2,"cbs":7}}
+  PASS  in that page every rung's words with hearing on equal them off, in all three frames
+  PASS  in that page every rung asked at least once a frame with hearing on and never with it off; every way timed twice, every median finite
+
+6. THE REGISTERED EXPERIMENT (size 256; the ladder of lone frames, hearing off and on; the engine's own device), printed   (the section before took 12.0 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, all ten ways 30 timed frames, the words checked in all 6 frames, the rungs counted as claimed
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 30 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; a ladder of lone frames, each with hearing off and on; 3 warm-up and 30 timed each
+  ----  (T) 1 call(s), 1 command buffer(s): off 3.00 (p90 3.50, 2.50 to 3.70) ms; ON 0.95 (p90 4.50, 0.80 to 9.70) ms; asks a frame on 36.0
+  ----  (TL) 1 call(s), 1 command buffer(s): off 3.00 (p90 3.50, 2.50 to 4.10) ms; ON 1.10 (p90 1.20, 0.90 to 13.3) ms; asks a frame on 26.5
+  ----  (D1) 1 call(s), 2 command buffer(s): off 3.00 (p90 3.60, 2.90 to 4.00) ms; ON 1.50 (p90 1.70, 1.10 to 13.2) ms; asks a frame on 32.5
+  ----  (D6) 1 call(s), 7 command buffer(s): off 3.95 (p90 4.50, 3.50 to 6.00) ms; ON 2.10 (p90 2.40, 1.90 to 26.2) ms; asks a frame on 66.5
+  ----  (V2) 2 call(s), 7 command buffer(s): off 3.75 (p90 4.10, 3.40 to 4.50) ms; ON 2.10 (p90 3.80, 1.90 to 16.1) ms; asks a frame on 67.5
+  ----  hearing on against off, word for word: T the same in all 6; TL the same in all 6; D1 the same in all 6; D6 the same in all 6; V2 the same in all 6
+  ----  FORECAST U1: HELD -- each way's words with hearing on equal them off, in every flight frame   T same, TL same, D1 same, D6 same, V2 same
+  ----  FORECAST U2: HELD -- each way asks at least once a frame (median) with hearing on, never with it off   T 0.00/36.0, TL 0.00/26.5, D1 0.00/32.5, D6 0.00/66.5, V2 0.00/67.5
+  ----  FORECAST U3: HELD -- (T) on <= 1.2 ms   0.95 ms
+  ----  FORECAST U4: HELD -- (TL) on <= (T) on + 0.3 ms   1.10 against 0.95 ms
+  ----  FORECAST U5: MISSED -- (D1) on >= (TL) on + 0.8 ms   1.50 against 1.10 ms
+  ----  FORECAST U6: MISSED -- (V2) on >= (D6) on + 0.5 ms   2.10 against 2.10 ms
+  ----  FORECAST U7: HELD -- every way's median with hearing OFF >= 2.5 ms   T 3.00, TL 3.00, D1 3.00, D6 3.95, V2 3.75
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 2.9 s)
+  ----  forecast U8: HELD -- this gate ran in 15.1 s against the registered 120 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  U8 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 30 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 6e9850f74 -- the section exists, every one of its 8 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+44/44 checks pass
