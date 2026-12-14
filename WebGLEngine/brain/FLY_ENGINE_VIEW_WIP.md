@@ -1724,3 +1724,34 @@ The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, 30 ti
 ### 22.2 THE SWEEP (before the read)
 
 19 one-spot mutants (the batch, the gather's prelude, the three ways, the command), the whole gate on each: **all 19 red by name, none green, no crash.** No row was added and no module changed.
+
+### 22.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flysubmit-c09c0e72-tq0m6q` at `c09c0e72f`; peer "Greener", status ok, exit 0, a 51.6 s job, the gate's own clock 8.3 s, 52 of 52 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame in flight, 30 timed frames and 3 warm-ups each way. The device's own submits in one frame: **13, 8, 7.**
+
+| way | submits | median | 90th percentile | min | max | my estimate |
+|---|---|---|---|---|---|---|
+| (V13) | 13 | 2.60 | 3.20 | 0.60 | 5.80 | 2.5 |
+| (V8) | 8 | 1.90 | 2.10 | 0.80 | 5.50 | 1.6 |
+| (V7) | 7 | 1.75 | 2.00 | 0.50 | 6.10 | 1.4 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **L1** | V8 and V7 equal V13, word for word | 90 | all twelve the same | **HELD** |
+| **L2** | submits counted 13, 8, 7 | 95 | 13, 8, 7 | **HELD** |
+| **L3** | (V7)'s median <= 0.75 x (V13)'s | 55 | 1.75 against 2.60, ratio 0.673 | **HELD** |
+| **L4** | (V8)'s median <= 0.85 x (V13)'s | 60 | 1.90 against 2.60, ratio 0.731 | **HELD** |
+| **L5** | (V7)'s median <= 2.0 ms | 45 | 1.75 | **HELD** |
+| **L6** | (V7)'s p90 <= (V13)'s | 55 | 2.00 against 3.20 | **HELD** |
+| **L7** | the gate <= 120 s | 60 | 24.0 s on SwiftShader (22.1); 8.3 s here | **HELD** |
+
+**All seven held** (the expected count by the registered confidences was 4.60). My point estimates were about 0.3 ms LOW for the two new ways: I priced a submit at 0.19 ms, and it is about 0.14.
+
+**What it says.**
+* **21.3's reading is confirmed: the pipelined frame's rate is its submits.** Removing five submits saved 0.70 ms (2.60 to 1.90), removing six saved 0.85 (to 1.75): about **0.14 ms a submit** both ways, which the page's own clock never saw (20.3 put the renderer's whole encode-and-submit at half a millisecond; the rest is the browser's GPU process, per submit). 20.3's "one command buffer would save little" was drawn from the wrong clock, as 21.3 suspected, and is withdrawn.
+* **The frame is now 1.75 ms, 0.67 of where 2k left it,** and its 90th percentile fell with it (3.20 to 2.00), so the steady steps got cheaper, not only the median. The answer is the same word for word (L1).
+* **What is left:** seven submits, about 1.0 ms of them by this price, and about 0.75 ms of everything else (the card's 0.6 is in there, overlapped or not). Six of the seven are the six DRAWS, one gfx/device.js frame each. By this price one submit for the six draws would take the frame to about 1.0 ms; that is the engine-device change 22 set aside, and now there is a number for what it is worth.
+
+**Cautions.** The page's clock moves in steps of about 0.05 to 0.1 ms (20.3), so 0.14 a submit is from differences of 0.7 and 0.85 ms, not a fine measurement. The maxima (5.5 to 6.1 ms) did not move with the submits: some steps still take a whole round trip, whatever the way. Untested why.
+
+**Not said:** the six draws in one submit (the next round, if wanted, and a change to gfx/device.js or gpuDriven, which are the engine's); other sizes; a display's vsync.
