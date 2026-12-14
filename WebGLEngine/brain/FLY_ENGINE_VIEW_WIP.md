@@ -2685,3 +2685,38 @@ The adapter: google swiftshader (SOFTWARE). Size 256, the four ways pipelined, a
 **The bug.** The first smoke run (counts and words only) read A6's words DIFFERENT from A1's in every frame. Each of A6's six `frameViews` calls cleared the WHOLE atlas, so only the last face survived. `render/gpuDriven.mjs`'s `frameViews` gained `clear: null` (begin, not clear: load the target, as `frame()`'s `clear: null` has done since Level 13), and A6 clears only its first pass. The gpuDriven gate and the atlas gate were run after; green.
 
 **The sweep.** 14 one-spot mutants (flyTailTiming T1-T12, gpuDriven G1, flyTail X1): 13 red by name, and **one green, a finding, fixed and re-run red**: T12, countWay returning the claims. Every scripted way counted what it claimed; a gather whose submit carries two extra buffers now proves it. G1's first spelling matched `frame()`'s line too and did not run; re-spelt on `frameViews'`, it is red twice. The records were read off their gates and committed with the code: assertionShape 2954, runtimeGap 7236 files, cliArgs NEWER, orphanSets admits flyTail.
+
+### 32.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flytail-55a66720-tq1pgw` at `55a667204`; peer "Greener", status ok, exit 0, a 56.3 s job, the gate's own clock 14.2 s, 45 of 45 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the four ways pipelined, alternated in 5 rounds of 3 warm-ups and 20 timed steps, 100 pooled a way. The device's queue: V2 2/7, A6 1/7, A1 1/2, A0 1/2. A6 gave A1's words in all six frames. ms:
+
+| way | median | p90 | p99 | max | min | above 2 ms | round medians |
+|---|---|---|---|---|---|---|---|
+| (V2) six passes, six targets | 1.20 | 1.90 | 7.40 | 9.30 | 0.30 | 6 of 100 | 1.45, 1.20, 1.20, 1.20, 1.20 |
+| (A6) six passes, the atlas, copies | 1.30 | 1.60 | 7.00 | 7.40 | 0.40 | 5 of 100 | 1.40, 1.40, 1.30, 1.30, 1.30 |
+| **(A1) one pass, the atlas, copies** | **1.00** | **1.20** | **3.80** | 7.30 | 0.20 | **2 of 100** | 1.10, 1.10, 1.00, 1.00, 1.00 |
+| (A0) A1 without the copies (timing only) | 0.90 | 1.10 | 1.50 | 7.20 | 0.30 | 1 of 100 | 1.00, 0.90, 1.00, 0.90, 0.90 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **W1** | A6's words equal A1's | 80 | all six the same | **HELD** |
+| **W2** | counted 2/7, 1/7, 1/2, 1/2 | 90 | exactly | **HELD** |
+| **W3** | V2's tail share <= 5 percent | 70 | 6 percent | **MISSED** |
+| **W4** | A1's tail >= 2 x V2's and >= 5 percent | 50 | 2 against 6 percent | **MISSED** |
+| **W5** | A0's tail < A1's | 45 | 1 against 2 percent | **HELD** |
+| **W6** | A6's tail >= A1's | 45 | 5 against 2 percent | **HELD** |
+| **W7** | the gate <= 120 s on this machine | 50 | 117.8 s on SwiftShader (32.1); 14.2 s here | **HELD** |
+
+**Five held, two missed** (the expected count by the registered confidences was 4.3). The miss that matters is W4.
+
+**What it says.**
+* **31.3's tail was the run, not the atlas.** Alternated in rounds, with 100 steps a way, the one-pass atlas (A1) has the SMALLEST tail of the three real frames: 2 of 100 steps above 2 ms, p90 1.20, p99 3.80. V2 has 6 of 100 (p90 1.90, p99 7.40); A6 has 5. 31.3's block of 30 caught a bad stretch: one run of 30, read as the atlas's character. The registration warned of exactly that (W4's miss line), and the rounds were built to answer it.
+* **So the atlas is the better pipelined frame on both counts:** a median of 1.00 against 1.20, and a steadier tail. That is the opposite of what 31.3 suggested. Every way's round medians are steady from the second round on, and V2's first round (1.45) is the only one off.
+* **The ladder, read with care:**
+  * One pass against six into the same atlas (A1 against A6): 1.00 against 1.30 ms median, 2 against 5 slow steps. Six passes cost time and steadiness here as in 30.3.
+  * The copies (A1 against A0) cost 0.1 ms median and one slow step in 100. W5 and W6 held, but on 1 or 2 steps in 100 they are not a measured difference. The medians and p90s carry the ladder; the tail counts are too small to rank the parts.
+* **Every way has rare long steps (max 7.2 to 9.3 ms).** Not the atlas's: they are on every way, a few a hundred. Their cause is not read here.
+
+**What it means.** The fly eye's pipelined frame should be the atlas: one render pass, six viewports, six copies -- **1.00 ms median, p90 1.20 at size 256 on the rig**, the same answer as V2 to 2e-6 on the card (31.3). The heard lone frame is 1.90 (31.3); the unheard lone frame 3.50.
+
+**Where the fly-eye frame stands, 2i to 2w (rig, size 256, the full moving frame, pipelined).** 5.05 ms (2i) -> 2.50 (2j) -> 1.75 (2l) -> 1.45 (2m) -> 1.20 (2t, V2) -> **1.00, p90 1.20, the atlas (2w, alternated)**. The card's own work is about 0.57 ms (19.3).
