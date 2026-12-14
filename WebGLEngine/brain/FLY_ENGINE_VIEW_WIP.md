@@ -3103,3 +3103,27 @@ L's middle rungs: launch 2, N 16 1.20 and N 128 2.10; launch 4, N 16 1.20 and N 
 On SwiftShader Z1 is graded and **Z2 to Z6 are NOT READ**.
 
 **What a hold would say, and would not.** Z2 with Z3 would say the second level is worth having on this card at 1024 bodies, with an error. Z2 missed with Z5 held would say the gain is small, not unmeasurable. **Not said:** other thresholds or subdivisions; another body count; why launches drift; another browser, OS or card.
+
+### 37.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `9237ae098`, the sweep's fix at `59604fae6`, 37 rows, 0 red; the gate's run after the fix, read ONCE. The two earlier blind runs' `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches, every number masked). Both launches ran, and every launch split F2's bodies as in 35 (F1 [1059], F2 [26, 1033]); Z1 read MISSED there because two launches are not eight. No time.
+
+**The gate's first blind run read 4 red, all fixtures of mine.** A mean of eight copies of 0.4, 0.7, 0.95, 0.5 or 1.4 is not exact in binary, so those edge rows stood off their edges. They moved to two equal launches, or to 0.75, and the second blind run read 35 of 35.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, eight launches, each a fresh page: 2 rounds (B, then F1 and F2 swapped), 2 warm-ups and 10 pipelined steps a block. Every launch, every way: 1 call and 2 buffers; F2's levels [26, 1033] in all eight.
+
+**Per launch, the gain F1 - F2 (and the cost F1 - B), ms:** 669.6 (784.3), 683.0 (786.3), 683.6 (788.8), 707.8 (819.3), 718.9 (843.5), 686.6 (803.4), 664.2 (789.1), 670.6 (791.1).
+* **The gain:** mean **685.5**, sd 19.1, se 6.76, 95 percent **669.6 to 701.5**.
+* **The cost:** mean 800.7, sd 20.8, 95 percent 783.3 to 818.1.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **Z1** | eight launches, 1/2, F2's split as 35's | 90 | all eight | **HELD** |
+| Z2-Z6 | the rig's | | NOT READ (software) | |
+| **Z7** | the gate <= 480 s | 50 | 356.5 s | **HELD** |
+
+**What it says, on software only.** On the CPU rasterizer the second level gives back 86 percent of the bodies' cost (685.5 of 800.7 ms), and the paired gain varies across launches by 3 percent (sd 19.1). The design resolves a gain to within 2 percent there. Whether the card's gain stands above its spread is what Z2 asks.
+
+### 37.2 THE SWEEP
+
+17 one-spot mutants (flyPairTiming Q1-Q14, flyPair X1-X3), each gate run stopped where section 5 begins. **15 red by name, and two green: a finding, fixed and re-run red.** Q7 read Z2 as `lo >= 0` and Q10 read Z5 as `sd <= 0.5`. My edge rows stood a hair either side of each edge and never on it. Two exact-edge rows now: an interval of exactly 0 to 0, and five gains (0.25, 0.25, 0.75, 1.25, 1.25) whose standard deviation is exactly 0.5. The records were read off their gates and committed with the code: assertionShape 2958, runtimeGap 7248 files, cliArgs NEWER and orphanSets admit flyPair.
