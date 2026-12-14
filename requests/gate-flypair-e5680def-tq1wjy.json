@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flypair-e5680def-tq1wjy",
+ "kind": "gate",
+ "gate": "tools/ship/flyPair-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T19:52:46Z",
+ "commit": "e5680defc0873becd8bc444a88ebf4455c9372ce",
+ "by": "vm",
+ "note": "2z, section 37: the second LOD re-tested, eight launches, the gain inside each; forecasts Z2-Z6 are the rig's"
+}
