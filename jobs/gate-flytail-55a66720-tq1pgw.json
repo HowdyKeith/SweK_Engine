@@ -10,5 +10,6 @@
  "created": "2026-12-14T17:19:44Z",
  "commit": "55a6672041640ddeef8dc96000b209959ae14e23",
  "by": "vm",
- "note": "Fly eye 2w (register 32): the atlas's tail -- V2, A6, A1, A0 pipelined, alternated in 5 rounds; W3-W6 are the rig's. Read once at section 7."
+ "note": "Fly eye 2w (register 32): the atlas's tail -- V2, A6, A1, A0 pipelined, alternated in 5 rounds; W3-W6 are the rig's. Read once at section 7.",
+ "sig": "9e5d18e97bf7e2e421761012518f4907894d92a0e6ae8aaf7cf130b58d648bb3"
 }
