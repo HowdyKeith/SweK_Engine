@@ -5,6 +5,7 @@
 // every frame), so setScene(scene) moves the bodies by writing one buffer. Only the CENTRES and RADII move: a scene with another number of rows, or a body of another kind in a row (a ball where a marker was), is
 // refused, because the fleet of each row and its extras are uploaded once.
 // And the flight of register 19 (motionFlight): pose P1 (17's), the eye advancing along its forward axis, the ball sweeping from fly azimuth 60 to 0 at elevation 10, 6 cm away, so it crosses the frontal field.
+// And register 24's (2n): turnFlight, the eye fixed and its heading yawed, and needsCapture, which says when last frame's cube is still exact (a turn alone).
 // Pure: no node import, so a page loads it (the engine's origin serves /brain/) and a gate loads it in node.
 // NO DEVICE NUMBER WAS READ WHEN THIS FILE WAS WRITTEN.
 "use strict";
@@ -29,6 +30,39 @@ export function motionFlight({ frames = MOTION_FLIGHT.frames, advance = MOTION_F
         const az = ball.azFrom + (ball.azTo - ball.azFrom) * t;
         return Object.freeze({ k, t, eye: Object.freeze(eye), P, scene: V.makeScene({ balls: [V.bodyAt(P0, az, ball.el, ball.dist, ball.r)] }) });
     });
+}
+
+/** Register 24's turning flight: P1's pose (19's), the eye FIXED, the heading yawed about the world's up axis (+y, right-handed) by yawDeg * k / (frames - 1); the ball static in the world. */
+export const TURN_FLIGHT = Object.freeze({ forward: MOTION_FLIGHT.forward, rollDeg: MOTION_FLIGHT.rollDeg, ball: Object.freeze({ az: 30, el: 10, dist: 6, r: 1.5 }), frames: 6, yawDeg: 90 });
+
+/** v turned by deg about the world's +y axis (right-handed). Pure. */
+export function yawAboutUp(v, deg) { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]]; }
+
+/**
+ * 2n (register 24): `frames` views { k, t, eye, P, scene }, all from frame 0's eye (P1's), frame k's forward frame 0's yawed by yawDeg * k / (frames - 1) about the world's up axis with the roll kept; ONE scene for
+ * all (the ball placed from frame 0's pose at ball.az, ball.el, ball.dist). Refuses frames below 1 and a yaw that is not a finite number.
+ */
+export function turnFlight({ frames = TURN_FLIGHT.frames, yawDeg = TURN_FLIGHT.yawDeg, ball = TURN_FLIGHT.ball, forward = TURN_FLIGHT.forward, rollDeg = TURN_FLIGHT.rollDeg } = {}) {
+    if (!Number.isInteger(frames) || frames < 1) throw new Error("turnFlight: frames " + frames + " -- a whole number, at least 1");
+    if (!Number.isFinite(yawDeg)) throw new Error("turnFlight: yawDeg " + yawDeg + " -- a finite number (degrees)");
+    const P0 = V.makePose({ forward: [...forward], rollDeg }), eye = Object.freeze([...P0.eye]);
+    const scene = V.makeScene({ balls: [V.bodyAt(P0, ball.az, ball.el, ball.dist, ball.r)] });
+    return Array.from({ length: frames }, (_, k) => {
+        const t = frames > 1 ? k / (frames - 1) : 0;
+        return Object.freeze({ k, t, eye, P: V.makePose({ eye: [...eye], forward: yawAboutUp(forward, yawDeg * t), rollDeg }), scene });
+    });
+}
+
+/** Whether two scenes are the same: the same ground and the same bodies, each the same kind, centre and radius (exactly). Pure. */
+export function sameScene(a, b) {
+    return !!a && !!b && a.ground === b.ground && a.balls.length === b.balls.length && a.balls.every((x, i) => { const y = b.balls[i]; return x.kind === y.kind && x.r === y.r && x.c.length === y.c.length && x.c.every((c, j) => c === y.c[j]); });
+}
+
+/** 2n (register 24): whether `view` needs the cube captured again after `prev`'s: false ONLY when the eye is the same point and the scene the same (a turn alone); no previous view, a moved eye or a moved body: true. Pure. */
+export function needsCapture(prev, view) {
+    if (!view || !view.eye || !view.scene) throw new Error("needsCapture: a view with an eye and a scene");
+    if (!prev) return true;
+    return !(prev.eye.length === view.eye.length && prev.eye.every((e, i) => e === view.eye[i]) && sameScene(prev.scene, view.scene));
 }
 
 /** Whether two scenes have the same rows: the same ground, the same number of bodies, each body the same kind. (The records of one can then be written over the other's.) Pure. */

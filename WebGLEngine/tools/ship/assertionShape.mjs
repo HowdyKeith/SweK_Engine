@@ -1035,8 +1035,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // gates they are), distinctDefinitions and condFirst unmoved (61, 100). Read off the gate's own census, not set.
     // 2026-12-14 (the fly-eye branch, claude/sweet-lovelace-8leivh, before its ship): RE-TAKEN, read off the census, not set -- the branch's 19 new gates (the fly-eye stages 2a to 2m), each using and
     // defining ok() in the name-first shape, so gates, usesOk, definesOk and nameFirst each move by exactly 19 and the other five rows not at all: 2925/2894/2842/2728 -> 2944/2913/2861/2747.
-    gates: 2944, usesOk: 2913, definesOk: 2861, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2747, condFirst: 100, unknownSignature: 66,
+    // 2026-12-14 (2n, register 24): +1 gate, tools/ship/flyTurn-selfcheck.mjs, using and defining ok() name-first: 2944/2913/2861/2747 -> 2945/2914/2862/2748, the other five rows unmoved. Read off the census.
+    gates: 2945, usesOk: 2914, definesOk: 2862, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2748, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
