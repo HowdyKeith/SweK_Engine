@@ -9,6 +9,10 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1 --frames 5
 // --json and printed only booleans: software true, a ring of 4, at depths 1, 2 and 3 every frame collected at step k + d, its own words and not the next frame's, and every depth timed twice with p90 >= median.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 16 one-spot mutants (flyRingTiming Q1-Q12, flyPipelineTiming Q13-Q14, flyRing Q15-Q16), the whole gate on each, every red counted (42 rows): 15 red by
+// name -- Q1 5, Q2 2, Q3 7, Q4 2, Q5 2, Q6 2, Q7 2, Q8 1, Q9 1, Q10 1, Q11 1, Q12 1, Q14 1, Q15 6, Q16 1 -- and Q13 green. Q13 is EQUIVALENT, said rather than covered: it wrapped submitOnly in an async function
+// returning the same ticket (its label, "submitOnly collects", named an intent the edit did not carry out), so no row can tell it from the original. No row was added.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
