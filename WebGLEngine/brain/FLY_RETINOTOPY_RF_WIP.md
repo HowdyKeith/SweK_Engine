@@ -6007,3 +6007,85 @@ Keith, 2026-12-13 (as Part 133). This is docs/HANDOFF-2026-12-01.md item 6: "a m
 - Nothing in the default model changes.
 
 **What could follow (nothing registered).** The control peak times cannot separate an LC4-driven inhibitor from a smaller LC4 weight (reading 4). A round that asks whether SAD023 and PVLP010 act on the Giant Fiber would need a measure other than these four peak times, and none is registered.
+
+## Part 137. DIVISIVE PVLP011 OR A SMALLER WEIGHT ON DISCS THAT POP ON, RESULT OF PART 122 (2026-12-14; `brain/lplc2PopulationGfPopOn.json`, run once, committed unread at `248ca2093`, then read ONCE): **THEY DO NOT PART ON POP-ON DISCS. Every form's LPLC2 share is 0.00 mV at every size, so reading 2 is NOT READ. SEEN AFTER THE READ: the per-cell population does not respond to a disc that pops on at all, so this test could not tell the forms apart**
+
+Keith, 2026-12-14: "Read S3B, run Part 122".
+
+**What was seen before the run.**
+- Before the registration (Part 122): line 71's summary of Figure S3B.
+- Before the code: Figure S3B itself, while writing the reader. Its rough values were seen then; the read numbers were committed (`9ed458aaf`) before any model code. No model run on a pop-on disc was seen before the write.
+- The gate's section 50 runs the pop-on code on fixtures only (a fake model, made-up traces). It never ran the population on a real pop-on disc.
+
+**The fly's numbers** (`tools/ache2019FigS3B.py`, into `brain/ache2019FigS3B.json` at `9ed458aaf`; supplement sha256 in the file; e_read 0.0062 mV). The Giant Fiber's peak (mV) at 5, 10, 20, 30, 60 and 90 degrees:
+- control: 1.29, 2.10, 3.13, 3.22, 2.61, 5.10;
+- LPLC2 silenced: 1.30, 2.19, 2.04, 1.74, 1.28, 3.36;
+- LPLC2's share (control less silenced): -0.01, -0.09, 1.09, 1.48, 1.32, 1.74.
+
+**Settled at code time, before the run.** The registration left these open; they are said plainly here.
+- **The figure has no markers.** Figure S3 is one raster image in the supplement (PDF page 4, 2640 x 1535), not vector shapes. S3B draws each series as a thick line over a translucent band, so Part 57's "each marker's centre" became each line's vertex:
+  - each segment between two sizes is fitted on its edges, over the middle 60 % of its columns;
+  - the vertex is where the fitted centrelines reach the size's tick;
+  - where one line is drawn over the other (control under LPLC2-silenced, from 5 to 10 degrees), the hidden line's centre is its free edge less half its measured thickness.
+  The two segments meeting at each inner size agree to 0.003 mV. e_read is 0.006 mV, about half a pixel.
+- **The disc's onset as Ache's model sees it.** A disc that pops on has an expansion speed only at the instant it appears. The model's components take dtheta/dt as the 1 ms grid's own change: theta / 1 ms over the one frame the disc appears in, and 0 after. The step's edge sits a quarter frame before t = 0, so no time on the grid lands on it.
+  - Von Reyn's sigmoid saturates on that speed, so the LC4 term is one frame at its ceiling (about 0.40 mV before W_LC4) at d1 = 19 ms.
+  - Each other component comes on at the frame its delay names: V_i2 at 11 ms, V_i1 at 38 ms.
+- **Before the disc:** 20 ms of blank frames (the loom's own pre-hold length). The disc is then held for the 200 ms the registration names, and the run ends with it still on.
+- **The checks before the write.** Nothing would have been written unless both held:
+  - the route's r/v 10 ms loom is Part 102's at Ache's position, frame for frame (274 frames, 83 counted cells);
+  - Part 121's gain is the budget's on Part 102's r/v 40 ms trace.
+  Both held. The read recomputed every share from the committed traces and checked them.
+
+**The code** (`8a240c7a9`): `brain/lplc2Population.mjs` (`popOnTimeline`, `popOnStimulus`, `popOnRun`, `gfPopOn`, `popOnShares122` and the readings); `tools/ship/takeLplc2Population.mjs --gf --per-cell --pop-on [--write | --read]`. It is gated in `brain/lplc2Population-selfcheck.mjs` section 50: 20 rows, 451 in all. 80 mutants, 80 red. On the first pass 77 were red; the gate gained rows for the other three before the run (logged in the gate's header).
+
+**THE PEAKS (mV, the time after onset in ms; "silenced" is the same form with W_LPLC2 = 0):**
+
+| size | the fly: control | the fly: silenced | the fly: share | DIV | SUB | BASE | NONE | each form's share |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 1.29 | 1.30 | -0.01 | 0.20 at 19 | 0.20 at 19 | 0.20 at 19 | 0.20 at 19 | 0.00 |
+| 10 | 2.10 | 2.19 | -0.09 | 0.15 at 18 | 0.15 at 18 | 0.15 at 18 | 0.15 at 18 | 0.00 |
+| 20 | 3.13 | 2.04 | 1.09 | 0.00 at -20 | 0.00 at -20 | 0.00 at -20 | 0.00 at -20 | 0.00 |
+| 30 | 3.22 | 1.74 | 1.48 | 0.00 at -20 | 0.00 at -20 | 0.00 at -20 | 0.00 at -20 | 0.00 |
+| 60 | 2.61 | 1.28 | 1.32 | 0.21 at 18 | 0.21 at 18 | 0.21 at 18 | 0.21 at 18 | 0.00 |
+| 90 | 5.10 | 3.36 | 1.74 | 0.22 at 19 | 0.22 at 19 | 0.22 at 19 | 0.22 at 19 | 0.00 |
+
+At every size, each form's silenced peak is its control peak as printed.
+
+**THE READINGS (registered):**
+1. **THEY DO NOT PART ON POP-ON DISCS.** DIV's and SUB's shares differ by at most 0.000 mV (the line is 0.3). Neither share has a half size: each share's largest value is 0, so it never passes half of it.
+2. **NOT READ** (reading 1 is not PART). As printed beside it: mean |error| of the share against the fly's, DIV 0.956 mV, SUB 0.956 mV.
+
+**Reported, not read:**
+- **BASE's and NONE's shares:** 0.00 at every size; mean |error| 0.956 mV each.
+- **Each form's control peak less the fly's** (DIV, SUB, BASE and NONE alike): -1.09, -1.95, -3.13, -3.22, -2.39 and -4.89 mV. Mean |error| 2.777 mV. Within 1 mV at every size: **NO**; it is within 1 mV at none.
+
+**SEEN AFTER THE READ, NOT REGISTERED.** These come from one look at the committed traces after the read, plus Ache's constants.
+- **The population's trace is exactly 0 at every frame for 10, 20, 30, 60 and 90 degrees.** At 5 degrees it is positive on 199 of 220 frames. Its largest value is 4.3e-4 of the population's unit, at 143 ms; at Part 102's scale that is 4e-16 mV. On the looms, L's peak is 1.7 mV.
+- **So L is 0 and the forms have nothing to act on.** DIV divides L by (1 + b L) and SUB multiplies it by 0.567. Both leave 0 as 0, and so does W_LPLC2 = 0. That is why every form's share is 0 and every form's peak is NONE's.
+- **Every model peak is von Reyn's one-frame LC4 term, minus V_i2.**
+  - The LC4 term is W_LC4 x about 0.40 mV, about 0.64 mV for one frame at 19 ms. The 3-frame smoothing spreads it over three frames, about 0.215 mV each, so the peak is a three-frame plateau printed at 18 or 19 ms.
+  - V_i2 (on from 11 ms, a Gaussian of size with its peak -0.52 mV at 26 degrees) is -0.014, -0.063, -0.387, -0.456, -0.000 and -0.000 mV at the six sizes. That gives 0.20, 0.15, 0.21 and 0.22 at 5, 10, 60 and 90 degrees.
+  - At 20 and 30 degrees, V_i2 is larger than the smoothed LC4 term, so the trace never rises above 0. The printed peak is then the first blank frame (0.00 at -20 ms).
+  - V_i1 (on from 38 ms, BASE only) is not an inhibition at the small sizes: W_i1 V_i1 is +0.131 and +0.128 mV at 5 and 10 degrees. With V_i2, BASE's trace then holds at 0.117 and 0.065 mV, below the LC4 plateau. At 20 to 90 degrees the sum is negative (-0.271 to -1.067 mV). So BASE's peaks are NONE's.
+- **Why the population gives nothing was not read.** A disc that appears in one frame moves nowhere, and the population's cells read motion maps (`brain/lplc2Population.mjs`).
+
+**What it shows, said plainly.**
+- **The registration's premise was wrong for this model.** Part 122's WHY said that pop-on discs "drive the population by size alone: small discs give a small L, large discs a large one". That is true of Ache's own LPLC2 component, a Gaussian of size (C3). It is not true of the per-cell population that takes that component's place in the coupled Giant Fiber: the population gives no L on a pop-on disc. So this test **could not** tell DIV from SUB. The registered reading, THEY DO NOT PART, stands as read, but it does not say the forms would agree on a stimulus that drives L.
+- **The model's pop-on response is a small fraction of the fly's.** The model's control peaks are 0 to 0.22 mV; the fly's are 1.29 to 5.10. The fly's LPLC2-silenced series alone (1.28 to 3.36 mV) is 5.8 to 15 times the model's largest peak (0.22 mV), and in the fly that series is mostly LC4's: line 71 says LC4 silencing abolishes the pop-on almost completely. The model's LC4 term is driven by expansion speed and sees the onset for one frame only.
+- **From 20 degrees up the fly's LPLC2 share is 1.09 to 1.74 mV; the model's is 0.** The fly's LPLC2 cells respond to a disc that appears; the model's motion-built cells do not.
+
+**Against the expectations (hand reasoning, written before the run):**
+- **Reading 1, PART (65 %): did not come out.** The reasoning ("L's range over pop-on sizes is wide, and DIV takes most off the top") assumed the population responds to size. It does not respond at all.
+- Reading 2: not reached; its expectations were conditional on PART.
+- **The model's control peaks within 1 mV of the fly's at every size (25 %): did not come out**, which is the side given 75 %. The miss is far larger than the reasoning allowed: 1.09 to 4.89 mV.
+
+**What it does not say.**
+- Which of DIV and SUB is right, or whether PVLP011 acts divisively. The test did not reach them: L was 0.
+- That the forms would not part on a stimulus that drives the population (Part 122's own alternatives, two looms at once or a loom after a long dim, were not run).
+- Whether the fly's LPLC2 cells respond to the appearance itself, to the edge's sudden motion, or to something else. The model's LPLC2 shares nothing with the fly here, so it cannot say.
+- Anything about the left or the grid. Nothing in the default model changes.
+
+**What could follow (nothing registered).**
+- A pop-on stimulus cannot tell DIV from SUB in this model; a stimulus that drives L could. Part 122's backlog entry named two: two looms at once, or a loom after a long dim. Either would need its own registration and the fly's numbers to compare with.
+- That the model has no pop-on response at all is a finding about the model, not about PVLP011. Matching the fly's pop-on series would need an LPLC2 and an LC4 term that respond to an appearance. None is registered.
