@@ -3073,3 +3073,33 @@ L's middle rungs: launch 2, N 16 1.20 and N 128 2.10; launch 4, N 16 1.20 and N 
 **Not said.** Why the card's cost moves between launches (clocks, the driver's scheduling, the browser: none is read). Four launches is not a distribution: the 0.9 ms median has no stated error beyond its range.
 
 **Next, if pursued:** any further comparison on this card at this size -- the second level included -- needs a design that measures the difference inside each launch, ways alternated within one page, over enough launches (eight or more) to state an error, rather than one launch's medians.
+
+## 37. STAGE 2z: THE SECOND LEVEL OF DETAIL, RE-TESTED -- THE GAIN INSIDE EACH LAUNCH, OVER EIGHT LAUNCHES, WITH AN ERROR (registered 2026-12-14, before any of its code exists)
+
+**Why.** 36.3: the 1024-body cost is about 0.9 ms over one body (four launches: 0.60, 1.65, 1.05, 0.80), and one launch cannot name it to better than about a millisecond. So 35.3's "the second level gains nothing pipelined" was one launch's medians, against a gain of at most about 0.8 ms. **The question 35 asked, asked so it can be answered: inside each launch, how much faster is F2 (two levels) than F1 (one), and across launches, is that gain different from zero, with a stated error?**
+
+**What I have seen (said before registering).** 35.1, 35.3, 36.1, 36.3. Code read: nothing new (35's `buildMovingFields` coarse option, 2p's handle and blocks, 36's launches). No number of this stage exists.
+
+**What is built.**
+* `brain/flyPairTiming.mjs` (pure). **One launch** is one page on a fresh browser and device, holding 35's three fields: B (1 body), F1 (1024 bodies, one level), F2 (the same, subdiv 2 below r / d 0.05). Every way is counted and its ball levels read. Then **2 rounds**, each B first, then **F1 and F2 in the order F1, F2 in round 1 and F2, F1 in round 2** (so neither always follows the other). Each block: 2 warm-ups and 10 pipelined steps. No lone steps (36.3: they do not resolve the bodies) and no picture (35 read it).
+* **Per launch:**
+  * **the gain, median(F1) - median(F2)**, each over its 20 pipelined steps;
+  * **the cost, median(F1) - median(B)**.
+* **Eight launches** in one run. Across them, the mean gain, its standard deviation and standard error, and **a 95 percent interval: the mean +- t(0.975, 7) = 2.365 standard errors**. The same for the cost.
+* `tools/ship/flyPair.mjs` (the eight launches, `--launches` to change it) and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** If the cost is about 0.9 ms and nine tenths of the triangles go, the gain is about 0.7 ms. Measured inside a launch, the gain should not carry the launch-to-launch drift that made 36.3's span. **Point estimates on the rig: mean gain 0.6 ms, standard deviation 0.4; mean cost 0.9.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **Z1** any device | all eight launches ran; every way 1 call and 2 buffers; in every launch F2's ball instances equal F1's, at most a tenth of them fine | 90 | a launch failed, or the levels did not split as in 35 |
+| **Z2** the rig | the 95 percent interval of the mean gain lies above zero | 55 | the second level's gain is not shown even with eight paired launches |
+| **Z3** the rig | the mean gain is at least 0.4 ms | 45 | the far mesh gives back less than half of the bodies' cost |
+| **Z4** the rig | the mean gain is at most the mean cost + 0.2 ms | 85 | F2 is faster than the bodies cost -- something besides the triangles differs |
+| **Z5** the rig | the gain's standard deviation across launches is under 0.5 ms | 50 | pairing inside a launch does not remove the launch-to-launch drift |
+| **Z6** the rig | the mean cost is 0.5 to 1.4 ms (36.3's 0.9 repeats) | 65 | the cost moved again |
+| **Z7** the gate's cost | at most 480 s on this machine | 50 | |
+
+On SwiftShader Z1 is graded and **Z2 to Z6 are NOT READ**.
+
+**What a hold would say, and would not.** Z2 with Z3 would say the second level is worth having on this card at 1024 bodies, with an error. Z2 missed with Z5 held would say the gain is small, not unmeasurable. **Not said:** other thresholds or subdivisions; another body count; why launches drift; another browser, OS or card.
