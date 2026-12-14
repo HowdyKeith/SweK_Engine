@@ -1,0 +1,334 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 122",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Supplemental Information Figure S3B; CC BY 4.0",
+ "pdfSha256": "4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee",
+ "page": 4,
+ "image": {
+  "name": "Im3.png",
+  "size": [
+   2640,
+   1535
+  ]
+ },
+ "series": {
+  "control": "LC11 x Kir, N=6 (black): GF peak depolarisation, mV, to a disc popping on at each size, population mean",
+  "lplc2Silenced": "LPLC2 x Kir, N=5 (blue): the same",
+  "lplc2Share": "control less LPLC2 silenced (Part 122's definition; derived, not read)"
+ },
+ "frame": {
+  "y_mV_per_px": -0.0114877,
+  "y_fit_max_residual_mV": 0.000256,
+  "x_log10deg_per_px": 0.00198835,
+  "x_fit_max_residual_log10": 0.000323,
+  "yAxisPx": [
+   1006,
+   1010,
+   94,
+   620
+  ],
+  "xAxisPx": [
+   1055,
+   1713,
+   645,
+   648
+  ],
+  "yTicksPx": [
+   95.854,
+   182.907,
+   269.96,
+   357.03,
+   444.084,
+   531.098,
+   618.151
+  ],
+  "xTicksPx": [
+   1056.815,
+   1096.728,
+   1130.162,
+   1159.268,
+   1185.096,
+   1208.09,
+   1359.511,
+   1448.082,
+   1510.988,
+   1559.803,
+   1599.506,
+   1633.131,
+   1662.242,
+   1688.066,
+   1711.089
+  ],
+  "legendBoxPx": [
+   1050,
+   1398,
+   229
+  ],
+  "middleFraction": 0.6,
+  "minEdgePoints": 10,
+  "clearPx": 3
+ },
+ "eRead": 0.0062,
+ "points": [
+  {
+   "deg": 5,
+   "controlMv": 1.2866,
+   "lplc2SilencedMv": 1.3002,
+   "lplc2ShareMv": -0.0136
+  },
+  {
+   "deg": 10,
+   "controlMv": 2.1044,
+   "lplc2SilencedMv": 2.1933,
+   "lplc2ShareMv": -0.0889
+  },
+  {
+   "deg": 20,
+   "controlMv": 3.1251,
+   "lplc2SilencedMv": 2.0389,
+   "lplc2ShareMv": 1.0862
+  },
+  {
+   "deg": 30,
+   "controlMv": 3.2202,
+   "lplc2SilencedMv": 1.7368,
+   "lplc2ShareMv": 1.4834
+  },
+  {
+   "deg": 60,
+   "controlMv": 2.6061,
+   "lplc2SilencedMv": 1.2815,
+   "lplc2ShareMv": 1.3246
+  },
+  {
+   "deg": 90,
+   "controlMv": 5.1015,
+   "lplc2SilencedMv": 3.3635,
+   "lplc2ShareMv": 1.738
+  }
+ ],
+ "lines": {
+  "control": {
+   "thicknessPx": 9.784,
+   "points": [
+    {
+     "deg": 5,
+     "mV": 1.2866,
+     "pixel": [
+      1056.74,
+      506.16
+     ],
+     "segmentsDifferMv": null
+    },
+    {
+     "deg": 10,
+     "mV": 2.1044,
+     "pixel": [
+      1208.14,
+      434.98
+     ],
+     "segmentsDifferMv": 0.001
+    },
+    {
+     "deg": 20,
+     "mV": 3.1251,
+     "pixel": [
+      1359.54,
+      346.13
+     ],
+     "segmentsDifferMv": 0.0009
+    },
+    {
+     "deg": 30,
+     "mV": 3.2202,
+     "pixel": [
+      1448.1,
+      337.85
+     ],
+     "segmentsDifferMv": 0.0008
+    },
+    {
+     "deg": 60,
+     "mV": 2.6061,
+     "pixel": [
+      1599.5,
+      391.3
+     ],
+     "segmentsDifferMv": 0.0019
+    },
+    {
+     "deg": 90,
+     "mV": 5.1015,
+     "pixel": [
+      1688.06,
+      174.07
+     ],
+     "segmentsDifferMv": null
+    }
+   ],
+   "segments": [
+    {
+     "from": "5-10",
+     "columns": 73,
+     "topPts": 0,
+     "bottomPts": 57,
+     "centreFrom": "bottom edge",
+     "topFitMaxResidualMv": null,
+     "bottomFitMaxResidualMv": 0.0049,
+     "thicknessPx": null
+    },
+    {
+     "from": "10-20",
+     "columns": 91,
+     "topPts": 85,
+     "bottomPts": 80,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0058,
+     "bottomFitMaxResidualMv": 0.0059,
+     "thicknessPx": 9.836
+    },
+    {
+     "from": "20-30",
+     "columns": 53,
+     "topPts": 53,
+     "bottomPts": 53,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0059,
+     "bottomFitMaxResidualMv": 0.0058,
+     "thicknessPx": 9.768
+    },
+    {
+     "from": "30-60",
+     "columns": 91,
+     "topPts": 91,
+     "bottomPts": 91,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0055,
+     "bottomFitMaxResidualMv": 0.0057,
+     "thicknessPx": 9.784
+    },
+    {
+     "from": "60-90",
+     "columns": 53,
+     "topPts": 53,
+     "bottomPts": 53,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0058,
+     "bottomFitMaxResidualMv": 0.0054,
+     "thicknessPx": 9.784
+    }
+   ]
+  },
+  "lplc2Silenced": {
+   "thicknessPx": 9.777,
+   "points": [
+    {
+     "deg": 5,
+     "mV": 1.3002,
+     "pixel": [
+      1056.74,
+      504.98
+     ],
+     "segmentsDifferMv": null
+    },
+    {
+     "deg": 10,
+     "mV": 2.1933,
+     "pixel": [
+      1208.14,
+      427.24
+     ],
+     "segmentsDifferMv": 0.0027
+    },
+    {
+     "deg": 20,
+     "mV": 2.0389,
+     "pixel": [
+      1359.54,
+      440.67
+     ],
+     "segmentsDifferMv": 0.001
+    },
+    {
+     "deg": 30,
+     "mV": 1.7368,
+     "pixel": [
+      1448.1,
+      466.98
+     ],
+     "segmentsDifferMv": 0.0002
+    },
+    {
+     "deg": 60,
+     "mV": 1.2815,
+     "pixel": [
+      1599.5,
+      506.61
+     ],
+     "segmentsDifferMv": 0.0003
+    },
+    {
+     "deg": 90,
+     "mV": 3.3635,
+     "pixel": [
+      1688.06,
+      325.37
+     ],
+     "segmentsDifferMv": null
+    }
+   ],
+   "segments": [
+    {
+     "from": "5-10",
+     "columns": 90,
+     "topPts": 86,
+     "bottomPts": 0,
+     "centreFrom": "top edge",
+     "topFitMaxResidualMv": 0.0053,
+     "bottomFitMaxResidualMv": null,
+     "thicknessPx": null
+    },
+    {
+     "from": "10-20",
+     "columns": 91,
+     "topPts": 85,
+     "bottomPts": 86,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0062,
+     "bottomFitMaxResidualMv": 0.0059,
+     "thicknessPx": 9.912
+    },
+    {
+     "from": "20-30",
+     "columns": 53,
+     "topPts": 53,
+     "bottomPts": 53,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0056,
+     "bottomFitMaxResidualMv": 0.0056,
+     "thicknessPx": 9.769
+    },
+    {
+     "from": "30-60",
+     "columns": 91,
+     "topPts": 91,
+     "bottomPts": 91,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.0058,
+     "bottomFitMaxResidualMv": 0.0057,
+     "thicknessPx": 9.781
+    },
+    {
+     "from": "60-90",
+     "columns": 53,
+     "topPts": 53,
+     "bottomPts": 53,
+     "centreFrom": "both edges",
+     "topFitMaxResidualMv": 0.006,
+     "bottomFitMaxResidualMv": 0.0059,
+     "thicknessPx": 9.774
+    }
+   ]
+  }
+ }
+}
