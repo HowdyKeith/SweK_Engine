@@ -10,6 +10,11 @@
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; the rungs counted 1/1, 1/1, 1/2, 1/7, 2/7 calls and command buffers; every rung's words the same with hearing on and off in all three frames; asks on >= 1 and off 0 for every
 // rung; each way timed twice and every median finite. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 17 one-spot mutants (flyGapTiming L1-L16, flyGap X1), each gate run stopped where section 6 begins: 15 red by name -- L1 1, L2 1, L3 3, L4 3, L5 3,
+// L6 1, L7 3, L9 2, L10 2, L11 1, L12 2, L13 1, L14 1, L15 1, X1 2 -- and TWO GREEN, each a finding, fixed and re-run:
+//   - L8 (the trip's clock read AFTER the rung's submit): the scripted submit took no time. A submit that takes 5 ms of the clock now. Re-run: red.
+//   - L16 (countRung returning RUNG_CLAIMS): every scripted rung counts what it claims. A gather whose submit carries two extra buffers now. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -89,6 +94,14 @@ const scripted = () => {
     ok("countRung reads the counter: T 1/1, TL 1/1, D1 1/2, D6 1/7, V2 2/7 -- each what RUNG_CLAIMS says", eq(counted, GT.RUNG_CLAIMS));
     const ts = scripted(), th = GT.makeGapHandle(ts.env); th.hearing(true); const tr = await th.trip("TL", 1); th.hearing(false); const tr0 = await th.trip("TL", 1);
     ok("hearing(on) is the gather's setHear with { yieldTask }, hearing(false) with null; trip(rung, k): the rung's submit and the collect, ms from before the first call (1 here), the asks across it (4 on, 0 off), the words", eq(ts.log.filter((e) => e[0] === "hear").map((e) => e[1]), ["on", "off"]) && tr.ms === 1 && tr.asks === 4 && tr0.asks === 0 && tr.raw.length === 1);
+    // ADDED AFTER THE SWEEP (L8: the clock read AFTER the rung's submit was green -- the scripted submit took no time; L16: counts taken from RUNG_CLAIMS was green -- every scripted rung counts what it claims).
+    { const sc = scripted(); let tt = 0; const env = { ...sc.env, now: () => tt++ }; const g0 = env.gather, slow = { ...g0, async submit(o) { tt += 5; return g0.submit(o); } };
+      const hh = GT.makeGapHandle({ ...env, gather: slow }); const x = await hh.trip("T", 0);
+      ok("trip's clock starts BEFORE the rung's submit: a submit that takes 5 ms of the page's clock is in the trip's ms (6 here, not 1)", x.ms === 6); }
+    { const sc = scripted(), g0 = sc.env.gather;
+      let extra = 0; const counts = () => { const c = sc.env.counts(); return { calls: c.calls, cbs: c.cbs + extra }; }; const more2 = { ...g0, async submit(o) { const t = await g0.submit(o); extra += 2; return t; } };
+      const hh = GT.makeGapHandle({ ...sc.env, gather: more2, counts });
+      ok("countRung reads the device's counter, not RUNG_CLAIMS: a gather submit carrying two extra buffers makes TL count 1 call and 3 buffers", eq(await hh.countRung("TL"), { calls: 1, cbs: 3 })); }
     ok("an unknown rung, and a frame outside the flight, are refused by name before anything is submitted", await (async () => { const sc = scripted(), hh = GT.makeGapHandle(sc.env); const a = await rejectsWith(() => hh.trip("D2", 0), /rung D2 -- one of T, TL, D1, D6, V2/); const b = await rejectsWith(() => hh.trip("T", 3), /frame 3 -- 0 to 2/); return a && b && !sc.log.some((e) => e[0] === "submit" || e[0] === "queueSubmit"); })());
 }
 
