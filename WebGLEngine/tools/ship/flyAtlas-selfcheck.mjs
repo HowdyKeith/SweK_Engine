@@ -10,6 +10,11 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; V2 counted 2 calls carrying 7 command buffers and A1 1 carrying 2; A1's words the same as V2's in all three frames; each way timed twice. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 19 one-spot mutants (gfx/device.js DV1-DV4, render/gpuDriven.mjs GD1-GD5, flyAtlasTiming AT1-AT9, flyAtlas X1), each gate run stopped where
+// section 7 begins: ALL 19 RED BY NAME -- DV1 1, DV2 1, DV3 1, DV4 2, GD1 2, GD2 1, GD3 1, GD4 1, GD5 1, AT1 2, AT2 1, AT3 4, AT4 2, AT5 3, AT6 2, AT7 1, AT8 1, AT9 1, X1 2. Said plainly: DV1 (the scissor
+// dropped) is red only by the source-text row -- the viewport itself already clips a draw to its rectangle, so the probe page cannot see the scissor go; it is kept as a belt to the viewport's braces. GD3 (the
+// WebGPU cull never dispatched) and AT9 (the atlas cleared to black, not the sky) are red only in the small real page: the null backend takes the CPU twin and clears nothing that is read.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
