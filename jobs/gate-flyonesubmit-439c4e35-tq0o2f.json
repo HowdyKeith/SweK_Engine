@@ -10,5 +10,6 @@
  "created": "2026-12-14T03:51:51Z",
  "commit": "439c4e35b04cb5b69c9844c472c2a1285d129122",
  "by": "vm",
- "note": "fly eye 2m: register 23 M3-M6 (the whole frame in one submit; hardware read)"
+ "note": "fly eye 2m: register 23 M3-M6 (the whole frame in one submit; hardware read)",
+ "sig": "3e90baf2aba4af2ae1362a94dcee3da498674fbb18eb68a155814c790305e7e3"
 }
