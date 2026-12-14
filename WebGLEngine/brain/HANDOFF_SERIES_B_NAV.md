@@ -41,7 +41,7 @@ Register the FOLLOW-UP (tests, bars, predictions with probabilities) before code
 
 ## Owed outside this series (not started)
 * The peer queue H83 to H86 needs Keith's signing key, which no chat may touch.
-* RESULT sections for rig runs H64 to H86 (disclose the H66 16-versus-17 miscount; H70 replicates H46).
+* RESULT sections for rig runs: written 2026-12-14 for H66, H70, H89, H91, H92, H93, H94, H95 and H100 (H100 NOT RUN; H64 and H90 were already written) from `origin/rig-data-dec`. H70's states that it replicates H46. The H66 file reads 16 checks, 16 registered, so no 16-versus-17 miscount was found in it (the earlier note is not borne out). Still owed: the RESULT sections of any other peer-queue round whose data is not yet on `rig-data` / `rig-data-dec` (H83 to H86 need Keith's signing key).
 * Remove `docs/SHIP_V4933_RESUME.md` (a stale resume note for a shipped version) and decide whether to disable the scheduled task `trig_01EzvHF23r22tuXMV2u5Zie3`.
 * Census repairs owed at the next ship (the three ratchets above; re-derive records, never hand-set).
 
