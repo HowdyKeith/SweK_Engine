@@ -2085,3 +2085,42 @@ The adapter: google swiftshader (SOFTWARE). Size 256, each trip alone, 3 warm-up
 * **A8:** (L) without its count of three stamps. No row had an extra stamp; one does now.
 
 X1 (the page's gather built on the raw device) is EQUIVALENT for this measurement: the handle opens every encoder through the clock's device, so the stamps land either way. Rows 60 -> 62. flyWholeFrame's contract row now names `encodeParts`. The dependent gates (flyMotionFrame, flyTurn, flyDelivery, flyOneSubmit, flyRing, flySubmit, flyPipeline) were run after the edits, all green. The records were read off their gates.
+
+### 26.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyapart-30c27e91-tq1fr5` at `30c27e91f`; peer "Greener", status ok, exit 0, a 52.1 s job, the gate's own clock 9.9 s, 62 of 62 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each trip alone, 3 warm-ups and 40 timed each. (A) gave frame()'s words in all six frames; (L)'s stamps were in order in every rep. ms:
+
+| trip | median | p90 | min to max | my estimate |
+|---|---|---|---|---|
+| (A) the whole frame | 3.00 | 3.50 | 2.40 to 4.10 | 3.4 |
+| (B) no pose write | 3.00 | 3.10 | 2.40 to 4.10 | 3.3 |
+| (C) no copy (done) | 3.00 | 3.40 | 2.40 to 4.00 | 3.2 |
+| (P) the panorama alone | 3.00 | 3.50 | 0.90 to 4.00 | 2.8 |
+| (G) the gather alone | 3.00 | 3.60 | 2.40 to 4.00 | 3.0 |
+| (K) the 18 KB copy alone | 2.95 | 3.30 | 0.70 to 3.60 | 0.7 |
+| (W) the write and an empty submit | 2.50 | 3.20 | 0.60 to 3.60 | 0.4 |
+| (L) the card's start gap | 0.19 | 0.47 | 0.17 to 0.50 | 2.2 |
+| (L) the inter-pass gap | 0.00 | 0.00 | 0.00 | 0.01 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **Q1** | (A) equals frame(); (L)'s stamps in order | 85 | all six the same; in order in all 40 | **HELD** |
+| **Q2** | (B) >= 0.8 x (A) | 75 | 3.00 against 3.00 | **HELD** |
+| **Q3** | (C) >= 0.8 x (A) | 70 | 3.00 against 3.00 | **HELD** |
+| **Q4** | (K) <= 1.0 ms | 70 | 2.95 | **MISSED** |
+| **Q5** | (P) and (G) each >= 0.5 x (A) | 50 | 3.00 and 3.00 | **HELD** |
+| **Q6** | the start gap >= 1.5 ms | 55 | 0.19 | **MISSED** |
+| **Q7** | (W) <= 0.6 ms | 65 | 2.50 | **MISSED** |
+| **Q8** | the gate <= 120 s | 60 | 36.1 s on SwiftShader (26.1); 9.9 s here | **HELD** |
+
+**Five held, three missed** (the expected count by the registered confidences was 5.3). The three misses refute my reasoning even where its forecasts held.
+
+**What it says.**
+* **EVERY trip that gives the card anything to do costs about 3 ms, whatever it is.** The whole frame, either pass alone, an 18 KB copy with no pass at all, and an 80-byte write behind an empty submit: medians 2.50 to 3.00, maxima 3.60 to 4.10. The card's work in them ranges from 0.45 ms to almost nothing. A cost the same for a frame and for a copy is not the work.
+* **The card starts the work at once (Q6 missed): 0.19 ms after the empty pass submitted just before it, and the two passes run back to back (0.00).** So the 3 ms is not getting the work TO the card -- the reasoning I registered for 26 is wrong. The work arrives, runs and ends early in the 3 ms; **the rest is between the card finishing and the page hearing that it has.**
+* **That corrects 25.3 too.** 25.3 read "no delivery floor" from an empty submit (0.30) and a 16-byte copy (0.60 median) and said how the answer reaches the page "is not where the time goes". The empty submit gives the card NOTHING to do, so there may be nothing to wait for; and the 16-byte copy's p90 there was 3.10. Here a write behind an empty submit, the smallest thing that gives the card real work, already pays 2.50. **What the numbers fit (a reading, not tested):** when a submit has real work, the browser learns that it finished either at once, if it is already done when first checked (the minima: 0.60 to 0.90), or at the next check of a coarse, roughly 2.5 to 3 ms cadence. A tiny copy usually wins the race (25.3's median 0.60); anything bigger usually loses it.
+* **This explains the whole series' floor.** 24.3's turn frame stepped 0.00 to 4.00. 2m's pipelined frames sat at 1.45 to 1.90. 21.3 called the frame "a rate, not a latency". A lone frame pays the cadence in full; one frame in flight hides part of it behind the next submit. The card's own work (0.45 ms at 256) has been the smaller part throughout.
+
+**What it means for the fly-eye frame.** No shader change, submit count or skipped draw reaches this 3 ms. What can: keeping more than one frame in flight, so the cadence overlaps work (2k's depth 2 and 3 read the same 2.5 ms there, which says the cadence and the frame were then about equal); or a way of hearing that does not wait on it. **Which Chromium mechanism sets the cadence is not read here.** Testing that it is a cadence: time a lone trip of graded card work (a copy of 1 KB up to 16 MB) and see a two-level distribution whose upper level does not move with the work.
+
+**Not said:** the mechanism; whether it is the same on another browser, OS or card; node-webgpu.
