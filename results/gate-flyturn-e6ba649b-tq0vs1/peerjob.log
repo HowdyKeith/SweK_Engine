@@ -1,0 +1,108 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 24's configuration: size 256, 30 timed and 3 warm-up frames, a flight of 6, a yaw of 90 degrees, a ring of 2
+  PASS  register 24's thresholds (W1's 0.001 and 0.1 percent, 0.6, 0.9 ms); the ways V2 and R claiming 2 calls carrying 7 command buffers and 1 carrying 1
+  PASS  the flight of register 24: P1's forward and roll (19's), the ball at azimuth 30, elevation 10, 6 cm, radius 1.5; 6 frames, 90 degrees
+  PASS  no options: the registered configuration; refusals by name: size 7, reps 0, frames 1
+  PASS  turnArgs: the registered yaw and ring and register 19's advance (for the hazard's translating flight), the rest handed through
+  PASS  the page's script (as TEXT): the turning flight and the translating one, the calls AND command buffers counted on the device's own queue, six scenes, the batch, the gather on its buffer, the twin's pieces, everything destroyed
+  PASS  TURN_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option
+
+2. THE TURNING FLIGHT AND THE CHOOSER (pure)   (the section before took 0.0 s)
+  PASS  yawAboutUp: [1, 0, 0] turned 90 degrees is [0, 0, -1] (right-handed about +y); +y is untouched; a turn of 360 comes back
+  PASS  turnFlight: 6 frozen views k 0..5, t k/5; EVERY frame at P1's eye; ONE scene for all (the same object)
+  PASS  frame 0 is P1's pose (f, l and u as makePose gives them); frame k's forward is P1's yawed by 18 k degrees about +y, through makePose with the roll kept
+  PASS  the heading turns: the forward's ground track moves -18 degrees a frame (to 1e-9; right-handed about +y), -90 in all; the forward's height above the ground is kept
+  PASS  the ball: one body, the ball's kind, placed from frame 0's pose at azimuth 30, elevation 10, 6 cm, radius 1.5
+  PASS  one frame: P1 alone; yaw 0: every frame P1's pose
+  PASS  refusals by name: frames 0 and 1.5; a yaw of NaN or Infinity
+  PASS  sameScene: a scene and a copy of it are the same; another centre (by one ulp), radius, kind or ground, or another body count, is not
+  PASS  needsCapture: no previous view -> capture; the same eye and scene (a turn) -> NOT; an eye moved one ulp, or a body moved -> capture; no view refused by name
+  PASS  along the turning flight only frame 0 needs a capture; along register 19's translating flight every frame does
+
+3. THE TWO WAYS, THE CAPTURE, THE HAZARD AND THE TWIN, on scripted pieces   (the section before took 0.0 s)
+  PASS  makeTurnHandle refuses: an empty flight, not six targets, not six scenes, a ring below 2, no counter
+  PASS  (R) before any capture is refused by name, and nothing is submitted
+  PASS  (V2): frame k's scene; face f drawn by SCENE f into TARGET f from eye k, DEFERRED into one list; that list submitted in ONE queue call; pose k; the gather's submit WITH the luminance prelude
+  PASS  (R) after a capture of the same eye and scene: pose k and the gather's submit WITHOUT a prelude -- no scene written, nothing drawn, nothing else submitted
+  PASS  (R) on a frame whose eye moved since the capture is refused by name (needsCapture), and nothing is submitted
+  PASS  capture(k): (V2) of frame k, submitted and collected
+  PASS  countWay: (V2) 2 calls and 7 command buffers; (R) -- after an uncounted capture of frame 0 -- 1 and 1
+  PASS  countWay reads the counter, not a constant: a gather submit carrying two extra buffers makes (R) 1 call and 3 buffers
+  PASS  an unknown way, and a frame outside the flight, are refused by name
+  PASS  the hazard of frame k: the TRANSLATING flight's frame k made (V2); then its frame 0 captured; then frame k made (R) from that stale cube, needsCapture overridden; { full, stale } the first and last words
+  PASS  no translating flight: the hazard is refused by name
+  PASS  twinOf(k): the scene written, the engine's capture of SCENE 0 from eye k at the frame's size, near, far and background; the CPU twin gathers that cube with pose k on the axes
+  PASS  twinOf(k): the answer key along each axis with the bodies and without them (lumaAlong through toWorld with pose k)
+  PASS  needs(k) and slideNeeds(): the chooser along the flights the handle holds
+
+4. THE LOOP AND THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  timeTurnWay (R): the capture of frame 0 first, untimed; then submit frame i mod F and collect the one before; the last flushed; each step 1 ms
+  PASS  timeTurnWay (V2): no capture before it (every V2 frame captures)
+  PASS  runTurn: counted (V2, R); the flight made (V2); ONE capture of frame 0; the flight made (R); the twins; the hazard; then each way timed, in that order
+  PASS  the chooser recorded along both flights
+  PASS  the correctness: (R) the same as (V2) in every frame here; NOT A FRAME LATE: each (R) frame k >= 1 differs from (V2)'s frame k - 1 (frame 0 has none)
+  PASS  an (R) frame that is (V2)'s previous frame reads as different from its own and NOT late-free there
+  PASS  the twin: (V2)'s values against the twin per frame (bodyAccuracy); the answer key's ball axes (key and key-without-bodies differing by more than 0.1) and the share within 0.1 of the key
+  PASS  twin: false skips the twins
+  PASS  the hazard: each frame's stale (R) against its (V2) -- the same at frame 0, different after, here
+  PASS  refusals: an unknown way to timeTurnWay; reps 0; warmup -1
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows N1 to N7, graded on this hardware fixture; on software (or no flag) N5 to N7 NOT READ
+  PASS  N1: all the same holds; one frame different misses; no frames misses
+  PASS  N2: every frame k >= 1 different from the one before holds (frame 0's null not read); one the same misses; a flight of one frame misses
+  PASS  N3 at its edges: median 0.001 and max 0.1 hold; a double above either misses; a frame without a twin misses
+  PASS  N4: 2/7 and 1/1 holds; a call count off, or a command-buffer count off, misses; a way not counted misses
+  PASS  N5 at its edge: (R) exactly 0.6 x (V2) holds, a double up misses
+  PASS  N6 at its edge: (R) 0.9 ms holds, a double up misses
+  PASS  N7 at its edge: (R)'s p90 equal to (V2)'s holds, a double above misses; it reads p90
+  PASS  a way not timed on hardware: its rows NOT READ, by name
+  PASS  the report: `----` lines; adapter, six scenes; the chooser; the counts; each way's median and p90; the correctness; the twin per frame; the hazard line; the seven forecasts last
+
+6. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one TURN_JSON line, writes --out as the same object; the page gets the options, yaw, ring and axes, and the hardware launch arguments
+  PASS  software: true when the harness says true or nothing, false only when it says false; --json prints the TURN_JSON line alone
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option; exit 1 on a failed --out write after the TURN_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a TURN_JSON line, no page error
+  PASS  in that page the chooser says capture, turn, turn along the turning flight, and capture on every frame of the translating one
+  PASS  the device's own queue saw (V2) 2 submit calls carrying 7 command buffers and (R) 1 carrying 1   {"V2":{"calls":2,"cbs":7},"R":{"calls":1,"cbs":1}}
+  PASS  (R) -- the cube of frame 0 captured ONCE -- gives (V2)'s words in every frame, and no (R) frame k >= 1 is (V2)'s frame k - 1
+  PASS  THE HAZARD IS REAL: (R) on the translating flight from frame 0's cube is the same at frame 0 and DIFFERS at frames 1 and 2 (what makes the rows above a test of needsCapture)
+  PASS  the twin was taken every frame and the answer key found ball axes in every frame
+  PASS  every way was timed twice (finite)
+
+7. THE REGISTERED EXPERIMENT (size 256, a 90-degree turn in 6 frames, (V2) and the turn frame, one frame in flight; the engine's own device), printed   (the section before took 8.9 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, a ring of 2, a flight of 6, each way 30 timed frames, the twin and the hazard in all 6 frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 24 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256, 1515 axes, the gather's ring 2 (one frame in flight); six targets, six scenes; a turning flight of 6 frames; 3 warm-up and 30 timed frames each way
+  ----  needsCapture along the turn: capture, turn, turn, turn, turn, turn; along the translating flight: capture, capture, capture, capture, capture, capture
+  ----  counted in one unpipelined frame: V2 2 submit call(s) carrying 7 command buffer(s); R 1 submit call(s) carrying 1 command buffer(s)
+  ----  (V2) THE FULL FRAME: median 1.75, 90th percentile 2.60 (min 1.30, max 2.90) ms
+  ----  (R) THE TURN FRAME (no draws): median 1.50, 90th percentile 3.00 (min 0.00, max 4.00) ms
+  ----  (R) against (V2), word for word: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  (R) against (V2)'s previous frame: frame 0 (none); frame 1 differs; frame 2 differs; frame 3 differs; frame 4 differs; frame 5 differs
+  ----  turning frame 0: (V2) against its own twin median 5.96e-6, max 2.69e-2; the answer key's ball axes 33, within 0.1 of the key: the twin 69.7 percent, the frame 69.7 percent
+  ----  turning frame 1: (V2) against its own twin median 5.96e-6, max 2.45e-4; the answer key's ball axes 28, within 0.1 of the key: the twin 78.6 percent, the frame 78.6 percent
+  ----  turning frame 2: (V2) against its own twin median 5.96e-6, max 2.19e-4; the answer key's ball axes 30, within 0.1 of the key: the twin 73.3 percent, the frame 73.3 percent
+  ----  turning frame 3: (V2) against its own twin median 5.96e-6, max 5.51e-2; the answer key's ball axes 28, within 0.1 of the key: the twin 78.6 percent, the frame 78.6 percent
+  ----  turning frame 4: (V2) against its own twin median 5.96e-6, max 4.90e-2; the answer key's ball axes 33, within 0.1 of the key: the twin 60.6 percent, the frame 60.6 percent
+  ----  turning frame 5: (V2) against its own twin median 5.96e-6, max 3.32e-2; the answer key's ball axes 31, within 0.1 of the key: the twin 67.7 percent, the frame 67.7 percent
+  ----  the hazard, made on purpose ((R) on the TRANSLATING flight from frame 0's cube, not graded): frame 0 the same as (V2); frame 1 DIFFERS from (V2); frame 2 DIFFERS from (V2); frame 3 DIFFERS from (V2); frame 4 DIFFERS from (V2); frame 5 DIFFERS from (V2)
+  ----  FORECAST N1: HELD -- (R)'s words equal (V2)'s for every turning frame, word for word   frame 0 same, frame 1 same, frame 2 same, frame 3 same, frame 4 same, frame 5 same
+  ----  FORECAST N2: HELD -- NOT A FRAME LATE: every (R) frame k >= 1 differs from (V2)'s frame k - 1   frame 1 differs, frame 2 differs, frame 3 differs, frame 4 differs, frame 5 differs
+  ----  FORECAST N3: HELD -- every turning frame's (V2) eye values against its own twin: median <= 0.001 and max <= 0.1 percent of full scale   frame 0 5.96e-6/2.69e-2, frame 1 5.96e-6/2.45e-4, frame 2 5.96e-6/2.19e-4, frame 3 5.96e-6/5.51e-2, frame 4 5.96e-6/4.90e-2, frame 5 5.96e-6/3.32e-2
+  ----  FORECAST N4: HELD -- submit calls counted 2 and 1, command buffers 7 and 1, for (V2) and (R)   V2 2 calls, 7 buffers; R 1 calls, 1 buffers
+  ----  FORECAST N5: MISSED -- (R)'s median <= 0.6 x (V2)'s   1.50 against 1.75 ms, ratio 0.857
+  ----  FORECAST N6: MISSED -- (R)'s median <= 0.9 ms   1.50 ms
+  ----  FORECAST N7: MISSED -- (R)'s 90th percentile <= (V2)'s   3.00 against 2.60 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 6.9 s)
+  ----  forecast N8: HELD -- this gate ran in 16.0 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  N8 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 24 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 68dbe30b7 -- the section exists, every one of its 8 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+67/67 checks pass
