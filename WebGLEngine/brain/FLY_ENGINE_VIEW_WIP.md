@@ -2846,3 +2846,39 @@ Every N's six flight frames repeated word for word; the 1024-body words differed
 ### 34.2 THE SWEEP
 
 22 one-spot mutants (flyManyTiming M1-M20, flyMany X1-X2), each gate run stopped where section 7 begins: **all 22 red by name**, no green mutant, so no finding. The mutant that went green in 2w (the count returning its claim) was guarded here from the first row by that round's extra-buffers fixture. The records were read off their gates and committed with the code: assertionShape 2955, runtimeGap 7239 files, cliArgs NEWER and orphanSets admit flyMany. `recordDrift` reads 2 red with or without this round's changes (checked with the tree stashed); it is not this round's and is left as found.
+
+### 34.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flymany-24aedf51-tq1qwh` at `24aedf511`; peer "Greener", status ok, exit 0, a 60.9 s job, the gate's own clock 19.0 s, 52 of 52 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the ladder alternated in 3 rounds of 2 warm-ups, 10 pipelined and 4 lone steps per N. The device's queue: 1 call and 2 buffers at every N. Every N's six frames repeated word for word; 1024 differed from 1 in all six. ms:
+
+| N | pipelined median | p90 | max | min | lone median | lone p90 | lone max | round medians (pipelined) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1.35 | 3.50 | 4.30 | 0.20 | 4.50 | 5.30 | 6.00 | 1.90, 1.25, 1.05 |
+| 16 | 1.30 | 2.10 | 2.60 | 1.10 | 4.25 | 5.00 | 11.6 | 1.20, 1.50, 1.20 |
+| 128 | 1.60 | 2.30 | 3.40 | 1.10 | 4.00 | 5.00 | 5.70 | 1.75, 2.05, 1.55 |
+| **1024** | **3.60** | 4.70 | 37.7 | 0.40 | **4.10** | 5.00 | 18.2 | 2.55, 3.70, 2.55 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **M1** | 1 call, 2 buffers at every N | 90 | exactly | **HELD** |
+| **M2** | every N's frames repeat | 90 | 6 of 6 at every N | **HELD** |
+| **M3** | 1024 differs from 1 in every frame | 95 | all six | **HELD** |
+| **M4** | pipelined N 1 is 0.8 to 1.4 ms | 75 | 1.35 | **HELD** (near its edge; the first round read 1.90) |
+| **M5** | N 16 <= N 1 + 0.2 ms | 70 | 1.30 against 1.35 | **HELD** |
+| **M6** | N 1024 >= 1.5 x N 1 | 55 | 3.60 against 1.35 (2.7 x) | **HELD** |
+| M7 | lone N 1024 >= lone N 1 + 1.0 ms | 50 | 4.10 against 4.50 | **MISSED** |
+| **M8** | N 1024's p90 <= 2 x its median | 50 | 4.70 against 3.60 | **HELD** |
+| **M9** | the gate <= 180 s here | 50 | 165.7 s (34.1); the rig 19.0 s | **HELD** |
+
+8 of 9 held, against 6.25 expected from the percentages.
+
+**What it says.**
+* **Up to about a hundred bodies the frame does not notice them.** 16 bodies read the same as 1 (1.30 against 1.35), and 128 cost about a quarter of a millisecond (1.60).
+* **At 1024 bodies (about six million triangles) the card's work is the frame:** the pipelined median goes from 1.35 to 3.60 ms. Roughly 2.2 ms for about 1000 more bodies, a little over 2 microseconds a body at subdiv 4, read off the 128-to-1024 step.
+* **The lone frame did not grow (M7 missed), and that is the finding, not a flaw.** Lone read 4.50, 4.25, 4.00, 4.10 ms across the ladder. A lone frame waits on the completion cadence (sections 26-29), and about 3 ms of card work fits inside that wait without lengthening it. What changes is the gap between pipelined and lone: 3.15 ms at N 1, 0.50 ms at N 1024. **At 1024 bodies pipelining buys almost nothing**, because the card is busy for nearly the whole frame either way. 34's own premise -- "the cadence still swallows the card's work" -- is exactly what M7's miss reads.
+* **Card-bound, the frame stays fairly steady.** p90 4.70 against a 3.60 median (M8). One step of 37.7 ms is the max in 30, and the lone 1024 frame has one of 18.2; this run cannot say whether they are the card or the page.
+* **The bottom of the ladder was the unsteady part:** N 1's first round read 1.90 and its p90 3.50, then 1.25 and 1.05. That is 2w's warm-up drift again: ascending order puts N 1 first in every round, so it pays for the switch back from 1024's large field. Its pooled median still landed inside M4, near the edge.
+
+**Not said.** A cost per triangle (the GPU cull's share is not separated from the draw's); LOD or a lower subdivision (one level, the field's); occlusion; where between 128 and 1024 the knee is; another browser, OS or card.
+
+**Next, if pursued:** the knee and its cure. Either fill in the ladder between 128 and 1024 to place the knee, or keep 1024 bodies and give them a second LOD (gpuDriven's `thresholds`, unused by the field so far), to see how much of the 2.2 ms a cheaper far mesh takes back.
