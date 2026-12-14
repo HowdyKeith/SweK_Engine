@@ -1451,3 +1451,32 @@ H1 to H5 hold on the rig as on SwiftShader (H3: 0 cells differ; H4: largest gap 
 On SwiftShader I1 to I4 are graded and **I5 to I11 are NOT READ** (a software adapter's times are a CPU's), as in 16 and 17.
 
 **What a hold would say, and would not.** I1 to I3 would say the fly's eye is right in motion, frame by frame, with no lag; I5 and I6 what motion costs; I7, I8 and I10 how the frame divides between the card and the rest, which says where the next millisecond is to be found. **Not said:** a real fly eye's axes; webgl2 (no compute, no stamps); the serial gather; anything about a scene of many objects (the field has under a hundred); the eye turning (the flight advances and the ball sweeps; the heading is kept); a display's vsync (offscreen frames).
+
+### 19.1 RESULT on SwiftShader, the read (2026-12-14: the code, the gate and the sweep's fixes committed at `856ca3879`, 118 rows, 0 red; every run before it printed with its `----` lines removed; then the gate's own run, 118 of 118, read ONCE at section 10)
+
+**What I saw before the read, said plainly:** booleans from one smoke page (19's gate header lists them), and two numbers from the sweep's new row on a small page at size 64, NOT the registered configuration: the ball-axis agreement 0.68 and 0.82 (19.2 says why I printed them). No time and no I1-I4 figure.
+
+The adapter: google swiftshader (SOFTWARE); low-power and high-performance the same. Medians, ms (12 timed frames, 3 warm-ups each loop):
+
+| size | (S) static | (M) moving | draws | luma | pano | gather | GPU busy | (M) - busy |
+|---|---|---|---|---|---|---|---|---|
+| 128 | 188.0 | 176.7 | 11.7 | 2.22 | 41.6 | 122.3 | 183.9 | -7.2 |
+| 256 | 185.3 | 167.1 | 13.7 | 8.45 | 36.5 | 111.4 | 174.5 | -7.4 |
+| 512 | 224.1 | 230.9 | 19.6 | 32.3 | 41.6 | 116.6 | 208.9 | 22.0 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **I1** | every flight frame against its own twin: median <= 0.001, max <= 0.1 percent | 85 | median 5.96e-6 in every frame; max 2.21e-4 to 3.33e-2 | **HELD** |
+| **I2** | not a frame late: max against the previous twin >= 10 x the max against its own | 90 | 58.5 to 60.0 against 2.21e-4 to 3.33e-2 (over a thousand times) | **HELD** |
+| **I3** | all 3n words, spare words untouched, every frame | 95 | 4545 of 4545 in all six | **HELD** |
+| **I4** | timestamp-query granted, every stamped part above zero, every size | 80 | granted; every part above zero at 128, 256 and 512 | **HELD** |
+| I5-I11 | the rig's | | NOT READ (software) | |
+| **I12** | the gate <= 180 s | 50 | 37.6 s | **HELD** |
+
+**What it says.** The eye is right in motion, frame by frame: each moving frame matches the twin of its own frame to 6e-6 in the median, and is 60 percent of full scale off the previous frame's twin at its worst axis, so no frame is a frame late. The flight's accuracy is 17.3's static accuracy to three figures (median 5.96e-6, max 2.69e-2 in frame 0). The ANSWER KEY (added after the sweep, 19.2) agrees: on the axes where the scene's analytic luminance says the ball is (31 axes in frame 0, growing to 109 as the eye closes in and the ball comes to the front), the twin and the frame are within 0.1 of the key on 68 to 81 percent; the rest are the ball's edges, where a cone average and a point key differ. The twin and the frame agree with each other exactly on those axes, as I1 says.
+
+**What it does not say, and one thing it cannot.** Nothing about a card (I5 to I11 wait for the rig). **The OVERHEAD figure is not meaningful here and I say so rather than explain it away:** at 128 and 256 the stamped GPU busy exceeds the moving frame's wall clock (overhead -7 ms). The two are medians of different loops, and SwiftShader's "card" is the same CPU that runs the page, so its stamps measure a rasteriser sharing cores with the caller. On SwiftShader the gather pass alone is 111 to 122 ms at every size and the panorama 37 to 42: the frame is the gather's, and it does not grow with the cube. The luminance pass does grow with the pixels (2.2, 8.5, 32.3 ms: about 4 times per doubling, as its work does). (M) is below (S) at 128 and 256 by 6 and 10 percent; I do not read a cause into it on a CPU rasteriser.
+
+### 19.2 THE SWEEP (before the read)
+
+24 one-spot mutants of the five files, the whole gate on each: 22 red by name at first, **X3 green** (the software flag read as `=== true`: every scripted page said software outright), **T10 red only through a crash** (an unguarded row read a null). And one finding that was a blind spot in the MEASUREMENT: **M1 (the ball's records never written to the card) was red only on the null backend's row**, because the twin is captured through the same field, so a ball the card never moved is stale in the twin too and I1 and I2 would not see it. The accuracy now also reads an answer key (the scene's analytic luminance, with and without the ball) and the gate's small page asserts the twin and the frame agree with it on at least half the ball's axes. That bound was 0.8 at first, a guess; the small page (size 64) read 0.68 and 0.82 and I set it to 0.5, which a stale ball fails. Re-run: M1 2 red (the new row among them), X3 1 red, T10 4 red with no crash. 113 rows became 118. The answer-key code changed the module BEFORE the registered read; the registered forecasts did not change.
