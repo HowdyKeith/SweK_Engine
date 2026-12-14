@@ -1899,3 +1899,35 @@ The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, six t
 ### 24.2 THE SWEEP (before the read)
 
 18 one-spot mutants (flyMovingField T1-T4, flyTurnTiming O1-O12, flyTurn X1-X2), the whole gate on each: **all 18 red by name**, 1 to 5 rows each; none green, so nothing was added after the sweep. Two (a capture never held, countWay without its capture) are red through the handle's own refusal ending the gate. The census records the new files move were read off their gates and committed with the code: assertionShape 2945 gates, runtimeGap 7210 files, cliArgs NEWER names flyTurn. recordDrift's reds are the ship-time records (sweep closings, the knowledge index, sweep timings), stale since 2a and rebuilt by the ship.
+
+### 24.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyturn-e6ba649b-tq0vs1` at `e6ba649b9`; peer "Greener", status ok, exit 0, a 63.2 s job, the gate's own clock 16.0 s, 67 of 67 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame in flight, six targets, six scenes, a 90-degree turn in 6 frames. needsCapture and the counts as on SwiftShader: (V2) 2 calls carrying 7 command buffers, (R) 1 carrying 1. (R) gave (V2)'s words in all six frames, from one capture; the twin's figures are SwiftShader's to two places (median 5.96e-6 every frame, max 2.19e-4 to 5.51e-2); the hazard differs in frames 1 to 5 as there.
+
+| way | calls / buffers | median | 90th percentile | min | max | my estimate |
+|---|---|---|---|---|---|---|
+| (V2) the full frame | 2 / 7 | 1.75 | 2.60 | 1.30 | 2.90 | 1.45 |
+| (R) the turn frame | 1 / 1 | 1.50 | 3.00 | 0.00 | 4.00 | 0.7 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **N1** | (R) equals (V2), word for word | 85 | all six the same | **HELD** |
+| **N2** | not a frame late | 95 | frames 1 to 5 differ from the frame before | **HELD** |
+| **N3** | (V2) against its twin | 85 | median 5.96e-6, max at most 5.51e-2 | **HELD** |
+| **N4** | calls 2 and 1, buffers 7 and 1 | 95 | exactly | **HELD** |
+| **N5** | (R)'s median <= 0.6 x (V2)'s | 70 | 1.50 against 1.75, ratio 0.857 | **MISSED** |
+| **N6** | (R)'s median <= 0.9 ms | 55 | 1.50 | **MISSED** |
+| **N7** | (R)'s p90 <= (V2)'s | 75 | 3.00 against 2.60 | **MISSED** |
+| **N8** | the gate <= 120 s | 60 | 27.2 s on SwiftShader (24.1); 16.0 s here | **HELD** |
+
+**Five held, three missed** (the expected count by the registered confidences was 6.3). All three misses are the timing forecasts.
+
+**What it says.**
+* **Correct, on the card too:** a saccade frame need not draw. The cube from before the turn gives the full frame's answer word for word for the whole 90-degree turn, and the same shortcut on a translating flight is wrong from its second frame. That half of 2n is settled on both devices.
+* **But skipping the draws bought little time: 1.50 against 1.75 ms, a quarter of a millisecond, not the 0.75 I forecast.** The work removed -- six draws, six luminance passes, six command buffers and one call -- is about 0.1 ms on the card by 19.3 plus, by 23.3's prices, perhaps 0.4 ms of submitting. About 0.25 came off.
+* **And the turn frame is the LESS STEADY one:** its steps ran from 0.00 to 4.00 ms (p90 3.00), against (V2)'s 1.30 to 2.90. A step of 0.00 means the frame before had already finished when it was collected. A step of 4 means it waited far longer than the card's 0.45 ms of work. A spread that wide, on the frame with the LEAST work, says the wait is not the work. **A reading, untested:** with one frame in flight and almost nothing on the queue, the page's step is set by when the browser delivers the read-back's map callback -- a delivery that is coarse and not tied to the card finishing -- and the heavy frame hides that by keeping the queue busy. 22.3 and 23.3's "the frame is a rate, not a latency" (21.3) points the same way. Nothing here separates it.
+* **(V2) here is 1.75, against 23.3's 1.45 for the same way of making the frame.** A different run and a different flight (turning poses, a static ball). I do not read the difference as a cost of turning: (V2) does the same work whatever the pose.
+
+**Where the fly-eye frame stands:** about 1.5 to 1.75 ms pipelined at 256, whether it draws or only turns. **The next millisecond is not in the GPU work this frame skips; it is in how the read-back's completion reaches the page.** Testing that reading means measuring the map's delivery itself (when the card finished, by a timestamp, against when the page heard): a round of its own, not pursued by default.
+
+**Not said:** a turn while translating; a real saccade's speed or blur; roll and pitch; a display's vsync; why (R)'s steps are bimodal.
