@@ -12,6 +12,11 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1 --frames 2
 // --launches 2 with every number masked: both launches ran, every timed frame's stamps read (4 + 4 in each); D1 read MISSED there because two launches are not eight.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 22 one-spot mutants (flySchedTiming S1-S20, flySched X1-X2), each gate run stopped where section 5 begins: 19 red by name -- S1 6, S2 3, S3 4, S4 3, S6 2,
+// S7 1, S8 5, S9 1, S11 3, S12 2, S13 1, S15 3, S16 1, S17 1, S18 1, S19 1, S20 1, X1 1, X2 1 -- and THREE GREEN, a finding, fixed and re-run red. Each was a fixture too symmetric to tell the mutant apart:
+// S5 (the period read off the work ends: the hand-worked frames had equal work), S10 (the card's timeline not offset by the warm-up: the scripted frames were alike and the warm-up 1), S14 (the cost read
+// off the waits: the scripted F1 cost more only in its wait). Three rows now break each symmetry.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -76,24 +81,33 @@ const P_ = (b, e) => ({ label: "probe", begin: b, end: e }), W_ = (b, e) => ({ l
     const fr = ST.framesOf(st);
     ok("framesOf, worked by hand: a work pass before any probe is ignored; a new frame at each probe; frame 0 probe 1 to 1.1, work 2 to 3 (two passes); frame 2 has one work pass (null); frame 3 a NaN (null)", fr.length === 4 && eq(fr[0], { probeBegin: 1, probeEnd: 1.1, workBegin: 2, workEnd: 3, works: 2 }) && eq(fr[1], { probeBegin: 4, probeEnd: 4.1, workBegin: 5, workEnd: 6, works: 2 }) && fr[2] === null && fr[3] === null && throwsWith(() => ST.framesOf(null), /a list of stamps/));
     const tl = ST.timeline(fr, 1);
+    // ADDED AFTER THE SWEEP (S5, the period read off the work ends, was green: the hand-worked frames had equal work). Frames whose work differs: probe 1, work end 3; probe 4, work end 7 -> period 3, not 4.
+    ok("timeline: the period is probe begin to probe begin (3), not work end to work end (4), when the frames' work differs", eq(ST.timeline([{ probeBegin: 1, probeEnd: 1.1, workBegin: 2, workEnd: 3, works: 2 }, { probeBegin: 4, probeEnd: 4.1, workBegin: 5, workEnd: 7, works: 2 }]), [{ period: 3, busy: 3, gap: 1 }]));
     ok("timeline, worked by hand: frame 1 against frame 0: period 4 - 1 = 3, busy 6 - 4 = 2, gap 4 - 3 = 1; a null on either side gives null", tl.length === 3 && eq(tl[0], { period: 3, busy: 2, gap: 1 }) && tl[1] === null && tl[2] === null && eq(ST.timeline(fr, 0), tl) && ST.timeline(fr, 2).length === 2);
 }
 const scripted = (o = {}) => {
     const log = []; let t = 0, serial = 0;
-    const h = { F: 3, ladder: ["B", "F1"], now: () => t, async submit(w, k) { log.push("S" + w + k); t += o.submitMs || 1; if (o.throwAt && serial === o.throwAt) throw new Error("lost"); return { s: serial++, w }; }, async collect(tk) { log.push("C" + tk.s); t += (o.waitMs || 2) + (tk.w === "F1" ? (o.f1Extra || 0) : 0); }, async flush(tk) { log.push("F" + (tk ? tk.s : "-")); }, async count(w) { log.push("N" + w); return { ...ST.SCHED_CLAIM }; } };
-    let frames = 0; const clock = { labels(l) { log.push("L"); frames++; }, on() { log.push("on"); frames = 0; }, off() { log.push("off"); }, async readStamps() { log.push("read"); const out = []; for (let i = 0; i < frames; i++) out.push(P_(10 * i, 10 * i + 0.1), W_(10 * i + 4, 10 * i + 5), W_(10 * i + 5, 10 * i + 6)); return out; } };
+    const h = { F: 3, ladder: ["B", "F1"], now: () => t, async submit(w, k) { log.push("S" + w + k); t += (o.submitMs || 1) + (w === "F1" ? (o.f1SubmitExtra || 0) : 0); if (o.throwAt && serial === o.throwAt) throw new Error("lost"); return { s: serial++, w }; }, async collect(tk) { log.push("C" + tk.s); t += (o.waitMs || 2) + (tk.w === "F1" ? (o.f1Extra || 0) : 0); }, async flush(tk) { log.push("F" + (tk ? tk.s : "-")); }, async count(w) { log.push("N" + w); return { ...ST.SCHED_CLAIM }; } };
+    let frames = 0; const clock = { labels(l) { log.push("L"); frames++; }, on() { log.push("on"); frames = 0; }, off() { log.push("off"); }, async readStamps() { log.push("read"); const out = []; let at = 0; for (let i = 0; i < frames; i++) { out.push(P_(at, at + 0.1), W_(at + 4, at + 5), W_(at + 5, at + 6)); at += 10 + (o.grow ? i : 0); } return out; } };
     return { log, h, clock, probe: (x) => log.push("probe:" + x) };
 };
 {
     const s = scripted(), b = await ST.schedBlock(s.h, s.clock, s.probe, "F1", { reps: 3, warmup: 1 });
     ok("schedBlock: the probe on and the clock on, labels reset before every submit, each submit then the collect of the frame before, the last flushed, the clock off and the probe off, then the stamps read", s.log.join() === "probe:true,on,L,SF10,L,SF11,C0,L,SF12,C1,L,SF10,C2,F3,off,probe:false,read");
     ok("schedBlock: per timed step (the warm-up dropped) submit 1, wait 2, step 3 (the first timed step waits on the warm-up's frame); the card's timeline from the stamps: period 10, busy 6, gap 4, three timed frames of four read", eq(b.submit, [1, 1, 1]) && eq(b.wait, [2, 2, 2]) && eq(b.step, [3, 3, 3]) && b.card.length === 3 && b.card.every((c) => eq(c, { period: 10, busy: 6, gap: 4 })) && b.frames === 4);
+    // ADDED AFTER THE SWEEP (S10, the card's timeline not offset by the warm-up, was green: the scripted frames were all alike and the warm-up was 1). Frames whose period grows by 1 ms each, warm-up 2: the first
+    // timed frame is frame 2 against frame 1 (period 11), not frame 1 against frame 0 (period 10).
+    { const sg = scripted({ grow: true }), bg = await ST.schedBlock(sg.h, sg.clock, sg.probe, "B", { reps: 3, warmup: 2 });
+      ok("schedBlock: the card's timeline starts at the first TIMED frame: with a warm-up of 2 and periods 10, 11, 12, 13, the timed periods are 11, 12, 13", eq(bg.card.map((c) => c.period), [11, 12, 13]), JSON.stringify(bg.card.map((c) => c.period))); }
     const s2 = scripted({ throwAt: 2 });
     ok("schedBlock: a submit that throws still flushes the frame in flight, and leaves the clock off and the probe off", await rejectsWith(() => ST.schedBlock(s2.h, s2.clock, s2.probe, "B", { reps: 3, warmup: 1 }), /lost/) && s2.log.slice(-3).join() === "F1,off,probe:false");
     const s3 = scripted({ f1Extra: 0.5 }), r = await ST.runSchedLaunch(s3.h, { clock: s3.clock, probe: s3.probe, rounds: 2, reps: 2, warmup: 1 });
     const ways = s3.log.filter((x) => x[0] === "S").map((x) => x.slice(1, -1)).filter((x, i, a) => i === 0 || x !== a[i - 1]);
     ok("runSchedLaunch: both ways counted with the probe off; rounds B, F1 then F1, B, each a stamped block", s3.log.slice(0, 2).join() === "NB,NF1" && eq(ways, ["B", "F1", "B"]) && eq(r.order, [["B", "F1"], ["F1", "B"]]) && s3.log.filter((x) => x === "probe:true").length === 4);
     ok("per way: 4 pooled steps, periods and gaps; medians B step 3, F1 step 3.5 (its waits 2.5); THE COST 0.5, the wait cost 0.5, the submit cost 0; no null frame", ["B", "F1"].every((w) => r.per[w].step.length === 4 && r.per[w].period.length === 4 && r.cardNulls[w] === 0) && r.med.B.step === 3 && r.med.F1.step === 3.5 && r.cost === 0.5 && r.waitCost === 0.5 && r.submitCost === 0 && r.med.F1.gap === 4);
+    // ADDED AFTER THE SWEEP (S14, the cost read off the waits, was green: the scripted F1 cost more only in its wait). F1 also 0.25 ms longer to submit: the cost is the steps' (0.75), the wait cost 0.5.
+    { const s5 = scripted({ f1Extra: 0.5, f1SubmitExtra: 0.25 }), r5 = await ST.runSchedLaunch(s5.h, { clock: s5.clock, probe: s5.probe, rounds: 2, reps: 2, warmup: 1 });
+      ok("the cost is the STEPS' difference (0.75 = submit 0.25 + wait 0.5), the wait cost the waits' (0.5), the submit cost the submits' (0.25)", r5.cost === 0.75 && r5.waitCost === 0.5 && r5.submitCost === 0.25, JSON.stringify([r5.cost, r5.waitCost, r5.submitCost])); }
     ok("refusals by name: rounds 0, reps 0, warmup 0 (the first timed frame needs one before it), no clock, no probe, a ladder not B, F1", await rejectsWith(() => ST.runSchedLaunch(s3.h, { clock: s3.clock, probe: s3.probe, rounds: 0 }), /rounds 0/) && await rejectsWith(() => ST.runSchedLaunch(s3.h, { clock: s3.clock, probe: s3.probe, reps: 0 }), /reps 0/) &&
         await rejectsWith(() => ST.runSchedLaunch(s3.h, { clock: s3.clock, probe: s3.probe, warmup: 0 }), /warmup 0/) && await rejectsWith(() => ST.runSchedLaunch(s3.h, { probe: s3.probe }), /a pass clock/) && await rejectsWith(() => ST.runSchedLaunch(s3.h, { clock: s3.clock }), /probe\(on\)/) &&
         await rejectsWith(() => ST.runSchedLaunch({ ...s3.h, ladder: ["F1", "B"] }, { clock: s3.clock, probe: s3.probe }), /ladder must be B, F1/));
