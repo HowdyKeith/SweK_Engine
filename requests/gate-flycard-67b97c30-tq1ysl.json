@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flycard-67b97c30-tq1ysl",
+ "kind": "gate",
+ "gate": "tools/ship/flyCard-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T20:41:09Z",
+ "commit": "67b97c3073dd41949dce226c016f1bc507eeae4e",
+ "by": "vm",
+ "note": "3a, section 39: the card's state -- stamped lone frames, the card's render span and a fixed compute span per launch, eight launches; forecasts C2-C6 are the rig's"
+}
