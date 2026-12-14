@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flytail-55a66720-tq1pgw",
+ "kind": "gate",
+ "gate": "tools/ship/flyTail-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T17:19:44Z",
+ "commit": "55a6672041640ddeef8dc96000b209959ae14e23",
+ "by": "vm",
+ "note": "Fly eye 2w (register 32): the atlas's tail -- V2, A6, A1, A0 pipelined, alternated in 5 rounds; W3-W6 are the rig's. Read once at section 7."
+}
