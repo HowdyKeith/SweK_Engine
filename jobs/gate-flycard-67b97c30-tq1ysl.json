@@ -10,5 +10,6 @@
  "created": "2026-12-14T20:41:09Z",
  "commit": "67b97c3073dd41949dce226c016f1bc507eeae4e",
  "by": "vm",
- "note": "3a, section 39: the card's state -- stamped lone frames, the card's render span and a fixed compute span per launch, eight launches; forecasts C2-C6 are the rig's"
+ "note": "3a, section 39: the card's state -- stamped lone frames, the card's render span and a fixed compute span per launch, eight launches; forecasts C2-C6 are the rig's",
+ "sig": "476ae19a9676836972df5fe60876fb1e85c7d303abfccf62c0a4af36069dadeb"
 }
