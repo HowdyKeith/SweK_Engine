@@ -1791,3 +1791,24 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 On SwiftShader M1 and M2 are graded and **M3 to M6 are NOT READ**.
 
 **What a hold would say, and would not.** M3 to M5 would say a submit is priced per call, and what a one-submit fly-eye frame costs. **Not said:** fewer command buffers (merging the six draws into one encoder, one render pass a face, is a larger change to gfx/device.js); other sizes; a display's vsync.
+
+### 23.1 RESULT on SwiftShader, the read (2026-12-14: the code at `4b076539c`, the engine's gates and the sweep's fixes at `5334f163a`, 53 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 53 of 53, read ONCE at section 7)
+
+**What I saw before the read:** from one smoke page, the counts (7/7, 2/7, 1/7), the correctness and hazard booleans; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, six targets, six scenes, 30 timed frames and 3 warm-ups each way. **The device's own queue: V7 7 calls, V2 2, V1 1, each carrying 7 command buffers. (V7) median 155.1, p90 162.2; (V2) 155.7, 163.3; (V1) 151.3, 163.0 ms.** V2 and V1 gave V7's words in every frame; the ball moves; and the hazard made on purpose (one scene for all six deferred faces) differs from V7 in all six frames.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **M1** | V2 and V1 equal V7, word for word, every frame | 80 | all twelve the same | **HELD** |
+| **M2** | calls 7, 2, 1; command buffers 7, 7, 7 | 95 | exactly | **HELD** |
+| M3-M6 | the rig's | | NOT READ (software) | |
+| **M7** | the gate <= 120 s | 60 | 26.9 s | **HELD** |
+
+**What it says.** The whole fly-eye frame goes in ONE submit call and is the same frame, word for word -- with one scene a face. **The hazard read in the code before building is real, and measured:** the same one-call frame with ONE scene for all six faces is wrong in every frame. On SwiftShader the three cost the same (151 to 156 ms), as before.
+
+### 23.2 THE ENGINE'S GATES, AND THE SWEEP (before the read)
+
+**The engine's gates.** All 167 gates that import `gfx/device.js`, `render/gpuDriven.mjs`, `flyPageGather` or `flyMovingField` were run. Four were red: `backendParity` (3 rows), `deviceReach` (2) and `harnessLiveness` (1) are red WITH THE SAME ROWS at `c795aed01`, before any 2m code -- they are the WGSL kernels the earlier fly-eye rounds on this branch added, counted by census gates that were not updated, a debt of this branch that the ship will have to pay, not this edit; `deviceUnused` (1 row, a late bind-group refusal) was red once under the three-at-a-time load and green alone, twice before the edit and twice after: load-dependent.
+
+**The sweep.** 20 one-spot mutants, the whole gate on each: 16 red by name; **four green, each a finding, fixed and re-run red**: D3 (the device's refusal of defer with a read: no page asked; a probe page now does), **F1 (the six scenes each given a COPY of the records: the ball never moved, and nothing saw it; the measurement now checks that the ball moves)**, O5 and O8 (a count and a comparison every fake agreed with). 48 rows became 53. The timing module gained the ball check after the sweep and before the read.
