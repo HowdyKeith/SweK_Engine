@@ -2416,3 +2416,37 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, 2m's V2 on 
 **Not said:** why the full frame gains less than the turn frame; whether hearing on the second submit only, or with fewer asks (every other turn), would help the pipelined frame; the main thread's cost; another browser, OS or card.
 
 **Where the fly-eye frame stands, 2i to 2t (rig, size 256, the full moving frame):** 5.05 ms (2i) -> 2.50 pipelined (2j) -> 1.75 in seven submits (2l) -> 1.45 in two (2m) -> **1.20 pipelined, hearing off (this run)**. Alone the same frame is about 4.1 ms, 2.55 with hearing on. The card's own work in it is about 0.57 ms (19.3).
+
+## 30. STAGE 2u: THE GAP -- WHICH PART OF THE FULL FRAME LOSES THE HEARING GAIN (registered 2026-12-14, before any of its code exists)
+
+**Why.** 28.3: the lone turn frame (one submit; the panorama and gather passes and the copy) heard with asks came back in 0.90 ms, every time (0.70 to 1.10). 29.3: the lone full frame (2m's V2: six draws in one submit call, then the luminance passes, the panorama, the gather and the copy in a second) came back in 2.55 with asks, unsteadily (1.90 to 4.80), against 4.10 without. **One question: which step from the one to the other loses the gain -- more compute, the first render pass, six render passes, or the second submit call?**
+
+**What I have seen (said before registering).** 28.3, 29.3, 23.3 (V1 and V2 give the same words), 19.3 (on the card at 256: draws 0.06, luma 0.06, pano 0.07, gather 0.38 ms). No number of this stage exists. Code read: `brain/flyOneSubmitTiming.mjs` (its ways and the six-scene page), `brain/flyPageGather.mjs` (`submit({ prelude, before })`, `collect`, `hear`), `gfx/hearSooner.mjs`.
+
+**What is built.**
+* `brain/flyGapTiming.mjs` (pure), on 2t's page (six scenes on one records buffer, six targets, the batch, the gather with ring 2, the moving flight): **a ladder of five lone frames, each submitted then collected alone, each with hearing off and on**, 3 warm-ups and 30 timed each (ten ways):
+  * **(T)** the pose; the gather's submit with no prelude (panorama, gather, copy). One call, one command buffer, compute only.
+  * **(TL)** (T) with the luminance batch as its prelude, in the same command buffer. One call, one buffer, more compute.
+  * **(D1)** frame k's scene; face 0's draw deferred; then (TL) with that draw `before` it in the same submit call. One call, two buffers: the first render pass.
+  * **(D6)** all six faces' draws deferred, `before` (TL) in the same call (2m's V1). One call, seven buffers, six render passes.
+  * **(V2)** the six draws submitted in their own call, then (TL) (2m's V2, the 29.3 frame). Two calls, seven buffers.
+  The page's clock is read just before the first call and when the words are in hand; the asks are counted per frame.
+* **Correctness, untimed, any device:** each way's words with hearing on equal them with it off, frame by frame; each way's asks with hearing on are at least one a frame (median), and none off.
+* `tools/ship/flyGap.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** The luminance passes are compute like the gather and should change little. My guess is the render pass: a frame with draws is handled differently by the GPU process, and the ask does not bring its check forward as well. The second submit call adds a little more. Point estimates on the rig at 256, hearing ON: **(T) 0.9, (TL) 1.0, (D1) 2.2, (D6) 2.4, (V2) 2.55 ms; hearing off about 3 to 4 ms for every way.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **U1** any device | each way's words with hearing on equal them off, in every flight frame | 90 | hearing changes what a frame reads |
+| **U2** any device | each way asks at least once a frame (median) with hearing on, never with it off | 90 | the switch does not reach a way |
+| **U3** the rig | (T) on <= 1.2 ms | 70 | 28.3 does not reproduce in this page |
+| **U4** the rig | (TL) on <= (T) on + 0.3 ms | 65 | more compute in the one buffer loses the gain |
+| **U5** the rig | (D1) on >= (TL) on + 0.8 ms | 40 | one render pass is not where the gain goes |
+| **U6** the rig | (V2) on >= (D6) on + 0.5 ms | 35 | the second submit call is not where it goes |
+| **U7** the rig | every way's median with hearing OFF >= 2.5 ms | 70 | some lone frame is fast without asking |
+| **U8** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader U1 and U2 are graded and **U3 to U7 are NOT READ**.
+
+**What a hold would say, and would not.** U3 to U6 would name the step the gain is lost at, which says where to look next (the render pass, or the second call). **Not said:** WHY that step loses it (Chromium's internals); the pipelined frame (29.3 already says hearing hurts it); the main thread's cost.
