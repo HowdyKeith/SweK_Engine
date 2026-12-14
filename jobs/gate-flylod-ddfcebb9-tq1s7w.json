@@ -10,5 +10,6 @@
  "created": "2026-12-14T18:19:08Z",
  "commit": "ddfcebb9c9f650f55000ec1f38770b3414fd4c79",
  "by": "vm",
- "note": "2x, section 35: a second level of detail for 1024 bodies (B, F1, F2 alternated); forecasts L4-L7 are the rig's"
+ "note": "2x, section 35: a second level of detail for 1024 bodies (B, F1, F2 alternated); forecasts L4-L7 are the rig's",
+ "sig": "5046cfd39afff37d605c03e6dd57b9d75e13639ac92a7289778b0e6488f662c9"
 }
