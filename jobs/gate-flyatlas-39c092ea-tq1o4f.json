@@ -10,5 +10,6 @@
  "created": "2026-12-14T16:50:39Z",
  "commit": "39c092eaf0d53590c509db9ced522149c066ec68",
  "by": "vm",
- "note": "Fly eye 2v (register 31): the six faces in one render pass (atlas) against V2, alone and pipelined; V3-V6 are the rig's; V1 and the by-how-much line read too. Read once at section 7."
+ "note": "Fly eye 2v (register 31): the six faces in one render pass (atlas) against V2, alone and pipelined; V3-V6 are the rig's; V1 and the by-how-much line read too. Read once at section 7.",
+ "sig": "642a7f3785914d0ce4348827595952510ebd8ac22d88fdaea016cba0d8c80bb1"
 }
