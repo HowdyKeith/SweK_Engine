@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyhear-03aee8cb-tq1iy7",
+ "kind": "gate",
+ "gate": "tools/ship/flyHear-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T14:58:55Z",
+ "commit": "03aee8cb5d3ae501e2a553c5010020713bf3e943",
+ "by": "vm",
+ "note": "Fly eye 2s (register 28): hearing sooner -- the lone turn frame waited for six ways (await, yield, four kinds of poke); S2-S6 are the rig's. Read once at section 6."
+}
