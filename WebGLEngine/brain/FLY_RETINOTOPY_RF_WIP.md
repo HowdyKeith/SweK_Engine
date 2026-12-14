@@ -6089,3 +6089,60 @@ At every size, each form's silenced peak is its control peak as printed.
 **What could follow (nothing registered).**
 - A pop-on stimulus cannot tell DIV from SUB in this model; a stimulus that drives L could. Part 122's backlog entry named two: two looms at once, or a loom after a long dim. Either would need its own registration and the fly's numbers to compare with.
 - That the model has no pop-on response at all is a finding about the model, not about PVLP011. Matching the fly's pop-on series would need an LPLC2 and an LC4 term that respond to an appearance. None is registered.
+
+## Part 138. DIVISIVE PVLP011 OR A SMALLER WEIGHT: LPLC2'S SHARE OF THE LOOMING RESPONSE, REGISTERED (2026-12-14; backlog `fly-pvlp011-loom-share`; before its code, before the figure is read and before any run)
+
+Keith, 2026-12-14: "Register loom round" (the way on that Part 137 named first).
+
+**WHY.** Part 137 could not tell PVLP011's divisive form (DIV, b 0.449) from a smaller LPLC2 weight (SUB, W_LPLC2 x 0.567): the population gives no response to a disc that pops on, so the forms had nothing to act on. On a loom the population does respond (L's peak 1.700 at r/v 40 ms). Ache 2019 recorded the Giant Fiber on looms with LPLC2 silenced as well as in control (Figure 2E). So LPLC2's share of the looming peak (control less LPLC2-silenced) can be compared, form by form, with the fly's. Part 121 said that whether PVLP011 matters "must be asked of something else -- the GF's response AMPLITUDE"; this asks it of the amplitude.
+
+**SEEN BEFORE THIS WAS WRITTEN:**
+- Parts 1 to 137.
+- **Model heights on this exact coupling: Part 97 printed BASE's control peaks, 2.05, 2.67, 2.71 and 2.39 mV at r/v 10, 20, 40 and 80 ms.** Part 136 printed BASE's and NONE's on Part 106 (b)'s coupling (a different LC4 delay), 2.06 to 2.76 mV.
+- **Not seen:** DIV's, SUB's or NONE's heights on this coupling (Part 121 printed peak times only); any model peak with W_LPLC2 = 0 on a loom.
+- **Ache 2019's article** (`mmc4.pdf`, the 19 pages Keith supplied, sha256 79952c90..., the file Part 57 read Figure 4B from). For this registration, only the legends of Figures 2, 3 and 4 were printed, and with them one Results paragraph. What they say:
+  - Figure 2D/E: "Population-averaged GF looming responses in control LC11-silenced (LC11 x Kir) and LPLC2-silenced (LPLC2 x Kir) flies"; "(E) Peak (non-transient) depolarization during looming with different r/v values (p < 0.005 for each comparison)"; mean +- SEM. **So the fly's control and LPLC2-silenced peaks differ at every r/v Figure 2E plots.** Its points were not looked at.
+  - Figure 2F/G: the tonic and transient hyperpolarization after the loom stops, "All p > 0.5 (F) and > 0.3 (G)" (control against LPLC2 x Kir).
+  - Figure 3: the response after LPLC2 silencing is proportional to angular velocity; Figure 3F compares constant-velocity peaks for control, LC4 x Kir and LPLC2 x Kir.
+  - Figure 4A: Ache's tonic inhibition is "LC4- and LPLC2-independent".
+  - The Results paragraph: the residual of control less the sum of the LPLC2-silenced and LC4-silenced responses "was negative or close to zero throughout the response".
+
+**THE FLY'S NUMBERS (fixed now, read before the model code):** Ache 2019 Figure 2E, the control (LC11 x Kir) and LPLC2-silenced (LPLC2 x Kir) series, the Giant Fiber's peak (non-transient) depolarization at each r/v, **read off the figure by Part 57's method** into `brain/ache2019Fig2E.json`, with the article's sha256, committed before any model code. The means are read; the SEM bars are not part of any reading. **LPLC2's share** at each r/v is control less LPLC2-silenced. The readings use the r/v that Figure 2E plots and Part 102's traces have (10, 20, 40, 80 ms). If fewer than three are common, nothing is run and the round is registered again.
+
+**THE MODEL (fixed now): Part 121's coupling and forms, unchanged.** `gfWithPvlp011` on Part 102's committed traces at Ache's position (azimuth 50, elevation 11; `brain/lplc2PopulationGfGridSigmoidRight.json`), with Part 97's sigmoid, s_v, scale and delay, and Part 121's b and a (`pvlpGain110` on the r/v 40 ms trace). Four forms:
+- DIV (b 0.449) and SUB (W_LPLC2 x 0.567), each with `V_i1` removed;
+- BASE (Part 97, with `V_i1`);
+- NONE (no inhibition).
+Each form's peak is its largest smoothed potential over the run, as Part 121 timed it. **"LPLC2 silenced" in the model is the same form with W_LPLC2 = 0.** In DIV and SUB that removes PVLP011's action too (it acts on L), so DIV's, SUB's and NONE's silenced peaks are the same (LC4 and `V_i2` alone). BASE keeps `V_i1`, which Ache made LPLC2-independent. Nothing is refitted.
+- **The checks before the write:** the base's four peak times are Part 97's (as Part 121 checked), and the gain is Part 121's committed b and a. Else nothing is written.
+- **The model's peak on a loom has no onset transient:** the loom's LC4 term is its analytic speed from 10 degrees, not a step. So it is compared with the fly's non-transient peak as it is.
+
+**THE READINGS (fixed now; the lines are Part 122's, unchanged):**
+1. **DO THE FORMS PART ON LOOMS?** DIV and SUB **PART** if their LPLC2 shares differ by at least 0.3 mV at one r/v or more; else **THEY DO NOT PART ON LOOMS**. This needs no fly number and is read first.
+2. **WHICH IS NEARER THE FLY?** Only if reading 1 is PART: the mean |error| of each form's share against the fly's, over the common r/v. **DIV NEARER** or **SUB NEARER** if one is lower by at least 0.2 mV; else **NEITHER IS NEARER**.
+3. **DOES THE MODEL'S LPLC2 CARRY THE FLY'S SHARE?** Read whatever reading 1 says, on BASE (the model as it stands). At each common r/v, BASE's share less the fly's:
+   - **AS THE FLY'S** if within 0.5 mV at every r/v;
+   - **BELOW THE FLY'S** or **ABOVE THE FLY'S** if below (or above) it by more than 0.5 mV at every r/v;
+   - else **IN PART**.
+   The 0.5 mV is a stated choice: about a fifth of the model's control peaks (2.05 to 2.71 mV).
+4. **Reported beside them (no reading):**
+   - each form's control peak, and the silenced peak, against the fly's control and LPLC2-silenced series;
+   - DIV's, SUB's and NONE's shares against the fly's under reading 3's words;
+   - Ache's published model (its linear LC4, its Gaussian LPLC2 term) the same way, control and W_LPLC2 = 0.
+
+**EXPECTATIONS (hand reasoning, before the run).**
+- **Reading 1: PART about 30 %.** The budget makes DIV and SUB equal exactly at L = 1.700, r/v 40's peak. Below it DIV is higher by at most 0.197 mV (at L 0.73, after W_LPLC2). Above it SUB is higher, by 0.3 mV once L passes 2.40. So the forms part by the line only if L passes about 2.4 at some r/v, or if they move the peak's time enough to change its height. L's peaks at r/v 10, 20 and 80 have not been seen.
+- Reading 2, given PART: SUB NEARER 40 %, DIV NEARER 30 %, NEITHER 30 %.
+- **Reading 3: IN PART 45 %, AS THE FLY'S 20 %, ABOVE 20 %, BELOW 15 %.** The model's LC4 term saturates (von Reyn's sigmoid), so its silenced peak stays well under 1 mV. Figure 3 says the fly's silenced response grows with angular velocity, so it should be largest at r/v 10. The model's share should then be above the fly's at the fast looms and nearer at the slow ones.
+- The model's silenced peaks below the fly's LPLC2-silenced peaks at every common r/v: about 70 %.
+
+**What it would not say.**
+- That PVLP011 is the inhibition: a fit of one figure cannot.
+- Anything of the tonic hyperpolarization after the loom (Figure 2F). DIV and SUB carry none, and it is not measured here.
+- Anything of LC17's drive or of the left side.
+- DIV NEARER would say a divisive form at LPLC2's output fits LPLC2's looming share better than a smaller weight; SUB NEARER, that the share too asks for no divisive inhibition.
+- Nothing in the default model changes.
+
+**The code, after this is committed and the figure is read:**
+- `brain/lplc2Population.mjs`: the four forms' control and silenced peaks and shares on the committed traces, and the readings. Gated in `brain/lplc2Population-selfcheck.mjs` section 51, sabotage-proved.
+- `tools/ship/takeLplc2Population.mjs --gf --per-cell --loom-share [--write | --read]` writes `brain/lplc2PopulationGfLoomShare.json` once. It is committed unread, then read once.

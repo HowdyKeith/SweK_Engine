@@ -3730,6 +3730,13 @@ export const NEXT_ROUNDS = [
         why: "Part 121 says PVLP011 can do V_i1's job, not that the job needs doing; the next fact is which stimulus needs it.",
     },
     {
+        id: "fly-pvlp011-loom-share",
+        blocker: "OPEN -- REGISTERED 2026-12-14 as Part 138 (brain/FLY_RETINOTOPY_RF_WIP.md): LPLC2's share of the looming peak (control less LPLC2-silenced, Ache 2019 Figure 2E), DIV against SUB; the figure not yet read, no code",
+        what: "From Part 137 (brain/FLY_RETINOTOPY_RF_WIP.md): on discs that pop on, the per-cell population gives no response, so DIV (b 0.449) and SUB (W_LPLC2 x 0.567) could not part. On looms the population responds, and Ache 2019 Figure 2E has the fly's looming peaks with LPLC2 silenced as well as in control.",
+        how: "As registered: read Figure 2E by Part 57's method into brain/ache2019Fig2E.json and commit it before any model code; then Part 121's coupling and forms on Part 102's committed traces at Ache's position, each form's peak with and without W_LPLC2, gated in brain/lplc2Population-selfcheck.mjs section 51; tools/ship/takeLplc2Population.mjs --gf --per-cell --loom-share --write once, committed unread, then --read once.",
+        why: "Part 121 said whether PVLP011 matters must be asked of the response's amplitude; LPLC2's share of the looming peak is the amplitude the fly measured with LPLC2 removed.",
+    },
+    {
         id: "abyssal-garden-seen-on-gpu",
         blocker: "HARDWARE",
         what: "The Abyssal Garden lift (vendor/abyssal-garden, garden-host.html, the sub aquarium's fifth sea; tools/ship/gardenPatch-selfcheck.mjs) has never been seen drawing: this sandbox's software WebGPU (SwiftShader) loses the device while the world builds, and upstream's own page does the same.",
