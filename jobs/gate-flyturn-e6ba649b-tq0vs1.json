@@ -10,5 +10,6 @@
  "created": "2026-12-14T06:38:25Z",
  "commit": "e6ba649b92ae90715dde89e7b33703c062d6a9d2",
  "by": "vm",
- "note": "Fly eye 2n (register 24): a turning eye and the turn frame that skips the draws; N5-N7 are the rig's (R against V2 at size 256, one frame in flight). Read once at section 7."
+ "note": "Fly eye 2n (register 24): a turning eye and the turn frame that skips the draws; N5-N7 are the rig's (R against V2 at size 256, one frame in flight). Read once at section 7.",
+ "sig": "8d3ca3870a86d9150ee7e40f9be7693008095f50ee6ed8c18eb5acde0d60e18c"
 }
