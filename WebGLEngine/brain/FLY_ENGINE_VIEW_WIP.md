@@ -3401,3 +3401,33 @@ On SwiftShader D1 is graded and **D2 to D5 are NOT READ**.
 * WHY the completion reaches the page when it does (the browser and Dawn are not read);
 * the clocks' offset (the card's and the page's clocks are compared only within themselves);
 * another browser, OS or card.
+
+### 40.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `34eb6f7b7`, the sweep's fix at `50c6e431d`, 38 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `34eb6f7b7`, read 35 of 35, and its `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches, every number masked): every timed frame's stamps read. No time.
+
+**The gate's sections 1 to 4 read one red before the blind run, a fixture of mine:** `nextDown(1) / 3` rounds UP past a third. The D2 edge row now uses `1 / nextUp(3)`.
+
+The adapter: google swiftshader (SOFTWARE). Eight launches as registered. Every way 1/2, **all 320 timed pipelined frames read** (20 + 20 a launch). In every launch and way (ms):
+* the card's period equals the page's step to within about 1 ms in 200 to 1100;
+* the card's gap is **0.05**: the card is never idle;
+* the page's wait is all but its step (submit 0.7 to 1.15 ms).
+
+Page cost and wait cost: 793.8 and 792.4, 766.2 and 766.2, 862.9 and 862.3, 870.4 and 868.1, 754.7 and 754.7, 851.5 and 851.0, 891.4 and 892.3, 806.3 and 804.6 (**r 1.000**). Submit cost mean 0.269.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **D1** | eight launches, every timed frame's stamps read | 85 | 320 of 320 | **HELD** |
+| D2-D5 | the rig's | | NOT READ (software) | |
+| **D6** | the gate <= 540 s | 50 | 285.1 s | **HELD** |
+
+**What it says, on software only.** The method reads a pipelined loop's timeline on the device's own clock: period, busy and gap for every frame. On SwiftShader the device is the bottleneck. It is busy the whole period (gap 0.05 ms), it sets the page's pace, and the wait carries the whole cost. **That is the card-bound picture.** D2 and D3 ask whether the card shows the opposite.
+
+### 40.2 THE SWEEP
+
+22 one-spot mutants (flySchedTiming S1-S20, flySched X1-X2), each gate run stopped where section 5 begins. **19 red by name, and three green: a finding, fixed and re-run red.** Each was a fixture too symmetric to tell the mutant apart:
+* S5 (the period read off the work ends): the hand-worked frames had equal work;
+* S10 (the card's timeline not offset by the warm-up): the scripted frames were alike and the warm-up was 1;
+* S14 (the cost read off the waits): the scripted F1 cost more only in its wait.
+
+Three rows now break each symmetry. **One mutant was left out of the sweep, said in the gate's header:** D3's 15 percent edge cannot be stood on exactly (0.15 is not a binary fraction). The records were read off their gates and committed with the code: assertionShape 2960, runtimeGap 7254 files, cliArgs NEWER and orphanSets admit flySched.
