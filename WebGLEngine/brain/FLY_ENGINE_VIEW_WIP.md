@@ -1878,3 +1878,24 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 On SwiftShader N1 to N4 are graded and **N5 to N7 are NOT READ**.
 
 **What a hold would say, and would not.** N1, N2 and N3 would say the eye is right while it turns, and that a saccade frame need not draw; N5 and N6 what a saccade frame costs. **Not said:** a turn while translating (every such frame needs the capture: the hazard says why, and its cost is V2's); a real saccade's angular speed and its blur (a frame is an instant); roll and pitch (the yaw only); a display's vsync.
+
+### 24.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `609e0e69e`, the sweep's log at `9d551ca1d`, 67 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 67 of 67, read ONCE at section 7)
+
+**What I saw before the read:** from one small page (size 32, a flight of 3), the booleans and counts the gate's header lists; no time and no twin figure.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, six targets, six scenes, a 90-degree turn in 6 frames, 30 timed frames and 3 warm-ups each way. needsCapture: capture, then turn in frames 1 to 5; capture in every frame of the translating flight. **The device's own queue: (V2) 2 calls carrying 7 command buffers, (R) 1 carrying 1. (V2) median 163.1, p90 187.4; (R) median 143.6, p90 153.2 ms.** (R), from ONE capture of frame 0, gave (V2)'s words in all six frames, and no (R) frame was (V2)'s frame before. (V2) against its twin: median 5.96e-6 in every frame, max 2.17e-4 to 5.51e-2 percent of full scale; the answer key's ball axes 28 to 33 a frame, the twin and the frame within 0.1 of the key on the same share (60.6 to 78.6 percent). The hazard: (R) on the translating flight from frame 0's cube is the same at frame 0 and differs in frames 1 to 5.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **N1** | (R) equals (V2), word for word, every turning frame | 85 | all six the same | **HELD** |
+| **N2** | not a frame late | 95 | frames 1 to 5 all differ from the frame before | **HELD** |
+| **N3** | (V2) against its twin, median <= 0.001, max <= 0.1 percent | 85 | median 5.96e-6, max at most 5.51e-2 | **HELD** |
+| **N4** | calls 2 and 1, command buffers 7 and 1 | 95 | exactly | **HELD** |
+| N5-N7 | the rig's | | NOT READ (software) | |
+| **N8** | the gate <= 120 s | 60 | 27.2 s | **HELD** |
+
+**What it says.** The eye is right while it turns 18 degrees a frame (the twin's figures are 19's to the digit: a large yaw costs the pose nothing), and **a saccade frame need not draw: the cube captured once before the turn gives the full frame's answer word for word for the whole turn**, while the same shortcut on a translating flight is wrong from its second frame -- so `needsCapture` is what makes it safe, and the gate shows both sides. On SwiftShader (R) is 143.6 against 163.1 ms: the software gather is most of the frame there, so this says nothing about the card.
+
+### 24.2 THE SWEEP (before the read)
+
+18 one-spot mutants (flyMovingField T1-T4, flyTurnTiming O1-O12, flyTurn X1-X2), the whole gate on each: **all 18 red by name**, 1 to 5 rows each; none green, so nothing was added after the sweep. Two (a capture never held, countWay without its capture) are red through the handle's own refusal ending the gate. The census records the new files move were read off their gates and committed with the code: assertionShape 2945 gates, runtimeGap 7210 files, cliArgs NEWER names flyTurn. recordDrift's reds are the ship-time records (sweep closings, the knowledge index, sweep timings), stale since 2a and rebuilt by the ship.
