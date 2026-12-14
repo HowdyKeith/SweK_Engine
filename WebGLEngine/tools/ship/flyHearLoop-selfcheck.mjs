@@ -9,6 +9,10 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1 --frames 2
 // --launches 2 with every time masked: both launches ran; the heard blocks asked (about 6500 to 9900 times a block at that size) and the unheard none; H1 read MISSED there because two launches are not eight.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 17 one-spot mutants (flyHearLoopTiming L1-L15, flyHearLoop X1-X2), each gate run stopped where section 5 begins: 16 red by name -- L1 2, L2 4, L3 2,
+// L4 2, L5 1, L6 1, L7 1, L8 3, L9 2, L10 1, L11 1, L12 1, L14 1, L15 1, X1 2, X2 2 -- and ONE GREEN, a finding, fixed and re-run: L13 (H5 read as > 0.1). Its row stood beside the edge and wrongly said 0.1
+// could not be stood on; an unheard submit of 0 against a heard one of 0.1 stands on it exactly. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -117,7 +121,11 @@ const with8 = (fn) => mkR(Array.from({ length: 8 }, (_, i) => fn(base(i), i)));
     ok("H3 ON its edge: a heard gap equal to the unheard (0.5) misses (it must SHRINK); 0.25 holds", row(gapAt(0.5), "H3").held === false && row(gapAt(0.25), "H3").held === true);
     ok("H4 ON its edge: BH's spread equal to B's misses (it must be smaller); BH with no spread against B with some holds", row(with8((x, i) => LN({ ...x.med, BH: { ...x.med.BH, step: x.med.B.step } })), "H4").held === false && row(mkR(), "H4").held === true);
     const subAt = (d) => with8((x) => LN({ ...x.med, F1H: { ...x.med.F1H, submit: x.med.F1.submit + d } }));
-    ok("H5 ON its edge: a submit effect of exactly 0.125 in every launch holds against 0.1, and of 0.0625 misses; (0.1 itself is not a binary fraction, so the edge is stood beside, not on)", row(subAt(0.125), "H5").held === true && row(subAt(0.0625), "H5").held === false);
+    ok("H5 beside its edge: a submit effect of 0.125 in every launch holds against 0.1, and of 0.0625 misses", row(subAt(0.125), "H5").held === true && row(subAt(0.0625), "H5").held === false);
+    // ADDED AFTER THE SWEEP (L13, H5 read as > 0.1, was green: the row above stood beside the edge and its text wrongly said the edge could not be stood on). An unheard submit of 0 and a heard one of 0.1 give
+    // an effect of exactly the double 0.1, and two such launches a mean of exactly 0.1.
+    { const at = (x) => LN({ ...x.med, F1: { ...x.med.F1, submit: 0 }, F1H: { ...x.med.F1H, submit: 0.1 } });
+      ok("H5 ON its edge: a mean submit effect of exactly 0.1 holds (>= 0.1)", HL.hearStats([at(base(0)), at(base(1))]).meanSubmitF1 === 0.1 && row(mkR([at(base(0)), at(base(1))]), "H5").held === true); }
     const L = HL.formatReport(mkR());
     ok("the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with each way's step, submit, wait, gap, busy and asks; hearing's effect across launches; the five forecasts last",
         L.every((l) => l.startsWith("  ----  ")) && /8 launches, each a fresh page: 2 rounds \(B, BH, F1, F1H then reversed\), 2 warm-up and 10 pipelined steps a block/.test(L[0]) && /^  ----  launch 1: B step 1.25 \(submit 0.250, wait undefined\) gap 0.500 busy undefined asks 0\/0; BH step 1.50 .* asks 40\/41; F1 .*; F1H step 2.50 .* asks 60\/61$/.test(L[1]) &&
