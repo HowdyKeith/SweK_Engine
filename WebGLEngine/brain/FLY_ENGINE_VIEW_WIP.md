@@ -2514,3 +2514,41 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each lone f
 **What it means.** The next piece of the lone frame to win is the six render passes, not the submits. Fewer render passes means the six faces drawn into ONE target, one render pass with six viewports (the cube as an atlas). That is a change to the capture and to the luminance batch's reading of it: the "six faces in one engine frame" idea set aside in 23.3, now with a measured price of about 1 ms alone. For the PIPELINED frame (1.20 ms, 29.3), how much of this millisecond is hidden behind overlap is not measured.
 
 **Not said:** why a render pass costs about 0.12 to 0.4 ms of latency (Chromium, Dawn and the D3D12 driver not read); the spikes' cause; another browser, OS or card.
+
+## 31. STAGE 2v: THE SIX FACES IN ONE RENDER PASS -- AN ATLAS (registered 2026-12-14, before any of its code exists)
+
+**Why.** 30.3: on the rig, each render pass adds latency to a lone frame -- about 0.4 ms for the first and 0.12 for each more, heard or not -- and the six faces' six passes are about 1 ms of the lone full frame (D6 3.95 off, 2.10 heard, against 3.00 and 1.10 without them). The draws' own card time is 0.06 ms (19.3). **One question: drawn into ONE target in ONE render pass, six viewports, does the frame keep the same answer and lose most of that millisecond?**
+
+**What I have seen (said before registering).** 30.3, 29.3, 23.3. No number of this stage exists. Code read:
+* `render/gpuDriven.mjs`'s `frame` (one `device.frame`: the cull's dispatch, then the render pass, then `drawPhase`).
+* `gfx/device.js`'s WebGPU pass (`dispatch` before `clear`; `clear` begins the one render pass, with a depth target of the target's size; no viewport call exists).
+* `brain/flyLumaBatch.mjs` (it reads six textures, one a face, through LUMA_WGSL).
+* `brain/flyOneSubmitTiming.mjs`.
+
+**What is built.**
+* **Additive, `gfx/device.js`:** `pass.viewport(x, y, w, h)` on the WebGPU pass -- `setViewport(x, y, w, h, 0, 1)` and `setScissorRect` -- refused before the render pass begins, and refused by name on WebGL2 (not offered there in this stage). The null backend records it.
+* **Additive, `render/gpuDriven.mjs`:** each scene gains `cullInto(pass, { viewProj, eye })` (its cull uniforms written, its cull dispatched) and `drawInto(pass)` (its draws, with the last `cullInto`'s camera). A new export, `frameViews(device, views, { target, clear, defer })`, makes ONE `device.frame`: every view's cull, then one clear, then for each view `pass.viewport` and its scene's draws. Refused on WebGL2, with an occluding scene, with two views of one scene (one cull buffer each), and with a viewport outside the target. `frame` is unchanged.
+* **No new WGSL.** The atlas is one render target 6S wide and S high, face f at x = f S. In the same encoder as the luminance batch, six `copyTextureToTexture` put each face's region into the six existing face targets the batch reads. The batch and the gather are untouched.
+* `brain/flyAtlasTiming.mjs` (pure), on 2m's page plus the atlas target:
+  * **(V2)** 2m's way: six draws in one call, then the luminance batch and the gather.
+  * **(A1)** the atlas way: `frameViews` of the six scenes deferred; then the six copies, the batch and the gather in the gather's own submit, the atlas frame `before` it. One call, two command buffers, ONE render pass.
+
+  Timed, 3 warm-ups and 30 each: V2 and A1 alone, hearing off and on (four ways), and pipelined one frame in flight, hearing off (two ways). The device's queue counts calls and command buffers for one lone frame of each.
+* **Correctness, untimed, any device:** A1's words against V2's, frame by frame, word for word.
+* `tools/ship/flyAtlas.mjs` and its gate. The gates of `gfx/device.js`, `gpuDriven` and their consumers are run after.
+
+**What I predict, before anything runs.** The six viewports rasterize the same pixels as six targets, so the words are the same. One render pass takes most of 30.3's millisecond off a lone frame; the six copies are compute-side and cheap. Pipelined, the gain is smaller, because overlap already hid part of it. Point estimates on the rig at 256: **(V2) off 3.9, on 2.1; (A1) off 3.1, on 1.5; pipelined (V2) 1.2, (A1) 1.05 ms (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **V1** any device | A1's words equal V2's in every flight frame, word for word | 70 | a viewport rasterizes differently from a target of its own size (then by how much is printed) |
+| **V2** any device | one lone frame counted: V2 2 calls, 7 command buffers; A1 1 call, 2 command buffers | 90 | a way is not what it claims |
+| **V3** the rig | (A1) off <= (V2) off - 0.6 ms | 55 | one render pass does not take off what six cost |
+| **V4** the rig | (A1) on <= 1.6 ms | 50 | heard, the atlas frame keeps most of the gap |
+| **V5** the rig | (A1) pipelined <= (V2) pipelined | 60 | the atlas costs the pipelined frame (the copies, or the bigger target) |
+| **V6** the rig | (A1) pipelined <= 1.0 ms | 35 | |
+| **V7** the gate's cost | at most 120 s on this machine | 50 | |
+
+On SwiftShader V1 and V2 are graded and **V3 to V6 are NOT READ**.
+
+**What a hold would say, and would not.** V1 and V3 to V5 would make the atlas the fly eye's way of drawing its cube: the same answer for less latency. **Not said:** WebGL2 (not offered); the cost of the copies alone; why a render pass costs what it does; another browser, OS or card.
