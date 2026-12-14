@@ -1671,3 +1671,37 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the gather'
 * The steps still run from 0.7 to 5.6 ms at every depth: the slow steps are not a frame waiting for its own answer (depth does not move them), which is consistent with a queue that sometimes takes two frames' worth of work at once. Untested.
 
 **Not said:** what the GPU process does with a submit (this harness has no clock inside it); whether fewer submits change the rate (the round that would test it); a display's vsync; other sizes.
+
+## 22. STAGE 2l: FEWER SUBMITS A FRAME -- 13, 8 OR 7 (registered 2026-12-14, before any of its code exists)
+
+**Why.** 21.3: the pipelined frame costs about 2.5 ms whether one, two or three frames are in flight, so it is a RATE, not a latency; the renderer's encoding (about 0.5 ms, 20.3) and the card's work (about 0.6, 19.3) do not account for it. 21.3's reading, untested: the browser's GPU process handles each of the frame's THIRTEEN submits in turn. **The question: does the pipelined frame get cheaper when the same work goes in fewer submits, and by about what per submit removed.**
+
+**What I have seen (said before registering).** 21.1, 21.3, 20.3, 19.3. No number of this stage exists. The code: `gfx/device.js`'s `frame` (one encoder and one submit per call; the six draws stay six of them, since merging draws is a change to the engine's device), `brain/flyLumaPass.mjs` (one submit per face, ONE render target read by all six), `brain/flyPageGather.mjs`'s `submit()`.
+
+**What is built.**
+* `brain/flyLumaBatch.mjs` (pure): the luminance pass of `flyLumaPass` (its own WGSL, workgroup and uniform layout, imported, not copied) over SIX render targets, one per face, writing faces 0..5 of ONE buffer (by default the caller's: here the single-target pass's own, so one gather reads both); `encode(enc)` puts its six compute passes into the caller's encoder, `run()` encodes them in its own and submits ONCE.
+* **An additive edit to `brain/flyPageGather.mjs`:** `submit({ prelude })` -- `prelude(enc)` encodes into the gather's own encoder BEFORE its two passes, so one submit carries both. `submit()` with no argument is unchanged. Its gates are run after.
+* `brain/flySubmitTiming.mjs` (pure): three ways to make the same frame, each pipelined with one frame in flight (a ring of 2, 21.3's setting):
+  * **(V13)** today's: six times draw a face into the one target and run its luminance pass (submitted alone), then the gather: 6 + 6 + 1 = 13 submits.
+  * **(V8)** six draws, face f into target f; then the six luminance passes in ONE submit; then the gather: 6 + 1 + 1 = 8.
+  * **(V7)** six draws into the six targets; then ONE submit holding the six luminance passes and the gather: 6 + 1 = 7.
+  Each 3 warm-ups and 30 timed frames, median and 90th percentile (21's tail summary). The same pass count in all three (six luminance passes, two gather passes); only the number of submits differs.
+* **The submits, counted, untimed:** the page wraps its device's `queue.submit` with a counter, and one unpipelined frame of each way is counted.
+* **Correctness, untimed, any device:** the flight (6 frames) made unpipelined each of the three ways; V8's and V7's words against V13's, word for word, frame by frame.
+* `tools/ship/flySubmit.mjs` and its gate, through the harness as 21's.
+
+**What I predict, before anything runs.** My reasoning: if 2.5 ms is thirteen submits at about 0.19 ms each in the GPU process, removing five saves about 0.95 and removing six about 1.15. I am not confident in the reading itself (55): the rate could instead be per pass, per frame, or the map's own cadence, and then fewer submits change little. Point estimates on the rig at 256: **(V13) 2.5, (V8) 1.6, (V7) 1.4 ms median.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **L1** any device | V8's and V7's words equal V13's for every flight frame, word for word | 90 | six targets read differently from one, or the prelude runs after the gather |
+| **L2** any device | the counted submits of one frame are 13, 8 and 7 | 95 | the counting, or a way, is not what is claimed |
+| **L3** the rig | (V7)'s median <= 0.75 x (V13)'s | 55 | the submits are not the rate |
+| **L4** the rig | (V8)'s median <= 0.85 x (V13)'s | 60 | |
+| **L5** the rig | (V7)'s median <= 2.0 ms | 45 | |
+| **L6** the rig | (V7)'s 90th percentile <= (V13)'s | 55 | fewer submits make the frame cheaper but no steadier |
+| **L7** the gate's cost | at most 120 s on this machine | 60 | |
+
+On SwiftShader L1 and L2 are graded and **L3 to L6 are NOT READ** (one processor: 20.1, 21.1).
+
+**What a hold would say, and would not.** L3 to L5 would say the frame's rate is its submits and price one; a miss on all three would say it is not, and the 2.5 ms is somewhere this harness cannot see. **Not said:** the six draws in one submit (an engine device change, for after this says whether submits matter); other sizes; a display's vsync.
