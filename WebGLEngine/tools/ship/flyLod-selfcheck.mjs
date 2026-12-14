@@ -10,6 +10,10 @@
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 1 --warmup 1 --lone 1
 // --frames 2, the times masked. IT SHOWED MORE THAN COUNTS: the counts (1/2 for every way; ball instances F1 [1059], F2 [26, 1033]) AND, at size 32, the picture rows -- the largest cone-average change F2 against F1
 // 0.144 and 0.0253 against F1 against B 0.419 and 0.357, so L3 would MISS in frame 0 at size 32. Size 32 is not the registered size and L3 was NOT changed after it; section 35.1 says so beside the read.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 21 one-spot mutants (flyMovingField F1-F5, flyLodTiming L1-L14, flyLod X1-X2), each gate run stopped where section 6 begins: ALL 21 RED BY NAME --
+// F1 2, F2 2, F3 1, F4 1, F5 1, L1 1, L2 1, L3 2, L4 1, L5 4, L6 1, L7 1, L8 1, L9 1, L10 1, L11 2, L12 2, L13 1, L14 2, X1 2, X2 1. No green mutant, so no finding. X2 (the page reading the GROUND fleet's levels)
+// is red on the page's text alone: the ground also comes in two levels summing to F1's, so the small page's row would not tell them apart; the text row is what guards it.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
