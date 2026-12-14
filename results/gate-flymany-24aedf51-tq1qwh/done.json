@@ -1,0 +1,13 @@
+{
+ "id": "gate-flymany-24aedf51-tq1qwh",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 60.921,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T17:55:39.066Z",
+ "note": ""
+}
