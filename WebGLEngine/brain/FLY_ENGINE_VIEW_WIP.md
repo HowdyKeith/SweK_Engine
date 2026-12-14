@@ -1705,3 +1705,22 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the gather'
 On SwiftShader L1 and L2 are graded and **L3 to L6 are NOT READ** (one processor: 20.1, 21.1).
 
 **What a hold would say, and would not.** L3 to L5 would say the frame's rate is its submits and price one; a miss on all three would say it is not, and the 2.5 ms is somewhere this harness cannot see. **Not said:** the six draws in one submit (an engine device change, for after this says whether submits matter); other sizes; a display's vsync.
+
+### 22.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate committed at `a1c024767`, the sweep's log at `7241d8f62`, 52 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 52 of 52, read ONCE at section 7)
+
+**What I saw before the read:** from one smoke page, the submit counts (13, 8, 7), the correctness booleans and that each way was timed; no time.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, 30 timed frames and 3 warm-ups each way. The device's own submits in one frame: **V13 13, V8 8, V7 7.** **(V13) median 152.5, p90 162.0; (V8) 154.3, 165.0; (V7) 156.3, 165.8 ms.** V8 and V7 gave V13's words in every frame.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **L1** | V8 and V7 equal V13, word for word, every frame | 90 | all twelve the same | **HELD** |
+| **L2** | the submits counted 13, 8, 7 | 95 | 13, 8, 7 | **HELD** |
+| L3-L6 | the rig's | | NOT READ (software) | |
+| **L7** | the gate <= 120 s | 60 | 24.0 s | **HELD** |
+
+**What it says.** The three ways make the same frame, word for word, and the device sees exactly the submits claimed: six targets read by one batched pass give what one target read six times gives. **What it cannot say:** on SwiftShader the three cost the same (152 to 156 ms): the submits are not SwiftShader's cost, and whether they are the rig's is L3 to L6's.
+
+### 22.2 THE SWEEP (before the read)
+
+19 one-spot mutants (the batch, the gather's prelude, the three ways, the command), the whole gate on each: **all 19 red by name, none green, no crash.** No row was added and no module changed.
