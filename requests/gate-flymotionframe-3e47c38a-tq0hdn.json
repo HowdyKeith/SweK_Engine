@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flymotionframe-3e47c38a-tq0hdn",
+ "kind": "gate",
+ "gate": "tools/ship/flyMotionFrame-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T01:27:23Z",
+ "commit": "3e47c38a8a11da0910d6abf80efa2d1f8e22d96f",
+ "by": "vm",
+ "note": "fly eye 2i: register 19 I5-I11 (the whole frame in motion, GPU stamps, three sizes; hardware read)"
+}
