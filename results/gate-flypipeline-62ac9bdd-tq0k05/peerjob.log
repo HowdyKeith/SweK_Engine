@@ -1,0 +1,102 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.2 s)
+  PASS  register 20's configuration: size 256, 20 timed frames and 3 warm-ups, a flight of 6 advancing 1.5 cm, a ring of 2
+  PASS  register 20's thresholds: 0.6, 3 ms, a half, 1.0 ms, 15 percent
+  PASS  the itemized steps in order: W, D, L, G, R, U
+  PASS  no options: the registered configuration
+  PASS  every option read
+  PASS  each bad value is refused by name, and the edges (size 8 and 1024, frames 2 and 60) are in range
+  PASS  the spec names exactly these five options and two flags
+  PASS  pipeArgs: the flight's advance and the ring are the registered ones, the rest handed through
+  PASS  the page's script (as TEXT): the moving field, the luminance pass and the gather WITH THE RING on the engine's device, the registered run, the error listener, everything destroyed
+
+2. THE GATHER'S RING, on node-webgpu with real compute (a wrapper logs when each staging buffer's map starts)   (the section before took 0.0 s)
+  PASS  ring is refused below 1, above 8, and not whole, by name, before anything is made
+  PASS  ring 1 is today's gather: ring 1, frame() works, and submit then collect gives frame()'s words exactly
+  PASS  submit(): one submit, then the slot's map STARTED at once (before submit returns), not awaited; ticket 0 in slot 0; one pending   submit,map:4
+  PASS  submit() does NOT wait for its map: when it returns, that staging buffer's mapState is still "pending" (a submit that awaited the map would hand back a buffer already mapped)   pending
+  PASS  the next submit goes to slot 1, a DIFFERENT staging buffer, while slot 0's answer is still out; two pending   map:4 map:5
+  PASS  a third submit with both slots out is refused by name (slot 0 still holds ticket 0), and nothing is submitted
+  PASS  frame() is refused while tickets are out, naming how many
+  PASS  collecting out of order is allowed (each ticket is its own slot): ticket 1, then ticket 0, each frame()'s words, and nothing pending after
+  PASS  collect refuses a ticket collected already, a ticket from nowhere and no ticket, by name
+  PASS  the slots rotate by serial: ticket 2 is slot 0 again, the same staging buffer as ticket 0
+  PASS  each ticket's words are its OWN frame's: a pose written between two submits changes the second answer only (queue order), and the second is frame()'s with that pose
+  PASS  the words are real: 3n + 3, every one of the 3n differs from the sentinel, the spare words untouched
+
+3. THE LOOPS AND THE CORRECTNESS, against a fake handle (its clock moves 1 ms per reading; every call logged)   (the section before took 1.0 s)
+  PASS  (M): frame i draws flight frame i mod F through warm-ups and timed frames; each timed frame 1 ms
+  PASS  (I): each step and the total summarized over the TIMED frames only (warm-up frame 0 dropped: frames 1, 2, 0)
+  PASS  (P): step i submits flight frame i mod F and collects the PREVIOUS step's ticket (none at step 0); the last ticket is flushed after the loop; nothing left pending   P0,P1<0,P2<1,P0<2,flush0
+  PASS  a step that throws still flushes the ticket before it, and the error comes out with its own message
+  PASS  the loops refuse reps below 1 and a fractional warm-up, by name
+  PASS  correctness, a right pipeline: all F frames unpipelined first, then pipelined; frame k collected at step k+1 (the last by the flush, at F), its own words, not the next frame's
+  PASS  a pipeline that hands back the frame JUST SUBMITTED (no lag): frames 0 and 1 read as NOT their own and AS the next frame's
+  PASS  a flight whose frames are all alike: every frame is its own AND the next's (J2 must then miss: the check cannot tell the lag)
+  PASS  word for word means Object.is: a NaN matches a NaN and -0 does not match 0
+  PASS  runPipe: the correctness first (untimed), then (M), (I), (P), in that order; the size, ring, n, frames, reps and warm-up handed through   R0,R1,R2,P0,P1<0,P2<1,flush2,M0,M1,I0,I1,P0,P1<0,flush1
+
+4. THE HANDLE, on scripted pieces   (the section before took 0.0 s)
+  PASS  makePipeHandle refuses an empty flight, a gather without submit and collect, and a ring below 2, by name
+  PASS  the handle's fields: F, n and ring
+  PASS  (M): frame k's scene, six times draw and luminance, pose k, submit, collect THAT ticket at once, unpack
+  PASS  (I): the same calls in the same order as (M), nothing added
+  PASS  (I)'s clock: W, then each face's draw and luminance (D and L summed over six), then G (pose and submit), R (the collect), U (the unpack); on a clock of 1 per reading: W 1, D 6, L 6, G 1, R 1, U 1, total 23 (24 readings: t0, t1, three a face, t2 to t5)   {"W":1,"D":6,"L":6,"G":1,"R":1,"U":1,"total":23}
+  PASS  (I) keeps the draws and the luminance passes apart: with a draw costing 10 and a luminance pass 1 on the clock, D is 6 x 11 and L is 6 x 2   {"W":1,"D":66,"L":12,"G":1,"R":1,"U":1,"total":89}
+  PASS  a pipelined step with nothing to collect: draw and submit frame k, no collect, raw null
+  PASS  a pipelined step: frame k drawn and SUBMITTED FIRST, then the previous ticket collected and unpacked; it returns the new ticket and the previous frame's words
+  PASS  flush collects a ticket (no unpack), and flushing nothing does nothing
+  PASS  rawFrame: frame k drawn, submitted and collected at once, its raw words (no unpack)
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows, J1 to J7 in order; on this hardware fixture each is graded
+  PASS  on software (or a flag left out) J3 to J7 are NOT READ, saying so; J1 and J2 graded
+  PASS  J1: every frame its own words holds; ONE frame not its own misses; no frames at all misses
+  PASS  J2: collected one step later, its own, not the next frame's -- holds; collected at the SAME step, or the same as the next frame's, or a flight of one frame, misses
+  PASS  J3 at its edge: (P) exactly 0.6 x (M) holds, the next double up misses
+  PASS  J4 at its edge: (P) 3 ms holds, the next double up misses
+  PASS  J5 at its edge: R exactly half the total holds, a double below misses; it reads the ITEMIZED total, not (M)
+  PASS  J6 at its edge: D exactly 1.0 ms holds, a double below misses
+  PASS  J7 at its edges: (I)'s total within 15 percent of (M) either side holds (4.25 and 5.75 against 5), just outside misses
+  PASS  the report: every line a `----` line; the adapter, size, axes and ring; (M), (I) by step with its total, (P); the correctness frame by frame; the seven forecasts last, in order
+  PASS  the report says SOFTWARE on software, and names a frame that is not its own or is the next frame's too
+
+6. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one PIPE_JSON line, and writes --out as the same object
+  PASS  the page is handed the options, the registered advance and ring, the axes and the script, with the hardware launch arguments when --hardware
+  PASS  the json: the adapter named by the harness, software from the harness, hardwareAsked, and the page's run
+  PASS  software: true when the harness says true or nothing, false only when it says false
+  PASS  --json prints only the PIPE_JSON line; without --hardware no launch arguments; the defaults are the registered configuration
+  PASS  exit 3, said on stderr, nothing on stdout: no browser, a failed page, a device error, a page that returned no run   true,true,true,true
+  PASS  a bad option exits 2 before the page is asked for anything
+  PASS  a failed --out write exits 1 after the report and the PIPE_JSON line, naming the failure
+  PASS  as a child process: a bad option exits 2 and names it
+  PASS  a small real page (size 32, a flight of 3, 2 frames each loop) exits 0 with a PIPE_JSON line, a ring of 2
+  PASS  in that page the pipelined read-back is right and one frame late: every frame collected one step later, its own words, not the next frame's
+  PASS  every time finite and at least 0, min <= median <= max, n = 2
+
+7. THE REGISTERED EXPERIMENT (size 256, a ring of 2, the flight in motion; the engine's own device), printed   (the section before took 4.8 s)
+  PASS  the run ran in a page and named its adapter; the software flag is a boolean   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, a ring of 2, a flight of 6, 20 timed frames and 3 warm-ups each loop
+  PASS  every time is finite and at least 0, min <= median <= max
+  PASS  the page reported no page error and the report is JSON-clean
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 20 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256, 1515 axes, a ring of 2 staging buffers; a flight of 6 frames; 3 warm-up and 20 timed frames each loop
+  ----  (M) THE MOVING FRAME (submit, then collect at once) median 5.80 (min 4.90, max 7.50) ms
+  ----  (I) THE ITEMIZED FRAME: W 0.00, D 0.40, L 0.00, G 0.00, R 4.50, U 0.05 ms (medians; W the scene write, D the six draws, L the six luminance passes, G the pose and the gather's submit, R the wait for the read-back, U the unpack); total median 5.10 (min 4.80, max 6.00) ms
+  ----  (P) THE PIPELINED FRAME (submit this frame, then collect the last) median 2.50 (min 0.80, max 5.50) ms
+  ----  correctness: frame 0 collected at step 1, its own words; frame 1 collected at step 2, its own words; frame 2 collected at step 3, its own words; frame 3 collected at step 4, its own words; frame 4 collected at step 5, its own words; frame 5 collected at step 6, its own words
+  ----  FORECAST J1: HELD -- the pipelined answer of every flight frame equals the unpipelined answer of the same frame, word for word   word for word by frame same,same,same,same,same,same
+  ----  FORECAST J2: HELD -- ONE FRAME LATE, EXACTLY: the words collected at step k+1 are frame k's and differ from frame k+1's, for every k   collected at 0->1 1->2 2->3 3->4 4->5 5->6; the same as the next frame's: no,no,no,no,no
+  ----  FORECAST J3: HELD -- (P) <= 0.6 x (M)   (P) 2.50 against (M) 5.80 ms, ratio 0.431
+  ----  FORECAST J4: HELD -- (P) <= 3 ms   2.50 ms
+  ----  FORECAST J5: HELD -- in (I), the wait R is at least 0.5 of the total   R 4.50 of 5.10 ms, share 0.882
+  ----  FORECAST J6: MISSED -- in (I), the six draws' encode and submit D is at least 1 ms   D 0.40 ms
+  ----  FORECAST J7: HELD -- (I)'s total is within 15 percent of (M)   (I) 5.10 against (M) 5.80 ms, ratio 0.879
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.0 s)
+  ----  forecast J8: HELD -- this gate ran in 8.0 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  J8 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+70/70 checks pass

@@ -1,0 +1,13 @@
+{
+ "id": "gate-flypipeline-62ac9bdd-tq0k05",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 56.145,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-14T02:35:47.247Z",
+ "note": ""
+}
