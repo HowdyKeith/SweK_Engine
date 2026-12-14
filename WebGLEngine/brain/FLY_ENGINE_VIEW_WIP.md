@@ -3544,3 +3544,36 @@ The step spread across launches: B 3.2, BH 7.1, F1 20.7, F1H 18.9.
 ### 41.2 THE SWEEP
 
 17 one-spot mutants (flyHearLoopTiming L1-L15, flyHearLoop X1-X2), each gate run stopped where section 5 begins. **16 red by name, and one green: a finding, fixed and re-run red.** L13 read H5 as `> 0.1`. Its row stood beside the edge, and its text wrongly said 0.1 could not be stood on. An unheard submit of 0 against a heard one of 0.1 stands on it exactly. The records were read off their gates and committed with the code: assertionShape 2961, runtimeGap 7257 files, cliArgs NEWER and orphanSets admit flyHearLoop.
+
+## 42. STAGE 3d: TWO FRAMES IN FLIGHT AT 1024 BODIES, READ ON THE CARD'S CLOCK -- DOES A DEEPER PIPELINE FILL THE CARD'S IDLE GAP? (registered 2026-12-14, before any of its code exists)
+
+**Why.** 40.3: with 1024 bodies the card is busy 1.65 ms of each pipelined frame and still idle 0.25 to 1.0 ms. With one frame in flight, the page cannot submit frame i + 1 until it has heard frame i - 1 is done. 2k (section 21) found one, two or three frames in flight read the same (2.60, 2.50, 2.80 ms), but that was with ONE body and on the page's clock only: the card had nothing to fill the gap with. **The question: with the card's work now most of the frame, does a second frame in flight let the card start the next frame while the page is still hearing about the last -- closing the gap and shortening the step?**
+
+**What I have seen (said before registering).** 40.3, 21.3 (the numbers above). Code read:
+* `brain/flyPageGather.mjs`'s ring: a frame's read-back slot is its serial mod ring, refused while it still holds an uncollected ticket, so d frames in flight need ring >= d + 1;
+* `brain/flySchedTiming.mjs`'s `schedBlock`.
+
+No number of this stage exists.
+
+**What is built.**
+* `brain/flyDepthTiming.mjs` (pure), on 3b's page with the gather's **ring 3**, the two fields B (1 body) and F1 (1024).
+* **Four ways: B and F1 at depth 1 (one frame in flight, as 3b), BD and F1D at depth 2 (two in flight).** A depth-d block submits frame i, then collects frame i - d.
+* Eight launches, each a fresh page; 2 rounds, the order B, BD, F1, F1D, then reversed.
+* Each block: 2 warm-ups (enough to fill the pipeline at either depth) and 10 timed steps, the card's clock on through the block, labels per frame. Per way the medians of the page's step, submit and wait, and of the card's period, busy and gap.
+* **Per launch: the depth effect** (D - 1) in step and gap, for B and F1.
+* `tools/ship/flyDepth.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** With 1024 bodies a second frame in flight should hand the card the next frame before it goes idle. **Point estimates on the rig, F1 against F1D: step 2.3 against 1.9 ms; gap 0.5 against 0.1. B against BD: step 1.35 against 1.3 (no change worth the name: the card is idle with one body whatever the depth, and 2k's one-body result should repeat).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **P1** any device | all eight launches ran; every timed frame's timeline read; at depth 2 every timed step collected the frame two before it | 85 | the depth was not what was run, or the timeline was lost |
+| **P2** the rig | two in flight shrinks the card's idle gap with 1024 bodies: mean gap(F1D) < mean gap(F1) | 60 | the card's gap is not the page holding back the next frame |
+| **P3** the rig | two in flight shortens the 1024-body step: mean step(F1D) - step(F1) <= -0.2 ms | 45 | the gap closes but the page's own floor still sets the step, or the gap does not close |
+| **P4** the rig | with one body the depth does not matter: abs(mean step(BD) - step(B)) <= 0.15 ms | 55 | 2k's result does not repeat on this page |
+| **P5** the rig | two in flight steadies the 1024-body step across launches: the spread of F1D's step < F1's | 45 | the launch-to-launch drift is not in how soon the page can submit |
+| **P6** the gate's cost | at most 720 s on this machine | 50 | |
+
+On SwiftShader P1 is graded and **P2 to P5 are NOT READ**.
+
+**What a hold would say, and would not.** P2 with P3 would say a deeper pipeline is the cure for the idle card at this load: an engine default to weigh (the cost is a frame of latency). **Not said:** the latency each depth adds to what the fly sees (a step is a rate, not a delay); three or more in flight; another browser, OS or card.
