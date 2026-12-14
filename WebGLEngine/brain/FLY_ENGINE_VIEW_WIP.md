@@ -2320,3 +2320,36 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the lone tu
 **Not said:** why `onSubmittedWorkDone()` and `writeBuffer` bring the check forward and a submit does not (Chromium's internals not read); whether polling helps the PIPELINED frame (2m's 1.45), which waits less; another browser, OS or card; the loop's CPU cost.
 
 **Next, if pursued:** put the poll into the engine's own read-back wait (a helper the gather's `collect` and `frame()` can use), and time 2m's pipelined frame and the lone frame with it. That would be a ship-able change, not only a measurement.
+
+## 29. STAGE 2t: HEARING SOONER, IN THE ENGINE -- THE READ-BACK WAIT ASKS "DONE?" (registered 2026-12-14, before any of its code exists)
+
+**Why.** 28.3: asking `onSubmittedWorkDone()` on every turn of the event loop while a map is pending took the lone turn frame from 3.00 to 0.90 ms on the rig; submitting while waiting made it far worse. So far that was a measurement harness's loop. **This stage puts it in the engine's read-back wait and asks two questions: (1) does the engine's own path, used by the full fly-eye frame (six draws, the luminance passes, the gather), get the same gain alone; (2) does it help the PIPELINED frame (2m's V2, 1.45 ms), which waits less?**
+
+**What I have seen (said before registering).** 28.3, 23.3 (V2 pipelined 1.45 ms, 1.90 in another run of six scenes), 27.3. No number of this stage exists. Code read: `brain/flyPageGather.mjs` (`frame()` awaits `readBuf.mapAsync`; `collect(ticket)` awaits `ticket.mapped`), `brain/flyOneSubmitTiming.mjs` (`makeOneHandle`, its way V2, `rawWay`, `timeWay`), `brain/flyHearTiming.mjs` (way D).
+
+**What is built.**
+* **`gfx/hearSooner.mjs` (new, engine, pure):** `awaitHeard(promise, { queue, yieldTask, cap, counter })` -- until the promise settles, each turn calls `queue.onSubmittedWorkDone()` (not awaited; its rejection swallowed) and then awaits `yieldTask()`; it resolves with the promise's value or rejects with its error; more than `cap` turns is refused by name. `channelYield()` -- a yield through a `MessageChannel` (no 4 ms clamp), refused by name where there is none. Its own gate, `gfx/hearSooner-selfcheck.mjs`.
+* **An additive edit to `brain/flyPageGather.mjs`:** `createPageGather({ hear })` and `setHear(hear)`. With `hear = { yieldTask }`, `frame()` and `collect()` wait for their maps through `awaitHeard`. With `hear = null` (the default), nothing changes. `asks()` counts the asks so far. The gates that hold its contract (flyWholeFrame) and its users (flyMotionFrame, flyTurn, flyDelivery, flyOneSubmit, flyApart, flyCadence, flyHear, flyRing, flySubmit, flyPipeline) are run after.
+* `brain/flyHearEngineTiming.mjs` (pure), on 2m's page (six scenes on one records buffer, six targets, the batch, the gather with ring 2, the MOVING flight): **2m's way V2** (the six draws deferred into one call, then the luminance passes and the gather in a second), four ways, 3 warm-ups and 30 timed each:
+  * **(Loff)** V2 alone (`rawWay`: submit, then collect), hearing off.  **(Lon)** the same, hearing on.
+  * **(Poff)** V2 pipelined, one frame in flight (`timeWay`), hearing off.  **(Pon)** the same, hearing on.
+  The asks per frame are counted (median).
+* **Correctness, untimed, any device:** with hearing on, V2's words equal those with it off, for every flight frame.
+* `tools/ship/flyHearEngine.mjs` and its gate.
+
+**What I predict, before anything runs.** The lone full frame has a little more card work than the turn frame (about 0.57 against 0.45 ms, 19.3), so hearing brings it to about 1.0. Pipelined, each step already overlaps the next submit with the last frame's wait, so the gain is smaller, but still real if part of each step is waiting on the check. Point estimates on the rig at 256: **(Loff) 3.0, (Lon) 1.0, (Poff) 1.6, (Pon) 1.1 ms (medians).**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **T1** any device | with hearing on, V2's words equal those with it off, lone and pipelined, in every flight frame | 90 | the engine's wait changes what it reads |
+| **T2** any device | hearing on asks at least once a frame (median), hearing off never | 90 | the switch does not reach the wait |
+| **T3** the rig | (Lon)'s median <= 1.2 ms | 70 | the gain of 28.3 does not survive the engine's path or the full frame |
+| **T4** the rig | (Loff)'s median >= 2.5 ms | 80 | the floor was not there this run (and T3 says less) |
+| **T5** the rig | (Pon)'s median <= 0.8 x (Poff)'s | 50 | a pipelined frame does not wait on the check |
+| **T6** the rig | (Pon)'s median <= 1.2 ms | 40 | |
+| **T7** the rig | (Lon)'s 90th percentile <= 1.5 ms | 60 | hearing is fast in the median but not steady |
+| **T8** the gate's cost | at most 120 s on this machine | 70 | |
+
+On SwiftShader T1 and T2 are graded and **T3 to T7 are NOT READ**.
+
+**What a hold would say, and would not.** T3 to T7 would make `hear` worth turning on for the fly eye's page wherever a frame is read back -- the lone frame at about a third of its cost, and the pipelined one faster. **Not said:** the main thread's cost of turning the loop (not measured); `gfx/device.js`'s own `frame({ read })` (not wired in this stage); why the ask works; another browser, OS or card.
