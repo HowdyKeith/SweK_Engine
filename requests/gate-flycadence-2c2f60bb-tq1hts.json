@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flycadence-2c2f60bb-tq1hts",
+ "kind": "gate",
+ "gate": "tools/ship/flyCadence-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T14:34:40Z",
+ "commit": "2c2f60bbf3a70d82eca57e4885ed56c1c5d79134",
+ "by": "vm",
+ "note": "Fly eye 2r (register 27): the cadence -- n = 0 to 16 gather passes a lone trip, the page's latency against the card's stamps; R3-R6 are the rig's. Read once at section 6."
+}
