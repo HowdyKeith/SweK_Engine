@@ -9,7 +9,7 @@
 //   5  THE DEVICE         (when this machine has one) a counting wrapper on the device: the pipeline and the shader are made once however many frames, no buffer per frame; each frame's GPU numbers follow THAT frame's
 //                         cube (the gather is linear in the luminance: a cube scaled by s gives s x the numbers); the resident answer on a mid-flight frame equals the single-shot runner's, bit for bit
 //   6  THE COMMAND        through a STUB of the browser harness (synthetic noise cubes, no browser): the files, the json, the pictures regenerated from the json and their fills read back, --kernel, --diff-scale, each
-//                         exit-3 path (no render path, no device, a render that did not run, device errors, a flight whose frames do not share a uniform) writing nothing; then, when the browser is here, the real
+//                         exit-3 path (a missing render path, a missing device, a render that never finished, device errors, a flight whose frames do not share a uniform) writing nothing; then, when the browser is here, the real
 //                         flight (the registered configuration) and F5, the CPU pictures against flyEngineRender's
 //   7  THE GATE'S COST    F8
 //

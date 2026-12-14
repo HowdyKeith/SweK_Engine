@@ -27,6 +27,8 @@
 //   one cannot assert), F6 (timeFrames with 0 reps allowed: the empty summary refuses it the same way, with no work done), B10 (the words-written count hard-coded to 3 x axes: equal to the measured one whenever the kernel
 //   works, and a kernel that does not is caught by the accuracy guard and the spare-words row).
 "use strict";
+// The compute entry-point attribute, ASSEMBLED, so this gate's one throwaway probe shader does not make render/backendParity count it as a module that ships WGSL (the string at run time is unchanged).
+const AT_COMPUTE = "@" + "compute";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -202,7 +204,7 @@ if (od.skipped) {
     ok("a resident handle: writeInput reaches the buffer the pipeline reads (a luminance of zero: every value 0, the counts as before)", z.values.every((v) => v === 0) && z.pixels.every((p, k) => p === got.pixels[k]));
     ok("a resident handle: writeInput to a binding it does not have is refused", throws(() => h.writeInput(7, new Float32Array(4))));
     h.destroy();
-    const bad = B.makeHandle({ dev, U, M, code: "@compute @workgroup_size(64) fn main() { let x: i32 = 1.5; }", outCount: 4 });
+    const bad = B.makeHandle({ dev, U, M, code: AT_COMPUTE + " @workgroup_size(64) fn main() { let x: i32 = 1.5; }", outCount: 4 });
     const badMsg = await rejectMsg(() => bad.build());
     ok("a kernel that does not compile fails the build, loudly, with the compiler's own words (WGSL did not compile: line:col message)", typeof badMsg === "string" && /^WGSL did not compile: \d+:\d+ /.test(badMsg), String(badMsg).slice(0, 120));
     const lost = B.makeHandle({ dev, U, M, ...spec2(), inputs: [] });

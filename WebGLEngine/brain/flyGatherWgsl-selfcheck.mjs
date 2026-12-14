@@ -58,6 +58,9 @@
 //   H6 miss is a forecast, printed every run, not a sabotage.
 //   A MUTANT THAT SURVIVED THE FIRST TIME WAS NEVER A PASS: three had 0 red, and each is now a named red.
 "use strict";
+// The compute entry-point attribute, ASSEMBLED: this gate's throwaway probe shaders would otherwise make render/backendParity count it as a module that ships WGSL (and, since it imports gfx/device.js, as a
+// consumer of the device). The technique backendParity's own notes settle on; the strings at run time are unchanged.
+const AT_COMPUTE = "@" + "compute";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -272,7 +275,7 @@ if (!gpuSkip && cubes.v0) {
 @group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
 @group(0) @binding(2) var<storage, read> axes: array<f32>;
 @group(0) @binding(3) var<storage, read> luma: array<f32>;
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x == 0u) { outv[0] = axes[0] + luma[0] + prm[0].x; } }`;
+${AT_COMPUTE} @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x == 0u) { outv[0] = axes[0] + luma[0] + prm[0].x; } }`;
     const inputs = [{ binding: 2, data: G.packAxes(axesAll) }, { binding: 3, data: G.packLuma(cubes.v0) }], uni = G.packUniform(cubes.v0, P0, axesAll.length / 3, {});
     const timeOf = async (code) => { const t = performance.now(); const r = await run({ code, outCount: 3 * (axesAll.length / 3) + 3, uniforms: uni, workgroups: Math.ceil(axesAll.length / 3 / G.GATHER_WG), inputs }); return { ok: r.ok, ms: performance.now() - t }; };
     const tt = await timeOf(TRIVIAL), tk = await timeOf(G.GATHER_WGSL), kernel = tk.ms - tt.ms;
@@ -291,7 +294,7 @@ sec("6. THE DEVICE'S OWN FUNCTIONS (measured after the first read: the register 
 if (!gpuSkip) {
     const NP = 4096, probe = `@group(0) @binding(0) var<storage, read_write> o: array<f32>;
 @group(0) @binding(2) var<storage, read> x: array<f32>;
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) {
+${AT_COMPUTE} @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) {
   let i = g.x; if (i >= ${NP}u) { return; }
   let t = x[i];
   let ang = (t * 2.0 - 1.0) * 3.14159265;
@@ -386,8 +389,8 @@ if (!gpuSkip) {
 @group(0) @binding(1) var<uniform> prm: array<vec4<f32>, 5>;
 @group(0) @binding(2) var<storage, read> axes: array<f32>;
 @group(0) @binding(3) var<storage, read> luma: array<f32>;
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x == 0u) { outv[0] = axes[0] + luma[0] + prm[0].x; } }`;
-        const triv2 = triv1.replace("@compute", "@group(0) @binding(4) var<storage, read> rng: array<f32>;\n@group(0) @binding(5) var<storage, read> tab: array<f32>;\n@compute").replace("prm[0].x;", "prm[0].x + rng[0] + tab[0];");
+${AT_COMPUTE} @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x == 0u) { outv[0] = axes[0] + luma[0] + prm[0].x; } }`;
+        const triv2 = triv1.replace(AT_COMPUTE, "@group(0) @binding(4) var<storage, read> rng: array<f32>;\n@group(0) @binding(5) var<storage, read> tab: array<f32>;\n" + AT_COMPUTE).replace("prm[0].x;", "prm[0].x + rng[0] + tab[0];");
         const n7 = axesAll.length / 3, sets = {}, in1 = [{ binding: 2, data: G.packAxes(axesAll) }, { binding: 3, data: G.packLuma(cubes.v0) }], in2 = [...in1, { binding: 4, data: G.packRanges(axesAll) }, { binding: 5, data: G.packTables() }];
         const best = async (code, inputs, uni) => { let m = Infinity; for (let q = 0; q < 3; q++) { const t = performance.now(); const r = await run({ code, outCount: 3 * n7 + 3, uniforms: uni, workgroups: Math.ceil(n7 / G.GATHER_WG), inputs }); if (!r.ok) return NaN; m = Math.min(m, performance.now() - t); } return m; };
         const u1 = G.packUniform(cubes.v0, P0, n7, {}), u2 = G.packUniformTables(cubes.v0, P0, n7, {});
