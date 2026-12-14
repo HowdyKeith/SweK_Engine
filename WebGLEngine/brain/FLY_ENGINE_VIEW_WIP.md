@@ -1990,3 +1990,39 @@ The adapter: google swiftshader (SOFTWARE). Size 256, each round trip alone, 3 w
 ### 25.2 THE SWEEP (before the read)
 
 19 one-spot mutants (flyDeliveryTiming D1-D17, flyDelivery X1-X2), the whole gate on each: 17 red by name and **two green, each a finding, fixed and re-run red**: **D2** (the empty round trip not awaiting the done signal: the scripted queue resolved at once and silently) and **D9** (the panorama's missing stamp read as 0: the row dropped only the gather's). Rows stay 47. The census records were read off their gates and committed with the code (assertionShape 2946, runtimeGap 7213 files, cliArgs NEWER); **referenceKind was red on 2n's command, `flyTurn.mjs`, which 2n's census pass did not run** -- admitted now with 2o's in orphanSets' prose-rescued set, a miss of 2n's, said so.
+
+### 25.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flydelivery-55c66573-tq1dt6` at `55c665733`; peer "Greener", status ok, exit 0, a 49.9 s job, the gate's own clock 6.7 s, 47 of 47 rows; read ONCE at section 6)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, each round trip alone, 3 warm-ups and 40 timed each. ms:
+
+| round trip | median | p90 | min to max | my estimate |
+|---|---|---|---|---|
+| (E) empty | 0.30 | 0.30 | 0.10 to 0.30 | 1.0 |
+| (C) 16 bytes | 0.60 | 3.10 | 0.50 to 3.50 | 1.2 |
+| R-done | 3.40 | 4.10 | 2.60 to 4.50 | 1.4 |
+| R-map | 3.40 | 4.10 | 2.60 to 4.50 | 1.5 |
+| R-card (the stamps) | 0.45 | 0.45 | 0.43 to 0.46 | 0.45 |
+| R-wait (map - card) | 2.95 | 3.65 | 2.15 to 4.05 | |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **O1** | the stamps change nothing; every R-card above zero | 85 | the words the same in all six frames; every card above zero | **HELD** |
+| **O2** | R-done no later than R-map in >= 90 percent | 60 | 100 percent | **HELD** |
+| **O3** | (E)'s median >= 0.5 ms | 60 | 0.30 | **MISSED** |
+| **O4** | R-wait's median >= 0.5 ms | 75 | 2.95 (R-map 3.40, R-card 0.45) | **HELD** |
+| **O5** | (C)'s median >= 0.6 x R-map's | 60 | 0.60 against 3.40, ratio 0.176 | **MISSED** |
+| **O6** | (E)'s p90 - min >= 1.0 ms | 50 | 0.20 | **MISSED** |
+| **O7** | the gate <= 120 s | 60 | 13.3 s on SwiftShader (25.1); 6.7 s here | **HELD** |
+
+**Four held, three missed** (the expected count by the registered confidences was 4.5). The three misses together refute 24.3's reading.
+
+**What it says.**
+* **There is no delivery floor. 24.3's reading was wrong.** An empty submit comes back in 0.30 ms, steadily (0.10 to 0.30), and a 16-byte read-back in 0.60 (O3, O5 and O6 missed: the floor is small, and it is steady). The browser hears about a completed submit quickly, so how the answer reaches the page is not where the time goes.
+* **Yet the turn frame, sent alone, takes 3.40 ms, of which the card's two stamped passes are 0.45 -- steady to two hundredths (0.43 to 0.46).** About 2.95 ms of every lone turn frame is neither the card's compute nor the delivery an empty or tiny submit pays. What is left, between the submit and the page holding the answer: the pose's `writeBuffer` before the submit, the time from the submit to the panorama pass STARTING on the card, any gap between the two passes, and the 18 KB copy to the staging buffer. The stamps time each pass from its own start, so none of these is in R-card. **Which of them it is, nothing here separates.**
+* **The done signal and the map arrive together** (O2, 100 percent): one completion, as on SwiftShader.
+* **Pipelining hides most of it:** the same turn frame pipelined one deep was 1.50 ms (24.3), against 3.40 alone, so about 2 ms of the 2.95 overlaps with the next frame's submit. The 24.3 spread (0.00 to 4.00) fits that: a step that found the frame before already finished read 0, a step that waited for a lone-frame latency read about 4.
+* **The 16-byte read-back's tail** (p90 3.10 against a median of 0.60) is a few slow reps of 40; untested.
+
+**Next, if pursued:** take the lone turn frame apart. Time it without the pose write, without the copy and map (done signal only), with only the panorama pass, and with a stamp on an empty pass submitted just before it (the card's own gap between two submits). That would say whether the 2.95 ms is the card starting late, the write, or the copy. It is a round of its own, not pursued by default.
+
+**Not said:** Chromium's internals; node-webgpu; a busy queue's latency (every trip here was alone); a display's vsync.
