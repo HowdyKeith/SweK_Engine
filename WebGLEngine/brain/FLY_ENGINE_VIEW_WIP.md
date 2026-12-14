@@ -3358,3 +3358,46 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight
 **What it means for measuring.** To measure what the card does, stamp the card. On the card's own clock one launch is enough: 0.3 percent spread, where the page's wall clock needed eight paired launches and still carried an interval of plus or minus 0.6 ms. The page's wall clock answers a different question, the one the fly eye lives with: how long a pipelined frame takes. That number is set as much by scheduling as by the card.
 
 **Not said.** What in the browser, Dawn or the driver makes the page's cost move by a millisecond (none of them was read). Whether a different submission pattern would steady it. Another browser, OS or card.
+
+## 40. STAGE 3b: THE SCHEDULING BETWEEN THE PAGE AND THE CARD -- WHERE THE PIPELINED FRAME WAITS, AND WHICH PART MOVES FROM LAUNCH TO LAUNCH (registered 2026-12-14, before any of its code exists)
+
+**Why.** 39.3: the card's own time for 1024 bodies is 0.92 ms in every launch (0.3 percent spread), while the page's pipelined cost of those bodies ran 0.75 to 2.05 ms. The drift lives between the page and the card. **The questions:**
+1. In a pipelined frame, is the card busy or idle -- does it run at the page's pace?
+2. On the page's side, which part of a step grows with the bodies and moves between launches: the call that encodes and submits, or the wait for the read-back?
+
+**What I have seen (said before registering).** 39.3 and 39.1. Code read:
+* `brain/flyManyTiming.mjs`'s `pipeBlock`: a step times submit(i), then collect(i - 1).
+* `brain/flyPassClock.mjs`: the labels reset per call; the capacity is a constructor argument.
+* `brain/flyCardTiming.mjs`'s `probeGather` and `spansOf`.
+
+No number of this stage exists.
+
+**What is built.**
+* `brain/flySchedTiming.mjs` (pure), on 3a's page with two fields only: **B (1 body) and F1 (1024 bodies, one level)**. Eight launches, each a fresh page. In each, 2 rounds -- **B, F1 in round 1 and F1, B in round 2** -- of pipelined blocks: 2 warm-ups and 10 timed steps, one frame in flight.
+* **The clock stays on through every block.** Every frame carries the probe pass first and its gather's passes stamped, labels reset per frame, and the stamps are read after the block's flush. From the stamps, per frame **on the card's clock**:
+  * **period** = this frame's probe begin - the last frame's probe begin;
+  * **busy** = this frame's last work end - its probe begin;
+  * **gap** = this frame's probe begin - the last frame's last work end (**the card idle between frames**).
+* **On the page's clock, per step:**
+  * **submit** = the time inside the submit call (the encoding and the queue submit);
+  * **wait** = the time inside collect (the read-back of the frame before).
+* Per launch and way: the medians of each. **Per launch: the page's cost** (median step F1 - B, as in 36 and 37), **its wait cost** (median wait F1 - B) **and submit cost** (median submit F1 - B).
+* `tools/ship/flySched.mjs` and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** I expect the card to sit idle most of each pipelined frame, running at the page's pace. If so, the step is set by when the page learns a frame is done -- the completion cadence of 2r (section 27). That would put the moving millisecond in the **wait**, not in the encoding: gpuDriven encodes the same commands for 1 body or 1024. **Point estimates on the rig, F1: step 2.4 ms, card period 2.4, busy 1.4, gap 1.0; submit about 0.3 ms in both ways.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **D1** any device | all eight launches ran; every timed pipelined frame's stamps read a probe and at least two work passes, its period and gap finite | 85 | the card's timeline cannot be read from a pipelined loop this way |
+| **D2** the rig | in F1 the card is idle much of the time: in every launch the median gap is at least a third of the median period | 60 | the card is busy most of the pipelined frame (card-bound) |
+| **D3** the rig | the card runs at the page's pace: in every launch and way, the median card period is within 15 percent of the median page step | 70 | the page and the card keep different paces (frames queue, or the page waits on something the card does not) |
+| **D4** the rig | across the launches, the wait cost carries the page's cost: Pearson r (page cost, wait cost) >= 0.6 | 55 | the moving millisecond is not in the read-back wait |
+| **D5** the rig | the submit cost is small: its mean over the launches is at most 0.2 ms | 70 | encoding 1024 bodies costs the page time (the CPU side of the frame grows with the bodies) |
+| **D6** the gate's cost | at most 540 s on this machine | 50 | |
+
+On SwiftShader D1 is graded and **D2 to D5 are NOT READ**.
+
+**What a hold would say, and would not.** D2 with D3 and D4 would say the pipelined frame is paced by the page learning of completion, and that pacing is what moves between launches. **Not said:**
+* WHY the completion reaches the page when it does (the browser and Dawn are not read);
+* the clocks' offset (the card's and the page's clocks are compared only within themselves);
+* another browser, OS or card.
