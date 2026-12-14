@@ -9,6 +9,12 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; the words with hearing on the same as off, alone and pipelined, in all three frames; asks at least one a frame with hearing on and none off; each way timed twice. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 22 one-spot mutants (gfx/hearSooner G1-G8, flyPageGather P1-P5, flyHearEngineTiming T1-T7, flyHearEngine X1-X2), each run against gfx/hearSooner's gate
+// and this one (stopped where section 7 begins): 20 red by name -- G1 2, G2 4, G3 1, G4 1, G5 4, G6 3, G7 3, G8 1, P2 2, P3 1, P4 1, P5 1, T1 2, T2 2, T3 3, T5 1, T6 1, T7 1, X1 2, X2 1 -- and TWO GREEN,
+// each a finding, fixed and re-run:
+//   - P1 (frame() not waiting through awaitHeard): node-webgpu had mapped before the first turn, so asking or not looked the same. A gather whose maps are held 20 ms longer now. Re-run: red.
+//   - T4 (the pipelined words compared against the hearing-ON lone words): no case had the two lone sets differ. One does now. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -84,7 +90,15 @@ sec("2. flyPageGather's `hear` on node-webgpu");
         const tk = await slowGather.submit(); const realMapped = tk.mapped; tk.mapped = realMapped.then(() => new Promise((res) => setTimeout(res, 20)));
         const before = slowGather.asks(); await slowGather.collect(tk);
         ok("a collect whose map is still pending (20 ms more here) ASKS while it waits, through the gather's own `hear` given at creation", slowGather.asks() > before && asked.length > 0, `asks ${slowGather.asks() - before}`);
-        slowGather.destroy(); g.destroy(); y.close();
+        // ADDED AFTER THE SWEEP (P1: frame() not waiting through awaitHeard was green -- node-webgpu had mapped before the first turn, so asking or not looked the same). A gather whose MAP_READ buffers' maps are
+        // held 20 ms longer (mapAsync patched on the buffer object itself: proxying a native buffer crashed node-webgpu in an earlier round), so frame()'s wait must turn, and so must ask.
+        const pdev = new Proxy(cdev, { get(t, p) { if (p === "createBuffer") return (d) => { const b = t.createBuffer(d); if (d.usage & NU.MAP_READ) { const real = b.mapAsync.bind(b); b.mapAsync = (...xs) => real(...xs).then(() => new Promise((res) => setTimeout(res, 20))); } return b; }; const v = t[p]; return typeof v === "function" ? v.bind(t) : v; } });
+        const heldGather = await PG.createPageGather({ gpu: pdev, lumaBuffer: lum, size: N, axes, P: P1, settings: { width: 128, height: 64, ss: 2 }, hear: { yieldTask: y }, U: NU, M: NM });
+        heldGather.resetOut(); const hb = heldGather.asks(), hw = await heldGather.frame();
+        ok("frame() whose map is held pending 20 ms longer ASKS while it waits (hear given at creation), and its words are frame()'s", heldGather.asks() > hb && same(hw, ref), `asks ${heldGather.asks() - hb}`);
+        heldGather.setHear(null); const hb2 = heldGather.asks(); heldGather.resetOut(); await heldGather.frame();
+        ok("the same held frame() with hearing switched off asks nothing", heldGather.asks() === hb2);
+        heldGather.destroy(); slowGather.destroy(); g.destroy(); y.close();
     } catch (e) { ok("the hear section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
 }
 
@@ -129,6 +143,9 @@ const fakeHandle = ({ F = 3, wordsOn = (k) => [k], pipeWords = () => [[0], [1], 
     ok("runHearEngine: off, the lone words; on, the lone words; the pipelined words; then Loff (off), Lon (on), Poff (off), Pon (on); hearing OFF at the end", h.log.join() === "OFF,LW0,LW1,LW2,ON,LW0,LW1,LW2,PW,OFF,L0,L1,L2,ON,L0,L1,L2,OFF,P2/1,ON,P2/1,OFF");
     ok("the lone ways keep the timed reps only (n 2), the pipelined ways are timeWay's own summaries; asks: the median a frame alone, the loop's total over its frames pipelined (30 / 3 = 10)", r.per.Loff.n === 2 && r.per.Lon.n === 2 && r.per.Poff.median === 1.6 && r.per.Pon.median === 1.1 && r.asks.Lon === 30 && r.asks.Loff === 0 && r.asks.Pon === 10 && r.asks.Poff === 0);
     ok("sameLone and samePipelined: each frame on against off; one differing reads as different there only", eq(r.sameLone, [true, true, true]) && eq(r.samePipelined, [true, true, true]) && eq((await HE.runHearEngine(fakeHandle({ wordsOn: (k) => [k === 1 ? 9 : k] }), { reps: 1, warmup: 0 })).sameLone, [true, false, true]) && eq((await HE.runHearEngine(fakeHandle({ pipeWords: () => [[0], [1], [5]] }), { reps: 1, warmup: 0 })).samePipelined, [true, true, false]));
+    // ADDED AFTER THE SWEEP (T4: the pipelined words compared against the hearing-ON lone words was green -- no case had the two lone sets differ). Here the lone words with hearing on differ at frame 1
+    // and the pipelined ones do not: compared against hearing OFF (as registered), the pipelined frame 1 reads the same.
+    ok("samePipelined compares against the hearing-OFF lone words: a lone-on frame differing leaves the pipelined frame the same", eq((await HE.runHearEngine(fakeHandle({ wordsOn: (k) => [k === 1 ? 9 : k] }), { reps: 1, warmup: 0 })).samePipelined, [true, true, true]));
     ok("a pipelined flight that returns fewer frames reads as different for the missing ones", eq((await HE.runHearEngine(fakeHandle({ pipeWords: () => [[0], [1]] }), { reps: 1, warmup: 0 })).samePipelined, [true, true, false]));
     const hb = fakeHandle({ boom: true });
     ok("a measurement that throws still leaves hearing OFF", await rejectsWith(() => HE.runHearEngine(hb, { reps: 1, warmup: 0 }), /boom/) && hb.log.at(-1) === "OFF");
