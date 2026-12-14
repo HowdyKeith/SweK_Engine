@@ -3274,3 +3274,37 @@ On SwiftShader C1 is graded and **C2 to C6 are NOT READ**.
 * why the card changes state;
 * what happens inside the unstamped render pass;
 * another browser, OS or card.
+
+### 39.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `1ef79e881`, the sweep's fix at `3d85b058a`, 40 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `1ef79e881`, read 39 of 39, and its `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches, every number masked): every way 1/2, every stamped frame read (18 of 18 a launch). No time.
+
+The adapter: google swiftshader (SOFTWARE). Eight launches as registered. Every way 1/2, **every one of the 144 stamped frames read** a probe and the work passes. ms:
+
+| launch | page cost F1 - B | page gain F1 - F2 | card render span B / F1 / F2 | card F1 - B | compute span (B) |
+|---|---|---|---|---|---|
+| 1 | 874.2 | 751.3 | 16.2 / 817.5 / 136.1 | 801.3 | 216.8 |
+| 2 | 673.1 | 561.8 | 13.7 / 748.2 / 120.0 | 734.5 | 173.2 |
+| 3 | 684.9 | 600.7 | 13.2 / 767.2 / 107.6 | 754.0 | 176.9 |
+| 4 | 700.2 | 581.2 | 11.9 / 670.6 / 104.6 | 658.7 | 185.3 |
+| 5 | 663.6 | 579.0 | 13.2 / 704.8 / 109.6 | 691.6 | 180.0 |
+| 6 | 695.3 | 597.2 | 12.4 / 725.6 / 111.2 | 713.2 | 174.9 |
+| 7 | 711.2 | 610.8 | 13.3 / 735.5 / 113.7 | 722.3 | 184.0 |
+| 8 | 671.8 | 591.3 | 11.7 / 717.5 / 107.9 | 705.9 | 176.8 |
+
+* r (the card's F1 - B against the page's) **0.711**.
+* The card's F1 - F2 mean **622.0**, against the page's gains, which average 609.2.
+* Compute span max / min **1.251**: launch 1 at 216.8, the rest 173 to 185.
+* Cheap launches 5, 8, 2, 3 at 176.7, dear 6, 4, 7, 1 at 190.3.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **C1** | eight launches, 1/2, every stamped frame read | 85 | 144 of 144 | **HELD** |
+| C2-C6 | the rig's | | NOT READ (software) | |
+| **C7** | the gate <= 540 s | 50 | 409.1 s | **HELD** |
+
+**What it says, on software only.** The method works: the probe and the gather's stamps bracket the atlas frame on the device's own clock. On SwiftShader the render span accounts for the page's cost (card F1 - B about 720 ms against a page cost of about 700) and for the gain (622 against 609). That is what the stamps should read when the whole cost is rendering. Launch 1 ran slower in both spans (compute 217 against 173 to 185) and in the page's cost (874) -- a first-launch warm-up on the CPU rasterizer. **It is the pattern C2, C3 and C6 ask the card about, seen here on software, where it means nothing about a card.**
+
+### 39.2 THE SWEEP
+
+18 one-spot mutants (flyCardTiming K1-K16, flyCard X1-X2), each gate run stopped where section 5 begins. **17 red by name, and one green: a finding, fixed and re-run red.** K13 read C2 as `r > 0.6`, and no row stood on r = 0.6. A searched fixture (card costs 0, 1, 2, 3 against page costs 1, 0, 3, 2: r exactly 0.6 in binary) now does. The records were read off their gates and committed with the code: assertionShape 2959, runtimeGap 7251 files, cliArgs NEWER and orphanSets admit flyCard.
