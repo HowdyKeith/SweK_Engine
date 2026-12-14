@@ -1962,3 +1962,31 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame i
 On SwiftShader O1 and O2 are graded and **O3 to O6 are NOT READ** (a software adapter's latencies are a CPU's).
 
 **What a hold would say, and would not.** O3 to O6 together would say the fly-eye frame's last millisecond is the browser's completion delivery, which no shader change and no submit count reaches -- and what is left to try is overlapping more frames or a different way of hearing. **Not said:** WHY the delivery takes what it takes (Chromium's internals are not read here); node-webgpu's delivery (another stack); a display's vsync; a busy queue's delivery (every trip here is alone).
+
+### 25.1 RESULT on SwiftShader, the read (2026-12-14: the code and the gate at `cc7ef3717`, the sweep's fixes and log at `77502b7cc`, 47 rows, 0 red; earlier runs printed with their `----` lines removed; then the gate's own run, 47 of 47, read ONCE at section 6)
+
+**What I saw before the read:** from one small page (size 32), the booleans the gate's header lists; no time and no done-first share.
+
+The adapter: google swiftshader (SOFTWARE). Size 256, each round trip alone, 3 warm-ups and 40 timed each. Medians (p90; min to max), ms:
+
+| round trip | median | p90 | min to max |
+|---|---|---|---|
+| (E) empty | 0.20 | 0.30 | 0.10 to 0.40 |
+| (C) 16 bytes | 0.20 | 0.30 | 0.10 to 1.40 |
+| R-done | 162.0 | 176.9 | 131.1 to 186.3 |
+| R-map | 162.0 | 176.9 | 131.1 to 186.3 |
+| R-card (the stamps) | 160.5 | 175.1 | 129.9 to 185.4 |
+| R-wait (map - card, rep by rep) | 1.45 | 1.85 | 0.86 to 2.10 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **O1** | the stamps change nothing; every R-card above zero | 85 | the words the same in all six frames; every card above zero | **HELD** |
+| **O2** | R-done no later than R-map in >= 90 percent | 60 | 100 percent (the two medians equal to the step) | **HELD** |
+| O3-O6 | the rig's | | NOT READ (software) | |
+| **O7** | the gate <= 120 s | 60 | 13.3 s | **HELD** |
+
+**What it says, on software only.** The done signal and the map resolve together: one completion, not two paths. An empty round trip and a 16-byte read-back cost 0.2 ms here, so on SwiftShader there is no millisecond floor; the turn frame's wait beyond its own stamped work is about 1.45 ms. That could be delivery or the software card's work outside the two stamped passes (the copy, the encoder's own overheads); on a CPU adapter the two cannot be told apart. The rig's O3 to O6 decide the question 25 asks.
+
+### 25.2 THE SWEEP (before the read)
+
+19 one-spot mutants (flyDeliveryTiming D1-D17, flyDelivery X1-X2), the whole gate on each: 17 red by name and **two green, each a finding, fixed and re-run red**: **D2** (the empty round trip not awaiting the done signal: the scripted queue resolved at once and silently) and **D9** (the panorama's missing stamp read as 0: the row dropped only the gather's). Rows stay 47. The census records were read off their gates and committed with the code (assertionShape 2946, runtimeGap 7213 files, cliArgs NEWER); **referenceKind was red on 2n's command, `flyTurn.mjs`, which 2n's census pass did not run** -- admitted now with 2o's in orphanSets' prose-rescued set, a miss of 2n's, said so.
