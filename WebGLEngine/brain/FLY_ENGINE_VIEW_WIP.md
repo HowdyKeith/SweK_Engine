@@ -1812,3 +1812,35 @@ The adapter: google swiftshader (SOFTWARE). Size 256, one frame in flight, six t
 **The engine's gates.** All 167 gates that import `gfx/device.js`, `render/gpuDriven.mjs`, `flyPageGather` or `flyMovingField` were run. Four were red: `backendParity` (3 rows), `deviceReach` (2) and `harnessLiveness` (1) are red WITH THE SAME ROWS at `c795aed01`, before any 2m code -- they are the WGSL kernels the earlier fly-eye rounds on this branch added, counted by census gates that were not updated, a debt of this branch that the ship will have to pay, not this edit; `deviceUnused` (1 row, a late bind-group refusal) was red once under the three-at-a-time load and green alone, twice before the edit and twice after: load-dependent.
 
 **The sweep.** 20 one-spot mutants, the whole gate on each: 16 red by name; **four green, each a finding, fixed and re-run red**: D3 (the device's refusal of defer with a read: no page asked; a probe page now does), **F1 (the six scenes each given a COPY of the records: the ball never moved, and nothing saw it; the measurement now checks that the ball moves)**, O5 and O8 (a count and a comparison every fake agreed with). 48 rows became 53. The timing module gained the ball check after the sweep and before the read.
+
+### 23.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyonesubmit-439c4e35-tq0o2f` at `439c4e35b`; peer "Greener", status ok, exit 0, a 54.8 s job, the gate's own clock 10.5 s, 53 of 53 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, one frame in flight, six targets, six scenes. The device's own queue: **V7 7 calls, V2 2, V1 1, each carrying 7 command buffers.** The ball moves; V2 and V1 gave V7's words in every frame.
+
+| way | calls | median | 90th percentile | min | max | my estimate |
+|---|---|---|---|---|---|---|
+| (V7) | 7 | 1.90 | 2.20 | 1.30 | 2.70 | 1.75 |
+| (V2) | 2 | 1.45 | 1.80 | 1.20 | 4.10 | 1.1 |
+| (V1) | 1 | 1.60 | 1.80 | 1.20 | 2.20 | 0.95 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **M1** | V2 and V1 equal V7, word for word | 80 | all twelve the same | **HELD** |
+| **M2** | calls 7, 2, 1; command buffers 7, 7, 7 | 95 | exactly | **HELD** |
+| **M3** | (V1)'s median <= 0.75 x (V7)'s | 55 | 1.60 against 1.90, ratio 0.842 | **MISSED** |
+| **M4** | (V2)'s median <= 0.8 x (V7)'s | 55 | 1.45 against 1.90, ratio 0.763 | **HELD** |
+| **M5** | (V1)'s median <= 1.3 ms | 45 | 1.60 | **MISSED** |
+| **M6** | (V1)'s p90 <= (V7)'s | 55 | 1.80 against 2.20 | **HELD** |
+| **M7** | the gate <= 120 s | 60 | 26.9 s on SwiftShader (23.1); 10.5 s here | **HELD** |
+
+**Five held, two missed** (the expected count by the registered confidences was 4.45).
+
+**What it says.**
+* **Fewer submit CALLS help, but by less than 22.3's price.** Seven calls to two saved 0.45 ms (1.90 to 1.45): **about 0.09 ms a call**, not the 0.14 that 22.3 read when the calls and the command buffers fell TOGETHER. So the 0.14 was partly a price per call and partly a price per command buffer: **the GPU process does handle each command buffer, not only each call** -- the reading I called less likely in 23's registration, and half of it is true.
+* **One call was NOT cheaper than two** (1.60 against 1.45; their p90s equal at 1.80). The two differ by about two steps of the page's clock (0.05 to 0.1 ms) on medians of 30, so I read them as about the same: the last call saved nothing measurable. Why it did not, untested. **V2 is the frame to keep: 1.45 ms**, its answer the same word for word, against 2j's 5.80 for the same frame read back unpipelined.
+* **Six scenes cost a little:** V7 here (six scenes, 1.90) is 0.15 above 22.3's V7 (one scene, 1.75), a different run; the cull of six small scenes, or the run. Not separated.
+* **What is left** is seven command buffers and whatever the page and the card do. Fewer command buffers means fewer encoders: the six faces in one `gfx/device.js` frame (six render passes in one encoder), the change 23 set aside. By the price this read implies -- about 0.05 a command buffer once the calls are gone, (1.90 - 1.45) left unexplained by calls aside -- it is worth perhaps 0.3 ms. A small prize now; said so rather than pursued by default.
+
+**Cautions.** The page's clock moves in steps of about 0.05 to 0.1 ms; V2's max (4.10) is one slow step among 30. The two-scene-sets comparison (22.3's one scene, this six) is across runs.
+
+**Where the fly-eye frame stands, 2i to 2m:** 5.05 ms (2i, the moving frame) -> 5.80 itemized and 2.50 pipelined (2j) -> 2.50 at any depth (2k) -> 1.75 in seven submits (2l) -> **1.45 in two submit calls (2m)**, the answer exact and one frame late throughout.
