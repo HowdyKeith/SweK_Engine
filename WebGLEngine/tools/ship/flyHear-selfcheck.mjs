@@ -9,6 +9,11 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command at --size 32 --reps 2 --warmup 1 --frames 3 --json
 // and printed only: software true; every way's words the same as (A)'s in all three frames; every poking way's median pokes at least 1; each way timed twice and every median finite. No time.
+//
+// SABOTAGE LOG (2026-12-14, before the registered read). 15 one-spot mutants (flyHearTiming H1-H14, flyHear X1), each gate run STOPPED where section 6 (the registered run) begins: ALL 15 RED BY NAME --
+// H1 (E sending a command buffer) 1, H2 (D sending nothing) 1, H3 (W's word fixed) 1, H4 (P without its pass) 1, H5 (the clock read after the unmap) 6, H6 (the clock read after the submit) 2, H7 (Y poking) 2,
+// H8 (the pokes lost for all but E) 4, H9 (words without the reset) 1, H10 (words always the same) 1, H11 (fastestPoker counting A and Y) 1, H12 (S2 one-sided) 1, H13 (S6 over the pokers only) 1, H14 (S1
+// without its poke check) 1, X1 (the page yielding by setTimeout) 1. None green; nothing added after the sweep.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
