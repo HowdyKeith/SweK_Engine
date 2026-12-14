@@ -1,0 +1,85 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.1 s)
+  PASS  register 22's configuration: size 256, 30 timed and 3 warm-up frames, a flight of 6, a ring of 2
+  PASS  register 22's thresholds 0.75, 0.85, 2.0 ms; the ways V13, V8, V7 claiming 13, 8 and 7 submits
+  PASS  no options: the registered configuration; every option read
+  PASS  refusals by name: size 7, reps 0, warm-up 0, frames 1 and 61
+  PASS  submitArgs: the registered advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): the submit counter on the device's own queue, six targets, the batch writing the pass's buffer, the gather on that buffer with the ring, everything destroyed
+
+2. THE BATCHED LUMINANCE PASS AND THE GATHER'S PRELUDE, on node-webgpu with real compute   (the section before took 0.0 s)
+  PASS  the batch's six faces are the single-target pass's six faces, word for word (each face read from its own texture; the six patterns differ)
+  PASS  run() is ONE submit for all six faces   1
+  PASS  with a buffer handed in, the batch writes THAT buffer (it is the batch's buffer)
+  PASS  encode(enc): six compute passes into the CALLER's encoder, each pipeline, bind group, the luminance pass's dispatch (2 x 2 for 16), end; no submit
+  PASS  refusals by name: not six targets, a target without a view, a bad size, a buffer too small
+  PASS  destroy() leaves a buffer it was handed alone
+  PASS  submit({ prelude }): the prelude runs on the gather's OWN encoder, the whole goes in ONE submit, and the answer is frame()'s   submits 1
+  PASS  the prelude's work comes BEFORE the gather's passes: a prelude that clears the luminance buffer gives an all-zero picture
+  PASS  submit with a prelude that is not a function is refused by name, before anything is submitted
+
+3. THE THREE WAYS, on scripted pieces   (the section before took 0.9 s)
+  PASS  makeSubmitHandle refuses: an empty flight, not six targets, a batch writing another buffer, a ring below 2, no submit counter
+  PASS  V13: frame k's scene, then six times draw a face INTO THE ONE TARGET and run its luminance pass, then pose k, then the gather's plain submit
+  PASS  V8: frame k's scene, six draws, face f INTO TARGET f, then the batch's own submit, then pose k, then the gather's plain submit
+  PASS  V7: frame k's scene, six draws into the six targets, pose k, then the gather's submit WITH a prelude that encodes the batch into the gather's encoder (the batch is not submitted alone)
+  PASS  countWay: the device's submits across one frame made that way, by the counter (the scripted pieces count a draw, a luminance run, a batch run and a gather submit as one each: 13, 8 and 7)
+  PASS  an unknown way is refused by name
+  PASS  rawWay: the frame made that way, submitted and collected at once (no unpack): its raw words
+
+4. THE LOOP AND THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)   (the section before took 0.0 s)
+  PASS  timeWay: one frame in flight -- submit frame i mod F made that way, then collect the one before; the last flushed after the loop; each step 1 ms; the tail summary
+  PASS  a step that throws flushes the ticket before it, and the error comes out
+  PASS  refusals: reps 0, a fractional warm-up
+  PASS  runSubmit: the submits counted (V13, V8, V7), then the flight made each way (all of V13's frames, then V8's, then V7's), then each way timed, in that order
+  PASS  the correctness: V8 and V7 against V13, frame by frame, word for word: all the same here
+  PASS  a way that differs in one word of one frame reads as different in that frame only
+
+5. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  six rows L1 to L6; graded on this hardware fixture
+  PASS  on software (or no flag) L3 to L6 NOT READ; L1 and L2 graded
+  PASS  L1: all the same holds; one frame of V7 different misses; a way missing or with no frames misses
+  PASS  L2: 13, 8, 7 holds; any other count for any way misses
+  PASS  L3 at its edge: (V7) exactly 0.75 x (V13) holds, the next double up misses
+  PASS  L4 at its edge: (V8) exactly 0.85 x (V13) holds, the next double up misses
+  PASS  L5 at its edge: (V7) 2.0 ms holds, the next double up misses
+  PASS  L6 at its edge: (V7)'s p90 equal to (V13)'s holds, a double above misses; it reads p90, not the median
+  PASS  a way not timed makes the rows that need it NOT READ, saying which
+  PASS  the report: `----` lines; the adapter and ring; the submits counted; each way's median, p90, min, max; the correctness per way; the six forecasts last
+  PASS  the report names a frame that differs
+
+6. THE COMMAND, through a scripted page runner, and as a child process   (the section before took 0.0 s)
+  PASS  a good run exits 0, prints the report then one SUBMIT_JSON line, writes --out as the same object
+  PASS  the page is handed the options, the ring and the axes, with the hardware launch arguments when --hardware
+  PASS  software: true when the harness says true or nothing, false only when it says false
+  PASS  exit 3 on no browser, a failed page, a device error; exit 2 on a bad option before the page is asked
+  PASS  a failed --out write exits 1 after the SUBMIT_JSON line
+  PASS  a small real page (size 32, a flight of 3) exits 0 with a SUBMIT_JSON line
+  PASS  in that page the device's own submits are 13, 8 and 7 for the three ways   {"V13":13,"V8":8,"V7":7}
+  PASS  and V8 and V7 give V13's words in every frame, and every way was timed twice (finite)
+
+7. THE REGISTERED EXPERIMENT (size 256, 13, 8 and 7 submits a frame, one frame in flight; the engine's own device), printed   (the section before took 5.2 s)
+  PASS  the run ran in a page and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, a ring of 2, a flight of 6, each way 30 timed frames
+  PASS  every time finite, min <= median <= p90 <= max; no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 22 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256, 1515 axes, the gather's ring 2 (one frame in flight); a flight of 6 frames; 3 warm-up and 30 timed frames each way
+  ----  submits counted in one unpipelined frame: V13 13, V8 8, V7 7
+  ----  (V13) 13 SUBMITS A FRAME: median 2.60, 90th percentile 3.20 (min 0.60, max 5.80) ms
+  ----  (V8) 8 SUBMITS A FRAME: median 1.90, 90th percentile 2.10 (min 0.80, max 5.50) ms
+  ----  (V7) 7 SUBMITS A FRAME: median 1.75, 90th percentile 2.00 (min 0.50, max 6.10) ms
+  ----  correctness, V8 against V13: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  correctness, V7 against V13: frame 0 the same; frame 1 the same; frame 2 the same; frame 3 the same; frame 4 the same; frame 5 the same
+  ----  FORECAST L1: HELD -- V8's and V7's words equal V13's for every flight frame, word for word   V8: same,same,same,same,same,same; V7: same,same,same,same,same,same
+  ----  FORECAST L2: HELD -- the counted submits of one frame are 13, 8 and 7   V13 13, V8 8, V7 7
+  ----  FORECAST L3: HELD -- (V7)'s median <= 0.75 x (V13)'s   1.75 against 2.60 ms, ratio 0.673
+  ----  FORECAST L4: HELD -- (V8)'s median <= 0.85 x (V13)'s   1.90 against 2.60 ms, ratio 0.731
+  ----  FORECAST L5: HELD -- (V7)'s median <= 2 ms   1.75 ms
+  ----  FORECAST L6: HELD -- (V7)'s 90th percentile <= (V13)'s   2.00 against 3.20 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+8. THE GATE'S OWN COST   (the section before took 2.0 s)
+  ----  forecast L7: HELD -- this gate ran in 8.3 s against the registered 120 s (the section 8 line is the last the gate prints before its verdict)
+  PASS  L7 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+52/52 checks pass
