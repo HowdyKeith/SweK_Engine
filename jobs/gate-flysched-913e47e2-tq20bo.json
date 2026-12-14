@@ -10,5 +10,6 @@
  "created": "2026-12-14T21:14:12Z",
  "commit": "913e47e218f366cf4fc7ab3cb0940cfbb4600801",
  "by": "vm",
- "note": "3b, section 40: the scheduling between page and card -- the card's timeline through pipelined blocks, the page's submit and wait, eight launches; forecasts D2-D5 are the rig's"
+ "note": "3b, section 40: the scheduling between page and card -- the card's timeline through pipelined blocks, the page's submit and wait, eight launches; forecasts D2-D5 are the rig's",
+ "sig": "f0890b46c1c0e75feec4b72bf3778c4854c805320df70c3bd9caccf009e4b958"
 }
