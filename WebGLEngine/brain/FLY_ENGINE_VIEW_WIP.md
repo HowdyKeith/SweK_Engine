@@ -2382,3 +2382,37 @@ The adapter: google swiftshader (SOFTWARE). Size 256, 2m's V2 on six scenes, 3 w
 * **T4:** the pipelined words compared against hearing-on, not hearing-off. No case had those differ; one does now.
 
 Writing P1's row, I first got the patch condition wrong (`MAP_READ` and `GPUMapMode.READ` are both 1, so it held nothing). The row passed anyway on a run where `frame()` happened to ask. Fixed before the commit; said so.
+
+### 29.3 RESULT on the rig, the read (2026-12-14: Keith approved the request `gate-flyhearengine-061a412e-tq1l0a` at `061a412ea`; peer "Greener", status ok, exit 0, a 52.1 s job, the gate's own clock 9.7 s, 48 of 48 rows; read ONCE at section 7)
+
+The adapter: nvidia pascal, hardware, the hardware launch. Size 256, 2m's V2 on six scenes, the moving flight, 3 warm-ups and 30 timed each way. Hearing on gave the same words as off in all six frames, alone and pipelined. ms:
+
+| way | median | p90 | min to max | asks a frame | my estimate |
+|---|---|---|---|---|---|
+| (Loff) V2 alone, hearing off | 4.10 | 4.50 | 3.40 to 6.00 | 0 | 3.0 |
+| (Lon) V2 alone, hearing on | 2.55 | 4.20 | 1.90 to 4.80 | 65.5 | 1.0 |
+| (Poff) V2 pipelined, hearing off | 1.20 | 1.30 | 1.10 to 1.30 | 0 | 1.6 |
+| (Pon) V2 pipelined, hearing on | 1.75 | 2.60 | 0.40 to 3.70 | 42.3 | 1.1 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **T1** | hearing changes no word, lone and pipelined | 90 | the same in all twelve | **HELD** |
+| **T2** | asks >= 1 a frame on, 0 off | 90 | 65.5 and 42.3 on; 0 and 0 off | **HELD** |
+| **T3** | (Lon) <= 1.2 ms | 70 | 2.55 | **MISSED** |
+| **T4** | (Loff) >= 2.5 ms | 80 | 4.10 | **HELD** |
+| **T5** | (Pon) <= 0.8 x (Poff) | 50 | 1.75 against 1.20: 46 percent SLOWER | **MISSED** |
+| **T6** | (Pon) <= 1.2 ms | 40 | 1.75 | **MISSED** |
+| **T7** | (Lon)'s p90 <= 1.5 ms | 60 | 4.20 | **MISSED** |
+| **T8** | the gate <= 120 s on this machine | 70 | 51.9 s on SwiftShader (29.1); 9.7 s here | **HELD** |
+
+**Four held, four missed** (the expected count by the registered confidences was 5.5). All four misses are the rig's timing forecasts.
+
+**What it says.**
+* **Alone, hearing helps the full frame, but by less than 28.3 and not steadily.** The lone V2 frame drops from 4.10 to 2.55 ms, 1.55 ms saved, and the median is about a third lower. But its p90 stays at 4.20 and its range is 1.90 to 4.80: some frames are heard early, many are not. 28.3's lone TURN frame (one submit, one command buffer, no render pass) came to 0.90 every time. This frame is two submit calls and seven command buffers, six of them render passes. **Why the ask works less well for it is not tested**: the render passes, the second submit, or the queue's work being larger.
+* **Pipelined, hearing makes the frame WORSE: 1.20 to 1.75 ms, and unsteady (0.40 to 3.70).** One frame in flight already overlaps most of the wait. The asks add traffic while the next frame is being submitted, and the medians say that costs more than it saves. **Pipelined with hearing off at 1.20 is the best this frame has read** (2m read 1.45, 23.3; a different run).
+* **So `hear` is a lone-read-back tool, and off is the right default.** It stays off for the fly eye's pipelined frame. Where a page reads one frame back alone (a screenshot, a probe, a one-off query), turning it on takes a median 1.5 ms off. That is not steady, and it is not the 3x of 28.3.
+* **I forecast too high, twice.** I carried 28.3's 0.90 over to a frame with draws and a second submit. And I expected pipelining to gain too, though it had already absorbed most of the wait (Poff 1.20 against my 1.6). The misses are mine.
+
+**Not said:** why the full frame gains less than the turn frame; whether hearing on the second submit only, or with fewer asks (every other turn), would help the pipelined frame; the main thread's cost; another browser, OS or card.
+
+**Where the fly-eye frame stands, 2i to 2t (rig, size 256, the full moving frame):** 5.05 ms (2i) -> 2.50 pipelined (2j) -> 1.75 in seven submits (2l) -> 1.45 in two (2m) -> **1.20 pipelined, hearing off (this run)**. Alone the same frame is about 4.1 ms, 2.55 with hearing on. The card's own work in it is about 0.57 ms (19.3).
