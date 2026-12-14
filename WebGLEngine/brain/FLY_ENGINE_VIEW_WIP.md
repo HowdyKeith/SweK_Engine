@@ -2982,3 +2982,32 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, B, F1 and F
 **Not said.** What the card's cost of 1024 subdiv-4 bodies really is: two runs give 0.45 and 2.25 ms over one body. Why they disagree. The best threshold or subdivision. Popping. Another browser, OS or card.
 
 **Next, if pursued:** before any further cure, repeat the measurement that matters. Run B and F1 alone (or 34's ladder unchanged) several times on the rig, and read the spread of the 1024-body cost across runs, not within one. Only then is it clear whether there is a cost to take back.
+
+## 36. STAGE 2y: THE 1024-BODY COST, REPEATED -- ITS SPREAD ACROSS RUNS, AND WHETHER THE PAGE DECIDES IT (registered 2026-12-14, before any of its code exists)
+
+**Why.** 34.3 and 35.3 measured the same thing and disagreed: the pipelined atlas frame of 2p's 1024-body field cost **2.25 ms** over one body in 34.3 (3.60 against 1.35) and **0.45 ms** in 35.3 (1.95 against 1.50). Section 35 built a cure on the first number, and the second left it nothing to cure. **The question: how far does that cost move from one run to the next, and does it depend on the page -- 34's four fields, with 1024 run straight after 128, against 35's two, with 1024 after one body?**
+
+**What I have seen (said before registering).** 34.3 and 35.3 (the numbers above, and their round medians: 34.3's 1024 rung 2.55, 3.70, 2.55; 35.3's F1 2.40, 1.95, 2.25). Code read: `tools/ship/webgpuHarness.mjs`'s `runInEngineOrigin` (each call launches its own browser and page). No number of this stage exists.
+
+**What is built.**
+* `brain/flySpreadTiming.mjs` (pure), on 2p's handle and blocks (`flyManyTiming`'s `makeManyHandle`, `pipeBlock`, `loneSteps`). **One launch** is one page on a fresh browser and device, holding one field per N of its ladder (2p's still balls, one level, subdiv 4), counted once, then 2 rounds: in each, every N in ascending order, a pipelined block of 2 warm-ups and 10 timed steps, then 2 lone steps. No picture is read. Per launch and N: the median of 20 pipelined steps and of 4 lone. **The launch's cost: median(1024) - median(1)**, pipelined and lone.
+* **Two pages:**
+  * **(P) the pair**: the ladder 1, 1024 (35's B and F1);
+  * **(L) the ladder**: 1, 16, 128, 1024 (34's).
+* **Four launches in one run, one after another: P, L, P, L.**
+* `tools/ship/flySpread.mjs` (the four launches, then the spread) and its gate. No engine file is edited.
+
+**What I predict, before anything runs.** I do not know which of 2.25 and 0.45 is the card's usual cost. My guess is the page: 34's 1024 rung came straight after 128 bodies' frames and may have met a card still busy or clocked differently. **Point estimates on the rig, the pipelined cost: P 0.5 and 0.6; L 1.4 and 1.8 ms. Lone costs all under 0.5.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **S1** any device | all four launches ran, each with every N at 1 call and 2 buffers | 90 | a launch failed, or the frame's submissions changed |
+| **S2** the rig | the pipelined cost spans more than 1.0 ms across the four launches (max - min) | 50 | the cost is steadier than 34.3 against 35.3 said |
+| **S3** the rig | the mean of L's two costs exceeds the mean of P's two by at least 0.5 ms | 40 | the page does not decide the cost |
+| **S4** the rig | the median of the four costs lies between 0.45 and 2.25 ms | 60 | one of the earlier readings was the usual one after all |
+| **S5** the rig | every launch's lone cost is at most 0.5 ms | 60 | the completion cadence does not hide the 1024 bodies in a lone frame |
+| **S6** the gate's cost | at most 300 s on this machine | 50 | |
+
+On SwiftShader S1 is graded and **S2 to S5 are NOT READ**.
+
+**What a hold would say, and would not.** S3 held would say the page decides the cost, and 34.3's number was the ladder's. S2 held with S3 missed would say the cost moves from run to run on its own, and no single run of this card names it. **Not said:** why (the card's clocks and the driver's scheduling are not read); four launches is not a distribution; another browser, OS or card.
