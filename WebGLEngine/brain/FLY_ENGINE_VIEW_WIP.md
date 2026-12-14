@@ -2720,3 +2720,63 @@ The adapter: nvidia pascal, hardware, the hardware launch. Size 256, the four wa
 **What it means.** The fly eye's pipelined frame should be the atlas: one render pass, six viewports, six copies -- **1.00 ms median, p90 1.20 at size 256 on the rig**, the same answer as V2 to 2e-6 on the card (31.3). The heard lone frame is 1.90 (31.3); the unheard lone frame 3.50.
 
 **Where the fly-eye frame stands, 2i to 2w (rig, size 256, the full moving frame, pipelined).** 5.05 ms (2i) -> 2.50 (2j) -> 1.75 (2l) -> 1.45 (2m) -> 1.20 (2t, V2) -> **1.00, p90 1.20, the atlas (2w, alternated)**. The card's own work is about 0.57 ms (19.3).
+
+## 33. THE SERIES, 2i TO 2w: THE FLY-EYE FRAME FROM 5.05 TO 1.00 MS -- A SUMMARY (written 2026-12-14, after every round below was read on the rig; no new measurement)
+
+**What the series asked.** 17.3 and 18.3 put the fly-eye frame on the engine's own device: six cube faces drawn by `render/gpuDriven.mjs`, a luminance pass a face, then a panorama and a cone gather over 1515 ommatidial axes, read back. 2i asked what that frame costs in motion; every round after asked where the rest of the time went. Every number below is the rig's (nvidia pascal, Chrome, D3D12), at a cube face of 256, from the round's own `.3` read. Each round was registered before its code, built, swept, read once on SwiftShader, then read once on the rig.
+
+**Where the time went, in the order it was found.**
+
+| round | what it found | the frame, pipelined unless said |
+|---|---|---|
+| 2i (19) | the moving frame costs what the static one does; the card's work is 0.57 ms of 5.05 | 5.05 ms, alone |
+| 2j (20) | a read-back started and collected a frame later, not awaited | 2.50 |
+| 2k (21) | one, two or three frames in flight read the same: the frame is a rate, not a latency | 2.50 |
+| 2l (22) | about 0.14 ms a submit; 13 submits to 7 | 1.75 |
+| 2m (23) | 7 submit calls to 2 (the six draws deferred into one); one call was no better than two | 1.45 |
+| 2n (24) | a turning eye needs no redraw (world-aligned cube) and is exact, but saves only 0.25 ms | 1.50 (turn frame) |
+| 2o (25) | alone, the turn frame waits 2.95 ms beyond its 0.45 ms of card work | 3.40, alone |
+| 2q (26) | EVERY lone trip with card work costs about 3 ms, even an 80-byte write; the card starts at once (0.19 ms) | about 3, alone |
+| 2r (27) | a completion cadence: latency about max(3 ms, card + up to 3 ms), flat while the card's work grows 4x | -- |
+| 2s (28) | asking `onSubmittedWorkDone()` every event-loop turn: the lone turn frame 3.00 -> 0.90 ms; submitting while waiting: 18 to 36 ms | 0.90, alone, heard |
+| 2t (29) | the ask in the engine (`gfx/hearSooner`, `flyPageGather`'s `hear`): lone full frame 4.10 -> 2.55, unsteady; pipelined WORSE (1.20 -> 1.75) | 1.20 (hearing off) |
+| 2u (30) | the heard gain is lost across the render passes: about 0.4 ms for the first, 0.12 for each more; the second submit call costs nothing | 2.10, alone, heard |
+| 2v (31) | the six faces in ONE render pass (an atlas, six viewports): alone 4.25 -> 3.50; the same answer on the card to 2e-6 | 1.00 (one run) |
+| 2w (32) | alternated in rounds, the atlas has the smallest tail too; 31.3's tail was one bad block of 30 | **1.00, p90 1.20** |
+
+**The fly-eye frame now:** at 256 on the rig, pipelined one frame in flight, the one-pass atlas frame reads **1.00 ms median, p90 1.20, 2 of 100 steps above 2 ms**. Alone it reads 3.50 ms, 1.90 heard. The card's own work in it is about 0.57 ms. The answer is the same frame as at 2i: eye values against the CPU twin within 6e-6 median throughout.
+
+**What the series learned, in one paragraph.** The frame was never the shaders: from 2i on, the card's work was a tenth of it. The rest was, in turn:
+* waiting for each frame's read-back before starting the next (pipelining);
+* the number of submits;
+* a completion cadence in the browser of about 3 ms that a lone trip cannot get under -- unless the page asks for completion while it waits;
+* about 0.12 to 0.4 ms of latency per render pass.
+
+Pipelining hides most of the cadence, fewer submits and one render pass take most of the rest, and the ask helps only a frame that is alone.
+
+**What the engine gained on this branch** (all additive, off or unused by default, each with its gates):
+* `gfx/device.js`: `frame({ defer })` (2m) and `pass.viewport` (2v, WebGPU; WebGL2 refused by name).
+* `render/gpuDriven.mjs`: `frame({ timing, defer })` (2i, 2m), and `cullInto` / `drawInto` / `frameViews` with `clear: null` (2v, 2w).
+* `gfx/hearSooner.mjs` (2t): `awaitHeard`, `channelYield`.
+* `brain/flyPageGather.mjs`: the read-back ring, `submit` / `collect` (2j, 2k); `prelude` / `before` (2l, 2m); `encodeParts` (2q); `hear` (2t).
+* `brain/flyPassClock.mjs`: `readStamps` (2q).
+
+**What I said wrong along the way, and corrected:**
+* 24.3 read the turn frame's unsteadiness as delivery; 25.3 found no floor for an EMPTY submit and said delivery was not where the time went.
+* 26's registration put the time in getting work TO the card; 26.3 found the card starts at once, and the time is after it finishes.
+* 29's estimates carried 28.3's 0.90 over to a frame with render passes.
+* 31.3 read one block of 30 as the atlas's tail; 32.3 alternated the ways and it was not there.
+* 31's registration promised the miss would print "by how much" and the code did not; it was added after the read, declared.
+
+**The forecasts.** Across the fourteen rig reads of 2i to 2w, **77 of 104 registered forecasts held, against 71.5 expected by the confidences I gave them**: a little underconfident overall. The misses cluster in the timing forecasts of the rounds where my model of the cost was wrong (2k, 2o, 2q, 2t).
+
+**Not known, said plainly:**
+* WHY the browser's completion cadence is about 3 ms, why asking shortens it, and why a render pass costs what it does. Chromium, Dawn and the D3D12 driver were not read.
+* The rare 7 to 9 ms steps every way shows (32.3).
+* Any other browser, OS or card. One rig was measured.
+* WebGL2. The atlas and the viewport are WebGPU paths.
+* A display's vsync: every frame was offscreen.
+* The main thread's cost of the ask.
+* Whether any page of the engine yet draws its fly eye through the atlas. This series measured it; it does not make it the default anywhere.
+
+**Next, if pursued:** 2p, a scene of many objects. With the frame's overhead now within half a millisecond of the card's own work, more objects will show what the card's share becomes.
