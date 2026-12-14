@@ -314,5 +314,8 @@ console.log("\n[8] the command (tools/ship/flyEyeViewRender.mjs)");
     ok("the command writes the real eye's files only as positions and values (the json is built from plane and values, and no line writes a viewing direction)", /right: \{ plane: Array\.from\(eye\.plane\), values: Array\.from\(vr\) \}/.test(src) && !/dirs\)/.test(src.split("\n").filter((l) => /writeFileSync|JSON\.stringify/.test(l)).join("\n")));
 }
 
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- each row exercises the symbol it names.
+ok("NEIGHBOURS: the six hexagonal neighbour offsets, frozen, each one's opposite also among them, summing to zero", holds(() => F.NEIGHBOURS.length === 6 && Object.isFrozen(F.NEIGHBOURS) && F.NEIGHBOURS.every(([a, b]) => F.NEIGHBOURS.some(([c, d]) => c === -a && d === -b)) && F.NEIGHBOURS.reduce((s, [a, b]) => [s[0] + a, s[1] + b], [0, 0]).every((x) => x === 0) && new Set(F.NEIGHBOURS.map((x) => x.join())).size === 6));
+
 console.log(`\nflyEyeView-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 process.exit(fails ? 1 : 0);

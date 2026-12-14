@@ -409,5 +409,8 @@ forecast("G8", "the whole gate runs in <= 60 s", secs <= 60, `${secs.toFixed(1)}
 ok("G8 (added after the read) the whole gate runs in under 240 s", secs <= 240, `${secs.toFixed(1)} s`);
 ok("H7 the whole gate, both kernels, runs in <= 30 s", secs <= 30, `${secs.toFixed(1)} s`);
 
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- each row exercises the symbol it names.
+ok("TABLES_MAX_CONE_DEG (30): gatherSettingsTables takes a cone of exactly that many degrees and refuses one a thousandth wider, by name", holds(() => G.TABLES_MAX_CONE_DEG === 30 && G.gatherSettingsTables({ fwhmDeg: 10, cutFwhm: 3 }).fwhmDeg === 10 && (() => { try { G.gatherSettingsTables({ fwhmDeg: 10, cutFwhm: 3.0001 }); return false; } catch (e) { return /gatherSettingsTables: a cone of 30.001 degrees/.test(e.message); } })()));
+
 console.log(`\nflyGatherWgsl-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 exitCleanly(fails ? 1 : 0);

@@ -357,5 +357,14 @@ const secs = (performance.now() - T_START) / 1000;
 say(`forecast F9: ${secs <= 90 ? "HELD" : "MISSED"} -- this gate ran in ${secs.toFixed(1)} s against the registered 90 s (the section 7 line is the last the gate prints before its verdict)`);
 ok("F9 is printed above and the gate's clock is a number (a verdict is not asserted: a missed cost forecast is printed, as in the sibling gates)", Number.isFinite(secs) && secs > 0);
 
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- each row exercises the symbol it names.
+if (webgpuSkipReason()) ok("engineValues needs the engine's render (no browser with WebGPU here: not run, said so)", true, "SKIP: " + webgpuSkipReason());
+else { try {
+    const ev = await L.engineValues(eye, { loom: [geo.loom[0]], pass: [] }, { size: 32, pano: 64 }), key = L.keyValues(eye, [geo.loom[0]], { pano: 64 })[0];
+    const vals = Array.from(ev.loom[0]), want = Array.from(key);   // both are the eye's values as a typed array (F.eyeView); a typed array's own .values is a method, so it is read directly
+    const meanGap = vals.reduce((s, v, i) => s + Math.abs(v - want[i]), 0) / Math.max(1, vals.length);
+    ok("engineValues: one loom row through the ENGINE'S render gives one row of the eye's values (as many as the analytic key's, every one finite) and no pass rows, and on average they sit within 0.05 of the key (a coarse wiring check, size 32)", ev.loom.length === 1 && ev.pass.length === 0 && vals.length === want.length && vals.length > 0 && vals.every(Number.isFinite) && meanGap < 0.05, `mean |engine - key| ${meanGap.toExponential(2)} over ${vals.length} cells`);
+  } catch (e) { ok("the engineValues row ran", false, String(e && e.message).slice(0, 200)); } }
+
 console.log(`\n${n - fails}/${n} checks pass`);
 if (fails) { console.log(`${fails} FAILED`); process.exitCode = 1; }

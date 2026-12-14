@@ -252,5 +252,9 @@ sec("6. THE GATE'S OWN COST");
 const secs = (performance.now() - T_START) / 1000;
 ok("R10 the whole gate runs in <= 30 s on this device", secs <= 30, `${secs.toFixed(1)} s`);
 
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- each row exercises the symbol it names.
+{ const pt = await B.probeTrig();
+  ok("probeTrig: the device's own sin, cos and acos against the f64 functions of the same f32 arguments, each worst difference finite and under 0.01, and atan2 of a signed zero a number (or no device here, said so)", pt.ok ? [pt.sinAbs, pt.cosAbs, pt.acosAbs].every((x) => Number.isFinite(x) && x < 0.01) && typeof pt.atan2NegZero === "number" : /device|adapter|webgpu/i.test(String(pt.reason)), pt.ok ? `sin ${pt.sinAbs.toExponential(1)}, cos ${pt.cosAbs.toExponential(1)}, acos ${pt.acosAbs.toExponential(1)}` : String(pt.reason).slice(0, 120)); }
+
 console.log(`\nflyGatherBench-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 exitCleanly(fails ? 1 : 0);

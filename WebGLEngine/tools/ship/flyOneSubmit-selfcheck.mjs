@@ -74,6 +74,10 @@ ok("register 23's thresholds 0.75, 0.8, 1.3 ms; the ways V7, V2, V1 claiming 7, 
 }
 
 // ============================================================================================================================================
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- the row exercises the symbol it names.
+{ const { parseArgs } = await import("./cliArgs.mjs"), sp = X.ONE_SPEC, p = parseArgs(["--sise", "64"], sp), g = parseArgs(["--size", "64", "--json"], sp);
+  ok("ONE_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option with the nearest named", Object.isFrozen(sp) && Object.keys(sp.values).sort().join(" ") === "--frames --out --reps --size --warmup" && [...sp.flags].sort().join(" ") === "--hardware --json" && g.errors.length === 0 && g.values["--size"] === 64 && g.flags.has("--json") && /did you mean --size/.test(p.errors.join("|"))); }
+
 sec("2. THE ENGINE'S EDITS: the gather's `before` (node-webgpu), six scenes on one records buffer and gpuDriven's `defer` (the null backend)");
 {
     const OD = await B.openDevice({});

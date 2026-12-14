@@ -315,5 +315,12 @@ if (cap) {
 }
 ok("E8: the whole gate took under 45 s", (performance.now() - T_START) < 45000, `${((performance.now() - T_START) / 1000).toFixed(1)} s`);
 
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- each row exercises the symbol it names.
+ok("HALF is half the field's width (tiles x squares a tile x cm a square / 2), and the first ground tile is centred half a tile in from -HALF", holds(() => V.HALF === (V.FIELD.tiles * V.FIELD.tileSquares * V.FIELD.squareCm) / 2 && V.sceneRecords(V.makeScene({ balls: [] })).records[0] === -V.HALF + (V.FIELD.tileSquares * V.FIELD.squareCm) / 2), String(V.HALF));
+ok("cubeLuma: six faces of size x size luminances, each texel 0.2126 r + 0.7152 g + 0.0722 b of the face's own colour (to f32)", holds(() => { const c = { size: 2, faces: Array.from({ length: 6 }, (_, f) => Float32Array.from({ length: 12 }, (_, k) => ((f * 12 + k) % 10) / 10)) }, Y = V.cubeLuma(c);
+    return Y.length === 6 && Y.every((y) => y.length === 4) && Y.every((y, f) => Array.from(y).every((v, k) => Math.abs(v - (0.2126 * c.faces[f][3 * k] + 0.7152 * c.faces[f][3 * k + 1] + 0.0722 * c.faces[f][3 * k + 2])) < 1e-6)); }));
+ok("lumaAlong: a ray that meets nothing reads the sky's own luminance, and one straight down onto the ground reads something else", holds(() => { const s = V.makeScene({ balls: [] }), sky = V.FIELD.sky, want = 0.2126 * sky[0] / 255 + 0.7152 * sky[1] / 255 + 0.0722 * sky[2] / 255;
+    return Math.abs(V.lumaAlong(V.makeScene({ ground: false, balls: [] }), [0, 5, 0], [0, 1, 0]) - want) < 1e-12 && Math.abs(V.lumaAlong(s, [0, 5, 0], [0, -1, 0]) - want) > 1e-3; }));
+
 console.log(`\nflyEngineView-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 process.exit(fails ? 1 : 0);

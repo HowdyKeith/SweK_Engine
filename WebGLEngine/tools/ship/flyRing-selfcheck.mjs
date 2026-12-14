@@ -64,6 +64,10 @@ ok("register 21's thresholds: 0.8, 0.6, 0.85, 2.0 ms", eq(RT.RING_THRESHOLDS, { 
 }
 
 // ============================================================================================================================================
+// ADDED BEFORE THE BRANCH SHIPS (definitionGates: an export no gate named), 2026-12-14 -- the row exercises the symbol it names.
+{ const { parseArgs } = await import("./cliArgs.mjs"), sp = X.RING_SPEC, p = parseArgs(["--sise", "64"], sp), g = parseArgs(["--size", "64", "--json"], sp);
+  ok("RING_SPEC: exactly the options --frames --out --reps --size --warmup and the flags --hardware and --json, frozen; parseArgs reads --size 64 (as a number) and --json through it, and refuses a misspelt option with the nearest named", Object.isFrozen(sp) && Object.keys(sp.values).sort().join(" ") === "--frames --out --reps --size --warmup" && [...sp.flags].sort().join(" ") === "--hardware --json" && g.errors.length === 0 && g.values["--size"] === 64 && g.flags.has("--json") && /did you mean --size/.test(p.errors.join("|"))); }
+
 sec("2. THE DEPTH LOOP AND THE CORRECTNESS, against a fake handle (its clock moves 1 ms per reading)");
 const fakeHandle = ({ F = 6, ring = 4, rawOf = (k) => Float32Array.from([k, k + 0.5]), wrongSlot = false } = {}) => {
     let t = 0, serial = 0; const log = [], out = new Set();
