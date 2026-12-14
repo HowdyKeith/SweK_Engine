@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyspread-d760f79c-tq1u5l",
+ "kind": "gate",
+ "gate": "tools/ship/flySpread-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-14T19:00:57Z",
+ "commit": "d760f79cedb1f01c45200b2d67aa0d78bbddcc4a",
+ "by": "vm",
+ "note": "2y, section 36: the 1024-body cost repeated, four fresh launches P, L, P, L; forecasts S2-S5 are the rig's"
+}
