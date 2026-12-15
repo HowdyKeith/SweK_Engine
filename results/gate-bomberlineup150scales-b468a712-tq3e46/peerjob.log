@@ -1,0 +1,10 @@
+  PASS  !! seeds 2801-2832, fresh in the bomber line; six arms, {LINE-UP, LINE-UP-150} at scales 2, 3, 4; bars 10 and 6
+  PASS  the registration says the same
+  PASS  !! each arm's arena is at its scale: the bomber's cruise grows with it
+  FAIL  !! seed 11 as flown when this gate was written: at 2 only the 150 re-attack fires (20, bomber down); at 3 both fire (9+10 against 26), 150 brings it down; at 4 both bring it down, 120 not lined up   [[[0,0],[22,0],[24,0]],[[0,20],[22,0],[24,0]],[[8,9],[29,9],[1,0]],[[8,26],[29,0],[1,0]],[[13,18],[28,0],[3,0]],[[13,23],[28,0],[3,0]]]
+  PASS  !! per scale, against that scale's own LINE-UP: at the bars at 2 -> both shown; at 3 only 5 more down -> reading 2 NOT SHOWN; at 4 LINE-UP-150 not lined up -> VOID even if LINE-UP is   {"2":{"checks":{"left":96,"again":96,"crashed":0,"jets":96,"handBacks":96,"lined":96,"happens":true,"flies":true,"linesUp":true},"r1":"ITS SECOND PASS FIRES","r2":"IT BRINGS THE BOMBER DOWN"},"3":{"checks":{"left":96,"again":96,"crashed":0,"jets":96,"handBacks":96,"lined":96,"happens":true,"flies":true,"linesUp":true},"r1":"ITS SECOND PASS FIRES","r2":"NOT SHOWN"},"4":{"checks":{"left":96,"again":96,"crashed":0,"jets":96,"handBacks":96,"lined":0,"happens":true,"flies":true,"linesUp":false},"r1":"VOID","r2":"VOID"}}
+  PASS  ...and LINE-UP-150 lined up at 4 with LINE-UP not -> read, not VOID; report counts per arm
+  PASS  checksAt reads the one scale's LINE-UP-150 arm: 96 jets, 96 hand-backs, all lined up   {"left":96,"again":96,"crashed":0,"jets":96,"handBacks":96,"lined":96,"happens":true,"flies":true,"linesUp":true}
+  PASS  both rules are imported unchanged (LU.LINEUP, L150.LINEUP150); refuses to fly twice; this gate flies no seed of the round
+
+1 FAIL

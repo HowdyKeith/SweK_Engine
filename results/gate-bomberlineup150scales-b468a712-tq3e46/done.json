@@ -1,0 +1,13 @@
+{
+ "id": "gate-bomberlineup150scales-b468a712-tq3e46",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 44.039,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-15T15:13:57.286Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! seed 11 as flown when this gate was written: at 2 only the 150 re-attack fires (20, bomber down); at 3 both fire"
+}
