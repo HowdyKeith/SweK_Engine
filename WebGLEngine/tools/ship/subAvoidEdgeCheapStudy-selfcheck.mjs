@@ -21,6 +21,8 @@ import * as AM from "../../brain/subAvoidMissionNav.mjs";
 import * as EM from "../../brain/subAvoidEdgeMissionNav.mjs";
 import * as E from "../../brain/subEnergyNav.mjs";
 import { signP } from "./subNoiseStudy.mjs";
+import * as AP from "../../brain/autopilotSub.mjs";
+import * as SM from "../../physics/mechanics/subModel6dof.mjs";
 
 let fails = 0;
 const ok = (l, c, n = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}${n ? "   " + n : ""}`); };
@@ -210,6 +212,10 @@ ok("pooledReading's energy-out counts are each arm's own: the designated arm 1, 
 ok("a HOLD verdict makes P6 (PROMOTE) missed, and a DO NOT PROMOTE one too", J32(mkc({ [ST]: mk(46, { left: 8 }) }), true, pl3).verdict === "HOLD" && J32(mkc({ [ST]: mk(46, { left: 8 }) }), true, pl3).e.P6 === false && J32(mkc()).e.P6 === false);
 ok("the HELD32 verdict text reads D3 and D4 each from its own test: D3 holding with D4 failing reads D3 HOLDS, D4 FAILS, and the reverse", St.verdict32Text(J32(mkc({ [ST]: mk(46, { left: 6, energyOut: 4 }) }), true, pl3), pl3)[0] === `${ST}: D1 HOLDS, D2 HOLDS, D3 HOLDS, D4 FAILS, D5 HOLDS -> HOLD` && St.verdict32Text(J32(mkc({ [ST]: mk(46, { left: 6, collided: 8 }) }), true, pl3), pl3)[0] === `${ST}: D1 HOLDS, D2 HOLDS, D3 FAILS, D4 HOLDS, D5 HOLDS -> HOLD`);
 ok("failed controls make P1 missed in a HELD32 run and passing controls make it held", /P1 missed/.test(run(["--set", "held32", "--seeds", "2"], { fly: fakeFly, missions: fakeMs, readFile: rf32, controls: () => ({ ok: false, checked: 10, bad: ["a"] }) }).out) && /P1 held/.test(f32.out));
+// ADDED 2026-12-15 at the v4947 ship's merge: definitionGates' tree-wide census found `pilot` exported and never named here (492 against the frozen 491). It is the study's autopilot: the same answer as
+// brain/autopilotSub.mjs's decide for the same state, target and current (a non-zero current, so a pilot that dropped any argument would differ).
+{ const st = SM.createState({ depth: 30, speed: 2.5 }), tg = { depth: 32, heading: 0.4, speed: 2.5 }, cur = [0.3, 0.1, 0];
+  ok("pilot is the study's autopilot: St.pilot(state, target, current) gives exactly brain/autopilotSub.mjs's decide(state, target, current), with a non-zero current", JSON.stringify(St.pilot(st, tg, cur)) === JSON.stringify(AP.decide(st, tg, cur)) && JSON.stringify(AP.decide(st, tg, cur)) !== JSON.stringify(AP.decide(st, tg, [0, 0, 0]))); }
 const cli = path.join(HERE, "subAvoidEdgeCheapStudy.mjs"), bad = spawnSync(process.execPath, [cli, "--set", "nope"], { encoding: "utf8", timeout: 60000 });
 ok("a child process with a bad set exits 2 and flies nothing", bad.status === 2 && /--set needs one of/.test(bad.stderr) && bad.stdout === "");
 const imp = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(new URL("./subAvoidEdgeCheapStudy.mjs", import.meta.url).href)})`], { encoding: "utf8", timeout: 60000 });
