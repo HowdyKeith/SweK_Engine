@@ -11,6 +11,9 @@
 // --launches 2 with every time masked. IT SHOWED MORE THAN COUNTS OF ROWS: the number of polling intervals in each run -- about 18,000 heard against 4,000 unheard -- which says on SwiftShader that the GPU process
 // polls about four times as often when asked: a hint at R2. Said here and in section 44.1; R2 was not changed after it. The harness's trace option was also run once on a tiny page (names and counts only).
 // The gate's first run up to section 6 found my mistake: the JSON line carried every interval (thousands a launch) and overflowed the child's output buffer; compactAnalysis keeps counts and medians.
+//
+// SABOTAGE LOG (2026-12-15, before the registered read). 20 one-spot mutants (the harness's trace option H1-H6, flyTraceTiming T1-T12, the command X1-X2), each gate run stopped where section 6 begins: ALL 20
+// RED BY NAME -- H1 2, H2 1, H3 3, H4 1, H5 1, H6 1, T1 1, T2 2, T3 1, T4 1, T5 1, T6 3, T7 2, T8 1, T9 1, T10 2, T11 1, T12 4, X1 2, X2 3. No green mutant, so no finding.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
