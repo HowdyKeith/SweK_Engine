@@ -1,0 +1,66 @@
+{
+ "gate": "tools/ship/flyCard-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.033
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. spansOf, pearson, probeGather, stampedLone, runCardLaunch AND cardStats",
+     0.004
+    ],
+    [
+     "3. THE FORECASTS AND THE REPORT",
+     0.004
+    ],
+    [
+     "4. THE COMMAND, through a scripted page runner, and a small real run",
+     28.68
+    ],
+    [
+     "5. THE REGISTERED EXPERIMENT (size 256; eight launches of B, F1, F2 with stamped lone frames; the engine's own device), printed",
+     390.672
+    ],
+    [
+     "6. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     40
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

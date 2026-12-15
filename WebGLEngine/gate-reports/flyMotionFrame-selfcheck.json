@@ -1,0 +1,86 @@
+{
+ "gate": "tools/ship/flyMotionFrame-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.039
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. THE FLIGHT AND THE MOVING FIELD (gfx/device.js's null backend)",
+     0.048
+    ],
+    [
+     "3. THE PASS CLOCK, against a scripted GPUDevice",
+     0.002
+    ],
+    [
+     "4. THE LOOPS, against a fake handle (its clock moves 1 ms per reading; every call logged)",
+     0.001
+    ],
+    [
+     "5. THE ACCURACY",
+     0
+    ],
+    [
+     "6. THE HANDLE, on scripted pieces",
+     0.002
+    ],
+    [
+     "7. THE FORECASTS AND THE REPORT",
+     0.004
+    ],
+    [
+     "8. THE COMMAND, through a scripted page runner, and as a child process",
+     5.009
+    ],
+    [
+     "9. NOTHING ELSE MOVED: the field without motion is the field",
+     0.022
+    ],
+    [
+     "10. THE REGISTERED EXPERIMENT (sizes 128, 256, 512; the flight in motion; the engine's own device), printed",
+     30.283
+    ],
+    [
+     "11. THE GATE'S OWN COST",
+     0.003
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     119
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

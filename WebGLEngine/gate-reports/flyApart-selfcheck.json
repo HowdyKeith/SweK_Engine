@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyApart-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.036
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.003
+    ],
+    [
+     "2. THE ENGINE'S EDITS: flyPageGather.encodeParts (node-webgpu) and flyPassClock.readStamps (a scripted device)",
+     0.401
+    ],
+    [
+     "3. THE SEVEN LONE TRIPS AND (L), on scripted pieces (the page's clock moves 1 ms per reading)",
+     0.002
+    ],
+    [
+     "4. THE MEASUREMENT, against a fake handle",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.001
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and as a child process",
+     4.595
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256; seven lone trips and the card's gap; the engine's own device), printed",
+     36.455
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     62
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyAtlas-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.037
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. THE ENGINE'S EDITS: pass.viewport, cullInto / drawInto and frameViews (the null backend), WebGL2's refusal (source)",
+     0.066
+    ],
+    [
+     "3. THE TWO WAYS, on scripted pieces",
+     0.001
+    ],
+    [
+     "4. THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.001
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, the WebGPU viewport in a page, and a small real run",
+     7.208
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256; V2 against the atlas, alone and pipelined; the engine's own device), printed",
+     46.523
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     52
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

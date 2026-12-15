@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyMany-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.04
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. THE STILL BALLS AND THE MANY-BODY FLIGHT (pure)",
+     0.007
+    ],
+    [
+     "3. THE FRAME, on scripted pieces",
+     0.002
+    ],
+    [
+     "4. manyStats, pipeBlock, loneSteps and the alternated rounds, against a fake handle",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.003
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and a small real run",
+     23.16
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256; the atlas frame at 1, 16, 128, 1024 bodies, alternated in 3 rounds; the engine's own device), printed",
+     97.182
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     52
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyDelivery-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.055
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. THE THREE ROUND TRIPS, on scripted pieces (the page's clock moves 1 ms per reading; the device answers in microtasks)",
+     0.001
+    ],
+    [
+     "3. THE MEASUREMENT, against a fake handle",
+     0.001
+    ],
+    [
+     "4. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "5. THE COMMAND, through a scripted page runner, and as a child process",
+     2.904
+    ],
+    [
+     "6. THE REGISTERED EXPERIMENT (size 256; the empty round trip, the tiny read-back and the stamped turn frame, each alone; the engine's own device), printed",
+     9.023
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     47
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyEyeFrame-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.039
+    ],
+    [
+     "1. THE MODULE'S DEFAULTS, AND THE GATHER'S OWN DEFAULT LEFT AS IT WAS",
+     0.001
+    ],
+    [
+     "2. THE MODULE, on scripted pieces",
+     0.003
+    ],
+    [
+     "3. THE MEASUREMENT'S CONSTANTS, eyeHandle AND runEyeLaunch",
+     0.003
+    ],
+    [
+     "4. THE FORECASTS AND THE REPORT",
+     0.003
+    ],
+    [
+     "5. THE COMMAND, through a scripted page runner, and a small real run",
+     43.204
+    ],
+    [
+     "6. THE REGISTERED EXPERIMENT (size 256; four launches of the module, M1, M1off, MF, MF2; the engine's own device), printed",
+     295.839
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     40
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

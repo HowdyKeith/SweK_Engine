@@ -1,0 +1,82 @@
+{
+ "gate": "tools/ship/flyGatherTwoPass-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.003
+    ],
+    [
+     "1. THE KERNEL TEXTS",
+     0.008
+    ],
+    [
+     "2. THE PACKERS AND THE SIZES",
+     0.028
+    ],
+    [
+     "3. THE HELPERS AND THE TIMING LOOPS",
+     0.002
+    ],
+    [
+     "4. THE HANDLE, against a recording fake device",
+     0.016
+    ],
+    [
+     "5. THE FORECASTS, at and across each registered boundary",
+     0.003
+    ],
+    [
+     "5b. THE REPORT'S EXACT LINES AND THE RUN WITH ITS DEVICE-FACING FUNCTIONS SCRIPTED (added after the first sweep: 89 of 375 mutants of the tool stayed green, all in the report's text and in runTwoPass, which the registered run reaches only through forecasts that are printed, not asserted)",
+     0.007
+    ],
+    [
+     "6. THE COMMAND",
+     13.093
+    ],
+    [
+     "7. THE DEVICE: the kernels on small cubes against the CPU twins",
+     4.414
+    ],
+    [
+     "8. THE REAL RUN: the registered experiment (size 256, pose P1, 1515 axes), printed",
+     21.177
+    ],
+    [
+     "9. THE GATE'S OWN COST",
+     0.005
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     183
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { noComments } from "./sourceScan.mjs";   // v4947: the refuse-twice guard is read with comments stripped (commentFalsePass found it would pass on a commented-out guard). SABOTAGE (v4947): the target's guard turned into a comment -> 1 red by name (the refuse-twice row). Restored.
 import * as T from "./bomberReattackLineup150.mjs";
 import * as LU from "./bomberReattackLineup.mjs";
 
@@ -36,7 +37,7 @@ ok("!! at the bars -> all three; one short -> NOT SHOWN; the first attack's roun
 const P = T.report(plant(10, 5, 11, 20, 28));
 ok("report: re-attacks without the first attack; rounds in re-attacks; lined-up hand-backs counted", P.lineup150.reattacks === 96 && P.lineup150.roundsInReattacks === 20 && P.lineup150.firedInReattack === 10 && P.lineup150.linedUp === 96 && P.lineup150.handBacks === 96, J(P.lineup150));
 const src = fs.readFileSync(path.join(HERE, "bomberReattackLineup150.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("it flies the line-up round's arena, imported, with the speed as its one change; refuses to fly twice; this gate flies no seed of the round", /LU\.armArena\(seed, /.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
+ok("it flies the line-up round's arena, imported, with the speed as its one change; refuses to fly twice; this gate flies no seed of the round", /LU\.armArena\(seed, /.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(noComments(src)) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

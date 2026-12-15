@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyEyeLattice-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0
+    ],
+    [
+     "1. THE OPTIONS",
+     0.002
+    ],
+    [
+     "2. THE EXPERIMENT (a short flight: structure, not science)",
+     6.302
+    ],
+    [
+     "3. THE FORECASTS (hand-made results)",
+     0.002
+    ],
+    [
+     "4. ZHAO'S MAP STAYS OUTSIDE (loadRealEye, with a SYNTHETIC map)",
+     0.028
+    ],
+    [
+     "5. THE COMMAND",
+     13.328
+    ],
+    [
+     "6. THE REAL RUN (the registered experiment: 30 cm/s, 157 frames, the generic eye, both variants)",
+     98.875
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.492
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     108
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

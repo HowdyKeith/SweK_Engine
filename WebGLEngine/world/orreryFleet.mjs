@@ -889,3 +889,19 @@ export const COMMIT_BELT_DRIFT_V4944 = Object.freeze({
             why: COMMIT_BELT_DRIFT_20261208.arrivedSince4475.santon2025.why + "; v4936's publish merge and the crab line's rounds 62-63 registration then edited its PROVENANCE.md" }),
     }),
 });
+
+/**
+ * v4947 -- ONE BODY ARRIVED: drerup2025 (Drerup, Herbert-Read and How 2025's crab after-effect data, Dryad doi:10.5061/dryad.280gb5n17), vendored by 1dbcef42 (the stealth
+ * line's round 103 registration) and merged at v4947. Read off git on a FULL clone at v4947's afterVerdict, which a shallow clone reports NOT GRADED. A new record rather than
+ * v4944's taken again in place, for that record's reason. Everything else is v4944's object.
+ */
+export const COMMIT_BELT_DRIFT_V4947 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4944,
+    at: "v4947",
+    bodiesNow: 33,   // v4947: 32 -> 33, drerup2025
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4944.arrivedSince4475,
+        drerup2025: Object.freeze({ now: Object.freeze(["1dbcef42"]),
+            why: "arrived with the stealth line's round 103 (1dbcef42: two CSVs, the deposit's README and a PROVENANCE.md, all unchanged since), merged at v4947" }),
+    }),
+});

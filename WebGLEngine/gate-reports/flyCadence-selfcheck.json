@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyCadence-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.024
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. THE TRIP AND THE WORDS, on scripted pieces (the page's clock moves 1 ms per reading)",
+     0.001
+    ],
+    [
+     "3. THE MEASUREMENT, against a fake handle",
+     0.001
+    ],
+    [
+     "4. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "5. THE COMMAND, through a scripted page runner, and as a child process",
+     14.734
+    ],
+    [
+     "6. THE REGISTERED EXPERIMENT (size 256; n = 0 to 16 gather passes a trip, each alone; the engine's own device), printed",
+     239.651
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     46
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

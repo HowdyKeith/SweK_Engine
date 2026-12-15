@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { noComments } from "./sourceScan.mjs";   // v4947: the refuse-twice guard is read with comments stripped (commentFalsePass found it would pass on a commented-out guard). SABOTAGE (v4947): the target's guard turned into a comment -> 1 red by name (the refuse-twice row). Restored.
 import * as T from "./bomberLineup150Scales.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
@@ -20,7 +21,9 @@ const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532]
 ok("!! seeds 2801-2832, fresh in the bomber line; six arms, {LINE-UP, LINE-UP-150} at scales 2, 3, 4; bars 10 and 6", J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 2801 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) &&
     J(T.ARMS) === J(["lineup/2", "lineup150/2", "lineup/3", "lineup150/3", "lineup/4", "lineup150/4"]) && J(T.SCALES) === J([2, 3, 4]) && J(T.RULES) === J(["lineup", "lineup150"]) && T.BARS.secondFire === 10 && T.BARS.down === 6 && J(T.parseArm("lineup150/3")) === J({ rule: "lineup150", scale: 3 }));
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-LINEUP150-SCALES.md"), "utf8");
-ok("the registration says the same", /Fresh seeds 2801-2832/.test(note) && /NO CHANGE TO EITHER RULE/.test(note) && /scales \{2, 3, 4\}/.test(note));
+// v4947 -- the five-word phrase is matched against the registration UNWRAPPED (whitespace collapsed at the site), so a line break inside it cannot turn this red; gateQuality named it as prose matched against wrapped text.
+// SABOTAGE (v4947): "NO CHANGE TO EITHER RULE" in docs/BOMBER-LINEUP150-SCALES.md split across two lines -> 0 red (the unwrap holds); the phrase changed to "NO CHANGE TO ONE RULE" -> 1 red by name. Restored.
+ok("the registration says the same", /Fresh seeds 2801-2832/.test(note) && /NO CHANGE TO EITHER RULE/.test(note.replace(/\s+/g, " ")) && /scales \{2, 3, 4\}/.test(note));
 ok("!! each arm's arena is at its scale: the bomber's cruise grows with it", (() => { const v = [2, 3, 4].map((s) => Math.hypot(...T.armArena(11, `lineup150/${s}`).arena.crafts[0].state.vel)); return v[0] < v[1] && v[1] < v[2]; })());
 const six = T.ARMS.map((a) => T.flyArm(11, a)), fp = (f) => f.fighters.map((x) => x.extra.firedPerAttack);
 ok("!! seed 11 as flown when this gate was written: at 2 only the 150 re-attack fires (20, bomber down); at 3 both fire (9+10 against 26), 150 brings it down; at 4 both bring it down, 120 not lined up",
@@ -38,7 +41,7 @@ ok("...and LINE-UP-150 lined up at 4 with LINE-UP not -> read, not VOID; report 
 const C = T.checksAt(plant({ 2: base, 3: base, 4: { lineup: { down: 5, fire: 0, lined: false }, lineup150: { down: 11, fire: 10, lined: true } } }), 4);
 ok("checksAt reads the one scale's LINE-UP-150 arm: 96 jets, 96 hand-backs, all lined up", C.jets === 96 && C.handBacks === 96 && C.lined === 96 && C.happens && C.flies && C.linesUp, J(C));
 const src = fs.readFileSync(path.join(HERE, "bomberLineup150Scales.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-ok("both rules are imported unchanged (LU.LINEUP, L150.LINEUP150); refuses to fly twice; this gate flies no seed of the round", /L150\.LINEUP150 : LU\.LINEUP, scale\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
+ok("both rules are imported unchanged (LU.LINEUP, L150.LINEUP150); refuses to fly twice; this gate flies no seed of the round", /L150\.LINEUP150 : LU\.LINEUP, scale\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(noComments(src)) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

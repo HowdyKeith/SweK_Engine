@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyTrace-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.032
+    ],
+    [
+     "1. THE CONSTANTS AND WHAT IS TRACED",
+     0.001
+    ],
+    [
+     "2. THE HARNESS'S trace: ITS REFUSALS AND ITS FILTER",
+     0.001
+    ],
+    [
+     "3. THE PAGE SIDE AND THE TRACE SIDE",
+     0.002
+    ],
+    [
+     "4. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "5. THE COMMAND, through a scripted page runner; the harness traced and untraced; a small real run",
+     33.757
+    ],
+    [
+     "6. THE REGISTERED EXPERIMENT (size 256; three traced launches of MF and MFoff, 1024 bodies; the engine's own device), printed",
+     181.832
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     39
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

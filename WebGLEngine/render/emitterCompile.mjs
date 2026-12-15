@@ -174,6 +174,10 @@ export const ROWS = Object.freeze([
         note: "text patches applied to the vendored sea's WGSL; tools/ship/seaPatch-selfcheck.mjs holds the patched text to its recorded hash, and the sea compiles it on a device only on the rig" }),
     Object.freeze({ file: "render/splatSH.mjs", langs: Object.freeze(["wgsl", "glsl"]), source: SOURCE.EXPORT, evidence: EVIDENCE.ELSEWHERE, distinct: null,
         note: "the spherical-harmonic colour as function-body fragments the splat renderers paste into their vertex shaders; tools/ship/splatSH-selfcheck.mjs holds the table (orthonormal, signs, the WGSL written from the same numbers) and tools/ship/splatRendererGPU-selfcheck.mjs the card's side, against a CPU picture; neither compiles the fragment alone here" }),
+    // v4947 -- ONE MORE HAND-READ EMITTER (render/shaderEmitters.mjs HAND_VERIFIED, added by the fly-eye branch before its ship): a gate that builds whole WGSL probe
+    // kernels and runs them on the device. Its key entry shipped without this row, which tools/ship/afterVerdict.mjs found red past v4947's first SHIP verdict.
+    Object.freeze({ file: "brain/flyGatherWgsl-selfcheck.mjs", langs: Object.freeze(["wgsl"]), source: SOURCE.OWN_GATE, evidence: EVIDENCE.ELSEWHERE, distinct: null,
+        note: "a gate that assembles the gather's WGSL probe kernels and runs them in Dawn against the CPU twin, so it holds its own receipt" }),
 ]);
 
 /**
@@ -211,12 +215,12 @@ export const SWIRL_THREE_WAY = Object.freeze({
 /** What the census reports over the tree at v4487. */
 export const MEASURED_AT_V4487 = Object.freeze({
     at: "v4487",
-    rows: 24,              // 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
+    rows: 25,              // 25 at v4947 (brain/flyGatherWgsl-selfcheck); 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
     compiledHere: 9,       // ROWS this gate hands to a driver itself
     programsCompiled: 11,  // ...which is 11 PROGRAMS, because dither and vorton each ship a pair
     glslPrograms: 9, wgslPrograms: 2,
     gradedHere: 2,         // ...of which these two rows are compared by VALUE and not merely accepted
-    receiptElsewhere: 14,  // 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
+    receiptElsewhere: 15,  // +1 at v4947 (flyGatherWgsl-selfcheck); 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
     notAShader: 1,         // shaderPairs-selfcheck's detector fixture
     compileFailures: 0,
     // The one compile error of the round was a probe calling holoFoil with its arguments in the wrong order.

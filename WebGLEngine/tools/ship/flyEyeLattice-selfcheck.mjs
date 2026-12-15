@@ -57,13 +57,18 @@ import * as V from "../../brain/flyEngineView.mjs";
 import * as B from "../../brain/flyEyeToFrame.mjs";
 import * as M from "../../brain/flyEmdLplc2Gf.mjs";
 import * as C from "../../brain/flyLatticeCalibration.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyEyeLattice.mjs");
 // An exception outside any row (a section's setup, a call that throws) must not end the gate with a stack trace and no row named: it is a red row of its own.
 process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate ended in an uncaught exception   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); process.exit(1); });
 let n = 0, fails = 0, tLast = T_START;
-const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
+// v4947 -- gateReport (the merge's ship verdict, step 4b, named every fly gate as arguing in numbers and emitting nothing): each section's wall
+// seconds and the check counts are written to gate-reports/ when SWEK_GATE_REPORT=1. The measurement tables themselves are read into
+// brain/FLY_ENGINE_VIEW_WIP.md, section by section, and stay terminal-only here.
+const REPORT = gateReport("tools/ship/flyEyeLattice-selfcheck.mjs"), secRows = []; let secName = "(setup)";
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); secRows.push([secName, Math.round(t - tLast) / 1000]); secName = s; tLast = t; };
 const say = (s) => console.log("  ----  " + s);
 const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };
@@ -366,5 +371,8 @@ else { try {
     ok("engineValues: one loom row through the ENGINE'S render gives one row of the eye's values (as many as the analytic key's, every one finite) and no pass rows, and on average they sit within 0.05 of the key (a coarse wiring check, size 32)", ev.loom.length === 1 && ev.pass.length === 0 && vals.length === want.length && vals.length > 0 && vals.every(Number.isFinite) && meanGap < 0.05, `mean |engine - key| ${meanGap.toExponential(2)} over ${vals.length} cells`);
   } catch (e) { ok("the engineValues row ran", false, String(e && e.message).slice(0, 200)); } }
 
+secRows.push([secName, Math.round(performance.now() - tLast) / 1000]);
+REPORT.table("wall seconds per section", ["section", "seconds"], secRows).table("checks", ["checks", "count"], [["passed", n - fails], ["failed", fails]])
+    .note("SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md").write();
 console.log(`\n${n - fails}/${n} checks pass`);
 if (fails) { console.log(`${fails} FAILED`); process.exitCode = 1; }

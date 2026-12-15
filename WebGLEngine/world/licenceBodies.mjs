@@ -163,4 +163,7 @@ export const NOT_A_LICENCE_BODY = Object.freeze([
     { path: "vendor/santon2025", why: "the grant is Dryad's stated policy, recorded in PROVENANCE.md, that every deposit is published under the CC0 1.0 " +
         "public-domain waiver, and the same file says the waiver text was not re-read from the record's own page. A policy NAMED is not CC0's legal " +
         "code, so identify() has nothing to read." },
+    // v4947 -- read off vendor/drerup2025/PROVENANCE.md here rather than typed from memory. SABOTAGE (v4947): this entry removed -> 1 red by name ("the ones that cannot be confirmed are NAMED"). Restored.
+    { path: "vendor/drerup2025", why: "the grant is CC0, NAMED in PROVENANCE.md beside the Dryad DOI (doi:10.5061/dryad.280gb5n17) and nowhere quoted; " +
+        "the deposit's README is vendored but carries no licence text. A name is not CC0's legal code, so identify() has nothing to read." },
 ]);

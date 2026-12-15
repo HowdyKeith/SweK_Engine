@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyPipeline-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.025
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. THE GATHER'S RING, on node-webgpu with real compute (a wrapper logs when each staging buffer's map starts)",
+     0.772
+    ],
+    [
+     "3. THE LOOPS AND THE CORRECTNESS, against a fake handle (its clock moves 1 ms per reading; every call logged)",
+     0.001
+    ],
+    [
+     "4. THE HANDLE, on scripted pieces",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and as a child process",
+     3.177
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256, a ring of 2, the flight in motion; the engine's own device), printed",
+     15.233
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     71
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

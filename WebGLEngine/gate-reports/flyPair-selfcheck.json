@@ -1,0 +1,66 @@
+{
+ "gate": "tools/ship/flyPair-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.037
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. roundOrder, interval, pairStats AND runPairLaunch",
+     0.003
+    ],
+    [
+     "3. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "4. THE COMMAND, through a scripted page runner, and a small real run",
+     15.498
+    ],
+    [
+     "5. THE REGISTERED EXPERIMENT (size 256; eight launches of B, F1, F2; the engine's own device), printed",
+     292.544
+    ],
+    [
+     "6. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     37
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

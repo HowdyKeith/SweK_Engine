@@ -1,0 +1,78 @@
+{
+ "gate": "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.001
+    ],
+    [
+     "1. THE SPEC",
+     0.005
+    ],
+    [
+     "2. THE FILE (FEV1)",
+     0.003
+    ],
+    [
+     "3. THE GATHER",
+     0.266
+    ],
+    [
+     "4. THE AGREEMENT",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS (M2 to M11 at every boundary)",
+     0.003
+    ],
+    [
+     "6. THE SHADE (M1)",
+     0.001
+    ],
+    [
+     "7. THE COMMAND",
+     20.491
+    ],
+    [
+     "8. THE REAL READ (the committed file, through the command)",
+     82.2
+    ],
+    [
+     "9. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     134
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

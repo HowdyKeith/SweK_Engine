@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { noComments } from "./sourceScan.mjs";   // v4947: the refuse-twice guard is read with comments stripped (commentFalsePass found it would pass on a commented-out guard). SABOTAGE (v4947): the target's guard turned into a comment -> 1 red by name (the refuse-twice row). Restored.
 import * as T from "./bomberReattackAim.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
@@ -42,6 +43,6 @@ ok("!! the guess at its bars: 10 m/s slower and 0.01 rad up and above -> SUPPORT
     P(0.01, 122, 0.028, { check: { ticks: 1, disagree: 0, missChecked: 1, missOff: 1 } }).speedGuess === "VOID");
 const src = fs.readFileSync(path.join(HERE, "bomberReattackAim.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("it flies the line-up round's arenas and the trigger's own fireControlParts, imported; refuses to run twice; this gate runs no diagnostic seed", /LU\.armArena\(seed, arm\)/.test(src) && /D\.fireControlParts\(/.test(src) &&
-    /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
+    /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(noComments(src)) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

@@ -422,6 +422,9 @@ export const NO_MAIN = new Map([
      "writes brain/subAvoidSteerHeld27.jsonl, the held-set record of who steers the vessel out, plan or rule (FOLLOW-UP 32, registered as 27): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly it"],
     ["tools/ship/subAvoidEdgeStudy.mjs",
      "writes brain/subAvoidEdgeHeld29.jsonl, the held-set record of the quiet-edge rule (FOLLOW-UP 34, registered as 29): flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly it"],
+    // v4947 -- the cheaper quiet-edge trigger arrived with series B (claude/wizardly-einstein-wr30pd) and no row; registerResidue named it NO DOOR at the v4947 ship verdict.
+    ["tools/ship/subAvoidEdgeCheapStudy.mjs",
+     "writes brain/subAvoidEdgeCheapHeld30.jsonl, brain/subAvoidEdgeCheapHeld31.jsonl and brain/subAvoidEdgeCheapHeld32.jsonl, the held-set records of the cheaper quiet-edge trigger (FOLLOW-UPs 30, 31 and 32 of series B): each set flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly it"],
     ["tools/ship/tankNavRun.mjs",
      "writes brain/tankNavRun.jsonl, the record of the tank navigation scene's registered run: the run is registered before it is flown and read once, so the door is the command its note gives and a page only READS the record"],
     ["tools/ship/controlDossier.mjs",

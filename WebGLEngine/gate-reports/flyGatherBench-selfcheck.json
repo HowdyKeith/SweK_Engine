@@ -1,0 +1,66 @@
+{
+ "gate": "tools/ship/flyGatherBench-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0
+    ],
+    [
+     "1. THE STATISTICS",
+     0.004
+    ],
+    [
+     "2. THE TIMING LOOP (a fake handle with a scripted clock)",
+     0.001
+    ],
+    [
+     "3. THE FORECASTS, at and across each registered boundary",
+     0.002
+    ],
+    [
+     "4. THE COMMAND",
+     0.085
+    ],
+    [
+     "5. THE DEVICE (when this machine has one)",
+     17.3
+    ],
+    [
+     "6. THE GATE'S OWN COST",
+     0.021
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     71
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

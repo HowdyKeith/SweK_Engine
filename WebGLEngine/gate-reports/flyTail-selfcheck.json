@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyTail-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.03
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. frameViews' `clear: null` (the null backend)",
+     0.018
+    ],
+    [
+     "3. THE FOUR WAYS, on scripted pieces",
+     0.002
+    ],
+    [
+     "4. tailStats, pipeBlock and the alternated rounds, against a fake handle (its clock moves 1 ms per reading)",
+     0.001
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.001
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and a small real run",
+     12.805
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256; V2, A6, A1, A0 pipelined, alternated in 5 rounds; the engine's own device), printed",
+     93.403
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     45
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}
