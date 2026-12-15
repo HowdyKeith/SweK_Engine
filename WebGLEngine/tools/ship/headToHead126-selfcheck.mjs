@@ -6,7 +6,16 @@
 // tensor refused; a short run through nedoSolver bit-identical; the three checks failing by name; the verdict's 2x edge; the
 // timing's medians and load reading on a fake clock; the command is export-free.
 //
-// SABOTAGE LOG (each in a separate git worktree, never the live tree): written below once run.
+// SABOTAGE LOG (2026-12-15, each in a separate git worktree, never the live tree):
+//   S1  linearInto's 4-wide block writes b[o] + a0 instead of a0 + b[o]      0 red -- HARMLESS: IEEE addition is commutative,
+//       so the two round identically; it is not a change. S1b (the accumulator starts at b[o]) went 4 red: rows 1, 2, 3, 5.
+//   S2  the neighbour-mean buffer not cleared between calls                   2 red: rows 3, 5
+//   S3  the returned rawGradient aliases the reused buffer                    2 red: rows 3, 5
+//   S4  check 3 accepts a load equal to half the cores                       1 red: row 6
+//   S5  the trajectory row compares positions only                           0 red -- HARMLESS: the step's velocity is
+//       (positions - x) / dt from the same two arrays, so identical positions at every step give identical velocities.
+//   S6  the verdict's 2x edge made strict                                    1 red: row 7
+//   S7  the size check on a call removed                                     1 red: row 4
 import fs from "node:fs";
 import * as H from "./headToHead126.mjs";
 import { linearInto, makeFastForward } from "../../physics/learned/nedoNetFast.mjs";

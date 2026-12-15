@@ -1,7 +1,14 @@
 // WebGLEngine/tools/ship/headToHead127-selfcheck.mjs -- gate for Round H127 (H126's timing on a quiet box).
 // Synthetic results only: it opens no file but the library, times nothing, and needs no quiet box.
 //
-// Sabotage log: (filled in below once run)
+// SABOTAGE LOG (2026-12-15, in a separate git worktree, never the live tree):
+//   T1  check 1 passes when any one blob matches        2 red: rows 3, 4
+//   T2  check 2 accepts a load of half the cores        1 red: row 5
+//   T3  check 3 ignores the rep count                   1 red: row 7
+//   T4  the 2x edge made strict                         1 red: row 2
+//   T5  R2's band widened to 20%                        1 red: row 10
+//   T6  a NOT RUN result can be weighed by checksOf     0 red at first (row 9 reads verdictOf, which tests notRun before
+//       the checks); row 13 added, then 1 red: row 13
 import * as H from "./headToHead127.mjs";
 
 let fail = 0;
@@ -23,6 +30,8 @@ row("9 NOT RUN is never weighed and says why", (() => { const v = H.verdictOf({ 
 row("10 R2 reads within 10% of H126 per size", H.nearH126({ timing: H.SIDES.map((s) => ({ side: s, old: H.H126_FACTOR[s] * 1.09, fast: 1 })) }) && !H.nearH126({ timing: H.SIDES.map((s) => ({ side: s, old: H.H126_FACTOR[s] * (s === 81 ? 1.11 : 1), fast: 1 })) }));
 row("11 the blobs pinned are H126's registration's", H.BLOBS["physics/learned/nedoNetFast.mjs"] === "86e467850cfb2cfaa89a887d71cac78372518791" && H.BLOBS["physics/learned/nedoNet.mjs"] === "3d6c3aa224dafaad86a9f56a05183629aa43030a");
 row("12 the report names every side and both files", (() => { const r = H.report(good()); return H.SIDES.every((s) => r.some((l) => l.includes(`${s} x ${s}`))) && Object.keys(H.BLOBS).every((p) => r.some((l) => l.includes(p))); })());
+
+row("13 a NOT RUN result that otherwise looks complete is never weighed by checksOf either", H.checksOf(good({ notRun: "load stayed high" })).weighed === false && H.checksOf(good()).weighed === true);
 
 console.log(fail ? `FAILED: ${fail} row(s)` : "all checks pass");
 process.exitCode = fail ? 1 : 0;
