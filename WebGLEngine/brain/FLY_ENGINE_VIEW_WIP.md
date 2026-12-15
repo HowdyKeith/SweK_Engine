@@ -3927,3 +3927,54 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all three
 2. it sits idle while the page waits (40.3);
 3. the page waits because the GPU process polls Dawn on a timer of about 1 ms (44.3);
 4. asking makes it poll continuously, the card stays busy, and the frame drops to the card's own pace (41.3, 43.3) -- now the engine's default in `brain/flyEyeFrame.mjs`.
+
+## 45. STAGE 3g: THE KNEE AND THE SECOND LEVEL'S SETTINGS, ON THE CARD'S CLOCK (registered 2026-12-15, before any of its code exists)
+
+**Why.** Section 38 left open two questions:
+* where, between 128 and 1024 bodies, the card starts to pay for them (the knee);
+* which threshold and subdivision the second level should use (35 measured one: subdiv 2 below r / d 0.05).
+
+Both were out of reach while every measurement was the page's wall clock, with a launch-to-launch spread of a millisecond (36.3). 39.3 found the card's own clock reads the same in every launch (0.3 percent). **So both are now measurable in one page, and the picture cost of each setting beside it.**
+
+**What I have seen (said before registering).** 39.3, 35.3, 37.3, 43.3. Code read: the pieces this composes, all used before --
+* `brain/flyCardTiming.mjs`'s `probeGather`, `stampedLone` and `spansOf`;
+* `brain/flyManyTiming.mjs`'s still balls, flight and handle;
+* `brain/flyMovingField.mjs`'s `buildMovingFields` with `coarse`;
+* `brain/flyLodTiming.mjs`'s `maxConeChange`.
+
+No number of this stage exists.
+
+**What is built.**
+* `brain/flySweepTiming.mjs` (pure), `tools/ship/flySweep.mjs` and its gate. **Two launches**, each a fresh page. One clock, probe, batch and gather serve every setting. Each setting's field is built, measured and destroyed in turn.
+* **The settings:**
+  * **the ladder, one level:** N = 1, 64, 128, 256, 384, 512, 768, 1024 bodies;
+  * **the grid, at 1024 bodies:** the coarse subdivision 1, 2 or 3 (80, 320, 1280 triangles a ball) by the threshold r / d 0.02, 0.03, 0.05 or 0.08 -- twelve settings.
+* **Per setting:**
+  * 6 stamped lone frames (3a's probe and work spans, flight frames 0 to 5). The median **render span** is the card's time for the atlas frame; the median **compute span** is the fixed work.
+  * For the grid, the picture: the largest cone-average change against the full-detail 1024 words (the ladder's N 1024), over the six flight frames.
+* **Read off per launch:**
+  * **the cost** of each N: render(N) - render(1);
+  * **the knee**: the smallest N whose cost is at least 0.1 ms;
+  * **the slope** above it: a least-squares line through the costs for N >= 256, with its r squared;
+  * for each grid setting, **the saving** (render(1024) - its render) and **the picture change**.
+* No engine file is edited.
+
+**What I predict, before anything runs.** 39.3's card cost of 1024 bodies was 0.92 ms. I expect the cost to start in the low hundreds, then grow about linearly at about 0.9 microseconds a body. **Point estimates on the rig: cost(64) 0.03 ms, cost(256) 0.22, cost(1024) 0.92; the knee at 128 or 256.** For the grid, a lower threshold keeps more balls fine and a finer coarse level is truer, so the picture change falls with both. I expect a setting near subdiv 2 at 0.03 to keep 85 percent of the saving at under 0.01 of picture change.
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **K1** any device | both launches ran every setting; every stamped frame read its probe and work spans | 85 | the sweep cannot be read this way |
+| **K2** any device | the picture change falls as the coarse level gets finer: at every threshold, subdiv 3's change <= subdiv 2's <= subdiv 1's, in both launches | 75 | a finer coarse mesh does not make the far balls truer, or the cone averages cannot see it |
+| **K3** the rig | 39.3 repeats: the cost of 1024 bodies is 0.85 to 1.0 ms in both launches | 80 | the card's cost moved |
+| **K4** the rig | the knee lies between 64 and 256: cost(64) < 0.1 ms and cost(256) >= 0.1 ms, both launches | 50 | the card pays for bodies earlier, or later, than I think |
+| **K5** the rig | above the knee the cost is linear: r squared >= 0.98 for N >= 256, both launches | 60 | the cost per body changes with the count (culling, overdraw or batching) |
+| **K6** the rig | the two launches agree: every setting's render span within 0.02 ms between them | 75 | the card's clock is not as steady as 39.3 found |
+| **K7** the rig | some grid setting saves at least 80 percent of the 1024 cost with a picture change at most 0.01, in both launches | 50 | the second level cannot be had that cheaply in what the fly sees |
+| **K8** the gate's cost | at most 600 s on this machine | 50 | |
+
+On SwiftShader K1 and K2 are graded and **K3 to K7 are NOT READ**.
+
+**What a hold would say, and would not.** K4 and K5 together would give the engine a rule: below about a hundred bodies a second level is pointless, and above it each body costs a fixed amount. K7 would name the setting to make the module's default when `coarse` is asked for. **Not said:**
+* popping as a ball crosses the threshold (the flight is six frames);
+* the page's wall clock (43.3 measured it for one setting);
+* another browser, OS or card.
