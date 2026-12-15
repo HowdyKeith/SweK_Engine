@@ -3809,3 +3809,50 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all four 
 * about 1.3 to 1.8 ms with the second level -- all pipelined, one frame in flight, on this card.
 
 **Not said:** a software adapter (pass `hear: false`); the main thread's cost of asking on a busy page; another browser, OS or card.
+
+## 44. STAGE 3e: READING THE BROWSER -- WHERE A FRAME'S COMPLETION WAITS BEFORE THE PAGE HEARS IT, AND WHY ASKING HELPS (registered 2026-12-15, before any of its code exists)
+
+**Why.** 41.3: asking for completion (`onSubmittedWorkDone` while the page waits) makes the 1024-body pipelined frame 0.93 ms faster and closes the card's idle gap. 40.3 put the moving millisecond in the page's wait for completion. Neither said WHERE between the card finishing and the page resuming the time is spent. **The question, read in Chromium's own trace: when nothing asks, what does the completion wait for -- the GPU process polling Dawn, the return crossing to the page's process, or the page resuming -- and what does asking change?**
+
+**What I have seen (said before registering).**
+* Two scratch traces, not committed, of a bare WebGPU page here (SwiftShader): a few copies and maps, traced through the DevTools protocol with the categories `disabled-by-default-gpu.dawn` and `blink.user_timing`.
+* **What they showed, names and counts only:**
+  * `WebGPUDecoderImpl::PerformPollingWork` (the GPU process polling Dawn for finished work), 16 in 5 frames;
+  * `WebGPUImplementation::OnGpuControlReturnData` (the page's process receiving Dawn's returns), 12;
+  * `DawnCommands` and `DawnReturnCommands`, 48 each;
+  * the page's own `performance.mark` calls, as instant events ("I") in the same trace;
+  * three processes.
+* The first scratch trace also printed five map waits of that bare page: 2.40, 0.10, 0.30, 0.10, 0.10 ms. Said here; not a number of this stage's frame.
+* Code read: `tools/ship/webgpuHarness.mjs`'s `runInEngineOrigin` (it owns the browser and the page; nothing traces).
+
+**What is built.**
+* **`tools/ship/webgpuHarness.mjs`'s `runInEngineOrigin` gains `trace` (additive; without it nothing changes):** `{ categories, names, prefix }`. It starts the DevTools protocol's tracing before the page's script and ends it after. It returns `trace: { events, total }`, keeping only the events whose name is in `names` or starts with `prefix`, each as `{ name, ph, ts, dur, pid, tid }`.
+* `brain/flyTraceTiming.mjs` (pure) and `tools/ship/flyTrace.mjs` with its gate.
+  * **Three launches**, each a fresh page holding two `brain/flyEyeFrame.mjs` modules with 1024 bodies: **MF (heard, the default) and MFoff (`hear: false`)**.
+  * 2 rounds, MF then MFoff and reversed. Each block: 2 warm-ups and 10 pipelined steps.
+  * Each step marks itself (`swek:<way>:<i>:submit` before the submit, `swek:<way>:<i>:collected` after the collect).
+  * The whole run is traced with the categories `disabled-by-default-gpu.dawn` and `blink.user_timing`.
+* **Read from the trace, per timed step, on Chromium's own clock:**
+  * **the polling interval**: the gaps between successive `PerformPollingWork` events inside the block;
+  * **the resume**: the step's collected mark minus the last `OnGpuControlReturnData` before it -- how long the page took to resume once its process had the return;
+  * the polls and returns per step.
+
+  Per launch and way: their medians, beside the page's step.
+
+**What I predict, before anything runs.** I expect the GPU process to poll on a timer when nothing asks, and asking to make it poll each time it is asked. The page resumes promptly once the return reaches its process. **Point estimates on the rig: MFoff polling interval 1.0 ms, MF 0.15 ms; resume 0.05 ms both ways; MFoff step 2.6, MF step 1.75.**
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **R1** any device | the trace was captured in every launch; every timed step's two marks are in it; every block holds at least one PerformPollingWork and one OnGpuControlReturnData | 85 | the trace cannot be read this way here |
+| **R2** the rig | unheard, the GPU process polls at least twice as far apart: median polling interval(MFoff) >= 2 x (MF), in every launch | 55 | asking does not change how often the GPU process looks for finished work |
+| **R3** the rig | unheard, the polling interval's median lies between 0.5 and 5 ms in every launch (a timer) | 50 | the unasked polling is not a timer of that order |
+| **R4** the rig | the page resumes promptly: the median resume is at most 0.3 ms, both ways, every launch | 55 | the wait is in the page's own process, after the return has arrived |
+| **R5** the rig | under tracing, 41.3's effect repeats: mean step(MFoff) - step(MF) >= 0.4 ms | 60 | tracing changes the timing it reads |
+| **R6** the gate's cost | at most 600 s on this machine | 50 | |
+
+On SwiftShader R1 is graded and **R2 to R5 are NOT READ**.
+
+**What a hold would say, and would not.** R2 with R3 and R4 would place the late completion in the GPU process's polling: asking does not make the card faster, it makes Chromium look sooner. **Not said:**
+* Dawn's or Chromium's code (the trace names their tasks, it does not show why they are scheduled when they are);
+* whether a trace's own cost bends the timing (R5 asks only whether 41.3's effect survives it);
+* another browser, OS or card.
