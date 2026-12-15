@@ -7,7 +7,20 @@
 // moved-state refusal; then H125's checks failing by name, the verdict's 0.5x edge, NOT RUN on a software adapter, and the
 // command export-free. Nothing here is timed.
 //
-// SABOTAGE LOG: written below once run.
+// SABOTAGE LOG (2026-12-15, in a separate worktree at bba268cb0, never the live tree; each restored with git checkout):
+//   S1 atan2 without the zero-sine guard ......................... 3 red (rows 4, 6, 7)
+//   S2 k_pcommit drops the snapshot refresh ...................... 0 red at first -> 1 red (8b) once 8b was added
+//   S3 k_commit keeps pinned rows in the last gradient ............ 0 red at first -> 1 red (8b: 126 pinned rows nonzero)
+//   S4 no exact pin placement after readback ..................... 1 red (row 6)
+//   S5 no moved-state guard ...................................... 1 red (row 8)
+//   S6 the cancelling stress (jm1 = J - 1) ........................ 3 red (rows 4, 6, 7)
+//   S7 k_commit drops the snapshot refresh ....................... 0 red at first -> 1 red (8b)
+//   S8 k_commit without the log-scale cap ......................... 0 red at first -> 1 red (8b: log scale off by 3.16)
+//   The four misses had one cause: rows 6 and 7 start from rest, where DAT never refreshes and the cap is never reached.
+//   Row 8b (a 3 m/s TWIST under query radius 0.002) reaches both; writing it also found that this gate's bind wrapper
+//   dropped the config argument (fixed: (m, g, o) => R.bind(m, g, o)). At the default radius and 3 m/s the GPU and CPU
+//   steps drift 1.3e-5 m by step 2 -- a 1e-7 m nudge between two CPU runs drifts 8.8e-6 m there, so that is float32
+//   sensitivity of a fast sheet, not a kernel fault, and 8b uses the small radius where 2 steps agree to 1.2e-7 m.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +29,7 @@ import * as X96 from "./headToHead96.mjs";
 import { packModel, packStep, uniformsOf, STEP_WGSL, makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { loadWeights, meshGraph } from "../../physics/learned/nedoNet.mjs";
 import { makeFastForward } from "../../physics/learned/nedoNetFast.mjs";
-import { createState, step, datRadius, maxLogScale } from "../../physics/learned/nedoSolver.mjs";
+import { createState, step, datRadius, maxLogScale, NEDO_SOLVER } from "../../physics/learned/nedoSolver.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -60,7 +73,7 @@ else {
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBuffersPerShaderStage: 8 } });
     const dir = path.join(ENG, "physics/learned/nedo"), manifest = JSON.parse(fs.readFileSync(path.join(dir, "nedo-2026-12-08.manifest.json"), "utf8"));
     const bytes = new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), W = loadWeights(manifest, bytes);
-    const R = makeNedoResident(dev, { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage }), bind = (m, g) => R.bind(m, g);
+    const R = makeNedoResident(dev, { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage }), bind = (m, g, o) => R.bind(m, g, o);
     // a contact state without H101's twenty solves: DRAPE's sheet lowered so its middle sits 1 mm inside the sphere, sliding.
     const drape = X96.sceneOf("DRAPE"), mD = X96.modelOf(drape);
     const x = Float64Array.from(drape.rest, (q, i) => (i % 3 === 1 ? 0.149 - 0.5 * (drape.rest[i - 1] ** 2 + drape.rest[i + 1] ** 2) : q));
@@ -86,6 +99,34 @@ else {
       await sim2.step(c, ctx(c, 0), { iterations: 1 }); c.positions[5] += 1e-3;
       try { await sim2.step(c, ctx(c, 1), { iterations: 1 }); } catch (err) { threw = /moved outside this sim/.test(err.message); }
       ok("8 a state moved behind the sim's back between steps is refused by name (its snapshot and history on the device would be stale)", threw); }
+    // 8b (sabotage pass): rows 6 and 7 start from rest, where DAT never refreshes and the log scale never reaches its
+    // cap, so a k_pcommit or k_commit that dropped the snapshot refresh, a k_commit that kept pinned rows in the last
+    // gradient, and a k_commit without the cap all went 0 red. A fast TWIST under a small query radius exercises all three.
+    { const tw = X96.sceneOf("TWIST"), mT = X96.modelOf(tw), gT = meshGraph(mT.n, mT.edges), fast = makeFastForward(W, mT.n, gT);
+      const cfg = { ...NEDO_SOLVER, queryRadius: 0.002 }, cap = maxLogScale(cfg), sim = bind(mT, gT, { config: cfg });
+      const v0 = Float64Array.from({ length: 3 * mT.n }, (_, i) => (i % 3 === 0 ? 3 : 0));
+      const a = createState(Float64Array.from(tw.rest), v0), b = createState(Float64Array.from(tw.rest), v0);
+      const ctx = (k) => ({ dt: X96.DT, gravity: tw.gravity, planes: null, pinTargets: tw.pinTargets((k + 1) * X96.DT) });
+      let refreshed = false, capped = false;
+      for (let k = 0; k < 2; k++) {
+          const start = Float64Array.from(a.positions);
+          step(a, mT, ctx(k), { iterations: 5, weights: W, graph: gT, config: cfg, forward: (i, p) => fast(i, p) });
+          await sim.step(b, ctx(k), { iterations: 5 });
+          if (a.reference.some((q, i) => q !== start[i])) refreshed = true;
+          if (a.history.logScale.some((q) => q === cap)) capped = true;
+      }
+      await sim.sync(b);
+      let pos = 0, ref = 0, lg = 0, lu = 0, pinRows = 0;
+      for (let i = 0; i < a.positions.length; i++) {
+          pos = Math.max(pos, Math.abs(a.positions[i] - b.positions[i])); ref = Math.max(ref, Math.abs(a.reference[i] - b.reference[i]));
+          lg = Math.max(lg, Math.abs(a.history.lastGradient[i] - b.history.lastGradient[i]) / (1 + Math.abs(a.history.lastGradient[i])));
+          lu = Math.max(lu, Math.abs(a.history.lastUpdate[i] - b.history.lastUpdate[i]));
+          if (mT.pinned[Math.floor(i / 3)] && b.history.lastGradient[i] !== 0) pinRows++;
+      }
+      const ls = a.history.logScale.map((q, k) => Math.abs(q - b.history.logScale[k]));
+      ok("8b a fast TWIST (3 m/s, query radius 0.002) where the CPU step refreshes DAT's snapshot and caps the log scale: positions, snapshot and last move within 1e-6 m, last gradient within 1e-3 relative with every pinned row exactly 0, log scale within 1e-3",
+         refreshed && capped && pos < 1e-6 && ref < 1e-6 && lu < 1e-6 && lg < 1e-3 && pinRows === 0 && ls.every((q) => q < 1e-3),
+         `refreshed ${refreshed}, capped ${capped}; positions ${pos.toExponential(2)}, snapshot ${ref.toExponential(2)}, last move ${lu.toExponential(2)} m; last gradient ${lg.toExponential(2)}, ${pinRows} pinned rows nonzero; log scale ${Math.max(...ls).toExponential(2)}`); }
 }
 
 // ---------- the round's checks and verdict on synthetic results ----------

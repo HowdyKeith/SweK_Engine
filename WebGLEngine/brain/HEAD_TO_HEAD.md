@@ -5585,6 +5585,17 @@ Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The networ
 
 **What it can't say.** The gain on cards other than a GTX 1080, or with self-contact on, which this build leaves out.
 
+### H125 build note (2026-12-15) -- a smoke on SwiftShader, NOT the result
+
+Built: physics/learned/nedoResident.mjs (state, gradient, network and DAT resident; one readback of d per step), tools/ship/headToHead125.mjs, headToHead125Cmd.mjs and the gate (14 rows). The round's checks and verdict are unchanged from the registration above. Two float32 faults surfaced during the build and are fixed in the kernel; the gate pins both:
+
+- **SwiftShader's atan2(-0, 1) returns pi**, not -0. Every exactly flat hinge read as folded by pi from the second iteration (errors ~1.85e-4 m). Guarded: `select(atan2(sine, cosine), 0.0, sine == 0.0 && cosine > 0.0)`.
+- **Stretching stress cancelled in float32.** TWIST stood 2.6e-6 m off the float64 step (over the 1e-6 bound) with the gradient 5e-4 off relative. The host now forms |F_X0|^2 - 1, |F_X1|^2 - 1 and F_X0.F_X1 in float64 per face per step and the GPU builds J - 1 from small terms (jm1 = detm1 / (J + 1)); the gradient went to 7e-11 relative and TWIST to 2.2e-7 m.
+
+Smoke (`--sides 21 --reps 3`, software adapter): gradient within 2.09e-7 (HANG, TWIST perturbed) and 2.06e-6 (DRAPE step 20, 17 vertices in contact) of the largest component; 3 steps at 20 iterations within 7.3e-9 m (HANG), 8.4e-9 m (DRAPE), 3.85e-8 m (TWIST). Checks 1-3 pass; check 4 (timing) is NOT RUN on a software adapter by design, so nothing about speed is known yet. The rig job is `rig-h125` (GPU required, after rig-h119); it needs signing.
+
+Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinned-row masking, the log-scale cap), all because the step rows start from rest. Row 8b, a 3 m/s TWIST under a small query radius, catches all four. Not graded and noted only: at the default radius and 3 m/s the GPU and CPU steps drift 1.3e-5 m by step 2, the same size as a 1e-7 m nudge between two CPU runs (8.8e-6 m), so a fast sheet amplifies float32 rounding there.
+
 ## Round H126 -- a faster CPU NeDO network, bit-identical (registered 2026-12-15, before any build)
 
 **Question.** NeDO's CPU network (`nedoNet.forward`) costs 68 ms per iteration on a 441-vertex sheet on this box, about 99% of a CPU iteration (the energy gradient is 0.6 ms). That sets the lab's CPU speed and the cost of judging a candidate (15–20 minutes on DRAPE). How much faster can the same arithmetic run in JavaScript?
