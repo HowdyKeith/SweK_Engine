@@ -6146,3 +6146,73 @@ Each form's peak is its largest smoothed potential over the run, as Part 121 tim
 **The code, after this is committed and the figure is read:**
 - `brain/lplc2Population.mjs`: the four forms' control and silenced peaks and shares on the committed traces, and the readings. Gated in `brain/lplc2Population-selfcheck.mjs` section 51, sabotage-proved.
 - `tools/ship/takeLplc2Population.mjs --gf --per-cell --loom-share [--write | --read]` writes `brain/lplc2PopulationGfLoomShare.json` once. It is committed unread, then read once.
+
+## Part 139. DIVISIVE PVLP011 OR A SMALLER WEIGHT ON LOOMS, RESULT OF PART 138 (2026-12-15; `brain/lplc2PopulationGfLoomShare.json`, run once, committed unread at `6681647b0`, then read ONCE): **THEY DO NOT PART ON LOOMS (0.189 mV apart at most; the line is 0.3), so reading 2 is NOT READ. BASE's LPLC2 share: IN PART (below the fly's by 1.8 mV at r/v 10 and 20, by 0.71 at 40, within 0.5 only at 80). Every form carries less of the looming peak through LPLC2 than the fly does, and PVLP011's two forms carry the least**
+
+Keith, 2026-12-14, to "Shall I read Figure 2E, then code, gate and run Part 138 once?": "Yes".
+
+**What was seen before the run.**
+- Before the registration (Part 138): the legends of Figures 2, 3 and 4 and one Results paragraph, as Part 138 lists. Figure 2E's points were not looked at.
+- Before the code: Figure 2E itself, while writing the reader. Its values were seen then (the control series above the LPLC2-silenced one, about 3 to 5 mV against about 0.5 to 1 mV). The read numbers were committed (`9dd26ccc8`) before any model code.
+- The gate's section 51 runs the round's code on fixtures only (made-up traces and an LC4 term of my own). While adding its whole-grid row I ran Ache's published model under two fixture weightings (LPLC2 alone, delayed 200 ms; LPLC2 alone, reversed), on zero traces. Neither is the round's model; no model peak of the round was seen before the write.
+- The `--write` printed only the file name. The gate's last row then ran `--read` to check it prints the readings; the gate prints only the row's label, and that output was not looked at. The read below is the one look.
+
+**The fly's numbers** (`tools/ache2019Fig2E.py`, into `brain/ache2019Fig2E.json` at `9dd26ccc8`; the article's sha256 is Part 57's; e_read 0.000031 mV). The Giant Fiber's peak (non-transient) depolarization (mV) at r/v 10, 20, 40 and 80 ms:
+- control (LC11 x Kir, N = 6): 4.04, 4.85, 3.92, 3.25;
+- LPLC2 silenced (LPLC2 x Kir, N = 5): 0.90, 0.96, 0.77, 0.51;
+- LPLC2's share (control less silenced): 3.14, 3.89, 3.15, 2.74. That is 78 to 84 % of the control peak.
+
+**Settled at code time, before the run.** The registration left these open; they are said plainly here.
+- **The figure is vector-drawn and has no markers.** Figure 2 is on PDF page 5, drawn as strokes. The reader finds panel E by its letter, checks the key in panel D (LC11 x Kir black, LPLC2 x Kir blue), fits the y axis on its 7 ticks (labels 0 to 6 mV; residual 0.000029 mV) and the x axis on its 8 log-spaced ticks (labels 10, 20, 40, 80; residual 0.0006 pt). Each series is one stroked line with 4 vertices on the labelled ticks, so Part 57's "each marker's centre" became each vertex.
+  - The SEM bars are used only as a cross-check: each bar's centre sits within 0.000031 mV of its vertex. They are in the file and in no reading.
+  - The reader itself is not gated. Section 51 pins the numbers it wrote, the article's sha256 and the page.
+- **Ache's published model** runs on the same 1 ms grid, from the loom's first frame to its last, with its own linear LC4 term; its silenced run is the same with W_LPLC2 0.
+- **The common r/v are all four** (10, 20, 40 and 80 ms).
+- **The checks before the write** all held: Part 102's grid at Ache's position is Part 97's and Part 121's (sigmoid, s_v, scale, delay, every r/v); the figure is Part 138's read of Part 57's article; Part 121's gain is the budget's on the r/v 40 ms trace; every form's control peak time is Part 121's, the base's Part 97's, and Ache's Part 121's. The read recomputed every peak from the committed traces and checked them.
+
+**The code** (`409690bd7`): `brain/lplc2Population.mjs` (`LOOM138`, `loomShares138`, `commonRvs138` and the readings `readPart138`, `shareError138`, `readNearer138`, `readCarry138`); `tools/ship/takeLplc2Population.mjs --gf --per-cell --loom-share [--write | --read]`. It is gated in `brain/lplc2Population-selfcheck.mjs` section 51: 18 rows, 469 in all. 107 mutants, 107 red. On the first pass 104 were red; the gate gained a row and a guard for the other three before the run (logged in the gate's header).
+
+**THE PEAKS (mV; "silenced" is the same form with W_LPLC2 = 0; share = control less silenced):**
+
+| r/v (ms) | the fly: control / silenced / share | DIV | SUB | BASE | NONE | Ache's model |
+|---|---|---|---|---|---|---|
+| 10 | 4.04 / 0.90 / 3.14 | 1.58 / 0.65 / 0.93 | 1.39 / 0.65 / 0.74 | 2.05 / 0.73 / 1.32 | 1.96 / 0.65 / 1.32 | 3.27 / 2.15 / 1.13 |
+| 20 | 4.85 / 0.96 / 3.89 | 1.81 / 0.64 / 1.16 | 1.72 / 0.64 / 1.07 | 2.66 / 0.60 / 2.06 | 2.62 / 0.64 / 1.97 | 2.86 / 0.92 / 1.94 |
+| 40 | 3.92 / 0.77 / 3.15 | 1.65 / 0.59 / 1.06 | 1.64 / 0.59 / 1.06 | 2.71 / 0.27 / 2.44 | 2.70 / 0.59 / 2.12 | 2.65 / 0.21 / 2.44 |
+| 80 | 3.25 / 0.51 / 2.74 | 1.45 / 0.36 / 1.09 | 1.41 / 0.36 / 1.05 | 2.39 / 0.08 / 2.31 | 2.41 / 0.36 / 2.05 | 2.54 / 0.08 / 2.46 |
+
+Each model cell is control / silenced / share. The control peak times are Part 121's (BASE's Part 97's) and are not repeated here.
+
+**THE READINGS (registered):**
+1. **THEY DO NOT PART ON LOOMS.** DIV's and SUB's shares differ by 0.189 mV at most, at r/v 10 ms (the line is 0.3).
+2. **NOT READ** (reading 1 is not PART). As printed beside it: mean |error| of the share against the fly's, DIV 2.166 mV, SUB 2.248 mV (0.082 apart; the line would have been 0.2).
+3. **IN PART.** BASE's share less the fly's: -1.82, -1.83, -0.71 and -0.43 mV. It is below by more than 0.5 mV at r/v 10, 20 and 40, and within 0.5 mV only at 80, so neither BELOW nor AS THE FLY'S.
+
+**Reported, not read:**
+- **Under reading 3's words:** DIV, SUB and NONE are BELOW THE FLY'S (by 1.65 to 2.73, 1.69 to 2.82 and 0.69 to 1.92 mV). Ache's published model is IN PART (-2.01, -1.95, -0.71, -0.28).
+- **Mean |error| of the share:** BASE 1.195, NONE 1.365, Ache's model 1.238, DIV 2.166, SUB 2.248 mV.
+- **Control peaks less the fly's:** BASE -1.99, -2.19, -1.21, -0.86; DIV -2.46, -3.04, -2.27, -1.80; SUB -2.65, -3.13, -2.27, -1.84; NONE -2.08, -2.23, -1.21, -0.84; Ache's model -0.77, -1.99, -1.26, -0.72 mV. Every model is below the fly's control at every r/v.
+- **Silenced peaks less the fly's:** BASE -0.17, -0.36, -0.50, -0.43; DIV, SUB and NONE (one run) -0.26, -0.32, -0.18, -0.15; Ache's model +1.24, -0.04, -0.56, -0.43 mV.
+
+**What it shows, said plainly.**
+- **The forms could part only where L passes about 2.4; they did not get there.** The budget makes DIV and SUB equal at L 1.700 (r/v 40's peak), and below it DIV is higher by at most 0.197 mV. The registration said both. DIV's share is at or above SUB's at every r/v: 0.19, 0.09, 0.00 and 0.04 mV higher. That is the pattern the budget gives when L stays at or under 1.7 (inferred from the heights; L's peaks at r/v 10, 20 and 80 were not printed). So on these four looms the two forms give peaks within 0.2 mV of each other.
+- **The fly's LPLC2 share is larger than any model's whole looming peak except Ache's at r/v 10.** The fly's share is 2.74 to 3.89 mV; BASE's control peak is 2.05 to 2.71. The model's silenced peaks are near the fly's (BASE 0.17 to 0.50 mV below, DIV, SUB and NONE 0.15 to 0.32 mV below, at every r/v). So nearly all of the model's shortfall against the fly's looming peak sits in LPLC2's part.
+- **PVLP011's forms move the share away from the fly's.** From the printed shares, NONE's less DIV's is about 0.39, 0.81, 1.06 and 0.96 mV; less SUB's, about 0.58, 0.90, 1.06 and 1.00. Each takes that much more off a share that is already short. On Figure 2E, adding Part 121's inhibition in either form makes the fit worse (mean |error| 2.17 and 2.25 against NONE's 1.37). This is reported, not read.
+- **Ache's own published model is also short of the fly's control peak** (by 0.72 to 1.99 mV) and of its share at the fast looms. So at least part of the shortfall is shared with Ache's own model, not this population's alone. No model height in this project has been fitted to Figure 2E, and nothing was refitted for this round.
+- **Ache's model's silenced peak at r/v 10 is 2.15 mV, 1.24 above the fly's.** Its LC4 term is linear in the expansion speed, which is largest on the fastest loom. With von Reyn's saturating LC4 (Part 97's sigmoid, in all four forms) the silenced peaks there are 0.65 mV (DIV, SUB, NONE) and 0.73 (BASE, with V_i1).
+
+**Against the expectations (hand reasoning, written before the run):**
+- **Reading 1, PART (30 %): did not come out.** THEY DO NOT PART was the side given 70 %, and the registration's own bound held: 0.189 against the at-most-0.197 it named.
+- Reading 2: not reached; its expectations were conditional on PART.
+- **Reading 3, IN PART (45 %): came out, but the reasoning behind it was wrong in direction.** The registration expected the fly's silenced response to be largest at r/v 10 (from Figure 3) and the model's share to be ABOVE the fly's at the fast looms. The fly's silenced peak is 0.90 at r/v 10 and 0.96 at 20, about the same. The model's share is BELOW the fly's by 1.8 mV at the fast looms and nearest at the slowest. IN PART came out because r/v 80 lands within 0.5 mV, not because the share crosses the fly's.
+- The reasoning's premise that the model's silenced peak "stays well under 1 mV" held for all four forms (0.08 to 0.73 mV), not for Ache's published model at r/v 10 (2.15).
+- **The model's silenced peaks below the fly's at every common r/v (70 %): came out** for all four of Part 121's forms (BASE by 0.17 to 0.50 mV, the others by 0.15 to 0.32). It did not for Ache's published model (above by 1.24 at r/v 10), which the expectation did not name.
+
+**What it does not say.**
+- Which of DIV and SUB is right, or whether PVLP011 acts divisively. On these looms the two differ by less than 0.2 mV and reading 2 was not read.
+- That PVLP011 is not there. The share fits worse with either form than with NONE, but Ache's own model is short of the fly's heights too, so a fit to Figure 2E's amplitudes would have to come first.
+- Anything about the tonic hyperpolarization after the loom (Figure 2F), LC17, the left side or the grid. Nothing in the default model changes.
+
+**What could follow (nothing registered).**
+- **Why the model's LPLC2 share is short of the fly's.** The population's L, scale and W_LPLC2 were set on peak TIMES (Parts 97 and 121), never on Figure 2E's heights. Whether a scale fitted to one r/v's share holds at the other three would be a registered fit with a held-out r/v.
+- **A stimulus where L passes 2.4** would let DIV and SUB part (Part 122's backlog named two looms at once, or a loom after a long dim). Each would need the fly's numbers to compare with.
