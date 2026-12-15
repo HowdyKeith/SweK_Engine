@@ -10,5 +10,6 @@
  "created": "2026-12-15T01:11:06Z",
  "commit": "4ff86d1e787bf189069ea24b2ec79f65909e788e",
  "by": "vm",
- "note": "3f, section 43: brain/flyEyeFrame.mjs, the fly-eye frame with hearing on by default, four modules a launch; forecasts E3-E5 are the rig's"
+ "note": "3f, section 43: brain/flyEyeFrame.mjs, the fly-eye frame with hearing on by default, four modules a launch; forecasts E3-E5 are the rig's",
+ "sig": "408aa277fd7bb42c4cb3995a50b5d40c55060bfc25a63d59fd16f5b5755700f1"
 }
