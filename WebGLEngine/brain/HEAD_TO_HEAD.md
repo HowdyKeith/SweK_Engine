@@ -5685,6 +5685,23 @@ Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinn
 
 **If DRAPE passes,** the cloth proposer can go back to one yardstick (the full energy) for every sheet with that gradient. **If not,** only retraining (H100/H114) can change what NeDO converges to, and the proposer keeps judging DRAPE on NeDO's own answer.
 
+## Round H128, RESULT (run 2026-12-15) -- weighed: DRAPE ACCEPTED AT 10 on the full energy with the exact gradient
+
+**Verdict: DRAPE ON THE FULL ENERGY WITH THE EXACT GRADIENT: ACCEPTED AT 10.** All four checks passed: every arm ran 300 steps finite with its pins held; H101's reference, H97's weights and H102's key throughout; the NeDO-20 control reproduced H121's DRAPE-20 gaps bit for bit at all 300 steps; and before contact the two gradients gave identical gaps (they first part at step 11, where the sheet first touches the sphere).
+
+| Arm (DRAPE, full energy) | Median gap | Largest | First step over 0.1 | Steps over 0.01 | Key |
+|---|---|---|---|---|---|
+| NeDO-exact, 5 iterations | 1.65e-2 | 0.139 | 12 | 182 | refused |
+| NeDO-exact, 10 | 4.53e-4 | 0.0119 | none | 2 | **accepted** |
+| NeDO-exact, 20 | 1.63e-6 | 0.00201 | none | 0 | **accepted** |
+| NeDO's own gradient, 20 (control) | 1.66e-2 | 0.543 | 80 | 192 | refused |
+
+**What it means.** The network, trained on the lagged-friction gradient, still minimises the full energy when it is handed the true gradient: at 20 iterations the largest gap falls 270-fold (0.543 to 0.00201) and the steps where the sheet settles onto the sphere (76-90), where every own-gradient count failed in H104, H121 and H123/H124, stay under 6e-5. So DRAPE's failure was the gradient NeDO was fed, not what NeDO learned, and no retraining is needed to pass it. The cost is the same per iteration (one gradient evaluation either way; the run's four arms took 132-260 s each).
+
+**Predictions:** F1 (NONE, 60%) missed -- it passes at 10 and 20. F2 (NeDO-exact-20's largest below 0.543, 55%) hit. F3 (non-finite or gaps past 1, 25%) did not happen, a miss. F4 (checks 3 and 4 pass, 85%) hit.
+
+**Not covered.** One sheet (DRAPE) and the released weights; HANG and TWIST have no contact, so the two gradients are the same vector there and their results stand unchanged. Whether the lab's cloth proposer should switch to the exact gradient (one yardstick, the full energy, for every sheet) is a decision left to the owner; nothing has been switched.
+
 ## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
 
 **Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?
