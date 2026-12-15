@@ -5,7 +5,16 @@
 // nedoNetFast on sheets with an odd vertex count (the one-row path) and an even one; three solver steps bit-identical;
 // the checks failing by name on synthetic results; the verdict's 1.5x edge; NOT RUN never weighed; the command.
 //
-// SABOTAGE LOG: written below once run.
+// SABOTAGE LOG (2026-12-15, in a separate worktree at c1d0185f8, never the live tree):
+//   U1 the inner product as p*w + acc instead of acc + p*w -> 0 red, and harmless: IEEE addition is commutative, so
+//      the two give the same bits (H126's S1, the same finding).
+//   U2 the accumulators starting at the bias instead of 0 -> rows 2, 3, 4 red by name.
+//   U3 an odd last row never run (no l1 call) -> rows 2, 3, 4 red by name.
+//   U4 the second row multiplied by the first row's input -> rows 2, 3, 4 red by name.
+//   U5 the weights copied untransposed -> rows 2, 3, 4 red by name.
+//   U6 the verdict's edge as > 1.5 instead of >= -> row 6 red by name.
+//   U7 check 3 not reading the load when timing began -> row 5 red by name.
+//   U8 check 2 not asking for 300 steps -> row 5 red by name.
 import fs from "node:fs";
 import * as H from "./headToHead129.mjs";
 import * as X96 from "./headToHead96.mjs";

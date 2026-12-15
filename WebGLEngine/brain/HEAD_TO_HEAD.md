@@ -5719,3 +5719,21 @@ Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinn
 **Predictions.** S1 (85%): checks 1 and 2 pass. S2 (55%): FASTER (at least 1.5x). S3 (25%): at least 2x. S4 (60%): the speed-up is larger at 81 x 81 than at 21 x 21.
 
 **If weighed and FASTER,** the lab's CPU path and the cloth proposer switch to it (outputs are bit-identical, so every earlier result stands); where WebAssembly SIMD is missing they keep nedoNetFast.
+
+## Round H129, RESULT (run 2026-12-15) -- FASTER, weighed: 1.75x over nedoNetFast at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 1.75x (27.6 -> 15.8 ms per call).** All four checks passed: the SIMD network is bit-identical to `nedoNet.forward` on H97's three network fixtures and on DRAPE's contact case; HANG, DRAPE and TWIST ran 300 steps at 10 iterations through nedoSolver bit-identical to the plain network; the command waited 70 s for the one-minute load to fall below 1.0 (0.94 when timing began; every reading before a timed call at most 0.96, the line being 2.0 on this 4-core box); every size has 20 interleaved calls of each after 3 warm-ups.
+
+| Sheet | nedoNetFast | SIMD | Speed-up |
+|---|---|---|---|
+| 21 x 21 (441) | 27.6 ms | 15.8 ms | 1.75x |
+| 41 x 41 (1,681) | 108.2 ms | 59.5 ms | 1.82x |
+| 81 x 81 (6,561) | 428.2 ms | 236.0 ms | 1.81x |
+
+Against the original `nedoNet.forward` (71.9 ms at 21 x 21 in H127) that is about 4.5x in all. The module is generated at load time by a byte encoder in `nedoNetSimd.mjs` (nothing binary in the tree), and only the dense layers run in it; what is left in JavaScript -- the GELU's erf over the 384-wide layer, LayerNorm and the graph mean -- is now the larger share of a call, which is why the gain stops near 1.8x.
+
+**Predictions:** S1 (checks 1 and 2 pass, 85%) hit. S2 (FASTER, at least 1.5x, 55%) hit. S3 (at least 2x, 25%) missed. S4 (larger at 81 x 81 than at 21 x 21, 60%) hit, 1.81x against 1.75x.
+
+**Switch-over done (the registration's clause).** `nedoNetSimd.makeBestForward` returns the SIMD network where the engine validates WebAssembly SIMD and nedoNetFast otherwise; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoArm`) use it. The outputs are bit-identical, so every digest and result in H102-H128 stands: the proposer (with its bit-for-bit row against H124), lab-scene, fold, H98, H118 and H126-H129 gates all pass with it. The proposer's per-iteration cost constant moves from 35 to 18 ms (the score ranks by iteration count either way).
+
+**Gate:** `tools/ship/headToHead129-selfcheck.mjs`, 7 rows; 8 sabotages, 7 caught by name, the eighth (swapping an addition's operands) harmless.

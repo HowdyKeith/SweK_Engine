@@ -14,7 +14,7 @@
 // simdAvailable() says whether this engine validates the module; callers keep nedoNetFast where it does not.
 // ---------------------------------------------------------------------------------------------------------------
 import { NEDO_WIDTH, MIN_LOG_SCALE, F64_TINY, erf, freeRms } from "./nedoNet.mjs";
-import { linearInto } from "./nedoNetFast.mjs";
+import { linearInto, makeFastForward } from "./nedoNetFast.mjs";
 
 const silu = (v) => v / (1 + Math.exp(-v));
 const gelu = (v) => 0.5 * v * (1 + erf(v * Math.SQRT1_2));
@@ -112,6 +112,10 @@ function layerNormInto(y, x, R, C, w, b) {
     }
     return y;
 }
+
+// H129's switch-over: the SIMD network where this engine has WebAssembly SIMD, nedoNetFast otherwise. The two are
+// bit-identical (H129 checks 1-2), so a caller's results do not depend on which one it got.
+export function makeBestForward(W, n, graph) { return simdAvailable() ? makeSimdForward(W, n, graph) : makeFastForward(W, n, graph); }
 
 // A forward pass for one mesh, as nedoNetFast.makeFastForward. Throws where simdAvailable() is false.
 export function makeSimdForward(W, n, graph) {
