@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-9c4ca6c7-tq3qvu",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T19:45:30Z",
+ "commit": "9c4ca6c792711c1596b756b97f496f1ea4ebddf6",
+ "by": "vm",
+ "shipVersion": "v4948",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4948: fresh-clone verify + afterVerdict before publish"
+}
