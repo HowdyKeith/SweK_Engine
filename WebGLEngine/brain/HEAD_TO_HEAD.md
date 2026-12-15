@@ -5664,3 +5664,41 @@ Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinn
 **Predictions:** R1 (FASTER) hit; R2 (every size within 10% of H126) hit, the largest move 2.2%; R3 (check 2 passes) hit. With H126's checks 1-2 this also grades H126's Q1 (at least 2x) as a hit, Q2 (at least 5x) as a miss and Q3 (81 x 81 within 25% of 21 x 21) as a hit.
 
 **Switch-over done (H126's clause).** `nedoSolver.step` takes an optional `forward`; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoClothProposer.mjs` `nedoArm`) hand in `nedoNetFast`'s. Because the outputs are bit-identical, every digest and result in H102-H124 stands; the proposer gate's bit-for-bit row against H124 and the lab-scene, fold, H98, H118 and H126 gates all pass with it. The proposer's per-iteration cost constant moves from 80 to 35 ms (the score ranks the same way; only its value changes). What is still unmeasured: a full lab CPU step on this box end to end, and any browser's timing (these are Node's).
+
+## Round H128 -- NeDO fed the exact friction gradient on DRAPE (registered 2026-12-15, before any build)
+
+**Question.** H124 showed NeDO converges to the point its own gradient defines, and that DRAPE fails on the full energy because that gradient holds friction's load fixed (`evaluate(..., { gradient: "nedo" })`). If the network is handed the exact gradient instead (`gradient: "exact"`, which adds the load's derivative), does DRAPE pass H102's key against the full energy? No retraining: the released H97 weights, unchanged.
+
+**What changes.** `nedoSolver.step` gets an optional `gradient` option (default `"nedo"`, so every existing caller is bit-identical); `nedoClothProposer.nedoArm` passes it through. The H128 arms use `"exact"`.
+
+**What runs.** H104's adjudication (`adjudicateOn`, 300 steps, H101's reference, the full-energy yardstick, H102's key: median gap <= 0.01 and largest <= 0.1) on DRAPE with NeDO-exact at 5, 10 and 20 iterations, and NeDO with its own gradient at 20 as a control.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. Every arm ran its 300 steps finite with its pins held.
+2. The reference is H101's, recorded on the run and every adjudication; the weights are H97's file; H102's key is unchanged.
+3. Control: NeDO-20 with its own gradient reproduces H121's recorded DRAPE-20 gaps bit for bit (H121 reproduced H104 the same way).
+4. Before contact the two gradients are the same vector: NeDO-exact-20's gaps on steps 0-9 equal the control's bit for bit (the earlier probe found the first contact at step 11 on the reference's trajectory).
+
+**Verdict.** A: the smallest count NeDO-exact passes DRAPE at, or NONE. B: NeDO-exact's largest gap at 5 / 10 / 20 against NeDO's own at 20 (0.543).
+
+**Predictions.** F1 (60%): NONE -- the network was trained on the lagged gradient and has learned that model, so feeding it the exact one does not make it minimise the full energy. F2 (55%): NeDO-exact-20's largest gap is below 0.543 all the same. F3 (25%): NeDO-exact-20 goes non-finite or its gaps grow past 1 (the network sees inputs off its training distribution). F4 (85%): checks 3 and 4 pass.
+
+**If DRAPE passes,** the cloth proposer can go back to one yardstick (the full energy) for every sheet with that gradient. **If not,** only retraining (H100/H114) can change what NeDO converges to, and the proposer keeps judging DRAPE on NeDO's own answer.
+
+## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?
+
+**What is built.** `physics/learned/nedoNetSimd.mjs`, the same API as `nedoNetFast.makeFastForward`. The dense layers run in a WebAssembly module generated at load time by a small byte encoder in the same file (no toolchain, nothing binary committed), two outputs per f64x2 lane, weights transposed once per mesh. Each output still starts at 0, adds x[i] * w[i] for i in order, then the bias, with a separate multiply and add (no fused multiply-add: plain SIMD has none), so it rounds exactly as nedoNet's linear(). Activations, LayerNorm, the graph mean and the heads stay in JavaScript on views into the module's memory.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. H126's check 1 with the SIMD network in place of nedoNetFast: bit-identical to `nedoNet.forward` on H126's fixtures and its contact case.
+2. H126's check 2 the same way: 300-step trajectories on HANG, DRAPE and TWIST bit-identical to the plain network's.
+3. H127's quiet-box rule: wait for the one-minute load below 1.0, then every load reading before a timed call below half the core count.
+4. The timing covers 21, 41 and 81 a side with 20 interleaved calls of each network (nedoNetFast and SIMD) after 3 warm-ups, medians compared.
+
+**Verdict.** FASTER if nedoNetFast / SIMD at 21 x 21 is at least 1.5x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** S1 (85%): checks 1 and 2 pass. S2 (55%): FASTER (at least 1.5x). S3 (25%): at least 2x. S4 (60%): the speed-up is larger at 81 x 81 than at 21 x 21.
+
+**If weighed and FASTER,** the lab's CPU path and the cloth proposer switch to it (outputs are bit-identical, so every earlier result stands); where WebAssembly SIMD is missing they keep nedoNetFast.
