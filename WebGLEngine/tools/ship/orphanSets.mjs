@@ -802,6 +802,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/flyDepth.mjs",   // 3d, section 42, the same class
         "tools/ship/flyEyeFrame.mjs",   // 3f, section 43, the same class
         "tools/ship/flyTrace.mjs",   // 3e, section 44, the same class
+        "tools/ship/flySweep.mjs",   // 3g, section 45, the same class
         // 2026-11-22 -- COMMANDS, ADMITTED WITH THEIR REASON: the fly-wired line's registered studies and trainers (tools/ship/take*.mjs, train*.mjs) and three tools
         // (splatPack, denoiseLayers, bakeDendritePlaces). Each is a COMMAND a person runs by path (its header gives the line), imported only by its own gate, and
         // named in prose by the page's notes and the rig sheets -- the four-command class the v4673 reckoning below already names, fifty-eight more of it.
