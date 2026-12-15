@@ -1051,8 +1051,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-14 (3a, register 39): +1 gate, tools/ship/flyCard-selfcheck.mjs, the same shape: 2958/2927/2875/2761 -> 2959/2928/2876/2762. Read off the census.
     // 2026-12-14 (3b, register 40): +1 gate, tools/ship/flySched-selfcheck.mjs, the same shape: 2959/2928/2876/2762 -> 2960/2929/2877/2763. Read off the census.
     // 2026-12-14 (3c, register 41): +1 gate, tools/ship/flyHearLoop-selfcheck.mjs, the same shape: 2960/2929/2877/2763 -> 2961/2930/2878/2764. Read off the census.
-    gates: 2961, usesOk: 2930, definesOk: 2878, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2764, condFirst: 100, unknownSignature: 66,
+    // 2026-12-14 (3d, register 42): +1 gate, tools/ship/flyDepth-selfcheck.mjs, the same shape: 2961/2930/2878/2764 -> 2962/2931/2879/2765. Read off the census.
+    gates: 2962, usesOk: 2931, definesOk: 2879, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2765, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
