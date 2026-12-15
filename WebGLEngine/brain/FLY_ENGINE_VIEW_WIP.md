@@ -3978,3 +3978,53 @@ On SwiftShader K1 and K2 are graded and **K3 to K7 are NOT READ**.
 * popping as a ball crosses the threshold (the flight is six frames);
 * the page's wall clock (43.3 measured it for one setting);
 * another browser, OS or card.
+
+### 45.1 RESULT on SwiftShader, the read (2026-12-15: the code and the gate at `2cf4cf51`, the sweep's fix at `001b85dba`, 33 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `2cf4cf51`, read 30 of 30, and its `----` lines were not read.)
+
+**What I saw before the read, and it was more than counts.** One small run (size 32, two launches, times masked). The report printed each grid setting's saving as a whole percentage (61 to 97 percent at size 32) and **K2's verdict: MISSED at size 32.** K2 is graded on any device, so that was a reading of a registered forecast, at an unregistered size, before the read. Declared in the gate's header; nothing registered was changed after it.
+
+**Before the blind run, my mistakes in the gate and the module:**
+* K6 and K7 threw on a launch missing a setting (now a disagreement, not a crash);
+* an inline `//` comment swallowed the rest of its line;
+* the report row expected the fixture's knee at 128 where its cost there is 0.088.
+
+The adapter: google swiftshader (SOFTWARE). Two launches, all 20 settings, every stamped frame read.
+
+**The ladder** (render span over one body, ms; launch 1 / launch 2):
+
+| bodies | 64 | 128 | 256 | 384 | 512 | 768 | 1024 |
+|---|---|---|---|---|---|---|---|
+| cost | 44.9 / 43.2 | 90.0 / 98.3 | 191.6 / 196.1 | 282.8 / 280.1 | 367.7 / 379.9 | 551.5 / 551.7 | 712.5 / 736.7 |
+
+* Knee 64 in both launches.
+* Above 256: 0.68 and 0.70 ms a body, r squared 0.9994 and 0.9997.
+
+**The grid** (launch 1; launch 2 alike: share of the 1024 cost saved, picture change):
+
+| | 0.02 | 0.03 | 0.05 | 0.08 |
+|---|---|---|---|---|
+| subdiv 1 | 70%, 0.012 | 85%, 0.012 | 92%, 0.020 | 96%, 0.027 |
+| subdiv 2 | 68%, 0.005 | 80%, 0.008 | 86%, 0.011 | 89%, 0.013 |
+| subdiv 3 | 47%, 0.004 | 57%, 0.004 | 64%, 0.005 | 67%, 0.006 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **K1** | both launches ran every setting, every stamped frame read | 85 | 20 settings, no null, both | **HELD** |
+| **K2** | the picture change falls with a finer coarse level at every threshold | 75 | at every threshold, both launches | **HELD** (at 256; it missed at 32 in the smoke run) |
+| K3-K7 | the rig's | | NOT READ (software) | |
+| **K8** | the gate <= 600 s | 50 | 268.6 s | **HELD** |
+
+**What it says, on software only.**
+* The picture side of the grid is the device's arithmetic and holds anywhere: **a finer coarse mesh and a lower threshold both keep the picture truer.** That trade is what K7 asks about on the card.
+* At 256 pixels **subdiv 2 at 0.03 changes the picture by 0.008**. The second level's current setting, subdiv 2 at 0.05, changes it by 0.011.
+* On the CPU rasterizer every body costs about 0.7 ms from the first, with no knee to speak of: the software pays for triangles, not for the frame.
+
+### 45.2 THE SWEEP
+
+17 one-spot mutants (flySweepTiming W1-W15, flySweep X1-X2), each gate run stopped where section 5 begins. **13 red by name, and four green: a finding, fixed and re-run red.** Each was a fixture too symmetric:
+* W3 (the picture change read as the smallest: the fake's words were alike in every frame);
+* W7 (the knee read with `>`: no cost of exactly 0.1; the double 0.1 is reachable as 0.1 - 0);
+* W12 (K3 reading only the first launch);
+* W15 (K7 reading only the first: the failing launch was the first).
+
+Four rows now break them. The records were read off their gates and committed with the code: assertionShape 2965, runtimeGap 7270 files, cliArgs NEWER and orphanSets admit flySweep.
