@@ -5606,3 +5606,36 @@ Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The networ
 - Q3 (60%): the speed-up at 81×81 is within 25% of the one at 21×21.
 
 **If it passes,** the lab's CPU path and the cloth proposer switch to the new network. Because the results are bit-identical, H102–H124's numbers stand unchanged.
+
+## Round H126, RESULT (run 2026-12-15) -- NOT WEIGHED (check 3); the network is bit-identical and about 2.3x faster
+
+**Verdict: NOT WEIGHED, check 3 failed.** Checks 1 and 2 passed: every output was bit-identical to `forward`'s on H97's three network fixtures and on DRAPE's step-20 contact state, and 300-step NeDO-10 runs on HANG, DRAPE and TWIST gave bit-identical positions at every step with the new network and the old.
+
+| Sheet | Old `forward` | New | Speed-up | Largest one-minute load seen |
+|---|---|---|---|---|
+| 21 x 21 (441) | 74.2 ms | 32.9 ms | 2.25x | 1.87 |
+| 41 x 41 (1,681) | 263.9 ms | 110.2 ms | 2.39x | 2.06 |
+| 81 x 81 (6,561) | 1,029.3 ms | 446.8 ms | 2.30x | 1.97 |
+
+**Why check 3 failed: my command, not another process.** Check 3 requires the one-minute load average to stay below half the core count (2.0 on this 4-core box) before every timed call. The command ran the three 300-step trajectories as parallel children (load about 3), waited only 30 s, then timed. A one-minute average takes several minutes to fall from 3, and the timing loop itself adds about 1. At 41 x 41 it read 2.06. Nothing else was running (checked with `ps` straight after). The numbers above are reported, not weighed.
+
+**Predictions (on the unweighed numbers, for the record):** Q1 (at least 2x at 21 x 21) would hit at 2.25x; Q2 (at least 5x) missed; Q3 (81 x 81 within 25% of 21 x 21) would hit (2.30 against 2.25).
+
+**What this does not change.** Because the outputs are bit-identical, nothing graded in H102-H124 moves either way. H126's switch-over clause ("if it passes, the lab's CPU path and the cloth proposer switch to the new network") does not fire on a NOT WEIGHED result; the switch waits for H127.
+
+## Round H127 -- H126's timing on a quiet box (registered 2026-12-15, after H126's numbers were seen)
+
+**Why.** H126 was NOT WEIGHED only because its command timed the networks 30 s after three parallel runs, before the load average had fallen. **This is a re-measurement of numbers already seen** (2.25x at 21 x 21), registered after the fact, and it says so.
+
+**What runs.** H126's own timing function (`headToHead126.mjs` `timing`, unchanged), alone, after the command waits for the one-minute load average to fall below 1.0 (polled every 10 s, giving up after 15 minutes with NOT RUN). Nothing else runs in the process before it.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The network files are the ones H126 graded: git blob `86e467850cfb2cfaa89a887d71cac78372518791` for `physics/learned/nedoNetFast.mjs` and `3d6c3aa224dafaad86a9f56a05183629aa43030a` for `physics/learned/nedoNet.mjs`, so H126's checks 1 and 2 (bit-identity on fixtures and 300-step runs) carry over.
+2. H126's check 3 unchanged: every load reading taken before a timed call is below half the core count.
+3. The timing covers 21, 41 and 81 with 20 calls of each network after 3 warm-ups.
+
+**Verdict.** As H126's: FASTER if the speed-up at 21 x 21 is at least 2x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** R1 (75%): FASTER. R2 (70%): every size's speed-up lands within 10% of H126's unweighed reading. R3 (85%): check 2 passes.
+
+**If it is weighed and FASTER,** H126's switch-over goes ahead: the lab's CPU path and the cloth proposer use the new network.
