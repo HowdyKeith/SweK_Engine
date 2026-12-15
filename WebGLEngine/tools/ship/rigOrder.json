@@ -101,6 +101,16 @@
    "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
   },
   {
+   "round": "125",
+   "priority": 7,
+   "hours": 0.75,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO's whole step on the GPU with one readback per step (physics/learned/nedoResident.mjs) against H119's per-iteration path and JavaScript at 21, 41 and 81 a side, 10 and 20 iterations",
+   "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
