@@ -9,6 +9,10 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 1 --frames 2
 // --launches 2 with every time masked: the module's words equalled the hand-built A1 frame's in every frame (E1), the heard modules asked and M1off did not; E2 read MISSED there because two launches are not four.
+//
+// SABOTAGE LOG (2026-12-15, before the registered read). 20 one-spot mutants (flyEyeFrame F1-F13, flyEyeFrameTiming T1-T6, the command X1), each gate run stopped where section 6 begins: 19 red by name -- F1 2,
+// F2 3, F3 2, F4 2, F5 2, F6 2, F7 2, F8 1, F9 2, F10 1, F11 1, F12 1, F13 1, T1 1, T2 1, T3 1, T4 1, T5 1, X1 2 -- and ONE GREEN, a finding, fixed and re-run: T6 (E1 reading only the 1-body words). Every E1
+// row broke M1's list and none MF's; a row with one 1024-body frame differing now does. Re-run: red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -132,6 +136,8 @@ const row = (r, id) => ET.forecastRows(r).find((x) => x.id === id);
     ok("five rows E1 to E5, all held at the point estimates; on software (or no flag) E3 to E5 NOT READ, E1 and E2 graded", eq(ET.forecastRows(mkR()).map((x) => x.id), ["E1", "E2", "E3", "E4", "E5"]) && ET.forecastRows(mkR()).every((x) => x.held === true) && [true, undefined].every((sw) => ET.forecastRows(mkR(undefined, { software: sw })).filter((x) => x.held === null).map((x) => x.id).join() === "E3,E4,E5"));
     const one = (o) => mkR([LN([1.25, 1.125, 1.75, 1.125]), LN([1.25, 1.125, 1.75, 1.125], o), LN([1.25, 1.125, 1.75, 1.125]), LN([1.25, 1.125, 1.75, 1.125])]);
     ok("E1: one frame of one launch differing misses; a launch not compared misses; no frames misses", row(one({ same: { M1: [true, false, true, true, true, true], MF: Array(6).fill(true) } }), "E1").held === false && row(one({ same: null }), "E1").held === false && row(one({ same: { M1: [], MF: [true] } }), "E1").held === false);
+    // ADDED AFTER THE SWEEP (T6, E1 reading only the 1-body words, was green: every E1 row above broke M1's list, never MF's). One 1024-body frame differing, the 1-body words all the same.
+    ok("E1: one 1024-body frame differing misses, with every 1-body frame the same", row(one({ same: { M1: Array(6).fill(true), MF: [true, true, true, false, true, true] } }), "E1").held === false);
     ok("E2: three launches miss; a heard block that asked 0 misses; M1off asking misses; a way at 1 call and 3 buffers misses", row(mkR(mkR().launches.slice(0, 3)), "E2").held === false && row(one({ asked: { M1: [300, 0], M1off: [0, 0], MF: [600, 610], MF2: [400, 410] } }), "E2").held === false &&
         row(one({ asked: { M1: [300, 310], M1off: [0, 2], MF: [600, 610], MF2: [400, 410] } }), "E2").held === false && row(one({ counted: { ...LN([1, 1, 1, 1]).counted, MF2: { calls: 1, cbs: 3 } } }), "E2").held === false);
     ok("E3 ON its edge: MF at exactly 2.0 in every launch holds; one launch a double above misses", row(mkR([0, 1, 2, 3].map(() => LN([1.25, 1.125, 2.0, 1.125]))), "E3").held === true && row(mkR([0, 1, 2, 3].map((i) => LN([1.25, 1.125, i === 2 ? nextUp(2.0) : 2.0, 1.125]))), "E3").held === false);
