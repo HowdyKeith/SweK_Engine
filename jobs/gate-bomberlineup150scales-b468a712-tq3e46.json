@@ -11,5 +11,6 @@
  "commit": "b468a71288fdf75386b56b70aa9ac59a825b9194",
  "by": "vm",
  "timeoutS": 600,
- "note": "v4947 rig verify: this gate was red on win32 and green on linux; run alone so the seed-11 row's full detail (the flown values) is in the log"
+ "note": "v4947 rig verify: this gate was red on win32 and green on linux; run alone so the seed-11 row's full detail (the flown values) is in the log",
+ "sig": "3bd940ef692150c4d8ea47ffea6a3a2fe06e65ad844f14b2c17f6aea3c229572"
 }
