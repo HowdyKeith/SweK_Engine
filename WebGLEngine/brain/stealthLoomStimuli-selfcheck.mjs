@@ -1,6 +1,6 @@
 // WebGLEngine/brain/stealthLoomStimuli-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/stealthLoomStimuli-selfcheck.mjs      (about 2 s)
+// Run: node brain/stealthLoomStimuli-selfcheck.mjs      (about 2 s on the machine of the early rounds; about 60 s on the container of Round 94)
 //
 // THE GATE OF brain/stealthLoomStimuli.mjs: the cuttlefish's predator cues (a dark ellipse, with static or downward-moving stripes) as a LOOMING frame sequence on a collision course.
 //   1 THE LOOM       the horizontal extent runs from startPx to endPx (6 to 105), the angle is theta = 2 atan(r/v / |t|) at each frame's time, the frames are `step` apart, the height is the width over the 74:53 aspect ratio, sidePx is w tan(theta/2) / tan(fov/2);
@@ -9,6 +9,7 @@
 //   4 THE REST       receding reverses the sequence (and its times), bad options are refused, frameChange measures consecutive-frame change, and the module is pure.
 // SABOTAGE: 37 mutants of the module (aspect, fov, sign of t, contrast, cap, stripe phase and direction, static drift, edge width, loop step, receding, frameChange loop and abs): all red after closing four survivors (the cap with ib 0.8, static drift over 10 frames, edge width bound, frameChange first pair); 2 mutation strings did not match and were not counted.
 // SABOTAGE of the Round 47 stripeBlur (12 mutants): 11 red; ONE EQUIVALENT, argued: dropping Math.min(1, ov / stripeBlur), since the overlap of a box of width b with the dark intervals never exceeds b.
+// SABOTAGE of the Round 94 stripeAxis (7 mutants, run in scratch copies): axis ignored, x scaled by the vertical extent, x sign flipped, cycles doubled for x, default changed to x, validation removed, moving phase ignored on x: all 7 red (2 to 8 failing rows each). Section 5 reproduces every earlier round's frames (axis y default identical).
 // NOT CHECKED, said plainly: that the stimulus resembles a hunting cuttlefish (it is a stand-in, see the header).
 "use strict";
 import fs from "node:fs";
@@ -89,6 +90,27 @@ console.log("\n4. THE REST");
     ok("frameChange: 0 for a still pair, positive and at most 1 for a looming sequence", still.meanDelta === 0 && still.maxDelta === 0 && fc.meanDelta > 0 && fc.maxDelta <= 1 && fc.maxDelta > 0.3 && L.frameChange([]).meanDelta === 0);
     const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "stealthLoomStimuli.mjs"), "utf8").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
     ok("!! pure: no Math.random, no clock, no DOM, no file or network, no import", !/Math\.random|Date\.now|performance\.now|document\.|window\.|fetch\(|node:|readFileSync|^import\s/m.test(src));
+}
+
+console.log("\n5. SIDEWAYS STRIPES (Round 94: stripeAxis \"x\")");
+{
+    const A = (o) => L.loomingEllipse({ rv: 0.05, ...o }), eq = (a, b) => a.frames.length === b.frames.length && a.frames.every((f, k) => f.data.every((v, i) => v === b.frames[k].data[i]));
+    ok("!! stripeAxis \"y\" is the default: frames identical to those without the option, for static and moving stripes (every earlier round reproduces)", eq(A({ stripes: "moving" }), A({ stripes: "moving", stripeAxis: "y" })) && eq(A({ stripes: "static" }), A({ stripes: "static", stripeAxis: "y" })));
+    const sx = A({ stripes: "static", stripeAxis: "x" }), fl = sx.frames.at(-1), w = 200, h = 150, X = 99.5, Y = 74.5, aH = sx.width.at(-1) / 2;
+    let dep = 0, n = 0; for (let x = Math.round(X - 0.6 * aH); x <= Math.round(X + 0.6 * aH); x++) for (const dy of [-12, -6, 6, 12]) { dep = Math.max(dep, Math.abs(fl.data[Math.round(Y + dy) * w + x] - fl.data[Math.round(Y) * w + x])); n++; }
+    ok("!! SIDEWAYS bars depend on x only: inside the ellipse's central 60 percent of its width the luminance at five different heights agrees to 1e-6", dep < 1e-6 && n > 100, "max difference " + dep.toExponential(2));
+    const runsX = (f, y) => { const r = []; let prev = false; for (let x = 0; x < w; x++) { const d = f.data[y * w + x] < 0.25; if (d && !prev) r.push(x); prev = d; } return r; };
+    const rX = runsX(fl, 75);
+    ok("!! 3 dark bars across the width (period one third of the ellipse's width) and 1/6 of a cycle dark, and the same row of the default (axis y) stripes has at most one dark run", rX.length === 3 && near(rX[1] - rX[0], 2 * aH / 3, 2) && runsX(A({ stripes: "static" }).frames.at(-1), 75).length <= 1);
+    const mv = (hz) => A({ stripes: "moving", stripeAxis: "x", stripeHz: hz }), ka = sx.frames.length - 6, kb = ka + 2, P = 1 / 3, circ = (d) => ((((d + P / 2) % P) + P) % P) - P / 2;
+    const norm = (S, k) => runsX(S.frames[k], 75).map((x) => (x - (X - S.width[k] / 2)) / S.width[k]);
+    const SM = { 4: mv(4), "-4": mv(-4) }, sh = (hz) => { const S = SM[hz], a = norm(S, ka), b = norm(S, kb); return a.map((v) => circ(b[0] - a[0])); }, sh4 = sh(4), shm4 = sh(-4);
+    ok("!! MOVING sideways bars go RIGHT for stripeHz 4 (larger x by 0.08/3 = 0.027 of the ellipse's width over 0.02 s, within +0.012 to +0.045) and LEFT for stripeHz -4 (the mirror)", sh4.length >= 3 && sh4.every((v) => v > 0.012 && v < 0.045) && shm4.every((v) => v < -0.012 && v > -0.045), sh4.map((v) => v.toFixed(3)).join() + " | " + shm4.map((v) => v.toFixed(3)).join());
+    const k1 = sx.frames.length - 4, k2 = sx.frames.length - 1, n1 = norm(sx, k1), n2 = norm(sx, k2);
+    ok("!! STATIC sideways bars keep their place relative to the ellipse as it grows (positions in units of its width equal within 0.04)", n1.length === 3 && n2.length === 3 && n1.every((v, i) => near(v, n2[i], 0.04)), n1.map((v) => v.toFixed(2)).join() + " | " + n2.map((v) => v.toFixed(2)).join());
+    const m8 = A({ stripes: "moving", stripeAxis: "x", stripeHz: 8 }), sh8 = (() => { const a = norm(m8, ka), b = norm(m8, kb); return circ(b[0] - a[0]); })();
+    ok("the sideways speed is stripeHz: 8 Hz moves the bars about twice as far as 4 Hz in the same time", sh8 > 1.5 * sh4[0] && sh8 < 2.5 * sh4[0], sh8.toFixed(3));
+    ok("a bad stripeAxis is refused", throws(() => A({ stripes: "static", stripeAxis: "z" })) && throws(() => A({ stripes: "static", stripeAxis: null })));
 }
 
 finished = true;

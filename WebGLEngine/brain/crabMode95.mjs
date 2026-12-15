@@ -1,0 +1,13 @@
+// WebGLEngine/brain/crabMode95.mjs -- the worker of Round 95 (brain/STEALTH_ROUNDS_WIP.md): brain/crabAxis94.mjs with the drift mode of brain/crabMlg1.mjs (driftMode down|vertical|any) and one stimulus kind among none (plain light ellipse), static (static bands), down (bands moving down at +hz), up (bands moving up, -hz), right (vertical bars moving right at +hz), left (-hz).
+//   node brain/crabMode95.mjs <polarity both|on> <exp | az:rv e.g. 247.5:0.5> <g> <h> <kappa> <q> <theta> <contrast> <stripeHz> <driftMode> <kind> -> a JSON line (alarm in degrees of the first alarm, null for none).
+import * as C from "./crabMlg1.mjs";
+import { loomingEllipse } from "./stealthLoomStimuli.mjs";
+const [pol, geo] = process.argv.slice(2, 4), [g, hT, kap, qq, thr, wc, hz] = process.argv.slice(4, 11).map(Number), [dm, kind] = process.argv.slice(11, 13);
+if (!['down', 'vertical', 'any'].includes(dm) || !['none', 'static', 'down', 'up', 'right', 'left'].includes(kind)) throw new Error('crabMode95: mode down|vertical|any, kind none|static|down|up|right|left');
+if (process.argv.length !== 13 || !["both", "on"].includes(pol) || [g, hT, kap, qq, thr, wc, hz].some((x) => !Number.isFinite(x))) throw new Error("crabThr55: polarity, geometry, seven numbers, an axis and a kind");
+const S = 4, W = 180 * S, H = 60 * S, fps = 30, N = 300, P = { polarity: pol, driftGain: g, driftScope: "segment", textureGain: hT, textureScale: kap, textureMotion: qq, driftMode: dm, ...(thr > 0 ? { driveThreshold: thr, thresholdStage: "before" } : {}) };
+let mk, seg;
+if (geo === "exp") { const widths = Array.from({ length: N }, (_, k) => 7 * S * Math.pow(37 / 7, k / (N - 1))); seg = 4; mk = (o) => loomingEllipse({ widths, w: W, h: H, fovDeg: 144, step: 1 / fps, cx: 45 * S, cy: H / 2, wc, ...o }); }
+else { const [AZ, rv] = geo.split(":").map(Number); if (!Number.isFinite(AZ) || !Number.isFinite(rv)) throw new Error("crabThr55: geometry exp or az:rv"); seg = Math.round(AZ / 22.5); mk = (o) => loomingEllipse({ rv, w: W, h: H, fovDeg: 144, step: 1 / fps, startPx: 7 * S, endPx: 37 * S, cx: AZ * S / 2, cy: H / 2, wc, ...o }); }
+const run = (o) =>  { const s = mk(o), net = C.createNetwork({ W, H, params: P }); let a = null; s.frames.forEach((f, k) => { const r = net.step({ w: W, h: H, data: f.data.map((v) => v * 255) }); if (r.alarm[seg] && a === null) a = k; }); return a === null ? null : s.width[a] * 2 / S; };
+console.log(JSON.stringify({ pol, geo, g, h: hT, kappa: kap, q: qq, thr, wc, hz, driftMode: dm, kind, alarm: run(kind === 'none' ? { plain: 'light' } : kind === 'static' ? { stripes: 'static' } : { stripes: 'moving', stripeHz: kind === 'down' || kind === 'right' ? hz : -hz, stripeAxis: kind === 'right' || kind === 'left' ? 'x' : 'y' }) }));
