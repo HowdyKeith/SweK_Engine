@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-ff10f330-tq3eeq",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T15:16:02Z",
+ "commit": "ff10f3301dcf1434f0452623427e8bef1446b9dd",
+ "by": "vm",
+ "shipVersion": "v4947",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4947 re-verify at main's head after the bomber cell fix: verify then afterVerdict on a fresh clone, before publishing"
+}
