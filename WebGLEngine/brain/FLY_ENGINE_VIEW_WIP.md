@@ -3741,3 +3741,37 @@ On SwiftShader E1 and E2 are graded and **E3 to E5 are NOT READ**.
 * hearing on software adapters (41.1: asking costs the CPU rasterizer 34 percent; a page on SwiftShader should pass `hear: false`, and the module's header says so);
 * the main thread's cost of asking on a busy page;
 * another browser, OS or card.
+
+### 43.1 RESULT on SwiftShader, the read (2026-12-15: the module, code and gate at `d94d78b1`, the sweep's fix at `fcbe0bebe`, 36 rows, 0 red; the gate's run after the fix, read ONCE. The first blind run, at `d94d78b1`, read 35 of 35, and its `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches, times masked). The module's words equalled the hand-built A1 frame's in every frame, the heard modules asked and M1off did not. No time.
+
+**Before the blind run, one of my own mistakes in the gate:** a duplicated import line.
+
+**Two census details this round met for the first time:**
+* runtimeGap's Promises count moved (854 to 855: the module awaits its builders);
+* `referenceKind` named `tools/ship/flyEyeFrame.mjs` as arrived in the prose-rescued set until orphanSets admitted it, as for every round's command.
+
+The adapter: google swiftshader (SOFTWARE). Four launches as registered. **The module's words equal the hand-built A1 frame's in all 6 frames, with 1 body and with 1024, in every launch** (hearing changes no word). The heard modules asked (21,354 to 36,639 a block) and M1off never did. Every lone frame is 1 call and 2 buffers.
+
+Medians, ms:
+
+| launch | M1 | M1off | MF | MF2 |
+|---|---|---|---|---|
+| 1 | 211.0 | 157.3 | 1196.3 | 348.4 |
+| 2 | 223.8 | 155.8 | 1124.5 | 394.9 |
+| 3 | 241.1 | 161.6 | 1169.7 | 358.1 |
+| 4 | 263.2 | 165.7 | 1169.3 | 353.3 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **E1** | the module's words equal the hand-built A1 frame's | 90 | 6 of 6 in every launch, both fields | **HELD** |
+| **E2** | the default hears, hear: false never asks, 1 call and 2 buffers | 90 | all of it | **HELD** |
+| E3-E5 | the rig's | | NOT READ (software) | |
+| **E6** | the gate <= 540 s | 50 | 305.3 s | **HELD** |
+
+**What it says, on software only.** The module is the series' frame, word for word. On SwiftShader hearing costs the CPU rasterizer here too (M1 211 to 263 ms against M1off 156 to 166), as 41.1 found. That is why its header tells a software page to pass `hear: false`.
+
+### 43.2 THE SWEEP
+
+20 one-spot mutants (13 in the engine module flyEyeFrame, F1-F13; flyEyeFrameTiming T1-T6; the command X1), each gate run stopped where section 6 begins. **19 red by name, and one green: a finding, fixed and re-run red.** T6 had E1 read only the 1-body words: every E1 row broke M1's list, and none MF's. A row with one 1024-body frame differing now does. The records were read off their gates and committed with the code: assertionShape 2963, runtimeGap 7264 files, cliArgs NEWER and orphanSets admit flyEyeFrame.
