@@ -3603,3 +3603,87 @@ BD - B step: mean -0.19.
 ### 42.2 THE SWEEP
 
 19 one-spot mutants (flyDepthTiming Q1-Q18, flyDepth X1), each gate run stopped where section 5 begins. **18 red by name. One green that is not a finding: Q6** (the lag reported as the registered depth instead of measured). While collection is right, the measured lag IS the depth, so no input tells Q6 from the code: an equivalent mutant, said in the gate's header. The collection order itself is read directly by the rows that kill Q2, Q3 and Q10. The records were read off their gates and committed with the code: assertionShape 2962, runtimeGap 7260 files, cliArgs NEWER and orphanSets admit flyDepth.
+
+### 41.3 RESULT on the rig, the read (2026-12-15: Keith approved the request `gate-flyhearloop-26c9608d-tq27me` at `26c9608d1`; peer "Greener", status ok, exit 0, an 80.1 s job, the gate's own clock 38.2 s, 30 of 30 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight launches. Every way 1/2; every timed frame's timeline read; every heard block asked (275 to 899 times) and no unheard one. Medians, ms:
+
+| launch | B step / gap | BH step / gap | **F1 step / gap** | **F1H step / gap** | F1H - F1 step |
+|---|---|---|---|---|---|
+| 1 | 1.20 / 0.606 | 1.30 / 0.756 | 2.75 / 0.289 | **1.80 / 0.065** | **-0.95** |
+| 2 | 1.10 / 0.581 | 1.20 / 0.656 | 3.05 / 0.308 | **1.80 / 0.067** | **-1.25** |
+| 3 | 1.20 / 0.667 | 1.25 / 0.742 | 2.40 / 0.393 | **1.80 / 0.068** | **-0.60** |
+| 4 | 1.35 / 0.758 | 1.30 / 1.013 | 2.65 / 0.305 | **1.80 / 0.077** | **-0.85** |
+| 5 | 1.10 / 0.549 | 1.10 / 0.534 | 2.50 / 0.326 | **1.75 / 0.065** | **-0.75** |
+| 6 | 1.25 / 0.626 | 1.20 / 0.603 | 2.50 / 0.173 | **1.70 / 0.067** | **-0.80** |
+| 7 | 1.20 / 0.608 | 1.15 / 0.587 | 2.85 / 0.622 | **1.70 / 0.065** | **-1.15** |
+| 8 | 1.10 / 0.524 | 1.30 / 0.854 | 2.80 / 0.336 | **1.70 / 0.066** | **-1.10** |
+
+* The card's busy: 0.55 to 0.58 ms with one body and 1.62 to 1.69 with 1024, heard or not.
+* Submit: F1 0.50, F1H 0.40 to 0.60 (mean effect **-0.006**).
+* Step spread across launches: B 0.088, BH 0.076, **F1 0.217, F1H 0.050**.
+* BH - B step: -0.05 to +0.20.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **H1** | eight launches, every timeline read, heard blocks asked, unheard did not | 85 | all of it | **HELD** |
+| H2 | hearing does not shorten the 1024-body frame | 60 | **it shortens it by 0.93 ms, in every launch** | **MISSED** |
+| **H3** | hearing shrinks the card's gap | 40 | 0.344 to 0.067 | **HELD** |
+| **H4** | hearing steadies the one-body floor (spread BH < B) | 35 | 0.076 against 0.088 | **HELD** (barely) |
+| H5 | hearing lengthens the submit by at least 0.1 ms | 50 | -0.006 | **MISSED** |
+| **H6** | the gate <= 720 s here | 50 | 450.6 s (41.1); the rig 38.2 s | **HELD** |
+
+4 of 6 held, against 3.2 expected. **The two misses are the finding, and they reverse my guess.**
+
+**What it says.**
+* **Asking for completion makes the 1024-body pipelined frame 0.93 ms faster (2.40 to 3.05 ms down to 1.70 to 1.80) in every launch, and four times steadier** (spread 0.217 to 0.050). It closes the card's idle gap from 0.34 ms to 0.07: the page now hears a frame is done in time to keep the card busy. **The heard frame runs at the card's own pace**: 1.65 ms of work plus 0.07 of gap, nothing of the page's floor left in it.
+* **It costs the page nothing measurable.** The submit call is unchanged (-0.006 ms), and the asks (300 to 900 a block) do not compete with encoding.
+* **With one body, asking does nothing** (BH - B: -0.05 to +0.20 ms). The card is idle anyway, and the page's floor sets the step, heard or not.
+* **This corrects 29.3.** 29.3 read one body and the page's clock, found the heard pipelined frame worse (1.20 to 1.75), and concluded `hear` "is a lone-read-back tool, and off is the right default". That holds where the card has little to do. **It is wrong for a card-heavy frame: there, hearing is the cure for the idle card.** The default should follow the load, or be on.
+* **It also answers 40.3.** The moving millisecond was the page hearing late. Asking makes it hear on time, and the drift goes with it.
+
+### 42.3 RESULT on the rig, the read (2026-12-15: Keith approved the request `gate-flydepth-d0ad77f5-tq28si` at `d0ad77f5a`; peer "Greener", status ok, exit 0, an 82.4 s job, the gate's own clock 41.4 s, 32 of 32 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight launches. Every way 1/2; every timed frame's timeline read; every step collected at its depth. Medians, ms:
+
+| launch | B step / gap | BD step / gap | **F1 step / period / gap** | **F1D step / period / gap** | F1D - F1 step |
+|---|---|---|---|---|---|
+| 1 | 1.60 / 1.052 | 1.20 / 0.472 | 2.45 / 2.00 / 0.325 | **1.30 / 1.75 / 0.065** | **-1.15** |
+| 2 | 1.20 / 0.654 | 1.30 / 0.754 | 2.50 / 2.44 / 0.787 | **1.60 / 1.76 / 0.071** | **-0.90** |
+| 3 | 1.10 / 0.557 | 0.75 / 0.134 | 2.45 / 1.95 / 0.265 | **1.40 / 1.75 / 0.067** | **-1.05** |
+| 4 | 1.20 / 0.598 | 1.40 / 0.915 | 1.90 / 1.85 / 0.187 | **1.70 / 1.75 / 0.067** | **-0.20** |
+| 5 | 1.20 / 0.604 | 1.40 / 0.817 | 2.80 / 2.03 / 0.353 | **1.35 / 1.74 / 0.066** | **-1.45** |
+| 6 | 1.30 / 0.772 | 0.95 / 0.204 | 3.00 / 2.04 / 0.352 | **1.55 / 1.77 / 0.072** | **-1.45** |
+| 7 | 1.40 / 0.760 | 1.50 / 0.866 | 2.50 / 2.10 / 0.423 | **1.65 / 1.75 / 0.066** | **-0.85** |
+| 8 | 1.15 / 0.536 | 1.10 / 0.416 | 2.35 / 2.02 / 0.336 | **1.25 / 1.76 / 0.071** | **-1.10** |
+
+* Mean F1D - F1 step **-1.019**; gap 0.379 to 0.068.
+* BD - B mean -0.069.
+* Step spread **F1 0.322, F1D 0.171**.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **P1** | eight launches, every timeline read, every step at its depth | 85 | all of it | **HELD** |
+| **P2** | two in flight shrinks the 1024-body gap | 60 | 0.379 to 0.068 | **HELD** |
+| **P3** | two in flight shortens the 1024-body step by at least 0.2 ms | 45 | -1.02 (-0.20 to -1.45) | **HELD** |
+| **P4** | with one body the depth does not matter, within 0.15 ms | 55 | -0.069 | **HELD** |
+| **P5** | two in flight steadies the 1024-body step | 45 | 0.171 against 0.322 | **HELD** |
+| **P6** | the gate <= 720 s here | 50 | 363.1 s (42.1); the rig 41.4 s | **HELD** |
+
+6 of 6 held, against 3.4 expected.
+
+**What it says.**
+* **A second frame in flight also keeps the card busy with 1024 bodies.** The gap falls from 0.38 to 0.07 ms, and the card's period is **1.75 ms in every launch -- its own work, 1.68, plus 0.07.** With one body it changes nothing (P4), as 2k found.
+* **Read the period, not the step's median, here.** At depth 2 the page's steps come in pairs (a short step, a long one), so their median (1.25 to 1.70) sits below the period. Over a block the two agree on average. The steady quantity is the card's period: 1.75 ms, the same as 41.3's heard frame.
+
+**The two cures, side by side** (41.3 and 42.3, 1024 bodies, on the card):
+
+| | the card's period | gap | step spread across launches | added latency | cost on the page |
+|---|---|---|---|---|---|
+| neither | 1.85 to 2.44 ms | 0.19 to 0.79 | 0.22 to 0.32 | -- | -- |
+| hearing (`setHear`) | **1.75** (step 1.70 to 1.80) | 0.07 | **0.050** | none | none measured |
+| two in flight (ring 3) | **1.75** | 0.07 | 0.171 | **one frame** | a third read-back slot |
+
+**Both reach the card's own pace, the floor this load can have.** Hearing gets there without adding a frame of latency and with the steadier step. For the fly eye, where what is seen should be as fresh as possible, **hearing is the better cure.**
+
+**Not said.** Whether the two together go lower (they cannot beat the card's busy time, 1.68 ms). Hearing's main-thread cost on a page that has other work. Another browser, OS or card.
