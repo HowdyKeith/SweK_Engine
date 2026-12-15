@@ -71,3 +71,51 @@ shows the table, lets a person play it (the left and right Shift keys, Space for
 champion. The gate holds the sim's energy (with flippers resting and bumpers off, the ball never gains energy), that no ball at the
 capped speed passes through a flipper resting or swinging, determinism by seed, and each row sabotaged red. The verdict will be
 section 8, "The result".
+
+## 8. The result
+Read once, 2026-12-15, from `brain/pinballRound.jsonl`, committed whole and unread at 592271c86 before the reading. The run took
+71.3 minutes with no restarts: 8 brains, brain 1 trained again, then the champion's audit.
+
+**The checks hold:** every brain once with the recipe on the baseline's sim, brain 1 the same twice, the champion the records choose,
+every audit ball once for every player.
+
+Validation mean return by brain: 1 47.56, 2 49.77, 3 47.21, 4 47.76, 5 45.64, 6 48.93, 7 48.92, 8 49.91. The champion is brain 8.
+
+| Player (200 audit balls) | Mean s | Median s | Mean points | Median points | Alive at 60 s |
+|---|---|---|---|---|---|
+| CHAMPION | 46.65 | 60.00 | 1216 | 1200 | 114 |
+| SCRIPTED | 42.80 | 56.71 | 1044 | 1050 | 95 |
+| NONE | 7.27 | 6.71 | 192 | 200 | 0 |
+| RANDOM | 27.43 | 20.44 | 987 | 800 | 28 |
+
+* **Q1, seconds alive:** 87 above, 65 below, 48 equal; exact two-sided p 1.000 (a tie counted against the claim).
+  `THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME`
+* **Q2, points:** 100 above, 93 below, 7 equal; exact two-sided p 1.000.
+  `THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON POINTS`
+* Two tests at alpha 0.01 each, no correction across them.
+
+**Expectations against what came:**
+* Q1 LONGER (35): **did not come**. Q1 CANNOT (25): **came**. Q1 SHORTER (40): **did not come**.
+* Q2 MORE (40): **did not come**. Q2 CANNOT (25): **came**. Q2 LESS (35): **did not come**.
+* The champion beats NONE on mean seconds alive (90, described): **came**, 46.65 against 7.27.
+
+**A FLAW IN THE TABLE, FOUND AFTER THE READING.** The champion chose the weakest plunger the action allows (strength 0.000, a launch
+of 42 plus the seed's jitter of up to 1.5). On 44 of the 200 audit balls that launch does not clear the shooter lane. The ball falls
+back to the lane's foot, and the sim relaunches it at the same strength (`pinballSim.mjs` line 83). The still-ball clock does not run
+in the lane, so the ball rises and falls in the lane until the 60-second limit, scoring nothing. All 44 of the champion's balls that
+ended at the time limit with 0 points are of this kind (one traced: the ball's x stays at 19.3, inside the lane, the whole minute);
+SCRIPTED, launching at 0.5, has none. The trainer found the loophole because the return pays for seconds alive. So **Q1's time alive
+is not a measure of play on those balls**, and the round's words stand only as the registered reading of a flawed table. They are not
+evidence that the brain plays as well as the script.
+
+**Read after seeing the scores, and not tested:**
+* With ties dropped the two splits would read p 0.088 (87 to 65) and p 0.67 (100 to 93); neither would reach 0.01.
+* On the 156 balls that left the lane, the champion's mean seconds alive are 42.88 against SCRIPTED's 43.34 (58 above, 65 below),
+  and its mean points 1558 against 1111. The brain scores more per ball once it plays; whether that is real is a question for a
+  round on a fixed table, not something this round shows.
+* 48 balls lasted the full 60 s for both players; that is most of Q1's ties.
+
+**What it means:** on this table, as built, a trained brain cannot be told apart from the scripted player on either measure. Half the
+reason is a flaw in the table, which the brain found and the gate did not guard. The next stage-1 round should first close the
+loophole: a launch that cannot clear the lane, or time in the lane not counted. Then it can ask the same two questions again on fresh
+balls. Stage 2 (VPX on the rig) is unchanged and still HARDWARE.
