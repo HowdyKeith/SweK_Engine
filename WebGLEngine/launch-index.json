@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 519,
+  "page": 520,
   "demo": 49,
   "builtin": 38
  },
@@ -3951,6 +3951,14 @@
    "id": "vpi.html",
    "display": "Vpi",
    "href": "/vpi.html",
+   "section": "Opt-in: somebody else's work",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "vpinball.html",
+   "display": "Vpinball",
+   "href": "/vpinball.html",
    "section": "Opt-in: somebody else's work",
    "collision": false
   },

@@ -338,7 +338,10 @@ export const SECTIONS = [
               // talks to the OpenAI-compatible server the app can run on a phone. Ten of fifteen.
               "privatelm.html",
               // gputaskman.html JOINS (2026-11-08, Keith: "let's add a install link/page to swek engine that installs gputaskman. can we have swek also start the model, run gputaskman, save snapshot, and give me the json to send to you?"): an install page for shanselman/gputaskman (MIT), a GPU monitor this engine did not write, and a one-button session that loads an Ollama model, takes GPU snapshots and hands back one JSON file. Eleven of fifteen.
-              "gputaskman.html"] },
+              "gputaskman.html",
+              // vpinball.html JOINS (Keith: "on the topic of github repo: vpinball / vpinball , can we add a link on Server.html to install it?"): an install page for vpinball/vpinball
+              // (GPL-3.0-or-later, moving from an older MAME-style licence), Visual Pinball X, which this engine did not write and does not talk to.
+              "vpinball.html"] },
 
     // *** v4321 -- "Voxel & Render" IS TWO DRAWERS WEARING ONE NAME, AND THE AMPERSAND WAS THE TELL. ***
     // Keith: "let's separate Voxel & Render into a Voxels button and a Renders button." A label with an "&" in
