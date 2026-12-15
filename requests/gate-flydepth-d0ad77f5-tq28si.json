@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flydepth-d0ad77f5-tq28si",
+ "kind": "gate",
+ "gate": "tools/ship/flyDepth-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T00:17:06Z",
+ "commit": "d0ad77f5ad9898d153a94c84ebfee0ca8feff88c",
+ "by": "vm",
+ "note": "3d, section 42: two frames in flight at 1024 bodies, read on the card's clock (B, BD, F1, F1D, eight launches); forecasts P2-P5 are the rig's"
+}
