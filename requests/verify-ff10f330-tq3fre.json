@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-ff10f330-tq3fre",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T15:45:14Z",
+ "commit": "ff10f3301dcf1434f0452623427e8bef1446b9dd",
+ "by": "vm",
+ "shipVersion": "v4947",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4947 re-verify at ff10f330: the last run's one failure was flyCaptureCost killed at the 20 s cap with no record, now recorded over budget"
+}
