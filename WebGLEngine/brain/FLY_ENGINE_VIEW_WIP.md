@@ -3687,3 +3687,57 @@ The adapter: nvidia pascal, hardware, the hardware launch, the same in all eight
 **Both reach the card's own pace, the floor this load can have.** Hearing gets there without adding a frame of latency and with the steadier step. For the fly eye, where what is seen should be as fresh as possible, **hearing is the better cure.**
 
 **Not said.** Whether the two together go lower (they cannot beat the card's busy time, 1.68 ms). Hearing's main-thread cost on a page that has other work. Another browser, OS or card.
+
+## 43. STAGE 3f: THE FLY-EYE FRAME AS ONE ENGINE MODULE, HEARING ON BY DEFAULT (registered 2026-12-15, before any of its code exists)
+
+**Why.** 41.3 corrected 29.3: asking for completion makes the card-heavy pipelined frame 0.93 ms faster and four times steadier, and costs a light frame nothing measurable (BH - B -0.05 to +0.20 ms). So `hear` should be on by default. **But the only default that exists is `brain/flyPageGather.mjs`'s, and every caller of the gather is a measuring page from an earlier round: about twenty registered commands, most of them not naming `hear`.** Flipping it would silently change what they measured. Keith chose (2026-12-15) the other way: **one engine module that builds the fly-eye frame the way this series found best, with hearing on by default.** New callers get it; the earlier pages keep measuring what they registered.
+
+**What I have seen (said before registering).** 41.3, 42.3, 35.3, 37.3, 39.3. Code read: the pieces it composes --
+* `brain/flyMovingField.mjs`'s `buildMovingFields` (with 35's `coarse`);
+* `brain/flyLumaBatch.mjs`'s `createLumaBatch`;
+* `brain/flyPageGather.mjs`'s `createPageGather` (ring, `hear`, `submit` / `collect`, `prelude` / `before`);
+* `render/gpuDriven.mjs`'s `frameViews`;
+* `render/liveCubeCapture.mjs`'s `faceViewProj`;
+* `gfx/hearSooner.mjs`'s `channelYield`;
+* `brain/flyManyTiming.mjs`'s handle, whose `submit` is the A1 frame the module must equal.
+
+No number of this stage exists.
+
+**What is built.**
+* **`brain/flyEyeFrame.mjs` (engine; pure, no node import)**: `createFlyEyeFrame({ device, scene, axes, P, size = 256, hear = true, coarse = null, ring = 2 })`. It builds:
+  * six scenes of the field (one record buffer, `buildMovingFields`; `coarse` passed through for the second level);
+  * six face targets, the atlas (6S x S), the luminance batch;
+  * the gather with **`hear: { yieldTask: channelYield() }` unless `hear: false`**.
+
+  Its API:
+  * `submit(view)`: `view.scene` set if given; one `frameViews` of six views into the atlas, the six copies and the batch in the gather's prelude, the pose set; one call. **2v's A1 frame.** Returns a ticket.
+  * `collect(ticket)`: the gather's words.
+  * `frame(view)`: a lone frame, `collect(submit(view))`.
+  * `hearing`, `asks()`, `destroy()`.
+
+  Refused by name: no device, no scene, a `hear` that is not a boolean, a ring below 2.
+* `brain/flyEyeFrameTiming.mjs` (pure) and `tools/ship/flyEyeFrame.mjs` with its gate. **Four launches**, each a fresh page holding four module instances:
+  * **M1** (1 body), **M1off** (1 body, `hear: false`), **MF** (1024 bodies), **MF2** (1024, `coarse: { subdiv 2, threshold 0.05 }`);
+  * 2 rounds in the order M1, M1off, MF, MF2 then reversed;
+  * pipelined blocks of 2 warm-ups and 10 steps through `submit` / `collect`, one frame in flight.
+
+  **Correctness, untimed:** the module's words for every flight frame equal the A1 frame built by hand (`makeManyHandle` on its own field and gather, hearing off) -- hearing changes no word.
+* No other engine file is edited. **`flyPageGather`'s own default stays off**, and so does every earlier page.
+
+**What I predict, before anything runs.** The module is 3c's F1H frame packaged. **Point estimates on the rig: MF step 1.75 ms; M1 1.2 and M1off 1.2; MF2 about 1.1.** With the second level the card's work falls to about 0.6 ms, so the page's own floor sets the step again.
+
+| | forecast | % | what a miss would say |
+|---|---|---|---|
+| **E1** any device | the module's words equal the hand-built A1 frame's in every flight frame, with 1 body and with 1024 | 90 | the module is not the frame the series measured |
+| **E2** any device | the default hears (every heard block asked at least once) and `hear: false` asks never; one lone frame is 1 call and 2 command buffers | 90 | the default is not on, or the module submits more than A1 |
+| **E3** the rig | the 1024-body module frame (MF) has a median step of at most 2.0 ms in every launch | 75 | the packaged frame lost 3c's heard pace |
+| **E4** the rig | hearing on costs the 1-body frame at most 0.25 ms: mean step(M1) - step(M1off) <= 0.25 | 70 | the default hurts a light frame |
+| **E5** the rig | the second level under hearing: MF2's median step at most 1.4 ms in every launch | 50 | the light frame's floor is higher than 41.3's one-body steps said |
+| **E6** the gate's cost | at most 540 s on this machine | 50 | |
+
+On SwiftShader E1 and E2 are graded and **E3 to E5 are NOT READ**.
+
+**What a hold would say, and would not.** E1 to E4 held would make the module the engine's fly-eye frame, with hearing as its default and measured. **Not said:**
+* hearing on software adapters (41.1: asking costs the CPU rasterizer 34 percent; a page on SwiftShader should pass `hear: false`, and the module's header says so);
+* the main thread's cost of asking on a busy page;
+* another browser, OS or card.
