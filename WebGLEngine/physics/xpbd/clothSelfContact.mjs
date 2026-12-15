@@ -216,7 +216,10 @@ const C = {
     add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
     mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
     div: (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; },
-    sqrt: (a) => { const r = Math.sqrt(a[0]); return [r, r > 0 ? a[1] / (2 * r) : 0]; },   // first order in the imaginary part
+    // first order in the imaginary part. The real part is clamped at 0: a squared length formed as re^2 - im^2 reads
+    // -1e-60 when re is exactly 0 (no tangential motion), and Math.sqrt of that was NaN (found 2026-12-15 when the lab
+    // fed NeDO the exact gradient on FOLD). Wherever the real part is >= 0 the result is unchanged, bit for bit.
+    sqrt: (a) => { const r = Math.sqrt(Math.max(a[0], 0)); return [r, r > 0 ? a[1] / (2 * r) : 0]; },
     k: (v) => [v, 0],
     clamp01: (a) => (a[0] < 0 ? [0, 0] : a[0] > 1 ? [1, 0] : a),
 };

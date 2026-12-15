@@ -5702,6 +5702,21 @@ Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinn
 
 **Not covered.** One sheet (DRAPE) and the released weights; HANG and TWIST have no contact, so the two gradients are the same vector there and their results stand unchanged. Whether the lab's cloth proposer should switch to the exact gradient (one yardstick, the full energy, for every sheet) is a decision left to the owner; nothing has been switched.
 
+
+**Switch-over (2026-12-15, Keith's call after this result).** The lab's cloth proposer and the lab's NeDO scene now feed NeDO the
+exact gradient (`PROPOSER_GRADIENT` and `LAB_GRADIENT` = "exact"), and every sheet is judged on the full energy; DRAPE's fixed-point
+yardstick from H124 is retired from the proposer (it stays available, and H124's numbers still reproduce through it). HANG and TWIST
+are unchanged: nothing touches there, so the two gradients are the same. The historical rounds stay pinned to NeDO's own gradient:
+H102/H104's partOne builds `nedoArm(k, W)` and asks for the full yardstick explicitly, and their gates still reproduce bit for bit.
+nedoArm's default stays "nedo".
+
+The switch surfaced a bug: on the lab's FOLD scene the exact gradient went NaN. `clothSelfContact`'s complex-step square root took
+`Math.sqrt` of a real part of -1e-60 when a pair moved only along its normal (zero tangential motion, rounding below zero). It now
+clamps that real part at 0, which changes nothing wherever the old result was finite; the H106, H107 and H109 gates pass unchanged.
+nedoLabFold rows 11 (the zero-tangential pair is finite) and 12 (the lab steps a sheet in contact with the exact gradient, bit for
+bit) guard both; the proposer gate's section 9 pins the per-sheet yardsticks and the gradient. Sabotage: 6 breaks, all red by name
+once row 12 existed.
+
 ## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
 
 **Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?

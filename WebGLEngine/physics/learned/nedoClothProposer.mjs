@@ -53,7 +53,13 @@ export const LAB_STEPS = 300;
 // the two are the same point, and keep the full energy. opts.yardstick ("full" | "fixed-point") overrides it -- the rounds that measured the
 // full energy (H102, H104, H121) pass "full" so they still reproduce. The fixed point (tools/ship/headToHead124.mjs) costs about four times
 // the full reference per step.
-export const YARDSTICKS = Object.freeze({ HANG: "full", DRAPE: "fixed-point", TWIST: "full" });
+// 2026-12-15 -- H128, and Keith's call on it: EVERY SHEET IS JUDGED ON THE FULL ENERGY, AND THE PROPOSER'S NEDO IS FED THE EXACT
+// GRADIENT. H128 (weighed) handed NeDO the true gradient (friction's load differentiated) with the released weights unchanged:
+// DRAPE then passes the key on the full energy at 10 iterations (largest 0.0119) and 20 (0.00201). HANG and TWIST have no contact,
+// so the two gradients are the same vector there and nothing about them moves. The fixed-point yardstick stays available by
+// opts.yardstick for the rounds that measured it (H123, H124); nedoArm's default stays NeDO's own gradient, so H102-H127 reproduce.
+export const YARDSTICKS = Object.freeze({ HANG: "full", DRAPE: "full", TWIST: "full" });
+export const PROPOSER_GRADIENT = "exact";
 // Measured at H102's build: NeDO's CPU path on HANG, median of 20 steps, 78 ms per iteration at 5 and 88 at 20, with
 // H101's three runs sharing the box's four cores. The score uses it only for its ORDER (fewer iterations, more steps
 // per second), so the box's load moves the number and never the ranking. (H102's registration said "about 80 ms" for
@@ -103,7 +109,7 @@ export function nedoArm(k, W, opts = {}) {
 export function candidateOf(index) {
     const k = CLOTH_ITERS[index];
     if (k === undefined) throw new Error("nedoClothProposer: the slider's index is 0, 1 or 2");
-    return { index, iterations: k, arm: WEIGHTS ? nedoArm(k, WEIGHTS) : null };
+    return { index, iterations: k, arm: WEIGHTS ? nedoArm(k, WEIGHTS, { gradient: PROPOSER_GRADIENT }) : null };
 }
 
 // THE SCORE: steps per second of the CPU path. Bigger is better; the fewest iterations always score highest.
@@ -170,6 +176,7 @@ export function proposerSpecs() {
                `CPU steps per second (${CPU_MS_PER_ITERATION} ms per iteration, measured), so the fewest iterations win. ` +
                `Key = ${LAB_STEPS} steps from rest (H104; H102 used ${KEY.steps}), each solved to H96's converged reference (H101's stopping rule): ` +
                `median step gap <= ${KEY.medianGap}, largest <= ${KEY.maxGap}, finite, pins on target. NeDO never sees the reference. ` +
-               (YARDSTICKS[sc] === "fixed-point" ? `${sc} is judged against NeDO's own fixed point (H124: its gradient drops friction's load derivative; 10 and 20 iterations pass there, none on the full energy).` : `${sc} has no contact, so NeDO's fixed point and the full energy's minimum are the same point.`),
+               `NeDO is fed the exact gradient (H128: friction's load derivative included), and every sheet is judged on the full energy. ` +
+               (sc === "DRAPE" ? `On DRAPE that passes at 10 and 20 iterations (H128); with NeDO's own lagged gradient no count passes there (H104, H121).` : `${sc} has no contact, so the exact and NeDO's own gradient are the same vector.`),
     }));
 }

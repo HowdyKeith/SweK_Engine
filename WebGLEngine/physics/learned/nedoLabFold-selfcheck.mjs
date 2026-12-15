@@ -47,7 +47,7 @@ for (let i = 0; i < model.n; i++) {
 const n0 = H.FOLD_STEPS;   // the pins are at the end of their arc from here on
 const ctxAt = (x, n) => ({ dt: X96.DT, gravity: scene.gravity, planes: scene.planesAt(x), pinTargets: scene.pinTargets((n + 1) * X96.DT) });
 const labAt = (on) => { const c = LS.makeCloth({ scene: "FOLD", iterations: ITERS, weights: W, selfContact: on }); c.x = Float64Array.from(folded); c.v = Float64Array.from(down); c.frame = n0; return c; };
-const direct = (withPairs) => { const st = createState(folded, down); step(st, model, ctxAt(folded, n0), { iterations: ITERS, weights: W, graph, ...(withPairs ? { selfContact: H.selfContactOf(model) } : {}) }); return st; };
+const direct = (withPairs) => { const st = createState(folded, down); step(st, model, ctxAt(folded, n0), { iterations: ITERS, weights: W, graph, gradient: LS.LAB_GRADIENT, ...(withPairs ? { selfContact: H.selfContactOf(model) } : {}) }); return st; };
 const same = (a, b) => a.length === b.length && a.every((q, i) => Object.is(q, b[i]));
 
 { const def = LS.labSceneDef(() => new Promise(() => {})), p = Object.fromEntries(def.params.map((q) => [q.name, q]));
@@ -121,6 +121,29 @@ ok("3 switch off: the lab's step is H98's (no pairs, no DAT fractions), bit for 
 { const html = fs.readFileSync(new URL("../../physics-lab.html", import.meta.url), "utf8");
   ok("11 physics-lab.html builds the DAT kernel on the network's device and hands it to the scene",
      /import \{ makeDatGpu \} from "\.\/physics\/learned\/datWgsl\.mjs"/.test(html) && /makeDatGpu\(dev\)/.test(html) && /return \{ weights, network, dat \}/.test(html)); }
+
+// 2026-12-15: feeding the lab's NeDO the exact gradient (H128) turned row 3's difference into NaN: the complex-step friction
+// gradient took Math.sqrt of re^2 - im^2 = -1e-60 where a pair's relative motion was exactly along its normal.
+{ const CS = await import("../xpbd/clothSelfContact.mjs");
+  // a vertex 1 mm above a triangle in y = 0, moving straight down since the step began (no tangential motion at all)
+  const x = Float64Array.from([0.2, 0.001, 0.2, 0, 0, 0, 1, 0, 0, 0, 0, 1]), cur = Float64Array.from(x); cur[1] = 0.002;
+  const g = CS.frictionGradientCS(x, cur, null, null, "vt", 0, 0, [0, 1, 2, 3], CS.SELF_CONTACT.radius, CS.SELF_CONTACT.stiffness, 0.3, 0.01 * X96.DT);
+  const onLab = labAt(true); onLab.step();
+  ok("11 the exact friction gradient of a pair moving only along its normal is finite (zero to 1e-20: there is no tangential motion), and the lab's FOLD step with the exact gradient is finite",
+     g.every((q) => Number.isFinite(q) && Math.abs(q) < 1e-20) && onLab.x.every((q) => Number.isFinite(q)), Array.from(g).slice(0, 3).join(",")); }
+
+// SABOTAGE (2026-12-15, worktree): V1 clothSelfContact's complex sqrt unclamped -> row 11 red. V2 LAB_GRADIENT back to "nedo"
+// -> 0 red at first (no row stepped a sheet in contact through the lab), then row 12 below was added and V2 -> row 12 red.
+// H128 (Keith's call, 2026-12-15): the lab's NeDO takes the exact gradient. On DRAPE lowered into the sphere the lab's CPU step
+// must be step()'s with gradient "exact", bit for bit, and differ from NeDO's own (sabotage V2: LAB_GRADIENT back to "nedo"
+// went 0 red until this row).
+{ const dr = X96.sceneOf("DRAPE"), md = X96.modelOf(dr), gD = meshGraph(md.n, md.edges);
+  const x = Float64Array.from(dr.rest, (q, i) => (i % 3 === 1 ? 0.149 - 0.5 * (dr.rest[i - 1] ** 2 + dr.rest[i + 1] ** 2) : q)), v = new Float64Array(3 * md.n).map((_, i) => (i % 3 === 0 ? 0.2 : 0));
+  const c = LS.makeCloth({ scene: "DRAPE", iterations: ITERS, weights: W }); c.x = Float64Array.from(x); c.v = Float64Array.from(v); c.frame = 0; c.step();
+  const at = (gradient) => { const st = createState(x, v); step(st, md, { dt: X96.DT, gravity: dr.gravity, planes: dr.planesAt(x), pinTargets: dr.pinTargets(X96.DT) }, { iterations: ITERS, weights: W, graph: gD, gradient }); return st.positions; };
+  const ex = at("exact"), own = at("nedo");
+  ok("12 the lab feeds NeDO the exact gradient (H128): on DRAPE in contact its CPU step is step()'s with \"exact\", bit for bit, and not NeDO's own",
+     LS.LAB_GRADIENT === "exact" && same(c.x, ex) && !same(c.x, own)); }
 
 console.log("nedoLabFold-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 process.exitCode = fails ? 1 : 0;
