@@ -12,5 +12,6 @@
  "shipVersion": "v4947",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4947 as shipped on main (b468a7128): the rig's verify and afterVerdict on a fresh clone, before publishing the release"
+ "note": "v4947 as shipped on main (b468a7128): the rig's verify and afterVerdict on a fresh clone, before publishing the release",
+ "sig": "f08408e451cdb94d2e9f0d59486a7264aa1949cee33bbe9caa6eff388570e204"
 }
