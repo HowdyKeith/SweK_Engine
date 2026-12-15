@@ -12,5 +12,6 @@
  "shipVersion": "v4948",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4948: fresh-clone verify + afterVerdict before publish"
+ "note": "v4948: fresh-clone verify + afterVerdict before publish",
+ "sig": "9da5afce2fea540c55e53cf865597326c806724babbe61e30318ea0ee8f9505e"
 }
