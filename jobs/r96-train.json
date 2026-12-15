@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r96-train",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-15T21:53:50Z",
+ "commit": "3cd2c2551aa6bca320c7189faf3a3638242d2fd7",
+ "by": "Greener",
+ "study": "denoise-r96-train",
+ "sig": "8a4a62e941bc7d977dfe2d66fc027386118d0a6f8bd39c0b80ed01e74389f6ac"
+}
