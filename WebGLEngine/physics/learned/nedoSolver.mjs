@@ -144,7 +144,8 @@ function* stepBody(state, model, ctx, opts) {
     const ectx = { inertial, current: x, planes: ctx.planes || null, dt, gravity: ctx.gravity };
     for (let it = 0; it < opts.iterations; it++) {
         if (sc) ectx.clothPairs = state.pairs;
-        const grad = evaluate(model, candidate, ectx, { gradient: "nedo" }).grad;
+        // H128: opts.gradient "exact" hands the network the true gradient (friction's load differentiated); default "nedo".
+        const grad = evaluate(model, candidate, ectx, { gradient: opts.gradient || "nedo" }).grad;
         const out = yield { input: { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale }, pinned: model.pinned, graph: opts.graph };
         const proposed = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) proposed[i] = candidate[i] + out.update[i];

@@ -84,14 +84,16 @@ export async function ready() {
 const NOT_READY = "the NeDO weights are not loaded -- await nedoClothProposer.ready() (node) or setWeights() first";
 
 // A NeDO arm at k iterations (H97's nedoArm, inline so this module does not import a tool's gate library).
-export function nedoArm(k, W) {
+// opts.gradient (H128): "exact" hands NeDO the true gradient; absent, NeDO's own ("nedo"), so every earlier caller is unchanged.
+export function nedoArm(k, W, opts = {}) {
+    const gradient = opts.gradient || "nedo";
     return {
-        id: "NEDO-" + k, make(scene, model) {
+        id: (gradient === "nedo" ? "NEDO-" : "NEDO-" + gradient.toUpperCase() + "-") + k, make(scene, model) {
             const graph = meshGraph(model.n, model.edges), fast = makeFastForward(W, model.n, graph);   // H127: bit-identical, 2.2x
             let state = null;
             return (x, v, n) => {
                 if (!state) state = createState(x, v);
-                step(state, model, { dt: X96.DT, gravity: scene.gravity, planes: scene.planesAt(x), pinTargets: scene.pinTargets((n + 1) * X96.DT) }, { iterations: k, weights: W, graph, forward: (i, p) => fast(i, p) });
+                step(state, model, { dt: X96.DT, gravity: scene.gravity, planes: scene.planesAt(x), pinTargets: scene.pinTargets((n + 1) * X96.DT) }, { iterations: k, weights: W, graph, gradient, forward: (i, p) => fast(i, p) });
                 return { x: state.positions, v: state.velocity };
             };
         },
