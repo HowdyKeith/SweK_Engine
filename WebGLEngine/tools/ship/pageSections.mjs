@@ -562,7 +562,10 @@ export const SECTIONS = [
     // belong under the subject without being a whole second panel each.
     { id: "gametheory", tab: "gametheory", label: "Game Theory", note: "appended -- pages with no chip of their own",
       pages: ["wadmap.html", "uvtt.html", "skyrim.html", "slotmachine.html", "pachinko.html", "pipboy-models.html",
-              "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html"] },
+              "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html",
+              // v4948 -- Keith filed both here when their week in Recent New Pages ran out: coin-pusher.html (the Jolt arcade coin pusher, beside pachinko.html)
+              // and sleigh.html (Santa's Sleigh, the bomber flown over a village; Flight Simulation, where bomber.html lives, is full at 15 of 15).
+              "coin-pusher.html", "sleigh.html"] },
     // v4590 -- bzflag.html, bzflag-info.html, bzflag-test.html and rocket-league.html are NOT filed here (or
     // anywhere), despite fitting this drawer by subject -- see UNPLACED. Each already has a hand-written
     // convenience anchor inside its OWN dedicated gpanel (the "bzflag"/"rocketleague" chips CHIP_GROUPS lifts
@@ -753,8 +756,10 @@ export const SECTIONS = [
       // v4938: coin-pusher.html, this line's Jolt coin pusher, linked on server.html in the ship that published it; first committed 2026-12-03.
       // v4943: sleigh.html, Santa's Sleigh (merged from claude/code-review-nr3a0i), linked on server.html in the ship that published it; first committed 2026-12-08.
       // v4943: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html left -- their week ran out (the lease), so they wait in UNPLACED for a drawer.
-      added: { "coin-pusher.html": "2026-12-03", "sleigh.html": "2026-12-08" },
-      pages: ["coin-pusher.html", "sleigh.html"] },
+      // v4948: coin-pusher.html and sleigh.html left -- coin-pusher's week ran out (added 2026-12-03) and sleigh's ends today (added 2026-12-08); Keith filed both under
+      // Game Theory. vpinball.html (first committed 2026-12-15) is listed here for its week as well as in its drawer (Opt-in: somebody else's work), as the rule above allows.
+      added: { "vpinball.html": "2026-12-15" },
+      pages: ["vpinball.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

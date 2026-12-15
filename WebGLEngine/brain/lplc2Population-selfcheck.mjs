@@ -2183,5 +2183,23 @@ console.log("\n51. PART 138: LPLC2'S SHARE OF THE LOOMING PEAK -- PART 121'S FOR
         has38 ? rd.status === 0 && /PART 138: Part 121's forms unchanged/.test(rd.stdout) && /READING 1 \(do the forms part on looms\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && /READING 3 \(does the model's LPLC2 carry the fly's share\? BASE\): /.test(rd.stdout) && (rd.stdout.match(/ ms: THE FLY control /g) || []).length === 4
             : rd.status === 2 && /does not exist -- run --gf --per-cell --loom-share --write and commit it first/.test(rd.stderr));
 }
+// v4948 -- smoothOn and popTerm110 became exports when line B (brain/lplc2PopulationB.mjs) was lifted beside this module and
+// imports them; definitionGates counted both as unmentioned until these rows. Each row exercises the export itself.
+// SABOTAGED v4948, each alone on a backup and restored: i + half -> i + half + 1 in smoothOn (16 red, this section's
+// "smoothOn averages ..." among them); k - dk -> k in popTerm110 (4 red, "popTerm110 scales ..." among them); the
+// trace-length throw made `if (false)` (4 red, "popTerm110 refuses ..." among them).
+{
+    const K = GF.CONSTANTS, half = Math.round(K.smoothSeconds / P.POP.step / 2);
+    const flat = P.smoothOn([2, 2, 2, 2, 2], K), spike = P.smoothOn([0, 0, 0, 3, 0, 0, 0], K);
+    ok("!! smoothOn averages a centred window of 2*half+1 frames (half = 1 at 2.5 ms and 1 ms frames), clipped at the ends: a flat trace stays flat and a spike of 3 spreads to 1 on its neighbours",
+        half === 1 && flat.every((v) => v === 2) && spike.join() === "0,0,1,1,1,0,0", spike.join());
+    const rv = 0.01, tl = P.loomTimeline(rv), tr = [...Array(tl.n).keys()].map((k) => k), d = 0.005, dk = Math.round(d / P.POP.step);
+    const { L } = P.popTerm110(rv, tr, 2, d);
+    ok("!! popTerm110 scales the population trace and delays it by round(delay / step) frames, holding frame 0 before the delay runs out",
+        L.length === tl.n && L[0] === 0 && L[dk - 1] === 0 && L[dk + 7] === 14 && L[tl.n - 1] === 2 * (tl.n - 1 - dk), `${L[dk + 7]} at frame ${dk + 7}`);
+    const msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! popTerm110 refuses a trace whose length is not the r/v's timeline, and a negative delay",
+        /the trace has 3 frames/.test(msg(() => P.popTerm110(rv, [1, 2, 3], 1, 0))) && /the delay is seconds >= 0/.test(msg(() => P.popTerm110(rv, tr, 1, -0.001))));
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

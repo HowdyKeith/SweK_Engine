@@ -1056,8 +1056,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-14 (3e, register 44): +1 gate, tools/ship/flyTrace-selfcheck.mjs, the same shape: 2963/2932/2880/2766 -> 2964/2933/2881/2767. Read off the census.
     // 2026-12-14 (3g, register 45): +1 gate, tools/ship/flySweep-selfcheck.mjs, the same shape: 2964/2933/2881/2767 -> 2965/2934/2882/2768. Read off the census.
     // 2026-12-15 (v4947, the publish merge of five chat branches): +6 gates from the merged lines, the same shape: 2965/2934/2882/2768 -> 2971/2940/2888/2774. Read off the census after the merge.
-    gates: 2971, usesOk: 2940, definesOk: 2888, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2774, condFirst: 100, unknownSignature: 66,
+    // 2026-12-15 (v4948): +3 gates, brain/lplc2PopulationB-selfcheck.mjs, tools/ship/headToHead117-selfcheck.mjs (line B, from epic-cori) and ui/vpinballInstall-selfcheck.mjs, the same shape: 2971/2940/2888/2774 -> 2974/2943/2891/2777. Read off the census.
+    gates: 2974, usesOk: 2943, definesOk: 2891, importsOk: 0,
+    distinctDefinitions: 61, nameFirst: 2777, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

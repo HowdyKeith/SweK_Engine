@@ -17197,13 +17197,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the eighteen gates the v4944 merge of six chat branches with H103-H115, the lab's GPU self-contact and the TailRemote bridge brought that no closing named (H103-H113 and H115's gates, the lab fold, the timing rule, the fly escape and gain-oracle rounds, the priced held-out reader, the TailRemote bridge); each run alone on this box, all green",
     }),
     since653: Object.freeze({
-        at: "the sandbox round after v4943 (unshipped): A, B and E", swept: 17, green: 17, red: 0,
-        added: Object.freeze([
-            "tools/ship/headToHead115-selfcheck.mjs",
-        ]),
+        at: "the sandbox round after v4943 (unshipped): A, B and E", swept: 0, green: 0, red: 0,
+        // v4948 -- this closing arrived with the merge of claude/epic-cori-2hm1my. Its one added gate, tools/ship/headToHead115-selfcheck.mjs, was ALREADY
+        // claimed by since652 (main's v4944 closing, which took the same sandbox round in through another branch), and a gate may be claimed once. So the
+        // claim stays with since652 and this list is empty. As it arrived it read swept 17, green 17 against that ONE added gate -- the other sixteen were existing
+        // gates re-run (the PRESENT_ARGS gates and lightingCost), which a closing does not claim -- so its counts are set to what it now claims, 0, and its record
+        // of the round (17 run, 17 green, the two widenings below, the verdict) is kept in words.
+        added: Object.freeze([]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze(["tools/ship/devicePresent-selfcheck.mjs (the flag row reads tools/ship/presentArgs.mjs's probe, not a literal --use-angle=vulkan)", "tools/ship/lightingCost-selfcheck.mjs (section 4: the committed rig reports' sea haze asserted)"]),
         verdict: "A: splatGpuPage and gpuTimerOverlay were red under v4942's --use-angle=vulkan, and so on this box were pageShot, fsrThreeWorld and devicePresent -- the reverse of v4942's reading on the same browser build. PRESENT_ARGS is now chosen per boot by tools/ship/presentArgs.mjs (first candidate whose device survives 60 frames); all 16 PRESENT_ARGS gates green alone, three probe sabotages logged. B: lightingCost section 4, four sabotages red. E: H115 built and run, NOT WEIGHED (reference 97.48 percent converged); its gate green, five sabotages red after two inputs were fixed.",
+    }),
     since654: Object.freeze({
         at: "v4945", swept: 16, green: 16, red: 0,
         added: Object.freeze([
@@ -17288,6 +17292,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "the forty-six gates the v4947 merge of five chat branches brought that no closing named (the fly-eye line's rounds 2p to 3g, thirty-nine of them; the bomber line-up-150 and re-attack gates; the cheaper quiet-edge study and its mission and standing-nav gates; gfx/hearSooner), each run on the merged tree and each exit 0 with no ^  FAIL line. Six-way parallel first: thirty-three finished, and five of those went red ONLY on their own wall-clock rows (flyGatherWgsl H7, flyEngineView E8 and flyGatherBench) or were killed at a 900 s cap (flyCadence, flyCard), contention and not a defect; each re-run ALONE, serially, exit 0, as were the thirteen the parallel run had not reached. Not widened, nothing registered red."
+    }),
+    since657: Object.freeze({
+        at: "v4948", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "brain/lplc2PopulationB-selfcheck.mjs",
+            "tools/ship/headToHead117-selfcheck.mjs",
+            "ui/vpinballInstall-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the three gates v4948 brought, each run alone on the merged tree and green (exit 0), 2026-12-15: line B's LPLC2 gate (91 checks, from claude/epic-cori-2hm1my, sections 47 to 56 of its lplc2Population gate lifted with the code), H117's XPBD substep gate from the same branch, and the vpinball install page's gate (5 sabotages logged in its header).",
     }),
 });
 
