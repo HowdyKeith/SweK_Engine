@@ -12,5 +12,6 @@
  "shipVersion": "v4947",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4947 re-verify at ff10f330: the last run's one failure was flyCaptureCost killed at the 20 s cap with no record, now recorded over budget"
+ "note": "v4947 re-verify at ff10f330: the last run's one failure was flyCaptureCost killed at the 20 s cap with no record, now recorded over budget",
+ "sig": "6165923bbc23ca859ee02e000ab32670ca7db9169e5cd52a7ee68d8123b52d86"
 }
