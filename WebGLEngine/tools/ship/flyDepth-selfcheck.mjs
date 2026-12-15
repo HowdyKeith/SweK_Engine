@@ -9,6 +9,12 @@
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read (first run with `| grep -v '  ----  '`). Before that I ran the command once at --size 32 --reps 2 --warmup 2 --frames 2
 // --launches 2 with every number masked but the lags: both launches ran, every step collected at its depth (B 1, BD 2, F1 1, F1D 2); P1 read MISSED there because two launches are not eight.
+//
+// One fixture mistake of mine, before the blind run: the warm-up row's timed periods are 2, 3, 4 (as its own text said), not 3, 4, 5.
+//
+// SABOTAGE LOG (2026-12-15, before the registered read). 19 one-spot mutants (flyDepthTiming Q1-Q18, flyDepth X1), each gate run stopped where section 5 begins: 18 red by name -- Q1 1, Q2 4, Q3 5, Q4 4, Q5 2,
+// Q7 1, Q8 1, Q9 1, Q10 2, Q11 1, Q12 1, Q13 1, Q14 1, Q15 1, Q16 1, Q17 1, Q18 1, X1 2 -- and ONE GREEN THAT IS NOT A FINDING: Q6 (the lag reported as the registered depth instead of measured). While
+// collection is right the measured lag IS the depth, so no input tells Q6 from the code; it is an equivalent mutant. The collection order itself is read directly (the rows that kill Q2, Q3 and Q10).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
