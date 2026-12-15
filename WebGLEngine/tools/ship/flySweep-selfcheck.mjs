@@ -11,6 +11,13 @@
 // the times masked. IT SHOWED MORE THAN COUNTS: the report printed each grid setting's saving as a whole percentage (61 to 97 percent at size 32) and K2's verdict -- MISSED at size 32 (the picture change did
 // not always fall with a finer coarse level there). K2 is graded on any device, so that is a reading of a registered forecast at an unregistered size, before the read. Said here and in section 45.1; nothing
 // registered was changed after it.
+//
+// Before the blind run, my own mistakes in the gate and the module: K6 and K7 threw on a launch missing a setting (now a disagreement, not a crash); an inline comment swallowed the rest of its line; the report
+// row expected the fixture's knee at 128 where its cost there is 0.088 (the knee is 256).
+//
+// SABOTAGE LOG (2026-12-15, before the registered read). 17 one-spot mutants (flySweepTiming W1-W15, flySweep X1-X2), each gate run stopped where section 5 begins: 13 red by name -- W1 1, W2 2, W4 1, W5 2, W6 1,
+// W8 2, W9 1, W10 1, W11 1, W13 1, W14 1, X1 1, X2 1 -- and FOUR GREEN, a finding, fixed and re-run red. Each a fixture too symmetric: W3 (the picture change read as the smallest: the fake's words alike in every
+// frame), W7 (the knee read with >: no cost exactly 0.1), W12 (K3 reading only the first launch) and W15 (K7 reading only the first: the failing launch was first). Four rows now break them.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -79,6 +86,12 @@ const fakeMeasure = (o = {}) => {
     ok("a stamped frame that read nothing is counted in nulls and left out of the median", r2.settings.N256.nulls === 1 && r2.settings.N256.spans === 6 && Number.isFinite(r2.settings.N256.render));
     ok("runSweepLaunch refuses by name: no measure, n 0, settings without N1024, a grid setting before N1024", await rejectsWith(() => SW.runSweepLaunch({ n: 1 }), /measure\(setting/) && await rejectsWith(() => SW.runSweepLaunch({ measure: fm.m, n: 0 }), /n 0/) && await rejectsWith(() => SW.runSweepLaunch({ measure: fm.m, n: 1, settings: SW.sweepSettings().filter((s) => s.id !== "N1024") }), /must hold N1024/) &&
         await rejectsWith(() => SW.runSweepLaunch({ measure: fm.m, n: 1, settings: [SW.sweepSettings()[8], SW.sweepSettings()[7]] }), /grid was reached before N1024/));
+    // ADDED AFTER THE SWEEP (W3, the picture change read as the SMALLEST over the frames, was green: the fake's words were alike in every frame). Words that differ by frame: the change is the largest.
+    { const ref = [Float32Array.from([0.5, 0, 0]), Float32Array.from([0.5, 0, 0])], w = [Float32Array.from([0.51, 0, 0]), Float32Array.from([0.54, 0, 0])];
+      const rr = await SW.runSweepLaunch({ n: 1, settings: [{ id: "N1024", kind: "ladder", bodies: 1024, coarse: null }, { id: "S2T0.05", kind: "grid", bodies: 1024, coarse: { subdiv: 2, threshold: 0.05 } }], measure: async (st) => ({ spans: [{ render: 1, compute: 1, works: 8 }], words: st.kind === "grid" ? w : ref }) });
+      ok("the picture change is the LARGEST over the flight frames (0.04 of 0.01 and 0.04)", Math.abs(rr.settings["S2T0.05"].change - 0.04) < 1e-6); }
+    // ADDED AFTER THE SWEEP (W7, the knee read with > 0.1, was green: no fixture cost exactly 0.1). A cost of exactly the double 0.1 (0.1 - 0) is the knee.
+    ok("the knee ON its edge: a cost of exactly 0.1 at N 64 (render 0.1 over 0) makes 64 the knee", SW.sweepStats({ settings: { N1: { render: 0 }, N64: { render: 0.1 }, N128: { render: 0.2 }, N1024: { render: 1 } } }).knee === 64);
     const lf = SW.lineFit([0, 1, 2, 3], [1, 3, 5, 7]), lf2 = SW.lineFit([0, 1, 2, 3], [1, 0, 3, 2]);
     ok("lineFit, worked by hand: (0,1) (1,3) (2,5) (3,7) is y = 1 + 2x with r2 1; (0,1) (1,0) (2,3) (3,2) has slope 0.6, intercept 0.6, r2 0.36; refusals by name", lf.a === 1 && lf.b === 2 && lf.r2 === 1 && Math.abs(lf2.b - 0.6) < 1e-12 && Math.abs(lf2.a - 0.6) < 1e-12 && Math.abs(lf2.r2 - 0.36) < 1e-12 && throwsWith(() => SW.lineFit([1], [1]), /at least two/));
     const st = SW.sweepStats(r);
@@ -102,6 +115,8 @@ const row = (r, id) => SW.forecastRows(r).find((x) => x.id === id);
     ok("K1: one launch misses; a setting missing misses; a null stamped frame misses; five frames instead of six misses", row(mkR([LA()]), "K1").held === false && row(one((s) => { delete s["S2T0.05"]; }), "K1").held === false && row(one((s) => { s.N384.nulls = 1; }), "K1").held === false && row(one((s) => { s.N1.spans = 5; }), "K1").held === false);
     ok("K2 ON its edges: equal changes across subdivs hold (<=); subdiv 3 above subdiv 2 at one threshold misses; a missing change misses", row(mkR([LA({ change: () => 0.005 }), LA({ change: () => 0.005 })]), "K2").held === true && row(mkR([LA(), LA({ change: (d, t) => (d === 3 && t === 0.03 ? 0.009 : 0.008 / d) })]), "K2").held === false && row(one((s) => { s["S1T0.08"].change = NaN; }), "K2").held === false);
     const costAt = (c) => mkR([0, 1].map(() => LA({ cost: (N) => (N === 1024 ? c : N <= 64 ? 0 : 0.2 + (N - 256) * 0.0007) })));
+    // ADDED AFTER THE SWEEP (W12, K3 reading only the first launch, was green: every fixture had both launches alike). The second launch out of range alone misses.
+    ok("K3 reads BOTH launches: the first at 0.9375 and the second at 1.0625 misses", row(mkR([LA({ cost: (N) => (N === 1024 ? 0.9375 : N <= 64 ? 0 : 0.2 + (N - 256) * 0.0007) }), LA({ cost: (N) => (N === 1024 ? 1.0625 : N <= 64 ? 0 : 0.2 + (N - 256) * 0.0007) })]), "K3").held === false);
     ok("K3 at its edges: a 1024 cost of 1.0 holds and 0.875 holds; 1.0625 misses and 0.8125 misses", row(costAt(1.0), "K3").held === true && row(costAt(0.875), "K3").held === true && row(costAt(1.0625), "K3").held === false && row(costAt(0.8125), "K3").held === false);
     const kneeAt = (c64, c256) => mkR([0, 1].map(() => LA({ cost: (N) => (N === 1 ? 0 : N === 64 ? c64 : N === 128 ? c64 : N === 256 ? c256 : c256 + (N - 256) * 0.001) })));
     ok("K4 beside its edges (0.1 is not a binary fraction): cost(64) 0.09375 and cost(256) 0.125 hold; cost(64) 0.125 misses; cost(256) 0.0625 misses", row(kneeAt(0.09375, 0.125), "K4").held === true && row(kneeAt(0.125, 0.25), "K4").held === false && row(kneeAt(0.03125, 0.0625), "K4").held === false);
@@ -109,7 +124,7 @@ const row = (r, id) => SW.forecastRows(r).find((x) => x.id === id);
     const shift = (d) => { const l = LA(); l.settings.N512.render += d; return mkR([LA(), l]); };
     ok("K6 beside its edge (0.02 is not a binary fraction): a difference of 0.015625 holds; 0.03125 misses; one launch alone misses", row(shift(0.015625), "K6").held === true && row(shift(0.03125), "K6").held === false && row(mkR([LA()]), "K6").held === false);
     ok("K7: a setting saving 80 percent or more at a change of at most 0.01 in both launches holds; none such misses; one that qualifies in only one launch misses", row(mkR(), "K7").held === true &&
-        row(mkR([LA({ change: () => 0.02 }), LA({ change: () => 0.02 })]), "K7").held === false && row(mkR([LA({ change: () => 0.005, gridRender: () => 0.5 }), LA({ change: () => 0.005 })]), "K7").held === false);
+        row(mkR([LA({ change: () => 0.02 }), LA({ change: () => 0.02 })]), "K7").held === false && row(mkR([LA({ change: () => 0.005, gridRender: () => 0.5 }), LA({ change: () => 0.005 })]), "K7").held === false && row(mkR([LA({ change: () => 0.005 }), LA({ change: () => 0.005, gridRender: () => 0.5 })]), "K7").held === false);   // ADDED AFTER THE SWEEP (W15: the failing launch SECOND, too)
     const L = SW.formatReport(mkR());
     ok("the report: `----` lines; the adapter; per launch the ladder (render span and cost per N, the knee, the slope, the fixed work) and the grid (render, share saved, picture change); the seven forecasts last",
         L.every((l) => l.startsWith("  ----  ")) && /2 launches; each setting 6 stamped lone frames on the card's clock/.test(L[0]) && /^  ----  launch 1 ladder .*: 1 0\.070 \(0\.000\), 64 0\.100 \(0\.030\), .*; knee 256; above 256: 0\.920 us a body, r2 1\.0000; compute/.test(L[1]) && /^  ----  launch 1 grid .*subdiv 1: 0\.02 0\.140 /.test(L[2]) && eq(L.slice(-7).map((l) => (l.match(/FORECAST (K\d)/) || [])[1]), ["K1", "K2", "K3", "K4", "K5", "K6", "K7"]));
