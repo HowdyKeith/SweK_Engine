@@ -3856,3 +3856,35 @@ On SwiftShader R1 is graded and **R2 to R5 are NOT READ**.
 * Dawn's or Chromium's code (the trace names their tasks, it does not show why they are scheduled when they are);
 * whether a trace's own cost bends the timing (R5 asks only whether 41.3's effect survives it);
 * another browser, OS or card.
+
+### 44.1 RESULT on SwiftShader, the read (2026-12-15: the code and the gate at `68f4e620`, the sweep's log at `eba34a12b`, 39 rows, 0 red; the gate's run after the sweep, read ONCE. The first blind run, at `68f4e620`, read 38 of 38, and its `----` lines were not read.)
+
+**What I saw before the read, and it was more than counts.** One small run (size 32, two launches, times masked). Its report printed the NUMBER of polling intervals per run: about 18,000 heard against 4,000 unheard. That says the GPU process polls about four times as often when asked -- a hint at R2. Declared in the gate's header; R2 was not changed after it.
+
+**Before the blind run, my mistakes:**
+* the JSON line carried every interval, thousands a launch, and overflowed the child's output buffer (`compactAnalysis` now keeps counts and medians);
+* at the census, my last two commands' gates were found never to name their option specs (EYE_SPEC, TRACE_CLI_SPEC). definitionGates had grown by 2 and is back to 1534 / 1243; **3f's gate gained that row after its read, said in the row.**
+
+The adapter: google swiftshader (SOFTWARE). Three traced launches as registered. **The trace came back whole in every launch** (about 161,000 events kept of about 1,025,000), with every timed step's marks, and polls and returns in every block. ms:
+
+| launch | MF (heard) step | polling interval | polls a step | resume | MFoff step | **polling interval** | polls a step | resume |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1181.5 | 0.410 | 2773 | 64.4 | 864.2 | **1.097** | 775 | 0.162 |
+| 2 | 1140.4 | 0.411 | 2774 | 59.9 | 852.1 | **1.097** | 765 | 0.166 |
+| 3 | 1136.8 | 0.398 | 2834 | 65.8 | 876.0 | **1.098** | 777 | 0.150 |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **R1** | the trace captured, every mark in it, polls and returns in every block | 85 | all of it | **HELD** |
+| R2-R5 | the rig's | | NOT READ (software) | |
+| **R6** | the gate <= 600 s | 50 | 196.5 s | **HELD** |
+
+**What it says, on software only.**
+* **Unheard, the GPU process polls on a timer of 1.10 ms**: 1.097 to 1.098 in every launch, about 770 polls in a frame of 860 ms. That is the shape R3 asks the card about.
+* **Asked, it polls almost three times as often (0.40 ms) -- and the page resumes 60 to 66 ms after the last return.** On SwiftShader the asking loop and the rasterizer share the CPU, so the page is late to its own news. The heard frame is 290 ms slower (as 41.1 found).
+
+What the card shows is R2 to R5's.
+
+### 44.2 THE SWEEP
+
+20 one-spot mutants (the harness's trace option H1-H6, flyTraceTiming T1-T12, the command X1-X2), each gate run stopped where section 6 begins: **all 20 red by name**, no green mutant, so no finding. The records were read off their gates and committed with the code: assertionShape 2964, runtimeGap 7267 files (WebGPU 118 to 119: the gate's tiny traced page), cliArgs NEWER and orphanSets admit flyTrace. An existing harness gate (`deviceCompute`) ran green after the harness's edit.
