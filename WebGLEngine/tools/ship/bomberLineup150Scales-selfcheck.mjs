@@ -27,7 +27,12 @@ ok("the registration says the same", /Fresh seeds 2801-2832/.test(note) && /NO C
 ok("!! each arm's arena is at its scale: the bomber's cruise grows with it", (() => { const v = [2, 3, 4].map((s) => Math.hypot(...T.armArena(11, `lineup150/${s}`).arena.crafts[0].state.vel)); return v[0] < v[1] && v[1] < v[2]; })());
 const six = T.ARMS.map((a) => T.flyArm(11, a)), fp = (f) => f.fighters.map((x) => x.extra.firedPerAttack);
 ok("!! seed 11 as flown when this gate was written: at 2 only the 150 re-attack fires (20, bomber down); at 3 both fire (9+10 against 26), 150 brings it down; at 4 both bring it down, 120 not lined up",
-    J(six.map(fp)) === J([[[0, 0], [22, 0], [24, 0]], [[0, 20], [22, 0], [24, 0]], [[8, 9], [29, 10], [1, 0]], [[8, 26], [29, 0], [1, 0]], [[13, 18], [28, 0], [3, 0]], [[13, 23], [28, 0], [3, 0]]]) &&
+    // v4947 -- ONE CELL IS A PLATFORM SPLIT, MEASURED AND NOT WIDENED: lineup/3, jet 2's second pass fires 10 rounds on linux-x64 (Node 22.23.5, the box that wrote this row) and 9 on
+    // the rig (win32, job gate-bomberlineup150scales-b468a712-tq3e46, the v4947 rig verify). Every other one of the 36 counts, every bomber status and every line-up agreed on both, and the
+    // row's claim ("at 3 both fire") holds either way. That cell alone takes {9, 10}; the rest stay pinned to the value. SABOTAGE (v4947): the cell's set made {10} -> red on win32 by
+    // the rig's own reading; the expected [8, 26] at lineup150/3 made [8, 25] -> 1 red by name here. Restored.
+    ((g) => [9, 10].includes(g[2][1][1]) && J(g.map((a, i) => a.map((f, j) => (i === 2 && j === 1 ? [f[0], "9|10"] : f)))) ===
+        J([[[0, 0], [22, 0], [24, 0]], [[0, 20], [22, 0], [24, 0]], [[8, 9], [29, "9|10"], [1, 0]], [[8, 26], [29, 0], [1, 0]], [[13, 18], [28, 0], [3, 0]], [[13, 23], [28, 0], [3, 0]]]))(six.map(fp)) &&
     J(six.map((f) => f.bomberStatus)) === J(["airborne", "destroyed", "airborne", "destroyed", "destroyed", "destroyed"]) && six[4].fighters.every((x) => !x.extra.handBacks[0].linedUp) && six[5].fighters.every((x) => x.extra.handBacks[0].linedUp), J(six.map(fp)));
 const fx = (id, status, fire, lined) => ({ id, status, fired: 5, leftAt: 20, collidedWith: null, extra: { attacks: 2, firedPerAttack: [5, fire ? 2 : 0], takenAtSecond: 3, handBacks: [{ headingError: 0, cross: lined ? 0 : 900, linedUp: lined }] } });
 const plant = (spec) => T.ARMS.flatMap((a) => Array.from({ length: 32 }, (_, i) => { const { rule, scale } = T.parseArm(a), p = spec[scale][rule];
