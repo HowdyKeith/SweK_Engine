@@ -5555,3 +5555,54 @@ Run in this cloud sandbox (3 parts, 300 steps, 27 arms, 3 scenes), `brain/rig-re
 - DRAPE keeps the noisiest tail (largest per-step gaps above 1.3 in four S1/S4 arms), as in H115.
 
 **What this does NOT say:** section 8 of the registration, unchanged -- one run, dt 1/300, one stretch compliance, no self-collision, and nothing about which of XPBD or NeDO is closer to the physical motion. Nothing in the engine's default XPBD settings changes on this result.
+
+## Round H125 -- NeDO's whole step on the GPU, one readback per step (registered 2026-12-15, before any build)
+
+**Question.** H103's GPU path computes the energy gradient and the step projection on the CPU, and sends the gradient up, runs the network and reads the answer back once per iteration: 10–20 round trips per step. H103 measured 21.3 ms per network call on Greener's GTX 1080 at 21×21, against a CPU energy gradient of 0.6 ms (measured 2026-12-15 on this box), so most of that 21 ms is probably dispatch and readback, not arithmetic. Does a step that stays on the GPU for all its iterations, reading back once, run faster?
+
+**What gets built.** A WGSL pipeline for one whole NeDO step on the three sheets (HANG, DRAPE, TWIST), with no self-contact, in a single command buffer:
+- the inertial and gravity-adjusted target, with pins placed;
+- per iteration: the "nedo" energy gradient (inertia, gravity, body contact and friction on the step's frozen planes, stretching, bending), H119's whole-card network, the update with pins placed, DAT's radius truncation with its snapshot refresh, and the history update;
+- one readback of positions and velocity at the end.
+
+Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The network kernel is H119's, unchanged.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The WGSL "nedo" gradient matches `incrementalPotential.evaluate(..., { gradient: "nedo" })` to within 1e-5 of the largest component, on fixtures that include body contact (DRAPE's step-20 state) and a pinned sheet.
+2. Over 3 steps on each sheet, the resident step stays within 1e-6 m of the float64 CPU step (`nedoSolver.step`). H103's per-call path was 2e-9 to 1.3e-7 m from it.
+3. Positions stay finite and pins stay exactly on target.
+4. The timing ran on a real GPU adapter, not a software one (SwiftShader runs are allowed for smokes and are marked as such).
+
+**The timing (rig job, Greener).** Per-step time, median of 20 after 3 warm-ups, at 10 and 20 iterations, on sheets of 21×21, 41×41 and 81×81. Three arms: the resident step, H119's whole-card kernel called once per iteration through `stepAsync`, and JavaScript.
+
+**Verdict.** At 21×21 and 20 iterations, the resident step's time as a multiple of the per-iteration path's. FASTER if it is at most 0.5×, NOT FASTER otherwise. Every other cell is reported.
+
+**Predictions.**
+- P1 (65%): FASTER at 21×21, 20 iterations.
+- P2 (50%): at 81×81 the gain is under 1.5×, because larger sheets are bound by arithmetic, not round trips.
+- P3 (55%): checks 1–3 pass on the first rig run.
+- P4 (40%): at 21×21 and 10 iterations the resident step is under 2 ms.
+
+**What it can't say.** The gain on cards other than a GTX 1080, or with self-contact on, which this build leaves out.
+
+## Round H126 -- a faster CPU NeDO network, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** NeDO's CPU network (`nedoNet.forward`) costs 68 ms per iteration on a 441-vertex sheet on this box, about 99% of a CPU iteration (the energy gradient is 0.6 ms). That sets the lab's CPU speed and the cost of judging a candidate (15–20 minutes on DRAPE). How much faster can the same arithmetic run in JavaScript?
+
+**What gets built.** `forward` restructured: flat `Float64Array` weights and activations, buffers allocated once per mesh and reused, fused loops, and no per-call object or array creation. **The arithmetic stays the same, operation by operation, in the same order,** so the result must be bit-identical. WebAssembly SIMD is left out, because it would reorder sums and lose bit-identity; it would be a separate round.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. On H97's network fixtures (pinned-fresh, free-history, zero-gradient) and on DRAPE's step-20 state, every output (update, log scale, raw gradient) is bit-identical to `forward`'s.
+2. A 300-step NeDO-10 run on each sheet through `nedoSolver.step` gives bit-identical positions at every step with the new network and the old one.
+3. The timing ran with no other heavy process on the box (checked with `os.loadavg()` before each arm).
+
+**The timing (this box).** Per call, median of 20 after 3 warm-ups, on 21×21, 41×41 and 81×81 sheets. Old `forward` and new, interleaved.
+
+**Verdict.** The speed-up at 21×21: FASTER if at least 2×, NOT FASTER otherwise, with the factor reported for every size.
+
+**Predictions.**
+- Q1 (75%): FASTER (at least 2×) at 21×21.
+- Q2 (40%): at least 5× at 21×21.
+- Q3 (60%): the speed-up at 81×81 is within 25% of the one at 21×21.
+
+**If it passes,** the lab's CPU path and the cloth proposer switch to the new network. Because the results are bit-identical, H102–H124's numbers stand unchanged.
