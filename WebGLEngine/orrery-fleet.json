@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "9ed458aafe45b3bb2a8630e04a06ca109c629b5f",
+ "head": "9dd26ccc87050a4d3a6f205e161f6255d04960ce",
  "bodies": {
   "abyssal-garden": [
    {
@@ -673,8 +673,8 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 405863,
-    "sha": "7b147674ba5641d440e65e44c05614445971a41b"
+    "bytes": 428109,
+    "sha": "8a240c7a90cf03c19199ee0ca0e8fc82fa26ac4a"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -798,8 +798,8 @@
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
-    "bytes": 282556,
-    "sha": "7b147674ba5641d440e65e44c05614445971a41b"
+    "bytes": 291799,
+    "sha": "8a240c7a90cf03c19199ee0ca0e8fc82fa26ac4a"
    }
   ],
   "mikktspace": [

@@ -1446,3 +1446,55 @@ export function readNearer122(errDiv, errSub, part, g = POPON122) {
     if (!(Number.isFinite(errDiv) && Number.isFinite(errSub))) throw new Error("lplc2Population.readNearer122: two mean errors");
     return errDiv <= errSub - g.nearer + 1e-12 ? "DIV NEARER" : errSub <= errDiv - g.nearer + 1e-12 ? "SUB NEARER" : "NEITHER IS NEARER";
 }
+
+// ==== PART 138 (registered first): LPLC2's share of the looming peak -- Part 121's forms against Ache 2019's Figure 2E ====
+/** rvs: Part 102's four looms (s); forms: Part 110's four; part, nearer: readings 1 and 2's lines (Part 122's, mV); carry: reading 3's line (mV); common: the fewest r/v the readings need in common with the figure. */
+export const LOOM138 = Object.freeze({ rvs: Object.freeze([0.01, 0.02, 0.04, 0.08]), forms: PVLP110.forms, part: POPON122.part, nearer: POPON122.nearer, carry: 0.5, common: 3 });
+/**
+ * PART 138's peaks on one loom: each of Part 110's forms on Part 121's coupling (gfWithPvlp011), its control and the same form with W_LPLC2 0 ("LPLC2 silenced": in DIV and SUB that removes PVLP011's
+ * action with it, so DIV's, SUB's and NONE's silenced runs are one run; BASE keeps V_i1). Also Ache's PUBLISHED model on the same grid (gfResponse, its own LC4), with and without W_LPLC2.
+ * Returns { base, div, sub, none, ache }, each { peak, silenced, share } (share = peak.v - silenced.v, mV).
+ */
+export function loomShares138(rv, trace, scale, { b = null, a = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!(Number.isFinite(b) && b >= 0)) throw new Error(`lplc2Population.loomShares138: div's b a finite number >= 0, got ${b}`);
+    if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error(`lplc2Population.loomShares138: sub's a a number in [0, 1], got ${a}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.loomShares138: lc4Of, the LC4 term at a time");
+    const out = {}, K0 = { ...K, W_LPLC2: 0 };
+    for (const form of LOOM138.forms) {
+        const o = { form, b, a, lc4Of, delay }, peak = gfWithPvlp011(rv, trace, scale, { ...o, K }).peak, silenced = gfWithPvlp011(rv, trace, scale, { ...o, K: K0 }).peak;
+        out[form] = { peak, silenced, share: peak.v - silenced.v };
+    }
+    const tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t0 = frameTime(tl, 0), t1 = frameTime(tl, tl.n - 1) + 1e-9;
+    const ap = GF.peak(GF.gfResponse(stim, { t0, t1, dt: POP.step, K })), as = GF.peak(GF.gfResponse(stim, { t0, t1, dt: POP.step, K, weights: { W_LPLC2: 0 } }));
+    out.ache = { peak: ap, silenced: as, share: ap.v - as.v };
+    return out;
+}
+/** The r/v (s) both the runs and the figure have, in the runs' order (equal to 1e-12). Refuses fewer than LOOM138.common: the round is then registered again. */
+export function commonRvs138(runRvs, flyRvs, g = LOOM138) {
+    if (!Array.isArray(runRvs) || !Array.isArray(flyRvs)) throw new Error("lplc2Population.commonRvs138: two lists of r/v (s)");
+    const c = runRvs.filter((r) => flyRvs.some((f) => Math.abs(f - r) < 1e-12));
+    if (c.length < g.common) throw new Error(`lplc2Population.commonRvs138: ${c.length} r/v in common with the figure (at least ${g.common} needed; the round is registered again)`);
+    return c;
+}
+const shares138 = (xs, n, who) => { if (!Array.isArray(xs) || xs.length !== n || n < LOOM138.common || !xs.every(Number.isFinite)) throw new Error(`lplc2Population.${who}: one share (mV) at each common r/v (at least ${LOOM138.common})`); return xs; };
+/** Reading 1: DIV and SUB PART if their LPLC2 shares differ by at least 0.3 mV at one r/v or more; else THEY DO NOT PART ON LOOMS. Returns { word, maxDiff, at (the index of the largest difference) }. */
+export function readPart138(div, sub, g = LOOM138) {
+    const d = shares138(div, div && div.length, "readPart138"), s = shares138(sub, d.length, "readPart138"), diffs = d.map((x, i) => Math.abs(x - s[i])), maxDiff = Math.max(...diffs);
+    return { word: maxDiff >= g.part - 1e-12 ? "PART" : "THEY DO NOT PART ON LOOMS", maxDiff, at: diffs.indexOf(maxDiff) };
+}
+/** The mean |error| (mV) of a form's shares against the fly's, over the common r/v. */
+export function shareError138(model, fly) {
+    const m = shares138(model, model && model.length, "shareError138"), f = shares138(fly, m.length, "shareError138");
+    return m.reduce((s, x, i) => s + Math.abs(x - f[i]), 0) / m.length;
+}
+/** Reading 2, only when reading 1 is PART: DIV NEARER or SUB NEARER if its mean |error| is lower by at least 0.2 mV, else NEITHER IS NEARER. */
+export function readNearer138(errDiv, errSub, part, g = LOOM138) {
+    if (part !== "PART") return "NOT READ (reading 1: THEY DO NOT PART ON LOOMS)";
+    if (!(Number.isFinite(errDiv) && Number.isFinite(errSub))) throw new Error("lplc2Population.readNearer138: two mean errors");
+    return errDiv <= errSub - g.nearer + 1e-12 ? "DIV NEARER" : errSub <= errDiv - g.nearer + 1e-12 ? "SUB NEARER" : "NEITHER IS NEARER";
+}
+/** Reading 3 (on BASE; the same words reported for the others): the model's share less the fly's at each common r/v -- AS THE FLY'S if within 0.5 mV at every r/v; BELOW (ABOVE) THE FLY'S if below (above) it by more than 0.5 mV at every r/v; else IN PART. */
+export function readCarry138(model, fly, g = LOOM138) {
+    const m = shares138(model, model && model.length, "readCarry138"), f = shares138(fly, m.length, "readCarry138"), d = m.map((x, i) => x - f[i]);
+    return d.every((x) => Math.abs(x) <= g.carry + 1e-12) ? "AS THE FLY'S" : d.every((x) => x < -g.carry - 1e-12) ? "BELOW THE FLY'S" : d.every((x) => x > g.carry + 1e-12) ? "ABOVE THE FLY'S" : "IN PART";
+}

@@ -62,6 +62,10 @@
 //                   at the frame its delay names, dtheta/dt over the onset frame only); popOnRun IS runLoom on that timeline; gfPopOn on a fixture (base IS Ache's published model; none, sub,
 //                   div and wL 0 Ache's with their weights); the shares; the half size and readings 1 and 2 at their edges; the fly's numbers as committed (Figure S3B); the command's
 //                   --pop-on: the dry run, refusals, the write (Part 102's grid, Part 121's gain checked, the r/v 10 ms loom checked frame for frame) and the read from their source
+//  51  PART 138      LPLC2's share of the looming peak: the constants as registered; loomShares138 on a fixture (each form's control IS gfWithPvlp011's, its silenced peak the same form with
+//                   W_LPLC2 0 and so the population removed, the constants handed in used for both; Ache's published model with and without W_LPLC2, over the loom's whole
+//                   grid); the refusals; the common r/v; readings 1, 2 and 3 at their edges; the fly's numbers as committed (Figure 2E); the command's --loom-share: the dry run, refusals, the checks (Part 102's grid,
+//                   Part 97's and Part 121's), the write (Part 121's gain and peak times, Part 97's base) and the read from their source
 // 2026-12-13 -- PART 133 (section 48): 40 mutants, 40 red by name, each on a gate that printed its pass/fail line: G1 the side read L 1 | G2 (B) on the base's arm 1 | G3 (B0) on (b)'s arm 1 | G4 the
 // Part 102 check with LC4 at delta2 1 | G5 the Part 102 check undelayed 1 | G6 the arms' size delay not checked 1 | G7 the base's i2 not checked 1 | G8 the LC4 terms not checked 1 | G9 the position
 // not checked 1 | G10 the median change the mean 1 | G11 a tie counted better 1 | G12 old - new 1 | G13 the lengths not checked 1 | H1 --grid not required 1 | H2 --lc4-sigmoid accepted 1 | H3 --side
@@ -97,6 +101,27 @@
 // below a whole-millisecond delay to come on, which is what the quarter frame is for. P31 (the base silenced as none) lived -- on the fixture the silenced peak is LC4's frame at 19 ms, before V_i1
 // comes on at 38; a fixture with no LC4 term now asks the base's silenced peak to follow V_i1. P46 (no blank frame) threw the gate outside its rows (the fixtures were built unguarded), so it did not
 // count; the fixtures are now built under a catch and every row that reads them guarded. All three red on the re-run (1, 1 and 10 rows).
+// 2026-12-15 -- PART 138 (section 51): 107 mutants, 107 red by name, each on a gate that printed its pass/fail line: M1 r/v 160 for 80 4 | M2 reading 1's line 0.25 2 | M3 reading 2's line 0.3 2 | M4
+// reading 3's line 0.4 2 | M5 two r/v in common enough 3 | M6 the constants not frozen 1 | M7 b not checked 1 | M8 a negative b accepted 1 | M9 a above 1 accepted 1 | M10 no LC4 term accepted 1 | M11
+// silenced keeps W_LPLC2 3 | M12 silenced on Ache's constants 1 | M13 control on Ache's constants 1 | M14 silenced with LPLC2 on 3 | M15 the share reversed 2 | M16 the LC4 term dropped 3 | M17 the
+// delay not passed 2 | M18 the delay 0 by default 2 | M19 the base dropped 3 | M20 Ache's control silenced 1 | M21 Ache's silenced with LPLC2 1 | M22 Ache's step doubled 1 | M23 Ache's run a frame
+// short 1 | M24 Ache's loom to 180 deg 5 | M25 Ache's share reversed 1 | M26 Ache's control a frame late 1 | M27 common r/v to 1e-8 1 | M28 one r/v short accepted 1 | M29 the figure's order 1 | M30
+// the lists not checked 1 | M31 two shares enough 1 | M32 NaN shares accepted 1 | M33 the counts not matched 3 | M34 reading 1 strict 1 | M35 reading 1 without abs 1 | M36 reading 1 on reading 2's
+// line 1 | M37 where always the first 1 | M38 the error without abs 1 | M39 the error over n - 1 1 | M40 reading 2 without PART 1 | M41 DIV NEARER strict 1 | M42 SUB NEARER strict 1 | M43 reading 2
+// on reading 1's line 1 | M44 NaN errors accepted 1 | M45 reading 3's AS strict 1 | M46 BELOW at exactly the line 1 | M47 IN PART read AS 1 | M48 reading 3 fly less model 1 | M49 reading 3 on reading
+// 1's line 1 | T1 the flag not known 2 | T2 --pvlp011 accepted 1 | T3 --side accepted 1 | T4 --per-cell not required 1 | T5 --read with --write accepted 1 | T6 the dry run names Part 122 1 | T7
+// another out file 1 | T8 the left grid 2 | T9 the position by azimuth only 3 | T10 the sigmoid not checked 1 | T11 s_v not checked 1 | T12 Part 121's scale not checked 1 | T13 Part 121's delay not
+// checked 1 | T14 the r/v not checked 1 | T15 the figure's sha not checked 1 | T16 the figure's registration not checked 1 | T17 too few in common run anyway 1 | T18 the gain on r/v 80 3 | T19 SUB's
+// a not checked 1 | T20 the loom to Ache's default size 1 | T21 the run undelayed 1 | T22 b and a swapped 1 | T23 every r/v on the 40 ms trace 1 | T24 the base's time not checked 1 | T25 Ache's time
+// not checked 1 | T26 the forms' times not checked 1 | T27 written without the check 1 | T28 computed before the refusal 1 | T29 run more than once 1 | T30 the gain written as computed 1 | T31 the
+// common r/v not written 1 | T32 silenced not recomputed 1 | T33 Ache's not recomputed 1 | T34 the read's a not checked 1 | T35 the read's delay not checked 1 | T36 the read's figure not checked 1 |
+// T37 the read's common r/v not checked 1 | T38 the read's times not checked 1 | T39 every row read 1 | T40 the fly matched loosely 1 | T41 the fly's share reversed 1 | T42 reading 1 against the base
+// 1 | T43 reading 3 on NONE 1 | T44 reading 2's errors swapped 1 | T45 reading 2 without reading 1 1 | T46 the error against the control 1 | T47 Ache's not among them 1 | T48 Ache's not reported 1 |
+// T49 the read's refusal unnamed 1 | F1 a control value 1 | F2 a silenced value 1 | F3 the article's sha 3 | F4 page 4 1 | F5 registered as Part 122 3 | F6 an SEM 0 1 | F7 e_read 0.02 1 | F8 the
+// licence dropped 1 | F9 r/v 160 for 80 1. FIRST PASS 104 of 107: M23 (Ache's run a frame short) and M26 (Ache's control a frame late) lived -- on the fixtures Ache's peak falls mid-run, so neither
+// end of the grid was asked; a row now runs Ache's model with LPLC2 alone, 200 ms late (its peak the last frame), and with LPLC2 alone and reversed (its peak the first), each against gfResponse over
+// every frame. M19 (the base dropped) failed one row and then threw the gate outside its rows (rows 3 and 4 read every form unguarded), so it did not count; those rows are now read under a catch. All
+// three red on the re-run (3, 1 and 1 rows).
 // 2026-12-09 -- PART 131 (section 47): 46 mutants, 46 red by name, each on a gate that printed its pass/fail line: V1 the own lag 5 ms 5 | V2 (a') read 1 | V3 delta1 not in seconds 5 |
 // V4 the whole path delta1 plus the lag 4 | V5 the base at delta1 4 | V6 (a) with i2 at delta4 3 | V7 (b) at delta1 4 | V8 (c') with Ache's i2 2 | V9 (a') at delta1 3 | V10 delta4 not checked 1 |
 // V11 a whole path of 0 accepted 1 | V12 a delay of 0 or under accepted 1 | V13 the arms not frozen 1 | V14 i2's delay not in the constants 2 | V15 the size term at 19 ms in every arm 2 | V16 the
@@ -2069,6 +2094,94 @@ console.log("\n50. PART 122: DISCS THAT POP ON -- PART 121'S FORMS AGAINST ACHE 
     ok(has22 ? "!! --pop-on --read prints every size's peaks and shares, the fly's, and readings 1 and 2" : "!! --pop-on --read before the run is refused, naming the write",
         has22 ? rd.status === 0 && /PART 122: Part 121's forms unchanged/.test(rd.stdout) && /READING 1 \(do the forms part\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && (rd.stdout.match(/ deg \(\d+ counted\): THE FLY control /g) || []).length === 6
             : rd.status === 2 && /does not exist -- run --gf --per-cell --pop-on --write and commit it first/.test(rd.stderr));
+}
+console.log("\n51. PART 138: LPLC2'S SHARE OF THE LOOMING PEAK -- PART 121'S FORMS AGAINST ACHE 2019'S FIGURE 2E (synthetic traces only: nothing of the round is computed here)");
+{
+    const G = P.LOOM138, C = GF.CONSTANTS, TRY = (f) => { try { return f(); } catch (e) { return null; } }, J = JSON.stringify, samePk = (x, y) => !!x && !!y && x.t === y.t && x.v === y.v;
+    ok("!! as registered: Part 102's four looms (r/v 10, 20, 40, 80 ms); Part 110's four forms; reading 1's line 0.3 mV and reading 2's 0.2 mV (Part 122's, unchanged); reading 3's 0.5 mV; at least 3 r/v in common with the figure",
+        J(G.rvs) === "[0.01,0.02,0.04,0.08]" && G.forms.join() === "base,div,sub,none" && G.forms === P.PVLP110.forms && G.part === 0.3 && G.part === P.POPON122.part && G.nearer === 0.2 && G.nearer === P.POPON122.nearer
+        && G.carry === 0.5 && G.common === 3 && Object.isFrozen(G) && Object.isFrozen(G.rvs));
+    const bump = (rv, h = 1) => { const tl = P.loomTimeline(rv); return Array.from({ length: tl.n }, (_, k) => h * Math.exp(-(((k - 0.7 * tl.n) / (0.1 * tl.n)) ** 2))); };
+    const lc4 = (t) => 0.3 * Math.max(0, t + 0.05), b = 0.45, a = 0.43, sc = 1.3, RV = [0.02, 0.04], TR = RV.map((rv) => bump(rv, 1.6)), Z = RV.map((rv) => new Array(P.loomTimeline(rv).n).fill(0));
+    const SH = RV.map((rv, i) => TRY(() => P.loomShares138(rv, TR[i], sc, { b, a, lc4Of: lc4 }))), FX = SH.every(Boolean);
+    const pv = (i, form, o = {}) => TRY(() => P.gfWithPvlp011(RV[i], o.tr || TR[i], sc, { form, b, a, lc4Of: lc4, ...o }).peak);
+    ok("!! each form's control peak IS gfWithPvlp011's (Part 121's coupling, the delay d1 by default), its silenced peak the same form with W_LPLC2 0, and the share their difference; the forms Part 110's four and Ache's",
+        FX && SH.every((sh, i) => Object.keys(sh).join() === "base,div,sub,none,ache" && G.forms.every((f) => samePk(sh[f].peak, pv(i, f)) && samePk(sh[f].silenced, pv(i, f, { K: { ...C, W_LPLC2: 0 } })) && sh[f].share === sh[f].peak.v - sh[f].silenced.v)));
+    ok("!! LPLC2 silenced IS the population removed: each form's silenced peak is its peak with an all-zero trace; so DIV's, SUB's and NONE's are one run and the base's keeps V_i1 (it differs); the shares of DIV and SUB differ on a fixture whose L passes 1",
+        FX && TRY(() => SH.every((sh, i) => G.forms.every((f) => samePk(sh[f].silenced, pv(i, f, { tr: Z[i] }))) && samePk(sh.div.silenced, sh.none.silenced) && samePk(sh.sub.silenced, sh.none.silenced) && !samePk(sh.base.silenced, sh.none.silenced)
+            && Math.abs(sh.div.share - sh.sub.share) > 0.01 && sh.base.share > 0)) === true);
+    const K2 = { ...C, W_LC4: 0.5, W_i2: 0.7 }, sk = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: K2 }));
+    ok("!! the constants handed in are the ones used, for control and silenced alike (W_LC4 0.5 and W_i2 0.7: both runs follow them; only W_LPLC2 is set to 0)",
+        !!sk && TRY(() => samePk(sk.none.peak, pv(0, "none", { K: K2 })) && samePk(sk.none.silenced, pv(0, "none", { tr: Z[0], K: K2 })) && samePk(sk.base.silenced, pv(0, "base", { tr: Z[0], K: K2 })) && !samePk(sk.none.silenced, SH[0] && SH[0].none.silenced)) === true);
+    const acheOn = (rv, w, K = C) => { const tl = P.loomTimeline(rv), s = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }); return GF.peak(GF.gfResponse(s, { t0: P.frameTime(tl, 0), t1: P.frameTime(tl, tl.n - 1) + 1e-9, dt: P.POP.step, K, weights: w })); };
+    ok("!! Ache's model is his PUBLISHED one on the same grid: its control peak IS gfWithPopulation's achePeak, its silenced peak gfResponse with W_LPLC2 0, neither moved by the trace or the forms' gain",
+        FX && SH.every((sh, i) => samePk(sh.ache.peak, P.gfWithPopulation(RV[i], TR[i], sc, { delay: P.DELAY59 }).achePeak) && samePk(sh.ache.silenced, acheOn(RV[i], { W_LPLC2: 0 })) && sh.ache.share === sh.ache.peak.v - sh.ache.silenced.v && sh.ache.share > 0)
+        && samePk((TRY(() => P.loomShares138(0.02, bump(0.02, 3), 2, { b: 0.1, a: 0.9, lc4Of: () => 0 })) || {}).ache && P.loomShares138(0.02, bump(0.02, 3), 2, { b: 0.1, a: 0.9, lc4Of: () => 0 }).ache.peak, SH[0] && SH[0].ache.peak));
+    const tlE = P.loomTimeline(0.02), KL = { ...C, W_LC4: 0, W_i1: 0, W_i2: 0, d2: 0.2 }, KE = { ...C, W_LPLC2: -1, W_LC4: 0, W_i1: 0, W_i2: 0 };
+    const eL = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: KL })), eE = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: KE }));
+    ok("!! Ache's model runs over the loom's whole grid, its first frame to its last: with LPLC2 alone, 200 ms late, its peak IS the last frame; with LPLC2 alone and reversed, the first; each IS gfResponse over every frame",
+        !!eL && !!eE && samePk(eL.ache.peak, acheOn(0.02, null, KL)) && Math.abs(eL.ache.peak.t - P.frameTime(tlE, tlE.n - 1)) < 1e-9 && samePk(eE.ache.peak, acheOn(0.02, null, KE)) && Math.abs(eE.ache.peak.t - P.frameTime(tlE, 0)) < 1e-9);
+    const MS = (o) => MSG93(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, ...o }));
+    ok("!! loomShares138's refusals: b missing, below 0 or not a number; a missing, outside [0, 1] or not a number; no LC4 term; a trace of the wrong length (gfWithPvlp011's own)",
+        [null, -0.1, NaN].every((x) => /div's b a finite number >= 0/.test(MS({ b: x }))) && [null, -0.1, 1.2, NaN].every((x) => /sub's a a number in \[0, 1\]/.test(MS({ a: x }))) && /lc4Of, the LC4 term at a time/.test(MS({ lc4Of: null }))
+        && /the trace has/.test(MSG93(() => P.loomShares138(0.04, TR[0], sc, { b, a, lc4Of: lc4 }))) && MS({}) === "" && MS({ a: 1, b: 0 }) === "");
+    ok("!! the common r/v: those of the runs the figure also has, in the runs' order, equal to 1e-12; the figure's others ignored; fewer than 3 refused (the round registered again)",
+        J(P.commonRvs138(G.rvs, [0.08, 0.04, 0.02, 0.01])) === "[0.01,0.02,0.04,0.08]" && J(P.commonRvs138(G.rvs, [0.01, 0.02, 0.04 + 1e-13, 0.16])) === "[0.01,0.02,0.04]"
+        && /2 r\/v in common with the figure \(at least 3 needed; the round is registered again\)/.test(MSG93(() => P.commonRvs138(G.rvs, [0.01, 0.08, 0.16]))) && /2 r\/v in common/.test(MSG93(() => P.commonRvs138(G.rvs, [0.01, 0.02, 0.04 + 1e-9])))
+        && /two lists of r\/v/.test(MSG93(() => P.commonRvs138(G.rvs, null))));
+    const s4 = [3, 3.5, 3, 2.5];
+    ok("!! reading 1 at its edges: 0.3 mV apart at one r/v PARTS, either way round; 0.299 DOES NOT; the largest difference and where; three shares or more, the same number each, numbers, or refused",
+        P.readPart138(s4.map((x, i) => (i === 2 ? x + 0.3 : x)), s4).word === "PART" && P.readPart138(s4, s4.map((x, i) => (i === 2 ? x + 0.3 : x))).word === "PART"
+        && P.readPart138(s4.map((x, i) => (i === 2 ? x + 0.299 : x)), s4).word === "THEY DO NOT PART ON LOOMS" && P.readPart138(s4, s4).word === "THEY DO NOT PART ON LOOMS"
+        && Math.abs(P.readPart138(s4.map((x, i) => (i === 3 ? x - 0.25 : x)), s4).maxDiff - 0.25) < 1e-12 && P.readPart138(s4.map((x, i) => (i === 3 ? x - 0.25 : x)), s4).at === 3 && P.readPart138([1, 1, 1], [1.1, 1, 1]).word === "THEY DO NOT PART ON LOOMS"
+        && [[s4, [1, 2]], [[1, 2], [1, 2]], [s4, [1, 2, 3, NaN]], [null, s4]].every(([x, y]) => /one share \(mV\) at each common r\/v \(at least 3\)/.test(MSG93(() => P.readPart138(x, y)))));
+    ok("!! the share's error: the mean |model - fly| over the common r/v (mV); the same count each or refused",
+        Math.abs(P.shareError138([1, 2, 3, 4], [2, 2, 2, 2]) - 1) < 1e-12 && Math.abs(P.shareError138([3, 4, 1], [1, 1, 1]) - 5 / 3) < 1e-12 && P.shareError138(s4, s4) === 0 && /one share/.test(MSG93(() => P.shareError138(s4, [1, 2, 3]))));
+    ok("!! reading 2 at its edges, only after PART: DIV lower by 0.2 mV DIV NEARER, SUB lower by 0.2 SUB NEARER, 0.199 apart NEITHER; without PART not read; two numbers or refused",
+        P.readNearer138(0.3, 0.5, "PART") === "DIV NEARER" && P.readNearer138(0.5, 0.3, "PART") === "SUB NEARER" && P.readNearer138(0.301, 0.5, "PART") === "NEITHER IS NEARER" && P.readNearer138(0.5, 0.301, "PART") === "NEITHER IS NEARER"
+        && P.readNearer138(0.1, 0.9, "THEY DO NOT PART ON LOOMS") === "NOT READ (reading 1: THEY DO NOT PART ON LOOMS)" && /two mean errors/.test(MSG93(() => P.readNearer138(NaN, 0.3, "PART"))));
+    const fs4 = [3, 4, 3, 2.5], add = (d) => fs4.map((x, i) => x + d[i]);
+    ok("!! reading 3 at its edges: within 0.5 mV at every r/v (exactly 0.5 counts) AS THE FLY'S; below by more than 0.5 at every r/v BELOW, above ABOVE; exactly -0.5 at one r/v with the rest below IN PART; mixed IN PART; refused unless the counts match",
+        P.readCarry138(add([0.5, -0.5, 0, 0.2]), fs4) === "AS THE FLY'S" && P.readCarry138(add([-0.6, -2, -0.51, -1]), fs4) === "BELOW THE FLY'S" && P.readCarry138(add([0.6, 2, 0.51, 1]), fs4) === "ABOVE THE FLY'S"
+        && P.readCarry138(add([-0.6, -2, -0.5, -1]), fs4) === "IN PART" && P.readCarry138(add([0.6, -0.6, 0, 0]), fs4) === "IN PART" && P.readCarry138(add([0.6, 0.2, 0.7, 0.8]), fs4) === "IN PART"
+        && /one share/.test(MSG93(() => P.readCarry138(fs4, [1, 2]))));
+    const F2 = TRY(() => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig2E.json"), "utf8"))) || { points: [] }, F4 = TRY(() => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig4b.json"), "utf8"))) || {};
+    ok("!! THE FLY'S NUMBERS as taken off Figure 2E (committed before any of Part 138's model code): the article's sha256 (Part 57's file); PDF page 5; r/v 10, 20, 40, 80 ms; control 4.0404 ... 3.2517 mV, LPLC2 silenced 0.9022 ... 0.5117, each SEM above 0; e_read under 0.01 mV; the paper credited",
+        F2.pdfSha256 === "79952c907dc2223296bbaf3fda29a09af5379ae5d287116edc8ff2b73082b686" && F2.pdfSha256 === F4.pdfSha256 && F2.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 138" && F2.page === 5
+        && J(F2.points.map((q) => q.rv)) === "[0.01,0.02,0.04,0.08]" && J(F2.points.map((q) => q.controlMv)) === J([4.0404, 4.8503, 3.9171, 3.2517]) && J(F2.points.map((q) => q.lplc2SilencedMv)) === J([0.9022, 0.9607, 0.7695, 0.5117])
+        && F2.points.every((q) => q.controlSemMv > 0 && q.lplc2SilencedSemMv > 0) && F2.eRead >= 0 && F2.eRead < 0.01 && /10\.1016\/j\.cub\.2019\.01\.079/.test(F2.citation) && /Figure 2E/.test(F2.citation) && /CC BY 4\.0/.test(F2.citation),
+        J(F2.points));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 138 (registered first)"), SRC93.indexOf("// PART 122 (registered first)"));
+    const has38 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfLoomShare.json")), dry = RUN93("--gf", "--per-cell", "--loom-share"), rd = RUN93("--gf", "--per-cell", "--loom-share", "--read");
+    const rfs = [RUN93("--loom-share"), RUN93("--gf", "--loom-share"), RUN93("--per-cell", "--loom-share"), RUN93("--gf", "--per-cell", "--loom-share", "--side", "L"), RUN93("--gf", "--per-cell", "--loom-share", "--pvlp011"), RUN93("--gf", "--per-cell", "--loom-share", "--pop-on"), RUN93("--gf", "--per-cell", "--loom-share", "--grid")];
+    const both = RUN93("--gf", "--per-cell", "--loom-share", "--read", "--write");
+    ok("!! the command: the dry run names Part 102's right grid, r/v 10, 20, 40, 80 ms, brain/lplc2PopulationGfLoomShare.json and Part 138; without --gf or --per-cell, with --side L, --pvlp011, --pop-on or --grid refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /brain\/lplc2PopulationGfGridSigmoidRight\.json/.test(dry.stdout) && /r\/v 10, 20, 40, 80 ms/.test(dry.stdout) && /brain\/lplc2PopulationGfLoomShare\.json/.test(dry.stdout) && /Part 138 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--loom-share goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the checks before anything (its block's own source): Part 102's grid at Ache's position IS Part 97's and Part 121's (sigmoid, s_v, scale, delay, every r/v); the figure IS Part 138's read of Part 57's article; at least 3 r/v in common; Part 121's gain IS the budget's on the r/v 40 ms trace",
+        /const pos = grid\.positions\.find\(\(q\) => q\.loom\.az === P\.ACHE55\.az && q\.loom\.el === P\.ACHE55\.el\);/.test(bs)
+        && /if \(!pos \|\| JSON\.stringify\(grid\.fit\) !== JSON\.stringify\(p97\.fit\) \|\| grid\.sv !== p97\.sv \|\| pos\.scale !== p97\.scale \|\| grid\.delay !== P\.DELAY59 \|\| p121\.scale !== pos\.scale \|\| p121\.delay !== P\.DELAY59 \|\| !G\.rvs\.every\(\(rv\) => pos\.population\.some\(\(p\) => p\.rv === rv\)\)\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /if \(fly\.pdfSha256 !== fig4b\.pdfSha256 \|\| fly\.registered !== "brain\/FLY_RETINOTOPY_RF_WIP\.md Part 138"\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /let common; try \{ common = P\.commonRvs138\(G\.rvs, fly\.points\.map\(\(q\) => q\.rv\)\); \} catch \(e\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /const gain = P\.pvlpGain110\(pos\.population\.find\(\(p\) => p\.rv === 0\.04\)\.trace, pos\.scale\);\n\s*if \(gain\.b !== p121\.gain\.b \|\| gain\.a !== p121\.gain\.a\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && bs.indexOf("gain.b !== p121.gain.b") < bs.indexOf('if (cli.flags.has("--read"))'));
+    ok("!! the write (its block's own source): each r/v's committed trace through loomShares138 with Part 121's gain, von Reyn's LC4 sigmoid on the loom (Part 97's fit and s_v) and d1; every form's control peak time checked as Part 121's, the base's as Part 97's and Ache's as Part 121's before writing; refused if the file exists, before any computing",
+        /const compute = \(\) => G\.rvs\.map\(\(rv\) => \{ const p = pos\.population\.find\(\(q\) => q\.rv === rv\), stim = GF\.loomStimulus\(rv, \{ theta0: P\.POP\.theta0, theta1: P\.POP\.theta1 \}\);\n\s*return \{ rv, \.\.\.P\.loomShares138\(rv, p\.trace, pos\.scale, \{ b: gain\.b, a: gain\.a, lc4Of: P\.sigmoidLc4Of96\(stim, grid\.fit, grid\.sv\), delay: P\.DELAY59 \}\) \}; \}\);/.test(bs)
+        && /const asPart121 = \(rows\) => rows\.length === p121\.rows\.length && rows\.every\(\(r, i\) => p121\.rows\[i\]\.rv === r\.rv && r\.base\.peak\.t === p97\.rows\[i\]\.peak\.t && G\.forms\.every\(\(f\) => r\[f\]\.peak\.t === p121\.rows\[i\]\[f\]\) && r\.ache\.peak\.t === p121\.rows\[i\]\.achePeak\);/.test(bs)
+        && /const rows = compute\(\);\n\s*if \(!asPart121\(rows\)\) \{[^\n]*nothing written"\); process\.exit\(1\); \}/.test(bs)
+        && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\); process\.exit\(2\); \}\n\s*const rows = compute\(\);/.test(bs)
+        && /flySha256: fly\.pdfSha256, rvs: G\.rvs, common, delay: P\.DELAY59, fit: grid\.fit, sv: grid\.sv, scale: pos\.scale, gain: p121\.gain, rows \}/.test(bs));
+    ok("!! the read (its block's own source): every peak recomputed and the gain, delay, figure, common r/v and Part 121's peak times checked before any reading; the fly's share control less LPLC2 silenced on the common r/v; reading 1 on DIV's and SUB's shares, reading 2 on their mean |error|, reading 3 on BASE's share; every form and Ache's reported",
+        /const same = run\.rows\.length === again\.length && run\.rows\.every\(\(r, i\) => r\.rv === again\[i\]\.rv && ALL\.every\(\(f\) => samePk\(r\[f\]\.peak, again\[i\]\[f\]\.peak\) && samePk\(r\[f\]\.silenced, again\[i\]\[f\]\.silenced\) && r\[f\]\.share === again\[i\]\[f\]\.share\)\);/.test(bs)
+        && /if \(!same \|\| run\.gain\.b !== p121\.gain\.b \|\| run\.gain\.a !== p121\.gain\.a \|\| run\.delay !== P\.DELAY59 \|\| run\.flySha256 !== fly\.pdfSha256 \|\| run\.common\.join\(\) !== common\.join\(\) \|\| !asPart121\(again\)\) \{[^\n]*no reading made"\); process\.exit\(1\); \}/.test(bs)
+        && /const rows = run\.rows\.filter\(\(r\) => common\.includes\(r\.rv\)\), fp = rows\.map\(\(r\) => fly\.points\.find\(\(q\) => Math\.abs\(q\.rv - r\.rv\) < 1e-12\)\)/.test(bs) && /flyShare = fp\.map\(\(q\) => q\.controlMv - q\.lplc2SilencedMv\);/.test(bs)
+        && /const r1 = P\.readPart138\(S\.div, S\.sub\), r3 = P\.readCarry138\(S\.base, flyShare\);/.test(bs) && /E = Object\.fromEntries\(ALL\.map\(\(f\) => \[f, P\.shareError138\(S\[f\], flyShare\)\]\)\)/.test(bs)
+        && /READING 1 \(do the forms part on looms\?\): \$\{r1\.word\}/.test(bs) && /READING 2 \(which is nearer the fly\?\): \$\{P\.readNearer138\(E\.div, E\.sub, r1\.word\)\}/.test(bs) && /READING 3 \(does the model's LPLC2 carry the fly's share\? BASE\): \$\{r3\}/.test(bs)
+        && /for \(const f of ALL\) \{ const dc = rows\.map\(\(r, i\) => r\[f\]\.peak\.v - flyCtl\[i\]\), ds = rows\.map\(\(r, i\) => r\[f\]\.silenced\.v - flySil\[i\]\);/.test(bs) && /ALL = \[\.\.\.G\.forms, "ache"\]/.test(bs)
+        && bs.indexOf("if (!same ||") < bs.indexOf("READING 1"));
+    ok(has38 ? "!! --loom-share --read prints every r/v's peaks and shares, the fly's, and readings 1, 2 and 3" : "!! --loom-share --read before the run is refused, naming the write",
+        has38 ? rd.status === 0 && /PART 138: Part 121's forms unchanged/.test(rd.stdout) && /READING 1 \(do the forms part on looms\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && /READING 3 \(does the model's LPLC2 carry the fly's share\? BASE\): /.test(rd.stdout) && (rd.stdout.match(/ ms: THE FLY control /g) || []).length === 4
+            : rd.status === 2 && /does not exist -- run --gf --per-cell --loom-share --write and commit it first/.test(rd.stderr));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
