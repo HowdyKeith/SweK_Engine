@@ -3775,3 +3775,37 @@ Medians, ms:
 ### 43.2 THE SWEEP
 
 20 one-spot mutants (13 in the engine module flyEyeFrame, F1-F13; flyEyeFrameTiming T1-T6; the command X1), each gate run stopped where section 6 begins. **19 red by name, and one green: a finding, fixed and re-run red.** T6 had E1 read only the 1-body words: every E1 row broke M1's list, and none MF's. A row with one 1024-body frame differing now does. The records were read off their gates and committed with the code: assertionShape 2963, runtimeGap 7264 files, cliArgs NEWER and orphanSets admit flyEyeFrame.
+
+### 43.3 RESULT on the rig, the read (2026-12-15: Keith approved the request `gate-flyeyeframe-4ff86d1e-tq2bai` at `4ff86d1e7`; peer "Greener", status ok, exit 0, an 80.3 s job, the gate's own clock 37.6 s, 36 of 36 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all four launches. **The module's words equal the hand-built A1 frame's in all 6 frames, with 1 body and 1024, in every launch.** The heard modules asked (269 to 673 a block), M1off never did, and every lone frame is 1 call and 2 buffers. Medians (p90), ms:
+
+| launch | M1 (heard) | M1off | **MF (1024, heard)** | MF2 (1024, second level, heard) |
+|---|---|---|---|---|
+| 1 | 1.00 (1.30) | 1.00 (1.10) | **1.90** (2.70) | 1.40 (2.20) |
+| 2 | 1.00 (2.30) | **3.50** (4.70) | **1.75** (2.00) | 1.80 (2.30) |
+| 3 | 1.10 (1.30) | 1.00 (3.70) | **1.70** (1.80) | 1.30 (1.60) |
+| 4 | 1.10 (1.40) | 1.00 (3.60) | **1.75** (2.30) | 1.45 (3.10) |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **E1** | the module's words equal the hand-built A1 frame's | 90 | 6 of 6, every launch, both fields | **HELD** |
+| **E2** | the default hears, hear: false never asks, 1 call and 2 buffers | 90 | all of it | **HELD** |
+| **E3** | the 1024-body module frame at most 2.0 ms in every launch | 75 | 1.90, 1.75, 1.70, 1.75 | **HELD** |
+| **E4** | hearing costs the 1-body frame at most 0.25 ms on average | 70 | mean -0.575 (0.00, -2.50, +0.10, +0.10) | **HELD** -- see below |
+| E5 | the second level under hearing at most 1.4 ms in every launch | 50 | 1.40, 1.80, 1.30, 1.45 | **MISSED** |
+| **E6** | the gate <= 540 s here | 50 | 305.3 s (43.1); the rig 37.6 s | **HELD** |
+
+5 of 6 held, against 4.25 expected.
+
+**What it says.**
+* **The module is the frame the series built, and it keeps 3c's heard pace.** At 1024 bodies it runs a median of 1.70 to 1.90 ms in every launch (41.3's F1H: 1.70 to 1.80), with the same words as the hand-built frame.
+* **Hearing on costs a light frame nothing.** M1 against M1off differs by 0.00, +0.10 and +0.10 ms in three launches. **E4's mean (-0.575) is carried by one launch where the UNHEARD frame stalled** (M1off 3.50 ms, round medians 3.50 and 2.00). Without that launch the mean is +0.067, still inside 0.25. The unheard frame's p90s (3.60 to 4.70 in three launches) show the stalls that hearing removes, and the heard M1's p90s are lower in three launches of four.
+* **The second level under hearing (E5 missed) runs 1.30 to 1.80 ms, median about 1.42:** a third to half a millisecond off the full-detail frame. That is less than 37.3's 0.91 ms on the card. With the card's work this light (about 0.6 ms), the page's own floor comes back, near the light frame's 1.0 to 1.1 plus the extra culling and the bigger records. My estimate (1.1) put the floor too low.
+
+**So the engine's fly-eye frame is `brain/flyEyeFrame.mjs`, hearing on by default, measured:**
+* 1.0 to 1.1 ms with one body;
+* 1.7 to 1.9 ms with 1024 bodies at full detail;
+* about 1.3 to 1.8 ms with the second level -- all pipelined, one frame in flight, on this card.
+
+**Not said:** a software adapter (pass `hear: false`); the main thread's cost of asking on a busy page; another browser, OS or card.
