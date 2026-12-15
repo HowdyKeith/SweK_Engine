@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flyeyeframe-4ff86d1e-tq2bai",
+ "kind": "gate",
+ "gate": "tools/ship/flyEyeFrame-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T01:11:06Z",
+ "commit": "4ff86d1e787bf189069ea24b2ec79f65909e788e",
+ "by": "vm",
+ "note": "3f, section 43: brain/flyEyeFrame.mjs, the fly-eye frame with hearing on by default, four modules a launch; forecasts E3-E5 are the rig's"
+}
