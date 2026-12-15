@@ -2760,6 +2760,20 @@ export const NEXT_ROUNDS = [
         why: "R is half the scenes and gets a third to a half of C's gain; section 204 says that is capacity, which a bigger or longer-trained net can buy.",
     },
     {
+        id: "fsr4-balanced-loss",
+        blocker: "OPEN",
+        what: "Round 95, registered (section 211, Keith's request of 2026-12-11): U_TH's shape trained on a balanced loss -- U_TB (each crop's loss times its family's weight, fixed from the training frames) and U_TN (each crop's loss over its own at a zero correction) -- each against round 72's U_TH on 48 new scenes (R 107000-107023, C 108000-108023), under section 207's family condition. Code and gates in (render/learnedUpscaleTemporal-selfcheck.mjs section 6i); the runs are next.",
+        how: "Two peer-runner fly jobs: denoise-r95-train at the round's code commit (render/upscale-net-r95b.json and -r95n.json, committed unread), then denoise-r95-test at the commit holding them (render/denoise-results-upscale-balanced-r95.json). Section 212 reads the result.",
+        why: "Round 94's wider and longer nets spent their extra room on C, which carries about 2.5 x R's error and so most of each step's gradient; this asks whether the loss, not the capacity, holds the R gap.",
+    },
+    {
+        id: "denoise-retrain-replicate",
+        blocker: "OPEN",
+        what: "Round 96, registered (section 213, Keith's request of 2026-12-11): round 91's D_10 retrained (render/denoise-net-count10-r96a.json) and D_10X on twice the set (384 count images: round 11's 192, 96 new R at 111000-111095 and 96 new C at 112000-112095; render/denoise-net-count10-r96x.json), each against the shipped denoiser through the same chain on 48 new scenes (R 109000-109023, C 110000-110023), under the family condition. Code and gates in (render/countDenoiser-selfcheck.mjs section 6); the runs are next.",
+        how: "Two peer-runner fly jobs: denoise-r96-train at the round's code commit, then denoise-r96-test at the commit holding its two nets (render/denoise-results-count10x-r96.json). Section 214 reads the result.",
+        why: "Round 91's D_10 leaned 1.77 % below the shipped denoiser (25 of 48, p 0.071), under the rule; the shipped denoiser runs in every frame of every chain, so a real 1-2 % reaches every class.",
+    },
+    {
         id: "fsr4-lum-reject",
         blocker: "CLOSED",
         what: "CLOSED, BOTH FAIL (section 206): with the lights moving, Bt_L is worse than Bt -- the per-scene mean -12.03 % at tau 0.10 (8 of 48 lower) and -8.15 % at 0.25 (10 of 48), p 0.99999 and 0.99994; C1 (48 and 46 of 48), C2-C5 hold. On the still twins it costs 8.15 % and 5.74 %, and it restarts as many pixels there (8.22 %, 2.49 %) as moving (8.41 %, 2.53 %): at 4 samples a frame the test fires on noise, not light, and the shortened history (5.0 to 3.6 frames) costs more than the stale shading it drops. Moving lights close as a target; lumTau stays an option off by default.",
