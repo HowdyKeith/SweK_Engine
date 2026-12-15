@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-09T10:44:24.683Z",
+ "captured": "2026-12-13T14:17:36.129Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -262,7 +262,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": 4995,
   "tools/ship/bomberReattackApproach-selfcheck.mjs": 4386,
   "tools/ship/bomberReattackHeading-selfcheck.mjs": 6580,
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": 6205,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4184,
   "tools/ship/serverZoom-selfcheck.mjs": 6711,
   "tools/ship/headToHead89-selfcheck.mjs": 1631,
   "tools/ship/headToHead90-selfcheck.mjs": 2001,
@@ -306,7 +306,11 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 2479,
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 6532,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 4135,
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3993
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3993,
+  "tools/ship/bomberReattackAim-selfcheck.mjs": 3090,
+  "tools/ship/peerJobs-selfcheck.mjs": 66870,
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": 4112,
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": 4651
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -568,7 +572,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-13T14:15:31.281Z",
   "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T05:47:56.181Z",
   "tools/ship/headToHead89-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/headToHead90-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -612,7 +616,11 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z"
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/bomberReattackAim-selfcheck.mjs": "2026-12-13T13:25:35.021Z",
+  "tools/ship/peerJobs-selfcheck.mjs": "2026-12-13T13:25:35.021Z",
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": "2026-12-13T13:35:41.025Z",
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": "2026-12-13T14:17:36.129Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -918,7 +926,11 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "alone",
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "alone",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "alone",
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": "alone"
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackAim-selfcheck.mjs": "alone",
+  "tools/ship/peerJobs-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1224,7 +1236,11 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 0,
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 0,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 0,
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": 0
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackAim-selfcheck.mjs": 0,
+  "tools/ship/peerJobs-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": 0,
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -2301,9 +2317,9 @@
    6580
   ],
   "tools/ship/bomberReattackLineup-selfcheck.mjs": [
-   5850,
-   5246,
-   6205
+   4541,
+   4080,
+   4184
   ],
   "tools/ship/serverZoom-selfcheck.mjs": [
    6693,
@@ -2524,6 +2540,26 @@
    3881,
    3862,
    3993
+  ],
+  "tools/ship/bomberReattackAim-selfcheck.mjs": [
+   3097,
+   2534,
+   3090
+  ],
+  "tools/ship/peerJobs-selfcheck.mjs": [
+   66779,
+   65835,
+   66870
+  ],
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": [
+   4432,
+   3952,
+   4112
+  ],
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": [
+   5060,
+   4824,
+   4651
   ]
  }
 }
