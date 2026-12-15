@@ -19,11 +19,15 @@ import { channelYield } from "../gfx/hearSooner.mjs";
 
 /** The defaults of the frame: the cube's face size, hearing, the read-back ring, the second level (none). */
 export const FLY_EYE_DEFAULTS = Object.freeze({ size: 256, hear: true, ring: 2, coarse: null });
+/** 2026-12-15 (45.3): the second level of detail to ask for -- `coarse: true`. Measured on the card's clock at 1024 bodies, it saves 84 percent of the bodies' cost (1.08 to 0.25 ms) at a picture change of
+ *  0.009 (the largest cone-average change); subdiv 2 at 0.05 saves 89 percent at 0.012, and subdiv 3 is unsteady between launches. Below about 128 bodies a second level saves next to nothing (45.3's knee). */
+export const FLY_EYE_SECOND_LEVEL = Object.freeze({ subdiv: 2, threshold: 0.03 });
 
 /**
  * createFlyEyeFrame({ device, scene, axes, P, size, hear, coarse, ring, pieces }) -> { submit(view), collect(ticket), frame(view), hearing, asks(), n, destroy() }.
  * device: a gfx/device.js WebGPU device. scene: the field (flyEngineView.makeScene); its rows are fixed, its bodies move with each view's scene. axes: the ommatidial axes (Float64Array, 3 per axis). P: the first pose.
- * view: { eye, P, scene? }. `pieces` replaces the engine's builders (a gate's scripted parts); a page never passes it.
+ * view: { eye, P, scene? }. coarse: null (one level), true (FLY_EYE_SECOND_LEVEL, 45.3's measured choice), or { subdiv, threshold } of your own. `pieces` replaces the engine's builders (a gate's scripted parts); a page
+ * never passes it.
  */
 export async function createFlyEyeFrame({ device, scene, axes, P, size = FLY_EYE_DEFAULTS.size, hear = FLY_EYE_DEFAULTS.hear, coarse = FLY_EYE_DEFAULTS.coarse, ring = FLY_EYE_DEFAULTS.ring, pieces = {} } = {}) {
     if (!device || !device.gpu) throw new Error("createFlyEyeFrame: device -- a gfx/device.js WebGPU device");
@@ -31,6 +35,8 @@ export async function createFlyEyeFrame({ device, scene, axes, P, size = FLY_EYE
     if (typeof hear !== "boolean") throw new Error("createFlyEyeFrame: hear " + hear + " -- true (the default) or false");
     if (!Number.isInteger(ring) || ring < 2) throw new Error("createFlyEyeFrame: ring " + ring + " -- a whole number, at least 2 (one frame in flight needs two read-back slots)");
     if (!Number.isInteger(size) || size < 8) throw new Error("createFlyEyeFrame: size " + size + " -- a whole number, at least 8");
+    if (!(coarse === null || coarse === true || (typeof coarse === "object" && !Array.isArray(coarse)))) throw new Error("createFlyEyeFrame: coarse " + coarse + " -- null (one level), true (FLY_EYE_SECOND_LEVEL) or { subdiv, threshold }");
+    if (coarse === true) coarse = FLY_EYE_SECOND_LEVEL;
     const K = { buildMovingFields, createLumaBatch, createPageGather, frameViews: engineFrameViews, faceViewProj: engineFaceViewProj, channelYield, ...pieces };
     const near = V.FIELD.near, far = V.FIELD.far, bg = [V.FIELD.sky[0] / 255, V.FIELD.sky[1] / 255, V.FIELD.sky[2] / 255, 1];
     const made = [];

@@ -4080,3 +4080,28 @@ Launch 2 agrees with launch 1 to within 0.005 ms at subdiv 1 and 2. **At subdiv 
 **For the engine.** A caller who asks `brain/flyEyeFrame.mjs` for a second level should ask for **`coarse: { subdiv: 2, threshold: 0.03 }`**. Making that the module's named preset is the next change, if wanted.
 
 **Not said.** Why subdiv 3 is unsteady; what makes the 0.007 floor; why this page's 1024 cost reads 15 percent above 39.3's; another browser, OS or card.
+
+## 46. THE SECOND LEVEL'S PRESET IN THE ENGINE'S FLY-EYE FRAME (written 2026-12-15, after 45.3; a decision Keith asked for, no new measurement)
+
+**What changed.** `brain/flyEyeFrame.mjs` exports **`FLY_EYE_SECOND_LEVEL = { subdiv: 2, threshold: 0.03 }`**, 45.3's measured choice. `createFlyEyeFrame`'s `coarse` now takes:
+* `null`, the default: one level, as before;
+* **`true`**: the preset;
+* `{ subdiv, threshold }`: one's own, passed through as before.
+
+Anything else is refused by name. Nothing else changed: hearing stays on by default, and a caller who asked for nothing still gets one level.
+
+**Why this setting.** 45.3, on the card's clock at 1024 bodies:
+* subdiv 2 at 0.03 saves 84 percent of the bodies' cost (1.08 to 0.25 ms) at a picture change of 0.009;
+* 35's setting (subdiv 2 at 0.05) saves 89 percent at 0.012;
+* subdiv 1 changes the picture twice as much;
+* subdiv 3 saves least and was unsteady between launches.
+
+Below about 128 bodies (45.3's knee), a second level saves next to nothing. The module's comment on the preset says so.
+
+**Checked.** The module's gate (`tools/ship/flyEyeFrame-selfcheck.mjs`) gained three rows: the preset's value, `coarse: true` building the field with it, and the refusals. Four one-spot mutants of the new lines were run, each stopped where the gate's section 6 begins, and **all four went red by name:**
+* the preset at 0.05;
+* `true` not mapped to the preset;
+* any value accepted;
+* a list accepted.
+
+The census is unchanged (definitionGates 1534 / 1243, the rest green). **Not measured again:** the preset itself on the card was measured in 45.3. The module with `coarse: true` was not run on the rig, and it builds the same field as 45.3's S2T0.03.
