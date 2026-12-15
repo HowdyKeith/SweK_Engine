@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 132",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Supplemental Information (mmc1.pdf), Figures S3D and S4A; CC BY 4.0",
+ "pdfSha256": "4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee",
+ "velocities": {
+  "S4A": [
+   100,
+   500,
+   1000,
+   2000
+  ],
+  "S3D": [],
+  "shared": [],
+  "how": "S4A's column labels, read by eye from the figure (a raster: no text layer); S3D carries no velocity label"
+ },
+ "flyNumbersKept": false,
+ "why": "Part 132: 'Only velocities present in both panels are used' and 'If ... the two panels share fewer than three velocities, no fly number is kept, reading 2 is not made'. S3D labels none, so none is shared; no trace's peak is read.",
+ "stimulus": {
+  "thetaStartDeg": 0,
+  "thetaEndDeg": 90,
+  "factor": 1,
+  "factorMeaning": "theta(t) = theta_start + factor * v * t; factor 1: the label is the full angle's rate",
+  "column1": {
+   "labelDegPerS": 100,
+   "measuredDegPerS": 104.94,
+   "rampMs": 857.6,
+   "barPx": 132,
+   "barMs": 200,
+   "rampStartCol": 259.7,
+   "rampEndCol": 825.73,
+   "row0": 1352.0,
+   "row90": 1183.5,
+   "fitColumns": 270,
+   "fitMaxResidualPx": 0.337
+  },
+  "sizes": "every column's stimulus trace runs from the theta-0 row to the theta-90 row (checked); the holds before and after are not timed (columns 2-4 carry unlabelled bars)"
+ }
+}

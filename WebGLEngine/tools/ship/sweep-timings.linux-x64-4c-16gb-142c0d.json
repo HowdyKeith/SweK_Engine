@@ -353,7 +353,10 @@
   "tools/ship/flyTrace-selfcheck.mjs": 380508,
   "tools/ship/flyTurn-selfcheck.mjs": 26566,
   "tools/ship/flyWholeFrame-selfcheck.mjs": 28175,
-  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 1899
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 1899,
+  "tools/ship/headToHead115-selfcheck.mjs": 101316,
+  "tools/ship/headToHead117-selfcheck.mjs": 1049,
+  "tools/roundhouse/zeroControl-selfcheck.mjs": 331
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -706,7 +709,10 @@
   "tools/ship/flyTrace-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
   "tools/ship/flyTurn-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
   "tools/ship/flyWholeFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
-  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "2026-12-15T07:43:35.864Z"
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
+  "tools/ship/headToHead117-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
+  "tools/roundhouse/zeroControl-selfcheck.mjs": "2026-12-10T23:45:04.571Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1059,7 +1065,10 @@
   "tools/ship/flyTrace-selfcheck.mjs": "alone",
   "tools/ship/flyTurn-selfcheck.mjs": "alone",
   "tools/ship/flyWholeFrame-selfcheck.mjs": "alone",
-  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "alone"
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "alone",
+  "tools/ship/headToHead115-selfcheck.mjs": "alone",
+  "tools/ship/headToHead117-selfcheck.mjs": "alone",
+  "tools/roundhouse/zeroControl-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1412,7 +1421,10 @@
   "tools/ship/flyTrace-selfcheck.mjs": 0,
   "tools/ship/flyTurn-selfcheck.mjs": 0,
   "tools/ship/flyWholeFrame-selfcheck.mjs": 0,
-  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 0
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 0,
+  "tools/ship/headToHead115-selfcheck.mjs": 0,
+  "tools/ship/headToHead117-selfcheck.mjs": 0,
+  "tools/roundhouse/zeroControl-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [

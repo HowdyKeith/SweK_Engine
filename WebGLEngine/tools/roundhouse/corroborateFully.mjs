@@ -153,17 +153,22 @@ export async function corroborateFully({ device, mode, field, refinement, nuisan
         };
     }
 
+    // 2026-12-10 (backlog c4-is-a-conditioning-test) -- RENAMED to c4_libm_stability (it was c4 "portability"), the name of what it measures.
+    // It builds the device twice in ONE process, once under withPerturbedLibm, and grades how far the field moves: CONDITIONING under a
+    // one-ulp libm shift, not whether a second machine reproduces the bits. v4484 held the rename back because it would touch every
+    // corroboration record and frozen verdict; measured before renaming, the key was in five source files and in no committed record.
+    // Portability proper (a real second machine) is gradeSubmission's WITHIN/BEYOND_PREDICTION axis and the submission ledger, not this.
     // ---- criterion 4: stability under a one-ulp libm shift ---------------------------------------------------------
     {
         const base = await dev.build({ mode });
         const pert = await withPerturbedLibm(() => dev.build({ mode }));
         const d = diffObservables(base, pert).find((x) => x.field === field);
         if (!d) {
-            out.criteria.c4_portability = { pass: false, evidence: "field not present in the perturbation diff" };
+            out.criteria.c4_libm_stability = { pass: false, evidence: "field not present in the perturbation diff" };
         } else if (d.moved) {
             // It MOVED, so the perturbation demonstrably reached this quantity. No control is needed -- movement
             // is its own liveness proof, and the only question left is magnitude.
-            out.criteria.c4_portability = {
+            out.criteria.c4_libm_stability = {
                 pass: d.relMove <= tol,
                 evidence: `moves ${d.relMove.toExponential(2)} relative under a one-ulp libm shift (tol ${tol.toExponential(0)})`,
                 moved: true, relMove: d.relMove, controlNeeded: false,
@@ -175,7 +180,7 @@ export async function corroborateFully({ device, mode, field, refinement, nuisan
             // the SAME DEVICE, in the SAME PROCESS, must move -- see libmControls.mjs for why it cannot be
             // auto-discovered. Absent a control the verdict is UNVERIFIED, which does not corroborate.
             const ctl = await probeLibmControl(device);
-            out.criteria.c4_portability = {
+            out.criteria.c4_libm_stability = {
                 pass: ctl.declared && ctl.present && ctl.moved,
                 evidence: !ctl.declared
                     ? "bit-identical, but NO CONTROL DECLARED for this device -- unverified, because a libm-free path, " +
@@ -249,7 +254,7 @@ export async function corroborateFully({ device, mode, field, refinement, nuisan
  */
 export const FULL_REGISTRATION = preRegister({
     quantity: "quantum.well ratio21 and chaos.feigenbaum deltaBest under the full four-criteria battery",
-    claim: { ratio21: "CORROBORATED", deltaBest: "NOT CORROBORATED via c4_portability" },
+    claim: { ratio21: "CORROBORATED", deltaBest: "NOT CORROBORATED via c4_libm_stability" },
     rationale: "ratio21 converges to an exact 4 (v2907), is invariant under L by dimensional analysis, and is a " +
         "ratio of eigenvalues of a tridiagonal operator. deltaBest converges (v2907) but moved 9.5e-4 under a " +
         "one-ulp libm shift (v2905), three orders above tolerance. Registering a predicted FAILURE alongside a " +

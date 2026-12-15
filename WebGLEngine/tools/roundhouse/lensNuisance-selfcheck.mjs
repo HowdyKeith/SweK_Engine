@@ -213,6 +213,7 @@ let row;
     console.log("  NOTE   this round makes lens ASKABLE. It does not claim lens is CORROBORATED: criterion 1");
     console.log("         (a frozen prediction) and criterion 4 (one-ulp libm stability) are corroborateFully's");
     console.log("         to answer, and running that battery is its own round with its own evidence.");
+    // SETTLED at v3845: at the latest: tools/roundhouse/lensCorroborated-selfcheck.mjs runs corroborateFully on lens.
 }
 
 console.log();

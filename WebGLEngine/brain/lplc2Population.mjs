@@ -192,7 +192,7 @@ export const DELAY59 = GF.CONSTANTS.d1;
 
 // ==== PART 61 (registered first): the two excitatory weights refitted to the fly's peak times, judged on held-out r/v (leave one out) ====
 export const REFIT61 = Object.freeze({ steps: 80, step: 0.05, ache: Object.freeze([1.45, 1.62]) });   // each weight 0, 0.05, ..., 4 (81 values)
-const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
+export const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
 /** The coupling's parts on the population's grid, each smoothed alone: L (the size term: s P delayed for "population", Ache's Gaussian V_LPLC2 for "ache"), C (V_LC4), R (W_i1 V_i1 + W_i2 V_i2). V_GF = wL L + wC C + R. */
 export function gfParts(rv, trace, scale, { delay = 0, K = GF.CONSTANTS, source = "population" } = {}) {
     if (source !== "population" && source !== "ache") throw new Error(`lplc2Population.gfParts: the source is population or ache, got ${JSON.stringify(source)}`);
@@ -769,7 +769,7 @@ export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
 // ==== PART 110 (registered first): PVLP011 -- a divisive, population-driven inhibition of LPLC2's output -- in place of Ache's W_i1 V_i1 ====
 export const PVLP110 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "div", "sub", "none"]) });
 /** The population's term L (s P delayed by `delay`) on the r/v's grid, unsmoothed. */
-function popTerm110(rv, trace, scale, delay) {
+export function popTerm110(rv, trace, scale, delay) {
     const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPvlp011: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
     if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPvlp011: the delay is seconds >= 0, got ${delay}`);
     const dk = Math.round(delay / POP.step); return { tl, L: trace.map((_, k) => scale * trace[Math.max(0, k - dk)]) };

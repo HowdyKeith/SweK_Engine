@@ -19,6 +19,7 @@
 // effects, no entity mutation, no damage or projectile calls, comparable to BossPhaseManager.js being picked
 // first in the FSM series for being the "clearest textbook" case. DungeonAI.js is confirmed a good fit and
 // deliberately deferred to its own round, the same way CSBomb.js followed BossPhaseManager.js rather than being
+// SETTLED at v4609: DungeonAI.js now runs on ui/guards.mjs (DUNGEON_GUARDS), as simulation/SpaceSuit.js records.
 // folded into the same migration.
 "use strict";
 import { SpaceSuit, ATMOSPHERE_GUARDS } from "../../simulation/SpaceSuit.js";

@@ -79,7 +79,7 @@ await section(async () => {
 // 2026-12-10 (nextRounds sea-lighting-gpu-cost) -- THE SEA'S HAZE COST, ASSERTED FROM THE RIG'S OWN REPORTS. Section 3 can only report it (SwiftShader's
 // numbers swing load to load); the card's numbers are in the committed render/lighting-cost-*.json, eight of them when this was written: three on the
 // GTX 1080 (b70b27) and five on the UHD 620 laptop (fe8d9a), all 1920x1080, none software. Across those eight, sea.fog (the haze over the lit sea)
-// ADDED 0.21..0.90 ms on the 1080 and 3.77..6.98 ms on the 620, i.e. 1.153..1.690 times the lit sea; its fog pass was 0.31..0.42 of the row's named
+// ADDED 0.21..0.90 ms on the 1080 and 3.77..6.98 ms on the 620, i.e. 1.153..1.690 times the lit sea; its fog pass was 0.34..0.44 of the row's named
 // passes. The bounds below take those readings with room above the worst (ratio <= 2.0, share <= 0.55) and hold every report committed from now on to
 // them, so a rig run that comes back with a haze twice the lit sea is red here instead of printed. A report on a software adapter, or one that never
 // timed sea.fog, is red too: the bound only means something on a card.
@@ -99,7 +99,7 @@ await section(async () => {
     const over = seen.filter((s) => !(s.adds > 0 && s.ratio <= SEA_FOG_MAX_RATIO));
     ok(`!! THE HAZE COSTS SOMETHING AND AT MOST ${SEA_FOG_MAX_RATIO}x THE LIT SEA on every card (read 1.153..1.690 when the bound was set)`, seen.length > 0 && over.length === 0, `ratios ${seen.map((s) => s.ratio.toFixed(3)).join(" ")}${over.length ? "; OVER: " + over.map((s) => `${s.f} ${s.ratio.toFixed(3)} (adds ${s.adds.toFixed(2)} ms)`).join(", ") : ""}`);
     const heavy = seen.filter((s) => !(s.share > 0 && s.share <= SEA_FOG_MAX_SHARE));
-    ok(`!! THE FOG PASS IS AT MOST ${SEA_FOG_MAX_SHARE} OF THE HAZY SEA'S PASSES (read 0.31..0.42)`, seen.length > 0 && heavy.length === 0, `shares ${seen.map((s) => s.share.toFixed(2)).join(" ")}${heavy.length ? "; OVER: " + heavy.map((s) => `${s.f} ${s.share.toFixed(2)}`).join(", ") : ""}`);
+    ok(`!! THE FOG PASS IS AT MOST ${SEA_FOG_MAX_SHARE} OF THE HAZY SEA'S PASSES (read 0.34..0.44)`, seen.length > 0 && heavy.length === 0, `shares ${seen.map((s) => s.share.toFixed(2)).join(" ")}${heavy.length ? "; OVER: " + heavy.map((s) => `${s.f} ${s.share.toFixed(2)}`).join(", ") : ""}`);
 });
 
 // (2026-11-30) THE WEBGL2 ROW HAD BEEN RED SINCE gl.half WAS ADDED (2026-11-29): it wanted exactly five rows and the page now has six. It counts the tool's own

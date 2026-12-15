@@ -325,3 +325,57 @@ export const CONTROL_CLAIM = Object.freeze({
         "derivation does not cover, and the sweep found one at sigma = 0.13",
     instrumentArm: "zeroRangeSweep itself, over sigma only, must report the hit iff the device's own output is 0",
 });
+
+// ---- THE SECOND CONTROL (2026-12-10, backlog: zero-range-second-control) -------------------------------------------
+// One control, one device, one knob was what v4477 said plainly it had. This is a second, in a device that shares
+// no code with splat, chosen because its zero is DERIVED FROM THE ARITHMETIC OF A BISECTION before it is observed.
+//
+// centrifuge.neutral recovers the neutral density by bisecting the particle density rhoP on whether ONE step moves
+// the particle outward: lo = 0.5*rhoF, hi = 1.5*rhoF, 80 halvings, recovered = (lo + hi) / 2. The derivation:
+//   (1) rhoP <= rhoF never moves outward: rhoP - rhoF is exactly 0 at rhoP === rhoF (a float minus itself) and
+//       negative below it, so `r > before` is false and the bisection sets lo.
+//   (2) rhoP = nextUp(rhoF) DOES move, when the one-ulp excess is resolvable at r0: the step adds
+//       gain * ulp(rhoF) with gain = 2a^2/(9 eta) * omega^2 * r0 * 1 (the mode steps dt = 1), and an increment of
+//       at least ulp(r0) lands r on a larger float. Outward drift grows with the excess, so every larger rhoP moves.
+//   (3) So 80 halvings of a bracket rhoF wide end on the adjacent pair lo = rhoF, hi = nextUp(rhoF), and
+//       (lo + hi) / 2 is an EXACT TIE between them. Round-half-to-even returns rhoF when rhoF's significand is even
+//       and nextUp(rhoF) when it is odd. neutralRelErr = |recovered - rhoF| / rhoF is therefore exactly 0 in the
+//       first case and ulp(rhoF)/rhoF in the second.
+// At the device's defaults (a 1e-3, eta 1, omega 3000, r0 0.01) the gain is 0.02 and condition (2) holds from
+// rhoF = 0.5 up (0.02 * 2^-53 >= 2^-59); below it, it fails, and the sweep found 0.1 -- even significand -- off zero.
+// Unlike splat's control this one predicts BOTH directions inside its range, because (3) is a dichotomy: an odd
+// significand is predicted non-zero, and that half is asserted too.
+export const SECOND_CONTROL = Object.freeze({ device: "centrifuge", mode: "neutral", field: "neutralRelErr", knob: "rhoF" });
+
+/** The last bit of the binary64 significand -- the tie-breaking bit of round-half-to-even. */
+export function significandEven(x) {
+    const b = new BigUint64Array(new Float64Array([x]).buffer)[0];
+    return (b & 1n) === 0n;
+}
+
+const ulpOf = (x) => { const a = Math.abs(x), b = new Float64Array([a]), u = new BigUint64Array(b.buffer); u[0] += 1n; return b[0] - a; };
+
+/** Condition (2): a one-ulp density excess moves the particle at r0. Read off the CONFIG, never off the device's output. */
+export function oneUlpResolves(rhoF, cfg) {
+    const gain = (2 * cfg.a * cfg.a / (9 * cfg.eta)) * cfg.omega * cfg.omega * cfg.r0;
+    return gain * ulpOf(rhoF) >= ulpOf(cfg.r0);
+}
+
+/** Inside the range: true -> exactly zero, false -> exactly ulp/rhoF. Outside it: null, the derivation is silent. */
+export function neutralZeroPredicted(rhoF, cfg) {
+    if (!(rhoF > 0) || !Number.isFinite(rhoF * 1.5) || !oneUlpResolves(rhoF, cfg)) return null;
+    return significandEven(rhoF);
+}
+
+export const SECOND_CONTROL_CLAIM = Object.freeze({
+    plantedAt: "2026-12-10 (unshipped branch round)",
+    field: "centrifuge.neutral.neutralRelErr",
+    direction: "both, inside the range where a one-ulp excess resolves; silent outside it",
+    conditions: [
+        "a one-ulp density excess over rhoF moves the particle in one step at r0 (oneUlpResolves)",
+        "rhoF's binary64 significand is even (round-half-to-even keeps rhoF at the final tie)",
+    ],
+    predicts: "exactly zero where both hold; exactly ulp(rhoF)/rhoF, never zero, where the first holds and the second does not",
+    doesNotPredict: "anything below the resolvable range: at the defaults 0.1 has an even significand and reads 5.55e-16",
+    instrumentArm: "zeroRangeSweep itself, over rhoF only, must report the hit iff the device's own output is 0",
+});

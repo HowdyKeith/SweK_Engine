@@ -1,0 +1,44 @@
+// WebGLEngine/tools/ship/headToHead117Cmd.mjs -- the command for tools/ship/headToHead117.mjs (export-free on purpose). Round H117 (backlog: xpbd-substeps).
+//   node tools/ship/headToHead117Cmd.mjs run [--parts 3] [--steps 300] [--out brain/rig-results]     the three scenes, 27 arms each, the report, head-to-head117.json
+//   node tools/ship/headToHead117Cmd.mjs run --from-json brain/rig-results/head-to-head117.json      report an earlier run again (no run)
+//   node tools/ship/headToHead117Cmd.mjs --part 1/3 --to-file <path> [--steps 300]                  the child's mode of run (scene p of P)
+// Reads brain/rig-results/head-to-head115-h116.json for check 5; writes only head-to-head117.json.
+"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import * as X from "./headToHead117.mjs";
+import { SCENES, STEPS } from "./headToHead96.mjs";
+const eng = fileURLToPath(new URL("../../", import.meta.url)), self = fileURLToPath(import.meta.url);
+const args = process.argv.slice(2), val = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
+const RR = eng + "brain/rig-results/", steps = Number(val("--steps", STEPS));
+const prior = () => { const f = RR + "head-to-head115-h116.json"; return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; };
+const plain = (r) => { const { final, ...ref } = r.ref; return { ...r, ref }; };
+const finish = (au, out) => {
+    const lines = X.report(au, prior()); for (const l of lines) console.log(l);
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, "head-to-head117.json"), JSON.stringify({ steps: au.steps, results: au.results, constants: au.constants, report: lines }));
+};
+if (has("--part")) {
+    const [p, P] = val("--part", "0/1").split("/").map(Number), file = val("--to-file", null);
+    if (!file) { console.error("--part needs --to-file"); process.exit(2); }
+    const results = {};
+    SCENES.forEach((s, i) => { if (i % P === p) results[s] = plain(X.runScene(s, { steps })); });
+    fs.writeFileSync(file, JSON.stringify(results));
+} else if (args[0] === "run" && has("--from-json")) {
+    finish(JSON.parse(fs.readFileSync(path.resolve(val("--from-json", "")), "utf8")), path.resolve(val("--out", RR)));
+} else if (args[0] === "run" || args[0] === "read") {   // "read" is the phase tools/ship/rigRunner.mjs runs
+    const parts = Number(val("--parts", 3)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "h117-")), files = Array.from({ length: parts }, (_, p) => path.join(tmp, `part${p}.json`));
+    console.log(`[h117] ${SCENES.length} scenes x ${X.ARM_IDS.length} arms, ${steps} steps at dt 1/300, reference ${X.REFERENCE}, in ${parts} parts`);
+    const codes = await Promise.all(files.map((f, p) => new Promise((resolve) => {
+        const child = spawn(process.execPath, [self, "--part", `${p}/${parts}`, "--to-file", f, "--steps", String(steps)], { stdio: ["ignore", "inherit", "inherit"] });
+        child.on("close", resolve);
+    })));
+    if (codes.some((c) => c !== 0)) { console.error(`a part FAILED (exit codes ${codes.join(", ")})`); process.exit(1); }
+    const results = {};
+    for (const f of files) Object.assign(results, JSON.parse(fs.readFileSync(f, "utf8")));
+    fs.rmSync(tmp, { recursive: true, force: true });
+    finish({ steps, results: Object.fromEntries(SCENES.map((s) => [s, results[s]])), constants: X.constantsOf() }, path.resolve(val("--out", RR)));
+} else { console.error("usage: run [--parts 3] [--steps 300] | run --from-json <file>   (see the header)"); process.exit(2); }

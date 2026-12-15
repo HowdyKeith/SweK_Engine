@@ -17196,6 +17196,14 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the eighteen gates the v4944 merge of six chat branches with H103-H115, the lab's GPU self-contact and the TailRemote bridge brought that no closing named (H103-H113 and H115's gates, the lab fold, the timing rule, the fly escape and gain-oracle rounds, the priced held-out reader, the TailRemote bridge); each run alone on this box, all green",
     }),
+    since653: Object.freeze({
+        at: "the sandbox round after v4943 (unshipped): A, B and E", swept: 17, green: 17, red: 0,
+        added: Object.freeze([
+            "tools/ship/headToHead115-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze(["tools/ship/devicePresent-selfcheck.mjs (the flag row reads tools/ship/presentArgs.mjs's probe, not a literal --use-angle=vulkan)", "tools/ship/lightingCost-selfcheck.mjs (section 4: the committed rig reports' sea haze asserted)"]),
+        verdict: "A: splatGpuPage and gpuTimerOverlay were red under v4942's --use-angle=vulkan, and so on this box were pageShot, fsrThreeWorld and devicePresent -- the reverse of v4942's reading on the same browser build. PRESENT_ARGS is now chosen per boot by tools/ship/presentArgs.mjs (first candidate whose device survives 60 frames); all 16 PRESENT_ARGS gates green alone, three probe sabotages logged. B: lightingCost section 4, four sabotages red. E: H115 built and run, NOT WEIGHED (reference 97.48 percent converged); its gate green, five sabotages red after two inputs were fixed.",
     since654: Object.freeze({
         at: "v4945", swept: 16, green: 16, red: 0,
         added: Object.freeze([

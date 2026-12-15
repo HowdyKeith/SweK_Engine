@@ -6216,3 +6216,12 @@ Each model cell is control / silenced / share. The control peak times are Part 1
 **What could follow (nothing registered).**
 - **Why the model's LPLC2 share is short of the fly's.** The population's L, scale and W_LPLC2 were set on peak TIMES (Parts 97 and 121), never on Figure 2E's heights. Whether a scale fitted to one r/v's share holds at the other three would be a registered fit with a held-out r/v.
 - **A stimulus where L passes 2.4** would let DIV and SUB part (Part 122's backlog named two looms at once, or a loom after a long dim). Each would need the fly's numbers to compare with.
+
+## LINE B: a parallel series of Parts 131 to 150, kept in its own file (v4948)
+
+From Part 130 this series was continued on two branches at once (2026-12-10 to 12-13). This file holds main's continuation. The other, from branch `claude/epic-cori-2hm1my`, is in **`brain/FLY_PVLP011_LINE_B_WIP.md`**, with its code in `brain/lplc2PopulationB.mjs`, `tools/ship/takeLplc2PopulationB.mjs` and `brain/lplc2PopulationB-selfcheck.mjs`. **Its Part numbers are its own**: its Parts 131 to 150 are not this file's Parts 131 to 139. It went from Part 122 to Ache 2019 Figures S3C and S4A, found that the fly has an inhibition LPLC2 does not drive (its Part 139), and left a registration open against a figure not yet in hand (its Part 150). Its open thread is the backlog item `fly-pvlp011-line-b`.
+
+**Part 122 was built and run twice, independently, and the two agree.** The registration above is shared; each line wrote its own code, read Figure S3B itself and ran the test once.
+- The figure: the two readings (`brain/ache2019FigS3B.json`, this line's; `brain/ache2019FigS3BLineB.json`, line B's; the same PDF) differ by at most 0.0067 mV on the control series, 0.0033 mV on LPLC2 silenced and 0.0047 mV on LPLC2's share, within the 0.005 to 0.009 mV per point each line gives as its reading error.
+- The model: the two builds differ in the disc's dtheta/dt as it pops on (here theta / step over one frame; line B 0), which moves only the LC4 term, and the LPLC2 share subtracts it out.
+- The verdict: this file's Part 137 and line B's Part 131 both read THEY DO NOT PART ON POP-ON DISCS, for the same reason -- the per-cell LPLC2 population gives nothing to a disc that pops on. That blind spot is the backlog item `fly-lplc2-pop-on-blind`, found by both lines.
