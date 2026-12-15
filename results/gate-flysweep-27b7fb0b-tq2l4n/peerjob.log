@@ -1,0 +1,61 @@
+
+1. THE CONSTANTS AND THE SETTINGS   (the section before took 0.2 s)
+  PASS  register 45's configuration: size 256, 2 launches, 6 flight frames, 6 stamped lone frames a setting, a ring of 2; the ladder 1 to 1024; the grid subdiv 1, 2, 3 by threshold 0.02, 0.03, 0.05, 0.08
+  PASS  the thresholds: the knee at 0.1 ms between 64 and 256, linear from 256 at r2 0.98, launches within 0.02 ms, 1024's cost 0.85 to 1.0, a saving of 80 percent at a change of 0.01
+  PASS  sweepSettings: 20 in run order -- the 8 ladder settings (one level) first, then the 12 grid settings at 1024 bodies, subdiv by threshold
+  PASS  no options: the registered configuration (2 launches); --reps and --warmup are not options here; sweepArgs hands through the stamped frames, advance and ring
+  PASS  the page's script (as TEXT): one clock, batch and gather for every setting; each setting's field built with its coarse level, six stamped lone frames, its words when asked, and destroyed before the next
+
+2. runSweepLaunch, lineFit AND sweepStats   (the section before took 0.0 s)
+  PASS  runSweepLaunch: every setting measured in order; words asked only of N1024 and the grid
+  PASS  per setting: the median render and compute spans, the frames read and the nulls; the grid's picture change against N1024's words (subdiv 1 0.01, 2 0.005); the ladder's change null
+  PASS  a stamped frame that read nothing is counted in nulls and left out of the median
+  PASS  runSweepLaunch refuses by name: no measure, n 0, settings without N1024, a grid setting before N1024
+  PASS  the picture change is the LARGEST over the flight frames (0.04 of 0.01 and 0.04)
+  PASS  the knee ON its edge: a cost of exactly 0.1 at N 64 (render 0.1 over 0) makes 64 the knee
+  PASS  lineFit, worked by hand: (0,1) (1,3) (2,5) (3,7) is y = 1 + 2x with r2 1; (0,1) (1,0) (2,3) (3,2) has slope 0.6, intercept 0.6, r2 0.36; refusals by name
+  PASS  sweepStats, worked by hand on that launch: cost(64) 0, cost(128) 1/16, cost(256) 3/16 -> the knee at 256; above 256 a line of 1/1024 ms a body with r2 1; the grid's saving and share
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  seven rows K1 to K7, all held on this fixture; on software (or no flag) K3 to K7 NOT READ, K1 and K2 graded
+  PASS  K1: one launch misses; a setting missing misses; a null stamped frame misses; five frames instead of six misses
+  PASS  K2 ON its edges: equal changes across subdivs hold (<=); subdiv 3 above subdiv 2 at one threshold misses; a missing change misses
+  PASS  K3 reads BOTH launches: the first at 0.9375 and the second at 1.0625 misses
+  PASS  K3 at its edges: a 1024 cost of 1.0 holds and 0.875 holds; 1.0625 misses and 0.8125 misses
+  PASS  K4 beside its edges (0.1 is not a binary fraction): cost(64) 0.09375 and cost(256) 0.125 hold; cost(64) 0.125 misses; cost(256) 0.0625 misses
+  PASS  K5: a straight line above 256 holds (r2 1); a bent one misses
+  PASS  K6 beside its edge (0.02 is not a binary fraction): a difference of 0.015625 holds; 0.03125 misses; one launch alone misses
+  PASS  K7: a setting saving 80 percent or more at a change of at most 0.01 in both launches holds; none such misses; one that qualifies in only one launch misses
+  PASS  the report: `----` lines; the adapter; per launch the ladder (render span and cost per N, the knee, the slope, the fixed work) and the grid (render, share saved, picture change); the seven forecasts last
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes TWO harness calls with the registered arguments and the hardware arguments; exits 0, prints the report then SWEEP_JSON, writes --out as the same object
+  PASS  a launch that is skipped or fails ends the run with exit 3, naming the launch
+  PASS  a small real run (size 32, two launches) exits 0 with a SWEEP_JSON line, no page error
+  PASS  in both launches every one of the 20 settings read six stamped frames with no null, and every grid setting has a finite picture change
+
+5. THE REGISTERED EXPERIMENT (size 256; two launches of the ladder and the grid; the engine's own device), printed   (the section before took 83.4 s)
+  PASS  the run ran two pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, all 20 settings in both launches
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 45 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 2 launches; each setting 6 stamped lone frames on the card's clock
+  ----  launch 1 ladder (render span; cost over 1 body): 1 0.081 (0.000), 64 0.142 (0.061), 128 0.211 (0.130), 256 0.358 (0.277), 384 0.481 (0.401), 512 0.617 (0.536), 768 0.891 (0.810), 1024 1.161 (1.080); knee 128; above 256: 1.051 us a body, r2 0.9998; compute (fixed work) at 1 and 1024: 0.495, 0.506
+  ----  launch 1 grid (render span; saving as a share of the 1024 cost; picture change): subdiv 1: 0.02 0.299 (80%; 0.015), 0.03 0.201 (89%; 0.015), 0.05 0.153 (93%; 0.020), 0.08 0.134 (95%; 0.026) | subdiv 2: 0.02 0.353 (75%; 0.007), 0.03 0.249 (84%; 0.009), 0.05 0.205 (89%; 0.012), 0.08 0.187 (90%; 0.012) | subdiv 3: 0.02 0.491 (62%; 0.007), 0.03 0.414 (69%; 0.007), 0.05 0.378 (72%; 0.007), 0.08 0.498 (61%; 0.007)
+  ----  launch 2 ladder (render span; cost over 1 body): 1 0.080 (0.000), 64 0.143 (0.063), 128 0.212 (0.132), 256 0.360 (0.280), 384 0.483 (0.402), 512 0.619 (0.538), 768 0.891 (0.811), 1024 1.161 (1.081); knee 128; above 256: 1.049 us a body, r2 0.9998; compute (fixed work) at 1 and 1024: 0.498, 0.501
+  ----  launch 2 grid (render span; saving as a share of the 1024 cost; picture change): subdiv 1: 0.02 0.299 (80%; 0.015), 0.03 0.201 (89%; 0.015), 0.05 0.151 (93%; 0.020), 0.08 0.134 (95%; 0.026) | subdiv 2: 0.02 0.356 (74%; 0.007), 0.03 0.250 (84%; 0.009), 0.05 0.205 (88%; 0.012), 0.08 0.188 (90%; 0.012) | subdiv 3: 0.02 0.501 (61%; 0.007), 0.03 0.582 (54%; 0.007), 0.05 0.523 (59%; 0.007), 0.08 0.499 (61%; 0.007)
+  ----  FORECAST K1: HELD -- both launches ran every setting; every stamped frame read its probe and work spans   2 launches; 20 settings, nulls 0; 20 settings, nulls 0
+  ----  FORECAST K2: MISSED -- the picture change falls as the coarse level gets finer: at every threshold, subdiv 3's <= subdiv 2's <= subdiv 1's, both launches   0.02: 0.015/0.007/0.007, 0.03: 0.015/0.009/0.007, 0.05: 0.020/0.012/0.007, 0.08: 0.026/0.012/0.007 | 0.02: 0.015/0.007/0.007, 0.03: 0.015/0.009/0.007, 0.05: 0.020/0.012/0.007, 0.08: 0.026/0.012/0.007
+  ----  FORECAST K3: MISSED -- 39.3 repeats: the cost of 1024 bodies is 0.85 to 1 ms, both launches   1.080, 1.081 ms
+  ----  FORECAST K4: HELD -- the knee lies between 64 and 256: cost(64) < 0.1 and cost(256) >= 0.1, both launches   cost(64) 0.061, cost(128) 0.130, cost(256) 0.277; knee 128 | cost(64) 0.063, cost(128) 0.132, cost(256) 0.280; knee 128
+  ----  FORECAST K5: HELD -- above 256 the cost is linear: r squared >= 0.98, both launches   r2 0.9998, 1.051 us a body | r2 0.9998, 1.049 us a body
+  ----  FORECAST K6: MISSED -- the two launches agree: every setting's render span within 0.02 ms   largest difference 0.168 ms (S3T0.03)
+  ----  FORECAST K7: HELD -- some grid setting saves at least 80 percent of the 1024 cost with a picture change at most 0.01, both launches   S2T0.03
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 8.6 s)
+  ----  forecast K8: HELD -- this gate ran in 92.1 s against the registered 600 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  K8 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 45 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 3ad226a17 -- the section exists, every one of its 8 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+33/33 checks pass

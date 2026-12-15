@@ -1,0 +1,13 @@
+{
+ "id": "gate-flysweep-27b7fb0b-tq2l4n",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 134.863,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-15T04:55:55.795Z",
+ "note": ""
+}
