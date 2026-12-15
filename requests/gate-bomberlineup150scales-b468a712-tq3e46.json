@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-bomberlineup150scales-b468a712-tq3e46",
+ "kind": "gate",
+ "gate": "tools/ship/bomberLineup150Scales-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T15:09:42Z",
+ "commit": "b468a71288fdf75386b56b70aa9ac59a825b9194",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "v4947 rig verify: this gate was red on win32 and green on linux; run alone so the seed-11 row's full detail (the flown values) is in the log"
+}
