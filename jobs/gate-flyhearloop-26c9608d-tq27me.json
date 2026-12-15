@@ -10,5 +10,6 @@
  "created": "2026-12-14T23:51:50Z",
  "commit": "26c9608d14e37c23cd393ec48a0ef68244a57e12",
  "by": "vm",
- "note": "3c, section 41: asking for completion inside the pipelined loop, read on the card's clock (B, BH, F1, F1H, eight launches); forecasts H2-H5 are the rig's"
+ "note": "3c, section 41: asking for completion inside the pipelined loop, read on the card's clock (B, BH, F1, F1H, eight launches); forecasts H2-H5 are the rig's",
+ "sig": "3febfc0f73ff939de0a3bd6200ca283a9be417bf87ce38c90ab7254ecb92b598"
 }
