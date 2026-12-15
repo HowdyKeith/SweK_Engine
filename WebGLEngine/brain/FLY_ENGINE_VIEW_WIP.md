@@ -3888,3 +3888,42 @@ What the card shows is R2 to R5's.
 ### 44.2 THE SWEEP
 
 20 one-spot mutants (the harness's trace option H1-H6, flyTraceTiming T1-T12, the command X1-X2), each gate run stopped where section 6 begins: **all 20 red by name**, no green mutant, so no finding. The records were read off their gates and committed with the code: assertionShape 2964, runtimeGap 7267 files (WebGPU 118 to 119: the gate's tiny traced page), cliArgs NEWER and orphanSets admit flyTrace. An existing harness gate (`deviceCompute`) ran green after the harness's edit.
+
+### 44.3 RESULT on the rig, the read (2026-12-15: Keith approved the request `gate-flytrace-81bac175-tq2cvh` at `81bac1751`; peer "Greener", status ok, exit 0, a 76.4 s job, the gate's own clock 33.3 s, 39 of 39 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in all three launches. **The trace came back whole in every launch** (about 1,700 events kept of about 10,800), with every timed step's marks, and polls and returns in every block. Medians, ms:
+
+| launch | MF (heard) step | polling interval | polls a step | resume | MFoff step | **polling interval** | polls a step | resume (steps with a return) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1.80 | **0.015** | 21.5 | 0.051 | 2.55 | **0.652** | 2.5 | 0.057 (14 of 20) |
+| 2 | 1.90 | **0.015** | 19.0 | 0.052 | 2.00 | **0.585** | 2.0 | 0.053 (15 of 20) |
+| 3 | 1.95 | **0.015** | 20.0 | 0.052 | 2.60 | **1.169** | 2.5 | 0.054 (15 of 20) |
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **R1** | the trace captured, every mark in it, polls and returns in every block | 85 | all of it | **HELD** |
+| **R2** | unheard, the GPU process polls at least twice as far apart | 55 | 39 to 78 times as far | **HELD** |
+| **R3** | unheard, the polling interval 0.5 to 5 ms | 50 | 0.585, 0.652, 1.169 | **HELD** |
+| **R4** | the page resumes within 0.3 ms of its return, both ways | 55 | 0.051 to 0.057 | **HELD** |
+| **R5** | under tracing, 41.3's effect repeats (>= 0.4 ms) | 60 | 0.75, 0.10, 0.65: mean 0.50 | **HELD** |
+| **R6** | the gate <= 600 s here | 50 | 196.5 s (44.1); the rig 33.3 s | **HELD** |
+
+6 of 6 held, against 3.55 expected.
+
+**What it says -- where the completion waits, and what asking does.**
+* **The page is never the slow part.** Once the page's process has Dawn's return, the page resumes within 0.05 ms, heard or not (R4).
+* **The wait is in the GPU process, which looks for finished work on a timer when nothing asks:** a median of 0.6 to 1.2 ms between polls, about two polls a frame (R2, R3). A frame that finishes just after a poll waits most of an interval before the page can know. Six steps in twenty unheard saw NO return inside the step at all: their completion came back during the step before.
+* **Asking makes the GPU process poll continuously:** every 0.015 ms, about twenty polls a frame. Completion is then noticed at once, and the page submits the next frame in time to keep the card busy (41.3).
+* **So the series' "completion cadence" is Chromium's GPU process polling Dawn on a timer of about a millisecond.** It was first met in 2r (section 27) as about 3 ms for a lone trip and in 40.3 as a moving millisecond in the pipelined wait. **Asking (`onSubmittedWorkDone`) does not make the card faster; it makes Chromium look sooner.** That is why it helps exactly where the card is busy and the page must hear quickly (41.3), and changes little where the card is idle anyway.
+* Under tracing, hearing still saves 0.50 ms on average, though one launch (2) read only 0.10. Tracing costs some of the timing it reads, but not the effect.
+
+**Not said.**
+* Why the timer's interval differs between launches (0.585 to 1.169 ms; it may be a delayed task rescheduled from whatever the GPU process last did).
+* Chromium's and Dawn's code: the trace names the tasks, not why they are scheduled when they are.
+* Another browser, OS or card.
+
+**The scheduling chain the series has now read end to end, at 1024 bodies on this card:**
+1. the card's own work is steady (39.3);
+2. it sits idle while the page waits (40.3);
+3. the page waits because the GPU process polls Dawn on a timer of about 1 ms (44.3);
+4. asking makes it poll continuously, the card stays busy, and the frame drops to the card's own pace (41.3, 43.3) -- now the engine's default in `brain/flyEyeFrame.mjs`.
