@@ -12,5 +12,6 @@
  "shipVersion": "v4947",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4947 re-verify at main's head after the bomber cell fix: verify then afterVerdict on a fresh clone, before publishing"
+ "note": "v4947 re-verify at main's head after the bomber cell fix: verify then afterVerdict on a fresh clone, before publishing",
+ "sig": "bc9ce9c083853a0166fb070b89a2fd1faba1f6d6de79e2383235ac702f6878e3"
 }
