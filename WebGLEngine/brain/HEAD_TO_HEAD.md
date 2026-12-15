@@ -5639,3 +5639,17 @@ Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The networ
 **Predictions.** R1 (75%): FASTER. R2 (70%): every size's speed-up lands within 10% of H126's unweighed reading. R3 (85%): check 2 passes.
 
 **If it is weighed and FASTER,** H126's switch-over goes ahead: the lab's CPU path and the cloth proposer use the new network.
+
+## Round H127, RESULT (run 2026-12-15) -- FASTER, weighed: 2.20x at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 2.20x (71.9 -> 32.6 ms per call).** All three checks passed: both network files were H126's (git blobs as registered), every load reading before a timed call was at most 0.67 on this 4-core box (the line is 2.0), and every size has 20 calls of each network after 3 warm-ups. The box was already quiet (one-minute load 0.25), so the command waited 0 s.
+
+| Sheet | Old `forward` | New | Speed-up | H126 (unweighed) | Largest load |
+|---|---|---|---|---|---|
+| 21 x 21 (441) | 71.9 ms | 32.6 ms | 2.20x | 2.25x | 0.31 |
+| 41 x 41 (1,681) | 264.4 ms | 111.0 ms | 2.38x | 2.39x | 0.41 |
+| 81 x 81 (6,561) | 1,010.2 ms | 431.3 ms | 2.34x | 2.30x | 0.67 |
+
+**Predictions:** R1 (FASTER) hit; R2 (every size within 10% of H126) hit, the largest move 2.2%; R3 (check 2 passes) hit. With H126's checks 1-2 this also grades H126's Q1 (at least 2x) as a hit, Q2 (at least 5x) as a miss and Q3 (81 x 81 within 25% of 21 x 21) as a hit.
+
+**Switch-over done (H126's clause).** `nedoSolver.step` takes an optional `forward`; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoClothProposer.mjs` `nedoArm`) hand in `nedoNetFast`'s. Because the outputs are bit-identical, every digest and result in H102-H124 stands; the proposer gate's bit-for-bit row against H124 and the lab-scene, fold, H98, H118 and H126 gates all pass with it. The proposer's per-iteration cost constant moves from 80 to 35 ms (the score ranks the same way; only its value changes). What is still unmeasured: a full lab CPU step on this box end to end, and any browser's timing (these are Node's).

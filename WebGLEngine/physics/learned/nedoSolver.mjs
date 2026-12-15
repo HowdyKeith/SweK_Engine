@@ -62,14 +62,17 @@ const placePins = (model, x, targets) => {
 };
 
 // One step. ctx: { dt, gravity, planes (or null), pinTargets (3 per pinned vertex, in vertex order) }.
-// opts: { iterations, weights, graph, trace } -- trace(k, candidate) is called after every iteration.
+// opts: { iterations, weights, graph, trace, forward } -- trace(k, candidate) is called after every iteration.
+// H127: opts.forward(input, pinned, graph), optional, runs the network in step() instead of nedoNet.forward -- the
+// lab's CPU path and the cloth proposer hand in nedoNetFast's, bit-identical to forward (H126 checks 1-2) and 2.2x
+// faster (H127).
 // The step's body is ONE generator that yields each network call ({ input, pinned, graph }) and is resumed with its
 // output; step() answers with the float64 port, stepAsync() with an awaited network (H98: the WGSL one), so the two
 // share every line of NeDO's iteration and differ only in who runs the network.
 export function step(state, model, ctx, opts) {
     const g = stepBody(state, model, ctx, opts);
     let r = g.next();
-    while (!r.done) r = g.next(r.value.dat ? datOf(r.value.dat) : forward(opts.weights, r.value.input, r.value.pinned, r.value.graph));
+    while (!r.done) r = g.next(r.value.dat ? datOf(r.value.dat) : opts.forward ? opts.forward(r.value.input, r.value.pinned, r.value.graph) : forward(opts.weights, r.value.input, r.value.pinned, r.value.graph));
     return r.value;
 }
 // H109: DAT's fractions are a request the step body yields too, answered by the JavaScript port here and in stepAsync

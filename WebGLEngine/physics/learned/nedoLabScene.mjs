@@ -25,6 +25,7 @@ import * as X96 from "../../tools/ship/headToHead96.mjs";
 import { foldScene, selfContactOf } from "../../tools/ship/headToHead107.mjs";
 import { meshGraph } from "./nedoNet.mjs";
 import { createState, step, stepAsync } from "./nedoSolver.mjs";
+import { makeFastForward } from "./nedoNetFast.mjs";
 
 export const LAB_SCENES = Object.freeze(["HANG", "DRAPE", "TWIST"]);   // H98's three, which run either solver (H98's gate reads this)
 export const NEDO_ONLY = Object.freeze(["FOLD"]);   // XPBD has no floor and no self-contact
@@ -78,7 +79,10 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         }
         if (!weights) throw new Error("nedoLabScene: NeDO needs the weights or a network");
         c.path = "cpu"; c.datOnGpu = false;
-        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, ...sco });
+        // H127: nedoNetFast, bit-identical to nedoNet.forward and 2.2x faster; rebuilt when the page hands in other weights
+        if (!c.fast || c.fast.weights !== weights) c.fast = { weights, run: makeFastForward(weights, model.n, graph) };
+        const fast = c.fast.run;
+        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, forward: (i, p) => fast(i, p), ...sco });
         after(c.nedo.positions, c.nedo.velocity);
         return null;
     };

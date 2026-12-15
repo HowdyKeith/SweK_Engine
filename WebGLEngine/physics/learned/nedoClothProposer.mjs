@@ -36,6 +36,7 @@ import * as FP from "../../tools/ship/headToHead124.mjs";
 import { difference } from "../xpbd/incrementalPotential.mjs";
 import { meshGraph, loadWeights } from "./nedoNet.mjs";
 import { createState, step } from "./nedoSolver.mjs";
+import { makeFastForward } from "./nedoNetFast.mjs";
 
 export const INSTRUMENT = "nedo-cloth";
 export const CLOTH_ITERS = Object.freeze([5, 10, 20]);
@@ -57,7 +58,7 @@ export const YARDSTICKS = Object.freeze({ HANG: "full", DRAPE: "fixed-point", TW
 // H101's three runs sharing the box's four cores. The score uses it only for its ORDER (fewer iterations, more steps
 // per second), so the box's load moves the number and never the ranking. (H102's registration said "about 80 ms" for
 // a whole 20-iteration step; that was wrong by twenty times, and its AMENDED note says so.)
-export const CPU_MS_PER_ITERATION = 80;
+export const CPU_MS_PER_ITERATION = 35;   // H127: nedoNetFast at 21 x 21 (32.6 ms) plus the energy gradient; 80 with nedoNet.forward
 export const WEIGHTS_FILES = Object.freeze({ manifest: "nedo-2026-12-08.manifest.json", bin: "nedo-2026-12-08.f32.bin" });
 export const proposerId = (scene) => "nedo-cloth-" + scene.toLowerCase();
 
@@ -86,11 +87,11 @@ const NOT_READY = "the NeDO weights are not loaded -- await nedoClothProposer.re
 export function nedoArm(k, W) {
     return {
         id: "NEDO-" + k, make(scene, model) {
-            const graph = meshGraph(model.n, model.edges);
+            const graph = meshGraph(model.n, model.edges), fast = makeFastForward(W, model.n, graph);   // H127: bit-identical, 2.2x
             let state = null;
             return (x, v, n) => {
                 if (!state) state = createState(x, v);
-                step(state, model, { dt: X96.DT, gravity: scene.gravity, planes: scene.planesAt(x), pinTargets: scene.pinTargets((n + 1) * X96.DT) }, { iterations: k, weights: W, graph });
+                step(state, model, { dt: X96.DT, gravity: scene.gravity, planes: scene.planesAt(x), pinTargets: scene.pinTargets((n + 1) * X96.DT) }, { iterations: k, weights: W, graph, forward: (i, p) => fast(i, p) });
                 return { x: state.positions, v: state.velocity };
             };
         },

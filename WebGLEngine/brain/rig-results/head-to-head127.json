@@ -1,0 +1,53 @@
+{
+ "cores": 4,
+ "startLoad": 0.25,
+ "waitedS": 0,
+ "blobs": {
+  "physics/learned/nedoNetFast.mjs": "86e467850cfb2cfaa89a887d71cac78372518791",
+  "physics/learned/nedoNet.mjs": "3d6c3aa224dafaad86a9f56a05183629aa43030a"
+ },
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "old": 71.89713199999994,
+   "fast": 32.610821999999985,
+   "factor": 2.2047016171502816,
+   "maxLoad": 0.31,
+   "reps": 20
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "old": 264.3681349999997,
+   "fast": 110.98698200000035,
+   "factor": 2.381974266135094,
+   "maxLoad": 0.41,
+   "reps": 20
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "old": 1010.2138189999969,
+   "fast": 431.27739400000064,
+   "factor": 2.342376004525745,
+   "maxLoad": 0.67,
+   "reps": 20
+  }
+ ],
+ "constants": {
+  "QUIET": 1,
+  "LOAD_SHARE": 0.5,
+  "FASTER": 2
+ },
+ "report": [
+  "[h127] VERDICT FASTER AT 21 x 21: 2.20x (71.9 -> 32.6 ms per call); 21 x 21: 2.20x, 41 x 41: 2.38x, 81 x 81: 2.34x",
+  "[h127] waited 0 s for the one-minute load to fall below 1 (it read 0.25)",
+  "[h127] physics/learned/nedoNetFast.mjs: H126's file",
+  "[h127] physics/learned/nedoNet.mjs: H126's file",
+  "[h127] 21 x 21 (441 vertices): old 71.9 ms, fast 32.6 ms, 2.20x (H126 read 2.25x); load at most 0.31 on 4 cores",
+  "[h127] 41 x 41 (1681 vertices): old 264.4 ms, fast 111.0 ms, 2.38x (H126 read 2.39x); load at most 0.41 on 4 cores",
+  "[h127] 81 x 81 (6561 vertices): old 1010.2 ms, fast 431.3 ms, 2.34x (H126 read 2.3x); load at most 0.67 on 4 cores",
+  "[h127] every size within 10% of H126: true"
+ ]
+}
