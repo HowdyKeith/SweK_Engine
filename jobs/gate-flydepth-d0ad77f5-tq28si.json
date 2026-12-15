@@ -10,5 +10,6 @@
  "created": "2026-12-15T00:17:06Z",
  "commit": "d0ad77f5ad9898d153a94c84ebfee0ca8feff88c",
  "by": "vm",
- "note": "3d, section 42: two frames in flight at 1024 bodies, read on the card's clock (B, BD, F1, F1D, eight launches); forecasts P2-P5 are the rig's"
+ "note": "3d, section 42: two frames in flight at 1024 bodies, read on the card's clock (B, BD, F1, F1D, eight launches); forecasts P2-P5 are the rig's",
+ "sig": "538640c103eca83bf40b6cdac0cd4487dfd8143406bf407ba836f5dd671f934a"
 }
