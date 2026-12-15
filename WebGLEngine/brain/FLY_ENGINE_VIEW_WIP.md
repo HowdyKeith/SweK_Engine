@@ -3577,3 +3577,29 @@ No number of this stage exists.
 On SwiftShader P1 is graded and **P2 to P5 are NOT READ**.
 
 **What a hold would say, and would not.** P2 with P3 would say a deeper pipeline is the cure for the idle card at this load: an engine default to weigh (the cost is a frame of latency). **Not said:** the latency each depth adds to what the fly sees (a step is a rate, not a delay); three or more in flight; another browser, OS or card.
+
+### 42.1 RESULT on SwiftShader, the read (2026-12-15: the code and the gate at `6325b07a`, the sweep's log at `a19bd1363`, 32 rows, 0 red; the gate's run after the sweep, read ONCE. The first blind run, at `6325b07a`, read 32 of 32, and its `----` lines were not read.)
+
+**What I saw before the read:** one small run (size 32, two launches), every number masked but the lags: every step collected at its depth. No time.
+
+**One fixture mistake of mine in sections 1 to 4, before the blind run:** the warm-up row's timed periods are 2, 3, 4, as its own text said, not 3, 4, 5.
+
+The adapter: google swiftshader (SOFTWARE). Eight launches as registered. Every way 1/2; every timed frame's timeline read; **every step collected at its way's depth** (B 1, BD 2, F1 1, F1D 2).
+
+**The depth's effect, F1D - F1, ms:**
+* step: 23.5, 21.3, 1.6, 40.8, -17.2, -11.1, 9.3, -1.9 (**mean +8.3**, within the steps' launch-to-launch spread of 27 to 33);
+* the card's gap: 0.038 at both depths.
+
+BD - B step: mean -0.19.
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **P1** | eight launches, every timeline read, every step at its depth | 85 | all of it | **HELD** |
+| P2-P5 | the rig's | | NOT READ (software) | |
+| **P6** | the gate <= 720 s | 50 | 363.1 s | **HELD** |
+
+**What it says, on software only.** On SwiftShader the device is never idle (gap 0.04 ms at either depth), so a second frame in flight has no gap to fill and changes nothing beyond the noise. The card is where P2 to P5 can tell.
+
+### 42.2 THE SWEEP
+
+19 one-spot mutants (flyDepthTiming Q1-Q18, flyDepth X1), each gate run stopped where section 5 begins. **18 red by name. One green that is not a finding: Q6** (the lag reported as the registered depth instead of measured). While collection is right, the measured lag IS the depth, so no input tells Q6 from the code: an equivalent mutant, said in the gate's header. The collection order itself is read directly by the rows that kill Q2, Q3 and Q10. The records were read off their gates and committed with the code: assertionShape 2962, runtimeGap 7260 files, cliArgs NEWER and orphanSets admit flyDepth.
