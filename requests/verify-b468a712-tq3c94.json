@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-b468a712-tq3c94",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T14:29:28Z",
+ "commit": "b468a71288fdf75386b56b70aa9ac59a825b9194",
+ "by": "vm",
+ "shipVersion": "v4947",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4947 as shipped on main (b468a7128): the rig's verify and afterVerdict on a fresh clone, before publishing the release"
+}
