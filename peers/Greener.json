@@ -10,7 +10,7 @@
   "job": "verify-ff10f330-tq3eeq"
  },
  "since": "2026-12-15T15:20:19.029Z",
- "seen": "2026-12-15T15:20:19.029Z",
+ "seen": "2026-12-15T15:30:27.962Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
