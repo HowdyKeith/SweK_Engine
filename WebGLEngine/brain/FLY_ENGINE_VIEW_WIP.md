@@ -4028,3 +4028,55 @@ The adapter: google swiftshader (SOFTWARE). Two launches, all 20 settings, every
 * W15 (K7 reading only the first: the failing launch was the first).
 
 Four rows now break them. The records were read off their gates and committed with the code: assertionShape 2965, runtimeGap 7270 files, cliArgs NEWER and orphanSets admit flySweep.
+
+### 45.3 RESULT on the rig, the read (2026-12-15: Keith approved the request `gate-flysweep-27b7fb0b-tq2l4n` at `27b7fb0b6`; peer "Greener", status ok, exit 0, a 134.9 s job, the gate's own clock 92.1 s, 33 of 33 rows; read ONCE)
+
+The adapter: nvidia pascal, hardware, the hardware launch, the same in both launches. All 20 settings, every stamped frame read, both launches.
+
+**The ladder, on the card's clock** (render span over one body, ms; launch 1 / launch 2):
+
+| bodies | 64 | 128 | 256 | 384 | 512 | 768 | 1024 |
+|---|---|---|---|---|---|---|---|
+| cost | 0.061 / 0.063 | 0.130 / 0.132 | 0.277 / 0.280 | 0.401 / 0.402 | 0.536 / 0.538 | 0.810 / 0.811 | 1.080 / 1.081 |
+
+* **Knee 128** in both launches.
+* **Above 256: 1.051 and 1.049 microseconds a body, r squared 0.9998.**
+* The fixed work: 0.495 to 0.506 ms at 1 and at 1024.
+
+**The grid at 1024 bodies** (launch 1: render span; share of the 1024 cost saved; picture change):
+
+| | 0.02 | 0.03 | 0.05 | 0.08 |
+|---|---|---|---|---|
+| subdiv 1 (80 triangles) | 0.299; 80%; 0.015 | 0.201; 89%; 0.015 | 0.153; 93%; 0.020 | 0.134; 95%; 0.026 |
+| subdiv 2 (320) | 0.353; 75%; 0.007 | **0.249; 84%; 0.009** | 0.205; 89%; 0.012 | 0.187; 90%; 0.012 |
+| subdiv 3 (1280) | 0.491; 62%; 0.007 | 0.414; 69%; 0.007 | 0.378; 72%; 0.007 | 0.498; 61%; 0.007 |
+
+Launch 2 agrees with launch 1 to within 0.005 ms at subdiv 1 and 2. **At subdiv 3 it does not** (0.03: 0.582; 0.05: 0.523).
+
+| | forecast | % | read | |
+|---|---|---|---|---|
+| **K1** | both launches ran every setting, every stamped frame read | 85 | all of it | **HELD** |
+| K2 | the picture change falls with a finer coarse level at every threshold | 75 | subdiv 3 is not below subdiv 2 at 0.02 (0.007 and 0.007, by a hair the wrong way) | **MISSED** |
+| K3 | the cost of 1024 bodies is 0.85 to 1.0 ms (39.3 repeats) | 80 | 1.080, 1.081 | **MISSED** |
+| **K4** | the knee between 64 and 256 | 50 | 128 (cost(64) 0.06, cost(256) 0.28) | **HELD** |
+| **K5** | linear above 256, r squared >= 0.98 | 60 | 0.9998, both | **HELD** |
+| K6 | the launches agree within 0.02 ms on every setting | 75 | ladder and subdiv 1 and 2 within 0.005; **subdiv 3 off by up to 0.168** | **MISSED** |
+| **K7** | some setting saves >= 80% at a picture change <= 0.01, both launches | 50 | **subdiv 2 at 0.03** (84%, 0.009) | **HELD** |
+| **K8** | the gate <= 600 s here | 50 | 268.6 s (45.1); the rig 92.1 s | **HELD** |
+
+5 of 8 held, against 5.25 expected.
+
+**What it says.**
+* **The card's cost of the bodies, now as a rule.** Below about 64 bodies the card hardly notices them (0.06 ms for 64). The knee is at 128. **Above it every body costs 1.05 microseconds, linearly** (r squared 0.9998), and the two launches agree to 0.003 ms. 1024 bodies cost 1.08 ms.
+* **K3 missed: 1.08 against 39.3's 0.92.** This page differs from 39.3's. Each setting's field is built fresh and measured on its own, and the render span is read from six lone frames over the flight, where 39.3 read it inside 2z's rounds. The card is steady within each page; what the cost is depends on the page, by about 15 percent. Not explained.
+* **The second level's best setting on this card is subdiv 2 below r / d 0.03**: 84 percent of the bodies' cost saved (1.08 to 0.25 ms) at a picture change of 0.009. The setting 35 chose (subdiv 2 at 0.05) saves 89 percent but changes the picture by 0.012, past 0.01. Subdiv 1 saves more, but its change (0.015 to 0.026) is twice as large.
+* **Subdiv 3 is not worth having**, and it is the one unsteady thing this round found:
+  * it saves only 54 to 72 percent;
+  * its render span moves between launches by up to 0.17 ms where every other setting agrees to 0.005;
+  * its picture change sits at a floor of 0.007 at every threshold.
+
+  That floor is what K2 tripped over: at the lowest threshold, subdiv 2 already reaches it. **A floor that does not move with the threshold is not the coarse mesh.** Something else changes the words by about 0.007 on the card -- not on SwiftShader, where subdiv 3 went down to 0.004. What it is, this run does not read.
+
+**For the engine.** A caller who asks `brain/flyEyeFrame.mjs` for a second level should ask for **`coarse: { subdiv: 2, threshold: 0.03 }`**. Making that the module's named preset is the next change, if wanted.
+
+**Not said.** Why subdiv 3 is unsteady; what makes the 0.007 floor; why this page's 1024 cost reads 15 percent above 39.3's; another browser, OS or card.
