@@ -1,0 +1,66 @@
+
+1. THE CONSTANTS AND WHAT IS TRACED   (the section before took 0.2 s)
+  PASS  register 44's configuration: size 256, 1024 bodies, 3 launches of 2 rounds, 2 warm-up and 10 pipelined steps, 2m's flight of 6; the ways MF (heard) and MFoff; the thresholds (R2 2 x, R3 0.5 to 5 ms, R4 0.3, R5 0.4)
+  PASS  what is traced: the categories disabled-by-default-gpu.dawn and blink.user_timing; kept: PerformPollingWork, OnGpuControlReturnData and the swek: marks; frozen
+  PASS  no options: the registered configuration (3 launches); traceArgs hands through the registered rounds, bodies and advance
+  PASS  TRACE_CLI_SPEC: exactly the options --frames --launches --out --reps --size --warmup and the flags --hardware and --json, frozen; a misspelt option refused
+  PASS  the page's script (as TEXT): two engine fly-eye frame modules on one 1024-body flight, heard and not, the marked blocks with the page's own performance.mark; everything destroyed
+
+2. THE HARNESS'S trace: ITS REFUSALS AND ITS FILTER   (the section before took 0.0 s)
+  PASS  traceSpecProblem: null and undefined are fine (no trace); a good spec is fine; a prefix alone or names alone is fine
+  PASS  traceSpecProblem refuses by name: not an object, no categories, an empty category, names not a list, an empty prefix, a spec that keeps nothing
+  PASS  keepTraceEvents: keeps the named events and those starting with the prefix, as { name, ph, ts, dur, pid, tid } (dur null when absent, args dropped); a nameless event is skipped
+  PASS  runInEngineOrigin refuses a bad trace by name before anything launches (ok false, not skipped, the reason the harness's)
+
+3. THE PAGE SIDE AND THE TRACE SIDE   (the section before took 0.0 s)
+  PASS  traceOrder: MF, MFoff on even rounds, MFoff, MF on odd; markName
+  PASS  traceBlock: each step marks submit, submits frame i mod length, collects the frame before, marks collected; the warm-up untimed; the last frame collected at the end; timed steps 1.5 ms
+  PASS  runTraceLaunch: blocks numbered in run order -- MF, MFoff, MFoff, MF -- each its marks; the steps pooled per way
+  PASS  runTraceLaunch refuses by name: a way without a module, a way without a flight, no mark or clock, warmup 0
+  PASS  analyzeTrace, worked by hand: MF's polls inside its timed window (1000 to 3000 us) are 1100 .. 2500 -> six intervals of 0.2 ms; MFoff's four polls 10000 .. 13000 -> three of 1.0 ms
+  PASS  analyzeTrace: the resume is the collected mark minus the LAST return inside the step (MF step 1: 2000 - 1950 = 0.05 ms; step 2: 3000 - 2800 = 0.2); MFoff 0.1 and 0.5; polls per step MF 4 and 3, MFoff 2 and 2
+  PASS  analyzeTrace: every block holds polls and returns, no mark is missing; the medians carry the page's steps
+  PASS  a step with no return inside it is counted (noReturn), not given a resume; a return BEFORE the step's submit mark does not count
+  PASS  a missing mark is counted (missingMarks), and its block's window is not read
+  PASS  analyzeTrace refuses events that are not a list
+  PASS  compactAnalysis drops the lists and keeps their counts (MF 6 intervals, 2 resumes) and the medians
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  five rows R1 to R5, all held on this fixture; on software (or no flag) R2 to R5 NOT READ
+  PASS  R1: two launches miss; a trace error misses; a missing mark, a block without polls, a block without returns, or fewer blocks than rounds each miss
+  PASS  R2 ON its edge: an unheard interval of exactly twice the heard (0.5 against 0.25) holds in every launch; a double below in one misses
+  PASS  R3 ON its edges: 0.5 and 5 hold; a double outside either, in one launch, misses
+  PASS  R4 beside its edge (0.3 is not a binary fraction): resumes of 0.25 both ways hold; 0.3125 in one way of one launch misses
+  PASS  R5 beside its edge (0.4 is not a binary fraction): a mean effect of 0.5 holds; 0.375 misses; heard slower misses
+  PASS  the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with the trace's counts and each way's step, polling interval, polls a step and resume; the five forecasts last
+
+5. THE COMMAND, through a scripted page runner; the harness traced and untraced; a small real run   (the section before took 0.0 s)
+  PASS  a good run makes THREE harness calls, each ASKING THE HARNESS TO TRACE (the registered categories, names and prefix) with the hardware arguments; exits 0, prints the report then TRACE_JSON
+  PASS  the TRACE_JSON line keeps each launch's trace COUNTS (kept, total), not its events, and the analysis COMPACTED -- counts and medians, no lists (MF's intervals 0.2 ms, MFoff's 1.0)
+  PASS  a launch whose harness returns no trace ends the run with exit 3, by name; a skipped launch too
+  PASS  the harness on a tiny page: traced, the result as before plus a trace holding the page's own mark and at least one kept GPU event, only kept events' fields; untraced, the same result and NO trace field   {"kept":8,"total":58}
+  PASS  a small real run (size 32, two launches) exits 0 with a TRACE_JSON line, no page error
+  PASS  in both launches the trace came back without error, every timed step's marks were in it, every block held polls and returns, and the heard module asked while the unheard did not   [{"kept":36032,"total":243498},{"kept":35822,"total":242130}]
+
+6. THE REGISTERED EXPERIMENT (size 256; three traced launches of MF and MFoff, 1024 bodies; the engine's own device), printed   (the section before took 27.2 s)
+  PASS  the run ran three traced pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 rounds, every way 20 timed steps
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 44 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 3 launches, each a fresh page of two modules (MF heard, MFoff not), traced: 2 rounds, 2 warm-up and 10 pipelined steps a block
+  ----  launch 1: trace 1752 events kept of 11315; MF step 1.80, polling interval 0.015 (445), polls a step 21.5, resume 0.051 (20; no return 0); MFoff step 2.55, polling interval 0.652 (48), polls a step 2.50, resume 0.057 (14; no return 6)
+  ----  launch 2: trace 1570 events kept of 10005; MF step 1.90, polling interval 0.015 (373), polls a step 19.0, resume 0.052 (20; no return 0); MFoff step 2.00, polling interval 0.585 (46), polls a step 2.00, resume 0.053 (15; no return 5)
+  ----  launch 3: trace 1709 events kept of 10996; MF step 1.95, polling interval 0.015 (465), polls a step 20.0, resume 0.052 (20; no return 0); MFoff step 2.60, polling interval 1.169 (49), polls a step 2.50, resume 0.054 (15; no return 5)
+  ----  FORECAST R1: HELD -- the trace was captured in all 3 launches; every timed step's two marks are in it; every block holds at least one PerformPollingWork and one OnGpuControlReturnData   3 launches; 1752 kept of 11315; MF marks missing 0, blocks with polls 2/2, with returns 2/2, MFoff marks missing 0, blocks with polls 2/2, with returns 2/2 | 1570 kept of 10005; MF marks missing 0, blocks with polls 2/2, with returns 2/2, MFoff marks missing 0, blocks with polls 2/2, with returns 2/2 | 1709 kept of 10996; MF marks missing 0, blocks with polls 2/2, with returns 2/2, MFoff marks missing 0, blocks with polls 2/2, with returns 2/2
+  ----  FORECAST R2: HELD -- unheard, the GPU process polls at least 2 x as far apart: median interval(MFoff) >= 2 x (MF), every launch   0.652 against 0.015; 0.585 against 0.015; 1.169 against 0.015 ms
+  ----  FORECAST R3: HELD -- unheard, the polling interval's median lies between 0.5 and 5 ms in every launch   0.652, 0.585, 1.169 ms
+  ----  FORECAST R4: HELD -- the page resumes promptly: the median resume is at most 0.3 ms, both ways, every launch   MF 0.051 MFoff 0.057; MF 0.052 MFoff 0.053; MF 0.052 MFoff 0.054 ms
+  ----  FORECAST R5: HELD -- under tracing, 41.3's effect repeats: mean step(MFoff) - step(MF) >= 0.4 ms   0.75, 0.10, 0.65: mean 0.500 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 5.9 s)
+  ----  forecast R6: HELD -- this gate ran in 33.3 s against the registered 600 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  R6 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 44 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 5fd0582cd -- the section exists, every one of its 6 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+39/39 checks pass

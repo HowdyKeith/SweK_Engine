@@ -1,0 +1,13 @@
+{
+ "id": "gate-flytrace-81bac175-tq2cvh",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 76.425,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-15T01:48:50.582Z",
+ "note": ""
+}
