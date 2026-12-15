@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyeyeframe-4ff86d1e-tq2bai",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 80.305,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-15T01:16:17.089Z",
+ "note": ""
+}

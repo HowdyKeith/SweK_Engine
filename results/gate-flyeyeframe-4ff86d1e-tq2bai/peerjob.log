@@ -1,0 +1,64 @@
+
+1. THE MODULE'S DEFAULTS, AND THE GATHER'S OWN DEFAULT LEFT AS IT WAS   (the section before took 0.2 s)
+  PASS  FLY_EYE_DEFAULTS: size 256, hearing ON, ring 2, no second level; frozen
+  PASS  brain/flyPageGather.mjs's own default is still OFF (hear = null), so every earlier measuring page measures what it registered
+  PASS  the module's header says to pass hear: false on a software adapter, and why (41.1)
+
+2. THE MODULE, on scripted pieces   (the section before took 0.0 s)
+  PASS  built by default: the field's six scenes (no second level), six face targets and the 6S x S atlas, the batch over the six, a MessageChannel yield, and the gather with ring 2 and HEARING ON
+  PASS  submit(view) is 2v's A1 frame: the view's scene set, ONE frameViews of six views at viewports [f S, 0, S, S] cleared to the sky, the pose, the gather's one submit carrying the atlas frame before its own, its prelude six copies from the atlas at f S into target f THEN the batch
+  PASS  frame(view) is submit then collect; a view with no scene keeps the field as it is
+  PASS  submit refuses a view without eye or P by name
+  PASS  destroy releases everything it made, once, the last made first (the gather, the yield, the batch, the atlas, the six targets, the fields); a second destroy is a no-op; submit after it is refused
+  PASS  hear: false builds no yield and a gather with hearing OFF; coarse and ring are handed through
+  PASS  a build that fails part-way releases what it had made (the targets, the atlas, the fields) and throws the failure
+  PASS  refusals by name: no device, no scene, hear not a boolean, ring 1, size 4
+
+3. THE MEASUREMENT'S CONSTANTS, eyeHandle AND runEyeLaunch   (the section before took 0.0 s)
+  PASS  register 43's configuration: size 256, 1024 bodies, 4 launches of 2 rounds, 2 warm-up and 10 pipelined steps, 2m's flight of 6, 35's second level; the ways M1, M1off, MF, MF2 with their bodies, hearing and second level
+  PASS  no options: the registered configuration (4 launches); eyeArgs hands through the registered rounds, bodies and advance
+  PASS  the page's script (as TEXT): the four modules from the engine, the hand-built A1 reference with hearing off on its own fields and gather, the words compared word for word, runEyeLaunch with each module's asks; everything destroyed
+  PASS  eyeHandle: the ladder M1, M1off, MF, MF2, three frames; a ticket carries its module, so collect goes to the module that made it; count reads the counter (1 call, 2 buffers here)
+  PASS  eyeHandle refuses by name: a way without a module, a way without a flight, flights of different lengths, no counter; submit refuses a way not on the ladder and a frame outside the flight
+  PASS  runEyeLaunch: every way counted with one lone frame, then rounds M1, M1off, MF, MF2 and reversed (MF2 runs on across the round boundary); per way 4 pooled steps at its module's pace; the asks per block: heard 15 (3 collects of 5), M1off 0
+  PASS  runEyeLaunch refuses by name: rounds 0, reps 0, warmup -1, no ask counter, a ladder not M1, M1off, MF, MF2
+
+4. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  five rows E1 to E5, all held at the point estimates; on software (or no flag) E3 to E5 NOT READ, E1 and E2 graded
+  PASS  E1: one frame of one launch differing misses; a launch not compared misses; no frames misses
+  PASS  E1: one 1024-body frame differing misses, with every 1-body frame the same
+  PASS  E2: three launches miss; a heard block that asked 0 misses; M1off asking misses; a way at 1 call and 3 buffers misses
+  PASS  E3 ON its edge: MF at exactly 2.0 in every launch holds; one launch a double above misses
+  PASS  E4 ON its edge: M1 - M1off of exactly 0.25 in every launch holds (1.375 against 1.125); 0.375 misses; M1 cheaper than M1off holds
+  PASS  E5 beside its edge (1.4 is not a binary fraction): MF2 at 1.375 in every launch holds; one at 1.4375 misses
+  PASS  the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with each way's median, p90, round medians and asks, and the words against A1; the five forecasts last
+
+5. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes FOUR harness calls with the registered arguments and the hardware arguments; exits 0, prints the report then EYE_JSON, writes --out as the same object
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter that changes does too
+  PASS  a small real run (size 32, two launches) exits 0 with an EYE_JSON line, no page error
+  PASS  in both launches the module's words equal the hand-built A1 frame's in both frames (1 body and 1024), every module's lone frame is 1 call and 2 buffers, the heard modules asked and M1off did not   [[{"M1":[true,true],"MF":[true,true]},{"M1":{"calls":1,"cbs":2},"M1off":{"calls":1,"cbs":2},"MF":{"calls":1,"cbs":2},"MF2":{"calls":1,"cbs":2}}],[{"M1":[true,true],"MF":[true,true]},{"M1":{"calls":1,"cbs":2},"M1off":{"calls":1,"cbs":2},"MF":{"calls":1,"cbs":2},"MF2":{"calls":1,"cbs":2}}]]
+
+6. THE REGISTERED EXPERIMENT (size 256; four launches of the module, M1, M1off, MF, MF2; the engine's own device), printed   (the section before took 28.8 s)
+  PASS  the run ran four pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 rounds, every way 20 timed steps, the words compared in all 6 frames
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 43 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 4 launches, each a fresh page of four modules: 2 rounds (M1, M1off, MF, MF2 then reversed), 2 warm-up and 10 pipelined steps a block
+  ----  launch 1: M1 median 1.00, p90 1.30 (round medians 1.10, 1.00; asks 329/372); M1off median 1.00, p90 1.10 (round medians 1.00, 0.95; asks 0/0); MF median 1.90, p90 2.70 (round medians 1.90, 1.85; asks 471/623); MF2 median 1.40, p90 2.20 (round medians 1.40, 1.50; asks 314/333); words against A1: M1 6 of 6, MF 6 of 6
+  ----  launch 2: M1 median 1.00, p90 2.30 (round medians 1.50, 1.00; asks 488/368); M1off median 3.50, p90 4.70 (round medians 3.50, 2.00; asks 0/0); MF median 1.75, p90 2.00 (round medians 1.75, 1.75; asks 647/558); MF2 median 1.80, p90 2.30 (round medians 1.75, 1.80; asks 376/269); words against A1: M1 6 of 6, MF 6 of 6
+  ----  launch 3: M1 median 1.10, p90 1.30 (round medians 1.10, 1.05; asks 354/356); M1off median 1.00, p90 3.70 (round medians 1.00, 2.00; asks 0/0); MF median 1.70, p90 1.80 (round medians 1.75, 1.70; asks 673/628); MF2 median 1.30, p90 1.60 (round medians 1.20, 1.35; asks 370/355); words against A1: M1 6 of 6, MF 6 of 6
+  ----  launch 4: M1 median 1.10, p90 1.40 (round medians 1.10, 1.05; asks 355/372); M1off median 1.00, p90 3.60 (round medians 1.05, 1.00; asks 0/0); MF median 1.75, p90 2.30 (round medians 1.80, 1.70; asks 647/649); MF2 median 1.45, p90 3.10 (round medians 1.35, 1.70; asks 342/499); words against A1: M1 6 of 6, MF 6 of 6
+  ----  FORECAST E1: HELD -- the module's words equal the hand-built A1 frame's in every flight frame, with 1 body and with 1024   M1 6/6 MF 6/6; M1 6/6 MF 6/6; M1 6/6 MF 6/6; M1 6/6 MF 6/6
+  ----  FORECAST E2: HELD -- all 4 launches ran; the default hears (every heard block asked) and hear: false never asks; one lone frame is 1 call and 2 buffers   4 launches; asks 329/372 0/0 471/623 314/333; 488/368 0/0 647/558 376/269; 354/356 0/0 673/628 370/355; 355/372 0/0 647/649 342/499
+  ----  FORECAST E3: HELD -- the 1024-body module frame's median step is at most 2 ms in every launch   1.90, 1.75, 1.70, 1.75 ms
+  ----  FORECAST E4: HELD -- hearing on costs the 1-body frame at most 0.25 ms: mean step(M1) - step(M1off) <= 0.25   0.00, -2.50, 0.10, 0.10: mean -0.575 ms
+  ----  FORECAST E5: MISSED -- the second level under hearing: MF2's median step at most 1.4 ms in every launch   1.40, 1.80, 1.30, 1.45 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+7. THE GATE'S OWN COST   (the section before took 8.5 s)
+  ----  forecast E6: HELD -- this gate ran in 37.6 s against the registered 540 s (the section 7 line is the last the gate prints before its verdict)
+  PASS  E6 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 43 of brain/FLY_ENGINE_VIEW_WIP.md, committed at 18bca97ba -- the section exists, every one of its 6 forecast ids appears in it, and the module's, the command's and the timing module's headers name the same section and commit
+
+36/36 checks pass
