@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyhearloop-26c9608d-tq27me",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 80.081,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-15T00:35:40.872Z",
+ "note": ""
+}

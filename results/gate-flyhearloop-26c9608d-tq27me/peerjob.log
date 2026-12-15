@@ -1,0 +1,61 @@
+
+1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT   (the section before took 0.1 s)
+  PASS  register 41's configuration is 3b's (8 launches, 2 rounds, 2 warm-up and 10 pipelined steps, a clock of 1024 stamps); the ways B, BH, F1, F1H on the fields B, B, F1, F1, the H ways heard
+  PASS  no options: the registered configuration; refusals by name: size 7, launches 1
+  PASS  hearLoopArgs: the registered rounds, capacity, bodies, advance and ring, the rest handed through
+  PASS  the page's script (as TEXT): 3b's page, BH and F1H sharing B's and F1's fields, a MessageChannel yield, hearing switched on the REAL gather (setHear) with its asks counted, runHearLaunch; everything destroyed
+  PASS  HEARLOOP_SPEC: exactly the options --frames --launches --out --reps --size --warmup and the flags --hardware and --json, frozen
+
+2. hearOrder, runHearLaunch AND hearStats   (the section before took 0.0 s)
+  PASS  hearOrder: B, BH, F1, F1H on even rounds, F1H, F1, BH, B on odd
+  PASS  runHearLaunch: hearing off, every way counted UNHEARD; then the blocks B, BH, F1, F1H, F1H, F1, BH, B, hearing switched on for BH and F1H only and off after each block
+  PASS  the asks are counted per block: heard blocks 6 each (2 collects of 3 asks: the third frame is flushed, not collected), unheard blocks 0
+  PASS  per way medians from the pooled steps: steps B 1, BH 1.5, F1 2, F1H 2.25; submits 0.25 and 0.5; the card's gap 0.5 unheard and 0.25 heard; the effects F1H - F1: step 0.25, gap -0.25, submit 0.25
+  PASS  a block that throws still switches hearing off
+  PASS  refusals by name: rounds 0, reps 0, warmup 0, no clock, no probe, no hearing switch or ask counter, a ladder not B, BH, F1, F1H
+  PASS  hearStats, worked by hand: F1H - F1 steps 0.5 and 0.25 (mean 0.375), gaps 0.25, 0.25, submits 0.25, 0.125 (mean 0.1875); mean gap heard 0.875 against 0.625; BH - B steps 0.5, -0.5; step spread B sqrt(0.5), BH 0
+
+3. THE FORECASTS AND THE REPORT   (the section before took 0.0 s)
+  PASS  five rows H1 to H5; on this fixture H1, H2, H4 (BH's steps all 1.5: no spread) and H5 hold and H3 misses (the heard gap is longer); on software (or no flag) H2 to H5 NOT READ
+  PASS  H1: seven launches miss; a heard block that asked 0 misses; an unheard block that asked misses; a null card frame misses; a way at 1/3 misses
+  PASS  H2 ON its edge: a mean step effect of exactly 0 holds; -0.125 in every launch misses
+  PASS  H3 ON its edge: a heard gap equal to the unheard (0.5) misses (it must SHRINK); 0.25 holds
+  PASS  H4 ON its edge: BH's spread equal to B's misses (it must be smaller); BH with no spread against B with some holds
+  PASS  H5 beside its edge: a submit effect of 0.125 in every launch holds against 0.1, and of 0.0625 misses
+  PASS  H5 ON its edge: a mean submit effect of exactly 0.1 holds (>= 0.1)
+  PASS  the report: `----` lines; the adapter and the run's own rounds and steps; a line per launch with each way's step, submit, wait, gap, busy and asks; hearing's effect across launches; the five forecasts last
+
+4. THE COMMAND, through a scripted page runner, and a small real run   (the section before took 0.0 s)
+  PASS  a good run makes EIGHT harness calls with the registered arguments and the hardware arguments; exits 0, prints the report then HEARLOOP_JSON, writes --out as the same object
+  PASS  a launch that is skipped, fails, or reports device errors ends the run with exit 3, naming the launch; an adapter that changes does too
+  PASS  a small real run (size 32, two launches) exits 0 with a HEARLOOP_JSON line, no page error
+  PASS  in both launches every way counted 1/2, every timed frame's timeline read (4 a way), the heard blocks asked and the unheard did not   [{"B":[0,0],"BH":[5314,4575],"F1":[0,0],"F1H":[7536,7511]},{"B":[0,0],"BH":[5670,5460],"F1":[0,0],"F1H":[7502,7467]}]
+
+5. THE REGISTERED EXPERIMENT (size 256; eight launches of B, BH, F1, F1H, the card's clock on through the pipelined blocks; the engine's own device), printed   (the section before took 22.4 s)
+  PASS  the run ran eight pages and named its adapter   nvidia pascal, software false
+  PASS  it ran the registered configuration: size 256, 1515 axes, each launch 2 rounds, every way 20 timed steps
+  PASS  no page error
+  ----  the registered experiment, launched with the harness's hardware launch arguments, and the forecasts of section 41 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); size 256; 8 launches, each a fresh page: 2 rounds (B, BH, F1, F1H then reversed), 2 warm-up and 10 pipelined steps a block, the card's clock on through every block
+  ----  launch 1: B step 1.20 (submit 0.300, wait 0.80) gap 0.606 busy 0.580 asks 0/0; BH step 1.30 (submit 0.400, wait 0.80) gap 0.756 busy 0.577 asks 393/311; F1 step 2.75 (submit 0.500, wait 1.95) gap 0.289 busy 1.683 asks 0/0; F1H step 1.80 (submit 0.500, wait 1.30) gap 0.065 busy 1.689 asks 569/632
+  ----  launch 2: B step 1.10 (submit 0.300, wait 0.80) gap 0.581 busy 0.567 asks 0/0; BH step 1.20 (submit 0.350, wait 0.90) gap 0.656 busy 0.568 asks 285/335; F1 step 3.05 (submit 0.500, wait 2.00) gap 0.308 busy 1.662 asks 0/0; F1H step 1.80 (submit 0.450, wait 1.30) gap 0.067 busy 1.674 asks 622/637
+  ----  launch 3: B step 1.20 (submit 0.350, wait 0.85) gap 0.667 busy 0.577 asks 0/0; BH step 1.25 (submit 0.350, wait 0.90) gap 0.742 busy 0.577 asks 412/364; F1 step 2.40 (submit 0.500, wait 1.95) gap 0.393 busy 1.669 asks 0/0; F1H step 1.80 (submit 0.500, wait 1.30) gap 0.068 busy 1.675 asks 518/420
+  ----  launch 4: B step 1.35 (submit 0.350, wait 0.90) gap 0.758 busy 0.566 asks 0/0; BH step 1.30 (submit 0.300, wait 0.90) gap 1.013 busy 0.566 asks 771/343; F1 step 2.65 (submit 0.500, wait 1.95) gap 0.305 busy 1.655 asks 0/0; F1H step 1.80 (submit 0.500, wait 1.25) gap 0.077 busy 1.656 asks 899/498
+  ----  launch 5: B step 1.10 (submit 0.300, wait 0.80) gap 0.549 busy 0.569 asks 0/0; BH step 1.10 (submit 0.300, wait 0.80) gap 0.534 busy 0.572 asks 347/390; F1 step 2.50 (submit 0.500, wait 2.00) gap 0.326 busy 1.673 asks 0/0; F1H step 1.75 (submit 0.500, wait 1.30) gap 0.065 busy 1.677 asks 569/582
+  ----  launch 6: B step 1.25 (submit 0.300, wait 0.80) gap 0.626 busy 0.568 asks 0/0; BH step 1.20 (submit 0.400, wait 0.90) gap 0.603 busy 0.561 asks 312/359; F1 step 2.50 (submit 0.500, wait 2.00) gap 0.173 busy 1.625 asks 0/0; F1H step 1.70 (submit 0.600, wait 1.15) gap 0.067 busy 1.617 asks 605/427
+  ----  launch 7: B step 1.20 (submit 0.300, wait 0.75) gap 0.608 busy 0.552 asks 0/0; BH step 1.15 (submit 0.300, wait 0.80) gap 0.587 busy 0.551 asks 332/275; F1 step 2.85 (submit 0.500, wait 1.80) gap 0.622 busy 1.616 asks 0/0; F1H step 1.70 (submit 0.500, wait 1.20) gap 0.065 busy 1.629 asks 560/618
+  ----  launch 8: B step 1.10 (submit 0.300, wait 0.75) gap 0.524 busy 0.565 asks 0/0; BH step 1.30 (submit 0.350, wait 0.90) gap 0.854 busy 0.564 asks 388/343; F1 step 2.80 (submit 0.500, wait 1.90) gap 0.336 busy 1.627 asks 0/0; F1H step 1.70 (submit 0.400, wait 1.30) gap 0.066 busy 1.630 asks 661/567
+  ----  hearing's effect, F1H - F1: step -0.95, -1.25, -0.60, -0.85, -0.75, -0.80, -1.15, -1.10 (mean -0.931); gap -0.224, -0.241, -0.325, -0.228, -0.261, -0.106, -0.558, -0.270; submit mean -0.006; BH - B step 0.10, 0.10, 0.05, -0.05, -0.00, -0.05, -0.05, 0.20; step spread across launches B 0.088, BH 0.076, F1 0.217, F1H 0.050
+  ----  FORECAST H1: HELD -- all 8 launches ran; every timed frame's timeline read; every heard block asked at least once and no unheard block asked   8 launches; asks per block 0/0 393/311 0/0 569/632; 0/0 285/335 0/0 622/637; 0/0 412/364 0/0 518/420; 0/0 771/343 0/0 899/498; 0/0 347/390 0/0 569/582; 0/0 312/359 0/0 605/427; 0/0 332/275 0/0 560/618; 0/0 388/343 0/0 661/567
+  ----  FORECAST H2: MISSED -- hearing does not shorten the pipelined 1024-body frame: mean step(F1H) - step(F1) >= 0   -0.95, -1.25, -0.60, -0.85, -0.75, -0.80, -1.15, -1.10: mean -0.931 ms
+  ----  FORECAST H3: HELD -- hearing shrinks the card's idle gap with 1024 bodies: mean gap(F1H) < mean gap(F1)   0.067 against 0.344 ms
+  ----  FORECAST H4: HELD -- hearing steadies the floor: the launches' spread of BH's step < B's   sd 0.076 against 0.088 ms
+  ----  FORECAST H5: MISSED -- hearing lengthens the submit call: mean submit(F1H) - submit(F1) >= 0.1 ms   -0.006 ms
+  PASS  the registered forecasts this adapter can grade were graded and printed (a verdict is not asserted)
+
+6. THE GATE'S OWN COST   (the section before took 15.6 s)
+  ----  forecast H6: HELD -- this gate ran in 38.2 s against the registered 720 s (the section 6 line is the last the gate prints before its verdict)
+  PASS  H6 is printed above and the gate's clock is a number (a verdict is not asserted)
+  PASS  REGISTRATION names the register this command runs -- section 41 of brain/FLY_ENGINE_VIEW_WIP.md, committed at fe07061a4 -- the section exists, every one of its 6 forecast ids appears in it, and the command's and the timing module's headers name the same section and commit
+
+30/30 checks pass
