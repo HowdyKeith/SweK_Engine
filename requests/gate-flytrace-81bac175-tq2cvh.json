@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "id": "gate-flytrace-81bac175-tq2cvh",
+ "kind": "gate",
+ "gate": "tools/ship/flyTrace-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-15T01:45:17Z",
+ "commit": "81bac17514087e33b5c56bed949d6aa2a35bae0d",
+ "by": "vm",
+ "note": "3e, section 44: reading the browser -- Chromium's trace of the engine's fly-eye frame, heard and unheard, three launches; forecasts R2-R5 are the rig's"
+}
