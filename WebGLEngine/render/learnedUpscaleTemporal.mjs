@@ -139,17 +139,43 @@ export function temporalUpscale(net, x, W, H) {
 }
 
 /** The loss and its gradients on a W x H frame or crop: display-space relMSE of E + (1 - cov) y, back through the hold to r and the network. */
-export function temporalLoss(net, x, W, H, ref, cov, E) {
+export function temporalLoss(net, x, W, H, ref, cov, E, { weight = 1, normalize = false } = {}) {
     const N = W * H * 3, { y, r, acts } = temporalUpscale(net, x, W, H), dz = new Float64Array(N);
+    // section 211 (round 95): the loss scaled by `weight` (U_TB: its family's), or by 1 / (L0 + REL_EPS) where L0 is this crop's own loss with the correction at
+    // zero (U_TN: `normalize`). Neither depends on the net, so the gradient is scaled by the same factor; with neither, the loss is rounds 65-94's exactly.
+    const k = normalize ? 1 / (temporalZeroLoss(x, W, H, ref, cov, E) + REL_EPS) : weight;
     let loss = 0;
     for (let p = 0; p < W * H; p++) for (let c = 0; c < 3; c++) {
         const i = p * 3 + c, o = E[i] + (1 - cov[p]) * y[i], to = toPerceptual(o), tr = toPerceptual(ref[i]), den = tr * tr + REL_EPS, e = to - tr, t = Math.tanh(r[i]);
         loss += e * e / den;
-        dz[i] = 2 * e / den / N * dToPerceptual(o) * (1 - cov[p]) * x[p * UT_CHANNELS + c] * UT_SCALE * (1 - t * t);
+        dz[i] = k * 2 * e / den / N * dToPerceptual(o) * (1 - cov[p]) * x[p * UT_CHANNELS + c] * UT_SCALE * (1 - t * t);
     }
+    loss *= k;
     // U_TH: the full-size gradient on r carried back through the upsample onto the half-size head
     const sc = scaleOfT(net);
     return { loss: loss / N, ...(sc === 4 ? netBackward(net, acts, H / 4, W / 4, upQuarterT(dz, W / 4, H / 4)) : sc === 2 ? netBackward(net, acts, H / 2, W / 2, upHalfT(dz, W / 2, H / 2)) : netBackward(net, acts, H, W, dz)) };
+}
+
+/** Section 211: a frame's or crop's loss with the correction at zero (r = 0, the hold at 1: y is the accumulation A as it is) -- temporalLoss's measure, no net. */
+export function temporalZeroLoss(x, W, H, ref, cov, E) {
+    let loss = 0;
+    for (let p = 0; p < W * H; p++) for (let c = 0; c < 3; c++) {
+        const i = p * 3 + c, o = E[i] + (1 - cov[p]) * x[p * UT_CHANNELS + c], to = toPerceptual(o), tr = toPerceptual(ref[i]), e = to - tr;
+        loss += e * e / (tr * tr + REL_EPS);
+    }
+    return loss / (W * H * 3);
+}
+/**
+ * Section 211 (round 95), U_TB's weights: m_f is the mean over family f's examples of the full-frame temporalZeroLoss; w_f = (1 / m_f) / (the mean over
+ * the families of 1 / m_f), so the weights average 1. `families` is the examples' families, in their order. { m, w }, each by family.
+ */
+export function familyWeights(examples, families) {
+    if (examples.length !== families.length || !examples.length) throw new Error("learnedUpscaleTemporal: one family per example");
+    const fams = [...new Set(families)], m = {}, w = {};
+    for (const f of fams) { const ks = families.map((g, i) => (g === f ? i : -1)).filter((i) => i >= 0); m[f] = ks.reduce((q, i) => { const e = examples[i]; return q + temporalZeroLoss(e.x, e.W, e.H, e.ref, e.cov, e.E); }, 0) / ks.length; }
+    const inv = fams.map((f) => 1 / m[f]), mi = inv.reduce((q, v) => q + v, 0) / inv.length;
+    fams.forEach((f, j) => { w[f] = inv[j] / mi; });
+    return { m, w };
 }
 
 /** A size x size crop of an example at (cx, cy): its input, reference, coverage and emission. */
@@ -165,7 +191,10 @@ export function temporalCrop(ex, cx, cy, size) {
 }
 
 /** Train U_T on `examples` ([{ x, W, H, ref, cov, E }]): `steps` Adam steps on `batch` crops of `crop`, the image and corner from the seed's stream after the weights. */
-export function trainTemporal(examples, { seed, steps = UP_TRAIN.steps, batch = UP_TRAIN.batch, crop = UP_TRAIN.crop, adam = ADAM, variant = "full", onCrop = null } = {}) {
+export function trainTemporal(examples, { seed, steps = UP_TRAIN.steps, batch = UP_TRAIN.batch, crop = UP_TRAIN.crop, adam = ADAM, variant = "full", onCrop = null, weights = null, normalize = false } = {}) {
+    // section 211 (round 95): `weights` (one per example, U_TB's family weights) or `normalize` (U_TN) -- temporalLoss's two scalings; neither draws from the seed's stream
+    if (weights && weights.length !== examples.length) throw new Error("learnedUpscaleTemporal: one weight per example");
+    if (weights && normalize) throw new Error("learnedUpscaleTemporal: a weight or the crop's own normalisation, not both");
     if (!Number.isInteger(seed)) throw new Error("learnedUpscaleTemporal: training needs an integer seed");
     if (examples.some((e) => e.W < crop || e.H < crop)) throw new Error(`learnedUpscaleTemporal: a crop no larger than every frame -- got ${crop}`);
     const grid = variant === "quarter" ? 4 : variant === "full" ? 1 : 2;
@@ -175,13 +204,13 @@ export function trainTemporal(examples, { seed, steps = UP_TRAIN.steps, batch = 
     for (let step = 0; step < steps; step++) {
         let loss = 0, acc = null;
         for (let b = 0; b < batch; b++) {
-            const ex = examples[Math.floor(rand.u() * examples.length)];
+            const xi = Math.floor(rand.u() * examples.length), ex = examples[xi];
             // round 70's corners as they were; U_TH's on even pixels, so a crop's 2 x 2 blocks are the frame's
             // section 195: U_TQ's corners on multiples of 4, so a crop's 4 x 4 blocks are the frame's own
             const cx = grid === 4 ? 4 * Math.floor(rand.u() * ((ex.W - crop) / 4 + 1)) : variant !== "full" ? 2 * Math.floor(rand.u() * ((ex.W - crop) / 2 + 1)) : Math.floor(rand.u() * (ex.W - crop + 1));
             const cy = grid === 4 ? 4 * Math.floor(rand.u() * ((ex.H - crop) / 4 + 1)) : variant !== "full" ? 2 * Math.floor(rand.u() * ((ex.H - crop) / 2 + 1)) : Math.floor(rand.u() * (ex.H - crop + 1)), C = temporalCrop(ex, cx, cy, crop);
             if (onCrop) onCrop(cx, cy);
-            const g = temporalLoss(net, C.x, crop, crop, C.ref, C.cov, C.E);
+            const g = temporalLoss(net, C.x, crop, crop, C.ref, C.cov, C.E, { weight: weights ? weights[xi] : 1, normalize });
             loss += g.loss / batch;
             if (!acc) acc = g.grads.map((q) => ({ dW: q.dW.map((v) => v / batch), db: q.db.map((v) => v / batch) }));
             else g.grads.forEach((q, i) => { for (let j = 0; j < q.dW.length; j++) acc[i].dW[j] += q.dW[j] / batch; for (let j = 0; j < q.db.length; j++) acc[i].db[j] += q.db[j] / batch; });

@@ -661,6 +661,24 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         Object.keys(D.SPLITS_UPSCALE_LUMREJECT_93).join() === "T1" && Object.isFrozen(D.SPLITS_UPSCALE_LUMREJECT_93) && T1.seeds.length === 48 && T1.seeds[0] === 103000 && T1.seeds[23] === 103023 && T1.seeds[24] === 104000 && T1.seeds[47] === 104023 &&
         T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
 }
+{   // round 95 (section 211) and round 96 (section 213): their splits -- each test set new; D_10X's 192 new training scenes new
+    const S = D.SPLITS_UPSCALE_BALANCED_95, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_WIDE_94.T1.seeds, ...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds]);
+    ok("  SPLITS_UPSCALE_BALANCED_95: round 72's training and validation (the same objects), and 24 R at 107000-107023 then 24 C at 108000-108023, frozen, reserved, none an earlier test seed",
+        Object.keys(S).join() === "train,val,T1" && Object.isFrozen(S) && S.train === D.SPLITS_UPSCALE_TEMPORAL_72.train && S.val === D.SPLITS_UPSCALE_TEMPORAL_72.val &&
+        T1.seeds.length === 48 && T1.seeds[0] === 107000 && T1.seeds[23] === 107023 && T1.seeds[24] === 108000 && T1.seeds[47] === 108023 &&
+        T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
+    const C6 = D.SPLITS_COUNT_96, X = D.SPLITS_COUNT_96X, U = C6.T1, seen6 = new Set([...seen, ...T1.seeds]);
+    ok("  SPLITS_COUNT_96: round 11's training and validation (the same objects), and 24 R at 109000-109023 then 24 C at 110000-110023, frozen, reserved, none an earlier test seed",
+        Object.keys(C6).join() === "train,val,T1" && Object.isFrozen(C6) && C6.train === D.SPLITS_R11.train && C6.val === D.SPLITS_R11.val &&
+        U.seeds.length === 48 && U.seeds[0] === 109000 && U.seeds[23] === 109023 && U.seeds[24] === 110000 && U.seeds[47] === 110023 &&
+        U.families.slice(0, 24).every((f) => f === "R") && U.families.slice(24).every((f) => f === "C") && U.seeds.every((x) => !seen6.has(x) && D.isDatasetSeed(x)));
+    const n11 = D.SPLITS_R11.train.seeds.length, nw = X.train.seeds.slice(n11), nf = X.train.families.slice(n11);
+    ok("  SPLITS_COUNT_96X: round 11's 192 training scenes first, in order, then 96 R at 111000-111095 and 96 C at 112000-112095 (384, all distinct); round 11's validation and round 96's test, the same objects",
+        Object.keys(X).join() === "train,val,T1" && Object.isFrozen(X) && Object.isFrozen(X.train) && X.val === D.SPLITS_R11.val && X.T1 === C6.T1 && n11 === 192 &&
+        X.train.seeds.length === 384 && X.train.families.length === 384 && new Set(X.train.seeds).size === 384 &&
+        D.SPLITS_R11.train.seeds.every((x, i) => X.train.seeds[i] === x && X.train.families[i] === D.SPLITS_R11.train.families[i]) &&
+        nw.every((x, i) => x === (i < 96 ? 111000 + i : 112000 + i - 96) && nf[i] === (i < 96 ? "R" : "C")) && nw.every((x) => D.isDatasetSeed(x) && !seen6.has(x) && !U.seeds.includes(x)));
+}
 {   // round 94 (section 207): U_TW's and U_TL's splits -- round 72's training and validation, and a new test set
     const S = D.SPLITS_UPSCALE_WIDE_94, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds]);
     ok("  SPLITS_UPSCALE_WIDE_94: round 72's training and validation (the same objects), and 24 R at 105000-105023 then 24 C at 106000-106023, frozen, reserved, none an earlier test seed",
