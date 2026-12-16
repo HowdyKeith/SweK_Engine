@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "88a355bc2bc2a153a61f45f33482a1b157e71646",
+ "head": "4d0d6b9ae40472bdd2beaf12925a935f8923af7c",
  "bodies": {
   "abyssal-garden": [
    {
@@ -512,8 +512,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 942014,
-    "sha": "bc0882533f73f443877132dfce00d6552cadef14"
+    "bytes": 946778,
+    "sha": "03506211ed41067fcc8854152fb594e5bc615931"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -675,7 +675,7 @@
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
     "bytes": 429975,
-    "sha": "409690bd731d3707b3e506b7f908c62b9f1fdf6c"
+    "sha": "9c4ca6c792711c1596b756b97f496f1ea4ebddf6"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -1299,8 +1299,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3856307,
-    "sha": "b468a71288fdf75386b56b70aa9ac59a825b9194"
+    "bytes": 3858703,
+    "sha": "9c4ca6c792711c1596b756b97f496f1ea4ebddf6"
    },
    {
     "path": "mpm3d.html",
@@ -1434,8 +1434,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 942014,
-    "sha": "bc0882533f73f443877132dfce00d6552cadef14"
+    "bytes": 946778,
+    "sha": "03506211ed41067fcc8854152fb594e5bc615931"
    },
    {
     "path": "shipavatar.html",

@@ -17304,6 +17304,30 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the three gates v4948 brought, each run alone on the merged tree and green (exit 0), 2026-12-15: line B's LPLC2 gate (91 checks, from claude/epic-cori-2hm1my, sections 47 to 56 of its lplc2Population gate lifted with the code), H117's XPBD substep gate from the same branch, and the vpinball install page's gate (5 sabotages logged in its header).",
     }),
+    since658: Object.freeze({
+        at: "v4949", swept: 16, green: 15, red: 1,
+        added: Object.freeze([
+            "tools/ship/flyEscapeRfFail-selfcheck.mjs",
+            "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs",
+            "tools/ship/flyEscapeW90Rescue-selfcheck.mjs",
+            "tools/ship/headToHead125-selfcheck.mjs",
+            "tools/ship/headToHead126-selfcheck.mjs",
+            "tools/ship/headToHead127-selfcheck.mjs",
+            "tools/ship/headToHead128-selfcheck.mjs",
+            "tools/ship/headToHead129-selfcheck.mjs",
+            "tools/ship/headToHead130-selfcheck.mjs",
+            "tools/ship/headToHead131-selfcheck.mjs",
+            "tools/ship/headToHead132-selfcheck.mjs",
+            "tools/ship/pinball-selfcheck.mjs",
+            "tools/ship/pinball2-selfcheck.mjs",
+            "tools/ship/pinball3-selfcheck.mjs",
+            "tools/ship/pinball4-selfcheck.mjs",
+            "tools/ship/pinball5-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([Object.freeze({ gate: "tools/ship/flyEscapeW90Rescue-selfcheck.mjs", why: "red on arrival and on its own branch: its 'none of the draws any escape round trained' row counted round 30's library, which retrains round 29's draws 1701-1892 on purpose; fixed in this round by excluding that one later library by name, green after" })]),
+        widened: Object.freeze([]),
+        verdict: "the sixteen gates v4949 brought, each run alone on the merged tree, 2026-12-16: escape rounds 28-30 (from claude/tier-2-keys-patch-4lwhzk), H125-H132 (this branch) and pinball 1-5 (tier-2-keys). Fifteen green on arrival. Escape round 29's gate came in RED on its own branch: its row 'none of the draws any escape round trained' counted round 30's library, which retrains round 29's draws 1701-1892 on purpose. Fixed by excluding that one later library by name (sabotaged: emptying the exclusion is red by name again); after the fix all sixteen exit 0.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
