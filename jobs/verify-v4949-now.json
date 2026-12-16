@@ -13,5 +13,6 @@
  "afterVerdict": true,
  "freshClone": true,
  "note": "RUN NOW: v4949 verdict + afterVerdict on a real GPU; replaces verify-v4949-5a8728cb",
- "preempt": true
+ "preempt": true,
+ "sig": "8405c0e5426eb45f36a430df1b5a26ef85ce9a86ef9de5f1c6addef6aefd1234"
 }
