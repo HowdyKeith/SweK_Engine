@@ -1,0 +1,6 @@
+[study] denoise-r95-train (fly, 1 parts, 1 at once): Round 95's training (section 211): U_TB (U_TH's shape on a family-weighted loss, with its shuffled C2) and U_TN (on a crop-normalised loss), on round 72's 200 + 20 sequences rendered once -- one CPU harvest
+[study] denoise-r95-train part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-train --round 95 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r95-train
+[study] denoise-r95-train part 1/1 exit 0 in 26529.9 s
+[study] render/upscale-net-r95b.json: produced, 466775 bytes, returned as rig-out/denoise-r95-train--upscale-net-r95b.json
+[study] render/upscale-net-r95n.json: produced, 346070 bytes, returned as rig-out/denoise-r95-train--upscale-net-r95n.json
+[study] denoise-r95-train: FLOWN (26530 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r95-train-report.json

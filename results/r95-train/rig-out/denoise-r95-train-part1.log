@@ -1,0 +1,23 @@
+[denoiseStudy] rendered 20 of 200 at 1714 s
+[denoiseStudy] rendered 40 of 200 at 3550 s
+[denoiseStudy] rendered 60 of 200 at 5343 s
+[denoiseStudy] rendered 80 of 200 at 7093 s
+[denoiseStudy] rendered 100 of 200 at 8740 s
+[denoiseStudy] rendered 120 of 200 at 11664 s
+[denoiseStudy] rendered 140 of 200 at 14569 s
+[denoiseStudy] rendered 160 of 200 at 17475 s
+[denoiseStudy] rendered 180 of 200 at 20543 s
+[denoiseStudy] rendered 200 of 200 at 23478 s
+[denoiseStudy] rendered 20 of 20 at 25948 s
+[denoiseStudy] U_TB: family weights {"R":1.6320490744808882,"C":0.3679509255191119} from m {"R":0.0007374561815123156,"C":0.003270992393372496}
+[denoiseStudy] U_TB: seed 1 trained at 89 s, validation 1.6942e-3
+[denoiseStudy] U_TB: seed 2 trained at 172 s, validation 1.6990e-3
+[denoiseStudy] U_TB: seed 3 trained at 254 s, validation 1.7585e-3
+[denoiseStudy] U_TB: C2's U_T trained at 340 s
+[denoiseStudy] U_TB trained at 26288 s, candidate seed 1
+[denoiseStudy] U_TN: seed 1 trained at 82 s, validation 1.6708e-3
+[denoiseStudy] U_TN: seed 2 trained at 163 s, validation 1.7008e-3
+[denoiseStudy] U_TN: seed 3 trained at 240 s, validation 1.7105e-3
+[denoiseStudy] U_TN trained at 26528 s, candidate seed 1
+[denoiseStudy] wrote render/upscale-net-r95b.json
+[denoiseStudy] wrote render/upscale-net-r95n.json

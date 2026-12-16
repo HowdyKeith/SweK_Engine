@@ -1,0 +1,29 @@
+{
+ "study": "denoise-r95-train",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 26529.926,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/upscale-net-r95b.json",
+   "returned": "denoise-r95-train--upscale-net-r95b.json",
+   "bytes": 466775,
+   "sha256": "4b9a4941270393300b016632687e56335dcea5ac97f214e0b4c20ab4b05a174f"
+  },
+  {
+   "file": "render/upscale-net-r95n.json",
+   "returned": "denoise-r95-train--upscale-net-r95n.json",
+   "bytes": 346070,
+   "sha256": "a06ec33868594636f2222669c1284b4622311d99958fea8e909cb6bd5247b074"
+  }
+ ]
+}
