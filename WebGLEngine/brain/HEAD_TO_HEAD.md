@@ -5890,3 +5890,19 @@ Cells: HANG and TWIST, each at 5 iterations (the page's default) and at the prop
 
 ## Round H100 / H114, AMENDMENT (2026-12-16, before either has trained): PREREQUISITE 2 NOW RUNS A TRITON KERNEL
 Prerequisite 2 (the Python) passed on Triton being importable. NeDO's fused network kernels are Triton (`nedo/nn/fused.py`, imported unconditionally by its solver), and Greener's GTX 1080 is compute capability 6.1, which this Triton may not build for; an import says nothing about that. The probe now also reads the card's compute capability and compiles and runs one small Triton kernel using the libdevice module NeDO imports; item 2 holds only if that kernel ran and returned the right values. If it fails, the NOT RUN message says so with the error and the capability. Nothing graded changes: both rounds' checks, predictions and recipe are as registered.
+
+## Round H134, REGISTERED (2026-12-16, before it runs on hardware; Keith: "do all 6", item 3): NEDO'S NETWORK IN FIVE DISPATCHES
+### 1. Why
+On the GPU, NeDO's network is now most of a step's cost (H125: about 2 ms per iteration left once the round trips are gone). H119's kernel (`physics/learned/nedoWgslWide.mjs`) runs it as seventeen dispatches. `physics/learned/nedoWgslFused.mjs` runs the same arithmetic as five: one workgroup per vertex carries each chain of per-vertex phases between storage barriers, and only the neighbour mean, the pooled mean and the final scale wait for every vertex. Two new scratch regions keep a chained vertex from overwriting what another vertex's workgroup still reads; the values and their order are H119's. Before registering, on this box's emulated GPU (SwiftShader): bit-identical to H119's kernel on H97's three fixtures and on the 21- and 41-side sheets, and SLOWER (820 against 555 ms a call at 41 a side). An emulator runs workgroups on four CPU cores, so that says nothing about a card; this round asks the card.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h134`, GPU required). A: H119's identity check with FUSED in place of ONE against WIDE (H97's three fixtures, sheets at 21, 41, 81, 161). B: per side, 3 untimed calls of each, then 20 interleaved timed calls of WIDE and FUSED, each awaited; the median.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every value finite.
+3. FUSED is bit-identical to WIDE on all 7 cases.
+### 4. Verdict
+**FASTER** if FUSED's median is at most 0.9 x WIDE's at 21 a side (the lab's sheet); otherwise **NOT FASTER**. The other sides are reported. If FASTER, the lab's network and the resident step switch to it in a later change.
+### 5. Predictions
+- Check 3 holds on the card (80%).
+- FASTER at 21 (45%).
+- FUSED's ratio to WIDE is lower at 21 than at 161 (60%).
