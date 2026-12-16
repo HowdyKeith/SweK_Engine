@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-15T17:43:39.580Z",
+ "captured": "2026-12-16T17:33:47.288Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -358,7 +358,25 @@
   "tools/ship/headToHead117-selfcheck.mjs": 1049,
   "tools/roundhouse/zeroControl-selfcheck.mjs": 331,
   "brain/lplc2PopulationB-selfcheck.mjs": 4370,
-  "ui/vpinballInstall-selfcheck.mjs": 180
+  "ui/vpinballInstall-selfcheck.mjs": 180,
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": 3572,
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": 3221,
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": 3371,
+  "tools/ship/headToHead125-selfcheck.mjs": 8544,
+  "tools/ship/headToHead126-selfcheck.mjs": 1374,
+  "tools/ship/headToHead127-selfcheck.mjs": 56,
+  "tools/ship/headToHead128-selfcheck.mjs": 1878,
+  "tools/ship/headToHead129-selfcheck.mjs": 2018,
+  "tools/ship/headToHead130-selfcheck.mjs": 2267,
+  "tools/ship/headToHead131-selfcheck.mjs": 869,
+  "tools/ship/headToHead132-selfcheck.mjs": 60,
+  "tools/ship/pinball-selfcheck.mjs": 1766,
+  "tools/ship/pinball2-selfcheck.mjs": 7040,
+  "tools/ship/pinball3-selfcheck.mjs": 12504,
+  "tools/ship/pinball4-selfcheck.mjs": 72916,
+  "tools/ship/pinball5-selfcheck.mjs": 58870,
+  "tools/ship/cliArgs-selfcheck.mjs": 4090,
+  "tools/ship/registerResidue-selfcheck.mjs": 1794
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -716,7 +734,25 @@
   "tools/ship/headToHead117-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
   "tools/roundhouse/zeroControl-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
   "brain/lplc2PopulationB-selfcheck.mjs": "2026-12-15T17:43:39.580Z",
-  "ui/vpinballInstall-selfcheck.mjs": "2026-12-15T17:43:39.580Z"
+  "ui/vpinballInstall-selfcheck.mjs": "2026-12-15T17:43:39.580Z",
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead125-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead126-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead127-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead128-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead129-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead130-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead131-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead132-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball2-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball3-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball4-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball5-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/cliArgs-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
+  "tools/ship/registerResidue-selfcheck.mjs": "2026-12-16T17:33:47.288Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1074,7 +1110,25 @@
   "tools/ship/headToHead117-selfcheck.mjs": "alone",
   "tools/roundhouse/zeroControl-selfcheck.mjs": "alone",
   "brain/lplc2PopulationB-selfcheck.mjs": "alone",
-  "ui/vpinballInstall-selfcheck.mjs": "alone"
+  "ui/vpinballInstall-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": "alone",
+  "tools/ship/headToHead125-selfcheck.mjs": "alone",
+  "tools/ship/headToHead126-selfcheck.mjs": "alone",
+  "tools/ship/headToHead127-selfcheck.mjs": "alone",
+  "tools/ship/headToHead128-selfcheck.mjs": "alone",
+  "tools/ship/headToHead129-selfcheck.mjs": "alone",
+  "tools/ship/headToHead130-selfcheck.mjs": "alone",
+  "tools/ship/headToHead131-selfcheck.mjs": "alone",
+  "tools/ship/headToHead132-selfcheck.mjs": "alone",
+  "tools/ship/pinball-selfcheck.mjs": "alone",
+  "tools/ship/pinball2-selfcheck.mjs": "alone",
+  "tools/ship/pinball3-selfcheck.mjs": "alone",
+  "tools/ship/pinball4-selfcheck.mjs": "alone",
+  "tools/ship/pinball5-selfcheck.mjs": "alone",
+  "tools/ship/cliArgs-selfcheck.mjs": "alone",
+  "tools/ship/registerResidue-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1432,7 +1486,25 @@
   "tools/ship/headToHead117-selfcheck.mjs": 0,
   "tools/roundhouse/zeroControl-selfcheck.mjs": 0,
   "brain/lplc2PopulationB-selfcheck.mjs": 0,
-  "ui/vpinballInstall-selfcheck.mjs": 0
+  "ui/vpinballInstall-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": 1,
+  "tools/ship/headToHead125-selfcheck.mjs": 0,
+  "tools/ship/headToHead126-selfcheck.mjs": 0,
+  "tools/ship/headToHead127-selfcheck.mjs": 0,
+  "tools/ship/headToHead128-selfcheck.mjs": 0,
+  "tools/ship/headToHead129-selfcheck.mjs": 0,
+  "tools/ship/headToHead130-selfcheck.mjs": 0,
+  "tools/ship/headToHead131-selfcheck.mjs": 0,
+  "tools/ship/headToHead132-selfcheck.mjs": 0,
+  "tools/ship/pinball-selfcheck.mjs": 0,
+  "tools/ship/pinball2-selfcheck.mjs": 0,
+  "tools/ship/pinball3-selfcheck.mjs": 0,
+  "tools/ship/pinball4-selfcheck.mjs": 0,
+  "tools/ship/pinball5-selfcheck.mjs": 0,
+  "tools/ship/cliArgs-selfcheck.mjs": 0,
+  "tools/ship/registerResidue-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -2887,6 +2959,96 @@
   ],
   "ui/vpinballInstall-selfcheck.mjs": [
    180
+  ],
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": [
+   3817,
+   3651,
+   3572
+  ],
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": [
+   3611,
+   3514,
+   3221
+  ],
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": [
+   3785,
+   3642,
+   3371
+  ],
+  "tools/ship/headToHead125-selfcheck.mjs": [
+   11848,
+   9792,
+   8544
+  ],
+  "tools/ship/headToHead126-selfcheck.mjs": [
+   1463,
+   1379,
+   1374
+  ],
+  "tools/ship/headToHead127-selfcheck.mjs": [
+   76,
+   56,
+   56
+  ],
+  "tools/ship/headToHead128-selfcheck.mjs": [
+   2063,
+   1913,
+   1878
+  ],
+  "tools/ship/headToHead129-selfcheck.mjs": [
+   2032,
+   2003,
+   2018
+  ],
+  "tools/ship/headToHead130-selfcheck.mjs": [
+   2428,
+   2216,
+   2267
+  ],
+  "tools/ship/headToHead131-selfcheck.mjs": [
+   1047,
+   955,
+   869
+  ],
+  "tools/ship/headToHead132-selfcheck.mjs": [
+   88,
+   72,
+   60
+  ],
+  "tools/ship/pinball-selfcheck.mjs": [
+   2007,
+   1765,
+   1766
+  ],
+  "tools/ship/pinball2-selfcheck.mjs": [
+   7310,
+   7217,
+   7040
+  ],
+  "tools/ship/pinball3-selfcheck.mjs": [
+   13137,
+   12714,
+   12504
+  ],
+  "tools/ship/pinball4-selfcheck.mjs": [
+   73780,
+   71616,
+   72916
+  ],
+  "tools/ship/pinball5-selfcheck.mjs": [
+   61220,
+   59640,
+   58870
+  ],
+  "tools/ship/cliArgs-selfcheck.mjs": [
+   4686,
+   4351,
+   4090
+  ],
+  "tools/ship/registerResidue-selfcheck.mjs": [
+   1884,
+   1820,
+   1794
   ]
  }
 }

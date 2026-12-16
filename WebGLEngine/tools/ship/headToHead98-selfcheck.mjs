@@ -188,13 +188,14 @@ sec("5. THE LAB SCENE");
     ok("!! weights that fail to load leave XPBD running, with the reason on the status line", es.cloth.solver === "XPBD" && /NeDO unavailable: 404/.test(edef.status(es)));
 }
 
+// SABOTAGE (2026-12-16, scratch worktree): P1 the page put back on makeNedoGpu (import and call) -> the real-page row red.
 sec("6. THE PAGE");
 {
     const w = H.pageWiring(HTML);
     ok("!! check 4 on the real page: imported, in SCENES, loading the weights and asking for WebGPU", w.imported && w.inScenes && w.loader);
     const cut = (from, to = "") => H.pageWiring(HTML.replace(from, to));
     ok("!! and each half removed is seen: the import, the SCENES entry, the WebGPU request",
-        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpu(dev, { manifest, bytes })", "null").loader);
+        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuWide(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuWide } from \"./physics/learned/nedoWgslWide.mjs\"", "makeNedoGpu } from \"./physics/learned/nedoWgsl.mjs\"").imported);
 }
 
 sec("7. THE BROWSER RESULT");

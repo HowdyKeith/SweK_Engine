@@ -1,0 +1,114 @@
+{
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "smoke": true,
+ "sides": [
+  21
+ ],
+ "reps": 3,
+ "warmup": 3,
+ "gradient": [
+  {
+   "case": "HANG perturbed",
+   "n": 441,
+   "contacts": 0,
+   "pinned": 2,
+   "rel": 2.092998906873187e-7,
+   "largest": 0.11042608775442253
+  },
+  {
+   "case": "TWIST perturbed",
+   "n": 441,
+   "contacts": 0,
+   "pinned": 42,
+   "rel": 2.0929667992705956e-7,
+   "largest": 0.11042778176932165
+  },
+  {
+   "case": "DRAPE step 20",
+   "n": 441,
+   "contacts": 17,
+   "pinned": 0,
+   "rel": 0.0000020607589476126006,
+   "largest": 0.011131298378380805
+  }
+ ],
+ "steps": [
+  {
+   "scene": "HANG",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    1.0477920161150239e-9,
+    2.1936989378886287e-9,
+    7.325297726474417e-9
+   ],
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "scene": "DRAPE",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    3.097747225400127e-9,
+    5.898006305571357e-9,
+    8.346322605268242e-9
+   ],
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "scene": "TWIST",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    1.0467800470331145e-8,
+    1.8309536838143774e-8,
+    3.849931334142996e-8
+   ],
+   "finite": true,
+   "pinsExact": true
+  }
+ ],
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "iterations": 10,
+   "reps": 3,
+   "residentMs": 1177.9370080000008,
+   "perCallMs": 1246.9916359999988,
+   "jsMs": 782.5067049999998,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 21,
+   "n": 441,
+   "iterations": 20,
+   "reps": 3,
+   "residentMs": 2710.7403300000005,
+   "perCallMs": 2687.279713000011,
+   "jsMs": 1625.5536050000082,
+   "finite": true,
+   "pinsExact": true
+  }
+ ],
+ "report": [
+  "ADAPTER google / swiftshader / SwiftShader driver 5.0.0",
+  "GRADIENT HANG perturbed (441 vertices, 0 in contact, 2 pinned): largest difference 2.09e-7 of the largest component (1.10e-1)",
+  "GRADIENT TWIST perturbed (441 vertices, 0 in contact, 42 pinned): largest difference 2.09e-7 of the largest component (1.10e-1)",
+  "GRADIENT DRAPE step 20 (441 vertices, 17 in contact, 0 pinned): largest difference 2.06e-6 of the largest component (1.11e-2)",
+  "STEP HANG, 20 iterations: largest |x - x_float64| per step 1.05e-9, 2.19e-9, 7.33e-9 m",
+  "STEP DRAPE, 20 iterations: largest |x - x_float64| per step 3.10e-9, 5.90e-9, 8.35e-9 m",
+  "STEP TWIST, 20 iterations: largest |x - x_float64| per step 1.05e-8, 1.83e-8, 3.85e-8 m",
+  "TIMING 21x21 (441 vertices), 10 iterations, 3 steps after 3: resident 1177.94 ms, per-iteration 1246.99 ms, JavaScript 782.5 ms per step",
+  "TIMING 21x21 (441 vertices), 20 iterations, 3 steps after 3: resident 2710.74 ms, per-iteration 2687.28 ms, JavaScript 1625.6 ms per step",
+  "PASS  CHECK 1 THE WGSL GRADIENT IS WITHIN 0.00001 OF THE LARGEST COMPONENT ON EVERY FIXTURE, AMONG THEM A CONTACT STATE AND A PINNED SHEET",
+  "PASS  CHECK 2 3 STEPS ON EACH OF HANG, DRAPE, TWIST STAY WITHIN 0.000001 M OF THE FLOAT64 STEP",
+  "PASS  CHECK 3 POSITIONS STAY FINITE AND PINS EXACTLY ON TARGET IN EVERY STEP GRADED AND TIMED",
+  "FAIL  CHECK 4 THE TIMING RAN ON A HARDWARE ADAPTER (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)",
+  "SMOKE: run with --allow-software; this is not the round's result",
+  "NOT WEIGHED: 1 check(s) failed -- 4"
+ ]
+}

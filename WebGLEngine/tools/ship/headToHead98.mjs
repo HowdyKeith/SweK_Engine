@@ -75,11 +75,13 @@ export async function timing(W, network, reps = TIMING_REPS, now = () => perform
 }
 
 // (4) the preset in physics-lab.html: imported, in SCENES, and its loader asks for WebGPU and the weights.
+// Since H119 (2026-12-16) the page builds the whole-card network (makeNedoGpuWide), bit-identical to makeNedoGpu on every
+// fixture and sheet on SwiftShader and on the GTX 1080; H98's own network checks still drive makeNedoGpu.
 export function pageWiring(html) {
     return {
-        imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpu \} from "\.\/physics\/learned\/nedoWgsl\.mjs";/.test(html),
+        imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuWide \} from "\.\/physics\/learned\/nedoWgslWide\.mjs";/.test(html),
         inScenes: /\n  cloth: labSceneDef\(loadNedo\),\n/.test(html),
-        loader: /async function loadNedo\(\)/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpu\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
+        loader: /async function loadNedo\(\)/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuWide\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
     };
 }
 

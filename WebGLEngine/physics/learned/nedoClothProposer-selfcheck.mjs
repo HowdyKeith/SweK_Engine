@@ -91,7 +91,7 @@ console.log("1-2. THE ADJUDICATOR SAYS BOTH NO AND YES");
     ok("SWEK_NEDO_CLOTH_STEPS shortens the window only to a whole number of steps above zero", w.join(",") === "1,300,300,300,300", w.join(","));
     ok("H104: the lab's window is 300 steps; H102's registered 60 stays KEY.steps, and H102's command passes it", C.LAB_STEPS === 300 && C.KEY.steps === 60 &&
        /P1STEPS = \+val\("--part1-steps", C\.KEY\.steps\)/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")) && /partOne\(name, W, \{ steps: P1STEPS/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead102Cmd.mjs"), "utf8")));
-    ok("each arm is named for its count", C.candidateOf(1).arm.id === "NEDO-10" && C.candidateOf(0).iterations === 5);
+    ok("each arm is named for its count and its gradient (H128: the proposer feeds NeDO the exact one)", C.candidateOf(1).arm.id === "NEDO-EXACT-10" && C.candidateOf(0).iterations === 5 && C.PROPOSER_GRADIENT === "exact");
 }
 
 console.log("\n2b. THE KEY'S EDGES (judge(), the decision adjudicateOn() returns)");
@@ -181,27 +181,29 @@ ok("WEIGHTS_FILES are the released manifest and its float32 body, both present b
    C.WEIGHTS_FILES.manifest === "nedo-2026-12-08.manifest.json" && C.WEIGHTS_FILES.bin === "nedo-2026-12-08.f32.bin" &&
    [C.WEIGHTS_FILES.manifest, C.WEIGHTS_FILES.bin].every((f) => fs.existsSync(path.join(ENG, "physics/learned/nedo", f))));
 
-console.log("\n9. DRAPE IS JUDGED AGAINST NEDO'S OWN FIXED POINT (H124, Keith's call, 2026-12-11)");
-// Section 9 sabotaged in a separate worktree (2026-12-11): DRAPE's yardstick set to "full" -> four rows red by name; the fixed-point branch
-// grading the full energy's difference against the fixed point -> first NOT caught (the "part once in contact" row still saw the two differ),
-// caught after the bit-for-bit row against H124's runArm was added; opts.yardstick ignored -> two rows red; H102's partOne not asking for the
-// full energy -> its row red.
+console.log("\n9. EVERY SHEET ON THE FULL ENERGY, NEDO FED THE EXACT GRADIENT (H128, Keith's call, 2026-12-15; H124's fixed point kept for the rounds that used it)");
+// SABOTAGE LOG for section 9 (2026-12-15, worktree, each restored after):
+//   W1 DRAPE's yardstick back to "fixed-point" -> 2 red (the yardsticks; DRAPE's candidate at 10 is H128's NeDO-exact-10).
+//   W2 PROPOSER_GRADIENT "nedo" -> 2 red (arm naming; DRAPE's candidate at 10).
+//   W3 candidateOf drops the gradient option -> 2 red (arm naming; DRAPE's candidate at 10).
+//   W4 headToHead102's partOne uses candidateOf (the exact gradient) -> 1 red (the full-energy rounds keep NeDO's own gradient).
 {
-    ok("the yardsticks: DRAPE on NeDO's fixed point, HANG and TWIST (no contact) on the full energy",
-       C.YARDSTICKS.DRAPE === "fixed-point" && C.YARDSTICKS.HANG === "full" && C.YARDSTICKS.TWIST === "full" && Object.isFrozen(C.YARDSTICKS));
-    // 14 steps at 5 iterations: the sheet first touches the sphere at step 11 (about 16 s for both runs).
-    const a = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true }), b = C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 14, keepGaps: true, yardstick: "full" });
-    const same = a.gaps.slice(0, 11).every((g, i) => g === b.gaps[i]), apart = a.gaps.slice(11).some((g, i) => Math.abs(g - b.gaps[11 + i]) > 0.01 * Math.abs(b.gaps[11 + i]));
-    ok("DRAPE's verdict records the fixed point by default and the full energy when asked; the two agree exactly before contact and part once the sheet touches",
-       a.yardstick === "fixed-point" && b.yardstick === "full" && same && apart, a.gaps.slice(11).map((g, i) => g.toExponential(2) + "/" + b.gaps[11 + i].toExponential(2)).join(" "));
-    // The fixed-point gaps are H124's own: its runArm over the same 14 steps and arm gives the same frozen series, bit for bit.
-    const h124 = FP.runArm(C.nedoArm(5, W), 14);
-    ok("DRAPE's fixed-point gaps are H124's frozen gaps, bit for bit", h124.frozen.length === 14 && h124.frozen.every((g, i) => g === a.gaps[i]));
+    ok("the yardsticks: every sheet on the full energy; the fixed point stays available by opts.yardstick",
+       C.YARDSTICKS.DRAPE === "full" && C.YARDSTICKS.HANG === "full" && C.YARDSTICKS.TWIST === "full" && Object.isFrozen(C.YARDSTICKS));
+    // 14 steps at 10 iterations: the sheet first touches the sphere at step 11.
+    const a = C.adjudicateOn("DRAPE", C.candidateOf(1), { steps: 14, keepGaps: true });
+    const h128 = JSON.parse(fs.readFileSync(path.join(ENG, "brain/rig-results/head-to-head128.json"), "utf8")).table["exact-10"];
+    ok("DRAPE's candidate at 10 is H128's NeDO-exact-10 on the full energy: its first 14 gaps are H128's, bit for bit",
+       a.yardstick === "full" && a.arm === "NEDO-EXACT-10" && a.gaps.length === 14 && a.gaps.every((g, i) => g === h128.gaps[i]), a.gaps.slice(10).map((g) => g.toExponential(2)).join(" "));
+    // The fixed point, asked for with NeDO's own-gradient arm, is still H124's own: its runArm over 14 steps gives the same frozen series.
+    const b = C.adjudicateOn("DRAPE", { iterations: 5, arm: C.nedoArm(5, W) }, { steps: 14, keepGaps: true, yardstick: "fixed-point" }), h124 = FP.runArm(C.nedoArm(5, W), 14);
+    ok("asked for, the fixed-point yardstick with NeDO's own gradient still gives H124's frozen gaps, bit for bit", b.yardstick === "fixed-point" && h124.frozen.length === 14 && h124.frozen.every((g, i) => g === b.gaps[i]));
     ok("an unknown yardstick is refused by name", C.adjudicateOn("DRAPE", C.candidateOf(0), { steps: 1, yardstick: "floor" }).reason === "no yardstick floor");
     const h102 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead102.mjs"), "utf8"), h121 = fs.readFileSync(path.join(ENG, "tools/ship/headToHead121Cmd.mjs"), "utf8");
-    ok("the rounds that measured the full energy (H102 and H104 through partOne, H121's command) still ask for it",
-       /adjudicateOn\(sceneName, C\.candidateOf\(i\), \{ yardstick: "full", \.\.\.opts \}\)/.test(h102) && /yardstick: "full"/.test(h121));
-    ok("the proposer's notes say which yardstick each sheet uses", C.proposerSpecs().every((sp) => /fixed point/.test(sp.notes)) && /H124/.test(C.proposerSpecs().find((sp) => sp.id === "nedo-cloth-drape").notes));
+    ok("the rounds that measured the full energy with NeDO's own gradient (H102 and H104 through partOne, H121's command) still ask for the full energy; nedoArm's default stays NeDO's own gradient",
+       /arm: C\.nedoArm\(k, W\) \}/.test(h102) && /adjudicateOn\(sceneName, cand, \{ yardstick: "full", \.\.\.opts \}\)/.test(h102) && /yardstick: "full"/.test(h121) && C.nedoArm(5, W).id === "NEDO-5");
+    ok("the proposer's notes say every sheet uses the exact gradient and the full energy, and cite H128 on DRAPE",
+       C.proposerSpecs().every((sp) => /exact gradient/.test(sp.notes) && /full energy/.test(sp.notes)) && /H128/.test(C.proposerSpecs().find((sp) => sp.id === "nedo-cloth-drape").notes));
 }
 
 console.log(fails ? `\nnedoClothProposer-selfcheck: ${fails} FAILED` : "\nnedoClothProposer-selfcheck: all checks pass");

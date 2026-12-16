@@ -18,6 +18,7 @@
 //   calling P4 held -> 1 red each; Y11 a D_A grade and Y12 a D_U grade nudged -> 2 red each.
 "use strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -222,13 +223,108 @@ console.log("\n5. ROUND 91 (section 201): D_10, AND THE SHIPPED DENOISER, D_S AN
     ok("!! ROUND_COUNT_91: round 86's training (scenes, schedule, seeds, the large kernel head) without the count, D_S read from round 86's file, 48 new still scenes (99000-99023 R, 100000-100023 C), C1 at 44 of 48, its own two files; countRound 91",
         R.round === 91 && R.withCount === false && R.dsNet === "render/denoise-net-count-r86.json" && R.c1Min === 44 && R.splits === Sp && R.trainSplits === D.SPLITS_R11 && R.train === CS.ROUND_COUNT_86.train &&
         R.head === "kernel" && R.size === "large" && R.testImage === 256 && R.sppRefTest === 2048 && R.net === "render/denoise-net-count10-r91.json" && R.results === "render/denoise-results-count10-r91.json" &&
-        CS.countRound(91) === R && /86 or 91/.test(r85 || "") && Sp.T1.seeds.length === 48 && Sp.T1.seeds.slice(0, 24).every((x, i) => x === 99000 + i && Sp.T1.families[i] === "R") &&
+        CS.countRound(91) === R && /86, 91 or 96/.test(r85 || "") && Sp.T1.seeds.length === 48 && Sp.T1.seeds.slice(0, 24).every((x, i) => x === 99000 + i && Sp.T1.families[i] === "R") &&
         Sp.T1.seeds.slice(24).every((x, i) => x === 100000 + i && Sp.T1.families[24 + i] === "C") && Sp.T1.seeds.every((x) => D.isDatasetSeed(x) && !prior.has(x)));
     const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), br = (flag) => { const b0 = cli.indexOf(`} else if (args.includes("${flag}")) {`); return b0 >= 0 ? cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "") : ""; };
     ok("  the commands: the training passes the round's withCount; the test, for a round naming dsNet, runs runDenoiserTest with D_S's candidate from that file and D_10 and its C2 from the round's, and records where D_S came from",
         // sabotage O11 (the branch condition made false) went 0 red: the condition is pinned
         /withCount: RD\.withCount !== false,/.test(br("--harvest-count-train")) && /const out = RD\.dsNet\s*\n\s*\? CS\.runDenoiserTest\(\{ splits: RD\.splits,/.test(br("--harvest-count-test")) &&
         /ds: decodeNet\(dsTr\.runs\.find\(\(x\) => x\.seed === dsTr\.candidate\)\.net\), d10: decodeNet\(cand\.net\), d10C2: decodeNet\(tr\.c2\.net\),/.test(br("--harvest-count-test")) && /out\.dsTrained = \{ file: RD\.dsNet,/.test(br("--harvest-count-test")));
+}
+
+console.log("\n6. ROUND 96 (section 213): D_10 RETRAINED, AND D_10X ON TWICE THE SET, AGAINST THE SHIPPED DENOISER");
+{
+    // SABOTAGED, each restored byte-identical (against this gate, studyJobs-selfcheck and denoiseScenes-selfcheck), 2026-12-15: R1 D_10 on D_10X's
+    //   split, R2 D_10X without C2, R3 round 91's candidate typed 1, R7 every image rendered afresh, R8 C2 always trained, R9 C2 graded on D_10X's arm,
+    //   R10 H96b against D_10, R15 the paired comparison reversed, R16 B1's ratio from Bt, R18 the test's D_10 from D_10X's file, R19 P5 read off
+    //   D_10X, R20 the training writing no C2, R21 the r96 test job running round 91, R22 the training job producing one file, R23 C2's prior against
+    //   D_10 -> 1 red each; R4 countRound 96 giving 91's round, R5 the count kept, R11 D_10X's arm through D_10 -> 2 red each.
+    //   R6 (an arm rendering its own images), R12 (the test's cache key round 91's), R13 (the family condition at 2 %), R14 (shipping without it) and
+    //   R17 (C2's channel count unchecked) -> *** 0 RED at first ***. R6 changes no net: the cache is now handed to each arm's training, where its
+    //   renders would show as hits. R12 is harmless on a fresh cache: the key is now read. R13 and R14: three scenes never reject nor sit near 1 %;
+    //   the rule is now armShips, checked on its edges, and its use pinned. R17: an eleven-channel C2 is now handed in. Re-run: R6, R12, R13, R14
+    //   (against armShips' call), R17 and R24 (armShips without the families) -> 1 red each.
+    const sameNet = (a, b) => a.layers.length === b.layers.length && a.layers.every((L, i) => same(L.W, b.layers[i].W) && same(L.b, b.layers[i].b));
+    const mean = (x) => x.reduce((a, v) => a + v, 0) / x.length, { signFlipUpper } = await imp("render/denoiseStats.mjs");
+    // the training: two arms, every image rendered once; the second arm's split is the first's training then more
+    const sA = Object.freeze({ train: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C"]), seeds: Object.freeze([990961, 990962]) }),
+                               val: Object.freeze({ family: "R", families: Object.freeze(["R"]), seeds: Object.freeze([990964]) }) });
+    const sX = Object.freeze({ train: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990961, 990962, 990963]) }), val: sA.val });
+    const trn = { steps: 3, batch: 2, crop: 16 }, armsF = [{ name: "A", splits: sA, c2: false }, { name: "X", splits: sX, c2: true }];
+    const rt = CS.runRetrainTraining({ arms: armsF, w: 32, sppRef: 8, seeds: [1, 2], train: trn });
+    const soloA = CS.runCountTraining({ splits: sA, w: 32, sppRef: 8, seeds: [1, 2], train: trn, withCount: false, c2: false }), soloX = CS.runCountTraining({ splits: sX, w: 32, sppRef: 8, seeds: [1, 2], train: trn, withCount: false });
+    ok("!! the round's training trains each arm in order on its own split, the count dropped: its nets, candidate, validation and C2 are those of a training of that arm alone, bit for bit",
+        rt.length === 2 && rt[0].name === "A" && rt[1].name === "X" && rt[0].candidate === soloA.candidate && rt[1].candidate === soloX.candidate &&
+        rt[0].runs.every((q, i) => sameNet(q.net, soloA.runs[i].net) && same(q.losses, soloA.runs[i].losses) && same(q.val, soloA.runs[i].val)) &&
+        rt[1].runs.every((q, i) => sameNet(q.net, soloX.runs[i].net) && same(q.val, soloX.runs[i].val)) && sameNet(rt[1].c2.net, soloX.c2.net) &&
+        rt.every((r) => r.config.withCount === false && r.config.stride === 10 && r.runs.every((q) => q.net.layers[0].Cin === 10)));
+    ok("!! each arm keeps its own set and C2: the first trained on 2 images with no C2, the second on 3 with a ten-channel C2; the two arms' nets differ",
+        rt[0].c2 === null && rt[0].config.splits.train === 2 && rt[1].config.splits.train === 3 && rt[1].c2.net.layers[0].Cin === 10 && rt[1].c2.seed === rt[1].candidate && !sameNet(rt[0].runs[0].net, rt[1].runs[0].net));
+    const cdir = fs.mkdtempSync(path.join(os.tmpdir(), "cd96-")), { openCache } = await imp("render/denoiseCache.mjs"), cw = openCache(cdir, { t: 96 });
+    const rtc = CS.runRetrainTraining({ arms: armsF, w: 32, sppRef: 8, seeds: [1], train: trn, cache: cw });
+    // sabotage R6 (each arm rendering its own images) went 0 red: the cache, now handed to each arm's training too, would count its renders as hits
+    ok("!! every count image is rendered ONCE: through a fresh cache, two arms over 3 + 1 distinct scenes (the first arm's three within the second's) make 4 misses and no hits; the nets are the uncached ones",
+        cw.misses === 4 && cw.hits === 0 && sameNet(rtc[1].runs[0].net, rt[1].runs[0].net) && sameNet(rtc[0].runs[0].net, rt[0].runs[0].net));
+    fs.rmSync(cdir, { recursive: true, force: true });
+    let e0 = null, e1 = null; try { CS.runRetrainTraining({ arms: [armsF[0], { ...armsF[1], name: "A" }], w: 32, sppRef: 8, seeds: [1], train: trn }); } catch (e) { e0 = e.message; }
+    try { CS.runCountTraining({ splits: sX, w: 32, sppRef: 8, seeds: [1], train: trn, withCount: false, images: { train: CS.countImages(sA.train, { w: 32, sppRef: 8 }), val: [] } }); } catch (e) { e1 = e.message; }
+    ok("  two arms of one name, or images that are not the split's, are refused", /named arms, each once/.test(e0 || "") && /not the split's/.test(e1 || ""));
+    // the test: the shipped, D_10, D_10X and D_10X's C2 on the same traces
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990966, 990967, 990968]) }) }), o = { W: 16, sppIn: 2, sppRef: 8 };
+    const da = rt[0].runs[0].net, dx = rt[1].runs[0].net, dxC2 = rt[1].c2.net;
+    const res = CS.runRetrainTest({ splits: miniT, net, da, dx, dxC2, ...o, c1Min: 0 }), Tb = res.tables, H = res.verdict.hypotheses, Sx = res.secondary;
+    const viaA = CS.runDenoiserTest({ splits: miniT, net, ds: tr.runs[0].net, d10: da, d10C2: dxC2, ...o, c1Min: 0 }), viaX = CS.runDenoiserTest({ splits: miniT, net, ds: tr.runs[0].net, d10: dx, d10C2: dxC2, ...o, c1Min: 0 });
+    ok("!! every arm's grades re-derive through round 91's test: the shipped arm, D_10's and D_10X's Bt and B1, the noisy input, the floor and C2",
+        same(Tb.s, viaA.tables.s) && same(Tb.b1s, viaA.tables.b1s) && same(Tb.da, viaA.tables.d10) && same(Tb.b1da, viaA.tables.b1d10) && same(Tb.dx, viaX.tables.d10) && same(Tb.b1dx, viaX.tables.b1d10) &&
+        same(Tb.c2, viaX.tables.c2) && same(Tb.noisy, viaA.tables.noisy) && same(Tb.floor, viaA.tables.floor) && Tb.s.length === 3);
+    ok("!! H96a is D_10 against the shipped (its Bt the reference) and H96b D_10X against it; C2 D_10X's shuffled net against D_10X, cited from 96; the arms differ",
+        same(H.H1.d, effects(Tb.s, Tb.da)) && same(H.H2.d, effects(Tb.s, Tb.dx)) && res.verdict.controls.C2.meanD === mean(effects(Tb.dx, Tb.c2)) && res.verdict.controls.C2.citedFrom === 96 &&
+        same(Sx.c2, effects(Tb.dx, Tb.c2)) && !same(Tb.da, Tb.s) && !same(Tb.dx, Tb.da) && res.determinism === true);
+    const all = [0, 1, 2], R_ = [0, 2], d = (ref, x, k) => effects(k.map((i) => ref[i]), k.map((i) => x[i])), m = (x, k) => mean(k.map((i) => x[i]));
+    const cmpOk = (c, ref, x, k) => c.meanD === mean(d(ref, x, k)) && c.lower === k.filter((i) => x[i] < ref[i]).length && c.n === k.length && c.pLower === signFlipUpper(d(ref, x, k)) && c.pRefLower === signFlipUpper(d(ref, x, k).map((v) => -v));
+    const AA = Sx.arms.da, AX = Sx.arms.dx;
+    ok("!! the description re-derives: each arm against the shipped over every scene and by family (the mean d, how often lower, both one-sided p's), the ratios and B1's; D_10X against D_10 paired",
+        cmpOk(AA.overS, Tb.s, Tb.da, all) && cmpOk(AX.overS, Tb.s, Tb.dx, all) && cmpOk(AA.byFamily.R.overS, Tb.s, Tb.da, R_) && cmpOk(AX.byFamily.C.overS, Tb.s, Tb.dx, [1]) &&
+        AA.ratioOverS === 1 - mean(Tb.da) / mean(Tb.s) && AX.b1OverS === 1 - mean(Tb.b1dx) / mean(Tb.b1s) && AX.byFamily.R.ratioOverS === 1 - m(Tb.dx, R_) / m(Tb.s, R_) &&
+        AX.byFamily.R.mean === m(Tb.dx, R_) && AA.byFamily.C.b1 === Tb.b1da[1] && cmpOk(Sx.xOverA, Tb.da, Tb.dx, all) && Sx.families.join() === "R,C,R" &&
+        Sx.byFamily.R.n === 2 && Sx.byFamily.C.s === Tb.s[1] && Sx.byFamily.R.dx === m(Tb.dx, R_) && Sx.labels.da === "D_10" && Sx.labels.dx === "D_10X");
+    ok("!! section 213's condition: a family qualifies when its mean d against the shipped is no worse than -1 %; an arm ships only when its own hypothesis holds and every family qualifies",
+        ["da", "dx"].every((k) => ["R", "C"].every((f) => Sx.arms[k].byFamily[f].qualifies === (Sx.arms[k].byFamily[f].overS.meanD >= -0.01)) &&
+            Sx.arms[k].qualifiesFamilies === (Sx.arms[k].byFamily.R.qualifies && Sx.arms[k].byFamily.C.qualifies)) &&
+        AA.ships === (H.H1.reject === true && AA.qualifiesFamilies) && AX.ships === (H.H2.reject === true && AX.qualifiesFamilies));
+    let e2 = null, e3 = null, e4 = null; try { CS.runRetrainTest({ splits: miniT, net, da, dx, ...o }); } catch (e) { e2 = e.message; } try { CS.runRetrainTest({ splits: miniT, net, da: tr.runs[0].net, dx, dxC2, ...o }); } catch (e) { e3 = e.message; }
+    try { CS.runRetrainTest({ splits: miniT, net, da, dx, dxC2: tr.runs[0].net, ...o }); } catch (e) { e4 = e.message; }
+    // sabotage R17 (C2's channel count unchecked) went 0 red: an eleven-channel C2 is now handed in
+    ok("  a test without D_10X's C2, or with an eleven-channel net in any arm (C2's too), is refused", /needs the shipped denoiser, D_10, D_10X and D_10X's C2/.test(e2 || "") && /take 10 channels/.test(e3 || "") && /take 10 channels/.test(e4 || ""));
+    // sabotage R13 (the family condition read at 2 %) and R14 (shipping without it) went 0 red: three scenes never reject a hypothesis nor sit near
+    //   1 %; the rule is now its own function, checked on its edges, and the test's use of it is pinned
+    const src = fs.readFileSync(path.join(ENG, "render/countDenoiserStudy.mjs"), "utf8");
+    ok("!! the shipping rule: armShips is true only for a rejected hypothesis with every family qualifying; the test's families use familyQualifies (1 %) and its ships use armShips",
+        CS.armShips(true, true) && !CS.armShips(true, false) && !CS.armShips(false, true) && !CS.armShips(undefined, true) && !CS.armShips(true, undefined) &&
+        /qualifies: familyQualifies\(o\.meanD\) \}\]; \}\)\) \}\);/.test(src) && /arms\[k\]\.ships = armShips\(V\.hypotheses\[h\]\.reject, arms\[k\]\.qualifiesFamilies\);/.test(src) &&
+        /arms\[k\]\.qualifiesFamilies = familiesQualify\(famList\.map\(\(f\) => arms\[k\]\.byFamily\[f\]\.overS\.meanD\)\)/.test(src) && LT.FAMILY_COST_MAX === 0.01);
+    // sabotage R12 (the test's cache key round 91's) went 0 red on a fresh cache: the key is now read, and it must differ from round 91's
+    ok("  round 96's test scenes have their own cache key, apart from round 91's (whose entries hold other arms)",
+        CS.retrainTestKey("R", 5, o) === LT.temporalKey("R", 5, o) + "-count96" && CS.retrainTestKey("R", 5, o) !== CS.denoiserTestKey("R", 5, o));
+    // the round
+    const R = CS.ROUND_COUNT_96, [Aa, Ax] = R.arms, R91 = CS.ROUND_COUNT_91;
+    ok("!! ROUND_COUNT_96: round 91's recipe (schedule, seeds, the large kernel head, no count) and test settings; D_10 on round 11's split again without C2, D_10X on SPLITS_COUNT_96X with C2; its own files; C1 at 44; round 91's candidate 2 to compare; countRound 96",
+        R.round === 96 && R.withCount === false && R.splits === D.SPLITS_COUNT_96 && R.c1Min === 44 && R.net === null && R.dsNet === null && R.results === "render/denoise-results-count10x-r96.json" &&
+        ["image", "sppRef", "seeds", "train", "head", "size", "testImage", "sppIn", "sppRefTest", "test"].every((k) => R[k] === R91[k]) && R.train === N.TRAIN_LONG &&
+        Object.isFrozen(R.arms) && R.arms.length === 2 && R.arms.every(Object.isFrozen) && Aa.name === "D_10" && Aa.splits === D.SPLITS_COUNT_96 && Aa.c2 === false && Aa.net === "render/denoise-net-count10-r96a.json" &&
+        Aa.splits.train === D.SPLITS_R11.train && Aa.splits.val === D.SPLITS_R11.val && Ax.name === "D_10X" && Ax.splits === D.SPLITS_COUNT_96X && Ax.c2 === true && Ax.net === "render/denoise-net-count10-r96x.json" &&
+        R.r91.results === R91.results && R.r91.candidate === 2 && CS.countRound(96) === R && CS.countRound(91) === R91);
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), b96 = (flag) => { const b0 = cli.indexOf(`} else if (args.includes("${flag}") && roundArg(args) === 96) {`); return b0 >= 0 ? cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "") : ""; };
+    const ta = b96("--harvest-count-train"), tb = b96("--harvest-count-test");
+    ok("!! the training command for round 96 runs runRetrainTraining on the round's arms, refuses an arm's file that exists, takes the commit before it trains, and writes each arm's file (its C2, or null)",
+        /RD = CS\.countRound\(96\)/.test(ta) && /RD\.arms\.filter\(\(a\) => fs\.existsSync\(path\.join\(ENG, a\.net\)\)\)/.test(ta) && /CS\.runRetrainTraining\(\{ arms: RD\.arms, harvest: true, w: RD\.image, sppRef: RD\.sppRef, seeds: RD\.seeds, train: RD\.train, cache,/.test(ta) &&
+        ta.indexOf("startCommit = git(") >= 0 && ta.indexOf("startCommit = git(") < ta.indexOf("CS.runRetrainTraining(") && /c2: r\.c2 \? \{/.test(ta) && /fs\.writeFileSync\(path\.join\(ENG, a\.net\)/.test(ta) && /commit: startCommit/.test(ta) &&
+        cli.indexOf('} else if (args.includes("--harvest-count-train") && roundArg(args) === 96) {') < cli.indexOf('} else if (args.includes("--harvest-count-train")) {'));
+    ok("!! the test command for round 96: D_10 and D_10X from their files' candidates, C2 from D_10X's file; the round's C1 and round; each arm's validation and last loss recorded, and D_10's candidate against round 91's",
+        /CS\.runRetrainTest\(\{ splits: RD\.splits, W: RD\.testImage, sppIn: RD\.sppIn, sppRef: RD\.sppRefTest, net: decodeNet\(shipped\.net\), da: cand\(ta\), dx: cand\(tx\), dxC2: decodeNet\(tx\.c2\.net\),/.test(tb) &&
+        /\[ta, tx\] = RD\.arms\.map\(\(a\) => read\(a\.net\)\)/.test(tb) && /round: RD\.round, harvest: true, test: RD\.test, c1Min: RD\.c1Min,/.test(tb) && /valMean: c\.valMean, finalLoss: c\.losses\[c\.losses\.length - 1\]/.test(tb) &&
+        /out\.r91 = \{ results: RD\.r91\.results, candidate: r91\.trained\.candidate, sameCandidate: ta\.candidate === r91\.trained\.candidate \}/.test(tb) && /existsSync\(file\)/.test(tb) && /out\.commit = startCommit/.test(tb) &&
+        cli.indexOf('} else if (args.includes("--harvest-count-test") && roundArg(args) === 96) {') < cli.indexOf('} else if (args.includes("--harvest-count-test")) {'));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

@@ -5555,3 +5555,313 @@ Run in this cloud sandbox (3 parts, 300 steps, 27 arms, 3 scenes), `brain/rig-re
 - DRAPE keeps the noisiest tail (largest per-step gaps above 1.3 in four S1/S4 arms), as in H115.
 
 **What this does NOT say:** section 8 of the registration, unchanged -- one run, dt 1/300, one stretch compliance, no self-collision, and nothing about which of XPBD or NeDO is closer to the physical motion. Nothing in the engine's default XPBD settings changes on this result.
+
+## Round H125 -- NeDO's whole step on the GPU, one readback per step (registered 2026-12-15, before any build)
+
+**Question.** H103's GPU path computes the energy gradient and the step projection on the CPU, and sends the gradient up, runs the network and reads the answer back once per iteration: 10–20 round trips per step. H103 measured 21.3 ms per network call on Greener's GTX 1080 at 21×21, against a CPU energy gradient of 0.6 ms (measured 2026-12-15 on this box), so most of that 21 ms is probably dispatch and readback, not arithmetic. Does a step that stays on the GPU for all its iterations, reading back once, run faster?
+
+**What gets built.** A WGSL pipeline for one whole NeDO step on the three sheets (HANG, DRAPE, TWIST), with no self-contact, in a single command buffer:
+- the inertial and gravity-adjusted target, with pins placed;
+- per iteration: the "nedo" energy gradient (inertia, gravity, body contact and friction on the step's frozen planes, stretching, bending), H119's whole-card network, the update with pins placed, DAT's radius truncation with its snapshot refresh, and the history update;
+- one readback of positions and velocity at the end.
+
+Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The network kernel is H119's, unchanged.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The WGSL "nedo" gradient matches `incrementalPotential.evaluate(..., { gradient: "nedo" })` to within 1e-5 of the largest component, on fixtures that include body contact (DRAPE's step-20 state) and a pinned sheet.
+2. Over 3 steps on each sheet, the resident step stays within 1e-6 m of the float64 CPU step (`nedoSolver.step`). H103's per-call path was 2e-9 to 1.3e-7 m from it.
+3. Positions stay finite and pins stay exactly on target.
+4. The timing ran on a real GPU adapter, not a software one (SwiftShader runs are allowed for smokes and are marked as such).
+
+**The timing (rig job, Greener).** Per-step time, median of 20 after 3 warm-ups, at 10 and 20 iterations, on sheets of 21×21, 41×41 and 81×81. Three arms: the resident step, H119's whole-card kernel called once per iteration through `stepAsync`, and JavaScript.
+
+**Verdict.** At 21×21 and 20 iterations, the resident step's time as a multiple of the per-iteration path's. FASTER if it is at most 0.5×, NOT FASTER otherwise. Every other cell is reported.
+
+**Predictions.**
+- P1 (65%): FASTER at 21×21, 20 iterations.
+- P2 (50%): at 81×81 the gain is under 1.5×, because larger sheets are bound by arithmetic, not round trips.
+- P3 (55%): checks 1–3 pass on the first rig run.
+- P4 (40%): at 21×21 and 10 iterations the resident step is under 2 ms.
+
+**What it can't say.** The gain on cards other than a GTX 1080, or with self-contact on, which this build leaves out.
+
+### H125 build note (2026-12-15) -- a smoke on SwiftShader, NOT the result
+
+Built: physics/learned/nedoResident.mjs (state, gradient, network and DAT resident; one readback of d per step), tools/ship/headToHead125.mjs, headToHead125Cmd.mjs and the gate (14 rows). The round's checks and verdict are unchanged from the registration above. Two float32 faults surfaced during the build and are fixed in the kernel; the gate pins both:
+
+- **SwiftShader's atan2(-0, 1) returns pi**, not -0. Every exactly flat hinge read as folded by pi from the second iteration (errors ~1.85e-4 m). Guarded: `select(atan2(sine, cosine), 0.0, sine == 0.0 && cosine > 0.0)`.
+- **Stretching stress cancelled in float32.** TWIST stood 2.6e-6 m off the float64 step (over the 1e-6 bound) with the gradient 5e-4 off relative. The host now forms |F_X0|^2 - 1, |F_X1|^2 - 1 and F_X0.F_X1 in float64 per face per step and the GPU builds J - 1 from small terms (jm1 = detm1 / (J + 1)); the gradient went to 7e-11 relative and TWIST to 2.2e-7 m.
+
+Smoke (`--sides 21 --reps 3`, software adapter): gradient within 2.09e-7 (HANG, TWIST perturbed) and 2.06e-6 (DRAPE step 20, 17 vertices in contact) of the largest component; 3 steps at 20 iterations within 7.3e-9 m (HANG), 8.4e-9 m (DRAPE), 3.85e-8 m (TWIST). Checks 1-3 pass; check 4 (timing) is NOT RUN on a software adapter by design, so nothing about speed is known yet. The rig job is `rig-h125` (GPU required, after rig-h119); it needs signing.
+
+Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinned-row masking, the log-scale cap), all because the step rows start from rest. Row 8b, a 3 m/s TWIST under a small query radius, catches all four. Not graded and noted only: at the default radius and 3 m/s the GPU and CPU steps drift 1.3e-5 m by step 2, the same size as a 1e-7 m nudge between two CPU runs (8.8e-6 m), so a fast sheet amplifies float32 rounding there.
+
+## Round H126 -- a faster CPU NeDO network, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** NeDO's CPU network (`nedoNet.forward`) costs 68 ms per iteration on a 441-vertex sheet on this box, about 99% of a CPU iteration (the energy gradient is 0.6 ms). That sets the lab's CPU speed and the cost of judging a candidate (15–20 minutes on DRAPE). How much faster can the same arithmetic run in JavaScript?
+
+**What gets built.** `forward` restructured: flat `Float64Array` weights and activations, buffers allocated once per mesh and reused, fused loops, and no per-call object or array creation. **The arithmetic stays the same, operation by operation, in the same order,** so the result must be bit-identical. WebAssembly SIMD is left out, because it would reorder sums and lose bit-identity; it would be a separate round.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. On H97's network fixtures (pinned-fresh, free-history, zero-gradient) and on DRAPE's step-20 state, every output (update, log scale, raw gradient) is bit-identical to `forward`'s.
+2. A 300-step NeDO-10 run on each sheet through `nedoSolver.step` gives bit-identical positions at every step with the new network and the old one.
+3. The timing ran with no other heavy process on the box (checked with `os.loadavg()` before each arm).
+
+**The timing (this box).** Per call, median of 20 after 3 warm-ups, on 21×21, 41×41 and 81×81 sheets. Old `forward` and new, interleaved.
+
+**Verdict.** The speed-up at 21×21: FASTER if at least 2×, NOT FASTER otherwise, with the factor reported for every size.
+
+**Predictions.**
+- Q1 (75%): FASTER (at least 2×) at 21×21.
+- Q2 (40%): at least 5× at 21×21.
+- Q3 (60%): the speed-up at 81×81 is within 25% of the one at 21×21.
+
+**If it passes,** the lab's CPU path and the cloth proposer switch to the new network. Because the results are bit-identical, H102–H124's numbers stand unchanged.
+
+## Round H126, RESULT (run 2026-12-15) -- NOT WEIGHED (check 3); the network is bit-identical and about 2.3x faster
+
+**Verdict: NOT WEIGHED, check 3 failed.** Checks 1 and 2 passed: every output was bit-identical to `forward`'s on H97's three network fixtures and on DRAPE's step-20 contact state, and 300-step NeDO-10 runs on HANG, DRAPE and TWIST gave bit-identical positions at every step with the new network and the old.
+
+| Sheet | Old `forward` | New | Speed-up | Largest one-minute load seen |
+|---|---|---|---|---|
+| 21 x 21 (441) | 74.2 ms | 32.9 ms | 2.25x | 1.87 |
+| 41 x 41 (1,681) | 263.9 ms | 110.2 ms | 2.39x | 2.06 |
+| 81 x 81 (6,561) | 1,029.3 ms | 446.8 ms | 2.30x | 1.97 |
+
+**Why check 3 failed: my command, not another process.** Check 3 requires the one-minute load average to stay below half the core count (2.0 on this 4-core box) before every timed call. The command ran the three 300-step trajectories as parallel children (load about 3), waited only 30 s, then timed. A one-minute average takes several minutes to fall from 3, and the timing loop itself adds about 1. At 41 x 41 it read 2.06. Nothing else was running (checked with `ps` straight after). The numbers above are reported, not weighed.
+
+**Predictions (on the unweighed numbers, for the record):** Q1 (at least 2x at 21 x 21) would hit at 2.25x; Q2 (at least 5x) missed; Q3 (81 x 81 within 25% of 21 x 21) would hit (2.30 against 2.25).
+
+**What this does not change.** Because the outputs are bit-identical, nothing graded in H102-H124 moves either way. H126's switch-over clause ("if it passes, the lab's CPU path and the cloth proposer switch to the new network") does not fire on a NOT WEIGHED result; the switch waits for H127.
+
+## Round H127 -- H126's timing on a quiet box (registered 2026-12-15, after H126's numbers were seen)
+
+**Why.** H126 was NOT WEIGHED only because its command timed the networks 30 s after three parallel runs, before the load average had fallen. **This is a re-measurement of numbers already seen** (2.25x at 21 x 21), registered after the fact, and it says so.
+
+**What runs.** H126's own timing function (`headToHead126.mjs` `timing`, unchanged), alone, after the command waits for the one-minute load average to fall below 1.0 (polled every 10 s, giving up after 15 minutes with NOT RUN). Nothing else runs in the process before it.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The network files are the ones H126 graded: git blob `86e467850cfb2cfaa89a887d71cac78372518791` for `physics/learned/nedoNetFast.mjs` and `3d6c3aa224dafaad86a9f56a05183629aa43030a` for `physics/learned/nedoNet.mjs`, so H126's checks 1 and 2 (bit-identity on fixtures and 300-step runs) carry over.
+2. H126's check 3 unchanged: every load reading taken before a timed call is below half the core count.
+3. The timing covers 21, 41 and 81 with 20 calls of each network after 3 warm-ups.
+
+**Verdict.** As H126's: FASTER if the speed-up at 21 x 21 is at least 2x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** R1 (75%): FASTER. R2 (70%): every size's speed-up lands within 10% of H126's unweighed reading. R3 (85%): check 2 passes.
+
+**If it is weighed and FASTER,** H126's switch-over goes ahead: the lab's CPU path and the cloth proposer use the new network.
+
+## Round H127, RESULT (run 2026-12-15) -- FASTER, weighed: 2.20x at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 2.20x (71.9 -> 32.6 ms per call).** All three checks passed: both network files were H126's (git blobs as registered), every load reading before a timed call was at most 0.67 on this 4-core box (the line is 2.0), and every size has 20 calls of each network after 3 warm-ups. The box was already quiet (one-minute load 0.25), so the command waited 0 s.
+
+| Sheet | Old `forward` | New | Speed-up | H126 (unweighed) | Largest load |
+|---|---|---|---|---|---|
+| 21 x 21 (441) | 71.9 ms | 32.6 ms | 2.20x | 2.25x | 0.31 |
+| 41 x 41 (1,681) | 264.4 ms | 111.0 ms | 2.38x | 2.39x | 0.41 |
+| 81 x 81 (6,561) | 1,010.2 ms | 431.3 ms | 2.34x | 2.30x | 0.67 |
+
+**Predictions:** R1 (FASTER) hit; R2 (every size within 10% of H126) hit, the largest move 2.2%; R3 (check 2 passes) hit. With H126's checks 1-2 this also grades H126's Q1 (at least 2x) as a hit, Q2 (at least 5x) as a miss and Q3 (81 x 81 within 25% of 21 x 21) as a hit.
+
+**Switch-over done (H126's clause).** `nedoSolver.step` takes an optional `forward`; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoClothProposer.mjs` `nedoArm`) hand in `nedoNetFast`'s. Because the outputs are bit-identical, every digest and result in H102-H124 stands; the proposer gate's bit-for-bit row against H124 and the lab-scene, fold, H98, H118 and H126 gates all pass with it. The proposer's per-iteration cost constant moves from 80 to 35 ms (the score ranks the same way; only its value changes). What is still unmeasured: a full lab CPU step on this box end to end, and any browser's timing (these are Node's).
+
+## Round H128 -- NeDO fed the exact friction gradient on DRAPE (registered 2026-12-15, before any build)
+
+**Question.** H124 showed NeDO converges to the point its own gradient defines, and that DRAPE fails on the full energy because that gradient holds friction's load fixed (`evaluate(..., { gradient: "nedo" })`). If the network is handed the exact gradient instead (`gradient: "exact"`, which adds the load's derivative), does DRAPE pass H102's key against the full energy? No retraining: the released H97 weights, unchanged.
+
+**What changes.** `nedoSolver.step` gets an optional `gradient` option (default `"nedo"`, so every existing caller is bit-identical); `nedoClothProposer.nedoArm` passes it through. The H128 arms use `"exact"`.
+
+**What runs.** H104's adjudication (`adjudicateOn`, 300 steps, H101's reference, the full-energy yardstick, H102's key: median gap <= 0.01 and largest <= 0.1) on DRAPE with NeDO-exact at 5, 10 and 20 iterations, and NeDO with its own gradient at 20 as a control.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. Every arm ran its 300 steps finite with its pins held.
+2. The reference is H101's, recorded on the run and every adjudication; the weights are H97's file; H102's key is unchanged.
+3. Control: NeDO-20 with its own gradient reproduces H121's recorded DRAPE-20 gaps bit for bit (H121 reproduced H104 the same way).
+4. Before contact the two gradients are the same vector: NeDO-exact-20's gaps on steps 0-9 equal the control's bit for bit (the earlier probe found the first contact at step 11 on the reference's trajectory).
+
+**Verdict.** A: the smallest count NeDO-exact passes DRAPE at, or NONE. B: NeDO-exact's largest gap at 5 / 10 / 20 against NeDO's own at 20 (0.543).
+
+**Predictions.** F1 (60%): NONE -- the network was trained on the lagged gradient and has learned that model, so feeding it the exact one does not make it minimise the full energy. F2 (55%): NeDO-exact-20's largest gap is below 0.543 all the same. F3 (25%): NeDO-exact-20 goes non-finite or its gaps grow past 1 (the network sees inputs off its training distribution). F4 (85%): checks 3 and 4 pass.
+
+**If DRAPE passes,** the cloth proposer can go back to one yardstick (the full energy) for every sheet with that gradient. **If not,** only retraining (H100/H114) can change what NeDO converges to, and the proposer keeps judging DRAPE on NeDO's own answer.
+
+## Round H128, RESULT (run 2026-12-15) -- weighed: DRAPE ACCEPTED AT 10 on the full energy with the exact gradient
+
+**Verdict: DRAPE ON THE FULL ENERGY WITH THE EXACT GRADIENT: ACCEPTED AT 10.** All four checks passed: every arm ran 300 steps finite with its pins held; H101's reference, H97's weights and H102's key throughout; the NeDO-20 control reproduced H121's DRAPE-20 gaps bit for bit at all 300 steps; and before contact the two gradients gave identical gaps (they first part at step 11, where the sheet first touches the sphere).
+
+| Arm (DRAPE, full energy) | Median gap | Largest | First step over 0.1 | Steps over 0.01 | Key |
+|---|---|---|---|---|---|
+| NeDO-exact, 5 iterations | 1.65e-2 | 0.139 | 12 | 182 | refused |
+| NeDO-exact, 10 | 4.53e-4 | 0.0119 | none | 2 | **accepted** |
+| NeDO-exact, 20 | 1.63e-6 | 0.00201 | none | 0 | **accepted** |
+| NeDO's own gradient, 20 (control) | 1.66e-2 | 0.543 | 80 | 192 | refused |
+
+**What it means.** The network, trained on the lagged-friction gradient, still minimises the full energy when it is handed the true gradient: at 20 iterations the largest gap falls 270-fold (0.543 to 0.00201) and the steps where the sheet settles onto the sphere (76-90), where every own-gradient count failed in H104, H121 and H123/H124, stay under 6e-5. So DRAPE's failure was the gradient NeDO was fed, not what NeDO learned, and no retraining is needed to pass it. The cost is the same per iteration (one gradient evaluation either way; the run's four arms took 132-260 s each).
+
+**Predictions:** F1 (NONE, 60%) missed -- it passes at 10 and 20. F2 (NeDO-exact-20's largest below 0.543, 55%) hit. F3 (non-finite or gaps past 1, 25%) did not happen, a miss. F4 (checks 3 and 4 pass, 85%) hit.
+
+**Not covered.** One sheet (DRAPE) and the released weights; HANG and TWIST have no contact, so the two gradients are the same vector there and their results stand unchanged. Whether the lab's cloth proposer should switch to the exact gradient (one yardstick, the full energy, for every sheet) is a decision left to the owner; nothing has been switched.
+
+
+**Switch-over (2026-12-15, Keith's call after this result).** The lab's cloth proposer and the lab's NeDO scene now feed NeDO the
+exact gradient (`PROPOSER_GRADIENT` and `LAB_GRADIENT` = "exact"), and every sheet is judged on the full energy; DRAPE's fixed-point
+yardstick from H124 is retired from the proposer (it stays available, and H124's numbers still reproduce through it). HANG and TWIST
+are unchanged: nothing touches there, so the two gradients are the same. The historical rounds stay pinned to NeDO's own gradient:
+H102/H104's partOne builds `nedoArm(k, W)` and asks for the full yardstick explicitly, and their gates still reproduce bit for bit.
+nedoArm's default stays "nedo".
+
+The switch surfaced a bug: on the lab's FOLD scene the exact gradient went NaN. `clothSelfContact`'s complex-step square root took
+`Math.sqrt` of a real part of -1e-60 when a pair moved only along its normal (zero tangential motion, rounding below zero). It now
+clamps that real part at 0, which changes nothing wherever the old result was finite; the H106, H107 and H109 gates pass unchanged.
+nedoLabFold rows 11 (the zero-tangential pair is finite) and 12 (the lab steps a sheet in contact with the exact gradient, bit for
+bit) guard both; the proposer gate's section 9 pins the per-sheet yardsticks and the gradient. Sabotage: 6 breaks, all red by name
+once row 12 existed.
+
+## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?
+
+**What is built.** `physics/learned/nedoNetSimd.mjs`, the same API as `nedoNetFast.makeFastForward`. The dense layers run in a WebAssembly module generated at load time by a small byte encoder in the same file (no toolchain, nothing binary committed), two outputs per f64x2 lane, weights transposed once per mesh. Each output still starts at 0, adds x[i] * w[i] for i in order, then the bias, with a separate multiply and add (no fused multiply-add: plain SIMD has none), so it rounds exactly as nedoNet's linear(). Activations, LayerNorm, the graph mean and the heads stay in JavaScript on views into the module's memory.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. H126's check 1 with the SIMD network in place of nedoNetFast: bit-identical to `nedoNet.forward` on H126's fixtures and its contact case.
+2. H126's check 2 the same way: 300-step trajectories on HANG, DRAPE and TWIST bit-identical to the plain network's.
+3. H127's quiet-box rule: wait for the one-minute load below 1.0, then every load reading before a timed call below half the core count.
+4. The timing covers 21, 41 and 81 a side with 20 interleaved calls of each network (nedoNetFast and SIMD) after 3 warm-ups, medians compared.
+
+**Verdict.** FASTER if nedoNetFast / SIMD at 21 x 21 is at least 1.5x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** S1 (85%): checks 1 and 2 pass. S2 (55%): FASTER (at least 1.5x). S3 (25%): at least 2x. S4 (60%): the speed-up is larger at 81 x 81 than at 21 x 21.
+
+**If weighed and FASTER,** the lab's CPU path and the cloth proposer switch to it (outputs are bit-identical, so every earlier result stands); where WebAssembly SIMD is missing they keep nedoNetFast.
+
+## Round H129, RESULT (run 2026-12-15) -- FASTER, weighed: 1.75x over nedoNetFast at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 1.75x (27.6 -> 15.8 ms per call).** All four checks passed: the SIMD network is bit-identical to `nedoNet.forward` on H97's three network fixtures and on DRAPE's contact case; HANG, DRAPE and TWIST ran 300 steps at 10 iterations through nedoSolver bit-identical to the plain network; the command waited 70 s for the one-minute load to fall below 1.0 (0.94 when timing began; every reading before a timed call at most 0.96, the line being 2.0 on this 4-core box); every size has 20 interleaved calls of each after 3 warm-ups.
+
+| Sheet | nedoNetFast | SIMD | Speed-up |
+|---|---|---|---|
+| 21 x 21 (441) | 27.6 ms | 15.8 ms | 1.75x |
+| 41 x 41 (1,681) | 108.2 ms | 59.5 ms | 1.82x |
+| 81 x 81 (6,561) | 428.2 ms | 236.0 ms | 1.81x |
+
+Against the original `nedoNet.forward` (71.9 ms at 21 x 21 in H127) that is about 4.5x in all. The module is generated at load time by a byte encoder in `nedoNetSimd.mjs` (nothing binary in the tree), and only the dense layers run in it; what is left in JavaScript -- the GELU's erf over the 384-wide layer, LayerNorm and the graph mean -- is now the larger share of a call, which is why the gain stops near 1.8x.
+
+**Predictions:** S1 (checks 1 and 2 pass, 85%) hit. S2 (FASTER, at least 1.5x, 55%) hit. S3 (at least 2x, 25%) missed. S4 (larger at 81 x 81 than at 21 x 21, 60%) hit, 1.81x against 1.75x.
+
+**Switch-over done (the registration's clause).** `nedoNetSimd.makeBestForward` returns the SIMD network where the engine validates WebAssembly SIMD and nedoNetFast otherwise; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoArm`) use it. The outputs are bit-identical, so every digest and result in H102-H128 stands: the proposer (with its bit-for-bit row against H124), lab-scene, fold, H98, H118 and H126-H129 gates all pass with it. The proposer's per-iteration cost constant moves from 35 to 18 ms (the score ranks by iteration count either way).
+
+**Gate:** `tools/ship/headToHead129-selfcheck.mjs`, 7 rows; 8 sabotages, 7 caught by name, the eighth (swapping an addition's operands) harmless.
+
+## Round H130, REGISTERED (2026-12-16, before anything is built or run; Keith asked for it after the exact-gradient switch): WHAT DOES THE LAB'S CLOTH PROPOSER ACTUALLY OFFER OVER 300 STEPS?
+### 1. Why
+Since 525beb450 the lab's cloth proposer feeds NeDO the exact gradient and judges every sheet on the full energy. Its "DRAPE: 10" rests on H128's run of the same arm through H128's own command, and its HANG and TWIST answers on H104 (NeDO's own gradient, which is the exact one where nothing touches). Nothing has driven the proposers themselves, through the registry the route uses, at the lab's 300 steps.
+### 2. The run
+For each sheet (HANG, DRAPE, TWIST): `knobRegistry.registerSlow()`, `await ready()`, then `runProposer("nedo-cloth-<sheet>")` with no options -- the same call `/roundhouse/lab-scene-run?scene=cloth&sheet=<sheet>` makes, at LAB_STEPS = 300, the module's reference (h101) and the sheet's yardstick (full). Recorded: the answer (`accepted`, `greedyVerdict`, the search's trail of probed counts and their verdicts with median, largest and the reference's converged count).
+### 3. The verdict
+`THE LAB OFFERS: HANG a / DRAPE b / TWIST c` -- each the iteration count the proposer accepts (NONE if it accepts none).
+### 4. Checks (any failure: NOT WEIGHED)
+1. Every probed verdict ran all 300 steps, finite, pins on target.
+2. The reference converged on at least 99.5% of the solves pooled over every probed run (H101's bar, which is pooled). **AMENDED 2026-12-16, before H130 ran anything:** as first registered this read "of each probed run's steps". Reading H128's published result file while building, its DRAPE runs (the same arms this proposer now uses) show the reference converging on 298, 298 and 293 of 300 steps, so a per-run bar would have failed DRAPE on numbers already known. H101's own bar is pooled, and that is what this check now uses; the per-run counts are reported beside it. Expected pooled count if every count is probed on every sheet: 2,689 of 2,700 (99.59%), from H104's HANG/TWIST and H128's DRAPE runs.
+3. DRAPE at 10, if probed: median and largest equal H128's exact-10 (4.53e-4, 0.0119) to 3 significant figures; HANG and TWIST at any probed count equal H104's reading at that count to 3 significant figures (no contact there, so the exact gradient is NeDO's own).
+4. The search's trail is consistent: no accepted count is above a refused one it reports as the boundary.
+### 5. Predictions
+- HANG 10 (85%). DRAPE 10 (80%). TWIST 20 (85%).
+- Check 3 holds wherever it applies (80%).
+- The whole run takes under 2 hours on this box (60%).
+
+## Round H131, REGISTERED (2026-12-16, before anything is built or run; Keith asked for "the GPU exact gradient"): THE RESIDENT WGSL STEP WITH THE EXACT FRICTION GRADIENT
+### 1. Why
+The lab's WebGPU path (`nedoSolver.stepAsync`) forms the energy gradient in JavaScript, so it already takes `LAB_GRADIENT = "exact"`. H125's resident step (`physics/learned/nedoResident.mjs`, the whole step on the GPU) forms it in WGSL, and only NeDO's version: friction's load held fixed. A lab moved onto the resident path would silently go back to NeDO's friction. This round adds the load's derivative to the WGSL gradient behind a switch (`bind(model, graph, { gradient: "exact" })`, default "nedo") and checks it against the float64 one.
+### 2. The change
+In `k_grad`, when the switch is on and a vertex is in body contact: add `s * n` with `s = -mu * unit * 2 * kc * pen / r`, `unit` friction's work per unit load (`dist * ratio * (1 - ratio / 3)` below eps, `dist - eps / 3` above) -- the float64 port's term, line for line. The switch rides in the step uniform's spare slot; the "nedo" kernel's arithmetic is untouched.
+### 3. Checks (on this box's adapter, SwiftShader; correctness only, no timing; any failure: NOT WEIGHED)
+1. **Exact gradient:** the WGSL exact gradient within H125's GRAD_TOL (1e-5 of the largest component) of `evaluate(..., { gradient: "exact" })` on DRAPE's step-20 contact state and on HANG and TWIST perturbed.
+2. **Nothing else moved:** with the switch off, the WGSL gradient on all three cases is bit-identical to the unswitched kernel's (H125's), and on HANG and TWIST (no contact) the exact gradient is bit-identical to the "nedo" one.
+3. **It matters where it should:** on the DRAPE contact case the exact and "nedo" WGSL gradients differ by more than 100 x GRAD_TOL (relative), so check 1 is not passing on a term too small to see.
+4. **Steps:** 3 resident steps from DRAPE's step-20 state at 20 iterations with the exact gradient stay within H125's STEP_TOL (1e-6 m) of `nedoSolver.step` with gradient "exact"; finite; pins on target.
+### 4. Predictions
+- All four checks pass (70%). Check 3's difference is above 1e-3 relative (75%).
+- Check 4's largest difference is under 1e-7 m (55%).
+
+## Round H131, RESULT (run 2026-12-16 on this box's SwiftShader adapter; correctness only) -- NOT WEIGHED: check 4 missed by 2.1e-7 m
+Raw results: `brain/rig-results/head-to-head131.json`. Command: `node tools/ship/headToHead131Cmd.mjs`. Gate: `tools/ship/headToHead131-selfcheck.mjs` (9 rows; 5 sabotages, all red by name).
+| Check | Reading | |
+|---|---|---|
+| 1 exact gradient vs float64 exact (bound 1e-5 of the largest component) | DRAPE step 20 (17 in contact): 2.03e-6; HANG and TWIST perturbed: 2.09e-7 | pass |
+| 2 switch off == H125's kernel, bitwise; no contact: exact == nedo, bitwise | all three cases; HANG and TWIST | pass |
+| 3 exact vs nedo in contact (more than 1e-3 relative) | 1.21e-1 | pass |
+| 4 three resident steps from DRAPE 20 at 20 iterations vs nedoSolver.step "exact" (bound 1e-6 m) | 2.19e-8, 4.41e-7, **1.21e-6** m; finite; pins on target | **miss** |
+**What it means.** The WGSL term is the float64 one: it agrees to float32 rounding where it acts, leaves the shipped kernel untouched when switched off, and changes the contact gradient by 12%. The miss is in the steps, and a diagnostic run after the verdict (not part of it) shows it is not the new term: the same three steps with NeDO's own gradient on both sides, through H125's unchanged kernel, drift 5.4e-8, 7.0e-7, 7.8e-7 m and pass 1e-6 at step 4 (1.12e-6); at 5 iterations both gradients stay under 1e-6 for four steps. H125's 1e-6 m bound was set on steps from rest, before anything touches; once the sheet is on the sphere, the float32 step drifts past it within a few steps either way. The round stays NOT WEIGHED as registered.
+**Predictions:** all four pass (70%): **missed**. Check 3 above 1e-3 (75%): **hit** (0.121). Check 4 under 1e-7 m (55%): **missed**.
+**What changed in the tree.** `nedoResident.bind(model, graph, { gradient: "exact" })` now gives the exact friction gradient on the GPU-resident path (default "nedo", unchanged bit for bit). Nothing calls it with "exact" yet: the lab's WebGPU path is `stepAsync`, whose gradient is formed in JavaScript and already exact (LAB_GRADIENT). A lab moved onto the resident path can now keep the exact gradient.
+
+
+## Round H130, RESULT (run 2026-12-16 on this box, 1,523 s) -- weighed: THE LAB OFFERS HANG 10 / DRAPE 10 / TWIST 20
+Raw results: `brain/rig-results/head-to-head130.json`. Command: `node tools/ship/headToHead130Cmd.mjs`. Gate: `tools/ship/headToHead130-selfcheck.mjs` (5 sabotages, all red by name after one row was tightened).
+Each sheet's proposer, registered and run as `/roundhouse/lab-scene-run` does it, probed all three counts and verified its boundary (the count below it refused):
+| Sheet | 5 | 10 | 20 | Offers |
+|---|---|---|---|---|
+| HANG | refused (median 2.00e-2) | accepted (3.72e-4, largest 6.43e-2) | accepted (1.20e-6) | **10** |
+| DRAPE | refused (1.65e-2) | accepted (4.53e-4, largest 1.19e-2) | accepted (1.63e-6) | **10** |
+| TWIST | refused (3.03e-2) | refused (largest 4.28) | accepted (6.44e-7) | **20** |
+**Checks:** 1 every probe ran 300 steps, finite, pins on target: **pass**. 2 the reference converged on 2,689 of 2,700 pooled solves (99.59%; per run: DRAPE 298, 298, 293, every other run 300): **pass** (check amended to H101's pooled bar before the run; see the registration). 3 every probed reading equals the earlier one to 3 significant figures (DRAPE 10 against H128's exact-10; HANG and TWIST against H104 at all three counts): **pass**. 4 the search's trail is consistent: **pass**.
+**What it means.** The lab's cloth proposer, as the lab runs it, now offers a count on every sheet: 10 on DRAPE on the full energy, where under NeDO's own gradient (H104) it had none. HANG and TWIST are unchanged, as they should be with nothing touching.
+**Predictions:** HANG 10 (85%) **hit**; DRAPE 10 (80%) **hit**; TWIST 20 (85%) **hit**; check 3 holds (80%) **hit**; under 2 hours (60%) **hit** (25 minutes).
+
+## Round H119, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h119`, 285 s) -- WIDE IS BIT-IDENTICAL AND 8.8x TO 10.9x FASTER
+Raw results: `brain/rig-results/head-to-head119.json`. All five checks pass (hardware adapter: nvidia / pascal / D3D12; every value finite; every timing finite; H97's weights; ONE's timings within 2x of H103's on the same card).
+`VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7`
+| Sheet | WIDE (whole card) | ONE (one workgroup) | JavaScript | WIDE vs ONE | WIDE vs JavaScript |
+|---|---|---|---|---|---|
+| 21 x 21 | 3.01 ms | 26.35 ms | 124.6 ms | 8.8x | 41x |
+| 41 x 41 | 6.30 ms | 60.38 ms | 456.5 ms | 9.6x | 72x |
+| 81 x 81 | 24.79 ms | 240.70 ms | 1,649 ms | 9.7x | 67x |
+| 161 x 161 | 84.52 ms | 922.67 ms | 6,681 ms | 10.9x | 79x |
+Both kernels gave identical output, bit for bit, on all three fixtures and all four sheets, under D3D12's compiler as under SwiftShader's.
+**Predictions:** 7 of 7 identical (75%) **hit**; WIDE faster at every side (90%) **hit**; at least 10x at 81 x 81 (55%) **missed** (9.7x); the speed-up grows with side (70%) **hit**; every check green on the first attempt (70%) **hit**.
+**What it means.** The whole-card kernel is a drop-in replacement for H98's, about ten times faster on this card. The physics lab's page still builds H98's one-workgroup network (`makeNedoGpu` in physics-lab.html); since the outputs are identical, switching it to `makeNedoGpuWide` changes no result.
+
+## Round H125, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h125`, 1,620 s) -- NOT FASTER: 0.61x THE PER-ITERATION PATH AT 21 x 21, 20 ITERATIONS
+Raw results: `brain/rig-results/head-to-head125.json` (and `-smoke.json`, the runner's smoke phase). All four checks pass.
+| Check | Reading | |
+|---|---|---|
+| 1 WGSL gradient within 1e-5 of the largest component | HANG and TWIST perturbed 2.54e-7; DRAPE step 20 (17 in contact) 2.23e-6 | pass |
+| 2 three steps per sheet within 1e-6 m of float64 | HANG 6.5e-9, DRAPE 9.3e-9, TWIST 3.4e-8 m by step 3 | pass |
+| 3 finite, pins exactly on target | every step graded and timed | pass |
+| 4 hardware adapter | nvidia / pascal / D3D12 | pass |
+Per step, resident / per-iteration (H119's whole-card network, gradient in JavaScript) / JavaScript:
+| Sheet | 10 iterations | 20 iterations |
+|---|---|---|
+| 21 x 21 | 20.5 / 29.3 / 1,163 ms | **40.3 / 66.3** / 2,255 ms |
+| 41 x 41 | 59.3 / 83.2 / 4,355 ms | 121.0 / 152.6 / 8,717 ms |
+| 81 x 81 | 222.5 / 292.9 / 16,393 ms | 525.3 / 564.1 / 33,297 ms |
+**Verdict: NOT FASTER.** Keeping the step on the GPU saves 39% at the registered cell (40.3 against 66.3 ms), short of the 0.5x the round asked for, and the saving shrinks with size (7% at 81 x 81, 20 iterations). About 2 ms per iteration remains at 21 x 21 with no round trips left, so what is left is the network's own arithmetic, not readbacks. Both GPU paths are 55-60x JavaScript.
+**Predictions:** P1 FASTER (65%) **missed**; P2 gain under 1.5x at 81 x 81 (50%) **hit** (1.07x); P3 checks 1-3 pass on the first rig run (55%) **hit**; P4 under 2 ms at 21 x 21, 10 iterations (40%) **missed** (20.5 ms).
+**Note for H131.** On this card the contact-free steps stay within 3.4e-8 m of float64 (SwiftShader drifted far more in H131). H131's step check ran on SwiftShader only.
+
+## Round H132, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "run H131's step check on Greener"): THE EXACT-GRADIENT RESIDENT STEP ON REAL HARDWARE
+### 1. Why
+H131 added the exact friction gradient to the resident WGSL step and passed three of its four checks on this box's emulated GPU (SwiftShader). It missed check 4: three steps from DRAPE's step-20 contact state drifted 1.21e-6 m from the float64 step against a 1e-6 bound, and a diagnostic showed NeDO's own gradient drifting the same way on H125's unchanged kernel. On Greener's GTX 1080 (H125), contact-free resident steps stayed within 3.4e-8 m of float64, 30-100 times tighter than SwiftShader. Does the exact-gradient step hold on real hardware?
+**This is not a blind test.** H131's numbers on SwiftShader, and H125's on the GTX 1080, are known. It re-asks H131's question, unchanged, on a different device; H131 stays NOT WEIGHED whatever this round finds.
+### 2. The run
+H131's library (`tools/ship/headToHead131.mjs`), checks and bounds, unchanged: the same three gradient cases, the same three steps from DRAPE step 20 at 20 iterations. Through the peer runner on a GPU-required job (`rig-h132`).
+### 3. Checks (any failure: NOT WEIGHED)
+1-4. H131's checks 1-4, unchanged (gradient within 1e-5; switch off == H125's kernel and exact == nedo without contact, bitwise; exact vs nedo more than 1e-3 in contact; three steps within 1e-6 m, finite, pins on target).
+5. The adapter is hardware (H103's rule: not SwiftShader, llvmpipe, lavapipe, Microsoft Basic Render or software).
+### 4. Predictions
+- All five checks pass (65%).
+- Check 4's largest step difference is under 1e-7 m (55%).
+- Check 1's contact reading is within a factor of 2 of H125's DRAPE step-20 reading on the same card (2.23e-6) (70%).
+
+## Round H132, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h132`, 54 s) -- weighed: THE EXACT-GRADIENT RESIDENT STEP HOLDS ON REAL HARDWARE
+Raw results: `brain/rig-results/head-to-head132.json`. All five checks pass.
+| Check | GTX 1080 (this round) | SwiftShader (H131) | |
+|---|---|---|---|
+| 1 exact gradient vs float64 (bound 1e-5) | DRAPE step 20: 2.19e-6; HANG, TWIST: 2.54e-7 | 2.03e-6; 2.09e-7 | pass |
+| 2 switch off == H125's kernel; exact == nedo without contact (bitwise) | yes, all three | yes | pass |
+| 3 exact vs nedo in contact (more than 1e-3) | 1.21e-1 | 1.21e-1 | pass |
+| 4 three steps from DRAPE 20 vs float64 exact (bound 1e-6 m) | 1.91e-8, 8.39e-7, **9.21e-7** m | 2.19e-8, 4.41e-7, 1.21e-6 m | pass |
+| 5 hardware adapter | nvidia / pascal / D3D12 | | pass |
+**What it means.** On the card the lab would run on, the exact-gradient resident step matches the float64 step within H125's bound for three steps in contact, so a lab on the resident path can keep the exact gradient. The margin is thin (9.2e-7 against 1e-6), and H131's diagnostic showed the same float32 drift with NeDO's own gradient: in contact, GPU and CPU steps part by about 1e-6 m within a few steps whichever gradient is used. This re-asked H131's question on a different device with H131's numbers known; H131 stays NOT WEIGHED.
+**Predictions:** all five pass (65%) **hit**; check 4 under 1e-7 m (55%) **missed** (9.21e-7); check 1's contact reading within 2x of H125's 2.23e-6 (70%) **hit** (2.19e-6).

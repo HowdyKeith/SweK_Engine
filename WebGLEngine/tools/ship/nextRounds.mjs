@@ -34,6 +34,68 @@ export const NEXT_ROUNDS = [
             + "Stage 2, rig: VPX takes flipper input as keys (Left/Right Shift by default); reading the ball's state out of VPX is the open question -- screen capture, or VPX's own scripting -- and is UNCHECKED here. Answer it on the rig before building on it.",
         why: "Keith asked (2026-12-15) whether SweK brains could actually play a VPX game and be trained to. The v4948 round answered with an install page only; this is the round that answers the question itself. Another chat was said to be planning it -- if a branch named for pinball exists by the time this starts, read it first and carry its plan here rather than starting over.",
     },
+    // ---- *** 2026-12-16 -- THE OUTSIDE-REPOS REVIEW (brain/RAINBOW3D_OPTICS_REVIEW.md, brain/EXTERNAL_REPOS_REVIEW_PROCTHREETREE_CLOUDLAB_DROIDPOD.md, brain/SMARTCORE_MONSOON_REVIEW.md). *** Eight pick-up items for a rain / storm scene, each
+    // independent of the others, so a chat can take one by its id. LICENCES decide the how: lovisdotio/cloud-lab, samg-coder/ProcThreeTree and smartcore-monsoon, and hyunseob/droidpod are MIT
+    // (LICENSE read: vendoring carries the licence text); diluuuu10's repos (triggered-discharge, Rainbow3D) have NO licence file, so only their published physics may be re-derived -- never their code.
+    {
+        id: "rain-scene-cloud-lab-sky",
+        blocker: "OPEN for the vendor and the node tests; the frame-time measurement is HARDWARE (the rig's GTX 1080, and a SwiftShader run for the sandbox).",
+        what: "Vendor lovisdotio/cloud-lab's engine/ (MIT, ~3.5 MB, WebGL 2, no build step) into vendor/cloud-lab/ with its LICENSE, and give the rain scenes a cloud sky: cumulonimbus / mammatus / supercell with the `storm` light for a thunderstorm, stratocumulus for drizzle.",
+        how: "(a) copy engine/ unmodified plus LICENSE and the tests; run its `node --test tests/*.test.mjs` as a gate row; (b) a thin adapter that renders into its OWN canvas and hands it to the scene as a background texture (its README says that is the supported way to sit beside another renderer); "
+            + "(c) map a weather code or rain rate to a family, a density and a wind; (d) MEASURE per-frame cost before wiring it in (SwiftShader in the sandbox, the GTX 1080 on the rig) and say so if it is too heavy for a scene that also draws rain; (e) register the vendored folder with whatever census gate needs it. cells.dat (3,538,944 bytes) must be served beside the modules.",
+        why: "It is the cleanest lift in the review: MIT, self-contained, and the one piece that gives a lightning bolt a cloud to come out of. It was READ, not RUN, in the review -- whether it runs under SwiftShader at all is UNCHECKED.",
+    },
+    {
+        id: "rain-scene-rainbow-geometry",
+        blocker: "OPEN -- pure arithmetic in the sandbox, no GPU. Stage 2 (the phase table and a fullscreen pass) is OPEN for the table and HARDWARE for the look.",
+        what: "A rainbow in the rain scenes, built from the PUBLISHED optics (Descartes, Fresnel, Airy, Marshall-Palmer), not from diluuuu10/Rainbow3D's code (no licence file).",
+        how: "Stage 1: a module that returns the bow angles from the water index at each wavelength (cos^2 i = (n^2-1)/(k(k+2)); D = 2(i-r) + k(pi-2r)), gated against the values the review computed by hand: primary 40.67 (violet) to 42.34 (red) degrees from the antisolar point, secondary 50.42 (red) to 53.43 (violet), red outside the primary and reversed in the secondary. "
+            + "Stage 2: the phase table (exact Descartes deposit per ray, Airy near each caustic, integrated over 31 radii, convolved with the 0.53 degree sun disc), gated on DLMF's Ai(0)=0.35503, Ai(1)=0.13529, Ai(-1)=0.53556; then one fullscreen pass reading phase(theta) per pixel. Stage 3: drop size from a rain rate (Marshall-Palmer: light drizzle shows supernumerary bows, heavy rain washes them out).",
+        why: "Keith raised Rainbow3D; it is licence-blocked for code but its physics is textbook. See brain/RAINBOW3D_OPTICS_REVIEW.md. Limits stated there: no Mie scattering (fog-bows), no multiple scattering.",
+    },
+    {
+        id: "rain-scene-lightning-from-published-physics",
+        blocker: "OPEN for the sandbox physics; HARDWARE for the GPU solver's speed. Several rounds, not one.",
+        what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
+        how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list.",
+        why: "Keith asked whether the triggered-discharge lightning could be triggered in the rain scenes: it cannot be lifted (no licence) and has no embed API, so the route is to re-derive the physics. The live demo is linked from server.html in the meantime.",
+    },
+    {
+        id: "rain-scene-monsoon-sky-and-stream",
+        blocker: "UPSTREAM -- smartcore-monsoon is built on three.js r188dev's WebGPU renderer, vendored inside its own vendor/three; we vendor r186 (and an r185 WebGPU build). Porting its shaders across that gap is not known to work. As a PAGE it needs nothing: it runs on its own.",
+        what: "Take what smartcore-monsoon (samg-coder, MIT) shows for a rain scene: an overcast layer with no clear gap, thin places that glow, an underside hanging in pouches, air lit by grey light so far hills grey out; and a stream whose surface falls along its course so the shader derives flow direction and speed, with some ripples moving with the water and some standing, white-streaked shallows every ~50 m, silt-brown colour and a mirror of the cloud.",
+        how: "(a) Done first and cheap: link its live demo from server.html (added 2026-12-16). (b) Read smartcore/sky/clouds/CloudSettings.js, sky/shaders/weather.comp.wgsl and include/cloud_density.wgsl for the overcast logic, and smartcore/world/Drainage.js (678 lines) and MeadowMap.js (238) for the stream, then write a short note of what is re-derivable in our TSL/WGSL. (c) Decide between running it unmodified in an iframe beside our scenes, vendoring the whole repo as its own page, or porting pieces; the vendored-page route is the only one that needs no three.js bump. "
+            + "EXCLUDE the trees: they are Quixel Megascans under the Fab Standard License and are not in the repo or covered by its MIT licence.",
+        why: "Keith asked (2026-12-16) to read it. READ in the review, not run: the repo has no falling rain, drops or splashes (its rain is the sky and the swollen stream), so it is a wet-meadow backdrop for a rain scene, not a rain effect. See brain/SMARTCORE_MONSOON_REVIEW.md.",
+    },
+    {
+        id: "rain-scene-treegen-glb-trees",
+        blocker: "OPEN for the loader side; the export step needs the hosted studio in a browser (HARDWARE here), and whether its generator runs headless under node is UNCHECKED.",
+        what: "Real trees with wind in the rain scenes: export a few species from TreeGen Studio (samg-coder/ProcThreeTree, MIT; https://samg-coder.github.io/ProcThreeTree/) as GLB and let world/treeSpawner.js load them under the names it already asks for (tree_oak, tree_pine, tree_palm), with a wind uniform tied to the storm.",
+        how: "(a) Export three species as GLB from the studio and commit them under the asset folder treeSpawner reads, with their licence note; (b) check the textures: ProcThreeTree's assets/michigan/LICENSES.json lists CC0 and CC BY sources per image, so a CC BY image carries attribution -- read it before committing any texture; (c) only if wanted: its threejs-tree-gen module targets three ^0.187.0 and we vendor r186, so test before assuming it loads.",
+        why: "treeSpawner falls back to cube placeholders when no GLB is loaded; this fills that gap without a code lift. Repo is ~106 MB, so take GLBs and not the repo.",
+    },
+    {
+        id: "outcome-contract-for-acting-bridges",
+        blocker: "OPEN -- an idea from hyunseob/droidpod (MIT), re-implemented, no code lift.",
+        what: "Give any of our bridges that ACT on the world (not just read) a three-valued outcome: `sent` (delivered exactly once), `not_sent` (rejected before anything went out, with an error code and a hint, safe to retry) and `unknown` (may have been delivered: inspect state first, never resend blindly); and split read from control scopes.",
+        how: "Pick one acting bridge (ai-bridge/androidPeerBridge.js is the nearest to DroidPod's domain), write the contract as a pure function over its result, gate each of the three outcomes red-then-green, and say in the header that the idea is DroidPod's (docs/tools.md, 'The outcome contract'). No DroidPod code is needed.",
+        why: "It was the most transferable thing in the DroidPod review. DroidPod itself (an Android app that makes a spare phone an MCP server, Tailscale and OAuth, early release, one device tested) is linked from server.html, not adopted: whoever holds a token can operate the phone.",
+    },
+    {
+        id: "outside-authors-licence-ask",
+        blocker: "OPEN -- but Keith's to do: a message only he can send, nothing for a chat to build.",
+        what: "Ask diluuuu10 to add a licence (MIT or Apache) to triggered-discharge and Rainbow3D, and say what we would do with it.",
+        how: "A short issue or message: we link the demos from server.html, we re-derive the physics ourselves, and a permissive licence would let us vendor the code with credit instead. If he adds one, rain-scene-rainbow-geometry and rain-scene-lightning-from-published-physics shrink from 'derive' to 'vendor and adapt'.",
+        why: "37 stars on triggered-discharge and no licence file: all rights reserved by default, which is the whole reason these two are links and re-derivations and not lifts.",
+    },
+    {
+        id: "outside-repos-unread-tail",
+        blocker: "OPEN -- reading only.",
+        what: "Finish the review: samg-coder has 166 repositories and lovisdotio 41, and only the 30 most recently updated of each could be read (136 and 11 unseen).",
+        how: "Read next: samg-coder/smartcore-webgpu (grass, sky, trees; the first scene monsoon is built on), SmartImposter and SmartImposter-WebGPU (forest impostors, 323 and 120 stars), runeflora (vegetation editor); lovisdotio/low-sun (a driving game in raw WebGL2, MIT) and motion2code (MIT). living-trees is unlicensed (link only); BlenderCLI is GPL-3.0 (do not lift). Add the pick-up items it finds here.",
+        why: "Keith asked for the other project folders to be checked; the first pass was partial and this entry says how partial.",
+    },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
     { id: "beer-lambert", state: "CLOSED", note: "DONE at v3426. The exact half holds to 5.6e-17 and optical depths add bit-exactly, which is what makes a line integral the right object for CT. The failing half is measured: with a real spectrum the effective attenuation falls 4.4x with depth and a uniform cylinder cups by 30%. The cost to ct.js is now a number -- 12.0562 against a true line integral of 35.3854 for the same slab." },
@@ -2784,6 +2846,20 @@ export const NEXT_ROUNDS = [
         what: "CLOSED, BOTH FAIL (section 208): against U_TH on 48 new scenes, U_TW (24 wide) is -0.01 % (21 of 48, p 0.509) and U_TL (3,000 steps) +1.33 % (27 of 48, p 0.094); controls hold (C1 48 of 48). Neither qualifies on the families: each is worse than U_TH on R (U_TW -1.29 %, U_TL -1.77 %) and better on C (+1.26 %, +4.43 %) -- the extra room went to C. The R gap closes as a target for this net's family; U_TH stays the 1080's and U_TQ the Intel's. A reading only (Keith's call): a C-dominated mixed loss fits better than capacity; a family-balanced loss would be a new registration.",
         how: "Two peer-runner fly jobs on Greener: r94-train at c4d52857 (nets committed unread at b04e2851), r94-test-2 at b04e2851 (render/denoise-results-upscale-wide-r94.json, committed unread at 394a6613). Re-derived by render/learnedUpscaleTemporal-selfcheck.mjs section 6h.",
         why: "R is half the scenes and gets a third to a half of C's gain; section 204 says that is capacity, which a bigger or longer-trained net can buy.",
+    },
+    {
+        id: "fsr4-balanced-loss",
+        blocker: "OPEN",
+        what: "Round 95, registered (section 211, Keith's request of 2026-12-11): U_TH's shape trained on a balanced loss -- U_TB (each crop's loss times its family's weight, fixed from the training frames) and U_TN (each crop's loss over its own at a zero correction) -- each against round 72's U_TH on 48 new scenes (R 107000-107023, C 108000-108023), under section 207's family condition. Code and gates in (render/learnedUpscaleTemporal-selfcheck.mjs section 6i); the runs are next.",
+        how: "Two peer-runner fly jobs: denoise-r95-train at the round's code commit (render/upscale-net-r95b.json and -r95n.json, committed unread), then denoise-r95-test at the commit holding them (render/denoise-results-upscale-balanced-r95.json). Section 212 reads the result.",
+        why: "Round 94's wider and longer nets spent their extra room on C, which carries about 2.5 x R's error and so most of each step's gradient; this asks whether the loss, not the capacity, holds the R gap.",
+    },
+    {
+        id: "denoise-retrain-replicate",
+        blocker: "OPEN",
+        what: "Round 96, registered (section 213, Keith's request of 2026-12-11): round 91's D_10 retrained (render/denoise-net-count10-r96a.json) and D_10X on twice the set (384 count images: round 11's 192, 96 new R at 111000-111095 and 96 new C at 112000-112095; render/denoise-net-count10-r96x.json), each against the shipped denoiser through the same chain on 48 new scenes (R 109000-109023, C 110000-110023), under the family condition. Code and gates in (render/countDenoiser-selfcheck.mjs section 6); the runs are next.",
+        how: "Two peer-runner fly jobs: denoise-r96-train at the round's code commit, then denoise-r96-test at the commit holding its two nets (render/denoise-results-count10x-r96.json). Section 214 reads the result.",
+        why: "Round 91's D_10 leaned 1.77 % below the shipped denoiser (25 of 48, p 0.071), under the rule; the shipped denoiser runs in every frame of every chain, so a real 1-2 % reaches every class.",
     },
     {
         id: "fsr4-lum-reject",
