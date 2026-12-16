@@ -70,3 +70,48 @@ the bar); then the training (8 brains and the recheck, about 70 minutes at 4 at 
 whole before it is read. The page plays the new table by default and keeps round 1's table and champion as a choice. The gate is new,
 `tools/ship/pinball2-selfcheck.mjs`, with each row sabotaged red. Round 1's gate must stay green: its sim file is not touched. The
 verdict will be section 8, "The result".
+
+## 8. The result
+Read once, 2026-12-16, from `brain/pinball2Round.jsonl`, committed whole and unread at 9a7a23e04 before the reading. The run took
+64.0 minutes with no restarts: 8 brains, brain 1 trained again, then the champion's audit.
+
+**The checks hold:** every brain once with the recipe on the baseline's sim, brain 1 the same twice, the champion the records choose,
+every audit ball once for every player.
+
+Validation mean return by brain: 1 43.20, 2 44.08, 3 46.05, 4 43.94, 5 43.75, 6 41.21, 7 46.15, 8 42.82. The champion is brain 7, its
+plunger 0.079.
+
+| Player (200 audit balls) | Mean s | Median s | Mean points | Median points | Alive at 60 s |
+|---|---|---|---|---|---|
+| CHAMPION | 41.19 | 48.17 | 1422 | 1400 | 87 |
+| SCRIPTED | 40.58 | 51.29 | 945 | 850 | 90 |
+| NONE | 6.16 | 5.73 | 166 | 100 | 0 |
+| RANDOM | 25.73 | 21.88 | 908 | 800 | 20 |
+
+* **Q1, seconds alive:** 80 above, 81 below, 39 equal; exact two-sided p 1.000 (a tie counted against the claim).
+  `THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME`
+* **Q2, points:** 136 above, 60 below, 4 equal; exact two-sided p 3.9e-7.
+  `THE TRAINED BRAIN SCORES MORE THAN THE SCRIPT`
+* Two tests at alpha 0.01 each, no correction across them.
+
+**Described:** balls at the limit with 0 points: CHAMPION 0, SCRIPTED 0, NONE 0, RANDOM 0. Mean launches a ball: CHAMPION 1.470,
+SCRIPTED 1.330, NONE 1.000, RANDOM 1.275.
+
+**Expectations against what came:**
+* Q1 LONGER (25): **did not come**. Q1 CANNOT (50): **came**. Q1 SHORTER (25): **did not come**.
+* Q2 MORE (50): **came**. Q2 CANNOT (40): **did not come**. Q2 LESS (10): **did not come**.
+* The champion has no ball at the limit with 0 points (80, described): **came**, 0 of 200.
+
+**Read after seeing the scores, and not tested:**
+* All 39 ties on time are balls both players kept alive the full 60 s. With them dropped the split is 80 to 81.
+* No ball of the champion's ended on the 10-second backstop: its 87 balls at the limit all reached 60 s of play.
+* The champion launches weakly (0.079). On 78 of its 200 balls that launch falls back down the lane and the table relaunches it at full
+  strength (63 balls relaunched once, 14 twice, one three times). Time in the lane does not count, so this costs it nothing; the weak
+  launch has become a way of asking for a full-strength one. Those 78 balls average 50.7 s and 1696 points, the 122 that left on the
+  first launch 35.1 s and 1247 points. That is a pattern in which balls the seed sends where, not a test, and it is not a loophole of
+  round 1's kind: every one of those balls then played on the playfield.
+
+**What it means:** on this table, with round 1's lane loophole closed, a small trained network keeps the ball in play about as long as
+the hand-written rule and scores more than it, by about 50% on the mean (1422 against 945), on 200 fresh balls. Not that it plays
+well, or plays a real machine. Round 1's level time was not only the loophole: with it gone, time is still level. Stage 2 (VPX on the
+rig) is unchanged and still HARDWARE.

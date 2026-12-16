@@ -20,9 +20,14 @@
 //   counted as 0 points 0 FIRST (the planted set had no ball at the limit WITH points), 1 after six were planted beside the seven | X11 an expectation moved 1 |
 //   X12 the command on round 1's library 1 | X13 the page opens on round 1's table 1 | X14 the gate reads the results before the marker 1 | X15 round 1's sim
 //   file touched 1 | X16 balls of 60 s of clock 1. Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-16, after the reading; byte-safe runner, this gate alone), rows red: W1 the champion is brain 8 2 | W2 the reading's Q2 line
+//   expected 137 above 1 | W3 Q2's word read as CANNOT 1 (first SKIPPED: its text occurred twice; re-run on a unique match) | W4 a flown-again ball off the audit
+//   (909999) 1 | W5 SCRIPTED flown on round 1's table 1 | W6 the results file one byte off 1 | W7 the champion file brain 8 1 | W8 the note's Q2 MORE marked did not
+//   come 1 | W9 the row's round 2 commit wrong 1 | W10 the relaunch counts 63/14/2 1 | W11 a training call after the marker 1. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as P from "./pinball2.mjs";
 import * as P1 from "./pinball.mjs";
@@ -147,5 +152,45 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL2_WIP.md section 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 9a7a23e04 before it was read, and is read here from the file; balls flown again, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, P.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), base = JSON.parse(src(P.BASELINE));
+    const R = P.reading(lines, base), champ = lines.find((r) => r.kind === "brain" && r.seed === 7), audit = lines.find((r) => r.kind === "audit");
+    ok("!! the results file is the one the run wrote: 10 records, sha256 f52dd4dcd6446...", lines.length === 10 && createHash("sha256").update(bytes).digest("hex") === "f52dd4dcd644600fc6312e4bdcf77d6d3ae51d1af45ef06995ae291ab85294c2");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(P.readingLines(R)) === J([
+        "the checks hold: 8 brains once each with the recipe on the baseline's sim, brain 1 the same twice, the champion the records choose, every audit ball once for every player",
+        "validation mean return by brain: 1 43.20, 2 44.08, 3 46.05, 4 43.94, 5 43.75, 6 41.21, 7 46.15, 8 42.82; the champion is brain 7, its plunger 0.079",
+        "player     mean s  median s  mean pts  median pts  alive at 60 s",
+        "CHAMPION    41.19     48.17      1422        1400             87",
+        "SCRIPTED    40.58     51.29       945         850             90",
+        "NONE         6.16      5.73       166         100              0",
+        "RANDOM      25.73     21.88       908         800             20",
+        "Q1 (seconds alive, CHAMPION against SCRIPTED, the same ball): 80 above, 81 below, 39 equal; exact two-sided p 1.000e+0",
+        "  THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME",
+        "Q2 (points, CHAMPION against SCRIPTED, the same ball): 136 above, 60 below, 4 equal; exact two-sided p 3.904e-7",
+        "  THE TRAINED BRAIN SCORES MORE THAN THE SCRIPT",
+        "  (two tests at alpha 0.01 each, no correction across them)",
+        "described: balls at the limit with 0 points CHAMPION 0, SCRIPTED 0, NONE 0, RANDOM 0; mean launches a ball CHAMPION 1.470, SCRIPTED 1.330, NONE 1.000, RANDOM 1.275"]), J(P.readingLines(R).slice(7, 11)));
+    ok("!! *** Q1 THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME (80 to 81); Q2 THE TRAINED BRAIN SCORES MORE THAN THE SCRIPT (136 to 60) ***", R.tests.Q1.word === P.WORDS.Q1[2] && R.tests.Q1.above === 80 && R.tests.Q1.below === 81 &&
+        R.tests.Q2.word === P.WORDS.Q2[0] && R.tests.Q2.above === 136 && R.tests.Q2.below === 60);
+    ok("!! FLOWN AGAIN AFTER THE READING (balls chosen before it): the champion on 910001, 910100 and 910200 gives its record's seconds, points, end and launches to the bit",
+        [910001, 910100, 910200].every((s) => { const a = P.brainBall(champ.weights, s), r = audit.balls.find((b) => b.s === s); return a.seconds === r.seconds && a.points === r.points && a.end === r.end && a.launches === r.launches; }));
+    ok("!! SCRIPTED flown again on 910001 and 910200 gives the baseline's seconds, points, end and launches to the bit", [910001, 910200].every((s) => { const a = T.playBall2(s, P.SCRIPT_STRENGTH, P.scripted), r = base.players.SCRIPTED.find((b) => b.s === s);
+        return a.seconds === r.seconds && a.points === r.points && a.end === r.end && a.launches === r.launches; }));
+    ok("NO LANE LOOPHOLE, AS THE NOTE SAYS IT: none of the champion's audit balls ends at the limit with 0 points, none on the backstop, and 78 were relaunched (63 once, 14 twice, one three times)",
+        audit.balls.filter((b) => b.end === "time" && b.points === 0).length === 0 && audit.balls.filter((b) => b.end === "time" && b.seconds < 60 - 1e-6).length === 0 &&
+        J([2, 3, 4].map((n) => audit.balls.filter((b) => b.launches === n).length)) === J([63, 14, 1]));
+    const champFile = JSON.parse(src("brain/pinball2Champion.json"));
+    ok("the page's round 2 champion file is brain 7's weights, hash and all", champFile.seed === 7 && J(champFile.hidden) === J(P.RECIPE.hidden) && champFile.weightsHash === champ.weightsHash && J(champFile.weights) === J(champ.weights));
+    const note = src("brain/PINBALL2_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries the two words, the commit, the described counts, the after-seeing part, every expectation against what came",
+        /## 8\. The result/.test(note) && ["Q1", "Q2"].every((q) => res.includes(`\`${R.tests[q].word}\``)) && /9a7a23e04/.test(res) && /CHAMPION 0, SCRIPTED 0, NONE 0, RANDOM 0/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /Q1 LONGER \(25\): \*\*did not come\*\*/.test(res) && /Q1 CANNOT \(50\): \*\*came\*\*/.test(res) && /Q1 SHORTER \(25\): \*\*did not come\*\*/.test(res) &&
+        /Q2 MORE \(50\): \*\*came\*\*/.test(res) && /Q2 CANNOT \(40\): \*\*did not come\*\*/.test(res) && /Q2 LESS \(10\): \*\*did not come\*\*/.test(res) && /0 points \(80, described\): \*\*came\*\*, 0 of 200/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 2 is DONE, names section 8, the commit and the two words, and stage 2 is still HARDWARE", /blocker: "HARDWARE -- [^"]*ROUND 2 DONE -- read 2026-12-16 \(brain\/PINBALL2_WIP\.md section 8, results 9a7a23e04\)[^"]*THE TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME[^"]*THE TRAINED BRAIN SCORES MORE THAN THE SCRIPT[^"]*stage 2 below still needs the rig/.test(row));
+    const post = src("tools/ship/pinball2-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing and starts no process: it flies balls from recorded weights", !new RegExp("train" + "Brain\\(|train" + "DockES\\(|audit" + "Of\\(|base" + "line\\(\\)").test(post) && !post.includes("child" + "_process"));
+});
 console.log(`\npinball2-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
