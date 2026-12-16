@@ -15,6 +15,9 @@
 //   flipping thresholded at 0.5 1. Z11 and Z12 FIRST went 0 red (the command row did not look at the refusal; the pre-marker row looked only for playMix(92...)); both rows were
 //   strengthened and went red. Z5 STAYS 0 RED, AND THAT IS A FINDING, NOT A PASS: the two first actions hold the same flippers (left down, right up), so all 200 of round 2's audit
 //   balls play the same either way, and no row can see the difference through outcomes; the BB row was widened from 3 balls to all 200 to make that sure. Restored, sha256 all identical.
+// VERDICT SABOTAGE LOG (2026-12-16, after the reading; same runner, this gate alone), rows red: V1 the reading's Q1 line expected 119 above 1 | V2 Q1's word read as MORE 1 |
+//   V3 a played-again ball off the round 1 | V4 the results file one byte off 1 | V5 the stuck ball said to be SB's 1 | V6 the note's Q2 CANNOT marked did not come 1 | V7 the row's
+//   round 3 commit wrong 1 | V8 the left-out split 118 to 67 1 | V9 a round run after the marker 1 | V10 BB played at the script's launch 3. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,7 +25,8 @@ import { fileURLToPath } from "node:url";
 import * as P from "./pinball3.mjs";
 import * as P2 from "./pinball2.mjs";
 import * as P1 from "./pinball.mjs";
-import { PinballEnv2 } from "../../brain/pinball/pinballTable2.mjs";
+import { PinballEnv2, PinballSim2 } from "../../brain/pinball/pinballTable2.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -108,5 +112,42 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL3_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 537e46e6c before it was read, and is read here from the file; balls played again)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, P.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = P.reading(lines, CHAMP);
+    ok("!! the results file is the one the run wrote: 5 records, sha256 c9330a0ccca3ef02...", lines.length === 5 && createHash("sha256").update(bytes).digest("hex") === "c9330a0ccca3ef027a88c708888099cb72370ed569951e36612d0ae89c0c9ed5");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(P.readingLines(R)) === J([
+        "the checks hold: round 2's table and brain 7, every ball once for each of the four players; the brain's launch 0.079, the script's 0.5",
+        "player  mean s  median s  mean pts  median pts  alive at 60 s  0 pts at limit  launches",
+        "BB       42.12     49.14      1452        1500             83               0     1.480",
+        "SS       43.39     57.58      1080        1000             97               0     1.290",
+        "BS       42.94     54.74      1516        1600             92               0   149.020",
+        "SB       42.95     49.80      1026        1000             86               0     1.325",
+        "Q1 (the flipping: points, BS against SS, the same ball): 118 above, 69 below, 13 equal; exact two-sided p 1.313e-2",
+        "  THE BRAIN'S FLIPPING CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS",
+        "Q2 (the launch: points, SB against SS, the same ball): 91 above, 101 below, 8 equal; exact two-sided p 9.437e-1",
+        "  THE BRAIN'S LAUNCH CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS",
+        "  (two tests at alpha 0.01 each, no correction across them)",
+        "described: BB against SS on points 129 above, 66 below, 5 equal, p 4.973e-5; on seconds 70 above, 91 below, 39 equal, p 1.000e+0; BB against BS on points 90 above, 102 below, 8 equal, p 8.321e-1; BB against SB on points 133 above, 54 below, 13 equal, p 3.547e-6"]), J(P.readingLines(R).slice(6, 10)));
+    ok("!! *** Q1 THE BRAIN'S FLIPPING CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS (118 to 69); Q2 THE BRAIN'S LAUNCH CANNOT BE TOLD APART (91 to 101) ***", R.tests.Q1.word === P.WORDS.Q1[2] && R.tests.Q1.above === 118 && R.tests.Q1.below === 69 &&
+        R.tests.Q2.word === P.WORDS.Q2[2] && R.tests.Q2.above === 91 && R.tests.Q2.below === 101);
+    const rec = (n, s) => lines.find((r) => r.player === n).balls.find((b) => b.s === s), same = (a, r) => a.seconds === r.seconds && a.points === r.points && a.end === r.end && a.launches === r.launches, b = P.brainStrength(CHAMP.weights);
+    ok("!! PLAYED AGAIN AFTER THE READING: each player on 920001 and 920200 gives its record to the bit", P.PLAYERS.every((n) => { const [f, st] = P.playersOf(CHAMP.weights)[n]; return [920001, 920200].every((s) => same(P.playMix(s, f, st, CHAMP.weights), rec(n, s))); }));
+    const stuck = lines.flatMap((r) => (r.kind === "player" ? r.balls.filter((x) => x.launches > 4).map((x) => [r.player, x.s, x.launches]) : []));
+    ok("THE SECOND FLAW, AS THE NOTE SAYS IT: one ball of 800 (BS on 920110, 29525 launches, 400 points, ended by the backstop with 7.47 s of play); played again, it lies under the lane's foot (y below 1.5, x past the lane's wall)",
+        J(stuck) === J([["BS", 920110, 29525]]) && rec("BS", 920110).points === 400 && rec("BS", 920110).seconds === 7.470833 && (() => { const p = P.policyOf(CHAMP.weights), sim = new PinballSim2({ seed: 920110, strength: 0.5 }); let a = p.act(new PinballEnv2().reset(920110)), k = 0;
+            while (!sim.done && k < 1000) { sim.tick(a[0] > 0, a[1] > 0); k++; if (sim.done) break; a = p.act(sim.observe()); } return sim.y < 1.5 && sim.x > 18.6 && sim.launches > 3000; })());
+    ok("with that ball left out, Q1 is 118 to 68 and still not told at 0.01 (p 0.0105), as the note says", (() => { const bs = lines.find((r) => r.player === "BS").balls, ss = lines.find((r) => r.player === "SS").balls, d = bs.map((x, i) => x.points - ss[i].points).filter((_, i) => bs[i].s !== 920110);
+        const n = d.length, up = d.filter((x) => x > 0).length, dn = d.filter((x) => x < 0).length; let c = 1, t = 0; for (let i = 0; i <= n; i++) { if (i >= Math.max(up, dn)) t += c; c = c * (n - i) / (i + 1); } const p = Math.min(1, 2 * t / 2 ** n); return up === 118 && dn === 68 && p > 0.01 && p < 0.011; })());
+    const note = src("brain/PINBALL3_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the two words, the commit, the flaw, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && ["Q1", "Q2"].every((q) => res.includes(`\`${R.tests[q].word}\``)) && /537e46e6c/.test(res) && /A SECOND FLAW IN THE TABLE, FOUND AFTER THE READING/.test(res) && /29,525 times/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /Q1 MORE \(55\): \*\*did not come\*\*/.test(res) && /Q1 CANNOT \(40\): \*\*came\*\*/.test(res) && /Q1 LESS \(5\): \*\*did not come\*\*/.test(res) &&
+        /Q2 MORE \(30\): \*\*did not come\*\*/.test(res) && /Q2 CANNOT \(55\): \*\*came\*\*/.test(res) && /Q2 LESS \(15\): \*\*did not come\*\*/.test(res) && /BB scores more than SS on these balls \(85, described\): \*\*came\*\*, 129 to 66/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 3 is DONE, names section 7, the commit, the two words and the second flaw, and stage 2 is still HARDWARE", /blocker: "HARDWARE -- [^"]*ROUND 3 DONE -- read 2026-12-16 \(brain\/PINBALL3_WIP\.md section 7, results 537e46e6c\)[^"]*THE BRAIN'S FLIPPING CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS[^"]*THE BRAIN'S LAUNCH CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS[^"]*SECOND FLAW IN THE TABLE[^"]*stage 2 below still needs the rig/.test(row));
+    const post = src("tools/ship/pinball3-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate runs no round and starts no process: it plays balls from recorded weights", !new RegExp("run" + "Round\\(|train" + "DockES\\(").test(post) && !post.includes("child" + "_process"));
+});
 console.log(`\npinball3-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

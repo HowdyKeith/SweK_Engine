@@ -60,3 +60,51 @@ Four players on 200 balls, no training: a few minutes. `node tools/ship/takePinb
 `brain/pinball3Round.jsonl`, committed byte for byte before `... read`. The gate is new, `tools/ship/pinball3-selfcheck.mjs`,
 with each row sabotaged red. Round 1's and round 2's gates must stay green: nothing they read is touched. The verdict will be
 section 7, "The result".
+
+## 7. The result
+Read once, 2026-12-16, from `brain/pinball3Round.jsonl`, committed whole and unread at 537e46e6c before the reading. The round
+was played in 0.6 minutes.
+
+**The checks hold:** round 2's table and brain 7, every ball once for each of the four players; the brain's launch 0.079, the
+script's 0.5.
+
+| Player (200 balls) | Mean s | Median s | Mean points | Median points | Alive at 60 s | 0 points at limit | Launches a ball |
+|---|---|---|---|---|---|---|---|
+| BB (brain flips, brain launch) | 42.12 | 49.14 | 1452 | 1500 | 83 | 0 | 1.480 |
+| SS (script flips, script launch) | 43.39 | 57.58 | 1080 | 1000 | 97 | 0 | 1.290 |
+| BS (brain flips, script launch) | 42.94 | 54.74 | 1516 | 1600 | 92 | 0 | 149.020 |
+| SB (script flips, brain launch) | 42.95 | 49.80 | 1026 | 1000 | 86 | 0 | 1.325 |
+
+* **Q1, the flipping (points, BS against SS):** 118 above, 69 below, 13 equal; exact two-sided p 0.013 (a tie counted against
+  the claim). `THE BRAIN'S FLIPPING CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS`
+* **Q2, the launch (points, SB against SS):** 91 above, 101 below, 8 equal; exact two-sided p 0.94.
+  `THE BRAIN'S LAUNCH CANNOT BE TOLD APART FROM THE SCRIPT'S ON POINTS`
+* Two tests at alpha 0.01 each, no correction across them.
+
+**Described:** BB against SS on points, 129 above, 66 below, 5 equal (p 5.0e-5); on seconds, 70 above, 91 below, 39 equal (p 1).
+BB against BS on points, 90 above, 102 below (p 0.83). BB against SB on points, 133 above, 54 below (p 3.5e-6).
+
+**Expectations against what came:**
+* Q1 MORE (55): **did not come**. Q1 CANNOT (40): **came**. Q1 LESS (5): **did not come**.
+* Q2 MORE (30): **did not come**. Q2 CANNOT (55): **came**. Q2 LESS (15): **did not come**.
+* BB scores more than SS on these balls (85, described): **came**, 129 to 66.
+
+**A SECOND FLAW IN THE TABLE, FOUND AFTER THE READING.** BS's mean of 149 launches a ball is one ball. On ball 920110 the brain's
+flipping sent the ball hard right along the bottom of the playfield (x 9.5, y 3.4, moving right at 58). It passed round the
+lower end of the shooter lane's inner wall (x 18.6, y 1.5) and came to rest UNDER the lane's foot (x 18.9, y 1.0). There the sim
+counts it as in the lane and below the relaunch height, so it relaunched it on every substep, 29,525 times, and the foot pushed
+it straight back. Round 2's backstop ended the ball at 70 seconds of clock, with 7.47 seconds of play and 400 points (SS: 1000).
+It is the only such ball of the 800 played here (every other ball of every player has at most 4 launches, and no other ball
+ends on the backstop); no ball of round 2's had it. The gap is in round 1's walls, so both tables have it. It does not decide
+Q1: with that ball left out the split is 118 to 68, p 0.0105, still not told at 0.01. The registered words stand.
+
+**Read after seeing the scores, and not tested:**
+* The points go with the flipping. With the brain's flipping, the launch makes little difference (BB 1452, BS 1516; BB against
+  BS 90 to 102). With the script's flipping it makes little difference either (SB 1026, SS 1080). Swap the flipping and the
+  points move by about 400 either way. Q1 itself came close to the line (p 0.013) and did not cross it.
+* On seconds alive, BB is again level with SS (70 to 91, 39 ties), as in round 2.
+
+**What it means:** neither half alone was shown at 0.01 to score more than the script. The brain's launch on its own adds nothing
+that could be seen (Q2, p 0.94); its flipping on its own came near (Q1, p 0.013) but is not shown. Together they score more, as
+round 2 found (129 to 66 here, on fresh balls). The pattern points at the flipping, but this round does not show it. Fixing
+the gap under the lane's foot is owed before the next table round. Stage 2 (VPX on the rig) is unchanged and still HARDWARE.
