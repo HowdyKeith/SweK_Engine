@@ -15,6 +15,13 @@
 //   dropped 1 | Z10 a ball under the foot accepted 2 | Z11 the hash without round 4's table 1 | Z12 the brain on round 2's walls 1 | Z13 an expectation moved 1 | Z14 the command playing round
 //   3 1 | Z15 a round ball played before the marker 1. None went 0 red. FIRST PASS: the 0.01 row had the line one ball off (333 to 267 is told, p 0.0079; 332 to 268 is not, p 0.0101), and
 //   the pre-marker row tripped on the header's ball range written with a dash; both fixed before any sabotage. Restored, sha256 all identical.
+//   6  THE VERDICT           (added after the read) the file's sha; the reading's lines pinned; Q1's word and counts; BS and SS played again on all 600 balls; section 7 and the row
+// VERDICT SABOTAGE LOG (2026-12-16, after the read; byte-safe runner, this gate alone), rows red: V1 the sha off by a digit 1 | V2 the Q1 line with 368 above 1 | V3 the word CANNOT 1 | V5 the
+//   library's Q1 on SB 8 | V6 section 7 without its red-gate paragraph 1 (first written with text that wraps a line, so it was skipped; rerun on unwrapped text) | V7 section 7 says MORE did
+//   not come 1 | V8 the row not DONE 1 | V9 a round run after the marker 1. FINDINGS, 0 red: V4 removed the re-play check itself, which no row can see. V4b (the brain's first action taken
+//   from the sim's first observation, not the resting one) and V4c (SCRIPTED played on round 2's walls) stayed green with the re-play on four balls, so it was widened to all 600 balls of BS
+//   and SS; both still stayed green. Neither changes any of those 1200 balls: the brain presses the same flippers from either first observation, and no SCRIPTED ball reaches the gap, so the
+//   wall makes no difference to it. They change nothing played, as round 3's Z5 did. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +34,7 @@ import * as T3 from "../../brain/pinball/pinballTable3.mjs";
 import { PinballSim2, playBall2 } from "../../brain/pinball/pinballTable2.mjs";
 import { TABLE, LANE_X } from "../../brain/pinball/pinballSim.mjs";
 import { scripted } from "../../brain/pinball/pinballPlayers.mjs";
+import { createHash } from "node:crypto";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -121,5 +129,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL4_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 7439d761b before it was read, and is read here from the file; 1200 balls played again, about a minute)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, P.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = P.reading(lines, CHAMP);
+    ok("!! the results file is the one the run wrote: 5 records, sha256 d5667034af70f547...", lines.length === 5 && createHash("sha256").update(bytes).digest("hex") === "d5667034af70f547c74c1cc1b838f6b6c251f4d57e4f78632754b37d66cad298");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(P.readingLines(R)) === J([
+        "the checks hold: round 4's table and brain 7, every ball once for each of the four players, no ball under the lane's foot; the brain's launch 0.079, the script's 0.5",
+        "player  mean s  median s  mean pts  median pts  alive at limit  launches  most launches",
+        "BB       41.29     49.04      1427        1500             244     1.412              4",
+        "SS       41.44     49.47       992         900             259     1.315              4",
+        "BS       39.61     43.86      1384        1400             222     1.378              4",
+        "SB       41.44     49.38       960         900             252     1.357              4",
+        "Q1 (the flipping: points, BS against SS, the same ball): 367 above, 202 below, 31 equal; exact two-sided p 4.993e-8",
+        "  THE BRAIN'S FLIPPING SCORES MORE THAN THE SCRIPT'S",
+        "  (one test at alpha 0.01)",
+        "described: SB against SS on points 277 above, 298 below, 25 equal, p 1.000e+0; BB against SS on points 381 above, 197 below, 22 equal, p 3.782e-11; on seconds 245 above, 260 below, 95 equal, p 1.000e+0; BB against BS on points 301 above, 282 below, 17 equal, p 9.674e-1; BB against SB on points 390 above, 177 below, 33 equal, p 1.803e-13",
+        "described: balls relaunched more than 20 times, over all four players: 0"]), J(P.readingLines(R).slice(2, 7)));
+    ok("!! *** Q1 THE BRAIN'S FLIPPING SCORES MORE THAN THE SCRIPT'S (367 to 202, 31 equal) ***", R.tests.Q1.word === P.WORDS.Q1[0] && R.tests.Q1.above === 367 && R.tests.Q1.below === 202 && R.tests.Q1.ties === 31);
+    const rec = (n, s) => lines.find((r) => r.kind === "player" && r.player === n).balls.find((b) => b.s === s), pl = P.playersOf(CHAMP.weights);
+    const again = ["BS", "SS"].flatMap((n) => P.BALLS.map((s) => [n, s])), diff = again.filter(([n, s]) => J(P.playMix(s, pl[n][0], pl[n][1], CHAMP.weights)) !== J(rec(n, s)));
+    ok("!! PLAYED AGAIN AFTER THE READING: BS and SS, the two players Q1 compares, on all 600 balls give their records to the bit (widened from four balls by sabotages V4b and V4c)", again.length === 1200 && diff.length === 0, J(diff.slice(0, 3)));
+    const note = src("brain/PINBALL4_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the word, the commit, the red gate said plainly, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.Q1.word}\``) && /7439d761b/.test(res) && /\*\*Said plainly:\*\* the gate was 1 red when the round was played/.test(res) && /02ebebfc9/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /Q1 MORE \(75\): \*\*came\*\*/.test(res) && /Q1 CANNOT \(23\): \*\*did not come\*\*/.test(res) && /Q1 LESS \(2\): \*\*did not come\*\*/.test(res) && /\(90, described\): \*\*came\*\*, the most was 4/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 4 is DONE, names section 7 and the word", /-- ROUND 4 DONE -- read 2026-12-16 \(brain\/PINBALL4_WIP\.md section 7, results 7439d761b\): THE BRAIN'S FLIPPING SCORES MORE THAN THE SCRIPT'S/.test(row));
+    const post = src("tools/ship/pinball4-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate runs no round and starts no process: it plays four balls again", !/runRound\(/.test(post) && (post.match(/P\.playMix\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\npinball4-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

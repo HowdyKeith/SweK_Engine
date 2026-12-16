@@ -62,3 +62,44 @@ Four players on 600 balls, no training: a few minutes. `node tools/ship/takePinb
 `brain/pinball4Round.jsonl`, committed byte for byte before `... read`. The gate is new, `tools/ship/pinball4-selfcheck.mjs`,
 with each row sabotaged red. The gates of rounds 1 to 3 must stay green: nothing they read is touched. The verdict will be
 section 7, "The result".
+
+## 7. The result (read once, 2026-12-16, from `brain/pinball4Round.jsonl` as committed unread at 7439d761b; sha256 d5667034...)
+The checks held: round 4's table and brain 7, every ball once for each of the four players, no ball under the lane's foot;
+the brain's launch 0.079, the script's 0.5. The round was played once, in one run of 1.8 minutes. **Said plainly:** the gate
+was 1 red when the round was played. The sabotage log I had just written into its header quoted the ball range in a form the
+gate's own text check forbids, and my command committed the code (20fbdc604) and played the round without stopping on it.
+Only that comment was wrong; the table, library and command were the ones all 15 sabotages had run against, restored byte for
+byte. The comment was fixed at 02ebebfc9, before the results were committed or read.
+
+| player | mean s | median s | mean points | median points | alive at the limit | launches a ball | most launches |
+|---|---|---|---|---|---|---|---|
+| BB | 41.29 | 49.04 | 1427 | 1500 | 244 | 1.412 | 4 |
+| SS | 41.44 | 49.47 | 992 | 900 | 259 | 1.315 | 4 |
+| BS | 39.61 | 43.86 | 1384 | 1400 | 222 | 1.378 | 4 |
+| SB | 41.44 | 49.38 | 960 | 900 | 252 | 1.357 | 4 |
+
+| question | sign test, paired by ball | word |
+|---|---|---|
+| Q1 | BS against SS on points: 367 above, 202 below, 31 equal, p 4.99e-8 | `THE BRAIN'S FLIPPING SCORES MORE THAN THE SCRIPT'S` |
+
+One test at alpha 0.01. Described: SB against SS on points 277 above, 298 below, 25 equal (p 1.0); BB against SS on points
+381 above, 197 below (p 3.8e-11), on seconds 245 above, 260 below, 95 equal (p 1.0); BB against BS on points 301 to 282
+(p 0.97); BB against SB on points 390 to 177 (p 1.8e-13). No ball of any player was relaunched more than 20 times; the most
+was 4.
+
+**Against the expectations:** Q1 MORE (75): **came**; Q1 CANNOT (23): **did not come**; Q1 LESS (2): **did not come**. No
+ball relaunched more than 20 times (90, described): **came**, the most was 4.
+
+**What it says.** With the gap under the lane's foot closed and the launch held the same, brain 7's flipping scores more points
+than SCRIPTED's on this table: 367 balls to 202 of 600, on balls no round had played. Round 3's near miss (118 to 69, p 0.013)
+is borne out on three times the balls. Section 5 said what that does and does not mean: round 2's points lead is at least partly
+in how the brain flips; this does not say how its flipping differs.
+
+**Read after seeing the scores, and not tested:**
+* The launch adds nothing seen here. Swapping in the brain's launch under the script's flipping (SB against SS) splits 277 to
+  298, and BB against BS splits 301 to 282. The whole points lead rides with the flipping, as round 3's pattern suggested.
+* The brain's flipping does not keep the ball alive longer. BB against SS on seconds splits 245 to 260, and BS has the fewest
+  balls alive at the limit (222 against SS's 259). Its extra points come from what it does with the ball, not how long it has it.
+* The table fix held: no ball of 2,400 went under the lane's foot, and no ball needed more than 4 launches.
+Brain 7 was trained on round 2's table and plays round 4's table untrained on the new wall. Of this table and this brain;
+nothing here is of a real machine.
