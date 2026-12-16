@@ -10,8 +10,13 @@
 //   [0 at first: the gate matched the refusal's words, which the sabotage left; it now matches the guard itself; 1] | Y12 the command's recheck on brain 2 [1] | Y13 an expectation moved [1] |
 //   Y14 the validation balls are the audit balls [2] | Y15 the environment on round 2's walls [0 at first: the one ball compared never reached the gap; a check that the environment's ball is
 //   on round 4's walls added; 1] | Y16 the gate reads the baseline before the marker [1]. All 16 red, two after a fix.
+//   THE VERDICT (section 6, after the read): V1 the results file's sha changed [1] | V2 a pinned reading line changed [1] | V3 Q1's word taken as LONGER [1] | V4 the replay on TIME's
+//   return for both champions [0: the group only sets the return, which the replay strips, so it changes nothing the check guards; replaced by V4b] | V4b the replay on the next ball [1] |
+//   V5 the replay with brain 2's weights [1] | V6 an expectation said wrongly in the note [1] | V7 the run's no-restart dropped from the note [1] | V8 the row left TAKEN [1] |
+//   V9 a training after the marker [1] | V10 the ties-dropped p dropped from the note [1] | V11 Q2's counts said wrongly [1]. Eleven red; V4 could not bite and is said so.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./pinball5.mjs";
@@ -151,5 +156,44 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL5_WIP.md section 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 62b009381 before it was read, and is read here from the file; both champions' 1200 audit balls played again, about a minute)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), base = JSON.parse(src(C.BASELINE)), R = C.reading(lines, base);
+    ok("!! the results file is the one the run wrote: 20 records, sha256 ebfc69d5e1325c7a...", lines.length === 20 && createHash("sha256").update(bytes).digest("hex") === "ebfc69d5e1325c7aa5473ac946cf5dd5e187d03ce5e09247e59348667ef9e13a");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 8 brains of each group once with the recipe and its return on round 4's table, brain 1 of each the same twice, each champion the one the records choose, every audit ball once for every player, every launch at 0.5",
+        "TIME validation mean return by brain: 1 44.57, 2 42.75, 3 39.03, 4 37.94, 5 37.14, 6 40.60, 7 41.01, 8 35.89; the champion is brain 1",
+        "MIX validation mean return by brain: 1 45.11, 2 43.64, 3 38.94, 4 42.75, 5 41.82, 6 45.28, 7 39.60, 8 41.77; the champion is brain 6",
+        "player     mean s  median s  mean pts  median pts  alive at 60 s  mean launches",
+        "TIME        42.29     52.16      1701        1800            274          1.478",
+        "MIX         40.19     46.93      1698        1900            244          1.400",
+        "SCRIPTED    42.42     53.52      1001         900            277          1.347",
+        "NONE         6.25      5.75       187         100              0          1.015",
+        "RANDOM      24.70     19.40       936         800             54          1.252",
+        "Q1 (seconds of play, TIME against SCRIPTED, the same ball): 218 above, 240 below, 142 equal; exact two-sided p 1.000e+0",
+        "  THE TIME-TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME",
+        "Q2 (seconds of play, TIME against MIX, the same ball): 255 above, 216 below, 129 equal; exact two-sided p 1.000e+0",
+        "  TRAINING FOR TIME ALONE CANNOT BE TOLD APART FROM TRAINING FOR TIME AND POINTS ON TIME",
+        "  (two tests at alpha 0.01 each, no correction across them)",
+        "described: on points, TIME against SCRIPTED 418 above, 152 below, 30 equal; MIX against SCRIPTED 418 above, 145 below, 37 equal; TIME against MIX 278 above, 287 below, 35 equal; on seconds, MIX against SCRIPTED 213 above, 253 below, 134 equal"]), J(C.readingLines(R).slice(0, 3)));
+    ok("!! *** Q1 THE TIME-TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME (218 to 240, 142 equal) ***", R.tests.Q1.word === C.WORDS.Q1[2] && R.tests.Q1.above === 218 && R.tests.Q1.below === 240 && R.tests.Q1.ties === 142);
+    ok("!! *** Q2 TRAINING FOR TIME ALONE CANNOT BE TOLD APART FROM TRAINING FOR TIME AND POINTS ON TIME (255 to 216, 129 equal) ***", R.tests.Q2.word === C.WORDS.Q2[2] && R.tests.Q2.above === 255 && R.tests.Q2.below === 216 && R.tests.Q2.ties === 129);
+    const diff = [];
+    for (const g of C.GROUPS) {
+        const a = lines.find((r) => r.kind === "audit" && r.group === g), b = lines.find((r) => r.kind === "brain" && r.group === g && r.seed === a.seed);
+        for (const rec of a.balls) { const { ret, ...again } = C.brainBall(b.weights, rec.s, g); if (J(again) !== J(rec)) diff.push([g, rec.s]); }
+        if (a.balls.length !== 600) diff.push([g, "count", a.balls.length]);
+    }
+    ok("!! PLAYED AGAIN AFTER THE READING: both champions (TIME brain 1, MIX brain 6) on all 600 audit balls give their records to the bit", diff.length === 0 && C.champion(lines.filter((r) => r.kind === "brain"), "TIME").seed === 1 && C.champion(lines.filter((r) => r.kind === "brain"), "MIX").seed === 6, J(diff.slice(0, 3)));
+    const note = src("brain/PINBALL5_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, the run said plainly, the after-seeing part, every expectation against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.tests.Q1.word}\``) && res.includes(`\`${R.tests.Q2.word}\``) && /62b009381/.test(res) && /in one run of 216\.0 minutes, with no restart/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /Q1 LONGER \(30\): \*\*did not come\*\*/.test(res) && /Q1 CANNOT \(50\): \*\*came\*\*/.test(res) && /Q1 SHORTER \(20\): \*\*did not come\*\*/.test(res) &&
+        /Q2 LONGER \(25\): \*\*did not come\*\*/.test(res) && /Q2 CANNOT \(65\): \*\*came\*\*/.test(res) && /Q2 SHORTER \(10\): \*\*did not come\*\*/.test(res) && /p 0\.33/.test(res) && /p 0\.080/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 5 is DONE, names section 8 and both words", /ROUND 5 DONE -- read 2026-12-16 \(brain\/PINBALL5_WIP\.md section 8, results 62b009381\): THE TIME-TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME .* and TRAINING FOR TIME ALONE CANNOT BE TOLD APART FROM TRAINING FOR TIME AND POINTS ON TIME/.test(row) && !/ROUND 5 TAKEN/.test(row));
+    const post = src("tools/ship/pinball5-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing and starts no process: it plays the champions' audit balls again", !/trainBrain\(|auditOf\(/.test(post) && (post.match(/C\.brainBall\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\npinball5-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
