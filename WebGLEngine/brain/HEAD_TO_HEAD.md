@@ -5783,3 +5783,16 @@ In `k_grad`, when the switch is on and a vertex is in body contact: add `s * n` 
 ### 4. Predictions
 - All four checks pass (70%). Check 3's difference is above 1e-3 relative (75%).
 - Check 4's largest difference is under 1e-7 m (55%).
+
+## Round H131, RESULT (run 2026-12-16 on this box's SwiftShader adapter; correctness only) -- NOT WEIGHED: check 4 missed by 2.1e-7 m
+Raw results: `brain/rig-results/head-to-head131.json`. Command: `node tools/ship/headToHead131Cmd.mjs`. Gate: `tools/ship/headToHead131-selfcheck.mjs` (9 rows; 5 sabotages, all red by name).
+| Check | Reading | |
+|---|---|---|
+| 1 exact gradient vs float64 exact (bound 1e-5 of the largest component) | DRAPE step 20 (17 in contact): 2.03e-6; HANG and TWIST perturbed: 2.09e-7 | pass |
+| 2 switch off == H125's kernel, bitwise; no contact: exact == nedo, bitwise | all three cases; HANG and TWIST | pass |
+| 3 exact vs nedo in contact (more than 1e-3 relative) | 1.21e-1 | pass |
+| 4 three resident steps from DRAPE 20 at 20 iterations vs nedoSolver.step "exact" (bound 1e-6 m) | 2.19e-8, 4.41e-7, **1.21e-6** m; finite; pins on target | **miss** |
+**What it means.** The WGSL term is the float64 one: it agrees to float32 rounding where it acts, leaves the shipped kernel untouched when switched off, and changes the contact gradient by 12%. The miss is in the steps, and a diagnostic run after the verdict (not part of it) shows it is not the new term: the same three steps with NeDO's own gradient on both sides, through H125's unchanged kernel, drift 5.4e-8, 7.0e-7, 7.8e-7 m and pass 1e-6 at step 4 (1.12e-6); at 5 iterations both gradients stay under 1e-6 for four steps. H125's 1e-6 m bound was set on steps from rest, before anything touches; once the sheet is on the sphere, the float32 step drifts past it within a few steps either way. The round stays NOT WEIGHED as registered.
+**Predictions:** all four pass (70%): **missed**. Check 3 above 1e-3 (75%): **hit** (0.121). Check 4 under 1e-7 m (55%): **missed**.
+**What changed in the tree.** `nedoResident.bind(model, graph, { gradient: "exact" })` now gives the exact friction gradient on the GPU-resident path (default "nedo", unchanged bit for bit). Nothing calls it with "exact" yet: the lab's WebGPU path is `stepAsync`, whose gradient is formed in JavaScript and already exact (LAB_GRADIENT). A lab moved onto the resident path can now keep the exact gradient.
+

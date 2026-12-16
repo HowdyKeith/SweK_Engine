@@ -235,6 +235,13 @@ fn k_grad(@builtin(global_invocation_id) gid: vec3<u32>) {
             var der = L;
             if (dist < S.eps) { der = L * ratio * (2.0 - ratio); }
             if (dist > 0.0) { var gf = der * tv / dist; gf = gf - dot(gf, nm) * nm; gr = gr + gf; }
+            // H131: the "exact" gradient (S.p0 = 1) adds friction's work differentiated through the load -- the float64
+            // port's term (incrementalPotential evaluate, mode "exact"): unit * d(mu load)/dgap along the normal.
+            if (S.p0 != 0.0) {
+                var unit = dist - S.eps / 3.0;
+                if (dist < S.eps) { unit = dist * ratio * (1.0 - ratio / 3.0); }
+                gr = gr + (-S.mu * unit * 2.0 * S.kc * pen / S.r) * nm;
+            }
         }
     }
     for (var e = tp[tFR() + v]; e < tp[tFR() + v + 1u]; e++) { let s = tp[tFC() + e]; gr = gr + vec3<f32>(fg[3u * s], fg[3u * s + 1u], fg[3u * s + 2u]); }
@@ -322,7 +329,9 @@ export function packStep(model, X, v, prev, ctx) {
     return b;
 }
 
-export function uniformsOf(model, ctx, cfg = NEDO_SOLVER) {
+// gradient: "nedo" (NeDO's, friction's load held fixed: the default) or "exact" (H131), carried in the spare slot p0.
+export function uniformsOf(model, ctx, cfg = NEDO_SOLVER, gradient = "nedo") {
+    if (gradient !== "nedo" && gradient !== "exact") throw new Error("nedoResident: no gradient " + gradient);
     const dt = ctx.dt, F = model.faces.length / 3, H = model.hinges.length / 4, { bulk, slope } = stretchingCoefficients(model.material);
     const buf = new ArrayBuffer(80), u = new Uint32Array(buf), f = new Float32Array(buf);
     u[0] = model.n; u[1] = F; u[2] = H; u[3] = ctx.planes ? 1 : 0;
@@ -330,6 +339,7 @@ export function uniformsOf(model, ctx, cfg = NEDO_SOLVER) {
     [dt, ctx.gravity, ctx.gravity * dt * dt, ctx.bodyRadius ?? NEDO_PHYSICS.bodyRadius, ctx.bodyStiffness ?? NEDO_PHYSICS.bodyStiffness,
      (ctx.frictionEps ?? NEDO_PHYSICS.frictionEps) * dt, model.material.friction, model.material.triKe, bulk, slope, radius, radius * (1 - 1e-6), maxLogScale(cfg)]
         .forEach((x, k) => { f[4 + k] = x; });
+    f[17] = gradient === "exact" ? 1 : 0;
     return u;
 }
 
@@ -352,7 +362,8 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
     const sims = new Set();
 
     function bind(model, graph, opts = {}) {
-        const cfg = opts.config || NEDO_SOLVER, pm = packModel(model), n = model.n, F = pm.F, H = pm.H;
+        const cfg = opts.config || NEDO_SOLVER, pm = packModel(model), n = model.n, F = pm.F, H = pm.H, grad = opts.gradient || "nedo";
+        uniformsOf(model, { dt: 1, gravity: 0 }, cfg, grad);   // refuses an unknown gradient at bind, not at the first step
         const mk = (bytesLen, usage) => gpu.createBuffer({ size: size4(bytesLen), usage });
         const S = BufferUsage.STORAGE, D = BufferUsage.COPY_DST, R = BufferUsage.COPY_SRC;
         const lay = layout(n), topoNet = packTopology(model.pinned, graph);
@@ -409,7 +420,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 if (!loaded) load(state);
                 const X = state.positions, v = state.velocity, prev = state.previousVelocity || Float64Array.from(v);
                 if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
-                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg));
+                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
                 gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, v, prev, ctx));
                 const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass();
                 run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
@@ -451,7 +462,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 const X = ctx.current, st0 = new Float32Array(15 * n);
                 for (let i = 0; i < 3 * n; i++) { st0[i] = x[i] - X[i]; st0[9 * n + i] = ctx.inertial[i] - X[i]; }
                 gpu.queue.writeBuffer(B.st, 0, st0);
-                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg));
+                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
                 gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, new Float64Array(3 * n), new Float64Array(3 * n), { ...ctx, pinTargets: null }));
                 const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass();
                 gradient(pass); pass.end();
