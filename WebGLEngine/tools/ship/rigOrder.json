@@ -131,6 +131,16 @@
    "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter"
   },
   {
+   "round": "134",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO's network in five dispatches (physics/learned/nedoWgslFused.mjs) against H119's seventeen, bit-identity then time",
+   "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
