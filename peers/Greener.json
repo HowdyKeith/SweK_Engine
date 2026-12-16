@@ -6,16 +6,9 @@
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
  "platform": "win32",
- "doing": {
-  "job": "rig-h125",
-  "rounds": [
-   "125"
-  ],
-  "round": "125",
-  "phase": "read"
- },
- "since": "2026-12-16T14:36:41.687Z",
- "seen": "2026-12-16T14:46:38.729Z",
+ "doing": null,
+ "since": "2026-12-16T14:52:58.192Z",
+ "seen": "2026-12-16T14:52:58.192Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
