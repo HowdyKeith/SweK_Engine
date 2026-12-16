@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- pinball-brain.html -- UNNUMBERED (the version is chosen at ship time): THE PINBALL ROUND'S TABLE (brain/PINBALL_WIP.md, the backlog row swek-brains-play-pinball, stage 1).
+     An original table, not a recreation of any real machine: it runs brain/pinball/pinballSim.mjs, the very sim the round trains and audits on, sixty ticks a second.
+     Play it yourself (the left and right Shift keys, or the two buttons; Space or the plunger button launches at the strength on the slider), or watch SCRIPTED
+     (brain/pinball/pinballPlayers.mjs, the bar) or the trained champion (brain/pinballChampion.json, the trainer's FlightPolicy weights; the page says so when the
+     file is not there yet). Same seed, same ball. Gated by tools/ship/pinball-selfcheck.mjs section 5.
+     ROUND 2 (brain/PINBALL2_WIP.md): the page plays round 2's table by default (brain/pinball/pinballTable2.mjs: a ball falling back down the shooter lane is
+     relaunched at full strength, and seconds count on the playfield only) with its champion (brain/pinball2Champion.json); round 1's table and champion stay a
+     choice. Gated also by tools/ship/pinball2-selfcheck.mjs section 5. Stage 2 (Visual Pinball X on the rig) is not here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="Pinball brain">
+<meta name="demo:desc" content="An original pinball table the SweK brain trains on: play it with the Shift keys, or watch the scripted player or the trained brain.">
+<meta name="demo:category" content="brain">
+<title>Pinball brain</title>
+<style>
+  :root { --bg:#0b1016; --ink:#dbe7f5; --dim:#8aa0b8; --line:#243246; --go:#7fd88f; --warn:#ffd166; --table:#10202e; --wall:#9cc3e6; --flip:#ffd166; --bump:#ff8a8a; --ball:#f2f5f8; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; } .sub { color:var(--dim); font-size:13px; }
+  .wrap { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-top:12px; }
+  canvas { background:var(--table); border:1px solid var(--line); border-radius:8px; touch-action:none; max-width:100%; height:auto; }
+  .panel { min-width:240px; max-width:360px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  button, select, input { background:#14202c; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:8px 12px; font:14px system-ui; }
+  button.on { background:#123020; color:var(--go); border-color:#2a6; }
+  .stat { font:14px ui-monospace, Menlo, monospace; } .note { color:var(--dim); font-size:13px; margin:6px 0; }
+</style>
+</head>
+<body>
+<h1>&#127936; Pinball brain</h1>
+<div class="sub">an original table for a SweK brain to play &mdash; the same sim the round trains and audits on</div>
+<div class="wrap">
+  <canvas id="cv" width="400" height="800" aria-label="the pinball table"></canvas>
+  <div class="panel">
+    <div class="row"><label>Table <select id="tbl"><option value="2">Round 2 (the lane fixed)</option><option value="1">Round 1</option></select></label></div>
+    <div class="row"><label>Player <select id="who"><option value="me">You (Shift keys)</option><option value="SCRIPTED">SCRIPTED (the bar)</option><option value="CHAMPION">The trained brain</option></select></label></div>
+    <div class="row"><label>Ball seed <input id="seed" type="number" value="910001" style="width:110px"></label><button id="newball">New ball</button></div>
+    <div class="row"><label>Plunger <input id="strength" type="range" min="0" max="1" step="0.01" value="0.5"></label><button id="plunge">Launch (Space)</button></div>
+    <div class="row"><button id="lb">Left flipper</button><button id="rb">Right flipper</button></div>
+    <div class="stat" id="stat">&nbsp;</div>
+    <p class="note" id="brainNote">&nbsp;</p>
+    <p class="note">One ball at a time. It ends when it drains, lies still for five seconds, or is still alive at sixty seconds (on round 2's table, sixty seconds on the playfield; a ball that falls back down the lane is relaunched at full strength). A flipper held for 1.5 s drops until released (this table's coil timeout). Bumpers score 100.</p>
+  </div>
+</div>
+<script type="module">
+import { PinballSim, TABLE, flipperTip, R, FLIP_R, W, H } from "./brain/pinball/pinballSim.mjs";
+import { PinballSim2 } from "./brain/pinball/pinballTable2.mjs";
+import { scripted, SCRIPT_STRENGTH } from "./brain/pinball/pinballPlayers.mjs";
+import { FlightPolicy } from "./brain/rl/dockPolicy.js";
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), K = cv.width / W;
+const $ = (id) => document.getElementById(id), keys = { left: false, right: false };
+let sim = null, brain = null, launched = false, acc = 0, last = performance.now();
+
+const CHAMP_FILES = { 1: "brain/pinballChampion.json", 2: "brain/pinball2Champion.json" }, champs = { 1: null, 2: null }, champSeed = { 1: null, 2: null };
+const tbl = () => $("tbl").value, mkSim = (o) => (tbl() === "2" ? new PinballSim2(o) : new PinballSim(o));
+function brainNote() { const t = tbl(); $("brainNote").textContent = champs[t] ? `the trained brain: brain ${champSeed[t]} of round ${t}, champion on its validation balls.` : `the trained brain of round ${t} is not here yet (${CHAMP_FILES[t]}).`; }
+for (const t of [1, 2]) fetch(CHAMP_FILES[t]).then((r) => (r.ok ? r.json() : null)).then((j) => {
+  if (j && Array.isArray(j.weights)) { const p = new FlightPolicy({ hidden: j.hidden || [16, 16], obsDim: 6, actDim: 3 }); p.setParams(Float32Array.from(j.weights)); champs[t] = p; champSeed[t] = j.seed; }
+  brainNote();
+}).catch(() => brainNote());
+
+function newBall() {
+  const who = $("who").value, seed = Number($("seed").value) >>> 0, champ = champs[tbl()]; brainNote();
+  if (who === "CHAMPION" && !champ) { $("brainNote").textContent = "the trained brain is not here yet: pick another player."; return; }
+  brain = who === "CHAMPION" ? champ : null; launched = who !== "me"; acc = 0;
+  let strength = Number($("strength").value);
+  if (who === "SCRIPTED") strength = SCRIPT_STRENGTH;
+  if (who === "CHAMPION") { const o = [ (18.6 + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0 ], a = champ.act(o); strength = (Math.max(-1, Math.min(1, a[2])) + 1) / 2; }
+  sim = mkSim({ seed, strength });
+  if (who === "me") { sim._held = true; }
+}
+function control() {
+  const who = $("who").value;
+  if (who === "SCRIPTED") return scripted(sim.observe(), sim);
+  if (who === "CHAMPION" && brain) { const a = brain.act(sim.observe()); return [a[0] > 0, a[1] > 0]; }
+  return [keys.left, keys.right];
+}
+function frame(now) {
+  acc += Math.min(0.25, (now - last) / 1000); last = now;
+  while (sim && launched && !sim.done && acc >= 1 / 60) { const [l, r] = control(); sim.tick(l, r); acc -= 1 / 60; }
+  if (!launched) acc = 0;
+  draw(); requestAnimationFrame(frame);
+}
+const X = (x) => x * K, Y = (y) => (H - y) * K;
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.lineCap = "round";
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--wall"); ctx.lineWidth = 3;
+  for (const [x1, y1, x2, y2] of TABLE.walls) { ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke(); }
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bump");
+  for (const b of TABLE.bumpers) { ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), b.r * K, 0, Math.PI * 2); ctx.fill(); }
+  if (!sim) return;
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--flip"); ctx.lineWidth = FLIP_R * 2 * K;
+  TABLE.flippers.forEach((f, i) => { const [tx, ty] = flipperTip(f, sim.flip[i].ang); ctx.beginPath(); ctx.moveTo(X(f.x), Y(f.y)); ctx.lineTo(X(tx), Y(ty)); ctx.stroke(); });
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ball"); ctx.beginPath(); ctx.arc(X(sim.x), Y(sim.y), R * K, 0, Math.PI * 2); ctx.fill();
+  const state = !launched ? "press Space to launch" : sim.done ? `over (${sim.end})` : "in play";
+  $("stat").textContent = `${(sim.play ?? sim.t).toFixed(1)} s  ${sim.points} pts  ${state}`;
+}
+function press(side, on) { keys[side] = on; $(side === "left" ? "lb" : "rb").classList.toggle("on", on); }
+addEventListener("keydown", (e) => {
+  if (e.code === "ShiftLeft") press("left", true);
+  else if (e.code === "ShiftRight") press("right", true);
+  else if (e.code === "Space") { e.preventDefault(); if ($("who").value === "me" && sim && !launched) { sim = mkSim({ seed: Number($("seed").value) >>> 0, strength: Number($("strength").value) }); launched = true; } }
+});
+addEventListener("keyup", (e) => { if (e.code === "ShiftLeft") press("left", false); else if (e.code === "ShiftRight") press("right", false); });
+for (const [id, side] of [["lb", "left"], ["rb", "right"]]) { const b = $(id); b.addEventListener("pointerdown", () => press(side, true)); for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => press(side, false)); }
+$("plunge").addEventListener("click", () => { if ($("who").value === "me" && sim && !launched) { sim = mkSim({ seed: Number($("seed").value) >>> 0, strength: Number($("strength").value) }); launched = true; } });
+$("newball").addEventListener("click", newBall); $("who").addEventListener("change", newBall); $("tbl").addEventListener("change", newBall);
+newBall(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

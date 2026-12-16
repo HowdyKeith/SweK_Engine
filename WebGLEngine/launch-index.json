@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 520,
+  "page": 521,
   "demo": 49,
   "builtin": 38
  },
@@ -2743,6 +2743,14 @@
    "id": "physics-verified.html",
    "display": "Physics Verified",
    "href": "/physics-verified.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "pinball-brain.html",
+   "display": "Pinball Brain",
+   "href": "/pinball-brain.html",
    "section": null,
    "collision": false
   },
