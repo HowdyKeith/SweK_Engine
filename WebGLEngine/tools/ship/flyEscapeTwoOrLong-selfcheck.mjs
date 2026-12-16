@@ -10,6 +10,11 @@
 //   Z7 another sha for round 29's file [2] | Z8 the recheck's score unchecked [2] | Z9 the command's recheck on draw 1702 [1] | Z10 the command reads round 29's file whatever its sha [1] |
 //   Z11 an expectation moved [1] | Z12 alpha 0.05 in Q1 [0 at first: the 0.01 line was checked in one direction only; the other direction added; 1] | Z13 the trainer's step depends on its
 //   length (brain/rl/dockPolicy.js) [1] | Z14 the gate reads the round's file before the marker [1]. All 14 red, two after a fix.
+//   THE VERDICT (section 6, after the read): W1 the results file's sha changed [skipped at first: my sabotage misquoted the sha; quoted right, 1] | W2 a pinned reading line
+//   changed [1] | W3 Q1's word taken as LESS [1] | W4 Q2's counts said wrongly [1] | W5 round 29's records not read by their sha [2] | W6 the re-score on W60's policy [1] | W7 the re-score
+//   with the next draw's weights [1] | W8 an expectation said wrongly in the note [1] | W9 the one pass dropped from the note [1] | W10 the row left TAKEN [1] | W11 a training after the
+//   marker [1] | W12 the rescue count dropped from the note's "What it says" [0: the note says it twice and the check matched either; the check now matches the described sentence whole] |
+//   W12b the described rescue count changed [1]. All red, W1 after its quote was fixed and W12 through W12b after the check was narrowed.
 "use strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -17,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeTwoOrLong.mjs";
 import * as P29 from "./flyEscapeW90Rescue.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -138,5 +144,35 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_TWO_OR_LONG_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 5209f3283 before it was read, and is read here from the file; four flies flown again from their weights, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    const pb = fs.readFileSync(path.join(ENG, C.PRIOR)), prior = createHash("sha256").update(pb).digest("hex") === C.PRIOR_SHA ? C.priorOf(pb.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))) : null, R = C.reading(lines, prior);
+    ok("!! the results file is the one the run wrote: 193 records, sha256 5aa7f681bc1c8dcb...", lines.length === 193 && createHash("sha256").update(bytes).digest("hex") === "5aa7f681bc1c8dcbebb1ff6f16e77631d18fdb0cf049a3ebe4d522ebc1313d46");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 192 LONG trainings of W90, each once and whole with 300 iterations on the real circuit, each carrying on round 29's W90 walk at iterations 0, 50, 100; draw 1701 the same twice; round 29's records the committed file",
+        "arm      n    mean    median  sd      least   most    below the reflex  below 0.72",
+        "LONG    192  0.7484  0.7543  0.0167  0.6670  0.7578    0                15",
+        "TWO     192  0.7522  0.7540  0.0075  0.6863  0.7573    0                 4",
+        "W90     192  0.7446  0.7531  0.0194  0.6670  0.7564    0                28",
+        "Q1 (failing below 0.72, paired by draw): LONG alone fails on 12 draws, TWO alone on 1; both on 3, neither on 176 (left out); exact two-sided p 3.418e-3",
+        "  ONE LONG TRAINING FAILS MORE OFTEN THAN TWO TRAININGS",
+        "Q2 (the score, LONG against TWO, paired by draw): 108 above, 70 below, 14 equal; exact two-sided p 9.668e-2",
+        "  ONE LONG TRAINING CANNOT BE TOLD APART FROM TWO TRAININGS ON SCORE",
+        "  (two tests at alpha 0.01 each, no correction across them; TWO and W90 are round 29's, already read; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: LONG against W90 on failing, LONG alone 0, W90 alone 13, both 15; carrying on rescued 13 of W90's failures; LONG handed back a point other than W90's on 160 of 192 draws; scores paired by draw, LONG against W90: 130 above, 30 below, 32 equal"]), J(C.readingLines(R).slice(2, 5)));
+    ok("!! *** Q1 ONE LONG TRAINING FAILS MORE OFTEN THAN TWO TRAININGS (12 to 1, both 3, neither 176) ***", R.tests.Q1.word === C.WORDS.Q1[1] && R.tests.Q1.longOnly === 12 && R.tests.Q1.twoOnly === 1 && R.tests.Q1.both === 3 && R.tests.Q1.neither === 176);
+    ok("!! *** Q2 ONE LONG TRAINING CANNOT BE TOLD APART FROM TWO TRAININGS ON SCORE (108 to 70, 14 equal) ***", R.tests.Q2.word === C.WORDS.Q2[2] && R.tests.Q2.above === 108 && R.tests.Q2.below === 70 && R.tests.Q2.ties === 14);
+    const again = (s) => { const r = rec(s), p = C.ROUND.policyOf("W90", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING (the first two and last two draws, not chosen by score): LONG draws 1701, 1702, 1891 and 1892 give their scores again from their weights to the bit", [1701, 1702, 1891, 1892].every((s) => again(s) === rec(s).score));
+    const note = src("brain/FLY_ESCAPE_TWO_OR_LONG_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the one pass, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.Q1.word}\``) && res.includes(`\`${R.tests.Q2.word}\``) && /5209f3283/.test(res) && /in one pass \(412\.9 minutes/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) &&
+        /Q1 MORE \(50\): \*\*came\*\*/.test(res) && /Q1 CANNOT \(45\) and LESS \(5\): \*\*did not come\*\*/.test(res) && /Q2 CANNOT \(45\): \*\*came\*\*/.test(res) && /Q2 HIGHER \(35\) and LOWER \(20\): \*\*did not come\*\*/.test(res) && /LONG alone 0, W90 alone 13, both 15, so carrying on rescued 13 of W90's 28 failures and made no good training fail/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-two-or-long"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and both words", /blocker: "DONE -- read 2026-12-16 \(brain\/FLY_ESCAPE_TWO_OR_LONG_WIP\.md section 7, results 5209f3283\): ONE LONG TRAINING FAILS MORE OFTEN THAN TWO TRAININGS /.test(row) && row.includes("ONE LONG TRAINING CANNOT BE TOLD APART FROM TWO TRAININGS ON SCORE"));
+    const post = src("tools/ship/flyEscapeTwoOrLong-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\nflyEscapeTwoOrLong-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
