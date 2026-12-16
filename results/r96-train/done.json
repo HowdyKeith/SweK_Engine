@@ -1,0 +1,17 @@
+{
+ "id": "r96-train",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 29218.247,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r96-train--denoise-net-count10-r96a.json",
+  "rig-out/denoise-r96-train--denoise-net-count10-r96x.json",
+  "rig-out/denoise-r96-train-part1.log",
+  "rig-out/denoise-r96-train-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-16T13:24:39.555Z",
+ "note": ""
+}

@@ -1,0 +1,23 @@
+[denoiseStudy] rendered 32 at 264 s
+[denoiseStudy] rendered 64 at 560 s
+[denoiseStudy] rendered 96 at 834 s
+[denoiseStudy] rendered 128 at 1362 s
+[denoiseStudy] rendered 160 at 1862 s
+[denoiseStudy] rendered 192 at 2376 s
+[denoiseStudy] rendered 224 at 2787 s
+[denoiseStudy] rendered 256 at 3177 s
+[denoiseStudy] rendered 288 at 3585 s
+[denoiseStudy] rendered 320 at 4071 s
+[denoiseStudy] rendered 352 at 4588 s
+[denoiseStudy] rendered 384 at 5100 s
+[denoiseStudy] D_10: seed 1 trained at 3381 s, validation 4.0906e-3
+[denoiseStudy] D_10: seed 2 trained at 6835 s, validation 3.6307e-3
+[denoiseStudy] D_10: seed 3 trained at 10402 s, validation 3.8050e-3
+[denoiseStudy] D_10 trained at 15635 s, candidate seed 2
+[denoiseStudy] D_10X: seed 1 trained at 3419 s, validation 4.0468e-3
+[denoiseStudy] D_10X: seed 2 trained at 6883 s, validation 3.7773e-3
+[denoiseStudy] D_10X: seed 3 trained at 10193 s, validation 4.1080e-3
+[denoiseStudy] D_10X: C2's net trained at 13538 s
+[denoiseStudy] D_10X trained at 29173 s, candidate seed 2
+[denoiseStudy] wrote render/denoise-net-count10-r96a.json
+[denoiseStudy] wrote render/denoise-net-count10-r96x.json

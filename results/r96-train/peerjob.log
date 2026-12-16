@@ -1,0 +1,6 @@
+[study] denoise-r96-train (fly, 1 parts, 1 at once): Round 96's training (section 213): D_10 (round 91's recipe again, on round 11's 192 + 8) and D_10X (the same on 384, with its shuffled C2), every count image rendered once -- one CPU harvest
+[study] denoise-r96-train part 1/1: node tools/denoiseStudy.mjs --harvest-count-train --round 96 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r96-train
+[study] denoise-r96-train part 1/1 exit 0 in 29174.5 s
+[study] render/denoise-net-count10-r96a.json: produced, 1421573 bytes, returned as rig-out/denoise-r96-train--denoise-net-count10-r96a.json
+[study] render/denoise-net-count10-r96x.json: produced, 1879583 bytes, returned as rig-out/denoise-r96-train--denoise-net-count10-r96x.json
+[study] denoise-r96-train: FLOWN (29175 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r96-train-report.json
