@@ -5839,3 +5839,17 @@ Per step, resident / per-iteration (H119's whole-card network, gradient in JavaS
 **Verdict: NOT FASTER.** Keeping the step on the GPU saves 39% at the registered cell (40.3 against 66.3 ms), short of the 0.5x the round asked for, and the saving shrinks with size (7% at 81 x 81, 20 iterations). About 2 ms per iteration remains at 21 x 21 with no round trips left, so what is left is the network's own arithmetic, not readbacks. Both GPU paths are 55-60x JavaScript.
 **Predictions:** P1 FASTER (65%) **missed**; P2 gain under 1.5x at 81 x 81 (50%) **hit** (1.07x); P3 checks 1-3 pass on the first rig run (55%) **hit**; P4 under 2 ms at 21 x 21, 10 iterations (40%) **missed** (20.5 ms).
 **Note for H131.** On this card the contact-free steps stay within 3.4e-8 m of float64 (SwiftShader drifted far more in H131). H131's step check ran on SwiftShader only.
+
+## Round H132, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "run H131's step check on Greener"): THE EXACT-GRADIENT RESIDENT STEP ON REAL HARDWARE
+### 1. Why
+H131 added the exact friction gradient to the resident WGSL step and passed three of its four checks on this box's emulated GPU (SwiftShader). It missed check 4: three steps from DRAPE's step-20 contact state drifted 1.21e-6 m from the float64 step against a 1e-6 bound, and a diagnostic showed NeDO's own gradient drifting the same way on H125's unchanged kernel. On Greener's GTX 1080 (H125), contact-free resident steps stayed within 3.4e-8 m of float64, 30-100 times tighter than SwiftShader. Does the exact-gradient step hold on real hardware?
+**This is not a blind test.** H131's numbers on SwiftShader, and H125's on the GTX 1080, are known. It re-asks H131's question, unchanged, on a different device; H131 stays NOT WEIGHED whatever this round finds.
+### 2. The run
+H131's library (`tools/ship/headToHead131.mjs`), checks and bounds, unchanged: the same three gradient cases, the same three steps from DRAPE step 20 at 20 iterations. Through the peer runner on a GPU-required job (`rig-h132`).
+### 3. Checks (any failure: NOT WEIGHED)
+1-4. H131's checks 1-4, unchanged (gradient within 1e-5; switch off == H125's kernel and exact == nedo without contact, bitwise; exact vs nedo more than 1e-3 in contact; three steps within 1e-6 m, finite, pins on target).
+5. The adapter is hardware (H103's rule: not SwiftShader, llvmpipe, lavapipe, Microsoft Basic Render or software).
+### 4. Predictions
+- All five checks pass (65%).
+- Check 4's largest step difference is under 1e-7 m (55%).
+- Check 1's contact reading is within a factor of 2 of H125's DRAPE step-20 reading on the same card (2.23e-6) (70%).
