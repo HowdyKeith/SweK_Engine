@@ -1,0 +1,10 @@
+
+=== 2026-12-16T15:17:09.212Z node tools/ship/headToHead132Cmd.mjs read
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+GRADIENT DRAPE step 20 (17 in contact): exact vs float64 2.19e-6; switch off == H125's kernel true; exact vs nedo 1.21e-1
+GRADIENT HANG perturbed (0 in contact): exact vs float64 2.54e-7; switch off == H125's kernel true; exact vs nedo 0.00e+0 (bitwise equal)
+GRADIENT TWIST perturbed (0 in contact): exact vs float64 2.54e-7; switch off == H125's kernel true; exact vs nedo 0.00e+0 (bitwise equal)
+STEPS from DRAPE 20 at 20 iterations, exact gradient: 1.91e-8, 8.39e-7, 9.21e-7 m; finite true; pins true
+CHECKS 1 true 2 true 3 true 4 true 5 true
+VERDICT WEIGHED: THE EXACT-GRADIENT RESIDENT STEP HOLDS ON nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h132] written brain\rig-results\head-to-head132.json
