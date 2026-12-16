@@ -6,15 +6,13 @@
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
  "platform": "win32",
- "doing": {
-  "job": "r95-test"
- },
- "since": "2026-12-16T15:19:14.512Z",
- "seen": "2026-12-16T19:19:22.036Z",
+ "doing": null,
+ "since": "2026-12-16T19:44:59.539Z",
+ "seen": "2026-12-16T19:44:59.539Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
   "software": false,
-  "at": "2026-12-16T15:18:19Z"
+  "at": "2026-12-16T19:44:57Z"
  }
 }
