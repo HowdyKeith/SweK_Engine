@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-v4949-5a8728cb",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-16T19:46:00Z",
+ "commit": "5a8728cb353b7c89489c3ecac5764828f23418ff",
+ "by": "ccr-ca830954",
+ "shipVersion": "v4949",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4949 ship verdict + afterVerdict on a real GPU (gpuTimerOverlay, splatGpuPage need one)"
+}
