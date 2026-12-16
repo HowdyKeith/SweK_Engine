@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h119",
+ "kind": "rounds",
+ "rounds": [
+  "119"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-16T14:20:14Z",
+ "commit": "525beb450fc8bdf85379292c2cdfff9488aeaae7",
+ "by": "Greener",
+ "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter",
+ "sig": "928c4b52504c819924c693338437a3cd9805387cb3a41733e537e0967f55a983"
+}
