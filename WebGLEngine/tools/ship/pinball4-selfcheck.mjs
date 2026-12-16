@@ -14,7 +14,7 @@
 //   foot counter never counting 2 | Z4 the wall restitution nudged 3 | Z5 the seconds-of-play rule dropped 3 | Z6 round 3's balls 4 | Z7 Q1 as SB against SS 5 | Z8 alpha 0.05 1 | Z9 ties
 //   dropped 1 | Z10 a ball under the foot accepted 2 | Z11 the hash without round 4's table 1 | Z12 the brain on round 2's walls 1 | Z13 an expectation moved 1 | Z14 the command playing round
 //   3 1 | Z15 a round ball played before the marker 1. None went 0 red. FIRST PASS: the 0.01 row had the line one ball off (333 to 267 is told, p 0.0079; 332 to 268 is not, p 0.0101), and
-//   the pre-marker row tripped on the header's "940001-940600"; both fixed before any sabotage. Restored, sha256 all identical.
+//   the pre-marker row tripped on the header's ball range written with a dash; both fixed before any sabotage. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
