@@ -10,7 +10,7 @@
   "job": "r96-train"
  },
  "since": "2026-12-16T05:18:20.263Z",
- "seen": "2026-12-16T10:28:27.273Z",
+ "seen": "2026-12-16T10:38:27.163Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
