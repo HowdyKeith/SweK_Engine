@@ -13,11 +13,11 @@
 // SABOTAGE LOG (2026-12-16, before any training of the round; byte-safe runner, this gate alone), rows red: X1 round 28's draws 6 | X2 the early line 0.68 2 | X3 TWO chooses by the audit
 //   score 4 | X4 TWO keeps the second on a tie 4 | X5 alpha 0.05 in R1 1 | X6 Fisher one-sided 2 | X7 a score of 0.72 a failure 1 | X8 behind at or below the line 1 | X9 R2's words swapped 2 |
 //   X10 the history's iteration 25 unchecked 2 | X11 the command's recheck on a second draw 1 | X12 an expectation moved 1 | X13 the gate reads the round's file before the marker 1 | X14 SIDES
+//   trainings accepted 2. None went 0 red. Restored, sha256 all identical.
 // VERDICT SABOTAGES (section 6, each run, then restored by hash; reds in brackets): Y1 the early line moved to 0.68 [4] | Y2 TWO picks by the audit score, not its own
 //   return [5] | Y3 the fail line moved to 0.73 [5; first skipped, the line is imported, rerun on this file's own text] | Y4 McNemar's sides swapped [7] | Y5 section 7 says R2 MORE
 //   did not come [1] | Y6 section 7 hides the early line's weakness [1] | Y7 section 7 says the run was resumed [1] | Y8 the row left TAKEN [1] | Y9 a training after the
 //   marker [1] | Y10 re-scored with the next draw's weights [1] | Y11 the sha pin of another file [1]. All 11 red.
-//   trainings accepted 2. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
