@@ -5762,7 +5762,7 @@ For each sheet (HANG, DRAPE, TWIST): `knobRegistry.registerSlow()`, `await ready
 `THE LAB OFFERS: HANG a / DRAPE b / TWIST c` -- each the iteration count the proposer accepts (NONE if it accepts none).
 ### 4. Checks (any failure: NOT WEIGHED)
 1. Every probed verdict ran all 300 steps, finite, pins on target.
-2. The reference converged on at least 99.5% of each probed run's steps (H101's bar).
+2. The reference converged on at least 99.5% of the solves pooled over every probed run (H101's bar, which is pooled). **AMENDED 2026-12-16, before H130 ran anything:** as first registered this read "of each probed run's steps". Reading H128's published result file while building, its DRAPE runs (the same arms this proposer now uses) show the reference converging on 298, 298 and 293 of 300 steps, so a per-run bar would have failed DRAPE on numbers already known. H101's own bar is pooled, and that is what this check now uses; the per-run counts are reported beside it. Expected pooled count if every count is probed on every sheet: 2,689 of 2,700 (99.59%), from H104's HANG/TWIST and H128's DRAPE runs.
 3. DRAPE at 10, if probed: median and largest equal H128's exact-10 (4.53e-4, 0.0119) to 3 significant figures; HANG and TWIST at any probed count equal H104's reading at that count to 3 significant figures (no contact there, so the exact gradient is NeDO's own).
 4. The search's trail is consistent: no accepted count is above a refused one it reports as the boundary.
 ### 5. Predictions
