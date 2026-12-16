@@ -118,7 +118,7 @@ export class OllamaClient {
         this.backendModel = rb && rb.dialect === this.dialect ? rb.model : null;
     }
 
-    // 2026-11-29 -- switch to a named backend (ai/llmBackends.js: "ollama" | "llamastash" | "openset-llm"): its dialect, its address (or the user's own, kept),
+    // 2026-11-29 -- switch to a named backend (ai/llmBackends.js: "ollama" | "llamastash" | "openset-llm" | "magnitude"): its dialect, its address (or the user's own, kept),
     // and its fixed model name if it has one. Persisted. Returns the backend id, or false for an unknown one.
     useBackend(id) {
         let plan; try { plan = planBackend(id, { baseUrl: this.baseUrl }); } catch { return false; }
@@ -128,7 +128,7 @@ export class OllamaClient {
         try { localStorage.setItem("voxelengine.llmBackend", id); } catch {}
         return id;
     }
-    getBackend() { return currentBackendId({ dialect: this.dialect, backendModel: this.backendModel }); }
+    getBackend() { return currentBackendId({ dialect: this.dialect, backendModel: this.backendModel, baseUrl: this.baseUrl }); }
 
     // v919 — switch protocol dialect ("ollama" | "openai"). Persisted; resets
     // the probe so the next call re-checks against the new endpoint shape.

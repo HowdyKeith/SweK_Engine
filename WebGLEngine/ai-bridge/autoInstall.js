@@ -193,6 +193,29 @@ const REGISTRY = [
         install: { kind: "link", url: "https://docs.modular.com/mojo/manual/get-started/" },
         est: { downloadMB: 300, installMB: 800, timeSec: 0 },
     },
+    {
+        // 2026-12-16 -- Magnitude (magnitudedev/magnitude, Apache 2.0): a local LLM inference engine that spreads a model over GPU, RAM and SSD, and serves an
+        // OpenAI-compatible API on http://127.0.0.1:10100/inference/v1 -- the engine's "magnitude" backend (ai/llmBackends.js). This installs the CLI ONLY, with
+        // its publisher's own installer: into ~/.magnitude (Windows: %USERPROFILE%\.magnitude, the command in %LOCALAPPDATA%\Programs\Magnitude CLI), no
+        // sudo and no administrator. The installer checks each download against the publisher's signing key before it installs it. Read from
+        // magnitude.dev/install.sh and install.ps1 on 2026-12-16; the CLI release (0.3.35) was 89 MB on Linux x64, 96 MB on Windows x64 and 68 MB on Apple
+        // silicon, so it fits the default 100 MB auto-install cap.
+        // autoRun IS OFF: a model server that starts itself takes GPU and RAM the user did not offer. Start it with the app or `magnitude serve`. MODELS ARE
+        // NOT INSTALLED HERE: each is gigabytes, chosen with `magnitude models recommend` and `magnitude models pull`, or in its app at http://127.0.0.1:10100.
+        id: "magnitude", tier: "app",
+        label: "Magnitude (local LLM engine)",
+        powers: "Local LLMs on your own GPU, RAM and SSD, for narrative, chat and agents — the engine's Magnitude backend (OpenAI-compatible, :10100). Installs the CLI only; pull a model with `magnitude models pull`, then start it with `magnitude serve`.",
+        detect:  { kind: "files", paths: [
+            path.join(os.homedir(), ".magnitude", "bin", "magnitude"),
+            path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs", "Magnitude CLI", "magnitude.exe"),
+            path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local"), "Programs", "Magnitude", "Magnitude.exe"),   // the Windows desktop app's default folder
+            "/Applications/Magnitude.app", "/usr/bin/magnitude", "/usr/lib/magnitude-desktop/resources/magnitude",
+        ] },
+        install: { kind: "cmd",
+                   win:  ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://magnitude.dev/install.ps1 | iex"],
+                   unix: ["sh", "-c", "curl -fsSL https://magnitude.dev/install.sh | sh"] },
+        est: { downloadMB: 96, installMB: 250, timeSec: 90 },
+    },
     // Agent-Reach and Cline append here in their own rounds (real install commands verified there).
 ];
 const byId = (id) => REGISTRY.find(e => e.id === id) || null;
