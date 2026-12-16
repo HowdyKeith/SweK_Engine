@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "verify-v4949-now",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-16T19:50:40Z",
+ "commit": "5a8728cb353b7c89489c3ecac5764828f23418ff",
+ "by": "ccr-ca830954",
+ "shipVersion": "v4949",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "RUN NOW: v4949 verdict + afterVerdict on a real GPU; replaces verify-v4949-5a8728cb",
+ "preempt": true
+}
