@@ -1,7 +1,13 @@
 // WebGLEngine/tools/ship/headToHead130-selfcheck.mjs -- gate for Round H130's library (tools/ship/headToHead130.mjs).
 // Drives runSheet through the real registry on HANG at a 2-step window (the proposer's own short switch), and the
 // four checks on hand-made records. The 300-step run is headToHead130Cmd.mjs.
-// SABOTAGE LOG: written below once run.
+// SABOTAGE LOG (2026-12-16, scratch worktree, each restored after):
+//   B1 PROPOSER_GRADIENT back to "nedo"                  -> section 1's arm row red
+//   B2 check 2 per run instead of pooled                  -> the clean-run row and the pooled row red
+//   B3 check 3 at 2 significant figures                   -> 0 red at first (the row's reading differed in the second
+//      figure too); the row now differs only in the third, and B3 -> that row red
+//   B4 check 4 lets a pass below the boundary through     -> check 4's row red
+//   B5 DRAPE compared to H128's nedo-20 arm               -> section 3's row red
 import * as H from "./headToHead130.mjs";
 import * as P from "../../physics/proposers.mjs";
 import * as K from "../../physics/knobRegistry.mjs";
@@ -34,7 +40,7 @@ console.log("2. THE CHECKS");
     ok("check 2 is pooled: 2,689 of 2,700 passes, 2,686 does not",
        H.checks([{ sheet: "X", accepted: null, trail: [t(5, false, { ran: 300, steps: 300, refConverged: 289 }), ...Array.from({ length: 8 }, () => t(5, false))] }], {}).c2 &&
        !H.checks([{ sheet: "X", accepted: null, trail: [t(5, false, { refConverged: 286 }), ...Array.from({ length: 8 }, () => t(5, false))] }], {}).c2);
-    ok("check 3: a reading off in the third figure fails it", !H.checks(good, { ...prior, DRAPE: { 10: { median: 4.6e-4, max: 0.0119, from: "H128" } } }).c3);
+    ok("check 3: a reading off only in the third figure fails it (0.0117 against 0.0119: the same at two figures)", !H.checks(good, { ...prior, DRAPE: { 10: { median: 4.527766e-4, max: 0.0117, from: "H128" } } }).c3);
     ok("check 4: an accepted count below a refused one fails it",
        !H.checks([{ sheet: "HANG", accepted: 10, trail: [t(5, true), t(10, true), t(20, true)] }], {}).c4 && !H.checks([{ sheet: "HANG", accepted: 10, trail: [t(5, false), t(10, true), t(20, false)] }], {}).c4);
     ok("check 4: NONE with a passing probe fails it", !H.checks([{ sheet: "HANG", accepted: null, trail: [t(5, false), t(20, true)] }], {}).c4);
