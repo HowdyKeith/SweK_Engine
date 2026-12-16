@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h125",
+ "kind": "rounds",
+ "rounds": [
+  "125"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-16T14:20:15Z",
+ "commit": "525beb450fc8bdf85379292c2cdfff9488aeaae7",
+ "by": "Greener",
+ "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter",
+ "sig": "0f2bb48a89109ed7e70ec786c478d070fcf4aa1ec9acea53f1017b729768c659"
+}
