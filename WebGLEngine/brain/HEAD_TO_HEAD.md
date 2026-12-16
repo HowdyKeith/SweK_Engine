@@ -5796,3 +5796,15 @@ Raw results: `brain/rig-results/head-to-head131.json`. Command: `node tools/ship
 **Predictions:** all four pass (70%): **missed**. Check 3 above 1e-3 (75%): **hit** (0.121). Check 4 under 1e-7 m (55%): **missed**.
 **What changed in the tree.** `nedoResident.bind(model, graph, { gradient: "exact" })` now gives the exact friction gradient on the GPU-resident path (default "nedo", unchanged bit for bit). Nothing calls it with "exact" yet: the lab's WebGPU path is `stepAsync`, whose gradient is formed in JavaScript and already exact (LAB_GRADIENT). A lab moved onto the resident path can now keep the exact gradient.
 
+
+## Round H130, RESULT (run 2026-12-16 on this box, 1,523 s) -- weighed: THE LAB OFFERS HANG 10 / DRAPE 10 / TWIST 20
+Raw results: `brain/rig-results/head-to-head130.json`. Command: `node tools/ship/headToHead130Cmd.mjs`. Gate: `tools/ship/headToHead130-selfcheck.mjs` (5 sabotages, all red by name after one row was tightened).
+Each sheet's proposer, registered and run as `/roundhouse/lab-scene-run` does it, probed all three counts and verified its boundary (the count below it refused):
+| Sheet | 5 | 10 | 20 | Offers |
+|---|---|---|---|---|
+| HANG | refused (median 2.00e-2) | accepted (3.72e-4, largest 6.43e-2) | accepted (1.20e-6) | **10** |
+| DRAPE | refused (1.65e-2) | accepted (4.53e-4, largest 1.19e-2) | accepted (1.63e-6) | **10** |
+| TWIST | refused (3.03e-2) | refused (largest 4.28) | accepted (6.44e-7) | **20** |
+**Checks:** 1 every probe ran 300 steps, finite, pins on target: **pass**. 2 the reference converged on 2,689 of 2,700 pooled solves (99.59%; per run: DRAPE 298, 298, 293, every other run 300): **pass** (check amended to H101's pooled bar before the run; see the registration). 3 every probed reading equals the earlier one to 3 significant figures (DRAPE 10 against H128's exact-10; HANG and TWIST against H104 at all three counts): **pass**. 4 the search's trail is consistent: **pass**.
+**What it means.** The lab's cloth proposer, as the lab runs it, now offers a count on every sheet: 10 on DRAPE on the full energy, where under NeDO's own gradient (H104) it had none. HANG and TWIST are unchanged, as they should be with nothing touching.
+**Predictions:** HANG 10 (85%) **hit**; DRAPE 10 (80%) **hit**; TWIST 20 (85%) **hit**; check 3 holds (80%) **hit**; under 2 hours (60%) **hit** (25 minutes).
