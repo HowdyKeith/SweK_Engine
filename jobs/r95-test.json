@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r95-test",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-16T14:37:52Z",
+ "commit": "d770dbd20712f8de2348cd5424c4b25e2835a8e2",
+ "by": "Greener",
+ "study": "denoise-r95-test",
+ "sig": "bfcea6d159638cb0aa18d06babd768010cfc2fe6c3ba523a31b7538ff82f29c4"
+}
