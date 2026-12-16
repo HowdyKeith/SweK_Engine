@@ -60,3 +60,39 @@ binomial test at one half on those draws (McNemar's exact test). Words: `WIDE FI
 `node tools/ship/takeFlyEscapeRfFail.mjs run [--jobs N]` writes `brain/flyEscapeRfFailRound.jsonl`, committed byte for byte
 before `... read`. The command trains only jobs not yet in the file, so a container restart mid-run is resumed, and said in
 the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-16, from `brain/flyEscapeRfFailRound.jsonl` as committed unread at 9badabadf; sha256 f1e8273b...)
+The checks held: 192 trainings, each once and whole with round 15's recipe and its arm's inputs on the real circuit; W90
+draw 1601 the same twice; the floors the plain scene's, every untrained fly the reflex. The run went through in one pass
+(138 minutes, 4 at a time) and was not resumed. **A correction:** the commit that holds the results (9badabadf) says the run
+was resumed once after a container restart. That is wrong: the log shows all 194 jobs in one run. The commit cannot be
+rewritten, so the correction is here. The file was neither read nor committed until the last job was in.
+
+| arm | mean | median | sd | least | most | below the reflex | below 0.72 | mean return at iterations 0, 25, 75, 149 |
+|---|---|---|---|---|---|---|---|---|
+| SIDES | 0.7516 | 0.7519 | 0.0023 | 0.7442 | 0.7574 | 0 | 0 | 0.5724, 0.6956, 0.7333, 0.7398 |
+| W90 | 0.7438 | 0.7523 | 0.0183 | 0.6806 | 0.7564 | 0 | 11 | 0.5725, 0.6856, 0.7160, 0.7304 |
+
+| question | McNemar's exact test, paired by draw | word |
+|---|---|---|
+| F1 | W90 alone fails on 11 draws, SIDES alone on 0; both on 0, neither on 85 (left out); p 9.77e-4 | `WIDE FIELDS FAIL TO TRAIN MORE OFTEN THAN SIDES` |
+
+One test at alpha 0.01; the left side's positions rest on a calibration read IN PART (Part 49). Described: the scores paired
+by draw, W90 above SIDES on 46 draws, below on 50, equal on none.
+
+**Against the expectations:** F1 MORE (65): **came**; F1 CANNOT (33): **did not come**; F1 LESS (2): **did not come**.
+W90's sd larger than SIDES's (85, described): **came**, 0.0183 against 0.0023.
+
+**What it says.** With round 15's recipe, a fly reading the 40 wide fields ends a training below 0.72 more often than a fly
+reading the sides alone: 11 of 96 draws against none, on draws no round had trained. It is the third time the pattern has
+been seen and the first time it was tested. Section 5 said what that does and does not mean: it says a wide-field training is
+more likely to end stuck well below where it could get, not why.
+
+**Read after seeing the scores, and not tested:**
+* The typical training still matches. W90's median (0.7523) sits on SIDES's (0.7519), and the paired scores split 46 to 50.
+  The gap in the mean (0.0078) is the eleven failures.
+* The trouble shows early. By iteration 25 W90's mean return is already 0.010 below SIDES's, and by 75 it is 0.017 below,
+  from the same start (0.5725 against 0.5724). Whether the failing draws are the ones that fall behind early was not looked at.
+* SIDES's spread here (sd 0.0023, least 0.7442) is the narrowest of the three rounds; in round 27 one SIDES training fell
+  below 0.72. So SIDES is not immune, but on these 96 draws it never failed.
+Of this circuit in this scene, with this recipe; the scene is flat, and nothing here is of the animal.

@@ -14,6 +14,11 @@
 //   SIDES 1 | Y10 an expectation moved 1 | Y11 a score of 0.72 counted a failure 1 | Y12 the gate reads the round's file before the marker 1 | Y13 only SIDES's untrained fly checked 2. None went
 //   0 red. FIRST PASS: the records section threw (the sign test refuses an empty list, so no discordant draw needed its own answer, p 1); the scene row read a field the round did not hold
 //   until it was pointed at ROUND.FIELDS. Restored, sha256 all identical.
+//   5  THE VERDICT           (added after the read) the file's sha and record count; the reading's lines pinned; F1's word and counts; SIDES and W90 on draws 1601 and 1696 re-scored from their
+//                            weights (draws chosen before reading); section 7 and the row; nothing trained after the marker
+// VERDICT SABOTAGE LOG (2026-12-16, after the read; byte-safe runner, this gate alone), rows red: U1 the sha off by a digit 1 | U3 the W90 row with 12 failures 1 | U4 the word CANNOT 1 | U5 the
+//   library's failure line 0.70 10 | U6 the re-flight without the weights 2 | U7 section 7 says MORE did not come 1 | U8 section 7 without its correction 1 | U9 the row not DONE 1 | U10 a training
+//   call after the marker 1. None went 0 red. FIRST PASS: the post-marker row matched its own regex's text (child_process); split the words. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +27,8 @@ import * as C from "./flyEscapeRfFail.mjs";
 import * as FP from "./flyEscapeRfPositions.mjs";
 import * as S15 from "./flyEscapeSides.mjs";
 import { RULES } from "../../brain/rl/escapeEnv.mjs";
+import { createHash } from "node:crypto";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -117,5 +124,31 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_RF_FAIL_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at 9badabadf before it was read, and is read here from the file; four flies flown again from their weights, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (a, s) => lines.find((r) => r.kind === "draw" && r.arm === a && r.s === s);
+    ok("!! the results file is the one the run wrote: 194 records, sha256 f1e8273b9e14bf98...", lines.length === 194 && createHash("sha256").update(bytes).digest("hex") === "f1e8273b9e14bf98f194b240bbc827538390ecd85c8d617d5c5e1fb8a82a8bfb");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 192 trainings, each once and whole with round 15's recipe and its arm's inputs on the real circuit; W90 draw 1601 the same twice; the floors the plain scene's, every untrained fly the reflex",
+        "arm     n   mean    median  sd      least   most    below the reflex  below 0.72   mean return at iterations 0, 25, 75, 149",
+        "SIDES  96  0.7516  0.7519  0.0023  0.7442  0.7574   0                 0           0.5724  0.6956  0.7333  0.7398",
+        "W90    96  0.7438  0.7523  0.0183  0.6806  0.7564   0                11           0.5725  0.6856  0.7160  0.7304",
+        "F1 (failing below 0.72, paired by draw): W90 alone fails on 11 draws, SIDES alone on 0; both fail on 0, neither on 85 (left out); exact two-sided p 9.766e-4",
+        "  WIDE FIELDS FAIL TO TRAIN MORE OFTEN THAN SIDES",
+        "  (one test at alpha 0.01; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: scores paired by draw, W90 against SIDES: 46 above, 50 below, 0 equal"]), J(C.readingLines(R).slice(2, 5)));
+    ok("!! *** F1 WIDE FIELDS FAIL TO TRAIN MORE OFTEN THAN SIDES (11 to 0, both 0, neither 85) ***", R.tests.F1.word === C.WORDS.F1[0] && R.tests.F1.w90Only === 11 && R.tests.F1.sidesOnly === 0 && R.tests.F1.both === 0 && R.tests.F1.neither === 85);
+    const again = (a, s) => { const r = rec(a, s), p = C.ROUND.policyOf(a, s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    const four = [["SIDES", 1601], ["W90", 1601], ["SIDES", 1696], ["W90", 1696]];
+    ok("!! RE-SCORED AFTER THE READING (draws chosen before it): SIDES and W90 on draws 1601 and 1696 give their scores again from their weights to the bit", four.every(([a, s]) => again(a, s) === rec(a, s).score));
+    const note = src("brain/FLY_ESCAPE_RF_FAIL_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the word, the commit, the correction of the commit message, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.F1.word}\``) && /9badabadf/.test(res) && /\*\*A correction:\*\*/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) &&
+        /F1 MORE \(65\): \*\*came\*\*/.test(res) && /F1 CANNOT \(33\): \*\*did not come\*\*/.test(res) && /F1 LESS \(2\): \*\*did not come\*\*/.test(res) && /SIDES's \(85, described\): \*\*came\*\*, 0\.0183 against 0\.0023/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-rf-fail"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and the word", /blocker: "DONE -- read 2026-12-16 \(brain\/FLY_ESCAPE_RF_FAIL_WIP\.md section 7, results 9badabadf\): WIDE FIELDS FAIL TO TRAIN MORE OFTEN THAN SIDES/.test(row));
+    const post = src("tools/ship/flyEscapeRfFail-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\nflyEscapeRfFail-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
