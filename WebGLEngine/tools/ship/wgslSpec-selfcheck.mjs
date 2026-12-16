@@ -159,7 +159,9 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
     // maxStorageBufferBindingSize and maxBufferSize), storage limits only, no workgroup limit. Read off each file's requiredLimits; found
     // UNNAMED by this row at the v4949 verdict, named and re-run green.
     const STORAGE_LIMIT_SITES = ["fluid-webgpu-3d.html", "render/denoiseDevice.mjs", "tools/denoiseBuildProbe.mjs", "render/learnedUpscaleTemporalGPU.mjs", "tools/ship/headToHead119Cmd.mjs",
-        "tools/ship/headToHead125-selfcheck.mjs", "tools/ship/headToHead125Cmd.mjs", "tools/ship/headToHead131-selfcheck.mjs", "tools/ship/headToHead131Cmd.mjs", "tools/ship/headToHead132Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+        "tools/ship/headToHead125-selfcheck.mjs", "tools/ship/headToHead125Cmd.mjs", "tools/ship/headToHead131-selfcheck.mjs", "tools/ship/headToHead131Cmd.mjs", "tools/ship/headToHead132Cmd.mjs",
+        // 2026-12-16: the lab-resident gate asks for 8 storage buffers per stage to bind the resident NeDO step; storage only, no workgroup limit
+        "physics/learned/nedoLabResident-selfcheck.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {

@@ -34,14 +34,26 @@ export const NEDO_ONLY = Object.freeze(["FOLD"]);   // XPBD has no floor and no 
 export const ALL_SCENES = Object.freeze([...LAB_SCENES, ...NEDO_ONLY]);   // what the page's scene slider picks from
 export const LAB_ITERS = Object.freeze([5, 10, 20]);
 export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
+// 2026-12-16 (item 1, after v4949): THE RESIDENT WGSL STEP (physics/learned/nedoResident.mjs, H125/H131/H132) for the sheets it can run
+// exactly as the lab runs them. It has no self-contact, so it is used only where self-contact cannot act: HANG and TWIST formed NO pair in
+// 300 steps with contact on, and their contact-on and contact-off runs were bit-identical (probe 2026-12-16, CPU, 10 and 20 iterations);
+// DRAPE formed up to 1,025 pairs from step 44 and contact moved it up to 5.2 cm, so DRAPE goes resident only with self-contact off. FOLD
+// never does (it is the self-contact scene, and the resident step was never checked on its floor). A contact-on resident sheet is checked
+// for pairs every RESIDENT_CHECK_EVERY steps (a detection costs about 20 ms, as much as the step it would save); the first pair hands the
+// state back to stepAsync for the rest of the run.
+export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
+export const RESIDENT_CHECK_EVERY = 30;
+export function residentEligible(scene, selfContact) { return LAB_SCENES.includes(scene) && (!selfContact || NO_PAIR_SCENES.includes(scene)); }
 
 // One sheet. opts: { scene, solver, iterations, weights (Float64 tensors, for the CPU path), network (async, the GPU
 // path, or null) }. step() advances one dt; for NEDO with a network it returns a promise.
-export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true, dat = null } = {}) {
+export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true, dat = null, resident = null, pairCheck = null } = {}) {
     // weights and network can be handed in later (setWeights / setNetwork): the page loads them after the scene starts
     if (!ALL_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
     const sc = scene === "FOLD" ? foldScene() : X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
     const contact = selfContactOf(model);
+    // pairCheck(x) -> pair count, the resident path's safety net; replaceable only so its gate can make a pair appear on a sheet that forms none
+    const pairsAt = pairCheck || ((x) => { const p = contact.detect(x); return p.vt.length + p.ee.length; });
     const edges = [];
     for (let e = 0; e < model.edges.length / 2; e++) edges.push([model.edges[2 * e], model.edges[2 * e + 1]]);
     const c = { scene, solver, iterations, n: model.n, edges, pinned: model.pinned, sphere: sc.sphere, x: Float64Array.from(sc.rest), v: new Float64Array(3 * model.n), frame: 0, path: null, nedo: null, xpbd: null, pinsOk: true, finite: true };
@@ -55,6 +67,9 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     c.setNetwork = (net) => { if (net !== network) { network = net; } };
     // dat: { fractions } on the same GPU as the network (physics/learned/datWgsl.mjs, H109/H111); used only on the WebGPU path
     c.setDat = (d) => { dat = d || null; };
+    // resident: makeNedoResident(gpu, ...) on the same device as the network, or null. Bound once per sheet, with the lab's gradient.
+    c.setResident = (r) => { r = r || null; if (r !== resident) { resident = r; c.bound = null; c.boundState = null; } };
+    c.bound = null; c.boundState = null; c.residentOff = false; c.residentFrames = 0;
     c.datOnGpu = false;
     c.selfContact = !!selfContact;
     c.setSelfContact = (on) => { c.selfContact = !!on; };   // the pairs are re-detected at the next step's snapshot either way
@@ -74,6 +89,24 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         const sco = c.selfContact ? { selfContact: contact } : {};
         if (!c.selfContact) c.nedo.pairs = null;
         const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
+        if (network && resident && !c.residentOff && residentEligible(c.scene, c.selfContact)) {
+            c.path = "resident"; c.datOnGpu = false;
+            if (!c.bound) { c.bound = resident.bind(model, graph, { gradient: LAB_GRADIENT }); c.boundState = null; }
+            if (c.boundState !== c.nedo) { c.bound.load(c.nedo); c.boundState = c.nedo; }
+            return c.bound.step(c.nedo, ctx, { iterations: c.iterations }).then(() => {
+                after(c.nedo.positions, c.nedo.velocity);
+                c.residentFrames++;
+                // the safety net: a contact-on sheet that forms a pair leaves the resident path for good
+                if (c.selfContact && c.residentFrames % RESIDENT_CHECK_EVERY === 0 && pairsAt(c.x) > 0) c.residentOff = true;
+            });
+        }
+        // leaving the resident path (self-contact switched on for DRAPE, a pair found, or the device lost): the snapshot and history come
+        // back from the device first; without a device to read them from, NeDO starts a fresh state where the sheet is
+        if (c.nedo.resident) {
+            if (network && c.bound) { const b = c.bound, st = c.nedo; c.boundState = null; return b.sync(st).then(() => c.step()); }
+            c.nedo = createState(c.x, c.v); c.boundState = null;
+            if (c.selfContact) c.nedo.pairs = null;
+        }
         if (network) {
             c.path = "webgpu";
             c.datOnGpu = !!(dat && c.selfContact);
@@ -130,12 +163,12 @@ export function labSceneDef(load) {
             s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
             s.cloth.setSelfContact(want.selfContact);
             s.cloth.setIterations(want.iterations);
-            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); }
+            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); s.cloth.setResident(loaded.network ? loaded.resident || null : null); }
             const t0 = now(), r = s.cloth.step();
             if (r && r.then) {
                 s.busy = true;
                 r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
-                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null, dat: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); });
+                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null, dat: null, resident: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setResident(null); });
                 return;
             }
             s.ms = now() - t0; s.lastCpu = now(); show(s);
@@ -145,9 +178,9 @@ export function labSceneDef(load) {
             if (s.waiting) return `${c.scene}  waiting for NeDO (XPBD has no floor and no self-contact, so this sheet runs NeDO only)${loadErr ? "  (NeDO unavailable: " + loadErr + ")" : ""}`;
             const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs${c.datOnGpu ? ", DAT on WebGPU" : ""})` : "  self-contact off") : "";
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
-            const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
+            const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "resident" ? "WebGPU (the whole step on the device)" : c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
             return `${c.scene}  ${path}, ${c.iterations} it${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
-        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), loadErr }),
+        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), resident: !!(loaded && loaded.resident), loadErr }),
     };
 }

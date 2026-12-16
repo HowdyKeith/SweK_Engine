@@ -125,18 +125,24 @@ import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
 // H119 (2026-12-16): the whole-card kernel, bit-identical to H98's one-workgroup network and 8.8-10.9x faster on a GTX 1080.
 import { makeNedoGpuWide } from "./physics/learned/nedoWgslWide.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
+// 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
+// self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
+import { makeNedoResident } from "./physics/learned/nedoResident.mjs";
 async function loadNedo() {
   const base = "./physics/learned/nedo/nedo-2026-12-08";
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
   const weights = nedoLoadWeights(manifest, bytes);
-  let network = null, dat = null;
+  let network = null, dat = null, resident = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
-    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpuWide(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
-      const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) }; }
-  } catch (e) { network = null; dat = null; }
-  return { weights, network, dat };
+    if (adapter) { const eight = adapter.limits.maxStorageBuffersPerShaderStage >= 8;
+      const dev = await adapter.requestDevice(eight ? { requiredLimits: { maxStorageBuffersPerShaderStage: 8 } } : undefined);
+      const net = makeNedoGpuWide(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
+      const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) };
+      if (eight) { try { resident = makeNedoResident(dev, { manifest, bytes }); } catch (e) { resident = null; } } }
+  } catch (e) { network = null; dat = null; resident = null; }
+  return { weights, network, dat, resident };
 }
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 
