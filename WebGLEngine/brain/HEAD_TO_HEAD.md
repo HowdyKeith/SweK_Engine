@@ -5865,3 +5865,25 @@ Raw results: `brain/rig-results/head-to-head132.json`. All five checks pass.
 | 5 hardware adapter | nvidia / pascal / D3D12 | | pass |
 **What it means.** On the card the lab would run on, the exact-gradient resident step matches the float64 step within H125's bound for three steps in contact, so a lab on the resident path can keep the exact gradient. The margin is thin (9.2e-7 against 1e-6), and H131's diagnostic showed the same float32 drift with NeDO's own gradient: in contact, GPU and CPU steps part by about 1e-6 m within a few steps whichever gradient is used. This re-asked H131's question on a different device with H131's numbers known; H131 stays NOT WEIGHED.
 **Predictions:** all five pass (65%) **hit**; check 4 under 1e-7 m (55%) **missed** (9.21e-7); check 1's contact reading within 2x of H125's 2.23e-6 (70%) **hit** (2.19e-6).
+
+## Round H133, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "time the lab's cloth on Greener"): THE LAB'S CLOTH ON THE RESIDENT STEP, TIMED ON REAL HARDWARE
+### 1. Why
+The physics lab's HANG and TWIST now run NeDO's whole step on the GPU (`physics/learned/nedoLabScene.mjs` with `physics/learned/nedoResident.mjs`, commit 32b825732): one readback per step, and a self-contact pair check only every 30 steps. Before, they ran H119's network once per iteration with the gradient on the CPU, and detected self-contact pairs every step. H125 measured a 39% saving for the bare step at 21 a side and 20 iterations; nothing has timed the lab's own code path on a real card.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h133`, GPU required), in Node with Dawn (node-webgpu), not in a browser. The lab's own `makeCloth`, three arms per cell:
+- **R** (the lab now): network and resident step handed in, self-contact on (the lab's default).
+- **P** (the lab before): network only, self-contact on.
+- **Q**: network only, self-contact off (separates the pair detection from the residency).
+
+Cells: HANG and TWIST, each at 5 iterations (the page's default) and at the proposer's count (HANG 10, TWIST 20). Each arm runs 5 warm-up steps, then 60 timed steps; the time of a step is the wall time to its awaited end; the cell's number is the median.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every timed step ran on the arm's intended path (R "resident", P and Q "webgpu").
+3. Every arm finite, pins on target, throughout.
+4. After its first 3 steps, R is within 1e-6 m of Q (the bound of `physics/learned/nedoLabResident-selfcheck.mjs`).
+### 4. Verdict
+**FASTER** if R's median is at most 0.8 x P's median in all four cells; otherwise **NOT FASTER**. Reported, not graded: R/Q (the residency alone) and P - Q (the per-step pair detection).
+### 5. Predictions
+- FASTER (70%).
+- R/Q at most 0.8 in all four cells (45%).
+- P - Q at least 10 ms per step on HANG at 5 iterations (60%).
