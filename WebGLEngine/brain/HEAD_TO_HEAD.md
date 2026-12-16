@@ -5940,3 +5940,23 @@ The verdict stands as registered: the lab does not move DRAPE-with-contact or FO
 **Predictions:** HOLDS (65%): missed. Check 1's worst under 2e-6 m (60%): missed (9.17e-5). Zero crossings in reach on both scenes (75%): missed (DRAPE 52). DRAPE under 2 halts per step (70%): hit (0.64).
 **What is built and kept** (the code stays; the lab does not use it): the pair gradient in WGSL (`physics/learned/clothPairsWgsl.mjs`, gate `clothPairsWgsl-selfcheck`, 7 sabotages), the resident step's self-contact (`physics/learned/nedoResidentContact.mjs` and the halt-and-resume in `nedoResident.mjs`; with no pairs, or self-contact off, the step is bit-identical to before: H135 gate row 3, and the H125, H131 and lab-resident gates pass unchanged), H135's library, command and gate (9 sabotages, 2 logged as not reachable or not observable).
 **What would settle it:** a new round, registered before it runs, with W as the lab's own per-iteration path (GPU DAT) and check 3 read against W's own crossings on the same scene rather than zero. It would be a re-grade of a scene whose numbers are now known, and would have to say so.
+
+## Round H136, REGISTERED (2026-12-16, before its run; Keith: "register the follow-up round"): H135 RE-GRADED AGAINST THE LAB'S OWN PATH
+### 1. Why
+H135 graded the resident step's self-contact against the per-iteration path with DAT in float64 on the CPU, and asked R's own DRAPE trajectory for zero crossings in DAT's reach. Both turned out to be the wrong yardstick: the lab's per-iteration path runs DAT in float32 on the GPU (H109) whenever it has a device, and no NeDO path reaches zero crossings on DRAPE. **This is a re-grade of numbers already seen**, and says so: H135 measured, on single trajectories, R-free 52 crossings in reach, the per-iteration path 41 (GPU DAT) and 61 (CPU DAT); at DRAPE's step 59, R against the GPU-DAT path 5.8e-7 m. Because DRAPE's contact is chaotic (H118, H122: a 1e-7 m nudge grows to centimetres), one trajectory's crossing count is one sample, so check 3 compares several.
+### 2. The run
+Here, on SwiftShader. DRAPE (10 iterations) and FOLD (5), the lab's exact gradient, 150 steps from the start, as H135.
+- W': the lab's per-iteration path with H109's GPU DAT (nedoSolver.stepAsync with `dat`).
+- R: the resident step with self-contact, paired with W' as in H135 (loaded with W''s state before every step).
+- Free runs: R and W' each on their own trajectory from 5 starts: the scene's rest positions plus a nudge of 1e-7 m on every coordinate, drawn from seeds 1-5 (seed 0: no nudge), the same 5 starts for both.
+### 3. Checks (any failure: DOES NOT HOLD, naming the scene and check)
+1. Paired, every step: R within 5e-6 m of W'.
+2. Paired, every step: the same pair set.
+3. Free: every R run finite with pins on target, and R's median crossings-in-reach count (over its 5 runs) at most the largest of W''s 5 counts on the same scene.
+### 4. Verdict
+**HOLDS** if all three pass on both scenes: the lab may then run DRAPE with self-contact on, and FOLD, on the resident step (a later change, gated). Otherwise **DOES NOT HOLD**. Reported, not graded: each run's crossings (in reach and in all), halts and readbacks per step, time per step.
+### 5. Predictions
+- HOLDS (50%).
+- Check 1's worst over both scenes under 2e-6 m (55%).
+- On DRAPE, R's median crossing count lies within the range of W''s 5 counts (60%).
+- FOLD: zero crossings in all 10 free runs (70%).
