@@ -758,8 +758,10 @@ export const SECTIONS = [
       // v4943: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html left -- their week ran out (the lease), so they wait in UNPLACED for a drawer.
       // v4948: coin-pusher.html and sleigh.html left -- coin-pusher's week ran out (added 2026-12-03) and sleigh's ends today (added 2026-12-08); Keith filed both under
       // Game Theory. vpinball.html (first committed 2026-12-15) is listed here for its week as well as in its drawer (Opt-in: somebody else's work), as the rule above allows.
-      added: { "vpinball.html": "2026-12-15" },
-      pages: ["vpinball.html"] },
+      // v4949: pinball-brain.html, the pinball round's original table (merged from claude/tier-2-keys-patch-4lwhzk), linked on server.html in the ship that published it;
+      // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15" },
+      pages: ["vpinball.html", "pinball-brain.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
