@@ -1,0 +1,30 @@
+
+=== 2026-12-16T14:26:34.881Z node tools/ship/headToHead125Cmd.mjs read
+[h125] the contact fixture: DRAPE to step 20 on H101's reference
+[h125] gradient: largest 2.23e-6 of the largest component
+[h125] steps: largest 3.36e-8 m
+[h125] timed 21x21 at 10
+[h125] timed 21x21 at 20
+[h125] timed 41x41 at 10
+[h125] timed 41x41 at 20
+[h125] timed 81x81 at 10
+[h125] timed 81x81 at 20
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+GRADIENT HANG perturbed (441 vertices, 0 in contact, 2 pinned): largest difference 2.54e-7 of the largest component (1.10e-1)
+GRADIENT TWIST perturbed (441 vertices, 0 in contact, 42 pinned): largest difference 2.54e-7 of the largest component (1.10e-1)
+GRADIENT DRAPE step 20 (441 vertices, 17 in contact, 0 pinned): largest difference 2.23e-6 of the largest component (1.11e-2)
+STEP HANG, 20 iterations: largest |x - x_float64| per step 1.84e-9, 3.45e-9, 6.46e-9 m
+STEP DRAPE, 20 iterations: largest |x - x_float64| per step 3.83e-9, 7.07e-9, 9.33e-9 m
+STEP TWIST, 20 iterations: largest |x - x_float64| per step 1.18e-8, 2.11e-8, 3.36e-8 m
+TIMING 21x21 (441 vertices), 10 iterations, 20 steps after 3: resident 20.48 ms, per-iteration 29.26 ms, JavaScript 1163.2 ms per step
+TIMING 21x21 (441 vertices), 20 iterations, 20 steps after 3: resident 40.26 ms, per-iteration 66.29 ms, JavaScript 2255.4 ms per step
+TIMING 41x41 (1681 vertices), 10 iterations, 20 steps after 3: resident 59.25 ms, per-iteration 83.23 ms, JavaScript 4355.2 ms per step
+TIMING 41x41 (1681 vertices), 20 iterations, 20 steps after 3: resident 121.02 ms, per-iteration 152.56 ms, JavaScript 8717.2 ms per step
+TIMING 81x81 (6561 vertices), 10 iterations, 20 steps after 3: resident 222.47 ms, per-iteration 292.94 ms, JavaScript 16393.0 ms per step
+TIMING 81x81 (6561 vertices), 20 iterations, 20 steps after 3: resident 525.31 ms, per-iteration 564.12 ms, JavaScript 33296.7 ms per step
+PASS  CHECK 1 THE WGSL GRADIENT IS WITHIN 0.00001 OF THE LARGEST COMPONENT ON EVERY FIXTURE, AMONG THEM A CONTACT STATE AND A PINNED SHEET
+PASS  CHECK 2 3 STEPS ON EACH OF HANG, DRAPE, TWIST STAY WITHIN 0.000001 M OF THE FLOAT64 STEP
+PASS  CHECK 3 POSITIONS STAY FINITE AND PINS EXACTLY ON TARGET IN EVERY STEP GRADED AND TIMED
+PASS  CHECK 4 THE TIMING RAN ON A HARDWARE ADAPTER (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)
+VERDICT NOT FASTER AT 21 X 21, 20 ITERATIONS: THE RESIDENT STEP TAKES 0.61X THE PER-ITERATION PATH'S TIME (40.26 AGAINST 66.29 MS); RESIDENT / PER-ITERATION / JAVASCRIPT PER STEP: 21X21@10 20.48 / 29.26 / 1163.2 MS; 21X21@20 40.26 / 66.29 / 2255.4 MS; 41X41@10 59.25 / 83.23 / 4355.2 MS; 41X41@20 121.02 / 152.56 / 8717.2 MS; 81X81@10 222.47 / 292.94 / 16393.0 MS; 81X81@20 525.31 / 564.12 / 33296.7 MS
+[h125] written brain/rig-results/head-to-head125.json
