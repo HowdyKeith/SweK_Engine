@@ -45,7 +45,7 @@ console.log("flyEscapeW90Rescue-selfcheck -- escape round 29 of this series (can
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
     ok("!! W90's draws 1701 to 1892 and the second trainings' 1901 to 2092 (192 each)", J(C.FIRST) === J(Array.from({ length: 192 }, (_, k) => 1701 + k)) && J(C.SECOND) === J(Array.from({ length: 192 }, (_, k) => 1901 + k)) && J(C.DRAWS) === J([...C.FIRST, ...C.SECOND]));
-    // A later round that reads THIS round's records as its prior (round 30, flyEscapeTwoOrLong.mjs, carries W90's walk on) trains these draws on purpose; it is set aside here and
+    // A round after this one that reads THIS round's records as its prior (round 30, flyEscapeTwoOrLong.mjs, carries W90's walk on) trains these draws on purpose; it is set aside here and
     // held to exactly W90's draws below, so it cannot hide any other overlap. Added after round 30's library made this check red (2026-12-16).
     const carry = earlier.filter((m) => m.PRIOR === C.RESULTS), others = earlier.filter((m) => m.PRIOR !== C.RESULTS);
     const used = new Set(others.flatMap((m) => [...(m.DRAWS || m.SEEDS || m.ROUND?.SEEDS || [])].filter(Number.isInteger)));
