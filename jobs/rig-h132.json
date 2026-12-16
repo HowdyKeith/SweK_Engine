@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h132",
+ "kind": "rounds",
+ "rounds": [
+  "132"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-16T15:15:33Z",
+ "commit": "be2d9c72458dc76f627eb1561f3a659cd291af74",
+ "by": "Greener",
+ "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter",
+ "sig": "9c50fd1502c44ca7277b7400c5f398894c018c6aa03dfd4590fdab0cda45c600"
+}
