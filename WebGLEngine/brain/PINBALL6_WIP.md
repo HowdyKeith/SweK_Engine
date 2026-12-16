@@ -63,3 +63,60 @@ seeds **961201 to 961300** (described, not tested).
 ## 7. The cost and the run (the gate never runs it)
 No training: 1,300 balls for each of three players, a few minutes. `node tools/ship/takePinball6.mjs run` writes
 `brain/pinball6Round.jsonl`, committed whole before `... read`. The verdict will be section 8, "The result".
+
+## 8. The result (read once, 2026-12-16, from `brain/pinball6Round.jsonl` as committed unread at 32b648018; sha256 07016f5d...)
+The checks held: round 5's committed TIME champion (brain 1); the twelve tables the rule draws and round 4's; every ball once
+for every player on its own table at 0.5. The round ran once, in one run of 1.6 minutes. **Found while building it, before the
+run:** `voxelHome.signTest`, which every earlier round used, overflows from n of about 1,021 up (it returns NaN or 1), and this
+round weighs 1,200 balls. This round uses its own exact sign test computed in log space, which the gate checks against
+voxelHome's to 6e-13 wherever voxelHome's is finite. No earlier round of this chat weighed more than 600.
+
+| player (the twelve new tables, 1,200 balls) | mean s | median s | mean points | median points | alive at 60 s |
+|---|---|---|---|---|---|
+| BRAIN | 35.87 | 37.08 | 1541 | 1200 | 434 |
+| SCRIPTED | 39.19 | 49.71 | 1035 | 800 | 532 |
+| NONE | 5.14 | 5.25 | 100 | 0 | 0 |
+
+| table | slope | gap | bumpers | BRAIN s | SCRIPTED s | NONE s | BRAIN against SCRIPTED on seconds |
+|---|---|---|---|---|---|---|---|
+| 1 | 26.56 | -0.333 | 3 | 54.02 | 54.60 | 5.30 | 19 above, 21 below, 60 equal |
+| 2 | 23.43 | 0.292 | 4 | 30.46 | 31.55 | 7.38 | 44 above, 47 below, 9 equal |
+| 3 | 23.70 | -0.135 | 4 | 44.43 | 45.91 | 5.65 | 29 above, 26 below, 45 equal |
+| 4 | 26.63 | -0.139 | 2 | 40.37 | 45.66 | 4.51 | 23 above, 39 below, 38 equal |
+| 5 | 23.78 | -0.059 | 2 | 43.74 | 40.56 | 5.76 | 43 above, 31 below, 26 equal |
+| 6 | 23.65 | 0.399 | 2 | 28.68 | 30.33 | 6.45 | 43 above, 56 below, 1 equal |
+| 7 | 26.13 | -0.355 | 5 | 54.97 | 55.63 | 6.88 | 12 above, 17 below, 71 equal |
+| 8 | 27.31 | 0.003 | 2 | 28.07 | 33.65 | 3.42 | 35 above, 46 below, 19 equal |
+| 9 | 28.76 | 0.328 | 3 | 16.89 | 20.73 | 2.95 | 25 above, 36 below, 39 equal |
+| 10 | 27.45 | 0.006 | 3 | 27.61 | 36.18 | 3.51 | 27 above, 50 below, 23 equal |
+| 11 | 31.23 | 0.111 | 2 | 29.77 | 37.60 | 4.57 | 30 above, 57 below, 13 equal |
+| 12 | 24.97 | 0.203 | 2 | 31.47 | 37.84 | 5.32 | 36 above, 54 below, 10 equal |
+| home | 25.00 | 0.000 | 3 | 40.10 | 42.51 | 6.15 | 33 above, 44 below, 23 equal |
+
+| question | sign test, paired by ball, a tie counted against the claim | word |
+|---|---|---|
+| Q1 | BRAIN against SCRIPTED on seconds, new tables: 366 above, 480 below, 354 equal, p 1.0 | `ON NEW TABLES THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME` |
+| Q2 | BRAIN against NONE on seconds, new tables: 1,062 above, 55 below, 83 equal, p 4.5e-177 | `ON NEW TABLES THE BRAIN KEEPS THE BALL ALIVE LONGER THAN NOT FLIPPING` |
+
+Two tests at alpha 0.01 each, no correction across them. Described: on points, BRAIN against SCRIPTED on the new tables 719
+above, 342 below, 139 equal; at home (round 4's table, balls 961201 to 961300) on seconds 33 above, 44 below, 23 equal.
+
+**Against the expectations:** Q1 SHORTER (55): **did not come**; Q1 CANNOT (40): **came**; Q1 LONGER (5): **did not come**.
+Q2 LONGER (97): **came**; Q2 CANNOT (2) and SHORTER (1): **did not come**.
+
+**What it says.** The brain trained on round 4's table still plays every variant: it keeps the ball alive far longer than not
+flipping (1,062 balls to 55). Against the script, which is told each table's flippers, the registered test cannot tell them
+apart. **Said plainly, that CANNOT is the tie rule's, not a match:** 354 of the 1,200 balls are ties (276 of them balls both
+players kept alive the full 60 s), and the registered test counts every tie against the claim. On the 846 balls where they
+differ the brain loses 366 to 480. Read with ties dropped, which is not the registered test, that is p 1.0e-4, and the word
+would be SHORTER. The means say the same: 35.9 s a ball against 39.2, and 434 balls alive at 60 s against 532.
+
+**Read after seeing the scores, and not tested:**
+* At home on these balls the brain is near the script, as in round 5 (33 to 44, p 0.25 with ties dropped). On the variants the
+  gap widens where the slope is steeper: tables 8 to 11 (slope 27.3 to 31.2) split 117 to 189 against the brain, and table 11,
+  the steepest, 30 to 57. Tables 1, 3, 5 and 7 (slope 23.7 to 26.6) split 103 to 95.
+* The flipper gap shows no clear pattern of its own here (table 6, the widest, 43 to 56; table 7, the narrowest, 12 to 17).
+* The brain still scores far more points than the script on the new tables (1,541 a ball to 1,035; 719 balls to 342), as at home.
+* On 55 balls not flipping kept the ball alive longer than the brain did.
+So the brain does try, and does play, any of these tables; it plays them somewhat worse than a rule told where the flippers are,
+most on the steeper ones. Of variants of one simulated table with one brain; nothing here is of Visual Pinball X.

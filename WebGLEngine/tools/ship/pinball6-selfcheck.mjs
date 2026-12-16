@@ -13,6 +13,9 @@
 //   play from its first observation added; 1] | X9 the sign test counts a tie as above [5] | X10 the sign test one-sided [5] | X11 Q1 against NONE [4] | X12 the home balls
 //   weighed in Q1 [5] | X13 alpha 0.05 [2] | X14 the table hash not checked on a play [2] | X15 the balls of table k shifted by one [3] | X16 round 5's sha unchecked in the
 //   command [1] | X17 an expectation moved [1] | X18 the gate reads the round's file before the marker [1]. All 18 red, three after added checks.
+//   THE VERDICT (section 6, after the read): V1 the results file's sha changed [1] | V2 a pinned reading line changed [1] | V3 Q1's word taken as SHORTER [1] | V4 Q2's counts said
+//   wrongly [1] | V5 the replay on table 10 for table 11 [1] | V6 the tie rule's caveat dropped from the note [1] | V7 the ties-dropped p said wrongly in the note [1] | V8 an
+//   expectation said wrongly [1] | V9 the row left TAKEN [1] | V10 a round run after the marker [1] | V11 the steep-table split said wrongly in the note [1]. All 11 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -157,5 +160,53 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL6_WIP.md section 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 32b648018 before it was read, and is read here from the file; 300 balls played again, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, BRAIN5);
+    ok("!! the results file is the one the run wrote: 40 records, sha256 07016f5db169e46d...", lines.length === 40 && createHash("sha256").update(bytes).digest("hex") === "07016f5db169e46da1eb4493039e1f1b71ad48a700a1435805fb9817cdd3dc0d");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: round 5's committed TIME champion (brain 1); the twelve tables the rule draws and round 4's; every ball once for every player on its own table at 0.5",
+        "player     mean s  median s  mean pts  median pts  alive at 60 s   (the twelve new tables, 1200 balls)",
+        "BRAIN       35.87     37.08      1541        1200            434",
+        "SCRIPTED    39.19     49.71      1035         800            532",
+        "NONE         5.14      5.25       100           0              0",
+        "table  slope  gap     bumpers  BRAIN s  SCRIPTED s  NONE s   BRAIN against SCRIPTED on seconds",
+        "    1  26.56  -0.333        3    54.02       54.60    5.30   19 above, 21 below, 60 equal",
+        "    2  23.43   0.292        4    30.46       31.55    7.38   44 above, 47 below, 9 equal",
+        "    3  23.70  -0.135        4    44.43       45.91    5.65   29 above, 26 below, 45 equal",
+        "    4  26.63  -0.139        2    40.37       45.66    4.51   23 above, 39 below, 38 equal",
+        "    5  23.78  -0.059        2    43.74       40.56    5.76   43 above, 31 below, 26 equal",
+        "    6  23.65   0.399        2    28.68       30.33    6.45   43 above, 56 below, 1 equal",
+        "    7  26.13  -0.355        5    54.97       55.63    6.88   12 above, 17 below, 71 equal",
+        "    8  27.31   0.003        2    28.07       33.65    3.42   35 above, 46 below, 19 equal",
+        "    9  28.76   0.328        3    16.89       20.73    2.95   25 above, 36 below, 39 equal",
+        "   10  27.45   0.006        3    27.61       36.18    3.51   27 above, 50 below, 23 equal",
+        "   11  31.23   0.111        2    29.77       37.60    4.57   30 above, 57 below, 13 equal",
+        "   12  24.97   0.203        2    31.47       37.84    5.32   36 above, 54 below, 10 equal",
+        " home  25.00   0.000        3    40.10       42.51    6.15   33 above, 44 below, 23 equal",
+        "Q1 (seconds of play, BRAIN against SCRIPTED, the same ball, the twelve new tables): 366 above, 480 below, 354 equal; exact two-sided p 1.000e+0",
+        "  ON NEW TABLES THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME",
+        "Q2 (seconds of play, BRAIN against NONE, the same ball, the twelve new tables): 1062 above, 55 below, 83 equal; exact two-sided p 4.493e-177",
+        "  ON NEW TABLES THE BRAIN KEEPS THE BALL ALIVE LONGER THAN NOT FLIPPING",
+        "  (two tests at alpha 0.01 each, no correction across them)",
+        "described: on points, BRAIN against SCRIPTED on the new tables 719 above, 342 below, 139 equal; at home (round 4's table, balls 961201 to 961300) on seconds 33 above, 44 below, 23 equal"]), J(C.readingLines(R).slice(19, 22)));
+    ok("!! *** Q1 ON NEW TABLES THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME (366 to 480, 354 equal) ***", R.tests.Q1.word === C.WORDS.Q1[2] && R.tests.Q1.above === 366 && R.tests.Q1.below === 480 && R.tests.Q1.ties === 354);
+    ok("!! *** Q2 ON NEW TABLES THE BRAIN KEEPS THE BALL ALIVE LONGER THAN NOT FLIPPING (1062 to 55, 83 equal) ***", R.tests.Q2.word === C.WORDS.Q2[0] && R.tests.Q2.above === 1062 && R.tests.Q2.below === 55 && R.tests.Q2.ties === 83);
+    const dropped = C.signTest([...Array(366).fill(1), ...Array(480).fill(-1)], 0).p;
+    ok("!! the note's ties-dropped reading is the arithmetic: 366 to 480 alone is p 1.0e-4", dropped < 1.05e-4 && dropped > 0.95e-4, dropped.toExponential(3));
+    const rec = (k, p) => lines.find((r) => r.kind === "play" && r.k === k && r.player === p).balls, diff = [];
+    for (const [k, p] of [[11, "BRAIN"], [11, "SCRIPTED"], [1, "BRAIN"]]) { const again = C.playTable(k, p, BRAIN5); if (J(again) !== J(rec(k, p))) diff.push([k, p]); }
+    ok("!! PLAYED AGAIN AFTER THE READING (chosen before it: the steepest table both ways and table 1's brain): table 11's BRAIN and SCRIPTED and table 1's BRAIN give their records to the bit", diff.length === 0, J(diff));
+    const note = src("brain/PINBALL6_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, the sign-test finding, the tie rule said plainly, the after-seeing part, every expectation against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.tests.Q1.word}\``) && res.includes(`\`${R.tests.Q2.word}\``) && /32b648018/.test(res) && /in one run of 1\.6 minutes/.test(res) && /overflows from n of about 1,021 up/.test(res) &&
+        /\*\*Said plainly, that CANNOT is the tie rule's, not a match:\*\*/.test(res) && /p 1\.0e-4, and the word would be SHORTER/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) &&
+        /Q1 SHORTER \(55\): \*\*did not come\*\*/.test(res) && /Q1 CANNOT \(40\): \*\*came\*\*/.test(res) && /Q1 LONGER \(5\): \*\*did not come\*\*/.test(res) && /Q2 LONGER \(97\): \*\*came\*\*/.test(res) && /Q2 CANNOT \(2\) and SHORTER \(1\): \*\*did not come\*\*/.test(res) &&
+        /split 117 to 189 against the brain/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 6 is DONE, names section 8, both words and the tie rule", /ROUND 6 DONE -- read 2026-12-16 \(brain\/PINBALL6_WIP\.md section 8, results 32b648018\): ON NEW TABLES THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME .*with ties dropped p 1\.0e-4.* and ON NEW TABLES THE BRAIN KEEPS THE BALL ALIVE LONGER THAN NOT FLIPPING/.test(row) && !/ROUND 6 TAKEN/.test(row));
+    const post = src("tools/ship/pinball6-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate runs no round and starts no process: it plays three tables' balls again", !/runRound\(/.test(post) && (post.match(/C\.playTable\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\npinball6-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
