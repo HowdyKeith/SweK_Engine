@@ -5752,3 +5752,34 @@ Against the original `nedoNet.forward` (71.9 ms at 21 x 21 in H127) that is abou
 **Switch-over done (the registration's clause).** `nedoNetSimd.makeBestForward` returns the SIMD network where the engine validates WebAssembly SIMD and nedoNetFast otherwise; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoArm`) use it. The outputs are bit-identical, so every digest and result in H102-H128 stands: the proposer (with its bit-for-bit row against H124), lab-scene, fold, H98, H118 and H126-H129 gates all pass with it. The proposer's per-iteration cost constant moves from 35 to 18 ms (the score ranks by iteration count either way).
 
 **Gate:** `tools/ship/headToHead129-selfcheck.mjs`, 7 rows; 8 sabotages, 7 caught by name, the eighth (swapping an addition's operands) harmless.
+
+## Round H130, REGISTERED (2026-12-16, before anything is built or run; Keith asked for it after the exact-gradient switch): WHAT DOES THE LAB'S CLOTH PROPOSER ACTUALLY OFFER OVER 300 STEPS?
+### 1. Why
+Since 525beb450 the lab's cloth proposer feeds NeDO the exact gradient and judges every sheet on the full energy. Its "DRAPE: 10" rests on H128's run of the same arm through H128's own command, and its HANG and TWIST answers on H104 (NeDO's own gradient, which is the exact one where nothing touches). Nothing has driven the proposers themselves, through the registry the route uses, at the lab's 300 steps.
+### 2. The run
+For each sheet (HANG, DRAPE, TWIST): `knobRegistry.registerSlow()`, `await ready()`, then `runProposer("nedo-cloth-<sheet>")` with no options -- the same call `/roundhouse/lab-scene-run?scene=cloth&sheet=<sheet>` makes, at LAB_STEPS = 300, the module's reference (h101) and the sheet's yardstick (full). Recorded: the answer (`accepted`, `greedyVerdict`, the search's trail of probed counts and their verdicts with median, largest and the reference's converged count).
+### 3. The verdict
+`THE LAB OFFERS: HANG a / DRAPE b / TWIST c` -- each the iteration count the proposer accepts (NONE if it accepts none).
+### 4. Checks (any failure: NOT WEIGHED)
+1. Every probed verdict ran all 300 steps, finite, pins on target.
+2. The reference converged on at least 99.5% of each probed run's steps (H101's bar).
+3. DRAPE at 10, if probed: median and largest equal H128's exact-10 (4.53e-4, 0.0119) to 3 significant figures; HANG and TWIST at any probed count equal H104's reading at that count to 3 significant figures (no contact there, so the exact gradient is NeDO's own).
+4. The search's trail is consistent: no accepted count is above a refused one it reports as the boundary.
+### 5. Predictions
+- HANG 10 (85%). DRAPE 10 (80%). TWIST 20 (85%).
+- Check 3 holds wherever it applies (80%).
+- The whole run takes under 2 hours on this box (60%).
+
+## Round H131, REGISTERED (2026-12-16, before anything is built or run; Keith asked for "the GPU exact gradient"): THE RESIDENT WGSL STEP WITH THE EXACT FRICTION GRADIENT
+### 1. Why
+The lab's WebGPU path (`nedoSolver.stepAsync`) forms the energy gradient in JavaScript, so it already takes `LAB_GRADIENT = "exact"`. H125's resident step (`physics/learned/nedoResident.mjs`, the whole step on the GPU) forms it in WGSL, and only NeDO's version: friction's load held fixed. A lab moved onto the resident path would silently go back to NeDO's friction. This round adds the load's derivative to the WGSL gradient behind a switch (`bind(model, graph, { gradient: "exact" })`, default "nedo") and checks it against the float64 one.
+### 2. The change
+In `k_grad`, when the switch is on and a vertex is in body contact: add `s * n` with `s = -mu * unit * 2 * kc * pen / r`, `unit` friction's work per unit load (`dist * ratio * (1 - ratio / 3)` below eps, `dist - eps / 3` above) -- the float64 port's term, line for line. The switch rides in the step uniform's spare slot; the "nedo" kernel's arithmetic is untouched.
+### 3. Checks (on this box's adapter, SwiftShader; correctness only, no timing; any failure: NOT WEIGHED)
+1. **Exact gradient:** the WGSL exact gradient within H125's GRAD_TOL (1e-5 of the largest component) of `evaluate(..., { gradient: "exact" })` on DRAPE's step-20 contact state and on HANG and TWIST perturbed.
+2. **Nothing else moved:** with the switch off, the WGSL gradient on all three cases is bit-identical to the unswitched kernel's (H125's), and on HANG and TWIST (no contact) the exact gradient is bit-identical to the "nedo" one.
+3. **It matters where it should:** on the DRAPE contact case the exact and "nedo" WGSL gradients differ by more than 100 x GRAD_TOL (relative), so check 1 is not passing on a term too small to see.
+4. **Steps:** 3 resident steps from DRAPE's step-20 state at 20 iterations with the exact gradient stay within H125's STEP_TOL (1e-6 m) of `nedoSolver.step` with gradient "exact"; finite; pins on target.
+### 4. Predictions
+- All four checks pass (70%). Check 3's difference is above 1e-3 relative (75%).
+- Check 4's largest difference is under 1e-7 m (55%).
