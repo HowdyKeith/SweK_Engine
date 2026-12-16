@@ -1,0 +1,52 @@
+{
+ "round": "H132",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "grad": [
+  {
+   "case": "DRAPE step 20",
+   "contacts": 17,
+   "rel": 0.0000021929954967688804,
+   "offIsPlain": true,
+   "exactIsNedo": false,
+   "exactVsNedo": 0.12135453266641773
+  },
+  {
+   "case": "HANG perturbed",
+   "contacts": 0,
+   "rel": 2.540302453667127e-7,
+   "offIsPlain": true,
+   "exactIsNedo": true,
+   "exactVsNedo": 0
+  },
+  {
+   "case": "TWIST perturbed",
+   "contacts": 0,
+   "rel": 2.5402634842145505e-7,
+   "offIsPlain": true,
+   "exactIsNedo": true,
+   "exactVsNedo": 0
+  }
+ ],
+ "steps": {
+  "steps": 3,
+  "iterations": 20,
+  "maxDiff": [
+   1.907613531026975e-8,
+   8.385114725860399e-7,
+   9.212619310194903e-7
+  ],
+  "finite": true,
+  "pins": true,
+  "contacts": 17
+ },
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "weighed": true,
+  "c5": true
+ },
+ "seconds": 11.636
+}

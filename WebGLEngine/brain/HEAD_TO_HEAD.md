@@ -5853,3 +5853,15 @@ H131's library (`tools/ship/headToHead131.mjs`), checks and bounds, unchanged: t
 - All five checks pass (65%).
 - Check 4's largest step difference is under 1e-7 m (55%).
 - Check 1's contact reading is within a factor of 2 of H125's DRAPE step-20 reading on the same card (2.23e-6) (70%).
+
+## Round H132, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h132`, 54 s) -- weighed: THE EXACT-GRADIENT RESIDENT STEP HOLDS ON REAL HARDWARE
+Raw results: `brain/rig-results/head-to-head132.json`. All five checks pass.
+| Check | GTX 1080 (this round) | SwiftShader (H131) | |
+|---|---|---|---|
+| 1 exact gradient vs float64 (bound 1e-5) | DRAPE step 20: 2.19e-6; HANG, TWIST: 2.54e-7 | 2.03e-6; 2.09e-7 | pass |
+| 2 switch off == H125's kernel; exact == nedo without contact (bitwise) | yes, all three | yes | pass |
+| 3 exact vs nedo in contact (more than 1e-3) | 1.21e-1 | 1.21e-1 | pass |
+| 4 three steps from DRAPE 20 vs float64 exact (bound 1e-6 m) | 1.91e-8, 8.39e-7, **9.21e-7** m | 2.19e-8, 4.41e-7, 1.21e-6 m | pass |
+| 5 hardware adapter | nvidia / pascal / D3D12 | | pass |
+**What it means.** On the card the lab would run on, the exact-gradient resident step matches the float64 step within H125's bound for three steps in contact, so a lab on the resident path can keep the exact gradient. The margin is thin (9.2e-7 against 1e-6), and H131's diagnostic showed the same float32 drift with NeDO's own gradient: in contact, GPU and CPU steps part by about 1e-6 m within a few steps whichever gradient is used. This re-asked H131's question on a different device with H131's numbers known; H131 stays NOT WEIGHED.
+**Predictions:** all five pass (65%) **hit**; check 4 under 1e-7 m (55%) **missed** (9.21e-7); check 1's contact reading within 2x of H125's 2.23e-6 (70%) **hit** (2.19e-6).
