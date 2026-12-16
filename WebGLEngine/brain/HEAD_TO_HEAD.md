@@ -5927,3 +5927,16 @@ Here, on SwiftShader (an agreement round, not a timing one). DRAPE with contact 
 - Check 1's worst over both scenes is under 2e-6 m (60%).
 - R-free's crossings in DAT's reach: zero on both scenes (75%).
 - DRAPE averages fewer than 2 halts per step (70%).
+
+## Round H135, RESULT (2026-12-16, run here on SwiftShader, 2,120 s): **DOES NOT HOLD** (DRAPE checks 1 and 3); FOLD passes all three
+| Scene | 1: paired, worst (bound 5e-6 m) | 2: pair sets | 3: R-free crossings in DAT's reach | halts / readbacks per step |
+|---|---|---|---|---|
+| DRAPE (10 it.) | **9.17e-5 m at step 59** | equal on all 150 (up to 1,050 pairs) | **52** (306 in all), finite, pins held | 0.64 / 1.64 |
+| FOLD (5 it.) | 8.97e-8 m | equal on all 150 (no pairs form) | 0, finite, pins held | 0.38 / 1.38 |
+The verdict stands as registered: the lab does not move DRAPE-with-contact or FOLD to the resident step on this round. Time per step, not graded: DRAPE W 3,037 ms against R 2,990 ms, FOLD 1,450 against 1,410 (SwiftShader runs WGSL on the CPU).
+**What the two misses are (diagnosis after the run, not a re-grade):**
+- **Check 1 is DAT's float32 against float64, not the resident step.** Step 59 is where the first pairs (31) come inside the 2 mm contact radius. From W's own state at step 59: W with DAT on the CPU (float64, as registered) and W with H109's GPU DAT (float32, the lab's own setting when a device is present) land 9.17e-5 m apart, at the same vertex (410) where R differs; R and the GPU-DAT W agree to 5.8e-7 m. On every other DRAPE step the paired difference stayed under about 1e-7 m (2.4e-8 at step 50, 7.9e-8 at 75).
+- **Check 3 asked for something no NeDO path meets on DRAPE.** The per-iteration path on its own DRAPE trajectory, measured the same way after the run: 61 crossings in DAT's reach with float64 DAT (first at step 58, on 49 steps) and 41 with float32 GPU DAT (33 steps); R-free had 52. H107 and H113 measured NeDO's DAT only on FOLD, where none of the three paths crosses; DRAPE's sheet folding over the sphere is new ground, and the registration's "no crossing" was an expectation, not a measurement.
+**Predictions:** HOLDS (65%): missed. Check 1's worst under 2e-6 m (60%): missed (9.17e-5). Zero crossings in reach on both scenes (75%): missed (DRAPE 52). DRAPE under 2 halts per step (70%): hit (0.64).
+**What is built and kept** (the code stays; the lab does not use it): the pair gradient in WGSL (`physics/learned/clothPairsWgsl.mjs`, gate `clothPairsWgsl-selfcheck`, 7 sabotages), the resident step's self-contact (`physics/learned/nedoResidentContact.mjs` and the halt-and-resume in `nedoResident.mjs`; with no pairs, or self-contact off, the step is bit-identical to before: H135 gate row 3, and the H125, H131 and lab-resident gates pass unchanged), H135's library, command and gate (9 sabotages, 2 logged as not reachable or not observable).
+**What would settle it:** a new round, registered before it runs, with W as the lab's own per-iteration path (GPU DAT) and check 3 read against W's own crossings on the same scene rather than zero. It would be a re-grade of a scene whose numbers are now known, and would have to say so.

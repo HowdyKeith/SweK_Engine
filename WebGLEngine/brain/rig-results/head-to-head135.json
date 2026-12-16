@@ -1,0 +1,82 @@
+{
+ "round": "H135",
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "smoke": false,
+ "steps": 150,
+ "scenes": {
+  "DRAPE": {
+   "steps": 150,
+   "worstDiff": 0.00009174673177031467,
+   "worstStep": 59,
+   "pairMismatches": [],
+   "maxPairs": 1050,
+   "haltsPerStep": 0.64,
+   "readbacksPerStep": 1.64,
+   "msW": 3036.88,
+   "msR": 2989.8933333333334,
+   "freeSteps": 150,
+   "nonFinite": [],
+   "pinMisses": [],
+   "crossingsInScope": 52,
+   "crossingsAll": 306,
+   "freeMaxPairs": 1381
+  },
+  "FOLD": {
+   "steps": 150,
+   "worstDiff": 8.965461028610788e-8,
+   "worstStep": 144,
+   "pairMismatches": [],
+   "maxPairs": 0,
+   "haltsPerStep": 0.38,
+   "readbacksPerStep": 1.38,
+   "msW": 1450.2733333333333,
+   "msR": 1409.9333333333334,
+   "freeSteps": 150,
+   "nonFinite": [],
+   "pinMisses": [],
+   "crossingsInScope": 0,
+   "crossingsAll": 0,
+   "freeMaxPairs": 0
+  }
+ },
+ "checks": [
+  {
+   "scene": "DRAPE",
+   "id": 1,
+   "pass": false,
+   "what": "paired: worst 9.17e-5 m at step 59 (bound 0.000005) over 150 steps"
+  },
+  {
+   "scene": "DRAPE",
+   "id": 2,
+   "pass": true,
+   "what": "paired: pair sets differ on 0 step(s); up to 1050 pairs"
+  },
+  {
+   "scene": "DRAPE",
+   "id": 3,
+   "pass": false,
+   "what": "free: 0 non-finite, 0 pin misses, 52 crossings in DAT's reach (306 in all) over 150 steps"
+  },
+  {
+   "scene": "FOLD",
+   "id": 1,
+   "pass": true,
+   "what": "paired: worst 8.97e-8 m at step 144 (bound 0.000005) over 150 steps"
+  },
+  {
+   "scene": "FOLD",
+   "id": 2,
+   "pass": true,
+   "what": "paired: pair sets differ on 0 step(s); up to 0 pairs"
+  },
+  {
+   "scene": "FOLD",
+   "id": 3,
+   "pass": true,
+   "what": "free: 0 non-finite, 0 pin misses, 0 crossings in DAT's reach (0 in all) over 150 steps"
+  }
+ ],
+ "verdict": "DOES NOT HOLD (DRAPE check 1, DRAPE check 3)",
+ "seconds": 2120.236
+}

@@ -30,8 +30,11 @@ import { WIDTH, layout, packTopology, uniformsFor } from "./nedoWgsl.mjs";
 import { PHASES, nedoKernelWide, elementsOf, gridOf } from "./nedoWgslWide.mjs";
 import { stretchingCoefficients, NEDO_PHYSICS } from "../xpbd/incrementalPotential.mjs";
 import { NEDO_SOLVER, datRadius, maxLogScale } from "./nedoSolver.mjs";
+import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from "./nedoResidentContact.mjs";
+import { pairConstants } from "./clothPairsWgsl.mjs";
 
 export const SWG = 64;
+export const ARG_SLOTS = 32;   // distinct dispatch sizes one step can use (about 12)
 
 // The step kernels' WGSL. Offsets into every buffer are functions of n, F and H read from the uniform.
 export const STEP_WGSL = `
@@ -46,6 +49,10 @@ struct SU { n: u32, F: u32, H: u32, planes: u32,
 @group(0) @binding(5) var<storage, read> net: array<f32>;
 @group(0) @binding(6) var<storage, read_write> fl: array<atomic<u32>>;
 @group(0) @binding(7) var<storage, read_write> fg: array<f32>;
+// The step's dispatch sizes (x, y, z per slot, read by dispatchWorkgroupsIndirect): a halt zeroes them all, so nothing after it runs.
+// Bound only to k_pfinish and k_clear (group 1), which are dispatched directly: a buffer bound writable cannot also be a dispatch's
+// indirect argument in the same dispatch.
+@group(1) @binding(0) var<storage, read_write> ia: array<u32>;
 
 // st: d | dNew | refD | inertial d | target d
 fn oD() -> u32 { return 0u; }
@@ -88,7 +95,11 @@ fn pinnedV(v: u32) -> bool { return tp[tPN() + v] != 0u; }
 fn rel(i: u32, j: u32) -> vec3<f32> { return (g3(gXH(), j) - g3(gXH(), i)) + ((g3(gXL(), j) - g3(gXL(), i)) + (s3(oD(), j) - s3(oD(), i))); }
 
 @compute @workgroup_size(1)
-fn k_reset() { atomicStore(&fl[0], 0u); atomicStore(&fl[1], 0u); }
+fn k_reset() { atomicStore(&fl[0], 0u); atomicStore(&fl[1], 0u); atomicStore(&fl[2], 0u); atomicStore(&fl[3], 0u); }
+// fl: refresh asked | prepare done | phases finished | halted (self-contact: the snapshot refreshed, the host re-detects
+// its pairs and resumes) | DAT's fraction per vertex, as float bits (1 without pairs)
+fn halted() -> bool { return atomicLoad(&fl[3]) != 0u; }
+fn halt() { atomicStore(&fl[3], 1u); for (var i = 0u; i < ${3 * ARG_SLOTS}u; i++) { ia[i] = 0u; } }
 
 // The snapshot moves with the step's start (refD -= last step's d), d starts at 0, and the targets are formed.
 @compute @workgroup_size(${SWG})
@@ -102,12 +113,14 @@ fn k_init(@builtin(global_invocation_id) gid: vec3<u32>) {
     tgt.y = inr.y - dy;
     if (pinnedV(v)) { inr = g3(gPD(), v); tgt = inr; }
     put3(oIN(), v, inr); put3(oTG(), v, tgt);
+    atomicStore(&fl[4u + v], 0x3f800000u);
 }
 
-// DAT's _apply_truncation (nedoSolver.datProject) with every fraction 1; raises fl[0] where the snapshot must refresh.
+// DAT's _apply_truncation (nedoSolver.datProject) with the vertex's fraction (fl[4 + v]: 1 without pairs, so the move is
+// exactly prop - cur); raises fl[0] where the snapshot must refresh.
 fn project(v: u32, prop: vec3<f32>, cur: vec3<f32>) -> vec3<f32> {
     let rf = s3(oRF(), v);
-    let dd = prop - cur; let o = cur - rf;
+    let dd = (prop - cur) * bitcast<f32>(atomicLoad(&fl[4u + v])); let o = cur - rf;
     let a = dot(dd, dd); let b = 2.0 * dot(o, dd); let c = dot(o, o) - S.radius * S.radius;
     var budget = 1.0;
     if (length(o + dd) > S.radius && a > 0.0) {
@@ -122,13 +135,13 @@ fn project(v: u32, prop: vec3<f32>, cur: vec3<f32>) -> vec3<f32> {
 
 @compute @workgroup_size(${SWG})
 fn k_prep(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let v = gid.x; if (v >= S.n) { return; }
+    let v = gid.x; if (v >= S.n || halted()) { return; }
     put3(oDN(), v, project(v, s3(oTG(), v), s3(oD(), v)));
 }
 // The prepare round's candidate is taken, and the snapshot refreshed, until a round asks for no refresh (fl[1] done).
 @compute @workgroup_size(${SWG})
 fn k_pcommit(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let v = gid.x; if (v >= S.n) { return; }
+    let v = gid.x; if (v >= S.n || halted()) { return; }
     if (atomicLoad(&fl[1]) != 0u) { return; }
     let dn = s3(oDN(), v);
     put3(oD(), v, dn);
@@ -136,8 +149,12 @@ fn k_pcommit(@builtin(global_invocation_id) gid: vec3<u32>) {
 }
 @compute @workgroup_size(1)
 fn k_pfinish() {
+    if (halted()) { return; }
+    let committed = atomicLoad(&fl[1]) == 0u && atomicLoad(&fl[0]) != 0u;   // this round refreshed the snapshot
     if (atomicLoad(&fl[1]) == 0u && atomicLoad(&fl[0]) == 0u) { atomicStore(&fl[1], 1u); }
     atomicStore(&fl[0], 0u);
+    atomicAdd(&fl[2], 1u);
+    if (committed && S.p1 != 0.0) { halt(); }
 }
 
 // Stretching, one face: its three vertices' terms into fg[9f..9f+8].
@@ -253,7 +270,7 @@ fn k_grad(@builtin(global_invocation_id) gid: vec3<u32>) {
 // candidate + update, pins placed, projected.
 @compute @workgroup_size(${SWG})
 fn k_upd(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let v = gid.x; if (v >= S.n) { return; }
+    let v = gid.x; if (v >= S.n || halted()) { return; }
     let d = s3(oD(), v);
     var prop = d + vec3<f32>(net[3u * v], net[3u * v + 1u], net[3u * v + 2u]);
     if (pinnedV(v)) { prop = g3(gPD(), v); }
@@ -262,7 +279,7 @@ fn k_upd(@builtin(global_invocation_id) gid: vec3<u32>) {
 // The history (last gradient with pinned rows zero, the move, the capped log scale), the candidate, the snapshot.
 @compute @workgroup_size(${SWG})
 fn k_commit(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let v = gid.x; if (v >= S.n) { return; }
+    let v = gid.x; if (v >= S.n || halted()) { return; }
     let n = S.n; let dn = s3(oDN(), v); let d = s3(oD(), v);
     let mv = dn - d;
     let p = pinnedV(v);
@@ -275,7 +292,13 @@ fn k_commit(@builtin(global_invocation_id) gid: vec3<u32>) {
     if (v == 0u) { for (var q = 0u; q < 3u; q++) { inp[9u * n + q] = min(net[3u * n + q], S.capLog); } }
 }
 @compute @workgroup_size(1)
-fn k_clear() { atomicStore(&fl[0], 0u); }
+fn k_clear() {
+    if (halted()) { return; }
+    let refreshed = atomicLoad(&fl[0]) != 0u;
+    atomicStore(&fl[0], 0u);
+    atomicAdd(&fl[2], 1u);
+    if (refreshed && S.p1 != 0.0) { halt(); }
+}
 `;
 
 const STEP_ENTRIES = ["k_reset", "k_init", "k_prep", "k_pcommit", "k_pfinish", "k_face", "k_hinge", "k_grad", "k_upd", "k_commit", "k_clear"];
@@ -353,9 +376,21 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
     const entry = (b, type) => ({ binding: b, visibility: ShaderStage.COMPUTE, buffer: L(type) });
     const netBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage")] });
     const stBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "storage"), entry(5, "read-only-storage"), entry(6, "storage"), entry(7, "storage")] });
+    const haltBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage")] });
     const netPipes = phases.map(([e, kind]) => ({ kind, pipe: gpu.createComputePipeline({ layout: gpu.createPipelineLayout({ bindGroupLayouts: [netBgl] }), compute: { module: netModule, entryPoint: e } }) }));
     const stLayout = gpu.createPipelineLayout({ bindGroupLayouts: [stBgl] });
-    const P = Object.fromEntries(STEP_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: stLayout, compute: { module: stModule, entryPoint: e } })]));
+    const haltLayout = gpu.createPipelineLayout({ bindGroupLayouts: [stBgl, haltBgl] }), HALTERS = ["k_pfinish", "k_clear"];
+    const P = Object.fromEntries(STEP_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: HALTERS.includes(e) ? haltLayout : stLayout, compute: { module: stModule, entryPoint: e } })]));
+    // the self-contact kernels (nedoResidentContact.mjs), built on first use: their own layout, the same buffers
+    let C = null;
+    const contactPipes = () => {
+        if (C) return C;
+        const cModule = gpu.createShaderModule({ code: CONTACT_WGSL });
+        const bgl = gpu.createBindGroupLayout({ entries: [entry(0, "uniform"), entry(1, "read-only-storage"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage"),
+                                                          entry(5, "storage"), entry(6, "read-only-storage"), entry(7, "storage"), entry(8, "uniform"), entry(9, "storage")] });
+        const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
+        return (C = { bgl, P: Object.fromEntries(CONTACT_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: lay, compute: { module: cModule, entryPoint: e } })])) });
+    };
     const wbuf = gpu.createBuffer({ size: bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
     gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const size4 = (b) => Math.max(16, Math.ceil(b / 16) * 16);
@@ -369,24 +404,66 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
         const lay = layout(n), topoNet = packTopology(model.pinned, graph);
         const B = {
             st: mk(4 * 15 * n, S | D | R), su: mk(80, BufferUsage.UNIFORM | D), geo: mk(4 * (27 * n + 9 * F + pm.stat.length), S | D),
-            tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * lay.total, S | R), fl: mk(16, S | D),
+            tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * lay.total, S | R), fl: mk(4 * (4 + n), S | D | R),
             fg: mk(4 * (9 * F + 12 * H), S), nu: mk(16, BufferUsage.UNIFORM | D), topo: mk(4 * topoNet.length, S | D),
             read: mk(4 * (15 * n + 9 * n + 4), BufferUsage.COPY_DST | BufferUsage.MAP_READ),
+            args: mk(4 * 3 * ARG_SLOTS, S | D | BufferUsage.INDIRECT),
+        };
+        // self-contact (opts.selfContact: { faces, edges, detect(x) -> pairs }, as nedoSolver takes it): the pairs belong to the
+        // snapshot, detected on the host whenever it refreshes; pair buffers grow to the largest count seen.
+        const sc = opts.selfContact || null;
+        let pairs = null, cap = 0, cBind = null;
+        const contactFor = (list) => {
+            const pk = packContact(list, sc.faces, sc.edges, n);
+            if (pk.count > cap || !cBind) {
+                if (B.pr) { B.pr.destroy(); B.pg.destroy(); }
+                cap = Math.max(1024, 2 * pk.count);
+                B.pr = mk(4 * (5 * cap + n + 1 + 4 * cap), S | D); B.pg = mk(4 * 12 * cap, S);
+                if (!B.cu) B.cu = mk(32, BufferUsage.UNIFORM | D);
+                const CP = contactPipes();
+                cBind = gpu.createBindGroup({ layout: CP.bgl, entries: [B.su, B.st, B.geo, B.tp, B.scr, B.fl, B.pr, B.pg, B.cu, B.inp].map((buffer, binding) => ({ binding, resource: { buffer } })) });
+            }
+            if (pk.count) gpu.queue.writeBuffer(B.pr, 0, pk.data);
+            return pk.count;
         };
         gpu.queue.writeBuffer(B.geo, 4 * (27 * n + 9 * F), pm.stat);
         gpu.queue.writeBuffer(B.tp, 0, pm.tp);
         gpu.queue.writeBuffer(B.nu, 0, uniformsFor(n));
         gpu.queue.writeBuffer(B.topo, 0, topoNet);
         const bg = (layout_, list) => gpu.createBindGroup({ layout: layout_, entries: list.map((buffer, binding) => ({ binding, resource: { buffer } })) });
-        const stBind = bg(stBgl, [B.st, B.su, B.geo, B.tp, B.inp, B.scr, B.fl, B.fg]);
+        const stBind = bg(stBgl, [B.st, B.su, B.geo, B.tp, B.inp, B.scr, B.fl, B.fg]), haltBind = bg(haltBgl, [B.args]);
         const netBind = bg(netBgl, [B.scr, B.nu, wbuf, B.inp, B.topo]);
         const netGrids = netPipes.map((p) => gridOf(elementsOf(p.kind, n)));
         const groups = (e) => Math.max(1, Math.ceil(e / SWG));
         let lastX = null, expected = null, loaded = false;
 
-        const run = (pass, name, count) => { pass.setPipeline(P[name]); pass.setBindGroup(0, stBind); pass.dispatchWorkgroups(count); };
+        const run = (pass, name, count) => { pass.setPipeline(P[name]); pass.setBindGroup(0, stBind); if (HALTERS.includes(name)) pass.setBindGroup(1, haltBind); pass.dispatchWorkgroups(count); };
         const network = (pass) => { pass.setBindGroup(0, netBind); netPipes.forEach((p, i) => { pass.setPipeline(p.pipe); pass.dispatchWorkgroups(netGrids[i][0], netGrids[i][1]); }); };
         const gradient = (pass) => { run(pass, "k_face", groups(F)); run(pass, "k_hinge", groups(H)); run(pass, "k_grad", groups(n)); };
+        // The step's dispatches go through dispatchWorkgroupsIndirect: each distinct size gets a slot in B.args, written before the
+        // submission, and a halt zeroes every slot, so the rest of the step's kernels (the network above all) do no work.
+        const indirect = () => {
+            const at = new Map(), list = [];
+            const slot = (x, y = 1) => { const k = x + "," + y; if (!at.has(k)) { if (list.length >= ARG_SLOTS) throw new Error("nedoResident: more than " + ARG_SLOTS + " dispatch sizes"); at.set(k, list.length / 3); list.push(x, y, 1); } return 12 * at.get(k); };
+            return { slot, write() { gpu.queue.writeBuffer(B.args, 0, Uint32Array.from(list)); } };
+        };
+        const irun = (pass, ix, name, count) => { pass.setPipeline(P[name]); pass.setBindGroup(0, stBind); pass.dispatchWorkgroupsIndirect(B.args, ix.slot(count)); };
+        const crun = (pass, ix, name, count) => { pass.setPipeline(C.P[name]); pass.setBindGroup(0, cBind); pass.dispatchWorkgroupsIndirect(B.args, ix.slot(Math.max(1, Math.ceil(count / CWG)))); };
+        const inetwork = (pass, ix) => { pass.setBindGroup(0, netBind); netPipes.forEach((p, i) => { pass.setPipeline(p.pipe); pass.dispatchWorkgroupsIndirect(B.args, ix.slot(netGrids[i][0], netGrids[i][1])); }); };
+        // One phase of the step: a prepare round (k < rounds) or an iteration. np: the pairs on the device (0: none dispatched).
+        const phase = (pass, ix, k, rounds, np) => {
+            if (k < rounds) {
+                if (np) { crun(pass, ix, "k_frinit", n); crun(pass, ix, "k_datPrep", np); }
+                irun(pass, ix, "k_prep", groups(n)); irun(pass, ix, "k_pcommit", groups(n)); run(pass, "k_pfinish", 1);
+                return;
+            }
+            irun(pass, ix, "k_face", groups(F)); irun(pass, ix, "k_hinge", groups(H)); irun(pass, ix, "k_grad", groups(n));
+            if (np) { crun(pass, ix, "k_pairs", 12 * np); crun(pass, ix, "k_pgather", n); }
+            inetwork(pass, ix);
+            if (np) { crun(pass, ix, "k_frinit", n); crun(pass, ix, "k_datIter", np); }
+            irun(pass, ix, "k_upd", groups(n)); irun(pass, ix, "k_commit", groups(n)); run(pass, "k_clear", 1);
+        };
+        const stats = { submissions: 0, halts: 0, detections: 0 };
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -410,32 +487,54 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
             else for (let q = 0; q < 3; q++) inp0[9 * n + q] = s;
             gpu.queue.writeBuffer(B.inp, 0, inp0);
             lastX = Float64Array.from(X); expected = null; loaded = true;
+            if (sc) { pairs = state.pairs || sc.detect(state.reference || X); if (!state.pairs) stats.detections++; }
         }
 
         return {
-            n, F, H, buffers: B,
+            n, F, H, buffers: B, stats,
             load,
+            get pairs() { return pairs; },
             // One step: state is nedoSolver's ({ positions, velocity, previousVelocity, ... }); ctx as nedoSolver.step's.
             async step(state, ctx, { iterations }) {
                 if (!loaded) load(state);
                 const X = state.positions, v = state.velocity, prev = state.previousVelocity || Float64Array.from(v);
                 if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
-                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
+                const uni = uniformsOf(model, ctx, cfg, grad);
+                if (sc) new Float32Array(uni.buffer)[18] = 1;   // S.p1: halt at every snapshot refresh, so the host re-detects the pairs
+                gpu.queue.writeBuffer(B.su, 0, uni);
                 gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, v, prev, ctx));
-                const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass();
-                run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
-                const rounds = ctx.gravity * ctx.dt * ctx.dt !== 0 ? cfg.prepareRefreshes : 1;
-                for (let r = 0; r < rounds; r++) { run(pass, "k_prep", groups(n)); run(pass, "k_pcommit", groups(n)); run(pass, "k_pfinish", 1); }
-                for (let it = 0; it < iterations; it++) {
-                    gradient(pass); network(pass);
-                    run(pass, "k_upd", groups(n)); run(pass, "k_commit", groups(n)); run(pass, "k_clear", 1);
+                const rounds = ctx.gravity * ctx.dt * ctx.dt !== 0 ? cfg.prepareRefreshes : 1, total = rounds + iterations;
+                let np = sc ? contactFor(pairs) : 0;
+                if (sc) gpu.queue.writeBuffer(B.cu, 0, contactUniforms(np, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
+                let from = 0, d = null;
+                for (;;) {
+                    const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass(), ix = indirect();
+                    if (from === 0) { run(pass, "k_reset", 1); run(pass, "k_init", groups(n)); }
+                    else crun(pass, ix, "k_frinit", n);   // a resumed step: the new pairs' fractions start from 1 (the old ones may have cut)
+                    for (let k = from; k < total; k++) phase(pass, ix, k, rounds, np);
+                    pass.end();
+                    ix.write();
+                    enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
+                    if (sc) { enc.copyBufferToBuffer(B.st, 4 * 6 * n, B.read, 4 * 3 * n, 4 * 3 * n); enc.copyBufferToBuffer(B.fl, 0, B.read, 4 * 6 * n, 16); }
+                    gpu.queue.submit([enc.finish()]); stats.submissions++;
+                    const words = sc ? 6 * n + 4 : 3 * n;
+                    await B.read.mapAsync(MapMode.READ);
+                    const raw = B.read.getMappedRange(0, size4(4 * words)).slice(0);
+                    B.read.unmap();
+                    d = new Float32Array(raw, 0, 3 * n);
+                    if (!sc) break;
+                    const flags = new Uint32Array(raw, 4 * 6 * n, 4);
+                    if (!flags[3]) break;
+                    // halted at a refreshed snapshot: its pairs are detected here (Solver._truncate), as stepBody's refreshTo does
+                    stats.halts++; stats.detections++;
+                    const refD = new Float32Array(raw, 4 * 3 * n, 3 * n);
+                    pairs = sc.detect(Float64Array.from({ length: 3 * n }, (_, i) => X[i] + refD[i]));
+                    if (flags[2] >= total) break;   // the last phase refreshed: the pairs are the next step's
+                    np = contactFor(pairs);
+                    gpu.queue.writeBuffer(B.cu, 0, contactUniforms(np, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
+                    gpu.queue.writeBuffer(B.fl, 0, new Uint32Array([0])); gpu.queue.writeBuffer(B.fl, 12, new Uint32Array([0]));
+                    from = flags[2];
                 }
-                pass.end();
-                enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
-                gpu.queue.submit([enc.finish()]);
-                await B.read.mapAsync(MapMode.READ);
-                const d = new Float32Array(B.read.getMappedRange(0, size4(4 * 3 * n)).slice(0));
-                B.read.unmap();
                 const positions = new Float64Array(3 * n), velocity = new Float64Array(3 * n);
                 for (let i = 0; i < 3 * n; i++) positions[i] = X[i] + d[i];
                 // pins placed exactly (nedoSolver's placePins): X + float32(target - X) can miss the target by an ulp
@@ -444,7 +543,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 state.previousVelocity = state.velocity;
                 state.velocity = velocity;
                 state.positions = positions;
-                state.reference = null; state.history = null; state.resident = true;
+                state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;
                 lastX = Float64Array.from(X); expected = Float64Array.from(positions);
                 return { positions };
             },
@@ -454,6 +553,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 const X = lastX;
                 state.reference = Float64Array.from({ length: 3 * n }, (_, i) => X[i] + out[3 * n + i]);
                 state.history = { lastGradient: Float64Array.from(out.subarray(6 * n, 9 * n)), lastUpdate: Float64Array.from(out.subarray(9 * n, 12 * n)), logScale: Array.from(out.subarray(12 * n, 12 * n + 3), Number) };
+                if (sc) state.pairs = pairs;
                 state.resident = false; loaded = false;
                 return state;
             },
@@ -470,7 +570,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 loaded = false;
                 return Float64Array.from((await readBack([[B.inp, 0, 3 * n]], 3 * n)).subarray(0, 3 * n));
             },
-            destroy() { for (const b of Object.values(B)) b.destroy(); sims.delete(this); },
+            destroy() { for (const b of Object.values(B)) if (b) b.destroy(); sims.delete(this); },
         };
     }
     return { bind, destroy() { wbuf.destroy(); } };
