@@ -121,6 +121,16 @@
    "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter"
   },
   {
+   "round": "133",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the physics lab's own cloth (HANG, TWIST) on the resident step against the per-iteration path it replaced, timed on real hardware",
+   "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
