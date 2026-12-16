@@ -12,5 +12,6 @@
  "shipVersion": "v4949",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4949 ship verdict + afterVerdict on a real GPU (gpuTimerOverlay, splatGpuPage need one)"
+ "note": "v4949 ship verdict + afterVerdict on a real GPU (gpuTimerOverlay, splatGpuPage need one)",
+ "sig": "675de65a79cbb7d629c5098c3dad394a9768c33ca90252691f6061d5d234036a"
 }
