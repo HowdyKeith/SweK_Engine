@@ -5887,3 +5887,6 @@ Cells: HANG and TWIST, each at 5 iterations (the page's default) and at the prop
 - FASTER (70%).
 - R/Q at most 0.8 in all four cells (45%).
 - P - Q at least 10 ms per step on HANG at 5 iterations (60%).
+
+## Round H100 / H114, AMENDMENT (2026-12-16, before either has trained): PREREQUISITE 2 NOW RUNS A TRITON KERNEL
+Prerequisite 2 (the Python) passed on Triton being importable. NeDO's fused network kernels are Triton (`nedo/nn/fused.py`, imported unconditionally by its solver), and Greener's GTX 1080 is compute capability 6.1, which this Triton may not build for; an import says nothing about that. The probe now also reads the card's compute capability and compiles and runs one small Triton kernel using the libdevice module NeDO imports; item 2 holds only if that kernel ran and returned the right values. If it fails, the NOT RUN message says so with the error and the capability. Nothing graded changes: both rounds' checks, predictions and recipe are as registered.

@@ -62,7 +62,7 @@ function fullTree(home) {
     for (let i = 0; i < 56; i++) touch(path.join(home, "datasets", "vto-dataset", "motions_dress_shape01_30hz", `m${i}.npz`));
     touch(path.join(home, "datasets", "hood_data", "nedo_garments", "notes.txt"));
 }
-const GOOD = { gpus: [{ name: "NVIDIA GeForce RTX 4090", mib: 24564 }], python: { torch: "2.9.0+cu128", cuda: true, warp: "1.10.0", triton: "3.5.0" }, head: "5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4" };
+const GOOD = { gpus: [{ name: "NVIDIA GeForce RTX 4090", mib: 24564 }], python: { torch: "2.9.0+cu128", cuda: true, warp: "1.10.0", triton: "3.5.0", cc: "8.9", tritonRuns: true }, head: "5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4" };
 const items = (probe) => X.prereqs(probe), okIds = (its) => its.filter((i) => !i.ok).map((i) => i.id.split(" ")[0]).join();
 
 sec("3. THE FAKE TREE, EACH ITEM MISSING IN TURN");
@@ -99,7 +99,12 @@ sec("4. NOT RUN");
         L[0] === "NOT RUN: 4 of 5 prerequisite(s) missing -- 1, 2, 4, 5" && L.length === 6 && L[3] === "PREREQ ok   3 NEDO: HEAD 5f9e94f" && L[1].startsWith("PREREQ MISSING 1 GPU: nvidia-smi lists no GPU -- an NVIDIA GPU with at least 10240 MiB") && /smpl\.is\.tue\.mpg\.de/.test(L[4]) && /prepare_data\.py --config train\.yaml/.test(L[5]), L.join(" | "));
     const py = (python) => X.prereqs({ ...GOOD, python })[1].what;
     ok("!! the Python line says what it found: versions, CUDA or not, and `missing` for each absent one",
-        py(GOOD.python) === "torch 2.9.0+cu128 (CUDA), warp 1.10.0, triton 3.5.0" && py({ cuda: false, warp: "1" }) === "torch missing (no CUDA), warp 1, triton missing", py({ cuda: false, warp: "1" }));
+        py(GOOD.python) === "torch 2.9.0+cu128 (CUDA), warp 1.10.0, triton 3.5.0; compute capability 8.9; a Triton kernel ran" && py({ cuda: false, warp: "1" }) === "torch missing (no CUDA), warp 1, triton missing", py({ cuda: false, warp: "1" }));
+    // 2026-12-16: Triton installed but unable to run a kernel on the card (or never tried) fails item 2, says why, and names the card's capability
+    { const p1080 = { ...GOOD.python, cc: "6.1", tritonRuns: false, tritonError: "RuntimeError: sm_61 unsupported" }, it = X.prereqs({ ...GOOD, python: p1080 })[1];
+      const untried = X.prereqs({ ...GOOD, python: { ...GOOD.python, tritonRuns: undefined } })[1];
+      ok("!! item 2 needs a Triton kernel that RAN on the card: a failed one fails it with the reason, the card's compute capability and a fix that says NeDO cannot train here as written; an untried one fails it too",
+         !it.ok && /compute capability 6\.1; a Triton kernel FAILED: RuntimeError: sm_61 unsupported/.test(it.what) && /cannot run here as written/.test(it.fix) && !untried.ok && X.prereqs(GOOD)[1].ok, it.what); }
     ok("!! and none when everything is there", X.notRunLines(items({ ...GOOD, datasets: Object.fromEntries(X.DATASETS.map((d) => [d, true])), caches: { ...X.CACHES } })) === null);
     const R = X.report({ prereqs: its, notRun: true });
     ok("!! a NOT RUN run's report is the NOT RUN message and nothing else (no verdict, no NOT WEIGHED); no prerequisite list at all is NOT RUN too",
