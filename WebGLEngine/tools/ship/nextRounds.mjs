@@ -3829,7 +3829,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-escape-two-or-long",
-        blocker: "TAKEN 2026-12-16 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_TWO_OR_LONG_WIP.md (escape round 30: one W90 training of 300 iterations against round 29's best of two, paired by draw on draws 1701-1892)",
+        blocker: "OPEN -- TAKEN 2026-12-16 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_TWO_OR_LONG_WIP.md (escape round 30: one W90 training of 300 iterations against round 29's best of two, paired by draw on draws 1701-1892)",
         what: "From round 29 (brain/FLY_ESCAPE_W90_RESCUE_WIP.md section 7): training W90 twice and keeping the better by its own return took the failures from 28 of 192 to 4, at twice the cost. Is it the second try that rescues, or only the doubled training?",
         how: "Register first: LONG, one W90 training of 300 iterations on each of round 29's draws (the trainer's walk does not depend on its length, so LONG carries on W90's walk), against round 29's TWO from its committed records; failing paired by draw (McNemar's exact test) and the score paired by draw (sign test).",
         why: "If carrying on rescues as well, a stuck wide-field training needs no restart; if starting again rescues more, the second draw is what helps, not the budget.",

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 520,
+ "count": 521,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2380,6 +2380,13 @@
    "f": "physics-verified.html",
    "t": "Verified",
    "d": "Every number in these tables is being computed in your browser, right now, from the equations -- and compared against an answer that was known before any of this code existed. Poiseuille's parabola, the lattice speed of sound, a shock compressing by exactly six, Galileo's falling body. Nothing here is recorded or quoted; the solvers are re-run live and the results are whatever they are. Both halves of the engine are here: the fluids and the rigid bodies that the ship flight and cross-peer lockstep are built on. What could not be checked in seconds is listed underneath, unhidden, because a verification page that only shows its wins is an advertisement.",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "pinball-brain.html",
+   "t": "Pinball brain",
+   "d": "An original pinball table the SweK brain trains on: play it with the Shift keys, or watch the scripted player or the trained brain.",
    "g": "",
    "p": 0
   },

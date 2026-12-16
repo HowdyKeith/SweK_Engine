@@ -11,7 +11,9 @@ import * as K from "../../physics/knobRegistry.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 if (process.env.SWEK_NEDO_CLOTH_STEPS) { console.error("H130: unset SWEK_NEDO_CLOTH_STEPS -- this round is the lab's 300 steps"); process.exit(2); }
-const arg = process.argv.indexOf("--sheets"), sheets = arg > 0 ? process.argv[arg + 1].split(",") : H.SHEETS;
+import { parseOrExit } from "./cliArgs.mjs";
+// v4949 ship: read through parseOrExit (cliArgs-selfcheck's ratchet found this the one silent reader in the tree); an unknown option is now refused.
+const cli = parseOrExit("headToHead130", { values: { "--sheets": "string" } }), sheets = "--sheets" in cli.values ? cli.values["--sheets"].split(",") : H.SHEETS;
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "rig-results", f), "utf8"));
 const t0 = Date.now(), records = [];
 for (const s of sheets) {
@@ -26,5 +28,5 @@ report.forEach((l) => console.log("[h130] " + l));
 if (sheets.length === H.SHEETS.length) {
     const out = path.join(ENG, "brain", "rig-results", "head-to-head130.json");
     fs.writeFileSync(out, JSON.stringify({ round: "H130", steps: 300, records, checks: c, seconds: (Date.now() - t0) / 1000, report }, null, 1) + "\n");
-    console.log("[h130] wrote " + path.relative(ENG, out));
+    console.log("[h130] wrote " + path.relative(ENG, out).replace(/\\/g, "/"));
 }

@@ -10,7 +10,7 @@ import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly }
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const OUT = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head132-smoke.json" : "head-to-head132.json");
-const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h132] written " + path.relative(ENG, OUT)); };
+const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h132] written " + path.relative(ENG, OUT).replace(/\\/g, "/")); };
 
 async function read() {
     const skip = headlessGpuSkipReason();

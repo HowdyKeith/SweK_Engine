@@ -273,6 +273,17 @@
   ]
  },
  "records": {
+  "brain/PINBALL_WIP.md": "the pinball round's stage-1 registration and result (an original table in the sandbox, played by pinball-brain.html), which the later pinball rounds draw on; nothing for a reader to run",
+  "brain/PINBALL5_WIP.md": "pinball round 5's registration (a brain trained for time alone against the script, audit balls 950001-950600); nothing for a reader to run",
+  "brain/RAINBOW3D_OPTICS_REVIEW.md": "a review of Rainbow3D and triggered-discharge for what a rain scene could use or re-derive, kept as the record of what was read; nothing for a reader to run",
+  "brain/SMARTCORE_MONSOON_REVIEW.md": "a review of smartcore-monsoon (read 2026-12-16) for possible use in the engine, kept as the record of what was read; nothing for a reader to run",
+  "brain/PINBALL2_WIP.md": "pinball round 2's registration and result (the shooter-lane loophole closed), which later pinball rounds draw on; nothing for a reader to run",
+  "brain/PINBALL3_WIP.md": "pinball round 3's registration and result (where the trained brain's points come from, its flipping or its launch); nothing for a reader to run",
+  "brain/PINBALL4_WIP.md": "pinball round 4's registration and result (the table's second flaw closed, then brain flipping against the script's); nothing for a reader to run",
+  "brain/FLY_ESCAPE_RF_FAIL_WIP.md": "escape round 28's registration and verdict (the receptive-field failures), which later escape rounds draw on; nothing for a reader to run",
+  "brain/FLY_ESCAPE_W90_RESCUE_WIP.md": "escape round 29's registration and verdict (can two W90 trainings rescue its failures; does a failure show early), which round 30 draws on; nothing for a reader to run",
+  "brain/FLY_ESCAPE_TWO_OR_LONG_WIP.md": "escape round 30's registration (one long W90 training against round 29's best of two, paired by draw on draws 1701-1892); nothing for a reader to run",
+  "brain/EXTERNAL_REPOS_REVIEW_PROCTHREETREE_CLOUDLAB_DROIDPOD.md": "a review of three external repositories (ProcThreeTree, Cloud Lab, DroidPod) for what the engine could integrate, lift or link, kept as the record of what was read; nothing for a reader to run",
   "brain/FLY_EYE_VIEW_WIP.md": "the fly eye view series' stage-1 registrations (the generic hex eye, the lattice calibration, the panorama gather) and their results as each was read; nothing for a reader to run",
   "brain/FLY_ENGINE_VIEW_WIP.md": "the fly eye in the engine's own render, stages 2a to 2m: each registration, committed before its code, and its SwiftShader and rig results as each was read (the last, 23.3, read on the rig); nothing for a reader to run",
   "brain/FLY_ESCAPE_VISION_WIP.md": "the escape round 5's registration and, once run in the sandbox, its result; nothing for a reader to run",
