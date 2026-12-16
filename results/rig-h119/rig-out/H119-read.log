@@ -1,0 +1,26 @@
+
+=== 2026-12-16T14:21:12.674Z node tools/ship/headToHead119Cmd.mjs read
+[h119] identity: 7 of 7 bit-identical
+[h119] timed 21x21
+[h119] timed 41x41
+[h119] timed 81x81
+[h119] timed 161x161
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+IDENTITY pinned-fresh (16 vertices): bit-identical
+IDENTITY free-history (30 vertices): bit-identical
+IDENTITY zero-gradient (9 vertices): bit-identical
+IDENTITY sheet 21x21 (441 vertices): bit-identical
+IDENTITY sheet 41x41 (1681 vertices): bit-identical
+IDENTITY sheet 81x81 (6561 vertices): bit-identical
+IDENTITY sheet 161x161 (25921 vertices): bit-identical
+TIMING 21x21 (441 vertices), 20 calls after 3 warm-up: WIDE 3.01 ms, ONE 26.35 ms, JavaScript 124.56 ms
+TIMING 41x41 (1681 vertices), 20 calls after 3 warm-up: WIDE 6.30 ms, ONE 60.38 ms, JavaScript 456.53 ms
+TIMING 81x81 (6561 vertices), 20 calls after 3 warm-up: WIDE 24.79 ms, ONE 240.70 ms, JavaScript 1649.39 ms
+TIMING 161x161 (25921 vertices), 20 calls after 3 warm-up: WIDE 84.52 ms, ONE 922.67 ms, JavaScript 6680.90 ms
+PASS  CHECK 1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)
+PASS  CHECK 2 BOTH KERNELS RAN ON ALL 3 FIXTURES AND 4 SHEETS, EVERY VALUE FINITE
+PASS  CHECK 3 EVERY TIMING IS A FINITE POSITIVE MS OVER 20 CALLS AT EACH OF 21, 41, 81, 161
+PASS  CHECK 4 THE WEIGHTS ARE H97'S FILE (SHA, CHECKPOINT AND COUNT AS ITS MANIFEST)
+PASS  CHECK 5 CONTROL: ONE'S 21/41/81 TIMINGS ARE WITHIN A FACTOR OF 2 OF H103'S ON THE SAME CARD
+VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7; WIDE PER CALL: 21X21 3.0 MS / 41X41 6.3 MS / 81X81 24.8 MS / 161X161 84.5 MS AGAINST ONE 26.4 / 60.4 / 240.7 / 922.7 MS (8.8x / 9.6x / 9.7x / 10.9x); WIDE AGAINST JAVASCRIPT: 41.4x / 72.5x / 66.5x / 79.0x
+[h119] written brain/rig-results/head-to-head119.json
