@@ -13,9 +13,15 @@
 // SABOTAGE LOG (2026-12-16, before any training of the round; byte-safe runner, this gate alone), rows red: X1 round 28's draws 6 | X2 the early line 0.68 2 | X3 TWO chooses by the audit
 //   score 4 | X4 TWO keeps the second on a tie 4 | X5 alpha 0.05 in R1 1 | X6 Fisher one-sided 2 | X7 a score of 0.72 a failure 1 | X8 behind at or below the line 1 | X9 R2's words swapped 2 |
 //   X10 the history's iteration 25 unchecked 2 | X11 the command's recheck on a second draw 1 | X12 an expectation moved 1 | X13 the gate reads the round's file before the marker 1 | X14 SIDES
+// VERDICT SABOTAGES (section 6, each run, then restored by hash; reds in brackets): Y1 the early line moved to 0.68 [4] | Y2 TWO picks by the audit score, not its own
+//   return [5] | Y3 the fail line moved to 0.73 [5; first skipped, the line is imported, rerun on this file's own text] | Y4 McNemar's sides swapped [7] | Y5 section 7 says R2 MORE
+//   did not come [1] | Y6 section 7 hides the early line's weakness [1] | Y7 section 7 says the run was resumed [1] | Y8 the row left TAKEN [1] | Y9 a training after the
+//   marker [1] | Y10 re-scored with the next draw's weights [1] | Y11 the sha pin of another file [1]. All 11 red.
 //   trainings accepted 2. None went 0 red. Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
+import { unpackWeights } from "./paintingFly.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeW90Rescue.mjs";
@@ -138,5 +144,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_W90_RESCUE_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at c5bbbf3fe before it was read, and is read here from the file; four flies flown again from their weights, seconds)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (s) => lines.find((r) => r.kind === "draw" && r.arm === "W90" && r.s === s);
+    ok("!! the results file is the one the run wrote: 386 records, sha256 d8f187cd6fb76bfb...", lines.length === 386 && createHash("sha256").update(bytes).digest("hex") === "d8f187cd6fb76bfbefd54225e99cd03bc800a09deb0fe083ad446e251fc83fa9");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 384 trainings of W90, each once and whole with round 15's recipe on the real circuit, each with its return at iterations 25 and 149; draw 1701 the same twice; the floors the plain scene's, every untrained fly the reflex",
+        "arm      n    mean    median  sd      least   most    below the reflex  below 0.72",
+        "W90     192  0.7446  0.7531  0.0194  0.6670  0.7564    0                28",
+        "TWO     192  0.7522  0.7540  0.0075  0.6863  0.7573    0                 4",
+        "SECOND  192  0.7434  0.7531  0.0216  0.6678  0.7573    0                29",
+        "R1 (failing below 0.72, paired by draw): W90 alone fails on 24 draws, TWO alone on 0; both on 4, neither on 164 (left out); exact two-sided p 1.192e-7",
+        "  TWO TRAININGS FAIL LESS OFTEN THAN ONE",
+        "R2 (return below 0.673 at iteration 25, all 384 trainings): behind and failed 28, behind and not 72, ahead and failed 29, ahead and not 255; Fisher's exact two-sided p 5.691e-5",
+        "  A TRAINING BEHIND AT ITERATION 25 FAILS MORE OFTEN",
+        "  (two tests at alpha 0.01 each, no correction across them; both rules chosen on round 28's records; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: TWO kept its second training on 92 of 192 draws; both of its trainings failed on 4; scores paired by draw, TWO against W90: 71 above, 21 below, 100 equal"]), J(C.readingLines(R).slice(4, 9)));
+    ok("!! *** R1 TWO TRAININGS FAIL LESS OFTEN THAN ONE (24 to 0, both 4, neither 164) ***", R.tests.R1.word === C.WORDS.R1[0] && R.tests.R1.w90Only === 24 && R.tests.R1.twoOnly === 0 && R.tests.R1.both === 4 && R.tests.R1.neither === 164);
+    ok("!! *** R2 A TRAINING BEHIND AT ITERATION 25 FAILS MORE OFTEN (28, 72, 29, 255) ***", R.tests.R2.word === C.WORDS.R2[0] && R.tests.R2.a === 28 && R.tests.R2.b === 72 && R.tests.R2.c === 29 && R.tests.R2.d === 255);
+    const again = (s) => { const r = rec(s), p = C.ROUND.policyOf("W90", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING (draws chosen before it): W90 draws 1701, 1892, 1901 and 2092 give their scores again from their weights to the bit", [1701, 1892, 1901, 2092].every((s) => again(s) === rec(s).score));
+    const note = src("brain/FLY_ESCAPE_W90_RESCUE_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the one pass, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.R1.word}\``) && res.includes(`\`${R.tests.R2.word}\``) && /c5bbbf3fe/.test(res) && /in one pass \(293\.5 minutes/.test(res) && /\*\*Read after seeing the results, and not tested:\*\*/.test(res) &&
+        /R1 LESS \(75\): \*\*came\*\*/.test(res) && /R1 CANNOT \(24\) and MORE \(1\): \*\*did not come\*\*/.test(res) && /R2 MORE \(80\): \*\*came\*\*/.test(res) && /R2 CANNOT \(19\) and LESS \(1\): \*\*did not come\*\*/.test(res) && /caught 28 of 57 failures/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-w90-rescue"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7 and both words", /blocker: "DONE -- read 2026-12-16 \(brain\/FLY_ESCAPE_W90_RESCUE_WIP\.md section 7, results c5bbbf3fe\): TWO TRAININGS FAIL LESS OFTEN THAN ONE /.test(row) && row.includes("A TRAINING BEHIND AT ITERATION 25 FAILS MORE OFTEN"));
+    const post = src("tools/ship/flyEscapeW90Rescue-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\nflyEscapeW90Rescue-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

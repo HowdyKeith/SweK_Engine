@@ -64,3 +64,47 @@ The audit score, the round's measure, is never used to choose between trainings.
 `node tools/ship/takeFlyEscapeW90Rescue.mjs run [--jobs N]` writes `brain/flyEscapeW90RescueRound.jsonl`, committed byte for
 byte before `... read`. The command trains only jobs not yet in the file, so a container restart mid-run is resumed, and said
 in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-16, from `brain/flyEscapeW90RescueRound.jsonl` as committed unread at c5bbbf3fe; sha256 d8f187cd...)
+The checks held: 384 trainings of W90, each once and whole with round 15's recipe on the real circuit, each with its return at
+iterations 25 and 149; draw 1701 the same twice; the floors the plain scene's, every untrained fly the reflex. The run went
+through in one pass (293.5 minutes, 4 at a time) and was not resumed: the log shows all 386 jobs in one run. The file was
+neither read nor committed until the last job was in.
+
+| arm | n | mean | median | sd | least | most | below the reflex | below 0.72 |
+|---|---|---|---|---|---|---|---|---|
+| W90 (first training) | 192 | 0.7446 | 0.7531 | 0.0194 | 0.6670 | 0.7564 | 0 | 28 |
+| TWO (the better of two by its own return) | 192 | 0.7522 | 0.7540 | 0.0075 | 0.6863 | 0.7573 | 0 | 4 |
+| SECOND (second training alone) | 192 | 0.7434 | 0.7531 | 0.0216 | 0.6678 | 0.7573 | 0 | 29 |
+
+| question | test | word |
+|---|---|---|
+| R1 | McNemar's exact, paired by draw: W90 alone fails on 24 draws, TWO alone on 0; both on 4, neither on 164 (left out); p 1.192e-7 | `TWO TRAININGS FAIL LESS OFTEN THAN ONE` |
+| R2 | Fisher's exact, all 384 trainings: behind and failed 28, behind and not 72, ahead and failed 29, ahead and not 255; p 5.691e-5 | `A TRAINING BEHIND AT ITERATION 25 FAILS MORE OFTEN` |
+
+Two tests at alpha 0.01 each, no correction across them; both rules were chosen on round 28's records; the left side's
+positions rest on a calibration read IN PART (Part 49). Described: TWO kept its second training on 92 of 192 draws; both of
+its trainings failed on 4; scores paired by draw, TWO against W90, 71 above, 21 below, 100 equal.
+
+**Against the expectations:** R1 LESS (75): **came**; R1 CANNOT (24) and MORE (1): **did not come**. R2 MORE (80): **came**;
+R2 CANNOT (19) and LESS (1): **did not come**.
+
+**What it says.** Training a wide-field fly twice and keeping the training whose own return at the end is higher takes the
+failures from 28 of 192 to 4, on draws no round had trained; the 4 are the draws where both trainings failed, so the rule
+never picked a failing training over a good one. And a training whose return is below 0.673 at iteration 25 fails more often
+than one at or above it, on fresh trainings. Section 5 said what that does and does not mean: it says the fix works with this
+recipe and that a stuck training often shows early, not why trainings get stuck. It costs twice the training.
+
+**Read after seeing the results, and not tested:**
+* **The early line is far weaker here than on the records it was chosen on.** On round 28 it caught 10 of 11 failures with 17
+  false flags. Here it caught 28 of 57 failures (49%) and flagged 72 trainings that went on to pass, so 72 of the 100 it
+  flagged were fine. It separates failing from passing trainings (R2), but as a rule for stopping and restarting a training at
+  iteration 25 it would miss half the failures and restart many good ones. That is the cost of choosing a line on 11 failures.
+* W90 failed more often here (28 of 192, 14.6%) than in round 28 (11 of 96, 11.5%); section 2 sized the round on about 22.
+  The first and second trainings failed at the same rate (28 and 29), as two trainings on fresh draws should.
+* Two failures in one draw happened on 4 draws; at about 15% each, independent trainings would give about 4 (192 times
+  0.146 times 0.151). So nothing here says a draw itself makes failing more likely; that was not tested.
+* TWO's median (0.7540) is a little above W90's (0.7531), and TWO came out ahead on 71 draws against 21: keeping the better of
+  two lifts the typical fly slightly as well as the failures. Round 28's SIDES median was 0.7519, from other draws; no SIDES
+  fly was trained here, so TWO against SIDES is not compared.
+Of this circuit in this scene, with this recipe; the scene is flat, and nothing here is of the animal.
