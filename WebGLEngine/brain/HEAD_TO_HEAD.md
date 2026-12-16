@@ -5906,3 +5906,24 @@ On Greener's GPU through the peer runner (`rig-h134`, GPU required). A: H119's i
 - Check 3 holds on the card (80%).
 - FASTER at 21 (45%).
 - FUSED's ratio to WIDE is lower at 21 than at 161 (60%).
+
+## Round H135, REGISTERED (2026-12-16, before its run; Keith: "do all 6", item 2): SELF-CONTACT INSIDE THE RESIDENT STEP
+### 1. Why
+The resident step (H125, `physics/learned/nedoResident.mjs`) runs NeDO's whole step on the device with one readback, but without self-contact, so the lab keeps DRAPE with contact on, and FOLD, on the per-iteration path (a round trip every iteration). The step now carries the cloth's self-contact: the pair gradient in WGSL (`physics/learned/clothPairsWgsl.mjs`, gated against clothTerms to 2.3e-6 of each pair's largest component), DAT's fractions per pair (H109's logic on the step's buffers, `physics/learned/nedoResidentContact.mjs`), and a halt at every snapshot refresh: the step stops, the host re-detects the pairs on the refreshed snapshot (as stepBody's refreshTo does), and the step resumes where it stopped. A halt zeroes the step's indirect dispatch sizes, so nothing after it runs. Readbacks per step: one plus the refreshes.
+Disclosed before the run: a 5-step probe from DRAPE's step 60 (CPU path to there, 10 iterations, the exact gradient), one step at a time from the per-iteration path's state, on SwiftShader: one-step differences 9.2e-7, 6.3e-8, 9.1e-8, 8.9e-8, 4.9e-8 m; the pair counts equal after every step (395 ... 571); 7 halts over the 5 steps. Run freely from the same state, the two paths differed by 4.5e-4 m after 4 steps (the contact chaos H118/H122 measured).
+### 2. The run
+Here, on SwiftShader (an agreement round, not a timing one). DRAPE with contact on at 10 iterations and FOLD at 5 (the lab's automatic counts), both with the lab's exact gradient, 150 steps each from the scene's start.
+- Arm W (the reference path): the lab's per-iteration path (nedoSolver.stepAsync, the H119 network on the device, gradient and DAT on the CPU in float64).
+- Arm R: the resident step with self-contact. Paired: before each step R is loaded with W's state, and both take that step.
+- Arm R-free: the resident step on its own trajectory, 150 steps.
+### 3. Checks (any failure: NOT WEIGHED, or on 3 the verdict below)
+1. Paired, every step: R's positions within 5e-6 m of W's (the probe's largest was 9.2e-7).
+2. Paired, every step: R's pairs after the step are the same set as W's.
+3. R-free, every step: finite, pins on target, and no edge-triangle crossing inside DAT's reach (H107's measure).
+### 4. Verdict
+**HOLDS** if checks 1-3 pass on both scenes; then the lab may run DRAPE with contact on, and FOLD, on the resident step (a later change). Otherwise **DOES NOT HOLD**, with the failing scene and check named. Readbacks and halts per step, and the time per step of W and R, are reported, not graded (SwiftShader runs WGSL on the CPU; the rig times it separately).
+### 5. Predictions
+- HOLDS (65%).
+- Check 1's worst over both scenes is under 2e-6 m (60%).
+- R-free's crossings in DAT's reach: zero on both scenes (75%).
+- DRAPE averages fewer than 2 halts per step (70%).
