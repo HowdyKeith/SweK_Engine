@@ -5808,3 +5808,34 @@ Each sheet's proposer, registered and run as `/roundhouse/lab-scene-run` does it
 **Checks:** 1 every probe ran 300 steps, finite, pins on target: **pass**. 2 the reference converged on 2,689 of 2,700 pooled solves (99.59%; per run: DRAPE 298, 298, 293, every other run 300): **pass** (check amended to H101's pooled bar before the run; see the registration). 3 every probed reading equals the earlier one to 3 significant figures (DRAPE 10 against H128's exact-10; HANG and TWIST against H104 at all three counts): **pass**. 4 the search's trail is consistent: **pass**.
 **What it means.** The lab's cloth proposer, as the lab runs it, now offers a count on every sheet: 10 on DRAPE on the full energy, where under NeDO's own gradient (H104) it had none. HANG and TWIST are unchanged, as they should be with nothing touching.
 **Predictions:** HANG 10 (85%) **hit**; DRAPE 10 (80%) **hit**; TWIST 20 (85%) **hit**; check 3 holds (80%) **hit**; under 2 hours (60%) **hit** (25 minutes).
+
+## Round H119, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h119`, 285 s) -- WIDE IS BIT-IDENTICAL AND 8.8x TO 10.9x FASTER
+Raw results: `brain/rig-results/head-to-head119.json`. All five checks pass (hardware adapter: nvidia / pascal / D3D12; every value finite; every timing finite; H97's weights; ONE's timings within 2x of H103's on the same card).
+`VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7`
+| Sheet | WIDE (whole card) | ONE (one workgroup) | JavaScript | WIDE vs ONE | WIDE vs JavaScript |
+|---|---|---|---|---|---|
+| 21 x 21 | 3.01 ms | 26.35 ms | 124.6 ms | 8.8x | 41x |
+| 41 x 41 | 6.30 ms | 60.38 ms | 456.5 ms | 9.6x | 72x |
+| 81 x 81 | 24.79 ms | 240.70 ms | 1,649 ms | 9.7x | 67x |
+| 161 x 161 | 84.52 ms | 922.67 ms | 6,681 ms | 10.9x | 79x |
+Both kernels gave identical output, bit for bit, on all three fixtures and all four sheets, under D3D12's compiler as under SwiftShader's.
+**Predictions:** 7 of 7 identical (75%) **hit**; WIDE faster at every side (90%) **hit**; at least 10x at 81 x 81 (55%) **missed** (9.7x); the speed-up grows with side (70%) **hit**; every check green on the first attempt (70%) **hit**.
+**What it means.** The whole-card kernel is a drop-in replacement for H98's, about ten times faster on this card. The physics lab's page still builds H98's one-workgroup network (`makeNedoGpu` in physics-lab.html); since the outputs are identical, switching it to `makeNedoGpuWide` changes no result.
+
+## Round H125, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h125`, 1,620 s) -- NOT FASTER: 0.61x THE PER-ITERATION PATH AT 21 x 21, 20 ITERATIONS
+Raw results: `brain/rig-results/head-to-head125.json` (and `-smoke.json`, the runner's smoke phase). All four checks pass.
+| Check | Reading | |
+|---|---|---|
+| 1 WGSL gradient within 1e-5 of the largest component | HANG and TWIST perturbed 2.54e-7; DRAPE step 20 (17 in contact) 2.23e-6 | pass |
+| 2 three steps per sheet within 1e-6 m of float64 | HANG 6.5e-9, DRAPE 9.3e-9, TWIST 3.4e-8 m by step 3 | pass |
+| 3 finite, pins exactly on target | every step graded and timed | pass |
+| 4 hardware adapter | nvidia / pascal / D3D12 | pass |
+Per step, resident / per-iteration (H119's whole-card network, gradient in JavaScript) / JavaScript:
+| Sheet | 10 iterations | 20 iterations |
+|---|---|---|
+| 21 x 21 | 20.5 / 29.3 / 1,163 ms | **40.3 / 66.3** / 2,255 ms |
+| 41 x 41 | 59.3 / 83.2 / 4,355 ms | 121.0 / 152.6 / 8,717 ms |
+| 81 x 81 | 222.5 / 292.9 / 16,393 ms | 525.3 / 564.1 / 33,297 ms |
+**Verdict: NOT FASTER.** Keeping the step on the GPU saves 39% at the registered cell (40.3 against 66.3 ms), short of the 0.5x the round asked for, and the saving shrinks with size (7% at 81 x 81, 20 iterations). About 2 ms per iteration remains at 21 x 21 with no round trips left, so what is left is the network's own arithmetic, not readbacks. Both GPU paths are 55-60x JavaScript.
+**Predictions:** P1 FASTER (65%) **missed**; P2 gain under 1.5x at 81 x 81 (50%) **hit** (1.07x); P3 checks 1-3 pass on the first rig run (55%) **hit**; P4 under 2 ms at 21 x 21, 10 iterations (40%) **missed** (20.5 ms).
+**Note for H131.** On this card the contact-free steps stay within 3.4e-8 m of float64 (SwiftShader drifted far more in H131). H131's step check ran on SwiftShader only.
