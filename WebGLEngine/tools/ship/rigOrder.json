@@ -181,6 +181,16 @@
    "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz"
   },
   {
+   "round": "143",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: skipping neurons at rest (flysim's active set and snap) on the real FlyWire graph, GPU and CPU, with H142's sugar stimulus",
+   "note": "H143: GPU A plain, B read-first, C + snap 1e-6; CPU F full, S active set; 10,000 steps each; B must equal A bit for bit; uses H142's data folder"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

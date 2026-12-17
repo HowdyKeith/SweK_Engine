@@ -102,7 +102,45 @@ export function stepCpu(net, inp, st, steps, { seed = 0, p = LIF_PARAMS } = {}) 
 }
 
 /** The kernel: one thread per neuron runs `steps` (<= L) steps; the ring has M >= steps + L slots. */
-export const LIF_WGSL = /* wgsl */`
+/** flysim's active-set step (brain.py _run_numba): only neurons that are driven, refractory, have input in flight or are away from rest
+ *  are integrated; a neuron that is none of these is snapped to rest (|v - rest| < eps and |g| < eps, nothing in flight) and left.
+ *  Same arithmetic as stepCpu for the neurons it integrates. st gains act (Uint8Array), pending (Int32Array, the last arrival step)
+ *  and activeSum (neuron-steps integrated). H143. */
+export function stepCpuActive(net, inp, st, steps, { seed = 0, eps = 1e-6, p = LIF_PARAMS } = {}) {
+    const k = constantsOf(p), a = f(k.a), b = f(k.b), c = f(k.c), poiW = f(k.poiW), wSyn = f(p.w_syn), vTh = f(p.v_th), vRst = f(p.v_rst), L = k.L, M = st.M, n = net.n;
+    if (M < L + 1) throw new Error("lifShiu: the ring needs at least L + 1 slots");
+    if (!st.act) {
+        st.act = new Uint8Array(n); st.pending = new Int32Array(n).fill(-1); st.activeSum = 0;
+        for (let i = 0; i < n; i++) st.act[i] = inp.thr[i] > 0 || st.v[i] !== inp.rest[i] || st.g[i] !== 0 || st.refr[i] !== 0 ? 1 : 0;
+    }
+    const act = st.act, pend = st.pending;
+    for (let s = 0; s < steps; s++) {
+        const t = st.t + s, rd = (t % M) * n, wr = ((t + L) % M) * n;
+        for (let i = 0; i < n; i++) {
+            if (!act[i]) continue;
+            st.activeSum++;
+            let v = st.v[i], g = st.g[i], r = st.refr[i];
+            const ri = inp.rest[i], pinned = inp.thr[i] > 0;
+            if (pinned && hash3(seed, t, i) < inp.thr[i]) v = f(v + poiW);
+            if (r > 0) r -= 1;
+            else { v = f(f(ri + f(f(v - ri) * a)) + f(g * b)); g = f(g * c); }
+            const gin = st.ring[rd + i];
+            if (gin !== 0) { g = f(g + f(gin * wSyn)); st.ring[rd + i] = 0; }
+            if (r === 0 && v > vTh) {
+                v = vRst; g = 0; r = inp.rfc[i]; st.counts[i]++; st.spikes.push([t, i]);
+                if (inp.out[i]) for (let e = net.rowPtr[i]; e < net.rowPtr[i + 1]; e++) { const j = net.col[e]; st.ring[wr + j] += net.cnt[e]; pend[j] = t + L; act[j] = 1; }
+            } else if (r === 0 && !pinned && t >= pend[i] && Math.abs(g) < eps && Math.abs(v - ri) < eps) { v = ri; g = 0; act[i] = 0; }
+            st.v[i] = v; st.g[i] = g; st.refr[i] = r;
+        }
+    }
+    st.t += steps;
+    return st;
+}
+
+/** The kernel text. skipLoad: read the ring slot first and exchange it only when it holds something (an exact change: no other
+ *  thread writes the slot being read in a dispatch, by the proof in the gate's header). eps: flysim's snap -- a neuron not
+ *  refractory, not Poisson-driven, within eps mV of rest with |g| < eps is set exactly to rest (eps 0: never). H143. */
+export function lifWgsl({ skipLoad = false, eps = 0 } = {}) { return /* wgsl */`
 struct U { t0: u32, steps: u32, n: u32, M: u32, L: u32, seed: u32, cap: u32, _p: u32, a: f32, b: f32, c: f32, poiW: f32, wSyn: f32, vTh: f32, vRst: f32, _q: f32 };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var<storage, read_write> V: array<f32>;
@@ -131,8 +169,9 @@ fn hash3(seed: u32, t: u32, i: u32) -> u32 {
     let t = u.t0 + s;
     if (q.y > 0u && hash3(u.seed, t, i) < q.y) { v = v + u.poiW; }
     if (r > 0u) { r = r - 1u; } else { v = (ri + (v - ri) * u.a) + g * u.b; g = g * u.c; }
-    let gin = atomicExchange(&ring[(t % u.M) * u.n + i], 0);
-    if (gin != 0) { g = g + f32(gin) * u.wSyn; }
+${skipLoad ? `    let slot = (t % u.M) * u.n + i;
+    if (atomicLoad(&ring[slot]) != 0) { let gin = atomicExchange(&ring[slot], 0); g = g + f32(gin) * u.wSyn; }` : `    let gin = atomicExchange(&ring[(t % u.M) * u.n + i], 0);
+    if (gin != 0) { g = g + f32(gin) * u.wSyn; }`}
     if (r == 0u && v > u.vTh) {
       v = u.vRst; g = 0.0; r = q.z;
       atomicAdd(&rec[1u + 2u * u.cap + i], 1u);
@@ -142,15 +181,17 @@ fn hash3(seed: u32, t: u32, i: u32) -> u32 {
         let base = ((t + u.L) % u.M) * u.n;
         for (var e = rowPtr[i]; e < rowPtr[i + 1u]; e++) { let sy = syn[e]; atomicAdd(&ring[base + u32(sy.x)], sy.y); }
       }
-    }
+    }${eps > 0 ? ` else if (r == 0u && q.y == 0u && abs(g) < ${f32lit(eps)} && abs(v - ri) < ${f32lit(eps)}) { v = ri; g = 0.0; }` : ""}
   }
   V[i] = v; Gs[i] = g; R[i] = r;
 }
-`;
+`; }
+const f32lit = (x) => { const t = String(Math.fround(x)); return /[.eE]/.test(t) ? t : t + ".0"; };
+export const LIF_WGSL = lifWgsl();
 
 /** The GPU model. gpu: a GPUDevice; net from buildNet/randomNet. Returns { setInputs(inp), run(steps), read(), destroy() }.
  *  chunk: steps per dispatch (1..L); cap: how many (t, i) spikes are recorded per run() (the counts are always kept). */
-export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 16, seed = 0, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
+export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 16, seed = 0, skipLoad = false, eps = 0, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
     const k = constantsOf(p), K = chunk == null ? k.L : chunk, M = k.L + K, n = net.n;
     if (!(K >= 1 && K <= k.L)) throw new Error("lifShiu: chunk must be 1.." + k.L + " steps");
     const S = BufferUsage.STORAGE, CD = BufferUsage.COPY_DST, CS = BufferUsage.COPY_SRC;
@@ -165,7 +206,7 @@ export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 
     const syn = new Int32Array(2 * Math.max(1, net.E)); for (let e = 0; e < net.E; e++) { syn[2 * e] = net.col[e]; syn[2 * e + 1] = net.cnt[e]; }
     gpu.queue.writeBuffer(synB, 0, syn);
     gpu.queue.writeBuffer(vB, 0, new Float32Array(n).fill(p.v_0));
-    const module = gpu.createShaderModule({ code: LIF_WGSL });
+    const module = gpu.createShaderModule({ code: skipLoad || eps > 0 ? lifWgsl({ skipLoad, eps }) : LIF_WGSL });
     const pipe = gpu.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "lifSteps" } });
     const bind = gpu.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [uB, vB, gB, rB, ringB, rowB, synB, inB, recB].map((b, i) => ({ binding: i, resource: { buffer: b } })) });
     let t = 0;

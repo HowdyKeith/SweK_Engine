@@ -15,6 +15,7 @@
 //   S7 a ring of L slots allowed -> 6b.  S8 binding-limit check removed -> 6c.  S9 WGSL inhibition loses its sign -> 7, 8.
 //   S10 WGSL silencing ignored -> 7.  S11 CPU resets to threshold, not v_rst -> 3, 4, 7, 8.  S12 WGSL refractory one step short -> 7, 8.
 //   Row 10 (reset), added with H142: R1 reset leaves the ring -> 10. R2 reset keeps the old seed -> 10.
+//   Rows 6d and 11 (H143): sabotages V10-V14, logged in tools/ship/headToHead143-selfcheck.mjs, all red by name here.
 "use strict";
 import * as L from "./lifShiuWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
@@ -92,6 +93,21 @@ const firstStepOver = (fn, from = 0) => { for (let m = from; m < 100000; m++) if
     ok("6c a synapse list larger than the device's storage binding limit (1,600 bytes against 1,000) is refused before any buffer is made", /needs a 1600-byte storage binding, over this device's 1000/.test(refused) && made === 0, refused || `made ${made} buffers`);
 }
 
+// 6d. flysim's active-set step (H143): with no snap it is stepCpu exactly; with the snap it integrates less and keeps the chain's timing.
+//     Driven 1,000 steps, then 5,000 undriven: a neuron hit once takes about 2,760 steps (ln 1e6 x 20 ms) to come within 1e-6 mV of rest, so a shorter run snaps nothing.
+{
+    const net = L.randomNet(400, 4000, { seed: 8 }), opts = { rate: Array.from({ length: 400 }, (_, i) => (i % 40 === 0 ? 150 : 0)) }, inp = L.inputsOf(400, opts);
+    const f0 = L.makeState(400, 36), s0 = L.makeState(400, 36), s6 = L.makeState(400, 36);
+    const quiet = L.inputsOf(400, {});   // 1,000 steps driven, then 5,000 with the drive off: the network falls silent and decays
+    for (const [x, fn] of [[f0, (st, i, k) => L.stepCpu(net, i, st, k, { seed: 3 })], [s0, (st, i, k) => L.stepCpuActive(net, i, st, k, { seed: 3, eps: 0 })], [s6, (st, i, k) => L.stepCpuActive(net, i, st, k, { seed: 3, eps: 1e-6 })]]) { fn(x, inp, 1000); fn(x, quiet, 5000); }
+    const same = (x, y) => x.spikes.length === y.spikes.length && x.spikes.every((q, j) => q[0] === y.spikes[j][0] && q[1] === y.spikes[j][1]) && x.v.every((v, i) => v === y.v[i]);
+    const chain = L.buildNet(2, [0], [1], [200]), ci = L.inputsOf(2, { iExt: [10, 0] }), cs = L.makeState(2, 36); L.stepCpuActive(chain, ci, cs, 500, { eps: 1e-6 });
+    const bSpike = (cs.spikes.find((q) => q[1] === 1) || [-1])[0];
+    ok("6d the active-set step: at eps 0 it is stepCpu bit for bit; at eps 1e-6 it integrates fewer neuron-steps once the drive stops, gives the same spikes here and voltages within 1e-5 mV; a neuron with input in flight is woken on time (the chain's B still fires at step 301)",
+       same(f0, s0) && f0.spikes.length === s6.spikes.length && f0.spikes.every((q, j) => q[0] === s6.spikes[j][0] && q[1] === s6.spikes[j][1]) && s6.v.every((v, i) => Math.abs(v - f0.v[i]) < 1e-5) && s6.activeSum < 0.9 * 6000 * 400 && s0.activeSum > s6.activeSum && bSpike === 301,
+       `${(100 * s6.activeSum / (6000 * 400)).toFixed(1)}% of neuron-steps at 1e-6, ${(100 * s0.activeSum / (6000 * 400)).toFixed(1)}% at 0; chain B at ${bSpike}`);
+}
+
 const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 7-9 not run");
 else {
@@ -132,6 +148,17 @@ else {
         let refused = ""; try { L.makeLifGpu(dev, net, { ...gpuOpts, chunk: 19 }); } catch (e) { refused = e.message; }
         const good = sameSpikes(a.gpu.spikes, b.gpu.spikes) && sameSpikes(c7.gpu.spikes, b.gpu.spikes) && a.gs.v.every((x, i) => x === b.gs.v[i]) && a.gpu.spikes.length > 200 && /chunk must be 1\.\.18/.test(refused);
         ok("9 one step per dispatch, 7 and 18 give the same spikes and the same voltages bit for bit; 19 (more than the delay) is refused", good, `${a.gpu.spikes.length} spikes; refused: ${refused}`);
+    }
+    // 11. the kernel's two options (H143): reading the slot first is exact; the snap is only in the text when asked for
+    {
+        const n = 2000, net = L.randomNet(n, 60000, { seed: 9 }), opts = { rate: Array.from({ length: n }, (_, i) => (i % 20 === 0 ? 150 : 0)) };
+        const go = async (o) => { const g = L.makeLifGpu(dev, net, { ...gpuOpts, seed: 4, ...o }); g.setInputs(L.inputsOf(n, opts)); const r = await g.run(600), s = await g.read(); g.destroy(); return { r, s }; };
+        const A = await go({}), B = await go({ skipLoad: true }), C = await go({ skipLoad: true, eps: 1e-6 });
+        const text = L.lifWgsl({ skipLoad: true, eps: 1e-6 });
+        ok("11 reading the ring slot before exchanging it gives the plain kernel's spikes and voltages bit for bit; the snap gives the same spikes here; the default text has neither, the options' text has both",
+           sameSpikes(A.r.spikes, B.r.spikes) && A.s.v.every((x, i) => x === B.s.v[i]) && sameSpikes(A.r.spikes, C.r.spikes) && A.r.spikes.length > 500 &&
+           L.LIF_WGSL === L.lifWgsl() && !/atomicLoad|abs\(g\)/.test(L.LIF_WGSL) && /atomicLoad\(&ring\[slot\]\) != 0/.test(text) && /abs\(g\) < 9\.99999997/.test(text),
+           `${A.r.spikes.length} spikes`);
     }
     // 10. reset(): a run after reset is a fresh model's run, on the seed given
     {
