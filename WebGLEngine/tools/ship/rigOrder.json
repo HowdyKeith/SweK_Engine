@@ -161,6 +161,16 @@
    "note": "H140: arms A-G (H125's sheet; TWIST 20, HANG 10: resident direct, nedo and exact gradient; the lab's resident; lab per-iteration fused and wide) + H125's harness; NOT RUN on software"
   },
   {
+   "round": "141",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the whole-brain fly LIF model (138,639 neurons, 15M connections, random) on a real card: GPU = CPU spikes, and ms per step against real time",
+   "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
