@@ -63,3 +63,44 @@ validation seeds (the gate checks this).
 Then `node tools/ship/takePinball7.mjs run [--jobs N]`: nine trainings (estimated at one to two core-hours each, as the
 400-number input makes every step dearer) and the audit, into `brain/pinball7Round.jsonl`, committed whole before `... read`.
 A resumed run is said in the result. The verdict will be section 8, "The result".
+
+## 8. The result (read once, 2026-12-17, from `brain/pinball7Round.jsonl` as committed unread at 0b407e1f5; sha256 90d75eb5...)
+The checks held: eight IMG brains once with the recipe on round 4's table and the picture, brain 1 the same twice, the champion
+the one the records choose, the baseline round 5's TIME brain 1, SCRIPTED and NONE, every audit ball once for every player, every
+launch at 0.5. The round ran once, in one run of 157.7 minutes, with no restart (the brains took 55 to 61 minutes each, the
+recheck 46.8).
+
+IMG validation return by brain (100 balls, 840001 to 840100): 1 40.92, **2 41.66**, 3 38.86, 4 34.55, 5 39.46, 6 40.24, 7 36.06,
+8 38.94. The champion is brain 2.
+
+| player (600 audit balls, 970001 to 970600) | mean s | median s | mean points | median points | alive at 60 s |
+|---|---|---|---|---|---|
+| IMG (brain 2) | 38.02 | 39.09 | 1494 | 1500 | 204 |
+| TIME | 41.52 | 50.26 | 1679 | 1800 | 269 |
+| SCRIPTED | 41.99 | 53.57 | 1029 | 900 | 267 |
+| NONE | 6.45 | 5.83 | 197 | 100 | 0 |
+
+| question | sign test, paired by ball, a tie counted against the claim | word |
+|---|---|---|
+| Q1 | IMG against SCRIPTED on seconds: 234 above, 281 below, 85 equal, p 1.0 | `THE BRAIN THAT SEES THE TABLE CANNOT BE TOLD APART FROM THE SCRIPT ON TIME` |
+| Q2 | IMG against TIME on seconds: 212 above, 282 below, 106 equal, p 1.0 | `SEEING THE TABLE CANNOT BE TOLD APART FROM BEING TOLD THE BALL'S POSITION ON TIME` |
+
+Two tests at alpha 0.01 each, no correction across them. Described: on seconds, IMG against NONE 571 above, 23 below, 6 equal;
+on points, IMG against SCRIPTED 371 above, 203 below, 26 equal.
+
+**Against the expectations:** Q1 SHORTER (60): **did not come**; Q1 CANNOT (37): **came**; Q1 LONGER (3): **did not come**.
+Q2 SHORTER (55): **did not come**; Q2 CANNOT (42): **came**; Q2 LONGER (3): **did not come**.
+
+**What it says.** A brain that is given only two coarse pictures of the ball and flippers, and no numbers, learns to play: it
+keeps the ball alive far longer than not flipping (571 balls to 23) and scores more points than the script (1,494 a ball to
+1,029). **Said plainly, both CANNOTs are partly the tie rule's.** Read with ties dropped, which is not the registered test:
+Q1 is 234 to 281, p 4.3e-2, which would still be CANNOT at 0.01; Q2 is 212 to 282, p 1.9e-3, and the word would be SHORTER.
+The means say the same direction: 38.0 s a ball against 41.5 for TIME and 42.0 for the script, and 204 balls alive at 60 s
+against 269 and 267. So seeing the table gets most of the way to being told the ball's position at this budget, not all of it.
+
+**Read after seeing the scores, and not tested:**
+* The eight brains' validation returns spread from 34.6 to 41.7; round 5's TIME brains, given six numbers, were trained with the
+  same 100 iterations.
+* The champion keeps fewer balls alive to the full minute than TIME (204 to 269), while its median ball (39.1 s) sits far below
+  TIME's (50.3 s): it loses more balls in the middle of play.
+Of one simulated table, a drawn 10 x 20 grid and this trainer; nothing here is of the fly's eye, Mitsuba or Visual Pinball X.
