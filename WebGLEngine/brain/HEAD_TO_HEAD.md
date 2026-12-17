@@ -5960,3 +5960,27 @@ Here, on SwiftShader. DRAPE (10 iterations) and FOLD (5), the lab's exact gradie
 - Check 1's worst over both scenes under 2e-6 m (55%).
 - On DRAPE, R's median crossing count lies within the range of W''s 5 counts (60%).
 - FOLD: zero crossings in all 10 free runs (70%).
+
+## Round H137, REGISTERED (2026-12-17, before its build; Keith: "register the DRAPE crossing round"): WHY DRAPE PASSES THROUGH ITSELF
+### 1. Why
+Every NeDO path with self-contact lets DRAPE pass through itself on some starts: the resident step, the per-iteration path with float32 DAT and with float64 DAT (H135's diagnosis; H136's first free runs, killed by a container restart, read 52, 41, 83, 0 and 44 crossing-steps in reach on seeds 0-2). So it is not the GPU or rounding: something in the self-contact pipeline lets the sheet through. H135's count is also summed over steps, so one crossing that persists counts once per step; how many crossings actually START is unknown. This round finds each start and names the route it took. Nothing here has been run; H136's partial counts above are the only DRAPE crossing data seen, and they are on other paths.
+### 2. The run
+Here, on the CPU. DRAPE, the lab's 10 iterations and exact gradient, 150 steps, from H136's 5 starts (seed 0: rest; seeds 1-4: a 1e-7 m nudge). The path is the lab's CPU path: nedoSolver.step with the SIMD network and DAT in float64, instrumented without changing it: every projection (each of DAT's calls, prepare and per-iteration) is watched from its start positions to its end positions.
+- **An onset** is an edge-triangle crossing (H107's measure, in DAT's reach) present at a projection's end and absent at its start, whose edge crossed no face sharing an edge with that triangle at the start (that is a slide, counted separately).
+- **Its route**: positions move linearly over a projection, so the onset's first contact is found by sampling then bisecting along that motion; at contact, the closest of its 5 witnesses (the edge's two ends against the triangle, the edge against the triangle's three edges) is the route.
+- **The route's status** at that projection, one of four:
+  - FILTERED: the route witness is dropped by the 2-ring filter, so DAT never sees it by design.
+  - MISSED: not filtered, but not in the projection's pair list. Split into "beyond the query radius at the snapshot" (DAT's distance guarantee broken: reported with the largest displacement from the snapshot against DAT's radius) and "within it but not detected".
+  - NO SEPARATOR: in the pair list, but DAT skipped it (no certified separating plane, boxes judged apart, or no motion).
+  - CUT: in the pair list with a certified plane, and the crossing happened anyway.
+### 3. Validity checks (any failure: NOT WEIGHED)
+1. The instrumented run from seed 0 is bit-identical, every step, to the same run without the instrumentation.
+2. Every onset gets a route: contact found with the route witness within 1e-6 m.
+3. All 5 runs reach 150 steps, finite, pins on target.
+### 4. Verdict
+The status that holds more than half of all onsets over the 5 runs: **FILTERED ROUTE**, **MISSED PAIR**, **NO SEPARATOR** or **CUT NOT ENOUGH**; **MIXED** if none does. Reported, not graded: onsets per run, crossing-steps in reach (H135's count), how long crossings persist, slides, crossings that clear, and each onset's step and witness kind (vertex-triangle or edge-edge).
+### 5. Predictions
+- Valid (90%).
+- Onsets are far fewer than crossing-steps: at most a third of seed 0's crossing-step count (65%).
+- The verdict is FILTERED ROUTE or NO SEPARATOR (60%).
+- MISSED PAIR holds no onset in any run (70%).
