@@ -6440,3 +6440,33 @@ On Shiu's MN9 (720575940660219265), mean over the 10 trials:
 - RISES WITH RATE (85%).
 - REPRODUCED (55%).
 - Still below sugar's 150 Hz rate on this MN9 even at 260 Hz (70%).
+
+## Round H148, REGISTERED 2026-12-17 -- the live view runs as fast as the card allows
+
+### 1. Why
+H145 showed the live page on Greener at 0.101 ms of wall time a step at its default 90 steps a frame, about real time, while its exact runs took 0.014 ms a step: the live view is held back by frames, not by the model. The page now has a **Fastest** setting, its new default, which adapts the steps per frame so that one model run takes about 25 ms of wall time (whole batches of 18 steps, 18 to 3,600 a frame, at most doubling per frame), plus fixed 900 and 1,800 settings. Its last-second panel is now a running sum (added when a run arrives, taken off when it leaves the window) instead of a re-sum of every run in the window every 400 ms. Both are held by fly-brain's page gate (rows 6 and 7).
+
+### 2. The run
+On Greener's GTX 1080 in a real browser (the H145 launch, hardware WebGPU), the page loading the pinned FlyWire v783 files through its own file inputs:
+1. **Exact runs:** `flyBrainRunExact`, sugar drive, seeds 0-4, 10,000 steps each, MN9 read.
+2. **Live, at each of 90, 900 and Fastest:** Reset, pick the setting, Run, and time the model clock from the moment it passes 2,000 steps to the moment it passes 32,000 (3 fly-seconds), end to end in wall time (frames, drawing and all). Record frames per second, the steps per frame at the end, and the running window's drift from a fresh re-sum.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is real hardware, and the page reports the pinned files.
+2. The exact runs' MN9 counts equal Greener's H142 trials 0-4 exactly.
+3. At every setting the running window equals a fresh re-sum exactly (drift 0) and the live run passes 32,000 steps.
+4. No page error.
+
+### 4. Verdict
+End to end, steps of model time per second of wall time:
+- **FASTER** if Fastest runs at least 2x the 90 setting's rate, at least real time (10,000 steps a second), and at no fewer than 20 frames a second.
+- Otherwise **NOT FASTER**, naming which of the three failed.
+Also reported: 900's rate, and each setting's frames per second.
+
+### 5. Predictions
+- Valid (85%).
+- Fastest at least 2x the 90 setting (80%).
+- Fastest at least real time (85%).
+- Fastest at 20 frames a second or more (70%).
+- FASTER (55%).
+- Fastest beats the fixed 900 setting (50%).
