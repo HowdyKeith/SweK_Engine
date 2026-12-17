@@ -1,0 +1,138 @@
+{
+ "round": "H140",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "warm": 5,
+ "timed": 60,
+ "sheet": {
+  "A": {
+   "median": 79.31134999999995,
+   "min": 70.45560000000023,
+   "max": 132.2724000000003,
+   "steps": 60,
+   "ok": true,
+   "finite": true
+  },
+  "B": {
+   "median": 56.86889999999994,
+   "min": 48.720900000000256,
+   "max": 109.125,
+   "steps": 60,
+   "ok": true,
+   "finite": true
+  }
+ },
+ "cells": [
+  {
+   "scene": "TWIST",
+   "iterations": 20,
+   "arms": {
+    "C": {
+     "median": 77.82730000000083,
+     "min": 71.73489999999947,
+     "max": 155.90970000000198,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "D": {
+     "median": 78.38270000000011,
+     "min": 69.13010000000213,
+     "max": 153.05459999999948,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "E": {
+     "median": 80.2773500000003,
+     "min": 71.28399999999965,
+     "max": 179.76410000000033,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "F": {
+     "median": 39.66600000000108,
+     "min": 36.547300000002,
+     "max": 106.72460000000137,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "G": {
+     "median": 50.7644500000024,
+     "min": 47.37410000000091,
+     "max": 120.6749000000018,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    }
+   }
+  },
+  {
+   "scene": "HANG",
+   "iterations": 10,
+   "arms": {
+    "C": {
+     "median": 38.709350000000995,
+     "min": 36.394399999997404,
+     "max": 94.98679999999877,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "D": {
+     "median": 38.03475000000253,
+     "min": 35.76350000000093,
+     "max": 96.90140000000247,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "E": {
+     "median": 38.76979999999821,
+     "min": 35.36490000000049,
+     "max": 108.52679999999964,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "F": {
+     "median": 29.42819999999847,
+     "min": 18.102700000003097,
+     "max": 81.33130000000529,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    },
+    "G": {
+     "median": 32.890699999996286,
+     "min": 23.483800000001793,
+     "max": 112.59209999999439,
+     "steps": 60,
+     "ok": true,
+     "finite": true
+    }
+   }
+  }
+ ],
+ "h125": {
+  "side": 21,
+  "n": 441,
+  "iterations": 20,
+  "reps": 20,
+  "residentMs": 87.46099999999569,
+  "perCallMs": 63.65320000000065,
+  "jsMs": 2197.723199999993,
+  "finite": true,
+  "pinsExact": true
+ },
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "weighed": true
+ },
+ "verdict": "NOT REPAIRABLE",
+ "seconds": 100.744
+}
