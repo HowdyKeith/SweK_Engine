@@ -1,0 +1,137 @@
+// WebGLEngine/brain/lifShiuWgsl-selfcheck.mjs -- gate for brain/lifShiuWgsl.mjs, the Shiu et al. 2024 whole-brain LIF model on WebGPU.
+// No connectome data: every network here is synthetic, and rows 3-5 have closed-form answers.
+//
+// Why one dispatch may run K <= L steps with no barrier between neurons, given a ring of M >= K + L slots. A spike at step t is
+// written to slot (t + L) mod M and read at step t + L. Within a dispatch covering steps [T, T + K):
+//   (a) nothing written in it is read in it: t + L >= T + L >= T + K, so every read lands in a later dispatch (needs K <= L);
+//   (b) no write lands in a slot another thread may still read in it: the slot (t + L) mod M is read in this dispatch only at a
+//       step t' in [T, T + K) with t' = t + L - jM; j = 0 is t' >= T + K (no), j >= 1 needs t + L - M >= T, i.e. M <= t + L - T
+//       <= K - 1 + L, which M >= K + L rules out.
+// Integer counts in the ring make the sums independent of the order threads add them in, so GPU and CPU agree on spikes exactly.
+//
+// Sabotages (2026-12-17, scratch worktree, one at a time; all red by name):
+//   S1 a from tau instead of t_mbr -> 1, 3, 4.  S2 WGSL refractory does not freeze g -> 8.  S3 WGSL hash constant changed -> 8.
+//   S4 CPU activated neurons keep the refractory period -> 5.  S5 WGSL spike lands one step early -> 7, 8, 9.  S6 chunk 19 allowed -> 9.
+//   S7 a ring of L slots allowed -> 6b.  S8 binding-limit check removed -> 6c.  S9 WGSL inhibition loses its sign -> 7, 8.
+//   S10 WGSL silencing ignored -> 7.  S11 CPU resets to threshold, not v_rst -> 3, 4, 7, 8.  S12 WGSL refractory one step short -> 7, 8.
+"use strict";
+import * as L from "./lifShiuWgsl.mjs";
+import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
+
+let fails = 0;
+function ok(name, cond, detail = "") { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "  -- " + detail : ""}`); if (!cond) fails++; }
+console.log("lifShiuWgsl-selfcheck -- the Shiu whole-brain LIF model on WebGPU\n");
+
+const P = L.LIF_PARAMS, K = L.constantsOf();
+ok("1 the model's constants: flysim's LIFParams, and a, b, c, the 18-step delay, the 22-step refractory period and the 68.75 mV Poisson kick",
+   P.v_0 === -52 && P.v_rst === -52 && P.v_th === -45 && P.t_mbr === 20 && P.tau === 5 && P.t_rfc === 2.2 && P.t_dly === 1.8 && P.w_syn === 0.275 && P.f_poi === 250 && P.dt_ms === 0.1 && Object.isFrozen(P) &&
+   K.a === Math.exp(-0.1 / 20) && K.c === Math.exp(-0.1 / 5) && K.b === (5 / (5 - 20)) * (K.c - K.a) && K.L === 18 && K.rfc === 22 && K.poiW === 68.75,
+   `a ${K.a}, b ${K.b}, c ${K.c}, L ${K.L}, rfc ${K.rfc}, kick ${K.poiW}`);
+
+// 2. the counter hash and the Poisson threshold
+{
+    let sum = 0, same = true; const N = 100000;
+    for (let i = 0; i < N; i++) { const h = L.hash3(7, i >>> 4, i & 15); sum += h / 4294967296; same = same && h === L.hash3(7, i >>> 4, i & 15) && Number.isInteger(h) && h >= 0 && h < 4294967296; }
+    const differ = L.hash3(1, 2, 3) !== L.hash3(1, 3, 2) && L.hash3(1, 2, 3) !== L.hash3(2, 2, 3) && L.hash3(0, 0, 0) !== L.hash3(0, 0, 1);
+    const thr = L.thresholdOf(150), good = same && differ && Math.abs(sum / N - 0.5) < 0.005 && thr === Math.floor(0.015 * 4294967296) && L.thresholdOf(0) === 0;
+    ok("2 the hash is a deterministic u32 of (seed, step, neuron), mean 0.5 over 1e5 draws, and 150 Hz is a threshold of 0.015 of 2^32", good, `mean ${(sum / N).toFixed(4)}, 150 Hz -> ${thr}`);
+}
+
+const run = (net, opts, steps, M = 36, seed = 0) => { const st = L.makeState(net.n, M); L.stepCpu(net, L.inputsOf(net.n, opts), st, steps, { seed }); return st; };
+// The exact solution after each step: step t ends at time (t + 1) dt.
+const firstStepOver = (fn, from = 0) => { for (let m = from; m < 100000; m++) if (fn((m + 1) * P.dt_ms) > P.v_th) return m; return -1; };
+// 3. one neuron under a steady drive: the closed-form charging curve, the first spike, and the period with the refractory pause
+{
+    const I = 10, rest = P.v_0 + I, vt = (t) => rest + (P.v_0 - rest) * Math.exp(-t / P.t_mbr);
+    const net = L.buildNet(1, [], [], []), st = L.makeState(1, 36), inp = L.inputsOf(1, { iExt: [I] });
+    L.stepCpu(net, inp, st, 100); const v100 = st.v[0];
+    L.stepCpu(net, inp, st, 500);
+    const first = firstStepOver(vt), second = first + K.rfc + 1 + first;   // frozen 22 steps, then the same curve from the reset (-52 = v_0)
+    const good = Math.abs(v100 - vt(10)) < 1e-4 && st.spikes.length >= 2 && st.spikes[0][0] === first && st.spikes[1][0] === second && first === 240;
+    ok("3 one neuron at I_ext = 10 mV: v after 10 ms within 1e-4 mV of the closed form, the first spike at the first step past 24.08 ms (step 240), the second 263 steps later", good,
+       `v(10 ms) ${v100} vs ${vt(10).toFixed(6)}, spikes at ${st.spikes.slice(0, 2).map((s) => s[0]).join(", ")} vs ${first}, ${second}`);
+}
+// 4. a chain A -> B: the delay, the double-exponential response, an inhibitory synapse and silencing
+{
+    const resp = (g0) => (t) => P.v_0 + g0 * (P.tau / (P.tau - P.t_mbr)) * (Math.exp(-t / P.tau) - Math.exp(-t / P.t_mbr));
+    const chain = (count) => L.buildNet(2, [0], [1], [count]);
+    const ex = run(chain(200), { iExt: [10, 0] }, 500), sA = ex.spikes.find((s) => s[1] === 0)[0], sB = (ex.spikes.find((s) => s[1] === 1) || [-1])[0];
+    // B's g jumps at step sA + 18 (after that step's integration), so its curve runs from the end of that step
+    const g0 = 200 * P.w_syn, mB = firstStepOver((t) => resp(g0)(t - P.dt_ms)) ;
+    const inh = L.makeState(2, 36), inpI = L.inputsOf(2, { iExt: [10, 0] }); let vMin = 0;
+    L.stepCpu(chain(-200), inpI, inh, sA + K.L + 1); for (let s = sA + K.L + 1; s < 503 + K.L; s++) { L.stepCpu(chain(-200), inpI, inh, 1); vMin = Math.min(vMin, inh.v[1]); }
+    // the dip is read until A's second spike (step 503) reaches B; after that a second dip stacks on the first
+    const tPk = Math.log(P.t_mbr / P.tau) * P.tau * P.t_mbr / (P.t_mbr - P.tau), exactMin = resp(-g0)(tPk);
+    const sil = run(chain(200), { iExt: [10, 0], silenced: [1, 0] }, 300), silFlat = sil.v[1] === -52 && !sil.spikes.some((s) => s[1] === 1) && sil.spikes.some((s) => s[1] === 0);
+    const good = sA === 240 && sB === sA + K.L + mB && inh.spikes.every((s) => s[1] === 0) && Math.abs(vMin - exactMin) < 2e-3 && silFlat;
+    ok("4 a chain A -> B (200 synapses): B fires 18 steps plus the closed-form rise after A; with the synapse inhibitory B never fires and dips to the closed-form minimum (within 2e-3 mV, sampled on the grid); with A silenced B stays at rest",
+       good, `A ${sA}, B ${sB} vs ${sA + K.L + mB}; inhibitory min ${vMin.toFixed(4)} vs ${exactMin.toFixed(4)}; silenced flat ${silFlat}`);
+}
+// 5. Poisson activation: each draw under the threshold forces a spike (68.75 mV >> 7), and an activated neuron is never refractory
+{
+    const net = L.buildNet(3, [], [], []), steps = 5000, rate = [150, 0, 2000], st = run(net, { rate }, steps, 36, 11);
+    const thr = rate.map((r) => L.thresholdOf(r)), want = [0, 1, 2].map((i) => { let c = 0; for (let t = 0; t < steps; t++) if (thr[i] && L.hash3(11, t, i) < thr[i]) c++; return c; });
+    const good = [0, 1, 2].every((i) => st.counts[i] === want[i]) && want[0] > 50 && want[2] > want[0] && st.counts[1] === 0;
+    ok("5 Poisson activation: every draw under the threshold is a spike (150 Hz and 2 kHz over 0.5 s), none at 0 Hz", good, `counts ${[...st.counts].join("/")} vs draws ${want.join("/")}`);
+}
+// 6. the ring's size does not change the answer on the CPU (L + 1 slots, as flysim, against 36)
+{
+    const net = L.randomNet(300, 6000, { seed: 3 }), opts = { rate: Array.from({ length: 300 }, (_, i) => (i % 10 === 0 ? 150 : 0)) };
+    const a = run(net, opts, 800, K.L + 1, 5), b = run(net, opts, 800, 36, 5);
+    const same = a.spikes.length === b.spikes.length && a.spikes.every((s, j) => s[0] === b.spikes[j][0] && s[1] === b.spikes[j][1]) && a.v.every((x, i) => x === b.v[i]);
+    ok("6 on a random 300-neuron net, a ring of L + 1 slots (flysim's) and of 36 give the same spikes and the same voltages, bit for bit", same && a.spikes.length > 100, `${a.spikes.length} spikes`);
+    let refused = ""; try { run(net, opts, 10, K.L); } catch (e) { refused = e.message; }
+    ok("6b a ring shorter than L + 1 slots is refused", /at least L \+ 1/.test(refused), refused);
+}
+
+// 6c. a network over the device's binding limit is refused before any buffer is made (a fake device: no GPU needed)
+{
+    let made = 0, refused = ""; const fake = { limits: { maxStorageBufferBindingSize: 1000 }, createBuffer() { made++; return {}; } };
+    try { L.makeLifGpu(fake, L.randomNet(10, 200, { seed: 2 }), { BufferUsage: { STORAGE: 1, COPY_DST: 2, COPY_SRC: 4, UNIFORM: 8 } }); } catch (e) { refused = e.message; }
+    ok("6c a synapse list larger than the device's storage binding limit (1,600 bytes against 1,000) is refused before any buffer is made", /needs a 1600-byte storage binding, over this device's 1000/.test(refused) && made === 0, refused || `made ${made} buffers`);
+}
+
+const skip = headlessGpuSkipReason();
+if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 7-9 not run");
+else {
+    configureVulkanIcd();
+    const { mod } = resolveWebgpu(), inst = mod.create([]), G = mod.globals || globalThis;
+    globalThis.__lifGateInstance = inst;
+    const adapter = await inst.requestAdapter(), dev = await adapter.requestDevice();
+    const gpuOpts = { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode };
+    const sameSpikes = (x, y) => x.length === y.length && x.every((s, j) => s[0] === y[j][0] && s[1] === y[j][1]);
+    const maxDiff = (x, y) => { let d = 0; for (let i = 0; i < x.length; i++) d = Math.max(d, Math.abs(x[i] - y[i])); return d; };
+    async function both(net, opts, steps, { seed = 0, chunk = null } = {}) {
+        const g = L.makeLifGpu(dev, net, { ...gpuOpts, seed, chunk }); g.setInputs(L.inputsOf(net.n, opts));
+        const out = await g.run(steps), s = await g.read(); g.destroy();
+        const c = run(net, opts, steps, 36, seed);
+        return { gpu: out, gs: s, cpu: c };
+    }
+    // 7. the closed-form cases on the GPU
+    {
+        const cases = [["one neuron", L.buildNet(1, [], [], []), { iExt: [10] }, 600], ["chain", L.buildNet(2, [0], [1], [200]), { iExt: [10, 0] }, 600],
+                       ["inhibitory", L.buildNet(2, [0], [1], [-200]), { iExt: [10, 0] }, 600], ["silenced", L.buildNet(2, [0], [1], [200]), { iExt: [10, 0], silenced: [1, 0] }, 600]];
+        const bad = [];
+        for (const [name, net, opts, steps] of cases) { const r = await both(net, opts, steps); if (!sameSpikes(r.gpu.spikes, r.cpu.spikes) || maxDiff(r.gs.v, r.cpu.v) > 1e-4 || r.gs.t !== steps) bad.push(`${name}: ${r.gpu.spikes.length}/${r.cpu.spikes.length} spikes, dv ${maxDiff(r.gs.v, r.cpu.v)}`); }
+        ok("7 on the GPU the closed-form cases (one neuron, a chain, inhibition, silencing) fire on exactly the CPU's steps, voltages within 1e-4 mV", !bad.length, bad.join("; ") || "4 cases");
+    }
+    // 8. a random net with Poisson drive: the hash, the ring and the atomics against the CPU
+    {
+        const n = 2000, net = L.randomNet(n, 60000, { seed: 9 }), opts = { rate: Array.from({ length: n }, (_, i) => (i % 20 === 0 ? 150 : 0)), iExt: Array.from({ length: n }, (_, i) => (i % 7 === 0 ? 4 : 0)) };
+        const r = await both(net, opts, 600, { seed: 4 });
+        const countsSame = r.cpu.counts.every((c, i) => c === r.gpu.counts[i]);
+        ok("8 a random net (2,000 neurons, 60,000 synapses, a 20th Poisson-driven at 150 Hz, a 7th depolarised): the GPU's spikes are the CPU's, step and neuron, and the voltages within 1e-3 mV",
+           sameSpikes(r.gpu.spikes, r.cpu.spikes) && countsSame && r.gpu.seen === r.cpu.spikes.length && r.cpu.spikes.length > 500 && maxDiff(r.gs.v, r.cpu.v) < 1e-3,
+           `${r.gpu.seen} GPU / ${r.cpu.spikes.length} CPU spikes, counts same ${countsSame}, max dv ${maxDiff(r.gs.v, r.cpu.v).toExponential(2)}`);
+    }
+    // 9. steps per dispatch: 1 and 18 give the same run; 19 is refused
+    {
+        const n = 1000, net = L.randomNet(n, 30000, { seed: 21 }), opts = { rate: Array.from({ length: n }, (_, i) => (i % 25 === 0 ? 200 : 0)) };
+        const a = await both(net, opts, 360, { seed: 2, chunk: 1 }), b = await both(net, opts, 360, { seed: 2, chunk: 18 }), c7 = await both(net, opts, 360, { seed: 2, chunk: 7 });
+        let refused = ""; try { L.makeLifGpu(dev, net, { ...gpuOpts, chunk: 19 }); } catch (e) { refused = e.message; }
+        const good = sameSpikes(a.gpu.spikes, b.gpu.spikes) && sameSpikes(c7.gpu.spikes, b.gpu.spikes) && a.gs.v.every((x, i) => x === b.gs.v[i]) && a.gpu.spikes.length > 200 && /chunk must be 1\.\.18/.test(refused);
+        ok("9 one step per dispatch, 7 and 18 give the same spikes and the same voltages bit for bit; 19 (more than the delay) is refused", good, `${a.gpu.spikes.length} spikes; refused: ${refused}`);
+    }
+}
+console.log(fails ? `\nlifShiuWgsl-selfcheck: ${fails} FAILED` : "\nlifShiuWgsl-selfcheck: all checks pass");
+exitCleanly(fails ? 1 : 0);
