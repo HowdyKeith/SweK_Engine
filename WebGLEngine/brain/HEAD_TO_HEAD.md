@@ -6144,3 +6144,19 @@ And **H**: H125's own harness, unchanged (`headToHead125.timingAt` at 21 a side,
 - REPAIRABLE (35%).
 - On TWIST 20, D is at least 10 ms slower than C (40%).
 - F at most G on both cells (85%).
+
+## Round H140, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h140`) -- NOT REPAIRABLE, AND NONE OF THE REGISTERED CAUSES IS THE CAUSE
+Raw results: `brain/rig-results/head-to-head140.json`. All three checks pass (nvidia / pascal / D3D12 driver 32.0.15.8180, the same driver H125 ran on; every arm finite, on its pins, on its path).
+| Arm | TWIST 20 | HANG 10 |
+|---|---|---|
+| C resident, direct, NeDO's gradient | 77.83 ms | 38.71 ms |
+| D resident, direct, exact gradient | 78.38 | 38.03 |
+| E the lab on the resident step | 80.28 | 38.77 |
+| F the lab now (per-iteration, five-dispatch network) | **39.67** | **29.43** |
+| G per-iteration, H119's network (H133's P) | 50.76 | 32.89 |
+On H125's sheet (21 a side, 20 iterations): A resident 79.31 ms, B per-iteration 56.87 ms. **H, H125's own harness unchanged: resident 87.46 ms, per-iteration 63.65 ms** against H125's 40.3 / 66.3.
+**Verdict: NOT REPAIRABLE** as registered: the fastest resident arm is 1.96x F on TWIST 20 and 1.29x on HANG 10. The resident step stays in the code, unused by the lab.
+- **None of the four registered causes accounts for the loss.** The exact gradient costs 0.56 ms on TWIST (-0.67 on HANG); the lab's wrapper 1.9 and 0.7 ms; the scene nothing (A 79.3 against C 77.8 at the same size and count). The harness is not it either: **H125's own harness, run unchanged on the same card and driver, now reads 87.5 ms for the resident step against H125's 40.3**, while its per-iteration number reproduces (63.7 against 66.3). So the resident step's own code became about twice as slow between H125 and now.
+- **What changed in that code, not tested:** since H125, `nedoResident.mjs` changed in H131 (the exact gradient, measured here as under 1 ms) and H135 (self-contact). H135 moved every dispatch of the step to `dispatchWorkgroupsIndirect`, so that a halt can zero the rest of the step. Dawn validates indirect dispatch arguments, which on D3D12 can add work per dispatch; that is the leading suspect, and nothing here measures it.
+- **The lab's change from H134 pays on the card:** F (five-dispatch) is 0.78x G (H119's network) on TWIST 20 and 0.89x on HANG 10, per step of the whole lab path.
+- **Predictions: 2 of 5.** Valid (85%): hit. H reproduces H125 within 20% (60%): missed (87.5 against 40.3; per-iteration 63.7 reproduced). REPAIRABLE (35%): missed. D at least 10 ms slower than C on TWIST (40%): missed (0.56 ms). F at most G on both cells (85%): hit.
