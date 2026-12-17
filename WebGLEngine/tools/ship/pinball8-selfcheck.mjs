@@ -10,7 +10,7 @@
 //   Z5 the return pays for points [2] | Z6 round 7's battery [1] | Z7 round 7's audit balls [6] | Z8 Q2 against SCRIPTED [1] | Z9 the word from the ties-dropped reading [2] |
 //   Z10 the home balls weighed in Q1 [3] | Z11 alpha 0.05 [1] | Z12 the champion the last best on a tie [0 at first: no planted set had a tie for the best; a tie check added; 1] |
 //   Z13 the baseline's ONE not checked against round 5's brain [1] | Z14 the variant file left out of the hash [1] | Z15 the command trains without the baseline [1] |
-//   Z16 an expectation moved [1] | Z17 the gate reads the baseline before the marker [1, but by a crash: the baseline file did not exist yet; rerun once it does, below].
+//   Z16 an expectation moved [1] | Z17 the gate reads the baseline before the marker [1, but by a crash: the baseline file did not exist yet; rerun once it was committed, 1 by name on the row that guards it]. All 17 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
