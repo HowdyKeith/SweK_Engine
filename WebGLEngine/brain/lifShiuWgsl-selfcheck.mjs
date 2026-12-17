@@ -132,6 +132,16 @@ else {
         const good = sameSpikes(a.gpu.spikes, b.gpu.spikes) && sameSpikes(c7.gpu.spikes, b.gpu.spikes) && a.gs.v.every((x, i) => x === b.gs.v[i]) && a.gpu.spikes.length > 200 && /chunk must be 1\.\.18/.test(refused);
         ok("9 one step per dispatch, 7 and 18 give the same spikes and the same voltages bit for bit; 19 (more than the delay) is refused", good, `${a.gpu.spikes.length} spikes; refused: ${refused}`);
     }
+    // 10. reset(): a run after reset is a fresh model's run, on the seed given
+    {
+        const n = 1500, net = L.randomNet(n, 40000, { seed: 31 }), opts = { rate: Array.from({ length: n }, (_, i) => (i % 15 === 0 ? 150 : 0)) };
+        const g = L.makeLifGpu(dev, net, { ...gpuOpts, seed: 5 }); g.setInputs(L.inputsOf(n, opts));
+        await g.run(250); g.reset(9); const again = await g.run(250), s = await g.read(); g.destroy();
+        const fresh = await both(net, opts, 250, { seed: 9 });
+        ok("10 reset(9) after 250 steps on seed 5, then 250 steps: the spikes, counts and voltages of a fresh model on seed 9, bit for bit, and t restarts at 0",
+           sameSpikes(again.spikes, fresh.gpu.spikes) && again.counts.every((c, i) => c === fresh.gpu.counts[i]) && s.v.every((x, i) => x === fresh.gs.v[i]) && s.t === 250 && again.spikes.length > 100,
+           `${again.spikes.length} spikes`);
+    }
 }
 console.log(fails ? `\nlifShiuWgsl-selfcheck: ${fails} FAILED` : "\nlifShiuWgsl-selfcheck: all checks pass");
 exitCleanly(fails ? 1 : 0);

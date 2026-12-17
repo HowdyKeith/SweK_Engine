@@ -197,6 +197,13 @@ export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 
         const [v, g, r] = await Promise.all([readBack(vB, 4 * n), readBack(gB, 4 * n), readBack(rB, 4 * n)]);
         return { t, v: new Float32Array(v), g: new Float32Array(g), refr: new Uint32Array(r) };
     }
+    /** Back to rest at t = 0 (voltages at v_0, conductances, refractory counters and the ring cleared), optionally on a new seed;
+     *  the network and the inputs stay. A run after reset() is the run of a fresh model with that seed. */
+    function reset(newSeed = seed) {
+        seed = newSeed >>> 0; t = 0;
+        gpu.queue.writeBuffer(vB, 0, new Float32Array(n).fill(p.v_0)); gpu.queue.writeBuffer(gB, 0, new Float32Array(n)); gpu.queue.writeBuffer(rB, 0, new Uint32Array(n));
+        gpu.queue.writeBuffer(ringB, 0, new Int32Array(M * n));
+    }
     const destroy = () => { for (const b of [vB, gB, rB, ringB, rowB, synB, inB, recB, uB]) b.destroy(); };
-    return { n, K, M, setInputs, run, read, destroy, get t() { return t; } };
+    return { n, K, M, setInputs, run, read, reset, destroy, get t() { return t; }, get seed() { return seed; } };
 }

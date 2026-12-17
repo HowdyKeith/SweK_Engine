@@ -171,6 +171,16 @@
    "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software"
   },
   {
+   "round": "142",
+   "priority": 7,
+   "hours": 1.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: Shiu et al. 2024's sugar GRNs -> MN9 on the real FlyWire v783 graph, fetched hash-pinned to ~/.swek/flywire (never into the tree)",
+   "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

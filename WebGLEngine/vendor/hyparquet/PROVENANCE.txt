@@ -1,0 +1,11 @@
+hyparquet 1.33.2
+MIT (LICENSE beside this file; copyright Hyperparam)
+https://github.com/hyparam/hyparquet
+vendored 2026-12-17 from the npm registry: hyparquet-1.33.2.tgz, sha256 4403375d61e2f3a44f472fea769e50cd52e11b5b2eb33cd8407ca26c364f74d0
+  (npm shasum 035fb1f52107f954c7aea11bc6c9c80a52b5757c). src/*.js only, unchanged; no dependencies. 1.33.2 was the newest
+  release more than two weeks old on the day.
+Used by brain/flywireData.mjs to read the FlyWire connectivity parquet (Shiu et al. 2024's Connectivity_783.parquet) that
+the user downloads; the data itself is never in this tree. SNAPPY and uncompressed pages are decoded by hyparquet itself;
+gzip and zstd are handed node:zlib's decoders where Node has them.
+VERIFIED BY READING FILES, NOT BY READING THE CODE: brain/flywireData-selfcheck.mjs reads synthetic parquet files written by
+pyarrow (snappy and gzip, several row groups, int64 and int32 columns) and checks every value.
