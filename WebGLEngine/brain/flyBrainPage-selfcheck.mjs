@@ -28,6 +28,10 @@
 // Rows 6-7 (H148: the Fastest setting and the running window sum): Z10 the window never taken off on leaving -> 7 red; Z11 no doubling cap
 //   -> 6 red; Z12 a fixed setting ignored -> 7 red. Z9 (Fastest never adapts) -> 0 red here, since its starting 90 is a valid batch: it is
 //   held by tools/ship/headToHead148-selfcheck.mjs row 2b, where it goes red by name.
+// Rows 8-8b (the speed readout end to end, after H148): R1 the readout back on model time only -> 8b red; R2 the wall-clock anchor not reset
+//   on Run -> 8b red; R4 the state reports no figure -> 8, 8b red. R3 (the text built from the model's speed, the state's figure end to end)
+//   -> 0 red at first: at Fastest on this box both read "1.8x slower", so row 8 could not tell them apart. 8b now checks the text where the
+//   two differ about 5x (18 steps a frame), and R3 re-sabotaged (the text built from 0.1 / msPer) reads red at 8 and 8b by name.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -60,8 +64,17 @@ else {
         const w = f.contentWindow, d = f.contentDocument, st = () => w.__flyBrain.state(), out = {};
         out.ready = st();
         d.getElementById("run").click();
-        await waitFor(() => st().steps >= 12000 && st().spikes > 0, 180000);
-        out.ran = st(); out.win = w.flyBrainWindowDrift();
+        await waitFor(() => st().steps >= 6000, 180000); const ea = { steps: st().steps, t: performance.now() };
+        await waitFor(() => st().steps >= 12000 && st().spikes > 0, 180000); const eb = { steps: st().steps, t: performance.now() };
+        out.ran = st(); out.mine = ((eb.steps - ea.steps) * 0.1) / (eb.t - ea.t); out.speedText = d.getElementById("speedOut").textContent;
+        {   // the same at 18 steps a frame, where the display's frames, not the model, set the pace
+            const sp = d.getElementById("speed"); sp.value = "18"; sp.dispatchEvent(new w.Event("change"));
+            d.getElementById("run").click(); await new Promise((r) => setTimeout(r, 300)); d.getElementById("run").click();
+            const s0 = st().steps; await waitFor(() => st().steps >= s0 + 900, 60000); const fa = { steps: st().steps, t: performance.now() };
+            await waitFor(() => st().steps >= fa.steps + 1800, 60000); const fb = { steps: st().steps, t: performance.now() };
+            out.slow = { page: st().xRealTime, mine: ((fb.steps - fa.steps) * 0.1) / (fb.t - fa.t), model: 0.1 / st().msPerStep, text: d.getElementById("speedOut").textContent };
+            sp.value = "auto"; sp.dispatchEvent(new w.Event("change"));
+        } out.win = w.flyBrainWindowDrift();
         out.auto = [[90, 5], [90, 100], [3600, 1], [18, 1000], [90, 25]].map(([s, ms]) => w.flyBrainNextAuto(s, ms));
         const cv = d.getElementById("raster"), px = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
         let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 120 && px[i + 2] < 80) lit++;
@@ -118,6 +131,11 @@ else {
            p.ready.stepsPerFrame === 0 && JSON.stringify(p.auto) === "[180,18,3600,18,90]" && p.ran.stepsPerFrame >= 18 && p.ran.stepsPerFrame <= 3600 && p.ran.stepsPerFrame % 18 === 0, JSON.stringify({ auto: p.auto, spf: p.ran.stepsPerFrame, msPerStep: p.ran.msPerStep, fps: p.ran.fps }));
         ok("!! 7. the last second's counts kept as a running sum equal a fresh re-sum after the window has rolled over (the model passed 10,000 steps), and a fixed setting is honoured (900 on the CPU engine)",
            p.ran.steps >= 12000 && p.win.worst === 0 && p.win.runs > 1 && p.cpu.stepsPerFrame === 900, JSON.stringify({ steps: p.ran.steps, win: p.win, cpuSpf: p.cpu.stepsPerFrame }));
+        ok("!! 8. the speed readout is end to end: its x real time is within 25% of the gate's own wall-clock measure of model time (frames and drawing included) and the text says that number",
+           p.ran.xRealTime > 0 && Math.abs(p.ran.xRealTime / p.mine - 1) <= 0.25 && p.speedText.startsWith((p.ran.xRealTime >= 1 ? p.ran.xRealTime.toFixed(1) : (1 / p.ran.xRealTime).toFixed(1)) + "x") && /\(model [0-9.]+ ms\/step/.test(p.speedText),
+           JSON.stringify({ page: p.ran.xRealTime, gate: p.mine, text: p.speedText }));
+        ok("!! 8b at 18 steps a frame, where frames set the pace, the readout still matches the gate's wall clock within 25% and is well under the model's own speed",
+           Math.abs(p.slow.page / p.slow.mine - 1) <= 0.25 && p.slow.model > 2 * p.slow.mine && p.slow.text.startsWith((1 / p.slow.page).toFixed(1) + "x slower than real time"), JSON.stringify(p.slow));
         ok("!! 4. Pause stops the clock and Reset returns the model to t = 0", p.paused.a === p.paused.b && p.reset.steps === 0 && p.reset.spikes === 0, JSON.stringify({ paused: p.paused, reset: p.reset.steps }));
     }
 }

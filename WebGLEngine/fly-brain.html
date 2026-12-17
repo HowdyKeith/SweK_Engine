@@ -97,7 +97,7 @@ function nextAuto(steps, ms) { const want = steps * AUTO_MS / Math.max(ms, 0.5);
 window.flyBrainNextAuto = nextAuto;
 // For the gate: how far the running window sum is from a fresh re-sum of the window it holds (must be 0), and how many runs it holds.
 window.flyBrainWindowDrift = () => { let worst = 0; const re = new Float64Array(S.fired ? S.fired.length : 0); for (const x of S.recent) for (let i = 0; i < re.length; i++) re[i] += x.counts[i]; for (let i = 0; i < re.length; i++) worst = Math.max(worst, Math.abs(re[i] - S.fired[i])); return { worst, runs: S.recent.length }; };
-window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent, stepsPerFrame: S.lastSteps || 0, frames: S.frames, msPerStep: S.wallSteps ? S.wallMs / S.wallSteps : null, fps: S.frames > 1 ? (S.frames - 1) * 1000 / (performance.now() - S.frameT0) : null }) };
+window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent, stepsPerFrame: S.lastSteps || 0, frames: S.frames, xRealTime: S.xReal ?? null, msPerStep: S.wallSteps ? S.wallMs / S.wallSteps : null, fps: S.frames > 1 ? (S.frames - 1) * 1000 / (performance.now() - S.frameT0) : null }) };
 
 function status(text, err = false) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -137,7 +137,7 @@ async function start(b) {
     status(`${brain.label} ready on ${$("engine").value === "gpu" ? "WebGPU" : "the CPU (skipping neurons at rest)"}. Press Run.`);
 }
 function clearView() {
-    S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0; S.frames = 0; S.frameT0 = 0; S.lastSteps = 0; S.autoSteps = 90;
+    S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0; S.frames = 0; S.frameT0 = 0; S.lastSteps = 0; S.autoSteps = 90; S.xReal = null; S.runT0 = performance.now(); S.runStep0 = 0;
     rctx.fillStyle = "#04060b"; rctx.fillRect(0, 0, raster.width, raster.height); qctx.fillStyle = "#04060b"; qctx.fillRect(0, 0, rate.width, rate.height);
 }
 
@@ -188,8 +188,12 @@ let lastSide = 0;
 function update(winSteps) {
     const secs = winSteps * 1e-4, msPer = S.wallMs / S.wallSteps;
     $("tModel").textContent = (model.t / 10).toFixed(1) + " ms";
-    const x = 0.1 / msPer, act = model.activeSum !== undefined && model.t ? `; ${(100 * model.activeSum / (model.t * brain.net.n)).toFixed(1)}% of neurons stepped` : "";
-    $("speedOut").textContent = `${msPer.toFixed(3)} ms/step (${x >= 1 ? x.toFixed(1) + "x faster than" : (1 / x).toFixed(1) + "x slower than"} real time${act})`;
+    // End to end since Run was pressed: model time over wall time, frames and drawing included (H148: the model's own run time alone
+    // read 1.0x real time for a setting that ran at 0.53x). The model's own cost per step is shown beside it.
+    const wall = performance.now() - S.runT0, x = wall > 0 ? ((model.t - S.runStep0) * 0.1) / wall : 0;
+    S.xReal = x;
+    const act = model.activeSum !== undefined && model.t ? `; ${(100 * model.activeSum / (model.t * brain.net.n)).toFixed(1)}% of neurons stepped` : "";
+    $("speedOut").textContent = `${x >= 1 ? x.toFixed(1) + "x faster than" : (1 / Math.max(x, 1e-9)).toFixed(1) + "x slower than"} real time (model ${msPer.toFixed(3)} ms/step${act})`;
     let spikes = 0; for (const x of S.recent) spikes += x.seen;
     $("popRate").textContent = fmt(spikes / secs);
     if (performance.now() - lastSide < 400) return;
@@ -230,7 +234,7 @@ $("useFiles").onclick = async () => {
         await start({ kind: "flywire", pinned, net: g.net, ids: g.ids, index: g.index, sugar, watch, watchSet: new Set(watch.map((w) => w.i)), label: `FlyWire graph (${pinned ? "the pinned v783 files" : hc === null ? "files not hash-checked: this page is not on a secure origin" : "files that differ from the pinned v783 copies"}; ${sugar.length} sugar GRNs, ${mn9.found.length} MN9)` });
     } catch (e) { status(e.message, true); } finally { filesReady(); }
 };
-$("run").onclick = () => { running = !running; $("run").textContent = running ? "Pause" : "Run"; if (running) { status(`${brain.label}: running.`); requestAnimationFrame(frame); } else status(`${brain.label}: paused at ${(model.t / 10).toFixed(1)} ms.`); };
+$("run").onclick = () => { running = !running; $("run").textContent = running ? "Pause" : "Run"; if (running) { S.runT0 = performance.now(); S.runStep0 = model.t; status(`${brain.label}: running.`); requestAnimationFrame(frame); } else status(`${brain.label}: paused at ${(model.t / 10).toFixed(1)} ms.`); };
 $("reset").onclick = async () => { running = false; $("run").textContent = "Run"; while (busy) await new Promise((r) => setTimeout(r, 20)); model.reset(1); model.setInputs(inputs()); clearView(); status(`${brain.label}: back to rest.`); };
 $("drive").onchange = () => { if (model) model.setInputs(inputs()); };
 
