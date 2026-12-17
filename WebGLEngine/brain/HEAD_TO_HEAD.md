@@ -6115,3 +6115,32 @@ Raw results: `brain/rig-results/head-to-head139.json`. All three checks pass (ha
 - **FOLD makes no self-contact pair** in this scene setup (0 pairs in both arms over 150 steps, as in H136), so its row is a contact-free timing. The registration did not say so; it does not change the verdict, which DRAPE alone also fails.
 - Together with H133, the resident step is slower than the per-iteration path everywhere it has now been timed on hardware since H125.
 - **Predictions: 1 of 4.** Valid (85%): hit. WORTH IT (45%): missed. DRAPE R/W' at most 0.6 (30%): missed (1.55). R's contact-step median at least 20% over its all-step median on DRAPE (55%): missed (100.40 against 85.54, +17%).
+
+## Round H140, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the resident step round"): WHERE THE RESIDENT STEP LOST ITS SPEED
+### 1. Why
+H125 timed the resident step on Greener's GTX 1080 at 40.3 ms against 66.3 for the per-iteration path (a 21-a-side sheet, 20 iterations). H133 timed the lab's resident step on the same card at 76.6 against 53.8 (TWIST, 21 a side, 20 iterations), and H139 found it 1.55x slower with self-contact. Between them: the exact gradient in WGSL (H131), self-contact in the resident step (H135), the lab's wrapper (`nedoLabScene.makeCloth`), a different scene (H125's hanging test sheet against the lab's TWIST and HANG), and a different harness (H125 interleaved each step with a JavaScript step of about 2 s; H133 ran each arm alone). This round separates them, to show whether the resident step can be made worth having again.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h140`, GPU required), in Node with Dawn. One harness for arms A-G: each arm alone, on its own state from rest, 5 untimed steps then 60 timed, each awaited; the arm's number is the median.
+- **A**: H125's sheet (`headToHead125.sheetScene(21)`), 20 iterations, the resident step called directly, NeDO's gradient, no self-contact (H125's resident arm).
+- **B**: the same sheet, the per-iteration path with H119's network, NeDO's gradient (H125's per-iteration arm).
+
+On each of the lab's cells TWIST 20 and HANG 10 (the proposer's counts):
+- **C**: the resident step called directly, NeDO's gradient, no self-contact.
+- **D**: as C with the exact gradient.
+- **E**: the lab's `makeCloth` with a resident step handed in (H133's R: exact gradient, bound without self-contact, the 30-step pair check).
+- **F**: the lab's `makeCloth`, per-iteration, the five-dispatch network, self-contact on (the lab now).
+- **G**: as F with H119's network (H133's P).
+
+And **H**: H125's own harness, unchanged (`headToHead125.timingAt` at 21 a side, 20 iterations: 3 warm-up and 20 timed steps, interleaved with the JavaScript step).
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every arm finite throughout, pins on target.
+3. Every timed step of E on the resident path, of F and G on the per-iteration path.
+### 4. Verdict
+**REPAIRABLE** if, on both lab cells, the fastest of C, D and E is at most 0.8 x F; otherwise **NOT REPAIRABLE** (then the resident step is left in the code, unused by the lab). Reported, not graded: H against H125's 40.3 / 66.3 ms; A/B; the steps C to D (the exact gradient), D to E (the lab's wrapper), A against C (the scene); F/G.
+### 5. Predictions
+- Valid (85%).
+- H reproduces H125 within 20% on both of its numbers (60%).
+- REPAIRABLE (35%).
+- On TWIST 20, D is at least 10 ms slower than C (40%).
+- F at most G on both cells (85%).
