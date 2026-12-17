@@ -47,7 +47,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-live-view-faster",
-        blocker: "HARDWARE -- BUILT 2026-12-17 as H148 in the ccr-ca830954 chat (the page change is in; rig-h148 waits for Greener's card); take it only if H148's RESULT is not in brain/HEAD_TO_HEAD.md.",
+        blocker: "CLOSED 2026-12-17 by H148 (brain/HEAD_TO_HEAD.md): the Fastest setting runs the real brain at 5.22x real time end to end on the GTX 1080, 9.89x the old 90-a-frame default, at 33 fps.",
         what: "fly-brain.html holds the GPU engine to about real time (H145: 0.101 ms/step live against 0.014 ms/step in exact runs on the GTX 1080) because it reads back and draws once per 18-180 steps. Let it run more steps per frame, adapting to the card.",
         how: "Page change plus a rig round timing the live view at several settings, with spikes checked against H142.",
         why: "The model runs about 7x faster than real time on a 2016 card; the page should be able to show that.",

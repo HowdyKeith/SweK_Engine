@@ -6494,3 +6494,27 @@ Predictions:
 - RISES WITH RATE (85%): **miss** (the flat sub-threshold stretch).
 - REPRODUCED (55%): **miss**.
 - Still below sugar's 150 Hz rate even at 260 Hz (70%): **hit** (65.4 against 95.3).
+
+## Round H148, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, rig-h148, 18 s): FASTER
+
+All four checks passed: hardware adapter (nvidia / pascal) and the pinned files; the page's exact runs equal Greener's H142 trials 0-4 to the spike; a zero window drift and a full live run at every setting; no page error.
+
+End to end, from 2,000 to 32,000 steps of model time, frames and drawing included:
+
+| Setting | Steps of model time a second | x real time | Frames a second | Steps a frame at the end |
+|---|---|---|---|---|
+| 90 (the old default) | 5,273 | 0.53 | 58.6 | 90 |
+| 900 | 42,672 | 4.27 | 47.4 | 900 |
+| **Fastest** (the new default) | **52,172** | **5.22** | **33.3** | 1,584 |
+
+- **FASTER:** Fastest runs 9.89x the old default, 5.22x real time, at 33 frames a second. All three bars hold with room.
+- **A correction to H145:** H145 reported the live view at "about real time" (0.101 ms a step), but that was the model's own run time, the page's speed readout. End to end, with frames and drawing, the old 90-a-frame default ran at 0.53x real time: one frame a display refresh, so 90 steps every 17 ms. The page's readout still measures model time only (here it read 1.0x, 4.9x and 5.6x), so it overstates the old setting's speed by about 2x; it is not graded here.
+- **Fastest against 900:** 1.22x, from about 1,600 steps a frame at 33 fps against 900 at 47 fps. The model takes 0.018 ms a step in Fastest, close to the 0.013-0.015 ms of H145's exact runs.
+
+Predictions:
+- Valid (85%): **hit**.
+- Fastest at least 2x the 90 setting (80%): **hit** (9.89x).
+- Fastest at least real time (85%): **hit** (5.22x).
+- Fastest at 20 frames a second or more (70%): **hit** (33.3).
+- FASTER (55%): **hit**.
+- Fastest beats the fixed 900 setting (50%): **hit** (1.22x).
