@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h145",
+ "kind": "rounds",
+ "rounds": [
+  "145"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T18:19:44Z",
+ "commit": "481c98bf58abb41cfeed53dced247000dd26769f",
+ "by": "Greener",
+ "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder",
+ "sig": "47c6c2e2f154c112a82c54190a24a9e05b9d23bd3c23f0bae8674758ade25235"
+}
