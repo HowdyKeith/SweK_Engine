@@ -6046,3 +6046,8 @@ All four checks pass. 1,793 s here (C on the CPU, R on SwiftShader). brain/rig-r
 - **The resident step looks no worse than the CPU path on what DAT can see** (both zero). On the old count R ran higher on 4 of 5 starts, but that count is now known to measure filtered wrinkles, which swing between 0 and 109 with a 1e-7 m nudge.
 - **Predictions: 5 of 5.** Valid (90%), C on DRAPE zero (95%), R on DRAPE zero on all 5 (70%), FOLD zero on all 10 (80%), CLEAN (60%).
 - **Next, as registered:** checks that read crossings move to the visible count, as a separate gated change. H135 and H136 stand as registered (their check 3 used the old count).
+
+### H138, follow-up (2026-12-17; Keith: "move the crossing checks to the visible count")
+- **No live check read the old count:** only the round libraries H107, H113, H118, H120 and H135-H137 did, and they keep their checks as registered, so their recorded verdicts reproduce. clothSelfContact.intersections' header now says checks from H138 on read `visible`, and that `inScope` is kept only for reproduction.
+- **The guard that was missing is added:** physics/learned/nedoLabCrossings-selfcheck.mjs runs the lab's own cloth (makeCloth, DRAPE, NeDO at its auto 10 iterations, self-contact on, the CPU path) for 90 steps and requires zero visible crossings at every step. The run reproduces H138's C seed 0 exactly (30 old-count crossing-steps, at steps 75-88), and a corner edge stood through the sheet's middle is seen (37 visible), so the count is not blind.
+- **It tests something real:** with DAT's cuts ignored the same 90 steps have 360 visible crossing-steps, and with self-contact off 483, both from step 59. With self-contact on: 0.

@@ -433,7 +433,10 @@ export function datFractions(origin, disp, pairs, faces, edges, gamma, onPair = 
 
 // Edge-triangle intersections (H107's measure): a segment through a triangle, sharing no vertex with it. With a
 // filter (filterKeys), also counts those in DAT's scope: a crossing is OUT of scope when both of the edge's ends are
-// filtered against the triangle, since DAT never sees such a pair (H107, amendment 2). Returns { all, inScope }.
+// filtered against the triangle, since DAT never sees such a pair (H107, amendment 2). Returns { all, inScope, visible }.
+// FROM H138 ON, CHECKS READ `visible`: a crossing none of whose 5 witnesses is filtered. H137 found that every DRAPE
+// crossing `inScope` counts entered through a filtered witness, so inScope counts crossings DAT is told not to look at.
+// inScope stays, unchanged, so H107-H137 reproduce; nothing new should be graded on it.
 export function intersections(x, faces, edges, filter = null) {
     const nf = faces.length / 3, ne = edges.length / 2, cell = 0.03, grid = new Map(), key = (i, j, k) => `${i},${j},${k}`;
     for (let f = 0; f < nf; f++) {
