@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h133",
+ "kind": "rounds",
+ "rounds": [
+  "133"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T04:29:00Z",
+ "commit": "74c34baf0393c73fea9c806c5fcce3d93694817f",
+ "by": "Greener",
+ "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter",
+ "sig": "3dd842135f3bb203b608944b9009ae507e48e728b6797d66313d209c51e75cab"
+}
