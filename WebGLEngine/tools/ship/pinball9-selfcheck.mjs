@@ -12,6 +12,11 @@
 //   ties-dropped reading [5] | Z10 the home balls weighed [3] | Z11 alpha 0.05 [1] | Z12 the baseline's MANY unchecked [1] | Z13 round 8's champion
 //   taken as brain 1 [2] | Z14 the command trains without the baseline [1] | Z15 an expectation moved [1] | Z16 the speeds and angles dropped [1] |
 //   Z17 the champion the worst brain [2] | Z18 the gate reads the baseline before the marker, run once the baseline was committed [1, by name]. All 18 red.
+//
+// VERDICT SABOTAGES (2026-12-17, after the reading; each run, then restored by hash; reds in brackets):
+//   V1 the note says the run restarted [1] | V2 an expectation marked wrongly [1] | V3 the row still says TAKEN [1] | V4 alpha 0.05 [3] |
+//   V5 the champion the worst brain [4] | V6 Q1's tie rule dropped from the word [7] | V7 the replay plays round 8's brain [1] |
+//   V8 the replay runs an audit after the marker [1] | V9 a reading line changed [1] | V10 a replay ball taken from home [1]. All 10 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -170,5 +175,60 @@ section(() => {
 });
 
 // === THE VERDICT (brain/PINBALL9_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at d31076abf before it was read, and is read here from the file; three of the champion's audit balls played again)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    const R = C.reading(lines, JSON.parse(src(C.BASELINE)), MANY);
+    ok("!! the results file is the one the run wrote: 10 records (8 brains, the recheck, the audit), sha256 140c2b828406...", lines.length === 10 && createHash("sha256").update(bytes).digest("hex") === "140c2b828406c736bad39be6c3b39a74d488ac43a33c57f8279dd0d07f57d292");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 8 REL brains once with the recipe on the drawn tables, brain 1 the same twice, the champion the one the records choose, the baseline round 8's champion (brain 5), SCRIPTED and NONE, every audit and home ball once for every player on its own table, every launch at 0.5",
+        "REL validation mean seconds by brain: 1 36.34, 2 35.66, 3 37.42, 4 39.24, 5 33.45, 6 37.09, 7 36.17, 8 35.94; the champion is brain 4",
+        "player     mean s  median s  mean pts  median pts  alive at 60 s   (the twelve new tables, 1200 balls)",
+        "REL         36.05     38.90      1321        1200            467",
+        "MANY        35.45     36.18      1245        1100            453",
+        "SCRIPTED    37.50     42.77       937         800            501",
+        "NONE         5.03      5.16       104           0              0",
+        "table  slope  gap     bumpers  REL s  MANY s  SCRIPTED s   REL against SCRIPTED on seconds   REL against MANY on seconds",
+        "  213  20.15   0.108        2  22.85   21.61       24.35   27 above, 41 below, 32 equal   31 above, 32 below, 37 equal",
+        "  214  25.38   0.343        2  29.59   28.98       28.85   48 above, 50 below, 2 equal   46 above, 48 below, 6 equal",
+        "  215  28.05  -0.170        3  36.38   33.53       43.16   24 above, 41 below, 35 equal   43 above, 30 below, 27 equal",
+        "  216  24.64   0.380        4  28.30   28.43       29.34   37 above, 48 below, 15 equal   45 above, 38 below, 17 equal",
+        "  217  21.95  -0.354        3  57.24   56.42       53.57   19 above, 8 below, 73 equal   10 above, 7 below, 83 equal",
+        "  218  29.16  -0.061        3  37.80   41.35       45.00   33 above, 49 below, 18 equal   34 above, 50 below, 16 equal",
+        "  219  24.05  -0.394        2  56.52   56.13       55.85   13 above, 10 below, 77 equal   7 above, 11 below, 82 equal",
+        "  220  22.81   0.174        2  39.69   36.84       40.93   42 above, 45 below, 13 equal   50 above, 35 below, 15 equal",
+        "  221  27.15   0.294        3  16.07   17.04       18.40   36 above, 37 below, 27 equal   30 above, 36 below, 34 equal",
+        "  222  25.06  -0.137        4  49.57   48.40       46.09   35 above, 24 below, 41 equal   29 above, 25 below, 46 equal",
+        "  223  27.46   0.136        5  33.01   32.23       36.20   39 above, 46 below, 15 equal   48 above, 43 below, 9 equal",
+        "  224  31.75   0.385        2  25.56   24.38       28.25   39 above, 53 below, 8 equal   45 above, 48 below, 7 equal",
+        "Q1 (seconds of play, REL against SCRIPTED, the same ball, the twelve new tables): 392 above, 452 below, 356 equal; exact two-sided p 1.000e+0",
+        "  TOLD WHERE THE FLIPPERS ARE THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES",
+        "  the ties-dropped reading (registered beside the word, not the word): 392 above, 452 below; p 4.221e-2: TOLD WHERE THE FLIPPERS ARE THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES",
+        "Q2 (seconds of play, REL against MANY, the same ball, the twelve new tables): 418 above, 403 below, 379 equal; exact two-sided p 1.000e+0",
+        "  TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES",
+        "  the ties-dropped reading (registered beside the word, not the word): 418 above, 403 below; p 6.251e-1: TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES",
+        "  (two tests at alpha 0.01 each, no correction across them)",
+        "described: on seconds, REL against NONE 1062 above, 58 below, 80 equal; on points, REL against SCRIPTED 699 above, 349 below, 152 equal; at home (round 4's table, balls 991301 to 991400) REL 40.05 s a ball, against SCRIPTED 40 above, 40 below, 20 equal, against MANY 40 above, 38 below, 22 equal"]), J(C.readingLines(R).slice(20, 26)));
+    ok("!! *** Q1 TOLD WHERE THE FLIPPERS ARE THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES (392 to 452, 356 equal) ***", R.tests.Q1.word === C.WORDS.Q1[2] && R.tests.Q1.above === 392 && R.tests.Q1.below === 452 && R.tests.Q1.ties === 356);
+    ok("!! *** Q2 TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES (418 to 403, 379 equal) ***", R.tests.Q2.word === C.WORDS.Q2[2] && R.tests.Q2.above === 418 && R.tests.Q2.below === 403 && R.tests.Q2.ties === 379);
+    ok("!! the ties-dropped readings, registered beside the words and not the words: both CANNOT, Q1 at p 4.2e-2, Q2 at p 0.63", R.tests.Q1.dropped.word === C.WORDS.Q1[2] && R.tests.Q2.dropped.word === C.WORDS.Q2[2] &&
+        R.tests.Q1.dropped.p > 4.15e-2 && R.tests.Q1.dropped.p < 4.25e-2 && R.tests.Q2.dropped.p > 0.62 && R.tests.Q2.dropped.p < 0.63, `${R.tests.Q1.dropped.word} ${R.tests.Q2.dropped.word}`);
+    const champ = lines.find((r) => r.kind === "brain" && r.seed === 4), audit = lines.find((r) => r.kind === "audit"), diff = [], played = [];
+    for (const i of [0, 599, 1199]) { const b = audit.balls[i]; played.push(b.s); const again = { k: b.k, ...C.relBall(champ.weights, C.tableOfK(b.k), b.s) }; delete again.ret; if (J(again) !== J(b)) diff.push(b.s); }
+    ok("!! PLAYED AGAIN AFTER THE READING (chosen before it: the first, middle and last audit balls): the champion's balls 990001, 990600 and 991200 give their records to the bit", audit.seed === 4 && audit.weightsHash === champ.weightsHash &&
+        J(played) === J([990001, 990600, 991200]) && diff.length === 0, J({ played, diff }));
+    const note = src("brain/PINBALL9_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the run, the ties-dropped readings, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.Q1.word}\``) && res.includes(`\`${R.tests.Q2.word}\``) && /d31076abf/.test(res) && /in one run of 119\.5 minutes at 2 jobs, with no restart/.test(res) &&
+        /Q1 392 to 452, p 4\.2e-2, CANNOT; Q2 418 to 403, p 0\.63, CANNOT/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /The champion is brain 4/.test(res) &&
+        /Q1 CANNOT \(70\): \*\*came\*\*/.test(res) && /Q1 SHORTER \(20\): \*\*did not come\*\*/.test(res) && /Q1 LONGER \(10\): \*\*did not come\*\*/.test(res) &&
+        /Ties-dropped Q1 SHORTER \(45\): \*\*did not come\*\*/.test(res) && /ties-dropped Q1 CANNOT \(40\): \*\*came\*\*/.test(res) &&
+        /Q2 CANNOT \(75\): \*\*came\*\*/.test(res) && /Q2 LONGER \(20\): \*\*did not come\*\*/.test(res) && /Q2 SHORTER \(5\): \*\*did not come\*\*/.test(res) &&
+        /Ties-dropped Q2 LONGER \(50\): \*\*did not come\*\*/.test(res) && /ties-dropped Q2 CANNOT \(40\): \*\*came\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "swek-brains-play-pinball"')[1].split("},")[0];
+    ok("the backlog row says round 9 is DONE, names section 7, both words and the ties-dropped readings", /ROUND 9 DONE -- read 2026-12-17 \(brain\/PINBALL9_WIP\.md section 7, results d31076abf\): TOLD WHERE THE FLIPPERS ARE THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES .*TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES .*CANNOT too \(p 4\.2e-2 and 0\.63\)/.test(row) && /round 9 was TAKEN 2026-12-17/.test(row) && !/ROUND 9 TAKEN/.test(row));
+    const post = src("tools/ship/pinball9-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing, runs no audit and starts no process: it plays three balls again", !/C\.(trainBrain|auditOf|baseline)\(/.test(post) && (post.match(/C\.relBall\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\npinball9-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

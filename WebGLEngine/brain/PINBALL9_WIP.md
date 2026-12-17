@@ -63,3 +63,68 @@ trained.
 `node tools/ship/takePinball9.mjs run [--jobs N]`: nine trainings (about 22 minutes each, as round 8's) and the audit, into
 `brain/pinball9Round.jsonl`, committed whole before `... read`. A resumed run is said in the result. The verdict will be section
 7, "The result".
+
+## 7. The result (read once, 2026-12-17, from `brain/pinball9Round.jsonl` as committed unread at d31076abf; sha256 140c2b828406...)
+The checks held: eight REL brains once with the recipe on the drawn tables, brain 1 the same twice, the champion the one the
+records choose, the baseline round 8's champion (brain 5), SCRIPTED and NONE, every audit and home ball once for every player on
+its own table, every launch at 0.5. The round ran once, in one run of 119.5 minutes at 2 jobs, with no restart (the brains took
+22.3 to 25.7 minutes each, the recheck 24.2).
+
+REL validation mean seconds by brain (100 balls, 860001 to 860100, on tables 311 to 320): 1 36.34, 2 35.66, 3 37.42, **4 39.24**,
+5 33.45, 6 37.09, 7 36.17, 8 35.94. The champion is brain 4.
+
+| player (1,200 audit balls, 990001 to 991200, on tables 213 to 224) | mean s | median s | mean points | median points | alive at 60 s |
+|---|---|---|---|---|---|
+| REL (brain 4) | 36.05 | 38.90 | 1321 | 1200 | 467 |
+| MANY (round 8's brain 5) | 35.45 | 36.18 | 1245 | 1100 | 453 |
+| SCRIPTED | 37.50 | 42.77 | 937 | 800 | 501 |
+| NONE | 5.03 | 5.16 | 104 | 0 | 0 |
+
+| question | sign test, paired by ball, a tie counted against the claim | word |
+|---|---|---|
+| Q1 | REL against SCRIPTED on seconds: 392 above, 452 below, 356 equal, p 1.0 | `TOLD WHERE THE FLIPPERS ARE THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES` |
+| Q2 | REL against MANY on seconds: 418 above, 403 below, 379 equal, p 1.0 | `TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES` |
+
+Two tests at alpha 0.01 each, no correction across them. The ties-dropped readings, registered beside the words and not the
+words: Q1 392 to 452, p 4.2e-2, CANNOT; Q2 418 to 403, p 0.63, CANNOT.
+
+| table | slope | gap | bumpers | REL s | MANY s | SCRIPTED s | REL against SCRIPTED | REL against MANY |
+|---|---|---|---|---|---|---|---|---|
+| 213 | 20.15 | 0.108 | 2 | 22.85 | 21.61 | 24.35 | 27 above, 41 below, 32 equal | 31 above, 32 below, 37 equal |
+| 214 | 25.38 | 0.343 | 2 | 29.59 | 28.98 | 28.85 | 48 above, 50 below, 2 equal | 46 above, 48 below, 6 equal |
+| 215 | 28.05 | -0.170 | 3 | 36.38 | 33.53 | 43.16 | 24 above, 41 below, 35 equal | 43 above, 30 below, 27 equal |
+| 216 | 24.64 | 0.380 | 4 | 28.30 | 28.43 | 29.34 | 37 above, 48 below, 15 equal | 45 above, 38 below, 17 equal |
+| 217 | 21.95 | -0.354 | 3 | 57.24 | 56.42 | 53.57 | 19 above, 8 below, 73 equal | 10 above, 7 below, 83 equal |
+| 218 | 29.16 | -0.061 | 3 | 37.80 | 41.35 | 45.00 | 33 above, 49 below, 18 equal | 34 above, 50 below, 16 equal |
+| 219 | 24.05 | -0.394 | 2 | 56.52 | 56.13 | 55.85 | 13 above, 10 below, 77 equal | 7 above, 11 below, 82 equal |
+| 220 | 22.81 | 0.174 | 2 | 39.69 | 36.84 | 40.93 | 42 above, 45 below, 13 equal | 50 above, 35 below, 15 equal |
+| 221 | 27.15 | 0.294 | 3 | 16.07 | 17.04 | 18.40 | 36 above, 37 below, 27 equal | 30 above, 36 below, 34 equal |
+| 222 | 25.06 | -0.137 | 4 | 49.57 | 48.40 | 46.09 | 35 above, 24 below, 41 equal | 29 above, 25 below, 46 equal |
+| 223 | 27.46 | 0.136 | 5 | 33.01 | 32.23 | 36.20 | 39 above, 46 below, 15 equal | 48 above, 43 below, 9 equal |
+| 224 | 31.75 | 0.385 | 2 | 25.56 | 24.38 | 28.25 | 39 above, 53 below, 8 equal | 45 above, 48 below, 7 equal |
+
+Described: on seconds, REL against NONE 1,062 above, 58 below, 80 equal; on points, REL against SCRIPTED 699 above, 349 below,
+152 equal. At home (round 4's table, balls 991301 to 991400) REL kept the ball 40.05 s a ball; against SCRIPTED 40 above, 40
+below, 20 equal; against MANY 40 above, 38 below, 22 equal.
+
+**Against the expectations:** Q1 CANNOT (70): **came**; Q1 SHORTER (20): **did not come**; Q1 LONGER (10): **did not come**.
+Ties-dropped Q1 SHORTER (45): **did not come**; ties-dropped Q1 CANNOT (40): **came**. Q2 CANNOT (75): **came**; Q2 LONGER (20):
+**did not come**; Q2 SHORTER (5): **did not come**. Ties-dropped Q2 LONGER (50): **did not come**; ties-dropped Q2 CANNOT (40):
+**came**.
+
+**What it says.** Both questions are CANNOT, and this time not only by the tie rule: with ties dropped both are CANNOT too.
+Telling the brain where the flippers are did not make it keep the ball longer on tables it has never seen (418 balls to 403
+against round 8's MANY; 36.1 s a ball against 35.5). So this round does not show that round 8's gap to the script was the brain
+not knowing where the flippers are, at this recipe and budget. REL keeps the points lead over the script (1,321 a ball to 937).
+
+**Read after seeing the scores, and not tested:**
+* The gap split that prompted this round is still there. On the seven tables whose gap is positive (213, 214, 216, 220, 221, 223,
+  224) REL is below the script on every one, as MANY was on round 8's seven; against MANY it is above on three of the seven and
+  below on four. On the five with a negative gap REL is above the script on three (217, 219, 222). Knowing the flipper positions
+  did not remove the positive-gap shortfall, so that split is not explained by the brain being blind to the gap.
+* The ties-dropped Q1 reading came out at p 4.2e-2 (392 to 452), weaker than round 8's MANY against the script (p 1.6e-3) on
+  other tables. The two rounds' audit tables differ, so this is not a comparison of REL with MANY; on this round's own tables
+  MANY against the script is not computed by the registered reading.
+* REL's validation spread (33.5 to 39.2 s) is like round 8's (32.9 to 41.0); the champion's lead on validation (39.2) did not
+  carry to the audit (36.1), as round 8's did not (41.0 to 37.8).
+Of tables drawn by one rule in one simulation and this trainer; nothing here is of Visual Pinball X or a real machine.
