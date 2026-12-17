@@ -6387,3 +6387,20 @@ Three findings, each graded on the mean of both MN9 over the 10 trials:
 Not tested, and the obvious places to look: whether 150 Hz on all 18 water GRNs is the drive Shiu used for water (this round used H142's sugar drive for every set), and whether flysim's `neu_water` list is the set Shiu activated. Both lists are flysim's, written from Shiu's files; this round did not compare them with Shiu's notebook.
 
 Predictions, 4 of 6: valid (90%) hit; WATER DRIVES (75%) missed, 6.9 Hz; BITTER SILENT (80%) hit; BITTER SUPPRESSES (60%) hit, 0.10x; REPRODUCED (40%) missed; water's MN9 rate below sugar's (55%) hit.
+
+## Round H145, RESULT (run 2026-12-17 on Greener's GTX 1080 in headless Chromium, through the peer runner, rig-h145b)
+
+The first job, `rig-h145`, reported NOT RUN: the runner's engine folder had no Playwright, so its fresh clone found none. Keith installed it there and the round ran again as `rig-h145b` at the same commit; that run is the result.
+
+**THE PAGE IS THE MODEL.** All three checks passed: the page's WebGPU adapter is the card (nvidia / pascal, launched with `--use-angle=d3d11`); the page's own SHA-256 check reports the pinned v783 files, 138,639 neurons, 15,091,983 connections, 20 sugar GRNs and both MN9; no page error.
+
+| Engine | Seed | MN9 [left, right] | H142 | Wall time for 1 s of fly time |
+|---|---|---|---|---|
+| GPU | 0-4 | [60,98] [59,98] [69,108] [62,96] [61,89] | the same | 0.13-0.15 s (0.47 s for the first, with the pipeline built) |
+| CPU (skipping neurons at rest) | 0-1 | [60,98] [59,98] | the same | 9.0-9.6 s |
+
+Every count equals Greener's H142 trials to the spike, on both engines. Loading the two files in the page (Brotli decode, SHA-256 and graph build) took 8.0 s.
+
+Live, as a user runs it (GPU engine, the page's sugar drive, 90 steps a frame): 10,350 steps, MN9 shown at 61 Hz left and 100 Hz right over the last second, and 0.101 ms of wall time a step -- about real time. The exact runs take 0.014 ms a step on the same card, so the live view is held to real time by its once-a-frame read-back and drawing, not by the model.
+
+Predictions, 4 of 4: valid (75%) hit; THE PAGE IS THE MODEL (80%) hit; loading under 60 s (65%) hit, 8.0 s; the CPU engine at least 5 s per one-second trial (70%) hit, 9.0-9.6 s.
