@@ -22,6 +22,9 @@
 //   P6 the page reads only the CSV's first 100 ids               -> row 3 red by name
 //   Also: one clean run in five read row 1 and row 4 red -- the gate clicked Run before the page had enabled it. Fixed by waiting for the button;
 //   three clean runs after the fix all passed.
+//   Row 5, the CPU engine (2026-12-17): W2 makeLifCpu on stepCpu (every neuron) -> 5 red; W3 a new seed each run -> 5 red; W4 the page's
+//   snap at 1e-2 -> 5 red; W5 ?engine=cpu ignored -> 5 red. W1 (setInputs no longer wakes sleeping neurons) -> 0 red here: this gate never
+//   switches the drive mid-run. It is held by brain/lifShiuWgsl-selfcheck.mjs row 12, where W1 goes red by name.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -77,6 +80,20 @@ else {
         d.getElementById("useFiles").click();
         await waitFor(() => st().kind === "flywire" || /Stopped|error|refus/i.test(st().status), 60000);
         out.files = { ...st(), nN: d.getElementById("nN").textContent, nE: d.getElementById("nE").textContent, drive: [...d.getElementById("drive").options].map((o) => o.value) };
+        // 5 -- the CPU engine (skipping neurons at rest), as a browser without WebGPU gets it
+        f.remove();
+        const c = document.createElement("iframe"); c.style.cssText = "width:1200px;height:800px;border:0"; c.src = "/fly-brain.html?auto=random&n=6000&e=240000&engine=cpu"; document.body.appendChild(c);
+        await waitFor(() => c.contentWindow.__flyBrain && c.contentWindow.__flyBrain.state().n > 0 && !c.contentDocument.getElementById("run").disabled, 60000);
+        const cw = c.contentWindow, cd = c.contentDocument, cs = () => cw.__flyBrain.state();
+        cd.getElementById("run").click(); await waitFor(() => cs().steps >= 1800, 90000); cd.getElementById("run").click();
+        await waitFor(() => !cs().running, 5000); await new Promise((r) => setTimeout(r, 300));
+        out.cpu = { ...cs(), speed: cd.getElementById("speedOut").textContent };
+        {   // the gate's own reference: the page's random brain, drive and seed, on the active-set step for the same number of steps
+            const L = await import("/brain/lifShiuWgsl.mjs"), n = 6000, net = L.randomNet(n, 240000, { seed: 1 }), rate = new Float64Array(n);
+            for (let i = 0; i < n; i += 100) rate[i] = 150;
+            const st = L.makeState(n, 36); L.stepCpuActive(net, L.inputsOf(n, { rate }), st, out.cpu.steps, { seed: 1 });
+            out.cpuRef = { spikes: st.spikes.length, active: st.activeSum / (out.cpu.steps * n) };
+        }
         return out;
     }` });
     const errs = (r.pageErrors || []).filter((e) => !/favicon/.test(e));
@@ -89,6 +106,9 @@ else {
         ok("!! 3. the FlyWire route reads files handed to its inputs and shows exactly Node's counts for them, with the sugar drive offered",
             p.filesEnabled && p.files.kind === "flywire" && p.files.n === node.net.n && p.files.E === node.net.E && p.files.nN === node.net.n.toLocaleString("en-US") && p.files.nE === node.net.E.toLocaleString("en-US") && p.files.drive[0] === "sugar",
             JSON.stringify(p.files).slice(0, 300));
+        ok("!! 5. the CPU engine (skipping neurons at rest) runs the same brain: its spike total equals the gate's own active-set reference over the same steps, it steps only part of the brain, and the page says so",
+            p.cpu.engine === "cpu" && p.cpu.steps >= 1800 && p.cpu.spikes > 0 && p.cpu.spikes === p.cpuRef.spikes && Math.abs(p.cpu.active - p.cpuRef.active) < 1e-12 && p.cpu.active < 1 && /% of neurons stepped/.test(p.cpu.speed),
+            JSON.stringify({ steps: p.cpu.steps, spikes: p.cpu.spikes, ref: p.cpuRef.spikes, active: p.cpu.active && +p.cpu.active.toFixed(4), speed: p.cpu.speed }));
         ok("!! 4. Pause stops the clock and Reset returns the model to t = 0", p.paused.a === p.paused.b && p.reset.steps === 0 && p.reset.spikes === 0, JSON.stringify({ paused: p.paused, reset: p.reset.steps }));
     }
 }

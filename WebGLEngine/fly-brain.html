@@ -41,7 +41,7 @@
 <body>
 <header>
   <h1>Fly Brain &middot; the whole-brain LIF model, live</h1>
-  <p class="desc">Every neuron of an adult fruit-fly brain as a leaky integrate-and-fire cell, wired by synapse counts, stepping 0.1 ms at a time on your GPU: the model of Shiu et al. 2024 (Nature 634, 210&ndash;219), ported from flysim's <code>brain.py</code>. Each dot below is one spike; rows are neurons, time runs left to right.</p>
+  <p class="desc">Every neuron of an adult fruit-fly brain as a leaky integrate-and-fire cell, wired by synapse counts, stepping 0.1 ms at a time on your GPU (or, without WebGPU, on the CPU, skipping neurons at rest as flysim does): the model of Shiu et al. 2024 (Nature 634, 210&ndash;219), ported from flysim's <code>brain.py</code>. Each dot below is one spike; rows are neurons, time runs left to right.</p>
 </header>
 <div class="bar">
   <div class="group"><b>RANDOM</b>
@@ -55,6 +55,7 @@
   </div>
   <div class="group"><b>DRIVE</b>
     <select id="drive"></select>
+    <select id="engine" title="Where the model steps"><option value="gpu">GPU (WebGPU)</option><option value="cpu">CPU, skipping neurons at rest</option></select>
     <select id="speed"><option value="18">18 steps / frame</option><option value="90" selected>90 steps / frame</option><option value="180">180 steps / frame</option></select>
     <button id="run" class="go" disabled>Run</button>
     <button id="reset" disabled>Reset</button>
@@ -90,7 +91,7 @@ const raster = $("raster"), rctx = raster.getContext("2d"), rate = $("rate"), qc
 const COL_STEPS = 20;   // one raster column = 2 ms
 let dev = null, brain = null, model = null, running = false, busy = false;
 const S = { t: 0, colSpikes: new Map(), recent: [], fired: null, wallMs: 0, wallSteps: 0 };
-window.__flyBrain = { state: () => ({ running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent }) };
+window.__flyBrain = { state: () => ({ engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent }) };
 
 function status(text, err = false) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -119,14 +120,14 @@ function inputs() {
 async function start(b) {
     running = false; while (busy) await new Promise((r) => setTimeout(r, 20));
     if (model) { model.destroy(); model = null; }
-    brain = b; driveOptions();
-    const d = await gpu();
-    model = L.makeLifGpu(d, brain.net, { seed: 1, cap: 1 << 17 });
+    brain = b; driveOptions(); $("run").textContent = "Run";
+    if ($("engine").value === "gpu") { const d = await gpu(); model = L.makeLifGpu(d, brain.net, { seed: 1, cap: 1 << 17 }); }
+    else model = L.makeLifCpu(brain.net, { seed: 1, cap: 1 << 17 });
     model.setInputs(inputs());
     $("nN").textContent = fmt(brain.net.n); $("nE").textContent = fmt(brain.net.E);
     $("watched").innerHTML = brain.kind === "flywire" ? brain.watch.map((w) => `<div class="row">${w.name} <b id="w${w.i}">0 Hz</b></div>`).join("") : "Load the FlyWire files to watch MN9 (proboscis extension) under sugar.";
     clearView(); $("run").disabled = false; $("reset").disabled = false;
-    status(`${brain.label} ready on WebGPU. Press Run.`);
+    status(`${brain.label} ready on ${$("engine").value === "gpu" ? "WebGPU" : "the CPU (skipping neurons at rest)"}. Press Run.`);
 }
 function clearView() {
     S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0;
@@ -176,7 +177,8 @@ let lastSide = 0;
 function update(winSteps) {
     const secs = winSteps * 1e-4, msPer = S.wallMs / S.wallSteps;
     $("tModel").textContent = (model.t / 10).toFixed(1) + " ms";
-    $("speedOut").textContent = `${msPer.toFixed(3)} ms/step (${(msPer / 0.1).toFixed(1)}x real time)`;
+    const x = 0.1 / msPer, act = model.activeSum !== undefined && model.t ? `; ${(100 * model.activeSum / (model.t * brain.net.n)).toFixed(1)}% of neurons stepped` : "";
+    $("speedOut").textContent = `${msPer.toFixed(3)} ms/step (${x >= 1 ? x.toFixed(1) + "x faster than" : (1 / x).toFixed(1) + "x slower than"} real time${act})`;
     let spikes = 0; for (const x of S.recent) spikes += x.seen;
     $("popRate").textContent = fmt(spikes / secs);
     if (performance.now() - lastSide < 400) return;
@@ -230,6 +232,9 @@ window.flyBrainSelfTest = async (n = 3000, E = 120000, steps = 180) => {
     return { same, gpu: r.spikes.length, cpu: st.spikes.length, gpuSpikes: r.spikes };
 };
 const q = new URLSearchParams(location.search);
+if (!navigator.gpu || q.get("engine") === "cpu") $("engine").value = "cpu";
+if (!navigator.gpu) $("engine").options[0].disabled = true;
+$("engine").onchange = () => { if (brain) start(brain).catch((e) => status(e.message, true)); };
 if (q.get("auto") === "random") { const n = +q.get("n") || 20000, E = +q.get("e") || 1000000; $("size").add(new Option(`${fmt(n)} neurons`, `${n},${E}`), 0); $("size").selectedIndex = 0; $("useRandom").click(); }
 </script>
 </body>

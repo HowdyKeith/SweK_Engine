@@ -137,6 +137,25 @@ export function stepCpuActive(net, inp, st, steps, { seed = 0, eps = 1e-6, p = L
     return st;
 }
 
+/** The CPU model with the GPU model's interface (makeLifGpu), on the active-set step: for a page with no WebGPU. run() is async
+ *  only to match; it steps on the calling thread. setInputs mid-run wakes every neuron for one step so a newly driven or newly
+ *  released one is integrated (each settles back to rest by the snap rule); the ring and the in-flight marks are kept. */
+export function makeLifCpu(net, { p = LIF_PARAMS, cap = 1 << 16, seed = 0, eps = 1e-6, M = null } = {}) {
+    const k = constantsOf(p), slots = M == null ? 2 * k.L : M, n = net.n;
+    let st = makeState(n, slots, p), inp = null, sd = seed;
+    function setInputs(x) { inp = x; if (st.act) st.act.fill(1); }
+    async function run(steps) {
+        if (!inp) throw new Error("lifShiu: setInputs before run");
+        st.counts.fill(0); st.spikes.length = 0;
+        stepCpuActive(net, inp, st, steps, { seed: sd, eps, p });
+        const seen = st.spikes.length, spikes = seen > cap ? st.spikes.slice(0, cap) : st.spikes.slice();
+        return { counts: st.counts.slice(), spikes, seen };
+    }
+    function reset(newSeed = sd) { sd = newSeed; st = makeState(n, slots, p); }
+    const read = () => ({ t: st.t, v: new Float32Array(st.v), g: new Float32Array(st.g), refr: new Uint32Array(st.refr) });
+    return { n, M: slots, setInputs, run, read, reset, destroy() {}, get t() { return st.t; }, get seed() { return sd; }, get activeSum() { return st.activeSum || 0; } };
+}
+
 /** The kernel text. skipLoad: read the ring slot first and exchange it only when it holds something (an exact change: no other
  *  thread writes the slot being read in a dispatch, by the proof in the gate's header). eps: flysim's snap -- a neuron not
  *  refractory, not Poisson-driven, within eps mV of rest with |g| < eps is set exactly to rest (eps 0: never). H143. */

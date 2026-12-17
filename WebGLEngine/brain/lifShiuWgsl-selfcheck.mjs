@@ -171,5 +171,17 @@ else {
            `${again.spikes.length} spikes`);
     }
 }
+// 12. (sabotage W1, setInputs no longer wakes sleeping neurons -> 12 red by name) makeLifCpu (fly-brain.html's CPU engine): chunked runs give the one-call active-set spikes, and a drive switched on mid-run
+//     reaches neurons the active set had put to sleep -- against stepCpu switched at the same step
+{
+    const n = 3000, net = L.randomNet(n, 120000, { seed: 5 }), none = L.inputsOf(n, {}), on = L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % 50 === 0 ? 150 : 0)) });
+    const m = L.makeLifCpu(net, { seed: 2 }); m.setInputs(on); const got = []; for (let k = 0; k < 4; k++) got.push(...(await m.run(45)).spikes);
+    const one = L.makeState(n, 36); L.stepCpuActive(net, on, one, 180, { seed: 2 });
+    const w = L.makeLifCpu(net, { seed: 3 }); w.setInputs(none); const late = [...(await w.run(300)).spikes]; w.setInputs(on); late.push(...(await w.run(300)).spikes);
+    const ref = L.makeState(n, 36); L.stepCpu(net, none, ref, 300, { seed: 3 }); L.stepCpu(net, on, ref, 300, { seed: 3 });
+    const eq = (x, y) => x.length === y.length && x.every((q, j) => q[0] === y[j][0] && q[1] === y[j][1]);
+    ok("12 makeLifCpu: four chunked runs give the one-call active-set spikes exactly, and a drive switched on after 300 quiet steps gives stepCpu's spikes exactly",
+       eq(got, one.spikes) && got.length > 0 && eq(late, ref.spikes) && late.length > 0 && late[0][0] >= 300, `${got.length} / ${late.length} spikes`);
+}
 console.log(fails ? `\nlifShiuWgsl-selfcheck: ${fails} FAILED` : "\nlifShiuWgsl-selfcheck: all checks pass");
 exitCleanly(fails ? 1 : 0);
