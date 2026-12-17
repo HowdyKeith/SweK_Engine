@@ -1,0 +1,5 @@
+[study] denoise-r96-test (fly, 1 parts, 1 at once): Round 96's test (section 213): the shipped denoiser, D_10 and D_10X through the same chain on 48 new scenes (R 109000-109023, C 110000-110023) -- one CPU harvest; submit it at the commit holding render/denoise-net-count10-r96a.json and -r96x.json
+[study] denoise-r96-test part 1/1: node tools/denoiseStudy.mjs --harvest-count-test --round 96 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r96-test
+[study] denoise-r96-test part 1/1 exit 0 in 1874.6 s
+[study] render/denoise-results-count10x-r96.json: produced, 20284 bytes, returned as rig-out/denoise-r96-test--denoise-results-count10x-r96.json
+[study] denoise-r96-test: FLOWN (1875 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r96-test-report.json

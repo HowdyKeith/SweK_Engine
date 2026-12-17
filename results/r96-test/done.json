@@ -1,0 +1,16 @@
+{
+ "id": "r96-test",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 1924.484,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r96-test--denoise-results-count10x-r96.json",
+  "rig-out/denoise-r96-test-part1.log",
+  "rig-out/denoise-r96-test-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-17T13:45:59.381Z",
+ "note": ""
+}
