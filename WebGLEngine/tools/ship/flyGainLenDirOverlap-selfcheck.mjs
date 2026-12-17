@@ -14,8 +14,12 @@
 //   O5 no sign flip on the HIGH half 6 | O6 X without BEFORE 4 | O7 a tie LOW 1 | O8 one set decides 1 | O9 the cut at a quarter 4 | O10 weights unchecked 2 | O11 the recheck unchecked 1 | O12 K8 may
 //   carry a tie 2 | O13 the short-tally mixed pin unchecked 1 | O14 homes above 1 allowed 2 | O15 the command's recheck on K8 1 | O16 the command on K7 only 1 | O17 a fly twice allowed 2. None went 0 red.
 //   Building it: the reading-lines row first went red on the checks line, which names K1 because the tie is on K1; the row now looks for K1 and K2 on every line after it.
+// VERDICT SABOTAGE LOG (2026-12-17, after the reading; byte-safe runner, this gate alone), rows red: V1 the sha off by a digit 1 | V2 the record count 96 1 | V3 a reading line changed 1 |
+//   V4 the word read as LESS 1 | V5 replayed on K8's lives for every fly 1 | V6 one home of the results edited 2 | V7 the note says no restart 1 | V8 the note's expectation moved 1 |
+//   V9 the row without the resume 1 | V10 a whole set flown after the marker 1. All 10 red.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as W from "./flyGainLenDirOverlap.mjs";
@@ -120,6 +124,36 @@ section(() => {
     const parts = src("tools/ship/flyGainLenDirOverlap-selfcheck.mjs").split("// ==" + "= THE VERDICT"), me = parts[0].replace(/\/\/.*$/gm, "");
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NO LIFE OF K7 OR K8 (two real flyOne calls, over no lives), READS NO RECORD OF THIS ROUND'S, and starts no process", (me.match(/W\.flyOne\("COURSE64"/g) || []).length === 2 && /W\.flyOne\("COURSE64", 4, 7, F, \[\]\)/.test(me) && /W\.flyOne\("COURSE64", 4, 8, F, \[\]\)/.test(me) &&
         !/W\.K[78]\.slice/.test(me) && !/path\.join\(ENG, W\.RESULTS\)/.test(me) && !/import[^;]*child_process/.test(parts.join("")));
+});
+// === THE VERDICT (brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 8a5b61093 before it was read, and is read here from the file; three flies flown again on three lives)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL, som, stm);
+    ok("!! the results file is the one the run wrote: 97 records (96 flies, the recheck), sha256 8634c931049f...", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "8634c931049f8d22da12ae1eb3754c5f6b6af43d0bfb4a035d73b752a4431fb0");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R)) === J([
+        "the checks hold: both committed files as committed; 48 flies on both sets once each, their committed weights, a home for every one of the 1,200 lives all four ways; the tie lives the committed OWN, BEFORE, LEN and DIR homes on K1 to the bit; HOMEP draw 1 the same twice",
+        "  Q signed overlap on K7 (1,200 lives): mean +0.0069, sd 0.0675, t 3.56, p 3.895e-4 ABOVE | 99% [+0.0019, +0.0120] ABOVE: ABOVE",
+        "  Q signed overlap on K8 (1,200 lives): mean +0.0053, sd 0.0685, t 2.67, p 7.637e-3 ABOVE | 99% [+0.0003, +0.0104] ABOVE: ABOVE",
+        "      described K7 LOW (600): gain over OWN BEFORE +0.0488, LEN +0.0174, DIR +0.0347; LEN + DIR +0.0521; X +0.0033",
+        "      described K7 HIGH (600): gain over OWN BEFORE -0.0868, LEN -0.0167, DIR -0.0806; LEN + DIR -0.0973; X -0.0105",
+        "      described K8 LOW (600): gain over OWN BEFORE +0.0588, LEN +0.0133, DIR +0.0484; LEN + DIR +0.0617; X +0.0028",
+        "      described K8 HIGH (600): gain over OWN BEFORE -0.0841, LEN -0.0194, DIR -0.0725; LEN + DIR -0.0919; X -0.0077",
+        "      described: the cuts (median OWN life mean) K7 0.6626, K8 0.6616",
+        "-> Q: THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE"
+    ]), J(W.readingLines(R).slice(1, 3)));
+    ok("!! *** Q: THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE, both sets above by both the t test and the bootstrap ***", R.word === 0 && W.WORDS[R.word] === W.WORDS[0] && R.Q.every((q) => q.wt === 0 && q.wb === 0 && q.word === 0) && R.Q[0].lo > 0 && R.Q[1].lo > 0);
+    const fl = lines.filter((r) => r.kind === "fly"), flown = [], diff = [];
+    for (const i of [0, 48, 95]) { const r = fl[i], again = W.flyOne(r.arm, r.s, r.set, F, W.SETS[r.set].slice(0, 3), null); flown.push(`${r.arm} ${r.s} K${r.set}`); if (W.KEYS.some((k) => J(again[k]) !== J(r[k].slice(0, 3))) || again.weightsHash !== r.weightsHash) diff.push(i); }
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen by place in the file, not by score: the first, 49th and last fly records): each one's first three lives give their four homes again to the bit", J(flown) === J(["HOMEP 2 K7", "H16BYC 12 K7", "H16BYC 12 K8"]) && diff.length === 0, J({ flown, diff }));
+    const note = src("brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the word, the commit, the stop and resume said plainly, the after-seeing part, the expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${W.WORDS[0]}\``) && /results 8a5b61093/.test(res) && /\*\*The run, said plainly: it was stopped once and resumed\.\*\*/.test(res) && /the resumed run did the other 82 in 231\.7 minutes/.test(res) &&
+        /Two job processes of the stopped run outlived it/.test(res) && /\*\*Not tested, after seeing the reading\.\*\*/.test(res) && /in the 43 I gave MORE; I had given CANNOT 55/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-gain-len-dir-overlap"')[1].split("},")[0];
+    ok("the backlog row is DONE, names section 7, the word and the resume", /blocker: "DONE -- read 2026-12-17 \(brain\/FLY_GAIN_LEN_DIR_OVERLAP_WIP\.md section 7, results 8a5b61093\): THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE \(signed overlap K7 \+0\.0069, t 3\.56; K8 \+0\.0053, t 2\.67/.test(row) &&
+        /the run was stopped once at 15 of 97 jobs and resumed/.test(row) && /was TAKEN 2026-12-17/.test(row));
+    const post = src("tools/ship/flyGainLenDirOverlap-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only three lives of three flies and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /\.slice\(0, 3\), null\)/.test(post) && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 console.log(`\nflyGainLenDirOverlap-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

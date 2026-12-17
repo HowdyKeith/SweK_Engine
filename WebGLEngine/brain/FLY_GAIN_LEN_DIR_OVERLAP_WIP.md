@@ -51,3 +51,38 @@ word needs both sets.
 96 jobs (48 flies on two sets), 1,200 lives four ways, at about 0.18 s a life: about 23 core-hours. `node
 tools/ship/takeFlyGainLenDirOverlap.mjs run [--jobs N]` writes `brain/flyGainLenDirOverlapRound.jsonl`, committed byte for byte
 before `... read`. A resumed run is said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-17, from results 8a5b61093)
+**The run, said plainly: it was stopped once and resumed.** It started at two jobs at a time while two other rounds held the other
+cores; after 15 of its 97 jobs I stopped it so it could use all four cores, and resumed it with the same command at four jobs. The
+command skips jobs already saved, and the resumed run did the other 82 in 231.7 minutes. Two job processes of the stopped run
+outlived it; I stopped them too. Only the parent process writes the results file, so they wrote nothing, and the file holds each of
+the 97 jobs once (the checks below say so). The results file (97 records, sha256
+`8634c931049f8d22da12ae1eb3754c5f6b6af43d0bfb4a035d73b752a4431fb0`) was committed whole before it was read.
+
+**The reading, verbatim:**
+
+    the checks hold: both committed files as committed; 48 flies on both sets once each, their committed weights, a home for every one of the 1,200 lives all four ways; the tie lives the committed OWN, BEFORE, LEN and DIR homes on K1 to the bit; HOMEP draw 1 the same twice
+      Q signed overlap on K7 (1,200 lives): mean +0.0069, sd 0.0675, t 3.56, p 3.895e-4 ABOVE | 99% [+0.0019, +0.0120] ABOVE: ABOVE
+      Q signed overlap on K8 (1,200 lives): mean +0.0053, sd 0.0685, t 2.67, p 7.637e-3 ABOVE | 99% [+0.0003, +0.0104] ABOVE: ABOVE
+          described K7 LOW (600): gain over OWN BEFORE +0.0488, LEN +0.0174, DIR +0.0347; LEN + DIR +0.0521; X +0.0033
+          described K7 HIGH (600): gain over OWN BEFORE -0.0868, LEN -0.0167, DIR -0.0806; LEN + DIR -0.0973; X -0.0105
+          described K8 LOW (600): gain over OWN BEFORE +0.0588, LEN +0.0133, DIR +0.0484; LEN + DIR +0.0617; X +0.0028
+          described K8 HIGH (600): gain over OWN BEFORE -0.0841, LEN -0.0194, DIR -0.0725; LEN + DIR -0.0919; X -0.0077
+          described: the cuts (median OWN life mean) K7 0.6626, K8 0.6616
+    -> Q: THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE
+
+**Against the expectations.** Q came `THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE`, in the 43 I gave MORE; I had
+given CANNOT 55. On both sets the t test and the bootstrap say above (K7 t 3.56, p 3.9e-4; K8 t 2.67, p 7.6e-3, its 99% interval
+just clear of zero at +0.0003). What I had wrong was the spread: I guessed the sd of S near 0.1 a life, and it came 0.068, which
+put t past the line. The size came as K1 and K2 described it: X about +0.003 on the LOW halves and about -0.009 on the HIGH ones.
+
+**Not tested, after seeing the reading.** The effect is lopsided: on both sets X is about three times larger on the HIGH halves
+(where the correction harms) than on the LOW halves (where it helps). And K8's line is near the edge: its interval clears zero by
+0.0003, so a different seed for the bootstrap could move it. Neither is weighed here.
+
+**What it means.** On these 2,400 fresh lives the two parts of the correction, laid together, do less than their separate effects
+added, in the direction of each half: on lives where the whole correction helps, each part takes a little of what the other would
+have added, and on lives where it harms, a little of the other's harm. It is small (well under a tenth of the whole correction's
+gain or cost on each half) and it is not the reason the correction costs on HIGH lives: there DIR alone costs about as much as
+BEFORE. Of these flies on these lives in this scene; nothing here is of the animal.
