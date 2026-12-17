@@ -1,0 +1,67 @@
+{
+ "round": "H143",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "n": 138639,
+ "steps": 10000,
+ "sugar": {
+  "found": 20
+ },
+ "overCap": false,
+ "bEqualsA": true,
+ "diffCA": 0,
+ "diffSF": 0,
+ "arms": {
+  "A": {
+   "msPerStep": 0.01630991000000013,
+   "spikes": 15487,
+   "finite": true
+  },
+  "B": {
+   "msPerStep": 0.016803000000000064,
+   "spikes": 15487,
+   "finite": true
+  },
+  "C": {
+   "msPerStep": 0.014246699999999873,
+   "spikes": 15487,
+   "finite": true
+  },
+  "F": {
+   "msPerStep": 3.6224988000000007,
+   "spikes": 15487,
+   "finite": true,
+   "activeFraction": 1
+  },
+  "S": {
+   "msPerStep": 0.9848881099999999,
+   "spikes": 15487,
+   "finite": true,
+   "activeFraction": 0.07628163575905769
+  }
+ },
+ "checks": [
+  {
+   "name": "1 H142's data checks 1 and 2 pass, and the adapter is hardware",
+   "ok": true,
+   "detail": "nvidia / pascal / D3D12 driver version 32.0.15.8180; 20 sugar"
+  },
+  {
+   "name": "2 B equals A bit for bit (spikes and final voltages)",
+   "ok": true
+  },
+  {
+   "name": "3 every voltage finite",
+   "ok": true
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "verdict": "WORTH IT; SAME SPIKES",
+  "gpuRatio": 0.873499608520204,
+  "cpuRatio": 0.2718808657714392,
+  "worth": true,
+  "same": true
+ },
+ "seconds": 47.483
+}

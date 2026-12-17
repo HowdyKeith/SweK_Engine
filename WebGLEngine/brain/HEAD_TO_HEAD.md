@@ -6222,3 +6222,48 @@ Timed as wall milliseconds per step over the 10,000 steps, each arm alone from r
 - Valid (75%).
 - WORTH IT (65%), carried by the CPU (S at most 0.5x F: 75%); C at most 0.8x A (35%).
 - SAME SPIKES (60%).
+
+## Round H141, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h141)
+
+**AGREES; REAL TIME.** All three validity checks passed (hardware adapter; every voltage finite; 3,780 CPU spikes in the agreement arm). The random brain at the real size (138,639 neurons, 15,000,000 connections, seed 1): the GPU's 3,780 spikes equal the CPU reference's over 180 steps, max voltage difference 0.
+
+| Drive | Steps per dispatch | ms per 0.1 ms step | Spikes per step |
+|---|---|---|---|
+| 1 in 1,000 at 150 Hz | 18 | 0.0204 | 2.1 |
+| **1 in 100 at 150 Hz** | **18** | **0.0277** | 20.9 |
+| 1 in 10 at 150 Hz | 18 | 0.599 | 2,296 |
+| 1 in 100 at 150 Hz | 1 | 0.179 | 20.9 |
+
+At the 1% drive one step of model time (0.1 ms) costs 0.028 ms of wall time: **3.6x faster than real time**, against the 0.100 ms bar. The cost follows the spike traffic (the 10% drive is 29x slower than the 0.1%), and batching 18 steps per dispatch is 6.4x faster than one.
+
+Predictions, 5 of 5: valid (90%) hit; AGREES (70%) hit; REAL TIME (45%) hit; 10% drive at least 2x slower than 0.1% (55%) hit, 29x; 18 steps per dispatch at least 3x faster than 1 (70%) hit, 6.4x.
+
+## Round H142, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h142)
+
+**REPRODUCED.** All five checks passed: both files downloaded on the rig and matched their pins (138,639 neurons, 15,091,983 connections, every weight a whole count); exactly 20 of the 21 sugar GRNs (missing 720575940620900446, as registered) and both MN9; the undriven control fired no spike; the GPU's first 1,000 steps equal the CPU's (1,307 spikes each); every voltage finite.
+
+Over 30 one-second trials with the 20 sugar GRNs at 150 Hz, **MN9 fires at 79.4 Hz** (left 61.7 Hz, range 56-69; right 97.1 Hz, range 88-108), against the 20 Hz bar. On average 382 neurons fired per trial (0.28% of the brain, at most 400); about 15,700 spikes per trial. A trial (1 s of fly time, 10,000 steps) took 149 ms of wall time on the card: 6.7x faster than real time with the real graph.
+
+For comparison, not graded: flysim reports MN9 at 85-103 Hz under the same stimulus. Our right MN9 sits inside that band and our left below it; the mean, 79.4, is just under. The left/right asymmetry is in every one of the 30 trials, so it comes from the graph, not from noise; whether flysim averages the two sides, or which side it reads, is not checked here.
+
+**Not blind on trials 0 and 1.** A two-trial smoke on this box's emulated GPU, before the registered run, gave MN9 left 59.5 and right 98.0 (the registration says so). The rig's trials 0 and 1 give exactly those numbers, so the emulator and the card agree; the other 28 trials were unseen.
+
+Predictions, 5 of 5: valid (70%) hit; REPRODUCED (80%) hit; MN9 60-130 Hz (50%) hit, 79.4; both sides at least 20 Hz (65%) hit; under 1% of neurons fire (60%) hit, 0.28%.
+
+## Round H143, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h143)
+
+**WORTH IT; SAME SPIKES.** All three checks passed: H142's data checks and a hardware adapter; arm B (read the ring before clearing it) equals arm A bit for bit; every voltage finite. 10,000 steps of the sugar stimulus on the real graph; every arm gave the same 15,487 spikes.
+
+| Arm | ms per step | vs its baseline |
+|---|---|---|
+| A GPU, plain | 0.0163 | |
+| B GPU, read first | 0.0168 | 1.03x A |
+| C GPU, read first + snap at 1e-6 | 0.0142 | **0.87x A** |
+| F CPU, every neuron | 3.62 | |
+| S CPU, active set (7.6% of neuron-steps) | 0.985 | **0.27x F** |
+
+WORTH IT comes from the CPU: skipping neurons at rest makes the CPU path 3.7x faster. On the GPU it saves 13%, short of the registered 0.8x, because the card is already far faster than real time and a skipped neuron still costs its thread.
+
+Predictions, 4 of 5: valid (75%) hit; WORTH IT (65%) hit; S at most 0.5x F (75%) hit, 0.27x; C at most 0.8x A (35%) missed, 0.87x; SAME SPIKES (60%) hit.
+
+**Together:** the port runs the real fly brain on a 2016 card at 6-7x faster than real time, gives the CPU reference's spikes exactly, and reproduces Shiu's sugar -> MN9 result. The live page (fly-brain.html) can therefore run the whole real brain in real time on such a card; the active set is the way to make the CPU path usable.

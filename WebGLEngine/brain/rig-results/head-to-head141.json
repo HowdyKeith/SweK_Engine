@@ -1,0 +1,73 @@
+{
+ "round": "H141",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "size": {
+  "n": 138639,
+  "E": 15000000,
+  "seed": 1
+ },
+ "agreement": {
+  "steps": 180,
+  "gpuSpikes": 3780,
+  "cpuSpikes": 3780,
+  "firstDiff": null,
+  "maxDv": 0,
+  "finite": true
+ },
+ "timing": [
+  {
+   "every": 1000,
+   "chunk": 18,
+   "msPerStep": 0.02036844444444442,
+   "spikesPerStep": 2.078333333333333,
+   "finite": true
+  },
+  {
+   "every": 100,
+   "chunk": 18,
+   "msPerStep": 0.02772055555555552,
+   "spikesPerStep": 20.877222222222223,
+   "finite": true
+  },
+  {
+   "every": 10,
+   "chunk": 18,
+   "msPerStep": 0.5990265000000005,
+   "spikesPerStep": 2296.07,
+   "finite": true
+  },
+  {
+   "every": 100,
+   "chunk": 1,
+   "msPerStep": 0.17854999999999968,
+   "spikesPerStep": 20.877222222222223,
+   "finite": true
+  }
+ ],
+ "warm": 180,
+ "timed": 1800,
+ "checks": [
+  {
+   "name": "1 the adapter is hardware",
+   "ok": true,
+   "detail": "nvidia / pascal / D3D12 driver version 32.0.15.8180"
+  },
+  {
+   "name": "2 every voltage finite after every arm",
+   "ok": true
+  },
+  {
+   "name": "3 the agreement arm has at least 500 spikes",
+   "ok": true,
+   "detail": "3780 CPU spikes"
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "verdict": "AGREES; REAL TIME",
+  "agrees": true,
+  "realTime": true
+ },
+ "seconds": 6.098
+}
