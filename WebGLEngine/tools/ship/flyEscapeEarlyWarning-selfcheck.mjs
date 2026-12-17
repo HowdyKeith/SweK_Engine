@@ -14,12 +14,20 @@
 //   E4 a flag at or below the line 3 | E5 a missing return taken as unflagged 1 (first skipped by a quoting slip in the spec, rerun alone) | E6 R2 over all trainings, not the failed 3 |
 //   E7 McNemar's sides swapped 5 | E8 alpha 0.05 in R2 1 | E9 a score of 0.72 a failure 2 | E10 iteration 75 unchecked in the records 2 | E11 SIDES trainings accepted 2 | E12 the recheck on
 //   another draw 1 | E13 an expectation moved 1 | E14 the look's table changed 1 | E15 the gate reads the round's file before the marker 1 | E16 R1's words swapped 1. None went 0 red.
+//
+// VERDICT SABOTAGES (2026-12-17, after the reading; each run, then restored by hash; reds in brackets):
+//   V1 the note drops the resumes [1] | V2 an expectation marked wrongly [1] | V3 the row still TAKEN [1] | V4 NEW at iteration 50 [15] |
+//   V5 NEW's line moved [6] | V6 R2's word reversed [6] | V7 R1 told at any p [0 at first: the round's p is 1e-26 and no planted set leaned MORE
+//   without reaching 0.01; one added (3 of 33 against 17 of 255, p 0.71); 1] | V8 the re-score uses another fly's weights [1] |
+//   V9 the re-score skips a draw [1] | V10 a training after the marker [1]. All 10 red.
 //   Restored, sha256 all identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeEarlyWarning.mjs";
+import { createHash } from "node:crypto";
+import { unpackWeights } from "./paintingFly.mjs";
 import * as P29 from "./flyEscapeW90Rescue.mjs";
 import * as S15 from "./flyEscapeSides.mjs";
 import { RULES } from "../../brain/rl/escapeEnv.mjs";
@@ -99,6 +107,8 @@ section(() => {
     ok("!! R1: 100 behind and none failed, the 20 failures ahead: LESS", r1l.a === 0 && r1l.b === 100 && r1l.c === 20 && r1l.word === C.WORDS.R1[1] && r1l.p < 0.01, r1l.p.toExponential(3));
     const r1c = C.reading(planted(() => 0.75, () => 0.70, (s) => (firstK(30)(s) ? 0.66 : 0.70))).tests.R1;
     ok("!! R1: no failures, nothing told (p 1 but for rounding)", r1c.word === C.WORDS.R1[2] && r1c.p > 1 - 1e-9, String(r1c.p));
+    const r1n = C.reading(planted(fail20, () => 0.70, (s) => (firstK(3)(s) || band(100, 130)(s) ? 0.66 : 0.70))).tests.R1;
+    ok("!! R1: behind and failing a little more often (3 of 33 against 17 of 255) but not at 0.01: CANNOT", r1n.a === 3 && r1n.b === 30 && r1n.c === 17 && r1n.d === 238 && r1n.more && r1n.p > 0.01 && r1n.word === C.WORDS.R1[2], `${r1n.more} ${r1n.p}`);
     const r1x = C.reading(planted(fail20, () => 0.60, () => 0.70)).tests.R1;
     ok("!! R1 READS ITERATION 75, NOT 25: every training behind at 25 and none at 75 flags nothing", r1x.a === 0 && r1x.b === 0 && r1x.word === C.WORDS.R1[2]);
     const r1line = C.reading(planted(fail20, () => 0.70, (s) => (firstK(30)(s) ? 0.680 : 0.70))).tests.R1;
@@ -148,5 +158,34 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_EARLY_WARNING_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at b2abd1f15 before it was read, and is read here from the file; four flies scored again from their weights)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the runs wrote: 290 records (the floors, 288 trainings, the recheck), sha256 65f8cf3488d30faa...", lines.length === 290 && createHash("sha256").update(bytes).digest("hex") === "65f8cf3488d30faa307c9b2c40748592a6fa1cceedbe64dbc11c3d0a2c2de95e");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 288 trainings of W90, each once and whole with round 15's recipe on the real circuit, each with its return at iterations 25 and 75; draw 2101 the same twice; the floors the plain scene's, every untrained fly the reflex",
+        "scores: n 288, mean 0.7415, median 0.7530, sd 0.0231, least 0.6717, most 0.7566; below the reflex 0; failed (below 0.72) 51",
+        "R1 (return below 0.68 at iteration 75, all 288 trainings): behind and failed 43, behind and not 22, ahead and failed 8, ahead and not 215; Fisher's exact two-sided p 1.062e-26",
+        "  A TRAINING BEHIND AT ITERATION 75 FAILS MORE OFTEN",
+        "R2 (the 51 failed trainings): flagged by NEW alone 22, by OLD alone 2; by both 21, by neither 6 (left out); exact two-sided p 3.588e-5",
+        "  THE WARNING AT ITERATION 75 CATCHES MORE FAILURES THAN THE WARNING AT ITERATION 25",
+        "  (two tests at alpha 0.01 each, no correction across them; NEW chosen on rounds 28 and 29's records; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: NEW (below 0.68 at 75) flagged 65, caught 43 of 51 failures, flagged 22 that passed; OLD (below 0.673 at 25) flagged 72, caught 23 of 51 failures, flagged 49 that passed"]), J(C.readingLines(R).slice(2, 6)));
+    ok("!! *** R1 A TRAINING BEHIND AT ITERATION 75 FAILS MORE OFTEN (43, 22, 8, 215) ***", R.tests.R1.word === C.WORDS.R1[0] && R.tests.R1.a === 43 && R.tests.R1.b === 22 && R.tests.R1.c === 8 && R.tests.R1.d === 215);
+    ok("!! *** R2 THE WARNING AT ITERATION 75 CATCHES MORE FAILURES THAN THE WARNING AT ITERATION 25 (22 to 2, both 21, neither 6) ***", R.tests.R2.word === C.WORDS.R2[0] && R.tests.R2.newOnly === 22 && R.tests.R2.oldOnly === 2 && R.tests.R2.both === 21 && R.tests.R2.neither === 6);
+    const scored = [], again = (s) => { scored.push(s); const r = rec(s), p = C.ROUND.policyOf("W90", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING (draws chosen by position, not by score: the first, the first of the second and third runs, the last): draws 2101, 2137, 2240 and 2388 give their scores again from their weights to the bit",
+        [2101, 2137, 2240, 2388].every((s) => again(s) === rec(s).score) && J(scored) === J([2101, 2137, 2240, 2388]), J(scored));
+    const note = src("brain/FLY_ESCAPE_EARLY_WARNING_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the two resumes said plainly, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(`\`${R.tests.R1.word}\``) && res.includes(`\`${R.tests.R2.word}\``) && /b2abd1f15/.test(res) && /\*\*Said plainly, the run was resumed twice, and the records are one set all the same\.\*\*/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /R1 MORE \(95\): \*\*came\*\*/.test(res) && /R1 CANNOT \(5\): \*\*did not come\*\*/.test(res) && /R1 LESS \(0\): \*\*did not come\*\*/.test(res) &&
+        /R2 MORE \(55\): \*\*came\*\*/.test(res) && /R2 CANNOT \(44\): \*\*did not come\*\*/.test(res) && /R2 FEWER \(1\): \*\*did not come\*\*/.test(res) && /\| NEW, below 0\.680 at iteration 75 \| 65 \| 43 \| 22 \|/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-early-warning"')[1].split("},")[0];
+    ok("the backlog row is DONE and names section 7, both words and the resumes", /blocker: "DONE -- read 2026-12-17 \(brain\/FLY_ESCAPE_EARLY_WARNING_WIP\.md section 7, results b2abd1f15\): A TRAINING BEHIND AT ITERATION 75 FAILS MORE OFTEN /.test(row) &&
+        row.includes("THE WARNING AT ITERATION 75 CATCHES MORE FAILURES THAN THE WARNING AT ITERATION 25") && /the run was resumed twice/.test(row) && !/blocker: "TAKEN/.test(row));
+    const post = src("tools/ship/flyEscapeEarlyWarning-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|floorsOf\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\nflyEscapeEarlyWarning-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

@@ -65,3 +65,44 @@ weighs it on draws none of them used.
 `node tools/ship/takeFlyEscapeEarlyWarning.mjs run [--jobs N]`: the floors, 288 trainings and the recheck, into
 `brain/flyEscapeEarlyWarningRound.jsonl` (about three core-minutes a training), committed whole before `... read`. A resumed run
 is said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-17, from `brain/flyEscapeEarlyWarningRound.jsonl` as committed unread at b2abd1f15; sha256 65f8cf3488d3...)
+The checks held: 288 trainings of W90, each once and whole with round 15's recipe on the real circuit, each with its return at
+iterations 25 and 75; draw 2101 the same twice; the floors the plain scene's, every untrained fly the reflex.
+
+**Said plainly, the run was resumed twice, and the records are one set all the same.** It started at 3 jobs and was stopped
+after 36 trainings (37 lines with the floors) so pinball round 8 could share the cores; it was resumed at 2 jobs, and stopped
+again at 141 lines when pinball round 8 had finished; it was resumed at 4 jobs and ran the last 149 jobs in 92.0 minutes. Each
+resume ran only the jobs not yet in the file, every training is a pure function of its draw, and the recheck of draw 2101
+came out the same twice. Two workers of the second run, left running after it was stopped, wrote only to a pipe nobody read and
+were stopped by hand; nothing of theirs is in the file.
+
+Scores: n 288, mean 0.7415, median 0.7530, sd 0.0231, least 0.6717, most 0.7566; below the reflex 0; failed (below 0.72) 51.
+
+| question | test | word |
+|---|---|---|
+| R1 | below 0.68 at iteration 75: behind and failed 43, behind and not 22, ahead and failed 8, ahead and not 215; Fisher p 1.1e-26 | `A TRAINING BEHIND AT ITERATION 75 FAILS MORE OFTEN` |
+| R2 | of the 51 failed: NEW alone 22, OLD alone 2 (both 21, neither 6, left out); exact p 3.6e-5 | `THE WARNING AT ITERATION 75 CATCHES MORE FAILURES THAN THE WARNING AT ITERATION 25` |
+
+Two tests at alpha 0.01 each, no correction across them; NEW was chosen on rounds 28 and 29's records, and these 288 are fresh.
+
+| warning | flagged | failures caught (of 51) | passing trainings flagged |
+|---|---|---|---|
+| NEW, below 0.680 at iteration 75 | 65 | 43 | 22 |
+| OLD, below 0.673 at iteration 25 | 72 | 23 | 49 |
+
+**Against the expectations:** R1 MORE (95): **came**; R1 CANNOT (5): **did not come**; R1 LESS (0): **did not come**.
+R2 MORE (55): **came**; R2 CANNOT (44): **did not come**; R2 FEWER (1): **did not come**.
+
+**What it says.** Waiting until iteration 75 of 150 gives a warning worth acting on. On fresh trainings it caught 43 of the 51
+failures (84%) while flagging 22 trainings that went on to pass; the warning at iteration 25 caught 23 (45%) and flagged 49 that
+passed. The 22 to 2 split is wider than the 18 to 5 seen on the 480 it was chosen from, so it did not shrink on fresh draws, as
+round 29's iteration-25 cutoff did.
+
+**Read after seeing the scores, and not tested:**
+* As a restart rule: restarting the 65 flagged trainings from iteration 75 would cost about half a training each (about 33
+  trainings' worth on 288), against round 29's best of two at a whole second training for all 288. Whether restarts from the
+  flag then pass is not measured here; round 29 found a second training of a failed draw usually passes.
+* 8 failures were never behind at 75; 6 of them were missed by both warnings. They fail late, after iteration 75.
+* The failure rate, 51 of 288 (18%), is above the 68 of 480 (14%) on rounds 28 and 29's trainings the cutoffs were chosen from.
+Of W90 on this scene with this recipe; nothing here is of the real fly.
