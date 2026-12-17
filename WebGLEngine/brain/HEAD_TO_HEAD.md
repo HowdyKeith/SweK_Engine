@@ -6267,3 +6267,31 @@ WORTH IT comes from the CPU: skipping neurons at rest makes the CPU path 3.7x fa
 Predictions, 4 of 5: valid (75%) hit; WORTH IT (65%) hit; S at most 0.5x F (75%) hit, 0.27x; C at most 0.8x A (35%) missed, 0.87x; SAME SPIKES (60%) hit.
 
 **Together:** the port runs the real fly brain on a 2016 card at 6-7x faster than real time, gives the CPU reference's spikes exactly, and reproduces Shiu's sugar -> MN9 result. The live page (fly-brain.html) can therefore run the whole real brain in real time on such a card; the active set is the way to make the CPU path usable.
+
+## Round H144, REGISTERED 2026-12-17 -- why the right MN9 fires faster than the left under sugar
+
+### 1. Why
+H142 reproduced Shiu's sugar -> MN9 result, but the two MN9 neurons differ in every one of 30 trials: left 61.7 Hz, right 97.1 Hz. flysim's own figure (85-103 Hz, `results/drug_check.json`) cannot settle which side it reads: the script that wrote that file is not in flysim's repository, so how `out_hz` was computed for a two-neuron group is unknown.
+
+**Exploratory probe before registering (not graded; 3 CPU trials, seeds 0-2, which equal the rig's trials 0-2 to the spike: L 60/59/69, R 98/98/108).** Neither MN9 has a direct synapse from a sugar GRN. Weighting each input's synapse count by its firing rate under sugar, the right MN9 gets net drive 54,200 (synapses x Hz) against the left's 27,600: more excitation (81,300 against 62,200) and less inhibition (27,100 against 34,600). Each side has one large excitatory partner of the same strength (left 720575940607272649, 472 synapses at 64 Hz; right 720575940623211725, 424 at 66 Hz), but the right has two more that the left lacks (**720575940627099338**, 561 synapses at 40 Hz; **720575940632252743**, 281 at 61 Hz; together 39,700), and the left's largest inhibitor (720575940610677828, -252 at 55 Hz) hits it three times harder than it hits the right (-82).
+
+### 2. The run
+On this box, CPU, the active-set step (`stepCpuActive`, eps 1e-6; H143 showed it gives the card's spikes), FlyWire v783 from the pinned files, the 20 sugar GRNs at 150 Hz, 10 one-second trials per arm, seeds 0-9, each from rest.
+- **Control**: nothing silenced.
+- **R-extra**: the right MN9's two extra excitatory partners (627099338, 632252743) silenced (their output gated off, as `inputsOf`'s `silenced`).
+- **L-inhibitor**: the left MN9's largest inhibitor (610677828) silenced.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The control's per-trial MN9 counts equal the rig's H142 trials 0-9 exactly, both sides (the CPU path is the card's model).
+3. Every voltage finite in every arm.
+
+### 4. Verdict
+**EXPLAINED** if, with R-extra silenced, the right MN9's mean is at most 71 Hz (1.15x the left's control mean); otherwise **NOT EXPLAINED**. L-inhibitor is reported, not graded.
+
+### 5. Predictions
+- Valid (90%).
+- EXPLAINED (70%).
+- The right MN9 falls below 50 Hz with R-extra silenced (40%).
+- The left MN9 rises by at least 20% with L-inhibitor silenced (60%).
+- Silencing R-extra moves the left MN9 by less than 10% (75%).
