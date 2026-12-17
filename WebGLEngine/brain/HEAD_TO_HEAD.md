@@ -6003,3 +6003,26 @@ All three validity checks pass: the instrumented seed-0 run is bit-identical to 
 - **Starts outnumber crossing-steps.** Most crossings start inside a step and clear before it ends (seed 4: 19 onsets, 9 crossing-steps), so a count at step ends sees only some of them.
 - **Predictions: 3 of 4.** Valid (90%): hit. Onsets at most a third of seed 0's crossing-steps (65%): miss, 28 against 30. FILTERED ROUTE or NO SEPARATOR (60%): hit. No MISSED onset (70%): hit.
 - **What this does not settle:** whether the filter should be narrower (1 ring) on cloth that wrinkles this hard. That trades these crossings for pairs between true neighbours, which NeDO filters because they are always in contact; it would need its own round. Nor does it re-grade H135 or H136: their checks stand as registered.
+
+## Round H138, REGISTERED (2026-12-17, before its build; Keith: "register the round that fixes the crossing count"): A CROSSING COUNT THAT MEANS WHAT DAT CAN SEE
+### 1. Why
+H137 found every DRAPE crossing entering through a witness NeDO's 2-ring filter drops, while H107's count called those crossings "in DAT's reach" because one end of the edge was unfiltered against the triangle. A check built on that count asks DAT to prevent crossings it is told not to look at. This round defines a count that matches what DAT sees and measures it on the paths and scenes that matter. **Not blind:** H137's runs are known, and by construction the new count reads zero on them (every H137 onset's route was filtered); that is a validity check here, not the finding. The new information is on the resident step and on FOLD, neither of which H137 traced, and on whether any crossing DAT could see survives at all.
+### 2. The count
+A crossing (an edge through a triangle, sharing no vertex: H107's measure) is **visible** when none of its 5 witnesses (the edge's two ends against the triangle, the edge against the triangle's three edges) is dropped by the filter. Any way the crossing could have entered is then one DAT watches. Added to clothSelfContact.intersections as a third field, `visible`; `all` and `inScope` stay exactly as they are, so every earlier result reproduces.
+### 3. The run
+Here. DRAPE (10 iterations) and FOLD (5), the lab's exact gradient and self-contact, 150 steps, H136's 5 starts (seed 0: rest; seeds 1-4: the 1e-7 m nudge). Two paths: C, the lab's CPU path (nedoSolver with the SIMD network, DAT in float64, as H137); R, the resident step with self-contact on SwiftShader (as H135/H136). The three counts at every step's end.
+### 4. Checks
+Validity (any failure: NOT WEIGHED):
+1. C's DRAPE runs reproduce H137 bit for bit: the same crossing-steps in reach (30, 0, 57, 98, 9) from the old count.
+2. On C's DRAPE runs, re-traced with H137's classifier, no onset whose route was filtered is visible (the new count agrees with H137's routes), and visible never exceeds inScope at any step on any run.
+3. All 20 runs reach 150 steps, finite, pins on target.
+The finding:
+4. Visible crossings are zero at every step's end, on every run, both scenes, both paths.
+### 5. Verdict
+**CLEAN** if check 4 passes: the lab's self-contact keeps out every crossing DAT can see, and later checks (and the gates that read crossings) move to the visible count, as a separate gated change. **NOT CLEAN** otherwise, naming each scene, path and start with a visible crossing and its first step. Reported, not graded: the three counts per run, and how many crossings are invisible because the edge's ends are filtered against the triangle (H107's out-of-reach case) against because only an edge-edge witness is.
+### 6. Predictions
+- Valid (90%).
+- C on DRAPE: zero visible (95%; it follows from H137 unless check 2 fails).
+- R on DRAPE: zero visible on all 5 starts (70%).
+- FOLD: zero visible on all 10 runs (80%).
+- CLEAN (60%).
