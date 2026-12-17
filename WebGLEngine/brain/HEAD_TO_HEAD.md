@@ -6311,3 +6311,60 @@ Silencing the two excitatory inputs that only the right MN9 has takes it from 95
 What this does not settle: whether the two extra partners are a real left/right difference in the fly or a gap in FlyWire's tracing of the left side (FlyWire's cell-type annotations are not in these files), and how flysim's 85-103 Hz figure combines the two MN9s (the script that wrote it is not in flysim's repository).
 
 Predictions, 4 of 5: valid (90%) hit; EXPLAINED (70%) hit; the right MN9 below 50 Hz with R-extra silenced (40%) missed, 67.9; the left MN9 up at least 20% with L-inhibitor silenced (60%) hit, +33%; silencing R-extra moves the left by less than 10% (75%) hit, +1.3%.
+
+## Round H145, REGISTERED 2026-12-17 -- the live page runs the real fly brain as H142 did
+
+### 1. Why
+`fly-brain.html` reads FlyWire's files from the user's disk and steps them on WebGPU or, without it, on the CPU (skipping neurons at rest). That route has been tested only on a synthetic file. H142 measured the real brain in Node on Greener's card; this round asks whether the page, in a browser on the same card, is the same model.
+
+### 2. The run
+On the rig (`rig-h145`, GPU required). The pinned FlyWire files (fetched into `~/.swek/flywire` if missing, never into the tree). Headless Chromium on the hardware adapter (`HARDWARE_ARGS`), the page served from the engine folder, both files handed to its file inputs (`setInputFiles`, as a user picks them), "Load files" pressed. Then through the page's own model (a test hook that resets it, sets the drive and runs an exact number of steps):
+- **GPU engine**: the 20 sugar GRNs at 150 Hz, 10,000 steps, seeds 0-4.
+- **CPU engine** (switched in the page's engine menu): the same, seeds 0-1.
+- **Live**: the GPU engine running as a user sees it, sugar drive, for at least 10,000 steps; the MN9 rates the page shows. Reported, not graded.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The page's WebGPU adapter is hardware (`adapterIsHardware`).
+2. The page reports the pinned v783 files (its own SHA-256 check), 138,639 neurons and 15,091,983 connections, 20 sugar GRNs and both MN9.
+3. No page error.
+
+### 4. Verdict
+**THE PAGE IS THE MODEL** if every seed's MN9 spike counts, both sides, equal H142's rig trials (seeds 0-4 on the GPU engine, seeds 0-1 on the CPU engine); otherwise **DIFFERS**.
+
+### 5. Predictions
+- Valid (75%).
+- THE PAGE IS THE MODEL (80%).
+- Loading the real files in the page takes under 60 s (65%).
+- The CPU engine takes at least 5 s per one-second trial in the browser (70%).
+
+## Round H146, REGISTERED 2026-12-17 -- water drives MN9, bitter does not and suppresses sugar's drive (Shiu et al. 2024)
+
+### 1. Why
+H142 reproduced Shiu's sugar result. The paper's other taste predictions use the same model: water GRNs, like sugar, activate MN9; bitter GRNs do not, and bitter co-activated with sugar reduces MN9's response. The neuron lists come from flysim's `data/shiu_named_sets.json` (MIT, written from Shiu's files; FlyWire citations): `neu_water` 18 ids, `neu_bitter` 20, all present in v783 (checked against the completeness file only; no arm below was run before registering).
+
+### 2. The run
+On this box, CPU, the active-set step (H144 showed it gives the card's spikes), FlyWire v783 from the pinned files, 10 one-second trials per arm (seeds 0-9), each from rest, every driven GRN at 150 Hz:
+- **Sugar** (the H142 drive; the control),
+- **Water**,
+- **Bitter**,
+- **Sugar + bitter**.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar, 18 water and 20 bitter GRNs and both MN9 found.
+2. The sugar arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. Every voltage finite in every arm.
+
+### 4. Verdict
+Three findings, each graded on the mean of both MN9 over the 10 trials:
+- **WATER DRIVES** if water's MN9 rate is at least 20 Hz (H142's bar);
+- **BITTER SILENT** if bitter's is under 2 Hz;
+- **BITTER SUPPRESSES** if sugar + bitter is at most 0.8x sugar alone.
+**REPRODUCED** if all three hold; otherwise the round names those that do not.
+
+### 5. Predictions
+- Valid (90%).
+- WATER DRIVES (75%).
+- BITTER SILENT (80%).
+- BITTER SUPPRESSES (60%).
+- REPRODUCED (40%).
+- Water's MN9 rate below sugar's (55%).
