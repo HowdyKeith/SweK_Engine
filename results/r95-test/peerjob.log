@@ -1,0 +1,5 @@
+[study] denoise-r95-test (fly, 1 parts, 1 at once): Round 95's test (section 211): U_TB and U_TN against round 72's U_TH on 48 new scenes (R 107000-107023, C 108000-108023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r95b.json and -r95n.json
+[study] denoise-r95-test part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 95 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r95-test
+[study] denoise-r95-test part 1/1 exit 0 in 18035.5 s
+[study] render/denoise-results-upscale-balanced-r95.json: produced, 23853 bytes, returned as rig-out/denoise-r95-test--denoise-results-upscale-balanced-r95.json
+[study] denoise-r95-test: FLOWN (18036 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r95-test-report.json
