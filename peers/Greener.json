@@ -10,7 +10,7 @@
   "job": "r96-test"
  },
  "since": "2026-12-17T04:38:17.340Z",
- "seen": "2026-12-17T10:58:25.391Z",
+ "seen": "2026-12-17T11:08:27.320Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
