@@ -1,0 +1,16 @@
+
+=== 2026-12-17T18:24:41.734Z node tools/ship/headToHead145Cmd.mjs read
+[h145] page loaded the files in 8.0 s; adapter nvidia / pascal
+  gpu seed 0: MN9 [60,98] (15487 spikes, 0.47 s)
+  gpu seed 1: MN9 [59,98] (15912 spikes, 0.15 s)
+  gpu seed 2: MN9 [69,108] (16960 spikes, 0.14 s)
+  gpu seed 3: MN9 [62,96] (16135 spikes, 0.14 s)
+  gpu seed 4: MN9 [61,89] (15346 spikes, 0.13 s)
+  cpu seed 0: MN9 [60,98] (15487 spikes, 9.65 s)
+  cpu seed 1: MN9 [59,98] (15912 spikes, 9.04 s)
+  live: 10350 steps; MN9 left 61 Hz; MN9 right 100 Hz; 0.101 ms/step (1.0x slower than real time)
+  ok   1 the page's WebGPU adapter is hardware  nvidia / pascal
+  ok   2 the page reports the pinned files, 138,639 neurons, 15,091,983 connections, 20 sugar GRNs and both MN9  {"kind":"flywire","pinned":true,"n":138639,"E":15091983,"sugar":20,"mn9":2}
+  ok   3 no page error
+[h145] THE PAGE IS THE MODEL
+[h145] written brain\rig-results\head-to-head145.json
