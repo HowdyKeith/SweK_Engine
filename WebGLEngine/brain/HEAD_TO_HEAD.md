@@ -5984,3 +5984,22 @@ The status that holds more than half of all onsets over the 5 runs: **FILTERED R
 - Onsets are far fewer than crossing-steps: at most a third of seed 0's crossing-step count (65%).
 - The verdict is FILTERED ROUTE or NO SEPARATOR (60%).
 - MISSED PAIR holds no onset in any run (70%).
+
+## Round H137, RESULT (2026-12-17): FILTERED ROUTE -- every crossing enters where the 2-ring filter has told DAT not to look
+All three validity checks pass: the instrumented seed-0 run is bit-identical to the plain one over 150 steps; every onset's route was found (contact within 2.6e-17 m, bound 1e-6); all 5 runs finite, full length, pins on target. 273 s on this box's CPU. brain/rig-results/head-to-head137.json.
+
+| Start | Onsets | Route filtered | Missed | No separator | Cut | Crossing-steps in reach | Cleared | Slides |
+|---|---|---|---|---|---|---|---|---|
+| seed 0 | 28 | 28 | 0 | 0 | 0 | 30 | 5 | 11 |
+| seed 1 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| seed 2 | 38 | 38 | 0 | 0 | 0 | 57 | 8 | 13 |
+| seed 3 | 67 | 67 | 0 | 0 | 0 | 98 | 11 | 15 |
+| seed 4 | 19 | 19 | 0 | 0 | 0 | 9 | 1 | 4 |
+| all | 157 | **157** | 0 | 0 | 0 | 194 | 25 | 43 |
+
+- **All 157 onsets took a route the 2-ring filter drops**: 136 edge-edge, 21 vertex-triangle, between steps 54 and 91 (the sheet meeting the sphere and wrinkling). DAT never missed a pair it should have had, never skipped one, and never failed on one it cut. Its distance guarantee held throughout.
+- **So these are not two separate parts of the cloth meeting.** Each crossing is between features a couple of edges apart, at a sharp wrinkle, which NeDO's filter treats as neighbours that always touch. H107 found the same at FOLD's sharp fold and put those crossings out of reach by both of the edge's ends being filtered against the triangle.
+- **The "in DAT's reach" count used since H107 is therefore too generous.** It calls a crossing in reach when either end of the edge is unfiltered against the triangle, but the crossing actually enters through a filtered witness. H135's and H136's crossing checks on DRAPE were counting crossings DAT cannot see by design, on every path; that is why no path ever reached zero, and why the counts swing so much between nudged starts (0 to 98 here).
+- **Starts outnumber crossing-steps.** Most crossings start inside a step and clear before it ends (seed 4: 19 onsets, 9 crossing-steps), so a count at step ends sees only some of them.
+- **Predictions: 3 of 4.** Valid (90%): hit. Onsets at most a third of seed 0's crossing-steps (65%): miss, 28 against 30. FILTERED ROUTE or NO SEPARATOR (60%): hit. No MISSED onset (70%): hit.
+- **What this does not settle:** whether the filter should be narrower (1 ring) on cloth that wrinkles this hard. That trades these crossings for pairs between true neighbours, which NeDO filters because they are always in contact; it would need its own round. Nor does it re-grade H135 or H136: their checks stand as registered.
