@@ -6404,3 +6404,39 @@ Every count equals Greener's H142 trials to the spike, on both engines. Loading 
 Live, as a user runs it (GPU engine, the page's sugar drive, 90 steps a frame): 10,350 steps, MN9 shown at 61 Hz left and 100 Hz right over the last second, and 0.101 ms of wall time a step -- about real time. The exact runs take 0.014 ms a step on the same card, so the live view is held to real time by its once-a-frame read-back and drawing, not by the model.
 
 Predictions, 4 of 4: valid (75%) hit; THE PAGE IS THE MODEL (80%) hit; loading under 60 s (65%) hit, 8.0 s; the CPU engine at least 5 s per one-second trial (70%) hit, 9.0-9.6 s.
+
+## Round H147, REGISTERED 2026-12-17 -- water on Shiu's own setup: his rate sweep and his MN9
+
+### 1. Why
+H146 found water drives MN9 at only 6.9 Hz (left 1.8, right 12.0), under the 20 Hz bar. Before calling that a disagreement with Shiu, the setup has to be his. Read from Shiu's repository (philshiu/Drosophila_brain_model at 91bdd1e, `figures.ipynb` cells 32-46 and `model.py`):
+- **The water list is the same:** his `neu_water` is the same 18 ids as flysim's, which H146 used. The list is not the cause.
+- **His water rates go higher:** he swept water GRNs at 20, 40, ..., 260 Hz (fig 4a), not only 150 Hz, and picked his top-200 water neurons at 260 Hz.
+- **His MN9 is one neuron:** every figure reads `id_mn9 = 720575940660219265`, which his notebook comments as "left". flysim, and our `F.MN9`, call that id **right**. So H142, H144 and H146's left/right labels follow flysim, and may be swapped relative to Shiu. H146 graded the mean of both MN9; Shiu's figures read only this one.
+- **Bitter, for the record:** Shiu lists 21 bitter ids; flysim's 20 are all among them, and the 21st (720575940618600651) is not in the v783 completeness file. H146's bitter list was complete for v783.
+
+**Not blind:** H146's water reading at 150 Hz is known (this id: 12.0 Hz), and so are its per-trial counts.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, 10 one-second trials per rate (seeds 0-9), each from rest:
+- **Water** GRNs (the 18) at each of Shiu's 13 rates, 20-260 Hz;
+- **Sugar** at 150 Hz, the control.
+MN9 is read on id 720575940660219265 (also the other MN9, reported only).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. The sugar arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. The water arm at 140 and 160 Hz brackets nothing odd: the 150 Hz rate is not in Shiu's sweep, so instead water at 150 Hz is run once more as a control and must equal H146's water trials exactly, per trial and both MN9.
+4. Every voltage finite.
+
+### 4. Verdict
+On Shiu's MN9 (720575940660219265), mean over the 10 trials:
+- **WATER DRIVES AT 260** if its rate at 260 Hz is at least 20 Hz (H142's and H146's bar);
+- **RISES WITH RATE** if its rate at 260 Hz exceeds its rate at 20 Hz and the rates rise in at least 10 of the 12 steps between neighbouring rates.
+**REPRODUCED** if both hold, otherwise the round names what does not. Also reported: the lowest rate at which it reaches 20 Hz, and the ratio to sugar at 150 Hz.
+
+### 5. Predictions
+- Valid (90%).
+- WATER DRIVES AT 260 (60%).
+- RISES WITH RATE (85%).
+- REPRODUCED (55%).
+- Still below sugar's 150 Hz rate on this MN9 even at 260 Hz (70%).
