@@ -1,0 +1,15 @@
+[rig] 2026-12-17T04:32:26.859Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H134
+[rig] plan H134: read
+[rig] 2026-12-17T04:32:26.896Z H134 read: node tools/ship/headToHead134Cmd.mjs read
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+IDENTITY FUSED == WIDE on 7 of 7: pinned-fresh same, free-history same, zero-gradient same, sheet 21x21 same, sheet 41x41 same, sheet 81x81 same, sheet 161x161 same
+SIDE 21 (441): WIDE 2.54 ms, FUSED 1.91 ms, ratio 0.752
+SIDE 41 (1681): WIDE 6.55 ms, FUSED 5.46 ms, ratio 0.833
+SIDE 81 (6561): WIDE 22.84 ms, FUSED 19.09 ms, ratio 0.836
+SIDE 161 (25921): WIDE 85.17 ms, FUSED 72.07 ms, ratio 0.846
+CHECKS 1 true 2 true 3 true
+VERDICT FASTER
+[h134] written brain/rig-results/head-to-head134.json
+[rig] H134 read finished in 10 s (exit 0)
+[rig] wrote rig-out\H134.zip
+[rig] 2026-12-17T04:32:36.571Z done. Timings: brain/rig-results/rig-timings.jsonl
