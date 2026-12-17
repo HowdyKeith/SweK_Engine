@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h141",
+ "kind": "rounds",
+ "rounds": [
+  "141"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T17:41:58Z",
+ "commit": "777248d5abdefc05c24b498906bc928bca9e69ec",
+ "by": "Greener",
+ "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software",
+ "sig": "c7cad11807f29e1285c9a072662986ad80f5e5a45d8e2bfdfa6af2d074dedb05"
+}
