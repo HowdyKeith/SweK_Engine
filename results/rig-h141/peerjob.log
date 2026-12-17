@@ -1,0 +1,17 @@
+[rig] 2026-12-17T17:44:19.897Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H141
+[rig] plan H141: read
+[rig] 2026-12-17T17:44:19.932Z H141 read: node tools/ship/headToHead141Cmd.mjs read
+[h141] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180; 138639 neurons, 15000000 connections
+[h141] agreement over 180 steps: 3780 GPU / 3780 CPU spikes, max dv 0.00e+0 mV
+[h141] drive 1/1000, 18 step(s) per dispatch: 0.0204 ms/step (0.20x real time), 2.1 spikes/step
+[h141] drive 1/100, 18 step(s) per dispatch: 0.0277 ms/step (0.28x real time), 20.9 spikes/step
+[h141] drive 1/10, 18 step(s) per dispatch: 0.5990 ms/step (5.99x real time), 2296.1 spikes/step
+[h141] drive 1/100, 1 step(s) per dispatch: 0.1785 ms/step (1.79x real time), 20.9 spikes/step
+[h141]   ok   1 the adapter is hardware -- nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h141]   ok   2 every voltage finite after every arm
+[h141]   ok   3 the agreement arm has at least 500 spikes -- 3780 CPU spikes
+[h141] VERDICT: AGREES; REAL TIME
+[h141] written brain/rig-results/head-to-head141.json
+[rig] H141 read finished in 7 s (exit 0)
+[rig] wrote rig-out\H141.zip
+[rig] 2026-12-17T17:44:27.434Z done. Timings: brain/rig-results/rig-timings.jsonl
