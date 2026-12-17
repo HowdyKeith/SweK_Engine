@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h139",
+ "kind": "rounds",
+ "rounds": [
+  "139"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T04:29:02Z",
+ "commit": "74c34baf0393c73fea9c806c5fcce3d93694817f",
+ "by": "Greener",
+ "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter",
+ "sig": "f5d4b706ecc5cda892551bb8e62c014a18aa54123f40f1a6b90dacc6750248ad"
+}
