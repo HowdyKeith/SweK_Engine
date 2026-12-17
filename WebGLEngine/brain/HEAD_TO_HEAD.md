@@ -6579,3 +6579,50 @@ On Shiu's MN9, mean over the 10 trials:
 - SUMMATES (70%).
 - ADDS UP (60%).
 - Sugar 200 / water 260 is the grid's highest cell (80%).
+
+## Round H150, RESULT (run 2026-12-17 on this box's CPU, 1,108 s) -- NOT REPRODUCED: not MONOTONE; sugar and water do summate
+
+All four validity checks passed: the files matched their pins (20 sugar and 18 water GRNs and both MN9 found, Shiu's MN9 read); sugar 150 / water 0 equals Greener's H142 trials 0-9 exactly; sugar 0 / water 180 and 260 equal H147's water trials exactly; every voltage finite.
+
+Shiu's MN9 (Hz, 10 trials per cell; rows sugar, columns water):
+
+| Sugar \ water | 0 | 100 | 180 | 260 |
+|---|---|---|---|---|
+| 0 | 0.0 | 0.0 | 31.3 | 65.4 |
+| 50 | 13.1 | 58.0 | 64.9 | 73.4 |
+| 100 | 73.0 | 105.2 | 101.8 | 95.2 |
+| 150 | 95.3 | 120.7 | 124.3 | 115.3 |
+| 200 | 117.0 | 133.4 | 135.8 | 130.3 |
+
+- **SUMMATES: yes, in all 4 inner cells.** Water at 100 Hz drives MN9 not at all on its own, yet adds 32-45 Hz to sugar at 50 and 100 Hz. Sugar 50 alone gives 13 Hz; with water 100 it gives 58.
+- **MONOTONE: no, 4 breaks.** At sugar 100 and above, adding more water lowers MN9: water 260 is below water 180 in every row from sugar 100 up (by 5.5-9.0 Hz), and at sugar 100 water 180 is 3.4 Hz below water 100. Below sugar 100 every row and column rises. So the grid saturates near 120-135 Hz and then turns down; the highest cell is sugar 200 / water 180 (135.8 Hz), not sugar 200 / water 260.
+- **Why it turns down is not tested.** The likely reading is inhibition recruited by strong water drive once MN9 is already near its ceiling, but no arm here isolates it.
+- **Not blind:** a one-trial smoke run after registration showed the sugar 100 row dipping at high water. The 10-trial grid confirms it; the bar was not changed.
+- **Against Shiu's fig 4e** (heatmap, read by eye): his grid also rises with both drives and summates; whether his shows the same downturn at the high-water corner I cannot read from the figure. The verdict is on the registered bar only.
+
+Predictions (2 of 5): valid (90%) hit; MONOTONE (85%) missed; SUMMATES (70%) hit; ADDS UP (60%) missed; sugar 200 / water 260 highest (80%) missed (sugar 200 / water 180 was, by 5.5 Hz).
+
+## Round H149, RESULT (run 2026-12-17 on this box's CPU, 5,097 s) -- SPARSE: one of sugar's top 200 cuts MN9 by half
+
+All four validity checks passed: pins, 20 sugar GRNs and both MN9 found, 200 distinct neurons ranked; the 150 Hz check arm equals Greener's H142 trials 0-9 exactly; the control (sugar 100 Hz, seeds 0-4) drives Shiu's MN9 at 75.6 Hz; every voltage finite.
+
+The top 200 by rate under sugar at 200 Hz ran from 228.8 down to 31.7 Hz and include all 20 sugar GRNs. Silencing each alone (its outgoing synapses carry nothing, as in Shiu's code), under sugar at 100 Hz:
+
+| Neuron (FlyWire id) | Rank | MN9 (Hz) | Change |
+|---|---|---|---|
+| 720575940607272649 | 85 | 35.0 | **-54%** |
+| 720575940623211725 | | 43.8 | -42% |
+| 720575940632047890 | | 47.8 | -37% |
+| 720575940620874757 | | 55.0 | -27% |
+| 720575940627099338 | | 55.4 | -27% |
+| 720575940639198653 (sugar GRN) | | 56.6 | -25% |
+| 720575940640589171 | 27 | 134.6 | **+78%** |
+| 720575940612906518 | | 91.4 | +21% |
+
+- **SPARSE:** exactly 1 of the 200 cuts MN9 by 50% or more; 11 cut it by 20% or more; 2 raise it by 20% or more.
+- **No single sugar GRN matters much:** the 20 GRNs, each silenced alone, leave MN9 at 56.6-74.4 Hz (the strongest -25%). Sugar's drive is spread across them.
+- **The one 50% cutter is just over the bar** (-54% on 5 trials); the next is -42%. Read the line between "one" and "a few" as soft.
+- **One silencing raises MN9 by 78%:** that neuron (rank 27) is presumably inhibitory onto the sugar-to-MN9 pathway. Its cell type is not looked up here; FlyWire's annotations would name it (backlog: fly-mn9-annotations).
+- **Against Shiu's fig 1F:** not compared cell by cell. Matching the cells his figure names to these ids needs the same annotations, so this round only says the effect is concentrated in few neurons.
+
+Predictions (5 of 5): valid (90%), at least one 50% cutter (75%), SPARSE (55%), no sugar GRN among the 50% cutters (85%), at least one 20% raise (40%) -- all hit.
