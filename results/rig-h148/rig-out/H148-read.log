@@ -1,0 +1,17 @@
+
+=== 2026-12-17T21:00:13.240Z node tools/ship/headToHead148Cmd.mjs read
+[h148] adapter nvidia / pascal
+  exact seed 0: MN9 [60,98] (0.64 s)
+  exact seed 1: MN9 [59,98] (0.16 s)
+  exact seed 2: MN9 [69,108] (0.14 s)
+  exact seed 3: MN9 [62,96] (0.15 s)
+  exact seed 4: MN9 [61,89] (0.13 s)
+  live 90  : 5273 steps/s (0.53x real time), 58.6 fps, 90 steps/frame at the end
+  live 900 : 42672 steps/s (4.27x real time), 47.4 fps, 900 steps/frame at the end
+  live auto: 52172 steps/s (5.22x real time), 33.3 fps, 1584 steps/frame at the end
+  ok   1 the page's adapter is hardware and it reports the pinned files (138,639 neurons, 15,091,983 connections)  {"adapter":"nvidia / pascal","pinned":true,"n":138639,"E":15091983}
+  ok   2 the exact runs' MN9 counts equal Greener's H142 trials exactly
+  ok   3 at every setting the running window equals a fresh re-sum and the live run passes its end  [["90",0,32040],["900",0,32400],["auto",0,33120]]
+  ok   4 no page error
+[h148] FASTER  (Fastest 9.89x the 90 setting, 5.22x real time)
+[h148] written brain\rig-results\head-to-head148.json
