@@ -15,6 +15,8 @@
 //   S7 a halt does not re-detect the pairs             -> row 4 red                                                                RED
 //   S8 check 3 reads all crossings, not those in reach -> row 1 red                                                                RED
 //   S9 the pairs' friction "nedo" under the exact gradient -> row 4 red (2.9e-4 m, after the move)                               RED
+// Row 2b (2026-12-17, the per-step series) sabotaged three ways in a scratch copy, each red by name on row 2b: firstOver
+// taken at diff >= 0, the halts series emptied, the diffs left unrounded.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

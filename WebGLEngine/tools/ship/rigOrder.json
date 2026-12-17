@@ -141,6 +141,16 @@
    "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
   },
   {
+   "round": "139",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: self-contact on the resident step against the lab's per-iteration GPU-DAT path, timed on real hardware (H136 measured only SwiftShader)",
+   "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

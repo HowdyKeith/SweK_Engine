@@ -164,7 +164,11 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
         "physics/learned/nedoLabResident-selfcheck.mjs",
         // 2026-12-16: H133 (lab timing) and H135 (self-contact in the resident step) bind the same step, 8 storage buffers per stage, no
         // workgroup limit; found UNNAMED by this row (the H133 pair was left out when it was built), named and re-run green
-        "tools/ship/headToHead133-selfcheck.mjs", "tools/ship/headToHead133Cmd.mjs", "tools/ship/headToHead135-selfcheck.mjs", "tools/ship/headToHead135Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+        "tools/ship/headToHead133-selfcheck.mjs", "tools/ship/headToHead133Cmd.mjs", "tools/ship/headToHead135-selfcheck.mjs", "tools/ship/headToHead135Cmd.mjs",
+        // 2026-12-17: H136, H138 and H139 bind the same resident step (H136 and H138 found UNNAMED by this row after their builds), 8
+        // storage buffers per stage, no workgroup limit
+        "tools/ship/headToHead136-selfcheck.mjs", "tools/ship/headToHead136Cmd.mjs", "tools/ship/headToHead138-selfcheck.mjs", "tools/ship/headToHead138Cmd.mjs",
+        "tools/ship/headToHead139-selfcheck.mjs", "tools/ship/headToHead139Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {
