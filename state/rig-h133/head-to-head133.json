@@ -1,0 +1,142 @@
+{
+ "round": "H133",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "cells": [
+  {
+   "scene": "HANG",
+   "iterations": 5,
+   "arms": {
+    "R": {
+     "median": 22.067199999999957,
+     "min": 19.22980000000007,
+     "max": 70.89820000000009,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "P": {
+     "median": 15.18179999999984,
+     "min": 11.998499999999694,
+     "max": 90.54899999999998,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "Q": {
+     "median": 13.360400000000482,
+     "min": 12.225500000000466,
+     "max": 46.84010000000035,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    }
+   },
+   "agree": 9.279640304110139e-9
+  },
+  {
+   "scene": "HANG",
+   "iterations": 10,
+   "arms": {
+    "R": {
+     "median": 40.81200000000035,
+     "min": 37.33139999999912,
+     "max": 148.91630000000077,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "P": {
+     "median": 39.61685000000034,
+     "min": 25.164600000000064,
+     "max": 102.34859999999935,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "Q": {
+     "median": 26.112299999999777,
+     "min": 24.22069999999985,
+     "max": 110.73989999999867,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    }
+   },
+   "agree": 1.5949372911901356e-8
+  },
+  {
+   "scene": "TWIST",
+   "iterations": 5,
+   "arms": {
+    "R": {
+     "median": 19.386250000000473,
+     "min": 18.33350000000064,
+     "max": 102.95560000000114,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "P": {
+     "median": 14.20719999999892,
+     "min": 12.096600000000763,
+     "max": 100.14660000000003,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "Q": {
+     "median": 13.526350000000093,
+     "min": 11.892899999998917,
+     "max": 85.14400000000023,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    }
+   },
+   "agree": 2.6637099637127903e-8
+  },
+  {
+   "scene": "TWIST",
+   "iterations": 20,
+   "arms": {
+    "R": {
+     "median": 76.58979999999974,
+     "min": 71.4426999999996,
+     "max": 237.72520000000077,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "P": {
+     "median": 53.84280000000035,
+     "min": 47.64840000000186,
+     "max": 131.755799999999,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    },
+    "Q": {
+     "median": 54.57389999999941,
+     "min": 47.90549999999712,
+     "max": 149.38210000000254,
+     "onPath": true,
+     "finite": true,
+     "pins": true
+    }
+   },
+   "agree": 2.284971711841166e-8
+  }
+ ],
+ "warm": 5,
+ "timed": 60,
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "weighed": true
+ },
+ "verdict": "NOT FASTER",
+ "seconds": 32.965
+}
