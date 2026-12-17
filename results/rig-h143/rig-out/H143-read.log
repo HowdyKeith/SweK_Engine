@@ -1,0 +1,14 @@
+
+=== 2026-12-17T17:47:45.232Z node tools/ship/headToHead143Cmd.mjs read
+[h143] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180; 138639 neurons, 10000 steps, 20 sugar GRNs at 150 Hz
+[h143] A: 0.0163 ms/step, 15487 spikes
+[h143] B: 0.0168 ms/step, 15487 spikes
+[h143] C: 0.0142 ms/step, 15487 spikes
+[h143] F: 3.6225 ms/step, 15487 spikes, 100.000% of neuron-steps integrated
+[h143] S: 0.9849 ms/step, 15487 spikes, 7.628% of neuron-steps integrated
+[h143] B/A 1.030, C/A 0.873, S/F 0.272; spikes moved by the snap: 0 (GPU), 0 (CPU)
+[h143]   ok   1 H142's data checks 1 and 2 pass, and the adapter is hardware -- nvidia / pascal / D3D12 driver version 32.0.15.8180; 20 sugar
+[h143]   ok   2 B equals A bit for bit (spikes and final voltages)
+[h143]   ok   3 every voltage finite
+[h143] VERDICT: WORTH IT; SAME SPIKES
+[h143] written brain/rig-results/head-to-head143.json
