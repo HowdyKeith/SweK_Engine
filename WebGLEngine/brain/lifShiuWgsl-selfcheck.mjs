@@ -14,6 +14,7 @@
 //   S4 CPU activated neurons keep the refractory period -> 5.  S5 WGSL spike lands one step early -> 7, 8, 9.  S6 chunk 19 allowed -> 9.
 //   S7 a ring of L slots allowed -> 6b.  S8 binding-limit check removed -> 6c.  S9 WGSL inhibition loses its sign -> 7, 8.
 //   S10 WGSL silencing ignored -> 7.  S11 CPU resets to threshold, not v_rst -> 3, 4, 7, 8.  S12 WGSL refractory one step short -> 7, 8.
+//   Row 10 (reset), added with H142: R1 reset leaves the ring -> 10. R2 reset keeps the old seed -> 10.
 "use strict";
 import * as L from "./lifShiuWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
