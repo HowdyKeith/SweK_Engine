@@ -40,14 +40,14 @@ export const NEXT_ROUNDS = [
     // ~/.swek/flywire, NEVER committed), and fly-brain.html runs it live. Each item below is a registered round: register before running.
     {
         id: "fly-water-drive-shiu-lists",
-        blocker: "OPEN -- IN PROGRESS 2026-12-17 as H147 in the ccr-ca830954 chat; take it only if that round's RESULT is not in brain/HEAD_TO_HEAD.md.",
+        blocker: "CLOSED 2026-12-17 by H147 (brain/HEAD_TO_HEAD.md): the lists were already Shiu's; at his rates water drives his MN9 (65.4 Hz at 260 Hz, first over 20 Hz at 180 Hz). Graded NOT REPRODUCED only on a badly chosen rise criterion that did not allow for the silent stretch below threshold.",
         what: "H146 found water GRNs drive MN9 at 6.9 Hz (20 Hz bar), where Shiu et al. predict activation. Compare flysim's water/bitter lists with Shiu's own (github.com/philshiu/Drosophila_brain_model) and re-run water with Shiu's list and rate.",
         how: "tools/ship/headToHead146.mjs is the harness; the CPU active-set step (stepCpuActive) reproduces the card's spikes (H144/H145). Register the lists and rates before running.",
         why: "Settles whether the water miss is our setup or the model.",
     },
     {
         id: "fly-live-view-faster",
-        blocker: "HARDWARE -- IN PROGRESS 2026-12-17 as H148 in the ccr-ca830954 chat (needs Greener's card for the timing); take it only if H148's RESULT is not in brain/HEAD_TO_HEAD.md.",
+        blocker: "HARDWARE -- BUILT 2026-12-17 as H148 in the ccr-ca830954 chat (the page change is in; rig-h148 waits for Greener's card); take it only if H148's RESULT is not in brain/HEAD_TO_HEAD.md.",
         what: "fly-brain.html holds the GPU engine to about real time (H145: 0.101 ms/step live against 0.014 ms/step in exact runs on the GTX 1080) because it reads back and draws once per 18-180 steps. Let it run more steps per frame, adapting to the card.",
         how: "Page change plus a rig round timing the live view at several settings, with spikes checked against H142.",
         why: "The model runs about 7x faster than real time on a 2016 card; the page should be able to show that.",

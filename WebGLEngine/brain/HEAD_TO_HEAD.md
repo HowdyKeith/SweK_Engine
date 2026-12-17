@@ -6470,3 +6470,27 @@ Also reported: 900's rate, and each setting's frames per second.
 - Fastest at 20 frames a second or more (70%).
 - FASTER (55%).
 - Fastest beats the fixed 900 setting (50%).
+
+## Round H147, RESULT (run 2026-12-17 on this box's CPU, 150 one-second trials, 1,056 s): NOT REPRODUCED: not RISES WITH RATE
+
+All four checks passed: the pinned files, 20 sugar and 18 water GRNs and both MN9; the sugar control equal to Greener's H142 trials to the spike; water at 150 Hz equal to H146's water trials to the spike on both MN9; every voltage finite.
+
+MN9 rate on Shiu's id 720575940660219265 (the other MN9 in brackets), mean of 10 trials:
+
+| Water GRN rate | 20-100 Hz | 120 | 140 | 160 | 180 | 200 | 220 | 240 | 260 |
+|---|---|---|---|---|---|---|---|---|---|
+| MN9 (Hz) | 0 (0) | 0.9 (0) | 6.7 (1.0) | 17.8 (3.3) | 31.3 (10.1) | 43.2 (14.0) | 52.2 (18.4) | 60.1 (22.0) | 65.4 (24.7) |
+
+Sugar at 150 Hz on the same id: 95.3 Hz.
+
+- **WATER DRIVES AT 260: yes.** 65.4 Hz, over three times the 20 Hz bar. It first passes 20 Hz at 180 Hz.
+- **RISES WITH RATE: no, as registered.** The curve has a threshold: MN9 is silent for every rate from 20 to 100 Hz, so four of the twelve steps between neighbouring rates are flat (0 to 0), and the bar asked for rises in 10 of 12; it got 8. From 100 Hz up it rises at every step. The criterion was badly chosen: it did not allow for a silent stretch below threshold. It stays as registered.
+- **What this says about H146:** H146's water miss was a question of setup, not of the model. At 150 Hz the water drive sits just above MN9's threshold (12.0 Hz on this id); Shiu swept water up to 260 Hz, where it drives MN9 at 65 Hz, 0.69x sugar at 150 Hz. The lists were already the same as Shiu's. So the model does give water -> MN9 activation, at higher GRN rates than sugar needs.
+- **The MN9 labels:** this is the id Shiu's notebook calls "left" and flysim calls right. The other MN9 reaches 24.7 Hz at 260 Hz. Our left/right labels in H142, H144 and H146 follow flysim and may be swapped relative to Shiu; nothing graded depends on the label, only on the id.
+
+Predictions:
+- Valid (90%): **hit**.
+- WATER DRIVES AT 260 (60%): **hit**.
+- RISES WITH RATE (85%): **miss** (the flat sub-threshold stretch).
+- REPRODUCED (55%): **miss**.
+- Still below sugar's 150 Hz rate even at 260 Hz (70%): **hit** (65.4 against 95.3).
