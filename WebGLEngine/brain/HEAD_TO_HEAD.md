@@ -6368,3 +6368,22 @@ Three findings, each graded on the mean of both MN9 over the 10 trials:
 - BITTER SUPPRESSES (60%).
 - REPRODUCED (40%).
 - Water's MN9 rate below sugar's (55%).
+
+## Round H146, RESULT (run 2026-12-17 on this box's CPU, the active-set step, FlyWire v783 from the pinned files)
+
+**NOT REPRODUCED: not WATER DRIVES.** All three checks passed: files on their pins; 20 sugar, 18 water and 20 bitter GRNs and both MN9 found; the sugar arm's 10 trials equal Greener's H142 trials 0-9 to the spike; every voltage finite. Two of the three findings hold and one does not.
+
+| Arm (10 trials, every driven GRN at 150 Hz) | Left MN9 | Right MN9 | Mean |
+|---|---|---|---|
+| Sugar | 60.2 Hz | 95.3 Hz | 77.8 Hz |
+| Water | 1.8 Hz | 12.0 Hz | **6.9 Hz** |
+| Bitter | 0.0 Hz | 0.0 Hz | **0.0 Hz** |
+| Sugar + bitter | 13.6 Hz | 1.9 Hz | **7.8 Hz** |
+
+- **WATER DRIVES: no.** Water's MN9 rate is 6.9 Hz against the 20 Hz bar. MN9 does respond (every trial has right-MN9 spikes, 8-16 a second), but weakly, and the left barely at all.
+- **BITTER SILENT: yes.** Not one MN9 spike in 10 trials.
+- **BITTER SUPPRESSES: yes,** and hard: sugar + bitter is 0.10x sugar alone, against a 0.8x bar. The right MN9, sugar's stronger side, falls from 95 Hz to 2; the left keeps 14.
+
+Not tested, and the obvious places to look: whether 150 Hz on all 18 water GRNs is the drive Shiu used for water (this round used H142's sugar drive for every set), and whether flysim's `neu_water` list is the set Shiu activated. Both lists are flysim's, written from Shiu's files; this round did not compare them with Shiu's notebook.
+
+Predictions, 4 of 6: valid (90%) hit; WATER DRIVES (75%) missed, 6.9 Hz; BITTER SILENT (80%) hit; BITTER SUPPRESSES (60%) hit, 0.10x; REPRODUCED (40%) missed; water's MN9 rate below sugar's (55%) hit.

@@ -191,6 +191,16 @@
    "note": "H143: GPU A plain, B read-first, C + snap 1e-6; CPU F full, S active set; 10,000 steps each; B must equal A bit for bit; uses H142's data folder"
   },
   {
+   "round": "145",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: fly-brain.html in headless Chromium on the hardware adapter, handed the real FlyWire files, its own model run against H142's trials",
+   "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

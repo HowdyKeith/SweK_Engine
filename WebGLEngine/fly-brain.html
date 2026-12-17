@@ -89,9 +89,9 @@ import * as F from "./brain/flywireData.mjs";
 const $ = (id) => document.getElementById(id), fmt = (x) => Math.round(x).toLocaleString("en-US");
 const raster = $("raster"), rctx = raster.getContext("2d"), rate = $("rate"), qctx = rate.getContext("2d");
 const COL_STEPS = 20;   // one raster column = 2 ms
-let dev = null, brain = null, model = null, running = false, busy = false;
+let dev = null, adapterName = null, brain = null, model = null, running = false, busy = false;
 const S = { t: 0, colSpikes: new Map(), recent: [], fired: null, wallMs: 0, wallSteps: 0 };
-window.__flyBrain = { state: () => ({ engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent }) };
+window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent }) };
 
 function status(text, err = false) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -100,6 +100,7 @@ async function gpu() {
     if (!navigator.gpu) throw new Error("this browser has no WebGPU");
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
     if (!adapter) throw new Error("no WebGPU adapter");
+    { const i = adapter.info || {}; adapterName = [i.vendor, i.architecture, i.description].filter(Boolean).join(" / ") || "unnamed"; }
     dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
     dev.lost.then((i) => { running = false; status("WebGPU device lost: " + (i.message || i.reason), true); });
     return dev;
@@ -216,13 +217,26 @@ $("useFiles").onclick = async () => {
         const watch = [];
         const li = g.index.get(F.MN9.left), ri = g.index.get(F.MN9.right);
         if (li !== undefined) watch.push({ name: "MN9 left", i: li }); if (ri !== undefined) watch.push({ name: "MN9 right", i: ri });
-        await start({ kind: "flywire", net: g.net, ids: g.ids, sugar, watch, watchSet: new Set(watch.map((w) => w.i)), label: `FlyWire graph (${pinned ? "the pinned v783 files" : hc === null ? "files not hash-checked: this page is not on a secure origin" : "files that differ from the pinned v783 copies"}; ${sugar.length} sugar GRNs, ${mn9.found.length} MN9)` });
+        await start({ kind: "flywire", pinned, net: g.net, ids: g.ids, index: g.index, sugar, watch, watchSet: new Set(watch.map((w) => w.i)), label: `FlyWire graph (${pinned ? "the pinned v783 files" : hc === null ? "files not hash-checked: this page is not on a secure origin" : "files that differ from the pinned v783 copies"}; ${sugar.length} sugar GRNs, ${mn9.found.length} MN9)` });
     } catch (e) { status(e.message, true); } finally { filesReady(); }
 };
 $("run").onclick = () => { running = !running; $("run").textContent = running ? "Pause" : "Run"; if (running) { status(`${brain.label}: running.`); requestAnimationFrame(frame); } else status(`${brain.label}: paused at ${(model.t / 10).toFixed(1)} ms.`); };
 $("reset").onclick = async () => { running = false; $("run").textContent = "Run"; while (busy) await new Promise((r) => setTimeout(r, 20)); model.reset(1); model.setInputs(inputs()); clearView(); status(`${brain.label}: back to rest.`); };
 $("drive").onchange = () => { if (model) model.setInputs(inputs()); };
 
+// For H145 and the page's gate: the page's own model, reset to `seed`, `drive` (ids or indices; default the page's drive) at 150 Hz,
+// exactly `steps` steps; returns the spike counts of `watch` (ids or indices) and the total. The view is put back to rest afterwards.
+window.flyBrainRunExact = async ({ steps = 10000, seed = 0, drive = null, watch = [] } = {}) => {
+    running = false; $("run").textContent = "Run"; while (busy) await new Promise((r) => setTimeout(r, 20));
+    const at = (x) => (typeof x === "number" ? x : brain.index ? brain.index.get(String(x)) : undefined), n = brain.net.n;
+    let inp = inputs();
+    if (drive) { const r = new Float64Array(n); for (const x of drive) { const i = at(x); if (i !== undefined) r[i] = 150; } inp = L.inputsOf(n, { rate: r }); }
+    model.reset(seed); model.setInputs(inp);
+    const w0 = performance.now(), r = await model.run(steps), ms = performance.now() - w0;
+    const out = { counts: watch.map((x) => { const i = at(x); return i === undefined ? null : r.counts[i]; }), seen: r.seen, ms, engine: model.activeSum !== undefined ? "cpu" : "gpu" };
+    model.reset(1); model.setInputs(inputs()); clearView();
+    return out;
+};
 // For the page's gate: GPU against the CPU reference on a small random brain, in this browser.
 window.flyBrainSelfTest = async (n = 3000, E = 120000, steps = 180) => {
     const d = await gpu(), net = L.randomNet(n, E, { seed: 5 }), inp = L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % 50 === 0 ? 150 : 0)) });
