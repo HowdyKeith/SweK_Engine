@@ -1,0 +1,16 @@
+[rig] 2026-12-17T04:33:54.866Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H139
+[rig] plan H139: read
+[rig] 2026-12-17T04:33:54.891Z H139 read: node tools/ship/headToHead139Cmd.mjs read
+[h139] DRAPE W: median 55.33 ms
+[h139] DRAPE R: median 85.54 ms
+[h139] FOLD W: median 14.94 ms
+[h139] FOLD R: median 23.60 ms
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+DRAPE: R 85.54 ms, W' 55.33 ms per step (R/W' 1.55); on contact steps R 100.40, W' 59.46 ms (105/105 steps); R 0.64 halts, 1.64 readbacks per step; up to 837/1118 pairs
+FOLD: R 23.60 ms, W' 14.94 ms per step (R/W' 1.58); on contact steps R -, W' - ms (0/0 steps); R 0.38 halts, 1.38 readbacks per step; up to 0/0 pairs
+CHECKS 1 true 2 true 3 true
+VERDICT NOT WORTH IT
+[h139] written brain/rig-results/head-to-head139.json
+[rig] H139 read finished in 34 s (exit 0)
+[rig] wrote rig-out\H139.zip
+[rig] 2026-12-17T04:34:28.867Z done. Timings: brain/rig-results/rig-timings.jsonl
