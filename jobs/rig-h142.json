@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h142",
+ "kind": "rounds",
+ "rounds": [
+  "142"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T17:41:59Z",
+ "commit": "777248d5abdefc05c24b498906bc928bca9e69ec",
+ "by": "Greener",
+ "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz",
+ "sig": "aee75ebdb3f7219345e8c6d6145e2976bff7c28e722bca6989e75b2282023685"
+}
