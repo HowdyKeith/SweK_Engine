@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h134",
+ "kind": "rounds",
+ "rounds": [
+  "134"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-17T04:29:01Z",
+ "commit": "74c34baf0393c73fea9c806c5fcce3d93694817f",
+ "by": "Greener",
+ "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter",
+ "sig": "55b0beebfa765f9610a39595277cb07f062de4aebbd1df125b31e656e6be23f1"
+}
