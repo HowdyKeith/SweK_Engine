@@ -6518,3 +6518,64 @@ Predictions:
 - Fastest at 20 frames a second or more (70%): **hit** (33.3).
 - FASTER (55%): **hit**.
 - Fastest beats the fixed 900 setting (50%): **hit** (1.22x).
+
+## Round H149, REGISTERED 2026-12-17 -- silencing one neuron at a time: few of sugar's top 200 carry its drive to MN9 (Shiu et al. 2024, fig 1F)
+
+### 1. Why
+Shiu's figure 1F silences, one at a time, each of the 200 neurons most active under sugar, and reads MN9. The claim the screen supports is that the sugar -> MN9 drive runs through a small set of neurons: silencing most of the 200 changes little, silencing a few cuts MN9 hard. The procedure is from Shiu's `figures.ipynb` (cells 4-14, philshiu/Drosophila_brain_model at 91bdd1e): rank by rate under the sugar GRNs at 200 Hz, keep the top 200, then silence each (its outgoing synapse weights set to 0, `model.py` `silence`) under sugar at 50-120 Hz. Our port silences the same way (`inputsOf(..., { silenced })`: the neuron still spikes, its synapses carry nothing). H144 already used it.
+
+**Not blind in one respect:** H144 silenced two neuron sets on the right MN9's inputs and saw MN9 fall 30%. Neither set is chosen here; the 200 come from the ranking.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, one-second trials from rest:
+1. **Rank:** the 20 sugar GRNs at 200 Hz, 10 trials (seeds 0-9); the 200 neurons with the highest mean rate, ties broken by index.
+2. **Control:** sugar at 100 Hz, nothing silenced, seeds 0-4.
+3. **Screen:** for each of the 200, sugar at 100 Hz with that one neuron silenced, seeds 0-4.
+4. **Check arm:** sugar at 150 Hz, seeds 0-9 (H142's drive).
+MN9 is Shiu's id 720575940660219265 (also the other MN9, reported only). 100 Hz is one of Shiu's 50-120 Hz rates; one rate, to keep the run near 90 minutes.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; 200 neurons ranked, all distinct.
+2. The 150 Hz arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. The control drives Shiu's MN9 at 10 Hz or more (so a 50% cut is measurable).
+4. Every voltage finite.
+
+### 4. Verdict
+For each silenced neuron, its cut = 1 - (Shiu's MN9 rate with it silenced) / (the control's rate), on the same seeds.
+- **SPARSE** if at least 1 and at most 20 (10%) of the 200 cut MN9 by 50% or more.
+- Otherwise **NOT SPARSE**, saying whether none or more than 20 did.
+Also reported: how many cut it by 20% or more, how many raise it by 20% or more, which of the 50%-cutters are sugar GRNs, and each 50%-cutter's id.
+
+### 5. Predictions
+- Valid (90%).
+- At least one neuron cuts MN9 by 50% or more (75%).
+- SPARSE (55%).
+- None of the 50%-cutters is a sugar GRN (85%).
+- At least one silencing raises MN9 by 20% or more (40%).
+
+## Round H150, REGISTERED 2026-12-17 -- sugar and water together drive MN9 more than either alone (Shiu et al. 2024, fig 4e)
+
+### 1. Why
+H147 showed water drives Shiu's MN9 at higher GRN rates than sugar needs. Shiu's figure 4e drives the two together (sugar 0-200 Hz by water 0-260 Hz, `figures.ipynb` cells 44-46: sugar as the first Poisson set, water as the second, each at its own rate). If both feed the same path to MN9, the two should add.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, 10 one-second trials per cell (seeds 0-9), each from rest: sugar GRNs at 0, 50, 100, 150 and 200 Hz by water GRNs at 0, 100, 180 and 260 Hz, 20 cells. MN9 is Shiu's id 720575940660219265.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. Sugar 150 / water 0 equals Greener's H142 trials 0-9 exactly, per trial and both MN9.
+3. Sugar 0 / water 180 and sugar 0 / water 260 equal H147's water trials exactly, per trial and both MN9.
+4. Every voltage finite.
+
+### 4. Verdict
+On Shiu's MN9, mean over the 10 trials:
+- **MONOTONE** if every cell is at least the cell with the next lower sugar rate (same water) and the cell with the next lower water rate (same sugar), less 2 Hz.
+- **SUMMATES** if, of the four cells with sugar at 50 or 100 Hz and water at 100 or 180 Hz, at least three exceed both their sugar-alone and water-alone cells by more than 2 Hz.
+**ADDS UP** if both hold; otherwise the round names what does not.
+
+### 5. Predictions
+- Valid (90%).
+- MONOTONE (85%).
+- SUMMATES (70%).
+- ADDS UP (60%).
+- Sugar 200 / water 260 is the grid's highest cell (80%).
