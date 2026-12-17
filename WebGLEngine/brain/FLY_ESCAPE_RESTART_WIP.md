@@ -55,3 +55,42 @@ often than one long one. No record of this round exists; the warning and its cut
 `brain/flyEscapeRestartRound.jsonl` (about three core-minutes a training), committed whole before `... read`. Every training runs
 the full 150 iterations so TWO can be read; RESTART's cost is counted as if the first stopped at 75. A resumed run is said in the
 result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-17, from results 2af4c4040)
+**The run.** One pass of 497.1 minutes at two jobs, no restart. The results file (386 records, sha256
+`091a95f0acb1de33a52be20012cea88347e0cf40b2ec4c91b5ccc8184f5f8b7d`) was committed whole before it was read. The checks held: 384
+trainings of W90 in 192 pairs, each once and whole with round 15's recipe on the real circuit, each with its return at iterations 75
+and 149; draw 2401 the same twice; the floors the plain scene's; every untrained fly the reflex.
+
+**The reading, verbatim:**
+
+    way       n    mean    median  sd      least   most    failed (below 0.72)
+    ONE      192  0.7423  0.7528  0.0208  0.6796  0.7568    33
+    RESTART  192  0.7461  0.7536  0.0173  0.6743  0.7568    24
+    TWO      192  0.7488  0.7537  0.0140  0.6857  0.7566    15
+    Q1: RESTART alone fails on 8 pairs, ONE alone on 17; both on 16, neither on 151; exact two-sided p 1.078e-1
+      RESTARTING ON THE WARNING CANNOT BE TOLD APART FROM ONE TRAINING ON FAILING
+    Q2: RESTART alone fails on 10 pairs, TWO alone on 1; both on 14, neither on 167; exact two-sided p 1.172e-2
+      RESTARTING ON THE WARNING CANNOT BE TOLD APART FROM THE BETTER OF TWO ON FAILING
+    described: RESTART restarted 44 of 192 pairs (25 of them on a first training that failed), and 28 of the restarts passed;
+    trainings a draw: ONE 1, RESTART 1.115, TWO 2; of all 384 trainings 82 failed
+
+**Against the expectations.** Q1 missed: I gave LESS 90 and it came CANNOT (24 failures against 33, p 0.11, where I had expected
+about 13 against 34). Q2 came in the 49 I gave CANNOT, by the edge I named: a split of 10 to 1 at p 0.0117, just above 0.01. Neither
+CANNOT shows the two ways to be as good; a two-sided test cannot show that.
+
+**Why Q1 missed, as far as the records say.** Two things fell short of round 31's numbers, both described here and neither tested:
+* The warning was weaker on these draws: it fired on 44 first trainings, and only 25 of them failed; it missed 8 of ONE's 33
+  failures. Round 31 had it catching 43 of 51 failures while flagging 22 that passed.
+* The restarts failed often: 16 of the 44 fresh trainings failed (36%), about twice the rate of all first trainings here (33 of 192,
+  17%). RESTART restarts on a new seed and keeps it whatever it scores, so a restart that fails costs the pair a failure it might
+  not have had: 8 pairs failed under RESTART alone.
+* Failures overall ran higher than in rounds 29 to 31: 82 of 384 trainings here (21%).
+
+**Not tested, after seeing the reading.** Whether a restart's failure rate really is higher than a first training's, or whether
+these draws simply ran unlucky, is not answered by this round: the 16 of 44 against 33 of 192 was not registered as a question and
+is not weighed here. Nor is the cost trade: RESTART used about 1.1 trainings a draw for 24 failures, TWO 2 for 15.
+
+**What it means.** On this round, restarting on round 31's warning is not shown to fail less often than training once, and best of
+two is not shown to beat it either. Best of two (round 29) is still the only rule in this series with a registered showing that it
+fails less often than one training. Of W90 on this scene with this recipe; nothing here is of the real fly.

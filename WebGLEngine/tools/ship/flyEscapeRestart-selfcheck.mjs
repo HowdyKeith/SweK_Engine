@@ -15,8 +15,14 @@
 //   0.72 a failure 1 | E9 a restart costing a whole extra training 2 | E10 iteration 149 unchecked 0 at first (the broken set cut the history's last entry, which the history check
 //   caught first; it now keeps the entry with its return blank) then 2 | E11 SIDES trainings accepted 2 | E12 the recheck on another draw 1 | E13 an expectation moved 1 | E14 the
 //   gate reads the round's file before the marker 1 | E15 the pairs mismatched 3 | E16 Q2's words swapped 1. All 16 red.
+// VERDICT SABOTAGE LOG (2026-12-17, after the reading; byte-safe runner, this gate alone), rows red: V1 the sha off by a digit 1 | V2 the record count 385 1 | V3 a reading line changed 1 |
+//   V4 Q1 read as LESS 1 | V5 re-scored as the SIDES arm 1 | V6 the note says the run was restarted 1 | V7 the row says ONE 34 1 | V8 a training after the marker 1 | V9 Q2 told at its p 1 |
+//   V10 one record of the results edited 1 (first aimed at draw 2401's score, which the recheck repeats, so the runner skipped it; rerun on draw 2700's) | V11 the note's Q1 expectation moved 1.
+//   All 11 red.
 "use strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
+import { unpackWeights } from "./paintingFly.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./flyEscapeRestart.mjs";
@@ -145,5 +151,38 @@ section(() => {
 });
 
 // === THE VERDICT (brain/FLY_ESCAPE_RESTART_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 2af4c4040 before it was read, and is read here from the file; four flies scored again from their weights)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the run wrote: 386 records, sha256 091a95f0acb1... (497.1 minutes)", lines.length === 386 && createHash("sha256").update(bytes).digest("hex") === "091a95f0acb1de33a52be20012cea88347e0cf40b2ec4c91b5ccc8184f5f8b7d");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: 384 trainings of W90 (192 pairs), each once and whole with round 15's recipe on the real circuit, each with its return at iterations 75 and 149; draw 2401 the same twice; the floors the plain scene's, every untrained fly the reflex",
+        "way       n    mean    median  sd      least   most    failed (below 0.72)",
+        "ONE      192  0.7423  0.7528  0.0208  0.6796  0.7568    33",
+        "RESTART  192  0.7461  0.7536  0.0173  0.6743  0.7568    24",
+        "TWO      192  0.7488  0.7537  0.0140  0.6857  0.7566    15",
+        "Q1 (failing below 0.72, paired by draw, RESTART against ONE): RESTART alone fails on 8 pairs, ONE alone on 17; both on 16, neither on 151 (left out); exact two-sided p 1.078e-1",
+        "  RESTARTING ON THE WARNING CANNOT BE TOLD APART FROM ONE TRAINING ON FAILING",
+        "Q2 (failing below 0.72, paired by draw, RESTART against TWO): RESTART alone fails on 10 pairs, TWO alone on 1; both on 14, neither on 167 (left out); exact two-sided p 1.172e-2",
+        "  RESTARTING ON THE WARNING CANNOT BE TOLD APART FROM THE BETTER OF TWO ON FAILING",
+        "  (two tests at alpha 0.01 each, no correction across them; the warning is round 31's, unchanged; the left side's positions rest on a calibration read IN PART (Part 49))",
+        "described: RESTART restarted 44 of 192 pairs (25 of them on a first training that failed), and 28 of the restarts passed; trainings a draw: ONE 1, RESTART 1.115, TWO 2; of all 384 trainings 82 failed"
+    ]), J(C.readingLines(R).slice(2, 9)));
+    ok("!! *** Q1 RESTARTING ON THE WARNING CANNOT BE TOLD APART FROM ONE TRAINING (8 against 17) *** -- *** Q2 CANNOT BE TOLD APART FROM THE BETTER OF TWO (10 against 1, p 0.0117) ***",
+        R.tests.Q1.word === C.WORDS.Q1[2] && R.tests.Q1.xOnly === 8 && R.tests.Q1.yOnly === 17 && R.tests.Q2.word === C.WORDS.Q2[2] && R.tests.Q2.xOnly === 10 && R.tests.Q2.yOnly === 1 && R.tests.Q2.p > C.ALPHA &&
+        R.ways.ONE.failed === 33 && R.ways.RESTART.failed === 24 && R.ways.TWO.failed === 15);
+    const scored = [], again = (s) => { scored.push(s); const r = rec(s), p = C.ROUND.policyOf("W90", s); p.setParams(unpackWeights(r.weights)); return C.ROUND.auditScore((o) => p.act(o)).score; };
+    ok("!! RE-SCORED AFTER THE READING (draws chosen by position, not by score: the first and last of each half): draws 2401, 2592, 2601 and 2792 give their scores again from their weights to the bit",
+        [2401, 2592, 2601, 2792].every((s) => again(s) === rec(s).score) && J(scored) === J([2401, 2592, 2601, 2792]), J(scored));
+    const note = src("brain/FLY_ESCAPE_RESTART_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commit, the run without a restart, the after-seeing part, every expectation against what came",
+        /## 7\. The result/.test(note) && res.includes(R.tests.Q1.word) && res.includes(R.tests.Q2.word) && /results 2af4c4040/.test(res) && /One pass of 497\.1 minutes at two jobs, no restart/.test(res) &&
+        /\*\*Not tested, after seeing the reading\.\*\*/.test(res) && /Q1 missed: I gave LESS 90 and it came CANNOT/.test(res) && /Q2 came in the 49 I gave CANNOT/.test(res) && /16 of the 44 fresh trainings failed/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-restart"')[1].split("},")[0];
+    ok("the backlog row is DONE, names section 7, the counts and both tests", /blocker: "DONE -- read 2026-12-17 \(brain\/FLY_ESCAPE_RESTART_WIP\.md section 7, results 2af4c4040\): failed below 0\.72 of 192 draws, ONE 33, RESTART 24, TWO 15; Q1 RESTART against ONE CANNOT BE TOLD APART/.test(row) &&
+        /Q2 RESTART against TWO CANNOT BE TOLD APART \(10 against 1, p 0\.0117/.test(row) && /was TAKEN 2026-12-17/.test(row));
+    const post = src("tools/ship/flyEscapeRestart-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it re-scores flies from their weights and starts no process", !/trainJob\(|floorsOf\(/.test(post) && (post.match(/p\.setParams\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\nflyEscapeRestart-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
