@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h145b",
+ "kind": "rounds",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-17T18:23:19Z",
+ "commit": "481c98bf58abb41cfeed53dced247000dd26769f",
+ "by": "Greener",
+ "rounds": [
+  "145"
+ ],
+ "priority": 7,
+ "note": "H145 again: the first run found no Playwright in the runner's engine folder",
+ "sig": "0b30a04bdc9149758017f81aed788bfadfe4d13a6351fa0031ed637ec7d63bc0"
+}
