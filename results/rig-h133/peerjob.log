@@ -1,0 +1,14 @@
+[rig] 2026-12-17T04:30:35.306Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H133
+[rig] plan H133: read
+[rig] 2026-12-17T04:30:35.327Z H133 read: node tools/ship/headToHead133Cmd.mjs read
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+HANG 5 it: R 22.07 ms, P 15.18 ms, Q 13.36 ms per step; R/P 1.45, R/Q 1.65, P-Q 1.82 ms; R vs Q after 3 steps 9.28e-9 m
+HANG 10 it: R 40.81 ms, P 39.62 ms, Q 26.11 ms per step; R/P 1.03, R/Q 1.56, P-Q 13.50 ms; R vs Q after 3 steps 1.59e-8 m
+TWIST 5 it: R 19.39 ms, P 14.21 ms, Q 13.53 ms per step; R/P 1.36, R/Q 1.43, P-Q 0.68 ms; R vs Q after 3 steps 2.66e-8 m
+TWIST 20 it: R 76.59 ms, P 53.84 ms, Q 54.57 ms per step; R/P 1.42, R/Q 1.40, P-Q -0.73 ms; R vs Q after 3 steps 2.28e-8 m
+CHECKS 1 true 2 true 3 true 4 true
+VERDICT NOT FASTER
+[h133] written brain/rig-results/head-to-head133.json
+[rig] H133 read finished in 34 s (exit 0)
+[rig] wrote rig-out\H133.zip
+[rig] 2026-12-17T04:31:09.384Z done. Timings: brain/rig-results/rig-timings.jsonl
