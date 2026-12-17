@@ -14,6 +14,12 @@
 //   strict 2 | H5 the fly asked only when let 1 | H6 the hold inside the reflex start 1 | H7 no reflex start 3 | H8 round 24's recipe 3 | H9 the walking scene 2 | H10 H1 against the reflex 2 | H11 H2
 //   the other way 2 | H12 the hold tag unchecked 2 | H13 round 23's file unchecked 1 | H14 the command's recheck another 1 | H15 an expectation moved 1 | H16 alpha 0.05 1 | H17 the arm unchecked 2.
 //   None went 0 red. Building it: the fresh-draw scan first went red on a score of 0.3446 in another gate; it now reads libraries and commands only, and whole numbers only.
+//
+// VERDICT SABOTAGES (2026-12-17, after the reading; each run, then restored by hash; reds in brackets):
+//   V1 the note says the run restarted [1] | V2 an expectation marked wrongly [1] | V3 the row still says TAKEN [1] | V4 alpha far smaller [4] |
+//   V5 H2's direction turned [5] | V6 the note hides the one score [1] | V7 the hold at 0 [4] | V8 a reading line changed [1] |
+//   V9 the gate trains after the marker [1]. All 9 red. Not sabotaged, and said: the three flies scored again all score 0.9553, so scoring one
+//   with another's weights would stay green; the score-to-the-bit row is what holds the scores, and V7 shows the hold is what makes them.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -97,6 +103,35 @@ section(() => {
     const me = src("tools/ship/flyEscapeHold-selfcheck.mjs"), parts = me.split("// ==" + "= THE VERDICT"), pre = parts[0].replace(/\/\/.*$/gm, "");
     const calls = [...pre.matchAll(/(?:trainJob|trainOne)\(([^)]*)\)/g)].map((m) => m[1]);
     ok("!! BEFORE THE VERDICT THIS GATE TRAINS ONLY DRAW 900 WITH 2 ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 3 && calls.every((x) => /OWN, TINY/.test(x)) && !/path\.join\(ENG, C\.RESULTS\)/.test(pre) && !/import[^;]*child_process/.test(me), J(calls));
+});
+// === THE VERDICT (brain/FLY_ESCAPE_HOLD_WIP.md section 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at b43a25cb3 before it was read, and is read here from the file; three flies scored again, and every fly flown again for the described line)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, r23, r23sha), rec = (s) => lines.find((r) => r.kind === "draw" && r.s === s);
+    ok("!! the results file is the one the run wrote: 49 records, sha256 0647f6c865bb... (53.1 minutes)", lines.length === 49 && createHash("sha256").update(bytes).digest("hex") === "0647f6c865bb720aa9c18f7397617b7de260778f75cbca4a7e9feec501ceaecc");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: round 23's file as committed and passing its checks; 48 trainings through the hold at 0.9 in the take-off scene, each once and whole; draw 3401 the same twice",
+        "held (48): mean 0.9553 median 0.9553 least 0.9553 most 0.9553; above the reflex 48, above the model 0; a fly's mean caught 0.00, fled 12.0 of 329.0 passes, fed 0.9107; round 23's mean 0.9386",
+        "      described, flown again on the 200 audit lives: a strike jump at 2.34 cells (the mean of 48 flies that made one), 1.82 jumps a life; the score again 0.9553",
+        "H1 (against the model fly's 0.9587): 0 above, 48 below, 0 equal; exact two-sided p 7.105e-15",
+        "  HELD UNTIL A STRIKE IS NEAR, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "H2 (against round 23's 48): ranks sum to 3048 (the middle is 2328), ties 0; exact two-sided p 3.379e-8",
+        "  HOLDING THE JUMP UNTIL A STRIKE IS NEAR TRAINS A BETTER TAKE-OFF FLY THAN ROUND 23'S"]), J(C.readingLines(R).slice(1, 3)));
+    ok("!! *** H1: WORSE THAN THE PUBLISHED GIANT FIBER MODEL (0 above, 48 below) *** -- *** H2: A BETTER TAKE-OFF FLY THAN ROUND 23'S (p 3.4e-8) ***", R.H1.word === C.WORDS.H1[1] && R.H1.above === 0 && R.H1.below === 48 && R.H2.word === C.WORDS.H2[0] && R.H2.sumA === 3048);
+    const ds = lines.filter((r) => r.kind === "draw");
+    ok("!! AS THE NOTE SAYS, READ AFTER SEEING: all 48 held flies have one score to the bit with 48 different weight sets", new Set(ds.filter((r) => r.arm === "HELD" && r.s !== undefined).map((r) => r.score)).size === 1 && new Set(ds.map((r) => r.weightsHash)).size === 48);
+    const again = (s) => C.ROUND.auditScore(C.heldFly(rec(s))).score;
+    ok("!! SCORED AGAIN AFTER THE READING (chosen before it: the first, middle and last draws): 3401, 3424 and 3448 give their scores again from their weights to the bit, through the hold", again(3401) === rec(3401).score && again(3424) === rec(3424).score && again(3448) === rec(3448).score);
+    const note = src("brain/FLY_ESCAPE_HOLD_WIP.md"), flat = note.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 8. The result"));
+    ok("the registration's RESULT SECTION (section 8) carries both words, the commit, the run, the one score said and what it does to H2's meaning, every expectation against what came",
+        /## 8\. The result/.test(note) && res.includes(`\`${R.H1.word}\``) && res.includes(`\`${R.H2.word}\``) && /b43a25cb3/.test(res) && /in one run of 53\.1 minutes at 2 jobs, with no restart/.test(res) &&
+        /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) && /All 48 held flies score 0\.9553281 to every printed digit, though their 48 weight sets are all different/.test(res) && /the held flies beat round 23's because of the hold/.test(res) &&
+        /H2 BETTER \(50\): \*\*came\*\*/.test(res) && /H2 CANNOT \(25\): \*\*did not come\*\*/.test(res) && /H2 WORSE \(25\): \*\*did not come\*\*/.test(res) &&
+        /H1 WORSE \(60\): \*\*came\*\*/.test(res) && /H1 CANNOT \(30\): \*\*did not come\*\*/.test(res) && /H1 BETTER \(10\): \*\*did not come\*\*/.test(res));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-hold"')[1].split("},")[0];
+    ok("the backlog row is DONE, names section 8, both words and that the gain is the hold rule's", /blocker: "DONE -- read 2026-12-17 \(brain\/FLY_ESCAPE_HOLD_WIP\.md section 8, results b43a25cb3\): HELD UNTIL A STRIKE IS NEAR[^"]*WORSE[^"]*TRAINS A BETTER TAKE-OFF FLY[^"]*the gain is the hold rule's, not the training's/.test(row) && /was TAKEN 2026-12-17/.test(row));
+    const post = src("tools/ship/flyEscapeHold-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it scores and flies flies from their weights and starts no process", !/trainJob\(|trainOne\(/.test(post) && (post.match(/C\.heldFly\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 console.log(`\nflyEscapeHold-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

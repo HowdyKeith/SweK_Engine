@@ -81,3 +81,41 @@ trainer; nothing here is of the animal.
 48 trainings of 150 iterations plus the recheck, about 2 minutes each: under an hour on two cores.
 `node tools/ship/takeFlyEscapeHold.mjs run [--jobs N]` writes `brain/flyEscapeHoldRound.jsonl`, which is committed byte for
 byte before `... read`. The verdict will be section 8, "The result".
+
+## 8. The result (read once, 2026-12-17, from `brain/flyEscapeHoldRound.jsonl` as committed unread at b43a25cb3; sha256 0647f6c865bb...)
+The checks held: round 23's file as committed and passing its checks, 48 trainings through the hold at 0.9 in the take-off
+scene each once and whole, and draw 3401 the same twice. The round ran once, in one run of 53.1 minutes at 2 jobs, with no
+restart.
+
+* **H1**: 0 above the model fly's 0.9587, 48 below, 0 equal; exact two-sided p 7.105e-15.
+  `HELD UNTIL A STRIKE IS NEAR, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+* **H2**: the ranks sum to 3048 (the middle is 2328), no tie; exact two-sided p 3.379e-8.
+  `HOLDING THE JUMP UNTIL A STRIKE IS NEAR TRAINS A BETTER TAKE-OFF FLY THAN ROUND 23'S`
+* **Described, not tested**: mean, median, least and most all 0.9553 (round 23: mean 0.9386). All 48 above the reflex
+  (0.9183), none above the model; nothing caught, 12.0 of 329.0 passes fled, fed 0.9107 (round 23's take-off-long flies fed
+  0.8677). Flown again on the 200 audit lives: a strike jump at 2.34 cells on average, 1.82 jumps a life; the score again
+  0.9553.
+
+**Against the expectations:** H2 BETTER (50): **came**; H2 CANNOT (25): **did not come**; H2 WORSE (25): **did not come**.
+H1 WORSE (60): **came**; H1 CANNOT (30): **did not come**; H1 BETTER (10): **did not come**.
+
+**What it says, and what it does not.** Both words came as I gave them the most weight. But section 6 said H2 BETTER would
+mean "the trained circuit can use a late jump when it is made to meet near strikes". The records do not support that
+reading, for the reason below: the held flies beat round 23's because of the hold, and this round cannot say the training
+learned anything. H1 stands as written: even held, the circuit escapes worse than the model (0.9553 against 0.9587), so a
+hold at 2.62 cells closes about four fifths of round 23's gap to the model (0.9386 to 0.9587) and not all of it.
+
+**Read after seeing the scores, and not tested:**
+* **All 48 held flies score 0.9553281 to every printed digit, though their 48 weight sets are all different.** A trained
+  circuit that mattered would spread the scores, as round 23's did (0.9196 to 0.9590). The plain reading is that every held
+  fly jumps on the first tick the hold lets it, on every strike, so the score is the hold rule's: a fixed reflex at 2.62 cells.
+  The strike-jump distance, 2.34 cells on average and so just inside the hold, fits that. I did not fly an "always jump"
+  circuit through the hold to confirm it; that would be the test.
+* So the comparison with round 23 is a comparison of a hand-written rule with trained flies, not of two trainings. The
+  better word is the rule's. What it does show: a jump held until 2.62 cells keeps every strike from catching the fly
+  (nothing caught) and feeds more (0.9107), so jumping late is good in this scene, and the trained flies' early jumps (8.9 to
+  11.5 cells, round 26) cost them feeding.
+* The model still leads by 0.0034. The hold sits outside the model's 1.41 cells; a hold nearer than 2.62 would need the
+  size reading past 0.9, and section 3 set c from a pass's nearest approach (3 cells), so this round does not ask it.
+Of this circuit in this scene and this trainer; the hold is a rule written by hand, not something the animal is known to
+have.
