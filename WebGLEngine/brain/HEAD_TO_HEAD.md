@@ -6081,3 +6081,37 @@ The time of a step is the wall time to its awaited end. Each scene's number per 
 - WORTH IT (45%).
 - On DRAPE, R/W' at most 0.6 (30%).
 - R's contact-step median exceeds its all-step median on DRAPE by at least 20% (55%).
+
+## Round H133, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h133`, 33 s) -- NOT FASTER: THE LAB'S RESIDENT STEP IS SLOWER THAN THE PATH IT REPLACED
+Raw results: `brain/rig-results/head-to-head133.json`. All four checks pass (nvidia / pascal / D3D12; every timed step on its arm's path; finite, pins on target; R within 2.7e-8 m of Q after 3 steps).
+| Cell | R (resident, the lab now) | P (per-iteration, contact on) | Q (contact off) | R/P | R/Q | P - Q |
+|---|---|---|---|---|---|---|
+| HANG 5 | 22.07 | 15.18 | 13.36 ms | 1.45 | 1.65 | 1.82 ms |
+| HANG 10 | 40.81 | 39.62 | 26.11 ms | 1.03 | 1.56 | 13.50 ms |
+| TWIST 5 | 19.39 | 14.21 | 13.53 ms | 1.36 | 1.43 | 0.68 ms |
+| TWIST 20 | 76.59 | 53.84 | 54.57 ms | 1.42 | 1.40 | -0.73 ms |
+**Verdict: NOT FASTER.** On the card the resident step is slower than the per-iteration path in all four cells, by 3% (HANG 10) to 45% (HANG 5); against the contact-free per-iteration path it is 40-65% slower. The lab moved HANG and TWIST onto the resident step on H125's reading, so **the lab is currently running its slower path on real hardware**.
+- **This contradicts H125**, run on the same card: at 21 a side and 20 iterations it measured the resident step at 40.3 ms against 66.3 for the per-iteration path. Here, at the same size and count, TWIST reads 76.6 against 53.8. Since H125 the resident step has gained the exact gradient (H131) and self-contact (H135), and R runs with self-contact on; which of those (or something else) costs the ~36 ms is not measured. No arm here is the resident step with self-contact off.
+- **Predictions: 0 of 3.** FASTER (70%): missed. R/Q at most 0.8 everywhere (45%): missed (1.40-1.65). P - Q at least 10 ms on HANG 5 (60%): missed (1.82 ms; it is 13.5 ms on HANG 10).
+
+## Round H134, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h134`, 7 s) -- FASTER: THE FIVE-DISPATCH NETWORK IS 0.75x H119'S AT THE LAB'S SHEET
+Raw results: `brain/rig-results/head-to-head134.json`. All three checks pass: hardware adapter, every value finite, and FUSED bit-identical to WIDE on all 7 cases (H97's three fixtures and sheets at 21, 41, 81, 161).
+| Side (vertices) | WIDE (H119, 17 dispatches) | FUSED (5) | ratio |
+|---|---|---|---|
+| 21 (441) | 2.54 ms | 1.91 ms | **0.752** |
+| 41 (1,681) | 6.55 | 5.46 | 0.833 |
+| 81 (6,561) | 22.84 | 19.09 | 0.836 |
+| 161 (25,921) | 85.17 | 72.07 | 0.846 |
+**Verdict: FASTER** (0.752, under the 0.9 the round asked for at 21). The saving is largest on the smallest sheet, where dispatch overhead is the biggest share, and settles at 15-17% on the large ones. Per the registration, the lab's network and the resident step switch to FUSED in a later change (bit-identical, so no numbers move).
+- **Predictions: 3 of 3.** Check 3 holds (80%): hit. FASTER at 21 (45%): hit. Ratio lower at 21 than at 161 (60%): hit (0.752 against 0.846).
+
+## Round H139, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h139`, 32 s) -- NOT WORTH IT: WITH SELF-CONTACT THE RESIDENT STEP IS 1.55x SLOWER
+Raw results: `brain/rig-results/head-to-head139.json`. All three checks pass (hardware adapter; all four runs 150 steps, finite, pins on target; DRAPE carries pairs on 105 steps in both arms).
+| Scene | R (resident + self-contact) | W' (per-iteration, GPU DAT) | R/W' | Contact steps only, R / W' |
+|---|---|---|---|---|
+| DRAPE (10 it) | 85.54 ms | 55.33 ms | **1.55** | 100.40 / 59.46 ms (105 steps) |
+| FOLD (5 it) | 23.60 | 14.94 | **1.58** | none |
+**Verdict: NOT WORTH IT.** On the card the resident step is about 55% slower than the per-iteration path on both scenes, the opposite of what it exists for; on SwiftShader it had read 3-4% faster (H136). Per the registration, H136's 2.37e-4 m gap is left as it is and the lab keeps self-contact on the per-iteration path. R averaged 0.64 halts and 1.64 readbacks per step on DRAPE, 0.38 and 1.38 on FOLD; up to 837 pairs (R) and 1,118 (W') on DRAPE.
+- **FOLD makes no self-contact pair** in this scene setup (0 pairs in both arms over 150 steps, as in H136), so its row is a contact-free timing. The registration did not say so; it does not change the verdict, which DRAPE alone also fails.
+- Together with H133, the resident step is slower than the per-iteration path everywhere it has now been timed on hardware since H125.
+- **Predictions: 1 of 4.** Valid (85%): hit. WORTH IT (45%): missed. DRAPE R/W' at most 0.6 (30%): missed (1.55). R's contact-step median at least 20% over its all-step median on DRAPE (55%): missed (100.40 against 85.54, +17%).

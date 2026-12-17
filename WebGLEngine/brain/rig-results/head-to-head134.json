@@ -1,0 +1,87 @@
+{
+ "round": "H134",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "identity": [
+  {
+   "case": "pinned-fresh",
+   "n": 16,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "free-history",
+   "n": 30,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "zero-gradient",
+   "n": 9,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "sheet 21x21",
+   "n": 441,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "sheet 41x41",
+   "n": 1681,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "sheet 81x81",
+   "n": 6561,
+   "identical": true,
+   "finite": true
+  },
+  {
+   "case": "sheet 161x161",
+   "n": 25921,
+   "identical": true,
+   "finite": true
+  }
+ ],
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "wide": 2.5394999999998618,
+   "fused": 1.9088000000001557,
+   "ratio": 0.751644024414357
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "wide": 6.553500000000213,
+   "fused": 5.456699999999955,
+   "ratio": 0.8326390478369998
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "wide": 22.84465,
+   "fused": 19.09149999999954,
+   "ratio": 0.8357098926882023
+  },
+  {
+   "side": 161,
+   "n": 25921,
+   "wide": 85.16705000000002,
+   "fused": 72.0654499999996,
+   "ratio": 0.8461658587446622
+  }
+ ],
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "weighed": true
+ },
+ "verdict": "FASTER",
+ "seconds": 6.714
+}
