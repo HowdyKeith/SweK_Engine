@@ -1,0 +1,10 @@
+
+=== 2026-12-17T15:19:35.804Z node tools/ship/headToHead140Cmd.mjs read
+ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+H125's sheet (21, 20 it): A resident 79.31 ms, B per-iteration 56.87 ms (A/B 1.39)
+TWIST 20 it: C 77.83, D 78.38, E 80.28, F 39.67, G 50.76 ms; exact gradient (D-C) 0.56 ms, lab wrapper (E-D) 1.89 ms; fastest resident/F 1.96; F/G 0.78
+HANG 10 it: C 38.71, D 38.03, E 38.77, F 29.43, G 32.89 ms; exact gradient (D-C) -0.67 ms, lab wrapper (E-D) 0.74 ms; fastest resident/F 1.29; F/G 0.89
+H (H125's harness): resident 87.46 ms, per-iteration 63.65 ms against H125's 40.3 / 66.3 -- not reproduced within 20%
+CHECKS 1 true 2 true 3 true
+VERDICT NOT REPAIRABLE
+[h140] written brain/rig-results/head-to-head140.json
