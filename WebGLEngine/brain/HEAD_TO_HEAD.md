@@ -6728,3 +6728,34 @@ All four validity checks passed: pins, 20 sugar GRNs, both MN9 and all 14 neuron
 - **Counts on 30 trials:** 0 cut by 50% or more, 4 by 20% or more, both raisers still raise by 20% or more.
 
 Predictions (2 of 5): valid (90%) hit; HOLDS (55%) missed; exactly one 50% cutter (50%) missed (none); both raisers still raise (80%) hit; every neuron within 10 points (75%) missed (the strongest raiser moved 11.5).
+
+## Round H153, REGISTERED 2026-12-18 -- naming the neurons: FlyWire's cell-type annotations against our MN9, GRNs, cutters and recruited inhibitors
+
+### 1. Why
+H149-H152 found neurons by id only: a near-50% cutter, a +89% raiser, 19 recruited inhibitory neurons. Shiu and flysim disagree on which MN9 is left. FlyWire's systematic annotations (Schlegel et al. 2024; Dorkenwald et al. 2024; Matsliah et al. 2024; Berg et al. 2026; Tastekin et al. 2026), made for the same 783 release as our connectome, name each neuron's side, class, cell type and predicted transmitter.
+
+### 2. Licence and data
+`flyconnectome/flywire_annotations` carries no licence file; its README asks that the five papers above be cited. So it is treated like the connectome: `supplemental_files/Supplemental_file1_neuron_annotations.tsv` is fetched on demand from commit a83b2776d60d5764cef36b927f5f9679c16c47a2 (31,720,298 bytes, sha256 b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd) into the same folder outside the tree, never committed. Results quote only ids, sides, classes, cell-type names and transmitters, with the citations.
+
+### 3. The run
+On this box: read the pinned table, and look up the 20 sugar and 18 water GRNs, both MN9 (720575940618238523, 720575940660219265), H151's 14 neurons and H152's 19 recruited inhibitory neurons (ids from their committed results). Only the columns' vocabularies were looked at before registering, not any of these rows.
+
+### 4. Checks (any failure: NOT WEIGHED)
+1. The file matches its pin; 139,248 rows; every root_id distinct.
+2. Every id named above is in the table.
+3. At least 99% of the connectome's 138,639 neurons are in the table (same release).
+
+### 5. Verdict
+- **A (MN9):** both MN9 have a cell type containing "MN9", on opposite sides. Reported: the side of Shiu's MN9 (720575940660219265).
+- **B (GRNs):** all 38 GRNs have cell class "gustatory".
+- **C (transmitter):** all 19 recruited inhibitory neurons have a predicted transmitter of GABA or glutamate.
+**CONSISTENT** if A, B and C hold; otherwise the round names which do not.
+Also reported: side, super class, cell class, cell type and transmitter of H151's top three cutters, its two raisers and H152's 19.
+
+### 6. Predictions
+- Valid (90%).
+- A (85%).
+- Shiu's MN9 is annotated "right", as flysim labels it (60%).
+- B (80%).
+- C (85%).
+- H151's strongest cutter has super class "central" (50%).
