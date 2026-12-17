@@ -11,7 +11,7 @@
 //   Z5 another battery [1] | Z6 the audit on round 8's tables [2] | Z7 round 8's audit balls [6] | Z8 Q2 against SCRIPTED [1] | Z9 the word from the
 //   ties-dropped reading [5] | Z10 the home balls weighed [3] | Z11 alpha 0.05 [1] | Z12 the baseline's MANY unchecked [1] | Z13 round 8's champion
 //   taken as brain 1 [2] | Z14 the command trains without the baseline [1] | Z15 an expectation moved [1] | Z16 the speeds and angles dropped [1] |
-//   Z17 the champion the worst brain [2]. All 17 red. (A gate reading the baseline before the marker is sabotaged once the baseline is committed.)
+//   Z17 the champion the worst brain [2] | Z18 the gate reads the baseline before the marker, run once the baseline was committed [1, by name]. All 18 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
