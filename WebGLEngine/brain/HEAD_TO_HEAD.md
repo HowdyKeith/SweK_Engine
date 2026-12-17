@@ -6026,3 +6026,23 @@ The finding:
 - R on DRAPE: zero visible on all 5 starts (70%).
 - FOLD: zero visible on all 10 runs (80%).
 - CLEAN (60%).
+
+## Round H138, RESULT (2026-12-17): CLEAN -- no crossing DAT can see, on any run
+All four checks pass. 1,793 s here (C on the CPU, R on SwiftShader). brain/rig-results/head-to-head138.json.
+1. C on DRAPE reproduces H137's old counts exactly: 30, 0, 57, 98, 9.
+2. No onset H137's classifier traced through a filtered route counts as visible (157 onsets on C's DRAPE runs, 0 visible), and visible never exceeded the old in-reach count at any step.
+3. All 20 runs full length, finite, pins on target.
+4. **Zero visible crossings at every step's end on all 20 runs.**
+
+| Scene, path | Crossing-steps in all (5 starts) | In reach, old count | Visible |
+|---|---|---|---|
+| DRAPE, C (CPU) | 281, 254, 357, 497, 450 | 30, 0, 57, 98, 9 | 0 on every start |
+| DRAPE, R (resident) | 306, 389, 328, 362, 637 | 52, 83, 44, 35, 109 | 0 on every start |
+| FOLD, C | 0 on every start | 0 | 0 |
+| FOLD, R | 0 on every start | 0 | 0 |
+
+- **The lab's self-contact keeps out every crossing DAT can see, on both paths.** What DRAPE shows is entirely wrinkles between features a couple of edges apart, which the 2-ring filter drops by design (H137).
+- **R's old counts match H135 and H136 where they overlap:** seed 0 is 52 (H135's R-free, and H136's), seed 1 is 83 (H136's run before the container restart). So R's free runs are deterministic across those rounds.
+- **The resident step looks no worse than the CPU path on what DAT can see** (both zero). On the old count R ran higher on 4 of 5 starts, but that count is now known to measure filtered wrinkles, which swing between 0 and 109 with a 1e-7 m nudge.
+- **Predictions: 5 of 5.** Valid (90%), C on DRAPE zero (95%), R on DRAPE zero on all 5 (70%), FOLD zero on all 10 (80%), CLEAN (60%).
+- **Next, as registered:** checks that read crossings move to the visible count, as a separate gated change. H135 and H136 stand as registered (their check 3 used the old count).
