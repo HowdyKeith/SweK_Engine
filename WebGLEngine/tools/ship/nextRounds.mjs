@@ -3766,7 +3766,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-len-dir-overlap",
-        blocker: "OPEN",
+        blocker: "TAKEN 2026-12-17 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md (OWN, BEFORE, LEN and DIR flown on all 1,200 lives of fresh K7 = mixedLives(830000000) and K8 = mixedLives(840000000); the signed overlap X = LEN + DIR less BEFORE less OWN, X on LOW lives and minus X on HIGH; the many-lives rule on each set, a word on both)",
         what: "From the short-tally mixed round (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md section 7): LEN + DIR differed from BEFORE (both together) on all four halves of K1 and K2 in the same direction as the gain: above it on the LOW halves by 0.004, below it on the HIGH halves by 0.006 to 0.007. In size, the two parts of the correction add to a little more than the whole, help and harm alike.",
         how: "Register first: on fresh mixed-lives sets, |LEN + DIR less BEFORE| per life on each half as the measure, signed by the half, the many-lives rule on each set, the bar and words fixed before any fly; the read sets are not reused.",
         why: "Whether the two parts get in each other's way (so the whole is less than its parts) is the next fact of how the correction works.",
