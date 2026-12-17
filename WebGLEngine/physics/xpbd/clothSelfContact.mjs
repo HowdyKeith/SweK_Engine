@@ -393,27 +393,36 @@ export function planeTruncationT(v, dv, n, d, gamma, minDist = 0) {
 const pairEps = (a, b, c, d) => separationEps(Math.max(1, Math.max(V.amax(a), V.amax(b)), Math.max(V.amax(c), V.amax(d))));
 
 // origin: the positions the move starts from; disp: the proposed move. Returns fractions (Float64Array, 1 = no cut).
-export function datFractions(origin, disp, pairs, faces, edges, gamma) {
+// H137: onPair(kind, index, status), optional, reports each pair's fate -- "box" (boxes apart), "zero" (no motion),
+// "uncertified" (no separating plane) or "cut" (a plane, clipping applied); it changes nothing.
+export function datFractions(origin, disp, pairs, faces, edges, gamma, onPair = null) {
     const n = origin.length / 3, fr = new Float64Array(n).fill(1);
     const clip = (i, p, d, nrm, plane, eps) => { const t = planeTruncationT(p, d, nrm, plane, gamma, eps); if (t < 1) fr[i] = Math.min(fr[i], t); };
     const zero = (ds) => ds.every((d) => V.len2(d) === 0);
-    for (const [v, f] of pairs.vt) {
+    const tell = onPair || (() => {});
+    for (let pi = 0; pi < pairs.vt.length; pi++) {
+        const [v, f] = pairs.vt[pi];
         const ids = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]];
         const pv = pt(origin, v), dv = pt(disp, v), P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
-        if (separated(boxOf([pv], [dv]), boxOf(P, D)) || zero([dv, ...D])) continue;
+        if (separated(boxOf([pv], [dv]), boxOf(P, D))) { tell("vt", pi, "box"); continue; }
+        if (zero([dv, ...D])) { tell("vt", pi, "zero"); continue; }
         const eps = pairEps(pv, P[0], P[1], P[2]), sep = vtSeparator(pv, P[0], P[1], P[2], eps);
-        if (!(sep.gap > 0)) continue;
+        if (!(sep.gap > 0)) { tell("vt", pi, "uncertified"); continue; }
+        tell("vt", pi, "cut");
         const vApp = Math.max(-V.dot(sep.n, dv), 0), tApp = Math.max(V.dot(sep.n, D[0]), V.dot(sep.n, D[1]), V.dot(sep.n, D[2]), 0);
         const plane = divisionPlane(sep.n, sep.support, sep.gap, vApp, tApp, eps), neg = V.scale(-1, sep.n);
         clip(v, pv, dv, sep.n, plane, eps);
         ids.forEach((i, k) => clip(i, P[k], D[k], neg, plane, eps));
     }
-    for (const [ea, eb] of pairs.ee) {
+    for (let pi = 0; pi < pairs.ee.length; pi++) {
+        const [ea, eb] = pairs.ee[pi];
         const ids = [edges[2 * ea], edges[2 * ea + 1], edges[2 * eb], edges[2 * eb + 1]];
         const P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
-        if (separated(boxOf(P.slice(0, 2), D.slice(0, 2)), boxOf(P.slice(2), D.slice(2))) || zero(D)) continue;
+        if (separated(boxOf(P.slice(0, 2), D.slice(0, 2)), boxOf(P.slice(2), D.slice(2)))) { tell("ee", pi, "box"); continue; }
+        if (zero(D)) { tell("ee", pi, "zero"); continue; }
         const eps = pairEps(P[0], P[1], P[2], P[3]), sep = eeSeparator(P[0], P[1], P[2], P[3], eps);
-        if (!(sep.gap > 0)) continue;
+        if (!(sep.gap > 0)) { tell("ee", pi, "uncertified"); continue; }
+        tell("ee", pi, "cut");
         const aApp = Math.max(-V.dot(sep.n, D[0]), -V.dot(sep.n, D[1]), 0), bApp = Math.max(V.dot(sep.n, D[2]), V.dot(sep.n, D[3]), 0);
         const plane = divisionPlane(sep.n, sep.support, sep.gap, aApp, bApp, eps), neg = V.scale(-1, sep.n);
         clip(ids[0], P[0], D[0], sep.n, plane, eps); clip(ids[1], P[1], D[1], sep.n, plane, eps);

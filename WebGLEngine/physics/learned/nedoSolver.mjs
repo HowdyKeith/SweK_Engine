@@ -116,7 +116,10 @@ function* stepBody(state, model, ctx, opts) {
         let fractions = null;
         if (sc && (state.pairs.vt.length || state.pairs.ee.length))
             fractions = yield { dat: { origin: from, disp: proposed.map((q, i) => q - from[i]), pairs: state.pairs, faces: sc.faces, edges: sc.edges, gamma: cfg.gamma } };
-        return datProject(state.reference, proposed, from, radius, fractions);
+        const p = datProject(state.reference, proposed, from, radius, fractions);
+        // H137: opts.onProject(from, to, pairs, reference), optional, watches every projection; it changes nothing.
+        if (opts.onProject) opts.onProject(from, p.positions, state.pairs, state.reference);
+        return p;
     };
     const refreshTo = (positions) => { state.reference = Float64Array.from(positions); if (sc) state.pairs = sc.detect(state.reference); };
     if (!state.reference) refreshTo(x);
