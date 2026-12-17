@@ -1,0 +1,20 @@
+[rig] 2026-12-17T17:45:49.209Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H142
+[rig] plan H142: read
+[rig] 2026-12-17T17:45:49.249Z H142 read: node tools/ship/headToHead142Cmd.mjs read
+[flywire] downloading Connectivity_783.parquet (100.8 MB) from https://github.com/philshiu/Drosophila_brain_model/raw/91bdd1e7dcf193f3e7ca5a8933497fcef63b7960/Connectivity_783.parquet
+[flywire] downloading Completeness_783.csv (3.3 MB) from https://github.com/philshiu/Drosophila_brain_model/raw/91bdd1e7dcf193f3e7ca5a8933497fcef63b7960/Completeness_783.csv
+[h142] data in C:\Users\howdy\.swek\flywire: 138639 neurons, 15091983 connections
+[h142] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180; 138639 neurons, 15091983 connections; sugar 20 found, MN9 2 found
+[h142] MN9 over 30 trials of 1 s: 79.4 Hz mean (left 61.7, right 97.1; trial sd 4.1)
+[h142] neurons that fired at all, per trial: 382 (0.276% of the brain); 149 ms per trial
+[h142] most active non-sugar neurons (Hz): 720575940618165019 210, 720575940630868793 203, 720575940629778554 181, 720575940622695448 175, 720575940627383685 156, 720575940640589171 147, 720575940629888530 146, 720575940619973712 137, 720575940628598121 135, 720575940625045180 133, 720575940632118156 131, 720575940628743752 123, 720575940652580086 122, 720575940626191306 121, 720575940634645600 121, 720575940610054980 121, 720575940625874992 117, 720575940625875504 116, 720575940632648612 115, 720575940635360924 112
+[h142]   ok   1 both files match their pins, 138,639 neurons, every weight a whole signed count -- 138639 neurons, 15091983 connections
+[h142]   ok   2 exactly 20 of the 21 sugar ids and both MN9 ids found -- 20 sugar (missing 720575940620900446), 2 MN9
+[h142]   ok   3 the control (nothing driven) has no spike at all -- 0 spikes
+[h142]   ok   4 the first 1000 steps: the GPU's spikes equal the CPU's -- 1307 GPU / 1307 CPU
+[h142]   ok   5 every voltage finite
+[h142] VERDICT: REPRODUCED
+[h142] written brain/rig-results/head-to-head142.json
+[rig] H142 read finished in 30 s (exit 0)
+[rig] wrote rig-out\H142.zip
+[rig] 2026-12-17T17:46:19.031Z done. Timings: brain/rig-results/rig-timings.jsonl
