@@ -14,6 +14,7 @@ d32 = df.astype({c: np.int32 for c in ["Presynaptic_Index", "Postsynaptic_Index"
 pq.write_table(pa.Table.from_pandas(d32, preserve_index=False), f"{out}/conn-gzip.parquet", compression="gzip", row_group_size=1000)
 bad = df.astype({"Excitatory x Connectivity": np.float64}); bad.loc[5, "Excitatory x Connectivity"] = 2.5
 pq.write_table(pa.Table.from_pandas(bad, preserve_index=False), f"{out}/conn-fraction.parquet", compression="snappy")
+pq.write_table(pa.Table.from_pandas(df, preserve_index=True), f"{out}/conn-brotli.parquet", compression="brotli", row_group_size=900)   # as Shiu wrote theirs: brotli, the pandas index kept
 pq.write_table(pa.Table.from_pandas(df.drop(columns=["Postsynaptic_Index"]), preserve_index=False), f"{out}/conn-missing.parquet", compression="snappy")
 pd.DataFrame({"Completed": [True] * n}, index=pd.Index(ids, name="")).to_csv(f"{out}/completeness.csv")
 np.savetxt(f"{out}/expected.csv", np.stack([pre, post, cnt * exc], 1), fmt="%d", delimiter=",")

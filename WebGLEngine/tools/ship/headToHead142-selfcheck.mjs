@@ -8,6 +8,9 @@
 //   the drive -> 8. U10 every trial on seed 0 -> 8. U11 sugar neurons in the top list -> 8. U12 a strict 20 Hz bar -> 5. U13 MN9 left
 //   only -> 5, 6. U14 the command without the repository named -> 7. U15 21 sugar ids found passes -> 4. (From U9 on row 3 was also
 //   red: U8 had written its folder into the scratch tree, which the later runs saw.)
+//   Row 2c (2026-12-17): C1 the browser route's Brotli returns zeros -> at first the gate died inside the parquet reader (exit 1, no row named);
+//   fixed by reading each route under its own catch; re-sabotaged -> 2c red by name. C2 the Node route's BROTLI dropped -> 2c red by name.
+//   C3 the reader takes one row group only -> the reader's own row-count refusal; the gate exits 1 at its first read (row 2), before 2c.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -48,6 +51,17 @@ ok("1 the pins are flysim's (commit 91bdd1e7, 100,804,642 and 3,327,347 bytes, t
     ok("2b the root ids stay exact decimal strings above 2^53, in file order, with Windows line ends too; lookup keeps list order and names the ids it cannot find; a row without an id is refused",
        g.ids.length === 200 && g.ids[1] === "720575940600007919" && g.ids[199] === String(720575940600000000n + 199n * 7919n) && J(lk) === J({ found: [1, 0], missing: ["1"] }) && g.net.E === 3000 &&
        J(F.idsFromCsv(",C\r\n12,1\r\n34,1\r\n")) === '["12","34"]' && /row 1 does not start with a root id/.test(badCsv));
+}
+// 2c. Shiu's file is Brotli (15 row groups, the pandas index kept): Node decodes it with zlib, a browser with the vendored decoder
+{
+    const exp = rd("expected.csv").toString().trim().split("\n").map((l) => l.split(",").map(Number));
+    const { decompressBrotli } = await import("../../vendor/hyparquet-compressors/src/brotli.js");
+    const same = (c) => c.rows === exp.length && exp.every((e, k) => c.pre[k] === e[0] && c.post[k] === e[1] && c.count[k] === e[2]);
+    const tryRead = async (o) => { try { return await F.connectionsFromParquet(rd("conn-brotli.parquet"), o); } catch (e) { return { rows: -1, error: e.message }; } };
+    const viaNode = await tryRead({ compressors: F.nodeCompressors(zlib) }), viaJs = await tryRead({ compressors: F.browserCompressors(decompressBrotli) });
+    let none = ""; try { await F.connectionsFromParquet(rd("conn-brotli.parquet")); } catch (e) { none = e.message; }
+    ok("2c a Brotli parquet with the pandas index kept (as Shiu's is) reads exactly through Node's zlib and through the vendored JavaScript decoder a browser uses; with neither it is refused by name",
+       same(viaNode) && same(viaJs) && /unsupported compression codec: BROTLI/.test(none), [viaNode.error && "Node: " + viaNode.error, viaJs.error && "JS: " + viaJs.error].filter(Boolean).join("; "));
 }
 // 3. the download: hash-pinned, never left half-written, never inside the repository
 {

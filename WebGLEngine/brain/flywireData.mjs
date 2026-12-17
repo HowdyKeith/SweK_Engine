@@ -51,7 +51,11 @@ export async function connectionsFromParquet(bytes, { compressors } = {}) {
     const out = { pre: new Int32Array(rows), post: new Int32Array(rows), count: new Int32Array(rows) }, filled = { pre: 0, post: 0, count: 0 };
     const target = { Presynaptic_Index: "pre", Postsynaptic_Index: "post", "Excitatory x Connectivity": "count" };
     let bad = null;
-    await parquetRead({ file: asyncBuffer(ab), metadata: meta, columns: [...COLUMNS], compressors, onChunk({ columnName, columnData, rowStart }) {
+    // one row group at a time, so a browser tab holds one group's decoded pages, not the file's (Shiu's 15 groups: 2.7 GB at once)
+    let groupStart = 0;
+    for (const rg of meta.row_groups) {
+    const groupEnd = groupStart + Number(rg.num_rows);
+    await parquetRead({ file: asyncBuffer(ab), metadata: meta, columns: [...COLUMNS], compressors, rowStart: groupStart, rowEnd: groupEnd, onChunk({ columnName, columnData, rowStart }) {
         const k = target[columnName], dst = out[k];
         for (let j = 0; j < columnData.length; j++) {
             const x = Number(columnData[j]);
@@ -60,6 +64,8 @@ export async function connectionsFromParquet(bytes, { compressors } = {}) {
         }
         filled[k] += columnData.length;
     } });
+    groupStart = groupEnd;
+    }
     if (bad) throw new Error(`flywire: ${JSON.stringify(bad.column)} row ${bad.row} is ${bad.value}, not a whole number`);
     if (filled.pre !== rows || filled.post !== rows || filled.count !== rows) throw new Error(`flywire: read ${JSON.stringify(filled)} of ${rows} rows`);
     return { ...out, rows };
@@ -78,6 +84,10 @@ export function lookup(index, idList) {
     for (const id of idList) { const i = index.get(String(id)); if (i === undefined) missing.push(String(id)); else found.push(i); }
     return { found, missing };
 }
+
+/** A browser's decoders: Shiu's parquet is Brotli, which hyparquet does not decode itself and a browser cannot decode synchronously;
+ *  pass vendor/hyparquet-compressors/src/brotli.js's decompressBrotli. */
+export const browserCompressors = (decompressBrotli) => ({ BROTLI: (input, length) => decompressBrotli(input, length) });
 
 /** Node's decoders for the codecs hyparquet does not decode itself (Node only; pass the zlib module in). */
 export function nodeCompressors(zlib) {
