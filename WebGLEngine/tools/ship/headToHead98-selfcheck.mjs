@@ -203,7 +203,7 @@ sec("6. THE PAGE");
     ok("!! check 4 on the real page: imported, in SCENES, loading the weights and asking for WebGPU", w.imported && w.inScenes && w.loader);
     const cut = (from, to = "") => H.pageWiring(HTML.replace(from, to));
     ok("!! and each half removed is seen: the import, the SCENES entry, the WebGPU request",
-        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuWide(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuWide } from \"./physics/learned/nedoWgslWide.mjs\"", "makeNedoGpu } from \"./physics/learned/nedoWgsl.mjs\"").imported);
+        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuFused(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuFused } from \"./physics/learned/nedoWgslFused.mjs\"", "makeNedoGpuWide } from \"./physics/learned/nedoWgslWide.mjs\"").imported);
 }
 
 sec("7. THE BROWSER RESULT");

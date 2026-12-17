@@ -45,6 +45,8 @@ export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
 // never does (it is the self-contact scene, and the resident step was never checked on its floor). A contact-on resident sheet is checked
 // for pairs every RESIDENT_CHECK_EVERY steps (a detection costs about 20 ms, as much as the step it would save); the first pair hands the
 // state back to stepAsync for the rest of the run.
+// 2026-12-17 (H133, H139 on the GTX 1080; Keith: "do both"): physics-lab.html no longer hands a resident step in. On hardware it was 1.03-1.45x
+// slower than the per-iteration path on HANG and TWIST, and 1.55x with self-contact. The routing below stays for the rounds that time it.
 export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
 export const RESIDENT_CHECK_EVERY = 30;
 export function residentEligible(scene, selfContact) { return LAB_SCENES.includes(scene) && (!selfContact || NO_PAIR_SCENES.includes(scene)); }

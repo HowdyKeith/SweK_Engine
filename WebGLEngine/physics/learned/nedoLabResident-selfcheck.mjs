@@ -54,15 +54,16 @@ ok("1 residentEligible: HANG and TWIST always, DRAPE only with self-contact off,
     ok("2 a resident with no network is never bound: the CPU path is unchanged bit for bit", b.path === "cpu" && maxDiff(a.x, b.x) === 0, `path ${b.path}, diff ${maxDiff(a.x, b.x)}`);
 }
 
-// 3. the page hands the resident in, on a device that asked for the 8 storage buffers it binds
+// 3. the scene entry can take a resident step, and the page no longer hands one in (2026-12-17, H133 and H139: on the GTX 1080 the resident
+// step was 1.03-1.45x slower than the per-iteration path on HANG and TWIST, 1.55x with self-contact; Keith: "do both")
 {
     const page = fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"), scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
-    const wired = /import \{ makeNedoResident \} from "\.\/physics\/learned\/nedoResident\.mjs"/.test(page) && /resident = makeNedoResident\(dev, \{ manifest, bytes \}\)/.test(page) &&
-                  /return \{ weights, network, dat, resident \}/.test(page) && /maxStorageBuffersPerShaderStage: 8/.test(page);
+    const wired = !/makeNedoResident/.test(page) && /let network = null, dat = null, resident = null;/.test(page) && /return \{ weights, network, dat, resident \}/.test(page) &&
+                  !/resident = (?!null)/.test(page.slice(page.indexOf("async function loadNedo"), page.indexOf("return { weights, network, dat, resident }")));
     // and bound with the lab's gradient (exact, H128/H131): on HANG and TWIST exact and nedo agree bit for bit, so no step below can tell
     const handed = /s\.cloth\.setResident\(loaded\.network \? loaded\.resident \|\| null : null\)/.test(scn) && /s\.cloth\.setResident\(null\)/.test(scn) &&
                    /resident\.bind\(model, graph, \{ gradient: LAB_GRADIENT \}\)/.test(scn) && LS.LAB_GRADIENT === "exact";
-    ok("3 physics-lab.html builds the resident step and the scene entry hands it to the cloth (and drops it when the device fails)", wired && handed, `page ${wired}, scene entry ${handed}`);
+    ok("3 physics-lab.html no longer builds the resident step (H133, H139); the scene entry still hands one to the cloth when given it (and drops it when the device fails)", wired && handed, `page builds none ${wired}, scene entry ${handed}`);
 }
 
 const skip = headlessGpuSkipReason();
