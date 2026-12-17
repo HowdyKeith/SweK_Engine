@@ -6,7 +6,13 @@
 // changes nothing, a training of a few iterations, the tests and the ties-dropped reading on records it plants itself, and the command. It trains
 // nothing at the round's recipe and reads no record of the round's above the verdict's marker.
 //
-// SABOTAGES: see the log below the round's code commit.
+// SABOTAGES (2026-12-17, before the baseline; each run, then restored by hash; reds in brackets):
+//   Z1 200 iterations [2] | Z2 the early point at 99 [4] | Z3 the early point the walk's last by 100, not its best [0 at first: on the gate's short
+//   trainings the best by 2 was also the last point by 2; the check now takes the point by 3 on seeds 3 and 6, whose best is at 1; 2] |
+//   Z4 the audit on round 9's tables [2] | Z5 round 9's audit balls [7] | Z6 Q1 against the script [1] | Z7 the word from the ties-dropped reading [2] |
+//   Z8 the home balls weighed [1] | Z9 alpha 0.05 [1] | Z10 the baseline's MANY unchecked [1] | Z11 the early point unchecked against round 8 [2] |
+//   Z12 the command trains without the baseline [1] | Z13 an expectation moved [1] | Z14 another battery [1] | Z15 round 9's validation tables [1] |
+//   Z16 the champion the worst brain [2] | Z17 round 8's champion taken as brain 1 [2]. All 17 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +32,7 @@ let fails = 0;
 function ok(name, cond, detail = "") { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "  -- " + detail : ""}`); if (!cond) fails++; }
 function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n").slice(1, 3).join(" | ")); } }
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8");
-const TINY = Object.freeze({ ...C.RECIPE, iters: 4, pop: 4, trainEps: 1, batteryEps: 2 }), SHORT = Object.freeze({ ...P8.RECIPE, iters: 2, pop: 4, trainEps: 1, batteryEps: 2 });
+const TINY = Object.freeze({ ...C.RECIPE, iters: 4, pop: 4, trainEps: 1, batteryEps: 2 }), SHORT = Object.freeze({ ...P8.RECIPE, iters: 3, pop: 4, trainEps: 1, batteryEps: 2 });
 const R8 = C.round8Of(src(P8.RESULTS).split("\n").filter(Boolean).map((l) => JSON.parse(l)));
 /** Every ball seed the trainer plays at the round's recipe: its fresh balls (5000 + 104729 (it + 1) + 17 k) and its battery (750000 + 17 k). */
 const TRAIN_SEEDS = [...Array.from({ length: C.RECIPE.iters * C.RECIPE.trainEps }, (_, i) => 5000 + 104729 * (Math.floor(i / C.RECIPE.trainEps) + 1) + 17 * (i % C.RECIPE.trainEps)),
@@ -68,9 +74,9 @@ section(() => {
 console.log("\n2. THE ENVIRONMENT AND THE EARLY POINT");
 section(() => {
     ok("!! LONG trains and plays in round 8's environment, with round 8's ball player and simulation", C.makeEnv === P8.makeEnv && C.brainBall === P8.brainBall && C.simHash() === P8.simHash());
-    const a = C.trainBrain(3, TINY, 2), b = P8.trainBrain(3, SHORT), c = P8.trainBrain(3, { ...SHORT, iters: 4 }), d = C.trainBrain(6, TINY, 2), e = P8.trainBrain(6, SHORT);
-    ok("!! A TRAINING OF 4 ITERATIONS HOLDS, AS ITS BEST POINT BY 2, ROUND 8'S TRAINING OF 2 TO THE BIT (seeds 3 and 6), and reading it through the hooks changes nothing (round 8's trainer at 4 gives the same brain)",
-        a.early.iters === 2 && a.early.weightsHash === b.weightsHash && d.early.weightsHash === e.weightsHash && a.weightsHash === c.weightsHash && b.weightsHash !== e.weightsHash,
+    const a = C.trainBrain(3, TINY, 3), b = P8.trainBrain(3, SHORT), c = P8.trainBrain(3, { ...SHORT, iters: 4 }), d = C.trainBrain(6, TINY, 3), e = P8.trainBrain(6, SHORT);
+    ok("!! A TRAINING OF 4 ITERATIONS HOLDS, AS ITS BEST POINT BY 3, ROUND 8'S TRAINING OF 3 TO THE BIT (seeds 3 and 6, whose best by 3 is not their last point by 3), and reading it through the hooks changes nothing (round 8's trainer at 4 gives the same brain)",
+        a.early.iters === 3 && a.early.weightsHash === b.weightsHash && d.early.weightsHash === e.weightsHash && a.weightsHash === c.weightsHash && b.weightsHash !== e.weightsHash,
         J([a.early.weightsHash, b.weightsHash, d.early.weightsHash, e.weightsHash].map((h) => h.slice(0, 8))));
     const ev = C.VALID.map((s, i) => P8.brainBall(b.weights, V.makeVariant(C.validTable(i)), s).seconds).reduce((x, y) => x + y, 0) / 100;
     ok("!! the early point's validation return is that brain's mean seconds on this round's validation balls", Math.abs(a.early.validReturn - ev) < 1e-9, `${a.early.validReturn} ${ev}`);
@@ -82,7 +88,7 @@ section(() => {
 
 console.log("\n3. A TRAINING OF A FEW ITERATIONS");
 section(() => {
-    const a = C.trainBrain(1, TINY, 2), b = C.trainBrain(1, TINY, 2), c = C.trainBrain(2, TINY, 2);
+    const a = C.trainBrain(1, TINY, 3), b = C.trainBrain(1, TINY, 3), c = C.trainBrain(2, TINY, 3);
     ok("!! a training is the same twice and another seed is another brain; its record has the validation balls on their tables, its return their mean seconds; six inputs",
         a.weightsHash === b.weightsHash && a.validReturn === b.validReturn && a.early.weightsHash === b.early.weightsHash && c.weightsHash !== a.weightsHash && J(a.valid.map((v) => [v.s, v.k])) === J(C.VALID.map((s, i) => [s, C.validTable(i)])) &&
         Math.abs(a.validReturn - a.valid.reduce((x, v) => x + v.seconds, 0) / 100) < 1e-9 && a.simHash === C.simHash() && a.weights.length === new FlightPolicy({ hidden: [16, 16], obsDim: 6, actDim: 3 }).getParams().length);
@@ -159,8 +165,8 @@ section(() => {
         /P\.auditOf\(P\.champion\(brains\)\)/.test(c) && /no score is printed/.test(c) && !/pinball[1-9]\.mjs/.test(c) && !/REL/.test(c));
     const me = src("tools/ship/pinball10-selfcheck.mjs").split("// ==" + "= THE VERDICT")[0];
     const calls = [...me.matchAll(/C\.trainBrain\(([^)]*)\)/g)].map((m) => m[1]), calls8 = [...me.matchAll(/P8\.trainBrain\(([^)]*)\)/g)].map((m) => m[1]);
-    ok("!! THIS GATE TRAINS ONLY WITH RECIPES OF A FEW ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 5 && calls.every((x) => /, TINY, 2$/.test(x)) &&
-        calls8.length === 3 && calls8.every((x) => /SHORT/.test(x)) && SHORT.iters === 2 && TINY.iters === 4 &&
+    ok("!! THIS GATE TRAINS ONLY WITH RECIPES OF A FEW ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 5 && calls.every((x) => /, TINY, 3$/.test(x)) &&
+        calls8.length === 3 && calls8.every((x) => /SHORT/.test(x)) && SHORT.iters === 3 && TINY.iters === 4 &&
         !/path\.join\(ENG, C\.(RESULTS|BASELINE)\)|src\(C\.(RESULTS|BASELINE)\)/.test(me) && !new RegExp("child" + "_process|spa" + "wn\\(").test(me), J([calls, calls8]));
 });
 
