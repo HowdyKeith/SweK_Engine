@@ -6160,3 +6160,65 @@ On H125's sheet (21 a side, 20 iterations): A resident 79.31 ms, B per-iteration
 - **What changed in that code, not tested:** since H125, `nedoResident.mjs` changed in H131 (the exact gradient, measured here as under 1 ms) and H135 (self-contact). H135 moved every dispatch of the step to `dispatchWorkgroupsIndirect`, so that a halt can zero the rest of the step. Dawn validates indirect dispatch arguments, which on D3D12 can add work per dispatch; that is the leading suspect, and nothing here measures it.
 - **The lab's change from H134 pays on the card:** F (five-dispatch) is 0.78x G (H119's network) on TWIST 20 and 0.89x on HANG 10, per step of the whole lab path.
 - **Predictions: 2 of 5.** Valid (85%): hit. H reproduces H125 within 20% (60%): missed (87.5 against 40.3; per-iteration 63.7 reproduced). REPAIRABLE (35%): missed. D at least 10 ms slower than C on TWIST (40%): missed (0.56 ms). F at most G on both cells (85%): hit.
+
+## Round H141, REGISTERED (2026-12-17, before anything is built or run; Keith: "set up the fly timing job"): THE WHOLE-BRAIN FLY MODEL ON A REAL CARD
+### 1. Why
+`brain/lifShiuWgsl.mjs` ports Shiu et al. 2024's whole-brain LIF model (as flysim's `brain.py` runs it) to WebGPU; its gate and `tools/ship/takeLifScale.mjs` show the GPU kernel giving the CPU reference's spikes exactly, on SwiftShader. Two things are unknown: whether that agreement survives a real card's compiler (fused multiply-adds change the last bits of a voltage, and a last bit can move a spike), and how fast a brain-sized network steps. Real time is 0.1 ms of wall time per 0.1 ms step.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h141`, GPU required), in Node with Dawn, on `randomNet(138639, 15000000, { seed: 1 })` (the size of FlyWire v783 as Shiu used it; random, no connectome data). Poisson drive at 150 Hz on every 1,000th, 100th and 10th neuron (three drive levels, 0.1%, 1% and 10%), each from rest:
+- **Agreement**: the GPU at 18 steps per dispatch against `stepCpu`, 180 steps (18 ms) at the 1% drive, seed 7.
+- **Timing**: at each drive level, 180 untimed steps then 1,800 timed (180 ms of fly time) in one `run` call, at 18 steps per dispatch; and at the 1% drive also at 1 step per dispatch. The number is wall milliseconds per step, readback included.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every voltage finite after every arm.
+3. The agreement arm has at least 500 spikes (it measured something).
+### 4. Verdict
+**AGREES** if the agreement arm's GPU spikes equal the CPU's (step and neuron, all of them) and its voltages are within 1e-3 mV; else **DIFFERS** (reported with the first differing spike). Separately, **REAL TIME** if the 1% drive at 18 steps per dispatch takes at most 0.100 ms per step, else **SLOWER THAN REAL TIME** with the factor. Reported, not graded: the 0.1% and 10% levels, 1 against 18 steps per dispatch, spikes per step.
+### 5. Predictions
+- Valid (90%).
+- AGREES (70%).
+- REAL TIME at the 1% drive (45%).
+- The 10% drive at least 2x slower per step than the 0.1% (55%).
+- 18 steps per dispatch at least 3x faster than 1 (70%).
+
+## Round H142, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the Shiu round"): SUGAR NEURONS DRIVE THE FEEDING MOTOR NEURON, IN THE REAL CONNECTOME
+### 1. Why
+Shiu et al. 2024's headline test: activating the sugar-sensing gustatory receptor neurons (GRNs) in the whole-brain LIF model drives MN9, the motor neuron of proboscis extension, as the real fly does. If our port runs FlyWire's real graph and gives that, it is a fly brain and not only a kernel. flysim's own run of the same model reports MN9 at 85-103 Hz under sugar (`results/drug_check.json`, 3 seeds; its stimulus settings are not in that file), which is the number the predictions lean on.
+### 2. The run
+On the rig (`rig-h142`, GPU required), in Node with Dawn. **Data, never committed:** `Completeness_783.csv` and `Connectivity_783.parquet` from github.com/philshiu/Drosophila_brain_model at commit 91bdd1e7, downloaded into `~/.swek/flywire/` (or `$SWEK_FLYWIRE_DIR`) and refused unless their SHA-256 match the pins flysim's `tools/fetch.py` uses. The parquet is read with hyparquet (MIT, vendored). Neurons: flysim's `neurons.py` lists (MIT), the 21 right-side sugar GRNs of Shiu's example notebook (v630 ids, 20 present in v783) and MN9 left and right (720575940618238523, 720575940660219265).
+- **Sugar**: the sugar GRNs found, Poisson at 150 Hz (Shiu's `model.py` default), 1,000 ms, 30 trials (seeds 0..29), each from rest, 18 steps per dispatch.
+- **Control**: the same with no neuron driven, one trial.
+- **Agreement**: trial 0's first 1,000 steps on the CPU reference against the GPU.
+### 3. Checks (any failure: NOT WEIGHED)
+1. Both files match their pinned SHA-256; the graph has 138,639 neurons, and every connection's weight is a whole signed count.
+2. Exactly 20 of the 21 sugar ids, and both MN9 ids, are found.
+3. The control has no spike at all (the model has no spontaneous activity).
+4. The agreement window's GPU spikes equal the CPU's.
+5. Every voltage finite.
+### 4. Verdict
+**REPRODUCED** if MN9's mean rate (both neurons, 30 trials) is at least 20 Hz under sugar; else **NOT REPRODUCED**. Reported, not graded: each side's rate and spread over trials, the 20 most active neurons that are not sugar GRNs, how many neurons fired at all, the time per trial.
+### 5. Predictions
+- Valid (70%; the download and the agreement on a real card are the risks).
+- REPRODUCED (80%).
+- MN9's mean rate between 60 and 130 Hz (50%).
+- Both sides at least 20 Hz (65%).
+- Fewer than 1% of the brain's neurons fire at all in a sugar trial (60%).
+
+## Round H143, REGISTERED (2026-12-17, before anything is built or run; Keith: "we want to do 1 through 4"): SKIPPING NEURONS AT REST
+### 1. Why
+In this model a neuron at rest with nothing arriving is a fixed point, and in the real brain almost every neuron is at rest at any moment (flysim's runs: about 0.1% active). flysim exploits that: it integrates only an active set and snaps a neuron back to rest once its voltage and conductance are within 1e-6 mV of rest with nothing in flight. Our port integrates every neuron every step. Two questions: how much that saves, on the CPU (which can skip) and on the GPU (where a thread still runs but can skip its memory traffic), and whether the snap moves any spike.
+### 2. The run
+On the rig (`rig-h143`, GPU required), on the real connectome as H142 loads it, with H142's sugar stimulus (seed 0, 1,000 ms):
+- **GPU A**: the kernel as it is. **GPU B**: a neuron whose ring slot reads zero skips the atomic exchange (an exact change: must give A's spikes and voltages bit for bit). **GPU C**: B plus flysim's snap at 1e-6 mV.
+- **CPU F**: `stepCpu` as it is. **CPU S**: an active-set step (flysim's rule: a neuron is integrated while it is driven, in flight or away from rest; snapped at 1e-6 mV).
+Timed as wall milliseconds per step over the 10,000 steps, each arm alone from rest.
+### 3. Checks (any failure: NOT WEIGHED)
+1. H142's data checks 1 and 2 pass, and the adapter is hardware.
+2. B equals A bit for bit (spikes and final voltages).
+3. Every voltage finite.
+### 4. Verdict
+**WORTH IT** if C is at most 0.8x A's time per step, or S at most 0.5x F's; else **NOT WORTH IT**. Separately **SAME SPIKES** if C's spikes equal A's and S's equal F's (step and neuron); else **SNAP MOVES SPIKES** with how many differ. Reported: the active fraction per step, B/A, C/A, S/F.
+### 5. Predictions
+- Valid (75%).
+- WORTH IT (65%), carried by the CPU (S at most 0.5x F: 75%); C at most 0.8x A (35%).
+- SAME SPIKES (60%).
