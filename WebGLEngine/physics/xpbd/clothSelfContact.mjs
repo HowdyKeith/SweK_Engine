@@ -441,7 +441,15 @@ export function intersections(x, faces, edges, filter = null) {
         for (let i = Math.floor(lo[0] / cell); i <= Math.floor(hi[0] / cell); i++) for (let j = Math.floor(lo[1] / cell); j <= Math.floor(hi[1] / cell); j++)
             for (let k = Math.floor(lo[2] / cell); k <= Math.floor(hi[2] / cell); k++) { const kk = key(i, j, k); let l = grid.get(kk); if (!l) grid.set(kk, (l = [])); l.push(f); }
     }
-    let count = 0, inScope = 0;
+    let count = 0, inScope = 0, visible = 0;
+    // H138: visible -- none of the crossing's 5 witnesses (the edge's ends against the triangle, the edge against the
+    // triangle's three edges) is filtered, so every way it could have entered is one DAT watches.
+    let sides = null;
+    if (filter) {
+        const ek = new Map(), k2 = (u, w) => (u < w ? u * 4194304 + w : w * 4194304 + u);
+        for (let q = 0; q < ne; q++) ek.set(k2(edges[2 * q], edges[2 * q + 1]), q);
+        sides = (f) => { const t = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]]; return [ek.get(k2(t[0], t[1])), ek.get(k2(t[1], t[2])), ek.get(k2(t[2], t[0]))]; };
+    }
     for (let e = 0; e < ne; e++) {
         const a = edges[2 * e], b = edges[2 * e + 1], A = pt(x, a), B = pt(x, b), seen = new Set();
         const lo = [0, 1, 2].map((q) => Math.min(A[q], B[q])), hi = [0, 1, 2].map((q) => Math.max(A[q], B[q]));
@@ -453,10 +461,11 @@ export function intersections(x, faces, edges, filter = null) {
                 if (segmentHitsTriangle(A, B, pt(x, t[0]), pt(x, t[1]), pt(x, t[2]))) {
                     count++;
                     if (filter && !(filter.vt.has(a * nf + f) && filter.vt.has(b * nf + f))) inScope++;
+                    if (filter && !filter.vt.has(a * nf + f) && !filter.vt.has(b * nf + f) && sides(f).every((g) => g === undefined || !filter.ee.has(e * ne + g))) visible++;
                 }
             }
     }
-    return { all: count, inScope: filter ? inScope : null };
+    return { all: count, inScope: filter ? inScope : null, visible: filter ? visible : null };
 }
 // Moller-Trumbore on the segment A->B, parameter strictly inside (0, 1) and the hit strictly inside the triangle.
 export function segmentHitsTriangle(A, B, p0, p1, p2) {
