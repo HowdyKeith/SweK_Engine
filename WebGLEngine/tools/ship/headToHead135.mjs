@@ -89,6 +89,10 @@ export function summarise(paired, free) {
         msW: sum(paired, (r) => r.tW) / Math.max(1, paired.length), msR: sum(paired, (r) => r.tR) / Math.max(1, paired.length),
         freeSteps: free.length, nonFinite: free.filter((r) => !r.finite).map((r) => r.step), pinMisses: free.filter((r) => !r.pins).map((r) => r.step),
         crossingsInScope: sum(free, (r) => r.inScope), crossingsAll: sum(free, (r) => r.all), freeMaxPairs: Math.max(0, ...free.map((r) => r.pairs)),
+        // Per step (2026-12-17, after H136 kept only each scene's worst): the paired drift, pair count and halts of every
+        // step, and the first step whose drift passes PAIRED_TOL (-1: none). Reported, never graded; diffs to 3 figures.
+        firstOver: (paired.find((r) => r.diff > PAIRED_TOL) || { step: -1 }).step,
+        series: { diff: paired.map((r) => Number(r.diff.toPrecision(3))), pairs: paired.map((r) => r.pairs), halts: paired.map((r) => r.halts) },
     };
 }
 

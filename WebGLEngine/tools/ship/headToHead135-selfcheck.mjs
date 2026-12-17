@@ -62,6 +62,14 @@ console.log("headToHead135-selfcheck -- self-contact inside the resident step\n"
     const s = H.summarise(paired, free);
     const sumOk = s.worstDiff === 3e-7 && s.worstStep === 1 && s.pairMismatches.join() === "1" && s.maxPairs === 5 && s.haltsPerStep === 1 && s.readbacksPerStep === 2 &&
                   s.msW === 15 && s.msR === 5 && s.nonFinite.join() === "1" && s.pinMisses.join() === "1" && s.crossingsInScope === 2 && s.crossingsAll === 4 && s.freeMaxPairs === 4;
+    // The per-step series (2026-12-17): every step kept, in order, and the first step over the bound.
+    const over = [{ step: 0, diff: 1e-7, samePairs: true, pairs: 1, halts: 0, submissions: 1, tW: 1, tR: 1 }, { step: 1, diff: 9.87654e-6, samePairs: true, pairs: 2, halts: 3, submissions: 1, tW: 1, tR: 1 },
+                  { step: 2, diff: 2e-7, samePairs: true, pairs: 3, halts: 1, submissions: 1, tW: 1, tR: 1 }, { step: 3, diff: 7e-6, samePairs: true, pairs: 4, halts: 0, submissions: 1, tW: 1, tR: 1 }];
+    const so = H.summarise(over, []), sNone = H.summarise(paired, []);
+    const seriesOk = so.firstOver === 1 && sNone.firstOver === -1 && so.series.diff.join() === "1e-7,0.00000988,2e-7,0.000007" && so.series.pairs.join() === "1,2,3,4" &&
+                     so.series.halts.join() === "0,3,1,0" && sNone.series.diff.length === 2;
+    ok("2b summarise keeps every paired step's drift (3 figures), pair count and halts in order, and the first step over the bound (-1 if none)", seriesOk,
+       `firstOver ${so.firstOver}/${sNone.firstOver}, diffs ${so.series.diff.join()}, pairs ${so.series.pairs.join()}, halts ${so.series.halts.join()}`);
     const k1 = H.pairKey({ vt: [[3, 4], [1, 2]], ee: [[5, 6]] }), k2 = H.pairKey({ vt: [[1, 2], [3, 4]], ee: [[5, 6]] }), k3 = H.pairKey({ vt: [[1, 2], [3, 4], [5, 6]], ee: [] });
     const scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
     const labCtx = /const ctx = \{ dt: X96\.DT, gravity: sc\.gravity, planes: sc\.planesAt\(c\.x\), pinTargets: sc\.pinTargets\(\(n \+ 1\) \* X96\.DT\) \};/.test(scn);

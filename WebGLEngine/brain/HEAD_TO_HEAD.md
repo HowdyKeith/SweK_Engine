@@ -6060,3 +6060,24 @@ All four checks pass. 1,793 s here (C on the CPU, R on SwiftShader). brain/rig-r
 - **No live check read the old count:** only the round libraries H107, H113, H118, H120 and H135-H137 did, and they keep their checks as registered, so their recorded verdicts reproduce. clothSelfContact.intersections' header now says checks from H138 on read `visible`, and that `inScope` is kept only for reproduction.
 - **The guard that was missing is added:** physics/learned/nedoLabCrossings-selfcheck.mjs runs the lab's own cloth (makeCloth, DRAPE, NeDO at its auto 10 iterations, self-contact on, the CPU path) for 90 steps and requires zero visible crossings at every step. The run reproduces H138's C seed 0 exactly (30 old-count crossing-steps, at steps 75-88), and a corner edge stood through the sheet's middle is seen (37 visible), so the count is not blind.
 - **It tests something real:** with DAT's cuts ignored the same 90 steps have 360 visible crossing-steps, and with self-contact off 483, both from step 59. With self-contact on: 0.
+
+## Round H139, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the real-card timing round"): SELF-CONTACT ON THE RESIDENT STEP, TIMED ON REAL HARDWARE
+### 1. Why
+H136 found the resident step with self-contact strays 2.37e-4 m from the lab's per-iteration path on DRAPE, and on SwiftShader it was only 3-4% faster (DRAPE 1,368 against 1,411 ms per step; FOLD 707 against 737). SwiftShader runs WGSL on the CPU, so that says nothing about a card. If a real card shows no real gain either, fixing H136's gap is not worth a round; if it does, it is. H133 times the lab's sheets without self-contact (HANG, TWIST); nothing has timed the self-contact paths on hardware.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h139`, GPU required), in Node with Dawn. H136's two arms, each on its own trajectory from the scene's rest positions (no nudge), 150 steps, DRAPE with self-contact at 10 iterations and FOLD at 5 (the lab's automatic counts), the lab's exact gradient:
+- **W'**: the per-iteration path with H109's GPU DAT (`nedoSolver.stepAsync` with `dat`, H119's network on the device) -- the lab's setting with a device.
+- **R**: the resident step with self-contact (`nedoResident` bound with `selfContact`).
+
+The time of a step is the wall time to its awaited end. Each scene's number per arm is the median over all 150 steps; the median over the steps that carry at least one self-contact pair is reported beside it.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every run is 150 steps, finite throughout, with pins on target.
+3. Self-contact was exercised: on DRAPE, both arms carry pairs on at least 10 steps.
+### 4. Verdict
+**WORTH IT** if R's median is at most 0.8 x W''s on both scenes; otherwise **NOT WORTH IT**. If WORTH IT, the next round finds where H136's two DAT kernels first disagree; if not, H136's gap is left as it is and the lab stays on the per-iteration path for self-contact. Reported, not graded: the contact-step medians, the min and max, R's halts and readbacks per step, and each arm's pair counts.
+### 5. Predictions
+- Valid (85%).
+- WORTH IT (45%).
+- On DRAPE, R/W' at most 0.6 (30%).
+- R's contact-step median exceeds its all-step median on DRAPE by at least 20% (55%).
