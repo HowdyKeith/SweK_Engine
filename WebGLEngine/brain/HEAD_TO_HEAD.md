@@ -6663,7 +6663,8 @@ In H150, at sugar 150 Hz, Shiu's MN9 fell from 124.3 Hz at water 180 to 115.3 Hz
 On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 150 Hz, 10 one-second trials (seeds 0-9) per arm, each from rest.
 1. **Base:** water at 180 and at 260 Hz, nothing silenced; per-neuron rates summed over the trials.
 2. **Recruited set R:** inhibitory neurons (every outgoing synapse count negative in the connectome's signed column) whose rate at water 260 is at least 5 Hz above, and at least 1.5 times, their rate at water 180. If more than 200 qualify, the 200 with the largest rise (ties: lower index).
-3. **Control set C:** the same number of inhibitory neurons whose rate changes by less than 1 Hz between the two, the most active at water 180 first (ties: lower index), none in R.
+3. **Control set C:** the same number of inhibitory neurons, none in R, active at water 180, with the smallest absolute rate change between the two (ties: the most active at water 180 first, then lower index).
+   *Amended 2026-12-17 before the full run.* The registered rule (change under 1 Hz, most active first) gave 21 neurons for R's 23 on a one-seed smoke, so check 3 would have failed on the rule rather than the question. The smoke also showed one-seed dips (base 10, R silenced 8, C silenced 21 Hz); the amendment touches only how C is chosen, and no bar moved.
 4. **Arms:** water 180 and 260 with R silenced; water 180 and 260 with C silenced.
 
 ### 3. Checks (any failure: NOT WEIGHED)
