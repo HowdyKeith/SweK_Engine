@@ -6295,3 +6295,19 @@ On this box, CPU, the active-set step (`stepCpuActive`, eps 1e-6; H143 showed it
 - The right MN9 falls below 50 Hz with R-extra silenced (40%).
 - The left MN9 rises by at least 20% with L-inhibitor silenced (60%).
 - Silencing R-extra moves the left MN9 by less than 10% (75%).
+
+## Round H144, RESULT (run 2026-12-17 on this box's CPU, the active-set step, FlyWire v783 from the pinned files)
+
+**EXPLAINED.** All three checks passed: files on their pins, 20 sugar GRNs and both MN9, every silenced neuron found; the control's 10 trials equal Greener's H142 trials 0-9 to the spike on both sides (so the CPU path here is the card's model); every voltage finite.
+
+| Arm (10 trials) | Left MN9 | Right MN9 |
+|---|---|---|
+| Control | 60.2 Hz | 95.3 Hz |
+| R-extra silenced (627099338, 632252743) | 61.0 Hz | **67.9 Hz** |
+| L-inhibitor silenced (610677828) | 79.9 Hz | 103.1 Hz |
+
+Silencing the two excitatory inputs that only the right MN9 has takes it from 95.3 to 67.9 Hz, under the 71 Hz bar, and leaves the left where it was (+1.3%). Silencing the inhibitor that hits the left MN9 hardest raises the left by a third, to 79.9 Hz; it also lifts the right by 8%, since it inhibits both. So the asymmetry is in the wiring: the right MN9 has two extra excitatory partners driven under sugar, and the left takes the larger share of a common inhibitor. Neither alone closes the whole gap (the right without its extra partners, 67.9, is still above the left, 60-61).
+
+What this does not settle: whether the two extra partners are a real left/right difference in the fly or a gap in FlyWire's tracing of the left side (FlyWire's cell-type annotations are not in these files), and how flysim's 85-103 Hz figure combines the two MN9s (the script that wrote it is not in flysim's repository).
+
+Predictions, 4 of 5: valid (90%) hit; EXPLAINED (70%) hit; the right MN9 below 50 Hz with R-extra silenced (40%) missed, 67.9; the left MN9 up at least 20% with L-inhibitor silenced (60%) hit, +33%; silencing R-extra moves the left by less than 10% (75%) hit, +1.3%.
