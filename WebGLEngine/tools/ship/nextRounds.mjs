@@ -3835,6 +3835,13 @@ export const NEXT_ROUNDS = [
         why: "If carrying on rescues as well, a stuck wide-field training needs no restart; if starting again rescues more, the second draw is what helps, not the budget.",
     },
     {
+        id: "fly-escape-hold",
+        blocker: "TAKEN 2026-12-17 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_HOLD_WIP.md (escape round 33: round 23's circuit, scene and recipe on fresh draws 3401 to 3448, the jump held until the size reads 0.9, a strike within 2.62 cells; H1 the sign test against the model's 0.9587, H2 the exact rank-sum against round 23's 48 flies)",
+        what: "From round 26 (brain/FLY_ESCAPE_MODEL_JUMP_WIP.md section 6) and a look before registering: the model jumps at a strike 1.41 away, the trained flies at 8.9 to 11.5. The circuit IS told nearness (the size out to 2.35 cells, the looming rate to about 3 to 4), but round 23's flies held until a strike is near are caught (mean 0.53 to 0.67 on scratch lives): they never met a near strike in training. Does training through a hold at 2.62 cells find the late jump?",
+        how: "Register first: round 23's recipe with the hold outside the reflex start, in training and audit alike; c = 0.9 from the geometry (a pass comes no nearer than 3); the hold at c = 0 reproduces round 23's training to the bit.",
+        why: "Whether the model's lead is something the trained circuit cannot do, or something training never showed it.",
+    },
+    {
         id: "fly-escape-restart",
         blocker: "TAKEN 2026-12-17 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_RESTART_WIP.md (192 pairs of fresh draws, 2401-2592 with 2601-2792; ONE, RESTART on round 31's warning, and round 29's better of TWO, all read from the same 384 trainings; Q1 RESTART against ONE and Q2 RESTART against TWO on failing, McNemar's exact test)",
         what: "From round 31 (brain/FLY_ESCAPE_EARLY_WARNING_WIP.md section 7): the warning at iteration 75 catches 43 of 51 failed W90 trainings. Does restarting a training when it fires fail less often than one training, and how does it stand against round 29's better of two?",
