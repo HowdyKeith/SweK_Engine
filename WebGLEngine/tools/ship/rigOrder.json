@@ -201,6 +201,16 @@
    "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder"
   },
   {
+   "round": "148",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: fly-brain.html's live view timed end to end on the hardware adapter at 90, 900 and Fastest steps a frame, the real FlyWire files loaded",
+   "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

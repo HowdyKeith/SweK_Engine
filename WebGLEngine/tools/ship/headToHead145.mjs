@@ -14,7 +14,7 @@ export const ROWS_V783 = 15091983;
 export { adapterIsHardware, RIG_H142 };
 
 const MIME = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".parquet": "application/octet-stream", ".csv": "text/csv" };
-function serve(root) {
+export function serve(root) {
     const srv = http.createServer((req, res) => {
         const f = path.join(root, decodeURIComponent(req.url.split("?")[0]));
         if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }

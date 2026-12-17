@@ -56,7 +56,7 @@
   <div class="group"><b>DRIVE</b>
     <select id="drive"></select>
     <select id="engine" title="Where the model steps"><option value="gpu">GPU (WebGPU)</option><option value="cpu">CPU, skipping neurons at rest</option></select>
-    <select id="speed"><option value="18">18 steps / frame</option><option value="90" selected>90 steps / frame</option><option value="180">180 steps / frame</option></select>
+    <select id="speed"><option value="auto" selected>Fastest (fills each frame)</option><option value="18">18 steps / frame</option><option value="90">90 steps / frame</option><option value="180">180 steps / frame</option><option value="900">900 steps / frame</option><option value="1800">1,800 steps / frame</option></select>
     <button id="run" class="go" disabled>Run</button>
     <button id="reset" disabled>Reset</button>
   </div>
@@ -90,8 +90,14 @@ const $ = (id) => document.getElementById(id), fmt = (x) => Math.round(x).toLoca
 const raster = $("raster"), rctx = raster.getContext("2d"), rate = $("rate"), qctx = rate.getContext("2d");
 const COL_STEPS = 20;   // one raster column = 2 ms
 let dev = null, adapterName = null, brain = null, model = null, running = false, busy = false;
-const S = { t: 0, colSpikes: new Map(), recent: [], fired: null, wallMs: 0, wallSteps: 0 };
-window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent }) };
+const S = { t: 0, colSpikes: new Map(), recent: [], fired: null, wallMs: 0, wallSteps: 0, frames: 0, frameT0: 0, autoSteps: 90 };
+// "Fastest": steps per frame adapt so that one model run takes about AUTO_MS of wall time, in whole GPU batches of 18 steps.
+const AUTO_MS = 25, AUTO_MIN = 18, AUTO_MAX = 3600;
+function nextAuto(steps, ms) { const want = steps * AUTO_MS / Math.max(ms, 0.5); return Math.max(AUTO_MIN, Math.min(AUTO_MAX, 18 * Math.round(Math.min(want, 2 * steps) / 18))); }
+window.flyBrainNextAuto = nextAuto;
+// For the gate: how far the running window sum is from a fresh re-sum of the window it holds (must be 0), and how many runs it holds.
+window.flyBrainWindowDrift = () => { let worst = 0; const re = new Float64Array(S.fired ? S.fired.length : 0); for (const x of S.recent) for (let i = 0; i < re.length; i++) re[i] += x.counts[i]; for (let i = 0; i < re.length; i++) worst = Math.max(worst, Math.abs(re[i] - S.fired[i])); return { worst, runs: S.recent.length }; };
+window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent, stepsPerFrame: S.lastSteps || 0, frames: S.frames, msPerStep: S.wallSteps ? S.wallMs / S.wallSteps : null, fps: S.frames > 1 ? (S.frames - 1) * 1000 / (performance.now() - S.frameT0) : null }) };
 
 function status(text, err = false) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -131,7 +137,7 @@ async function start(b) {
     status(`${brain.label} ready on ${$("engine").value === "gpu" ? "WebGPU" : "the CPU (skipping neurons at rest)"}. Press Run.`);
 }
 function clearView() {
-    S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0;
+    S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0; S.frames = 0; S.frameT0 = 0; S.lastSteps = 0; S.autoSteps = 90;
     rctx.fillStyle = "#04060b"; rctx.fillRect(0, 0, raster.width, raster.height); qctx.fillStyle = "#04060b"; qctx.fillRect(0, 0, rate.width, rate.height);
 }
 
@@ -161,14 +167,18 @@ async function frame() {
     if (!running || busy) return;
     busy = true;
     try {
-        const steps = +$("speed").value, t0 = model.t, w0 = performance.now();
-        const r = await model.run(steps);
-        S.wallMs += performance.now() - w0; S.wallSteps += steps;
+        const auto = $("speed").value === "auto", steps = auto ? S.autoSteps : +$("speed").value, t0 = model.t, w0 = performance.now();
+        const r = await model.run(steps), ms = performance.now() - w0;
+        if (auto) S.autoSteps = nextAuto(steps, ms);
+        S.wallMs += ms; S.wallSteps += steps; S.lastSteps = steps;
+        if (S.frames++ === 0) S.frameT0 = performance.now();
         S.total += r.seen;
         draw(r.spikes, t0, steps);
+        // the last second's counts are kept as a running sum (added on arrival, taken off on leaving), not re-summed per update
         S.recent.push({ steps, counts: r.counts, seen: r.seen });
+        for (let i = 0; i < r.counts.length; i++) S.fired[i] += r.counts[i];
         let inWin = 0; for (const x of S.recent) inWin += x.steps;
-        while (inWin - S.recent[0].steps >= 10000) inWin -= S.recent.shift().steps;
+        while (inWin - S.recent[0].steps >= 10000) { const o = S.recent.shift(); inWin -= o.steps; for (let i = 0; i < o.counts.length; i++) S.fired[i] -= o.counts[i]; }
         update(inWin);
     } catch (e) { running = false; status("Stopped: " + e.message, true); }
     busy = false;
@@ -184,7 +194,7 @@ function update(winSteps) {
     $("popRate").textContent = fmt(spikes / secs);
     if (performance.now() - lastSide < 400) return;
     lastSide = performance.now();
-    const n = brain.net.n, sum = new Float32Array(n); for (const x of S.recent) for (let i = 0; i < n; i++) sum[i] += x.counts[i];
+    const n = brain.net.n, sum = S.fired;
     let fired = 0; for (let i = 0; i < n; i++) if (sum[i] > 0) fired++;
     $("nFired").textContent = `${fmt(fired)} (${(100 * fired / n).toFixed(2)}%)`;
     if (brain.kind === "flywire") for (const w of brain.watch) { const el = $("w" + w.i); el.textContent = (sum[w.i] / secs).toFixed(0) + " Hz"; el.className = sum[w.i] > 0 ? "hot" : ""; }

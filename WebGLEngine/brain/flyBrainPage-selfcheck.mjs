@@ -25,6 +25,9 @@
 //   Row 5, the CPU engine (2026-12-17): W2 makeLifCpu on stepCpu (every neuron) -> 5 red; W3 a new seed each run -> 5 red; W4 the page's
 //   snap at 1e-2 -> 5 red; W5 ?engine=cpu ignored -> 5 red. W1 (setInputs no longer wakes sleeping neurons) -> 0 red here: this gate never
 //   switches the drive mid-run. It is held by brain/lifShiuWgsl-selfcheck.mjs row 12, where W1 goes red by name.
+// Rows 6-7 (H148: the Fastest setting and the running window sum): Z10 the window never taken off on leaving -> 7 red; Z11 no doubling cap
+//   -> 6 red; Z12 a fixed setting ignored -> 7 red. Z9 (Fastest never adapts) -> 0 red here, since its starting 90 is a valid batch: it is
+//   held by tools/ship/headToHead148-selfcheck.mjs row 2b, where it goes red by name.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -57,8 +60,9 @@ else {
         const w = f.contentWindow, d = f.contentDocument, st = () => w.__flyBrain.state(), out = {};
         out.ready = st();
         d.getElementById("run").click();
-        await waitFor(() => st().steps >= 3600 && st().spikes > 0, 90000);
-        out.ran = st();
+        await waitFor(() => st().steps >= 12000 && st().spikes > 0, 180000);
+        out.ran = st(); out.win = w.flyBrainWindowDrift();
+        out.auto = [[90, 5], [90, 100], [3600, 1], [18, 1000], [90, 25]].map(([s, ms]) => w.flyBrainNextAuto(s, ms));
         const cv = d.getElementById("raster"), px = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
         let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] > 120 && px[i + 2] < 80) lit++;
         out.lit = lit;
@@ -85,6 +89,7 @@ else {
         const c = document.createElement("iframe"); c.style.cssText = "width:1200px;height:800px;border:0"; c.src = "/fly-brain.html?auto=random&n=6000&e=240000&engine=cpu"; document.body.appendChild(c);
         await waitFor(() => c.contentWindow.__flyBrain && c.contentWindow.__flyBrain.state().n > 0 && !c.contentDocument.getElementById("run").disabled, 60000);
         const cw = c.contentWindow, cd = c.contentDocument, cs = () => cw.__flyBrain.state();
+        const sp = cd.getElementById("speed"); sp.value = "900"; sp.dispatchEvent(new cw.Event("change"));
         cd.getElementById("run").click(); await waitFor(() => cs().steps >= 1800, 90000); cd.getElementById("run").click();
         await waitFor(() => !cs().running, 5000); await new Promise((r) => setTimeout(r, 300));
         out.cpu = { ...cs(), speed: cd.getElementById("speedOut").textContent };
@@ -109,6 +114,10 @@ else {
         ok("!! 5. the CPU engine (skipping neurons at rest) runs the same brain: its spike total equals the gate's own active-set reference over the same steps, it steps only part of the brain, and the page says so",
             p.cpu.engine === "cpu" && p.cpu.steps >= 1800 && p.cpu.spikes > 0 && p.cpu.spikes === p.cpuRef.spikes && Math.abs(p.cpu.active - p.cpuRef.active) < 1e-12 && p.cpu.active < 1 && /% of neurons stepped/.test(p.cpu.speed),
             JSON.stringify({ steps: p.cpu.steps, spikes: p.cpu.spikes, ref: p.cpuRef.spikes, active: p.cpu.active && +p.cpu.active.toFixed(4), speed: p.cpu.speed }));
+        ok("!! 6. Fastest is the default and adapts: it doubles at most when a run is short, falls to 18 when slow, stays inside 18..3600 in whole batches of 18, and the live run's own steps per frame obey that",
+           p.ready.stepsPerFrame === 0 && JSON.stringify(p.auto) === "[180,18,3600,18,90]" && p.ran.stepsPerFrame >= 18 && p.ran.stepsPerFrame <= 3600 && p.ran.stepsPerFrame % 18 === 0, JSON.stringify({ auto: p.auto, spf: p.ran.stepsPerFrame, msPerStep: p.ran.msPerStep, fps: p.ran.fps }));
+        ok("!! 7. the last second's counts kept as a running sum equal a fresh re-sum after the window has rolled over (the model passed 10,000 steps), and a fixed setting is honoured (900 on the CPU engine)",
+           p.ran.steps >= 12000 && p.win.worst === 0 && p.win.runs > 1 && p.cpu.stepsPerFrame === 900, JSON.stringify({ steps: p.ran.steps, win: p.win, cpuSpf: p.cpu.stepsPerFrame }));
         ok("!! 4. Pause stops the clock and Reset returns the model to t = 0", p.paused.a === p.paused.b && p.reset.steps === 0 && p.reset.spikes === 0, JSON.stringify({ paused: p.paused, reset: p.reset.steps }));
     }
 }
