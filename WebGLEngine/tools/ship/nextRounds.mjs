@@ -34,6 +34,66 @@ export const NEXT_ROUNDS = [
             + "Stage 2, rig: VPX takes flipper input as keys (Left/Right Shift by default); reading the ball's state out of VPX is the open question -- screen capture, or VPX's own scripting -- and is UNCHECKED here. Answer it on the rig before building on it.",
         why: "Keith asked (2026-12-15) whether SweK brains could actually play a VPX game and be trained to. The v4948 round answered with an install page only; this is the round that answers the question itself. Another chat was said to be planning it -- if a branch named for pinball exists by the time this starts, read it first and carry its plan here rather than starting over.",
     },
+    // ---- *** 2026-12-17 -- THE WHOLE-BRAIN FLY MODEL AND NeDO: what is left after H141-H148 (brain/HEAD_TO_HEAD.md), by Keith's direction
+    // that all of it go on the backlog so another chat can take any item by its id. The fly model is brain/lifShiuWgsl.mjs (Shiu et al. 2024's
+    // LIF, WGSL and CPU), the real graph is read by brain/flywireData.mjs from files fetched by tools/ship/flywireFetch.mjs (hash-pinned, into
+    // ~/.swek/flywire, NEVER committed), and fly-brain.html runs it live. Each item below is a registered round: register before running.
+    {
+        id: "fly-water-drive-shiu-lists",
+        blocker: "OPEN -- IN PROGRESS 2026-12-17 as H147 in the ccr-ca830954 chat; take it only if that round's RESULT is not in brain/HEAD_TO_HEAD.md.",
+        what: "H146 found water GRNs drive MN9 at 6.9 Hz (20 Hz bar), where Shiu et al. predict activation. Compare flysim's water/bitter lists with Shiu's own (github.com/philshiu/Drosophila_brain_model) and re-run water with Shiu's list and rate.",
+        how: "tools/ship/headToHead146.mjs is the harness; the CPU active-set step (stepCpuActive) reproduces the card's spikes (H144/H145). Register the lists and rates before running.",
+        why: "Settles whether the water miss is our setup or the model.",
+    },
+    {
+        id: "fly-live-view-faster",
+        blocker: "HARDWARE -- IN PROGRESS 2026-12-17 as H148 in the ccr-ca830954 chat (needs Greener's card for the timing); take it only if H148's RESULT is not in brain/HEAD_TO_HEAD.md.",
+        what: "fly-brain.html holds the GPU engine to about real time (H145: 0.101 ms/step live against 0.014 ms/step in exact runs on the GTX 1080) because it reads back and draws once per 18-180 steps. Let it run more steps per frame, adapting to the card.",
+        how: "Page change plus a rig round timing the live view at several settings, with spikes checked against H142.",
+        why: "The model runs about 7x faster than real time on a 2016 card; the page should be able to show that.",
+    },
+    {
+        id: "fly-mn9-wiring-annotations",
+        blocker: "OPEN -- licence first: read the terms of github.com/flyconnectome/flywire_annotations (flysim's THIRD_PARTY_NOTICES lists Supplemental_file1_neuron_annotations.tsv, commit 17fc5772) before fetching; fetch on demand and hash-pin like flywireFetch.mjs, never commit.",
+        what: "H144 found the right MN9 outfires the left (95 vs 60 Hz under sugar) because it has two extra excitatory inputs (720575940627099338, 720575940632252743) and takes less of a shared inhibitor (720575940610677828). Are those two inputs real left/right anatomy or a gap in FlyWire's tracing of the left side?",
+        how: "Read the cell types of the right MN9's inputs and look for their left-side homologues and those homologues' synapses onto the left MN9 (and the completeness/proofreading status of each). Register what would count as 'real anatomy' before looking.",
+        why: "Says whether the H142/H144 asymmetry is the fly or the dataset.",
+    },
+    {
+        id: "fly-shiu-more-predictions",
+        blocker: "OPEN -- runs on the CPU in this sandbox once the FlyWire files are fetched (about 104 MB).",
+        what: "More of Shiu et al. 2024's model predictions on the real graph, each a registered round like H146: Ir94e GRNs (flysim's neu_ir94e, 18 ids), the antennal grooming circuit (neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16; aDN1/aDN2/aBN1 ids), and flysim's three_inhibitory set.",
+        how: "flysim's data/shiu_named_sets.json (MIT; already used for H146's water and bitter lists in brain/flywireData.mjs). Check each prediction against the paper's own figure before registering its bar.",
+        why: "Each reproduced prediction is evidence the port is Shiu's model; each miss is a finding.",
+    },
+    {
+        id: "nedo-fold-self-contact",
+        blocker: "OPEN -- runs in this sandbox (CPU and the emulated GPU); the timing half, if any, is a rig job.",
+        what: "FOLD never produced a self-contact pair in H136 or H139, so every FOLD self-contact number so far is really contact-free. Find a FOLD setup (fold depth, sheet size, initial velocity) where the cloth actually folds onto itself, then re-run H136's agreement and H138's visible-crossing count on it.",
+        how: "tools/ship/headToHead136.mjs and headToHead138.mjs are the harnesses; register the setup and the minimum number of self-contact pairs it must produce before grading anything on it.",
+        why: "Keith planned it for after the v4950 ship; it does not depend on the ship.",
+    },
+    {
+        id: "nedo-resident-indirect-dispatch",
+        blocker: "HARDWARE -- a rig job on Greener's card. Only worth doing if the resident GPU step is wanted back in the lab.",
+        what: "H140 found the resident NeDO step about 2x slower than at H125 on the same card and driver; its leading suspect is H135's switch of every dispatch to dispatchWorkgroupsIndirect. Time the resident step with and without indirect dispatch.",
+        how: "A switch in physics/learned/nedoResident.mjs behind an option, gated for identical output, and an H140-style rig round.",
+        why: "Says whether the resident step can be repaired; the lab uses the per-iteration path meanwhile.",
+    },
+    {
+        id: "nedo-h114-training-on-8gb",
+        blocker: "HARDWARE -- waiting on Keith's Ubuntu (WSL) retest on Greener: torch 2.7.1 cu118 on Python 3.12, since the cu132 build lacks sm_61 for the GTX 1080; then Triton's check, the datasets (SMPL and the archives in NeDO's README) and prepare_data.",
+        what: "H114: NeDO's own trainer at batch size 4 on an 8 GB card. node tools/ship/headToHead114Cmd.mjs check lists what is missing.",
+        how: "See H114's registration in brain/HEAD_TO_HEAD.md and the steps given in chat on 2026-12-17.",
+        why: "Our own NeDO weights, graded against the released ones.",
+    },
+    {
+        id: "ship-v4950-with-chat-branches",
+        blocker: "UPSTREAM -- waits on the pinball chat (swek-brains-play-pinball) saying it is ready; then pull the other chat branches.",
+        what: "Ship v4950 carrying H141-H148, fly-brain.html (GPU and CPU engines), the vendored hyparquet-compressors, and the records the ship owes for this session's new gates (census, timings, knowledge index, page and launch indexes, orrery.json re-bake since vendor/ changed). Close lif-model-in-wgsl-from-shiu (on claude/wizardly-einstein-wr30pd) when merging.",
+        how: "The ship skill (.claude/skills/ship/SKILL.md); verify on the rig through the peer runner.",
+        why: "Puts the fly work on the releases page.",
+    },
     // ---- *** 2026-12-16 -- THE OUTSIDE-REPOS REVIEW (brain/RAINBOW3D_OPTICS_REVIEW.md, brain/EXTERNAL_REPOS_REVIEW_PROCTHREETREE_CLOUDLAB_DROIDPOD.md, brain/SMARTCORE_MONSOON_REVIEW.md). *** Eight pick-up items for a rain / storm scene, each
     // independent of the others, so a chat can take one by its id. LICENCES decide the how: lovisdotio/cloud-lab, samg-coder/ProcThreeTree and smartcore-monsoon, and hyunseob/droidpod are MIT
     // (LICENSE read: vendoring carries the licence text); diluuuu10's repos (triggered-discharge, Rainbow3D) have NO licence file, so only their published physics may be re-derived -- never their code.
