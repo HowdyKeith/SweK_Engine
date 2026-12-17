@@ -6759,3 +6759,30 @@ Also reported: side, super class, cell class, cell type and transmitter of H151'
 - B (80%).
 - C (85%).
 - H151's strongest cutter has super class "central" (50%).
+
+## Round H153, RESULT (run 2026-12-18 on this box) -- NOT CONSISTENT: A (MN9) only; B and C hold
+
+Annotations: flyconnectome/flywire_annotations at a83b277, 783 release (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026). Fetched on demand into the data folder outside the tree; not committed.
+
+All three validity checks passed: the file matched its pin (139,248 rows, every root_id distinct); every named id is in the table; 99.99% of the connectome's 138,639 neurons are in it. **A correction before the verdict:** the first run read NOT WEIGHED because the lookup used all 21 ids of Shiu's sugar list, and one of them (720575940620900446) is from the 630 release and not in the 783 connectome, as every round since H142 found ("20 of the 21"). The registration names the 20 sugar GRNs, so the lookup now keeps the GRNs that are in the connectome; no bar moved.
+
+- **A fails as registered:** both MN9 are a matched pair, type **CB0701**, super class motor (brain motor neuron), one on each side, leaving through the pharyngeal nerve, acetylcholine. But no column names them "MN9" (not the cell type, the hemibrain type or the synonyms), so the registered test of the name fails. The pair itself is what MN9 should look like; the name is simply not in this table.
+- **Shiu's MN9 (720575940660219265) is annotated right**, as flysim labels it; Shiu's own code calls it left. Our F.MN9 labels match the annotation.
+- **B holds:** all 38 GRNs (20 sugar, 18 water) are class gustatory.
+- **C holds:** all 19 of H152's recruited inhibitors are predicted GABA (9) or glutamate (10), consistent with the connectome's signed column, which was built from these predictions.
+
+What the neurons are:
+
+| Neuron | Side | Class | Cell type | Transmitter |
+|---|---|---|---|---|
+| H151's strongest cutter 720575940607272649 (-48%) | right | central | **CB0553** | acetylcholine |
+| H151's 2nd cutter 720575940623211725 (-40%) | left | central | **CB0553** | acetylcholine |
+| H151's 3rd cutter 720575940632047890 (-31%) | left | central | CB0393 | acetylcholine |
+| Raiser 720575940640589171 (+89%) | left | descending | **DNge031** | GABA |
+| Raiser 720575940612906518 (+27%) | right | central | CB0480 | GABA |
+
+- **The two strongest cutters are the same cell type, one on each side:** the CB0553 pair. Each cut MN9 by 40-48% alone, so together they may carry most of sugar's drive to MN9. That is untested; silencing the pair together is the obvious next round.
+- **The strongest raiser is a GABAergic descending neuron (DNge031).**
+- **H152's 19, all central:** pairs of the same type on both sides (CB0438, the antennal-lobe projection neurons Z_vPNml1, CB0011), a third antennal-lobe projection neuron (VP1m+_lvPN), lateral-horn types (LHPV6m1, LHPD1b1, LHPV6l2), and single CB types. That the water-recruited brake runs partly through antennal-lobe and lateral-horn neurons is reported, not tested.
+
+Predictions (5 of 6): valid (90%) hit; A (85%) missed (the name is absent); Shiu's MN9 annotated right (60%) hit; B (80%) hit; C (85%) hit; strongest cutter central (50%) hit.

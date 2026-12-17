@@ -1,0 +1,646 @@
+{
+ "round": "H153",
+ "rows": 139248,
+ "distinct": true,
+ "missing": [],
+ "cover": 0.99989901831375,
+ "connectome": 138639,
+ "mn9": [
+  {
+   "id": "720575940618238523",
+   "side": "left",
+   "super_class": "motor",
+   "cell_class": "brain_motor_neuron",
+   "cell_type": "CB0701",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940660219265",
+   "side": "right",
+   "super_class": "motor",
+   "cell_class": "brain_motor_neuron",
+   "cell_type": "CB0701",
+   "top_nt": "acetylcholine"
+  }
+ ],
+ "sugar": [
+  {
+   "id": "720575940624963786",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB4b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940630233916",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB4b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940637568838",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB4b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940638202345",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB4b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940617000768",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940630797113",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940632889389",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940621754367",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940621502051",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940640649691",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940639332736",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940616885538",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940639198653",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940617937543",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940632425919",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940633143833",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940612670570",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940628853239",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940629176663",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3b",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940611875570",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  }
+ ],
+ "water": [
+  {
+   "id": "720575940612950568",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940631898285",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940606002609",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940612579053",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940622902535",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940616177458",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940660292225",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940622486922",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940613786774",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940629852866",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940625861168",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940613996959",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940617857694",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940644965399",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940625203504",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940630553415",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940635172191",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940634796536",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3a",
+   "top_nt": "acetylcholine"
+  }
+ ],
+ "h151": [
+  {
+   "id": "720575940607272649",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0553",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940623211725",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0553",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940632047890",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0393",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940620874757",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0616",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940627099338",
+   "side": "left",
+   "super_class": "descending",
+   "cell_class": "",
+   "cell_type": "DNge062",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940639198653",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3c",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940626835146",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0277",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940632425919",
+   "side": "left",
+   "super_class": "sensory",
+   "cell_class": "gustatory",
+   "cell_type": "LB3d",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940630579574",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0177",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940632252743",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0493",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940627847752",
+   "side": "left",
+   "super_class": "descending",
+   "cell_class": "",
+   "cell_type": "DNge080",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940624023188",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0824",
+   "top_nt": "acetylcholine"
+  },
+  {
+   "id": "720575940640589171",
+   "side": "left",
+   "super_class": "descending",
+   "cell_class": "",
+   "cell_type": "DNge031",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940612906518",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0480",
+   "top_nt": "gaba"
+  }
+ ],
+ "R": [
+  {
+   "id": "720575940621771041",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0438",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940632030008",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0438",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940633170969",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0296",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940622541005",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "ALPN",
+   "cell_type": "Z_vPNml1",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940620441024",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "ALPN",
+   "cell_type": "Z_vPNml1",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940626476305",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB3632",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940606182758",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB3571",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940612894578",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "LHPV6m1",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940623449015",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB1976",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940607253170",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0011",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940629804158",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0827",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940638149744",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "ALPN",
+   "cell_type": "VP1m+_lvPN",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940632274914",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0426",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940633518176",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0071",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940622869799",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "SMP495c",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940627444490",
+   "side": "left",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0011",
+   "top_nt": "gaba"
+  },
+  {
+   "id": "720575940623260415",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "LHPD1b1",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940613898449",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "LHPV6l2",
+   "top_nt": "glutamate"
+  },
+  {
+   "id": "720575940612208858",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0792",
+   "top_nt": "gaba"
+  }
+ ],
+ "counts": {
+  "sugar": 20,
+  "water": 18,
+  "mn9": 2,
+  "h151": 14,
+  "R": 19
+ },
+ "checks": [
+  {
+   "name": "1 the file matches its pin; 139248 rows; every root_id distinct",
+   "ok": true,
+   "detail": "139248 rows"
+  },
+  {
+   "name": "2 every named id is in the table (20 sugar, 18 water, 2 MN9, H151's 14, H152's R)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 at least 99% of the connectome's neurons are in the table",
+   "ok": true,
+   "detail": "99.99% of 138639"
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "A": false,
+  "B": true,
+  "C": true,
+  "shiuSide": "right",
+  "gustatory": 38,
+  "grns": 38,
+  "inhibNt": 19,
+  "nR": 19,
+  "strongest": {
+   "id": "720575940607272649",
+   "side": "right",
+   "super_class": "central",
+   "cell_class": "",
+   "cell_type": "CB0553",
+   "top_nt": "acetylcholine"
+  },
+  "verdict": "NOT CONSISTENT: A (MN9)"
+ }
+}
