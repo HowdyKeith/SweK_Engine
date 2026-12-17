@@ -12879,6 +12879,89 @@ Each file is returned through rig-out with its sha-256, then committed byte for 
 jobs are `--gpu any`. If the runner cannot take a job, the same command is run by hand at the same commit, and the section that reads it says
 which way it ran. Section 212 reads the results.
 
+## 212. ROUND 95's VERDICT -- H95b HOLDS: U_TN (THE CROP-NORMALISED LOSS) BEATS U_TH BY 1.63 % (33 OF 48, p 0.0034), +3.66 % ON R AND LEVEL ON C, AND QUALIFIES. U_TB (FAMILY-WEIGHTED) FAILS, -1.16 %
+
+**How it ran.** Both jobs went through the Brain Job Repo Report Runner, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0).
+- **The training,** job r95-train at the round's code commit a50a0c96, was FLOWN in 26,530 s. The two nets came back with sha-256 values that
+  match the report:
+  - render/upscale-net-r95b.json: 466,775 bytes, 4b9a4941...5a174f;
+  - render/upscale-net-r95n.json: 346,070 bytes, a06ec338...47b074.
+
+  Both were committed byte for byte and unread at d770dbd2 (with round 96's two nets).
+- **The test** ran as job r95-test at d770dbd2. Greener's watcher was restarted several times while it ran, and each restart took the job up
+  again from its own claim (the cache kept the scenes already rendered: 25 hits, 23 misses on the run that finished). That run was FLOWN in
+  18,036 s. render/denoise-results-upscale-balanced-r95.json came back at 23,853 bytes, sha-256 db13b941...cbfcc8, matching the report, and
+  was committed unread at e1028a56. determinism: true.
+- **Candidates:** U_TB's is seed 1 (validation 1.6942e-3), U_TN's is seed 1 (1.6708e-3). The baseline is round 72's U_TH, candidate 1 at
+  670c28bd.
+- **U_TB's weights,** from the training frames: m_R 7.3746e-4 and m_C 3.2710e-3, so w_R 1.632 and w_C 0.368. **A C frame's zero-correction
+  loss is 4.4 times an R frame's,** not the 2.5 section 211 quoted (that figure was Bt's relMSE in round 94's test, a different measure).
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm; U_TH's chain is the reference; positive means the new net is lower):
+
+| | mean effect | scenes lower | p | Holm threshold | status |
+|---|---|---|---|---|---|
+| H95a, U_TB against U_TH | **-1.16 %** | 19 of 48 | 0.960 | 0.05 | not supported |
+| H95b, U_TN against U_TH | **+1.63 %** | 33 of 48 | **0.0034** | 0.025 | **supported** |
+
+H95b clears section 159's rule: its mean effect is above 1 % and its p is below the Holm threshold.
+
+**The controls hold.** C1: U_TH's chain beats the noisy input and Bt on 48 of 48 for both hypotheses, against the 44 required. C3: no scene
+is near its floor. C2 (U_TB's shuffled target) is 382 % worse than Bt. C4 and C5 hold.
+
+**Section 207's family condition (as section 211 applies it):**
+
+| | R against U_TH | C against U_TH | qualifies |
+|---|---|---|---|
+| U_TB | +0.27 % (13 of 24, p 0.38) | **-2.59 %** (6 of 24; p 0.0027 for U_TH lower) | no (C) |
+| U_TN | **+3.66 %** (23 of 24, p 9.5e-7) | -0.41 % (10 of 24, p 0.70) | **yes** |
+
+**U_TN ships by section 211's rule:** its hypothesis holds and on neither family is it more than 1 % worse than U_TH.
+
+**Descriptive.**
+- **Mean display relMSE:**
+
+  | family | Bt | B1 | U_TH | U_TB | U_TN |
+  |---|---|---|---|---|---|
+  | R | 0.0007647 | 0.0009318 | 0.0007459 | 0.0007472 | 0.0007249 |
+  | C | 0.0025729 | 0.0029087 | 0.0023603 | 0.0024083 | 0.0023624 |
+- **Against Bt** (the per-scene mean effect, scenes lower):
+
+  | | R | C | all 48 |
+  |---|---|---|---|
+  | U_TH | 3.27 % (12) | 10.63 % (20) | 6.95 % (32) |
+  | U_TB | 3.54 % (13) | 8.04 % (20) | 5.79 % (33) |
+  | U_TN | **6.93 %** (18) | 10.22 % (21) | **8.58 %** (39) |
+
+  U_TN more than doubles U_TH's gain over Bt on R, and keeps C's. Round 92's U_THR, trained on R alone, reached 5.70 % on R (other scenes).
+- **U_TB against U_TN, paired:** the mean d is -2.79 %, with U_TN lower on 39 of 48 (p 2.8e-8).
+- **Mean correction:**
+
+  | | R | C |
+  |---|---|---|
+  | U_TH | 0.00387 | 0.01584 |
+  | U_TB | 0.00516 | 0.01598 |
+  | U_TN | 0.00521 | 0.01116 |
+- **Last training loss** (one batch, read as written; U_TN's is on its own normalised scale): U_TB 1.24e-3, U_TN 0.178.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (on R both new nets take more off Bt than U_TH): **half.** U_TN does, by far (6.93 % against 3.27 %). U_TB barely moves: its mean
+  effect on R is +0.27 % against U_TH, but its mean relMSE there is 0.18 % higher.
+- **P3** (H95a holds, at 1-3 %): missed. U_TB is 1.16 % worse than U_TH.
+- **P4** (H95b fails: normalising every crop costs C more than R gains): **missed, the other way.** It is the arm that holds, and it costs C
+  0.41 %.
+- **P5** (U_TB qualifies): missed. It is 2.59 % worse than U_TH on C.
+
+**The outcome, as section 211 fixed it: "One qualifies."** U_TN is the candidate to replace U_TH on the 1080 class. It has U_TH's shape and
+device cost, so the next step is not a timing round but a page and chain check, then Keith's call. **The same loss for U_TQ becomes the
+Intel class's next round**, registered on its own. The R gap was the loss: a loss that weighs each crop by its own share of error reaches R
+without giving up C, where weighting whole families moved the gain off C and onto nothing.
+
+**A reading, not a registration.** Weighting by family took C's weight down to 0.37, and C lost 2.6 % while R gained almost nothing: within a
+family the crops still differ by far more than the families do, so a family weight mostly scales the hard C crops down. Normalising each crop
+evens out crops of every difficulty in both families. This opens nothing by itself.
+
 ## 213. ROUND 96 -- THE RETRAINED DENOISER AGAIN: IS ROUND 91's 1-2 % LEAN REAL ON NEW SCENES, AND DOES TWICE THE TRAINING SET CARRY IT? FIXED BEFORE ITS CODE
 
 **Why.** In round 91 (section 202), D_10 sat 1.77 % below the shipped denoiser per scene (25 of 48, p 0.071). D_10 is round 86's count-image
@@ -12950,3 +13033,63 @@ settings: 256 x 256, 4 samples a frame, eight frames, two 2,048-sample reference
 Each file is returned through rig-out with its sha-256, then committed byte for byte and unread, its hash checked against the report. Both
 jobs are `--gpu any`. If the runner cannot take a job, the same commands are run by hand at the same commit, and the section that reads them
 says which way they ran. Section 214 reads the results.
+
+## 214. ROUND 96's VERDICT -- BOTH FAIL: ROUND 91's LEAN DOES NOT REPLICATE (D_10 -0.43 %, 21 OF 48), AND TWICE THE SET DOES NOT CARRY ONE (D_10X +0.12 %, 27 OF 48). THE SHIPPED DENOISER STAYS; RETRAINING IT ON THIS RECIPE CLOSES
+
+**How it ran.** Both jobs went through the Brain Job Repo Report Runner, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0).
+- **The training,** job r96-train at the round's code commit 3cd2c255, was FLOWN in 29,175 s. The two nets came back with sha-256 values that
+  match the report:
+  - render/denoise-net-count10-r96a.json: 1,421,573 bytes, a46d498c...ddf4399;
+  - render/denoise-net-count10-r96x.json: 1,879,583 bytes, ae116c8a...b7aed8654e82c87b6a7.
+
+  Both were committed byte for byte and unread at d770dbd2.
+- **The test** ran as job r96-test at d770dbd2. Greener's watcher was restarted several times while it ran, and each restart took the job up
+  again from its own claim. The run that finished was FLOWN in 1,875 s, because the earlier runs had already filled its cache (46 hits, 2
+  misses). render/denoise-results-count10x-r96.json came back at 20,284 bytes, sha-256 37b3870b...167630, matching the report, and was
+  committed unread at e1028a56. determinism: true.
+- **Candidates:** D_10's is seed 2 (validation 3.6307e-3; seeds 1 and 3: 4.0906e-3 and 3.8050e-3). D_10X's is seed 2 (3.7773e-3; seeds 1
+  and 3: 4.0468e-3 and 4.1080e-3).
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm; the shipped denoiser's Bt is the reference; positive means the new net
+is lower):
+
+| | mean effect | scenes lower | p | status |
+|---|---|---|---|---|
+| H96a, D_10 against the shipped | **-0.43 %** | 21 of 48 | 0.673 | not supported |
+| H96b, D_10X against the shipped | **+0.12 %** | 27 of 48 | 0.450 | not supported |
+
+**The controls hold.** C1 holds on 48 of 48 for both hypotheses (the net and the filter each win all 48), against the 44 required. C3: no scene is
+near its floor. C2 (D_10X's shuffled target) is 278 % worse than D_10X. C4 and C5 hold.
+
+**The family condition:**
+
+| | R against the shipped | C against the shipped | qualifies |
+|---|---|---|---|
+| D_10 | **-2.08 %** (7 of 24; p 0.055 for the shipped lower) | +1.22 % (14 of 24, p 0.20) | no (R) |
+| D_10X | +0.22 % (11 of 24) | +0.01 % (16 of 24) | yes |
+
+D_10X qualifies on the families, but its hypothesis fails, so neither ships.
+
+**Descriptive.**
+- **Mean display relMSE of Bt (and of B1):**
+
+  | family | shipped | D_10 | D_10X |
+  |---|---|---|---|
+  | R | 0.0006303 (B1 0.0007766) | 0.0006391 (0.0007801) | 0.0006279 (0.0007774) |
+  | C | 0.0033313 (B1 0.0038499) | 0.0032433 (0.0036489) | 0.0032960 (0.0037374) |
+- **The ratio of means against the shipped Bt:** D_10 2.00 %, D_10X 0.95 %, both carried by C, whose larger errors dominate a mean of means;
+  the per-scene effect the rule reads is level. On B1, D_10 is 4.27 % lower and D_10X 2.41 %.
+- **D_10X against D_10, paired:** the mean d is +0.55 % for D_10X, lower on 26 of 48 (p 0.29).
+- **Round 91 for comparison:** there D_10's H91b read +1.77 % (25 of 48, p 0.071). On these 48 new scenes the same recipe reads -0.43 %.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H96a fails again, D_10 at 1-2 %): **half.** It fails, but at -0.43 %, not 1-2 %.
+- **P3** (H96b holds, at 2-4 %): missed. D_10X is +0.12 %.
+- **P4** (D_10X lower than D_10 on more than half the scenes): held, narrowly: 26 of 48.
+- **P5** (D_10 is round 91's candidate bit for bit): **only the candidate can be checked.** Its candidate is seed 2, as round 91's was. Round
+  91's results file records no validation figures and its net was never uploaded, so the weights cannot be compared.
+
+**The outcome, as section 213 fixed it: "Both fail."** The retrained denoisers' lean is below what 48 scenes can carry, twice the set does
+not lift it, and **the shipped denoiser stays. Retraining the denoiser on this recipe closes.** Round 91's 1.77 % was those 48 scenes', not
+the recipe's: on 48 others it is -0.43 %.

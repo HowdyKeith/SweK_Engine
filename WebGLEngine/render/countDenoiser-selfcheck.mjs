@@ -327,6 +327,43 @@ console.log("\n6. ROUND 96 (section 213): D_10 RETRAINED, AND D_10X ON TWICE THE
         cli.indexOf('} else if (args.includes("--harvest-count-test") && roundArg(args) === 96) {') < cli.indexOf('} else if (args.includes("--harvest-count-test")) {'));
 }
 
+console.log("\n7. ROUND 96's VERDICT (section 214), RE-DERIVED FROM THE COMMITTED FILES");
+{
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), LT = await imp("render/learnedUpscaleTemporalStudy.mjs");
+    const mean = (x) => x.reduce((q2, v) => q2 + v, 0) / x.length, near = (a, b, t = 5e-5) => Math.abs(a - b) <= t;
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), out = rd("render/denoise-results-count10x-r96.json"), Tb = out.tables, V = out.verdict, S = out.secondary;
+    const dA = effects(Tb.s, Tb.da), dX = effects(Tb.s, Tb.dx), lower = (a, ref) => a.filter((v, i) => v < ref[i]).length;
+    ok("!! H96a and H96b re-derive from the tables: D_10 -0.43 % (21 of 48, p 0.673) and D_10X +0.12 % (27 of 48, p 0.450) against the shipped; neither supported",
+        Tb.s.length === 48 && mean(dA) === V.hypotheses.H1.meanD && near(mean(dA), -0.004312, 1e-6) && lower(Tb.da, Tb.s) === 21 && V.hypotheses.H1.k === 21 &&
+        signFlipUpper(dA) === V.hypotheses.H1.p && near(V.hypotheses.H1.p, 0.6732, 1e-4) && mean(dX) === V.hypotheses.H2.meanD && near(mean(dX), 0.0011815, 1e-6) &&
+        lower(Tb.dx, Tb.s) === 27 && signFlipUpper(dX) === V.hypotheses.H2.p && near(V.hypotheses.H2.p, 0.4495, 1e-4) && !V.hypotheses.H1.reject && !V.hypotheses.H2.reject && V.run === "reported");
+    ok("!! the controls: C1 48 and 48 of 48 for both, C2 the shuffled net 278 % worse than D_10X (its mean d re-derived), determinism, no scene near its floor",
+        ["H1", "H2"].every((h) => V.hypotheses[h].c1.netWins === 48 && V.hypotheses[h].c1.filterWins === 48 && V.hypotheses[h].c3.nearFloor === 0) &&
+        V.controls.C2.meanD === mean(effects(Tb.dx, Tb.c2)) && near(V.controls.C2.meanD, -2.7804, 1e-4) && V.controls.C2.citedFrom === 96 && out.determinism === true);
+    const at = (a, f) => a.filter((_, i) => S.families[i] === f), dF = (a, f) => mean(effects(at(Tb.s, f), at(a, f)));
+    ok("!! the family condition re-derives: D_10 -2.08 % on R (7 of 24) and +1.22 % on C, so it fails; D_10X +0.22 % and +0.01 % qualifies, but its hypothesis fails -- neither ships",
+        near(dF(Tb.da, "R"), -0.020773, 1e-6) && near(dF(Tb.da, "C"), 0.012150, 1e-6) && near(dF(Tb.dx, "R"), 0.002247, 1e-6) && near(dF(Tb.dx, "C"), 0.000116, 1e-6) &&
+        dF(Tb.da, "R") === S.arms.da.byFamily.R.overS.meanD && dF(Tb.dx, "C") === S.arms.dx.byFamily.C.overS.meanD &&
+        !LT.familiesQualify([dF(Tb.da, "R"), dF(Tb.da, "C")]) && LT.familiesQualify([dF(Tb.dx, "R"), dF(Tb.dx, "C")]) && S.arms.da.ships === false && S.arms.dx.ships === false &&
+        S.arms.dx.qualifiesFamilies === true && at(Tb.da, "R").filter((v, i) => v < at(Tb.s, "R")[i]).length === 7);
+    ok("  the table: R Bt S 0.0006303, D_10 0.0006391, D_10X 0.0006279; C 0.0033313, 0.0032433, 0.0032960; D_10X lower than D_10 on 26 of 48",
+        near(mean(at(Tb.s, "R")), 0.0006303, 5e-8) && near(mean(at(Tb.da, "R")), 0.0006391, 5e-8) && near(mean(at(Tb.dx, "R")), 0.0006279, 5e-8) &&
+        near(mean(at(Tb.s, "C")), 0.0033313, 5e-8) && near(mean(at(Tb.da, "C")), 0.0032433, 5e-8) && near(mean(at(Tb.dx, "C")), 0.0032960, 5e-8) && lower(Tb.dx, Tb.da) === 26);
+    const na = rd("render/denoise-net-count10-r96a.json"), nx = rd("render/denoise-net-count10-r96x.json");
+    ok("!! the nets the test read: D_10 candidate 2 (no C2) and D_10X candidate 2 (with C2), 4,500 steps each, both at 3cd2c255; the test at d770dbd2; D_10's candidate is round 91's",
+        na.candidate === 2 && na.c2 === null && na.commit === "3cd2c255" && na.round === 96 && na.runs.every((r) => r.losses.length === 4500) &&
+        nx.candidate === 2 && nx.c2 !== null && nx.commit === "3cd2c255" && nx.round === 96 && nx.runs.every((r) => r.losses.length === 4500) &&
+        out.trained.map((t) => `${t.arm}:${t.candidate}:${t.commit}`).join() === "D_10:2:3cd2c255,D_10X:2:3cd2c255" && out.trained[0].valMean === na.runs.find((r) => r.seed === 2).valMean &&
+        out.commit === "d770dbd2" && out.r91.candidate === 2 && out.r91.sameCandidate === true && out.cache.hits === 46 && out.cache.misses === 2);
+    const pre = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), s214 = pre.slice(pre.indexOf("## 214. "));
+    ok("  section 214 reads it so: both fail, the shipped denoiser stays, retraining on this recipe closes; P1 and P4 held, P3 missed",
+        pre.indexOf("## 214. ") > pre.indexOf("## 213. ") && /BOTH FAIL/.test(s214) && /\*\*the shipped denoiser stays\. Retraining the denoiser on this recipe closes\.\*\*/.test(s214) &&
+        /\*\*P1\*\* \(C1 and C3 hold\): held\./.test(s214) && /\*\*P3\*\* [^\n]*: missed\./.test(s214) && /\*\*P4\*\* [^\n]*: held, narrowly/.test(s214));
+    // SABOTAGED (in the committed files and section 214, each restored byte-identical): W1 H1's p typed 0.6732, W3 sameCandidate typed false,
+    //   W4 D_10's file's commit typed 3cd2c256, W5 section 214 calling P3 held, W6 section 214 leaving the recipe open -> 1 red each; W2 one
+    //   D_10 grade nudged 1 % -> 3 red.
+}
+
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
     "\nnot closed here: whether a denoiser told the counts makes history-guided sampling pay. That is round 86's harvest, section 193's.");
 process.exit(fails ? 1 : 0);

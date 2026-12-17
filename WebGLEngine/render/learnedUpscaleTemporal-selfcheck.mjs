@@ -685,6 +685,45 @@ console.log("\n6h. ROUND 94's VERDICT (section 208), RE-DERIVED FROM THE COMMITT
     //   grade nudged 1 % -> 3 red.
 }
 
+console.log("\n6j. ROUND 95's VERDICT (section 212), RE-DERIVED FROM THE COMMITTED FILES");
+{
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), mean = (x) => x.reduce((q2, v) => q2 + v, 0) / x.length, near = (a, b, t = 5e-5) => Math.abs(a - b) <= t;
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), out = rd("render/denoise-results-upscale-balanced-r95.json"), Tb = out.tables, V = out.verdict, S = out.secondary;
+    const dB = effects(Tb.UH, Tb.UW), dN = effects(Tb.UH, Tb.UL), lower = (a, ref) => a.filter((v, i) => v < ref[i]).length;
+    ok("!! H95a and H95b re-derive from the tables: U_TB -1.16 % (19 of 48, p 0.960) not supported; U_TN +1.63 % (33 of 48, p 0.0034 under Holm's 0.025) supported",
+        Tb.UH.length === 48 && S.labels.UW === "U_TB" && S.labels.UL === "U_TN" && mean(dB) === V.hypotheses.H1.meanD && near(mean(dB), -0.011605, 1e-6) &&
+        lower(Tb.UW, Tb.UH) === 19 && V.hypotheses.H1.k === 19 && signFlipUpper(dB) === V.hypotheses.H1.p && near(V.hypotheses.H1.p, 0.9604, 1e-4) && !V.hypotheses.H1.reject &&
+        mean(dN) === V.hypotheses.H2.meanD && near(mean(dN), 0.016274, 1e-6) && lower(Tb.UL, Tb.UH) === 33 && signFlipUpper(dN) === V.hypotheses.H2.p &&
+        near(V.hypotheses.H2.p, 0.003408, 1e-6) && V.hypotheses.H2.threshold === 0.025 && V.hypotheses.H2.reject === true && V.run === "reported");
+    ok("!! the controls: C1 48 and 48 of 48 for both, C2 the shuffled net 382 % worse than Bt (its mean d re-derived), determinism, no scene near its floor",
+        ["H1", "H2"].every((h) => V.hypotheses[h].c1.netWins === 48 && V.hypotheses[h].c1.filterWins === 48 && V.hypotheses[h].c3.nearFloor === 0) &&
+        V.controls.C2.meanD === mean(effects(Tb.bt, Tb.c2)) && near(V.controls.C2.meanD, -3.8246, 1e-4) && V.controls.C2.citedFrom === 95 && out.determinism === true);
+    const fam = S.families, at = (a, f) => a.filter((_, i) => fam[i] === f), dF = (a, f) => mean(effects(at(Tb.UH, f), at(a, f)));
+    ok("!! the family condition re-derives: U_TB +0.27 % on R and -2.59 % on C (fails on C); U_TN +3.66 % on R (23 of 24) and -0.41 % on C -- U_TN alone qualifies and ships",
+        near(dF(Tb.UW, "R"), 0.002699, 1e-6) && near(dF(Tb.UW, "C"), -0.025909, 2e-6) && near(dF(Tb.UL, "R"), 0.036619, 2e-6) && near(dF(Tb.UL, "C"), -0.004071, 2e-6) &&
+        dF(Tb.UW, "R") === S.arms.UW.byFamily.R.overUH.meanD && dF(Tb.UL, "C") === S.arms.UL.byFamily.C.overUH.meanD &&
+        !LT.familiesQualify([dF(Tb.UW, "R"), dF(Tb.UW, "C")]) && LT.familiesQualify([dF(Tb.UL, "R"), dF(Tb.UL, "C")]) && S.arms.UW.ships === false && S.arms.UL.ships === true &&
+        at(Tb.UL, "R").filter((v, i) => v < at(Tb.UH, "R")[i]).length === 23 && at(Tb.UW, "C").filter((v, i) => v < at(Tb.UH, "C")[i]).length === 6);
+    ok("  the table: R Bt 0.0007647, U_TH 0.0007459, U_TB 0.0007472, U_TN 0.0007249; C Bt 0.0025729, U_TH 0.0023603, U_TB 0.0024083, U_TN 0.0023624",
+        near(mean(at(Tb.bt, "R")), 0.0007647, 5e-8) && near(mean(at(Tb.UH, "R")), 0.0007459, 5e-8) && near(mean(at(Tb.UW, "R")), 0.0007472, 5e-8) && near(mean(at(Tb.UL, "R")), 0.0007249, 5e-8) &&
+        near(mean(at(Tb.bt, "C")), 0.0025729, 5e-8) && near(mean(at(Tb.UH, "C")), 0.0023603, 5e-8) && near(mean(at(Tb.UW, "C")), 0.0024083, 5e-8) && near(mean(at(Tb.UL, "C")), 0.0023624, 5e-8));
+    const tb = rd("render/upscale-net-r95b.json"), tn = rd("render/upscale-net-r95n.json");
+    ok("!! the nets the test read: U_TB candidate 1 (half, family loss, w_R 1.632 and w_C 0.368, with C2) and U_TN candidate 1 (half, crop loss, no C2), both at a50a0c96; the test at d770dbd2, U_TH r72's candidate 1",
+        tb.candidate === 1 && tb.config.variant === "half" && tb.config.loss === "family" && near(tb.config.familyWeights.w.R, 1.63205, 1e-5) && near(tb.config.familyWeights.w.C, 0.36795, 1e-5) &&
+        tb.runs.every((r) => r.losses.length === 1500) && tb.c2 !== null && tb.commit === "a50a0c96" && tb.round === 95 &&
+        tn.candidate === 1 && tn.config.variant === "half" && tn.config.loss === "crop" && tn.c2 === null && tn.commit === "a50a0c96" && tn.runs.every((r) => r.losses.length === 1500) &&
+        out.trained.map((t) => `${t.arm}:${t.candidate}:${t.commit}`).join() === "U_TB:1:a50a0c96,U_TN:1:a50a0c96" && out.trained[1].valMean === tn.runs.find((r) => r.seed === 1).valMean &&
+        out.commit === "d770dbd2" && out.baseline.candidate === 1 && out.baseline.commit === "670c28bd" && out.cache.hits === 25 && out.cache.misses === 23);
+    const pre = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), s212 = pre.slice(pre.indexOf("## 212. "), pre.indexOf("## 213. "));
+    ok("  section 212 reads it so: H95b holds, U_TN qualifies (One qualifies), P1 held, P3-P5 missed with P4 the other way, U_TQ on the same loss next for the Intel",
+        pre.indexOf("## 212. ") > 0 && pre.indexOf("## 212. ") < pre.indexOf("## 213. ") && /H95b HOLDS/.test(s212) && /"One qualifies\."/.test(s212) &&
+        /\*\*P1\*\* \(C1 and C3 hold\): held\./.test(s212) && /\*\*P4\*\* [^\n]*: \*\*missed, the other way\.\*\*/.test(s212) && /\*\*P5\*\* [^\n]*: missed\./.test(s212) &&
+        /\*\*The same loss for U_TQ becomes the\s+Intel class's next round\*\*/.test(s212));
+    // SABOTAGED (in the committed files and section 212, each restored byte-identical): V1 H2's p typed 0.0034, V3 U_TN's file's commit typed
+    //   a50a0c97, V4 the cache's hits typed 24, V5 section 212 calling P4 held, V6 section 212 reading "Both fail" -> 1 red each; V2 one U_TN
+    //   grade nudged 1 % -> 3 red.
+}
+
 console.log("\n6f. ROUND 93 (section 205): Bt_L AGAINST Bt WITH THE LIGHTS MOVING -- A TEST ONLY");
 {
     // SABOTAGED, each restored byte-identical (against this gate, denoiseTemporalUpscale-selfcheck, denoiseScenes-selfcheck and studyJobs-selfcheck): L9 Bt_L's light Bt's, L10 H2 the
