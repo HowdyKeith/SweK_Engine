@@ -6626,3 +6626,62 @@ The top 200 by rate under sugar at 200 Hz ran from 228.8 down to 31.7 Hz and inc
 - **Against Shiu's fig 1F:** not compared cell by cell. Matching the cells his figure names to these ids needs the same annotations, so this round only says the effect is concentrated in few neurons.
 
 Predictions (5 of 5): valid (90%), at least one 50% cutter (75%), SPARSE (55%), no sugar GRN among the 50% cutters (85%), at least one 20% raise (40%) -- all hit.
+
+## Round H151, REGISTERED 2026-12-17 -- H149's silencing cuts hold on 30 trials
+
+### 1. Why
+H149's one 50% cutter (720575940607272649, -54%) cleared the bar on 5 trials, and the next was -42%. Thirty trials say whether "one neuron carries half of sugar's drive" is real or the edge of the noise.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, 30 one-second trials (seeds 0-29) per arm, each from rest. Arms: a control (nothing silenced), and each of these 14 neurons silenced alone (its outgoing synapses carry nothing), fixed now from H149's screen -- its 12 lowest MN9 readings and its 2 raisers of 20% or more:
+720575940607272649, 720575940623211725, 720575940632047890, 720575940620874757, 720575940627099338, 720575940639198653, 720575940626835146, 720575940632425919, 720575940630579574, 720575940632252743, 720575940627847752, 720575940624023188; raisers 720575940640589171, 720575940612906518. MN9 is Shiu's id 720575940660219265.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and all 14 neurons found.
+2. Trials 0-4 of the control and of every arm equal H149's control and screen trials for that neuron exactly, both MN9.
+3. The control drives Shiu's MN9 at 10 Hz or more.
+4. Every voltage finite.
+
+### 4. Verdict
+Cut = 1 - arm / control, on the 30-trial means.
+- **HOLDS** if 720575940607272649 cuts MN9 by 50% or more; otherwise **DOES NOT HOLD** with its cut.
+Also reported: how many of the 14 cut by 50% or more and by 20% or more, whether both raisers still raise MN9 by 20% or more, and each neuron's 30-trial cut beside its 5-trial cut.
+
+### 5. Predictions
+- Valid (90%).
+- HOLDS (55%).
+- Exactly one of the 14 cuts by 50% or more (50%).
+- Both raisers still raise MN9 by 20% or more (80%).
+- Every neuron's 30-trial cut is within 10 points of its 5-trial cut (75%).
+
+## Round H152, REGISTERED 2026-12-17 -- H150's high-water dip comes from inhibition that strong water recruits
+
+### 1. Why
+In H150, at sugar 150 Hz, Shiu's MN9 fell from 124.3 Hz at water 180 to 115.3 Hz at water 260. If strong water switches on inhibitory neurons that brake the sugar path, silencing just those neurons should remove the dip; silencing as many other inhibitory neurons should not.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 150 Hz, 10 one-second trials (seeds 0-9) per arm, each from rest.
+1. **Base:** water at 180 and at 260 Hz, nothing silenced; per-neuron rates summed over the trials.
+2. **Recruited set R:** inhibitory neurons (every outgoing synapse count negative in the connectome's signed column) whose rate at water 260 is at least 5 Hz above, and at least 1.5 times, their rate at water 180. If more than 200 qualify, the 200 with the largest rise (ties: lower index).
+3. **Control set C:** the same number of inhibitory neurons whose rate changes by less than 1 Hz between the two, the most active at water 180 first (ties: lower index), none in R.
+4. **Arms:** water 180 and 260 with R silenced; water 180 and 260 with C silenced.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. The two base arms equal H150's sugar 150 / water 180 and sugar 150 / water 260 trials exactly, per trial and both MN9.
+3. R has at least one neuron, and C as many as R.
+4. Every voltage finite.
+
+### 4. Verdict
+Dip = MN9 at water 180 - MN9 at water 260, on Shiu's MN9, 10-trial means.
+- **RECRUITED INHIBITION** if with R silenced the dip is 2 Hz or less, and with C silenced it is more than 2 Hz.
+- **INHIBITION, NOT SPECIFIC** if both silencings bring the dip to 2 Hz or less.
+- **NOT EXPLAINED** if silencing R leaves a dip of more than 2 Hz.
+Also reported: the size of R, the base dip, each arm's MN9, and R's ten largest risers by id.
+
+### 5. Predictions
+- Valid (85%).
+- R has at least one neuron (90%).
+- Silencing R brings the dip to 2 Hz or less (50%).
+- Silencing C leaves a dip of more than 2 Hz (70%).
+- RECRUITED INHIBITION (35%).
