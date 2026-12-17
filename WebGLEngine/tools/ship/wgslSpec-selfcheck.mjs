@@ -168,7 +168,8 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
         // 2026-12-17: H136, H138 and H139 bind the same resident step (H136 and H138 found UNNAMED by this row after their builds), 8
         // storage buffers per stage, no workgroup limit
         "tools/ship/headToHead136-selfcheck.mjs", "tools/ship/headToHead136Cmd.mjs", "tools/ship/headToHead138-selfcheck.mjs", "tools/ship/headToHead138Cmd.mjs",
-        "tools/ship/headToHead139-selfcheck.mjs", "tools/ship/headToHead139Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+        "tools/ship/headToHead139-selfcheck.mjs", "tools/ship/headToHead139Cmd.mjs",
+        "tools/ship/headToHead140-selfcheck.mjs", "tools/ship/headToHead140Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {

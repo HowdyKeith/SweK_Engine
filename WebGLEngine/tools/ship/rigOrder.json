@@ -151,6 +151,16 @@
    "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter"
   },
   {
+   "round": "140",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: where the resident step lost its speed since H125 (gradient, scene, the lab's wrapper, the harness), timed on real hardware",
+   "note": "H140: arms A-G (H125's sheet; TWIST 20, HANG 10: resident direct, nedo and exact gradient; the lab's resident; lab per-iteration fused and wide) + H125's harness; NOT RUN on software"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
