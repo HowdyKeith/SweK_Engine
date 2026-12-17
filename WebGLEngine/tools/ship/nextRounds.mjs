@@ -64,7 +64,7 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN -- runs on the CPU in this sandbox once the FlyWire files are fetched (about 104 MB).",
         what: "More of Shiu et al. 2024's model predictions on the real graph, each a registered round like H146: Ir94e GRNs (flysim's neu_ir94e, 18 ids), the antennal grooming circuit (neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16; aDN1/aDN2/aBN1 ids), and flysim's three_inhibitory set.",
         how: "flysim's data/shiu_named_sets.json (MIT; already used for H146's water and bitter lists in brain/flywireData.mjs). Check each prediction against the paper's own figure before registering its bar.",
-        why: "Each reproduced prediction is evidence the port is Shiu's model; each miss is a finding. Done so far: H146 (bitter/water), H147 (water sweep, fig 4a), H149 (silencing screen, fig 1F: SPARSE), H150 (sugar x water grid, fig 4e: summates, not monotone at high water).",
+        why: "Each reproduced prediction is evidence the port is Shiu's model; each miss is a finding. Done so far: H146 (bitter/water), H147 (water sweep, fig 4a), H149 (silencing screen, fig 1F: SPARSE), H150 (sugar x water grid, fig 4e: summates, not monotone at high water), H151 (H149's strongest cutter is 48% on 30 trials, not 50%), H152 (the high-water dip is inhibition strong water recruits: 19 neurons).",
     },
     {
         id: "nedo-fold-self-contact",

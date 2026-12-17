@@ -6686,3 +6686,45 @@ Also reported: the size of R, the base dip, each arm's MN9, and R's ten largest 
 - Silencing R brings the dip to 2 Hz or less (50%).
 - Silencing C leaves a dip of more than 2 Hz (70%).
 - RECRUITED INHIBITION (35%).
+
+## Round H152, RESULT (run 2026-12-17 on this box's CPU) -- RECRUITED INHIBITION
+
+All four validity checks passed: pins, 20 sugar and 18 water GRNs and both MN9 found; the base arms equal H150's sugar 150 / water 180 and 260 trials exactly; R has 19 neurons (all 19 that qualified) and C 19; every voltage finite. C was chosen by the rule amended before the full run.
+
+Shiu's MN9 at sugar 150 Hz (10 trials each):
+
+| Arm | Water 180 | Water 260 | Dip |
+|---|---|---|---|
+| Nothing silenced | 124.3 | 115.3 | 9.0 |
+| R silenced (19 recruited inhibitory) | 136.1 | 139.7 | **-3.6** (rises) |
+| C silenced (19 steady inhibitory) | 130.9 | 122.1 | 8.8 |
+
+- **The dip comes from inhibition that strong water switches on.** Silencing the 19 inhibitory neurons whose rate jumps between water 180 and 260 removes the dip, and MN9 then rises with water again. Silencing 19 equally many inhibitory neurons whose rate does not change leaves the dip almost untouched.
+- **R brakes MN9 at water 180 too** (silencing it lifts MN9 from 124.3 to 136.1 Hz there), so these neurons are already partly on at water 180; strong water drives them harder.
+- **The largest risers** (rate at water 180 -> 260, Hz): 720575940621771041 44->77, 720575940632030008 3->26, 720575940633170969 11->33, 720575940622541005 27->46, 720575940620441024 21->37. Their cell types are not looked up here (backlog: fly-mn9-annotations).
+- **Not tested:** which of the 19 matter, and whether they act on MN9 directly or on the sugar path upstream.
+- **Not blind:** a one-seed smoke before the full run showed the same pattern (dips 10, 8 and 21 Hz); the C rule was amended after it and no bar moved.
+
+Predictions (5 of 5): valid (85%), R non-empty (90%), silencing R removes the dip (50%), silencing C leaves it (70%), RECRUITED INHIBITION (35%) -- all hit.
+
+## Round H151, RESULT (run 2026-12-17 on this box's CPU) -- DOES NOT HOLD: H149's strongest cutter cuts MN9 by 48% on 30 trials
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and all 14 neurons found; trials 0-4 of the control and every arm equal H149's exactly; the control drives Shiu's MN9 at 71.3 Hz over 30 trials (75.6 on H149's 5); every voltage finite.
+
+| Neuron | 30 trials: MN9 (Hz), cut | H149's 5 trials: cut |
+|---|---|---|
+| 720575940607272649 | 36.8, **48.4%** | 53.7% |
+| 720575940623211725 | 43.2, 39.5% | 42.1% |
+| 720575940632047890 | 49.3, 30.8% | 36.8% |
+| 720575940630579574 | 55.0, 22.9% | 22.5% |
+| 720575940627099338 | 57.1, 20.0% | 26.7% |
+| the other 7 cutters | 57.7-62.4, 12.5-19.1% | 19.8-27.2% |
+| raiser 720575940640589171 | 135.2, **-89.5%** | -78.0% |
+| raiser 720575940612906518 | 90.8, -27.3% | -20.9% |
+
+- **H149's one 50% cutter falls just short at 30 trials (48.4%).** It is still by far the strongest single cutter and still cuts MN9 by about half; it is the 50% line that it no longer clears. So H149's SPARSE stands on its own 5 trials but is not confirmed: on 30 trials none of these 14 cuts by half.
+- **Most cuts shrink with more trials:** 11 of the 12 cutters read weaker than on 5 trials, by up to 10 points. That is what picking the 12 lowest of 200 noisy readings should give (the lowest are partly low by chance); the order of the top three holds.
+- **The raisers hold and grow:** the strongest raises MN9 by 89.5% (moved 11.5 points from H149, the one neuron outside the 10-point band).
+- **Counts on 30 trials:** 0 cut by 50% or more, 4 by 20% or more, both raisers still raise by 20% or more.
+
+Predictions (2 of 5): valid (90%) hit; HOLDS (55%) missed; exactly one 50% cutter (50%) missed (none); both raisers still raise (80%) hit; every neuron within 10 points (75%) missed (the strongest raiser moved 11.5).
