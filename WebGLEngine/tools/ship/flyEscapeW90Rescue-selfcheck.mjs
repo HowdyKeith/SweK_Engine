@@ -39,7 +39,7 @@ function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instea
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8");
 const OWN = 900, TINY = Object.freeze({ ...C.RECIPE, iters: 2, pop: 4, trainEps: 2, battery: 24 }), LIVES = Object.freeze([123457, 123459, 123461, 123463]);
 // 2026-12-16 (v4949 ship): round 30 (flyEscapeTwoOrLong.mjs) trains THIS round's W90 draws 1701-1892 again ON PURPOSE (its gate's row
-// "LONG's draws are round 29's W90 draws ... on purpose"), so it is a LATER round reusing these draws, not an earlier one this row guards
+// "LONG's draws are round 29's W90 draws ... on purpose"), so it is a round after this one reusing these draws, not an earlier one this row guards
 // against. Left in, it turned this gate red on its own branch the moment round 30 landed. Excluded by name; every other library still counts.
 // Sabotaged in a scratch worktree: X1 the set emptied -> red by name on "NONE OF THE DRAWS" (the original red); X2 a non-overlapping library
 // (flyEscapeSides.mjs) added to the set -> 0 red, correct: dropping a library that shares no draw changes nothing this row reads.
