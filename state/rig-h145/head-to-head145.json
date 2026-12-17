@@ -1,5 +1,0 @@
-{
- "round": "H145",
- "notRun": "the browser: playwright is not installed here -- tried: playwright, playwright-core, C:\\Users\\howdy\\AppData\\Local\\Temp\\swek-peerjob-rig-h145\\WebGLEngine\\tools\\render-qa\\node_modules\\playwright, C:\\Users\\howdy\\AppData\\Local\\Temp\\swek-peerjob-rig-h145\\WebGLEngine\\node_modules\\playwright, C:\\Users\\howdy\\AppData\\Local\\Temp\\swek-peerjob-rig-h145\\node_modules\\playwright, C:\\Users\\howdy\\AppData\\Roaming\\npm\\node_modules\\playwright, /opt/node22/lib/node_modules/playwright/index.js, /home/claude/.npm-global/lib/node_modules/playwright/index.js, /usr/local/lib/node_modules/playwright/index.js (a headless shell at C:\\Users\\howdy\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1259\\chrome-headless-shell-win64\\chrome-headless-shell.exe IS present) -- to fix: cd C:\\Users\\howdy\\AppData\\Local\\Temp\\swek-peerjob-rig-h145\\WebGLEngine\\tools\\render-qa && npm install --ignore-scripts",
- "smoke": false
-}
