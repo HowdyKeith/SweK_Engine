@@ -12,5 +12,6 @@
  "shipVersion": "v4950",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4950 ship: verify + afterverdict on a fresh clone of the pushed head d46faf494 (main == branch). Sandbox verdict 8 read SHIP; step 4b fixes were re-run alone"
+ "note": "v4950 ship: verify + afterverdict on a fresh clone of the pushed head d46faf494 (main == branch). Sandbox verdict 8 read SHIP; step 4b fixes were re-run alone",
+ "sig": "2221748055174bb6e02712945ce00ddcf67d475be9e31377ce2efb7e588e14d8"
 }
