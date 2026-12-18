@@ -7295,3 +7295,38 @@ connectome as in H142; neither in the tree.
 - K not empty (70%).
 - K CARRIES (35%).
 - No arm is a runaway (75%).
+
+## Round H162, RESULT (run 2026-12-18 on this box's CPU) -- SPREAD; K RUNAWAY. The "LB3b veto" is a whole-brain runaway
+
+All three checks passed: pins, 12 right LB3b, Base equal to Greener's H142 trials 0-9, Veto equal to H159's trial for trial, every
+voltage finite.
+
+| Arm (10 trials, 150 Hz) | Shiu's MN9 (right) | Whole-brain spikes per trial |
+|---|---|---|
+| Base: Shiu's 20 | 95.3 Hz | 15,821 |
+| Veto: + all 12 right LB3b | 13.3 Hz | **785,016** (50x Base) |
+| + one right LB3b, each of 11 | 95.5 to 101.1 Hz | 15,941 to 16,145 |
+| + right LB3b 720575940629884119 alone | 85.6 Hz | **129,886** (8.2x Base) |
+| Veto with K silenced (7 neurons) | 23.2 Hz | 785,687 |
+
+- **The veto arm is a runaway.** With all 12 right LB3b added, the brain fires 50 times Base's spikes, ten times past the registered 5x
+  bar. Shiu's MN9 falls to 13.3 Hz in that state, not because a specific inhibitory path is switched on. This is the arm H159, H160 and
+  H161 all called "the veto". Their MN9 numbers stand (this round reproduced them exactly), but my reading of them as a selective LB3b
+  veto of the sugar pathway was wrong: what the right LB3b do, together, is tip the whole model into runaway firing, and MN9 goes quiet
+  in it. H160 had already found 2,465 inhibitory neurons rising, and H161 found the all-of-C arm runaway; I should have counted spikes in
+  the veto arm then.
+- **SPREAD, and no single LB3b vetoes.** Eleven of the twelve, added alone, leave Shiu's MN9 at 95.5 to 101.1 Hz with whole-brain
+  activity unchanged. One (720575940629884119, typed LB3b, acetylcholine) alone raises whole-brain spikes 8.2 times and cuts MN9 10%; it
+  is refused from the ranking as a runaway, as registered. The runaway therefore takes several of the right LB3b together, with this one
+  closest to tipping it alone.
+- **K RUNAWAY.** Seven inhibitory neurons that synapse onto Shiu's MN9 rise under the veto (GABA: CB0503, CB0289, CB0487, CB0022;
+  glutamate: DNge123, CB2177, DNge069, by the annotations' predicted transmitter). Silencing them lifts MN9 only to 23.2 Hz and the arm is
+  still a runaway (785,687 spikes), so it is refused as registered.
+- **Consequences for earlier rounds.** H158's right-only and both arms included the right LB3b and are very likely runaways too (not
+  counted); H159's type screen found LB3b alone "suppressing", which is this runaway. Arms without the right LB3b (H159's M arms, H161's
+  side test with M + left LB3b) are not affected by this finding, though their spikes were not counted either.
+
+Gate: `tools/ship/headToHead162-selfcheck.mjs`, 9 rows on a hand graph and made-up readings; 12 sabotages, all red by name.
+
+Predictions: valid (90%) hit; CONCENTRATED (30%) missed; K not empty (70%) hit, 7; K CARRIES (35%) missed, K RUNAWAY; no arm a runaway
+(75%) missed, three were. 2 of 5.

@@ -97,10 +97,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-right-lb3b-path",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H162 (brain/HEAD_TO_HEAD.md): SPREAD; K RUNAWAY. The H159-H161 'veto' arm is a whole-brain runaway (785k spikes per trial, 50x sugar alone); no single right LB3b cuts MN9, one (720575940629884119) alone raises whole-brain spikes 8.2x. Follow-up fly-runaway-onset.",
         what: "H161: the 12 right LB3b veto MN9 whichever side the sugar is on (-86% to -90%); a wide silencing screen (H160) recruits runaway firing and cannot name the path. Which of the 12 do it, and through what?",
         how: "Add each right LB3b singly to Shiu's 20 (12 arms) and rank by MN9 cut; for the top ones, list their downstream inhibitory partners within 2 hops of MN9 (signed path weight) and silence those few (not hundreds) under the veto; record whole-brain spike counts in every arm so a runaway is reported, and register a bar that refuses any arm above, e.g., 5x the base arm's spikes.",
         why: "Names the veto's path with small, interpretable manipulations, avoiding the runaway that made H160-H161's brake arms uninformative.",
+    },
+    {
+        id: "fly-runaway-onset",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H162: adding the 12 right LB3b to Shiu's sugar 20 tips the whole model into runaway firing (50x spikes), which is what H159-H161 read as an LB3b veto. How many right LB3b (and which) does the runaway take, does it happen without the sugar 20, and does it happen in Shiu's own code with the same inputs (a model property or a port artefact)? Also re-count spikes in earlier arms that included the right LB3b (H158 right-only and both).",
+        how: "Registered arms with whole-brain spike counts: right LB3b added cumulatively in a fixed order (by H162's single-arm spike count, highest first) until the runaway bar (5x Base) is crossed; the 12 right LB3b alone without sugar; the same 12 + sugar at 75 Hz. Port check: run flysim/Shiu's reference on the veto input if available offline, else compare our step against brain/lifShiuWgsl's CPU reference on a 1,000-step slice of the veto arm.",
+        why: "Every future fly round needs a runaway guard; this says whether the runaway is the model's own behaviour under strong bilateral drive or something our port adds.",
     },
     {
         id: "fly-shiu-more-predictions",
