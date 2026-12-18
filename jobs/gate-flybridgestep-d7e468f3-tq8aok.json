@@ -11,5 +11,6 @@
  "commit": "d7e468f32b21a09787d6abfd7ae14837ee95f755",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Round 50: flyBridgeStep gate on the rig; section 13b runs the registered bridge measurement (node and page) for B16; reads win32 page ratio and the gate clock"
+ "note": "Round 50: flyBridgeStep gate on the rig; section 13b runs the registered bridge measurement (node and page) for B16; reads win32 page ratio and the gate clock",
+ "sig": "fd2aa4a82a160e8b42e7efca1ae474a748e6ec9a6c9ffac265bef374f432989c"
 }
