@@ -6928,3 +6928,32 @@ Every one of these, and both MN9, is marked Completed in the connectome and carr
 - **So the two MN9's different rates under sugar are not a missing input on one side,** and not a tracing gap on these neurons. Where the difference does come from (for example, how strongly sugar drives each side's CB0493 and DNge062, or the larger share of the common inhibitor H144 found on the left) is not tested here.
 
 Predictions (4 of 5): valid (95%), exactly one partner (80%), MIRRORED (35%), DNge062 has exactly one partner (70%) -- hit; ONE-SIDED (35%) -- missed, as it had to be if MIRRORED hit.
+
+## Round H157, REGISTERED 2026-12-18 -- why the two MN9 fire at different rates under sugar
+
+### 1. Why
+Under sugar at 150 Hz Shiu's MN9 (right) fires at 95.3 Hz and the other (left) at 60.2 Hz (H142, H144), yet H156 found their main inputs mirrored. The difference must then come from how active each MN9's inputs are, not from which inputs exist. This round measures each MN9's net synaptic drive and which cell types make up the difference, and looks at the sugar GRNs by side.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, H153's pinned annotations table.
+1. **Base:** the 20 sugar GRNs at 150 Hz, 10 one-second trials (seeds 0-9) from rest; per-neuron rates.
+2. **Drive:** for each MN9, D = the sum over its presynaptic partners of (partner's base rate x signed synapse count onto that MN9). The difference D(right) - D(left) is split by the partners' cell type (an untyped partner counts as its own id).
+3. **Sides:** the 20 sugar GRNs counted by annotated side; the side of Shiu's 21st sugar id (absent from v783) if the table has it.
+4. **Side-only arms** (reported, not graded): only the left-side sugar GRNs at 150 Hz, then only the right-side ones; 10 trials each; both MN9.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The base arm's trials equal Greener's H142 trials 0-9 exactly, both MN9.
+3. Every sugar GRN and both MN9 are in the annotations table.
+4. Every voltage finite.
+
+### 4. Verdict
+- **IN THE DRIVE** if D(right) is at least 1.2 times D(left) (the right MN9 receives at least 20% more net drive), matching its higher rate; otherwise **NOT IN THE DRIVE** with the ratio named.
+Also reported: the five cell types contributing most to D(right) - D(left) with their shares, the GRN side counts and the 21st's side, and the side-only arms.
+
+### 5. Predictions
+- Valid (90%).
+- IN THE DRIVE (70%).
+- The largest contributing type is CB0553 (40%).
+- The 20 sugar GRNs are not 10 and 10 by side (60%).
+- The left-side GRNs alone drive Shiu's (right) MN9 harder than the left MN9 (50%).
