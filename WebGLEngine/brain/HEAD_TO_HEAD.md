@@ -7330,3 +7330,43 @@ Gate: `tools/ship/headToHead162-selfcheck.mjs`, 9 rows on a hand graph and made-
 
 Predictions: valid (90%) hit; CONCENTRATED (30%) missed; K not empty (70%) hit, 7; K CARRIES (35%) missed, K RUNAWAY; no arm a runaway
 (75%) missed, three were. 2 of 5.
+
+## Round H163, REGISTERED 2026-12-18 -- when the runaway starts, whether it needs the sugar, and whether our stepper makes it
+
+### 1. Why
+H162: Shiu's 20 sugar GRNs plus the 12 right LB3b fire 785,016 spikes per trial against 15,821 for the sugar alone; this runaway is what
+H159-H161 read as a veto. This round finds how many right LB3b it takes, whether it happens without the sugar, at 75 Hz, and in H158's
+right-side arms, and compares our fast stepper (stepCpuActive, which skips neurons near rest) with the plain reference port (stepCpu) on
+the runaway itself. Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026,
+Tastekin et al. 2026); connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, seeds 0-9, 10,000 steps per trial, both MN9 and whole-brain spikes recorded; stepCpuActive unless said)
+- **Base:** Shiu's 20 at 150 Hz.
+- **Cumulative:** the right LB3b ordered by H162's single-arm whole-brain spikes, highest first (720575940629884119 first); Shiu's 20 +
+  the first k of them at 150 Hz, for k = 2 to 11 (k = 1 and k = 12 are H162's arms).
+- **Alone:** the 12 right LB3b at 150 Hz, no sugar.
+- **At 75 Hz:** Shiu's 20 + the 12 right LB3b, all at 75 Hz.
+- **H158 recount:** H158's 44 right-side neurons alone, and with Shiu's 20, at 150 Hz.
+- **Steppers:** the H162 veto input (Shiu's 20 + 12 right LB3b at 150 Hz), seed 0, 1,000 steps, with stepCpu and with stepCpuActive;
+  every neuron's spike count compared.
+- **Runaway:** whole-brain spikes per trial above 5 times Base's.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and 12 right LB3b found; H158's 44 found.
+2. Base equals Greener's H142 trials 0-9 exactly and its spikes equal H162's Base (15,821.0 per trial).
+3. Every voltage finite.
+
+### 4. Verdicts (each reported)
+- **ONSET k:** the smallest k (1 to 12, using H162's arms for 1 and 12) whose arm is a runaway.
+- **RUNAWAY ALONE** if the 12 right LB3b without sugar are a runaway; **RUNAWAY AT 75** if the 75 Hz arm is.
+- **H158 RUNAWAY** if either of H158's recounted arms is a runaway.
+- **STEPPERS AGREE** if the two steppers give identical spike counts for every neuron on the 1,000-step slice; otherwise **STEPPERS DIFFER**
+  with the number of neurons that differ. This compares our two ports with each other only, not with Shiu's Brian2 code.
+
+### 5. Predictions
+- Valid (90%).
+- ONSET k at most 4 (55%).
+- RUNAWAY ALONE (50%).
+- RUNAWAY AT 75 (35%).
+- H158 RUNAWAY (85%).
+- STEPPERS AGREE (70%).
