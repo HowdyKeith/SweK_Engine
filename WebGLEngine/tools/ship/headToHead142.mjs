@@ -2,7 +2,7 @@
 // connectome, as in Shiu et al. 2024? The run (readOn), the checks, the verdict and the report; the command is
 // headToHead142Cmd.mjs (it fetches the data onto the rig, outside the tree), the gate headToHead142-selfcheck.mjs.
 "use strict";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import { SUGAR_GRN_630, MN9, V783_NEURONS, lookup } from "../../brain/flywireData.mjs";
 
 export const RATE = 150, TRIALS = 30, STEPS = 10000, AGREE_STEPS = 1000, REPRODUCED_HZ = 20, SUGAR_FOUND = 20, CAP = 1 << 20;

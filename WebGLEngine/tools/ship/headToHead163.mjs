@@ -3,7 +3,7 @@
 // reference port on it. Annotations are H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al.
 // 2026, Tastekin et al. 2026). The command is headToHead163Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";

@@ -31,7 +31,7 @@ export async function drivePage({ chromium, launchArgs, engRoot, csvPath, pqPath
         const p = await b.newPage();
         p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));
         p.on("response", (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push(`HTTP ${r.status()} ${r.url()}`); });
-        await p.goto(`http://127.0.0.1:${srv.address().port}/fly-brain.html`, { waitUntil: "load" });
+        await p.goto(`http://127.0.0.1:${srv.address().port}/fly-brain.html?rule=port`, { waitUntil: "load" });   // H168: the rule this round was run on
         await p.setInputFiles("#csvFile", csvPath); await p.setInputFiles("#pqFile", pqPath);
         const st = () => p.evaluate(() => window.__flyBrain.state());
         const t0 = Date.now(); await p.click("#useFiles");

@@ -2,7 +2,7 @@
 // water recruits. Sugar 150 Hz; water 180 vs 260; silence the inhibitory neurons strong water switches on (R) or an equal control set (C).
 // The command is headToHead152Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 

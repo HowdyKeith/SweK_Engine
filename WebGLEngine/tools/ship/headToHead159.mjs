@@ -2,7 +2,7 @@
 // to Shiu's 20 by mirrored output wiring, and a by-type screen for which of H158's right-side groups shuts MN9 down. Annotations are
 // H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026).
 // The command is headToHead159Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";

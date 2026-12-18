@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead165.mjs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0;

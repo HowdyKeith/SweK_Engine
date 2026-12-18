@@ -19,6 +19,9 @@
 //   * Poisson draws come from a counter hash of (seed, step, neuron), the same u32 arithmetic in WGSL and in JavaScript.
 // And one makes it fast: a spike reaches its targets exactly L = 18 steps later, so a thread can run up to L steps in one
 // dispatch with no barrier between neurons, provided the ring has M >= K + L slots (proved in the gate's header).
+// DEFAULT RULE (H168, 2026-12-18): Brian2's -- Shiu's code drops every write to v and g while a neuron is refractory (H165), so input
+// arriving then is lost. `rules: "port"` gives flysim's rule (input kept); brain/lifShiuPort.mjs is this library with that as the
+// default, and every fly round recorded before H168 imports it so it reruns as recorded.
 "use strict";
 
 export const LIF_PARAMS = Object.freeze({ dt_ms: 0.1, v_0: -52.0, v_rst: -52.0, v_th: -45.0, t_mbr: 20.0, tau: 5.0, t_rfc: 2.2, t_dly: 1.8, w_syn: 0.275, f_poi: 250.0 });
@@ -77,7 +80,7 @@ const f = Math.fround;
 export function makeState(n, M, p = LIF_PARAMS) {
     return { t: 0, v: new Float32Array(n).fill(p.v_0), g: new Float32Array(n), refr: new Uint32Array(n), ring: new Int32Array(M * n), counts: new Uint32Array(n), spikes: [], M };
 }
-export function stepCpu(net, inp, st, steps, { seed = 0, p = LIF_PARAMS, rules = "port" } = {}) {
+export function stepCpu(net, inp, st, steps, { seed = 0, p = LIF_PARAMS, rules = "brian2" } = {}) {
     if (rules === "brian2") return stepCpuBrian2(net, inp, st, steps, { seed, p });
     if (rules !== "port") throw new Error("lifShiu: rules must be \"port\" or \"brian2\"");
     const k = constantsOf(p), a = f(k.a), b = f(k.b), c = f(k.c), poiW = f(k.poiW), wSyn = f(p.w_syn), vTh = f(p.v_th), vRst = f(p.v_rst), L = k.L, M = st.M, n = net.n;
@@ -141,7 +144,7 @@ function stepCpuBrian2(net, inp, st, steps, { seed = 0, p = LIF_PARAMS } = {}) {
  *  are integrated; a neuron that is none of these is snapped to rest (|v - rest| < eps and |g| < eps, nothing in flight) and left.
  *  Same arithmetic as stepCpu for the neurons it integrates. st gains act (Uint8Array), pending (Int32Array, the last arrival step)
  *  and activeSum (neuron-steps integrated). H143. */
-export function stepCpuActive(net, inp, st, steps, { seed = 0, eps = 1e-6, p = LIF_PARAMS, rules = "port" } = {}) {
+export function stepCpuActive(net, inp, st, steps, { seed = 0, eps = 1e-6, p = LIF_PARAMS, rules = "brian2" } = {}) {
     if (rules === "brian2") return stepCpuActiveBrian2(net, inp, st, steps, { seed, eps, p });
     if (rules !== "port") throw new Error("lifShiu: rules must be \"port\" or \"brian2\"");
     const k = constantsOf(p), a = f(k.a), b = f(k.b), c = f(k.c), poiW = f(k.poiW), wSyn = f(p.w_syn), vTh = f(p.v_th), vRst = f(p.v_rst), L = k.L, M = st.M, n = net.n;
@@ -213,7 +216,7 @@ function stepCpuActiveBrian2(net, inp, st, steps, { seed = 0, eps = 1e-6, p = LI
 /** The CPU model with the GPU model's interface (makeLifGpu), on the active-set step: for a page with no WebGPU. run() is async
  *  only to match; it steps on the calling thread. setInputs mid-run wakes every neuron for one step so a newly driven or newly
  *  released one is integrated (each settles back to rest by the snap rule); the ring and the in-flight marks are kept. */
-export function makeLifCpu(net, { p = LIF_PARAMS, cap = 1 << 16, seed = 0, eps = 1e-6, M = null, rules = "port" } = {}) {
+export function makeLifCpu(net, { p = LIF_PARAMS, cap = 1 << 16, seed = 0, eps = 1e-6, M = null, rules = "brian2" } = {}) {
     const k = constantsOf(p), slots = M == null ? 2 * k.L : M, n = net.n;
     let st = makeState(n, slots, p), inp = null, sd = seed;
     function setInputs(x) { inp = x; if (st.act) st.act.fill(1); }
@@ -232,7 +235,7 @@ export function makeLifCpu(net, { p = LIF_PARAMS, cap = 1 << 16, seed = 0, eps =
 /** The kernel text. skipLoad: read the ring slot first and exchange it only when it holds something (an exact change: no other
  *  thread writes the slot being read in a dispatch, by the proof in the gate's header). eps: flysim's snap -- a neuron not
  *  refractory, not Poisson-driven, within eps mV of rest with |g| < eps is set exactly to rest (eps 0: never). H143. */
-export function lifWgsl({ skipLoad = false, eps = 0, rules = "port" } = {}) { if (rules !== "port" && rules !== "brian2") throw new Error("lifShiu: rules must be \"port\" or \"brian2\""); const B2 = rules === "brian2"; return /* wgsl */`
+export function lifWgsl({ skipLoad = false, eps = 0, rules = "brian2" } = {}) { if (rules !== "port" && rules !== "brian2") throw new Error("lifShiu: rules must be \"port\" or \"brian2\""); const B2 = rules === "brian2"; return /* wgsl */`
 struct U { t0: u32, steps: u32, n: u32, M: u32, L: u32, seed: u32, cap: u32, _p: u32, a: f32, b: f32, c: f32, poiW: f32, wSyn: f32, vTh: f32, vRst: f32, _q: f32 };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var<storage, read_write> V: array<f32>;
@@ -294,7 +297,7 @@ export const LIF_WGSL = lifWgsl();
 
 /** The GPU model. gpu: a GPUDevice; net from buildNet/randomNet. Returns { setInputs(inp), run(steps), read(), destroy() }.
  *  chunk: steps per dispatch (1..L); cap: how many (t, i) spikes are recorded per run() (the counts are always kept). */
-export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 16, seed = 0, skipLoad = false, eps = 0, rules = "port", BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
+export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 16, seed = 0, skipLoad = false, eps = 0, rules = "brian2", BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
     const k = constantsOf(p), K = chunk == null ? k.L : chunk, M = k.L + K, n = net.n;
     if (!(K >= 1 && K <= k.L)) throw new Error("lifShiu: chunk must be 1.." + k.L + " steps");
     const S = BufferUsage.STORAGE, CD = BufferUsage.COPY_DST, CS = BufferUsage.COPY_SRC;
@@ -309,7 +312,7 @@ export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 
     const syn = new Int32Array(2 * Math.max(1, net.E)); for (let e = 0; e < net.E; e++) { syn[2 * e] = net.col[e]; syn[2 * e + 1] = net.cnt[e]; }
     gpu.queue.writeBuffer(synB, 0, syn);
     gpu.queue.writeBuffer(vB, 0, new Float32Array(n).fill(p.v_0));
-    const module = gpu.createShaderModule({ code: skipLoad || eps > 0 || rules !== "port" ? lifWgsl({ skipLoad, eps, rules }) : LIF_WGSL });
+    const module = gpu.createShaderModule({ code: skipLoad || eps > 0 || rules !== "brian2" ? lifWgsl({ skipLoad, eps, rules }) : LIF_WGSL });
     const pipe = gpu.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "lifSteps" } });
     const bind = gpu.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [uB, vB, gB, rB, ringB, rowB, synB, inB, recB].map((b, i) => ({ binding: i, resource: { buffer: b } })) });
     let t = 0;

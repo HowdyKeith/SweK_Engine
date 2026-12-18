@@ -4,7 +4,7 @@
 // pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026); the connectome
 // and annotations are never committed. The command is headToHead167Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as H149 from "./headToHead149.mjs";
 import * as H150 from "./headToHead150.mjs";
 import * as H152 from "./headToHead152.mjs";

@@ -2,7 +2,7 @@
 // Sugar 100 Hz with the CB0553 pair silenced; silence MN9's active excitatory inputs one at a time and all together. The command is
 // headToHead155Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 import { PAIR } from "./headToHead154.mjs";

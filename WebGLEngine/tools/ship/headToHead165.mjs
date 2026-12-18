@@ -4,7 +4,7 @@
 // refractory (Brian2's conditional write for "(unless refractory)" variables). It lives here, not in brain/: the port is unchanged.
 // The command is headToHead165Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 

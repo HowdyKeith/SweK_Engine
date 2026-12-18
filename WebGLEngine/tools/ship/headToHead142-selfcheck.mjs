@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import * as F from "../../brain/flywireData.mjs";
 import * as W from "./flywireFetch.mjs";
 import * as H from "./headToHead142.mjs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
 
 let fails = 0;

@@ -4,7 +4,7 @@
 // whether the two agree spike for spike, with the time per step of each. Writes nothing.
 //   node tools/ship/takeLifScale.mjs [--neurons N] [--synapses E] [--steps S] [--driven F] [--allow-software]
 "use strict";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? Number(process.argv[i + 1]) : d; };

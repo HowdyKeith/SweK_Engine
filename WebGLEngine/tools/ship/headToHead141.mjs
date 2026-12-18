@@ -2,7 +2,7 @@
 // on a real card. The run (readOn), the checks, the verdict and the report; the command is headToHead141Cmd.mjs, the gate
 // headToHead141-selfcheck.mjs. A random graph the size of FlyWire v783; no connectome data.
 "use strict";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 export { adapterIsHardware } from "./headToHead103.mjs";
 
 export const SIZE = Object.freeze({ n: 138639, E: 15000000, seed: 1 });

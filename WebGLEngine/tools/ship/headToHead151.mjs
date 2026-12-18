@@ -2,7 +2,7 @@
 // 100 Hz; a control and each of 14 neurons from H149's screen silenced alone; Shiu's MN9. The command is headToHead151Cmd.mjs.
 // armOf() is shared with H152.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 
 export const STEPS = 10000, HZ = 100, SEEDS = Object.freeze(Array.from({ length: 30 }, (_, k) => k)), REF_TRIALS = 5;

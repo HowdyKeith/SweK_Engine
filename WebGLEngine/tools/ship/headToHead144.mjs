@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/headToHead144.mjs -- Round H144 (brain/HEAD_TO_HEAD.md): why the right MN9 fires faster than the left under sugar.
 // The run (readOn: three arms on the CPU active-set step), the checks, the verdict and the report. The command is headToHead144Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 
 export const RATE = 150, TRIALS = 10, STEPS = 10000, EXPLAINED_HZ = 71, SUGAR_FOUND = 20;

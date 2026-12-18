@@ -2,7 +2,7 @@
 // Net synaptic drive onto each MN9 (partner rate x signed synapses), split by cell type with H153's pinned annotations (cite Schlegel et
 // al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026); sugar GRNs by side. The command is
 // headToHead157Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";

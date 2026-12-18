@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/headToHead154.mjs -- Round H154 (brain/HEAD_TO_HEAD.md): silencing the CB0553 pair (FlyWire annotations,
 // H153) together under sugar at 100 Hz; Shiu's MN9. The command is headToHead154Cmd.mjs.
 import fs from "node:fs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 

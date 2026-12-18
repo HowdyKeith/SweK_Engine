@@ -21,7 +21,7 @@
 //   P4 active stepper kicks unconditionally -> GREEN at first: driven neurons have rfc 0, so r is at most 1 and the reset wipes the
 //   kick. Row 13c (a driven neuron with a 5-step refractory period) added -> 13c.  P5 kernel keeps arrivals while refractory -> 14.
 "use strict";
-import * as L from "./lifShiuWgsl.mjs";
+import * as L from "./lifShiuPort.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
 
 let fails = 0;

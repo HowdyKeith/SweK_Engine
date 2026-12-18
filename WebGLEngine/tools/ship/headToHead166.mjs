@@ -2,7 +2,7 @@
 // rules: "brian2") checked against H165's stepper, the active-set step and the WGSL kernel (Part A), and five fly rounds re-graded on it
 // with their own readOn and verdict rules (Part B: H151, H154, H155, H157, H163). Annotations are H153's pin (cite Schlegel et al. 2024,
 // Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026). The command is headToHead166Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import * as H165 from "./headToHead165.mjs";
 import * as H151 from "./headToHead151.mjs";

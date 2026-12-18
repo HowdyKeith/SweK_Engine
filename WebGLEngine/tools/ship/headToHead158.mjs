@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/headToHead158.mjs -- Round H158 (brain/HEAD_TO_HEAD.md): sugar on both sides. Shiu's 20 (left) sugar GRNs,
 // the right side's neurons of the same four types (H153's pinned annotations; cite Schlegel et al. 2024, Dorkenwald et al. 2024,
 // Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026), and both together. The command is headToHead158Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";

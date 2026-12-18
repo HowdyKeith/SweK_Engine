@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/headToHead147.mjs -- Round H147 (brain/HEAD_TO_HEAD.md): water on Shiu's own setup -- his rate sweep
 // (20-260 Hz, figures.ipynb fig 4a) graded on his single MN9 id 720575940660219265 (flysim's and F.MN9's "right"). The run, the
 // checks, the verdict and the report. The command is headToHead147Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 

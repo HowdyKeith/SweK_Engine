@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/headToHead150.mjs -- Round H150 (brain/HEAD_TO_HEAD.md): sugar and water together drive MN9 more than either
 // alone (Shiu et al. 2024, fig 4e). A 5 x 4 grid of sugar and water GRN rates, graded on Shiu's MN9. The command is headToHead150Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 

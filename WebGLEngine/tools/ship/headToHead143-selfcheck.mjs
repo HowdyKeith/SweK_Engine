@@ -10,7 +10,7 @@
 "use strict";
 import fs from "node:fs";
 import * as H from "./headToHead143.mjs";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import { SUGAR_GRN_630 } from "../../brain/flywireData.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
 

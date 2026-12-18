@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/headToHead149.mjs -- Round H149 (brain/HEAD_TO_HEAD.md): silencing one neuron at a time, few of sugar's top
 // 200 carry its drive to MN9 (Shiu et al. 2024, fig 1F). Rank under sugar at 200 Hz, then silence each of the top 200 under sugar at
 // 100 Hz and read Shiu's MN9. The command is headToHead149Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 

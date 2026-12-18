@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/headToHead146.mjs -- Round H146 (brain/HEAD_TO_HEAD.md): water drives MN9, bitter does not and suppresses
 // sugar's drive (Shiu et al. 2024). The run (readOn: four drive arms on the CPU active-set step), the checks, the verdict and the
 // report. The command is headToHead146Cmd.mjs.
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import * as F from "../../brain/flywireData.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 

@@ -3,7 +3,7 @@
 // (stepCpu) and S (flysim's active set, stepCpuActive). On the real connectome with H142's sugar stimulus. The command is
 // headToHead143Cmd.mjs, the gate headToHead143-selfcheck.mjs.
 "use strict";
-import * as L from "../../brain/lifShiuWgsl.mjs";
+import * as L from "../../brain/lifShiuPort.mjs";
 import { SUGAR_GRN_630, lookup } from "../../brain/flywireData.mjs";
 import { RATE, SUGAR_FOUND } from "./headToHead142.mjs";
 export { adapterIsHardware } from "./headToHead103.mjs";
