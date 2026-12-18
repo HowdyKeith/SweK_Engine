@@ -11,6 +11,10 @@
 // value and S12 is red 7b. S14 the port check run as stepCpu against itself -> GREEN at first (identical output); row 7c pins the source
 // and S14 is red 7c. S5 the 5% bar made strict (< for <=) stays GREEN and cannot be caught: an exact 5% edge is not representable for
 // these references in floating point (80.4 + 10% reads outside either way), so the edges are tested 0.01% in and out instead.
+// After the full run was seen to slow about 4x from its fourth trial (V8 de-optimising the general stepper), the default case got its own
+// float32 loop (row 6b holds it equal to the general one); sabotaged the same day in a scratch worktree: S15 it keeps refractory arrivals
+// -> red 4, 4c, 6b; S16 it kicks before integrating -> red 3, 6b; S17 its refractory one step longer -> red 4c, 6b; S18 the dispatch to it
+// removed -> GREEN at first (same spikes, only slower); row 6c now tells the two loops apart by their state and S18 is red 6c.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -57,6 +61,10 @@ ok("5 the test net is the registered one: 300 neurons, 6,000 synapses, 15 driven
 const small = { ...H.TESTNET, n: 120, synapses: 2400, steps: 1500 };
 const sCpu = H.runTest(L.stepCpu, {}, small), sPort = H.runTest(H.stepBrian2, { rules: "port" }, small), sB = H.runTest(H.stepBrian2, {}, small), s64 = H.runTest(H.stepBrian2, { f64: true }, small);
 ok("6 under the port's rules the stepper equals stepCpu spike for spike (a 120-neuron net, 1,500 steps); Brian2's rules differ", sCpu.length > 0 && H.differingSteps(sPort, sCpu, 1500).length === 0 && H.differingSteps(sB, sCpu, 1500).length > 0, `${sCpu.length} spikes; Brian2 rules ${sB.length}`);
+const sGen = H.runTest(H.stepBrian2, { generic: true }, small);
+ok("6b the float32 Brian2 loop equals the general stepper under Brian2's rules spike for spike", sB.length > 0 && H.differingSteps(sB, sGen, 1500).length === 0 && sB.length === sGen.length, `${sB.length} / ${sGen.length}`);
+const stF = L.makeState(2, 64), stG = L.makeState(2, 64); H.stepBrian2(L.buildNet(2, [], [], []), always(2, [0]), stF, 3, { seed: 1 }); H.stepBrian2(L.buildNet(2, [], [], []), always(2, [0]), stG, 3, { seed: 1, generic: true });
+ok("6c the default call (Brian2's rules, float32) runs the float32 loop (its state keeps last spikes as Int32Array) and generic: true runs the general one", stF.last instanceof Int32Array && stG.last instanceof Float64Array);
 const st64 = L.makeState(3, 64); H.stepBrian2(L.buildNet(3, [], [], []), always(3, [0]), st64, 3, { seed: 1, f64: true });
 ok("7 float64 on request: the state becomes Float64Array; the float32 and float64 runs are both non-empty", st64.v instanceof Float64Array && s64.length > 0 && sB.length > 0);
 const gDecay = (f64) => { const st = L.makeState(1, 64); st.g[0] = 10; H.stepBrian2(L.buildNet(1, [], [], []), always(1, []), st, 5, { seed: 1, f64 }); return st.g[0]; };

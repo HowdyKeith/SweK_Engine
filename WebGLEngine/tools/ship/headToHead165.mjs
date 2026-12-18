@@ -16,7 +16,8 @@ export const TESTNET = Object.freeze({ n: 300, synapses: 6000, seed: 7, maxCount
 
 /** One step rule over `steps` steps. rules: "brian2" (Brian2's order and refractory writes) or "port" (stepCpu's own rule, for check 3);
  *  order / drop switch Brian2's two rules separately (reported only). f64 computes in float64 like Brian2, else float32 like the port. */
-export function stepBrian2(net, inp, st, steps, { seed = 0, p = L.LIF_PARAMS, f64 = false, rules = "brian2", order = true, drop = true } = {}) {
+export function stepBrian2(net, inp, st, steps, { seed = 0, p = L.LIF_PARAMS, f64 = false, rules = "brian2", order = true, drop = true, generic = false } = {}) {
+    if (!generic && !f64 && rules === "brian2" && order && drop) return stepBrian2F32(net, inp, st, steps, { seed, p });
     const F32 = Math.fround, R = f64 ? (x) => x : F32, k = L.constantsOf(p), n = net.n, M = st.M, Ld = k.L;
     const a = R(k.a), b = R(k.b), c = R(k.c), poiW = R(k.poiW), wSyn = R(p.w_syn), vTh = R(p.v_th), vRst = R(p.v_rst);
     if (M < Ld + 1) throw new Error("h165: the ring needs at least L + 1 slots");
@@ -48,6 +49,40 @@ export function stepBrian2(net, inp, st, steps, { seed = 0, p = L.LIF_PARAMS, f6
                 v[i] = vRst; g[i] = 0; st.counts[i]++; st.spikes.push([t, i]);
                 if (inp.out[i]) for (let e = net.rowPtr[i]; e < net.rowPtr[i + 1]; e++) ring[wr + net.col[e]] += net.cnt[e];
             }
+        }
+    }
+    st.t += steps;
+    return st;
+}
+
+/** The default case (Brian2's rules, float32) as one monomorphic loop written like stepCpu: the general stepper above de-optimises in
+ *  V8 after a few full-brain trials (measured: about 4x slower from the fourth trial on). Same arithmetic; the gate holds them equal. */
+function stepBrian2F32(net, inp, st, steps, { seed = 0, p = L.LIF_PARAMS } = {}) {
+    const f = Math.fround, k = L.constantsOf(p), n = net.n, M = st.M, Ld = k.L;
+    const a = f(k.a), b = f(k.b), c = f(k.c), poiW = f(k.poiW), wSyn = f(p.w_syn), vTh = f(p.v_th), vRst = f(p.v_rst);
+    if (M < Ld + 1) throw new Error("h165: the ring needs at least L + 1 slots");
+    if (!st.last) { st.last = new Int32Array(n).fill(-1000000000); st.nr = new Uint8Array(n).fill(1); }
+    const V = st.v, G = st.g, last = st.last, nr = st.nr, ring = st.ring, rest = inp.rest, thr = inp.thr, rfc = inp.rfc, out = inp.out, counts = st.counts;
+    const rowPtr = net.rowPtr, col = net.col, cnt = net.cnt;
+    for (let s = 0; s < steps; s++) {
+        const t = st.t + s, rd = (t % M) * n, wr = ((t + Ld) % M) * n;
+        for (let i = 0; i < n; i++) {
+            let v = V[i], g = G[i], q = nr[i];
+            const gin = ring[rd + i];
+            if (gin !== 0) ring[rd + i] = 0;
+            if (q === 1) { const ri = rest[i]; v = f(f(ri + f(f(v - ri) * a)) + f(g * b)); g = f(g * c); }
+            q = (t - last[i]) >= rfc[i] ? 1 : 0;
+            let spike = false;
+            if (q === 1 && v > vTh) { spike = true; last[i] = t; q = 0; }
+            if (q === 1) {
+                if (thr[i] > 0 && L.hash3(seed, t, i) < thr[i]) v = f(v + poiW);
+                if (gin !== 0) g = f(g + f(gin * wSyn));
+            }
+            if (spike) {
+                v = vRst; g = 0; counts[i]++; st.spikes.push([t, i]);
+                if (out[i]) for (let e = rowPtr[i]; e < rowPtr[i + 1]; e++) ring[wr + col[e]] += cnt[e];
+            }
+            V[i] = v; G[i] = g; nr[i] = q;
         }
     }
     st.t += steps;
