@@ -6,11 +6,9 @@
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
  "platform": "win32",
- "doing": {
-  "job": "gate-flychainfast-5315b671-tq86sb"
- },
- "since": "2026-12-18T05:23:56.714Z",
- "seen": "2026-12-18T05:23:56.714Z",
+ "doing": null,
+ "since": "2026-12-18T05:27:13.424Z",
+ "seen": "2026-12-18T05:27:13.424Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
