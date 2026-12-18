@@ -7117,3 +7117,40 @@ Gate: `tools/ship/headToHead159-selfcheck.mjs`, 9 rows on a hand graph; 10 sabot
 
 Predictions: valid (90%) hit; M DRIVES (55%) hit; BILATERAL HOLDS (40%) missed; MATCHED HOLDS (35%) missed; LB3b suppresses (60%) hit;
 LB3d suppresses (30%) missed (it raised MN9 slightly); at least one group suppresses (80%) hit. 4 of 7.
+
+## Round H160, REGISTERED 2026-12-18 -- the LB3b veto: which inhibitory neurons carry it, do the left LB3b do it too, does MN9 saturate
+
+### 1. Why
+H159: adding the 12 right-side LB3b GRNs to Shiu's 20 cut his MN9 from 95.3 to 13.3 Hz, and with the matched right 20 the two sides'
+drive did not add at MN9 (55 + 60 Hz gave 63.8 on the left MN9). This round asks three things: (A) which inhibitory neurons carry the
+LB3b veto, (B) whether the left LB3b do the same, (C) whether the non-addition is a ceiling (sides add at a lower rate) or not.
+Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026);
+connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, both MN9 recorded)
+- **Base:** Shiu's 20 at 150 Hz. **Veto (V):** Shiu's 20 + the 12 right LB3b, all at 150 Hz.
+- **(A)** Inhibitory neurons (every outgoing connection negative, as H152) other than the driven ones. R: those whose mean rate rises by
+  at least 5 Hz and at least 1.5 times from Base to V, largest rise first, at most 200. C: the same number of inhibitory neurons not in R
+  and not driven, active in Base, with the smallest absolute change (ties: more active in Base, then lower index), as H152's amended C.
+  Arms: V with R silenced; V with C silenced.
+- **(B)** Shiu's 20 + the left-side LB3b not in Shiu's 20 (the table holds 13 left LB3b; 2 are Shiu's), at 150 Hz.
+- **(C)** H159's matched right 20 (M, rebuilt by its rule), at 75 Hz: Shiu's 20 alone, M alone, both.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; 12 right LB3b; Shiu's MN9 is the right one.
+2. Base equals Greener's H142 trials 0-9 exactly; V equals H159's "Shiu's 20 + right LB3b" trials exactly; M equals H159's M.
+3. R has at least one neuron and C the same number, disjoint from R.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(A) R CARRIES** if V with R silenced brings Shiu's MN9 back to at least 0.8 times Base, and V with C silenced leaves it below 0.5
+  times Base. Otherwise NOT CARRIES, naming which part failed.
+- **(B) LEFT SUPPRESSES** if adding the left LB3b cuts Shiu's MN9 by at least 50% from Base.
+- **(C) ADDS AT 75** if, on each MN9, Shiu's 20 + M at 75 Hz reaches at least 0.8 times the sum of Shiu's 20 alone and M alone at 75 Hz.
+
+### 5. Predictions
+- Valid (90%).
+- R has at least 10 neurons (70%).
+- R CARRIES (55%).
+- LEFT SUPPRESSES (50%).
+- ADDS AT 75 (45%).
