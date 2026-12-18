@@ -83,6 +83,12 @@ console.log("\n1. `used` IS READ FROM THE TEXT, AND THE SCAN CANNOT BE FOOLED BY
     const dev = codeOf(read("gfx/device.js"));
     ok("the WebGPU bind group skips unused textures, samplers, storage and uniforms", (dev.match(/used === false\) continue/g) || []).length >= 4 && /uniformUsed/.test(dev));
     ok("  and createBindGroup sits inside a validation error scope that feeds the pipeline's `error`", /pushErrorScope\("validation"\)/.test(dev) && /createBindGroup was refused/.test(dev));
+    // v4950 -- THE COMPILE WATCHER MUST NOT ERASE AN ERROR. `compiled.then((e) => { p.error = e; })` wrote null over the bind group's and the frame's refusals whenever the compile answered
+    // last (it succeeds, so it answers null): section 2's READ-frame row read red in 31 of 48 runs eight at a time and 0 of 20 alone, and in the ship verdict's own alone pass once. That is
+    // load, so this row holds it by the text, deterministically: both watchers assign only a non-null result.
+    // SABOTAGED v4950: gfx/device.js with the render watcher back to `p.error = e` -> 1 RED by name (this row), and section 2's row red 31 of 48 eight at a time; restored md5-identical.
+    ok("*** a compile that succeeds does NOT erase an error already set: the render and the compute watchers assign only a non-null result ***",
+        /compiled\.then\(\(e\) => \{ if \(e\) p\.error = e; \}\)/.test(dev) && /compiled\.then\(\(e\) => \{ if \(e\) c\.error = e; \}\)/.test(dev));
 }
 
 console.log("\n2. ON THE DEVICE: THE UNREAD TEXTURE DRAWS, THE WRONG-TYPED ONE IS NAMED");
