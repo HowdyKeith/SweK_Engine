@@ -14,13 +14,32 @@
 // 50.47 degrees, N_act peak 10, equal to M.runLattice's and to stage 3's own recorded numbers (11.1). I had seen no chain number before this gate's real run, and the gate's real run prints C5 and C6 for the try-out
 // (read by me once there: said in the register's 47.1).
 //
-// SABOTAGE LOG: (written after the sweep)
+// SABOTAGE LOG (2026-12-18, three workers on three fresh copies of the tree; each mutant is ONE textual replacement, the gate runs to its first red row, the file is restored and its md5 checked):
+//   brain/flyChain.mjs 466 mutants (constants and bounds; cellValues; flightViews; readNAct and readingsOfValues; the environment's guards; both loops, their clocks and clean-up; the comparisons; runChain; every
+//   forecast row, its edge and its detail; the formatters; the report; valuesError; the registration) and tools/ship/flyChain.mjs 236 (the spec; the options; the page script's text; chainArgs; gradeOnNode; the run;
+//   main's every exit; the entry-point guard). FIRST PASS (the gate at 175 rows): 75 module and 30 command mutants went RED ZERO, plus M45 (`isMain = true`), which did not go red at all: it HUNG the gate for its whole
+//   240 s allowance, because importing the command started a real page. THE FINDINGS, in the order of what they showed:
+//     - which pass is which: the four comparisons (pipeMosaic, pipeSmooth, loneSmooth), the values handed back and the liveness cells could each be read from the wrong pass and the scripted passes agreed, because they
+//       returned the same words (RC17 RC18 RC20 RC21 RC31 to RC35). Now a scripted frame that differs in ONE pass shows which pass each reads.
+//     - the Giant Fiber's input scale (LO23 PI29 R6 R9), the pipelined flights' frame count (PI28) and builds' default (RC30) were never read; a collect that fails on the FIRST frame left its ticket (PI1).
+//     - guards that threw something else when they were removed (N4 N5 R1 E2 E4 E13 E16 E19 to E22 E25 E39 RC3 RC39 VE2 CC3 CV9 CV10 CV14 CN3 L3): each is now read for the NAME of the refusal, not for a throw.
+//     - the forecast rows: a page that was not whole (FR6 FR7 FR8 FR15 FR25 FR33), a null first frame against a key at 0 or 1 (FR20 FR21), the details (FR18 FR27 FR44 FR48 FR54 FR63 FR75), a minimum or maximum
+//       standing in for the median (FR60 FR74), PASS firing once (FR12): the fixture gave every statistic one value, so a field read from the wrong place agreed.
+//     - the report: a line that took one flight's number for all three, or one variant's key reading for both (FM1 FM4 FM7 FRM5 FRM17 FRM18 FRM24 FRM29 FRM42).
+//     - the command: its defaults when called with none (RN1 RN2 RN3 RN4 RN6 RN7), the three failure paths of the page (RN19 to RN21 RN24 RN31), the record's fields (RN41 RN45 RN48 RN52), the tag on its messages
+//       (M44), the parser's refusal of a number option (C3 C4 C5), the default maps, units and angles of the grading (G2 G3 G6 G9 G12 G16), the entry-point guard (M45 M47: now read from the text BEFORE the import).
+//   SECOND PASS (the gate at 222 rows, 47 rows added, module and command UNCHANGED, md5 d4c304c4... and 9d9c80fa...): every one of the survivors above is RED BY NAME except these TEN, declared UNOBSERVABLE:
+//     LO31 `E.n + 0` (the same number); PI18 `for (t of held)` for `[...held]` (nothing in the clean-up adds to or removes from the set); PI21 the warm-up pass's step list `[]` for `null` (it is thrown away either
+//     way); RC12 `pipe.clk || lone.clk` (runPipelined returns no clk); FM8 and GR2 the finite guards of inRange and of the gate's row (NaN and undefined fail the comparison anyway); FRM40 `slice(0, 14)` of a list of
+//     exactly 14; FR79 C10 reads `th.chainP90` for `th.chainMedian` (both are registered at 10); VE7 errorStats(b, a) for (a, b) (it takes |a - b|); G7 the key values as typed arrays for plain arrays (only length
+//     and index are read). A change that makes any of them observable (a different bound for C10's median and p90, a signed error) owes the row first.
+//   The sweep's own trees are scratch (not committed). Every mutated file was restored with its md5 equal, and the live tree was never mutated.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
 
 const T_START = performance.now();
@@ -29,6 +48,13 @@ process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate ended in 
 let n = 0, fails = 0, tLast = T_START, finished = false;
 process.on("unhandledRejection", (e) => { n++; fails++; console.log(`  FAIL  no promise was rejected without a handler   ${String((e && e.message) || e).slice(0, 200)}`); });
 process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended before its summary line"); process.exitCode = 1; } });
+// BEFORE the command is imported: it must run only as the entry point. A command that ran on import would start a real page (minutes) from inside this gate, so the check reads the text first and says so by name (sweep M45).
+{
+    const cmdText = fs.readFileSync(CMD, "utf8");
+    if (!/\nconst isMain = process\.argv\[1\] && import\.meta\.url === pathToFileURL\(process\.argv\[1\]\)\.href;\nif \(isMain\) exitCleanly\(await main\(process\.argv\.slice\(2\), \{ out: \(l\) => console\.log\(l\), err: \(l\) => console\.error\(l\) \}\)\);/.test(cmdText)) {
+        finished = true; console.log("  FAIL  the command runs only as the entry point: `const isMain = ...` and `if (isMain) exitCleanly(await main(process.argv.slice(2), { out, err }))` are what the command ends with"); process.exit(1);
+    }
+}
 const X = await import("./flyChain.mjs");
 const C = await import("../../brain/flyChain.mjs");
 const B = await import("../../brain/flyEyeToFrame.mjs");
@@ -409,6 +435,39 @@ sec("11. THE COMMAND, through a scripted page runner");
     const [cC, mC] = await cone(undefined);
     ok("a card whose cone is not the eye's (the FWHM, or the cut) ends the run with exit 3 and says the question is registered again, not answered; a page that reports no cone is the same", cA === 3 && cB === 3 && cC === 3 && /the card's cone is not the eye's: the gather's FWHM 6 and cut 2 against the eye's 5 and 2.*registered again, not answered/.test(mA) && /FWHM 5 and cut 3 against the eye's 5 and 2/.test(mB) && /not the eye's/.test(mC));
     ok("the result of a run names whether the page ran SOFTWARE: an adapter that does not say is read as software", await (async () => { outs.length = 0; await X.main(["--frames", String(FR), "--json"], io(kitFor(await pageOf(), { software: undefined }))); const j = JSON.parse(outs[0].slice(11)); return j.software === true; })());
+    // ---- rows the sweep asked for (each names the mutants it was written to kill)
+    ok("the messages carry the command's tag: [flyChain] ... on every refusal and failure [M44]", (errs.length = 0, await X.main(["--eyemap", "m"], io(kitFor(page)))) === 2 && /^\[flyChain\] --eyemap is not taken/.test(errs[0]) && (errs.length = 0, await X.main([], io({ ...kitFor(page), runPage: async () => ({ skipped: true, reason: "r" }) }))) === 3 && /^\[flyChain\] no WebGPU page here/.test(errs[0]) && (errs.length = 0, await X.main([], io({ ...kitFor(page), runPage: async () => ({ ok: false, reason: "r" }) }))) === 3 && /^\[flyChain\] the chain's run did not run/.test(errs[0]));
+    ok("a number option that is not a number is refused BY THE PARSER (it needs a positive number and got ...), for --size, --frames and --warmup, exit 2 [C3 C4 C5]", await (async () => { const all = []; for (const o of ["--size", "--frames", "--warmup"]) { errs.length = 0; const c = await X.main([o, "abc"], io(kitFor(page))); all.push(c === 2 && new RegExp(o + ' needs a positive number and got "abc"').test(errs.join("\n"))); } return all.every(Boolean); })());
+    ok("readOptions can be called with nothing, or with values only: the defaults and no flags [O27 O28]", (() => { try { return X.readOptions(undefined).ok === true && X.readOptions({}).opts.hardware === false && X.readOptions({}).opts.json === false; } catch (e) { return false; } })());
+    // the page's own argument and the command's defaults, through a scripted runner that records what it was asked and skips
+    const LU = (await import("./flyEyeLattice.mjs")).loadUnits;
+    let asked = null; const grab = async (q) => { asked = q; return { skipped: true, reason: "x" }; };
+    await X.runChain({ kit: { runPage: grab, eye: () => ({}) } });
+    ok("runChain's defaults are the registered ones: cube 256, 157 frames, 8 warm-up frames, hearing OFF, software launch (no launch arguments), the engine's own folder, the 30-minute allowance, the RIGHT lobe's 57 units as x and y [RN1 RN2 RN3 RN4 RN7]", asked.args.size === 256 && asked.args.frames === 157 && asked.args.warmup === 8 && asked.args.hear === false && asked.launchArgs === undefined && asked.engineRoot === ENG && asked.timeoutMs === 1800000 && asked.args.units.length === 57 && eq(asked.args.units, LU("R").map((u) => ({ x: u.x, y: u.y }))));
+    await X.runChain({ hardware: true, kit: { runPage: grab, eye: () => ({}) } });
+    ok("--hardware's launch arguments are the harness's own HARDWARE_ARGS by default, and hearing is on [RN6]", H.HARDWARE_ARGS.length > 0 && eq(asked.launchArgs, [...H.HARDWARE_ARGS]) && asked.args.hear === true);
+    const failOf = async (rr) => X.runChain({ kit: { runPage: async () => rr, eye: () => ({}), units: () => units } });
+    const f1 = await failOf({ ok: false, reason: "refused", result: { r: { cone: { gather: { fwhmDeg: 5, cutFwhm: 2 }, eye: { fwhmDeg: 5, cutFwhm: 2 } } }, errs: [] } });
+    const f2 = await failOf({ ok: true, result: { errs: [] } }), f3 = await failOf({ ok: false, error: "kaboom" });
+    ok("a page that says it did not run is failed with ITS reason even when it returned a result; one with no `r` says it returned nothing; an `error` is used when there is no reason [RN19 RN20 RN21 RN24]", f1.failed === true && f1.reason === "refused" && f2.failed === true && /the page returned nothing/.test(f2.reason) && f3.failed === true && f3.reason === "kaboom");
+    const f4 = await failOf({ ok: true, result: { r: {}, errs: ["x".repeat(500)] } });
+    ok("the device's errors are cut to 400 characters [RN31]", f4.failed === true && f4.reason.length === 400 && f4.reason.startsWith("the device reported errors: xxx"));
+    const j1 = JSON.parse((outs.length = 0, await X.main(["--frames", String(FR), "--json", "--hardware"], io(kitFor(await pageOf(), { pageErrors: ["warn one"] }))), outs[0]).slice(11)), j2 = JSON.parse((outs.length = 0, await X.main(["--frames", String(FR), "--json"], io(kitFor(await pageOf()))), outs[0]).slice(11));
+    ok("the record says it ran and did not fail (skipped false, failed false), whether hardware was asked, and the page's own errors, verbatim [RN41 RN45 RN52]", j1.skipped === false && j1.failed === false && j1.hardwareAsked === true && eq(j1.pageErrors, ["warn one"]) && j2.hardwareAsked === false && eq(j2.pageErrors, []));
+    // 157 frames is the registered flight, not a try-out; shortened only below it
+    const w157 = world({ F: 157, n: nn }), page157 = await C.runChain({ frame: w157.frame, flights: w157.flights, maps: w157.maps, units: w157.units, now: w157.now, warmup: 1, pieces: w157.pieces });
+    page157.cone = { gather: { fwhmDeg: 5, cutFwhm: 2 }, eye: { fwhmDeg: 5, cutFwhm: 2 } }; page157.hearing = false; page157.size = 32;
+    const kit157 = { runPage: async () => ({ ok: true, adapter: { vendor: "v", architecture: "a" }, software: true, pageErrors: [], result: { r: JSON.parse(JSON.stringify(page157)), errs: [] } }), eye: () => ({}), units: () => w157.units, maps: () => w157.maps, pieces: w157.pieces, keyValues: (e, rows) => rows.map((_, i) => Float32Array.from({ length: nn }, (_, c) => 0.25 + 0.01 * ((i + c) % 7))) };
+    const r157 = await X.runChain({ frames: 157, kit: kit157 });
+    ok("a run of the registered 157 frames is NOT shortened (the shortened flag is for fewer) [RN48]", r157.failed === false && r157.frames === 157 && r157.shortened === false && X.FLIGHT_FRAMES === 157);
+    // which maps and units the grading uses: a model whose answer depends on the map's kind and the units' count, handed in as the pieces, with the command's DEFAULT maps
+    const kind2 = { eyeFrame: (m, v) => ({ w: 2, h: 2, data: [v[0] + (m.kind === "smooth" ? 1000 : 0)] }), createModel: ({ units: u }) => ({ step: (img) => ({ nAct: Math.round(img.data[0]) + 7 * u.length }) }), gfSimulate: () => ({ spikes: [] }), readRun: (run, theta) => ({ theta: theta.slice(), nActMax: Math.max(...run.nAct), spikes: run.spikes.length }) };
+    const w2k = world({ F: FR, n: nn }); for (const k of ["loom", "recede", "pass"]) w2k.flights[k] = { ...w2k.flights[k], theta: X.rowsOf(k, FR).map((q) => q.theta) };
+    const page2 = await C.runChain({ frame: w2k.frame, flights: w2k.flights, maps: w2k.maps, units: w2k.units, now: w2k.now, warmup: 1, pieces: kind2 });
+    const g2 = X.gradeOnNode({ page: page2, eye: F.makeEye(), units: w2k.units, frames: FR, kit: { keyValues: kit0.keyValues, pieces: kind2 } });
+    const wantKey = (v, k) => C.readingsOfValues({ values: kit0.keyValues(eye, X.rowsOf(k, FR)), map: { kind: v }, units: w2k.units, theta: X.rowsOf(k, FR).map((q) => q.theta), pieces: kind2 }).read;
+    const keyOk = ["mosaic", "smooth"].every((v) => ["loom", "recede", "pass"].every((k) => eq(g2.key[v][k], wantKey(v, k)))), gap = g2.key.smooth.loom.nActMax - g2.key.mosaic.loom.nActMax, thetaOk = eq(g2.key.mosaic.loom.theta, X.rowsOf("loom", FR).map((q) => q.theta));
+    ok("gradeOnNode with its DEFAULT maps: mosaic is mosaic and smooth is smooth in the key path and in the re-run; the units and the flight's own angles reach the reading [G2 G3 G6 G9 G12 G16]", keyOk && g2.rerun.equal === true && gap >= 999 && thetaOk, `key ${keyOk}, re-run ${JSON.stringify(g2.rerun)}, smooth minus mosaic peak ${gap}, angles ${thetaOk}`);
 }
 
 // ============================================================================================================================================
@@ -427,6 +486,97 @@ sec("12. THE PAGE SCRIPT, read as text (a page cannot be run by a node gate; the
     ok("the page script holds no Zhao value and no file read: no `eyemap`, no `readFile`, no `fetch(`", !/eyemap/i.test(s) && !/readFile|fetch\(/.test(s));
     const src = read("tools/ship/flyChain.mjs");
     ok("the command's header says nothing is asserted on time, that --hardware turns hearing on, that --eyemap is refused, and that --frames is a try-out", /NOTHING IS ASSERTED ON TIME/.test(src) && /--hardware passes the harness's hardware arguments AND turns the module's hearing on/.test(src) && /--eyemap is REFUSED by name/.test(src) && /not the registered experiment|shortened run says so/.test(src));
+}
+
+// ============================================================================================================================================
+sec("12b. THE ROWS THE SWEEP ASKED FOR (each row names, in its brackets, the mutants it was written to kill; the header's sabotage log says what each did)");
+{
+    const gfIn = [];
+    const pq = { eyeFrame: () => ({}), createModel: () => ({ step: () => ({ nAct: 5 }) }), gfSimulate: (e) => { gfIn.push(e.slice()); return { spikes: [] }; }, readRun: () => ({}) };
+    // ---- readNAct, readingsOfValues
+    ok("readNAct refuses a count list that is not an array (a typed array, an object with a length) [N5]", throwsWith(() => C.readNAct(Float32Array.of(1, 2), { nUnits: 1, theta: [1, 2], pieces: pq }), /readNAct: nAct/) && throwsWith(() => C.readNAct({ length: 1 }, { nUnits: 1, theta: [1], pieces: pq }), /readNAct: nAct/));
+    ok("zero units is refused by name, with the bound in the message [N4]", throwsWith(() => C.readNAct([1], { nUnits: 0, theta: [1], pieces: pq }), /readNAct: nUnits 0 -- a whole number, at least 1/));
+    ok("readingsOfValues refuses values that are not an array [R1]", throwsWith(() => C.readingsOfValues({ values: { length: 1 }, map: {}, units: [{ x: 1, y: 1 }], theta: [1], pieces: pq }), /readingsOfValues: values/));
+    gfIn.length = 0; C.readingsOfValues({ values: [[3]], map: {}, units: [{ x: 1, y: 1 }, { x: 2, y: 2 }], theta: [1], w: 8, h: 6, pieces: pq });
+    ok("readingsOfValues scales the active count by ITS w x h over the units' count: 5 x 48 / 2 = 120 [R6 R9]", eq(gfIn[0], [120]));
+    // ---- the environment's guards
+    const rl = async (mut) => { try { await C.runLone(mut(envOf(world({ F: 2 })))); return "ran"; } catch (e) { return String((e && e.message) || e); } };
+    const lf = (e, k, f) => ({ ...e, flights: { ...e.flights, [k]: { ...e.flights[k], ...f } } });
+    const cases = [
+        ["an environment that is a string", () => "text", /^runLone: an environment \{ frame, flights, map, units \}/, "E2 E39"],
+        ["units that are not a list (an object with a length)", (e) => ({ ...e, units: { length: 2 } }), /^runLone: units/, "E13"],
+        ["an order that is not a list (a string)", (e) => ({ ...e, order: "loom" }), /^runLone: order/, "E16"],
+        ["flights that are not there", (e) => ({ ...e, flights: undefined }), /^runLone: flight loom/, "E19"],
+        ["views that are not a list (an object with a length)", (e) => lf(e, "loom", { views: { length: 2 } }), /^runLone: flight loom/, "E20"],
+        ["a flight with no views", (e) => lf(e, "loom", { views: [], theta: [] }), /^runLone: flight loom/, "E21"],
+        ["angles that are not a list (a string)", (e) => lf(e, "loom", { theta: "012" }), /^runLone: flight loom/, "E22"],
+        ["a map that is not an object (a string)", (e) => ({ ...e, map: "mosaic" }), /^runLone: map/, "E25"],
+    ];
+    for (const [what, mut, re, ids] of cases) ok(`runLone refuses ${what}, by name [${ids}]`, re.test(await rl(mut)));
+    ok("runPipelined refuses a frame module with no frame() [E4]; runChain names itself in its refusals: the environment, the frame, a map that is not an object [E39 RC39 RC3]", await rejectsWith(() => C.runPipelined(envOf(world(), { frame: { submit() {}, collect() {} } })), /^runPipelined: frame -- a fly-eye frame module/) && await rejectsWith(() => C.runChain(null), /^runChain: an environment \{ frame, flights, maps, units \}/) && await rejectsWith(() => { const w = world(); return C.runChain({ frame: null, flights: w.flights, maps: w.maps, units: w.units }); }, /^runChain: frame/) && await rejectsWith(() => { const w = world(); return C.runChain({ frame: w.frame, flights: w.flights, maps: { mosaic: w.maps.mosaic, smooth: "smooth" }, units: w.units, pieces: w.pieces }); }, /^runChain: maps/));
+    ok("the module's default clock is performance.now, in the source (Date.now has a millisecond grain) [E36]", /now = \(\) => performance\.now\(\)/.test(read("brain/flyChain.mjs")));
+    // ---- the comparisons' edges
+    const mk = (vals) => ({ loom: { values: vals.map((v) => Float32Array.from(v)) }, recede: { values: [Float32Array.of(1)] }, pass: { values: [Float32Array.of(2)] } });
+    ok("compareValues: a frame with MORE cells than its partner is bad (either way round), and two bad frames count as two [CV9 CV10 CV14]", C.compareValues(mk([[1]]), mk([[1, 2]])).bad === 1 && C.compareValues(mk([[1, 2]]), mk([[1]])).bad === 1 && C.compareValues(mk([[1], [2]]), mk([[3], [4]])).bad === 2);
+    const na = (l) => ({ loom: { nAct: l }, recede: { nAct: [3] }, pass: { nAct: [4] } });
+    ok("compareNAct: a series that is the PREFIX of the other is not equal, either way round [CN3]", !C.compareNAct(na([1, 2]), na([1, 2, 3])) && !C.compareNAct(na([1, 2, 3]), na([1, 2])) && C.compareNAct(na([1, 2]), na([1, 2])));
+    ok("changedCells with no second frame is refused BY NAME, not by a TypeError [CC3]", throwsWith(() => C.changedCells([1], undefined), /changedCells: 1 values against no/));
+    ok("valuesError: a key flight that is not an array is refused by name, `none` for the key's frames [VE2]", throwsWith(() => C.valuesError({ loom: [[1]], recede: [[1]], pass: [[1]] }, { loom: [[1]], recede: "x", pass: [[1]] }), /valuesError: flight recede has 1 frames of values against the key's none/));
+    ok("the list of links is frozen and is the four clocks [L3]", Object.isFrozen(C.CHAIN_LINKS) && eq(C.CHAIN_LINKS, ["gpu", "bridge", "step", "whole"]));
+    // ---- the loops: a collect that fails at the first frame, and the Giant Fiber's input
+    ok("a collect that fails at the FIRST frame leaves nothing outstanding either: the ticket in hand is collected in the clean-up, and the error is the collect's own [PI1]", await (async () => {
+        const wq = world({ F: 3 }); let k = 0; const real = wq.frame.collect; wq.frame.collect = async (t) => { if (++k === 1) throw new Error("first collect failed"); return real(t); };
+        let msg = ""; try { await C.runPipelined(envOf(wq, { warmup: 1 })); } catch (e) { msg = String(e.message); }
+        return msg === "first collect failed" && wq.out.size === 0;
+    })());
+    gfIn.length = 0;
+    const wg = world({ F: 3 }), realGf = wg.pieces.gfSimulate; wg.pieces.gfSimulate = (e) => { gfIn.push(e.slice()); return realGf(e); };
+    const lone = await C.runLone(envOf(wg, { warmup: 1 })), loneIn = gfIn.splice(0), pipe = await C.runPipelined(envOf(wg, { warmup: 1 })), pipeIn = gfIn.splice(0);
+    ok("the Giant Fiber is given the active counts scaled by 200 x 150 over the units' count (2 units: x 15000), flight by flight, in the lone pass and in the pipelined one [LO23 PI29]", loneIn.length === 3 && pipeIn.length === 3 && loneIn.every((e, j) => e.every((x, i) => x === Object.values(lone.flights)[j].nAct[i] * 15000)) && pipeIn.every((e, j) => e.every((x, i) => x === Object.values(pipe.flights)[j].nAct[i] * 15000)));
+    // ---- runChain: which pass is which. A scripted frame whose words differ in ONE pass (0 lone mosaic, 1 pipelined mosaic, 2 lone smooth, 3 pipelined smooth), by counting the switches between frame() and submit()
+    const passWorld = (fn, o = {}) => {
+        const w = world(o); let pass = -1, last = null; const f0 = w.frame.frame, s0 = w.frame.submit, c0 = w.frame.collect;
+        w.frame.frame = async (view) => { if (last !== "frame") pass++; last = "frame"; const x = await f0(view); fn(x, view.id, pass); return x; };
+        w.frame.submit = async (view) => { if (last !== "submit") pass++; last = "submit"; const t = await s0(view); t.pass = pass; return t; };
+        w.frame.collect = async (t) => { const x = await c0(t); fn(x, t.view.id, t.pass); return x; };
+        return w;
+    };
+    const chainOf = (w, extra = {}) => C.runChain({ frame: w.frame, flights: w.flights, maps: w.maps, units: w.units, now: w.now, warmup: 2, pieces: w.pieces, ...extra });
+    const mat = [], vals = [];
+    for (let bad = 0; bad < 4; bad++) {
+        const w = passWorld((x, id, p) => { if (p === bad && id === 201) x[0] += 1; }, { F: 3 }), r = await chainOf(w);
+        mat.push([r.same.pipeMosaic.bad, r.same.pipeSmooth.bad, r.same.loneSmooth.bad]); vals.push(r.values.recede[1][0]);
+    }
+    ok("each comparison reads ITS two passes: one different frame in the lone mosaic pass shows in pipeMosaic and loneSmooth; in the pipelined mosaic pass, in pipeMosaic only; in the lone smooth pass, in pipeSmooth and loneSmooth; in the pipelined smooth pass, in pipeSmooth only [RC17 RC18 RC20 RC21]", eq(mat, [[1, 0, 1], [1, 0, 0], [0, 1, 1], [0, 1, 0]]), JSON.stringify(mat));
+    ok("the values handed back are the LONE MOSAIC pass's (the different frame is there only when it is in that pass) [RC34 RC35]", eq(vals, [Math.fround(2011.5), Math.fround(2010.5), Math.fround(2010.5), Math.fround(2010.5)]), JSON.stringify(vals));
+    const cs = [0, 3, 1, 2, 5];
+    const wl = passWorld((x, id, p) => { const c = p === 2 && id % 100 === 0 ? 5 : cs[id % 100]; for (let k = 0; k < 6; k++) x[3 * k] = 50 + (k < c ? 1 : 0); }, { F: 5, n: 6 });
+    const rl2 = await chainOf(wl);
+    ok("liveness is read from the lone MOSAIC pass, its FIRST and its LAST frame: 5 cells (not the 2 of the second frame, not the 2 of the last but one, not the smooth pass's 0) [RC31 RC32 RC33]", eq(rl2.live, { loom: 5, recede: 5, pass: 5 }), JSON.stringify(rl2.live));
+    ok("builds are null when none are handed in; every flight of every pass says how many frames it ran [RC30 PI28]", rl2.builds === null && ["mosaic", "smooth"].every((v) => ["loom", "recede", "pass"].every((k) => rl2.variants[v].pipe.flights[k].frames === 5 && rl2.variants[v].lone.flights[k].frames === 5)));
+    // ---- the forecasts of a page that is not whole, and the details
+    const safe = (r) => { try { const rows = C.forecastRows(r); return ["C1", "C2", "C3", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14"].every((id) => rows.find((x) => x.id === id).held === false); } catch (e) { return false; } };
+    ok("a page missing a variant, a variant's pipelined pass, or a variant's lone pass: nothing throws, and C1 to C3 and C7 to C14 do not hold [FR6 FR7 FR8 FR15 FR25 FR33]", [edit((r) => { delete r.page.variants.smooth; }), edit((r) => { delete r.page.variants.mosaic.pipe; }), edit((r) => { delete r.page.variants.smooth.lone; })].every(safe));
+    ok("C1: ONE spike in PASS misses it [FR12]", heldOf(edit((r) => { r.page.variants.mosaic.lone.flights.pass.read = rd(1, 100, 1); }), "C1") === false);
+    const ff2 = (a, b) => edit((r) => { r.page.variants.mosaic.lone.flights.loom.read = rd(90, a, 10); r.key.mosaic.loom = rd(90, b, 10); });
+    ok("C2: a chain that never fires against a key that fires at frame 1 or 0, or the reverse, misses it (a null is not a frame) [FR20 FR21]", !heldOf(ff2(null, 1), "C2") && !heldOf(ff2(1, null), "C2") && !heldOf(ff2(null, 0), "C2") && !heldOf(ff2(0, null), "C2"));
+    ok("C1's detail names each flight's OWN spikes [FR18]", /mosaic: loom 90, recede 2, pass 3 spikes/.test(rowOf(edit((r) => { r.page.variants.mosaic.lone.flights.recede.read = rd(2, 100, 1); r.page.variants.mosaic.lone.flights.pass.read = rd(3, 100, 1); }), "C1").detail));
+    ok("C2's detail is the chain's first frame against the KEY's first frame [FR27]", rowOf(good(), "C2").detail === "mosaic: 150 against 150; smooth: 150 against 150" && rowOf(edit((r) => { r.page.variants.mosaic.lone.flights.loom.read = rd(90, 151, 10); r.key.mosaic.loom = rd(90, 150, 7); }), "C2").detail === "mosaic: 151 against 150; smooth: 150 against 150");
+    ok("the details of a missing piece say so: C4 `no values to compare`, C5 `no re-run`, C6 `no comparison` [FR44 FR48 FR54]", rowOf(edit((r) => { r.err = null; }), "C4").detail === "no values to compare" && rowOf(edit((r) => { r.rerun = null; }), "C5").detail === "no re-run" && rowOf(edit((r) => { delete r.page.same.pipeSmooth; }), "C6").detail === "no comparison");
+    const g7 = edit((r) => { r.page.pooled.gpu = stat(2.0, 9, 8, 0.1); r.page.pooled.step = stat(1.0, 9, 8, 0.1); });
+    ok("C7 and C9 read the MEDIAN only: a minimum and a maximum outside the range do not move them; their details print the minimum and the maximum in their own places [FR60 FR74 FR63 FR75]", heldOf(g7, "C7") === true && heldOf(g7, "C9") === true && rowOf(g7, "C7").detail === "2.00 ms (min 0.10, max 8.00)" && rowOf(g7, "C9").detail === "1.000 ms (min 0.100, max 8.00)");
+    ok("the seconds print with two decimals below 10 and one from 10 up, negatives by their size [FM1 FM4]", C.gateRow(10).detail === "10.0 s" && C.gateRow(9.999).detail === "10.00 s" && C.gateRow(-50).detail === "-50.0 s" && C.gateRow(-5).detail === "-5.00 s");
+    ok("a detail whose number is missing prints `undefined` and does not throw [FM7]", (() => { try { return /median undefined, p95 undefined, max undefined over 3 values/.test(C.forecastRows({ ...good(), err: { n: 3 } }).find((x) => x.id === "C4").detail); } catch (e) { return false; } })());
+    // ---- the report, with numbers that differ from flight to flight and from comparison to comparison
+    const rep = good(); rep.hear = true; rep.size = 256;
+    for (const v of ["mosaic", "smooth"]) for (const [k, ms] of [["loom", 3], ["recede", 5], ["pass", 7]]) rep.page.variants[v].lone.flights[k].gfMs = ms;
+    rep.page.frames = { loom: 157, recede: 100, pass: 50 }; rep.page.same = { pipeMosaic: { equal: false, frames: 471, bad: 1 }, pipeSmooth: { equal: false, frames: 471, bad: 2 }, loneSmooth: { equal: false, frames: 471, bad: 3 }, nActPipe: true };
+    const txt = C.formatReport(rep).join("\n");
+    ok("the report prints each flight's own frame count, each flight's own Giant Fiber time, and each comparison's own bad count [FRM5 FRM17 FRM29]", /flights loom 157, recede 100, pass 50 frames/.test(txt) && /MOSAIC the Giant Fiber over the series, ms a flight: loom 3\.00, recede 5\.00, pass 7\.00/.test(txt) && /mosaic 1 of 471 frames differ, smooth 2 of 471; the two lone passes 3 of 471/.test(txt));
+    const rep2 = good(); rep2.hear = true; rep2.size = 256; rep2.key.smooth.loom = rd(77, 120, 9); rep2.key.smooth.pass = rd(3, 130, 4);
+    const txt2 = C.formatReport(rep2).join("\n");
+    ok("the report prints a key-path line for every flight of every variant (6), and each variant's line carries ITS OWN key reading [FRM18 FRM42]", (txt2.match(/; key path \d+ spikes/g) || []).length === 6 && /smooth loom: chain 90 spikes, first frame 150 \(40\.0 degrees\), N_act peak 10 at 5; key path 77 spikes, first frame 120, N_act peak 9/.test(txt2) && /smooth pass: chain 0 spikes, first frame none \(- degrees\), N_act peak 0 at 5; key path 3 spikes, first frame 130, N_act peak 4/.test(txt2) && /mosaic loom: chain 90 spikes.*key path 90 spikes, first frame 150, N_act peak 10/.test(txt2));
+    ok("the page's canvas is 64 x 64 (a choice, pinned: a device is asked for on it) [S10]", /cv\.width = 64; cv\.height = 64;/.test(X.PAGE_SCRIPT));
 }
 
 // ============================================================================================================================================
