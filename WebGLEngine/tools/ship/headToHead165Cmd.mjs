@@ -16,13 +16,15 @@ const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.
 if (args[0] === "dump" && args[1]) {
     fs.writeFileSync(args[1], JSON.stringify(H.testNet().dump)); console.log("[h165] test net written to " + args[1]);
 } else if (args[0] === "read" && opt("--brian2")) {
-    const t0 = Date.now(), test = H.testPart(JSON.parse(fs.readFileSync(opt("--brian2"), "utf8")));
-    console.log(`[h165] test part: ${test.differ} differing steps`);
+    const t0 = Date.now(), b2 = JSON.parse(fs.readFileSync(opt("--brian2"), "utf8"));
     const repoRoot = path.resolve(ENG, ".."), log = (l) => console.log(l);
     let con, graph;
     try { con = await ensureData({ repoRoot, log }); graph = await loadLocal(con); }
-    catch (e) { write({ round: "H165", notRun: "the data: " + e.message, test }); process.exit(0); }
+    catch (e) { write({ round: "H165", notRun: "the data: " + e.message }); process.exit(0); }
     const h162 = JSON.parse(fs.readFileSync(path.join(ENG, "brain/rig-results/head-to-head162.json"), "utf8"));
-    const r = { round: "H165", test, connectome: H.readOn(graph, { rightLB3b: h162.singles.map((s) => s.id), log }) }, cks = H.checks(r);
+    // The connectome arms first: running the float64 test net first leaves the stepper about 5x slower in float32 (measured).
+    const connectome = H.readOn(graph, { rightLB3b: h162.singles.map((s) => s.id), log }), test = H.testPart(b2);
+    console.log(`[h165] test part: ${test.differ} differing steps`);
+    const r = { round: "H165", test, connectome }, cks = H.checks(r);
     write({ ...r, checks: cks, verdict: H.verdictOf(r, cks), seconds: (Date.now() - t0) / 1000 });
 } else { console.log("usage: node tools/ship/headToHead165Cmd.mjs dump <testnet.json> | read --brian2 <brian2.json>"); process.exitCode = 2; }
