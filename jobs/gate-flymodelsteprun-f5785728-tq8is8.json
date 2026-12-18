@@ -11,5 +11,6 @@
  "commit": "f5785728880f46f568238ba5ded3e9cb0b582d72",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Round 51 S7: flyModelStepRun gate on the rig (the try-out and the registered run moved out of the pure gate); expect exit 0, 0 FAIL, same forecast rows as before"
+ "note": "Round 51 S7: flyModelStepRun gate on the rig (the try-out and the registered run moved out of the pure gate); expect exit 0, 0 FAIL, same forecast rows as before",
+ "sig": "4deed7034ff87b6c88470bb30001c6fca67cb3cbaa11b53b26904eb4bf856ac3"
 }
