@@ -6786,3 +6786,29 @@ What the neurons are:
 - **H152's 19, all central:** pairs of the same type on both sides (CB0438, the antennal-lobe projection neurons Z_vPNml1, CB0011), a third antennal-lobe projection neuron (VP1m+_lvPN), lateral-horn types (LHPV6m1, LHPD1b1, LHPV6l2), and single CB types. That the water-recruited brake runs partly through antennal-lobe and lateral-horn neurons is reported, not tested.
 
 Predictions (5 of 6): valid (90%) hit; A (85%) missed (the name is absent); Shiu's MN9 annotated right (60%) hit; B (80%) hit; C (85%) hit; strongest cutter central (50%) hit.
+
+## Round H154, REGISTERED 2026-12-18 -- silencing the CB0553 pair together cuts most of sugar's drive to MN9
+
+### 1. Why
+H153 found that H151's two strongest single cutters (-48% and -40% on 30 trials) are one cell type, CB0553, one on each side; the annotations hold exactly these two CB0553 neurons. If the pair is the main relay from sugar to MN9, silencing both should cut far more than either alone.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, 30 one-second trials (seeds 0-29) per arm, each from rest. Arms: a control (nothing silenced), and both CB0553 silenced together (720575940607272649 right, 720575940623211725 left). Each alone is H151's reading on the same seeds. MN9 is Shiu's id 720575940660219265; the other MN9 is reported.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and both CB0553 found.
+2. The control's 30 trials equal H151's control exactly, both MN9.
+3. The control drives Shiu's MN9 at 10 Hz or more.
+4. Every voltage finite.
+
+### 4. Verdict
+Cut = 1 - arm / control, 30-trial means, Shiu's MN9.
+- **CARRIES MOST** if the pair cuts MN9 by 75% or more; otherwise **NOT MOST** with the cut named.
+Also reported: the pair's cut beside each alone (48.4% and 39.5%), the sum of the two (87.9%), the cut if they acted independently (1 - 0.516 x 0.605 = 68.8%), and the other MN9's cut.
+
+### 5. Predictions
+- Valid (90%).
+- CARRIES MOST (55%).
+- The pair cuts at least 10 points more than either alone (85%).
+- The pair cuts at least the independent figure, 68.8% (60%).
+- The other MN9 is cut by 50% or more too (60%).
