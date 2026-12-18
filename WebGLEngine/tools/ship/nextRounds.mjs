@@ -76,10 +76,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-sugar-matched-right",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H159 (brain/HEAD_TO_HEAD.md): NOT HOLDS on balance only. Matched right 20 (9 LB3c, 7 LB3d, 4 LB4b) drive the left MN9 at 55 Hz; with Shiu's 20 Shiu's MN9 holds (95.9 Hz) but the left MN9 only reaches 63.8 (0.67). The right LB3b group alone cuts Shiu's MN9 86%; LB3c/LB3d/LB4b under 5%. Follow-up fly-lb3b-inhibition.",
         what: "H158 drove every right-side neuron of the four sugar GRN types (44) and both MN9 nearly stopped; that set holds 14 LB3d and only 12 LB3c, so it is not a mirror of Shiu's 20. Choose the right-side counterparts of the 20 properly and rerun the bilateral test; also find which members of the 44 recruit the inhibition.",
         how: "Two registered arms: (a) right-side partners of the 20 by mirrored connectivity (each left GRN's top downstream partners vs each right candidate's, mirrored via H156-style partner pairs), capped at 20; (b) silence-screen the 44 (or by type: LB3d vs LB3c) for which ones cut MN9 when added to the left 20. Bars registered before running.",
         why: "Separates 'the model's sugar -> MN9 result does not survive a bilateral stimulus' from 'H158 picked the wrong right-side set', which H158 could not.",
+    },
+    {
+        id: "fly-lb3b-inhibition",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H159: adding the 12 right LB3b GRNs to Shiu's 20 cuts his MN9 86% (95.3 -> 13.3 Hz). Which neurons carry that inhibition, and do the left LB3b do the same? Also why the two sides' drive does not add at MN9 (55 + 60 Hz -> 63.8 on the left MN9).",
+        how: "Registered arms like H152: inhibitory neurons whose rate rises most when the right LB3b are added (R set), silenced together vs a matched control set; the left LB3b added to Shiu's 20 the same way. For non-additivity: drive M and Shiu's 20 at reduced rates (e.g. 75, 100 Hz) and compare each MN9 to the sum; register the bars first.",
+        why: "Names the path by which one GRN class vetoes the sugar -> MN9 response in this model, and says whether MN9's response saturates.",
     },
     {
         id: "fly-shiu-more-predictions",

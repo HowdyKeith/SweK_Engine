@@ -7085,3 +7085,35 @@ Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 
 - The LB3b group suppresses (60%).
 - The LB3d group suppresses (30%).
 - At least one group suppresses (80%).
+
+## Round H159, RESULT (run 2026-12-18 on this box's CPU) -- NOT HOLDS on the balance; the right LB3b group is what shut MN9 down
+
+All four checks passed: pins, the left-only arm equal to Greener's H142 trials 0-9, M of 20 right-side gustatory MxLbN neurons
+(9 LB3c, 7 LB3d, 4 LB4b, scores 0.58 to 0.43; the same rule recovers 14 of Shiu's 20 on the left), and every voltage finite.
+
+| Sugar GRNs driven at 150 Hz (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Shiu's 20 (left only, = H142) | 95.3 Hz | 60.2 Hz |
+| M (matched right 20) only | 40.3 Hz | 55.0 Hz |
+| Shiu's 20 + M | 95.9 Hz | 63.8 Hz |
+| Shiu's 20 + right LB3b (12) | **13.3 Hz** | **6.7 Hz** |
+| Shiu's 20 + right LB3c (12) | 91.1 Hz | 62.4 Hz |
+| Shiu's 20 + right LB3d (14) | 98.8 Hz | 64.6 Hz |
+| Shiu's 20 + right LB4b (6) | 95.5 Hz | 59.2 Hz |
+
+- **(b) The culprit is the LB3b group alone.** Adding the 12 right LB3b neurons cuts Shiu's MN9 by 86%; the other three groups change it by
+  under 5%. So H158's collapse came from the LB3b neurons its type-and-side rule swept in, not from bilateral sugar as such. LB3d, which
+  I flagged in H158 as the likely cause, does nothing here; that guess was wrong.
+- **(a) Matched right GRNs drive MN9, mirrored.** M alone drives the left MN9 at 55.0 Hz (0.58 of the left-only rate; bar 0.5), and the
+  left one is the faster, so M DRIVES. With Shiu's 20 + M, Shiu's MN9 holds (95.9 Hz, bar 0.8 of 95.3) but the left MN9 only reaches
+  63.8 Hz: the slower is 0.67 of the faster (bar 0.8), so BILATERAL HOLDS fails and the verdict is **NOT HOLDS**.
+- **The two sides do not add.** M alone puts 55 Hz on the left MN9 and Shiu's 20 alone put 60 Hz there, yet together it is 63.8 Hz;
+  likewise Shiu's MN9 goes 95.3 + (M's 40.3) to 95.9. Each MN9 behaves as if it is near a ceiling, or as if the two sides share
+  inhibition. Not tested.
+- **Shiu's sugar -> MN9 result survives a bilateral stimulus** when the right side's GRNs are matched by wiring: Shiu's MN9 is unchanged.
+  What fails is the symmetry bar, because the left MN9 saturates lower.
+
+Gate: `tools/ship/headToHead159-selfcheck.mjs`, 9 rows on a hand graph; 10 sabotages, all red by name (S5 needed a direct candidates row).
+
+Predictions: valid (90%) hit; M DRIVES (55%) hit; BILATERAL HOLDS (40%) missed; MATCHED HOLDS (35%) missed; LB3b suppresses (60%) hit;
+LB3d suppresses (30%) missed (it raised MN9 slightly); at least one group suppresses (80%) hit. 4 of 7.
