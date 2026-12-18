@@ -82,12 +82,13 @@ else {
         d.getElementById("run").click(); await new Promise((r) => setTimeout(r, 600));
         const a = st().steps; await new Promise((r) => setTimeout(r, 600)); out.paused = { a, b: st().steps };
         d.getElementById("reset").click(); await waitFor(() => st().steps === 0, 10000); out.reset = st();
-        out.self = await w.flyBrainSelfTest();
-        {   // the gate's own CPU reference, not the page's: the same net, drive and seed as the page's self-test, stepped here
+        out.rule = { select: d.getElementById("rule").value, model: st().rule };
+        const selfB = await w.flyBrainSelfTest(3000, 120000, 600), selfP = await w.flyBrainSelfTest(3000, 120000, 600, "port");   // 600 steps: at 180 the two rules happen to agree
+        {   // the gate's own CPU reference, not the page's: the same net, drive and seed as the page's self-test, stepped here, under each rule
             const L = await import("/brain/lifShiuWgsl.mjs"), n = 3000, net = L.randomNet(n, 120000, { seed: 5 }), inp = L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % 50 === 0 ? 150 : 0)) });
-            const st = L.makeState(n, 36); L.stepCpu(net, inp, st, 180, { seed: 2 });
-            const g = out.self.gpuSpikes || [];
-            out.self = { same: out.self.same, gpu: g.length, cpu: st.spikes.length, mine: g.length === st.spikes.length && g.every((s, j) => s[0] === st.spikes[j][0] && s[1] === st.spikes[j][1]) };
+            const mine = (self, rules) => { const st = L.makeState(n, 36); L.stepCpu(net, inp, st, 600, { seed: 2, rules }); const g = self.gpuSpikes || [];
+                return { same: self.same, rules: self.rules, gpu: g.length, cpu: st.spikes.length, mine: g.length === st.spikes.length && g.every((s, j) => s[0] === st.spikes[j][0] && s[1] === st.spikes[j][1]) }; };
+            out.self = mine(selfB, "brian2"); out.selfPort = mine(selfP, "port");
         }
         // 3 -- the file route, handed files the way a user does
         const put = async (id, url, name) => { const b = await (await fetch(url)).arrayBuffer(), dt = new w.DataTransfer(); dt.items.add(new w.File([b], name)); const el = d.getElementById(id); el.files = dt.files; el.dispatchEvent(new w.Event("change", { bubbles: true })); };
@@ -99,6 +100,11 @@ else {
         out.files = { ...st(), nN: d.getElementById("nN").textContent, nE: d.getElementById("nE").textContent, drive: [...d.getElementById("drive").options].map((o) => o.value) };
         // 5 -- the CPU engine (skipping neurons at rest), as a browser without WebGPU gets it
         f.remove();
+        {   // ?rule=port picks flysim's rule, and the model is built on it
+            const q = document.createElement("iframe"); q.style.cssText = "width:1200px;height:800px;border:0"; q.src = "/fly-brain.html?auto=random&n=3000&e=60000&engine=cpu&rule=port"; document.body.appendChild(q);
+            await waitFor(() => q.contentWindow.__flyBrain && q.contentWindow.__flyBrain.state().n > 0 && !q.contentDocument.getElementById("run").disabled, 60000);
+            out.portPage = { select: q.contentDocument.getElementById("rule").value, model: q.contentWindow.__flyBrain.state().rule, status: q.contentWindow.__flyBrain.state().status }; q.remove();
+        }
         const c = document.createElement("iframe"); c.style.cssText = "width:1200px;height:800px;border:0"; c.src = "/fly-brain.html?auto=random&n=6000&e=240000&engine=cpu"; document.body.appendChild(c);
         await waitFor(() => c.contentWindow.__flyBrain && c.contentWindow.__flyBrain.state().n > 0 && !c.contentDocument.getElementById("run").disabled, 60000);
         const cw = c.contentWindow, cd = c.contentDocument, cs = () => cw.__flyBrain.state();
@@ -109,7 +115,7 @@ else {
         {   // the gate's own reference: the page's random brain, drive and seed, on the active-set step for the same number of steps
             const L = await import("/brain/lifShiuWgsl.mjs"), n = 6000, net = L.randomNet(n, 240000, { seed: 1 }), rate = new Float64Array(n);
             for (let i = 0; i < n; i += 100) rate[i] = 150;
-            const st = L.makeState(n, 36); L.stepCpuActive(net, L.inputsOf(n, { rate }), st, out.cpu.steps, { seed: 1 });
+            const st = L.makeState(n, 36); L.stepCpuActive(net, L.inputsOf(n, { rate }), st, out.cpu.steps, { seed: 1, rules: "brian2" });
             out.cpuRef = { spikes: st.spikes.length, active: st.activeSum / (out.cpu.steps * n) };
         }
         return out;
@@ -120,7 +126,11 @@ else {
         const p = r.result;
         ok("!! 1. a random brain from the URL (6,000 neurons) RUNS: model time advances, spikes land and the raster is painted", p.ready.n === 6000 && p.ready.kind === "random" && p.ran.steps >= 3600 && p.ran.spikes > 0 && p.lit > 0,
             `${p.ran.steps} steps, ${p.ran.spikes} spikes, ${p.lit} lit pixels`);
-        ok("!! 2. the page's self-test, in this browser: the GPU kernel gives the CPU reference's spikes exactly", p.self.same && p.self.mine && p.self.cpu > 0 && p.self.gpu === p.self.cpu, JSON.stringify(p.self));
+        ok("!! 2. the page's self-test, in this browser: the GPU kernel gives the CPU reference's spikes exactly, under Brian2's rule (the default) and under flysim's, and the two rules differ",
+           p.self.rules === "brian2" && p.self.same && p.self.mine && p.self.cpu > 0 && p.self.gpu === p.self.cpu && p.selfPort.rules === "port" && p.selfPort.same && p.selfPort.mine && p.selfPort.gpu === p.selfPort.cpu && p.selfPort.cpu !== p.self.cpu,
+           JSON.stringify({ brian2: p.self, port: p.selfPort }));
+        ok("!! 9. Brian2's rule is the default (the selector and the built model), ?rule=port builds flysim's, and the status line names the rule",
+           p.rule.select === "brian2" && p.rule.model === "brian2" && p.portPage.select === "port" && p.portPage.model === "port" && /flysim's refractory rule/.test(p.portPage.status), JSON.stringify({ rule: p.rule, port: p.portPage }));
         ok("!! 3. the FlyWire route reads files handed to its inputs and shows exactly Node's counts for them, with the sugar drive offered",
             p.filesEnabled && p.files.kind === "flywire" && p.files.n === node.net.n && p.files.E === node.net.E && p.files.nN === node.net.n.toLocaleString("en-US") && p.files.nE === node.net.E.toLocaleString("en-US") && p.files.drive[0] === "sugar",
             JSON.stringify(p.files).slice(0, 300));

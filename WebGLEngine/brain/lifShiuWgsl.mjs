@@ -226,7 +226,7 @@ export function makeLifCpu(net, { p = LIF_PARAMS, cap = 1 << 16, seed = 0, eps =
     }
     function reset(newSeed = sd) { sd = newSeed; st = makeState(n, slots, p); }
     const read = () => ({ t: st.t, v: new Float32Array(st.v), g: new Float32Array(st.g), refr: new Uint32Array(st.refr) });
-    return { n, M: slots, setInputs, run, read, reset, destroy() {}, get t() { return st.t; }, get seed() { return sd; }, get activeSum() { return st.activeSum || 0; } };
+    return { n, M: slots, rules, setInputs, run, read, reset, destroy() {}, get t() { return st.t; }, get seed() { return sd; }, get activeSum() { return st.activeSum || 0; } };
 }
 
 /** The kernel text. skipLoad: read the ring slot first and exchange it only when it holds something (an exact change: no other
@@ -349,5 +349,5 @@ export function makeLifGpu(gpu, net, { p = LIF_PARAMS, chunk = null, cap = 1 << 
         gpu.queue.writeBuffer(ringB, 0, new Int32Array(M * n));
     }
     const destroy = () => { for (const b of [vB, gB, rB, ringB, rowB, synB, inB, recB, uB]) b.destroy(); };
-    return { n, K, M, setInputs, run, read, reset, destroy, get t() { return t; }, get seed() { return seed; } };
+    return { n, K, M, rules, setInputs, run, read, reset, destroy, get t() { return t; }, get seed() { return seed; } };
 }

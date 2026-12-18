@@ -56,6 +56,7 @@
   <div class="group"><b>DRIVE</b>
     <select id="drive"></select>
     <select id="engine" title="Where the model steps"><option value="gpu">GPU (WebGPU)</option><option value="cpu">CPU, skipping neurons at rest</option></select>
+    <select id="rule" title="How input reaching a refractory neuron is treated"><option value="brian2" selected>Brian2 rule (Shiu's code: input dropped while refractory)</option><option value="port">flysim rule (input kept while refractory)</option></select>
     <select id="speed"><option value="auto" selected>Fastest (fills each frame)</option><option value="18">18 steps / frame</option><option value="90">90 steps / frame</option><option value="180">180 steps / frame</option><option value="900">900 steps / frame</option><option value="1800">1,800 steps / frame</option></select>
     <button id="run" class="go" disabled>Run</button>
     <button id="reset" disabled>Reset</button>
@@ -97,7 +98,7 @@ function nextAuto(steps, ms) { const want = steps * AUTO_MS / Math.max(ms, 0.5);
 window.flyBrainNextAuto = nextAuto;
 // For the gate: how far the running window sum is from a fresh re-sum of the window it holds (must be 0), and how many runs it holds.
 window.flyBrainWindowDrift = () => { let worst = 0; const re = new Float64Array(S.fired ? S.fired.length : 0); for (const x of S.recent) for (let i = 0; i < re.length; i++) re[i] += x.counts[i]; for (let i = 0; i < re.length; i++) worst = Math.max(worst, Math.abs(re[i] - S.fired[i])); return { worst, runs: S.recent.length }; };
-window.__flyBrain = { state: () => ({ adapter: adapterName, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent, stepsPerFrame: S.lastSteps || 0, frames: S.frames, xRealTime: S.xReal ?? null, msPerStep: S.wallSteps ? S.wallMs / S.wallSteps : null, fps: S.frames > 1 ? (S.frames - 1) * 1000 / (performance.now() - S.frameT0) : null }) };
+window.__flyBrain = { state: () => ({ adapter: adapterName, rule: model ? model.rules : null, sugar: brain && brain.sugar ? brain.sugar.length : null, mn9: brain && brain.watch ? brain.watch.length : null, pinned: brain ? !!brain.pinned : null, engine: model ? (model.activeSum !== undefined ? "cpu" : "gpu") : null, active: model && model.activeSum !== undefined && model.t ? model.activeSum / (model.t * brain.net.n) : null, running, steps: model ? model.t : 0, spikes: S.total || 0, n: brain ? brain.net.n : 0, E: brain ? brain.net.E : 0, kind: brain ? brain.kind : null, status: $("status").textContent, stepsPerFrame: S.lastSteps || 0, frames: S.frames, xRealTime: S.xReal ?? null, msPerStep: S.wallSteps ? S.wallMs / S.wallSteps : null, fps: S.frames > 1 ? (S.frames - 1) * 1000 / (performance.now() - S.frameT0) : null }) };
 
 function status(text, err = false) { $("status").textContent = text; $("status").className = err ? "err" : ""; }
 
@@ -128,13 +129,13 @@ async function start(b) {
     running = false; while (busy) await new Promise((r) => setTimeout(r, 20));
     if (model) { model.destroy(); model = null; }
     brain = b; driveOptions(); $("run").textContent = "Run";
-    if ($("engine").value === "gpu") { const d = await gpu(); model = L.makeLifGpu(d, brain.net, { seed: 1, cap: 1 << 17 }); }
-    else model = L.makeLifCpu(brain.net, { seed: 1, cap: 1 << 17 });
+    if ($("engine").value === "gpu") { const d = await gpu(); model = L.makeLifGpu(d, brain.net, { seed: 1, cap: 1 << 17, rules: $("rule").value }); }
+    else model = L.makeLifCpu(brain.net, { seed: 1, cap: 1 << 17, rules: $("rule").value });
     model.setInputs(inputs());
     $("nN").textContent = fmt(brain.net.n); $("nE").textContent = fmt(brain.net.E);
     $("watched").innerHTML = brain.kind === "flywire" ? brain.watch.map((w) => `<div class="row">${w.name} <b id="w${w.i}">0 Hz</b></div>`).join("") : "Load the FlyWire files to watch MN9 (proboscis extension) under sugar.";
     clearView(); $("run").disabled = false; $("reset").disabled = false;
-    status(`${brain.label} ready on ${$("engine").value === "gpu" ? "WebGPU" : "the CPU (skipping neurons at rest)"}. Press Run.`);
+    status(`${brain.label} ready on ${$("engine").value === "gpu" ? "WebGPU" : "the CPU (skipping neurons at rest)"}, ${$("rule").value === "brian2" ? "Brian2's" : "flysim's"} refractory rule. Press Run.`);
 }
 function clearView() {
     S.t = 0; S.total = 0; S.colSpikes.clear(); S.recent = []; S.fired = new Float32Array(brain.net.n); S.wallMs = 0; S.wallSteps = 0; S.frames = 0; S.frameT0 = 0; S.lastSteps = 0; S.autoSteps = 90; S.xReal = null; S.runT0 = performance.now(); S.runStep0 = 0;
@@ -252,15 +253,17 @@ window.flyBrainRunExact = async ({ steps = 10000, seed = 0, drive = null, watch 
     return out;
 };
 // For the page's gate: GPU against the CPU reference on a small random brain, in this browser.
-window.flyBrainSelfTest = async (n = 3000, E = 120000, steps = 180) => {
+window.flyBrainSelfTest = async (n = 3000, E = 120000, steps = 180, rules = $("rule").value) => {
     const d = await gpu(), net = L.randomNet(n, E, { seed: 5 }), inp = L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % 50 === 0 ? 150 : 0)) });
-    const g = L.makeLifGpu(d, net, { seed: 2 }); g.setInputs(inp); const r = await g.run(steps); g.destroy();
-    const st = L.makeState(n, 36); L.stepCpu(net, inp, st, steps, { seed: 2 });
+    const g = L.makeLifGpu(d, net, { seed: 2, rules }); g.setInputs(inp); const r = await g.run(steps); g.destroy();
+    const st = L.makeState(n, 36); L.stepCpu(net, inp, st, steps, { seed: 2, rules });
     const same = r.spikes.length === st.spikes.length && r.spikes.every((s, j) => s[0] === st.spikes[j][0] && s[1] === st.spikes[j][1]);
-    return { same, gpu: r.spikes.length, cpu: st.spikes.length, gpuSpikes: r.spikes };
+    return { same, rules, gpu: r.spikes.length, cpu: st.spikes.length, gpuSpikes: r.spikes };
 };
 const q = new URLSearchParams(location.search);
 if (!navigator.gpu || q.get("engine") === "cpu") $("engine").value = "cpu";
+if (q.get("rule") === "port") $("rule").value = "port";
+$("rule").onchange = () => { if (brain) start(brain).catch((e) => status(e.message, true)); };
 if (!navigator.gpu) $("engine").options[0].disabled = true;
 $("engine").onchange = () => { if (brain) start(brain).catch((e) => status(e.message, true)); };
 if (q.get("auto") === "random") { const n = +q.get("n") || 20000, E = +q.get("e") || 1000000; $("size").add(new Option(`${fmt(n)} neurons`, `${n},${E}`), 0); $("size").selectedIndex = 0; $("useRandom").click(); }
