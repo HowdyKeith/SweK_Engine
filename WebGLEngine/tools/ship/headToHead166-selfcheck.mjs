@@ -38,7 +38,7 @@ ok("3 H163's order is H162's recorded single-addition order (h162Reference); the
 const T = (r, k = 30, steps = 10000) => Array.from({ length: k }, () => [0, r * steps / 1e4]);
 const armR = (shiu, k = 30) => ({ trials: T(shiu, k), shiu, finite: true });
 const STRONG = "720575940607272649", LEFT = "720575940623211725", RAISERS = ["720575940640589171", "720575940612906518"];
-const p151 = (strongHz) => ({ sugarFound: 20, neuronsFound: 7, mn9: { found: 2 }, control: armR(70), arms: [{ id: STRONG, ...armR(strongHz) }, { id: LEFT, ...armR(50) }, { id: "x1", ...armR(65) }, { id: "x2", ...armR(66) }, { id: "x3", ...armR(67) }, { id: RAISERS[0], ...armR(90) }, { id: RAISERS[1], ...armR(90) }] });
+const p151 = (strongHz) => ({ sugarFound: 20, neuronsFound: 14, mn9: { found: 2 }, control: armR(70), arms: [{ id: STRONG, ...armR(strongHz) }, { id: LEFT, ...armR(50) }, { id: "x1", ...armR(65) }, { id: "x2", ...armR(66) }, { id: "x3", ...armR(67) }, { id: RAISERS[0], ...armR(90) }, { id: RAISERS[1], ...armR(90) }] });
 const p154 = (pairHz) => ({ sugarFound: 20, pairFound: 2, mn9: { found: 2 }, control: { ...armR(70), other: 50 }, pair: { ...armR(pairHz), other: 3 } });
 const p155 = (allHz) => ({ sugarFound: 20, pairFound: 2, mn9: { found: 2 }, base: armR(12), qualified: 3, arms: [{ id: "a", syn: 9, rate: 5, ...armR(2) }, { id: "b", syn: 1, rate: 5, ...armR(10) }], all: armR(allHz) });
 const p157 = (dr, dl) => ({ sugarFound: 20, mn9: { found: 2 }, base: { ...armR(80, 10), other: 60 }, drive: { right: dr, left: dl }, split: { rows: [{ key: "DNge062" }] }, leftOnly: armR(80, 10), rightOnly: armR(40, 10) });

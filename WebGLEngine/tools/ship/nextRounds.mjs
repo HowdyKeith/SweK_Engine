@@ -125,10 +125,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-port-brian2-mode",
-        blocker: "OPEN -- runs here; the GPU kernel's check needs a WebGPU device (this sandbox's emulated one is enough for agreement, Greener for speed).",
+        blocker: "CLOSED 2026-12-18 by H166 (brain/HEAD_TO_HEAD.md): the port has rules: 'brian2' on the CPU, skip-resting and WGSL paths (default unchanged). Re-graded: H151, H155, H157 SAME; H154 CHANGED (the pair cuts 74.5%, bar 75%); H163 CHANGED (NOT AT 75).",
         what: "H165 found our port (brain/lifShiuWgsl.mjs, after flysim) keeps synaptic and Poisson input that Shiu's Brian2 code drops while a neuron is refractory, inflating firing about 25% at baseline. Give the port a Brian2-rule mode and re-grade the fly rounds that rest on absolute rates.",
         how: "Add rules: 'brian2' to stepCpu, stepCpuActive and the WGSL kernel (integrate -> threshold -> inputs -> reset; no write to v or g while refractory), defaulting to the port's current rule so every recorded round reproduces. Gate: equal to H165's stepBrian2 spike for spike on its test net, GPU equal to CPU, the active-set skip equal to the plain step. Then re-run H142, H151, H154, H155 and H163 under the new mode as one registered re-grade round (bars registered before the run), and decide whether the fly page and later rounds switch to it.",
         why: "Every fly result so far is on a rule that differs from the published model; H165 measured the difference but changed nothing in brain/.",
+    },
+    {
+        id: "fly-brian2-default",
+        blocker: "OPEN -- runs here on the CPU; the page change needs a browser gate (this sandbox's emulated WebGPU is enough).",
+        what: "H166 gave the Shiu port Brian2's refractory rule as an option and re-graded five rounds. Make it the rule new fly work uses: the fly brain page (fly-brain.html) and every fly round after H166, and re-grade the rounds H166 left on the port's rule (H149 silencing screen, H150 sugar x water grid, H152 the water brake, H158-H162).",
+        how: "Add a rule selector to the fly page defaulting to Brian2's rule, with the page's browser gate checking both rules against the CPU. Re-grade the remaining rounds as one registered round in H166's shape (SAME / CHANGED per round, original labels pinned in the lib), counting whole-brain spikes in every arm. Keep the port's rule as the library default so recorded rounds still reproduce.",
+        why: "Rounds after H165 should be stated on the published model's rule; H166 showed the circuit story mostly survives it but one bar (H154's) moved under it.",
     },
     {
         id: "fly-shiu-more-predictions",

@@ -89,8 +89,8 @@ export function checks(p) {
         { name: "A2 stepCpuActive under it equals stepCpu under it: the test net, and 1,000 connectome steps of sugar + 12 right LB3b", ok: !!A && A.A2.testSame && !!A.A2.connectome && A.A2.connectome.same && A.A2.connectome.driven === 32 && A.A2.connectome.spikes > 0, detail: A && A.A2.connectome ? `${A.A2.connectome.spikes} spikes, ${A.A2.connectome.driven} driven` : "" },
         { name: "A3 the WGSL kernel under it equals stepCpu under it on the test net", ok: !!A && A.A3.same, detail: A ? (A.A3.noDevice ? "no device" : `${A.A3.spikes} spikes`) : "" },
         { name: "A4 the default rule unchanged: 19,378 spikes on the test net, the active-set step equal", ok: !!A && A.A4.spikes === DEFAULT_TEST_SPIKES && A.A4.activeSame, detail: A ? String(A.A4.spikes) : "" },
-        { name: "B1 every part's inputs found (20 sugar, both MN9; 7 screened; the pairs; 12 right LB3b in order, H158's 44)", ok: ["151", "154", "155", "157", "163"].every((k) => P(k) && P(k).sugarFound === 20 && P(k).mn9.found === 2)
-            && P("151").neuronsFound === 7 && P("154").pairFound === 2 && P("155").pairFound === 2 && P("163").rightLB3b === 12 && P("163").orderFound === 12 && P("163").h158R === 44 },
+        { name: "B1 every part's inputs found (20 sugar, both MN9; H151's 14 screened; the pairs; 12 right LB3b in order, H158's 44)", ok: ["151", "154", "155", "157", "163"].every((k) => P(k) && P(k).sugarFound === 20 && P(k).mn9.found === 2)
+            && P("151").neuronsFound === H151.NEURONS.length && P("154").pairFound === 2 && P("155").pairFound === 2 && P("163").rightLB3b === 12 && P("163").orderFound === 12 && P("163").h158R === 44 },
         { name: "B2 every voltage finite in every arm", ok: ["151", "154", "155", "157", "163"].every((k) => P(k) && finiteAll(P(k))) },
     ];
 }

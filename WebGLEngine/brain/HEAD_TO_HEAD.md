@@ -7609,3 +7609,44 @@ fail beyond its own rule.
 **Predictions.** Part A passes (A1-A4) 85%. H151 DOES NOT HOLD again 60% (the 48% cut sat near the 50% bar). H154 CARRIES MOST 75%.
 H155 DIRECT INPUTS 70%. H157 IN THE DRIVE 85%. H163 ONSET k = 1 again 40% (Brian2 itself tipped on one LB3b on 2 of 10 seeds);
 RUNAWAY ALONE 95%; RUNAWAY AT 75 50%; H158 RUNAWAY 85%.
+
+## Round H166, RESULT (run 2026-12-18 in this sandbox, CPU; Part A's kernel check on the emulated WebGPU device)
+
+**Verdict: WEIGHED. H151 SAME; H154 CHANGED; H155 SAME; H157 SAME; H163 CHANGED (one clause).** The port now has Brian2's rule as an
+option (`rules: "brian2"` on stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu); the default is untouched, so every recorded round
+still reproduces.
+
+**Disclosed amendment, after data:** the first grade read NOT WEIGHED on B1, which asked for "7 screened" neurons in the H151 part. H151
+screened 14 (12 cutters and 2 raisers from H149's screen; its own record says `neuronsFound: 14`), and this run screened the same 14. The 7
+was my miscount when registering. B1 now asks for H151's own count (`H151.NEURONS.length`); no outcome bar moved.
+
+**Part A (all pass).** A1: stepCpu under the Brian2 rule equals H165's stepBrian2 spike for spike on its test net (12,216 / 12,216). A2: the
+skip-resting stepper equals the plain one on the test net and on 1,000 connectome steps of sugar + the 12 right LB3b (21,587 spikes, 32
+driven). A3: the WGSL kernel equals the CPU (12,216). A4: the default rule still gives 19,378.
+
+**Part B, every arm stepped under Brian2's rule:**
+
+| Round | Then (port's rule) | Now (Brian2's rule) | |
+|---|---|---|---|
+| H151 silencing screen, sugar 100 Hz | strongest cutter (CB0553 right) 48%: DOES NOT HOLD | control 62.7 Hz; CB0553 right cuts 38%, left 30%; raisers +42%, +23% | SAME |
+| H154 the CB0553 pair together | 84%: CARRIES MOST | 62.7 -> 16.0 Hz, **74.5%** (bar 75%) | CHANGED |
+| H155 the residual after the pair | DIRECT INPUTS (CB0493 88%) | residual 16.0 Hz; CB0493 alone 80%, CB0051 48%; all 20 together 100% | SAME |
+| H157 why the two MN9 differ | IN THE DRIVE (DNge062 75%) | MN9 77.2 vs 57.7 Hz; drive ratio 1.78; DNge062 69%, CB0493 22% | SAME |
+| H163 runaway onset | ONSET k = 1; ALONE; AT 75; H158 | ONSET k = 1; ALONE; **NOT AT 75**; H158 | CHANGED |
+
+H163 in numbers (spikes per trial against sugar alone, 12,848): k = 1 and 2 about 77,000 (6.0x); k = 3-5 about 250,000; k = 8-12 about
+430,000-448,000 (35x); the 12 alone 440,454; at 75 Hz 55,751 (**4.3x**, under the 5x bar; the port's rule gave 5.9x); H158's right-only and
+both-sides arms 454,640 and 465,189 (both runaways). The k = 1 mean is above the bar, but H165 found Brian2 itself tipping on that one
+neuron on only 2 of 10 seeds, so "one neuron starts it" is a seed-dependent tipping point under either code.
+
+**What this means.** The circuit story from H151-H157 survives the published model's rule: CB0553's pair is still the main relay
+(74.5%, a hair under the "most" bar it passed at 84%), CB0493 still carries most of the rest, and the left/right MN9 difference is
+still one-sided drive through DNge062. The runaway is still real and still starts from one or two right LB3b; it is weaker at half drive,
+below the bar. Rounds not re-graded here (H149, H150, H152, H158-H162) remain statements about the port's rule.
+
+**Predictions:** 7 of 9 hit. Part A passes (85%): hit. H151 DOES NOT HOLD (60%): hit. H154 CARRIES MOST (75%): miss (74.5%). H155 DIRECT
+(70%): hit. H157 IN THE DRIVE (85%): hit. H163 ONSET k = 1 (40%): hit. ALONE (95%): hit. AT 75 (50%): miss. H158 (85%): hit.
+
+**Gates.** brain/lifShiuWgsl-selfcheck.mjs gained rows 13, 13b, 13c and 14; tools/ship/headToHead166-selfcheck.mjs is new. Sabotage P4 (the
+skip-resting stepper kicking while refractory) stayed green at first because driven neurons have a refractory period of 0, so the reset wipes
+the kick; row 13c (a driven neuron with a 5-step refractory period) catches it. All other sabotages were red by name; both gate headers log them.
