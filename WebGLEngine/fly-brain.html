@@ -86,6 +86,7 @@
 <script type="module">
 import * as L from "./brain/lifShiuWgsl.mjs";
 import * as F from "./brain/flywireData.mjs";
+import { adapterOptions } from "/ui/webgpuProbe.mjs";   // v4950: every page goes through adapterOptions() (webgpuProbe-selfcheck); a bare powerPreference is logged as ignored by Chrome on Windows
 
 const $ = (id) => document.getElementById(id), fmt = (x) => Math.round(x).toLocaleString("en-US");
 const raster = $("raster"), rctx = raster.getContext("2d"), rate = $("rate"), qctx = rate.getContext("2d");
@@ -104,8 +105,8 @@ function status(text, err = false) { $("status").textContent = text; $("status")
 
 async function gpu() {
     if (dev) return dev;
-    if (!navigator.gpu) throw new Error("this browser has no WebGPU");
-    const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+    if (!navigator.gpu) throw new Error(window.isSecureContext ? "no WebGPU here" : "WebGPU needs a secure origin (https, or localhost); this page was opened from an insecure one");
+    const adapter = await navigator.gpu.requestAdapter(adapterOptions("high-performance"));
     if (!adapter) throw new Error("no WebGPU adapter");
     { const i = adapter.info || {}; adapterName = [i.vendor, i.architecture, i.description].filter(Boolean).join(" / ") || "unnamed"; }
     dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
@@ -268,5 +269,6 @@ if (!navigator.gpu) $("engine").options[0].disabled = true;
 $("engine").onchange = () => { if (brain) start(brain).catch((e) => status(e.message, true)); };
 if (q.get("auto") === "random") { const n = +q.get("n") || 20000, E = +q.get("e") || 1000000; $("size").add(new Option(`${fmt(n)} neurons`, `${n},${E}`), 0); $("size").selectedIndex = 0; $("useRandom").click(); }
 </script>
+<script type="module" src="/ui/originNotice.js"></script>
 </body>
 </html>

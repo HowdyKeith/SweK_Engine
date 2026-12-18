@@ -18,6 +18,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import * as F from "../../brain/flywireData.mjs";
 import * as W from "./flywireFetch.mjs";
 import * as H from "./headToHead142.mjs";
@@ -75,7 +76,7 @@ ok("1 the pins are flysim's (commit 91bdd1e7, 100,804,642 and 3,327,347 bytes, t
     const tmp2 = fs.mkdtempSync(path.join(os.tmpdir(), "h142-")); let wrong = "", http = "", inside = "";
     try { await W.ensureData({ dir: tmp2, pins, fetchImpl: async () => ({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) }) }); } catch (e) { wrong = e.message; }
     try { await W.ensureData({ dir: tmp2, pins, fetchImpl: async () => ({ ok: false, status: 404 }) }); } catch (e) { http = e.message; }
-    const repo = path.resolve(new URL("../../..", import.meta.url).pathname);
+    const repo = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));   // v4950: was `.pathname`, which is "/C:/..." on Windows (winPathGuard-selfcheck)
     try { await W.ensureData({ dir: path.join(repo, "WebGLEngine", "flywire-data"), repoRoot: repo, pins, fetchImpl: fetchOk }); } catch (e) { inside = e.message; }
     const left = fs.readdirSync(tmp2);
     ok("3 the download: fetched once and kept with its pinned hash; a file already right is not fetched again; a tampered one is fetched again; wrong bytes and an HTTP error are refused with nothing left behind; a folder inside the repository is refused before anything is written",
