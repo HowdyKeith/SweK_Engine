@@ -4265,3 +4265,64 @@ Also printed. **Liveness:** the cells that differ between a flight's first and l
 **Said plainly.** (a) **C5's `angle` list is `["mosaic-loom"]` on the rig too: my 55% forecast that it would be empty on the rig MISSED.** The same engine-Math pair (Chromium against node) differs here as on SwiftShader, so the command's check as it printed on SwiftShader would have MISSED C5 on the rig as well (10 of 15 under it); the correction was needed and not only a tidy-up. The gate's 13b prints the report through the module, not through the command, so the angle NOTE is in `CHAIN_JSON`'s `rerun.angle` and not in the log's text. (b) **C15 is graded on the whole gate's clock, as registered, and I added section 13b to the gate after it was registered:** the gate without 13b ran in 32 s here; with it, 147 s. The verdict stands as MISSED; it is the price of making the gate the rig's read, and I said so before the run (47.5). (c) One card (a Pascal), a two-deep ring, hearing on, and the model's step is node JavaScript on the rig's CPU: none of the timings says what a different card or a different CPU would do. (d) C13 and C14 each held in one variant and missed in the other; the forecast said both, so both are misses.
 
 **Closed.** Register 47 is read on both adapters. The chain's open question is no longer whether it keeps up (it does: a factor of two on the median on this card, and the worst frame, 9.8 ms in the smooth variant, only just under the 10 ms) but what the 2 ms CPU step is worth moving: the model's step is the largest link and runs in node JavaScript. That is a candidate for the next round, not registered here.
+
+### 47.7 A CORRECTION TO 47.6, FOUND WHEN REGISTERING 48 (2026-12-18)
+
+47.6's "Said plainly" (c) says the model's step is "node JavaScript on the rig's CPU", and I said the same in the closing message of that turn. **That is wrong.** In the chain run the whole of `runLone` and `runPipelined`, the bridge and the model's step included, runs in the PAGE: Chromium's V8, on the rig's CPU. Node's V8 only re-runs the model afterwards, to grade C5. So the step medians of 47.6 (2.0 ms, mosaic and smooth; 1.7 and 1.9 on this box in the SwiftShader run) are the page's, not node's. Nothing else in 47.6 depends on it. Section 48 measures the step in both.
+
+---
+
+## 48. STAGE 7: THE MODEL'S STEP -- WHERE ITS 2 MS GO, AND HOW MUCH OF IT CAN BE CUT WITHOUT CHANGING A BIT OF THE ANSWER (registered 2026-12-18, before any of its code exists)
+
+**The question.** 47.6 read the chain on the rig's card: the model's `step` (2.0 ms, in the page) is the largest link of a frame that costs 3.8 ms (mosaic) and 5.1 ms (smooth), and the pipelined chain sits 1.0 ms above the CPU work it overlaps. The card's trip is 1.6 to 1.9 ms. The step is the thing to cut. Three questions, one round, all on the CPU:
+* **A. Where do the 2 ms go?** The reference step in phases: the scaling of the frame, the high-pass and the two rectifiers, the half-detectors, the low-pass update, the two integral images, the 57 units.
+* **B. Can a step that gives the same answer cost less?** `brain/flyModelFast.mjs`: a model with the same inputs and the same outputs (`nAct`, the units' `active` flags), which allocates nothing in a step, fuses the loops, resolves the polarity and integration branches once, and precomputes the box corners. **It must give the same BITS, not the same answer to a tolerance:** the same float32 stores where the reference stores to float32, the same summation order where it sums. The reference (`createModel`) is not touched.
+* **C. How much faster, in node and in the page** (Chromium's V8, which is where the chain's step runs), here and on the rig?
+
+**What I have seen (said before registering).**
+* The CODE of the reference step (read): `frame.data.map(v => v * 255)` allocates a Float32Array of 30,000 every step; two passes over 30,000 pixels for the high-pass and the rectifiers (the polarity tests inside the loop); `dh.fill(0)` and `dv.fill(0)` then a pass for the half-detectors; a pass for the low-pass update; two `integral()` calls, each a fresh Float64Array of 30,300; one `Uint8Array(57)`; and 57 units of four `boxSum`s that round and clip the arm's box every call.
+* 47.6's numbers: the page's step median 2.0 ms on the rig (min 0.5 to 0.6, max 4.9 and 5.1), 1.7 and 1.9 ms on this box in SwiftShader's run (min 0.4 to 0.5, max 5.4 and 5.7); the pipelined step 3.1 and 3.8 ms on the rig. The gap between the median and the max is a garbage collection or a first-call cost, which I read as the allocations.
+* **I have NOT timed the step in node, in phases, or with any of the changes above; I have not computed the units' footprint on the frame.** The forecasts below come from reading the loops and from 47.6.
+* This round's lessons from 47.6, which moved my numbers: my timing point estimates were mixed (C7 to C11 held, C12 to C14 missed): I have not made the ratio's bounds narrow.
+
+**The design.**
+* **The frames.** The key path's cell values (stage 3's `keyValues`, panorama 512, the generic 757-cell eye), the three flights (LOOM, RECEDE, PASS) of 157 frames, through both variants' bridge (`makeFrameMap`, `eyeFrame`): six series of 157 frames of 200 x 150, 942 steps, the chain's own input. Built in node and, from the same cell values, in the page (the maps and the bridge are the engine's own modules, loaded from its origin).
+* **The fast model.** `createFastModel({ w, h, units, params })` returns `{ step(frame) -> { nAct, active, L: null, maps: null }, reset(), params, units }`. `active` is a buffer the model reuses (valid until the next step); a step allocates nothing. Parameters the chain does not use (`downGain`, `surroundKappa`, `keepMaps`) are REFUSED by name, not approximated; everything else of `PARAMS` is supported (polarity, onGain, integration, L0, L1, lumScale, rfSide, the filters).
+* **The phased reference.** A copy of the reference step with a clock between its phases (`createPhasedModel`), gated bit-equal to `createModel`; it only itemises. The numbers in A are its; the number in C for the reference is `createModel`'s own, timed whole.
+* **The measurement.** `measureStep`: first, in lockstep, the reference, the fast model and the phased copy through every frame, comparing `nAct` and the `active` flags of each step (the equality read); then R = 7 repetitions after one warm-up repetition, each repetition alternating the reference and the fast model (so neither gets the quieter half of the run), every step timed on its own with `performance.now`, pooled over the repetitions. Median, p90, max. The ratio is the reference's median over the fast model's. The same function runs in node and in the page.
+* **Where.** `tools/ship/flyModelStep.mjs`: node first (the key path, then the measurement), then the page through `runInEngineOrigin` (the key path's values handed in, 713k numbers; no card needed, a software adapter is enough), then the report with the forecasts. No `--eyemap`: the generic eye only, as in 47. The rig's read is the gate: its section 13b runs the registered measurement (node and page) once the committed local reading exists.
+
+**Forecasts, written before any code (probability that it holds).** Times are medians of the per-step clock, in milliseconds, on the machine that runs the command (this box, then the rig).
+
+| # | What | P |
+|---|---|---|
+| M1 | EQUAL IN NODE: the fast model's `nAct` and `active` equal the reference's, bit for bit, on all 942 steps | 92% |
+| M2 | EQUAL IN THE PAGE: the same, in the page, and the page's `nAct` series equal node's, for both models | 88% |
+| M3 | the largest of the reference's six phases (scale, filters, halves, low-pass, integrals, units) is the half-detector pass (its fills and its loop) | 55% |
+| M4 | the units' 57 boxes are under 5% of the reference's step, and the scaling (the allocation) under 10% | 75% |
+| M5 | the units' boxes need at least 90% of the frame's pixels (the prefix rectangles their corners read, plus the one-pixel neighbours the half-detectors read), so cutting to the needed pixels would gain under 10% and the fast model cuts nothing of the sort | 70% |
+| M6 | the fast model's median is at least 1.2 x faster than the reference's, in node | 92% |
+| M7 | ... at least 2.0 x faster | 55% |
+| M8 | ... at least 3.0 x faster | 20% |
+| M9 | the fast model's median is <= 1.0 ms in node on this box (the reference's is about 1.7 to 1.9) | 65% |
+| M10 | in the page, the ratio of the medians is within 30% of node's | 70% |
+| M11 | the fast model's p90 is <= 1.5 x its own median in node (no allocation, no collection) | 60% |
+| M12 | ON THE RIG, in the page: the fast model's median is <= 1.0 ms and at least 1.5 x faster than the reference's, and the gate runs in 120 s or less | 55% |
+
+Expected holds, by the confidences: **8.1 of 12** (M12 read on the rig only; 7.6 of 11 on this box).
+
+**What each would say.**
+* M1 or M2 missed: the fast model is not the reference. A bit that differs says where I broke a float32 store or a sum; the first differing step and unit is printed. Nothing is graded on speed until it is fixed, and a model that is faster and different is not an answer to B.
+* M3 missed: the cost is not where the loops' shape says. The phases' shares say where it is; M4 missed with M3 held: the allocations or the unit loop are bigger than I think.
+* M5 missed: the units leave much of the frame unread. Then a row-span version of the fast model would cut the pixel loops by the unread share and still be exact, and it is the next step, not this one: the integral images sum the whole prefix, so cutting pixels changes the sums' rounding and the bit-equality with it, which is itself a finding.
+* M6 held and M7 missed: the loops were mostly compute-bound and fusing them buys a modest cut; the 2 ms is mostly arithmetic on 30,000 pixels, and the next lever is not another JavaScript rewrite (a worker, WebAssembly with SIMD, or the card).
+* M7 held and M9 missed: it is faster but not to a millisecond on this box. M8 held: the allocations and the branches were most of it.
+* M10 missed: the page's V8 and node's do not agree on what is slow; the page's number is the chain's, the node's is a proxy, and I say which I trust.
+* M12 missed: the rig's CPU spends the step differently from this box's; the rig is the machine that matters.
+
+**Not asked here, said plainly:**
+* The chain WITH the fast model on the card (the lone and the pipelined chain's medians with it). That is the next round once this one says how much the step falls; it needs the card and one more request.
+* The bridge's 1.3 ms in the smooth variant (a separate link); a worker thread for the step (the pipelined chain's 1.0 ms of overhead is a different question); the model on the card (WGSL has no float64: the integral images and the sums would differ, and N_act at a borderline unit with them, so it is a round of its own with its own equality question); WebAssembly.
+* Any change to the reference model, its parameters or its semantics. `createModel` is the reference and stays so.
+
+**What gets built, in this order, each gated and sabotage-swept:** (1) `brain/flyModelFast.mjs`: `createFastModel`, `createPhasedModel`, `measureStep` and the readers and rows; pure, the clock and the models injected, so a gate drives it with scripted pieces and with the real ones; (2) its gate, `brain/flyModelFast-selfcheck.mjs`, with the equality at its edges (random frames, the polarities, onGain, additive and multiplicative, negative L1, units outside the frame and on its edge, the first frame, `reset`, two models side by side, every refusal) and the sweep of the module's lines; (3) `tools/ship/flyModelStep.mjs`, the command (node, then the page), its gate and sweep; (4) the command run on this box, committed UNREAD, then read once; (5) a gate request for the rig, read once.
