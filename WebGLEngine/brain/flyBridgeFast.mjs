@@ -309,6 +309,7 @@ const eqAll = (e) => !!e && e.frames > 0 && e.tunedBad === 0 && e.deltaBad === 0
  */
 export function forecastRows(r) {
     const th = BRIDGE_THRESHOLDS, rows = [], N = r && r.node, Pg = r && r.page, add = (id, text, held, detail) => rows.push({ id, text, held, detail });
+    const pageMs = (k) => (Pg && Pg.times && Pg.times.smooth && Pg.times.smooth[k] ? Pg.times.smooth[k].median : undefined);
     if (!N) throw new Error("forecastRows: r.node -- the node's measurement");
     const eqd = (e) => (eqAll(e) ? `equal on all ${e.frames} frames and ${e.noiseFrames} noise frames` : `DIFFER: tuned ${e.tunedBad}, delta ${e.deltaBad}, phased ${e.phasedBad} of ${e.frames}; noise: tuned ${e.noiseTunedBad}, delta ${e.noiseDeltaBad} of ${e.noiseFrames}; first: ${e.first ? `${e.first.which} at ${e.first.series} frame ${e.first.frame} pixel ${e.first.pixel}` : "?"}`);
     add("B1", "tuned's and delta's frames, and the phased copy's, equal the reference eyeFrame's bit for bit on all 942 frames and the noise series, in node", eqAll(N.equal), eqd(N.equal));
@@ -326,8 +327,8 @@ export function forecastRows(r) {
     add("B9", `... at least ${th.ratioHigh} x faster`, ge(rt.delta, th.ratioHigh), rtt);
     add("B10", `the delta smooth bridge's median is <= ${th.deltaMs} ms in node`, le(T.delta.median, th.deltaMs), `${f3(T.delta.median)} ms (the reference's ${f3(T.ref.median)})`);
     add("B11", "the delta is faster than tuned at the median, smooth, in node", Number.isFinite(T.delta.median) && Number.isFinite(T.tuned.median) && T.delta.median < T.tuned.median, `delta ${f3(T.delta.median)} ms against tuned ${f3(T.tuned.median)}`);
-    if (Pg && Number.isFinite(Pg.ratio && Pg.ratio.smooth && Pg.ratio.smooth.delta) && Number.isFinite(rt.delta)) add("B12", `in the page, the ratio of the medians (reference over delta, smooth) is within ${pct(th.pageWithin)} of node's`, le(Math.abs(Pg.ratio.smooth.delta - rt.delta) / rt.delta, th.pageWithin), `page ${f(Pg.ratio.smooth.delta)} x against node's ${f(rt.delta)} x (page: reference ${f3(Pg.times.smooth.ref.median)} ms, delta ${f3(Pg.times.smooth.delta.median)})`);
-    else add("B12", `in the page, the ratio of the medians (reference over delta, smooth) is within ${pct(th.pageWithin)} of node's`, null, "no page measurement");
+    if (Pg && Number.isFinite(Pg.ratio && Pg.ratio.smooth && Pg.ratio.smooth.delta) && Number.isFinite(rt.delta)) add("B12", `in the page, the ratio of the medians (reference over delta, smooth) is within ${pct(th.pageWithin)} of node's`, le(Math.abs(Pg.ratio.smooth.delta - rt.delta) / rt.delta, th.pageWithin), `page ${f(Pg.ratio.smooth.delta)} x against node's ${f(rt.delta)} x (page: reference ${f3(pageMs("ref"))} ms, delta ${f3(pageMs("delta"))})`);
+    else add("B12", `in the page, the ratio of the medians (reference over delta, smooth) is within ${pct(th.pageWithin)} of node's`, null, Pg ? "a ratio is missing, the page's or node's" : "no page measurement");
     const Mo = N.times.mosaic, rm = N.ratio.mosaic, best = Math.max(Number.isFinite(rm.tuned) ? rm.tuned : -Infinity, Number.isFinite(rm.delta) ? rm.delta : -Infinity);
     add("B13", `MOSAIC: the faster of the two fast bridges is at least ${th.mosaicRatio} x faster than the reference mosaic bridge, in node`, ge(best, th.mosaicRatio), `tuned ${Number.isFinite(rm.tuned) ? f(rm.tuned) + " x" : "none"}, delta ${Number.isFinite(rm.delta) ? f(rm.delta) + " x" : "none"} (reference ${f3(Mo.ref.median)} ms, tuned ${f3(Mo.tuned.median)}, delta ${f3(Mo.delta.median)})`);
     add("B14", `the delta's cost follows the stimulus: its smooth p90 is at least ${th.p90Over} x its own median, in node`, ge(T.delta.p90 / T.delta.median, th.p90Over), `p90 ${f3(T.delta.p90)} against median ${f3(T.delta.median)} ms (${f(T.delta.p90 / T.delta.median)} x), max ${f3(T.delta.max)}`);
@@ -336,7 +337,7 @@ export function forecastRows(r) {
     else add("B15", `the worst case is cheap: on the noise series the delta's median is at most ${th.noiseOver} x the tuned bridge's, in node`, null, "no noise series");
     const b16 = `ON THE RIG, in the page: the delta's smooth median is <= ${th.rigMs} ms and at least ${th.rigRatio} x faster than the reference's (the gate's clock is graded apart, B16g)`;
     if (r.platform === "win32" && Pg && Pg.ratio && Pg.times) add("B16", b16, le(Pg.times.smooth.delta.median, th.rigMs) && ge(Pg.ratio.smooth.delta, th.rigRatio), `page: delta ${f3(Pg.times.smooth.delta.median)} ms, ${Number.isFinite(Pg.ratio.smooth.delta) ? f(Pg.ratio.smooth.delta) + " x" : "no ratio"} (reference ${f3(Pg.times.smooth.ref.median)} ms)`);
-    else add("B16", b16, null, r.platform === "win32" ? "no page measurement" : `platform ${r.platform || "unknown"}: the rig is win32`);
+    else add("B16", b16, null, r.platform === "win32" ? (Pg ? "the page's times or ratio are missing" : "no page measurement") : `platform ${r.platform || "unknown"}: the rig is win32`);
     return rows;
 }
 
@@ -363,7 +364,7 @@ function measureLines(label, m, withPhases) {
 /** The report as lines. Pure. r = { node, page, platform, nodeVersion, agent }. */
 export function formatReport(r) {
     const L = [], sp = r.node.sparsity;
-    L.push(`  ----  node ${r.nodeVersion || "?"} on ${r.platform || "?"}${r.agent ? `; page: ${r.agent}` : "; no page measurement"}`);
+    L.push(`  ----  node ${r.nodeVersion || "?"} on ${r.platform || "?"}${r.page ? `; page: ${r.agent || "agent unknown"}` : "; no page measurement"}`);
     L.push(`  ----  the sparsity, frame to frame (smooth, ${sp.smooth.transitions} transitions): ${pct(sp.smooth.cellShare)} of the cells change and ${pct(sp.smooth.pixelShare)} of the pixels read a changed cell; by flight ${Object.entries(sp.byFlight).filter(([, x]) => x.variant === "smooth").map(([k, x]) => `${k} ${pct(x.cellShare)} / ${pct(x.pixelShare)}`).join(", ")}`);
     for (const l of measureLines("NODE", r.node, true)) L.push(l);
     if (r.page) for (const l of measureLines("PAGE", r.page, false)) L.push(l);

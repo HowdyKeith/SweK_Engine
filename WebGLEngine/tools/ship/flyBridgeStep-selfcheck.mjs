@@ -488,6 +488,8 @@ const world = () => {
 }
 {
     const outs = [], errs = [], w = world(), io = (kit, extra = {}) => ({ out: (l) => outs.push(l), err: (l) => errs.push(l), kit, ...extra });
+    const dead = { eye: () => { throw new Error("REACHED"); }, maps: () => { throw new Error("REACHED"); }, keyValues: () => { throw new Error("REACHED"); }, measure: () => { throw new Error("REACHED"); }, runPage: async () => { throw new Error("REACHED"); } };
+    const safe = async (argv, io_) => { try { return await X.main(argv, io_); } catch (e) { return "threw: " + String((e && e.message) || e); } };
     const code = await X.main(["--frames", "4", "--reps", "2"], io(w.kit)), text = outs.join("\n");
     ok("main: a good run exits 0 and prints the report, the sixteen forecast lines and ONE BRIDGE_JSON line; the shortened try-out says so first", code === 0 && errs.length === 0 && /^  ----  SHORTENED: 4 frames a flight, not the registered 157; this is a try-out and not register 50's experiment/.test(outs[0]) && (text.match(/FORECAST B\d+: /g) || []).length === 16 && outs.filter((l) => l.startsWith("BRIDGE_JSON ")).length === 1 && outs[1] === BX.formatReport(JSON.parse(outs.find((l) => l.startsWith("BRIDGE_JSON ")).slice(12)))[0]);
     ok("main: the run is the options': 4 frames, 2 repetitions; the page was asked once", eq(w.calls.key, [4, 4, 4]) && w.calls.measure.reps === 2 && w.calls.page.length === 1);
@@ -508,21 +510,194 @@ const world = () => {
     ok("...and the reason is cut to 200 characters", c6b === 1 && errs.length === 1 && errs[0] === "[flyBridgeStep] could not write --out nowhere/r.json: " + "y".repeat(200));
     outs.length = 0; errs.length = 0; const w6c = world(); w6c.kit.runPage = async () => ({ skipped: true, reason: "r" }); const c6c = await X.main(["--frames", "4", "--out", "r.json"], io(w6c.kit, { writeFile: () => { throw new Error("disk full"); } }));
     ok("a lost page and an unwritable --out together: the exit is 1 (the file failure is the later word)", c6c === 1 && errs.length === 2);
-    outs.length = 0; errs.length = 0; const c7 = await X.main(["--eyemap", "zhao.json"], io({}));
+    outs.length = 0; errs.length = 0; const c7 = await safe(["--eyemap", "zhao.json"], io(dead));
     ok("--eyemap is refused by name before anything runs; exit 2; nothing printed to stdout", c7 === 2 && outs.length === 0 && errs.length === 1 && /\[flyBridgeStep\] --eyemap is not taken in this round/.test(errs[0]) && /Zhao's values stay outside the repository/.test(errs[0]));
-    errs.length = 0; const c8 = await X.main(["--eyemap=zhao.json"], io({}));
+    errs.length = 0; const c8 = await safe(["--eyemap=zhao.json"], io(dead));
     ok("--eyemap=<file> is refused too, naming the option without its value", c8 === 2 && /--eyemap is not taken/.test(errs[0]) && !/zhao\.json/.test(errs[0]));
-    errs.length = 0; const c8b = await X.main(["--frames", "4", "--eyemap"], io({}));
+    errs.length = 0; const c8b = await safe(["--frames", "4", "--eyemap"], io(dead));
     ok("--eyemap anywhere in the line is refused (after other options too)", c8b === 2 && /--eyemap is not taken/.test(errs[0]));
-    errs.length = 0; const c9 = await X.main(["--bogus"], io({}));
+    errs.length = 0; const c9 = await safe(["--bogus"], io(dead));
     ok("an unknown option is refused through the shared parser; exit 2", c9 === 2 && errs.length > 0);
-    errs.length = 0; const c10 = await X.main(["--frames", "1"], io({}));
+    errs.length = 0; const c10 = await safe(["--frames", "1"], io(dead));
     ok("a number out of range is refused with its range; exit 2", c10 === 2 && errs.some((l) => /--frames 1 -- a whole number from 2 to 157/.test(l)));
-    errs.length = 0; const c11 = await X.main(["--reps", "x"], io({}));
+    errs.length = 0; const c11 = await safe(["--reps", "x"], io(dead));
     ok("a number that is not one is refused by the parser; exit 2", c11 === 2 && errs.length > 0);
     const src = fs.readFileSync(CMD, "utf8");
     ok("the command's header says nothing is asserted on time, that --eyemap is refused, that --frames is a try-out, and what each exit status means", /NOTHING IS ASSERTED ON TIME/.test(src) && /--eyemap is REFUSED by name/.test(src) && /--frames shortens the flights for a try-out/.test(src) && /Exit status: 0 it ran, 1 the report was printed and the --out file could not be written, 2 a bad option, 3 the page was wanted and was skipped or failed/.test(src));
     ok("every message of the command is tagged [flyBridgeStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)", !/io\.err\((?!`\$\{TAG\}|l\))/.test(src) && (src.match(/io\.err\(`\$\{TAG\}/g) || []).length === 3);
+}
+
+// ============================================================================================================================================
+sec("12b. THE ROWS THE SWEEP ASKED FOR (round 50.2: each closes a mutant that left every row above green, or pins a text the rows above matched only in part)");
+{
+    // ---- the maps' bounds and what is a map (MG0094, MH053)
+    const mkMo = (o) => ({ kind: "mosaic", w: 2, h: 2, n: 3, idx: Int32Array.of(0, 1, 2, -1), ...o }), fnMap = Object.assign(() => 1, mkMo({}));
+    ok("a w, an h or an n of 0 is refused, each alone, naming the field and the function; a function that carries a map's fields is not a map", ["invertMap", "createTunedBridge", "createDeltaBridge", "createPhasedBridge"].every((name) => [["w", { w: 0 }], ["h", { h: 0 }], ["n", { n: 0 }]].every(([f, o]) => throwsWith(() => BX[name](mkMo(o)), new RegExp(`^${name}: map\\.${f} 0 -- a whole number, at least 1$`))) && throwsWith(() => BX[name](fnMap), new RegExp(`^${name}: map -- a flyEyeToFrame map, mosaic or smooth$`))));
+    // ---- the delta's first call (MG0268)
+    const gs = smoothMap(4, 2, 8, [[[0, 1]], [], [[3, 1], [4, 0.5]], [[7, 1]], [[1, 1]], [], [[2, 0.5], [5, 0.5]], [[6, 1]]]), gm = mosaicMap(4, 2, 8, [0, -1, 2, 3, 4, -1, 5, 7]);
+    const firstCases = [Float32Array.from({ length: 8 }, () => 0), Float32Array.from([0, 0, 0, 0.5, 0, 0, 0, 0]), Float32Array.from([0, 0, 0, 0, 0, 0, 0, -0])];
+    ok("the delta's FIRST call is the whole frame whatever the values: an all-zero vector, one nonzero cell of eight and a lone -0 give the reference's frame on a smooth map with two empty pixels and a mosaic map with two grey pixels, and the empty and the grey pixels are 0.5, not the frame's zero start", [gs, gm].every((m) => firstCases.every((v) => frameEq(BX.createDeltaBridge(m).frame(v), B.eyeFrame(m, v)))) && [gs, gm].every((m) => { const f = BX.createDeltaBridge(m).frame(firstCases[0]); return f.data[1] === 0.5 && f.data[5] === 0.5; }));
+    // ---- the quarter's edge for an n that is not a multiple of 4, and a change beyond the n-th value (MH101, MG0284)
+    const q7 = smoothMap(4, 2, 7, [[[0, 1]], [[1, 1]], [[2, 1]], [[3, 1]], [[4, 1]], [[5, 1]], [[6, 1]], [[0, 0.5], [6, 0.5]]]), [q7w, q7c] = countingArr(q7.wt), qd = BX.createDeltaBridge({ ...q7, wt: q7w }), qv = Float32Array.from([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]);
+    const rd = (v) => { const b = q7c.n, f = qd.frame(v); return [q7c.n - b, frameEq(f, B.eyeFrame(q7, v))]; };
+    const g1 = rd(qv); qv[2] = 0.31; qv[4] = 0.51; const g2 = rd(qv); qv[5] = 0.61; const g3 = rd(qv);
+    ok("the quarter's edge for 7 cells and 9 taps: the first call reads 9; two changed cells (2 x 4 = 8 > 7) are the whole frame (9 reads); one changed cell (4 <= 7) reads the 1 tap of its pixel; every frame is the reference's", eq(g1, [9, true]) && eq(g2, [9, true]) && eq(g3, [1, true]), JSON.stringify([g1, g2, g3]));
+    const p8 = smoothMap(4, 2, 8, Array.from({ length: 8 }, (_, c) => [[c, 1]])), [p8w, p8c] = countingArr(p8.wt), pd = BX.createDeltaBridge({ ...p8, wt: p8w });
+    const pl = Float32Array.from([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((x) => x / 16)); pd.frame(pl); pl[2] = 0.5; pl[5] = 0.25; pl[8] = 0.75; const pb = p8c.n, pf = pd.frame(pl);
+    ok("a change beyond the n-th value is not a change: two cells of eight changed and the ninth value too (a quarter exactly, not above it): only the two pixels are read (2 taps), and the frame is the reference's", p8c.n - pb === 2 && frameEq(pf, B.eyeFrame(p8, pl)), `${p8c.n - pb} tap reads`);
+    // ---- values that are plain doubles (MH080)
+    const [dw, dc] = countingArr(p8.wt), dd = BX.createDeltaBridge({ ...p8, wt: dw }), dv = [0.1, 0.2, 0.3, 0.7, 1 / 3, 2 / 3, 0.9, 1e-3];
+    dd.frame(dv); const db0 = dc.n; dd.frame(dv.slice()); const db1 = dc.n; dv[3] = 0.7 + 1e-12; const df = dd.frame(dv);
+    ok("values that are plain doubles (not float32): the same values again read nothing; a change of 1e-12 (invisible in float32) is a change: 1 tap is read, and the frame is the reference's", db1 === db0 && dc.n - db1 === 1 && frameEq(df, B.eyeFrame(p8, dv)), `${db1 - db0} then ${dc.n - db1} tap reads`);
+    // ---- weights that are doubles (MH028)
+    const wd = total(dims.map(([w, h], i) => battery(randSmooth(w, h, 2 + (i % 7), 6, () => 0.05 + rnd(), Float64Array), 22)));
+    ok("SMOOTH with weights that are doubles and not float32 (0.05 + a random number): tuned, delta and the phased copy equal the reference on every frame (a weight rounded to float32 first would not)", wd.frames === 16 * 22 && wd.bad.tuned === 0 && wd.bad.delta === 0 && wd.bad.phased === 0, `tuned ${wd.bad.tuned}, delta ${wd.bad.delta}, phased ${wd.bad.phased} differ`);
+    // ---- a fresh frame each call, MOSAIC too (MH062)
+    const g = real(), mt = BX.createTunedBridge(g.mosaic), mdl = BX.createDeltaBridge(g.mosaic), mvv = randVals(757), mwant = B.eyeFrame(g.mosaic, mvv);
+    const t1 = mt.frame(mvv), t2 = mt.frame(mvv), dl1 = mdl.frame(mvv), dl2 = mdl.frame(mvv);
+    ok("MOSAIC: a tuned and a delta frame are each a fresh Float32Array every call; writing into the first changes nothing of the second or of the next call", t1.data !== t2.data && t1.data.buffer !== t2.data.buffer && dl1.data !== dl2.data && dl1.data.buffer !== dl2.data.buffer && (() => { t1.data.fill(7); dl1.data.fill(7); return frameEq(t2, mwant) && frameEq(dl2, mwant) && frameEq(mt.frame(mvv), mwant) && frameEq(mdl.frame(mvv), mwant); })());
+    // ---- firstBitDiff's guards each stand alone (MG0368, MG0370, MH144, MH145, MH146, MH148)
+    const F32 = (a) => Float32Array.from(a), six = [1, 2, 3, 4, 5, 6], fb = BX.firstBitDiff;
+    ok("firstBitDiff: two frames whose every common word is equal are different when only their w differs, only their h differs, or only the length of their data differs (the shorter a prefix of the longer, either way); the same frame is -1", fb({ w: 2, h: 3, data: F32(six) }, { w: 3, h: 3, data: F32(six) }) === 0 && fb({ w: 2, h: 3, data: F32(six) }, { w: 2, h: 4, data: F32(six) }) === 0 && fb({ w: 2, h: 3, data: F32(six) }, { w: 2, h: 3, data: F32(six.slice(0, 5)) }) === 0 && fb({ w: 2, h: 3, data: F32(six.slice(0, 5)) }, { w: 2, h: 3, data: F32(six) }) === 0 && fb({ w: 2, h: 3, data: F32(six) }, { w: 2, h: 3, data: F32(six) }) === -1);
+    const bg = new Float32Array(10).map((_, i) => i + 0.5), vo = new Float32Array(bg.buffer, 8, 4), vc = Float32Array.from(vo);
+    ok("firstBitDiff reads the SECOND frame at its own offset into its buffer too (the view in either position)", fb({ w: 2, h: 2, data: vc }, { w: 2, h: 2, data: vo }) === -1 && fb({ w: 2, h: 2, data: vo }, { w: 2, h: 2, data: vc }) === -1 && fb({ w: 2, h: 2, data: vc }, { w: 2, h: 2, data: vo.map((x, i) => (i === 2 ? 0 : x)) }) === 2);
+    // ---- checksum is unsigned (MH153)
+    const cks = Array.from({ length: 64 }, (_, k) => BX.checksum({ w: 1, h: 1, data: Float32Array.of(k) }));
+    ok("checksum is an unsigned 32-bit number whatever the frame: 64 one-pixel frames give 64 different integers from 0 to 4294967295, and some have the top bit set (a signed result would be negative there)", cks.every((c) => Number.isInteger(c) && c >= 0 && c <= 0xffffffff) && cks.some((c) => c > 0x7fffffff) && new Set(cks).size === 64);
+    // ---- a bridge that differs does not change the checksums, and each is judged against the reference alone (MH203, MH204, MH205, MH210)
+    const tw = mkWorld({ tamper: [{ kind: "tuned", id: "a:1", pixel: 2 }, { kind: "delta", id: "b:0", pixel: 1 }, { kind: "phased", id: "c:2", pixel: 3 }] }), rtw = BX.measureBridge(tw.env);
+    ok("when one tuned, one delta and one phased frame differ, the checksums are still the REFERENCE's frames', and each bridge is judged against the reference alone (1, 1 and 1 differences: the tuned bridge's does not make the delta bridge differ)", Object.entries(tw.series).every(([k, s]) => s.raws.every((raw, i) => rtw.checksums[k][i] === BX.checksum(B.eyeFrame(tw.maps[s.variant], BX.unpack(raw, NC))))) && rtw.equal.tunedBad === 1 && rtw.equal.deltaBad === 1 && rtw.equal.phasedBad === 1, JSON.stringify(rtw.equal));
+    // ---- a difference at pixel 0, wherever it is (MG0516, MG0517, MG0521, MG0522, MG0541, MG0542)
+    ok("a difference at PIXEL 0 is counted in its own field and named, for the tuned, the delta and the phased bridge, on a flight and on the noise, first frame or not", [["tuned", "noise:0", "noiseTunedBad"], ["delta", "noise:1", "noiseDeltaBad"], ["phased", "b:2", "phasedBad"], ["phased", "noise:0", "phasedBad"], ["delta", "a:0", "deltaBad"], ["tuned", "c:4", "tunedBad"]].every(([kind, id, field]) => { const q = BX.measureBridge(mkWorld({ tamper: [{ kind, id, pixel: 0 }] }).env).equal; return q[field] === 1 && !!q.first && q.first.which === kind && q.first.pixel === 0 && q.first.series === id.split(":")[0] && q.first.frame === Number(id.split(":")[1]); }));
+    // ---- a series of exactly two frames (MG0464, MG0467)
+    const w2 = mkWorld(), r2f = (() => { try { return BX.measureBridge({ ...w2.env, series: { z: { variant: "smooth", raws: w2.series.b.raws.slice(0, 2) } } }); } catch (e) { return e; } })();
+    ok("a series of exactly two frames is taken (one transition), as is a noise of exactly two", !(r2f instanceof Error) && r2f.series === 1 && r2f.frames === 2 && r2f.sparsity.byFlight.z.transitions === 1 && r2f.equal.noiseFrames === 2, String(r2f && r2f.message));
+    // ---- the defaults of the measurement: the clock reaches the phased copy, and the default factories are the registered bridges (MH251, MH246 to MH250)
+    let tick = 0; const dm = BX.measureBridge({ maps: tinyMaps(), series: tinySeries(), n: NC, reps: 1, warmReps: 0, phaseReps: 1, now: () => ++tick });
+    ok("with the default bridges and a counting clock, the phased copy is handed the measurement's clock: every phase of every phased call takes 1 (a third of the time each, 3 ms a call), for the smooth and for the mosaic; and nothing differs", dm.equal.tunedBad + dm.equal.deltaBad + dm.equal.phasedBad + dm.equal.noiseTunedBad + dm.equal.noiseDeltaBad === 0 && ["smooth", "mosaic"].every((v) => BX.PHASES.every((q) => dm.phases[v][q].median === 1 && near(dm.phases[v][q].share, 1 / 3)) && dm.phaseTotalMs[v] === 3));
+    const msrc = read("brain/flyBridgeFast.mjs");
+    ok("the default factories are the registered bridges (a source pin: their frames are bit-equal to one another by construction, so a swap cannot be seen in them): the reference is eyeFrame over the reference's cellValues; tuned is createTunedBridge and delta createDeltaBridge, each over unpack; the phased copy gets the clock", /ref: env\.ref \|\| \(\(map\) => \(raw\) => B\.eyeFrame\(map, C\.cellValues\(raw, map\.n\)\)\),/.test(msrc) && /tuned: env\.tuned \|\| \(\(map\) => \{ const b = createTunedBridge\(map\); return \(raw\) => b\.frame\(unpack\(raw, map\.n\)\); \}\),/.test(msrc) && /delta: env\.delta \|\| \(\(map\) => \{ const b = createDeltaBridge\(map\); return \(raw\) => b\.frame\(unpack\(raw, map\.n\)\); \}\),/.test(msrc) && /phased: env\.phased \|\| \(\(map, clock\) => createPhasedBridge\(map, \{ now: clock \}\)\),/.test(msrc));
+}
+{
+    // ---- the forecasts: the bounds are read with 1e-9, inclusive (MG0608, MG0609, MG0611, MG0614, MG0661, MG0665, MH321), and the edges of the rows
+    const cases = [
+        ["B3", 0.85, "ge", (r, x) => { r.node.phases.smooth.pixels.share = x; }],
+        ["B4", 0.15, "ge", (r, x) => { r.node.phases.mosaic.unpack.share = x; r.node.phases.mosaic.alloc.share = 0; }],
+        ["B5", 0.25, "le", (r, x) => { r.node.sparsity.smooth.cellShare = x; }],
+        ["B5", 0.5, "le", (r, x) => { r.node.sparsity.smooth.pixelShare = x; }],
+        ["B6", 1.3, "ge", (r, x) => { r.node.ratio.smooth.tuned = x; }],
+        ["B7", 2.0, "ge", (r, x) => { r.node.ratio.smooth.tuned = x; }],
+        ["B8", 2.0, "ge", (r, x) => { r.node.ratio.smooth.delta = x; }],
+        ["B9", 3.0, "ge", (r, x) => { r.node.ratio.smooth.delta = x; }],
+        ["B10", 0.6, "le", (r, x) => { r.node.times.smooth.delta.median = x; }],
+        ["B13", 1.5, "ge", (r, x) => { r.node.ratio.mosaic = { tuned: x, delta: 0 }; }],
+        ["B14", 1.5, "ge", (r, x) => { r.node.times.smooth.delta.median = 1; r.node.times.smooth.delta.p90 = x; }],
+        ["B15", 1.15, "le", (r, x) => { r.node.times.noise.tuned.median = 1; r.node.times.noise.delta.median = x; }],
+    ];
+    const verdicts = (id, bound, dir, fn) => [1e-9, 5e-10, 2e-9, 0].map((d) => heldOf(edit((r) => fn(r, dir === "ge" ? bound - d : bound + d)), id));
+    const bad = cases.filter(([id, bound, dir, fn]) => !eq(verdicts(id, bound, dir, fn), [true, true, false, true]));
+    ok("every bound is read with 1e-9, INCLUSIVE (register 49.1): the bound less (a lower bound) or plus (an upper one) 1e-9 holds, 5e-10 holds, 2e-9 misses, and the bound itself holds; for B3, B4, B5 (twice), B6 to B10 and B13 to B15", bad.length === 0, bad.map(([id, , , fn]) => id).join(","));
+    ok("B1 and B2 hold with exactly one frame (and no difference); B1 misses with none", heldOf(edit((r) => { r.node.equal.frames = 1; }), "B1") === true && heldOf(edit((r) => { r.page.equal.frames = 1; }), "B2") === true && heldOf(edit((r) => { r.page.equal.frames = 0; }), "B2") === false);
+    const win = (fn) => { const r = rec(); r.platform = "win32"; fn(r); return r; };
+    ok("a bound is not met by minus infinity (B5's share, B11's delta median); a win32 page with a ratio and no times, or with times and no ratio, is NOT READ for B16 and nothing throws; a page with an extra series' checksums does not equal node's (B2)", heldOf(edit((r) => { r.node.times.smooth.delta.median = -Infinity; }), "B11") === false && heldOf(edit((r) => { r.node.sparsity.smooth.cellShare = -Infinity; }), "B5") === false && heldOf(win((r) => { delete r.page.times; }), "B16") === null && heldOf(win((r) => { delete r.page.ratio; }), "B16") === null && heldOf(edit((r) => { r.page.checksums.extra = [1, 2]; }), "B2") === false);
+    // ---- the rows' texts and details, pinned (the text mutants of the forecast rows; the number formats)
+    const GOLD = {
+        texts: {
+            B1: "tuned's and delta's frames, and the phased copy's, equal the reference eyeFrame's bit for bit on all 942 frames and the noise series, in node",
+            B2: "the same in the page, and every page frame's checksum equals node's",
+            B3: "PHASES, smooth: the pixel loop is at least 85.0% of the reference bridge and the unpack and the allocation together under 10.0%, in node",
+            B4: "PHASES, mosaic: the unpack and the allocation are at least 15.0% of the reference mosaic bridge, in node",
+            B5: "THE SPARSITY: frame to frame on the registered flights the mean share of cells changed is at most 25.0% and the mean share of smooth pixels with a changed tap at most 50.0%",
+            B6: "the tuned smooth bridge's median is at least 1.3 x faster than the reference's, in node",
+            B7: "... at least 2 x faster",
+            B8: "the delta smooth bridge's median is at least 2 x faster than the reference's, in node",
+            B9: "... at least 3 x faster",
+            B10: "the delta smooth bridge's median is <= 0.6 ms in node",
+            B11: "the delta is faster than tuned at the median, smooth, in node",
+            B12: "in the page, the ratio of the medians (reference over delta, smooth) is within 30.0% of node's",
+            B13: "MOSAIC: the faster of the two fast bridges is at least 1.5 x faster than the reference mosaic bridge, in node",
+            B14: "the delta's cost follows the stimulus: its smooth p90 is at least 1.5 x its own median, in node",
+            B15: "the worst case is cheap: on the noise series (every cell changes every frame) the delta's median is at most 1.15 x the tuned bridge's, in node",
+            B16: "ON THE RIG, in the page: the delta's smooth median is <= 0.7 ms and at least 2 x faster than the reference's (the gate's clock is graded apart, B16g)"
+        },
+        A: [
+        [true, "equal on all 942 frames and 157 noise frames"],
+        [true, "page: equal on all 942 frames and 157 noise frames; checksums equal to node's"],
+        [true, "unpack 4.0%, alloc 3.0%, pixels 93.0% (the phases sum to 1.250 ms a call)"],
+        [true, "unpack 12.0%, alloc 8.0%, pixels 80.0% (the phases sum to 0.490 ms a call)"],
+        [true, "cells 19.0%, pixels 43.0% over 312 transitions; by flight smooth-loom 17.1%/41.1%, smooth-pass 21.1%/45.1%"],
+        [true, "tuned 2.41 x, delta 3.97 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"],
+        [true, "tuned 2.41 x, delta 3.97 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"],
+        [true, "tuned 2.41 x, delta 3.97 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"],
+        [true, "tuned 2.41 x, delta 3.97 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"],
+        [true, "0.311 ms (the reference's 1.234)"],
+        [true, "delta 0.311 ms against tuned 0.512"],
+        [true, "page 3.56 x against node's 3.97 x (page: reference 1.600 ms, delta 0.450)"],
+        [true, "tuned 1.61 x, delta 1.72 x (reference 0.500 ms, tuned 0.310, delta 0.290)"],
+        [true, "p90 0.543 against median 0.311 ms (1.75 x), max 1.900"],
+        [true, "delta 0.620 ms against tuned 0.600 (1.03 x); reference 1.300"],
+        [null, "platform linux: the rig is win32"]
+        ],
+        diff: {
+            B: { B16: [true, "page: delta 0.450 ms, 3.56 x (reference 1.600 ms)"] },
+            C: { B1: [false, "DIFFER: tuned 2, delta 0, phased 0 of 942; noise: tuned 0, delta 0 of 157; first: tuned at smooth-loom frame 7 pixel 41"], B2: [false, "page: DIFFER: tuned 0, delta 1, phased 0 of 942; noise: tuned 0, delta 0 of 157; first: ?; checksums DIFFER from node's"], B6: [true, "tuned 12.3 x, delta none (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B7: [true, "tuned 12.3 x, delta none (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B8: [false, "tuned 12.3 x, delta none (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B9: [false, "tuned 12.3 x, delta none (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B12: [null, "a ratio is missing, the page's or node's"], B13: [false, "tuned none, delta none (reference 0.500 ms, tuned 0.310, delta 0.290)"], B15: [null, "no noise series", "the worst case is cheap: on the noise series the delta's median is at most 1.15 x the tuned bridge's, in node"] },
+            D: { B2: [null, "no page measurement"], B12: [null, "no page measurement"], B16: [null, "no page measurement"] },
+            F: { B6: [true, "tuned 10.0 x, delta 123.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B7: [true, "tuned 10.0 x, delta 123.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B8: [true, "tuned 10.0 x, delta 123.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B9: [true, "tuned 10.0 x, delta 123.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B12: [false, "page 3.56 x against node's 123.5 x (page: reference 1.600 ms, delta 0.450)"] },
+            G: { B3: [false, "unpack undefined, alloc 3.0%, pixels 93.0% (the phases sum to 1.250 ms a call)"], B6: [true, "tuned 2.41 x, delta 3.97 x (reference median undefined ms, tuned 0.512, delta 0.311)"], B7: [true, "tuned 2.41 x, delta 3.97 x (reference median undefined ms, tuned 0.512, delta 0.311)"], B8: [true, "tuned 2.41 x, delta 3.97 x (reference median undefined ms, tuned 0.512, delta 0.311)"], B9: [true, "tuned 2.41 x, delta 3.97 x (reference median undefined ms, tuned 0.512, delta 0.311)"], B10: [true, "0.311 ms (the reference's undefined)"] },
+            H: { B12: [true, "page 3.56 x against node's 3.97 x (page: reference undefined ms, delta undefined)"] },
+            I: { B12: [null, "a ratio is missing, the page's or node's"], B16: [null, "the page's times or ratio are missing"] },
+            E: { B1: [false, "DIFFER: tuned 0, delta 1, phased 0 of 942; noise: tuned 0, delta 0 of 157; first: ?"], B6: [true, "tuned 9.50 x, delta 10.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B7: [true, "tuned 9.50 x, delta 10.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B8: [true, "tuned 9.50 x, delta 10.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B9: [true, "tuned 9.50 x, delta 10.5 x (reference median 1.234 ms, tuned 0.512, delta 0.311)"], B12: [null, "a ratio is missing, the page's or node's"], B16: [null, "platform unknown: the rig is win32"] }
+        },
+    };
+    const recs = {
+        A: rec(), B: win((r) => {}), C: edit((r) => { r.node.equal.tunedBad = 2; r.node.equal.first = { series: "smooth-loom", frame: 7, which: "tuned", pixel: 41 }; r.page.equal.deltaBad = 1; r.page.checksums["smooth-loom"][1] = 99; r.node.ratio.smooth = { tuned: 12.34, delta: null }; r.node.ratio.mosaic = { tuned: null, delta: null }; r.page.ratio.smooth.delta = 10; delete r.node.times.noise; }),
+        D: (() => { const r = rec({}, null); r.platform = "win32"; r.agent = undefined; return r; })(),
+        F: edit((r) => { r.node.ratio.smooth = { tuned: 10, delta: 123.456 }; }),
+        G: edit((r) => { r.node.times.smooth.ref.median = undefined; r.node.phases.smooth.unpack.share = undefined; }),
+        H: edit((r) => { delete r.page.times; }),
+        I: win((r) => { delete r.page.ratio; }),
+        E: edit((r) => { r.platform = undefined; r.node.equal.deltaBad = 1; r.node.equal.first = null; r.node.ratio.smooth = { tuned: 9.5, delta: 10.5 }; r.page.ratio.smooth.delta = null; }),
+    };
+    const base = GOLD.A.map((x, i) => ({ id: "B" + (i + 1), held: x[0], detail: x[1], text: GOLD.texts["B" + (i + 1)] }));
+    const want = (k) => base.map((b) => { const d = (GOLD.diff[k] || {})[b.id]; return { id: b.id, held: d ? d[0] : b.held, text: d && d[2] !== undefined ? d[2] : b.text, detail: d ? d[1] : b.detail }; });
+    for (const [k, r] of Object.entries(recs)) {
+        const got = BX.forecastRows(r).map((x) => ({ id: x.id, held: x.held, text: x.text, detail: x.detail })), w = want(k), off = got.map((x, i) => (eq(x, w[i]) ? null : x.id)).filter(Boolean);
+        ok(`the forecast rows of record ${k} (${{ A: "the model record, linux, with a page", B: "the same on win32: B16 is read", C: "differences, a missing ratio, no noise, a node ratio missing", D: "win32 with no page and no agent", E: "no platform, a difference with no first, a missing page ratio", F: "a ratio of exactly 10 and one of 100 or more", G: "a median and a share that are not numbers", H: "a page with a ratio and no times", I: "a win32 page with times and no ratio" }[k]}) are pinned word for word: id, verdict, text and detail`, off.length === 0, off.map((id) => `${id}: ${JSON.stringify(got.find((x) => x.id === id))}`).join(" | ").slice(0, 600));
+    }
+    const gr = BX.gateRow(90.5), gn = BX.gateRow(NaN);
+    ok("B16g's row, word for word: the text, the id, the detail with its one decimal, and `no clock`", eq(gr, { id: "B16g", text: "the gate runs in 150 s or less here", held: true, detail: "90.5 s" }) && eq(gn, { id: "B16g", text: "the gate runs in 150 s or less here", held: false, detail: "no clock" }));
+    // ---- the report: a page without an agent string is still a page; the order; the noise has no ratios (MH402, MH403, MH405, MH408)
+    const pf = BX.formatReport(edit((q) => { q.agent = ""; }));
+    ok("a page measurement whose agent string is empty is still a page measurement: the first line says `page: agent unknown` and the page's lines are printed", pf[0] === "  ----  node v22 on linux; page: agent unknown" && pf.some((l) => /^  ----  PAGE SMOOTH, ms/.test(l)) && pf.some((l) => /^  ----  PAGE NOISE, ms/.test(l)));
+    const RL = BX.formatReport(rec()), ix = (re) => RL.findIndex((l) => re.test(l));
+    ok("the report's lines come in their order: the machine, the sparsity, NODE equality, NODE SMOOTH, MOSAIC, NOISE, the node's phase lines, then PAGE equality, SMOOTH, MOSAIC, NOISE, then the forecasts", ix(/^  ----  node /) === 0 && ix(/the sparsity/) === 1 && ix(/NODE equality/) < ix(/NODE SMOOTH/) && ix(/NODE SMOOTH/) < ix(/NODE MOSAIC/) && ix(/NODE MOSAIC/) < ix(/NODE NOISE/) && ix(/NODE NOISE/) < ix(/NODE the reference smooth/) && ix(/NODE the reference mosaic/) < ix(/PAGE equality/) && ix(/PAGE equality/) < ix(/PAGE SMOOTH/) && ix(/PAGE SMOOTH/) < ix(/PAGE MOSAIC/) && ix(/PAGE MOSAIC/) < ix(/PAGE NOISE/) && ix(/PAGE NOISE/) < ix(/FORECAST B1:/));
+    const nz = BX.formatReport(edit((q) => { q.node.ratio.noise = { tuned: 2, delta: 2 }; }));
+    ok("the noise line has no ratios even when the record carries some", nz.some((l) => /NODE NOISE/.test(l)) && !nz.some((l) => /NODE NOISE.*ratios/.test(l)) && nz.some((l) => /NODE SMOOTH.*ratios tuned/.test(l)));
+}
+{
+    // ---- the command: what the rows above matched in part (CB09, CB19, CB25, CB28, CB45, CB92, PS18, CG0125, CG0132, CG0144, CG0147, CT0032)
+    const w = world(); await X.runBridge({ frames: 200, reps: 1, kit: w.kit });
+    ok("runBridge with more frames than the stimulus has: the noise is the registered 157 frames long and the flights have their own 157", w.calls.measure.noise.raws.length === 157 && w.calls.measure.series["mosaic-loom"].raws.length === 157 && eq(w.calls.key, [157, 157, 157]));
+    const wp = world(); delete wp.kit.platform; delete wp.kit.nodeVersion; const rp = await X.runBridge({ frames: 4, reps: 1, kit: wp.kit });
+    ok("a kit that names no platform and no node version gets this process's", rp.platform === process.platform && rp.nodeVersion === process.version);
+    let eyes = 0; const we = world(), eye0 = we.kit.eye; we.kit.eye = () => { eyes++; return eye0(); }; await X.runBridge({ frames: 4, reps: 1, kit: we.kit });
+    ok("the eye is built once and the maps are made from that one", eyes === 1);
+    const gg = real(), wm = world(); wm.kit.eye = () => gg.eye; wm.kit.maps = () => ({ mosaic: gg.mosaic, smooth: gg.smooth }); wm.kit.keyValues = (e, rows) => rows.map((row, i) => Float32Array.from({ length: 757 }, (_, c) => ((i * 7 + c * 3) % 13) / 13)); delete wm.kit.measure;
+    const rm = await X.runBridge({ frames: 3, reps: 2, page: false, kit: wm.kit });
+    ok("with no measurement in the kit the module's own is used, with the repetitions asked for (2) and the real maps: 6 series of 3 frames, 3 noise frames, no difference", rm.node.reps === 2 && rm.node.series === 6 && rm.node.frames === 18 && rm.node.equal.noiseFrames === 3 && rm.node.equal.tunedBad + rm.node.equal.deltaBad + rm.node.equal.phasedBad === 0);
+    const wn = world(); wn.kit.runPage = async () => ({ ok: true, result: { r: { scripted: "page" }, agent: "A" } }); const rn = await X.runBridge({ frames: 4, reps: 1, kit: wn.kit });
+    ok("a page that gives no list of errors leaves an empty one in the record", eq(rn.pageErrors, []) && rn.page.scripted === "page");
+    ok("noiseValues takes its seed as an unsigned 32-bit number: -0.5 is 0 and 2^32 + 7 is 7", eq(X.noiseValues(-0.5, 2, 3), X.noiseValues(0, 2, 3)) && eq(X.noiseValues(2 ** 32 + 7, 2, 3), X.noiseValues(7, 2, 3)) && !eq(X.noiseValues(7, 2, 3), X.noiseValues(8, 2, 3)));
+    ok("the page script's words are a Float32Array of 3 a cell (the same rounding as node's)", /const rawOf = \(vals\) => \{ const r = new Float32Array\(3 \* vals\.length\);/.test(X.PAGE_SCRIPT) && /export function rawOf\(vals\) \{ const r = new Float32Array\(3 \* vals\.length\);/.test(fs.readFileSync(CMD, "utf8")));
+    // a refusal never reaches the run: the kit throws if anything is asked of it
+    let reached = 0; const dead = { eye: () => { reached++; throw new Error("REACHED"); }, maps: () => { reached++; throw new Error("REACHED"); }, keyValues: () => { reached++; throw new Error("REACHED"); }, measure: () => { reached++; throw new Error("REACHED"); }, runPage: async () => { reached++; throw new Error("REACHED"); } };
+    const outs = [], errs = [], mc = async (argv) => { outs.length = 0; errs.length = 0; try { return await X.main(argv, { out: (l) => outs.push(l), err: (l) => errs.push(l), kit: dead }); } catch (e) { return "threw: " + String((e && e.message) || e); } };
+    const cs = [await mc(["--bogus"]), await mc(["--frames", "1"]), await mc(["--frames", "abc"]), await mc(["--reps", "100"]), await mc(["--eyemap", "x.json"]), await mc(["--frames", "4", "--eyemap=x.json"])];
+    ok("every refusal (an unknown option, a number out of range or not a number, --eyemap in both spellings) exits 2 and never asks the kit for anything", eq(cs, [2, 2, 2, 2, 2, 2]) && reached === 0 && outs.length === 0, `${JSON.stringify(cs)} ${reached} asks`);
+    await mc(["--eyemap", "x.json"]);
+    ok("the --eyemap refusal, word for word", eq(errs, ["[flyBridgeStep] --eyemap is not taken in this round: the bridge is measured on the generic eye only, and Zhao's values stay outside the repository (register 50; Keith 2026-11-30)"]));
+    const oo = [], ee = [], wq = world(), cq = await X.main(["--frames", "157", "--reps", "2"], { out: (l) => oo.push(l), err: (l) => ee.push(l), kit: wq.kit });
+    ok("the registered run (157 frames) is not called a try-out, and a run with no page note prints no note line (no `----  null`, no `----  undefined`); exit 0 and nothing on stderr", cq === 0 && ee.length === 0 && !oo.some((l) => /SHORTENED/.test(l)) && !oo.some((l) => /^  ----  (null|undefined)$/.test(l)) && oo.filter((l) => l.startsWith("BRIDGE_JSON ")).length === 1 && oo.filter((l) => /FORECAST B\d+:/.test(l)).length === 16);
 }
 
 // ============================================================================================================================================
