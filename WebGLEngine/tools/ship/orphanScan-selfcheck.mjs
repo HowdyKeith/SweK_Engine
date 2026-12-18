@@ -111,7 +111,7 @@ console.log("\n2b. the shaders, scanned for the first time at v4581");
 // ---- 2c. *** A FILE THAT RECORDS A PATH IS NOT A FILE THAT LOADS IT, AND THE BACKLOG IS ONE *** -----------------
 console.log("\n2c. the records that were counting as references");
 {
-    const RECORDS = ["tools/ship/nextRounds.mjs", "render/exactHash.mjs", "tools/ship/gateSweep.mjs"];
+    const RECORDS = ["tools/ship/nextRounds.mjs", "render/exactHash.mjs", "tools/ship/gateSweep.mjs", "tools/ship/orphanSets.mjs"];   // v4950: orphanSets.mjs joins -- it names the orphan census by path and had been hiding six baseline files. SABOTAGED: its REPORT_MODULE entry deleted -> this row RED by name (1 red; the whole gate takes about 380 s); restored md5-identical
     ok("!! *** the backlog is a report module -- writing an item down was hiding its own subject ***",
        RECORDS.every((r) => Object.prototype.hasOwnProperty.call(REPORT_MODULE, r)),
        "Round #44 was filed at v4579 naming ten shader paths in its `what`. FOUR of them -- ghost.frag.glsl, " +

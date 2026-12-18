@@ -55,7 +55,12 @@ function citedRepos() {
             let m; RE.lastIndex = 0;
             while ((m = RE.exec(s))) {
                 const repo = m[1];
-                if (/\.js$/.test(repo)) continue;   // "ev/esSprites.js" is a path, not a repository
+                // v4950 -- the fly-brain branch's headers name two FILES inside Shiu et al.'s repository with the licence beside them
+            // ("data/shiu_named_sets.json (MIT", "flysim/brain.py (MIT"); those are paths, the same shape as "ev/esSprites.js", and the
+            // repository itself (philshiu/Drosophila_brain_model) is named without a licence in parentheses, so it was never in this census.
+            // The baseline stays 51: nothing was added to the debt, two paths were stopped being read as repositories. SABOTAGED: this
+            // line reverted -> the debt reads 53 against 51 and the row goes red by name (that was the red); restored.
+            if (/\.(js|json|py)$/.test(repo)) continue;   // "ev/esSprites.js" is a path, not a repository
                 if (!hits.has(repo)) hits.set(repo, { licence: m[2], files: new Set() });
                 hits.get(repo).files.add(path.relative(ENG, p).replace(/\\/g, "/"));
             }
