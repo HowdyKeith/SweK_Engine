@@ -4235,3 +4235,33 @@ Also printed. **Liveness:** the cells that differ between a flight's first and l
 **The sweep (third pass, header of the gate has the log).** 97 mutants of exactly those lines, 54 of the command and 43 of the gate's helper and rows: 92 red by name at once; 5 went RED ZERO and were gate holes, closed and re-run red by name: a `firstTheta` that is not a number but coerces into one agreed (RB4 RB5 RB6), the note was never read with one angle pair (N2), and the liveness detail's recede number was the loom's because the committed record has 349 in both (R19). Three declared not observable: N12 (the note printed from a second place, the same output), R21 (the gate's own clock row weakened: a gate cannot catch the weakening of its own assertion), R22 (13b's printing loop dropped: it runs only on a hardware adapter). Every mutated file restored md5-equal; the live tree never mutated.
 
 **What is left:** the rig's read. A gate request for `tools/ship/flyChain-selfcheck.mjs` at the commit that carries this entry, for Keith to approve; the rig's result is the gate's log, read once.
+
+### 47.6 RESULT on the rig, a hardware adapter (nvidia pascal): the registered run read ONCE (gate request `gate-flychain-a55efd3f-tq7x0v`, the gate at `a55efd3f2`, run by the rig peer in 185.9 s, exit 0, 253 rows, 0 FAIL)
+
+*What I saw before the full read:* the request's default `result` view prints the log's last 30 lines, and I had seen those: the pooled `gpu median 1.80, step median 2.000 ms`, the values' error line (p95 0.002, max 1.670), the pipelined-against-lone line (0 of 471 frames differ), and `0 FAIL row(s)`. Then I read the whole log once. The lines of section 13b and the record are committed as `brain/flyChain.rig.txt` and `brain/flyChain.rig.json` (both read-only evidence, from the log verbatim).
+
+**Eleven of the fifteen forecasts held; C12, C13, C14 and C15 MISSED.** Expected by my own confidences: 10.2 of 15. The run: cube 256, 757 cells, 157 frames a flight, not shortened, hearing on, no page error.
+
+| # | read | what was printed |
+|---|---|---|
+| C1 | HELD | mosaic and smooth: loom 90, recede 0, pass 0 spikes |
+| C2 | HELD | first spike frame 152 against 152 (mosaic), 150 against 150 (smooth) |
+| C3 | HELD | N_act peak 10 against 10, 11 against 11 |
+| C4 | HELD | values against the key: median 0.000, p95 0.002, max 1.670 percent over 356,547 values |
+| C5 | HELD | the re-run equals the page's in all six pairs, by the corrected check; `rerun.angle` = `["mosaic-loom"]` |
+| C6 | HELD | pipelined against lone 0 of 471 frames differ, both variants; the two lone passes 0 of 471 |
+| C7 | HELD | the card's lone trip median 1.80 ms (1.60 mosaic, 1.90 smooth; min 1.30, max 6.20) |
+| C8 | HELD | bridge median 0.100 ms (mosaic), 1.300 ms (smooth) |
+| C9 | HELD | the model's step median 2.000 ms |
+| C10 | HELD | the lone chain's median 3.80 ms (mosaic), 5.10 ms (smooth) |
+| C11 | HELD | p90 4.40 and max 7.90 (mosaic); p90 6.40 and max 9.80 (smooth) |
+| C12 | **MISSED** | the card's trip is NOT the largest link: mosaic gpu 1.60, bridge 0.10, step 2.00; smooth gpu 1.90, bridge 1.30, step 2.00 ms |
+| C13 | **MISSED** | pipelined against lone, medians: mosaic 3.10 against 3.80 (0.7 below, 1.0 asked); smooth 3.80 against 5.10 (1.3 below, held on its own) |
+| C14 | **MISSED** | pipelined <= 1.3 x (bridge + step): mosaic 3.10 against 2.73 (missed); smooth 3.80 against 4.29 (held on its own) |
+| C15 | **MISSED** | the whole gate 147.2 s against 120 s, of which 115.0 s is the registered run of 13b |
+
+**What it says.** (1) **The chain keeps a 10 ms frame on a real card, every frame of the 471:** the lone chain's maximum is 7.9 ms (mosaic) and 9.8 ms (smooth), the median 3.8 and 5.1; pipelined, the whole flight costs 3.2 ms a frame (mosaic) and 4.1 to 4.7 ms (smooth) on the wall clock. (2) **The answer is the same as SwiftShader's, to the frame:** the same spikes, first frames and peaks; the values' error is lower on the card (p95 0.002 against 0.003, max 1.67 against 2.41); the liveness differs by two cells on PASS (177 against 175). (3) **The model's step, not the card, is the largest link** (2.0 ms, a CPU loop over the 200 x 150 pixel frame and the lattice's 57 units, against the card's 1.6 to 1.9 ms), which is why C12 missed; in the smooth variant the bridge adds 1.3 ms of CPU. (4) **Pipelining saves less than I forecast on mosaic:** 0.7 ms of 3.8 against the 1.0 asked, and leaves a pipelined step 1.0 ms above the CPU work it overlaps (3.10 against 0.10 + 2.00), which is the submit and collect of a two-deep ring; on smooth it saves 1.3 ms and sits 0.5 ms under the registered bound.
+
+**Said plainly.** (a) **C5's `angle` list is `["mosaic-loom"]` on the rig too: my 55% forecast that it would be empty on the rig MISSED.** The same engine-Math pair (Chromium against node) differs here as on SwiftShader, so the command's check as it printed on SwiftShader would have MISSED C5 on the rig as well (10 of 15 under it); the correction was needed and not only a tidy-up. The gate's 13b prints the report through the module, not through the command, so the angle NOTE is in `CHAIN_JSON`'s `rerun.angle` and not in the log's text. (b) **C15 is graded on the whole gate's clock, as registered, and I added section 13b to the gate after it was registered:** the gate without 13b ran in 32 s here; with it, 147 s. The verdict stands as MISSED; it is the price of making the gate the rig's read, and I said so before the run (47.5). (c) One card (a Pascal), a two-deep ring, hearing on, and the model's step is node JavaScript on the rig's CPU: none of the timings says what a different card or a different CPU would do. (d) C13 and C14 each held in one variant and missed in the other; the forecast said both, so both are misses.
+
+**Closed.** Register 47 is read on both adapters. The chain's open question is no longer whether it keeps up (it does: a factor of two on the median on this card, and the worst frame, 9.8 ms in the smooth variant, only just under the 10 ms) but what the 2 ms CPU step is worth moving: the model's step is the largest link and runs in node JavaScript. That is a candidate for the next round, not registered here.
