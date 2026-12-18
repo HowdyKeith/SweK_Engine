@@ -139,7 +139,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-library-default-brian2",
-        blocker: "OPEN -- runs here; touches every fly round's command, so its gate must re-run each round's selfcheck.",
+        blocker: "CLOSED 2026-12-18 by H168 (brain/HEAD_TO_HEAD.md): DEFAULT SWITCHED. brain/lifShiuWgsl.mjs defaults to Brian2's rule; brain/lifShiuPort.mjs keeps flysim's for the 49 recorded fly files and takeLifScale; all 29 fly gates green. It also fixed the H145/H148 gates H167 left red (their drivers load ?rule=port).",
         what: "After H166 and H167 every fly round from H149 to H163 is graded on Brian2's refractory rule, and the fly page uses it, but brain/lifShiuWgsl.mjs still defaults to the port's (flysim's) rule. Make Brian2's rule the library default and pin the port's rule explicitly where recorded rounds need it, so new work cannot silently use the old rule.",
         how: "Flip the default of rules in stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu; pass rules: 'port' in every recorded round's lib (H141-H165) and gate that depends on the old numbers; then run every fly selfcheck and require each recorded result to reproduce. Register it as a round with the list of files touched and a check that no fly round's recorded verdict moves.",
         why: "Two H167 findings (H149's SPARSE, H159's LB3b suppression) were artefacts of the port's rule; a default that differs from the published model invites the next round to repeat them.",

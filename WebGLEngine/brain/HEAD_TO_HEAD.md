@@ -7751,3 +7751,27 @@ Node's stepCpu on the library default; the page moved to Brian2's rule and the l
 **Verdict.** DEFAULT SWITCHED if C1-C4 pass, else NOT SWITCHED (naming the failing check).
 
 **Predictions.** DEFAULT SWITCHED 85%. H145 and H148 green with `?rule=port` 90%. No other fly gate needs more than its import changed 70%.
+
+## Round H168, RESULT (run 2026-12-18 in this sandbox)
+
+**Verdict: DEFAULT SWITCHED.** All four checks passed.
+  * C1: without `rules`, stepCpu, stepCpuActive, makeLifCpu and the kernel text equal the Brian2-rule calls (3,091 spikes on H165's test
+    net over 1,500 steps) and differ from the port's (4,818). LIF_WGSL is the Brian2 kernel.
+  * C2: brain/lifShiuPort.mjs gives 4,818 without `rules` and the main library's 3,091 when handed "brian2".
+  * C3: the only files importing lifShiuWgsl.mjs are fly-brain.html, brain/flyBrainPage-selfcheck.mjs, brain/flywireData.mjs and this
+    round's own two files (headToHead168.mjs and its gate, which compare the two libraries and so import both; not named in the
+    registration). All 49 recorded fly files and tools/ship/takeLifScale.mjs import lifShiuPort.mjs, a one-line change each.
+  * C4: all 29 fly gates green, run alone one after another (lifShiuWgsl, flyBrainPage, headToHead141-167): 18.6 s in all.
+
+**The correction this round carries:** H167's page change turned headToHead145-selfcheck row 2b and headToHead148-selfcheck row 2 red
+(the page moved to Brian2's rule, their Node references did not), and H167's write-up did not run or mention them. Their page drivers
+now load `fly-brain.html?rule=port`, the rule those rounds were run on, and both are green.
+
+**What changes for later work.** New fly code that imports brain/lifShiuWgsl.mjs gets Shiu's published rule unless it asks for
+flysim's. Every recorded round still reruns exactly as recorded through lifShiuPort.mjs.
+
+**Predictions:** 3 of 3 hit. DEFAULT SWITCHED (85%): hit. H145 and H148 green with `?rule=port` (90%): hit. No other fly gate needed
+more than its import changed (70%): hit.
+
+**Gate.** tools/ship/headToHead168-selfcheck.mjs, 12 sabotages, all red by name; one (a recorded lib added to the kept list) was caught
+only by accident, and row 1a now pins the kept list exactly.
