@@ -168,6 +168,15 @@ row("17 ROUND 96's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r96-train runs t
         R.round === 96 && J(tr.produces) === J(["render/denoise-net-count10-r96a.json", "render/denoise-net-count10-r96x.json"]) && J(tr.produces) === J(R.arms.map((a) => a.net)) &&
         J(te.produces) === J(["render/denoise-results-count10x-r96.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
 });
+row("18 ROUND 98's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r98-train runs the upscale-temporal training for round 98 and produces exactly U_TQN's net file; denoise-r98-test runs its test and produces exactly its results file", () => {
+    const tr = SJ.studyOf("denoise-r98-train"), te = SJ.studyOf("denoise-r98-test"), R = LT93.temporalRound(98);
+    const at = (s) => (s ? SJ.planFor(s, "d", "/c")[0].argv : []);
+    return !!tr && !!te && SJ.flyProblems(tr).length === 0 && SJ.flyProblems(te).length === 0 &&
+        J(at(tr)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "98", "--cache", "/c"]) &&
+        J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "98", "--cache", "/c"]) &&
+        R.round === 98 && J(tr.produces) === J(["render/upscale-net-r98.json"]) && J(tr.produces) === J(R.arms.map((a) => a.net)) &&
+        J(te.produces) === J(["render/denoise-results-upscale-quarter-r98.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[studyJobs-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);

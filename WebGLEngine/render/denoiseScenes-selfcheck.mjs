@@ -679,6 +679,15 @@ console.log("\n18. ROUND 58: FAMILY P, path-tracer.html'S OWN SIX SCENES (pre-re
         D.SPLITS_R11.train.seeds.every((x, i) => X.train.seeds[i] === x && X.train.families[i] === D.SPLITS_R11.train.families[i]) &&
         nw.every((x, i) => x === (i < 96 ? 111000 + i : 112000 + i - 96) && nf[i] === (i < 96 ? "R" : "C")) && nw.every((x) => D.isDatasetSeed(x) && !seen6.has(x) && !U.seeds.includes(x)));
 }
+{   // round 98 (section 217): U_TQN's splits -- round 72's training and validation, and a test set in no earlier set
+    const S = D.SPLITS_UPSCALE_QUARTER_98, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_BALANCED_95.T1.seeds, ...D.SPLITS_COUNT_96.T1.seeds, ...D.SPLITS_COUNT_96X.train.seeds,
+        ...D.SPLITS_UPSCALE_WIDE_94.T1.seeds, ...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds,
+        ...D.SPLITS_UPSCALE_TEMPORAL_87.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.train.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_72.val.seeds]);
+    ok("  SPLITS_UPSCALE_QUARTER_98: round 72's training and validation (the same objects), and 24 R at 113000-113023 then 24 C at 114000-114023, frozen, reserved, none an earlier seed",
+        Object.keys(S).join() === "train,val,T1" && Object.isFrozen(S) && S.train === D.SPLITS_UPSCALE_TEMPORAL_72.train && S.val === D.SPLITS_UPSCALE_TEMPORAL_72.val &&
+        T1.seeds.length === 48 && T1.seeds[0] === 113000 && T1.seeds[23] === 113023 && T1.seeds[24] === 114000 && T1.seeds[47] === 114023 &&
+        T1.families.slice(0, 24).every((f) => f === "R") && T1.families.slice(24).every((f) => f === "C") && T1.seeds.every((x) => !seen.has(x) && D.isDatasetSeed(x)));
+}
 {   // round 94 (section 207): U_TW's and U_TL's splits -- round 72's training and validation, and a new test set
     const S = D.SPLITS_UPSCALE_WIDE_94, T1 = S.T1, seen = new Set([...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_89.T1.seeds]);
     ok("  SPLITS_UPSCALE_WIDE_94: round 72's training and validation (the same objects), and 24 R at 105000-105023 then 24 C at 106000-106023, frozen, reserved, none an earlier test seed",

@@ -2857,15 +2857,15 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-utn-ship",
         blocker: "OPEN",
-        what: "Not registered: U_TN (section 212) is the candidate to replace U_TH on the 1080 class. It has U_TH's shape and device cost, so no timing round; the step is a chain and page check of render/upscale-net-r95n.json in denoise.html's 1080 chain (UT_NET_BY_ADAPTER), then Keith's call.",
-        how: "Register the check first; it reads the committed net, nothing retrained.",
-        why: "Section 211 fixed it: a qualifying net replaces U_TH on the 1080 class once its page and chain check pass.",
+        what: "Round 97, registered (section 215, Keith's request of 2026-12-18): U_TN (section 212) in the 1080's device chain and on the temporal page. H97: on the 1080, in every run that counts, U_TN's committed weights hold to the CPU on the device (the packed input within 1e-5, the image within 1e-4) and the chain with U_TN costs at most 1.25 x the chain (h75). Code: UTN_NET and readH97/h97 (render/learnedUpscaleTemporalGPU.mjs), denoise.html's ?ut=n, the gate's two section 215 lines (render/denoiseUpscaleGPU-selfcheck.mjs), the temporal page's net choice (path-tracer.html, render/temporalLive.mjs). UT_NET_BY_ADAPTER is unchanged: the switch is Keith's call after section 216.",
+        how: "On Keith's rig at the round's code commit, under section 209's timing rule: tools/render-qa's npm install, then on the 1080 a warm-up run w and the counted runs a, b, ... of realGpuRun --only denoise, stopping at the second that counts or at six; each report committed unread. Section 216 reads them.",
+        why: "Section 211 fixed it: a qualifying net replaces U_TH on the 1080 class once its page and chain check pass. U_TN's weights were trained on a loss scaled per crop and its corrections are larger than U_TH's, so the device path is held to them, not assumed.",
     },
     {
         id: "fsr4-utq-crop-loss",
         blocker: "OPEN",
-        what: "Not registered: the Intel class's U_TQ trained on round 95's crop-normalised loss, tested against U_TQ on new scenes under section 159's rule and section 207's family condition, as section 212 names it.",
-        how: "A training and a test fly job on the peer runner, as round 95's.",
+        what: "Round 98, registered (section 217, Keith's request of 2026-12-18): U_TQN, round 87's U_TQ trained as round 87 trained it on round 95's crop-normalised loss (with its C2), against U_TQ on 48 new scenes (R 113000-113023, C 114000-114023). H98: U_TQN beats U_TQ by section 159's rule, one hypothesis (threshold 0.05), C1 at 44; it qualifies only with section 207's family condition. Code: QUARTER_LOSS_ARMS, ROUND_UPSCALE_QUARTER_98 and runLossTest (render/learnedUpscaleTemporalStudy.mjs), SPLITS_UPSCALE_QUARTER_98, the round's command branches and its two study jobs.",
+        how: "Two peer-runner fly jobs: denoise-r98-train at the round's code commit (render/upscale-net-r98.json, committed unread), then denoise-r98-test at the commit holding it (render/denoise-results-upscale-quarter-r98.json). Section 218 reads the result.",
         why: "U_TN took the R gap away from U_TH at no device cost; U_TQ carries the same loss and the Intel the same gap.",
     },
     {

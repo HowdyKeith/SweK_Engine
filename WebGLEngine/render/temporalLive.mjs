@@ -19,6 +19,10 @@ import { orbitEye } from "./frameGenLive.mjs";
 
 /** The view's defaults: 128 x 128 (64 x 64 traced), 4 samples, 2.5 degrees a frame (round 32's orbit steps 1.5-4), a non-dataset scene. */
 export const LIVE_T = Object.freeze({ W: 128, sppIn: 4, stepDeg: 2.5, family: "R", seed: 990990, seedBase: 4e7, net: "render/denoise-net-r11.json", ut: "render/upscale-net-r72.json" });
+/** Section 215 (round 97): the nets the temporal view can run -- round 72's U_TH (the default until Keith's call) and round 95's U_TN, by name. */
+export const LIVE_UT_NETS = Object.freeze({ uth: Object.freeze({ file: "render/upscale-net-r72.json", label: "U_TH", round: 72 }), utn: Object.freeze({ file: "render/upscale-net-r95n.json", label: "U_TN", round: 95 }) });
+/** The file of a named temporal-view net; refuses a name that is not one of LIVE_UT_NETS. */
+export const liveUtFile = (name = "uth") => { if (!Object.hasOwn(LIVE_UT_NETS, name)) throw new Error(`temporalLive: the net is one of ${Object.keys(LIVE_UT_NETS).join(", ")} -- got ${JSON.stringify(name)}`); return LIVE_UT_NETS[name].file; };
 
 /**
  * One real frame of the chain: the scene from `eye` at half size, at `sppIn` samples with render seed `seed`, its grid shifted by

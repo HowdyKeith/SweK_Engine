@@ -33,6 +33,8 @@
 // SECTION 191: Y9 an Intel run's U_TH gate printing a section 190 line -> 1 red. Restored byte-identical.
 // ROUND 90 (section 199): M11 readH90 reading round 75's line, M12 UTQ_NET round 84's net, M13 readH90's ratio inverted -> 1 red each, restored
 //   byte-identical. The readH90 row was red on its first run from my own fixture (the line in a second entry of the same gate's name).
+// ROUND 97 (section 215), 2026-12-18: P1 UTN_NET round 95's U_TB, P2 the packed input's bound 1e-4, P3 the two sums swapped, P4 h97 without the
+//   parity, P15 U_TH's sum read as U_TN's where U_TH did not run -> 1 red each, restored byte-identical.
 // SECTION 200 (round 90's verdict rows and the wiring, sabotaged in the committed reports, the registration, the table and the page, each
 //   restored byte-identical, against this gate and denoiseUpscaleGPU-selfcheck): N3 the Intel's run a's pack typed 49.159 ms, N4 section 200
 //   calling P2 missed, N5 it keeping U_TQ out of the chain, N6 its added time 95-101 (what I first wrote), N9 the page ignoring the class's
@@ -119,6 +121,19 @@ console.log("1. ON THE CPU");
     ok("!! readH90, section 199's rule: the chain with its history and U_TQ (600) over the chain with its history (500) off the section 199 line, h75 holding at 1.20 and failing past 1.25; the not-asked line reads nothing; UTQ_NET round 87's net",
         G.readH90(r90(l199)).withUT === 600 && G.readH90(r90(l199)).without === 500 && Math.abs(G.readH90(r90(l199)).ratio - 1.2) < 1e-12 && G.h75([G.readH90(r90(l199))]) === "holds" &&
         G.h75([G.readH90(r90(l199.replace("600.000", "640.000")))]) === "fails" && G.readH90(r90("section 199: U_TQ in the chain -- not asked (?ut=q)")).ratio === null && G.UTQ_NET === "render/upscale-net-r87.json");
+    // round 97 (section 215): readH97 reads the chain gate's two U_TN lines -- the chain with U_TN over the chain (h75's threshold), U_TN over U_TH where
+    // the default drive ran U_TH (descriptive), and U_TN's parity (the packed input within 1e-5, the image within 1e-4); h97 needs both halves in every run
+    const l215 = "section 215: U_TN in the chain -- accumU 0.500 ms (device); x; the half-size chain with its history and U_TN 34.900 ms, with its history 31.500 ms, ratio 1.108 x; with U_TH 34.700 ms, U_TN over U_TH 1.006 x on win32/nvidia/pascal";
+    const p215 = "section 215: U_TN's parity -- the packed input 2.100e-7, the image 3.400e-6";
+    const r97 = (...ls) => { const b0 = rep("45.000"); return { commit: "x", gates: [{ ...b0.gates[0], measured: [...b0.gates[0].measured, ...ls] }, b0.gates[1]] }; };
+    const R97 = G.readH97(r97(l215, p215));
+    ok("!! readH97, section 215's rule: the chain with U_TN (34.9) over the chain (31.5), U_TH's 34.7 beside it, the parity's two errors; h97 holds at 1.108 with parity, fails past 1.25 or on a parity error, no verdict without either line; UTN_NET round 95's net",
+        R97.withUT === 34.9 && R97.without === 31.5 && Math.abs(R97.ratio - 34.9 / 31.5) < 1e-12 && R97.uth === 34.7 && Math.abs(R97.overUTH - 34.9 / 34.7) < 1e-12 && R97.input === 2.1e-7 && R97.image === 3.4e-6 && R97.parity === true &&
+        G.h97([R97, R97]) === "holds" && G.h97([R97, G.readH97(r97(l215.replace("34.900", "39.500"), p215))]) === "fails" &&
+        G.h97([G.readH97(r97(l215, p215.replace("3.400e-6", "2.000e-4")))]) === "fails" && G.readH97(r97(l215, p215.replace("2.100e-7", "2.000e-5"))).parity === false &&
+        G.h97([G.readH97(r97(l215))]) === "no verdict" && G.h97([G.readH97(r97(p215))]) === "no verdict" && G.h97([]) === "no verdict" &&
+        G.readH97(r97("section 215: U_TN in the chain -- not asked (?ut=n)", p215)).ratio === null &&
+        G.readH97(r97(l215.replace("; with U_TH 34.700 ms, U_TN over U_TH 1.006 x", "; U_TH not run on this adapter"), p215)).uth === null && G.UTN_NET === "render/upscale-net-r95n.json" && G.H75_RATIO === 1.25);
     ok("  U_TH's device buffers: its input at full size is the largest, 141,004,800 bytes at 1920 x 1080 -- over the default binding too, so temporalDevice raises it",
         G.temporalBytes(1080, 1920, true) === 1920 * 1080 * 17 * 4 && G.temporalBytes(1080, 1920, true) > 134217728 && /fn k_down/.test(G.DOWN_WGSL) && /fn k_uphold/.test(G.UPHOLD_WGSL));
     // section 164: the rig's first 1080 runs printed 0.000 ms from passes that failed on the default binding limit, and readH71 read it
