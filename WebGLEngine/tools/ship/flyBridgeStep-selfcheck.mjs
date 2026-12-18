@@ -24,6 +24,11 @@
 //     - my own mutant that is an identity (MH066: `p ^ 1 & 1 ? p : p` is p either way); B13's best of two ratios being -Infinity or 0 when both are missing (MH349: under 1.5 either way); a negative ratio's format (MH414) and the format of a value that is not a number (MH415: String and toFixed print NaN and Infinity alike), neither of which the module is ever given; an internal constant nobody can reach (MH429, KINDS not frozen); the noise generator's `| 0` against `>>> 0` (CB91: the same 32 bits, and four pinned values agree).
 //     - HUNG, red by the sweep's clock and not by a row: MR0159 and MR0160 (the four-wide loop's step of -4 or 0 never ends; no row can see a loop that does not return).
 //   NOT MUTATED: the gate's own rows and helpers; the comments of the module and command; flyEyeToFrame, flyChain, flyManyTiming (the reference and the chain: swept with their own gates); the page script ran as text mutants (PS) against this box's page. A box with no browser skips section 13's page half and the page equality is then not read there.
+// ROUND 51 RE-SWEEP (2026-12-18, register section 51). This gate lost its try-out in a browser page, its registered run and its clock row to flyBridgeStepRun-selfcheck.mjs (word for word) and gained ONE row: the pin that the sibling still carries them.
+//   Every mutant list above was run again against THIS gate, three workers on fresh copies, the first red row as before: 1,617 mutants (1,269 of brain/flyBridgeFast.mjs, 348 of tools/ship/flyBridgeStep.mjs). 1,571 red by name, 40 green and 2 that hang (MR0159, MR0160: the same two infinite loops as in 50.2).
+//   THE MUTANTS THAT NOW SURVIVE THIS HALF (CB23 CB24 CB26 CB27) were killed only by the moved try-out, and each is red BY NAME against the Run gate (the rows: the command ran (CB24), this machine runs a page (CB26), PAGE (CB23), NODE ... checksum (CB27)). THE PAIR: 1,575 red by name, the same 40 declared and the same 2 hangs. Nothing that was red is green.
+//   THE PIN, sabotaged: four mutants of the sibling (its cost line, its try-out section, its registered section, its clock row) and the sibling deleted: each red by name. The first pin for the chain gates read `forecast F15` and `forecast C15` anywhere in the file, which the sibling's
+//   header comment also says, so the clock-row mutant went 0 RED; the pin now reads the `say(` line. The sibling's section 13b runs only where the committed reading exists, which the sweep's workers do not have, so its two rows were not swept before this round and are not now. The sweep's trees are scratch.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -725,7 +730,7 @@ sec("12b. THE ROWS THE SWEEP ASKED FOR (round 50.2: each closes a mutant that le
 sec("13. THE SPLIT (round 51): the real runs and the registered measurement are in flyBridgeStepRun-selfcheck.mjs");
 {
     const sib = path.join(HERE, "flyBridgeStepRun-selfcheck.mjs"), t = fs.existsSync(sib) ? fs.readFileSync(sib, "utf8") : "";
-    ok("the sibling gate flyBridgeStepRun-selfcheck.mjs exists and carries the try-out (13), the registered run (13b) and the clock row (B16)", /\nsec\("13\. A SMALL REAL RUN of the command/.test(t) && /\nsec\("13b\. THE REGISTERED MEASUREMENT/.test(t) && /forecast B16 \(the clock half, B16g\)/.test(t) && /\/\/ Run: node tools\/ship\/flyBridgeStepRun-selfcheck\.mjs/.test(t));
+    ok("the sibling gate flyBridgeStepRun-selfcheck.mjs exists and carries the try-out (13), the registered run (13b) and the clock row (B16)", /\nsec\("13\. A SMALL REAL RUN of the command/.test(t) && /\nsec\("13b\. THE REGISTERED MEASUREMENT/.test(t) && /forecast B16 \(the clock half, B16g\)/.test(t) && /\/\/ COST: this gate takes /.test(t));
     say(`this gate's own cost: ${((performance.now() - T_START) / 1000).toFixed(1)} s (nothing here asserts on it); the try-out and the registered run are the sibling's`);
 }
 finished = true;

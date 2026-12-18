@@ -1,9 +1,9 @@
 // WebGLEngine/tools/ship/flyChainRun-selfcheck.mjs -- UNNUMBERED. THE REAL HALF of tools/ship/flyChain-selfcheck.mjs (round 51, brain/FLY_ENGINE_VIEW_WIP.md section 51): the sections that launch a browser page or make the registered measurement, moved here word for word, so that the pure half can be timed by the sweep.
-// Run: node tools/ship/flyChainRun-selfcheck.mjs   (~32s on this box, longer on the rig)
+// COST: this gate takes about 32 s on this box, more on the rig, most of it the registered run, so the sweep kills it at its cap and the rotation leaves it out as a killed gate. That is meant: it is the part a peer job asks for.
 //
 // WHAT IT CHECKS: old sections 13 (the try-out), 13b (the registered experiment, on a hardware adapter only) and 14 (the clock row, forecast C15) of flyChain-selfcheck.mjs, unchanged. Graded rows of the registered round 47 (C1 to C15) are printed, never asserted; the clock row keeps the threshold registered there and is graded on THIS gate's whole clock, the one that carries the measurement.
 // A peer job names one `*-selfcheck.mjs` file and cannot pass an argument, so the rig is asked for the registered measurement by asking for THIS gate. Nothing here asserts on time.
-// SABOTAGE LOG: the module and the command are swept in flyChain-selfcheck.mjs's header; the mutants whose first red row was in a moved section are the ones this gate is asked to kill, and the log there says which it did.
+// SABOTAGE LOG (register section 51): the module and the command are swept in flyChain-selfcheck.mjs's header, which says that G1 S41 RN5 RN8 are killed only here and that all of them are red by name against this gate; the rows of 13b are not swept (the sweep's workers have no committed reading).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

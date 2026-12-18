@@ -29,6 +29,11 @@
 //         TOGETHER goes red (run as X01: the gate ended in an uncaught exception at a page with no comparisons).
 //   F1308  `Number.isFinite(x) &&` in near(): NaN and plus or minus Infinity fail |x - ref| / ref <= 0.25 anyway.        R40  `models` starts as {} and every one of the three names is written before it is returned.
 // Not mutated: the gate's own helpers and fixtures (world(), named(), scriptedKit(), runOfFlights(), good()), nor section 12 (the registered experiment, on a hardware adapter only) and section 13 (the clock).
+// ROUND 51 RE-SWEEP (2026-12-18, register section 51). This gate lost its try-out in a browser page, its registered run and its clock row to flyChainFastRun-selfcheck.mjs (word for word) and gained ONE row: the pin that the sibling still carries them.
+//   Every mutant list above was run again against THIS gate, three workers on fresh copies, the first red row as before: 524 mutants (408 of brain/flyChainFast.mjs, 116 of tools/ship/flyChainFast.mjs) and X01 (the pair of guards removed together). 515 red by name in the first 60 s (X01 among them) and MN12 after about 100 s (the same slow mutant as above, the same row as before).
+//   THE MUTANTS THAT NOW SURVIVE THIS HALF (PS29) were killed only by the moved try-out, and each is red BY NAME against the Run gate (the rows: THE EQUALITY ROWS HOLD in the try-out (PS29, the angle)). THE PAIR: 516 red by name and the same 8 declared unobservable (PS17 PS27 MN04 MN26 F103 W17 F1308 R40). Nothing that was red is green.
+//   THE PIN, sabotaged: four mutants of the sibling (its cost line, its try-out section, its registered section, its clock row) and the sibling deleted: each red by name. The first pin for the chain gates read `forecast F15` and `forecast C15` anywhere in the file, which the sibling's
+//   header comment also says, so the clock-row mutant went 0 RED; the pin now reads the `say(` line. The sibling's section 13b runs only where the committed reading exists, which the sweep's workers do not have, so its two rows were not swept before this round and are not now. The sweep's trees are scratch.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -532,7 +537,7 @@ const hardwareRows = (r, regSecs) => [
 sec("11. THE SPLIT (round 51): the real runs and the registered measurement are in flyChainFastRun-selfcheck.mjs");
 {
     const sib = path.join(HERE, "flyChainFastRun-selfcheck.mjs"), t = fs.existsSync(sib) ? fs.readFileSync(sib, "utf8") : "";
-    ok("the sibling gate flyChainFastRun-selfcheck.mjs exists and carries the try-out (11), the registered run (12) and the clock row (F15)", /\nsec\("11\. A SMALL REAL RUN of the command/.test(t) && /\nsec\("12\. THE REGISTERED EXPERIMENT/.test(t) && /forecast F15/.test(t) && /\/\/ Run: node tools\/ship\/flyChainFastRun-selfcheck\.mjs/.test(t));
+    ok("the sibling gate flyChainFastRun-selfcheck.mjs exists and carries the try-out (11), the registered run (12) and the clock row (F15)", /\nsec\("11\. A SMALL REAL RUN of the command/.test(t) && /\nsec\("12\. THE REGISTERED EXPERIMENT/.test(t) && /say\(`forecast F15: /.test(t) && /\/\/ COST: this gate takes /.test(t));
     say(`this gate's own cost: ${((performance.now() - T_START) / 1000).toFixed(1)} s (nothing here asserts on it); the try-out and the registered run are the sibling's`);
 }
 finished = true;

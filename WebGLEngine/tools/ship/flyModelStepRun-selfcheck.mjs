@@ -1,9 +1,9 @@
 // WebGLEngine/tools/ship/flyModelStepRun-selfcheck.mjs -- UNNUMBERED. THE REAL HALF of tools/ship/flyModelStep-selfcheck.mjs (round 51, brain/FLY_ENGINE_VIEW_WIP.md section 51): the sections that launch a browser page or make the registered measurement of section 48, moved here word for word, so that the pure half can be timed by the sweep.
-// Run: node tools/ship/flyModelStepRun-selfcheck.mjs   (~125s on this box, ~190s on the rig: the registered measurement is the most of it)
+// COST: this gate takes about 125 s on this box and 190 s on the rig, most of it the registered run, so the sweep kills it at its cap and the rotation leaves it out as a killed gate. That is meant: it is the part a peer job asks for.
 //
 // WHAT IT CHECKS (sections): 13 a SMALL REAL RUN of the command (12 frames, 1 repetition) whose equality is graded and whose TIMING IS NOT PRINTED; 13b the registered measurement itself, printed, once the committed local reading exists (so the rig's gate prints it); 14 this gate's own cost, with forecast M12's clock half (120 s, as registered in 48, graded on the whole clock of THIS gate, the one that carries the measurement).
 // A peer job names one `*-selfcheck.mjs` file and cannot pass an argument, so the rig is asked for the registered measurement by asking for THIS gate. Nothing here asserts on time.
-// SABOTAGE LOG: the module (brain/flyModelFast.mjs) and the command (tools/ship/flyModelStep.mjs) are swept in the pure gate's header; the mutants whose first red row was in a moved section are the ones this gate is asked to kill, and its own header below says which it did.
+// SABOTAGE LOG (register section 51): the module and the command are swept in flyModelStep-selfcheck.mjs's header, which says that RE13 RE14 PS14 RS9 are killed only here and that all of them are red by name against this gate; the rows of 13b are not swept (the sweep's workers have no committed reading).
 
 "use strict";
 import fs from "node:fs";
