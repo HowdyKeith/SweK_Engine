@@ -6859,3 +6859,25 @@ Also reported: the number of candidates (and how many qualified before the cap),
 - DIRECT INPUTS (60%).
 - One candidate alone removes half the residual or more (45%).
 - At most 20 qualify, so the cap is not used (70%).
+
+## Round H155, RESULT (run 2026-12-18 on this box's CPU, 2,222 s) -- DIRECT INPUTS: one neuron, CB0493, carries most of the last 16%
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and both CB0553 found; the base arm's 30 trials equal H154's pair arm exactly; 20 candidates (21 qualified, so the cap was used); every voltage finite. The first full run was lost to a container restart before it wrote anything and was rerun unchanged. Cell types are from H153's pinned annotations table.
+
+With both CB0553 silenced, sugar at 100 Hz drives Shiu's MN9 at 11.7 Hz. With all 20 candidates silenced as well it fires at **0.0 Hz**.
+
+| Candidate (FlyWire type, side) | Synapses onto MN9 | Its rate | MN9 when also silenced | Share of the 11.7 Hz |
+|---|---|---|---|---|
+| 720575940632252743 (**CB0493**, left) | 281 | 11.9 Hz | **1.4 Hz** | **88%** |
+| 720575940632365905 (CB0051, left) | 1 | 8.3 Hz | 6.4 Hz | 46% |
+| 720575940609407939 (DNge080, right) | 88 | 5.3 Hz | 10.2 Hz | 13% |
+| 720575940627847752 (DNge080, left) | 70 | 2.8 Hz | 10.3 Hz | 12% |
+| 720575940627099338 (DNge062, left) | 561 | 1.2 Hz | 11.6 Hz | 1% |
+| the other 15 | 1-31 | 0.2-36 Hz | 10.6-13.8 Hz | -18 to 10% |
+
+- **CB0493 carries the rest.** With the CB0553 pair gone, silencing this one neuron takes Shiu's MN9 from 11.7 to 1.4 Hz. With the pair intact it mattered much less (H151: 12.5% of the full drive). So sugar reaches MN9 mainly through the CB0553 pair, with CB0493 as a smaller second route.
+- **CB0493 is one of H144's two "extra" inputs** that make this MN9 outfire the other (720575940632252743 and 720575940627099338). The other, DNge062, has the most synapses onto MN9 (561) but fires at only 1.2 Hz under sugar and carries 1%.
+- **CB0051 has a single synapse onto MN9 yet removes 46%,** so it most likely acts upstream, through CB0493 or another input. Not tested.
+- **Not tested:** whether CB0493 has a left/right partner and whether that partner reaches the other MN9 (backlog: fly-mn9-wiring-annotations, now with a concrete question).
+
+Predictions (4 of 5): valid (90%), at least one candidate (95%), DIRECT INPUTS (60%), one candidate removes half the residual or more (45%) -- hit; the cap not used (70%) -- missed (21 qualified).
