@@ -16,6 +16,10 @@
 //   S10 WGSL silencing ignored -> 7.  S11 CPU resets to threshold, not v_rst -> 3, 4, 7, 8.  S12 WGSL refractory one step short -> 7, 8.
 //   Row 10 (reset), added with H142: R1 reset leaves the ring -> 10. R2 reset keeps the old seed -> 10.
 //   Rows 6d and 11 (H143): sabotages V10-V14, logged in tools/ship/headToHead143-selfcheck.mjs, all red by name here.
+//   Rows 13-14 (H166, Brian2's rule, 2026-12-18): P1 CPU spike sets r = rfc (no max 1) -> 14 at first; after row 13's net gained
+//   neurons resting above v_rst -> 13, 14.  P2 kernel spike sets r = q.z -> 14.  P3 CPU keeps arrivals while refractory -> 13, 14.
+//   P4 active stepper kicks unconditionally -> GREEN at first: driven neurons have rfc 0, so r is at most 1 and the reset wipes the
+//   kick. Row 13c (a driven neuron with a 5-step refractory period) added -> 13c.  P5 kernel keeps arrivals while refractory -> 14.
 "use strict";
 import * as L from "./lifShiuWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
@@ -108,6 +112,34 @@ const firstStepOver = (fn, from = 0) => { for (let m = from; m < 100000; m++) if
        `${(100 * s6.activeSum / (6000 * 400)).toFixed(1)}% of neuron-steps at 1e-6, ${(100 * s0.activeSum / (6000 * 400)).toFixed(1)}% at 0; chain B at ${bSpike}`);
 }
 
+// 13. Shiu's own rule (rules: "brian2", H166): the port's counter form equals H165's stepBrian2 (Brian2's order and last-spike refractory
+//     test, held to Brian2 spike for spike there) on a random net; the active-set step equals it; an unknown rule is refused.
+{
+    const n = 400, net = L.randomNet(n, 9000, { seed: 13, maxCount: 60, inhibitory: 0.2 }), rate = Array.from({ length: n }, (_, i) => (i < 20 ? 150 : 0));
+    const iExt = Array.from({ length: n }, (_, i) => (i % 9 === 0 ? 3 : 0));   // some driven neurons rest above v_rst: the step after a spike matters
+    const inp = L.inputsOf(n, { rate, iExt }), go = (fn, o) => { const st = L.makeState(n, 64); fn(net, inp, st, 2500, { seed: 6, ...o }); return st; };
+    const H = await import("../tools/ship/headToHead165.mjs");
+    const ref = go(H.stepBrian2, {}), b2 = go(L.stepCpu, { rules: "brian2" }), act0 = go(L.stepCpuActive, { rules: "brian2", eps: 0 }), act6 = go(L.stepCpuActive, { rules: "brian2" }), port = go(L.stepCpu, {});
+    const eq = (x, y) => x.spikes.length === y.spikes.length && x.spikes.every((q, j) => q[0] === y.spikes[j][0] && q[1] === y.spikes[j][1]);
+    let refused = ""; try { go(L.stepCpu, { rules: "brain2" }); } catch (e) { refused = e.message; }
+    let refusedA = ""; try { go(L.stepCpuActive, { rules: "x" }); } catch (e) { refusedA = e.message; }
+    ok("13 the Brian2 rule: stepCpu equals H165's stepBrian2 spike for spike (400 neurons, 2,500 steps) and fires less than the port's rule; stepCpuActive equals it bit for bit at eps 0 and spike for spike at 1e-6; a misspelt rule is refused",
+       eq(b2, ref) && b2.spikes.length > 1000 && b2.spikes.length < port.spikes.length && eq(act0, b2) && act0.v.every((x, i) => x === b2.v[i]) && eq(act6, b2) && /rules must be/.test(refused) && /rules must be/.test(refusedA),
+       `${b2.spikes.length} spikes (port rule ${port.spikes.length}); refused: ${refused}`);
+    const one = L.buildNet(1, [], [], []), drv = L.inputsOf(1, { rate: [1e7] }), st1 = L.makeState(1, 64); L.stepCpu(one, drv, st1, 8, { seed: 1, rules: "brian2" });
+    const pst = L.makeState(1, 64); L.stepCpu(one, drv, pst, 8, { seed: 1 });
+    ok("13b a neuron kicked every step: Brian2's rule fires it on steps 1, 3, 5, 7 (kicked after the threshold; frozen the step after it fires), the port's on every step",
+       st1.spikes.map((q) => q[0]).join() === "1,3,5,7" && pst.spikes.map((q) => q[0]).join() === "0,1,2,3,4,5,6,7", `${st1.spikes.map((q) => q[0])} / ${pst.spikes.map((q) => q[0])}`);
+    // 13c: the same neuron with a 5-step refractory period. Kicks during refractoriness must be dropped by BOTH steppers
+    // (H166 sabotage P4, an unconditional kick in the active stepper, was invisible with rfc <= 1: the reset wipes it).
+    const drv5 = L.inputsOf(1, { rate: [1e7] }); drv5.rfc[0] = 5;
+    const p5 = L.makeState(1, 64), a5 = L.makeState(1, 64);
+    L.stepCpu(one, drv5, p5, 20, { seed: 1, rules: "brian2" }); L.stepCpuActive(one, drv5, a5, 20, { seed: 1, rules: "brian2", eps: 0 });
+    const t5 = p5.spikes.map((q) => q[0]).join(), u5 = a5.spikes.map((q) => q[0]).join();
+    ok("13c the same neuron with a 5-step refractory period: both Brian2 steppers drop the kicks it gets while frozen (fires 1, 7, 13, 19)",
+       t5 === "1,7,13,19" && u5 === t5, `${t5} / ${u5}`);
+}
+
 const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 7-9 not run");
 else {
@@ -169,6 +201,18 @@ else {
         ok("10 reset(9) after 250 steps on seed 5, then 250 steps: the spikes, counts and voltages of a fresh model on seed 9, bit for bit, and t restarts at 0",
            sameSpikes(again.spikes, fresh.gpu.spikes) && again.counts.every((c, i) => c === fresh.gpu.counts[i]) && s.v.every((x, i) => x === fresh.gs.v[i]) && s.t === 250 && again.spikes.length > 100,
            `${again.spikes.length} spikes`);
+    }
+    // 14. the kernel under the Brian2 rule (H166), plain and with both options, against stepCpu under it
+    {
+        const n = 2000, net = L.randomNet(n, 60000, { seed: 9 }), opts = { rate: Array.from({ length: n }, (_, i) => (i % 20 === 0 ? 150 : 0)), iExt: Array.from({ length: n }, (_, i) => (i % 7 === 0 ? 4 : 0)) };
+        const go = async (o) => { const g = L.makeLifGpu(dev, net, { ...gpuOpts, seed: 4, rules: "brian2", ...o }); g.setInputs(L.inputsOf(n, opts)); const r = await g.run(600), s = await g.read(); g.destroy(); return { r, s }; };
+        const cst = L.makeState(n, 36); L.stepCpu(net, L.inputsOf(n, opts), cst, 600, { seed: 4, rules: "brian2" });
+        const A = await go({}), B = await go({ skipLoad: true }), C = await go({ skipLoad: true, eps: 1e-6 }), portRun = await both(net, opts, 600, { seed: 4 });
+        let refused = ""; try { L.lifWgsl({ rules: "brain2" }); } catch (e) { refused = e.message; }
+        ok("14 the kernel under the Brian2 rule: spikes are stepCpu's under it, step and neuron, voltages within 1e-3 mV; reading the slot first and the snap change no spike; it differs from the port's rule; a misspelt rule is refused",
+           sameSpikes(A.r.spikes, cst.spikes) && A.r.spikes.length > 500 && maxDiff(A.s.v, cst.v) < 1e-3 && sameSpikes(B.r.spikes, cst.spikes) && sameSpikes(C.r.spikes, cst.spikes)
+           && !sameSpikes(A.r.spikes, portRun.gpu.spikes) && /rules must be/.test(refused) && L.lifWgsl() === L.LIF_WGSL,
+           `${A.r.spikes.length} GPU / ${cst.spikes.length} CPU (port rule ${portRun.gpu.spikes.length})`);
     }
 }
 // 12. (sabotage W1, setInputs no longer wakes sleeping neurons -> 12 red by name) makeLifCpu (fly-brain.html's CPU engine): chunked runs give the one-call active-set spikes, and a drive switched on mid-run
