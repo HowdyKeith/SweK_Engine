@@ -580,6 +580,116 @@ sec("12b. THE ROWS THE SWEEP ASKED FOR (each row names, in its brackets, the mut
 }
 
 // ============================================================================================================================================
+sec("12d. THE C5 CHECK AS THE REGISTER WRITES IT (register 47.4, written after the read: the page's and node's first-spike angle may differ in the last bits, nothing else may) -- rows written for the corrected lines, swept after");
+{
+    const A = X.readingsAgree, base = { spikes: 90, firstT: 1.5205, firstFrame: 152, firstTheta: 50.47123468196501, nActMax: 10, nActMaxFrame: 156, frames: 157 };
+    const near = { ...base, firstTheta: 50.471234681965 }, seven = (d) => ({ ...base, firstTheta: base.firstTheta + d });
+    ok("ANGLE_TOL_DEG is 1e-9 degrees, and the registered case (50.47123468196501 against 50.471234681965) is within it", X.ANGLE_TOL_DEG === 1e-9 && Math.abs(base.firstTheta - near.firstTheta) <= X.ANGLE_TOL_DEG && base.firstTheta !== near.firstTheta);
+    ok("readingsAgree: two equal readings agree exactly (same, no angle note)", eq(A(base, { ...base }), { same: true, angle: false }));
+    ok("readingsAgree: the registered case -- equal but for a last-bit firstTheta -- agrees WITH the angle note, in either order", eq(A(base, near), { same: true, angle: true }) && eq(A(near, base), { same: true, angle: true }));
+    ok("readingsAgree: a firstTheta off by exactly the tolerance agrees (<=), above it does not, below zero counts the same", eq(A({ ...base, firstTheta: 0 }, { ...base, firstTheta: 1e-9 }), { same: true, angle: true }) && eq(A({ ...base, firstTheta: 1e-9 }, { ...base, firstTheta: 0 }), { same: true, angle: true }) && eq(A({ ...base, firstTheta: 0 }, { ...base, firstTheta: 1.01e-9 }), { same: false, angle: false }) && eq(A({ ...base, firstTheta: 0 }, { ...base, firstTheta: -1e-9 }), { same: true, angle: true }) && eq(A(base, seven(1e-6)), { same: false, angle: false }));
+    ok("readingsAgree: another field that differs does not agree, however close firstTheta is -- firstFrame, spikes, firstT, nActMax, nActMaxFrame, frames", ["firstFrame", "spikes", "firstT", "nActMax", "nActMaxFrame", "frames"].every((k) => eq(A(base, { ...near, [k]: base[k] + 1 }), { same: false, angle: false })) && eq(A({ ...base, extra: 1 }, near), { same: false, angle: false }));
+    ok("readingsAgree: a firstTheta that is null, missing or not a number agrees only with an exactly equal reading", eq(A({ ...base, firstTheta: null }, { ...base, firstTheta: null }), { same: true, angle: false }) && eq(A({ ...base, firstTheta: null }, base), { same: false, angle: false }) && eq(A(base, { ...base, firstTheta: null }), { same: false, angle: false }) && eq(A({ ...base, firstTheta: NaN }, { ...base, firstTheta: 0 }), { same: false, angle: false }) && eq(A({ ...base, firstTheta: "50" }, base), { same: false, angle: false }) && eq(A({ spikes: 0 }, { spikes: 0 }), { same: true, angle: false }));
+    ok("readingsAgree: nothing and nothing agree; nothing and a reading do not; the arguments are not changed", eq(A(null, null), { same: true, angle: false }) && eq(A(null, base), { same: false, angle: false }) && eq(A(base, undefined), { same: false, angle: false }) && eq(A({ ...base, firstTheta: 0 }, null), { same: false, angle: false }) && (() => { const a = { ...base }, b = { ...near }; A(a, b); return eq(a, base) && eq(b, near); })());
+    // gradeOnNode on a scripted page whose readings carry firstTheta
+    const FR = 3, nn = 5, w = world({ F: FR, n: nn }), eye = { n: nn }, units = w.units;
+    const keyVals = (k) => B.stimulus(k).slice(0, FR).map((_, i) => Array.from({ length: nn }, (_, c) => 0.25 + 0.01 * ((i + c + k.length) % 7)));
+    const kitT = { keyValues: (e, rows) => keyVals(["loom", "recede", "pass"].find((k) => eq(rows, B.stimulus(k).slice(0, FR)))).map((v) => Float32Array.from(v)), maps: () => w.maps, pieces: { ...w.pieces, readRun: (run, theta) => ({ ...w.pieces.readRun(run, theta), firstTheta: theta[0] }) } };
+    const pageT = async (bumps = {}) => {
+        const wp = world({ F: FR, n: nn });
+        const pg = await C.runChain({ frame: wp.frame, flights: wp.flights, maps: wp.maps, units: wp.units, now: wp.now, warmup: 1, pieces: wp.pieces });
+        pg.cone = { gather: { fwhmDeg: 5, cutFwhm: 2 }, eye: { fwhmDeg: 5, cutFwhm: 2 } }; pg.hearing = false; pg.size = 32;
+        for (const v of ["mosaic", "smooth"]) for (const k of ["loom", "recede", "pass"]) { const L = pg.variants[v].lone.flights[k]; L.read = { ...L.read, firstTheta: X.rowsOf(k, FR)[0].theta }; if (bumps[v + "-" + k]) L.read = bumps[v + "-" + k](L.read); }
+        return pg;
+    };
+    const grade = async (bumps) => X.gradeOnNode({ page: await pageT(bumps), eye, units, frames: FR, kit: kitT });
+    const g0 = await grade({});
+    ok("gradeOnNode: readings equal in every pair, firstTheta included, are equal with nothing in `angle`", g0.rerun.equal === true && eq(g0.rerun.bad, []) && eq(g0.rerun.angle, []));
+    const g1 = await grade({ "mosaic-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12 }) });
+    ok("gradeOnNode: ONE pair whose firstTheta is a last bit off is equal and is NAMED in `angle` -- the registered case", g1.rerun.equal === true && eq(g1.rerun.bad, []) && eq(g1.rerun.angle, ["mosaic-loom"]));
+    const g2 = await grade({ "mosaic-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12 }), "smooth-pass": (r) => ({ ...r, firstTheta: r.firstTheta - 1e-10 }) });
+    ok("...two pairs are both named, in the order graded (mosaic before smooth, loom before pass)", eq(g2.rerun.angle, ["mosaic-loom", "smooth-pass"]) && g2.rerun.equal === true);
+    const g3 = await grade({ "smooth-recede": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-6 }) });
+    ok("gradeOnNode: a firstTheta off by 1e-6 is NOT within the allowance -- named in `bad`, not in `angle`, and C5's input reads not equal", g3.rerun.equal === false && eq(g3.rerun.bad, ["smooth-recede"]) && eq(g3.rerun.angle, []));
+    const g4 = await grade({ "mosaic-pass": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12, nActMax: r.nActMax + 1 }) });
+    ok("gradeOnNode: a last-bit firstTheta TOGETHER WITH another field that differs is bad, not an angle note", g4.rerun.equal === false && eq(g4.rerun.bad, ["mosaic-pass"]) && eq(g4.rerun.angle, []));
+    const g5 = await grade({ "mosaic-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12 }), "smooth-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-6 }) });
+    ok("gradeOnNode: one pair an angle note and another bad are told apart in the same run", eq(g5.rerun.angle, ["mosaic-loom"]) && eq(g5.rerun.bad, ["smooth-loom"]) && g5.rerun.equal === false);
+    const pN = await pageT({}); pN.variants.smooth.lone.flights.loom.nAct = pN.variants.smooth.lone.flights.loom.nAct.map((x, i) => (i === 0 ? x + 1 : x)); pN.variants.smooth.lone.flights.loom.read.firstTheta += 1e-12;
+    const g6 = X.gradeOnNode({ page: pN, eye, units, frames: FR, kit: kitT });
+    ok("gradeOnNode: a last-bit angle does not excuse an N_act that differs (bad, not angle)", eq(g6.rerun.bad, ["smooth-loom"]) && eq(g6.rerun.angle, []));
+    const pS = await pageT({}); pS.variants.mosaic.lone.flights.recede.spikes = [0.5]; pS.variants.mosaic.lone.flights.recede.read.firstTheta += 1e-12;
+    const g7 = X.gradeOnNode({ page: pS, eye, units, frames: FR, kit: kitT });
+    ok("...nor a spike that differs", eq(g7.rerun.bad, ["mosaic-recede"]) && eq(g7.rerun.angle, []));
+    // C5 as the module grades it, with the angle list present
+    const fr5 = (rerun) => C.forecastRows({ software: true, page: { variants: {} }, key: {}, err: null, rerun }).find((q) => q.id === "C5");
+    ok("C5 (module): equal with an angle list HOLDS and says equal; not equal still misses and names the pairs", fr5({ equal: true, bad: [], angle: ["mosaic-loom"] }).held === true && fr5({ equal: true, bad: [], angle: ["mosaic-loom"] }).detail === "equal" && fr5({ equal: false, bad: ["smooth-loom"], angle: ["mosaic-loom"] }).held === false && /smooth-loom/.test(fr5({ equal: false, bad: ["smooth-loom"], angle: [] }).detail));
+    // main prints the note and the JSON carries the list
+    const outs = [], errs = [], io = (kit) => ({ out: (l) => outs.push(l), err: (l) => errs.push(l), kit });
+    const runPageOf = (pg) => async () => ({ ok: true, adapter: { vendor: "nvidia", architecture: "pascal" }, software: false, pageErrors: [], result: { r: JSON.parse(JSON.stringify(pg)), errs: [] } });
+    const kitFor = (pg) => ({ runPage: runPageOf(pg), units: () => units, eye: () => eye, hardwareArgs: ["--hw"], ...kitT });
+    const pg1 = await pageT({ "mosaic-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12 }), "smooth-pass": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-12 }) });
+    const c1 = await X.main(["--frames", String(FR), "--hardware"], io(kitFor(pg1)));
+    const note = outs.filter((l) => /NOTE: the first-spike angle differs in its last bits/.test(l));
+    ok("main: a run with angle pairs exits 0, prints ONE note naming them with the allowance and the register entry, and the C5 line HOLDS", c1 === 0 && note.length === 1 && /within 1e-9 degrees\) in mosaic-loom, smooth-pass: /.test(note[0]) && /N_act and the spikes are equal \(register 47\.4\)/.test(note[0]) && outs.some((l) => /FORECAST C5: HELD/.test(l)));
+    ok("...the note comes after the report's own lines, and the JSON line carries `rerun.angle`", outs.indexOf(note[0]) > outs.findIndex((l) => /FORECAST C1: /.test(l)) && eq(JSON.parse(outs.find((l) => l.startsWith("CHAIN_JSON ")).slice(11)).rerun.angle, ["mosaic-loom", "smooth-pass"]));
+    outs.length = 0; const c2 = await X.main(["--frames", String(FR), "--hardware"], io(kitFor(await pageT({}))));
+    ok("main: a run with no angle pair prints NO note", c2 === 0 && !outs.some((l) => /NOTE: the first-spike angle/.test(l)) && eq(JSON.parse(outs.find((l) => l.startsWith("CHAIN_JSON ")).slice(11)).rerun.angle, []));
+    outs.length = 0; const c3 = await X.main(["--frames", String(FR), "--hardware", "--json"], io(kitFor(pg1)));
+    ok("main --json prints no report and so no note, and still the JSON line", c3 === 0 && outs.length === 1 && outs[0].startsWith("CHAIN_JSON "));
+    outs.length = 0; await X.main(["--frames", String(FR), "--hardware"], io(kitFor(await pageT({ "mosaic-loom": (r) => ({ ...r, firstTheta: r.firstTheta + 1e-6 }) }))));
+    ok("main: a pair that is bad (not an angle) prints no angle note and C5 MISSES, naming it", !outs.some((l) => /NOTE: the first-spike angle/.test(l)) && outs.some((l) => /FORECAST C5: MISSED/.test(l) && /mosaic-loom/.test(l)));
+}
+
+// ============================================================================================================================================
+sec("12c. THE HARDWARE SECTION'S LOGIC (section 13b), driven by a scripted page runner: the section itself runs only where a hardware adapter is");
+// What section 13b does, as a function of the command's runChain, so a scripted one can drive every branch here: a SMALL probe launch asks the harness for the hardware arguments; only an adapter that is not software
+// gets the registered experiment (cube 256, 157 frames a flight, 8 warm-up frames, the hardware arguments, hearing on). On this box's Linux the hardware arguments reach SwiftShader, so the probe says software and stops.
+const registeredOnHardware = async (runChain) => {
+    const probe = await runChain({ size: 32, frames: 4, warmup: 1, hardware: true });
+    if (probe.skipped || probe.failed) return { made: false, why: `no hardware launch here (${probe.reason})` };
+    if (probe.software !== false) return { made: false, why: `the hardware launch ran on a SOFTWARE adapter (${probe.adapter})` };
+    const t0 = performance.now(), r = await runChain({ size: C.CHAIN_REGISTERED.size, frames: X.FLIGHT_FRAMES, warmup: C.CHAIN_REGISTERED.warmup, hardware: true });
+    return { made: true, r, secs: (performance.now() - t0) / 1000 };
+};
+// The rows of section 13b as data, so a scripted record can drive them here: [name, condition, detail], for a registered run's record r and the seconds it took.
+const hardwareRows = (r, regSecs) => [
+    ["the registered run ran on a named hardware adapter: cube 256, 757 cells, 157 frames a flight, no shortening, no page error", r.skipped === false && r.failed === false && r.software === false && typeof r.adapter === "string" && r.adapter.length > 0 && r.size === 256 && r.page.n === 757 && eq(r.page.frames, { loom: 157, recede: 157, pass: 157 }) && r.shortened === false && eq(r.pageErrors, []), `${r.adapter}; hearing ${r.hear ? "on" : "off"}; ${regSecs.toFixed(1)} s`],
+    ["LIVENESS at the registered size: the LOOM's last frame's values differ from its first's in at least 10 cells, and PASS's too", r.page.live.loom >= 10 && r.page.live.pass >= 10, `loom ${r.page.live.loom}, recede ${r.page.live.recede}, pass ${r.page.live.pass}`],
+];
+{
+    const nn2 = 5, wref = world({ F: 2, n: nn2 });
+    const scripted = (how) => { const asks = []; const kit = {
+        eye: () => ({}), units: () => wref.units, maps: () => wref.maps, pieces: wref.pieces, keyValues: (e, rows) => rows.map((_, i) => Float32Array.from({ length: nn2 }, (_, c) => 0.25 + 0.01 * ((i + c) % 7))),
+        runPage: async (req) => {
+            if (how === "skipped") return { skipped: true, reason: "no gpu" };
+            if (how === "failed") return { ok: false, reason: "page died" };
+            const wq = world({ F: req.args.frames, n: nn2 }), pg = await C.runChain({ frame: wq.frame, flights: wq.flights, maps: wq.maps, units: wq.units, now: wq.now, warmup: req.args.warmup, pieces: wq.pieces });
+            pg.cone = { gather: { fwhmDeg: 5, cutFwhm: 2 }, eye: { fwhmDeg: 5, cutFwhm: 2 } }; pg.hearing = req.args.hear; pg.size = req.args.size;
+            return { ok: true, adapter: { vendor: "nvidia", architecture: "pascal" }, software: how === "software", pageErrors: [], result: { r: JSON.parse(JSON.stringify(pg)), errs: [] } };
+        } };
+        return { asks, run: async (o) => { asks.push(o); if (how === "hardware" && o.size === 256) await new Promise((res) => setTimeout(res, 120)); return X.runChain({ ...o, kit }); } }; };
+    const sw = scripted("software"), g1 = await registeredOnHardware(sw.run);
+    ok("a hardware launch that ran on a SOFTWARE adapter stops after the probe: nothing registered is made, and the reason names the adapter", g1.made === false && /the hardware launch ran on a SOFTWARE adapter \(nvidia pascal\)/.test(g1.why) && sw.asks.length === 1 && eq(sw.asks[0], { size: 32, frames: 4, warmup: 1, hardware: true }));
+    const sk = scripted("skipped"), g2 = await registeredOnHardware(sk.run), fl = scripted("failed"), g3 = await registeredOnHardware(fl.run);
+    ok("a hardware launch the harness skipped, or a page that failed, stops after the probe and says why", g2.made === false && /no hardware launch here \(no gpu\)/.test(g2.why) && sk.asks.length === 1 && g3.made === false && /no hardware launch here \(page died\)/.test(g3.why) && fl.asks.length === 1);
+    const hw = scripted("hardware"), g4 = await registeredOnHardware(hw.run);
+    ok("a hardware adapter gets the REGISTERED experiment: cube 256, 157 frames, 8 warm-up frames, the hardware arguments, after a probe of cube 32; it is not shortened; its clock is a number", g4.made === true && hw.asks.length === 2 && eq(hw.asks[1], { size: 256, frames: 157, warmup: 8, hardware: true }) && g4.r.failed === false && g4.r.frames === 157 && g4.r.shortened === false && g4.r.size === 256 && g4.r.software === false && g4.r.hardwareAsked === true && Number.isFinite(g4.secs) && g4.secs >= 0.1 && g4.secs < 1);
+    // the rows of 13b, on a registered-size record: the committed SwiftShader read of the command (software flag turned off for the row), and each condition broken in turn
+    const recFile = path.join(ENG, "brain", "flyChain.reading.json");
+    if (!fs.existsSync(recFile)) ok("the committed registered SwiftShader record is there for the rows of 13b to be driven by", false, recFile);
+    else {
+        const rec = JSON.parse(fs.readFileSync(recFile, "utf8")), hw = () => ({ ...JSON.parse(JSON.stringify(rec)), software: false }), failed = (r) => hardwareRows(r, 12.3).filter(([, c]) => !c).length;
+        const good = hardwareRows(hw(), 12.3);
+        ok("13b's rows: two rows, both HOLD on a registered-size record (the committed SwiftShader one, its software flag turned off), the detail names the adapter, hearing and the seconds", good.length === 2 && good.every(([, c]) => c === true) && /^google swiftshader; hearing off; 12\.3 s$/.test(good[0][2]) && /^loom 349, recede 349, pass 175$/.test(good[1][2]));
+        const brk = (f) => { const r = hw(); f(r); return failed(r); };
+        ok("...each condition of the first row, broken alone, turns it red: skipped, failed, software, no adapter name, an empty one, size 255, 756 cells, a flight of 156 frames, shortened, a page error", [(r) => { r.skipped = true; }, (r) => { r.failed = true; }, (r) => { r.software = true; }, (r) => { delete r.adapter; }, (r) => { r.adapter = ""; }, (r) => { r.size = 255; }, (r) => { r.page.n = 756; }, (r) => { r.page.frames.pass = 156; }, (r) => { r.shortened = true; }, (r) => { r.pageErrors = ["x"]; }].every((f) => brk(f) === 1));
+        ok("...and the liveness row: LOOM at 9 changed cells is red, PASS at 9 is red, both at 10 hold", brk((r) => { r.page.live.loom = 9; }) === 1 && brk((r) => { r.page.live.pass = 9; }) === 1 && brk((r) => { r.page.live.loom = 10; r.page.live.pass = 10; }) === 0 && brk((r) => { r.page.live.recede = 0; }) === 0);
+    }
+    ok("and its record prints (the report's lines and the forecasts' lines, C7 to C14 graded on a hardware adapter) without a verdict being asserted", (() => { const lines = C.formatReport(g4.r); return lines.length > 20 && lines.every((l) => l.startsWith("  ----  ")) && C.forecastRows(g4.r).every((x) => typeof x.held === "boolean"); })());
+}
+
+// ============================================================================================================================================
 sec("13. A SMALL REAL RUN of the command (cube 32, 12 frames, 2 warm-up frames: a try-out, NOT the registered experiment)");
 try {
     const browserWhy = H.webgpuSkipReason();
@@ -608,10 +718,30 @@ try {
 } catch (e) { ok("the small real run ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
 
 // ============================================================================================================================================
+sec("13b. THE REGISTERED EXPERIMENT (cube 256, 157 frames a flight, four passes), on a HARDWARE adapter only, printed (a software adapter's registered read is the command's own run, committed unread)");
+let regSecs = 0;
+try {
+    const why13b = H.webgpuSkipReason();
+    if (why13b) say(`no browser with WebGPU here (${why13b}): the registered run is not made by this gate`);
+    else {
+        const g = await registeredOnHardware((o) => X.runChain(o));
+        if (!g.made) say(`${g.why}: the registered run is not made by this gate (its software read is the command's own run, node tools/ship/flyChain.mjs)`);
+        else {
+            regSecs = g.secs; const r = g.r;
+            for (const [name, cond, detail] of hardwareRows(r, regSecs)) ok(name, cond, detail);
+            say(`the registered experiment, launched with the harness's hardware arguments (hearing on), ${regSecs.toFixed(1)} s of this gate's clock, and the forecasts of section 47 of brain/FLY_ENGINE_VIEW_WIP.md:`);
+            for (const l of C.formatReport(r)) console.log(l);
+            ok("the registered forecasts were graded and printed (a verdict is not asserted)", C.forecastRows(r).every((x) => typeof x.held === "boolean"));
+            console.log("CHAIN_JSON " + JSON.stringify(r));
+        }
+    }
+} catch (e) { ok("the registered section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
+
+// ============================================================================================================================================
 sec("14. THE GATE'S OWN COST");
 {
     const secs = (performance.now() - T_START) / 1000, row = C.gateRow(secs);
-    say(`forecast C15: ${row.held ? "HELD" : "MISSED"} -- ${row.text}   ${row.detail} (the section 14 line is the last the gate prints before its verdict)`);
+    say(`forecast C15: ${row.held ? "HELD" : "MISSED"} -- ${row.text}   ${row.detail}${regSecs > 0 ? ` (of which the registered hardware run of 13b: ${regSecs.toFixed(1)} s; graded on the whole clock, as registered)` : ""} (the section 14 line is the last the gate prints before its verdict)`);
     ok("C15 is printed above and the gate's clock is a number (a verdict is not asserted)", Number.isFinite(secs) && secs > 0);
 }
 finished = true;

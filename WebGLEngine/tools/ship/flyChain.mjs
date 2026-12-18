@@ -77,20 +77,33 @@ export function chainArgs({ size, frames, warmup, hear, units }) { return { size
 /** The stimuli's rows, `frames` of each (the registered flights are 157). Pure. */
 export const rowsOf = (kind, frames = FLIGHT_FRAMES) => B.stimulus(kind).slice(0, frames);
 
+/** The most the page's and node's first-spike angle may differ: two engines' Math (Math.asin at one loom frame, register 47.4) are a last bit apart, and nothing else is let through. */
+export const ANGLE_TOL_DEG = 1e-9;
+
+/** Do the page's reading and the node's agree? Every field equal by exact text but `firstTheta`, which may differ by at most ANGLE_TOL_DEG. { same, angle }: angle is true when they are equal only up to that. Pure. */
+export function readingsAgree(a, b) {
+    if (JSON.stringify(a) === JSON.stringify(b)) return { same: true, angle: false };
+    if (!a || !b || typeof a.firstTheta !== "number" || typeof b.firstTheta !== "number" || !(Math.abs(a.firstTheta - b.firstTheta) <= ANGLE_TOL_DEG)) return { same: false, angle: false };
+    const same = JSON.stringify({ ...a, firstTheta: 0 }) === JSON.stringify({ ...b, firstTheta: 0 });
+    return { same, angle: same };
+}
+
 /**
- * What this side grades: the answer key's path, the card's values against the key's, the re-run of the page's values. page = the page's result (with .values); returns { key: { v: { kind: read } }, err, rerun: { equal, bad } }.
+ * What this side grades: the answer key's path, the card's values against the key's, the re-run of the page's values. page = the page's result (with .values); returns { key: { v: { kind: read } }, err, rerun: { equal, bad, angle } }.
  * kit.keyValues(eye, rows) and kit.maps(eye) may be scripted; the real ones are stage 3's.
  */
 export function gradeOnNode({ page, eye, units, frames, kit = {} }) {
     const K = { keyValues: latticeKeyValues, maps: (e) => ({ mosaic: B.makeFrameMap(e, "mosaic"), smooth: B.makeFrameMap(e, "smooth") }), pieces: {}, ...kit };
-    const maps = K.maps(eye), keyVals = {}, theta = {}, key = { mosaic: {}, smooth: {} }, bad = [];
+    const maps = K.maps(eye), keyVals = {}, theta = {}, key = { mosaic: {}, smooth: {} }, bad = [], angle = [];
     for (const kind of C.CHAIN_REGISTERED.stimuli) { const rows = rowsOf(kind, frames); theta[kind] = rows.map((r) => r.theta); keyVals[kind] = K.keyValues(eye, rows).map((v) => Array.from(v)); }
     for (const v of C.CHAIN_REGISTERED.variants) for (const kind of C.CHAIN_REGISTERED.stimuli) {
         key[v][kind] = C.readingsOfValues({ values: keyVals[kind], map: maps[v], units, theta: theta[kind], pieces: K.pieces }).read;
         const mine = C.readingsOfValues({ values: page.values[kind], map: maps[v], units, theta: theta[kind], pieces: K.pieces }), theirs = page.variants[v].lone.flights[kind];
-        if (JSON.stringify(mine.nAct) !== JSON.stringify(theirs.nAct) || JSON.stringify(mine.spikes) !== JSON.stringify(theirs.spikes) || JSON.stringify(mine.read) !== JSON.stringify(theirs.read)) bad.push(`${v}-${kind}`);
+        const rd = readingsAgree(mine.read, theirs.read);
+        if (JSON.stringify(mine.nAct) !== JSON.stringify(theirs.nAct) || JSON.stringify(mine.spikes) !== JSON.stringify(theirs.spikes) || !rd.same) bad.push(`${v}-${kind}`);
+        else if (rd.angle) angle.push(`${v}-${kind}`);
     }
-    return { key, err: C.valuesError(page.values, keyVals), rerun: { equal: bad.length === 0, bad } };
+    return { key, err: C.valuesError(page.values, keyVals), rerun: { equal: bad.length === 0, bad, angle } };
 }
 
 /** The run: the page through the harness, then this side's grading. */
@@ -121,6 +134,7 @@ export async function main(argv, io) {
     if (!o.opts.json) {
         if (r.shortened) io.out(`  ----  SHORTENED: ${r.frames} frames a flight, not the registered 157; this is a try-out and not register 47's experiment`);
         for (const l of C.formatReport(r)) io.out(l);
+        if (r.rerun && r.rerun.angle && r.rerun.angle.length) io.out(`  ----  NOTE: the first-spike angle differs in its last bits (within ${ANGLE_TOL_DEG} degrees) in ${r.rerun.angle.join(", ")}: the page and node compute the stimulus angle with two engines' Math; N_act and the spikes are equal (register 47.4)`);
     }
     io.out("CHAIN_JSON " + JSON.stringify(r));
     if (o.opts.out) {
