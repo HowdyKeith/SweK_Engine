@@ -7261,3 +7261,37 @@ needed new cases).
 
 Predictions: valid (90%) hit; SIDE RELATIVE TO SUGAR (50%) missed; FIXED SIDE (25%) hit; DIRECT BRAKE (45%) hit and INDIRECT BRAKE (35%)
 hit, both on a measure that broke as above. 4 of 5 as graded.
+
+## Round H162, REGISTERED 2026-12-18 -- which right LB3b veto MN9, and through which direct inhibitors
+
+### 1. Why
+H159-H161: the 12 right LB3b cut Shiu's MN9 by 86% whichever side the sugar is on, but H160-H161's wide silencing arms sent the whole
+brain into runaway firing and named nothing. This round uses small manipulations only: each right LB3b added singly, and a silencing
+set limited to MN9's own direct inhibitory inputs. Every arm's whole-brain spike count is recorded, and a runaway is refused.
+Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026);
+connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, 150 Hz, both MN9 and every neuron's spike count recorded)
+- **Base:** Shiu's 20. **Veto:** Shiu's 20 + all 12 right LB3b.
+- **Singles:** Shiu's 20 + one right LB3b, for each of the 12.
+- **K:** inhibitory neurons (every outgoing connection negative, as H152) with a direct synapse onto Shiu's MN9 whose mean rate rises by
+  at least 5 Hz and at least 1.5 times from Base to Veto. Arm: Veto with K silenced (only if K is not empty).
+- **Runaway:** an arm whose whole-brain spikes per trial exceed 5 times Base's is a runaway.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and 12 right LB3b found; Shiu's MN9 is the right one.
+2. Base equals Greener's H142 trials 0-9 exactly; Veto equals H159's "Shiu's 20 + right LB3b" trials exactly.
+3. Every voltage finite.
+
+### 4. Verdicts
+- **Singles: CONCENTRATED** if the single with the largest cut of Shiu's MN9 cuts it by at least 50% from Base; otherwise **SPREAD**.
+  A single arm that is a runaway is left out of the ranking and named.
+- **K: K CARRIES** if Veto with K silenced brings Shiu's MN9 back to at least 0.8 times Base and that arm is not a runaway;
+  **K RUNAWAY** if the arm is a runaway; **NOT CARRIES** otherwise; **NONE RISE** if K is empty.
+
+### 5. Predictions
+- Valid (90%).
+- CONCENTRATED (30%).
+- K not empty (70%).
+- K CARRIES (35%).
+- No arm is a runaway (75%).
