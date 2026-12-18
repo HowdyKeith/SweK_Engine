@@ -7043,3 +7043,45 @@ Gate: `tools/ship/headToHead158-selfcheck.mjs`, 7 rows on a hand graph with cros
 
 Predictions: valid (90%) hit; R >= 15 (75%) hit, 44; MIRROR (75%) hit; BALANCED (60%) hit, 0.85; SYMMETRIC (50%) hit; Shiu's MN9 faster
 with both sides (85%) **missed**: 8.2 against 95.3 Hz. 5 of 6.
+
+## Round H159, REGISTERED 2026-12-18 -- sugar on both sides with matched right-side GRNs, and which type shuts MN9 down
+
+### 1. Why
+H158 drove every right-side neuron of the four sugar GRN types (44) and Shiu's MN9 fell from 95.3 to 8.2 Hz. That set took all 12 right
+LB3b, while Shiu's 20 hold only 2 LB3b (they are 9 LB3c, 5 LB3d, 4 LB4b, 2 LB3b), so it was not the right side's equivalent of his 20.
+This round (a) chooses the right side's counterparts by mirrored wiring and reruns the bilateral test, and (b) adds each of H158's four
+right-side type groups to Shiu's 20 to find which one does the shutting down. Annotations: H153's pin (cite Schlegel et al. 2024,
+Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026); connectome as in H142, neither in the tree.
+
+### 2. Run
+- **Matching rule (M).** For each neuron, its output profile: synapse counts (absolute) summed by the postsynaptic neuron's cell type
+  and side, over typed partners only. Shiu's 20 profiles are mirrored (left and right swapped). Candidates are every right-side
+  neuron annotated gustatory on nerve MxLbN that is in the connectome (141). Each candidate's score is its mean cosine similarity to
+  the 20 mirrored profiles; M is the top 20 by score, ties broken by id.
+- **Disclosed before running:** I computed the scores (no simulation) to design this round. M is 9 LB3c, 7 LB3d, 4 LB4b and no LB3b.
+  The same rule applied to the left side (each candidate against Shiu's 20, itself excluded) puts 14 of Shiu's 20 in its top 20.
+- **Arms**, sugar at 150 Hz, seeds 0-9, 10,000 steps each (CPU, stepCpuActive), recording both MN9:
+  left only (Shiu's 20); M only; Shiu's 20 + M; and Shiu's 20 + each of H158's right-side groups by type (LB3b 12, LB3c 12, LB3d 14,
+  LB4b 6), four arms.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; Shiu's MN9 is the right one.
+2. The left-only arm equals Greener's H142 trials 0-9 exactly, on both MN9.
+3. M has 20 neurons, every one right-side, gustatory, MxLbN; the left-side rule puts at least 12 of Shiu's 20 in its top 20.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(a) MATCHED HOLDS** if both: *M DRIVES*, M alone drives the left MN9 at least 0.5 times the left-only arm's Shiu's MN9; and
+  *BILATERAL HOLDS*, with Shiu's 20 + M, Shiu's MN9 is at least 0.8 times its left-only rate and the slower MN9 is at least 0.8 times
+  the faster. Otherwise NOT HOLDS, naming which failed.
+- **(b)** A type group **SUPPRESSES** if adding it to Shiu's 20 cuts Shiu's MN9 by at least 50% from the left-only arm. Reported per
+  group; the verdict line names the groups that suppress, or NONE.
+
+### 5. Predictions
+- Valid (90%).
+- M DRIVES (55%).
+- BILATERAL HOLDS (40%).
+- MATCHED HOLDS (35%).
+- The LB3b group suppresses (60%).
+- The LB3d group suppresses (30%).
+- At least one group suppresses (80%).
