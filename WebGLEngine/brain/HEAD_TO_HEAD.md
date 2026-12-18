@@ -7841,3 +7841,44 @@ aDN1, aDN2, both inhibitory). V2 every voltage finite. V3 no arm a RUNAWAY.
 - **Predictions:** 6 of 6 hit (checks pass 80%, IR94E INHIBITS 65%, CE DRIVES aBN1 75%, F WEAKER 60%, RELEASE 50%, GROOMING DNs FIRE 60%).
 
 The lists are flysim's data/shiu_named_sets.json (MIT, Copyright (c) 2026 Patrick Keough), commit 47b7efd5.
+
+## Round H170, REGISTERED 2026-12-18 -- Shiu et al.'s figure 3b/3c and 5g values, point by point
+
+**Why.** H169 graded the Ir94e and grooming predictions on direction only. This round compares the port's numbers with the
+paper's own figures (Shiu et al. 2024, Nature 634:210, open access as PMC11446845): the MN9 heatmaps for sugar with bitter
+(fig. 3b) and sugar with Ir94e (fig. 3c), and the aBN1 curves for JO-CE and JO-F (fig. 5g). The figures used FlyWire v630,
+21 sugar and 21 bitter neurons and 30 trials per point; this round uses v783 (20 and 20 of those ids exist in it, the same 18
+Ir94e, flysim's 69 JO-CE and 60 JO-F), 10 trials, and Brian2's refractory rule (the main library's default). Shiu's MN9 is the
+same id in both (720575940660219265, the figure notebook's `id_mn9`).
+
+**How the reference values were read** (before any arm was run). The figure images (media.springernature.com, 41586_2024_7763_
+Fig3_HTML.png and Fig5_HTML.png). Fig. 3: each heatmap cell's centre pixel matched to the nearest colour of the figure's own
+colour bar (ticks 0-80 Hz at y 810/717/624/530/436; worst colour distance 7 of 441). Both heatmaps are 11 x 11; their bottom rows
+agree cell for cell (sugar alone), so row and column i are 20 i Hz, 0-200. Fig. 5g: marker centres, 2.866 px per Hz. Reading error
+is about 2 Hz.
+
+| MN9, Hz (fig. 3) | sugar 60 | 100 | 140 | 200 |
+|---|---|---|---|---|
+| sugar alone (mean of 3b and 3c bottom rows) | 36.2 | 66.5 | 79.7 | 92.6 |
+| + Ir94e 40 / 100 / 200 | 6.7 / 1.2 / 1.0 | 54.2 / 16.6 / 3.7 | 73.8 / 53.1 / 25.7 | 88.8 / 77.5 / 63.1 |
+| + bitter 40 / 100 / 200 | 10.8 / 1.0 / 0.5 | 44.6 / 4.2 / 1.0 | 65.3 / 23.4 / 1.2 | 78.7 / 54.2 / 11.2 |
+
+| aBN1, Hz (fig. 5g), JO rate 20-180 | 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 | 180 |
+|---|---|---|---|---|---|---|---|---|---|
+| JO-CE | 0 | 0 | 3.5 | 13.0 | 25.5 | 37.7 | 47.1 | 54.8 | 61.4 |
+| JO-F | 0 | 0 | 0.3 | 0.7 | 1.0 | 0.9 | 1.0 | 1.4 | 2.1 |
+
+**Run.** 46 arms, each 10 seeds x 10,000 steps (1 s): the 28 cells above (sugar alone at 4 rates, with Ir94e at 3 x 4, with
+bitter at 3 x 4), reading Shiu's MN9, and JO-CE and JO-F each at the 9 rates, reading aBN1. Whole-brain spikes counted in every arm.
+
+**Checks.** V1 every listed neuron found (20 sugar, 18 Ir94e, 20 bitter, 69 JO-CE, 60 JO-F; MN9, aBN1). V2 every voltage finite.
+V3 no arm a runaway (whole-brain spikes per trial above 64,239, H169's bar). Any failure: NOT WEIGHED.
+
+**Verdicts.** A point is within tolerance when |port - figure| <= max(10 Hz, 25% of the figure's value).
+- FIG 3 MATCHES: at least 23 of the 28 MN9 cells within tolerance; else FIG 3 DIFFERS.
+- FIG 5G MATCHES: at least 15 of the 18 aBN1 points within tolerance; else FIG 5G DIFFERS.
+- IR94E SPARES STRONG SUGAR: sugar 200 + Ir94e 200 gives MN9 at least 40 Hz and sugar 200 + bitter 200 at most 25 Hz (the
+  paper's headline contrast, 63.1 against 11.2); else NO SPARING.
+The report also gives each figure's RMS error and largest miss.
+
+**Predictions.** All checks pass 80%. FIG 3 MATCHES 65%. FIG 5G MATCHES 75%. IR94E SPARES STRONG SUGAR 55%.
