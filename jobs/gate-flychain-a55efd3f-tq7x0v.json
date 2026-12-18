@@ -11,5 +11,6 @@
  "commit": "a55efd3f20259e57e8b149a77658dd9143e7c90d",
  "by": "vm",
  "timeoutS": 900,
- "note": "Fly eye 6 chain gate (253 rows) with section 13b: the registered chain run on the rig GPU, printed with forecasts C1-C14; read once. Register 47.5."
+ "note": "Fly eye 6 chain gate (253 rows) with section 13b: the registered chain run on the rig GPU, printed with forecasts C1-C14; read once. Register 47.5.",
+ "sig": "14416ca4e87d7829d07d7dd2ba1248e0f862b30f301683ab1e245987810c97de"
 }
