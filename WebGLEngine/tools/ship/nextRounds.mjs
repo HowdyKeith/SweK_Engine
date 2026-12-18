@@ -132,10 +132,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-brian2-default",
-        blocker: "OPEN -- runs here on the CPU; the page change needs a browser gate (this sandbox's emulated WebGPU is enough).",
+        blocker: "CLOSED 2026-12-18 by H167 (brain/HEAD_TO_HEAD.md): the fly page runs Brian2's rule by default (?rule=port for flysim's); H149, H150, H152 and H158-H162 re-graded on it: H149 CHANGED (NOT SPARSE: CB0553 right cuts 35%), H159 CHANGED (right LB3b cut 26%, suppresses NONE), the other six SAME.",
         what: "H166 gave the Shiu port Brian2's refractory rule as an option and re-graded five rounds. Make it the rule new fly work uses: the fly brain page (fly-brain.html) and every fly round after H166, and re-grade the rounds H166 left on the port's rule (H149 silencing screen, H150 sugar x water grid, H152 the water brake, H158-H162).",
         how: "Add a rule selector to the fly page defaulting to Brian2's rule, with the page's browser gate checking both rules against the CPU. Re-grade the remaining rounds as one registered round in H166's shape (SAME / CHANGED per round, original labels pinned in the lib), counting whole-brain spikes in every arm. Keep the port's rule as the library default so recorded rounds still reproduce.",
         why: "Rounds after H165 should be stated on the published model's rule; H166 showed the circuit story mostly survives it but one bar (H154's) moved under it.",
+    },
+    {
+        id: "fly-library-default-brian2",
+        blocker: "OPEN -- runs here; touches every fly round's command, so its gate must re-run each round's selfcheck.",
+        what: "After H166 and H167 every fly round from H149 to H163 is graded on Brian2's refractory rule, and the fly page uses it, but brain/lifShiuWgsl.mjs still defaults to the port's (flysim's) rule. Make Brian2's rule the library default and pin the port's rule explicitly where recorded rounds need it, so new work cannot silently use the old rule.",
+        how: "Flip the default of rules in stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu; pass rules: 'port' in every recorded round's lib (H141-H165) and gate that depends on the old numbers; then run every fly selfcheck and require each recorded result to reproduce. Register it as a round with the list of files touched and a check that no fly round's recorded verdict moves.",
+        why: "Two H167 findings (H149's SPARSE, H159's LB3b suppression) were artefacts of the port's rule; a default that differs from the published model invites the next round to repeat them.",
     },
     {
         id: "fly-shiu-more-predictions",

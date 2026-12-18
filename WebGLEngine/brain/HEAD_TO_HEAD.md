@@ -7680,3 +7680,43 @@ browser gate checks the GPU against the CPU under both rules.
 **Predictions.** All checks pass 75%. SAME: H149 SPARSE 80%; H150 NOT REPRODUCED: not MONOTONE 55%; H152 RECRUITED INHIBITION 70%;
 H158 SYMMETRIC 70%; H159 (NOT HOLDS: not BILATERAL HOLDS; suppresses: LB3b) 60%; H160 (its four-part verdict) 30%; H161 (FIXED SIDE;
 DIRECT BRAKE, INDIRECT BRAKE) 40%; H162 (SPREAD; K RUNAWAY) 65%.
+
+## Round H167, RESULT (run 2026-12-18 in this sandbox, CPU)
+
+**Verdict: WEIGHED. H149 CHANGED; H150 SAME; H152 SAME; H158 SAME; H159 CHANGED; H160 SAME; H161 SAME; H162 SAME.** All three checks
+passed: every round's own checks held with this round's references (H150's water-only row dropped, as registered); every sugar 150 Hz
+arm (H149, H150, H158, H159, H160, H162) gave H166's Brian2-rule base trials exactly; every voltage was finite.
+
+| Round | Port's rule | Brian2's rule | |
+|---|---|---|---|
+| H149 silencing screen (200 neurons, sugar 100 Hz) | control 75.6 Hz; CB0553 right cuts 54%: SPARSE | control 61.8 Hz; CB0553 right cuts **35%**, left 31%, nothing else over 17%: NOT SPARSE (no neuron cuts MN9 by half) | CHANGED |
+| H150 sugar x water grid | NOT REPRODUCED: not MONOTONE | same shape, lower rates (sugar 150 alone 77.2 Hz; with water 100, 95.4; with 260, 90.4) | SAME |
+| H152 the water brake | RECRUITED INHIBITION | RECRUITED INHIBITION | SAME |
+| H158 sugar on both sides (44 right neurons) | SYMMETRIC (both MN9 near silent, 8.2 / 9.6 Hz) | SYMMETRIC (63.5 / 54.1 Hz; right-only 22.0 / 29.7) | SAME |
+| H159 matched right side | right LB3b cut Shiu's MN9 86% (95.3 -> 13.3 Hz): suppresses LB3b | 77.2 -> 57.1 Hz, **26%**: suppresses NONE; still NOT BILATERAL (both sides 77.8 / 58.1) | CHANGED |
+| H160 the LB3b veto | NOT CARRIES; LEFT DOES NOT SUPPRESS; ADDS AT 75 | the same (veto 57.1 Hz; R silenced 40.8; C silenced 75.9; left LB3b added 87.5) | SAME |
+| H161 side and tonic inhibitors | FIXED SIDE; DIRECT BRAKE, INDIRECT BRAKE | the same (M + right LB3b 5.4 Hz from 38.3; Cd silenced 147.5, Ci 133.5) | SAME |
+| H162 the right LB3b path | SPREAD; K RUNAWAY (785,016 spikes a trial) | the same (447,593; K is 5 neurons, was 7) | SAME |
+
+**What this means.** Two findings were artefacts of the port's rule, and both are about how strongly one group silences MN9:
+  * **H149's SPARSE does not hold on the published model's rule.** No single neuron halves MN9; the strongest are still the CB0553 pair
+    (35% and 31%), the same two H149 found. With H166's H151 (38%) and H154 (the pair together 74.5%), the picture on Brian2's rule is a
+    two-neuron relay whose members each carry about a third, not one neuron that carries half.
+  * **The right LB3b do not suppress MN9 on Brian2's rule** (26%, not 86%), though they still send the brain into runaway firing (H162,
+    H163). On the port's rule the runaway drowned MN9; on Brian2's, MN9 keeps firing through it. The "veto" of H159 was the port's rule
+    amplifying the runaway, not a separate effect.
+Everything else -- the water brake, sugar x water not summing monotonically, the left/right symmetry with both sides driven, the side
+dependence of LB3b, the spread-out runaway -- survives the rule change.
+
+With H166, every fly round from H149 to H163 is now graded on Brian2's rule. The library default is still the port's rule, so recorded
+rounds reproduce; the fly page now runs Brian2's rule by default (fly-brain.html, `?rule=port` for flysim's).
+
+**Predictions:** 7 of 9 hit. All checks pass (75%): hit. H149 SAME (80%): miss. H150 (55%): hit. H152 (70%): hit. H158 (70%): hit.
+H159 SAME (60%): miss. H160 (30%): hit. H161 (40%): hit. H162 (65%): hit.
+
+**Gates.** tools/ship/headToHead167-selfcheck.mjs: its main row re-grades every original port-rule record through H167's code with the
+original references and gets each original verdict back. 14 sabotages; one (H161's verdict without its reference) was green at first,
+because the default references are the same original files; row 3d (an altered H160 record) catches it. brain/flyBrainPage-selfcheck.mjs
+gained row 9 and both rules in row 2; one page sabotage (dropping `selected` from the first option) cannot change anything and is logged
+as such, and its real form (flysim's option selected) is red on rows 2, 5 and 9. The self-test now runs 600 steps, because at 180 the two
+rules happen to give the same 162 spikes on its net.
