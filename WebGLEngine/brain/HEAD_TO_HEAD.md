@@ -7475,3 +7475,49 @@ Gate: `tools/ship/headToHead164-selfcheck.mjs`, 8 rows on made-up harness output
 
 Predictions: valid (90%) hit; BRIAN2 RUNS AWAY (75%) hit; ONE NEURON TIPS IT (60%) missed (2 of 10 seeds, mean 4.0x); PORT AGREES (55%)
 missed. 2 of 4.
+
+## Round H165, REGISTERED 2026-12-18 -- why our port fires more than Shiu's Brian2 code (backlog fly-port-gap)
+
+**Why.** H164 ran Shiu et al.'s model.py (MIT, philshiu/drosophila_brain_model @ 91bdd1e, Brian2 2.11) on the same connectome
+and found our port (brain/lifShiuWgsl.mjs, which follows flysim) firing 24% more spikes on sugar alone, 2.6x more on the 12 right
+LB3b alone, and Shiu's MN9 18% faster. The backlog asked for a small deterministic comparison first and a registered bar before any
+change to the port.
+
+**What was found before registering (disclosed, unregistered exploration).** On a 300-neuron random test net (lifShiuWgsl
+randomNet seed 7, 6,000 synapses, counts up to 60, 20% inhibitory senders; 15 neurons driven at 150 Hz by the same hash3 Poisson
+schedule, fed to Brian2 as a SpikeGeneratorGroup in the synapses slot; 5,000 steps), Brian2 fired 12,268 spikes and our stepCpu
+19,378. Two differences between the two step rules account for all of it:
+  1. ORDER. Brian2 runs each step as integrate -> threshold -> inputs (Poisson v +=, synaptic g +=) -> reset. Ours adds the
+     Poisson kick before integrating, so a kicked neuron spikes one step earlier.
+  2. REFRACTORY WRITES. Shiu's equations mark v and g "(unless refractory)". Brian2 then makes EVERY write to them conditional on
+     not_refractory (neurongroup.py: var.set_conditional_write(not_refractory), present in 2.5.1 as well as 2.11): a synaptic
+     arrival or Poisson kick reaching a neuron that is refractory -- including in the step it spikes -- is dropped. Ours (and
+     flysim's) adds arrivals to g during refractory and keeps a kick that lands in the step after a spike.
+A copy of our arithmetic in float64 with both rules changed reproduced Brian2's spikes on that net exactly: 0 differing steps of
+5,000. In float32 it drifts apart at step 795 (12,216 against 12,268 spikes).
+
+**Run.** A Brian2-rule stepper (stepBrian2, in this round's library, NOT in the port), float32 by default and float64 on request,
+same inputs and hash3 Poisson draws as the port:
+  * Test net, float64: the 300-neuron net above against a Brian2 run of the same net (tools/ship/headToHead165Brian2.py, Shiu's
+    equations and params from model.py).
+  * Real connectome (pinned files), float32, 150 Hz, 10,000 steps, through headToHead151's armOf: sugar (Shiu's 20) on seeds
+    0-29; one (Shiu's 20 + 720575940629884119) and alone (the 12 right LB3b) on seeds 0-9. Each compared with H164's Brian2
+    arms (seeds 0-9; a different random stream, so means only). Whole-brain spikes counted in every arm.
+  * H142 re-graded on the sugar arm (its rule: MN9 mean over both sides and all trials >= 20 Hz is REPRODUCED).
+
+**Checks** (any failing makes the round NOT WEIGHED):
+  1. The test-net Brian2 run is Shiu's equations (model.py default_params, sha of model.py recorded) with 15 driven neurons.
+  2. The arms find 20, 21 and 12 driven neurons; every voltage finite.
+  3. stepBrian2 with the port's rules switched back on reproduces stepCpu exactly on the test net (5,000 steps): the stepper
+     differs from the port only by the two registered rules.
+
+**Verdicts.**
+  * EXACT if stepBrian2 (float64) and Brian2 differ on 0 of 5,000 steps on the test net; else NOT EXACT.
+  * MATCHES BRIAN2 if, on the connectome, sugar's mean whole-brain spikes are within 5% of Brian2's 12,754.4, its mean Shiu MN9
+    within 10% of Brian2's 80.4 Hz, and alone's spikes within 5% of Brian2's 430,639.8; else NOT MATCHES (naming which).
+  * H142 under Brian2 rules: REPRODUCED / NOT REPRODUCED by H142's own 20 Hz rule.
+  * The one arm is reported, not graded (Brian2 ran away on 2 of 10 seeds).
+If MATCHES BRIAN2 holds, a later gated change may give the port a Brian2-rule mode; nothing in brain/ changes in this round.
+
+**Predictions.** EXACT 90%. Sugar spikes within 5% 70%. Sugar MN9 within 10% 75%. Alone within 5% 55%. H142 REPRODUCED 90%.
+The one arm runs away on 1-4 of 10 seeds 50%.
