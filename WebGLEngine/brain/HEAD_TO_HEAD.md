@@ -7809,3 +7809,35 @@ aDN1, aDN2, both inhibitory). V2 every voltage finite. V3 no arm a RUNAWAY.
   * GROOMING DNs FIRE if all JONs at 200 Hz give aDN1 and aDN2 each at least 10 Hz.
 
 **Predictions.** All checks pass 80%. IR94E INHIBITS 65%. CE DRIVES aBN1 75%. F WEAKER 60%. RELEASE 50%. GROOMING DNs FIRE 60%.
+
+## Round H169, RESULT (run 2026-12-18 on this sandbox's CPU, 678 s; brain/rig-results/head-to-head169.json)
+
+**Verdict: IR94E INHIBITS; CE DRIVES aBN1; F WEAKER; RELEASE; GROOMING DNs FIRE.** All three checks passed: every listed neuron found
+(20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, both inhibitory neurons, and MN9, aBN1, aDN1, aDN2), every voltage finite, and no arm a runaway
+(the largest, all JONs at 200 Hz, is 38,916 spikes per trial against the 64,239 bar).
+
+| Arm (10 trials, 1 s, Brian2's rule) | Read | Hz | Whole-brain spikes per trial |
+|---|---|---|---|
+| Sugar 100 Hz | Shiu's MN9 | 62.2 | 9,035 |
+| Sugar 100 + Ir94e 100 | Shiu's MN9 | 9.9 (cut 84%) | 7,904 |
+| Sugar 100 + Ir94e 200 | Shiu's MN9 | 1.9 (cut 97%) | 11,576 |
+| Ir94e 200 alone | Shiu's MN9 | 0.0 | 7,976 |
+| JON-CE 100 / 200 | aBN1 | 27.3 / 68.5 | 9,467 / 20,523 |
+| JON-F 100 / 200 | aBN1 | 1.0 / 3.2 | 6,395 / 13,130 |
+| JON-F 200, the two inhibitory neurons silenced | aBN1 | 31.1 (9.7x) | 13,822 |
+| All JONs 200 | aDN1 / aDN2 | 34.6 / 35.0 | 38,916 |
+
+- **Ir94e:** the Ir94e taste neurons cut sugar's drive to MN9 sharply (84% at 100 Hz, 97% at 200 Hz) and drive it not at all on their own,
+  as Shiu et al. predict.
+- **Grooming:** JON-CE drives aBN1 strongly; JON-F barely does (3.2 against 68.5 Hz), and silencing the two inhibitory neurons lifts
+  JON-F's aBN1 almost tenfold, to 31 Hz. Driving every JON fires both grooming descending neurons at about 35 Hz.
+- **What the bars rest on:** the paper's claims as I read them (direction, and "weaker" as under half), not its figures' numbers; the
+  registration said so. Each part cleared its bar by a wide margin, so the outcome does not hang on where a bar sits.
+- **After the run, before grading counted:** the gate found that a cut of exactly 20% read as 19.999...% through the division; the
+  library now compares without dividing. This run's cuts are 84% and 97%, so nothing moved, and the gate's row 6 re-grades the record to the
+  same verdict. H168's import check (C3) now treats files of rounds after H168 as allowed on the main library; H168's recorded verdict does
+  not change (its record held no such file).
+- **Gate:** 12 deliberate breaks of the library, each red by name on the first try.
+- **Predictions:** 6 of 6 hit (checks pass 80%, IR94E INHIBITS 65%, CE DRIVES aBN1 75%, F WEAKER 60%, RELEASE 50%, GROOMING DNs FIRE 60%).
+
+The lists are flysim's data/shiu_named_sets.json (MIT, Copyright (c) 2026 Patrick Keough), commit 47b7efd5.

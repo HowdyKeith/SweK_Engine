@@ -146,10 +146,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-shiu-more-predictions",
-        blocker: "OPEN -- runs on the CPU in this sandbox once the FlyWire files are fetched (about 104 MB).",
+        blocker: "CLOSED 2026-12-18 by H169 (brain/HEAD_TO_HEAD.md): all five hold on Brian2's rule -- Ir94e cuts sugar's MN9 84%/97% and drives nothing alone; JON-CE drives aBN1 68.5 Hz, JON-F 3.2 Hz, 31.1 Hz with the two inhibitory neurons silenced; all JONs fire aDN1/aDN2 at about 35 Hz. Bars were the paper's claims, not its figures' numbers (see fly-shiu-figure-values).",
         what: "More of Shiu et al. 2024's model predictions on the real graph, each a registered round like H146: Ir94e GRNs (flysim's neu_ir94e, 18 ids), the antennal grooming circuit (neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16; aDN1/aDN2/aBN1 ids), and flysim's three_inhibitory set.",
         how: "flysim's data/shiu_named_sets.json (MIT; already used for H146's water and bitter lists in brain/flywireData.mjs). Check each prediction against the paper's own figure before registering its bar.",
         why: "Each reproduced prediction is evidence the port is Shiu's model; each miss is a finding. Done so far: H146 (bitter/water), H147 (water sweep, fig 4a), H149 (silencing screen, fig 1F: SPARSE), H150 (sugar x water grid, fig 4e: summates, not monotone at high water), H151 (H149's strongest cutter is 48% on 30 trials, not 50%), H152 (the high-water dip is inhibition strong water recruits: 19 neurons), H153 (FlyWire annotations: the two strongest cutters are the CB0553 pair; MN9 is the CB0701 pair, Shiu's id on the right). H154 (the CB0553 pair silenced together cuts Shiu's MN9 by 83.6% and the other by 95.5%: CARRIES MOST). H155 (with the pair silenced, CB0493 -- one of H144's two extra inputs -- carries 88% of the remaining drive; all 20 active inputs together take MN9 to 0).",
+    },
+    {
+        id: "fly-shiu-figure-values",
+        blocker: "OPEN -- runs on the CPU in this sandbox once the FlyWire files are fetched; needs the paper's figure values read off first.",
+        what: "H169 graded Shiu et al.'s Ir94e and grooming predictions on direction and 'weaker' only. Compare the port's numbers to the paper's own figures: the Ir94e dose curve (fig. 3), the aBN1/aDN1/aDN2 rates against JON drive (fig. 5) and the three-inhibitory release (fig. 5g/S5c).",
+        how: "Read the values from the paper's figures (or its source data, if public) into the registration before running; sweep the same input rates as the figures on Brian2's rule with tools/ship/headToHead169.mjs's arm(); register a tolerance per curve.",
+        why: "Matching direction is a weak test of the port; matching the published curves is the test that says this is Shiu's model and not just a model that agrees with its headlines.",
     },
     {
         id: "nedo-fold-self-contact",
