@@ -722,52 +722,11 @@ sec("12b. THE ROWS THE SWEEP ASKED FOR (round 50.2: each closes a mutant that le
 }
 
 // ============================================================================================================================================
-sec("13. A SMALL REAL RUN of the command (12 frames, 1 repetition): the equality is graded; NO TIMING IS PRINTED here (the registered read is the command's own run)");
+sec("13. THE SPLIT (round 51): the real runs and the registered measurement are in flyBridgeStepRun-selfcheck.mjs");
 {
-    const t0 = performance.now(), tmp = path.join(ENG, "brain", ".flyBridgeStep-gate-tmp.json"), p = run(["--frames", "12", "--reps", "1", "--out", tmp]);
-    let rec0 = null; try { rec0 = JSON.parse(fs.readFileSync(tmp, "utf8")); } catch (e) { /* reported below */ } try { fs.unlinkSync(tmp); } catch (e) { /* none */ }
-    ok("the command ran: exit 0 (or 3 where this machine has no browser page), a record was written, stderr says nothing else", (p.status === 0 || p.status === 3) && rec0 !== null && (p.status === 0 ? p.stderr === "" : /\[flyBridgeStep\] (no page here|the page did not run)/.test(p.stderr)), `exit ${p.status}`);
-    const { runInEngineOrigin } = await import("./webgpuHarness.mjs");
-    const probe = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 180000, args: {}, script: "async () => 41 + 1" }).catch((e) => ({ ok: false, reason: String(e) }));
-    const pageHere = !!probe && probe.ok === true && probe.result === 42;
-    ok(pageHere ? "this machine runs a page (a trivial script came back with 42): so the try-out's page ran too, exit 0, with its measurement and agent in the record" : "this machine runs no page (the harness said: " + String((probe && (probe.reason || probe.error)) || "nothing").slice(0, 120) + "): the try-out's page may be absent, and the node half stands alone", pageHere ? (p.status === 0 && !!rec0 && !!rec0.page && typeof rec0.agent === "string" && rec0.agent.length > 0) : true);
-    ok("the record is a try-out: shortened, 12 frames, 1 repetition, the platform and node version of this process", !!rec0 && rec0.shortened === true && rec0.frames === 12 && rec0.reps === 1 && rec0.platform === process.platform && rec0.nodeVersion === process.version && rec0.skipped === false && rec0.failed === false);
-    const N = rec0 && rec0.node;
-    ok("NODE: six series of 12 frames = 72 frames and 12 noise frames; tuned, delta and the phased copy equal the reference on every one", !!N && N.series === 6 && N.frames === 72 && N.equal.frames === 72 && N.equal.noiseFrames === 12 && N.equal.tunedBad === 0 && N.equal.deltaBad === 0 && N.equal.phasedBad === 0 && N.equal.noiseTunedBad === 0 && N.equal.noiseDeltaBad === 0 && N.equal.first === null, N ? `${N.equal.frames} frames, tuned ${N.equal.tunedBad}, delta ${N.equal.deltaBad}, phased ${N.equal.phasedBad}` : "no record");
-    ok("NODE: a checksum a frame for each of the six series (12 each), the sparsity of the three smooth flights (33 transitions), the three phases' shares sum to 1 for both variants", !!N && eq(Object.keys(N.checksums), ["mosaic-loom", "mosaic-recede", "mosaic-pass", "smooth-loom", "smooth-recede", "smooth-pass"]) && Object.values(N.checksums).every((a) => a.length === 12) && N.sparsity.smooth.transitions === 33 && N.sparsity.smooth.cellShare > 0 && N.sparsity.smooth.cellShare <= 1 && ["mosaic", "smooth"].every((v) => Math.abs(BX.PHASES.reduce((s, q) => s + N.phases[v][q].share, 0) - 1) < 1e-9));
-    ok("NODE: the clocks are numbers for the reference, the tuned and the delta bridge, mosaic, smooth and noise (their values are not printed here)", !!N && ["mosaic", "smooth", "noise"].every((lab) => ["ref", "tuned", "delta"].every((k) => Number.isFinite(N.times[lab][k].median) && N.times[lab][k].n > 0)) && (N.ratio.smooth.delta === null || Number.isFinite(N.ratio.smooth.delta)));
-    if (rec0 && rec0.page) {
-        const P = rec0.page;
-        ok("PAGE (Chromium's V8): the same, in the browser: the three bridges equal the reference on all 72 frames and 12 noise frames, and EVERY page frame's checksum equals node's", P.equal.frames === 72 && P.equal.noiseFrames === 12 && P.equal.tunedBad === 0 && P.equal.deltaBad === 0 && P.equal.phasedBad === 0 && P.equal.noiseTunedBad === 0 && P.equal.noiseDeltaBad === 0 && eq(P.checksums, N.checksums) && eq(P.sparsity, N.sparsity), `${P.equal.frames} frames`);
-        ok("PAGE: no page error; the page's clocks are numbers (their values are not printed here)", eq(rec0.pageErrors, []) && Number.isFinite(P.times.smooth.ref.median) && Number.isFinite(P.times.smooth.delta.median));
-    } else say(`no page measurement here (${rec0 ? rec0.pageNote : "no record"}): the page half of the try-out is not read by this gate`);
-    say(`the try-out's own cost: ${((performance.now() - t0) / 1000).toFixed(1)} s`);
-}
-
-// ============================================================================================================================================
-sec("13b. THE REGISTERED MEASUREMENT (6 flights of 157 frames and the noise, 7 repetitions), printed once the committed local reading exists");
-let regSecs = 0;
-try {
-    const readingFile = path.join(ENG, "brain", "flyBridgeStep.reading.json");
-    if (!fs.existsSync(readingFile)) say("the committed local reading (brain/flyBridgeStep.reading.json) does not exist yet: the registered measurement is not made by this gate (the command's first full run is committed UNREAD and read once; this section prints it on every machine after that, the rig's included)");
-    else {
-        const t0 = performance.now(), r = await X.runBridge({});
-        regSecs = (performance.now() - t0) / 1000;
-        ok("the registered run: 6 series of 157 frames, 7 repetitions, not shortened, 942 frames and 157 noise frames equal-checked in node", r.skipped === false && r.failed === false && r.shortened === false && r.frames === 157 && r.reps === 7 && r.node.series === 6 && r.node.frames === 942 && r.node.equal.frames === 942 && r.node.equal.noiseFrames === 157);
-        say(`the registered measurement, ${regSecs.toFixed(1)} s of this gate's clock, and the forecasts of section 50 of brain/FLY_ENGINE_VIEW_WIP.md:`);
-        for (const l of BX.formatReport(r)) console.log(l);
-        if (r.pageNote) say(r.pageNote);
-        ok("the registered forecasts were graded and printed (a verdict is not asserted)", BX.forecastRows(r).every((x) => x.held === null || typeof x.held === "boolean"));
-        console.log("BRIDGE_JSON " + JSON.stringify(r));
-    }
-} catch (e) { ok("the registered section ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
-
-// ============================================================================================================================================
-sec("14. THE GATE'S OWN COST");
-{
-    const secs = (performance.now() - T_START) / 1000, row = BX.gateRow(secs);
-    say(`forecast B16 (the clock half, B16g): ${row.held ? "HELD" : "MISSED"} -- ${row.text}   ${row.detail}${regSecs > 0 ? ` (of which the registered measurement of 13b: ${regSecs.toFixed(1)} s; graded on the whole clock, as registered)` : ""} (the section 14 line is the last the gate prints before its verdict)`);
-    ok("B16g's clock row is printed above and the gate's clock is a number (a verdict is not asserted)", Number.isFinite(secs) && secs > 0);
+    const sib = path.join(HERE, "flyBridgeStepRun-selfcheck.mjs"), t = fs.existsSync(sib) ? fs.readFileSync(sib, "utf8") : "";
+    ok("the sibling gate flyBridgeStepRun-selfcheck.mjs exists and carries the try-out (13), the registered run (13b) and the clock row (B16)", /\nsec\("13\. A SMALL REAL RUN of the command/.test(t) && /\nsec\("13b\. THE REGISTERED MEASUREMENT/.test(t) && /forecast B16 \(the clock half, B16g\)/.test(t) && /\/\/ Run: node tools\/ship\/flyBridgeStepRun-selfcheck\.mjs/.test(t));
+    say(`this gate's own cost: ${((performance.now() - T_START) / 1000).toFixed(1)} s (nothing here asserts on it); the try-out and the registered run are the sibling's`);
 }
 finished = true;
 console.log(`\n${n - fails}/${n} checks pass`);
