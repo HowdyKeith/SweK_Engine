@@ -36,6 +36,7 @@ import { performance } from "node:perf_hooks";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { prose } from "./sourceScan.mjs";   // v4950 -- the header pins read the comment text UNWRAPPED, so a re-wrapped header does not turn a pin red (gateQuality section 1). SABOTAGED: one header pin put back on the raw source -> gateQuality 2 RED by name (a NEW offender, 41 against 40); restored md5-identical
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyBridgeStep.mjs");
@@ -96,7 +97,7 @@ sec("1. THE REGISTRATION, THE CONSTANTS AND THE BOUNDS, against the register's o
     ok("the generic eye's arithmetic the register states: 757 cells, 200 x 150 pixels, 434,376 taps in the smooth map (14.48 a pixel, at most 17, no empty pixel), no grey pixel in the mosaic map", g.eye.n === 757 && g.smooth.n === 757 && g.mosaic.n === 757 && g.smooth.w * g.smooth.h === 30000 && g.smooth.cell.length === 434376 && g.smooth.wt.length === 434376 && maxTaps === 17 && empty === 0 && !g.mosaic.idx.some((i) => i < 0) && /434,376/.test(body), `${g.smooth.cell.length} taps, max ${maxTaps}, ${empty} empty`);
     const src = read("brain/flyBridgeFast.mjs");
     ok("the module imports nothing of node's, so a page can load it (no `node:` import, no `process`, no `fs`, no require)", !/from "node:/.test(src) && !/\bprocess\./.test(src) && !/\brequire\(/.test(src) && !/\bfs\./.test(src));
-    ok("the module's header says the reference is not touched, the frame is the same bit for bit, and nothing is asserted on time", /Both are the REFERENCE and are not touched/.test(src) && /WITHOUT CHANGING A BIT OF THE FRAME/.test(src) && /NOTHING IS ASSERTED ON TIME/.test(src));
+    ok("the module's header says the reference is not touched, the frame is the same bit for bit, and nothing is asserted on time", /Both are the REFERENCE and are not touched/.test(prose(src)) && /WITHOUT CHANGING A BIT OF THE FRAME/.test(prose(src)) && /NOTHING IS ASSERTED ON TIME/.test(prose(src)));
 }
 
 // ============================================================================================================================================
@@ -543,7 +544,7 @@ const world = () => {
     errs.length = 0; const c11 = await safe(["--reps", "x"], io(dead));
     ok("a number that is not one is refused by the parser; exit 2", c11 === 2 && errs.length > 0);
     const src = fs.readFileSync(CMD, "utf8");
-    ok("the command's header says nothing is asserted on time, that --eyemap is refused, that --frames is a try-out, and what each exit status means", /NOTHING IS ASSERTED ON TIME/.test(src) && /--eyemap is REFUSED by name/.test(src) && /--frames shortens the flights for a try-out/.test(src) && /Exit status: 0 it ran, 1 the report was printed and the --out file could not be written, 2 a bad option, 3 the page was wanted and was skipped or failed/.test(src));
+    ok("the command's header says nothing is asserted on time, that --eyemap is refused, that --frames is a try-out, and what each exit status means", /NOTHING IS ASSERTED ON TIME/.test(prose(src)) && /--eyemap is REFUSED by name/.test(prose(src)) && /--frames shortens the flights for a try-out/.test(prose(src)) && /Exit status: 0 it ran, 1 the report was printed and the --out file could not be written, 2 a bad option, 3 the page was wanted and was skipped or failed/.test(prose(src)));
     ok("every message of the command is tagged [flyBridgeStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)", !/io\.err\((?!`\$\{TAG\}|l\))/.test(src) && (src.match(/io\.err\(`\$\{TAG\}/g) || []).length === 3);
 }
 

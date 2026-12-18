@@ -6,8 +6,10 @@
 "use strict";
 import * as L from "../../brain/lifShiuPort.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { parseOrExit } from "./cliArgs.mjs";   // v4950 -- converted at the ship from the silent indexOf reader: an option this tool does not know is refused, not read past
 
-const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? Number(process.argv[i + 1]) : d; };
+const CLI = parseOrExit("takeLifScale", { values: { "--neurons": "number", "--synapses": "number", "--steps": "number", "--driven": "number" }, flags: ["--allow-software"] });
+const arg = (k, d) => { const v = CLI.values["--" + k]; return v === undefined || v === null ? d : v; };
 const n = arg("neurons", 138639), E = arg("synapses", 15000000), steps = arg("steps", 180), driven = arg("driven", 0.01);
 const skip = headlessGpuSkipReason();
 if (skip) { console.log("[lifScale] NOT RUN: no WebGPU here (" + skip + ")"); exitCleanly(3); }
@@ -17,7 +19,7 @@ else {
     globalThis.__lifScaleInstance = inst;
     const adapter = await inst.requestAdapter(), info = adapter.info || {};
     const software = /swiftshader|llvmpipe|software|basic render/i.test(`${info.vendor} ${info.architecture} ${info.device} ${info.description}`);
-    if (software && !process.argv.includes("--allow-software")) console.log("[lifScale] note: software adapter (" + (info.description || info.architecture || "?") + "); times say nothing about a real card");
+    if (software && !CLI.flags.has("--allow-software")) console.log("[lifScale] note: software adapter (" + (info.description || info.architecture || "?") + "); times say nothing about a real card");
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
     let t0 = performance.now();
     const net = L.randomNet(n, E, { seed: 1 });

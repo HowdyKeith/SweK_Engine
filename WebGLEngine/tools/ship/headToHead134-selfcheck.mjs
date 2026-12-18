@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/headToHead134-selfcheck.mjs -- gate for Round H134 (brain/HEAD_TO_HEAD.md) and for
 // physics/learned/nedoWgslFused.mjs: NeDO's network in five dispatches, bit-identical to H119's seventeen.
-// Rows 1-6 need no GPU; row 7 runs both kernels on a headless GPU.
+// Rows 1-6 do not touch a GPU. Row 7 runs both kernels on a headless GPU.
 // Sabotages (2026-12-16, each in a scratch copy, restored):
 //   F1 norm2 written to a (the race between vertex workgroups) -> rows 5 and 7 (the emulator showed it as a different answer)
 //   F2 the MLP's hidden layer into b (4C per vertex, overlapping other vertices' b) -> rows 5 and 7

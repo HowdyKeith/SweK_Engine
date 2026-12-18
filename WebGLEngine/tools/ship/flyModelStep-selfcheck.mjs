@@ -40,6 +40,7 @@ import { performance } from "node:perf_hooks";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { prose } from "./sourceScan.mjs";   // v4950 -- the header pins read the comment text UNWRAPPED, so a re-wrapped header does not turn a pin red (gateQuality section 1). SABOTAGED: one header pin put back on the raw source -> gateQuality 2 RED by name (a NEW offender, 41 against 40); restored md5-identical
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyModelStep.mjs");
@@ -83,7 +84,7 @@ sec("1. THE REGISTRATION, THE CONSTANTS AND THE BOUNDS, against the register's o
     ok("the configuration is the registered one: 7 repetitions after 1 warm-up, 3 phase repetitions, LOOM RECEDE PASS, mosaic then smooth, 200 x 150; all frozen, and the six phases in the register's order", Object.isFrozen(T) && Object.isFrozen(FM.FAST_REGISTERED) && Object.isFrozen(FM.PHASES) && Object.isFrozen(FM.FAST_REGISTERED.stimuli) && Object.isFrozen(FM.FAST_REGISTERED.variants) && FM.FAST_REGISTERED.reps === 7 && FM.FAST_REGISTERED.warmReps === 1 && FM.FAST_REGISTERED.phaseReps === 3 && eq(FM.FAST_REGISTERED.stimuli, ["loom", "recede", "pass"]) && eq(FM.FAST_REGISTERED.variants, ["mosaic", "smooth"]) && FM.FAST_REGISTERED.w === 200 && FM.FAST_REGISTERED.h === 150 && eq(FM.PHASES, ["scale", "filters", "halves", "lowpass", "integrals", "units"]));
     const src = read("brain/flyModelFast.mjs");
     ok("the module imports nothing of node's, so a page can load it (no `node:` import, no `process`, no `fs`)", !/from "node:/.test(src) && !/\bprocess\./.test(src) && !/\brequire\(/.test(src));
-    ok("the module's header says the reference is not touched, the answer is bit for bit, and nothing is asserted on time", /createModel is the REFERENCE and is not touched/.test(src) && /bit for bit/.test(src) && /NOTHING IS ASSERTED ON TIME/.test(src));
+    ok("the module's header says the reference is not touched, the answer is bit for bit, and nothing is asserted on time", /createModel is the REFERENCE and is not touched/.test(prose(src)) && /bit for bit/.test(prose(src)) && /NOTHING IS ASSERTED ON TIME/.test(prose(src)));
 }
 
 // ============================================================================================================================================
@@ -429,7 +430,7 @@ const world = (k = 5) => {
     errs.length = 0; const c11 = await X.main(["--reps", "x"], io({}));
     ok("a number that is not one is refused by the parser; exit 2", c11 === 2 && errs.length > 0);
     const src = fs.readFileSync(CMD, "utf8");
-    ok("the command's header says nothing is asserted on time, that the node half is printed when the page is lost, that --eyemap is refused, and that --frames is a try-out", /NOTHING IS ASSERTED ON TIME/.test(src) && /the node half is still printed/.test(src) && /--eyemap is REFUSED by name/.test(src) && /--frames shortens the flights for a try-out/.test(src));
+    ok("the command's header says nothing is asserted on time, that the node half is printed when the page is lost, that --eyemap is refused, and that --frames is a try-out", /NOTHING IS ASSERTED ON TIME/.test(prose(src)) && /the node half is still printed/.test(prose(src)) && /--eyemap is REFUSED by name/.test(prose(src)) && /--frames shortens the flights for a try-out/.test(prose(src)));
     ok("every message of the command is tagged [flyModelStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)", !/io\.err\((?!`\$\{TAG\}|l\))/.test(src) && (src.match(/io\.err\(`\$\{TAG\}/g) || []).length === 3);
 }
 

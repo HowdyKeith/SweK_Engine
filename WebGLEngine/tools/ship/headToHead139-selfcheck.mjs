@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/headToHead139-selfcheck.mjs -- gate for Round H139 (brain/HEAD_TO_HEAD.md): self-contact on the
-// resident step, timed on real hardware. Rows 1-6 need no GPU; row 7 runs two steps of each arm on a headless GPU.
+// resident step, timed on real hardware. Rows 1-6 do not touch a GPU. Row 7 runs two steps of each arm on a headless GPU.
 // Sabotages (2026-12-17, each in a scratch copy, restored; all ten red by name on the first try):
 //   K1 WORTH IT as R < 0.8 W' (strict) -> row 4      K6 W' without the GPU DAT          -> row 7
 //   K2 the verdict on DRAPE alone      -> row 4      K7 the command measures software   -> row 5
