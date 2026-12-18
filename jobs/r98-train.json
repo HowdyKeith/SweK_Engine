@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r98-train",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-18T15:40:41Z",
+ "commit": "3670a72d964c9748bc73a97c119f13cced0721cd",
+ "by": "Greener",
+ "study": "denoise-r98-train",
+ "sig": "fb8b34a4ff1054cea9aa827ae8fdbfa0726dd293ebcb751d31f24c6178c8ce66"
+}
