@@ -219,7 +219,7 @@ $("useRandom").onclick = async () => {
 };
 const filesReady = () => { $("useFiles").disabled = !($("csvFile").files.length && $("pqFile").files.length); };
 $("csvFile").onchange = filesReady; $("pqFile").onchange = filesReady;
-async function sha256Hex(buf) { if (!crypto.subtle) return null; const h = await crypto.subtle.digest("SHA-256", buf); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+async function sha256Hex(buf) { const sub = globalThis.crypto && globalThis.crypto.subtle; if (!sub) return null; const h = await sub.digest("SHA-256", buf); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 $("useFiles").onclick = async () => {
     try {
         status("Reading the files..."); $("useFiles").disabled = true;
