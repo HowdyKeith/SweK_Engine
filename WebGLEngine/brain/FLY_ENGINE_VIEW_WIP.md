@@ -4105,3 +4105,64 @@ Below about 128 bodies (45.3's knee), a second level saves next to nothing. The 
 * a list accepted.
 
 The census is unchanged (definitionGates 1534 / 1243, the rest green). **Not measured again:** the preset itself on the card was measured in 45.3. The module with `coarse: true` was not run on the rig, and it builds the same field as 45.3's S2T0.03.
+
+## 47. STAGE 6: THE CHAIN -- THE GPU EYE FRAME INTO THE CONNECTOME FLY, END TO END (registered 2026-12-18, before any of its code exists)
+
+**The question.** Two halves of this work were built and read apart. The eye (sections 19 to 46) is a frame of 1.00 ms median on the rig's card (pipelined, cube 256, 1515 axes), one module, `brain/flyEyeFrame.mjs`. The model (sections 11 to 13) is the connectome fly's looming path, `brain/flyEmdLplc2Gf.mjs`, fed 200 x 150 pixel frames a frame every 10 ms through `brain/flyEyeToFrame.mjs`. Stage 3 fed the model from the CPU gather (the answer key, and a size-64 render); **nothing but the series' own timing commands and gates imports `flyEyeFrame.mjs`, and the model has never been fed by it** (checked by grep, 2026-12-17). Two questions, one run:
+* **A. Does the chain give the same answer?** The 757-cell generic eye of stage 3, the same three flights (LOOM, RECEDE, PASS), both variants (MOSAIC, SMOOTH): does the Giant Fiber fire for the loom and for neither control when the eye's values come off the card through `flyEyeFrame`, and at about the same frame as the answer key's path?
+* **B. What does a frame of the chain cost, link by link, and does it keep up with the model's own 10 ms step?** The links are the card's trip (submit to the words), the bridge (words to a 200 x 150 frame), and the model's step. Lone, and pipelined (the next frame submitted before the last one's bridge and step run).
+
+**What I have seen (said before registering).**
+* 11.1 to 11.3, 12.3 and 13.3 (the stage 3 to 5 numbers: LOOM fires in the key's, the size-64 render's and the real map's runs, mosaic first spike at 50.5, 46.3 and 46.3 degrees, smooth at 42.7 in all; RECEDE and PASS silent). The gate of stage 3 ran in 96.2 s, which is mostly a browser render a frame and not the model.
+* 33 (the frame's numbers on the rig: lone full frame 3.50 ms, 1.90 heard; pipelined 1.00; the card's own work about 0.57) and 17.3 (this session's 2g read).
+* The CODE of the model's `step` (read, not timed): two passes over 30,000 pixels for the high-pass and the rectifiers, one for the two half-detectors, one for the low-pass, two integral images (a fresh Float64Array of 30,000 each), and 57 units' box sums. About a million simple operations a frame by my count of the loops. The bridge's `eyeFrame`: MOSAIC is 30,000 lookups; SMOOTH is a weighted sum over about 14 cells a pixel (cells within 10 degrees at a 5 degree pitch).
+* **I have NOT timed the model's step, the bridge, or the chain, and I have not run the card's frame on the 757-cell eye.** The timing forecasts below come from reading those loops and from the series' numbers, not from a run.
+* This session's 2g: my five point estimates were all LOW (W4, W5 and W10 missed, W7 held by 0.15 ms). I have put the upper edges of the timing bounds higher for it.
+
+**The design.**
+* **The eye** is stage 3's: `flyEyeView.makeEye()` (757 cells, 5 degree pitch, FWHM 5, cut 2 FWHM, axis at fly azimuth 60, elevation 0), the pose `makePose()`, the ground off, one ball of radius 1.5 cm on the eye's axis direction, 30 cm/s, a frame every 10 ms, 157 frames a flight. The frame module is made once with `axes = eye.dirs`, `size 256`, `coarse null`, `ring 2`, and `hear` at the module's default on a hardware adapter and `false` on SwiftShader (41.1: asking costs a CPU rasterizer 34 percent). **The three flights are RENDERED THROUGH THE CARD, RECEDE included, in its own order** (not LOOM's values reversed as stage 3 did): 471 frames. The card's cone is meant to be the eye's: `createFlyEyeFrame` passes no `settings`, so the gather takes the CPU path's defaults (a 1024 x 512 panorama of 2 x 2 sub-samples, and the FWHM and cut that `gatherDetail` defaults to); **I have read that the defaults are the CPU path's but not compared them with the eye's 5 and 2, so the build compares them and says so if they differ**, and the question is then registered again, not answered.
+* **The bridge and the model** are stage 3's, unchanged: `makeFrameMap(eye, kind)` once a kind, `eyeFrame(map, values)` a frame, `createModel({ w: 200, h: 150, units })` with the 57 right-side units of `vendor/male-cns/giant-fiber-visual-retinotopy.json`, one fresh model a flight, the Giant Fiber run over the whole series after the flight exactly as `runLattice` does (`nEff = nAct x (w h / units)`, then `gfSimulate`). The tree has no streaming Giant Fiber: **the chain's real-time claim is about the cost of a frame against the 10 ms step, and the delay from the ball's place to a spike is NOT measured** (the Giant Fiber's LIF is timed over the series and printed, per frame).
+* **Where it runs.** The whole chain runs in the engine's own browser page, on the card, as 2g's gather did (`tools/ship/webgpuHarness.runInEngineOrigin`); the pure pieces load from the engine's origin. The page returns the values it read back, the model's N_act series, the spikes and the clocks. **The node side then does what the page cannot be trusted to grade itself on**: the answer key's path (stage 3's `keyValues`, panorama 512, through `runExperiment`, both variants), the comparison, the re-run of the page's own values through the bridge and model in node, and the forecast rows.
+* **Two loops, each over the 471 frames after 8 warm-up frames:**
+  * **LONE:** `await frame.frame(view)`, then unpack, bridge, step, one frame at a time. Each link has its own clock (`performance.now`), and the whole frame its own, so the sum of the links' medians is not mistaken for the median of the sums.
+  * **PIPELINED:** frame i + 1 is submitted before frame i is collected, then frame i's bridge and step run while the card draws i + 1. The per-frame cost is the interval between iterations, and the flight's wall time over its frames as a check.
+* **Zhao's map is not used and cannot be.** The command takes no `--eyemap` in this round and refuses one by name; the generic eye holds none of Zhao's values (Keith 2026-11-30, Part 46).
+
+**Forecasts, written before any code (probability that it holds).** Error unit as in 8: percent of full scale, 100 x |a - b| of luminance 0 to 1. "The key's path" is stage 3's, computed in the same run, through the same bridge and model. C1 to C6 and C15 are read on SwiftShader first and on the rig after; **C7 to C14 are timing forecasts and are graded on the rig's hardware adapter only** (on SwiftShader the numbers are printed and the rows read NOT READ).
+
+| # | What | P |
+|---|---|---|
+| C1 | the six chain flights give the registered verdicts, both variants: LOOM fires (at least one spike), RECEDE and PASS have 0 spikes | 88% |
+| C2 | LOOM's first-spike frame is within 1 frame of the key path's, in both variants (a frame at 45 degrees is about 3.6 degrees of the ball) | 65% |
+| C3 | LOOM's N_act peak is within 2 of the key path's, in both variants (stage 3 read 10 and 11) | 65% |
+| C4 | the card's cell values against the key's, over all 471 frames x 757 cells: median <= 0.02, p95 <= 1.5, max <= 4.0 | 60% |
+| C5 | the page's N_act series equal the node's re-run of the page's own values, in all six flights x both variants (the same JavaScript on two engines) | 90% |
+| C6 | the PIPELINED pass's cell values equal the LONE pass's, frame by frame, bit for bit | 85% |
+| C7 | the card's lone trip (submit to words) median is 1.5 to 3.6 ms (the series' 1.90 heard and 3.50 unheard, at 1515 axes) | 65% |
+| C8 | the bridge: MOSAIC median <= 0.3 ms and SMOOTH median 0.2 to 2.0 ms | 60% |
+| C9 | the model's step median is 0.5 to 3.0 ms | 70% |
+| C10 | the LONE chain's median is <= 10 ms a frame (the model's own step) | 85% |
+| C11 | the LONE chain's p90 is <= 10 ms and its maximum <= 20 ms | 65% |
+| C12 | the card's lone trip is the largest single link of the lone chain (median) | 60% |
+| C13 | the PIPELINED chain's median is at least 1.0 ms below the lone chain's | 65% |
+| C14 | the PIPELINED chain's median is <= 1.3 x (the bridge's median + the model's), the card hidden behind the model's step | 45% |
+| C15 | the gate runs in 120 s or less here | 55% |
+
+Expected holds, by the confidences: **10.2 of 15** if all are read (5.1 of the 7 read on SwiftShader).
+
+**What each would say.**
+* C1 missed: the card's pictures differ from the CPU gather's enough to change a verdict, or the pipeline is not the frame it claims; the first thing read is which flight and which cells. A CONTROL firing would be the surprise of the round.
+* C2 or C3 missed with C1 held: the chain fires, but a frame or two off the key's, which says the card's eye and the key's differ at the ball's edge by more than 11.1's one-frame spread between the key and the size-64 render (50.5 and 46.3 degrees, mosaic). C4 would say where.
+* C4 missed: the card at size 256 against the key's analytic ray cast differs by more than 8's G9 read (p95 1.3, max 3.5, on views I did not re-read for what they held beside the ball); a flat sky with one ball should do no worse.
+* C5 missed: the model or the bridge is not the same code in the page and in node (an engine difference, or a number that depends on an array's type). C6 missed: the pipelined ring hands back the wrong frame's words, or hearing changes a value.
+* C7 to C9 missed: the model of where the chain spends its time (a million operations a frame is about a millisecond; the card's trip is the series' 1.9 to 3.5) is wrong, and the read says which link. C9's bound is wide because I have not timed it.
+* C10 missed: the chain does not keep up with the model's own 10 ms step on this card, and the largest link says why. C11 missed with C10 held: a tail (a garbage collection, a rare 7 to 9 ms step like 32.3's) that a median hides.
+* C12 held and C13 held: the eye is the long pole of a lone chain and pipelining pays for it. C12 missed: the model (or the bridge) is. C13 missed: the card's work cannot hide behind a blocking CPU step in one page (hearing needs the page to yield).
+* C14 missed with C13 held: pipelining helps but the card's frame is not free beside the model's step.
+
+**Not asked here, said plainly:**
+* A **closed loop** (the Giant Fiber's output moving the camera, an escape). The eye is fixed and the ball moves, as in stage 3.
+* The delay from the ball's place to the first spike (no streaming Giant Fiber exists).
+* The real eye map (outside the repository), both eyes, the left lobe, the ground's flow, a different r/v, a second level of detail (`coarse null`), WebGL2, another card or browser, the calibrated positions of Parts 47 and 48. Each is one more experiment.
+
+**What gets built, in this order, each gated and sabotage-swept, names allowed to change and forecasts not:** (1) `brain/flyChain.mjs`, the pure core: the lone and the pipelined loops over injected pieces (a frame handle, a map, a model), the clocks, the readers of a run (stage 3's `readRun`), the statistics; no node import, so a page loads it. (2) `tools/ship/flyChain.mjs`, the command: the page script, the key's path in node, the re-run, the forecast rows and the report; it refuses `--eyemap`. (3) `tools/ship/flyChain-selfcheck.mjs`, the gate, with a liveness row (the last LOOM frame's values differ from the first's in at least 10 cells, so a chain that returns the same words every frame cannot pass). Then the sweep; the command's first full run committed unread, then read once on SwiftShader; a rig request for Keith to approve; the rig's read once. A missed forecast is printed, not asserted, every run, with a freshly computed verdict. No threshold above is moved after a read.
