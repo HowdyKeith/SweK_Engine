@@ -7720,3 +7720,34 @@ because the default references are the same original files; row 3d (an altered H
 gained row 9 and both rules in row 2; one page sabotage (dropping `selected` from the first option) cannot change anything and is logged
 as such, and its real form (flysim's option selected) is red on rows 2, 5 and 9. The self-test now runs 600 steps, because at 180 the two
 rules happen to give the same 162 spikes on its net.
+
+## Round H168, REGISTERED 2026-12-18 -- Brian2's rule as the Shiu port's default
+
+**Why.** After H166 and H167 every fly round from H149 to H163 is graded on Brian2's refractory rule and the fly page runs it by default,
+but brain/lifShiuWgsl.mjs still defaults to the port's (flysim's) rule, and two H167 findings were artefacts of that rule. Backlog:
+`fly-library-default-brian2`. **A correction first:** H167's page change turned two gates red that I did not run --
+tools/ship/headToHead145-selfcheck.mjs (row 2b) and headToHead148-selfcheck.mjs (row 2). Both drive fly-brain.html and compare it with
+Node's stepCpu on the library default; the page moved to Brian2's rule and the library did not.
+
+**Change.**
+  * brain/lifShiuWgsl.mjs: `rules` defaults to "brian2" in stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu; LIF_WGSL becomes
+    the Brian2-rule kernel text.
+  * brain/lifShiuPort.mjs (new): the same library with the port's rule as the default (`export *`, with the five entry points and
+    LIF_WGSL re-defined to default to "port"; an explicit `rules` still wins).
+  * Every recorded fly round's library, command and gate (H141-H167) and tools/ship/takeLifScale.mjs import lifShiuPort.mjs instead, so
+    each runs exactly what it ran when recorded. brain/lifShiuWgsl-selfcheck.mjs keeps its port-rule rows on lifShiuPort.mjs and gains
+    rows for the new default. H145's and H148's page drivers load `fly-brain.html?rule=port`, as those rounds were run.
+  * fly-brain.html, flyBrainPage-selfcheck.mjs and brain/flywireData.mjs (buildNet only) keep importing lifShiuWgsl.mjs.
+
+**Checks (the round is NOT WEIGHED unless all pass).**
+  * C1 the new default: each of stepCpu, stepCpuActive, makeLifCpu and makeLifGpu (its kernel text) called without `rules` equals the same
+    call with `rules: "brian2"`, and differs from `rules: "port"`, on H165's test net.
+  * C2 lifShiuPort.mjs called without `rules` equals `rules: "port"` at all five entry points, and passes an explicit "brian2" through.
+  * C3 no file outside the three named above imports lifShiuWgsl.mjs, and every file that imported it before this round now imports
+    lifShiuPort.mjs (or is one of the three).
+  * C4 every fly gate passes after the change: lifShiuWgsl, flyBrainPage and headToHead141-167 (the ones that exist), including H145 and
+    H148, red before it.
+
+**Verdict.** DEFAULT SWITCHED if C1-C4 pass, else NOT SWITCHED (naming the failing check).
+
+**Predictions.** DEFAULT SWITCHED 85%. H145 and H148 green with `?rule=port` 90%. No other fly gate needs more than its import changed 70%.
