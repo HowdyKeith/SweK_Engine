@@ -92,8 +92,8 @@ export function readOn(graph, { rightLB3b, steps = STEPS, hz = HZ, sugarSeeds = 
     const rB = rightLB3b.map((id) => graph.index.get(id)).filter((i) => i !== undefined), one = graph.index.get(ONE);
     const at = (list) => { const x = new Float64Array(n); for (const i of list) x[i] = hz; return x; };
     const arm = (name, list, sd) => {
-        const per = [];
-        const a = armOf(graph, at(list), [], sd, { steps, step, ml, mr, onCounts: (cc) => { let t = 0; for (let i = 0; i < n; i++) t += cc[i]; per.push(t); } });
+        const per = [], t0 = Date.now();
+        const a = armOf(graph, at(list), [], sd, { steps, step, ml, mr, onCounts: (cc) => { let t = 0; for (let i = 0; i < n; i++) t += cc[i]; per.push(t); if (log) log(`    ${name} trial ${per.length}: ${t} spikes, ${((Date.now() - t0) / 1000).toFixed(1)} s`); } });
         const spikes = per.reduce((q, x) => q + x, 0) / (per.length || 1), other = a.trials.reduce((q, t) => q + t[0], 0) * 1e4 / steps / (a.trials.length || 1);
         if (log) log(`  ${name} done: shiu ${a.shiu.toFixed(1)} Hz, spikes/trial ${spikes.toFixed(1)}`);
         return { found: list.length, trials: a.trials, perTrial: per, finite: a.finite, shiu: a.shiu, other, spikes };
