@@ -7775,3 +7775,37 @@ more than its import changed (70%): hit.
 
 **Gate.** tools/ship/headToHead168-selfcheck.mjs, 12 sabotages, all red by name; one (a recorded lib added to the kept list) was caught
 only by accident, and row 1a now pins the kept list exactly.
+
+## Round H169, REGISTERED 2026-12-18 -- Shiu et al.'s Ir94e and antennal-grooming predictions, on Brian2's rule
+
+**Why.** Backlog `fly-shiu-more-predictions`: two more of Shiu et al. 2024's model predictions on the v783 graph, now that the port runs
+the published model's refractory rule by default (H168). **Where the bars come from:** Shiu's repository (commit 91bdd1e7, MIT) ships
+the figure code (figures.ipynb) but no figure data, so each bar below is the paper's claim as I recall it, shaped by what the notebook
+measures. They are qualitative on purpose; the paper ran the v630 graph.
+  * Fig. 3b (notebook cells 23-28): a sugar x Ir94e frequency grid read at MN9. The paper's claim: Ir94e GRN activation reduces
+    sugar-evoked MN9 firing (and Ir94e alone does not drive it).
+  * Fig. 5g and S5c (cells 62-72): JON-CE and JON-F driven alone, read at aBN1; then JON-F again with three inhibitory neurons silenced
+    (`three_inhibitory`; two of the notebook's three ids are in v783). The claim: JON-CE drives aBN1, JON-F much less, and silencing
+    those inhibitory neurons lets JON-F drive it.
+  * Fig. 5 (cells 50-60): all JONs driven, read at aDN1 (`id_DN1_1`) and aDN2 (`id_DN2_l`). The claim: the antennal-grooming DNs fire.
+
+**Run.** brain/lifShiuWgsl.mjs's active-set step on its default (Brian2's) rule; 10,000 steps (1 s), seeds 0-9; Poisson input on the
+listed neurons. Neuron lists: flysim's data/shiu_named_sets.json (MIT; neu_ir94e 18, neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16, the
+aBN1/aDN1/aDN2 ids, three_inhibitory 2), read with ids as strings; sugar is Shiu's 20 (brain/flywireData.mjs SUGAR_GRN_630). Arms:
+  * sugar 100 Hz alone; sugar 100 + Ir94e 100; sugar 100 + Ir94e 200; Ir94e 200 alone (read: Shiu's MN9).
+  * JON-CE 100; JON-CE 200; JON-F 100; JON-F 200; JON-F 200 with three_inhibitory silenced (read: aBN1).
+  * all JONs (CE + F + D_m) 200 Hz (read: aDN1, aDN2).
+Every arm also counts whole-brain spikes per trial; an arm is a RUNAWAY if that exceeds 5x the sugar 150 Hz base arm of H166
+(12,847.7, so 64,239).
+
+**Checks (the round is NOT WEIGHED unless all pass).** V1 every listed neuron found (20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, MN9, aBN1,
+aDN1, aDN2, both inhibitory). V2 every voltage finite. V3 no arm a RUNAWAY.
+
+**Verdicts (each part on its own).**
+  * IR94E INHIBITS if Shiu's MN9 under sugar + Ir94e is at least 20% below sugar alone at both Ir94e rates and Ir94e alone gives under
+    5 Hz; else IR94E DOES NOT INHIBIT (saying which failed).
+  * CE DRIVES aBN1 if JON-CE gives aBN1 at least 10 Hz at 200 Hz; F WEAKER if JON-F's aBN1 at 200 Hz is under half of JON-CE's;
+    RELEASE if silencing the two inhibitory neurons raises JON-F's aBN1 at 200 Hz by at least 50% and at least 5 Hz.
+  * GROOMING DNs FIRE if all JONs at 200 Hz give aDN1 and aDN2 each at least 10 Hz.
+
+**Predictions.** All checks pass 80%. IR94E INHIBITS 65%. CE DRIVES aBN1 75%. F WEAKER 60%. RELEASE 50%. GROOMING DNs FIRE 60%.
