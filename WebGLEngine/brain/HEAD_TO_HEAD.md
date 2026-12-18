@@ -7650,3 +7650,33 @@ below the bar. Rounds not re-graded here (H149, H150, H152, H158-H162) remain st
 **Gates.** brain/lifShiuWgsl-selfcheck.mjs gained rows 13, 13b, 13c and 14; tools/ship/headToHead166-selfcheck.mjs is new. Sabotage P4 (the
 skip-resting stepper kicking while refractory) stayed green at first because driven neurons have a refractory period of 0, so the reset wipes
 the kick; row 13c (a driven neuron with a 5-step refractory period) catches it. All other sabotages were red by name; both gate headers log them.
+
+## Round H167, REGISTERED 2026-12-18 -- the rest of the fly rounds under Brian2's rule, and the fly page on it
+
+**Why.** H166 gave the Shiu port Brian2's refractory rule (`rules: "brian2"`) and re-graded H151, H154, H155, H157 and H163. Eight fly rounds
+are still stated only on the port's rule: H149 (silencing screen), H150 (sugar x water grid), H152 (the water brake), H158 (sugar on both
+sides), H159 (matched right side), H160 (the LB3b veto), H161 (side and tonic inhibitors) and H162 (the right LB3b path). Backlog:
+`fly-brian2-default`.
+
+**Run.** Each round's own `readOn`, unchanged, with `step` = stepCpuActive under `rules: "brian2"` (everything else at its registered
+settings). Dependent rounds take their references from this round's own runs, not from their port-rule records: H152 from H167's H150;
+H160 from H167's H159; H161 from H167's H159 and H160 (M, the M-only trials, C, the veto and C-silenced rates); H162's veto from H167's H159.
+Wherever a round checked an arm against Greener's H142 trials (sugar 150 Hz, seeds 0-9), the reference is H166's Brian2-rule base arm
+(H166-163 `base.trials`, Shiu's MN9 77.2 Hz). Each round is graded by its own `checks` and `verdictOf` with those references.
+
+**Checks (the round is NOT WEIGHED unless all pass).**
+  * V1 every round's own checks pass with the references above, except H150's row 3 (water-only arms equal H147's), which has no
+    Brian2-rule reference and is dropped here.
+  * V2 the shared base arm agrees: every round that runs sugar 150 Hz on seeds 0-9 alone gives H166's base trials exactly (this is V1's
+    row 2 for H149, H150, H158, H159, H160 and H162, stated once).
+  * V3 every voltage finite (each round's own finiteness row).
+
+**Verdicts.** Per round, SAME if its verdict string equals its port-rule verdict exactly, else CHANGED (the clauses that moved are named).
+The round's verdict lists all eight.
+
+**Also in this round (built, not graded):** the fly brain page (fly-brain.html) gains a rule selector, Brian2's rule by default; its
+browser gate checks the GPU against the CPU under both rules.
+
+**Predictions.** All checks pass 75%. SAME: H149 SPARSE 80%; H150 NOT REPRODUCED: not MONOTONE 55%; H152 RECRUITED INHIBITION 70%;
+H158 SYMMETRIC 70%; H159 (NOT HOLDS: not BILATERAL HOLDS; suppresses: LB3b) 60%; H160 (its four-part verdict) 30%; H161 (FIXED SIDE;
+DIRECT BRAKE, INDIRECT BRAKE) 40%; H162 (SPREAD; K RUNAWAY) 65%.
