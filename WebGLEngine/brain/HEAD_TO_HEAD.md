@@ -6982,3 +6982,34 @@ Where the difference comes from (largest contributions to D(right) - D(left)):
 - So H142's left/right difference is neither the fly lacking an input (H156) nor a tracing gap: it is a one-sided stimulus meeting crossed wiring. Driving the right-side sugar GRNs as well would be the test of that; there are none in Shiu's list, so it needs the right side's sugar GRNs identified first.
 
 Predictions (4 of 5): valid (90%), IN THE DRIVE (70%), GRNs not 10 and 10 (60%; 20 and 0), left GRNs drive Shiu's MN9 harder (50%) -- hit; the largest type is CB0553 (40%) -- missed (DNge062; CB0553 is nearly symmetric).
+
+## Round H158, REGISTERED 2026-12-18 -- sugar on both sides: do the two MN9 then fire alike?
+
+### 1. Why
+H157 found Shiu's 20 sugar GRNs are all left-side, and that this one-sided stimulus, through crossed wiring, is why his MN9 (right) outfires the other. In H153's annotations the 20 are four gustatory types entering through the MxLbN nerve: LB3b (2), LB3c (9), LB3d (5) and LB4b (4). (The table's sub-classes call LB3b sugar/low salt, LB3c sugar, LB3d high salt/heavy metal and LB4b putative attractive; reported, not acted on.) Driving the right side's neurons of the same types tests whether the model's MN9 response is symmetric once the stimulus is.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, H153's pinned annotations table, 10 one-second trials (seeds 0-9) per arm at 150 Hz, each from rest.
+- **Right set R:** every right-side neuron in the table whose cell type is LB3b, LB3c, LB3d or LB4b, and that is in the connectome.
+- **Arms:** left only (Shiu's 20, as H142); right only (R); both (Shiu's 20 and R).
+Also reported: how many left-side neurons of those types the table holds (whether Shiu's 20 are all of them), R's count by type.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The left-only arm equals Greener's H142 trials 0-9 exactly, both MN9.
+3. R has at least one neuron, every one gustatory, MxLbN, right side.
+4. Every voltage finite.
+
+### 4. Verdict
+- **MIRROR** if, right only, the left MN9 fires faster than Shiu's (right) MN9.
+- **BALANCED** if, both sides, the slower MN9 fires at least 0.8 times the faster.
+**SYMMETRIC** if both hold; otherwise the round names which does not.
+Also reported: Shiu's MN9 rate with both sides against left only.
+
+### 5. Predictions
+- Valid (90%).
+- R has at least 15 neurons (75%).
+- MIRROR (75%).
+- BALANCED (60%).
+- SYMMETRIC (50%).
+- Shiu's MN9 fires faster with both sides than with left only (85%).
