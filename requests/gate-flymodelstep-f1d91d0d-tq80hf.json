@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flymodelstep-f1d91d0d-tq80hf",
+ "kind": "gate",
+ "gate": "tools/ship/flyModelStep-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-18T03:03:15Z",
+ "commit": "f1d91d0df2a7189b1b30cb5725317e4b33f4c711",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Register 48 stage 7: the model step on the rig. The gate prints the registered measurement (node and page) and M12. Not run on the rig before."
+}
