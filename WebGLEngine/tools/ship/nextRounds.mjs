@@ -62,10 +62,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-mn9-rate-difference",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H157 (brain/HEAD_TO_HEAD.md): IN THE DRIVE -- all 20 sugar GRNs are on the left; the left DNge062 and CB0493 cross to the right MN9 (DNge062 75% of the drive difference), CB0553 drives both MN9 about equally. Next: find the right side's sugar GRNs and drive both sides.",
         what: "Under sugar the two MN9 fire at different rates (Shiu's 95 Hz, the other 60 Hz in H142/H144), yet H156 found their main inputs mirrored (each has its own CB0493 and DNge062, crossing the midline). Where does the difference come from?",
         how: "Under sugar at 100-150 Hz, read each side's CB0493, DNge062 and CB0553 rates and their input counts from the sugar GRNs (20 found; one of Shiu's 21 is missing from v783 -- which side was it on?), and H144's common inhibitor's share onto each MN9. Register what would count as explained before running.",
         why: "Closes the asymmetry question H142 opened: a property of the fly's wiring, of the GRN list, or of the missing 21st GRN.",
+    },
+    {
+        id: "fly-sugar-both-sides",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H157 found Shiu's 20 sugar GRNs are all left-side, which is why his MN9 (right) outfires the other. Identify the right side's sugar GRNs and drive both sides: do the two MN9 then fire alike, and does Shiu's sugar -> MN9 result still hold?",
+        how: "Find the right-side counterparts of the 20 by the annotations (same cell type / class, side right) and confirm by their connectivity mirroring the left ones'; register the matching rule and the bars before running. Arms: left only (H142), right only, both.",
+        why: "Says whether the model's MN9 response is symmetric once the stimulus is, which H142 could not see.",
     },
     {
         id: "fly-shiu-more-predictions",

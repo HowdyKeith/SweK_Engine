@@ -6957,3 +6957,28 @@ Also reported: the five cell types contributing most to D(right) - D(left) with 
 - The largest contributing type is CB0553 (40%).
 - The 20 sugar GRNs are not 10 and 10 by side (60%).
 - The left-side GRNs alone drive Shiu's (right) MN9 harder than the left MN9 (50%).
+
+## Round H157, RESULT (run 2026-12-18 on this box's CPU, 111 s) -- IN THE DRIVE: the sugar GRNs are all on the left, and the drive crosses to the right MN9
+
+All four validity checks passed: pins, 20 sugar GRNs and both MN9 found; the base arm equals Greener's H142 trials 0-9 exactly; every sugar GRN and both MN9 are in the annotations table; every voltage finite. Types and sides from H153's pinned table (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026).
+
+- **All 20 sugar GRNs are annotated left; none right.** The stimulus in H142 and every round since is one-sided. (Shiu's 21st id is not in the 783 table at all.) Whether one-sided stimulation was deliberate in Shiu's paper is not checked here; it is how the list, as used by Shiu's code and flysim, behaves.
+- **Net drive onto Shiu's (right) MN9 is 1.97 times that onto the left** (51,935 against 26,401, partner rate x signed synapses), matching its 95.3 against 60.2 Hz.
+- **Left GRNs only** reproduce the base exactly (95.3 / 60.2 Hz), since every sugar GRN is left; **right GRNs only** is an empty set and both MN9 stay silent.
+
+Where the difference comes from (largest contributions to D(right) - D(left)):
+
+| Type | Drive onto right MN9 | onto left MN9 | Difference | Share |
+|---|---|---|---|---|
+| DNge062 | 20,768 | 1,606 | 19,163 | **75%** |
+| CB0493 | 17,403 | 10,719 | 6,685 | 26% |
+| DNge051 (inhibitory) | -13,722 | -17,734 | 4,013 | 16% |
+| CB0553 | 27,324 | 29,611 | -2,287 | -9% |
+| DNge059 | 3,032 | 5,075 | -2,042 | -8% |
+
+- **The asymmetry is the crossing pairs H156 found, driven from one side.** The left DNge062 and left CB0493 cross to the right MN9; with only left GRNs active, they are busy and their right-side partners (which feed the left MN9) are not. DNge062 alone accounts for three quarters of the difference.
+- **CB0553, the main relay (H154), drives both MN9 about equally** (27,324 and 29,611), so it carries sugar to both sides and does not make the difference.
+- **The left MN9 also gets more inhibition** from DNge051, consistent with H144's common inhibitor.
+- So H142's left/right difference is neither the fly lacking an input (H156) nor a tracing gap: it is a one-sided stimulus meeting crossed wiring. Driving the right-side sugar GRNs as well would be the test of that; there are none in Shiu's list, so it needs the right side's sugar GRNs identified first.
+
+Predictions (4 of 5): valid (90%), IN THE DRIVE (70%), GRNs not 10 and 10 (60%; 20 and 0), left GRNs drive Shiu's MN9 harder (50%) -- hit; the largest type is CB0553 (40%) -- missed (DNge062; CB0553 is nearly symmetric).
