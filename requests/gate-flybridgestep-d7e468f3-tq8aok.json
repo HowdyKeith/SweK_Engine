@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flybridgestep-d7e468f3-tq8aok",
+ "kind": "gate",
+ "gate": "tools/ship/flyBridgeStep-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-18T06:43:32Z",
+ "commit": "d7e468f32b21a09787d6abfd7ae14837ee95f755",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Round 50: flyBridgeStep gate on the rig; section 13b runs the registered bridge measurement (node and page) for B16; reads win32 page ratio and the gate clock"
+}
