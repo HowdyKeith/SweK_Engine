@@ -316,6 +316,31 @@ export function readH90(rep) {
     for (const l of (g && g.measured) || []) { const m = l.match(/^section 199: U_TQ in the chain -- .*with its history and U_TQ ([\d.]+) ms, with its history ([\d.]+) ms/); if (m && +m[1] > 0 && +m[2] > 0) { withUT = +m[1]; without = +m[2]; break; } }
     return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null };
 }
+/** Section 215 (round 97): round 95's committed U_TN (U_TH's shape on the crop-normalised loss), which denoise.html's ?ut=n runs in U_TH's place. */
+export const UTN_NET = "render/upscale-net-r95n.json";
+/**
+ * SECTION 215's RULE (H97) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 215 lines (one run): the chain with its history and
+ * U_TN (the coalesced pack, the chain's default) against the chain with its history -- h75 is that half's rule -- and U_TN's parity on the device,
+ * the packed input's and the image's worst relative errors against the CPU (within 1e-5 and 1e-4). `uth` is the chain with U_TH from the same run's
+ * default drive where it ran (descriptive), else null. A run counts as H63's: every gate green, exit 0.
+ */
+export function readH97(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let withUT = null, without = null, uth = null, input = null, image = null;
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 215: U_TN in the chain -- .*with its history and U_TN ([\d.]+) ms, with its history ([\d.]+) ms/);
+        if (m && withUT === null && +m[1] > 0 && +m[2] > 0) { withUT = +m[1]; without = +m[2]; const u = l.match(/; with U_TH ([\d.]+) ms/); uth = u && +u[1] > 0 ? +u[1] : null; }
+        const q = l.match(/^section 215: U_TN's parity -- the packed input ([\d.e+-]+), the image ([\d.e+-]+)$/);
+        if (q && input === null) { input = +q[1]; image = +q[2]; }
+    }
+    const parity = input !== null && Number.isFinite(input) && Number.isFinite(image) ? input <= 1e-5 && image <= 1e-4 : null;
+    return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null, uth, overUTH: withUT !== null && uth !== null ? withUT / uth : null, input, image, parity };
+}
+/** H97 over the runs that count (section 209 decides which): "holds" when every run's parity holds and its ratio is within H75_RATIO; "fails" otherwise; "no verdict" without a full reading. */
+export function h97(runs) {
+    if (!runs.length || !runs.every((r) => r.counts && r.ratio !== null && r.parity !== null)) return "no verdict";
+    return runs.every((r) => r.parity === true && r.ratio <= H75_RATIO) ? "holds" : "fails";
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

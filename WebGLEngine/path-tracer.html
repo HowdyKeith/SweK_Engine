@@ -315,11 +315,15 @@
   <div class="wrap">
     <div><canvas id="tlb1" width="128" height="128" style="width:100%;max-width:256px;height:auto"></canvas><div class="sub">the frame alone (EASU)</div></div>
     <div><canvas id="tlbt" width="128" height="128" style="width:100%;max-width:256px;height:auto"></canvas><div class="sub">Bt: eight frames accumulated</div></div>
-    <div><canvas id="tlut" width="128" height="128" style="width:100%;max-width:256px;height:auto"></canvas><div class="sub">U_TH: Bt corrected</div></div>
+    <div><canvas id="tlut" width="128" height="128" style="width:100%;max-width:256px;height:auto"></canvas><div class="sub">the learned net (U_TH or U_TN): Bt corrected</div></div>
   </div>
   <div class="panel" style="max-width:760px">
     <p><button id="tlgo">Start</button> <button id="tlstop">Stop</button>
-       <label style="display:inline"><input id="tlcpu" type="checkbox" /> run U_TH on the CPU even with WebGPU</label></p>
+       <label style="display:inline"><input id="tlcpu" type="checkbox" /> run the net on the CPU even with WebGPU</label>
+       <label style="display:inline">net <select id="tlnet">
+         <option value="uth" selected>U_TH (round 72): 5.44 % below Bt on 24 scenes, 6.95 % on round 95's 48</option>
+         <option value="utn">U_TN (round 95, the crop-normalised loss): 1.63 % per scene below U_TH on 48 scenes, 8.58 % below Bt (section 212)</option>
+       </select></label></p>
     <div id="tlprog" class="sub">idle</div>
     <div id="tlout" class="sub" style="margin-top:6px;white-space:pre;font-family:ui-monospace,monospace"></div>
   </div>
@@ -1092,7 +1096,9 @@ function tlStop() { if (!tl) return; tl.stop = true; tl.worker.terminate(); if (
 $("tlstop").onclick = tlStop;
 $("tlgo").onclick = async () => {
   tlStop();
-  const run = tl = { stop: false, worker: new Worker("/render/temporalLive-worker.mjs", { type: "module" }), gpu: null, where: "the CPU", k: 0, cpu: $("tlcpu").checked };
+  // section 215 (round 97): the net chosen -- round 72's U_TH unless U_TN (round 95) is picked; the worker fetches it by name
+  const run = tl = { stop: false, worker: new Worker("/render/temporalLive-worker.mjs", { type: "module" }), gpu: null, where: "the CPU", k: 0, cpu: $("tlcpu").checked,
+                     net: $("tlnet").value, label: $("tlnet").value === "utn" ? "U_TN" : "U_TH" };
   $("tlprog").textContent = "loading the networks...";
   run.worker.onmessage = async (e) => {
     const m = e.data;
@@ -1104,7 +1110,7 @@ $("tlgo").onclick = async () => {
         const ad = await navigator.gpu.requestAdapter(), dev = ad && await temporalDevice(ad, m.W, m.W, true);
         if (dev) { run.gpu = await createDeviceTemporal(dev, decodeNet(m.ut), { H: m.W, W: m.W, down: "fast" }); run.where = "WebGPU" + (ad.info && ad.info.description ? ` (${ad.info.description})` : ""); }
       } catch (err) { run.gpu = null; run.where = "the CPU (WebGPU failed: " + String(err.message).slice(0, 80) + ")"; }
-      run.W = m.W;
+      run.W = m.W; $("tlut").dataset.net = m.utFile;
       run.worker.postMessage({ type: "step", k: 0 }); return;
     }
     if (m.type !== "step") return;
@@ -1115,11 +1121,11 @@ $("tlgo").onclick = async () => {
     if (run.gpu) { const o = await run.gpu.run(m.x); ut = compositeEmitters(Float64Array.from(o.y), { cov: m.cov, E: m.E }); utMs = o.ms; }
     if (run.stop) return;
     paintRgb("tlb1", m.b1, run.W); paintRgb("tlbt", m.bt, run.W); if (ut) paintRgb("tlut", ut, run.W);
-    $("tlprog").textContent = `frame ${m.k}: U_TH on ${run.where}`;
+    $("tlprog").textContent = `frame ${m.k}: ${run.label} on ${run.where}`;
     $("tlout").textContent = `a frame traced, denoised and upscaled in ${m.ms.frame.toFixed(0)} ms; eight accumulated in ${m.ms.accumulate.toFixed(0)} ms` +
-      (ut ? `; U_TH in ${utMs.toFixed(1)} ms on ${run.gpu ? "the device (with its upload and read-back)" : "the CPU"}` : "; U_TH: none (no device, and the CPU box is off)");
+      (ut ? `; ${run.label} in ${utMs.toFixed(1)} ms on ${run.gpu ? "the device (with its upload and read-back)" : "the CPU"}` : `; ${run.label}: none (no device, and the CPU box is off)`);
   };
-  run.worker.postMessage({ type: "init", cpuUT: run.cpu || !navigator.gpu });
+  run.worker.postMessage({ type: "init", cpuUT: run.cpu || !navigator.gpu, utNet: run.net });
 };
 </script>
 <script type="module" src="/ui/originNotice.js"></script>

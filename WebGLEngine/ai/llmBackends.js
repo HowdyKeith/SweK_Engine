@@ -7,6 +7,11 @@
 // openset-llm: github.com/opensetlabs/openset-llm -- a patched llama.cpp running PrismML's ternary Bonsai 27B, MIT code, weights from Hugging Face (~7.3 GB).
 // It serves an OpenAI-compatible API at http://127.0.0.1:8080/v1 under the model name "openset-llm". x86-64 Linux or Windows WSL2, 8 GB RAM minimum (16 comfortable),
 // full speed only with AVX-512. Read from its README on 2026-11-29; nothing of it is vendored here.
+// magnitude (2026-12-16): github.com/magnitudedev/magnitude -- a local inference engine (Apache 2.0) that spreads a model over GPU, RAM and SSD. While its
+// desktop app or `magnitude serve` runs it serves an OpenAI-compatible API at http://127.0.0.1:10100/inference/v1 (and Anthropic-compatible at
+// /inference/anthropic), no key needed from this computer. It serves ANY model it has downloaded, under the id GET /inference/v1/models lists, so it brings an
+// address but no model name: the user's own model choice is sent. The client appends /v1/*, so the address here ends at /inference. Read from its docs
+// (docs.magnitude.dev, api/overview and api/endpoints) on 2026-12-16; its CLI installs through ai-bridge/autoInstall.js ("magnitude"). Nothing of it is vendored.
 // Pure: no DOM, no fetch, no storage.
 "use strict";
 
@@ -19,6 +24,8 @@ export const LLM_BACKENDS = Object.freeze([
         hint: "OpenAI-compatible /v1/* on the same address (LlamaStash, LM Studio, raw llama-server)." }),
     Object.freeze({ id: "openset-llm", label: "openset-llm", dialect: "openai", url: "http://127.0.0.1:8080", model: "openset-llm",
         hint: "opensetlabs/openset-llm: OpenAI-compatible /v1/* on :8080, one model (Ternary Bonsai 27B). Start it with ./serve (Linux or WSL2)." }),
+    Object.freeze({ id: "magnitude", label: "Magnitude", dialect: "openai", url: "http://127.0.0.1:10100/inference", model: null,
+        hint: "magnitudedev/magnitude: OpenAI-compatible on :10100/inference/v1, any model it has downloaded (pick it by its id). Start the app or `magnitude serve`." }),
 ]);
 
 const OWN_URLS = new Set(LLM_BACKENDS.filter((b) => b.url).map((b) => b.url));
@@ -38,9 +45,13 @@ export function planBackend(id, { baseUrl } = {}) {
     return { dialect: b.dialect, baseUrl: b.url ? b.url : OWN_URLS.has(cur) ? DEFAULT_LLM_URL : cur, backendModel: b.model };
 }
 
-/** Which backend the client's { dialect, backendModel } is on: the one whose model it carries, else Ollama or LlamaStash by dialect. */
-export function currentBackendId({ dialect, backendModel } = {}) {
+/**
+ * Which backend the client's { dialect, backendModel, baseUrl } is on: the one whose model it carries; else (2026-12-16, Magnitude) an OpenAI-dialect client on
+ * the own address of a backend with no fixed model is on that backend; else Ollama or LlamaStash by dialect.
+ */
+export function currentBackendId({ dialect, backendModel, baseUrl } = {}) {
     if (backendModel) { const b = LLM_BACKENDS.find((x) => x.model === backendModel); if (b) return b.id; }
+    if (dialect === "openai" && baseUrl) { const u = norm(baseUrl), b = LLM_BACKENDS.find((x) => x.url && !x.model && x.dialect === "openai" && x.url === u); if (b) return b.id; }
     return dialect === "openai" ? "llamastash" : "ollama";
 }
 

@@ -85,6 +85,19 @@ export const STUDIES = Object.freeze([
         argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-count-test", "--round", "96", "--cache", cache],
         produces: Object.freeze(["render/denoise-results-count10x-r96.json"]),
     }),
+    // 2026-12-18: round 98 (section 217) -- its training, then its test at the commit that holds the training's net
+    Object.freeze({
+        id: "denoise-r98-train", mode: "fly", parts: 1,
+        what: "Round 98's training (section 217): U_TQN (round 87's U_TQ, quarter size, on round 95's crop-normalised loss, with its shuffled C2), on round 72's 200 + 20 sequences -- one CPU harvest",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "98", "--cache", cache],
+        produces: Object.freeze(["render/upscale-net-r98.json"]),
+    }),
+    Object.freeze({
+        id: "denoise-r98-test", mode: "fly", parts: 1,
+        what: "Round 98's test (section 217): U_TQN against round 87's U_TQ on 48 new scenes (R 113000-113023, C 114000-114023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r98.json",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "98", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-upscale-quarter-r98.json"]),
+    }),
 ]);
 
 /** The entry named `id`, or null. */
