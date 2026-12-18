@@ -90,10 +90,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lb3b-side-and-tonic",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H161 (brain/HEAD_TO_HEAD.md): FIXED SIDE -- the right LB3b veto MN9 whichever side the sugar is on (M's MN9 -90%); the left LB3b effect flips with the sugar's side. The tonic-brake arms (H160's C, and its halves here) put the whole brain into runaway firing (~833k spikes per trial), so they name no specific brake. Follow-up fly-right-lb3b-path.",
         what: "H160: right LB3b veto MN9 (-86%) while left LB3b raise it (+27%); the veto is spread over ~2,465 rising inhibitory neurons, and 200 steadily firing inhibitors hold MN9 down all the time (silencing them restores it to 66 Hz under the veto). Why do the two sides' LB3b differ, and which tonic inhibitors bear on MN9?",
         how: "Compare left vs right LB3b output wiring by cell type (H159-style profiles) and their direct/2-hop paths to MN9 with sign; split H160's C set by direct MN9 input (yes/no) and silence each half under Base; register bars first.",
         why: "Says whether the LB3b side effect is wiring or annotation (mislabelled types), and names the standing brake on MN9 in this model.",
+    },
+    {
+        id: "fly-right-lb3b-path",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H161: the 12 right LB3b veto MN9 whichever side the sugar is on (-86% to -90%); a wide silencing screen (H160) recruits runaway firing and cannot name the path. Which of the 12 do it, and through what?",
+        how: "Add each right LB3b singly to Shiu's 20 (12 arms) and rank by MN9 cut; for the top ones, list their downstream inhibitory partners within 2 hops of MN9 (signed path weight) and silence those few (not hundreds) under the veto; record whole-brain spike counts in every arm so a runaway is reported, and register a bar that refuses any arm above, e.g., 5x the base arm's spikes.",
+        why: "Names the veto's path with small, interpretable manipulations, avoiding the runaway that made H160-H161's brake arms uninformative.",
     },
     {
         id: "fly-shiu-more-predictions",

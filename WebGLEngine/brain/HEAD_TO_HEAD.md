@@ -7226,3 +7226,38 @@ Berg et al. 2026, Tastekin et al. 2026); connectome as in H142; neither in the t
 - FIXED SIDE (25%).
 - DIRECT BRAKE (45%).
 - INDIRECT BRAKE (35%).
+
+## Round H161, RESULT (run 2026-12-18 on this box's CPU) -- FIXED SIDE; DIRECT BRAKE, INDIRECT BRAKE (but the brake arms are a runaway)
+
+All four checks passed: pins, 12 right and 13 left LB3b, M equal to H159's and the M-alone arm equal to H159's trials, C split 49 direct
+and 151 indirect (together exactly H160's C), every voltage finite.
+
+| Arm (10 trials, 150 Hz) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| M alone (sugar on the right) | 40.3 Hz | 55.0 Hz |
+| M + right LB3b | 3.9 Hz | **5.3 Hz** |
+| M + left LB3b | 36.5 Hz | 33.4 Hz |
+| Veto, Cd (49 direct) silenced | 246.3 Hz | 257.5 Hz |
+| Veto, Ci (151 indirect) silenced | 197.2 Hz | 89.3 Hz |
+| *(H160) veto, all 200 of C silenced* | *66.1 Hz* | *41.9 Hz* |
+
+- **(A) FIXED SIDE.** With the sugar moved to the right, the right LB3b still veto: they cut M's MN9 by 90% (55.0 to 5.3 Hz), as they cut
+  Shiu's by 86% in H159. The left LB3b cut it by 39%, under the 50% bar; with left sugar (H160) they had raised Shiu's MN9 by 27%. So the
+  veto belongs to the right LB3b, whichever side the sugar is on; the left LB3b's effect does depend on the sugar's side. Their wiring
+  (disclosed at registration) is about as alike across sides as within one, so the difference is not visible in output cell types; the
+  left LB3b do have about 2.5 times the output synapses. Not explained.
+- **(B) Both halves pass the brake bar, but the measure broke.** Silencing the direct half alone sends Shiu's MN9 to 246 Hz and the other
+  half alone to 197 Hz, while silencing all 200 together (H160) gave 66 Hz. Restorations of 4.4 and 3.5 times H160's are what the
+  registered rule calls DIRECT BRAKE and INDIRECT BRAKE, and the verdict stands as registered, but they do not mean what the rule assumed.
+- **Why: these arms put the whole brain into runaway firing.** After the run I reran H160's all-of-C arm (it reproduced 66.1 Hz trial for
+  trial) and counted every spike: about 833,000 per one-second trial, roughly 6 Hz averaged over all 138,639 neurons, against the few
+  hundred neurons that fire under sugar alone (H142). H160's "control restores MN9" was therefore not a brake being lifted on MN9; it was
+  the network running away, with MN9 caught up in it. I did not count spikes in this round's two arms; at 197 to 258 Hz on MN9 they are
+  very likely the same kind of state. So H160's reading of C, and this round's part B, say little about a specific standing brake on MN9.
+  This corrects my H160 write-up, which called C "inhibitors that bear on MN9 all the time".
+
+Gate: `tools/ship/headToHead161-selfcheck.mjs`, 10 rows on a hand graph and made-up readings; 11 sabotages, all red by name (S1 and S9
+needed new cases).
+
+Predictions: valid (90%) hit; SIDE RELATIVE TO SUGAR (50%) missed; FIXED SIDE (25%) hit; DIRECT BRAKE (45%) hit and INDIRECT BRAKE (35%)
+hit, both on a measure that broke as above. 4 of 5 as graded.
