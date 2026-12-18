@@ -1,0 +1,66 @@
+{
+ "gate": "tools/ship/flySweep-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.04
+    ],
+    [
+     "1. THE CONSTANTS AND THE SETTINGS",
+     0.001
+    ],
+    [
+     "2. runSweepLaunch, lineFit AND sweepStats",
+     0.003
+    ],
+    [
+     "3. THE FORECASTS AND THE REPORT",
+     0.007
+    ],
+    [
+     "4. THE COMMAND, through a scripted page runner, and a small real run",
+     123.291
+    ],
+    [
+     "5. THE REGISTERED EXPERIMENT (size 256; two launches of the ladder and the grid; the engine's own device), printed",
+     190.342
+    ],
+    [
+     "6. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     33
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

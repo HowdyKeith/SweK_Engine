@@ -1,0 +1,372 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 122",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Supplemental Figure S3B (mmc1.pdf page 4); CC BY 4.0",
+ "pdfSha256": "4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee",
+ "page": 4,
+ "picture": "the page's one 2640 x 1535 RGB image composited over white through its DeviceGray soft mask (the RGB alone omits the black series)",
+ "quantity": "Giant Fiber peak depolarisation (mV) to a dark disc appearing at once at each angular size, population mean of each genotype",
+ "legendMaskPx": [
+  1058,
+  81,
+  1359,
+  166
+ ],
+ "frame": {
+  "yMvPerPx": -0.011466,
+  "yFitMaxResidualMv": 0.004914,
+  "xLog10PerPx": 0.0019884,
+  "xFitMaxResidualLog10": 0.000814,
+  "yAxisPx": [
+   1006,
+   1009,
+   94,
+   620
+  ],
+  "xAxisRow": 645,
+  "sizeColumnsPx": {
+   "5": 1056.78,
+   "10": 1208.17,
+   "20": 1359.57,
+   "30": 1448.13,
+   "60": 1599.52,
+   "90": 1688.08
+  }
+ },
+ "series": {
+  "control_LC11xKir": {
+   "rgb": [
+    0,
+    0,
+    0
+   ],
+   "points": [
+    {
+     "sizeDeg": 5,
+     "mV": 1.2933,
+     "eReadMv": 0.0081,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": true
+    },
+    {
+     "sizeDeg": 10,
+     "mV": 2.1079,
+     "eReadMv": 0.0081,
+     "piecesDisagreeMv": 0.0023,
+     "fromPieces": 2,
+     "edgeRead": true
+    },
+    {
+     "sizeDeg": 20,
+     "mV": 3.1262,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0004,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 30,
+     "mV": 3.2197,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0001,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 60,
+     "mV": 2.6081,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0004,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 90,
+     "mV": 5.0985,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": false
+    }
+   ],
+   "pieces": [
+    {
+     "from": 5,
+     "to": 10,
+     "columns": 100,
+     "dropped": 7,
+     "edgeRead": "bottom",
+     "widthPx": 8.4887,
+     "residualMv": 0.0081
+    },
+    {
+     "from": 10,
+     "to": 20,
+     "columns": 100,
+     "dropped": 7,
+     "residualMv": 0.0031,
+     "widthPx": 8.6234
+    },
+    {
+     "from": 20,
+     "to": 30,
+     "columns": 63,
+     "dropped": 0,
+     "residualMv": 0.0043,
+     "widthPx": 7.9665
+    },
+    {
+     "from": 30,
+     "to": 60,
+     "columns": 107,
+     "dropped": 0,
+     "residualMv": 0.0041,
+     "widthPx": 8.4887
+    },
+    {
+     "from": 60,
+     "to": 90,
+     "columns": 63,
+     "dropped": 0,
+     "residualMv": 0.0032,
+     "widthPx": 8.3057
+    }
+   ]
+  },
+  "lplc2Silenced_LPLC2xKir": {
+   "rgb": [
+    0,
+    113,
+    188
+   ],
+   "points": [
+    {
+     "sizeDeg": 5,
+     "mV": 1.3031,
+     "eReadMv": 0.0093,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": true
+    },
+    {
+     "sizeDeg": 10,
+     "mV": 2.1936,
+     "eReadMv": 0.0093,
+     "piecesDisagreeMv": 0.0025,
+     "fromPieces": 2,
+     "edgeRead": true
+    },
+    {
+     "sizeDeg": 20,
+     "mV": 2.041,
+     "eReadMv": 0.0071,
+     "piecesDisagreeMv": 0.0002,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 30,
+     "mV": 1.74,
+     "eReadMv": 0.0085,
+     "piecesDisagreeMv": 0.0003,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 60,
+     "mV": 1.2848,
+     "eReadMv": 0.0085,
+     "piecesDisagreeMv": 0.0011,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 90,
+     "mV": 3.3652,
+     "eReadMv": 0.005,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": false
+    }
+   ],
+   "pieces": [
+    {
+     "from": 5,
+     "to": 10,
+     "columns": 97,
+     "dropped": 10,
+     "edgeRead": "top",
+     "widthPx": 6.7112,
+     "residualMv": 0.0093
+    },
+    {
+     "from": 10,
+     "to": 20,
+     "columns": 99,
+     "dropped": 8,
+     "residualMv": 0.0071,
+     "widthPx": 5.9766
+    },
+    {
+     "from": 20,
+     "to": 30,
+     "columns": 63,
+     "dropped": 0,
+     "residualMv": 0.003,
+     "widthPx": 6.7112
+    },
+    {
+     "from": 30,
+     "to": 60,
+     "columns": 107,
+     "dropped": 0,
+     "residualMv": 0.0085,
+     "widthPx": 6.7714
+    },
+    {
+     "from": 60,
+     "to": 90,
+     "columns": 63,
+     "dropped": 0,
+     "residualMv": 0.005,
+     "widthPx": 6.578
+    }
+   ]
+  },
+  "lc4Silenced_LC4xKir": {
+   "rgb": [
+    247,
+    147,
+    30
+   ],
+   "points": [
+    {
+     "sizeDeg": 5,
+     "mV": 0.7549,
+     "eReadMv": 0.0051,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 10,
+     "mV": 0.8954,
+     "eReadMv": 0.0051,
+     "piecesDisagreeMv": 0.0003,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 20,
+     "mV": 1.0503,
+     "eReadMv": 0.0052,
+     "piecesDisagreeMv": 0.0001,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 30,
+     "mV": 1.127,
+     "eReadMv": 0.0052,
+     "piecesDisagreeMv": 0.0002,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 60,
+     "mV": 0.8242,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0006,
+     "fromPieces": 2,
+     "edgeRead": false
+    },
+    {
+     "sizeDeg": 90,
+     "mV": 1.0848,
+     "eReadMv": 0.0049,
+     "piecesDisagreeMv": 0.0,
+     "fromPieces": 1,
+     "edgeRead": false
+    }
+   ],
+   "pieces": [
+    {
+     "from": 5,
+     "to": 10,
+     "columns": 104,
+     "dropped": 3,
+     "residualMv": 0.0051,
+     "widthPx": 5.9804
+    },
+    {
+     "from": 10,
+     "to": 20,
+     "columns": 105,
+     "dropped": 2,
+     "residualMv": 0.0049,
+     "widthPx": 5.9762
+    },
+    {
+     "from": 20,
+     "to": 30,
+     "columns": 62,
+     "dropped": 1,
+     "residualMv": 0.0052,
+     "widthPx": 5.9829
+    },
+    {
+     "from": 30,
+     "to": 60,
+     "columns": 106,
+     "dropped": 1,
+     "residualMv": 0.0043,
+     "widthPx": 5.911
+    },
+    {
+     "from": 60,
+     "to": 90,
+     "columns": 62,
+     "dropped": 1,
+     "residualMv": 0.0032,
+     "widthPx": 5.8113
+    }
+   ]
+  }
+ },
+ "lplc2Share": {
+  "definition": "control (LC11 x Kir) less LPLC2 silenced (LPLC2 x Kir) at each size, as Part 122 registered; eRead the sum of the two",
+  "points": [
+   {
+    "sizeDeg": 5,
+    "mV": -0.0098,
+    "eReadMv": 0.0174
+   },
+   {
+    "sizeDeg": 10,
+    "mV": -0.0857,
+    "eReadMv": 0.0174
+   },
+   {
+    "sizeDeg": 20,
+    "mV": 1.0852,
+    "eReadMv": 0.012
+   },
+   {
+    "sizeDeg": 30,
+    "mV": 1.4797,
+    "eReadMv": 0.0134
+   },
+   {
+    "sizeDeg": 60,
+    "mV": 1.3233,
+    "eReadMv": 0.0134
+   },
+   {
+    "sizeDeg": 90,
+    "mV": 1.7333,
+    "eReadMv": 0.0099
+   }
+  ]
+ }
+}

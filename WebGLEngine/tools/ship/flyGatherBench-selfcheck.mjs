@@ -40,11 +40,16 @@ import * as G from "../../brain/flyGatherWgsl.mjs";
 import * as F from "../../brain/flyEyeView.mjs";
 import { parseArgs } from "./cliArgs.mjs";
 import { exitCleanly, LIVENESS_SENTINEL, runWgslComputeNative } from "./headlessGpu.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), CMD = path.join(HERE, "flyGatherBench.mjs");
 let n = 0, fails = 0, tLast = T_START;
-const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
+// v4947 -- gateReport (the merge's ship verdict, step 4b, named every fly gate as arguing in numbers and emitting nothing): each section's wall
+// seconds and the check counts are written to gate-reports/ when SWEK_GATE_REPORT=1. The measurement tables themselves are read into
+// brain/FLY_ENGINE_VIEW_WIP.md, section by section, and stay terminal-only here.
+const REPORT = gateReport("tools/ship/flyGatherBench-selfcheck.mjs"), secRows = []; let secName = "(setup)";
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); secRows.push([secName, Math.round(t - tLast) / 1000]); secName = s; tLast = t; };
 const say = (s) => console.log("  ----  " + s);
 const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const holds = (f) => { try { return !!f(); } catch (e) { console.log(`    (the row threw: ${e && e.message})`); return false; } };
@@ -256,5 +261,8 @@ ok("R10 the whole gate runs in <= 30 s on this device", secs <= 30, `${secs.toFi
 { const pt = await B.probeTrig();
   ok("probeTrig: the device's own sin, cos and acos against the f64 functions of the same f32 arguments, each worst difference finite and under 0.01, and atan2 of a signed zero a number (or no device here, said so)", pt.ok ? [pt.sinAbs, pt.cosAbs, pt.acosAbs].every((x) => Number.isFinite(x) && x < 0.01) && typeof pt.atan2NegZero === "number" : /device|adapter|webgpu/i.test(String(pt.reason)), pt.ok ? `sin ${pt.sinAbs.toExponential(1)}, cos ${pt.cosAbs.toExponential(1)}, acos ${pt.acosAbs.toExponential(1)}` : String(pt.reason).slice(0, 120)); }
 
+secRows.push([secName, Math.round(performance.now() - tLast) / 1000]);
+REPORT.table("wall seconds per section", ["section", "seconds"], secRows).table("checks", ["checks", "count"], [["passed", n - fails], ["failed", fails]])
+    .note("SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md").write();
 console.log(`\nflyGatherBench-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 exitCleanly(fails ? 1 : 0);

@@ -83,8 +83,8 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
         refinement: REFINEMENT_KNOBS.quantum, nuisance: NEW_NUISANCE.quantum, registration: reg };
     const good = await corroborateFully(cfg);
     ok("a bit-identical result WITH a live control passes",
-        good.criteria.c4_portability.pass && good.criteria.c4_portability.moved === false,
-        good.criteria.c4_portability.evidence);
+        good.criteria.c4_libm_stability.pass && good.criteria.c4_libm_stability.moved === false,
+        good.criteria.c4_libm_stability.evidence);
 
     // SABOTAGE A: take the control away. Nothing about the physics changed; the EVIDENCE did.
     const saved = LIBM_CONTROLS.quantum;
@@ -92,7 +92,7 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
     const bare = await corroborateFully(cfg);
     LIBM_CONTROLS.quantum = saved;
     ok("!! SABOTAGE: with the control removed the SAME quantity is UNVERIFIED, not passed",
-        bare.criteria.c4_portability.pass === false && bare.standing === "NOT CORROBORATED",
+        bare.criteria.c4_libm_stability.pass === false && bare.standing === "NOT CORROBORATED",
         "identical physics, identical numbers, and the standing changes -- because the standing was always a " +
         "claim about the EVIDENCE and not only about the quantity. This is the state every device without a " +
         "register entry is in right now, stated out loud rather than passing quietly");
@@ -105,9 +105,9 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
     const dead = await corroborateFully(cfg);
     LIBM_CONTROLS.quantum = saved;
     ok("!! SABOTAGE: a control that does NOT move is reported as a dead instrument, not a pass",
-        dead.criteria.c4_portability.pass === false && /not reaching this device/.test(dead.criteria.c4_portability.evidence),
+        dead.criteria.c4_libm_stability.pass === false && /not reaching this device/.test(dead.criteria.c4_libm_stability.evidence),
         "pointing the control at another field of the same libm-free build reproduces exactly what a " +
-        "perturbation that never armed would look like, and it is refused: " + dead.criteria.c4_portability.evidence);
+        "perturbation that never armed would look like, and it is refused: " + dead.criteria.c4_libm_stability.evidence);
 
     // SABOTAGE C: a control naming a field that does not exist is a BROKEN REGISTER, not a dead instrument.
     // Two very different fixes, and telling a caller the wrong one sends them hunting the wrong thing.
@@ -117,7 +117,7 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
     const absent = await corroborateFully(cfg);
     LIBM_CONTROLS.quantum = saved;
     ok("...and a control naming a missing field says the REGISTER is broken, not the instrument",
-        absent.criteria.c4_portability.pass === false && /broken register entry/.test(absent.criteria.c4_portability.evidence),
+        absent.criteria.c4_libm_stability.pass === false && /broken register entry/.test(absent.criteria.c4_libm_stability.evidence),
         "a typo in the register and a perturbation that never armed have completely different fixes; a report " +
         "that conflated them would send someone hunting the wrong one");
 }
@@ -127,8 +127,8 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
     const o = await corroborateFully({ device: "optics", mode: "airy", field: "rayleighFactor",
         refinement: REFINEMENT_KNOBS.optics, nuisance: NEW_NUISANCE.optics, registration: reg, tol: 2e-3 });
     ok("a quantity that MOVED is judged on magnitude and never asked for a control",
-        o.criteria.c4_portability.moved === true && o.criteria.c4_portability.controlNeeded === false,
-        o.criteria.c4_portability.evidence + " -- optics has no register entry and does not need one; movement " +
+        o.criteria.c4_libm_stability.moved === true && o.criteria.c4_libm_stability.controlNeeded === false,
+        o.criteria.c4_libm_stability.evidence + " -- optics has no register entry and does not need one; movement " +
         "already proves the perturbation reached it. Demanding a control here would be ceremony, and ceremony " +
         "is how a check gets switched off");
 
@@ -136,8 +136,8 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
         refinement: REFINEMENT_KNOBS.chaos, nuisance: { param: "warmup", values: [20000, 40000, 80000], tol: 1e-9 },
         registration: reg });
     ok("a quantity that moves TOO MUCH still fails on magnitude",
-        c.criteria.c4_portability.pass === false && c.criteria.c4_portability.moved === true,
-        c.criteria.c4_portability.evidence + " -- the round must not have quietly turned c4 into a liveness " +
+        c.criteria.c4_libm_stability.pass === false && c.criteria.c4_libm_stability.moved === true,
+        c.criteria.c4_libm_stability.evidence + " -- the round must not have quietly turned c4 into a liveness " +
         "check that forgot to judge the number");
 }
 
@@ -153,7 +153,7 @@ const reg = preRegister({ quantity: "gate probe", claim: { observable: "standing
         out.push(await corroborateFully({ device, mode, field, refinement, nuisance, tol, registration }));
     }
     ok("!! every quantity that passed c4 by NOT MOVING still passes, now with its proof attached",
-        out.every((r) => r.standing === "CORROBORATED" && r.criteria.c4_portability.control?.moved),
+        out.every((r) => r.standing === "CORROBORATED" && r.criteria.c4_libm_stability.control?.moved),
         out.map((r) => r.device + "." + r.field).join(", ") + " -- three standings, each now naming the control " +
         "that proves the perturbation was live. Had any of them turned out to be case (c) it would have been a " +
         "retraction, and the round was worth running either way");

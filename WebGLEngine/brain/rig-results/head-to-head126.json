@@ -1,0 +1,94 @@
+{
+ "steps": 300,
+ "short": false,
+ "cores": 4,
+ "fixtures": [
+  {
+   "case": "pinned-fresh",
+   "identical": true
+  },
+  {
+   "case": "free-history",
+   "identical": true
+  },
+  {
+   "case": "zero-gradient",
+   "identical": true
+  }
+ ],
+ "contact": {
+  "identical": true
+ },
+ "trajectories": [
+  {
+   "scene": "HANG",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  },
+  {
+   "scene": "DRAPE",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  },
+  {
+   "scene": "TWIST",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  }
+ ],
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "old": 74.21642700000666,
+   "fast": 32.92018800001824,
+   "factor": 2.254435090102327,
+   "maxLoad": 1.87
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "old": 263.8772230000468,
+   "fast": 110.18393699999433,
+   "factor": 2.3948792372527077,
+   "maxLoad": 2.06
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "old": 1029.2834680000087,
+   "fast": 446.77636199997505,
+   "factor": 2.303800190754197,
+   "maxLoad": 1.97
+  }
+ ],
+ "seconds": 385.683,
+ "constants": {
+  "SIDES": [
+   21,
+   41,
+   81
+  ],
+  "REPS": 20,
+  "WARMUP": 3,
+  "ITERATIONS": 10,
+  "FASTER": 2,
+  "LOAD_SHARE": 0.5
+ },
+ "report": [
+  "[h126] VERDICT NOT WEIGHED: check 3 failed",
+  "[h126] fixtures bit-identical: pinned-fresh true, free-history true, zero-gradient true; DRAPE step-20 contact state: true",
+  "[h126] HANG 300 steps at 10 iterations: bit-identical at every step",
+  "[h126] DRAPE 300 steps at 10 iterations: bit-identical at every step",
+  "[h126] TWIST 300 steps at 10 iterations: bit-identical at every step",
+  "[h126] 21 x 21 (441 vertices): old 74.2 ms, fast 32.9 ms, 2.25x; load at most 1.87 on 4 cores",
+  "[h126] 41 x 41 (1681 vertices): old 263.9 ms, fast 110.2 ms, 2.39x; load at most 2.06 on 4 cores",
+  "[h126] 81 x 81 (6561 vertices): old 1029.3 ms, fast 446.8 ms, 2.30x; load at most 1.97 on 4 cores"
+ ]
+}

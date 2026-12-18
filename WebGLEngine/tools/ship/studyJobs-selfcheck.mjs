@@ -136,6 +136,7 @@ row("13 THE RUNNER FLIES ONE: it caches outside the job's checkout (SWEK_STUDY_C
         /: partsOk && results\.length === \(s\.produces \|\| \[\]\)\.length && results\.every\(\(r\) => r !== null\) \? "FLOWN" : "INCOMPLETE"/.test(src);
 });
 const LT93 = await import("../../render/learnedUpscaleTemporalStudy.mjs");
+const CS96 = await import("../../render/countDenoiserStudy.mjs");
 row("14 ROUND 93's FLY ENTRY IS THE ROUND's OWN TEST: denoise-r93-test runs the upscale-temporal test harvest for round 93 with the runner's cache, produces exactly round 93's results file, and is a test the round's config marks test-only (it trains nothing)", () => {
     const s = SJ.studyOf("denoise-r93-test"), R = LT93.temporalRound(93), a = s ? SJ.planFor(s, "d", "/c")[0].argv : [];
     return !!s && s.mode === "fly" && SJ.flyProblems(s).length === 0 && J(a) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "93", "--cache", "/c"]) &&
@@ -148,6 +149,24 @@ row("15 ROUND 94's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r94-train runs t
         J(at(tr)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "94", "--cache", "/c"]) &&
         J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "94", "--cache", "/c"]) &&
         R.round === 94 && J(tr.produces) === J(R.arms.map((a) => a.net)) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
+});
+row("16 ROUND 95's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r95-train runs the upscale-temporal training for round 95 and produces exactly U_TB's and U_TN's net files, in the arms' order; denoise-r95-test runs its test and produces exactly its results file", () => {
+    const tr = SJ.studyOf("denoise-r95-train"), te = SJ.studyOf("denoise-r95-test"), R = LT93.temporalRound(95);
+    const at = (s) => (s ? SJ.planFor(s, "d", "/c")[0].argv : []);
+    return !!tr && !!te && SJ.flyProblems(tr).length === 0 && SJ.flyProblems(te).length === 0 &&
+        J(at(tr)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "95", "--cache", "/c"]) &&
+        J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "95", "--cache", "/c"]) &&
+        R.round === 95 && J(tr.produces) === J(["render/upscale-net-r95b.json", "render/upscale-net-r95n.json"]) && J(tr.produces) === J(R.arms.map((a) => a.net)) &&
+        J(te.produces) === J(["render/denoise-results-upscale-balanced-r95.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
+});
+row("17 ROUND 96's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r96-train runs the count training for round 96 and produces exactly D_10's and D_10X's net files, in the arms' order; denoise-r96-test runs its test and produces exactly its results file", () => {
+    const tr = SJ.studyOf("denoise-r96-train"), te = SJ.studyOf("denoise-r96-test"), R = CS96.countRound(96);
+    const at = (s) => (s ? SJ.planFor(s, "d", "/c")[0].argv : []);
+    return !!tr && !!te && SJ.flyProblems(tr).length === 0 && SJ.flyProblems(te).length === 0 &&
+        J(at(tr)) === J(["tools/denoiseStudy.mjs", "--harvest-count-train", "--round", "96", "--cache", "/c"]) &&
+        J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-count-test", "--round", "96", "--cache", "/c"]) &&
+        R.round === 96 && J(tr.produces) === J(["render/denoise-net-count10-r96a.json", "render/denoise-net-count10-r96x.json"]) && J(tr.produces) === J(R.arms.map((a) => a.net)) &&
+        J(te.produces) === J(["render/denoise-results-count10x-r96.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
 });
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;

@@ -52,6 +52,76 @@
 //  47  PART 131      von Reyn's other two delays: the lines as registered; the arms from the committed table; the coupled run on fixtures (Ache's own size term as the population: the base IS Ache's
 //                   published model, (b) IS it with i2 at delta4, (a) with the size term at whole frames); the published model the same for every arm; Ache's own model with the arm's delays; a spike
 //                   moved by the arm's frames; the refusals; the command's --vonreyn-delays: the dry run, refusals, the write and the read from their source, a read before the run
+//  48  PART 133      the grids with von Reyn's i2 delay: the lines as registered; one grid position re-coupled on a fixture (Ache's own size term as the population: the Part 102 check IS Ache's
+//                   published model, (B0) IS it with LC4 at delta2, (B) with i2 at delta4 too); Ache's published model in all three; the refusals; the errors compared position by position; the
+//                   command's --grid --vonreyn-i2: the dry run, refusals, the write (every position checked against Part 102's rows, Ache's against Part 132's) and the read from their source
+//  49  PART 134      an LC4-driven inhibitor in place of V_i2: the lines as registered; the four forms on a fixture (base IS gfWithPopulation to the bit and Ache's model, none and w Ache's with W_i2 0
+//                   and W_LC4 - g, lci by a constant and a one-frame spike); g by the budget on fixtures; the refusals; readings 3 and 4 at their edges; the command's --lc4-inhibitor: the dry run,
+//                   refusals, the write (Part 106 (b)'s population, s_v and peaks, Part 132's (b)) and the read from their source
+//  50  PART 122      discs that pop on: the constants as registered; the timeline (20 blank frames, then the disc held 200 ms) and the stimulus as Ache's model sees it (each component on
+//                   at the frame its delay names, dtheta/dt over the onset frame only); popOnRun IS runLoom on that timeline; gfPopOn on a fixture (base IS Ache's published model; none, sub,
+//                   div and wL 0 Ache's with their weights); the shares; the half size and readings 1 and 2 at their edges; the fly's numbers as committed (Figure S3B); the command's
+//                   --pop-on: the dry run, refusals, the write (Part 102's grid, Part 121's gain checked, the r/v 10 ms loom checked frame for frame) and the read from their source
+//  51  PART 138      LPLC2's share of the looming peak: the constants as registered; loomShares138 on a fixture (each form's control IS gfWithPvlp011's, its silenced peak the same form with
+//                   W_LPLC2 0 and so the population removed, the constants handed in used for both; Ache's published model with and without W_LPLC2, over the loom's whole
+//                   grid); the refusals; the common r/v; readings 1, 2 and 3 at their edges; the fly's numbers as committed (Figure 2E); the command's --loom-share: the dry run, refusals, the checks (Part 102's grid,
+//                   Part 97's and Part 121's), the write (Part 121's gain and peak times, Part 97's base) and the read from their source
+// 2026-12-13 -- PART 133 (section 48): 40 mutants, 40 red by name, each on a gate that printed its pass/fail line: G1 the side read L 1 | G2 (B) on the base's arm 1 | G3 (B0) on (b)'s arm 1 | G4 the
+// Part 102 check with LC4 at delta2 1 | G5 the Part 102 check undelayed 1 | G6 the arms' size delay not checked 1 | G7 the base's i2 not checked 1 | G8 the LC4 terms not checked 1 | G9 the position
+// not checked 1 | G10 the median change the mean 1 | G11 a tie counted better 1 | G12 old - new 1 | G13 the lengths not checked 1 | H1 --grid not required 1 | H2 --lc4-sigmoid accepted 1 | H3 --side
+// accepted 1 | H4 --read with --write accepted 1 | H5 the dry run names Part 131 1 | H6 the dry run without Part 132's file 1 | H7 LC4 at Ache's d1 1 | H8 the Part 102 check skipped 1 | H9 Ache's
+// position checked on the base only 1 | H10 the rows compared by time only 1 | H11 the right side only 1 | H12 (B) and (B0) swapped in the write 1 | H13 run more than once 1 | H14 the grid's delay
+// not checked 1 | H15 a grid without Ache's position accepted 1 | H16 the arms written swapped 1 | H17 the read's position check skipped 1 | H18 the left read 1 | H19 (B) read from (B0)'s rows 1 |
+// H20 Part 107 from the run 1 | H21 the comparison on (B0) 1 | H22 closer on the 90th 1 | H23 as the fly on (B0)'s count 1 | H24 the size on (B0)'s median 1 | H25 the moved positions against (B0) 1 |
+// H26 the sides line not printed 1 | H27 theta* from Part 107's rows 1.
+// 2026-12-13 -- PART 134 (section 49): 53 mutants, 53 red by name, each on a gate that printed its pass/fail line: L1 the budget on r/v 80 2 | L2 the line 2 ms 2 | L3 g on r/v 10 frames 1 | L4 the
+// budget's sign 1 | L5 the budget without W_i2 2 | L6 g inverted 1 | L7 a late term of 0 accepted 1 | L8 lci on the LC4 term at delta2 1 | L9 lci added 1 | L10 lci keeps V_i2 1 | L11 w keeps V_i2 2 |
+// L12 none keeps V_i2 2 | L13 base without V_i2 2 | L14 the delay 0 by default 2 | L15 no LC4 term accepted 1 | L16 w's g not checked 1 | L17 a negative g accepted 1 | L18 not smoothed 3 | L19 the
+// trace length not checked 1 | L20 reading 3 strict 1 | L21 reading 4 without abs 1 | L22 reading 4 strict 1 | L23 reading 3 takes NaN 1 | L24 w not a form 4 | L25 lci without a late term accepted 1
+// | L26 a negative delay accepted 1 | L27 g 0 by default 1 | U1 --per-cell not required 1 | U2 --grid accepted 1 | U3 the dry run names Part 131 1 | U4 the loom off Ache's elevation 1 | U5 the frames
+// not checked 1 | U6 s_v not checked 1 | U7 the sigmoid not checked 1 | U8 the scale not checked 1 | U9 delta2 and delta4 swapped 1 | U10 the late term at delta2 1 | U11 g on the LC4 term at delta2 1
+// | U12 the size term undelayed 1 | U13 (b) on arm (c) 1 | U14 the base not checked 1 | U15 (b) not checked 1 | U16 run more than once 1 | U17 the read's base check skipped 1 | U18 reading 3 against
+// W 1 | U19 reading 4 against the base 1 | U20 reading 1 on the base 1 | U21 reading 2 on W 1 | U22 Ache's time from LCI 1 | U23 the reported forms not printed 1 | U24 the fastest loom of W in LCI's
+// place 1 | U25 --read with --write accepted 1 | U26 the base written from Ache's arm 1. FIRST PASS (the gate's own error): L24 (w not a form) made two fixture rows read w[1].v and base[i].v of a
+// refused run outside a guard, so the gate threw before its pass/fail line; both rows now guard every run they read, and L24 re-run is red on 4 rows with the line printed.
+// 2026-12-14 -- PART 122 (section 50): 80 mutants, 80 red by name, each on a gate that printed its pass/fail line: P1 a size 45 for 60 3 | P2 held 150 ms 7 | P3 reading 1's line 0.25 2 | P4 reading
+// 2's line 0.3 2 | P5 the disc a frame late 2 | P6 the clock a frame early 2 | P7 the step's edge at 0 1 | P8 dtheta/dt over two frames 1 | P9 dtheta/dt halved 1 | P10 popOnRun drops cellOf 1 | P11
+// an unknown form accepted 1 | P12 DIV multiplies 1 | P13 SUB adds 1 | P14 V_i1 in every form 2 | P15 the base without V_i1 2 | P16 wL ignored 2 | P17 not smoothed 5 | P18 the delay 0 by default 4 |
+// P19 the population a frame further back 3 | P20 LC4 unweighted 5 | P21 V_i2 dropped 4 | P22 Ache's components a ms late 3 | P23 no LC4 term accepted 1 | P24 div's b not checked 1 | P25 sub's a
+// above 1 accepted 1 | P26 wL not checked 1 | P27 the trace length not checked 1 | P28 a negative delay accepted 1 | P29 silenced at half weight 1 | P30 the share reversed 1 | P31 the base silenced
+// as none 1 | P32 the half size strict 1 | P33 a half size at a largest of 0 1 | P34 reading 1's line strict 1 | P35 reading 1 two steps 1 | P36 one half size against none not parted 1 | P37 the
+// difference without abs 1 | P38 the share count not checked 3 | P39 the error without abs 1 | P40 the error a sum 1 | P41 reading 2 without PART 1 | P42 reading 2 strict 1 | P43 reading 2 swapped 1
+// | P44 reading 2 takes NaN 1 | P45 a 180 degree disc accepted 1 | P46 no blank frame 10 | T1 --per-cell not required 1 | T2 other flags accepted 1 | T3 --side accepted 1 | T4 --read with --write
+// accepted 1 | T5 the dry run without the fly's file 1 | T6 the dry run names Part 121 1 | T7 the grid off Ache's elevation 1 | T8 the scale not checked 1 | T9 the sizes not checked 1 | T10 the gain
+// not checked 1 | T11 the gain on r/v 80 1 | T12 the placement off Ache's azimuth 1 | T13 the identity by count only 1 | T14 the identity on r/v 20 1 | T15 the pop-on without each cell's own 1 | T16
+// LC4 on half the disc 1 | T17 b and a swapped 1 | T18 the write undelayed 1 | T19 run more than once 1 | T20 the figure's sha not recorded 1 | T21 the read's recompute skipped 1 | T22 the read
+// recomputes undelayed 1 | T23 the fly's share reversed 1 | T24 reading 1 against the base 1 | T25 reading 2's errors swapped 1 | T26 reading 2 without reading 1 1 | T27 the error against the control
+// 1 | T28 the figure's sha not checked 1 | T29 the flag not known 2 | T30 NONE not reported 1 | T31 the control peaks not reported 1 | F1 a control value 1 | F2 a silenced value 1 | F3 the
+// supplement's sha 1. FIRST PASS 77 of 80: P7 (the step's edge at 0) lived -- on the grid's own frame times no delay lands on a float edge, so it was equivalent there; a row now asks a time a float
+// below a whole-millisecond delay to come on, which is what the quarter frame is for. P31 (the base silenced as none) lived -- on the fixture the silenced peak is LC4's frame at 19 ms, before V_i1
+// comes on at 38; a fixture with no LC4 term now asks the base's silenced peak to follow V_i1. P46 (no blank frame) threw the gate outside its rows (the fixtures were built unguarded), so it did not
+// count; the fixtures are now built under a catch and every row that reads them guarded. All three red on the re-run (1, 1 and 10 rows).
+// 2026-12-15 -- PART 138 (section 51): 107 mutants, 107 red by name, each on a gate that printed its pass/fail line: M1 r/v 160 for 80 4 | M2 reading 1's line 0.25 2 | M3 reading 2's line 0.3 2 | M4
+// reading 3's line 0.4 2 | M5 two r/v in common enough 3 | M6 the constants not frozen 1 | M7 b not checked 1 | M8 a negative b accepted 1 | M9 a above 1 accepted 1 | M10 no LC4 term accepted 1 | M11
+// silenced keeps W_LPLC2 3 | M12 silenced on Ache's constants 1 | M13 control on Ache's constants 1 | M14 silenced with LPLC2 on 3 | M15 the share reversed 2 | M16 the LC4 term dropped 3 | M17 the
+// delay not passed 2 | M18 the delay 0 by default 2 | M19 the base dropped 3 | M20 Ache's control silenced 1 | M21 Ache's silenced with LPLC2 1 | M22 Ache's step doubled 1 | M23 Ache's run a frame
+// short 1 | M24 Ache's loom to 180 deg 5 | M25 Ache's share reversed 1 | M26 Ache's control a frame late 1 | M27 common r/v to 1e-8 1 | M28 one r/v short accepted 1 | M29 the figure's order 1 | M30
+// the lists not checked 1 | M31 two shares enough 1 | M32 NaN shares accepted 1 | M33 the counts not matched 3 | M34 reading 1 strict 1 | M35 reading 1 without abs 1 | M36 reading 1 on reading 2's
+// line 1 | M37 where always the first 1 | M38 the error without abs 1 | M39 the error over n - 1 1 | M40 reading 2 without PART 1 | M41 DIV NEARER strict 1 | M42 SUB NEARER strict 1 | M43 reading 2
+// on reading 1's line 1 | M44 NaN errors accepted 1 | M45 reading 3's AS strict 1 | M46 BELOW at exactly the line 1 | M47 IN PART read AS 1 | M48 reading 3 fly less model 1 | M49 reading 3 on reading
+// 1's line 1 | T1 the flag not known 2 | T2 --pvlp011 accepted 1 | T3 --side accepted 1 | T4 --per-cell not required 1 | T5 --read with --write accepted 1 | T6 the dry run names Part 122 1 | T7
+// another out file 1 | T8 the left grid 2 | T9 the position by azimuth only 3 | T10 the sigmoid not checked 1 | T11 s_v not checked 1 | T12 Part 121's scale not checked 1 | T13 Part 121's delay not
+// checked 1 | T14 the r/v not checked 1 | T15 the figure's sha not checked 1 | T16 the figure's registration not checked 1 | T17 too few in common run anyway 1 | T18 the gain on r/v 80 3 | T19 SUB's
+// a not checked 1 | T20 the loom to Ache's default size 1 | T21 the run undelayed 1 | T22 b and a swapped 1 | T23 every r/v on the 40 ms trace 1 | T24 the base's time not checked 1 | T25 Ache's time
+// not checked 1 | T26 the forms' times not checked 1 | T27 written without the check 1 | T28 computed before the refusal 1 | T29 run more than once 1 | T30 the gain written as computed 1 | T31 the
+// common r/v not written 1 | T32 silenced not recomputed 1 | T33 Ache's not recomputed 1 | T34 the read's a not checked 1 | T35 the read's delay not checked 1 | T36 the read's figure not checked 1 |
+// T37 the read's common r/v not checked 1 | T38 the read's times not checked 1 | T39 every row read 1 | T40 the fly matched loosely 1 | T41 the fly's share reversed 1 | T42 reading 1 against the base
+// 1 | T43 reading 3 on NONE 1 | T44 reading 2's errors swapped 1 | T45 reading 2 without reading 1 1 | T46 the error against the control 1 | T47 Ache's not among them 1 | T48 Ache's not reported 1 |
+// T49 the read's refusal unnamed 1 | F1 a control value 1 | F2 a silenced value 1 | F3 the article's sha 3 | F4 page 4 1 | F5 registered as Part 122 3 | F6 an SEM 0 1 | F7 e_read 0.02 1 | F8 the
+// licence dropped 1 | F9 r/v 160 for 80 1. FIRST PASS 104 of 107: M23 (Ache's run a frame short) and M26 (Ache's control a frame late) lived -- on the fixtures Ache's peak falls mid-run, so neither
+// end of the grid was asked; a row now runs Ache's model with LPLC2 alone, 200 ms late (its peak the last frame), and with LPLC2 alone and reversed (its peak the first), each against gfResponse over
+// every frame. M19 (the base dropped) failed one row and then threw the gate outside its rows (rows 3 and 4 read every form unguarded), so it did not count; those rows are now read under a catch. All
+// three red on the re-run (3, 1 and 1 rows).
 // 2026-12-09 -- PART 131 (section 47): 46 mutants, 46 red by name, each on a gate that printed its pass/fail line: V1 the own lag 5 ms 5 | V2 (a') read 1 | V3 delta1 not in seconds 5 |
 // V4 the whole path delta1 plus the lag 4 | V5 the base at delta1 4 | V6 (a) with i2 at delta4 3 | V7 (b) at delta1 4 | V8 (c') with Ache's i2 2 | V9 (a') at delta1 3 | V10 delta4 not checked 1 |
 // V11 a whole path of 0 accepted 1 | V12 a delay of 0 or under accepted 1 | V13 the arms not frozen 1 | V14 i2's delay not in the constants 2 | V15 the size term at 19 ms in every arm 2 | V16 the
@@ -1807,6 +1877,329 @@ console.log("\n47. PART 131: VON REYN'S OTHER TWO DELAYS, THE SIZE TERM'S AND i2
         && /const fc = P\.readFly57\(rowsOf\.c, eRead\), off = outside\(rowsOf\.c\);\n        if \(fc === "AS THE FLY"\)/.test(bs) && /tGF: x\.acheArm\.t, tAche: x\.acheArm\.t/.test(bs));
     ok(has31 ? "!! --vonreyn-delays --read prints the base's check, the three arms' readings and what follows" : "!! --vonreyn-delays --read before the run is refused, naming the write",
         has31 ? rd.status === 0 && /IS Part 106 \(b\)'s, frame for frame/.test(rd.stdout) && /READING \(c\) BOTH \(closer\)/.test(rd.stdout) && /WHAT FOLLOWS: /.test(rd.stdout) : rd.status === 2 && /does not exist -- run --gf --per-cell --vonreyn-delays --write and commit it first/.test(rd.stderr));
+}
+console.log("\n48. PART 133: THE GRIDS WITH VON REYN'S i2 DELAY");
+{
+    const G = P.GRIDI2_133, C = GF.CONSTANTS, TAB = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "vonReyn2017TableS1.json"), "utf8")), TRY = (f) => { try { return f(); } catch (e) { return null; } };
+    ok("!! as registered: (B) read, (B0) reported; the right read, the left provisional", G.read === "B" && G.reported === "B0" && G.side === "R" && G.provisional === "L" && Object.isFrozen(G));
+    // THE FIXTURE (as section 47's): each population Ache's own size term UNDELAYED over C2, so s P at 19 ms IS Ache's V_LPLC2; the LC4 terms Ache's linear one at delta2 (10.8 ms) and at its own d1 (19 ms).
+    const fx = (rv) => { const tl = P.loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), t0 = P.frameTime(tl, 0), t1 = P.frameTime(tl, tl.n - 1) + 1e-9;
+        return { rv, trace: Array.from({ length: tl.n }, (_, k) => GF.components(stim, P.frameTime(tl, k) + C.d2).lplc2 / C.C2), ache: (K) => GF.peak(GF.gfResponse(stim, { t0, t1, dt: P.POP.step, K: { ...C, ...K } })) }; };
+    const A = P.vonReynArms131(TAB.delaysMs), F = [fx(0.01), fx(0.04)], pos = { population: F.map((f) => ({ rv: f.rv, trace: f.trace })), scale: C.C2 };
+    const l4d2 = (stim) => (t) => GF.components(stim, t, { ...C, d1: 0.0108 }).lc4, l4d1 = (stim) => (t) => GF.components(stim, t).lc4, same = (x, y) => !!x && !!y && Math.abs(x.t - y.t) < 1e-12 && Math.abs(x.v - y.v) < 1e-12;
+    const R = TRY(() => P.gridPositionI2_133(pos, A, l4d2, l4d1));
+    ok("!! one grid position re-coupled (the fixture at r/v 10 and 40 ms, against GF's own model): the Part 102 check IS Ache's published model (LC4 at its own 19 ms); (B0) IS it with LC4 at 10.8 ms; (B) with LC4 at 10.8 and i2 at 24.6 ms; the rows in the population's order",
+        !!R && ["B0", "B", "part102"].every((k) => R[k].length === 2 && R[k][0].rv === 0.01 && R[k][1].rv === 0.04)
+        && F.every((f, i) => same(R.part102[i].peak, f.ache({})) && same(R.B0[i].peak, f.ache({ d1: 0.0108 })) && same(R.B[i].peak, f.ache({ d1: 0.0108, d4: 0.0246 })))
+        && F.every((f, i) => !same(R.B0[i].peak, R.part102[i].peak) && !same(R.B[i].peak, R.B0[i].peak)));
+    ok("!! achePeak is Ache's PUBLISHED model in all three, its own constants and its own LC4",
+        !!R && F.every((f, i) => ["B0", "B", "part102"].every((k) => same(R[k][i].achePeak, f.ache({})))));
+    const MSGI = (p, a, x, y) => MSG93(() => P.gridPositionI2_133(p, a, x, y));
+    ok("!! the position's refusals: none, no population, an empty one, a scale not a number; arms with the size term off 19 ms in the base or (b), the base's i2 off Ache's 11 ms, (b)'s i2 missing; an LC4 term not a function",
+        [null, {}, { population: [], scale: 1 }, { population: pos.population, scale: NaN }, { population: pos.population }].every((p) => /a grid position \{ population, scale \}/.test(MSGI(p, A, l4d2, l4d1)))
+        && [{ ...A, base: A.a }, { ...A, b: A.c }, { ...A, base: A.b }, { ...A, b: { dSize: P.DELAY59 } }, { base: A.base }, null].every((a) => /the arms hold the size term at Part 59's 19 ms, the base's i2 at Ache's d4/.test(MSGI(pos, a, l4d2, l4d1)))
+        && /lc4For and lc4For102, the LC4 terms of a stimulus/.test(MSGI(pos, A, null, l4d1)) && /lc4For and lc4For102, the LC4 terms of a stimulus/.test(MSGI(pos, A, l4d2)) && MSGI(pos, A, l4d2, l4d1) === "");
+    const cmp = TRY(() => P.compareErrors133([1, 2, 3, 4], [2, 2, 1, 5])), cmp2 = TRY(() => P.compareErrors133([5, 1, 7], [4, 2, 7]));
+    ok("!! the errors compared position by position (new - old): lower 2, higher 1, the same 1, the median change -0.5 (an even count, the mean of the middle two); an odd count's middle value; two lists of different lengths or none refused",
+        !!cmp && cmp.better === 2 && cmp.worse === 1 && cmp.same === 1 && cmp.medianChange === -0.5 && !!cmp2 && cmp2.better === 1 && cmp2.worse === 1 && cmp2.same === 1 && cmp2.medianChange === 0
+        && [[[1, 2], [1]], [[], []], [null, [1]], [[1], null]].every(([a, b]) => /two lists of the same length/.test(MSG93(() => P.compareErrors133(a, b)))));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 133 (registered first)"), SRC93.indexOf("// PART 134 (registered first)"));
+    const has33 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfGridVonReynI2.json")), dry = RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2"), rd = RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--read");
+    const rfs = [RUN93("--vonreyn-i2"), RUN93("--gf", "--per-cell", "--vonreyn-i2"), RUN93("--gf", "--grid", "--vonreyn-i2"), RUN93("--per-cell", "--grid", "--vonreyn-i2"), RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--side", "L"), RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--lc4-sigmoid"), RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--vonreyn-delays"), RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--calibrated"), RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--lc4-inhibitor")];
+    const both = RUN93("--gf", "--per-cell", "--grid", "--vonreyn-i2", "--read", "--write");
+    ok("!! the command: the dry run names the table, both committed grids, Part 132's file, brain/lplc2PopulationGfGridVonReynI2.json and Part 133; without --gf, --per-cell or --grid, with --side L, --lc4-sigmoid, --vonreyn-delays, --calibrated or --lc4-inhibitor refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /brain\/vonReyn2017TableS1\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfGridSigmoidRight\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfGridSigmoidLeft\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfVonReynDelays\.json/.test(dry.stdout)
+        && /brain\/lplc2PopulationGfGridVonReynI2\.json/.test(dry.stdout) && /Part 133 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--vonreyn-i2 goes with --gf --per-cell --grid alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the write (its block's own source): delta2 and the arms from the committed table; both sides' committed grids, their own sigmoid and s_v; LC4 at delta2 for (B) and (B0), at Ache's d1 for the check; every position checked against Part 102's rows (peak and Ache's, time and height) and Ache's position against Part 132's base and (b) before the write; run once",
+        /d2 = tab\.delaysMs\.delta2 \/ 1000, arms = P\.vonReynArms131\(tab\.delaysMs\), sides = \{\};/.test(bs) && /for \(const sd of \["R", "L"\]\) \{\n        const grid = JSON\.parse\(fs\.readFileSync\(gridOf\(sd\), "utf8"\)\);/.test(bs)
+        && /const lc4For = \(stim\) => P\.sigmoidLc4Delayed104\(stim, grid\.fit, grid\.sv, d2\), lc4For102 = \(stim\) => P\.sigmoidLc4Of96\(stim, grid\.fit, grid\.sv\), positions = \[\];/.test(bs) && /const r = P\.gridPositionI2_133\(pos, arms, lc4For, lc4For102\);/.test(bs)
+        && /const samePk = \(x, y\) => x\.t === y\.t && x\.v === y\.v, sameRows = \(xs, ys\) => xs\.length === ys\.length && xs\.every\(\(r, i\) => r\.rv === ys\[i\]\.rv && samePk\(r\.peak, ys\[i\]\.peak\) && samePk\(r\.achePeak, ys\[i\]\.achePeak\)\)/.test(bs)
+        && /if \(!sameRows\(r\.part102, pos\.rows\)\) \{ console\.error\(`[^\n]*nothing written`\); process\.exit\(1\); \}/.test(bs) && /if \(sd === "R" && atAche\(pos\) && !\(sameRows\(r\.B0, p132\.arms\.base\.rows\) && sameRows\(r\.B, p132\.arms\.b\.rows\)\)\) \{[^}]*process\.exit\(1\); \}/.test(bs)
+        && /if \(sd === "R" && !grid\.positions\.some\(atAche\)\) \{[^}]*process\.exit\(1\); \}/.test(bs) && /grid\.side !== sd \|\| grid\.delay !== P\.DELAY59 \|\| grid\.positions\.length !== 25/.test(bs)
+        && /positions\.push\(\{ loom: pos\.loom, counted: pos\.counted, scale: pos\.scale, B: r\.B, B0: r\.B0 \}\);/.test(bs) && /arms: \{ B: arms\.b, B0: arms\.base \}/.test(bs)
+        && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\)/.test(bs) && bs.indexOf("!sameRows(r.part102, pos.rows)") < bs.indexOf("fs.writeFileSync(out") && bs.indexOf("!grid.positions.some(atAche)") < bs.indexOf("fs.writeFileSync(out"));
+    ok("!! the read (its block's own source): the positions Part 102's, in its order, before any reading; (B) READ on the right by Part 102's three lines (the median theta*, the median mean |error|, AS THE FLY at 13 of 25), the left PROVISIONAL; (B0) and the sides REPORTED, NOT READ; against Part 107 (Part 102's committed rows) the counts, the median change and the moved positions",
+        /if \(!loomsSame\) \{ console\.error\(`[^\n]*no reading made`\); process\.exit\(1\); \}/.test(bs) && /const B = by\(\(i\) => S\.positions\[i\]\.B\), B0 = by\(\(i\) => S\.positions\[i\]\.B0\), O = by\(\(i\) => grid\.positions\[i\]\.rows\);/.test(bs)
+        && /const fr = flyRows93\(rowsOf\(i\), fly\); th\.push\(coupledFit93\(rowsOf\(i\)\)\.thetaStar\); er\.push\(meanErr93\(fr, "tGF"\) \* 1000\); asFly\.push\(P\.readFly57\(fr, eRead\)\); fast\.push\(P\.readFastest77\(fr, eRead\) === "THE FASTEST LOOM COMES WITHIN ITS MARGIN"\);/.test(bs)
+        && /const tag = sd === P\.GRIDI2_133\.side \? "READING" : "REPORTED, PROVISIONAL \(the left: Keith, 2026-12-09\):";/.test(bs)
+        && /\(B\) \(\$\{SIDE\[sd\]\}, the fly's size\): \$\{P\.readGridSize95\(meds\.B\[sd\]\)\}/.test(bs) && /\(B\) \(\$\{SIDE\[sd\]\}, closer\): \$\{P\.readGridCloser95\(P\.quantile\(B\.er, 0\.5\)\)\}/.test(bs) && /\(B\) \(\$\{SIDE\[sd\]\}, as the fly\): \$\{P\.readAsFlyMost102\(B\.nFly\)\}/.test(bs)
+        && /REPORTED, NOT READ: \(B0\) \(\$\{SIDE\[sd\]\}\): \$\{P\.readGridSize95\(meds\.B0\[sd\]\)\}; \$\{P\.readGridCloser95\(P\.quantile\(B0\.er, 0\.5\)\)\}; \$\{P\.readAsFlyMost102\(B0\.nFly\)\}/.test(bs)
+        && /const cmp = P\.compareErrors133\(B\.er, O\.er\), moved = grid\.positions\.map\(\(q, i\) => \(\{ q, i \}\)\)\.filter\(\(\{ i \}\) => B\.asFly\[i\] !== O\.asFly\[i\]\);/.test(bs)
+        && /REPORTED, NOT READ \(the sides\): \(B\) \$\{P\.readSidesAgree95\(meds\.B\.R, meds\.B\.L\)\}/.test(bs) && bs.indexOf("if (!loomsSame)") < bs.indexOf("P.readGridSize95(meds.B[sd])"));
+    ok(has33 ? "!! --grid --vonreyn-i2 --read prints both sides' lines, the comparison with Part 107 and the readings" : "!! --grid --vonreyn-i2 --read before the run is refused, naming the write",
+        has33 ? rd.status === 0 && /READING \(B\) \(the right, the fly's size\): /.test(rd.stdout) && /REPORTED, PROVISIONAL \(the left: Keith, 2026-12-09\): \(B\) \(the left, as the fly\): /.test(rd.stdout) && /the median change/.test(rd.stdout) && /REPORTED, NOT READ \(the sides\)/.test(rd.stdout)
+            : rd.status === 2 && /does not exist -- run --gf --per-cell --grid --vonreyn-i2 --write and commit it first/.test(rd.stderr));
+}
+console.log("\n49. PART 134: AN LC4-DRIVEN INHIBITOR (SAD023, PVLP010) IN PLACE OF ACHE'S V_i2");
+{
+    const G = P.LCI134, C = GF.CONSTANTS, TRY = (f) => { try { return f(); } catch (e) { return null; } };
+    ok("!! as registered: g's budget on the r/v 40 ms run; the forms base, lci, w and none; reading 4's line 1.0 ms", G.budgetRv === 0.04 && G.forms.join() === "base,lci,w,none" && G.weightLine === 0.001 && Object.isFrozen(G) && Object.isFrozen(G.forms));
+    const fx = (rv) => { const tl = P.loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), t0 = P.frameTime(tl, 0), t1 = P.frameTime(tl, tl.n - 1) + 1e-9;
+        return { rv, tl, stim, trace: Array.from({ length: tl.n }, (_, k) => GF.components(stim, P.frameTime(tl, k) + C.d2).lplc2 / C.C2), lin: (t) => GF.components(stim, t).lc4, ache: (K) => GF.gfResponse(stim, { t0, t1, dt: P.POP.step, K: { ...C, ...K } }) }; };
+    const F = [fx(0.01), fx(0.04)], g = 1.3, near = (a, b) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-12), on = 41;   // frames from 41: the size term comes on at frame 38 (19 + 19), where GF's grid and the fixture's differ by a float at the edge
+    const nearOn = (a, b) => a.length === b.length && a.every((x, i) => i < on || Math.abs(x - b[i]) < 1e-12), samePk = (x, y) => !!x && !!y && Math.abs(x.t - y.t) < 1e-12 && Math.abs(x.v - y.v) < 1e-12;
+    const run = (f, form, o = {}) => TRY(() => P.gfWithLc4Inhibitor134(f.rv, f.trace, C.C2, { form, g, lc4Of: f.lin, lateOf: f.lin, ...o }));
+    const base = F.map((f) => run(f, "base")), none = F.map((f) => run(f, "none")), w = F.map((f) => run(f, "w")), pop = F.map((f) => TRY(() => P.gfWithPopulation(f.rv, f.trace, C.C2, { delay: P.DELAY59, lc4Of: f.lin })));
+    ok("!! base IS gfWithPopulation's coupling to the bit (every frame's time and value, the peak) and, on the fixture, Ache's published model (the peak, every frame once the size term is on); the delay Part 59's 19 ms by default",
+        F.every((f, i) => !!base[i] && !!pop[i] && base[i].v.length === pop[i].v.length && base[i].v.every((x, k) => x === pop[i].v[k] && base[i].t[k] === pop[i].t[k]) && base[i].peak.t === pop[i].peak.t && base[i].peak.v === pop[i].peak.v && nearOn(base[i].v, f.ache({}).v) && samePk(base[i].peak, GF.peak(f.ache({})))));
+    ok("!! none IS Ache's model with W_i2 0; w IS it with W_i2 0 and W_LC4 1.62 - g (a smaller LC4 weight), the peak and every frame once the size term is on; neither is the base",
+        F.every((f, i) => !!none[i] && !!w[i] && !!base[i] && nearOn(none[i].v, f.ache({ W_i2: 0 }).v) && nearOn(w[i].v, f.ache({ W_i2: 0, W_LC4: C.W_LC4 - g }).v) && samePk(none[i].peak, GF.peak(f.ache({ W_i2: 0 }))) && samePk(w[i].peak, GF.peak(f.ache({ W_i2: 0, W_LC4: C.W_LC4 - g })))
+            && !near(none[i].v, base[i].v) && !near(w[i].v, none[i].v)));
+    const S = F[1], c0 = run(S, "lci", { lateOf: () => 0.25 }), lw = run(S, "lci"), g0 = run(S, "lci", { g: 0 }), j = 300, tj = P.frameTime(S.tl, j), spk = run(S, "lci", { lateOf: (t) => (t === tj ? 1 : 0) }), N = none[1];
+    ok("!! lci: W_i2 V_i2 removed and -g lateOf(t) in its place, smoothed by Ache's rule: a constant late term c lowers every frame by g c; a one-frame spike lowers frames j-1, j, j+1 by g/3 and no other; lateOf the LC4 term itself IS w; g 0 IS none",
+        !!c0 && !!lw && !!g0 && !!spk && !!N && !!w[1] && c0.v.every((x, k) => Math.abs(x - (N.v[k] - g * 0.25)) < 1e-12) && near(lw.v, w[1].v) && near(g0.v, N.v)
+        && spk.v.every((x, k) => Math.abs(N.v[k] - x - (Math.abs(k - j) <= 1 ? g / 3 : 0)) < 1e-12));
+    const MSGL = (o, rv = 0.04, tr = S.trace) => MSG93(() => P.gfWithLc4Inhibitor134(rv, tr, C.C2, { g, lc4Of: S.lin, lateOf: S.lin, ...o }));
+    ok("!! the coupling's refusals: an unknown form; no LC4 term (Ache's own is NOT put back silently); lci without a late term; g negative, not a number or missing for lci and w (base and none take none); a trace of the wrong length; a negative delay",
+        /the form is one of base, lci, w, none, got "i2"/.test(MSGL({ form: "i2" })) && /lc4Of, the LC4 term at a time/.test(MSGL({ form: "base", lc4Of: null })) && /lateOf, the late LC4 term at a time, for lci/.test(MSGL({ form: "lci", lateOf: null })) && MSGL({ form: "w", lateOf: null }) === ""
+        && ["lci", "w"].every((form) => [-0.1, NaN, undefined].every((x) => /g a finite number >= 0/.test(MSGL({ form, g: x })))) && MSGL({ form: "base", g: NaN }) === "" && MSGL({ form: "none", g: -1 }) === ""
+        && /the trace has 10 frames, the r\/v 0\.04 timeline/.test(MSGL({ form: "lci" }, 0.04, S.trace.slice(0, 10))) && /the delay is seconds >= 0/.test(MSGL({ form: "lci", delay: -0.001 })) && MSGL({ form: "lci" }) === "");
+    const tl4 = P.loomTimeline(0.04), st4 = GF.loomStimulus(0.04, { theta0: P.POP.theta0, theta1: P.POP.theta1 }); let bud = -Infinity, ml = -Infinity, mv = -Infinity;
+    for (let k = 0; k < tl4.n; k++) { const tk = P.frameTime(tl4, k), c = GF.components(st4, tk); bud = Math.max(bud, -C.W_i2 * c.i2); ml = Math.max(ml, c.lc4); mv = Math.max(mv, st4.thetaDot(tk)); }
+    const g1 = TRY(() => P.lciGain134((stim) => (t) => GF.components(stim, t).lc4)), g2 = TRY(() => P.lciGain134((stim) => (t) => GF.components(stim, t).lc4, { ...C, W_i2: 2 })), g3 = TRY(() => P.lciGain134((stim) => (t) => stim.thetaDot(t)));
+    ok("!! g by the budget: on the r/v 40 ms run's frames, the largest -W_i2 V_i2 over the largest late term (Ache's linear LC4 on the fixture), so g times that term's largest IS the budget; W_i2 doubled doubles it; the late term's own frames (dtheta/dt itself)",
+        !!g1 && !!g2 && !!g3 && g1.budget === bud && g1.maxLate === ml && g1.g === bud / ml && bud > 0.5 && bud <= 0.52 + 1e-12 && Math.abs(g2.budget - 2 * bud) < 1e-12 && Math.abs(g2.g - 2 * g1.g) < 1e-12 && g3.maxLate === mv && g3.g === bud / mv);
+    ok("!! g's refusals: no late term; a late term that never rises above 0; a budget of 0 (W_i2 0)",
+        /lateFor, the late LC4 term of a stimulus/.test(MSG93(() => P.lciGain134(null))) && /no gain spends the budget/.test(MSG93(() => P.lciGain134(() => () => 0))) && /no gain spends the budget/.test(MSG93(() => P.lciGain134((stim) => (t) => GF.components(stim, t).lc4, { ...C, W_i2: 0 }))));
+    ok("!! reading 3 at its edge: LCI's mean |error| equal to the base's DOES V_i2'S JOB AS WELL OR BETTER, 1 us above IT DOES NOT, below it DOES; two numbers or refused",
+        P.readJob134(0.004, 0.004) === "AN LC4-DRIVEN INHIBITOR DOES V_i2'S JOB AS WELL OR BETTER" && P.readJob134(0.004001, 0.004) === "IT DOES NOT" && P.readJob134(0.003, 0.004) === "AN LC4-DRIVEN INHIBITOR DOES V_i2'S JOB AS WELL OR BETTER"
+        && /two mean errors/.test(MSG93(() => P.readJob134(NaN, 0.004))) && /two mean errors/.test(MSG93(() => P.readJob134(0.004))));
+    ok("!! reading 4 at its edge: LCI and W 1.0 ms apart TELL IT FROM A WEIGHT, either way round; 0.999 ms apart THEY DO NOT; two numbers or refused",
+        P.readWeight134(0.005, 0.004) === "THE PEAK TIMES TELL IT FROM A WEIGHT" && P.readWeight134(0.004, 0.005) === "THE PEAK TIMES TELL IT FROM A WEIGHT" && P.readWeight134(0.004999, 0.004) === "THEY DO NOT" && P.readWeight134(0.004, 0.004999) === "THEY DO NOT"
+        && /two mean errors/.test(MSG93(() => P.readWeight134(0.004, NaN))));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 134 (registered first)"), SRC93.indexOf("// PART 131 (registered first)"));
+    const has34 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfLc4Inhibitor.json")), dry = RUN93("--gf", "--per-cell", "--lc4-inhibitor"), rd = RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--read");
+    const rfs = [RUN93("--lc4-inhibitor"), RUN93("--gf", "--lc4-inhibitor"), RUN93("--per-cell", "--lc4-inhibitor"), RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--side", "L"), RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--grid"), RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--vonreyn-delays"), RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--pvlp011"), RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--table-s1")];
+    const both = RUN93("--gf", "--per-cell", "--lc4-inhibitor", "--read", "--write");
+    ok("!! the command: the dry run names the right grid, the table, Part 106 (b)'s and Part 132's files, brain/lplc2PopulationGfLc4Inhibitor.json and Part 134; without --gf or --per-cell, with --side L, --grid, --vonreyn-delays, --pvlp011 or --table-s1 refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /brain\/lplc2PopulationGfGridSigmoidRight\.json/.test(dry.stdout) && /brain\/vonReyn2017TableS1\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfTableS1\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfVonReynDelays\.json/.test(dry.stdout)
+        && /brain\/lplc2PopulationGfLc4Inhibitor\.json/.test(dry.stdout) && /Part 134 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--lc4-inhibitor goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the write (its block's own source): Part 102's committed right grid at Ache's position, checked against Part 106 (b)'s population, s_v, sigmoid, scale and delay; LC4 at delta2 and the late term at delta4, both from the table, both the grid's own sigmoid; g by the budget; the four forms at 19 ms and (b) Part 131's arm; the base checked against Part 106 (b)'s rows and (b) against Part 132's before the write; run once",
+        /pos = grid\.positions\.find\(\(q\) => q\.loom\.az === P\.ACHE55\.az && q\.loom\.el === P\.ACHE55\.el\);/.test(bs)
+        && /if \(!pos \|\| grid\.delay !== P\.DELAY59 \|\| !P\.sameFrames\(noTraces93\(pos\.population\), p106\.population\) \|\| grid\.sv !== p106\.sv \|\| JSON\.stringify\(grid\.fit\) !== JSON\.stringify\(p106\.fit\) \|\| pos\.scale !== p106\.scale\) \{[^}]*process\.exit\(1\); \}/.test(bs)
+        && /const d2 = tab\.delaysMs\.delta2 \/ 1000, d4 = tab\.delaysMs\.delta4 \/ 1000, arms = P\.vonReynArms131\(tab\.delaysMs\), lc4For = \(stim\) => P\.sigmoidLc4Delayed104\(stim, grid\.fit, grid\.sv, d2\), lateFor = \(stim\) => P\.sigmoidLc4Delayed104\(stim, grid\.fit, grid\.sv, d4\);/.test(bs)
+        && /const gain = P\.lciGain134\(lateFor\), rows = \[\];/.test(bs) && /o = \{ lc4Of: lc4For\(stim\), lateOf: lateFor\(stim\), g: gain\.g, delay: P\.DELAY59 \}, pk = \(form\) => P\.gfWithLc4Inhibitor134\(p\.rv, p\.trace, pos\.scale, \{ \.\.\.o, form \}\)\.peak;/.test(bs)
+        && /rows\.push\(\{ rv: p\.rv, lci: pk\("lci"\), base: pk\("base"\), w: pk\("w"\), none: pk\("none"\), b: P\.gfVonReyn131\(p\.rv, p\.trace, pos\.scale, arms\.b, o\.lc4Of\)\.peak, achePeak: P\.gfWithPopulation\(p\.rv, p\.trace, pos\.scale, \{ delay: P\.DELAY59, lc4Of: o\.lc4Of \}\)\.achePeak \}\);/.test(bs)
+        && /rows\.some\(\(r, i\) => r\.rv !== p106\.rows\[i\]\.rv \|\| !samePk\(r\.base, p106\.rows\[i\]\.peak\) \|\| !samePk\(r\.achePeak, p106\.rows\[i\]\.achePeak\)\)\) \{[^}]*process\.exit\(1\); \}/.test(bs)
+        && /rows\.some\(\(r, i\) => r\.rv !== p132\.arms\.b\.rows\[i\]\.rv \|\| !samePk\(r\.b, p132\.arms\.b\.rows\[i\]\.peak\)\)\) \{[^}]*process\.exit\(1\); \}/.test(bs) && /const samePk = \(x, y\) => x\.t === y\.t && x\.v === y\.v,/.test(bs)
+        && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\)/.test(bs) && bs.indexOf("!samePk(r.base, p106.rows[i].peak)") < bs.indexOf("fs.writeFileSync(out") && bs.indexOf("!samePk(r.b, p132.arms.b.rows[i].peak)") < bs.indexOf("fs.writeFileSync(out"));
+    ok("!! the read (its block's own source): the base checked against Part 106 (b)'s rows before any reading; readings 1 to 4 on LCI (Part 57's, closer, against the base's mean |error| recomputed from the file, against W's); base, W, NONE and (b) REPORTED, NOT READ; Part 77's fastest loom for every form",
+        /if \(!baseSame\) \{[^}]*no reading made"\); process\.exit\(1\); \}/.test(bs) && /const forms = \["lci", "base", "w", "none", "b"\], R = Object\.fromEntries\(forms\.map\(\(k\) => \[k, rowsOf\(k\)\]\)\), M = Object\.fromEntries\(forms\.map\(\(k\) => \[k, meanErr93\(R\[k\], "tGF"\)\]\)\);/.test(bs)
+        && /return \{ rv: r\.rv, tGF: r\[form\]\.t, tAche: r\.achePeak\.t, tFly: f\.tPeakMs \/ 1000 \};/.test(bs)
+        && /READING 1 \(against the fly\): \$\{P\.readFly57\(R\.lci, eRead\)\}/.test(bs) && /READING 2 \(closer\): \$\{P\.readCloser57\(R\.lci\)\}/.test(bs) && /READING 3: \$\{P\.readJob134\(M\.lci, M\.base\)\}/.test(bs) && /READING 4: \$\{P\.readWeight134\(M\.lci, M\.w\)\}/.test(bs)
+        && /for \(const k of \["base", "w", "none", "b"\]\) console\.log\(`  REPORTED, NOT READ: \$\{NAME\[k\]\}: against the fly \$\{P\.readFly57\(R\[k\], eRead\)\}; \$\{P\.readFastest77\(R\[k\], eRead\)\}/.test(bs) && /REPORTED \(Part 77's, LCI\): \$\{P\.readFastest77\(R\.lci, eRead\)\}/.test(bs)
+        && bs.indexOf("if (!baseSame)") < bs.indexOf("READING 1"));
+    ok(has34 ? "!! --lc4-inhibitor --read prints g, every form's peaks and heights and readings 1 to 4" : "!! --lc4-inhibitor --read before the run is refused, naming the write",
+        has34 ? rd.status === 0 && /PART 134: g /.test(rd.stdout) && /READING 3: /.test(rd.stdout) && /READING 4: /.test(rd.stdout) : rd.status === 2 && /does not exist -- run --gf --per-cell --lc4-inhibitor --write and commit it first/.test(rd.stderr));
+}
+console.log("\n50. PART 122: DISCS THAT POP ON -- PART 121'S FORMS AGAINST ACHE 2019'S FIGURE S3B");
+{
+    const G = P.POPON122, C = GF.CONSTANTS, TRY = (f) => { try { return f(); } catch (e) { return null; } }, J = JSON.stringify;
+    ok("!! as registered: S3B's sizes 5, 10, 20, 30, 60, 90 degrees; the disc held 200 ms after the loom's own 20 ms pre-hold, blank; Part 110's four forms; reading 1's line 0.3 mV, reading 2's 0.2 mV; the expectation's 1 mV",
+        G.sizes.join() === "5,10,20,30,60,90" && G.holdS === 0.2 && G.preS === P.POP.preS && P.POP.preS === 0.02 && G.forms.join() === "base,div,sub,none" && G.part === 0.3 && G.nearer === 0.2 && G.within === 1
+        && Object.isFrozen(G) && Object.isFrozen(G.sizes) && Object.isFrozen(G.forms));
+    const tl = TRY(() => P.popOnTimeline(30));
+    ok("!! the timeline: 20 blank frames (no disc) then 200 frames of the disc, one a millisecond; frame 20 is t = 0 and the first with the disc",
+        !!tl && tl.n === 220 && tl.pre === 20 && tl.hold === 200 && [0, 5, 19].every((k) => tl.theta(k) === 0) && [20, 21, 219].every((k) => tl.theta(k) === 30) && tl.t(20) === 0
+        && Array.from({ length: 220 }, (_, k) => tl.t(k)).every((t, k) => Math.abs(t - (k - 20) * 0.001) < 1e-15));
+    ok("!! the timeline's and the stimulus's refusals: a diameter of 0, 180, below 0 or not a number",
+        [0, 180, -5, NaN, "30"].every((x) => /the disc's diameter is degrees in \(0, 180\)/.test(MSG93(() => P.popOnTimeline(x))) && /the disc's diameter is degrees in \(0, 180\)/.test(MSG93(() => P.popOnStimulus(x))))
+        && MSG93(() => P.popOnTimeline(90)) === "" && MSG93(() => P.popOnStimulus(90)) === "");
+    const st = TRY(() => P.popOnStimulus(30)), cs = !!tl && !!st ? Array.from({ length: tl.n }, (_, k) => GF.components(st, tl.t(k))) : [], onFrom = (key) => cs.findIndex((c) => c[key] !== 0) - 20;
+    ok("!! the stimulus as Ache's model sees it: the size 30 from t = 0, 0 before; dtheta/dt 30 / 1 ms over the onset frame only; on the grid each component comes on at the frame its delay names -- V_i2 at 11 ms, the size term and LC4 at 19 ms (LC4 for that frame only, C1 x 30000), V_i1 at 38 ms (Ache's 37.5 ms); the step's edge a quarter frame before 0, so a time a float below a whole-millisecond delay still comes on",
+        !!st && st.theta(-0.001) === 0 && st.theta(0) === 30 && st.theta(0.15) === 30 && Math.abs(st.thetaDot(0) - 30000) < 1e-6 && st.thetaDot(-0.001) === 0 && st.thetaDot(0.001) === 0
+        && cs.length === 220 && onFrom("i2") === 11 && onFrom("lplc2") === 19 && onFrom("i1") === 38 && onFrom("lc4") === 19 && cs.filter((c) => c.lc4 !== 0).length === 1 && cs[39].lc4 === C.C1 * st.thetaDot(0)
+        && st.theta(-0.0002) === 30 && st.theta(-0.0003) === 0 && GF.components(st, C.d4 - 1e-12).i2 !== 0 && GF.components(st, C.d1 - 1e-12).lc4 > 0 && GF.components(st, C.d1 + 0.0007).lc4 > 0 && GF.components(st, C.d1 + 0.0008).lc4 === 0,
+        J(["i2", "lplc2", "i1", "lc4"].map(onFrom)));
+    const seen = [], fake = { step: (f) => { seen.push(f); return { maps: null }; } }, pr = TRY(() => P.popOnRun(30, [{ counted: true, x: 0, y: 0, bodyId: 1 }, { counted: false, x: 5, y: 5, bodyId: 2 }], { model: fake })), d30 = P.discFrame(30);
+    ok("!! popOnRun IS runLoom on the pop-on's timeline: 220 frames drawn, the first 20 blank (every pixel 0.5), then discFrame(30) every frame; t and theta the timeline's; pre 20; the counted cells only; each cell's own cellOf handed on",
+        !!pr && !!tl && seen.length === 220 && seen.slice(0, 20).every((f) => f.data.every((x) => x === 0.5)) && seen.slice(20).every((f) => f.data.length === d30.data.length && f.data.every((x, i) => x === d30.data[i]))
+        && pr.pre === 20 && pr.t.every((t, k) => t === tl.t(k)) && pr.theta.every((th, k) => th === tl.theta(k)) && pr.trace.length === 220 && pr.counted === 1
+        && /no cell for counted cell 1/.test(MSG93(() => P.popOnRun(30, [{ counted: true, x: 0, y: 0, bodyId: 1 }], { model: fake, cellOf: () => null }))));
+    const fx = (th) => { const t = P.popOnTimeline(th), s = P.popOnStimulus(th); return { th, tl: t, stim: s, trace: Array.from({ length: t.n }, (_, k) => GF.components(s, t.t(k) + C.d2).lplc2 / C.C2), lin: (x) => GF.components(s, x).lc4, ache: (K) => GF.gfResponse(s, { t0: t.t(0), t1: t.t(t.n - 1) + 1e-9, dt: P.POP.step, K: { ...C, ...K } }) }; };
+    const F = [10, 60].map((th) => TRY(() => fx(th))), FX = F.every(Boolean), b = 0.45, a = 0.43, near = (x, y) => !!x && !!y && x.length === y.length && x.every((q, i) => Math.abs(q - y[i]) < 1e-12), samePk = (x, y) => !!x && !!y && Math.abs(x.t - y.t) < 1e-12 && Math.abs(x.v - y.v) < 1e-12;
+    const run = (f, form, o = {}) => TRY(() => P.gfPopOn(f.th, f.trace, C.C2, { form, b, a, lc4Of: f.lin, ...o })), R = F.map((f) => (f ? Object.fromEntries(G.forms.map((form) => [form, run(f, form)])) : null));
+    ok("!! base IS Ache's published model on the pop-on, every frame and the peak, when the population is Ache's own size term and LC4 Ache's own; its grid the timeline's; the delay Part 59's 19 ms by default",
+        FX && F.every((f, i) => !!R[i].base && near(R[i].base.v, f.ache({}).v) && samePk(R[i].base.peak, GF.peak(f.ache({}))) && R[i].base.t.every((t, k) => t === f.tl.t(k)) && R[i].base.v.length === 220));
+    ok("!! none IS Ache's with W_i1 0; sub IS it with W_LPLC2 x (1 - a) as well; div with b 0 IS none; wL 0 (LPLC2 silenced) IS Ache's with W_LPLC2 0 (and W_i1 0 for div, sub and none); none is not the base",
+        FX && F.every((f, i) => !!R[i].none && !!R[i].sub && near(R[i].none.v, f.ache({ W_i1: 0 }).v) && near(R[i].sub.v, f.ache({ W_i1: 0, W_LPLC2: C.W_LPLC2 * (1 - a) }).v) && near((run(f, "div", { b: 0 }) || {}).v, R[i].none.v)
+            && near((run(f, "base", { wL: 0 }) || {}).v, f.ache({ W_LPLC2: 0 }).v) && ["div", "sub", "none"].every((form) => near((run(f, form, { wL: 0 }) || {}).v, f.ache({ W_i1: 0, W_LPLC2: 0 }).v)) && !near(R[i].none.v, R[i].base.v)));
+    const sm = (raw) => raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 1); j <= Math.min(raw.length - 1, i + 1); j++) { s += raw[j]; c++; } return s / c; });
+    const rawOf = (f, Lof) => Array.from({ length: f.tl.n }, (_, k) => { const t = f.tl.t(k), c = GF.components(f.stim, t); return C.W_LPLC2 * Lof(k) + C.W_LC4 * c.lc4 + C.W_i2 * c.i2; });
+    const Ld = (f, dk) => (k) => C.C2 * f.trace[Math.max(0, k - dk)], S60 = F[1], dv = S60 && run(S60, "div"), d0 = S60 && run(S60, "none", { delay: 0 }), d5 = S60 && run(S60, "none", { delay: 0.005 });
+    ok("!! div divides the population's term, L / (1 + b L), before its weight (checked frame by frame on the raw sum, smoothed over 3 frames); the delay: 0 takes the trace at its own frame, 5 ms five frames earlier, the first frames the trace's first value",
+        !!dv && !!d0 && !!d5 && near(dv.v, sm(rawOf(S60, (k) => { const L = Ld(S60, 19)(k); return L / (1 + b * L); }))) && near(d0.v, sm(rawOf(S60, Ld(S60, 0)))) && near(d5.v, sm(rawOf(S60, Ld(S60, 5)))) && !near(d0.v, d5.v));
+    const j = 100, spk = S60 && run(S60, "none", { lc4Of: (t) => (t === S60.tl.t(j) ? 1 : 0) }), zero = S60 && run(S60, "none", { lc4Of: () => 0 });
+    ok("!! the LC4 term is the given lc4Of, weighted W_LC4 and smoothed by Ache's rule: a one-frame spike raises frames j-1, j, j+1 by W_LC4 / 3 and no other",
+        !!spk && !!zero && spk.v.every((x, k) => Math.abs(x - zero.v[k] - (Math.abs(k - j) <= 1 ? C.W_LC4 / 3 : 0)) < 1e-12));
+    const MSGP = (o, tr = S60 ? S60.trace : null) => MSG93(() => P.gfPopOn(60, tr, C.C2, { b, a, lc4Of: S60.lin, ...o }));
+    ok("!! gfPopOn's refusals: an unknown form; no LC4 term; div's b and sub's a out of range, not a number or missing (base and none take neither); wL below 0 or not a number; a trace of the wrong length; a negative delay",
+        !!S60 && /the form is one of base, div, sub, none, got "i1"/.test(MSGP({ form: "i1" })) && /lc4Of, the LC4 term at a time/.test(MSGP({ form: "base", lc4Of: null }))
+        && [-0.1, NaN, null].every((x) => /div's b a finite number >= 0/.test(MSGP({ form: "div", b: x }))) && [-0.1, 1.2, NaN, null].every((x) => /sub's a a number in \[0, 1\]/.test(MSGP({ form: "sub", a: x })))
+        && MSGP({ form: "base", b: null, a: null }) === "" && MSGP({ form: "none", b: NaN, a: 7 }) === "" && [-1, NaN].every((x) => /wL a finite number >= 0/.test(MSGP({ form: "div", wL: x })))
+        && /the trace has 10 frames, the pop-on timeline 220/.test(MSGP({ form: "div" }, S60.trace.slice(0, 10))) && /the delay is seconds >= 0/.test(MSGP({ form: "div", delay: -0.001 })) && MSGP({ form: "div" }) === "");
+    const sh = TRY(() => P.popOnShares122(60, S60.trace, C.C2, { b, a, lc4Of: S60.lin })), sh10 = TRY(() => P.popOnShares122(10, F[0].trace, C.C2, { b, a, lc4Of: () => 0 }));
+    ok("!! the shares: each form's control peak, its peak with W_LPLC2 0, and the share their difference; div's, sub's and none's silenced peaks are one (Ache's with W_LPLC2 and W_i1 0), the base's keeps V_i1 (with no LC4 term, a 10 degree disc's silenced base peaks on V_i1's rise, none's does not); the forms Part 110's four",
+        !!sh && Object.keys(sh).join() === "base,div,sub,none" && G.forms.every((form) => samePk(sh[form].peak, (run(S60, form) || {}).peak) && sh[form].share === sh[form].peak.v - sh[form].silenced.v)
+        && ["div", "sub", "none"].every((form) => samePk(sh[form].silenced, GF.peak(S60.ache({ W_i1: 0, W_LPLC2: 0 })))) && samePk(sh.base.silenced, GF.peak(S60.ache({ W_LPLC2: 0 }))) && sh.div.share !== sh.sub.share
+        && !!sh10 && samePk(sh10.base.silenced, GF.peak(F[0].ache({ W_LPLC2: 0, W_LC4: 0 }))) && samePk(sh10.none.silenced, GF.peak(F[0].ache({ W_LPLC2: 0, W_LC4: 0, W_i1: 0 }))) && sh10.base.silenced.v > sh10.none.silenced.v + 0.05);
+    ok("!! the half size: the first of S3B's sizes whose share reaches half the largest (exactly half counts); none when the largest is not above 0; one share at each size or refused",
+        P.halfSize122([0, 1, 2, 3, 4, 4]) === 2 && P.halfSize122([0, 1, 1.999, 3, 4, 4]) === 3 && P.halfSize122([3, 0, 0, 0, 0, 6]) === 0 && P.halfSize122([-1, -2, 0, 0, -1, -3]) === null && P.halfSize122([0, 0, 0, 0, 0, 0]) === null
+        && /one share \(mV\) at each of S3B's 6 sizes/.test(MSG93(() => P.halfSize122([1, 2, 3]))) && /one share \(mV\) at each of S3B's 6 sizes/.test(MSG93(() => P.halfSize122([1, 2, 3, 4, 5, NaN]))));
+    const sb = [0, 0.5, 1, 1.5, 2, 2.5];
+    ok("!! reading 1 at its edges: 0.3 mV apart at one size PARTS, either way round; 0.299 with the same half size DOES NOT; the half sizes a step apart PART with tiny differences; one form with no half size against one with PARTS; neither, close, DOES NOT",
+        P.readPart122(sb.map((x, i) => (i === 4 ? x + 0.3 : x)), sb).word === "PART" && P.readPart122(sb, sb.map((x, i) => (i === 4 ? x + 0.3 : x))).word === "PART" && P.readPart122(sb.map((x, i) => (i === 4 ? x + 0.299 : x)), sb).word === "THEY DO NOT PART ON POP-ON DISCS"
+        && P.readPart122([0, 0, 1.24, 1.26, 2.5, 2.5], [0, 0, 1.26, 1.26, 2.5, 2.5]).word === "PART" && P.readPart122([0, 0, 1.24, 1.26, 2.5, 2.5], [0, 0, 1.26, 1.26, 2.5, 2.5]).steps === 1
+        && P.readPart122([0, 0, 0, 0, 0, 0.1], [0, 0, 0, 0, 0, -0.1]).word === "PART" && P.readPart122([0, 0, 0, 0, 0, -0.1], [0, 0, 0, 0, -0.1, -0.1]).word === "THEY DO NOT PART ON POP-ON DISCS"
+        && Math.abs(P.readPart122(sb.map((x, i) => (i === 1 ? x - 0.25 : x)), sb).maxDiff - 0.25) < 1e-12 && /one share/.test(MSG93(() => P.readPart122(sb, [1]))));
+    ok("!! the share's error: the mean |model - fly| over the six sizes (mV); six each or refused",
+        Math.abs(P.shareError122([1, 2, 3, 4, 5, 6], [2, 2, 2, 2, 2, 2]) - (1 + 0 + 1 + 2 + 3 + 4) / 6) < 1e-12 && P.shareError122(sb, sb) === 0 && /one share/.test(MSG93(() => P.shareError122(sb, [1, 2]))));
+    ok("!! reading 2 at its edges, only after PART: DIV lower by 0.2 mV DIV NEARER, SUB lower by 0.2 SUB NEARER, 0.199 apart NEITHER; without PART not read; two numbers or refused",
+        P.readNearer122(0.3, 0.5, "PART") === "DIV NEARER" && P.readNearer122(0.5, 0.3, "PART") === "SUB NEARER" && P.readNearer122(0.301, 0.5, "PART") === "NEITHER IS NEARER" && P.readNearer122(0.5, 0.301, "PART") === "NEITHER IS NEARER"
+        && P.readNearer122(0.1, 0.9, "THEY DO NOT PART ON POP-ON DISCS") === "NOT READ (reading 1: THEY DO NOT PART ON POP-ON DISCS)" && /two mean errors/.test(MSG93(() => P.readNearer122(NaN, 0.3, "PART"))));
+    const S3 = JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019FigS3B.json"), "utf8"));
+    ok("!! THE FLY'S NUMBERS as taken off Figure S3B (committed before any model run): the supplement's sha256; the sizes S3B's; control 1.2866 ... 5.1015 mV, LPLC2 silenced 1.3002 ... 3.3635; the share their difference; e_read under 0.05 mV; the paper credited",
+        S3.pdfSha256 === "4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee" && S3.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 122" && S3.points.map((q) => q.deg).join() === G.sizes.join()
+        && J(S3.points.map((q) => q.controlMv)) === J([1.2866, 2.1044, 3.1251, 3.2202, 2.6061, 5.1015]) && J(S3.points.map((q) => q.lplc2SilencedMv)) === J([1.3002, 2.1933, 2.0389, 1.7368, 1.2815, 3.3635])
+        && S3.points.every((q) => Math.abs(q.lplc2ShareMv - (q.controlMv - q.lplc2SilencedMv)) < 1e-9) && S3.eRead > 0 && S3.eRead < 0.05 && /10\.1016\/j\.cub\.2019\.01\.079/.test(S3.citation) && /Figure S3B/.test(S3.citation) && /CC BY 4\.0/.test(S3.citation),
+        J(S3.points));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 122 (registered first)"), SRC93.indexOf("// PART 133 (registered first)"));
+    const has22 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfPopOn.json")), dry = RUN93("--gf", "--per-cell", "--pop-on"), rd = RUN93("--gf", "--per-cell", "--pop-on", "--read");
+    const rfs = [RUN93("--pop-on"), RUN93("--gf", "--pop-on"), RUN93("--per-cell", "--pop-on"), RUN93("--gf", "--per-cell", "--pop-on", "--side", "L"), RUN93("--gf", "--per-cell", "--pop-on", "--grid"), RUN93("--gf", "--per-cell", "--pop-on", "--pvlp011"), RUN93("--gf", "--per-cell", "--pop-on", "--lc4-sigmoid")];
+    const both = RUN93("--gf", "--per-cell", "--pop-on", "--read", "--write");
+    ok("!! the command: the dry run names S3B's sizes, the right grid, Part 121's run, the fly's file, brain/lplc2PopulationGfPopOn.json and Part 122; without --gf or --per-cell, with --side L, --grid, --pvlp011 or --lc4-sigmoid refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /5, 10, 20, 30, 60, 90 degrees; 20 ms blank, then held 200 ms/.test(dry.stdout) && /brain\/lplc2PopulationGfGridSigmoidRight\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfPvlp011\.json/.test(dry.stdout)
+        && /brain\/ache2019FigS3B\.json/.test(dry.stdout) && /brain\/lplc2PopulationGfPopOn\.json/.test(dry.stdout) && /Part 122 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--pop-on goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the write (its block's own source): Part 102's committed right grid at Ache's position, its delay, Part 121's delay and scale, and S3B's sizes checked; Part 121's gain checked as the budget's on Part 102's r/v 40 ms trace (nothing refitted); the route's r/v 10 ms loom checked against Part 102's frame for frame; then each size's pop-on run on the right per-cell cells and Part 121's forms on it; run once",
+        /pos = grid\.positions\.find\(\(q\) => q\.loom\.az === P\.ACHE55\.az && q\.loom\.el === P\.ACHE55\.el\);/.test(bs)
+        && /if \(!pos \|\| grid\.delay !== P\.DELAY59 \|\| p121\.delay !== P\.DELAY59 \|\| p121\.scale !== pos\.scale \|\| fly\.points\.map\(\(q\) => q\.deg\)\.join\(\) !== G\.sizes\.join\(\)\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /const gain = P\.pvlpGain110\(pos\.population\.find\(\(p\) => p\.rv === 0\.04\)\.trace, pos\.scale\);\n\s*if \(gain\.b !== p121\.gain\.b \|\| gain\.a !== p121\.gain\.a\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /R = rightPerCellOf93\(\), placed = P\.placeCellsCalibrated\(cal, \{ centre: \{ az: P\.ACHE55\.az, el: P\.ACHE55\.el, inside: true \} \}\);/.test(bs)
+        && /const id = P\.runLoom\(0\.01, placed\.cells, \{ cellOf: R\.cellOf \}\), ref = pos\.population\.find\(\(p\) => p\.rv === 0\.01\)\.trace;\n\s*if \(id\.counted !== pos\.counted \|\| id\.trace\.length !== ref\.length \|\| id\.trace\.some\(\(x, k\) => x !== ref\[k\]\)\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /for \(const deg of G\.sizes\) \{\n\s*const r = P\.popOnRun\(deg, placed\.cells, \{ cellOf: R\.cellOf \}\), lc4Of = P\.sigmoidLc4Of96\(P\.popOnStimulus\(deg\), grid\.fit, grid\.sv\);/.test(bs)
+        && /rows\.push\(\{ deg, counted: r\.counted, pre: r\.pre, forms: P\.popOnShares122\(deg, r\.trace, pos\.scale, \{ b: p121\.gain\.b, a: p121\.gain\.a, lc4Of, delay: P\.DELAY59 \}\), trace: r\.trace \}\);/.test(bs)
+        && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\)/.test(bs) && /flySha256: fly\.pdfSha256, sizes: G\.sizes,/.test(bs)
+        && bs.indexOf("id.trace.some((x, k) => x !== ref[k])") < bs.indexOf("for (const deg of G.sizes)") && bs.indexOf("gain.b !== p121.gain.b") < bs.indexOf("for (const deg of G.sizes)") && bs.indexOf("fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED") < bs.indexOf("const grid = JSON.parse"));
+    ok("!! the read (its block's own source): every share recomputed from the committed traces with the run's own gain, sigmoid and delay, and the gain, delay, figure and sizes checked, before any reading; the fly's share control less LPLC2 silenced; reading 1 on DIV's and SUB's shares, reading 2 on their mean |error| against the fly's; BASE, NONE and every form's control peak REPORTED, NOT READ",
+        /const again = run\.rows\.map\(\(r\) => P\.popOnShares122\(r\.deg, r\.trace, run\.scale, \{ b: run\.gain\.b, a: run\.gain\.a, lc4Of: P\.sigmoidLc4Of96\(P\.popOnStimulus\(r\.deg\), run\.fit, run\.sv\), delay: run\.delay \}\)\);/.test(bs)
+        && /if \(!same \|\| run\.gain\.b !== p121\.gain\.b \|\| run\.gain\.a !== p121\.gain\.a \|\| run\.delay !== P\.DELAY59 \|\| run\.flySha256 !== fly\.pdfSha256 \|\| fly\.points\.map\(\(q\) => q\.deg\)\.join\(\) !== G\.sizes\.join\(\)\) \{[^\n]*no reading made"\); process\.exit\(1\); \}/.test(bs)
+        && /flyShare = fly\.points\.map\(\(q\) => q\.controlMv - q\.lplc2SilencedMv\), S = Object\.fromEntries\(G\.forms\.map\(\(f\) => \[f, run\.rows\.map\(\(r\) => r\.forms\[f\]\.share\)\]\)\)/.test(bs)
+        && /const r1 = P\.readPart122\(S\.div, S\.sub\), E = Object\.fromEntries\(G\.forms\.map\(\(f\) => \[f, P\.shareError122\(S\[f\], flyShare\)\]\)\)/.test(bs)
+        && /READING 1 \(do the forms part\?\): \$\{r1\.word\}/.test(bs) && /READING 2 \(which is nearer the fly\?\): \$\{P\.readNearer122\(E\.div, E\.sub, r1\.word\)\}/.test(bs)
+        && /REPORTED, NOT READ: BASE \$\{E\.base\.toFixed\(3\)\} mV, NONE \$\{E\.none\.toFixed\(3\)\} mV/.test(bs) && /for \(const f of G\.forms\) \{ const d = CT\[f\]\.map\(\(x, i\) => x - flyCtl\[i\]\);/.test(bs)
+        && bs.indexOf("if (!same ||") < bs.indexOf("READING 1"));
+    ok(has22 ? "!! --pop-on --read prints every size's peaks and shares, the fly's, and readings 1 and 2" : "!! --pop-on --read before the run is refused, naming the write",
+        has22 ? rd.status === 0 && /PART 122: Part 121's forms unchanged/.test(rd.stdout) && /READING 1 \(do the forms part\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && (rd.stdout.match(/ deg \(\d+ counted\): THE FLY control /g) || []).length === 6
+            : rd.status === 2 && /does not exist -- run --gf --per-cell --pop-on --write and commit it first/.test(rd.stderr));
+}
+console.log("\n51. PART 138: LPLC2'S SHARE OF THE LOOMING PEAK -- PART 121'S FORMS AGAINST ACHE 2019'S FIGURE 2E (synthetic traces only: nothing of the round is computed here)");
+{
+    const G = P.LOOM138, C = GF.CONSTANTS, TRY = (f) => { try { return f(); } catch (e) { return null; } }, J = JSON.stringify, samePk = (x, y) => !!x && !!y && x.t === y.t && x.v === y.v;
+    ok("!! as registered: Part 102's four looms (r/v 10, 20, 40, 80 ms); Part 110's four forms; reading 1's line 0.3 mV and reading 2's 0.2 mV (Part 122's, unchanged); reading 3's 0.5 mV; at least 3 r/v in common with the figure",
+        J(G.rvs) === "[0.01,0.02,0.04,0.08]" && G.forms.join() === "base,div,sub,none" && G.forms === P.PVLP110.forms && G.part === 0.3 && G.part === P.POPON122.part && G.nearer === 0.2 && G.nearer === P.POPON122.nearer
+        && G.carry === 0.5 && G.common === 3 && Object.isFrozen(G) && Object.isFrozen(G.rvs));
+    const bump = (rv, h = 1) => { const tl = P.loomTimeline(rv); return Array.from({ length: tl.n }, (_, k) => h * Math.exp(-(((k - 0.7 * tl.n) / (0.1 * tl.n)) ** 2))); };
+    const lc4 = (t) => 0.3 * Math.max(0, t + 0.05), b = 0.45, a = 0.43, sc = 1.3, RV = [0.02, 0.04], TR = RV.map((rv) => bump(rv, 1.6)), Z = RV.map((rv) => new Array(P.loomTimeline(rv).n).fill(0));
+    const SH = RV.map((rv, i) => TRY(() => P.loomShares138(rv, TR[i], sc, { b, a, lc4Of: lc4 }))), FX = SH.every(Boolean);
+    const pv = (i, form, o = {}) => TRY(() => P.gfWithPvlp011(RV[i], o.tr || TR[i], sc, { form, b, a, lc4Of: lc4, ...o }).peak);
+    ok("!! each form's control peak IS gfWithPvlp011's (Part 121's coupling, the delay d1 by default), its silenced peak the same form with W_LPLC2 0, and the share their difference; the forms Part 110's four and Ache's",
+        FX && SH.every((sh, i) => Object.keys(sh).join() === "base,div,sub,none,ache" && G.forms.every((f) => samePk(sh[f].peak, pv(i, f)) && samePk(sh[f].silenced, pv(i, f, { K: { ...C, W_LPLC2: 0 } })) && sh[f].share === sh[f].peak.v - sh[f].silenced.v)));
+    ok("!! LPLC2 silenced IS the population removed: each form's silenced peak is its peak with an all-zero trace; so DIV's, SUB's and NONE's are one run and the base's keeps V_i1 (it differs); the shares of DIV and SUB differ on a fixture whose L passes 1",
+        FX && TRY(() => SH.every((sh, i) => G.forms.every((f) => samePk(sh[f].silenced, pv(i, f, { tr: Z[i] }))) && samePk(sh.div.silenced, sh.none.silenced) && samePk(sh.sub.silenced, sh.none.silenced) && !samePk(sh.base.silenced, sh.none.silenced)
+            && Math.abs(sh.div.share - sh.sub.share) > 0.01 && sh.base.share > 0)) === true);
+    const K2 = { ...C, W_LC4: 0.5, W_i2: 0.7 }, sk = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: K2 }));
+    ok("!! the constants handed in are the ones used, for control and silenced alike (W_LC4 0.5 and W_i2 0.7: both runs follow them; only W_LPLC2 is set to 0)",
+        !!sk && TRY(() => samePk(sk.none.peak, pv(0, "none", { K: K2 })) && samePk(sk.none.silenced, pv(0, "none", { tr: Z[0], K: K2 })) && samePk(sk.base.silenced, pv(0, "base", { tr: Z[0], K: K2 })) && !samePk(sk.none.silenced, SH[0] && SH[0].none.silenced)) === true);
+    const acheOn = (rv, w, K = C) => { const tl = P.loomTimeline(rv), s = GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }); return GF.peak(GF.gfResponse(s, { t0: P.frameTime(tl, 0), t1: P.frameTime(tl, tl.n - 1) + 1e-9, dt: P.POP.step, K, weights: w })); };
+    ok("!! Ache's model is his PUBLISHED one on the same grid: its control peak IS gfWithPopulation's achePeak, its silenced peak gfResponse with W_LPLC2 0, neither moved by the trace or the forms' gain",
+        FX && SH.every((sh, i) => samePk(sh.ache.peak, P.gfWithPopulation(RV[i], TR[i], sc, { delay: P.DELAY59 }).achePeak) && samePk(sh.ache.silenced, acheOn(RV[i], { W_LPLC2: 0 })) && sh.ache.share === sh.ache.peak.v - sh.ache.silenced.v && sh.ache.share > 0)
+        && samePk((TRY(() => P.loomShares138(0.02, bump(0.02, 3), 2, { b: 0.1, a: 0.9, lc4Of: () => 0 })) || {}).ache && P.loomShares138(0.02, bump(0.02, 3), 2, { b: 0.1, a: 0.9, lc4Of: () => 0 }).ache.peak, SH[0] && SH[0].ache.peak));
+    const tlE = P.loomTimeline(0.02), KL = { ...C, W_LC4: 0, W_i1: 0, W_i2: 0, d2: 0.2 }, KE = { ...C, W_LPLC2: -1, W_LC4: 0, W_i1: 0, W_i2: 0 };
+    const eL = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: KL })), eE = TRY(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, K: KE }));
+    ok("!! Ache's model runs over the loom's whole grid, its first frame to its last: with LPLC2 alone, 200 ms late, its peak IS the last frame; with LPLC2 alone and reversed, the first; each IS gfResponse over every frame",
+        !!eL && !!eE && samePk(eL.ache.peak, acheOn(0.02, null, KL)) && Math.abs(eL.ache.peak.t - P.frameTime(tlE, tlE.n - 1)) < 1e-9 && samePk(eE.ache.peak, acheOn(0.02, null, KE)) && Math.abs(eE.ache.peak.t - P.frameTime(tlE, 0)) < 1e-9);
+    const MS = (o) => MSG93(() => P.loomShares138(0.02, TR[0], sc, { b, a, lc4Of: lc4, ...o }));
+    ok("!! loomShares138's refusals: b missing, below 0 or not a number; a missing, outside [0, 1] or not a number; no LC4 term; a trace of the wrong length (gfWithPvlp011's own)",
+        [null, -0.1, NaN].every((x) => /div's b a finite number >= 0/.test(MS({ b: x }))) && [null, -0.1, 1.2, NaN].every((x) => /sub's a a number in \[0, 1\]/.test(MS({ a: x }))) && /lc4Of, the LC4 term at a time/.test(MS({ lc4Of: null }))
+        && /the trace has/.test(MSG93(() => P.loomShares138(0.04, TR[0], sc, { b, a, lc4Of: lc4 }))) && MS({}) === "" && MS({ a: 1, b: 0 }) === "");
+    ok("!! the common r/v: those of the runs the figure also has, in the runs' order, equal to 1e-12; the figure's others ignored; fewer than 3 refused (the round registered again)",
+        J(P.commonRvs138(G.rvs, [0.08, 0.04, 0.02, 0.01])) === "[0.01,0.02,0.04,0.08]" && J(P.commonRvs138(G.rvs, [0.01, 0.02, 0.04 + 1e-13, 0.16])) === "[0.01,0.02,0.04]"
+        && /2 r\/v in common with the figure \(at least 3 needed; the round is registered again\)/.test(MSG93(() => P.commonRvs138(G.rvs, [0.01, 0.08, 0.16]))) && /2 r\/v in common/.test(MSG93(() => P.commonRvs138(G.rvs, [0.01, 0.02, 0.04 + 1e-9])))
+        && /two lists of r\/v/.test(MSG93(() => P.commonRvs138(G.rvs, null))));
+    const s4 = [3, 3.5, 3, 2.5];
+    ok("!! reading 1 at its edges: 0.3 mV apart at one r/v PARTS, either way round; 0.299 DOES NOT; the largest difference and where; three shares or more, the same number each, numbers, or refused",
+        P.readPart138(s4.map((x, i) => (i === 2 ? x + 0.3 : x)), s4).word === "PART" && P.readPart138(s4, s4.map((x, i) => (i === 2 ? x + 0.3 : x))).word === "PART"
+        && P.readPart138(s4.map((x, i) => (i === 2 ? x + 0.299 : x)), s4).word === "THEY DO NOT PART ON LOOMS" && P.readPart138(s4, s4).word === "THEY DO NOT PART ON LOOMS"
+        && Math.abs(P.readPart138(s4.map((x, i) => (i === 3 ? x - 0.25 : x)), s4).maxDiff - 0.25) < 1e-12 && P.readPart138(s4.map((x, i) => (i === 3 ? x - 0.25 : x)), s4).at === 3 && P.readPart138([1, 1, 1], [1.1, 1, 1]).word === "THEY DO NOT PART ON LOOMS"
+        && [[s4, [1, 2]], [[1, 2], [1, 2]], [s4, [1, 2, 3, NaN]], [null, s4]].every(([x, y]) => /one share \(mV\) at each common r\/v \(at least 3\)/.test(MSG93(() => P.readPart138(x, y)))));
+    ok("!! the share's error: the mean |model - fly| over the common r/v (mV); the same count each or refused",
+        Math.abs(P.shareError138([1, 2, 3, 4], [2, 2, 2, 2]) - 1) < 1e-12 && Math.abs(P.shareError138([3, 4, 1], [1, 1, 1]) - 5 / 3) < 1e-12 && P.shareError138(s4, s4) === 0 && /one share/.test(MSG93(() => P.shareError138(s4, [1, 2, 3]))));
+    ok("!! reading 2 at its edges, only after PART: DIV lower by 0.2 mV DIV NEARER, SUB lower by 0.2 SUB NEARER, 0.199 apart NEITHER; without PART not read; two numbers or refused",
+        P.readNearer138(0.3, 0.5, "PART") === "DIV NEARER" && P.readNearer138(0.5, 0.3, "PART") === "SUB NEARER" && P.readNearer138(0.301, 0.5, "PART") === "NEITHER IS NEARER" && P.readNearer138(0.5, 0.301, "PART") === "NEITHER IS NEARER"
+        && P.readNearer138(0.1, 0.9, "THEY DO NOT PART ON LOOMS") === "NOT READ (reading 1: THEY DO NOT PART ON LOOMS)" && /two mean errors/.test(MSG93(() => P.readNearer138(NaN, 0.3, "PART"))));
+    const fs4 = [3, 4, 3, 2.5], add = (d) => fs4.map((x, i) => x + d[i]);
+    ok("!! reading 3 at its edges: within 0.5 mV at every r/v (exactly 0.5 counts) AS THE FLY'S; below by more than 0.5 at every r/v BELOW, above ABOVE; exactly -0.5 at one r/v with the rest below IN PART; mixed IN PART; refused unless the counts match",
+        P.readCarry138(add([0.5, -0.5, 0, 0.2]), fs4) === "AS THE FLY'S" && P.readCarry138(add([-0.6, -2, -0.51, -1]), fs4) === "BELOW THE FLY'S" && P.readCarry138(add([0.6, 2, 0.51, 1]), fs4) === "ABOVE THE FLY'S"
+        && P.readCarry138(add([-0.6, -2, -0.5, -1]), fs4) === "IN PART" && P.readCarry138(add([0.6, -0.6, 0, 0]), fs4) === "IN PART" && P.readCarry138(add([0.6, 0.2, 0.7, 0.8]), fs4) === "IN PART"
+        && /one share/.test(MSG93(() => P.readCarry138(fs4, [1, 2]))));
+    const F2 = TRY(() => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig2E.json"), "utf8"))) || { points: [] }, F4 = TRY(() => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "ache2019Fig4b.json"), "utf8"))) || {};
+    ok("!! THE FLY'S NUMBERS as taken off Figure 2E (committed before any of Part 138's model code): the article's sha256 (Part 57's file); PDF page 5; r/v 10, 20, 40, 80 ms; control 4.0404 ... 3.2517 mV, LPLC2 silenced 0.9022 ... 0.5117, each SEM above 0; e_read under 0.01 mV; the paper credited",
+        F2.pdfSha256 === "79952c907dc2223296bbaf3fda29a09af5379ae5d287116edc8ff2b73082b686" && F2.pdfSha256 === F4.pdfSha256 && F2.registered === "brain/FLY_RETINOTOPY_RF_WIP.md Part 138" && F2.page === 5
+        && J(F2.points.map((q) => q.rv)) === "[0.01,0.02,0.04,0.08]" && J(F2.points.map((q) => q.controlMv)) === J([4.0404, 4.8503, 3.9171, 3.2517]) && J(F2.points.map((q) => q.lplc2SilencedMv)) === J([0.9022, 0.9607, 0.7695, 0.5117])
+        && F2.points.every((q) => q.controlSemMv > 0 && q.lplc2SilencedSemMv > 0) && F2.eRead >= 0 && F2.eRead < 0.01 && /10\.1016\/j\.cub\.2019\.01\.079/.test(F2.citation) && /Figure 2E/.test(F2.citation) && /CC BY 4\.0/.test(F2.citation),
+        J(F2.points));
+    const bs = SRC93.slice(SRC93.indexOf("// PART 138 (registered first)"), SRC93.indexOf("// PART 122 (registered first)"));
+    const has38 = fs.existsSync(path.join(ENG, "brain", "lplc2PopulationGfLoomShare.json")), dry = RUN93("--gf", "--per-cell", "--loom-share"), rd = RUN93("--gf", "--per-cell", "--loom-share", "--read");
+    const rfs = [RUN93("--loom-share"), RUN93("--gf", "--loom-share"), RUN93("--per-cell", "--loom-share"), RUN93("--gf", "--per-cell", "--loom-share", "--side", "L"), RUN93("--gf", "--per-cell", "--loom-share", "--pvlp011"), RUN93("--gf", "--per-cell", "--loom-share", "--pop-on"), RUN93("--gf", "--per-cell", "--loom-share", "--grid")];
+    const both = RUN93("--gf", "--per-cell", "--loom-share", "--read", "--write");
+    ok("!! the command: the dry run names Part 102's right grid, r/v 10, 20, 40, 80 ms, brain/lplc2PopulationGfLoomShare.json and Part 138; without --gf or --per-cell, with --side L, --pvlp011, --pop-on or --grid refused; --read with --write refused",
+        bs.length > 0 && dry.status === 0 && /brain\/lplc2PopulationGfGridSigmoidRight\.json/.test(dry.stdout) && /r\/v 10, 20, 40, 80 ms/.test(dry.stdout) && /brain\/lplc2PopulationGfLoomShare\.json/.test(dry.stdout) && /Part 138 is registered/.test(dry.stdout)
+        && rfs.every((x) => x.status === 2 && /--loom-share goes with --gf --per-cell alone/.test(x.stderr)) && both.status === 2 && /--read and --write together/.test(both.stderr));
+    ok("!! the checks before anything (its block's own source): Part 102's grid at Ache's position IS Part 97's and Part 121's (sigmoid, s_v, scale, delay, every r/v); the figure IS Part 138's read of Part 57's article; at least 3 r/v in common; Part 121's gain IS the budget's on the r/v 40 ms trace",
+        /const pos = grid\.positions\.find\(\(q\) => q\.loom\.az === P\.ACHE55\.az && q\.loom\.el === P\.ACHE55\.el\);/.test(bs)
+        && /if \(!pos \|\| JSON\.stringify\(grid\.fit\) !== JSON\.stringify\(p97\.fit\) \|\| grid\.sv !== p97\.sv \|\| pos\.scale !== p97\.scale \|\| grid\.delay !== P\.DELAY59 \|\| p121\.scale !== pos\.scale \|\| p121\.delay !== P\.DELAY59 \|\| !G\.rvs\.every\(\(rv\) => pos\.population\.some\(\(p\) => p\.rv === rv\)\)\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /if \(fly\.pdfSha256 !== fig4b\.pdfSha256 \|\| fly\.registered !== "brain\/FLY_RETINOTOPY_RF_WIP\.md Part 138"\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /let common; try \{ common = P\.commonRvs138\(G\.rvs, fly\.points\.map\(\(q\) => q\.rv\)\); \} catch \(e\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && /const gain = P\.pvlpGain110\(pos\.population\.find\(\(p\) => p\.rv === 0\.04\)\.trace, pos\.scale\);\n\s*if \(gain\.b !== p121\.gain\.b \|\| gain\.a !== p121\.gain\.a\) \{[^\n]*process\.exit\(1\); \}/.test(bs)
+        && bs.indexOf("gain.b !== p121.gain.b") < bs.indexOf('if (cli.flags.has("--read"))'));
+    ok("!! the write (its block's own source): each r/v's committed trace through loomShares138 with Part 121's gain, von Reyn's LC4 sigmoid on the loom (Part 97's fit and s_v) and d1; every form's control peak time checked as Part 121's, the base's as Part 97's and Ache's as Part 121's before writing; refused if the file exists, before any computing",
+        /const compute = \(\) => G\.rvs\.map\(\(rv\) => \{ const p = pos\.population\.find\(\(q\) => q\.rv === rv\), stim = GF\.loomStimulus\(rv, \{ theta0: P\.POP\.theta0, theta1: P\.POP\.theta1 \}\);\n\s*return \{ rv, \.\.\.P\.loomShares138\(rv, p\.trace, pos\.scale, \{ b: gain\.b, a: gain\.a, lc4Of: P\.sigmoidLc4Of96\(stim, grid\.fit, grid\.sv\), delay: P\.DELAY59 \}\) \}; \}\);/.test(bs)
+        && /const asPart121 = \(rows\) => rows\.length === p121\.rows\.length && rows\.every\(\(r, i\) => p121\.rows\[i\]\.rv === r\.rv && r\.base\.peak\.t === p97\.rows\[i\]\.peak\.t && G\.forms\.every\(\(f\) => r\[f\]\.peak\.t === p121\.rows\[i\]\[f\]\) && r\.ache\.peak\.t === p121\.rows\[i\]\.achePeak\);/.test(bs)
+        && /const rows = compute\(\);\n\s*if \(!asPart121\(rows\)\) \{[^\n]*nothing written"\); process\.exit\(1\); \}/.test(bs)
+        && /if \(fs\.existsSync\(out\)\) \{ console\.error\(`\[takeLplc2Population\] REFUSED: \$\{rel\(out\)\} exists -- the round is run once`\); process\.exit\(2\); \}\n\s*const rows = compute\(\);/.test(bs)
+        && /flySha256: fly\.pdfSha256, rvs: G\.rvs, common, delay: P\.DELAY59, fit: grid\.fit, sv: grid\.sv, scale: pos\.scale, gain: p121\.gain, rows \}/.test(bs));
+    ok("!! the read (its block's own source): every peak recomputed and the gain, delay, figure, common r/v and Part 121's peak times checked before any reading; the fly's share control less LPLC2 silenced on the common r/v; reading 1 on DIV's and SUB's shares, reading 2 on their mean |error|, reading 3 on BASE's share; every form and Ache's reported",
+        /const same = run\.rows\.length === again\.length && run\.rows\.every\(\(r, i\) => r\.rv === again\[i\]\.rv && ALL\.every\(\(f\) => samePk\(r\[f\]\.peak, again\[i\]\[f\]\.peak\) && samePk\(r\[f\]\.silenced, again\[i\]\[f\]\.silenced\) && r\[f\]\.share === again\[i\]\[f\]\.share\)\);/.test(bs)
+        && /if \(!same \|\| run\.gain\.b !== p121\.gain\.b \|\| run\.gain\.a !== p121\.gain\.a \|\| run\.delay !== P\.DELAY59 \|\| run\.flySha256 !== fly\.pdfSha256 \|\| run\.common\.join\(\) !== common\.join\(\) \|\| !asPart121\(again\)\) \{[^\n]*no reading made"\); process\.exit\(1\); \}/.test(bs)
+        && /const rows = run\.rows\.filter\(\(r\) => common\.includes\(r\.rv\)\), fp = rows\.map\(\(r\) => fly\.points\.find\(\(q\) => Math\.abs\(q\.rv - r\.rv\) < 1e-12\)\)/.test(bs) && /flyShare = fp\.map\(\(q\) => q\.controlMv - q\.lplc2SilencedMv\);/.test(bs)
+        && /const r1 = P\.readPart138\(S\.div, S\.sub\), r3 = P\.readCarry138\(S\.base, flyShare\);/.test(bs) && /E = Object\.fromEntries\(ALL\.map\(\(f\) => \[f, P\.shareError138\(S\[f\], flyShare\)\]\)\)/.test(bs)
+        && /READING 1 \(do the forms part on looms\?\): \$\{r1\.word\}/.test(bs) && /READING 2 \(which is nearer the fly\?\): \$\{P\.readNearer138\(E\.div, E\.sub, r1\.word\)\}/.test(bs) && /READING 3 \(does the model's LPLC2 carry the fly's share\? BASE\): \$\{r3\}/.test(bs)
+        && /for \(const f of ALL\) \{ const dc = rows\.map\(\(r, i\) => r\[f\]\.peak\.v - flyCtl\[i\]\), ds = rows\.map\(\(r, i\) => r\[f\]\.silenced\.v - flySil\[i\]\);/.test(bs) && /ALL = \[\.\.\.G\.forms, "ache"\]/.test(bs)
+        && bs.indexOf("if (!same ||") < bs.indexOf("READING 1"));
+    ok(has38 ? "!! --loom-share --read prints every r/v's peaks and shares, the fly's, and readings 1, 2 and 3" : "!! --loom-share --read before the run is refused, naming the write",
+        has38 ? rd.status === 0 && /PART 138: Part 121's forms unchanged/.test(rd.stdout) && /READING 1 \(do the forms part on looms\?\): /.test(rd.stdout) && /READING 2 \(which is nearer the fly\?\): /.test(rd.stdout) && /READING 3 \(does the model's LPLC2 carry the fly's share\? BASE\): /.test(rd.stdout) && (rd.stdout.match(/ ms: THE FLY control /g) || []).length === 4
+            : rd.status === 2 && /does not exist -- run --gf --per-cell --loom-share --write and commit it first/.test(rd.stderr));
+}
+// v4948 -- smoothOn and popTerm110 became exports when line B (brain/lplc2PopulationB.mjs) was lifted beside this module and
+// imports them; definitionGates counted both as unmentioned until these rows. Each row exercises the export itself.
+// SABOTAGED v4948, each alone on a backup and restored: i + half -> i + half + 1 in smoothOn (16 red, this section's
+// "smoothOn averages ..." among them); k - dk -> k in popTerm110 (4 red, "popTerm110 scales ..." among them); the
+// trace-length throw made `if (false)` (4 red, "popTerm110 refuses ..." among them).
+{
+    const K = GF.CONSTANTS, half = Math.round(K.smoothSeconds / P.POP.step / 2);
+    const flat = P.smoothOn([2, 2, 2, 2, 2], K), spike = P.smoothOn([0, 0, 0, 3, 0, 0, 0], K);
+    ok("!! smoothOn averages a centred window of 2*half+1 frames (half = 1 at 2.5 ms and 1 ms frames), clipped at the ends: a flat trace stays flat and a spike of 3 spreads to 1 on its neighbours",
+        half === 1 && flat.every((v) => v === 2) && spike.join() === "0,0,1,1,1,0,0", spike.join());
+    const rv = 0.01, tl = P.loomTimeline(rv), tr = [...Array(tl.n).keys()].map((k) => k), d = 0.005, dk = Math.round(d / P.POP.step);
+    const { L } = P.popTerm110(rv, tr, 2, d);
+    ok("!! popTerm110 scales the population trace and delays it by round(delay / step) frames, holding frame 0 before the delay runs out",
+        L.length === tl.n && L[0] === 0 && L[dk - 1] === 0 && L[dk + 7] === 14 && L[tl.n - 1] === 2 * (tl.n - 1 - dk), `${L[dk + 7]} at frame ${dk + 7}`);
+    const msg = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
+    ok("!! popTerm110 refuses a trace whose length is not the r/v's timeline, and a negative delay",
+        /the trace has 3 frames/.test(msg(() => P.popTerm110(rv, [1, 2, 3], 1, 0))) && /the delay is seconds >= 0/.test(msg(() => P.popTerm110(rv, tr, 1, -0.001))));
 }
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);

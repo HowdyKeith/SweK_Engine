@@ -24,6 +24,7 @@ import { performance } from "node:perf_hooks";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyApart.mjs");
@@ -39,7 +40,11 @@ const V = await import("../../brain/flyEngineView.mjs");
 const G = await import("../../brain/flyGatherWgsl.mjs");
 const H = await import("./webgpuHarness.mjs");
 const B = await import("./flyGatherBench.mjs");
-const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
+// v4947 -- gateReport (the merge's ship verdict, step 4b, named every fly gate as arguing in numbers and emitting nothing): each section's wall
+// seconds and the check counts are written to gate-reports/ when SWEK_GATE_REPORT=1. The measurement tables themselves are read into
+// brain/FLY_ENGINE_VIEW_WIP.md, section by section, and stay terminal-only here.
+const REPORT = gateReport("tools/ship/flyApart-selfcheck.mjs"), secRows = []; let secName = "(setup)";
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); secRows.push([secName, Math.round(t - tLast) / 1000]); secName = s; tLast = t; };
 const say = (s) => console.log("  ----  " + s);
 const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const rejectsWith = async (f, re) => { try { await f(); return false; } catch (e) { return re.test(String((e && e.message) || e)); } };
@@ -253,5 +258,8 @@ sec("8. THE GATE'S OWN COST");
   ok("REGISTRATION names the register this command runs -- section " + R.section + " of " + R.note + ", committed at " + R.registeredAt + " -- the section exists, every one of its " + R.forecasts.length + " forecast ids appears in it, and the command's and the timing module's headers name the same section and commit",
      Object.isFrozen(R) && Object.isFrozen(R.forecasts) && head >= 0 && R.forecasts.length > 0 && R.forecasts.every((id) => new RegExp("\\*\\*" + id + "\\*\\*").test(body)) && /^[0-9a-f]{9}$/.test(R.registeredAt) && ["tools/ship/flyApart.mjs", "brain/flyApartTiming.mjs"].every((f) => fs.readFileSync(path.join(ENG, f), "utf8").split("\n")[0].includes(`section ${R.section} (committed at ${R.registeredAt}`))); }
 finished = true;
+secRows.push([secName, Math.round(performance.now() - tLast) / 1000]);
+REPORT.table("wall seconds per section", ["section", "seconds"], secRows).table("checks", ["checks", "count"], [["passed", n - fails], ["failed", fails]])
+    .note("SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md").write();
 console.log(`\n${n - fails}/${n} checks pass`);
 if (fails) { console.log(`${fails} FAILED`); exitCleanly(1); } else exitCleanly(0);

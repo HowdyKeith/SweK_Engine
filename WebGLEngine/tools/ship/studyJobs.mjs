@@ -59,6 +59,32 @@ export const STUDIES = Object.freeze([
         argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "94", "--cache", cache],
         produces: Object.freeze(["render/denoise-results-upscale-wide-r94.json"]),
     }),
+    // 2026-12-15: round 95 (section 211) -- its training, then its test at the commit that holds the training's two nets
+    Object.freeze({
+        id: "denoise-r95-train", mode: "fly", parts: 1,
+        what: "Round 95's training (section 211): U_TB (U_TH's shape on a family-weighted loss, with its shuffled C2) and U_TN (on a crop-normalised loss), on round 72's 200 + 20 sequences rendered once -- one CPU harvest",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-train", "--round", "95", "--cache", cache],
+        produces: Object.freeze(["render/upscale-net-r95b.json", "render/upscale-net-r95n.json"]),
+    }),
+    Object.freeze({
+        id: "denoise-r95-test", mode: "fly", parts: 1,
+        what: "Round 95's test (section 211): U_TB and U_TN against round 72's U_TH on 48 new scenes (R 107000-107023, C 108000-108023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r95b.json and -r95n.json",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "95", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-upscale-balanced-r95.json"]),
+    }),
+    // 2026-12-15: round 96 (section 213) -- its training, then its test at the commit that holds the training's two nets
+    Object.freeze({
+        id: "denoise-r96-train", mode: "fly", parts: 1,
+        what: "Round 96's training (section 213): D_10 (round 91's recipe again, on round 11's 192 + 8) and D_10X (the same on 384, with its shuffled C2), every count image rendered once -- one CPU harvest",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-count-train", "--round", "96", "--cache", cache],
+        produces: Object.freeze(["render/denoise-net-count10-r96a.json", "render/denoise-net-count10-r96x.json"]),
+    }),
+    Object.freeze({
+        id: "denoise-r96-test", mode: "fly", parts: 1,
+        what: "Round 96's test (section 213): the shipped denoiser, D_10 and D_10X through the same chain on 48 new scenes (R 109000-109023, C 110000-110023) -- one CPU harvest; submit it at the commit holding render/denoise-net-count10-r96a.json and -r96x.json",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-count-test", "--round", "96", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-count10x-r96.json"]),
+    }),
 ]);
 
 /** The entry named `id`, or null. */

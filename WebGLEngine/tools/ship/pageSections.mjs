@@ -338,7 +338,10 @@ export const SECTIONS = [
               // talks to the OpenAI-compatible server the app can run on a phone. Ten of fifteen.
               "privatelm.html",
               // gputaskman.html JOINS (2026-11-08, Keith: "let's add a install link/page to swek engine that installs gputaskman. can we have swek also start the model, run gputaskman, save snapshot, and give me the json to send to you?"): an install page for shanselman/gputaskman (MIT), a GPU monitor this engine did not write, and a one-button session that loads an Ollama model, takes GPU snapshots and hands back one JSON file. Eleven of fifteen.
-              "gputaskman.html"] },
+              "gputaskman.html",
+              // vpinball.html JOINS (Keith: "on the topic of github repo: vpinball / vpinball , can we add a link on Server.html to install it?"): an install page for vpinball/vpinball
+              // (GPL-3.0-or-later, moving from an older MAME-style licence), Visual Pinball X, which this engine did not write and does not talk to.
+              "vpinball.html"] },
 
     // *** v4321 -- "Voxel & Render" IS TWO DRAWERS WEARING ONE NAME, AND THE AMPERSAND WAS THE TELL. ***
     // Keith: "let's separate Voxel & Render into a Voxels button and a Renders button." A label with an "&" in
@@ -559,7 +562,10 @@ export const SECTIONS = [
     // belong under the subject without being a whole second panel each.
     { id: "gametheory", tab: "gametheory", label: "Game Theory", note: "appended -- pages with no chip of their own",
       pages: ["wadmap.html", "uvtt.html", "skyrim.html", "slotmachine.html", "pachinko.html", "pipboy-models.html",
-              "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html"] },
+              "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html",
+              // v4948 -- Keith filed both here when their week in Recent New Pages ran out: coin-pusher.html (the Jolt arcade coin pusher, beside pachinko.html)
+              // and sleigh.html (Santa's Sleigh, the bomber flown over a village; Flight Simulation, where bomber.html lives, is full at 15 of 15).
+              "coin-pusher.html", "sleigh.html"] },
     // v4590 -- bzflag.html, bzflag-info.html, bzflag-test.html and rocket-league.html are NOT filed here (or
     // anywhere), despite fitting this drawer by subject -- see UNPLACED. Each already has a hand-written
     // convenience anchor inside its OWN dedicated gpanel (the "bzflag"/"rocketleague" chips CHIP_GROUPS lifts
@@ -750,8 +756,12 @@ export const SECTIONS = [
       // v4938: coin-pusher.html, this line's Jolt coin pusher, linked on server.html in the ship that published it; first committed 2026-12-03.
       // v4943: sleigh.html, Santa's Sleigh (merged from claude/code-review-nr3a0i), linked on server.html in the ship that published it; first committed 2026-12-08.
       // v4943: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html left -- their week ran out (the lease), so they wait in UNPLACED for a drawer.
-      added: { "coin-pusher.html": "2026-12-03", "sleigh.html": "2026-12-08" },
-      pages: ["coin-pusher.html", "sleigh.html"] },
+      // v4948: coin-pusher.html and sleigh.html left -- coin-pusher's week ran out (added 2026-12-03) and sleigh's ends today (added 2026-12-08); Keith filed both under
+      // Game Theory. vpinball.html (first committed 2026-12-15) is listed here for its week as well as in its drawer (Opt-in: somebody else's work), as the rule above allows.
+      // v4949: pinball-brain.html, the pinball round's original table (merged from claude/tier-2-keys-patch-4lwhzk), linked on server.html in the ship that published it;
+      // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15" },
+      pages: ["vpinball.html", "pinball-brain.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

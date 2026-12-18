@@ -370,6 +370,12 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTurretReach.mjs",
         "tools/ship/subAvoidDirectionStudy.mjs",
         "tools/ship/subAvoidEdgeStudy.mjs",
+        // 2026-12-15 (v4947) -- ARRIVED through the publish merge of five chat branches: the bomber line's lineup-150 scales and re-attack aim study commands (code-review-nr3a0i) and series B's
+        // cheap avoid-edge study command (wizardly-einstein; brain/SUB_FIELD_NAV_WIP.md). Each is run as the command its registration names and is called by nothing but its own gate; recorded by name, a rise
+        // said as one, the disposition v4934-v4943 gave the same class.
+        "tools/ship/bomberLineup150Scales.mjs",
+        "tools/ship/bomberReattackAim.mjs",
+        "tools/ship/subAvoidEdgeCheapStudy.mjs",
         "tools/ship/subAvoidMissionStudy.mjs",
         "tools/ship/subAvoidRouteAudit.mjs",
         "tools/ship/subAvoidSteerStudy.mjs",
@@ -882,6 +888,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberReattackRecord.mjs",
         "tools/ship/subAvoidDirectionStudy.mjs",
         "tools/ship/subAvoidEdgeStudy.mjs",
+        // 2026-12-15 (v4947) -- ARRIVED through the publish merge of five chat branches: series B's cheap avoid-edge study command (wizardly-einstein), rescued by its note's prose as its siblings above.
+        "tools/ship/subAvoidEdgeCheapStudy.mjs",
         "tools/ship/subAvoidMissionStudy.mjs",
         "tools/ship/subAvoidSteerStudy.mjs",
         "tools/ship/subAvoidStuckStudy.mjs",

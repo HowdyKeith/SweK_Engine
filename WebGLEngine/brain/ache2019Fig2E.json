@@ -1,0 +1,68 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 138",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Figure 2E; CC BY 4.0",
+ "pdfSha256": "79952c907dc2223296bbaf3fda29a09af5379ae5d287116edc8ff2b73082b686",
+ "page": 5,
+ "series": {
+  "control": "LC11 x Kir (black), N=6: peak (non-transient) depolarization during looming, mean",
+  "lplc2Silenced": "LPLC2 x Kir (blue), N=5: the same"
+ },
+ "frame": {
+  "yTicksPt": [
+   228.02,
+   243.982,
+   259.943,
+   275.905,
+   291.866,
+   307.828,
+   323.79
+  ],
+  "mvPerPt": -0.06265,
+  "mvAtZeroPt": 20.2855,
+  "yFitResidualMv": 2.9e-05,
+  "xTicksPt": [
+   296.213,
+   329.468,
+   348.921,
+   362.723,
+   373.43,
+   382.177,
+   389.572,
+   395.979
+  ],
+  "xLogResidualPt": 0.0006
+ },
+ "eRead": 3.1e-05,
+ "barCentreOffMv": 3.1e-05,
+ "points": [
+  {
+   "rv": 0.01,
+   "controlMv": 4.0404,
+   "lplc2SilencedMv": 0.9022,
+   "controlSemMv": 0.8215,
+   "lplc2SilencedSemMv": 0.2221
+  },
+  {
+   "rv": 0.02,
+   "controlMv": 4.8503,
+   "lplc2SilencedMv": 0.9607,
+   "controlSemMv": 0.6551,
+   "lplc2SilencedSemMv": 0.2804
+  },
+  {
+   "rv": 0.04,
+   "controlMv": 3.9171,
+   "lplc2SilencedMv": 0.7695,
+   "controlSemMv": 0.6054,
+   "lplc2SilencedSemMv": 0.1115
+  },
+  {
+   "rv": 0.08,
+   "controlMv": 3.2517,
+   "lplc2SilencedMv": 0.5117,
+   "controlSemMv": 0.4265,
+   "lplc2SilencedSemMv": 0.0897
+  }
+ ]
+}

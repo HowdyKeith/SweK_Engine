@@ -1,0 +1,163 @@
+{
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "sides": [
+  21,
+  41,
+  81
+ ],
+ "reps": 20,
+ "warmup": 3,
+ "gradient": [
+  {
+   "case": "HANG perturbed",
+   "n": 441,
+   "contacts": 0,
+   "pinned": 2,
+   "rel": 2.540302453667127e-7,
+   "largest": 0.11042608775442253
+  },
+  {
+   "case": "TWIST perturbed",
+   "n": 441,
+   "contacts": 0,
+   "pinned": 42,
+   "rel": 2.5402634842145505e-7,
+   "largest": 0.11042778176932165
+  },
+  {
+   "case": "DRAPE step 20",
+   "n": 441,
+   "contacts": 17,
+   "pinned": 0,
+   "rel": 0.0000022280929895109457,
+   "largest": 0.011131298378380805
+  }
+ ],
+ "steps": [
+  {
+   "scene": "HANG",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    1.8407631567157962e-9,
+    3.4451682131035263e-9,
+    6.455473627875463e-9
+   ],
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "scene": "DRAPE",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    3.8289644233024944e-9,
+    7.067750162903508e-9,
+    9.334254397197483e-9
+   ],
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "scene": "TWIST",
+   "steps": 3,
+   "iterations": 20,
+   "maxDiff": [
+    1.1828449578301904e-8,
+    2.11138002162621e-8,
+    3.3593708281462725e-8
+   ],
+   "finite": true,
+   "pinsExact": true
+  }
+ ],
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "iterations": 10,
+   "reps": 20,
+   "residentMs": 20.48109999999724,
+   "perCallMs": 29.263899999998102,
+   "jsMs": 1163.1700000000055,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 21,
+   "n": 441,
+   "iterations": 20,
+   "reps": 20,
+   "residentMs": 40.25920000000042,
+   "perCallMs": 66.29000000000087,
+   "jsMs": 2255.356899999999,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "iterations": 10,
+   "reps": 20,
+   "residentMs": 59.24920000002021,
+   "perCallMs": 83.2265999999945,
+   "jsMs": 4355.239600000001,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "iterations": 20,
+   "reps": 20,
+   "residentMs": 121.01980000000913,
+   "perCallMs": 152.5617000000202,
+   "jsMs": 8717.160199999984,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "iterations": 10,
+   "reps": 20,
+   "residentMs": 222.47479999996722,
+   "perCallMs": 292.93519999994896,
+   "jsMs": 16393.022600000026,
+   "finite": true,
+   "pinsExact": true
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "iterations": 20,
+   "reps": 20,
+   "residentMs": 525.3103000000119,
+   "perCallMs": 564.1202000000048,
+   "jsMs": 33296.73989999993,
+   "finite": true,
+   "pinsExact": true
+  }
+ ],
+ "report": [
+  "ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180",
+  "GRADIENT HANG perturbed (441 vertices, 0 in contact, 2 pinned): largest difference 2.54e-7 of the largest component (1.10e-1)",
+  "GRADIENT TWIST perturbed (441 vertices, 0 in contact, 42 pinned): largest difference 2.54e-7 of the largest component (1.10e-1)",
+  "GRADIENT DRAPE step 20 (441 vertices, 17 in contact, 0 pinned): largest difference 2.23e-6 of the largest component (1.11e-2)",
+  "STEP HANG, 20 iterations: largest |x - x_float64| per step 1.84e-9, 3.45e-9, 6.46e-9 m",
+  "STEP DRAPE, 20 iterations: largest |x - x_float64| per step 3.83e-9, 7.07e-9, 9.33e-9 m",
+  "STEP TWIST, 20 iterations: largest |x - x_float64| per step 1.18e-8, 2.11e-8, 3.36e-8 m",
+  "TIMING 21x21 (441 vertices), 10 iterations, 20 steps after 3: resident 20.48 ms, per-iteration 29.26 ms, JavaScript 1163.2 ms per step",
+  "TIMING 21x21 (441 vertices), 20 iterations, 20 steps after 3: resident 40.26 ms, per-iteration 66.29 ms, JavaScript 2255.4 ms per step",
+  "TIMING 41x41 (1681 vertices), 10 iterations, 20 steps after 3: resident 59.25 ms, per-iteration 83.23 ms, JavaScript 4355.2 ms per step",
+  "TIMING 41x41 (1681 vertices), 20 iterations, 20 steps after 3: resident 121.02 ms, per-iteration 152.56 ms, JavaScript 8717.2 ms per step",
+  "TIMING 81x81 (6561 vertices), 10 iterations, 20 steps after 3: resident 222.47 ms, per-iteration 292.94 ms, JavaScript 16393.0 ms per step",
+  "TIMING 81x81 (6561 vertices), 20 iterations, 20 steps after 3: resident 525.31 ms, per-iteration 564.12 ms, JavaScript 33296.7 ms per step",
+  "PASS  CHECK 1 THE WGSL GRADIENT IS WITHIN 0.00001 OF THE LARGEST COMPONENT ON EVERY FIXTURE, AMONG THEM A CONTACT STATE AND A PINNED SHEET",
+  "PASS  CHECK 2 3 STEPS ON EACH OF HANG, DRAPE, TWIST STAY WITHIN 0.000001 M OF THE FLOAT64 STEP",
+  "PASS  CHECK 3 POSITIONS STAY FINITE AND PINS EXACTLY ON TARGET IN EVERY STEP GRADED AND TIMED",
+  "PASS  CHECK 4 THE TIMING RAN ON A HARDWARE ADAPTER (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)",
+  "VERDICT NOT FASTER AT 21 X 21, 20 ITERATIONS: THE RESIDENT STEP TAKES 0.61X THE PER-ITERATION PATH'S TIME (40.26 AGAINST 66.29 MS); RESIDENT / PER-ITERATION / JAVASCRIPT PER STEP: 21X21@10 20.48 / 29.26 / 1163.2 MS; 21X21@20 40.26 / 66.29 / 2255.4 MS; 41X41@10 59.25 / 83.23 / 4355.2 MS; 41X41@20 121.02 / 152.56 / 8717.2 MS; 81X81@10 222.47 / 292.94 / 16393.0 MS; 81X81@20 525.31 / 564.12 / 33296.7 MS"
+ ]
+}

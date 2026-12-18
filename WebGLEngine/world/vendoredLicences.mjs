@@ -81,6 +81,11 @@ export const VENDORED = Object.freeze([
       upstream: "https://datadryad.org/dataset/doi:10.5061/dryad.jh9w0vtkq (Santon, Troscianko, Heatubun, How 2025, Sci Adv 11:eadr3686, doi:10.1126/sciadv.adr3686)",
       pin: "Treadmill_data.csv as deposited (version of 27 Feb 2025), downloaded by Keith 2026-11-26; sha256 80da04ea975c3020fabdcdde8a7047342dde260be413e6db1983a91f9772aeab",
       note: "*** DATA, NOT CODE, AND THE GRANT IS DRYAD'S STATED CC0 POLICY, RECORDED IN PROVENANCE.md, NOT RE-READ FROM THE RECORD. *** One CSV of crab responses, unchanged. CC0 asks nothing; the citation is carried anyway." },
+    // v4947 -- Drerup, Herbert-Read and How 2025's crab after-effect data (stealth line, rounds 103-104). DATA, NOT CODE; the grant is CC0 as NAMED in PROVENANCE.md beside the Dryad DOI, not re-read from the record's page.
+    { path: "vendor/drerup2025", kind: KIND.THIRD_PARTY, spdx: "CC0-1.0", grant: GRANT.NAMED_OTHER, file: "PROVENANCE.md",
+      upstream: "https://datadryad.org/dataset/doi:10.5061/dryad.280gb5n17 (Drerup, Herbert-Read, How 2025, Ecology and Evolution 15(5):e71426, doi:10.1002/ece3.71426)",
+      pin: "Data_Experiment1.csv and Data_Experiment2.csv as deposited (version of 2025-05-05), from a zip Keith downloaded 2026-12-13; sha256 bd492722bbbc4579a67c0f6bf619d6fb8045f8e5d3440ad07526f442d30e50be and 7adb85faf8cadebe3b1e6cf3a8e2f05556859e37a4872067e688787df68b7578",
+      note: "*** DATA, NOT CODE, AND THE GRANT IS CC0 AS A NAME IN PROVENANCE.md, BESIDE THE DRYAD DOI, NOT RE-READ FROM THE RECORD. *** Two CSVs of crab responses and the dataset's README, unchanged. CC0 asks nothing; the citation is carried anyway." },
     { path: "vendor/grass",     kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },
     // v4498 -- the core of guillermolg00/morphicons (three files, no DOM, no dependencies), vendored when physics/mesh/strokeMorph.mjs's
     // written refusal expired: font glyphs are closed multi-subpath outlines, which is the half that file said not to re-derive.

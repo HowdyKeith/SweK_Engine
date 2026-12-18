@@ -42,11 +42,23 @@
 // OTHER answer never asserted. Fixed by adding a discriminating arm to each, not by adding a stronger assertion
 // to the same one.
 
+// ---- SECTION 10, THE SECOND CONTROL (2026-12-10) -- 8 sabotages, each run and restored, each red by name ------------
+// S1 centrifugeBind's recovered = lo (the tie never breaks upward): the odd row and the sweep's no-plant row red.
+// S2 40 halvings instead of 80 (the bracket never closes to adjacent floats): even, odd, residue and find rows red.
+// S3 significandEven pinned true: the parity, populated-classes, even and all three sweep rows red.
+// S4 the gain with omega once rather than squared: the bound, populated-classes and sweep rows red.
+// S5 the gate's device read deaf to rhoF: odd, residue and both point-for-point rows red.
+// S6 the plant replaced by an eighth odd value: the find row red, alone.
+// S7 zeroRangeSweep ignoring `knobs`: four rows in sections 7-8 and all four sweep rows in section 10 red.
+// S8 neutralZeroPredicted without its range (silent nowhere): the bound and residue rows red.
+// None went 0 red.
 import {
     CONTROL, CONTROL_CLAIM, dyadicSquare, isPowerOfTwo, unitCircleExact, guaranteedZero,
     effectiveSigma, cameraRotationIsNoOp, rollAt, deviceRoll, controlGrid, dyadicSigmas,
     angleLadder, splitAngles, coercionCensus, COERCION_CENSUS_V4477,
+    SECOND_CONTROL, SECOND_CONTROL_CLAIM, significandEven, oneUlpResolves, neutralZeroPredicted,
 } from "./zeroControl.mjs";
+import { centrifugeDevice } from "./centrifugeBind.mjs";
 import { ISO_ROLL_ANGLES } from "./splatBind.mjs";
 import { zeroRangeSweep } from "./zeroRangeSweep.mjs";
 import { EXACT_OK } from "./exactZeroRegister.mjs";
@@ -306,15 +318,93 @@ const grid = controlGrid({ sigmas: [...DY, ...OTHER], angles: ANG });
     // say so. deviceModeTable() lists 490 device/modes today, 485 at 978d26e3 before the rtx merge
     // (capsuledepenetrate's floor, wall, corner, ramp and empty are the 5). The claim does not depend on the
     // count, so it is dropped from the name rather than replaced by one this row does not re-derive.
-    ok("one control, one device, one knob -- the sweep's power over every other device/mode is still unproven",
-        CONTROL.device === "splat" && CONTROL.knob === "sigma",
-        "arm 7 certifies that zeroRangeSweep detects an exact zero in splat.integral when one is present and " +
-        "declines when it is not. It does NOT establish that the sweep would find a zero in kerr, wolff or " +
-        "percolation -- a second control elsewhere is a round of its own");
+    // 2026-12-10 -- this row said "one control, one device, one knob" and ended on the sentence the deferral census
+    // read as owed. Section 10 plants the second control, so the row now holds what is still true after it.
+    ok("two controls, two devices, one knob each -- the sweep's power over every OTHER device/mode is still unproven",
+        CONTROL.device === "splat" && CONTROL.knob === "sigma" && SECOND_CONTROL.device === "centrifuge" && SECOND_CONTROL.knob === "rhoF",
+        "arm 7 certifies detection in splat.integral and section 10 in centrifuge.neutral, each in both directions. " +
+        "Neither establishes that the sweep would find a zero in kerr, wolff or percolation");
     console.log("  NOTE   the " + COERCION_CENSUS_V4477.coerced + " mislabelled points are FIXED IN THE RECORDING and not in the ranges: knobRange");
     console.log("         still generates values past every clamp, so the sweep still spends about a third of its");
     console.log("         builds re-measuring configurations it has already visited. Making the range clamp-aware");
     console.log("         would change what the sweep covers, which is a different question from what it reports.");
+}
+
+// ---- 10. THE SECOND CONTROL: centrifuge.neutral, A ZERO DERIVED FROM A BISECTION'S LAST TIE (2026-12-10) -------------
+// The derivation is in zeroControl.mjs above SECOND_CONTROL. Read the arms in the same order as 1-7: the claim, the
+// predicate, the device against the predicate in BOTH directions, the residue, then the sweep.
+{
+    const DEF = centrifugeDevice.defaults({ mode: SECOND_CONTROL.mode }).config;
+    const devErr = (rhoF) => centrifugeDevice.build({ mode: SECOND_CONTROL.mode, config: { ...DEF, rhoF } })[SECOND_CONTROL.field];
+    const next = (x) => { const b = new Float64Array([x]), u = new BigUint64Array(b.buffer); u[0] += 1n; return b[0]; };
+    const prev = (x) => { const b = new Float64Array([x]), u = new BigUint64Array(b.buffer); u[0] -= 1n; return b[0]; };
+
+    ok("!! the second claim is frozen, names a register field, and is NOT a splat field",
+        Object.isFrozen(SECOND_CONTROL_CLAIM) && Object.isFrozen(SECOND_CONTROL) &&
+        SECOND_CONTROL_CLAIM.field === `${SECOND_CONTROL.device}.${SECOND_CONTROL.mode}.${SECOND_CONTROL.field}` &&
+        !!EXACT_OK[SECOND_CONTROL_CLAIM.field] && SECOND_CONTROL.device !== CONTROL.device,
+        SECOND_CONTROL_CLAIM.field + " -- the register already carried it as a bisection that 'converges on 1 exactly'; " +
+        "this section says WHICH rhoF converge exactly and why");
+
+    // The predicate on its own, at the two places it can go wrong: the parity bit and the resolution bound.
+    ok("!! the parity bit is the significand's last bit, not a property of the decimal",
+        significandEven(1) && !significandEven(next(1)) && significandEven(3) && !significandEven(1.3) &&
+        significandEven(0.5) && !significandEven(prev(2)),
+        "1, 3 and 0.5 even; nextUp(1), 1.3 and prevDown(2) odd. A parity read off the printed digits would call 1.3 " +
+        "'odd-looking' for the wrong reason and nextUp(1) 'one' for no reason at all");
+    ok("!! the resolution bound falls where the arithmetic puts it at the defaults: 0.5 resolves, the float below it does not",
+        oneUlpResolves(0.5, DEF) && !oneUlpResolves(prev(0.5), DEF) && oneUlpResolves(1e6, DEF) &&
+        neutralZeroPredicted(prev(0.5), DEF) === null && neutralZeroPredicted(0.5, DEF) === true,
+        "gain 2a^2/(9 eta) omega^2 r0 = " + ((2 * DEF.a * DEF.a / (9 * DEF.eta)) * DEF.omega * DEF.omega * DEF.r0).toPrecision(4) +
+        "; ulp(r0) = 2^-59, ulp just below 0.5 = 2^-54 and at 0.5 = 2^-53. Read off the CONFIG, not the device's output");
+
+    // THE DEVICE AGAINST THE PREDICATE, BOTH DIRECTIONS. A deterministic ladder: no seed, no Math.random.
+    const ladder = []; for (let k = 0; k < 240; k++) ladder.push(0.5 + k * 0.0831);
+    ladder.push(1, 3, 1.3, 0.7777, next(1), prev(2), 2 ** 20 + 1, 1e6 + 0.5);
+    const even = ladder.filter((x) => neutralZeroPredicted(x, DEF) === true), odd = ladder.filter((x) => neutralZeroPredicted(x, DEF) === false);
+    const evenMiss = even.filter((x) => devErr(x) !== 0);
+    const ulpRel = (x) => (next(x) - x) / x;
+    const oddMiss = odd.filter((x) => { const e = devErr(x); return e === 0 || e !== Math.abs(next(x) - x) / x; });
+    // A POSITIVE CONTROL FOR THE POSITIVE CONTROL: both halves of the ladder must be populated, or "no miss" grades nothing.
+    ok("!! the ladder populates BOTH predicted classes, so neither 'no miss' below can be vacuous",
+        even.length >= 60 && odd.length >= 60 && even.length + odd.length === ladder.length,
+        even.length + " predicted exactly zero, " + odd.length + " predicted exactly ulp/rhoF, " + ladder.length + " in all");
+    ok("!! every even-significand rhoF in range reads EXACTLY zero on the shipped device",
+        evenMiss.length === 0, evenMiss.length ? "missed at " + evenMiss.slice(0, 5).join(", ") : even.length + " of " + even.length);
+    ok("!! and every odd one reads EXACTLY ulp(rhoF)/rhoF -- never zero, and not merely 'small'",
+        oddMiss.length === 0,
+        oddMiss.length ? "missed at " + oddMiss.slice(0, 5).map((x) => x + " read " + devErr(x)).join(", ")
+            : odd.length + " of " + odd.length + "; e.g. 1.3 reads " + devErr(1.3) + " = " + ulpRel(1.3) +
+              ". The bisection lands on the upper neighbour, which is the half of the derivation splat's control cannot assert");
+
+    // THE RESIDUE: outside the range the predicate is silent, and the device shows why it must be.
+    ok("below the bound the predicate says nothing, and the device shows it would have been wrong to",
+        neutralZeroPredicted(0.1, DEF) === null && significandEven(0.1) && devErr(0.1) !== 0 &&
+        neutralZeroPredicted(0.4, DEF) === null && devErr(0.4) === 0,
+        "0.1 has an even significand and reads " + devErr(0.1) + " (the excess no longer resolves, so lo overshoots rhoF); " +
+        "0.4 reads 0 anyway. The bound is where the DERIVATION stops, not where the zeros stop: 'even means zero' " +
+        "carried below it is wrong at 0.1, and 0.4 shows zeros the derivation does not cover");
+
+    // THE INSTRUMENT ARM, as in section 7: zeroRangeSweep over rhoF alone, with a plant and without.
+    const key = `${SECOND_CONTROL.device}.${SECOND_CONTROL.mode}.${SECOND_CONTROL.knob}`;
+    const oddSix = odd.slice(0, 6), evenOne = even[0];
+    const withZero = [...oddSix, evenOne], without = [...oddSix, odd[6]];
+    const run = (values) => zeroRangeSweep({ modes: { centrifuge: [SECOND_CONTROL.mode] }, knobs: [SECOND_CONTROL.knob], ranges: { [key]: values } });
+    const pos = await run(withZero), neg = await run(without);
+    const rowOf = (z) => z.rows.find((r) => r.device === SECOND_CONTROL.device && r.mode === SECOND_CONTROL.mode && r.field === SECOND_CONTROL.field);
+    ok("!! the sweep FINDS the planted zero in a device that is not splat",
+        !!rowOf(pos) && pos.builds === withZero.length,
+        "rhoF " + withZero.map((x) => x.toPrecision(6)).join(", ") + " -> " + pos.rows.length + " zero field(s) over " + pos.checked + " checked");
+    ok("!! and reports nothing on the same six with an odd seventh",
+        !rowOf(neg) && neg.builds === without.length && neg.checked > 0,
+        neg.rows.length + " zero fields over " + neg.checked + " checked; the difference between the runs is the plant");
+    for (const [label, values, z] of [["planted", withZero, pos], ["control", without, neg]]) {
+        const truth = values.filter((v) => devErr(v) === 0);
+        const row = rowOf(z), reported = row ? row.at.map((a) => Number(a.split("=").pop())) : [];
+        ok("the second control's " + label + " run reports the device's own zeros, point for point",
+            truth.length === reported.length && truth.every((t) => reported.includes(t)) && (row ? row.at.every((a) => !a.includes("->")) : true),
+            "device zero at [" + truth.join(", ") + "], sweep reported [" + reported.join(", ") + "]; rhoF is not clamped, so no point is coerced");
+    }
 }
 
 console.log();

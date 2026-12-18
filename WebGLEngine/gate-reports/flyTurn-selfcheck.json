@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyTurn-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.044
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. THE TURNING FLIGHT AND THE CHOOSER (pure)",
+     0.002
+    ],
+    [
+     "3. THE TWO WAYS, THE CAPTURE, THE HAZARD AND THE TWIN, on scripted pieces",
+     0.002
+    ],
+    [
+     "4. THE LOOP AND THE MEASUREMENT, against a fake handle (its clock moves 1 ms per reading)",
+     0.002
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.003
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and as a child process",
+     6.686
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256, a 90-degree turn in 6 frames, (V2) and the turn frame, one frame in flight; the engine's own device), printed",
+     19.728
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     67
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

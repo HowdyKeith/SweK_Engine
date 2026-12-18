@@ -51,6 +51,10 @@ import { faceTexelDir } from "../render/cubeBake.js";
 import { runInEngineOrigin, webgpuSkipReason } from "../tools/ship/webgpuHarness.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gateReport } from "../tools/ship/gateReport.mjs";
+// v4947 -- gateReport (the merge's ship verdict, step 4b, named this gate as arguing in numbers and emitting nothing): the error statistics of the
+// engine's capture against the ray-cast key, per backend and pose, and between the backends, are written to gate-reports/ when SWEK_GATE_REPORT=1.
+const REPORT = gateReport("brain/flyEngineView-selfcheck.mjs");
 
 const T_START = performance.now();
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -293,6 +297,9 @@ if (cap) {
     }
     const bb = V.errorStats(eng.webgpu.main0, eng.webgl2.main0), bb1 = V.errorStats(eng.webgpu.main1, eng.webgl2.main1);
     say(`webgpu against webgl2, P0: ${line(bb)}`); say(`webgpu against webgl2, P1: ${line(bb1)}`);
+    REPORT.table("error against the ray-cast key, percent of full scale", ["capture", "median", "p95", "max", "mean"],
+        [...BACKENDS.flatMap((k) => [["P0 size 256", st[k].p0], ["P1 size 256", st[k].p1], ["P0 size 128", st[k].n128]].map(([w, x]) => [`${k} ${w}`, x.median, x.p95, x.max, x.mean])),
+         ["webgpu against webgl2, P0", bb.median, bb.p95, bb.max, bb.mean], ["webgpu against webgl2, P1", bb1.median, bb1.p95, bb1.max, bb1.mean]]);
     ok("E6: cell by cell the two backends differ by a median under 0.1 percent of full scale (both poses)", bb.median < 0.1 && bb1.median < 0.1, `${f3(bb.median)} ${f3(bb1.median)}`);
     forecast("E6", bb.max < 1.5 && bb1.max < 1.5, `the maximum cell difference between the backends, P0 ${f3(bb.max)} and P1 ${f3(bb1.max)} (bound 1.5; the first read 4.474 and 4.330, and my note before the gate said the bound might be too tight)`);
     ok("E6 (added after the read) the largest cell difference between the backends is under 5 percent of full scale in both poses (the first read: 4.474, 4.330)", bb.max < 5 && bb1.max < 5, `${f3(bb.max)} ${f3(bb1.max)}`);
@@ -322,5 +329,6 @@ ok("cubeLuma: six faces of size x size luminances, each texel 0.2126 r + 0.7152 
 ok("lumaAlong: a ray that meets nothing reads the sky's own luminance, and one straight down onto the ground reads something else", holds(() => { const s = V.makeScene({ balls: [] }), sky = V.FIELD.sky, want = 0.2126 * sky[0] / 255 + 0.7152 * sky[1] / 255 + 0.0722 * sky[2] / 255;
     return Math.abs(V.lumaAlong(V.makeScene({ ground: false, balls: [] }), [0, 5, 0], [0, 1, 0]) - want) < 1e-12 && Math.abs(V.lumaAlong(s, [0, 5, 0], [0, -1, 0]) - want) > 1e-3; }));
 
+REPORT.table("checks", ["checks", "count"], [["passed", n - fails], ["failed", fails]]).note("SwiftShader in this harness unless the run says otherwise").write();
 console.log(`\nflyEngineView-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);
 process.exit(fails ? 1 : 0);

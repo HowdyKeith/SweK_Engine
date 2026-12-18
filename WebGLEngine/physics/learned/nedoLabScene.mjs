@@ -25,6 +25,9 @@ import * as X96 from "../../tools/ship/headToHead96.mjs";
 import { foldScene, selfContactOf } from "../../tools/ship/headToHead107.mjs";
 import { meshGraph } from "./nedoNet.mjs";
 import { createState, step, stepAsync } from "./nedoSolver.mjs";
+import { makeBestForward } from "./nedoNetSimd.mjs";   // H129: SIMD where available, else nedoNetFast (bit-identical)
+// H128 (Keith's call, 2026-12-15): the lab's NeDO is fed the exact gradient on both paths; with no contact it is NeDO's own.
+export const LAB_GRADIENT = "exact";
 
 export const LAB_SCENES = Object.freeze(["HANG", "DRAPE", "TWIST"]);   // H98's three, which run either solver (H98's gate reads this)
 export const NEDO_ONLY = Object.freeze(["FOLD"]);   // XPBD has no floor and no self-contact
@@ -74,11 +77,14 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         if (network) {
             c.path = "webgpu";
             c.datOnGpu = !!(dat && c.selfContact);
-            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network, ...sco, ...(c.datOnGpu ? { dat } : {}) }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
+            return stepAsync(c.nedo, model, ctx, { iterations: c.iterations, graph, network, gradient: LAB_GRADIENT, ...sco, ...(c.datOnGpu ? { dat } : {}) }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
         }
         if (!weights) throw new Error("nedoLabScene: NeDO needs the weights or a network");
         c.path = "cpu"; c.datOnGpu = false;
-        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, ...sco });
+        // H129: the SIMD network where available (else nedoNetFast), bit-identical to nedoNet.forward; rebuilt when the page hands in other weights
+        if (!c.fast || c.fast.weights !== weights) c.fast = { weights, run: makeBestForward(weights, model.n, graph) };
+        const fast = c.fast.run;
+        step(c.nedo, model, ctx, { iterations: c.iterations, weights, graph, gradient: LAB_GRADIENT, forward: (i, p) => fast(i, p), ...sco });
         after(c.nedo.positions, c.nedo.velocity);
         return null;
     };

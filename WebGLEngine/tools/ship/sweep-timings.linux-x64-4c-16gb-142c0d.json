@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-09T10:44:24.683Z",
+ "captured": "2026-12-16T17:33:47.288Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -262,7 +262,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": 4995,
   "tools/ship/bomberReattackApproach-selfcheck.mjs": 4386,
   "tools/ship/bomberReattackHeading-selfcheck.mjs": 6580,
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": 6205,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4184,
   "tools/ship/serverZoom-selfcheck.mjs": 6711,
   "tools/ship/headToHead89-selfcheck.mjs": 1631,
   "tools/ship/headToHead90-selfcheck.mjs": 2001,
@@ -306,7 +306,77 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 2479,
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 6532,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 4135,
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3993
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 3993,
+  "tools/ship/bomberReattackAim-selfcheck.mjs": 3090,
+  "tools/ship/peerJobs-selfcheck.mjs": 66870,
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": 4112,
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": 4651,
+  "brain/flyEngineView-selfcheck.mjs": 23456,
+  "brain/flyEyeToFrame-selfcheck.mjs": 557,
+  "brain/flyEyeView-selfcheck.mjs": 4150,
+  "brain/flyGatherWgsl-selfcheck.mjs": 16273,
+  "brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs": 19882,
+  "brain/subStandingNav-selfcheck.mjs": 82153,
+  "gfx/hearSooner-selfcheck.mjs": 57,
+  "tools/ship/flyApart-selfcheck.mjs": 38032,
+  "tools/ship/flyAtlas-selfcheck.mjs": 56900,
+  "tools/ship/flyCadence-selfcheck.mjs": 433449,
+  "tools/ship/flyCaptureCost-selfcheck.mjs": 7484,
+  "tools/ship/flyCard-selfcheck.mjs": 574339,
+  "tools/ship/flyDelivery-selfcheck.mjs": 13017,
+  "tools/ship/flyDepth-selfcheck.mjs": 656118,
+  "tools/ship/flyEngineGpu-selfcheck.mjs": 43250,
+  "tools/ship/flyEngineRender-selfcheck.mjs": 8160,
+  "tools/ship/flyEyeFrame-selfcheck.mjs": 475338,
+  "tools/ship/flyEyeLattice-selfcheck.mjs": 103326,
+  "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs": 101983,
+  "tools/ship/flyEyeOptics-selfcheck.mjs": 288811,
+  "tools/ship/flyGap-selfcheck.mjs": 105166,
+  "tools/ship/flyGatherBench-selfcheck.mjs": 19681,
+  "tools/ship/flyGatherFrame-selfcheck.mjs": 23527,
+  "tools/ship/flyGatherTwoPass-selfcheck.mjs": 37191,
+  "tools/ship/flyHear-selfcheck.mjs": 77986,
+  "tools/ship/flyHearEngine-selfcheck.mjs": 43762,
+  "tools/ship/flyHearLoop-selfcheck.mjs": 735848,
+  "tools/ship/flyLod-selfcheck.mjs": 99016,
+  "tools/ship/flyMany-selfcheck.mjs": 119981,
+  "tools/ship/flyMotionFrame-selfcheck.mjs": 35175,
+  "tools/ship/flyOneSubmit-selfcheck.mjs": 28065,
+  "tools/ship/flyPair-selfcheck.mjs": 500557,
+  "tools/ship/flyPipeline-selfcheck.mjs": 18632,
+  "tools/ship/flyRing-selfcheck.mjs": 26435,
+  "tools/ship/flySched-selfcheck.mjs": 447259,
+  "tools/ship/flySpread-selfcheck.mjs": 377214,
+  "tools/ship/flySubmit-selfcheck.mjs": 28879,
+  "tools/ship/flySweep-selfcheck.mjs": 394909,
+  "tools/ship/flyTail-selfcheck.mjs": 97452,
+  "tools/ship/flyTrace-selfcheck.mjs": 380508,
+  "tools/ship/flyTurn-selfcheck.mjs": 26566,
+  "tools/ship/flyWholeFrame-selfcheck.mjs": 28175,
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 1899,
+  "tools/ship/headToHead115-selfcheck.mjs": 101316,
+  "tools/ship/headToHead117-selfcheck.mjs": 1049,
+  "tools/roundhouse/zeroControl-selfcheck.mjs": 331,
+  "brain/lplc2PopulationB-selfcheck.mjs": 4370,
+  "ui/vpinballInstall-selfcheck.mjs": 180,
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": 3572,
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": 3221,
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": 3371,
+  "tools/ship/headToHead125-selfcheck.mjs": 8544,
+  "tools/ship/headToHead126-selfcheck.mjs": 1374,
+  "tools/ship/headToHead127-selfcheck.mjs": 56,
+  "tools/ship/headToHead128-selfcheck.mjs": 1878,
+  "tools/ship/headToHead129-selfcheck.mjs": 2018,
+  "tools/ship/headToHead130-selfcheck.mjs": 2267,
+  "tools/ship/headToHead131-selfcheck.mjs": 869,
+  "tools/ship/headToHead132-selfcheck.mjs": 60,
+  "tools/ship/pinball-selfcheck.mjs": 1766,
+  "tools/ship/pinball2-selfcheck.mjs": 7040,
+  "tools/ship/pinball3-selfcheck.mjs": 12504,
+  "tools/ship/pinball4-selfcheck.mjs": 72916,
+  "tools/ship/pinball5-selfcheck.mjs": 58870,
+  "tools/ship/cliArgs-selfcheck.mjs": 4090,
+  "tools/ship/registerResidue-selfcheck.mjs": 1794
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -568,7 +638,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-13T14:15:31.281Z",
   "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T05:47:56.181Z",
   "tools/ship/headToHead89-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/headToHead90-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -612,7 +682,77 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z"
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/bomberReattackAim-selfcheck.mjs": "2026-12-13T13:25:35.021Z",
+  "tools/ship/peerJobs-selfcheck.mjs": "2026-12-13T13:25:35.021Z",
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": "2026-12-13T13:35:41.025Z",
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": "2026-12-13T14:17:36.129Z",
+  "brain/flyEngineView-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "brain/flyEyeToFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "brain/flyEyeView-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "brain/flyGatherWgsl-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "brain/subStandingNav-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "gfx/hearSooner-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyApart-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyAtlas-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyCadence-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyCaptureCost-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyCard-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyDelivery-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyDepth-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEngineGpu-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEngineRender-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEyeFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEyeLattice-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyEyeOptics-selfcheck.mjs": "2026-12-15T09:32:54.424Z",
+  "tools/ship/flyGap-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyGatherBench-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyGatherFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyGatherTwoPass-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyHear-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyHearEngine-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyHearLoop-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyLod-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyMany-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyMotionFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyOneSubmit-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyPair-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyPipeline-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyRing-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flySched-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flySpread-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flySubmit-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flySweep-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyTail-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyTrace-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyTurn-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/flyWholeFrame-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "2026-12-15T07:43:35.864Z",
+  "tools/ship/headToHead115-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
+  "tools/ship/headToHead117-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
+  "tools/roundhouse/zeroControl-selfcheck.mjs": "2026-12-10T23:45:04.571Z",
+  "brain/lplc2PopulationB-selfcheck.mjs": "2026-12-15T17:43:39.580Z",
+  "ui/vpinballInstall-selfcheck.mjs": "2026-12-15T17:43:39.580Z",
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead125-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead126-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead127-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead128-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead129-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead130-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead131-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/headToHead132-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball2-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball3-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball4-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/pinball5-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
+  "tools/ship/cliArgs-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
+  "tools/ship/registerResidue-selfcheck.mjs": "2026-12-16T17:33:47.288Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -918,7 +1058,77 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": "alone",
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": "alone",
   "tools/ship/subShipAwareStudy-selfcheck.mjs": "alone",
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": "alone"
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackAim-selfcheck.mjs": "alone",
+  "tools/ship/peerJobs-selfcheck.mjs": "alone",
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": "alone",
+  "brain/flyEngineView-selfcheck.mjs": "alone",
+  "brain/flyEyeToFrame-selfcheck.mjs": "alone",
+  "brain/flyEyeView-selfcheck.mjs": "alone",
+  "brain/flyGatherWgsl-selfcheck.mjs": "alone",
+  "brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs": "alone",
+  "brain/subStandingNav-selfcheck.mjs": "alone",
+  "gfx/hearSooner-selfcheck.mjs": "alone",
+  "tools/ship/flyApart-selfcheck.mjs": "alone",
+  "tools/ship/flyAtlas-selfcheck.mjs": "alone",
+  "tools/ship/flyCadence-selfcheck.mjs": "alone",
+  "tools/ship/flyCaptureCost-selfcheck.mjs": "alone",
+  "tools/ship/flyCard-selfcheck.mjs": "alone",
+  "tools/ship/flyDelivery-selfcheck.mjs": "alone",
+  "tools/ship/flyDepth-selfcheck.mjs": "alone",
+  "tools/ship/flyEngineGpu-selfcheck.mjs": "alone",
+  "tools/ship/flyEngineRender-selfcheck.mjs": "alone",
+  "tools/ship/flyEyeFrame-selfcheck.mjs": "alone",
+  "tools/ship/flyEyeLattice-selfcheck.mjs": "alone",
+  "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs": "alone",
+  "tools/ship/flyEyeOptics-selfcheck.mjs": "alone",
+  "tools/ship/flyGap-selfcheck.mjs": "alone",
+  "tools/ship/flyGatherBench-selfcheck.mjs": "alone",
+  "tools/ship/flyGatherFrame-selfcheck.mjs": "alone",
+  "tools/ship/flyGatherTwoPass-selfcheck.mjs": "alone",
+  "tools/ship/flyHear-selfcheck.mjs": "alone",
+  "tools/ship/flyHearEngine-selfcheck.mjs": "alone",
+  "tools/ship/flyHearLoop-selfcheck.mjs": "alone",
+  "tools/ship/flyLod-selfcheck.mjs": "alone",
+  "tools/ship/flyMany-selfcheck.mjs": "alone",
+  "tools/ship/flyMotionFrame-selfcheck.mjs": "alone",
+  "tools/ship/flyOneSubmit-selfcheck.mjs": "alone",
+  "tools/ship/flyPair-selfcheck.mjs": "alone",
+  "tools/ship/flyPipeline-selfcheck.mjs": "alone",
+  "tools/ship/flyRing-selfcheck.mjs": "alone",
+  "tools/ship/flySched-selfcheck.mjs": "alone",
+  "tools/ship/flySpread-selfcheck.mjs": "alone",
+  "tools/ship/flySubmit-selfcheck.mjs": "alone",
+  "tools/ship/flySweep-selfcheck.mjs": "alone",
+  "tools/ship/flyTail-selfcheck.mjs": "alone",
+  "tools/ship/flyTrace-selfcheck.mjs": "alone",
+  "tools/ship/flyTurn-selfcheck.mjs": "alone",
+  "tools/ship/flyWholeFrame-selfcheck.mjs": "alone",
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": "alone",
+  "tools/ship/headToHead115-selfcheck.mjs": "alone",
+  "tools/ship/headToHead117-selfcheck.mjs": "alone",
+  "tools/roundhouse/zeroControl-selfcheck.mjs": "alone",
+  "brain/lplc2PopulationB-selfcheck.mjs": "alone",
+  "ui/vpinballInstall-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": "alone",
+  "tools/ship/headToHead125-selfcheck.mjs": "alone",
+  "tools/ship/headToHead126-selfcheck.mjs": "alone",
+  "tools/ship/headToHead127-selfcheck.mjs": "alone",
+  "tools/ship/headToHead128-selfcheck.mjs": "alone",
+  "tools/ship/headToHead129-selfcheck.mjs": "alone",
+  "tools/ship/headToHead130-selfcheck.mjs": "alone",
+  "tools/ship/headToHead131-selfcheck.mjs": "alone",
+  "tools/ship/headToHead132-selfcheck.mjs": "alone",
+  "tools/ship/pinball-selfcheck.mjs": "alone",
+  "tools/ship/pinball2-selfcheck.mjs": "alone",
+  "tools/ship/pinball3-selfcheck.mjs": "alone",
+  "tools/ship/pinball4-selfcheck.mjs": "alone",
+  "tools/ship/pinball5-selfcheck.mjs": "alone",
+  "tools/ship/cliArgs-selfcheck.mjs": "alone",
+  "tools/ship/registerResidue-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1224,7 +1434,77 @@
   "tools/ship/subAvoidStuckStudy-selfcheck.mjs": 0,
   "tools/ship/subEnergyAdaptiveStudy-selfcheck.mjs": 0,
   "tools/ship/subShipAwareStudy-selfcheck.mjs": 0,
-  "tools/ship/subShipRouteStudy-selfcheck.mjs": 0
+  "tools/ship/subShipRouteStudy-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackAim-selfcheck.mjs": 0,
+  "tools/ship/peerJobs-selfcheck.mjs": 0,
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": 0,
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": 0,
+  "brain/flyEngineView-selfcheck.mjs": 0,
+  "brain/flyEyeToFrame-selfcheck.mjs": 0,
+  "brain/flyEyeView-selfcheck.mjs": 0,
+  "brain/flyGatherWgsl-selfcheck.mjs": 0,
+  "brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs": 0,
+  "brain/subStandingNav-selfcheck.mjs": 0,
+  "gfx/hearSooner-selfcheck.mjs": 0,
+  "tools/ship/flyApart-selfcheck.mjs": 0,
+  "tools/ship/flyAtlas-selfcheck.mjs": 0,
+  "tools/ship/flyCadence-selfcheck.mjs": 0,
+  "tools/ship/flyCaptureCost-selfcheck.mjs": 0,
+  "tools/ship/flyCard-selfcheck.mjs": 0,
+  "tools/ship/flyDelivery-selfcheck.mjs": 0,
+  "tools/ship/flyDepth-selfcheck.mjs": 0,
+  "tools/ship/flyEngineGpu-selfcheck.mjs": 0,
+  "tools/ship/flyEngineRender-selfcheck.mjs": 0,
+  "tools/ship/flyEyeFrame-selfcheck.mjs": 0,
+  "tools/ship/flyEyeLattice-selfcheck.mjs": 0,
+  "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs": 0,
+  "tools/ship/flyEyeOptics-selfcheck.mjs": 0,
+  "tools/ship/flyGap-selfcheck.mjs": 0,
+  "tools/ship/flyGatherBench-selfcheck.mjs": 0,
+  "tools/ship/flyGatherFrame-selfcheck.mjs": 0,
+  "tools/ship/flyGatherTwoPass-selfcheck.mjs": 0,
+  "tools/ship/flyHear-selfcheck.mjs": 0,
+  "tools/ship/flyHearEngine-selfcheck.mjs": 0,
+  "tools/ship/flyHearLoop-selfcheck.mjs": 0,
+  "tools/ship/flyLod-selfcheck.mjs": 0,
+  "tools/ship/flyMany-selfcheck.mjs": 0,
+  "tools/ship/flyMotionFrame-selfcheck.mjs": 0,
+  "tools/ship/flyOneSubmit-selfcheck.mjs": 0,
+  "tools/ship/flyPair-selfcheck.mjs": 0,
+  "tools/ship/flyPipeline-selfcheck.mjs": 0,
+  "tools/ship/flyRing-selfcheck.mjs": 0,
+  "tools/ship/flySched-selfcheck.mjs": 0,
+  "tools/ship/flySpread-selfcheck.mjs": 0,
+  "tools/ship/flySubmit-selfcheck.mjs": 0,
+  "tools/ship/flySweep-selfcheck.mjs": 0,
+  "tools/ship/flyTail-selfcheck.mjs": 0,
+  "tools/ship/flyTrace-selfcheck.mjs": 0,
+  "tools/ship/flyTurn-selfcheck.mjs": 0,
+  "tools/ship/flyWholeFrame-selfcheck.mjs": 0,
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": 0,
+  "tools/ship/headToHead115-selfcheck.mjs": 0,
+  "tools/ship/headToHead117-selfcheck.mjs": 0,
+  "tools/roundhouse/zeroControl-selfcheck.mjs": 0,
+  "brain/lplc2PopulationB-selfcheck.mjs": 0,
+  "ui/vpinballInstall-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": 1,
+  "tools/ship/headToHead125-selfcheck.mjs": 0,
+  "tools/ship/headToHead126-selfcheck.mjs": 0,
+  "tools/ship/headToHead127-selfcheck.mjs": 0,
+  "tools/ship/headToHead128-selfcheck.mjs": 0,
+  "tools/ship/headToHead129-selfcheck.mjs": 0,
+  "tools/ship/headToHead130-selfcheck.mjs": 0,
+  "tools/ship/headToHead131-selfcheck.mjs": 0,
+  "tools/ship/headToHead132-selfcheck.mjs": 0,
+  "tools/ship/pinball-selfcheck.mjs": 0,
+  "tools/ship/pinball2-selfcheck.mjs": 0,
+  "tools/ship/pinball3-selfcheck.mjs": 0,
+  "tools/ship/pinball4-selfcheck.mjs": 0,
+  "tools/ship/pinball5-selfcheck.mjs": 0,
+  "tools/ship/cliArgs-selfcheck.mjs": 0,
+  "tools/ship/registerResidue-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -2301,9 +2581,9 @@
    6580
   ],
   "tools/ship/bomberReattackLineup-selfcheck.mjs": [
-   5850,
-   5246,
-   6205
+   4541,
+   4080,
+   4184
   ],
   "tools/ship/serverZoom-selfcheck.mjs": [
    6693,
@@ -2524,6 +2804,251 @@
    3881,
    3862,
    3993
+  ],
+  "tools/ship/bomberReattackAim-selfcheck.mjs": [
+   3097,
+   2534,
+   3090
+  ],
+  "tools/ship/peerJobs-selfcheck.mjs": [
+   66779,
+   65835,
+   66870
+  ],
+  "tools/ship/bomberReattackLineup150-selfcheck.mjs": [
+   4432,
+   3952,
+   4112
+  ],
+  "tools/ship/bomberLineup150Scales-selfcheck.mjs": [
+   5060,
+   4824,
+   4651
+  ],
+  "brain/flyEngineView-selfcheck.mjs": [
+   23456
+  ],
+  "brain/flyEyeToFrame-selfcheck.mjs": [
+   557
+  ],
+  "brain/flyEyeView-selfcheck.mjs": [
+   4150
+  ],
+  "brain/flyGatherWgsl-selfcheck.mjs": [
+   16273
+  ],
+  "brain/subAvoidEdgeCheapMissionNav-selfcheck.mjs": [
+   19882
+  ],
+  "brain/subStandingNav-selfcheck.mjs": [
+   82153
+  ],
+  "gfx/hearSooner-selfcheck.mjs": [
+   57
+  ],
+  "tools/ship/flyApart-selfcheck.mjs": [
+   38032
+  ],
+  "tools/ship/flyAtlas-selfcheck.mjs": [
+   56900
+  ],
+  "tools/ship/flyCadence-selfcheck.mjs": [
+   433449
+  ],
+  "tools/ship/flyCaptureCost-selfcheck.mjs": [
+   7484
+  ],
+  "tools/ship/flyCard-selfcheck.mjs": [
+   574339
+  ],
+  "tools/ship/flyDelivery-selfcheck.mjs": [
+   13017
+  ],
+  "tools/ship/flyDepth-selfcheck.mjs": [
+   656118
+  ],
+  "tools/ship/flyEngineGpu-selfcheck.mjs": [
+   43250
+  ],
+  "tools/ship/flyEngineRender-selfcheck.mjs": [
+   8160
+  ],
+  "tools/ship/flyEyeFrame-selfcheck.mjs": [
+   475338
+  ],
+  "tools/ship/flyEyeLattice-selfcheck.mjs": [
+   103326
+  ],
+  "tools/ship/flyEyeMitsubaFlight-selfcheck.mjs": [
+   101983
+  ],
+  "tools/ship/flyGap-selfcheck.mjs": [
+   105166
+  ],
+  "tools/ship/flyGatherBench-selfcheck.mjs": [
+   19681
+  ],
+  "tools/ship/flyGatherFrame-selfcheck.mjs": [
+   23527
+  ],
+  "tools/ship/flyGatherTwoPass-selfcheck.mjs": [
+   37191
+  ],
+  "tools/ship/flyHear-selfcheck.mjs": [
+   77986
+  ],
+  "tools/ship/flyHearEngine-selfcheck.mjs": [
+   43762
+  ],
+  "tools/ship/flyHearLoop-selfcheck.mjs": [
+   735848
+  ],
+  "tools/ship/flyLod-selfcheck.mjs": [
+   99016
+  ],
+  "tools/ship/flyMany-selfcheck.mjs": [
+   119981
+  ],
+  "tools/ship/flyMotionFrame-selfcheck.mjs": [
+   35175
+  ],
+  "tools/ship/flyOneSubmit-selfcheck.mjs": [
+   28065
+  ],
+  "tools/ship/flyPair-selfcheck.mjs": [
+   500557
+  ],
+  "tools/ship/flyPipeline-selfcheck.mjs": [
+   18632
+  ],
+  "tools/ship/flyRing-selfcheck.mjs": [
+   26435
+  ],
+  "tools/ship/flySched-selfcheck.mjs": [
+   447259
+  ],
+  "tools/ship/flySpread-selfcheck.mjs": [
+   377214
+  ],
+  "tools/ship/flySubmit-selfcheck.mjs": [
+   28879
+  ],
+  "tools/ship/flySweep-selfcheck.mjs": [
+   394909
+  ],
+  "tools/ship/flyTail-selfcheck.mjs": [
+   97452
+  ],
+  "tools/ship/flyTrace-selfcheck.mjs": [
+   380508
+  ],
+  "tools/ship/flyTurn-selfcheck.mjs": [
+   26566
+  ],
+  "tools/ship/flyWholeFrame-selfcheck.mjs": [
+   28175
+  ],
+  "tools/ship/subAvoidEdgeCheapStudy-selfcheck.mjs": [
+   1899
+  ],
+  "tools/ship/flyEyeOptics-selfcheck.mjs": [
+   288811
+  ],
+  "brain/lplc2PopulationB-selfcheck.mjs": [
+   4370
+  ],
+  "ui/vpinballInstall-selfcheck.mjs": [
+   180
+  ],
+  "tools/ship/flyEscapeRfFail-selfcheck.mjs": [
+   3817,
+   3651,
+   3572
+  ],
+  "tools/ship/flyEscapeTwoOrLong-selfcheck.mjs": [
+   3611,
+   3514,
+   3221
+  ],
+  "tools/ship/flyEscapeW90Rescue-selfcheck.mjs": [
+   3785,
+   3642,
+   3371
+  ],
+  "tools/ship/headToHead125-selfcheck.mjs": [
+   11848,
+   9792,
+   8544
+  ],
+  "tools/ship/headToHead126-selfcheck.mjs": [
+   1463,
+   1379,
+   1374
+  ],
+  "tools/ship/headToHead127-selfcheck.mjs": [
+   76,
+   56,
+   56
+  ],
+  "tools/ship/headToHead128-selfcheck.mjs": [
+   2063,
+   1913,
+   1878
+  ],
+  "tools/ship/headToHead129-selfcheck.mjs": [
+   2032,
+   2003,
+   2018
+  ],
+  "tools/ship/headToHead130-selfcheck.mjs": [
+   2428,
+   2216,
+   2267
+  ],
+  "tools/ship/headToHead131-selfcheck.mjs": [
+   1047,
+   955,
+   869
+  ],
+  "tools/ship/headToHead132-selfcheck.mjs": [
+   88,
+   72,
+   60
+  ],
+  "tools/ship/pinball-selfcheck.mjs": [
+   2007,
+   1765,
+   1766
+  ],
+  "tools/ship/pinball2-selfcheck.mjs": [
+   7310,
+   7217,
+   7040
+  ],
+  "tools/ship/pinball3-selfcheck.mjs": [
+   13137,
+   12714,
+   12504
+  ],
+  "tools/ship/pinball4-selfcheck.mjs": [
+   73780,
+   71616,
+   72916
+  ],
+  "tools/ship/pinball5-selfcheck.mjs": [
+   61220,
+   59640,
+   58870
+  ],
+  "tools/ship/cliArgs-selfcheck.mjs": [
+   4686,
+   4351,
+   4090
+  ],
+  "tools/ship/registerResidue-selfcheck.mjs": [
+   1884,
+   1820,
+   1794
   ]
  }
 }

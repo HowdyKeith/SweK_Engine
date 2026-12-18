@@ -1,5 +1,7 @@
 # Predictions of the two model families for a treadmill experiment with stripes moving down and up (Round 90)
 
+> Superseded by `PREDICTION_TABLE_NEW_EXPERIMENT_V2.md` (Round 96): up and down only here; V2 adds sideways bars and the direction-blind crab variants.
+
 Produced by `tools/predTable90Agg.py` from committed runs and flows (no new simulation). **These are model outputs, tuned on the 754 Santon et al. 2025 trials; no animal has been shown upward-moving stripes in the data file.** The crab model has downward-only drift and texture-motion terms by construction (Rounds 24, 39, 89); the Zhou unit treats up and down alike (Round 73). Probabilities use a readout fitted on the 257 grey trials. Power is a floor: two independent proportions, two-sided 0.05, 80 percent power, clustering by crab ignored.
 
 ```

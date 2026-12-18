@@ -744,6 +744,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-11-30 -- TWO ARRIVED with the lattice calibration (Part 46 of brain/FLY_RETINOTOPY_RF_WIP.md): its gate reads eye-lattice-landmarks.json, and its command reads that and giant-fiber-visual-retinotopy.json.
         "brain/flyLatticeCalibration-selfcheck.mjs",
         "tools/ship/takeFlyLatticeCalibration.mjs",
+        // v4948 -- 37 -> 38, ONE ARRIVED (named by orreryEjecta-selfcheck in afterVerdict): line B's take script, lifted from claude/epic-cori-2hm1my with
+        // takeLplc2Population's preamble, reads giant-fiber-visual-retinotopy.json the same way. Its gate does not read the body.
+        "tools/ship/takeLplc2PopulationB.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -846,6 +849,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "zebrafish-vestibular": Object.freeze([
         "tools/fishVestibularCircuit.mjs",
     ]),
+    // v4947 -- vendor/drerup2025 (Drerup et al. 2025's crab after-effect data) arrived with the stealth line's round 103 and no entry, which importPosition-selfcheck's "every vendored body has an entry" turned red on.
+    // dependantsOf run, not typed: NONE. Its two readers are Python (tools/segmentOrder103Agg.py, tools/causticMove104Agg.py), which no import walk reads, so it is DATA_ONLY like zebrafish-vestibular at v4898.
+    "drerup2025": Object.freeze([]),
     // vendor/mikktspace is xatlas's shape: a C reference oracle, compiled on demand by its one dependant to grade
     // physics/mesh/mikktSpace.mjs. The substring rule sees NONE -- the path is built with path.join -- which is the
     // v4410 case this record exists for, and the positional rule's `joined` kind is what finds it.
@@ -861,7 +867,7 @@ export const EJECTA_BASELINE = Object.freeze(Object.fromEntries(
 /** The three that are paperwork rather than payload, named so a rise or a fall is visible. */
 export const PAPER_ONLY_BODIES = Object.freeze(["grass", "keyhunt", "slug"]);
 /** v4898 -- bodies that hold DATA and no code, reached by no source file: zebrafish-vestibular is the supplementary tables (two spreadsheets, a zip) of an article, which a gate may read one day but no file in the tree does. They are payload, so they are not PAPER_ONLY_BODIES, and they are not code, so the "no vendored code nothing reaches" claim survives; the gate checks the second half against the disk. */
-export const DATA_ONLY_BODIES = Object.freeze(["zebrafish-vestibular"]);
+export const DATA_ONLY_BODIES = Object.freeze(["zebrafish-vestibular", "drerup2025"]);   // v4947: +drerup2025 (two CSVs and a README; read only by Python aggregators)
 
 /**
  * Every directory named `vendor` in the tree, not just the top-level one.

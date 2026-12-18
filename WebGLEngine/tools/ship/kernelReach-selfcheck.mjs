@@ -45,7 +45,8 @@
 "use strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { kernelReach, classOf, useSites, isGate, isTool, FRAGMENTS } from "./kernelReach.mjs";
+import { kernelReach, classOf, useSites, isGate, isTool, FRAGMENTS, PROBES_BY_DESIGN } from "./kernelReach.mjs";
+import fs from "node:fs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -203,7 +204,13 @@ console.log("\n2. THE TREE'S OWN ANSWER");
     // is the behaviour a two-sided ratchet is for -- progress is not allowed to sit in the gap unrecorded.
     // The twenty-one that remain are outside the temporal arc: physics/xpbd's three, the voxel pair, bloom's
     // fused pass, lyapunov, tslWide's quad and the rest. Each still owes a runner or a reason it is a probe.
-    const UNREACHABLE_AT_V4589 = 21;
+    // v4947 -- LOWERED, 21 -> 20, and the number went UP before it came down. At v4946 this read 26: five kernels added on
+    // 2026-10-21 and -22 (the aerial pair, the snow fine and shading tables) and the stereographic WGSL emitter, none named
+    // a probe, took it past 21 -- and the row sat red unseen, because this gate runs in no quick sweep and its timing record
+    // still read green from 2026-10-17. All five are TABLE kernels by their modules' own words, written for a gate to
+    // dispatch; so is specularIBLWgsl's verification-only shader, one of the 21. PROBES_BY_DESIGN in kernelReach.mjs names
+    // the six with those words, and the rows below hold the words. Twenty remain owed a runner, and the seed records it.
+    const UNREACHABLE_AT_V4589 = 20;
     ok("!! *** no EIGHTEENTH kernel arrives with nothing but a gate able to run it ***",
        r.unreachable.length <= UNREACHABLE_AT_V4589,
        `${r.unreachable.length} against a frozen ${UNREACHABLE_AT_V4589}, re-seeded at v4637 from 12 when the ` +
@@ -213,6 +220,23 @@ console.log("\n2. THE TREE'S OWN ANSWER");
        r.unreachable.length >= UNREACHABLE_AT_V4589 - 4,
        `${r.unreachable.length} against a frozen ${UNREACHABLE_AT_V4589}. A RATCHET WITH SLACK IN IT IS A RATCHET ` +
        "HOLDING NOTHING, so this half asks for the seed to come down once runners land.");
+    // v4947 -- THE DECLARED PROBES, HELD TO THE FILES THAT DECLARE THEM
+    const declared = Object.entries(PROBES_BY_DESIGN).map(([key, words]) => { const i = key.lastIndexOf(":"), file = key.slice(0, i), symbol = key.slice(i + 1);
+        let src = ""; try { src = fs.readFileSync(path.join(ENG, file), "utf8"); } catch {}
+        return { key, file, symbol, said: typeof words === "string" && words.length >= 20 && src.includes(words), row: r.rows.find((x) => x.file === file && x.symbol === symbol) }; });
+    ok("*** every kernel declared a probe by design is a producer the census found, and is counted a PROBE -- not dropped, not counted as debt ***",
+        declared.length === 6 && declared.every((d) => d.row && d.row.cls === "probe"),
+        declared.map((d) => `${d.symbol} ${d.row ? d.row.cls : "NOT IN THE CENSUS"}`).join(", "));
+    ok("  and its own file still SAYS it is a table for a gate, in the words the list quotes -- a rewritten file drops it by going red",
+        declared.every((d) => d.said), declared.filter((d) => !d.said).map((d) => d.key).join(", ") || "all six");
+    ok("  and the declaration is by FILE and symbol: the same name in another file is still a kernel",
+        classOf("FINE_KERNEL_WGSL", "render/snowFine.mjs") === "probe" && classOf("FINE_KERNEL_WGSL", "render/other.mjs") === "kernel" && classOf("FINE_KERNEL_WGSL") === "kernel");
+    // SABOTAGES (v4947, against kernelReach.mjs and the declaring files, each restored byte for byte):
+    //   K1 classOf ignoring the list -> 3 red (26 against 20, the census row, the by-file row)
+    //   K2 stereographic.js's sentence reworded -> 1 red, the words row, naming the file
+    //   K3 an entry naming no producer -> 1 red, the census row
+    //   K4 a real kernel (bloomFused's) declared away with an EMPTY quote -> 1 red, the census row's count of six -- and only
+    //      that, because "" is in every file. The words row now asks for a quote of at least 20 characters as well, and K4 is 2 red.
     ok("...and the population is not empty or degenerate, which would make every row above vacuous",
        r.kernels.length > 50 && r.probes > 5 && r.rows.length > r.kernels.length,
        `${r.rows.length} producers -> ${r.kernels.length} kernels, ${r.probes} probes, ${r.fragments} fragments. ` +

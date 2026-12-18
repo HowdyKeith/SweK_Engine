@@ -2568,6 +2568,80 @@ Part A: TIES 50, BEATS 40, IS BEHIND 10. Part B: TIES 45, IS BEHIND 35, BEATS 20
 ### 7. What this does NOT say
 It does not say the larger set or the lower price is the cause of any difference from H40: the two levers move together here and the round has no 144-id run at 0.02 at these seeds with an audit at 0.005 (H41's networks are read at 0.005 only through the arms of other rounds), so their effects are not separated; `m005` is 600 iterations on 24 ids and `q005` a four-weight law, so a tie or win against them is not a larger effect of the price; four seeds are four draws and a twin pairing across the same seed is not independent. It covers no price above 0.04 here.
 
+_Merged 2026-12-15 into the v4947 ship: two sessions wrote this RESULT from the same rig data. Both are kept, in full; first the one from `claude/code-review-nr3a0i`, then the one from `claude/wizardly-einstein-wr30pd`._
+
+## Round H66, RESULT (2026-12-13): AT 0.005 THE 144-ID CHAMPION TIES c02 AND THE LAW OF ITS PRICE; IT BEATS H40'S CHAMPION AND m005, BUT ALL FOUR 144-ID NETWORKS TIE THEIR 72-ID TWINS, THE BEST NETWORK ON THE AUDIT IS ONE OF H40'S, AND THE POWER STAYS NEAR 9 kW
+Searched and flown on a peer, not in the sandbox: peer job `rig-h66b` on Greener (Intel i7-6850K, 12 workers, win32). It re-runs `rig-h66`, which failed on 2026-12-04 before running. The job ran at commit `9d87b01d5`, like H64's; the round's own files (`tools/ship/headToHead66*.mjs`) are identical at `9d87b01d5`, at `355929c46` and at the commit that read the data. The queue shows `rig-h66b` claimed 16 times on 2026-12-11 and 2026-12-12, with one attempt recorded as failed (the runner exited 1, 2026-12-12 20:06Z); the record does not say why. The data records two resumes per seed: 26011, 26012 and 26013 from iterations 100 and 650, 26014 from 50 and 600. By the gate's resume proof, a resumed search is bit-identical to a straight run. The logged search phase (the last run's) took 26,790 s (7.4 h). The flight took 110 s on ids 86200-86399, 160 s, dark and lit. The data was committed unread at `bb669f911` and read once with `node tools/ship/headToHead66Cmd.mjs fly --from-json brain/rig-results/head-to-head66.json`. **All 17 checks pass.**
+
+**Seen before the read, said plainly:** while listing the job, I printed the head of its log. It holds the four searches' lines (start value, the checkpoints, lost flights) and the first seven check lines, all PASS. I saw nothing past them.
+
+**A miscount in the registration, disclosed:** section 3 says sixteen rows and lists sixteen; the built gate has seventeen. The extra row is THE SEEDS ARE H40'S FOUR: the seeds are 26011-26014, and H32's stored search holds all four.
+
+**The verdict, as printed (8 parts):** THE CHAMPION TIES C02; THE CHAMPION TIES THE LAW OF PRICE 0.005; THE CHAMPION BEATS H27'S 600-ITERATION NETWORK; THE CHAMPION BEATS H40'S CHAMPION; TWINS: 0 AHEAD, 0 BEHIND, 4 TIED; LOST SUBS IN THE E144 NETWORKS: e144_26011 2, e144_26012 2; NETWORKS NOT BEHIND C02: 4 OF 4; AT 0.02 THE CHAMPION IS BEHIND C02.
+
+**The numbers** (penalised priced score at 0.005 unless stated, paired by id, 200 ids). Every seed started at 0.8285 (`wip` on the 144 ids at 0.005). The champion at 1800 is `e144_26014`, with a held-out value of 0.8557. The champions at 900, 1200 and 1500 were 26011, 26014 and 26014.
+- **The champion against:** `c02` +0.0084 (se 0.0045; better 115, worse 85), TIES; `q005` -0.0070 (se 0.0042; better 84, worse 116), TIES; `m005` +0.0058 (se 0.0025), BETTER; H40's champion `p005_26011` +0.0084 (se 0.0039), BETTER.
+- **Each 144-id network against its 72-id twin** (H40's network of the same seed): 26011 +0.0076 (se 0.0047), 26012 -0.0029 (se 0.0043), 26013 -0.0021 (se 0.0043), 26014 +0.0043 (se 0.0023). All four tie.
+- **The audit at 0.005, the networks in rank order:** `p005_26012` 0.8587, **`e144_26014` 0.8566**, `e144_26012` 0.8559, `e144_26011` 0.8558, `p005_26013` 0.8542, `p005_26014` 0.8523, `e144_26013` 0.8521, `m005` 0.8508, `p005_26011` 0.8482.
+  - The held-out pick chose the best of the 144-id four on the audit.
+  - H40's pick, `p005_26011`, is the last of the nine here.
+  - The best network on this audit is H40's `p005_26012`, not a 144-id one.
+- **Gain over the autopilot at 0.005:**
+  - `q005` +0.1101, the largest of every arm.
+  - The 144-id four: +0.0987 to +0.1032 (mean +0.1017).
+  - H40's four: +0.0948 to +0.1053 (mean +0.0999).
+  - `c02` +0.0948.
+  - The 144-id mean is 0.0018 above the 72-id mean. No registered part tests that difference.
+- **The generalisation gap** (train minus held-out at 1800):
+  - The 144-id seeds: 0.0175, 0.0218, 0.0137 and 0.0115 (mean 0.0161).
+  - The champion: 0.0122, 0.0117, 0.0120 and 0.0115 at 900, 1200, 1500 and 1800.
+  - H40's champion, on its 72 ids: 0.0030. The round prints no other 72-id gap at this price.
+- **Power** (mean of dark and lit):
+  - The 144-id four: 8.34 to 9.07 kW.
+  - H40's four: 7.36 to 9.62 kW.
+  - `m005` 10.15, `q005` 6.26, `c02` 4.41, the autopilot 3.86 kW.
+  - The champion draws 0.47 kW less than H40's champion.
+- **At 0.02 (reported, not weighed):** the champion is behind `c02` (-0.0617, se 0.0049) and `q005` (-0.0491, se 0.0047), and beats `m005` and `p005_26011`. Twins at 0.02: 26011 and 26014 ahead, 26012 behind, 26013 tied.
+- **Lost runs** (of 400, all in the dark): `e144_26011` 2 (sb-86229, sb-86395), `e144_26012` 2 (sb-86272, sb-86339), `p005_26011` 2, `p005_26013` 3. None in `c02`, `q005` or `m005`.
+- **Distances** (L1 over the 963 weights): the 144-id networks are 42.8 to 53.1 from `wip`, and 62.1 to 72.6 from their 72-id twins. The same seed on a larger set ends farther from its twin than from where both started.
+
+**What this shows.**
+- **The larger set does not carry the 0.005 search past the law of its price.** The champion ties both `q005` and `c02`, 0.007 below the one and 0.008 above the other. In H40 the 72-id champion was 0.020 behind `q005`, on another audit.
+- **The two wins come from H40's pick, not from the set.** The champion beats H40's champion and `m005`, but seed for seed all four 144-id networks tie their 72-id twins. H40's held-out pick is the weakest of the nine networks on this audit, and the best network here is one of H40's.
+- **The 144 ids do not bring the power down.** The 144-id four spend 8.3 to 9.1 kW, about twice `c02`'s 4.4 kW, inside the range of H40's four. That is why the champion is behind `c02` at 0.02. At 0.005 power is nearly free, so the search buys score with it, and a larger set does not change that.
+- **The gap does not narrow here.** At 0.02, H41 and H64 found the gap narrowing as the set grew. At 0.005, the 144-id seeds' gaps (0.012 to 0.022) are not below H40's champion's 0.0030. That compares four networks with one, and it is not registered.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: TIES (50, the mode).
+  - Part B: TIES (45, the mode).
+  - Part F: some network loses a run (55); two do.
+  - Part G: 4 of 4 (48, the mode).
+  - Part H: IS BEHIND (85).
+  - The champion's held-out value at 1800 is above `wip`'s start value (90): 0.8557 against 0.8285.
+  - The champion's mean power is above 8 kW (60): 9.07.
+- **Missed:**
+  - Part C: BEATS (35), not the modal TIES (55).
+  - Part D: BEATS (40), not the modal TIES (50).
+  - Part E: 0 ahead (5), not the modal 3 (35).
+- **On the less likely side:** the searches were interrupted and resumed (35). Every seed resumed twice.
+
+**What this does NOT say.** It does not separate the two levers: the larger set and the lower price move together here, and no run at these seeds holds one of them fixed. `m005` is 600 iterations on 24 ids and `q005` is a four-weight law, so a tie or a win against them is not a larger effect of the price. Four seeds are four draws, and a twin pairing on the same seed is not independent. The 0.02 pairings are reported, not weighed. It covers one commit (`9d87b01d5`) and one audit draw.
+
+## Round H66, RESULT (2026-12-14; flown on the rig as peer job `rig-h66b`; the data reached GitHub on the branch `rig-data-dec` with the H64b to H100 batch, the machine and run times are not recorded in the data; `brain/rig-results/head-to-head66*.json`): THE SEARCH AT 0.005 ON 144 IDS TIES c02 AND THE LAW OF ITS PRICE, BEATS H27'S NETWORK AND H40'S CHAMPION, AND IS NOT AHEAD OF ITS 72-ID TWINS IN ANY SEED
+
+**The checks.** All sixteen pass (sizes, ids aligned, scores inside (0, 1), powers finite, the event reaches the flight, `law0` is the autopilot, the penalised objective, the price is 0.005, 4 searches with four checkpoints of 963 finite weights, the train set is H41's 144 ids, the first parents are `wip`'s at 0.005, the champion is the best held-out, `q005`/`m005`/`p005_*` are the stored ones, `c02` and `wip`, ids disjoint and past 85399, the resume proof).
+
+**The verdict, as printed:** THE CHAMPION TIES C02; THE CHAMPION TIES THE LAW OF PRICE 0.005; THE CHAMPION BEATS H27'S 600-ITERATION NETWORK; THE CHAMPION BEATS H40'S CHAMPION; TWINS: 0 AHEAD, 0 BEHIND, 4 TIED; LOST SUBS IN THE E144 NETWORKS: e144_26011 2, e144_26012 2; NETWORKS NOT BEHIND C02: 4 OF 4; AT 0.02 THE CHAMPION IS BEHIND C02.
+
+**The champion.** `e144_26014` (held-out 0.8557 at 1800; seeds 26011 0.8532, 26012 0.8489, 26013 0.8504). At 0.005 it is paired +0.0084 over `c02` (se 0.0045; 115 better, 85 worse), -0.0070 against `q005` (se 0.0042; 84 better, 116 worse), +0.0058 over `m005` (se 0.0025) and +0.0084 over H40's champion (se 0.0039; 127 better, 73 worse). Its mean power is 9.07 kW (H40's champion 9.55); the four new networks draw 8.34 to 9.07 kW against `c02`'s 4.41 and the autopilot's 3.86. Seed by seed against the 72-id twin at 0.005: +0.0076, -0.0029, -0.0021, +0.0043, all within 2 se. Four of 4 networks are not behind `c02`.
+
+**Expectations scored.** A (TIES 50): held, the modal reading. B (TIES 45): held, modal. **C** (TIES 55, BEATS 35): it BEATS, the 35 percent reading. **D** (TIES 50, BEATS 40): it BEATS, the 40 percent reading, not the modal one. **E** (ahead count modal 3; 0 had 5 percent): 0 AHEAD, the 5 percent reading. F (a network loses a run, 55): held (two networks, two runs each of 400). G (4 of 4, modal 48): held. H (BEHIND 85): held. The champion's held-out value at 1800 is above `wip`'s start 0.8285 (90): held, 0.8557. The champion's mean power is above 8 kW (60): held, 9.07. A container restart interrupts the searches (35): all four searches were resumed (26011, 26012 and 26013 from iteration 100 and 650; 26014 from 50 and 600), so it held.
+
+**Post hoc, labelled.** The highest audit mean at 0.005 is the 72-id `p005_26012` (0.8587), above the champion `e144_26014` (0.8566), so the held-out rule did not pick the best arm on the audit. At 0.02 and 0.04 the 144-id networks are not better as a group: the champion is -0.0617 against `c02` at 0.02 (33 better, 167 worse), and the new four's penalised gain at 0.04 is -0.058 to -0.080 (`c02` +0.0756). The generalisation gap of the champion is 0.0115 to 0.0122 across checkpoints, against 0.0030 for H40's champion on its 72 ids. The new networks sit L1 43 to 53 from `wip` and 62 to 73 from their 72-id twins.
+
+**What this does not say.** The two levers (price 0.005 and 144 ids) moved together against H40's single change, so the round cannot say the larger set did anything: the four twins tie. One audit of 200 ids, four seeds, one price read; the tie with `q005` is a tie, not a better network.
+
 ## Round H43, RESULT (2026-11-22): ONE SEARCH ASKED TO MEET THE LAWS OF 0.005 AND 0.04 AT ONCE ENDS BEHIND BOTH BY 0.04 TO 0.08 ON FRESH IDS, AND BEHIND c02 AND H32'S CHAMPION AT 0.02
 Searched and flown on the author's rig (`rigRunner.mjs`, Windows, node v24.15.0, i7-6850K, 4 workers; group R54, seeds 26011-26014, 1800 iterations, the objective the smaller of the margins over `q005` at 0.005 and `q04` at 0.04, 7997 s in the last search phase; flight 165 s on ids 43200-43399, 160 s, dark and lit, read once). Data: `brain/rig-results/head-to-head43.json`, `-constants.json`, `-search.jsonl`, the state files. **All 17 checks PASS (0 FAIL).** **Provenance:** every search was resumed (26011, 26012 and 26014 from iteration 1300, 26013 from 1350); resuming is bit-identical to an uninterrupted run by the gate's resume proof, and the output does not record why the searches stopped. **A miscount in the registration, disclosed:** the registration counted 14 arms and 16 checks; the built round flies 13 arms (`autopilot`, `law0`, `c02`, `q005`, `q04`, H32's four `s02`, the four new `r54`) under 17 checks.
 
@@ -2864,6 +2938,85 @@ It does not say 800 ids is enough or that a larger audit would find a network th
 
 ### H70, CORRECTION (2026-11-23, written when H71 was registered; H70 is built and not flown)
 **H70's section 1 says "none varied the size of the audit itself". That is wrong: H46 is exactly that round.** H46 (registered 2026-11-10, result 2026-11-11) flew the eight stored networks (H32's and H34's) with `c02`, `q02`, the autopilot and `law0` on 800 fresh ids once and read nested and disjoint blocks of 50, 100, 200, 400 and 800; its result is "the 200-id audit reads a network against `c02` correctly when it is more than about 0.01 away and flips near-ties; 50 ids agree with 800 only 72 percent of the time, 200 ids 91 percent, 400 ids always". I registered H70 without reading the list of rounds already registered, which I should have done. **What H70 adds to H46, and no more:** four more networks (H45's `n72`, so twelve), a fresh 800 (90200-90999; H46's were other ids), the verdict's N200-to-N800 change list, the per-size mean se and the first size at which a lost sub appears. **What it repeats:** the nested sizes, the blocks, the rank agreement, the se falling as one over the square root of n. It is a replication with four more networks, not a new axis. The rig's five hours would be better spent elsewhere, and H70 is left built and registered so that nothing is lost: **its recommended place in the queue is last, or not at all**, and if it is flown its write-up must say it replicates H46.
+
+_Merged 2026-12-15 into the v4947 ship: two sessions wrote this RESULT from the same rig data. Both are kept, in full; first the one from `claude/code-review-nr3a0i`, then the one from `claude/wizardly-einstein-wr30pd`._
+
+## Round H70, RESULT (2026-12-13): IT REPLICATES H46 ON A FRESH 800 IDS -- THE EIGHT NETWORKS BOTH ROUNDS FLEW READ THE SAME AGAINST c02 (ONE TIES, SEVEN BEHIND), FALL IN THE SAME ORDER AND LOSE RUNS IN THE SAME ORDER; OF THE TWELVE, s02_26011 AND n72_26011 TIE c02 AT 800 IDS AND NONE BEATS IT AT ANY SIZE
+**This round replicates H46**, as the correction above says. It flies H46's eight networks again on a fresh 800 ids and adds H45's four `n72` networks. It adds no new axis.
+
+Flown on a peer, not in the sandbox: peer job `rig-h70b` on Greener (Intel i7-6850K, 12 workers, win32), at commit `9d87b01d5`. It re-runs `rig-h70`, which failed on 2026-12-04 before running. The round's own files (`tools/ship/headToHead70*.mjs`) are identical at `9d87b01d5`, at `355929c46` and at the commit that read the data.
+
+**The flight ran in two parts:**
+- A first run of the job, claimed 2026-12-12 20:06Z, flew chunks 0 to 5 (ids 90200-90799) and stopped. The record does not say why, and its time is not in `rig-timings.jsonl`.
+- The queue's state carried those six chunk files to a second run, started 2026-12-13 04:47Z. It found them, did not fly them again, and flew chunks 6 and 7 (ids 90800-90999) in 107 s.
+- Both parts are the same job at the same commit, and every id was flown once. The round's read-once check passes.
+
+The data was committed unread at `bb669f911` and read once with `node tools/ship/headToHead70Cmd.mjs fly --from-json brain/rig-results/head-to-head70.json`. I opened the job's log, which shows the two parts, only after the read. **All 14 checks pass.** The registration estimated about 5 hours on four workers; on 12 workers the last 200 ids took 107 s.
+
+**The verdict, as printed (8 parts):** NETWORKS NOT BEHIND C02 AT N50 4, N100 3, N200 3, N400 2, N800 2 (OF 12); BEST OF THE TWELVE AT N50 s02_26011, N100 s02_26011, N200 n72_26011, N400 s02_26011, N800 s02_26011; RANK CORRELATION OF THE TWELVE WITH THEIR N800 RANKING: N50 0.85, N100 0.87, N200 0.95, N400 0.98; NETWORKS NOT BEHIND C02 IN THE FOUR 200-ID BLOCKS: B0 3, B1 1, B2 3, B3 3 (OF 12); NETWORKS WHOSE READING AGAINST C02 CHANGES BETWEEN N200 AND N800: n72_26014 TIES -> IS BEHIND; MEAN STANDARD ERROR OF THE TWELVE'S PAIRED MARGIN OVER C02: N50 0.01056, N100 0.00609, N200 0.00427, N400 0.00323, N800 0.00216; LOST SUBS IN THE TWELVE AT N800: s02_26011 10, s02_26012 18, s02_26013 34, t02_26031 3, t02_26033 25, t02_26034 1, n72_26011 4, n72_26012 4; FIRST LOSS AT: N50; C02 MINUS THE AUTOPILOT AT N50 BEATS, N100 BEATS, N200 BEATS, N400 BEATS, N800 BEATS.
+
+**The numbers** (penalised priced score at 0.02, paired by id against `c02`).
+- **At N800:** `s02_26011` +0.0002 (se 0.0024; better 454, worse 346) and `n72_26011` -0.0016 (se 0.0019) tie. The other ten are behind, from `n72_26014` -0.0068 (se 0.0016) to `s02_26013` -0.0400 (se 0.0035). No network beats `c02` at any of the five sizes.
+- **The one reading that changes from 200 to 800 ids:** `n72_26014`, -0.0031 (se 0.0025) at N200, a tie; -0.0068 (se 0.0016) at N800, behind.
+- **The blocks of 200:**
+  - `s02_26011` ties `c02` in B0, B1 and B3 and BEATS it in B2. One 200-id block reads a win for a network that is level at 800 ids.
+  - `n72_26011` ties in three blocks and is behind in B1.
+  - `n72_26014` ties in two blocks and is behind in two.
+  - `t02_26031` is behind in three blocks and ties in B3.
+- **The ranking at N800** (audit means at 0.02): `s02_26011` 0.7684, `n72_26011` 0.7666, `n72_26014` 0.7614, `t02_26031` 0.7588, `t02_26032` 0.7550, `s02_26014` 0.7519, `t02_26034` 0.7515, `n72_26013` 0.7504, `s02_26012` 0.7475, `n72_26012` 0.7459, `t02_26033` 0.7355, `s02_26013` 0.7282. At N50 the top three are the same three, in the same order.
+- **The standard error** falls from 0.01056 at N50 to 0.00216 at N800, a ratio of 4.9 where one over the square root of n gives 4. From N200 to N800 the ratio is 1.98, where it gives 2.
+
+**Against H46 (ids 46200-46999), on the eight networks both rounds flew** (`s02_*` from H32, `t02_*` from H34):
+- **The same readings at 800 ids:** `s02_26011` ties `c02` in both rounds (+0.0002 here, -0.0000 in H46). The other seven are behind in both.
+- **The same order:** in both rounds the eight fall as `s02_26011`, `t02_26031`, `t02_26032`, `s02_26014`, `t02_26034`, `s02_26012`, `t02_26033`, `s02_26013`.
+- **Close margins:** each of the seven behind is within 0.0073 of its H46 margin (`t02_26033` -0.0327 here, -0.0400 there, is the widest).
+- **The same losers, in the same order:** the six that lost runs in H46 are the six of the eight that lose runs here, ranked the same by how many. Here (H46 in brackets): `s02_26013` 34 (42), `t02_26033` 25 (37), `s02_26012` 18 (28), `s02_26011` 10 (8), `t02_26031` 3 (7), `t02_26034` 1 (1).
+- The mean standard errors are over different sets of networks (eight there, twelve here) and are not compared.
+
+**What this shows.**
+- **H46 replicates.** A fresh 800 ids gives the same reading of each of the eight against `c02`, the same order and the same losers. H46's conclusion holds: "TIES" on 200 ids means "within about 0.01", and for these networks the series' 200-id readings are the 800-id readings.
+- **H45's four add one more network level with `c02`.** `n72_26011` ties at N800 and is second of the twelve there, 0.0018 below `s02_26011`. Two of the twelve stored networks are level with `c02` on 800 ids, and none is ahead.
+- **A near-tie can flip either way at 200 ids.** `n72_26014`, 0.007 behind at 800 ids, reads a tie at N200 and in two of the four blocks. `s02_26011`, level at 800, reads a win in B2. A single 200-id audit could have reported either.
+- **Lost runs show early.** A lost run falls inside the first 50 ids.
+
+**Expectations, hit and missed (registered in section 5).**
+- **Held:**
+  - Part A: 3 of 12 at N200 (80, modal 1 to 3); fewer at N800 than at N200 (65: 2 against 3); more at N50 than at N200 (65: 4 against 3).
+  - Part B: the best at N800 is `s02_26011` (50).
+  - Part C: above 0.9 at N400 (80: 0.98), above 0.8 at N200 (75: 0.95), above 0.7 at N100 (65: 0.87), above 0.5 at N50 (65: 0.85); and the correlations fall as the size falls (55).
+  - Part D: the blocks' counts span at least 2 (55: 1 to 3).
+  - Part E: at least one reading changes between N200 and N800 (65: `n72_26014`).
+  - Part F: the N800 se is within 10 percent of half the N200 se (85: 0.00216 against 0.00214).
+  - Part H: `c02` beats the autopilot at every size (85).
+- **Missed:**
+  - Part G, second half: the first loss at N400 or N800 (60). It is at N50.
+- **On the less likely side:**
+  - Part B: the best at N50 is `s02_26011` (30).
+  - Part G, first half: some network loses a run at N800 (40). Eight do.
+  - The flight was interrupted (30). It ran in two parts.
+
+**What this does NOT say.**
+- It does not say 800 ids is enough, or that a larger audit would find a network that beats `c02`. The 800-id reading has its own error, about 0.002 per pairing.
+- The nested sizes are prefixes of one flight, not independent draws. The blocks are four draws of 200.
+- The twelve networks are three groups of four that share a recipe, and the correlations are over twelve points.
+- H46 and H70 fly the same eight networks on the same task, so the replication is of the audit, not of the searches.
+- It covers price 0.02, 160 s and one commit, and its flight ran in two parts.
+
+## Round H70, RESULT (flown on the rig; data `rig-results/head-to-head70.json` and `head-to-head70-c0` to `-c7`, branch `rig-data-dec`): AT 800 IDS TWO OF THE TWELVE TIE `c02` AND TEN ARE BEHIND IT; THE COUNT FALLS WITH SIZE, THE RANKING AGREES WITH THE 800-ID RANKING AT EVERY SIZE, AND THE SE FOLLOWS ONE OVER THE SQUARE ROOT OF N
+
+**This round replicates H46** (see its CORRECTION above); it adds four networks, fresh ids and the per-size se, and nothing else.
+
+**The checks.** All fourteen PASS. The ids are 90200-90999, 800 of them, sixteen arms, both conditions. The file records the flight's range and the per-arm files (`-c0` to `-c7`); it carries no wall-clock total.
+
+**The verdict, as printed:** NETWORKS NOT BEHIND C02 AT N50 4, N100 3, N200 3, N400 2, N800 2 (OF 12); BEST OF THE TWELVE AT N50 s02_26011, N100 s02_26011, N200 n72_26011, N400 s02_26011, N800 s02_26011; RANK CORRELATION OF THE TWELVE WITH THEIR N800 RANKING: N50 0.85, N100 0.87, N200 0.95, N400 0.98; NETWORKS NOT BEHIND C02 IN THE FOUR 200-ID BLOCKS: B0 3, B1 1, B2 3, B3 3 (OF 12); NETWORKS WHOSE READING AGAINST C02 CHANGES BETWEEN N200 AND N800: n72_26014 TIES -> IS BEHIND; MEAN STANDARD ERROR OF THE TWELVE'S PAIRED MARGIN OVER C02: N50 0.01056, N100 0.00609, N200 0.00427, N400 0.00323, N800 0.00216; LOST SUBS IN THE TWELVE AT N800: s02_26011 10, s02_26012 18, s02_26013 34, t02_26031 3, t02_26033 25, t02_26034 1, n72_26011 4, n72_26012 4; FIRST LOSS AT: N50; C02 MINUS THE AUTOPILOT AT N50 BEATS, N100 BEATS, N200 BEATS, N400 BEATS, N800 BEATS.
+
+**At 800 ids.** Paired against `c02` (penalised priced score at 0.02), `s02_26011` +0.0002 (se 0.0024, 454 better, 346 worse) TIES and `n72_26011` -0.0016 (se 0.0019, 380/420) TIES; the other ten are IS BEHIND, from `n72_26014` -0.0068 (se 0.0016) to `s02_26013` -0.0400 (se 0.0035). The audit means by rank are `s02_26011` 0.7684, `n72_26011` 0.7666, `n72_26014` 0.7614, down to `s02_26013` 0.7282. The four 200-id blocks read `s02_26011` TIES, TIES, BEATS, TIES: one block of four says BEATS, the 800 ids say +0.0002.
+
+**Expectations scored.** Part A: 3 at N200 is inside the modal 1 to 3 (held), but not the point value 2; the count at N800 (2) is lower than at N200 (3), held (modal, 65 percent); the count at N50 (4) is higher than at N200, held (65). Part B: the best at N800 is `s02_26011`, held (modal, 50 percent); the best at N50 is `s02_26011`, held (30, not modal). Part C: the correlations are 0.98, 0.95, 0.87 and 0.85, above 0.9, 0.8, 0.7 and 0.5, all held, and they fall with the size, held (55). Part D: the blocks span 2 (3, 1, 3, 3), held (55). Part E: one network changes between N200 and N800, held (65). Part F: the N800 se 0.00216 against half the N200 value 0.002135 is 1.2 percent above it, held (85). Part G: some network loses a run at N800, held (40, not modal); the first loss at N400 or N800 **missed**: the first loss is inside the first 50 ids. Part H: `c02` BEATS the autopilot at every size, held (85). The restart expectation (30 percent) is not scored: the file carries no record of it.
+
+**Post hoc, labelled.** The rank correlation at N50 is already 0.85, higher than expected, because the twelve are spread over about 0.04 of the audit mean against a 50-id se of 0.011; this is a reading of one flight, not a rule. The lost runs are concentrated in three networks (`s02_26013` 34, `t02_26033` 25, `s02_26012` 18) which are also three of the four furthest behind `c02`: nothing here tests the link.
+
+**What this does not say.** The sizes are nested prefixes of one flight, so the five readings are not independent audits; only the four blocks are. It says nothing at other prices and nothing about whether a larger audit would find a network that beats `c02`: the best of the twelve is level with it at 800 ids. It repeats H46's reading at the same sizes with four more networks.
 
 ## Round H71, REGISTERED (2026-11-23, before anything is built, searched or flown; every round through H63 is read; H64 to H70 are registered and built, not flown): A DIFFERENT PRICE -- THE SEARCH AT 0.03, BETWEEN THE LAWS OF 0.02 AND 0.04
 ### 1. Why
@@ -3963,6 +4116,20 @@ Part A: BEATS 97, TIES 2, IS BEHIND 1. Part B: BEATS 35, TIES 45, IS BEHIND 20. 
 ### 7. What this does NOT say
 A warm start that wins says the start mattered at this price for these seeds, not that it is the best start; it borrows a network searched at another price, so it is not a search at 0.64 from scratch. Four seeds are four draws. The cold twins are H88's stored networks on a new audit, not a new cold search. It says nothing about other prices.
 
+## Round H89, RESULT (flown on the rig; data `rig-results/head-to-head89.json`, `head-to-head89-search.jsonl` and the four `-state-*` files, branch `rig-data-dec`): THE WARM START AT 0.64 BEATS `c02` AND TIES H88'S CHAMPION, BEATS ITS COLD TWIN IN THREE SEEDS OF FOUR AND ITS OWN START IN ALL FOUR, AND ITS CHAMPION DRAWS MORE POWER THAN H88'S
+
+**The checks.** All sixteen PASS. Four searches of 1800 iterations, each started from H75's 0.32 network of the same seed, with checkpoints at 900, 1200, 1500 and 1800 of 963 finite weights; price 0.64 and H32's 72 train ids in every record. The audit is 108400-108599 (200 ids), 160 s, dark and lit.
+
+**The verdict, as printed:** THE WARM CHAMPION BEATS C02; THE WARM CHAMPION TIES H88'S CHAMPION; AGAINST THE COLD START: 3 AHEAD, 1 BEHIND, 0 TIED; AGAINST THEIR START: 4 AHEAD, 0 BEHIND, 0 TIED; LOST SUBS IN THE W64 NETWORKS: w64_26012 12, w64_26013 2; NETWORKS NOT BEHIND C02: 4 OF 4; THE WARM CHAMPION'S MEAN POWER IS BELOW H88'S CHAMPION'S: NO; WARM MINUS COLD MEAN AUDIT VALUE: 0.2073 (se 0.1093); WITHIN 2 SE OF ZERO: YES.
+
+**The champion.** `w64_26011` (held-out 0.2388 at 1800, the best of the four at every checkpoint). At 0.64 it is +2.1219 over `c02` (se 0.0517; 200 better, 0 worse), +1.4151 over `q04`, and +0.0122 over H88's champion `p64_26013` (se 0.0109; 110/90), a TIE. Its mean power is 0.59 kW against H88's champion's 0.51. The per-seed shifts against the cold twin are +0.2464, +0.4192, **-0.0992** (seed 26013, the seed that was H88's champion) and +0.2627. The searches lost 877, 2645, 1372 and 204 flights. All four searches resumed after interruptions (26011 and 26013 from 1300 to 1500, 26012 from 1250 to 1450, 26014 from 1300 to 1500).
+
+**Expectations scored.** Part A BEATS held (97 percent, modal). Part B TIES held (45, modal). Part C modal 3 AHEAD held (35, modal). Part D modal 3 AHEAD **missed**: 4 ahead (25 percent). Part E, a lost sub, held (40, not modal). Part F 4 OF 4 held (90). Part G, NO held (the registered 35 percent was for YES). Part H: the mean is above zero, held (80); WITHIN 2 SE: YES, held (40, not modal). The warm champion is not seed 26013, held (55). A restart interrupted the searches, held (25, not modal). The expectation that every warm search loses fewer flights than its cold twin is not scored here: H88's counts are in H88's result.
+
+**Post hoc, labelled.** The warm-minus-cold mean of 0.2073 has se 0.1093, so it is inside 2 se and rests on three seeds; seed 26013 goes the other way by 0.0992 at 0.64 and 0.0406 at 0.32. The warm networks' audit means at 0.64 rank `w64_26011` 0.2214, `w64_26012` 0.2185, then H88's `p64_26013` 0.2092. Their dark audit scores (0.57 to 0.61) are far below `c02`'s 0.87; they beat it only because the price of 0.64 per kilowatt takes `c02`'s 4.9 kW away.
+
+**What this does not say.** It does not say a warm start finds a better optimum: the champion ties H88's, on one audit of 200 ids and one draw per seed. It does not rank the warm start against the cold start in general (the mean is within 2 se) and says nothing at other prices or on other ids.
+
 ## Round H90, REGISTERED (2026-12-08, before anything is built, searched or flown; the state of the series as at H89): NEW SEEDS AT 0.64 -- IS H88'S LOW-POWER CHAMPION A LUCKY DRAW?
 ### 1. Why
 H88's champion (seed 26013) draws 0.51 kW and beats H75's champion at 0.64, but it is one seed in four: the other three draw 0.90 to 1.16 kW and two of them end behind their 0.32 twins. Every champion reading of H88 rests on that one seed. This round runs **H88's search byte for byte on four new seeds**, as H74, H76 and H78 did for H32, H55 and H61, and asks how often the search at 0.64 finds a pilot below H75's champion's power.
@@ -4027,6 +4194,20 @@ Part A: BEATS 40, TIES 50, IS BEHIND 10. Part B: modal 2 AHEAD (0: 8, 1: 22, 2: 
 ### 7. What this does NOT say
 It continues four searches; the twin pairings measure the continuation, not independent draws. A seed that does not recover in 3600 iterations may recover later or from another start (H89). It says nothing about other prices.
 
+## Round H91, RESULT (flown on the rig; data `rig-results/head-to-head91.json`, `head-to-head91-search.jsonl` and the four `-state-*` files, branch `rig-data-dec`): THE 3600-ITERATION CHAMPION BEATS H88'S, H75'S AND `c02` AT 0.64, DRAWS LESS POWER, AND THREE OF FOUR SEEDS ARE STILL CLIMBING
+
+**The checks.** All sixteen PASS. H88's four searches at 0.64, continued from 1800 to 3600 iterations, with checkpoints added at 2400, 3000 and 3600. Audit 108800-108999 (200 ids), 160 s, dark and lit. The searches never resumed (no container restart).
+
+**The verdict, as printed:** THE 3600 CHAMPION BEATS H88'S CHAMPION; TWINS: 3 AHEAD, 0 BEHIND, 1 TIED; THE 3600 CHAMPION BEATS H75'S CHAMPION; THE 3600 CHAMPION BEATS C02; LOST SUBS IN THE 3600 NETWORKS: p64l_26011 25; THE 3600 CHAMPION'S MEAN POWER IS BELOW H88'S CHAMPION'S: YES; SEEDS STILL CLIMBING AT 3600: 3 OF 4; 3600 MINUS 1800 MEAN AUDIT VALUE: 0.1449 (se 0.0812); WITHIN 2 SE OF ZERO: YES.
+
+**The champion.** `p64l_26013` (held-out 0.2920 at 3600, from 0.2111 at 1800; the champion at every checkpoint). At 0.64 it is +2.3072 over `c02` (se 0.0516; 200/0), +0.0755 over H88's champion (se 0.0058; 177/23) and +0.1202 over H75's `p32_26014` (se 0.0114; 164/36). Its mean power is 0.40 kW against H88's 0.51. The per-seed shifts over the 1800 networks are +0.0231 (a TIE, and the network that loses 25 runs), +0.3841, +0.0755 and +0.0970. The held-out values at 3600 of the two seeds that ended H88 below zero are +0.1837 (26012) and +0.0414 (26014); 26012 was still at -0.2211 at 2400. The searches lost 6398, 6022, 931 and 2453 flights.
+
+**Expectations scored.** Part A: BEATS was registered at 40 percent and TIES at 50, so the modal reading **missed**. Part B: 3 AHEAD (25 percent, modal was 2) **missed**. Part C BEATS held (85); Part D BEATS held (99). Part E, a lost sub, held (70). Part F, YES, held (60). Part G: 3 of 4 still climbing was registered at 10 percent (modal 1) and **missed**. Part H: above zero, held (85); WITHIN 2 SE: YES, held (45, not modal). At least one of 26012 and 26014 positive at 3600: both are, held (35, not modal). The 3600 champion is seed 26013, held (75). No restart, held (75 that there would be none).
+
+**Post hoc, labelled.** The audit means at 0.64 rank `p64l_26013` 0.2741 first, then H88's `p64_26013` 0.1985 and `p32_26014` 0.1539. The extra 1800 iterations add 0.1449 on average (se 0.0812) but the sum is dominated by seed 26012 (+0.3841); the other three are +0.0231 to +0.0970. Seed 26011 has the widest train-to-held gap at 3600 (0.1243) and the one network with lost runs.
+
+**What this does not say.** It does not say the search has converged or will go on climbing: three seeds had not stopped at 3600 on the series' own reading, and four seeds of one recipe is a small sample. The 0.1449 is inside 2 se. It is one audit of 200 ids at 0.64 and says nothing about other prices.
+
 ## Round H92, REGISTERED (2026-12-08, before anything is built, searched or flown; the state of the series as at H89): A PRICE BETWEEN -- THE SEARCH AT 0.48, WHERE DOES THE SEARCH STOP FINDING THE LOW-POWER PILOT?
 ### 1. Why
 At 0.32 all four of H75's searches found pilots of 0.66 to 0.93 kW and none lost more than one audit run; at 0.64 only one of H88's four went lower, and two went wrong. This round runs **H88's search at 0.48**, halfway, to see whether the descent is smooth there and how many seeds still find it.
@@ -4052,6 +4233,20 @@ Part A: BEATS 97, TIES 2, IS BEHIND 1. Part B: BEATS 95. Part C: against H75's c
 ### 7. What this does NOT say
 One price between two is one point; it does not locate a threshold. Four seeds are four draws, and H88 showed the seed ranking changes with the price. It says nothing about warm starts or longer searches.
 
+## Round H92, RESULT (flown on the rig; data `rig-results/head-to-head92.json`, `head-to-head92-search.jsonl` and the four `-state-*` files, branch `rig-data-dec`): THE SEARCH AT 0.48 BEATS `c02` AND THE LAW OF 0.04 AND IS BEHIND BOTH H75'S CHAMPION (0.32) AND H88'S (0.64)
+
+**The checks.** All sixteen PASS. Four searches of 1800 iterations at price 0.48 on H32's 72 train ids, checkpoints at 900, 1200, 1500 and 1800; audit 109000-109199 (200 ids), 160 s, dark and lit, read once at 0.48 and at 0.64. All four searches resumed from 1100 and 1350.
+
+**The verdict, as printed:** THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; AT 0.48 THE CHAMPION IS BEHIND H75'S CHAMPION AND IS BEHIND H88'S CHAMPION; TWINS AGAINST 0.32: 1 AHEAD, 1 BEHIND, 2 TIED; LOST SUBS IN THE P48 NETWORKS: p48_26012 6; NETWORKS NOT BEHIND C02: 4 OF 4; NETWORKS BELOW H75'S CHAMPION'S POWER: 0 OF 4; THE CHAMPION'S MEAN POWER LIES BETWEEN H88'S AND H75'S CHAMPIONS': NO.
+
+**The champion.** `p48_26014` (held-out 0.2344 at 1800; 0.2377 at 1500). At 0.48 it is +1.4982 over `c02` (se 0.0374; 200/0), +1.0078 over `q04` (199/1), **-0.0283** against H75's `p32_26014` (se 0.0075; 65/135) and **-0.0394** against H88's `p64_26013` (se 0.0108; 72/128). Read at 0.64 it is behind both again (-0.0364 and -0.0722). Its mean power is 0.71 kW; H75's champion draws 0.66 and H88's 0.51, so it is above both. Against its 0.32 twins at 0.48: seed 26013 +0.0810, seeds 26011 and 26012 tie (+0.0101, +0.0047) and 26014 is behind (-0.0283). The audit means at 0.48 rank `p64_26013` 0.2800, `p32_26014` 0.2689, `p48_26014` 0.2407.
+
+**Expectations scored.** Part A BEATS held (97, modal). Part B BEATS held (95). Part C: against H75's champion IS BEHIND was registered at 20 percent (modal TIES 45) and **missed**; against H88's IS BEHIND at 35 (modal TIES 40) **missed** on the modal reading. Part D: 1 AHEAD (20 percent, modal 2) **missed**. Part E, a lost sub, held (50, not modal). Part F 4 OF 4 held (85). Part G: 0 below H75's power (12 percent, modal 2) **missed**. Part H: NO held (the registered 45 percent was for YES). No search ended below zero held-out at 1800 (the registered 35 percent was for at least one): the four held-out values are 0.1842, 0.2030, 0.2182 and 0.2344. A restart interrupted the searches: it did, 25 percent, not modal.
+
+**Post hoc, labelled.** The 0.48 champion is the same seed as H75's champion (26014) and loses to it at 0.48; the interpolated price found no network that beats the nearer ends' champions. The lost runs (6 in total) are all in `p48_26012`; at 0.64 H88's `p64_26012` loses 35.
+
+**What this does not say.** It does not say 0.48 is a bad price: the champion beats `c02` by a large margin and a 0.0283 gap to H75's champion is one audit of 200 ids at a single draw per seed. It says nothing about other prices or ids.
+
 ## Round H93, REGISTERED (2026-12-08, before anything is built or flown; every round through H63 is read, and H68, H71 to H88 are read; H64, H66 and H70 are registered and built, not flown; H89 to H92 are registered and built, not flown; H94 and H95 are registered with this one): A SECOND AUDIT -- H88'S THIRTEEN ARMS ON 200 FRESH IDS, DOES H88'S READING REPEAT?
 ### 1. Why
 H88's headline -- one seed in four (26013) keeps descending in power, beats `c02`, the law of 0.04 and H75's champion, while two seeds fall behind their 0.32 twins -- rests on one audit of 200 ids, read once. H88's champion beat H75's champion by +0.0343 (se 0.0124), 2.8 se, and every later round at 0.64 (H89 to H91) compares against these stored networks. This round flies **H88's audit again, unchanged, on 200 fresh ids**: no search, no new network.
@@ -4075,6 +4270,20 @@ A: BEATS 97. B: BEATS 95. C: BEATS 55, TIES 40, IS BEHIND 5. D: the same 1 AHEAD
 
 ### 7. What this does NOT say
 A second audit of the same networks tests the audit, not the search: it cannot say whether another four seeds would find a pilot like 26013's (H90 asks that). Two audits of 200 ids are still two samples of one id distribution.
+
+## Round H93, RESULT (flown on the rig; data `rig-results/head-to-head93.json`, branch `rig-data-dec`; a result file only: this round ran no search, so there are no search or state files): H88'S HEADLINE READS THE SAME ON 200 FRESH IDS IN SEVEN PARTS OF EIGHT
+
+**The checks.** All eighteen PASS. H88's thirteen arms flown again on ids 109400-109599 (200), 160 s, dark and lit, read once; the stored networks are H88's.
+
+**The verdict, as printed:** THE CHAMPION BEATS C02; THE CHAMPION BEATS THE LAW OF PRICE 0.04; THE CHAMPION BEATS H75'S CHAMPION; TWINS: 1 AHEAD, 2 BEHIND, 1 TIED; LOST SUBS IN THE P64 NETWORKS: p64_26011 22, p64_26012 26; NETWORKS NOT BEHIND C02: 4 OF 4; THE CHAMPION'S MEAN POWER IS BELOW H75'S CHAMPION'S: YES; AT 0.32 THE CHAMPION TIES H75'S CHAMPION, AT 0.16 THE CHAMPION IS BEHIND H61'S CHAMPION; PARTS AS H88 READ THEM: 7 OF 8. The one part that differs is the lost-sub list: H88 printed p64_26011 8, p64_26012 22, p64_26014 1; here p64_26011 22, p64_26012 26 and none for 26014.
+
+**The champion.** `p64_26013` at 0.64: +2.2077 over `c02` (se 0.0555; 200/0; H88 +2.2407), +1.5000 over `q04` (H88 +1.5088) and **+0.0468 over H75's `p32_26014` (se 0.0108; 132/68)**, against H88's +0.0343 (se 0.0124). It draws 0.51 kW against H75's 0.65. At 0.32 it ties H75's champion (+0.0030, se 0.0098) and at 0.16 it is behind H61's champion `p16_26012` (-0.0227, se 0.0105). Against the 0.32 twins at 0.64: 26011 -0.0462 (TIES), 26012 -0.2719 (WORSE), 26013 +0.2124 (BETTER), 26014 -0.2003 (WORSE).
+
+**Expectations scored.** A BEATS held (97). B BEATS held (95). C BEATS held (55, modal). D the same twins reading (1, 2, 1) held (45). E: the champion loses no run, held (75); `p64_26012` loses the most (26 against `p64_26011`'s 22), held (80). F 4 OF 4 held (70). G YES held (85). H the same text held (40, as a joint reading not the likelier one). I: 7 OF 8 was registered at 25 percent, the modal 6 OF 8 (35) **missed**; the number is 7.
+
+**Post hoc, labelled.** The champion's lead over H75's champion is 0.0468 on the new ids, 4.3 se, against H88's 2.8 se. The lost-run counts differ between the two audits by more than the other readings do (8 against 22 for `p64_26011`); that is the number least settled by 200 ids.
+
+**What this does not say.** Two audits of 200 ids are two draws of one recipe: it does not rule out an id set on which the champion loses to H75's. It does not test other seeds or prices.
 
 ## Round H94, REGISTERED (2026-12-08, before anything is built or flown; the state of the series as at H93): WHAT THE LOW-POWER PILOT DOES -- SECOND-BY-SECOND TRACES OF H88'S CHAMPION AGAINST H75'S CHAMPION, c02 AND THE AUTOPILOT
 ### 1. Why
@@ -4100,6 +4309,20 @@ A: YES 80. B: YES 65. C: YES 45. D: YES 70. E: YES 65. The champion's coasting s
 ### 7. What this does NOT say
 Means of counters describe a policy, they do not explain it: a network of 963 weights is not read here, only watched. Forty ids are a sample for description, not for ranking. It says nothing about other prices' champions.
 
+## Round H94, RESULT (flown on the rig; data `rig-results/head-to-head94.json`, branch `rig-data-dec`; a result file only, with the traces and the penalty record inside it; no search): THE CHAMPION'S SAVING IS A BOAT THAT HARDLY MOVES: 0.35 M/S, IN REVERSE ON 60 PERCENT OF TICKS, AND IT STEERS WORSE THAN EVERY OTHER ARM
+
+**The checks.** All six PASS. Ids 109600-109639 (40), 160 s, dark and lit, read once; descriptive, nothing read at 2 se beyond the printed paired means.
+
+**The verdict, as printed:** THE CHAMPION'S MEAN SPEED IS BELOW H75'S CHAMPION'S: YES; THE CHAMPION REVERSES ON MORE TICKS THAN ANY OTHER ARM: YES; THE CHAMPION'S POWER IN THE DARK IS BELOW ITS POWER IN THE LIGHT: NO; THE CHAMPION'S MEAN HEADING ERROR IS ABOVE H75'S CHAMPION'S: YES; P64_26012'S MEAN SPEED IS ABOVE THE CHAMPION'S: YES.
+
+**The trace (dark, over the 40 flights).** Speed, reverse share, coasting share, power, heading error: autopilot 2.098 m/s, 2.0%, 1.8%, 3.98 kW, 0.988 rad; `c02` 2.049, 8.0%, 13.1%, 4.69 kW, 0.809; `p32_26014` 0.901, 32.0%, 50.2%, 0.67 kW, 1.250; **`p64_26013` 0.356 m/s, 59.5%, 23.8%, 0.52 kW, 1.426**; `p64_26012` 1.144, 22.9%, 26.7%, 1.22 kW, 1.305 (3 lost in the dark, 4 lit). The lit flights read the same to two decimals. The champion's thrust command averages -0.105. Paired over the 80 flights the champion minus H75's champion is speed -0.548 (se 0.020), reverse +0.286, power -0.153 kW (se 0.019), heading error +0.1885 (se 0.0330); minus `p64_26012` speed -0.788, power -0.677, heading error +0.1328. Its dark power minus its lit power is +0.002 kW (se 0.007).
+
+**Expectations scored.** A YES held (80). B YES held (65). C YES (it draws less in the dark): registered 45 percent, the answer is **NO**, so the modal NO held. D YES held (70). E YES held (65). The champion's coasting share is the largest of the five: registered 55 percent and **missed**; it is 23.6 percent, third behind `p32_26014`'s 51.6 and `p64_26012`'s 26.6. On at least one id the champion's mean speed is below 1 m/s: held (50), on every id listed, the slowest `sb-109627` at 0.112 m/s.
+
+**Post hoc, labelled.** The two networks that draw least do it differently: H75's champion coasts (about half its ticks) at 0.9 m/s; H88's champion reverses (60 percent of its ticks) at a third of a metre per second. The five ids of its least power (0.36 to 0.39 kW) run at 0.12 to 0.40 m/s with 61 to 74 percent of ticks in reverse.
+
+**What this does not say.** It is a description of 40 ids in still water; it does not say why the search found this behaviour or whether a pilot that reverses is a sensible vehicle. It does not say the saving survives a current (H95 asks).
+
 ## Round H95, REGISTERED (2026-12-08, before anything is built or flown; the state of the series as at H93; one feasibility check WAS run before this registration and is reported here): A HARDER SEA -- H88'S NETWORKS IN A STEADY CROSS-CURRENT, DOES THE LOW-POWER PILOT KEEP ITS SAVING AND ITS SUBS?
 ### 1. Why
 Every audit of the 0.64 series flew in still water. The tank takes a steady current (`setCurrent`, at most 1.5 m/s), and no round has used it. A pilot that saves power by thrusting little may be the first to lose a sub, or its saving, when the water moves. **The feasibility check, run before this registration and on ids no round uses:** H88's champion and the autopilot flew ids 109300-109301 at 160 s, dark and lit, in still water and in currents of 0.75 m/s across and along the tank and 1.5 m/s across; in still water the champion drew 0.44 to 0.54 kW, in the 0.75 m/s cross-current 1.53 to 1.66 kW, about the autopilot's 1.8 to 2.2 kW; no run was lost. The expectations below were written after seeing those numbers.
@@ -4123,6 +4346,20 @@ A: BEATS 75, TIES 15, IS BEHIND 10. B: BEATS 30, TIES 40, IS BEHIND 30. C: the c
 
 ### 7. What this does NOT say
 One current, in one direction, at one speed, is one harder sea; it does not map how the saving falls with the current. The networks were searched in still water: a pilot searched in a current might do quite differently. It says nothing about H89 to H92's networks.
+
+## Round H95, RESULT (flown on the rig; data `rig-results/head-to-head95.json`, branch `rig-data-dec`; a result file only, with the still and current flights inside it; no search): IN A STEADY CURRENT OF 0.75 M/S THE CHAMPION STILL BEATS `c02`, IS BEHIND H75'S CHAMPION, AND ITS POWER TRIPLES FROM 0.52 TO 1.48 KW
+
+**The checks.** All twelve PASS. H88's networks and comparators on ids 109640-109839 (200), 160 s, dark and lit, in still water and in a steady current of `[0, 0.75]` m/s; read once. The registered expectations were written after the feasibility check on ids 109300-109301.
+
+**The verdict, as printed:** IN THE CURRENT THE CHAMPION BEATS C02; IN THE CURRENT THE CHAMPION IS BEHIND H75'S CHAMPION; THE CHAMPION'S MEAN POWER: 1.48 KW IN THE CURRENT AGAINST 0.52 KW STILL; IN THE CURRENT THE CHAMPION DRAWS LESS THAN THE AUTOPILOT: YES; LOST SUBS IN THE CURRENT: p64_26011 15, p64_26012 36, p64_26014 2; NETWORKS NOT BEHIND C02 IN THE CURRENT: 4 OF 4; THE CHAMPION IS THE BEST OF H88'S FOUR IN THE CURRENT: NO; THE CHAMPION'S LEAD OVER C02, CURRENT MINUS STILL: -0.8556 (se 0.0437); WITHIN 2 SE OF ZERO: NO.
+
+**The numbers.** In the current at 0.64 the champion `p64_26013` is +1.3351 over `c02` (se 0.0575; 189/11), +0.6581 over `q04`, and **-0.5109 against H75's `p32_26014`** (se 0.0267; 12/188); it is behind all three other networks of its own search (-0.1477 to -0.3737). In still water the same flights give +2.1907 over `c02` and +0.0513 over H75's champion. Power, still then current: champion 0.52 then 1.48 kW (+0.956); the other four networks rise 0.06 to 0.08 kW; the autopilot falls 3.74 to 3.51 and `c02` 4.44 to 3.99. The audit means at 0.64 in the current rank `p32_26014` +0.0999, `p64_26011` -0.0373, `p64_26014` -0.0735, `p64_26012` -0.2633, `p64_26013` -0.4110 (still: `p64_26013` +0.2187 first). The champion loses no run in either sea; `p64_26011` and `p64_26012` lose 13 and 26 in still water and 15 and 36 in the current.
+
+**Expectations scored.** A BEATS held (75, modal). B IS BEHIND (30 percent; modal TIES 40) **missed**. C above 1.2 kW held (80). D YES held (60). E: some network loses a run, held (65); the champion loses at least one: no (registered 35). F 4 OF 4 held (55). G: the champion is still the best of the four: registered YES 55 percent, the answer is **NO**, so the modal **missed**. H: negative, held (80); WITHIN 2 SE: NO, held (75).
+
+**Post hoc, labelled.** The champion's lead over `c02` falls by 0.8556 (se 0.0437), about 40 percent of it; the other networks lose less (`p32_26014` at 0.64 goes from +1.7871 to +1.6048 over the autopilot, the champion from +1.8384 to +1.0939). The saving the champion makes by not thrusting is the saving a cross-current takes back.
+
+**What this does not say.** It is one current (0.75 m/s across the tank, one direction) on one set of 200 ids and four networks of one recipe; the feasibility check also flew 0.75 m/s along the tank and 1.5 m/s across, and those are not in this result. It says nothing about a current the search was trained in.
 
 ## Round H96, REGISTERED (2026-12-08, before anything is built or run; a new line of rounds, on cloth, outside the submarine series, which stands as at H95; H97 is registered with this one; two feasibility checks WERE run before this registration and are reported here): XPBD ON NEDO'S YARDSTICK -- HOW FAR FROM THE IMPLICIT-EULER MINIMUM DOES SWEK'S CLOTH SOLVER STOP AT 5, 10 AND 20 ITERATIONS?
 ### 1. Why
@@ -4261,6 +4498,14 @@ One run, one seed, on whatever GPU the rig has; NeDO's numbers were on an RTX 40
 **H100 AMENDED, before anything was run (2026-12-09): the command's file name, and a defect in H96 and H97 found by it.** Section 2 names the job's command `tools/ship/nedoTrainRig.mjs`. A rig job runs `tools/ship/rigRunner.mjs --rounds 100`, and the runner runs `tools/ship/headToHead<round>Cmd.mjs` and nothing else, so the command is `tools/ship/headToHead100Cmd.mjs` and `nedoTrainRig.mjs` is its library (the prerequisite check, the readings and the checks, gated by `nedoTrainRig-selfcheck.mjs` on a fake tree as section 6 says). Nothing else in H100 changes. Wiring it showed that the runner runs only a command's `search`, `fly` or `read` phase, and H96's and H97's commands (and H98's and H99's) offered only `run`: **the rig jobs rig-h96 and rig-h97, pushed with H96 and H97, would have been taken by a peer and done nothing.** H96, H97 and H99's commands now take `read` as `run`, and `peerJobs-selfcheck` has a row that every round in `rigOrder.json` offers a phase the runner runs (it went red by name with H97's command put back). The runner also counts a result whose report says `NOT RUN` as unfinished, so a GPU peer that lacks the data tries again once the owner has set it up. `tools/ship/nedoStamp.py` is the stamping H99's manifest had by hand, as a file, because H100's command runs it.
 
 **H99 AMENDED, a figure in the registration was wrong (2026-12-09).** Section 1 says the feasibility check took about 1.2 s a step, so the full 500,000-step schedule would take "about a week" on this CPU. The real 20,000-step run took 651 s, about 0.03 s a step. The feasibility check ran beside four mutation jobs on a four-core box, and its figure was the box's load, not the trainer's. Nothing registered depended on it (the budget was 20,000 steps either way), but the week was wrong: at 0.03 s a step the full schedule would be about four hours here, on sheets, without contact.
+
+## Round H100, RESULT (2026-12-14, data `rig-results/head-to-head100.json`, branch `rig-data-dec`): NOT RUN -- FIVE OF FIVE PREREQUISITES MISSING ON THE RIG
+
+**What the file records.** `notRun: true`, `steps: 300`, and five failed prerequisite checks, none of them a surprise to the registration (which said the run needs a CUDA card and the licensed data): **(1) GPU:** none with 10240 MiB (the rig has an NVIDIA GeForce GTX 1080 with 8192 MiB). **(2) PYTHON:** torch (no CUDA), warp and triton missing. **(3) NEDO:** no clone at `<home>/nedo` (`git clone https://github.com/zhojyu/nedo <home>/nedo && git -C <home>/nedo checkout 5f9e94f`). **(4) DATASETS:** `SMPL_python_v.1.1.0`, `hood_data`, `ccraft_data` and `vto-dataset` missing under `<home>/datasets/`. **(5) CACHES:** 0 of 7 HOOD garments, 0 of 8 ContourCraft garments, 0 of 56 motions (`python prepare_data.py --config train.yaml`). No step was trained and nothing was graded.
+
+**Expectations scored.** A (the run finishes 500,000 steps) was registered at 50 percent: the answer is **NO**, a miss in the not-modal direction, for the reason the registration gave. B, C and D were conditional on A and are **not scored**.
+
+**What this does not say.** It says nothing about whether NeDO's trainer reproduces the released network. It says the 8 GB card in this rig is below the 10 GB the README gives (9 to 10 GB at 500,000 steps), so even with the clone and the data the registered run would not start on it as configured; that is read from the prerequisite message, not from an attempt.
 
 ## Round H98, RESULT (2026-12-09): THE WGSL NETWORK IS NEDO'S NETWORK TO FLOAT32 (3 OF 3), THE GPU-DRIVEN SOLVER MATCHES THE PORT ON HANG (YES), AND ON SWIFTSHADER IT IS 3.9 TIMES SLOWER THAN JAVASCRIPT -- AS EXPECTED, AND SAYING NOTHING ABOUT A REAL GPU
 Run here, once, the full run (`node tools/ship/headToHead98Cmd.mjs run`, 300 lab steps, the browser at 60 frames), saved as `tools/ship/head-to-head98.json`. The adapter is Google's SwiftShader, a GPU emulated on the CPU; there is no GPU in this container.
@@ -5212,3 +5457,411 @@ Read against the cloth key (median ≤ 0.01, largest ≤ 0.1), NeDO-10 and NeDO-
 - Q3 (75%): hit. 300/300 on every arm.
 
 **For the lab.** The cloth proposer could judge DRAPE on NeDO's own fixed point and offer 10 iterations. That means choosing NeDO's friction model as the standard for DRAPE, which this round doesn't decide.
+
+## Round H115 (backlog: xpbd-compliance-sweep), RESULT (2026-12-10): NOT WEIGHED -- THE REFERENCE MISSED ITS BAR ON DRAPE
+`NOT WEIGHED: 1 check(s) failed -- 2.` H101's reference converged on **24565 of 25200 solves (97.48 percent; the bar is 99.5)**, and its energy estimate reached **2.17e-3** of a denominator (the bar is 1e-9). The misses are almost all in DRAPE: **HANG 8387 of 8400, DRAPE 7784 of 8400, TWIST 8394 of 8400.** Checks 1, 3, 4, 5 and 6 pass: every arm ran 300 finite steps with its pins on target; the reference was beaten on 0 of 24300 steps; **the control equals H101's run of H96's matched arm gap for gap in all three scenes**; the constants are the registered ones. Raw results: `brain/rig-results/head-to-head115.json`, run here on the CPU with `--parts 3` (about 75 minutes).
+**Why DRAPE, read from the run and not tested:** H96's and H101's arms all kept bending at 0.01 or stiffer, and on those the same reference converged on 2691 of 2700 DRAPE solves (H101). This round's softer-bending arms let the sheet fold over the sphere, and those steps are where L-BFGS (memory 50, 5 restarts) stops short. The per-arm split of the failures was not recorded (`runScene` keeps one list of solves per scene), so which arms carry them is not known.
+**Expectations:** none is graded; the verdict is not printed.
+
+**What the run shows, NOT WEIGHED and stated only so the next round can be registered against it** (20-iteration medians; stretch 0.25x / 1x / 4x of 1/15 m/N down, bending 0.01 / 1 / 100 across):
+- HANG: 1.0090 0.9372 0.8549 / 0.9330 0.8412 0.8619 / 0.9763 0.9517 0.9562.
+- DRAPE: 0.9040 0.6417 0.8671 / 0.9438 0.7162 0.6900 / 0.9288 0.8361 0.7574 (the scene whose reference failed).
+- TWIST: 0.9994 0.9975 0.9966 / 0.9997 0.9146 0.8946 / 0.9989 0.9358 0.8619.
+- Read plainly: softening bending moves every scene's gap more than moving stretch does, but nothing in the grid gets HANG or TWIST below 0.84. No compliance on this grid takes XPBD close to NeDO's per-step minimum; the best cell is still most of the way back to the inertial guess. The 5- and 200-iteration arms are in the JSON and are not summarised here, because the round is not weighed.
+
+**What would make it weighable:** a reference that converges on the soft-bending DRAPE steps (H101's route again: a stronger L-BFGS, or Newton with the exact Hessian, rerun on this round's own trajectories), registered before it is run. Nothing here changes H96's or H101's results.
+
+## Round H116 (backlog: xpbd-compliance-sweep), REGISTERED (2026-12-10, before anything is built or rerun; the user asked for it: "register the stronger DRAPE reference and rerun H115"; H115 stands NOT WEIGHED on H101's reference; feasibility checks WERE run before this registration, on the reference alone, and are reported here): H115 RE-GRADED ON A REFERENCE WITH A FALLBACK
+### 1. Why
+H115's run failed its check 2: H101's reference converged on 24565 of 25200 solves (97.48 percent, bar 99.5), DRAPE 7784 of 8400, its energy estimate reaching 2.17e-3 of a denominator. H101 said no third reference would be registered in this series without the user; the user has asked for one. **This round is registered after H115's run printed every arm's median gap; nothing here is blind**, and the RESULT will say so.
+### 2. The feasibility checks (the reference alone, on four H115 arms' own DRAPE trajectories, 1200 solves; no gap computed)
+The arms: (1x, 100, 20), (0.25x, 100, 200), (4x, 1, 5), (0.25x, 1, 20), chosen by their soft bending before any failure was looked at. H101's reference failed 79 of the 1200: 75 near misses ending between 1.0e-8 and 5.0e-8 N (line search with no step, or a stall), and **4 on (4x, 1, 5) that stalled far off, at 1.5e-3 to 3.2e-3 N** (the source of H115's 2.17e-3 estimate). On those 79, from the same start point: restarts 50 with stall 1000, 3 converged; H101's re-entered from its own end up to 10 times, 0; memory 100 (restarts 20, stall 1000), 58; memory 200, 72; **memory 400 (restarts 20, stall 2000), 74, the worst miss 2.33e-8 N and no far-off stall left.** Timed on 30 ordinary solves per scene, memory 400 costs 255 / 4769 / 4310 ms a solve against H101's 161 / 470 / 503 ms (HANG / DRAPE / TWIST), so it is used only where H101's fails.
+### 3. The reference (H116's)
+Every solve runs **H101's reference first, unchanged**. If it does not reach 1e-8 N, the same problem is solved again **from the same start point** with H101's settings but **memory 400, at most 20 restarts, stall 2000**, and the solve keeps **whichever of the two ends with the smaller largest free gradient component** (its x, energy terms and estimate). A solve H101's converges on is therefore bit for bit H101's. Everything else (tolerance 1e-10, accept 1e-8 N, 20,000 iterations each, Armijo on the element-wise energy difference) is H96's. **The bar is unchanged: 99.5 percent of solves at 1e-8 N, the energy estimate below 1e-9 of every denominator.**
+### 4. The readings
+H115's own verdict, checks, lines and expectations, unchanged, printed from a full rerun under H116's reference, with check 6 naming H116's reference instead of H101's and check 5 unchanged (the control against H101's run of H96's matched arm: a solve on which H101 converged is the same, so the control's gaps match wherever every one of its solves converged under H101; where one did not, check 5 is read as it falls and the RESULT says which). Plus H116's own line: `H116'S REFERENCE CONVERGED ON n OF m SOLVES (p PERCENT); THE FALLBACK RAN ON f AND RESCUED r`. If check 2 fails again, H115 stays NOT WEIGHED and no further reference is registered without the user.
+### 5. Expectations, recorded BEFORE anything is built or rerun
+Check 2 passes: 65 percent (the four arms suggest DRAPE near 99.5 alone; HANG and TWIST were already at 99.85 and 99.93). Check 5 passes: 80 percent. The verdict's B reads NO: 85 percent (from H115's print, not blind). The verdict's C reads 3 OF 3: 80 percent (not blind).
+### 6. What will be built
+`tools/ship/headToHead96.mjs`: `REFERENCES.h116 = { ...h101, fallback: { ...h101, memory: 400, restarts: 20, stall: 2000 } }`; `runScene` runs a reference's `fallback` on a solve that did not converge and counts it (no change for h96 or h101, which have none). `tools/ship/headToHead115.mjs` and its command take the reference (`--reference h116`, writing `head-to-head115-h116.json`; H115's own default and file stay as they are). The H115 gate gains rows: H116's reference equals H101's on a solve H101 converges on, and rescues one of the four far-off stalls. One full rerun here on the CPU (estimated 90 to 120 minutes).
+### 7. What this does NOT say
+The fallback changes only the minimiser of solves H101's reference could not finish; the readings are of the arms. One run.
+
+## Round H116 (backlog: xpbd-compliance-sweep), RESULT (2026-12-10): THE REFERENCE CLEARS ITS BAR; H115 IS STILL NOT WEIGHED, ON CHECK 5 BY TWO DIGITS IN THE SIXTEENTH PLACE
+`H116'S REFERENCE CONVERGED ON 25123 OF 25200 SOLVES (99.69 PERCENT); THE FALLBACK RAN ON 634 AND RESCUED 557.` HANG 8400 of 8400, **DRAPE 8323 of 8400** (from 7784), TWIST 8400 of 8400; the worst energy estimate is **2.36e-12** of a denominator (from 2.17e-3). **Check 2 passes.** Checks 1, 3, 4 and 6 pass too. Raw results: `brain/rig-results/head-to-head115-h116.json`, run here on the CPU with `--parts 3 --reference h116`.
+**Check 5 fails, so H115 is NOT WEIGHED again.** `NOT WEIGHED: 1 check(s) failed -- 5.` The control equals H101's run of H96's matched arm gap for gap in HANG and TWIST (300 of 300 each) and in DRAPE at 298 of 300. The two that differ are DRAPE steps 56 and 71: 0.7990224726084412 -> 0.7990224726084417 and 0.772092821004942 -> 0.7720928210049465. **On both, H101's reference had NOT converged** (it stops at 1.20e-8 and 2.93e-8 N, re-solved here on the arm's own trajectory), so H116's fallback re-solved them and the gap moved by about 5e-16. That is the case section 4 of the registration named, and it said the check is "read as it falls": it falls red. **The check was mis-specified at registration**: it should have compared only the steps on which H101's reference converged. That is said here and not repaired here; changing a check after its result is the user's decision, and a repaired check would be registered as such, not slipped in.
+**Expectations:** check 2 passes (65): **hit**. Check 5 passes (80): **missed**. The verdict's parts are not graded, because the round is not weighed.
+
+**What the verdict would read, NOT WEIGHED** (H115's medians are unchanged to the four digits printed, so nothing here is new against H115's RESULT):
+`AT 20 ITERATIONS THE SMALLEST MEDIAN STEP GAP: HANG 0.8412 (1x, 1) / DRAPE 0.6417 (0.25x, 1) / TWIST 0.8619 (4x, 100); ONE COMPLIANCE HAS A MEDIAN GAP BELOW 0.5 AT 20 ITERATIONS IN ALL THREE SCENES: NO; BENDING MOVES THE GAP MORE THAN STRETCH AT 20 ITERATIONS IN 3 OF 3 SCENES; THE BEST COMPLIANCE (1x, 100), THE GAP FALLS FROM 5 TO 20 TO 200 IN EVERY SCENE: NO; THE CONTROL AT 5 ITERATIONS: HANG 0.9558 / DRAPE 0.8613 / TWIST 0.9992`
+Read plainly: on a reference that now converges, the answer H115 pointed at stands. Softening bending matters more than stretch in every scene, but no compliance on this grid gets XPBD near NeDO's per-step minimum (the best cell is 0.64 in DRAPE and above 0.84 in HANG and TWIST), and for the best compliance more iterations do not keep closing the gap.
+
+**What this does NOT say.** It does not weigh H115. One run.
+
+## Round H116, AMENDED AFTER ITS RESULT (2026-12-10; the user's decision: "register the check 5 amendment and grade it"): CHECK 5 COMPARES ONLY THE STEPS H101'S REFERENCE FINISHED
+**This amendment is made after H116's result was read, and after every median it prints was known.** It changes one check and nothing else; the run it grades is the one already committed (`brain/rig-results/head-to-head115-h116.json`); nothing is rerun.
+**Why:** check 5 asked the control's gaps to equal H101's run of H96's matched arm at every step. H116's reference is H101's on every solve H101 finishes and different by construction on the ones it does not, so the check as registered could only pass if H101 had finished every control solve. It had not: 2 of 900. That was a mistake in H116's registration, which named the case and still left the check whole.
+**Check 5, as amended:** (a) on the control arm's own trajectory in each scene (which does not depend on the reference), H101's reference is run on every step and the steps it finishes at 1e-8 N are recorded, once, in `brain/rig-results/head-to-head115-control-h101.json`; (b) **on every step H101 finished, the control's gap equals H101's run of H96's matched arm to the last digit**; (c) **the steps left out are at most 1 percent of the 900** and every one of them is a step H101 did not finish (none left out for any other reason); (d) on a left-out step the two gaps differ by at most 1e-6 (the two minimisers agree to about 1e-8 N, so their gaps agree far closer than that; a larger difference would mean the fallback found a different minimum, which the check should catch). The line prints how many steps were left out and which.
+**Nothing else changes:** checks 1-4 and 6, the verdict and its parts, H115's expectations and H116's. The grading below says which readings were blind (none of the verdict's: H115's RESULT printed the medians).
+**Expectation, recorded before the amended check is built or run:** it passes, 90 percent (the two known steps fit (c) and (d) from what H116's RESULT printed; the recomputed mask could still differ from the run's own).
+
+## Round H116, AMENDED, GRADED (2026-12-10): ALL SIX CHECKS PASS; H115 IS WEIGHED, ON H116'S RUN AND A CHECK 5 AMENDED AFTER THE RESULT
+**Read this with the amendment's caveat in front of it: check 5 was changed after H116's result had been read and every median in the verdict was known.** Under check 5 as H115 and H116 registered it, the round is still NOT WEIGHED; it is weighed only under the amendment above. Nothing was rerun: the grade is `node tools/ship/headToHead115Cmd.mjs run --reference h116 --from-json brain/rig-results/head-to-head115-h116.json` on the committed run, with the mask written once by `headToHead115Cmd.mjs mask`.
+**The mask** (`brain/rig-results/head-to-head115-control-h101.json`, H101's reference on the control arm's own trajectory): HANG 300 of 300 finished, DRAPE 298 of 300 (not 56, not 71), TWIST 300 of 300 -- the same two steps H116's RESULT named, found independently of the run.
+**Check 5 (amended): OK.** `2 of 900 steps left out (H101 did not finish them): DRAPE 56, DRAPE 71`; on the other 898 the control equals H101's run of H96's matched arm to the last digit, and the two left out differ by about 5e-16. Checks 1, 2 (25123 of 25200, worst estimate 2.36e-12), 3, 4 and 6: OK, as in H116's RESULT.
+`VERDICT: AT 20 ITERATIONS THE SMALLEST MEDIAN STEP GAP: HANG 0.8412 (1x, 1) / DRAPE 0.6417 (0.25x, 1) / TWIST 0.8619 (4x, 100); ONE COMPLIANCE HAS A MEDIAN GAP BELOW 0.5 AT 20 ITERATIONS IN ALL THREE SCENES: NO; BENDING MOVES THE GAP MORE THAN STRETCH AT 20 ITERATIONS IN 3 OF 3 SCENES; THE BEST COMPLIANCE (1x, 100), THE GAP FALLS FROM 5 TO 20 TO 200 IN EVERY SCENE: NO; THE CONTROL AT 5 ITERATIONS: HANG 0.9558 / DRAPE 0.8613 / TWIST 0.9992`
+**D's numbers** (median gap of (1x, 100) at 5 -> 20 -> 200 iterations): HANG 0.8838 -> 0.8619 -> 0.8621; DRAPE 0.7479 -> 0.6900 -> 0.7180; TWIST 0.9771 -> 0.8946 -> 0.8943. It falls from 5 to 20 everywhere and then stops (HANG and TWIST level to the third digit) or rises (DRAPE): two hundred iterations buy nothing over twenty.
+**H115's expectations, graded** (none blind: H115's RESULT, NOT WEIGHED, printed every median first). A, every scene's best median below 0.9 (55): **hit** (0.8412, 0.6417, 0.8619). A, the best arm in at least 2 of 3 scenes has bending compliance 1 or more (60): **hit**, 3 of 3. B, YES (35): **missed** -- NO; the closest cell is 0.64. C, at least 2 OF 3 (60): **hit**, 3 OF 3. D, YES (40): **missed** -- NO. Check 5 passes (90): **missed as registered; passes only as amended.**
+**H116's:** check 2 passes (65): **hit**. Check 5 passes (80): **missed** as registered. B reads NO (85): **hit**. C reads 3 OF 3 (80): **hit**. **The amendment's:** passes (90): **hit**.
+**Read plainly:** XPBD's compliance does not close the gap to NeDO's per-step minimum on these scenes. Bending compliance is the knob that matters (it beats stretch in every scene), soft bending (1) wins in HANG and DRAPE and stiff bending (100) in TWIST, and past twenty iterations nothing improves. The best cell anywhere is DRAPE (0.25x, 1, 20) at 0.64: it leaves 64 percent of the step's possible energy drop untaken; HANG and TWIST stay above 0.84.
+**What this does NOT say.** One run; one grid (three values per axis); dt 1/300 only; no claim about XPBD at a different time step, substep count or a finer grid. The weighing rests on a check changed after the result -- a later round that wants this weighed without that caveat registers H101-finished-steps as its check 5 before it runs.
+
+## Round H117 (backlog: xpbd-substeps), REGISTERED (2026-12-10, before anything is built or run; the user: "register and run the XPBD substep round")
+### 1. The question
+H115 (weighed on H116's run) found that past 20 iterations XPBD's step gap stops falling, and that bending compliance is the knob that matters. **Does splitting each step into substeps -- the same dt 1/300 step taken as S sub-frames of dt/S, k iterations each -- close the gap where more iterations did not?** In particular, at equal work (S x k = 20 constraint sweeps a step), do many substeps with one iteration beat one step with many?
+### 2. What is measured, and what it is measured against
+H96's three scenes (HANG, DRAPE, TWIST), 300 steps of dt 1/300, H96's step gap (E(x_arm) - E(x*)) / (E(x0) - E(x*)), on **H116's reference** (H101's L-BFGS with the memory-400 fallback). **x* is NeDO's backward-Euler minimiser at the full dt.** Substeps converge, as S grows, toward the continuous trajectory and not toward that minimiser (backward Euler at dt 1/300 carries its own damping), so a floor above 0 is expected even with many substeps; this round measures how close substeps get to NeDO's step, not which is closer to the true motion.
+### 3. The arms (27)
+Stretch compliance H96's matched 1/15 m/N (1x) throughout; bending compliance 0.01 / 1 / 100 (H115's three); substeps S 1 / 4 / 20; iterations per substep k 1 / 5 / 20. Ids `XPBD-B<b>-S<S>-K<k>`. A substep places the pins at its own end time (the last at exactly (n+1)dt), predicts with gravity over dt/S, runs k sweeps of the coloured constraint passes and the sphere projection with lambda reset per substep, and finalises velocity over dt/S. **S = 1 is H96's own xpbdArm, called as is.** The control is (0.01, S1, K5): H96's matched arm.
+### 4. The checks (the round is WEIGHED only if all six pass)
+1 every arm ran every step in every scene, every position finite. 2 H116's reference converged on at least 99.5 percent of its solves, the energy estimate below 1e-9 of every denominator. 3 the reference is not beaten (at most 0.5 percent of steps below -1e-6). 4 every pin at its target at every step in every arm. **5 every S = 1 arm that H115 also ran (k 5 and 20, all three bendings: 6 arms, 3 scenes) has H115's H116-run gaps to the last digit** (same reference, same arm, same code path: no mask needed, and none will be added). 6 the scenes, dt, steps, reference and grid are the registered ones.
+### 5. The verdict's parts
+A, EQUAL WORK 20: for each scene and bending, the medians of (S1, K20), (S4, K5), (S20, K1), and in how many of the 9 cells (S20, K1) is the smallest. B: ONE ARM HAS A MEDIAN BELOW 0.5 IN ALL THREE SCENES: YES (which) / NO. C: the smallest median per scene over all 27 arms, and its arm. D: AT ONE ITERATION, THE GAP FALLS FROM S 1 TO 4 TO 20 in how many of the 9 cells. E: the control per scene.
+### 6. Expectations, recorded BEFORE anything is built or run
+Check 2 passes: 75 percent (new trajectories may stall the reference differently). Check 5 passes: 95 percent. A: (S20, K1) is the smallest in at least 5 of 9 cells: 55 percent. B reads NO: 70 percent (the backward-Euler floor). C: every scene's smallest median is below H115's best for that scene (0.8412 / 0.6417 / 0.8619): 60 percent. D: at least 7 of 9: 50 percent.
+### 7. What will be built
+`tools/ship/headToHead117.mjs` (the substep arm, the grid, checks, verdict, report; imports H96 and H115 and changes neither), `tools/ship/headToHead117Cmd.mjs` (export-free: run in parts, --from-json; writes `brain/rig-results/head-to-head117.json`), `tools/ship/headToHead117-selfcheck.mjs` (fabricated verdicts, each check red on its broken input, S = 1 equal to H96's arm digit for digit on real steps, the substep arm's pins and an S-substep arm differing from S = 1, the record reproduced), each check sabotaged and logged.
+### 8. What this does NOT say
+One run; dt 1/300 only; one stretch compliance; no self-collision; nothing about which of XPBD or NeDO is closer to the physical motion (section 2).
+
+## Round H117, RESULT, GRADED (2026-12-10): ALL SIX CHECKS PASS -- WEIGHED. AT EQUAL WORK, TWENTY SUBSTEPS OF ONE ITERATION BEAT ONE STEP OF TWENTY IN EVERY CELL
+Run in this cloud sandbox (3 parts, 300 steps, 27 arms, 3 scenes), `brain/rig-results/head-to-head117.json`. **Said plainly:** the verdict's separators were changed after the run started and before its result was seen (the five parts are split on "; ", and A's cell list had used "; " inside it); the arm code was not touched, so the committed report was re-rendered from the run's own results with `headToHead117Cmd.mjs run --from-json`, and the gate's record row reproduces it line for line.
+
+**Checks:** 1 ok. 2 ok, H116's reference converged on 25177 of 25200 solves (99.91 percent; the fallback ran on 347 and rescued 324), worst estimate 1.05e-12. 3 ok, 0 of 24300 steps below -1e-6. 4 ok. 5 ok, all 6 S = 1 arms H115 ran equal its H116-run gaps to the last digit in all 3 scenes. 6 ok.
+
+**The verdict, as printed:**
+- **A, equal work 20 (S1 K20 / S4 K5 / S20 K1):** HANG 0.01: 0.9330 / 0.8470 / 0.7453; HANG 1: 0.8412 / 0.7693 / 0.6776; HANG 100: 0.8619 / 0.7987 / 0.6558; DRAPE 0.01: 0.9438 / 0.9436 / 0.7156; DRAPE 1: 0.7162 / 0.5733 / 0.5118; DRAPE 100: 0.6900 / 0.6737 / 0.5192; TWIST 0.01: 0.9997 / 0.9969 / 0.9801; TWIST 1: 0.9146 / 0.8192 / 0.7309; TWIST 100: 0.8946 / 0.7754 / 0.7046. **S20 K1 the smallest in 9 of 9.**
+- **B:** one arm below 0.5 in all three scenes: **NO**. The only median below 0.5 anywhere is DRAPE at bending 1, S20 (0.4910 at K5 and K20).
+- **C, the smallest median per scene:** HANG 0.6424 (XPBD-B100-S20-K5; H115's best 0.8412), DRAPE 0.4910 (XPBD-B1-S20-K20; 0.6417), TWIST 0.6980 (XPBD-B100-S20-K20; 0.8619). Every scene below H115's best, by 0.15 to 0.20.
+- **D:** at one iteration the gap falls from S 1 to 4 to 20 in **9 of 9** cells.
+- **E, the control (S1, K5, bending 0.01):** HANG 0.9558 / DRAPE 0.8613 / TWIST 0.9992.
+
+**Expectations, graded (recorded before anything was built; none blind -- the run printed every median before this was written):** check 2 passes (75): **hit**. Check 5 passes (95): **hit**. A at least 5 of 9 (55): **hit**, 9 of 9. B reads NO (70): **hit**. C every scene below H115's best (60): **hit**. D at least 7 of 9 (50): **hit**, 9 of 9. Six of six; the two lowest-confidence calls (A 55, D 50) were the ones most clearly passed, which says these probabilities were set too low, not that the round was hard to call.
+
+**Read beside the verdict (reported, no reading registered):**
+- **Iterations saturate inside a substep.** At S20 the K5 and K20 medians are equal to four digits in all 9 cells; at S4 they differ by at most 0.017 (DRAPE bending 1, 0.5733 against 0.5900). Once a sub-frame is short, five sweeps finish what twenty would; the work is better spent on more sub-frames.
+- **The floor the registration expected is there.** TWIST at bending 0.01 stays at 0.98 to 1.00 whatever S and k are, and no scene reaches 0.5 at every bending. Section 2's caveat stands: substeps approach the continuous trajectory, and x* is backward Euler's damped step, so a gap near 0 was never on offer.
+- **Bending still matters, as H115 found:** bending 0.01 is the worst column in every scene at every S.
+- DRAPE keeps the noisiest tail (largest per-step gaps above 1.3 in four S1/S4 arms), as in H115.
+
+**What this does NOT say:** section 8 of the registration, unchanged -- one run, dt 1/300, one stretch compliance, no self-collision, and nothing about which of XPBD or NeDO is closer to the physical motion. Nothing in the engine's default XPBD settings changes on this result.
+
+## Round H125 -- NeDO's whole step on the GPU, one readback per step (registered 2026-12-15, before any build)
+
+**Question.** H103's GPU path computes the energy gradient and the step projection on the CPU, and sends the gradient up, runs the network and reads the answer back once per iteration: 10–20 round trips per step. H103 measured 21.3 ms per network call on Greener's GTX 1080 at 21×21, against a CPU energy gradient of 0.6 ms (measured 2026-12-15 on this box), so most of that 21 ms is probably dispatch and readback, not arithmetic. Does a step that stays on the GPU for all its iterations, reading back once, run faster?
+
+**What gets built.** A WGSL pipeline for one whole NeDO step on the three sheets (HANG, DRAPE, TWIST), with no self-contact, in a single command buffer:
+- the inertial and gravity-adjusted target, with pins placed;
+- per iteration: the "nedo" energy gradient (inertia, gravity, body contact and friction on the step's frozen planes, stretching, bending), H119's whole-card network, the update with pins placed, DAT's radius truncation with its snapshot refresh, and the history update;
+- one readback of positions and velocity at the end.
+
+Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The network kernel is H119's, unchanged.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The WGSL "nedo" gradient matches `incrementalPotential.evaluate(..., { gradient: "nedo" })` to within 1e-5 of the largest component, on fixtures that include body contact (DRAPE's step-20 state) and a pinned sheet.
+2. Over 3 steps on each sheet, the resident step stays within 1e-6 m of the float64 CPU step (`nedoSolver.step`). H103's per-call path was 2e-9 to 1.3e-7 m from it.
+3. Positions stay finite and pins stay exactly on target.
+4. The timing ran on a real GPU adapter, not a software one (SwiftShader runs are allowed for smokes and are marked as such).
+
+**The timing (rig job, Greener).** Per-step time, median of 20 after 3 warm-ups, at 10 and 20 iterations, on sheets of 21×21, 41×41 and 81×81. Three arms: the resident step, H119's whole-card kernel called once per iteration through `stepAsync`, and JavaScript.
+
+**Verdict.** At 21×21 and 20 iterations, the resident step's time as a multiple of the per-iteration path's. FASTER if it is at most 0.5×, NOT FASTER otherwise. Every other cell is reported.
+
+**Predictions.**
+- P1 (65%): FASTER at 21×21, 20 iterations.
+- P2 (50%): at 81×81 the gain is under 1.5×, because larger sheets are bound by arithmetic, not round trips.
+- P3 (55%): checks 1–3 pass on the first rig run.
+- P4 (40%): at 21×21 and 10 iterations the resident step is under 2 ms.
+
+**What it can't say.** The gain on cards other than a GTX 1080, or with self-contact on, which this build leaves out.
+
+### H125 build note (2026-12-15) -- a smoke on SwiftShader, NOT the result
+
+Built: physics/learned/nedoResident.mjs (state, gradient, network and DAT resident; one readback of d per step), tools/ship/headToHead125.mjs, headToHead125Cmd.mjs and the gate (14 rows). The round's checks and verdict are unchanged from the registration above. Two float32 faults surfaced during the build and are fixed in the kernel; the gate pins both:
+
+- **SwiftShader's atan2(-0, 1) returns pi**, not -0. Every exactly flat hinge read as folded by pi from the second iteration (errors ~1.85e-4 m). Guarded: `select(atan2(sine, cosine), 0.0, sine == 0.0 && cosine > 0.0)`.
+- **Stretching stress cancelled in float32.** TWIST stood 2.6e-6 m off the float64 step (over the 1e-6 bound) with the gradient 5e-4 off relative. The host now forms |F_X0|^2 - 1, |F_X1|^2 - 1 and F_X0.F_X1 in float64 per face per step and the GPU builds J - 1 from small terms (jm1 = detm1 / (J + 1)); the gradient went to 7e-11 relative and TWIST to 2.2e-7 m.
+
+Smoke (`--sides 21 --reps 3`, software adapter): gradient within 2.09e-7 (HANG, TWIST perturbed) and 2.06e-6 (DRAPE step 20, 17 vertices in contact) of the largest component; 3 steps at 20 iterations within 7.3e-9 m (HANG), 8.4e-9 m (DRAPE), 3.85e-8 m (TWIST). Checks 1-3 pass; check 4 (timing) is NOT RUN on a software adapter by design, so nothing about speed is known yet. The rig job is `rig-h125` (GPU required, after rig-h119); it needs signing.
+
+Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinned-row masking, the log-scale cap), all because the step rows start from rest. Row 8b, a 3 m/s TWIST under a small query radius, catches all four. Not graded and noted only: at the default radius and 3 m/s the GPU and CPU steps drift 1.3e-5 m by step 2, the same size as a 1e-7 m nudge between two CPU runs (8.8e-6 m), so a fast sheet amplifies float32 rounding there.
+
+## Round H126 -- a faster CPU NeDO network, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** NeDO's CPU network (`nedoNet.forward`) costs 68 ms per iteration on a 441-vertex sheet on this box, about 99% of a CPU iteration (the energy gradient is 0.6 ms). That sets the lab's CPU speed and the cost of judging a candidate (15–20 minutes on DRAPE). How much faster can the same arithmetic run in JavaScript?
+
+**What gets built.** `forward` restructured: flat `Float64Array` weights and activations, buffers allocated once per mesh and reused, fused loops, and no per-call object or array creation. **The arithmetic stays the same, operation by operation, in the same order,** so the result must be bit-identical. WebAssembly SIMD is left out, because it would reorder sums and lose bit-identity; it would be a separate round.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. On H97's network fixtures (pinned-fresh, free-history, zero-gradient) and on DRAPE's step-20 state, every output (update, log scale, raw gradient) is bit-identical to `forward`'s.
+2. A 300-step NeDO-10 run on each sheet through `nedoSolver.step` gives bit-identical positions at every step with the new network and the old one.
+3. The timing ran with no other heavy process on the box (checked with `os.loadavg()` before each arm).
+
+**The timing (this box).** Per call, median of 20 after 3 warm-ups, on 21×21, 41×41 and 81×81 sheets. Old `forward` and new, interleaved.
+
+**Verdict.** The speed-up at 21×21: FASTER if at least 2×, NOT FASTER otherwise, with the factor reported for every size.
+
+**Predictions.**
+- Q1 (75%): FASTER (at least 2×) at 21×21.
+- Q2 (40%): at least 5× at 21×21.
+- Q3 (60%): the speed-up at 81×81 is within 25% of the one at 21×21.
+
+**If it passes,** the lab's CPU path and the cloth proposer switch to the new network. Because the results are bit-identical, H102–H124's numbers stand unchanged.
+
+## Round H126, RESULT (run 2026-12-15) -- NOT WEIGHED (check 3); the network is bit-identical and about 2.3x faster
+
+**Verdict: NOT WEIGHED, check 3 failed.** Checks 1 and 2 passed: every output was bit-identical to `forward`'s on H97's three network fixtures and on DRAPE's step-20 contact state, and 300-step NeDO-10 runs on HANG, DRAPE and TWIST gave bit-identical positions at every step with the new network and the old.
+
+| Sheet | Old `forward` | New | Speed-up | Largest one-minute load seen |
+|---|---|---|---|---|
+| 21 x 21 (441) | 74.2 ms | 32.9 ms | 2.25x | 1.87 |
+| 41 x 41 (1,681) | 263.9 ms | 110.2 ms | 2.39x | 2.06 |
+| 81 x 81 (6,561) | 1,029.3 ms | 446.8 ms | 2.30x | 1.97 |
+
+**Why check 3 failed: my command, not another process.** Check 3 requires the one-minute load average to stay below half the core count (2.0 on this 4-core box) before every timed call. The command ran the three 300-step trajectories as parallel children (load about 3), waited only 30 s, then timed. A one-minute average takes several minutes to fall from 3, and the timing loop itself adds about 1. At 41 x 41 it read 2.06. Nothing else was running (checked with `ps` straight after). The numbers above are reported, not weighed.
+
+**Predictions (on the unweighed numbers, for the record):** Q1 (at least 2x at 21 x 21) would hit at 2.25x; Q2 (at least 5x) missed; Q3 (81 x 81 within 25% of 21 x 21) would hit (2.30 against 2.25).
+
+**What this does not change.** Because the outputs are bit-identical, nothing graded in H102-H124 moves either way. H126's switch-over clause ("if it passes, the lab's CPU path and the cloth proposer switch to the new network") does not fire on a NOT WEIGHED result; the switch waits for H127.
+
+## Round H127 -- H126's timing on a quiet box (registered 2026-12-15, after H126's numbers were seen)
+
+**Why.** H126 was NOT WEIGHED only because its command timed the networks 30 s after three parallel runs, before the load average had fallen. **This is a re-measurement of numbers already seen** (2.25x at 21 x 21), registered after the fact, and it says so.
+
+**What runs.** H126's own timing function (`headToHead126.mjs` `timing`, unchanged), alone, after the command waits for the one-minute load average to fall below 1.0 (polled every 10 s, giving up after 15 minutes with NOT RUN). Nothing else runs in the process before it.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The network files are the ones H126 graded: git blob `86e467850cfb2cfaa89a887d71cac78372518791` for `physics/learned/nedoNetFast.mjs` and `3d6c3aa224dafaad86a9f56a05183629aa43030a` for `physics/learned/nedoNet.mjs`, so H126's checks 1 and 2 (bit-identity on fixtures and 300-step runs) carry over.
+2. H126's check 3 unchanged: every load reading taken before a timed call is below half the core count.
+3. The timing covers 21, 41 and 81 with 20 calls of each network after 3 warm-ups.
+
+**Verdict.** As H126's: FASTER if the speed-up at 21 x 21 is at least 2x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** R1 (75%): FASTER. R2 (70%): every size's speed-up lands within 10% of H126's unweighed reading. R3 (85%): check 2 passes.
+
+**If it is weighed and FASTER,** H126's switch-over goes ahead: the lab's CPU path and the cloth proposer use the new network.
+
+## Round H127, RESULT (run 2026-12-15) -- FASTER, weighed: 2.20x at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 2.20x (71.9 -> 32.6 ms per call).** All three checks passed: both network files were H126's (git blobs as registered), every load reading before a timed call was at most 0.67 on this 4-core box (the line is 2.0), and every size has 20 calls of each network after 3 warm-ups. The box was already quiet (one-minute load 0.25), so the command waited 0 s.
+
+| Sheet | Old `forward` | New | Speed-up | H126 (unweighed) | Largest load |
+|---|---|---|---|---|---|
+| 21 x 21 (441) | 71.9 ms | 32.6 ms | 2.20x | 2.25x | 0.31 |
+| 41 x 41 (1,681) | 264.4 ms | 111.0 ms | 2.38x | 2.39x | 0.41 |
+| 81 x 81 (6,561) | 1,010.2 ms | 431.3 ms | 2.34x | 2.30x | 0.67 |
+
+**Predictions:** R1 (FASTER) hit; R2 (every size within 10% of H126) hit, the largest move 2.2%; R3 (check 2 passes) hit. With H126's checks 1-2 this also grades H126's Q1 (at least 2x) as a hit, Q2 (at least 5x) as a miss and Q3 (81 x 81 within 25% of 21 x 21) as a hit.
+
+**Switch-over done (H126's clause).** `nedoSolver.step` takes an optional `forward`; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoClothProposer.mjs` `nedoArm`) hand in `nedoNetFast`'s. Because the outputs are bit-identical, every digest and result in H102-H124 stands; the proposer gate's bit-for-bit row against H124 and the lab-scene, fold, H98, H118 and H126 gates all pass with it. The proposer's per-iteration cost constant moves from 80 to 35 ms (the score ranks the same way; only its value changes). What is still unmeasured: a full lab CPU step on this box end to end, and any browser's timing (these are Node's).
+
+## Round H128 -- NeDO fed the exact friction gradient on DRAPE (registered 2026-12-15, before any build)
+
+**Question.** H124 showed NeDO converges to the point its own gradient defines, and that DRAPE fails on the full energy because that gradient holds friction's load fixed (`evaluate(..., { gradient: "nedo" })`). If the network is handed the exact gradient instead (`gradient: "exact"`, which adds the load's derivative), does DRAPE pass H102's key against the full energy? No retraining: the released H97 weights, unchanged.
+
+**What changes.** `nedoSolver.step` gets an optional `gradient` option (default `"nedo"`, so every existing caller is bit-identical); `nedoClothProposer.nedoArm` passes it through. The H128 arms use `"exact"`.
+
+**What runs.** H104's adjudication (`adjudicateOn`, 300 steps, H101's reference, the full-energy yardstick, H102's key: median gap <= 0.01 and largest <= 0.1) on DRAPE with NeDO-exact at 5, 10 and 20 iterations, and NeDO with its own gradient at 20 as a control.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. Every arm ran its 300 steps finite with its pins held.
+2. The reference is H101's, recorded on the run and every adjudication; the weights are H97's file; H102's key is unchanged.
+3. Control: NeDO-20 with its own gradient reproduces H121's recorded DRAPE-20 gaps bit for bit (H121 reproduced H104 the same way).
+4. Before contact the two gradients are the same vector: NeDO-exact-20's gaps on steps 0-9 equal the control's bit for bit (the earlier probe found the first contact at step 11 on the reference's trajectory).
+
+**Verdict.** A: the smallest count NeDO-exact passes DRAPE at, or NONE. B: NeDO-exact's largest gap at 5 / 10 / 20 against NeDO's own at 20 (0.543).
+
+**Predictions.** F1 (60%): NONE -- the network was trained on the lagged gradient and has learned that model, so feeding it the exact one does not make it minimise the full energy. F2 (55%): NeDO-exact-20's largest gap is below 0.543 all the same. F3 (25%): NeDO-exact-20 goes non-finite or its gaps grow past 1 (the network sees inputs off its training distribution). F4 (85%): checks 3 and 4 pass.
+
+**If DRAPE passes,** the cloth proposer can go back to one yardstick (the full energy) for every sheet with that gradient. **If not,** only retraining (H100/H114) can change what NeDO converges to, and the proposer keeps judging DRAPE on NeDO's own answer.
+
+## Round H128, RESULT (run 2026-12-15) -- weighed: DRAPE ACCEPTED AT 10 on the full energy with the exact gradient
+
+**Verdict: DRAPE ON THE FULL ENERGY WITH THE EXACT GRADIENT: ACCEPTED AT 10.** All four checks passed: every arm ran 300 steps finite with its pins held; H101's reference, H97's weights and H102's key throughout; the NeDO-20 control reproduced H121's DRAPE-20 gaps bit for bit at all 300 steps; and before contact the two gradients gave identical gaps (they first part at step 11, where the sheet first touches the sphere).
+
+| Arm (DRAPE, full energy) | Median gap | Largest | First step over 0.1 | Steps over 0.01 | Key |
+|---|---|---|---|---|---|
+| NeDO-exact, 5 iterations | 1.65e-2 | 0.139 | 12 | 182 | refused |
+| NeDO-exact, 10 | 4.53e-4 | 0.0119 | none | 2 | **accepted** |
+| NeDO-exact, 20 | 1.63e-6 | 0.00201 | none | 0 | **accepted** |
+| NeDO's own gradient, 20 (control) | 1.66e-2 | 0.543 | 80 | 192 | refused |
+
+**What it means.** The network, trained on the lagged-friction gradient, still minimises the full energy when it is handed the true gradient: at 20 iterations the largest gap falls 270-fold (0.543 to 0.00201) and the steps where the sheet settles onto the sphere (76-90), where every own-gradient count failed in H104, H121 and H123/H124, stay under 6e-5. So DRAPE's failure was the gradient NeDO was fed, not what NeDO learned, and no retraining is needed to pass it. The cost is the same per iteration (one gradient evaluation either way; the run's four arms took 132-260 s each).
+
+**Predictions:** F1 (NONE, 60%) missed -- it passes at 10 and 20. F2 (NeDO-exact-20's largest below 0.543, 55%) hit. F3 (non-finite or gaps past 1, 25%) did not happen, a miss. F4 (checks 3 and 4 pass, 85%) hit.
+
+**Not covered.** One sheet (DRAPE) and the released weights; HANG and TWIST have no contact, so the two gradients are the same vector there and their results stand unchanged. Whether the lab's cloth proposer should switch to the exact gradient (one yardstick, the full energy, for every sheet) is a decision left to the owner; nothing has been switched.
+
+
+**Switch-over (2026-12-15, Keith's call after this result).** The lab's cloth proposer and the lab's NeDO scene now feed NeDO the
+exact gradient (`PROPOSER_GRADIENT` and `LAB_GRADIENT` = "exact"), and every sheet is judged on the full energy; DRAPE's fixed-point
+yardstick from H124 is retired from the proposer (it stays available, and H124's numbers still reproduce through it). HANG and TWIST
+are unchanged: nothing touches there, so the two gradients are the same. The historical rounds stay pinned to NeDO's own gradient:
+H102/H104's partOne builds `nedoArm(k, W)` and asks for the full yardstick explicitly, and their gates still reproduce bit for bit.
+nedoArm's default stays "nedo".
+
+The switch surfaced a bug: on the lab's FOLD scene the exact gradient went NaN. `clothSelfContact`'s complex-step square root took
+`Math.sqrt` of a real part of -1e-60 when a pair moved only along its normal (zero tangential motion, rounding below zero). It now
+clamps that real part at 0, which changes nothing wherever the old result was finite; the H106, H107 and H109 gates pass unchanged.
+nedoLabFold rows 11 (the zero-tangential pair is finite) and 12 (the lab steps a sheet in contact with the exact gradient, bit for
+bit) guard both; the proposer gate's section 9 pins the per-sheet yardsticks and the gradient. Sabotage: 6 breaks, all red by name
+once row 12 existed.
+
+## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?
+
+**What is built.** `physics/learned/nedoNetSimd.mjs`, the same API as `nedoNetFast.makeFastForward`. The dense layers run in a WebAssembly module generated at load time by a small byte encoder in the same file (no toolchain, nothing binary committed), two outputs per f64x2 lane, weights transposed once per mesh. Each output still starts at 0, adds x[i] * w[i] for i in order, then the bias, with a separate multiply and add (no fused multiply-add: plain SIMD has none), so it rounds exactly as nedoNet's linear(). Activations, LayerNorm, the graph mean and the heads stay in JavaScript on views into the module's memory.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. H126's check 1 with the SIMD network in place of nedoNetFast: bit-identical to `nedoNet.forward` on H126's fixtures and its contact case.
+2. H126's check 2 the same way: 300-step trajectories on HANG, DRAPE and TWIST bit-identical to the plain network's.
+3. H127's quiet-box rule: wait for the one-minute load below 1.0, then every load reading before a timed call below half the core count.
+4. The timing covers 21, 41 and 81 a side with 20 interleaved calls of each network (nedoNetFast and SIMD) after 3 warm-ups, medians compared.
+
+**Verdict.** FASTER if nedoNetFast / SIMD at 21 x 21 is at least 1.5x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** S1 (85%): checks 1 and 2 pass. S2 (55%): FASTER (at least 1.5x). S3 (25%): at least 2x. S4 (60%): the speed-up is larger at 81 x 81 than at 21 x 21.
+
+**If weighed and FASTER,** the lab's CPU path and the cloth proposer switch to it (outputs are bit-identical, so every earlier result stands); where WebAssembly SIMD is missing they keep nedoNetFast.
+
+## Round H129, RESULT (run 2026-12-15) -- FASTER, weighed: 1.75x over nedoNetFast at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 1.75x (27.6 -> 15.8 ms per call).** All four checks passed: the SIMD network is bit-identical to `nedoNet.forward` on H97's three network fixtures and on DRAPE's contact case; HANG, DRAPE and TWIST ran 300 steps at 10 iterations through nedoSolver bit-identical to the plain network; the command waited 70 s for the one-minute load to fall below 1.0 (0.94 when timing began; every reading before a timed call at most 0.96, the line being 2.0 on this 4-core box); every size has 20 interleaved calls of each after 3 warm-ups.
+
+| Sheet | nedoNetFast | SIMD | Speed-up |
+|---|---|---|---|
+| 21 x 21 (441) | 27.6 ms | 15.8 ms | 1.75x |
+| 41 x 41 (1,681) | 108.2 ms | 59.5 ms | 1.82x |
+| 81 x 81 (6,561) | 428.2 ms | 236.0 ms | 1.81x |
+
+Against the original `nedoNet.forward` (71.9 ms at 21 x 21 in H127) that is about 4.5x in all. The module is generated at load time by a byte encoder in `nedoNetSimd.mjs` (nothing binary in the tree), and only the dense layers run in it; what is left in JavaScript -- the GELU's erf over the 384-wide layer, LayerNorm and the graph mean -- is now the larger share of a call, which is why the gain stops near 1.8x.
+
+**Predictions:** S1 (checks 1 and 2 pass, 85%) hit. S2 (FASTER, at least 1.5x, 55%) hit. S3 (at least 2x, 25%) missed. S4 (larger at 81 x 81 than at 21 x 21, 60%) hit, 1.81x against 1.75x.
+
+**Switch-over done (the registration's clause).** `nedoNetSimd.makeBestForward` returns the SIMD network where the engine validates WebAssembly SIMD and nedoNetFast otherwise; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoArm`) use it. The outputs are bit-identical, so every digest and result in H102-H128 stands: the proposer (with its bit-for-bit row against H124), lab-scene, fold, H98, H118 and H126-H129 gates all pass with it. The proposer's per-iteration cost constant moves from 35 to 18 ms (the score ranks by iteration count either way).
+
+**Gate:** `tools/ship/headToHead129-selfcheck.mjs`, 7 rows; 8 sabotages, 7 caught by name, the eighth (swapping an addition's operands) harmless.
+
+## Round H130, REGISTERED (2026-12-16, before anything is built or run; Keith asked for it after the exact-gradient switch): WHAT DOES THE LAB'S CLOTH PROPOSER ACTUALLY OFFER OVER 300 STEPS?
+### 1. Why
+Since 525beb450 the lab's cloth proposer feeds NeDO the exact gradient and judges every sheet on the full energy. Its "DRAPE: 10" rests on H128's run of the same arm through H128's own command, and its HANG and TWIST answers on H104 (NeDO's own gradient, which is the exact one where nothing touches). Nothing has driven the proposers themselves, through the registry the route uses, at the lab's 300 steps.
+### 2. The run
+For each sheet (HANG, DRAPE, TWIST): `knobRegistry.registerSlow()`, `await ready()`, then `runProposer("nedo-cloth-<sheet>")` with no options -- the same call `/roundhouse/lab-scene-run?scene=cloth&sheet=<sheet>` makes, at LAB_STEPS = 300, the module's reference (h101) and the sheet's yardstick (full). Recorded: the answer (`accepted`, `greedyVerdict`, the search's trail of probed counts and their verdicts with median, largest and the reference's converged count).
+### 3. The verdict
+`THE LAB OFFERS: HANG a / DRAPE b / TWIST c` -- each the iteration count the proposer accepts (NONE if it accepts none).
+### 4. Checks (any failure: NOT WEIGHED)
+1. Every probed verdict ran all 300 steps, finite, pins on target.
+2. The reference converged on at least 99.5% of the solves pooled over every probed run (H101's bar, which is pooled). **AMENDED 2026-12-16, before H130 ran anything:** as first registered this read "of each probed run's steps". Reading H128's published result file while building, its DRAPE runs (the same arms this proposer now uses) show the reference converging on 298, 298 and 293 of 300 steps, so a per-run bar would have failed DRAPE on numbers already known. H101's own bar is pooled, and that is what this check now uses; the per-run counts are reported beside it. Expected pooled count if every count is probed on every sheet: 2,689 of 2,700 (99.59%), from H104's HANG/TWIST and H128's DRAPE runs.
+3. DRAPE at 10, if probed: median and largest equal H128's exact-10 (4.53e-4, 0.0119) to 3 significant figures; HANG and TWIST at any probed count equal H104's reading at that count to 3 significant figures (no contact there, so the exact gradient is NeDO's own).
+4. The search's trail is consistent: no accepted count is above a refused one it reports as the boundary.
+### 5. Predictions
+- HANG 10 (85%). DRAPE 10 (80%). TWIST 20 (85%).
+- Check 3 holds wherever it applies (80%).
+- The whole run takes under 2 hours on this box (60%).
+
+## Round H131, REGISTERED (2026-12-16, before anything is built or run; Keith asked for "the GPU exact gradient"): THE RESIDENT WGSL STEP WITH THE EXACT FRICTION GRADIENT
+### 1. Why
+The lab's WebGPU path (`nedoSolver.stepAsync`) forms the energy gradient in JavaScript, so it already takes `LAB_GRADIENT = "exact"`. H125's resident step (`physics/learned/nedoResident.mjs`, the whole step on the GPU) forms it in WGSL, and only NeDO's version: friction's load held fixed. A lab moved onto the resident path would silently go back to NeDO's friction. This round adds the load's derivative to the WGSL gradient behind a switch (`bind(model, graph, { gradient: "exact" })`, default "nedo") and checks it against the float64 one.
+### 2. The change
+In `k_grad`, when the switch is on and a vertex is in body contact: add `s * n` with `s = -mu * unit * 2 * kc * pen / r`, `unit` friction's work per unit load (`dist * ratio * (1 - ratio / 3)` below eps, `dist - eps / 3` above) -- the float64 port's term, line for line. The switch rides in the step uniform's spare slot; the "nedo" kernel's arithmetic is untouched.
+### 3. Checks (on this box's adapter, SwiftShader; correctness only, no timing; any failure: NOT WEIGHED)
+1. **Exact gradient:** the WGSL exact gradient within H125's GRAD_TOL (1e-5 of the largest component) of `evaluate(..., { gradient: "exact" })` on DRAPE's step-20 contact state and on HANG and TWIST perturbed.
+2. **Nothing else moved:** with the switch off, the WGSL gradient on all three cases is bit-identical to the unswitched kernel's (H125's), and on HANG and TWIST (no contact) the exact gradient is bit-identical to the "nedo" one.
+3. **It matters where it should:** on the DRAPE contact case the exact and "nedo" WGSL gradients differ by more than 100 x GRAD_TOL (relative), so check 1 is not passing on a term too small to see.
+4. **Steps:** 3 resident steps from DRAPE's step-20 state at 20 iterations with the exact gradient stay within H125's STEP_TOL (1e-6 m) of `nedoSolver.step` with gradient "exact"; finite; pins on target.
+### 4. Predictions
+- All four checks pass (70%). Check 3's difference is above 1e-3 relative (75%).
+- Check 4's largest difference is under 1e-7 m (55%).
+
+## Round H131, RESULT (run 2026-12-16 on this box's SwiftShader adapter; correctness only) -- NOT WEIGHED: check 4 missed by 2.1e-7 m
+Raw results: `brain/rig-results/head-to-head131.json`. Command: `node tools/ship/headToHead131Cmd.mjs`. Gate: `tools/ship/headToHead131-selfcheck.mjs` (9 rows; 5 sabotages, all red by name).
+| Check | Reading | |
+|---|---|---|
+| 1 exact gradient vs float64 exact (bound 1e-5 of the largest component) | DRAPE step 20 (17 in contact): 2.03e-6; HANG and TWIST perturbed: 2.09e-7 | pass |
+| 2 switch off == H125's kernel, bitwise; no contact: exact == nedo, bitwise | all three cases; HANG and TWIST | pass |
+| 3 exact vs nedo in contact (more than 1e-3 relative) | 1.21e-1 | pass |
+| 4 three resident steps from DRAPE 20 at 20 iterations vs nedoSolver.step "exact" (bound 1e-6 m) | 2.19e-8, 4.41e-7, **1.21e-6** m; finite; pins on target | **miss** |
+**What it means.** The WGSL term is the float64 one: it agrees to float32 rounding where it acts, leaves the shipped kernel untouched when switched off, and changes the contact gradient by 12%. The miss is in the steps, and a diagnostic run after the verdict (not part of it) shows it is not the new term: the same three steps with NeDO's own gradient on both sides, through H125's unchanged kernel, drift 5.4e-8, 7.0e-7, 7.8e-7 m and pass 1e-6 at step 4 (1.12e-6); at 5 iterations both gradients stay under 1e-6 for four steps. H125's 1e-6 m bound was set on steps from rest, before anything touches; once the sheet is on the sphere, the float32 step drifts past it within a few steps either way. The round stays NOT WEIGHED as registered.
+**Predictions:** all four pass (70%): **missed**. Check 3 above 1e-3 (75%): **hit** (0.121). Check 4 under 1e-7 m (55%): **missed**.
+**What changed in the tree.** `nedoResident.bind(model, graph, { gradient: "exact" })` now gives the exact friction gradient on the GPU-resident path (default "nedo", unchanged bit for bit). Nothing calls it with "exact" yet: the lab's WebGPU path is `stepAsync`, whose gradient is formed in JavaScript and already exact (LAB_GRADIENT). A lab moved onto the resident path can now keep the exact gradient.
+
+
+## Round H130, RESULT (run 2026-12-16 on this box, 1,523 s) -- weighed: THE LAB OFFERS HANG 10 / DRAPE 10 / TWIST 20
+Raw results: `brain/rig-results/head-to-head130.json`. Command: `node tools/ship/headToHead130Cmd.mjs`. Gate: `tools/ship/headToHead130-selfcheck.mjs` (5 sabotages, all red by name after one row was tightened).
+Each sheet's proposer, registered and run as `/roundhouse/lab-scene-run` does it, probed all three counts and verified its boundary (the count below it refused):
+| Sheet | 5 | 10 | 20 | Offers |
+|---|---|---|---|---|
+| HANG | refused (median 2.00e-2) | accepted (3.72e-4, largest 6.43e-2) | accepted (1.20e-6) | **10** |
+| DRAPE | refused (1.65e-2) | accepted (4.53e-4, largest 1.19e-2) | accepted (1.63e-6) | **10** |
+| TWIST | refused (3.03e-2) | refused (largest 4.28) | accepted (6.44e-7) | **20** |
+**Checks:** 1 every probe ran 300 steps, finite, pins on target: **pass**. 2 the reference converged on 2,689 of 2,700 pooled solves (99.59%; per run: DRAPE 298, 298, 293, every other run 300): **pass** (check amended to H101's pooled bar before the run; see the registration). 3 every probed reading equals the earlier one to 3 significant figures (DRAPE 10 against H128's exact-10; HANG and TWIST against H104 at all three counts): **pass**. 4 the search's trail is consistent: **pass**.
+**What it means.** The lab's cloth proposer, as the lab runs it, now offers a count on every sheet: 10 on DRAPE on the full energy, where under NeDO's own gradient (H104) it had none. HANG and TWIST are unchanged, as they should be with nothing touching.
+**Predictions:** HANG 10 (85%) **hit**; DRAPE 10 (80%) **hit**; TWIST 20 (85%) **hit**; check 3 holds (80%) **hit**; under 2 hours (60%) **hit** (25 minutes).
+
+## Round H119, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h119`, 285 s) -- WIDE IS BIT-IDENTICAL AND 8.8x TO 10.9x FASTER
+Raw results: `brain/rig-results/head-to-head119.json`. All five checks pass (hardware adapter: nvidia / pascal / D3D12; every value finite; every timing finite; H97's weights; ONE's timings within 2x of H103's on the same card).
+`VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7`
+| Sheet | WIDE (whole card) | ONE (one workgroup) | JavaScript | WIDE vs ONE | WIDE vs JavaScript |
+|---|---|---|---|---|---|
+| 21 x 21 | 3.01 ms | 26.35 ms | 124.6 ms | 8.8x | 41x |
+| 41 x 41 | 6.30 ms | 60.38 ms | 456.5 ms | 9.6x | 72x |
+| 81 x 81 | 24.79 ms | 240.70 ms | 1,649 ms | 9.7x | 67x |
+| 161 x 161 | 84.52 ms | 922.67 ms | 6,681 ms | 10.9x | 79x |
+Both kernels gave identical output, bit for bit, on all three fixtures and all four sheets, under D3D12's compiler as under SwiftShader's.
+**Predictions:** 7 of 7 identical (75%) **hit**; WIDE faster at every side (90%) **hit**; at least 10x at 81 x 81 (55%) **missed** (9.7x); the speed-up grows with side (70%) **hit**; every check green on the first attempt (70%) **hit**.
+**What it means.** The whole-card kernel is a drop-in replacement for H98's, about ten times faster on this card. The physics lab's page still builds H98's one-workgroup network (`makeNedoGpu` in physics-lab.html); since the outputs are identical, switching it to `makeNedoGpuWide` changes no result.
+
+## Round H125, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h125`, 1,620 s) -- NOT FASTER: 0.61x THE PER-ITERATION PATH AT 21 x 21, 20 ITERATIONS
+Raw results: `brain/rig-results/head-to-head125.json` (and `-smoke.json`, the runner's smoke phase). All four checks pass.
+| Check | Reading | |
+|---|---|---|
+| 1 WGSL gradient within 1e-5 of the largest component | HANG and TWIST perturbed 2.54e-7; DRAPE step 20 (17 in contact) 2.23e-6 | pass |
+| 2 three steps per sheet within 1e-6 m of float64 | HANG 6.5e-9, DRAPE 9.3e-9, TWIST 3.4e-8 m by step 3 | pass |
+| 3 finite, pins exactly on target | every step graded and timed | pass |
+| 4 hardware adapter | nvidia / pascal / D3D12 | pass |
+Per step, resident / per-iteration (H119's whole-card network, gradient in JavaScript) / JavaScript:
+| Sheet | 10 iterations | 20 iterations |
+|---|---|---|
+| 21 x 21 | 20.5 / 29.3 / 1,163 ms | **40.3 / 66.3** / 2,255 ms |
+| 41 x 41 | 59.3 / 83.2 / 4,355 ms | 121.0 / 152.6 / 8,717 ms |
+| 81 x 81 | 222.5 / 292.9 / 16,393 ms | 525.3 / 564.1 / 33,297 ms |
+**Verdict: NOT FASTER.** Keeping the step on the GPU saves 39% at the registered cell (40.3 against 66.3 ms), short of the 0.5x the round asked for, and the saving shrinks with size (7% at 81 x 81, 20 iterations). About 2 ms per iteration remains at 21 x 21 with no round trips left, so what is left is the network's own arithmetic, not readbacks. Both GPU paths are 55-60x JavaScript.
+**Predictions:** P1 FASTER (65%) **missed**; P2 gain under 1.5x at 81 x 81 (50%) **hit** (1.07x); P3 checks 1-3 pass on the first rig run (55%) **hit**; P4 under 2 ms at 21 x 21, 10 iterations (40%) **missed** (20.5 ms).
+**Note for H131.** On this card the contact-free steps stay within 3.4e-8 m of float64 (SwiftShader drifted far more in H131). H131's step check ran on SwiftShader only.
+
+## Round H132, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "run H131's step check on Greener"): THE EXACT-GRADIENT RESIDENT STEP ON REAL HARDWARE
+### 1. Why
+H131 added the exact friction gradient to the resident WGSL step and passed three of its four checks on this box's emulated GPU (SwiftShader). It missed check 4: three steps from DRAPE's step-20 contact state drifted 1.21e-6 m from the float64 step against a 1e-6 bound, and a diagnostic showed NeDO's own gradient drifting the same way on H125's unchanged kernel. On Greener's GTX 1080 (H125), contact-free resident steps stayed within 3.4e-8 m of float64, 30-100 times tighter than SwiftShader. Does the exact-gradient step hold on real hardware?
+**This is not a blind test.** H131's numbers on SwiftShader, and H125's on the GTX 1080, are known. It re-asks H131's question, unchanged, on a different device; H131 stays NOT WEIGHED whatever this round finds.
+### 2. The run
+H131's library (`tools/ship/headToHead131.mjs`), checks and bounds, unchanged: the same three gradient cases, the same three steps from DRAPE step 20 at 20 iterations. Through the peer runner on a GPU-required job (`rig-h132`).
+### 3. Checks (any failure: NOT WEIGHED)
+1-4. H131's checks 1-4, unchanged (gradient within 1e-5; switch off == H125's kernel and exact == nedo without contact, bitwise; exact vs nedo more than 1e-3 in contact; three steps within 1e-6 m, finite, pins on target).
+5. The adapter is hardware (H103's rule: not SwiftShader, llvmpipe, lavapipe, Microsoft Basic Render or software).
+### 4. Predictions
+- All five checks pass (65%).
+- Check 4's largest step difference is under 1e-7 m (55%).
+- Check 1's contact reading is within a factor of 2 of H125's DRAPE step-20 reading on the same card (2.23e-6) (70%).
+
+## Round H132, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h132`, 54 s) -- weighed: THE EXACT-GRADIENT RESIDENT STEP HOLDS ON REAL HARDWARE
+Raw results: `brain/rig-results/head-to-head132.json`. All five checks pass.
+| Check | GTX 1080 (this round) | SwiftShader (H131) | |
+|---|---|---|---|
+| 1 exact gradient vs float64 (bound 1e-5) | DRAPE step 20: 2.19e-6; HANG, TWIST: 2.54e-7 | 2.03e-6; 2.09e-7 | pass |
+| 2 switch off == H125's kernel; exact == nedo without contact (bitwise) | yes, all three | yes | pass |
+| 3 exact vs nedo in contact (more than 1e-3) | 1.21e-1 | 1.21e-1 | pass |
+| 4 three steps from DRAPE 20 vs float64 exact (bound 1e-6 m) | 1.91e-8, 8.39e-7, **9.21e-7** m | 2.19e-8, 4.41e-7, 1.21e-6 m | pass |
+| 5 hardware adapter | nvidia / pascal / D3D12 | | pass |
+**What it means.** On the card the lab would run on, the exact-gradient resident step matches the float64 step within H125's bound for three steps in contact, so a lab on the resident path can keep the exact gradient. The margin is thin (9.2e-7 against 1e-6), and H131's diagnostic showed the same float32 drift with NeDO's own gradient: in contact, GPU and CPU steps part by about 1e-6 m within a few steps whichever gradient is used. This re-asked H131's question on a different device with H131's numbers known; H131 stays NOT WEIGHED.
+**Predictions:** all five pass (65%) **hit**; check 4 under 1e-7 m (55%) **missed** (9.21e-7); check 1's contact reading within 2x of H125's 2.23e-6 (70%) **hit** (2.19e-6).

@@ -183,8 +183,8 @@ let out;
     // asymmetry exists keeps it from being forgotten; fixing it would move other devices' standings and belongs
     // in its own round with its own evidence.
     ok("!! RECORDED: criterion 2 refuses bit-identical and criterion 4 accepts it",
-        out.criteria.c2_nuisance.bitIdentical === false && out.criteria.c4_portability.moved === false &&
-        out.criteria.c4_portability.pass === true,
+        out.criteria.c2_nuisance.bitIdentical === false && out.criteria.c4_libm_stability.moved === false &&
+        out.criteria.c4_libm_stability.pass === true,
         "the same output -- no movement -- is a FAILURE under c2 and a PASS under c4. For lens the pass is " +
         "earned, and only because the positive control in section 2 is run separately; c4 itself cannot tell " +
         "a libm-free code path from a quantised observable from a perturbation that never armed. optics " +

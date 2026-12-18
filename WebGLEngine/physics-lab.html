@@ -122,7 +122,8 @@ import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
 // H98 -- H96's sheets with an XPBD / NeDO switch; NeDO's network on WebGPU where the browser has it
 import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
 import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
-import { makeNedoGpu } from "./physics/learned/nedoWgsl.mjs";
+// H119 (2026-12-16): the whole-card kernel, bit-identical to H98's one-workgroup network and 8.8-10.9x faster on a GTX 1080.
+import { makeNedoGpuWide } from "./physics/learned/nedoWgslWide.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
 async function loadNedo() {
   const base = "./physics/learned/nedo/nedo-2026-12-08";
@@ -132,7 +133,7 @@ async function loadNedo() {
   let network = null, dat = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
-    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpu(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
+    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpuWide(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
       const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) }; }
   } catch (e) { network = null; dat = null; }
   return { weights, network, dat };
