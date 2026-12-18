@@ -32,6 +32,10 @@
 //   on Run -> 8b red; R4 the state reports no figure -> 8, 8b red. R3 (the text built from the model's speed, the state's figure end to end)
 //   -> 0 red at first: at Fastest on this box both read "1.8x slower", so row 8 could not tell them apart. 8b now checks the text where the
 //   two differ about 5x (18 steps a frame), and R3 re-sabotaged (the text built from 0.1 / msPer) reads red at 8 and 8b by name.
+//   Rows 2 and 9, the refractory-rule selector (H167, 2026-12-18): W6 the GPU model ignores the rule -> 9. W7 the CPU model ignores it -> 5.
+//   W8 the self-test's GPU ignores it -> 2. W9 `selected` removed from Brian2's option -> GREEN: it is the first option, so still selected
+//   (an equivalent change); W9b flysim's option marked selected -> 2, 5, 9. W10 ?rule=port ignored -> 9. W11 the status omits the rule -> 9.
+//   Row 2's self-test runs 600 steps: at 180 the two rules give the same 162 spikes on its net.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

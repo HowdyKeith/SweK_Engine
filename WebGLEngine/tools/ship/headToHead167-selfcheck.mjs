@@ -2,7 +2,13 @@
 // It holds the round: the recorded verdicts compared against, the step every part runs on, which records each part's references come from,
 // the grading through each round's own checks and verdictOf (proved by re-grading every ORIGINAL port-rule record through H167's code with
 // the original references: each original verdict must come back exactly), and the round's three checks.
-// Sabotages: logged below after they are run.
+// Sabotages (2026-12-18, scratch worktree, one at a time; all red by name):
+//   S1 the step on the port's rule -> 2.  S2 H150 not handed the step -> 2b.  S3 H161's C from the port-rule record -> 2b.
+//   S4 H152 graded against the port-rule H150 -> 3b.  S5 H162's veto from the port-rule H159 -> 3b.  S6 no row dropped -> 3c.
+//   S7 a second row dropped -> 3c.  S8 H149 left out of the base rows -> 4.  S9 a recorded verdict altered -> 1, 3, 5.
+//   S10 SAME by first clause only -> 5.  S11 failed checks still weighed -> 5.  S12 the base reference is H142's -> 6.
+//   S13 the command skips its dependency check -> 7.  S14 H161's verdict without its reference -> GREEN at first (the default is the
+//   original records, which row 3 hands it anyway); row 3d (an altered H160 record) added -> 3d.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,6 +54,14 @@ ok("3b each part reads exactly the records DEPENDS names (152: 150; 160: 159; 16
    H.PARTS.map((k) => `${k}:${[...asked[k]].join("+") || "-"}`).join(" "));
 ok("3c only H150's row 3 is dropped, and it is the water-only row", H.PARTS.every((k) => regraded[k].checks.filter((c) => c.dropped).length === (k === "150" ? 1 : 0))
    && /water/i.test(regraded["150"].checks.find((c) => c.dropped).name));
+
+{   // 3d: H161's verdict takes its veto rates from the H160 record it is handed: a copy whose C-silenced rate is far above the veto
+    // shrinks both restorations to nothing, so the brakes must vanish.
+    const tmp = path.join(fs.mkdtempSync(path.join(fs.realpathSync(path.dirname(fileURLToPath(import.meta.url))), ".h167-")), "160.json"), r160 = load(orig("160"));
+    r160.vetoC = { ...r160.vetoC, shiu: r160.veto.shiu + 1e6 }; fs.writeFileSync(tmp, JSON.stringify(r160));
+    let g; try { g = H.gradePart("161", load(orig("161")), { base: RIG_H142, file: (d) => (d === "160" ? tmp : orig(d)) }); } finally { fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); }
+    ok("3d H161's verdict reads the veto rates from the H160 record H167 hands it (a copy with C's rate raised gives SHARED, not the brakes)", g.verdict === "FIXED SIDE; SHARED", g.verdict);
+}
 
 // 4: the round's checks on synthetic grades.
 const G = () => Object.fromEntries(H.PARTS.map((k) => [k, { verdict: H.ORIGINAL[k], checks: [
