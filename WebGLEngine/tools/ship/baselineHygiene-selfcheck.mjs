@@ -1,6 +1,6 @@
 // tools/ship/baselineHygiene-selfcheck.mjs
 //
-// Run: node tools/ship/baselineHygiene-selfcheck.mjs   (~30s -- MEASURED, was a typed ~15s)
+// Run: node tools/ship/baselineHygiene-selfcheck.mjs   (~390s MEASURED alone at v4950: 386.7, 385.2 and 390.9 s; ~30s at v4568, and a typed ~15s before that)
 //
 // v3202 -- A RATCHET HOLDING NOTHING LOOKS EXACTLY LIKE ONE THAT WORKS.
 //

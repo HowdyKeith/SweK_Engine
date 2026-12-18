@@ -391,6 +391,8 @@ export const RECORDED = Object.freeze({
     // by a mention is NOT established here -- the merge brought mentions and removed some, and the set follows the reading). 3 ARRIVED, all this line's: tools/ship/flyBridgeStep.mjs, flyChainFast.mjs
     // and flyModelStep.mjs, hand-run COMMANDS whose only callers are their Run gates (spawned by a composed path the census cannot resolve; a gate is never a non-gate importer), recorded here rather than
     // wired -- teaching the census to resolve a composed spawn path is a different and larger round.
+    // ritualHidden is the ritual-named subset of this set (orphanSets-selfcheck section 4 holds it to that), so tools/export/glbConformance.mjs, one of the 62, left it too: tools/export/usdz.mjs
+    // imports it since v4936. orphanSets-selfcheck read red on that one stray in the verdict that found it, which is the sabotage of the pairing.
     proseRescued: Object.freeze([
         "ai-bridge/catalogSnapshot.mjs",
         "ai-bridge/krbnRoutes.js",
@@ -870,7 +872,6 @@ export const RECORDED = Object.freeze({
         "render/slugTsl.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
-        "tools/export/glbConformance.mjs",
         "tools/mac/xbarPlugin.mjs",
         "tools/mutate/mutate.mjs",
         "tools/mutate/shadowedDefaults.mjs",

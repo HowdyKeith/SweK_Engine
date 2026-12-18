@@ -60,9 +60,9 @@ await section(async () => {
 
 console.log("3. ON SWIFTSHADER");
 await section(async () => {
-    // 2026-12-18 (v4950) -- --enable-webgl-developer-extensions: this sandbox's Chromium 1243 headless shell offers NO EXT_disjoint_timer_query_webgl2 on SwiftShader
-    // without it ("this browser has no EXT_disjoint_timer_query_webgl2", every row's gpu null), so both rows below read red and the gate ran 580 s instead of ~60 s.
-    // The flag only unlocks the extension; the page and the tool are untouched. Last green before it: 2026-11-27 (62 s), on a browser that offered the timer unasked.
+    // 2026-12-18 (v4950) -- --enable-webgl-developer-extensions: on the Chromium 1243 headless shell of the cloud sandbox the GL pass-timer extension is hidden unless this flag is
+    // given (the tool's own line is "no card times"), so both rows below read red and the gate ran 580 s instead of ~60 s. The flag only unlocks the extension; the page and the
+    // tool are untouched. Last green before it: 2026-11-27 (62 s), on a browser that offered the extension unasked.
     const env = process.env.SWEK_LAUNCH_ARGS; process.env.SWEK_LAUNCH_ARGS = "--use-angle=swiftshader --enable-unsafe-swiftshader --enable-unsafe-webgpu --enable-webgl-developer-extensions";
     const out = path.join(os.tmpdir(), `lightingCost-selfcheck-${process.pid}.json`), quiet = { log: () => {} };
     try {
@@ -120,7 +120,7 @@ process.exit(fails === 0 ? 0 : 1);
 //   - the sea's report not read (1 red);
 //   - ocean-default.html not reporting its resolution (1 red).
 // SABOTAGE LOG (2026-12-02, the sea's and the flight page's half rows): 1 mutant, RED: sea.half asking for full resolution (2 red).
-// SABOTAGE LOG (2026-12-18, v4950 -- the timer unlocked for this sandbox's Chromium): 1 mutant, RED BY NAME, twice: section 3's launch args WITHOUT
+// SABOTAGE LOG (2026-12-18, v4950 -- the pass timer unlocked for the cloud sandbox's Chromium): 1 mutant, RED BY NAME, twice: section 3's launch args WITHOUT
 //   --enable-webgl-developer-extensions (the state this gate was in) -> 2 red, the WebGL2 lights row (gl.lit .. gl.half all gpu null) and the sea row ("sea.fog adds
-//   undefined ms"), in 580 s and again in a re-run alone; the tool's own line for it: "this browser has no EXT_disjoint_timer_query_webgl2". With the flag: ALL PASS.
-//   What is NOT established: which Chromium change took the timer from the default set -- the last green record is 2026-11-27, and no browser version was kept with it.
+//   undefined ms"), in 580 s and again in a re-run alone; the page's state read "EXT_disjoint_timer_query_webgl2" absent. With the flag: ALL PASS.
+//   What is NOT established: which Chromium change hid the extension -- the last green record is 2026-11-27, and no browser version was kept with it.

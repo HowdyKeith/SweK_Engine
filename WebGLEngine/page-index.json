@@ -1316,7 +1316,7 @@
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
-   "g": "",
+   "g": "recentnew",
    "p": 0
   },
   {

@@ -429,7 +429,7 @@ const world = (k = 5) => {
     ok("a number out of range is refused with its range; exit 2", c10 === 2 && errs.some((l) => /--frames 1 -- a whole number from 2 to 157/.test(l)));
     errs.length = 0; const c11 = await X.main(["--reps", "x"], io({}));
     ok("a number that is not one is refused by the parser; exit 2", c11 === 2 && errs.length > 0);
-    const src = fs.readFileSync(CMD, "utf8");
+    const src = read("tools/ship/flyModelStep.mjs");   // v4950: a resolvable read, so proseAudit grades these pins against the COMMAND and not against the module read above
     ok("the command's header says nothing is asserted on time, that the node half is printed when the page is lost, that --eyemap is refused, and that --frames is a try-out", /NOTHING IS ASSERTED ON TIME/.test(prose(src)) && /the node half is still printed/.test(prose(src)) && /--eyemap is REFUSED by name/.test(prose(src)) && /--frames shortens the flights for a try-out/.test(prose(src)));
     ok("every message of the command is tagged [flyModelStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)", !/io\.err\((?!`\$\{TAG\}|l\))/.test(src) && (src.match(/io\.err\(`\$\{TAG\}/g) || []).length === 3);
 }
