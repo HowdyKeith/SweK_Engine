@@ -7188,3 +7188,41 @@ needed new cases in rows 2 and 2b).
 
 Predictions: valid (90%) hit; R at least 10 (70%) hit, 200 (2,465 qualified); R CARRIES (55%) missed; LEFT SUPPRESSES (50%) missed, it
 raises MN9; ADDS AT 75 (45%) hit, on the weak test above. 3 of 5.
+
+## Round H161, REGISTERED 2026-12-18 -- LB3b by side or by sugar's side; which tonic inhibitors hold MN9 down
+
+### 1. Why
+H160: the right LB3b cut Shiu's MN9 86% while the left LB3b raised it 27%. Shiu's 20 are all left-side, so "right" was also "opposite to
+the sugar". This round swaps the sugar's side to tell the two apart. H160 also found that silencing 200 steadily firing inhibitory
+neurons (its control C) restores Shiu's MN9 from 13.3 to 66.1 Hz under the veto; this round splits that set by whether each neuron
+synapses directly onto either MN9. Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024,
+Berg et al. 2026, Tastekin et al. 2026); connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, 150 Hz, both MN9 recorded)
+- **Disclosed before running (no simulation):** LB3b output profiles (H159's measure) are about as alike across sides as within one:
+  mean cosine right vs mirrored left 0.58, within right 0.54, within left 0.72. The left LB3b have about 2.5 times the output synapses
+  of the right. Of H160's C, 49 neurons synapse directly onto an MN9 (among them both DNge051 and both DNge031) and 151 do not; none of
+  H160's R does.
+- **(A)** Sugar on the right: H159's M (rebuilt by its rule) alone; M + the 12 right LB3b; M + the 13 left LB3b (none are in M). The MN9
+  that M drives harder is the left one (H159: 55.0 against 40.3 Hz); the cut is measured on it.
+- **(B)** H160's veto (Shiu's 20 + right LB3b) with C's direct half (Cd) silenced; with C's other half (Ci) silenced. Each arm's
+  restoration is its rise in Shiu's MN9 over H160's veto arm (13.3 Hz), as a fraction of H160's C-silenced rise (66.1 - 13.3 Hz).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; both MN9 found; 12 right and 13 left LB3b; Shiu's MN9 is the right one.
+2. M equals H159's M; the M-alone arm equals H159's M-only trials exactly.
+3. Cd and Ci are disjoint and together are H160's C exactly; Cd is exactly the members with a direct synapse onto either MN9.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(A)** On M's MN9: a group *vetoes* if adding it cuts the rate by at least 50% from M alone. **SIDE RELATIVE TO SUGAR** if the left LB3b
+  veto and the right do not (the mirror of H160); **FIXED SIDE** if the right veto and the left do not; otherwise **BOTH VETO** or **NEITHER**.
+- **(B) DIRECT BRAKE** if Cd's restoration is at least 0.8; **INDIRECT BRAKE** if Ci's is at least 0.8; the verdict names each that holds,
+  or **SHARED** if neither does.
+
+### 5. Predictions
+- Valid (90%).
+- SIDE RELATIVE TO SUGAR (50%).
+- FIXED SIDE (25%).
+- DIRECT BRAKE (45%).
+- INDIRECT BRAKE (35%).
