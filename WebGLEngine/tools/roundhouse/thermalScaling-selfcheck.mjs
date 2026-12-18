@@ -127,6 +127,7 @@ const dev = await getDevice("thermal");
     console.log("         above (the LAW, by ratio). What it does NOT have is a graded bifurcation -- the setup");
     console.log("         imposes no heated-bottom / cooled-top walls, so there is no onset to grade. Adding one");
     console.log("         is a change to the SIMULATION, not to the grading, and is its own round.");
+    // SETTLED at v3313: the bifurcation is graded elsewhere: simulation/lbm/benardSweep.mjs (onset against 1707.76), as the next lines say.
     console.log("  v3313  AND THAT SIMULATION ALREADY EXISTS ELSEWHERE: simulation/lbm/benardSweep.mjs imposes the");
     console.log("         heated-bottom/cooled-top walls and grades the onset against Rayleigh's 1707.76, with Nu");
     console.log("         EXACTLY one below onset because the convective term is identically absent. So the round");

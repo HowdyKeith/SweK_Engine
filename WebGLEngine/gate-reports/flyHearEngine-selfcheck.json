@@ -1,0 +1,74 @@
+{
+ "gate": "tools/ship/flyHearEngine-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.028
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. flyPageGather's `hear` on node-webgpu",
+     1.042
+    ],
+    [
+     "3. THE TIMING HANDLE, on scripted pieces (the page's clock moves 1 ms per reading)",
+     0.001
+    ],
+    [
+     "4. THE MEASUREMENT, against a fake handle",
+     0.002
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "6. THE COMMAND, through a scripted page runner, and as a child process",
+     6.201
+    ],
+    [
+     "7. THE REGISTERED EXPERIMENT (size 256; 2m's V2 alone and pipelined, hearing off and on; the engine's own device), printed",
+     34.78
+    ],
+    [
+     "8. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     48
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

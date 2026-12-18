@@ -196,8 +196,8 @@ function M_files() {
 
     // The finding itself, stated as a number the next round can check.
     const emitters = E.HAND_VERIFIED.filter((h) => h.kind === "emitter");
-    ok("*** TWENTY-FOUR files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933) ***",
-        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 24,
+    ok("*** TWENTY-FIVE files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch) ***",
+        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 25,
         `against ${M.preambleCensus.glslBearing} GLSL-bearing and ${M.preambleCensus.wgslBearing} WGSL-bearing`);
     ok("...and every one of them carries a REASON it is invisible, from the four the module names",
         emitters.every((h) => Object.values(E.REASONS).includes(h.why)) &&
@@ -273,12 +273,14 @@ function longestRun(row, v) {
 
     // The loop this round closes: the disarming that stops self-counting also stops being counted.
     const disarmed = E.HAND_VERIFIED.filter((h) => h.why === E.REASONS.DISARMED);
-    ok("*** the disarmed row is real: the file holds a complete module and hides its stage marker on purpose ***",
-        disarmed.length === 1 && (() => {
-            const src = read(disarmed[0].file);
+    // 2026-12-14 (the fly-eye branch): TWO disarmed rows now -- tools/ship/wgslLayout-selfcheck.mjs and brain/flyGatherWgsl-selfcheck.mjs, whose throwaway probe shaders assemble the compute attribute
+    // so backendParity's census does not count a gate as a module that ships WGSL. The same defence, the same false negative, and each one checked here.
+    ok("*** the disarmed rows are real: each file holds a complete module and hides its stage marker on purpose ***",
+        disarmed.length === 2 && disarmed.every((d) => {
+            const src = read(d.file);
             return E.kindOf(codeOnly(src)) === "emitter" && classify(src) === "none" &&
                    /"@"\s*\+\s*"compute"/.test(src);
-        })(), disarmed.map((h) => h.file).join(", ") +
+        }), disarmed.map((h) => h.file).join(", ") +
         " -- the defence against a false positive is what created the false negative");
 }
 

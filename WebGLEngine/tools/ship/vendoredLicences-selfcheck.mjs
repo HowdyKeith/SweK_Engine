@@ -54,8 +54,9 @@ console.log("\n2. *** COUNTING BY FILENAME IS WRONG IN BOTH DIRECTIONS, AND HERE
     // UNNUMBERED (the fish round) -- 6 -> 7: vendor/zebrafish arrived, whose grant is the Fish1 DATA POLICY quoted in its PROVENANCE.md (no licence text exists to name), so a filename census cannot see it either.
     // UNNUMBERED (the fly central-complex round) -- 7 -> 8: vendor/hemibrain arrived, whose grant is the release's CC-BY 4.0 recorded in its PROVENANCE.md, so a filename census cannot see it either.
     // 2026-11-26 -- 9 -> 10: vendor/santon2025 arrived (Santon et al. 2025's crab treadmill data), whose grant is Dryad's CC0 policy recorded in its PROVENANCE.md, so a filename census cannot see it either.
+    // v4947 -- 10 -> 11: vendor/drerup2025 arrived (Drerup et al. 2025's crab after-effect data, the stealth line's round 103), whose grant is CC0 named in its PROVENANCE.md beside the Dryad DOI, so a filename census cannot see it either.
     ok("!! a filename census flags " + naive.length + " directories as unpapered",
-        naive.length === 10, naive.join(", "));
+        naive.length === 11, naive.join(", "));
     const real = unpapered();
     ok("!! *** AND THE TRUE ANSWER IS " + real.length + ", SO EVERY ONE OF THE " + naive.length + " IS WRONG ***",
         real.length === 0,

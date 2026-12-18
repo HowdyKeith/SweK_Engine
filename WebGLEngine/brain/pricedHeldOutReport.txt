@@ -1,0 +1,65 @@
+PRICED HELD-OUT (brain/PRICED_HELDOUT_WIP.md): 24 searches and rule-low06, the seven committed flight files scored again with the price (lambda 0.5, free 0.92); no dive was flown
+  PASS SEARCHES: 24 searches (cx, nostate, plain, station-large, station-small, plain-priced, k 0 to 3), one recipe, one start
+  PASS CHAMPIONS: the six champions are the ones the earlier audits flew (8e9fb0c2, fabc804d, c916e7f5, 3079e794, adc0f039, 3e0ed772)
+  PASS ARMS: in all seven files (mixed, matched, audit3, audit2, round1, big, h40): rule-low06 and the 24 searches, once each (25 arms)
+  PASS WEIGHTS: in all seven files (mixed, matched, audit3, audit2, round1, big, h40): every search flew the weights of its line of the training file (by digest)
+  PASS KEYS: MIXED: every arm flew the same 600 dives in the same order (seeds 24001 to 24150 of plain and deep and far and both); MATCHED: every arm flew the same 600 dives in the same order (seeds 24151 to 24450 of far and both); AUDIT3: every arm flew the same 1200 dives in the same order (seeds 25001 to 25600 of far and both); AUDIT2: every arm flew the same 1200 dives in the same order (seeds 22001 to 22600 of far and both); ROUND1: every arm flew the same 1200 dives in the same order (seeds 19001 to 19600 of far and both); BIG: every arm flew the same 400 dives in the same order (seeds 23001 to 23100 of plain and deep and far and both); H40: every arm flew the same 40 dives in the same order (seeds 11 to 20 of plain and deep and far and both)
+  PASS SCORES: in all seven files (mixed, matched, audit3, audit2, round1, big, h40): every score is a number in [0, 1] and every strain a number or null
+  PASS DISJOINT: no dive is in two of the seven files (mixed, matched, audit3, audit2, round1, big, h40)
+  PASS H40 REPRODUCES: the 40-dive held-out of the rule and of every search, re-flown through this module's arms, equals the training lines' to 1e-9
+  PASS PRICE: 131000 runs in 7 files, every score and maxStrain a number (or null), rule-low06 unchanged by the price on every dive; lambda 0.5, free 0.92
+Q1 (THE FIRST VERDICT) the PRICED MATCHED held-out lead (600 far-and-both dives) against the PRICED TARGET (the three audits pooled), within the families, the 16 eligible searches: S = 15 (15 pairs, 15 untied), exact p 1.4e-4 / 1.0000 over 6912 arrangements: THE PRICED MATCHED HELD-OUT RANKS THE SEARCHES
+Q2 (THE SECOND VERDICT) the PRICED BIG held-out lead (400 dives of four kinds) against the PRICED TARGET: S = 7 (15 pairs, 15 untied), exact p 0.0848 / 0.9686 over 6912 arrangements: THE PRICED BIG HELD-OUT DOES NOT RANK THE SEARCHES
+Q3 (reported) each held-out priced and unpriced against TARGET priced and unpriced, the eligible, S and exact p; UP = the held-out unpriced, target priced; S(P) minus S(U) is the change the price makes where both sides are priced:
+  40-dive set    ( 40 dives)  unpriced/unpriced S = 10 (15 pairs, 14 untied), exact p 0.0145 / 0.9971
+                              priced/priced     S = 8 (15 pairs, 14 untied), exact p 0.0483 / 0.9855   S(P) minus S(U) -2
+                              priced/unpriced   S = 6, p 0.1212; unpriced/priced S = 4, p 0.2436
+  MIXED          (600 dives)  unpriced/unpriced S = 9 (15 pairs, 15 untied), exact p 0.0314 / 0.9913
+                              priced/priced     S = 15 (15 pairs, 15 untied), exact p 1.4e-4 / 1.0000   S(P) minus S(U) +6
+                              priced/unpriced   S = 9, p 0.0314; unpriced/priced S = 11, p 0.0087
+  BIG all kinds  (400 dives)  unpriced/unpriced S = 3 (15 pairs, 15 untied), exact p 0.3262 / 0.8176
+                              priced/priced     S = 7 (15 pairs, 15 untied), exact p 0.0848 / 0.9686   S(P) minus S(U) +4
+                              priced/unpriced   S = 1, p 0.5000; unpriced/priced S = 5, p 0.1824
+  MATCHED        (600 dives)  unpriced/unpriced S = 12 (15 pairs, 14 untied), exact p 0.0029 / 0.9997
+                              priced/priced     S = 15 (15 pairs, 15 untied), exact p 1.4e-4 / 1.0000   S(P) minus S(U) +3
+                              priced/unpriced   S = 9, p 0.0314; unpriced/priced S = 12, p 0.0029
+Q4 (reported) the champion rule redone with the priced held-outs (the champion of each family among its eligible searches by that lead, ties to the lower k), beside the unpriced picks; the priced TARGET lead and the unpriced TARGET lead of each pick, and the oracle (the eligible search of highest priced TARGET lead):
+  cx: 40-DIVE unpriced cx:1 (-0.0067, -0.0058) priced cx:1 (-0.0067, -0.0058); MIXED unpriced cx:1 (-0.0067, -0.0058) priced cx:1 (-0.0067, -0.0058); BIG unpriced cx:1 (-0.0067, -0.0058) priced cx:1 (-0.0067, -0.0058); MATCHED unpriced cx:1 (-0.0067, -0.0058) priced cx:1 (-0.0067, -0.0058); oracle cx:1 (-0.0067, -0.0058)
+  nostate: 40-DIVE unpriced nostate:2 (-0.0189, -0.0005) priced nostate:1 (-0.0014, -0.0014); MIXED unpriced nostate:3 (-0.0174, -0.0078) priced nostate:1 (-0.0014, -0.0014); BIG unpriced nostate:3 (-0.0174, -0.0078) priced nostate:3 (-0.0174, -0.0078); MATCHED unpriced nostate:1 (-0.0014, -0.0014) priced nostate:1 (-0.0014, -0.0014); oracle nostate:1 (-0.0014, -0.0014)
+  plain: 40-DIVE unpriced plain:2 (-0.0350, +0.0049) priced plain:3 (+0.0019, +0.0029); MIXED unpriced plain:2 (-0.0350, +0.0049) priced plain:3 (+0.0019, +0.0029); BIG unpriced plain:2 (-0.0350, +0.0049) priced plain:3 (+0.0019, +0.0029); MATCHED unpriced plain:2 (-0.0350, +0.0049) priced plain:3 (+0.0019, +0.0029); oracle plain:3 (+0.0019, +0.0029)
+  station-large: 40-DIVE unpriced station-large:2 (-0.0021, -0.0021) priced station-large:2 (-0.0021, -0.0021); MIXED unpriced station-large:2 (-0.0021, -0.0021) priced station-large:2 (-0.0021, -0.0021); BIG unpriced station-large:1 (-0.0084, -0.0084) priced station-large:1 (-0.0084, -0.0084); MATCHED unpriced station-large:2 (-0.0021, -0.0021) priced station-large:2 (-0.0021, -0.0021); oracle station-large:2 (-0.0021, -0.0021)
+  station-small: 40-DIVE unpriced station-small:0 (+0.0005, +0.0005) priced station-small:0 (+0.0005, +0.0005); MIXED unpriced station-small:0 (+0.0005, +0.0005) priced station-small:0 (+0.0005, +0.0005); BIG unpriced station-small:1 (-0.0041, -0.0041) priced station-small:1 (-0.0041, -0.0041); MATCHED unpriced station-small:0 (+0.0005, +0.0005) priced station-small:0 (+0.0005, +0.0005); oracle station-small:0 (+0.0005, +0.0005)
+  plain-priced: 40-DIVE unpriced plain-priced:2 (+0.0052, +0.0053) priced plain-priced:2 (+0.0052, +0.0053); MIXED unpriced plain-priced:2 (+0.0052, +0.0053) priced plain-priced:2 (+0.0052, +0.0053); BIG unpriced plain-priced:2 (+0.0052, +0.0053) priced plain-priced:2 (+0.0052, +0.0053); MATCHED unpriced plain-priced:2 (+0.0052, +0.0053) priced plain-priced:2 (+0.0052, +0.0053); oracle plain-priced:2 (+0.0052, +0.0053)
+  40-dive set    priced picks differ from the unpriced picks in 2 of 6 families; mean priced TARGET lead of the picks: unpriced rule -0.0095, priced rule -0.0004; mean unpriced TARGET lead: +0.0004 and -0.0001
+  MIXED          priced picks differ from the unpriced picks in 2 of 6 families; mean priced TARGET lead of the picks: unpriced rule -0.0092, priced rule -0.0004; mean unpriced TARGET lead: -0.0008 and -0.0001
+  BIG all kinds  priced picks differ from the unpriced picks in 1 of 6 families; mean priced TARGET lead of the picks: unpriced rule -0.0111, priced rule -0.0049; mean unpriced TARGET lead: -0.0026 and -0.0030
+  MATCHED        priced picks differ from the unpriced picks in 1 of 6 families; mean priced TARGET lead of the picks: unpriced rule -0.0066, priced rule -0.0004; mean unpriced TARGET lead: +0.0002 and -0.0001
+  the oracle's mean priced TARGET lead -0.0004, unpriced -0.0001
+Q5 (reported) how much the price moves the leads: per search on TARGET, the unpriced lead, the priced lead, the loss (unpriced minus priced), and the share of AUDIT 3's dives above strain 0.92 or with no strain number:
+  cx:0            eligible unpriced -0.0190  priced -0.0442  loss +0.0251  above 0.92 on 19.6% of AUDIT 3's dives
+  cx:1            eligible unpriced -0.0058  priced -0.0067  loss +0.0009  above 0.92 on 0.3% of AUDIT 3's dives
+  cx:2            dropped  unpriced -0.0119  priced -0.0401  loss +0.0282  above 0.92 on 21.3% of AUDIT 3's dives
+  cx:3            dropped  unpriced -0.0319  priced -0.0612  loss +0.0293  above 0.92 on 20.2% of AUDIT 3's dives
+  nostate:0       dropped  unpriced -0.0174  priced -0.0296  loss +0.0122  above 0.92 on 8.4% of AUDIT 3's dives
+  nostate:1       eligible unpriced -0.0014  priced -0.0014  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  nostate:2       eligible unpriced -0.0005  priced -0.0189  loss +0.0184  above 0.92 on 16.0% of AUDIT 3's dives
+  nostate:3       eligible unpriced -0.0078  priced -0.0174  loss +0.0096  above 0.92 on 10.2% of AUDIT 3's dives
+  plain:0         dropped  unpriced -0.0783  priced -0.1411  loss +0.0628  above 0.92 on 19.1% of AUDIT 3's dives
+  plain:1         dropped  unpriced -0.0569  priced -0.0985  loss +0.0416  above 0.92 on 9.3% of AUDIT 3's dives
+  plain:2         eligible unpriced +0.0049  priced -0.0350  loss +0.0399  above 0.92 on 28.5% of AUDIT 3's dives
+  plain:3         eligible unpriced +0.0029  priced +0.0019  loss +0.0010  above 0.92 on 3.3% of AUDIT 3's dives
+  station-large:0 eligible unpriced -0.0046  priced -0.0046  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-large:1 eligible unpriced -0.0084  priced -0.0084  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-large:2 eligible unpriced -0.0021  priced -0.0021  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-large:3 dropped  unpriced -0.0089  priced -0.0091  loss +0.0002  above 0.92 on 0.1% of AUDIT 3's dives
+  station-small:0 eligible unpriced +0.0005  priced +0.0005  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-small:1 eligible unpriced -0.0041  priced -0.0041  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-small:2 eligible unpriced -0.0118  priced -0.0118  loss +0.0000  above 0.92 on 0.0% of AUDIT 3's dives
+  station-small:3 eligible unpriced -0.0287  priced -0.0289  loss +0.0002  above 0.92 on 0.1% of AUDIT 3's dives
+  plain-priced:0  dropped  unpriced -0.0412  priced -0.0759  loss +0.0346  above 0.92 on 13.2% of AUDIT 3's dives
+  plain-priced:1  dropped  unpriced -0.0419  priced -0.0728  loss +0.0308  above 0.92 on 7.4% of AUDIT 3's dives
+  plain-priced:2  eligible unpriced +0.0053  priced +0.0052  loss +0.0001  above 0.92 on 0.0% of AUDIT 3's dives
+  plain-priced:3  eligible unpriced +0.0019  priced +0.0016  loss +0.0004  above 0.92 on 1.3% of AUDIT 3's dives
+  S of (the share above 0.92) against (the loss), the eligible, within families: S = 9 (15 pairs, 9 untied), exact p 0.0052 / 1.0000 over 6912 arrangements
+BOTTOM LINE (Q1, PRICED MATCHED): THE PRICED MATCHED HELD-OUT RANKS THE SEARCHES (S = 15 of 15 untied pairs, exact p 1.4e-4 for a positive S and 1.0000 for a negative one)
+BOTTOM LINE (Q2, PRICED BIG): THE PRICED BIG HELD-OUT DOES NOT RANK THE SEARCHES (S = 7 of 15 untied pairs, exact p 0.0848 and 0.9686; unpriced BIG against the unpriced TARGET read S = 3)

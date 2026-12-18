@@ -1,0 +1,82 @@
+{
+ "gate": "tools/ship/flyEyeOptics-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.003
+    ],
+    [
+     "1. THE OPTIONS",
+     0.002
+    ],
+    [
+     "2. THE GRID",
+     0.001
+    ],
+    [
+     "3. THE SOURCE",
+     0.676
+    ],
+    [
+     "4. THE RUNS",
+     22.214
+    ],
+    [
+     "5. STAGE 3'S IDENTITY (at 100 cm/s, pano 512, the key source)",
+     41.049
+    ],
+    [
+     "5b. ADDED AFTER THE READ (register 13.2): THE CONTROLS",
+     10.005
+    ],
+    [
+     "6. THE FORECASTS",
+     0.023
+    ],
+    [
+     "7. THE COMMAND",
+     27.417
+    ],
+    [
+     "8. THE REAL RUN (register section 13: 30 cm/s, 157 frames, the whole grid; PRINTED, never asserted)",
+     171.718
+    ],
+    [
+     "9. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     177
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

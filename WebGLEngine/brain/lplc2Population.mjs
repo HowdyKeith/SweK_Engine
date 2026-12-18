@@ -192,7 +192,7 @@ export const DELAY59 = GF.CONSTANTS.d1;
 
 // ==== PART 61 (registered first): the two excitatory weights refitted to the fly's peak times, judged on held-out r/v (leave one out) ====
 export const REFIT61 = Object.freeze({ steps: 80, step: 0.05, ache: Object.freeze([1.45, 1.62]) });   // each weight 0, 0.05, ..., 4 (81 values)
-const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
+export const smoothOn = (raw, K) => { const n = raw.length, half = Math.max(0, Math.round(K.smoothSeconds / POP.step / 2)); return raw.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += raw[j]; c++; } return s / c; }); };
 /** The coupling's parts on the population's grid, each smoothed alone: L (the size term: s P delayed for "population", Ache's Gaussian V_LPLC2 for "ache"), C (V_LC4), R (W_i1 V_i1 + W_i2 V_i2). V_GF = wL L + wC C + R. */
 export function gfParts(rv, trace, scale, { delay = 0, K = GF.CONSTANTS, source = "population" } = {}) {
     if (source !== "population" && source !== "ache") throw new Error(`lplc2Population.gfParts: the source is population or ache, got ${JSON.stringify(source)}`);
@@ -769,7 +769,7 @@ export function readMedianCells108(mRp, mLp, mR, mL, g = MEDCELL108) {
 // ==== PART 110 (registered first): PVLP011 -- a divisive, population-driven inhibition of LPLC2's output -- in place of Ache's W_i1 V_i1 ====
 export const PVLP110 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "div", "sub", "none"]) });
 /** The population's term L (s P delayed by `delay`) on the r/v's grid, unsmoothed. */
-function popTerm110(rv, trace, scale, delay) {
+export function popTerm110(rv, trace, scale, delay) {
     const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithPvlp011: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
     if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithPvlp011: the delay is seconds >= 0, got ${delay}`);
     const dk = Math.round(delay / POP.step); return { tl, L: trace.map((_, k) => scale * trace[Math.max(0, k - dk)]) };
@@ -1290,4 +1290,211 @@ export function gfVonReyn131(rv, trace, scale, arm, lc4Of) {
     const pub = GF.peak(GF.gfResponse(stim, { t0: g.t[0], t1: g.t[n - 1] + 1e-9, dt: POP.step }));
     const own = gfWithPopulation(rv, trace, scale, { K, lplc2Of: (t) => GF.components(stim, t, KS).lplc2, lc4Of });
     return { peak: g.peak, achePeak: pub, acheArm: own.peak, frames: Math.round(arm.dSize / POP.step) };
+}
+
+// ==== PART 133 (registered first): the grids with von Reyn's i2 delay -- Part 102's committed traces re-coupled with Part 132's arm (b), the LC4 term at delta2 ====
+/** read: the arm read (B, Part 131's (b)); reported: the base (B0, Part 106 (b)'s coupling); side: the side read; provisional: the side reported only (Keith, 2026-12-09). */
+export const GRIDI2_133 = Object.freeze({ read: "B", reported: "B0", side: "R", provisional: "L" });
+/**
+ * One committed grid position (Part 102's { population: [{ rv, trace }], scale }) re-coupled, no population run: B0 (the size term at 19 ms, i2 at Ache's 11 ms) and B (19 ms, i2 at delta4) through
+ * gfVonReyn131 with `lc4For(stim)` (Part 96's term at delta2); and part102, the position re-coupled as Part 102 coupled it (gfWithPopulation, Part 59's delay, `lc4For102(stim)`, Part 96's term at Ache's
+ * d1), for the check that the traces are read right. `arms` is vonReynArms131's: its base and b must hold the size term at Part 59's 19 ms and the base i2 at Ache's d4. Returns { B0, B, part102 }, each
+ * [{ rv, peak, achePeak }].
+ */
+export function gridPositionI2_133(pos, arms, lc4For, lc4For102) {
+    if (!(pos && Array.isArray(pos.population) && pos.population.length && Number.isFinite(pos.scale))) throw new Error("lplc2Population.gridPositionI2_133: a grid position { population, scale }");
+    if (!(arms && arms.base && arms.b && arms.base.dSize === DELAY59 && arms.b.dSize === DELAY59 && arms.base.d4 === GF.CONSTANTS.d4 && arms.b.d4 > 0)) throw new Error("lplc2Population.gridPositionI2_133: the arms hold the size term at Part 59's 19 ms, the base's i2 at Ache's d4");
+    if (typeof lc4For !== "function" || typeof lc4For102 !== "function") throw new Error("lplc2Population.gridPositionI2_133: lc4For and lc4For102, the LC4 terms of a stimulus");
+    const B0 = [], B = [], part102 = [];
+    for (const p of pos.population) {
+        const stim = GF.loomStimulus(p.rv, { theta0: POP.theta0, theta1: POP.theta1 }), l4 = lc4For(stim);
+        const b0 = gfVonReyn131(p.rv, p.trace, pos.scale, arms.base, l4), b = gfVonReyn131(p.rv, p.trace, pos.scale, arms.b, l4), o = gfWithPopulation(p.rv, p.trace, pos.scale, { delay: DELAY59, lc4Of: lc4For102(stim) });
+        B0.push({ rv: p.rv, peak: b0.peak, achePeak: b0.achePeak }); B.push({ rv: p.rv, peak: b.peak, achePeak: b.achePeak }); part102.push({ rv: p.rv, peak: o.peak, achePeak: o.achePeak });
+    }
+    return { B0, B, part102 };
+}
+/** REPORTED: each position's mean |error| under B (errNew) against Part 107's (errOld), in the same order: how many better, worse and the same, and the median change (new - old). */
+export function compareErrors133(errNew, errOld) {
+    if (!(Array.isArray(errNew) && Array.isArray(errOld) && errNew.length && errNew.length === errOld.length)) throw new Error("lplc2Population.compareErrors133: two lists of the same length");
+    const d = errNew.map((e, i) => e - errOld[i]);
+    return { better: d.filter((x) => x < 0).length, worse: d.filter((x) => x > 0).length, same: d.filter((x) => x === 0).length, medianChange: median(d) };
+}
+
+// ==== PART 134 (registered first): an LC4-driven inhibitor (SAD023, PVLP010) in place of Ache's W_i2 V_i2 -- the LC4 term read at delta4, subtracted ====
+/** budgetRv: the run g's budget is taken on; forms: the base (Ache's V_i2), lci (the read form), w (the same g with no extra delay: a smaller LC4 weight), none; weightLine: reading 4's line (s). */
+export const LCI134 = Object.freeze({ budgetRv: 0.04, forms: Object.freeze(["base", "lci", "w", "none"]), weightLine: 0.001 });
+/**
+ * g by the budget principle: on the r/v 40 ms run's frames, the largest -W_i2 V_i2 (Ache's constants `K`) over the largest late LC4 term `lateFor(stim)(t)`. So the largest g L4(t; delta4) on that run
+ * equals V_i2's largest inhibition. Returns { g, budget, maxLate }; refuses a budget or a late term that never rises above 0.
+ */
+export function lciGain134(lateFor, K = GF.CONSTANTS) {
+    if (typeof lateFor !== "function") throw new Error("lplc2Population.lciGain134: lateFor, the late LC4 term of a stimulus");
+    const rv = LCI134.budgetRv, tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), late = lateFor(stim);
+    let budget = -Infinity, maxLate = -Infinity;
+    for (let k = 0; k < tl.n; k++) { const tk = frameTime(tl, k); budget = Math.max(budget, -K.W_i2 * GF.components(stim, tk, K).i2); maxLate = Math.max(maxLate, late(tk)); }
+    if (!(budget > 0) || !(maxLate > 0)) throw new Error(`lplc2Population.lciGain134: no gain spends the budget (budget ${budget}, the late term's largest ${maxLate})`);
+    return { g: budget / maxLate, budget, maxLate };
+}
+/**
+ * PART 134's Giant Fiber: gfWithPopulation's coupling (the population's term delayed by `delay`, `lc4Of(t)` the LC4 term before W_LC4, Ache's V_i1) with the second inhibition in one of four forms --
+ * "base" (Ache's W_i2 V_i2: exactly gfWithPopulation), "lci" (W_i2 V_i2 removed, -g lateOf(t) in its place), "w" (removed, -g lc4Of(t): a smaller LC4 weight), "none" (removed, nothing in its place).
+ * Smoothed by Ache's rule on the 1 ms grid. Returns { t, v, peak }.
+ */
+export function gfWithLc4Inhibitor134(rv, trace, scale, { form = "lci", g = null, lc4Of = null, lateOf = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!LCI134.forms.includes(form)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the form is one of ${LCI134.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.gfWithLc4Inhibitor134: lc4Of, the LC4 term at a time");
+    if (form === "lci" && typeof lateOf !== "function") throw new Error("lplc2Population.gfWithLc4Inhibitor134: lateOf, the late LC4 term at a time, for lci");
+    if ((form === "lci" || form === "w") && !(Number.isFinite(g) && g >= 0)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: g a finite number >= 0, got ${g}`);
+    const tl = loomTimeline(rv); if (trace.length !== tl.n) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the trace has ${trace.length} frames, the r/v ${rv} timeline ${tl.n}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfWithLc4Inhibitor134: the delay is seconds >= 0, got ${delay}`);
+    const stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), dk = Math.round(delay / POP.step), t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = frameTime(tl, k), c = GF.components(stim, tk, K), lp = scale * trace[Math.max(0, k - dk)], l4 = lc4Of(tk);
+        const inh = form === "base" ? K.W_i2 * c.i2 : form === "lci" ? -g * lateOf(tk) : form === "w" ? -g * l4 : 0;
+        t.push(tk); raw.push(K.W_LPLC2 * lp + K.W_LC4 * l4 + K.W_i1 * c.i1 + inh);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+/** Reading 3: LCI's mean |error| against the fly at most the base's (both seconds). */
+export function readJob134(errLci, errBase) {
+    if (!(Number.isFinite(errLci) && Number.isFinite(errBase))) throw new Error("lplc2Population.readJob134: two mean errors");
+    return errLci <= errBase + 1e-12 ? "AN LC4-DRIVEN INHIBITOR DOES V_i2'S JOB AS WELL OR BETTER" : "IT DOES NOT";
+}
+/** Reading 4 (Part 121's lesson): LCI's and W's mean |error| differ by at least the line (1.0 ms). */
+export function readWeight134(errLci, errW, g = LCI134) {
+    if (!(Number.isFinite(errLci) && Number.isFinite(errW))) throw new Error("lplc2Population.readWeight134: two mean errors");
+    return Math.abs(errLci - errW) >= g.weightLine - 1e-12 ? "THE PEAK TIMES TELL IT FROM A WEIGHT" : "THEY DO NOT";
+}
+
+// ==== PART 122 (registered first): discs that pop on -- Part 121's forms (DIV, SUB, BASE; NONE reported) against Ache 2019's Figure S3B ====
+/** sizes: Figure S3B's disc sizes (degrees); holdS: the disc held from t = 0; preS: blank frames before it (the loom's own pre-hold length); forms: Part 110's four; part, nearer: readings 1 and 2's lines (mV); within: the expectation's line (mV, reported only). */
+export const POPON122 = Object.freeze({ sizes: Object.freeze([5, 10, 20, 30, 60, 90]), holdS: 0.2, preS: POP.preS, forms: Object.freeze(["base", "div", "sub", "none"]), part: 0.3, nearer: 0.2, within: 1 });
+/** The pop-on's timeline: `pre` blank frames (no disc), then a disc of diameter `theta` held from t = 0 for holdS, one frame a step; t(k) = (k - pre) step, so frame `pre` is the first with the disc. */
+export function popOnTimeline(theta, { step = POP.step, preS = POPON122.preS, holdS = POPON122.holdS } = {}) {
+    if (!(Number.isFinite(theta) && theta > 0 && theta < 180)) throw new Error(`lplc2Population.popOnTimeline: the disc's diameter is degrees in (0, 180), got ${JSON.stringify(theta)}`);
+    const pre = Math.round(preS / step), hold = Math.round(holdS / step);
+    if (!(pre >= 1 && hold >= 1)) throw new Error("lplc2Population.popOnTimeline: at least one blank frame and one frame of the disc");
+    return { n: pre + hold, pre, hold, theta: (k) => (k >= pre ? theta : 0), t: (k) => (k - pre) * step };
+}
+/**
+ * The pop-on as Ache's model sees it (a stimulus for GF.components): the size `theta` from t = 0 on, and dtheta/dt the 1 ms grid's own -- theta / step over the one frame the disc appears in, 0 after
+ * (a step has no other velocity; von Reyn's LC4 term saturates on it). The step's edge sits a quarter frame before 0, so that no delay (d1 and d4 whole frames, d3 37.5 ms) lands on a float edge:
+ * on the grid this IS a disc appearing at t = 0 (each component comes on at the frame its delay names).
+ */
+export function popOnStimulus(theta, { step = POP.step } = {}) {
+    if (!(Number.isFinite(theta) && theta > 0 && theta < 180)) throw new Error(`lplc2Population.popOnStimulus: the disc's diameter is degrees in (0, 180), got ${JSON.stringify(theta)}`);
+    const start = -step / 4;
+    return { start, stop: Infinity, theta: (t) => (t >= start ? theta : 0), thetaDot: (t) => (t >= start && t < start + step ? theta / step : 0) };
+}
+/** PART 122's population run: runLoom on the pop-on's timeline (the per-cell population: `cellOf` each counted cell's own). Returns runLoom's { trace, theta, t, counted } and the timeline's `pre`. */
+export function popOnRun(theta, cells, { cellOf = null, W = POP.frame, model = null, frameOf = null } = {}) {
+    const tl = popOnTimeline(theta);
+    return { ...runLoom(null, cells, { timeline: tl, cellOf, W, model, frameOf }), pre: tl.pre };
+}
+/**
+ * PART 122's Giant Fiber on a pop-on of `theta`: on the run's 1 ms grid, V = wL form(L) + W_LC4 lc4Of(t) + W_i1 V_i1 (BASE only) + W_i2 V_i2, smoothed by Ache's rule. L is `scale` times the population's
+ * trace `delay` earlier (the first frames take the trace's first value, as gfWithPopulation); form(L) is Part 110's: L / (1 + b L) for div, L (1 - a) for sub, L for base and none. `wL` is W_LPLC2 unless
+ * given (0: LPLC2 silenced). Ache's components are taken on popOnStimulus. Returns { t, v, peak }.
+ */
+export function gfPopOn(theta, trace, scale, { form = "div", b = null, a = null, wL = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!POPON122.forms.includes(form)) throw new Error(`lplc2Population.gfPopOn: the form is one of ${POPON122.forms.join(", ")}, got ${JSON.stringify(form)}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.gfPopOn: lc4Of, the LC4 term at a time");
+    if (form === "div" && !(Number.isFinite(b) && b >= 0)) throw new Error(`lplc2Population.gfPopOn: div's b a finite number >= 0, got ${b}`);
+    if (form === "sub" && !(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error(`lplc2Population.gfPopOn: sub's a a number in [0, 1], got ${a}`);
+    if (wL !== null && !(Number.isFinite(wL) && wL >= 0)) throw new Error(`lplc2Population.gfPopOn: wL a finite number >= 0, got ${wL}`);
+    if (!(delay >= 0)) throw new Error(`lplc2Population.gfPopOn: the delay is seconds >= 0, got ${delay}`);
+    const tl = popOnTimeline(theta); if (!Array.isArray(trace) || trace.length !== tl.n) throw new Error(`lplc2Population.gfPopOn: the trace has ${trace && trace.length} frames, the pop-on timeline ${tl.n}`);
+    const stim = popOnStimulus(theta), dk = Math.round(delay / POP.step), W = wL === null ? K.W_LPLC2 : wL, t = [], raw = [];
+    for (let k = 0; k < tl.n; k++) {
+        const tk = tl.t(k), c = GF.components(stim, tk, K), L = scale * trace[Math.max(0, k - dk)];
+        const lp = form === "div" ? L / (1 + b * L) : form === "sub" ? L * (1 - a) : L, i1 = form === "base" ? K.W_i1 * c.i1 : 0;
+        t.push(tk); raw.push(W * lp + K.W_LC4 * lc4Of(tk) + i1 + K.W_i2 * c.i2);
+    }
+    const v = smoothOn(raw, K);
+    return { t, v, peak: GF.peak({ t, v }) };
+}
+/** Each form's peak (its control), its peak with W_LPLC2 0 (LPLC2 silenced) and its LPLC2 share (the difference, mV) on one size's run. Returns { base, div, sub, none }, each { peak, silenced, share }. */
+export function popOnShares122(theta, trace, scale, { b = null, a = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    const out = {};
+    for (const form of POPON122.forms) {
+        const o = { form, b, a, lc4Of, delay, K }, peak = gfPopOn(theta, trace, scale, o).peak, silenced = gfPopOn(theta, trace, scale, { ...o, wL: 0 }).peak;
+        out[form] = { peak, silenced, share: peak.v - silenced.v };
+    }
+    return out;
+}
+const shares122 = (xs, who) => { if (!Array.isArray(xs) || xs.length !== POPON122.sizes.length || !xs.every(Number.isFinite)) throw new Error(`lplc2Population.${who}: one share (mV) at each of S3B's ${POPON122.sizes.length} sizes`); return xs; };
+/** The first of S3B's sizes (its index) at which the share reaches half its largest value; null when the largest is not above 0 (there is no half size). */
+export function halfSize122(shares) {
+    const s = shares122(shares, "halfSize122"), m = Math.max(...s);
+    return m > 0 ? s.findIndex((x) => x >= m / 2) : null;
+}
+/** Reading 1: DIV and SUB PART if their shares differ by at least 0.3 mV at one size or more, or their half sizes are at least one size step apart (one form with a half size and the other without: apart). */
+export function readPart122(div, sub, g = POPON122) {
+    const d = shares122(div, "readPart122"), s = shares122(sub, "readPart122"), maxDiff = Math.max(...d.map((x, i) => Math.abs(x - s[i]))), hD = halfSize122(d), hS = halfSize122(s);
+    const steps = (hD === null) !== (hS === null) ? Infinity : hD === null ? 0 : Math.abs(hD - hS);
+    return { word: maxDiff >= g.part - 1e-12 || steps >= 1 ? "PART" : "THEY DO NOT PART ON POP-ON DISCS", maxDiff, halfDiv: hD, halfSub: hS, steps };
+}
+/** The mean |error| (mV) of a form's shares against the fly's, over S3B's sizes. */
+export function shareError122(model, fly) {
+    const m = shares122(model, "shareError122"), f = shares122(fly, "shareError122");
+    return m.reduce((s, x, i) => s + Math.abs(x - f[i]), 0) / m.length;
+}
+/** Reading 2, only when reading 1 is PART: DIV NEARER or SUB NEARER if its mean |error| is lower by at least 0.2 mV, else NEITHER IS NEARER. */
+export function readNearer122(errDiv, errSub, part, g = POPON122) {
+    if (part !== "PART") return "NOT READ (reading 1: THEY DO NOT PART ON POP-ON DISCS)";
+    if (!(Number.isFinite(errDiv) && Number.isFinite(errSub))) throw new Error("lplc2Population.readNearer122: two mean errors");
+    return errDiv <= errSub - g.nearer + 1e-12 ? "DIV NEARER" : errSub <= errDiv - g.nearer + 1e-12 ? "SUB NEARER" : "NEITHER IS NEARER";
+}
+
+// ==== PART 138 (registered first): LPLC2's share of the looming peak -- Part 121's forms against Ache 2019's Figure 2E ====
+/** rvs: Part 102's four looms (s); forms: Part 110's four; part, nearer: readings 1 and 2's lines (Part 122's, mV); carry: reading 3's line (mV); common: the fewest r/v the readings need in common with the figure. */
+export const LOOM138 = Object.freeze({ rvs: Object.freeze([0.01, 0.02, 0.04, 0.08]), forms: PVLP110.forms, part: POPON122.part, nearer: POPON122.nearer, carry: 0.5, common: 3 });
+/**
+ * PART 138's peaks on one loom: each of Part 110's forms on Part 121's coupling (gfWithPvlp011), its control and the same form with W_LPLC2 0 ("LPLC2 silenced": in DIV and SUB that removes PVLP011's
+ * action with it, so DIV's, SUB's and NONE's silenced runs are one run; BASE keeps V_i1). Also Ache's PUBLISHED model on the same grid (gfResponse, its own LC4), with and without W_LPLC2.
+ * Returns { base, div, sub, none, ache }, each { peak, silenced, share } (share = peak.v - silenced.v, mV).
+ */
+export function loomShares138(rv, trace, scale, { b = null, a = null, lc4Of = null, delay = DELAY59, K = GF.CONSTANTS } = {}) {
+    if (!(Number.isFinite(b) && b >= 0)) throw new Error(`lplc2Population.loomShares138: div's b a finite number >= 0, got ${b}`);
+    if (!(Number.isFinite(a) && a >= 0 && a <= 1)) throw new Error(`lplc2Population.loomShares138: sub's a a number in [0, 1], got ${a}`);
+    if (typeof lc4Of !== "function") throw new Error("lplc2Population.loomShares138: lc4Of, the LC4 term at a time");
+    const out = {}, K0 = { ...K, W_LPLC2: 0 };
+    for (const form of LOOM138.forms) {
+        const o = { form, b, a, lc4Of, delay }, peak = gfWithPvlp011(rv, trace, scale, { ...o, K }).peak, silenced = gfWithPvlp011(rv, trace, scale, { ...o, K: K0 }).peak;
+        out[form] = { peak, silenced, share: peak.v - silenced.v };
+    }
+    const tl = loomTimeline(rv), stim = GF.loomStimulus(rv, { theta0: POP.theta0, theta1: POP.theta1 }), t0 = frameTime(tl, 0), t1 = frameTime(tl, tl.n - 1) + 1e-9;
+    const ap = GF.peak(GF.gfResponse(stim, { t0, t1, dt: POP.step, K })), as = GF.peak(GF.gfResponse(stim, { t0, t1, dt: POP.step, K, weights: { W_LPLC2: 0 } }));
+    out.ache = { peak: ap, silenced: as, share: ap.v - as.v };
+    return out;
+}
+/** The r/v (s) both the runs and the figure have, in the runs' order (equal to 1e-12). Refuses fewer than LOOM138.common: the round is then registered again. */
+export function commonRvs138(runRvs, flyRvs, g = LOOM138) {
+    if (!Array.isArray(runRvs) || !Array.isArray(flyRvs)) throw new Error("lplc2Population.commonRvs138: two lists of r/v (s)");
+    const c = runRvs.filter((r) => flyRvs.some((f) => Math.abs(f - r) < 1e-12));
+    if (c.length < g.common) throw new Error(`lplc2Population.commonRvs138: ${c.length} r/v in common with the figure (at least ${g.common} needed; the round is registered again)`);
+    return c;
+}
+const shares138 = (xs, n, who) => { if (!Array.isArray(xs) || xs.length !== n || n < LOOM138.common || !xs.every(Number.isFinite)) throw new Error(`lplc2Population.${who}: one share (mV) at each common r/v (at least ${LOOM138.common})`); return xs; };
+/** Reading 1: DIV and SUB PART if their LPLC2 shares differ by at least 0.3 mV at one r/v or more; else THEY DO NOT PART ON LOOMS. Returns { word, maxDiff, at (the index of the largest difference) }. */
+export function readPart138(div, sub, g = LOOM138) {
+    const d = shares138(div, div && div.length, "readPart138"), s = shares138(sub, d.length, "readPart138"), diffs = d.map((x, i) => Math.abs(x - s[i])), maxDiff = Math.max(...diffs);
+    return { word: maxDiff >= g.part - 1e-12 ? "PART" : "THEY DO NOT PART ON LOOMS", maxDiff, at: diffs.indexOf(maxDiff) };
+}
+/** The mean |error| (mV) of a form's shares against the fly's, over the common r/v. */
+export function shareError138(model, fly) {
+    const m = shares138(model, model && model.length, "shareError138"), f = shares138(fly, m.length, "shareError138");
+    return m.reduce((s, x, i) => s + Math.abs(x - f[i]), 0) / m.length;
+}
+/** Reading 2, only when reading 1 is PART: DIV NEARER or SUB NEARER if its mean |error| is lower by at least 0.2 mV, else NEITHER IS NEARER. */
+export function readNearer138(errDiv, errSub, part, g = LOOM138) {
+    if (part !== "PART") return "NOT READ (reading 1: THEY DO NOT PART ON LOOMS)";
+    if (!(Number.isFinite(errDiv) && Number.isFinite(errSub))) throw new Error("lplc2Population.readNearer138: two mean errors");
+    return errDiv <= errSub - g.nearer + 1e-12 ? "DIV NEARER" : errSub <= errDiv - g.nearer + 1e-12 ? "SUB NEARER" : "NEITHER IS NEARER";
+}
+/** Reading 3 (on BASE; the same words reported for the others): the model's share less the fly's at each common r/v -- AS THE FLY'S if within 0.5 mV at every r/v; BELOW (ABOVE) THE FLY'S if below (above) it by more than 0.5 mV at every r/v; else IN PART. */
+export function readCarry138(model, fly, g = LOOM138) {
+    const m = shares138(model, model && model.length, "readCarry138"), f = shares138(fly, m.length, "readCarry138"), d = m.map((x, i) => x - f[i]);
+    return d.every((x) => Math.abs(x) <= g.carry + 1e-12) ? "AS THE FLY'S" : d.every((x) => x < -g.carry - 1e-12) ? "BELOW THE FLY'S" : d.every((x) => x > g.carry + 1e-12) ? "ABOVE THE FLY'S" : "IN PART";
 }

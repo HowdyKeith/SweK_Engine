@@ -5,6 +5,7 @@
 //
 // *** THIS GATE DELIBERATELY MEASURES NO LEARNED RESULT. *** render/learned-preregistration.md fixes the
 // hypothesis, the statistic and the threshold, and the measurement is a later round's. What is on trial here
+// SETTLED at v4699: the measurement was taken: tools/ship/genGateFolds.mjs RESULT, tools/ship/genGate-folds7-result.json.
 // is the apparatus: that the eleven features are the eleven that were pre-registered and in that order, that
 // none of them can see the answer, that the labels mean what they say, that the scaler is fitted on training
 // rows alone, and that the CPU forward pass and MLP_LAYER_WGSL agree -- control C4, without which no device

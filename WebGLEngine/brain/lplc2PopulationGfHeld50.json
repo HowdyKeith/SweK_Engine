@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 144",
+ "notBlind": "the window was chosen after S4A's traces and Part 142's partial means were seen (said in Part 144)",
+ "from": [
+  "brain/lplc2PopulationGfEdgeVelocity.json",
+  "brain/lplc2PopulationGfS3c.json",
+  "brain/ache2019FigS4aTraces.json (sigma only; the fly's level is computed at --read)"
+ ],
+ "W_i1": 2.27,
+ "wStar": 1.11638379802461,
+ "windowS": [
+  0.05,
+  0.1
+ ],
+ "columns": [
+  {
+   "va": 100,
+   "sigma": 0.0599,
+   "P": -1.0661640001505202,
+   "W": -0.5237603519813232,
+   "none": 0.001137481257023016
+  },
+  {
+   "va": 500,
+   "sigma": 0.0656,
+   "P": -1.0558819392448373,
+   "W": -0.5134782910756396,
+   "none": 0.011419542162706228
+  },
+  {
+   "va": 1000,
+   "sigma": 0.0609,
+   "P": -1.0439281139895507,
+   "W": -0.501524465820354,
+   "none": 0.023373367417992355
+  },
+  {
+   "va": 2000,
+   "sigma": 0.0901,
+   "P": -1.0488083317662866,
+   "W": -0.5064046835970896,
+   "none": 0.01849314964125647
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- vpinball.html -- UNNUMBERED (the version is chosen at ship time): AN INSTALL PAGE FOR VISUAL PINBALL X (github.com/vpinball/vpinball, GPL-3.0-or-later, moving from an older MAME-style licence), A SEPARATE PROJECT.
+     Visual Pinball X simulates pinball table physics, renders through bgfx and runs on Windows, macOS, Linux (Raspberry Pi and RK3588 too), iPhone/iPad, Android, Meta Quest and in a browser (WebAssembly). Nothing of it is in this tree or in a
+     release zip: this page asks GitHub's API from your browser for the project's newest releases and offers the build that fits this device, with GitHub's listed sha256 beside it.
+     THE LOGIC IS ui/vpinballInstall.mjs (pure, gated by ui/vpinballInstall-selfcheck.mjs, which also runs THIS script against a fake DOM and a stub of GitHub). NOT DONE, said plainly: the file names are read from the project's CI workflow, not
+     from a real release listing (the sandbox that wrote this could not reach GitHub's API for that repository); a name the page does not recognise is listed, never picked. The engine does not talk to Visual Pinball X: there is no bridge. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="Visual Pinball X">
+<meta name="demo:desc" content="Install Visual Pinball X, a pinball table simulator and editor (a separate GPL project): the page picks the build for this device from the project's newest releases.">
+<meta name="demo:category" content="thirdparty">
+<title>Visual Pinball X</title>
+<style>
+  :root { --bg:#0b1016; --ink:#dbe7f5; --dim:#8aa0b8; --line:#243246; --go:#7fd88f; --warn:#ffd166; --err:#ff8a8a; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui, sans-serif; padding:18px; max-width:820px; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:14px; color:var(--go); margin:24px 0 8px; letter-spacing:.04em; text-transform:uppercase; }
+  .sub, .note { color:var(--dim); font-size:13px; } .note { margin:6px 0; } a { color:var(--go); }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; background:rgba(255,255,255,.015); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  a.btn { background:#14202c; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:9px 14px; font:14px system-ui; text-decoration:none; display:inline-block; }
+  a.go { background:#123020; color:var(--go); border-color:#2a6; font-weight:600; }
+  code { font:13px ui-monospace, Menlo, monospace; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<h1>&#127920; Visual Pinball X</h1>
+<div class="sub">a pinball table simulator and editor &mdash; a separate project (<a href="https://github.com/vpinball/vpinball" rel="noopener">vpinball/vpinball</a>, GPL-3.0-or-later, moving from an older MAME-style licence; files without a GPL marking keep the old one), linked here for convenience. Nothing of it is in this engine, and the engine does not talk to it.</div>
+
+<h2>Install</h2>
+<div class="card">
+  <div class="row"><b>This device</b> <span id="relNote" class="note">looking up the newest releases&hellip;</span></div>
+  <div class="row"><a class="btn go" id="bestBtn" href="https://github.com/vpinball/vpinball/releases" rel="noopener">Releases</a></div>
+  <div class="note" id="bestSum"></div>
+  <div class="note" id="fitsList"></div>
+  <div class="note" id="stableNote"></div>
+  <div class="row" style="margin-top:14px"><b>In a browser</b></div>
+  <div class="note">A WebAssembly build runs in a browser. It is a zip of a web page: unpack it and serve the folder over HTTP (opening the file directly will not load it).</div>
+  <div class="row"><a class="btn" id="webBtn" href="https://github.com/vpinball/vpinball/releases" rel="noopener">WebAssembly build (releases)</a> <a class="btn" href="https://github.com/vpinball/vpinball/releases" target="_blank" rel="noopener">All releases</a></div>
+  <div class="note" id="otherList"></div>
+  <div class="note">The project's README says the iPhone/iPad and Android builds are also in the app stores, free. The project ships most builds as GitHub <b>prereleases</b>; the page offers the newest one and names the newest full release beside it. An unsigned download from a project this engine did not write: it is not scanned or pinned here. Tables (<code>.vpx</code>) are separate files, made and shared by the pinball community; this page does not link or fetch any.</div>
+</div>
+
+<h2>Which build</h2>
+<div class="card">
+  <div class="note">From the project's <code>docs/Build Differences.md</code>: the <b>cross-platform build</b> (named <code>VPinballX-&lt;version&gt;-&lt;platform&gt;-&hellip;</code>, renderer bgfx) is the default, with a frontend, a player and a full editor, and &ldquo;should be used in almost all situations&rdquo;. The <b>legacy</b> builds (<code>VPinballX-Legacy_BGFX</code>, <code>Legacy_GL</code>, <code>Legacy_DX9</code>) are Windows only and keep the old editor and Microsoft's VBScript interpreter; DX9 is kept as a reference and is deprecated. On a Mac the page cannot tell Apple silicon from Intel, so it offers Apple silicon first.</div>
+</div>
+<script type="module">
+import * as V from "/ui/vpinballInstall.mjs";
+
+const $ = (id) => document.getElementById(id);
+const line = (f) => `${V.label(f)}${f.size ? " " + V.sizeText(f.size) : ""}`;
+const links = (el, head, files) => { el.textContent = ""; if (!files.length) return; el.append(head); files.forEach((f, i) => { const a = document.createElement("a"); a.href = f.url; a.rel = "noopener"; a.textContent = line(f); if (i) el.append(", "); el.append(a); }); };
+
+async function releases() {
+  try {
+    const r = await fetch(V.RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error("GitHub answered " + r.status);
+    const { newest, stable } = V.chooseReleases(await r.json());
+    if (!newest) { $("relNote").textContent = "GitHub lists no release; the button opens the releases page"; return; }
+    const dev = V.detectDevice(navigator.userAgent, navigator.maxTouchPoints || 0), s = V.pickBuilds(newest, dev);
+    $("relNote").textContent = `newest release ${s.tag}${s.prerelease ? " (a prerelease)" : ""}` + (s.best ? `; the ${V.label(s.best)} build fits this device` : dev.os ? "; no build in it is named for this device" : "; this browser did not say which system it runs on");
+    if (s.best) { $("bestBtn").href = s.best.url; $("bestBtn").textContent = `Download ${line(s.best)}`; } else $("bestBtn").href = s.url;
+    $("bestSum").textContent = s.best && s.best.sha256 ? `GitHub lists sha256 ${s.best.sha256} for ${s.best.name}: compare it after downloading (sha256sum on Linux, shasum -a 256 on macOS, certutil -hashfile <file> SHA256 on Windows).` : "";
+    links($("fitsList"), "Other builds for this system: ", s.fits.slice(1));
+    links($("otherList"), "Builds for other systems: ", s.others);
+    if (s.web) { $("webBtn").href = s.web.url; $("webBtn").textContent = `Download the WebAssembly build${s.web.size ? " " + V.sizeText(s.web.size) : ""}`; }
+    $("stableNote").textContent = stable && stable.tag_name !== newest.tag_name ? `The newest full release (not a prerelease) is ${stable.tag_name}: ${stable.html_url || V.RELEASES_URL}` : "";
+  } catch (e) { $("relNote").textContent = "could not ask GitHub which build fits (" + (e && e.message || e) + "); the button opens the releases page"; }
+}
+
+releases();
+</script>
+</body>
+</html>

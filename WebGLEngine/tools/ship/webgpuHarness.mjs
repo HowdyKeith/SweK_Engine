@@ -1014,7 +1014,29 @@ export async function runWgslComputeToTexture({ code, entryPoint = "main", n = 6
  *
  * Returns { ok, result, pageErrors, reason }. A thrown error inside the script is a RESULT with its message.
  */
-export async function runInEngineOrigin({ engineRoot, script, args = null, timeoutMs = 120000, launchArgs = null }) {
+/** 2026-12-15 (fly eye 3e, register 44 of brain/FLY_ENGINE_VIEW_WIP.md): `trace` for runInEngineOrigin -- null, or { categories: [non-empty strings, at least one], names: [strings], prefix: a string or null }.
+ *  The refusal as text, or null when it is acceptable. Pure. */
+export function traceSpecProblem(trace) {
+    if (trace === null || trace === undefined) return null;
+    if (typeof trace !== "object") return "trace must be null or { categories, names, prefix }";
+    if (!Array.isArray(trace.categories) || !trace.categories.length || !trace.categories.every((c) => typeof c === "string" && c.length)) return "trace.categories must be a list of at least one category name";
+    if (!Array.isArray(trace.names) || !trace.names.every((x) => typeof x === "string")) return "trace.names must be a list of event names (it may be empty)";
+    if (!(trace.prefix === null || trace.prefix === undefined || (typeof trace.prefix === "string" && trace.prefix.length))) return "trace.prefix must be a non-empty string or null";
+    if (!trace.names.length && !trace.prefix) return "trace keeps nothing: give names, a prefix, or both";
+    return null;
+}
+
+/** The trace events kept: those whose name is in spec.names or starts with spec.prefix, each as { name, ph, ts, dur, pid, tid } (dur null when the event has none). Pure. */
+export function keepTraceEvents(raw, spec) {
+    const names = new Set(spec.names || []), pre = spec.prefix || null, out = [];
+    for (const e of raw || []) { const n = e && typeof e.name === "string" ? e.name : null; if (n !== null && (names.has(n) || (pre && n.startsWith(pre)))) out.push({ name: n, ph: e.ph, ts: e.ts, dur: e.dur === undefined ? null : e.dur, pid: e.pid, tid: e.tid }); }
+    return out;
+}
+
+export async function runInEngineOrigin({ engineRoot, script, args = null, timeoutMs = 120000, launchArgs = null, trace = null }) {
+    // 3e (register 44): `trace` -- Chromium's own trace around the page's script, through the DevTools protocol; refused by name before anything launches. Without it nothing below changes.
+    const traceWhy = traceSpecProblem(trace);
+    if (traceWhy) return { ok: false, skipped: false, reason: "harness: " + traceWhy, result: null, pageErrors: [], adapter: null, software: null };
     // v4764: a caller's own flags win; else SWEK_LAUNCH_ARGS, which docs/real-hardware-fsr.md hands a GPU owner whose browser
     // falls back to software; else this platform's LAUNCH_ARGS
     if (!launchArgs) launchArgs = process.env.SWEK_LAUNCH_ARGS ? process.env.SWEK_LAUNCH_ARGS.split(/\s+/).filter(Boolean) : LAUNCH_ARGS;
@@ -1087,6 +1109,15 @@ export async function runInEngineOrigin({ engineRoot, script, args = null, timeo
         // kill's SIGTERM closing the browser and the error reading "Target page, context or browser has been closed",
         // which named the symptom and not the wait. Raced against timeoutMs here, a hang is an error that says how long.
         let timer = null;
+        // 3e (register 44): the trace starts here, after the adapter probe, so it holds the page's script and nothing of the harness's own setup
+        let traced = null;
+        if (trace) {
+            const cdp = await page.context().newCDPSession(page), raw = { total: 0, kept: [] };
+            cdp.on("Tracing.dataCollected", (m) => { raw.total += (m.value || []).length; raw.kept.push(...keepTraceEvents(m.value, trace)); });
+            const complete = new Promise((r) => cdp.on("Tracing.tracingComplete", r));
+            await cdp.send("Tracing.start", { traceConfig: { includedCategories: [...trace.categories] }, transferMode: "ReportEvents" });
+            traced = { cdp, raw, complete };
+        }
         const out = await Promise.race([
             page.evaluate(async ({ src, a }) => {
                 // installSwizzleWorkaround() (this file, above) inlined rather than referenced: page.evaluate
@@ -1110,6 +1141,11 @@ export async function runInEngineOrigin({ engineRoot, script, args = null, timeo
             new Promise((r) => { timer = setTimeout(() => r({ ok: false, timedOut: true, reason: `harness: the page script did not return within ${timeoutMs} ms` }), timeoutMs); }),
         ]);
         clearTimeout(timer);
+        let traceOut = null;
+        if (traced) {
+            try { await traced.cdp.send("Tracing.end"); await Promise.race([traced.complete, new Promise((r) => setTimeout(r, 15000))]); traceOut = { events: traced.raw.kept, total: traced.raw.total }; }
+            catch (e) { traceOut = { events: traced.raw.kept, total: traced.raw.total, error: String((e && e.message) || e).slice(0, 200) }; }
+        }
         if (out.timedOut) {
             // which step, if the page can still answer: a script that sets globalThis.__swekStep as it goes is read back here,
             // and a page that cannot answer a five-second probe is reported as such -- a frozen main thread or a gone renderer
@@ -1124,7 +1160,7 @@ export async function runInEngineOrigin({ engineRoot, script, args = null, timeo
         const advice = out.ok ? "" : dxcAdvice([out.reason, ...pageErrors]);
         return { skipped: false, ok: out.ok, result: out.ok ? out.result : null,
                  reason: out.ok ? null : (advice ? out.reason + " -- " + advice : out.reason),
-                 pageErrors, adapter, software };
+                 pageErrors, adapter, software, ...(trace ? { trace: traceOut } : {}) };
     } catch (e) {
         const why = "harness error: " + String(e).slice(0, 300);
         const advice = dxcAdvice(why);

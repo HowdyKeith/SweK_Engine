@@ -1030,8 +1030,36 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // usesOk, definesOk and nameFirst +1 each, and that ok() is a new distinct definition (58 -> 59). Read off the gate's own census.
     // v4944 -- the merge of six chat branches with the NeDO/three/TailRemote line: +17 gates past the v4943 reading (2892 -> 2909), each defining
     // its own name-first ok(): usesOk, definesOk and nameFirst +17 each; two new distinct definitions (59 -> 61). Read off the gate's own census.
-    gates: 2909, usesOk: 2878, definesOk: 2829, importsOk: 0,
-    distinctDefinitions: 61, nameFirst: 2715, condFirst: 100, unknownSignature: 63,
+    // v4945 -- Rounds 12 to 15's gates and the merge of six more chat branches: +16 gates past the v4944 reading (2909 -> 2925), usesOk +16
+    // (2878 -> 2894), definesOk +13 (2829 -> 2842), nameFirst +13 (2715 -> 2728), unknownSignature +3 (63 -> 66; I did not trace which three
+    // gates they are), distinctDefinitions and condFirst unmoved (61, 100). Read off the gate's own census, not set.
+    // 2026-12-14 (the fly-eye branch, claude/sweet-lovelace-8leivh, before its ship): RE-TAKEN, read off the census, not set -- the branch's 19 new gates (the fly-eye stages 2a to 2m), each using and
+    // defining ok() in the name-first shape, so gates, usesOk, definesOk and nameFirst each move by exactly 19 and the other five rows not at all: 2925/2894/2842/2728 -> 2944/2913/2861/2747.
+    // 2026-12-14 (2n, register 24): +1 gate, tools/ship/flyTurn-selfcheck.mjs, using and defining ok() name-first: 2944/2913/2861/2747 -> 2945/2914/2862/2748, the other five rows unmoved. Read off the census.
+    // 2026-12-14 (2o, register 25): +1 gate, tools/ship/flyDelivery-selfcheck.mjs, the same shape: 2945/2914/2862/2748 -> 2946/2915/2863/2749. Read off the census.
+    // 2026-12-14 (2q, register 26): +1 gate, tools/ship/flyApart-selfcheck.mjs, the same shape: 2946/2915/2863/2749 -> 2947/2916/2864/2750. Read off the census.
+    // 2026-12-14 (2r, register 27): +1 gate, tools/ship/flyCadence-selfcheck.mjs, the same shape: 2947/2916/2864/2750 -> 2948/2917/2865/2751. Read off the census.
+    // 2026-12-14 (2s, register 28): +1 gate, tools/ship/flyHear-selfcheck.mjs, the same shape: 2948/2917/2865/2751 -> 2949/2918/2866/2752. Read off the census.
+    // 2026-12-14 (2t, register 29): +2 gates, gfx/hearSooner-selfcheck.mjs and tools/ship/flyHearEngine-selfcheck.mjs, the same shape: 2949/2918/2866/2752 -> 2951/2920/2868/2754. Read off the census.
+    // 2026-12-14 (2u, register 30): +1 gate, tools/ship/flyGap-selfcheck.mjs, the same shape: 2951/2920/2868/2754 -> 2952/2921/2869/2755. Read off the census.
+    // 2026-12-14 (2v, register 31): +1 gate, tools/ship/flyAtlas-selfcheck.mjs, the same shape: 2952/2921/2869/2755 -> 2953/2922/2870/2756. Read off the census.
+    // 2026-12-14 (2w, register 32): +1 gate, tools/ship/flyTail-selfcheck.mjs, the same shape: 2953/2922/2870/2756 -> 2954/2923/2871/2757. Read off the census.
+    // 2026-12-14 (2p, register 34): +1 gate, tools/ship/flyMany-selfcheck.mjs, the same shape: 2954/2923/2871/2757 -> 2955/2924/2872/2758. Read off the census.
+    // 2026-12-14 (2x, register 35): +1 gate, tools/ship/flyLod-selfcheck.mjs, the same shape: 2955/2924/2872/2758 -> 2956/2925/2873/2759. Read off the census.
+    // 2026-12-14 (2y, register 36): +1 gate, tools/ship/flySpread-selfcheck.mjs, the same shape: 2956/2925/2873/2759 -> 2957/2926/2874/2760. Read off the census.
+    // 2026-12-14 (2z, register 37): +1 gate, tools/ship/flyPair-selfcheck.mjs, the same shape: 2957/2926/2874/2760 -> 2958/2927/2875/2761. Read off the census.
+    // 2026-12-14 (3a, register 39): +1 gate, tools/ship/flyCard-selfcheck.mjs, the same shape: 2958/2927/2875/2761 -> 2959/2928/2876/2762. Read off the census.
+    // 2026-12-14 (3b, register 40): +1 gate, tools/ship/flySched-selfcheck.mjs, the same shape: 2959/2928/2876/2762 -> 2960/2929/2877/2763. Read off the census.
+    // 2026-12-14 (3c, register 41): +1 gate, tools/ship/flyHearLoop-selfcheck.mjs, the same shape: 2960/2929/2877/2763 -> 2961/2930/2878/2764. Read off the census.
+    // 2026-12-14 (3d, register 42): +1 gate, tools/ship/flyDepth-selfcheck.mjs, the same shape: 2961/2930/2878/2764 -> 2962/2931/2879/2765. Read off the census.
+    // 2026-12-14 (3f, register 43): +1 gate, tools/ship/flyEyeFrame-selfcheck.mjs, the same shape: 2962/2931/2879/2765 -> 2963/2932/2880/2766. Read off the census.
+    // 2026-12-14 (3e, register 44): +1 gate, tools/ship/flyTrace-selfcheck.mjs, the same shape: 2963/2932/2880/2766 -> 2964/2933/2881/2767. Read off the census.
+    // 2026-12-14 (3g, register 45): +1 gate, tools/ship/flySweep-selfcheck.mjs, the same shape: 2964/2933/2881/2767 -> 2965/2934/2882/2768. Read off the census.
+    // 2026-12-15 (v4947, the publish merge of five chat branches): +6 gates from the merged lines, the same shape: 2965/2934/2882/2768 -> 2971/2940/2888/2774. Read off the census after the merge.
+    // 2026-12-15 (v4948): +3 gates, brain/lplc2PopulationB-selfcheck.mjs, tools/ship/headToHead117-selfcheck.mjs (line B, from epic-cori) and ui/vpinballInstall-selfcheck.mjs, the same shape: 2971/2940/2888/2774 -> 2974/2943/2891/2777. Read off the census.
+    // 2026-12-16 (v4949): +16 gates, three fly-escape gates (merged), headToHead125-132 and pinball 1-5, the same shape: 2974/2943/2891/2777 -> 2990/2958/2906/2792; distinctDefinitions 61 -> 62 (one new gate spells its own ok). Read off the census.
+    gates: 2990, usesOk: 2958, definesOk: 2906, importsOk: 0,
+    distinctDefinitions: 62, nameFirst: 2792, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

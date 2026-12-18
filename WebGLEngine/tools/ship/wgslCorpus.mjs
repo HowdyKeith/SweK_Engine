@@ -1318,6 +1318,22 @@ export const EXCLUDED = Object.freeze([
         why: "U_TQ's first pass, the 17 channels averaged over 4 x 4 with one thread per quarter-size value, feeding the quarter-size layers after it; render/denoiseLearnedUpscaleGPU-selfcheck.mjs reads it back and holds it to quarterInput (within 1e-6)" }),
     Object.freeze({ id: "learnedUpscaleTemporalGPU.UPHOLD4_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "U_TQ's last pass, the quarter-size head's residual upsampled by 4 and the hold at full size, reading what the four conv passes wrote; held to holdCpu(4) on the device's own residual (within 1e-5) and the whole chain to temporalUpscale (within 1e-4)" }),
+    // ---- 2026-12-14 -- THE FLY EYE'S KERNELS (claude/sweet-lovelace-8leivh, stages 2b to 2m of brain/FLY_ENGINE_VIEW_WIP.md), accounted before the branch ships ----------------
+    // Each declares four or six bindings -- outside the one-buffer harness signature -- and each is graded against its CPU twin by its own gate, on node-webgpu and in the engine's page.
+    Object.freeze({ id: "flyGatherWgsl.GATHER_WGSL", kind: "lives on its own gate",
+                    why: "the fly eye's first one-pass cone gather: four bindings (the output, the pose uniform, the axes, the cube's luminance); graded against gatherCpu by brain/flyGatherWgsl-selfcheck and timed by tools/ship/flyGatherBench-selfcheck" }),
+    Object.freeze({ id: "flyGatherWgsl.GATHER_TABLES_WGSL", kind: "lives on its own gate",
+                    why: "the one-pass gather with its loop-bound and weight tables: six bindings; graded against gatherCpu by brain/flyGatherWgsl-selfcheck and on the engine's own flight by tools/ship/flyEngineGpu-selfcheck" }),
+    Object.freeze({ id: "flyGatherTwoPass.PANO_WGSL", kind: "lives on its own gate",
+                    why: "pass 1 of the two-pass gather, the cube's luminance resampled to the fly's panorama: four bindings; graded against panoramaFromCube by tools/ship/flyGatherTwoPass-selfcheck and in the page by tools/ship/flyWholeFrame-selfcheck" }),
+    Object.freeze({ id: "flyGatherTwoPass.GATHER2_PAR_WGSL", kind: "lives on its own gate",
+                    why: "pass 2, the parallel cone gather over the panorama (one workgroup an axis): six bindings; graded against the CPU twin by tools/ship/flyGatherTwoPass-selfcheck, and the fly-eye frame of every stage from 2g on" }),
+    Object.freeze({ id: "flyGatherTwoPass.GATHER2_SER_WGSL", kind: "lives on its own gate",
+                    why: "pass 2's serial variant (one thread an axis), kept as the comparison register 14 timed: six bindings; graded against the CPU twin by tools/ship/flyGatherTwoPass-selfcheck" }),
+    // flyLumaPass.LUMA_WGSL was ALREADY counted as accounted when this entry was written -- by NAME: census() matches a bare symbol, and render/temporalLockWgsl.mjs's own LUMA_WGSL is in the corpus. Two different
+    // kernels share the name. This entry says what the fly's one is, so its accounting no longer rests on the collision; the name match itself is this census's, older than the fly eye, and left as it is.
+    Object.freeze({ id: "flyLumaPass.LUMA_WGSL", kind: "lives on its own gate",
+                    why: "the fly eye's render target to luminance, one face a dispatch, reading a texture_2d the corpus's buffer harness cannot bind; graded against packLuma by tools/ship/flyCaptureCost-selfcheck and, over six targets in one submit, by tools/ship/flySubmit-selfcheck" }),
 ]);
 
 /**

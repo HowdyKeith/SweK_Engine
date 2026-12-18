@@ -406,6 +406,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ai/llmBackends.js", why: "v4937 -- reached through ai/OllamaClient.js, which imports it (claude/code-review-nr3a0i, merged for this publish): the table of local LLM backends the client chooses among; measured against origin/main's walk of 781 modules, where it was the one module missing." }),
     Object.freeze({ module: "ui/peerRequestNotify.js", why: "v4943 -- reached through ui/dockedGauges.js's lazy import (claude/code-review-nr3a0i, merged for this publish): the dock card for peer job requests waiting for approval, with Approve and Reject. Measured against origin/main's walk (695 -> 697)." }),
     Object.freeze({ module: "ui/dockNotify.js", why: "v4943 -- reached through ui/peerRequestNotify.js, which imports it: the dock's generic notification card the peer request card is built on." }),
+    Object.freeze({ module: "ui/peerKeyNotify.js", why: "v4945 -- reached through ui/dockedGauges.js's lazy import (ccr-ca830954-770ho4, merged for this publish): the dock card for a new SweK box asking this one for its signing key, shown only to a browser on this computer. Measured against origin/main's walk of main.js (784 -> 785), the one module in the difference. Found by this gate in the ship skill's step 4b run." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

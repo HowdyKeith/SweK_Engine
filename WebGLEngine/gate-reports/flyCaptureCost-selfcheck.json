@@ -1,0 +1,78 @@
+{
+ "gate": "tools/ship/flyCaptureCost-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.022
+    ],
+    [
+     "1. THE CONSTANTS AND THE OPTIONS",
+     0.003
+    ],
+    [
+     "2. THE LUMINANCE PASS, against scripted device objects",
+     0.002
+    ],
+    [
+     "3. THE LUMINANCE PASS, on node-webgpu with exact bytes",
+     0.054
+    ],
+    [
+     "4. THE LOOPS, against a fake handle whose clock moves by a known step in each awaited call",
+     0.003
+    ],
+    [
+     "5. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "6. THE HANDLE, on scripted device objects",
+     0.006
+    ],
+    [
+     "7. THE COMMAND, through a scripted page runner, and as a child process",
+     4.186
+    ],
+    [
+     "8. THE REGISTERED EXPERIMENT (size 256, pose P1, the engine's own device), printed",
+     3.736
+    ],
+    [
+     "9. THE GATE'S OWN COST",
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     177
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

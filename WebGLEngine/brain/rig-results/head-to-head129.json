@@ -1,0 +1,105 @@
+{
+ "steps": 300,
+ "short": false,
+ "cores": 4,
+ "fixtures": [
+  {
+   "case": "pinned-fresh",
+   "identical": true
+  },
+  {
+   "case": "free-history",
+   "identical": true
+  },
+  {
+   "case": "zero-gradient",
+   "identical": true
+  }
+ ],
+ "contact": {
+  "identical": true
+ },
+ "trajectories": [
+  {
+   "scene": "HANG",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  },
+  {
+   "scene": "DRAPE",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  },
+  {
+   "scene": "TWIST",
+   "steps": 300,
+   "iterations": 10,
+   "identical": true,
+   "firstDiff": null
+  }
+ ],
+ "waitedS": 70,
+ "startLoad": 0.94,
+ "timing": [
+  {
+   "side": 21,
+   "n": 441,
+   "reps": 20,
+   "fast": 27.58557799999835,
+   "simd": 15.770202999992762,
+   "factor": 1.7492214906815728,
+   "maxLoad": 0.94
+  },
+  {
+   "side": 41,
+   "n": 1681,
+   "reps": 20,
+   "fast": 108.20974500000011,
+   "simd": 59.54094699997222,
+   "factor": 1.8174004689587924,
+   "maxLoad": 0.95
+  },
+  {
+   "side": 81,
+   "n": 6561,
+   "reps": 20,
+   "fast": 428.1766910000006,
+   "simd": 235.96015800000168,
+   "factor": 1.8146143595987825,
+   "maxLoad": 0.96
+  }
+ ],
+ "seconds": 347.595,
+ "constants": {
+  "SIDES": [
+   21,
+   41,
+   81
+  ],
+  "REPS": 20,
+  "WARMUP": 3,
+  "ITERATIONS": 10,
+  "FASTER": 1.5,
+  "LOAD_SHARE": 0.5,
+  "QUIET": 1
+ },
+ "report": [
+  "[h129] VERDICT FASTER AT 21 x 21: 1.75x (27.6 -> 15.8 ms per call); 21 x 21: 1.75x, 41 x 41: 1.82x, 81 x 81: 1.81x",
+  "[h129] fixtures: pinned-fresh identical, free-history identical, zero-gradient identical; contact identical",
+  "[h129] HANG: 300 steps at 10 iterations bit-identical",
+  "[h129] DRAPE: 300 steps at 10 iterations bit-identical",
+  "[h129] TWIST: 300 steps at 10 iterations bit-identical",
+  "[h129] waited 70 s for the one-minute load to fall below 1 (it read 0.94 when timing began)",
+  "[h129] 21 x 21 (441 vertices): nedoNetFast 27.6 ms, SIMD 15.8 ms, 1.75x; load at most 0.94",
+  "[h129] 41 x 41 (1681 vertices): nedoNetFast 108.2 ms, SIMD 59.5 ms, 1.82x; load at most 0.95",
+  "[h129] 81 x 81 (6561 vertices): nedoNetFast 428.2 ms, SIMD 236.0 ms, 1.81x; load at most 0.96",
+  "[h129] PASS  CHECK 1",
+  "[h129] PASS  CHECK 2",
+  "[h129] PASS  CHECK 3",
+  "[h129] PASS  CHECK 4"
+ ]
+}

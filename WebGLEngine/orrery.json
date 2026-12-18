@@ -255,6 +255,30 @@
    ]
   },
   {
+   "name": "drerup2025",
+   "arrived": "2026-12-13",
+   "sha": "1dbcef425e47491be71e09eb94b899c3cf023e22",
+   "bytes": 23483,
+   "files": [
+    {
+     "path": "Data_Experiment1.csv",
+     "bytes": 10281
+    },
+    {
+     "path": "Data_Experiment2.csv",
+     "bytes": 9193
+    },
+    {
+     "path": "PROVENANCE.md",
+     "bytes": 704
+    },
+    {
+     "path": "README.md",
+     "bytes": 3305
+    }
+   ]
+  },
+  {
    "name": "fonts",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",
@@ -1762,11 +1786,11 @@
    "name": "santon2025",
    "arrived": "2026-11-26",
    "sha": "a5c162abd8f9e690d4afc1f40618b75f996863fe",
-   "bytes": 24680,
+   "bytes": 24813,
    "files": [
     {
      "path": "PROVENANCE.md",
-     "bytes": 1490
+     "bytes": 1623
     },
     {
      "path": "Treadmill_data.csv",

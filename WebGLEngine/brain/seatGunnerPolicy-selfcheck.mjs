@@ -1,6 +1,6 @@
 // WebGLEngine/brain/seatGunnerPolicy-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/seatGunnerPolicy-selfcheck.mjs      (~1.5 s)
+// Run: node brain/seatGunnerPolicy-selfcheck.mjs      (~0.6-2.4 s; 0.6-0.7 s alone, 2.0-2.4 s in the 8-way sweep, v4945)
 //
 // THE FRUIT FLY IN A GUN SEAT, HELD TO ITS CONTRACT. brain/seatGunnerPolicy.mjs puts a network where the hand gunner sat: the sight is the hand gunner's, the network is the hand (a correction to the aim and the trigger).
 //

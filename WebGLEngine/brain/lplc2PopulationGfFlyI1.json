@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 140",
+ "from": [
+  "brain/lplc2PopulationGfS3c.json",
+  "brain/lplc2PopulationGfGridSigmoidRight.json at (50, 11)",
+  "brain/lplc2PopulationGfPvlp011.json"
+ ],
+ "W_i1": 2.27,
+ "wStar": 1.11638379802461,
+ "s": 0.5089471058202178,
+ "wS": 1.1553099302118945,
+ "rows": [
+  {
+   "rv": 0.01,
+   "flyW": -0.0013005230276134233,
+   "sW": -0.0013005230276134233
+  },
+  {
+   "rv": 0.02,
+   "flyW": -0.022601046055226837,
+   "sW": -0.022601046055226837
+  },
+  {
+   "rv": 0.04,
+   "flyW": -0.06720209211045369,
+   "sW": -0.06720209211045369
+  },
+  {
+   "rv": 0.08,
+   "flyW": -0.1604041842209074,
+   "sW": -0.1604041842209074
+  }
+ ]
+}

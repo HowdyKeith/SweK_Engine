@@ -48,13 +48,14 @@ export function layout(n) {
     return o;
 }
 
-export function nedoKernel(manifest) {
+// The kernel's constants, bindings and helper functions, everything before its entry point. H119's phase-split kernel
+// (physics/learned/nedoWgslWide.mjs) is built on the same text, so the two run the same arithmetic per element.
+export function kernelPreamble(manifest) {
     const byName = new Map(manifest.tensors.map((t) => [t.name, t]));
     for (const name of TENSORS) if (!byName.has(name)) throw new Error("nedoWgsl: the manifest has no tensor " + name);
     if (manifest.config && manifest.config.width !== undefined && manifest.config.width !== WIDTH) throw new Error("nedoWgsl: width " + manifest.config.width + ", the kernel is built for " + WIDTH);
     const consts = TENSORS.map((name) => `const ${ident(name)}: u32 = ${byName.get(name).offset}u;`).join("\n");
-    return `// NeDO forward pass (H98), generated from the weights' manifest.
-${consts}
+    return `${consts}
 const WG: u32 = ${WG}u;
 const C: u32 = ${WIDTH}u;
 const TINY: f32 = 1.1754944e-38;
@@ -117,7 +118,14 @@ fn layerNorm(src: u32, dst: u32, v: u32, w: u32, b: u32) {
 fn dot_(x: u32, I: u32, w: u32, o: u32, b: u32) -> f32 {
     var s = 0.0; let wo = w + o * I; for (var i = 0u; i < I; i++) { s += scr[x + i] * W[wo + i]; } return s + W[b + o];
 }
+`;
+}
 
+export const tensorIdent = ident;
+
+export function nedoKernel(manifest) {
+    return `// NeDO forward pass (H98), generated from the weights' manifest.
+${kernelPreamble(manifest)}
 @compute @workgroup_size(${WG})
 fn main(@builtin(local_invocation_index) lid: u32) {
     let n = U.n;

@@ -27,8 +27,11 @@ export const ITERS = Object.freeze([5, 10, 20, 200]);
 export const LBFGS = Object.freeze({ memory: 20, tolerance: 1e-10, accept: 1e-8, stall: 100, maxIterations: 20000 });
 // H101 (brain/HEAD_TO_HEAD.md): a stronger reference, registered after H99's run failed check 5 on H96's. Memory 50, and on a line
 // search with no acceptable step the memory is cleared and the step retried, at most 5 times per solve. H96's is the default.
-export const REFERENCES = Object.freeze({ h96: LBFGS, h101: Object.freeze({ ...LBFGS, memory: 50, restarts: 5 }) });
-const REGISTERED_REFS = { h96: { mem: 20, restarts: 0 }, h101: { mem: 50, restarts: 5 } };
+export const REFERENCES = Object.freeze({ h96: LBFGS, h101: Object.freeze({ ...LBFGS, memory: 50, restarts: 5 }),
+    // H116 (2026-12-10): H101's first; on a solve it does not finish, the same problem again from the same start with memory 400, 20 restarts,
+    // stall 2000, keeping whichever ends with the smaller largest gradient. A solve H101 converges on is H101's bit for bit.
+    h116: Object.freeze({ ...LBFGS, memory: 50, restarts: 5, fallback: Object.freeze({ ...LBFGS, memory: 400, restarts: 20, stall: 2000 }) }) });
+const REGISTERED_REFS = { h96: { mem: 20, restarts: 0 }, h101: { mem: 50, restarts: 5 }, h116: { mem: 50, restarts: 5 } };
 export const GAP_FLOOR = 1e-15, NEGATIVE = -1e-6;
 export const ARM_IDS = Object.freeze(["REF", ...ITERS.map((k) => `XPBD-SHIPPED-${k}`), ...ITERS.map((k) => `XPBD-MATCHED-${k}`)]);
 
@@ -97,9 +100,13 @@ export function stepProblem(scene, x, v, n, opts = {}) {
 }
 
 // ---------- the converged reference: L-BFGS with Armijo backtracking over the free vertices ----------
-export function lbfgs(model, ctx, x0, cfg = LBFGS) {
+// H123: `energy` (optional) is another energy to minimise, { evaluate(x) -> { total, terms, grad }, difference(xa, xb) }; absent,
+// it is incrementalPotential's own with the exact gradient, as before.
+export function lbfgs(model, ctx, x0, cfg = LBFGS, energy = null) {
+    const ev_ = energy ? energy.evaluate : (y) => evaluate(model, y, ctx, { gradient: "exact" });
+    const diff_ = energy ? energy.difference : (a, b) => difference(model, a, b, ctx);
     const x = Float64Array.from(x0), N = x.length;
-    let ev = evaluate(model, x, ctx, { gradient: "exact" }), g = freeGradient(model, ev.grad), E = ev.total;
+    let ev = ev_(x), g = freeGradient(model, ev.grad), E = ev.total;
     const S = [], Y = [], R = [];
     const gmax = (v) => { let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(v[i])); return m; };
     let it = 0, best = gmax(g), bestAt = 0, stalled = false, restarts = 0;
@@ -121,7 +128,7 @@ export function lbfgs(model, ctx, x0, cfg = LBFGS) {
             const xt = new Float64Array(N);
             for (let i = 0; i < N; i++) xt[i] = x[i] - step * q[i];
             // Armijo on the energy DIFFERENCE, formed element by element (incrementalPotential's difference()).
-            if (difference(model, xt, x, ctx) <= 1e-4 * step * slope) { accepted = { xt, et: evaluate(model, xt, ctx, { gradient: "exact" }) }; break; }
+            if (diff_(xt, x) <= 1e-4 * step * slope) { accepted = { xt, et: ev_(xt) }; break; }
             step *= 0.5;
         }
         if (!accepted) { if (S.length && restarts < (cfg.restarts || 0)) { restarts++; S.length = Y.length = R.length = 0; continue; } break; }
@@ -202,7 +209,11 @@ export function runScene(name, arms = XPBD_ARMS(), opts = {}) {
     const solves = [];
     const refName = opts.reference || "h96", refCfg = REFERENCES[refName];
     if (!refCfg) throw new Error("runScene: no reference " + refName);
-    const solve = (x, v, n) => { const p = stepProblem(scene, x, v, n), r = lbfgs(model, p.ctx, p.x0, refCfg); solves.push({ it: r.iterations, ok: r.converged, tight: r.atTolerance }); return { p, r }; };
+    const solve = (x, v, n) => {
+        const p = stepProblem(scene, x, v, n); let r = lbfgs(model, p.ctx, p.x0, refCfg), fb = false, rescued = false;
+        if (!r.converged && refCfg.fallback) { const f = lbfgs(model, p.ctx, p.x0, refCfg.fallback); fb = true; rescued = f.converged; if (f.gmax < r.gmax) r = { ...f, iterations: r.iterations + f.iterations }; }
+        solves.push({ it: r.iterations, ok: r.converged, tight: r.atTolerance, fb, rescued }); return { p, r };
+    };
     const finite = (a) => a.every(Number.isFinite);
     const pinsAt = (x, n) => { const t = scene.pinTargets((n + 1) * DT); return scene.pins.every((v, r) => x[3 * v] === t[3 * r] && x[3 * v + 1] === t[3 * r + 1] && x[3 * v + 2] === t[3 * r + 2]); };
     // REF
@@ -247,7 +258,7 @@ export function runScene(name, arms = XPBD_ARMS(), opts = {}) {
         out.arms[arm.id] = { gaps, excess, ran, finite: fin, pins, ms: ms / Math.max(ran, 1), drift: fin ? drift / ((SIDE - 1) * SPACING) : null, vmax };
     }
     out.reference = refName;
-    out.solves = { count: solves.length, converged: solves.filter((s) => s.ok).length, tight: solves.filter((s) => s.tight).length, iterations: solves.map((s) => s.it) };
+    out.solves = { count: solves.length, converged: solves.filter((s) => s.ok).length, tight: solves.filter((s) => s.tight).length, iterations: solves.map((s) => s.it), ...(refCfg.fallback ? { fallback: solves.filter((s) => s.fb).length, rescued: solves.filter((s) => s.rescued).length } : {}) };
     if (name === "TWIST") {
         const col = (c) => { const a = x.slice(3 * c, 3 * c + 3), b = x.slice(3 * ((SIDE - 1) * SIDE + c), 3 * ((SIDE - 1) * SIDE + c) + 3); return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; };
         const u = col(0), w = col(SIDE - 1), cos = (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (Math.hypot(...u) * Math.hypot(...w));

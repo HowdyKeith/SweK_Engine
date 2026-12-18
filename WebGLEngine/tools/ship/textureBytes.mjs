@@ -19,6 +19,13 @@ import { fileURLToPath } from "node:url";
 
 export const RASTER_EXTS = Object.freeze([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ktx2", ".basis", ".hdr", ".exr", ".dds", ".tga"]);
 export const SKIP_DIRS = Object.freeze(["node_modules", ".git", "vendor", ".cache", "target"]);
+// v4945 -- RESULT FIGURES ARE NOT TEXTURES. A study that writes its own preview image (a mask figure, a plot) and commits it beside its
+// numbers puts a raster file in the tree that NOTHING LOADS, and a census of "what could a transcoder serve" that counts it measures the
+// study and not the engine: brain/santonVideoRuns/ arrived with two such figures (1920x856 and 1920x992) and moved the tree's GPU total
+// from 18.1 MiB to 36.1 MiB while the engine's own textures did not change by a byte. The directories are NAMED here, by path from the
+// census root, and textureBytes-selfcheck holds every file in them to the claim: no source in the tree names it. A texture someone starts
+// loading from one of these directories turns that row red, which is the difference between a scope rule and a place to hide a file.
+export const RESULT_FIGURE_DIRS = Object.freeze(["brain/santonVideoRuns"]);
 export const MIP_FACTOR = 4 / 3;
 
 /** PNG: the IHDR chunk is always first, width at byte 16, height at byte 20 (big-endian). null when not a PNG. */
@@ -50,15 +57,19 @@ export function sizeOf(ext, buf) {
     return null;
 }
 
-/** Walk `root` for raster files. opts: { skipDirs, maxFiles, sizes: true } */
+/** Walk `root` for raster files. opts: { skipDirs, resultFigureDirs, maxFiles, sizes: true } */
 export function censusTextures(root, opts = {}) {
     const skip = new Set(opts.skipDirs || SKIP_DIRS);
+    const figs = opts.resultFigureDirs || RESULT_FIGURE_DIRS;
     const files = [], skipped = [];
     const walk = (dir, depth) => {
         let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { skipped.push(dir); return; }
         for (const e of ents) {
             const full = path.join(dir, e.name);
-            if (e.isDirectory()) { if (!skip.has(e.name) && !e.name.startsWith(".")) walk(full, depth + 1); continue; }
+            if (e.isDirectory()) {
+                if (figs.includes(path.relative(root, full).split(path.sep).join("/"))) continue;   // v4945: a result-figure directory, see RESULT_FIGURE_DIRS
+                if (!skip.has(e.name) && !e.name.startsWith(".")) walk(full, depth + 1); continue;
+            }
             if (!e.isFile()) continue;
             const ext = path.extname(e.name).toLowerCase();
             if (!RASTER_EXTS.includes(ext)) continue;

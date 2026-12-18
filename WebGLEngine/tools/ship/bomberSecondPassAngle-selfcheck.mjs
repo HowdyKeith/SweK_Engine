@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberSecondPassAngle-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberSecondPassAngle.mjs (docs/BOMBER-SECOND-PASS-ANGLE.md).
-// Run: node tools/ship/bomberSecondPassAngle-selfcheck.mjs      (~3 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, in no set of the round, and reads no record of the round's)
+// Run: node tools/ship/bomberSecondPassAngle-selfcheck.mjs      (~1.4-2.1 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, in no set of the round, and reads no record of the round's)
 //   1 THE NUMBERS and the registration says the same   2 THE RULE on a planted bomber and pilot   3 THE ARENA (seed 9)   4 THREE FIGHTS (seed 9): the first-pass check, the record
 //   5 THE READINGS on planted fights, every branch   6 THE COMMAND
 // SABOTAGED 2026-12-08, before any fight of the round, each restored after:

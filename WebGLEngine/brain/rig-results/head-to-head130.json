@@ -1,0 +1,313 @@
+{
+ "round": "H130",
+ "steps": 300,
+ "records": [
+  {
+   "sheet": "HANG",
+   "id": "nedo-cloth-hang",
+   "accepted": 10,
+   "trail": [
+    {
+     "iterations": 5,
+     "arm": "NEDO-EXACT-5",
+     "pass": false,
+     "reason": "REFUSED: median step gap 2.00e-2 > 0.01",
+     "median": 0.019957083863637058,
+     "max": 0.15226567614828182,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 10,
+     "arm": "NEDO-EXACT-10",
+     "pass": true,
+     "reason": "ACCEPTED: within the key",
+     "median": 0.00037193048735284555,
+     "max": 0.06431816242415588,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 20,
+     "arm": "NEDO-EXACT-20",
+     "pass": true,
+     "reason": "ACCEPTED: within the key",
+     "median": 0.0000011993985520636267,
+     "max": 0.0002112682986959436,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    }
+   ],
+   "seconds": 416.401,
+   "searched": {
+    "boundary": 1,
+    "failingSide": 0,
+    "bracketed": true,
+    "boundaryVerified": true,
+    "directionOk": true,
+    "why": null
+   }
+  },
+  {
+   "sheet": "DRAPE",
+   "id": "nedo-cloth-drape",
+   "accepted": 10,
+   "trail": [
+    {
+     "iterations": 5,
+     "arm": "NEDO-EXACT-5",
+     "pass": false,
+     "reason": "REFUSED: median step gap 1.65e-2 > 0.01",
+     "median": 0.016526485664473893,
+     "max": 0.13865147606698638,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 298,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 10,
+     "arm": "NEDO-EXACT-10",
+     "pass": true,
+     "reason": "ACCEPTED: within the key",
+     "median": 0.0004527766361351122,
+     "max": 0.011867801150137615,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 298,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 20,
+     "arm": "NEDO-EXACT-20",
+     "pass": true,
+     "reason": "ACCEPTED: within the key",
+     "median": 0.0000016328203004670366,
+     "max": 0.0020106942180481494,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 293,
+     "yardstick": "full",
+     "reference": "h101"
+    }
+   ],
+   "seconds": 509.136,
+   "searched": {
+    "boundary": 1,
+    "failingSide": 0,
+    "bracketed": true,
+    "boundaryVerified": true,
+    "directionOk": true,
+    "why": null
+   }
+  },
+  {
+   "sheet": "TWIST",
+   "id": "nedo-cloth-twist",
+   "accepted": 20,
+   "trail": [
+    {
+     "iterations": 5,
+     "arm": "NEDO-EXACT-5",
+     "pass": false,
+     "reason": "REFUSED: median step gap 3.03e-2 > 0.01",
+     "median": 0.03025667263443792,
+     "max": 213.32066712193924,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 10,
+     "arm": "NEDO-EXACT-10",
+     "pass": false,
+     "reason": "REFUSED: largest step gap 4.28e+0 > 0.1",
+     "median": 0.00036300848222535427,
+     "max": 4.281807976056929,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    },
+    {
+     "iterations": 20,
+     "arm": "NEDO-EXACT-20",
+     "pass": true,
+     "reason": "ACCEPTED: within the key",
+     "median": 6.44041196199192e-7,
+     "max": 0.002142566574147119,
+     "steps": 300,
+     "ran": 300,
+     "finite": true,
+     "pins": true,
+     "refConverged": 300,
+     "yardstick": "full",
+     "reference": "h101"
+    }
+   ],
+   "seconds": 597.178,
+   "searched": {
+    "boundary": 2,
+    "failingSide": 1,
+    "bracketed": true,
+    "boundaryVerified": true,
+    "directionOk": true,
+    "why": null
+   }
+  }
+ ],
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "pooled": {
+   "converged": 2689,
+   "solves": 2700,
+   "fraction": 0.9959259259259259
+  },
+  "compared": [
+   {
+    "sheet": "HANG",
+    "iterations": 5,
+    "from": "H104",
+    "median": [
+     0.02,
+     0.02
+    ],
+    "max": [
+     0.152,
+     0.152
+    ],
+    "same": true
+   },
+   {
+    "sheet": "HANG",
+    "iterations": 10,
+    "from": "H104",
+    "median": [
+     0.000372,
+     0.000372
+    ],
+    "max": [
+     0.0643,
+     0.0643
+    ],
+    "same": true
+   },
+   {
+    "sheet": "HANG",
+    "iterations": 20,
+    "from": "H104",
+    "median": [
+     0.0000012,
+     0.0000012
+    ],
+    "max": [
+     0.000211,
+     0.000211
+    ],
+    "same": true
+   },
+   {
+    "sheet": "DRAPE",
+    "iterations": 10,
+    "from": "H128",
+    "median": [
+     0.000453,
+     0.000453
+    ],
+    "max": [
+     0.0119,
+     0.0119
+    ],
+    "same": true
+   },
+   {
+    "sheet": "TWIST",
+    "iterations": 5,
+    "from": "H104",
+    "median": [
+     0.0303,
+     0.0303
+    ],
+    "max": [
+     213,
+     213
+    ],
+    "same": true
+   },
+   {
+    "sheet": "TWIST",
+    "iterations": 10,
+    "from": "H104",
+    "median": [
+     0.000363,
+     0.000363
+    ],
+    "max": [
+     4.28,
+     4.28
+    ],
+    "same": true
+   },
+   {
+    "sheet": "TWIST",
+    "iterations": 20,
+    "from": "H104",
+    "median": [
+     6.44e-7,
+     6.44e-7
+    ],
+    "max": [
+     0.00214,
+     0.00214
+    ],
+    "same": true
+   }
+  ],
+  "weighed": true
+ },
+ "seconds": 1522.731,
+ "report": [
+  "THE LAB OFFERS: HANG 10 / DRAPE 10 / TWIST 20",
+  "checks: 1 true, 2 true (2689/2700), 3 true, 4 true -> WEIGHED",
+  "  HANG 5 vs H104: median 0.02 / 0.02, largest 0.152 / 0.152 same",
+  "  HANG 10 vs H104: median 0.000372 / 0.000372, largest 0.0643 / 0.0643 same",
+  "  HANG 20 vs H104: median 0.0000012 / 0.0000012, largest 0.000211 / 0.000211 same",
+  "  DRAPE 10 vs H128: median 0.000453 / 0.000453, largest 0.0119 / 0.0119 same",
+  "  TWIST 5 vs H104: median 0.0303 / 0.0303, largest 213 / 213 same",
+  "  TWIST 10 vs H104: median 0.000363 / 0.000363, largest 4.28 / 4.28 same",
+  "  TWIST 20 vs H104: median 6.44e-7 / 6.44e-7, largest 0.00214 / 0.00214 same"
+ ]
+}

@@ -200,6 +200,11 @@ export const FORMATTERS = Object.freeze([
     // tools/denoiseLayers.mjs's reportLines(r) (a timing run). Found by tools/ship/reportDoors-selfcheck.mjs at the ship, 53 measured against 51 registered.
     "brain/peerFleet.mjs",
     "tools/denoiseLayers.mjs",
+    // v4945 -- THE THREE PLAIN-NET TRAINERS OF ROUNDS 13-15, each reportLines(records) over a finished training run. Found by this gate reading 58 measured against
+    // 55 registered, and each confirmed by CALLING it bare (the section 3 loop): all three refuse, so each is strict as well as a formatter.
+    "tools/ship/trainPlainMix.mjs",
+    "tools/ship/trainPlainSize.mjs",
+    "tools/ship/trainPlainScale.mjs",
 ]);
 
 // *** AND Function.length CANNOT TELL THE LAST TWO FROM THE FIRST FOUR EITHER, WHICH IS THE THIRD INSTRUMENT
@@ -301,6 +306,11 @@ export const STRICT_FORMATTERS = Object.freeze([
     // "Cannot read properties of undefined (reading 'software')". Neither fabricates a report out of nothing.
     "brain/peerFleet.mjs",
     "tools/denoiseLayers.mjs",
+    // v4945 -- THE THREE PLAIN-NET TRAINERS OF ROUNDS 13-15, each reportLines(records) over a finished training run. Found by this gate reading 58 measured against
+    // 55 registered, and each confirmed by CALLING it bare (the section 3 loop): all three refuse, so each is strict as well as a formatter.
+    "tools/ship/trainPlainMix.mjs",
+    "tools/ship/trainPlainSize.mjs",
+    "tools/ship/trainPlainScale.mjs",
 ]);
 export const TOLERANT_FORMATTERS = Object.freeze([
     "tools/roundhouse/curriculum.mjs",

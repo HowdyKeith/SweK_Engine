@@ -243,6 +243,32 @@ export function cloneRoom(freeBytes, packBytes, treeBytes, spare = FRESH_CLONE_S
     return { ok: false, why: `only ${gb(freeBytes)} free where the clone goes, and a fresh clone needs ${gb(need)} (${gb(packBytes)} of history, ${gb(treeBytes)} of files, ${gb(spare)} to spare): make room and it is tried again` };
 }
 /**
+ * 2026-12-12 (Keith, the v4945 rig: two gate requests and a verify each failed on Greener with "No space left on device", each spent an attempt of its three, and the half-made folders took more of the
+ * disk: "we will need to have the disk space checker skip the report if not enough disk space and report that, and allow it to re-run, if possible"). cloneRoom above guarded a fresh clone only, and
+ * its answer was a FAILED attempt. These three make a shortage a WAIT: roomFor says whether the job's folder fits (a fresh clone by cloneRoom; every other job, a checkout of the commit, by
+ * checkoutRoom: its files plus WORKTREE_SPARE_BYTES, the objects being the peer's own), `reserve` is a floor the peer keeps free beyond that (its --min-free-gb), and noRoom reads git's and the
+ * system's own words for a disk that filled in the middle. decide() turns a short answer into `wait`, and the runner releases a claim it already holds without counting an attempt.
+ */
+export const WORKTREE_SPARE_BYTES = 1e9;
+export function checkoutRoom(freeBytes, treeBytes, spare = WORKTREE_SPARE_BYTES) {
+    const gb = (b) => (b / 1e9).toFixed(1) + " GB", fine = (x) => Number.isFinite(x) && x >= 0;
+    if (![freeBytes, treeBytes].every(fine)) return { ok: true, why: `not measured (free ${fine(freeBytes) ? gb(freeBytes) : "unknown"}, files ${fine(treeBytes) ? gb(treeBytes) : "unknown"}): the checkout goes ahead` };
+    const need = treeBytes + spare;
+    if (freeBytes >= need) return { ok: true, why: `${gb(freeBytes)} free, ${gb(need)} needed` };
+    return { ok: false, why: `only ${gb(freeBytes)} free where the job's folder goes, and a checkout of the commit needs ${gb(need)} (${gb(treeBytes)} of files, ${gb(spare)} to spare)` };
+}
+export function roomFor(spec, freeBytes, sizes, reserve = 0) {
+    const sz = sizes || {}, keep = Number.isFinite(reserve) && reserve > 0 ? reserve : 0, fresh = !!spec && spec.kind === "verify" && spec.freshClone === true;
+    const base = fresh ? cloneRoom(freeBytes, sz.packBytes, sz.treeBytes) : checkoutRoom(freeBytes, sz.treeBytes);
+    if (!keep || !Number.isFinite(freeBytes) || freeBytes < 0) return base;
+    const need = (fresh ? (sz.packBytes + sz.treeBytes + FRESH_CLONE_SPARE_BYTES) : (sz.treeBytes + WORKTREE_SPARE_BYTES)) + keep;
+    if (!base.ok || !Number.isFinite(need) || freeBytes >= need) return base;
+    const gb = (b) => (b / 1e9).toFixed(1) + " GB";
+    return { ok: false, why: `only ${gb(freeBytes)} free where the job's folder goes, and this peer keeps ${gb(keep)} free beyond the ${gb(need - keep)} the job needs (--min-free-gb)` };
+}
+export const NO_ROOM_WORDS = /no space left on device|not enough space on the disk|there is not enough space|disk full|out of disk ?space|\bENOSPC\b/i;
+export const noRoom = (text) => NO_ROOM_WORDS.test(String(text || ""));
+/**
  * A gate job's verdict from how its process ended: { status: "ok" | "red" | "timeout", note }. `code` is the exit code, `timedOut` whether the time limit killed it, `log` its output (its FAIL rows are counted and the first
  * quoted). Exit 0 is ok whatever the log says (a gate's exit code is its verdict). A gate's verdict is FINAL: a red gate is the answer, not a run to try again.
  */
@@ -285,7 +311,7 @@ export const claimFresh = (claim, now) => claimAge(claim, now) <= STALE_BEATS * 
  * THE ORDER IS THE POINT: a job that is done, cancelled or expired is never run, and is checked before anything about this peer, so a peer that has been busy for a day finds out a job is no longer needed before it asks whether it is free.
  */
 export function decide(job, caps, state) {
-    const { claims = {}, done = {}, cancels = {}, busy = false, now } = state || {};
+    const { claims = {}, done = {}, cancels = {}, busy = false, now, room = null } = state || {};
     if (cancels[job.id]) return { action: "skip", reason: "cancelled" };
     if (done[job.id]) return { action: "skip", reason: "already done" };
     if (job.expires && now > Date.parse(job.expires)) return { action: "skip", reason: "expired" };
@@ -298,8 +324,10 @@ export function decide(job, caps, state) {
     if (at && at.n >= MAX_ATTEMPTS) return { action: "skip", reason: `failed ${at.n} times` };
     if (at && Number.isFinite(Date.parse(at.at)) && now < Date.parse(at.at) + RETRY_S * 1000) return { action: "wait", reason: `retrying after a failure (attempt ${at.n + 1} of ${MAX_ATTEMPTS})` };
     const c = claims[job.id];
+    if (c && c.peer !== caps.name && claimFresh(c, now)) return { action: "skip", reason: "claimed by " + c.peer };
+    // 2026-12-12: a job whose folder does not fit here WAITS: nothing is claimed and no attempt is counted, and the next pass asks again (see roomFor)
+    if (room && room.ok === false) return { action: "wait", reason: "not enough disk space: " + room.why + " (not claimed, no attempt counted: it is looked at again every pass)" };
     if (c && c.peer === caps.name) return { action: "run", reason: "resuming this peer's own claim" };
-    if (c && claimFresh(c, now)) return { action: "skip", reason: "claimed by " + c.peer };
     if (busy) return { action: "wait", reason: "this peer is busy" };
     return { action: "run", reason: c ? "taking over a stale claim from " + c.peer : "free" };
 }

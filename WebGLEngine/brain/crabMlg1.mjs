@@ -21,7 +21,7 @@ export const PARAMS = Object.freeze({
     Cw: 4, dc: 0.01, Tg: 30,
     ci1: 0.5, ci2: 0.3, ca: 0.3, tau: 0.04,
     Ts: 0.7, nsp: 4, Na: 1, aFfi1: 0.5, TF0: 15, aFfi: 0.02,
-    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", textureGain: null, textureScale: null, textureMotion: null, contrastKnee: null, driveThreshold: null, thresholdStage: "after", onsetRamp: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
+    mFromThresholded: true, polarity: "both", ffiPool: "segment", channels: "pooled", kappa: 0.5, driftGain: null, driftScope: "segment", driftMode: "down", textureGain: null, textureScale: null, textureMotion: null, contrastKnee: null, driveThreshold: null, thresholdStage: "after", onsetRamp: null,       // true: m = sum |G| over the pixels that pass T_g (eq. 11; the grouping layer exists to suppress noise); false: sum |G~| over all pixels (eq. 12 as printed)
 });
 
 // the lateral inhibition kernel (eq. 5): the 8 neighbours, 1/8 at the corners and 1/4 at the edge midpoints, 0 at the centre
@@ -98,6 +98,12 @@ export function segmentDrift(L, Lprev, w, h) {
     return { s: n ? sum / n : 0, c2: Math.max(0, a2 / L.length - (a / L.length) * (a / L.length)) };
 }
 
+/** Round 95 (brain/STEALTH_ROUNDS_WIP.md, registered first): the HORIZONTAL counterpart of segmentDrift: the mean over the interior columns of -(L - Lprev) * (Lprev right - Lprev left) / 2, positive for a pattern shifting to larger x (right). */
+export function segmentDriftX(L, Lprev, w, h) {
+    let sum = 0, n = 0; for (let y = 0; y < h; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; sum += -(L[i] - Lprev[i]) * (Lprev[i + 1] - Lprev[i - 1]) / 2; n++; }
+    return n ? sum / n : 0;
+}
+
 /** Round 51 (brain/STEALTH_ROUNDS_WIP.md, registered first): the patch's RMS luminance contrast rho = sqrt(variance) / 255 (a fraction of the full grey range; 0 for a flat patch). */
 export function segmentContrast(L) {
     let a = 0, a2 = 0; for (let i = 0; i < L.length; i++) { a += L[i]; a2 += L[i] * L[i]; }
@@ -151,6 +157,7 @@ export function createNetwork({ W, H, params = {} }) {
     if (P.textureMotion !== null && !(P.textureMotion >= 0)) throw new Error(`crabMlg1.createNetwork: textureMotion is null or a number at least 0, got ${P.textureMotion}`);
     if (P.textureScale !== null && !(P.textureScale > 0)) throw new Error(`crabMlg1.createNetwork: textureScale is null or a number above 0, got ${P.textureScale}`);
     if (P.textureGain !== null && !(P.textureGain >= 0)) throw new Error(`crabMlg1.createNetwork: textureGain is null or a number at least 0, got ${P.textureGain}`);
+    if (!["down", "vertical", "any"].includes(P.driftMode)) throw new Error(`crabMlg1.createNetwork: driftMode is down (the net DOWNWARD drift: the default of every earlier round), vertical (its size, either direction) or any (the size of the net drift vector, vertical and horizontal: Round 95), got ${JSON.stringify(P.driftMode)}`);
     if (!["segment", "global"].includes(P.driftScope)) throw new Error(`crabMlg1.createNetwork: driftScope is segment or global, got ${JSON.stringify(P.driftScope)}`);
     if (!["pooled", "sum", "max", "dominance"].includes(P.channels)) throw new Error(`crabMlg1.createNetwork: channels is pooled, sum, max or dominance, got ${JSON.stringify(P.channels)}`);
     if (!["both", "off", "on"].includes(P.polarity)) throw new Error(`crabMlg1.createNetwork: polarity is both, off or on, got ${JSON.stringify(P.polarity)}`);
@@ -166,9 +173,10 @@ export function createNetwork({ W, H, params = {} }) {
         const Ls = new Array(n), Dhat = new Array(n).fill(0);
         for (let j = 0; j < n; j++) { const L = new Float32Array(sw * H); for (let y = 0; y < H; y++) for (let i = 0; i < sw; i++) L[y * sw + i] = frame.data[y * W + cols[j][i]]; Ls[j] = L; }
         if (P.driftGain !== null) {                                                                        // Round 24: the contrast-normalised net downward drift of the patch (segment) or of the whole panorama (global)
-            const dr = []; for (let j = 0; j < n; j++) dr.push(st[j].started ? segmentDrift(Ls[j], st[j].Lprev, sw, H) : { s: 0, c2: 0 });
-            if (P.driftScope === "segment") for (let j = 0; j < n; j++) Dhat[j] = Math.max(0, dr[j].s) / (dr[j].c2 + 1e-9);
-            else { const gs = dr.reduce((a, d) => a + d.s, 0) / n, gc = dr.reduce((a, d) => a + d.c2, 0) / n, d = Math.max(0, gs) / (gc + 1e-9); for (let j = 0; j < n; j++) Dhat[j] = d; }
+            const dr = []; for (let j = 0; j < n; j++) dr.push(st[j].started ? { ...segmentDrift(Ls[j], st[j].Lprev, sw, H), sx: P.driftMode === "any" ? segmentDriftX(Ls[j], st[j].Lprev, sw, H) : 0 } : { s: 0, c2: 0, sx: 0 });
+            const drv = (sy, sx) => P.driftMode === "down" ? Math.max(0, sy) : P.driftMode === "vertical" ? Math.abs(sy) : Math.hypot(sy, sx);   // Round 95: "down" is the rounds' default; "vertical" and "any" make the term blind to the direction
+            if (P.driftScope === "segment") for (let j = 0; j < n; j++) Dhat[j] = drv(dr[j].s, dr[j].sx) / (dr[j].c2 + 1e-9);
+            else { const gs = dr.reduce((a, d) => a + d.s, 0) / n, gx = dr.reduce((a, d) => a + d.sx, 0) / n, gc = dr.reduce((a, d) => a + d.c2, 0) / n, d = drv(gs, gx) / (gc + 1e-9); for (let j = 0; j < n; j++) Dhat[j] = d; }
         }
         for (let j = 0; j < n; j++) {
             const s = st[j], L = Ls[j];

@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyEngineGpu-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0
+    ],
+    [
+     "1. THE OPTIONS",
+     0.003
+    ],
+    [
+     "2. THE FLIGHT (the render command's geometry, rebuilt here from the module's own constants)",
+     0.001
+    ],
+    [
+     "3. THE COMPARISON AND THE FORECASTS",
+     0.075
+    ],
+    [
+     "4. THE LOOP, against a fake handle",
+     7.243
+    ],
+    [
+     "5. THE DEVICE (when this machine has one)",
+     11.326
+    ],
+    [
+     "6. THE COMMAND",
+     26.742
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     179
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

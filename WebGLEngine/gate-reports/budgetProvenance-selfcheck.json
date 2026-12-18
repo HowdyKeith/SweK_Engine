@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/budgetProvenance-selfcheck.mjs",
- "at": "2026-12-04",
+ "at": "2026-12-11",
  "tables": [
   {
    "title": "MEASURED entries against an independent observation, by ratio",
@@ -33,7 +33,7 @@
      "within 1.5x",
      0.7,
      1.5,
-     40
+     46
     ],
     [
      "MEASURED is LOWER",
@@ -42,7 +42,7 @@
      0
     ]
    ],
-   "note": "65 of 66 entries have an independent observation"
+   "note": "71 of 71 entries have an independent observation"
   },
   {
    "title": "the five largest ratios remaining",

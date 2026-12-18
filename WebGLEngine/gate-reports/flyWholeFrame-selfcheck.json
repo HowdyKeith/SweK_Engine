@@ -1,0 +1,82 @@
+{
+ "gate": "tools/ship/flyWholeFrame-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.018
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.001
+    ],
+    [
+     "2. THE GATHER IN THE PAGE, against scripted device objects",
+     0.022
+    ],
+    [
+     "3. THE GATHER IN THE PAGE, on node-webgpu with real compute",
+     0.798
+    ],
+    [
+     "4. THE LOOPS, against a fake handle whose clock moves by a known step in each awaited call",
+     0.002
+    ],
+    [
+     "5. THE ACCURACY",
+     0.001
+    ],
+    [
+     "6. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "7. THE HANDLE, on scripted device objects",
+     0.002
+    ],
+    [
+     "8. THE COMMAND, through a scripted page runner, and as a child process",
+     11.227
+    ],
+    [
+     "9. THE REGISTERED EXPERIMENT (size 256, pose P1, the engine's own device), printed",
+     13.85
+    ],
+    [
+     "10. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     195
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

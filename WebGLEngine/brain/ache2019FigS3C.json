@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_RETINOTOPY_RF_WIP.md Part 138",
+ "citation": "Ache, Polsky, Alghailani, Parekh, Breads, Peek, Bock, von Reyn and Card 2019, Current Biology 29:1073-1081.e4, doi 10.1016/j.cub.2019.01.079, Supplemental Figure S3C (mmc1.pdf page 4); CC BY 4.0",
+ "pdfSha256": "4cad34a4700b37dd666f8bf14bd8bb4404c5842c2f75ecca13c02ab0fa4179ee",
+ "page": 4,
+ "picture": "the page's one 2640 x 1535 RGB image composited over white through its DeviceGray soft mask",
+ "quantity": "Giant Fiber mean potential (mV) during a held dark disc at each angular size, LPLC2 x Kir, N = 5; mean and SEM read from the error bar's ends",
+ "frame": {
+  "yMvPerPx": -0.0015152,
+  "yFitMaxResidualMv": 0.0,
+  "xLog10PerPx": 0.00204902,
+  "xFitMaxResidualLog10": 0.001038,
+  "yAxisPx": [
+   1943,
+   1946,
+   113,
+   578
+  ],
+  "xAxisRow": 642,
+  "xLabelLargestOffsetPx": 15.0,
+  "sizeColumnsPx": {
+   "5": 2001.65,
+   "10": 2148.57,
+   "20": 2295.48,
+   "30": 2381.42,
+   "60": 2528.33,
+   "90": 2614.27
+  }
+ },
+ "points": [
+  {
+   "sizeDeg": 5,
+   "meanMv": 0.0545,
+   "semMv": 0.0561,
+   "barEndsMv": [
+    0.1106,
+    -0.0015
+   ],
+   "eReadMv": 0.0015,
+   "column": 2002,
+   "barWidthPx": 4,
+   "markerRowsVisible": 8,
+   "vertexMinusMidMv": -0.003
+  },
+  {
+   "sizeDeg": 10,
+   "meanMv": 0.1167,
+   "semMv": 0.0303,
+   "barEndsMv": [
+    0.147,
+    0.0864
+   ],
+   "eReadMv": 0.0015,
+   "column": 2149,
+   "barWidthPx": 4,
+   "markerRowsVisible": 11,
+   "vertexMinusMidMv": -0.0068
+  },
+  {
+   "sizeDeg": 20,
+   "meanMv": 0.0788,
+   "semMv": 0.0424,
+   "barEndsMv": [
+    0.1212,
+    0.0364
+   ],
+   "eReadMv": 0.0015,
+   "column": 2295,
+   "barWidthPx": 4,
+   "markerRowsVisible": 6,
+   "vertexMinusMidMv": -0.0045
+  },
+  {
+   "sizeDeg": 30,
+   "meanMv": 0.0364,
+   "semMv": 0.0258,
+   "barEndsMv": [
+    0.0621,
+    0.0106
+   ],
+   "eReadMv": 0.0015,
+   "column": 2381,
+   "barWidthPx": 3,
+   "markerRowsVisible": 12,
+   "vertexMinusMidMv": 0.0045
+  },
+  {
+   "sizeDeg": 60,
+   "meanMv": -0.0985,
+   "semMv": 0.05,
+   "barEndsMv": [
+    -0.0485,
+    -0.1485
+   ],
+   "eReadMv": 0.0015,
+   "column": 2528,
+   "barWidthPx": 3,
+   "markerRowsVisible": 11,
+   "vertexMinusMidMv": 0.0008
+  },
+  {
+   "sizeDeg": 90,
+   "meanMv": -0.5432,
+   "semMv": 0.1144,
+   "barEndsMv": [
+    -0.4288,
+    -0.6576
+   ],
+   "eReadMv": 0.0015,
+   "column": 2614,
+   "barWidthPx": 3,
+   "markerRowsVisible": 0,
+   "vertexMinusMidMv": null
+  }
+ ]
+}

@@ -370,6 +370,12 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTurretReach.mjs",
         "tools/ship/subAvoidDirectionStudy.mjs",
         "tools/ship/subAvoidEdgeStudy.mjs",
+        // 2026-12-15 (v4947) -- ARRIVED through the publish merge of five chat branches: the bomber line's lineup-150 scales and re-attack aim study commands (code-review-nr3a0i) and series B's
+        // cheap avoid-edge study command (wizardly-einstein; brain/SUB_FIELD_NAV_WIP.md). Each is run as the command its registration names and is called by nothing but its own gate; recorded by name, a rise
+        // said as one, the disposition v4934-v4943 gave the same class.
+        "tools/ship/bomberLineup150Scales.mjs",
+        "tools/ship/bomberReattackAim.mjs",
+        "tools/ship/subAvoidEdgeCheapStudy.mjs",
         "tools/ship/subAvoidMissionStudy.mjs",
         "tools/ship/subAvoidRouteAudit.mjs",
         "tools/ship/subAvoidSteerStudy.mjs",
@@ -769,6 +775,40 @@ export const RECORDED = Object.freeze({
         "tools/bakeCompassRingTopology.mjs",
         "tools/bakeGfVisualTopology.mjs",
         // (2026-11-22: brain/lc4Topology.mjs and brain/lplc2Topology.mjs were admitted here ahead of their consumer; brain/evadeReflex.mjs now imports them, so they left.)
+        // 2026-12-14 -- ARRIVED with the fly-eye branch (claude/sweet-lovelace-8leivh), admitted before it ships: the ten commands of brain/FLY_ENGINE_VIEW_WIP.md's stages 2c to 2m, each the
+        // COMMAND its registration names (sections 10, 12, 13, 15, 17 and 19 to 23; each exports that registration as REGISTRATION, which is also why tools/ship/graveyard reads it as an analysis record),
+        // run by path, imported only by its own gate, and named in prose by the note that registered it -- the class of the commands below.
+        "tools/ship/flyEngineGpu.mjs",
+        "tools/ship/flyEyeMitsubaFlight.mjs",
+        "tools/ship/flyEyeOptics.mjs",
+        "tools/ship/flyGatherFrame.mjs",
+        "tools/ship/flyWholeFrame.mjs",
+        "tools/ship/flyMotionFrame.mjs",
+        "tools/ship/flyPipeline.mjs",
+        "tools/ship/flyRing.mjs",
+        "tools/ship/flySubmit.mjs",
+        "tools/ship/flyOneSubmit.mjs",
+        // 2026-12-14 -- the same class, two more: stage 2n's command (section 24; ARRIVED in referenceKind's census after 2n committed it and I had not run that gate) and stage 2o's (section 25).
+        "tools/ship/flyTurn.mjs",
+        "tools/ship/flyDelivery.mjs",
+        "tools/ship/flyApart.mjs",   // 2q, section 26, the same class
+        "tools/ship/flyCadence.mjs",   // 2r, section 27, the same class
+        "tools/ship/flyHear.mjs",   // 2s, section 28, the same class
+        "tools/ship/flyHearEngine.mjs",   // 2t, section 29, the same class
+        "tools/ship/flyGap.mjs",   // 2u, section 30, the same class
+        "tools/ship/flyAtlas.mjs",   // 2v, section 31, the same class
+        "tools/ship/flyTail.mjs",   // 2w, section 32, the same class
+        "tools/ship/flyMany.mjs",   // 2p, section 34, the same class
+        "tools/ship/flyLod.mjs",   // 2x, section 35, the same class
+        "tools/ship/flySpread.mjs",   // 2y, section 36, the same class
+        "tools/ship/flyPair.mjs",   // 2z, section 37, the same class
+        "tools/ship/flyCard.mjs",   // 3a, section 39, the same class
+        "tools/ship/flySched.mjs",   // 3b, section 40, the same class
+        "tools/ship/flyHearLoop.mjs",   // 3c, section 41, the same class
+        "tools/ship/flyDepth.mjs",   // 3d, section 42, the same class
+        "tools/ship/flyEyeFrame.mjs",   // 3f, section 43, the same class
+        "tools/ship/flyTrace.mjs",   // 3e, section 44, the same class
+        "tools/ship/flySweep.mjs",   // 3g, section 45, the same class
         // 2026-11-22 -- COMMANDS, ADMITTED WITH THEIR REASON: the fly-wired line's registered studies and trainers (tools/ship/take*.mjs, train*.mjs) and three tools
         // (splatPack, denoiseLayers, bakeDendritePlaces). Each is a COMMAND a person runs by path (its header gives the line), imported only by its own gate, and
         // named in prose by the page's notes and the rig sheets -- the four-command class the v4673 reckoning below already names, fifty-eight more of it.
@@ -848,6 +888,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberReattackRecord.mjs",
         "tools/ship/subAvoidDirectionStudy.mjs",
         "tools/ship/subAvoidEdgeStudy.mjs",
+        // 2026-12-15 (v4947) -- ARRIVED through the publish merge of five chat branches: series B's cheap avoid-edge study command (wizardly-einstein), rescued by its note's prose as its siblings above.
+        "tools/ship/subAvoidEdgeCheapStudy.mjs",
         "tools/ship/subAvoidMissionStudy.mjs",
         "tools/ship/subAvoidSteerStudy.mjs",
         "tools/ship/subAvoidStuckStudy.mjs",

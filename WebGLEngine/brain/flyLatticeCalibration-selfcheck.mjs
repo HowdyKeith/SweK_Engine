@@ -26,6 +26,9 @@
 //   K34 the outline's best by the DRA count 1 | C1 an --eyemap inside the repository allowed 1 | C2 any commit's map allowed 1 | C3 --read with --write allowed 1 | C4 --write
 //   without --eyemap 1. EIGHT WENT 0 RED FIRST (K8 K9 K11 K12 K13 K20 K27 K30): a row each was added (the outline's shift FOR g*; the diagonal point; a unit vector; two corners
 //   on the map is outside; the plane's outside distance; a (1, -1) shift gap; a left cell off the meridian at its read centroid; an uncounted right LPLC2).
+// THE v4945 RIG FIX (the last block, 2026-12-11), SABOTAGED in tools/ship/takeFlyLatticeCalibration.mjs, each alone and restored (md5-checked), red by name: D1 the old prefix test back 1 | D2 path.relative with the prefix test
+//   kept beside it 1 | D4 the parent folder counted inside 1 | D5 nothing is inside 2 | D6 everything is inside 1. D7 (`startsWith("..")` for `".." + path.sep`, which would call a child named `..x` outside) WENT 0 RED AND
+//   STAYS 0: no row can name such a child without writing one inside the repository. The drive-letter row runs on win32 only and was NOT run here; the rig's gate request is its run.
 // PART 48 (section 10), SABOTAGED 2026-11-30: 27 mutants (25 of the module, 2 of the command), each alone on a .mutbak copy and restored, every one red by name (final pass):
 //   P1 a Part 48 side converts after all 3 | P2 the outline's line at 98 % 2 | P3 the need floored 1 | P4 the set takes every shift 2 | P5 the DRA distance reversed 5 | P6 fewer DRA columns on
 //   first 1 | P7 the cover tie dropped 1 | P8 no tie tolerance 1 | P9 the runner-up may share the fit's symmetry 1 | P10 the slide over every symmetry 1 | P11 the margin ignored 1 | P12 different
@@ -291,6 +294,25 @@ console.log("\n10. PART 48: THE CORRECTED CALIBRATION (indices as given)");
     ok("!! cellAngles: a cell's direction on the map, through its side's mapping, as azimuth and elevation -- inside, its degrees a column; outside, the nearest column and how far", holds(() =>
         a.inside && a.az === want.az && a.el === want.el && a.degPerCol === d.degPerCol && out.inside === false && J(out.nearest) === J([-8, 0]) && near(out.dist, 0.6, 1e-12) &&
         C.cellAngles(MAP, side, [2, 3], true).az === C.toAngles(d.dir, true).az), J([a.az, a.el]));
+}
+
+// 2026-12-11 (the v4945 rig verify, c:\SweK_Engine_v4945_clone): "an --eyemap inside this repository" was decided by a PREFIX TEST on two strings. On Windows git spells the repository's drive letter
+// 'C:/' and a console entered as `pushd c:\...` gives the child a cwd spelled 'c:\', so a map inside the repository did not start with the root, was read, and was refused for its COMMIT instead of for
+// being inside -- the section 9 and section 10 rows went red on the rig and green here, where the two spellings cannot differ. The command now asks path.relative, which compares case-insensitively on win32.
+{
+    const cmd = path.join(ENG, "tools", "ship", "takeFlyLatticeCalibration.mjs"), src = fs.readFileSync(cmd, "utf8"), run = (...a) => spawnSync(process.execPath, [cmd, ...a], { cwd: ENG, encoding: "utf8" });
+    ok("!! the command asks path.relative whether the map is inside the repository, and keeps no prefix test on the two spelled strings (the drive letter's case is not the repository's)",
+        /path\.relative\(root, emReal\)/.test(src) && !/emReal\.startsWith\(/.test(src) && !/emReal === root/.test(src));
+    const atRoot = run("--round", "48", "--write", "--eyemap", ".."), inEng = run("--round", "48", "--write", "--eyemap", ".");
+    ok("!! the repository's own directory, and a folder inside it, are each refused as inside (path.relative says '' for the first and a child path for the second)",
+        atRoot.status === 2 && /inside this repository/.test(atRoot.stderr) && inEng.status === 2 && /inside this repository/.test(inEng.stderr), (atRoot.stderr + " | " + inEng.stderr).trim().slice(0, 120));
+    const above = run("--round", "48", "--write", "--eyemap", path.join("..", ".."));
+    ok("!! and the folder ABOVE the repository is not inside it (it is refused later, for not being a map)", !/inside this repository/.test(above.stderr) && above.status !== 0, above.stderr.trim().split("\n")[0].slice(0, 100));
+    if (process.platform === "win32") {
+        const inRepo = path.join(ENG, "vendor", "male-cns", "eye-lattice-landmarks.json"), flip = inRepo.replace(/^[a-z]:/i, (d) => (d === d.toLowerCase() ? d.toUpperCase() : d.toLowerCase()));
+        const a = run("--round", "48", "--write", "--eyemap", inRepo), b = run("--round", "48", "--write", "--eyemap", flip);
+        ok("!! --round 48 --write --eyemap inside this repository is refused for BEING inside whichever way the drive letter is cased", flip !== inRepo && a.status === 2 && /inside this repository/.test(a.stderr) && b.status === 2 && /inside this repository/.test(b.stderr), (a.stderr + " | " + b.stderr).trim().slice(0, 160));
+    } else console.log("  ----  the drive-letter-case row is NOT RUN on " + process.platform + ": the two spellings exist only on win32 (the source row above is what holds the code here)");
 }
 
 console.log(`\nflyLatticeCalibration-selfcheck: ${n - fails}/${n} pass${fails ? ` -- ${fails} FAIL` : ""}`);

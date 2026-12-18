@@ -1,0 +1,98 @@
+PLAIN MIX (brain/PLAIN_MIX_WIP.md): sixteen plain searches trained on far-and-both dives (FB) and sixteen on deep-and-plain dives (DP), each eligible one flown with the rule on its own 2,400 dives (600 seeds of each of the four kinds); OLD is round 11's nine eligible four-kind searches on their own 1,200 far-and-both dives: eligible FB 12 of 16, DP 16 of 16, OLD 9 of 16
+  PASS SPECS: the two new ledgers hold plain:4 to 19 once each, the seed of index k 96520 + k, the old recipe and the old start, each record marked with its arm's mix and its 16-dive train set; the old ledger holds plain:4 to 19
+  PASS ELIGIBLE: FB 12 of 16, DP 16 of 16 new searches are eligible and each has its flight, none else; the old eligible are the registered nine, each with its flight
+  PASS ARMS: each of the 37 files holds the rule and its one search
+  PASS WEIGHTS: every flight flew the weights of its ledger line (by digest)
+  PASS BLOCKS: every file flew its registered block (a new slot's 600 seeds of far, both, deep, plain from 130001; an old search's 600 seeds of far and both from 70001)
+  PASS KEYS: in every file the arms flew the same dives in the same order
+  PASS SCORES: every score is a number in [0, 1] and every strain a number or null
+  PASS DISJOINT: no dive is in two of the 37 files
+FB: the eligible searches: slot and block, the training-line held-out lead (four kinds), the far-and-both lead over the rule (se), dives better / worse / same, then the lead on plain, deep, far, both (600 dives each); CH the arm's champion by the ledger
+  plain:4      slot  0 seeds 130001-130600  held-out lead -0.0194  far-and-both -0.0363 (se 0.0054)  197 / 259 / 744  plain -0.0025 deep -0.0177 far -0.0218 both -0.0509
+  plain:5      slot  1 seeds 130601-131200  held-out lead +0.0109  far-and-both +0.0043 (se 0.0023)  156 / 145 / 899  plain +0.0158 deep +0.0032 far -0.0003 both +0.0089
+  plain:6      slot  2 seeds 131201-131800  held-out lead -0.0317  far-and-both -0.0145 (se 0.0032)  137 / 254 / 809  plain -0.0015 deep -0.0286 far -0.0223 both -0.0068
+  plain:7      slot  3 seeds 131801-132400  held-out lead -0.0169  far-and-both -0.0227 (se 0.0037)  107 / 191 / 902  plain -0.0013 deep -0.0326 far -0.0092 both -0.0362
+  plain:9      slot  5 seeds 133001-133600  held-out lead +0.0002  far-and-both +0.0000 (se 0.0027)  157 / 143 / 900  plain +0.0170 deep -0.0084 far +0.0022 both -0.0022
+  plain:12     slot  8 seeds 134801-135400  held-out lead -0.0430  far-and-both -0.0336 (se 0.0033)  70 / 333 / 797  plain -0.0400 deep -0.1110 far -0.0294 both -0.0379
+  plain:13     slot  9 seeds 135401-136000  held-out lead +0.0056  far-and-both -0.0157 (se 0.0023)  78 / 188 / 934  plain +0.0075 deep -0.0060 far -0.0268 both -0.0047
+  plain:14     slot 10 seeds 136001-136600  held-out lead -0.0113  far-and-both -0.0167 (se 0.0029)  97 / 180 / 923  plain -0.0130 deep -0.0302 far -0.0213 both -0.0122
+  plain:16     slot 12 seeds 137201-137800  held-out lead -0.0131  far-and-both -0.0106 (se 0.0027)  108 / 160 / 932  plain -0.0170 deep -0.0231 far -0.0109 both -0.0104
+  plain:17     slot 13 seeds 137801-138400  held-out lead -0.0066  far-and-both -0.0139 (se 0.0026)  116 / 210 / 874  plain +0.0147 deep -0.0074 far -0.0105 both -0.0172
+  plain:18  CH slot 14 seeds 138401-139000  held-out lead +0.0112  far-and-both +0.0008 (se 0.0033)  222 / 190 / 788  plain +0.0195 deep -0.0052 far -0.0002 both +0.0017
+  plain:19     slot 15 seeds 139001-139600  held-out lead +0.0073  far-and-both -0.0289 (se 0.0040)  91 / 188 / 921  plain +0.0182 deep -0.0009 far -0.0138 both -0.0440
+DP: the eligible searches: slot and block, the training-line held-out lead (four kinds), the far-and-both lead over the rule (se), dives better / worse / same, then the lead on plain, deep, far, both (600 dives each); CH the arm's champion by the ledger
+  plain:4      slot 16 seeds 139601-140200  held-out lead -0.0075  far-and-both -0.0023 (se 0.0012)  33 / 51 / 1116  plain +0.0060 deep +0.0014 far -0.0005 both -0.0041
+  plain:5   CH slot 17 seeds 140201-140800  held-out lead +0.0056  far-and-both -0.0078 (se 0.0020)  58 / 110 / 1032  plain +0.0070 deep -0.0012 far -0.0110 both -0.0046
+  plain:6      slot 18 seeds 140801-141400  held-out lead +0.0037  far-and-both -0.0083 (se 0.0021)  84 / 137 / 979  plain +0.0085 deep +0.0053 far -0.0055 both -0.0110
+  plain:7      slot 19 seeds 141401-142000  held-out lead -0.0263  far-and-both -0.0298 (se 0.0032)  132 / 340 / 728  plain +0.0113 deep -0.0182 far -0.0278 both -0.0318
+  plain:8      slot 20 seeds 142001-142600  held-out lead +0.0037  far-and-both -0.0056 (se 0.0021)  85 / 129 / 986  plain +0.0128 deep +0.0034 far -0.0045 both -0.0067
+  plain:9      slot 21 seeds 142601-143200  held-out lead -0.0133  far-and-both -0.0417 (se 0.0026)  22 / 322 / 856  plain +0.0063 deep -0.0055 far -0.0582 both -0.0252
+  plain:10     slot 22 seeds 143201-143800  held-out lead -0.0304  far-and-both -0.0306 (se 0.0038)  97 / 256 / 847  plain -0.0017 deep -0.0330 far -0.0155 both -0.0457
+  plain:11     slot 23 seeds 143801-144400  held-out lead +0.0000  far-and-both -0.0001 (se 0.0010)  26 / 27 / 1147  plain +0.0068 deep +0.0055 far +0.0003 both -0.0005
+  plain:12     slot 24 seeds 144401-145000  held-out lead -0.0244  far-and-both -0.0234 (se 0.0025)  61 / 235 / 904  plain +0.0158 deep -0.0014 far -0.0293 both -0.0176
+  plain:13     slot 25 seeds 145001-145600  held-out lead -0.0225  far-and-both -0.0019 (se 0.0014)  49 / 65 / 1086  plain -0.0022 deep -0.0019 far -0.0015 both -0.0024
+  plain:14     slot 26 seeds 145601-146200  held-out lead -0.0075  far-and-both -0.0069 (se 0.0020)  76 / 138 / 986  plain +0.0105 deep +0.0025 far -0.0057 both -0.0081
+  plain:15     slot 27 seeds 146201-146800  held-out lead -0.0225  far-and-both -0.0076 (se 0.0017)  48 / 100 / 1052  plain -0.0088 deep -0.0108 far -0.0083 both -0.0070
+  plain:16     slot 28 seeds 146801-147400  held-out lead -0.0113  far-and-both -0.0010 (se 0.0013)  40 / 47 / 1113  plain +0.0105 deep +0.0041 far -0.0018 both -0.0003
+  plain:17     slot 29 seeds 147401-148000  held-out lead +0.0000  far-and-both -0.0020 (se 0.0011)  27 / 43 / 1130  plain +0.0030 deep -0.0023 far -0.0035 both -0.0005
+  plain:18     slot 30 seeds 148001-148600  held-out lead +0.0000  far-and-both -0.0094 (se 0.0019)  71 / 141 / 988  plain +0.0042 deep +0.0104 far -0.0062 both -0.0126
+  plain:19     slot 31 seeds 148601-149200  held-out lead -0.0094  far-and-both -0.0187 (se 0.0023)  64 / 200 / 936  plain +0.0065 deep -0.0027 far -0.0170 both -0.0205
+OLD: the nine eligible four-kind searches of round 11 on their own far-and-both blocks (not re-flown)
+  plain:4   CH seeds 70001-70600  held-out lead +0.0206  far-and-both +0.0011 (se 0.0031)  190 / 163 / 847
+  plain:5      seeds 70601-71200  held-out lead +0.0075  far-and-both +0.0193 (se 0.0032)  256 / 81 / 863
+  plain:9      seeds 73001-73600  held-out lead -0.0062  far-and-both -0.0190 (se 0.0023)  85 / 253 / 862
+  plain:11     seeds 74201-74800  held-out lead -0.0019  far-and-both -0.0071 (se 0.0025)  121 / 160 / 919
+  plain:12     seeds 74801-75400  held-out lead -0.0300  far-and-both -0.0106 (se 0.0025)  86 / 148 / 966
+  plain:13     seeds 75401-76000  held-out lead +0.0000  far-and-both -0.0198 (se 0.0025)  87 / 223 / 890
+  plain:15     seeds 76601-77200  held-out lead -0.0456  far-and-both -0.0148 (se 0.0029)  113 / 200 / 887
+  plain:17     seeds 77801-78400  held-out lead -0.0097  far-and-both -0.0154 (se 0.0030)  125 / 219 / 856
+  plain:18     seeds 78401-79000  held-out lead +0.0112  far-and-both -0.0132 (se 0.0027)  120 / 206 / 874
+Q1 (VERDICT 1: THE FAR-AND-BOTH MIX AGAINST THE RULE) the 12 eligible FB searches, each on its own 1,200 far and both dives: mean -0.0157 (sd 0.0132, 3 of 12 above 0); exact sign-flip over 4096 assignments, p+ 0.9983 / p- 0.0020: THE FAR-AND-BOTH MIX IS BELOW THE RULE
+Q2 (VERDICT 2: THE FAR-AND-BOTH MIX AGAINST THE FOUR-KIND MIX) FB mean -0.0157 (sd 0.0132, 3 of 12 above 0) against OLD mean -0.0088 (sd 0.0123, 2 of 9 above 0): difference -0.0068, exact permutation over 293930 splits, p+ 0.8767 / p- 0.1233: THE FAR-AND-BOTH MIX CANNOT BE TOLD APART FROM THE FOUR-KIND MIX
+Q3 the DP arm (reported, no verdict): the same readings on its far-and-both leads, and DP against FB
+  DP against the rule: 16 eligible searches, mean -0.0123 (sd 0.0126, 0 of 16 above 0); exact sign-flip over 65536 assignments, p+ 1.0000 / p- 1.5e-5
+  DP against OLD: difference -0.0035, exact permutation over 2042975 splits, p+ 0.7426 / p- 0.2574: DP CANNOT BE TOLD APART OLD
+  DP against FB: difference +0.0033, exact permutation over 30421755 splits, p+ 0.2498 / p- 0.7502: DP CANNOT BE TOLD APART FB
+Q4 by kind (reported): for each arm over its eligible searches the mean lead on each kind (600 dives a search, paired by dive), its sd across the searches, how many are above 0, and the mean of the four kinds
+  FB plain        mean +0.0015 (sd 0.0180, 6 of 12 above 0)
+  FB deep         mean -0.0223 (sd 0.0304, 1 of 12 above 0)
+  FB far          mean -0.0137 (sd 0.0107, 1 of 12 above 0)
+  FB both         mean -0.0177 (sd 0.0196, 2 of 12 above 0)
+  FB mean of four mean -0.0130 (sd 0.0164, 3 of 12 above 0)
+  DP plain        mean +0.0060 (sd 0.0062, 13 of 16 above 0)
+  DP deep         mean -0.0028 (sd 0.0105, 7 of 16 above 0)
+  DP far          mean -0.0122 (sd 0.0152, 1 of 16 above 0)
+  DP both         mean -0.0124 (sd 0.0129, 0 of 16 above 0)
+  DP mean of four mean -0.0054 (sd 0.0084, 4 of 16 above 0)
+  FB minus DP plain        -0.0046, Welch t -0.84
+  FB minus DP deep         -0.0196, Welch t -2.13
+  FB minus DP far          -0.0014, Welch t -0.29
+  FB minus DP both         -0.0052, Welch t -0.81
+  FB minus DP mean of four -0.0077, Welch t -1.49
+Q5 what the pool filter does (reported): eligible of 16 (OLD of 16), the searches that are not eligible (not flown) with their pool crash counts and training-line held-out leads, the mean held-out lead of the eligible and of the ineligible
+  FB  eligible 12 of 16; not eligible: plain:8 (pool crashed 1, held-out lead -0.0850), plain:10 (pool crashed 1, held-out lead -0.0196), plain:11 (pool crashed 1, held-out lead -0.0319), plain:15 (pool crashed 12, held-out lead -0.2494); mean held-out lead of the eligible -0.0089, of the ineligible -0.0965
+  DP  eligible 16 of 16; not eligible: none; mean held-out lead of the eligible -0.0101, of the ineligible n/a
+  OLD eligible 9 of 16; not eligible: plain:6 (pool crashed 1, held-out lead -0.0062), plain:7 (pool crashed 4, held-out lead -0.0613), plain:8 (pool crashed 2, held-out lead -0.0669), plain:10 (pool crashed 1, held-out lead -0.0348), plain:14 (pool crashed 1, held-out lead +0.0054), plain:16 (pool crashed 1, held-out lead -0.0231), plain:19 (pool crashed 1, held-out lead +0.0110); mean held-out lead of the eligible -0.0060, of the ineligible -0.0251
+Q6 the hull (reported): dives above strain 0.92 and 0.95, crushed and stranded, of the eligible searches' dives of the kind, with the rule's on the same dives (OLD flew far and both only)
+  FB  plain        0 of 7200 above 0.92, 0 above 0.95, crushed 0, stranded 14 (the rule: 0, 0, 0, 0)
+  FB  deep         2759 of 7200 above 0.92, 701 above 0.95, crushed 70, stranded 3 (the rule: 12, 0, 0, 0)
+  FB  far          3 of 7200 above 0.92, 3 above 0.95, crushed 3, stranded 3 (the rule: 0, 0, 0, 0)
+  FB  both         2495 of 7200 above 0.92, 621 above 0.95, crushed 119, stranded 0 (the rule: 1, 0, 0, 0)
+  FB  far and both 2498 of 14400 above 0.92, 624 above 0.95, crushed 122, stranded 3 (the rule: 1, 0, 0, 0)
+  DP  plain        2 of 9600 above 0.92, 2 above 0.95, crushed 1, stranded 7 (the rule: 0, 0, 0, 0)
+  DP  deep         1123 of 9600 above 0.92, 129 above 0.95, crushed 24, stranded 0 (the rule: 19, 0, 0, 0)
+  DP  far          1 of 9600 above 0.92, 1 above 0.95, crushed 1, stranded 3 (the rule: 0, 0, 0, 0)
+  DP  both         958 of 9600 above 0.92, 111 above 0.95, crushed 19, stranded 0 (the rule: 0, 0, 0, 0)
+  DP  far and both 959 of 19200 above 0.92, 112 above 0.95, crushed 20, stranded 3 (the rule: 0, 0, 0, 0)
+  OLD far          3 of 5400 above 0.92, 3 above 0.95, crushed 3, stranded 0 (the rule: 0, 0, 0, 0)
+  OLD both         1711 of 5400 above 0.92, 409 above 0.95, crushed 17, stranded 0 (the rule: 0, 0, 0, 0)
+  OLD far and both 1714 of 10800 above 0.92, 412 above 0.95, crushed 20, stranded 0 (the rule: 0, 0, 0, 0)
+Q7 the training line (reported): over all sixteen searches of the arm the mean gain of the train score over the start's (the start's train score differs between the arms' sets, only the gain is compared), how many gained, and the mean held-out lead (four kinds) of the eligible
+  FB  mean gain +0.0425 over 16 searches, 16 gained; mean held-out lead of the 12 eligible -0.0089
+  DP  mean gain +0.0270 over 16 searches, 16 gained; mean held-out lead of the 16 eligible -0.0101
+  OLD mean gain +0.0469 over 16 searches, 16 gained; mean held-out lead of the 9 eligible -0.0060
+Q8 the champion by the ledger (reported): eligible, best training-line held-out, ties to the lower k; its far-and-both lead and its rank among the arm's eligible far-and-both leads
+  FB  champion plain:18: far-and-both lead +0.0008, rank 2 of 12 (the arm's mean eligible lead -0.0157)
+  DP  champion plain:5: far-and-both lead -0.0078, rank 9 of 16 (the arm's mean eligible lead -0.0123)
+BOTTOM LINE (FB AGAINST THE RULE): THE FAR-AND-BOTH MIX IS BELOW THE RULE (12 eligible FB searches, mean far-and-both lead -0.0157, exact sign-flip p+ 0.9983 and p- 0.0020)
+BOTTOM LINE (FB AGAINST OLD): THE FAR-AND-BOTH MIX CANNOT BE TOLD APART FROM THE FOUR-KIND MIX (FB mean -0.0157 over 12, OLD mean -0.0088 over 9, exact permutation p+ 0.8767 and p- 0.1233)

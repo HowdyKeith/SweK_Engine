@@ -1,6 +1,7 @@
 {
  "version": 1,
  "prefix": "rig",
+ "captured": "a list a person edits, by hand, round by round (the chat that builds a round adds its job here); not a tool's output. Declared at v4945 because H119's why names physics/learned/nedoWgslWide.mjs, and a record that names a module declares where it came from.",
  "about": "The order SweK peers take the rig's rounds (2026-11-23). One job per round, so free peers take different rounds at once; the priority IS the order (highest first). hours = rough cost on four workers. Reasons are the value of the answer per hour: cheap flights on stored networks first, then the redraws of the strongest earlier results, then the new prices, then the day-long searches, then the replication of H46.",
  "jobs": [
   {
@@ -88,6 +89,36 @@
    },
    "why": "GPU only: H100 at batch size 4 for a GPU with 8 GB (Keith's card); NOT RUN until the owner has done the same five setup steps as H100",
    "note": "H114: H100 with a GPU of 7680 MiB; train.py unmodified on train-b4.yaml (train.yaml, batch_size 4, one line changed); NEDO-REPRO at 5/10/20 on H96's scenes"
+  },
+  {
+   "round": "119",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H98's network as 17 dispatches over the whole card (physics/learned/nedoWgslWide.mjs) against H98's one-workgroup kernel and JavaScript at 21, 41, 81 and 161 a side",
+   "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
+  },
+  {
+   "round": "125",
+   "priority": 7,
+   "hours": 0.75,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO's whole step on the GPU with one readback per step (physics/learned/nedoResident.mjs) against H119's per-iteration path and JavaScript at 21, 41 and 81 a side, 10 and 20 iterations",
+   "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter"
+  },
+  {
+   "round": "132",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H131's exact-gradient resident step graded by H131's checks on real hardware",
+   "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter"
   },
   {
    "round": "74",

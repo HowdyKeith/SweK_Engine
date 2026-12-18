@@ -1,0 +1,70 @@
+{
+ "gate": "tools/ship/flyHear-selfcheck.mjs",
+ "at": "2026-12-15",
+ "tables": [
+  {
+   "title": "wall seconds per section",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "(setup)",
+     0.042
+    ],
+    [
+     "1. THE CONSTANTS, THE OPTIONS AND THE PAGE'S SCRIPT",
+     0.002
+    ],
+    [
+     "2. THE SIX WAYS, on scripted pieces (the page's clock moves 1 ms per reading; the map resolves on the third yield)",
+     0.046
+    ],
+    [
+     "3. THE MEASUREMENT, against a fake handle",
+     0.001
+    ],
+    [
+     "4. THE FORECASTS AND THE REPORT",
+     0.002
+    ],
+    [
+     "5. THE COMMAND, through a scripted page runner, and as a child process",
+     8.975
+    ],
+    [
+     "6. THE REGISTERED EXPERIMENT (size 256; the lone turn frame waited for six ways; the engine's own device), printed",
+     64.093
+    ],
+    [
+     "7. THE GATE'S OWN COST",
+     0.002
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "checks",
+   "columns": [
+    "checks",
+    "count"
+   ],
+   "rows": [
+    [
+     "passed",
+     44
+    ],
+    [
+     "failed",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [
+  "SwiftShader in this harness unless the run says otherwise; the measured tables are read into brain/FLY_ENGINE_VIEW_WIP.md"
+ ],
+ "skipped": []
+}

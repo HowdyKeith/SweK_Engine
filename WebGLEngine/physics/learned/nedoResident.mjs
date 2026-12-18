@@ -1,0 +1,477 @@
+// WebGLEngine/physics/learned/nedoResident.mjs -- H125
+// ---------------------------------------------------------------------------------------------------------------
+// NEDO'S WHOLE STEP ON THE GPU, ONE READBACK PER STEP.
+//
+// H103's GPU path (nedoSolver.stepAsync with a WGSL network) runs the energy gradient and DAT's step projection in
+// JavaScript and sends the gradient up, runs the network and reads its answer back once per ITERATION. This module
+// keeps the whole step on the device: the inertial and gravity-adjusted target with pins placed, DAT's prepare rounds,
+// then per iteration NeDO's "nedo" energy gradient (inertia, gravity, body contact and friction on the step's frozen
+// planes, stretching, bending), H119's whole-card network (physics/learned/nedoWgslWide.mjs, its text unchanged), the
+// update with pins placed, DAT's radius truncation with its snapshot refresh, and the history update -- all in one
+// compute pass and one submission. The only read back is the step's displacement.
+//
+// THE SAME STEP AS nedoSolver's stepBody, line for line, with no self-contact (H107's pairs and H109's fractions are
+// out of scope), in float32. Two choices keep float32 close to the float64 step:
+//   - every position is held as d = x - X, the displacement from the step's start X (millimetres, so float32 keeps
+//     ~1e-10 m of it), and X itself as a float32 pair (hi + lo). A difference of two positions is formed as
+//     (Xhi_j - Xhi_i) + ((Xlo_j - Xlo_i) + (d_j - d_i)), so an edge vector keeps float32's relative precision instead of
+//     inheriting the rounding of two absolute coordinates near 1 m.
+//   - the per-face and per-hinge gradient terms are written to their own slots, then each vertex sums its slots
+//     (a gather, no float atomics). The order of the sum differs from the float64 code's scatter; check 2 bounds what
+//     that and float32 cost together.
+// DAT's snapshot (state.reference) and the network's history stay on the device between steps; sync(state) reads
+// them back into the state when the CPU path needs to take over.
+//
+// Credit for the step, the energy and the network is NeDO's (github.com/zhojyu/nedo, commit 5f9e94f, Apache-2.0 --
+// see physics/learned/nedo/NOTICE). Reads nothing from disk.
+// ---------------------------------------------------------------------------------------------------------------
+
+import { WIDTH, layout, packTopology, uniformsFor } from "./nedoWgsl.mjs";
+import { PHASES, nedoKernelWide, elementsOf, gridOf } from "./nedoWgslWide.mjs";
+import { stretchingCoefficients, NEDO_PHYSICS } from "../xpbd/incrementalPotential.mjs";
+import { NEDO_SOLVER, datRadius, maxLogScale } from "./nedoSolver.mjs";
+
+export const SWG = 64;
+
+// The step kernels' WGSL. Offsets into every buffer are functions of n, F and H read from the uniform.
+export const STEP_WGSL = `
+struct SU { n: u32, F: u32, H: u32, planes: u32,
+            dt: f32, g: f32, gStep: f32, r: f32, kc: f32, eps: f32, mu: f32, muS: f32,
+            bulk: f32, slope: f32, radius: f32, refreshR: f32, capLog: f32, p0: f32, p1: f32, p2: f32 };
+@group(0) @binding(0) var<storage, read_write> st: array<f32>;
+@group(0) @binding(1) var<uniform> S: SU;
+@group(0) @binding(2) var<storage, read> geo: array<f32>;
+@group(0) @binding(3) var<storage, read> tp: array<u32>;
+@group(0) @binding(4) var<storage, read_write> inp: array<f32>;
+@group(0) @binding(5) var<storage, read> net: array<f32>;
+@group(0) @binding(6) var<storage, read_write> fl: array<atomic<u32>>;
+@group(0) @binding(7) var<storage, read_write> fg: array<f32>;
+
+// st: d | dNew | refD | inertial d | target d
+fn oD() -> u32 { return 0u; }
+fn oDN() -> u32 { return 3u * S.n; }
+fn oRF() -> u32 { return 6u * S.n; }
+fn oIN() -> u32 { return 9u * S.n; }
+fn oTG() -> u32 { return 12u * S.n; }
+// geo, per step: X hi | X lo | v | previous v | pin offsets | plane point hi | lo | normal | displacement | per face
+// F_X0, F_X1, |F_X0|^2 - 1, |F_X1|^2 - 1, F_X0.F_X1 (the deformation gradient at the step's start, float64 on the host);
+// then static.
+fn gXH() -> u32 { return 0u; }
+fn gXL() -> u32 { return 3u * S.n; }
+fn gV() -> u32 { return 6u * S.n; }
+fn gPV() -> u32 { return 9u * S.n; }
+fn gPD() -> u32 { return 12u * S.n; }
+fn gPH() -> u32 { return 15u * S.n; }
+fn gPL() -> u32 { return 18u * S.n; }
+fn gNM() -> u32 { return 21u * S.n; }
+fn gDS() -> u32 { return 24u * S.n; }
+fn gFX() -> u32 { return 27u * S.n; }
+fn gMS() -> u32 { return 27u * S.n + 9u * S.F; }
+fn gDM() -> u32 { return 28u * S.n + 9u * S.F; }
+fn gAR() -> u32 { return 28u * S.n + 13u * S.F; }
+fn gBW() -> u32 { return 28u * S.n + 14u * S.F; }
+// tp: faces | hinges | pinned | face incidence rows | slots | hinge incidence rows | slots
+fn tFA() -> u32 { return 0u; }
+fn tHI() -> u32 { return 3u * S.F; }
+fn tPN() -> u32 { return 3u * S.F + 4u * S.H; }
+fn tFR() -> u32 { return tPN() + S.n; }
+fn tFC() -> u32 { return tFR() + S.n + 1u; }
+fn tHR() -> u32 { return tFC() + 3u * S.F; }
+fn tHC() -> u32 { return tHR() + S.n + 1u; }
+
+fn g3(o: u32, v: u32) -> vec3<f32> { return vec3<f32>(geo[o + 3u * v], geo[o + 3u * v + 1u], geo[o + 3u * v + 2u]); }
+fn s3(o: u32, v: u32) -> vec3<f32> { return vec3<f32>(st[o + 3u * v], st[o + 3u * v + 1u], st[o + 3u * v + 2u]); }
+fn put3(o: u32, v: u32, w: vec3<f32>) { st[o + 3u * v] = w.x; st[o + 3u * v + 1u] = w.y; st[o + 3u * v + 2u] = w.z; }
+fn fg3(o: u32, w: vec3<f32>) { fg[o] = w.x; fg[o + 1u] = w.y; fg[o + 2u] = w.z; }
+fn pinnedV(v: u32) -> bool { return tp[tPN() + v] != 0u; }
+// x_j - x_i from the hi/lo start and the displacements.
+fn rel(i: u32, j: u32) -> vec3<f32> { return (g3(gXH(), j) - g3(gXH(), i)) + ((g3(gXL(), j) - g3(gXL(), i)) + (s3(oD(), j) - s3(oD(), i))); }
+
+@compute @workgroup_size(1)
+fn k_reset() { atomicStore(&fl[0], 0u); atomicStore(&fl[1], 0u); }
+
+// The snapshot moves with the step's start (refD -= last step's d), d starts at 0, and the targets are formed.
+@compute @workgroup_size(${SWG})
+fn k_init(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    put3(oRF(), v, s3(oRF(), v) - s3(oD(), v));
+    put3(oD(), v, vec3<f32>(0.0));
+    var inr = S.dt * g3(gV(), v);
+    var tgt = inr;
+    let dy = min(max((geo[gPV() + 3u * v + 1u] - geo[gV() + 3u * v + 1u]) * S.dt, 0.0), S.gStep);
+    tgt.y = inr.y - dy;
+    if (pinnedV(v)) { inr = g3(gPD(), v); tgt = inr; }
+    put3(oIN(), v, inr); put3(oTG(), v, tgt);
+}
+
+// DAT's _apply_truncation (nedoSolver.datProject) with every fraction 1; raises fl[0] where the snapshot must refresh.
+fn project(v: u32, prop: vec3<f32>, cur: vec3<f32>) -> vec3<f32> {
+    let rf = s3(oRF(), v);
+    let dd = prop - cur; let o = cur - rf;
+    let a = dot(dd, dd); let b = 2.0 * dot(o, dd); let c = dot(o, o) - S.radius * S.radius;
+    var budget = 1.0;
+    if (length(o + dd) > S.radius && a > 0.0) {
+        let disc = sqrt(max(b * b - 4.0 * a * c, 0.0));
+        let root = select((-b + disc) / max(2.0 * a, 1e-30), -2.0 * c / max(b + disc, 1e-30), b >= 0.0);
+        budget = min(max(root, 0.0), 1.0);
+    }
+    let out = cur + dd * budget;
+    if (budget < 1.0 || length(out - rf) >= S.refreshR) { atomicOr(&fl[0], 1u); }
+    return out;
+}
+
+@compute @workgroup_size(${SWG})
+fn k_prep(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    put3(oDN(), v, project(v, s3(oTG(), v), s3(oD(), v)));
+}
+// The prepare round's candidate is taken, and the snapshot refreshed, until a round asks for no refresh (fl[1] done).
+@compute @workgroup_size(${SWG})
+fn k_pcommit(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    if (atomicLoad(&fl[1]) != 0u) { return; }
+    let dn = s3(oDN(), v);
+    put3(oD(), v, dn);
+    if (atomicLoad(&fl[0]) != 0u) { put3(oRF(), v, dn); }
+}
+@compute @workgroup_size(1)
+fn k_pfinish() {
+    if (atomicLoad(&fl[1]) == 0u && atomicLoad(&fl[0]) == 0u) { atomicStore(&fl[1], 1u); }
+    atomicStore(&fl[0], 0u);
+}
+
+// Stretching, one face: its three vertices' terms into fg[9f..9f+8].
+// The float64 port forms P0 = A (mu F0 + 2 der q0) with der = (bulk (J - 1) - mu) / (2 J): near rest mu F0 and 2 der q0
+// are both about mu = 10 and cancel to a strain-sized result, which float32 leaves with ~1e-7 of mu of rounding -- and
+// the Dm inverse (~40) carries that into the force. Here the same quantity is formed from small numbers only:
+//   F = F_X + F_d (F_X at the step's start from the host, F_d from the displacements), e0 = |F0|^2 - 1 and e1 = |F1|^2 - 1
+//   and p = F0.F1 from the host's float64 parts plus small cross terms, J - 1 = (J^2 - 1) / (J + 1) with
+//   J^2 - 1 = e0 + e1 + e0 e1 - p^2, and by F1 x (F0 x F1) = F0 |F1|^2 - F1 p:
+//   P0 / A = mu (F0 ((J - 1) - e1) + F1 p) / J + bulk (J - 1) / J q0,   q0 = F0 (1 + e1) - F1 p   (and P1 by symmetry).
+// The same numbers as the port, exactly, in real arithmetic. Below NeDO's clamp (J^2 < 1e-20) the port's formula is used.
+@compute @workgroup_size(${SWG})
+fn k_face(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let f = gid.x; if (f >= S.F) { return; }
+    let i = tp[tFA() + 3u * f]; let j = tp[tFA() + 3u * f + 1u]; let k = tp[tFA() + 3u * f + 2u];
+    let d00 = geo[gDM() + 4u * f]; let d01 = geo[gDM() + 4u * f + 1u]; let d10 = geo[gDM() + 4u * f + 2u]; let d11 = geo[gDM() + 4u * f + 3u];
+    let da = s3(oD(), j) - s3(oD(), i); let db = s3(oD(), k) - s3(oD(), i);
+    let Fd0 = da * d00 + db * d10; let Fd1 = da * d01 + db * d11;
+    let o = gFX() + 9u * f;
+    let FX0 = vec3<f32>(geo[o], geo[o + 1u], geo[o + 2u]); let FX1 = vec3<f32>(geo[o + 3u], geo[o + 4u], geo[o + 5u]);
+    let e0 = geo[o + 6u] + (2.0 * dot(FX0, Fd0) + dot(Fd0, Fd0));
+    let e1 = geo[o + 7u] + (2.0 * dot(FX1, Fd1) + dot(Fd1, Fd1));
+    let p = geo[o + 8u] + ((dot(FX0, Fd1) + dot(Fd0, FX1)) + dot(Fd0, Fd1));
+    let F0 = FX0 + Fd0; let F1 = FX1 + Fd1;
+    let detm1 = e0 + e1 + e0 * e1 - p * p;
+    let det = 1.0 + detm1;
+    let A = geo[gAR() + f];
+    var P0: vec3<f32>; var P1: vec3<f32>;
+    if (det < 1e-20) {
+        let c = cross(F0, F1);
+        P0 = A * (S.muS * F0 + 2.0 * S.slope * cross(F1, c)); P1 = A * (S.muS * F1 + 2.0 * S.slope * cross(c, F0));
+    } else {
+        let J = sqrt(det);
+        let jm1 = detm1 / (J + 1.0);
+        let q0 = F0 * (1.0 + e1) - F1 * p; let q1 = F1 * (1.0 + e0) - F0 * p;
+        let b = S.bulk * jm1 / J;
+        P0 = A * (S.muS * (F0 * (jm1 - e1) + F1 * p) / J + b * q0);
+        P1 = A * (S.muS * (F1 * (jm1 - e0) + F0 * p) / J + b * q1);
+    }
+    let g1 = P0 * d00 + P1 * d01; let g2 = P0 * d10 + P1 * d11;
+    fg3(9u * f, -(g1 + g2)); fg3(9u * f + 3u, g1); fg3(9u * f + 6u, g2);
+}
+
+// Bending, one hinge: its four vertices' terms into fg[9F + 12h ..], zeros where NeDO skips the hinge.
+@compute @workgroup_size(${SWG})
+fn k_hinge(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let h = gid.x; if (h >= S.H) { return; }
+    let o = 9u * S.F + 12u * h;
+    let i0 = tp[tHI() + 4u * h]; let i1 = tp[tHI() + 4u * h + 1u]; let i2 = tp[tHI() + 4u * h + 2u]; let i3 = tp[tHI() + 4u * h + 3u];
+    let a = rel(i0, i2); let b = rel(i0, i3); let c = rel(i1, i3); let d = rel(i1, i2); let e = rel(i2, i3);
+    let f = cross(a, b); let s = cross(c, d);
+    let al = length(f); let bl = length(s); let el = length(e);
+    if (!(al >= 1e-6 && bl >= 1e-6 && el >= 1e-6)) {
+        let z = vec3<f32>(0.0); fg3(o, z); fg3(o + 3u, z); fg3(o + 6u, z); fg3(o + 9u, z); return;
+    }
+    let n1 = f / al; let n2 = s / bl; let t = e / el;
+    let cr = cross(n1, n2);
+    let cosine = dot(n1, n2); let sine = dot(t, cr);
+    // atan2(-0, x > 0) is -0 in IEEE and in the float64 port; SwiftShader returns pi (found building H125: every exactly flat
+    // hinge whose sine came out -0 got a bending force of a half turn). A zero sine with a positive cosine is angle 0.
+    let angle = select(atan2(sine, cosine), 0.0, sine == 0.0 && cosine > 0.0); let w = geo[gBW() + h];
+    let scale = w * angle / (cosine * cosine + sine * sine);
+    let dc = -sine * scale; let ds = cosine * scale;
+    var u = dc * n2 + ds * cross(n2, t);
+    let G1 = (u - n1 * dot(n1, u)) / al;
+    u = dc * n1 + ds * cross(t, n1);
+    let G2 = (u - n2 * dot(n2, u)) / bl;
+    u = ds * cr;
+    let GE = (u - t * dot(t, u)) / el;
+    let ga = cross(b, G1); let gb = cross(G1, a); let gc = cross(d, G2); let gd = cross(G2, c);
+    fg3(o, -ga - gb); fg3(o + 3u, -gc - gd); fg3(o + 6u, ga + gd - GE); fg3(o + 9u, gb + gc + GE);
+}
+
+// One vertex's "nedo" gradient: inertia and gravity, body contact and friction (the load held fixed), then its face and
+// hinge slots. Written to the network's input.
+@compute @workgroup_size(${SWG})
+fn k_grad(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    let m = geo[gMS() + v];
+    let d = s3(oD(), v);
+    var gr = (m / (S.dt * S.dt)) * (d - s3(oIN(), v));
+    gr.y = gr.y + S.g * m;
+    if (S.planes != 0u) {
+        let nm = g3(gNM(), v);
+        let gap = dot((g3(gXH(), v) - g3(gPH(), v)) + ((g3(gXL(), v) - g3(gPL(), v)) + d), nm);
+        let pen = max(S.r - gap, 0.0);
+        let load = S.kc * (pen / S.r) * pen;
+        if (load > 0.0) {
+            gr = gr - load * nm;
+            let rv = d - g3(gDS(), v);
+            let tv = rv - dot(rv, nm) * nm;
+            let dist = length(tv);
+            let L = S.mu * load;
+            let ratio = min(dist / S.eps, 1.0);
+            var der = L;
+            if (dist < S.eps) { der = L * ratio * (2.0 - ratio); }
+            if (dist > 0.0) { var gf = der * tv / dist; gf = gf - dot(gf, nm) * nm; gr = gr + gf; }
+            // H131: the "exact" gradient (S.p0 = 1) adds friction's work differentiated through the load -- the float64
+            // port's term (incrementalPotential evaluate, mode "exact"): unit * d(mu load)/dgap along the normal.
+            if (S.p0 != 0.0) {
+                var unit = dist - S.eps / 3.0;
+                if (dist < S.eps) { unit = dist * ratio * (1.0 - ratio / 3.0); }
+                gr = gr + (-S.mu * unit * 2.0 * S.kc * pen / S.r) * nm;
+            }
+        }
+    }
+    for (var e = tp[tFR() + v]; e < tp[tFR() + v + 1u]; e++) { let s = tp[tFC() + e]; gr = gr + vec3<f32>(fg[3u * s], fg[3u * s + 1u], fg[3u * s + 2u]); }
+    let hb = 9u * S.F;
+    for (var e = tp[tHR() + v]; e < tp[tHR() + v + 1u]; e++) { let s = tp[tHC() + e]; gr = gr + vec3<f32>(fg[hb + 3u * s], fg[hb + 3u * s + 1u], fg[hb + 3u * s + 2u]); }
+    inp[3u * v] = gr.x; inp[3u * v + 1u] = gr.y; inp[3u * v + 2u] = gr.z;
+}
+
+// candidate + update, pins placed, projected.
+@compute @workgroup_size(${SWG})
+fn k_upd(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    let d = s3(oD(), v);
+    var prop = d + vec3<f32>(net[3u * v], net[3u * v + 1u], net[3u * v + 2u]);
+    if (pinnedV(v)) { prop = g3(gPD(), v); }
+    put3(oDN(), v, project(v, prop, d));
+}
+// The history (last gradient with pinned rows zero, the move, the capped log scale), the candidate, the snapshot.
+@compute @workgroup_size(${SWG})
+fn k_commit(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let v = gid.x; if (v >= S.n) { return; }
+    let n = S.n; let dn = s3(oDN(), v); let d = s3(oD(), v);
+    let mv = dn - d;
+    let p = pinnedV(v);
+    for (var q = 0u; q < 3u; q++) {
+        inp[6u * n + 3u * v + q] = mv[q];
+        inp[3u * n + 3u * v + q] = select(inp[3u * v + q], 0.0, p);
+    }
+    put3(oD(), v, dn);
+    if (atomicLoad(&fl[0]) != 0u) { put3(oRF(), v, dn); }
+    if (v == 0u) { for (var q = 0u; q < 3u; q++) { inp[9u * n + q] = min(net[3u * n + q], S.capLog); } }
+}
+@compute @workgroup_size(1)
+fn k_clear() { atomicStore(&fl[0], 0u); }
+`;
+
+const STEP_ENTRIES = ["k_reset", "k_init", "k_prep", "k_pcommit", "k_pfinish", "k_face", "k_hinge", "k_grad", "k_upd", "k_commit", "k_clear"];
+
+// The static and topology arrays for a model: masses, Dm inverses, areas, bending weights; faces, hinges, pinned and the
+// vertex-to-slot incidence lists (face slot 3f+s, hinge slot 4h+s), each vertex's list in ascending slot order.
+export function packModel(model) {
+    const n = model.n, F = model.faces.length / 3, H = model.hinges.length / 4;
+    const fRow = new Uint32Array(n + 1), hRow = new Uint32Array(n + 1);
+    for (let e = 0; e < 3 * F; e++) fRow[model.faces[e] + 1]++;
+    for (let e = 0; e < 4 * H; e++) hRow[model.hinges[e] + 1]++;
+    for (let v = 0; v < n; v++) { fRow[v + 1] += fRow[v]; hRow[v + 1] += hRow[v]; }
+    const fCol = new Uint32Array(3 * F), hCol = new Uint32Array(4 * H), fAt = fRow.slice(0, n), hAt = hRow.slice(0, n);
+    for (let e = 0; e < 3 * F; e++) fCol[fAt[model.faces[e]]++] = e;
+    for (let e = 0; e < 4 * H; e++) hCol[hAt[model.hinges[e]]++] = e;
+    const tp = new Uint32Array(3 * F + 4 * H + n + (n + 1) + 3 * F + (n + 1) + 4 * H);
+    let at = 0;
+    const put = (a) => { tp.set(a, at); at += a.length; };
+    put(model.faces); put(model.hinges); put(Uint32Array.from(model.pinned, (p) => (p ? 1 : 0))); put(fRow); put(fCol); put(hRow); put(hCol);
+    const stat = new Float32Array(n + 4 * F + F + H);
+    stat.set(model.vertexMass, 0); stat.set(model.dmInv, n); stat.set(model.area, n + 4 * F); stat.set(model.bendingWeight, n + 5 * F);
+    return { n, F, H, tp, stat };
+}
+
+// The per-step block of geo (27 n + 9 F floats) for a step starting at X: hi/lo of X, v, the previous v, the pin offsets
+// (target - X on pinned rows), the planes (hi/lo point, normal, displacement; zeros without planes), and per face the
+// deformation gradient at X with its two squared lengths less one and its dot product, formed in float64.
+export function packStep(model, X, v, prev, ctx) {
+    const n = model.n, F = model.faces.length / 3, b = new Float32Array(27 * n + 9 * F);
+    for (let i = 0; i < 3 * n; i++) { const hi = Math.fround(X[i]); b[i] = hi; b[3 * n + i] = X[i] - hi; b[6 * n + i] = v[i]; b[9 * n + i] = prev[i]; }
+    if (ctx.pinTargets) {
+        let r = 0;
+        for (let i = 0; i < n; i++) if (model.pinned[i]) { for (let q = 0; q < 3; q++) b[12 * n + 3 * i + q] = ctx.pinTargets[3 * r + q] - X[3 * i + q]; r++; }
+    }
+    if (ctx.planes) {
+        const { points, normals, displacement } = ctx.planes;
+        for (let i = 0; i < 3 * n; i++) { const hi = Math.fround(points[i]); b[15 * n + i] = hi; b[18 * n + i] = points[i] - hi; b[21 * n + i] = normals[i]; b[24 * n + i] = displacement[i]; }
+    }
+    const fa = model.faces, dm = model.dmInv;
+    for (let f = 0; f < F; f++) {
+        const i = 3 * fa[3 * f], j = 3 * fa[3 * f + 1], k = 3 * fa[3 * f + 2], o = 27 * n + 9 * f;
+        const d00 = dm[4 * f], d01 = dm[4 * f + 1], d10 = dm[4 * f + 2], d11 = dm[4 * f + 3];
+        let a2 = 0, b2 = 0, ab = 0;
+        for (let q = 0; q < 3; q++) {
+            const ea = X[j + q] - X[i + q], eb = X[k + q] - X[i + q];
+            const f0 = ea * d00 + eb * d10, f1 = ea * d01 + eb * d11;
+            b[o + q] = f0; b[o + 3 + q] = f1; a2 += f0 * f0; b2 += f1 * f1; ab += f0 * f1;
+        }
+        b[o + 6] = a2 - 1; b[o + 7] = b2 - 1; b[o + 8] = ab;
+    }
+    return b;
+}
+
+// gradient: "nedo" (NeDO's, friction's load held fixed: the default) or "exact" (H131), carried in the spare slot p0.
+export function uniformsOf(model, ctx, cfg = NEDO_SOLVER, gradient = "nedo") {
+    if (gradient !== "nedo" && gradient !== "exact") throw new Error("nedoResident: no gradient " + gradient);
+    const dt = ctx.dt, F = model.faces.length / 3, H = model.hinges.length / 4, { bulk, slope } = stretchingCoefficients(model.material);
+    const buf = new ArrayBuffer(80), u = new Uint32Array(buf), f = new Float32Array(buf);
+    u[0] = model.n; u[1] = F; u[2] = H; u[3] = ctx.planes ? 1 : 0;
+    const radius = datRadius(cfg);
+    [dt, ctx.gravity, ctx.gravity * dt * dt, ctx.bodyRadius ?? NEDO_PHYSICS.bodyRadius, ctx.bodyStiffness ?? NEDO_PHYSICS.bodyStiffness,
+     (ctx.frictionEps ?? NEDO_PHYSICS.frictionEps) * dt, model.material.friction, model.material.triKe, bulk, slope, radius, radius * (1 - 1e-6), maxLogScale(cfg)]
+        .forEach((x, k) => { f[4 + k] = x; });
+    f[17] = gradient === "exact" ? 1 : 0;
+    return u;
+}
+
+// gpu: a GPUDevice. Returns { bind(model, graph, opts) -> sim, destroy() }. One network pipeline set is shared by every
+// model bound; each sim keeps its own buffers.
+// opts.entries: the step kernels a gate may drop or reorder per iteration (default: the full list).
+export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode, ShaderStage = globalThis.GPUShaderStage, stepCode = STEP_WGSL, netCode = null, phases = PHASES }) {
+    const netModule = gpu.createShaderModule({ code: netCode || nedoKernelWide(manifest) });
+    const stModule = gpu.createShaderModule({ code: stepCode });
+    const L = (type) => type === "uniform" ? { type } : { type };
+    const entry = (b, type) => ({ binding: b, visibility: ShaderStage.COMPUTE, buffer: L(type) });
+    const netBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage")] });
+    const stBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "storage"), entry(5, "read-only-storage"), entry(6, "storage"), entry(7, "storage")] });
+    const netPipes = phases.map(([e, kind]) => ({ kind, pipe: gpu.createComputePipeline({ layout: gpu.createPipelineLayout({ bindGroupLayouts: [netBgl] }), compute: { module: netModule, entryPoint: e } }) }));
+    const stLayout = gpu.createPipelineLayout({ bindGroupLayouts: [stBgl] });
+    const P = Object.fromEntries(STEP_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: stLayout, compute: { module: stModule, entryPoint: e } })]));
+    const wbuf = gpu.createBuffer({ size: bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
+    gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const size4 = (b) => Math.max(16, Math.ceil(b / 16) * 16);
+    const sims = new Set();
+
+    function bind(model, graph, opts = {}) {
+        const cfg = opts.config || NEDO_SOLVER, pm = packModel(model), n = model.n, F = pm.F, H = pm.H, grad = opts.gradient || "nedo";
+        uniformsOf(model, { dt: 1, gravity: 0 }, cfg, grad);   // refuses an unknown gradient at bind, not at the first step
+        const mk = (bytesLen, usage) => gpu.createBuffer({ size: size4(bytesLen), usage });
+        const S = BufferUsage.STORAGE, D = BufferUsage.COPY_DST, R = BufferUsage.COPY_SRC;
+        const lay = layout(n), topoNet = packTopology(model.pinned, graph);
+        const B = {
+            st: mk(4 * 15 * n, S | D | R), su: mk(80, BufferUsage.UNIFORM | D), geo: mk(4 * (27 * n + 9 * F + pm.stat.length), S | D),
+            tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * lay.total, S | R), fl: mk(16, S | D),
+            fg: mk(4 * (9 * F + 12 * H), S), nu: mk(16, BufferUsage.UNIFORM | D), topo: mk(4 * topoNet.length, S | D),
+            read: mk(4 * (15 * n + 9 * n + 4), BufferUsage.COPY_DST | BufferUsage.MAP_READ),
+        };
+        gpu.queue.writeBuffer(B.geo, 4 * (27 * n + 9 * F), pm.stat);
+        gpu.queue.writeBuffer(B.tp, 0, pm.tp);
+        gpu.queue.writeBuffer(B.nu, 0, uniformsFor(n));
+        gpu.queue.writeBuffer(B.topo, 0, topoNet);
+        const bg = (layout_, list) => gpu.createBindGroup({ layout: layout_, entries: list.map((buffer, binding) => ({ binding, resource: { buffer } })) });
+        const stBind = bg(stBgl, [B.st, B.su, B.geo, B.tp, B.inp, B.scr, B.fl, B.fg]);
+        const netBind = bg(netBgl, [B.scr, B.nu, wbuf, B.inp, B.topo]);
+        const netGrids = netPipes.map((p) => gridOf(elementsOf(p.kind, n)));
+        const groups = (e) => Math.max(1, Math.ceil(e / SWG));
+        let lastX = null, expected = null, loaded = false;
+
+        const run = (pass, name, count) => { pass.setPipeline(P[name]); pass.setBindGroup(0, stBind); pass.dispatchWorkgroups(count); };
+        const network = (pass) => { pass.setBindGroup(0, netBind); netPipes.forEach((p, i) => { pass.setPipeline(p.pipe); pass.dispatchWorkgroups(netGrids[i][0], netGrids[i][1]); }); };
+        const gradient = (pass) => { run(pass, "k_face", groups(F)); run(pass, "k_hinge", groups(H)); run(pass, "k_grad", groups(n)); };
+
+        async function readBack(copies, floats) {
+            const enc = gpu.createCommandEncoder();
+            let at = 0;
+            for (const [buf, off, len] of copies) { enc.copyBufferToBuffer(buf, 4 * off, B.read, 4 * at, 4 * len); at += len; }
+            gpu.queue.submit([enc.finish()]);
+            await B.read.mapAsync(MapMode.READ);
+            const out = new Float32Array(B.read.getMappedRange(0, size4(4 * floats)).slice(0));
+            B.read.unmap();
+            return out;
+        }
+
+        // Puts a state's snapshot and history on the device (d = 0). A fresh state gets refD = 0 (the snapshot is x) and
+        // NeDO's initial history, as stepBody does on its first step.
+        function load(state) {
+            const X = state.positions, st0 = new Float32Array(15 * n);
+            if (state.reference) for (let i = 0; i < 3 * n; i++) st0[6 * n + i] = state.reference[i] - X[i];
+            gpu.queue.writeBuffer(B.st, 0, st0);
+            const inp0 = new Float32Array(9 * n + 4), s = Math.log(cfg.initialScale);
+            if (state.history) { inp0.set(state.history.lastGradient, 3 * n); inp0.set(state.history.lastUpdate, 6 * n); for (let q = 0; q < 3; q++) inp0[9 * n + q] = state.history.logScale[q]; }
+            else for (let q = 0; q < 3; q++) inp0[9 * n + q] = s;
+            gpu.queue.writeBuffer(B.inp, 0, inp0);
+            lastX = Float64Array.from(X); expected = null; loaded = true;
+        }
+
+        return {
+            n, F, H, buffers: B,
+            load,
+            // One step: state is nedoSolver's ({ positions, velocity, previousVelocity, ... }); ctx as nedoSolver.step's.
+            async step(state, ctx, { iterations }) {
+                if (!loaded) load(state);
+                const X = state.positions, v = state.velocity, prev = state.previousVelocity || Float64Array.from(v);
+                if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
+                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
+                gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, v, prev, ctx));
+                const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass();
+                run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
+                const rounds = ctx.gravity * ctx.dt * ctx.dt !== 0 ? cfg.prepareRefreshes : 1;
+                for (let r = 0; r < rounds; r++) { run(pass, "k_prep", groups(n)); run(pass, "k_pcommit", groups(n)); run(pass, "k_pfinish", 1); }
+                for (let it = 0; it < iterations; it++) {
+                    gradient(pass); network(pass);
+                    run(pass, "k_upd", groups(n)); run(pass, "k_commit", groups(n)); run(pass, "k_clear", 1);
+                }
+                pass.end();
+                enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
+                gpu.queue.submit([enc.finish()]);
+                await B.read.mapAsync(MapMode.READ);
+                const d = new Float32Array(B.read.getMappedRange(0, size4(4 * 3 * n)).slice(0));
+                B.read.unmap();
+                const positions = new Float64Array(3 * n), velocity = new Float64Array(3 * n);
+                for (let i = 0; i < 3 * n; i++) positions[i] = X[i] + d[i];
+                // pins placed exactly (nedoSolver's placePins): X + float32(target - X) can miss the target by an ulp
+                if (ctx.pinTargets) { let r = 0; for (let i = 0; i < n; i++) if (model.pinned[i]) { for (let q = 0; q < 3; q++) positions[3 * i + q] = ctx.pinTargets[3 * r + q]; r++; } }
+                for (let i = 0; i < 3 * n; i++) velocity[i] = (positions[i] - X[i]) / ctx.dt;
+                state.previousVelocity = state.velocity;
+                state.velocity = velocity;
+                state.positions = positions;
+                state.reference = null; state.history = null; state.resident = true;
+                lastX = Float64Array.from(X); expected = Float64Array.from(positions);
+                return { positions };
+            },
+            // Reads the snapshot and the history back into the state, so nedoSolver.step can carry on from it.
+            async sync(state) {
+                const out = await readBack([[B.st, 0, 3 * n], [B.st, 6 * n, 3 * n], [B.inp, 3 * n, 6 * n + 4]], 12 * n + 4);
+                const X = lastX;
+                state.reference = Float64Array.from({ length: 3 * n }, (_, i) => X[i] + out[3 * n + i]);
+                state.history = { lastGradient: Float64Array.from(out.subarray(6 * n, 9 * n)), lastUpdate: Float64Array.from(out.subarray(9 * n, 12 * n)), logScale: Array.from(out.subarray(12 * n, 12 * n + 3), Number) };
+                state.resident = false; loaded = false;
+                return state;
+            },
+            // H125 check 1: the WGSL "nedo" gradient at x for an energy context { inertial, current, planes, dt, gravity }.
+            async gradientAt(x, ctx) {
+                const X = ctx.current, st0 = new Float32Array(15 * n);
+                for (let i = 0; i < 3 * n; i++) { st0[i] = x[i] - X[i]; st0[9 * n + i] = ctx.inertial[i] - X[i]; }
+                gpu.queue.writeBuffer(B.st, 0, st0);
+                gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
+                gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, new Float64Array(3 * n), new Float64Array(3 * n), { ...ctx, pinTargets: null }));
+                const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass();
+                gradient(pass); pass.end();
+                gpu.queue.submit([enc.finish()]);
+                loaded = false;
+                return Float64Array.from((await readBack([[B.inp, 0, 3 * n]], 3 * n)).subarray(0, 3 * n));
+            },
+            destroy() { for (const b of Object.values(B)) b.destroy(); sims.delete(this); },
+        };
+    }
+    return { bind, destroy() { wbuf.destroy(); } };
+}

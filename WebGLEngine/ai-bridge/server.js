@@ -2649,6 +2649,15 @@ const terrainBuildBridge = require("./terrainBuildBridge.js");// v2858 - terrain
 const crossArchBridge = require("./crossArchBridge.js");  // v2865 - cross-arch session front door at /crossarch (Mac button on server.html; endpoint answers anywhere).
 const rigJobBridge = require("./rigJobBridge.js");        // v2870 - LONG physics experiments at /rigjob (Benard sweep, 2f). CLI-only was a rule violation.
 const peerJobsBridge = require("./peerJobsBridge.js");    // UNNUMBERED - the Brain Job Repo Report Runner: watches a git branch for signed jobs and runs them (OFF unless saved as enabled). docs/PEER_JOBS.md
+// 2026-12-10 -- the signing key handed to a new peer: asked for from the new box, approved on the holder by typing the code the new box shows, sent
+// encrypted to the asker's one-time key. /peerkey/ask and /peerkey/collect answer peers; approving is for a browser on the holder itself. ai-bridge/peerKeyShare.js
+const peerKeyShare = require("./peerKeyShare.js").createShare({
+    readKey: () => { for (const f of [path.join(peerJobsBridge.status().home, "peerjobs.key"), path.join(os.homedir(), ".swek", "peerjobs.key")]) { try { const k = fs.readFileSync(f, "utf8").trim(); if (k) return k; } catch (e) {} } return (process.env.SWEK_PEERJOBS_KEY || "").trim(); },
+    writeKey: (k) => { const h = peerJobsBridge.status().home; fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, "peerjobs.key"), k + "\n", { mode: 0o600 }); },
+    peers: () => _chatPeers(),
+    postJSON: (b, p, body) => _peerJSON(b, p, "POST", body, 8000),
+    getJSON: (b, p) => _peerJSON(b, p, "GET", null, 8000),
+});
 const buildName = require("./buildName.js");             // v2871 - ONE matcher for what a SweK build is called. The old regex only knew "EngineProject_vNNN" and went blind when the project was renamed.
 const androidPeerBridge = require("./androidPeerBridge.js");   /* v2922 android-peer (install) - front door for the Android peer round: /android/status, /android/verdict */
 const maigret = require("./maigret.js");                  // v1025 — OSINT username search
@@ -4793,6 +4802,14 @@ const server = http.createServer((req, res) => {
         // /rigjob - run the long lattice experiments from a page. These are the runs you want to start and walk
         // away from, which is exactly why shipping them CLI-only was wrong.
         Promise.resolve(rigJobBridge.handle(req, res, { sendJson }))
+            .catch((e) => { try { sendJson({ ok: false, error: "bridge", message: String(e && e.message || e) }, 500); } catch {} });
+        return;
+    }
+
+    if (require("./peerKeyShare.js").owns(req.url)) {
+        // /peerkey - the signing key for a new peer (ai-bridge/peerKeyShare.js). ask/collect are open to peers (they carry nothing but an encrypted
+        // box for the asker's own key); pending/approve/reject need a browser on THIS machine (the socket, not the LAN exemption); request/status are the owner's.
+        Promise.resolve(peerKeyShare.handle(req, res, { sendJson, isLocal: _isLocalReq, isTrusted: _isTrustedReq }))
             .catch((e) => { try { sendJson({ ok: false, error: "bridge", message: String(e && e.message || e) }, 500); } catch {} });
         return;
     }

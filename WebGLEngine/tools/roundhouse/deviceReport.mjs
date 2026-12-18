@@ -222,7 +222,7 @@ export async function reportDeviceMode(device, mode) {
                 tol: Infinity,
             });
         } catch (e) { rows.push({ field, error: String(e.message || e) }); continue; }
-        const c4 = r.criteria.c4_portability;
+        const c4 = r.criteria.c4_libm_stability;
         const declared = PORTABILITY_TOL[device];
         rows.push({
             field,

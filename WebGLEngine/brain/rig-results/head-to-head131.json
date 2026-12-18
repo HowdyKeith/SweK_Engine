@@ -1,0 +1,60 @@
+{
+ "round": "H131",
+ "adapter": {
+  "subgroupMatrixConfigs": []
+ },
+ "grad": [
+  {
+   "case": "DRAPE step 20",
+   "contacts": 17,
+   "rel": 0.0000020345284428727372,
+   "offIsPlain": true,
+   "exactIsNedo": false,
+   "exactVsNedo": 0.12135445021942094
+  },
+  {
+   "case": "HANG perturbed",
+   "contacts": 0,
+   "rel": 2.092998906873187e-7,
+   "offIsPlain": true,
+   "exactIsNedo": true,
+   "exactVsNedo": 0
+  },
+  {
+   "case": "TWIST perturbed",
+   "contacts": 0,
+   "rel": 2.0929667992705956e-7,
+   "offIsPlain": true,
+   "exactIsNedo": true,
+   "exactVsNedo": 0
+  }
+ ],
+ "steps": {
+  "steps": 3,
+  "iterations": 20,
+  "maxDiff": [
+   2.1877378991730367e-8,
+   4.413043759933656e-7,
+   0.000001209273437219327
+  ],
+  "finite": true,
+  "pins": true,
+  "contacts": 17
+ },
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": false,
+  "weighed": false
+ },
+ "seconds": 24.093,
+ "report": [
+  "adapter: google / swiftshader / SwiftShader driver 5.0.0",
+  "DRAPE step 20 (17 in contact): exact vs float64 2.03e-6; switch off == plain kernel true; exact vs nedo 1.21e-1",
+  "HANG perturbed (0 in contact): exact vs float64 2.09e-7; switch off == plain kernel true; exact vs nedo 0.00e+0 (bitwise equal)",
+  "TWIST perturbed (0 in contact): exact vs float64 2.09e-7; switch off == plain kernel true; exact vs nedo 0.00e+0 (bitwise equal)",
+  "steps from DRAPE 20 at 20 iterations: 2.19e-8, 4.41e-7, 1.21e-6 m; finite true; pins true",
+  "checks: 1 true, 2 true, 3 true, 4 false -> NOT WEIGHED"
+ ]
+}

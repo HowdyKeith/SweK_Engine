@@ -1,6 +1,6 @@
 // WebGLEngine/render/seaOgre3d-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node render/seaOgre3d-selfcheck.mjs      (~2 s)
+// Run: node render/seaOgre3d-selfcheck.mjs      (~1-1.4 s; 1.0 s alone, up to 1.3 s in the 8-way sweep, v4945)
 //
 // THE SEA OGRE IN THREE DIMENSIONS (render/seaOgre3d.mjs, over render/subAquarium3d.mjs):
 //   1  THE TANK      big enough for the fight: never under 1500 x 1000 m, the replay's bounds plus 200 m rounded UP to 100 m, the replay's corner is the tank's origin so every replay point is inside it

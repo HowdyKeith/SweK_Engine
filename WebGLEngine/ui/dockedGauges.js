@@ -320,6 +320,8 @@ export function mountDockedGauges() {
     // 2026-12-08 (Keith: "a popup window notification that there was a request waiting for approval ... through the gauge/avatar mini dock"): the dock's cards (ui/dockNotify.js) and their first
     // source, the peer job requests waiting for approval (ui/peerRequestNotify.js), loaded on their own so nothing in them can stop the dock
     try { import("./peerRequestNotify.js").then((m) => m.startPeerRequestNotify()).catch(() => {}); } catch (e) {}
+    // 2026-12-10: and a new SweK box asking for this one's signing key (ui/peerKeyNotify.js; the server answers only a browser on this computer)
+    try { import("./peerKeyNotify.js").then((m) => m.startPeerKeyNotify()).catch(() => {}); } catch (e) {}
 
     try { _set = mountSvgGaugeSet(_gaugeHost, { pollMs: 2000, scale: 2, columns: 3 }); _set && _set.start && _set.start(); }
     catch (e) { try { console.warn("[dockedGauges] gauge mount failed:", e && e.message); } catch {} }

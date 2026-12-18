@@ -1,0 +1,3 @@
+# vendor/drerup2025
+
+Drerup C, Herbert-Read JE, How MJ (2025), "Motion After-Effects Induced by Dynamic Illumination in Crab Vision", Ecology and Evolution 15(5):e71426, doi 10.1002/ece3.71426. Data: Dryad doi 10.5061/dryad.280gb5n17 (CC0), version 2025-05-05, files `Data_Experiment1.csv` (448 rows: 56 crabs x 8 treatments), `Data_Experiment2.csv` (384 rows: 48 crabs x 8 treatments) and the dataset's `README.md`, added unchanged on 2026-12-13 from a zip the user downloaded (the Dryad file API refuses scripted access). Column `Segment` is the presentation order (1 to 8) of the treatment within the crab's trial, per the README. The paper's R analysis code (named in the README) was not in the zip.
