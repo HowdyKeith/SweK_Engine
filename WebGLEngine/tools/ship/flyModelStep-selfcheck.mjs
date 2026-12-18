@@ -6,6 +6,28 @@
 // models and a virtual clock (equality, alternation, the clocks, the phases, every refusal); 9 the forecast rows at their edges; 10 the report; 11 the command's options, page script and run on a scripted page runner; 12 the
 // command's main; 13 a SMALL REAL RUN (12 frames, 1 repetition) whose equality is graded and whose TIMING IS NOT PRINTED (the registered reading is the command's own run, committed unread); 13b the registered measurement
 // itself, printed, once the committed local reading exists (so the rig's gate prints it and this box's does not before that); 14 the gate's own cost.
+//
+// SABOTAGE LOG (2026-12-18). Three lists of mutants, each one a single edit of the file named, run in three scratch copies with the gate stopped at its FIRST red row (a mutant is red BY NAME of that row):
+//   brain/flyModelFast.mjs part 1 (171): the constants and their freezing, whole(), pos(), every refusal of checkModel and checkFrame, unitsOf, boxCorners (each rounding, each clip, each corner, the arm order and strides, the -1 marker),
+//     boxAt (term order, sign, the empty test), neededShare (each guard, each reading of a corner, the denominator), the fast step (both coefficients, each float32 rounding, each term of the high-pass, the rectifiers, both
+//     half-detectors, the raster edges, the table fills, the low-pass, the first frame, reset, the four arms, the thresholds, the flag, the count, tables(), the units returned);
+//   brain/flyModelFast.mjs part 2 (193): the phased copy (its clock, each stamp merged into its neighbour, each arithmetic term), sameStep, readEnv and every refusal and default of measureStep, the equality pass (counts, series,
+//     first difference), the timing passes (order, alternation, sinks, repetitions), the phases (samples, medians, shares, total), every forecast row at its edge, gateRow, the report's lines, REGISTRATION;
+//   tools/ship/flyModelStep.mjs (128): the spec, readOptions (each edge, each default), the page script, stepArgs, rowsOf, runStep (each kit part, each note), main (the --eyemap refusal, every exit code, every message).
+// FIRST PASS: 492 mutants, 59 of them 0 RED (12 percent). The holes, and what closed each (rows added to this gate, each then re-run red BY NAME):
+//   a frame whose height is wrong with the right length (FR4); units = [] meaning every pixel (U1); a reset right after a step with units active, the reused flag buffer not cleared (FM42); L0 and L1 never told apart because the
+//   arms are huge (FM53 FM56: thresholds of 5000 and 9000 now); cutoffs that never mattered (cutoffs of 20 and 30 now); the order of boxAt's four terms (BX1 BX3 BX5: the bit-for-bit comparison on 20000 sets of values of widely different
+//   size, which random integral images do NOT show, the subtractions being exact); an arm empty in y alone (BC11); the inner arrays of FAST_REGISTERED not frozen (K12); sameStep with a shorter or longer list (SS3); a flight or
+//   units that are a string (RE5 RE7); the defaults of phaseReps and warmReps (RE16 RE17: the counts of models made); the factories' arguments and the clock handed to the phased copy (MS1 MS2 MS30); the needed share read with
+//   the environment's own side and units (MS42 MS43); each model's own series (MS4 MS5 MS16); the FIRST of several differences (MS7); the phased copy held against the reference and not the fast model (MS12); every phase sample
+//   and not the first, the median and not the p90 (MS31 MS35); a phase total of 0 (MS34); a stamp merged into its neighbour on a real run (PH8: every phase of 300 units on 200 x 150 above 1 microsecond); the default clock (PH25); the
+//   page's series (FC4 FC9 FC10); an infinite ratio (FC34); M11 at the exact bound (FC45); the forecast line's detail (RP18); gateRow on a value that is not a number (GR2); the command's defaults (R16 RS1 RS2), each kind's own
+//   frames (RS14), the engine root (RS26), a page that says ok: false with a result (RS29), no agent (RS37), the cut of a long write error (MA30), and the try-out's page on a machine that has one (PS14: the page ran or the gate is red).
+// SECOND PASS, the same 492 against the gate as it stands: 480 red by name, 12 still 0 RED, all 12 DECLARED UNOBSERVABLE, each for a reason:
+//   P1 (pos at 0 returns -0: no flag reads the sign of a zero), NS4 and NS5 (a corner offset is never 0 and an empty one is -1, which the maxima ignore), FM65 (the first frame writes xprev), FM9 (the high-pass sum of float32 values is
+//   exact in double in either order), PH3 (a scale of 1 maps a value to itself), PH28 (the half-detector arrays are never written on the last column and row, so they are zero for ever), MS19 (an else branch that touches nothing),
+//   MS41 (a guard for a flight with no steps, which readEnv refuses), FC49 (Number.isFinite of null is false already), MA4 (the option's name is cut at the = and equals the literal), MA39 (an import nobody reads).
+// Not mutated: this gate's own helpers (battery, frames, bytesEqual, the scripted models): they are held only through the 480 reds above.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
