@@ -1,0 +1,13 @@
+{
+ "id": "gate-flybridgestep-d7e468f3-tq8aok",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 282.789,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-18T08:51:34.070Z",
+ "note": ""
+}
