@@ -1,0 +1,213 @@
+
+1. THE REGISTRATION, THE CONSTANTS AND THE BOUNDS, against the register's own table   (the section before took 0.2 s)
+  PASS  REGISTRATION names section 48 of the register, committed at 14b3ee690, with the 12 forecasts M1 to M12; frozen; the command re-exports the same
+  PASS  the register has section 48 and a table row for every one of the 12 forecasts
+  PASS  the bounds in the code are the register's: 1.2 x, 2.0 x, 3.0 x; 1.0 ms; 30 percent; 1.5 x of the median
+  PASS  the shares and the footprint (5 percent, 10 percent, 90 percent) and the rig's (1.0 ms, 1.5 x, 120 s) are the register's
+  PASS  the configuration is the registered one: 7 repetitions after 1 warm-up, 3 phase repetitions, LOOM RECEDE PASS, mosaic then smooth, 200 x 150; all frozen, and the six phases in the register's order
+  PASS  the module imports nothing of node's, so a page can load it (no `node:` import, no `process`, no `fs`)
+  PASS  the module's header says the reference is not touched, the answer is bit for bit, and nothing is asserted on time
+
+2. THE FAST MODEL AGAINST THE REFERENCE, BIT FOR BIT   (the section before took 0.0 s)
+  PASS  Float32Array frames: the fast model and the phased copy equal the reference on every step (nAct and every unit's flag), the fast model's two summed-area tables equal the reference's half-detector maps' tables BYTE for byte, and the comparison is LIVE (some steps with SOME units active, some with all or none)   40 steps, 10 with some units active, 0 differ, 0 of 39 tables differ
+  PASS  Float64Array frames: the fast model and the phased copy equal the reference on every step (nAct and every unit's flag), the fast model's two summed-area tables equal the reference's half-detector maps' tables BYTE for byte, and the comparison is LIVE (some steps with SOME units active, some with all or none)   40 steps, 20 with some units active, 0 differ, 0 of 39 tables differ
+  PASS  plain array frames: the fast model and the phased copy equal the reference on every step (nAct and every unit's flag), the fast model's two summed-area tables equal the reference's half-detector maps' tables BYTE for byte, and the comparison is LIVE (some steps with SOME units active, some with all or none)   40 steps, 13 with some units active, 0 differ, 0 of 39 tables differ
+  PASS  the polarities (both, off, on) and the ON gain (0, 0.5, 2) equal the reference   216 steps, 153 live, 0 differ, 0 of 210 tables differ
+  PASS  the integration (multiplicative, additive) and L0 and L1 (positive, zero, negative) equal the reference   324 steps, 206 live, 0 differ, 0 of 315 tables differ
+  PASS  the cutoffs, the time constants, the step and the luminance scale equal the reference   288 steps, 239 live, 0 differ, 0 of 280 tables differ
+  PASS  the receptive field's side (12, 24, 33, 40, 100: boxes clipped by the frame, empty boxes) equals the reference   180 steps, 121 live, 0 differ, 0 of 175 tables differ
+  PASS  units on the frame's corners, outside it, and at fractional places (boxes clipped, rounded, empty) equal the reference   39 live, 0 differ, 0 tables differ
+  PASS  units = null (a unit at every pixel) equals the reference   29 live, 0 differ, 0 tables differ
+  PASS  one unit equals the reference   9 live, 0 tables differ
+  PASS  the registered frame size, 200 x 150, with the default parameters but a low threshold, equals the reference   6 live, 0 tables differ
+  PASS  ...and with the default parameters (L0 = L1 = 2) it equals the reference
+  PASS  reset() mid-sequence: the three models restart together and equal the reference
+  PASS  two fast models stepped alternately share nothing: each equals its own reference
+  PASS  the first frame gives nAct 0 and every flag 0 (the reference's), and the second uses the first as the previous frame
+  PASS  `active` is the model's own buffer, reused by the next step (documented); `L` and `maps` are null; the units and the params are returned
+  PASS  the flags read right after the step are the reference's (the buffer holds the step's own result)
+  PASS  an EMPTY list of units is a model with no units (as the reference's), not one unit at every pixel: nAct 0, no flags, the three models equal
+  PASS  reset() right after a step with units active: the next (first) frame has nAct 0 and EVERY flag cleared, in the fast model and the phased copy, as the reference's (the reused buffer is cleared)   3 units were active before the reset
+
+3. THE REFUSALS, by name   (the section before took 1.3 s)
+  PASS  keepMaps is refused by name, by both models
+  PASS  downGain (any number) is refused by name, by both models
+  PASS  surroundKappa (any number) is refused by name, by both models
+  PASS  a frame under 4 x 4 is refused, and the check is `at least 4` (4 x 4 is taken)
+  PASS  a negative ON gain, a polarity and an integration that are not named are refused by name; 0 is taken
+  PASS  the phased copy wants a clock
+  PASS  a frame of the wrong size, no frame, no data, the wrong data type and the wrong length are refused by name
+  PASS  the phased copy refuses the same frames, by name
+  PASS  a frame whose height (or width) is wrong but whose data has the model's length is refused by name: the sizes are checked apart from the length, by both models
+
+4. THE UNITS' BOX CORNERS, against the reference's boxSum   (the section before took 0.0 s)
+  PASS  side 10: every arm's corners sum to the reference's boxSum bit for bit (empty boxes give 0), over 67 units   135 empty boxes, 0 differ
+  PASS  side 24: every arm's corners sum to the reference's boxSum bit for bit (empty boxes give 0), over 67 units   108 empty boxes, 0 differ
+  PASS  side 33: every arm's corners sum to the reference's boxSum bit for bit (empty boxes give 0), over 67 units   105 empty boxes, 0 differ
+  PASS  side 100: every arm's corners sum to the reference's boxSum bit for bit (empty boxes give 0), over 67 units   143 empty boxes, 0 differ
+  PASS  boxAt is the reference's four-term sum IN THE REFERENCE'S ORDER, bit for bit, on 20000 sets of four values of widely different size (a reordering of the terms changes bits here), reads at the offset it is given, and gives 0 for an empty box (a first corner of -1; a first corner of 0 is a corner)
+  PASS  a unit wholly above, below or to the right of the frame has all its corners -1 as well (an arm empty in y alone is empty: strictly the reference's boxSum)
+  PASS  a unit wholly outside the frame has all sixteen corners -1 (every arm empty); a unit inside has its first arm's four offsets in a table of 9 columns: far corner (by 4, bx 6) 42, then 24, 40, 22
+  PASS  a unit's corners are 16 integers: four arms of four, in the order r, l, d, u, and the offsets index a table of w + 1 columns
+
+5. THE NEEDED SHARE   (the section before took 0.0 s)
+  PASS  one unit at the centre of 200 x 150 with side 100 needs 151 x 126 pixels: the top-left rectangle up to its far corner, plus one pixel for the half-detectors
+  PASS  units that reach the frame's far edges need all of it (share 1)
+  PASS  a unit near the top-left corner with a small side needs a small rectangle; units in the bottom-right need more than those in the top-left
+  PASS  the default side is the model's (100): the same share with and without it
+  PASS  a unit wholly outside the frame needs one pixel (its arms are empty, the half-detector's neighbour is one more); no units reaching anywhere needs the rectangle 1 x 1
+  PASS  the sizes are refused by name
+
+6. THE PHASED COPY, ON A SCRIPTED CLOCK   (the section before took 0.0 s)
+  PASS  six phases, in the register's order, each one entry per step except the first frame's (it does none of them)
+  PASS  each phase is the clock's interval between its two stamps: scale 1, filters 4, halves 6, lowpass 1, integrals 2, units 1 (a clock that moves by different amounts between the stamps tells them apart)
+  PASS  the first frame's step takes ONE stamp (the others are not read), and a step after it takes seven
+  PASS  with the real clock the phases are numbers that are not negative; the model's own `phases` is the one it returns
+  PASS  with NO clock given the phased copy reads performance.now, and on a real 200 x 150 run with 300 units EVERY phase takes time (each median over 6 steps above 1 microsecond: a stamp taken twice in a row, or a phase merged into its neighbour, gives zero or a few nanoseconds)   scale ok filters ok halves ok lowpass ok integrals ok units ok
+  PASS  reset() starts a new sequence: the next step is a first frame again (no phase added)
+
+7. sameStep   (the section before took 0.1 s)
+  PASS  equal steps agree; a different count, a different flag, a different length, nothing and a step without flags do not
+  PASS  a shorter list of flags and a longer one, with every flag shared equal, are different steps (both ways)
+  PASS  the flag that differs is the LAST one, and the first one, each found
+
+8. measureStep, ON SCRIPTED MODELS AND A VIRTUAL CLOCK   (the section before took 0.0 s)
+  PASS  equal models: 9 steps compared, none differ, the phased copy equal, no first difference
+  PASS  the clocks: the reference's per-step ms are 3 on every step of every repetition (2 x 9), the fast model's 1; the ratio is 3; warm-up passes are not timed
+  PASS  the equality pass makes one reference, one fast and one phased model a flight; then warm-up (ref, ref, fast, fast), repetition 0 (ref, ref, fast, fast), repetition 1 REVERSED (fast, fast, ref, ref)
+  PASS  then the phased copy: phaseReps (2) x flights (2) models, and nothing after
+  PASS  the phases: medians 1, 4, 6, 1, 2, 1 ms, shares of the total 15 ms: 1/15, 4/15, 6/15, 1/15, 2/15, 1/15, and the phases sum to 15 ms a step
+  PASS  the series are the models' own N_act, flight by flight: 0 1 2 3 4 on a, 0 1 2 3 on b, reference and fast
+  PASS  the needed share is the units' on this frame size
+  PASS  a fast model that differs on the second flight's fourth step is counted once and NAMED: flight b, step 3, nAct, the reference's value and the fast model's
+  PASS  ...a difference on the very first step is found, and the FIRST difference is kept when there are several
+  PASS  the series are each model's OWN N_act: a fast model that differs on the second flight's fourth step has 4 where the reference has 3, and nothing else differs
+  PASS  with two differences (flight a step 2, flight b step 3) both are counted and the FIRST is the one kept
+  PASS  the phases use EVERY sample (steps whose phases differ: x1, x2, x3, x10): the median is the sample median, not the first sample and not the p90, and the share is the phase's sum over the grand total   14 samples a phase
+  PASS  phases that take no time have share 0 and median 0 (not NaN from 0 / 0), and the total is 0
+  PASS  the models are made with { w, h, units, params } exactly as the environment holds them (22 makes: reference, fast model and phased copy alike); the phased copies of the timing pass (4) get the environment's clock, no other model gets one; the needed share is read with the environment's own side (8), not the default 100 and not every pixel   needs 25 x 20
+  PASS  a fast model whose FLAGS differ with the same count is a difference, named `active`
+  PASS  a phased copy that differs is counted apart (phasedBad), and the fast model's equality stays clean
+  PASS  the phased copy is held against the REFERENCE, not against the fast model: a fast model that differs at flight a step 2 and a phased copy that differs at step 2 of both flights give 1 fast difference and 2 phased differences (the phased copy agrees with the fast model on the first and not on the second)
+  PASS  the defaults are the registered ones (7 repetitions, 1 warm-up, 3 phase repetitions) and the clock is performance.now: a real run of scripted models finishes with 7 x 9 timed steps
+  PASS  warmReps 0 is taken, reps 1 times each model once and the ratio is read
+  PASS  a fast model whose median is 0 gives no ratio (null), not Infinity
+  PASS  every part of the environment is checked by name: none, frames (missing, empty, a flight of one frame), units, reps, warmReps, phaseReps, the clock, each factory
+  PASS  a flight that is a string or a typed array (a length, but not an array of frames) and units that are a string (a length, but not a list) are refused by name
+  PASS  the defaults are used one by one: 7 timed repetitions + 1 warm-up + the equality pass = 9 reference and 9 fast models a flight (18 each over 2 flights), and 3 phase repetitions + the equality pass = 4 phased copies a flight (8)   18 18 8
+  PASS  the real models run through measureStep (with the real clock): a tiny flight, equal, and the phases are numbers
+
+9. THE FORECASTS, every row at its edges   (the section before took 0.0 s)
+  PASS  twelve rows, M1 to M12 in order, each with a text and a detail; the model record (a ratio of 2.5) holds M1 to M7 and M9 to M11, misses M8 (3.0 x), and M12 is NOT READ off the rig
+  PASS  M1: bit-equal in node holds only with 0 differences and 0 in the phased copy and at least one step; a difference or a phased difference or no steps misses, and the first difference is printed
+  PASS  M2: the page's equality AND its series equal to node's; either one failing misses; no page is NOT READ
+  PASS  M3: holds when `halves` has the largest share (a tie holds); another phase larger misses (each of the other five), and the detail names the largest and every share
+  PASS  M4: the units under 5 percent AND the scale under 10 percent; each at its edge (5 percent and 10 percent exactly miss; a hair under hold)
+  PASS  M5: the share needed is at least 90 percent: exactly 90 holds, a hair under misses; the detail names the rectangle
+  PASS  M6, M7 and M8: ratios of 1.2, 2.0 and 3.0 hold their rows at exactly the bound and miss a hair under; no ratio misses all three
+  PASS  M9: the fast median <= 1.0 ms in node (exactly 1.0 holds, a hair over misses)
+  PASS  M10: the page's ratio within 30 percent of node's: 30 percent either way holds, a hair beyond misses; no page, or no ratio on either side is NOT READ
+  PASS  M11: p90 <= 1.5 x the median in node: exactly 1.5 holds, a hair over misses; the detail names the ratio and the max
+  PASS  M12: read on win32 with a page only: the fast median <= 1.0 ms AND the ratio >= 1.5 in the page, each at its edge; off win32 and without a page it is NOT READ, and says why
+  PASS  forecastRows wants the node's measurement, by name
+  PASS  M2 with the page's series: the same arrays hold; a series one step longer misses; series that are not arrays (strings) miss even when equal; no series on the page misses without an exception
+  PASS  an infinite ratio is no ratio: M6, M7 and M8 miss it
+  PASS  M11 exactly at the bound: a p90 of 1.5 on a median of 1.0 holds, a hair over misses
+  PASS  the gate's clock is graded on a number only: null, undefined, a string and an infinity miss, whatever they would compare as
+  PASS  the gate's clock (M12's other half): 120 s holds, a hair over misses, a number that is not one misses; its text names the bound
+
+10. THE REPORT   (the section before took 0.0 s)
+  PASS  the report is `  ----  ` lines: the machine, the footprint, both measurements (node and page) with their equality, the reference and the fast model, the phases, then the twelve forecasts
+  PASS  a measurement's lines name the flights, the steps, the repetitions and the frame size; the equality line says equal or DIFFERS with the first difference; the reference's and the fast model's medians, p90 and max, and the ratio; every phase with its share and its median
+  PASS  a difference is printed as DIFFERS with the count, the flight, the step and what; a phased difference too; no page says so in the first line and prints no page lines
+  PASS  a held row reads HELD, a missed row MISSED, an unread row NOT READ
+  PASS  each forecast line carries its text and its detail: M1's `equal on all 942 steps`, M5's rectangle, M6's reference and fast medians
+  PASS  the report with no ratio says `none`, and the machine line says ? for what it was not told
+
+11. THE COMMAND: its options, its page script, its run on a scripted page runner   (the section before took 0.0 s)
+  PASS  readOptions: the defaults are the registered ones (157 frames, 7 repetitions, the page on, no JSON, no file)
+  PASS  readOptions with no values at all (undefined, nothing) is the defaults
+  PASS  readOptions: --frames, --reps and --out are taken; --no-page and --json are flags
+  PASS  readOptions: --frames is a whole number from 2 to 157 and --reps from 1 to 99, refused by name at each edge
+  PASS  the spec: three valued options (number, number, path) and two flags; frozen; the frame count is the registered 157; the page's allowance is 15 minutes
+  PASS  the page script is a source of an async function that loads the engine's own modules, builds both variants' maps and the bridge from the cell values handed in, measures, and returns the result with the agent
+  PASS  the page script builds the same flight names node does (variant-kind): the page's series are node's keys
+  PASS  stepArgs: the values, the units as x and y only, the repetitions, and the registered warm-up and phase repetitions
+  PASS  rowsOf: `frames` rows of the stimulus (157 by default), and the rows are stage 3's
+  PASS  runStep: the key path is read for each of the three flights with `frames` rows; the six series of frames are built (mosaic and smooth of each) and handed to the measurement with the units as x and y, and the repetitions
+  PASS  ...the frames are the bridge's: the mosaic and the smooth variants differ here because the scripted maps differ, and each flight's frames come from its own values
+  PASS  ...and each KIND's frames come from that kind's own cell values: loom, recede and pass differ from one another within a variant
+  PASS  runStep with no options is the registered run: 157 frames a flight, 7 repetitions, not shortened, the page wanted, and the measurement and the page get those repetitions
+  PASS  the page is asked in the engine's own folder (the command's), or in the one it is given
+  PASS  the record: skipped false, failed false, platform and node version from the kit, the frames and repetitions, shortened (4 < 157), node's measurement, the page's and its agent; one page request with the registered script and allowance
+  PASS  without the page: no page request, the page's fields null, pageWanted false; and 157 frames is not shortened
+  PASS  a page the harness skipped: the node half is kept, the page is null, and the note says why
+  PASS  a page that failed, returned nothing, or died with errors: the note says so (the reason, else the page's errors, else `it returned nothing`)
+  PASS  a page that says it did not run is not read, whatever result it carries: no page, the errors are the note
+  PASS  a page without an agent string gives the empty string, not `undefined`
+  PASS  a skipped page without a reason says so
+  PASS  a long reason is cut to 400 characters
+  PASS  the page's agent is cut to 200 characters and its errors are kept in the record
+  PASS  main: a good run exits 0 and prints the report, the forecast lines and ONE STEP_JSON line; the shortened try-out says so first
+  PASS  main: the run is the options': 4 frames, 2 repetitions; the page was asked once
+  PASS  the JSON line is the record: node, page, agent, platform, node version, frames, repetitions
+  PASS  --no-page: exit 0, no page asked, the report says there is no page measurement
+  PASS  a page that was wanted and skipped: the node half is still printed, the note is printed, the JSON line is printed, the exit is 3 and stderr names the command
+  PASS  --json: no report lines and no shortened line, only the STEP_JSON line; exit 0
+  PASS  --out writes the record (indented, a final newline) to the path given; exit 0
+  PASS  an --out that cannot be written: the report is printed, stderr names the path and the reason, the exit is 1
+  PASS  ...and the reason is cut to 200 characters
+  PASS  --eyemap is refused by name before anything runs; exit 2; nothing printed to stdout
+  PASS  --eyemap=<file> is refused too, naming the option without its value
+  PASS  an unknown option is refused through the shared parser; exit 2
+  PASS  a number out of range is refused with its range; exit 2
+  PASS  a number that is not one is refused by the parser; exit 2
+  PASS  the command's header says nothing is asserted on time, that the node half is printed when the page is lost, that --eyemap is refused, and that --frames is a try-out
+  PASS  every message of the command is tagged [flyModelStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)
+
+13. A SMALL REAL RUN of the command (12 frames, 1 repetition): the equality is graded; NO TIMING IS PRINTED here (the registered read is the command's own run)   (the section before took 0.0 s)
+  PASS  the command ran: exit 0 (or 3 where this machine has no browser page), a record was written, stderr says nothing else   exit 0
+  PASS  this machine runs a page (a trivial script came back with 42): so the try-out's page ran too, exit 0, with its measurement and agent in the record
+  PASS  the record is a try-out: shortened, 12 frames, 1 repetition, the platform and node version of this process
+  PASS  NODE: six flights of 12 frames = 72 steps; the fast model equals the reference on every one, and so does the phased copy   72 steps, 0 differ
+  PASS  NODE: the six phases are numbers, their shares sum to 1, and the footprint is a share between 0 and 1
+  PASS  NODE: the reference's and the fast model's per-step clocks are numbers over 72 steps (their values are not printed here)
+  PASS  PAGE (Chromium's V8): the same, in the browser: the fast model equals the reference on all 72 steps, and the page's N_act series equal node's for both models   72 steps, 0 differ; Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+  PASS  PAGE: no page error; the page's clocks are numbers (their values are not printed here)
+  ----  the try-out's own cost: 14.6 s
+
+13b. THE REGISTERED MEASUREMENT (6 flights of 157 frames, 7 repetitions), printed once the committed local reading exists   (the section before took 14.6 s)
+  PASS  the registered run: 6 flights of 157 frames, 7 repetitions, not shortened, 942 steps equal-checked in node   171.4 s of this gate's clock; win32
+  ----  the registered measurement, 171.4 s of this gate's clock, and the forecasts of section 48 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  node v24.15.0 on win32; page: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36
+  ----  the units' boxes need 100.0% of the frame's pixels (200 x 150 of 200 x 150)
+  ----  NODE: 6 flights, 942 steps each, 7 repetitions alternating the reference and the fast model; frames 200 x 150
+  ----  NODE equality: the fast model equals the reference on 942 steps; the phased copy equals the reference
+  ----  NODE REFERENCE, ms: step median 1.674 (min 0.399, p90 3.190, max 13.438) over 6594 steps
+  ----  NODE FAST, ms: step median 0.698 (min 0.081, p90 0.944, max 3.268) over 6594 steps; ratio 2.40 x
+  ----  NODE the reference's phases (share of the phased copy's time, median ms a step): scale 26.1% (0.430), filters 18.4% (0.311), halves 33.4% (0.572), lowpass 7.1% (0.118), integrals 13.9% (0.204), units 1.2% (0.020); the phases sum to 2.137 ms a step
+  ----  PAGE: 6 flights, 942 steps each, 7 repetitions alternating the reference and the fast model; frames 200 x 150
+  ----  PAGE equality: the fast model equals the reference on 942 steps; the phased copy equals the reference
+  ----  PAGE REFERENCE, ms: step median 2.000 (min 0.400, p90 3.800, max 11.700) over 6594 steps
+  ----  PAGE FAST, ms: step median 0.700 (min 0.000, p90 1.200, max 4.900) over 6594 steps; ratio 2.86 x
+  ----  PAGE the reference's phases (share of the phased copy's time, median ms a step): scale 26.8% (0.500), filters 14.8% (0.300), halves 32.6% (0.700), lowpass 6.6% (0.200), integrals 18.1% (0.400), units 1.1% (0.000); the phases sum to 2.616 ms a step
+  ----  FORECAST M1: HELD -- the fast model's nAct and active flags equal the reference's, bit for bit, on every step, in node   equal on all 942 steps
+  ----  FORECAST M2: HELD -- the same in the page, and the page's N_act series equal node's, for both models   page: equal on all 942 steps; series equal to node's
+  ----  FORECAST M3: HELD -- the largest of the reference's six phases is the half-detector pass (halves)   largest halves 33.4%; halves 33.4%, scale 26.1%, filters 18.4%, integrals 13.9%, lowpass 7.1%, units 1.2%
+  ----  FORECAST M4: MISSED -- the units' boxes are under 5.0% of the step and the scaling under 10.0%   units 1.2%, scale 26.1%
+  ----  FORECAST M5: HELD -- the units' boxes need at least 90.0% of the frame's pixels   100.0% (200 x 150 of 200 x 150)
+  ----  FORECAST M6: HELD -- the fast model's median is at least 1.2 x faster than the reference's, in node   2.40 x (reference median 1.674 ms, fast 0.698 ms)
+  ----  FORECAST M7: HELD -- ... at least 2 x faster   2.40 x (reference median 1.674 ms, fast 0.698 ms)
+  ----  FORECAST M8: MISSED -- ... at least 3 x faster   2.40 x (reference median 1.674 ms, fast 0.698 ms)
+  ----  FORECAST M9: HELD -- the fast model's median is <= 1 ms in node   0.698 ms (the reference's 1.674)
+  ----  FORECAST M10: HELD -- in the page, the ratio of the medians is within 30.0% of node's   page 2.86 x against node's 2.40 x (page: reference 2.000 ms, fast 0.700 ms)
+  ----  FORECAST M11: HELD -- the fast model's p90 is <= 1.5 x its own median in node   p90 0.944 against median 0.698 ms (1.35 x), max 3.268
+  ----  FORECAST M12: HELD -- ON THE RIG, in the page: the fast model's median is <= 1 ms and at least 1.5 x faster than the reference's (the gate's clock is graded apart)   fast 0.700 ms, reference 2.000 ms, 2.86 x
+  PASS  the registered forecasts were graded and printed (a verdict is not asserted)
+STEP_JSON {"skipped":false,"failed":false,"platform":"win32","nodeVersion":"v24.15.0","frames":157,"reps":7,"shortened":false,"node":{"flights":6,"steps":942,"reps":7,"equal":{"steps":942,"bad":0,"phasedBad":0,"first":null},"ref":{"n":6594,"median":1.6744499999913387,"p90":3.190099999992526,"max":13.437899999989895,"min":0.3991000000096392},"fast":{"n":6594,"median":0.6983000000036554,"p90":0.9444999999832362,"max":3.2678000000014435,"min":0.08059999998658895},"ratio":2.3978948875591772,"phases":{"scale":{"median":0.43005000000994187,"share":0.2609693990842793},"filters":{"median":0.311199999996461,"share":0.18401146831312792},"halves":{"median":0.5722999999998137,"share":0.3338262497223736},"lowpass":{"median":0.11799999998765998,"share":0.07077735649715351},"integrals":{"median":0.2039000000077067,"share":0.13877452191406112},"units":{"median":0.0204000000085216,"share":0.011641004469004538}},"phaseTotalMs":2.137066417379179,"needed":{"share":1,"needW":200,"needH":150}},"page":{"flights":6,"steps":942,"reps":7,"equal":{"steps":942,"bad":0,"phasedBad":0,"first":null},"ref":{"n":6594,"median":2,"p90":3.800000011920929,"max":11.699999988079071,"min":0.3999999761581421},"fast":{"n":6594,"median":0.699999988079071,"p90":1.199999988079071,"max":4.899999976158142,"min":0},"ratio":2.857142905799711,"phases":{"scale":{"median":0.5,"share":0.2680214516629764},"filters":{"median":0.30000001192092896,"share":0.14835030196485968},"halves":{"median":0.699999988079071,"share":0.32634616425160107},"lowpass":{"median":0.19999998807907104,"share":0.06553873830216041},"integrals":{"median":0.40000003576278687,"share":0.18119453363057328},"units":{"median":0,"share":0.010548810187829164}},"phaseTotalMs":2.6163817664072386,"needed":{"share":1,"needW":200,"needH":150}},"agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36","pageWanted":true,"pageNote":null,"pageErrors":[]}
+
+14. THE GATE'S OWN COST   (the section before took 171.4 s)
+  ----  forecast M12 (the clock half): MISSED -- the gate runs in 120 s or less here   187.6 s (of which the registered measurement of 13b: 171.4 s; graded on the whole clock, as registered) (the section 14 line is the last the gate prints before its verdict)
+  PASS  M12's clock row is printed above and the gate's clock is a number (a verdict is not asserted)
+
+155/155 checks pass

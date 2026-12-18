@@ -1,0 +1,13 @@
+{
+ "id": "gate-flymodelstep-f1d91d0d-tq80hf",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 229.655,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-18T03:09:25.479Z",
+ "note": ""
+}
