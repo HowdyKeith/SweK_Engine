@@ -7572,3 +7572,40 @@ over both sides and 30 trials, REPRODUCED (the port gave 77.8 Hz there: 95.3 rig
 
 **Predictions:** 6 of 6 hit. EXACT (90%): hit. Sugar spikes within 5% (70%): hit. Sugar MN9 within 10% (75%): hit. Alone within 5%
 (55%): hit. H142 REPRODUCED (90%): hit. One arm runs away on 1-4 of 10 (50%): hit (2).
+
+## Round H166, REGISTERED 2026-12-18 -- the port gets Shiu's refractory rule, and five fly rounds are re-graded on it (backlog fly-port-brian2-mode)
+
+**Why.** H165 found our port keeps synaptic and Poisson input that Shiu's Brian2 code drops while a neuron is refractory, and that
+with Brian2's rule the port's arithmetic matches Brian2 (to the spike on a test net, within 3% on the connectome). Every fly round
+from H142 to H163 used the port's rule.
+
+**Part A -- the port.** brain/lifShiuWgsl.mjs gains `rules: "brian2"` on stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu.
+The default stays the port's rule, so every recorded round reproduces. The Brian2 rule uses the port's own refractory counter r:
+  read and clear the arrival; if r > 0 then r -= 1 else integrate; spike if r == 0 and v > v_th, setting r = max(t_rfc steps, 1);
+  only if r == 0 afterwards add the Poisson kick to v and the arrival to g; on a spike reset v and g and send.
+(r = 1 on a spike with no refractory period reproduces Brian2 freezing a driven neuron for the step after it fires.)
+Checks of Part A (any failing makes the round NOT WEIGHED):
+  A1. stepCpu under the Brian2 rule equals H165's stepBrian2 (float32) spike for spike on H165's test net (5,000 steps).
+  A2. stepCpuActive under the Brian2 rule equals stepCpu under it, spike for spike, on the test net and on 1,000 steps of the real
+      connectome with sugar + the 12 right LB3b at 150 Hz (the runaway input), seed 0.
+  A3. The WGSL kernel under the Brian2 rule equals stepCpu under it on the test net (this sandbox's WebGPU device).
+  A4. The default rule is unchanged: stepCpu still gives 19,378 spikes on the test net and stepCpuActive equals it.
+
+**Part B -- the re-grade** (real connectome, pinned files; each round's own readOn with step = stepCpuActive under the Brian2 rule,
+its own seeds, rates and verdict rule). The rounds' validity checks that compare against the port's recorded trials (H142's trials,
+H162's base) cannot hold under a different rule and are not applied; H166's checks stand in: every voltage finite, and the inputs
+each round requires found (20 sugar GRNs, both MN9, the pairs and the 12 right LB3b).
+  * H151 (silencing screen of 7 neurons, sugar 100 Hz, 30 seeds): its verdict HOLDS / DOES NOT HOLD (the strongest cutter >= 50%).
+  * H154 (the CB0553 pair together): CARRIES MOST / not, with its reference (control and single cuts) taken from H166's own H151 run.
+  * H155 (the residual's direct inputs, pair silenced): DIRECT INPUTS / NOT DIRECT.
+  * H157 (why the two MN9 differ): IN THE DRIVE / NOT IN THE DRIVE.
+  * H163 (runaway onset): its clauses ONSET k / RUNAWAY ALONE / AT 75 / H158 RUNAWAY, with k = 1 and k = 12 run here (sugar + the
+    first LB3b in H162's order; sugar + all 12) since H163 took them from H162. H162's single-addition ORDER is kept as recorded
+    (it was measured under the port's rule; disclosed). H163's STEPPERS clause compares the port-rule steppers and is not graded here
+    (A2 is its Brian2-rule counterpart).
+Each round is reported SAME (its verdict's label unchanged) or CHANGED (with the new verdict). No round is re-weighed as a pass or a
+fail beyond its own rule.
+
+**Predictions.** Part A passes (A1-A4) 85%. H151 DOES NOT HOLD again 60% (the 48% cut sat near the 50% bar). H154 CARRIES MOST 75%.
+H155 DIRECT INPUTS 70%. H157 IN THE DRIVE 85%. H163 ONSET k = 1 again 40% (Brian2 itself tipped on one LB3b on 2 of 10 seeds);
+RUNAWAY ALONE 95%; RUNAWAY AT 75 50%; H158 RUNAWAY 85%.
