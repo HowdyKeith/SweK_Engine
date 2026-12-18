@@ -137,7 +137,7 @@ sec("3. THE REFUSALS, by name");
 sec("4. THE UNITS' BOX CORNERS, against the reference's boxSum");
 {
     const w = 40, h = 30, W = w + 1, m = Float64Array.from({ length: w * h }, () => rnd() * 3 - 1), I = M.integral(m, w, h);
-    const sums = (ux, uy, side) => { const cr = FM.boxCorners(w, h, ux, uy, side); return ux.map((cx, k) => ["r", "l", "d", "u"].map((nm, a) => { const o = 16 * k + 4 * a; return cr[o] < 0 ? 0 : I[cr[o]] - I[cr[o + 1]] - I[cr[o + 2]] + I[cr[o + 3]]; })); };
+    const sums = (ux, uy, side) => { const cr = FM.boxCorners(w, h, ux, uy, side); return ux.map((cx, k) => ["r", "l", "d", "u"].map((nm, a) => { const o = 16 * k + 4 * a; return FM.boxAt(I, cr, o); })); };
     const xs = [], ys = []; for (let i = 0; i < 60; i++) { xs.push(rnd() * 60 - 10); ys.push(rnd() * 46 - 8); }
     xs.push(0, 40, 20, 20.5, -30, 70, 13.37); ys.push(0, 30, -50, 15.5, 15, 15, 99);
     for (const side of [10, 24, 33, 100]) {

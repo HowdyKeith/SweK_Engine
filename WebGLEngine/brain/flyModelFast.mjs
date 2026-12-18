@@ -62,6 +62,9 @@ export function boxCorners(w, h, ux, uy, rfSide) {
     return out;
 }
 
+/** One arm's box sum from its four corner offsets (boxCorners' layout) on a summed-area table: the reference's boxSum, in the same order of the four terms, or 0 for an empty box (-1). The fast model's units call this. */
+export function boxAt(I, cr, o) { return cr[o] < 0 ? 0 : I[cr[o]] - I[cr[o + 1]] - I[cr[o + 2]] + I[cr[o + 3]]; }
+
 /**
  * The share of the frame's pixels the units' boxes need: the integral images sum the whole prefix of a corner, so a pixel matters when it lies up and left of some box's far corner, and the half-detectors read one pixel on
  * (right and below). { share, needW, needH }: the top-left rectangle of needW x needH pixels (clipped to the frame) over w x h. Pure.
@@ -85,7 +88,6 @@ export function createFastModel({ w, h, units = null, params = {}, keepMaps = fa
     const Ih = new Float64Array(W * (h + 1)), Iv = new Float64Array(W * (h + 1)), active = new Uint8Array(nU), cr = boxCorners(w, h, ux, uy, P.rfSide);
     const polOn = P.polarity !== "off", polOff = P.polarity !== "on", onGain = P.onGain, cutOn = P.cutOn, cutOff = P.cutOff, scale = P.lumScale, mult = P.integration === "multiplicative", L0 = P.L0, L1 = P.L1;
     let started = false;
-    const box = (I, o) => (cr[o] < 0 ? 0 : I[cr[o]] - I[cr[o + 1]] - I[cr[o + 2]] + I[cr[o + 3]]);
     return {
         params: P, units: ux.map((x, i) => ({ x, y: uy[i] })),
         reset() { hp.fill(0); xprev.fill(0); onLp.fill(0); offLp.fill(0); started = false; },
@@ -120,7 +122,7 @@ export function createFastModel({ w, h, units = null, params = {}, keepMaps = fa
             }
             let nAct = 0;
             for (let k = 0; k < nU; k++) {
-                const o = 16 * k, Lr = box(Ih, o), Ll = -box(Ih, o + 4), Ld = box(Iv, o + 8), Lu = -box(Iv, o + 12);
+                const o = 16 * k, Lr = boxAt(Ih, cr, o), Ll = -boxAt(Ih, cr, o + 4), Ld = boxAt(Iv, cr, o + 8), Lu = -boxAt(Iv, cr, o + 12);
                 const v = mult ? pos(Lr - L0) * pos(Ll - L0) * pos(Ld - L0) * pos(Lu - L1) : pos(Lr - L0) + pos(Ll - L0) + pos(Ld - L0) + pos(Lu - L1);
                 if (v > 0) { active[k] = 1; nAct++; } else active[k] = 0;
             }
