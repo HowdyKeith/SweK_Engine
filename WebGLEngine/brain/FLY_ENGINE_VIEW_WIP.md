@@ -4467,3 +4467,67 @@ Expected holds, by the confidences: **10.1 of 15** if all are read (the table su
   * Pipelined, the fast chain's wall time a frame is 2.0 to 2.1 ms (mosaic) and 3.1 to 3.3 ms (smooth) against 3.6 to 3.9 and 4.4 to 6.6 for the references: the saving passes through in the pipelined case in both variants.
 * **ADDED AFTER THE READ (looked at after the 49.4 read above, from the committed `brain/flyChainFast.rig.json`; nothing registered moved).** The tail is in the reference runs too, so it is not the fast model's: the whole-frame maxima are 17.5 and 17.7 (fast), 16.6 and 29.3 (R1), 18.8 and 20.6 (R3) for mosaic and smooth, and a card trip of 13 to 16 ms is in each of the three smooth runs and in two of the three mosaic ones (R1's mosaic card trip never passed 3.9 ms; its slow frame was a 14.1 ms step); 47.6's 7.9 and 9.8 were a lighter day, and F9's 9.0 ms bound on the maximum was set from one run's tail. The fast run's p90 (4.20, 4.90) is BELOW the references' (5.80 and 4.90 mosaic, 8.10 and 8.10 smooth): the fast model removes the reference's slow tail of steps (R1's step p90 3.5 and 3.4, R3's 2.3 and 3.2, against 0.8 and 1.0). The reference's step maxima (14.1 to 21.1 ms) are in the references only; the fast step's are 1.8 and 1.9.
 * **Consequences for the rounds asked after this one (a decision, not a measurement).** Round 50 (the bridge, 1.3 ms of 3.8 in smooth) is worth doing: it is now the second link. **Round 52 (a faster step by WebAssembly SIMD or a worker) was registered as "only if round 49 says the step still matters", and it says it does not**: the step is 0.7 ms of 3.5 and 3.8, the smallest link, so even a step twice as fast takes about 0.35 ms off; it is not run, and it can be asked for again if the other links shrink. Round 51 (the gate's cost, 188.4 s on the rig against F15's 150 s) is housekeeping and comes next.
+
+## 50. STAGE 9: THE BRIDGE -- WHERE THE SMOOTH VARIANT'S 1.3 MS GO, AND HOW MUCH OF IT CAN BE CUT WITHOUT CHANGING A BIT OF THE FRAME (registered 2026-12-18, before any of its code exists)
+
+**The question.** 49.4 left the chain's links as: the card's trip, then (in the smooth variant) the bridge at 1.3 ms of a 3.8 ms frame (34 percent), then the step at 0.7 ms. The smooth variant's pipelined chain (3.0 ms) sits 1.1 ms above the mosaic one (1.9 ms), which is the bridge's difference (1.3 against 0.2 to 0.3 ms). The bridge is the unpack of the card's words into 757 cell values (`cellValues`) and the map from those values to the 200 x 150 frame the model reads (`eyeFrame`). Three questions, one round, all on the CPU, no card:
+* **A. Where do the smooth bridge's 1.3 ms go?** The reference bridge in phases: the unpack, the allocation of the frame, the pixel loop.
+* **B. How much can be cut while the frame stays the same BITS?** The frame is the model's input; a frame that differs in one float32 bit is a different experiment. Two changes, in one new module and the reference untouched: **tuned** (the pixel loop with its arrays in locals, four pixels' sums advanced together so that the additions' latency overlaps; each pixel's sum is still its taps in their order, from 0, in double, stored to float32 once), and **delta** (tuned, but only the pixels with at least one tap whose cell value changed since the bridge's previous call are recomputed; the rest are copied from the previous frame; above a quarter of the cells changed it recomputes the whole frame; the change is read as bits, so +0 and -0 differ and a NaN is always a change).
+* **C. How much faster, in node and in the page** (Chromium's V8, where the chain's bridge runs), here and on the rig? And what does the delta cost when nothing is sparse?
+
+**What I have seen (said before registering).**
+* The CODE of the reference bridge (read): `cellValues` copies every third word of the gather's output into a fresh `Float32Array(757)`; `eyeFrame` allocates a fresh `Float32Array(30000)` and, for the smooth map, runs `for p: a = start[p], b = start[p + 1]; s = 0; for i in a..b: s += wt[i] * values[cell[i]]; data[p] = s` with every array read through the map object (`map.start`, `map.wt`, `map.cell`); for the mosaic map `data[p] = idx[p] >= 0 ? values[idx[p]] : grey`.
+* ARITHMETIC on the generic eye (not a timing): 757 cells; 200 x 150 = 30,000 pixels; the smooth map has 434,376 taps (14.48 a pixel, at most 17, no pixel empty); the mosaic map has no pixel beyond its 6-degree reach, so no grey pixel. At 1.3 ms the smooth bridge spends about 3.0 ns, some ten cycles, a tap.
+* TIMINGS I HAVE: the bridge's median 0.1 to 0.3 ms (mosaic) and 1.2 to 1.3 ms (smooth) on the rig in 47.6 and 49.4 (in the fast run's chain too: the bridge is not touched by the fast model), 0.2 and 1.2 ms on this box under SwiftShader (49.3).
+* **I have NOT timed the bridge in node, in phases or with either change above, and I have not computed how many cells change from one frame to the next.** My estimate of the sparsity is geometry from the sizes alone (a ball's edge moves a ring of cells; a cell's value reads about +-6 degrees; a pixel reads cells up to 10 degrees away): a ring of cells changes, the pixels within 10 degrees of them are dirty, and I put that at under half the frame on average and near half late in LOOM. That is a guess, and B5 is its row.
+* This round's lessons from 49: my timing rows were mixed (F7, F8 and F9 missed at 60, 70 and 55 percent), and the gate's own clock on the rig was 188 s against my 150. I have kept the gate's measurement to a few series of 157 frames and an upper bound of 150 s only on the last row.
+
+**The design.**
+* **The frames.** The key path's cell values (stage 3's `keyValues`, panorama 512, the generic 757-cell eye), the three flights of 157 frames: 471 value vectors, each through BOTH maps (`makeFrameMap` mosaic and smooth): six series of 157 frames of 200 x 150, 942 frames, the chain's own input. A seventh series, **noise**, of 157 vectors of uniform random values in 0 to 1 from a fixed seed, so that every cell changes every frame, is used for B15 only. Built in node and, from the same values, in the page.
+* **The new module** `brain/flyBridgeFast.mjs` (pure; the clock and the pieces injected): `unpack` (the reference's, copied, held bit-equal to `cellValues` by the gate), `createPhasedBridge` (the reference bridge with a clock between its three phases, held bit-equal to `eyeFrame`; it only itemises), `createTunedBridge(map)`, `createDeltaBridge(map)` (each returns `frame(values) -> { w, h, data }`, `data` a FRESH `Float32Array` every call, so a model that keeps its last frame is safe; the reference `eyeFrame` and `cellValues` are not touched), `measureBridge`, the sparsity count, the rows and the report.
+* **The measurement.** First, in lockstep, the reference, the phased copy, tuned and delta through all 942 frames, comparing every pixel's float32 bits (the equality read, and B15's noise series for equality too). Then R = 7 repetitions after one warm-up repetition: in each, the reference, tuned and delta each run over the six series, the three passes in an order that rotates by repetition, every call timed on its own with `performance.now`, pooled over the repetitions: median, p90, max. The ratio is the reference's median over the variant's. The same function runs in node and in the page; the phases are read in node only (the page's clock is quantised to 0.1 ms and a phase is a few microseconds). The sparsity (B5) is counted on the key's vectors by bits.
+* **Where.** `tools/ship/flyBridgeStep.mjs`: node first (the key path, then the measurement), then the page through `runInEngineOrigin` (the same values handed in; no card, a software adapter is enough), then the report with the forecasts. No `--eyemap`: the generic eye only, refused by name. The rig's read is a gate run.
+
+**Forecasts, written before any code (probability that it holds).** Times are medians of the per-call clock, in milliseconds, on the machine that runs the command (this box, then the rig).
+
+| # | What | P |
+|---|---|---|
+| B1 | EQUAL IN NODE: tuned's and delta's frames, and the phased copy's, equal the reference `eyeFrame`'s bit for bit (every pixel's float32 bits), on all 942 frames and on the noise series | 92% |
+| B2 | EQUAL IN THE PAGE: the same in the page, and every page frame's checksum equals node's | 88% |
+| B3 | PHASES, smooth: the pixel loop is at least 85% of the reference bridge (the unpack and the allocation together under 10%), in node | 70% |
+| B4 | PHASES, mosaic: the unpack and the allocation are at least 15% of the reference mosaic bridge (the copy loop is not all of it), in node | 55% |
+| B5 | THE SPARSITY: on the registered flights, frame to frame, the mean share of cells changed is at most 25% and the mean share of smooth pixels with a changed tap is at most 50% | 60% |
+| B6 | the tuned smooth bridge's median is at least 1.3 x faster than the reference's, in node | 80% |
+| B7 | ... at least 2.0 x faster | 50% |
+| B8 | the delta smooth bridge's median is at least 2.0 x faster than the reference's, in node | 60% |
+| B9 | ... at least 3.0 x faster | 25% |
+| B10 | the delta smooth bridge's median is <= 0.6 ms in node on this box | 45% |
+| B11 | the delta is faster than tuned at the median, smooth, in node | 70% |
+| B12 | in the page, the ratio of the medians (reference over delta, smooth) is within 30% of node's | 70% |
+| B13 | MOSAIC: the faster of the two fast bridges is at least 1.5 x faster than the reference mosaic bridge, in node | 40% |
+| B14 | the delta's cost follows the stimulus: its smooth p90 is at least 1.5 x its own median, in node | 70% |
+| B15 | the worst case is cheap: on the noise series the delta's median is at most 1.15 x the tuned bridge's, in node | 70% |
+| B16 | ON THE RIG, in the page: the delta's smooth median is <= 0.7 ms and at least 2.0 x faster than the reference's, and the gate runs in 150 s or less | 45% |
+
+Expected holds, by the confidences: **9.9 of 16** (the table sums to 9.90; B16 read on the rig only; 9.45 of 15 on this box).
+
+**What each would say.**
+* B1 or B2 missed: a change is not the reference. The first differing frame, pixel and bits are printed; nothing is graded on speed until it is fixed, and a bridge that is faster and different is not an answer to B. B2 missed with B1 held would say the page's float32 rounding or its V8 differs from node's, which round 49's bit-equal page and node make unlikely.
+* B3 missed: the cost is not in the pixel loop; the shares say where (the allocation, the unpack, a bounds check I did not see). B4 missed: the mosaic bridge is a copy and nothing else, and its 0.2 to 0.3 ms are not worth a round.
+* B5 missed high: the ball moves a larger share of the eye than I guessed and the delta pays little (B8 and B9 then miss with B6 and B7 held); the share says by how much. B5 missed low (a share much smaller than half): the delta would be worth far more than B8 says.
+* B6 held and B7 missed: the loop was mostly bound by arithmetic and memory, not by latency; four pixels at a time buy a modest cut. B7 held: the repeated map reads were the cost.
+* B8 held and B10 missed: faster, not to half a millisecond on this box. B9 held: the work is mostly the changed ring's.
+* B11 missed: the delta's bookkeeping (757 comparisons, the changed cells' pixel lists, the copy of the previous frame) costs more than the pixels it saves; tuned is the answer.
+* B12 missed: the page's V8 and node's do not agree on what is slow; the page's number is the chain's, and I say which I trust.
+* B13 missed: the mosaic bridge has nothing to give; it stays as it is.
+* B14 missed: the delta's cost does not follow the ball (the sparsity is not what I think, or the bookkeeping is most of the cost).
+* B15 missed: the delta pays more than 15 percent on a stimulus that changes every cell; then it should not be used for a closed loop that does.
+* B16 missed: the rig's CPU spends the bridge differently from this box's, or the gate is slower than its parts; the rig is the machine that matters.
+
+**Not asked here, said plainly:**
+* The CHAIN with the fast bridge on the card (`pieces.eyeFrame` takes a `(map, values)` function; the chain's lone and pipelined medians with it need the card and one more request). The next round, once this one says how much the bridge falls.
+* The unpack on the card (the gather writing the cell values itself, 757 words rather than 2,271), a worker thread, WebAssembly, the card doing the map (a WGSL pass: the sums are float64 in the reference and WGSL has none, so it is a round of its own with its own equality question).
+* Any change to `eyeFrame`, `cellValues` or `makeFrameMap`: they are the reference and stay so.
+* The faster step (round 52 of 49.4 was not run: the step is the smallest link).
+
+**What gets built, in this order, each gated and sabotage-swept, names allowed to change and forecasts not:** (1) `brain/flyBridgeFast.mjs`: the module above, pure, with the equality at its edges in its gate (random values, zeros, -0, one cell changed, all changed, the threshold's two sides, NaN, an array of doubles, a map with an empty pixel, the first call, two bridges on one map, every refusal); (2) `tools/ship/flyBridgeStep.mjs`, the command (node, then the page); (3) one gate, `tools/ship/flyBridgeStep-selfcheck.mjs`, with the sweep of the module's and the command's lines; (4) the command run on this box, committed UNREAD, then read once; (5) a gate request for the rig, read once.
