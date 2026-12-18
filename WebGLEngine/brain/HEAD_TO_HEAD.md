@@ -7013,3 +7013,33 @@ Also reported: Shiu's MN9 rate with both sides against left only.
 - BALANCED (60%).
 - SYMMETRIC (50%).
 - Shiu's MN9 fires faster with both sides than with left only (85%).
+
+## Round H158, RESULT (run 2026-12-18 on this box's CPU, 516 s) -- SYMMETRIC; and the right side's GRNs shut MN9 down
+
+All four checks passed: the files matched their pins, the left-only arm equalled Greener's H142 trials 0-9 exactly, R held 44 right-side
+neurons (all gustatory, MxLbN), and every voltage stayed finite.
+
+| Sugar GRNs driven at 150 Hz (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Left only (Shiu's 20, = H142) | 95.3 Hz | 60.2 Hz |
+| Right only (R, 44 neurons) | 6.4 Hz | 10.8 Hz |
+| Both | 8.2 Hz | 9.6 Hz |
+
+- **MIRROR:** right-only drive makes the left MN9 the faster one (10.8 against 6.4 Hz), the mirror of left-only.
+- **BALANCED:** with both sides driven the slower MN9 is 0.85 of the faster (bar 0.8). Verdict **SYMMETRIC**.
+- **But the symmetry is near silence.** Adding the right side drops Shiu's MN9 from 95.3 to 8.2 Hz, and driving the right side alone barely
+  moves either MN9. The 44 right-side neurons do not drive MN9 the way Shiu's 20 do: on their own they give about a tenth of the response,
+  and added to the left 20 they suppress it.
+- **R is not a mirror of Shiu's 20, and that is the likely reason.** The four types match by name, but the counts do not: R holds 14 LB3d
+  and only 12 LB3c, while the left side of the table holds 52 neurons of the types (20 LB3c), of which Shiu's list uses 20. Shiu chose his
+  20 from the left set by some rule this round did not reproduce; R took every right-side neuron of the four types. If LB3d (in the
+  literature a high-salt / non-sugar class) or other members of R recruit inhibition onto the MN9 path, both the weak right-only response
+  and the both-sides collapse follow. Not tested.
+- **What this does and does not say.** It does not say Shiu's sugar -> MN9 result fails with a bilateral stimulus: it says R, as chosen by
+  type and side, is not the right side's equivalent of his 20. The fair bilateral test needs the right-side counterparts chosen by the same
+  rule that picked the 20 (or by mirrored connectivity), which is the follow-up now in the backlog (`fly-sugar-matched-right`).
+
+Gate: `tools/ship/headToHead158-selfcheck.mjs`, 7 rows on a hand graph with crossing relays; 10 sabotages, all red by name.
+
+Predictions: valid (90%) hit; R >= 15 (75%) hit, 44; MIRROR (75%) hit; BALANCED (60%) hit, 0.85; SYMMETRIC (50%) hit; Shiu's MN9 faster
+with both sides (85%) **missed**: 8.2 against 95.3 Hz. 5 of 6.

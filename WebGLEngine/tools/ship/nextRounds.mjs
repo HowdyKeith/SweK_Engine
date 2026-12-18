@@ -69,10 +69,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-sugar-both-sides",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H158 (brain/HEAD_TO_HEAD.md): SYMMETRIC (right-only mirrors left-only; both sides balance at 0.85), but adding all 44 right-side LB3b/c/d/LB4b GRNs collapses Shiu's MN9 from 95.3 to 8.2 Hz. R is not a matched mirror of Shiu's 20 (14 LB3d, 12 LB3c); follow-up fly-sugar-matched-right.",
         what: "H157 found Shiu's 20 sugar GRNs are all left-side, which is why his MN9 (right) outfires the other. Identify the right side's sugar GRNs and drive both sides: do the two MN9 then fire alike, and does Shiu's sugar -> MN9 result still hold?",
         how: "Find the right-side counterparts of the 20 by the annotations (same cell type / class, side right) and confirm by their connectivity mirroring the left ones'; register the matching rule and the bars before running. Arms: left only (H142), right only, both.",
         why: "Says whether the model's MN9 response is symmetric once the stimulus is, which H142 could not see.",
+    },
+    {
+        id: "fly-sugar-matched-right",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H158 drove every right-side neuron of the four sugar GRN types (44) and both MN9 nearly stopped; that set holds 14 LB3d and only 12 LB3c, so it is not a mirror of Shiu's 20. Choose the right-side counterparts of the 20 properly and rerun the bilateral test; also find which members of the 44 recruit the inhibition.",
+        how: "Two registered arms: (a) right-side partners of the 20 by mirrored connectivity (each left GRN's top downstream partners vs each right candidate's, mirrored via H156-style partner pairs), capped at 20; (b) silence-screen the 44 (or by type: LB3d vs LB3c) for which ones cut MN9 when added to the left 20. Bars registered before running.",
+        why: "Separates 'the model's sugar -> MN9 result does not survive a bilateral stimulus' from 'H158 picked the wrong right-side set', which H158 could not.",
     },
     {
         id: "fly-shiu-more-predictions",
