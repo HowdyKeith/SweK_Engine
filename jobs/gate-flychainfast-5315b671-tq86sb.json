@@ -11,5 +11,6 @@
  "commit": "5315b671d4ac2910eab87d697cab38da1f1e1f54",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Register 49: the chain with the fast model on the rig's card. Gate section 12 runs the registered experiment (3 chain runs) and prints F1 to F15. Read once."
+ "note": "Register 49: the chain with the fast model on the rig's card. Gate section 12 runs the registered experiment (3 chain runs) and prints F1 to F15. Read once.",
+ "sig": "c115c288bf63f8f165202d6f456515dd1f9c5d545725bd142aa176bd7a548519"
 }
