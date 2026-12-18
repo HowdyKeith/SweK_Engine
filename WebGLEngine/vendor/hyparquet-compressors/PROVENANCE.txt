@@ -1,0 +1,13 @@
+hyparquet-compressors 1.1.3 -- the Brotli decoder only
+MIT (LICENSE beside this file; copyright Hyperparam). The Brotli files carry their own headers: Copyright 2015 Devon Govett,
+MIT License; Copyright 2013 Google Inc, Apache License 2.0 (the reference Brotli decoder they port).
+https://github.com/hyparam/hyparquet-compressors
+vendored 2026-12-17 from the npm registry: hyparquet-compressors-1.1.3.tgz, sha256 8aa221143ee6a96631e8fa03c16a27a64da289f7c2892acabe0d8b77b16c00a7.
+Copied unchanged: src/brotli*.js, src/gzip.huffman.js and src/gzip.js (the Brotli dictionary is stored gzipped and the
+  decoders share a Huffman constant). Not
+copied: index.js and compressors.js, which import fzstd and hysnappy (not needed: hyparquet decodes snappy itself).
+1.1.3 was the newest release more than two weeks old on the day.
+Why: Shiu et al.'s Connectivity_783.parquet is Brotli-compressed (all 15 row groups). Node decodes Brotli with node:zlib;
+a browser has no synchronous Brotli decoder, and hyparquet needs one, so fly-brain.html hands hyparquet this one.
+VERIFIED BY DECODING: tools/ship/headToHead142-selfcheck.mjs row 2c reads a
+pyarrow-written Brotli parquet with it and checks every value.

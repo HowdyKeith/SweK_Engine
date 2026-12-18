@@ -1,0 +1,1259 @@
+{
+ "round": "H138",
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "smoke": false,
+ "steps": 150,
+ "runs": [
+  {
+   "scene": "DRAPE",
+   "path": "C",
+   "seed": 0,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 281,
+   "inScope": 30,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": [
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 73,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 74,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 75,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 75,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 75,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 78,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 79,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 79,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 79,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 80,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 81,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 81,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 81,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 82,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 83,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 84,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 86,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 86,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 87,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "scene": "DRAPE",
+   "path": "C",
+   "seed": 1,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 254,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": [
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 63,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "scene": "DRAPE",
+   "path": "C",
+   "seed": 2,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 357,
+   "inScope": 57,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": [
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 63,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 63,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 64,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 76,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 76,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 80,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 87,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "scene": "DRAPE",
+   "path": "C",
+   "seed": 3,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 497,
+   "inScope": 98,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": [
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 54,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 55,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 56,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 57,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 62,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 70,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 70,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 74,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 74,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 74,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 79,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 80,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 86,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 90,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 91,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "scene": "DRAPE",
+   "path": "C",
+   "seed": 4,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 450,
+   "inScope": 9,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": [
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 58,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 59,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 60,
+     "status": "FILTERED",
+     "kind": "vt",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 61,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 78,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 78,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    },
+    {
+     "step": 80,
+     "status": "FILTERED",
+     "kind": "ee",
+     "visible": false
+    }
+   ]
+  },
+  {
+   "scene": "DRAPE",
+   "path": "R",
+   "seed": 0,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 306,
+   "inScope": 52,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "DRAPE",
+   "path": "R",
+   "seed": 1,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 389,
+   "inScope": 83,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "DRAPE",
+   "path": "R",
+   "seed": 2,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 328,
+   "inScope": 44,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "DRAPE",
+   "path": "R",
+   "seed": 3,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 362,
+   "inScope": 35,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "DRAPE",
+   "path": "R",
+   "seed": 4,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 637,
+   "inScope": 109,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "FOLD",
+   "path": "C",
+   "seed": 0,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": []
+  },
+  {
+   "scene": "FOLD",
+   "path": "C",
+   "seed": 1,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": []
+  },
+  {
+   "scene": "FOLD",
+   "path": "C",
+   "seed": 2,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": []
+  },
+  {
+   "scene": "FOLD",
+   "path": "C",
+   "seed": 3,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": []
+  },
+  {
+   "scene": "FOLD",
+   "path": "C",
+   "seed": 4,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": []
+  },
+  {
+   "scene": "FOLD",
+   "path": "R",
+   "seed": 0,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "FOLD",
+   "path": "R",
+   "seed": 1,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "FOLD",
+   "path": "R",
+   "seed": 2,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "FOLD",
+   "path": "R",
+   "seed": 3,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  },
+  {
+   "scene": "FOLD",
+   "path": "R",
+   "seed": 4,
+   "steps": 150,
+   "finite": true,
+   "pins": true,
+   "all": 0,
+   "inScope": 0,
+   "visible": 0,
+   "visibleOverScope": 0,
+   "firstVisible": -1,
+   "onsets": null
+  }
+ ],
+ "checks": [
+  {
+   "id": 1,
+   "pass": true,
+   "what": "C on DRAPE, old count: [30, 0, 57, 98, 9] against H137's [30, 0, 57, 98, 9]"
+  },
+  {
+   "id": 2,
+   "pass": true,
+   "what": "0 filtered-route onset(s) counted visible; 0 step(s) with visible above inScope"
+  },
+  {
+   "id": 3,
+   "pass": true,
+   "what": "20 of 20 runs; short 0, non-finite 0, pin misses 0"
+  },
+  {
+   "id": 4,
+   "pass": true,
+   "what": "no visible crossing on any run"
+  }
+ ],
+ "verdict": "CLEAN",
+ "seconds": 1793.174
+}

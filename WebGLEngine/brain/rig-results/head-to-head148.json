@@ -1,0 +1,152 @@
+{
+ "round": "H148",
+ "smoke": false,
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "loaded": {
+  "adapter": "nvidia / pascal",
+  "sugar": 20,
+  "mn9": 2,
+  "pinned": true,
+  "engine": "gpu",
+  "active": null,
+  "running": false,
+  "steps": 0,
+  "spikes": 0,
+  "n": 138639,
+  "E": 15091983,
+  "kind": "flywire",
+  "status": "FlyWire graph (the pinned v783 files; 20 sugar GRNs, 2 MN9) ready on WebGPU. Press Run.",
+  "stepsPerFrame": 0,
+  "frames": 0,
+  "msPerStep": null,
+  "fps": null
+ },
+ "exact": [
+  {
+   "seed": 0,
+   "counts": [
+    60,
+    98
+   ],
+   "seen": 15487,
+   "ms": 638.8000000119209,
+   "engine": "gpu"
+  },
+  {
+   "seed": 1,
+   "counts": [
+    59,
+    98
+   ],
+   "seen": 15912,
+   "ms": 158.39999997615814,
+   "engine": "gpu"
+  },
+  {
+   "seed": 2,
+   "counts": [
+    69,
+    108
+   ],
+   "seen": 16960,
+   "ms": 138.69999998807907,
+   "engine": "gpu"
+  },
+  {
+   "seed": 3,
+   "counts": [
+    62,
+    96
+   ],
+   "seen": 16135,
+   "ms": 147.39999997615814,
+   "engine": "gpu"
+  },
+  {
+   "seed": 4,
+   "counts": [
+    61,
+    89
+   ],
+   "seen": 15346,
+   "ms": 132.10000002384186,
+   "engine": "gpu"
+  }
+ ],
+ "live": [
+  {
+   "setting": "90",
+   "steps": 32040,
+   "stepsPerSecond": 5273.344711688128,
+   "fps": 58.59271901875697,
+   "stepsPerFrame": 90,
+   "msPerStepModel": 0.0972582159654262,
+   "drift": {
+    "worst": 0,
+    "runs": 112
+   },
+   "speed": "0.097 ms/step (1.0x faster than real time)"
+  },
+  {
+   "setting": "900",
+   "steps": 32400,
+   "stepsPerSecond": 42672.41379310345,
+   "fps": 47.41379310344828,
+   "stepsPerFrame": 900,
+   "msPerStepModel": 0.020292063482223996,
+   "drift": {
+    "worst": 0,
+    "runs": 12
+   },
+   "speed": "0.020 ms/step (4.9x faster than real time)"
+  },
+  {
+   "setting": "auto",
+   "steps": 33120,
+   "stepsPerSecond": 52171.62872154116,
+   "fps": 33.274956217162874,
+   "stepsPerFrame": 1584,
+   "msPerStepModel": 0.017959248647686783,
+   "drift": {
+    "worst": 0,
+    "runs": 7
+   },
+   "speed": "0.018 ms/step (5.6x faster than real time)"
+  }
+ ],
+ "errors": [],
+ "checks": [
+  {
+   "name": "1 the page's adapter is hardware and it reports the pinned files (138,639 neurons, 15,091,983 connections)",
+   "ok": true,
+   "detail": "{\"adapter\":\"nvidia / pascal\",\"pinned\":true,\"n\":138639,\"E\":15091983}"
+  },
+  {
+   "name": "2 the exact runs' MN9 counts equal Greener's H142 trials exactly",
+   "ok": true
+  },
+  {
+   "name": "3 at every setting the running window equals a fresh re-sum and the live run passes its end",
+   "ok": true,
+   "detail": "[[\"90\",0,32040],[\"900\",0,32400],[\"auto\",0,33120]]"
+  },
+  {
+   "name": "4 no page error",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "twice": true,
+  "realTime": true,
+  "fps": true,
+  "ratio": 9.893460711169729,
+  "xRealTime": 5.217162872154116,
+  "verdict": "FASTER"
+ },
+ "seconds": 18.164
+}
