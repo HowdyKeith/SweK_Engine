@@ -6839,6 +6839,7 @@ In H154, with both CB0553 silenced, sugar at 100 Hz still drives Shiu's MN9 at 1
 On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, both CB0553 silenced in every arm, 30 one-second trials (seeds 0-29) per arm, each from rest. MN9 is Shiu's id 720575940660219265.
 1. **Base:** the pair silenced, nothing else; per-neuron rates summed over the trials.
 2. **Candidates:** neurons with at least one synapse onto Shiu's MN9, every outgoing synapse count positive (excitatory), and at least one spike in the base arm; ranked by base rate times synapse count onto Shiu's MN9 (ties: lower index); at most 20.
+   *Amended 2026-12-18 before any result:* and not one of the two CB0553, which are already silenced in every arm. Silenced neurons still spike (silencing removes only their output), so as first written the pair would have taken two of the 20 slots for arms identical to the base. The gate found this on its hand graph; the first full run was stopped during its base arm and restarted.
 3. **Arms:** each candidate silenced alone (with the pair), and all candidates silenced together (with the pair).
 
 ### 3. Checks (any failure: NOT WEIGHED)
