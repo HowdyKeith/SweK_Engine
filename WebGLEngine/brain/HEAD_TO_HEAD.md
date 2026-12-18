@@ -7407,3 +7407,40 @@ name (S1, S6, S7 and S13 needed new cases).
 
 Predictions: valid (90%) hit; ONSET k at most 4 (55%) hit, k = 1; RUNAWAY ALONE (50%) hit; RUNAWAY AT 75 (35%) hit; H158 RUNAWAY (85%)
 hit; STEPPERS AGREE (70%) hit. 6 of 6.
+
+## Round H164, REGISTERED 2026-12-18 -- does Shiu's own Brian2 model run away on the right LB3b too?
+
+### 1. Why
+H162-H163: in our port of Shiu et al.'s LIF model, one right LB3b at 150 Hz tips the whole brain into runaway firing (8.2x the sugar
+arm's spikes), and the 12 right LB3b alone reach 49x. Our two steppers agree with each other, but neither had been compared with the
+original. This round runs Shiu et al.'s own code on the same inputs. If it runs away too, the runaway is the published model's own
+behaviour; if not, our port differs from it.
+
+### 2. Run
+- **Code:** `model.py` from philshiu/drosophila_brain_model at commit 91bdd1e7 (MIT licence, Philip Shiu and Nico Spiller), run
+  unmodified through a small harness that calls its `run_trial` with its `default_params` (only `r_poi` set to the arm's rate). Not
+  vendored; fetched to the scratch area. Its `Connectivity_783.parquet` is byte-identical to our pinned file (same SHA-256), and its
+  `Completeness_783.csv` defines its neuron order.
+- **Brian2 2.11.0** (numpy 2.5.5), not the 2.5.1 its environment file pins: 2.5.1 does not build on this box's Python 3.13. Disclosed.
+- **Disclosed before running:** one Brian2 trial of Shiu's 20 at 150 Hz (seed 0) gave 12,446 whole-brain spikes, left MN9 55 and Shiu's
+  MN9 76 spikes, in 57 s.
+- **Arms**, 1 s each, Brian2 seeds 0-9 (Brian2's random streams differ from ours, so trials do not match one for one; means are compared):
+  (1) Shiu's 20 sugar GRNs at 150 Hz; (2) Shiu's 20 + right LB3b 720575940629884119 at 150 Hz; (3) the 12 right LB3b alone at 150 Hz.
+- **Ours** (already measured, 10 seeds): (1) 15,821 spikes per trial, Shiu's MN9 95.3 Hz (H162); (2) 129,886, 85.6 Hz (H162);
+  (3) 778,289, 0.0 Hz (H163).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The connectome file Brian2 reads has our pinned SHA-256; all inputs are found in its neuron order (20, 21, 12).
+2. Every arm completes 10 trials.
+
+### 4. Verdicts
+- **BRIAN2 RUNS AWAY** if Brian2's arm (3) mean whole-brain spikes exceed 5 times its arm (1) mean; otherwise **BRIAN2 DOES NOT RUN AWAY**.
+- **ONE NEURON TIPS IT** if Brian2's arm (2) exceeds 5 times its arm (1).
+- **PORT AGREES** if, for all three arms, Brian2's mean whole-brain spikes are within a factor of 1.5 of ours (ratio 0.67 to 1.5), and
+  Brian2's mean Shiu's MN9 rate in arm (1) is within 20% of ours; otherwise **PORT DIFFERS**, naming the arms.
+
+### 5. Predictions
+- Valid (90%).
+- BRIAN2 RUNS AWAY (75%).
+- ONE NEURON TIPS IT (60%).
+- PORT AGREES (55%).
