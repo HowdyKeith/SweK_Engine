@@ -111,10 +111,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-runaway-brian2",
-        blocker: "OPEN -- needs Brian2 installed here (pip) and Shiu et al.'s model code (check its licence before porting or vendoring; fetch, never commit, if unlicensed) on the pinned v783 connectome; CPU-heavy (a 1 s Brian2 run of the full graph may take many minutes).",
+        blocker: "CLOSED 2026-12-18 by H164 (brain/HEAD_TO_HEAD.md): BRIAN2 RUNS AWAY (Shiu's own code, 12 right LB3b alone: 430,640 spikes, 34x its sugar arm, all 10 seeds); one LB3b tips it on 2 of 10 seeds only; our port runs hotter (sugar 1.24x spikes, MN9 +18%; runaway 1.8x). Follow-up fly-port-gap.",
         what: "H163: one right LB3b at 150 Hz tips our port of Shiu's LIF model into whole-brain runaway firing (8x to 50x), and our two steppers agree on it. Does Shiu's own Brian2 model run away on the same input? If yes, it is the model's behaviour and every published-style prediction needs a runaway guard; if no, our port differs somewhere (parameters, delays, synapse sign convention, input model).",
         how: "Register a comparison of whole-brain spike counts per trial and Shiu's MN9 rate, ours vs Brian2, on three inputs: Shiu's 20 (H142), Shiu's 20 + 720575940629884119, the 12 right LB3b alone; same rates, 1 s, a few seeds (seeds will not match bit for bit, so compare means with a registered tolerance). Also locate the runaway population: which cell types carry most spikes in the 12-alone arm.",
         why: "Separates a property of the published model from a defect in our port, which decides how H158-H162's conclusions should be stated.",
+    },
+    {
+        id: "fly-port-gap",
+        blocker: "OPEN -- runs here: Brian2 2.11.0 and Shiu's model.py (MIT, commit 91bdd1e7) install in a scratch venv in a few minutes (see H164); our port is brain/lifShiuWgsl.mjs.",
+        what: "H164: on identical inputs and connectome our port of Shiu's model fires about 24% more than his Brian2 code at baseline (MN9 +18%) and 1.8x more in the runaway. Find the cause and decide whether to fix the port.",
+        how: "Compare one small deterministic case first (a 3-neuron chain with a fixed input spike train, no Poisson): v and g traces from Brian2 vs stepCpu. Then isolate: (a) integration (Brian2 'linear' exact update vs ours), (b) Poisson input application (PoissonInput on v, weight w_syn*f_poi, input neurons rfc 0), (c) delay and refractory handling. Register a bar (e.g. sugar-arm spikes within 5% of Brian2 over 30 seeds) before changing the port, and re-grade H142 after any change.",
+        why: "Every fly result so far is stated on our port; a known systematic gap to the published code should be closed or measured before more predictions are reported.",
     },
     {
         id: "fly-shiu-more-predictions",

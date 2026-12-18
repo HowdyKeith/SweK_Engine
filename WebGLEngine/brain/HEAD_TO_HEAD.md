@@ -7444,3 +7444,34 @@ behaviour; if not, our port differs from it.
 - BRIAN2 RUNS AWAY (75%).
 - ONE NEURON TIPS IT (60%).
 - PORT AGREES (55%).
+
+## Round H164, RESULT (run 2026-12-18 on this box's CPU, Brian2 2.11.0) -- BRIAN2 RUNS AWAY; ONE NEURON DOES NOT TIP IT; PORT DIFFERS (one, alone)
+
+Both checks passed: the connectome Brian2 read has our pinned SHA-256, all inputs were found (20, 21, 12), and every arm ran seeds 0-9.
+
+| Arm (1 s, seeds 0-9) | Brian2 spikes per trial | Ours (H162/H163) | Brian2 / ours | Brian2 Shiu's MN9 | Ours |
+|---|---|---|---|---|---|
+| Shiu's 20, 150 Hz | 12,754 | 15,821 | 0.81 | 80.4 Hz | 95.3 Hz |
+| + right LB3b 720575940629884119 | 50,702 | 129,886 | 0.39 | 75.7 Hz | 85.6 Hz |
+| 12 right LB3b alone | 430,640 | 778,289 | 0.55 | 0.0 Hz | 0.0 Hz |
+
+- **BRIAN2 RUNS AWAY.** Shiu et al.'s own code, unmodified, on the identical connectome file, runs away on the 12 right LB3b alone: 430,640
+  spikes per trial, 34 times its own sugar arm, in all ten seeds (413,848 to 451,907). So the runaway H162-H163 found is the published
+  model's behaviour, not something our port adds. Shiu's MN9 is silent in it, as in ours.
+- **ONE NEURON DOES NOT TIP IT, on the mean.** With the single right LB3b added to the sugar, Brian2 ran away on 2 of 10 seeds (274,747 and
+  128,323 spikes) and stayed near the sugar arm on the other 8 (12,612 to 13,308). Its mean is 4.0 times its sugar arm, under the 5x bar.
+  That neuron puts the published model at a tipping point that noise decides.
+- **PORT DIFFERS.** Our port runs hotter than Brian2: 24% more spikes and an 18% faster Shiu's MN9 on the sugar arm (inside the registered
+  1.5x and 20% bars), 1.8x more in the 12-alone runaway, and 2.6x more on the one-neuron arm, where it likely tips on more seeds than
+  Brian2 does (our per-trial totals were not recorded, so I cannot say on how many). The two disagree by more than the bar on two arms. The
+  cause is not found. Candidates: the integration (Brian2 solves the linear equations exactly per step; ours steps them as H142 ported),
+  how a Poisson input spike is applied and refractoriness for input neurons, and the Brian2 version (2.11.0 here, 2.5.1 pinned by Shiu).
+- **What this changes.** H142's "reproduces Shiu's sugar -> MN9 result" stands on the result (MN9 driven, left/right as in his paper), but
+  our port's absolute rates run about a fifth higher than his code's on this box. Rounds H158-H163 stand as statements about our port; the
+  runaway itself is now confirmed in the original model.
+
+Gate: `tools/ship/headToHead164-selfcheck.mjs`, 8 rows on made-up harness output and our recorded means; 13 sabotages, all red by name
+(S2 and S3 needed row 3b; most were run in the working tree on untracked files by mistake, restored, and S2/S3 re-run in a scratch worktree).
+
+Predictions: valid (90%) hit; BRIAN2 RUNS AWAY (75%) hit; ONE NEURON TIPS IT (60%) missed (2 of 10 seeds, mean 4.0x); PORT AGREES (55%)
+missed. 2 of 4.
