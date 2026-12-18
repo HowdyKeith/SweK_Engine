@@ -295,8 +295,8 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            ". ORDER and COUNT are still compared exactly; only the LENGTH of each identity is tolerated.");
     }
 
-    const moved = F.COMMIT_BELT_DRIFT_V4947.movedSince4475;   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
-    const arrived = F.COMMIT_BELT_DRIFT_V4947.arrivedSince4475;
+    const moved = F.COMMIT_BELT_DRIFT_V4950.movedSince4475;   // v4950: the newest record (v4947's with hyparquet and hyparquet-compressors);   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
+    const arrived = F.COMMIT_BELT_DRIFT_V4950.arrivedSince4475;
     const expectedFor = (n) => (moved[n] ? moved[n].now : arrived[n] ? arrived[n].now : (R.perBody[n] || []));
 
     // *** v4665 -- AND THE THIRD TIME THIS ROW HAS COMPARED A RENDERING RATHER THAN AN IDENTITY. *** v4472
@@ -398,7 +398,7 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
     // *** THE TWO FAILURE MODES ARE DIFFERENT FACTS AND WERE REPORTED AS ONE. *** "git renders hashes one
     // character longer now" needs nothing; "this body has new commits" needs a recorded reason. The old row
     // said the same sentence for both and buried one real change under fourteen that had not happened.
-    const D = F.COMMIT_BELT_DRIFT_V4947;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
+    const D = F.COMMIT_BELT_DRIFT_V4950;   // v4950: the newest record;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
     // v4776 -- THE v4621 RECORD IS KEPT, SO IT IS GRADED. COMMIT_BELT_DRIFT_V4776 is built by spreading it and
     // extending ONE body; a later edit that changed any other body in the new record, or rewrote the old one, would
     // turn "recorded beside it" into "recorded over it". recordReach counts a record no gate names as unguarded,
@@ -574,6 +574,18 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         // (BY HASH, this row), the gate printing its pass/fail line ("FAIL -- 2 check(s)").
         // ced295e0 added in place the same day, and SABOTAGED again the same way: B11 ced295e0 left out -> 2 red by name; B10 again (5261ec85 left out) -> 2 red by name
         // (BY HASH, this row each time), the gate printing its pass/fail line.
+    }
+    {   // v4950 -- the newest record by name: v4947's with TWO bodies added (hyparquet, 1d7d3b90; hyparquet-compressors, 777248d5); the fleet 35; everything else v4947's own objects
+        const O = F.COMMIT_BELT_DRIFT_V4947, N = F.COMMIT_BELT_DRIFT_V4950;
+        const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
+        ok("!! the v4950 belt record is v4947's with TWO arrived bodies added (hyparquet: 1d7d3b90, H142's loader; hyparquet-compressors: 777248d5, the live page's codecs) and the fleet 35 bodies; its moves and every other arrival v4947's own objects",
+           changed.join(",") === "hyparquet,hyparquet-compressors" && N.at === "v4950" && N.bodiesNow === 35 && O.bodiesNow === 33 && N.movedSince4475 === O.movedSince4475 &&
+           N.arrivedSince4475.hyparquet.now.join() === "1d7d3b90" && N.arrivedSince4475["hyparquet-compressors"].now.join() === "777248d5" &&
+           !O.arrivedSince4475.hyparquet && !O.arrivedSince4475["hyparquet-compressors"] && Object.isFrozen(N),
+           `arrived ${changed.join(", ")}`);
+        // SABOTAGED v4950 (full clone), each alone on a backup copy of world/orreryFleet.mjs and restored md5-identical: B12 hyparquet-compressors renamed in the record -> 3 red by name (BY HASH,
+        // this row, and THE WHOLE FLEET, the body unaccounted); B13 hyparquet's hash 1d7d3b90 -> 1d7d3b91 -> 3 red by name (BY HASH, EVERY RECORDED PREFIX NAMES ONE COMMIT, this row);
+        // B14 bodiesNow 35 -> 34 -> 2 red by name (this row, and THE WHOLE FLEET); B15 the record not frozen -> 1 red by name (this row).
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "1b60c68fe0edf8fc83c428310b562d3121270ee9",
+ "head": "b1d948f5a92862e4ec7bebbff4a6d1f71db4f5a5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -512,8 +512,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 947298,
-    "sha": "7341e24c359e6b7032ec65e57aa1952ca5462062"
+    "bytes": 947959,
+    "sha": "f474800d9a3d69f98bdf99eb9d4ace9aa49d07fb"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -524,6 +524,25 @@
     "path": "tools/ship/vendoredLicences-selfcheck.mjs",
     "bytes": 15738,
     "sha": "b468a71288fdf75386b56b70aa9ac59a825b9194"
+   }
+  ],
+  "hyparquet": [
+   {
+    "path": "brain/flywireData.mjs",
+    "bytes": 8315,
+    "sha": "481c98bf58abb41cfeed53dced247000dd26769f"
+   }
+  ],
+  "hyparquet-compressors": [
+   {
+    "path": "fly-brain.html",
+    "bytes": 21983,
+    "sha": "090a7dcc5ae0f70d3d93f42ffc91f3111790e18d"
+   },
+   {
+    "path": "tools/ship/headToHead142-selfcheck.mjs",
+    "bytes": 15490,
+    "sha": "8851da69d78310e2164b66ffa4c9e90a3f752a3a"
    }
   ],
   "jolt": [
@@ -1299,8 +1318,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3858703,
-    "sha": "415d7a1de1b5b90f7374c1fe6ad9bf865d3bed56"
+    "bytes": 3862634,
+    "sha": "691eeada7fcc9df5bca5b8cb56665da7bd9ed345"
    },
    {
     "path": "mpm3d.html",
@@ -1434,8 +1453,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 947298,
-    "sha": "7341e24c359e6b7032ec65e57aa1952ca5462062"
+    "bytes": 947959,
+    "sha": "f474800d9a3d69f98bdf99eb9d4ace9aa49d07fb"
    },
    {
     "path": "shipavatar.html",
