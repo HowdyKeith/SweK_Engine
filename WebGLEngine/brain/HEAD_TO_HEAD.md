@@ -6812,3 +6812,20 @@ Also reported: the pair's cut beside each alone (48.4% and 39.5%), the sum of th
 - The pair cuts at least 10 points more than either alone (85%).
 - The pair cuts at least the independent figure, 68.8% (60%).
 - The other MN9 is cut by 50% or more too (60%).
+
+## Round H154, RESULT (run 2026-12-18 on this box's CPU, 264 s) -- CARRIES MOST: silencing the CB0553 pair cuts MN9 by 83.6%
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and both CB0553 found; the control's 30 trials equal H151's control exactly; the control drives Shiu's MN9 at 71.3 Hz; every voltage finite. (After the run started, the gate's trial comparison gained a guard for references of a different length; for equal lengths, as here, it gives the same answer.)
+
+| Sugar 100 Hz, 30 trials | Shiu's MN9 (Hz) | Cut | Other MN9 (Hz) |
+|---|---|---|---|
+| Control | 71.3 | -- | 50.2 |
+| CB0553 right alone (H151) | 36.8 | 48.4% | |
+| CB0553 left alone (H151) | 43.2 | 39.5% | |
+| **Both silenced** | **11.7** | **83.6%** | **2.3 (-95.5%)** |
+
+- **The CB0553 pair is the main relay from sugar to MN9 in this model.** Silenced together they remove 84% of Shiu's MN9's response and 96% of the other MN9's. Each alone removes 40-48%.
+- **They act together, not independently:** the pair's cut (83.6%) is well above what two independent paths would give (68.8%) and close to the sum of the two singles (87.9%). Read as: the two converge onto MN9 and each supplies roughly its own share of the drive, so MN9 sits just above threshold with either one and well below it with neither.
+- **Not tested here:** whether CB0553 corresponds to a neuron Shiu's paper names, and what carries the remaining 16% to Shiu's MN9.
+
+Predictions (5 of 5): valid (90%), CARRIES MOST (55%), at least 10 points beyond either alone (85%; 35 points), at least the independent figure (60%), the other MN9 cut by half or more too (60%; 95.5%) -- all hit.
