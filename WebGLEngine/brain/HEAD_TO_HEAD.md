@@ -6881,3 +6881,31 @@ With both CB0553 silenced, sugar at 100 Hz drives Shiu's MN9 at 11.7 Hz. With al
 - **Not tested:** whether CB0493 has a left/right partner and whether that partner reaches the other MN9 (backlog: fly-mn9-wiring-annotations, now with a concrete question).
 
 Predictions (4 of 5): valid (90%), at least one candidate (95%), DIRECT INPUTS (60%), one candidate removes half the residual or more (45%) -- hit; the cap not used (70%) -- missed (21 qualified).
+
+## Round H156, REGISTERED 2026-12-18 -- does CB0493 have a partner on the other side, reaching the other MN9?
+
+### 1. Why
+H144 found that Shiu's MN9 (720575940660219265, annotated right) outfires the other (720575940618238523, left) partly because it has two inputs the other lacks: 720575940632252743 and 720575940627099338. H153/H155 named them CB0493 and DNge062, and showed CB0493 carries most of the sugar drive the CB0553 pair leaves. Neurons in the fly mostly come in left/right pairs. If CB0493 has a partner that reaches the other MN9 as strongly, the asymmetry is in how the two MN9 are wired up in the data, not a missing cell type; if the partner exists but barely reaches the other MN9, or does not exist, the asymmetry is in the dataset as it stands.
+
+### 2. The run
+On this box, no simulation: FlyWire v783 from the pinned files and H153's pinned annotations table. List every neuron of type CB0493 and of type DNge062; for each, count its synapses (the connectome's signed count) onto each MN9. Report each one's side, annotation status and the completeness file's Completed flag, and the same for both MN9. Nothing in the two tables was looked at for these types before registering, beyond the column vocabularies.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins.
+2. Both MN9, 720575940632252743 and 720575940627099338 are in both tables, typed CB0493 and DNge062 as H155 reported.
+3. 720575940632252743 makes 281 synapses onto Shiu's MN9, as H155 reported.
+
+### 4. Verdict
+For CB0493. "Partner": a CB0493 on the opposite side to 720575940632252743. "Other MN9": 720575940618238523.
+- **MIRRORED** if exactly one partner exists and it makes at least 141 synapses (half of 281) onto the other MN9.
+- **PARTIAL** if exactly one partner exists and it makes 29 to 140 onto the other MN9.
+- **ONE-SIDED** if exactly one partner exists and it makes 28 or fewer (10% of 281 or less).
+- **NO PARTNER** if none exists; **NOT A PAIR** if more than one.
+Also reported, not graded: every CB0493's synapses onto both MN9, and the same for DNge062.
+
+### 5. Predictions
+- Valid (95%).
+- Exactly one partner exists (80%).
+- MIRRORED (35%).
+- ONE-SIDED (35%).
+- DNge062 has exactly one partner on the opposite side (70%).
