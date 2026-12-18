@@ -336,7 +336,7 @@ export function forecastRows(r) {
     if (Z) add("B15", `the worst case is cheap: on the noise series (every cell changes every frame) the delta's median is at most ${th.noiseOver} x the tuned bridge's, in node`, le(Z.delta.median, th.noiseOver * Z.tuned.median), `delta ${f3(Z.delta.median)} ms against tuned ${f3(Z.tuned.median)} (${f(Z.delta.median / Z.tuned.median)} x); reference ${f3(Z.ref.median)}`);
     else add("B15", `the worst case is cheap: on the noise series the delta's median is at most ${th.noiseOver} x the tuned bridge's, in node`, null, "no noise series");
     const b16 = `ON THE RIG, in the page: the delta's smooth median is <= ${th.rigMs} ms and at least ${th.rigRatio} x faster than the reference's (the gate's clock is graded apart, B16g)`;
-    if (r.platform === "win32" && Pg && Pg.ratio && Pg.times) add("B16", b16, le(Pg.times.smooth.delta.median, th.rigMs) && ge(Pg.ratio.smooth.delta, th.rigRatio), `page: delta ${f3(Pg.times.smooth.delta.median)} ms, ${Number.isFinite(Pg.ratio.smooth.delta) ? f(Pg.ratio.smooth.delta) + " x" : "no ratio"} (reference ${f3(Pg.times.smooth.ref.median)} ms)`);
+    if (r.platform === "win32" && Pg && Pg.ratio && Pg.ratio.smooth && pageMs("delta") !== undefined) add("B16", b16, le(pageMs("delta"), th.rigMs) && ge(Pg.ratio.smooth.delta, th.rigRatio), `page: delta ${f3(pageMs("delta"))} ms, ${Number.isFinite(Pg.ratio.smooth.delta) ? f(Pg.ratio.smooth.delta) + " x" : "no ratio"} (reference ${f3(pageMs("ref"))} ms)`);
     else add("B16", b16, null, r.platform === "win32" ? (Pg ? "the page's times or ratio are missing" : "no page measurement") : `platform ${r.platform || "unknown"}: the rig is win32`);
     return rows;
 }
