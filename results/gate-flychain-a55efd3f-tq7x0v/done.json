@@ -1,0 +1,13 @@
+{
+ "id": "gate-flychain-a55efd3f-tq7x0v",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 185.867,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-18T01:57:14.175Z",
+ "note": ""
+}

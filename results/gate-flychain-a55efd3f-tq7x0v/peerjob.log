@@ -1,0 +1,333 @@
+
+1. THE REGISTRATION, THE CONSTANTS AND THE BOUNDS, against the register's own table   (the section before took 0.2 s)
+  PASS  REGISTRATION names section 47 of the register, committed at dd375089c, with the 15 forecasts C1 to C15; frozen; the command re-exports the same
+  PASS  the register has section 47 and a table row for every one of the 15 forecasts
+  PASS  the bounds in the code are the register's: C2 within 1, C3 within 2
+  PASS  C4's three bounds (0.02, 1.5, 4.0) are the register's
+  PASS  C7 to C9's ranges (1.5 to 3.6; 0.3 and 0.2 to 2.0; 0.5 to 3.0) are the register's
+  PASS  C10 to C14's bounds (10, 10, 20, 1.0, 1.3) and C15's 120 s are the register's
+  PASS  the thresholds and the configuration are frozen; the configuration is the registered one: cube 256, 8 warm-up frames, ring 2, LOOM RECEDE PASS, mosaic then smooth
+  PASS  the module imports nothing of node's, so a page can load it (no `node:` import, no `process`, no `fs`)
+  PASS  the module's header says nothing is asserted on time and the passes are one variant a pass
+
+2. cellValues -- the gather's words as the eye's values   (the section before took 0.0 s)
+  PASS  it takes word 3k of every cell, and no other: the counts and the weights are not values; the spare words are ignored
+  PASS  it is flyGatherWgsl.unpackGather's `values`, bit for bit
+  PASS  it copies: changing the words afterwards does not change the values
+  PASS  a plain array of words works
+  PASS  exactly 3n words are enough
+  PASS  one word too few is refused, naming the counts
+  PASS  no words is refused
+  PASS  n must be a whole number, at least 1
+
+3. flightViews   (the section before took 0.0 s)
+  PASS  a view a row: { eye: the pose's eye, P: the pose, scene: sceneOf(P0, row) }, in order
+  PASS  by default the scene is stage 3's: the ground off, one ball of radius 1.5 cm
+  PASS  no rows, or a pose without an eye, is refused by name
+
+4. readNAct AND readingsOfValues -- what runLattice does after the frames   (the section before took 0.0 s)
+  PASS  the active count is scaled to the pixel-array equivalent, w h / units, before the Giant Fiber
+  PASS  the reading is stage 3's, of { spikes, nAct } and the angles; the result carries nAct, spikes and the reading
+  PASS  the default frame is the model's 200 x 150
+  PASS  no units, no counts, or too few angles is refused by name
+  PASS  readingsOfValues is M.runLattice's: the same N_act series and the same spikes and the same reading, on the real model and its 57 units, and the series is not all zero   6 of 47 frames with units active, 90 spikes
+  PASS  one model of w x h and the units, then for each value a bridge frame and a step, in that order
+  PASS  no values is refused by name
+
+5. THE LONE PASS, on scripted pieces and a virtual clock   (the section before took 0.5 s)
+  PASS  the flights come back in the registered order, LOOM RECEDE PASS, each of its frames
+  PASS  the order of the work: a scratch model and `warmup` frames first (not timed), then for each flight a fresh model, a lone frame, the bridge and the step a frame, the Giant Fiber at the flight's end
+  PASS  each link has its own clock: the card's trip 6, the bridge 1, the step 5, and the frame 12 (the three summed), every frame of every flight, and warm-up frames are not in them
+  PASS  the Giant Fiber's time over the series is read: 4 a flight
+  PASS  every frame's values are ITS OWN words' (the frame's id and the cell), in order
+  PASS  the bridge is given the pass's own map and the cell values; the step gets the bridge's frame (N_act is the first cell's value, rounded)
+  PASS  the reading is readNAct's: the Giant Fiber's spikes of the scaled series and stage 3's reading of them, with the flight's angles
+  PASS  the map of the pass reaches the bridge: the bridge saw the map it was handed (smooth in, smooth out)
+  PASS  warm-up of 1 frame is allowed; 0, a fraction, or none given is refused by name
+  PASS  the default warm-up is the registered 8 frames
+  PASS  a warm-up longer than the first flight cycles through its views
+  PASS  the cell count defaults to the frame module's n and can be handed in
+  PASS  a bad frame (no submit) is refused by name
+  PASS  a bad frame (none) is refused by name
+  PASS  a bad list of units is refused by name
+  PASS  a bad clock is refused by name
+  PASS  a bad map is refused by name
+  PASS  a bad flight (no angles) is refused by name
+  PASS  a bad flight (missing) is refused by name
+  PASS  a bad order is refused by name
+  PASS  a bad environment is refused by name
+  PASS  a cell count that is not whole is refused
+  PASS  a flight can be a subset: `order` names the flights run
+  PASS  a frame that fails ends the pass with its own error
+
+6. THE PIPELINED PASS   (the section before took 0.0 s)
+  PASS  the order of the calls: the NEXT frame is SUBMITTED BEFORE the last is COLLECTED, the bridge and the step after the collect, the last frame submits nothing ahead; the Giant Fiber at the flight's end; a warm-up flight first
+  PASS  a step is one iteration: a submit 2, a collect 3, the bridge 1 and the model's step 5 = 11; the last frame of each flight (nothing to submit ahead, 9) is NOT timed: 2 timed steps a flight of 3
+  PASS  the flight's wall time over its frames is kept: (2 + 11 + 11 + 9) / 3 = 11 for every flight, from the first submit to the last step
+  PASS  every frame's values are ITS OWN words', collected through its own ticket, in order
+  PASS  the pipelined pass's values and N_act series equal the lone pass's on the same pieces (the loops are two orders of the same work)
+  PASS  the ring is never over-filled: a ring of 2 holds exactly the one frame being drawn and the one being read; a ring of 1 is refused by the scripted module at the first look-ahead
+  PASS  a step that throws leaves nothing outstanding: the frame in flight is collected, and the pass's own error is the one reported
+  PASS  ...and a collect that also fails in the clean-up does not hide the first error
+  PASS  a bad frame (no collect) is refused by name
+  PASS  a bad warm-up is refused by name
+  PASS  a bad map is refused by name
+  PASS  a flight of ONE frame has nothing to look ahead to: it runs, with no timed step
+
+7. THE COMPARISONS   (the section before took 0.0 s)
+  PASS  compareValues: equal passes are equal, counting every frame of every flight (4 here)
+  PASS  one differing cell makes its frame bad, and only that frame
+  PASS  -0 and 0 differ (bit for bit), and NaN equals NaN
+  PASS  a frame missing from one pass counts as a bad frame; so does a frame of another length
+  PASS  a flight missing from a pass is refused by name
+  PASS  compareNAct: equal series; a differing count, or a different length, is not
+  PASS  changedCells counts the cells that differ between two frames (bit for bit)
+
+8. THE WHOLE CHAIN, runChain, on scripted pieces   (the section before took 0.0 s)
+  PASS  the passes run in the registered order: mosaic LONE, mosaic PIPELINED, smooth LONE, smooth PIPELINED (a lone pass uses frame(), a pipelined one submit and collect)
+  PASS  each pass's bridge gets ITS variant's map: every frame of the mosaic passes, then every frame of the smooth
+  PASS  the result: both variants, each with a lone pass (flights, link statistics) and a pipelined pass (flights, steps, wall)
+  PASS  the link statistics are manyStats of the pooled clocks: 9 frames, the card 6, the bridge 1, the step 5, the frame 12; the pipelined steps 6 of 11; the wall a frame 11
+  PASS  pooled over both lone passes: the card's trip and the model's step, 18 frames each
+  PASS  the passes' own flights carry nAct, the spikes, the reading and the frames, and the lone Giant Fiber time; the pipelined carry the wall time; neither carries values
+  PASS  on identical pieces every comparison reads equal: the pipelined values against the lone (both variants), the two lone passes, and the N_act series
+  PASS  the returned values are the LONE MOSAIC pass's, as plain arrays (JSON-clean), a frame of n cells, 3 frames a flight; builds and the frame count are passed through
+  PASS  the liveness summary counts the cells that differ between a flight's first and last frame (every one here)
+  PASS  the result is JSON-clean and round-trips unchanged
+  PASS  when ONE frame of the smooth pipelined pass differs, pipeSmooth names it (1 bad of 9) and pipeMosaic stays equal; the lone passes still agree
+  PASS  maps missing a variant are refused by name
+
+9. THE FORECASTS, every row at its edges   (the section before took 0.0 s)
+  PASS  fourteen rows, C1 to C14 in order; C15 is the gate's
+  PASS  on a result that satisfies every bound, every row HOLDS
+  PASS  on a SOFTWARE adapter C1 to C6 are read and C7 to C14 read NOT READ (held null), naming the adapter
+  PASS  an adapter that does not say it is software is read as software (only `false` is hardware)
+  PASS  no pass and no grading at all: nothing throws, and nothing holds
+  PASS  C1: a control that fires (RECEDE) misses it, in either variant
+  PASS  C1: PASS firing misses it
+  PASS  C1: LOOM silent misses it; ONE spike is enough
+  PASS  C1's detail names the spikes of each flight and variant
+  PASS  C2: a first-spike frame 1 later or 1 earlier holds; 2 away misses (either side)
+  PASS  C2: in either variant (the smooth one too)
+  PASS  C2: a chain that never fires, or a key that never fires, misses it (no frame to be within one of)
+  PASS  C3: the N_act peak 2 above or below holds; 3 away misses
+  PASS  C3: in the mosaic variant too, and a missing key misses it
+  PASS  C4: each bound at its edge holds, and a hair above misses (median 0.02, p95 1.5, max 4.0)
+  PASS  C4's detail prints the three numbers and the count
+  PASS  C5: equal holds; unequal or missing misses, naming what differed
+  PASS  C6: both pipelined passes equal holds; either unequal misses; the detail counts the frames
+  PASS  C6 does not read the lone-against-lone or N_act flags (those are printed)
+  PASS  C7: 1.5 and 3.6 hold; a hair outside misses
+  PASS  C8: the mosaic bridge at 0.3 holds, a hair over misses; the smooth bridge at 0.2 and 2.0 holds, outside misses
+  PASS  C9: 0.5 and 3.0 hold; a hair outside misses
+  PASS  C10: a median of 10 holds in both variants; a hair over in EITHER misses
+  PASS  C11: p90 10 and max 20 hold; a hair over either misses, in either variant
+  PASS  C12: the card's trip strictly above the bridge and the step holds; EQUAL to either misses; either variant
+  PASS  C13: a gain of exactly 1.0 holds; a hair under misses; either variant
+  PASS  C14: a pipelined median of exactly 1.3 x (bridge + step) holds; a hair over misses; either variant
+  PASS  the timing rows' details print the numbers they read
+  PASS  C15 (the gate's own row): 120 s holds, a hair over misses, a number that is not one misses; its text names the bound
+
+10. valuesError, and THE REPORT   (the section before took 0.0 s)
+  PASS  valuesError is V.errorStats over every flight's frames and cells, percent of full scale (one cell off by 0.01 = 1 percent, over 8 values)
+  PASS  a flight with another count of frames, or a frame of another length, is refused by name
+  PASS  every line begins with the gate's `----` marker, so a reader can mask a run
+  PASS  the header names the adapter, hardware or SOFTWARE, the cube, the cells, the hearing and every flight's frames
+  PASS  the builds are printed (built once: frame 100.0 ms, maps 200.0 ms)
+  PASS  each variant prints its lone links (median, min, max), the frame's median, p90 and max over its frames, its pipelined steps and wall, and its Giant Fiber time
+  PASS  each flight prints the chain's reading beside the key path's (spikes, first frame, N_act peak), and `none` for a flight that never fires
+  PASS  a key path not read is said so
+  PASS  the pooled medians, the values' error, the comparisons, the liveness and the node's re-run are printed
+  PASS  a comparison that differs is printed as DIFFER (the series and the re-run, with the names)
+  PASS  the 14 forecast lines read HELD, MISSED or NOT READ with the text and the numbers; the values' error line is left out when there is none
+  PASS  the liveness line is left out of a page that has none
+
+11. THE COMMAND, through a scripted page runner   (the section before took 0.0 s)
+  PASS  the options' defaults are the registered ones: cube 256, 157 frames, 8 warm-up frames, software, no JSON, no file
+  PASS  each option is read; the flags too
+  PASS  a bad option is refused, naming it and its range
+  PASS  the edges are accepted: size 8 and 1024, frames 2 and 157, warm-up 1 and 1000
+  PASS  the spec is frozen and names the options and flags; the page's allowance is 30 minutes; a flight is 157 frames and so is stage 3's
+  PASS  chainArgs hands the page the units' x and y only, and the hearing as a boolean
+  PASS  rowsOf is stage 3's rows, cut to the frames asked
+  PASS  gradeOnNode: the key path is read for every variant and flight; the re-run of the page's values equals the page's, in all six (variant, flight) pairs
+  PASS  gradeOnNode: the values' error is valuesError of the page's values against the key's, over 3 flights x 3 frames x 5 cells   max 302422.000
+  PASS  the key path reads the KEY's values: its reading is readingsOfValues of the key's, with this flight's angles
+  PASS  gradeOnNode: one N_act count that differs in one (variant, flight) is named, and C5's input reads not equal
+  PASS  ...so is one spike that differs, and one reading that differs
+  PASS  main: a good run exits 0 and prints the report, the forecast lines and one CHAIN_JSON line
+  PASS  main: the page was asked with the registered script, the page allowance, the options' size, frames, warm-up, hearing ON for --hardware, the hardware launch arguments, and the units as x and y
+  PASS  the JSON line carries the grading and the page's summaries but NOT its values; it names the adapter, software false, hearing, the size and the frames
+  PASS  without --hardware the launch is the harness's default (no launch arguments) and hearing is OFF
+  PASS  a shortened run says so, first, in the report
+  PASS  --json prints the JSON line only
+  PASS  --out writes the same record, pretty-printed, with a final newline
+  PASS  a file that cannot be written exits 1, after the report, naming the file; the error is cut to 200 characters
+  PASS  --eyemap is REFUSED by name, in both spellings, before anything runs (exit 2): Zhao's values stay outside the repository
+  PASS  the refusal does not even start the page
+  PASS  an unknown option, or a bad value, exits 2 with the parser's or the option's refusal
+  PASS  a page the harness skipped exits 3, naming the reason
+  PASS  ...and says so when no reason was given
+  PASS  a page that failed exits 3 with its reason; one that returned nothing says so; a page error is used when there is no reason; the message is cut to 400
+  PASS  a device that reported errors exits 3, naming them
+  PASS  a card whose cone is not the eye's (the FWHM, or the cut) ends the run with exit 3 and says the question is registered again, not answered; a page that reports no cone is the same
+  PASS  the result of a run names whether the page ran SOFTWARE: an adapter that does not say is read as software
+  PASS  the messages carry the command's tag: [flyChain] ... on every refusal and failure [M44]
+  PASS  a number option that is not a number is refused BY THE PARSER (it needs a positive number and got ...), for --size, --frames and --warmup, exit 2 [C3 C4 C5]
+  PASS  readOptions can be called with nothing, or with values only: the defaults and no flags [O27 O28]
+  PASS  runChain's defaults are the registered ones: cube 256, 157 frames, 8 warm-up frames, hearing OFF, software launch (no launch arguments), the engine's own folder, the 30-minute allowance, the RIGHT lobe's 57 units as x and y [RN1 RN2 RN3 RN4 RN7]
+  PASS  --hardware's launch arguments are the harness's own HARDWARE_ARGS by default, and hearing is on [RN6]
+  PASS  a page that says it did not run is failed with ITS reason even when it returned a result; one with no `r` says it returned nothing; an `error` is used when there is no reason [RN19 RN20 RN21 RN24]
+  PASS  the device's errors are cut to 400 characters [RN31]
+  PASS  the record says it ran and did not fail (skipped false, failed false), whether hardware was asked, and the page's own errors, verbatim [RN41 RN45 RN52]
+  PASS  a run of the registered 157 frames is NOT shortened (the shortened flag is for fewer) [RN48]
+  PASS  gradeOnNode with its DEFAULT maps: mosaic is mosaic and smooth is smooth in the key path and in the re-run; the units and the flight's own angles reach the reading [G2 G3 G6 G9 G12 G16]   key true, re-run {"equal":true,"bad":[],"angle":[]}, smooth minus mosaic peak 1000, angles true
+
+12. THE PAGE SCRIPT, read as text (a page cannot be run by a node gate; the real run below runs it)   (the section before took 0.3 s)
+  PASS  it is an async function of one argument, and it loads the engine's own modules from its origin: the device, the eye, the bridge, the frame module, the chain, the gather's settings
+  PASS  the device is the engine's WebGPU device, offscreen
+  PASS  the device's errors are listened for (guarded: a device with no listener does not end the page)
+  PASS  the eye is stage 3's generic eye and the pose is makePose(); the flights are stage 3's stimuli cut to the frames asked, a view a row
+  PASS  the cone check reads the gather's settings and the eye's: FWHM and cut of both
+  PASS  the frame module is built on the eye's own directions, the first pose, the cube asked for, the hearing asked for (a.hear), the registered ring, and the loom's first scene
+  PASS  both maps are built once, the build times kept, and the chain is run with the units, the warm-up and the builds
+  PASS  the cone, the hearing and the cube are returned with the result, and the page returns { r, errs }
+  PASS  the frame and the device are destroyed in a finally, each guarded
+  PASS  the page script holds no Zhao value and no file read: no `eyemap`, no `readFile`, no `fetch(`
+  PASS  the command's header says nothing is asserted on time, that --hardware turns hearing on, that --eyemap is refused, and that --frames is a try-out
+
+12b. THE ROWS THE SWEEP ASKED FOR (each row names, in its brackets, the mutants it was written to kill; the header's sabotage log says what each did)   (the section before took 0.0 s)
+  PASS  readNAct refuses a count list that is not an array (a typed array, an object with a length) [N5]
+  PASS  zero units is refused by name, with the bound in the message [N4]
+  PASS  readingsOfValues refuses values that are not an array [R1]
+  PASS  readingsOfValues scales the active count by ITS w x h over the units' count: 5 x 48 / 2 = 120 [R6 R9]
+  PASS  runLone refuses an environment that is a string, by name [E2 E39]
+  PASS  runLone refuses units that are not a list (an object with a length), by name [E13]
+  PASS  runLone refuses an order that is not a list (a string), by name [E16]
+  PASS  runLone refuses flights that are not there, by name [E19]
+  PASS  runLone refuses views that are not a list (an object with a length), by name [E20]
+  PASS  runLone refuses a flight with no views, by name [E21]
+  PASS  runLone refuses angles that are not a list (a string), by name [E22]
+  PASS  runLone refuses a map that is not an object (a string), by name [E25]
+  PASS  runPipelined refuses a frame module with no frame() [E4]; runChain names itself in its refusals: the environment, the frame, a map that is not an object [E39 RC39 RC3]
+  PASS  the module's default clock is performance.now, in the source (Date.now has a millisecond grain) [E36]
+  PASS  compareValues: a frame with MORE cells than its partner is bad (either way round), and two bad frames count as two [CV9 CV10 CV14]
+  PASS  compareNAct: a series that is the PREFIX of the other is not equal, either way round [CN3]
+  PASS  changedCells with no second frame is refused BY NAME, not by a TypeError [CC3]
+  PASS  valuesError: a key flight that is not an array is refused by name, `none` for the key's frames [VE2]
+  PASS  the list of links is frozen and is the four clocks [L3]
+  PASS  a collect that fails at the FIRST frame leaves nothing outstanding either: the ticket in hand is collected in the clean-up, and the error is the collect's own [PI1]
+  PASS  the Giant Fiber is given the active counts scaled by 200 x 150 over the units' count (2 units: x 15000), flight by flight, in the lone pass and in the pipelined one [LO23 PI29]
+  PASS  each comparison reads ITS two passes: one different frame in the lone mosaic pass shows in pipeMosaic and loneSmooth; in the pipelined mosaic pass, in pipeMosaic only; in the lone smooth pass, in pipeSmooth and loneSmooth; in the pipelined smooth pass, in pipeSmooth only [RC17 RC18 RC20 RC21]   [[1,0,1],[1,0,0],[0,1,1],[0,1,0]]
+  PASS  the values handed back are the LONE MOSAIC pass's (the different frame is there only when it is in that pass) [RC34 RC35]   [2011.5,2010.5,2010.5,2010.5]
+  PASS  liveness is read from the lone MOSAIC pass, its FIRST and its LAST frame: 5 cells (not the 2 of the second frame, not the 2 of the last but one, not the smooth pass's 0) [RC31 RC32 RC33]   {"loom":5,"recede":5,"pass":5}
+  PASS  builds are null when none are handed in; every flight of every pass says how many frames it ran [RC30 PI28]
+  PASS  a page missing a variant, a variant's pipelined pass, or a variant's lone pass: nothing throws, and C1 to C3 and C7 to C14 do not hold [FR6 FR7 FR8 FR15 FR25 FR33]
+  PASS  C1: ONE spike in PASS misses it [FR12]
+  PASS  C2: a chain that never fires against a key that fires at frame 1 or 0, or the reverse, misses it (a null is not a frame) [FR20 FR21]
+  PASS  C1's detail names each flight's OWN spikes [FR18]
+  PASS  C2's detail is the chain's first frame against the KEY's first frame [FR27]
+  PASS  the details of a missing piece say so: C4 `no values to compare`, C5 `no re-run`, C6 `no comparison` [FR44 FR48 FR54]
+  PASS  C7 and C9 read the MEDIAN only: a minimum and a maximum outside the range do not move them; their details print the minimum and the maximum in their own places [FR60 FR74 FR63 FR75]
+  PASS  the seconds print with two decimals below 10 and one from 10 up, negatives by their size [FM1 FM4]
+  PASS  a detail whose number is missing prints `undefined` and does not throw [FM7]
+  PASS  the report prints each flight's own frame count, each flight's own Giant Fiber time, and each comparison's own bad count [FRM5 FRM17 FRM29]
+  PASS  the report prints a key-path line for every flight of every variant (6), and each variant's line carries ITS OWN key reading [FRM18 FRM42]
+  PASS  the page's canvas is 64 x 64 (a choice, pinned: a device is asked for on it) [S10]
+
+12d. THE C5 CHECK AS THE REGISTER WRITES IT (register 47.4, written after the read: the page's and node's first-spike angle may differ in the last bits, nothing else may) -- rows written for the corrected lines, swept after   (the section before took 0.0 s)
+  PASS  ANGLE_TOL_DEG is 1e-9 degrees, and the registered case (50.47123468196501 against 50.471234681965) is within it
+  PASS  readingsAgree: two equal readings agree exactly (same, no angle note)
+  PASS  readingsAgree: the registered case -- equal but for a last-bit firstTheta -- agrees WITH the angle note, in either order
+  PASS  readingsAgree: a firstTheta off by exactly the tolerance agrees (<=), above it does not, below zero counts the same
+  PASS  readingsAgree: another field that differs does not agree, however close firstTheta is -- firstFrame, spikes, firstT, nActMax, nActMaxFrame, frames
+  PASS  readingsAgree: a firstTheta that is null, missing or not a number agrees only with an exactly equal reading
+  PASS  readingsAgree: a firstTheta that is not a NUMBER is not coerced into one -- a string of the same value, null against a hair above zero, on either side [RB4 RB5 RB6]
+  PASS  readingsAgree: nothing and nothing agree; nothing and a reading do not; the arguments are not changed
+  PASS  gradeOnNode: readings equal in every pair, firstTheta included, are equal with nothing in `angle`
+  PASS  gradeOnNode: ONE pair whose firstTheta is a last bit off is equal and is NAMED in `angle` -- the registered case
+  PASS  ...two pairs are both named, in the order graded (mosaic before smooth, loom before pass)
+  PASS  gradeOnNode: a firstTheta off by 1e-6 is NOT within the allowance -- named in `bad`, not in `angle`, and C5's input reads not equal
+  PASS  gradeOnNode: a last-bit firstTheta TOGETHER WITH another field that differs is bad, not an angle note
+  PASS  gradeOnNode: one pair an angle note and another bad are told apart in the same run
+  PASS  gradeOnNode: a last-bit angle does not excuse an N_act that differs (bad, not angle)
+  PASS  ...nor a spike that differs
+  PASS  C5 (module): equal with an angle list HOLDS and says equal; not equal still misses and names the pairs
+  PASS  main: a run with angle pairs exits 0, prints ONE note naming them with the allowance and the register entry, and the C5 line HOLDS
+  PASS  ...the note comes after the report's own lines, and the JSON line carries `rerun.angle`
+  PASS  main: ONE angle pair is enough for the note, and it names that pair alone [N2 N4]
+  PASS  main: a run with no angle pair prints NO note
+  PASS  main --json prints no report and so no note, and still the JSON line
+  PASS  main: a pair that is bad (not an angle) prints no angle note and C5 MISSES, naming it
+
+12c. THE HARDWARE SECTION'S LOGIC (section 13b), driven by a scripted page runner: the section itself runs only where a hardware adapter is   (the section before took 0.0 s)
+  PASS  a hardware launch that ran on a SOFTWARE adapter stops after the probe: nothing registered is made, and the reason names the adapter
+  PASS  a hardware launch the harness skipped, or a page that failed, stops after the probe and says why
+  PASS  a hardware adapter gets the REGISTERED experiment: cube 256, 157 frames, 8 warm-up frames, the hardware arguments, after a probe of cube 32; it is not shortened; its clock is a number
+  PASS  13b's rows: two rows, both HOLD on a registered-size record (the committed SwiftShader one, its software flag turned off), the detail names the adapter, hearing and the seconds
+  PASS  ...and the liveness detail names each flight's own number [R19]
+  PASS  ...each condition of the first row, broken alone, turns it red: skipped, failed, software, no adapter name, an empty one, size 255, 756 cells, a flight of 156 frames, shortened, a page error
+  PASS  ...and the liveness row: LOOM at 9 changed cells is red, PASS at 9 is red, both at 10 hold
+  PASS  and its record prints (the report's lines and the forecasts' lines, C7 to C14 graded on a hardware adapter) without a verdict being asserted
+
+13. A SMALL REAL RUN of the command (cube 32, 12 frames, 2 warm-up frames: a try-out, NOT the registered experiment)   (the section before took 0.1 s)
+  PASS  the command ran to the end (exit 0) with nothing on stderr   24.4 s; 
+  PASS  it printed one CHAIN_JSON line, and it parses
+  PASS  the report says it is shortened, and every report line carries the marker
+  PASS  it ran the engine's own page on a named adapter, at cube 32, with 757 cells and 12 frames a flight   google swiftshader, software true
+  PASS  no page error, no values in the record, and hearing is off on this software launch
+  PASS  every pass has its clocks: 36 lone frames a variant and 33 timed pipelined steps (the last frame of a flight is not timed)
+  PASS  LIVENESS: the LOOM's last frame's values differ from its first's in at least 10 cells, and PASS's too (a chain that hands back the same words every frame cannot pass)   loom 19, recede 357, pass 111 of 757
+  PASS  the key path was read for every variant and flight, and the values' error has its 12 x 3 x 757 values
+  PASS  C7 to C14 read NOT READ on a software adapter, and C1 to C6 are graded true or false (their verdicts are printed, not asserted)
+  ----  the try-out's own C5 and C6 lines (a shortened run; read once here, said in the register's 47.1):
+  ----  FORECAST C5: HELD -- the page's N_act series and spikes equal the node's re-run of the page's own values, in every flight and both variants   equal
+  ----  FORECAST C6: HELD -- the pipelined pass's cell values equal the lone pass's, bit for bit, in both variants   mosaic 0 of 36 frames differ, smooth 0 of 36
+  PASS  the real command refuses --eyemap by name and exits 2
+  PASS  the real command refuses a bad size and exits 2
+
+13b. THE REGISTERED EXPERIMENT (cube 256, 157 frames a flight, four passes), on a HARDWARE adapter only, printed (a software adapter's registered read is the command's own run, committed unread)   (the section before took 25.5 s)
+  PASS  the registered run ran on a named hardware adapter: cube 256, 757 cells, 157 frames a flight, no shortening, no page error   nvidia pascal; hearing on; 115.0 s
+  PASS  LIVENESS at the registered size: the LOOM's last frame's values differ from its first's in at least 10 cells, and PASS's too   loom 349, recede 349, pass 177
+  ----  the registered experiment, launched with the harness's hardware arguments (hearing on), 115.0 s of this gate's clock, and the forecasts of section 47 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); cube 256; 757 cells; hearing on; flights loom 157, recede 157, pass 157 frames
+  ----  built once: frame 256.2 ms, maps 272.4 ms
+  ----  MOSAIC LONE, ms median (min, max): gpu 1.60 (1.30, 4.70), bridge 0.100 (0.000, 0.600), step 2.000 (0.600, 4.90); the frame 3.80, p90 4.40, max 7.90 over 471 frames
+  ----  MOSAIC PIPELINED, ms: step median 3.10, p90 3.90, max 14.6 over 468 steps; wall a frame by flight 3.23, 3.17, 3.29
+  ----  MOSAIC the Giant Fiber over the series, ms a flight: loom 3.10, recede 0.90, pass 0.30
+  ----  mosaic loom: chain 90 spikes, first frame 152 (50.5 degrees), N_act peak 10 at 156; key path 90 spikes, first frame 152, N_act peak 10
+  ----  mosaic recede: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  mosaic pass: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  SMOOTH LONE, ms median (min, max): gpu 1.90 (1.60, 6.20), bridge 1.300 (1.100, 2.400), step 2.000 (0.500, 5.10); the frame 5.10, p90 6.40, max 9.80 over 471 frames
+  ----  SMOOTH PIPELINED, ms: step median 3.80, p90 5.80, max 19.9 over 468 steps; wall a frame by flight 4.09, 4.58, 4.68
+  ----  SMOOTH the Giant Fiber over the series, ms a flight: loom 0.20, recede 0.60, pass 1.50
+  ----  smooth loom: chain 90 spikes, first frame 150 (42.7 degrees), N_act peak 11 at 156; key path 90 spikes, first frame 150, N_act peak 11
+  ----  smooth recede: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  smooth pass: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  pooled over both lone passes: gpu median 1.80, step median 2.000 ms
+  ----  the card's values against the key's (percent of full scale): median 0.000, p95 0.002, max 1.670, over 356547 values
+  ----  the pipelined values against the lone: mosaic 0 of 471 frames differ, smooth 0 of 471; the two lone passes 0 of 471; N_act series pipelined against lone equal
+  ----  liveness: cells that differ between a flight's first and last frame: loom 349, recede 349, pass 177 of 757
+  ----  the node's re-run of the page's values: equal
+  ----  FORECAST C1: HELD -- the six chain flights give the registered verdicts: LOOM fires, RECEDE and PASS are silent, in both variants   mosaic: loom 90, recede 0, pass 0 spikes; smooth: loom 90, recede 0, pass 0 spikes
+  ----  FORECAST C2: HELD -- LOOM's first-spike frame is within 1 of the key path's, in both variants   mosaic: 152 against 152; smooth: 150 against 150
+  ----  FORECAST C3: HELD -- LOOM's N_act peak is within 2 of the key path's, in both variants   mosaic: 10 against 10; smooth: 11 against 11
+  ----  FORECAST C4: HELD -- the card's cell values against the key's: median <= 0.02, p95 <= 1.5, max <= 4 percent of full scale   median 0.000, p95 0.002, max 1.670 over 356547 values
+  ----  FORECAST C5: HELD -- the page's N_act series and spikes equal the node's re-run of the page's own values, in every flight and both variants   equal
+  ----  FORECAST C6: HELD -- the pipelined pass's cell values equal the lone pass's, bit for bit, in both variants   mosaic 0 of 471 frames differ, smooth 0 of 471
+  ----  FORECAST C7: HELD -- the card's lone trip median is 1.5 to 3.6 ms   1.80 ms (min 1.30, max 6.20)
+  ----  FORECAST C8: HELD -- the bridge: MOSAIC median <= 0.3 ms and SMOOTH median 0.2 to 2 ms   mosaic 0.100, smooth 1.300 ms
+  ----  FORECAST C9: HELD -- the model's step median is 0.5 to 3 ms   2.000 ms (min 0.500, max 5.10)
+  ----  FORECAST C10: HELD -- the lone chain's median is <= 10 ms a frame, in both variants   mosaic 3.80, smooth 5.10 ms
+  ----  FORECAST C11: HELD -- the lone chain's p90 is <= 10 ms and its maximum <= 20 ms, in both variants   mosaic p90 4.40, max 7.90; smooth p90 6.40, max 9.80 ms
+  ----  FORECAST C12: MISSED -- the card's lone trip is the largest single link of the lone chain (by median), in both variants   mosaic: gpu 1.60, bridge 0.10, step 2.00; smooth: gpu 1.90, bridge 1.30, step 2.00 ms
+  ----  FORECAST C13: MISSED -- the pipelined chain's median is at least 1 ms below the lone chain's, in both variants   mosaic: 3.80 lone, 3.10 pipelined; smooth: 5.10 lone, 3.80 pipelined ms
+  ----  FORECAST C14: MISSED -- the pipelined chain's median is <= 1.3 x (the bridge's median + the model's), in both variants   mosaic: 3.10 against 2.73; smooth: 3.80 against 4.29 ms
+  PASS  the registered forecasts were graded and printed (a verdict is not asserted)
+CHAIN_JSON {"skipped":false,"failed":false,"adapter":"nvidia pascal","software":false,"hardwareAsked":true,"hear":true,"size":256,"frames":157,"shortened":false,"page":{"n":757,"frames":{"loom":157,"recede":157,"pass":157},"variants":{"mosaic":{"lone":{"flights":{"loom":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,7,10],"spikes":[1.5205,1.521,1.5215,1.522,1.5225,1.523,1.5235,1.524,1.5245,1.525,1.5255,1.526,1.5265,1.527,1.5275,1.528,1.5285,1.529,1.5295,1.53,1.531,1.532,1.533,1.534,1.535,1.536,1.537,1.538,1.539,1.54,1.5405,1.541,1.5415,1.542,1.5425,1.543,1.5435,1.544,1.5445,1.545,1.5455,1.546,1.5465,1.547,1.5475,1.548,1.5485,1.549,1.5495,1.55,1.5505,1.551,1.5515,1.552,1.5525,1.553,1.5535,1.554,1.5545,1.555,1.5555,1.556,1.5565,1.557,1.5575,1.558,1.5585,1.559,1.5595,1.56,1.5605,1.561,1.5615,1.562,1.5625,1.563,1.5635000000000001,1.564,1.5645,1.565,1.5655000000000001,1.566,1.5665,1.567,1.5675000000000001,1.568,1.5685,1.569,1.5695000000000001,1.57],"read":{"spikes":90,"firstT":1.5205,"firstFrame":152,"firstTheta":50.47123468196501,"nActMax":10,"nActMaxFrame":156,"frames":157},"frames":157,"gfMs":3.100000023841858},"recede":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"gfMs":0.9000000357627869},"pass":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"gfMs":0.30000001192092896}},"links":{"gpu":{"n":471,"median":1.600000023841858,"p90":1.899999976158142,"max":4.699999988079071,"min":1.300000011920929},"bridge":{"n":471,"median":0.10000002384185791,"p90":0.20000004768371582,"max":0.6000000238418579,"min":0},"step":{"n":471,"median":2,"p90":2.399999976158142,"max":4.900000035762787,"min":0.5999999642372131},"whole":{"n":471,"median":3.800000011920929,"p90":4.400000035762787,"max":7.900000035762787,"min":2.400000035762787}}},"pipe":{"flights":{"loom":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,7,10],"spikes":[1.5205,1.521,1.5215,1.522,1.5225,1.523,1.5235,1.524,1.5245,1.525,1.5255,1.526,1.5265,1.527,1.5275,1.528,1.5285,1.529,1.5295,1.53,1.531,1.532,1.533,1.534,1.535,1.536,1.537,1.538,1.539,1.54,1.5405,1.541,1.5415,1.542,1.5425,1.543,1.5435,1.544,1.5445,1.545,1.5455,1.546,1.5465,1.547,1.5475,1.548,1.5485,1.549,1.5495,1.55,1.5505,1.551,1.5515,1.552,1.5525,1.553,1.5535,1.554,1.5545,1.555,1.5555,1.556,1.5565,1.557,1.5575,1.558,1.5585,1.559,1.5595,1.56,1.5605,1.561,1.5615,1.562,1.5625,1.563,1.5635000000000001,1.564,1.5645,1.565,1.5655000000000001,1.566,1.5665,1.567,1.5675000000000001,1.568,1.5685,1.569,1.5695000000000001,1.57],"read":{"spikes":90,"firstT":1.5205,"firstFrame":152,"firstTheta":50.47123468196501,"nActMax":10,"nActMaxFrame":156,"frames":157},"frames":157,"wallMs":507.5},"recede":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"wallMs":497.80000001192093},"pass":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"wallMs":516.5}},"steps":{"n":468,"median":3.100000023841858,"p90":3.900000035762787,"max":14.600000023841858,"min":2.199999988079071},"wall":[3.232484076433121,3.1707006370186046,3.289808917197452]}},"smooth":{"lone":{"flights":{"loom":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,3,3,5,10,11],"spikes":[1.5005,1.501,1.5015,1.502,1.5025,1.503,1.5035,1.504,1.5045,1.505,1.5055,1.506,1.5065,1.507,1.5075,1.508,1.5085,1.509,1.5095,1.51,1.521,1.522,1.523,1.524,1.525,1.526,1.527,1.528,1.529,1.53,1.5405,1.541,1.5415,1.542,1.5425,1.543,1.5435,1.544,1.5445,1.545,1.5455,1.546,1.5465,1.547,1.5475,1.548,1.5485,1.549,1.5495,1.55,1.5505,1.551,1.5515,1.552,1.5525,1.553,1.5535,1.554,1.5545,1.555,1.5555,1.556,1.5565,1.557,1.5575,1.558,1.5585,1.559,1.5595,1.56,1.5605,1.561,1.5615,1.562,1.5625,1.563,1.5635000000000001,1.564,1.5645,1.565,1.5655000000000001,1.566,1.5665,1.567,1.5675000000000001,1.568,1.5685,1.569,1.5695000000000001,1.57],"read":{"spikes":90,"firstT":1.5005,"firstFrame":150,"firstTheta":42.72010306940308,"nActMax":11,"nActMaxFrame":156,"frames":157},"frames":157,"gfMs":0.19999998807907104},"recede":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"gfMs":0.5999999642372131},"pass":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"gfMs":1.5}},"links":{"gpu":{"n":471,"median":1.899999976158142,"p90":2.200000047683716,"max":6.199999988079071,"min":1.5999999642372131},"bridge":{"n":471,"median":1.2999999523162842,"p90":1.5,"max":2.400000035762787,"min":1.0999999642372131},"step":{"n":471,"median":2,"p90":2.600000023841858,"max":5.100000023841858,"min":0.5},"whole":{"n":471,"median":5.100000023841858,"p90":6.399999976158142,"max":9.799999952316284,"min":3.600000023841858}}},"pipe":{"flights":{"loom":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,3,3,5,10,11],"spikes":[1.5005,1.501,1.5015,1.502,1.5025,1.503,1.5035,1.504,1.5045,1.505,1.5055,1.506,1.5065,1.507,1.5075,1.508,1.5085,1.509,1.5095,1.51,1.521,1.522,1.523,1.524,1.525,1.526,1.527,1.528,1.529,1.53,1.5405,1.541,1.5415,1.542,1.5425,1.543,1.5435,1.544,1.5445,1.545,1.5455,1.546,1.5465,1.547,1.5475,1.548,1.5485,1.549,1.5495,1.55,1.5505,1.551,1.5515,1.552,1.5525,1.553,1.5535,1.554,1.5545,1.555,1.5555,1.556,1.5565,1.557,1.5575,1.558,1.5585,1.559,1.5595,1.56,1.5605,1.561,1.5615,1.562,1.5625,1.563,1.5635000000000001,1.564,1.5645,1.565,1.5655000000000001,1.566,1.5665,1.567,1.5675000000000001,1.568,1.5685,1.569,1.5695000000000001,1.57],"read":{"spikes":90,"firstT":1.5005,"firstFrame":150,"firstTheta":42.72010306940308,"nActMax":11,"nActMaxFrame":156,"frames":157},"frames":157,"wallMs":642.6999999880791},"recede":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"wallMs":718.3000000119209},"pass":{"nAct":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"spikes":[],"read":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"frames":157,"wallMs":734.3999999761581}},"steps":{"n":468,"median":3.800000011920929,"p90":5.800000011920929,"max":19.899999976158142,"min":3.099999964237213},"wall":[4.0936305731724785,4.575159235744719,4.677707006217568]}}},"pooled":{"gpu":{"n":942,"median":1.7999999523162842,"p90":2.100000023841858,"max":6.199999988079071,"min":1.300000011920929},"step":{"n":942,"median":2,"p90":2.400000035762787,"max":5.100000023841858,"min":0.5}},"same":{"pipeMosaic":{"equal":true,"frames":471,"bad":0},"pipeSmooth":{"equal":true,"frames":471,"bad":0},"loneSmooth":{"equal":true,"frames":471,"bad":0},"nActPipe":true},"builds":{"frame":256.19999998807907,"maps":272.39999997615814},"live":{"loom":349,"recede":349,"pass":177},"cone":{"gather":{"fwhmDeg":5,"cutFwhm":2},"eye":{"fwhmDeg":5,"cutFwhm":2}},"hearing":true,"size":256},"key":{"mosaic":{"loom":{"spikes":90,"firstT":1.5205,"firstFrame":152,"firstTheta":50.471234681965,"nActMax":10,"nActMaxFrame":156,"frames":157},"recede":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"pass":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157}},"smooth":{"loom":{"spikes":90,"firstT":1.5005,"firstFrame":150,"firstTheta":42.72010306940308,"nActMax":11,"nActMaxFrame":156,"frames":157},"recede":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157},"pass":{"spikes":0,"firstT":null,"firstFrame":null,"firstTheta":null,"nActMax":0,"nActMaxFrame":0,"frames":157}}},"err":{"median":0.0000030369853298850558,"p95":0.0024904916411938607,"max":1.6703136411546082,"mean":0.005395157000985755,"n":356547,"worst":249421},"rerun":{"equal":true,"bad":[],"angle":["mosaic-loom"]},"pageErrors":[]}
+
+14. THE GATE'S OWN COST   (the section before took 120.5 s)
+  ----  forecast C15: MISSED -- the gate runs in 120 s or less here   147.2 s (of which the registered hardware run of 13b: 115.0 s; graded on the whole clock, as registered) (the section 14 line is the last the gate prints before its verdict)
+  PASS  C15 is printed above and the gate's clock is a number (a verdict is not asserted)
+
+256/256 checks pass
