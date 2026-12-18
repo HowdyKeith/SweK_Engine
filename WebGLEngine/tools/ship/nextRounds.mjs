@@ -153,10 +153,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-shiu-figure-values",
-        blocker: "OPEN -- runs on the CPU in this sandbox once the FlyWire files are fetched; needs the paper's figure values read off first.",
+        blocker: "CLOSED 2026-12-18 by H170 (brain/HEAD_TO_HEAD.md): NOT WEIGHED -- sugar 200 + Ir94e 200 ran away (81,316 spikes/trial). Unweighed: fig. 5g 18/18 within (RMS 0.7 Hz); fig. 3 25/28 (RMS 6.8 Hz), the misses all strong Ir94e; the Ir94e-vs-bitter contrast would hold. Follow-up: fly-ir94e-runaway-v630.",
         what: "H169 graded Shiu et al.'s Ir94e and grooming predictions on direction and 'weaker' only. Compare the port's numbers to the paper's own figures: the Ir94e dose curve (fig. 3), the aBN1/aDN1/aDN2 rates against JON drive (fig. 5) and the three-inhibitory release (fig. 5g/S5c).",
         how: "Read the values from the paper's figures (or its source data, if public) into the registration before running; sweep the same input rates as the figures on Brian2's rule with tools/ship/headToHead169.mjs's arm(); register a tolerance per curve.",
         why: "Matching direction is a weak test of the port; matching the published curves is the test that says this is Shiu's model and not just a model that agrees with its headlines.",
+    },
+    {
+        id: "fly-ir94e-runaway-v630",
+        blocker: "OPEN -- runs on the CPU in this sandbox; v630's connectivity file is in the scratch clone of Shiu's repository (never committed).",
+        what: "H170 could not be weighed because sugar 200 + Ir94e 200 ran away on v783, and strong Ir94e alone pushed whole-brain spikes up ten-fold. Find out whether that is v783 or the model: run the same Ir94e arms on v630 (the connectome Shiu's figures used, with all 21 sugar and 21 bitter neurons) and in Shiu's own Brian2 code on v783, recording whole-brain spikes per seed. Then re-grade fig. 3 against the figure on v630.",
+        how: "Load 2023_03_23_connectivity_630_final.parquet and its completeness file through a v630 loader beside flywireData (hash-pinned, outside the tree); reuse tools/ship/headToHead170.mjs's arms and reference tables; the Brian2 side as in H164. Register a per-seed runaway bar (a seed is a runaway above 5x its sugar-alone count) and say beforehand how runaway seeds are treated in the fig. 3 score.",
+        why: "H170's fig. 5g match is close to exact, and its fig. 3 bitter half matches; whether the strong-Ir94e misses and the runaway belong to the model or to v783 decides whether the port is Shiu's model on taste as well.",
     },
     {
         id: "nedo-fold-self-contact",

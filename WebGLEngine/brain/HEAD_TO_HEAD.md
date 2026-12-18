@@ -7882,3 +7882,27 @@ V3 no arm a runaway (whole-brain spikes per trial above 64,239, H169's bar). Any
 The report also gives each figure's RMS error and largest miss.
 
 **Predictions.** All checks pass 80%. FIG 3 MATCHES 65%. FIG 5G MATCHES 75%. IR94E SPARES STRONG SUGAR 55%.
+
+## Round H170, RESULT (run 2026-12-18 on this sandbox's CPU, 2,370 s; brain/rig-results/head-to-head170.json)
+
+**Verdict: NOT WEIGHED.** V1 and V2 passed; V3 failed on one arm: sugar 200 + Ir94e 200 averaged 81,316 whole-brain spikes per
+trial, above the 64,239 bar. Its MN9 trials ran 10-67 spikes, so some seeds ran away and some did not (only the average spike count
+was recorded per arm, so I cannot say which). Everything below is unweighed.
+
+- **Fig. 5g, aBN1: the port reproduces the curve.** All 18 points within tolerance, RMS error 0.7 Hz: JO-CE 3.3 / 14.4 / 27.3 /
+  38.4 / 46.8 / 55.3 / 62.1 Hz at 60-180 Hz against the figure's 3.5 / 13.0 / 25.5 / 37.7 / 47.1 / 54.8 / 61.4, and JO-F at most
+  2.3 Hz throughout (figure at most 2.1).
+- **Fig. 3, MN9: 25 of 28 cells within tolerance, RMS 6.8 Hz** (it would read FIG 3 MATCHES). The port runs a few Hz under the
+  figure almost everywhere (sugar alone 26.8 / 62.2 / 74.7 / 90.4 against 36.2 / 66.5 / 79.7 / 92.6). The bitter half matches in
+  all 12 cells. The three misses are all Ir94e at 100-200 Hz with sugar at 140-200 Hz, where the port's Ir94e cuts harder than the
+  figure: 39.0 vs 53.1, 10.7 vs 25.7, and the runaway arm, 45.6 vs 63.1.
+- **The headline contrast would hold:** at sugar 200, Ir94e 200 leaves MN9 at 45.6 Hz and bitter 200 at 7.1 Hz (figure 63.1 and
+  11.2). It would read IR94E SPARES STRONG SUGAR, but it rests partly on the runaway arm.
+- **Ir94e at 200 Hz pushes the brain toward runaway on its own terms:** with sugar 60 it already averaged 40,036 spikes per trial
+  (sugar 60 alone: 4,186), and with sugar 200 it crossed the bar. Bitter at 200 Hz never did (at most 16,588). I have not checked
+  whether Shiu's own code does the same on v783, or whether v630 (the figures' connectome) does.
+- **Differences from the figures this round could not remove:** v783 rather than v630, 20 rather than 21 sugar neurons, and 10 rather
+  than 30 trials per point. The port running a few Hz low on MN9 is the direction one fewer sugar neuron would push it; that is a
+  guess, not a test.
+- **Gate:** 14 deliberate breaks, each red by name; two of them (an arm list that loses arms) also throw afterwards.
+- **Predictions:** checks pass (80%) missed. The other three cannot be graded; unweighed, all three would have hit.
