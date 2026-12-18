@@ -13093,3 +13093,107 @@ D_10X qualifies on the families, but its hypothesis fails, so neither ships.
 **The outcome, as section 213 fixed it: "Both fail."** The retrained denoisers' lean is below what 48 scenes can carry, twice the set does
 not lift it, and **the shipped denoiser stays. Retraining the denoiser on this recipe closes.** Round 91's 1.77 % was those 48 scenes', not
 the recipe's: on 48 others it is -0.43 %.
+
+## 215. ROUND 97 -- U_TN IN THE 1080's DEVICE CHAIN AND ON THE TEMPORAL PAGE: THE CHAIN AND PAGE CHECK SECTION 211 NAMED. FIXED BEFORE ITS CODE
+
+**Why.** Section 212: U_TN (round 95's crop-normalised U_TH, render/upscale-net-r95n.json, candidate seed 1) beats U_TH by 1.63 % per scene
+(33 of 48, p 0.0034) and qualifies on both families. Section 211 fixed what follows: U_TN has U_TH's shape and device cost, so the next step is
+not a timing round but a page and chain check, then Keith's call. Keith asked for it to be registered. This is that check.
+
+**What is the same and what is not.** U_TN has U_TH's four layers, shapes and scale (2): the device code that runs U_TH runs U_TN with other
+weights. So nothing in the chain is rewritten. What has never been done is to run *these* weights through the device chain and the page and
+hold them to the CPU. U_TH's weights are small near the head (it was started at zero and trained on the plain loss); U_TN's were trained on a
+loss scaled per crop, and its corrections are larger (section 212: mean correction 0.00521 on R against U_TH's 0.00387). A weight or a range
+the fast kernel handles less well would show here and nowhere else.
+
+**ROUND 97's code (no new pass).**
+- **UTN_NET** (render/learnedUpscaleTemporalGPU.mjs): "render/upscale-net-r95n.json", beside UTH_NET and UTQ_NET.
+- **denoise.html's ?ut=n** runs U_TN in U_TH's place, as ?ut=q runs U_TQ (section 199). It is read from the URL before the upscaler switch, as
+  ?ut=q is.
+- **The parity rows, with U_TN's committed weights** (not a seeded net): round 75's two rows at 64 x 64 on round 33's fixture (family R's seed
+  990000) --
+  - the packed half-size input against halfInput of temporalInput's 17 channels, within 1e-5 relative;
+  - the image against compositeEmitters(temporalUpscale(U_TN, x)) within 1e-4.
+- **The gate times it at 1920 x 1080 on every adapter:** a line "section 215: U_TN in the chain", the chain with its history and U_TN beside
+  the chain with its history and U_TH and the chain with its history alone, in one run. A reader, readH97, reads it.
+- **UT_NET_BY_ADAPTER is not changed by this round's code.** The 1080 class keeps U_TH until section 216 and Keith's call.
+
+**H97: on the 1080, in every run that counts, (1) U_TN's parity rows hold, and (2) the chain with its history and U_TN costs at most 1.25 x the
+chain with its history** (h75's rule, section 172's threshold). The Intel's line is reported, deciding nothing: the Intel class runs U_TQ.
+
+**Descriptive, deciding nothing:** the ratio of the chain with U_TN to the chain with U_TH on each GPU; each added pass's time.
+
+**The page (path-tracer.html's temporal view, backlog fsr4-temporal-page).** It gains a choice of net, U_TH or U_TN, labelled with each net's
+round and its result on 48 scenes; the default stays U_TH until Keith's call. A gate row loads the page on SwiftShader and checks that U_TN's
+file loads and the view draws with it. The page decides nothing.
+
+**The runs, under section 209's timing rule, on Keith's rig at the round's code commit:** tools/render-qa's npm install first (Playwright), then
+on the 1080 one warm-up run **w** and the counted runs **a, b, ...** of `realGpuRun --only denoise`, each to its own file name, stopping at the
+second run that counts or at six. The Intel may be run the same way; it decides nothing. Every report is committed byte for byte and unread
+before it is read. Section 216 reads them.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** U_TN's parity rows hold on SwiftShader and on both GPUs.
+- **P2:** H97 holds on the 1080, at 1.09-1.13 (U_TH's was 1.106 in section 200).
+- **P3:** the chain with U_TN is within 2 % of the chain with U_TH on each GPU: the same passes, other weights.
+
+**What each outcome means, fixed now.**
+- **H97 holds:** U_TN is ready to replace U_TH on the 1080 class. **The switch is Keith's call.** On his yes, UT_NET_BY_ADAPTER's 1080 entries
+  name UTN_NET, denoise.html's chain runs it there, and the page's default becomes U_TN. The Intel class keeps U_TQ.
+- **H97 fails on parity:** the device path does not reproduce U_TN's weights. The cause is found before anything else; U_TN does not go in.
+- **H97 fails on cost alone:** that would contradict section 200's 1.106 for the same passes, so the runs are examined (section 209's outcomes)
+  before any reading of it.
+
+**Not asked here:** whether U_TN keeps its gain when the objects or the lights move. Round 77 asked that of U_TH (4.5 % over Bt moving against
+5.7 % still); round 95 tested U_TN on still scenes only. It is a test of its own, for Keith to register or not.
+
+(Section 216 is held for round 97's verdict.)
+
+## 217. ROUND 98 -- U_TQ ON THE CROP-NORMALISED LOSS: DOES ROUND 95's LOSS GIVE THE INTEL CLASS's NET WHAT IT GAVE U_TH? FIXED BEFORE ITS CODE
+
+**Why.** Section 212: trained on a loss where each crop counts as its share of its own error at r = 0, U_TH's shape (U_TN) took 6.93 % off Bt
+on R where U_TH took 3.27 %, kept C, and beat U_TH by 1.63 % per scene. The Intel class runs U_TQ (round 87's quarter-size net, section 200),
+trained on the plain loss like U_TH, with the same R gap (section 198: U_TQ 6.51 % below Bt on 48 scenes, U_TH 9.54 %). Section 212 named this
+round, and Keith asked for it.
+
+**The net.** **U_TQN:** U_TQ's network in every way (render/learnedUpscaleTemporal.mjs's "quarter" variant: three 3 x 3 layers of 16, ReLU, a
+zero-started 1 x 1 head of 3, on the 17 channels averaged over 4 x 4, its r upsampled by 4, then section 159's hold), trained as round 87
+trained U_TQ -- round 72's 200 + 20 sequences, 512 samples, 1,500 steps, crops of 32 at corners that are multiples of 4, Adam at round 72's
+rate, seeds 1-3, the candidate by validation -- **on round 95's crop-normalised loss** (temporalLoss's `normalize`: each crop's loss over its
+own at r = 0, plus REL_EPS). Its C2 (a U_TQN trained on shuffled targets) is in its file. File: render/upscale-net-r98.json.
+
+**The reference.** Round 87's U_TQ (render/upscale-net-r87.json, candidate seed 1, trained at 3b0075c2), unchanged and read.
+
+**The test.** 48 new scenes, 24 R (113000-113023) and 24 C (114000-114023), seeds in no earlier set, against 2,048-sample references, with
+U_TQ, U_TQN, Bt and B1 graded on each. File: render/denoise-results-upscale-quarter-r98.json.
+
+**The hypothesis.**
+- **H98:** U_TQN's chain beats U_TQ's on all 48 scenes, by section 159's rule (1 %), through verdict(): the exact sign-flip test over 48 (one
+  hypothesis, so Holm's threshold is 0.05), C1 at 44 of 48, with U_TQ's chain as the reference.
+- **C2:** U_TQN's shuffled-target network.
+- **Descriptive:** each net against Bt on each family and on all 48; each family's mean relMSE; each net's mean correction; the candidates'
+  validation figures.
+
+**What ships, fixed now.** U_TQN qualifies only if H98 holds AND, on each family alone, it is no more than 1 % worse than U_TQ (section 207's
+condition: the mean of the family's per-scene effects).
+- **U_TQN qualifies:** it is the candidate to replace U_TQ on the Intel class. It has U_TQ's shape and device cost, so the next step is a chain
+  and page check as section 215's, then Keith's call.
+- **H98 holds but U_TQN fails the family condition:** the loss trades one family for the other at a quarter of the size, and nothing ships.
+- **H98 fails:** at a quarter of the size the correction is too coarse for the loss to matter. U_TQ stays, and the crop-normalised loss is the
+  half-size net's alone.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** C1 and C3 hold.
+- **P2:** H98 holds, at 1-3 %. The quarter net has the larger R gap to close, but a coarser correction to close it with, so I expect a gain
+  of about U_TN's size, not more.
+- **P3:** most of the gain is R's: U_TQN is at least 2 % below U_TQ on R.
+- **P4:** U_TQN qualifies: on C it is no more than 1 % worse than U_TQ.
+
+**The runs: two peer-runner fly jobs (the Brain Job Repo Report Runner), on the CPU.**
+1. **denoise-r98-train** at the round's code commit: render/upscale-net-r98.json, returned through rig-out with its sha-256, committed byte for
+   byte and unread, its hash checked against the report.
+2. **denoise-r98-test** at the commit holding that net: the results file, returned and committed the same way.
+
+Section 218 reads them.
+
+(Section 218 is held for round 98's verdict.)
