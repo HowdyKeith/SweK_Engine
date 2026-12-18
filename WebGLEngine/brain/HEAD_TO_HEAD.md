@@ -7775,3 +7775,134 @@ more than its import changed (70%): hit.
 
 **Gate.** tools/ship/headToHead168-selfcheck.mjs, 12 sabotages, all red by name; one (a recorded lib added to the kept list) was caught
 only by accident, and row 1a now pins the kept list exactly.
+
+## Round H169, REGISTERED 2026-12-18 -- Shiu et al.'s Ir94e and antennal-grooming predictions, on Brian2's rule
+
+**Why.** Backlog `fly-shiu-more-predictions`: two more of Shiu et al. 2024's model predictions on the v783 graph, now that the port runs
+the published model's refractory rule by default (H168). **Where the bars come from:** Shiu's repository (commit 91bdd1e7, MIT) ships
+the figure code (figures.ipynb) but no figure data, so each bar below is the paper's claim as I recall it, shaped by what the notebook
+measures. They are qualitative on purpose; the paper ran the v630 graph.
+  * Fig. 3b (notebook cells 23-28): a sugar x Ir94e frequency grid read at MN9. The paper's claim: Ir94e GRN activation reduces
+    sugar-evoked MN9 firing (and Ir94e alone does not drive it).
+  * Fig. 5g and S5c (cells 62-72): JON-CE and JON-F driven alone, read at aBN1; then JON-F again with three inhibitory neurons silenced
+    (`three_inhibitory`; two of the notebook's three ids are in v783). The claim: JON-CE drives aBN1, JON-F much less, and silencing
+    those inhibitory neurons lets JON-F drive it.
+  * Fig. 5 (cells 50-60): all JONs driven, read at aDN1 (`id_DN1_1`) and aDN2 (`id_DN2_l`). The claim: the antennal-grooming DNs fire.
+
+**Run.** brain/lifShiuWgsl.mjs's active-set step on its default (Brian2's) rule; 10,000 steps (1 s), seeds 0-9; Poisson input on the
+listed neurons. Neuron lists: flysim's data/shiu_named_sets.json (MIT; neu_ir94e 18, neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16, the
+aBN1/aDN1/aDN2 ids, three_inhibitory 2), read with ids as strings; sugar is Shiu's 20 (brain/flywireData.mjs SUGAR_GRN_630). Arms:
+  * sugar 100 Hz alone; sugar 100 + Ir94e 100; sugar 100 + Ir94e 200; Ir94e 200 alone (read: Shiu's MN9).
+  * JON-CE 100; JON-CE 200; JON-F 100; JON-F 200; JON-F 200 with three_inhibitory silenced (read: aBN1).
+  * all JONs (CE + F + D_m) 200 Hz (read: aDN1, aDN2).
+Every arm also counts whole-brain spikes per trial; an arm is a RUNAWAY if that exceeds 5x the sugar 150 Hz base arm of H166
+(12,847.7, so 64,239).
+
+**Checks (the round is NOT WEIGHED unless all pass).** V1 every listed neuron found (20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, MN9, aBN1,
+aDN1, aDN2, both inhibitory). V2 every voltage finite. V3 no arm a RUNAWAY.
+
+**Verdicts (each part on its own).**
+  * IR94E INHIBITS if Shiu's MN9 under sugar + Ir94e is at least 20% below sugar alone at both Ir94e rates and Ir94e alone gives under
+    5 Hz; else IR94E DOES NOT INHIBIT (saying which failed).
+  * CE DRIVES aBN1 if JON-CE gives aBN1 at least 10 Hz at 200 Hz; F WEAKER if JON-F's aBN1 at 200 Hz is under half of JON-CE's;
+    RELEASE if silencing the two inhibitory neurons raises JON-F's aBN1 at 200 Hz by at least 50% and at least 5 Hz.
+  * GROOMING DNs FIRE if all JONs at 200 Hz give aDN1 and aDN2 each at least 10 Hz.
+
+**Predictions.** All checks pass 80%. IR94E INHIBITS 65%. CE DRIVES aBN1 75%. F WEAKER 60%. RELEASE 50%. GROOMING DNs FIRE 60%.
+
+## Round H169, RESULT (run 2026-12-18 on this sandbox's CPU, 678 s; brain/rig-results/head-to-head169.json)
+
+**Verdict: IR94E INHIBITS; CE DRIVES aBN1; F WEAKER; RELEASE; GROOMING DNs FIRE.** All three checks passed: every listed neuron found
+(20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, both inhibitory neurons, and MN9, aBN1, aDN1, aDN2), every voltage finite, and no arm a runaway
+(the largest, all JONs at 200 Hz, is 38,916 spikes per trial against the 64,239 bar).
+
+| Arm (10 trials, 1 s, Brian2's rule) | Read | Hz | Whole-brain spikes per trial |
+|---|---|---|---|
+| Sugar 100 Hz | Shiu's MN9 | 62.2 | 9,035 |
+| Sugar 100 + Ir94e 100 | Shiu's MN9 | 9.9 (cut 84%) | 7,904 |
+| Sugar 100 + Ir94e 200 | Shiu's MN9 | 1.9 (cut 97%) | 11,576 |
+| Ir94e 200 alone | Shiu's MN9 | 0.0 | 7,976 |
+| JON-CE 100 / 200 | aBN1 | 27.3 / 68.5 | 9,467 / 20,523 |
+| JON-F 100 / 200 | aBN1 | 1.0 / 3.2 | 6,395 / 13,130 |
+| JON-F 200, the two inhibitory neurons silenced | aBN1 | 31.1 (9.7x) | 13,822 |
+| All JONs 200 | aDN1 / aDN2 | 34.6 / 35.0 | 38,916 |
+
+- **Ir94e:** the Ir94e taste neurons cut sugar's drive to MN9 sharply (84% at 100 Hz, 97% at 200 Hz) and drive it not at all on their own,
+  as Shiu et al. predict.
+- **Grooming:** JON-CE drives aBN1 strongly; JON-F barely does (3.2 against 68.5 Hz), and silencing the two inhibitory neurons lifts
+  JON-F's aBN1 almost tenfold, to 31 Hz. Driving every JON fires both grooming descending neurons at about 35 Hz.
+- **What the bars rest on:** the paper's claims as I read them (direction, and "weaker" as under half), not its figures' numbers; the
+  registration said so. Each part cleared its bar by a wide margin, so the outcome does not hang on where a bar sits.
+- **After the run, before grading counted:** the gate found that a cut of exactly 20% read as 19.999...% through the division; the
+  library now compares without dividing. This run's cuts are 84% and 97%, so nothing moved, and the gate's row 6 re-grades the record to the
+  same verdict. H168's import check (C3) now treats files of rounds after H168 as allowed on the main library; H168's recorded verdict does
+  not change (its record held no such file).
+- **Gate:** 12 deliberate breaks of the library, each red by name on the first try.
+- **Predictions:** 6 of 6 hit (checks pass 80%, IR94E INHIBITS 65%, CE DRIVES aBN1 75%, F WEAKER 60%, RELEASE 50%, GROOMING DNs FIRE 60%).
+
+The lists are flysim's data/shiu_named_sets.json (MIT, Copyright (c) 2026 Patrick Keough), commit 47b7efd5.
+
+## Round H170, REGISTERED 2026-12-18 -- Shiu et al.'s figure 3b/3c and 5g values, point by point
+
+**Why.** H169 graded the Ir94e and grooming predictions on direction only. This round compares the port's numbers with the
+paper's own figures (Shiu et al. 2024, Nature 634:210, open access as PMC11446845): the MN9 heatmaps for sugar with bitter
+(fig. 3b) and sugar with Ir94e (fig. 3c), and the aBN1 curves for JO-CE and JO-F (fig. 5g). The figures used FlyWire v630,
+21 sugar and 21 bitter neurons and 30 trials per point; this round uses v783 (20 and 20 of those ids exist in it, the same 18
+Ir94e, flysim's 69 JO-CE and 60 JO-F), 10 trials, and Brian2's refractory rule (the main library's default). Shiu's MN9 is the
+same id in both (720575940660219265, the figure notebook's `id_mn9`).
+
+**How the reference values were read** (before any arm was run). The figure images (media.springernature.com, 41586_2024_7763_
+Fig3_HTML.png and Fig5_HTML.png). Fig. 3: each heatmap cell's centre pixel matched to the nearest colour of the figure's own
+colour bar (ticks 0-80 Hz at y 810/717/624/530/436; worst colour distance 7 of 441). Both heatmaps are 11 x 11; their bottom rows
+agree cell for cell (sugar alone), so row and column i are 20 i Hz, 0-200. Fig. 5g: marker centres, 2.866 px per Hz. Reading error
+is about 2 Hz.
+
+| MN9, Hz (fig. 3) | sugar 60 | 100 | 140 | 200 |
+|---|---|---|---|---|
+| sugar alone (mean of 3b and 3c bottom rows) | 36.2 | 66.5 | 79.7 | 92.6 |
+| + Ir94e 40 / 100 / 200 | 6.7 / 1.2 / 1.0 | 54.2 / 16.6 / 3.7 | 73.8 / 53.1 / 25.7 | 88.8 / 77.5 / 63.1 |
+| + bitter 40 / 100 / 200 | 10.8 / 1.0 / 0.5 | 44.6 / 4.2 / 1.0 | 65.3 / 23.4 / 1.2 | 78.7 / 54.2 / 11.2 |
+
+| aBN1, Hz (fig. 5g), JO rate 20-180 | 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 | 180 |
+|---|---|---|---|---|---|---|---|---|---|
+| JO-CE | 0 | 0 | 3.5 | 13.0 | 25.5 | 37.7 | 47.1 | 54.8 | 61.4 |
+| JO-F | 0 | 0 | 0.3 | 0.7 | 1.0 | 0.9 | 1.0 | 1.4 | 2.1 |
+
+**Run.** 46 arms, each 10 seeds x 10,000 steps (1 s): the 28 cells above (sugar alone at 4 rates, with Ir94e at 3 x 4, with
+bitter at 3 x 4), reading Shiu's MN9, and JO-CE and JO-F each at the 9 rates, reading aBN1. Whole-brain spikes counted in every arm.
+
+**Checks.** V1 every listed neuron found (20 sugar, 18 Ir94e, 20 bitter, 69 JO-CE, 60 JO-F; MN9, aBN1). V2 every voltage finite.
+V3 no arm a runaway (whole-brain spikes per trial above 64,239, H169's bar). Any failure: NOT WEIGHED.
+
+**Verdicts.** A point is within tolerance when |port - figure| <= max(10 Hz, 25% of the figure's value).
+- FIG 3 MATCHES: at least 23 of the 28 MN9 cells within tolerance; else FIG 3 DIFFERS.
+- FIG 5G MATCHES: at least 15 of the 18 aBN1 points within tolerance; else FIG 5G DIFFERS.
+- IR94E SPARES STRONG SUGAR: sugar 200 + Ir94e 200 gives MN9 at least 40 Hz and sugar 200 + bitter 200 at most 25 Hz (the
+  paper's headline contrast, 63.1 against 11.2); else NO SPARING.
+The report also gives each figure's RMS error and largest miss.
+
+**Predictions.** All checks pass 80%. FIG 3 MATCHES 65%. FIG 5G MATCHES 75%. IR94E SPARES STRONG SUGAR 55%.
+
+## Round H170, RESULT (run 2026-12-18 on this sandbox's CPU, 2,370 s; brain/rig-results/head-to-head170.json)
+
+**Verdict: NOT WEIGHED.** V1 and V2 passed; V3 failed on one arm: sugar 200 + Ir94e 200 averaged 81,316 whole-brain spikes per
+trial, above the 64,239 bar. Its MN9 trials ran 10-67 spikes, so some seeds ran away and some did not (only the average spike count
+was recorded per arm, so I cannot say which). Everything below is unweighed.
+
+- **Fig. 5g, aBN1: the port reproduces the curve.** All 18 points within tolerance, RMS error 0.7 Hz: JO-CE 3.3 / 14.4 / 27.3 /
+  38.4 / 46.8 / 55.3 / 62.1 Hz at 60-180 Hz against the figure's 3.5 / 13.0 / 25.5 / 37.7 / 47.1 / 54.8 / 61.4, and JO-F at most
+  2.3 Hz throughout (figure at most 2.1).
+- **Fig. 3, MN9: 25 of 28 cells within tolerance, RMS 6.8 Hz** (it would read FIG 3 MATCHES). The port runs a few Hz under the
+  figure almost everywhere (sugar alone 26.8 / 62.2 / 74.7 / 90.4 against 36.2 / 66.5 / 79.7 / 92.6). The bitter half matches in
+  all 12 cells. The three misses are all Ir94e at 100-200 Hz with sugar at 140-200 Hz, where the port's Ir94e cuts harder than the
+  figure: 39.0 vs 53.1, 10.7 vs 25.7, and the runaway arm, 45.6 vs 63.1.
+- **The headline contrast would hold:** at sugar 200, Ir94e 200 leaves MN9 at 45.6 Hz and bitter 200 at 7.1 Hz (figure 63.1 and
+  11.2). It would read IR94E SPARES STRONG SUGAR, but it rests partly on the runaway arm.
+- **Ir94e at 200 Hz pushes the brain toward runaway on its own terms:** with sugar 60 it already averaged 40,036 spikes per trial
+  (sugar 60 alone: 4,186), and with sugar 200 it crossed the bar. Bitter at 200 Hz never did (at most 16,588). I have not checked
+  whether Shiu's own code does the same on v783, or whether v630 (the figures' connectome) does.
+- **Differences from the figures this round could not remove:** v783 rather than v630, 20 rather than 21 sugar neurons, and 10 rather
+  than 30 trials per point. The port running a few Hz low on MN9 is the direction one fewer sugar neuron would push it; that is a
+  guess, not a test.
+- **Gate:** 14 deliberate breaks, each red by name; two of them (an arm list that loses arms) also throw afterwards.
+- **Predictions:** checks pass (80%) missed. The other three cannot be graded; unweighed, all three would have hit.

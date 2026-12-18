@@ -42,12 +42,12 @@ ok("3c H145's and H148's page drivers load fly-brain.html?rule=port", drv.every(
 // 4: the check logic on synthetic records.
 const good = { defaults: d, imports: { ...im }, gates: H.flyGates(ENG).map((g) => ({ gate: g, exit: 0, seconds: 1 })) };
 const C = (r) => H.checks(r).map((c) => c.ok).join();
-const stray = { ...good, imports: { ...im, "tools/ship/headToHead999.mjs": ["Wgsl"] } };
+const stray = { ...good, imports: { ...im, "tools/ship/someTool.mjs": ["Wgsl"] } }, later = { ...good, imports: { ...im, "tools/ship/headToHead999.mjs": ["Wgsl"], "tools/ship/headToHead168x.mjs": ["Wgsl"] } };
 const unmoved = { ...good, imports: { ...im, "tools/ship/headToHead151.mjs": ["Wgsl"] } };
 const red = { ...good, gates: good.gates.map((g, i) => (i === 3 ? { ...g, exit: 1 } : g)) }, few = { ...good, gates: good.gates.slice(0, 5) };
 const badDef = { ...good, defaults: { ...d, main: { ...d.main, stepCpuActive: false } } };
 ok("4 the checks: all pass on a clean record; a stray import or an unmoved file fails C3; a red gate or too few gates fail C4; a wrong default fails C1; the verdict names them",
-   C(good) === "true,true,true,true" && C(stray) === "true,true,false,true" && C(unmoved) === "true,true,false,true" && C(red) === "true,true,true,false" && C(few) === "true,true,true,false"
+   C(good) === "true,true,true,true" && C(stray) === "true,true,false,true" && C(later) === "true,true,false,true" && H.laterRound("tools/ship/headToHead169Cmd.mjs") && H.laterRound("tools/ship/headToHead200-selfcheck.mjs") && !H.laterRound("tools/ship/headToHead151.mjs") && !H.laterRound("tools/ship/headToHead168.mjs") && C(unmoved) === "true,true,false,true" && C(red) === "true,true,true,false" && C(few) === "true,true,true,false"
    && C(badDef) === "false,true,true,true" && H.verdictOf(H.checks(good)).verdict === "DEFAULT SWITCHED" && H.verdictOf(H.checks(red)).verdict === "NOT SWITCHED (C4)",
    [C(good), C(stray), C(red), C(badDef)].join(" | "));
 const fg = H.flyGates(ENG);

@@ -55,10 +55,14 @@ export async function defaults({ T = H165.TESTNET } = {}) {
     return { main: sum(b, "b2", "port"), port: { ...sum(p, "port", "b2"), explicitB2: eqSpikes(p.stepCpu.b2, b.stepCpu.b2) && eqSpikes(p.stepCpuActive.b2, b.stepCpuActive.b2) } };
 }
 
+/** A round registered after this one (headToHead169 on): new code is meant to use the main library, so C3 does not call it a stray.
+ *  Added at H169, after H168's result; it changes no recorded verdict (H168's own record held no such file). */
+export function laterRound(f) { const m = /^tools\/ship\/headToHead(\d+)(Cmd|-selfcheck)?\.mjs$/.exec(f); return !!m && Number(m[1]) > 168; }
+
 export function checks(r) {
     const four = (s) => s.stepCpu && s.stepCpuActive && s.makeLifCpu && s.lifWgsl;
     const wgslUsers = Object.entries(r.imports).filter(([, v]) => v.includes("Wgsl")).map(([k]) => k);
-    const strays = wgslUsers.filter((f) => !KEEP.includes(f)), unmoved = BEFORE.filter((f) => !KEEP.includes(f) && !(r.imports[f] || []).includes("Port"));
+    const strays = wgslUsers.filter((f) => !KEEP.includes(f) && !laterRound(f)), unmoved = BEFORE.filter((f) => !KEEP.includes(f) && !(r.imports[f] || []).includes("Port"));
     const red = (r.gates || []).filter((g) => g.exit !== 0).map((g) => g.gate);
     return [
         { name: "C1 the library's default is Brian2's rule: stepCpu, stepCpuActive, makeLifCpu and the kernel text without rules equal rules: 'brian2' and differ from 'port'", ok: four(r.defaults.main), detail: JSON.stringify(r.defaults.main.spikes) },
