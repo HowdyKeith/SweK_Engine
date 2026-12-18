@@ -1,0 +1,47 @@
+
+13. A SMALL REAL RUN of the command (12 frames, 1 repetition): the equality is graded; NO TIMING IS PRINTED here (the registered read is the command's own run)   (the section before took 0.2 s)
+  PASS  the command ran: exit 0 (or 3 where this machine has no browser page), a record was written, stderr says nothing else   exit 0
+  PASS  this machine runs a page (a trivial script came back with 42): so the try-out's page ran too, exit 0, with its measurement and agent in the record
+  PASS  the record is a try-out: shortened, 12 frames, 1 repetition, the platform and node version of this process
+  PASS  NODE: six flights of 12 frames = 72 steps; the fast model equals the reference on every one, and so does the phased copy   72 steps, 0 differ
+  PASS  NODE: the six phases are numbers, their shares sum to 1, and the footprint is a share between 0 and 1
+  PASS  NODE: the reference's and the fast model's per-step clocks are numbers over 72 steps (their values are not printed here)
+  PASS  PAGE (Chromium's V8): the same, in the browser: the fast model equals the reference on all 72 steps, and the page's N_act series equal node's for both models   72 steps, 0 differ; Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+  PASS  PAGE: no page error; the page's clocks are numbers (their values are not printed here)
+  ----  the try-out's own cost: 15.4 s
+
+13b. THE REGISTERED MEASUREMENT (6 flights of 157 frames, 7 repetitions), printed once the committed local reading exists   (the section before took 15.4 s)
+  PASS  the registered run: 6 flights of 157 frames, 7 repetitions, not shortened, 942 steps equal-checked in node   171.9 s of this gate's clock; win32
+  ----  the registered measurement, 171.9 s of this gate's clock, and the forecasts of section 48 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  node v24.15.0 on win32; page: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36
+  ----  the units' boxes need 100.0% of the frame's pixels (200 x 150 of 200 x 150)
+  ----  NODE: 6 flights, 942 steps each, 7 repetitions alternating the reference and the fast model; frames 200 x 150
+  ----  NODE equality: the fast model equals the reference on 942 steps; the phased copy equals the reference
+  ----  NODE REFERENCE, ms: step median 1.719 (min 0.397, p90 3.407, max 13.819) over 6594 steps
+  ----  NODE FAST, ms: step median 0.797 (min 0.091, p90 1.396, max 9.460) over 6594 steps; ratio 2.16 x
+  ----  NODE the reference's phases (share of the phased copy's time, median ms a step): scale 29.0% (0.473), filters 15.9% (0.258), halves 33.9% (0.551), lowpass 7.3% (0.118), integrals 12.7% (0.196), units 1.1% (0.018); the phases sum to 1.869 ms a step
+  ----  PAGE: 6 flights, 942 steps each, 7 repetitions alternating the reference and the fast model; frames 200 x 150
+  ----  PAGE equality: the fast model equals the reference on 942 steps; the phased copy equals the reference
+  ----  PAGE REFERENCE, ms: step median 2.000 (min 0.500, p90 2.900, max 7.700) over 6594 steps
+  ----  PAGE FAST, ms: step median 0.700 (min 0.000, p90 1.200, max 4.300) over 6594 steps; ratio 2.86 x
+  ----  PAGE the reference's phases (share of the phased copy's time, median ms a step): scale 24.2% (0.500), filters 15.6% (0.300), halves 33.1% (0.700), lowpass 7.5% (0.200), integrals 18.6% (0.400), units 0.9% (0.000); the phases sum to 2.322 ms a step
+  ----  FORECAST M1: HELD -- the fast model's nAct and active flags equal the reference's, bit for bit, on every step, in node   equal on all 942 steps
+  ----  FORECAST M2: HELD -- the same in the page, and the page's N_act series equal node's, for both models   page: equal on all 942 steps; series equal to node's
+  ----  FORECAST M3: HELD -- the largest of the reference's six phases is the half-detector pass (halves)   largest halves 33.9%; halves 33.9%, scale 29.0%, filters 15.9%, integrals 12.7%, lowpass 7.3%, units 1.1%
+  ----  FORECAST M4: MISSED -- the units' boxes are under 5.0% of the step and the scaling under 10.0%   units 1.1%, scale 29.0%
+  ----  FORECAST M5: HELD -- the units' boxes need at least 90.0% of the frame's pixels   100.0% (200 x 150 of 200 x 150)
+  ----  FORECAST M6: HELD -- the fast model's median is at least 1.2 x faster than the reference's, in node   2.16 x (reference median 1.719 ms, fast 0.797 ms)
+  ----  FORECAST M7: HELD -- ... at least 2 x faster   2.16 x (reference median 1.719 ms, fast 0.797 ms)
+  ----  FORECAST M8: MISSED -- ... at least 3 x faster   2.16 x (reference median 1.719 ms, fast 0.797 ms)
+  ----  FORECAST M9: HELD -- the fast model's median is <= 1 ms in node   0.797 ms (the reference's 1.719)
+  ----  FORECAST M10: MISSED -- in the page, the ratio of the medians is within 30.0% of node's   page 2.86 x against node's 2.16 x (page: reference 2.000 ms, fast 0.700 ms)
+  ----  FORECAST M11: MISSED -- the fast model's p90 is <= 1.5 x its own median in node   p90 1.396 against median 0.797 ms (1.75 x), max 9.460
+  ----  FORECAST M12: HELD -- ON THE RIG, in the page: the fast model's median is <= 1 ms and at least 1.5 x faster than the reference's (the gate's clock is graded apart)   fast 0.700 ms, reference 2.000 ms, 2.86 x
+  PASS  the registered forecasts were graded and printed (a verdict is not asserted)
+STEP_JSON {"skipped":false,"failed":false,"platform":"win32","nodeVersion":"v24.15.0","frames":157,"reps":7,"shortened":false,"node":{"flights":6,"steps":942,"reps":7,"equal":{"steps":942,"bad":0,"phasedBad":0,"first":null},"ref":{"n":6594,"median":1.7193999999872176,"p90":3.406600000016624,"max":13.818599999998696,"min":0.3973999999871012},"fast":{"n":6594,"median":0.7966000000014901,"p90":1.3957999999984168,"max":9.459900000016205,"min":0.09090000001015142},"ratio":2.158423299000755,"phases":{"scale":{"median":0.4729000000079395,"share":0.2903582482507544},"filters":{"median":0.2582000000111293,"share":0.15860685609107544},"halves":{"median":0.5509999999776483,"share":0.33869343101496313},"lowpass":{"median":0.11790000001201406,"share":0.07344383864476771},"integrals":{"median":0.1964999999909196,"share":0.12747972348096798},"units":{"median":0.01840000000083819,"share":0.011417902517471362}},"phaseTotalMs":1.869302920228016,"needed":{"share":1,"needW":200,"needH":150}},"page":{"flights":6,"steps":942,"reps":7,"equal":{"steps":942,"bad":0,"phasedBad":0,"first":null},"ref":{"n":6594,"median":2,"p90":2.899999976158142,"max":7.699999988079071,"min":0.5},"fast":{"n":6594,"median":0.7000000476837158,"p90":1.199999988079071,"max":4.300000011920929,"min":0},"ratio":2.857142662515459,"phases":{"scale":{"median":0.5,"share":0.24202453961882556},"filters":{"median":0.30000001192092896,"share":0.15645705532323154},"halves":{"median":0.699999988079071,"share":0.3310736199006093},"lowpass":{"median":0.19999998807907104,"share":0.07464723909032804},"integrals":{"median":0.40000003576278687,"share":0.18638036812886816},"units":{"median":0,"share":0.009417177938137422}},"phaseTotalMs":2.3219373218736417,"needed":{"share":1,"needW":200,"needH":150}},"agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36","pageWanted":true,"pageNote":null,"pageErrors":[]}
+
+14. THE GATE'S OWN COST   (the section before took 171.9 s)
+  ----  forecast M12 (the clock half): MISSED -- the gate runs in 120 s or less here   187.4 s (of which the registered measurement of 13b: 171.9 s; graded on the whole clock, as registered) (the section 14 line is the last the gate prints before its verdict)
+  PASS  M12's clock row is printed above and the gate's clock is a number (a verdict is not asserted)
+
+11/11 checks pass
