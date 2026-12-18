@@ -118,10 +118,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-port-gap",
-        blocker: "OPEN -- runs here: Brian2 2.11.0 and Shiu's model.py (MIT, commit 91bdd1e7) install in a scratch venv in a few minutes (see H164); our port is brain/lifShiuWgsl.mjs.",
+        blocker: "CLOSED 2026-12-18 by H165 (brain/HEAD_TO_HEAD.md): EXACT; MATCHES BRIAN2. The gap is Brian2 dropping every write to v and g while a neuron is refractory (Shiu's '(unless refractory)'), which the port and flysim keep; with that rule and Brian2's step order the port's arithmetic matches Brian2 to the spike on a test net and within 3% on the connectome (sugar 12,795 vs 12,754 spikes, MN9 78.1 vs 80.4 Hz). Follow-up fly-port-brian2-mode.",
         what: "H164: on identical inputs and connectome our port of Shiu's model fires about 24% more than his Brian2 code at baseline (MN9 +18%) and 1.8x more in the runaway. Find the cause and decide whether to fix the port.",
         how: "Compare one small deterministic case first (a 3-neuron chain with a fixed input spike train, no Poisson): v and g traces from Brian2 vs stepCpu. Then isolate: (a) integration (Brian2 'linear' exact update vs ours), (b) Poisson input application (PoissonInput on v, weight w_syn*f_poi, input neurons rfc 0), (c) delay and refractory handling. Register a bar (e.g. sugar-arm spikes within 5% of Brian2 over 30 seeds) before changing the port, and re-grade H142 after any change.",
         why: "Every fly result so far is stated on our port; a known systematic gap to the published code should be closed or measured before more predictions are reported.",
+    },
+    {
+        id: "fly-port-brian2-mode",
+        blocker: "OPEN -- runs here; the GPU kernel's check needs a WebGPU device (this sandbox's emulated one is enough for agreement, Greener for speed).",
+        what: "H165 found our port (brain/lifShiuWgsl.mjs, after flysim) keeps synaptic and Poisson input that Shiu's Brian2 code drops while a neuron is refractory, inflating firing about 25% at baseline. Give the port a Brian2-rule mode and re-grade the fly rounds that rest on absolute rates.",
+        how: "Add rules: 'brian2' to stepCpu, stepCpuActive and the WGSL kernel (integrate -> threshold -> inputs -> reset; no write to v or g while refractory), defaulting to the port's current rule so every recorded round reproduces. Gate: equal to H165's stepBrian2 spike for spike on its test net, GPU equal to CPU, the active-set skip equal to the plain step. Then re-run H142, H151, H154, H155 and H163 under the new mode as one registered re-grade round (bars registered before the run), and decide whether the fly page and later rounds switch to it.",
+        why: "Every fly result so far is on a rule that differs from the published model; H165 measured the difference but changed nothing in brain/.",
     },
     {
         id: "fly-shiu-more-predictions",

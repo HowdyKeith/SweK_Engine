@@ -7521,3 +7521,54 @@ If MATCHES BRIAN2 holds, a later gated change may give the port a Brian2-rule mo
 
 **Predictions.** EXACT 90%. Sugar spikes within 5% 70%. Sugar MN9 within 10% 75%. Alone within 5% 55%. H142 REPRODUCED 90%.
 The one arm runs away on 1-4 of 10 seeds 50%.
+
+## Round H165, RESULT (run 2026-12-18 on this sandbox's CPU; 840 s; brain/rig-results/head-to-head165.json)
+
+**EXACT; MATCHES BRIAN2; H142 REPRODUCED.** All three checks passed: the Brian2 side is model.py's own equations (sha fc45837d7122...)
+with 15 driven neurons; the arms found 20, 21 and 12 driven neurons with every voltage finite; the stepper under the port's rules
+reproduced stepCpu exactly on the test net (19,378 spikes, 0 differing steps).
+
+**The cause of H164's gap is two step rules, and one of them is nearly all of it.** On the 300-neuron test net (5,000 steps):
+
+| Rule | Spikes |
+|---|---|
+| Brian2 (Shiu's model.py, Brian2 2.11) | 12,268 |
+| Brian2 rules, float64 | **12,268 -- 0 differing steps** |
+| Brian2 rules, float32 | 12,216 |
+| Port (stepCpu) | 19,378 |
+| Port + Brian2's order only | 19,279 |
+| Port + Brian2's refractory drop only | 12,312 |
+
+The refractory rule is the one that matters: Shiu marks v and g "(unless refractory)", and Brian2 then drops every write to them while
+a neuron is refractory -- a synaptic arrival during the 2.2 ms, and a Poisson kick that lands in the step a driven neuron spikes. Our
+port, following flysim, adds those arrivals to g and fires on them when the refractory period ends. The order rule (Brian2 applies
+inputs after the threshold check) only shifts a kicked neuron's spike one step later.
+
+**On the real connectome, under Brian2's rules (float32, a different random stream from Brian2's, so means only):**
+
+| Arm | Spikes / trial (Brian2) | Shiu's MN9 (Brian2) | Other MN9 |
+|---|---|---|---|
+| Sugar, 30 seeds | 12,794.7 (12,754.4), **+0.3%** | 78.1 Hz (80.4), **-2.9%** | 58.2 Hz |
+| One (sugar + 720575940629884119), 10 seeds | 77,231.5 (50,701.5) | 78.6 Hz (75.7) | 56.5 Hz |
+| 12 right LB3b alone, 10 seeds | 440,454.0 (430,639.8), **+2.3%** | 0.0 Hz (0) | 0.4 Hz |
+
+All three graded comparisons are inside their bars (5%, 10%, 5%). The one arm ran away on 2 of its 10 seeds (225,793 and 442,998
+spikes), exactly as often as Brian2's did (2 of 10); its mean differs only through which seeds tip. H142 by its own rule: MN9 68.1 Hz
+over both sides and 30 trials, REPRODUCED (the port gave 77.8 Hz there: 95.3 right, 60.2 left).
+
+**What this changes.**
+  * Our port and flysim are not Shiu's model on this point: both keep input that Brian2 drops during refractoriness, and on the
+    real brain that inflates firing by about a quarter at baseline and nearly doubles the runaway. With the rule fixed, the port's
+    arithmetic matches Shiu's code to the spike on a test net and to within 3% on every graded connectome mean.
+  * Every fly number from H142 to H163 is a statement about the port's rule. The qualitative findings checked so far stand under
+    Brian2's rules: sugar drives MN9 (H142), the right MN9 fires faster than the left under Shiu's left-side sugar set (78.1 against
+    58.2 Hz, a ratio of 1.34 where the port gave 1.58, H157), and the 12 right LB3b alone run away (H163, now also H164). Absolute
+    rates, and findings that rest on them (the silencing cuts of H151/H154/H155, the onset count of H163), are not re-checked.
+  * Nothing in brain/ changed: stepBrian2 lives in this round's library. A Brian2-rule mode for the port (CPU, active-set and GPU
+    kernel) is the follow-up, gated, with the rounds above re-graded on it.
+  * A measurement note: the general stepper de-optimised in V8 after a few full-brain trials (about 4x slower from the fourth); the
+    default case got its own float32 loop, held equal to the general one by gate row 6b. The first full run was stopped for this and
+    restarted; it produced no result.
+
+**Predictions:** 6 of 6 hit. EXACT (90%): hit. Sugar spikes within 5% (70%): hit. Sugar MN9 within 10% (75%): hit. Alone within 5%
+(55%): hit. H142 REPRODUCED (90%): hit. One arm runs away on 1-4 of 10 (50%): hit (2).
