@@ -6909,3 +6909,22 @@ Also reported, not graded: every CB0493's synapses onto both MN9, and the same f
 - MIRRORED (35%).
 - ONE-SIDED (35%).
 - DNge062 has exactly one partner on the opposite side (70%).
+
+## Round H156, RESULT (run 2026-12-18 on this box) -- MIRRORED: both "extra" inputs have partners that reach the other MN9
+
+All three validity checks passed: the files on their pins; both MN9 and both focus neurons in both tables, typed CB0493 and DNge062; 720575940632252743 makes 281 synapses onto Shiu's MN9. Annotations from H153's pinned table (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026).
+
+| Neuron | Side | Onto Shiu's MN9 (right) | Onto the other MN9 (left) |
+|---|---|---|---|
+| CB0493 720575940632252743 (H144's input) | left | **281** | 10 |
+| CB0493 720575940621261296 (its partner) | right | 11 | **321** |
+| DNge062 720575940627099338 (H144's input) | left | **561** | 11 |
+| DNge062 720575940615023535 (its partner) | right | 6 | **631** |
+
+Every one of these, and both MN9, is marked Completed in the connectome and carries no outlier status in the annotations.
+
+- **The left MN9 has its own CB0493 and its own DNge062,** each making as many or more synapses onto it (321 and 631) as the right MN9 gets from its pair (281 and 561). Each pair crosses the midline: the left neuron drives the right MN9 and the right neuron the left.
+- **A correction to H144.** H144 called 720575940627099338 and 720575940632252743 "two excitatory inputs that only the right MN9 has". That was true by neuron id and wrong by cell type: the left MN9's inputs of the same two types are different neurons, which H144 compared by id and so did not see. H144's measurements stand (silencing those two takes the right MN9 from 95.3 to 67.9 Hz); its reading of them as anatomy the left lacks does not.
+- **So the two MN9's different rates under sugar are not a missing input on one side,** and not a tracing gap on these neurons. Where the difference does come from (for example, how strongly sugar drives each side's CB0493 and DNge062, or the larger share of the common inhibitor H144 found on the left) is not tested here.
+
+Predictions (4 of 5): valid (95%), exactly one partner (80%), MIRRORED (35%), DNge062 has exactly one partner (70%) -- hit; ONE-SIDED (35%) -- missed, as it had to be if MIRRORED hit.

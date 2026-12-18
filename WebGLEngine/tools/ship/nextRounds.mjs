@@ -54,11 +54,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-mn9-wiring-annotations",
-        blocker: "OPEN -- the data is ready: the licence was read for H153 (no licence file; README asks for five citations), so the table is fetched on demand from commit a83b277, hash-pinned (headToHead153.mjs ANNOT_PIN), never committed.",
+        blocker: "CLOSED 2026-12-18 by H156 (brain/HEAD_TO_HEAD.md): MIRRORED -- each of H144's two \"extra\" inputs (CB0493, DNge062) has a partner on the other side that drives the other MN9 as strongly (321 and 631 synapses); all are Completed. H144 compared inputs by id, not by type. Why the two MN9 still fire at different rates under sugar is not tested.",
         progress: "H153 (2026-12-18) named both MN9 as the CB0701 pair (Shiu's id on the right). H155 found the extra input 720575940632252743 is CB0493 and carries the sugar drive left after the CB0553 pair; the other, 720575940627099338, is DNge062. Next: does CB0493 have a partner on the other side, and does it reach the other MN9?",
         what: "H144 found the right MN9 outfires the left (95 vs 60 Hz under sugar) because it has two extra excitatory inputs (720575940627099338, 720575940632252743) and takes less of a shared inhibitor (720575940610677828). Are those two inputs real left/right anatomy or a gap in FlyWire's tracing of the left side?",
         how: "Read the cell types of the right MN9's inputs and look for their left-side homologues and those homologues' synapses onto the left MN9 (and the completeness/proofreading status of each). Register what would count as 'real anatomy' before looking.",
         why: "Says whether the H142/H144 asymmetry is the fly or the dataset.",
+    },
+    {
+        id: "fly-mn9-rate-difference",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "Under sugar the two MN9 fire at different rates (Shiu's 95 Hz, the other 60 Hz in H142/H144), yet H156 found their main inputs mirrored (each has its own CB0493 and DNge062, crossing the midline). Where does the difference come from?",
+        how: "Under sugar at 100-150 Hz, read each side's CB0493, DNge062 and CB0553 rates and their input counts from the sugar GRNs (20 found; one of Shiu's 21 is missing from v783 -- which side was it on?), and H144's common inhibitor's share onto each MN9. Register what would count as explained before running.",
+        why: "Closes the asymmetry question H142 opened: a property of the fly's wiring, of the GRN list, or of the missing 21st GRN.",
     },
     {
         id: "fly-shiu-more-predictions",
