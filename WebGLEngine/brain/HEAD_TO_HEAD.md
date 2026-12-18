@@ -6829,3 +6829,32 @@ All four validity checks passed: pins, 20 sugar GRNs, both MN9 and both CB0553 f
 - **Not tested here:** whether CB0553 corresponds to a neuron Shiu's paper names, and what carries the remaining 16% to Shiu's MN9.
 
 Predictions (5 of 5): valid (90%), CARRIES MOST (55%), at least 10 points beyond either alone (85%; 35 points), at least the independent figure (60%), the other MN9 cut by half or more too (60%; 95.5%) -- all hit.
+
+## Round H155, REGISTERED 2026-12-18 -- what carries the last 16%: MN9's own active inputs, with the CB0553 pair silenced
+
+### 1. Why
+In H154, with both CB0553 silenced, sugar at 100 Hz still drives Shiu's MN9 at 11.7 Hz (16% of the 71.3 Hz control). Whatever carries it must reach MN9 through MN9's own presynaptic partners, so the question is whether those partners, silenced, take out the rest, and whether one of them carries most of it.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, both CB0553 silenced in every arm, 30 one-second trials (seeds 0-29) per arm, each from rest. MN9 is Shiu's id 720575940660219265.
+1. **Base:** the pair silenced, nothing else; per-neuron rates summed over the trials.
+2. **Candidates:** neurons with at least one synapse onto Shiu's MN9, every outgoing synapse count positive (excitatory), and at least one spike in the base arm; ranked by base rate times synapse count onto Shiu's MN9 (ties: lower index); at most 20.
+3. **Arms:** each candidate silenced alone (with the pair), and all candidates silenced together (with the pair).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and both CB0553 found.
+2. The base arm's 30 trials equal H154's pair arm exactly, both MN9.
+3. At least one candidate.
+4. Every voltage finite.
+
+### 4. Verdict
+Residual = Shiu's MN9 in the base arm (30-trial mean); a candidate's share = 1 - arm / residual.
+- **DIRECT INPUTS** if silencing all candidates together brings Shiu's MN9 to 2 Hz or less; otherwise **NOT DIRECT** with the rate named.
+Also reported: the number of candidates (and how many qualified before the cap), each candidate's share with its FlyWire type where H153's table is on disk, and whether one candidate alone removes half the residual or more.
+
+### 5. Predictions
+- Valid (90%).
+- At least one candidate (95%).
+- DIRECT INPUTS (60%).
+- One candidate alone removes half the residual or more (45%).
+- At most 20 qualify, so the cap is not used (70%).
