@@ -2,7 +2,10 @@
 // The real connectome never enters the tree, so the round is held on a hand graph built with the registered ids: with the CB0553 pair
 // silenced a side relay still drives MN9, it is found as a candidate, and silencing it takes the rest; the candidate rules (excitatory,
 // active, ranked, capped), the H154 comparison and DIRECT INPUTS sit on their bars.
-// Sabotages: logged below once run.
+// Sabotages (scratch worktree, each restored), all red by name on the first run: S1 the silenced pair not excluded -> 3; S2 inhibitory
+// inputs allowed -> 2, 2b; S3 silent inputs allowed -> 2b, 3; S4 ranked by rate alone -> 2b; S5 ties to the higher index -> 2b; S6 a cap
+// of 21 -> 1, 2c; S7 the 2 Hz bar strict -> 4; S8 the half-residual bar strict -> 4; S9 check 2 on the right MN9 only -> 4b; S10 the
+// all-candidates arm's finiteness ignored -> 4b. (Before these, row 3 found the pair-as-candidate bug that the registration amends.)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
