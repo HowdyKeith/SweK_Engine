@@ -7154,3 +7154,37 @@ connectome as in H142; neither in the tree.
 - R CARRIES (55%).
 - LEFT SUPPRESSES (50%).
 - ADDS AT 75 (45%).
+
+## Round H160, RESULT (run 2026-12-18 on this box's CPU) -- NOT CARRIES; LEFT DOES NOT SUPPRESS; ADDS AT 75 (weakly)
+
+All four checks passed: pins, 12 right LB3b, Base equal to Greener's H142 trials 0-9, the veto arm equal to H159's trial for trial,
+M equal to H159's, R and C 200 each and disjoint, every voltage finite.
+
+| Arm (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Base: Shiu's 20 at 150 Hz | 95.3 Hz | 60.2 Hz |
+| Veto: + right LB3b (12) | 13.3 Hz | 6.7 Hz |
+| Veto, R silenced (200 biggest risers) | 13.8 Hz | 5.8 Hz |
+| Veto, C silenced (200 steadiest active inhibitors) | **66.1 Hz** | 41.9 Hz |
+| Shiu's 20 + left LB3b (11) | **121.5 Hz** | 77.4 Hz |
+| 75 Hz: Shiu's 20 | 51.1 Hz | 37.4 Hz |
+| 75 Hz: M | 1.1 Hz | 1.1 Hz |
+| 75 Hz: Shiu's 20 + M | 47.3 Hz | 40.0 Hz |
+
+- **(A) NOT CARRIES, both ways round.** The veto is not a small circuit: 2,465 inhibitory neurons rise by the registered margin, so R took
+  only the top 200 of them, and silencing those changes nothing (13.8 Hz). The control did the opposite of what a control should:
+  silencing the 200 inhibitory neurons that fire steadily in both arms brings Shiu's MN9 back to 66.1 Hz. So C is not a neutral set; it
+  holds inhibitors that bear on MN9 all the time, and removing them outweighs most of the veto. What this says about the veto itself is
+  limited: it is spread wide enough that its 200 biggest risers do not carry it.
+- **(B) The left LB3b do the opposite.** Adding the 11 left LB3b raises Shiu's MN9 by 27% (95.3 to 121.5 Hz) and the other MN9 too.
+  The right LB3b cut it by 86%. One type, opposite effects by side, in this model. Why is not tested.
+- **(C) ADDS AT 75, but the test was weak.** At 75 Hz M alone barely moves either MN9 (1.1 Hz), so the "sum" is almost Shiu's 20 alone,
+  and the combined arm matches it (ratios 0.91 right, 1.04 left). The bar passed without the two sides both contributing much. What it
+  does show: at 150 Hz M alone drove the left MN9 at 55 Hz, at 75 Hz at 1 Hz, so the right side's path has a steep threshold; the
+  non-addition at 150 Hz (H159) is not settled by this round.
+
+Gate: `tools/ship/headToHead160-selfcheck.mjs`, 10 rows on a hand graph and made-up readings; 11 sabotages, all red by name (S3 and S4
+needed new cases in rows 2 and 2b).
+
+Predictions: valid (90%) hit; R at least 10 (70%) hit, 200 (2,465 qualified); R CARRIES (55%) missed; LEFT SUPPRESSES (50%) missed, it
+raises MN9; ADDS AT 75 (45%) hit, on the weak test above. 3 of 5.

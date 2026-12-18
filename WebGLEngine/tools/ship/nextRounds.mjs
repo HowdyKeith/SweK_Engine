@@ -83,10 +83,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lb3b-inhibition",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H160 (brain/HEAD_TO_HEAD.md): NOT CARRIES -- 2,465 inhibitory neurons rise under the right-LB3b veto; silencing the top 200 changes nothing, while silencing 200 steady inhibitors (the control) restores Shiu's MN9 to 66 Hz. Left LB3b raise MN9 27% (opposite of right). ADDS AT 75 only weakly (M alone ~1 Hz at 75). Follow-up fly-lb3b-side-and-tonic.",
         what: "H159: adding the 12 right LB3b GRNs to Shiu's 20 cuts his MN9 86% (95.3 -> 13.3 Hz). Which neurons carry that inhibition, and do the left LB3b do the same? Also why the two sides' drive does not add at MN9 (55 + 60 Hz -> 63.8 on the left MN9).",
         how: "Registered arms like H152: inhibitory neurons whose rate rises most when the right LB3b are added (R set), silenced together vs a matched control set; the left LB3b added to Shiu's 20 the same way. For non-additivity: drive M and Shiu's 20 at reduced rates (e.g. 75, 100 Hz) and compare each MN9 to the sum; register the bars first.",
         why: "Names the path by which one GRN class vetoes the sugar -> MN9 response in this model, and says whether MN9's response saturates.",
+    },
+    {
+        id: "fly-lb3b-side-and-tonic",
+        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        what: "H160: right LB3b veto MN9 (-86%) while left LB3b raise it (+27%); the veto is spread over ~2,465 rising inhibitory neurons, and 200 steadily firing inhibitors hold MN9 down all the time (silencing them restores it to 66 Hz under the veto). Why do the two sides' LB3b differ, and which tonic inhibitors bear on MN9?",
+        how: "Compare left vs right LB3b output wiring by cell type (H159-style profiles) and their direct/2-hop paths to MN9 with sign; split H160's C set by direct MN9 input (yes/no) and silence each half under Base; register bars first.",
+        why: "Says whether the LB3b side effect is wiring or annotation (mislabelled types), and names the standing brake on MN9 in this model.",
     },
     {
         id: "fly-shiu-more-predictions",
