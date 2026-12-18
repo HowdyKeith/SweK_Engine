@@ -125,6 +125,28 @@ export const NEXT_ROUNDS = [
         how: "Read its README, docs/ and CLAUDE.md; write a short note of which of the four ideas map onto brain/ and the knowledge index here and which do not. Do not copy text or code.",
         why: "Found in the flysim review (brain/FLYSIM_REVIEW.md). Also noted there: Mimesis_Voice_Clone (Apache-2.0) selects among drafts by stylometric distance to the author's corpus rather than by the model's opinion of itself -- the same rule as our gates, and liftable.",
     },
+    // ---- 2026-12-18 -- Intel TSNC (Texture Set Neural Compression), read for use. See brain/TSNC_REVIEW.md. MIT; Intel's numbers, none ours.
+    {
+        id: "tsnc-wgsl-decoder",
+        blocker: "OPEN -- gated on the two test bundles in intel/tsnc tests/data; not run anywhere.",
+        what: "Port the TSNC decoder to WGSL: sample the BC1 latent surfaces and run the (at most three layer, at most 64 wide) MLP with plain multiply-adds, as the repo's section 8.2 fallback path does.",
+        how: "Read docs/programming_guide/file_format.md and include/gpu/tsnc_decompress/tsnc_inference.hlsl. Parse test1.tsnc in JS, upload latents as bc1-rgba-unorm textures (needs the texture-compression-bc feature), convert weights, decode a 256x256 set and compare each channel with the reference BMPs in tests/data, stating the error. Keep the MIT notice and put any copied file under vendor/tsnc/ with its LICENSE. Prefer decode-at-load into ordinary textures over per-sample decode; time both.",
+        why: "Found in the TSNC review (brain/TSNC_REVIEW.md). The decoder is the only part of TSNC a browser could run. Useless without bundles, so see tsnc-encoder-on-the-rig.",
+    },
+    {
+        id: "tsnc-encoder-on-the-rig",
+        blocker: "HARDWARE -- needs the Windows rig; whether the encoder runs on a GTX 1080 (no SM 6.10) through the shader-model 6.2 fallback is UNCHECKED.",
+        what: "Build intel/tsnc with Visual Studio 2022 and CMake, then run tsnc_encoder on one of our own PBR texture sets and report whether it trains and how long it takes on the Pascal card.",
+        how: "Follow the README's Windows setup. Run tsnc_encoder on one albedo/normal/ORM set, then tsnc_decoder to get images back and diff them against the sources. Record size, error, and training time. If the encoder insists on SM 6.10, say so plainly and stop there.",
+        why: "Found in the TSNC review. The encoder is D3D12-only, so this is the only way to make bundles for the decoder port.",
+    },
+    {
+        id: "tsnc-vs-ktx2-measure",
+        blocker: "OPEN -- depends on tsnc-encoder-on-the-rig having produced bundles.",
+        what: "Measure TSNC against our current KTX2/BC7 path on our own assets: file size, per-channel error, and decode cost, before anyone claims a saving.",
+        how: "Same texture set through toktx/BC7 and through TSNC High and Low. Report bytes, mean and worst error per channel, and decode time in the WGSL port. Say that Intel's 4.8x to 18x figures are theirs.",
+        why: "Found in the TSNC review. Intel's own FAQ says its figures are not an equal-quality comparison. Our scenes may not be texture-bound at all, in which case the honest result is that it is not worth it.",
+    },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
     { id: "beer-lambert", state: "CLOSED", note: "DONE at v3426. The exact half holds to 5.6e-17 and optical depths add bit-exactly, which is what makes a line integral the right object for CT. The failing half is measured: with a real spectrum the effective attenuation falls 4.4x with depth and a uniform cylinder cups by 30%. The cost to ct.js is now a number -- 12.0562 against a true line integral of 35.3854 for the same slab." },
