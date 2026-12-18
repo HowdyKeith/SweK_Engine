@@ -147,6 +147,28 @@ export const NEXT_ROUNDS = [
         how: "Same texture set through toktx/BC7 and through TSNC High and Low. Report bytes, mean and worst error per channel, and decode time in the WGSL port. Say that Intel's 4.8x to 18x figures are theirs.",
         why: "Found in the TSNC review. Intel's own FAQ says its figures are not an equal-quality comparison. Our scenes may not be texture-bound at all, in which case the honest result is that it is not worth it.",
     },
+    // ---- 2026-12-18 -- ply2d (sprite stacking), read for use. See brain/PLY2D_REVIEW.md. MIT, zero dependencies; its benchmark figures are its own, none ours.
+    {
+        id: "ply2d-vendor-and-view",
+        blocker: "OPEN -- nothing installed or run; source beyond the README not yet read.",
+        what: "Vendor danielwh2/ply2d (MIT) under vendor/ply2d/ with its LICENSE and make one demo page: load a .vox or .glb, show the spinning stack on a 2D canvas, link it from server.html.",
+        how: "Build the package (npm run build), copy only dist plus LICENSE, pin the commit in a README line. Gate: load a small procedural volume, render two yaws, assert the two frames differ and a fixed pixel count is non-transparent. Try our own voxel assets from ui/assetVoxelizer.js through the .vox importer.",
+        why: "Found in the ply2d review (brain/PLY2D_REVIEW.md). It is a separate 2D layer, not a three.js object, so keep the page standalone.",
+    },
+    {
+        id: "sprite-stack-threejs-native",
+        blocker: "OPEN -- not built; per-layer overdraw cost unmeasured.",
+        what: "Implement a sprite stack inside our three.js scenes: an InstancedMesh of alpha-tested quads, one per slice, each offset up by one voxel, yawed as a group, fed from a PNG slice strip.",
+        how: "Write a small module taking a strip image and slice count. Gate against a known 3-slice strip: check layer count, offsets and that rotating the group changes the projected pixels. Measure frame time for 10, 100 and 1000 instances on the rig and say what the layer overdraw costs.",
+        why: "Found in the ply2d review. Lets pixel-art props live in our 3D scenes without a second renderer. Fake 3D: fixed pitch, no perspective-correct lighting; say so on the page.",
+    },
+    {
+        id: "turntable-impostors-for-fleets",
+        blocker: "OPEN -- idea only; read ply2d src/cache.ts first.",
+        what: "Far-away level of detail: render a fleet member (fish, fly, sub) once at N yaw angles into a sprite sheet and draw the sprite past a distance threshold.",
+        how: "Read ply2d's turntable cache for the angle-quantised lookup, then write our own for three.js (a billboard InstancedMesh sampling the sheet). Gate: at threshold the swapped sprite and the 3D model differ by less than a stated pixel error, and the draw-call count drops. Measure on the rig.",
+        why: "Found in the ply2d review. Useful only if a scene is actually draw-bound, which we have not shown; measure that first.",
+    },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
     { id: "beer-lambert", state: "CLOSED", note: "DONE at v3426. The exact half holds to 5.6e-17 and optical depths add bit-exactly, which is what makes a line integral the right object for CT. The failing half is measured: with a real spectrum the effective attenuation falls 4.4x with depth and a uniform cylinder cups by 30%. The cost to ct.js is now a number -- 12.0562 against a true line integral of 35.3854 for the same slab." },
