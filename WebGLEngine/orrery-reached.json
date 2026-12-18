@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "models named as whole string literals by non-gate files that import gpu/khronosSamples.mjs",
- "head": "45c9bf681a45f17d61fe21205d4cca2e5549d47b",
+ "head": "b84beb236b89dcb0c7b797ee5e5963374f146832",
  "catalogue": 150,
  "coverage": {
   "total": 150,

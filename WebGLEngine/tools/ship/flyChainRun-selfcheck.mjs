@@ -11,6 +11,7 @@ import { performance } from "node:perf_hooks";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const T_START = performance.now();
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyChain.mjs");
@@ -28,7 +29,9 @@ process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended 
 const X = await import("./flyChain.mjs");
 const C = await import("../../brain/flyChain.mjs");
 const H = await import("./webgpuHarness.mjs");
-const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
+// v4950 -- the section clocks this gate prints are kept in gate-reports/ (SWEK_GATE_REPORT=1 writes; a peer job does not), because gateReport-selfcheck holds that no gate written since v4399 argues in numbers and emits nothing.
+const REPORT = gateReport("tools/ship/flyChainRun-selfcheck.mjs"), CLOCKS = []; let curSec = "the header checks and imports";
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); CLOCKS.push([curSec, +((t - tLast) / 1000).toFixed(1)]); curSec = "section " + String(s).split(".")[0]; tLast = t; };
 const say = (s) => console.log("  ----  " + s);
 const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const run = (args) => spawnSync(process.execPath, [CMD, ...args], { cwd: ENG, encoding: "utf8", timeout: 580000 });
@@ -103,6 +106,13 @@ sec("14. THE GATE'S OWN COST");
     const secs = (performance.now() - T_START) / 1000, row = C.gateRow(secs);
     say(`forecast C15: ${row.held ? "HELD" : "MISSED"} -- ${row.text}   ${row.detail}${regSecs > 0 ? ` (of which the registered hardware run of 13b: ${regSecs.toFixed(1)} s; graded on the whole clock, as registered)` : ""} (the section 14 line is the last the gate prints before its verdict)`);
     ok("C15 is printed above and the gate's clock is a number (a verdict is not asserted)", Number.isFinite(secs) && secs > 0);
+}
+{
+    CLOCKS.push([curSec, +((performance.now() - tLast) / 1000).toFixed(1)]);
+    REPORT.table("this gate's clock, by section (seconds)", ["section", "seconds"], [...CLOCKS, ["the whole gate", +((performance.now() - T_START) / 1000).toFixed(1)]],
+        "taken on the adapter the box had; the registered run is made only on a hardware adapter, so a software box leaves it out");
+    if (!(regSecs > 0)) REPORT.skip("the registered run", "not made on the box this report was taken on (no hardware adapter)");
+    REPORT.write();
 }
 finished = true;
 console.log(`\n${n - fails}/${n} checks pass`);
