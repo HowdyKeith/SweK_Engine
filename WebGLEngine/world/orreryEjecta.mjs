@@ -858,6 +858,16 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "mikktspace": Object.freeze([
         "tools/mesh/mikktRef.mjs",
     ]),
+    // v4950 -- vendor/hyparquet and vendor/hyparquet-compressors arrived with the fly-brain branch (the H142 loader of the FlyWire parquet files), and neither had an entry, which importPosition-selfcheck and
+    // orreryEjecta-selfcheck named at the step-4b grade, each body by name. Measured with this module's own dependantsOf over the merged tree, every hit an import (importPosition's census: 3 import, 0 of the other kinds):
+    // brain/flywireData.mjs imports hyparquet; fly-brain.html and the head-to-head gate import hyparquet-compressors. Recorded here, not excused.
+    "hyparquet": Object.freeze([
+        "brain/flywireData.mjs",
+    ]),
+    "hyparquet-compressors": Object.freeze([
+        "fly-brain.html",
+        "tools/ship/headToHead142-selfcheck.mjs",
+    ]),
 });
 
 /** DERIVED from the list above, never typed. The old EJECTA_BASELINE shape, for readers that want a count. */
