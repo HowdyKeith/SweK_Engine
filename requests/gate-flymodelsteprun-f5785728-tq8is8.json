@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flymodelsteprun-f5785728-tq8is8",
+ "kind": "gate",
+ "gate": "tools/ship/flyModelStepRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-18T09:38:32Z",
+ "commit": "f5785728880f46f568238ba5ded3e9cb0b582d72",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Round 51 S7: flyModelStepRun gate on the rig (the try-out and the registered run moved out of the pure gate); expect exit 0, 0 FAIL, same forecast rows as before"
+}
