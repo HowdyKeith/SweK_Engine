@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flychain-a55efd3f-tq7x0v",
+ "kind": "gate",
+ "gate": "tools/ship/flyChain-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-18T01:48:31Z",
+ "commit": "a55efd3f20259e57e8b149a77658dd9143e7c90d",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Fly eye 6 chain gate (253 rows) with section 13b: the registered chain run on the rig GPU, printed with forecasts C1-C14; read once. Register 47.5."
+}
