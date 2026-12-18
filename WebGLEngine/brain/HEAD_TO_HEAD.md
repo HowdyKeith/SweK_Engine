@@ -7370,3 +7370,40 @@ Tastekin et al. 2026); connectome as in H142; neither in the tree.
 - RUNAWAY AT 75 (35%).
 - H158 RUNAWAY (85%).
 - STEPPERS AGREE (70%).
+
+## Round H163, RESULT (run 2026-12-18 on this box's CPU, 2,509 s) -- ONSET k = 1; RUNAWAY ALONE; RUNAWAY AT 75; H158 RUNAWAY; STEPPERS AGREE
+
+All three checks passed: pins, 20 sugar GRNs, both MN9, all 12 right LB3b in H162's order, H158's 44, Base equal to H142 trials 0-9 with
+exactly H162's 15,821 spikes per trial, every voltage finite.
+
+| Arm (10 trials) | Shiu's MN9 | Whole-brain spikes per trial | x Base |
+|---|---|---|---|
+| Base: Shiu's 20, 150 Hz | 95.3 Hz | 15,821 | 1.0 |
+| + first right LB3b (H162, k = 1) | 85.6 Hz | 129,886 | 8.2 |
+| k = 2 | 84.9 Hz | 129,872 | 8.2 |
+| k = 3 / 4 / 5 | 57.9 / 54.5 / 54.7 Hz | 410,039 / 411,679 / 431,329 | 26-27 |
+| k = 6 / 7 | 40.9 / 46.2 Hz | 519,364 / 488,436 | 31-33 |
+| k = 8 / 9 | 17.1 / 17.0 Hz | 751,758 / 752,390 | 48 |
+| k = 10 / 11 / 12 (H162) | 12.8 / 12.7 / 13.3 Hz | 784,978 / 784,902 / 785,016 | 50 |
+| 12 right LB3b alone, no sugar | 0.0 Hz | 778,289 | 49 |
+| Shiu's 20 + 12 right LB3b at 75 Hz | 45.5 Hz | 93,822 | 5.9 |
+| H158 right only (44) | 6.4 Hz | 801,667 | 51 |
+| H158 both (20 + 44) | 8.2 Hz | 810,018 | 51 |
+
+- **ONSET k = 1.** One right LB3b (720575940629884119) alone already crosses the 5x bar. The runaway then grows in steps, not smoothly:
+  about 8x for k = 1-2, 26x for k = 3-5, about 32x for k = 6-7, 48x for k = 8-9, 50x from k = 10. Shiu's MN9 falls as the runaway grows,
+  from 85.6 to 12.7 Hz; one neuron's whole-brain effect is the size of the change, not which neuron.
+- **RUNAWAY ALONE.** The 12 right LB3b without any sugar input reach 778,289 spikes per trial, as many as with it. The runaway is theirs;
+  the sugar GRNs are not needed.
+- **RUNAWAY AT 75.** At half the rate it is smaller (5.9x, 93,822 spikes) but still over the bar, and Shiu's MN9 holds at 45.5 Hz.
+- **H158 RUNAWAY.** H158's right-only and both arms are runaways (51x). So H158's "SYMMETRIC" verdict, and its finding that both MN9
+  collapse with the right side added, were both read off a runaway. H158's left-only arm is H142 and is not affected.
+- **STEPPERS AGREE.** On 1,000 steps of the runaway input, our plain port (stepCpu) and our fast stepper (stepCpuActive) give identical
+  spike counts for every neuron (36,311 each). So the fast stepper's skipping of resting neurons does not cause the runaway. This does not
+  compare with Shiu's own Brian2 code; whether his model runs away on this input too is still open.
+
+Gate: `tools/ship/headToHead163-selfcheck.mjs`, 10 rows on a hand graph with a recurrent pool and made-up readings; 13 sabotages, all red by
+name (S1, S6, S7 and S13 needed new cases).
+
+Predictions: valid (90%) hit; ONSET k at most 4 (55%) hit, k = 1; RUNAWAY ALONE (50%) hit; RUNAWAY AT 75 (35%) hit; H158 RUNAWAY (85%)
+hit; STEPPERS AGREE (70%) hit. 6 of 6.

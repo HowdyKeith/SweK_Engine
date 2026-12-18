@@ -104,10 +104,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-runaway-onset",
-        blocker: "OPEN -- runs on the CPU in this sandbox with the pinned FlyWire files and H153's annotations table.",
+        blocker: "CLOSED 2026-12-18 by H163 (brain/HEAD_TO_HEAD.md): ONSET k = 1 (one right LB3b, 720575940629884119, alone gives 8.2x); the runaway grows in steps to 50x by k = 10; the 12 right LB3b run away without sugar (49x) and at 75 Hz (5.9x); H158's right-side arms are runaways (51x); stepCpu and stepCpuActive agree exactly on it. Follow-up fly-runaway-brian2.",
         what: "H162: adding the 12 right LB3b to Shiu's sugar 20 tips the whole model into runaway firing (50x spikes), which is what H159-H161 read as an LB3b veto. How many right LB3b (and which) does the runaway take, does it happen without the sugar 20, and does it happen in Shiu's own code with the same inputs (a model property or a port artefact)? Also re-count spikes in earlier arms that included the right LB3b (H158 right-only and both).",
         how: "Registered arms with whole-brain spike counts: right LB3b added cumulatively in a fixed order (by H162's single-arm spike count, highest first) until the runaway bar (5x Base) is crossed; the 12 right LB3b alone without sugar; the same 12 + sugar at 75 Hz. Port check: run flysim/Shiu's reference on the veto input if available offline, else compare our step against brain/lifShiuWgsl's CPU reference on a 1,000-step slice of the veto arm.",
         why: "Every future fly round needs a runaway guard; this says whether the runaway is the model's own behaviour under strong bilateral drive or something our port adds.",
+    },
+    {
+        id: "fly-runaway-brian2",
+        blocker: "OPEN -- needs Brian2 installed here (pip) and Shiu et al.'s model code (check its licence before porting or vendoring; fetch, never commit, if unlicensed) on the pinned v783 connectome; CPU-heavy (a 1 s Brian2 run of the full graph may take many minutes).",
+        what: "H163: one right LB3b at 150 Hz tips our port of Shiu's LIF model into whole-brain runaway firing (8x to 50x), and our two steppers agree on it. Does Shiu's own Brian2 model run away on the same input? If yes, it is the model's behaviour and every published-style prediction needs a runaway guard; if no, our port differs somewhere (parameters, delays, synapse sign convention, input model).",
+        how: "Register a comparison of whole-brain spike counts per trial and Shiu's MN9 rate, ours vs Brian2, on three inputs: Shiu's 20 (H142), Shiu's 20 + 720575940629884119, the 12 right LB3b alone; same rates, 1 s, a few seeds (seeds will not match bit for bit, so compare means with a registered tolerance). Also locate the runaway population: which cell types carry most spikes in the 12-alone arm.",
+        why: "Separates a property of the published model from a defect in our port, which decides how H158-H162's conclusions should be stated.",
     },
     {
         id: "fly-shiu-more-predictions",
