@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackjrun-b07aef7b-tqbfa1",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackJRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T23:15:37Z",
+ "commit": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Round J (sprite stacking, docs/sprite-stacking.md section 11): the registered rig read, read ONCE: D1-D6 and D9 on the GTX 1080's hardware adapter, M9-M11, D7 and D8 (CPU, same on every box)"
+}
