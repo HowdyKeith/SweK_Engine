@@ -11,5 +11,6 @@
  "commit": "1066e48a96bbf81513f1628d0c528389e4cff52f",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round B part B: the bridge's run-to-run spread over 8 fresh node processes (register 52, S1 to S5; read once on the rig)"
+ "note": "Round B part B: the bridge's run-to-run spread over 8 fresh node processes (register 52, S1 to S5; read once on the rig)",
+ "sig": "f0ffddac1f9a343b07fa3ec7e7d477b0495770f0b16e35a1aca145306f339660"
 }
