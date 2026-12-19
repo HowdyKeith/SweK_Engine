@@ -11,5 +11,6 @@
  "commit": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round F Arm A: sprite stacking at scale (S1-S9), the hardware ladder, N = 100 to 30000 stacks in two arms"
+ "note": "Round F Arm A: sprite stacking at scale (S1-S9), the hardware ladder, N = 100 to 30000 stacks in two arms",
+ "sig": "1b156fb44bb977a3fa9d74ed685f9898e81366be7da3bc3e36a368a9e6528bda"
 }
