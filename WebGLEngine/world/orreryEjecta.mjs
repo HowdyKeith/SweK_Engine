@@ -560,6 +560,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // vendored module and draws its run with it, and render/xmasPack.mjs, the Christmas pack's part table, loads three's GLTFLoader to read the downloaded pack.
         "render/xmasPack.mjs",
         "sleigh.html",
+        // Round C -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack.html maps "three" to the vendored module and
+        // draws the stacks with it, and the two sprite-stack gates import it to voxelise the demo group (tools/ship/spriteStack-selfcheck.mjs) and to build the three.js geometry in node.
+        "sprite-stack.html",
+        "tools/ship/spriteStack-selfcheck.mjs",
+        "tools/ship/spriteStackRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a

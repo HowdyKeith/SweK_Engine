@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "1cd90f5576110de552d2cf79ff23d3fa07814acc",
+ "head": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d",
  "bodies": {
   "abyssal-garden": [
    {
@@ -512,7 +512,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 948854,
+    "bytes": 949763,
     "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
    },
    {
@@ -642,7 +642,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57288,
-    "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
+    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
    }
   ],
   "male-cns": [
@@ -1055,7 +1055,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57288,
-    "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
+    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1453,7 +1453,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 948854,
+    "bytes": 949763,
     "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
    },
    {
@@ -1495,6 +1495,11 @@
     "path": "splat_viewer.html",
     "bytes": 8700,
     "sha": "1cb720b14edf8a867ab1b576af919226445083e6"
+   },
+   {
+    "path": "sprite-stack.html",
+    "bytes": 5139,
+    "sha": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d"
    },
    {
     "path": "sub-aquarium.html",
@@ -1579,7 +1584,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57288,
-    "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
+    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -1595,6 +1600,16 @@
     "path": "tools/ship/spaceBattleshipModels-selfcheck.mjs",
     "bytes": 31589,
     "sha": "94b2114d472e30d719c2e51ea48ddf393a3e3437"
+   },
+   {
+    "path": "tools/ship/spriteStack-selfcheck.mjs",
+    "bytes": 43072,
+    "sha": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d"
+   },
+   {
+    "path": "tools/ship/spriteStackRun-selfcheck.mjs",
+    "bytes": 26554,
+    "sha": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",
@@ -2063,7 +2078,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57288,
-    "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
+    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2122,7 +2137,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57288,
-    "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
+    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

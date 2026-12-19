@@ -1,0 +1,75 @@
+{
+ "gate": "tools/ship/spriteStackRun-selfcheck.mjs",
+ "at": "2026-12-19",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 1",
+     0.1
+    ],
+    [
+     "section 2",
+     2
+    ],
+    [
+     "section 4",
+     0.1
+    ],
+    [
+     "section 8",
+     2.6
+    ],
+    [
+     "section 9",
+     0
+    ],
+    [
+     "the whole gate",
+     4.8
+    ]
+   ],
+   "note": "taken on the box the report was taken on"
+  },
+  {
+   "title": "what each adapter read",
+   "columns": [
+    "adapter",
+    "hardware",
+    "E1 pixels differing (8 jobs)",
+    "E2 worst fraction",
+    "E4 permuted/reversed differing",
+    "100 stacks median ms",
+    "1000 stacks median ms"
+   ],
+   "rows": [
+    [
+     "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "no",
+     0,
+     0.001104,
+     "0/0",
+     19.3,
+     151.4
+    ]
+   ],
+   "note": "software adapters' times are a CPU rasterising and are not GPU readings"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (T1, T2)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

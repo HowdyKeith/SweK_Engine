@@ -762,8 +762,10 @@ export const SECTIONS = [
       // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
       // v4950: fly-brain.html, the fly brain run live in the browser (merged from claude/wizardly-einstein-wr30pd), linked on server.html in this ship (pageReach found it unlinked on the merged tree);
       // first committed 2026-12-17. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
-      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17" },
-      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html"] },
+      // Round C: sprite-stack.html, sprite stacking built natively in three.js (docs/sprite-stacking.md), linked on server.html beside the voxel viewer; first committed 2026-12-19.
+      // Recorded by me, not on Keith's direction, because pageReach and pageIndex name a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19" },
+      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html", "sprite-stack.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

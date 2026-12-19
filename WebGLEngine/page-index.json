@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 522,
+ "count": 523,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -3102,6 +3102,13 @@
    "t": "Sprite Raycaster",
    "d": "SweK's third sprite path (after extrude and voxelize): an NGRayEx-style DDA raycaster. Textured walls AND floor/ceiling via floor-casting; ES ships drawn as distance-scaled billboards with 8-frame per-facing turnaround (they show their real heading as you circle them) and true wall occlusion. Flown by the navigation brain (the GPU Brain drops into the same hook on-rig). Bloom, minimap, autonomous. Press P for manual (WASD + arrows).",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack.html",
+   "t": "Sprite Stack",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {

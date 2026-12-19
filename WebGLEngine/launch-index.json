@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 522,
+  "page": 523,
   "demo": 49,
   "builtin": 38
  },
@@ -1527,7 +1527,7 @@
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3568,6 +3568,14 @@
    "display": "Sprite Raycast",
    "href": "/sprite-raycast.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack.html",
+   "display": "Sprite Stack",
+   "href": "/sprite-stack.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
