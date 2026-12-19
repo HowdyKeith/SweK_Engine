@@ -9,6 +9,7 @@
 // series with brain/flyBridgeSpread.mjs's measureProcess (no warm-up, order rotated by the index), and prints one COLDCHILD_JSON line that also carries `process.execArgv`. For the busy-siblings condition this process starts the
 // spinning siblings before the first child and stops them after the last (also when a child fails); each child's record is given the number started and the number still alive when it finished (looked up by pid, because the
 // event loop is blocked while a child runs). This process collects the records and prints the report, the rows H1 to H7 of register 53 and the words (H8 is the gate's clock). NOTHING IS ASSERTED ON TIME: the rows say HELD, MISSED or NOT READ.
+// THE KILL IS VERIFIED (2026-12-19): stop() kills the spinning siblings, then waits up to KILL_WAIT_MS (5 s, in 25 ms steps) until none is alive by pid and returns how many still are; a count above zero fails the run, naming the count and the condition, before the next condition is measured beside them (boundaryLint-selfcheck had read the bare kill as KILL_NOT_VERIFIED).
 // A run shorter than the registered one (--processes below 3, --frames below 60, --passes below 2, or fewer conditions) says so and is a try-out, not the registered experiment.
 // The generic eye only: --eyemap is REFUSED by name (Zhao's values stay outside the repository, Keith 2026-11-30).
 // Exit status: 0 it ran, 1 the report was printed and the --out file could not be written, 2 a bad option, 3 a child failed or did not answer in time (the conditions that did answer are still printed).
@@ -32,6 +33,8 @@ const TAG = "[flyBridgeCold]";
 export const FLIGHT_FRAMES = BS.SPREAD_REGISTERED.frames;
 /** A child's allowance, ms: --jitless is many times slower than the optimised loop; the allowance is for that and is a parameter (kit.childMs) so that a gate can shorten it. */
 export const CHILD_MS = 120000;
+/** How long stop() looks for the effect of its kill (tools/ship/boundaryLint.mjs KILL_NOT_VERIFIED: a kill is a signal, not a stop). */
+export const KILL_WAIT_MS = 5000;
 export const COLD_SPEC = Object.freeze({ values: { "--processes": "number", "--frames": "number", "--passes": "number", "--out": "path", "--child": "number", "--conditions": "string" }, flags: ["--json"] });
 
 /** The options as a run, or the refusal as text. Pure. */
@@ -54,7 +57,7 @@ export function readOptions(values, flags = new Set()) {
 export function realSpawn(cond, i, o) {
     return spawnSync(process.execPath, BC.argvFor(cond, CMD, i, o.frames, o.passes), { input: o.input, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: o.childMs });
 }
-/** `n` busy siblings: node processes spinning in an empty loop. Returns { pids, alive() (how many still exist, looked up by pid), stop() }. The real one waits a moment for them to be running. */
+/** `n` busy siblings: node processes spinning in an empty loop. Returns { pids, alive() (how many still exist, looked up by pid), stop() (kills them, waits up to KILL_WAIT_MS for the effect and returns how many are still running) }. The real one waits a moment for them to be running. */
 export function realSiblings(n) {
     const kids = [];
     for (let i = 0; i < n; i++) { const c = spawn(process.execPath, ["-e", "for(;;){}"], { stdio: "ignore" }); c.on("error", () => {}); kids.push(c); }
@@ -65,7 +68,13 @@ export function realSiblings(n) {
         if (process.platform !== "linux") return true;
         try { const st = fs.readFileSync(`/proc/${pid}/stat`, "utf8"), at = st.lastIndexOf(")"); return st.slice(at + 2, at + 3) !== "Z"; } catch (e) { return false; }
     };
-    return { pids: kids.map((k) => k.pid), alive: () => kids.filter((k) => k.pid !== undefined && exists(k.pid)).length, stop: () => { for (const k of kids) { try { k.kill(); } catch (e) { /* already gone */ } } } };
+    return { pids: kids.map((k) => k.pid), alive: () => kids.filter((k) => k.pid !== undefined && exists(k.pid)).length, stop: () => {
+        for (const k of kids) { try { k.kill(); } catch (e) { /* already gone */ } }
+        // the effect is looked for, with the event loop blocked as it is while a child runs, and the number still running is returned: a sibling left spinning would be a load under the next condition's children
+        const running = () => kids.filter((k) => k.pid !== undefined && exists(k.pid)).length, until = Date.now() + KILL_WAIT_MS;
+        while (running() > 0 && Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        return running();
+    } };
 }
 
 /** The parent: the key path once, then each condition's processes one after another. kit = { keyValues, eye, spawnChild, startSiblings, cores, platform, nodeVersion, childMs } may be scripted. */
@@ -86,7 +95,12 @@ export async function runCold({ processes = BC.COLD_REGISTERED.processes, frames
                 let rec; try { rec = JSON.parse(line.slice(15)); } catch (e) { out.failed = true; out.why = `${id} process ${i}: its COLDCHILD_JSON line does not parse`; break; }
                 group.processes.push({ ...rec, siblingsStarted: n, siblingsAlive: alive });
             }
-        } finally { if (sib) sib.stop(); }
+        } finally {
+            if (sib) {
+                const left = Number(sib.stop()) || 0;   // how many were still running when the kill's wait ran out (a scripted stop returns nothing: none)
+                if (left > 0) { out.failed = true; out.why = (out.why ? out.why + "; " : "") + `${id}: ${left} busy sibling(s) still running ${KILL_WAIT_MS / 1000} s after the kill, so the next condition would be measured beside them`; }
+            }
+        }
         out.groups.push(group);
         if (out.failed) break;
     }

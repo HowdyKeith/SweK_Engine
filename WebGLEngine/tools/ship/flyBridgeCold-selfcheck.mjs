@@ -9,7 +9,7 @@
 // and its record carrying the flags it was started with) through scripted children and siblings. The real processes and the registered measurement are tools/ship/flyBridgeColdRun-selfcheck.mjs's. NOTHING HERE ASSERTS ON TIME.
 //
 // DISCIPLINE: the code and this gate are committed before the registered experiment is read. The command was run once, on 8 frames and two conditions, to see that it starts (a try-out, said in the commit that holds this file); no number of it is a reading.
-// SABOTAGES (67 in the last sweep, each run against this gate, restored md5-identical after each, logged here after they were run; the module is M, the command C, the pinned files and the register P):
+// SABOTAGES (67 in the first sweep, then 10 more after the kill was made verified, each run against this gate, restored md5-identical after each, logged here after they were run; the module is M, the command C, the pinned files and the register P):
 //   M T01-T03 the registered processes 4, frames 61, passes 3; T04-T07 a condition's flags wrong (C1 --no-opt, C3 singular, C4 two siblings, C0b flagged); T08-T16 each bound moved (F 3.1, tuned lo 0.85, tuned hi 1.3, delta 0.6, jitless 2.5, 1.2, load 0.3, controls 1.4,
 //   300 s); T17-T18 the inclusive edge made strict (ge, le); T19 an even median taken as the upper middle; T20 tuned over delta; T21 F read on the delta ratio; T22 H1 on some process; T23 H4 without all four tried; T24 H5 always read; T25 H5 on some reproducer;
 //   T26 H6 one-sided; T27 H7 one-sided; T28-T30 H2 ignoring the flags, the siblings, or counting any as alive; T31 H3 ratio inverted; T32 H8 graded off the rig; T33 H8 100 s looser; T34 words ignoring H2; T35 words counting a control; T36 words saying three conditions;
@@ -25,6 +25,13 @@
 //   U17 (liveness always true) is red ONLY by the source row on linux: there the /proc read answers false for a reaped process anyway, so the kill of 0 is not tested by behaviour on this box, and it was not run on win32.
 //   U03 and U05 went red by rows other than the ones I had named in advance (the readOptions rows; the sibling-died-during-a-child row): red by name all the same. Those two names in the plan were my guess, not a wrong forecast of a gate result.
 //   This gate has NOT been run on win32; the kill-by-pid row uses SIGKILL, which Node maps to a termination there.
+//   2026-12-19, THE KILL MADE VERIFIED (boundaryLint-selfcheck read the command's stop() as KILL_NOT_VERIFIED, 101 sites against a baseline of 100): stop() now waits up to KILL_WAIT_MS for every sibling to be gone and returns how many are
+//   still running; runCold turns a count above zero into a FAILURE that names the count and the condition and stops the run before the next condition is measured beside them. Ten more sabotages on that, run as W01-W10 in my scratch log and named K01-K10 here
+//   (the W01-W02 above are the register's rows): K01 stop() not waiting for the effect, K02 not killing, K03 running() counting every sibling, K04 runCold ignoring what stop() returns, K05 not marking the run failed, K06 the failure naming no condition,
+//   K07 the wait set to zero, K08 a stop that returns nothing read as a failure, K09 the failure not stopping the run: ALL RED, each by a row that guards it (K01-K03 and K07 by the real-siblings row, K04-K06 and K09 by the "still running after the kill are
+//   a FAILURE" row, K08 by the order row). K10 (the failure message REPLACING an earlier reason instead of being appended) went 0 RED in the first run of the ten: no row gave a failed child and left-over siblings together. A row now does (the scripted
+//   child fails and the scripted stop returns 2; the reason must carry both), K10 went red by it, and every md5 was identical after each. The sabotage was named by me with the wrong row name in my script ("a failing child"), which printed NOT RED on the
+//   run that was in fact red by the new row; corrected in the script and re-run.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -170,7 +177,7 @@ sec("7. THE COMMAND: THE OPTIONS, THE KEY PATH ONCE, EACH CONDITION'S CHILDREN W
         const log = [], inputs = [], allowances = [];
         const kit = {
             keyValues: (eye, rows) => rows.map((_, i) => Float64Array.from([i, i + 0.5, i + 1])), eye: () => ({ scripted: true }), cores: 3, platform: "testos", nodeVersion: "v0", childMs: 1234,
-            startSiblings: (c) => { log.push("start" + c); return { alive: () => (over.dead ? c - over.dead : c), stop: () => log.push("stop" + c) }; },
+            startSiblings: (c) => { log.push("start" + c); return { alive: () => (over.dead ? c - over.dead : c), stop: () => { log.push("stop" + c); } }; },   // returns nothing, as a scripted stop does: the real one returns how many siblings were still running
             spawnChild: (cond, i, o) => { log.push(`${cond.id}.${i}`); inputs.push(o.input); allowances.push(o.childMs); if (over.spawn) return over.spawn(cond, i, o, log); return { status: 0, stdout: "noise\nCOLDCHILD_JSON " + JSON.stringify(mkRec(cond, i, o)) + "\n", stderr: "" }; },
             ...(over.kit || {}),
         };
@@ -185,6 +192,14 @@ sec("7. THE COMMAND: THE OPTIONS, THE KEY PATH ONCE, EACH CONDITION'S CHILDREN W
         ok("the record names the platform, the node, the cores, the frames and passes, and says it is not shortened only at the registered size (3, 60, 2, six conditions)", r.platform === "testos" && r.nodeVersion === "v0" && r.cores === 3 && r.frames === FR && r.passes === 1 && r.requested === 2 && r.shortened === true &&
             (await X.runCold({ processes: 3, frames: 60, passes: 2, kit: kitOf().kit })).shortened === false && (await X.runCold({ processes: 3, frames: 60, passes: 2, conditions: ["C0"], kit: kitOf().kit })).shortened === true && (await X.runCold({ processes: 2, frames: 60, passes: 2, kit: kitOf().kit })).shortened === true &&
             (await X.runCold({ processes: 3, frames: 59, passes: 2, kit: kitOf().kit })).shortened === true && (await X.runCold({ processes: 3, frames: 60, passes: 1, kit: kitOf().kit })).shortened === true);
+        const Lk = kitOf(), startK = Lk.kit.startSiblings;
+        Lk.kit.startSiblings = (c) => { const s = startK(c); return { ...s, stop: () => { s.stop(); return 2; } }; };
+        const rl = await X.runCold({ processes: 1, frames: FR, passes: 1, conditions: ["C0", "C1"], kit: Lk.kit });
+        ok("!! siblings still running after the kill are a FAILURE that names the count and the condition, and the run stops before the next condition is measured beside them", rl.failed === true && /C0: 2 busy sibling\(s\) still running 5 s after the kill/.test(rl.why || "") && rl.groups.length === 1 && !Lk.log.includes("C1.0"), String(rl.why).slice(0, 160));
+        const Lk2 = kitOf({ spawn: () => ({ status: 1, stdout: "", stderr: "boom" }) }), startK2 = Lk2.kit.startSiblings;
+        Lk2.kit.startSiblings = (c) => { const s = startK2(c); return { ...s, stop: () => { s.stop(); return 2; } }; };
+        const rl2 = await X.runCold({ processes: 1, frames: FR, passes: 1, conditions: ["C0"], kit: Lk2.kit });
+        ok("!! a failed child AND siblings left running are BOTH named in the failure (the second does not replace the first)", rl2.failed === true && /C0 process 0: exit 1/.test(rl2.why || "") && /C0: 2 busy sibling\(s\) still running/.test(rl2.why || ""), String(rl2.why).slice(0, 200));
         const D = kitOf({ dead: 1 }), rd = await X.runCold({ processes: 1, frames: FR, passes: 1, conditions: ["C4"], kit: D.kit });
         ok("!! a sibling that died during a child shows as started 3, alive 2 in that child's record", rd.groups[0].processes[0].siblingsStarted === 3 && rd.groups[0].processes[0].siblingsAlive === 2);
         const F1 = kitOf({ spawn: (c, i) => (c.id === "C2" && i === 1 ? { status: 1, stdout: "", stderr: "Warning: x\nboom happened\nsecond line\nthird" } : null) });
@@ -231,13 +246,13 @@ sec("7. THE COMMAND: THE OPTIONS, THE KEY PATH ONCE, EACH CONDITION'S CHILDREN W
         ok("!! THE FIRST REAL CHILD (index 0, under --no-opt, started as the command starts it): exit 0, one COLDCHILD_JSON line, index 0, the order reference > tuned > delta, and the flags it reads back are exactly --no-opt",
             r0.status === 0 && !!j0 && j0.index === 0 && eq(j0.order, ["reference", "tuned", "delta"]) && eq(j0.execArgv, ["--no-opt"]) && j0.node === process.version, `exit ${r0.status}; ${String(r0.stderr).slice(0, 120)}`);
         const sibs = X.realSiblings(2), pids = sibs.pids, up = sibs.alive();
-        sibs.stop(); await new Promise((r) => setTimeout(r, 600));   // the event loop must run for the stopped processes to be reaped (a zombie still answers a kill of 0 on linux; Windows has none)
-        ok("!! realSiblings(2) starts two spinning processes that are found alive by pid, and stop() ends them (nothing is left spinning); realSiblings(0) starts none", pids.length === 2 && up === 2 && sibs.alive() === 0 && X.realSiblings(0).pids.length === 0 && X.realSiblings(0).alive() === 0);
+        const left = sibs.stop(), aliveAtOnce = sibs.alive(); await new Promise((r) => setTimeout(r, 600));   // stop() looks for its own effect (a zombie is not counted: see alive); the pause is for the loop to reap them
+        ok("!! realSiblings(2) starts two spinning processes that are found alive by pid, and stop() ends them and SAYS SO: it returns 0 still running, and none is alive the moment it returns (nothing is left spinning); realSiblings(0) starts none", pids.length === 2 && up === 2 && left === 0 && aliveAtOnce === 0 && sibs.alive() === 0 && X.realSiblings(0).pids.length === 0 && X.realSiblings(0).alive() === 0);
         const sibs2 = X.realSiblings(2); process.kill(sibs2.pids[0], "SIGKILL"); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);   // the event loop is blocked, as it is while a child runs: the killed one is a zombie on linux, and must not be counted alive
         const aliveBlocked = sibs2.alive(); sibs2.stop(); await new Promise((r) => setTimeout(r, 600));
         ok("!! a sibling killed while the event loop is blocked (as it is while a child runs) is not counted alive, on linux where it stays a zombie until the loop runs", aliveBlocked === 1, `${aliveBlocked} of 2 counted alive`);
         const read = fs.readFileSync(CMD, "utf8");
-        ok("!! the siblings are started in a try/finally with their stop, and looked up by pid (the event loop is blocked while a child runs); nothing starts them on import", /try \{\s*sib = K\.startSiblings\(n\);[\s\S]*\} finally \{ if \(sib\) sib\.stop\(\); \}/.test(read) && /process\.kill\(pid, 0\)/.test(read) && /\["-e", "for\(;;\)\{\}"\]/.test(read));
+        ok("!! the siblings are started in a try/finally with their stop, and looked up by pid (the event loop is blocked while a child runs); nothing starts them on import", /try \{\s*sib = K\.startSiblings\(n\);[\s\S]*\} finally \{\s*if \(sib\) \{\s*const left = Number\(sib\.stop\(\)\) \|\| 0;/.test(read) && /process\.kill\(pid, 0\)/.test(read) && /\["-e", "for\(;;\)\{\}"\]/.test(read));
         ok("the option spec names the six options and the one flag the command reads, and is frozen", eq(Object.keys(X.COLD_SPEC.values), ["--processes", "--frames", "--passes", "--out", "--child", "--conditions"]) && eq(X.COLD_SPEC.flags, ["--json"]) && Object.isFrozen(X.COLD_SPEC));
         console.log(fails ? `\n${fails} FAILED of ${n}` : `\n${n}/${n} checks pass`);
         finished = true; exitCleanly(fails ? 1 : 0);

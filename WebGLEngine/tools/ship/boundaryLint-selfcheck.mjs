@@ -111,6 +111,13 @@ const { fail, report } = partition(all);
     // when it never comes (driven by hand at v4942: a child that obeys reads a plain timeout in 307 ms, one that ignores
     // SIGTERM reads the still-running answer in 5,301 ms). The rule cannot see either check from source, which is why it
     // reports and does not rule; the raise names both files, and nothing else moved (frozen from a run whose only NEW was these two).
+    // 2026-12-19 -- RAISED 100 -> 101 SITES, AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. tools/ship/flyBridgeCold.mjs (Round H's
+    // command, register 53) kills the busy sibling processes it starts so the next condition is not measured beside them. The bare kill was
+    // KILL_NOT_VERIFIED; stop() now waits up to KILL_WAIT_MS (5 s) until none is alive by pid and returns the count still running, and
+    // runCold turns a count above zero into a FAILURE that names the count and the condition. The rule cannot see that wait from source,
+    // which is why it reports and does not rule; the raise names the one file, and nothing else moved (frozen from a run whose only NEW was
+    // this one). Driven by the real-siblings row of flyBridgeCold-selfcheck (two spinning processes killed, found gone by pid the moment
+    // stop() returns) and swept K01-K10 there. A reviewer may overrule this raise; it was not on Keith's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

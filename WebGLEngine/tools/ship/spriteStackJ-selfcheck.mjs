@@ -23,7 +23,9 @@
 //   And BEFORE the sweep, while building: nothing could fail p1Of's alpha check (a voxel whose texel is clear): the row for it was added first, then S14 went red.
 //   After the mends S28, D05, D06, D07 and D16 were re-run (D05's anchor moved with the bounded loop): all red. The two modules, this gate and the doc were md5-identical after every sabotage.
 //   Red counts differ by sabotage (a row, or several that read the same thing); the script's log is the record of which rows named each, and each was the row the sabotage was written for except D16 (the throw row).
-// NOT sabotaged: the HELD and MISSED verdict lines (M4 to M6 and H2 are readings and cannot go red by design), H2's three md5 pins (a later round may edit those files, so the line is a verdict and not a row),
+//   RE-RUN IN FULL (2026-12-19) AFTER THIS GATE GREW A REPORT (the gateReport table of M1 to M6, found missing by gateReport-selfcheck in afterVerdict --changed; one import, one table and one write): all 73 again, every one red, D16 again by the throw row only,
+//   and the two modules, this gate and the doc md5-identical after every sabotage. The report's table has no row of its own: it prints numbers the rows above already check, and writes only when SWEK_GATE_REPORT=1.
+// NOT sabotaged: the HELD and MISSED verdict lines (M4 to M6 and H2 are readings and cannot go red by design), H2's three md5 pins (an edit to those files is allowed and moves the pins, so the line is a verdict and not a row),
 // and the timing text of the gate.
 //
 // Run: node tools/ship/spriteStackJ-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
@@ -31,6 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { gateReport } from "./gateReport.mjs";
 import { fileURLToPath } from "node:url";
 import { VIEWS, gridOf, stackFromVoxels, frameFor, outsideFrame, depthRange, cpuRaster, voxelRaster, gapReport } from "../../render/spriteStack.mjs";
 import { armV } from "../../render/spriteStackScale.mjs";
@@ -42,6 +45,7 @@ import { LADDER_K, WALK, widen, ladderRanges, stableQ, stableRange, sameRange, w
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0;
+const REPORT = gateReport("tools/ship/spriteStackJ-selfcheck.mjs");
 const ok = (label, cond, detail) => { if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
 const say = (s) => console.log(`  ----  ${s}`);
 const verdict = (h) => (h ? "HELD" : "MISSED");
@@ -261,6 +265,8 @@ console.log("\n7. THE READ: ROWS M1 TO M6 ON THE FOUR REGISTERED MODELS (pure; r
     for (const id of MODEL_IDS) say(`READING ${id}: miss by lean (covered): lean 0 ${pct(M[id].g.g0)} (${M[id].g.g0.covered}); 0.5 ${pct(M[id].g.g05)}; 1 V1 ${pct(M[id].g.g1a)} V2 ${pct(M[id].g.g1b)}; 2 ${pct(M[id].g.g2)} (${M[id].g.g2.miss} of ${M[id].g.g2.covered}); lean 2 with two slices a layer ${pct(M[id].g.g2s)} (${M[id].g.g2s.miss}), extra/colour at lean 2 ${M[id].g.g2.extra}/${M[id].g.g2.colour}`);
     for (const r of rows) { if (r.hard) ok(`${r.id}: ${r.text}`, r.held, r.detail); else say(`${r.id} ${verdict(r.held)}: ${r.text} -- ${r.detail}`); }
     say(`WORDS: ${modelWords(rows)}`);
+    REPORT.table("M1 to M6: the share of covered pixels the gap report misses, by lean, per model (pure numbers, the same on every box)", ["model", "voxels", "slices", "covered at lean 0", "lean 0", "lean 0.5", "lean 1 V1", "lean 1 V2", "lean 2", "lean 2, two slices a layer", "lean 2 miss of covered"],
+        MODEL_IDS.map((id) => [id, M[id].voxels, M[id].slices, M[id].g.g0.covered, pct(M[id].g.g0), pct(M[id].g.g05), pct(M[id].g.g1a), pct(M[id].g.g1b), pct(M[id].g.g2), pct(M[id].g.g2s), `${M[id].g.g2.miss} of ${M[id].g.g2.covered}`]), "read once on this gate's first complete run (docs/sprite-stacking.md section 12); not a measurement of a GPU");
     ok("the verdicts are computed from the numbers read: M4 to M6 are HELD exactly when their registered bounds hold on the four measurements (recomputed here from the raw numbers)",
         rows[3].held === MODEL_IDS.every((id) => { const f = [M[id].g.g0, M[id].g.g05, M[id].g.g1b, M[id].g.g2].map((g) => g.missFraction); return f[0] <= f[1] && f[1] <= f[2] && f[2] <= f[3]; }) && rows[4].held === (M.MS.g.g2.missFraction > M.MB.g.g2.missFraction) && rows[5].held === (MODEL_IDS.filter((id) => M[id].g.g2s.miss * 2 <= M[id].g.g2b.miss).length >= 3));
     ok("none of the four pictures is too small to read: every lean-0 picture covers more than MIN_COVER pixels", MODEL_IDS.every((id) => M[id].g.g0.covered > MIN_COVER), MODEL_IDS.map((id) => M[id].g.g0.covered).join(", "));
@@ -272,7 +278,7 @@ console.log("\n8. H2 (READ AS A VERDICT) AND THE FILES THEMSELVES");
     const PIN = { "render/spriteStack.mjs": "a70991f36b7f8886913d63c787670ae2", "render/spriteStackThree.js": "1ce25da06c0b136886c48d7f9fe292ac", "render/spriteStackScale.mjs": "d37f55b0ff9fe9bd176534051e6a8ea9" };
     const h2 = Object.entries(PIN).every(([f, h]) => md5(f) === h);
     say(`H2 ${verdict(h2)}: render/spriteStack.mjs, render/spriteStackThree.js and render/spriteStackScale.mjs are byte-identical to what they were at the registration commit (md5 ${Object.entries(PIN).map(([f, h]) => (md5(f) === h ? "same" : "CHANGED")).join(", ")})`);
-    ok("the three pins are 32-hex md5s (a verdict is not asserted: a later round may edit those files)", Object.values(PIN).every((h) => /^[0-9a-f]{32}$/.test(h)));
+    ok("the three pins are 32-hex md5s (a verdict is not asserted: an edit to those files is allowed and moves the pins)", Object.values(PIN).every((h) => /^[0-9a-f]{32}$/.test(h)));
     for (const f of ["render/spriteStackModels.mjs", "render/spriteStackDepth.mjs"]) {
         const src = fs.readFileSync(path.join(ENG, f), "utf8"), code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
         ok(`${f} imports only render/spriteStack.mjs (no three, no fs, no DOM), so it runs in node and in a page, and is ASCII only`, (src.match(/^\s*import\s.*$/gm) || []).every((l) => /from "\.\/spriteStack\.mjs"/.test(l)) && !/\bdocument\b|\bwindow\b|require\(/.test(code) && !/[^\x00-\x7F]/.test(src));
@@ -281,5 +287,6 @@ console.log("\n8. H2 (READ AS A VERDICT) AND THE FILES THEMSELVES");
 }
 
 const secs = (Date.now() - t0) / 1000;
+REPORT.write();
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${secs.toFixed(1)} s)`);
 process.exit(fails ? 1 : 0);

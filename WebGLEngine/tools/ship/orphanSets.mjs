@@ -189,6 +189,9 @@ export const RECORDED = Object.freeze({
         "render/retroRaster.mjs",
         "render/ringFloor.mjs",
         "render/slugTsl.mjs",
+        // 2026-12-19 (Round J) -- ARRIVED: the two modules the round added (the four registered models, and the depth range's ladder, stable range and walk) whose only importers are their two gates (docs/sprite-stacking.md section 11; the demo page is registered OUT of this round, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
+        "render/spriteStackDepth.mjs",
+        "render/spriteStackModels.mjs",
         // 2026-12-19 (Round F) -- ARRIVED: the three modules the round added whose only importers are their gates (docs/sprite-stacking.md section 9; the demo page is registered OUT of this round, 9.5, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
         "render/spriteStackPersp.mjs",
         "render/spriteStackScale.mjs",
@@ -852,6 +855,12 @@ export const RECORDED = Object.freeze({
         // a non-gate importer): the same shape as flyBridgeStep.mjs and flyChainFast.mjs above, recorded by name here and NOT wired. Recorded by me, not on Keith's direction; teaching the census to resolve a composed spawn path is still the larger round.
         "tools/ship/flyBridgeSpread.mjs",
         "tools/ship/flyChainDelta.mjs",
+        // 2026-12-19 (backlog entries, commit 687f003f9, and Round H) -- ARRIVED in the prose-rescued population, found by afterVerdict --changed the first time it ran over them: the thirteen entries I added to tools/ship/nextRounds.mjs (Keith's direction) name
+        // render/spriteStackPersp.mjs and render/spriteStackScale.mjs (Round F's modules, already in orphanUtils above: a mention, not a wire) and tools/ship/flyBridgeCold.mjs (Round H's hand-run command, whose only callers are its Run gate and prose).
+        // Recorded by name here, by me, not on Keith's direction, and NOT wired.
+        "render/spriteStackPersp.mjs",
+        "render/spriteStackScale.mjs",
+        "tools/ship/flyBridgeCold.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
