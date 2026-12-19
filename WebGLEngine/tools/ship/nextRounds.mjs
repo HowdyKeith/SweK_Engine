@@ -34,6 +34,101 @@ export const NEXT_ROUNDS = [
             + "Stage 2, rig: VPX takes flipper input as keys (Left/Right Shift by default); reading the ball's state out of VPX is the open question -- screen capture, or VPX's own scripting -- and is UNCHECKED here. Answer it on the rig before building on it.",
         why: "Keith asked (2026-12-15) whether SweK brains could actually play a VPX game and be trained to. The v4948 round answered with an install page only; this is the round that answers the question itself. Another chat was said to be planning it -- if a branch named for pinball exists by the time this starts, read it first and carry its plan here rather than starting over.",
     },
+    // ---- *** 2026-12-19 -- THE ROUNDS SUGGESTED AFTER ROUNDS A TO H, ON THE BACKLOG BY KEITH'S DIRECTION so that another chat can take any item by its id. ***
+    // Each is a registered round when it starts: register before running, in the way brain/FLY_ENGINE_VIEW_WIP.md, docs/sprite-stacking.md and brain/PINBALL12_WIP.md do
+    // (rows with forecasts, the words, what each outcome would say; a bound is not moved after a read). The first three groups are in the order Keith gave: the VPX probe, then
+    // the sprite stacking items, then the rest. Rounds G (pinball 12) and H (the fly eye in fresh node processes) were running when these were written.
+    {
+        id: "vpx-probe-plumbing",
+        blocker: "HARDWARE -- REGISTERED 2026-12-19 as brain/VPX_PROBE_WIP.md (commit 441d1ca28); the build is NOT started and starts after rounds G and H are closed. It needs Keith, once, to unzip the Windows x64 BGFX release of Visual Pinball X into %USERPROFILE%\\.swek\\vpx on the rig (outside the repository, never committed) and to approve the Run gate there.",
+        what: "Stage 2 of swek-brains-play-pinball, the plumbing only and no brain: can a program outside Visual Pinball X press a button in it and read the ball back, and how long does one round trip take? Rows P1 to P8, their forecasts and the words are in the register.",
+        how: "Read brain/VPX_PROBE_WIP.md first. Way in: VPX's Remote Control plugin in player mode takes a raw 56-byte UDP struct (version 1, sequence, VPXInputState) and answers each accepted one with a byte; a wrong version stops it for the session. Way out: a sidecar <table>.vbs of ours that logs GetBalls X, Y, VelX, VelY. Module, command, pure gate and Run gate, each sabotage-swept, one read on the rig. VPX's source is github.com/vpinball/vpinball (GPL-3-or-later: drive it from outside, vendor nothing).",
+        why: "Keith asked (2026-12-15 and again 2026-12-19) whether and when SweK brains could play a VPX table. VPX is not controlled from here yet: the tree holds an install page (vpinball.html) and our own simulator, with no bridge between them.",
+    },
+    {
+        id: "vpx-brain-closed-loop",
+        blocker: "UPSTREAM -- worth nothing until vpx-probe-plumbing reads P6 HELD (a press moved a ball and the ball was read back).",
+        what: "Point a trained brain at a VPX table through the probe's plumbing and compare it with a scripted baseline (flip when the ball is in reach) on the same table, on the rig, in real time.",
+        how: "Register first. The brain's six inputs are our simulator's (see brain/PINBALL12_WIP.md and tools/ship/pinball12.mjs); VPX's table has other units, other physics and other geometry, so the round must say how VPX's ball record is mapped to the brain's inputs before any brain flies, and measure the baseline first. VPX cannot be sped up, so the round is sized in real minutes of play and the registration says how many balls that is.",
+        why: "This is the round that answers Keith's question itself. The simulator's results (rounds 1 to 12) say nothing about VPX until a brain has flown there.",
+    },
+    {
+        id: "vpx-physics-gap",
+        blocker: "UPSTREAM -- worth nothing until vpx-brain-closed-loop has flown, and only if the brain does clearly worse than the script there.",
+        what: "Measure how far our simulator (PinballSimV) is from VPX's table (ball speeds after a flipper hit, flipper strength, gravity and the shooter lane) and decide between making our simulator faithful to VPX and fine-tuning the brain on VPX's own episodes.",
+        how: "VPX ships its physics notes (docs/PhysicValues.txt, docs/PhysicsPM5.txt and the .vpp files) in its source. Register what 'close enough' means in numbers before comparing. Training by evolution strategy against VPX itself is impractical in real time; the registration must price that.",
+        why: "A brain trained on one set of physics is evaluated on another; the size of that gap is the thing that decides what to do next.",
+    },
+    {
+        id: "vpx-key-and-capture-route",
+        blocker: "UPSTREAM -- worth nothing unless vpx-probe-plumbing reads a stage as missed: P2, P3, P4 or P5 for the way in or out.",
+        what: "The fallback routes the probe does not test: ordinary key presses sent to VPX's window (Left and Right Shift are the default flippers) and screen capture of the playfield with a ball detector, in place of the plugin and the sidecar script.",
+        how: "Register after the probe's words say which stage failed. Key presses need a desktop session and window focus on the rig; screen capture needs a native or PowerShell helper and a detector for the ball on a table nobody here drew.",
+        why: "If the plugin route or the script route does not work, this is the next thing to try and the probe's result says which half is needed.",
+    },
+    {
+        id: "sprite-stack-gpu-perspective",
+        blocker: "HARDWARE -- OPEN since 2026-12-19 (docs/sprite-stacking.md section 10.5): Round F measured a perspective camera on the CPU only, and said so.",
+        what: "A GPU path for perspective views: the shaders in render/spriteStack.mjs keep the frozen oblique views and VIEWS has no perspective entry. The CPU rasters in render/spriteStackPersp.mjs say what the technique could do; this round makes the GPU do it.",
+        how: "Register first: the GPU frame must equal the CPU perspective raster to a stated pixel tolerance on the registered poses, and the cost against the CPU path and against the oblique GPU path is read on the rig (GTX 1080, ANGLE D3D11) as in docs/sprite-stacking.md section 10.4. Keep the throughput clock beside the latency clock: the browser's timer grid is 0.1 ms.",
+        why: "Without it the technique cannot be used from a moving camera in a real scene, which is what Keith asked about in the first place.",
+    },
+    {
+        id: "sprite-stack-more-models",
+        blocker: "OPEN -- doable in the sandbox on SwiftShader, with a rig read after (docs/sprite-stacking.md section 10.5: one model only).",
+        what: "Every gap row of Rounds C and F is a statement about one 24 x 18 x 17 model. Run the same rows on others: a thin shell, a dense block, a larger one such as 64 x 64 x 64, and a model with many colours.",
+        how: "Register which models and which rows before building any. render/spriteStackModel.mjs makes the model; keep it a function of its parameters so the gate can name each model by hash. The rig read is one Run gate, as in Round F.",
+        why: "A result about one model is a result about one model. The scale ladder in particular depends on how many texels each stack covers.",
+    },
+    {
+        id: "sprite-stack-ladder-and-adapters",
+        blocker: "HARDWARE -- OPEN since 2026-12-19: the registered ladder of Round F tops at 30,000 stacks and ran on one GTX 1080 with 5 repeats.",
+        what: "Run the scale ladder above 30,000 stacks (the 50,000 the Round F title named, and beyond), on more than one adapter (an integrated GPU, a second discrete one, or a browser's own backend), with more repeats.",
+        how: "The ladder is SCALE_N in render/spriteStackScale.mjs (100, 1000, 3000, 10000, 30000) and the Run gate is tools/ship/spriteStackScaleRun-selfcheck.mjs; register the new rungs and the bounds before reading, and check that the gate's rows and its 600 s style allowance still fit the larger rungs. Another adapter needs another rig or another peer; ask Keith which.",
+        why: "Nothing above 30,000 was run, and one card is one card.",
+    },
+    {
+        id: "sprite-stack-depth-range",
+        blocker: "OPEN -- doable in the sandbox (docs/sprite-stacking.md section 10.2 and 10.5: the caveat is unmeasured).",
+        what: "A stack entering the frame can change the depth range, and so the z-quantisation, between one frame and the next. Measure how many pixels change their depth order because of that, and whether it shows as flicker.",
+        how: "Register the poses (a stack sliding in at the edge, a camera moving through a set) and the count that would be a problem. The depthRange argument of render/spriteStack.mjs is where Round C put the frame-wide range; the Round F note in docs/sprite-stacking.md section 10.2 says why.",
+        why: "It is a known weakness that was written down and never measured.",
+    },
+    {
+        id: "sprite-stack-engine-scene",
+        blocker: "HARDWARE -- OPEN: there is a demo page (sprite-stack.html) and no real scene using the technique.",
+        what: "Put sprite stacks in a real engine page (trees, props or crowd in an existing world) and read the frame time and the look next to the same scene with meshes, on the rig.",
+        how: "Register the scene, the count and the comparison first. render/spriteStackThree.js is the three.js adapter; the page must not change the other pages' behaviour. A pinball table with stacked bumpers is a natural small scene.",
+        why: "Keith's first question was whether the engine could use sprite stacking; the answer so far is a module, a demo page and measurements, not a scene.",
+    },
+    {
+        id: "pinball-round-13",
+        blocker: "UPSTREAM -- round 12 (brain/PINBALL12_WIP.md, training from 2026-12-19) must be read first; its words for Q1 and Q2 decide what this round is.",
+        what: "The next pinball round after round 12: lifting the play limit to 600 seconds. The registration of that round lists what each of its outcomes would say; this round is chosen from that list after the read, not before it.",
+        how: "Read brain/PINBALL12_WIP.md section 7 when it exists, register the next question, and keep the simulator files (brain/pinball/*, tools/ship/pinball8.mjs, tools/ship/pinball10.mjs) unedited as in rounds 9 to 12.",
+        why: "A round chosen before the read is a guess about the read.",
+    },
+    {
+        id: "fly-eye-first-run-tripwire",
+        blocker: "OPEN -- doable in the sandbox and on the rig; the slow bridge copies of the first rig run (50.4) were NOT reproduced by four conditions in register 53 (brain/FLY_ENGINE_VIEW_WIP.md section 53.1).",
+        what: "Catch the slow state the next time it appears: have the fly eye's rig runs record the machine's state beside every measurement (clock speeds, load, priorities, power plan, the process list size), so that if tuned over reference reads far above 1.1 again the record says what the rig was doing. And try what register 53 did not: one busy thread, a memory or disk load, a lowered priority for the compiler thread.",
+        how: "Register the recorded fields and the loads first. tools/ship/flyBridgeCold.mjs already runs conditions in fresh processes with busy siblings; a new condition is an entry in CONDITIONS in brain/flyBridgeCold.mjs (flags, or a siblings count), and a new KIND of load (a memory or disk load, one busy thread) needs a little code beside realSiblings in the command. Keep the fingerprint test (median tuned over reference of 3.0 or more) unchanged.",
+        why: "The cause of the first run's 4.2 x is still unknown, and a run that cannot be repeated can only be explained by a record taken at the time.",
+    },
+    {
+        id: "housekeeping-reds-after-round-h",
+        blocker: "OPEN -- the standing reds and unread results named in the Round E result (commit bbdcd9ac4) and the Round F notes, none of them introduced by rounds F to H as far as I know, none fixed.",
+        what: "The rig's verify result for v4950 (verify-d46faf49-tq9h8y) is unread. winPathLint W4 reads 28, all in other chats' files, and the same on origin/main. orreryPost-selfcheck flaked once and made budgetExile red (green alone three times; unfixed). budgetExile reports 17 of 378 exiles exiting non-zero, 17 on no register. ringFloorCost's flatness residual stands. peers/vm.json carries a heartbeat commit (a80beef83) from an accidental watch. This file's older entries are stale in places.",
+        how: "Take one at a time; each is its own small round: read the gate, reproduce, register what 'fixed' means, fix or record by name with the reason. Never register a red to get green, never skip or budget a gate down; say in the round why not if the fix is not possible. Do not run peerJobsCmd watch in the sandbox.",
+        why: "A red nobody owns stays red; this is the list as it stood when rounds A to H closed.",
+    },
+    {
+        id: "ship-after-round-h",
+        blocker: "OPEN -- needs Keith's ask: no ship has been requested since v4950, and rounds A to H (afterVerdict over-budget gates, the delta bridge and spread, sprite stacking C and F, pinball D and 12, the fly eye cold processes) are unshipped.",
+        what: "Ship the work since v4950 as the next version by the ship ritual (the ship skill: bump, changelog, knowledge index, verify, commit, push, fast-forward main only on Keith's word), and let the rig publish the release.",
+        how: "Follow the ship skill and the standing rules: main moves only by --ff-only when Keith says so; the rig publishes the zip and the tag; give Keith the DOS commands to clone, verify and publish.",
+        why: "A version that sits on a branch is a version nobody downloads; the releases page is what the fleet runs.",
+    },
     // ---- *** 2026-12-17 -- THE WHOLE-BRAIN FLY MODEL AND NeDO: what is left after H141-H148 (brain/HEAD_TO_HEAD.md), by Keith's direction
     // that all of it go on the backlog so another chat can take any item by its id. The fly model is brain/lifShiuWgsl.mjs (Shiu et al. 2024's
     // LIF, WGSL and CPU), the real graph is read by brain/flywireData.mjs from files fetched by tools/ship/flywireFetch.mjs (hash-pinned, into
