@@ -113,7 +113,7 @@ export function checkRecords(lines, ctx, hash = simHash()) {
         const v = rs[0].balls;
         if (!sameBalls(v, g)) bad.push(`${id} did not play its 100 balls once each on their own table`);
         else if (!v.every((b) => b.strength === STRENGTH)) bad.push(`${id} has a ball not launched at ${STRENGTH}`);
-        else if (!v.every((b) => fin(b.seconds) && b.seconds >= 0 && b.seconds <= LIMIT + 1e-6 && fin(b.points) && ["drain", "time"].includes(b.end))) bad.push(`${id} has a ball with seconds outside 0 to ${LIMIT}, or no registered end`);
+        else if (!v.every((b) => fin(b.seconds) && b.seconds >= 0 && b.seconds <= LIMIT + 1e-6 && fin(b.points) && ["drain", "time", "still"].includes(b.end))) bad.push(`${id} has a ball with seconds outside 0 to ${LIMIT}, or an end the simulation does not have (drain, time, still)`);
     }
     for (const r of balls) if (!PLAYERS.includes(r.player) || !(r.g >= 0 && r.g < GROUPS && Number.isInteger(r.g))) bad.push("a balls record of no registered player or group");
     const mainBall = (p, j) => { const rs = balls.filter((r) => r.player === p && r.g === Math.floor(j / 100)); return rs.length === 1 && rs[0].balls[j % 100]; };
@@ -126,7 +126,7 @@ export function checkRecords(lines, ctx, hash = simHash()) {
         for (const x of s.rows) {
             const old = core(r10Ball(ctx, p, x.j)), c = (o) => J(o) === J(old);
             if (!c(x.at60)) bad.push(`${id}: round 10's ball ${x.s} played at limit 60 is not round 10's record to the bit`);
-            else if (old.end === "drain" ? !c(x.at600) : !(x.at600.seconds > CAP || (x.at600.end === "time" && x.at600.seconds >= LIMIT - 1e-6))) bad.push(`${id}: round 10's ball ${x.s} at limit 600 is not what the lifted limit allows (a ball that drained is the same; one that reached 60 goes on)`);
+            else if (old.end !== "time" ? !c(x.at600) : !(x.at600.seconds > CAP || (x.at600.end === "time" && x.at600.seconds >= LIMIT - 1e-6))) bad.push(`${id}: round 10's ball ${x.s} at limit 600 is not what the lifted limit allows (a ball that drained is the same; one that reached 60 goes on)`);
         }
         for (const x of s.fresh) { const m = mainBall(p, x.j); if (!m || x.at60.seconds !== Math.min(m.seconds, CAP)) bad.push(`${id}: this round's ball ${x.s} at limit 60 does not have the seconds of the same ball at limit 600, capped at 60`); }
     }

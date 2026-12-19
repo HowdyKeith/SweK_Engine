@@ -80,3 +80,18 @@ and asks the same two questions again. **Nothing is trained**: the brains are ro
 ## 6. The cost and the run (the gate never runs it)
 `node tools/ship/takePinball11.mjs run [--jobs N]` plays every audit and home ball for the four players into `brain/pinball11Round.jsonl`,
 committed whole before `... read`. A resumed run is said in the result. The verdict will be section 7, "The result".
+
+## 6b. A slip found at the first read, before any test was weighed (2026-12-19)
+I committed the results (sha256 344d33fa0063a3efe5a3b35482b8b340c37e5bd5388bcb2a090f667b9f8b5821, 56 records, one pass of 2.2 minutes at four
+jobs, no restart) and ran `read` once. **It stopped at the checks and weighed nothing**: four balls (MANY group 10, SCRIPTED groups 4, 6 and 11) had an `end`
+my own check did not allow. The registration said only "every `seconds` at most 600"; the allowed set of ends, `drain` and `time`, was **my addition to the
+check, copied from round 10's 60-second balls, and it was too tight**: the simulation has a third end, `still` (the ball lay still outside the lane for 5
+seconds), which a ball plays long enough to meet only with a longer limit. To find out which condition failed I printed, from the committed file, the end
+counts by player and the four offending balls, and nothing else. **So before the registered read I have seen**, plainly: the ends of the 5,200 balls
+(1300 a player): LONG drain 1261, time 39; MANY drain 1270, time 29, still 1; SCRIPTED drain 1266, time 31, still 3; NONE drain 1300; and for the four `still` balls their
+seconds (47.8, 322.4, 347.3, 166.0). That is a count of balls ALIVE at 600 seconds (`time`) for each player, in the 1 to 20 percent interval I registered for SCRIPTED
+(31 of 1,300 with home) and not a comparison of any pair: **no sign test, no paired count, no mean has been seen.** I also saw, earlier, from my own smoke test and the
+gate's detail line, one SCRIPTED ball at limit 60 (1010001, alive at 60) and NONE's three balls on table 404 (all under 7 seconds).
+**The fix** is to the check and nothing else: `still` is allowed, with the seconds bound as registered; the lifted-limit sample rule now reads "a round-10 ball that
+did not reach the limit (end other than `time`) is the same at 600" instead of "drained". No registered threshold, question, word or expectation moves. The results
+file is not touched. The gate gained a row for the third end (found-at-the-read), its broken-set row for an unknown end now uses `stuck`, and the whole sabotage sweep is run again on the amended files.
