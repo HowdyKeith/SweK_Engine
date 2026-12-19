@@ -25,6 +25,12 @@
 //   'drained' and 'did not reach the limit' pick the same balls; the rule is written the second way for any ball that ends 'still'. The first sweep (42 runs, all red) was on the gate before the
 //   amendment found at the first read of the results (the end 'still', which my check refused; brain/PINBALL11_WIP.md section 6b). ctxFrom's weights-hash check on round 10's champion is NOT
 //   sabotaged (the committed record is consistent, so the check cannot differ on it). One row of section 4 gained a mention of NO_CORRECTION after the first sweep, for definitionGates's census.
+// VERDICT SABOTAGE LOG (2026-12-19, after the reading; this gate alone, each restored by md5), rows red in brackets:
+//   V1 the results sha is one digit off [1] | V2 the record count is 57 [1] | V3 a reading line changed in the document [1] | V4 Q1 read as LONGER [1] |
+//   V5 the ties-dropped Q1 band moved [1] | V6 the replay takes another ball [1] | V7 one ball of the results edited [3] | V8 the note says the run was
+//   restarted [1] | V9 the note's after-seeing count moved [1] | V10 a group is played after the marker [1] | V11 the note says the miss was held [1] |
+//   V12 a record appended to the results [3]
+//   All 12 red by name.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
