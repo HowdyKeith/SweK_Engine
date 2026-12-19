@@ -65,3 +65,47 @@ still not done; they are not this round's items and I do not hide them by omissi
   `declaredCost` / `budgetExile` / `staleness` green, and `afterVerdict --changed` re-run is 88 of 88 (any red named, and fixed or said). Forecast 85 that it is
   88 of 88 on the re-run (the rotation's writes touch the record the 51 timing-record gates read, which is how E2b found three reds in the first place).
 * Records made by me, not on Keith's direction, said here as everywhere: the sweep closing, the timings, the two census pins, the census re-record of E1.
+
+## 5. RESULT (written after the work, scored against section 1; nothing above this line was changed after the code)
+
+| id | forecast | what happened | scored |
+|---|---|---|---|
+| E1 | 97 | `population-census.json` 588 -> 608 after the compare (20 added: physics/learned +14 NeDO line, mechanics +4, xpbd +2, each dated, all gated, none from this round); `gateReach-selfcheck` green | HELD |
+| E2a | 80 | `orphanScan-selfcheck` 0 FAIL, about 7 minutes serial | HELD |
+| E2b | 55 | `afterVerdict --changed`: 85 of 88 green, 3 RED (gateSweep, recordDrift, timingKind), one cause (four derived records stale after Rounds B, C, D) | MISSED |
+| E3 | 85 / 80 / 60 | orphanScan 31530 -> 410383 ms (13.0 x, the rotation flags it "materially slower" and stays over budget); moduleRefs 77472 -> 1563 ms (back under budget, 1.6 s); both written, no refusal | HELD, HELD, HELD |
+| E4 | 60 / 85 | `ringFloorCost-selfcheck` alone 0 of 20 red; with four busy loops beside it 1 of 20 red; so a false red under load existed and none alone | HELD, HELD |
+| E5 | 55 | the case-spelling bypass of `startsWith` demonstrated on `path.win32` strings; fixed (seven sites call one `insideRoot`, `path.relative`) | HELD |
+| E6 (added) | 85 (that the re-run is all green) | first re-run: 82 of 84 green, 2 RED (below); third full pass after both fixes: **84 of 84 green** | MISSED on the first pass, then met |
+
+**E3, said exactly.** The seven gates of Rounds B, C and D (flyChainDelta, flyChainDeltaRun, flyBridgeSpread, flyBridgeSpreadRun, spriteStack, spriteStackRun, pinball11)
+were each re-timed alone with `sweepRotation --gate ... --cap-s 600 --write` (561, 4965, 8918, 2385, 10822, 1412, 59838 ms); flyBridgeSpreadRun's 1412 ms is its skip
+of the registered rig run on Linux, not a measurement of the run. The `gateSweep.mjs` closing `since660` (swept 7, green 7) says what was and was not claimed.
+
+**E4, said exactly.** The fix is a re-measurement of the flatness row's first reading when it misses the 0.35 line (`flatConfirmed`), red only if the second also misses,
+with sabotages K1-K6 logged in the gate (K5's first draft went 0 red because a quiet run never retries; the live row's injectable first reading was added for it, and
+its first assertion was itself flaky 8 of 60 under load and now asserts wiring only). **What is still not clean:** over 120 loaded runs of the changed gate the flatness
+row stayed red once (both readings 1.38 x; a re-measurement does not rescue a box that is slow for both) and one other run went red on section 1's error-bar row, a
+row I did not touch. I did not widen the line or add a third reading to chase it.
+
+**E5, said exactly.** Deviation from the registered plan: the helper is one non-exported line inside `takeLplc2Population.mjs` (that file is export-free on purpose), the gate
+(`brain/lplc2Population-selfcheck.mjs`) reads that line out of the command's source and runs it against `path.win32` and `path.posix`, and counts the seven sites; there is
+no new gate file. Sabotages P1-P8 are logged in the gate (P4's first version went 0 red: it removed a branch that was redundant, and the branch was deleted). **Unverified here:**
+that `fs.realpathSync` on win32 returns the case the caller typed (Node's documented behaviour; this box is Linux). The fix is correct either way.
+
+**E6, the two reds the first re-run found, both on records my E3 re-times moved.** (a) `observedGates-selfcheck`: the ledger was 7 gates behind -> `observedGates.mjs --write`
+(lag 0). (b) `slowCensus-selfcheck`: moduleRefs, now measured at 1.6 s, was still in `redCensus.UNCONFIRMED_SLOW`, so "every register gate is skipped over the budget"
+read 59 of 60 -> moved out by the register's own documented exit (`MEASURED_OUT_OF_SLOW`, the way orphanDisposition left at v4571). The 33 gates that read `redCensus`: all green.
+`orrery-fleet.json` was also re-baked once (the E5 edit moved two importers' byte sizes), found by `budgetExile` on a live exit-1 reading. The selected set was 84 gates, not
+88: what it selects is what the branch has changed and what reads the timing record, and that moved.
+
+**Records and edits made by me and NOT on Keith's direction, said here as everywhere:** the census re-record (E1), the `since660` closing, the seven timings and the two
+re-times, the two census pins (assertionShape, runtimeGap), the ringFloorCost change, the takeLplc2Population change, the observed-gates ledger write, the redCensus
+exit of moduleRefs, the orrery-fleet re-bake.
+
+**Found and NOT fixed (not caused here; each said once and left):**
+* `winPathLint-selfcheck` and `winPathLintCmd` are RED on this branch and on origin/main: rule W4 (a `path.relative` printed with no normalisation) reads **28** against a
+  baseline of 0 since 2026-12-10. The 28 sites are other chats' files from 2026-12-13 to 12-18 (headToHead137 to 165 Cmd, three bomber tools, flywireFetch). None is mine, none
+  is in this round's changed set, and removing 28 lines across 28 other files by marking them `win32-ok` is a decision I leave to Keith; the next verdict will name them as new reds.
+* `orreryPost-selfcheck`: its row "CONTROL: the page is PAUSED" flakes: 3 red runs in 16 (1 of 4, then 1 of 10 alone, and once inside `budgetExile`'s live read). Not touched.
+* `budgetExile` still prints "17 of the 378 exiles exit non-zero ... 17 on no register at all" (a described line; the gate passes).
