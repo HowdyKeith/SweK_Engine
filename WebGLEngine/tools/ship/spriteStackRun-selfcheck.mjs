@@ -16,7 +16,8 @@
 // *** TWO LAUNCHES, AND WHY. *** The first is ALWAYS SwiftShader (webglLaunchArgs' default: the same software renderer on every box, so
 // a byte-exact row means the same thing everywhere). The second runs only on the rig (win32) or where SWEK_STACK_HW=1 asks for it, with
 // no software flag, so the browser takes the box's GPU; the page reports the renderer string, and a "hardware" launch that lands on a
-// software renderer is SAID to have, not scored as hardware. T1 and T2 are scored only on a hardware renderer; SwiftShader's frame times
+// software renderer is SAID to have, not scored as hardware. (THE SECOND LAUNCH FIRST RAN WITH ONLY --enable-webgl --ignore-gpu-blocklist
+// AND THE RIG ANSWERED SWIFTSHADER, so T1 and T2 were unread: it now climbs the HARDWARE LADDER below, the harness's own pair first.) T1 and T2 are scored only on a hardware renderer; SwiftShader's frame times
 // are a CPU rasterising 31 Mpx a frame and are printed as that, not as a GPU.
 //
 // The mechanics rows (E1, E3, E4 and the harness rows) are pass/fail: a miss there is a defect to fix, not budget away. E2 and the T rows
@@ -37,6 +38,20 @@
 //   H3   the page ignores ?count= (60 stacks, not 24)                                          -> 2 red (the status row, the pixel-equality row)
 //   H4   the page lays its stacks out with the V2 view                                         -> 1 red (the pixel-equality row)
 //   H5   the gate expects 431 quads                                                            -> 1 red (the status row)
+// And the hardware ladder (added after the first rig run read SwiftShader on its "hardware" launch), each run alone and restored md5-identical
+// (L1 to L4 and L6 to L10 on this box's plain run; L5 only where section 3 runs, so under SWEK_STACK_HW=1, where every rung reads SwiftShader):
+//   L1   the first rung drops the harness's pair                                              -> 2 red (the first-rung row, the climb row)
+//   L2   the picker takes the LAST hardware probe                                             -> 1 red (the picker row)
+//   L3   the picker accepts a software renderer                                               -> 2 red (the picker row, the climb row)
+//   L4   the last rung carries --use-angle=swiftshader                                        -> 1 red (the no-software-flag row)
+//   L5   the hardware run is launched with the first version's flags                          -> 1 red (the launched-with-the-rung's-arguments row)
+//   L6   the climb never stops at a GPU                                                       -> 1 red (the climb row)
+//   L7   with no GPU the climb takes the last rung, not the first                             -> 1 red (the climb row)
+//   L8   the climb drops a probe's error message                                              -> 1 red (the climb row)
+//   L9   win32 has no second rung                                                             -> 2 red (the no-software-flag row, the climb row)
+//   L10  the ladder asks for win32's pair on every platform                                   -> 1 red (the first-rung row)
+// (L3's first draft pattern matched two places and was not applied; it was made unique and re-run. L5 can only be seen red where the hardware
+// section runs: a plain run on this box never reaches it, so a 0-red there would have meant nothing.)
 // (The page's first draft sized itself from the bar's height at load, which grew a line afterwards: the canvas hung 25 px off the window and the whole-page screenshot read
 //  20 percent of its pixels wrong. The fix, a flex stage and a ResizeObserver, and the "fits" row, came from that.)
 //
@@ -51,7 +66,7 @@ import { fileURLToPath } from "node:url";
 import * as THREE from "../../vendor/three/three.module.js";
 import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
-import { SECURE_HOST } from "./webgpuHarness.mjs";
+import { SECURE_HOST, hardwareArgsFor } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
 import { decodePNG } from "./pngCoverage.mjs";
 import { gateReport } from "./gateReport.mjs";
@@ -71,6 +86,46 @@ const verdict = (held) => (held === null ? "NOT READ" : held ? "HELD" : "MISSED"
 const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
 const b64 = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength).toString("base64");
 const SOFT = /swiftshader|llvmpipe|software|basic render|mesa offscreen|softpipe/i;
+
+// ---- the hardware ladder: which launch arguments put WebGL2 on the box's GPU ---------------------------------------------------
+// *** THE FIRST RIG RUN OF THIS GATE LANDED ON SOFTWARE (2026-12-19, job gate-spritestackrun-eade91ca-tqa88q): its "hardware" launch was
+// only --enable-webgl --ignore-gpu-blocklist, and the rig's headless shell answered "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device
+// (Subzero) (0x0000C0DE)), SwiftShader driver)" -- so T1 and T2 were NOT READ. That was my launch, not the rig. webgpuHarness.mjs had
+// already measured what the shell needs on win32 (its v4778 rig run 4 note: --use-angle=d3d11 puts WebGL2 on the GTX 1080's ANGLE
+// D3D11), and the Round B gates take it through hardwareArgsFor / HARDWARE_ARGS. So the ladder's first rung is the harness's own pair
+// for the platform, the second (win32 only) is ANGLE on D3D11 alone, the last is the first version's launch. Each rung is PROBED (a
+// WebGL2 context in a blank page, its unmasked renderer read) and the first whose renderer is not software is the one the run uses; if
+// none is, the run uses the first rung and is read as software, as before. The run's own renderer string stays the authority.
+const WEBGL_FLAGS = ["--enable-webgl", "--ignore-gpu-blocklist"];
+const hardwareLadder = (platform) => [
+    { name: "the harness's hardware pair", args: [...hardwareArgsFor(platform), ...WEBGL_FLAGS] },
+    ...(platform === "win32" ? [{ name: "ANGLE on D3D11 alone", args: ["--use-angle=d3d11", ...WEBGL_FLAGS] }] : []),
+    { name: "the browser's own choice (this gate's first version)", args: [...WEBGL_FLAGS] },
+];
+const pickRung = (probes) => probes.find((q) => q.renderer && !SOFT.test(q.renderer)) || null;
+async function climb(ladder, probe) {
+    const probes = [];
+    for (const rung of ladder) {
+        let renderer = "", err = "";
+        try { renderer = await probe(rung.args); } catch (e) { err = String((e && e.message) || e).split("\n")[0].slice(0, 120); }
+        probes.push({ rung, renderer, err });
+        if (renderer && !SOFT.test(renderer)) break;
+    }
+    const won = pickRung(probes);
+    return { probes, won, rung: (won || probes[0]).rung };
+}
+async function probeRenderer(chromium, args) {
+    const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args });
+    try {
+        const page = await (await b.newContext()).newPage();
+        return await page.evaluate(() => {
+            const gl = document.createElement("canvas").getContext("webgl2");
+            if (!gl) return "";
+            const ext = gl.getExtension("WEBGL_debug_renderer_info");
+            return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+        });
+    } finally { await b.close(); }
+}
 
 // ---- the model and the jobs, all computed here in node; the page only draws what it is handed --------------------------------
 const J = demoVoxels(THREE, voxelizeObject, 24), ST = stackFromVoxels(J);
@@ -147,7 +202,7 @@ async function launchRun(chromium, args, label, { costFrames, costWarm }) {
         const payload = { stack: { ...ST, atlas: { ...ST.atlas, data: undefined, b64: b64(ST.atlas.data) } }, jobs: jobs.map(({ id, kind, view, objects, frame }) => ({ id, kind, view, objects, frame })), costFrames, costWarm };
         const t0 = performance.now();
         const res = await page.evaluate(pageScript, payload);
-        res.label = label; res.secs = (performance.now() - t0) / 1000; res.pageErrors = errors;
+        res.label = label; res.args = args; res.secs = (performance.now() - t0) / 1000; res.pageErrors = errors;
         return res;
     } finally { await b.close(); srv.close(); }
 }
@@ -161,6 +216,27 @@ const { chromium, from: pwFrom } = resolvePlaywright(require_);
 const skip = browserSkipReason(chromium, pwFrom, HEADLESS_SHELL);
 ok("the jobs are the registered ones: 8 exact (V1 and V2 at four quarter turns), 3 odd yaws, 3 orderings of six stacks, 2 costs (100 and 1000 stacks)", jobs.filter((j) => j.kind === "exact").length === 8 && jobs.filter((j) => j.kind === "odd").length === 3 && jobs.filter((j) => j.kind === "order").length === 3 && jobs.filter((j) => j.kind === "cost").map((j) => j.stacks).join() === "100,1000");
 ok("the model is the voxeliser's 3690 voxels cut into 18 slices, and a cost frame is 1280 x 720 at origin 0,0 in the V5 view", ST.texels === 3690 && ST.slices.length === 18 && jobs.filter((j) => j.kind === "cost").every((j) => j.frame.width === 1280 && j.frame.height === 720 && j.frame.ox === 0 && j.view === VIEWS.V5));
+{
+    const w = hardwareLadder("win32"), l = hardwareLadder("linux");
+    ok("the hardware ladder's first rung is the harness's own pair for the platform: on win32 --enable-unsafe-webgpu and --use-angle=d3d11 (the pair that reached the GTX 1080), elsewhere --enable-unsafe-webgpu, then the WebGL flags",
+        JSON.stringify(w[0].args) === JSON.stringify([...hardwareArgsFor("win32"), ...WEBGL_FLAGS]) && w[0].args.includes("--use-angle=d3d11") && w[0].args.includes("--enable-unsafe-webgpu")
+        && JSON.stringify(l[0].args) === JSON.stringify(["--enable-unsafe-webgpu", ...WEBGL_FLAGS]) && !l[0].args.some((a) => /use-angle/.test(a)), w[0].args.join(" "));
+    ok("the ladder never carries a software flag, so no rung asks for SwiftShader, and ends with the first version's launch (so a rig where the pair fails is read as the first rig run was)",
+        [...w, ...l].every((r) => !r.args.some((a) => /swiftshader|software|use-gl=disabled|disable-gpu/i.test(a))) && JSON.stringify(w[w.length - 1].args) === JSON.stringify(WEBGL_FLAGS) && JSON.stringify(l[l.length - 1].args) === JSON.stringify(WEBGL_FLAGS) && w.length === 3 && l.length === 2,
+        `win32 ${w.length} rungs, other ${l.length}`);
+    const SW = "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", GPU = "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Direct3D11 vs_5_0 ps_5_0, D3D11)";
+    const a = pickRung([{ rung: 0, renderer: SW }, { rung: 1, renderer: GPU }, { rung: 2, renderer: "ANGLE (AMD, Radeon, D3D11)" }]), b = pickRung([{ rung: 0, renderer: SW }, { rung: 1, renderer: SW }]), c = pickRung([{ rung: 0, renderer: "" }, { rung: 1, renderer: GPU }]), d = pickRung([{ rung: 0, renderer: GPU }, { rung: 1, renderer: SW }]);
+    ok("the rung picker takes the FIRST probe whose renderer is not software and not empty (a later hardware rung is not preferred, a software or empty read is never picked, and no hardware at all picks nothing)",
+        a && a.rung === 1 && b === null && c && c.rung === 1 && d && d.rung === 0, `${a && a.rung} ${b} ${c && c.rung} ${d && d.rung}`);
+    // the climb itself, with scripted probes: only the pair-less D3D11 rung reaches the "GPU" in the first script
+    const onlyD3d = async (args) => (args.includes("--use-angle=d3d11") && !args.includes("--enable-unsafe-webgpu") ? GPU : SW);
+    const k1 = await climb(w, onlyD3d), k2 = await climb(w, async () => SW), k3 = await climb(w, async () => GPU), k4 = await climb(w, async (args) => { if (args.includes("--enable-unsafe-webgpu")) throw new Error("no adapter"); return GPU; });
+    ok("the climb stops at the first rung that reaches a GPU and does not probe the rest, takes the FIRST rung when none does (read as software), and survives a probe that throws (it goes on to the next rung and keeps the message)",
+        k1.probes.length === 2 && k1.rung.name === "ANGLE on D3D11 alone" && k1.won && k1.won.rung === k1.rung
+        && k2.probes.length === 3 && k2.won === null && k2.rung === w[0] && k3.probes.length === 1 && k3.rung === w[0] && k3.won
+        && k4.probes.length === 2 && k4.probes[0].err === "no adapter" && k4.rung === w[1],
+        `${k1.probes.length} ${k1.rung.name}; ${k2.probes.length} ${k2.won}; ${k3.probes.length}; ${k4.probes.length} ${k4.probes[0].err}`);
+}
 const RUNS = [];
 if (skip) {
     say("no browser on this box, so the render half is NOT READ: " + skip);
@@ -174,10 +250,15 @@ if (skip) {
         ok("the page reached a WebGL2 context and drew every job with no page error", soft.isGL2 && soft.results.length === jobs.length && soft.pageErrors.length === 0, `${soft.renderer}; ${soft.version}; ${soft.secs.toFixed(1)} s${soft.pageErrors.length ? "; " + soft.pageErrors.join(" | ") : ""}`);
     } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
     if (wantHw) {
-        sec("3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): no software flag, so the browser takes the hardware it finds");
+        sec("3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): the harness's hardware arguments first, each rung probed until one lands on a GPU");
         try {
-            const hw = await launchRun(chromium, ["--enable-webgl", "--ignore-gpu-blocklist"], "hardware launch", { costFrames: 30, costWarm: 5 });
+            const { probes, won, rung } = await climb(hardwareLadder(process.platform), (args) => probeRenderer(chromium, args));
+            for (const q of probes) say(`rung "${q.rung.name}" (${q.rung.args.join(" ")}): ${q.renderer ? q.renderer.slice(0, 110) : "no WebGL2 renderer" + (q.err ? " (" + q.err + ")" : "")} -- ${q.renderer && !SOFT.test(q.renderer) ? "HARDWARE" : "software or none"}`);
+            say(won ? `the run uses the rung "${rung.name}"` : `no rung reached a GPU: the run uses the first rung ("${rung.name}") and is read as software`);
+            const hw = await launchRun(chromium, rung.args, `hardware launch, rung "${rung.name}"`, { costFrames: 30, costWarm: 5 });
             RUNS.push(hw);
+            if (won && SOFT.test(hw.renderer)) say(`the probe read "${won.renderer.slice(0, 80)}" and the run read "${hw.renderer.slice(0, 80)}": the run is the authority`);
+            ok("the hardware run was launched with the arguments of the rung the probes picked (the first rung when none reached a GPU), not with any other set", JSON.stringify(hw.args) === JSON.stringify(rung.args) && hw.label === `hardware launch, rung "${rung.name}"` && (won ? probes[probes.length - 1] === won : probes.length === hardwareLadder(process.platform).length), hw.args.join(" "));
             ok("the hardware launch reached a WebGL2 context and drew every job with no page error", hw.isGL2 && hw.results.length === jobs.length && hw.pageErrors.length === 0, `${hw.renderer}; ${hw.secs.toFixed(1)} s${hw.pageErrors.length ? "; " + hw.pageErrors.join(" | ") : ""}`);
             if (SOFT.test(hw.renderer)) say(`the "hardware" launch reported a SOFTWARE renderer (${hw.renderer}): it is read as software, and T1 and T2 are NOT scored from it`);
         } catch (e) { ok("the hardware launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }

@@ -19,7 +19,7 @@
     ],
     [
      "section 2",
-     2
+     2.2
     ],
     [
      "section 4",
@@ -27,7 +27,7 @@
     ],
     [
      "section 8",
-     2.6
+     2.7
     ],
     [
      "section 9",
@@ -35,7 +35,7 @@
     ],
     [
      "the whole gate",
-     4.8
+     5.2
     ]
    ],
    "note": "taken on the box the report was taken on"
@@ -58,8 +58,8 @@
      0,
      0.001104,
      "0/0",
-     19.3,
-     151.4
+     21.1,
+     152.4
     ]
    ],
    "note": "software adapters' times are a CPU rasterising and are not GPU readings"
