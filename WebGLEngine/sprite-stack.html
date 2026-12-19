@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",monospace;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  #stage{flex:1;min-height:0;position:relative;overflow:hidden}
+  #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#141826;border-bottom:1px solid #2a3150;font-size:12px}
+  #bar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #bar select,#bar input{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px}
+  #stat{flex:1 0 100%;height:16px;color:#9ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #c{position:absolute;left:0;top:0;image-rendering:pixelated}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <strong>Sprite Stack</strong>
+  <label>view <select id="view"><option>V1</option><option>V2</option><option>V3</option><option>V4</option><option>TOP</option></select></label>
+  <label>stacks <input id="count" type="range" min="1" max="2000" value="60"><span id="countv"></span></label>
+  <label>spin deg/s <input id="spin" type="range" min="0" max="180" value="45"><span id="spinv"></span></label>
+  <label><input id="sub" type="checkbox"> two slices per layer</label>
+  <span id="stat">starting...</span>
+</div>
+<div id="stage"><canvas id="c"></canvas></div>
+<script type="module">
+// Sprite stacking, native in three.js (docs/sprite-stacking.md): the model is the engine's own voxeliser run on a small three.js group, cut into
+// one slice per voxel layer, and N stacks are ONE instanced draw call. Query: ?count=60&view=V1&spin=45&sub=0   (spin=0 holds still).
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { demoVoxels } from "./render/spriteStackModel.mjs";
+import { VIEWS, leanOf, stackFromVoxels, layoutGrid, quarterTurn } from "./render/spriteStack.mjs";
+import { stackMesh, stackRenderer } from "./render/spriteStackThree.js";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+const stage = $("stage"), canvas = $("c"), stat = $("stat");
+if (q.get("view") && VIEWS[q.get("view")]) $("view").value = q.get("view");
+if (q.get("count")) $("count").value = Math.max(1, Math.min(2000, +q.get("count") || 60));
+if (q.get("spin") != null) $("spin").value = Math.max(0, Math.min(180, +q.get("spin") || 0));
+$("sub").checked = q.get("sub") === "1";
+
+const json = demoVoxels(THREE, voxelizeObject, 24);
+let cur = null, renderer = null, scene = null, camera = null, last = performance.now(), frames = 0, fps = 0, fpsT = last, t = 0;
+
+function build() {
+    const view = VIEWS[$("view").value], count = +$("count").value, sub = $("sub").checked ? 2 : 1;
+    $("countv").textContent = count; $("spinv").textContent = $("spin").value;
+    const W = Math.max(64, stage.clientWidth), H = Math.max(64, stage.clientHeight);
+    const stack = stackFromVoxels(json, { sub }), L = layoutGrid(count, stack, view, W, H);
+    if (cur) { scene.remove(cur.mesh); cur.dispose(); }
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    if (!renderer) { ({ renderer, scene, camera } = stackRenderer(THREE, canvas, L.frame)); }
+    renderer.setSize(W, H, false);
+    cur = { ...stackMesh(THREE, stack, L.objects, view, L.frame), stack, objects: L.objects, view, frame: L.frame };
+    scene.add(cur.mesh);
+    draw();
+}
+
+function draw() {
+    const spin = +$("spin").value, S = cur.stack.slices.length, a = cur.geometry.getAttribute("aTurn");
+    let i = 0;
+    for (const o of cur.objects) { const r = quarterTurn(o.yaw + t * spin); for (let k = 0; k < S; k++) { a.array[i++] = r.c; a.array[i++] = r.s; } }
+    a.needsUpdate = true;
+    renderer.clear(); renderer.render(scene, cur.camera || camera);
+    window.__stackReady = true;
+}
+
+function status() {
+    const info = renderer.info.render, gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info");
+    stat.textContent = `${$("view").value} lean ${leanOf(cur.view)} | ${cur.objects.length} stacks, ${cur.stack.slices.length} slices each | draw calls: ${info.calls}, quads: ${info.triangles / 2} | ${fps.toFixed(0)} fps | ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "gpu"}`;
+}
+
+function loop(now) {
+    t += (now - last) / 1000; last = now; frames++;
+    if (now - fpsT > 500) { fps = (frames * 1000) / (now - fpsT); frames = 0; fpsT = now; }
+    draw(); status();
+    requestAnimationFrame(loop);
+}
+
+for (const id of ["view", "count", "sub"]) $(id).addEventListener("input", build);
+$("spin").addEventListener("input", () => { $("spinv").textContent = $("spin").value; });
+let again = 0;
+new ResizeObserver(() => { clearTimeout(again); again = setTimeout(build, 60); }).observe(stage);   // the stage is what is left under the bar: rebuild when it changes
+build();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

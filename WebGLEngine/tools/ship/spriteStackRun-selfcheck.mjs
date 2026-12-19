@@ -22,7 +22,23 @@
 // The mechanics rows (E1, E3, E4 and the harness rows) are pass/fail: a miss there is a defect to fix, not budget away. E2 and the T rows
 // are forecasts about the world and print HELD or MISSED against the registered bound, which is not moved.
 //
-// SABOTAGES: none logged yet -- each is written here only after it has been run.
+// SABOTAGES: the module and three.js sabotages M1-M31 and T1-T12/T7b are logged in tools/ship/spriteStack-selfcheck.mjs's header with BOTH gates' red counts (the second number). Those that go red HERE, by name, are E1 (the byte-for-byte rows), E3, E4 and
+// the 'overlapping quarter-turn stacks' row. Sabotages of THIS file, each run and restored md5-identical:
+//   R1   E1 is compared against a reference shifted a texel                                   -> pure  0 red, run  8 red
+//   R2   E3 expects two draw calls                                                            -> pure  0 red, run  2 red
+//   R3   the cost loop times zero frames                                                      -> pure  0 red, run  1 red
+//   R4   the page cannot import three                                                         -> pure  0 red, run  1 red
+//   R6   the decoded frame's width is its height                                              -> pure  0 red, run  1 red
+//   R8   the software test matches nothing                                                    -> pure  0 red, run  1 red
+//   (R5 and R7 were never written: the numbering skips them.)
+// And the demo page, sprite-stack.html, sabotaged one thing at a time, this gate alone (all restored md5-identical):
+//   H1   the page sizes the canvas to the whole window, not the stage under the bar          -> 2 red (the fits row, and the pixel-equality row)
+//   H2   the page ignores ?spin=0 (it turns, so its yaws are not the reference's)             -> 1 red (the pixel-equality row)
+//   H3   the page ignores ?count= (60 stacks, not 24)                                          -> 2 red (the status row, the pixel-equality row)
+//   H4   the page lays its stacks out with the V2 view                                         -> 1 red (the pixel-equality row)
+//   H5   the gate expects 431 quads                                                            -> 1 red (the status row)
+// (The page's first draft sized itself from the bar's height at load, which grew a line afterwards: the canvas hung 25 px off the window and the whole-page screenshot read
+//  20 percent of its pixels wrong. The fix, a flex stage and a ResizeObserver, and the "fits" row, came from that.)
 //
 // Run: node tools/ship/spriteStackRun-selfcheck.mjs
 "use strict";
@@ -37,6 +53,7 @@ import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { decodePNG } from "./pngCoverage.mjs";
 import { gateReport } from "./gateReport.mjs";
 import { VIEWS, stackFromVoxels, frameFor, cpuRaster, rasterDiff, layoutGrid, stackCost, sixOverlapping } from "../../render/spriteStack.mjs";
 import { demoVoxels } from "../../render/spriteStackModel.mjs";
@@ -114,7 +131,7 @@ function serve() {
         const f = path.join(ENG, u);
         if (!f.startsWith(ENG) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("no"); }
         const ext = path.extname(f);
-        s.writeHead(200, { "Content-Type": ext === ".mjs" || ext === ".js" ? "text/javascript" : "application/octet-stream" }); s.end(fs.readFileSync(f));
+        s.writeHead(200, { "Content-Type": ext === ".mjs" || ext === ".js" ? "text/javascript" : ext === ".html" ? "text/html" : ext === ".json" ? "application/json" : "application/octet-stream" }); s.end(fs.readFileSync(f));
     });
     return new Promise((r) => srv.listen(0, SECURE_HOST, () => r(srv)));
 }
@@ -153,6 +170,7 @@ if (skip) {
     try {
         const soft = await launchRun(chromium, [...webglLaunchArgs().args, "--enable-webgl", "--ignore-gpu-blocklist"], "software launch", { costFrames: 6, costWarm: 1 });
         RUNS.push(soft);
+        ok("the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test (so no frame time from it is scored as a GPU)", SOFT.test(soft.renderer) && !SOFT.test("ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Direct3D11 vs_5_0 ps_5_0, D3D11)"), soft.renderer.slice(0, 80));
         ok("the page reached a WebGL2 context and drew every job with no page error", soft.isGL2 && soft.results.length === jobs.length && soft.pageErrors.length === 0, `${soft.renderer}; ${soft.version}; ${soft.secs.toFixed(1)} s${soft.pageErrors.length ? "; " + soft.pageErrors.join(" | ") : ""}`);
     } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
     if (wantHw) {
@@ -213,6 +231,35 @@ RUNS.forEach((run, ri) => {
     ok("the cost medians are finite positive numbers (a verdict is not asserted)", m100 > 0 && m1000 > 0 && Number.isFinite(m100) && Number.isFinite(m1000));
     SCORED.push({ renderer: run.renderer, hardware, e1: e1Worst, e1Covered, e2, e2worst: Math.max(...fr.map((d) => d.fraction)), m100, m1000, t1, t2, d1: d1.differ, d2: d2.differ, quads: cost1000.quads, overdraw: cost1000.overdraw });
 });
+
+// ============================================================================================================================================
+sec("8. THE DEMO PAGE (sprite-stack.html): it loads, it draws 24 stacks as ONE call, and its pixels are the reference's");
+if (skip) say("no browser on this box: the page is NOT READ");
+else {
+    const srv = await serve(), b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args, "--enable-webgl", "--ignore-gpu-blocklist"] });
+    try {
+        const page = await (await b.newContext({ viewport: { width: 1000, height: 660 } })).newPage(), errs = [];
+        page.on("pageerror", (e) => errs.push(String(e.message).slice(0, 200)));
+        page.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) errs.push(m.text().slice(0, 200)); });
+        await page.goto(`http://${SECURE_HOST}:${srv.address().port}/sprite-stack.html?count=24&view=V1&spin=0`);
+        await page.waitForFunction(() => window.__stackReady === true, null, { timeout: 60000 }).catch(() => {});
+        await page.waitForTimeout(700);
+        const stat = await page.textContent("#stat"), rect = await page.evaluate(() => { const r = document.getElementById("c").getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; });
+        const shot = decodePNG(await page.locator("#c").screenshot());   // the canvas element itself: nothing of it can fall outside the viewport
+        ok("the page started with no page error and its status line names the view, 24 stacks of 18 slices, ONE draw call and 432 quads", errs.length === 0 && /V1 lean 1 \| 24 stacks, 18 slices each \| draw calls: 1, quads: 432 /.test(stat), `${stat.slice(0, 110)}${errs.length ? " | " + errs.join(" | ") : ""}`);
+        const L = layoutGrid(24, ST, VIEWS.V1, rect.w, rect.h), ref = cpuRaster(ST, VIEWS.V1, L.objects, L.frame);
+        let covered = 0, bad = 0;
+        for (let y = 0; y < rect.h; y++) for (let x = 0; x < rect.w; x++) {
+            const o = (y * shot.width + x) * shot.channels, r = (y * rect.w + x) * 4;
+            const isCov = ref.data[r + 3] !== 0, want = isCov ? [ref.data[r], ref.data[r + 1], ref.data[r + 2]] : [11, 13, 20];
+            if (isCov) covered++;
+            if (shot.data[o] !== want[0] || shot.data[o + 1] !== want[1] || shot.data[o + 2] !== want[2]) bad++;
+        }
+        ok("the page's canvas is exactly the stage under the bar (it fits: nothing hangs off the window)", shot.width === rect.w && shot.height === rect.h && rect.y + rect.h <= 660 && rect.x === 0, `canvas ${rect.w} x ${rect.h} at (${rect.x}, ${rect.y}) in a 1000 x 660 window`);
+        ok("the page's canvas equals the reference raster of the same 24 stacks (the page's own layout, the canvas over the page's background), within 0.5 percent of the covered pixels (24 stacks at yaws i*37, mostly not quarter turns)", covered > 20000 && bad / covered <= 0.005, `${bad} of ${covered} covered pixels differ (${(100 * bad / covered).toFixed(3)} percent), canvas ${rect.w} x ${rect.h} at (${rect.x}, ${rect.y})`);
+    } catch (e) { ok("the demo page was loaded and read without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
+    finally { await b.close(); srv.close(); }
+}
 
 // ============================================================================================================================================
 sec("9. THE GATE'S OWN CLOCK (row T3)");

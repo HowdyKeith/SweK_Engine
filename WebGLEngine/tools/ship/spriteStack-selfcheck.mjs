@@ -17,7 +17,53 @@
 //   * The footprint is padded up to even (see render/spriteStack.mjs); a "slice" is one non-empty layer, so the model's 18 layers
 //     are 18 quads a stack, not the "about 24" the registration guessed before the model was voxelised.
 //
-// SABOTAGES: none logged yet -- each is written here only after it has been run.
+// SABOTAGES (49 on the module and the three.js side, each run against BOTH gates; the red counts are pure / browser; every file restored md5-identical):
+//   M1   quarterTurn(90) uses the float cosine                                                -> pure  2 red, run  0 red
+//   M2   the footprint is not padded to even (stackFromVoxels)                                -> pure 10 red, run  5 red
+//   M3   gridOf's footprint is not padded                                                     -> pure  6 red, run  0 red
+//   M4   a voxel's texel alpha is 254                                                         -> pure  3 red, run  0 red
+//   M5   red and green swapped in the atlas                                                   -> pure 11 red, run  0 red
+//   M6   the atlas row indexed by x instead of z                                              -> pure 16 red, run  0 red
+//   M7   layers sorted top-down                                                               -> pure 14 red, run 10 red
+//   M8   texelAlpha lets tx == FX through                                                     -> pure  1 red, run  0 red
+//   M9   the frame is one pixel too narrow                                                    -> pure  2 red, run  0 red
+//   M10  the frame forgets the true model's top face                                          -> pure  6 red, run  0 red
+//   M11  the depth range has no margin                                                        -> pure  1 red, run  0 red
+//   M12  the raster lets the FARTHEST object win                                              -> pure  1 red, run  1 red
+//   M13  the raster scans slices bottom-up (lowest wins)                                      -> pure  6 red, run  9 red
+//   M14  the raster turns the other way                                                       -> pure  7 red, run  5 red
+//   M15  the raster lifts DOWN                                                                -> pure  3 red, run  9 red
+//   M16  the true raster's z slope has the wrong sign                                         -> pure  2 red, run  0 red
+//   M17  the true raster's x slope has the wrong sign                                         -> pure  2 red, run  0 red
+//   M18  the true raster's clip is inverted                                                   -> pure  0 red, run  0 red   <- 0 RED: an EQUIVALENT mutant, not a hole: the clip only shortens the walk, the per-cell bounds test discards the same cells
+//   M19  the true raster takes the FARTHEST cell                                              -> pure  5 red, run  0 red
+//   M20  gapReport counts a covered-by-both pixel as a miss                                   -> pure  3 red, run  0 red
+//   M21  rasterDiff ignores alpha                                                             -> pure  1 red, run  0 red
+//   M22  layoutGrid's yaws are i mod 360 (pattern fixed, re-run)                              -> pure  1 red, run  0 red
+//   M23  stackCost counts 3 triangles a quad                                                  -> pure  1 red, run  0 red
+//   M24  sixOverlapping packs the cells at 20                                                 -> pure  2 red, run  2 red
+//   M25  the alpha test threshold is 0.1                                                      -> pure  1 red, run  0 red
+//   M26  the shader does not flip the clip y                                                  -> pure  1 red, run  9 red
+//   M27  the shader's depth is reversed                                                       -> pure  1 red, run  9 red
+//   M28  the shader turns z the other way                                                     -> pure  0 red, run  5 red
+//   M29  the shader's lift is added                                                           -> pure  1 red, run 10 red
+//   M30  the shader divides the atlas by (height, width)                                      -> pure  0 red, run  9 red
+//   M31  the shader dims the colour                                                           -> pure  1 red, run  9 red
+//   T1   the instance count is one short                                                      -> pure  1 red, run 12 red
+//   T2   the atlas is sampled linearly                                                        -> pure  1 red, run  9 red
+//   T3   the depth test is off                                                                -> pure  1 red, run  1 red
+//   T4   back faces are culled                                                                -> pure  1 red, run 10 red
+//   T5   an object's x and z are swapped in the instance data                                 -> pure  1 red, run  1 red
+//   T6   the turn's cosine and sine are swapped                                               -> pure  1 red, run  9 red
+//   T7   the canvas has no alpha                                                              -> pure  0 red, run  0 red   <- 0 RED: an EQUIVALENT mutant: three r186 hard-codes alpha: true in the context attributes (vendor/three/three.module.js line 16426); T7b replaced it
+//   T7b  the clear alpha is 1, not 0 (replaces T7)                                            -> pure  0 red, run  9 red
+//   T8   readFrame does not flip the rows                                                     -> pure  0 red, run  9 red
+//   T9   frustum culling is left on                                                           -> pure  1 red, run  0 red
+//   T10  the origin uniform is (oy, ox)                                                       -> pure  1 red, run  9 red
+//   T11  the depth uniform is a fixed range                                                   -> pure  1 red, run 10 red
+//   T12  the texture premultiplies alpha                                                      -> pure  1 red, run  0 red
+//   M22 first ran SKIPPED (its pattern ended '};' and the text ends '});'), and was re-run with the pattern fixed. 0-red results: M18 and T7, both equivalent mutants (above).
+//   NOT sabotaged: the G2-G5 and T1-T3 verdict lines (readings, which cannot go red by design), and the page's WEBGL_debug_renderer_info read (R8 covers the test of its answer).
 //
 // Run: node tools/ship/spriteStack-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
@@ -207,6 +253,10 @@ const G = {};
         const g = gapReport(a, b); return g.covered === 2 && g.miss === 1 && g.colour === 1 && g.firstMiss.x === 1 && gapReport(b, a).extra === 1;
     })());
     ok("gapReport and rasterDiff refuse rasters of different sizes", (() => { let n = 0; for (const f of [gapReport, rasterDiff]) { try { f({ width: 1, height: 1, data: new Uint8Array(4) }, { width: 2, height: 1, data: new Uint8Array(8) }); } catch { n++; } } return n === 2; })());
+    ok("rasterDiff sees a pixel that differs ONLY in alpha (black covered against black uncovered): the byte-for-byte rows of the Run gate depend on it", (() => {
+        const a = { width: 1, height: 1, data: new Uint8Array([0, 0, 0, 255]) }, b = { width: 1, height: 1, data: new Uint8Array([0, 0, 0, 0]) };
+        const d = rasterDiff(a, b); return d.differ === 1 && d.covered === 1 && d.first.a[3] === 255 && d.first.b[3] === 0;
+    })());
     ok("rasterDiff names the first differing pixel and counts against the covered pixels", (() => {
         const a = { width: 2, height: 1, data: new Uint8Array([1, 2, 3, 255, 0, 0, 0, 0]) }, b = { width: 2, height: 1, data: new Uint8Array([1, 2, 4, 255, 0, 0, 0, 0]) };
         const d = rasterDiff(a, b); return d.differ === 1 && d.covered === 1 && d.fraction === 1 && d.first.x === 0 && d.first.a[2] === 3 && d.first.b[2] === 4 && rasterDiff(a, a).differ === 0;
