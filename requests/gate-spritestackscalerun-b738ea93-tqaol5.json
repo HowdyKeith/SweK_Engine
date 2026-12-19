@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackscalerun-b738ea93-tqaol5",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackScaleRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T13:39:05Z",
+ "commit": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round F Arm A: sprite stacking at scale (S1-S9), the hardware ladder, N = 100 to 30000 stacks in two arms"
+}
