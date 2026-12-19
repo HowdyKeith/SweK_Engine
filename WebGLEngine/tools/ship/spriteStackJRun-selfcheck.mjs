@@ -37,10 +37,11 @@ import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
 import { gateReport } from "./gateReport.mjs";
 import { WEBGL_FLAGS, SOFT, hardwareLadder, climb, probeRenderer } from "./hardwareLadder.mjs";
-import { VIEWS, stackFromVoxels, cpuRaster, rasterDiff } from "../../render/spriteStack.mjs";
+import { VIEWS, stackFromVoxels, cpuRaster, rasterDiff, depthRange, frameFor } from "../../render/spriteStack.mjs";
+import { armV } from "../../render/spriteStackScale.mjs";
 import { demoVoxels } from "../../render/spriteStackModel.mjs";
 import { MODEL_IDS, MODEL_TITLES, modelOf, e1Jobs, e3Jobs, e3Held } from "../../render/spriteStackModels.mjs";
-import { LADDER_K, WALK, walk, depthRows, depthWords } from "../../render/spriteStackDepth.mjs";
+import { LADDER_K, WALK, widen, walk, depthRows, depthWords } from "../../render/spriteStackDepth.mjs";
 
 const T_START = performance.now();
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -85,7 +86,8 @@ async function pageScript(payload) {
             scene.add(m.mesh); renderer.setSize(job.width, job.height, false);
             const r0 = SS.depthRange(stack, view, L.objects, L.frame), u = m.material.uniforms.uDepth.value;
             r.materialDepth = [u.x, u.y]; r.r0 = r0;
-            const draw = (range) => { u.set(range.min, range.max); one(); return raw(job.width, job.height); };
+            r.used = [];
+            const draw = (range) => { u.set(range.min, range.max); r.used.push([u.x, u.y]); one(); return raw(job.width, job.height); };
             const ref = draw(r0); r.calls = renderer.info.render.calls; r.triangles = renderer.info.render.triangles; r.bytes = ref.length; r.refHash = (await sha(ref)).slice(0, 16);
             r.ladder = [];
             for (const k of job.ks) { const rg = SD.widen(r0, k), img = draw(rg), d = SD.diffFrames(ref, img); r.ladder.push({ k, differ: d.differ, covered: d.covered, maskDiffer: d.maskDiffer, min: rg.min, max: rg.max, hash: (await sha(img)).slice(0, 16) }); }
@@ -94,11 +96,12 @@ async function pageScript(payload) {
             const frame0 = { width: job.width, height: job.height, ox: 0, oy: 0 }, m = ST3.stackMesh(T, stack, job.objects, view, frame0);
             scene.add(m.mesh); renderer.setSize(job.width, job.height, false);
             const u = m.material.uniforms.uDepth.value, o = m.material.uniforms.uOrigin.value;
-            const draw = (s, range) => { o.set(s.ox, s.oy); u.set(range.min, range.max); one(); return raw(job.width, job.height); };
+            let usedNow = null;
+            const draw = (s, range) => { o.set(s.ox, s.oy); u.set(range.min, range.max); usedNow = [u.x, u.y, o.x, o.y]; one(); return raw(job.width, job.height); };
             r.samples = [];
             for (const s of job.samples) {
-                const a = draw(s, s.exact), b = draw(s, s.stable), d = SD.diffFrames(a, b);
-                r.samples.push({ frame: s.f, differ: d.differ, covered: d.covered, maskDiffer: d.maskDiffer, exact: s.exact, stable: s.stable, exactHash: (await sha(a)).slice(0, 12), stableHash: (await sha(b)).slice(0, 12) });
+                const a = draw(s, s.exact), ua = usedNow, b = draw(s, s.stable), ub = usedNow, d = SD.diffFrames(a, b);
+                r.samples.push({ frame: s.f, differ: d.differ, covered: d.covered, maskDiffer: d.maskDiffer, exact: s.exact, stable: s.stable, usedExact: ua, usedStable: ub, exactHash: (await sha(a)).slice(0, 12), stableHash: (await sha(b)).slice(0, 12) });
             }
             r.calls = renderer.info.render.calls; r.triangles = renderer.info.render.triangles;
             scene.remove(m.mesh); m.dispose();
@@ -174,12 +177,17 @@ const SAMPLES = WALK_Z.sampled.map((e) => ({ f: e.f, ox: e.frame.ox, oy: e.frame
     say(`UNREGISTERED reading, decided before any run (see the header): the same 3,000 stacks laid 100 wide and 30 deep and panned along x change their exact range on ${wx.exactChanges} of ${wx.frames} frames and their stable range on ${wx.stableChanges} (every row runs the whole width, so the reachable set keeps its extremes in z while any stack of each row is in view)`);
     ok("the depth walk's counts are whole numbers from 0 to 119, and the two ranges are read on the same frames", Number.isInteger(z.exactChanges) && Number.isInteger(z.stableChanges) && z.exactChanges >= 0 && z.exactChanges <= 119 && z.stableChanges >= 0 && z.stableChanges <= 119 && z.list.length === 120);
 }
+{
+    const nonVacuous = SAMPLES.filter((s) => s.stable.min !== s.exact.min || s.stable.max !== s.exact.max).length;
+    ok("the D9 comparison is not vacuous: at least 6 of the 12 sampled frames have a stable range that is NOT their exact range (else the two draws would be the same draw)", nonVacuous >= 6, `${nonVacuous} of 12 differ`);
+}
 const ladderJob = { id: "D-ladder", kind: "ladder", stack: "DEMO", view: "V5", N: 1000, width: W, height: H, ks: [...LADDER_K] };
 const walkJob = { id: "D-walk", kind: "walk", stack: "DEMO", view: "V5", width: W, height: H, objects: WALK_Z.world.objects, samples: SAMPLES };
 const e1All = MODEL_IDS.flatMap((id) => e1Jobs(STACKS[id]).map((j) => ({ ...j, kind: "e1", stack: id, id: `${id} ${j.id}` })));
 const e3All = MODEL_IDS.flatMap((id) => e3Jobs(STACKS[id]).map((j) => ({ ...j, kind: "e3", stack: id, id: `${id} ${j.id}` })));
 const clockJobs = [{ id: "ML Arm V 10000", kind: "clock", stack: "ML", arm: "V", N: 10000 }, { id: "ML Arm F 1000", kind: "clock", stack: "ML", arm: "F", N: 1000 }, { id: "DEMO Arm V 10000", kind: "clock", stack: "DEMO", arm: "V", N: 10000 }].map((j) => ({ ...j, view: "V5", width: W, height: H }));
 {
+    ok("every E1 job's frame is the frame frameFor gives for ITS OWN stack, view and yaw (a frame taken from another model would draw both sides in it and agree)", e1All.every((j) => JSON.stringify(j.frame) === JSON.stringify(frameFor(STACKS[j.stack], VIEWS[j.view], j.objects))) && e1All.every((j) => j.id.startsWith(j.stack + " E1 ")));
     ok("the jobs: one ladder, one walk, 32 E1 draws (4 models x V1, V2 x 4 yaws), 8 E3 scenes (4 models x 100, 1000), 3 clock jobs; every id is distinct", e1All.length === 32 && e3All.length === 8 && clockJobs.length === 3 && new Set([ladderJob, walkJob, ...e1All, ...e3All, ...clockJobs].map((j) => j.id)).size === 45);
     ok("the ladder is the Arm V scene at N = 1000 in the 1280 x 720 window with the five registered k", ladderJob.N === 1000 && ladderJob.width === 1280 && ladderJob.height === 720 && ladderJob.ks.join() === "1,1.5,3.5,13,50");
 }
@@ -229,6 +237,13 @@ RUNS.forEach((run, ri) => {
     const L = by("D-ladder"), Wk = by("D-walk");
     ok("the ladder's reference draw used R0 exactly: the page's own depthRange equals the range stackMaterial put in uDepth, and the frame is read back whole (1280 x 720 x 4 bytes), one draw call",
         L && L.materialDepth[0] === L.r0.min && L.materialDepth[1] === L.r0.max && L.bytes === W * H * 4 && L.calls === 1, L ? `R0 = ${JSON.stringify(L.r0)}` : "no ladder");
+    const a1 = armV(1000, DEMO, V5, W, H), r0want = depthRange(DEMO, V5, a1.objects, a1.frame);
+    ok("the page's R0 is the range the gate computes itself for the Arm V window of 1000 stacks, and the page set the uniform to R0 first and then to R0 widened by each registered k, exactly (the values read back from the uniform, not the ones it was asked for)",
+        L.r0.min === r0want.min && L.r0.max === r0want.max && L.used.length === 1 + LADDER_K.length && L.used[0][0] === r0want.min && L.used[0][1] === r0want.max && LADDER_K.every((k, i) => { const w = widen(r0want, k); return L.used[i + 1][0] === w.min && L.used[i + 1][1] === w.max; }), `R0 ${JSON.stringify(L.r0)}`);
+    ok("the ladder's counts agree with the frames' own hashes: a k whose frame hash equals the R0 frame's differs in no pixel, and one whose hash differs differs in at least one (two ways of counting)", L.ladder.every((x) => (x.differ === 0) === (x.hash === L.refHash)), L.ladder.map((x) => `${x.k}:${x.differ}${x.hash === L.refHash ? "=" : "!"}`).join(" "));
+    ok("the walk's draws used the ranges and origins they were given: for each of the 12 frames, the uniforms read back at the exact draw are (exact range, origin) and at the stable draw (stable range, origin)",
+        Wk.samples.length === 12 && Wk.samples.every((s, i) => { const j = SAMPLES[i]; return s.frame === j.f && s.usedExact.join() === [j.exact.min, j.exact.max, j.ox, j.oy].join() && s.usedStable.join() === [j.stable.min, j.stable.max, j.ox, j.oy].join(); }));
+    ok("the walk's counts agree with the draws' own hashes: equal hashes where nothing differs, different hashes where something does", Wk.samples.every((s) => (s.differ === 0) === (s.exactHash === s.stableHash)), Wk.samples.map((s) => `${s.frame}:${s.differ}`).join(" "));
     const rowsD = depthRows(L.ladder, WALK_Z, Wk.samples);
     for (const r of rowsD) { if (r.hard) ok(`${r.id}: ${r.text}`, r.held, r.detail); else say(`${r.id} ${verdict(hardware ? r.held : null)}${hardware ? "" : " (software reading: " + (r.held ? "held" : "missed") + ")"}: ${r.text} -- ${r.detail}${tag}`); }
     say(`D-ladder, k: pixels differing (mask differing) of ${L.ladder[0].covered} covered -- ${L.ladder.map((x) => `${x.k}: ${x.differ} (${x.maskDiffer})`).join("; ")}; ranges ${L.ladder.map((x) => `${x.k}: [${x.min.toFixed(1)}, ${x.max.toFixed(1)}]`).join(" ")}`);
