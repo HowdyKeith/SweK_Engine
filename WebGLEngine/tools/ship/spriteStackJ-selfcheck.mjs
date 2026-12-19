@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { VIEWS, stackFromVoxels, frameFor, outsideFrame, depthRange } from "../../render/spriteStack.mjs";
+import { VIEWS, gridOf, stackFromVoxels, frameFor, outsideFrame, depthRange, cpuRaster, voxelRaster, gapReport } from "../../render/spriteStack.mjs";
 import { armV } from "../../render/spriteStackScale.mjs";
 import {
     MODEL_IDS, MODEL_TITLES, FACE_ORDER, FACE_COLOURS, BLOCK_COLOUR, BAND_COLOURS, PALETTE16, hashOf, faceOf, shellModel, blockModel, largeModel, colourModel, modelOf, turn90, p1Of,
@@ -80,7 +80,8 @@ console.log("\n2. ARM D'S ARITHMETIC: THE LADDER, THE STABLE RANGE, THE FRAME CO
 {
     const R0 = { min: -10, max: 384 };
     ok("the ladder is the registered five: k = 1, 1.5, 3.5, 13, 50, frozen", same(LADDER_K, [1, 1.5, 3.5, 13, 50]) && Object.isFrozen(LADDER_K));
-    ok("widen keeps min and takes max to min + k * span; k = 1 is the range itself, the same two numbers", same(widen(R0, 1), R0) && same(widen(R0, 3.5), { min: -10, max: -10 + 3.5 * 394 }) && same(widen(R0, 13), { min: -10, max: 5112 }) && same(widen(R0, 50), { min: -10, max: 19690 }) && widen(R0, 1) !== R0);
+    ok("widen keeps min and takes max to min + k * span; k = 1 is the range itself, the same two numbers (also where min + 1 * (max - min) is NOT max in floating point, 1.1139 and 3.8608999999999996)", same(widen(R0, 1), R0) && same(widen(R0, 3.5), { min: -10, max: -10 + 3.5 * 394 }) && same(widen(R0, 13), { min: -10, max: 5112 }) && same(widen(R0, 50), { min: -10, max: 19690 }) && widen(R0, 1) !== R0
+        && same(widen({ min: 1.1139, max: 3.8608999999999996 }, 1), { min: 1.1139, max: 3.8608999999999996 }) && 1.1139 + 1 * (3.8608999999999996 - 1.1139) !== 3.8608999999999996);
     const L = ladderRanges(R0);
     ok("ladderRanges gives one range a k, in order, each at least as wide as the one before", L.length === 5 && same(L.map((r) => r.k), LADDER_K) && L.every((r, i) => r.min === -10 && (i === 0 || r.max > L[i - 1].max)) && same({ min: L[0].min, max: L[0].max }, R0));
     // the link to Round F's diagnostic: the range over every object of Arm V (no frame) against the window's own, at 3000 and 30000
@@ -110,6 +111,8 @@ console.log("\n2. ARM D'S ARITHMETIC: THE LADDER, THE STABLE RANGE, THE FRAME CO
     const dAA = diffFrames(A, A), dAB = diffFrames(A, B), dAC = diffFrames(A, C), dCA = diffFrames(C, A);
     ok("diffFrames: equal frames differ nowhere (covered 2); a colour change on a covered pixel and a colour change on a clear one are both a difference but NOT a mask difference; a pixel covered in one and clear in the other is a mask difference, counted both ways; covered is the FIRST frame's",
         same(dAA, { differ: 0, covered: 2, maskDiffer: 0 }) && same(dAB, { differ: 2, covered: 2, maskDiffer: 0 }) && same(dAC, { differ: 1, covered: 2, maskDiffer: 1 }) && same(dCA, { differ: 1, covered: 3, maskDiffer: 1 }), JSON.stringify([dAB, dAC, dCA]));
+    const E = mk([[5, 5, 5, 255], [0, 0, 0, 0]]), F = mk([[5, 5, 5, 0], [0, 0, 0, 0]]);
+    ok("diffFrames sees a change in the alpha channel alone (same r, g, b): a difference and a mask difference, and the covered pixel is the first frame's", same(diffFrames(E, F), { differ: 1, covered: 1, maskDiffer: 1 }) && same(diffFrames(F, E), { differ: 1, covered: 0, maskDiffer: 1 }));
     ok("diffFrames refuses two frames of different sizes", (() => { try { diffFrames(A, mk([[0, 0, 0, 0]])); return false; } catch (e) { return /different size|differ in size/.test(e.message); } })());
     ok("atMost is an integer test, at the bound and one over it: 10 of 100000 is at most 0.01 percent (den 10000), 11 is not; 20 of 100000 at 0.02 (5000), 21 not; 100 at 0.1 (1000), 101 not; 50 at 0.05 (2000), 51 not; zero of zero holds",
         atMost(10, 100000, 10000) && !atMost(11, 100000, 10000) && atMost(20, 100000, 5000) && !atMost(21, 100000, 5000) && atMost(100, 100000, 1000) && !atMost(101, 100000, 1000) && atMost(50, 100000, 2000) && !atMost(51, 100000, 2000) && atMost(0, 0, 10000));
@@ -124,8 +127,9 @@ console.log("\n3. THE WALK: THE WORLD, THE FRAMES, AND THE MECHANICS ON A TEN-RO
         wz.objects.length === 3000 && wx.objects.length === 3000 && wz.cols === 30 && wz.rows === 100 && wx.cols === 100 && wx.rows === 30 && same(wz.objects[0], { x: 7.5, z: 7.5, yaw: 0 }) && same(wz.objects[31], { x: 22.5, z: 22.5, yaw: (31 * 37) % 360 })
         && same(wz.objects[2999], { x: 29.5 * 15, z: 99.5 * 15, yaw: (2999 * 37) % 360 }) && same(wx.objects[100], { x: 7.5, z: 22.5, yaw: (100 * 37) % 360 }) && new Set(wz.objects.map((o) => o.x + "," + o.z)).size === 3000 && new Set(wx.objects.map((o) => o.x + "," + o.z)).size === 3000);
     const V5 = VIEWS.V5;
-    ok("walkFrame slides the world by half a pitch a frame, in whole pixels: V5 (k 2, tilt 1) is 15 pixels a frame, up the screen for the depth walk (oy) and left for the width walk (ox), and frame 0 is the window with the origin at 0",
-        same(walkFrame(0, "z", V5), { width: 1280, height: 720, ox: 0, oy: 0 }) && same(walkFrame(3, "z", V5), { width: 1280, height: 720, ox: 0, oy: -45 }) && same(walkFrame(3, "x", V5), { width: 1280, height: 720, ox: -45, oy: 0 }) && same(walkFrame(119, "z", V5), { width: 1280, height: 720, ox: 0, oy: -1785 }));
+    ok("walkFrame slides the world by half a pitch a frame, in whole pixels: V5 (k 2, tilt 1) is 15 pixels a frame, up the screen for the depth walk (oy) and left for the width walk (ox), and frame 0 is the window with the origin at 0; and in another view the step follows k and tilt (V2: 15 down the screen a frame along z, 30 along x; V1: 22.5 rounds to 23)",
+        same(walkFrame(0, "z", V5), { width: 1280, height: 720, ox: 0, oy: 0 }) && same(walkFrame(3, "z", V5), { width: 1280, height: 720, ox: 0, oy: -45 }) && same(walkFrame(3, "x", V5), { width: 1280, height: 720, ox: -45, oy: 0 }) && same(walkFrame(119, "z", V5), { width: 1280, height: 720, ox: 0, oy: -1785 })
+        && walkFrame(2, "z", VIEWS.V2).oy === -30 && walkFrame(2, "x", VIEWS.V2).ox === -60 && walkFrame(1, "z", VIEWS.V1).oy === -23);
     // the ten-row world: one-voxel stack (foot 2 x 2, R = sqrt 2, top = bottom = 0), rows at z = 7.5 + 15 r, x = 10. Row r leaves the top of the frame when 2 * (z + R) - 15 f <= 0, i.e. at f = 2r + 2.
     const one = stackFromVoxels({ dims: [2, 2, 2], voxels: [[0, 0, 0, 255, 0, 0, 0]] }), R = Math.SQRT2;
     const objects = []; for (let r = 0; r < 10; r++) objects.push({ x: 10, z: 7.5 + 15 * r, yaw: 0 });
@@ -208,8 +212,13 @@ console.log("\n5. measureModel ON SMALL MODELS WHOSE ANSWERS ARE KNOWN");
     const c4 = cube(4), m = measureModel(c4);
     ok("a 4 x 4 x 4 solid cube: 64 voxels, 4 slices, a 4 x 4 footprint, P1 holds (64 solid texels, every voxel's own colour, and every texel of the 4 x 4 tiles solid: alpha 255 only if the atlas is exactly the tiles)", m.voxels === 64 && m.slices === 4 && m.foot === "4x4" && m.p1.texels === 64 && m.p1.solidTexels === 64 && m.p1.allThere && /^(0,)?255$/.test(m.p1.alphas) && m.slices2 === 8, `alphas ${m.p1.alphas}`);
     ok("the cube at lean 0: P2 equals the voxel raster at the four yaws (a covered square of 16 x 16 = 256 pixels at k 4), P3 reads six turned frames the same, and G1 misses nothing", m.p2.length === 4 && m.p2.every((r) => r.differ === 0 && r.covered === 256) && m.p3.length === 6 && m.p3.every((r) => r.sameFrame && r.differ === 0 && r.covered > 0) && m.g.g0.miss === 0 && m.g.g0.extra === 0 && m.g.g0.colour === 0 && m.g.g0.covered === 256, `${m.p2[0].covered} covered`);
+    {
+        const st = stackFromVoxels(c4), gr = gridOf(c4), id = [{ x: 0, z: 0, yaw: 0 }], rd = (view, stack = st, frame = null) => { const f = frame || frameFor(stack, view); return gapReport(cpuRaster(stack, view, id, f), voxelRaster(gr, view, 0, f)); };
+        const s2 = stackFromVoxels(c4, { sub: 2 }), f1 = frameFor(st, VIEWS.V4), want = { g0: rd(VIEWS.TOP), g05: rd(VIEWS.V3), g1a: rd(VIEWS.V1), g1b: rd(VIEWS.V2), g2: rd(VIEWS.V4), g2s: rd(VIEWS.V4, s2, f1), g2b: rd(VIEWS.V4, st, f1) };
+        ok("measureModel's seven gap reads are the Round C reads, made again here by hand on the 4-cube: TOP, V3, V1, V2, V4, V4 with two slices a layer on the one-slice frame, and V4 on that frame", same(m.g, want) && want.g2b.covered > 0 && want.g2s.covered === want.g2b.covered && want.g0.covered !== want.g2.covered, `lean 0 covered ${want.g0.covered}, lean 2 covered ${want.g2.covered}`);
+    }
     const bad = { dims: [2, 2, 2], voxels: [[0, 0, 0, 1, 2, 3, 0]] };
-    ok("p1Of reports a wrong texel by name: an atlas colour changed by one is allThere false with the first wrong voxel, and a stray solid texel is a count off the voxels", (() => { const s = stackFromVoxels(bad); s.atlas.data[0] = 2; const p = p1Of(s, bad); const s2 = stackFromVoxels(bad); s2.atlas.data[7] = 255; const q = p1Of(s2, bad); return !p.allThere && same(p.firstBad, bad.voxels[0]) && q.allThere && q.solidTexels === 2 && q.voxels === 1; })());
+    ok("p1Of reports a wrong texel by name: an atlas colour changed by one is allThere false with the first wrong voxel, a voxel whose texel is clear is allThere false and no solid texel, and a stray solid texel is a count off the voxels", (() => { const s = stackFromVoxels(bad); s.atlas.data[0] = 2; const p = p1Of(s, bad); const s2 = stackFromVoxels(bad); s2.atlas.data[7] = 255; const q = p1Of(s2, bad); const s3 = stackFromVoxels(bad); s3.atlas.data[3] = 0; const z = p1Of(s3, bad); return !p.allThere && same(p.firstBad, bad.voxels[0]) && q.allThere && q.solidTexels === 2 && q.voxels === 1 && !z.allThere && z.solidTexels === 0; })());
     const t = turn90({ dims: [3, 2, 2], voxels: [[2, 1, 0, 9, 8, 7, 0]] }, [4, 2]);
     ok("turn90 turns the list a quarter about the footprint's centre (the Round C P3 construction): dims [foot z, DY, foot x], (x, y, z) -> (foot z - 1 - z, y, x)", same(t, { dims: [2, 2, 4], voxels: [[1, 1, 2, 9, 8, 7, 0]] }));
     const hollow = (() => { const v = []; for (let x = 0; x < 6; x++) for (let y = 0; y < 6; y++) for (let z = 0; z < 6; z++) if ([x, y, z].some((c) => c === 0 || c === 5)) v.push([x, y, z, 200, 100, 50, 0]); return { dims: [6, 6, 6], voxels: v }; })();
