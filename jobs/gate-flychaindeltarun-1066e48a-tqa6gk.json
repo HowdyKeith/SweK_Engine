@@ -11,5 +11,6 @@
  "commit": "1066e48a96bbf81513f1628d0c528389e4cff52f",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round B part A: the chain with the fast model AND the delta bridge (register 52, D1 to D7; read once on the rig's hardware adapter)"
+ "note": "Round B part A: the chain with the fast model AND the delta bridge (register 52, D1 to D7; read once on the rig's hardware adapter)",
+ "sig": "a82a244310f389a48e87fdea58a1d6db58907cbc3701d165ef47d798ecd04355"
 }
