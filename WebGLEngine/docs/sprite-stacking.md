@@ -310,3 +310,63 @@ What it says, one machine and one model and no more: with the world bigger than 
 Not done: no GPU perspective path (the shaders keep the frozen oblique views and `VIEWS` has no perspective entry; the perspective rasters are CPU functions that say what the technique could do); one model only (the gap rows are a statement about one 24 x 18 x 17 model); the registered ladder tops at 30,000 stacks and I ran nothing above it; one GPU (a GTX 1080 under ANGLE and D3D11) and one run of 5 repeats; the depth-range caveat in 10.2 (a stack entering the frame can change the z-quantisation between frames) is unmeasured; the `orreryPost-selfcheck` flake from Round E is still unfixed.
 
 Edits and records not made at your direction: the three Round C changes (`outsideFrame` and the `depthRange` frame argument in `render/spriteStack.mjs`, the matching call in `render/spriteStackThree.js`, new rows in `tools/ship/spriteStack-selfcheck.mjs`); `tools/ship/orphanSets.mjs` (three modules recorded by name in the graveyard ratchet), `world/orreryEjecta.mjs` (DEPENDANTS), `orrery-fleet.json` (re-baked twice); the derived records (`knowledge-index.json` 3057 gates, `case-study.html`, the `assertionShape` and `runtimeGap` census pins, the `since661` closing in `gateSweep.mjs`, `sweep-rotation.json`, `sweep-timings.json`, `observed-gates.json`, the gate report for the scale Run gate).
+
+## 11. ROUND J REGISTER (2026-12-19; written BEFORE any Round J code exists; sections 0 to 10 above are as written and are not edited)
+
+### 11.0 What this is
+Keith asked (2026-12-19) to keep going on sprite stacking after the VPX probe was registered. The backlog (`tools/ship/nextRounds.mjs`: `sprite-stack-depth-range`, `sprite-stack-more-models`) holds the two items 10.2 and 10.5 left open that the sandbox can start and one rig job can read: **ARM D, the depth range between frames** (10.2: "I have not measured whether it is visible"), and **ARM M, four other models** (10.5: "one model only, the gap rows are a statement about one 24 x 18 x 17 model"). Not in this round, and still on the backlog by id: the GPU perspective path (`sprite-stack-gpu-perspective`), the ladder above 30,000 stacks and other adapters (`sprite-stack-ladder-and-adapters`), a real engine scene (`sprite-stack-engine-scene`).
+
+### 11.1 What I know (from 10.2, 10.4 and the code; nothing was run for this round)
+* The depth buffer is 24 bits. `depthRange(stack, view, objects, frame)` in `render/spriteStack.mjs` returns `{ min, max }` covering only the objects that can reach the frame (Round F's fix), and `stackMaterial` in `render/spriteStackThree.js` puts it in the uniform `uDepth`. When a stack enters or leaves the frame the range changes, and so does the depth step.
+* Round F's diagnostic (10.2) saw the effect once and only as a defect: with the range covering every object, 17 of 896,012 covered pixels differed at N = 3000 (range 1369 against 394 for N = 1000's window) and 62 at N = 30000 (5119 against 394). That is 0.002 and 0.007 percent. It was a comparison of two draws of the SAME pose with two ranges, and it is the measurement this round repeats on a ladder.
+* The throughput clock (20 frames submitted back to back, one read-back, 5 repeats, the median) is the scored clock; the latency clock sits on the browser's 0.1 ms grid (10.4). The rig is a GTX 1080 under ANGLE and D3D11; SwiftShader gave frame hash `adb88f2216f1` for the Round C frame on both boxes.
+* The Round C and F modules (`render/spriteStack.mjs`, `render/spriteStackThree.js`, `render/spriteStackScale.mjs`) can be left unedited: `uDepth` is a uniform, so a draw with another range sets it after `stackMaterial` has made the material.
+
+### 11.2 Arm D: what changes when the depth range changes
+**D-ladder.** The Arm V scene at N = 1000 (the window shows the same 1000 stacks, the rest sit outside the frame; `render/spriteStackScale.mjs`), drawn many times with the SAME objects, camera and frame and only `uDepth` different: R0 is the range of the visible set, and the comparison ranges widen the far end to k x R0 for k = 1, 1.5, 3.5, 13 and 50 (3.5 and 13 are Round F's two cases). For each k the frame is read back and compared pixel for pixel with the frame at R0: the number of pixels that differ in any channel, and whether the covered mask (alpha) is identical.
+**D-walk (CPU only).** A registered 120-frame camera walk across a 3,000-stack world (a pan of half a stack spacing per frame, the frame fixed on the screen): per frame `depthRange` of the objects that can reach the frame. "The exact range changes" means `{ min, max }` differs from the previous frame's. The STABLE range is mine and is built in a new module: the exact range with `min` rounded down and `max` rounded up to multiples of Q, where Q is the smallest power of two not below one sixteenth of the first frame's span. D-walk counts the frames on which each changes, and at 12 sampled frames (every tenth) draws the pose with the exact range and with the stable range and counts the pixels that differ.
+
+### 11.3 Arm M: four more models
+Built as voxel JSON in the shape `stackFromVoxels` takes (the three.js voxeliser is the model maker and is not under test), in a new module `render/spriteStackModels.mjs`: **MS shell**: a hollow 24 x 24 x 24 cube with 1-voxel walls, one colour per face; **MB block**: a solid 24 x 24 x 24 cube, one colour; **ML large**: a solid sphere in a 64 x 64 x 64 grid (radius 30, centre 32), colour in eight bands by height; **MC colours**: a solid ball of radius 11.5 in a 24 x 24 x 24 grid whose every voxel takes one of 16 palette colours from a fixed integer hash of its position (the worst case for colour exactness). Each is run through the rows of Round C that depend on the model (P1 to P3, G1, G4, G5, E1, E3 of section 3, with their definitions unchanged) and, on the rig, through the Round F throughput clock.
+
+### 11.4 The rows, each with my probability (frozen here; a bound is not moved after a read)
+D rows are read on SwiftShader and on the rig (the rig's read is the scored one for the pixel counts too; a SwiftShader read of a bound is a described reading). M rows P, G are pure and run anywhere; E rows read on every adapter; T rows are scored on the rig's hardware adapter only.
+
+| id | what it says | % |
+|---|---|---|
+| D1 | k = 1: the two draws are byte-identical (the control: the measurement can see zero). A hard row on every adapter | 97 |
+| D2 | at every k the covered mask is identical (no pixel is covered in one draw and clear in the other: the range never clips). A hard row | 92 |
+| D3 | at k = 3.5 at most 0.01 percent of the covered pixels differ | 70 |
+| D4 | at k = 13 at most 0.02 percent of the covered pixels differ | 60 |
+| D5 | at k = 50 at most 0.1 percent of the covered pixels differ | 55 |
+| D6 | the differing-pixel count is non-decreasing over k = 1, 1.5, 3.5, 13, 50 | 65 |
+| D7 | D-walk: the exact range changes on at least 50 percent of the 120 frames | 70 |
+| D8 | D-walk: the stable range changes on at most 20 percent of the 120 frames | 65 |
+| D9 | at each of the 12 sampled frames the stable range's draw differs from the exact range's by at most 0.05 percent of the covered pixels | 55 |
+| M1 | P1 (the solid texels equal the voxel count, each voxel one texel with its own colour) holds for all four models | 95 |
+| M2 | P2 and P3 (top-down equals the voxel raster at the four quarter turns; yaw 90 equals the turned model) hold for all four | 88 |
+| M3 | G1 (at lean 0 the stack misses no covered pixel and the colours agree) holds for all four | 95 |
+| M4 | G4 (the miss fraction is non-decreasing over lean 0, 0.5, 1, 2) holds for all four | 65 |
+| M5 | at lean 2 the shell's miss fraction is higher than the block's (a one-texel wall that falls between slices is missed whole) | 65 |
+| M6 | G5 (two slices per layer miss at most half of the one-slice stack at lean 2) holds for at least 3 of the 4 | 60 |
+| M7 | E1 (GPU equals `cpuRaster` byte for byte at yaws 0, 90, 180, 270 in V1 and V2) holds for all four | 75 |
+| M8 | E3 (one draw call and exactly `2 * stacks * slices` triangles at 100 and at 1000 stacks) holds for all four | 96 |
+| M9 | rig, throughput clock: ML (64 slices) in Arm V at N = 10000 takes at most 4 x the Round F model's 0.705 ms there (2.82 ms) | 70 |
+| M10 | rig, throughput clock: ML in Arm F at N = 1000 takes at most 33.3 ms | 55 |
+| M11 | the Run gate takes 240 s or less on the rig | 60 |
+| H1 | after the build, `afterVerdict --changed` reads every gate of the round green on the FIRST read | 45 |
+| H2 | `render/spriteStack.mjs`, `render/spriteStackThree.js` and `render/spriteStackScale.mjs` are byte-identical at the end of the round (this round edits none of them) | 70 |
+
+Expected: 15.7 of 22 hold. The D rows I priced lowest are the ones that depend on how the counts scale (D4, D5, D9), because Round F saw the effect at two sizes only; D6 is priced at 65 because a count of a few dozen pixels is noisy and need not be monotone. M5 and M9 are the two where I do not know which way the geometry goes.
+
+### 11.5 What each miss would say
+* **D3 to D5 missed:** a stack entering the frame can change the depth order of a few hundred pixels or more in the same pose, which is visible as flicker; the stable range of D8 and D9 would then be the thing to take forward, and its own miss (D9) would say what it costs. **D3 to D5 held:** the effect is at most a few dozen pixels in a frame of 900,000 at these ratios and the caveat of 10.2 is measured as small, on these adapters and this scene only.
+* **D2 missed:** a range that is too small clips a stack that is in the frame; that is a defect of `depthRange` and I would stop and say so before anything else.
+* **M1 to M3 missed on a model:** a bug in the Round C modules that the 24 x 18 x 17 model did not reach; I would say which model and which pixel and not widen a bound. **M7 missed:** the GPU path is not the CPU reference on that model at that yaw; same.
+* **M5 missed:** a thin wall is not what loses coverage at lean 2, and the model of "gaps between slices" in sections 4 and 8 needs another sentence. **M9 or M10 missed:** the cost does not scale with slices as section 9 implies for a larger model; the rig's numbers say how it does.
+
+### 11.6 Not in this round
+No GPU perspective path; no ladder above 30,000 and one adapter only; no three.js voxeliser run on the new models; no real scene; no change to the three Round C and F modules (H2) unless a defect makes it necessary, in which case H2 is MISSED and said so.
+
+### 11.7 The order
+This register (committed first, on its own) -> `render/spriteStackModels.mjs` (the four models) and `render/spriteStackDepth.mjs` (the ladder's ranges, the walk, the stable range, the rows and the words) with a pure gate, then a Run gate (a SwiftShader launch and a rig launch, as the Round F Run gate does) -> each gate swept, the sweeps logged in its header after they were run -> ONE SwiftShader try-out of the Run gate, described and not scored -> the gate-count records and `afterVerdict --changed` (H1) -> push -> the Run gate on the rig, read ONCE, every row scored and each wrong forecast reported -> the result appended as section 12. The SwiftShader runs wait until Round G's training has ended, because that training uses all four cores; the pure modules and gate do not.
