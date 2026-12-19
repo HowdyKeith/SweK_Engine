@@ -7906,3 +7906,11 @@ was recorded per arm, so I cannot say which). Everything below is unweighed.
   guess, not a test.
 - **Gate:** 14 deliberate breaks, each red by name; two of them (an arm list that loses arms) also throw afterwards.
 - **Predictions:** checks pass (80%) missed. The other three cannot be graded; unweighed, all three would have hit.
+
+## Rounds H100/H114, CORRECTION 2026-12-19 -- the motion count in prerequisite 5
+
+Greener's H114 check (after its datasets and `prepare_data.py`) read "55 of 56 motions" and stayed NOT RUN. The 56 was mine,
+copied from NeDO's README ("56 human motion sequences"). It is unreachable: `prepare_data.py` converts every
+`dress/simulations/dress_shape01_*.pkl` in vto-dataset one for one, and vto-dataset (commit 2386902, its latest) holds 55 such
+files. `tools/ship/nedoTrainRig.mjs` now requires 55, and its gate's fake tree and messages follow. No training ran under the old
+count, so no result moves; the next `headToHead114Cmd.mjs check` on Greener should list all five prerequisites as ok.
