@@ -77,3 +77,73 @@ The verdict will be section 7, "The result". The run is the only long job; it is
 ## 7. Not in this round
 Any edit to `brain/pinball/*`, `tools/ship/pinball8.mjs` or `tools/ship/pinball10.mjs`; a longer training; a larger network; a different reward (points, or a mix); any change to the table; Visual Pinball X;
 the planner's `nextRounds.mjs` entry, which is not mine to edit and still reads round 1's flaw.
+
+## 8. The result (read once, 2026-12-19, from the records committed unread at `c40f25608`)
+
+This is the section section 6 called "section 7"; section 7 above is "Not in this round", so the result is section 8. The registration text is not edited.
+
+**What was run, said plainly.** The training was run three times. Runs 1 and 2 (about 64 and 77 minutes) were killed by container restarts while the session sat idle, and recorded no brain; only finished jobs persist, so
+nothing in the records comes from them except R0 (round 8's environment at limit 60, recorded in run 1 and kept). Run 3 resumed from that and finished the other nine jobs (eight brains, the repeat of brain 1, the audit) in
+243.0 minutes, exit 0, four jobs at a time. A brain depends on its seed alone (R1 below says so to the bit), so the resumes cost wall time and nothing else. **Light work ran beside the training**, which the round's own rule
+("nothing else heavy runs beside it") allows only as far as it was light: single-core gate runs and sabotage sweeps of other rounds (round H's gates, the backlog gates, round J's pure gate and its 73-sabotage sweep), each about
+six seconds on one of the four cores. The jobs ran at load 4.0 throughout. It could slow a job a little and cannot change a brain; it bears on row C only (below).
+
+### The words
+| | words | counts | exact two-sided p |
+|---|---|---|---|
+| **Q1**, seconds, L600 against SCRIPTED, 1,200 balls on tables 501 to 512 | **TRAINED WITH THE LIMIT AT 600 SECONDS THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES** | 609 above, 496 below, 95 equal | 0.6236 |
+| **Q2**, seconds, L600 against LONG, the same balls | **TRAINING WITH THE LIMIT AT 600 SECONDS CANNOT BE TOLD APART FROM TRAINING WITH IT AT 60 ON NEW TABLES** | 616 above, 500 below, 84 equal | 0.3709 |
+
+The ties-dropped readings, registered beside the words and not as words, say LONGER for both (Q1 609 against 496, p 7.465e-4; Q2 616 against 500, p 5.706e-4). The words are the registered ones; I report CANNOT twice and do not promote
+the beside-reading. The ties are 95 and 84 of 1,200 balls; I have not looked at what they are (at most 34 of the Q1 ties can be balls both ending at the limit, since SCRIPTED has 34 balls alive at 600).
+
+### The rows
+| id | forecast | what happened | |
+|---|---|---|---|
+| R0 | 95 | the new environment at limit 60 is round 8's to the bit over three iterations of trainer seed 1 (the read's checks hold) | HELD |
+| R1 | 95 | brain 1 trained twice is the same to the bit (the recheck; the read's checks hold) | HELD |
+| Q1 | LONGER 35, CANNOT 40, SHORTER 25 | CANNOT | the word I rated most likely, at 40 |
+| Q2 | LONGER 55, CANNOT 35, SHORTER 10 | CANNOT | **MISSED**: the word I rated most likely (LONGER, 55) is the one the registered test did not give |
+| P | 60 | L600 808 points a ball against LONG 4,691 (and SCRIPTED 2,932, MANY 3,836) | HELD |
+| A | 40 | 480 of 1,200 audit balls alive at 600 seconds (40 percent; the line was 60 balls) | HELD, and my size was far off: eight times the line, against 24 (LONG) and 28 (SCRIPTED) in round 11 |
+| V | 65 | champion brain 4 validation mean 277.35 s; round 10's LONG on the same balls 76.51 | HELD |
+| C | 55 | run 3: 243.0 min (4.05 h) at four jobs; counting the roughly 141 minutes the two killed runs lost, about 6.4 h | HELD, inside 8 h either way |
+| S | 25 | 0 of 1,200 L600 audit balls end `still` | **MISSED** as a claim (the claim was "above 2 percent"; the 75 I put on "not" was right) |
+
+Six of the seven yes/no claims came true; the two wrong forecasts are Q2's favoured word and S, and A held with the size wrong by a factor of eight.
+
+### What the numbers beside the words say (described, not tested)
+| player | mean s | median s | mean points | alive at 60 / 120 / 300 / 600 | still | home mean s |
+|---|---|---|---|---|---|---|
+| L600 (brain 4) | 251.96 | 34.92 | 808 | 516 / 482 / 480 / 480 | 0 | 212.22 |
+| LONG | 98.48 | 42.57 | 4,691 | 477 / 252 / 111 / 35 | 1 | 74.86 |
+| MANY | 91.66 | 43.88 | 3,836 | 483 / 242 / 89 / 35 | 2 | 60.38 |
+| SCRIPTED | 101.36 | 48.93 | 2,932 | 531 / 283 / 101 / 34 | 1 | 68.85 |
+| NONE | 5.49 | 5.56 | 126 | 0 / 0 / 0 / 0 | 0 | 6.44 |
+
+The mean seconds of L600 is two and a half times LONG's and SCRIPTED's, and its median is lower than both. The sign test sees the median side of that and not the size of the other. **The champion is two-humped**, which
+I counted from the committed audit records after the read (an unregistered look, described and not scored): 720 of its 1,200 balls drain after a mean of 19.9 seconds (median 14.0), and 480 run to the 600-second limit
+(end `time`, none `still`) and score a mean 962 points (median 500) in those ten minutes, against 705 points for the balls that drain. At the limit by table: 22, 79, 39, 41, 40, 59, 25, 34, 19, 64, 23, 35 of 100
+(tables 501 to 512). On points L600 is behind SCRIPTED (275 above, 798 below, 127 equal) and LONG (197, 880, 123). That is the trade section 5 named: a brain rewarded for seconds can lengthen seconds and lose points. **I have
+not watched what the 480 balls do** (the `still` rule is the rule that was meant to catch the worst of it, and it caught none); what they do is the next question and I do not call it holding the flippers or any other
+name here.
+
+L600 against MANY on seconds: 639 above, 478 below, 83 equal. Against NONE: 1,028, 102, 70. At home (round 4's table, balls 1021301 to 1021400): L600 212.22 s a ball, LONG 74.86, SCRIPTED 68.85; L600 against SCRIPTED 51 above, 49
+below, 0 equal; against LONG 50, 49, 1.
+
+The eight brains' validation mean seconds at limit 600 (ten tables, 100 balls): 1: 78.15, 2: 251.11, 3: 87.80, 4: 277.35, 5: 102.16, 6: 96.57, 7: 88.40, 8: 55.03. Two of eight (brains 2 and 4) found something that lasts; six sit
+where round 10's LONG sits (76.51). The champion is the best of eight on a hundred validation balls and then audited on fresh tables, so the audit is not selected on; "one champion of eight" is the section 5 caveat and it
+stands. The last battery return of each brain's training (iteration 99; first record at iteration 0): 1: 109.7, 2: 184.5, 3: 80.5, 4: 280.6, 5: 73.5, 6: 114.1, 7: 100.7, 8: 136.5. Brain 4 and brain 2 are the two highest in
+training too.
+
+### What it says and what it does not
+* **Q1, Q2 CANNOT**: on the registered sign test, at this recipe and this training length, the brain trained with the limit at 600 cannot be told apart from the script, nor from the brain trained with the limit at 60, on
+  whether a new table's ball lasts longer. Section 5 reads this as closing "the cap was the reason" at this recipe. I add that the test does not see the size of what changed: the mean seconds rose two and a half times and
+  40 percent of the balls now last the whole ten minutes, while the points fell to under a fifth of LONG's.
+* It does **not** say the lifted reward found nothing. It says what it found, by the registered test, is not "lasts longer on most balls", and by the described numbers is "lasts to the limit on two balls in five and drains
+  quickly on the rest, at much lower points". One simulation, one rule for the tables, one recipe, one champion of eight, nothing said about Visual Pinball X or a real machine.
+* **Not done:** watching the 480 balls; anything with a reward that includes points; a longer training; checking the ties. Pinball round 13 (backlog entry `pinball-round-13`) names this round's words as its upstream; its text said "section 7"
+  and now says section 8, which is this one (a correction to my own entry, in the same commit as this section).
+
+**Gate and sabotage record.** The gate of this round (`tools/ship/pinball12-selfcheck.mjs`, swept by sabotages S01 to S41, each logged in its header) was green before the training began and is re-run after this
+section was written; this section changes no code. No threshold or word was moved after the registration.

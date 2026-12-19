@@ -105,7 +105,7 @@ export const NEXT_ROUNDS = [
         id: "pinball-round-13",
         blocker: "UPSTREAM -- round 12 (brain/PINBALL12_WIP.md, training from 2026-12-19) must be read first; its words for Q1 and Q2 decide what this round is.",
         what: "The next pinball round after round 12: lifting the play limit to 600 seconds. The registration of that round lists what each of its outcomes would say; this round is chosen from that list after the read, not before it.",
-        how: "Read brain/PINBALL12_WIP.md section 7 when it exists, register the next question, and keep the simulator files (brain/pinball/*, tools/ship/pinball8.mjs, tools/ship/pinball10.mjs) unedited as in rounds 9 to 12.",
+        how: "Read brain/PINBALL12_WIP.md section 8 (the result; section 7 there is 'Not in this round'), register the next question, and keep the simulator files (brain/pinball/*, tools/ship/pinball8.mjs, tools/ship/pinball10.mjs) unedited as in rounds 9 to 12.",
         why: "A round chosen before the read is a guess about the read.",
     },
     {
