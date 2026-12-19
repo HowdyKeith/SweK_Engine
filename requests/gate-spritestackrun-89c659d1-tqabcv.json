@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackrun-89c659d1-tqabcv",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T08:53:19Z",
+ "commit": "89c659d1463924bfa917b514c44728a2c3dbe718",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round C second read: the Run gate now climbs a hardware ladder (the harness's d3d11 pair first); T1 and T2 are scored only if a rung reaches the GPU"
+}
