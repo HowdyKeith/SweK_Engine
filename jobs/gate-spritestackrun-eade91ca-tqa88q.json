@@ -11,5 +11,6 @@
  "commit": "eade91ca2ed999febdc25d17a019ee773bc533f9",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round C sprite stacking: the registered rig read of E1-E4 on a hardware adapter and T1-T3 (cost at 100 and 1000 stacks, 1280x720). Read once, scored against docs/sprite-stacking.md section 3."
+ "note": "Round C sprite stacking: the registered rig read of E1-E4 on a hardware adapter and T1-T3 (cost at 100 and 1000 stacks, 1280x720). Read once, scored against docs/sprite-stacking.md section 3.",
+ "sig": "e0b1815376205f16808b631870d2f4362c35603142162332e9b42ac6b9c63070"
 }
