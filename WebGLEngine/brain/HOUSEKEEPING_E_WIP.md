@@ -44,3 +44,24 @@ E4 zero reds under load: the false red is not reproducible with four busy loops 
 `nextRounds.mjs` (not mine to edit). The full sweep. `takeLplc2Population.mjs` beyond the eye-map guard. Older gates statically importing their tools, `--warmup 0`
 being unreachable from some command lines, five tools with `process.exit` and no main guard, and a `// Run:` line for Run gates: noted in earlier reports and
 still not done; they are not this round's items and I do not hide them by omission.
+
+## 4. ADDENDUM (written after E2a and E2b were run, before E6 is touched): what they found
+
+* **E2a HELD**: `orphanScan-selfcheck` ran 0 FAIL in a serial run of about 7 minutes (and again green inside E2b).
+* **E2b: 85 of 88 gates green, 3 RED** (about 20 minutes): `gateSweep-selfcheck` ("7 STILL UNSWEPT"), `recordDrift-selfcheck` (4 stale derived records) and
+  `timingKind-selfcheck`. I forecast 55 percent for "all green"; it was not. **One cause**: the seven gates that Rounds B, C and D added
+  (`flyChainDelta`, `flyChainDeltaRun`, `flyBridgeSpread`, `flyBridgeSpreadRun`, `spriteStack`, `spriteStackRun`, `pinball11`) left four derived records stale,
+  which `recordDrift.mjs` names and which I did not ask it about when I closed those rounds ("asked before the verify, not after": I ran the knowledge index, staleness,
+  orreryFleet and gateReport re-bakes, and not this tool):
+  (a) `gateSweep.mjs`: no closing names the seven;
+  (b) `sweep-timings.json`: the seven have no runtime, capture stamp or kind;
+  (c) `assertionShape.mjs`'s census pin: gates 3048 -> 3055, copies 2963 -> 2970 (the same shape as the dated lines above it);
+  (d) `vba/runtimeGap.mjs`'s twelve-row capability census: files 7517 -> 7533, ES modules 7163 -> 7179, closures as values 6893 -> 6908, async/await 3011 -> 3020,
+  typed arrays 2233 -> 2243, Promises 892 -> 894, performance.now 391 -> 398, WebGL 225 -> 226 (the figures `recordDrift` printed).
+* **E6, the item this adds**: close the four. (a) is a new closing `since660` in `gateSweep.mjs` naming the seven, honestly claimable only after each is RUN green
+  ALONE and serially on this tree -- which is also how (b) is done: `node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write` for each, as v4950's
+  closing did for its 58, with its own refusal (a held outlier, a cap) quoted if it refuses. (c) and (d) are read off the gates' own counts with a dated line each
+  that says what moved them, as the lines above do. **Pass**: `gateSweep`, `recordDrift`, `timingKind`, `assertionShape`, `runtimeGap` and `sweepCoverage` /
+  `declaredCost` / `budgetExile` / `staleness` green, and `afterVerdict --changed` re-run is 88 of 88 (any red named, and fixed or said). Forecast 85 that it is
+  88 of 88 on the re-run (the rotation's writes touch the record the 51 timing-record gates read, which is how E2b found three reds in the first place).
+* Records made by me, not on Keith's direction, said here as everywhere: the sweep closing, the timings, the two census pins, the census re-record of E1.
