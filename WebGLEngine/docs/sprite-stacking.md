@@ -238,3 +238,75 @@ A GPU perspective path (the shaders keep the frozen oblique views; no view is ad
 ### 9.6 The order
 
 This register (committed first, on its own) -> `render/spriteStackPersp.mjs` and its pure gate (PM and PG rows read ONCE on the pure gate's own first run, the PG9 cross-check first) -> sabotage sweep -> the scale Run gate -> read SwiftShader ONCE (described) -> sweep -> the gate-count records, the closing, the timings and the ledger (H1's list) -> push -> ask the rig for the scale Run gate -> read the rig's result ONCE and score every row above, wrong forecasts reported -> the result appended as section 10. Nothing in sections 0 to 9 is edited after the code exists.
+
+## 10. ROUND F RESULT (2026-12-19; sections 0 to 9 above are as written and are not edited)
+
+Order of what follows: Arm B (the perspective camera, read once on the pure gate's first run, before any rig job), Arm A on SwiftShader (S1 and S2, the two rows that need no GPU), the defect S2 found, H1, then the rig's read of S1 to S9 (job `gate-spritestackscalerun-b738ea93-tqaol5`, read once), then what I did not do and the records I changed that you did not ask for.
+
+### 10.1 Arm B: PM1 to PM3, PG1 to PG9 (read once, on `tools/ship/spriteStackPersp-selfcheck.mjs`'s first complete run, commit `c54d9a762`)
+
+Mechanics. **PM1 HELD**: `perspVoxelRaster` and the 1/64-texel brute-force march agree on 99.99 percent (yaw 0) and 99.98 percent (yaw 45) of the frame at 45 degrees. **PM2 HELD, after a correction of mine**: the hand fixture's coverage row first claimed that a stack and its truth cover the same number of pixels (4624 against 6561); the fixture had forgotten that the top face is one unit nearer the camera than the slice plane below it, so the two rasters differ by a constant factor. I replaced the row with the hand numbers (68 x 68 and 81 x 81 pixels a texel, 128 / (t * tan 17.5 degrees)) and it holds. **PM3 is not registered**: after sabotage Q5 went 0 red I added a column-scan check from 100,000 texels at yaws 0, 45, 90 and 200 (four of four hold), and that is the row that catches a ray whose slice-plane crossing is wrong.
+
+Gap readings (mean over yaws 0, 45, 90 and 135; fraction of the true covered pixels that the stack leaves empty; 13,552 to 17,511 covered pixels a frame):
+
+| row | elevation | registered bound | read | |
+|---|---|---|---|---|
+| PG1 | 75 deg | at most 3 percent | 3.54 | **MISSED** (0.54 over) |
+| PG2 | 60 deg | at most 3 percent | 4.57 | **MISSED** (1.57 over) |
+| PG3 | 45 deg | at most 5 percent | 5.78 | **MISSED** (0.78 over) |
+| PG4 | 30 deg | at most 8 percent | 7.07 | HELD |
+| PG5 | 15 deg | at most 15 percent | 10.26 | HELD |
+| PG6 | the five means non-decreasing as elevation falls | | 3.54, 4.57, 5.78, 7.07, 10.26 | HELD |
+| PG7 | extra pixels at most 1 percent of the covered | | 0.00 at every elevation | HELD |
+| PG8 | sub = 2 misses at most half of sub = 1 at 30 deg | | 3.61 against half of 7.07 = 3.53 | **MISSED** (by 0.08 points) |
+| PG9 | a camera 10,000 texels away within 0.7 points of orthographic V1's 3.97 | | 3.79 (719 of 18,958); 0.17 apart | HELD |
+
+The worst single yaws were 3.84, 4.69, 6.10, 7.78 and 11.67 percent at the five elevations. **Four of the nine PG rows missed (PG1, PG2, PG3, PG8), five held; PM1 and PM2 held.** The forecast was wrong at the steep end, in the direction I did not price: a perspective camera at 75 degrees is gappier (3.54 percent) than the orthographic lean-0.5 view at 63.4 degrees (2.48 percent). PG9 held, so the code reproduces the orthographic number it should reduce to, which is the reason I trust these rows as readings of the technique and not of a bug in the new module.
+
+**Unregistered probes (section 7 of the gate prints them, labelled UNREGISTERED; each is one model and few yaws, and none is a forecast that was priced).** (1) The far camera's mean over yaws 0 and 45: 6.76 percent at 27.5 degrees, 4.67 at 45, 2.97 at 62.5. The mean of the 27.5 and 62.5 readings is 4.87, so the elevation spread across a 35-degree field of view explains only about 0.2 of the roughly 1.3-point gap between the near camera's 6.00 percent at 45 degrees and the far camera's 4.67 on the same yaws; the rest of the perspective gap is not the convexity of the miss against elevation, and I have not found what it is. (2) Where the slice planes sit under perspective: with the 35-degree camera at 45 degrees, yaws 0 and 45, plane phase 0 (the layer's bottom face, Round C's choice), 0.5 and 1 (the top face) read 6.00, 4.78 and 3.79 percent; the means over four yaws at 75, 60, 45, 30 and 15 degrees with phase 1 are 0.59, 2.05, 3.87, 6.03 and 10.65 against phase 0's 3.54, 4.57, 5.78, 7.07 and 10.26. Under a perspective camera the planes at the layers' top faces help a lot at steep elevations and are slightly worse at 15 degrees; under an orthographic camera the phase does not matter. This is the likeliest reason PG1 and PG2 missed (the stack is drawn slightly smaller than the truth, because its planes are a unit farther than the voxels' top faces), and it is a hypothesis with one supporting probe, not a finding.
+
+### 10.2 Arm A on SwiftShader: S1 held, S2 went RED first, and the cause was in Round C
+
+**S1 HELD** at every N in both arms on SwiftShader: one draw call and exactly 2 * N * 18 triangles (N = 100, 1000, 3000, 10000, 30000 in Arm V; Arm F at N = 100 and 300 only, as registered for a software launch).
+
+**S2 MISSED on its first read, and held after a fix.** The window's frame at N = 1000, 3000, 10000 and 30000 hashed differently (adb88f22, a2070d0e, 0e141523, 214989c5). I registered 85 percent that it would hold and it did not. A scratch diagnostic found the cause: the depth buffer is 24 bits and `depthRange` covered EVERY object, so the depth range spans 394, 1369 and 5119 units at N = 1000, 3000 and 30000 and the depth step grows with the size of the world; 17 of the 896,012 covered pixels differ at N = 3000 and 62 at N = 30000, and forcing N = 1000's depth range on the larger draws gives 0 differing pixels. **This is a defect in the Round C modules, not in the new gate.** The fix is `outsideFrame(o, stack, view, frame)` (new export of `render/spriteStack.mjs`) and `depthRange(stack, view, objects, frame)` (the range now covers only the objects that can reach the frame, falling back to all if none can), with `stackMaterial` passing its frame to it (`render/spriteStackThree.js`). With it the hash is `adb88f2216f1`, the same as the original N = 1000 frame, at all four N (896,012 covered pixels at N = 1000; 229,126 at N = 100). The two Round C gates were not weakened: `tools/ship/spriteStack-selfcheck.mjs` gained rows for the new behaviour (edge exactness on all four sides, origin honoured, wholly-outside stacks ignored, the empty-visible fallback) and the Round C Run gate was re-run 27/27 unchanged. Eight sabotages of the new behaviour (D1 to D8) are logged in that gate's header; D7 and D8 first ran 0 red and the two exact-edge rows were added.
+
+A caveat that belongs to this fix and not to the numbers: a scene whose objects spread across more than the frame's own depth range and which then moves the camera shifts the visible set between frames, so the depth range, and with it the exact z-quantisation, can change from one frame to the next when a stack enters or leaves the frame; this is a property of covering only what can be seen and I have not measured whether it is visible.
+
+### 10.3 H1 (housekeeping): MISSED on the first read, met on the second
+
+H1 was `afterVerdict --changed` all green after the round (registered 55 percent). **First read, after the records were committed: 80 of 84 green and four red.** (1) `graveyard`: three arrivals, `render/spriteStackPersp.mjs`, `render/spriteStackScale.mjs` and `tools/ship/hardwareLadder.mjs`, which only gates and the demo page reach; the ratchet is pinned by name in `orphanSets.RECORDED.orphanUtils`, and I added the three by name (they are not wired into anything; the demo page was registered out of round 9.5). (2) `orreryEjecta`: its DEPENDANTS list of files that import `three` did not name the two new gates (`spriteStackPersp-selfcheck.mjs`, `spriteStackScaleRun-selfcheck.mjs`); named now. (3) `orreryFleet`: it counted 123 importers against a baseline of 121 because of (2), and after (2) went red once more because `orphanSets.mjs` is itself an importer and its byte size had moved; re-baked. (4) `budgetExile`: its live read caught `orreryPost-selfcheck` exiting 1, the known flake from Round E (it ran green 3 of 3 alone, 10 to 11 s each); it passed on the second read and I have not fixed that flake, which is not mine. **Second read, after the repairs (`b738ea93e`): 84 of 84 green, tree clean.** So H1 as registered missed on its first read and was met after repairs I had to make; the three repairs are real findings of the gates, not noise.
+
+### 10.4 What the rig read: S1 to S9 (gate-spritestackscalerun-b738ea93-tqaol5, read once)
+
+The rig (peer "Greener", win32, GTX 1080) ran the gate at `b738ea93e`: **status ok, exit 0, 53.7 s, 39 of 39 checks pass.** The harness's first hardware rung (`--enable-unsafe-webgpu --use-angle=d3d11`) landed on `ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)`, a hardware adapter; the same gate also ran its SwiftShader launch on the rig. Both launches drew every job with no page error.
+
+| row | forecast | bound | read on the GTX 1080 | |
+|---|---|---|---|---|
+| S1 | 93 | one draw call, exactly 2 N 18 triangles | held at every N in both arms, in both launches (1,080,000 triangles at N = 30000, one call) | HELD |
+| S2 | 85 | Arm V's window byte-identical at N = 1000, 3000, 10000, 30000 | held on SwiftShader (hash `adb88f2216f1`, the same hash as the sandbox's, 896,012 covered) and on the GPU (hash `dd030cb7bd1c` at all four N, 896,009 covered; the arms agree at N = 1000) | HELD after the Round C fix; it MISSED in the sandbox's first read (10.2) |
+| S3 | 55 | Arm V 30000 at most 4 x its 1000 | 2.18 x (1.210 against 0.555 ms) | HELD |
+| S4 | 65 | Arm F 10000 at least 5 x its 1000 | 5.36 x (2.545 against 0.475 ms) | HELD, with the smallest margin of any row (0.36 over the bound) |
+| S5 | 55 | Arm F 10000 at most 16.7 ms | 2.545 ms | HELD |
+| S6 | 40 | Arm F 30000 at most 33.3 ms | 5.955 ms | HELD (my lowest forecast, held by a factor of 5.6) |
+| S7 | 65 | Arm F 1000 at least 5 x its 100 | 5.94 x (0.475 against 0.080 ms) | HELD |
+| S8 | 75 | latency within 1.3 x of throughput at Arm F 10000 | 1.10 x (2.80 against 2.545 ms) | HELD |
+| S9 | 65 | the gate at most 180 s on the rig | 14.5 s in its own clock (53.7 s for the whole job) | HELD |
+
+**Score: S2 missed on its first read (in the sandbox, and was repaired); S1 and S3 to S9 held on the rig.** Wrong forecasts: S2 as above, and S6 (40) was the one I priced least likely and it held by far the widest margin of any row, so my sense of the GPU's headroom was too low by a lot. The measured throughput per frame, 1280 x 720, median of 5 repeats of 20 frames with one 1 x 1 read-back per block:
+
+| N | Arm V (world larger than the window) | Arm F (a fuller window) |
+|---|---|---|
+| 100 | 0.145 ms | 0.080 ms |
+| 1000 | 0.555 ms | 0.475 ms |
+| 3000 | 0.550 ms | 1.130 ms |
+| 10000 | 0.705 ms | 2.545 ms |
+| 30000 | 1.210 ms | 5.955 ms |
+
+What it says, one machine and one model and no more: with the world bigger than the window (Arm V) 30,000 stacks, 1,080,000 triangles, cost 1.2 ms a frame against 0.56 at 1,000, so the stacks outside the frame cost little; with the window itself fuller (Arm F) the cost grows about linearly in the stack count, from 0.475 ms at 1,000 to 5.96 at 30,000 (168 frames a second at 1,080,000 triangles). The latency clock (one frame, then a read-back) reads on the browser's 0.1 ms grid (0.40, 0.60, 0.90, ...), which is the T2 timer-resolution caveat in action; the throughput clock sums 20 frames per read-back, so its figures are not on that grid, and at Arm F 10000 the two clocks agree within 10 percent.
+
+### 10.5 What I did not do, and what I changed that you did not ask for
+
+Not done: no GPU perspective path (the shaders keep the frozen oblique views and `VIEWS` has no perspective entry; the perspective rasters are CPU functions that say what the technique could do); one model only (the gap rows are a statement about one 24 x 18 x 17 model); the registered ladder tops at 30,000 stacks and I ran nothing above it; one GPU (a GTX 1080 under ANGLE and D3D11) and one run of 5 repeats; the depth-range caveat in 10.2 (a stack entering the frame can change the z-quantisation between frames) is unmeasured; the `orreryPost-selfcheck` flake from Round E is still unfixed.
+
+Edits and records not made at your direction: the three Round C changes (`outsideFrame` and the `depthRange` frame argument in `render/spriteStack.mjs`, the matching call in `render/spriteStackThree.js`, new rows in `tools/ship/spriteStack-selfcheck.mjs`); `tools/ship/orphanSets.mjs` (three modules recorded by name in the graveyard ratchet), `world/orreryEjecta.mjs` (DEPENDANTS), `orrery-fleet.json` (re-baked twice); the derived records (`knowledge-index.json` 3057 gates, `case-study.html`, the `assertionShape` and `runtimeGap` census pins, the `since661` closing in `gateSweep.mjs`, `sweep-rotation.json`, `sweep-timings.json`, `observed-gates.json`, the gate report for the scale Run gate).
