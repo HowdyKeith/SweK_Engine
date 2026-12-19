@@ -1466,6 +1466,10 @@ export const FIXED_SINCE_V4408 = Object.freeze([
  * regressions unmeasured. Two exits, two records.
  */
 export const MEASURED_OUT_OF_SLOW = Object.freeze([
+    { gate: "tools/ship/moduleRefs-selfcheck.mjs", round: "Round E (2026-12-19)",
+      why: "REGISTERED AT V4424 FOR A 75 s SERIAL READING, AND FAST SINCE. Its basename test answers in one pass (v4782's change); re-timed alone with " +
+           "sweepRotation on 2026-12-19, 77472 -> 1563 ms, exit 0, 'moduleRefs-selfcheck: all checks pass'. It acquired a verdict, which is what the bucket is " +
+           "for; it is now under the sweep's 3000 ms budget, so the quick sweep runs it." },
     { gate: "tools/ship/orphanDisposition-selfcheck.mjs", round: "v4571",
       why: "REPAIRED AND THEN MEASURED, IN THAT ORDER. Its guarantee was stated one clause too wide and stood " +
            "at 28 of 30; repaired at v4571, then re-timed by name at a 150 s cap -- 82 s, exit 0. It had been " +
@@ -1552,7 +1556,10 @@ export const UNCONFIRMED_SLOW = Object.freeze([
     "tools/ship/gateSelection-selfcheck.mjs",
     "tools/ship/labDevices-selfcheck.mjs",
     "tools/ship/loopSearch-selfcheck.mjs",
-    "tools/ship/moduleRefs-selfcheck.mjs",
+    // 2026-12-19 -- tools/ship/moduleRefs-selfcheck.mjs REMOVED (Round E, E3). It was here for a 75 s serial reading at v4424; its basename test
+    // has answered in one pass since v4782, and sweepRotation re-timed it alone on 2026-12-19: 77472 -> 1563 ms, exit 0, "all checks pass". A gate
+    // with a measured 1.6 s and a green verdict is not a gate with NO verdict, which is what this bucket is for; leaving it would have kept
+    // slowCensus's "every register gate is skipped over the budget" row red on the first gate the rotation brought back under it.
     // v4571 -- tools/ship/orphanDisposition-selfcheck.mjs REMOVED. This bucket is for gates with NO VERDICT
     // because nothing ever ran them to completion; it is explicitly not-red and not-green. That gate now has
     // a verdict: repaired at v4571 and re-timed by name at a 150 s cap, 82 s, exit 0. Leaving it here would
