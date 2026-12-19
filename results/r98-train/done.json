@@ -1,0 +1,16 @@
+{
+ "id": "r98-train",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 24239.258,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r98-train--upscale-net-r98.json",
+  "rig-out/denoise-r98-train-part1.log",
+  "rig-out/denoise-r98-train-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-19T06:27:14.765Z",
+ "note": ""
+}

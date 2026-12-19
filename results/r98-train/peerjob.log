@@ -1,0 +1,5 @@
+[study] denoise-r98-train (fly, 1 parts, 1 at once): Round 98's training (section 217): U_TQN (round 87's U_TQ, quarter size, on round 95's crop-normalised loss, with its shuffled C2), on round 72's 200 + 20 sequences -- one CPU harvest
+[study] denoise-r98-train part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-train --round 98 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r98-train
+[study] denoise-r98-train part 1/1 exit 0 in 24198.3 s
+[study] render/upscale-net-r98.json: produced, 457287 bytes, returned as rig-out/denoise-r98-train--upscale-net-r98.json
+[study] denoise-r98-train: FLOWN (24198 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r98-train-report.json

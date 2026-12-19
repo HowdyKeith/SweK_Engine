@@ -1,0 +1,23 @@
+{
+ "study": "denoise-r98-train",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 24198.297,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/upscale-net-r98.json",
+   "returned": "denoise-r98-train--upscale-net-r98.json",
+   "bytes": 457287,
+   "sha256": "81325023d12a217314a2ba4f369e7c92efb317ae164e21e467c822b98675e5d3"
+  }
+ ]
+}

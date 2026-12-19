@@ -1,0 +1,17 @@
+[denoiseStudy] rendered 20 of 200 at 1576 s
+[denoiseStudy] rendered 40 of 200 at 3350 s
+[denoiseStudy] rendered 60 of 200 at 5056 s
+[denoiseStudy] rendered 80 of 200 at 6695 s
+[denoiseStudy] rendered 100 of 200 at 8219 s
+[denoiseStudy] rendered 120 of 200 at 10918 s
+[denoiseStudy] rendered 140 of 200 at 13565 s
+[denoiseStudy] rendered 160 of 200 at 16229 s
+[denoiseStudy] rendered 180 of 200 at 19002 s
+[denoiseStudy] rendered 200 of 200 at 21770 s
+[denoiseStudy] rendered 20 of 20 at 24093 s
+[denoiseStudy] U_TQN: seed 1 trained at 30 s, validation 1.7175e-3
+[denoiseStudy] U_TQN: seed 2 trained at 56 s, validation 1.7306e-3
+[denoiseStudy] U_TQN: seed 3 trained at 82 s, validation 1.7411e-3
+[denoiseStudy] U_TQN: C2's U_T trained at 103 s
+[denoiseStudy] U_TQN trained at 24197 s, candidate seed 1
+[denoiseStudy] wrote render/upscale-net-r98.json
