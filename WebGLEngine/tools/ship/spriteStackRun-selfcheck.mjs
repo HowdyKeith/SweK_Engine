@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+// WebGLEngine/tools/ship/spriteStackRun-selfcheck.mjs -- Round C, the browser half
+//
+// SPRITE STACKING ON A GPU. Registered in docs/sprite-stacking.md section 3 (rows E1 to E4 and T1 to T3) before render/spriteStack.mjs
+// existed. The pure half (tools/ship/spriteStack-selfcheck.mjs) holds P1 to P3 and G1 to G5. THIS gate draws the same stack with
+// render/spriteStackThree.js in headless WebGL2 and compares what comes back with render/spriteStack.mjs's raster:
+//
+//   E1  the GPU render equals the reference BYTE FOR BYTE at yaws 0, 90, 180, 270 in V1 and V2               a hard row on every adapter
+//   E2  at yaws 17, 45, 123 (V1) at most 0.5 percent of the covered pixels differ                              a READING (HELD / MISSED)
+//   E3  100 and 1000 stacks are ONE draw call and exactly 2 * stacks * slices triangles                        a hard row on every adapter
+//   E4  permuting the instances' order does not change a pixel                                                 a hard row on every adapter
+//   T1  1000 stacks at 1280 x 720: the median frame (the GPU's work read back) is at most 16.7 ms              a READING, scored on hardware only
+//   T2  the 1000-stack median is at least 5 x the 100-stack median                                             a READING, scored on hardware only
+//   T3  this gate takes 120 s or less                                                                          a READING, scored on the rig only
+//
+// *** TWO LAUNCHES, AND WHY. *** The first is ALWAYS SwiftShader (webglLaunchArgs' default: the same software renderer on every box, so
+// a byte-exact row means the same thing everywhere). The second runs only on the rig (win32) or where SWEK_STACK_HW=1 asks for it, with
+// no software flag, so the browser takes the box's GPU; the page reports the renderer string, and a "hardware" launch that lands on a
+// software renderer is SAID to have, not scored as hardware. T1 and T2 are scored only on a hardware renderer; SwiftShader's frame times
+// are a CPU rasterising 31 Mpx a frame and are printed as that, not as a GPU.
+//
+// The mechanics rows (E1, E3, E4 and the harness rows) are pass/fail: a miss there is a defect to fix, not budget away. E2 and the T rows
+// are forecasts about the world and print HELD or MISSED against the registered bound, which is not moved.
+//
+// SABOTAGES: none logged yet -- each is written here only after it has been run.
+//
+// Run: node tools/ship/spriteStackRun-selfcheck.mjs
+"use strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { performance } from "node:perf_hooks";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import * as THREE from "../../vendor/three/three.module.js";
+import { voxelizeObject } from "../../ui/assetVoxelizer.js";
+import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
+import { SECURE_HOST } from "./webgpuHarness.mjs";
+import { exitCleanly } from "./headlessGpu.mjs";
+import { gateReport } from "./gateReport.mjs";
+import { VIEWS, stackFromVoxels, frameFor, cpuRaster, rasterDiff, layoutGrid, stackCost, sixOverlapping } from "../../render/spriteStack.mjs";
+import { demoVoxels } from "../../render/spriteStackModel.mjs";
+
+const T_START = performance.now();
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+let n = 0, fails = 0, tLast = T_START, finished = false;
+process.on("unhandledRejection", (e) => { n++; fails++; console.log(`  FAIL  no promise was rejected without a handler   ${String((e && e.message) || e).slice(0, 200)}`); });
+process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended before its summary line"); process.exitCode = 1; } });
+const REPORT = gateReport("tools/ship/spriteStackRun-selfcheck.mjs"), CLOCKS = []; let curSec = "the header checks and imports";
+const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); CLOCKS.push([curSec, +((t - tLast) / 1000).toFixed(1)]); curSec = "section " + String(s).split(".")[0]; tLast = t; };
+const say = (s) => console.log("  ----  " + s);
+const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const verdict = (held) => (held === null ? "NOT READ" : held ? "HELD" : "MISSED");
+const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
+const b64 = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength).toString("base64");
+const SOFT = /swiftshader|llvmpipe|software|basic render|mesa offscreen|softpipe/i;
+
+// ---- the model and the jobs, all computed here in node; the page only draws what it is handed --------------------------------
+const J = demoVoxels(THREE, voxelizeObject, 24), ST = stackFromVoxels(J);
+const QUARTER = [0, 90, 180, 270], ODD = [17, 45, 123], ID = (yaw) => [{ x: 0, z: 0, yaw }];
+const jobs = [];
+for (const [vn, view] of [["V1", VIEWS.V1], ["V2", VIEWS.V2]]) for (const yaw of QUARTER) jobs.push({ id: `E1 ${vn} yaw ${yaw}`, kind: "exact", view, objects: ID(yaw), frame: frameFor(ST, view, ID(yaw)) });
+for (const yaw of ODD) jobs.push({ id: `E2 V1 yaw ${yaw}`, kind: "odd", view: VIEWS.V1, objects: ID(yaw), frame: frameFor(ST, VIEWS.V1, ID(yaw)) });
+const six = sixOverlapping();
+const sixFrame = frameFor(ST, VIEWS.V1, six);
+for (const [name, order] of [["in order", [0, 1, 2, 3, 4, 5]], ["permuted", [3, 0, 5, 1, 4, 2]], ["reversed", [5, 4, 3, 2, 1, 0]]]) jobs.push({ id: `E4 six stacks ${name}`, kind: "order", view: VIEWS.V1, objects: order.map((i) => six[i]), frame: sixFrame });
+const W = 1280, H = 720;
+for (const N of [100, 1000]) { const L = layoutGrid(N, ST, VIEWS.V5, W, H); jobs.push({ id: `T ${N} stacks`, kind: "cost", stacks: N, view: VIEWS.V5, objects: L.objects, frame: L.frame }); }
+
+// ---- the page: draws each job with render/spriteStackThree.js and sends the pixels back ---------------------------------------
+async function pageScript(payload) {
+    const T = await import("/vendor/three/three.module.js");
+    const SS = await import("/render/spriteStack.mjs");
+    const ST3 = await import("/render/spriteStackThree.js");
+    const stack = payload.stack;
+    stack.atlas.data = Uint8Array.from(atob(stack.atlas.b64), (c) => c.charCodeAt(0));
+    const canvas = document.getElementById("c");
+    const first = payload.jobs[0];
+    const { renderer, scene, camera } = ST3.stackRenderer(T, canvas, first.frame);
+    const gl = renderer.getContext(), ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const out = { renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "unknown", version: gl.getParameter(gl.VERSION), isGL2: typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext, results: [] };
+    const px = new Uint8Array(4);
+    for (const job of payload.jobs) {
+        const m = ST3.stackMesh(T, stack, job.objects, job.view, job.frame);
+        scene.add(m.mesh);
+        renderer.setSize(job.frame.width, job.frame.height, false);
+        const r = { id: job.id, ms: [] };
+        const frames = job.kind === "cost" ? payload.costFrames : 1, warm = job.kind === "cost" ? payload.costWarm : 0;
+        for (let f = 0; f < warm + frames; f++) {
+            const t0 = performance.now();
+            renderer.clear(); renderer.render(scene, camera);
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);          // a read of the framebuffer waits for the GPU's work
+            const dt = performance.now() - t0;
+            if (f >= warm) r.ms.push(dt);
+        }
+        r.calls = renderer.info.render.calls; r.triangles = renderer.info.render.triangles;
+        if (job.kind !== "cost") {
+            const img = ST3.readFrame(renderer, job.frame), u8 = img.data; let s = "";
+            for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+            r.rgba = btoa(s); r.width = img.width; r.height = img.height;
+        }
+        scene.remove(m.mesh); m.dispose();
+        out.results.push(r);
+    }
+    out.errors = [];
+    renderer.dispose();
+    return out;
+}
+
+function serve() {
+    const srv = http.createServer((q, s) => {
+        const u = decodeURIComponent(String(q.url).split("?")[0]);
+        if (u === "/") { s.writeHead(200, { "Content-Type": "text/html" }); return s.end('<!doctype html><title>stack</title><canvas id="c" width="64" height="64"></canvas>'); }
+        const f = path.join(ENG, u);
+        if (!f.startsWith(ENG) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("no"); }
+        const ext = path.extname(f);
+        s.writeHead(200, { "Content-Type": ext === ".mjs" || ext === ".js" ? "text/javascript" : "application/octet-stream" }); s.end(fs.readFileSync(f));
+    });
+    return new Promise((r) => srv.listen(0, SECURE_HOST, () => r(srv)));
+}
+
+async function launchRun(chromium, args, label, { costFrames, costWarm }) {
+    const srv = await serve(), b = await chromium.launch({ executablePath: HEADLESS_SHELL, args });
+    const errors = [];
+    try {
+        const page = await (await b.newContext({ viewport: { width: 1300, height: 760 } })).newPage();
+        page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 300)));
+        page.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+        await page.goto(`http://${SECURE_HOST}:${srv.address().port}/`);
+        const payload = { stack: { ...ST, atlas: { ...ST.atlas, data: undefined, b64: b64(ST.atlas.data) } }, jobs: jobs.map(({ id, kind, view, objects, frame }) => ({ id, kind, view, objects, frame })), costFrames, costWarm };
+        const t0 = performance.now();
+        const res = await page.evaluate(pageScript, payload);
+        res.label = label; res.secs = (performance.now() - t0) / 1000; res.pageErrors = errors;
+        return res;
+    } finally { await b.close(); srv.close(); }
+}
+
+const decode = (r) => ({ width: r.width, height: r.height, data: new Uint8Array(Buffer.from(r.rgba, "base64")) });
+
+// ============================================================================================================================================
+sec("1. THE HEADER: the files, the jobs, and a browser");
+const require_ = createRequire(import.meta.url);
+const { chromium, from: pwFrom } = resolvePlaywright(require_);
+const skip = browserSkipReason(chromium, pwFrom, HEADLESS_SHELL);
+ok("the jobs are the registered ones: 8 exact (V1 and V2 at four quarter turns), 3 odd yaws, 3 orderings of six stacks, 2 costs (100 and 1000 stacks)", jobs.filter((j) => j.kind === "exact").length === 8 && jobs.filter((j) => j.kind === "odd").length === 3 && jobs.filter((j) => j.kind === "order").length === 3 && jobs.filter((j) => j.kind === "cost").map((j) => j.stacks).join() === "100,1000");
+ok("the model is the voxeliser's 3690 voxels cut into 18 slices, and a cost frame is 1280 x 720 at origin 0,0 in the V5 view", ST.texels === 3690 && ST.slices.length === 18 && jobs.filter((j) => j.kind === "cost").every((j) => j.frame.width === 1280 && j.frame.height === 720 && j.frame.ox === 0 && j.view === VIEWS.V5));
+const RUNS = [];
+if (skip) {
+    say("no browser on this box, so the render half is NOT READ: " + skip);
+} else {
+    const wantHw = process.platform === "win32" || process.env.SWEK_STACK_HW === "1";
+    sec("2. SWIFTSHADER: the same software renderer on every box (E1 to E4 read; the cost is a CPU's, printed as one)");
+    try {
+        const soft = await launchRun(chromium, [...webglLaunchArgs().args, "--enable-webgl", "--ignore-gpu-blocklist"], "software launch", { costFrames: 6, costWarm: 1 });
+        RUNS.push(soft);
+        ok("the page reached a WebGL2 context and drew every job with no page error", soft.isGL2 && soft.results.length === jobs.length && soft.pageErrors.length === 0, `${soft.renderer}; ${soft.version}; ${soft.secs.toFixed(1)} s${soft.pageErrors.length ? "; " + soft.pageErrors.join(" | ") : ""}`);
+    } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
+    if (wantHw) {
+        sec("3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): no software flag, so the browser takes the hardware it finds");
+        try {
+            const hw = await launchRun(chromium, ["--enable-webgl", "--ignore-gpu-blocklist"], "hardware launch", { costFrames: 30, costWarm: 5 });
+            RUNS.push(hw);
+            ok("the hardware launch reached a WebGL2 context and drew every job with no page error", hw.isGL2 && hw.results.length === jobs.length && hw.pageErrors.length === 0, `${hw.renderer}; ${hw.secs.toFixed(1)} s${hw.pageErrors.length ? "; " + hw.pageErrors.join(" | ") : ""}`);
+            if (SOFT.test(hw.renderer)) say(`the "hardware" launch reported a SOFTWARE renderer (${hw.renderer}): it is read as software, and T1 and T2 are NOT scored from it`);
+        } catch (e) { ok("the hardware launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
+    } else say("section 3 (the box's own GPU) is not run here: not the rig and SWEK_STACK_HW is not 1");
+}
+
+// ============================================================================================================================================
+const SCORED = [];
+RUNS.forEach((run, ri) => {
+    if (!run || !run.results) return;
+    const hardware = !SOFT.test(run.renderer);
+    sec(`${4 + ri}. THE ROWS ON "${run.renderer}" (${hardware ? "a HARDWARE adapter" : "a SOFTWARE adapter"}, ${run.label})`);
+    const by = (id) => run.results.find((r) => r.id === id);
+    // E1: byte for byte
+    let e1Worst = 0, e1Covered = 0;
+    for (const j of jobs.filter((x) => x.kind === "exact")) {
+        const r = by(j.id), gpu = decode(r), ref = cpuRaster(ST, j.view, j.objects, j.frame), d = rasterDiff(gpu, ref);
+        e1Worst = Math.max(e1Worst, d.differ); e1Covered += d.covered;
+        ok(`E1: ${j.id}: the GPU render equals the reference byte for byte (RGBA, every pixel)`, gpu.width === j.frame.width && gpu.height === j.frame.height && d.differ === 0 && d.covered > 3000,
+            `${d.covered} covered pixels, ${d.differ} differ${d.first ? `; first at (${d.first.x},${d.first.y}): gpu ${d.first.a} reference ${d.first.b}` : ""}`);
+    }
+    // E2: odd yaws, a reading
+    const fr = [];
+    for (const j of jobs.filter((x) => x.kind === "odd")) {
+        const r = by(j.id), gpu = decode(r), ref = cpuRaster(ST, j.view, j.objects, j.frame), d = rasterDiff(gpu, ref);
+        fr.push(d);
+        say(`${j.id}: ${d.differ} of ${d.covered} covered pixels differ (${(100 * d.fraction).toFixed(3)} percent)${d.first ? `; first at (${d.first.x},${d.first.y}): gpu ${d.first.a} reference ${d.first.b}` : ""}`);
+    }
+    const e2 = fr.every((d) => d.fraction <= 0.005);
+    say(`E2 ${verdict(e2)}: at yaws 17, 45 and 123 degrees in V1 at most 0.5 percent of the covered pixels differ from the reference -- worst ${(100 * Math.max(...fr.map((d) => d.fraction))).toFixed(3)} percent`);
+    ok("E2 is printed above and its numbers are finite (a verdict is not asserted)", fr.every((d) => Number.isFinite(d.fraction) && d.covered > 3000));
+    // E3: one draw call, 2 * stacks * slices triangles (read off the cost jobs, which are the 100 and 1000 stack scenes)
+    for (const j of jobs.filter((x) => x.kind === "cost")) {
+        const r = by(j.id), want = 2 * j.stacks * ST.slices.length;
+        ok(`E3: ${j.stacks} stacks: renderer.info reads ONE draw call and exactly 2 * ${j.stacks} * ${ST.slices.length} = ${want} triangles`, r.calls === 1 && r.triangles === want, `${r.calls} call(s), ${r.triangles} triangles`);
+    }
+    // E4: instance order does not matter
+    const o = ["in order", "permuted", "reversed"].map((nm) => decode(by(`E4 six stacks ${nm}`))), refSix = cpuRaster(ST, VIEWS.V1, six, sixFrame);
+    const d1 = rasterDiff(o[0], o[1]), d2 = rasterDiff(o[0], o[2]), d0 = rasterDiff(o[0], refSix);
+    ok("E4: six stacks drawn in order, permuted and reversed come back as the SAME bytes (the depth test, not the draw order, decides what is in front)", d1.differ === 0 && d2.differ === 0 && d1.covered > 8000, `${d1.covered} covered; permuted ${d1.differ} differ, reversed ${d2.differ} differ${d1.first ? `; first at (${d1.first.x},${d1.first.y})` : ""}`);
+    say(`and against the reference: the six stacks at quarter-turn yaws differ from cpuRaster in ${d0.differ} of ${d0.covered} covered pixels (${(100 * d0.fraction).toFixed(3)} percent)`);
+    let twice = 0; { const alone = six.map((o) => cpuRaster(ST, VIEWS.V1, [o], sixFrame)); for (let i = 0; i < sixFrame.width * sixFrame.height; i++) { let c = 0; for (const a of alone) if (a.data[i * 4 + 3]) c++; if (c >= 2) twice++; } }
+    ok("E4 is not vacuous: the six stacks' pictures overlap on screen (pixels covered by two or more stacks, counted from the reference), so a draw-order result would show", twice > 300, `${twice} pixels`);
+    ok("and the GPU matches the reference on those overlapping quarter-turn stacks byte for byte", d0.differ === 0, `${d0.differ} differ`);
+    // the cost, as a reading
+    const c100 = by("T 100 stacks"), c1000 = by("T 1000 stacks"), m100 = median(c100.ms), m1000 = median(c1000.ms), cost1000 = stackCost(ST, VIEWS.V5, 1000, W, H);
+    say(`COST (${hardware ? "HARDWARE" : "SOFTWARE: a CPU rasterising, not a GPU"}), V5 at ${W} x ${H}, ${c1000.ms.length} timed frames after warm-up, a 1x1 read-back per frame so the GPU's work is included: 100 stacks median ${m100.toFixed(2)} ms (min ${Math.min(...c100.ms).toFixed(2)}); 1000 stacks median ${m1000.toFixed(2)} ms (min ${Math.min(...c1000.ms).toFixed(2)}); ${cost1000.quads} quads, ${(cost1000.quadPixels / 1e6).toFixed(1)} Mpx, overdraw ${cost1000.overdraw.toFixed(1)}x`);
+    const t1 = hardware ? m1000 <= 16.7 : null, t2 = hardware ? m1000 >= 5 * m100 : null;
+    say(`T1 ${verdict(t1)}: the median frame at 1000 stacks is at most 16.7 ms -- ${m1000.toFixed(2)} ms${hardware ? "" : " (a software renderer: not scored)"}`);
+    say(`T2 ${verdict(t2)}: the 1000-stack median is at least 5 x the 100-stack median -- ${(m1000 / m100).toFixed(2)} x${hardware ? "" : " (a software renderer: not scored)"}`);
+    ok("the cost medians are finite positive numbers (a verdict is not asserted)", m100 > 0 && m1000 > 0 && Number.isFinite(m100) && Number.isFinite(m1000));
+    SCORED.push({ renderer: run.renderer, hardware, e1: e1Worst, e1Covered, e2, e2worst: Math.max(...fr.map((d) => d.fraction)), m100, m1000, t1, t2, d1: d1.differ, d2: d2.differ, quads: cost1000.quads, overdraw: cost1000.overdraw });
+});
+
+// ============================================================================================================================================
+sec("9. THE GATE'S OWN CLOCK (row T3)");
+{
+    const secs = (performance.now() - T_START) / 1000, rig = process.platform === "win32";
+    const t3 = rig ? secs <= 120 : null;
+    say(`T3 ${verdict(t3)}: the gate takes 120 s or less on the rig -- ${secs.toFixed(1)} s${rig ? "" : " (not the rig: not scored)"}`);
+    ok("the gate's clock is a number (a verdict is not asserted)", Number.isFinite(secs) && secs > 0);
+}
+{
+    CLOCKS.push([curSec, +((performance.now() - tLast) / 1000).toFixed(1)]);
+    REPORT.table("this gate's clock, by section (seconds)", ["section", "seconds"], [...CLOCKS, ["the whole gate", +((performance.now() - T_START) / 1000).toFixed(1)]], "taken on the box the report was taken on");
+    if (SCORED.length) REPORT.table("what each adapter read", ["adapter", "hardware", "E1 pixels differing (8 jobs)", "E2 worst fraction", "E4 permuted/reversed differing", "100 stacks median ms", "1000 stacks median ms"],
+        SCORED.map((s) => [s.renderer, s.hardware ? "yes" : "no", s.e1, +s.e2worst.toFixed(6), `${s.d1}/${s.d2}`, +s.m100.toFixed(2), +s.m1000.toFixed(2)]), "software adapters' times are a CPU rasterising and are not GPU readings");
+    else REPORT.skip("the render rows", "no browser on the box this report was taken on");
+    if (!SCORED.some((s) => s.hardware)) REPORT.skip("the hardware read (T1, T2)", "no hardware adapter on the box this report was taken on");
+    REPORT.write();
+}
+finished = true;
+console.log(`\n${n - fails}/${n} checks pass`);
+if (fails) { console.log(`${fails} FAILED`); exitCleanly(1); } else exitCleanly(0);
