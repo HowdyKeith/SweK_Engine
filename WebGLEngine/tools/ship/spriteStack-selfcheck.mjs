@@ -63,6 +63,26 @@
 //   T11  the depth uniform is a fixed range                                                   -> pure  1 red, run 10 red
 //   T12  the texture premultiplies alpha                                                      -> pure  1 red, run  0 red
 //   M22 first ran SKIPPED (its pattern ended '};' and the text ends '});'), and was re-run with the pattern fixed. 0-red results: M18 and T7, both equivalent mutants (above).
+//
+// ROUND F (2026-12-19): THE DEPTH RANGE FOR A FRAME. docs/sprite-stacking.md section 9 row S2 (Arm V's window byte-identical at N = 1000 to
+// 30000) went RED on SwiftShader: depthRange covered every object, so the 24-bit depth step grew with the world and 17 to 62 of the window's
+// 896,012 covered pixels flipped. The fix is outsideFrame() and depthRange(..., frame) (stacks wholly outside the frame no longer set the
+// range), and stackMaterial passes its frame. The rows after "depthRange for a lean-0 view" and the stackMaterial wiring row are Round F's.
+// Eight sabotages (each run against THIS gate, spriteStackScaleRun-selfcheck.mjs and spriteStackRun-selfcheck.mjs; reds are pure / scale run;
+// the Round C Run gate stayed 0 red under every one; every file restored md5-identical, checked after the sweep):
+//   D0   control (no change)                                                                  -> pure 0 red, scale 0 red
+//   D1   depthRange ignores the frame (seen = objects)                                         -> pure 2 red, scale 1 red (S2)
+//   D2   outsideFrame's right-edge bound is moved out by 1000 texels                           -> pure 2 red, scale 3 red
+//   D3   outsideFrame ignores the frame's origin (ox = oy = 0)                                 -> pure 2 red, scale 0 red
+//   D4   the empty-visible fallback is removed (use = seen)                                    -> pure 1 red, scale 0 red
+//   D5   stackMaterial does not pass its frame to depthRange                                   -> pure 1 red, scale 1 red (S2)
+//   D6   outsideFrame's four ORs made ANDs                                                     -> pure 6 red, scale 3 red
+//   D7   outsideFrame's lower edge reads stack.top, not stack.top + 1                          -> pure 1 red, scale 0 red
+//   D8   outsideFrame's lower edge forgets the frame's oy                                      -> pure 1 red, scale 0 red
+//   D7 and D8 FIRST RAN 0 RED against this gate: the fixtures put the stacks far enough from the edge that a one-layer or a missing-oy error
+//   did not reach the test. Two exact-edge rows were added (the bottom edge using the raised top, and oy honoured with oy: 100) and the whole
+//   sweep was re-run; the table above is that re-run. D3 and D4 are 0 red on the scale gate by construction (its window frame has ox = oy = 0
+//   and always has visible stacks); the pure gate carries those two.
 //   NOT sabotaged: the G2-G5 and T1-T3 verdict lines (readings, which cannot go red by design), and the page's WEBGL_debug_renderer_info read (R8 covers the test of its answer).
 //
 // Run: node tools/ship/spriteStack-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
@@ -73,7 +93,7 @@ import { fileURLToPath } from "node:url";
 import * as THREE from "../../vendor/three/three.module.js";
 import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import {
-    VIEWS, leanOf, quarterTurn, gridOf, stackFromVoxels, texelAlpha, discRadius, frameFor, depthRange,
+    VIEWS, leanOf, quarterTurn, gridOf, stackFromVoxels, texelAlpha, discRadius, frameFor, depthRange, outsideFrame,
     cpuRaster, voxelRaster, gapReport, rasterDiff, layoutGrid, stackCost, sixOverlapping, STACK_VERT, STACK_FRAG,
 } from "../../render/spriteStack.mjs";
 import { stackTexture, stackGeometry, stackMaterial, stackMesh } from "../../render/spriteStackThree.js";
@@ -290,6 +310,28 @@ console.log("\n6. THE FRAME AND THE DEPTH RANGE A GPU RENDER IS FED");
     for (const o of objs) for (const sl of ST.slices) for (const dz of [-discRadius(ST), discRadius(ST)]) { const c = VIEWS.V1.tilt * sl.y + VIEWS.V1.lift * (o.z + dz); if (!(c > dr.min && c < dr.max)) inside = false; }
     ok("depthRange: every slice corner's closeness is strictly inside (min, max), with the one-unit margin", inside && dr.max - dr.min > 0, `${dr.min.toFixed(1)} .. ${dr.max.toFixed(1)}`);
     ok("depthRange for a lean-0 view is set by height alone (tilt * y), not by z", (() => { const a = depthRange(ST, VIEWS.TOP, [{ x: 0, z: 0, yaw: 0 }]), b = depthRange(ST, VIEWS.TOP, [{ x: 0, z: 500, yaw: 0 }]); return a.min === b.min && a.max === b.max; })());
+    // ROUND F (2026-12-19): the depth range counts only the stacks that can reach the frame (a world bigger than the window must not spread the depth buffer over what is never drawn).
+    {
+        const FR = { width: 1280, height: 720, ox: 0, oy: 0 }, V5 = VIEWS.V5, R = discRadius(ST), inObj = { x: 100, z: 100, yaw: 0 }, edgeX = FR.width / V5.k + R;
+        ok("outsideFrame: a stack whose disc just clears the right edge is outside and one a texel short of it is not; one wholly above the frame, left of it or below it is outside; the middle is not",
+            outsideFrame({ x: edgeX + 0.01, z: 100 }, ST, V5, FR) && !outsideFrame({ x: edgeX - 1, z: 100 }, ST, V5, FR) && outsideFrame({ x: 100, z: -R - 100 }, ST, V5, FR) && outsideFrame({ x: -R - 1, z: 100 }, ST, V5, FR)
+            && outsideFrame({ x: 100, z: 1000 }, ST, V5, FR) && !outsideFrame(inObj, ST, V5, FR));
+        ok("outsideFrame honours the frame's origin: the same stack that is outside a frame at (0, 0) is inside one whose origin is 200 pixels to the left",
+            outsideFrame({ x: edgeX + 50, z: 100 }, ST, V5, FR) && !outsideFrame({ x: edgeX + 50, z: 100 }, ST, V5, { ...FR, ox: -200 }));
+        const zBelow = (FR.height / V5.k + V5.lift * (ST.top + 1)) / V5.tilt + R, zAbove = (V5.lift * ST.bottom - 25) / V5.tilt - R;     // syMin == the frame's height exactly; syMax == -50 pixels
+        ok("outsideFrame at the BOTTOM edge is exact, and it reads the stack's raised top (top + 1 layers): a stack whose raised top just reaches the bottom edge is outside, half a texel higher is not",
+            outsideFrame({ x: 100, z: zBelow + 0.01 }, ST, V5, FR) && !outsideFrame({ x: 100, z: zBelow - 0.5 }, ST, V5, FR), `edge at z = ${zBelow.toFixed(2)}`);
+        ok("outsideFrame honours the frame's vertical origin too: a stack 50 pixels above a frame at (0, 0) is outside it and inside a frame whose origin is 100 pixels down",
+            outsideFrame({ x: 100, z: zAbove }, ST, V5, FR) && !outsideFrame({ x: 100, z: zAbove }, ST, V5, { ...FR, oy: 100 }), `z = ${zAbove.toFixed(2)}`);
+        const far = { x: 5000, z: 5000, yaw: 0 }, edge = { x: edgeX - 3, z: 100, yaw: 0 };
+        const all = depthRange(ST, V5, [inObj, far]), seen = depthRange(ST, V5, [inObj, far], FR), alone = depthRange(ST, V5, [inObj]);
+        ok("depthRange with a frame ignores a stack wholly outside it (equal, to the bit, to the range of the visible stack alone), and without a frame it still covers every stack (the Round C behaviour)",
+            seen.min === alone.min && seen.max === alone.max && all.max > seen.max + 4000 && all.min === alone.min, `with the frame ${seen.min.toFixed(1)} .. ${seen.max.toFixed(1)}; without ${all.min.toFixed(1)} .. ${all.max.toFixed(1)}`);
+        const e1 = depthRange(ST, V5, [inObj, edge], FR), e2 = depthRange(ST, V5, [inObj, edge]);
+        ok("a stack that only PARTLY reaches the frame still counts (its disc crosses the edge by 3 texels)", e1.min === e2.min && e1.max === e2.max);
+        const none = depthRange(ST, V5, [far, { x: 6000, z: 6000, yaw: 0 }], FR), noneAll = depthRange(ST, V5, [far, { x: 6000, z: 6000, yaw: 0 }]);
+        ok("if no stack can reach the frame the range covers them all, as before (never an empty range)", none.min === noneAll.min && none.max === noneAll.max && Number.isFinite(none.min) && none.max > none.min);
+    }
 }
 
 console.log("\n7. MORE THAN ONE STACK: THE NEAREST WINS, AND THE ORDER OF THE LIST IS NOT A PARAMETER (the reference for E4)");
@@ -337,6 +379,11 @@ console.log("\n8. THE THREE.JS SIDE THAT NEEDS NO GL: THE GEOMETRY, THE MATERIAL
     ok("stackTexture: nearest sampling both ways, no mipmaps, no colour-space conversion, no flip, no premultiply, the atlas bytes as built", tex.magFilter === THREE.NearestFilter && tex.minFilter === THREE.NearestFilter && tex.generateMipmaps === false && tex.colorSpace === THREE.NoColorSpace && tex.flipY === false && tex.premultiplyAlpha === false && tex.image.data === ST.atlas.data && tex.image.width === ST.atlas.width);
     const fr = frameFor(ST, VIEWS.V1, objs), mat = stackMaterial(THREE, ST, VIEWS.V1, fr, objs, tex), dr = depthRange(ST, VIEWS.V1, objs), u = mat.uniforms;
     ok("stackMaterial: the uniforms are the frozen view, the frame, the depth range, the atlas layout and the tiles", u.uFoot.value.x === 24 && u.uFoot.value.y === 18 && u.uView.value.x === 3 && u.uView.value.y === 1 && u.uView.value.z === 1 && u.uOrigin.value.x === fr.ox && u.uOrigin.value.y === fr.oy && u.uFrame.value.x === fr.width && u.uFrame.value.y === fr.height && u.uDepth.value.x === dr.min && u.uDepth.value.y === dr.max && u.uAtlas.value.x === ST.atlas.cols && u.uAtlas.value.y === ST.atlas.width && u.uAtlas.value.z === ST.atlas.height && u.uTiles.value === tex);
+    {   // ROUND F: stackMaterial hands the frame to depthRange, so a stack that cannot reach the frame does not widen the depth uniform
+        const FR2 = { width: 1280, height: 720, ox: 0, oy: 0 }, ins = { x: 100, z: 100, yaw: 0 }, outs = { x: 5000, z: 5000, yaw: 0 };
+        const u2 = stackMaterial(THREE, ST, VIEWS.V5, FR2, [ins, outs], tex).uniforms.uDepth.value, want = depthRange(ST, VIEWS.V5, [ins]);
+        ok("stackMaterial: with one stack in the frame and one 5000 texels away outside it, the depth uniform is the in-frame stack's range alone (not stretched to the far one)", u2.x === want.min && u2.y === want.max, `${u2.x.toFixed(1)} .. ${u2.y.toFixed(1)}`);
+    }
     ok("stackMaterial: depth-tested and depth-writing, NOT blended (the stack is alpha-tested), double-sided, with the shared shader text", mat.depthTest === true && mat.depthWrite === true && mat.transparent === false && mat.side === THREE.DoubleSide && mat.vertexShader === STACK_VERT && mat.fragmentShader === STACK_FRAG);
     const m = stackMesh(THREE, ST, objs, VIEWS.V1, fr);
     ok("stackMesh: one mesh, frustum culling off (the shader is the camera, so the CPU's bounding box means nothing), and dispose() releases without throwing", m.mesh.isMesh && m.mesh.frustumCulled === false && m.mesh.geometry === m.geometry && m.mesh.material === m.material && (() => { try { m.dispose(); return true; } catch { return false; } })());

@@ -123,11 +123,28 @@ export function frameFor(stack, view, objects = [{ x: 0, z: 0, yaw: 0 }]) {
     return { width: Math.ceil(maxSx) + ox, height: Math.ceil(maxSy) + oy, ox, oy };
 }
 
-/** The closeness range the depth buffer is fed from, with a margin so no slice sits on the clip boundary. */
-export function depthRange(stack, view, objects = [{ x: 0, z: 0, yaw: 0 }]) {
-    const R = discRadius(stack);
+/**
+ * True if the stack's whole picture (its turning disc, raised by its height) lies outside the frame: no pixel of it can be drawn. The frame is { width, height, ox, oy }
+ * as frameFor gives it. (Round F: the world can be bigger than the window, and the depth range must not stretch to cover what is never drawn.)
+ */
+export function outsideFrame(o, stack, view, frame) {
+    const { k, tilt, lift } = view, R = discRadius(stack), ox = frame.ox || 0, oy = frame.oy || 0;
+    const sxMin = k * (o.x - R) + ox, sxMax = k * (o.x + R) + ox;
+    const syMin = k * (tilt * (o.z - R) - lift * (stack.top + 1)) + oy, syMax = k * (tilt * (o.z + R) - lift * stack.bottom) + oy;
+    return sxMax <= 0 || sxMin >= frame.width || syMax <= 0 || syMin >= frame.height;
+}
+
+/**
+ * The closeness range the depth buffer is fed from, with a margin so no slice sits on the clip boundary.
+ * *** ROUND F: WITH A FRAME, ONLY THE STACKS THAT CAN REACH IT COUNT. *** The range used to cover every object, so a world 5000 texels deep spread a 24-bit depth buffer over 5119 units
+ * (0.0003 of a texel a step) and 62 of 896,012 pixels of an unchanged window came out different from the 1000-stack frame's (the scale gate's S2, SwiftShader, 24 depth bits; forcing the
+ * 1000-stack range on the 30000-stack draw made the frames byte-identical). A stack wholly outside the frame draws nothing, so it no longer widens the range; if none can reach the
+ * frame the range covers them all, as before. Called without a frame it is unchanged.
+ */
+export function depthRange(stack, view, objects = [{ x: 0, z: 0, yaw: 0 }], frame = null) {
+    const R = discRadius(stack), seen = frame ? objects.filter((o) => !outsideFrame(o, stack, view, frame)) : objects, use = seen.length ? seen : objects;
     let minZ = Infinity, maxZ = -Infinity;
-    for (const o of objects) { minZ = Math.min(minZ, o.z - R); maxZ = Math.max(maxZ, o.z + R); }
+    for (const o of use) { minZ = Math.min(minZ, o.z - R); maxZ = Math.max(maxZ, o.z + R); }
     const a = view.tilt * stack.bottom + view.lift * minZ, b = view.tilt * stack.top + view.lift * maxZ;
     return { min: Math.min(a, b) - 1, max: Math.max(a, b) + 1 };
 }

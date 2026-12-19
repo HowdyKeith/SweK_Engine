@@ -41,7 +41,7 @@ export function stackGeometry(THREE, stack, objects) {
 
 /** The material: uniforms from the stack, the view and the frame; depth-tested, alpha-tested in the shader, double-sided. */
 export function stackMaterial(THREE, stack, view, frame, objects, texture) {
-    const dr = depthRange(stack, view, objects);
+    const dr = depthRange(stack, view, objects, frame);        // Round F: stacks wholly outside the frame do not widen the depth range
     return new THREE.ShaderMaterial({
         vertexShader: STACK_VERT, fragmentShader: STACK_FRAG,
         uniforms: {
