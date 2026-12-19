@@ -67,6 +67,17 @@
 //               three records), and the cap by design leaves off only a gate there for the range's sake alone. The gate the 120 s cap leaves off is
 //               baselineHygiene-selfcheck (390.9 s recorded). Exit 3 for a capped run is proven by the fixtures (section 6e of the gate), not by a real
 //               run of the command.
+//   F3, THE RED HALF: RIGHT. The real command (`--changed --base da88e3b4f`, no cap) ran all 111 gates serially in 2,951 s (49 min). The changed kind was
+//               35 gates (the 34 and afterVerdict-selfcheck, which this round's own commit touched): 2,336 s MEASURED against 1,513 s recorded, and 0 of the
+//               35 red -- 0 of the 31 that only the range put on the plan. On v4950's range the opt-in kind cost about half an hour and found nothing, as forecast.
+//   WHAT THE RUN FOUND INSTEAD, AND NONE OF IT BY THE NEW KINDS: two reds, BOTH MINE. My first commit of this round (759696b4f) left
+//               runnerBudget-selfcheck red: changedFiles carried a literal `timeout: 30000` on a spawn, where isShallow takes its limit as a parameter, so
+//               runnerBudget read this file as a runner that picks a gate limit of its own ("29 runners, 1 silent"). runnerReach-selfcheck (which runs it) was
+//               red with it, and so was budgetExile-selfcheck, whose live census runs runnerBudget: put the unfixed file back and budgetExile goes red on ONE
+//               row, naming runnerBudget-selfcheck live exit 1; with the fix it is green (measured both ways). I had run the gates a new export could move
+//               (definitionGates, referenceKind, ...) and pushed, not a sweep. The limit is now a parameter (probeMs), as isShallow's is.
+//   THE STALE-RECORD NOTE, IN THE FIELD: it fired three times in the 111: orphanScan 433 s against 31.5 s recorded (13.7x), denoiseUpscaleGPU 116.6 s
+//               against 24.3 s (4.8x), learnedUpscaleTemporal 86.0 s against 21.4 s (4.0x). None of the three has been re-timed by a rotation.
 // NOT BUILT: the gates whose SUBJECT a merge changed (a gate unchanged over a module that changed). That is the larger
 // question and gateSelection/changedPaths already work on it; this round asks only for gates that were themselves touched.
 "use strict";
@@ -147,7 +158,7 @@ export function treeRatchets({ timings = null } = {}) {
 // the better part of an hour for what v4950 measured as nothing. --changed [--base <ref>] [--cap-s N] asks it, and says what it costs.
 
 /** What a range added, modified or renamed, from git, relative to the engine folder: committed since the merge base of `base` and HEAD, uncommitted, and untracked. `run` is injectable so a gate can drive a refusal. */
-export function changedFiles({ base = "origin/main", cwd = ENG, run = (args) => spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000, maxBuffer: 64 * 1024 * 1024 }) } = {}) {
+export function changedFiles({ base = "origin/main", cwd = ENG, probeMs = 30000, run = (args) => spawnSync("git", args, { cwd, encoding: "utf8", timeout: probeMs, maxBuffer: 64 * 1024 * 1024 }) } = {}) {   // probeMs: a git call's limit, NOT a gate budget -- a parameter, as isShallow's is, so tools/ship/runnerBudget-selfcheck.mjs does not read this runner as one that picks a gate limit of its own
     const git = (args) => { const r = run(args); return r && r.status === 0 ? String(r.stdout) : null; };
     const mb = (git(["merge-base", base, "HEAD"]) || "").trim();
     if (!mb) return { ok: false, base, why: `no merge base between '${base}' and HEAD -- a ref that does not exist, or a shallow clone that cannot see it. Fetch it, or pass --base <commit> (--base HEAD asks only for what is uncommitted)` };

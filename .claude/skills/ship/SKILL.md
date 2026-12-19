@@ -183,7 +183,7 @@ the command again; do not treat either as a defect in the round, and do not trea
 those count. And `node tools/ship/afterVerdict.mjs --changed [--base <ref>] [--cap-s N]` ADDS the gates the range itself
 touched that the verdict's sweep skipped for being over the line (default base origin/main; use the commit main was at
 BEFORE the merge, as origin/main is the commit you are on after a fast-forward). It is opt in because it can cost most of
-an hour: v4950's range was 34 gates and 25 minutes recorded. It prints that cost first. `--cap-s N` leaves
+an hour: v4950's range was 35 gates, 1,513 s recorded and 2,336 s measured (the recorded costs of tree-walking gates run low: orphanScan is recorded at 31.5 s and took 433 s), and all of them read green. It prints the recorded cost first, and says so when a gate runs more than 3x its record. `--cap-s N` leaves
 off the gates recorded over N seconds and lists each NOT RUN with its cost -- exit 3, never a pass. A base it cannot
 resolve is refused (exit 2); on a shallow clone `--base HEAD` is the answer that always works.
 
