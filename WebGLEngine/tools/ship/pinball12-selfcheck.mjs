@@ -6,7 +6,27 @@
 // a training of a few iterations, the tests and the ties-dropped reading on records it plants itself, the checks that refuse a tampered record, and the
 // command. It trains nothing at the round's recipe and reads no record of the round's above the verdict's marker.
 //
-// SABOTAGES: none logged yet. (Each is logged here after it has been run, not before.)
+// SABOTAGES (2026-12-19; each broke one thing in tools/ship/pinball12.mjs, takePinball12.mjs or the registration, ran this gate, was restored and md5-checked; the first
+// run of 40 is in the scratchpad's sab.log, the re-run of four after the rows below was added in sab2.log). Every one went red BY NAME except where said:
+//   S01 first validation ball 880002 (2 red: the numbers row, the disjoint-from-rounds row); S02 step limit without the lane grace (6 red: recipe, R0, limit, rolled balls, ...);
+//   S03 recipe iterations 50 (3 red: recipe); S04 audit tables from 401 (2 red); S05 home balls from 1011301 (3 red: overlaps round 11); S06 environment ignores its limit (3 red);
+//   S07 reward one a tick (2 red: return is seconds); S08 environment plunger 0.7 (3 red: rolled balls differ from brainBallAt);
+//   S09 environment's first observation 20 -> 21: FIRST RUN 0 RED (a different first observation did not change the policy's first action over R0's three iterations or the rolled balls,
+//       so no row saw it); the row comparing the first observation to round 8's environment and to the lane's resting one was added and the re-run was 1 red;
+//   S10 trainer's environment at limit 60: FIRST RUN 1 RED, by the source-regex row only (the half-second training's validation is a separate ball player); the history's average
+//       returns (0.5 an iteration at the half-second limit, above 1 at 600) were added to the behavioural row and the re-run was 2 red;
+//   S11 validation ignores the limit (2 red); S12 validation tables mod 9 (1 red); S13 audit seed not checked (1 red); S14 audit weights hash not checked (1 red; the row for the
+//       hash alone was added after seeing that all planted brains share one hash, so the seed row and the hash row each need their own refusal);
+//   S15 brain's limit not checked (1 red); S16 a ball above 600 seconds allowed (1 red); S17 ball strength not checked (1 red); S18 ball end not checked (1 red);
+//   S19 words read from the ties-dropped test (1 red: the tie rule); S20 longer side at alpha 0.05 (1 red: the alpha edge); S21 shorter side at 0.05 (1 red: the other edge);
+//   S22 Q2 against MANY (2 red); S23 Q1 against NONE (5 red); S25 alive counted with greater-than (1 red); S26 still counts the time end (1 red);
+//   S24 home balls sliced from 1100: 1 red, by a THROW (the lengths no longer match), not by the home-balls row; S41 sliced from 1250 (no throw): I predicted 0 red under the
+//       rows as they were and did NOT run it then; it ran once the home count rows were added (n = 100 on both home tests) and was 1 red, by the home-balls row;
+//   S27 baseline swaps LONG and MANY (1 red); S28 baseline ignores its limit (1 red); S29 baseline's validation table off by one (1 red); S30 audit plays every ball on table 0 (1 red);
+//   S31 baseline's limit not checked (1 red); S32 R0 may be false (1 red); S33 the repeat need not be brain 1 (1 red); S34 home balls on table 501 (1 red: the 1,300 balls);
+//   S35 the command trains without a baseline (1 red); S36 brain seed 9 accepted (1 red); S37 the repeat dropped from the run (1 red); S38 a registered probability changed (1 red);
+//   S39 a word typed wrong (2 red); S40 R0's new environment at limit 600 (I expected 0 red, a random brain's first iterations ending early; it was 1 red: R0's hash moved,
+//       so R0 does see the limit).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,6 +41,7 @@ import * as P9 from "./pinball9.mjs";
 import * as P10 from "./pinball10.mjs";
 import * as P11 from "./pinball11.mjs";
 import * as V from "../../brain/pinball/pinballVariant.mjs";
+import { LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
 import { FlightPolicy } from "../../brain/rl/dockPolicy.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
@@ -75,6 +96,8 @@ section(() => {
     const e6 = C.makeEnvAt(600)(), e60 = C.makeEnvAt(60)();
     e6.reset(901); e6.step([0, 0, 0]); e60.reset(901); e60.step([0, 0, 0]);
     ok("!! the environment's limit is its argument: the sim of a 600-second environment has a play limit 600 and 36,600 steps, a 60-second one 60 and 4,200 (the variant's own clock is the play clock; its timeLimit field is Infinity)", e6.sim.playLimit === 600 && e6.maxSteps === 36600 && e60.sim.playLimit === 60 && e60.maxSteps === 4200 && e6.limit === 600 && e60.limit === 60);
+    const rest = [(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0];
+    ok("!! the first observation is the lane's resting one, round 8's environment's to the bit, whatever the limit and the seed", [600, 60].every((lim) => [1, 901, 1020001].every((s) => J(C.makeEnvAt(lim)().reset(s)) === J(P8.makeEnv().reset(s)) && J(C.makeEnvAt(lim)().reset(s)) === J(rest))));
     const ctx = C.ctxFrom((f) => { try { return fs.readFileSync(path.join(ENG, f)); } catch { return null; } });
     ok("round 10's champion (LONG) is there to roll: the prior records are the committed files", ctx.bad.length === 0 && ctx.long.weights.length > 0, J(ctx.bad));
     const wts = ctx.long.weights, p = new FlightPolicy({ hidden: [16, 16], obsDim: 6, actDim: 3 }); p.setParams(Float32Array.from(wts));
@@ -108,7 +131,7 @@ section(() => {
         a.weightsHash === b.weightsHash && a.validReturn === b.validReturn && c.weightsHash !== a.weightsHash && a.limit === 600 && J(a.valid.map((v) => [v.s, v.k])) === J(C.VALID.map((s, i) => [s, C.validTable(i)])) &&
         Math.abs(a.validReturn - a.valid.reduce((x, v) => x + v.seconds, 0) / 100) < 1e-9 && a.simHash === C.simHash() && a.weights.length === new FlightPolicy({ hidden: [16, 16], obsDim: 6, actDim: 3 }).getParams().length && a.history.length === 3);
     const cut = C.trainBrain(1, TINY, 0.5);
-    ok("!! the limit given reaches the trainer's environment AND the validation: a training at a half-second limit has no ball on the validation or in its record longer than that (a limit that did not arrive would give seconds)", cut.limit === 0.5 && cut.validReturn > 0 && cut.validReturn <= 0.51 && cut.valid.every((v) => v.seconds <= 0.51) && a.validReturn > cut.validReturn, `${cut.validReturn.toFixed(3)} against ${a.validReturn.toFixed(3)}`);
+    ok("!! the limit given reaches the trainer's environment AND the validation: a training at a half-second limit has no ball on the validation and none in its own history longer than that: every iteration's average return is 0.5 (a limit that did not arrive would give seconds), while the 600-second training's are above 1", cut.limit === 0.5 && cut.validReturn > 0 && cut.validReturn <= 0.51 && cut.valid.every((v) => v.seconds <= 0.51) && a.validReturn > cut.validReturn && cut.history.length === 3 && cut.history.every((h) => Math.abs(h.avgReturn - 0.5) < 1e-6) && a.history.every((h) => h.avgReturn > 1), `${cut.validReturn.toFixed(3)} against ${a.validReturn.toFixed(3)}`);
     ok("!! the training's environment is the limit's (envFactory makeEnvAt(limit)) and its validation the limit's (validOf(w, limit))", /envFactory: makeEnvAt\(limit\)/.test(C.trainBrain.toString()) && /\.\.\.validOf\(w, limit\)/.test(C.trainBrain.toString()));
     const fromP8 = P8.trainBrain(1, { ...TINY, maxSteps: 4200 });
     ok("!! the lifted limit is what differs: a training at the round's recipe and a training at round 8's are not the same brain when a ball can last past 60 seconds is NOT asserted here (three iterations of a random brain end early); the module's default recipe is the registered one",
@@ -146,7 +169,7 @@ section(() => {
     ok("!! Q1 reads LONGER when L600 is higher on every ball, SHORTER when lower, CANNOT when equal; Q2 the same against LONG", J(word(hi, lo, lo)) === J([W.Q1[0], W.Q2[0]]) && J(word(lo, hi, hi)) === J([W.Q1[1], W.Q2[1]]) && J(word(hi, hi, hi)) === J([W.Q1[2], W.Q2[2]]));
     const mixed = (j) => (j % 2 === 0 ? 80 : 40);
     ok("!! A TIE COUNTS AGAINST THE CLAIM: 600 balls above and 600 equal is CANNOT with the ties-dropped reading beside it saying LONGER", (() => { const R = C.reading(planted(mixed), baseWith(() => 40), CTX, HASH); return R.tests.Q1.word === W.Q1[2] && R.tests.Q1.dropped.word === W.Q1[0] && R.tests.Q1.ties === 600 && R.tests.Q1.dropped.n === 600; })());
-    ok("!! the home balls are described and not weighed, and the baseline's LONG on validation is read for expectation V", (() => { const x = (j) => (j >= 1020001 + 1200 ? 10 : 80); const R = C.reading(planted((j) => (j > 1021200 ? 5 : 80)), baseWith(() => 40, () => 20), CTX, HASH); return R.tests.Q1.word === W.Q1[0] && R.described.homeL600 === 5 && R.validLong === 30 && R.champValid === 50 && x(1) === 80; })());
+    ok("!! the home balls are described and not weighed, and the baseline's LONG on validation is read for expectation V", (() => { const x = (j) => (j >= 1020001 + 1200 ? 10 : 80); const R = C.reading(planted((j) => (j > 1021200 ? 5 : 80)), baseWith(() => 40, () => 20), CTX, HASH); return R.tests.Q1.word === W.Q1[0] && R.described.homeL600 === 5 && R.described.homeVsS.n === 100 && R.described.homeVsL.n === 100 && R.validLong === 30 && R.champValid === 50 && x(1) === 80; })());
     ok("!! Q2 is against LONG and Q1 against SCRIPTED, and MANY is described only: L600 50 s, SCRIPTED 50, LONG 20, MANY 80 reads Q1 CANNOT and Q2 LONGER, and a ball a hundred seconds above MANY is described, not weighed", (() => {
         const mk = (lng, mny, scr) => { const base = baseWith(() => scr, () => lng); base.players.MANY = sets.map((x) => ball(x, mny)); return C.reading(planted(() => 50), base, CTX, HASH); };
         const R = mk(20, 80, 50), R2 = mk(80, 20, 20); return R.tests.Q1.word === W.Q1[2] && R.tests.Q2.word === W.Q2[0] && R.described.vsMany.below === 1200 && R2.tests.Q1.word === W.Q1[0] && R2.tests.Q2.word === W.Q2[1] && R2.described.vsMany.above === 1200;
