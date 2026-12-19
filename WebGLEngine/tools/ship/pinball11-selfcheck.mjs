@@ -6,10 +6,11 @@
 // that lifting the limit changes no ball that ended before 60 (on round 10's own committed balls, so no ball of THIS round is seen), the tests and the
 // ties-dropped reading on records it plants itself, the checks (each broken in turn), and the command. It plays about thirty balls and trains nothing.
 //
-// SABOTAGES (2026-12-19, after the gate was written and committed, before the run; each run against this gate alone, then restored by md5; reds in brackets):
+// SABOTAGES (2026-12-19; a first sweep of 42 on the gate as first written and a second of 44 after the amendment below, the second logged here; each run against this gate alone,
+//   then restored by md5; reds in brackets):
 //   L1 the limit is 60 [5] | L2 the cap is 100 [3] | L3 the audit table of ball j is 402 + j/100 [2] | L4 the audit seeds start one late [9] | L5 the home
 //   balls start one late [3] | L6 the brain's step limit has no lane grace [3] | L7 the brain's sim is built at limit 60 [2] | L8 the brain's launch is
-//   0.6 [3] | L9 NONE is the script [1] | L10 the home group plays on table 413 [1] | L11 core drops the end [4] | L12 ctxFrom does not check the sha [2]
+//   0.6 [3] | L9 NONE is the script [1] | L10 the home group plays on table 413 [1] | L11 core drops the end [5] | L12 ctxFrom does not check the sha [2]
 //   | L13 round 10's champion is brain 1's first record [4] | L14 round 10's sha is one digit off [4] | L15 five sample balls a table [2] | L16 the
 //   round-10 sample takes this round's seeds [2] | L17 a ball that reached 60 may stop there [2] | L18 the fresh ball is not capped [2] | L19 a ball may
 //   run to twice the limit [2] | L20 the launch strength is not checked [2] | L21 alpha 0.05 [1] | L22 Q1 reads LONG against MANY [1] | L23 the capped
@@ -18,9 +19,12 @@
 //   skips its first ball [3] | L31 the ties-dropped reading keeps the ties [2] | L32 the home group's balls are on table 1 [2] | L33 the meta record says
 //   limit 60 [2] | L34 an expectation moved in the registration [1] | L35 ballsRecord plays LONG as MANY [1] | L36 the sample's second ball is at limit 60
 //   [1] | L37 the sample's fresh ball is at limit 600 [1] | L38 a group's balls are not checked against their tables [2] | L39 the fresh ball is looked up
-//   in group 0 [1] | L40 playGroup's default limit is 60 [1] | L41 ballsRecord's default limit is 60 [1] | L42 the command passes limit 60 [1]
-//   All 42 red by name, none skipped, every file md5-identical after. (One row of section 4 gained a mention of NO_CORRECTION AFTER the sweep, for definitionGates's census; the gate was re-run whole, all pass.) NOT sabotaged: ctxFrom's weights-hash check on round 10's champion (the committed record is consistent, so the check
-//   cannot differ on it; the gate computes the same hash itself) and the verdict section, which does not exist yet.
+//   in group 0 [1] | L40 playGroup's default limit is 60 [1] | L41 ballsRecord's default limit is 60 [1] | L42 the command passes limit 60 [1] | L43
+//   'still' is not an allowed end [1] | L44 the sample rule reads drained, not 'did not reach the limit' [0]
+//   43 red by name, none skipped, every file md5-identical after. L44 is 0 red and is an EQUIVALENT mutant on the committed data, not a hole: round 10's balls end only 'drain' or 'time', so
+//   'drained' and 'did not reach the limit' pick the same balls; the rule is written the second way for any ball that ends 'still'. The first sweep (42 runs, all red) was on the gate before the
+//   amendment found at the first read of the results (the end 'still', which my check refused; brain/PINBALL11_WIP.md section 6b). ctxFrom's weights-hash check on round 10's champion is NOT
+//   sabotaged (the committed record is consistent, so the check cannot differ on it). One row of section 4 gained a mention of NO_CORRECTION after the first sweep, for definitionGates's census.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
