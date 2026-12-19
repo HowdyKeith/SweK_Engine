@@ -17409,6 +17409,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 7 gates Rounds B, C and D added after the v4950 closing, found by recordDrift and gateSweep-selfcheck when afterVerdict --changed ran for the first time since they were added (3 reds, one cause), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all exit 0, none over its cap: 561, 4965, 8918, 2385, 10822, 1412 and 59838 ms in the order spriteStack, spriteStackRun, flyChainDelta, flyBridgeSpread, pinball11, flyBridgeSpreadRun, flyChainDeltaRun). Each had also been sabotage-swept in its own header when it was built (spriteStack 44 module and three.js sabotages and spriteStackRun R1 to R8 (R5 and R7 never written), H1 to H5 and L1 to L10; flyChainDelta 42 and its Run gate 4; flyBridgeSpread 41 and its Run gate 4; pinball11 42, then 44 (L44 an equivalent mutant) and 12 verdict sabotages). NOT claimed: the Run gates' REGISTERED experiments ran in the sweep: on this Linux box flyBridgeSpreadRun skips its registered run (win32 only, 1.4 s) and flyChainDeltaRun and spriteStackRun run on SwiftShader; their rig reads are in brain/FLY_ENGINE_VIEW_WIP.md 52.2 and docs/sprite-stacking.md section 8.",
     }),
+    since661: Object.freeze({
+        at: "Round F, 2026-12-19", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/spriteStackPersp-selfcheck.mjs",
+            "tools/ship/spriteStackScaleRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round F added (the perspective stack's pure gate and the scale Run gate), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 2063 and 2056 ms in the order spriteStackPersp, spriteStackScaleRun; the scale gate's 2056 ms is its SwiftShader half only, the hardware half runs on the rig). Each had been sabotage-swept in its own header when it was built (spriteStackPersp Q1 to Q18, Q13 an equivalent mutant; the scale gate SB1 to SB11 and a rehearsed hardware path RH1 to RH4, with D1 to D8 for the depth range in spriteStack-selfcheck). NOT claimed: that the scale gate's rig run has happened (S3 to S9 are readings the rig owes), or that these two are the only gates Round F touched (spriteStack-selfcheck gained rows and was re-timed 561 -> 565 ms; the Round C Run gate was not edited and was re-run 27/27).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
