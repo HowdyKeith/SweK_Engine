@@ -98,9 +98,7 @@
   "tools/ship/gpuUniverse-selfcheck.mjs",
   "tools/ship/labDevices-selfcheck.mjs",
   "tools/ship/loopSearch-selfcheck.mjs",
-  "tools/ship/moduleRefs-selfcheck.mjs",
   "tools/ship/orphanDisposition-selfcheck.mjs",
-  "tools/ship/orphanScan-selfcheck.mjs",
   "tools/ship/orphanTriage-selfcheck.mjs",
   "tools/ship/orreryView-selfcheck.mjs",
   "tools/ship/paintTransfer-selfcheck.mjs",
@@ -1609,7 +1607,7 @@
   "tools/ship/modelBench-selfcheck.mjs": 3286,
   "tools/ship/modelCatalogue-selfcheck.mjs": 61,
   "tools/ship/moduleHistory-selfcheck.mjs": 5312,
-  "tools/ship/moduleRefs-selfcheck.mjs": 77472,
+  "tools/ship/moduleRefs-selfcheck.mjs": 1563,
   "tools/ship/mpmDevice-selfcheck.mjs": 2650,
   "tools/ship/mpmGpuPage-selfcheck.mjs": 4635,
   "tools/ship/mpmPage-selfcheck.mjs": 134,
@@ -1665,7 +1663,7 @@
   "tools/ship/orbitCamera-selfcheck.mjs": 98,
   "tools/ship/orphanDisposition-selfcheck.mjs": 84739,
   "tools/ship/orphanResidue-selfcheck.mjs": 109,
-  "tools/ship/orphanScan-selfcheck.mjs": 31530,
+  "tools/ship/orphanScan-selfcheck.mjs": 410383,
   "tools/ship/orphanTriage-selfcheck.mjs": 90102,
   "tools/ship/orrery-selfcheck.mjs": 16786,
   "tools/ship/orreryAuthor-selfcheck.mjs": 5249,
@@ -7731,7 +7729,7 @@
   "tools/ship/modelBench-selfcheck.mjs": "2026-12-18T14:11:14.315Z",
   "tools/ship/modelCatalogue-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/moduleHistory-selfcheck.mjs": "2026-12-11T18:51:05.814Z",
-  "tools/ship/moduleRefs-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
+  "tools/ship/moduleRefs-selfcheck.mjs": "2026-12-19T11:01:55.220Z",
   "tools/ship/mpmDevice-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/mpmGpuPage-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "tools/ship/mpmPage-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -7787,7 +7785,7 @@
   "tools/ship/orbitCamera-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/orphanDisposition-selfcheck.mjs": "2026-09-09T23:02:04.698Z",
   "tools/ship/orphanResidue-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
-  "tools/ship/orphanScan-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
+  "tools/ship/orphanScan-selfcheck.mjs": "2026-12-19T11:08:45.740Z",
   "tools/ship/orphanTriage-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
   "tools/ship/orrery-selfcheck.mjs": "2026-11-27T21:14:23.068Z",
   "tools/ship/orreryAuthor-selfcheck.mjs": "2026-11-27T21:14:28.547Z",
@@ -10774,7 +10772,7 @@
   "tools/ship/modelBench-selfcheck.mjs": 20000,
   "tools/ship/modelCatalogue-selfcheck.mjs": 20000,
   "tools/ship/moduleHistory-selfcheck.mjs": 20000,
-  "tools/ship/moduleRefs-selfcheck.mjs": 90000,
+  "tools/ship/moduleRefs-selfcheck.mjs": 600000,
   "tools/ship/mpmDevice-selfcheck.mjs": 20000,
   "tools/ship/mpmGpuPage-selfcheck.mjs": 20000,
   "tools/ship/mpmPage-selfcheck.mjs": 20000,
@@ -10829,7 +10827,7 @@
   "tools/ship/operators-selfcheck.mjs": 20000,
   "tools/ship/orbitCamera-selfcheck.mjs": 20000,
   "tools/ship/orphanResidue-selfcheck.mjs": 20000,
-  "tools/ship/orphanScan-selfcheck.mjs": 90000,
+  "tools/ship/orphanScan-selfcheck.mjs": 600000,
   "tools/ship/orphanTriage-selfcheck.mjs": 90000,
   "tools/ship/orrery-selfcheck.mjs": 300000,
   "tools/ship/orreryAuthor-selfcheck.mjs": 300000,
@@ -18814,7 +18812,9 @@
   "tools/ship/flyBridgeSpread-selfcheck.mjs": 2385,
   "tools/ship/pinball11-selfcheck.mjs": 10822,
   "tools/ship/flyBridgeSpreadRun-selfcheck.mjs": 1412,
-  "tools/ship/flyChainDeltaRun-selfcheck.mjs": 59838
+  "tools/ship/flyChainDeltaRun-selfcheck.mjs": 59838,
+  "tools/ship/moduleRefs-selfcheck.mjs": 1563,
+  "tools/ship/orphanScan-selfcheck.mjs": 410383
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21769,7 +21769,9 @@
   "tools/ship/flyBridgeSpread-selfcheck.mjs": "2026-12-19T10:35:40.202Z",
   "tools/ship/pinball11-selfcheck.mjs": "2026-12-19T10:35:51.160Z",
   "tools/ship/flyBridgeSpreadRun-selfcheck.mjs": "2026-12-19T10:35:52.706Z",
-  "tools/ship/flyChainDeltaRun-selfcheck.mjs": "2026-12-19T10:36:52.700Z"
+  "tools/ship/flyChainDeltaRun-selfcheck.mjs": "2026-12-19T10:36:52.700Z",
+  "tools/ship/moduleRefs-selfcheck.mjs": "2026-12-19T11:01:55.220Z",
+  "tools/ship/orphanScan-selfcheck.mjs": "2026-12-19T11:08:45.740Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -35964,6 +35966,12 @@
   ],
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": [
    59838
+  ],
+  "tools/ship/moduleRefs-selfcheck.mjs": [
+   1563
+  ],
+  "tools/ship/orphanScan-selfcheck.mjs": [
+   410383
   ]
  },
  "contended": {
@@ -38919,7 +38927,9 @@
   "tools/ship/flyBridgeSpread-selfcheck.mjs": false,
   "tools/ship/pinball11-selfcheck.mjs": false,
   "tools/ship/flyBridgeSpreadRun-selfcheck.mjs": false,
-  "tools/ship/flyChainDeltaRun-selfcheck.mjs": false
+  "tools/ship/flyChainDeltaRun-selfcheck.mjs": false,
+  "tools/ship/moduleRefs-selfcheck.mjs": false,
+  "tools/ship/orphanScan-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",

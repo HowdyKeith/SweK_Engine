@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7b6b534f6b8327cfb75bcc98e88a8d64f8600632",
+ "head": "8e08c90195a10f08415ba8e36ff4eb0d027182a1",
  "bodies": {
   "abyssal-garden": [
    {
@@ -693,8 +693,8 @@
    },
    {
     "path": "brain/lplc2Population-selfcheck.mjs",
-    "bytes": 429975,
-    "sha": "9c4ca6c792711c1596b756b97f496f1ea4ebddf6"
+    "bytes": 433665,
+    "sha": "8e08c90195a10f08415ba8e36ff4eb0d027182a1"
    },
    {
     "path": "brain/maleCnsCircuits-selfcheck.mjs",
@@ -828,8 +828,8 @@
    },
    {
     "path": "tools/ship/takeLplc2Population.mjs",
-    "bytes": 291799,
-    "sha": "409690bd731d3707b3e506b7f908c62b9f1fdf6c"
+    "bytes": 292533,
+    "sha": "8e08c90195a10f08415ba8e36ff4eb0d027182a1"
    },
    {
     "path": "tools/ship/takeLplc2PopulationB.mjs",
@@ -1609,7 +1609,7 @@
    {
     "path": "tools/ship/spriteStackRun-selfcheck.mjs",
     "bytes": 35832,
-    "sha": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d"
+    "sha": "89c659d1463924bfa917b514c44728a2c3dbe718"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",

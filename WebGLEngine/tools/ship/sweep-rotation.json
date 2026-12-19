@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-19T10:36:52.700Z",
+ "at": "2026-12-19T11:08:45.740Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -7146,10 +7146,10 @@
   },
   {
    "gate": "tools/ship/moduleRefs-selfcheck.mjs",
-   "ms": 77472,
+   "ms": 1563,
    "code": 0,
-   "priorMs": 20054,
-   "at": "2026-09-09T17:59:42.840Z"
+   "priorMs": 77472,
+   "at": "2026-12-19T11:01:55.220Z"
   },
   {
    "gate": "tools/ship/mpmGpuPage-selfcheck.mjs",
@@ -7438,10 +7438,10 @@
   },
   {
    "gate": "tools/ship/orphanScan-selfcheck.mjs",
-   "ms": 31530,
+   "ms": 410383,
    "code": 0,
-   "priorMs": 20087,
-   "at": "2026-09-09T17:59:42.840Z"
+   "priorMs": 31530,
+   "at": "2026-12-19T11:08:45.740Z"
   },
   {
    "gate": "tools/ship/orphanTriage-selfcheck.mjs",
