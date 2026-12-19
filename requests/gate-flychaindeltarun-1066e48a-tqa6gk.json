@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flychaindeltarun-1066e48a-tqa6gk",
+ "kind": "gate",
+ "gate": "tools/ship/flyChainDeltaRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T07:07:32Z",
+ "commit": "1066e48a96bbf81513f1628d0c528389e4cff52f",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Round B part A: the chain with the fast model AND the delta bridge (register 52, D1 to D7; read once on the rig's hardware adapter)"
+}
