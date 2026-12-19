@@ -166,3 +166,75 @@ for its week (`added` 2026-12-19), `page-index.json` and `launch-index.json` re-
 **Scoring, plainly.** Five of the six rows I forecast for this read held, and the one I said I expected to miss (T2) missed, so on this read the forecasts were right in direction on all six; the margin on T1 (0.80 against 16.7 ms) is far wider than I priced, which says the 16.7 ms bound was set for a frame budget and not for what this GPU does with 18,000 quads. The demo page on the SwiftShader launch is as before (182 of 123,574 covered pixels, 0.147 percent). The rest of the section is not scored.
 **What T2's miss says, and what it does not.** Section 4 said that a T2 miss has no consequence for the technique: the 100-stack frame is within a small multiple of a floor (a submit, the 1x1 read-back that waits for the GPU) and the 1000-stack frame is only twice it. It says nothing about stacks beyond 1,000. **Every median and minimum in this read is a multiple of 0.1 ms (0.30, 0.40, 0.70, 0.80)**, which looks like the page timer's coarse resolution (I did not check the cause), so "2.00 x" is a ratio of two numbers each good to about a tenth of a millisecond, i.e. 25 percent on the 0.40: a 5 x bound would still be missed at any value those timings could hide (it would need the 100-stack frame at 0.16 ms), but the ratio itself is not a precise number. I did not measure more than 1,000 stacks, other adapters, or a perspective camera on the GPU.
 **Still true from section 7 and not changed:** the free perspective camera separating the slices is from how the technique works and is not measured here; the G rows measure only the orthographic oblique lean (2.5 to 5.4 percent of the silhouette missed on this model, concentrated in the top rows); ply2d was not vendored, copied or run.
+
+## 9. ROUND F REGISTER (2026-12-19; written BEFORE any Round F code exists; sections 0 to 8.1 above are as written and are not edited)
+
+Keith's ask: "lets do 1 through 4", of which this is the second: sprite stacking **at scale** (past the 1,000 stacks Round C read) and **with a perspective camera** (the one thing section 8.1 still lists as unmeasured). Two questions, two arms, one rig job.
+
+**Seen before this register, said so it is not mistaken for a blind forecast.** Round C's numbers: on the rig's GTX 1080, 18,000 quads (1000 stacks, overdraw 33.8x, 31.1 Mpx a frame at 1280 x 720 in V5) read 0.80 ms median on the per-frame read-back clock, whose every reading is a multiple of 0.1 ms (section 8.1). On the orthographic gaps: 2.48, 3.97 and 5.42 percent of the silhouette missed at lean 0.5, 1 and 2 (elevations 63.4, 45 and 26.6 degrees), on ONE model, 24 x 18 x 17 voxels, 18 layers. I have NOT seen any frame time beyond 1000 stacks and have NOT run any perspective code; the forecasts below are priced from those numbers, and G2/G3's misses (I priced the gaps larger than they were) pull the gap forecasts down from my first draft (which had more than 10 percent at 30 degrees; section 7 says that was wrong before a line was written).
+
+### 9.1 Arm A: scale on the GPU (the rig's job; SwiftShader reads a reduced set)
+
+**New: `tools/ship/spriteStackScaleRun-selfcheck.mjs`**, a Run gate in the Round C shape (headless WebGL2, the hardware ladder of section 8, the same `render/spriteStackThree.js`, which is NOT edited). **Two layouts** of N stacks, both at 1280 x 720 in V5, N in {100, 1000, 3000, 10000, 30000}:
+
+* **Arm V (the world is bigger than the window).** The window holds the same 1000 stacks (`layoutGrid(1000, ...)`) at every N; the other N - 1000 stacks sit outside the frame (to the right of it and below it), so they cost vertex and instance work and no fill. For N = 100 the window holds 100. This isolates the per-instance cost of a large world drawn with no culling.
+* **Arm F (the window is fuller).** All N stacks inside the window (`layoutGrid(N, ...)`): the overdraw grows with N (about 0.034 x N at 1000 = 33.8x, so 338x at 10,000 and 1,014x at 30,000). This is a stress, not a typical scene, and is said to be.
+
+**Two clocks, both printed.** *Latency*: one frame then a 1 x 1 read-back, as Round C (resolution 0.1 ms). *Throughput*: K = 20 frames submitted back to back, then ONE 1 x 1 read-back, the elapsed time divided by 20, repeated 5 times, the median of the 5 (resolution about 5 microseconds). The throughput clock is the one scored; the latency clock is read beside it. Software launch (SwiftShader): Arm V at the five N with one frame each and no throughput loop; Arm F at N in {100, 300} only (a CPU rasterising a full window at 3000 stacks would not finish in a gate); the rig's launch reads everything.
+
+| id | row | kind | % |
+|---|---|---|---|
+| S1 | at every N in both arms `renderer.info` reads ONE draw call and exactly 2 * N * 18 triangles | hard, every adapter | 93 |
+| S2 | in Arm V the pixels of the window are byte-identical at N = 1000, 3000, 10000 and 30000 (adding stacks outside the frame changes no pixel inside it: instance indexing and depth range hold at 540,000 instances) | hard, every adapter | 85 |
+| S3 | on the rig, Arm V's throughput frame at N = 30000 is at most 4 times its N = 1000 figure (the per-instance cost of 540,000 quads, no culling) | reading, hardware only | 55 |
+| S4 | on the rig, Arm F's throughput frame at 10,000 is at least 5 times its 1000-stack figure (the cost follows the overdraw) | reading | 65 |
+| S5 | Arm F at 10,000 stacks, throughput frame at most 16.7 ms | reading | 55 |
+| S6 | Arm F at 30,000 stacks, throughput frame at most 33.3 ms | reading | 40 |
+| S7 | T2 re-read on the throughput clock: Arm F's 1000-stack figure is at least 5 times its 100-stack figure | reading | 65 |
+| S8 | at Arm F 10,000 the latency-clock median is within 1.3 times the throughput figure (the two clocks agree where the work is above the timer's resolution) | reading | 75 |
+| S9 | the gate takes 180 s or less on the rig | reading | 65 |
+
+S1 and S2 are mechanics: a miss is a defect to fix (the first suspect for S2 is the depth range, which `depthRange` takes from the objects' z extent, and for S1 a limit on instances), reported, not budgeted away. The S3 to S9 rows are forecasts about the world and print HELD or MISSED against these bounds, which are not moved. On a software adapter they are described and not scored.
+
+### 9.2 Arm B: a perspective camera, measured on the CPU (no GPU path is built)
+
+**New: `render/spriteStackPersp.mjs`** (pure, imports `render/spriteStack.mjs`, which is NOT edited) and **`tools/ship/spriteStackPersp-selfcheck.mjs`** (pure). The camera orbits the stack's centre: target (0, DY/2, 0) in the stack's own texel units, `elev` degrees above the horizon, looking from the +z side down and toward -z, a vertical field of view of 35 degrees, a 256 x 256 frame, the distance chosen so the bounding sphere fits (R / sin(fov / 2) * 1.1). `perspStackRaster(stack, cam, yaw)` intersects each pixel's ray with every slice plane y = slice.y from the top down and takes the first opaque texel (the stack's own turntable lookup, as `cpuRaster`); `perspVoxelRaster(grid, cam, yaw)` is the truth: a 3D grid walk of the same ray through the voxel cells, nearest solid cell. Both read the same `gapReport`. Elevations 75, 60, 45, 30 and 15 degrees, each at yaws 0, 45, 90 and 135, **reported as the mean over the four yaws with the worst beside it**, on the same demo model Round C used (24 x 18 x 17). **ONE model, as in the G rows: a statement about this model and not about stacks in general; a one-voxel-wide pole is worse (section 7) and is not in this round.**
+
+| id | row | kind | % |
+|---|---|---|---|
+| PM1 | `perspVoxelRaster` agrees with a brute-force ray march (step 1/64 texel, an independent construction) on at least 99.5 percent of the frame at 45 degrees, yaw 0 and 45 | hard, node | 85 |
+| PM2 | a hand fixture: a camera straight above (elev 90) a one-voxel stack puts the centre pixel on that voxel's colour in both rasters, and a pixel's ray on a hand-computed plane crossing lands on the hand-computed texel | hard, node | 95 |
+| PG1 | mean miss fraction (true covered, stack empty, as a share of the true covered pixels) at 75 degrees is at most 3 percent | reading | 75 |
+| PG2 | at 60 degrees at most 3 percent | reading | 60 |
+| PG3 | at 45 degrees at most 5 percent | reading | 60 |
+| PG4 | at 30 degrees at most 8 percent | reading | 55 |
+| PG5 | at 15 degrees at most 15 percent | reading | 50 |
+| PG6 | the five means are non-decreasing as the elevation falls (ties count) | reading | 80 |
+| PG7 | the extra fraction (stack covered, truth empty) is at most 1 percent of the true covered pixels at every elevation | reading | 60 |
+| PG8 | two slices per layer (`sub` 2, the Round C mitigation) misses at most half what one slice misses at 30 degrees | reading | 60 |
+| PG9 | a camera 10,000 texels away (so its rays are parallel) at 45 degrees, yaw 0, reads a miss fraction within 0.7 percentage points of the orthographic V1 reading of 3.97 percent (the perspective code reproduces the orthographic number it should reduce to) | reading | 55 |
+
+PM1 and PM2 are mechanics (a miss is a defect in the new module). PG rows are readings, bounds not moved. PG9 is a cross-check on my own code: if it misses, the rows above it are suspect until the difference is explained, and I say that before scoring them.
+
+### 9.3 Housekeeping row
+
+| id | row | % |
+|---|---|---|
+| H1 | after the round's last commit, `afterVerdict --changed` is all green (the two new gates and the records they move: gate count, knowledge index, orrery fleet, assertionShape and runtimeGap pins, the sweep closing, the timings, the observed-gates ledger, `recordDrift`) | 55 |
+
+I forecast 55 because the last two rounds each needed a second pass for records the new gates moved; the list in H1 is the list I did not run until the verdict told me, and this time it is written down first.
+
+### 9.4 What each miss would say
+
+* **S1 or S2 missed:** the one-draw-call claim or the instance indexing breaks at scale; fix it in `render/spriteStackThree.js` (a change to a module Round C swept: re-run both Round C gates and its sabotages) or report why not. **PM1 or PM2 missed:** the new module is wrong; fix it before any PG row is read.
+* **S3 missed (more than 4x):** a large world needs culling or chunking, and "one draw call for any number of stacks" is true and not enough; said, with the number. **S4 missed:** the cost is not following the overdraw; a vertex or timer floor I did not price. **S5 or S6 missed:** the figure is the demo's frame-time limit at that fill, said as a count of stacks a 60 or 30 fps window can hold on this GPU (a statement about THIS GPU on THIS model, V5's small texels).
+* **S7 missed on the throughput clock too:** the 100-stack frame is not fast enough to separate; the Round C T2 miss was not only the timer. **S8 missed:** the two clocks disagree above the resolution; the latency clock is not to be trusted at that size and I say which to believe.
+* **PG1 to PG5 missed:** the perspective gap is wider than the orthographic numbers suggest at that elevation (the lean varies across the screen and the steep side of the frame sees a larger lean than its centre). **PG6 missed:** the gaps do not track elevation; look at the yaw before believing it. **PG7 missed:** the stack adds pixels the truth does not have (a plane crossing outside a surface), a new kind of defect and not a gap. **PG8 missed:** the mitigation does not carry over to a perspective camera. **PG9 missed:** see above.
+
+### 9.5 Not in this round
+
+A GPU perspective path (the shaders keep the frozen oblique views; no view is added to `VIEWS`; the perspective rasters are CPU functions that say what the technique can do, not a renderer); the demo page; lighting; sorting; ply2d; a second model (the gap rows stay a statement about one model); any edit to `render/spriteStack.mjs` or `render/spriteStackThree.js` unless S1 or S2 forces it.
+
+### 9.6 The order
+
+This register (committed first, on its own) -> `render/spriteStackPersp.mjs` and its pure gate (PM and PG rows read ONCE on the pure gate's own first run, the PG9 cross-check first) -> sabotage sweep -> the scale Run gate -> read SwiftShader ONCE (described) -> sweep -> the gate-count records, the closing, the timings and the ledger (H1's list) -> push -> ask the rig for the scale Run gate -> read the rig's result ONCE and score every row above, wrong forecasts reported -> the result appended as section 10. Nothing in sections 0 to 9 is edited after the code exists.
