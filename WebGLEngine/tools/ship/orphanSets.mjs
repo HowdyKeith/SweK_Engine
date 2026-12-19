@@ -189,6 +189,9 @@ export const RECORDED = Object.freeze({
         "render/retroRaster.mjs",
         "render/ringFloor.mjs",
         "render/slugTsl.mjs",
+        // 2026-12-19 (Round F) -- ARRIVED: the three modules the round added whose only importers are their gates (docs/sprite-stacking.md section 9; the demo page is registered OUT of this round, 9.5, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
+        "render/spriteStackPersp.mjs",
+        "render/spriteStackScale.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
         "render/transitionModel.mjs",
@@ -260,6 +263,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/gateReport.mjs",
         "tools/ship/genGateCalibrate.mjs",
         "tools/ship/genGateTransfer.mjs",
+        "tools/ship/hardwareLadder.mjs",
         "tools/ship/hookupState.mjs",
         "tools/ship/kernelReach.mjs",
         "tools/ship/launchIndex.mjs",

@@ -565,6 +565,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "sprite-stack.html",
         "tools/ship/spriteStack-selfcheck.mjs",
         "tools/ship/spriteStackRun-selfcheck.mjs",
+        // Round F -- TWO ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the perspective stack's pure gate imports three to voxelise the demo group, and the scale Run gate does
+        // the same and draws N stacks with the three.js side in a headless page.
+        "tools/ship/spriteStackPersp-selfcheck.mjs",
+        "tools/ship/spriteStackScaleRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
