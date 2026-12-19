@@ -20,7 +20,28 @@
 // TWO LAUNCHES, as the Round C and F Run gates have: the first is ALWAYS SwiftShader; the second runs on the rig (win32) or where SWEK_STACK_HW=1 asks for it, climbing tools/ship/hardwareLadder.mjs until WebGL2 lands on a GPU, and
 // also times ML. A "hardware" launch that lands on a software renderer is SAID to have and its bounds are not scored.
 //
-// SABOTAGES: none logged yet (this header is written before they are run; each is logged below AFTER it has been run).
+// THE ONE TRY-OUT BEFORE THE SWEEP (2026-12-19, SwiftShader, 8 s, 27 of 27 rows): described and not scored, and it is where D7 and D8 were FIRST SEEN (they are CPU counts: 60 of 120 for D7, 46 of 120 for D8, so D8's bound of 24
+// is missed on every box), together with the software readings of D1 to D6 and D9 (all inside their bounds) and M7 and M8 (held). The registered bounds are not moved; the rig's hardware reading is the scored one for D3 to D6 and D9.
+//
+// SABOTAGES (2026-12-19; each broke one thing in THIS file, ran it alone, was restored and md5-checked; the sweep ran twice, 26 sabotages first, then 29 against the mended gate; logs sabQ.log, sabQ2.log, sabQ3.log in the scratchpad):
+//   Q01 ladder widens by k + 0.01 (2 red: the page's R0 row and D1); Q02 reference drawn with R0's max + 1 (2 red: the R0 row, D1); Q03 ladder diff forced to 0 (1 red: the counts-against-hashes row);
+//   Q04 walk draws both with the stable range (1 red: the walk's uniforms row); Q05 E1 reference shifted a pixel (4 red, E1 on every model); Q06 E3 stack count +1 (4 red); Q07 ladder at N = 999 (1 red: the N = 1000 row);
+//   Q08 SAMPLES drops frame 0 (4 red); Q09 E1 jobs all built from MS (1 red: the own-stack frame row); Q11 page never sets uDepth (1 red); Q12 page never sets uOrigin (2 red); Q13 a console error on the page (1 red);
+//   Q14 page says it is not WebGL2 (1 red); Q16 ladder's last k 51 (3 red); Q17 walk's stable hash from the exact draw (1 red); Q18 reference hash a constant (2 red); Q19 bytes read back 4 (1 red);
+//   Q21 e3 draws one stack fewer (4 red); Q22 SAMPLES' stable range is the exact one (1 red: not vacuous); Q25 canvas not resized for E1 (4 red); Q27 the first launch looks like a GPU (1 red: the recognised-as-software row).
+//   FIRST SWEEP, FIVE FINDINGS, ALL MENDED AND RE-RUN RED: Q10 (E1 compares each draw with job 0's image) was red only by the exit handler's generic row, the comparison THREW; it is now caught per model by a try/catch
+//   (5 red, E1 on each model). Q20 (the walk draws 2999 stacks) went 0 RED: the page recorded the walk's triangles and nothing read them; a row now reads one call and 2 * 3000 * 18 triangles (1 red). Q23 (sampled origins zero)
+//   went red only by the coverage row, indirectly; a row now compares each sample's origin with the walk's own frame and needs twelve different ones (2 red). Q24 (the E1 loop skips MC) went 0 RED, so M7 and M8 could say "all four"
+//   over three; a row now counts 32 E1 draws and 8 E3 scenes (1 red). Q26 (the walk's hash a stub) went 0 RED, because on SwiftShader every sampled frame differs (1 to 6 pixels), so the zero side of the hash row is never exercised
+//   in the walk; a row now needs every hash to be twelve hex digits (Q26, Q28, Q29 red). Said plainly: the walk's "equal hashes where nothing differs" half is not exercised by these data; the ladder's k = 1 exercises it.
+//   Q15 (the software launch with no flags) is 0 RED AND STAYS SO: this box has no GPU, so Chromium's own choice is SwiftShader and the flags change nothing here; on the rig the same row (recognised as software) would go red if the
+//   first launch landed on the GPU. Q27 reaches that row through its input, which is the nearest this box can get.
+//   THE HARDWARE PATH, rehearsed on a scratch copy (deleted afterwards) with SWEK_STACK_HW=1, the second launch scored as hardware, the clock jobs shrunk to 40, 20 and 10000 stacks and 1 + 2 x 2 frames, so that the verdict words, the
+//   clock rows and the launch rows run on SwiftShader; the M9 and M10 words in that rehearsal (MISSED, MISSED) come from 40 and 20 stacks and say NOTHING about the rig: H01 clock repeats one fewer (1 red: the frames row);
+//   H02 no read-back after a block (2 red); H03 an Arm V job drawn as Arm F (FIRST WRITTEN AS THE OTHER WAY ROUND, 0 red, because Arm F and Arm V are the same layout up to 1000 stacks; the page now sends a hash of every position and
+//   the row compares it, so at 10000 the swap is red: 1 red); H04 clock draws a stack more (1 red); H05 hardware launch with no arguments (1 red: launched with the rung's arguments); H06 hardware launch given the software job list (1 red);
+//   H07 warm-up one frame more (1 red); H08 and H09 (M10's and M9's bounds always true) flip the printed word to HELD with 0 red, as designed: the verdict lines are described words, not rows; H10 the hardware rows scored as
+//   software prints D3 NOT READ twice instead of once.
 //
 // Run: node tools/ship/spriteStackJRun-selfcheck.mjs
 "use strict";
@@ -30,6 +51,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import * as THREE from "../../vendor/three/three.module.js";
 import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
@@ -38,7 +60,7 @@ import { exitCleanly } from "./headlessGpu.mjs";
 import { gateReport } from "./gateReport.mjs";
 import { WEBGL_FLAGS, SOFT, hardwareLadder, climb, probeRenderer } from "./hardwareLadder.mjs";
 import { VIEWS, stackFromVoxels, cpuRaster, rasterDiff, depthRange, frameFor } from "../../render/spriteStack.mjs";
-import { armV } from "../../render/spriteStackScale.mjs";
+import { armV, armF } from "../../render/spriteStackScale.mjs";
 import { demoVoxels } from "../../render/spriteStackModel.mjs";
 import { MODEL_IDS, MODEL_TITLES, modelOf, e1Jobs, e3Jobs, e3Held } from "../../render/spriteStackModels.mjs";
 import { LADDER_K, WALK, widen, walk, depthRows, depthWords } from "../../render/spriteStackDepth.mjs";
@@ -121,7 +143,7 @@ async function pageScript(payload) {
         } else if (job.kind === "clock") {
             const L = job.arm === "V" ? SC.armV(job.N, stack, view, job.width, job.height) : SC.armF(job.N, stack, view, job.width, job.height), m = ST3.stackMesh(T, stack, L.objects, view, L.frame);
             scene.add(m.mesh); renderer.setSize(job.width, job.height, false);
-            r.arm = job.arm; r.N = job.N; r.thr = [];
+            r.arm = job.arm; r.N = job.N; r.thr = []; r.n = L.objects.length; r.frame = L.frame; r.objHash = (await sha(new TextEncoder().encode(JSON.stringify(L.objects)))).slice(0, 16);
             one(); r.calls = renderer.info.render.calls; r.triangles = renderer.info.render.triangles;
             const f0 = renderer.info.render.frame, s0 = syncs;
             for (let f = 0; f < payload.warm; f++) { one(); sync(); }
@@ -178,6 +200,8 @@ const SAMPLES = WALK_Z.sampled.map((e) => ({ f: e.f, ox: e.frame.ox, oy: e.frame
     ok("the depth walk's counts are whole numbers from 0 to 119, and the two ranges are read on the same frames", Number.isInteger(z.exactChanges) && Number.isInteger(z.stableChanges) && z.exactChanges >= 0 && z.exactChanges <= 119 && z.stableChanges >= 0 && z.stableChanges <= 119 && z.list.length === 120);
 }
 {
+    ok("the walk's sampled origins are the origins of those frames in the walk itself (whole pixels, all twelve different: the pan is real, and no frame is drawn at the origin of another)",
+        SAMPLES.every((s) => { const e = WALK_Z.list[s.f]; return e && e.frame.ox === s.ox && e.frame.oy === s.oy; }) && new Set(SAMPLES.map((s) => s.ox + "," + s.oy)).size === 12, SAMPLES.map((s) => s.oy).join(" "));
     const nonVacuous = SAMPLES.filter((s) => s.stable.min !== s.exact.min || s.stable.max !== s.exact.max).length;
     ok("the D9 comparison is not vacuous: at least 6 of the 12 sampled frames have a stable range that is NOT their exact range (else the two draws would be the same draw)", nonVacuous >= 6, `${nonVacuous} of 12 differ`);
 }
@@ -244,6 +268,10 @@ RUNS.forEach((run, ri) => {
     ok("the walk's draws used the ranges and origins they were given: for each of the 12 frames, the uniforms read back at the exact draw are (exact range, origin) and at the stable draw (stable range, origin)",
         Wk.samples.length === 12 && Wk.samples.every((s, i) => { const j = SAMPLES[i]; return s.frame === j.f && s.usedExact.join() === [j.exact.min, j.exact.max, j.ox, j.oy].join() && s.usedStable.join() === [j.stable.min, j.stable.max, j.ox, j.oy].join(); }));
     ok("the walk's counts agree with the draws' own hashes: equal hashes where nothing differs, different hashes where something does", Wk.samples.every((s) => (s.differ === 0) === (s.exactHash === s.stableHash)), Wk.samples.map((s) => `${s.frame}:${s.differ}`).join(" "));
+    ok("the walk drew all 3000 stacks of its world in ONE call: 2 * 3000 * 18 triangles (the page drew what the CPU counted, not a stack fewer)",
+        Wk.calls === 1 && WALK_Z.world.objects.length === 3000 && Wk.triangles === 2 * WALK_Z.world.objects.length * DEMO.slices.length, `${Wk.calls} call(s), ${Wk.triangles} triangles`);
+    ok("the walk's hashes are real hashes: twelve hex digits each, for both draws of every sampled frame (a stub or an empty string would agree with the zero side of the row above only by luck)",
+        Wk.samples.every((s) => /^[0-9a-f]{12}$/.test(s.exactHash) && /^[0-9a-f]{12}$/.test(s.stableHash)) && /^[0-9a-f]{16}$/.test(L.refHash) && L.ladder.every((x) => /^[0-9a-f]{16}$/.test(x.hash)));
     const rowsD = depthRows(L.ladder, WALK_Z, Wk.samples);
     for (const r of rowsD) { if (r.hard) ok(`${r.id}: ${r.text}`, r.held, r.detail); else say(`${r.id} ${verdict(hardware ? r.held : null)}${hardware ? "" : " (software reading: " + (r.held ? "held" : "missed") + ")"}: ${r.text} -- ${r.detail}${tag}`); }
     say(`D-ladder, k: pixels differing (mask differing) of ${L.ladder[0].covered} covered -- ${L.ladder.map((x) => `${x.k}: ${x.differ} (${x.maskDiffer})`).join("; ")}; ranges ${L.ladder.map((x) => `${x.k}: [${x.min.toFixed(1)}, ${x.max.toFixed(1)}]`).join(" ")}`);
@@ -251,24 +279,32 @@ RUNS.forEach((run, ri) => {
     say(`WORDS (D): ${depthWords(rowsD, L.ladder)}${tag}`);
     ok("every sampled draw read 12 distinct frames' worth of pixels, and no sampled exact draw or stable draw is blank (covered more than 100,000 pixels)", Wk.samples.length === 12 && Wk.samples.every((s) => s.covered > 100000), Wk.samples.map((s) => s.covered).join(", "));
     // ---- arm M: E1 and E3 per model
-    let m7 = true;
+    let m7 = true, e1n = 0, e3n = 0;
     for (const id of MODEL_IDS) {
         const jobs = e1All.filter((j) => j.stack === id), bad = [];
         for (const j of jobs) {
-            const g = decode(by(j.id)), ref = cpuRaster(STACKS[id], VIEWS[j.view], j.objects, j.frame), d = rasterDiff(g, ref);
-            if (!(g.width === j.frame.width && g.height === j.frame.height && d.differ === 0 && d.covered > 2000)) bad.push(`${j.id}: ${d.differ} differ of ${d.covered}`);
+            try {
+                const g = decode(by(j.id)), ref = cpuRaster(STACKS[id], VIEWS[j.view], j.objects, j.frame), d = rasterDiff(g, ref);
+                e1n++;
+                if (!(g.width === j.frame.width && g.height === j.frame.height && d.differ === 0 && d.covered > 2000)) bad.push(`${j.id}: ${d.differ} differ of ${d.covered}`);
+            } catch (e) { bad.push(`${j.id}: the comparison threw (${String((e && e.message) || e).slice(0, 80)})`); }
         }
         if (bad.length) m7 = false;
         ok(`E1 on ${id} (${MODEL_TITLES[id]}): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws`, bad.length === 0, bad.length ? bad.join("; ") : "8 of 8 identical");
         const e3 = e3All.filter((j) => j.stack === id), eh = e3.every((j) => e3Held(by(j.id), STACKS[id].slices.length));
+        e3n += e3.length;
         ok(`E3 on ${id}: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * ${STACKS[id].slices.length} slices triangles (${[100, 1000].map((N) => 2 * N * STACKS[id].slices.length).join(" and ")})`, eh, e3.map((j) => { const r = by(j.id); return `${r.stacks}: ${r.calls} call(s), ${r.triangles} triangles`; }).join("; "));
     }
+    ok("every E1 draw was compared with cpuRaster and every E3 scene was read: 32 and 8 (four models; a model left out of the loop would leave M7 and M8 saying \"all four\" over three)", e1n === 32 && e3n === 8, `${e1n} E1 draws compared, ${e3n} E3 scenes read`);
     say(`M7 ${verdict(m7)}: E1 holds for all four models${tag}; M8 ${verdict(MODEL_IDS.every((id) => e3All.filter((j) => j.stack === id).every((j) => e3Held(by(j.id), STACKS[id].slices.length))))}: E3 holds for all four`);
     // ---- the clock (hardware launch only)
     const cl = clockJobs.map((j) => by(j.id)).filter(Boolean);
     if (cl.length) {
         const ck = run.clocks, want = ck.warm + ck.reps * ck.K;
         ok("every clock job ran the frames it says (three's own frame counter: warm-up + repeats x K renders) with ONE read-back after each warm-up frame and after each block of K, and drew ONE call", cl.every((r) => r.frames === want && r.syncs === ck.warm + ck.reps && r.thr.length === ck.reps && r.calls === 1), `${want} frames and ${ck.warm + ck.reps} read-backs a job (${ck.warm} + ${ck.reps} x ${ck.K})`);
+        ok("every clock job drew the scene its id names: the page's stacks (by a hash of every position) and frame are the layout this gate computes for that arm and count (Arm F and Arm V differ from 10000 stacks up; 10000 and 1000 are the registered counts)",
+            cl.every((r) => { const j = clockJobs.find((x) => x.id === r.id), L2 = (j.arm === "V" ? armV : armF)(j.N, STACKS[j.stack], V5, W, H); return r.n === L2.objects.length && JSON.stringify(r.frame) === JSON.stringify(L2.frame) && r.objHash === createHash("sha256").update(JSON.stringify(L2.objects)).digest("hex").slice(0, 16) && r.arm === j.arm && r.N === j.N; }),
+            cl.map((r) => `${r.id}: ${r.n} stacks`).join("; "));
         const tm = (id) => median(by(id).thr);
         const mlV = tm("ML Arm V 10000"), mlF = tm("ML Arm F 1000"), dV = tm("DEMO Arm V 10000");
         for (const r of cl) say(`${r.stack} Arm ${r.arm} ${String(r.N).padStart(5)} stacks (${ck.reps} x ${ck.K} frames): throughput ${median(r.thr).toFixed(3)} ms a frame (min ${Math.min(...r.thr).toFixed(3)}); ${r.triangles} triangles`);
