@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackrun-eade91ca-tqa88q",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T07:46:02Z",
+ "commit": "eade91ca2ed999febdc25d17a019ee773bc533f9",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round C sprite stacking: the registered rig read of E1-E4 on a hardware adapter and T1-T3 (cost at 100 and 1000 stacks, 1280x720). Read once, scored against docs/sprite-stacking.md section 3."
+}
