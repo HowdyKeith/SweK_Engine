@@ -154,6 +154,20 @@ function flatnessRatio(reps = 7) {
     return { median: q[(q.length - 1) >> 1], lo: q[0], hi: q[q.length - 1], reps };
 }
 
+// *** Round E (2026-12-19) -- A FLATNESS RED IS CONFIRMED BY ONE MORE INDEPENDENT MEASUREMENT BEFORE IT COUNTS. *** Measured: this gate read 0 red in 20
+// runs alone and 1 red in 20 with four busy loops beside it on this 4-core box, and the one was this row (1.38x against a line of 0.35 either side of 1, a
+// timing taken while another process held the core). The line is NOT moved (it is v4816's, FLAT_LINE below is checked against it). What changes is that a
+// reading outside the line is measured again, from scratch, and the row is red only if the second also misses: a pass costs nothing extra, a transient costs
+// one more ~0.3 s, and a push that really is not flat (its per-pixel cost growing with the frame) is outside the line both times and stays red.
+const FLAT_LINE = 0.35;
+function flatConfirmed(measure, line = FLAT_LINE) {
+    const a = measure();
+    if (Math.abs(a.median - 1) < line) return { ok: true, readings: [a], retried: false };
+    const b = measure();
+    return { ok: Math.abs(b.median - 1) < line, readings: [a, b], retried: true };
+}
+// the live path, with a hook so a row can put a transient into its FIRST reading (a quiet run never retries, so without this nothing could see the live row skip the confirmation)
+const flatLive = (firstMedian = null) => { let n = 0; return flatConfirmed(() => { const r = flatnessRatio(); return n++ === 0 && firstMedian !== null ? { ...r, median: firstMedian } : r; }); };
 console.log("ringFloorCost-selfcheck -- what the derived floor costs, measured as a ratio and not as a clock\n");
 console.log("1. THE MEASUREMENT'S OWN SPREAD, BEFORE THE MEASUREMENT IS USED FOR ANYTHING");
 const R = {};
@@ -242,10 +256,28 @@ console.log("\n2. WHAT THE PUSH'S COST WAS, AND WHAT v4561 READ IT AS");
     // prediction instead: the floor's touches carry second differences, absolute values and a max, the push's a
     // multiply-add. A count of touches is not a model of either function's cost, and nothing is asserted from it.
     report(`per pixel: push ${R[128].pushNs.toFixed(0)} ns, floor ${R[128].floorNs.toFixed(0)} ns, the per-slot push ${R[128].oldNs.toFixed(0)} ns at 128x128`);
-    const FL = flatnessRatio();
-    ok(`  the push's per-pixel cost is flat with resolution (128x128 over 64x64, interleaved: ${FL.median.toFixed(2)}x): it touches its own pixel's slots and four neighbours' at any frame size`,
-        Math.abs(FL.median - 1) < 0.35,
+    const FC = flatLive(), FL = FC.readings[FC.readings.length - 1];
+    ok(`  the push's per-pixel cost is flat with resolution (128x128 over 64x64, interleaved: ${FL.median.toFixed(2)}x${FC.retried ? `, after a first reading of ${FC.readings[0].median.toFixed(2)}x was measured again` : ""}): it touches its own pixel's slots and four neighbours' at any frame size`,
+        FC.ok,
         `median ${FL.median.toFixed(3)} over ${FL.reps} interleaved repeats (${FL.lo.toFixed(2)}..${FL.hi.toFixed(2)}); section 1's separate passes read push ${R[64].pushNs.toFixed(0)} -> ${R[128].pushNs.toFixed(0)} ns/px, floor ${R[64].floorNs.toFixed(0)} -> ${R[128].floorNs.toFixed(0)} ns/px`);
+}
+
+console.log("\n2b. THE FLATNESS ROW'S CONFIRMATION, DRIVEN BY SCRIPTED READINGS (Round E)");
+{
+    const scripted = (...v) => { let i = 0; const calls = () => i; const f = () => ({ median: v[Math.min(i++, v.length - 1)], reps: 7, lo: 0, hi: 0 }); f.calls = calls; return f; };
+    const m1 = scripted(1.38, 1.05), c1 = flatConfirmed(m1);
+    ok("a reading outside the line followed by one inside is measured twice and passes (the transient this change exists for)", c1.ok === true && c1.retried === true && m1.calls() === 2 && c1.readings.length === 2, `${c1.readings.map((r) => r.median).join(" then ")}`);
+    const m2 = scripted(1.38, 1.40), c2 = flatConfirmed(m2);
+    ok("two readings both outside the line stay RED (a push whose per-pixel cost really grows with the frame is not forgiven by the retry)", c2.ok === false && m2.calls() === 2, `${c2.readings.map((r) => r.median).join(" then ")}`);
+    const m3 = scripted(1.05), c3 = flatConfirmed(m3);
+    ok("a reading inside the line is measured ONCE (a pass pays nothing for the confirmation)", c3.ok === true && c3.retried === false && m3.calls() === 1);
+    const m4 = scripted(0.60, 0.62), c4 = flatConfirmed(m4);
+    ok("the line is two-sided: two readings BELOW it (the push getting cheaper per pixel at the larger size) stay red too", c4.ok === false && m4.calls() === 2, `${c4.readings.map((r) => r.median).join(" then ")}`);
+    const live = flatLive(1.5);
+    // WIRING ONLY: that the live path measured a second time and that the second is a fresh reading and not the first. Whether the second reading is inside the line is the live row's business, not
+    // this one's (its first draft asserted it and went red 8 times in 60 loaded runs of its own: a row about the retry must not depend on the machine being quiet).
+    ok("the LIVE flatness path confirms: with a transient put into its first reading (1.50x) it is measured again from scratch (a second, fresh reading, not the first)", live.retried === true && live.readings.length === 2 && live.readings[0].median === 1.5 && live.readings[1].median !== 1.5 && Number.isFinite(live.readings[1].median), `${live.readings.map((r) => r.median.toFixed(2)).join(" then ")}`);
+    ok("the line itself is v4816's 0.35, not widened to make the retry unnecessary", FLAT_LINE === 0.35 && flatConfirmed(scripted(1.34, 1.34)).ok === true && flatConfirmed(scripted(1.36, 1.36)).ok === false);
 }
 
 console.log("\n3. *** THE OBVIOUS OPTIMISATION IS UNSAFE, AND ITS FAILURE IS THE MOST DANGEROUS ANSWER THERE IS ***");
@@ -399,6 +431,21 @@ else {
 //   JR  repeats back to 5 (the bound then the maximum)                               0 red, AND CORRECTLY: these two change
 //   JT  the flatness row back on section 1's separate passes                         0 red  how OFTEN a row flakes, not what
 //       it asserts, and one run cannot measure a rate. The 5/10 and 1/50 above are those rates.
+//
+// *** Round E (2026-12-19) -- A FLATNESS RED IS CONFIRMED BEFORE IT COUNTS. *** Measured on this 4-core box with node render/ringFloorCost-selfcheck.mjs run
+// serially: alone 0 red of 20; with four busy loops (node -e 'for(;;){}', killed by pid after) beside it 1 red of 20, the flatness row at 1.38x against its
+// 0.35 line. The row now measures again, from scratch, when the first reading is outside the line, and is red only if the second is too (flatConfirmed, with
+// scripted fixtures in section 2b and an injectable live path, flatLive). Sabotage, each run and restored md5-identical:
+//   K1  the retry is skipped (the second reading is the first)                              4 red (the three scripted rows that need two readings, and the live-injection row)
+//   K2  the retry always passes                                                             3 red (both "stays red" rows and the line row)
+//   K3  a pass is measured twice anyway                                                     1 red (the once-only row)
+//   K4  the line is widened to 0.5                                                          4 red
+//   K5  the live path never retries (the first reading is the verdict)                      1 red (the live-injection row; a quiet run never retries, so the first
+//                                                                                           draft of this row went 0 red here and the hook was added for it. That row's
+//                                                                                           first version also asserted the second reading was flat and went red 8 times
+//                                                                                           in 60 loaded runs: it now asserts the wiring only)
+//   K6  a REAL defect: the 128x128 side of the interleave pushed twice                      1 red (the flatness row itself, 2.04x after a first reading of 2.04x): the retry
+//                                                                                           does not forgive a push that is not flat
 //
 // *** AND THIS GATE'S FIRST VERSION RAN 17.4 SECONDS AGAINST A 3,000 ms BUDGET *** -- seven repeats of three
 // timings of 1.2e6/N calls, warmed by twenty more. That is the over-budget fault v4551, v4553, v4558 and
