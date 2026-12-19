@@ -17394,6 +17394,21 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 58 gates the v4950 merge and the Round 49 to 51 Run gates brought that no closing named, each run ALONE and serially on 2026-12-18 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (exit 0, no FAIL row, 793 s in all; the record's own write is in tools/ship/sweep-timings.json): H133 to H168 (36 gates), pinball 6 to 10 (5), four escape and compass gates (flyEscapeEarlyWarning, flyEscapeHold, flyEscapeRestart, flyGainLenDirOverlap), five brain and physics gates (flyBrainPage, lifShiuWgsl, clothPairsWgsl, nedoLabCrossings, nedoLabResident) and this line's eight (flyChain, flyChainFast, flyModelStep and flyBridgeStep with their four Run gates). None was red when the verdict first ran it; the verdict's 29 new reds were other gates that the merge moved (page, record and census gates), cleared by fixing or re-taking them from their own reading, none registered. One of the 58 was changed to be right on the rig: headToHead142-selfcheck took its repository root from a URL pathname, which winPathGuard reads as a Windows defect, and now uses fileURLToPath. SABOTAGED: this closing's swept count 58 -> 57 went 2 RED (the coverage row and the closing-count row), and one name dropped from added went 1 RED, each restored md5-identical. UNCHECKED: this is a sandbox run on linux-x64; none of the 58 was run on the win32 rig here, and the browser-page gates ran on SwiftShader.",
     }),
+    since660: Object.freeze({
+        at: "Round E, 2026-12-19", swept: 7, green: 7, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyBridgeSpread-selfcheck.mjs",
+            "tools/ship/flyBridgeSpreadRun-selfcheck.mjs",
+            "tools/ship/flyChainDelta-selfcheck.mjs",
+            "tools/ship/flyChainDeltaRun-selfcheck.mjs",
+            "tools/ship/pinball11-selfcheck.mjs",
+            "tools/ship/spriteStack-selfcheck.mjs",
+            "tools/ship/spriteStackRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 7 gates Rounds B, C and D added after the v4950 closing, found by recordDrift and gateSweep-selfcheck when afterVerdict --changed ran for the first time since they were added (3 reds, one cause), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all exit 0, none over its cap: 561, 4965, 8918, 2385, 10822, 1412 and 59838 ms in the order spriteStack, spriteStackRun, flyChainDelta, flyBridgeSpread, pinball11, flyBridgeSpreadRun, flyChainDeltaRun). Each had also been sabotage-swept in its own header when it was built (spriteStack 44 module and three.js sabotages and spriteStackRun R1 to R8 (R5 and R7 never written), H1 to H5 and L1 to L10; flyChainDelta 42 and its Run gate 4; flyBridgeSpread 41 and its Run gate 4; pinball11 42, then 44 (L44 an equivalent mutant) and 12 verdict sabotages). NOT claimed: the Run gates' REGISTERED experiments ran in the sweep: on this Linux box flyBridgeSpreadRun skips its registered run (win32 only, 1.4 s) and flyChainDeltaRun and spriteStackRun run on SwiftShader; their rig reads are in brain/FLY_ENGINE_VIEW_WIP.md 52.2 and docs/sprite-stacking.md section 8.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

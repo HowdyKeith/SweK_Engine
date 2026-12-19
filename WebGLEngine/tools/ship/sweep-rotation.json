@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-18T18:45:04.999Z",
+ "at": "2026-12-19T10:36:52.700Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5349,6 +5349,18 @@
    "at": "2026-12-02T15:04:21.141Z"
   },
   {
+   "gate": "tools/ship/flyBridgeSpread-selfcheck.mjs",
+   "ms": 2385,
+   "code": 0,
+   "at": "2026-12-19T10:35:40.202Z"
+  },
+  {
+   "gate": "tools/ship/flyBridgeSpreadRun-selfcheck.mjs",
+   "ms": 1412,
+   "code": 0,
+   "at": "2026-12-19T10:35:52.706Z"
+  },
+  {
    "gate": "tools/ship/flyBridgeStep-selfcheck.mjs",
    "ms": 1092,
    "code": 0,
@@ -5382,6 +5394,18 @@
    "code": 0,
    "priorMs": 1307,
    "at": "2026-12-18T15:41:01.947Z"
+  },
+  {
+   "gate": "tools/ship/flyChainDelta-selfcheck.mjs",
+   "ms": 8918,
+   "code": 0,
+   "at": "2026-12-19T10:35:37.688Z"
+  },
+  {
+   "gate": "tools/ship/flyChainDeltaRun-selfcheck.mjs",
+   "ms": 59838,
+   "code": 0,
+   "at": "2026-12-19T10:36:52.700Z"
   },
   {
    "gate": "tools/ship/flyChainFast-selfcheck.mjs",
@@ -7636,6 +7660,12 @@
    "at": "2026-12-18T15:48:40.353Z"
   },
   {
+   "gate": "tools/ship/pinball11-selfcheck.mjs",
+   "ms": 10822,
+   "code": 0,
+   "at": "2026-12-19T10:35:51.160Z"
+  },
+  {
    "gate": "tools/ship/pinball4-selfcheck.mjs",
    "ms": 50814,
    "code": 0,
@@ -8578,6 +8608,18 @@
    "ms": 1296,
    "code": 0,
    "at": "2026-10-07T03:58:40.281Z"
+  },
+  {
+   "gate": "tools/ship/spriteStack-selfcheck.mjs",
+   "ms": 561,
+   "code": 0,
+   "at": "2026-12-19T10:35:17.705Z"
+  },
+  {
+   "gate": "tools/ship/spriteStackRun-selfcheck.mjs",
+   "ms": 4965,
+   "code": 0,
+   "at": "2026-12-19T10:35:28.627Z"
   },
   {
    "gate": "tools/ship/staleQueue-selfcheck.mjs",
