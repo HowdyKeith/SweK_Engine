@@ -169,6 +169,21 @@ export const NEXT_ROUNDS = [
         how: "Read ply2d's turntable cache for the angle-quantised lookup, then write our own for three.js (a billboard InstancedMesh sampling the sheet). Gate: at threshold the swapped sprite and the 3D model differ by less than a stated pixel error, and the draw-call count drops. Measure on the rig.",
         why: "Found in the ply2d review. Useful only if a scene is actually draw-bound, which we have not shown; measure that first.",
     },
+    // ---- 2026-12-19 -- juggrnaute/rayengine (native D3D12 path tracer), read for ideas. See brain/RAYENGINE_REVIEW.md. Not runnable by us; licence files disagree.
+    {
+        id: "rayengine-licence-ask",
+        blocker: "OPEN -- but Keith's to do: the repo's LICENSE (Apache-2.0) and THIRD_PARTY.md (\"no license yet, choice pending\") disagree.",
+        what: "Ask the author which applies before any code is lifted from rayengine.",
+        how: "Open an issue or write to the author quoting both files. Until answered, ideas and published-method write-ups only.",
+        why: "Found in the RayEngine review (brain/RAYENGINE_REVIEW.md). Same family as outside-authors-licence-ask.",
+    },
+    {
+        id: "rain-scene-wet-ground-from-rayengine",
+        blocker: "OPEN -- idea only; nothing built. Rederive from the cited papers, do not copy code.",
+        what: "Wet ground for the rain scenes: darken diffuse colour by up to 45 percent when soaked, drop roughness to about 0.08 while a water film lies on it, and dry over about 20 seconds.",
+        how: "Read docs/decisions/0015-wet-ground.md and Lekner and Dorf 1988. Add a wetness value per ground cell, driven by rain hits, applied after the ground material in our shader. Gate: a soaked cell is darker and less rough than a dry one by the stated factors, and drying returns it toward dry on the stated time constant. Compare the look with and without on the rain scene.",
+        why: "Found in the RayEngine review. Rain on dry-looking ground is the obvious missing cue in our rain scenes.",
+    },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
     { id: "beer-lambert", state: "CLOSED", note: "DONE at v3426. The exact half holds to 5.6e-17 and optical depths add bit-exactly, which is what makes a line integral the right object for CT. The failing half is measured: with a real spectrum the effective attenuation falls 4.4x with depth and a uniform cylinder cups by 30%. The cost to ct.js is now a number -- 12.0562 against a true line integral of 35.3854 for the same slab." },
