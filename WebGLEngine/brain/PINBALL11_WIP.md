@@ -95,3 +95,71 @@ gate's detail line, one SCRIPTED ball at limit 60 (1010001, alive at 60) and NON
 **The fix** is to the check and nothing else: `still` is allowed, with the seconds bound as registered; the lifted-limit sample rule now reads "a round-10 ball that
 did not reach the limit (end other than `time`) is the same at 600" instead of "drained". No registered threshold, question, word or expectation moves. The results
 file is not touched. The gate gained a row for the third end (found-at-the-read), its broken-set row for an unknown end now uses `stuck`, and the whole sabotage sweep is run again on the amended files.
+
+## 7. The result (read once, 2026-12-19, from results 75fa41765, after the amendment of section 6b)
+**The run.** One pass of 2.2 minutes at four jobs, no restart: 56 records (meta, three samples, 52 groups of 100 balls). The results file
+(sha256 `344d33fa0063a3efe5a3b35482b8b340c37e5bd5388bcb2a090f667b9f8b5821`) was committed whole before it was read. **The first `read` stopped at a check of mine
+and weighed nothing** (section 6b: I had allowed only two of the simulation's three ends); this is the second `read` and the first that weighed anything, after the
+amendment was committed (`5f216e42f`), the gate swept again (`a66d1b496`) and the whole file left as it was. The checks held, among them the registered
+one that the lifted limit changes nothing before 60 seconds: 120 round-10 balls for each of LONG, MANY and SCRIPTED at limit 60 are round 10's records to the bit, and the
+ones that reached 60 go on.
+
+**The reading, verbatim:**
+
+    the checks hold: the priors are the committed files by their sha, LONG is round 10's champion (brain 8) and MANY round 8's brain 5, every audit and home ball once for every player on its own table at the 600-second limit, every launch at 0.5, the lifted limit changes nothing before 60 seconds (120 round-10 balls for each of LONG, MANY and SCRIPTED at limit 60 are round 10's records to the bit; the ones that reached 60 go on), and this round's capped balls are the limit-60 balls
+    player     mean s  median s  mean pts   alive at 60   120   300   600 s   (the twelve new tables, 1200 balls)
+    LONG       115.57     57.86      5117          586         358         133          24
+    MANY       108.42     57.71      4214          591         360         103          14
+    SCRIPTED   130.25     73.99      3410          666         423         146          28
+    NONE         5.58      5.53       152            0           0           0           0
+    table  slope  gap     bumpers  LONG s  MANY s  SCRIPTED s   LONG against SCRIPTED on seconds   MANY against SCRIPTED on seconds
+      401  28.45  -0.374        3  350.23  293.73      251.68   66 above, 34 below, 0 equal   59 above, 40 below, 1 equal
+      402  22.40  -0.196        2  159.05  133.41      199.85   44 above, 56 below, 0 equal   40 above, 60 below, 0 equal
+      403  20.35   0.227        4   42.39   44.44       56.26   33 above, 67 below, 0 equal   45 above, 54 below, 1 equal
+      404  20.62   0.350        3   14.94   15.46       15.29   19 above, 28 below, 53 equal   22 above, 30 below, 48 equal
+      405  23.64  -0.174        4  143.43  140.65      149.93   47 above, 53 below, 0 equal   46 above, 53 below, 1 equal
+      406  30.98  -0.256        3  179.55  153.84      197.56   46 above, 54 below, 0 equal   33 above, 67 below, 0 equal
+      407  24.29  -0.243        3  137.15  180.41      217.46   37 above, 63 below, 0 equal   40 above, 60 below, 0 equal
+      408  30.51   0.022        5   58.51   51.62       77.10   46 above, 54 below, 0 equal   43 above, 57 below, 0 equal
+      409  22.08   0.133        2   58.58   58.40       46.69   54 above, 44 below, 2 equal   53 above, 45 below, 2 equal
+      410  22.90   0.055        5   56.78   64.64       64.42   47 above, 50 below, 3 equal   49 above, 46 below, 5 equal
+      411  20.55  -0.148        2   71.70   72.83      103.67   32 above, 54 below, 14 equal   31 above, 56 below, 13 equal
+      412  28.35  -0.190        3  114.50   91.62      183.12   38 above, 62 below, 0 equal   30 above, 70 below, 0 equal
+    Q1 (seconds of play at the 600-second limit, LONG against SCRIPTED, the same ball, the twelve new tables): 509 above, 619 below, 72 equal; exact two-sided p 2.855e-1
+      WITH THE LIMIT AT 600 SECONDS THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES
+      the ties-dropped reading (registered beside the word, not the word): 509 above, 619 below; p 1.163e-3: WITH THE LIMIT AT 600 SECONDS THE BRAIN KEEPS THE BALL ALIVE SHORTER THAN THE SCRIPT ON NEW TABLES
+    Q2 (seconds of play at the 600-second limit, MANY against SCRIPTED, the same ball, the twelve new tables): 491 above, 638 below, 71 equal; exact two-sided p 3.034e-2
+      WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES
+      the ties-dropped reading (registered beside the word, not the word): 491 above, 638 below; p 1.356e-5: WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN KEEPS THE BALL ALIVE SHORTER THAN THE SCRIPT ON NEW TABLES
+      (two tests at alpha 0.01 each, no correction across them)
+    described, the same two tests on each ball's seconds capped at 60 (round 10's rule, on these balls): Q1 322 above, 422 below, 456 equal, p 1.000e+0: WITH THE LIMIT AT 600 SECONDS THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES; Q2 321 above, 419 below, 460 equal, p 1.000e+0: WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES
+    described: on seconds, LONG against MANY 576 above, 556 below, 68 equal, LONG against NONE 1091 above, 41 below, 68 equal; on points, LONG against SCRIPTED 658 above, 447 below, 95 equal; at home (round 4's table, balls 1011301 to 1011400) LONG 72.88 s a ball, MANY 64.25, SCRIPTED 67.91; LONG against SCRIPTED 51 above, 48 below, 1 equal, MANY against SCRIPTED 46 above, 53 below, 1 equal
+
+**Against the expectations.**
+* Q1 `WITH THE LIMIT AT 600 SECONDS THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES`: in my 45 (CANNOT was my most likely word). Ties-dropped, SHORTER (509 against 619,
+  p 1.2e-3), in my 45 (my most likely there too).
+* **Q2 `WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES` missed my most likely word.** I gave SHORTER 55 and CANNOT 40;
+  the word is CANNOT, at exact p 0.030 against alpha 0.01 (491 above, 638 below, 71 equal). Ties-dropped, SHORTER (p 1.4e-5), in my 65.
+* Balls alive at 600 seconds, SCRIPTED: 28 of 1,200 (2.3 percent), inside my 1 to 20 percent. At 300: 146 (12.2 percent), inside 3 to 25. HELD.
+* Pairs equal at 600: 72 (Q1) and 71 (Q2) of 1,200, 6 percent; fewer than 10 percent as I said (at the cap they were 456 and 460, 38 percent). HELD.
+* The capped readings on these balls: CANNOT for both (Q1 322 above, 422 below, 456 equal; Q2 321, 419, 460; p 1.0 each), as forecast (70 each). HELD.
+* The run took 2.2 minutes at four jobs, inside the 30 minutes I forecast. HELD.
+
+**Not tested, after seeing the reading (run once from the committed file, not registered).**
+* **The cap did not hide the script's lead.** The ties-dropped test on each ball's seconds CAPPED at 60, on these same balls: LONG against SCRIPTED 322 above, 422 below, p 2.8e-4;
+  MANY against SCRIPTED 321 above, 419 below, p 3.6e-4. Against the same test at 600: LONG 509 above, 619 below, p 1.2e-3; MANY 491, 638, p 1.4e-5. On these twelve tables the script is
+  ahead of both brains at the cap already, and lifting the limit leaves LONG's ties-dropped p weaker and MANY's stronger.
+* **Among the pairs the cap tied (both balls at least 60 seconds: 384 of 1,200 for LONG against SCRIPTED), the cap hid no difference for LONG:** LONG lasted longer in 187 and the script in 197.
+  For MANY against the script (390 pairs) MANY lasted longer in 170 and the script in 219: described, not tested.
+* **Round 10's tables and these tables disagree.** On round 10's tables 225 to 236 LONG against SCRIPTED, ties dropped at the cap, was 382 above, 406 below, p 0.41. On tables 401 to 412 it is 322 above,
+  422 below, p 2.8e-4. The per-table lines show the spread: LONG against SCRIPTED is 66 above, 34 below on table 401, and 33 above, 67 below on 403 and 37 above, 63 below on 407; table 409 goes the other way (54 above, 44 below). Twelve tables drawn by one rule do not decide the
+  matter in either direction, and that is as far as these two rounds go.
+* Points: LONG 5,117 a ball, MANY 4,214, SCRIPTED 3,410 (LONG against SCRIPTED 658 above, 447 below, 95 equal); the mean seconds are 115.6, 108.4 and 130.3 (the medians 57.9, 57.7 and 74.0).
+  The brains score more and the script lasts longer, as round 4 first saw.
+* Four balls ended `still` (MANY one, SCRIPTED three): a ball that lies still outside the lane for 5 seconds. They are in the counts as the seconds they played.
+
+**What it means.** The registered question was whether the 60-second cap was hiding a difference. **It was not, in the sense registered: with the limit at 600 seconds the brain still cannot be told
+apart from the script on seconds (Q1) and neither can round 8's brain (Q2, at p 0.030, which alpha 0.01 does not call).** Round 10's `CANNOT` is not the ruler's. The ties-dropped readings, which are not the
+words, say SHORTER at 600 and, after seeing, at the cap on these tables too: the lead the script shows here was there before the limit was lifted, and it is on these tables, not beyond 60 seconds.
+It does not say a brain trained with the limit lifted could not do better: the trainer's reward, seconds capped at 60, never rewarded a ball for lasting longer, and that round is registered
+later or not at all. Of tables drawn by one rule in one simulation; nothing here is of Visual Pinball X or a real machine.

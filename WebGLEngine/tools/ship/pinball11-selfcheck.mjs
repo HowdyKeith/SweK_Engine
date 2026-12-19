@@ -198,5 +198,31 @@ section(() => {
     const me = src("tools/ship/pinball11-selfcheck.mjs"), plays = (me.match(/C\.(ballsRecord|sampleRecord|playGroup)\(/g) || []).length;
     ok("!! THIS GATE READS NO RECORD OF THE ROUND'S AND STARTS NO PROCESS: it reads the prior rounds' committed files and plants its own", !/path\.join\(ENG, C\.RESULTS\)|src\(C\.RESULTS\)|readFileSync\(path\.join\(ENG, "brain\/pinball11/.test(me) && !new RegExp("child" + "_process|spa" + "wn\\(").test(me) && plays > 0);
 });
+
+// === THE VERDICT (brain/PINBALL11_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 75fa41765 before it was read, and is read here from the file; three of its balls played again)");
+section(() => {
+    const bytes = read(C.RESULTS), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, CTX);
+    ok("!! the results file is the one the run wrote: 56 records (meta, 3 samples, 52 groups of 100), sha256 344d33fa0063...", lines.length === 56 && lines.filter((r) => r.kind === "meta").length === 1 && lines.filter((r) => r.kind === "sample").length === 3 &&
+        lines.filter((r) => r.kind === "balls").length === 52 && C.sha256(bytes) === "344d33fa0063a3efe5a3b35482b8b340c37e5bd5388bcb2a090f667b9f8b5821");
+    const doc = src("brain/PINBALL11_WIP.md"), sec = doc.slice(doc.indexOf("## 7. The result")), block = sec.split("**The reading, verbatim:**")[1].split("**Against the expectations.**")[0].split("\n").filter((l) => l.startsWith("    ")).map((l) => l.slice(4));
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once: all 28 lines equal the document's verbatim block", R.checks.length === 0 && block.length === 28 && J(C.readingLines(R)) === J(block), `${block.length} lines`);
+    ok("!! *** Q1 WITH THE LIMIT AT 600 SECONDS THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES (509 to 619, 72 equal, p 0.29) ***", R.tests.Q1.word === C.WORDS.Q1[2] && R.tests.Q1.above === 509 && R.tests.Q1.below === 619 && R.tests.Q1.ties === 72 && R.tests.Q1.p > 0.28 && R.tests.Q1.p < 0.29, String(R.tests.Q1.p));
+    ok("!! *** Q2 WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES (491 to 638, 71 equal, p 0.030: above alpha 0.01) ***", R.tests.Q2.word === C.WORDS.Q2[2] && R.tests.Q2.above === 491 && R.tests.Q2.below === 638 && R.tests.Q2.ties === 71 && R.tests.Q2.p > 0.03 && R.tests.Q2.p < 0.031, String(R.tests.Q2.p));
+    ok("!! the ties-dropped readings, registered beside the words and not the words: both SHORTER, Q1 at p 1.2e-3, Q2 at p 1.4e-5", R.tests.Q1.dropped.word === C.WORDS.Q1[1] && R.tests.Q2.dropped.word === C.WORDS.Q2[1] && R.tests.Q1.dropped.p > 1.1e-3 && R.tests.Q1.dropped.p < 1.2e-3 &&
+        R.tests.Q2.dropped.p > 1.3e-5 && R.tests.Q2.dropped.p < 1.4e-5, `${R.tests.Q1.dropped.p} ${R.tests.Q2.dropped.p}`);
+    ok("!! the capped readings on these balls, described: both CANNOT (322 to 422 with 456 equal; 321 to 419 with 460 equal), and the script's balls alive at 60, 120, 300 and 600 seconds are 666, 423, 146 and 28 of 1,200", R.capped.Q1.word === C.WORDS.Q1[2] && R.capped.Q1.above === 322 && R.capped.Q1.below === 422 && R.capped.Q1.ties === 456 &&
+        R.capped.Q2.word === C.WORDS.Q2[2] && R.capped.Q2.above === 321 && R.capped.Q2.below === 419 && R.capped.Q2.ties === 460 && J(R.desc.SCRIPTED.alive) === J([666, 423, 146, 28]) && J(R.desc.LONG.alive) === J([586, 358, 133, 24]) && J(R.desc.MANY.alive) === J([591, 360, 103, 14]));
+    const by = (p, g) => lines.find((r) => r.kind === "balls" && r.player === p && r.g === g).balls, again = [["LONG", CTX.long, 0, 0], ["SCRIPTED", null, 6, 50], ["MANY", CTX.many, 11, 99]].map(([p, br, g, i]) => { const b = by(p, g)[i];
+        return [b, { k: b.k, ...C.ballAt(p, br, C.tableOfK(b.k), b.s, 600) }]; });
+    ok("!! PLAYED AGAIN AFTER THE READING (chosen by position, not by score: LONG's first ball of group 0, SCRIPTED's 51st of group 6, MANY's last audit ball): the balls come out as their records to the bit",
+        again.length === 3 && again.every(([a, b]) => J(a) === J(b)) && again[0][0].s === 1010001 && again[1][0].s === 1010651 && again[2][0].s === 1011200, J(again.map(([a]) => a.s)));
+    const flat = doc.replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries both words, the commits, the run, the ties-dropped readings, the after-seeing part, every expectation against what came, and the miss",
+        res.includes(`\`${R.tests.Q1.word}\``) && res.includes(`\`${R.tests.Q2.word}\``) && /results 75fa41765/.test(res) && /\(`5f216e42f`\)/.test(res) && /One pass of 2\.2 minutes at four jobs, no restart/.test(res) && /\*\*Q2 `WITH THE LIMIT AT 600 SECONDS THE EARLIER BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES` missed my most likely word\.\*\*/.test(res) &&
+        /\*\*Not tested, after seeing the reading/.test(res) && /\*\*The cap did not hide the script's lead\.\*\*/.test(res) && /LONG lasted longer in 187 and the script in 197/.test(res) && /28 of 1,200 \(2\.3 percent\)/.test(res) && /\*\*What it means\.\*\*/.test(res));
+    const post = src("tools/ship/pinball11-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing, plays no group and no sample, and starts no process: it plays three balls again", !/C\.(ballsRecord|sampleRecord|playGroup)\(/.test(post) && (post.match(/C\.ballAt\(/g) || []).length === 1 && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
+});
 console.log(`\npinball11-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
