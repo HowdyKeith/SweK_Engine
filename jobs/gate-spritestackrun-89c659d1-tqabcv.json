@@ -11,5 +11,6 @@
  "commit": "89c659d1463924bfa917b514c44728a2c3dbe718",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round C second read: the Run gate now climbs a hardware ladder (the harness's d3d11 pair first); T1 and T2 are scored only if a rung reaches the GPU"
+ "note": "Round C second read: the Run gate now climbs a hardware ladder (the harness's d3d11 pair first); T1 and T2 are scored only if a rung reaches the GPU",
+ "sig": "cdf42b52ce09cecd90f6e1931ed5429d0dc956baebae9187e6e5dab72d0b0a8a"
 }
