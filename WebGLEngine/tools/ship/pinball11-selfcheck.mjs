@@ -6,7 +6,21 @@
 // that lifting the limit changes no ball that ended before 60 (on round 10's own committed balls, so no ball of THIS round is seen), the tests and the
 // ties-dropped reading on records it plants itself, the checks (each broken in turn), and the command. It plays about thirty balls and trains nothing.
 //
-// SABOTAGES: none logged yet (the gate is written; the sweep is next, and each row is logged here after it has been run).
+// SABOTAGES (2026-12-19, after the gate was written and committed, before the run; each run against this gate alone, then restored by md5; reds in brackets):
+//   L1 the limit is 60 [5] | L2 the cap is 100 [3] | L3 the audit table of ball j is 402 + j/100 [2] | L4 the audit seeds start one late [9] | L5 the home
+//   balls start one late [3] | L6 the brain's step limit has no lane grace [3] | L7 the brain's sim is built at limit 60 [2] | L8 the brain's launch is
+//   0.6 [3] | L9 NONE is the script [1] | L10 the home group plays on table 413 [1] | L11 core drops the end [4] | L12 ctxFrom does not check the sha [2]
+//   | L13 round 10's champion is brain 1's first record [4] | L14 round 10's sha is one digit off [4] | L15 five sample balls a table [2] | L16 the
+//   round-10 sample takes this round's seeds [2] | L17 a ball that reached 60 may stop there [2] | L18 the fresh ball is not capped [2] | L19 a ball may
+//   run to twice the limit [2] | L20 the launch strength is not checked [2] | L21 alpha 0.05 [1] | L22 Q1 reads LONG against MANY [1] | L23 the capped
+//   reading is not capped [1] | L24 alive at T needs more than T [1] | L25 the word comes from the ties-dropped reading [2] | L26 the home balls are
+//   weighed [4] | L27 balls takes a group 13 [1] | L28 the command prints the score [1] | L29 the command leaves NONE out of the run [1] | L30 a group
+//   skips its first ball [3] | L31 the ties-dropped reading keeps the ties [2] | L32 the home group's balls are on table 1 [2] | L33 the meta record says
+//   limit 60 [2] | L34 an expectation moved in the registration [1] | L35 ballsRecord plays LONG as MANY [1] | L36 the sample's second ball is at limit 60
+//   [1] | L37 the sample's fresh ball is at limit 600 [1] | L38 a group's balls are not checked against their tables [2] | L39 the fresh ball is looked up
+//   in group 0 [1] | L40 playGroup's default limit is 60 [1] | L41 ballsRecord's default limit is 60 [1] | L42 the command passes limit 60 [1]
+//   All 42 red by name, none skipped, every file md5-identical after. (One row of section 4 gained a mention of NO_CORRECTION AFTER the sweep, for definitionGates's census; the gate was re-run whole, all pass.) NOT sabotaged: ctxFrom's weights-hash check on round 10's champion (the committed record is consistent, so the check
+//   cannot differ on it; the gate computes the same hash itself) and the verdict section, which does not exist yet.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -159,7 +173,7 @@ section(() => {
     ok("!! a broken record set is refused by name and nothing is weighed", broke.every(([, L]) => { const r = C.reading(L, CTX, HASH); return r.tests === null && C.readingLines(r)[0] === "A CHECK FAILED, AND THE READING IS NOT WEIGHED:"; }));
     const L = C.readingLines(Rt);
     ok("readingLines prints the checks, four players, twelve tables, both tests with their words and ties-dropped readings, the no-correction line, the capped line, the described line",
-        L.length === 1 + 1 + 4 + 1 + 12 + 6 + 1 + 1 + 1 && /^LONG  /.test(L[2]) && /^NONE  /.test(L[5]) && L[20] === "  " + C.WORDS.Q1[2] && L[25] === "  (two tests at alpha 0.01 each, no correction across them)" && /^described, the same two tests on each ball's seconds capped at 60/.test(L[26]) &&
+        L.length === 1 + 1 + 4 + 1 + 12 + 6 + 1 + 1 + 1 && /^LONG  /.test(L[2]) && /^NONE  /.test(L[5]) && L[20] === "  " + C.WORDS.Q1[2] && L[25] === "  (" + C.NO_CORRECTION + ")" && C.NO_CORRECTION === "two tests at alpha 0.01 each, no correction across them" && /^described, the same two tests on each ball's seconds capped at 60/.test(L[26]) &&
         /^  the ties-dropped reading \(registered beside the word, not the word\): 200 above, 300 below; p .*: WITH THE LIMIT AT 600 SECONDS THE BRAIN KEEPS THE BALL ALIVE SHORTER THAN THE SCRIPT ON NEW TABLES$/.test(L[21]) && /^described: on seconds, LONG against MANY /.test(L[27]), J(L.slice(19, 22)));
     function cutCtx() { return C.ctxFrom((f) => (f === C.BASE10 ? Buffer.from("x") : read(f))); }
 });
