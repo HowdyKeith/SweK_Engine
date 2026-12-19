@@ -1,0 +1,73 @@
+
+1. THE HEADER: the files, the jobs, and a browser   (the section before took 0.0 s)
+  PASS  the jobs are the registered ones: 8 exact (V1 and V2 at four quarter turns), 3 odd yaws, 3 orderings of six stacks, 2 costs (100 and 1000 stacks)
+  PASS  the model is the voxeliser's 3690 voxels cut into 18 slices, and a cost frame is 1280 x 720 at origin 0,0 in the V5 view
+
+2. SWIFTSHADER: the same software renderer on every box (E1 to E4 read; the cost is a CPU's, printed as one)   (the section before took 0.4 s)
+  PASS  the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test (so no frame time from it is scored as a GPU)   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh
+  PASS  the page reached a WebGL2 context and drew every job with no page error   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); WebGL 2.0 (OpenGL ES 3.0 Chromium); 2.1 s
+
+3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): no software flag, so the browser takes the hardware it finds   (the section before took 2.8 s)
+  PASS  the hardware launch reached a WebGL2 context and drew every job with no page error   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); 8.8 s
+  ----  the "hardware" launch reported a SOFTWARE renderer (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)): it is read as software, and T1 and T2 are NOT scored from it
+
+4. THE ROWS ON "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" (a SOFTWARE adapter, software launch)   (the section before took 9.3 s)
+  PASS  E1: E1 V1 yaw 0: the GPU render equals the reference byte for byte (RGBA, every pixel)   5229 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 90: the GPU render equals the reference byte for byte (RGBA, every pixel)   4599 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 180: the GPU render equals the reference byte for byte (RGBA, every pixel)   5184 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 270: the GPU render equals the reference byte for byte (RGBA, every pixel)   4599 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 0: the GPU render equals the reference byte for byte (RGBA, every pixel)   4648 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 90: the GPU render equals the reference byte for byte (RGBA, every pixel)   4088 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 180: the GPU render equals the reference byte for byte (RGBA, every pixel)   4608 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 270: the GPU render equals the reference byte for byte (RGBA, every pixel)   4088 covered pixels, 0 differ
+  ----  E2 V1 yaw 17: 6 of 5437 covered pixels differ (0.110 percent); first at (65,54): gpu 0,0,0,0 reference 8,41,161,255
+  ----  E2 V1 yaw 45: 2 of 5281 covered pixels differ (0.038 percent); first at (43,52): gpu 8,41,161,255 reference 72,12,30,255
+  ----  E2 V1 yaw 123: 3 of 5104 covered pixels differ (0.059 percent); first at (59,38): gpu 0,0,0,0 reference 134,8,8,255
+  ----  E2 HELD: at yaws 17, 45 and 123 degrees in V1 at most 0.5 percent of the covered pixels differ from the reference -- worst 0.110 percent
+  PASS  E2 is printed above and its numbers are finite (a verdict is not asserted)
+  PASS  E3: 100 stacks: renderer.info reads ONE draw call and exactly 2 * 100 * 18 = 3600 triangles   1 call(s), 3600 triangles
+  PASS  E3: 1000 stacks: renderer.info reads ONE draw call and exactly 2 * 1000 * 18 = 36000 triangles   1 call(s), 36000 triangles
+  PASS  E4: six stacks drawn in order, permuted and reversed come back as the SAME bytes (the depth test, not the draw order, decides what is in front)   28674 covered; permuted 0 differ, reversed 0 differ
+  ----  and against the reference: the six stacks at quarter-turn yaws differ from cpuRaster in 0 of 28674 covered pixels (0.000 percent)
+  PASS  E4 is not vacuous: the six stacks' pictures overlap on screen (pixels covered by two or more stacks, counted from the reference), so a draw-order result would show   765 pixels
+  PASS  and the GPU matches the reference on those overlapping quarter-turn stacks byte for byte   0 differ
+  ----  COST (SOFTWARE: a CPU rasterising, not a GPU), V5 at 1280 x 720, 6 timed frames after warm-up, a 1x1 read-back per frame so the GPU's work is included: 100 stacks median 23.20 ms (min 22.70); 1000 stacks median 219.00 ms (min 217.70); 18000 quads, 31.1 Mpx, overdraw 33.8x
+  ----  T1 NOT READ: the median frame at 1000 stacks is at most 16.7 ms -- 219.00 ms (a software renderer: not scored)
+  ----  T2 NOT READ: the 1000-stack median is at least 5 x the 100-stack median -- 9.44 x (a software renderer: not scored)
+  PASS  the cost medians are finite positive numbers (a verdict is not asserted)
+
+5. THE ROWS ON "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" (a SOFTWARE adapter, hardware launch)   (the section before took 0.2 s)
+  PASS  E1: E1 V1 yaw 0: the GPU render equals the reference byte for byte (RGBA, every pixel)   5229 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 90: the GPU render equals the reference byte for byte (RGBA, every pixel)   4599 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 180: the GPU render equals the reference byte for byte (RGBA, every pixel)   5184 covered pixels, 0 differ
+  PASS  E1: E1 V1 yaw 270: the GPU render equals the reference byte for byte (RGBA, every pixel)   4599 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 0: the GPU render equals the reference byte for byte (RGBA, every pixel)   4648 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 90: the GPU render equals the reference byte for byte (RGBA, every pixel)   4088 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 180: the GPU render equals the reference byte for byte (RGBA, every pixel)   4608 covered pixels, 0 differ
+  PASS  E1: E1 V2 yaw 270: the GPU render equals the reference byte for byte (RGBA, every pixel)   4088 covered pixels, 0 differ
+  ----  E2 V1 yaw 17: 6 of 5437 covered pixels differ (0.110 percent); first at (65,54): gpu 0,0,0,0 reference 8,41,161,255
+  ----  E2 V1 yaw 45: 2 of 5281 covered pixels differ (0.038 percent); first at (43,52): gpu 8,41,161,255 reference 72,12,30,255
+  ----  E2 V1 yaw 123: 3 of 5104 covered pixels differ (0.059 percent); first at (59,38): gpu 0,0,0,0 reference 134,8,8,255
+  ----  E2 HELD: at yaws 17, 45 and 123 degrees in V1 at most 0.5 percent of the covered pixels differ from the reference -- worst 0.110 percent
+  PASS  E2 is printed above and its numbers are finite (a verdict is not asserted)
+  PASS  E3: 100 stacks: renderer.info reads ONE draw call and exactly 2 * 100 * 18 = 3600 triangles   1 call(s), 3600 triangles
+  PASS  E3: 1000 stacks: renderer.info reads ONE draw call and exactly 2 * 1000 * 18 = 36000 triangles   1 call(s), 36000 triangles
+  PASS  E4: six stacks drawn in order, permuted and reversed come back as the SAME bytes (the depth test, not the draw order, decides what is in front)   28674 covered; permuted 0 differ, reversed 0 differ
+  ----  and against the reference: the six stacks at quarter-turn yaws differ from cpuRaster in 0 of 28674 covered pixels (0.000 percent)
+  PASS  E4 is not vacuous: the six stacks' pictures overlap on screen (pixels covered by two or more stacks, counted from the reference), so a draw-order result would show   765 pixels
+  PASS  and the GPU matches the reference on those overlapping quarter-turn stacks byte for byte   0 differ
+  ----  COST (SOFTWARE: a CPU rasterising, not a GPU), V5 at 1280 x 720, 30 timed frames after warm-up, a 1x1 read-back per frame so the GPU's work is included: 100 stacks median 22.80 ms (min 22.20); 1000 stacks median 217.70 ms (min 216.40); 18000 quads, 31.1 Mpx, overdraw 33.8x
+  ----  T1 NOT READ: the median frame at 1000 stacks is at most 16.7 ms -- 217.70 ms (a software renderer: not scored)
+  ----  T2 NOT READ: the 1000-stack median is at least 5 x the 100-stack median -- 9.55 x (a software renderer: not scored)
+  PASS  the cost medians are finite positive numbers (a verdict is not asserted)
+
+8. THE DEMO PAGE (sprite-stack.html): it loads, it draws 24 stacks as ONE call, and its pixels are the reference's   (the section before took 0.1 s)
+  PASS  the page started with no page error and its status line names the view, 24 stacks of 18 slices, ONE draw call and 432 quads   V1 lean 1 | 24 stacks, 18 slices each | draw calls: 1, quads: 432 | 34 fps | ANGLE (Google, Vulkan 1.3.0 (Swif
+  PASS  the page's canvas is exactly the stage under the bar (it fits: nothing hangs off the window)   canvas 1000 x 599 at (0, 61) in a 1000 x 660 window
+  PASS  the page's canvas equals the reference raster of the same 24 stacks (the page's own layout, the canvas over the page's background), within 0.5 percent of the covered pixels (24 stacks at yaws i*37, mostly not quarter turns)   182 of 123574 covered pixels differ (0.147 percent), canvas 1000 x 599 at (0, 61)
+
+9. THE GATE'S OWN CLOCK (row T3)   (the section before took 6.9 s)
+  ----  T3 HELD: the gate takes 120 s or less on the rig -- 19.7 s
+  PASS  the gate's clock is a number (a verdict is not asserted)
+
+39/39 checks pass

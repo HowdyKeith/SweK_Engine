@@ -1,0 +1,13 @@
+{
+ "id": "gate-spritestackrun-eade91ca-tqa88q",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 61.943,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-19T08:04:15.742Z",
+ "note": ""
+}
