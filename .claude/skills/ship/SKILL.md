@@ -178,6 +178,15 @@ writes nothing.
 both read RED whatever the tree holds (measured on v4837: both exit 1 shallow, both exit 0 after `git fetch --unshallow`). `afterVerdict` now says `NOT GRADED` for them and exits 3 -- run `git fetch --unshallow` and
 the command again; do not treat either as a defect in the round, and do not treat exit 3 as a pass.
 
+*** AND TWO MORE KINDS (2026-12-19). *** The plan also holds every gate whose code calls a gate-list walker
+(enumerateGates, gateFiles, walkGates, allGates, walkMjs) and sits over the line: a merge that adds gates moves what
+those count. And `node tools/ship/afterVerdict.mjs --changed [--base <ref>] [--cap-s N]` ADDS the gates the range itself
+touched that the verdict's sweep skipped for being over the line (default base origin/main; use the commit main was at
+BEFORE the merge, as origin/main is the commit you are on after a fast-forward). It is opt in because it can cost most of
+an hour: v4950's range was 34 gates and 25 minutes recorded. It prints that cost first. `--cap-s N` leaves
+off the gates recorded over N seconds and lists each NOT RUN with its cost -- exit 3, never a pass. A base it cannot
+resolve is refused (exit 2); on a shallow clone `--base HEAD` is the answer that always works.
+
 ### 4c. Fold the sweep's timings into the monotone ledger -- AFTER verify, not only before (carried from the orrery-seeded branch, where it was numbered 4b; renumbered at its merge into the line that already had a 4b)
 
     node tools/ship/observedGates.mjs --write          # again; step 3 ran it against the PREVIOUS sweep

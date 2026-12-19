@@ -52,6 +52,21 @@
 //   F4. --changed with its default base (origin/main, which is now this very commit) lists 0 gates and says so. That is the
 //       right answer after a fast-forward and not a defect.
 //   F5. --cap-s 120 puts budgetExile (130.5 s recorded) in the NOT RUN list WITH its cost, and the run exits 3, not 0.
+// READ ONCE, AFTER THE CODE (2026-12-19, SwiftShader box, the tree at 4846f074b plus the code below):
+//   F1  RIGHT.  The 7 new enumerator gates ran alone, serially: changedPaths, moduleRefs, exitBusy, checkerCensus, constantRows, wasmTeardown and
+//               vendoredLicences all exit 0, 0 RED.
+//   F2  WRONG, AND IN THE OPPOSITE DIRECTION. I forecast records that had gone stale LOW. They read stale HIGH: the 7 together took 29.1 s against 126 s
+//               recorded (0.23x). moduleRefs took 1.9 s against 77.5 s recorded -- UNDER the sweep's 3,000 ms line, so it is only on this plan because a
+//               loaded reading evicted it; changedPaths took 7.4 s against 29.4 s. None was over 2x its record (the worst was vendoredLicences at 1.35x).
+//               So the stale-record note below fires on the other kind of stale (a record far BELOW the measurement, as orphanScan's 31.5 s against 397 s);
+//               a record far ABOVE the measurement costs only the plan's printed estimate.
+//   F3  RIGHT ON THE COUNT: --changed --base da88e3b4f lists 34 gates (my hand count was 34); 31 of them were not on the plan already (111 against 80).
+//               Their recorded cost is 1,507 s (25 min), of which baselineHygiene is 391 s. THE 0-RED HALF OF F3 IS READ BELOW, BY RUNNING THEM.
+//   F4  RIGHT.  --changed with the default base reads 0 gates (origin/main is the commit it is run on) and says so; the 1 file it names is this uncommitted edit.
+//   F5  WRONG ON THE GATE, RIGHT ON THE SHAPE. I named budgetExile (130.5 s). It is on the plan for other reasons (it reads the timing record and guards
+//               three records), and the cap by design leaves off only a gate there for the range's sake alone. The gate the 120 s cap leaves off is
+//               baselineHygiene-selfcheck (390.9 s recorded). Exit 3 for a capped run is proven by the fixtures (section 6e of the gate), not by a real
+//               run of the command.
 // NOT BUILT: the gates whose SUBJECT a merge changed (a gate unchanged over a module that changed). That is the larger
 // question and gateSelection/changedPaths already work on it; this round asks only for gates that were themselves touched.
 "use strict";
@@ -72,10 +87,31 @@ export const TIMING_READER = /sweep-timings|quickSweep\.mjs|sweepCoverage\.mjs|s
 
 const rel = (g) => path.relative(ENG, path.resolve(ENG, g)).split(path.sep).join("/");
 
-/** Gates whose CODE (comments stripped) names the timing record or a module that reads it. */
-export function timingReaders({ gates = null, read = (g) => fs.readFileSync(path.resolve(ENG, g), "utf8") } = {}) {
+const readSource = (g) => fs.readFileSync(path.resolve(ENG, g), "utf8");
+
+/** The gates whose CODE (comments stripped, so a mention in prose selects nothing) matches `re`. */
+function codeMatching(re, { gates = null, read = readSource } = {}) {
     const all = (gates || enumerateGates()).map(rel);
-    return all.filter((g) => { try { return TIMING_READER.test(noComments(read(g))); } catch { return false; } });
+    return all.filter((g) => { try { return re.test(noComments(read(g))); } catch { return false; } });
+}
+
+/** Gates whose CODE (comments stripped) names the timing record or a module that reads it. */
+export function timingReaders({ gates = null, read = readSource } = {}) {
+    return codeMatching(TIMING_READER, { gates, read });
+}
+
+// *** 2026-12-19 -- A FOURTH KIND: A GATE THAT COUNTS THE GATES. *** A merge that adds gates moves what these count (the gate list
+// itself is the thing a merge changes most). They are found by what their CODE calls, not by a hand list: the five names below
+// are the tree's gate-list walkers (enumerateGates is gateSweep's; gateFiles, walkGates, allGates and walkMjs are the other
+// spellings measured in the tree on 2026-12-19). Over the sweep's line, or never timed, one goes on the plan; under it the
+// quick sweep runs it and it is left off.
+export const GATE_ENUMERATOR = /\b(?:enumerateGates|gateFiles|walkGates|allGates|walkMjs)\b/;
+
+/** The gates that call a gate-list walker and that the quick sweep does not run (over its line in the record, or never timed). */
+export function gateEnumerators({ gates = null, read = readSource, timings = null } = {}) {
+    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000;
+    return codeMatching(GATE_ENUMERATOR, { gates, read }).filter((g) => !(t.timings?.[g] <= budget))
+        .map((g) => ({ gate: g, ms: t.timings?.[g] ?? null }));
 }
 
 /** The gates nothing at ship time runs that are a frozen record's only guard -- recordReach's `blockers`. */
@@ -106,16 +142,48 @@ export function treeRatchets({ timings = null } = {}) {
         .map((x) => ({ gate: x.gate, holds: [...x.holds], ms: t.timings?.[x.gate] ?? null }));
 }
 
-/** All three lists, joined, each gate with why it is on the plan. Sorted by path so two boxes print the same order. */
-export function plan({ gates = null, read, r = null, timings = null } = {}) {
-    const why = new Map();
-    const add = (g, w) => { if (!why.has(g)) why.set(g, []); why.get(g).push(w); };
-    for (const g of timingReaders({ gates, read })) add(g, "reads the timing record the verdict rewrote");
+// *** 2026-12-19 -- A FIFTH KIND, OPT IN: A GATE THIS RANGE ITSELF CHANGED THAT THE SWEEP DID NOT RUN. *** Not on the default plan, because
+// a ship's own verdict has just run the changed gates under the line and the question is only the ones over it, which can cost
+// the better part of an hour for what v4950 measured as nothing. --changed [--base <ref>] [--cap-s N] asks it, and says what it costs.
+
+/** What a range added, modified or renamed, from git, relative to the engine folder: committed since the merge base of `base` and HEAD, uncommitted, and untracked. `run` is injectable so a gate can drive a refusal. */
+export function changedFiles({ base = "origin/main", cwd = ENG, run = (args) => spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000, maxBuffer: 64 * 1024 * 1024 }) } = {}) {
+    const git = (args) => { const r = run(args); return r && r.status === 0 ? String(r.stdout) : null; };
+    const mb = (git(["merge-base", base, "HEAD"]) || "").trim();
+    if (!mb) return { ok: false, base, why: `no merge base between '${base}' and HEAD -- a ref that does not exist, or a shallow clone that cannot see it. Fetch it, or pass --base <commit> (--base HEAD asks only for what is uncommitted)` };
+    const tracked = git(["diff", "--name-only", "--relative", "--diff-filter=AMR", mb, "--", "."]);
+    if (tracked == null) return { ok: false, base, why: `git diff against the merge base ${mb.slice(0, 9)} failed` };
+    const untracked = git(["ls-files", "--others", "--exclude-standard", "--", "."]) || "";
+    const files = [...new Set((tracked + "\n" + untracked).split("\n").map((f) => f.trim().split("\\").join("/")).filter(Boolean))].sort();
+    return { ok: true, base, mergeBase: mb, files };
+}
+
+/** The changed files that are gates the quick sweep does not run (over its line in the record, or never timed). */
+export function changedGates({ files = [], gates = null, timings = null } = {}) {
+    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000;
+    const isGate = new Set((gates || enumerateGates()).map(rel));
+    return files.filter((f) => isGate.has(f)).filter((g) => !(t.timings?.[g] <= budget)).map((g) => ({ gate: g, ms: t.timings?.[g] ?? null }));
+}
+
+/** All the lists, joined, each gate with why it is on the plan and what the record says it costs. Sorted by path so two boxes print the same order.
+ *  `changed` ({ files, base, capMs }) adds the opt-in kind; a gate on the plan ONLY for that reason and recorded over `capMs` is `capped` (listed, not run). */
+export function plan({ gates = null, read, r = null, timings = null, changed = null } = {}) {
+    const why = new Map(), ms = new Map();
+    const t = timings || readTimings(ENG);
+    const add = (g, w, kind) => { if (!why.has(g)) why.set(g, []); why.get(g).push({ w, kind }); ms.set(g, t.timings?.[g] ?? null); };
+    const cost = (m) => m == null ? "never timed" : m + " ms";
+    for (const g of timingReaders({ gates, read })) add(g, "reads the timing record the verdict rewrote", "reader");
     for (const b of recordGuardians(r)) add(b.gate, "the only guard of " + b.records.join(", ") +
-        " and over the sweep's line (" + (b.ms == null ? "never timed" : b.ms + " ms") + ")");
-    for (const x of treeRatchets({ timings })) add(x.gate, "holds a tree-wide count a merge moves (" + x.holds.join(", ") +
-        ") and is over the sweep's line (" + (x.ms == null ? "never timed" : x.ms + " ms") + ")");
-    return [...why.keys()].sort().map((g) => ({ gate: g, why: why.get(g) }));
+        " and over the sweep's line (" + cost(b.ms) + ")", "guard");
+    for (const x of treeRatchets({ timings: t })) add(x.gate, "holds a tree-wide count a merge moves (" + x.holds.join(", ") +
+        ") and is over the sweep's line (" + cost(x.ms) + ")", "ratchet");
+    for (const x of gateEnumerators({ gates, read, timings: t })) add(x.gate, "enumerates the gate list, so a merge that adds gates moves what it counts, and is over the sweep's line (" + cost(x.ms) + ")", "enumerator");
+    if (changed) for (const x of changedGates({ files: changed.files, gates, timings: t })) add(x.gate, "changed since " + changed.base + " and over the sweep's line (" + cost(x.ms) + "): the verdict's sweep did not run it", "changed");
+    return [...why.keys()].sort().map((g) => {
+        const e = why.get(g), m = ms.get(g);
+        return { gate: g, why: e.map((x) => x.w), kinds: [...new Set(e.map((x) => x.kind))], ms: m,
+            capped: !!changed && changed.capMs != null && m != null && m > changed.capMs && e.every((x) => x.kind === "changed") };
+    });
 }
 
 // *** v4838 -- TWO GATES READ GIT HISTORY, AND THE PUBLISH ROUTE THE TREE PRINTS CLONES --depth 1. *** Keith's rig ran this command on the v4837 clone and got two REDs after an ALL GREEN verdict:
@@ -139,25 +207,35 @@ export function isShallow({ cwd = ENG, probeMs = 20000, run = (args) => spawnSyn
     return !!r && r.status === 0 && String(r.stdout).trim() === "true";
 }
 
-/** What the run came to: reds beat everything (1); gates that could not be graded come next (3) so a shallow clone is never read as a pass; otherwise 0. */
+/** What the run came to: reds beat everything (1); gates that could not be graded come next (3) so a shallow clone, or a cap, is never read as a pass; otherwise 0.
+ *  An ungraded entry with kind "cap" was left off by --cap-s; any other is one a shallow clone cannot answer. */
 export function outcome({ reds = [], ungraded = [], total = 0 } = {}) {
-    if (reds.length) return { code: 1, line: `${reds.length} RED -- fix before the rig is asked` + (ungraded.length ? `; ${ungraded.length} more NOT GRADED (shallow clone)` : "") };
-    if (ungraded.length) return { code: 3, line: `${total - ungraded.length} green, ${ungraded.length} NOT GRADED: this clone is shallow (depth 1) and ${ungraded.map((u) => u.gate).join(", ")} read git history. Run: git fetch --unshallow   and then this command again` };
+    const cap = ungraded.filter((u) => u.kind === "cap"), hist = ungraded.filter((u) => u.kind !== "cap");
+    const capNote = cap.length ? `${cap.length} over the --cap-s cap NOT RUN: ${cap.map((u) => `${u.gate} (${u.ms} ms recorded)`).join(", ")}` : "";
+    if (reds.length) return { code: 1, line: `${reds.length} RED -- fix before the rig is asked` + (hist.length ? `; ${hist.length} more NOT GRADED (shallow clone)` : "") + (capNote ? "; " + capNote : "") };
+    if (ungraded.length) {
+        const bits = [];
+        if (hist.length) bits.push(`this clone is shallow (depth 1) and ${hist.map((u) => u.gate).join(", ")} read git history. Run: git fetch --unshallow   and then this command again`);
+        if (cap.length) bits.push(`${capNote}. Raise --cap-s, or run each alone`);
+        return { code: 3, line: `${total - ungraded.length} green, ${ungraded.length} NOT GRADED: ` + bits.join("; ") };
+    }
     return { code: 0, line: "all " + total + " green" };
 }
 
-/** Run each gate alone and serially. `run` is injectable so the gate can drive a red and a timeout cheaply. When `shallow`, the NEEDS_HISTORY gates are not run: they are pushed onto `ungraded` (if given). */
-export function runAll(list, { timeoutMs = 900000, cwd = ENG, out = (m) => console.log(m), shallow = false, ungraded = [],
+/** Run each gate alone and serially. `run` is injectable so the gate can drive a red and a timeout cheaply. When `shallow`, the NEEDS_HISTORY gates are not run: they are pushed onto `ungraded` (if given). A `capped` entry is not run either: it is pushed with kind "cap" and its recorded cost. A gate that takes more than three times its recorded cost (and over 30 s) says its record is stale. */
+export function runAll(list, { timeoutMs = 900000, cwd = ENG, out = (m) => console.log(m), shallow = false, ungraded = [], now = () => Date.now(),
                                run = (g) => spawnSync(process.execPath, [g], { cwd, timeout: timeoutMs, stdio: "ignore" }) } = {}) {
     const reds = [];
     for (const [i, p] of list.entries()) {
         if (shallow && NEEDS_HISTORY[p.gate]) { ungraded.push({ gate: p.gate, why: NEEDS_HISTORY[p.gate] }); out(`  SKIP  ${i + 1}/${list.length}  ${p.gate}  -- needs git history; this clone is shallow (git fetch --unshallow)`); continue; }
-        const t0 = Date.now();
+        if (p.capped) { ungraded.push({ gate: p.gate, kind: "cap", ms: p.ms, why: "over the --cap-s cap" }); out(`  SKIP  ${i + 1}/${list.length}  ${p.gate}  -- recorded ${p.ms} ms, over the --cap-s cap: NOT RUN`); continue; }
+        const t0 = now();
         const r = run(p.gate);
-        const ms = Date.now() - t0;
+        const ms = now() - t0;
+        const stale = p.ms != null && ms > 30000 && ms > 3 * p.ms ? `  (recorded ${p.ms} ms: the record is ${(ms / p.ms).toFixed(1)}x stale)` : "";
         const code = r.signal ? "killed (" + r.signal + ")" : r.status;
-        if (r.status === 0 && !r.signal) out(`  ok    ${i + 1}/${list.length}  ${p.gate}  ${ms} ms`);
-        else { reds.push({ gate: p.gate, code, ms, why: p.why }); out(`  RED   ${i + 1}/${list.length}  ${p.gate}  exit ${code}  ${ms} ms  -- ${p.why.join("; ")}`); }
+        if (r.status === 0 && !r.signal) out(`  ok    ${i + 1}/${list.length}  ${p.gate}  ${ms} ms${stale}`);
+        else { reds.push({ gate: p.gate, code, ms, why: p.why }); out(`  RED   ${i + 1}/${list.length}  ${p.gate}  exit ${code}  ${ms} ms${stale}  -- ${p.why.join("; ")}`); }
     }
     return reds;
 }
@@ -166,14 +244,29 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     // 2026-12-09: this box's sweep files from the profile when the checkout has none (boxTimings.seedBoxFiles)
     { const BT = await import("./boxTimings.mjs"), root = BT.ENG, seeded = BT.seedBoxFiles(root);
       if (seeded.length) console.log(`[box] this box's sweep files from ${BT.profileBoxDir()}: ${seeded.join(", ")}`); }
-    const cli = parseOrExit("afterVerdict", { values: { "--timeout-s": "number" }, flags: ["--list"] });
+    const cli = parseOrExit("afterVerdict", { values: { "--timeout-s": "number", "--cap-s": "number", "--base": "string" }, flags: ["--list", "--changed"] });
     const timeoutMs = (cli.values["--timeout-s"] || 900) * 1000;
-    const p = plan(), shallow = isShallow();
+    const wantChanged = cli.flags.has("--changed"), capS = cli.values["--cap-s"] ?? null, baseRef = cli.values["--base"] ?? null;
+    // an option that means nothing without --changed is refused, not ignored (cliArgs.mjs: an option ignored in silence cost 1,914 s once)
+    if (!wantChanged && (capS != null || baseRef != null)) { console.error("[afterVerdict] --base and --cap-s only mean something with --changed; refusing rather than ignoring them"); process.exit(2); }
+    let changed = null;
+    if (wantChanged) {
+        const c = changedFiles({ base: baseRef ?? "origin/main" });
+        if (!c.ok) { console.error("[afterVerdict] --changed: " + c.why); process.exit(2); }
+        changed = { files: c.files, base: c.base, capMs: capS == null ? null : capS * 1000 };
+        console.log(`[afterVerdict] --changed: ${c.files.length} files differ from the merge base of ${c.base} and HEAD (${c.mergeBase.slice(0, 9)}), uncommitted and untracked included`);
+    }
+    const p = plan({ changed }), shallow = isShallow();
     const readers = p.filter((x) => x.why.some((w) => w.startsWith("reads"))).length;
     const guards = p.filter((x) => x.why.some((w) => w.startsWith("the only guard"))).length;
-    console.log(`[afterVerdict] ${p.length} gates: ${readers} read the timing record, ${guards} are a frozen record's only guard and over the sweep's line`);
+    const enums = p.filter((x) => x.kinds.includes("enumerator")).length, chg = p.filter((x) => x.kinds.includes("changed")).length;
+    console.log(`[afterVerdict] ${p.length} gates: ${readers} read the timing record, ${guards} are a frozen record's only guard and over the sweep's line, ${enums} enumerate the gate list` + (changed ? `, ${chg} were changed since ${changed.base} and are over the sweep's line` : ""));
+    if (changed) {
+        const mine = p.filter((x) => x.kinds.includes("changed")), rec = mine.reduce((n, x) => n + (x.ms || 0), 0), capped = mine.filter((x) => x.capped);
+        console.log(`[afterVerdict] the changed kind alone: ${mine.length} gates, ${Math.round(rec / 1000)} s recorded` + (capped.length ? `; ${capped.length} over the ${capS} s cap are listed and NOT RUN` : "") + (mine.some((x) => x.ms == null) ? "; never-timed gates count as 0 s" : ""));
+    }
     if (shallow) console.log(`[afterVerdict] this is a SHALLOW clone: ${Object.keys(NEEDS_HISTORY).join(" and ")} read git history and will be reported NOT GRADED, not run`);
-    if (cli.flags.has("--list")) { for (const x of p) console.log(`  ${x.gate}  -- ${x.why.join("; ")}` + (shallow && NEEDS_HISTORY[x.gate] ? "  [needs history]" : "")); }
+    if (cli.flags.has("--list")) { for (const x of p) console.log(`  ${x.gate}  -- ${x.why.join("; ")}` + (shallow && NEEDS_HISTORY[x.gate] ? "  [needs history]" : "") + (x.capped ? "  [over the cap: NOT RUN]" : "")); }
     else {
         const ungraded = [], reds = runAll(p, { timeoutMs, shallow, ungraded }), o = outcome({ reds, ungraded, total: p.length });
         console.log(`[afterVerdict] ${o.line}`);
