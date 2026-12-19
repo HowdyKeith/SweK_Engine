@@ -2201,5 +2201,27 @@ console.log("\n51. PART 138: LPLC2'S SHARE OF THE LOOMING PEAK -- PART 121'S FOR
     ok("!! popTerm110 refuses a trace whose length is not the r/v's timeline, and a negative delay",
         /the trace has 3 frames/.test(msg(() => P.popTerm110(rv, [1, 2, 3], 1, 0))) && /the delay is seconds >= 0/.test(msg(() => P.popTerm110(rv, tr, 1, -0.001))));
 }
+// 2026-12-19 ROUND E (E5) -- the eye-map guard compared the real path to the repository root with startsWith(root + sep), which on win32 reads a differently-cased spelling of a path INSIDE the repository as
+// outside it (shown on path.win32 strings; that fs.realpathSync keeps the typed case on win32 is Node's documented behaviour and was NOT run on this Linux box). The command now calls insideRoot (path.relative)
+// at all seven sites. SABOTAGED 2026-12-19, each alone on a backup copy of the command and restored (md5 checked), every one red by name: P1 one site back on startsWith 1 red | P2 the helper's body made
+// startsWith(root + sep) 1 | P3 the helper's body made startsWith(root) (a sibling folder counts as inside) 2 | P4 the root itself excluded 2 | P5 isAbsolute dropped (another drive counts as inside) 1 | P6 the
+// helper renamed 10 (every dry-run row that spawns the command fails too) | P7 the "..\\" prefix test dropped 2 | P8 the exact ".." test dropped 2. Control Q0 (no change) 0 red. P4's FIRST VERSION WENT 0 RED: it
+// removed `r === ""` from the helper, a branch that was redundant (relative() of the root to itself is "" and "" passes the other three tests); the branch was deleted from the helper and P4 now excludes the root.
+// ===== Round E -- THE EYE-MAP GUARD'S COMPARISON (tools/ship/takeLplc2Population.mjs) ==========================================================================================
+{
+    const src = fs.readFileSync(path.join(ENG, "tools", "ship", "takeLplc2Population.mjs"), "utf8");
+    const line = src.split("\n").find((l) => /^const insideRoot = /.test(l)), fn = line ? (p) => new Function("path", `${line.replace(/\/\/.*$/, "").replace(/^const insideRoot = /, "return ")}`)(p) : null;
+    const win = fn && fn(path.win32), pos = fn && fn(path.posix), W = "C:\\Users\\Keith\\SweK_Engine";
+    ok("!! the eye-map guard's comparison is ONE line the gate can run: insideRoot, defined once in the command", Boolean(line) && typeof win === "function" && typeof pos === "function", line ? line.slice(0, 90) : "no insideRoot line found");
+    ok("!! on win32 a CASE-DIFFERENT spelling of a path inside the repository is INSIDE (the startsWith it replaced said outside), and a sibling folder, another drive and the parent are outside",
+        win && win("c:\\users\\keith\\swek_engine\\eyemap.json", W) === true && win(W + "\\eyemap.json", W) === true && win(W, W) === true
+        && win("C:\\Users\\Keith\\SweK_Engine2\\eyemap.json", W) === false && win("D:\\maps\\eyemap.json", W) === false && win("C:\\Users\\Keith", W) === false && win("C:\\Users\\Keith\\Documents\\eyemap.json", W) === false);
+    const R = "/home/user/SweK_Engine";
+    ok("on posix the root, a file under it and a nested one are inside; a sibling whose name only STARTS with the root's, the parent and an unrelated path are outside (case is significant there)",
+        pos && pos(R, R) === true && pos(R + "/eyemap.json", R) === true && pos(R + "/a/b.json", R) === true && pos("/home/user/SweK_Engine2/x.json", R) === false && pos("/home/user", R) === false && pos("/tmp/e.json", R) === false && pos("/home/user/swek_engine/x.json", R) === false);
+    ok("!! the old comparison is gone from all seven sites and every site calls insideRoot (a site left on startsWith would keep the case bypass)",
+        !/emReal\.startsWith\(root/.test(src) && (src.match(/if \(insideRoot\(emReal, root\)\) \{/g) || []).length === 7 && (src.match(/emReal = fs\.realpathSync\(path\.resolve\(em\)\)/g) || []).length === 7,
+        `${(src.match(/insideRoot\(emReal, root\)/g) || []).length} calls, ${(src.match(/emReal = fs\.realpathSync/g) || []).length} realpath reads`);
+}
 console.log(fails ? `\n${fails} of ${n} FAIL` : `\nall ${n} checks pass`);
 process.exit(fails ? 1 : 0);
