@@ -3182,7 +3182,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": 59838,
   "tools/ship/spriteStackPersp-selfcheck.mjs": 2063,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": 2056,
-  "tools/ship/pinball12-selfcheck.mjs": 39085
+  "tools/ship/pinball12-selfcheck.mjs": 39085,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": 5151,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": 4264,
+  "tools/ship/spriteStackJ-selfcheck.mjs": 5752,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": 7317
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6246,7 +6250,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": 0,
   "tools/ship/spriteStackPersp-selfcheck.mjs": 0,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": 0,
-  "tools/ship/pinball12-selfcheck.mjs": 0
+  "tools/ship/pinball12-selfcheck.mjs": 0,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": 0,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": 0,
+  "tools/ship/spriteStackJ-selfcheck.mjs": 0,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9310,7 +9318,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": "2026-12-19T10:36:52.700Z",
   "tools/ship/spriteStackPersp-selfcheck.mjs": "2026-12-19T12:37:24.154Z",
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": "2026-12-19T12:37:26.356Z",
-  "tools/ship/pinball12-selfcheck.mjs": "2026-12-19T14:54:10.887Z"
+  "tools/ship/pinball12-selfcheck.mjs": "2026-12-19T14:54:10.887Z",
+  "tools/ship/flyBridgeCold-selfcheck.mjs": "2026-12-19T22:07:52.402Z",
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": "2026-12-19T22:07:56.811Z",
+  "tools/ship/spriteStackJ-selfcheck.mjs": "2026-12-19T22:08:02.706Z",
+  "tools/ship/spriteStackJRun-selfcheck.mjs": "2026-12-19T22:08:10.173Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12350,7 +12362,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": 600000,
   "tools/ship/spriteStackPersp-selfcheck.mjs": 600000,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": 600000,
-  "tools/ship/pinball12-selfcheck.mjs": 600000
+  "tools/ship/pinball12-selfcheck.mjs": 600000,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": 600000,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackJ-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15409,7 +15425,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": true,
   "tools/ship/spriteStackPersp-selfcheck.mjs": true,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": true,
-  "tools/ship/pinball12-selfcheck.mjs": true
+  "tools/ship/pinball12-selfcheck.mjs": true,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": true,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": true,
+  "tools/ship/spriteStackJ-selfcheck.mjs": true,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18832,7 +18852,11 @@
   "tools/ship/orphanScan-selfcheck.mjs": 410383,
   "tools/ship/spriteStackPersp-selfcheck.mjs": 2063,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": 2056,
-  "tools/ship/pinball12-selfcheck.mjs": 39085
+  "tools/ship/pinball12-selfcheck.mjs": 39085,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": 5151,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": 4264,
+  "tools/ship/spriteStackJ-selfcheck.mjs": 5752,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": 7317
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21792,7 +21816,11 @@
   "tools/ship/orphanScan-selfcheck.mjs": "2026-12-19T11:08:45.740Z",
   "tools/ship/spriteStackPersp-selfcheck.mjs": "2026-12-19T12:37:24.154Z",
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": "2026-12-19T12:37:26.356Z",
-  "tools/ship/pinball12-selfcheck.mjs": "2026-12-19T14:54:10.887Z"
+  "tools/ship/pinball12-selfcheck.mjs": "2026-12-19T14:54:10.887Z",
+  "tools/ship/flyBridgeCold-selfcheck.mjs": "2026-12-19T22:07:52.402Z",
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": "2026-12-19T22:07:56.811Z",
+  "tools/ship/spriteStackJ-selfcheck.mjs": "2026-12-19T22:08:02.706Z",
+  "tools/ship/spriteStackJRun-selfcheck.mjs": "2026-12-19T22:08:10.173Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36004,6 +36032,18 @@
   ],
   "tools/ship/pinball12-selfcheck.mjs": [
    39085
+  ],
+  "tools/ship/flyBridgeCold-selfcheck.mjs": [
+   5151
+  ],
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": [
+   4264
+  ],
+  "tools/ship/spriteStackJ-selfcheck.mjs": [
+   5752
+  ],
+  "tools/ship/spriteStackJRun-selfcheck.mjs": [
+   7317
   ]
  },
  "contended": {
@@ -38964,7 +39004,11 @@
   "tools/ship/orphanScan-selfcheck.mjs": false,
   "tools/ship/spriteStackPersp-selfcheck.mjs": false,
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": false,
-  "tools/ship/pinball12-selfcheck.mjs": false
+  "tools/ship/pinball12-selfcheck.mjs": false,
+  "tools/ship/flyBridgeCold-selfcheck.mjs": false,
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": false,
+  "tools/ship/spriteStackJ-selfcheck.mjs": false,
+  "tools/ship/spriteStackJRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42028,7 +42072,11 @@
   "tools/ship/flyChainDeltaRun-selfcheck.mjs": "alone",
   "tools/ship/spriteStackPersp-selfcheck.mjs": "alone",
   "tools/ship/spriteStackScaleRun-selfcheck.mjs": "alone",
-  "tools/ship/pinball12-selfcheck.mjs": "alone"
+  "tools/ship/pinball12-selfcheck.mjs": "alone",
+  "tools/ship/flyBridgeCold-selfcheck.mjs": "alone",
+  "tools/ship/flyBridgeColdRun-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackJ-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackJRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2a756c1ae482fd507cb9cc50b40af3d5ebb3506b",
+ "head": "dc578589ef7d47bd9c0422e703868dcf6fe5b0b7",
  "bodies": {
   "abyssal-garden": [
    {
@@ -642,7 +642,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57755,
-    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
+    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
    }
   ],
   "male-cns": [
@@ -1055,7 +1055,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57755,
-    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
+    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1584,7 +1584,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57755,
-    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
+    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -1605,6 +1605,11 @@
     "path": "tools/ship/spriteStack-selfcheck.mjs",
     "bytes": 49568,
     "sha": "3c10dd483c8d1046c04d867f17431bbf49feda79"
+   },
+   {
+    "path": "tools/ship/spriteStackJRun-selfcheck.mjs",
+    "bytes": 37686,
+    "sha": "dc578589ef7d47bd9c0422e703868dcf6fe5b0b7"
    },
    {
     "path": "tools/ship/spriteStackPersp-selfcheck.mjs",
@@ -2088,7 +2093,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57755,
-    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
+    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2147,7 +2152,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 57755,
-    "sha": "1066e48a96bbf81513f1628d0c528389e4cff52f"
+    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

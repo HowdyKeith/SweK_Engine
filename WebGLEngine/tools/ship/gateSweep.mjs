@@ -17428,6 +17428,18 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 1 gate Round G added (pinball round 12: trained with the limit at 600 seconds), run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate tools/ship/pinball12-selfcheck.mjs --cap-s 600 --write (exit 0, not over its cap: 39085 ms). It had been sabotage-swept in its own header when it was built (41 sabotages; S09 and S10 first ran 0 red and red by the wrong row, S24 red only by a throw, each mended and re-run). NOT claimed: that the round's training has run (the baseline and the nine trainings are still to come when this closing is written), or that this is the only gate Round G touched.",
     }),
+    since663: Object.freeze({
+        at: "Rounds H and J, 2026-12-19", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyBridgeCold-selfcheck.mjs",
+            "tools/ship/flyBridgeColdRun-selfcheck.mjs",
+            "tools/ship/spriteStackJ-selfcheck.mjs",
+            "tools/ship/spriteStackJRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 4 gates Rounds H and J added (the fly eye's cold-bridge pure gate and Run gate; sprite stacking's depth-range and four-model pure gate and Run gate), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all four exit 0, none over its cap: 5151, 4264, 5752 and 7317 ms in the order flyBridgeCold, flyBridgeColdRun, spriteStackJ, spriteStackJRun; the two Run gates' times are their SwiftShader halves only, the hardware halves run on the rig). Each had been sabotage-swept in its own header when it was built (flyBridgeCold 67 sabotages, flyBridgeColdRun 15; spriteStackJ 73 sabotages, three findings mended; spriteStackJRun Q01 to Q29 and a rehearsed hardware path H01 to H10, five findings mended, Q15 stays 0 red on a box with no GPU and is said so in its header). NOT claimed: that either Run gate has been read on the rig, or that these four are the only gates the two rounds touched.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
