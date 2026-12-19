@@ -17419,6 +17419,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round F added (the perspective stack's pure gate and the scale Run gate), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 2063 and 2056 ms in the order spriteStackPersp, spriteStackScaleRun; the scale gate's 2056 ms is its SwiftShader half only, the hardware half runs on the rig). Each had been sabotage-swept in its own header when it was built (spriteStackPersp Q1 to Q18, Q13 an equivalent mutant; the scale gate SB1 to SB11 and a rehearsed hardware path RH1 to RH4, with D1 to D8 for the depth range in spriteStack-selfcheck). NOT claimed: that the scale gate's rig run has happened (S3 to S9 are readings the rig owes), or that these two are the only gates Round F touched (spriteStack-selfcheck gained rows and was re-timed 561 -> 565 ms; the Round C Run gate was not edited and was re-run 27/27).",
     }),
+    since662: Object.freeze({
+        at: "Round G, 2026-12-19", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/pinball12-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 1 gate Round G added (pinball round 12: trained with the limit at 600 seconds), run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate tools/ship/pinball12-selfcheck.mjs --cap-s 600 --write (exit 0, not over its cap: 39085 ms). It had been sabotage-swept in its own header when it was built (41 sabotages; S09 and S10 first ran 0 red and red by the wrong row, S24 red only by a throw, each mended and re-run). NOT claimed: that the round's training has run (the baseline and the nine trainings are still to come when this closing is written), or that this is the only gate Round G touched.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
