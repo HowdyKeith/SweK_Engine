@@ -1,0 +1,13 @@
+{
+ "id": "gate-flybridgespreadrun-1066e48a-tqa6gm",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 90.819,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-19T08:02:35.445Z",
+ "note": ""
+}
