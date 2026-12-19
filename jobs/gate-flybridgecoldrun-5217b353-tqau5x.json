@@ -11,5 +11,6 @@
  "commit": "5217b353d6d215a2f326d60f031359de62386bdc",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round H (register 53): is the first rig run's slow bridge copy reproducible in a fresh node process: 6 conditions x 3 fresh processes, 60 frames, 2 passes; about 3-6 minutes; rows H1-H8 printed"
+ "note": "Round H (register 53): is the first rig run's slow bridge copy reproducible in a fresh node process: 6 conditions x 3 fresh processes, 60 frames, 2 passes; about 3-6 minutes; rows H1-H8 printed",
+ "sig": "431c0845dee31b0957a838742de88710daeb26d20fad4c554cf2e56cabcaca21"
 }
