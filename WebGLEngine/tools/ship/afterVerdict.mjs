@@ -25,6 +25,35 @@
 // So the step is one command: the timing-record readers (the same pattern the skill carried, now held here)
 // together with recordReach's blockers, each run alone, serially, with a timeout, and every red named. It
 // exits 1 on any red. It grades the tree it is run in and writes nothing.
+//
+// *** 2026-12-19 -- ROUND A (in progress), REGISTERED BEFORE ANY CODE, on the tree at d46faf494 (v4950 as shipped). ***
+//
+// WHAT v4950 SHOWED. Eight verdicts. Step 4b after the last one found four reds that no verdict had: importPosition,
+// orreryEjecta, universeWire and budgetExile. Each was already over the sweep's line, each was moved by the merge, and each sat
+// on this plan or was found by hand. The question for this round is what ELSE a merge moves that this plan does not name.
+// Two candidate kinds, both measured BEFORE this note was written (record reads, not forecasts):
+//   (1) GATES THAT ENUMERATE THE GATE LIST (enumerateGates, gateFiles, walkGates, allGates, walkMjs in comment-stripped code).
+//       A merge that adds gates moves what they count. 37 gates in this tree call one; 15 are over the sweep's line; 8 of
+//       those 15 are ALREADY on this plan; 7 are new: moduleRefs 77.5 s, changedPaths 29.4 s, exitBusy 5.0 s, checkerCensus
+//       4.1 s, constantRows 3.7 s, wasmTeardown 3.2 s, vendoredLicences 3.1 s -- 126 s recorded. (The plan is 73 gates today.)
+//   (2) GATES THIS RANGE CHANGED THAT THE SWEEP SKIPPED (opt-in: --changed [--base ref] [--cap-s N]). A gate file added or
+//       modified since the base, and over the line, is not run by the verdict. Counted by hand against da88e3b4f (main
+//       before v4950): 94 changed or added, 60 ran in verdict 6, 34 did not.
+// A CORRECTION TO WHAT I SAID EARLIER IN THIS ROUND: I said gateReport-selfcheck was a gate this plan misses. It is not -- it is
+// ON the plan today (it names redCensus.mjs in code). Whatever it cost at v4950, a miss of THIS plan it was not.
+//
+// FORECASTS (not yet measured; each is read once, after the code, and a wrong one is reported as wrong):
+//   F1. The 7 new enumerator gates read 0 RED on this tree. moduleRefs and changedPaths are the two I would not be surprised
+//       by: they count a tree the merge changed, and neither has run on it.
+//   F2. At least one of the 7 reads more than 2x its recorded cost (tree-walking gates go stale: orphanScan is recorded at
+//       31.5 s and measures 397-414 s alone, 12.6x), and the 7 together read more than the 126 s recorded.
+//   F3. --changed --base da88e3b4f lists 34 gates, give or take 6, and reads 0 RED across them (25 had a green reading
+//       today and the 9 older ones I ran by hand are green). A tool built on a 0-red forecast is opt-in for that reason.
+//   F4. --changed with its default base (origin/main, which is now this very commit) lists 0 gates and says so. That is the
+//       right answer after a fast-forward and not a defect.
+//   F5. --cap-s 120 puts budgetExile (130.5 s recorded) in the NOT RUN list WITH its cost, and the run exits 3, not 0.
+// NOT BUILT: the gates whose SUBJECT a merge changed (a gate unchanged over a module that changed). That is the larger
+// question and gateSelection/changedPaths already work on it; this round asks only for gates that were themselves touched.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
