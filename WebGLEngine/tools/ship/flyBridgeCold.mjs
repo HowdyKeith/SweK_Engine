@@ -59,7 +59,12 @@ export function realSiblings(n) {
     const kids = [];
     for (let i = 0; i < n; i++) { const c = spawn(process.execPath, ["-e", "for(;;){}"], { stdio: "ignore" }); c.on("error", () => {}); kids.push(c); }
     if (n > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
-    const exists = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+    // a sibling that died while the event loop was blocked (a child runs under spawnSync) is a zombie on linux until the loop reaps it, and a zombie still answers a kill of 0: its state letter in /proc is read too (Windows has no zombies)
+    const exists = (pid) => {
+        try { process.kill(pid, 0); } catch (e) { return false; }
+        if (process.platform !== "linux") return true;
+        try { const st = fs.readFileSync(`/proc/${pid}/stat`, "utf8"), at = st.lastIndexOf(")"); return st.slice(at + 2, at + 3) !== "Z"; } catch (e) { return false; }
+    };
     return { pids: kids.map((k) => k.pid), alive: () => kids.filter((k) => k.pid !== undefined && exists(k.pid)).length, stop: () => { for (const k of kids) { try { k.kill(); } catch (e) { /* already gone */ } } } };
 }
 
