@@ -844,6 +844,10 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
+        // 2026-12-19 (round B, register section 52) -- ARRIVED: the two hand-run COMMANDS this round added, whose only callers are their gates and the rig (the Run gates spawn them by a composed path the census cannot resolve, and a gate is never
+        // a non-gate importer): the same shape as flyBridgeStep.mjs and flyChainFast.mjs above, recorded by name here and NOT wired. Recorded by me, not on Keith's direction; teaching the census to resolve a composed spawn path is still the larger round.
+        "tools/ship/flyBridgeSpread.mjs",
+        "tools/ship/flyChainDelta.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

@@ -1,0 +1,43 @@
+{
+ "gate": "tools/ship/flyBridgeSpreadRun-selfcheck.mjs",
+ "at": "2026-12-19",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 11",
+     1.4
+    ],
+    [
+     "section 12",
+     0
+    ],
+    [
+     "section 13",
+     0
+    ],
+    [
+     "the whole gate",
+     1.5
+    ]
+   ],
+   "note": "taken on the box the report was taken on; the registered run is made only on the rig (win32), so any other box leaves it out"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the registered run",
+   "why": "not made on the box this report was taken on (not the rig)"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "gate": "tools/ship/flyChainDeltaRun-selfcheck.mjs",
+ "at": "2026-12-19",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 11",
+     41.6
+    ],
+    [
+     "section 12",
+     20.8
+    ],
+    [
+     "section 13",
+     0
+    ],
+    [
+     "the whole gate",
+     62.4
+    ]
+   ],
+   "note": "taken on the adapter the box had; the registered run is made only on a hardware adapter, so a software box leaves it out"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the registered run",
+   "why": "not made on the box this report was taken on (no hardware adapter)"
+  }
+ ]
+}

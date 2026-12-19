@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4816f9b9c13d73b181b2cdb4a18ffb62c7e99925",
+ "head": "1cd90f5576110de552d2cf79ff23d3fa07814acc",
  "bodies": {
   "abyssal-garden": [
    {
@@ -641,7 +641,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 56702,
+    "bytes": 57288,
     "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
    }
   ],
@@ -1054,7 +1054,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 56702,
+    "bytes": 57288,
     "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
    },
    {
@@ -1319,7 +1319,7 @@
    {
     "path": "main.js",
     "bytes": 3871384,
-    "sha": "4816f9b9c13d73b181b2cdb4a18ffb62c7e99925"
+    "sha": "d46faf49429804ffc3c8364e7a5064b0fe792121"
    },
    {
     "path": "mpm3d.html",
@@ -1578,7 +1578,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 56702,
+    "bytes": 57288,
     "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
    },
    {
@@ -2062,7 +2062,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 56702,
+    "bytes": 57288,
     "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
    },
    {
@@ -2121,7 +2121,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 56702,
+    "bytes": 57288,
     "sha": "0ba4dc4886763c42721024c8442ab93b4c762135"
    },
    {
