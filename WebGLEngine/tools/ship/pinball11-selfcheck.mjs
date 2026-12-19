@@ -89,6 +89,20 @@ section(() => {
     ok("!! LONG and MANY play with their own weights on their own tables, NONE never flips", J(gl) === J([1010501, 1010502].map((s) => ({ k: 406, ...C.brainBallAt(CTX.long.weights, V.makeVariant(406), s, 600) }))) && J(gm) === J([{ k: 412, ...C.brainBallAt(CTX.many.weights, V.makeVariant(412), 1011101, 600) }]) &&
         J(gn) === J([1010301, 1010302, 1010303].map((s) => ({ k: 404, s, ...V.playBallV(V.makeVariant(404), s, 0.5, none, { timeLimit: 600 }), strength: 0.5 }))) && gn.every((b) => b.end === "drain" && b.seconds < 30));
     ok("LONG and MANY are different brains (their balls on the same table and seed are different, over six balls)", J(C.playGroup("LONG", CTX.long, 1, 60, 6).map(C.core)) !== J(C.playGroup("MANY", CTX.many, 1, 60, 6).map(C.core)));
+    const sB = C.ballsRecord(CTX, "LONG", 5, 600, 2).balls, mB = C.ballsRecord(CTX, "MANY", 5, 600, 2).balls;
+    ok("!! ballsRecord plays LONG with round 10's champion and MANY with round 8's, at limit 600 (two balls of group 5)", J(sB) === J(C.playGroup("LONG", CTX.long, 5, 600, 2)) && J(mB) === J(C.playGroup("MANY", CTX.many, 5, 600, 2)) && J(sB) !== J(mB));
+    for (const [name, brain, recs] of [["LONG", CTX.long, CTX.r10.audit], ["MANY", CTX.many, CTX.r10.base.players.MANY]]) {
+        // Round 10's own committed balls, so no ball of this round is played: the first two of each end that drained, the first two that reached 60.
+        const pick = (end) => recs.map((b, j) => [b, j]).filter(([b, j]) => j < 1200 && b.end === end).slice(0, 2), bp = (j, lim) => C.core(C.brainBallAt(brain.weights, C.tableOfK(recs[j].k), recs[j].s, lim));
+        const dr = pick("drain").map(([b, j]) => [C.core(b), bp(j, 60), bp(j, 600)]), re = pick("time").map(([b, j]) => [C.core(b), bp(j, 60), bp(j, 600)]);
+        ok(`!! THE LIFTED LIMIT CHANGES NOTHING BEFORE 60 FOR A BRAIN TOO: ${name}'s round-10 balls that drained (two) are their record to the bit at limit 60 and 600, and the two that reached 60 are their record at 60 (60 seconds, end time) and go on at 600`,
+            dr.length === 2 && re.length === 2 && dr.every(([r, a, b]) => J(r) === J(a) && J(r) === J(b)) && re.every(([r, a, b]) => J(r) === J(a) && r.seconds === 60 && r.end === "time" && b.seconds > 60));
+    }
+    const r10s = C.r10Sample(), iR = r10s.findIndex(([j]) => CTX.r10.base.players.SCRIPTED[j].end === "time"), sr = C.sampleRecord(CTX, "SCRIPTED", iR + 1), row = sr.rows[iR], fr = sr.fresh[iR], tf = C.tableOfK(fr.k);
+    ok("!! sampleRecord plays round 10's ball at limit 60 and at 600 and this round's ball at limit 60 (SCRIPTED, the first sample ball that reached 60 in round 10): at 60 round 10's record, at 600 on past 60, and the fresh ball the limit-60 ball of the default",
+        iR >= 0 && J(row.at60) === J(C.core(CTX.r10.base.players.SCRIPTED[row.j])) && row.at600.seconds > 60 && J(fr.at60) === J(C.core({ ...V.playBallV(tf, fr.s, 0.5, V.scriptedOn(tf)) })), String(iR));
+    ok("!! THE COMMAND PLAYS AT THE DEFAULT, AND THE DEFAULT IS 600: playGroup and ballsRecord called without a limit are the same balls as called with 600 (SCRIPTED, two balls of group 0)",
+        J(C.playGroup("SCRIPTED", null, 0, undefined, 2)) === J(g0) && J(C.ballsRecord(CTX, "SCRIPTED", 0, undefined, 2)) === J({ kind: "balls", player: "SCRIPTED", g: 0, balls: g0 }));
     ok("ballsRecord is a record of kind balls with the player, the group and the balls; sampleRecord has the round-10 rows and the fresh rows in the registered order",
         (() => { const r = C.ballsRecord(CTX, "NONE", 2, 600, 2), s = C.sampleRecord(CTX, "SCRIPTED", 2); return r.kind === "balls" && r.player === "NONE" && r.g === 2 && r.balls.length === 2 && s.kind === "sample" && s.player === "SCRIPTED" &&
             J(s.rows.map((x) => [x.j, x.k, x.s])) === J(C.r10Sample().slice(0, 2)) && J(s.fresh.map((x) => [x.j, x.k, x.s])) === J(C.freshSample().slice(0, 2)) && C.r10Sample().length === 120 && C.freshSample().length === 120 &&
@@ -158,7 +172,7 @@ section(() => {
         [["balls", "LONG", "13"], ["balls", "LONG", "03"], ["balls", "RANDOM", "1"], ["sample", "NONE"], ["baseline"], ["brain", "3"], ["run", "--jobs", "0"], ["read", "x"], []].every((a) => C.parseArgs(a) === null));
     const c = src("tools/ship/takePinball11.mjs");
     ok("!! the command is this round's: the priors read by sha, a meta record once, three samples, 52 groups, no score printed, nothing trained, no other round's library", /import \* as P from "\.\/pinball11\.mjs"/.test(c) && /P\.ctxFrom\(/.test(c) && /todo\.push\(\["meta"\]\)/.test(c) &&
-        /for \(const p of P\.SAMPLED\)/.test(c) && /for \(const p of P\.PLAYERS\) for \(let g = 0; g < P\.GROUPS; g\+\+\)/.test(c) && /no score is printed/.test(c) && !/trainBrain|trainDockES/.test(c) && !/pinball(?!11)\d+\.mjs/.test(c));
+        /for \(const p of P\.SAMPLED\)/.test(c) && /P\.ballsRecord\(ctxOfFiles\(\), args\.player, args\.g\)\) \+/.test(c) && /P\.sampleRecord\(ctxOfFiles\(\), args\.player\)\) \+/.test(c) && /for \(const p of P\.PLAYERS\) for \(let g = 0; g < P\.GROUPS; g\+\+\)/.test(c) && /no score is printed/.test(c) && !/trainBrain|trainDockES/.test(c) && !/pinball(?!11)\d+\.mjs/.test(c));
     const lib = src("tools/ship/pinball11.mjs");
     ok("!! the library trains nothing and edits no simulation file: it imports the sim and the variant tables and writes nothing", !/trainDockES|trainBrain|writeFile|appendFile/.test(lib) && /from "\.\/pinball8\.mjs"/.test(lib) && /from "\.\/pinball10\.mjs"/.test(lib));
     const me = src("tools/ship/pinball11-selfcheck.mjs"), plays = (me.match(/C\.(ballsRecord|sampleRecord|playGroup)\(/g) || []).length;
