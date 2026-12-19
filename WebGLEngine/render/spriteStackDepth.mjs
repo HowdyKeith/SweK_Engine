@@ -29,7 +29,7 @@ export function stableQ(r) {
     const want = (r.max - r.min) / 16;
     if (!(want > 0)) return 1;
     let q = 1;
-    if (want >= 1) while (q < want) q *= 2; else while (q / 2 >= want) q /= 2;
+    if (want >= 1) { for (let i = 0; i < 1100 && q < want; i++) q *= 2; } else { for (let i = 0; i < 1100 && q / 2 >= want; i++) q /= 2; }   // bounded: a missing guard above gives a wrong Q, not a hang
     return q;
 }
 export const stableRange = (r, q) => ({ min: Math.floor(r.min / q) * q, max: Math.ceil(r.max / q) * q });

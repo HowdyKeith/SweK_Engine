@@ -13,7 +13,18 @@
 //   M1 to M3 are hard rows (a miss is a defect in a Round C module that the 24 x 18 x 17 model did not reach, to be said and not budgeted away). M4 to M6 print HELD or MISSED against the registered bounds, which are not
 //   moved, and do not fail the gate (a forecast that misses is a finding). H2 is read here as a verdict line (the three Round C and F modules against the md5s they had at the registration commit).
 //
-// SABOTAGES: none logged yet (this header is written before they are run; each is logged below AFTER it has been run).
+// SABOTAGES (2026-12-19; one script ran each against this gate with a 60 s limit, restored the file and checked its md5; 73 in the first sweep: S01-S34 in render/spriteStackModels.mjs, D01-D38 in
+// render/spriteStackDepth.mjs, R01 in docs/sprite-stacking.md (a row id renamed)). FIRST SWEEP: 70 went red by the row that guards the thing; THREE WERE FINDINGS, each mended and re-run:
+//   S28  MIN_COVER 2000 -> 100: 0 red. The row for "a picture too small to read" compared against the imported constant, so a smaller constant moved the test with it.
+//        Now the row uses the literal 2000 (a covered count of 2000 misses, 2001 holds): 1 red.
+//   D07  stableQ without its zero-span guard: red only by the harness's timeout (an infinite loop, no named row). The loops are now bounded (1100 turns), so a missing guard gives a wrong Q:
+//        1 red, by the stableQ row.
+//   D16  changesOf counting from frame 0: 0 FAIL lines, exit 1 by an uncaught TypeError. An uncaughtException handler now prints a named FAIL line ("the gate threw before its summary line"): 1 red.
+//   And BEFORE the sweep, while building: nothing could fail p1Of's alpha check (a voxel whose texel is clear): the row for it was added first, then S14 went red.
+//   After the mends S28, D05, D06, D07 and D16 were re-run (D05's anchor moved with the bounded loop): all red. The two modules, this gate and the doc were md5-identical after every sabotage.
+//   Red counts differ by sabotage (a row, or several that read the same thing); the script's log is the record of which rows named each, and each was the row the sabotage was written for except D16 (the throw row).
+// NOT sabotaged: the HELD and MISSED verdict lines (M4 to M6 and H2 are readings and cannot go red by design), H2's three md5 pins (a later round may edit those files, so the line is a verdict and not a row),
+// and the timing text of the gate.
 //
 // Run: node tools/ship/spriteStackJ-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
@@ -36,6 +47,7 @@ const say = (s) => console.log(`  ----  ${s}`);
 const verdict = (h) => (h ? "HELD" : "MISSED");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const t0 = Date.now();
+process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate threw before its summary line   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`); console.log(`\n${fails + 1} FAIL`); process.exit(1); });
 const key = (v) => v[0] + "," + v[1] + "," + v[2];
 const md5 = (f) => crypto.createHash("md5").update(fs.readFileSync(path.join(ENG, f))).digest("hex");
 
@@ -194,7 +206,7 @@ const goodM = () => {
     const bad = (f) => { const X = goodM(); X.MS.g.g2 = { ...X.MS.g.g2, missFraction: 0.5 }; X.MB.g.g2 = { ...X.MB.g.g2, missFraction: 0.1 }; f(X); return rowsOf(X); };
     ok("M1 misses on one model's wrong texel, an extra solid texel, or a texel count off by one; M2 on one differing pixel of P2 or P3, a frame that moved, or too small a picture; M3 on a miss, an extra pixel, a wrong colour",
         only(bad((X) => { X.ML.p1.allThere = false; }), "M1") && only(bad((X) => { X.MC.p1.solidTexels = 101; }), "M1") && only(bad((X) => { X.MS.p1.texels = 99; }), "M1") && only(bad((X) => { X.MB.p1.alphas = "0,128,255"; }), "M1")
-        && only(bad((X) => { X.MB.p2[1].differ = 1; }), "M2") && only(bad((X) => { X.ML.p3[0].differ = 1; }), "M2") && only(bad((X) => { X.MC.p3[0].sameFrame = false; }), "M2") && only(bad((X) => { X.MS.p2[0].covered = MIN_COVER; }), "M2")
+        && only(bad((X) => { X.MB.p2[1].differ = 1; }), "M2") && only(bad((X) => { X.ML.p3[0].differ = 1; }), "M2") && only(bad((X) => { X.MC.p3[0].sameFrame = false; }), "M2") && only(bad((X) => { X.MS.p2[0].covered = 2000; }), "M2") && only(bad((X) => { X.MS.p2[0].covered = 2001; }))
         && only(bad((X) => { X.MS.g.g0 = { ...X.MS.g.g0, miss: 1 }; }), "M3") && only(bad((X) => { X.ML.g.g0 = { ...X.ML.g.g0, extra: 1 }; }), "M3") && only(bad((X) => { X.MC.g.g0 = { ...X.MC.g.g0, colour: 1 }; }), "M3"));
     const withG = (X, id, k, patch) => { X[id].g[k] = { ...X[id].g[k], ...patch }; };
     ok("M4 holds on ties and misses when any one model's fraction falls anywhere along lean 0, 0.5, 1, 2; M5 is strict (equal fractions miss); M6 holds at exactly 3 of 4 and misses at 2, and a model whose one-slice stack misses nothing holds trivially",
