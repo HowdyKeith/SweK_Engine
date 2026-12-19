@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flybridgespreadrun-1066e48a-tqa6gm",
+ "kind": "gate",
+ "gate": "tools/ship/flyBridgeSpreadRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-19T07:07:34Z",
+ "commit": "1066e48a96bbf81513f1628d0c528389e4cff52f",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round B part B: the bridge's run-to-run spread over 8 fresh node processes (register 52, S1 to S5; read once on the rig)"
+}
