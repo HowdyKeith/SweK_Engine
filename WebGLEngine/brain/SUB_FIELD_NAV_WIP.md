@@ -3273,3 +3273,30 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and
 **Post hoc, labelled so (none of it a registered test).** `fleet-keel-h10f0` has fewer sub contacts than h5 (40 against 53) for four fewer arrivals (597 against 601), so on these seas it dominates h5; the ladder's 1,029 fallback plans are the 0 s moments only when 10 s finds no route. Sea hits sit near 195 to 204 for every keel arm against the reference's 137, so the look-ahead does not move them. The two arms that clear KEEPS MOVING (3 s and 0 s) carry 71 and 92 sub contacts against the reference's 106, a cut of 33 and 13 percent; the arms that meet GAIN (10 s, 10 s then 0 s, 5 s) reach 0.844, 0.869 and 0.875 of its arrivals. The arrivals gap of those three is therefore 12.5 to 15.6 percent, and the no-route share does not explain it either: 0 s has the lowest share (2.9 percent) and still stops at 0.927.
 
 **What this does not say.** One seed set; the frontier is read off five points, one of which (h10f0) is a different shape; the 53-against-53 GAIN is a single boundary and a replicate could land either side of it; the arrivals gap's cause (`nav-keel-arrivals-gap`) is still unexplained.
+
+## FOLLOW-UP 41 [SERIES B]: DOES ANY LOOK-AHEAD SHAPE HOLD BOTH BARS, AND DOES FOLLOW-UP 40's BOUNDARY REPLICATE (backlog `nav-keel-frontier-replicate`; Keith, 2026-12-21: "do nav-keel-frontier-replicate and basis-uastc-rdo-size-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 40 (HELD40): the keel arm's single look-aheads traded arrivals for sub contacts with no arm holding both bars. 5 s held GAIN on the boundary (53 of 53) and reached 0.875 of the reference's arrivals; 3 s reached 0.904 with 71 contacts (0.67 of the reference's); 10 s then 0 s had 40 contacts and 0.869. Shapes of a ladder other than 10 s then 0 s were not flown.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h5f0`**: 5 s, then 0 s if that finds no route. `horizons` [5, 0]. (**designated**)
+* **`fleet-keel-h3f0`**: 3 s, then 0 s. `horizons` [3, 0].
+`fleet-keel-h3` ([3]), `fleet-keel-h5` ([5]) and `fleet-keel-h10f0` ([10, 0]) are flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h3`, `fleet-keel-h5`, `fleet-keel-h10f0`, `fleet-keel-h5f0` (designated), `fleet-keel-h3f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 40.
+
+**The set.** NEW: **HELD41, seeds 41001 to 41030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD41 is read: if DEV shows `fleet-keel-h5f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5f0` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the arms of the five keel arms that hold GAIN and KEEPS MOVING together (a list, possibly empty).
+
+**Predictions, written before DEV and HELD41 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5f0`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5f0`. 30 percent.
+* **V3**: BOTH is not empty (some arm holds both bars). 25 percent.
+* **V4**: `fleet-keel-h5` holds GAIN again (the replicate of the 53-of-53 boundary). 50 percent.
+* **V5**: `fleet-keel-h5`'s arrivals are between 0.845 and 0.905 of the reference's (HELD40's 0.875 plus or minus 0.03). 70 percent.
+* **V6**: `fleet-keel-h5f0`'s sub contacts are at most `fleet-keel-h5`'s. 65 percent.
+* **V7**: `fleet-keel-h3f0`'s arrivals are at least `fleet-keel-h3`'s. 55 percent.
+* **V8**: `fleet-keel-h10f0` holds GAIN again. 85 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Five look-ahead shapes, one new seed set; a bar that is met by one count is a boundary and the set will say which side it fell on; `nav-keel-arrivals-gap` is not touched.
