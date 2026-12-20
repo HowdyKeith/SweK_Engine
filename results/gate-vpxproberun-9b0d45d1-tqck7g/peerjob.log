@@ -1,0 +1,136 @@
+
+A. THE PROBE AGAINST A STAND-IN, one run for each way it can go (four at a time, on ports 48900 and up)   (the section before took 0.0 s)
+  ----  *** A STAND-IN IS NOT VPX. Every PASS in section A says the probe's plumbing works as designed; none says anything about VPX. ***
+  ----  15 runs (and the command's own two, below) in 72.6 s
+  ----  default      HHHHHHHN  THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 14 MS
+  ----  vexit1       MHHHHHHN  VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG
+  ----  hangv        MHHHHHHN  VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG
+  ----  packexit     HHHHHHHN  THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 38 MS
+  ----  exitearly    HMNNNNNN  VPX WAS FOUND BUT DID NOT STAY RUNNING UNDER THE PEER RUNNER
+  ----  noscript     HHMNNNNN  VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT
+  ----  nolog        HHHHHHHN  THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 12 MS
+  ----  nofso        HHHHHHHN  THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 12 MS
+  ----  nolog,nofso  HHMNNNNN  VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT
+  ----  noball       HHHMNNNN  OUR SCRIPT RUNS IN VPX BUT NO BALL WAS READ WITHOUT INPUT (THIS DOES NOT SAY A B
+  ----  noack        HHHHMNNN  THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN I
+  ----  nolisten     HHHHMNNN  THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN I
+  ----  slowack      HHHHMNNN  THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN I
+  ----  nomove       HHHHHMNN  THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL
+  ----  longpull     HHHHHMNN  THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL
+  ----  timing of the default run (read, not asserted): our first line at 2669 ms against the shortened bound of 4000, the first ball at 2670 ms against 6000; 17 runs, 4 at a time
+  PASS  !! the shortened runs say so: every record carries shortened: true, rig: false and P8 NOT READ (a try-out with a stand-in is never a registered reading)
+  PASS  !! a run is flagged shortened if EITHER the registered bounds or the probe's own limits were changed, and a kit that restates the registered numbers (or has none) is NOT flagged -- the flag is what keeps a try-out from being read as the registered run   [true,true,false,false,false]
+  PASS  !! the stand-in says what it is: its -v text names it a stand-in, not Visual Pinball X, and its source says it is not evidence about VPX
+  PASS  !! every run's VPX process was STOPPED and the stop was looked at: no record says stopFailed (the kill is verified, not assumed)
+  PASS  !! default: P1 to P7 HELD, P8 NOT READ, and the words are the plumbing sentence with a median round trip   HHHHHHHN  THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 14 MS OVER 5 PRESS(ES)
+  PASS  !! default: our script was hooked at BOTH anchors, our lines arrived (a line that reaches both VPX's log and our own file is kept ONCE, so which place it is credited to is not asserted here; the nolog and nofso runs below take each place away in turn), and ball records were read   hook {"init":true,"tick":true,"source":"extracted","why":""}  ours 588  balls 587
+  PASS  !! default: the datagrams are numbered 1, 2, 3 ... with no gap and no repeat (the plugin drops a sequence that is not newer), the first one drives nothing (a keep-alive), and they were sent in time order   44 datagrams
+  PASS  !! default: the first six presses sent are the registered ones, in order -- AddCredit, StartGame, LaunchBall, each pressed then released -- and the later ones are LaunchBall only   AddCreditv AddCredit^ StartGamev StartGame^ LaunchBallv LaunchBall^
+  PASS  !! default: the registered 300 ms spacing and 200 ms hold are what was SENT (not what was planned), each within 60 ms on a loaded box   AddCredit hold 220, spacing 302, 327, LaunchBall hold 185 ms
+  PASS  !! default: the probe sent keep-alives while it waited (the link is lost after four silent 500 ms timeouts) and every datagram of the first stage was acknowledged within the shortened 700 ms
+  PASS  !! default: no silence longer than 1 s between the first datagram and the last (the plugin counts the link lost after four silent 500 ms timeouts, so the probe keeps talking while it waits)   longest gap 427 ms over 43 gaps
+  PASS  default: up to five LaunchBall presses were timed (trips), the first is the registered one, and the report has no X1 and no reading past a first miss   trips 18, 11, 10, 14, 27 ms
+  PASS  !! -v exits 1: P1 MISSED, words say VPX was not found or would not run, and the later stages are still read (the probe always runs every stage it can)   MHHHHHHN
+  PASS  !! -v never returns: it is killed at its limit and P1 is MISSED with no exit status (a program that waits for a click is a miss, not a hang of the gate)   {"exit":null,"text":"","error":"ETIMEDOUT"}
+  PASS  !! the pack folder ends at once but a converted .vpx plays: the probe tries the .vpx as the register allowed, says so in its notes, and P1 to P7 HELD on the second attempt   pack:exit 1 vpx:exit 1
+  PASS  !! the process ends 2 s in: P2 MISSED (not alive at the shortened 2.5 s), words say it did not stay running, P3 to P7 NOT READ (never MISSED)   HMNNNNNN
+  PASS  !! our script never runs: P3 MISSED at the shortened 4 s, P4 on NOT READ, words say our script did not run in it   HHMNNNNN
+  PASS  !! no Debug.Print line reaches VPX's log: our own file carries every line, and every row holds (the two places are two chances)   571 lines, all from our file
+  PASS  !! no file of ours is written (no FileSystemObject): VPX's log carries every line, and every row holds   570 lines, all from VPX's log
+  PASS  !! neither place is written: P3 MISSED (the stage is named, not guessed), and the words say our script did not run   HHMNNNNN
+  PASS  !! the script says hello and never reads a ball: P4 MISSED, and the words say no ball was read and that this does NOT say a ball cannot be read   HHHMNNNN
+  PASS  !! the plugin never answers: P5 MISSED, at least one datagram was sent and none acknowledged, and the words say the layout, the settings or the plugin is wrong without saying which   48 sent
+  PASS  !! the plugin is not enabled (the ini ignored): P5 MISSED the same way, so a wrong ini and a deaf plugin read alike -- and the words say they do
+  PASS  !! the plugin answers after 3 s: P5 MISSED at the shortened 700 ms, though an acknowledgement DID come (late is not on time)   [3009,3015,3006]
+  PASS  !! a press never moves the ball: P6 MISSED, P7 NOT READ, words say the presses did not move a ball, and the UNREGISTERED long pull was tried and the ball did NOT move   {"moved":false,"maxSpeed":0.0004}
+  PASS  !! LaunchBall moves the ball only if held 1.5 s: P6 MISSED (the registered 200 ms pull) and X1 -- the unregistered long pull -- MOVED it, and the report prints X1 marked UNREGISTERED   {"moved":true,"maxSpeed":13.58}
+  PASS  !! a reading past the first miss is kept and marked UNREGISTERED in the report (a miss does not end the run: later stages are run and printed)
+  PASS  every run left our work folder, with the ini it wrote and the script it patched (so a result can be read afterwards), and the ini is ours alone: the plugin on, as a player, on that run's port
+  PASS  the patched script is the fake table's own script FIRST and ours appended, so the table's own lines run unchanged
+  PASS  !! the command end to end: exit 0, a SHORTENED banner, one report line a row, the words, the JSON line, and --out holds the same record (same rows, same words)   exit 0  HHHHHHHN
+  PASS  --json prints the JSON line and no report lines (a machine reads it), and a miss is still exit 0 (the round is about what was read)
+
+A2. THE STAND-IN IS AS STRICT AS THE PLUGIN IS READ TO BE (brain/vpxProbe.mjs header): a bad length, version, sequence or ini is not answered   (the section before took 72.7 s)
+  PASS  !! the stand-in answers a sequence that is NEWER than the last accepted one and no other: 1 answered, 1 again not, 2 answered, 1 and 0 not, 3 answered   [1,0,1,0,0,1]
+  PASS  !! the stand-in drops a message of 55 or 57 bytes and a version other than 1, and answers the same sequence once it is well formed (so the drops were the stand-in's rule, not a late answer)   [0,0,0,0,1]
+  PASS  !! the stand-in's plugin is off when the ini says RunMode 1 (not a player) or Enable 0, and deaf on a port the ini did not name, and the control run answers (so the probe's ini is what turns it on)   [[0],[0],[0],[1]]
+  PASS  the answer is ONE byte (what the plugin sends, read from its source), whatever it is   [1,1,1]
+
+B. THE PROBE AGAINST THE REAL VPX (only if a VPinballX program is under ~/.swek/vpx)   (the section before took 2.3 s)
+  ----  VPX found: VPinballX_BGFX64.exe under ~\.swek\vpx. The registered run, unshortened. A VPX window may open on this machine for up to a few minutes; the probe sends UDP datagrams, not keystrokes, so typing elsewhere is not read by it.
+  ----  THE REGISTERED ROWS, READ ONCE ON THIS RUN (READINGS, NOT ASSERTIONS: a MISSED row is a finding, not a red gate; P8 is the gate's own clock)
+  HELD    P1 (forecast 90): the VPX executable is found under .swek\vpx and -v exits 0 and prints a version -- -v exit 0, text "2026-12-20 09:04:08.183 INFO  [38068] [VPApp::InitInstance@354] Starting VPX - v"
+  HELD    P2 (forecast 55): -Play of the example table, with our ini and preferences folder, is still running 15 s after it started -- alive at 15 s
+  HELD    P3 (forecast 40): our sidecar script ran: a line of ours reached a file of ours or VPX's log within 30 s of the start -- 5 line(s) of ours, first at 6834.099999999991 ms
+  HELD    P4 (forecast 30): the ball can be read: a ball record with X, Y, VelX, VelY, all finite, within 60 s of the start, with no input sent -- 4 record(s) before the first datagram; 4 in all
+  HELD    P5 (forecast 50): the player-mode plugin acknowledged a 56-byte datagram of ours within 2 s -- 208 datagram(s) sent, 208 acknowledged within 2 s
+  MISSED  P6 (forecast 20): after the registered presses a ball's speed exceeded 5 within 5 s, having been below 1 in the 2 s before the first press -- speed in the 2 s before: no record; highest within 5 s after the LaunchBall: no record
+  NOT READ  P7 (forecast 30): the round trip is short: the median of the send-to-first-ball-record times over up to five presses is 150 ms or less -- P6 did not hold
+  HELD    P8 (forecast 70): the Run gate takes 240 s or less on the rig -- 178.8 s
+  WORDS: THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL
+  UNREGISTERED reading X1 (the long pull of 1500 ms, tried because P6 was MISSED): the ball did not move -- highest speed no record
+  UNREGISTERED reading past the first miss: 208 datagram(s) sent, 208 acknowledged (2 ms, 1 ms, 0 ms, 1 ms, 0 ms); 5 line(s) of ours; 4 ball record(s); highest ball speed 6.734; trips none ms
+  ----  version: {"exit":0,"text":"2026-12-20 09:04:08.183 INFO  [38068] [VPApp::InitInstance@354] Starting VPX - v10.9.0 Beta (Rev. 7328 (01908a0fb), windows BGFX 64bits)\r\n2026-12-20 09:04:08.184 INFO  [38068] [VPApp::InitInstance@355] Settings file was loaded from C:\\Users\\howdy\\AppData\\Roaming\\VPinballX\\10.9\\VPinballX.ini\r\n2026-12","error":null}
+  ----  script: {"init":true,"tick":true,"source":"extracted","why":""}; attempts [{"kind":"pack","started":true,"exitedAtMs":97625.74229999998,"exitCode":1,"why":""}]
+  ----  datagrams: #1 keepalive t=15017 ack=2; #2 keepalive t=15421 ack=1; #3 keepalive t=15825 ack=0; #4 keepalive t=16229 ack=1; #5 keepalive t=16632 ack=0; #6 keepalive t=17035 ack=0; #7 keepalive t=17443 ack=1; #8 keepalive t=17851 ack=1; #9 keepalive t=18254 ack=0; #10 keepalive t=18657 ack=1; #11 keepalive t=19061 ack=0; #12 keepalive t=19468 ack=1; #13 keepalive t=19873 ack=1; #14 keepalive t=20278 ack=0; #15 keepalive t=20681 ack=1; #16 keepalive t=21085 ack=0; #17 keepalive t=21489 ack=1; #18 keepalive t=21895 ack=0; #19 keepalive t=22298 ack=0; #20 keepalive t=22706 ack=1; #21 keepalive t=23110 ack=0; #22 keepalive t=23513 ack=1; #23 keepalive t=23915 ack=0; #24 keepalive t=24320 ack=0; #25 keepalive t=24725 ack=0; #26 keepalive t=25129 ack=0; #27 keepalive t=25532 ack=0; #28 keepalive t=25936 ack=0; #29 keepalive t=26341 ack=0; #30 keepalive t=26744 ack=0; #31 keepalive t=27149 ack=1; #32 keepalive t=27552 ack=1; #33 keepalive t=27958 ack=1; #34 keepalive t=28365 ack=1; #35 keepalive t=28772 ack=1; #36 keepalive t=29177 ack=0; #37 keepalive t=29585 ack=1; #38 keepalive t=29990 ack=1; #39 keepalive t=30394 ack=1; #40 keepalive t=30800 ack=1 ... (208 in all)
+  ----  lines of ours (first 12 of 5): [6834 vpx] SWEKPROBE init t=32658.4453 | [8267 vpx] SWEKPROBE ball t=32659.8809 n=1 i=0 x=854.6021 y=1844.8401 vx=6.724 vy=0.3609 | [8272 ours] SWEKPROBE ball t=32659.8809 n=1 i=0 x=867.8008 y=1845.9293 vx=6.466 vy=0.7063 | [8298 vpx] SWEKPROBE ball t=32659.8848 n=1 i=0 x=871.3187 y=1844.688 vx=1.156 vy=-0.3463 | [8298 vpx] SWEKPROBE ball t=32659.8887 n=1 i=0 x=873.0658 y=1844.5217 vx=0.7024 vy=0.1013
+  ----  ball records: 4; first 6: [8267] x=854.6021 y=1844.8401 vx=6.724 vy=0.3609 [8272] x=867.8008 y=1845.9293 vx=6.466 vy=0.7063 [8298] x=871.3187 y=1844.688 vx=1.156 vy=-0.3463 [8298] x=873.0658 y=1844.5217 vx=0.7024 vy=0.1013; last 6: [8267] x=854.6021 y=1844.8401 vx=6.724 vy=0.3609 [8272] x=867.8008 y=1845.9293 vx=6.466 vy=0.7063 [8298] x=871.3187 y=1844.688 vx=1.156 vy=-0.3463 [8298] x=873.0658 y=1844.5217 vx=0.7024 vy=0.1013; highest speed 6.734
+  ----  trips: []; settled false; presses {"launchMs":55651.9584,"firstMs":55042.22039999999}; x1 {"moved":false,"maxSpeed":null}
+  ----  VPX's own log (128 line(s); the first 25 and the last 25:
+      | ﻿2026-12-20 09:04:11.809 INFO  [Main] [VPApp::InitInstance@354] Starting VPX - v10.9.0 Beta (Rev. 7328 (01908a0fb), windows BGFX 64bits)
+      | 2026-12-20 09:04:11.810 INFO  [Main] [VPApp::InitInstance@355] Settings file was loaded from ~\AppData\Local\Temp\swek-vpx-probe-lisl13\probe.ini
+      | 2026-12-20 09:04:11.810 INFO  [Main] [VPApp::InitInstance@356] Number of logical CPU cores: 12
+      | 2026-12-20 09:04:11.810 INFO  [Main] [VPApp::InitInstance@357] Application path: ~\.swek\vpx\
+      | 2026-12-20 09:04:11.810 INFO  [Main] [VPApp::InitInstance@358] Preference path: ~\AppData\Local\Temp\swek-vpx-probe-lisl13\pref
+      | 2026-12-20 09:04:11.817 INFO  [Main] [PinTable::LoadGameFromFilename@1493] LoadGameFromFilename ~\AppData\Local\Temp\swek-vpx-probe-lisl13\table\exampleTable.vpz
+      | 2026-12-20 09:04:12.282 INFO  [Main] [PinTable::FinalizeLoadedParts@2116] Images, Sounds, Fonts and Parts loaded
+      | 2026-12-20 09:04:12.296 INFO  [Main] [PinTable::LoadScriptOverride@3744] Loading script: ~\AppData\Local\Temp\swek-vpx-probe-lisl13\table\exampleTable.vbs
+      | 2026-12-20 09:04:12.297 INFO  [Main] [PinTable::LoadGameFromFilename@1592] Table loaded
+      | 2026-12-20 09:04:12.298 INFO  [Main] [PinTable::CopyForPlay@657] Duplicating parts for live instance
+      | 2026-12-20 09:04:12.315 INFO  [Main] [PinTable::CopyForPlay@683] Duplicating collections
+      | 2026-12-20 09:04:12.316 INFO  [Main] [MsgPI::MsgPlugin::Load@558] Plugin vpx loaded (statically linked plugin) [id=1]
+      | 2026-12-20 09:04:12.316 INFO  [Main] [InputManager::InputManager@73] Touch screen reported by the system - Enabling touch support
+      | 2026-12-20 09:04:12.318 INFO  [Main] [SDLInputHandler::SDLInputHandler@20] SDL input handler registered
+      | 2026-12-20 09:04:13.107 INFO  [Main] [OpenPinDevHandler::OpenPinDevHandler@242] OpenPinDev input handler registered
+      | 2026-12-20 09:04:13.205 INFO  [Main] [VPX::AudioPlayer::AudioPlayer@322] Table sound device was not found (), using default: Remote Audio
+      | 2026-12-20 09:04:13.205 INFO  [Main] [VPX::AudioPlayer::AudioPlayer@326] Backglass sound device was not found (), using default: Remote Audio
+      | 2026-12-20 09:04:13.862 INFO  [Main] [ma_device_init__sdl@245] Audio device initialized. Device: 'Remote Audio', Freq : 44100, Format: SDL_AUDIO_F32LE, Channels: 2, Driver: wasapi
+      | 2026-12-20 09:04:13.863 INFO  [Main] [ma_device_init__sdl@245] Audio device initialized. Device: 'Remote Audio', Freq : 44100, Format: SDL_AUDIO_F32LE, Channels: 2, Driver: wasapi
+      | 2026-12-20 09:04:13.892 INFO  [Main] [Player::Player@161] SDL video driver: windows
+      | 2026-12-20 09:04:13.893 INFO  [Main] [Player::Player@169] Loading player plugins
+      | 2026-12-20 09:04:13.916 INFO  [Main] [Player::Player@239] Plugin vpx was found but is disabled ()
+      | 2026-12-20 09:04:13.916 INFO  [Main] [Player::Player@239] Plugin AlphaDMD was found but is disabled (~\.swek\vpx\plugins\alphadmd\plugin-alphadmd64.dll)
+      | 2026-12-20 09:04:13.927 INFO  [Main] [MsgPI::MsgPlugin::Load@554] Plugin AltSound loaded (library: ~\.swek\vpx\plugins\altsound\plugin-altsound64.dll) [id=3]
+      | 2026-12-20 09:04:13.932 INFO  [Main] [MsgPI::MsgPlugin::Load@554] Plugin B2S loaded (library: ~\.swek\vpx\plugins\b2s\plugin-b2s64.dll) [id=4]
+      |   ... 
+      | 2026-12-20 09:04:18.434 INFO  [Main] [GameSession::StartScript@499] Starting script
+      | 2026-12-20 09:04:18.434 INFO  [Main] [LoadProgress::SetProgress@18] Starting Game Scripts... 90%
+      | 2026-12-20 09:04:18.444 INFO  [Main] [ScriptGlobalTable::GetTextFile@461] Reading script: ~\.swek\vpx\scripts\controller.vbs
+      | 2026-12-20 09:04:18.444 INFO  [Main] [VPXPluginAPIImpl::ApplyScriptCOMObjectOverrides@500] COM script object b2s.server overriden to be provided by a plugin
+      | 2026-12-20 09:04:18.444 INFO  [Main] [VPXPluginAPIImpl::ApplyScriptCOMObjectOverrides@500] COM script object vpinmame.controller overriden to be provided by a plugin
+      | 2026-12-20 09:04:18.444 INFO  [Main] [VPXPluginAPIImpl::ApplyScriptCOMObjectOverrides@500] COM script object vpinmame.controller overriden to be provided by a plugin
+      | 2026-12-20 09:04:18.445 INFO  [Main] [VPXPluginAPIImpl::ApplyScriptCOMObjectOverrides@500] COM script object b2s.server overriden to be provided by a plugin
+      | 2026-12-20 09:04:18.445 INFO  [Main] [VPXPluginAPIImpl::ApplyScriptCOMObjectOverrides@500] COM script object b2s.server overriden to be provided by a plugin
+      | 2026-12-20 09:04:18.445 INFO  [Main] [ScriptInterpreter::DebuggerModule::Print@742] Script.Print 'SWEKPROBE init t=32658.4453'
+      | 2026-12-20 09:04:18.447 INFO  [Main] [Player::SetPlayState@1356] Pausing Game
+      | 2026-12-20 09:04:18.447 INFO  [Main] [RemoteControl:RemoteControl::onGameStart@405] RemoteControl plugin started as player (server mode, using port: 48871)
+      | 2026-12-20 09:04:18.455 INFO  [Main] [Player::SetPlayState@1344] Unpausing Game
+      | 2026-12-20 09:04:18.456 INFO  [Main] [LoadProgress::SetProgress@18] Starting... 100%
+      | 2026-12-20 09:04:18.555 INFO  [Main] [TextRenderer::LoadFont@169] Font loaded: path=C:\Windows\Fonts\l_10646.ttf
+      | 2026-12-20 09:04:18.558 INFO  [Main] [Player::SetPlayState@1356] Pausing Game
+      | 2026-12-20 09:04:18.562 INFO  [Main] [LiveUI::NewFrame@586] UI rotation 0 for render target 1920x1080 (LiveUI), SDL window 1920x1080, pixels 1920x1080, view mode 0 (layout 1, rotation 0)
+      | 2026-12-20 09:04:18.577 INFO  [Main] [Player::Player@470] Startup done
+      | 2026-12-20 09:04:18.579 INFO  [Main] [Player::SetPlayState@1344] Unpausing Game
+      | 2026-12-20 09:04:18.587 INFO  [Main] [RenderView::RenderStatics@887] Performing prerendering of static parts.
+      | 2026-12-20 09:04:19.880 INFO  [Main] [ScriptInterpreter::DebuggerModule::Print@742] Script.Print 'SWEKPROBE ball t=32659.8809 n=1 i=0 x=854.6021 y=1844.8401 vx=6.724 vy=0.3609'
+      | 2026-12-20 09:04:19.882 INFO  [Main] [ScriptInterpreter::DebuggerModule::Print@742] Script.Print 'SWEKPROBE ball t=32659.8809 n=1 i=0 x=867.8008 y=1845.9293 vx=6.466 vy=0.7063'
+      | 2026-12-20 09:04:19.885 INFO  [Main] [ScriptInterpreter::DebuggerModule::Print@742] Script.Print 'SWEKPROBE ball t=32659.8848 n=1 i=0 x=871.3187 y=1844.688 vx=1.156 vy=-0.3463'
+      | 2026-12-20 09:04:19.889 INFO  [Main] [ScriptInterpreter::DebuggerModule::Print@742] Script.Print 'SWEKPROBE ball t=32659.8887 n=1 i=0 x=873.0658 y=1844.5217 vx=0.7024 vy=0.1013'
+      | 2026-12-20 09:04:19.891 INFO  [Main] [Player::SetPlayState@1356] Pausing Game
+      | 2026-12-20 09:04:29.124 INFO  [Main] [RenderView::RenderStatics@1007] Static PreRender done
+VPXPROBE_JSON {"schema":1,"platform":"win32","node":"v24.15.0","port":48871,"shortened":false,"found":true,"exe":"VPinballX_BGFX64.exe","version":{"exit":0,"text":"2026-12-20 09:04:08.183 INFO  [38068] [VPApp::InitInstance@354] Starting VPX - v10.9.0 Beta (Rev. 7328 (01908a0fb), windows BGFX 64bits)\r\n2026-12-20 09:04:08.184 INFO  [38068] [VPApp::InitInstance@355] Settings file was loaded from C:\\Users\\howdy\\AppData\\Roaming\\VPinballX\\10.9\\VPinballX.ini\r\n2026-12","error":null},"hook":{"init":true,"tick":true,"source":"extracted","why":""},"attempts":[{"kind":"pack","started":true,"exitedAtMs":97625.74229999998,"exitCode":1,"why":""}],"aliveAt15s":true,"ours":[{"tMs":6834.099999999991,"text":"SWEKPROBE init t=32658.4453","from":"vpx"},{"tMs":8267.0052,"text":"SWEKPROBE ball t=32659.8809 n=1 i=0 x=854.6021 y=1844.8401 vx=6.724 vy=0.3609","from":"vpx"},{"tMs":8272.160000000003,"text":"SWEKPROBE ball t=32659.8809 n=1 i=0 x=867.8008 y=1845.9293 vx=6.466 vy=0.7063","from":"ours"},{"tMs":8298.130099999995,"text":"SWEKPROBE ball t=32659.8848 n=1 i=0 x=871.3187 y=1844.688 vx=1.156 vy=-0.3463","from":"vpx"},{"tMs":8298.1538,"text":"SWEKPROBE ball t=32659.8887 n=1 i=0 x=873.0658 y=1844.5217 vx=0.7024 vy=0.1013","from":"vpx"}],"balls":4,"sent":208,"presses":{"launchMs":55651.9584,"firstMs":55042.22039999999},"trips":[],"tripDetail":[],"beyond":["208 datagram(s) sent, 208 acknowledged (2 ms, 1 ms, 0 ms, 1 ms, 0 ms); 5 line(s) of ours; 4 ball record(s); highest ball speed 6.734; trips none ms"],"notes":[],"rig":true,"seconds":178.84479869999998,"work":"C:\\Users\\howdy\\AppData\\Local\\Temp\\swek-vpx-probe-lisl13","settled":false,"x1":{"moved":false,"maxSpeed":null},"stopFailed":false,"rows":[{"id":"P1","text":"the VPX executable is found under .swek\\vpx and -v exits 0 and prints a version","forecast":90,"state":"HELD","detail":"-v exit 0, text \"2026-12-20 09:04:08.183 INFO  [38068] [VPApp::InitInstance@354] Starting VPX - v\""},{"id":"P2","text":"-Play of the example table, with our ini and preferences folder, is still running 15 s after it started","forecast":55,"state":"HELD","detail":"alive at 15 s"},{"id":"P3","text":"our sidecar script ran: a line of ours reached a file of ours or VPX's log within 30 s of the start","forecast":40,"state":"HELD","detail":"5 line(s) of ours, first at 6834.099999999991 ms"},{"id":"P4","text":"the ball can be read: a ball record with X, Y, VelX, VelY, all finite, within 60 s of the start, with no input sent","forecast":30,"state":"HELD","detail":"4 record(s) before the first datagram; 4 in all"},{"id":"P5","text":"the player-mode plugin acknowledged a 56-byte datagram of ours within 2 s","forecast":50,"state":"HELD","detail":"208 datagram(s) sent, 208 acknowledged within 2 s"},{"id":"P6","text":"after the registered presses a ball's speed exceeded 5 within 5 s, having been below 1 in the 2 s before the first press","forecast":20,"state":"MISSED","detail":"speed in the 2 s before: no record; highest within 5 s after the LaunchBall: no record"},{"id":"P7","text":"the round trip is short: the median of the send-to-first-ball-record times over up to five presses is 150 ms or less","forecast":30,"state":"NOT READ","detail":"P6 did not hold"},{"id":"P8","text":"the Run gate takes 240 s or less on the rig","forecast":70,"state":"HELD","detail":"178.8 s"}],"words":"THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL","ballsSample":[{"tMs":8267.0052,"i":0,"x":854.6021,"y":1844.8401,"vx":6.724,"vy":0.3609},{"tMs":8272.160000000003,"i":0,"x":867.8008,"y":1845.9293,"vx":6.466,"vy":0.7063},{"tMs":8298.130099999995,"i":0,"x":871.3187,"y":1844.688,"vx":1.156,"vy":-0.3463},{"tMs":8298.1538,"i":0,"x":873.0658,"y":1844.5217,"vx":0.7024,"vy":0.1013}]}
+  PASS  B: the record is whole -- the eight registered rows, the words, the work folder -- and is NOT a shortened run
+  PASS  !! B: the VPX process was stopped and the stop was looked at (not assumed)   stopFailed false
+  FAIL  B: our ini was the one written, and it is ours alone (the plugin on, as a player, on the registered port)
+
+1 FAILED of 38

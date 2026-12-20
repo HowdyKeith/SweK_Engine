@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxproberun-9b0d45d1-tqck7g",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 221.54,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T14:05:49.468Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL B: our ini was the one written, and it is ours alone (the plugin on, as a player, on the registered port)"
+}
