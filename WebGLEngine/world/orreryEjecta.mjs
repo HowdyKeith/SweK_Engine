@@ -584,6 +584,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/spriteStackL-selfcheck.mjs",
         "tools/ship/spriteStackLRun-selfcheck.mjs",
         "tools/ship/spriteStackOvRun-selfcheck.mjs",
+        // Round M -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-tight.html maps "three" to the vendored module and draws the default and the tight sprite-stack scene side by side,
+        // the pure gate voxelises the models with three to read the tight rects of the merged atlas, and the Run gate voxelises the demo group with three and draws the tight and reversed-order scenes in a headless page.
+        "sprite-stack-tight.html",
+        "tools/ship/spriteStackM-selfcheck.mjs",
+        "tools/ship/spriteStackMRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a

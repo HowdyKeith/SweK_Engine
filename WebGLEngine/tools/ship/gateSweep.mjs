@@ -17472,6 +17472,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 3 gates Round L added (sprite stacking's pure gate for the overdraw module, the table scene's cost knobs and the front door's panel logic; the overdraw Run gate; the front door's Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all three exit 0, none over its cap: 853, 13833 and 23541 ms in the order spriteStackL, spriteStackOvRun, spriteStackLRun; the two Run gates' times are their SwiftShader launches only, the rig's hardware launch is not taken here). Each had been sabotage-swept in its own header when it was built (the pure gate 14 and 17 sabotages, one of them 0 red at first and mended; the overdraw Run gate 11 with one equivalent mutant said; the front door's Run gate 11 with one that would have gone 0 red mended before it was applied). NOT claimed: that either Run gate has been read on the rig, that a SwiftShader reading of any bound says anything about the GTX 1080, or that these three are the only gates the round touched.",
     }),
+    since667: Object.freeze({
+        at: "Round M, 2026-12-20", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/spriteStackM-selfcheck.mjs",
+            "tools/ship/spriteStackMRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round M added (sprite stacking's pure gate for the tight-quad module, the instance order and the register; the tight-quad Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 148 and 15760 ms in the order spriteStackM, spriteStackMRun; the Run gate's time is its SwiftShader launch only, the rig's hardware launch is not taken here). Each had been sabotage-swept in its own header when it was built (the pure gate 83 breakages and 3 controls, ten of them 0 red at first and mended; the Run gate 18 breakages and 1 control, two 0 red and said in its header). Recorded by me, not on Keith's direction.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

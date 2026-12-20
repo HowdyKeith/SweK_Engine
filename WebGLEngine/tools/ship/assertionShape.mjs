@@ -1066,8 +1066,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-20 (Round I): +2 gates, vpxProbe and vpxProbeRun, the same shape: 3062/3028/2977/2862 -> 3064/3030/2979/2864; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3062 -> 3064, usesOk 3028 -> 3030, definesOk 2977 -> 2979, nameFirst 2862 -> 2864), nothing hand-adjusted.
     // 2026-12-20 (Round K): +3 gates, spriteStackK, spriteStackKVRun and spriteStackKSRun, the same shape: 3064/3030/2979/2864 -> 3067/3033/2982/2867; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3064 -> 3067, usesOk 3030 -> 3033, definesOk 2979 -> 2982, nameFirst 2864 -> 2867), nothing hand-adjusted.
     // 2026-12-20 (Round L): +3 gates, spriteStackL, spriteStackOvRun and spriteStackLRun, the same shape: 3067/3033/2982/2867 -> 3070/3036/2985/2870; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3067 -> 3070, usesOk 3033 -> 3036, definesOk 2982 -> 2985, nameFirst 2867 -> 2870), nothing hand-adjusted.
-    gates: 3070, usesOk: 3036, definesOk: 2985, importsOk: 0,
-    distinctDefinitions: 65, nameFirst: 2870, condFirst: 100, unknownSignature: 66,
+    // 2026-12-20 (Round M): +2 gates, spriteStackM and spriteStackMRun, the same shape: 3070/3036/2985/2870 -> 3072/3038/2987/2872; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3070 -> 3072, usesOk 3036 -> 3038, definesOk 2985 -> 2987, nameFirst 2870 -> 2872), nothing hand-adjusted
+    gates: 3072, usesOk: 3038, definesOk: 2987, importsOk: 0,
+    distinctDefinitions: 65, nameFirst: 2872, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
