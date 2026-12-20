@@ -3466,3 +3466,7 @@ DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals f
 * **V8**: `fleet-keel-h5w150`'s stalls are fewer than `fleet-keel-h5`'s. 35 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. Three time bars on one arm; a bar that never fires in most legs (a leg must start before the run's 90 s mark to be cut at 150 s) is a small treatment, and a null result says only that; a give-up rule that draws a new goal is the only rule tried (waiting, or re-planning from the same goal, are not); `nav-keel-stall-trace` is a separate post hoc diagnosis and does not set any of this round's bars.
+
+### DEV NOTE TO FOLLOW-UP 43 [SERIES B] (2026-12-21; made BEFORE HELD43 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 100 runs, flown once). The time-only watchdog fires (15 and 52 goals at 120 s, 4 and 13 at 150 s, 2 and 8 at 180 s), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5w150` (GAIN missed, KEEPS MOVING missed: 190 of 219 arrivals, 0.868). No arm held either bar on DEV; V6 (arrivals rise with the bar) held, V1 to V5, V7 and V8 missed. Arrivals on DEV: control `fleet-keel-h5` 195, `w120` 159, `w150` 190, `w180` 191: every give-up bar flown cost arrivals, the later the less. HELD43 is flown as registered. It moves nothing registered.
