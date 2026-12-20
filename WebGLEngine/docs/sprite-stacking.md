@@ -562,3 +562,68 @@ A second physical GPU. A person looking. The pinball simulation. A change to any
 
 ### 13.12 The order
 This register (committed first, on its own) -> the pure modules and the pure gate: `render/spriteStackWall.mjs`, `render/spriteStackVox.mjs`, `render/spriteStackFlicker.mjs` (the fragment search, the percentiles, the changed-pixel measures, the words), `render/spriteStackPerspGpu.mjs` (the CPU parts), `render/spriteStackLadder.mjs`, `render/spriteStackTable.mjs`, and `tools/ship/spriteStackK-selfcheck.mjs` (arms F and G are READ here, once, when the gate first runs; that is the registered read and I will say what I saw before it) -> the GPU adapters and the page (`render/spriteStackPerspThree.js`, `sprite-stack-table.html`) -> the two Run gates -> each gate swept (a sabotage logged in its header only after it was run) -> ONE SwiftShader try-out of each Run gate, described and not scored -> the records and `afterVerdict --changed` (KH1) -> push -> each Run gate on the rig, read ONCE, every row scored and each wrong forecast reported -> the result appended as section 14. Nothing heavy runs beside a rig-bound sweep, and no GPU gate runs two at a time on this 4-core box.
+
+## 14. ROUND K RESULT, FIRST HALF (2026-12-20; sections 0 to 13 above are as written and are not edited)
+
+This half holds what could be read in the sandbox: the pure rows (17), KH1 and KH2, and what I saw before the registered reads. The 37 rows that need the GTX 1080 (arms A to E and KH3, KH4) are NOT read: the two Run gates were run once each here on SwiftShader (a software renderer, so a reading about mechanics and not about the GPU), and are requested for the rig at commit 4eadcb357. A second half (14.8 onward) will carry them when they are read once each. Nothing below moves a registered bound.
+
+### 14.1 What was built
+
+Seven new modules and nothing else of the nine pinned files: `render/spriteStackWall.mjs`, `spriteStackVox.mjs`, `spriteStackFlicker.mjs`, `spriteStackPerspGpu.mjs`, `spriteStackLadder.mjs`, `spriteStackTable.mjs` (all pure, no three, no fs), and two three.js adapters, `render/spriteStackPerspThree.js` and `render/spriteStackTableThree.js` (the second not named in the register; the table scene needed somewhere to build its meshes), the page `sprite-stack-table.html`, and three gates: `tools/ship/spriteStackK-selfcheck.mjs` (pure; 178 sabotages), `spriteStackKVRun-selfcheck.mjs` (arms A and B, 25 checks on SwiftShader) and `spriteStackKSRun-selfcheck.mjs` (arms C, D, E, 19 checks on SwiftShader). Each Run gate launches twice: the first is always SwiftShader (mechanics asserted, bounds described and not scored), the second is the scored read and runs only on a hardware adapter.
+
+### 14.2 What I saw before the registered reads, said plainly
+
+* Before the pure gate's registered read I had seen two things: a 6 x 6 wall at V4, yaw 0, misses 336 of 624 covered pixels (a hand try-out of the wall module), and the stand-in voxel counts at tiny sizes. Neither moved a bound.
+* Before the rig reads I had read the SwiftShader try-out of both Run gates (all of it in the gates' headers): KA1 0 changed pixels at all 12 frames; exact against walk-wide 4 to 9 pixels a frame of about 654,580; the switches 0 to 3; the ladder at k = 1.5, 3.5, 13 and 50 gave 7, 16, 62 and 234; planes misordered at d = 0 for all and at none for d of 1 or more; DEPTH_BITS 24. KC2 per pose 18/15497, 33/15041, 8/16160, 7/15775, 4/16465, 13/15980, 18/16236, 29/15818, 4/14795, 59/14624 (five of ten over 0.1 percent: on SwiftShader, which is not the GPU the row is about); KC3a 0; KC3b 117/33112 (0.35 percent); KC4 one call, 3600 of 36000 triangles; Arm F N = 50000 on SwiftShader one call, 1,800,000 triangles; the table at N = 60: the stack path 1 call and 1536 triangles, the mesh path 4 calls and 11232; at N = 6000 stack 153600, mesh 1123200 triangles (KE5 holds by the counts, 13.7 percent); KE2 IoU 0.9246 on SwiftShader. These are software readings; the rig read is the one that is scored.
+* I looked at the two SwiftShader table PNGs: the same table in two styles (stack flat and hard-edged, mesh lit and smooth), the same positions and sizes. That is one person-free look by me, not "a person looking" (13.11).
+
+### 14.3 The pure rows, read once (17 rows; 16 held)
+
+| id | read | forecast |
+|---|---|---|
+| **KC1** | HELD (the scene raster agrees with the old one) | 90 |
+| **KF1** | HELD (hard) | 90 |
+| **KF2** | HELD: across, lean 2, 4800 of 9408 covered pixels missed (51.02 percent) | 70 |
+| **KF3** | HELD: across, lean 1, 216 of 5400 (4.00 percent) | 60 |
+| **KF4** | HELD: lean 0.5, 1, 2 give 3.85, 4.00, 51.02 percent against 1 - 1/lean of 0, 0, 50 | 45 |
+| **KF5** | HELD: along, lean 2, 16 of 576 (2.78 percent) | 65 |
+| **KF6** | HELD: two slices a layer, 192 pixels against 4800 | 55 |
+| **KF7** | HELD: shell colour-differing 3872 of 13440 (28.81 percent), block 0 | 70 |
+| **KG1** | HELD: 3176, 13824, 119552, 7251 voxels | 90 |
+| **KG2** | **MISSED**: the colour ball's voxeliser dims are 23 x 23 x 23 against the hand ball's 22 x 22 x 22 (the other three equal) | 55 |
+| **KG3a** | HELD: shell 1.000, block 1.000 | 65 |
+| **KG3b** | HELD: large 0.946, colours 0.853 | 65 |
+| **KG4** | HELD: 3176 against 3176 | 70 |
+| **KG5** | HELD: six of six face colours | 70 |
+| **KG6** | HELD: sixteen of sixteen palette colours | 55 |
+| **KG7** | HELD (hard): Round C's P1, P2, P3, G1 and G4 on all four outputs | 88 |
+| **KG8** | HELD: 2.78, 2.78, 1.80, 4.35 percent against hand 2.78, 2.78, 1.86, 4.62 | 60 |
+
+Forecasts summed 11.63 of 17; 16 held. **A wrong number in my own register:** 13.9 gives KG2's colour-ball box as "23 x 23 x 23". The hand ball is 22 x 22 x 22; the voxeliser's is 23. The row would have held had the register been right about the hand ball, and it missed on the true number; I did not move the bound, and I say that the parenthetical was my error. The words the gate printed: across the ray a one-voxel wall loses 51.02 percent of its pixels at lean 2 and 4.00 at lean 1; along it 2.78 at lean 2; the loss follows 1 - 1/lean to within a tenth; two slices a layer cut it to a fifth or less; a shell's wrong colours exceed a block's. **Registered correction of 13.7:** the 4 and 8 "gaps between slices" picture was right for lean 2 and not for lean 1 (4 percent are lost at lean 1, where 1 - 1/lean says 0); the loss at lean 0.5 and 1 is the edge effect of the hand wall and the rows' tolerance of 0.1 absolute covers it.
+
+### 14.4 KH1 (the first afterVerdict read): MISSED on the registered wording
+
+Registered: "afterVerdict --changed reads every gate of the round green on the FIRST read". The first read (95 gates, about 1549 s) was **6 red**. The round's own three gates were green (spriteStackK 12.9 s, KSRun 7.0 s, KVRun 12.0 s). The six: budgetExile (the unregistered red was canvasFill: my new page's canvas was a fixed 1280 x 720 box, which the tree's postage-stamp rule names), constantRows (the crowd-of-6000 triangle row compared literals: a twelfth constant-expression row), gateReport (the pure gate stored two columns of numbers as text), graveyard (five arrivals, ten paid down), orphanScan (five new unreachable modules) and referenceKind (hardwareLadder arrived, spriteStackScale paid down). KH1 forecast 40; it missed. I judged it by the registered words and not by "only the round's own gates".
+
+Repaired in commit 4eadcb357, none by loosening a check: the page's canvas now grows with the viewport (width 100 percent up to 1280, 16:9, backing store unchanged; the KS gate re-read 19 of 19); the triangle row reads the layout, the module's triangle counts and the geometry (two new sabotages, red by name: the bumper ratio and the stack factor); the report columns are numbers (and the report file re-baked, because gateReport reads the committed file); graveyard and referenceKind re-taken from their own readings (graveyard 244 -> 239; seven of the ten "paid down" names had already left the census before Round K: a worktree at the commit before the register read 237 against 244 with the gate green, because a departure is not a red; their cause I did not establish); orrery-fleet.json re-baked for the changed sizes. budgetExile then read green (0 red, 158 s) and so did canvasFill, constantRows, gateReport, graveyard, referenceKind, orphanSets and orreryFleet.
+
+**Not repaired: orphanScan.** It names `render/spriteStackFlicker.mjs`, `spriteStackVox.mjs`, `spriteStackWall.mjs`, `spriteStackLadder.mjs` and `spriteStackPerspThree.js` as modules nothing but a gate reaches. Its rule is "wire it up or register the mechanism"; there is no loading mechanism to register, and its baseline refuses growth. The repairs open to me are growing the baseline (which the gate says it refuses), wiring the five into a page (the register put the demo page out of the round, and KH2 says every other change is a new file or a record), or moving the modules. I have not chosen; I have left the gate red and said so, and the question is Keith's.
+
+### 14.5 KH2: HELD, with a reading I state
+
+The nine files pinned in 13.1 are byte-identical to the registration commit (the pure gate's pin row, read at the last run). Every other change of the round is a new file or a record. The records are: case-study.html, gate-reports (index.json and three report files), knowledge-index.json, orrery-fleet.json, `tools/ship/assertionShape.mjs` (gate counts 3064/3030/2979/2864 -> 3067/3033/2982/2867), `tools/ship/gateSweep.mjs` (a new closing, since665, and the KV sabotage count), sweep-rotation.json, sweep-timings.json, `vba/runtimeGap.mjs` (census counts), `world/orreryEjecta.mjs` (four importer names) and `tools/ship/orphanSets.mjs`. I read those as records; gateSweep's closing and the importer names are hand-written text, recorded by me and not on Keith's direction. The only edit of an existing page-like file is to my own new page (the canvas CSS), so no existing page changed.
+
+### 14.6 Built and not said in the register, and slips
+
+* The table page needs one voxel per unit for the stack path: the bumper at resolution 24 and the post at resolution 10 instead of 24; both padded to 16 x 16 and merged into one atlas (`mergeStacks`), so the stack scene is ONE geometry and one call. The register said the same models at the same resolution; that was not possible for a post at 24 within 16 x 16 tiles, and it changes the post's silhouette against the mesh by a little (KE2 reads it).
+* Two files not in the register's list: `render/spriteStackPerspThree.js` (the GPU adapter) and `render/spriteStackTableThree.js` (the table scene).
+* Unregistered controls and probes added after the SwiftShader try-outs, each logged in the gates' headers: the orientation control (200 of 201), the planes' right-way-round control, the exact-against-wide disagreement control, a SHA-256 over KA1's two draws, a wiring control that sorts numeric keys, the LIST_CAP === 5000 row, the 2 percent GPU-against-CPU row on a software launch, the reversed-list control, the table-page controls, an IoU control, the perspective and oblique shader marker, a 15-frame KC7 check.
+* **A caveat on KB3 that the rig read will carry:** the CPU exact-arithmetic gap search can miss a GPU fragment at a texel edge. I found one such pixel by hand on SwiftShader (747, 548: the texel coordinate was 17.0029, 0.003 inside a transparent row, so the CPU search did not list a fragment the GPU drew). Other changed pixels that are not exact ties were not examined. KB2's row compares the CPU's list to the GPU's draw and will say how often that happens on the GTX 1080.
+* The register's KC1 is not marked "hard" but the pure gate asserts it; I say so here and not as a change of the register.
+* Sabotage mends in the Run gates (logged there): K14, K16, K16b and K20 in the visibility gate were equivalent or assertion-removed (0 red) and said; K07 went red by a throw; S16, S17 and S19 (scale gate) 0 red, S18 not applied; plumbing copies of both gates, forcing the hardware path onto SwiftShader with N/100, ran to their ends (the visibility one 40 of 40; the scale one 27 of 29, the two reds being the scaled N it was built with).
+
+### 14.7 What is not done
+
+The 37 hardware rows (KA1 to KA5, KB1 to KB9, KC2 to KC7, KD1 to KD8, KE1 to KE6, KH3, KH4) are unread: they need the GTX 1080. A second physical GPU, a person looking, and the full afterVerdict after the repairs (I ran the six reds' own gates, not all 95 again, so that KH1 stays a first read) were not done. orphanScan is red. Any ship needs Keith's ask.
+
+Requested on the rig (win32, approve with `node tools\ship\peerJobsCmd.mjs approve --id <id>`): `gate-spritestackkvrun-4eadcb35-tqbzhx` (visibility, 1500 s) and `gate-spritestackksrun-4eadcb35-tqbzi4` (scale, 1800 s).
