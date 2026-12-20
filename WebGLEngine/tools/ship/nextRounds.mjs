@@ -233,7 +233,7 @@ export const NEXT_ROUNDS = [
         why: "Closes the arrivals gap without giving up the contact gain the keel arm already has.",
     },
     {
-        id: "nav-keel-arrivals-gap", blocker: "OPEN -- software only",
+        id: "nav-keel-arrivals-gap", blocker: "CLOSED -- DONE 2026-12-21 as a diagnosis (brain/SUB_FIELD_NAV_WIP.md, DIAGNOSIS OF THE KEEL ARM'S ARRIVALS GAP; tools/ship/subFleetGapDiag.mjs): the gap is a tail of stalled couriers (21 of 144 with a leg over 150 s, against none for the reference; 12 never arrived) on top of a 12 percent longer completed leg, not a uniform slowdown; their cause is not found)",
         what: "The keel fleet arm arrives at 0.75 to 0.82 of the reference and travels 8 percent less; FOLLOW-UP 37 and 38 showed neither the hold nor the no-route plans are the main cause.",
         how: "Log, per courier, path length per goal and time per goal for any+predict and fleet-keel on the same seas; compare detour ratio and time spent in no-route, in hold and in avoidance turns before choosing a fix.",
         why: "The keel arm is the best contact reducer so far; its arrivals gap is the cost left to explain.",
@@ -267,6 +267,18 @@ export const NEXT_ROUNDS = [
         what: "FOLLOW-UP 40: the keel arm's look-ahead trades arrivals for sub contacts with no arm holding both bars (5 s: GAIN at 53 of 53 on the boundary, arrivals 0.875; 3 s: arrivals 0.904, contacts 71 of 106); 10 s then 0 s looked better than 5 s on contacts.",
         how: "On a new held set fly 5 s, 3 s, 10 s then 0 s, 5 s then 0 s and 3 s then 0 s against any+predict and read the frontier of contacts against arrivals; replicate the 53-of-53 boundary.",
         why: "Finds out whether some look-ahead shape reaches both bars or the two bars cannot be met together by look-ahead alone.",
+    },
+    {
+        id: "nav-keel-stall-watchdog", blocker: "OPEN -- software only",
+        what: "The keel arm's arrivals gap is a tail of couriers stuck on one leg for over 150 s (21 of 144, path 525 m on a 235 m leg). Nine got within 30 m of the goal, twelve never within 50 m.",
+        how: "Register a watchdog arm: a leg whose elapsed time passes a bar (say 120 s) or whose path passes 2.5 times its straight distance draws a new goal (or, nearer the goal, plans with the other subs removed for the last 30 m). Fly it against fleet-keel and fleet-keel-h5 and the reference on a new held set, with the stall count (couriers with a leg over 150 s) read beside arrivals and sub contacts.",
+        why: "Cheaper than finding the stall's cause, and it tests whether the gap is only the tail.",
+    },
+    {
+        id: "nav-keel-stall-cause", blocker: "OPEN -- software only",
+        what: "Why a keel-arm courier circles 500 m or more on a 235 m leg while the plan has a route in most of its replans (diagnosis: 83 percent of the stalled legs' plans had one).",
+        how: "Log, for stalled legs, the plan's first-step heading at each replan, the nearest sub's predicted capsule to the goal cell, and whether the goal cell itself is blocked in the field; look for a replan cycle or a goal cell the capsules cover.",
+        why: "The diagnosis could not tell an oscillating plan from a blocked goal cell; the fix differs.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },

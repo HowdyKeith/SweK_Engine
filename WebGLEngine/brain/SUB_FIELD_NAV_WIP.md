@@ -3327,3 +3327,29 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 
 **Post hoc, labelled so (none of it a registered test).** HELD40 and HELD41 are different seed sets (60 seas in all). Pooled over both, against the reference's 213 contacts and 1,366 arrivals: h3 133 contacts (0.62) and 1,209 arrivals (0.885); h5 97 (0.455) and 1,177 (0.862); h10f0 69 (0.32) and 1,184 (0.867). No look-ahead shape flown reaches both bars in either set or pooled, and the arrivals share saturates near 0.86 to 0.89 for everything with 0.62 of the reference's contacts or fewer. Sea hits are 177 to 204 for every keel arm against the reference's 126. The two-rung shapes did not beat the single look-aheads by a margin larger than the set-to-set noise.
 
 **What this does not say.** One new seed set; the post hoc pooling mixes two sets' arms by hand and is not a test; look-ahead is not the whole story (the arrivals gap of 10 to 15 percent persists at every setting and is still unexplained, `nav-keel-arrivals-gap`); no setting between 3 s and 0 s with a ladder (a 0 s ladder at 1 s or 2 s) was flown.
+
+## DIAGNOSIS OF THE KEEL ARM'S ARRIVALS GAP (backlog `nav-keel-arrivals-gap`; Keith, 2026-12-21: "do nav-keel-arrivals-gap, and the still owed items"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, and nothing registered above is changed)
+
+**What was open.** FOLLOW-UP 37 to 41 found that neither the hold, the no-route share nor the look-ahead explains why the keel family reaches 0.75 to 0.89 of the reference's arrivals. `tools/ship/subFleetGapDiag.mjs` (committed; it copies `flyFleet`'s loop so each tick can be measured, with no verdict and no bars) flew the seas of seeds 41001 to 41012 (HELD41's first twelve, read here for a diagnosis only), N = 4 and 8, 240 s, for `any+predict`, `fleet-keel` (30 s) and `fleet-keel-h5`: 144 couriers an arm.
+
+| | any+predict | fleet-keel (30 s) | fleet-keel-h5 |
+|---|---|---|---|
+| arrivals | 276 | 199 (0.72) | 244 (0.88) |
+| couriers with 0 arrivals | 0 | 12 | 3 |
+| completed legs: straight distance | 219.6 m | 215.3 m | 218.9 m |
+| completed legs: path | 283.5 m | 299.2 m | 287.7 m |
+| completed legs: path over straight | 1.291 | 1.390 | 1.314 |
+| completed legs: duration | 97.6 s | 109.6 s | 102.0 s |
+| mean speed | 2.89 m/s | 2.67 m/s | 2.80 m/s |
+| ticks under 2 m/s | 0.0 % | 10.7 % | 4.5 % |
+| ticks off the goal bearing by over 30 degrees | 38.2 % | 50.8 % | 42.9 % |
+| couriers whose unfinished last leg is over 150 s | 0 | 21 | 11 |
+
+**What it says.**
+* **The goals are not harder.** Straight distance per leg is within 2 percent across the arms, so the keel arms are not drawing farther goals.
+* **A tail of stalled couriers, not a uniform slowdown.** The completed legs of `fleet-keel` take 12 percent longer than the reference's (109.6 against 97.6 s), which on its own would cost about 11 percent of arrivals. The measured gap is 28 percent. The rest is 21 of 144 couriers (15 percent) that have been on one leg for over 150 s at the end, against none for the reference, and 12 that never arrived. Those 21 spent a mean of 525 m of path on a leg whose straight distance is 235 m. Counting their 150 or more seconds each at the reference's pace, they account for roughly half of the 77 missing arrivals (a rough estimate, not a measurement); the hold (10.7 percent of ticks) and the longer completed legs account for most of the rest.
+* **Two kinds of stall.** Nine of the 21 came within 30 m of their goal (closest 16 m on average) but not within the 10 m the arrival test wants (`MT.REACH` is 10 m horizontally and 4 m in depth); they spent 21 percent of the leg within 30 m of it and 586 m of path on a 220 m leg. Twelve never came within 50 m (closest 119 m on average, 480 m of path on a 274 m leg). `fleet-keel-h5` has 3 and 8 of them.
+* **Subs at the goal do not explain the near-goal stalls.** Another sub was within 20 m of the goal in 13 percent of the courier's ticks within 40 m of it (9 percent for h5), so they are not mostly a goal held by another sub. Their no-route share (17 percent of plans on that leg, 17.5 percent for the far ones) is above the arm's overall 11.8 percent but is far from all of the leg, so they are not mostly holds either.
+* **So the cause of the stalls is not found.** What is shown: the gap is a stall tail (about 10 to 15 percent of couriers) rather than a speed loss, the tail is shorter with a short look-ahead (11 against 21), and it needs a subs-in-the-plan explanation because the reference, which ignores subs, has none.
+
+**What this does not say.** Twelve seas of one seed range, read for a diagnosis, no replicate; the counterfactual "half of the gap" is arithmetic on means, not a flown test; a stall's cause (an oscillating plan, a goal cell blocked by a moving capsule, a ladder-field cycle) was not identified; and the near-goal stalls could reflect the 10 m arrival radius against a planner whose inflation (hull half plus margin) keeps the courier near but outside it.
