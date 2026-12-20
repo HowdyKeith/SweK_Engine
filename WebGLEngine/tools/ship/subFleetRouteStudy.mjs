@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/subFleetRouteStudy.mjs -- UNNUMBERED (the registration is "FOLLOW-UP 38" in brain/SUB_FIELD_NAV_WIP.md, the gate brain/subFleetRoute-selfcheck.mjs)
-//   node tools/ship/subFleetRouteStudy.mjs --set dev|held38 [--seeds N] [--seconds S (dev only)] [--write]   (held38: seeds 37001 to 37030, READ ONCE; --write puts every run in brain/subFleetHeld38.jsonl and refuses a second write)
+//   node tools/ship/subFleetRouteStudy.mjs --set dev|held38 [--seeds N] [--seconds S (dev only)] [--write]   (held38: seeds 38001 to 38030, READ ONCE; --write puts every run in brain/subFleetHeld38.jsonl and refuses a second write)
 // Flies N = 4 and 8 couriers under `any+predict`, `fleet-keel`, `fleet-keel-ladder` (designated) and `fleet-keel-h15` and reads the registered verdict and Y1 to Y7.
 "use strict";
 import fs from "node:fs";
