@@ -3196,3 +3196,25 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 ### DEV NOTE TO FOLLOW-UP 39 [SERIES B] (2026-12-21; made BEFORE HELD39 was read or flown; DEV is not a result and nothing registered above is changed)
 
 DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and 378 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h15` (GAIN held, KEEPS MOVING missed) with PEAK at 10 s: pooled arrivals 10 s 184, 15 s 179, 20 s 171, 30 s 163 (reference 219). DEV's pattern was Z1, Z4, Z6, Z7 held and Z2, Z3, Z5 missed; it moves nothing registered.
+
+### RESULT of FOLLOW-UP 39 (flown 2026-12-21)
+
+**HELD39 (seeds 39001 to 39030, 360 runs, flown once, committed unread as `brain/subFleetHeld39.jsonl`). Verdict as printed for `fleet-keel-h15`: PARTLY SUPPORTED. PEAK: 10 s.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals | travel (km) | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 101 | 146 | 643 | 250.2 | 0 |
+| fleet-keel | 30 s | 24 | 227 | 496 | 231.5 | 11.6 % |
+| fleet-keel-h20 | 20 s | 15 | 206 | 512 | 235.5 | 8.8 % |
+| fleet-keel-h15 (designated) | 15 s | 29 | 196 | 528 | 236.6 | 8.1 % |
+| fleet-keel-h10 | 10 s | 31 | 202 | 553 | 239.1 | 6.4 % |
+| fleet-keel-h15f0 | 15 s, then 0 s | 24 | 185 | 539 | 244.2 | 3.1 % (1,401 fallback plans) |
+
+* GAIN **held** for h15 (29 of 101, 0.29). KEEPS MOVING **missed** (528 of 643, 0.82; bar 0.9).
+* Arrivals rise steadily as the look-ahead shortens (496, 512, 528, 553 for 30, 20, 15, 10 s), and the no-route share falls with it (11.6, 8.8, 8.1, 6.4 percent). No look-ahead flown reaches 0.9 of the reference's arrivals; the best, 10 s, reaches 0.86.
+
+**Expectations scored:** Z1 held (70); Z2 missed (25); Z3 missed (35; the peak is the shortest look-ahead flown, 10 s, not 15); Z4 held (40); Z5 missed (55; contacts are not monotone: 31, 29, 15, 24 for 10, 15, 20, 30 s, because 20 s has fewer than 30 s); Z6 held (85); Z7 held (55; 539 against 528).
+
+**Post hoc, labelled so (none of it a registered test).** Against the same keel arm at 30 s, 10 s gains 57 arrivals (11.5 percent) and loses 25 sea hits (227 to 202) for 7 more sub contacts (24 to 31); contacts stay below a third of the reference's. `fleet-keel-h15f0` has the fewest sea hits (185), 2.5 percent fewer arrivals than 10 s and the same contacts as the 30 s arm. The FOLLOW-UP 38 observation that 15 s beat the ladder on arrivals did not repeat as a gap to 10 s: shorter is simply better across what was flown, so the optimum is at or below 10 s and was not found. The remaining 14 percent of the reference's arrivals (643 against 553) is again not the no-route share.
+
+**What this does not say.** Look-aheads shorter than 10 s were not flown alone (0 s appears only as a fallback); one seed set; contacts are not monotone in the look-ahead, so a "shorter is safer or riskier" claim about subs would be unsupported; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is untouched.

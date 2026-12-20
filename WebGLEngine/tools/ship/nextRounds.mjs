@@ -239,7 +239,7 @@ export const NEXT_ROUNDS = [
         why: "The keel arm is the best contact reducer so far; its arrivals gap is the cost left to explain.",
     },
     {
-        id: "nav-look-ahead-sweep", blocker: "OPEN -- software only",
+        id: "nav-look-ahead-sweep", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 39, HELD39 brain/subFleetHeld39.jsonl: PARTLY SUPPORTED for the designated 15 s; arrivals rise as the look-ahead shortens, 10 s the best at 0.86 of the reference)",
         what: "FOLLOW-UP 38's single 15 s look-ahead (h15) beat the 30/10/0 ladder on arrivals (555 against 519) with 33 contacts against 31; 10 s and 20 s were not flown.",
         how: "Fly the keel arm at 10, 15 and 20 s (and 15 with the fallback to 0) on a new held set against any+predict and fleet-keel.",
         why: "Picks the look-ahead the keel arm should ship with, on data rather than on two points.",
@@ -249,6 +249,12 @@ export const NEXT_ROUNDS = [
         what: "Decode the ETC1S and UASTC files of brain/TSNC_VS_BCN.md part 2 transcoded to BC1 (and ASTC 4x4) instead of BC7, and add a perceptual metric beside PSNR.",
         how: "basisu -unpack already writes the BC1 and ASTC levels; compare them against the box-filtered references at 4096, 1024 and 256 and put the rows beside the TSNC bundle's 26.67 MiB.",
         why: "Part 2 shows ETC1S at 3.54 MiB on disk but only decoded it to a 64 MiB BC7 resident set; the fair resident-bytes comparison with TSNC is the BC1 transcode (32 MiB).",
+    },
+    {
+        id: "nav-look-ahead-shorter", blocker: "OPEN -- software only",
+        what: "FOLLOW-UP 39: arrivals rose as the keel arm's look-ahead shortened (30, 20, 15, 10 s: 496, 512, 528, 553 of the reference's 643) and 10 s was the shortest flown alone.",
+        how: "Fly the keel arm at 0, 3, 5 and 10 s (and 10 s with a 0 s fallback) on a new held set against any+predict and the 10 s arm; report arrivals, sub contacts and sea hits.",
+        why: "Finds where the arrivals gain stops and what it costs in contacts; 0.9 of the reference's arrivals has not been reached by any look-ahead flown.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
