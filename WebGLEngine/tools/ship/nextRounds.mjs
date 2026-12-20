@@ -75,7 +75,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "sprite-stack-more-models",
-        blocker: "OPEN -- doable in the sandbox on SwiftShader, with a rig read after (docs/sprite-stacking.md section 10.5: one model only).",
+        blocker: "CLOSED",
+        closed: "2026-12-20 (unnumbered, working branch, nothing shipped) -- Round J read four models (a hollow shell, a solid block, a 64 x 64 x 64 sphere, a 16-colour ball) in docs/sprite-stacking.md section 12: the exactness and gap rows hold on all four (M1 to M4, M6), E1 and E3 hold on all four on the GTX 1080 and on SwiftShader, M5 (shell worse than block) and M9 (the large model's cost) MISSED. Not covered, said in 12.7: a pose that shows a thin wall end-on, and the three.js voxeliser run on the new models.",
+        was: "OPEN -- doable in the sandbox on SwiftShader, with a rig read after (docs/sprite-stacking.md section 10.5: one model only).",
         what: "Every gap row of Rounds C and F is a statement about one 24 x 18 x 17 model. Run the same rows on others: a thin shell, a dense block, a larger one such as 64 x 64 x 64, and a model with many colours.",
         how: "Register which models and which rows before building any. render/spriteStackModel.mjs makes the model; keep it a function of its parameters so the gate can name each model by hash. The rig read is one Run gate, as in Round F.",
         why: "A result about one model is a result about one model. The scale ladder in particular depends on how many texels each stack covers.",
@@ -89,7 +91,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "sprite-stack-depth-range",
-        blocker: "OPEN -- doable in the sandbox (docs/sprite-stacking.md section 10.2 and 10.5: the caveat is unmeasured).",
+        blocker: "OPEN -- PARTLY DONE 2026-12-20 (docs/sprite-stacking.md section 12, Round J): the pixel COUNT is measured on the GTX 1080 (183, 678 and 2,020 of 896,009 covered pixels at k = 3.5, 13 and 50, about ten times SwiftShader's) and the stable range (Q = 32) changed on 46 of 120 frames against a bound of 24. NOT measured: whether a changed pixel is visible or flickers between two consecutive frames, a range switch drawn as consecutive frames, a larger Q, another adapter for the factor ten.",
         what: "A stack entering the frame can change the depth range, and so the z-quantisation, between one frame and the next. Measure how many pixels change their depth order because of that, and whether it shows as flicker.",
         how: "Register the poses (a stack sliding in at the edge, a camera moving through a set) and the count that would be a problem. The depthRange argument of render/spriteStack.mjs is where Round C put the frame-wide range; the Round F note in docs/sprite-stacking.md section 10.2 says why.",
         why: "It is a known weakness that was written down and never measured.",

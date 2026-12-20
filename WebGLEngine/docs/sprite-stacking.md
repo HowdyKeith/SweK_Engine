@@ -370,3 +370,73 @@ No GPU perspective path; no ladder above 30,000 and one adapter only; no three.j
 
 ### 11.7 The order
 This register (committed first, on its own) -> `render/spriteStackModels.mjs` (the four models) and `render/spriteStackDepth.mjs` (the ladder's ranges, the walk, the stable range, the rows and the words) with a pure gate, then a Run gate (a SwiftShader launch and a rig launch, as the Round F Run gate does) -> each gate swept, the sweeps logged in its header after they were run -> ONE SwiftShader try-out of the Run gate, described and not scored -> the gate-count records and `afterVerdict --changed` (H1) -> push -> the Run gate on the rig, read ONCE, every row scored and each wrong forecast reported -> the result appended as section 12. The SwiftShader runs wait until Round G's training has ended, because that training uses all four cores; the pure modules and gate do not.
+
+## 12. ROUND J RESULT (2026-12-20; sections 0 to 11 above are as written and are not edited)
+
+Order of what follows: what was read and when (and what I had seen before the registered read), Arm D on the rig's hardware adapter (D1 to D9), Arm M (M1 to M11), H1 and H2, the tally against my forecasts, the flaws in my own register, what I built that the register did not say, and what I did not do and changed that you did not ask for.
+
+### 12.1 What was read, and what I had seen before the registered read
+* **The registered read** is the rig's: job `gate-spritestackjrun-b07aef7b-tqbfa1` (peer Greener, win32, GTX 1080 under ANGLE and Direct3D 11, status ok, exit 0, a 69.5 s job, 55 of 55 checks pass, the gate's own clock 30.5 s), `tools/ship/spriteStackJRun-selfcheck.mjs` at commit `b07aef7b1`. I read it once, from the saved full result. The hardware launch used the rung "the harness's hardware pair" and the adapter string names the GTX 1080.
+* **What I had seen first, and it is the reason the SwiftShader numbers below are not a surprise.** (1) The pure gate's first complete run (M1 to M6, H2): read once, on that run. (2) ONE SwiftShader try-out of the Run gate in this sandbox, before the rig job: D1 to D6, D9, M7, M8 (software readings), and D7 and D8, which are CPU counts and the same on every box (60 of 120 and 46 of 120). (3) An unregistered reading decided before any run (the same 3,000 stacks panned along x change their range on 0 of 120 frames). The rig's software launch printed the same software numbers as the sandbox did (7, 16, 62 and 234 pixels at k = 1.5, 3.5, 13 and 50; 1 to 6 pixels at the 12 walk frames), so SwiftShader reads the same on both boxes. The hardware numbers (D1 to D6 and D9 on the GTX 1080, M9 and M10) I had not seen.
+* The Run gate was first run on the rig as it was committed (`dc578589e` for the file, the same md5 at `b07aef7b1`); nothing was mended after the rig read.
+
+### 12.2 Arm D, read on the hardware adapter (the scored read)
+| id | forecast | read | verdict |
+|---|---|---|---|
+| D1 | 97 | k = 1: 0 pixels differ of 896,009 (the control: the measurement can see zero) | HELD |
+| D2 | 92 | the covered mask is identical at every k (0, 0, 0, 0, 0 pixels): the range never clips | HELD |
+| D3 | 70 | k = 3.5: 183 of 896,009 (0.0204 %) against at most 0.01 % | **MISSED** |
+| D4 | 60 | k = 13: 678 of 896,009 (0.0757 %) against at most 0.02 % | **MISSED** |
+| D5 | 55 | k = 50: 2,020 of 896,009 (0.2254 %) against at most 0.1 % | **MISSED** |
+| D6 | 65 | 0 <= 72 <= 183 <= 678 <= 2,020 (k = 1, 1.5, 3.5, 13, 50) | HELD |
+| D7 | 70 | the exact range changes on 60 of 120 frames (frame 0 has no predecessor; 60 of 119 comparisons is 50.4 %): held AT its bound | HELD |
+| D8 | 65 | the stable range (Q = 32) changes on 46 of 120 frames (38.3 %) against at most 24 | **MISSED** |
+| D9 | 55 | at the 12 sampled frames the stable range's draw differs from the exact range's by 31, 40, 37, 45, 45, 37, 51, 48, 42, 48, 44, 53 pixels of 654,584: at most 0.0081 % against 0.05 % | HELD |
+
+The registered words printed for the hardware read: "A WIDER DEPTH RANGE CHANGED MORE PIXELS THAN A REGISTERED BOUND AT D3 AND D4 AND D5 (WORST k = 50: 2020 OF 896009); A STABLE RANGE STILL CHANGED ON MORE THAN A FIFTH OF THE FRAMES".
+
+What this says, and what it does not. The caveat of 10.2 ("I have not measured whether it is visible") is now measured as a COUNT on hardware: widening the far end of the depth range to 3.5, 13 and 50 times the visible set's range changes 0.02, 0.08 and 0.23 percent of the covered pixels of a 1280 x 720 frame, the mask never changes (D2), so every changed pixel is covered in both draws and differs in colour. **Whether a changed pixel is visible, or flickers from one frame to the next, was NOT measured**: the counts compare two draws of the same pose with two ranges, not two consecutive frames, and I did not look at where the changed pixels are or how large the colour change is. D9 is the nearest row to a frame-to-frame reading (a stable range's draw against the exact range's, 31 to 53 pixels), and it is also a same-pose comparison. A range switch from one stable range to the next, as the camera crosses a multiple of Q, was not drawn.
+
+**The hardware shows about ten times the software's count at every k** (72 against 7, 183 against 16, 678 against 62, 2,020 against 234: 10.3, 11.4, 10.9 and 8.6 times; the 12 walk frames 31 to 53 against 1 to 6). I priced D3 to D5 from Round F's reading (11.1 cites its 17 and 62 pixels), which was a software one, and scored them on the hardware adapter. That is what I did; the CAUSE of the factor ten is not measured (the gate does not read how many depth bits each adapter gives, and I did not try another adapter), so I do not say that it is depth precision.
+
+D8, after the fact and as arithmetic, not a finding: the exact range's two ends move about 7.4 and 7.6 texels a frame over the walk (885 and 900 over 119 frames), and Q is 32, so each end crosses a multiple of Q about every 4.3 frames: at most about 56 crossings in 119 comparisons, 46 observed because some coincide. A Q of 32 against a pan of 7.5 a frame cannot keep the range still on more than four frames in five, and the registered 20 percent would need a Q of about 64 to 128 on this walk, two to four times larger (arithmetic on the numbers above). Whether a larger Q costs depth precision (D9) was not tried: the bounds are registered and Q is part of the registration.
+
+### 12.3 Arm M
+| id | forecast | read | verdict |
+|---|---|---|---|
+| M1 | 95 | P1 holds for all four: texel counts equal voxel counts (MS 3176, MB 13824, ML 113104, MC 6272), each voxel its own texel and colour (pure gate) | HELD |
+| M2 | 88 | P2 and P3 hold for all four: 0 pixels differ at the four quarter turns and at the turned model (pure gate) | HELD |
+| M3 | 95 | G1 holds for all four: at lean 0, 0 missed, 0 extra, 0 colours (pure gate) | HELD |
+| M4 | 65 | G4 holds for all four: the miss fraction rises with the lean (MS and MB 0.00, 1.39, 2.08, 2.78 %; ML 0.00, 0.93, 1.48, 1.86 %; MC 0.00, 2.31, 3.64, 4.62 %) (pure gate) | HELD |
+| M5 | 65 | at lean 2 the shell and the block lose the SAME 2.78 % (384 of 13,824 each); the row asks for the shell to be higher (pure gate) | **MISSED** |
+| M6 | 60 | G5 holds for 4 of 4: two slices a layer miss exactly half of what one slice misses (192 of 384, 192 of 384, 480 of 960, 176 of 352) (pure gate) | HELD |
+| M7 | 75 | E1 holds for all four models: 32 of 32 GPU draws equal `cpuRaster` byte for byte, on the hardware adapter (and on SwiftShader) | HELD |
+| M8 | 96 | E3 holds for all four: one draw call and exactly 2 * stacks * slices triangles at 100 and 1000 stacks (24, 24, 60 and 22 slices) | HELD |
+| M9 | 70 | rig: ML (60 slices) in Arm V at N = 10,000 takes 14.810 ms a frame (throughput clock, min 13.940) against at most 2.82 ms | **MISSED** |
+| M10 | 55 | rig: ML in Arm F at N = 1,000 takes 13.205 ms (min 10.350) against at most 33.3 ms | HELD |
+| M11 | 60 | the Run gate takes 30.5 s on the rig against 240 s | HELD |
+
+Also on the rig, UNREGISTERED and read in the same launch: the Round F model in Arm V at N = 10,000 takes 1.330 ms (min 0.835), so ML is 11.1 times of it. Round F's rig figure for the same scene was 0.705 ms; this launch reads it 1.9 times higher. This round does not measure the spread between launches, so the 2.82 ms bound of M9 (four times 0.705) is compared with a number from a launch whose own figure for the reference scene is higher; the in-launch ratio of 11.1 against the registered 4 misses too.
+
+* **M5, after the fact, and not tested here.** At lean 2 the shell and the block lose the same pixels because what is lost is the silhouette's top rim as seen from outside, which a hollow shell and a solid block share; the wall's thickness is hidden inside it. I wrote "a one-texel wall that falls between slices is missed whole", which is a statement about a wall seen end-on, and the poses the rows read do not show it. I have not drawn a pose that does.
+* **M9, after the fact, and not tested here.** I scaled by the slice count (60 against 18, 3.3 times) and forgot the footprint: ML's slices are 64 x 64 against 24 x 18, 9.5 times the texels a slice, so the fill per stack would be about 31 times the reference model's if fill were all, and 11.1 times is between the slice ratio and that. This is arithmetic on the registered sizes; I did not read how the arm lays a 64-texel footprint out in the window. The two ML jobs read 13.2 ms (Arm F, 1,000 stacks) and 14.8 ms (Arm V, 10,000): if Arm V at 10,000 is the 1,000 stacks of the window plus nine thousand outside it, as Round F's layouts say, about 1.6 ms is those nine thousand; I did not check that for ML.
+* **M9 and M10 are an incoherent pair in my register.** Arm V and Arm F draw the same layout up to N = 1,000, so ML in Arm V at 1,000 stacks is ML in Arm F at 1,000 stacks, and Arm V at 10,000 adds stacks to that scene. M9 holding (at most 2.82 ms at 10,000) would therefore have forced M10 (at most 33.3 ms at 1,000) to hold, given that adding stacks cannot make a frame cheaper, so M10 could not be less probable than M9, and I priced it 55 against 70. Reported as registered; no bound moved.
+
+### 12.4 H1 and H2
+* **H1 MISSED** (forecast 45). `afterVerdict --changed` ran on 89 gates (1,696 s) and the first read had **5 red**: budgetExile, gateReport, graveyard, observedGates and referenceKind. gateReport was my pure gate lacking its report write (a gate of this round); the others were derived records and registers the new files moved (orphanSets naming the new modules; observedGates' re-read count 145 to 159, which I raised and wrote down as a raise NOT on your direction, and a reviewer may overrule; boundaryLint's KILL_NOT_VERIFIED +1 for Round H's command, which made budgetExile red). I also found `deferralCensus-selfcheck` red at the same time (176 to 178), outside afterVerdict's 89, and it was two phrases of mine in the pure gate that read as deferrals and were not (a remark that the md5 pins can go stale), reworded. All were repaired in `b07aef7b1` and each re-run green. `afterVerdict --changed` was NOT re-run in full after the repairs: the five and the changed gates were re-run one by one.
+* **H2 HELD** (forecast 70): `render/spriteStack.mjs` (a70991f3...), `render/spriteStackThree.js` (1ce25da0...) and `render/spriteStackScale.mjs` (d37f55b0...) are byte-identical to the registration.
+
+### 12.5 The tally against my forecasts
+15 of 22 rows held; the forecasts expected 15.7. The seven that missed: **D3, D4, D5, D8, M5, M9, H1**. D3 to D5 are one miss counted three times (one cause: the hardware count), so the independent misses are fewer than seven. D1, D2, D6, D7, D9, M1 to M4, M6 to M8, M10, M11 and H2 held. I flagged M5 and M9 in the register as the two where I did not know which way the geometry goes, and both missed; I priced D4, D5 and D9 as the ones that depended on scaling, and D4 and D5 missed but D9 held.
+
+### 12.6 Built here and not said in the register, and the slips
+* "The far end" of 11.2 is read as the max end of the range (the end the out-of-frame stacks widened in Round F's diagnostic); k = 1 is R0 with the same two numbers.
+* The walk pans along z (the depth axis): a pan along x cannot change the range for this layout (an unregistered reading printed it: 0 of 120). D7 and D8 count frames 1 to 119 against the frame before and are read against 120.
+* The 12 sampled frames of D9 are drawn on the GPU (an exact draw and a stable draw at each), with `uDepth` set after `stackMaterial` has made the material; no Round C or F module was edited.
+* E3 is read with the stacks off the frame (a call and a triangle count does not depend on where the stacks are, and 1,000 stacks of a 64 x 64 footprint in a window is a billion pixels of fill for the same count); the clock jobs use the stacks in the frame.
+* Arm F and Arm V draw the same layout up to N = 1,000 and differ only at 10,000; M10 reads Arm F at 1,000.
+* **The Run gate's own findings** (sweep Q01 to Q29 and the rehearsal on a scratch copy H01 to H10, logged in its header): five first-sweep findings mended (Q10, Q20, Q23, Q24, Q26), H03 (0 red because Arm V and Arm F are the same up to 1,000) mended; Q15 (the software launch with no flags) is 0 RED AND STAYS SO on a box with no GPU.
+
+### 12.7 What I did not do, and what I changed that you did not ask for
+* Not done: whether the changed pixels are visible or flicker (12.2); a pose that shows a thin wall missed whole (M5); a different Q; another adapter (the factor ten is not explained); the three.js voxeliser on the four models; a real scene. ply2d was not vendored, copied or run.
+* Records I made without your direction: the observedGates re-read 145 to 159 and its comment; the boundary baseline 100 to 101 sites with a dated note; the orphanSets names (the two render modules, `render/spriteStackPersp.mjs`, `render/spriteStackScale.mjs` and `tools/ship/flyBridgeCold.mjs`); the three derived records re-baked (`orrery-fleet.json`, `observed-gates.json`, `gate-reports/`). I did not edit any other chat's file and did not move a registered bound.
