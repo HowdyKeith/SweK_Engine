@@ -2939,3 +2939,28 @@ zero, are other rounds.
 **What this would not say.** FOLLOW-UP 3's and 5's lists stand. One ridge and two sinusoids drawn by me; a white 0.3 m error and no dropouts; the plan is a plan view, so the ridge was never planned round, only flown over; 12 of the 60 seeds cannot be reached by any arm because the floor was drawn under their start or goal, which I did not check before registering (the registered bar for an amendment was most, and it was not met); ALTITUDE, DIVE_PAD and DIVE_LOOK_M were not swept.
 
 **What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-3d-rough-floor` is closed. New: **`nav-floor-arm-timeouts`** (why do 15 of the floor arm's 60 flights time out, and is it the ridge) and **`nav-ridge-in-the-plan`** (a plan that routes round a ridge it can see, against the clamp that flies over it).
+
+## FOLLOW-UP 35 [SERIES B]: THE OTHER SUBS AS DISCS WITH A KEEL (backlog `nav-fleet-vertical`; Keith, 2026-12-20: "do the tsnc-vs-ktx2 measure, and then 6"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 12's fleet arm made every other sub a full-depth column. Sub contacts fell 72 percent (29 against 102), but arrivals fell 28 percent (522 against 693), contacts with the sea doubled (280 against 137) and 14 percent of plans found no route. The entry named vertical separation as the water the plan could use.
+
+**One new arm, `fleet-keel`, in the same module `brain/subFleetNav.mjs` (it gains the arm by name, as it gained `main-fleet`; the two registered arms and their constants are not changed).**
+1. **`fleet-keel`** is the `fleet` arm with two changes. (a) Each other sub is a moving disc of the same 4 m radius whose KEEL is its depth plus the vessel's half height (0.6 m), not a full-depth column: the plan blocks it, as it blocks an iceberg, only when the keel plus the plan's own 5 m margin is deeper than the shallower of the courier's depth and its goal's, so a courier at least 5.6 m deeper than a sub plans under it. (b) When a replan finds no route from the courier's cell the courier's target speed is **1.0 m/s** (the cruise is 2.5) until the next replan, instead of flying on at cruise.
+2. **The rest is HELD12's, unchanged:** the tank scene, N = 4 and N = 8, 240 s, the starts, replans every 3 s, exact positions and velocities of the other subs, the contact rule (under 8 m in plan view and under 5 m in depth, 1 s to clear).
+
+**Three arms flown on the same seas:** `any+predict` (the reference), `fleet` (FOLLOW-UP 12's, the control) and `fleet-keel` (designated).
+
+**The set.** NEW: **HELD35, seeds 35001 to 35030 (30 seas x 2 sizes x 3 arms = 180 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD35 is read: if DEV shows the new arm degenerate (it never finds a plan blocked by a sub, so it is the reference; or every courier holds at 1 m/s for most of a run) I amend the keel margin or the hold speed and write it here.
+
+**Designated comparison and verdict, `fleet-keel` against the reference, the sizes pooled** (the bars are FOLLOW-UP 12's). **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it and not part of it: its contacts with the sea against the reference's, and every figure against `fleet`.
+
+**Predictions, written before DEV and HELD35 (scored held or missed, moving nothing).**
+* **V1**: the reference has at least 1 sub contact in the median N = 8 run. 80 percent.
+* **V2** (GAIN): holds. 55 percent.
+* **V3** (KEEPS MOVING): holds. 45 percent.
+* **V4**: `fleet-keel`'s arrivals are at least 1.10 times `fleet`'s. 65 percent.
+* **V5**: `fleet-keel`'s contacts with the sea are at most 1.5 times the reference's. 40 percent.
+* **V6**: the share of `fleet-keel`'s plans that find no route is at most half `fleet`'s. 70 percent.
+* **V7**: `fleet-keel`'s sub contacts are at most twice `fleet`'s. 60 percent.
+
+**What a result would not say.** FOLLOW-UP 12's list stands: every sub sees every other's exact position, depth and velocity; there is no negotiation (all run one rule); the model is the tank page's navigation and not the page; N = 4 and 8 are two sizes. The keel model passes UNDER a sub only: a courier shallower than a sub is blocked by its column and goes round, so the plan still cannot pass over. The keel margin (the plan's 5 m) and the hold speed (1.0 m/s) were not tuned or swept.
