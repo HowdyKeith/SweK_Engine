@@ -11,5 +11,6 @@
  "commit": "80bf6eb7cffb9587cb11330071ff0312780a02a8",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round I: VPX probe third rig read, to read the repaired ini row against the real VPX 10.9.0 (opens a VPX window for about four minutes)"
+ "note": "Round I: VPX probe third rig read, to read the repaired ini row against the real VPX 10.9.0 (opens a VPX window for about four minutes)",
+ "sig": "8e24ffb85140ebd3bef8ac62b79f44b63d8ea92208f44d3a39959fb35413a4fa"
 }
