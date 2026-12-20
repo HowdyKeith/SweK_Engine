@@ -3387,3 +3387,56 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 
 ### DEV NOTE TO FOLLOW-UP 42 [SERIES B] (2026-12-21; made BEFORE HELD42 was read or flown; DEV is not a result and nothing registered above is changed)
 
 DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals for `fleet-keel-wd`, 15 and 52 for `fleet-keel-h5wd`), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5wd` (GAIN held; KEEPS MOVING missed: 159 of 219 arrivals, 0.73). BOTH was empty. The watchdog arms did WORSE than the arms they extend on DEV, which the registration did not predict: arrivals 123 against `fleet-keel`'s 163 and 159 against `fleet-keel-h5`'s 195, and more stalls (45 against 14, 34 against 8). Pooled DEV V1 to V8: V1 held, V2 missed, V3 missed, V4 missed, V5 missed, V6 held, V7 missed, V8 held. HELD42 is flown as registered. It moves nothing registered.
+
+### RESULT of FOLLOW-UP 42 (flown 2026-12-21)
+
+**HELD42 (seeds 42001 to 42030, 300 runs, flown once, committed unread as `brain/subFleetHeld42.jsonl` at `54d7b829`; one thing to say plainly: while the flight ran I tailed its output and saw the last line, V8 HELD, before the data was committed). Verdict as printed for `fleet-keel-h5wd`: PARTLY SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals (share of reference) | stalls | watchdog goals | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | 118 | 148 | 685 | 5 | 0 | 0 |
+| fleet-keel | 30 (0.25) | 220 | 500 (0.730) | 55 | 0 | 12.2 % |
+| fleet-keel-wd | 26 (0.22) | 222 | 368 (0.537) | 147 | 277 | 12.1 % |
+| fleet-keel-h5 | 50 (0.42) | 201 | 585 (0.854) | 31 | 0 | 5.2 % |
+| fleet-keel-h5wd (designated) | 54 (0.46) | 202 | 481 (0.702) | 102 | 208 | 5.0 % |
+
+* GAIN **held** for h5wd (54 of 118; the bar is 59). KEEPS MOVING **missed**: 481 of 685 is 0.702, against a bar of 0.9 and against `fleet-keel-h5` alone at 0.854.
+* **The watchdog made the gap larger.** It fired 277 and 208 times and arrivals fell by 132 (`fleet-keel`) and 104 (`fleet-keel-h5`). Stalls, which a new goal does not reset, rose from 55 to 147 and from 31 to 102.
+* `fleet-keel-h5` held GAIN again on a third set (50 of 118; the bar is 59).
+
+**Expectations scored:** V1 held (60); V2 missed (45); V3 missed (60; 102 stalls against 31, where fewer than 15.5 was needed); V4 missed (70; 368 against 500); V5 missed (70; 481 against 585); V6 held (60; 54 against a limit of 62.5); V7 missed (35); V8 held (65; 55 against 31, the diagnosis' direction again). Two held of eight on the arms' own effect; the registered expectation (a watchdog that at worst does no harm) was wrong.
+
+**Post hoc, labelled so (none of it a registered test).**
+* The loss is read as the watchdog cutting legs that would have finished: in the stall diagnosis 21 of the 42 `fleet-keel` legs over 150 s DID arrive, so a bar at 120 s (or a path over 2.5 times the straight line, which a detour round another sub reaches on a leg that is moving) discards progress, and the new goal starts a leg that stalls at the same rate. Not tested: `nav-keel-stall-lateness` is the test.
+* A new goal did not free a stalled courier (stalls rose, not fell), which points at the courier's situation in the field rather than at its goal. Not tested apart from that.
+* `fleet-keel-h5` is the nearest keel arm to both bars on three sets now (0.875, 0.848 and 0.854 of the reference's arrivals, with contacts at or under half the reference's on all three).
+
+**What this does not say.** One rule, one bar and one pair of paths; the "cuts legs that would have finished" reading is a hypothesis fitted after the result; no later bar was flown; the stall counts are per run end (a courier counts if it has not arrived in the last 150 s), not per leg, and are not comparable one for one with the diagnosis' per-leg count.
+
+## DIAGNOSIS OF THE KEEL ARM'S STALL CAUSE (backlog `nav-keel-stall-cause`; Keith, 2026-12-21: "do nav-keel-stall-watchdog and nav-keel-stall-cause"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, nothing registered above is changed)
+
+**What was open.** Why a keel-arm courier flies 500 m on a 235 m leg while the plan has a route in most of its replans. `tools/ship/subFleetCauseDiag.mjs` (committed; it copies the gap diagnosis' loop, with no verdict and no bars) flew the seas of seeds 41001 to 41012 (read here for a diagnosis only), N = 4 and 8, 240 s, `any+predict`, `fleet-keel` and `fleet-keel-h5`, logging each leg at its replans. A leg is LONG if it lasts over 150 s, finished or not. The counts replicate the gap diagnosis (21 and 11 long unfinished legs).
+
+| group | legs | replan heading flips | plans with no route | goal covered by a sub's track | another courier on a long leg within 40 m | span of last 100 s |
+|---|---|---|---|---|---|---|
+| any+predict, NORMAL | 410 | 2.6 % | 0 | 21.3 % | 0 | 177 m |
+| any+predict, LONG | 9 | 2.5 % | 0 | 22.3 % | 0 | 242 m |
+| fleet-keel, NORMAL | 298 | 6.6 % | 9.9 % | 16.5 % | 0 | 170 m |
+| fleet-keel, LONG | 42 | 9.6 % | 14.9 % | 19.6 % | 0.3 % | 178 m |
+| fleet-keel, LONG unfinished | 21 | 9.8 % | 17.2 % | 22.2 % | 0.2 % | 152 m |
+| fleet-keel-h5, NORMAL | 364 | 3.8 % | 3.9 % | 8.4 % | 0 | 174 m |
+| fleet-keel-h5, LONG | 23 | 5.4 % | 8.5 % | 12.8 % | 0 | 181 m |
+| fleet-keel-h5, LONG unfinished | 11 | 7.0 % | 9.3 % | 13.4 % | 0 | 151 m |
+
+**What the numbers say about the three candidates.**
+* **An oscillating plan is not it.** Consecutive replans' headings differ by over 90 degrees 10 percent of the time on a stalled keel leg against 7 percent on a normal one; the reference's long legs flip 2.5 percent.
+* **A covered goal is not it.** The goal sits within 15 m of another sub's track at 22 percent of the stalled legs' replans against 17 percent of a normal leg's, and the reference, which does not see the subs at all, has 21 percent on its normal legs.
+* **A mutual lock is not it.** Another courier on a long leg was within 40 m in 0.2 percent of the ticks.
+* **A depth miss at the goal is not it.** Of the 21 stalled keel legs only 3 ever came within 12 m of the goal in plan view, and in those ticks none was more than 4 m off the goal's depth (the reach test is 10 m in plan and 4 m in depth); in normal legs 3 percent of the near ticks were.
+* **No-route share is higher on a stalled leg (17 against 10 percent) and is not enough.** Four of five plans on a stalled leg still have a route.
+* **The courier is not circling in place.** In its last 100 s a stalled courier travels about 270 m inside a box 150 m across: about as spread as a normal leg's 170 m.
+* **It is not one fleet size or one sea.** Stalled `fleet-keel` legs: 6 of 48 couriers at N = 4, 15 of 96 at N = 8 (13 and 16 percent), spread over 10 of the 12 seas; `fleet-keel-h5`: 2 of 48 and 9 of 96.
+
+**What is found, and what is not.** The cause is NOT found. Five candidates are ruled out by number, and the watchdog round (FOLLOW-UP 42) found that a new goal does not free the courier and that cutting a long leg costs arrivals. The one lead is weak: a stalled leg has more no-route plans and more covered goals than a normal one, both modestly, which fits "the plan's route is long and indirect and the courier then flies it slowly" but does not say why the leg takes 3 times as long as the straight line. `nav-keel-stall-trace` (read three stalled legs second by second) is the next step.
+
+**What this does not say.** Twelve seas of one seed range; five candidate causes, chosen by me; averages over legs hide the one rule that may govern a handful of legs; the 30-second look-ahead's long-leg numbers rest on 21 legs, the 5-second's on 11.
