@@ -3440,3 +3440,29 @@ DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals f
 **What is found, and what is not.** The cause is NOT found. Five candidates are ruled out by number, and the watchdog round (FOLLOW-UP 42) found that a new goal does not free the courier and that cutting a long leg costs arrivals. The one lead is weak: a stalled leg has more no-route plans and more covered goals than a normal one, both modestly, which fits "the plan's route is long and indirect and the courier then flies it slowly" but does not say why the leg takes 3 times as long as the straight line. `nav-keel-stall-trace` (read three stalled legs second by second) is the next step.
 
 **What this does not say.** Twelve seas of one seed range; five candidate causes, chosen by me; averages over legs hide the one rule that may govern a handful of legs; the 30-second look-ahead's long-leg numbers rest on 21 legs, the 5-second's on 11.
+
+## FOLLOW-UP 43 [SERIES B]: IS ANY GIVE-UP BAR BETTER THAN NONE (backlog `nav-keel-stall-lateness`; Keith, 2026-12-21: "do nav-keel-stall-trace and nav-keel-stall-lateness"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 42's watchdog (120 s elapsed, or a path over 2.5 times the straight line and over 300 m) lowered the arrivals of both keel arms and raised their stalls. Post hoc I read that as the bar cutting legs that would have finished (21 of the 42 `fleet-keel` legs over 150 s did arrive). Two things were mixed in that arm: the time bar and the path rule. This round separates them and tests later time bars.
+
+**One amendment to the backlog item, said here before any code.** The item proposed a 240 s bar. A run lasts 240 s, so a 240 s bar can never fire: it is the control (`fleet-keel-h5`), not an arm. The arms use bars of 120, 150 and 180 s.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel-h5` (5 s look-ahead, keel discs, hold 1.0 m/s) with a TIME-ONLY watchdog** (the watchdog of FOLLOW-UP 42 with `detour` and `minPath` at infinity, so the path rule never fires): **`fleet-keel-h5w120`** (120 s), **`fleet-keel-h5w150`** (150 s, **designated**: the stall line), **`fleet-keel-h5w180`** (180 s).
+
+**Five arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h5` (the control: no watchdog), `fleet-keel-h5w120`, `fleet-keel-h5w150`, `fleet-keel-h5w180`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 42. Stalls and watchdog goals are read as in FOLLOW-UP 42.
+
+**The set.** NEW: **HELD43, seeds 43001 to 43030 (30 seas x 2 sizes x 5 arms = 300 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD43 is read: if DEV shows no time-only watchdog ever fires (`watchdogGoals` zero in every DEV run of the three arms) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5w150` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the four keel arms that hold both bars together (`fleet-keel-h5` included).
+
+**Predictions, written before DEV and HELD43 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5w150`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5w150`. 20 percent.
+* **V3**: `fleet-keel-h5w150`'s arrivals are at least `fleet-keel-h5`'s (a give-up bar at the stall line does no harm). 40 percent.
+* **V4**: `fleet-keel-h5w180`'s arrivals are at least `fleet-keel-h5`'s. 50 percent.
+* **V5**: `fleet-keel-h5w120`'s arrivals are at least `fleet-keel-h5`'s (a time bar alone, at FOLLOW-UP 42's 120 s, does no harm). 25 percent.
+* **V6**: arrivals rise with the bar: `w180` at least `w150` at least `w120`. 55 percent.
+* **V7**: BOTH is not empty. 15 percent.
+* **V8**: `fleet-keel-h5w150`'s stalls are fewer than `fleet-keel-h5`'s. 35 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Three time bars on one arm; a bar that never fires in most legs (a leg must start before the run's 90 s mark to be cut at 150 s) is a small treatment, and a null result says only that; a give-up rule that draws a new goal is the only rule tried (waiting, or re-planning from the same goal, are not); `nav-keel-stall-trace` is a separate post hoc diagnosis and does not set any of this round's bars.
