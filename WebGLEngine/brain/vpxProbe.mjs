@@ -101,10 +101,11 @@ export function pressTimeline(plan = PRESS_PLAN) {
 
 // ---- the ini and the script --------------------------------------------------------------------------------------------------------------------------------------------------
 
-/** The settings file of ours (-Ini): the Remote Control plugin on, as a player, on the given port. Nothing else, so Keith's own settings are never touched. */
-export function iniText({ port = DEFAULT_PORT } = {}) {
+/** The settings file of ours (-Ini): the Remote Control plugin on, as a player, on the given port. Nothing else, so Keith's own settings are never touched.
+ *  ROUND O (brain/VPX_PROBE_WIP.md section 6): with setupDone true it also says `[Frontend] SetupDone = 1`, the key VPX's source says ends the Startup Wizard's auto-opening; the DEFAULT text is the same bytes as Round I's. */
+export function iniText({ port = DEFAULT_PORT, setupDone = false } = {}) {
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`vpxProbe: port ${port} is not 1 to 65535`);
-    return ["[Plugin.RemoteControl]", "Enable = 1", "RunMode = 2", `Port = ${port}`, ""].join("\r\n");
+    return ["[Plugin.RemoteControl]", "Enable = 1", "RunMode = 2", `Port = ${port}`, ...(setupDone === true ? ["", "[Frontend]", "SetupDone = 1"] : []), ""].join("\r\n");
 }
 
 /** The two lines the patch looks for, case-insensitive, whole line. */
@@ -445,4 +446,91 @@ export function aroundPause(rec, { beforeMs = 2000, afterMs = 5000, max = 80 } =
     const from = d.firstPause.startMs - beforeMs, end = d.gaps.length ? d.gaps[0].toMs : !d.firstPause.open ? d.firstPause.endMs : d.firstPause.startMs, to = end + afterMs;
     const sel = all.filter((l) => l.tMs >= from && l.tMs <= to), cut = sel.length > max;
     return { note: `${sel.length} line(s) from ${(from / 1000).toFixed(2)} s to ${(to / 1000).toFixed(2)} s${cut ? `; the first ${max} printed` : ""}`, lines: sel.slice(0, max).map((l) => `${(l.tMs / 1000).toFixed(3)} s  ${l.text}`) };
+}
+
+// ---- ROUND O (brain/VPX_PROBE_WIP.md section 6, registered at 80fa67216 before any of this code): THE WIZARD OFF. Round N's `gapRows` reads the FIRST pause of a launch, which in VPX's real log is one of two 0.02 s startup flickers
+// (section 5.3); the readings below read the pause that FOLLOWS THE LAST `Startup done` line. Nothing above is changed: `gapRows` and the Round N rows are as scored.
+
+/** The first registered press must be sent within this many ms of the launch for OB5 (the settle step no longer waits on a paused game). Mine, from the register's 30 s. */
+export const FIRST_PRESS_MS = 30000;
+
+/** The value of `SetupDone` under `[Frontend]` in an ini's text (section and key names case-insensitive), as the string written, or null when the key is not there. */
+export function iniKeyKept(text) {
+    let sec = "", out = null;
+    for (const line of String(text ?? "").split(/\r?\n/)) {
+        const h = /^\s*\[([^\]]*)\]\s*$/.exec(line);
+        if (h) { sec = h[1].trim().toLowerCase(); continue; }
+        const kv = /^\s*([^=;#\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(line);
+        if (kv && sec === "frontend" && kv[1].trim().toLowerCase() === "setupdone") out = kv[2];
+    }
+    return out;
+}
+
+/**
+ * What the log and the ball records say about the game AFTER its startup (pure): the time of the last `Startup done` line, whether an `Unpausing Game` came at or after it, the first pause that BEGINS after it
+ * (start, end or open, length; an open one counts as the watch's length from its start), and the longest silence between ball records from the first record that follows startup to the end of the watch
+ * (a launch with no record after startup counts from the startup line). started is false when no `Startup done` line was read: the rows that need it say NOT READ.
+ */
+export function postStartup(rec) {
+    const lines = Array.isArray(rec && rec.gameLines) ? rec.gameLines : [], balls = Array.isArray(rec && rec.balls) ? rec.balls : [], obs = rec && finite(rec.observedMs) ? rec.observedMs : null;
+    const starts = lines.filter((l) => l.kind === "startup" && finite(l.tMs));
+    if (!starts.length) return { started: false, startupMs: null, unpausedAfter: false, pause: null, pauseMs: null, firstBallMs: null, longestGapMs: null };
+    const startupMs = Math.max(...starts.map((l) => l.tMs));
+    const pause = pauseIntervals(lines).find((p) => p.startMs > startupMs) || null;
+    const pauseMs = !pause ? 0 : pause.open ? (obs === null ? null : obs - pause.startMs) : pause.lengthMs;
+    const after = balls.filter((b) => finite(b.tMs) && b.tMs >= startupMs), t = after.map((b) => b.tMs).sort((a, b) => a - b);
+    let longest = null;
+    if (t.length) { longest = 0; for (let i = 1; i < t.length; i++) longest = Math.max(longest, t[i] - t[i - 1]); if (obs !== null) longest = Math.max(longest, obs - t[t.length - 1]); }
+    else if (obs !== null) longest = obs - startupMs;
+    return { started: true, startupMs, unpausedAfter: lines.some((l) => l.kind === "unpausing" && finite(l.tMs) && l.tMs >= startupMs), pause, pauseMs, firstBallMs: t.length ? t[0] : null, longestGapMs: longest };
+}
+
+/**
+ * The registered rows OB1 to OB8 over the launches of one read (recs: the records of the real launches, normally two). Each { id, text, state: HELD | MISSED | NOT READ, detail }. OB2 and OB3 need a `Startup done` line in
+ * every launch (NOT READ otherwise); OB8 is Keith's own word and is never read here. READINGS, not assertions.
+ */
+export function wizardRows(recs) {
+    const rows = [], NR = "NOT READ", two = Array.isArray(recs) && recs.length === 2;
+    const row = (id, text, state, detail) => rows.push({ id, text, state, detail });
+    const D = (recs || []).map((r) => ({ r, w: postStartup(r), p: pauseReading(r) }));
+    const s1 = (ms) => (finite(ms) ? (ms / 1000).toFixed(1) + " s" : "n/a");
+    const allStarted = two && D.every((x) => x.w.started);
+    row("OB1", "in both real launches the log holds `Startup done` and an `Unpausing Game` after it (the game starts)", two ? (allStarted && D.every((x) => x.w.unpausedAfter) ? "HELD" : "MISSED") : NR,
+        D.map((x, i) => `launch ${i + 1}: ${x.w.started ? `startup at ${s1(x.w.startupMs)}, unpaused after it: ${x.w.unpausedAfter}` : "no `Startup done` line"}`).join("; "));
+    row("OB2", "in neither launch is there a pause after the last `Startup done` of 3 s or more (a pause open at the end of the watch counts as 3 s or more): the long pause is gone", allStarted ? (D.every((x) => !x.w.pause || (!x.w.pause.open && x.w.pause.lengthMs < GAP_MIN_MS)) ? "HELD" : "MISSED") : NR,
+        D.map((x, i) => `launch ${i + 1}: ${!x.w.started ? "no startup line" : !x.w.pause ? "no pause after startup" : x.w.pause.open ? `a pause from ${s1(x.w.pause.startMs)}, OPEN to the end of the watch (${s1(x.w.pauseMs)})` : `a pause from ${s1(x.w.pause.startMs)} of ${s1(x.w.pause.lengthMs)}`}`).join("; "));
+    row("OB3", "in neither launch is there a gap between consecutive ball records (the tail to the end of the watch included) of 3 s or more after the first record that follows `Startup done`", allStarted ? (D.every((x) => finite(x.w.longestGapMs) && x.w.longestGapMs < GAP_MIN_MS) ? "HELD" : "MISSED") : NR,
+        D.map((x, i) => `launch ${i + 1}: longest silence after startup ${s1(x.w.longestGapMs)}`).join("; "));
+    const p = (id) => D.map((x) => ((x.r.rows || []).find((r) => r.id === id) || {}).state || NR);
+    const both = (arr) => (arr.length === 2 && arr.every((s) => s === "HELD") ? "HELD" : arr.some((s) => s === "MISSED") ? "MISSED" : NR);
+    row("OB4", "in both launches the probe's P6 reading holds", two ? both(p("P6")) : NR, p("P6").map((s, i) => `launch ${i + 1}: P6 ${s}`).join("; "));
+    const first = D.map((x) => (x.r.presses && finite(x.r.presses.firstMs) ? x.r.presses.firstMs : null));
+    row("OB5", `in both launches the first registered action datagram goes out within ${FIRST_PRESS_MS / 1000} s of the launch`, two && first.every((v) => v !== null) ? (first.every((v) => v <= FIRST_PRESS_MS) ? "HELD" : "MISSED") : NR, first.map((v, i) => `launch ${i + 1}: first registered press ${s1(v)}`).join("; "));
+    row("OB6", "in both launches the median round trip of up to five presses is 150 ms or less (P7)", two ? both(p("P7")) : NR, p("P7").map((s, i) => `launch ${i + 1}: P7 ${s}`).join("; "));
+    row("OB7", "the conditional step (window to the front, then the `Pause` action) does not run in either launch", two ? (D.every((x) => x.p.nudges.length === 0) ? "HELD" : "MISSED") : NR, D.map((x, i) => `launch ${i + 1}: ${x.p.nudges.length} step(s)`).join("; "));
+    row("OB8", "Keith says no welcome screen appeared in either launch (his words after the run)", NR, "scored by hand from Keith's words, never read by the gate");
+    return rows;
+}
+
+/** The registered words of 6.5 (capitals), from the rows and the numbers; the ini sentence reads each launch's `iniAfter` ({ value }) when the record has one. */
+export function wizardWords(recs, rows) {
+    const by = Object.fromEntries(rows.map((r) => [r.id, r])), W = (recs || []).map((r) => postStartup(r)), out = [];
+    const s1 = (ms) => (finite(ms) ? (ms / 1000).toFixed(1) : "N/A");
+    if (W.length && W.some((w) => !w.started)) out.push("A LAUNCH DID NOT FINISH STARTING");
+    else if (by.OB2 && by.OB3 && by.OB2.state === "HELD" && by.OB3.state === "HELD") out.push("THE LONG PAUSE WAS THE STARTUP WIZARD: NONE AFTER STARTUP WITH THE SETUP KEY SET");
+    else if (by.OB2 && by.OB2.state === "MISSED") out.push(`A PAUSE AFTER STARTUP REMAINS WITH THE SETUP KEY SET: ${W.map((w) => s1(w.pauseMs)).join(" S AND ")} S (OPEN COUNTS AS THE WATCH'S LENGTH)`);
+    else out.push(`A GAP IN THE BALL RECORDS AFTER STARTUP REMAINS WITH THE SETUP KEY SET: ${W.map((w) => s1(w.longestGapMs)).join(" S AND ")} S`);
+    const kept = (recs || []).map((r) => (r && r.iniAfter && "value" in r.iniAfter ? r.iniAfter.value : undefined));
+    if (kept.length && kept.every((v) => v === undefined)) out.push("THE INI WAS NOT READ AFTER THE LAUNCH");
+    else if (kept.length) out.push(kept.every((v) => typeof v === "string") ? `THE KEY WAS KEPT: ${kept.join(" AND ")}` : "THE KEY WAS NOT IN THE INI AFTER THE LAUNCH");
+    return out.join(". ");
+}
+
+/** The report lines of one launch for the Round O reading: the startup line, the pause after it, the longest silence, the first press, the steps and the key as VPX left it. */
+export function formatWizardReport(rec) {
+    const w = postStartup(rec), s = (ms) => (finite(ms) ? (ms / 1000).toFixed(2) + " s" : "n/a"), out = [];
+    if (!w.started) { out.push("  WIZARD READING: no `Startup done` line was read in this launch"); return out; }
+    out.push(`  WIZARD READING: startup done at ${s(w.startupMs)}; an unpause at or after it: ${w.unpausedAfter}; the pause that begins after it: ${!w.pause ? "none" : w.pause.open ? `from ${s(w.pause.startMs)}, OPEN to the end of the watch (${s(w.pauseMs)})` : `from ${s(w.pause.startMs)} to ${s(w.pause.endMs)} = ${s(w.pause.lengthMs)}`}; longest silence of the ball records after startup ${s(w.longestGapMs)}; first ball record after startup ${s(w.firstBallMs)}`);
+    out.push(`  WIZARD READING: first registered press ${s(rec.presses && rec.presses.firstMs)}; conditional steps ${(rec.nudges || []).length}; the ini as VPX left it: Frontend.SetupDone = ${rec.iniAfter && "value" in rec.iniAfter ? JSON.stringify(rec.iniAfter.value) : "not read"}`);
+    return out;
 }

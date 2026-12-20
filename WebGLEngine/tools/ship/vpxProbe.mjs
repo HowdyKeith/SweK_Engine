@@ -2,7 +2,9 @@
 // WebGLEngine/tools/ship/vpxProbe.mjs -- UNNUMBERED (the version is chosen at ship time). Round I, the VPX probe: brain/VPX_PROBE_WIP.md (registered at 441d1ca28, before any of this code).
 // Gates: tools/ship/vpxProbe-selfcheck.mjs (pure and stand-in) and tools/ship/vpxProbeRun-selfcheck.mjs (the real VPX, on the rig). The pure part is brain/vpxProbe.mjs.
 //
-//   node tools/ship/vpxProbe.mjs [--vpx-dir <folder>] [--port 48871] [--work <folder>] [--out <json path>] [--json]
+//   node tools/ship/vpxProbe.mjs [--vpx-dir <folder>] [--port 48871] [--work <folder>] [--out <json path>] [--json] [--keep-wizard]
+//   ROUND O (brain/VPX_PROBE_WIP.md section 6, registered at 80fa67216): the command now writes `[Frontend] SetupDone = 1` in its own ini (VPX's source says that ends the Startup Wizard's auto-opening, the welcome screen that
+//   waits for a click and pauses the game behind it); --keep-wizard leaves the key out, which is Round N's ini. runProbe() itself writes the key only when asked (o.setupDone === true), so Round I's gate rows read what they did.
 //
 // CAN A PROGRAM OUTSIDE VISUAL PINBALL X PRESS A BUTTON IN IT AND SEE THE BALL MOVE? NO BRAIN PLAYS IN THIS. It finds VPX under --vpx-dir (default ~/.swek/vpx, where Keith unzips the Windows x64 BGFX release; nothing of
 // VPX is in this repository), asks it for its version (-v), copies its example table to a folder of ours, writes OUR settings file (the Remote Control plugin on, as a player) and OUR copy of the table's script (the
@@ -24,7 +26,7 @@ import { exitCleanly } from "./headlessGpu.mjs";
 import * as P from "../../brain/vpxProbe.mjs";
 
 const TAG = "[vpxProbe]";
-export const PROBE_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
+export const PROBE_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json", "--keep-wizard"] });
 /** How long stop() looks for the effect of its kill (tools/ship/boundaryLint.mjs KILL_NOT_VERIFIED: a kill is a signal, not a stop). */
 export const KILL_WAIT_MS = 5000;
 /** Limits of the stages whose length is mine and not the register's (see the header of brain/vpxProbe.mjs). */
@@ -134,7 +136,8 @@ export async function runProbe(o) {
     fs.mkdirSync(work, { recursive: true });
     const prefDir = path.join(work, "pref"), tableDir = path.join(work, "table"), ourFile = path.join(work, "swek-probe.log"), iniFile = path.join(work, "probe.ini");
     for (const d of [prefDir, tableDir]) fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(iniFile, P.iniText({ port: o.port }));
+    fs.writeFileSync(iniFile, P.iniText({ port: o.port, setupDone: o.setupDone === true }));
+    rec.setupDone = o.setupDone === true;
     fs.writeFileSync(ourFile, "");
     const tableSrc = kit.tableSrc || findTable(baseDir);
     if (!tableSrc) { note(`no exampleTable.vpz under ${baseDir}`); return finish(); }
@@ -348,6 +351,8 @@ export async function runProbe(o) {
         poll(); rec.observedMs = spawnAt ? rel() : 0;
         if (h) { const left = await stopProc(h); if (left > 0) note(`VPX was still running ${KILL_WAIT_MS / 1000} s after the kill`); rec.stopFailed = left > 0; }
         if (sock) { try { sock.close(); } catch (e) { /* closed once */ } }
+        // ROUND O: the key as VPX left it (VPX rewrites the ini it is given); null when the file could not be read
+        try { const text = fs.readFileSync(iniFile, "utf8"); rec.iniAfter = { value: P.iniKeyKept(text), chars: text.length }; } catch (e) { rec.iniAfter = null; }
     }
     return finish();
 }
@@ -360,11 +365,12 @@ export async function main(argv, io) {
     if (cli.errors.length) { for (const l of refusalLines("vpxProbe", cli.errors, PROBE_SPEC)) io.err(l); return 2; }
     const o = readOptions(cli.values);
     if (!o.ok) { for (const l of refusalLines("vpxProbe", [o.message], PROBE_SPEC)) io.err(l); return 2; }
-    const rec = await runProbe({ ...o.opts, kit: io.kit || {} });
+    const rec = await runProbe({ ...o.opts, setupDone: !cli.flags.has("--keep-wizard"), kit: io.kit || {} });
     if (!cli.flags.has("--json")) {
         if (rec.shortened) io.out("  ----  SHORTENED: a try-out, not the registered run");
         for (const l of P.formatReport(rec, rec.rows)) io.out(l);
         for (const l of P.formatGapReport(rec)) io.out(l);
+        for (const l of P.formatWizardReport(rec)) io.out(l);
         for (const n of rec.notes) io.out(`  ----  NOTE: ${n}`);
         if (rec.hook) io.out(`  ----  script: ${rec.hook.source}; hooks init ${rec.hook.init}, tick ${rec.hook.tick}${rec.hook.why ? `; ${rec.hook.why}` : ""}`);
     }

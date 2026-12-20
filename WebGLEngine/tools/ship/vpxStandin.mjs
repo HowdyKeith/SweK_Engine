@@ -19,6 +19,8 @@
 //   pausetoggle paused at 1.0 s; a Pause action (press or release bit) flips the state, as the key P does       datagramunpauses  paused at 1.0 s; the first datagram that names any action unpauses it (the old guess H4)
 //   pauselate   one pause, 1.0 s to 5.0 s (it ends after a conditional step's first read and before its second step: the log no longer says paused when the second step would go)
 //   windowends  paused at 1.0 s; unpaused when the file activate.flag appears next to the pref folder (a gate's stand for "the window came to the front")      noisy  450 lines that are not ours before anything else (the cap of 400)
+// ROUND O (brain/VPX_PROBE_WIP.md section 6) -- wizard: VPX's real log (section 5.3) has two 0.02 s startup flickers, `Startup done`, and then a pause that begins about 0.2 s after the ball first moves and that the Startup Wizard
+//   page holds open; this mode writes the flickers and `Startup done` (at 0.1 s), and 0.7 s in pauses the game for good UNLESS the ini it was given says `SetupDone = 1` under `[Frontend]`. My reading of the source, not VPX.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -83,6 +85,12 @@ function play() {
     const plan = MODES.has("pausetwice") ? [[1000, 1900], [2000, 5300]] : MODES.has("pauseshort") ? [[1000, 2200]] : MODES.has("pausegap") ? [[1000, 4400]] : MODES.has("pauselate") ? [[1000, 5000]]
         : ["pausestall", "pausetoggle", "datagramunpauses", "windowends"].some((m) => MODES.has(m)) ? [[1000, null]] : [];
     for (const [a, b] of plan) { setTimeout(() => setPaused(true), a); if (b !== null) setTimeout(() => setPaused(false), b); }
+    if (MODES.has("wizard")) {
+        let sec = "", setupDone = false;   // the key, read the way the probe reads our own ini: section and name case-insensitive
+        for (const line of iniText.split(/\r?\n/)) { const h = /^\s*\[([^\]]*)\]\s*$/.exec(line); if (h) { sec = h[1].trim().toLowerCase(); continue; } const kv = /^\s*SetupDone\s*=\s*(\S+)\s*$/i.exec(line); if (kv && sec === "frontend") setupDone = kv[1] === "1"; }
+        setTimeout(() => setPaused(true), 90); setTimeout(() => setPaused(false), 100);   // the flicker, then `Startup done` and the unpause (setPaused writes the startup line on the first unpause)
+        if (!setupDone) setTimeout(() => setPaused(true), 700);
+    }
     const flagPath = path.join(path.dirname(pref), "activate.flag");
 
     // the ball: a kick at the start (the example table does it), friction, a launch when LaunchBall is released after a long enough pull
