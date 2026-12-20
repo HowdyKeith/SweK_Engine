@@ -3052,3 +3052,20 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 **What this would not say.** FOLLOW-UP 14's list stands, and the registered ones: the IMM was given the ships' own turn rate (so its failure to find a turn gain is a lower bound on what a filter that has to estimate the rate would find); its stay and start probabilities are mine and untuned; the rate and process noise are varied at 3 m only; the model probabilities were not logged, so what the IMM believed at each ship was not read; and with cells of 60 the filters differ from one another by less than the noise.
 
 **What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-estimate-filter-variants` is closed. New: **`nav-imm-price-in-react-none`** (read the IMM's model probabilities on ships that hold course, and a lower turn weight, to see where its 7-flight price comes from) and **`nav-filter-variants-replicate`** (the three variants that passed, and the control, on a fresh set: the passes are within the noise).
+
+## DIAGNOSIS OF FOLLOW-UP 34's TIMEOUTS (2026-12-20; post hoc, a replay of recorded flights with no new set and no registered bar; backlog `nav-floor-arm-timeouts`)
+
+**The question.** In HELD34 the floor arm (`any+floor`, EXACT condition) timed out in 15 of 60 flights. Was it the ridge?
+
+**What was done.** The 15 flights were re-flown (the same seeds, arm and condition; they reproduce, all 15 time out) with a wrapper on the pilot that recorded the position, depth, target depth and speed every 5 s, and each was read against its floor, its ridge and its goal.
+
+**What it found.**
+* **Not the ridge.** In all 15 the vessel passed within 5.6 m of the goal's plan position at some point (the closest 0.3 to 5.6 m) and the vessel was moving at 2.7 m/s at the end, not held, circling or at the surface; its depth and target depth were 15 to 32 m, nowhere near the surface. Only 3 to 30 of the 78 samples of each flight were over the ridge's flank.
+* **The goal's depth.** `MT.reached` needs the vessel within `REACH.depth` of the goal's depth as well as its position. The floor arm's depth target is the smaller of the goal's depth and the floor minus ALTITUDE (10 m). In **every one of the 15**, the floor at the goal is less than 10 m below the goal's depth (the gap is -8.0 to +7.0 m), so the clamp holds the vessel above the depth the goal asks for and the flight cannot end.
+* **The contrast, over all 60 flights of the arm (EXACT).** Goal 10 m or more above the floor: 22 flights, 20 reached, 2 grounded, **0 timeouts**. Goal within 10 m above the floor: 29 flights, 12 reached, 11 timed out, 6 grounded. Goal under the floor: 9 flights, none reached (4 timeouts, 3 grounded, 2 collided).
+
+**What it says.** The floor arm's timeouts are a rule of its own making, not a ridge effect: HELD34 drew goal depths of 15 to 40 m over a floor of 25 to 45 m, and a clamp that holds the vessel 10 m off the floor cannot arrive at a goal that is closer than that to the floor. The 15 are 11 of the 29 flights whose goal was within the altitude of the floor but above it and 4 of the 9 whose goal was under it. It was one of the three misses in the registered predictions (R3, `any+floor` reaching at least 45 of 60): the bar was not reachable with 38 of the 60 goals inside 10 m of the floor.
+
+**What this does not say.** It is a replay of one arm in one condition on one set; the near-goal pass was read from a 5 s sampling of positions, so a closer pass may have been missed; whether the goal depth should override the altitude near a goal was not tried.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-floor-arm-timeouts` is closed. New: **`nav-floor-arm-goal-rule`**: the clamp relaxed within a stated distance of the goal (the goal's depth wins when the floor at the goal is deep enough to hold the hull, and the flight is read at the goal's own floor gap), on fresh seeds and with the goals drawn to be at least 3 m above the floor.

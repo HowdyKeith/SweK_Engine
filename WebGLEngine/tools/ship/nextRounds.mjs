@@ -186,7 +186,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-floor-arm-timeouts",
-        blocker: "OPEN",
+        blocker: "CLOSED -- DONE 2026-12-20 (replay of the 15, no new set): not the ridge. All 15 have a goal whose depth is less than 10 m above the floor, so the 10 m altitude clamp holds the vessel above the depth the goal asks for; with the goal 10 m or more above the floor the arm had 0 timeouts in 22. Result in brain/SUB_FIELD_NAV_WIP.md.",
         what: "FOLLOW-UP 34's floor arm (any+floor) reached 32 of 60 over a rough floor and grounded 11 times, but 15 of its flights timed out (8 of the 38 seeds with both ends clear of the floor), and nobody looked inside them.",
         how: "Replay the 15 timed-out flights of brain/subRoughFloorHeld34.jsonl (seeds and arm are in the record) and log, per tick, the depth target, the floor read, the position along the chord and the ridge's distance; say whether each circled, hung above the ridge, was held at the surface, or simply ran out of time at the arm's pace. No new set is flown until the cause is read.",
         why: "A timeout is not a grounding, but it is not an arrival either; whether the clamp's own behaviour over a ridge (a target of 4 to 16 m of depth) costs the flights it saves is the first thing to know before building on the floor arm.",
@@ -218,6 +218,13 @@ export const NEXT_ROUNDS = [
         what: "FOLLOW-UP 36: kf@3/o0.25, kf@3/o4 and kf@3/q0.3 passed all three tests and the control kf@3 missed the turn test by one flight; a cell of 60 moves by about nine between two sets.",
         how: "The control and those three variants, with the nominal arm, on a fresh set of 60 scenarios in each of the three behaviours, the registered tests unchanged, the paired test beside the totals.",
         why: "Whether a slower observation, a quieter process noise or a faster rate is a real improvement on the 1 s, 0.5 m/s2 filter or a draw of the set.",
+    },
+    {
+        id: "nav-floor-arm-goal-rule",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 34's floor arm cannot arrive at a goal whose depth is within the altitude (10 m) of the floor: all 15 of its timeouts were that, and none happened with the goal 10 m or more above the floor.",
+        how: "A fifth rule beside any+floor: within a stated distance of the goal the goal's depth wins over the altitude clamp whenever the hull stays off the floor by a stated margin (the floor read exactly and then with the sonar error); goals drawn to be at least 3 m above the floor so that none is unreachable by construction; fresh seeds, the same two conditions, the paired test beside the totals.",
+        why: "Whether the floor arm's arrivals were limited by the clamp's rule or by anything about the ridge; the replay says the rule.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
