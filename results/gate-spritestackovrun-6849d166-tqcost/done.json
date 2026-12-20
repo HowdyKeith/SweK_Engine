@@ -1,0 +1,13 @@
+{
+ "id": "gate-spritestackovrun-6849d166-tqcost",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 83.483,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T15:48:49.064Z",
+ "note": ""
+}
