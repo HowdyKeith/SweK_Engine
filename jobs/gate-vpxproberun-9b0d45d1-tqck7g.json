@@ -11,5 +11,6 @@
  "commit": "9b0d45d134ec075f44767491deb22c2d8b955f48",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round I: the VPX probe on the real VPX (now unzipped under .swek/vpx); the first run had no VPX. Stand-in runs now four at a time"
+ "note": "Round I: the VPX probe on the real VPX (now unzipped under .swek/vpx); the first run had no VPX. Stand-in runs now four at a time",
+ "sig": "d79487353c0e312d4e3503a122d39b32e39c429240a439346745d157656c4bd5"
 }
