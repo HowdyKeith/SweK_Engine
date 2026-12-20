@@ -172,3 +172,76 @@ fs.writeFileSync("tsncall.json", JSON.stringify(res));
 ```
 
 Basis, with the images saved as PNG: `basisu -etc1s -linear [-normal_map] -mipmap -ktx2 -output_file X_etc1s.ktx2 X.png` (the same with `-etc1s -q 255` and with `-uastc`), then `basisu -unpack -no_ktx X.ktx2` and the `_unpacked_rgb_BC7_RGBA_level_{0,2,4}` PNGs compared against the box-filtered references. `basisu` was built with `cmake -DCMAKE_BUILD_TYPE=Release -DBASISU_ZSTD=ON` from commit c9891ef.
+
+# Part 3 (2026-12-21): the Basis files transcoded to BC1 and ASTC 4x4, and SSIM beside PSNR
+
+Backlog `basis-etc1s-bc1-transcode-measure`. Same images and the same three Basis files per image as part 2 (`basisu` v2.50.0, `-linear`, ETC1S `-q 128` and `-q 255`, UASTC LDR 4x4 default). New: `basisu -unpack` also writes BC1 and ASTC 4x4 transcodes, which were decoded (BC1 is 8 bytes per 4x4 block, ASTC 4x4 and BC7 16); and SSIM (scikit-image, luma of the 8-bit RGB, data range 255) was computed for every row. The BC7 rows reproduce part 2's PSNR to the printed digit (TSNC normal at 1024 and 256 differs by 0.04 and 0.26 dB from part 2's table, (the cause was not traced; part 3 reads the decoder's 8-bit output from dumped files and scores it in Python). Full data, all three sizes, PSNR and SSIM: `brain/TSNC_VS_BCN_part3.json`.
+
+## At 4096: PSNR dB / SSIM
+
+| set | resident (three images) | diff | norm | arm |
+|---|---|---|---|---|
+| TSNC `test2.tsnc` | 26.67 MiB | 35.02 / 0.9533 | 40.33 / 0.9482 | 42.13 / 0.9717 |
+| BC1 (etcpak fast, direct) | 32.00 MiB | 36.08 / 0.9724 | 41.53 / 0.9752 | 41.30 / 0.9814 |
+| Basis ETC1S to BC1 (file 3.54 MiB) | 32.00 MiB | 33.29 / 0.8938 | 41.08 / 0.9610 | 36.92 / 0.9374 |
+| Basis ETC1S `-q 255` to BC1 (5.30 MiB) | 32.00 MiB | 34.39 / 0.9217 | 41.14 / 0.9618 | 37.10 / 0.9509 |
+| Basis UASTC to BC1 (file 48.72 MiB) | 32.00 MiB | 38.93 / 0.9786 | 43.80 / 0.9783 | 45.20 / 0.9840 |
+| Basis ETC1S to ASTC 4x4 | 64.00 MiB | 33.40 / 0.8951 | 41.16 / 0.9618 | 37.31 / 0.9435 |
+| Basis UASTC to ASTC 4x4 | 64.00 MiB | 47.97 / 0.9973 | 51.88 / 0.9962 | 52.71 / 0.9970 |
+| Basis UASTC to BC7 (part 2) | 64.00 MiB | 47.21 / 0.9967 | 51.57 / 0.9959 | 50.82 / 0.9963 |
+
+(Normals for the Basis rows have blue rebuilt from red and green, as in part 2. ASTC 4x4 is 16 bytes per block, like BC7.)
+
+## What this says
+
+- **Resident bytes, BC1 against TSNC.** Transcoded to BC1 (32.00 MiB resident, 1.20x TSNC's 26.67), UASTC beats TSNC on all three images by 3.9, 3.5 and 3.1 dB at 4096 and on SSIM (0.9786 against 0.9533, 0.9783 against 0.9482, 0.9840 against 0.9717). It does so from a 48.72 MiB file, so it buys quality and resident bytes together at the cost of the download. Even the fast direct BC1 beats TSNC's SSIM on all three images.
+- **The small file loses on the diffuse and ARM.** ETC1S transcoded to BC1 (3.54 MiB on disk) is 1.7 dB and 5.2 dB below TSNC on the diffuse and ARM at 4096 and well below it on SSIM (0.894 against 0.953 on the diffuse, 0.937 against 0.972 on ARM); it is 0.75 dB above TSNC on the normal. `-q 255` closes about 1 dB of the diffuse gap for 1.76 MiB more.
+- **SSIM and PSNR agree on the order of every row but one.** On ARM, PSNR puts TSNC above the direct BC1 (42.13 against 41.30 dB, as parts 1 and 2 said) and SSIM puts it below (0.9717 against 0.9814). So "TSNC is ahead on ARM" holds on PSNR only. On the normal the SSIM gap to direct BC1 is large (0.9482 against 0.9752) next to a 1.2 dB PSNR gap.
+- **At lower sizes** (in the JSON) the BC1 transcode of UASTC stays above TSNC on the diffuse and ARM at 1024 and 256 and on the normal at 1024 but not 256 (47.61 dB against TSNC test1 49.27); the ETC1S rows at lower sizes are against box-filtered references while `basisu` filters its own mips, as noted in part 2.
+
+## What this does not say
+
+- The question of our own assets and real-GPU decode cost is unchanged from part 2: the repository has no PBR texture set, and only the rig can time the TSNC network against hardware BCn sampling.
+- Resident bytes are the three images' BC1 data with mips; a game that streams or drops mips changes the arithmetic for both sides.
+- The UASTC file is 48.72 MiB because of its 16-byte blocks and zstd on top of them; a smaller UASTC setting or an RDO setting (`-uastc_rdo_l`) was not flown, and it may close some of the download gap at some quality cost. Not measured.
+- One material, Intel's images, PSNR and SSIM on luma only.
+
+## Scripts
+
+`measure3.py` (reads the `tsncdump.mjs` output, `basisu -unpack -no_ktx` PNGs kept for BC7, BC1 and ASTC 4x4 at levels 0, 2 and 4, and rebuilds the BCn rows). The BCn and Basis commands are those of part 2; `tsncdump.mjs` is part 2's `tsncall.mjs` with the decoded RGB written to files instead of scored.
+
+```python
+# python3 -I measure3.py   (needs numpy, pillow, scikit-image, etcpak, texture2ddecoder; tsncdump.mjs and the basisu unpack step run first)
+import json, os, numpy as np
+from PIL import Image
+from skimage.metrics import structural_similarity as ssim
+import etcpak as e, texture2ddecoder as t
+S = "/tmp/claude-0/s/572412928127/scratchpad/"
+def psnr(a, b): return 10 * np.log10(65025 / ((a.astype(np.float64) - b) ** 2).mean())
+def luma(a): return (a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114)
+def ss(a, b): return ssim(luma(a.astype(np.float64)), luma(b.astype(np.float64)), data_range=255)
+def down(a): n = a.shape[0] // 2; return np.round(a.reshape(n, 2, n, 2, 3).astype(np.float64).mean(axis=(1, 3))).astype(np.uint8)
+def rebuild(o):
+    o = o.copy(); x = o[..., 0] / 127.5 - 1; y = o[..., 1] / 127.5 - 1
+    o[..., 2] = np.clip(np.round(np.sqrt(np.clip(1 - x * x - y * y, 0, 1)) * 127.5 + 127.5), 0, 255); return o
+def rgba(a, n):
+    o = np.empty((n, n, 4), np.uint8); o[..., :3] = a; o[..., 3] = 255; return o.tobytes()
+res = {}
+for n in ["diff", "norm", "arm"]:
+    a = np.array(Image.open(S + f"tsnc-data/default_mat_0_ref_{n}.bmp").convert("RGB")); refs = {4096: a}
+    for px in (2048, 1024, 512, 256): a = down(a); refs[px] = a
+    def rec(key, px, o):
+        if n == "norm" and key.split("/")[0] in ("bc5", "basis"): o = rebuild(o)
+        res.setdefault(n, {}).setdefault(key, {})[px] = [round(float(psnr(refs[px], o)), 2), round(float(ss(refs[px], o)), 4)]
+    for px in (4096, 1024, 256):
+        for b in ("test1", "test2"):
+            o = np.frombuffer(open(S + f"tsncout/{b}_{n}_{px}.rgb", "rb").read(), np.uint8).reshape(px, px, 3); rec(f"tsnc/{b}", px, o)
+        for k, enc, dec in [("bc1", e.compress_bc1, t.decode_bc1), ("bc7", e.compress_bc7, t.decode_bc7)] + ([("bc5", e.compress_bc5, t.decode_bc5)] if n == "norm" else []):
+            o = np.frombuffer(dec(enc(rgba(refs[px], px), px, px), px, px), np.uint8).reshape(px, px, 4)[..., [2, 1, 0]].copy(); rec(f"{k}/direct", px, o)
+        for kind in ("etc1s", "etc1sq", "uastc"):
+            for fmt, nm in (("BC7_RGBA", "bc7"), ("BC1_RGB", "bc1"), ("ASTC_LDR_4X4_RGBA", "astc4x4")):
+                lv = {4096: 0, 1024: 2, 256: 4}[px]
+                o = np.array(Image.open(f"u/{n}_{kind}_unpacked_rgb_{fmt}_level_{lv}_face_0_layer_0000.png").convert("RGB")); rec(f"basis/{kind}->{nm}", px, o)
+    print(n, "done", flush=True)
+json.dump(res, open("measure3.json", "w"))
+```

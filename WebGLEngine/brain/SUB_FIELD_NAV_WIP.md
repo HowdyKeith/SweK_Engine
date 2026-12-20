@@ -3247,3 +3247,7 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and
 * **W8**: the no-route share rises as the look-ahead lengthens: h0 <= h3 <= h5 <= h10. 80 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. Four look-aheads and one ladder, one seed set; a 0 s look-ahead is `fleet`'s optimism with a keel (other subs as discs where they are); contacts were not monotone in FOLLOW-UP 39 and need not be here; `nav-keel-arrivals-gap` is not touched.
+
+### DEV NOTE TO FOLLOW-UP 40 [SERIES B] (2026-12-21; made BEFORE HELD40 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and 310 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5` (GAIN missed: 18 sub contacts against the reference's 31; KEEPS MOVING missed: 195 of 219 arrivals, 0.89) with PEAK at 0 s (208 arrivals, 0.95 of the reference's, with 22 sub contacts). Pooled DEV contacts by look-ahead 0, 3, 5, 10 s: 22, 19, 18, 7; arrivals 208, 194, 195, 184. It reads as a trade of arrivals against contacts as the look-ahead shortens; it moves nothing registered.

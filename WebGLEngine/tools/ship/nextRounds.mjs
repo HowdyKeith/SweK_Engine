@@ -245,7 +245,7 @@ export const NEXT_ROUNDS = [
         why: "Picks the look-ahead the keel arm should ship with, on data rather than on two points.",
     },
     {
-        id: "basis-etc1s-bc1-transcode-measure", blocker: "OPEN -- software only",
+        id: "basis-etc1s-bc1-transcode-measure", blocker: "CLOSED -- DONE 2026-12-21 (brain/TSNC_VS_BCN.md part 3 and brain/TSNC_VS_BCN_part3.json: UASTC to BC1 at 32.00 MiB resident beats the 26.67 MiB TSNC bundle by 3.1 to 3.9 dB at 4096 from a 48.72 MiB file; ETC1S to BC1 at 3.54 MiB loses 1.7 dB on the diffuse and 5.2 dB on ARM; SSIM added)",
         what: "Decode the ETC1S and UASTC files of brain/TSNC_VS_BCN.md part 2 transcoded to BC1 (and ASTC 4x4) instead of BC7, and add a perceptual metric beside PSNR.",
         how: "basisu -unpack already writes the BC1 and ASTC levels; compare them against the box-filtered references at 4096, 1024 and 256 and put the rows beside the TSNC bundle's 26.67 MiB.",
         why: "Part 2 shows ETC1S at 3.54 MiB on disk but only decoded it to a 64 MiB BC7 resident set; the fair resident-bytes comparison with TSNC is the BC1 transcode (32 MiB).",
@@ -255,6 +255,12 @@ export const NEXT_ROUNDS = [
         what: "FOLLOW-UP 39: arrivals rose as the keel arm's look-ahead shortened (30, 20, 15, 10 s: 496, 512, 528, 553 of the reference's 643) and 10 s was the shortest flown alone.",
         how: "Fly the keel arm at 0, 3, 5 and 10 s (and 10 s with a 0 s fallback) on a new held set against any+predict and the 10 s arm; report arrivals, sub contacts and sea hits.",
         why: "Finds where the arrivals gain stops and what it costs in contacts; 0.9 of the reference's arrivals has not been reached by any look-ahead flown.",
+    },
+    {
+        id: "basis-uastc-rdo-size-measure", blocker: "OPEN -- software only",
+        what: "brain/TSNC_VS_BCN.md part 3 flew UASTC at default effort only (48.72 MiB on disk); the RDO and lower-effort settings were not run.",
+        how: "Encode the same three images with -uastc_rdo_l at a few levels (and -uastc_level 0 and 2), unpack to BC1 and BC7, and report file size against PSNR and SSIM beside the TSNC bundle.",
+        why: "UASTC to BC1 beat TSNC on quality at 1.2x its resident bytes but with a 1.9x larger file; whether RDO closes that file gap decides the download comparison.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
