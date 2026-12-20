@@ -3383,3 +3383,7 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 
 * **V8**: `fleet-keel` has more stalls than `fleet-keel-h5` (the diagnosis' 21 against 11, replicated). 65 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. One rule with one pair of bars (120 s, 2.5 times and 300 m); a watchdog that works shows the gap is a tail, not why the tail forms (`nav-keel-stall-cause`, diagnosed separately and post hoc); a new goal changes which legs are flown, so arrivals are compared pooled, not leg for leg.
+
+### DEV NOTE TO FOLLOW-UP 42 [SERIES B] (2026-12-21; made BEFORE HELD42 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals for `fleet-keel-wd`, 15 and 52 for `fleet-keel-h5wd`), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5wd` (GAIN held; KEEPS MOVING missed: 159 of 219 arrivals, 0.73). BOTH was empty. The watchdog arms did WORSE than the arms they extend on DEV, which the registration did not predict: arrivals 123 against `fleet-keel`'s 163 and 159 against `fleet-keel-h5`'s 195, and more stalls (45 against 14, 34 against 8). Pooled DEV V1 to V8: V1 held, V2 missed, V3 missed, V4 missed, V5 missed, V6 held, V7 missed, V8 held. HELD42 is flown as registered. It moves nothing registered.
