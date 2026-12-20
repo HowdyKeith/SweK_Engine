@@ -478,7 +478,7 @@ console.log("\n9. SECTION 200: ROUND 90's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i200 = reg.indexOf("## 200."), s200 = reg.slice(i200, reg.indexOf("\n## ", i200 + 1) > 0 ? reg.indexOf("\n## ", i200 + 1) : undefined);
     ok("  section 200 says H90 holds, which runs count and why, P1-P3 held, and that U_TQ goes into the Intel's chain through a net per GPU class -- which UTH_BY_ADAPTER and UT_NET_BY_ADAPTER now carry",
         i200 > 0 && /\*\*The verdict: H90 HOLDS\*\*/.test(s200) && /\*\*P1 HELD:\*\*/.test(s200) && /\*\*P2 HELD:\*\*/.test(s200) && /\*\*P3 HELD:\*\*/.test(s200) && /U_TQ goes into the Intel's chain/.test(s200) && /committed\s+unread/.test(s200) && /added 95-98 ms goes, in the counting runs/.test(s200) &&
-        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTH_NET);
+        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET); // U_TH until section 216
 }
 
 console.log("\n10. SECTION 216: ROUND 97's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
@@ -499,10 +499,10 @@ console.log("\n10. SECTION 216: ROUND 97's VERDICT, RE-DERIVED FROM ITS COMMITTE
         near(U.a.ratio, 1.2194) && near(U.b.ratio, 1.2128) && near(Q.a.overUTH, 1.0283) && near(Q.b.overUTH, 1.0087) && near(Q.w.overUTH, 0.9891),
         addN.map((x) => x.toFixed(3)).join(", ") + " vs " + addH.map((x) => x.toFixed(3)).join(", "));
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i216 = reg.indexOf("## 216."), s216 = reg.slice(i216, reg.indexOf("\n## ", i216 + 1) > 0 ? reg.indexOf("\n## ", i216 + 1) : undefined);
-    ok("  section 216 says H97 holds, which runs count, P1 held, P2 missed on U_TQ's figure (section 215's error, said), P3 missed in run a, and that the switch is Keith's call -- which UT_NET_BY_ADAPTER has not made",
+    ok("  section 216 says H97 holds, which runs count, P1 held, P2 missed on U_TQ's figure (section 215's error, said), P3 missed in run a, and that the switch is Keith's call -- which he made on 2026-12-20: UT_NET_BY_ADAPTER names U_TN for the 1080 class",
         i216 > 0 && /\*\*The verdict: H97 HOLDS\*\*/.test(s216) && /\*\*P1 HELD:\*\*/.test(s216) && /\*\*P2 MISSED:\*\*/.test(s216) && /\*\*P3 MISSED in one counting run:\*\*/.test(s216) && /That 1\.106 was U_TQ's ratio on the 1080/.test(s216) &&
         /committed byte for\s+byte and unread \(129cc40a\)/.test(s216) && /The switch is Keith's\s+call/.test(s216) && /\| a \| 1\.781e-6 \| 1\.748e-7 \| 39\.102 ms \| 32\.254 ms \| \*\*1\.212\*\*/.test(s216) &&
-        /\| b \| 1\.781e-6 \| 1\.748e-7 \| 38\.905 ms \| 31\.983 ms \| \*\*1\.216\*\*/.test(s216) && G.utNetFor("win32/nvidia/pascal") === G.UTH_NET && reg.indexOf("## 217.") > i216);
+        /\| b \| 1\.781e-6 \| 1\.748e-7 \| 38\.905 ms \| 31\.983 ms \| \*\*1\.216\*\*/.test(s216) && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET && G.utNetFor("Windows/nvidia/pascal") === G.UTN_NET && reg.indexOf("## 217.") > i216);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
