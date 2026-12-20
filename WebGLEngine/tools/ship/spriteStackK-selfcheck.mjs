@@ -9,8 +9,8 @@
 //   * render/spriteStackTable.mjs     (arm E: the layouts, the merged atlas, the instanced geometry's counts, the oblique matrix against the shader's arithmetic, the mask overlap, KE1-KE6 at their bounds),
 //   * render/spriteStackWall.mjs      (arm F: the wall model, the reads on a small wall whose answers are known, KF1-KF7 at their bounds),
 //   * render/spriteStackVox.mjs       (arm G: the stand-ins at small sizes, bounds, overlap, face colours, the palette, KG1-KG8 at their bounds),
-//   and THE READ (section 11): the rows that are pure and so are read here, once, on this gate's first complete run: KC1 (the scene raster with one object equals perspStackRaster at the ten poses), KF1 to KF7 (the
-//   registered wall, 24 x 24 x 1, and the shell and the block), KG1 to KG8 (the registered stand-ins through ui/assetVoxelizer.js). KF1, KG7 and KC1 are hard rows (a miss is a defect to say, not a bound to budget away);
+//   and THE READ (section 8): the rows that are pure and so are read here, once, on this gate's first complete run: KC1 (the scene raster with one object equals perspStackRaster at the ten poses), KF1 to KF7 (the
+//   registered wall, 24 x 24 x 1, and the shell and the block), KG1 to KG8 (the registered stand-ins through ui/assetVoxelizer.js). KF1 and KG7 are hard rows in the register, and the gate also asserts KC1 though the register does not mark it hard (it is this round's code against Round F's, so a miss would be a defect, not a reading);
 //   the others print HELD or MISSED against the registered bounds, which are not moved, and do not fail the gate.
 // The GPU rows (KA, KB, KC2-KC7, KD, KE) are read by tools/ship/spriteStackKVRun-selfcheck.mjs and tools/ship/spriteStackKSRun-selfcheck.mjs.
 //
@@ -18,7 +18,27 @@
 // wall) and read the across-the-ray miss at lean 2 off it: 336 of 624 covered pixels (54 percent), the figure 13.7's theory would give. I ran voxelise on stand-ins of size 6 (box), 3 and 2.5 (spheres) to see that the code
 // ran and printed their voxel counts and dims (the shell of side 6 has 152 voxels, 6^3 - 4^3). I did not run the registered wall, the registered stand-ins, or lean2Colour on the shell and the block before this gate's first full run.
 //
-// SABOTAGES: (none logged yet; each is logged here AFTER it was run).
+// ABOUT THE READ: section 8 ran (and its output was saved unread) on each of the first runs while sections 1 to 7 had red fixtures of this gate's own making; I read it once, on the first run with sections 1 to 7 green.
+//   The registered rows' numbers did not move between that run and the final gate (the HELD / MISSED lines are identical), because the later edits added fixtures and changed no module.
+//
+// SABOTAGES (2026-12-20; a script ran each against this gate with a 150 s limit, restored the file, and checked the md5 of the six modules, the gate and the doc after every one; each is logged here after it was run):
+//   FIRST SWEEP, 178 against the gate as committed at 7eb652739: F01-F38 in render/spriteStackFlicker.mjs, W01-W22 in render/spriteStackWall.mjs, V01-V29 in render/spriteStackVox.mjs, P01-P31 in
+//   render/spriteStackPerspGpu.mjs, L01-L20 in render/spriteStackLadder.mjs, T01-T38 in render/spriteStackTable.mjs (constants, shader text, formulas, bounds one step either side, guards, orderings).
+//   141 went red, 36 went ZERO-RED and 1 was not applied (W10's anchor text was wrong). Every red was by a row of the kind the sabotage was written for except two that were red by a throw (F17, W09).
+//   The 36: F22 F36 W08 W11 W12 W13 V08 V09 V12 V17 V18 V29 P03 P11 P12 P13 P16 P18 P23 P25 P31 L08 L19 L20 T02 T03 T04 T05 T07 T09 T10 T15 T20 T22 T30 T38. Each was a fixture that never looked at the value
+//   the sabotage changed (a bound tested only on its holding side, a shader compared by regex, a words guard no fixture reached, the table's constants checked only in part, the reading code's frame, the clip planes).
+//   MENDED by adding fixtures to this gate, not by moving a bound and not by editing a module: KA1 with eleven samples and KB9 with no software count; a fragment shader equal to STACK_FRAG; clipFor against its hand
+//   arithmetic and the corners of every stack between near and far; a tall stack's framing camera; a tie going to the earlier object; the yaws argument; KC2 and KC3b one over their bounds; perspWords; Round F's
+//   slope to the digit; ladderWords on a failed draw, all in bounds and one out; the table's exact constants; the two models' voxel counts as built (3580 and 360, read off the build while writing it, not registered);
+//   padTo's odd row; a merge of a two-slices-a-layer stack; the first instance's x and z; rangeOf against the two models' own ranges; maskIoU on a faint alpha; tableWords; lean2Colour against measureWall's own
+//   read; the two-slice read recomputed by hand in the one-slice frame; KF1 at 99 covered, one extra and one missed; the large sphere's top and bottom bands; sixteen of sixteen palette colours at radius 5; the
+//   middle of a face when a ring beside it is bigger; KG1 at exactly 100 voxels; KG2 on the grid dims; readVox's two measurements each its own model's (section 8).
+//   SECOND SWEEP, the 36 plus W10 re-anchored: 35 red. Two stay ZERO-RED and are said here as findings that cannot be mended, not passed over: W08 (the frame of the sub stack in place of the one-slice stack's: a frame
+//   moves the stack's picture and the truth's together, so no count this gate can read changes; the sabotage is equivalent on every number) and T09 (the padded footprint without rounding up to even: the two registered
+//   models are 16 x 16 after padding and were already even, so the sabotage is equivalent on the registered build).
+//   SECTION 7, five more run by hand: the doc's KE6 renamed (red: 55 ids listed, and a module row the register does not name), the doc's KH4 renamed (red: the KG and KH ids), a non-ASCII character in the wall module,
+//   an fs import in the table module and the word document in the voxeliser module (each red: the imports-and-ASCII row of that file).
+//   NOT sabotaged: the HELD / MISSED lines of section 8 and the KH2 verdict line (readings by design), the md5-pin hex check (a format check).
 //
 // Run: node tools/ship/spriteStackK-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
@@ -29,10 +49,10 @@ import { fileURLToPath } from "node:url";
 import * as THREE from "../../vendor/three/three.module.js";
 import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import { gateReport } from "./gateReport.mjs";
-import { VIEWS, stackFromVoxels, quarterTurn, sixOverlapping, cpuRaster } from "../../render/spriteStack.mjs";
+import { VIEWS, stackFromVoxels, quarterTurn, sixOverlapping, cpuRaster, gridOf, frameFor, voxelRaster, gapReport, depthRange, STACK_FRAG } from "../../render/spriteStack.mjs";
 import { perspCamera, perspStackRaster, projectPoint } from "../../render/spriteStackPersp.mjs";
 import { demoVoxels } from "../../render/spriteStackModel.mjs";
-import { MODEL_IDS, modelOf, FACE_COLOURS, PALETTE16 } from "../../render/spriteStackModels.mjs";
+import { MODEL_IDS, modelOf, FACE_COLOURS, PALETTE16, BAND_COLOURS } from "../../render/spriteStackModels.mjs";
 import * as FL from "../../render/spriteStackFlicker.mjs";
 import * as PG from "../../render/spriteStackPerspGpu.mjs";
 import * as LD from "../../render/spriteStackLadder.mjs";
@@ -146,6 +166,7 @@ const mkFactor = (ov = {}) => ({ software: launch("software", ov.software), hard
     ok("KB9 is 8 to 14 times: 496 and 868 hold against 62, 495 and 869 miss", [[496, true], [868, true], [495, false], [869, false]].every(([n, v]) => heldOf(FL.factorRows(mkFactor(hw(n)))).KB9 === v));
     ok("with no changed pixel on hardware at k = 13 and 50, KB2 and KB3 are NOT READ", (() => { const h = heldOf(FL.factorRows(mkFactor({ hardware: { gaps: { "13": G([]), "50": G([]) } } }))); return h.KB2 === null && h.KB3 === null && h.KB4 === null; })());
     ok("factorWords says the offsets and the ratio, and gives up when the tie rule fails", /8 ON THE GPU|8 QUANTA/.test(FL.factorWords(base, mkFactor())) && /TIE RULE/.test(FL.factorWords(FL.factorRows(mkFactor({ hardware: { planes: PL(8).map((p) => (p.d === 0 ? { ...p, misordered: 0 } : p)) } })), mkFactor())));
+    ok("KA1 needs all twelve samples (eleven is a miss, not a pass), and a read with no software count at k = 13 gives KB9 NOT READ (null), not held", heldOf(FL.visRows({ samples: mkSamples().slice(0, 11), switches: mkSwitches() })).KA1 === false && heldOf(FL.factorRows(mkFactor({ software: { ladder: { "13": { differ: 0, covered: 896000 }, "50": { differ: 0, covered: 896000 } } } }))).KB9 === null);
 }
 
 // ============================================================================================================================================
@@ -182,6 +203,18 @@ const J = demoVoxels(THREE, voxelizeObject, 24), ST = stackFromVoxels(J);
     const t1 = tally(5, 0), t2 = tally(0, -5), t3 = tally(5, 0);
     ok("the scene raster with two stacks whose footprints do not overlap (5 apart, 4 wide) is a z-buffer: wherever a ray passes through both, the one nearer the camera (larger z at this camera) is the colour shown, and nothing else is, with the pair in either place", t1.both > 5 && t1.fromNear === t1.both && t2.both > 5 && t2.fromNear === t2.both && t1.other === 0 && same(t1, t3), JSON.stringify([t1, t2]));
     ok("the vertex shader multiplies by uViewProj and keeps the oblique shader's turntable; the fragment shader is STACK_FRAG itself", /uniform mat4 uViewProj/.test(PG.PERSP_VERT) && /uViewProj \* vec4\(xp, aSlice\.y, zp, 1\.0\)/.test(PG.PERSP_VERT) && /float xp = aTurn\.x \* d\.x - aTurn\.y \* d\.y \+ aSlice\.z;/.test(PG.PERSP_VERT) && /attribute vec4 aSlice/.test(PG.PERSP_VERT) && PG.PERSP_FRAG.includes("discard"));
+    ok("the fragment shader is STACK_FRAG itself, byte for byte (the same text the oblique path runs)", PG.PERSP_FRAG === STACK_FRAG);
+    const cl = PG.clipFor(fc, ts, objs), S2 = Math.max(...objs.map((o) => Math.hypot(o.x - fc.target[0], o.z - fc.target[2]))) + Math.hypot(ts.foot[0], ts.foot[1]) / 2 + ts.dims[1], mc = PG.viewProjOf(fc, cl.near, cl.far);
+    ok("clipFor: near and far are the camera's distance minus and plus the radius of the sphere holding the objects and the stack's height (hand-worked), unclamped here, and every corner of every stack is between them", fc.distance - S2 > 0.5 && Math.abs(cl.near - (fc.distance - S2)) < 1e-9 && Math.abs(cl.far - (fc.distance + S2)) < 1e-9 && objs.every((o) => [-1, 1].every((a) => [-1, 1].every((b) => [0, ts.dims[1]].every((y) => { const d = PG.projectWith(mc, [o.x + a * ts.foot[0] / 2, y, o.z + b * ts.foot[1] / 2], fc).depth; return d >= cl.near && d <= cl.far; })))));
+    const tall = stackFromVoxels({ dims: [4, 40, 4], voxels: Array.from({ length: 640 }, (_, i) => [i % 4, Math.floor(i / 16), Math.floor(i / 4) % 4, 100, 100, 100, 0]) }), tobj = [{ x: 0, z: 0, yaw: 0 }, { x: 10, z: 0, yaw: 0 }], tf = PG.framingCamera(tall, tobj, { width: 160, height: 90 });
+    const tallIn = (cam) => tobj.every((o) => [0, tall.dims[1]].every((y) => { const q = PG.projectWith(PG.viewProjOf(cam, 0.5, 1e6), [o.x, y, o.z], cam); return q.px >= 0 && q.px <= 159 && q.py >= 0 && q.py <= 89; }));
+    ok("framingCamera on a TALL stack (40 high): the tops, not the feet, are what fix the distance, so every top and every foot is in the frame and 3 percent nearer they are not", tallIn(tf) && !tallIn(PG.cameraAt({ target: tf.target, distance: tf.distance * 0.97, elev: 45, fovDeg: 35, width: 160, height: 90 })));
+    const rasterOf = (objects, yaws) => PG.perspSceneRaster(ts, sc, objects, yaws);
+    const AB = rasterOf([{ x: 0, z: 0, yaw: 0 }, { x: 0, z: 0, yaw: 90 }]), BA = rasterOf([{ x: 0, z: 0, yaw: 90 }, { x: 0, z: 0, yaw: 0 }]), A0 = rasterOf([{ x: 0, z: 0, yaw: 0 }]), B0 = rasterOf([{ x: 0, z: 0, yaw: 90 }]);
+    let tie = 0, tieOk = 0; for (let i = 0; i < AB.data.length; i += 4) { if (AB.data[i] === BA.data[i] && AB.data[i + 1] === BA.data[i + 1] && AB.data[i + 2] === BA.data[i + 2]) continue; tie++; if (AB.data[i] === A0.data[i] && AB.data[i + 1] === A0.data[i + 1] && AB.data[i + 2] === A0.data[i + 2] && BA.data[i] === B0.data[i] && BA.data[i + 1] === B0.data[i + 1] && BA.data[i + 2] === B0.data[i + 2]) tieOk++; }
+    ok("a tie in the scene raster goes to the EARLIER object: two stacks on one spot at yaws 0 and 90 differ by list order only where their first hits are at one distance, and there the first of the list shows", tie > 5 && tieOk === tie, tie + " tied pixels, " + tieOk + " won by the earlier object");
+    const withYaws = rasterOf([{ x: 0, z: 0 }], [90]), noYaws = rasterOf([{ x: 0, z: 0, yaw: 90 }]);
+    ok("the yaws argument of perspSceneRaster replaces each object's own yaw: [90] on a yaw-less object is the yaw-90 raster, and is not the yaw-0 one", same(Array.from(withYaws.data), Array.from(noYaws.data)) && !same(Array.from(withYaws.data), Array.from(A0.data)));
 }
 {
     const pr = (o) => PG.perspRows(o), full = { kc1: { poses: PG.PERSP_POSES.map((p) => ({ ...p, differ: 0 })) }, kc2: { hardware: PG.PERSP_POSES.map((p) => ({ ...p, differ: 1, covered: 1000 })), software: [{ differ: 3 }] }, kc3: { reversedDiffer: 0, differ: 2, covered: 1000 },
@@ -196,6 +229,8 @@ const J = demoVoxels(THREE, voxelizeObject, 24), ST = stackFromVoxels(J);
     ok("KC5 is 1.5 times at BOTH N: 1.5 and 1.5 hold, 1.51 at N = 10000 misses; KC6 reads the 10000 figure against 16.7 ms", one({ kc5: [full.kc5[0], { N: 10000, oblique: 2, persp: 3.02 }] }, "KC5", false) && one({ kc5: [{ N: 1000, oblique: 1, persp: 1.4 }, { N: 10000, oblique: 20, persp: 16.7 }] }, "KC5", true) && one({ kc5: [full.kc5[0], { N: 10000, oblique: 20, persp: 16.71 }] }, "KC6", false));
     ok("KC7 is 20 times: 20 holds, 19.9 misses", one({ kc7: { gpuMs: 1, cpuMs: 19.9 } }, "KC7", false));
     ok("a piece that was not read is NOT READ (null), not held", pr({}).every((r) => r.held === null) && /BASIC|NOT/.test(PG.perspWords(pr({}))) );
+    ok("KC2 and KC3b one over their bounds: 1 of 999 at one pose misses KC2 (0.1001 percent), 1 of 499 misses KC3b (0.2004 percent), and 1 of 1000 and 2 of 1000 still hold", one({ kc2: { ...full.kc2, hardware: full.kc2.hardware.map((p, i) => (i === 2 ? { ...p, differ: 1, covered: 999 } : p)) } }, "KC2", false) && one({ kc3: { ...full.kc3, differ: 1, covered: 499 } }, "KC3b", false) && one({ kc3: { ...full.kc3, differ: 1, covered: 500 } }, "KC3b", true));
+    ok("perspWords gives up when KC1 misses, and says what the GPU frame did otherwise", /NOTHING ELSE OF ARM C/.test(PG.perspWords(pr({ kc1: { poses: full.kc1.poses.map((p, i) => (i === 0 ? { ...p, differ: 1 } : p)) } }))) && !/NOTHING ELSE/.test(PG.perspWords(base)) && /MATCHES THE CPU RASTER/.test(PG.perspWords(base)));
 }
 
 // ============================================================================================================================================
@@ -217,13 +252,16 @@ console.log("\n3. ARM D, THE PURE HALF: the rungs, the backends, the rows");
     ok("KD7 needs two distinct non-software strings: the same card twice by one string is one", one({ launches: [] }, "KD7", true) && heldOf(LD.ladderRows({ ...mk(), launches: [{ renderer: "gtx", software: false, scored: true }, { renderer: "gtx", software: false }] })).KD7 === false);
     ok("KD8 is twice the D3D11 rung either way: 12 holds, 12.01 misses, 3 holds, 2.99 misses, and with no extra backend it is NOT READ", heldOf(LD.ladderRows({ ...mk(), launches: [{ name: "v", renderer: "x", software: false, F30000: 12.01 }] })).KD8 === false && heldOf(LD.ladderRows({ ...mk(), launches: [{ name: "v", renderer: "x", software: false, F30000: 3 }] })).KD8 === true && heldOf(LD.ladderRows({ ...mk(), launches: [{ name: "v", renderer: "x", software: false, F30000: 2.99 }] })).KD8 === false && heldOf(LD.ladderRows({ ...mk(), launches: [{ name: "d3d11", renderer: "gtx", software: false, scored: true, F30000: 6 }] })).KD8 === null);
     ok("a missing arm is NOT READ and the words say what was drawn", LD.ladderRows({}).every((r) => r.held === null || r.id === "KD7") && /ARM F COSTS/.test(LD.ladderWords(base, mk())));
+    ok("Round F's slope to the digit: 1.13 ms at 3000 and 5.955 at 30000 are on the line, and 50000 is 5.955 + 4.825 x 20000 / 27000", Math.abs(LD.extrapolateF(3000) - 1.13) < 1e-9 && Math.abs(LD.extrapolateF(50000) - (5.955 + (4.825 * 20000) / 27000)) < 1e-9 && LD.ROUND_F.F3000 === 1.13 && LD.ROUND_F.F30000 === 5.955);
+    const words = (ov) => LD.ladderWords(LD.ladderRows(mk(ov)), mk(ov));
+    ok("ladderWords: a draw that is not one call with the registered triangles says nothing else can be read; all three frame times in bounds says INSIDE; one out of bound (KD5, alone) says OUTSIDE", /DID NOT COME OUT AS ONE CALL/.test(words({ F: { 100000: cell(100000, 33.3, { calls: 2 }) } })) && /INSIDE THEIR REGISTERED/.test(words({})) && /OUTSIDE ITS REGISTERED/.test(words({ F: { 200000: cell(200000, 66.71) } })) && !/DID NOT COME OUT/.test(words({})));
 }
 
 // ============================================================================================================================================
 console.log("\n4. ARM E, THE PURE HALF: the table, the merged atlas, the instanced geometry, the oblique matrix");
 const MODELS = TB.buildModels(THREE, voxelizeObject);
 {
-    ok("the table's registered constants: 1280 x 720, V5, 60 objects (12 bumpers, 48 posts)", TB.TABLE.width === 1280 && TB.TABLE.height === 720 && TB.TABLE.view === "V5" && TB.TABLE.objects === 60 && TB.TABLE.bumpers + TB.TABLE.posts === 60);
+    ok("the table's registered constants: 1280 x 720, V5, 60 objects (12 bumpers, 48 posts), the playfield 560 x 300 texels, the frame origin (80, 60)", same(TB.TABLE, { width: 1280, height: 720, view: "V5", length: 560, depth: 300, ox: 80, oy: 60, bumpers: 12, posts: 48, objects: 60 }) && same(TB.TABLE_FRAME, { width: 1280, height: 720, ox: 80, oy: 60 }) && TB.TABLE.bumpers + TB.TABLE.posts === 60);
     const L = TB.layoutOf(60), count = (k) => L.filter((o) => o.kind === k).length;
     ok("the table layout is 60 objects: 12 bumpers and 48 posts, every yaw 0, every one inside the playfield rectangle (0..560 x 0..300)", L.length === 60 && count("bumper") === 12 && count("post") === 48 && L.every((o) => o.yaw === 0 && o.x >= 0 && o.x <= TB.TABLE.length && o.z >= 0 && o.z <= TB.TABLE.depth));
     ok("no two objects of the table stand on the same spot", new Set(L.map((o) => o.x.toFixed(3) + "," + o.z.toFixed(3))).size === 60);
@@ -234,6 +272,9 @@ const MODELS = TB.buildModels(THREE, voxelizeObject);
     ok("the models are voxelised at one voxel per unit: the bumper 16 x 24 x 16 with 24 slices, the post padded to the same 16 x 16 footprint with 10 slices, both voxel sizes 1", MODELS[0].json.dims.join("x") === "16x24x16" && MODELS[0].stack.slices.length === 24 && MODELS[1].json.dims.join("x") === "16x10x16" && MODELS[1].stack.slices.length === 10 && MODELS.every((m) => Math.abs(m.voxelSize - 1) < 1e-9) && same(MODELS[1].pad, [5, 5]));
     let threw = false; try { TB.padTo(MODELS[0].json, 10, 10); } catch { threw = true; }
     ok("padTo only grows, and centres the voxels: the post's voxels moved by 5 in x and z", threw && MODELS[1].json.voxels.every((v) => v[0] >= 5 && v[0] <= 10 && v[2] >= 5 && v[2] <= 10));
+    ok("the voxel counts of the two models as built, FILLED (3580 and 360; numbers I read off the build while writing it, not registered): a hollow build would carry fewer", MODELS[0].json.voxels.length === 3580 && MODELS[1].json.voxels.length === 360);
+    const odd = TB.padTo({ dims: [5, 2, 5], voxels: [[0, 0, 0, 1, 2, 3, 0]] }, 8, 8);
+    ok("padTo puts the extra row on the far side: 5 into 8 moves a voxel by floor(3 / 2) = 1, not 2, and records the move", same(odd.voxels[0].slice(0, 3), [1, 0, 1]) && same(odd.pad, [1, 1]) && same(odd.dims, [8, 2, 8]));
     const M = TB.mergeStacks(MODELS.map((m) => m.stack));
     ok("mergeStacks: 34 tiles (24 + 10), the slices of the bumper then of the post with their model index, tile numbers continuing, foot 16 x 16, first indices 0 and 24", M.tiles === 34 && M.slices.length === 34 && same(M.first, [0, 24]) && same(M.counts, [24, 10]) && M.slices.slice(0, 24).every((s) => s.model === 0 && s.tile < 24) && M.slices.slice(24).every((s) => s.model === 1 && s.tile >= 24 && s.tile < 34) && same(M.foot, [16, 16]));
     const tileOf = (st, t) => { const a = st.atlas, [FX, FZ] = st.foot, tc = t % a.cols, tr = Math.floor(t / a.cols), out = []; for (let z = 0; z < FZ; z++) for (let x = 0; x < FX; x++) { const o = ((tr * FZ + z) * a.width + tc * FX + x) * 4; out.push(a.data[o], a.data[o + 1], a.data[o + 2], a.data[o + 3]); } return out.join(","); };
@@ -243,6 +284,10 @@ const MODELS = TB.buildModels(THREE, voxelizeObject);
     ok("mergeStacks refuses stacks of different footprints", threw2);
     const L60 = TB.layoutOf(60), G60 = TB.tableGeometry(THREE, M, L60, quarterTurn);
     ok("tableGeometry: one instance per (object, slice of its own model): 12 x 24 + 48 x 10 = 768 for the table, attributes aSlice (4) and aTurn (2), every aSlice tile in the object's own model's range", G60.instanceCount === 768 && G60.getAttribute("aSlice").count === 768 && G60.getAttribute("aTurn").count === 768 && (() => { const a = G60.getAttribute("aSlice"); let i = 0; for (const o of L60) { const mi = TB.KINDS.indexOf(o.kind); for (let k = 0; k < M.counts[mi]; k++, i++) { const t = a.array[i * 4]; if (mi === 0 ? t >= 24 : t < 24) return false; } } return true; })());
+    const sa0 = G60.getAttribute("aSlice").array;
+    ok("tableGeometry's first instance is the first object's first slice, at ITS world x and z (aSlice = tile, y, x, z)", sa0[2] === L60[0].x && sa0[3] === L60[0].z && sa0[1] === M.slices[M.first[0]].y && sa0[0] === M.slices[M.first[0]].tile);
+    const sub2 = stackFromVoxels(MODELS[0].json, { sub: 2 }), M2 = TB.mergeStacks([sub2, MODELS[1].stack]);
+    ok("a merge of a two-slices-a-layer stack counts SLICES, not tiles: 48 slices on 24 tiles, then the post's 10", sub2.slices.length === 48 && sub2.tiles === 24 && same(M2.counts, [48, 10]) && M2.tiles === 34 && M2.slices.length === 58 && same(M2.first, [0, 48]));
     const G6k = TB.tableGeometry(THREE, M, TB.layoutOf(6000), quarterTurn);
     ok("the crowd of 6000 is 1200 x 24 + 4800 x 10 = 76800 instances, 153600 triangles, in ONE geometry", G6k.instanceCount === 76800 && 2 * G6k.instanceCount === 153600);
     const frame = TB.TABLE_FRAME, view = VIEWS.V5, range = TB.rangeOf(MODELS.map((m) => m.stack), L60, view, frame), Mx = TB.obliqueMatrix(view, frame, range);
@@ -255,7 +300,11 @@ const MODELS = TB.buildModels(THREE, voxelizeObject);
     ok("a nearer point (more closeness) has the smaller ndc z, so LessEqual depth keeps it", TB.applyMatrix(Mx, [100, 0, 100])[2] < TB.applyMatrix(Mx, [100, 0, 50])[2] && TB.applyMatrix(Mx, [100, 10, 50])[2] < TB.applyMatrix(Mx, [100, 0, 50])[2]);
     const ra = TB.rangeOf(MODELS.map((m) => m.stack), L60, view, frame);
     ok("rangeOf is the union of each model's own depth range over its objects (it contains both), and the table's range is inside 0..400", ra.min < ra.max && ra.min > -10 && ra.max < 400);
+    const rb = depthRange(MODELS[0].stack, view, L60.filter((o) => o.kind === "bumper"), frame), rp = depthRange(MODELS[1].stack, view, L60.filter((o) => o.kind === "post"), frame);
+    ok("rangeOf is exactly the smaller min and the larger max of the two models' own ranges, and the two ranges differ at both ends (so a wrong union shows)", ra.min === Math.min(rb.min, rp.min) && ra.max === Math.max(rb.max, rp.max) && rb.min !== rp.min && rb.max !== rp.max, JSON.stringify({ rb, rp, ra }));
     const a = new Uint8Array(16), b = new Uint8Array(16); a[3] = 255; a[7] = 255; b[7] = 255; b[11] = 255;
+    const faint = new Uint8Array(8); faint[3] = 100; const solid = new Uint8Array(8); solid[3] = 255;
+    ok("maskIoU counts any non-zero alpha as covered (alpha 100 against 255 at one pixel is the same mask)", TB.maskIoU(faint, solid).iou === 1 && TB.maskIoU(faint, new Uint8Array(8)).inter === 0 && TB.maskIoU(faint, new Uint8Array(8)).union === 1);
     ok("maskIoU: masks of 2 and 2 pixels sharing 1 give inter 1, union 3; two empty masks give 1", TB.maskIoU(a, b).inter === 1 && TB.maskIoU(a, b).union === 3 && Math.abs(TB.maskIoU(a, b).iou - 1 / 3) < 1e-12 && TB.maskIoU(new Uint8Array(8), new Uint8Array(8)).iou === 1);
     const tris = MODELS.map((m) => TB.triangleCount(m.group));
     ok("triangle counts of the two groups: 680 for the bumper (base 24 segments, stem 16, a 20 x 14 sphere) and 64 for the post", same(tris, [680, 64]), tris.join(", "));
@@ -267,6 +316,7 @@ const MODELS = TB.buildModels(THREE, voxelizeObject);
     ok("KE1 misses on a page error, a missing ready flag, or two calls", one({ ke1: { ready: true, error: "x", calls: 1, stacks: 60 } }, "KE1", false) && one({ ke1: { ready: false, error: null, calls: 1, stacks: 60 } }, "KE1", false) && one({ ke1: { ready: true, error: null, calls: 2, stacks: 60 } }, "KE1", false));
     ok("KE2 misses at 0.8999, KE3 misses when the stack path is slower by a hair, KE4 at a hair over half, KE5 at a hair over a quarter, KE6 at 16.71 ms", one({ iou: { iou: 0.8999, inter: 1, union: 2 } }, "KE2", false) && one({ t60: { stackMs: 1.001, meshMs: 1 } }, "KE3", false) && one({ t6000: { stackMs: 2.001, meshMs: 4, stackTriangles: 100, meshTriangles: 400 } }, "KE4", false) && one({ t6000: { stackMs: 2, meshMs: 4, stackTriangles: 101, meshTriangles: 400 } }, "KE5", false) && one({ t6000: { stackMs: 16.71, meshMs: 40, stackTriangles: 100, meshTriangles: 400 } }, "KE6", false));
     ok("a piece not read is NOT READ", tr({ ke1: null, iou: null, t60: null, t6000: null }).every((r) => r.held === null));
+    ok("tableWords gives up when the page does not load, and otherwise reads the overlap and the speed", /DOES NOT LOAD/.test(TB.tableWords(tr({ ke1: { ready: false, error: "x", calls: 1, stacks: 60 } }))) && !/DOES NOT LOAD/.test(TB.tableWords(base)) && /OVERLAP/.test(TB.tableWords(base)));
 }
 
 // ============================================================================================================================================
@@ -280,6 +330,10 @@ console.log("\n5. ARM F, THE PURE HALF: the wall model, the reading code on a sm
     ok("the registered views are TOP, V3, V1, V4 (leans 0, 0.5, 1, 2) and the yaws across 0, along 90, diagonal 45", same(WL.WALL_VIEWS.map((n) => [n, VIEWS[n].lift / VIEWS[n].tilt]), [["TOP", 0], ["V3", 0.5], ["V1", 1], ["V4", 2]]) && WL.WALL_YAWS.across === 0 && WL.WALL_YAWS.along === 90 && WL.WALL_YAWS.diagonal === 45);
     const W = WL.measureWall(w);
     ok("measureWall: 12 reads at one slice (four views, three yaws) and 2 at two slices, with the slice counts of the model (4 and 8)", W.reads.length === 14 && W.reads.filter((r) => r.sub === 1).length === 12 && W.reads.filter((r) => r.sub === 2).length === 2 && W.slices1 === 4 && W.slices2 === 8 && WL.pick(W, "V4", 0, 2) !== null && WL.pick(W, "V4", 45, 2) === null);
+    const l2 = WL.lean2Colour(w), a2 = WL.pick(W, "V4", 0), n2 = WL.pick(W, "V4", 90);
+    ok("lean2Colour is the V4, yaw 0, one-slice read: the same covered and missed counts as measureWall's, and not the yaw 90 read's (the 6 x 4 wall is not square)", l2.covered === a2.covered && l2.miss === a2.miss && l2.both === a2.both && l2.miss !== n2.miss && a2.miss > 0);
+    const gr = gridOf(w), st1 = stackFromVoxels(w), st2 = stackFromVoxels(w, { sub: 2 }), fr = frameFor(st1, VIEWS.V4), g2 = gapReport(cpuRaster(st2, VIEWS.V4, [{ x: 0, z: 0, yaw: 0 }], fr), voxelRaster(gr, VIEWS.V4, 0, fr)), r2 = WL.pick(W, "V4", 0, 2);
+    ok("a two-slices-a-layer read is drawn in the frame of the ONE-slice stack (recomputed here by hand; the two stacks' frames differ at V4, so a frame taken from the two-slice stack would read another number)", r2.miss === g2.miss && r2.covered === g2.covered && r2.extra === g2.extra && JSON.stringify(fr) !== JSON.stringify(frameFor(st2, VIEWS.V4)));
     const t = WL.pick(W, "TOP", 0);
     ok("a wall seen from straight above is exact: 0 missed, 0 extra, 0 colours (the G1 of the wall, on a fixture)", t.miss === 0 && t.extra === 0 && t.colour === 0 && t.covered > 0);
     ok("every read has covered > 0, miss + both = covered, and the fractions are miss / covered and colour / both", W.reads.every((r) => r.covered > 0 && r.miss + r.both === r.covered && Math.abs(r.missFraction - r.miss / r.covered) < 1e-12 && Math.abs(r.colourFraction - (r.both ? r.colour / r.both : 0)) < 1e-12));
@@ -297,6 +351,8 @@ console.log("\n5. ARM F, THE PURE HALF: the wall model, the reading code on a sm
     ok("KF6 is a fifth: 100 of 500 holds, 101 misses; a one-slice figure of 0 holds it trivially and the detail says so", one({ s2: 101 }, null, "KF6", false) && /trivially/.test(WL.wallRows(mkW({ ...good, v4a: 0, s2: 0 }), h([0.2, 0.1]))[5].detail));
     ok("KF7 is strictly higher: 0.2 against 0.1 holds, equal misses", one({}, [0.2, 0.1], "KF7", true) && one({}, [0.1, 0.1], "KF7", false) && one({}, [0.05, 0.1], "KF7", false));
     const bad1 = WL.wallRows(fakeW((r) => (r.view === "TOP" && r.yaw === 90 ? { ...r, colour: 1 } : null)), h([0.2, 0.1]));
+    const bad2 = WL.wallRows(fakeW((r) => (r.view === "TOP" && r.yaw === 0 ? { ...r, covered: 99, both: 99 } : null)), h([0.2, 0.1])), bad3 = WL.wallRows(fakeW((r) => (r.view === "TOP" && r.yaw === 0 ? { ...r, extra: 1 } : null)), h([0.2, 0.1])), bad4 = WL.wallRows(fakeW((r) => (r.view === "TOP" && r.yaw === 0 ? { ...r, miss: 1 } : null)), h([0.2, 0.1]));
+    ok("KF1 needs at least 100 covered pixels at each yaw (99 is a miss: a wall barely there proves nothing), and no extra pixel (one extra is a miss), and no missed pixel", bad2[0].held === false && bad3[0].held === false && bad4[0].held === false);
     ok("KF1 misses on one colour difference at lean 0 (yaw 90), and the words give up on it", bad1[0].held === false && /BASIC ROW/.test(WL.wallWords(bad1, mkW(good), h([0.2, 0.1]))));
     ok("wallWords reads the three losses, the formula, the two-slice cut and the shell", /50\.00 PERCENT/.test(WL.wallWords(base, mkW(good), h([0.2, 0.1]))) && /SHELL/.test(WL.wallWords(base, mkW(good), h([0.2, 0.1]))));
     const smallBlock = { dims: [4, 4, 4], voxels: [] }; for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) for (let z = 0; z < 4; z++) smallBlock.voxels.push([x, y, z, 90, 120, 150, 0]);
@@ -311,6 +367,12 @@ console.log("\n6. ARM G, THE PURE HALF: the stand-ins at small sizes, the readin
     const ms = vs("MS", 6), mb = vs("MB", 6);
     ok("a shell stand-in of side 6 voxelises to 6 x 6 x 6 with 152 voxels (6^3 - 4^3) and a block of side 6 to 216", same(ms.dims, [6, 6, 6]) && ms.voxels.length === 152 && same(mb.dims, [6, 6, 6]) && mb.voxels.length === 216);
     ok("the stand-ins' colours are bytes exactly: the block's every voxel is BLOCK_COLOUR, the shell's are only the six face colours", mb.voxels.every((v) => v[3] === 200 && v[4] === 140 && v[5] === 60) && ms.voxels.every((v) => Object.values(FACE_COLOURS).some((c) => c[0] === v[3] && c[1] === v[4] && c[2] === v[5])));
+    const ml8 = vs("ML", 8), topY = Math.max(...ml8.voxels.map((v) => v[1])), botY = Math.min(...ml8.voxels.map((v) => v[1]));
+    ok("the large sphere stand-in's eight bands run to both poles: its top layer is the eighth band's colour and its bottom layer the first's, within 8 per channel (and those two bands differ by more than 8)", ml8.voxels.filter((v) => v[1] === topY).every((v) => VX.within([v[3], v[4], v[5]], BAND_COLOURS[7], 8)) && ml8.voxels.filter((v) => v[1] === botY).every((v) => VX.within([v[3], v[4], v[5]], BAND_COLOURS[0], 8)) && !VX.within(BAND_COLOURS[6], BAND_COLOURS[7], 8));
+    ok("the colour-ball stand-in carries all sixteen palette colours even at radius 5 (696 voxels): sixteen of sixteen within 8 per channel", VX.paletteHeld(vs("MC", 5), 8) === 16);
+    const topOnly = { voxels: [] };
+    for (let x = 0; x < 6; x++) for (let z = 0; z < 6; z++) { const edge = x === 0 || x === 5 || z === 0 || z === 5, ring = !edge && (x === 1 || x === 4 || z === 1 || z === 4); topOnly.voxels.push([x, 5, z, ...(edge ? [0, 0, 255] : ring ? [0, 255, 0] : [255, 0, 0]), 0]); }
+    ok("faceMajority reads the middle of a face, 2 in from every edge: a 6 x 6 face with a 2 x 2 middle of one colour, a ring of another that is bigger, and an edge of a third reads the middle", same(VX.faceMajority(topOnly).top, [255, 0, 0]));
     const fm = VX.faceMajority(vs("MS", 10));
     ok("faceMajority of a shell of side 10 recovers all six face colours exactly (the middle of each face, 2 in from its edges)", Object.keys(FACE_COLOURS).every((f) => VX.within(fm[f], FACE_COLOURS[f], 0)), JSON.stringify(fm.top));
     ok("the resolution is one voxel per unit: a box's side, a sphere's diameter (24, 24, 60, 23 at the registered sizes)", VX.resolutionOf("MS") === 24 && VX.resolutionOf("MB") === 24 && VX.resolutionOf("ML") === 60 && VX.resolutionOf("MC") === 23 && VX.resolutionOf("MS", 6) === 6 && VX.resolutionOf("ML", 3) === 6);
@@ -342,7 +404,8 @@ console.log("\n6. ARM G, THE PURE HALF: the stand-ins at small sizes, the readin
     ok("voxRows on a read that meets every bound: KG1 to KG8 all held, in the register's order, with KG7 the hard row", baseV.length === 9 && baseV.every((r) => r.held === true) && same(baseV.map((r) => r.id), ["KG1", "KG2", "KG3a", "KG3b", "KG4", "KG5", "KG6", "KG7", "KG8"]) && baseV.filter((r) => r.hard).map((r) => r.id).join() === "KG7", JSON.stringify(baseV.filter((r) => r.held !== true).map((r) => [r.id, r.held, r.detail])));
     const oneV = (o, id, v) => { const h = heldOf(VX.voxRows(mkV(o))); return h[id] === v && Object.entries(h).every(([k, x]) => k === id || x === g0[k]); };
     ok("KG1 misses when one voxeliser output has 99 voxels (the shell stand-in cut to 99)", oneV({ over: { MS: { vox: { ...shell10, voxels: shell10.voxels.slice(0, 99) } } } }, "KG1", false) || heldOf(VX.voxRows(mkV({ over: { MS: { vox: { ...shell10, voxels: shell10.voxels.slice(0, 99) } } } }))).KG1 === false);
-    ok("KG2 misses when one model's dims differ from the hand model's bounding box", heldOf(VX.voxRows(mkV({ over: { ML: { handBounds: { dims: [7, 7, 7] } } } }))).KG2 === false);
+    ok("KG2 misses when one model's dims differ from the hand model's bounding box, or when the voxeliser's grid dims differ from the hand bounding box though its voxels span the same", heldOf(VX.voxRows(mkV({ over: { ML: { handBounds: { dims: [7, 7, 7] } } } }))).KG2 === false && heldOf(VX.voxRows(mkV({ over: { MS: { vox: { ...shell10, dims: [11, 10, 10] } } } }))).KG2 === false && g0.KG2 === true);
+    ok("KG1 is 100 voxels exactly: 100 holds (99 misses, above)", heldOf(VX.voxRows(mkV({ over: { MS: { vox: { ...shell10, voxels: shell10.voxels.slice(0, 100) } } } }))).KG1 === true);
     ok("KG3a is 0.9 on the shell and the block: 0.9 holds, 0.8999 misses; KG3b is 0.9 on the sphere and 0.85 on the colour ball: 0.85 holds, 0.8499 misses", oneV({ over: { MS: { overlap: { iou: 0.9 } } } }, "KG3a", true) && oneV({ over: { MB: { overlap: { iou: 0.8999 } } } }, "KG3a", false) && oneV({ over: { MC: { overlap: { iou: 0.85 } } } }, "KG3b", true) && oneV({ over: { MC: { overlap: { iou: 0.8499 } } } }, "KG3b", false) && oneV({ over: { ML: { overlap: { iou: 0.8999 } } } }, "KG3b", false));
     ok("KG4 is a fifth of the hand shell's count either way: with the voxelised shell at 488, a hand count of 610 holds and 611 misses (488 is 4/5 of 610), and 407 holds and 406 misses", [[610, true], [611, false], [407, true], [406, false]].every(([n, v]) => oneV({ handShell: n }, "KG4", v)));
     const recolour = { ...shell10, voxels: shell10.voxels.map((v) => (v[1] === 9 ? [v[0], v[1], v[2], 0, 0, 0, 0] : v)) };
@@ -400,6 +463,7 @@ console.log("\n8. THE REGISTERED READ (pure rows, read once, on this gate's firs
 
     // ---- arm G ---------------------------------------------------------------------------------------------------------------------------
     const V = VX.readVox(THREE, voxelizeObject), rowsG = VX.voxRows(V);
+    ok("readVox measured the hand model and the voxeliser's output, each its own: every measurement's voxel count is its model's, and the four voxelised outputs are not the hand models", MODEL_IDS.every((id) => V[id].handM.voxels === V[id].hand.voxels.length && V[id].voxM.voxels === V[id].vox.voxels.length) && MODEL_IDS.some((id) => V[id].hand.voxels.length !== V[id].vox.voxels.length));
     ok("KG7 (hard): Round C's P1, P2, P3, G1 and G4 hold on all four voxeliser outputs", rowsG.find((r) => r.id === "KG7").held === true, rowsG.find((r) => r.id === "KG7").detail);
     const gc = { KG1: 90, KG2: 55, KG3a: 65, KG3b: 65, KG4: 70, KG5: 70, KG6: 55, KG7: 88, KG8: 60 };
     for (const r of rowsG.filter((x) => x.id !== "KG7")) say(`${r.id} ${verdict(r.held)} (forecast ${gc[r.id]}): ${r.text}   [${r.detail}]`);
