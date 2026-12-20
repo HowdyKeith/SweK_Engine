@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackmrun-07daa2c6-tqctb2",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackMRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T17:16:14Z",
+ "commit": "07daa2c665e7c61684395b433b2ef1ead836ca80",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Round M: tight quads and instance order, the twelve cells on the GTX 1080 (rows MB1-MB7, MC3, MC4, MH4); code pushed at 07daa2c66"
+}
