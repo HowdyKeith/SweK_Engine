@@ -2875,3 +2875,31 @@ and 28. No amendment was made. N4 and N5 are counts sized for HELD20's 60 flight
 
 The window comes from one principle, and it was not tuned. A filter that knows the current's form, and a start that is not
 zero, are other rounds.
+
+## FOLLOW-UP 34 [SERIES B]: A FLOOR THAT RISES INTO THE VESSEL'S DEPTH (backlog `nav-3d-rough-floor`; Keith, 2026-12-20: "do the tsnc-vs-ktx2 measure, and then 6"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 11 drew a floor 47 to 105 m deep and no arm ever grounded, so the first half of `nav-3d-terrain` (a seabed that rises) was never tested, `any+floor` was `any`, and the dive-under result was only as good as that floor. This round draws a floor that comes into the vessel's depth.
+
+**One new thing, in a new module `brain/subRoughFloor.mjs` (`brain/subTerrain3dNav.mjs` is called; it gains one option, `sonarSd`, default 0, that adds a reading error to the floor the arms read and leaves the grounding test on the true floor).**
+1. **The floor** for a seed, a function (x, y): base uniform in [25, 45] m, one sinusoid along track (amplitude [2, 4] m, wavelength [100, 160] m) and one RIDGE across the route. The ridge sits at a fraction uniform in [0.35, 0.65] of the way from the start to the goal along the chord, runs across the chord, is centred up to 20 m off it, has a Gaussian profile along the chord (sigma 22 m) and a flat-topped profile across (half width uniform in [50, 90] m, so a vessel can go OVER, UNDER the arms' blindness, or ROUND it), and its crest is at a depth uniform in [14, 26] m. The start and the goal are not on the ridge.
+2. **The same three arms** as FOLLOW-UP 11 (`any`, `any+floor`, `any+3d`), the same constants (ALTITUDE 10 m, DIVE_PAD 20 m, DIVE_LOOK_M 90 m), the same hard-islands scenario for the seed, the same autopilot. GROUNDED is the hull's lowest point at or under the TRUE floor.
+3. **Two conditions on the same seeds.** EXACT: the arms read the floor exactly, as in FOLLOW-UP 11. NOISY: every floor reading (under the hull and 20 m ahead) has a Gaussian error of 0.3 m (the terrain mission's own sonar noise), a fresh draw each tick and each reading.
+
+**The set.** NEW: **HELD34, seeds 34001 to 34060 (60 scenarios x 3 arms x 2 conditions, 360 flights), flown ONCE**, after the module, the study command and their gates are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD34 is read: if DEV shows the floor degenerate (the start or goal under the floor in most scenarios, or no arm ever grounding or ever reaching) I amend the ranges and write it here.
+
+**Verdicts (EXACT condition; the noisy one is reported against them).**
+* **FLOOR HELPS** = `any+floor` reaches at least 8 more of 60 than `any` AND its groundings are at most half `any`'s.
+* **3D** (`any+3d` against `any+floor`, paired as FOLLOW-UP 11): SHORTER = the median over pairs both reached of path(any+3d) / path(any+floor) at most 0.97; SAFE = reaches no fewer than `any+floor` minus 2 and groundings plus collisions at most `any+floor`'s plus 2; SUPPORTED / PARTLY SUPPORTED / NOT SUPPORTED by the same rule.
+* **NOISE-ROBUST** = under the NOISY condition `any+floor` reaches at least its EXACT count minus 3 and grounds at most 2 more than in EXACT.
+
+**Predictions, written before DEV and HELD34 (scored held or missed, moving nothing).**
+* **R1**: `any` grounds in at least 15 of 60 (EXACT). 65 percent.
+* **R2**: `any+floor` grounds in at most 3 of 60. 65 percent.
+* **R3**: `any+floor` reaches at least 45 of 60. 55 percent.
+* **R4**: FLOOR HELPS. 70 percent.
+* **R5**: SHORTER. 25 percent.
+* **R6**: SAFE. 60 percent.
+* **R7**: `any+3d` is held down by a keel in at least 10 of 60. 45 percent.
+* **R8**: NOISE-ROBUST. 70 percent.
+
+**What a result would not say.** FOLLOW-UP 3's and 5's lists stand (a perfect position fix, an exact map, no current, one hull and one autopilot). The floor is one ridge and sinusoids drawn by me, no cliffs, no overhangs; the sonar error is white and 0.3 m, nothing like a real return's dropouts; the vertical plan is a depth floor and not a 3D path search; ALTITUDE, DIVE_PAD and DIVE_LOOK_M were not swept; the plan itself is still a plan view, so a ridge is never planned round, only flown over by the depth clamp.
