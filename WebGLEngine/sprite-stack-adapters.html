@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack Adapters</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",monospace}
+  #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 10px;background:#141826;border-bottom:1px solid #2a3150;font-size:13px}
+  #bar button,#viewbar button{background:#1d2540;color:#cdf;border:1px solid #3a4570;border-radius:4px;padding:5px 12px;font-size:13px;cursor:pointer}
+  #bar button:disabled{opacity:.45;cursor:default}
+  #stat{flex:1 0 100%;min-height:16px;color:#9ab;white-space:normal}
+  main{padding:8px 10px;max-width:1300px}
+  h2{margin:14px 0 4px;font-size:14px;font-weight:600;color:#9cf}
+  p,li{font-size:13px;color:#9ab;max-width:90ch;line-height:1.45}
+  textarea{width:100%;box-sizing:border-box;height:150px;background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px;font:12px monospace}
+  #viewbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+  #viewbar select{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px}
+  canvas{display:block;width:100%;max-width:1280px;height:auto;aspect-ratio:16/9;background:#1a1f33}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <strong>Sprite Stack Adapters</strong>
+  <button id="ladder">1. Ladder</button>
+  <button id="walk">2. Flicker walk</button>
+  <button id="copy">3. Copy the block</button>
+  <span id="stat">starting...</span>
+</div>
+<main>
+<p>This page times the sprite-stack scale ladder on THIS machine's graphics (docs/sprite-stacking.md section 19) and counts the pixels that change without moving as a stack scene scrolls. Press 1, wait until the line above says it is done, press 2 (a few minutes), then press 3 and paste the block into the chat. Keep this tab in front while it runs: a hidden tab is slowed by the browser, and the block records whether the page was visible. The block holds the graphics card's name, the numbers and nothing else: no file name, no user name, no address.</p>
+<h2>The block</h2>
+<textarea id="block" readonly spellcheck="false" placeholder="press Ladder first"></textarea>
+<h2>Watch the walk</h2>
+<p>The same scrolling scene, one depth-range policy at a time. With the overlay on, every pixel that changed without being explained by the scroll is marked with a red square (dimmed picture behind). Whether you can see any of it without the overlay is the thing to tell me.</p>
+<div id="viewbar">
+  <label>policy <select id="policy"><option value="exact">exact range</option><option value="Q" selected>stable range Q</option><option value="4Q">4 x Q</option><option value="wide">wide (one range)</option></select></label>
+  <label>speed <select id="speed"><option value="2">slow (2 frames a second)</option><option value="6">6 a second</option><option value="15" selected>15 a second</option><option value="30">30 a second</option></select></label>
+  <label><input type="checkbox" id="overlay" checked> mark unexplained pixels</label>
+  <button id="play">Play</button>
+  <span id="where"></span>
+</div>
+<canvas id="view" width="1280" height="720"></canvas>
+</main>
+<script type="module">
+// Round P, arms A and B (docs/sprite-stacking.md section 19): the ladder and the flicker walk on any adapter, a block to paste back, and a viewer for the walk.
+// window.__adaptersReady is set when the page is ready; window.__adapters has the functions the buttons call (the Run gate calls them), window.__adaptersError any failure.
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { glContext, demoStack } from "./render/spriteStackLab.mjs";
+import * as AD from "./render/spriteStackAdapters.mjs";
+import * as AT from "./render/spriteStackAdaptersThree.js";
+import { pairDiff } from "./render/spriteStackBlink.mjs";
+
+const $ = (id) => document.getElementById(id), stat = (t) => { $("stat").textContent = t; }, tick = () => new Promise((r) => setTimeout(r, 0));
+const state = { header: null, rungs: [], frame: null, flicker: null, busy: false };
+let ctx = null, stack = null, plan = null;
+
+function init() {
+    if (ctx) return;
+    ctx = glContext(THREE, document.createElement("canvas"));
+    stack = demoStack(THREE, voxelizeObject);
+    state.header = AT.describe(ctx);
+}
+const body = () => ({ v: AD.VERSION, page: AD.PAGE, ...state.header, slices: stack.slices.length, rungs: state.rungs, frame: state.frame, flicker: state.flicker });
+function refresh() {
+    if (!state.rungs.length) { $("block").value = ""; return; }
+    const text = AD.blockText(body()), back = AD.readBlock(text);
+    $("block").value = text;
+    if (!back.ok) stat("the page made a block its own reader refuses: " + back.errors.slice(0, 3).join("; "));
+}
+
+/** The ladder: the rungs in order under the stop rule (AD.mayStart, AD.clockFor), then the frame at N = 3,000. Returns { rungs, frame, skipped }. opts: { rungs, limitMs, now }. */
+async function runLadder({ rungs = AD.RUNGS, limitMs = AD.RUNG_LIMIT_MS, now } = {}) {
+    init();
+    const out = [], skipped = [];
+    let prev = null;
+    for (const N of rungs) {
+        if (!AD.mayStart(prev)) { skipped.push(N); continue; }
+        const short = AD.clockFor(prev) === AD.SHORT_CLOCK;
+        stat(`ladder: ${N} stacks (${out.length + 1} of ${rungs.length})${short ? ", short clock" : ""} ...`); await tick();
+        const r = AT.rungRun(THREE, ctx, stack, N, { clock: short ? AD.SHORT_CLOCK : AD.FULL_CLOCK, limitMs, ...(now ? { now } : {}) });
+        out.push({ N, stacks: r.stacks, calls: r.calls, triangles: r.triangles, thr: r.thr, median: r.thr.length ? r.median : null, min: r.thr.length ? r.min : null, max: r.thr.length ? r.max : null, short, aborted: r.aborted });
+        prev = r.thr.length ? r.median : null;
+        if (r.aborted) break;
+    }
+    stat("ladder: the frame at 3000 stacks ..."); await tick();
+    const fr = AT.frameAt(THREE, ctx, stack);
+    state.rungs = out; state.frame = { N: fr.N, covered: fr.covered, hash: fr.hash };
+    refresh();
+    stat(`ladder done: ${out.map((r) => `${r.N} stacks ${r.thr.length ? r.median.toFixed(2) : "n/a"} ms`).join(", ")}${skipped.length ? "; not run (the stop rule): " + skipped.join(", ") : ""}. ${state.flicker ? "" : "Now press 2."}`);
+    return { rungs: out, frame: state.frame, skipped };
+}
+
+/** The flicker walk under the four policies: opts { start, count, hashes }. The page's own button draws all 120 frames. */
+async function runWalk(opts = {}) {
+    init();
+    plan = plan || AT.walkPlan(stack);
+    let shown = 0;
+    const r = await AT.walkRun(THREE, ctx, stack, { plan, ...opts, onFrame: (policy, f) => { shown++; if (shown % 12 === 0) stat(`flicker walk: ${policy}, frame ${f + 1}`); } });
+    state.flicker = { policies: r.policies, q: r.q, pan: r.pan, start: r.start, count: r.count };
+    refresh();
+    stat(`flicker walk done: unexplained pixels over the walk ${Object.keys(r.policies).map((p) => `${p} ${r.policies[p].unexplainedTotal}`).join(", ")}. ${state.rungs.length ? "Press 3 and paste the block." : "Press 1 as well."}`);
+    return r;
+}
+
+const busy = (on) => { state.busy = on; for (const id of ["ladder", "walk"]) $(id).disabled = on; };
+$("ladder").addEventListener("click", async () => { if (state.busy) return; busy(true); try { await runLadder(); } catch (e) { stat("ladder failed: " + String((e && e.message) || e)); } finally { busy(false); } });
+$("walk").addEventListener("click", async () => { if (state.busy) return; busy(true); try { await runWalk(); } catch (e) { stat("flicker walk failed: " + String((e && e.message) || e)); } finally { busy(false); } });
+$("copy").addEventListener("click", async () => {
+    const t = $("block").value;
+    if (!t) { stat("nothing to copy yet: press Ladder first"); return; }
+    try { await navigator.clipboard.writeText(t); stat("copied. Paste it into the chat."); }
+    catch (e) { $("block").focus(); $("block").select(); stat("the browser would not copy for the page: the block is selected, press Ctrl+C"); }
+});
+
+// ---- the viewer: one policy at a time, frame by frame, with the unexplained pixels marked on request --------------------------------------------------------------------------------------------
+let playing = false;
+async function play() {
+    if (playing) { playing = false; return; }
+    init(); plan = plan || AT.walkPlan(stack);
+    if (state.busy) { stat("wait for the running step to finish"); return; }
+    playing = true; $("play").textContent = "Stop"; busy(true);
+    const policy = $("policy").value, st = AT.walkStepper(THREE, ctx, stack, plan), cv = $("view"), g = cv.getContext("2d"), off = document.createElement("canvas");
+    off.width = 1280; off.height = 720; const og = off.getContext("2d");
+    let prev = null, f = 0;
+    try {
+        while (playing) {
+            const t0 = performance.now(), frame = st.frameAt(policy, f);
+            og.putImageData(new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height), 0, 0);
+            g.fillStyle = "#1a1f33"; g.fillRect(0, 0, 1280, 720);
+            const mark = $("overlay").checked && prev;
+            g.globalAlpha = mark ? 0.45 : 1; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+            let n = 0;
+            if (mark) {
+                const d = pairDiff(prev, frame, 1280, 720, plan.pan); n = d.unexplained;
+                g.fillStyle = "#ff2a2a"; for (const p of d.index) g.fillRect((p % 1280) - 4, Math.floor(p / 1280) - 4, 9, 9);
+            }
+            $("where").textContent = `${policy} frame ${f + 1} of ${plan.frames}${mark ? `, ${n} unexplained pixel${n === 1 ? "" : "s"}` : ""}`;
+            prev = frame; f++; if (f >= plan.frames) { f = 0; prev = null; }
+            const wait = 1000 / +$("speed").value - (performance.now() - t0);
+            await new Promise((r) => setTimeout(r, Math.max(0, wait)));
+        }
+    } catch (e) { stat("viewer stopped: " + String((e && e.message) || e)); }
+    finally { st.dispose(); playing = false; $("play").textContent = "Play"; busy(false); }
+}
+$("play").addEventListener("click", () => { play(); });
+
+try {
+    init();
+    window.__adapters = { ladder: runLadder, walk: runWalk, state, describe: () => state.header, blockText: () => $("block").value, plan: () => (plan = plan || AT.walkPlan(stack)) };
+    window.__adaptersError = null; window.__adaptersReady = true;
+    stat(`ready: ${state.header.renderer}${state.header.software ? " (a SOFTWARE renderer: the numbers will be slow and are not a graphics card's)" : ""}. Press 1.`);
+} catch (e) {
+    window.__adaptersError = String((e && e.message) || e); stat("error: " + window.__adaptersError);
+}
+</script>
+</body>
+</html>
