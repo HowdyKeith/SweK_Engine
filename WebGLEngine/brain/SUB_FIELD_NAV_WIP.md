@@ -2906,3 +2906,36 @@ zero, are other rounds.
 
 ### DEV NOTE TO FOLLOW-UP 34 [SERIES B] (2026-12-20; made BEFORE HELD34 was read or flown; DEV is not a result and nothing registered above is changed)
 `--set dev` (seeds 1 to 30, 3 arms, 2 conditions, 180 flights, 5 s) ran cleanly. The floor is a hazard: `any` grounded in 23 of 30 (EXACT and NOISY alike, it does not read the floor), `any+floor` in 6, and reached 12 against `any`'s 7. **The floor is NOT degenerate by the registered test** (the start or the goal at or under the floor in 9 of 30 seeds, 30 percent; the bar for an amendment was MOST), so **no amendment is made**, but it is not clean either: in those 9 the vessel starts grounded or its goal lies under the floor, so no arm can reach them, and 13 of 30 have an end within 3 m of the floor. That is a consequence of drawing a base of 25 to 45 m under start depths of 20 to 30 and goal depths of 15 to 40, which I did not check before registering. It is carried into HELD34 as it stands, and the verdicts and R1 to R8 are read on all 60 seeds as registered; the study also prints, labelled POST HOC and not the verdict, the same table on the seeds whose start and goal are both at least 3 m clear of the floor (17 of the 30 DEV seeds). On DEV, `any+3d` was held down by a keel in 4 flights (5 in NOISY) and matched `any+floor`'s outcomes. The sonar error moved nothing that DEV could see (the floor arms' counts are the same in both conditions). The module, the study command and their gate (`brain/subRoughFloor-selfcheck.mjs`) were sabotaged first: 19 mutants, 18 red, 1 equivalent (logged in the gate's header). HELD34 is flown next, once.
+
+## RESULT OF FOLLOW-UP 34 (2026-12-20; `brain/subRoughFloorHeld34.jsonl`, HELD34 = seeds 34001 to 34060 over a rough floor, 3 arms x 2 conditions, 360 flights, committed unread at `4e0bff5c`, read ONCE from `node tools/ship/subRoughFloorStudy.mjs --set held34 --write`): **THE FLOOR ARM HELPS AND SURVIVES A NOISY SONAR; THE VERTICAL PLAN IS PARTLY SUPPORTED, AS BEFORE**
+
+**Checks.** The floor is finite, every crest is as drawn, every path is finite. The start or the goal is at or under the floor in **12 of 60 seeds** (the degeneracy bar was more than half), so those 12 cannot be reached by any arm; 38 seeds have both ends at least 3 m clear.
+
+| condition | arm | reached | grounded | collided | timeout | held down by a keel | median time (s) | path / chord | median min floor gap (m) |
+|---|---|---|---|---|---|---|---|---|---|
+| exact | any | 17/60 | 43 | 0 | 0 | 0 | 134.33 | 1.07 | -0.01 |
+| exact | any+floor | **32/60** | 11 | 2 | 15 | 0 | 131.60 | 1.05 | 2.79 |
+| exact | any+3d | 31/60 | 11 | 3 | 15 | 2 | 131.43 | 1.02 | 2.62 |
+| noisy | any | 17/60 | 43 | 0 | 0 | 0 | 134.33 | 1.07 | -0.01 |
+| noisy | any+floor | 32/60 | 11 | 2 | 15 | 0 | 131.58 | 1.05 | 2.79 |
+| noisy | any+3d | 31/60 | 11 | 3 | 15 | 3 | 131.40 | 1.02 | 2.62 |
+
+**The verdicts (registered).**
+* **FLOOR HELPS: held.** `any+floor` reaches 32 against `any`'s 17 (15 more; 8 were needed) and grounds 11 times against 43 (at most half of 43 was allowed).
+* **3D (`any+3d` against `any+floor`), exact: PARTLY SUPPORTED.** SHORTER missed (the paired median path ratio is 1.000; the bar 0.97). SAFE held (31 against 32, within 2; groundings plus collisions 14 against 13, within 2).
+* **NOISE-ROBUST: held.** With 0.3 m of error on every floor reading `any+floor` reaches the same 32 and grounds the same 11. The two conditions differ in the arms' median time by 0.02 s and in no outcome.
+
+**Predictions scored (moving nothing).** R1 held (65): `any` grounded in 43 of 60. R2 MISSED (65): `any+floor` grounded in 11, the bar 3. R3 MISSED (55): 32 reached, the bar 45. R4 held (70). R5 missed (25, as forecast against). R6 held (60). R7 MISSED (45): `any+3d` was held down by a keel in 2 flights, the bar 10. R8 held (70). Five of eight held; the three misses are all the same fact: far fewer flights end well than I expected.
+
+**What it says.**
+* On a floor that rises into the vessel's depth the blind arm grounds in 43 of 60 flights and the floor arm cuts that to 11, with no collision cost (2 against 0). Reading the floor 20 m ahead and holding 10 m above it is worth 15 arrivals here.
+* A 0.3 m reading error on those readings changed no outcome in any of 120 paired flights. That is the registered white error on a clamp that is held 10 m off; it says nothing about dropouts or a bias.
+* The vertical plan did almost nothing: on this floor (25 to 45 m) a berg is rarely passable under, so `any+3d` was held down by a keel in 2 flights, and its record is the floor arm's within a flight (31 against 32). FOLLOW-UP 11's gain was a deep-floor gain.
+
+**Post hoc, from the 360 recorded flights (labelled; none of it was registered and none of it moves a verdict).**
+* On the 38 seeds with both ends at least 3 m clear of the floor (the subset printed by the study, written into the DEV note before HELD34 was flown): `any` reaches 13 of 38 (34 percent) and grounds in 25; `any+floor` reaches 27 (71 percent), grounds in 3, collides in 0 and times out in 8; `any+3d` reaches 26, grounds in 3, collides in 1 and times out in 8.
+* So the floor arm's remaining failures are mostly TIMEOUTS, not groundings: 15 of 60, 8 of the 38 clear seeds. The study did not look inside them. A held depth target 10 m above a ridge whose crest is 14 to 26 m deep asks for 4 to 16 m of depth, and I do not know whether those flights circled, hung over the ridge or ran short of time; the cause is unmeasured.
+
+**What this would not say.** FOLLOW-UP 3's and 5's lists stand. One ridge and two sinusoids drawn by me; a white 0.3 m error and no dropouts; the plan is a plan view, so the ridge was never planned round, only flown over; 12 of the 60 seeds cannot be reached by any arm because the floor was drawn under their start or goal, which I did not check before registering (the registered bar for an amendment was most, and it was not met); ALTITUDE, DIVE_PAD and DIVE_LOOK_M were not swept.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-3d-rough-floor` is closed. New: **`nav-floor-arm-timeouts`** (why do 15 of the floor arm's 60 flights time out, and is it the ridge) and **`nav-ridge-in-the-plan`** (a plan that routes round a ridge it can see, against the clamp that flies over it).

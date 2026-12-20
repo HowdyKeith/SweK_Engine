@@ -8,7 +8,6 @@ import * as T from "./subTerrain3dNav.mjs";
 import * as H from "./subHardNav.mjs";
 import * as MT from "./missionTask.mjs";
 import * as N from "./subFieldNav.mjs";
-import * as P from "../tools/ship/subTerrainStudy.mjs";
 
 export const CONDITIONS = Object.freeze(["exact", "noisy"]), SONAR_SD = MT.SONAR_NOISE;
 export const HELD34 = Object.freeze(N.range(34001, 34060)), SETS = Object.freeze({ dev: T.SETS.dev, held34: HELD34 });
@@ -41,4 +40,3 @@ export function flyRough(pilot, seed, arm, condition, o = {}) {
 }
 /** Every seed's three arms under both conditions: seed-major, then condition, then arm. */
 export function evaluateRough(pilot, seeds, o = {}) { const out = []; for (const seed of seeds) for (const c of CONDITIONS) for (const arm of T.TERRAIN_ARMS) out.push(flyRough(pilot, seed, arm, c, o)); return out; }
-export const defaultPilot = P.pilot;

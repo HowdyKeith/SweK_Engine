@@ -26,6 +26,7 @@ console.log("1. THE CONSTANTS");
 ok("!! the conditions exact and noisy; the sonar error is the terrain mission's 0.3 m", same(R.CONDITIONS, ["exact", "noisy"]) && R.SONAR_SD === 0.3 && R.SONAR_SD === MT.SONAR_NOISE);
 ok("!! HELD34 is seeds 34001 to 34060; DEV is subHardNav's 1 to 30", R.HELD34.length === 60 && R.HELD34[0] === 34001 && R.HELD34[59] === 34060 && R.SETS.held34 === R.HELD34 && R.SETS.dev === T.SETS.dev);
 ok("!! the registered ranges: base 25..45, sinusoid 2..4 m over 100..160 m, ridge at 0.35..0.65 of the chord, 20 m off, sigma 22, half width 50..90, crest 14..26", same(R.ROUGH, { baseLo: 25, baseHi: 45, aLo: 2, aHi: 4, lLo: 100, lHi: 160, fracLo: 0.35, fracHi: 0.65, offMax: 20, sigma: 22, halfLo: 50, halfHi: 90, crestLo: 14, crestHi: 26 }));
+ok("the study writes its flights to brain/subRoughFloorHeld34.jsonl", S.OUT === "brain/subRoughFloorHeld34.jsonl");
 ok("!! the study's rule: floor gain 8, groundings at most half, noise reach 3, noise groundings 2; R1 15, R2 3, R3 45, R7 10; the clear margin 3 m", same(S.RULE, { floorGain: 8, floorGroundFrac: 0.5, noiseReach: 3, noiseGround: 2, r1: 15, r2: 3, r3: 45, r7: 10 }) && S.CLEAR_M === 3);
 
 console.log("\n2. THE FLOOR");

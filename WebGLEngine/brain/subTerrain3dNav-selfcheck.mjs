@@ -58,6 +58,12 @@ console.log("\n2. THE TERRAIN");
     ok("!! passable under: keel 40 on the ridge (floor 65 - 10 = 55 against need 45.6) is passable; keel 49.4 (need exactly 55.0) is; keel 49.5 (55.1) is not", T.passableUnder(ridge, berg(0, 0, 25, 40)) && T.passableUnder(ridge, berg(0, 0, 25, 49.4)) && !T.passableUnder(ridge, berg(0, 0, 25, 49.5)));
     ok("!! only a berg with a finite keel is passable: an island (keel Infinity), a ship and a wall are not, however deep the floor", !T.passableUnder(flat(500), { type: "island", x: 0, y: 0, r: 10, keel: Infinity }) && !T.passableUnder(flat(500), { type: "ship", x: 0, y: 0, r: 10, keel: 20 }) && !T.passableUnder(flat(500), { type: "wall", x: 0, y: 0, r: 10, keel: 20 }) && !T.passableUnder(flat(500), berg(0, 0, 10, Infinity)) && T.passableUnder(flat(500), berg(0, 0, 10, 20)));
 }
+{
+    // FOLLOW-UP 34: noisyFloor, the reading error (its own rows are in brain/subRoughFloor-selfcheck.mjs; the identity row here)
+    const t0 = (x, y) => 40 + 0 * x * y;
+    ok("noisyFloor with sd 0 reads the floor exactly", T.noisyFloor(t0, 1, 2, 0)(3, 4) === 40);
+}
+
 console.log("\n3. THE DIVE");
 {
     const n = (x, y, h, o) => safe(() => T.nearOrAhead(x, y, h, o), null), o = (x, y, r = 10) => berg(x, y, r, 20);
