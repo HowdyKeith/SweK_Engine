@@ -5240,6 +5240,22 @@ A, 7 OF 7 (a different shader compiler, D3D12's, could fuse differently between 
 ### 8. What this does NOT say
 The network call alone, not a whole solver step (DAT, pairs and the rest stay where they are); one card from 2016; the lab's GPU path keeps H98's kernel until a later change moves it. Bit-identity on one device is not identity across devices.
 
+
+## Round H119, RESULT (2026-12-20): THE WHOLE-CARD KERNEL GIVES THE SAME NUMBERS BUT IS NOT FASTER -- IT IS 1.7x FASTER AT 21x21 AND ABOUT 0.6-0.7x (SLOWER) AT 41, 81 AND 161
+Run by hand on Greener's rig (`node tools/ship/headToHead119Cmd.mjs read`, not through the peer queue): NVIDIA GeForce GTX 1080 (pascal, D3D12, driver 32.0.15.8180). Raw results: `brain/rig-results/head-to-head119.json`.
+`VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7; WIDE PER CALL: 21X21 22.2 MS / 41X41 100.4 MS / 81X81 431.7 MS / 161X161 1936.6 MS AGAINST ONE 37.9 / 66.4 / 249.2 / 1280.1 MS (1.7x / 0.7x / 0.6x / 0.7x); WIDE AGAINST JAVASCRIPT: 5.1x / 4.1x / 3.8x / 3.4x`
+- **Checks:** all five PASS on the first attempt (hardware adapter; both kernels ran and every value finite; every timing finite and positive over 20 calls; the weights are H97's file, 113,574 parameters; control: ONE's 21/41/81 timings within a factor of 2 of H103's).
+- **Identity:** the update and log scale are bit-identical (`Object.is`) on all seven cases: H97's three fixtures (16, 30 and 9 vertices) and the four sheets (441, 1,681, 6,561 and 25,921 vertices).
+- **Speed, per call, 20 calls after 3 warm-up:** WIDE 22.2 / 100.4 / 431.7 / 1,936.6 ms; ONE 37.9 / 66.4 / 249.2 / 1,280.1 ms; JavaScript 113.8 / 407.4 / 1,640.3 / 6,548.3 ms at sides 21 / 41 / 81 / 161. WIDE over ONE: 1.71x, 0.66x, 0.58x, 0.66x. ONE over JavaScript: 3.0x, 6.1x, 6.6x, 5.1x. WIDE over JavaScript: 5.1x, 4.1x, 3.8x, 3.4x.
+- **The ratio WIDE over JavaScript falls as the sheet grows (5.1x to 3.4x)**, the opposite of what a kernel that uses more of the card should show.
+**Expectations (each scored against what is printed):**
+- A, 7 OF 7 (75): **hit** (modal).
+- WIDE faster than ONE at every side (90): **missed** (modal call missed): faster at 21x21 only.
+- Speed-up at 81x81 at least 10x (55): **missed** (0.58x).
+- The speed-up grows with side from 21 to 161 (70): **missed** (it falls from 1.71x to 0.66x).
+- Every check green on the first attempt (70): **hit**.
+**Post hoc (not registered).** The 21x21 WIDE time (22.2 ms) is close to H103's ONE time on the same card (21.3 ms), while this run's ONE read 37.9 ms at that side, so the 1.7x at 21 comes from ONE reading slower here than in H103 as much as from WIDE being fast; the control check allows a factor of 2 and this was 1.8x. At the three larger sides both kernels' times grow roughly with the vertex count (WIDE 4.5x, 4.3x, 4.5x for 3.8x, 3.9x, 4.0x more vertices), so splitting the pass into 17 dispatches did not remove a cost that scales with the sheet. WHY WIDE IS SLOWER WAS NOT MEASURED. Candidate causes (the 17 dispatches and the barriers between them, the two reductions kept in one workgroup and one invocation per channel, the D3D12 compiler) are guesses, and nothing here separates them.
+**What this does NOT say.** One card (a 2016 GTX 1080, Pascal) and one driver; the network call alone, not a whole solver step; 20 timed calls after 3 warm-up, each awaited to its read-back, so the read-back and submission cost are inside every figure; bit-identity on one device is not identity across devices. It does not say a whole-card kernel cannot be faster on this card, only that this one is not. It leaves H98's kernel (ONE) as the faster choice for sheets of 41x41 and larger, and the lab's GPU path should keep it.
 ## Round H120, REGISTERED (2026-12-10, before anything is built or run; item 1 of the suggestions after H118): DOES ROUNDING EVERY OPERATION TO FLOAT32 ACCOUNT FOR THE REST OF H113'S GPU DRIFT?
 ### 1. Why
 H118 rounded only the network's OUTPUTS to float32: at 5 iterations that drifted 1.03 cm from the float64 CPU fold, 0.24 of the GPU's 4.34 cm (H113), inside H118's band of 5 but leaving a factor of about 4. At 20 iterations it was 0.96 of the GPU's. The GPU rounds inside the network too (every multiply-add, the reductions, the activations), and its per-call difference from the port is about 3e-6 of the largest update (H103), against about 6e-8 for outputs-only rounding. H118 suggested that, untested.
