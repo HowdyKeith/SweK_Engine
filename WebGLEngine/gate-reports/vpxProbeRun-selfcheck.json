@@ -1,0 +1,99 @@
+{
+ "gate": "tools/ship/vpxProbeRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "A: the probe against a STAND-IN, one run per way it can go (the registered rows P1..P8 as H held, M missed, N not read; a stand-in is NOT VPX and these say nothing about VPX)",
+   "columns": [
+    "stand-in mode",
+    "P1..P8",
+    "the registered sentence"
+   ],
+   "rows": [
+    [
+     "default",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "vexit1",
+     "MHHHHHHN",
+     "VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG"
+    ],
+    [
+     "hangv",
+     "MHHHHHHN",
+     "VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG"
+    ],
+    [
+     "packexit",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "exitearly",
+     "HMNNNNNN",
+     "VPX WAS FOUND BUT DID NOT STAY RUNNING UNDER THE PEER RUNNER"
+    ],
+    [
+     "noscript",
+     "HHMNNNNN",
+     "VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT"
+    ],
+    [
+     "nolog",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "nofso",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "nolog,nofso",
+     "HHMNNNNN",
+     "VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT"
+    ],
+    [
+     "noball",
+     "HHHMNNNN",
+     "OUR SCRIPT RUNS IN VPX BUT NO BALL WAS READ WITHOUT INPUT (THIS DOES NOT SAY A BALL CANNOT BE READ)"
+    ],
+    [
+     "noack",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "nolisten",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "slowack",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "nomove",
+     "HHHHHMNN",
+     "THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL"
+    ],
+    [
+     "longpull",
+     "HHHHHMNN",
+     "THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL"
+    ]
+   ],
+   "note": "the bounds were shortened for every run here (every record says shortened: true); the words of a run that held end with a median round trip that varies from run to run and is cut off here"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "B: the registered rows P1 to P8 against the real VPX",
+   "why": "no VPinballX program under ~/.swek/vpx on this box, so they were NOT READ here; nothing in this report says anything about VPX"
+  }
+ ]
+}

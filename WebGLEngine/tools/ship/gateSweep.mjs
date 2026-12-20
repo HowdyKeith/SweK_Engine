@@ -17440,6 +17440,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 4 gates Rounds H and J added (the fly eye's cold-bridge pure gate and Run gate; sprite stacking's depth-range and four-model pure gate and Run gate), each run ALONE and serially on 2026-12-19 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all four exit 0, none over its cap: 5151, 4264, 5752 and 7317 ms in the order flyBridgeCold, flyBridgeColdRun, spriteStackJ, spriteStackJRun; the two Run gates' times are their SwiftShader halves only, the hardware halves run on the rig). Each had been sabotage-swept in its own header when it was built (flyBridgeCold 67 sabotages, flyBridgeColdRun 15; spriteStackJ 73 sabotages, three findings mended; spriteStackJRun Q01 to Q29 and a rehearsed hardware path H01 to H10, five findings mended, Q15 stays 0 red on a box with no GPU and is said so in its header). NOT claimed: that either Run gate has been read on the rig, or that these four are the only gates the two rounds touched.",
     }),
+    since664: Object.freeze({
+        at: "Round I, 2026-12-20", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/vpxProbe-selfcheck.mjs",
+            "tools/ship/vpxProbeRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round I added (the VPX probe's pure gate and its Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 72 and 20539 ms in the order vpxProbe, vpxProbeRun; the Run gate's time is its stand-in half only, section B reads the real VPX on the rig and prints that it was not run where there is none). Each had been sabotage-swept in its own header when it was built (vpxProbe 60 sabotages, two found 0 red and mended in the gate; vpxProbeRun 29 sabotages, one found 0 red and mended). NOT claimed: that the Run gate has been read on the rig, that the stand-in says anything about VPX, or that these two are the only gates the round touched.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

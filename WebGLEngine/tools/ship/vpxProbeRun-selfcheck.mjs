@@ -34,8 +34,10 @@ import { fileURLToPath } from "node:url";
 import { exitCleanly } from "./headlessGpu.mjs";
 import * as X from "./vpxProbe.mjs";
 import * as P from "../../brain/vpxProbe.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const T_START = performance.now();
+const REPORT = gateReport("tools/ship/vpxProbeRun-selfcheck.mjs");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STANDIN = path.join(HERE, "vpxStandin.mjs");
 process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate ended in an uncaught exception   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); process.exit(1); });
@@ -74,6 +76,8 @@ try {
     const R = Object.fromEntries(MODES.map((m, i) => [m || "default", recs[i]]));
     for (const [m, r] of Object.entries(R)) console.log(`  ----  ${m.padEnd(12)} ${code(r)}  ${r.words.slice(0, 80)}${r.stopFailed ? "  (!! STOP FAILED)" : ""}`);
     const d = R.default;
+    REPORT.table("A: the probe against a STAND-IN, one run per way it can go (the registered rows P1..P8 as H held, M missed, N not read; a stand-in is NOT VPX and these say nothing about VPX)", ["stand-in mode", "P1..P8", "the registered sentence"],
+        Object.entries(R).map(([m, r]) => [m, code(r), r.words.split(";")[0]]), "the bounds were shortened for every run here (every record says shortened: true); the words of a run that held end with a median round trip that varies from run to run and is cut off here");
 
     ok("!! the shortened runs say so: every record carries shortened: true, rig: false and P8 NOT READ (a try-out with a stand-in is never a registered reading)", recs.every((r) => r.shortened === true && r.rig === false && r.rows.find((x) => x.id === "P8").state === "NOT READ" && r.schema === 1));
     // the flag itself, with no process at all: nothing under a folder that is not there, so runProbe returns at once with the flag it computed from the kit
@@ -165,6 +169,7 @@ try {
     if (!found) {
         console.log(`  ----  B NOT RUN: no VPinballX program under ${scrub(vdir)}. This is the expected state in a sandbox and in any box where nobody unzipped VPX there. NOTHING IN THIS RUN SAYS ANYTHING ABOUT VPX; the registered rows P1 to P8 were NOT READ.`);
         console.log("  ----  P8 (the Run gate takes 240 s or less on the rig): NOT READ (not the rig, or no VPX)");
+        REPORT.skip("B: the registered rows P1 to P8 against the real VPX", "no VPinballX program under ~/.swek/vpx on this box, so they were NOT READ here; nothing in this report says anything about VPX");
     } else {
         console.log(`  ----  VPX found: ${scrub(found.rel)} under ${scrub(vdir)}. The registered run, unshortened. A VPX window may open on this machine for up to a few minutes; the probe sends UDP datagrams, not keystrokes, so typing elsewhere is not read by it.`);
         const rec = await X.runProbe({ vpxDir: vdir, port: P.DEFAULT_PORT, work: null, kit: {} });
@@ -173,6 +178,7 @@ try {
         const reading = { ...rec, rows: rowsAtGate, words: P.words(rowsAtGate, rec), seconds: gateSeconds };
         console.log("  ----  THE REGISTERED ROWS, READ ONCE ON THIS RUN (READINGS, NOT ASSERTIONS: a MISSED row is a finding, not a red gate; P8 is the gate's own clock)");
         for (const l of P.formatReport(reading, rowsAtGate)) console.log(scrub(l));
+        REPORT.table("B: the registered rows P1..P8, READ ONCE on this run against the real VPX (readings, not assertions; P8 is this gate's own clock)", ["row", "forecast %", "state", "detail"], rowsAtGate.map((r) => [r.id, r.forecast, r.state, scrub(r.detail)]), `words: ${scrub(reading.words)}`);
         for (const nt of rec.notes) console.log(scrub(`  ----  NOTE: ${nt}`));
         console.log(scrub(`  ----  version: ${JSON.stringify(rec.version)}`));
         console.log(scrub(`  ----  script: ${JSON.stringify(rec.hook)}; attempts ${JSON.stringify(rec.attempts)}`));
@@ -196,5 +202,6 @@ try {
 
 function eqJ(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+REPORT.write();
 console.log(fails ? `\n${fails} FAILED of ${n}` : `\n${n}/${n} checks pass`);
 finished = true; exitCleanly(fails ? 1 : 0);

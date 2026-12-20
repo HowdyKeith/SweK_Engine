@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19",
+ "built": "2026-12-20",
  "reports": [
   "backendRouting-selfcheck.json",
   "brainStages-selfcheck.json",
@@ -152,6 +152,7 @@
   "temporalTslCoverage-selfcheck.json",
   "timingProvenance-selfcheck.json",
   "vorticity-selfcheck.json",
+  "vpxProbeRun-selfcheck.json",
   "xatlasRef-selfcheck.json"
  ]
 }

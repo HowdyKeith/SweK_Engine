@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4846ef91fe990f88406abb1650651fbc7356a83e",
+ "head": "7d232f2c30b526033e6f63d8b86a798759ca76aa",
  "bodies": {
   "abyssal-garden": [
    {
@@ -641,8 +641,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 58979,
-    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
+    "bytes": 59843,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    }
   ],
   "male-cns": [
@@ -1054,8 +1054,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 58979,
-    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
+    "bytes": 59843,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1553,8 +1553,8 @@
    },
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
-    "bytes": 21782,
-    "sha": "40bf4d104f18ea9aed7d1a161a0c7476f13b2559"
+    "bytes": 23041,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    },
    {
     "path": "tools/ship/dogfightModels-selfcheck.mjs",
@@ -1583,8 +1583,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 58979,
-    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
+    "bytes": 59843,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2092,8 +2092,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 58979,
-    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
+    "bytes": 59843,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2151,8 +2151,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 58979,
-    "sha": "b738ea93e71ebd1d339a5b6267f2b1ea3091c33c"
+    "bytes": 59843,
+    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

@@ -118,6 +118,15 @@ const { fail, report } = partition(all);
     // which is why it reports and does not rule; the raise names the one file, and nothing else moved (frozen from a run whose only NEW was
     // this one). Driven by the real-siblings row of flyBridgeCold-selfcheck (two spinning processes killed, found gone by pid the moment
     // stop() returns) and swept K01-K10 there. A reviewer may overrule this raise; it was not on Keith's direction.
+    // 2026-12-20 -- RAISED 101 -> 102 SITES, AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. tools/ship/vpxProbe.mjs (Round I's command,
+    // the VPX probe, registered at 441d1ca28) kills the VPX process it starts when the run ends, however it ended. stopProc() sends the kill
+    // (taskkill with /T /F on Windows, SIGKILL elsewhere) and then waits up to KILL_WAIT_MS (5 s) for the child's own exit event, and returns 1
+    // if it never came; the probe records that as stopFailed with a note ("VPX was still running 5 s after the kill") rather than throwing,
+    // because its rows are readings and a stuck window must not hide them. The rule cannot see the wait from source, which is why it reports and
+    // does not rule; the raise names the one file, and nothing else moved (frozen from a run whose only NEW was this one). Driven by
+    // tools/ship/vpxProbeRun-selfcheck.mjs against a stand-in process in fifteen modes (every record's stopFailed read, and section B asserts it
+    // is false for the real VPX) and swept there: R07 (the wait removed) and R08 (the kill never sent, five stand-ins left running, stopped by pid
+    // by the sweep) both went red by name. A reviewer may overrule this raise; it was not on Keith's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

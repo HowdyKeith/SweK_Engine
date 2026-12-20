@@ -853,7 +853,6 @@ export const RECORDED = Object.freeze({
         "tools/ship/subShipRouteStudy.mjs",
         // 2026-12-19 (round B, register section 52) -- ARRIVED: the two hand-run COMMANDS this round added, whose only callers are their gates and the rig (the Run gates spawn them by a composed path the census cannot resolve, and a gate is never
         // a non-gate importer): the same shape as flyBridgeStep.mjs and flyChainFast.mjs above, recorded by name here and NOT wired. Recorded by me, not on Keith's direction; teaching the census to resolve a composed spawn path is still the larger round.
-        "tools/ship/flyBridgeSpread.mjs",
         "tools/ship/flyChainDelta.mjs",
         // 2026-12-19 (backlog entries, commit 687f003f9, and Round H) -- ARRIVED in the prose-rescued population, found by afterVerdict --changed the first time it ran over them: the thirteen entries I added to tools/ship/nextRounds.mjs (Keith's direction) name
         // render/spriteStackPersp.mjs and render/spriteStackScale.mjs (Round F's modules, already in orphanUtils above: a mention, not a wire) and tools/ship/flyBridgeCold.mjs (Round H's hand-run command, whose only callers are its Run gate and prose).
@@ -861,6 +860,11 @@ export const RECORDED = Object.freeze({
         "render/spriteStackPersp.mjs",
         "render/spriteStackScale.mjs",
         "tools/ship/flyBridgeCold.mjs",
+        // 2026-12-20 (Round I) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 427, one ARRIVED and one PAID DOWN. ARRIVED: tools/ship/vpxProbe.mjs, Round I's hand-run COMMAND (the VPX probe), whose only
+        // callers are its two gates (the Run gate drives it by an imported function, and a gate is never a non-gate importer) and prose; recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/ship/flyBridgeSpread.mjs
+        // (round B's command), deleted from the set above so a re-arrival is a red. WHY the gate now reads it as imported is NOT established here: tools/ship/flyBridgeCold.mjs imports seriesBuffer from it and the same line has stood since round H,
+        // so the census read it as held off by a mention at the last afterVerdict and does not now; the set follows the reading, as at v4950.
+        "tools/ship/vpxProbe.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
