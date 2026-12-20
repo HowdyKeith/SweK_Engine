@@ -3353,3 +3353,33 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 
 * **So the cause of the stalls is not found.** What is shown: the gap is a stall tail (about 10 to 15 percent of couriers) rather than a speed loss, the tail is shorter with a short look-ahead (11 against 21), and it needs a subs-in-the-plan explanation because the reference, which ignores subs, has none.
 
 **What this does not say.** Twelve seas of one seed range, read for a diagnosis, no replicate; the counterfactual "half of the gap" is arithmetic on means, not a flown test; a stall's cause (an oscillating plan, a goal cell blocked by a moving capsule, a ladder-field cycle) was not identified; and the near-goal stalls could reflect the 10 m arrival radius against a planner whose inflation (hull half plus margin) keeps the courier near but outside it.
+
+## FOLLOW-UP 42 [SERIES B]: DOES A STALL WATCHDOG CLOSE THE KEEL ARM'S ARRIVALS GAP (backlog `nav-keel-stall-watchdog`; Keith, 2026-12-21: "do nav-keel-stall-watchdog and nav-keel-stall-cause"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** The diagnosis above found the keel arm's arrivals gap to be a tail: 21 of 144 `fleet-keel` couriers (11 of 144 for `fleet-keel-h5`) spent over 150 s on one leg, against none for the reference, while the legs that did finish were only about 12 percent longer. If that is the whole story, a courier that gives up a stuck leg and draws a new goal should recover most of the gap without the cause being known. If it does not, the stall is not the gap.
+
+**The rule (one rule, fixed here).** A courier's leg starts when its goal is drawn. The watchdog fires when, on that leg, **the elapsed time passes 120 s, or the path flown passes 2.5 times the straight distance from the leg's start to its goal and is also over 300 m**. It then draws a new goal exactly as an arrival does (same generator, same rules), without counting an arrival, and starts a new leg. Nothing else about the navigator changes. Fired watchdogs are counted (`watchdogGoals`).
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged):**
+* **`fleet-keel-wd`**: `fleet-keel` (30 s look-ahead, keel discs, hold 1.0 m/s) with the watchdog.
+* **`fleet-keel-h5wd`**: `fleet-keel-h5` (5 s look-ahead) with the watchdog. (**designated**: the keel arm nearest both bars in FOLLOW-UP 40 and 41)
+
+**Measures added to each run and to the study.** `stalls`: couriers whose last arrival (or the start) is more than 150 s before the end of the run, which a watchdog's new goal does NOT reset (so it is not zero by construction); `watchdogGoals`.
+
+**Five arms flown on the same seas:** `any+predict` (the reference), `fleet-keel`, `fleet-keel-wd`, `fleet-keel-h5`, `fleet-keel-h5wd`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 41.
+
+**The set.** NEW: **HELD42, seeds 42001 to 42030 (30 seas x 2 sizes x 5 arms = 300 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD42 is read: if DEV shows the watchdog never fires (`watchdogGoals` zero in every `-wd` DEV run) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5wd` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the keel arms of the four that hold both bars together.
+
+**Predictions, written before DEV and HELD42 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5wd`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5wd`. 45 percent.
+* **V3**: `fleet-keel-h5wd`'s stalls are fewer than half `fleet-keel-h5`'s. 60 percent.
+* **V4**: `fleet-keel-wd`'s arrivals are at least `fleet-keel`'s. 70 percent.
+* **V5**: `fleet-keel-h5wd`'s arrivals are at least `fleet-keel-h5`'s. 70 percent.
+* **V6**: `fleet-keel-h5wd`'s sub contacts are at most 1.25 times `fleet-keel-h5`'s. 60 percent.
+* **V7**: BOTH is not empty. 35 percent.
+* **V8**: `fleet-keel` has more stalls than `fleet-keel-h5` (the diagnosis' 21 against 11, replicated). 65 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. One rule with one pair of bars (120 s, 2.5 times and 300 m); a watchdog that works shows the gap is a tail, not why the tail forms (`nav-keel-stall-cause`, diagnosed separately and post hoc); a new goal changes which legs are flown, so arrivals are compared pooled, not leg for leg.
