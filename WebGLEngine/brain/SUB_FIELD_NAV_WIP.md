@@ -3218,3 +3218,32 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and
 **Post hoc, labelled so (none of it a registered test).** Against the same keel arm at 30 s, 10 s gains 57 arrivals (11.5 percent) and loses 25 sea hits (227 to 202) for 7 more sub contacts (24 to 31); contacts stay below a third of the reference's. `fleet-keel-h15f0` has the fewest sea hits (185), 2.5 percent fewer arrivals than 10 s and the same contacts as the 30 s arm. The FOLLOW-UP 38 observation that 15 s beat the ladder on arrivals did not repeat as a gap to 10 s: shorter is simply better across what was flown, so the optimum is at or below 10 s and was not found. The remaining 14 percent of the reference's arrivals (643 against 553) is again not the no-route share.
 
 **What this does not say.** Look-aheads shorter than 10 s were not flown alone (0 s appears only as a fallback); one seed set; contacts are not monotone in the look-ahead, so a "shorter is safer or riskier" claim about subs would be unsupported; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is untouched.
+
+## FOLLOW-UP 40 [SERIES B]: HOW SHORT CAN THE KEEL ARM'S LOOK-AHEAD GO (backlog `nav-look-ahead-shorter`; Keith, 2026-12-21: "do nav-look-ahead-shorter and basis-etc1s-bc1-transcode-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 39 (HELD39): the keel arm's arrivals rose as its look-ahead shortened, 496, 512, 528 and 553 of the reference's 643 for 30, 20, 15 and 10 s, and its no-route share fell, 11.6, 8.8, 8.1 and 6.4 percent; sub contacts were 24, 15, 29 and 31 (not monotone). 10 s was the shortest flown alone, and 0.9 of the reference's arrivals (579) was not reached.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h0`**: look-ahead 0 s (every other sub a disc where it is now, with a keel). `horizons` [0].
+* **`fleet-keel-h3`**: 3 s. `horizons` [3].
+* **`fleet-keel-h5`**: 5 s (**designated**). `horizons` [5].
+* **`fleet-keel-h10f0`**: 10 s, then 0 s if that finds no route. `horizons` [10, 0].
+`fleet-keel-h10` (FOLLOW-UP 39) is flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h10`, `fleet-keel-h0`, `fleet-keel-h3`, `fleet-keel-h5` (designated), `fleet-keel-h10f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 39.
+
+**The set.** NEW: **HELD40, seeds 40001 to 40030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD40 is read: if DEV shows `fleet-keel-h10f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **PEAK** = the look-ahead among 0, 3, 5 and 10 s (single look-aheads) with the most arrivals (ties to the longer).
+
+**Predictions, written before DEV and HELD40 (scored held or missed, moving nothing).**
+* **W1**: GAIN holds for `fleet-keel-h5`. 60 percent.
+* **W2**: KEEPS MOVING holds for `fleet-keel-h5`. 35 percent.
+* **W3**: PEAK is shorter than 10 s. 55 percent.
+* **W4**: arrivals fall as the look-ahead lengthens: h0 >= h3 >= h5 >= h10. 25 percent.
+* **W5**: sub contacts fall as the look-ahead lengthens: h0 >= h3 >= h5 >= h10. 45 percent.
+* **W6**: `fleet-keel-h0`'s sub contacts are at least twice `fleet-keel-h10`'s. 40 percent.
+* **W7**: `fleet-keel-h10f0`'s arrivals are at least `fleet-keel-h10`'s. 50 percent.
+* **W8**: the no-route share rises as the look-ahead lengthens: h0 <= h3 <= h5 <= h10. 80 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Four look-aheads and one ladder, one seed set; a 0 s look-ahead is `fleet`'s optimism with a keel (other subs as discs where they are); contacts were not monotone in FOLLOW-UP 39 and need not be here; `nav-keel-arrivals-gap` is not touched.
