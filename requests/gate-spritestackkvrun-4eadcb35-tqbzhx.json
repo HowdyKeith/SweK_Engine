@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackkvrun-4eadcb35-tqbzhx",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackKVRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T06:32:21Z",
+ "commit": "4eadcb357136d4db08f6f9ae11e02f296a42fc90",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "Round K: visibility of the depth-range change (arm A) and factor of ten (arm B) on the GPU; scored read on the rig, the sandbox read was SwiftShader"
+}
