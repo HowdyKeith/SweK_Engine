@@ -57,18 +57,18 @@ export const rangeChangedPairs = (ranges) => ranges.slice(1).map((r, i) => !same
 
 /**
  * Frame b (the later one) against frame a shifted: b[y][x] against a[y + pan][x] for y < height - pan. Frames { width, height, data } or a typed array with width/height given; row 0 at the top.
- * Returns { compared, excluded, covered, unexplained, severe, isolated, maxStep, index } where index lists the unexplained pixels of b (y * width + x). pan 0 compares the frames as they are.
+ * Returns { compared, excluded, covered, unexplained, severe, isolated, maxStep, index, steps } where covered counts the pixels of b whose alpha is not 0 over the WHOLE frame, and index lists the unexplained pixels of b (y * width + x). pan 0 compares the frames as they are.
  */
 export function pairDiff(a, b, width, height, pan) {
     const A = a.data || a, B = b.data || b;
     if (A.length !== B.length || A.length !== width * height * 4) throw new Error("frames differ in size or do not match width x height");
     if (!Number.isInteger(pan) || pan < 0 || pan >= height) throw new Error("pan must be a whole number of rows in [0, height)");
     const rows = height - pan, mask = new Uint8Array(width * rows), index = [], steps = [];
-    let covered = 0, severe = 0, maxStep = 0;
+    let severe = 0, maxStep = 0, covered = 0;
+    for (let i = 3; i < B.length; i += 4) if (B[i] !== 0) covered++;   // the frame's covered pixels, all rows (the register's `of the frame's covered pixels`)
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < width; x++) {
             const ib = (y * width + x) * 4, ia = ((y + pan) * width + x) * 4;
-            if (B[ib + 3] !== 0) covered++;
             const dr = Math.abs(B[ib] - A[ia]), dg = Math.abs(B[ib + 1] - A[ia + 1]), db = Math.abs(B[ib + 2] - A[ia + 2]), da = Math.abs(B[ib + 3] - A[ia + 3]);
             const step = Math.max(dr, dg, db, da);
             if (step > 0) { mask[y * width + x] = 1; index.push(y * width + x); steps.push(step); if (step >= SEVERE) severe++; if (step > maxStep) maxStep = step; }

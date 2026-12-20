@@ -31,7 +31,7 @@ export const EXPECTED = Object.freeze({
     A: Object.freeze({ total: 2133, kinds: Object.freeze({ tree_oak: 486, rock: 659, fauna_small: 365, boulder: 223, tree_palm: 150, obelisk: 107, tree_pine: 94, tree_stump: 49 }) }),
     B: Object.freeze({ total: 5580, kinds: Object.freeze({ tree_oak: 2407, tree_pine: 1522, tree_stump: 677, fauna_small: 536, boulder: 240, rock: 193, tree_palm: 2, obelisk: 3 }) }),
 });
-export const BOUNDS = Object.freeze({ iouMin: 0.85, depthLow: 1.0, depthHigh: 4.0, aStackMax: 2.0, tightMax: 1.0, frameMs: 16.7, alphaCovered: 1 });
+export const BOUNDS = Object.freeze({ iouMin: 0.85, depthLow: 1.0, depthHigh: 4.0, aStackMax: 2.0, tightMax: 1.0, frameMs: 16.7 });
 /** The six timed cells of the Run gate, in the order the first pass runs them; the second pass runs them backwards. */
 export const CELLS = Object.freeze(["stackA", "tightA", "meshA", "stackB", "tightB", "meshB"]);
 
@@ -165,8 +165,8 @@ export function worldRows(read) {
         pl && pl.A && pl.B ? `A ${pl.A.total} and B ${pl.B.total} objects; twice equal ${pl.twice}; world files identical ${pl.filesSame}` : "not read");
     const modelsOk = models && models.length === WORLD_KINDS.length && models.every((m, i) => m.kind === WORLD_KINDS[i] && m.slices > 0 && m.texels > 0 && m.fits === true);
     const calls = (set) => set && set.length > 0 && set.every((c) => c.calls === 1 && c.triangles === c.expectTriangles);
-    const swOk = sw && sw.A && sw.B ? calls(sw.A.filter((c) => c.id === "stack")) && calls(sw.B.filter((c) => c.id === "stack")) && sw.A.some((c) => c.id === "stack") && sw.B.some((c) => c.id === "stack") : null;
-    const rigOk = rig && rig.A && rig.B ? calls(rig.A.filter((c) => c.id === "stack")) && calls(rig.B.filter((c) => c.id === "stack")) && rig.A.some((c) => c.id === "stack") && rig.B.some((c) => c.id === "stack") : null;
+    const swOk = sw && sw.A && sw.B ? calls(sw.A.filter((c) => c.id === "stack")) && calls(sw.B.filter((c) => c.id === "stack")) : null;
+    const rigOk = rig && rig.A && rig.B ? calls(rig.A.filter((c) => c.id === "stack")) && calls(rig.B.filter((c) => c.id === "stack")) : null;
     row("PC2", models && sw && rig ? modelsOk && swOk === true && rigOk === true : NR, true,
         "the eight kinds each have a mesh group and voxelise to a non-empty stack that fits the merged atlas; the stack scene draws a region in ONE call with 2 x (placed slices) triangles, on SwiftShader and on the rig",
         models ? `${models.filter((m) => m.slices > 0 && m.texels > 0 && m.fits).length} of ${models.length} kinds ok; software launch ${swOk === null ? "not read" : swOk}; rig launch ${rigOk === null ? "not read" : rigOk}` : "not read");

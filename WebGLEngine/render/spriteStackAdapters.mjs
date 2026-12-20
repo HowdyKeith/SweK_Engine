@@ -76,7 +76,6 @@ export function readBlock(text) {
     if (bodyHash(m[1]) !== m[2]) errors.push("the hash does not match the body (the block was edited, cut or wrapped)");
     let b = null;
     try { b = JSON.parse(m[1]); } catch (e) { return { ok: false, errors: [...errors, "the body is not JSON"], block: null }; }
-    if (!b || typeof b !== "object") return { ok: false, errors: [...errors, "the body is not an object"], block: null };
     need(errors, b.v === VERSION, "version is not 1"); need(errors, b.page === PAGE, "page is not the adapters page");
     need(errors, typeof b.renderer === "string" && b.renderer.length > 0, "renderer is missing"); need(errors, typeof b.software === "boolean", "software is not a boolean");
     need(errors, isInt(b.depthBits) && b.depthBits >= 0, "depthBits is not a whole number"); need(errors, isInt(b.maxTexture) && b.maxTexture > 0, "maxTexture is not a positive whole number");
