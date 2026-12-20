@@ -16,6 +16,13 @@
 // untouched Round K line of the table scene changed (1: the additive-edit row), P14 the pre-round record says one launch (1: the record row). ONE WENT 0 RED THE FIRST TIME, a finding mended in the gate: P12 (one registered
 // probability in the doc changed from 40 to 41; the sum row's 0.05 tolerance hides a single point), so the gate now holds all 22 registered probabilities literally and compares each to the doc; P12 then went 1 red BY NAME.
 // One anchor missed on its first try (P2's text) and was applied on the second; it is the same sabotage.
+// SABOTAGES OF THE FRONT DOOR'S HALF, section 6 (17 more, P15 to P31, each restored md5-identical after it, logged AFTER they were run, every one red BY NAME and none 0 red): P15 the panel logic imports the ladder module
+// under another path (1: the imports row), P16 a Round K module put back in the baseline (1: the baseline row), P17 the wall panel reads V3 for V4 (2: the measureWall row and the recount), P18 the wall's stack raster drawn
+// at another yaw (1: the recount of the pictures), P19 the voxeliser panel's count taken from the hand model (1: the direct-call row), P20 the window 1281 wide (2: the panels row and the flicker plan row), P21 a panel id
+// changed (1), P22 the flicker plan's exact range set to the walk-wide one (1), P23 the ladder band 0.25 to 0.3 (2: the literal-numbers row and LA7's bound), P24 LA8's bound strict instead of at most (2: all-hold and LA8's
+// bound), P25 LA5's two adapters' records swapped (2: all-hold and LA5), P26 LA4's direct-call comparison dropped (1), P27 the page's canvas width 99 percent (1: the page row), P28 the ladder button's id changed (1: the ids
+// row), P29 the panel logic reads `document` (1: the imports and no-DOM row), P30 LA6's blank case returns NOT READ instead of a miss (1), P31 LA7's upper bound 1 percent looser (1). A no-change control (the anchor replaced by
+// itself) stayed green, so the sweep tool itself does not invent reds.
 // Run: node tools/ship/spriteStackL-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
 import fs from "node:fs";

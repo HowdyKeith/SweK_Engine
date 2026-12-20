@@ -27,6 +27,14 @@
 // LA4's first clause was a MIS-REGISTRATION of mine and reads MISSED as registered, on every adapter, whatever the rig does), and the flicker panel's frame 0 as 6 of 654,580 on SwiftShader (equal to the Round K gate's
 // record, LA5 on software held). One ladder frame at N = 100,000 takes 6.8 s on SwiftShader. None of the rig's numbers has been seen.
 //
+// SABOTAGES (11 applied against this gate and its page and logic module, each restored md5-identical after it, logged here AFTER they were run, every one red BY NAME): R1 the page's results take the hand count from the
+// voxeliser (1: the PRINTED row), R2 the wall text prints a covered count one too high (1: the PRINTED row), R3 the ladder result says it was not clocked (1: the button-clock row), R4 the canvases a fixed 1280 px wide (1: LA8,
+// scroll width 1309), R5 a panel throws (4: LA1, the flicker mechanics, the painted-pictures row, and LA5's software assertion), R6 the perspective mesh not added to its scene (1: LA6's mechanics, 0 pixels, 0 calls), R7 the
+// flicker panel's wide frame drawn with the exact range (1: LA5's software assertion), R8 the ladder lays out N + 1 stacks (1: the ladder-button row), R9 the gate resizes to 1300 and not 390 (1: LA8, which now says the viewport),
+// R10 the page asks for a missing stylesheet (1: LA1, a status of 404 that is not the favicon), R11 a module path in the gate's list misspelt (2: the five-modules row and the served-modules row). R7 WOULD HAVE GONE 0 RED:
+// reading the gate before running it I saw that its flicker row only demanded a count of at least 0, which a panel that draws the same frame twice also gives, so LA5 on software (known to hold from the smoke run, 6 of
+// 654,580) was made an assertion before R7 was applied; said plainly, since the sweep of the unmended gate was not run. A no-change control stayed green. The first run of the gate had one red of my own making (a
+// canvas-width threshold of 100 where the wall's raster is 98 wide), mended before the sweeps.
 // Run: node tools/ship/spriteStackLRun-selfcheck.mjs
 "use strict";
 import fs from "node:fs";
@@ -159,6 +167,7 @@ else {
         ok("SwiftShader: LA3 (a defect if it misses, whatever the adapter) the wall panel's counts are 4,800 of 9,408 and 16 of 576", rows.LA3.held === true, rows.LA3.detail);
         ok("SwiftShader: LA4's second half (a defect if it misses) the page's voxeliser counts equal the direct call of the module", (r.results.vox || []).map((v) => v.voxCount).join() === DIRECT.join(), (r.results.vox || []).map((v) => v.voxCount).join(", "));
         ok("SwiftShader: LA8 (asserted here as a defect check) no horizontal scroll at a 390 px viewport", rows.LA8.held === true, rows.LA8.detail);
+        ok("SwiftShader: LA5 (a row the register prices at 50 and the smoke run of the page had ALREADY read as HELD on software, 6 of 654,580, before this gate existed; asserted so that a later edit of the panel cannot lose it, and read afresh on the rig) the flicker panel's changed-pixel count at frame 0 equals the Round K visibility gate's record", rows.LA5.held === true, rows.LA5.detail);
         say(`the rows on SwiftShader, described (the rows that name the rig are NOT READ here): ` + Object.values(rows).map((x) => `${x.id} ${verdict(x.held)} (${x.detail})`).join("; "));
         say(`the perspective panel's time on SwiftShader (${(r.results.persp || {}).blocks} blocks): ${((r.results.persp || {}).median || NaN).toFixed(1)} ms a frame; the page took ${r.loadSecs.toFixed(1)} s to load and the whole launch ${r.secs.toFixed(1)} s`);
     } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }

@@ -5,6 +5,7 @@
   "sprite-stack-table.html": "7ebdb427c94f9241764d60690c928b1f"
  },
  "recordedAt": "2026-12-20, after the register commit 438b9602a and before any other Round L change",
+ "captured": "2026-12-20 -- recorded by hand from a throw-away script that loaded the page twice on SwiftShader; no tool in the tree writes this file",
  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
  "launches": 2,
  "repeatable": "the two launches gave the same four hashes",

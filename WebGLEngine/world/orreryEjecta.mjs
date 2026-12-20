@@ -578,6 +578,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/spriteStackK-selfcheck.mjs",
         "tools/ship/spriteStackKSRun-selfcheck.mjs",
         "tools/ship/spriteStackKVRun-selfcheck.mjs",
+        // Round L -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-lab.html maps "three" to the vendored module and draws five panels of sprite stacking,
+        // the pure gate voxelises the models with three and reads the front door's panel logic, and the two Run gates voxelise the demo group with three and draw the table scene's cost cells and the lab page in a headless page.
+        "sprite-stack-lab.html",
+        "tools/ship/spriteStackL-selfcheck.mjs",
+        "tools/ship/spriteStackLRun-selfcheck.mjs",
+        "tools/ship/spriteStackOvRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
