@@ -1,0 +1,50 @@
+
+1. THE PURE HALF, PRINTED (the panel logic is asserted by tools/ship/spriteStackL-selfcheck.mjs; the forecasts are read from the register)   (the section before took 0.2 s)
+  PASS  the register's forecasts for LA1 to LA8 and LH4 were found in section 15 of the doc   22 forecasts
+  PASS  the direct call of the voxeliser module, made here, gives the four stand-ins' counts the pure gate holds (3,176, 13,824, 119,552, 7,251)   3176, 13824, 119552, 7251
+  PASS  the five Round K modules the page must ask for are named once each
+
+2. SWIFTSHADER: the same software renderer on every box (mechanics asserted, and the pixels that say nothing about a graphics card; the numbers are described)   (the section before took 0.4 s)
+  PASS  the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader drive
+  PASS  !! SwiftShader: LA1 (a hard row) the page loaded with no page error, set its ready flag, all five panels report ready, and no panel caught an error   ; 5 of 5 ready; 26.9 s to load
+  PASS  !! SwiftShader: LA1/LA2 the page asked the server for each of the five Round K modules (so the panel logic really imports them, and a page that only mentions them would fail)
+  PASS  SwiftShader: the page drew on a WebGL2 adapter and printed its name; the ladder button was wired and clicked   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh
+  PASS  SwiftShader: the ladder button at N = 100,000 drew ONE call of 100,000 stacks and 2 times 18 triangles a stack, and its picture is the 1280 x 720 window   1 call, 3600000 triangles
+  PASS  SwiftShader: the ladder button drew one frame on the gate's one-frame clock and says it did not time it   blocks 0; 23.6 s
+  PASS  SwiftShader: LA6 (mechanics) the perspective panel drew 1,000 stacks in ONE call and its picture is not blank   482415 pixels, 1 call
+  PASS  SwiftShader: LA5 (mechanics) the flicker panel drew frame 0 twice and counted covered pixels over 600,000 and a handful that changed (fewer than 0.05 percent, Round J's bound)   6 of 654580
+  PASS  SwiftShader: LA3 and LA4 are PRINTED on the page, not only held in a variable: the wall text carries both counts, and the voxeliser text carries the four hand counts and the four voxeliser counts
+  PASS  SwiftShader: the page painted its pictures (wall, flicker and perspective canvases are wider than the 8 or 16 pixels of the page's source; the wall's own raster is 98 wide)   {"wall-across-stack":98,"flicker-exact":1280,"persp-canvas":1280}
+  PASS  SwiftShader: LA3 (a defect if it misses, whatever the adapter) the wall panel's counts are 4,800 of 9,408 and 16 of 576   across 4800 of 9408, end-on 16 of 576
+  PASS  SwiftShader: LA4's second half (a defect if it misses) the page's voxeliser counts equal the direct call of the module   3176, 13824, 119552, 7251
+  PASS  SwiftShader: LA8 (asserted here as a defect check) no horizontal scroll at a 390 px viewport   scrollWidth 390 at a 390 px viewport
+  PASS  SwiftShader: LA5 (a row the register prices at 50 and the smoke run of the page had ALREADY read as HELD on software, 6 of 654,580, before this gate existed; asserted so that a later edit of the panel cannot lose it, and read afresh on the rig) the flicker panel's changed-pixel count at frame 0 equals the Round K visibility gate's record   6 of 654580 (the soft record is 6 of 654580)
+  ----  the rows on SwiftShader, described (the rows that name the rig are NOT READ here): LA3 HELD (across 4800 of 9408, end-on 16 of 576); LA4 MISSED (hand 3176, 13824, 113104, 6272; voxeliser 3176, 13824, 119552, 7251; direct 3176, 13824, 119552, 7251); LA5 HELD (6 of 654580 (the soft record is 6 of 654580)); LA6 NOT READ (not blank; 235.610 ms (not the rig: the time part is not scored)); LA7 NOT READ (not timed at N = 100000 (12.10 to 20.16) (not the rig: not scored)); LA8 HELD (scrollWidth 390 at a 390 px viewport)
+  ----  the perspective panel's time on SwiftShader (5 blocks): 235.6 ms a frame; the page took 26.9 s to load and the whole launch 51.1 s
+
+3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): the harness's hardware arguments first, each rung probed until one lands on a GPU; the SCORED read   (the section before took 52.0 s)
+  ----  rung "the harness's hardware pair" (--enable-unsafe-webgpu --use-angle=d3d11 --enable-webgl --ignore-gpu-blocklist): ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) -- HARDWARE
+  ----  the run uses the rung "the harness's hardware pair"
+  PASS  the hardware run was launched with the arguments of the rung the probes picked, not with any other set
+  PASS  !! hardware: LA1 (a hard row) the page loaded with no page error, set its ready flag, all five panels report ready, and no panel caught an error   ; 5 of 5 ready; 1.5 s to load
+  PASS  !! hardware: LA1/LA2 the page asked the server for each of the five Round K modules (so the panel logic really imports them, and a page that only mentions them would fail)
+  PASS  hardware: the page drew on a WebGL2 adapter and printed its name; the ladder button was wired and clicked   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3
+  PASS  hardware: the ladder button at N = 100,000 drew ONE call of 100,000 stacks and 2 times 18 triangles a stack, and its picture is the 1280 x 720 window   1 call, 3600000 triangles
+  PASS  hardware: the ladder button timed with the page's own clock (the Round K one: 9 blocks) and the gate did not touch it   blocks 9; 3.5 s
+  PASS  hardware: LA6 (mechanics) the perspective panel drew 1,000 stacks in ONE call and its picture is not blank   482413 pixels, 1 call
+  PASS  hardware: LA5 (mechanics) the flicker panel drew frame 0 twice and counted covered pixels over 600,000 and a handful that changed (fewer than 0.05 percent, Round J's bound)   97 of 654584
+  PASS  hardware: LA3 and LA4 are PRINTED on the page, not only held in a variable: the wall text carries both counts, and the voxeliser text carries the four hand counts and the four voxeliser counts
+  PASS  hardware: the page painted its pictures (wall, flicker and perspective canvases are wider than the 8 or 16 pixels of the page's source; the wall's own raster is 98 wide)   {"wall-across-stack":98,"flicker-exact":1280,"persp-canvas":1280}
+
+4. THE REGISTERED ROWS, READ ONCE (READINGS, NOT ASSERTIONS, except the hard row above: a MISSED row is a finding, not a failed gate)   (the section before took 7.3 s)
+  ----  HELD     LA3 (forecast 90): the wall panel's printed counts equal measureWall's: 4,800 of 9,408 missed across at lean 2 and 16 of 576 end-on -- across 4800 of 9408, end-on 16 of 576
+  ----  MISSED   LA4 (forecast 85): the voxeliser panel's hand counts are 3,176, 13,824, 119,552 and 7,251, and its voxeliser counts equal what a direct call of the module returns -- hand 3176, 13824, 113104, 6272; voxeliser 3176, 13824, 119552, 7251; direct 3176, 13824, 119552, 7251
+  ----  HELD     LA5 (forecast 50): the flicker panel's changed-pixel count at frame 0 equals the Round K visibility gate's recorded count on the same adapter (SwiftShader 6 of 654,580; the rig 97 of 654,584) -- 97 of 654584 (the rig record is 97 of 654584)
+  ----  HELD     LA6 (forecast 92): the perspective panel at N = 1000 is not blank and its frame time on the rig is at most 16.7 ms -- not blank; 0.375 ms
+  ----  HELD     LA7 (forecast 65): the ladder panel's button at Arm F N = 100,000 on the rig reads a median within 25 percent of Round K's 16.13 ms (12.10 to 20.16) -- 16.135 ms at N = 100000 (12.10 to 20.16)
+  ----  HELD     LA8 (forecast 70): at a 390 px wide viewport the page has no horizontal scroll (scrollWidth at most 390) on both launches -- scrollWidth 390 at a 390 px viewport
+  ----  the numbers: perspective 0.375 ms a frame at N = 1000 (482413 pixels covered); ladder 16.135 ms at N = 100,000 (fastest 16.025, slowest 16.585, 9 blocks); flicker 97 of 654584, largest step 130; page load 1.5 s
+  ----  LA4 reads MISSED here as it does on SwiftShader, for the reason given in this gate's header: the voxeliser counts hold, the hand counts of the two big models are not the numbers the register wrote
+  ----  HELD   LH4 (forecast 75): this gate takes 300 s or less on the rig -- 59.9 s so far (the clock stops at the summary line)
+
+27/27 checks pass
