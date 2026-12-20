@@ -1,0 +1,46 @@
+{
+ "what": "Round L (docs/sprite-stacking.md section 15, rows LH3 and LB1): the SHA-256 of the four table frames (the page sprite-stack-table.html, window 1280 x 720, row 0 at the top, RGBA bytes) on SwiftShader, recorded from the UNMODIFIED render/spriteStackTableThree.js BEFORE the first Round L edit of any file",
+ "recordedFromMd5": {
+  "render/spriteStackTableThree.js": "6b318494774d0d03bfd62d94d02f5e60",
+  "sprite-stack-table.html": "7ebdb427c94f9241764d60690c928b1f"
+ },
+ "recordedAt": "2026-12-20, after the register commit 438b9602a and before any other Round L change",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "launches": 2,
+ "repeatable": "the two launches gave the same four hashes",
+ "how": "the page loaded in a local server at ?n=<N>&path=<stack|mesh>, window.__table.frame() hashed byte for byte; launched with the SwiftShader arguments of tools/ship/playwrightResolve.mjs webglLaunchArgs and the WEBGL_FLAGS of tools/ship/hardwareLadder.mjs",
+ "frames": {
+  "stack60": {
+   "sha256": "3eeee0a8d050b2d701c950fb7364f63f5e6d6150f49855ce367b038fc0657a3d",
+   "bytes": 3686400,
+   "width": 1280,
+   "height": 720,
+   "calls": 1,
+   "triangles": 1536
+  },
+  "mesh60": {
+   "sha256": "83a4c8cc9f54f186b8a23c68f7fba34b31d384537fee52332a50777a132e6ae6",
+   "bytes": 3686400,
+   "width": 1280,
+   "height": 720,
+   "calls": 4,
+   "triangles": 11232
+  },
+  "stack6000": {
+   "sha256": "04dbf9cbdc0b0e0dbcc8f7adbd0d63edb2b6c9a221647f75130c27e088cb73d3",
+   "bytes": 3686400,
+   "width": 1280,
+   "height": 720,
+   "calls": 1,
+   "triangles": 153600
+  },
+  "mesh6000": {
+   "sha256": "04c9a37ccdc66daae50000b54989a850b646b948a4189d5d7c72512110df7822",
+   "bytes": 3686400,
+   "width": 1280,
+   "height": 720,
+   "calls": 4,
+   "triangles": 1123200
+  }
+ }
+}
