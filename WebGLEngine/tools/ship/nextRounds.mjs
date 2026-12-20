@@ -251,7 +251,7 @@ export const NEXT_ROUNDS = [
         why: "Part 2 shows ETC1S at 3.54 MiB on disk but only decoded it to a 64 MiB BC7 resident set; the fair resident-bytes comparison with TSNC is the BC1 transcode (32 MiB).",
     },
     {
-        id: "nav-look-ahead-shorter", blocker: "OPEN -- software only",
+        id: "nav-look-ahead-shorter", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 40, HELD40 brain/subFleetHeld40.jsonl: PARTLY SUPPORTED for the designated 5 s; GAIN held on the boundary at 53 of 53, KEEPS MOVING missed at 0.875; arrivals and sub contacts rise together as the look-ahead shortens and no arm holds both bars)",
         what: "FOLLOW-UP 39: arrivals rose as the keel arm's look-ahead shortened (30, 20, 15, 10 s: 496, 512, 528, 553 of the reference's 643) and 10 s was the shortest flown alone.",
         how: "Fly the keel arm at 0, 3, 5 and 10 s (and 10 s with a 0 s fallback) on a new held set against any+predict and the 10 s arm; report arrivals, sub contacts and sea hits.",
         why: "Finds where the arrivals gain stops and what it costs in contacts; 0.9 of the reference's arrivals has not been reached by any look-ahead flown.",
@@ -261,6 +261,12 @@ export const NEXT_ROUNDS = [
         what: "brain/TSNC_VS_BCN.md part 3 flew UASTC at default effort only (48.72 MiB on disk); the RDO and lower-effort settings were not run.",
         how: "Encode the same three images with -uastc_rdo_l at a few levels (and -uastc_level 0 and 2), unpack to BC1 and BC7, and report file size against PSNR and SSIM beside the TSNC bundle.",
         why: "UASTC to BC1 beat TSNC on quality at 1.2x its resident bytes but with a 1.9x larger file; whether RDO closes that file gap decides the download comparison.",
+    },
+    {
+        id: "nav-keel-frontier-replicate", blocker: "OPEN -- software only",
+        what: "FOLLOW-UP 40: the keel arm's look-ahead trades arrivals for sub contacts with no arm holding both bars (5 s: GAIN at 53 of 53 on the boundary, arrivals 0.875; 3 s: arrivals 0.904, contacts 71 of 106); 10 s then 0 s looked better than 5 s on contacts.",
+        how: "On a new held set fly 5 s, 3 s, 10 s then 0 s, 5 s then 0 s and 3 s then 0 s against any+predict and read the frontier of contacts against arrivals; replicate the 53-of-53 boundary.",
+        why: "Finds out whether some look-ahead shape reaches both bars or the two bars cannot be met together by look-ahead alone.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },

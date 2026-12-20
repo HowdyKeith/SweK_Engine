@@ -3251,3 +3251,25 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and
 ### DEV NOTE TO FOLLOW-UP 40 [SERIES B] (2026-12-21; made BEFORE HELD40 was read or flown; DEV is not a result and nothing registered above is changed)
 
 DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and 310 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5` (GAIN missed: 18 sub contacts against the reference's 31; KEEPS MOVING missed: 195 of 219 arrivals, 0.89) with PEAK at 0 s (208 arrivals, 0.95 of the reference's, with 22 sub contacts). Pooled DEV contacts by look-ahead 0, 3, 5, 10 s: 22, 19, 18, 7; arrivals 208, 194, 195, 184. It reads as a trade of arrivals against contacts as the look-ahead shortens; it moves nothing registered.
+
+### RESULT of FOLLOW-UP 40 (flown 2026-12-21)
+
+**HELD40 (seeds 40001 to 40030, 360 runs, flown once, committed unread as `brain/subFleetHeld40.jsonl`). Verdict as printed for `fleet-keel-h5`: PARTLY SUPPORTED. PEAK: 0 s.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals | travel (km) | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 106 | 137 | 687 | 250.1 | 0 |
+| fleet-keel-h10 | 10 s | 32 | 195 | 580 | 238.7 | 6.6 % |
+| fleet-keel-h10f0 | 10 s, then 0 s | 40 | 194 | 597 | 244.0 | 3.1 % (1,029 fallback plans) |
+| fleet-keel-h5 (designated) | 5 s | 53 | 196 | 601 | 241.2 | 5.0 % |
+| fleet-keel-h3 | 3 s | 71 | 204 | 621 | 242.5 | 4.3 % |
+| fleet-keel-h0 | 0 s | 92 | 197 | 637 | 244.9 | 2.9 % |
+
+* GAIN **held for h5 on the boundary: 53 sub contacts against half of 106, which is 53** (the bar is "at most", so it holds, with nothing to spare). KEEPS MOVING **missed** (601 of 687, 0.875; bar 0.9).
+* The trade is clean and monotone. Arrivals rise and sub contacts rise together as the look-ahead shortens: 580 and 32 at 10 s, 601 and 53 at 5 s, 621 and 71 at 3 s, 637 and 92 at 0 s. **No arm flown holds both bars.** The one that clears KEEPS MOVING is 0 s (0.927) and the next, 3 s (0.904, 621 of 687); both fail GAIN (92 and 71 against the bar of 53). The no-route share falls to 2.9 percent at 0 s.
+
+**Expectations scored:** W1 held (60; on the boundary); W2 missed (35); W3 held (55); W4 held (25); W5 held (45); W6 held (40; 92 against twice 32); W7 held (50; 597 against 580); W8 held (80).
+
+**Post hoc, labelled so (none of it a registered test).** `fleet-keel-h10f0` has fewer sub contacts than h5 (40 against 53) for four fewer arrivals (597 against 601), so on these seas it dominates h5; the ladder's 1,029 fallback plans are the 0 s moments only when 10 s finds no route. Sea hits sit near 195 to 204 for every keel arm against the reference's 137, so the look-ahead does not move them. The two arms that clear KEEPS MOVING (3 s and 0 s) carry 71 and 92 sub contacts against the reference's 106, a cut of 33 and 13 percent; the arms that meet GAIN (10 s, 10 s then 0 s, 5 s) reach 0.844, 0.869 and 0.875 of its arrivals. The arrivals gap of those three is therefore 12.5 to 15.6 percent, and the no-route share does not explain it either: 0 s has the lowest share (2.9 percent) and still stops at 0.927.
+
+**What this does not say.** One seed set; the frontier is read off five points, one of which (h10f0) is a different shape; the 53-against-53 GAIN is a single boundary and a replicate could land either side of it; the arrivals gap's cause (`nav-keel-arrivals-gap`) is still unexplained.
