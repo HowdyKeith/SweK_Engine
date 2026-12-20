@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxproberun-50d19220-tqczei",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 366.984,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T19:46:55.813Z",
+ "note": "the gate exited 1; 2 FAIL row(s), the first: FAIL !! NA1: the `Pausing Game` and `Unpausing Game` lines' times are within 150 ms of the stand-in's own clock (it writ"
+}
