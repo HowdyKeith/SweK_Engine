@@ -563,9 +563,9 @@ A second physical GPU. A person looking. The pinball simulation. A change to any
 ### 13.12 The order
 This register (committed first, on its own) -> the pure modules and the pure gate: `render/spriteStackWall.mjs`, `render/spriteStackVox.mjs`, `render/spriteStackFlicker.mjs` (the fragment search, the percentiles, the changed-pixel measures, the words), `render/spriteStackPerspGpu.mjs` (the CPU parts), `render/spriteStackLadder.mjs`, `render/spriteStackTable.mjs`, and `tools/ship/spriteStackK-selfcheck.mjs` (arms F and G are READ here, once, when the gate first runs; that is the registered read and I will say what I saw before it) -> the GPU adapters and the page (`render/spriteStackPerspThree.js`, `sprite-stack-table.html`) -> the two Run gates -> each gate swept (a sabotage logged in its header only after it was run) -> ONE SwiftShader try-out of each Run gate, described and not scored -> the records and `afterVerdict --changed` (KH1) -> push -> each Run gate on the rig, read ONCE, every row scored and each wrong forecast reported -> the result appended as section 14. Nothing heavy runs beside a rig-bound sweep, and no GPU gate runs two at a time on this 4-core box.
 
-## 14. ROUND K RESULT, FIRST HALF (2026-12-20; sections 0 to 13 above are as written and are not edited)
+## 14. ROUND K RESULT (2026-12-20; sections 0 to 13 above are as written and are not edited)
 
-This half holds what could be read in the sandbox: the pure rows (17), KH1 and KH2, and what I saw before the registered reads. The 37 rows that need the GTX 1080 (arms A to E and KH3, KH4) are NOT read: the two Run gates were run once each here on SwiftShader (a software renderer, so a reading about mechanics and not about the GPU), and are requested for the rig at commit 4eadcb357. A second half (14.8 onward) will carry them when they are read once each. Nothing below moves a registered bound.
+Sections 14.1 to 14.7 were written before the rig was read and hold what could be read in the sandbox: the pure rows (17), KH1 and KH2, and what I saw before the registered reads. The 37 rows that need the GTX 1080 (arms A to E and KH3, KH4) were read once each on the rig at commit 4eadcb357 and are in 14.8 onward. Nothing below moves a registered bound.
 
 ### 14.1 What was built
 
@@ -611,7 +611,7 @@ Repaired in commit 4eadcb357, none by loosening a check (the graveyard and refer
 
 ### 14.5 KH2: HELD, with a reading I state
 
-The nine files pinned in 13.1 are byte-identical to the registration commit (the pure gate's pin row, read at the last run). Every other change of the round is a new file or a record. The records are: case-study.html, gate-reports (index.json and three report files), knowledge-index.json, orrery-fleet.json, `tools/ship/assertionShape.mjs` (gate counts 3064/3030/2979/2864 -> 3067/3033/2982/2867), `tools/ship/gateSweep.mjs` (a new closing, since665, and the KV sabotage count), sweep-rotation.json, sweep-timings.json, `vba/runtimeGap.mjs` (census counts), `world/orreryEjecta.mjs` (four importer names) and `tools/ship/orphanSets.mjs`. I read those as records; gateSweep's closing and the importer names are hand-written text, recorded by me and not on Keith's direction. The only edit of an existing page-like file is to my own new page (the canvas CSS), so no existing page changed.
+The nine files pinned in 13.1 are byte-identical to the registration commit (the pure gate's pin row, read at the last run). Every other change of the round is a new file or a record. The records are: case-study.html, gate-reports (index.json and three report files), knowledge-index.json, orrery-fleet.json, `tools/ship/assertionShape.mjs` (gate counts 3064/3030/2979/2864 -> 3067/3033/2982/2867), `tools/ship/gateSweep.mjs` (a new closing, since665, and the KV sabotage count), sweep-rotation.json, sweep-timings.json, `vba/runtimeGap.mjs` (census counts), `world/orreryEjecta.mjs` (four importer names), `tools/ship/orphanSets.mjs`, `tools/ship/orphan-baseline.json` (five entries, on Keith's say-so) and `tools/ship/nextRounds.mjs` (my own sprite-stack backlog entries, which Keith directed me to keep). I read those as records; gateSweep's closing and the importer names are hand-written text, recorded by me and not on Keith's direction. The only edit of an existing page-like file is to my own new page (the canvas CSS), so no existing page changed.
 
 ### 14.6 Built and not said in the register, and slips
 
@@ -622,8 +622,85 @@ The nine files pinned in 13.1 are byte-identical to the registration commit (the
 * The register's KC1 is not marked "hard" but the pure gate asserts it; I say so here and not as a change of the register.
 * Sabotage mends in the Run gates (logged there): K14, K16, K16b and K20 in the visibility gate were equivalent or assertion-removed (0 red) and said; K07 went red by a throw; S16, S17 and S19 (scale gate) 0 red, S18 not applied; plumbing copies of both gates, forcing the hardware path onto SwiftShader with N/100, ran to their ends (the visibility one 40 of 40; the scale one 27 of 29, the two reds being the scaled N it was built with).
 
-### 14.7 What is not done
+### 14.7 What was not done when 14.1 to 14.6 were written (the rig reads are in 14.8 onward; the list that is still true is 14.13)
 
 The 37 hardware rows (KA1 to KA5, KB1 to KB9, KC2 to KC7, KD1 to KD8, KE1 to KE6, KH3, KH4) are unread: they need the GTX 1080. A second physical GPU, a person looking, and the full afterVerdict after the repairs (I ran the six reds' own gates, not all 95 again, so that KH1 stays a first read) were not done. orphanScan is green only because five entries were added to its baseline (14.4). Any ship needs Keith's ask.
 
 Requested on the rig (win32, approve with `node tools\ship\peerJobsCmd.mjs approve --id <id>`): `gate-spritestackkvrun-4eadcb35-tqbzhx` (visibility, 1500 s) and `gate-spritestackksrun-4eadcb35-tqbzi4` (scale, 1800 s).
+
+### 14.8 The rig reads (win32, "Greener", GTX 1080, node v24; each Run gate requested once, approved and read once)
+
+`gate-spritestackkvrun-4eadcb35-tqbzhx` exited 0 with 39 of 39 checks (101.4 s of wall time; the gate's own clock 52.6 s) and `gate-spritestackksrun-4eadcb35-tqbzi4` exited 0 with 37 of 37 (96.5 s; its own clock 48.7 s). In each, the first launch is SwiftShader (mechanics asserted), the second is the scored read on the rung "the harness's hardware pair": ANGLE on Direct3D11, NVIDIA GeForce GTX 1080. Two more backends reached the same card: ANGLE on Vulkan 1.4.312 and ANGLE on OpenGL 4.5. ANGLE on D3D11 WARP was NOT reached.
+
+### 14.9 Arm A and arm B: the depth-range change on the GPU
+
+| id | read | forecast |
+|---|---|---|
+| **KA1** | HELD (hard): the same walk frame drawn twice with the exact range is byte-identical at all 12 sampled frames (0 pixels differ at every frame; SHA-256 of the two draws agrees at all 12) | 97 |
+| **KA2** | HELD: exact against walk-wide, 97 to 150 of 654,584 covered pixels differ per frame (0.0148 to 0.0229 percent; bound 0.05) | 70 |
+| **KA3** | HELD: 1549 of 1549 changed pixels (pooled) differ by 32 or more in some channel | 60 |
+| **KA4** | **MISSED**: 643 of 1549 (41.51 percent) changed pixels have no changed 4-neighbour, the bound was at least half; the largest colour step 130 | 50 |
+| **KA5** | HELD: at the first 12 stable-range switches the new-against-previous frame differs by 29 to 45 pixels of 654,584 (bound 0.05 percent = 327) | 80 |
+| **KB1** | HELD: DEPTH_BITS is 24 on all four launches that reach WebGL2 (software, D3D11, Vulkan, OpenGL) | 80 |
+| **KB2** | HELD (hard): at k = 13 and 50 every changed pixel has at least two opaque fragments on its centre ray (678 of 678, 2020 of 2020; fewest 2) | 90 |
+| **KB3** | HELD: at k = 13 the 95th percentile of the changed pixels' runner-up gap is 0.00 quanta over 678 pixels (median 0, largest 0): every changed pixel there is an exact depth tie | 50 |
+| **KB4** | HELD: SwiftShader's p95 is 0.00 quanta over 62 pixels against the hardware's 0.00 | 45 |
+| **KB5** | HELD (hard): at offset 0 the later-drawn plane wins every pixel, 921,600 of 921,600, on all four launches | 90 |
+| **KB6** | HELD: on SwiftShader the smallest tested offset with no misordered pixel is 1 quantum (bound at most 2) | 60 |
+| **KB7** | **MISSED**: on the GTX 1080 the smallest tested offset with no misordered pixel is 1 quantum, the same as SwiftShader's; the row said at least 4 and at least twice SwiftShader's | 40 |
+| **KB8** | HELD: ANGLE on Vulkan and on OpenGL read 737 changed pixels at k = 13 against D3D11's 678 (1.09 times) | 45 |
+| **KB9** | HELD: hardware 678 against software 62 at k = 13 = 10.9 times (bound 8 to 14) | 70 |
+
+The words the gate printed: a walk-wide range changed at most 150 pixels of 654,584 (frame 70), inside the bound; most of the changes are a colour step of 32 or more and fewer than half are single pixels; a stable-range switch changed no more than the bound; whether a person sees it is not a row. The smallest offset with no misordered pixel is 1 quantum on both renderers; the hardware count is 8 to 14 times the software's again (the Round J factor of ten holds, 10.9); every other backend reads the same order of count.
+
+What I did not register and the gate read (unregistered readings, stated as such): at k = 13 and below every changed pixel's runner-up gap is 0.00 quanta (exact ties between fragments at the same depth), but at k = 50 five of 2020 changed pixels on the GPU (two of 234 on SwiftShader) have a runner-up gap over 8 quanta, the largest 1703 quanta. I have not examined those pixels; on SwiftShader one such pixel was a CPU search missing a GPU fragment at a texel edge (14.6), and I do not know that these five are the same thing. The 0.5-quantum plane probe: the GPU misorders 460,800 of 921,600 pixels (half) and SwiftShader 0. That is consistent with a 24-bit fixed-point depth buffer that cannot hold half a quantum while SwiftShader can; I did not test that reading. KB7 missed because the registered expectation (hardware coarser than software at the whole-quantum offsets) was wrong: at one quantum and above the card orders the planes. KB3 and KB4 were forecast as coin flips and held because the tie reading is stronger than I expected: the changed pixels are exact ties, not near ties.
+
+### 14.10 Arm C: the GPU perspective path
+
+| id | read | forecast |
+|---|---|---|
+| **KC1** | HELD (pure, 14.3) | 90 |
+| **KC2** | HELD: GPU against the CPU raster at the ten poses, differing pixels 0, 0, 0, 0, 0, 1, 1, 0, 0, 5 of 14,624 to 16,465 covered (worst 5 = 0.034 percent; bound 0.1 percent) | 60 |
+| **KC3a** | HELD (hard): six overlapping stacks, the draw is byte-identical when the list is reversed (0 pixels) | 85 |
+| **KC3b** | HELD: six stacks at elevation 45 against the CPU scene raster, 2 of 33,112 (0.006 percent; bound 0.2) | 55 |
+| **KC4** | HELD (hard): one draw call and exactly 2 x stacks x slices triangles at 100 and 1000 stacks (3,600 and 36,000) | 96 |
+| **KC5** | HELD: perspective against oblique at the same N, same launch: 0.360 against 0.545 ms at N = 1000 (0.66 times) and 1.650 against 2.590 ms at N = 10,000 (0.64 times); the bound was at most 1.5 times | 50 |
+| **KC6** | HELD: N = 10,000 in perspective takes 1.650 ms a frame (bound 16.7) | 80 |
+| **KC7** | HELD: one 256 x 256 perspective frame on the GPU is 27 times faster than perspStackRaster (GPU median 0.500 ms of 15 single frames, one of them 2.20 ms, on a page clock with a 0.1 ms grid; CPU 13.5 ms in the rig's node) | 85 |
+
+The words: the GPU perspective frame matches the CPU raster at all ten poses within a tenth of a percent; the draw does not depend on object order; perspective costs at most half again of oblique (here it costs LESS, 0.64 to 0.66 times; I did not look for why, and the oblique path's shader may do something extra). KC7's 27 times is a ratio of a 0.1 ms-grid clock to a CPU clock; the grid is a fifth of the GPU figure and the ratio should be read as "about 22 to 34 times", not as 27.
+
+### 14.11 Arm D and arm E
+
+| id | read | forecast |
+|---|---|---|
+| **KD1** | HELD (hard): at N = 50,000, 100,000 and 200,000 in both layouts, one draw call and exactly 2 x N x 18 triangles (1.8, 3.6 and 7.2 million) | 85 |
+| **KD2** | HELD: Arm V at N = 200,000 takes 4.640 ms (bound 16.7) | 70 |
+| **KD3** | HELD: Arm F at N = 50,000 takes 8.930 ms (bound 16.7; Round F's slope said 9.5) | 65 |
+| **KD4** | HELD: Arm F at N = 100,000 takes 16.130 ms (bound 33.3; slope 18.5) | 62 |
+| **KD5** | HELD: Arm F at N = 200,000 takes 29.915 ms (bound 66.7; slope 36.3) | 58 |
+| **KD6** | HELD: nine blocks at Arm F N = 100,000, slowest 16.180 against fastest 15.975 ms (1.01 times; bound 1.5) | 65 |
+| **KD7** | HELD, with a reading: three distinct non-software renderer strings reached WebGL2 (D3D11, Vulkan, OpenGL) and they are all the SAME GTX 1080 | 50 |
+| **KD8** | HELD: Arm F N = 30,000 on Vulkan 5.870 ms and OpenGL 5.675 ms against D3D11's 5.810 (bound 2 times) | 50 |
+| **KE1** | HELD (hard): sprite-stack-table.html loads with no page error, sets its ready flag and draws 60 stacks in one call (1,536 triangles; the mesh path 4 calls, 11,232) | 90 |
+| **KE2** | HELD: the covered masks at N = 60 overlap at IoU 0.9246 (39,196 of 42,392 pixels; bound 0.90) | 55 |
+| **KE3** | HELD: throughput clock at N = 60: the stack path 0.090 ms, the mesh path 0.145 ms | 45 |
+| **KE4** | **MISSED**: at N = 6,000 the stack path takes 1.000 ms and the mesh path 0.555 ms; the bound was at most half, and the stack path is 1.80 TIMES SLOWER | 35 |
+| **KE5** | HELD: N = 6,000: 153,600 stack triangles against 1,123,200 mesh (13.7 percent; bound a quarter) | 85 |
+| **KE6** | HELD: N = 6,000 on the stack path takes 1.000 ms (bound 16.7) | 90 |
+| **KH3** | HELD: the visibility Run gate's own clock reads 52.6 s and the job took 101.4 s of wall time (bound 300 s) | 65 |
+| **KH4** | HELD: the scale Run gate's own clock reads 48.7 s and the job took 96.5 s (bound 600 s) | 55 |
+
+The ladder, in ms a frame (median of nine blocks of 20; fastest to slowest): Arm F 8.930 [8.900, 8.965] at 50,000, 16.130 [15.975, 16.180] at 100,000, 29.915 [29.845, 30.015] at 200,000; Arm V 1.395, 2.465 and 4.640 at the same counts; Arm F N = 30,000 5.810. Arm F is near-linear (1.81 times the time for double the stacks from 50,000 to 100,000, and 1.85 times from 100,000 to 200,000); Arm V is about 6.4 times cheaper than Arm F at 50,000. The gate's own clock stops before the last sections, so I give the job's wall time beside it.
+
+**What KE4 says.** The register expected fewer triangles to be cheaper. At 6,000 objects the stack path draws 7.3 times fewer triangles in one call and takes 1.8 times the mesh path's time on this card; at 60 objects it is the faster of the two (0.090 against 0.145 ms). I did not measure why. Overdraw (each stack is 24 or 10 overlapping alpha-tested quads, each covering a tile's worth of pixels) is the obvious hypothesis and is a hypothesis; the question is in the backlog as sprite-stack-overdraw. The look: I looked at the two SwiftShader PNGs (14.2); nobody has looked at the rig's page, and a person looking is still not done.
+
+### 14.12 The tally against my forecasts
+
+Of 56 rows, **51 held and 5 missed**: KA4, KB7, KE4, KG2 and KH1. The register expected 37.4 of 56. By arm: A 4 of 5 (expected 3.6), B 8 of 9 (5.7), C 8 of 8 (6.0; KC1 pure), D 8 of 8 (5.0), E 5 of 6 (4.0), F 7 of 7 (4.5), G 8 of 9 (6.2), H 3 of 4 (2.3: KH1 missed). All nine rows marked hard (KA1, KB2, KB5, KC3a, KC4, KD1, KE1, KF1, KG7) held, and so did KC1.
+
+**Where I was wrong.** I priced the round about 13.6 rows too low. The rows I priced lowest were the ones with no number behind the bound; they held more often than I forecast: KB3 (50), KB4 (45), KB8 (45), KE3 (45), KF4 (45), KD7 and KD8 (50), KC5 (50). The misses I did predict (KE4 at 35, KB7 at 40, KH1 at 40) came true; KA4 (50) and KG2 (55) were close to coin flips and went the wrong way. The wrong beliefs behind the misses: that hardware depth would be coarser than software at whole-quantum offsets (KB7), that fewer triangles means less time at 6,000 objects (KE4), that changed pixels mostly arrive as isolated single pixels (KA4: 41.5 percent do), and that I knew the hand colour ball's size (KG2 and the register's parenthetical).
+
+### 14.13 What is still not done
+
+A second physical GPU (all three non-software backends are the one GTX 1080). A person looking at the rig's table page, at a perspective scene, or at the depth-range change. Why the stack path is slower at 6,000 objects (KE4). The five unexamined k = 50 changed pixels with a runner-up gap over 8 quanta. The full afterVerdict after the repairs (not re-run so that KH1 stays a first read). Any ship needs Keith's ask. Backlog: sprite-stack-gpu-perspective is closed; sprite-stack-ladder-and-adapters, sprite-stack-depth-range and sprite-stack-engine-scene are partly done and say what is left; sprite-stack-front-door and sprite-stack-overdraw are new.
