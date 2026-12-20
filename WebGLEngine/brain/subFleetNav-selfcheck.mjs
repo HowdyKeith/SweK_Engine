@@ -48,6 +48,7 @@ console.log("\n2. THE OBSTACLE");
 }
 {   // FOLLOW-UP 35 (the keel arm; its own rows are in brain/subFleetVertical-selfcheck.mjs)
     const k = F.subKeelObstacle({ x: 1, y: 2, vx: 0, vy: 0, depth: 20 }, 0, 3000);
+    ok("the short look-ahead exports: KEEL_H0, KEEL_H3, KEEL_H5, KEEL_H10F0, H0_HORIZONS, H3_HORIZONS, H5_HORIZONS and H10F0_HORIZONS (gate: subFleetShort-selfcheck)", F.KEEL_H0 === "fleet-keel-h0" && F.KEEL_H3 === "fleet-keel-h3" && F.KEEL_H5 === "fleet-keel-h5" && F.KEEL_H10F0 === "fleet-keel-h10f0" && F.H0_HORIZONS[0] === 0 && F.H3_HORIZONS[0] === 3 && F.H5_HORIZONS[0] === 5 && F.H10F0_HORIZONS.length === 2);
     ok("the sweep exports: KEEL_H10, KEEL_H20, KEEL_H15F0, H10_HORIZONS, H20_HORIZONS and H15F0_HORIZONS (gate: subFleetSweep-selfcheck)", F.KEEL_H10 === "fleet-keel-h10" && F.KEEL_H20 === "fleet-keel-h20" && F.KEEL_H15F0 === "fleet-keel-h15f0" && F.H10_HORIZONS[0] === 10 && F.H20_HORIZONS[0] === 20 && F.H15F0_HORIZONS.length === 2);
     ok("the look-ahead exports: KEEL_LADDER, KEEL_H15, LADDER_HORIZONS and H15_HORIZONS (gate: subFleetRoute-selfcheck)", F.KEEL_LADDER === "fleet-keel-ladder" && F.KEEL_H15 === "fleet-keel-h15" && F.LADDER_HORIZONS.length === 3 && F.H15_HORIZONS.length === 1);
     ok("the hold-ablation exports: KEEL_NOHOLD, KEEL_HOLD2, HOLD_FAST and keelOptions (gate: subFleetHold-selfcheck)", typeof F.KEEL_NOHOLD === "string" && typeof F.KEEL_HOLD2 === "string" && F.HOLD_FAST === 2 && typeof F.keelOptions === "function");
