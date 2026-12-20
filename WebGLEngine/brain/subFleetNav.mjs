@@ -18,8 +18,10 @@ export const MAIN_FLEET = "main-fleet";
 export const KEEL_FLEET = "fleet-keel", HOLD_SPEED = 1.0;
 /** 2026-12-20 (FOLLOW-UP 37, nav-fleet-keel-hold-ablation): the keel arm without the hold, and with a hold at 2 m/s. Accepted by name, not in FLEET_ARMS. */
 export const KEEL_NOHOLD = "fleet-keel-nohold", KEEL_HOLD2 = "fleet-keel-hold2", HOLD_FAST = 2.0;
+/** 2026-12-21 (FOLLOW-UP 38, nav-keel-no-route-share): the keel arm whose plan falls back to shorter look-aheads (seconds, tried in order) before it holds, and the keel arm with one shorter look-ahead. Accepted by name, not in FLEET_ARMS. */
+export const KEEL_LADDER = "fleet-keel-ladder", KEEL_H15 = "fleet-keel-h15", LADDER_HORIZONS = Object.freeze([H.HORIZON_S, 10, 0]), H15_HORIZONS = Object.freeze([15]);
 /** The options an arm name stands for: { keel, holdSpeed (null: no hold) } for the keel arms, null for the others. */
-export const keelOptions = (arm) => (arm === KEEL_FLEET ? { keel: true, holdSpeed: HOLD_SPEED } : arm === KEEL_NOHOLD ? { keel: true, holdSpeed: null } : arm === KEEL_HOLD2 ? { keel: true, holdSpeed: HOLD_FAST } : null);
+export const keelOptions = (arm) => (arm === KEEL_FLEET ? { keel: true, holdSpeed: HOLD_SPEED } : arm === KEEL_NOHOLD ? { keel: true, holdSpeed: null } : arm === KEEL_HOLD2 ? { keel: true, holdSpeed: HOLD_FAST } : arm === KEEL_LADDER ? { keel: true, holdSpeed: HOLD_SPEED, horizons: LADDER_HORIZONS } : arm === KEEL_H15 ? { keel: true, holdSpeed: HOLD_SPEED, horizons: H15_HORIZONS } : null);
 export const SECONDS_FLEET = 240, SUB_RADIUS = N.HULL_HALF, CONTACT_XY = 2 * N.HULL_HALF, CONTACT_Z = 5, START = Object.freeze({ xLo: 60, xHi: 440, yLo: 60, yHi: 240, clear: 20, apart: 50, speed: 2.5 });
 export const HELD12 = Object.freeze(N.range(1201, 1230)), SETS = Object.freeze({ dev: N.range(1, 10), held12: HELD12 });
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -37,9 +39,9 @@ export const atFor = (o, t) => (o.sub ? [o.x + o.vx * (t - o.t0), o.y + o.vy * (
  * A navigator for one sub: subTankNav.createNavigator's goal logic and plan, with the plan's obstacle list extended by `others()` (the other subs as { x, y, vx, vy }) at each replan. `others()` returning [] gives the tank navigator's target tick for tick.
  * step(state, t, dt) -> { depth, heading, speed }; snapshot() is { goal, arrivals, hits (the sea's obstacles only), replans, noRoutePlans, travel }.
  */
-export function createFleetNavigator(scene, { seed = 1, others = () => [], keel = false, holdSpeed = HOLD_SPEED } = {}) {
+export function createFleetNavigator(scene, { seed = 1, others = () => [], keel = false, holdSpeed = HOLD_SPEED, horizons = [H.HORIZON_S] } = {}) {
     const rng = mulberry(((seed >>> 0) + 977) >>> 0), u = (lo, hi) => lo + (hi - lo) * rng(), spec = H.ARM_SPEC["any+predict"];
-    let goal = null, field = null, noRouteNow = false, planT = -Infinity, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoutePlans = 0, travel = 0, contact = false;
+    let goal = null, field = null, noRouteNow = false, planT = -Infinity, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoutePlans = 0, fallbackPlans = 0, travel = 0, contact = false;
     const clearOf = (o, g) => (o.lane ? N.segmentDistance(g.x, g.y, ...TN.laneSegment(o)) : Math.hypot(g.x - o.x, g.y - o.y)) >= o.r + TN.GOAL_CLEAR;
     const routeFrom = (g, state, t) => {
         const f = H.buildLadderField(H.planShapes({ obstacles: scene.obstacles, minDepth: Math.min(-state.pos[2], g.depth) }, t, { mode: "now", at: TN.sceneAt }), g, { x: state.pos[0], y: state.pos[1] }, { grid: TN.TANK_GRID }), c = N.cellOf(f, state.pos[0], state.pos[1]);
@@ -58,9 +60,11 @@ export function createFleetNavigator(scene, { seed = 1, others = () => [], keel 
     }
     function plan(state, t) {
         const at = { x: state.pos[0], y: state.pos[1] }, obstacles = [...scene.obstacles, ...others().map((o, k) => (keel ? subKeelObstacle(o, t, 3000 + k) : subObstacle(o, t, 3000 + k)))];
-        field = H.buildLadderField(H.planShapes({ obstacles, minDepth: Math.min(-state.pos[2], goal.depth) }, t, { mode: "predict", at: atFor }), goal, at, { own: at, grid: TN.TANK_GRID });
+        const build = (horizon) => H.buildLadderField(H.planShapes({ obstacles, minDepth: Math.min(-state.pos[2], goal.depth) }, t, { mode: "predict", at: atFor, horizon }), goal, at, { own: at, grid: TN.TANK_GRID }), routed = (f) => { const c = N.cellOf(f, at.x, at.y); return !!(c && f.dist[c.i] < N.BIG); };
         planT = t; replans++;
-        const c = N.cellOf(field, at.x, at.y); noRouteNow = !(c && field.dist[c.i] < N.BIG); if (noRouteNow) noRoutePlans++;
+        let ok = false;
+        for (let k = 0; k < horizons.length && !ok; k++) { field = build(horizons[k]); ok = routed(field); if (ok && k > 0) fallbackPlans++; }
+        noRouteNow = !ok; if (noRouteNow) noRoutePlans++;
     }
     return {
         step(state, t, dt) {
@@ -76,7 +80,7 @@ export function createFleetNavigator(scene, { seed = 1, others = () => [], keel 
             const tg = H.hardTarget("any+predict", state, field, goal);
             return keel && holdSpeed !== null && noRouteNow ? { ...tg, speed: holdSpeed } : tg;
         },
-        snapshot() { return { goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoutePlans, travel }; },
+        snapshot() { return { goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoutePlans, fallbackPlans, travel }; },
     };
 }
 
@@ -104,7 +108,7 @@ export function contactStep(st, near, dt) {
  * `starts` (the gate gives its own: sub contacts at known distances) replaces the drawn starts. A sub contact is two live subs under CONTACT_XY m apart in plan view and CONTACT_Z m apart in depth; a new one for the pair only after TN.HIT_CLEAR_S s clear.
  */
 export function flyFleet(pilot, seed, n, armName, { seconds = SECONDS_FLEET, dt = S.DT, model = navModel(), starts: startsGiven = null } = {}) {
-    if (!FLEET_ARMS.includes(armName) && armName !== MAIN_FLEET && !keelOptions(armName)) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${[...FLEET_ARMS, MAIN_FLEET, KEEL_FLEET, KEEL_NOHOLD, KEEL_HOLD2].join(", ")})`);
+    if (!FLEET_ARMS.includes(armName) && armName !== MAIN_FLEET && !keelOptions(armName)) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${[...FLEET_ARMS, MAIN_FLEET, KEEL_FLEET, KEEL_NOHOLD, KEEL_HOLD2, KEEL_LADDER, KEEL_H15].join(", ")})`);
     const scene = TN.tankScene(seed), starts = startsGiven || fleetStarts(scene, n), total = Math.round(seconds / dt), k = starts.length;
     let states = starts.map((p) => S.createState({ pos: [p.x, p.y, -p.depth], speed: START.speed, heading: p.heading, pitch: 0, bank: 0, gamma: 0, w: [0, 0, 0], model }));
     const alive = starts.map(() => true), mainOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { id: j, x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean), liveOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean);
@@ -128,5 +132,5 @@ export function flyFleet(pilot, seed, n, armName, { seconds = SECONDS_FLEET, dt 
         }
     }
     const snaps = navs.map((nv) => nv.snapshot());
-    return { arm: armName, seed, n, subs: k, subContacts, seaHits: snaps.reduce((m, s) => m + s.hits, 0), arrivals: snaps.reduce((m, s) => m + s.arrivals, 0), travel: snaps.reduce((m, s) => m + s.travel, 0), plans: snaps.reduce((m, s) => m + s.replans, 0), noRoutePlans: snaps.reduce((m, s) => m + (s.noRoutePlans || 0), 0), lost };
+    return { arm: armName, seed, n, subs: k, subContacts, seaHits: snaps.reduce((m, s) => m + s.hits, 0), arrivals: snaps.reduce((m, s) => m + s.arrivals, 0), travel: snaps.reduce((m, s) => m + s.travel, 0), plans: snaps.reduce((m, s) => m + s.replans, 0), noRoutePlans: snaps.reduce((m, s) => m + (s.noRoutePlans || 0), 0), fallbackPlans: snaps.reduce((m, s) => m + (s.fallbackPlans || 0), 0), lost };
 }
