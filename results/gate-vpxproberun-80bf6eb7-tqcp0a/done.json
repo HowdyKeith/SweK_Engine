@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxproberun-80bf6eb7-tqcp0a",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 166.952,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T15:52:14.845Z",
+ "note": ""
+}
