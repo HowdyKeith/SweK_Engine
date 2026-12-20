@@ -1,0 +1,105 @@
+
+1. THE CPU HALF (the rasters, the cameras and the objects: the same numbers on every box)   (the section before took 0.0 s)
+  PASS  the ten registered poses are five elevations at two yaws, 256 x 256 at fov 35
+  PASS  every CPU raster of the ten poses covers pixels (none is blank) and so does the CPU scene raster of the six stacks   15497 15041 16160 15775 16465 15980 16236 15818 14795 14624; six 33112
+  ----  KC1 HELD: 75/0: 0, 75/45: 0, 60/0: 0, 60/45: 0, 45/0: 0, 45/45: 0, 30/0: 0, 30/45: 0, 15/0: 0, 15/45: 0 (the pure gate asserts it)
+  PASS  the Arm F layouts are the registered ones: 100, 1000 and 10000 objects, and every object's ground point and top lie inside the 1280 x 720 perspective frame (the framing camera's own promise)
+  ----  perspStackRaster of one 256 x 256 frame on this box's node: 13.5, 14.6, 13.2 ms, median 13.5 ms (KC7's CPU side)
+  PASS  the reversed list of the six stacks is the forward list backwards (six objects, the first of one is the last of the other, the middle ones swapped)
+
+2. SWIFTSHADER: the same software renderer on every box (mechanics are asserted; every bound is read and described, not scored)   (the section before took 1.4 s)
+  PASS  the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader drive
+  PASS  the page reached a WebGL2 context and no page error was raised   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE); 15.8 s
+
+3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): the harness's hardware arguments first, each rung probed until one lands on a GPU   (the section before took 16.8 s)
+  ----  rung "the harness's hardware pair" (--enable-unsafe-webgpu --use-angle=d3d11 --enable-webgl --ignore-gpu-blocklist): ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) -- HARDWARE
+  ----  the run uses the rung "the harness's hardware pair"
+  PASS  the hardware run was launched with the arguments of the rung the probes picked, not with any other set
+  PASS  the hardware launch reached a WebGL2 context and no page error was raised   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3; 19.6 s
+
+4. THE OTHER BACKENDS ON THE SAME CARD (--use-angle = vulkan, gl, d3d11-warp; spelled from memory, not checked; a rung not reached is a reading, never retried with other flags)   (the section before took 21.2 s)
+  ----  ANGLE on Vulkan: reached "ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce GTX 1080 (0x00001B80)), NVIDIA)", 2.0 s, 0 page errors
+  PASS  ANGLE on Vulkan: the page reached WebGL2 and drew its job with no page error
+  ----  ANGLE on OpenGL: reached "ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1080/PCIe/SSE2, OpenGL 4.5.0)", 2.3 s, 0 page errors
+  PASS  ANGLE on OpenGL: the page reached WebGL2 and drew its job with no page error
+  ----  ANGLE on D3D11 WARP (--use-angle=d3d11-warp --enable-webgl --ignore-gpu-blocklist): software renderer "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 p" -- NOT REACHED
+
+5. THE ROWS ON "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh" (a SOFTWARE adapter, software launch)   (the section before took 9.2 s)
+  PASS  the ten pose draws and the two six-stack draws came back with no error from the page
+  PASS  the GPU frames are not blank and are of the CPU rasters' size: at every pose the GPU covers between half and twice the CPU raster's covered pixels, and so do the six stacks   poses 15495/15497 15038/15041 16154/16160 15770/15775 16465/16465 15983/15980 16234/16236 15817/15818 14795/14795 14635/14624; six 33115/33112
+  PASS  control (software launch): the GPU frames and the CPU rasters are the same pictures to 2 percent of the covered pixels at all ten poses and for the six stacks   worst pose 0.40 percent; six 0.35 percent
+  PASS  the page drew the objects the node computed its cameras from (the SHA-256 of the Arm F objects at 100 and 1000 stacks agrees)   fbb84bcb77d14ab2 f796b2a448e1c932
+  ----  arm C on this adapter: poses (differing / covered by the CPU raster) 75/0: 18/15497, 75/45: 33/15041, 60/0: 8/16160, 60/45: 7/15775, 45/0: 4/16465, 45/45: 13/15980, 30/0: 18/16236, 30/45: 29/15818, 15/0: 4/14795, 15/45: 59/14624; six forward against the CPU scene raster 117/33112, reversed against forward 0 (a software renderer: described, not scored)
+  ----  KC2 NOT READ (software reading: MISSED): GPU, one stack, 256 x 256, the ten poses: at most 0.1 percent of the CPU raster's covered pixels differ at every pose (hardware scored; software described) -- hardware 75/0: 18/15497, 75/45: 33/15041, 60/0: 8/16160, 60/45: 7/15775, 45/0: 4/16465, 45/45: 13/15980, 30/0: 18/16236, 30/45: 29/15818, 15/0: 4/14795, 15/45: 59/14624; software worst 59
+  PASS  KC3a (hard): six overlapping stacks in perspective: the draw is byte-identical when the object list is reversed   0 pixels differ
+  ----  KC3b NOT READ (software reading: MISSED): six overlapping stacks at elevation 45: the GPU frame is within 0.2 percent of the CPU scene raster's covered pixels -- 117 of 33112
+  PASS  KC4 (hard): mechanics: one draw call and exactly 2 * stacks * slices triangles at 100 and at 1000 stacks in perspective   100: 1 call, 3600 triangles, 1000: 1 call, 36000 triangles
+  ----  KC5 NOT READ (software reading: NOT READ): rig: the perspective path at N = 1000 and 10000 takes at most 1.5 times the oblique path's time at the same N, same launch -- not read
+  ----  KC6 NOT READ (software reading: NOT READ): rig: the perspective path at N = 10000 takes at most 16.7 ms a frame -- not read
+  ----  KC7 NOT READ (software reading: NOT READ): rig: one 256 x 256 perspective frame on the GPU is at least 20 times faster than perspStackRaster for the same frame -- not read
+  ----  WORDS (C): THE GPU PERSPECTIVE FRAME DIFFERS FROM THE CPU RASTER BY MORE THAN A TENTH OF A PERCENT AT A POSE; THE DRAW DOES NOT DEPEND ON OBJECT ORDER; NOT READ (a software renderer: described, not scored)
+  PASS  KD1 mechanics on SwiftShader at Arm F N = 50000: one draw call and exactly 2 * N * 18 triangles   1 call, 1800000 triangles
+  ----  table page n = 60 path = stack: ready true, error none, 0 page errors, 1 call(s), 1536 triangles, 60 objects
+  ----  table page n = 60 path = mesh: ready true, error none, 0 page errors, 4 call(s), 11232 triangles, 60 objects
+  ----  table page n = 6000 path = stack: ready true, error none, 0 page errors, 1 call(s), 153600 triangles, 6000 objects
+  ----  table page n = 6000 path = mesh: ready true, error none, 0 page errors, 4 call(s), 1123200 triangles, 6000 objects
+  PASS  all four table pages loaded, set their ready flag, and none raised an error (KE1's mechanics for every page, not only the first)
+  PASS  each table page drew exactly the object count in its query, the stack pages draw in one call, and the mesh pages draw in more than one call and in more triangles than the stack page of the same N   stack 60: 60 objects, 1 call(s); mesh 60: 60 objects, 4 call(s); stack 6000: 6000 objects, 1 call(s); mesh 6000: 6000 objects, 4 call(s)
+  PASS  control (software launch): the two N = 60 masks overlap and are not the same mask: 0.5 < IoU < 1 (SwiftShader read 0.9246; KE2 itself is the bound 0.90)   0.9246
+  PASS  the stack frame and the mesh frame at N = 60 are two different pictures (not the same bytes) and both are 1280 x 720
+  PASS  KE1 (hard): sprite-stack-table.html loads with no page error, sets its ready flag, and draws all its stacks in one call   ready true, error none, 1 call for 60 stacks
+  ----  KE2 NOT READ (software reading: HELD): N = 60 at the registered pose: the covered masks of the stack scene and the mesh scene have an intersection over union of at least 0.90 -- 0.9246 (39196 of 42392 pixels)
+  ----  KE5 HELD: N = 6000: the stack path draws at most a quarter of the mesh path's triangles -- stack 153600, mesh 1123200
+  ----  no WORDS (E) on a software adapter: the words quote the clock rows, which a software adapter does not read
+
+6. THE ROWS ON "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3" (a HARDWARE adapter, hardware launch, rung "the harness's hardware pair")   (the section before took 0.0 s)
+  PASS  the ten pose draws and the two six-stack draws came back with no error from the page
+  PASS  the GPU frames are not blank and are of the CPU rasters' size: at every pose the GPU covers between half and twice the CPU raster's covered pixels, and so do the six stacks   poses 15497/15497 15041/15041 16160/16160 15775/15775 16465/16465 15980/15980 16236/16236 15818/15818 14795/14795 14626/14624; six 33112/33112
+  PASS  the page drew the objects the node computed its cameras from (the SHA-256 of the Arm F objects at 100 and 1000 stacks agrees)   fbb84bcb77d14ab2 f796b2a448e1c932
+  PASS  KC7's clock took its 15 single frames, each a number of at least 0 ms   15
+  PASS  the perspective clocks ran the perspective material and the oblique clocks the oblique one (the page's own reading of its uniforms)
+  PASS  the clocks drew the objects the node computed its framing cameras from (hash of the Arm F objects at 1000 and 10000 stacks) and every clock took its 5 blocks
+  ----  KC7's GPU side: 15 single frames, 0.40, 0.50, 0.60, 0.60, 0.60, 0.50, 0.40, 0.40, 0.50, 0.60, 0.40, 0.50, 0.40, 2.20, 0.60 ms (a page clock on a 0.1 ms grid), median 0.500 ms
+  ----  arm C on this adapter: poses (differing / covered by the CPU raster) 75/0: 0/15497, 75/45: 0/15041, 60/0: 0/16160, 60/45: 0/15775, 45/0: 0/16465, 45/45: 1/15980, 30/0: 1/16236, 30/45: 0/15818, 15/0: 0/14795, 15/45: 5/14624; six forward against the CPU scene raster 2/33112, reversed against forward 0
+  ----  KC2 HELD: GPU, one stack, 256 x 256, the ten poses: at most 0.1 percent of the CPU raster's covered pixels differ at every pose (hardware scored; software described) -- hardware 75/0: 0/15497, 75/45: 0/15041, 60/0: 0/16160, 60/45: 0/15775, 45/0: 0/16465, 45/45: 1/15980, 30/0: 1/16236, 30/45: 0/15818, 15/0: 0/14795, 15/45: 5/14624; software worst 5
+  PASS  KC3a (hard): six overlapping stacks in perspective: the draw is byte-identical when the object list is reversed   0 pixels differ
+  ----  KC3b HELD: six overlapping stacks at elevation 45: the GPU frame is within 0.2 percent of the CPU scene raster's covered pixels -- 2 of 33112
+  PASS  KC4 (hard): mechanics: one draw call and exactly 2 * stacks * slices triangles at 100 and at 1000 stacks in perspective   100: 1 call, 3600 triangles, 1000: 1 call, 36000 triangles
+  ----  KC5 HELD: rig: the perspective path at N = 1000 and 10000 takes at most 1.5 times the oblique path's time at the same N, same launch -- 1000: 0.360 ms against 0.545 (0.66 times); 10000: 1.650 ms against 2.590 (0.64 times)
+  ----  KC6 HELD: rig: the perspective path at N = 10000 takes at most 16.7 ms a frame -- 1.650 ms
+  ----  KC7 HELD: rig: one 256 x 256 perspective frame on the GPU is at least 20 times faster than perspStackRaster for the same frame -- GPU 0.500 ms, CPU 13.5 ms (27 times)
+  ----  WORDS (C): THE GPU PERSPECTIVE FRAME MATCHES THE CPU RASTER AT ALL TEN POSES WITHIN A TENTH OF A PERCENT; THE DRAW DOES NOT DEPEND ON OBJECT ORDER; PERSPECTIVE COSTS AT MOST HALF AGAIN OF OBLIQUE
+  ----  the ladder, ms a frame (median [fastest, slowest] of 9 blocks of 20): F 50000: 8.930 [8.900, 8.965]; F 100000: 16.130 [15.975, 16.180]; F 200000: 29.915 [29.845, 30.015]; V 50000: 1.395 [1.385, 1.400]; V 100000: 2.465 [2.450, 2.475]; V 200000: 4.640 [4.615, 4.880]; Arm F N = 30000: 5.810 ms
+  PASS  every ladder cell took its 9 blocks, or says why it could not be drawn
+  ----  table page n = 60 path = stack: ready true, error none, 0 page errors, 1 call(s), 1536 triangles, 60 objects, 0.090 ms a frame (fastest 0.075, slowest 0.170)
+  ----  table page n = 60 path = mesh: ready true, error none, 0 page errors, 4 call(s), 11232 triangles, 60 objects, 0.145 ms a frame (fastest 0.095, slowest 0.340)
+  ----  table page n = 6000 path = stack: ready true, error none, 0 page errors, 1 call(s), 153600 triangles, 6000 objects, 1.000 ms a frame (fastest 0.945, slowest 1.180)
+  ----  table page n = 6000 path = mesh: ready true, error none, 0 page errors, 4 call(s), 1123200 triangles, 6000 objects, 0.555 ms a frame (fastest 0.480, slowest 0.670)
+  PASS  all four table pages loaded, set their ready flag, and none raised an error (KE1's mechanics for every page, not only the first)
+  PASS  each table page drew exactly the object count in its query, the stack pages draw in one call, and the mesh pages draw in more than one call and in more triangles than the stack page of the same N   stack 60: 60 objects, 1 call(s); mesh 60: 60 objects, 4 call(s); stack 6000: 6000 objects, 1 call(s); mesh 6000: 6000 objects, 4 call(s)
+  PASS  the stack frame and the mesh frame at N = 60 are two different pictures (not the same bytes) and both are 1280 x 720
+  PASS  KE1 (hard): sprite-stack-table.html loads with no page error, sets its ready flag, and draws all its stacks in one call   ready true, error none, 1 call for 60 stacks
+  ----  KE2 HELD: N = 60 at the registered pose: the covered masks of the stack scene and the mesh scene have an intersection over union of at least 0.90 -- 0.9246 (39196 of 42392 pixels)
+  ----  KE3 HELD: rig, throughput clock, N = 60: the stack path's frame takes at most the mesh path's -- stack 0.090 ms, mesh 0.145 ms
+  ----  KE4 MISSED: rig, N = 6000: the stack path's frame takes at most half of the mesh path's -- stack 1.000 ms, mesh 0.555 ms (1.80 of it)
+  ----  KE5 HELD: N = 6000: the stack path draws at most a quarter of the mesh path's triangles -- stack 153600, mesh 1123200
+  ----  KE6 HELD: rig, N = 6000: the stack path takes at most 16.7 ms -- 1.000 ms
+  ----  WORDS (E): THE STACK SCENE AND THE MESH SCENE COVER THE SAME PIXELS TO AN OVERLAP OF 0.90 OR MORE; AT 6000 OBJECTS THE STACK PATH TAKES MORE THAN HALF THE MESH PATH'S TIME; AND DRAWS A QUARTER OF ITS TRIANGLES OR FEWER
+
+7. ARM D: THE LADDER ABOVE 30,000 STACKS (KD1 to KD8)   (the section before took 0.0 s)
+  PASS  KD1 (hard): hardware: at N = 50000, 100000 and 200000 in both layouts, one draw call and exactly 2 * N * 18 triangles   F 50000: 1 call, 1800000 triangles; F 100000: 1 call, 3600000 triangles; F 200000: 1 call, 7200000 triangles; V 50000: 1 call, 1800000 triangles; V 100000: 1 call, 3600000 triangles; V 200000: 1 call, 7200000 triangles
+  ----  KD2 HELD: rig, throughput clock: Arm V at N = 200000 takes at most 16.7 ms -- 4.640 ms
+  ----  KD3 HELD: rig: Arm F at N = 50000 takes at most 16.7 ms -- 8.930 ms (Round F's slope gives 9.5 ms)
+  ----  KD4 HELD: rig: Arm F at N = 100000 takes at most 33.3 ms -- 16.130 ms (the slope gives 18.5 ms)
+  ----  KD5 HELD: rig: Arm F at N = 200000 takes at most 66.7 ms -- 29.915 ms (the slope gives 36.3 ms)
+  ----  KD6 HELD: rig: over 9 repeats at Arm F N = 100000 the slowest block is at most 1.5 times the fastest -- 16.180 against 15.975 ms (1.01 times)
+  ----  KD7 HELD: at least two distinct non-software renderer strings reach WebGL2 on the rig -- 3: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) | ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce GTX 1080 (0x00001B80)), NVIDIA) | ANGLE (NVIDIA Corporation, NVIDIA GeForce GTX 1080/PCIe/SSE2, OpenGL 4.5.0)
+  ----  KD8 HELD: every extra non-software backend reached takes Arm F N = 30000 within 2 times the D3D11 rung's time -- ANGLE on Vulkan: 5.870 ms against 5.810; ANGLE on OpenGL: 5.675 ms against 5.810
+  ----  WORDS (D): ARM F COSTS 8.9, 16.1 AND 29.9 MS A FRAME AT 50,000, 100,000 AND 200,000 STACKS; ALL THREE COSTS STAY INSIDE THEIR REGISTERED FRAME-TIME BOUNDS; MORE THAN ONE BACKEND REACHED A GPU
+  ----  ANGLE on D3D11 WARP: NOT REACHED (software renderer ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C))
+
+8. THE GATE'S OWN CLOCK (row KH4)   (the section before took 0.0 s)
+  ----  KH4 HELD: the scale Run gate takes 600 s or less on the rig -- 48.7 s so far
+  PASS  the gate's clock is a number (a verdict is not asserted)
+
+37/37 checks pass
