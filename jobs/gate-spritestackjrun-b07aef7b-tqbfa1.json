@@ -11,5 +11,6 @@
  "commit": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round J (sprite stacking, docs/sprite-stacking.md section 11): the registered rig read, read ONCE: D1-D6 and D9 on the GTX 1080's hardware adapter, M9-M11, D7 and D8 (CPU, same on every box)"
+ "note": "Round J (sprite stacking, docs/sprite-stacking.md section 11): the registered rig read, read ONCE: D1-D6 and D9 on the GTX 1080's hardware adapter, M9-M11, D7 and D8 (CPU, same on every box)",
+ "sig": "f97fb4981d4b4423411dc2db3816774528609fa9091b887244bc9fd5011e2cd7"
 }
