@@ -1,0 +1,41 @@
+13b. THE REGISTERED EXPERIMENT (cube 256, 157 frames a flight, four passes), on a HARDWARE adapter only, printed (a software adapter's registered read is the command's own run, committed unread)   (the section before took 25.5 s)
+  PASS  the registered run ran on a named hardware adapter: cube 256, 757 cells, 157 frames a flight, no shortening, no page error   nvidia pascal; hearing on; 115.0 s
+  PASS  LIVENESS at the registered size: the LOOM's last frame's values differ from its first's in at least 10 cells, and PASS's too   loom 349, recede 349, pass 177
+  ----  the registered experiment, launched with the harness's hardware arguments (hearing on), 115.0 s of this gate's clock, and the forecasts of section 47 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  adapter: nvidia pascal (hardware); cube 256; 757 cells; hearing on; flights loom 157, recede 157, pass 157 frames
+  ----  built once: frame 256.2 ms, maps 272.4 ms
+  ----  MOSAIC LONE, ms median (min, max): gpu 1.60 (1.30, 4.70), bridge 0.100 (0.000, 0.600), step 2.000 (0.600, 4.90); the frame 3.80, p90 4.40, max 7.90 over 471 frames
+  ----  MOSAIC PIPELINED, ms: step median 3.10, p90 3.90, max 14.6 over 468 steps; wall a frame by flight 3.23, 3.17, 3.29
+  ----  MOSAIC the Giant Fiber over the series, ms a flight: loom 3.10, recede 0.90, pass 0.30
+  ----  mosaic loom: chain 90 spikes, first frame 152 (50.5 degrees), N_act peak 10 at 156; key path 90 spikes, first frame 152, N_act peak 10
+  ----  mosaic recede: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  mosaic pass: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  SMOOTH LONE, ms median (min, max): gpu 1.90 (1.60, 6.20), bridge 1.300 (1.100, 2.400), step 2.000 (0.500, 5.10); the frame 5.10, p90 6.40, max 9.80 over 471 frames
+  ----  SMOOTH PIPELINED, ms: step median 3.80, p90 5.80, max 19.9 over 468 steps; wall a frame by flight 4.09, 4.58, 4.68
+  ----  SMOOTH the Giant Fiber over the series, ms a flight: loom 0.20, recede 0.60, pass 1.50
+  ----  smooth loom: chain 90 spikes, first frame 150 (42.7 degrees), N_act peak 11 at 156; key path 90 spikes, first frame 150, N_act peak 11
+  ----  smooth recede: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  smooth pass: chain 0 spikes, first frame none (- degrees), N_act peak 0 at 0; key path 0 spikes, first frame none, N_act peak 0
+  ----  pooled over both lone passes: gpu median 1.80, step median 2.000 ms
+  ----  the card's values against the key's (percent of full scale): median 0.000, p95 0.002, max 1.670, over 356547 values
+  ----  the pipelined values against the lone: mosaic 0 of 471 frames differ, smooth 0 of 471; the two lone passes 0 of 471; N_act series pipelined against lone equal
+  ----  liveness: cells that differ between a flight's first and last frame: loom 349, recede 349, pass 177 of 757
+  ----  the node's re-run of the page's values: equal
+  ----  FORECAST C1: HELD -- the six chain flights give the registered verdicts: LOOM fires, RECEDE and PASS are silent, in both variants   mosaic: loom 90, recede 0, pass 0 spikes; smooth: loom 90, recede 0, pass 0 spikes
+  ----  FORECAST C2: HELD -- LOOM's first-spike frame is within 1 of the key path's, in both variants   mosaic: 152 against 152; smooth: 150 against 150
+  ----  FORECAST C3: HELD -- LOOM's N_act peak is within 2 of the key path's, in both variants   mosaic: 10 against 10; smooth: 11 against 11
+  ----  FORECAST C4: HELD -- the card's cell values against the key's: median <= 0.02, p95 <= 1.5, max <= 4 percent of full scale   median 0.000, p95 0.002, max 1.670 over 356547 values
+  ----  FORECAST C5: HELD -- the page's N_act series and spikes equal the node's re-run of the page's own values, in every flight and both variants   equal
+  ----  FORECAST C6: HELD -- the pipelined pass's cell values equal the lone pass's, bit for bit, in both variants   mosaic 0 of 471 frames differ, smooth 0 of 471
+  ----  FORECAST C7: HELD -- the card's lone trip median is 1.5 to 3.6 ms   1.80 ms (min 1.30, max 6.20)
+  ----  FORECAST C8: HELD -- the bridge: MOSAIC median <= 0.3 ms and SMOOTH median 0.2 to 2 ms   mosaic 0.100, smooth 1.300 ms
+  ----  FORECAST C9: HELD -- the model's step median is 0.5 to 3 ms   2.000 ms (min 0.500, max 5.10)
+  ----  FORECAST C10: HELD -- the lone chain's median is <= 10 ms a frame, in both variants   mosaic 3.80, smooth 5.10 ms
+  ----  FORECAST C11: HELD -- the lone chain's p90 is <= 10 ms and its maximum <= 20 ms, in both variants   mosaic p90 4.40, max 7.90; smooth p90 6.40, max 9.80 ms
+  ----  FORECAST C12: MISSED -- the card's lone trip is the largest single link of the lone chain (by median), in both variants   mosaic: gpu 1.60, bridge 0.10, step 2.00; smooth: gpu 1.90, bridge 1.30, step 2.00 ms
+  ----  FORECAST C13: MISSED -- the pipelined chain's median is at least 1 ms below the lone chain's, in both variants   mosaic: 3.80 lone, 3.10 pipelined; smooth: 5.10 lone, 3.80 pipelined ms
+  ----  FORECAST C14: MISSED -- the pipelined chain's median is <= 1.3 x (the bridge's median + the model's), in both variants   mosaic: 3.10 against 2.73; smooth: 3.80 against 4.29 ms
+  PASS  the registered forecasts were graded and printed (a verdict is not asserted)
+
+14. THE GATE'S OWN COST   (the section before took 120.5 s)
+  ----  forecast C15: MISSED -- the gate runs in 120 s or less here   147.2 s (of which the registered hardware run of 13b: 115.0 s; graded on the whole clock, as registered) (the section 14 line is the last the gate prints before its verdict)

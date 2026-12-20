@@ -1334,6 +1334,11 @@ export const EXCLUDED = Object.freeze([
     // kernels share the name. This entry says what the fly's one is, so its accounting no longer rests on the collision; the name match itself is this census's, older than the fly eye, and left as it is.
     Object.freeze({ id: "flyLumaPass.LUMA_WGSL", kind: "lives on its own gate",
                     why: "the fly eye's render target to luminance, one face a dispatch, reading a texture_2d the corpus's buffer harness cannot bind; graded against packLuma by tools/ship/flyCaptureCost-selfcheck and, over six targets in one submit, by tools/ship/flySubmit-selfcheck" }),
+    // v4950 -- the fly-brain line (Shiu et al. 2024's whole-brain LIF model on WebGPU), merged with its WGSL producers unaccounted: the census named both below, so they are named here.
+    Object.freeze({ id: "lifShiuWgsl.lifWgsl", kind: "lives on its own gate",
+                    why: "brain/lifShiuWgsl.mjs's lifWgsl() emits the whole-brain LIF step as one compute kernel with nine bindings (a uniform and eight storage buffers: the state, the spike ring, the connectome rows and synapses, the input and the record) and options for the rule (brian2 or the port), eps and skipLoad; it is graded against the CPU model by brain/lifShiuWgsl-selfcheck.mjs on a real device, spike for spike (the integer ring makes the sums independent of the order threads add them in), not by this corpus" }),
+    Object.freeze({ id: "lifShiuWgsl.LIF_WGSL", kind: "lives on its own gate",
+                    why: "lifWgsl() with the default options, kept as a constant for the census; graded by brain/lifShiuWgsl-selfcheck.mjs (and the live page by brain/flyBrainPage-selfcheck.mjs), not by this corpus" }),
 ]);
 
 /**

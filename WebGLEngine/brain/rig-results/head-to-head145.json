@@ -1,0 +1,158 @@
+{
+ "round": "H145",
+ "smoke": false,
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "loadSeconds": 8.036,
+ "loaded": {
+  "adapter": "nvidia / pascal",
+  "sugar": 20,
+  "mn9": 2,
+  "pinned": true,
+  "engine": "gpu",
+  "active": null,
+  "running": false,
+  "steps": 0,
+  "spikes": 0,
+  "n": 138639,
+  "E": 15091983,
+  "kind": "flywire",
+  "status": "FlyWire graph (the pinned v783 files; 20 sugar GRNs, 2 MN9) ready on WebGPU. Press Run."
+ },
+ "gpu": [
+  {
+   "seed": 0,
+   "counts": [
+    60,
+    98
+   ],
+   "seen": 15487,
+   "ms": 466.5,
+   "engine": "gpu"
+  },
+  {
+   "seed": 1,
+   "counts": [
+    59,
+    98
+   ],
+   "seen": 15912,
+   "ms": 146.0999999642372,
+   "engine": "gpu"
+  },
+  {
+   "seed": 2,
+   "counts": [
+    69,
+    108
+   ],
+   "seen": 16960,
+   "ms": 139.5,
+   "engine": "gpu"
+  },
+  {
+   "seed": 3,
+   "counts": [
+    62,
+    96
+   ],
+   "seen": 16135,
+   "ms": 136.79999995231628,
+   "engine": "gpu"
+  },
+  {
+   "seed": 4,
+   "counts": [
+    61,
+    89
+   ],
+   "seen": 15346,
+   "ms": 132.4000000357628,
+   "engine": "gpu"
+  }
+ ],
+ "cpu": [
+  {
+   "seed": 0,
+   "counts": [
+    60,
+    98
+   ],
+   "seen": 15487,
+   "ms": 9647.5,
+   "engine": "cpu"
+  },
+  {
+   "seed": 1,
+   "counts": [
+    59,
+    98
+   ],
+   "seen": 15912,
+   "ms": 9035.800000011921,
+   "engine": "cpu"
+  }
+ ],
+ "errors": [],
+ "live": {
+  "adapter": "nvidia / pascal",
+  "sugar": 20,
+  "mn9": 2,
+  "pinned": true,
+  "engine": "gpu",
+  "active": null,
+  "running": false,
+  "steps": 10350,
+  "spikes": 16573,
+  "n": 138639,
+  "E": 15091983,
+  "kind": "flywire",
+  "status": "FlyWire graph (the pinned v783 files; 20 sugar GRNs, 2 MN9): paused at 1035.0 ms.",
+  "watched": [
+   "MN9 left 61 Hz",
+   "MN9 right 100 Hz"
+  ],
+  "speed": "0.101 ms/step (1.0x slower than real time)"
+ },
+ "final": {
+  "adapter": "nvidia / pascal",
+  "sugar": 20,
+  "mn9": 2,
+  "pinned": true,
+  "engine": "cpu",
+  "active": null,
+  "running": false,
+  "steps": 0,
+  "spikes": 0,
+  "n": 138639,
+  "E": 15091983,
+  "kind": "flywire",
+  "status": "FlyWire graph (the pinned v783 files; 20 sugar GRNs, 2 MN9) ready on the CPU (skipping neurons at rest). Press Run."
+ },
+ "checks": [
+  {
+   "name": "1 the page's WebGPU adapter is hardware",
+   "ok": true,
+   "detail": "nvidia / pascal"
+  },
+  {
+   "name": "2 the page reports the pinned files, 138,639 neurons, 15,091,983 connections, 20 sugar GRNs and both MN9",
+   "ok": true,
+   "detail": "{\"kind\":\"flywire\",\"pinned\":true,\"n\":138639,\"E\":15091983,\"sugar\":20,\"mn9\":2}"
+  },
+  {
+   "name": "3 no page error",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "gpuSame": true,
+  "cpuSame": true,
+  "verdict": "THE PAGE IS THE MODEL"
+ },
+ "seconds": 31.452
+}

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 521,
+ "count": 522,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1310,6 +1310,13 @@
    "t": "SweK &middot; FLIP/PIC Fluid (WebGPU)",
    "d": "",
    "g": "webgpu",
+   "p": 0
+  },
+  {
+   "f": "fly-brain.html",
+   "t": "SweK &middot; Fly Brain",
+   "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
+   "g": "recentnew",
    "p": 0
   },
   {

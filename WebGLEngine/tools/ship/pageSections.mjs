@@ -760,8 +760,10 @@ export const SECTIONS = [
       // Game Theory. vpinball.html (first committed 2026-12-15) is listed here for its week as well as in its drawer (Opt-in: somebody else's work), as the rule above allows.
       // v4949: pinball-brain.html, the pinball round's original table (merged from claude/tier-2-keys-patch-4lwhzk), linked on server.html in the ship that published it;
       // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
-      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15" },
-      pages: ["vpinball.html", "pinball-brain.html"] },
+      // v4950: fly-brain.html, the fly brain run live in the browser (merged from claude/wizardly-einstein-wr30pd), linked on server.html in this ship (pageReach found it unlinked on the merged tree);
+      // first committed 2026-12-17. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17" },
+      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

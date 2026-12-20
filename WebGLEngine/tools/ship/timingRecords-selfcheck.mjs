@@ -182,8 +182,31 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
     const STALE_AT_V4871 = Object.freeze([
         Object.freeze({ gate: "tools/ship/frozenRecords-selfcheck.mjs", runs: Object.freeze([996, 928, 920]) }),
     ]);
+    // *** v4950 -- FOURTEEN MORE, ARRIVING WITH THE ROTATION AND THE VERDICT'S ALONE READINGS, AND THE MARK STAYS AT 9. *** The two serial loops and the verdict's alone re-runs
+    // took 14 gates to completion alone at 0.5-12.5 s where gate-timings.json holds the full suite's 1.3-25.6 s, and the unexplained count read 14 against the frozen 9. Each was run three times
+    // alone at HEAD on the box that took the sweep reading (exit 0 every time; the box's own spawn included): the runs' medians sit within 12% of the verdict's alone readings and none
+    // reads what the record says. Named the same way as v4860's and held to the same test, which is the gate's own: a gate is excused only where its runs' median is within 10% of the
+    // sweep's reading AND the record is at least 1.5x that median -- so those whose runs sit further from the sweep (runnerReach, temporalLock, ruleMove, by the figures here) stay unexplained
+    // and are counted against the mark, which is NOT raised. WHY the full suite read them 2-5x slower is not established here (load, box or an older code state); the record is not hand-edited.
+    // SABOTAGED v4950: STALE_AT_V4950 emptied -> 1 RED (the ratchet row, 14 against 9); restored, md5 verified.
+    const STALE_AT_V4950 = Object.freeze([
+        Object.freeze({ gate: "tools/ship/roundTrip-selfcheck.mjs", runs: Object.freeze([1534, 1477, 1477]) }),
+        Object.freeze({ gate: "tools/ship/runnerReach-selfcheck.mjs", runs: Object.freeze([1370, 1438, 1463]) }),
+        Object.freeze({ gate: "render/temporalLock-selfcheck.mjs", runs: Object.freeze([1545, 1512, 1506]) }),
+        Object.freeze({ gate: "tools/ship/wasmDoors-selfcheck.mjs", runs: Object.freeze([1060, 1051, 1035]) }),
+        Object.freeze({ gate: "tools/roundhouse/swekWebviewApk-selfcheck.mjs", runs: Object.freeze([534, 543, 523]) }),
+        Object.freeze({ gate: "brain/subSquad-selfcheck.mjs", runs: Object.freeze([863, 923, 872]) }),
+        Object.freeze({ gate: "render/temporalRingFloor-selfcheck.mjs", runs: Object.freeze([1209, 1213, 1260]) }),
+        Object.freeze({ gate: "tools/ship/ruleMove-selfcheck.mjs", runs: Object.freeze([1870, 1880, 1885]) }),
+        Object.freeze({ gate: "tools/ship/voxelHome-selfcheck.mjs", runs: Object.freeze([13531, 13650, 13454]) }),
+        Object.freeze({ gate: "render/temporalLockGPU-selfcheck.mjs", runs: Object.freeze([1586, 1586, 1576]) }),
+        Object.freeze({ gate: "tools/ship/precisionProbe-selfcheck.mjs", runs: Object.freeze([1038, 1000, 1009]) }),
+        Object.freeze({ gate: "tools/ship/peerBrainFleet-selfcheck.mjs", runs: Object.freeze([1866, 1777, 1680]) }),
+        Object.freeze({ gate: "render/holeFillGPU-selfcheck.mjs", runs: Object.freeze([1104, 1101, 1125]) }),
+        Object.freeze({ gate: "brain/subTournament-selfcheck.mjs", runs: Object.freeze([1308, 1232, 1235]) }),
+    ]);
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871];
+    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950];
     const explained = (x) => named.some((e) => e.gate === x.k && e.runs.length >= 3 &&
         Math.abs(med(e.runs) - x.s) / x.s <= 0.10 && x.g >= 1.5 * med(e.runs));
     const gateHigherUnexplained = cmp.filter((x) => x.r >= 2 && x.g > x.s && !explained(x)).length;

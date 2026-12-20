@@ -58,3 +58,42 @@ training; each champion plays them once.
 `node tools/ship/takePinball5.mjs run [--jobs N]`: 18 trainings (about 30 core-minutes each) and the two audits, into
 `brain/pinball5Round.jsonl`, committed whole before `... read`. A resumed run is said in the result. The verdict will be
 section 8, "The result".
+
+## 8. The result (read once, 2026-12-16, from `brain/pinball5Round.jsonl` as committed unread at 62b009381; sha256 ebfc69d5...)
+The checks held: 8 brains of each group trained once with the recipe and its return on round 4's table, brain 1 of each
+trained twice the same, each champion the one the records choose, every audit ball played once by every player, every launch
+at 0.5. The round ran once, in one run of 216.0 minutes, with no restart. The champions by validation are TIME brain 1 (44.57)
+and MIX brain 6 (45.28).
+
+| player | mean s | median s | mean points | median points | alive at 60 s | launches a ball |
+|---|---|---|---|---|---|---|
+| TIME | 42.29 | 52.16 | 1701 | 1800 | 274 | 1.478 |
+| MIX | 40.19 | 46.93 | 1698 | 1900 | 244 | 1.400 |
+| SCRIPTED | 42.42 | 53.52 | 1001 | 900 | 277 | 1.347 |
+| NONE | 6.25 | 5.75 | 187 | 100 | 0 | 1.015 |
+| RANDOM | 24.70 | 19.40 | 936 | 800 | 54 | 1.252 |
+
+| question | sign test, paired by ball, a tie counted against the claim | word |
+|---|---|---|
+| Q1 | TIME against SCRIPTED on seconds: 218 above, 240 below, 142 equal, p 1.0 | `THE TIME-TRAINED BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON TIME` |
+| Q2 | TIME against MIX on seconds: 255 above, 216 below, 129 equal, p 1.0 | `TRAINING FOR TIME ALONE CANNOT BE TOLD APART FROM TRAINING FOR TIME AND POINTS ON TIME` |
+
+Two tests at alpha 0.01 each, no correction across them. Described: on points, TIME against SCRIPTED 418 above, 152 below,
+30 equal; MIX against SCRIPTED 418 to 145; TIME against MIX 278 to 287; on seconds, MIX against SCRIPTED 213 to 253, 134 equal.
+
+**Against the expectations:** Q1 LONGER (30): **did not come**; Q1 CANNOT (50): **came**; Q1 SHORTER (20): **did not come**.
+Q2 LONGER (25): **did not come**; Q2 CANNOT (65): **came**; Q2 SHORTER (10): **did not come**.
+
+**What it says.** A brain trained for seconds of play alone does not keep the ball alive longer than the hand-written rule on
+this table, and dropping the points from the return does not change how long the ball lives. Section 6 said what a Q2 CANNOT
+means: round 4's result (more points, no more time) is not because the points pulled the training away from time. This
+trainer at this budget, from these six numbers, matches the rule on time and does not beat it, now in four rounds.
+
+**Read after seeing the scores, and not tested:**
+* With ties dropped (the usual sign test, not the registered one), Q1 would read 218 to 240, p 0.33, and Q2 255 to 216, p 0.080.
+  Neither would reach 0.01, so the words would be the same. Most ties are balls both players kept alive the full 60 s.
+* The brain trained for time alone still scores far more points than the rule: 1,701 a ball to 1,001, and 418 balls to 152.
+  So its points lead is not something the points term in the return taught it; it comes with flipping the way this trainer finds.
+* The MIX champion has the fewest balls alive at 60 s of the three trained or scripted players (244 against TIME's 274 and the
+  script's 277), and on seconds splits 213 to 253 against the script. Like round 4's BS, the extra points come with no more time.
+Of this table, this simulation and this trainer; nothing here is of a real machine, and nothing yet of Visual Pinball X.

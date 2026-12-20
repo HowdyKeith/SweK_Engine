@@ -171,14 +171,24 @@ sec("3. *** THE CLAMP AT 1: A FAST PASS MOVES NOTHING, AND ON THIS FILE THAT SAV
         `non-trivial: ${symEvicted.length} gate(s) sit under the wall by a margin smaller than this file's ` +
         `own measured 1.5% box variation, and a symmetric correction throws every one of them out -- for a ` +
         `box that was never slow.`);
+    // v4950 -- A READING THAT DID NOT MOVE ON THE PAGE IS NOT ONE THAT WAS NOT DIVIDED. The tool files `ms` to one decimal (quickSweep.mjs: +ms.toFixed(1)), so under a stored scale of 1.0004 -- a real one, 0.04% over the
+    // box's own history -- every reading under about 125 ms divides to a figure that prints the same as its raw one (109 / 1.0004 = 108.96 -> 109.0), and `r.ms !== r.raw` read those as "inert". The ship verdict that
+    // graded the committed record found it red (ai-bridge/aiUsageBridge 109 -> 109, scale 1.0004) and the next record, with no scale that close to 1, read green: the row depended on the box's speed that pass. A reading may
+    // now print unmoved only where the division is below the printed decimal (under 0.05 ms); a large scale that moved nothing is still red, and the controls below say so.
+    const movedOrRounded = (r) => r.scale > 0 && (r.ms !== r.raw || Math.abs(r.raw / r.scale - r.raw) < 0.05);
     ok("  and the correction is live rather than inert: readings did move",
         // v4886 -- LIVE MEANS "THE SCALE WAS LOOKED UP AND APPLIED", NOT "A READING MOVED". The clamp at 1 is the rule: on a pass whose box ran at or
         // under its own history (0.9926 at the v4886 verdict) nothing is divided, correctly, and the old condition read that as inert. So movement is
         // required only when some applicable scale exceeds 1; otherwise the measured population must be non-empty and every scale in it well-formed.
         (scales.some((x) => x > 1) ? norm.rescaled.length > 0 : measured.length > 0 && scales.every((x) => x > 0)) &&
-        norm.rescaled.every((r) => r.scale > 0 && r.ms !== r.raw),
+        norm.rescaled.every(movedOrRounded),
         `${norm.rescaled.length} readings divided by a measured scale. A run where this went to zero would ` +
         `mean the whole rule had quietly stopped applying, which is the failure a green subset row cannot see.`);
+    // SABOTAGE LOG v4950, two runs, each restored md5-identical (e7e21bc3...): (1) movedOrRounded made `() => true` -> 1 RED, the CONTROL row below, by name; (2) the row put back to the old `r.ms !== r.raw` and run against
+    // the record committed at the fourth verdict (stored scale 1.0004) -> 1 RED, "and the correction is live rather than inert", the very row the fifth verdict named; the new rule reads 0 RED on that same record and on the next one.
+    ok("  CONTROL: an unmoved reading passes only where the division is below the printed decimal -- 109 ms at scale 1.0004 does, 5,000 ms at scale 1.2 does not, and 4,166.7 at 1.2 is moved",
+        movedOrRounded({ raw: 109, ms: 109, scale: 1.0004 }) === true && movedOrRounded({ raw: 5000, ms: 5000, scale: 1.2 }) === false && movedOrRounded({ raw: 5000, ms: 4166.7, scale: 1.2 }) === true &&
+        movedOrRounded({ raw: 109, ms: 108.9, scale: 0 }) === false);
 }
 
 // =============================================================================================================

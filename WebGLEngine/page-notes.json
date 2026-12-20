@@ -446,6 +446,16 @@
   "brain/FLY_GAIN_SHORT_TALLY_ALL_WIP.md": "the length-or-direction round on all 1,200 lives: a registration withdrawn before it ran, because the question was answered on mixed lives; nothing for a reader to run",
   "brain/FLY_LIFE_SEEDS_MIXED_WIP.md": "the registration of a round's lives drawn from a mixed stream (fly-life-seeds-mixed), which later rounds draw from; nothing for a reader to run",
   "brain/STEALTH_WRITEUP.md": "the stealth series' draft write-up (can fly and crab looming-detector models reproduce the stripe effect in Santon et al. 2025), every number traced to a numbered round in STEALTH_ROUNDS_WIP.md; a draft, nothing for a reader to run",
-  "brain/STEALTH_SERIES_SUMMARY.md": "the stealth series summarised for publication (49 rounds, 2026-11-15 to 2026-12-06): the question, the method, the models, what holds, the withdrawals and the open problems; the rounds themselves are brain/STEALTH_ROUNDS_WIP.md"
+  "brain/STEALTH_SERIES_SUMMARY.md": "the stealth series summarised for publication (49 rounds, 2026-11-15 to 2026-12-06): the question, the method, the models, what holds, the withdrawals and the open problems; the rounds themselves are brain/STEALTH_ROUNDS_WIP.md",
+  "brain/FLY_ESCAPE_EARLY_WARNING_WIP.md": "the fly-escape series' round 31 (a later warning in the training of the escape net) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_ESCAPE_HOLD_WIP.md": "the fly-escape series' round 33 (the jump held until a strike is near) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLYSIM_REVIEW.md": "a read of pskeough/flysim and four of its owner's other repositories, read and not run, with the licence table and four backlog items filed in tools/ship/nextRounds.mjs; a review, nothing for a reader to run",
+  "brain/FLY_ESCAPE_RESTART_WIP.md": "the fly-escape series' round 32 (restarting a training on the warning) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md": "the length-and-direction overlap round (do the two parts of the correction add to more than the whole) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/PINBALL10_WIP.md": "pinball round 10's registration and verdict (a brain trained three times as long, on unseen tables); nothing for a reader to run",
+  "brain/PINBALL6_WIP.md": "pinball round 6's registration and verdict (does the brain carry over to tables it was never trained on); later pinball rounds draw on it; nothing for a reader to run",
+  "brain/PINBALL7_WIP.md": "pinball round 7's registration and verdict (can a brain play from a picture of the table instead of the ball's coordinates); later pinball rounds draw on it; nothing for a reader to run",
+  "brain/PINBALL8_WIP.md": "pinball round 8's registration and verdict (does training on many tables play unseen tables better); later pinball rounds draw on it; nothing for a reader to run",
+  "brain/PINBALL9_WIP.md": "pinball round 9's registration and verdict (a brain told where the ball is relative to the flippers); later pinball rounds draw on it; nothing for a reader to run"
  }
 }

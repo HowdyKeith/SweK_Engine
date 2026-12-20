@@ -1,0 +1,191 @@
+{
+ "round": "H144",
+ "smoke": false,
+ "n": 138639,
+ "sugar": {
+  "found": 20,
+  "missing": [
+   "720575940620900446"
+  ]
+ },
+ "mn9": {
+  "found": 2
+ },
+ "arms": {
+  "control": {
+   "silenced": 0,
+   "missing": [],
+   "trials": [
+    [
+     60,
+     98
+    ],
+    [
+     59,
+     98
+    ],
+    [
+     69,
+     108
+    ],
+    [
+     62,
+     96
+    ],
+    [
+     61,
+     89
+    ],
+    [
+     57,
+     91
+    ],
+    [
+     57,
+     91
+    ],
+    [
+     57,
+     92
+    ],
+    [
+     60,
+     97
+    ],
+    [
+     60,
+     93
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    60.2,
+    95.3
+   ]
+  },
+  "rExtra": {
+   "silenced": 2,
+   "missing": [],
+   "trials": [
+    [
+     71,
+     75
+    ],
+    [
+     59,
+     67
+    ],
+    [
+     60,
+     70
+    ],
+    [
+     60,
+     70
+    ],
+    [
+     59,
+     64
+    ],
+    [
+     62,
+     65
+    ],
+    [
+     62,
+     67
+    ],
+    [
+     64,
+     70
+    ],
+    [
+     52,
+     62
+    ],
+    [
+     61,
+     69
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    61,
+    67.9
+   ]
+  },
+  "lInhibitor": {
+   "silenced": 1,
+   "missing": [],
+   "trials": [
+    [
+     77,
+     98
+    ],
+    [
+     84,
+     105
+    ],
+    [
+     88,
+     117
+    ],
+    [
+     82,
+     107
+    ],
+    [
+     73,
+     103
+    ],
+    [
+     77,
+     99
+    ],
+    [
+     77,
+     98
+    ],
+    [
+     78,
+     103
+    ],
+    [
+     79,
+     97
+    ],
+    [
+     84,
+     104
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    79.9,
+    103.1
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "1 the files match their pins; 20 sugar GRNs and both MN9 found; every arm's silenced neurons found",
+   "ok": true,
+   "detail": "20 sugar, 2 MN9"
+  },
+  {
+   "name": "2 the control's per-trial MN9 counts equal the rig's H142 trials exactly",
+   "ok": true,
+   "detail": "[[60,98],[59,98],[69,108],[62,96],[61,89],[57,91],[57,91],[57,92],[60,97],[60,93]]"
+  },
+  {
+   "name": "3 every voltage finite in every arm",
+   "ok": true
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "verdict": "EXPLAINED",
+  "rightWithRExtraSilenced": 67.9
+ },
+ "seconds": 181.386
+}

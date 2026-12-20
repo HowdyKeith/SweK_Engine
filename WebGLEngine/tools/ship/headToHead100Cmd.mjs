@@ -38,10 +38,29 @@ const W_ = (w) => loadWeights(w.manifest, w.bytes);
 const plain = (r) => { const { final, ...ref } = r.ref; return { ...r, ref }; };
 const run = (cmd, a, o = {}) => spawnSync(cmd, a, { encoding: "utf8", shell: false, ...o });
 
-const PROBE_PY = "import json\nout = {}\ntry:\n import torch; out['torch'] = torch.__version__; out['cuda'] = bool(torch.cuda.is_available())\nexcept Exception: pass\ntry:\n import warp; out['warp'] = warp.config.version\nexcept Exception: pass\ntry:\n import triton; out['triton'] = triton.__version__\nexcept Exception: pass\nprint(json.dumps(out))\n";
+// 2026-12-16 (item 6, Keith: "do all 6"): the probe also reads the card's compute capability and compiles and runs one tiny Triton kernel,
+// importing the libdevice module NeDO's fused kernels import (nedo/nn/fused.py). A GTX 1080 is 6.1, and whether this Triton builds for it
+// is the question; an import that works says nothing about that. Triton's @jit reads its function's source, so the probe is a file, not -c.
+const PROBE_PY = [
+    "import json", "out = {}",
+    "try:", " import torch; out['torch'] = torch.__version__; out['cuda'] = bool(torch.cuda.is_available())",
+    " if out['cuda']: out['cc'] = '%d.%d' % torch.cuda.get_device_capability(0)",
+    "except Exception: pass",
+    "try:", " import warp; out['warp'] = warp.config.version", "except Exception: pass",
+    "try:", " import triton; out['triton'] = triton.__version__", "except Exception: pass",
+    "if out.get('cuda') and out.get('triton'):",
+    " try:",
+    "  import triton.language as tl", "  import triton.language.extra.cuda.libdevice as libdevice",
+    "  @triton.jit", "  def _k(X, N: tl.constexpr):", "   i = tl.arange(0, N)", "   tl.store(X + i, libdevice.sqrt(tl.load(X + i)) + 1.0)",
+    "  x = torch.full((16,), 4.0, device='cuda'); _k[(1,)](x, N=16); torch.cuda.synchronize()",
+    "  out['tritonRuns'] = bool((x == 3.0).all().item())",
+    "  if not out['tritonRuns']: out['tritonError'] = 'the kernel ran but returned the wrong values'",
+    " except Exception as e:", "  out['tritonRuns'] = False; out['tritonError'] = (type(e).__name__ + ': ' + str(e)).replace('\\n', ' ')[:300]",
+    "print(json.dumps(out))", ""].join("\n");
 function probe() {
     const smi = run("nvidia-smi", ["--query-gpu=name,memory.total", "--format=csv,noheader,nounits"]);
-    const py = run(PY, ["-I", "-c", PROBE_PY]);
+    const pf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "h100-probe-")), "probe.py"); fs.writeFileSync(pf, PROBE_PY);
+    const py = run(PY, ["-I", pf]);
     let python = null; try { if (py.status === 0) python = JSON.parse(py.stdout.trim().split("\n").pop()); } catch (e) { python = null; }
     const head = REPO && fs.existsSync(REPO) ? (run("git", ["-C", REPO, "rev-parse", "HEAD"]).stdout || "").trim() || null : null;
     return { gpus: smi.status === 0 ? X.parseGpus(smi.stdout) : [], python, head, ...X.treeProbe(HOME) };

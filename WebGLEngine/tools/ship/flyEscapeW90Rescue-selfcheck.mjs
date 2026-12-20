@@ -18,6 +18,9 @@
 //   return [5] | Y3 the fail line moved to 0.73 [5; first skipped, the line is imported, rerun on this file's own text] | Y4 McNemar's sides swapped [7] | Y5 section 7 says R2 MORE
 //   did not come [1] | Y6 section 7 hides the early line's weakness [1] | Y7 section 7 says the run was resumed [1] | Y8 the row left TAKEN [1] | Y9 a training after the
 //   marker [1] | Y10 re-scored with the next draw's weights [1] | Y11 the sha pin of another file [1]. All 11 red.
+// AFTER ROUND 30 (2026-12-16): round 30's library (flyEscapeTwoOrLong.mjs) trains W90's draws again on purpose, which turned section 1's overlap check red. The check now sets
+//   aside only a library that reads this round's records as its prior, and holds it to exactly W90's draws. Y12 every library set aside [1] | Y13 round 30's draws widened to this
+//   round's second trainings [1]. Both red.
 "use strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -36,7 +39,7 @@ function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instea
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8");
 const OWN = 900, TINY = Object.freeze({ ...C.RECIPE, iters: 2, pop: 4, trainEps: 2, battery: 24 }), LIVES = Object.freeze([123457, 123459, 123461, 123463]);
 // 2026-12-16 (v4949 ship): round 30 (flyEscapeTwoOrLong.mjs) trains THIS round's W90 draws 1701-1892 again ON PURPOSE (its gate's row
-// "LONG's draws are round 29's W90 draws ... on purpose"), so it is a LATER round reusing these draws, not an earlier one this row guards
+// "LONG's draws are round 29's W90 draws ... on purpose"), so it is a round after this one reusing these draws, not an earlier one this row guards
 // against. Left in, it turned this gate red on its own branch the moment round 30 landed. Excluded by name; every other library still counts.
 // Sabotaged in a scratch worktree: X1 the set emptied -> red by name on "NONE OF THE DRAWS" (the original red); X2 a non-overlapping library
 // (flyEscapeSides.mjs) added to the set -> 0 red, correct: dropping a library that shares no draw changes nothing this row reads.
@@ -48,7 +51,11 @@ console.log("flyEscapeW90Rescue-selfcheck -- escape round 29 of this series (can
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
     ok("!! W90's draws 1701 to 1892 and the second trainings' 1901 to 2092 (192 each)", J(C.FIRST) === J(Array.from({ length: 192 }, (_, k) => 1701 + k)) && J(C.SECOND) === J(Array.from({ length: 192 }, (_, k) => 1901 + k)) && J(C.DRAWS) === J([...C.FIRST, ...C.SECOND]));
-    const used = new Set(earlier.flatMap((m) => [...(m.DRAWS || m.SEEDS || m.ROUND?.SEEDS || [])].filter(Number.isInteger)));
+    // A round after this one that reads THIS round's records as its prior (round 30, flyEscapeTwoOrLong.mjs, carries W90's walk on) trains these draws on purpose; it is set aside here and
+    // held to exactly W90's draws below, so it cannot hide any other overlap. Added after round 30's library made this check red (2026-12-16).
+    const carry = earlier.filter((m) => m.PRIOR === C.RESULTS), others = earlier.filter((m) => m.PRIOR !== C.RESULTS);
+    const used = new Set(others.flatMap((m) => [...(m.DRAWS || m.SEEDS || m.ROUND?.SEEDS || [])].filter(Number.isInteger)));
+    ok("!! a round that carries this round's walk on (it reads this round's records as its prior) trains exactly W90's draws 1701 to 1892, and there is at most one", carry.length <= 1 && carry.every((m) => J([...m.DRAWS]) === J(C.FIRST)), J(carry.map((m) => m.DRAWS?.length)));
     ok("!! NONE OF THE DRAWS ANY ESCAPE ROUND TRAINED (every escape library in tools/ship, the last round 28's 1601 to 1696), nor the gate's own", LIBS.length >= 24 && C.DRAWS.every((s) => !used.has(s)) && used.has(1696) && !C.DRAWS.includes(OWN),
         `${LIBS.length} libraries, highest ${Math.max(...[...used].filter((s) => s < 100000))}`);
     ok("!! round 15's recipe, started at the reflex; round 27's scene (57 numbers); 454 weights", J(C.RECIPE) === J(S15.RECIPE) && C.ROUND.START === "reflex" && C.ROUND.SIDES === true && C.ROUND.OBS_DIM === 57 && C.WEIGHTS.W90 === 454 && J(C.ROUND.SEEDS) === J(C.DRAWS));

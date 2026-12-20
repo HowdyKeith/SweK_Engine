@@ -905,3 +905,23 @@ export const COMMIT_BELT_DRIFT_V4947 = Object.freeze({
             why: "arrived with the stealth line's round 103 (1dbcef42: two CSVs, the deposit's README and a PROVENANCE.md, all unchanged since), merged at v4947" }),
     }),
 });
+
+/**
+ * v4950 -- TWO BODIES ARRIVED: hyparquet and hyparquet-compressors (the pure-JS Parquet reader and its codec set, vendored by the fly-brain line for the FlyWire loader and the
+ * browser Brotli route), 1d7d3b90 (H142 built: Shiu's sugar to MN9 on the real FlyWire graph, and the loader it needs) and 777248d5 (the live fly-brain page and the browser
+ * Brotli route), merged at v4950. Read off git on a FULL clone at the ship. The branch that vendored them did not record the arrival, and the gate went red on the merged tree
+ * ("a new body cannot arrive unrecorded"); recorded here, as v4947 recorded drerup2025. A new record rather than v4947's taken again in place, for that record's reason.
+ * Everything else is v4947's object.
+ */
+export const COMMIT_BELT_DRIFT_V4950 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_V4947,
+    at: "v4950",
+    bodiesNow: 35,   // v4950: 33 -> 35, hyparquet and hyparquet-compressors
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_V4947.arrivedSince4475,
+        hyparquet: Object.freeze({ now: Object.freeze(["1d7d3b90"]),
+            why: "arrived with the fly-brain line's H142 (1d7d3b90: the Parquet reader the FlyWire loader reads its tables with), merged at v4950" }),
+        "hyparquet-compressors": Object.freeze({ now: Object.freeze(["777248d5"]),
+            why: "arrived with the fly-brain line's live page (777248d5: the codecs, and the browser Brotli route), merged at v4950" }),
+    }),
+});

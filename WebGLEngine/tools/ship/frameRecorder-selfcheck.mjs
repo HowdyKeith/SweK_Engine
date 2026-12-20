@@ -113,7 +113,7 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
                 const canvas = document.createElement("canvas");
                 canvas.width = W; canvas.height = H;
                 const g = canvas.getContext("2d", { willReadFrequently: true });
-                const times = [];
+                const times = [], draws = [];
                 const t0 = performance.now();
                 const out = await captureFrames(canvas, async (time) => {
                     times.push(time);
@@ -128,9 +128,10 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
                     // multiples and reliably differ -- measured at 0/10 anywhere near the floor with a ~98ms
                     // spread. This is a fix to the EXPERIMENT'S parameter, not to the threshold it is checked
                     // against below.
-                    await new Promise((r) => setTimeout(r, Math.random() * 40));
+                    const d = Math.random() * 40; draws.push(d);
+                    await new Promise((r) => setTimeout(r, d));
                 }, { frames: N, fps: FPS });
-                return { times, frames: out.frames, width: out.width, height: out.height, fps: out.fps,
+                return { times, draws, frames: out.frames, width: out.width, height: out.height, fps: out.fps,
                           wallMs: performance.now() - t0, digest: digestFrames(out.frames) };
             }
 
@@ -143,19 +144,20 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
                 const scratch = document.createElement("canvas");
                 scratch.width = W; scratch.height = H;
                 const sg = scratch.getContext("2d", { willReadFrequently: true });
-                const times = [];
+                const times = [], draws = [];
                 const frames = [];
                 const t0 = performance.now();
                 for (let i = 0; i < N; i++) {
                     const time = performance.now() - t0;   // REAL elapsed time -- the naive, wrong choice
                     times.push(time);
                     draw(g, time);
-                    await new Promise((r) => setTimeout(r, Math.random() * 40));   // see runCorrect's note above
+                    const d = Math.random() * 40; draws.push(d);
+                    await new Promise((r) => setTimeout(r, d));   // see runCorrect's note above
                     sg.clearRect(0, 0, W, H);
                     sg.drawImage(canvas, 0, 0);
                     frames.push(sg.getImageData(0, 0, W, H).data);
                 }
-                return { times, frames, wallMs: performance.now() - t0, digest: digestFrames(frames) };
+                return { times, draws, frames, wallMs: performance.now() - t0, digest: digestFrames(frames) };
             }
 
             const cA = await runCorrect();
@@ -178,11 +180,11 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
             if (gifBytesEqual) for (let i = 0; i < gif1.length; i++) if (gif1[i] !== gif2[i]) { gifBytesEqual = false; break; }
 
             return {
-                correct: { timesA: cA.times, timesB: cB.times, timesEqual: JSON.stringify(cA.times) === JSON.stringify(cB.times),
+                correct: { drawsA: cA.draws, drawsB: cB.draws, timesA: cA.times, timesB: cB.times, timesEqual: JSON.stringify(cA.times) === JSON.stringify(cB.times),
                            digestA: cA.digest, digestB: cB.digest, wallMsA: cA.wallMs, wallMsB: cB.wallMs,
                            framesEqual: framesEqual(cA.frames, cB.frames), width: cA.width, height: cA.height,
                            fps: cA.fps, frameCount: cA.frames.length },
-                naive: { timesA: nA.times, timesB: nB.times, timesEqual: JSON.stringify(nA.times) === JSON.stringify(nB.times),
+                naive: { drawsA: nA.draws, drawsB: nB.draws, timesA: nA.times, timesB: nB.times, timesEqual: JSON.stringify(nA.times) === JSON.stringify(nB.times),
                          digestA: nA.digest, digestB: nB.digest, wallMsA: nA.wallMs, wallMsB: nB.wallMs,
                          framesEqual: framesEqual(nA.frames, nB.frames) },
                 noYield: { times: timesNoYield, frameCount: outNoYield.frames.length, fps: outNoYield.fps },
@@ -198,9 +200,15 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
             const r = out.result;
 
             console.log("\n2. *** THE CORE CLAIM: two jittered runs of captureFrames agree exactly, and a naive control does not ***");
-            ok("!! *** the two CORRECT runs' real wall-clock durations genuinely DIFFERED (the jitter was real) ***",
-                Math.abs(r.correct.wallMsA - r.correct.wallMsB) > 0.5,
-                "run A: " + r.correct.wallMsA.toFixed(2) + "ms real, run B: " + r.correct.wallMsB.toFixed(2) + "ms real");
+            // v4950 -- THE ROW ASKED WHETHER TWO WALL-CLOCK TOTALS DIFFERED BY MORE THAN 0.5 ms, AND THEY DO NOT ALWAYS: the awaited vsync pads each frame, so two runs of random delays can land on the same total
+            // (2 runs in 100 alone: 212.20 against 212.60 ms, 158.80 against 159.10; and once in the ship verdict's alone pass, 199.10 against 199.00). What the row exists to show is that the JITTER was real, so
+            // it now reads the delays the page DREW (eight random numbers a run, recorded as they were asked for) and wants the two runs' sets to differ and each run's wall-clock to cover its own delays;
+            // the totals are still printed. SABOTAGED v4950: both runs' delay forced to a constant 20 ms -> 3 RED by name (this row, the naive control's, and the naive pixel-bytes row), restored md5-identical. Measured: the old totals-differ row red in 2 of 100 solo runs; this one 0 of 100.
+            ok("!! *** the two CORRECT runs drew DIFFERENT random jitter, and each run's real wall-clock covers its own delays (the jitter was real) ***",
+                r.correct.drawsA.length === r.correct.frameCount && JSON.stringify(r.correct.drawsA) !== JSON.stringify(r.correct.drawsB) &&
+                r.correct.wallMsA >= 0.9 * r.correct.drawsA.reduce((a, b) => a + b, 0) && r.correct.wallMsB >= 0.9 * r.correct.drawsB.reduce((a, b) => a + b, 0),
+                "run A: " + r.correct.wallMsA.toFixed(2) + "ms real, run B: " + r.correct.wallMsB.toFixed(2) + "ms real; delays summed " +
+                r.correct.drawsA.reduce((a, b) => a + b, 0).toFixed(1) + " and " + r.correct.drawsB.reduce((a, b) => a + b, 0).toFixed(1) + " ms");
             ok("!! *** ...and DESPITE that, the sequence of synthetic `time` values tick() saw is IDENTICAL ***",
                 r.correct.timesEqual, "A: [" + r.correct.timesA.map((t) => t.toFixed(3)).join(", ") + "]  B: [" +
                 r.correct.timesB.map((t) => t.toFixed(3)).join(", ") + "]");
@@ -210,8 +218,9 @@ console.log("\n2-4. *** THE REAL CLAIM, IN A REAL HEADLESS CHROMIUM, WITH A REAL
                 r.correct.digestA === r.correct.digestB);
 
             console.log("\n   *** THE CONTROL: the SAME experiment, `tick` handed REAL elapsed time instead ***");
-            ok("!! the naive control's two runs' real wall-clock durations ALSO genuinely differed (same jitter)",
-                Math.abs(r.naive.wallMsA - r.naive.wallMsB) > 0.5,
+            ok("!! the naive control's two runs ALSO drew different random jitter, each covered by its own wall-clock (same jitter as the correct runs)",
+                r.naive.drawsA.length === r.correct.frameCount && JSON.stringify(r.naive.drawsA) !== JSON.stringify(r.naive.drawsB) &&
+                r.naive.wallMsA >= 0.9 * r.naive.drawsA.reduce((a, b) => a + b, 0) && r.naive.wallMsB >= 0.9 * r.naive.drawsB.reduce((a, b) => a + b, 0),
                 "run A: " + r.naive.wallMsA.toFixed(2) + "ms real, run B: " + r.naive.wallMsB.toFixed(2) + "ms real");
             ok("!! *** AND THIS TIME the `time` sequence DIFFERS between the two runs -- real time leaked in ***",
                 !r.naive.timesEqual, "A: [" + r.naive.timesA.map((t) => t.toFixed(3)).join(", ") + "]  B: [" +

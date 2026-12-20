@@ -1,0 +1,316 @@
+{
+ "id": "gate-flybridgestep-d7e468f3-tq8aok",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 282.789,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-18T08:51:34.070Z",
+ "note": ""
+}
+
+1. THE REGISTRATION, THE CONSTANTS AND THE BOUNDS, against the register's own table, and the generic eye's arithmetic the register states   (the section before took 0.2 s)
+  PASS  REGISTRATION names section 50 of the register, committed at f77c7f0ec, with the 16 forecasts B1 to B16; frozen; the command re-exports the same
+  PASS  the register has section 50 and a table row for every one of the 16 forecasts
+  PASS  the bounds in the code are the register's: 1.3 x, 2.0 x, 3.0 x; 0.6 ms; 30 percent; 1.5 x of the median; 1.15 x; 1.5 x for the mosaic
+  PASS  the shares and the sparsity bounds (85, 10, 15, 25, 50 percent) and the rig's (0.7 ms, 2.0 x, 150 s) are the register's
+  PASS  the configuration is the registered one: 7 repetitions after 1 warm-up, 3 phase repetitions, LOOM RECEDE PASS, mosaic then smooth, 200 x 150, 757 cells, the noise seed 20261218 and 157 noise frames, a quarter; all frozen, and the three phases in order
+  PASS  the generic eye's arithmetic the register states: 757 cells, 200 x 150 pixels, 434,376 taps in the smooth map (14.48 a pixel, at most 17, no empty pixel), no grey pixel in the mosaic map   434376 taps, max 17, 0 empty
+  PASS  the module imports nothing of node's, so a page can load it (no `node:` import, no `process`, no `fs`, no require)
+  PASS  the module's header says the reference is not touched, the frame is the same bit for bit, and nothing is asserted on time
+
+2. unpack AND invertMap   (the section before took 0.3 s)
+  PASS  unpack takes the FIRST word of each triple: a fresh Float32Array of n, equal to the reference cellValues bit for bit
+  PASS  unpack reads only 3n words: a longer array gives n values, not more; a plain Array of doubles is rounded to float32 like cellValues; an array of exactly 3n words is taken
+  PASS  unpack equals cellValues bit for bit on 757 random cells (and the result does not alias the words)
+  PASS  unpack's refusals, by name: n that is not a whole number from 1, no words, words without a length, too few words (the count is named)
+  PASS  invertMap, mosaic: cell c's pixels in pixel order (cell 0: 2 and 5; cell 1: 4; cell 2: 0 and 3; cell 3: none), the grey pixel (-1) in no list, start has n + 1 entries
+  PASS  invertMap, smooth: a pixel appears once for EACH tap on the cell (pixel 1 twice in cell 1's list), in pixel order; an empty pixel is in no list; a cell nobody reads has an empty list
+  PASS  invertMap on the generic eye: the smooth lists hold every tap (434,376), the mosaic lists every pixel (30,000), each list in pixel order, start monotone and ending at the total
+  PASS  ...and every listed pixel does read its cell (the smooth lists sampled every 37th cell, the mosaic lists all of them)
+
+3. THE THREE BRIDGES AGAINST THE REFERENCE eyeFrame, BIT FOR BIT   (the section before took 0.0 s)
+  PASS  SMOOTH, random maps of 1 to 187 pixels with 0 to 6 taps a pixel (every size mod 4), random values of widely different size, +0 and -0, NaN, all cells changed, a few, one, none: tuned, delta and the phased copy equal the reference on 352 frames   tuned 0, delta 0, phased 0 differ
+  PASS  MOSAIC, the same with a grey pixel (-1) in the map: tuned, delta and the phased copy equal the reference on 352 frames   tuned 0, delta 0, phased 0 differ
+  PASS  SMOOTH with CANCELLING terms (values +-1e20, +-1e10, 1, 3, 0.5 and weights 0.5 to 2 in double: a different order of the taps gives a different frame): the same, equal on 528 frames   tuned 0, delta 0, phased 0 differ
+  PASS  the grey option is honoured by all three bridges (an empty smooth pixel and a -1 mosaic pixel take 0.25 or 0.0625 in place of 0.5), equal to eyeFrame with the same option
+  PASS  THE ORDER IS EACH PIXEL'S OWN: four pixels with the same three taps in four orders give 1, 0, 0, 0 in the reference (the 1 is lost or kept by the order of the additions), and tuned, delta and the phased copy give exactly that   1,0,0,0 / 1,0,0,0 / 1,0,0,0
+  PASS  ...and with a fifth pixel (the tail after the group of four, with more taps than the others) the order is still each pixel's own
+  PASS  the sum starts from +0: pixels whose taps all read -0 are +0 (bits 0), not -0; an empty pixel is grey 0.5 -- in the reference and in all three bridges
+  PASS  the REAL generic-eye maps (200 x 150, 757 cells, both variants): tuned, delta and the phased copy equal the reference on 22 frames (changes of every size)   tuned 0, delta 0, phased 0 differ
+  PASS  a tuned frame is a fresh Float32Array every call (the same values twice give two arrays; writing into the first changes nothing of the second or of the next call)
+
+4. THE REFUSALS, by name   (the section before took 0.2 s)
+  PASS  invertMap: a map that is not a flyEyeToFrame map (none, a number, no kind, a bad kind) and a w, h or n that is not a whole number from 1 are refused, naming invertMap
+  PASS  createTunedBridge: a map that is not a flyEyeToFrame map (none, a number, no kind, a bad kind) and a w, h or n that is not a whole number from 1 are refused, naming createTunedBridge
+  PASS  createDeltaBridge: a map that is not a flyEyeToFrame map (none, a number, no kind, a bad kind) and a w, h or n that is not a whole number from 1 are refused, naming createDeltaBridge
+  PASS  createPhasedBridge: a map that is not a flyEyeToFrame map (none, a number, no kind, a bad kind) and a w, h or n that is not a whole number from 1 are refused, naming createPhasedBridge
+  PASS  createTunedBridge on a smooth map: values that are missing, without a length or too few are refused naming createTunedBridge and the count; a plain Array and a longer typed array are taken
+  PASS  createTunedBridge on a mosaic map: values that are missing, without a length or too few are refused naming createTunedBridge and the count; a plain Array and a longer typed array are taken
+  PASS  createDeltaBridge on a smooth map: values that are missing, without a length or too few are refused naming createDeltaBridge and the count; a plain Array and a longer typed array are taken
+  PASS  createDeltaBridge on a mosaic map: values that are missing, without a length or too few are refused naming createDeltaBridge and the count; a plain Array and a longer typed array are taken
+  PASS  the phased copy refuses words that are too few through unpack (its own count: 8 words for 3 cells), and its map is the one given; tuned and delta carry their map too
+
+5. WHAT THE DELTA RECOMPUTES (counted by reads of the map's arrays: equality cannot see work not done)   (the section before took 0.0 s)
+  PASS  delta, call 1: the first call computes every tap (26)   26 tap reads (want 26)
+  PASS  delta, call 2: the same values again: no tap is read   0 tap reads (want 0)
+  PASS  delta, call 3: one cell (3): the pixels that read it (1, 2 and 10: 3 + 1 + 5 taps = 9)   9 tap reads (want 9)
+  PASS  delta, call 4: two cells of eight (a quarter exactly, not above it): only their pixels (3, 5, 7, 8, 11: 2 + 3 + 4 + 1 + 2 = 12)   12 tap reads (want 12)
+  PASS  delta, call 5: three cells of eight (above a quarter): the whole frame (26)   26 tap reads (want 26)
+  PASS  delta, call 6: after a whole-frame call the state is kept: the same values again read nothing   0 tap reads (want 0)
+  PASS  delta, call 7: a cell becoming NaN: its pixels (1 and 7: 3 + 4 = 7)   7 tap reads (want 7)
+  PASS  delta, call 8: NaN again: a NaN is always a change (7)   7 tap reads (want 7)
+  PASS  delta, call 9: NaN back to a number: changed (7)   7 tap reads (want 7)
+  PASS  delta, call 10: a cell to +0: pixels 0, 1, 9, 10 (2 + 3 + 1 + 5 = 11)   11 tap reads (want 11)
+  PASS  delta, call 11: +0 to -0 is a change (bits differ): 11   11 tap reads (want 11)
+  PASS  delta, call 12: -0 to -0: none   0 tap reads (want 0)
+  PASS  delta, call 13: -0 back to +0: 11   11 tap reads (want 11)
+  PASS  delta, call 14: after a delta call the state is kept (cell 5's pixels: 5, 10)   8 tap reads (want 8)
+  PASS  delta, call 15: ...and the same again reads nothing   0 tap reads (want 0)
+  PASS  delta: all eight cells changed: the whole frame again (26 taps) and equal to the reference; the call after reads nothing
+  PASS  delta returns a FRESH copy of its frame: two calls on the same values give two arrays, and writing into the first (or filling it) changes neither the second nor the next call's frame
+  PASS  the delta keeps ITS OWN copy of the values: the caller's array changed in place between calls is still seen as changed (the same array object, new content)
+  PASS  two delta bridges on one map are independent (interleaved calls on different values each equal the reference), and the map is not changed by making them
+  PASS  cells beyond n are ignored: changing the values after the n-th changes nothing and reads nothing
+  PASS  the tuned bridge reads every tap on every call (26), changed or not
+  PASS  delta (mosaic), call 1: the first call reads every pixel (12)   12 idx reads (want 12)
+  PASS  delta (mosaic), call 2: the same values: no pixel read   0 idx reads (want 0)
+  PASS  delta (mosaic), call 3: one cell: its pixels (2 and 11) are written from the cell, the map is not read again   0 idx reads (want 0)
+  PASS  delta (mosaic), call 4: two cells of eight (a quarter exactly): the delta path   0 idx reads (want 0)
+  PASS  delta (mosaic), call 5: three cells of eight: the whole frame (12 reads)   12 idx reads (want 12)
+  PASS  delta (mosaic), call 6: state kept after the whole frame   0 idx reads (want 0)
+  PASS  delta (mosaic), call 7: a NaN in cell 7 (pixel 8): written from the cell   0 idx reads (want 0)
+  PASS  delta (mosaic), call 8: NaN to -0: written   0 idx reads (want 0)
+  PASS  delta (mosaic), call 9: +0 to ... (cell 0 to +0)   0 idx reads (want 0)
+  PASS  delta (mosaic), call 10: ...and to -0: the pixels (0 and 7) must read -0 (the bits differ from +0)   0 idx reads (want 0)
+  PASS  delta (mosaic), call 11: state kept after a delta call   0 idx reads (want 0)
+  PASS  the tuned mosaic bridge reads every pixel on every call (12), changed or not; the grey pixels (-1) take 0.5
+
+6. THE PHASED COPY, ON A COUNTING CLOCK   (the section before took 0.0 s)
+  PASS  the phased bridge's phases are an object of three arrays in the registered order (unpack, alloc, pixels), empty before the first call, and its map is the one given
+  PASS  each call adds ONE sample to each phase: three arrays of 2 after two calls
+  PASS  the UNPACK phase holds the unpack and nothing else: it reads the six cells' first words (6 reads of the words) and the map's n once (the clock counts both)   6000001,6000001
+  PASS  the ALLOC phase holds the check of the values and the frame's allocation and nothing else: no word of the input is read, and the map's n, w and h are (3 reads)   3,3
+  PASS  the PIXELS phase holds the loop over the pixels and nothing of the input: no word of the input is read in it, and the map's arrays are (more than 3 reads, under a million)   29,29
+  PASS  the phased frame is the reference's, bit for bit
+  PASS  the mosaic copy's phases: unpack as above, alloc 3 reads, pixels more (the loop reads the map's kind and the index); and its frame is the reference's, with the grey pixel
+  PASS  the clock is read FOUR times a call, in order (before the unpack, after it, after the allocation, after the pixels): on a clock whose k-th reading (k from 1) is k(k+1)/2 the phases are the gaps 2 3 4, 6 7 8, 10 11 12   12 readings; {"unpack":[2,6,10],"alloc":[3,7,11],"pixels":[4,8,12]}
+  PASS  two phased copies keep their own samples (a call on one adds nothing to the other)
+  PASS  on the real smooth map with the DEFAULT clock every phase of every call is a number above 0 and the pixel loop is the longest (so the default clock is a real one and no stamp is merged into its neighbour)
+
+7. firstBitDiff AND checksum   (the section before took 0.0 s)
+  PASS  firstBitDiff: equal frames give -1 (not 0), one differing pixel gives its index, and several give the FIRST
+  PASS  firstBitDiff reads BITS: +0 and -0 differ, a NaN equals the same NaN, two different floats a hair apart differ
+  PASS  firstBitDiff on frames of the wrong shape, missing parts or another size: a difference (index 0), never an exception and never -1
+  PASS  firstBitDiff and checksum respect a typed array's offset into its buffer (a view of 4 words starting at word 2 is compared and summed as those 4 words)
+  PASS  checksum is the 32-bit FNV-1a over the frame's words (the literal 867562773 for the frame 0.5, -0, 1.25, NaN, and a BigInt computation of the same)
+  PASS  checksum tells apart: -0 from +0, two swapped pixels, one bit of one pixel, and the same pixels in a different count; the same frame twice is the same
+
+8. sparsity   (the section before took 0.0 s)
+  PASS  a MOSAIC flight: 2 transitions; the share of cells changed is the mean of 1/3 and 0, and of pixels 1/4 and 0 (cell 0's pixel only; the grey pixel is never dirty); it carries its variant
+  PASS  a SMOOTH flight with +0 turning to -0 and a changed cell: 2 transitions, cells (1/3 + 1/3) / 2, pixels (2/4 + 2/4) / 2 (the -0 is a change, and so is the cell that changes the number)
+  PASS  a SMOOTH flight with several cells changing and a NaN that stays: 4 transitions, cells (1/3 + 2/3 + 1/3 + 1/3) / 4, pixels (2/4 + 3/4 + 2/4 + 2/4) / 4 (a pixel that reads two changed cells is counted once; a NaN is a change every time)
+  PASS  the smooth pool takes the smooth flights only (the mosaic flight is not in it), a transition one vote: 6 transitions, cells (2/3 + 5/3) / 6, pixels (1 + 2.25) / 6
+  PASS  a flight of one frame has no transitions and shares of 0 (not NaN); a pool with no smooth flight is 0 transitions and shares of 0
+  PASS  a pixel with two taps on the changed cell is dirty once (pixel share 1/2, not 2/2)
+  PASS  two flights of one variant share one inverted map and two variants each use their own; the default n is 757 (a series of 757-cell words runs without being told)
+
+9. measureBridge, ON SCRIPTED BRIDGES AND A VIRTUAL CLOCK   (the section before took 0.0 s)
+  PASS  measureBridge on three flights (a mosaic one of 3 frames, two smooth ones of 3 and 5) and a noise series of 2: the record's counts: 3 series, 11 frames a pass, 7 repetitions; the equality counted 11 frames and 2 noise frames, no difference, none first
+  PASS  every bridge call, in order: the equality pass (reference, tuned, delta, phased of each frame, the noise last), one warm-up pass of each kind in the registered order, seven timed repetitions with the order of the three kinds ROTATED by one each repetition (r t d, t d r, d r t, r t d, ...), then three phase repetitions of the phased copy   397 calls, expected 397
+  PASS  every bridge made, in order: the four kinds for each flight and the noise in the equality pass, then one bridge of a kind for each VARIANT (the two smooth flights share one: state carried across flights within a pass) and one for the noise in each pass, then one phased copy a flight in each phase repetition; with the variant's own map   97 makes, expected 97
+  PASS  the factories get the map and nothing else (the phased factory also the clock): one argument for reference, tuned and delta; the phased copies are handed the environment's own clock
+  PASS  the timings are each timed call's own gap on the virtual clock (a warm-up or an equality call is never a sample): per label and kind n = 7 x the frames, and the median, p90, max and min of the samples (every statistic distinct)   {"n":56,"median":1.125,"p90":3,"max":3.5,"min":0.125}
+  PASS  the ratios are the reference's median over the tuned's and over the delta's, mosaic and smooth (the noise has none)
+  PASS  the phases come from the phase repetitions only (9 phased copies: 3 repetitions of the 3 flights), every sample of the variant's flights pooled: the median is the sample median, the share is the phase's sum over the three phases' sums, and the total is the sum over the number of calls   {"unpack":{"median":0.75,"share":0.2222222222222222},"alloc":{"median":1,"share":0.2807017543859649},"pixels":{"median":1.75,"share":0.49707602339181284}}
+  PASS  the checksums are the REFERENCE's frames' (one a frame, per series; the noise has none)
+  PASS  the sparsity is the module's sparsity of the same series and maps
+  PASS  with no noise series: no noise frames counted, no noise timings, the calls and the makes without it, and the rest as before
+  PASS  differences are counted apart: tuned 1, delta 2 (b:1 and c:2), the phased copy 1 (on the noise), the noise's delta 1 and the noise's tuned 0; the FIRST is the tuned bridge's on series b, frame 1, pixel 2 (the other bridge on the same frame is not it)   {"frames":11,"tunedBad":1,"deltaBad":2,"phasedBad":1,"noiseFrames":2,"noiseTunedBad":0,"noiseDeltaBad":1,"first":{"series":"b","frame":1,"which":"tuned","pixel":2}}
+  PASS  a delta that differs alone is named `delta` with its series, frame and pixel; the noise's tuned difference is counted in the noise's field and is NOT first when an earlier one exists
+  PASS  a difference only on the noise is first when it is the only one: series `noise`, frame 0
+  PASS  a phased copy that differs on a series' first frame (index 0) is counted and named `phased`, pixel 1, frame 0
+  PASS  a difference at PIXEL 0 is a difference (the index 0 is not `equal`)
+  PASS  a bridge whose median is 0 gives no ratio (null), not Infinity or NaN; the others' ratios are numbers
+  PASS  phases that take no time have share 0 and median 0 (not NaN from 0 / 0), and a total of 0
+  PASS  with only smooth flights the mosaic has no timings, no ratio (null, null), phases of 0 and a total of 0, and nothing throws
+  PASS  reps 2, warmReps 0 and phaseReps 1 are taken (no warm-up pass at all; 2 timed repetitions; 1 phase repetition: 3 phased copies there and 4 in the equality pass)
+  PASS  the defaults are the registered ones (7 repetitions, 1 warm-up, 3 phase repetitions) and the clock is performance.now: 4 + 8 x 3 = 28 bridges of each of the three kinds and 4 + 9 = 13 phased copies are made; the phased copies are handed a function that is NOT the scripted clock
+  PASS  the default n is 757: raws of 9 words are refused by the module's own unpack (`unpack: 9 words for 757 cells`) because n was not given
+  PASS  every part of the environment is checked by name: none, a string, the maps (missing, one missing), the series (missing, empty, a string), a series' variant, its frames (one frame, not an array, a typed array), the noise (not smooth, one frame, not an array)
+  PASS  reps, warmReps, phaseReps and n: whole numbers (reps and phaseReps and n from 1, warmReps from 0), refused by name and value; a string that looks like a number is refused too
+  PASS  the clock and each factory must be a function (a truthy thing that is not one is refused, naming it); a falsy factory means the default
+  PASS  with the REAL bridges and the real clock on tiny maps: no difference on any frame, the clocks are numbers, a ratio is a number or null, and the phases' shares sum to 1
+
+10. THE FORECASTS, every row at its edges   (the section before took 0.0 s)
+  PASS  sixteen rows, B1 to B16 in order, each with a text and a detail; the model record holds B1 to B15 and B16 is NOT READ off the rig
+  PASS  ...in the rows' texts: B3 85% and 10%, B4 15%, B5 25% and 50%, B6 1.3, B7 2, B8 2, B9 3, B10 0.6 ms, B12 30%, B13 1.5, B14 1.5, B15 1.15, B16 0.7 ms and 2 and 150 s
+  PASS  B1: bit-equal in node holds only with 0 differences in each of the six counts and at least one frame; each difference misses, and the first is printed
+  PASS  B2: the page's equality AND its checksums equal to node's: any difference, a different count of series, a different count of frames, a different value, or checksums that are not arrays (equal strings) miss; no page is NOT READ and says so
+  PASS  B3: the pixel loop at least 85 percent (exactly 85 holds, a hair under misses) AND the unpack and the allocation together under 10 percent (exactly 10 misses; each of the two counts, 6 + 5 percent misses, 4 + 5 holds); the detail names the phases and the total
+  PASS  B4: the mosaic's unpack and allocation together at least 15 percent: exactly 15 holds, a hair under misses; the smooth's phases are not read; the detail names the mosaic's phases and total
+  PASS  B5: the mean share of cells changed at most 25 percent AND of pixels at most 50 percent, each at its bound (exactly holds, a hair over misses); the detail names the transitions and each smooth flight's two shares
+  PASS  B6 to B9: the smooth ratios at their bounds: B6 (tuned) 1.3, B7 (tuned) 2.0, B8 (delta) 2.0, B9 (delta) 3.0 hold exactly and miss a hair under; each reads its own bridge's ratio; no ratio (null) and an infinite one miss all
+  PASS  B10: the delta smooth median <= 0.6 ms in node: exactly 0.6 holds, a hair over misses; the tuned median is not it
+  PASS  B11: the delta faster than the tuned at the median, smooth: strictly (equal misses); a NaN either side misses; the detail names both
+  PASS  B12: the page's ratio (reference over delta, smooth) within 30 percent of node's 3.97: 30 percent either way holds, a hair beyond misses; no page, no page ratio or no node ratio is NOT READ
+  PASS  B13: the faster of the two mosaic bridges at least 1.5 x: either one carries it (1.6 and 1.0; 1.0 and 1.6), exactly 1.5 holds, a hair under misses, a null side is ignored, both null or infinite miss
+  PASS  B14: the delta's smooth p90 at least 1.5 x its own median: exactly 1.5 holds, a hair under misses; the detail names the p90, the median, the ratio and the max
+  PASS  B15: on the noise series the delta's median at most 1.15 x the tuned's (0.6 x 1.15 = 0.69 holds, 0.6901 misses); no noise series is NOT READ
+  PASS  B16: read on win32 with a page only: the page's delta smooth median <= 0.7 ms AND the ratio at least 2.0, each at its edge (0.7 and 2.0 hold, 0.7001 and 1.9999 miss); off win32, and without a page, it is NOT READ and says why
+  PASS  forecastRows wants the node's measurement, by name
+  PASS  the gate's clock (B16's other half): 150 s holds, a hair over misses, 0 holds, a number that is not one (null, undefined, a string, NaN, an infinity) misses; the text names 150 s and the id is B16g
+
+11. THE REPORT   (the section before took 0.0 s)
+  PASS  the report is `  ----  ` lines: the machine, the sparsity, the node's measurement (equality, smooth, mosaic, noise, the two phase lines), the page's (without phases), then the sixteen forecasts
+  PASS  a measurement's lines name the series, the frames, the repetitions and the frame size; the equality line says equal with the counts; each variant's line has the reference's, the tuned and the delta's median, min, p90, max and calls, and the ratios (the noise has none)
+  PASS  the phases are in the node's lines only: smooth first, each phase with its share and median, and the sum
+  PASS  a difference is printed as DIFFER with every count and the first one's series, frame, bridge and pixel; no page says so in the first line and prints no page lines; what it was not told is `?`
+  PASS  a held row reads HELD, a missed row MISSED, an unread row NOT READ, with its text and detail
+  PASS  with no ratio the line says `none`, and with no noise series there is no noise line and B15 is NOT READ
+
+12. THE COMMAND: its options, its page script, its run on a scripted page runner   (the section before took 0.0 s)
+  PASS  readOptions: the defaults are the registered ones (157 frames, 7 repetitions, the page on, no JSON, no file)
+  PASS  readOptions with no values at all (undefined, nothing) is the defaults
+  PASS  readOptions: --frames, --reps and --out are taken; --no-page and --json are flags
+  PASS  readOptions: --frames is a whole number from 2 to 157 and --reps from 1 to 99, refused by name at each edge, and taken at each edge
+  PASS  the spec: three valued options (number, number, path) and two flags; frozen; the frame count is the registered 157; the page's allowance is 10 minutes
+  PASS  noiseValues: 157 vectors of 757 values from the registered seed (mulberry32): the first values are the pinned ones, every value is in [0, 1), the same call twice is the same, another seed is another series, and `frames` and `n` are honoured
+  PASS  ...and every cell changes every frame (no cell equal to its value in the frame before, in any of the 156 transitions): the noise series is the worst case for the delta
+  PASS  rawOf: the gather's words, 3 a cell: the value (rounded to float32), a count of 1 and a weight of 1; a Float32Array of 3n; it reads back through unpack
+  PASS  the page script is a source of an async function that loads the engine's own modules (the frame map, the eye, the bridge), builds both variants' maps, and measures the cell values handed in, returning the result with the agent
+  PASS  the page script builds the same flight names node does (variant-kind): the page's series are node's keys, and the noise series is smooth; its raw words are [value, 1, 1]
+  PASS  bridgeArgs: the values, the noise, the repetitions, and the registered warm-up and phase repetitions, and nothing else
+  PASS  rowsOf: `frames` rows of the stimulus (157 by default), and the rows are stage 3's
+  PASS  runBridge: the key path is read for each of the three flights with `frames` rows; six series of words (the mosaic and the smooth of each) and the noise are handed to the measurement with the maps the kit gave, and the repetitions
+  PASS  ...each series' words are the key's values of ITS kind: loom, recede and pass differ; the mosaic and the smooth series of one kind are the same words; the noise words are the seeded noise's (not a flight's)
+  PASS  the page is asked once, with the registered script and allowance, in the engine's folder, with PLAIN arrays of the key's values for each kind and the noise (4 frames each) and the repetitions
+  PASS  the record: skipped false, failed false, platform and node version from the kit, the frames and repetitions, shortened (4 < 157), node's measurement, the page's and its agent, the page wanted, no note
+  PASS  runBridge with no options is the registered run: 157 frames a flight, 7 repetitions, not shortened, the page wanted, 157 noise frames, and the measurement and the page get those repetitions
+  PASS  the page is asked in the engine's own folder (the command's), or in the one it is given
+  PASS  without the page: no page request, the page's fields null, pageWanted false; and 157 frames is not shortened
+  PASS  a page the harness skipped: the node half is kept, the page is null, and the note says why (or `no reason given`)
+  PASS  a page that failed, returned nothing, or died with errors: the note says so (the reason, else the error, else the page's errors joined, else `it returned nothing`)
+  PASS  a page that says it did not run is not read, whatever result it carries; a page without an agent string gives the empty string, not `undefined`
+  PASS  a long reason is cut to 400 characters; the page's agent is cut to 200 characters and its errors are kept in the record
+  PASS  main: a good run exits 0 and prints the report, the sixteen forecast lines and ONE BRIDGE_JSON line; the shortened try-out says so first
+  PASS  main: the run is the options': 4 frames, 2 repetitions; the page was asked once
+  PASS  the JSON line is the record: node, page, agent, platform, node version, frames, repetitions
+  PASS  --no-page: exit 0, no page asked, the report says there is no page measurement
+  PASS  a page that was wanted and skipped: the node half is still printed, the note is printed, the JSON line is printed, the exit is 3 and stderr names the command
+  PASS  --json: no report lines and no shortened line, only the BRIDGE_JSON line; exit 0
+  PASS  --out writes the record (indented, a final newline) to the path given; exit 0
+  PASS  an --out that cannot be written: the report is printed, stderr names the path and the reason, the exit is 1
+  PASS  ...and the reason is cut to 200 characters
+  PASS  a lost page and an unwritable --out together: the exit is 1 (the file failure is the later word)
+  PASS  --eyemap is refused by name before anything runs; exit 2; nothing printed to stdout
+  PASS  --eyemap=<file> is refused too, naming the option without its value
+  PASS  --eyemap anywhere in the line is refused (after other options too)
+  PASS  an unknown option is refused through the shared parser; exit 2
+  PASS  a number out of range is refused with its range; exit 2
+  PASS  a number that is not one is refused by the parser; exit 2
+  PASS  the command's header says nothing is asserted on time, that --eyemap is refused, that --frames is a try-out, and what each exit status means
+  PASS  every message of the command is tagged [flyBridgeStep] (the three of its own) or goes through the shared refusal lines (the two `io.err(l)` loops)
+
+12b. THE ROWS THE SWEEP ASKED FOR (round 50.2: each closes a mutant that left every row above green, or pins a text the rows above matched only in part)   (the section before took 0.1 s)
+  PASS  a w, an h or an n of 0 is refused, each alone, naming the field and the function; a function that carries a map's fields is not a map
+  PASS  the delta's FIRST call is the whole frame whatever the values: an all-zero vector, one nonzero cell of eight and a lone -0 give the reference's frame on a smooth map with two empty pixels and a mosaic map with two grey pixels, and the empty and the grey pixels are 0.5, not the frame's zero start
+  PASS  the quarter's edge for 7 cells and 9 taps: the first call reads 9; two changed cells (2 x 4 = 8 > 7) are the whole frame (9 reads); one changed cell (4 <= 7) reads the 1 tap of its pixel; every frame is the reference's   [[9,true],[9,true],[1,true]]
+  PASS  a change beyond the n-th value is not a change: two cells of eight changed and the ninth value too (a quarter exactly, not above it): only the two pixels are read (2 taps), and the frame is the reference's   2 tap reads
+  PASS  values that are plain doubles (not float32): the same values again read nothing; a change of 1e-12 (invisible in float32) is a change: 1 tap is read, and the frame is the reference's   0 then 1 tap reads
+  PASS  SMOOTH with weights that are doubles and not float32 (0.05 + a random number): tuned, delta and the phased copy equal the reference on every frame (a weight rounded to float32 first would not)   tuned 0, delta 0, phased 0 differ
+  PASS  MOSAIC: a tuned and a delta frame are each a fresh Float32Array every call; writing into the first changes nothing of the second or of the next call
+  PASS  firstBitDiff: two frames whose every common word is equal are different when only their w differs, only their h differs, or only the length of their data differs (the shorter a prefix of the longer, either way); the same frame is -1
+  PASS  firstBitDiff reads the SECOND frame at its own offset into its buffer too (the view in either position)
+  PASS  checksum is an unsigned 32-bit number whatever the frame: 64 one-pixel frames give 64 different integers from 0 to 4294967295, and some have the top bit set (a signed result would be negative there)
+  PASS  when one tuned, one delta and one phased frame differ, the checksums are still the REFERENCE's frames', and each bridge is judged against the reference alone (1, 1 and 1 differences: the tuned bridge's does not make the delta bridge differ)   {"frames":11,"tunedBad":1,"deltaBad":1,"phasedBad":1,"noiseFrames":2,"noiseTunedBad":0,"noiseDeltaBad":0,"first":{"series":"a","frame":1,"which":"tuned","pixel":2}}
+  PASS  a difference at PIXEL 0 is counted in its own field and named, for the tuned, the delta and the phased bridge, on a flight and on the noise, first frame or not
+  PASS  a series of exactly two frames is taken (one transition), as is a noise of exactly two   undefined
+  PASS  with the default bridges and a counting clock, the phased copy is handed the measurement's clock: every phase of every phased call takes 1 (a third of the time each, 3 ms a call), for the smooth and for the mosaic; and nothing differs
+  PASS  the default factories are the registered bridges (a source pin: their frames are bit-equal to one another by construction, so a swap cannot be seen in them): the reference is eyeFrame over the reference's cellValues; tuned is createTunedBridge and delta createDeltaBridge, each over unpack; the phased copy gets the clock
+  PASS  every bound is read with 1e-9, INCLUSIVE (register 49.1): the bound less (a lower bound) or plus (an upper one) 1e-9 holds, 5e-10 holds, 2e-9 misses, and the bound itself holds; for B3, B4, B5 (twice), B6 to B10 and B13 to B15
+  PASS  B1 and B2 hold with exactly one frame (and no difference); B1 misses with none
+  PASS  a bound is not met by minus infinity (B5's share, B11's delta median); a win32 page with a ratio and no times, or with times and no ratio, is NOT READ for B16 and nothing throws; a page with an extra series' checksums does not equal node's (B2)
+  PASS  a page record that lacks part of its times never makes the rows throw: B12 reads the ratios and writes the missing times as undefined, and B16 on win32 is NOT READ and says the page's times or ratio are missing
+  PASS  a page record whose ratio has no smooth is NOT READ for B12 and for B16 (a ratio is missing; the page's times or ratio are missing), and nothing throws
+  PASS  the forecast rows of record A (the model record, linux, with a page) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record B (the same on win32: B16 is read) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record C (differences, a missing ratio, no noise, a node ratio missing) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record D (win32 with no page and no agent) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record F (a ratio of exactly 10 and one of 100 or more) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record G (a median and a share that are not numbers) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record H (a page with a ratio and no times) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record I (a win32 page with times and no ratio) are pinned word for word: id, verdict, text and detail
+  PASS  the forecast rows of record E (no platform, a difference with no first, a missing page ratio) are pinned word for word: id, verdict, text and detail
+  PASS  B16g's row, word for word: the text, the id, the detail with its one decimal, and `no clock`
+  PASS  a page measurement whose agent string is empty is still a page measurement: the first line says `page: agent unknown` and the page's lines are printed
+  PASS  the report's lines come in their order: the machine, the sparsity, NODE equality, NODE SMOOTH, MOSAIC, NOISE, the node's phase lines, then PAGE equality, SMOOTH, MOSAIC, NOISE, then the forecasts
+  PASS  the noise line has no ratios even when the record carries some
+  PASS  runBridge with more frames than the stimulus has: the noise is the registered 157 frames long and the flights have their own 157
+  PASS  a kit that names no platform and no node version gets this process's
+  PASS  ...and it is the process's whatever that is (the process called itself plan9 for the length of one call, then its own name again)
+  PASS  the eye is built once and the maps are made from that one
+  PASS  with no measurement in the kit the module's own is used, with the repetitions asked for (2) and the real maps: 6 series of 3 frames, 3 noise frames, no difference
+  PASS  a page that gives no list of errors leaves an empty one in the record
+  PASS  noiseValues takes its seed as an unsigned 32-bit number: -0.5 is 0 and 2^32 + 7 is 7
+  PASS  the page script's words are a Float32Array of 3 a cell (the same rounding as node's)
+  PASS  every refusal (an unknown option, a number out of range or not a number, --eyemap in both spellings) exits 2 and never asks the kit for anything   [2,2,2,2,2,2] 0 asks
+  PASS  the --eyemap refusal, word for word
+  PASS  the registered run (157 frames) is not called a try-out, and a run with no page note prints no note line (no `----  null`, no `----  undefined`); exit 0 and nothing on stderr
+
+13. A SMALL REAL RUN of the command (12 frames, 1 repetition): the equality is graded; NO TIMING IS PRINTED here (the registered read is the command's own run)   (the section before took 1.6 s)
+  PASS  the command ran: exit 0 (or 3 where this machine has no browser page), a record was written, stderr says nothing else   exit 0
+  PASS  this machine runs a page (a trivial script came back with 42): so the try-out's page ran too, exit 0, with its measurement and agent in the record
+  PASS  the record is a try-out: shortened, 12 frames, 1 repetition, the platform and node version of this process
+  PASS  NODE: six series of 12 frames = 72 frames and 12 noise frames; tuned, delta and the phased copy equal the reference on every one   72 frames, tuned 0, delta 0, phased 0
+  PASS  NODE: a checksum a frame for each of the six series (12 each), the sparsity of the three smooth flights (33 transitions), the three phases' shares sum to 1 for both variants
+  PASS  NODE: the clocks are numbers for the reference, the tuned and the delta bridge, mosaic, smooth and noise (their values are not printed here)
+  PASS  PAGE (Chromium's V8): the same, in the browser: the three bridges equal the reference on all 72 frames and 12 noise frames, and EVERY page frame's checksum equals node's   72 frames
+  PASS  PAGE: no page error; the page's clocks are numbers (their values are not printed here)
+  ----  the try-out's own cost: 14.2 s
+
+13b. THE REGISTERED MEASUREMENT (6 flights of 157 frames and the noise, 7 repetitions), printed once the committed local reading exists   (the section before took 14.2 s)
+  PASS  the registered run: 6 series of 157 frames, 7 repetitions, not shortened, 942 frames and 157 noise frames equal-checked in node
+  ----  the registered measurement, 228.8 s of this gate's clock, and the forecasts of section 50 of brain/FLY_ENGINE_VIEW_WIP.md:
+  ----  node v24.15.0 on win32; page: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36
+  ----  the sparsity, frame to frame (smooth, 468 transitions): 7.3% of the cells change and 13.4% of the pixels read a changed cell; by flight smooth-loom 5.1% / 8.5%, smooth-recede 5.1% / 8.5%, smooth-pass 11.8% / 23.2%
+  ----  NODE: 6 series, 942 frames each pass, 7 repetitions rotating the reference, tuned and delta; frames 200 x 150
+  ----  NODE equality: tuned, delta and the phased copy equal the reference on 942 frames and 157 noise frames
+  ----  NODE SMOOTH, ms: reference median 1.622 (min 1.475, p90 2.516, max 9.698) over 3297 calls; tuned median 6.741 (min 5.774, p90 12.215, max 28.359) over 3297 calls; delta median 0.876 (min 0.035, p90 2.420, max 19.726) over 3297 calls; ratios tuned 0.24 x, delta 1.85 x
+  ----  NODE MOSAIC, ms: reference median 0.194 (min 0.137, p90 0.408, max 2.601) over 3297 calls; tuned median 0.495 (min 0.384, p90 1.261, max 4.329) over 3297 calls; delta median 0.089 (min 0.028, p90 0.189, max 4.192) over 3297 calls; ratios tuned 0.39 x, delta 2.18 x
+  ----  NODE NOISE, ms: reference median 1.628 (min 1.475, p90 3.008, max 11.538) over 1099 calls; tuned median 6.718 (min 6.008, p90 12.129, max 26.541) over 1099 calls; delta median 6.778 (min 5.821, p90 11.396, max 25.420) over 1099 calls
+  ----  NODE the reference smooth bridge's phases (share of the phased copy's time, median ms a call): unpack 0.3% (0.016), alloc 0.6% (0.065), pixels 99.1% (8.051); the phases sum to 9.308 ms a call
+  ----  NODE the reference mosaic bridge's phases (share of the phased copy's time, median ms a call): unpack 1.9% (0.011), alloc 3.0% (0.010), pixels 95.1% (0.591); the phases sum to 0.743 ms a call
+  ----  PAGE: 6 series, 942 frames each pass, 7 repetitions rotating the reference, tuned and delta; frames 200 x 150
+  ----  PAGE equality: tuned, delta and the phased copy equal the reference on 942 frames and 157 noise frames
+  ----  PAGE SMOOTH, ms: reference median 1.300 (min 1.000, p90 2.000, max 13.500) over 3297 calls; tuned median 1.400 (min 1.100, p90 2.200, max 6.900) over 3297 calls; delta median 0.400 (min 0.000, p90 0.800, max 16.100) over 3297 calls; ratios tuned 0.93 x, delta 3.25 x
+  ----  PAGE MOSAIC, ms: reference median 0.200 (min 0.100, p90 0.300, max 2.800) over 3297 calls; tuned median 0.200 (min 0.000, p90 0.500, max 1.700) over 3297 calls; delta median 0.100 (min 0.000, p90 0.200, max 1.800) over 3297 calls; ratios tuned 1.00 x, delta 2.00 x
+  ----  PAGE NOISE, ms: reference median 1.300 (min 1.000, p90 2.900, max 8.600) over 1099 calls; tuned median 1.300 (min 1.100, p90 2.000, max 6.600) over 1099 calls; delta median 1.400 (min 1.200, p90 3.200, max 7.400) over 1099 calls
+  ----  FORECAST B1: HELD -- tuned's and delta's frames, and the phased copy's, equal the reference eyeFrame's bit for bit on all 942 frames and the noise series, in node   equal on all 942 frames and 157 noise frames
+  ----  FORECAST B2: HELD -- the same in the page, and every page frame's checksum equals node's   page: equal on all 942 frames and 157 noise frames; checksums equal to node's
+  ----  FORECAST B3: HELD -- PHASES, smooth: the pixel loop is at least 85.0% of the reference bridge and the unpack and the allocation together under 10.0%, in node   unpack 0.3%, alloc 0.6%, pixels 99.1% (the phases sum to 9.308 ms a call)
+  ----  FORECAST B4: MISSED -- PHASES, mosaic: the unpack and the allocation are at least 15.0% of the reference mosaic bridge, in node   unpack 1.9%, alloc 3.0%, pixels 95.1% (the phases sum to 0.743 ms a call)
+  ----  FORECAST B5: HELD -- THE SPARSITY: frame to frame on the registered flights the mean share of cells changed is at most 25.0% and the mean share of smooth pixels with a changed tap at most 50.0%   cells 7.3%, pixels 13.4% over 468 transitions; by flight smooth-loom 5.1%/8.5%, smooth-recede 5.1%/8.5%, smooth-pass 11.8%/23.2%
+  ----  FORECAST B6: MISSED -- the tuned smooth bridge's median is at least 1.3 x faster than the reference's, in node   tuned 0.24 x, delta 1.85 x (reference median 1.622 ms, tuned 6.741, delta 0.876)
+  ----  FORECAST B7: MISSED -- ... at least 2 x faster   tuned 0.24 x, delta 1.85 x (reference median 1.622 ms, tuned 6.741, delta 0.876)
+  ----  FORECAST B8: MISSED -- the delta smooth bridge's median is at least 2 x faster than the reference's, in node   tuned 0.24 x, delta 1.85 x (reference median 1.622 ms, tuned 6.741, delta 0.876)
+  ----  FORECAST B9: MISSED -- ... at least 3 x faster   tuned 0.24 x, delta 1.85 x (reference median 1.622 ms, tuned 6.741, delta 0.876)
+  ----  FORECAST B10: MISSED -- the delta smooth bridge's median is <= 0.6 ms in node   0.876 ms (the reference's 1.622)
+  ----  FORECAST B11: HELD -- the delta is faster than tuned at the median, smooth, in node   delta 0.876 ms against tuned 6.741
+  ----  FORECAST B12: MISSED -- in the page, the ratio of the medians (reference over delta, smooth) is within 30.0% of node's   page 3.25 x against node's 1.85 x (page: reference 1.300 ms, delta 0.400)
+  ----  FORECAST B13: HELD -- MOSAIC: the faster of the two fast bridges is at least 1.5 x faster than the reference mosaic bridge, in node   tuned 0.39 x, delta 2.18 x (reference 0.194 ms, tuned 0.495, delta 0.089)
+  ----  FORECAST B14: HELD -- the delta's cost follows the stimulus: its smooth p90 is at least 1.5 x its own median, in node   p90 2.420 against median 0.876 ms (2.76 x), max 19.726
+  ----  FORECAST B15: HELD -- the worst case is cheap: on the noise series (every cell changes every frame) the delta's median is at most 1.15 x the tuned bridge's, in node   delta 6.778 ms against tuned 6.718 (1.01 x); reference 1.628
+  ----  FORECAST B16: HELD -- ON THE RIG, in the page: the delta's smooth median is <= 0.7 ms and at least 2 x faster than the reference's (the gate's clock is graded apart, B16g)   page: delta 0.400 ms, 3.25 x (reference 1.300 ms)
+  PASS  the registered forecasts were graded and printed (a verdict is not asserted)
+BRIDGE_JSON line: moved to brain/flyBridgeStep.rig.json (the same bytes the rig printed)
+
+14. THE GATE'S OWN COST   (the section before took 228.8 s)
+  ----  forecast B16 (the clock half, B16g): MISSED -- the gate runs in 150 s or less here   245.4 s (of which the registered measurement of 13b: 228.8 s; graded on the whole clock, as registered) (the section 14 line is the last the gate prints before its verdict)
+  PASS  B16g's clock row is printed above and the gate's clock is a number (a verdict is not asserted)
+
+234/234 checks pass
+

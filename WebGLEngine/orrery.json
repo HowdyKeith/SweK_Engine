@@ -467,6 +467,198 @@
    ]
   },
   {
+   "name": "hyparquet",
+   "arrived": "2026-12-17",
+   "sha": "1d7d3b90b2988197b1d3834c4be7489665683beb",
+   "bytes": 209639,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 1046
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 943
+    },
+    {
+     "path": "src/alp.js",
+     "bytes": 9389
+    },
+    {
+     "path": "src/assemble.js",
+     "bytes": 8487
+    },
+    {
+     "path": "src/bloom.js",
+     "bytes": 8496
+    },
+    {
+     "path": "src/column.js",
+     "bytes": 8008
+    },
+    {
+     "path": "src/constants.js",
+     "bytes": 1738
+    },
+    {
+     "path": "src/convert.js",
+     "bytes": 7571
+    },
+    {
+     "path": "src/datapage.js",
+     "bytes": 9901
+    },
+    {
+     "path": "src/delta.js",
+     "bytes": 5931
+    },
+    {
+     "path": "src/encoding.js",
+     "bytes": 4487
+    },
+    {
+     "path": "src/filter.js",
+     "bytes": 16155
+    },
+    {
+     "path": "src/geoparquet.js",
+     "bytes": 1399
+    },
+    {
+     "path": "src/index.js",
+     "bytes": 3488
+    },
+    {
+     "path": "src/indexes.js",
+     "bytes": 1509
+    },
+    {
+     "path": "src/metadata.js",
+     "bytes": 15221
+    },
+    {
+     "path": "src/node.js",
+     "bytes": 1290
+    },
+    {
+     "path": "src/plain.js",
+     "bytes": 5452
+    },
+    {
+     "path": "src/plan.js",
+     "bytes": 22378
+    },
+    {
+     "path": "src/query.js",
+     "bytes": 6037
+    },
+    {
+     "path": "src/read.js",
+     "bytes": 8248
+    },
+    {
+     "path": "src/rowgroup.js",
+     "bytes": 12467
+    },
+    {
+     "path": "src/scan.js",
+     "bytes": 11982
+    },
+    {
+     "path": "src/schema.js",
+     "bytes": 4506
+    },
+    {
+     "path": "src/snappy.js",
+     "bytes": 3626
+    },
+    {
+     "path": "src/thrift.js",
+     "bytes": 3858
+    },
+    {
+     "path": "src/utils.js",
+     "bytes": 9033
+    },
+    {
+     "path": "src/variant.js",
+     "bytes": 11004
+    },
+    {
+     "path": "src/wkb.js",
+     "bytes": 3408
+    },
+    {
+     "path": "src/xxhash.js",
+     "bytes": 2581
+    }
+   ]
+  },
+  {
+   "name": "hyparquet-compressors",
+   "arrived": "2026-12-17",
+   "sha": "777248d5abdefc05c24b498906bc928bca9e69ec",
+   "bytes": 152032,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 1046
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1196
+    },
+    {
+     "path": "src/brotli.bitreader.js",
+     "bytes": 4363
+    },
+    {
+     "path": "src/brotli.blocks.js",
+     "bytes": 6429
+    },
+    {
+     "path": "src/brotli.context.js",
+     "bytes": 11439
+    },
+    {
+     "path": "src/brotli.contextmap.js",
+     "bytes": 2143
+    },
+    {
+     "path": "src/brotli.dictionary.js",
+     "bytes": 79114
+    },
+    {
+     "path": "src/brotli.huffman.js",
+     "bytes": 11375
+    },
+    {
+     "path": "src/brotli.js",
+     "bytes": 13011
+    },
+    {
+     "path": "src/brotli.prefix.js",
+     "bytes": 1482
+    },
+    {
+     "path": "src/brotli.streams.js",
+     "bytes": 962
+    },
+    {
+     "path": "src/brotli.transform.js",
+     "bytes": 8377
+    },
+    {
+     "path": "src/gzip.huffman.js",
+     "bytes": 3938
+    },
+    {
+     "path": "src/gzip.js",
+     "bytes": 7157
+    }
+   ]
+  },
+  {
    "name": "jolt",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",

@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 521,
+  "page": 522,
   "demo": 49,
   "builtin": 38
  },
@@ -1524,6 +1524,14 @@
   },
   {
    "kind": "page",
+   "id": "fly-brain.html",
+   "display": "Fly Brain",
+   "href": "/fly-brain.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fly-connectome.html",
    "display": "Fly Connectome",
    "href": "/fly-connectome.html",
@@ -2751,7 +2759,7 @@
    "id": "pinball-brain.html",
    "display": "Pinball Brain",
    "href": "/pinball-brain.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {

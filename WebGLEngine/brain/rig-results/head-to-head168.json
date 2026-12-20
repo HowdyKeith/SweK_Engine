@@ -1,0 +1,395 @@
+{
+ "round": "H168",
+ "defaults": {
+  "main": {
+   "stepCpu": true,
+   "stepCpuActive": true,
+   "makeLifCpu": true,
+   "lifWgsl": true,
+   "spikes": {
+    "none": 3091,
+    "b2": 3091,
+    "port": 4818
+   }
+  },
+  "port": {
+   "stepCpu": true,
+   "stepCpuActive": true,
+   "makeLifCpu": true,
+   "lifWgsl": true,
+   "spikes": {
+    "none": 4818,
+    "b2": 3091,
+    "port": 4818
+   },
+   "explicitB2": true
+  }
+ },
+ "imports": {
+  "brain/flyBrainPage-selfcheck.mjs": [
+   "Wgsl"
+  ],
+  "brain/flywireData.mjs": [
+   "Wgsl"
+  ],
+  "brain/lifShiuPort.mjs": [
+   "Wgsl"
+  ],
+  "brain/lifShiuWgsl-selfcheck.mjs": [
+   "Port"
+  ],
+  "fly-brain.html": [
+   "Wgsl"
+  ],
+  "tools/ship/headToHead141.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead142-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead142.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead143-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead143.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead144-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead144.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead145-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead146-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead146.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead147-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead147.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead148-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead149-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead149.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead150-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead150.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead151-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead151.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead152-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead152.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead154-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead154.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead155-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead155.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead156-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead157-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead157.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead158-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead158.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead159-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead159.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead160-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead160.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead161-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead161.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead162-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead162.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead163-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead163.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead165-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead165.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead166-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead166.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead167-selfcheck.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead167.mjs": [
+   "Port"
+  ],
+  "tools/ship/headToHead168-selfcheck.mjs": [
+   "Wgsl"
+  ],
+  "tools/ship/headToHead168.mjs": [
+   "Wgsl",
+   "Port"
+  ],
+  "tools/ship/takeLifScale.mjs": [
+   "Port"
+  ]
+ },
+ "gates": [
+  {
+   "gate": "brain/lifShiuWgsl-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 2.29,
+   "tail": "lifShiuWgsl-selfcheck: all checks pass"
+  },
+  {
+   "gate": "brain/flyBrainPage-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 8.812,
+   "tail": "[flyBrainPage] all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead141-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.499,
+   "tail": "headToHead141-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead142-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.383,
+   "tail": "headToHead142-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead143-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.378,
+   "tail": "headToHead143-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead144-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.126,
+   "tail": "headToHead144-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead145-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 1.437,
+   "tail": "headToHead145-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead146-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.101,
+   "tail": "headToHead146-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead147-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.117,
+   "tail": "headToHead147-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead148-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 1.638,
+   "tail": "headToHead148-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead149-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.137,
+   "tail": "headToHead149-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead150-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.081,
+   "tail": "headToHead150-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead151-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.104,
+   "tail": "headToHead151-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead152-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.113,
+   "tail": "headToHead152-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead153-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.055,
+   "tail": "headToHead153-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead154-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.102,
+   "tail": "headToHead154-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead155-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.11,
+   "tail": "headToHead155-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead156-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.043,
+   "tail": "headToHead156-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead157-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.078,
+   "tail": "headToHead157-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead158-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.083,
+   "tail": "headToHead158-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead159-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.103,
+   "tail": "headToHead159-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead160-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.105,
+   "tail": "headToHead160-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead161-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.1,
+   "tail": "headToHead161-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead162-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.088,
+   "tail": "headToHead162-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead163-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.375,
+   "tail": "headToHead163-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead164-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.032,
+   "tail": "headToHead164-selfcheck: all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead165-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.133,
+   "tail": "all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead166-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.188,
+   "tail": "all checks pass"
+  },
+  {
+   "gate": "tools/ship/headToHead167-selfcheck.mjs",
+   "exit": 0,
+   "seconds": 0.196,
+   "tail": "[h167] all checks pass"
+  }
+ ],
+ "checks": [
+  {
+   "name": "C1 the library's default is Brian2's rule: stepCpu, stepCpuActive, makeLifCpu and the kernel text without rules equal rules: 'brian2' and differ from 'port'",
+   "ok": true,
+   "detail": "{\"none\":3091,\"b2\":3091,\"port\":4818}"
+  },
+  {
+   "name": "C2 lifShiuPort.mjs defaults to the port's rule at every entry point and passes an explicit 'brian2' through",
+   "ok": true,
+   "detail": "{\"none\":4818,\"b2\":3091,\"port\":4818}"
+  },
+  {
+   "name": "C3 only the page, its gate and flywireData import lifShiuWgsl.mjs; every file that imported it before now imports lifShiuPort.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "C4 every fly gate passes after the change (lifShiuWgsl, flyBrainPage, headToHead141-167)",
+   "ok": true,
+   "detail": "29 gates; red: none"
+  }
+ ],
+ "verdict": {
+  "verdict": "DEFAULT SWITCHED"
+ },
+ "seconds": 18.587
+}

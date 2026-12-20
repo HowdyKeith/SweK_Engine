@@ -386,6 +386,13 @@ export const RECORDED = Object.freeze({
         "tools/ship/subShipRouteStudy.mjs",
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
+    // 2026-12-18 (v4950) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 481 -> 422. 62 PAID DOWN, and their names are deleted from the set below so a re-arrival is a red and not a
+    // silent pass (the gate's PAID DOWN line: the 58 fly-wired and series-B take*/train* commands admitted on 2026-11-22 and others, and three tools/ files; WHY the gate no longer reads them as held off
+    // by a mention is NOT established here -- the merge brought mentions and removed some, and the set follows the reading). 3 ARRIVED, all this line's: tools/ship/flyBridgeStep.mjs, flyChainFast.mjs
+    // and flyModelStep.mjs, hand-run COMMANDS whose only callers are their Run gates (spawned by a composed path the census cannot resolve; a gate is never a non-gate importer), recorded here rather than
+    // wired -- teaching the census to resolve a composed spawn path is a different and larger round.
+    // ritualHidden is the ritual-named subset of this set (orphanSets-selfcheck section 4 holds it to that), so tools/export/glbConformance.mjs, one of the 62, left it too: tools/export/usdz.mjs
+    // imports it since v4936. orphanSets-selfcheck read red on that one stray in the verdict that found it, which is the sabotage of the pairing.
     proseRescued: Object.freeze([
         "ai-bridge/catalogSnapshot.mjs",
         "ai-bridge/krbnRoutes.js",
@@ -537,7 +544,6 @@ export const RECORDED = Object.freeze({
         "tools/dfg-benchmark.mjs",
         "tools/emitStrictLibm.mjs",
         "tools/export/dracoEncode.mjs",
-        "tools/export/glbConformance.mjs",
         "tools/facePlacementSystem.js",
         "tools/fingerprint/fleet-report.mjs",
         "tools/frame-budget.mjs",
@@ -754,21 +760,17 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedFollowStudy.mjs",
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED in the prose-rescued population through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
-        "tools/ship/subAvoidStudy.mjs",
         "tools/ship/subCurrentStudy.mjs",
         "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
         "tools/ship/subTerrainStudy.mjs",
-        "tools/ship/takeTankDropout.mjs",
-        "tools/ship/tankNavRun.mjs",
         // 2026-11-27 -- ARRIVED through the publish merge of the open branches: series B's FOLLOW-UP 13 and 14 commands (tools/ship/subReconcileStudy.mjs and
         // subNoiseStudy.mjs; brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly
         // line's two topology bakers (tools/bakeCompassRingTopology.mjs and tools/bakeGfVisualTopology.mjs), run once to write the topology the brain modules
         // read and named by those modules' headers as where it came from -- a mention, not a wire, in all four.
         "tools/ship/subReconcileStudy.mjs",
-        "tools/ship/subNoiseStudy.mjs",
         // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
         // run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 and 14 above.
         "tools/ship/subSwitchStudy.mjs",
@@ -812,64 +814,7 @@ export const RECORDED = Object.freeze({
         // 2026-11-22 -- COMMANDS, ADMITTED WITH THEIR REASON: the fly-wired line's registered studies and trainers (tools/ship/take*.mjs, train*.mjs) and three tools
         // (splatPack, denoiseLayers, bakeDendritePlaces). Each is a COMMAND a person runs by path (its header gives the line), imported only by its own gate, and
         // named in prose by the page's notes and the rig sheets -- the four-command class the v4673 reckoning below already names, fifty-eight more of it.
-        "tools/bakeDendritePlaces.mjs",
-        "tools/denoiseLayers.mjs",
-        "tools/ship/takeAmmoStudy.mjs",
-        "tools/ship/takeBestShipLoadout.mjs",
-        "tools/ship/takeBestShipLoadout2.mjs",
-        "tools/ship/takeBestShipLoadout3.mjs",
-        "tools/ship/takeButtonHardToday.mjs",
-        "tools/ship/takeButtonHarder.mjs",
-        "tools/ship/takeButtonLast.mjs",
-        "tools/ship/takeButtonNoCannon.mjs",
-        "tools/ship/takeButtonOneHard.mjs",
-        "tools/ship/takeButtonUntried.mjs",
-        "tools/ship/takeBySightLoadout.mjs",
-        "tools/ship/takeBySizeLoadout.mjs",
-        "tools/ship/takeCarToday.mjs",
-        "tools/ship/takeCarTodayEscorts.mjs",
-        "tools/ship/takeCarTodayNoCannon.mjs",
-        "tools/ship/takeCarTodayRations.mjs",
-        "tools/ship/takeFleetHandSizes.mjs",
-        "tools/ship/takeFlyWiredFights.mjs",
-        "tools/ship/takeFlyWiredGunnerControl.mjs",
-        "tools/ship/takeFlyWiredGunnerFix.mjs",
-        "tools/ship/takeFlyWiredGunnerHold.mjs",
-        "tools/ship/takeFlyWiredGunnerHoldSees.mjs",
-        "tools/ship/takeFlyWiredGunnerMixed.mjs",
-        "tools/ship/takeFlyWiredGunnerNear.mjs",
-        "tools/ship/takeFlyWiredGunnerSees.mjs",
-        "tools/ship/takeFlyWiredGunnerShips.mjs",
-        "tools/ship/takeFlyWiredGunnerTrigger.mjs",
-        "tools/ship/takeFlyWiredGunnerTune.mjs",
-        "tools/ship/takeFlyWiredHelmAxes.mjs",
-        "tools/ship/takeFlyWiredHelmControl.mjs",
-        "tools/ship/takeFlyWiredHelmFix.mjs",
-        "tools/ship/takeFlyWiredHelmNoCannon.mjs",
-        "tools/ship/takeFlyWiredHelmOneAxis.mjs",
-        "tools/ship/takeFlyWiredHelmTune.mjs",
-        "tools/ship/takeFlyWiredNext.mjs",
-        "tools/ship/takeFlyWiredOneWindow.mjs",
-        "tools/ship/takeHelmAudit.mjs",
-        "tools/ship/takeHelmLadder.mjs",
-        "tools/ship/takeLadder.mjs",
-        "tools/ship/takeLc11Gunner.mjs",
         "tools/ship/takeLiveBrains.mjs",
-        "tools/ship/takePlacesControl.mjs",
-        "tools/ship/takePresetsHard.mjs",
-        "tools/ship/takeSineHelmBest.mjs",
-        "tools/ship/takeSineHelmNoCannon.mjs",
-        "tools/ship/takeSineTwins.mjs",
-        "tools/ship/takeSplitHelm.mjs",
-        "tools/ship/takeSplitHelmFleet.mjs",
-        "tools/ship/takeSplitHelmSizes.mjs",
-        "tools/ship/takeSteerCannon.mjs",
-        "tools/ship/trainHelmSteer.mjs",
-        "tools/ship/trainTrackSeat.mjs",
-        "tools/ship/trainTurretSeatFleet.mjs",
-        "tools/ship/trainTurretSeatFleet2.mjs",
-        "tools/ship/trainTurretSeatToday.mjs",
-        "tools/splatPack.mjs",
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: ccr-6c3eeb7c's peer-runner probe that proves a GPU class at claim time; tools/ship/peerJobsCmd.mjs spawns it BY PATH in its own process with a time limit (so a driver crash takes the probe down, not the peer), which the import graph cannot see.
         "tools/ship/gpuProbe.mjs",
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade pingaway command (brain/SUB_EVADE_PINGAWAY_WIP.md), the same shape.
@@ -886,6 +831,9 @@ export const RECORDED = Object.freeze({
         // 2026-12-09 (v4943) -- ARRIVED in the prose-rescued population through the same merge: the same commands, held by the reportingTools rows and registrations
         // that name them rather than by an import. Recorded by name; headToHead102Cmd.mjs was paid down instead (no exports left).
         "tools/ship/bomberReattackRecord.mjs",
+        "tools/ship/flyBridgeStep.mjs",
+        "tools/ship/flyChainFast.mjs",
+        "tools/ship/flyModelStep.mjs",
         "tools/ship/subAvoidDirectionStudy.mjs",
         "tools/ship/subAvoidEdgeStudy.mjs",
         // 2026-12-15 (v4947) -- ARRIVED through the publish merge of five chat branches: series B's cheap avoid-edge study command (wizardly-einstein), rescued by its note's prose as its siblings above.
@@ -924,7 +872,6 @@ export const RECORDED = Object.freeze({
         "render/slugTsl.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
-        "tools/export/glbConformance.mjs",
         "tools/mac/xbarPlugin.mjs",
         "tools/mutate/mutate.mjs",
         "tools/mutate/shadowedDefaults.mjs",

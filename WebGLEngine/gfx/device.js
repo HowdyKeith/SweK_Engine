@@ -719,7 +719,9 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
                 uni = _uniformLayout(d.uniforms); ubuf = gpu.createBuffer({ size: uni.size, usage: BU().UNIFORM | BU().COPY_DST });
             }
             const p = { pipe, ubuf, uni, uniformBinding, layouts, ...cls, _tex: {}, _stor: {}, _gen: 1, _bg: null, _bgGen: 0, error: null, compiled };
-            compiled.then((e) => { p.error = e; });
+            // v4950 -- A SUCCESSFUL COMPILE DOES NOT ERASE AN ERROR. This read `p.error = e`, and a compile that succeeds resolves to null: on a loaded box getCompilationInfo answered AFTER the bind group's
+            // scope (or the frame's) had set `error`, wiped it, and the READ frame handed back the blank picture the v4461 backstop exists to refuse (deviceUnused-selfcheck: red in 31 of 48 runs eight at a time, 0 of 20 alone).
+            compiled.then((e) => { if (e) p.error = e; });
             return p;
         },
         compute: (d) => {
@@ -728,7 +730,7 @@ struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
             const compiled = _watchCompile(mod, "compute pipeline");
             const pipe = gpu.createComputePipeline({ layout: "auto", compute: { module: mod, entryPoint: d.entryPoint || "main" } });
             const c = { __compute: true, pipe, ubuf: null, uniformBinding: -1, ...classify(d.wgsl, [d.entryPoint || "main"], d.uses), _tex: {}, _stor: {}, _gen: 1, _bg: null, _bgGen: 0, error: null, compiled };
-            compiled.then((e) => { c.error = e; });
+            compiled.then((e) => { if (e) c.error = e; });   // v4950: as for the render pipeline above -- a compile that succeeds must not erase an error already set
             c.bind = (n, buf, o) => { bindByName(c, n, buf, o); return c; };
             // Level 12 -- a compute pass may read a texture (the Hi-Z build reads the frame's depth). Same rule as
             // the render pass: the name must be one the shader declares.

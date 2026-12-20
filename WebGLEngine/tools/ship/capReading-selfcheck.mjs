@@ -216,6 +216,15 @@ export const LET_FINISH_V4573 = Object.freeze({
     // that confirm it; anything else is still red. The table's historical number is KEPT -- it was true when
     // it was taken, and deleting it would destroy the evidence this whole file exists to hold.
     const MOVED_AT_V4647L = Object.freeze([
+        // v4950 -- baselineHygiene, MOVED 12.5x, UP: the table holds 30,812 (the cap pass); the three alone runs this ship took read 386,677 / 385,161 / 390,861 (median 386,677, spread 1.5%), each filed by
+        // `sweepRotation --gate tools/ship/baselineHygiene-selfcheck.mjs --cap-s 600 --write` as it was taken, the last filed 390,861. The census it runs (orphanScan over the whole tree) read 31 s at v4568
+        // and the gate went red from v4673 unseen in the over-budget pool; it was repaired this ship (orphanSets.mjs is a report module now) and read green at 382 s on its first run. WHY it is 12x the table
+        // is NOT established -- the tree grew, and these runs are on a different box from the table's. Kept: 30,812 is what the gate cost when it was last read.
+        // SABOTAGED v4950: this entry removed -> 1 RED, the population row naming baselineHygiene DISAGREEING AND UNNAMED (the red the verdict found); restored md5-identical.
+        Object.freeze({ gate: "tools/ship/baselineHygiene-selfcheck.mjs", table: 30812, now: 390861,
+            runs: Object.freeze([386677, 385161, 390861]),
+            why: "30,812 at the cap pass; 386,677 / 385,161 / 390,861 across three alone runs at v4950 (median 386,677), the last filed. Moved with the tree or the box, confirmed three times, and the historical number kept.",
+        }),
         // v4912 -- ALL SIX RE-TAKEN, DOWN: the box that holds the record read 10-30% under the v4877-v4899 minutes once the merge's load was gone. Three alone runs each, each filed by `sweepRotation --gate g --cap-s 300 --write` as it was taken (slug 10,491/10,480/11,170; eulerGpu 6,746/6,914/6,948; loopTrace 11,004/10,691/10,755; transmission 13,692/14,116/14,054; paintFields 10,478/10,462/10,663; gateSelection 10,098/9,790/10,139). The earlier minutes are kept in earlierRuns.
         // v4815 -- MOVED AGAIN, AND THE RUNS ARE RE-TAKEN RATHER THAN THE OLD ONES KEPT: they have to corroborate the
         // reading filed NOW. The full over-budget rotation filed 10,172 ms; three quiet runs read 9,193 / 9,336 / 9,246
