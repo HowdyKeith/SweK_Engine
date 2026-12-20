@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxproberun-09a948a1-tqd77x",
+ "kind": "gate",
+ "gate": "tools/ship/vpxProbeRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T22:16:45Z",
+ "commit": "09a948a1c6580768e0ffe61290dbceef17665d09",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Round O VPX wizard off at 09a948a1c: Run gate, two real launches with SetupDone=1. Do not click in VPX during the launches."
+}
