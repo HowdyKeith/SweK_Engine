@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-smoke",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-20T21:59:07Z",
+ "commit": "fc41227fabebc919e147800f058c2116dbb0f33f",
+ "by": "Greener",
+ "study": "tsnc-own-sets-smoke",
+ "sig": "36d3b7482517f193865d7cd4ca4b8a8367c1333b04f175028ffeaf7441473ce8"
+}
