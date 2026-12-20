@@ -3300,3 +3300,7 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and
 * **V8**: `fleet-keel-h10f0` holds GAIN again. 85 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. Five look-ahead shapes, one new seed set; a bar that is met by one count is a boundary and the set will say which side it fell on; `nav-keel-arrivals-gap` is not touched.
+
+### DEV NOTE TO FOLLOW-UP 41 [SERIES B] (2026-12-21; made BEFORE HELD41 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 163 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5f0` (GAIN held with 11 sub contacts against the reference's 31; KEEPS MOVING missed, 197 of 219 arrivals, 0.90 to the rounding: 0.8995). BOTH was empty. Pooled DEV contacts and arrivals: h3 19 and 194; h5 18 and 195; h10f0 6 and 189; h5f0 11 and 197; h3f0 16 and 198. It moves nothing registered.
