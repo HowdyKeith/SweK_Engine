@@ -3187,7 +3187,7 @@
   "tools/ship/flyBridgeColdRun-selfcheck.mjs": 4264,
   "tools/ship/spriteStackJ-selfcheck.mjs": 5752,
   "tools/ship/spriteStackJRun-selfcheck.mjs": 7317,
-  "tools/ship/vpxProbe-selfcheck.mjs": 72,
+  "tools/ship/vpxProbe-selfcheck.mjs": 58,
   "tools/ship/vpxProbeRun-selfcheck.mjs": 60688,
   "tools/ship/spriteStackK-selfcheck.mjs": 13390,
   "tools/ship/spriteStackKVRun-selfcheck.mjs": 14107,
@@ -9343,7 +9343,7 @@
   "tools/ship/flyBridgeColdRun-selfcheck.mjs": "2026-12-19T22:07:56.811Z",
   "tools/ship/spriteStackJ-selfcheck.mjs": "2026-12-19T22:08:02.706Z",
   "tools/ship/spriteStackJRun-selfcheck.mjs": "2026-12-19T22:08:10.173Z",
-  "tools/ship/vpxProbe-selfcheck.mjs": "2026-12-20T02:39:06.293Z",
+  "tools/ship/vpxProbe-selfcheck.mjs": "2026-12-20T18:35:37.864Z",
   "tools/ship/vpxProbeRun-selfcheck.mjs": "2026-12-20T13:59:24.334Z",
   "tools/ship/spriteStackK-selfcheck.mjs": "2026-12-20T05:29:26.067Z",
   "tools/ship/spriteStackKVRun-selfcheck.mjs": "2026-12-20T05:29:40.350Z",
@@ -18907,7 +18907,7 @@
   "tools/ship/flyBridgeColdRun-selfcheck.mjs": 4264,
   "tools/ship/spriteStackJ-selfcheck.mjs": 5752,
   "tools/ship/spriteStackJRun-selfcheck.mjs": 7317,
-  "tools/ship/vpxProbe-selfcheck.mjs": 72,
+  "tools/ship/vpxProbe-selfcheck.mjs": 58,
   "tools/ship/vpxProbeRun-selfcheck.mjs": 60688,
   "tools/ship/spriteStackK-selfcheck.mjs": 13390,
   "tools/ship/spriteStackKVRun-selfcheck.mjs": 14107,
@@ -21881,7 +21881,7 @@
   "tools/ship/flyBridgeColdRun-selfcheck.mjs": "2026-12-19T22:07:56.811Z",
   "tools/ship/spriteStackJ-selfcheck.mjs": "2026-12-19T22:08:02.706Z",
   "tools/ship/spriteStackJRun-selfcheck.mjs": "2026-12-19T22:08:10.173Z",
-  "tools/ship/vpxProbe-selfcheck.mjs": "2026-12-20T02:39:06.293Z",
+  "tools/ship/vpxProbe-selfcheck.mjs": "2026-12-20T18:35:37.864Z",
   "tools/ship/vpxProbeRun-selfcheck.mjs": "2026-12-20T13:59:24.334Z",
   "tools/ship/spriteStackK-selfcheck.mjs": "2026-12-20T05:29:26.067Z",
   "tools/ship/spriteStackKVRun-selfcheck.mjs": "2026-12-20T05:29:40.350Z",
@@ -36116,7 +36116,8 @@
    7317
   ],
   "tools/ship/vpxProbe-selfcheck.mjs": [
-   72
+   72,
+   58
   ],
   "tools/ship/vpxProbeRun-selfcheck.mjs": [
    20539,
