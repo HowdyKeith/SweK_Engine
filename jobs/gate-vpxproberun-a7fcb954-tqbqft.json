@@ -11,5 +11,6 @@
  "commit": "a7fcb9546d28fb4d913f866d9e546e91683f91d7",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round I VPX probe (registered 441d1ca28): reads P1-P8 on the real VPX if unzipped under .swek\\vpx, else only the stand-in half. Approve AFTER the unzip."
+ "note": "Round I VPX probe (registered 441d1ca28): reads P1-P8 on the real VPX if unzipped under .swek\\vpx, else only the stand-in half. Approve AFTER the unzip.",
+ "sig": "932f5ef85d33cb3441e92908d65684d23fd0280b28ec7b9c15068a3c025fd7cb"
 }
