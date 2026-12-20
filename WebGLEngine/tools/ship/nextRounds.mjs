@@ -263,7 +263,7 @@ export const NEXT_ROUNDS = [
         why: "UASTC to BC1 beat TSNC on quality at 1.2x its resident bytes but with a 1.9x larger file; whether RDO closes that file gap decides the download comparison.",
     },
     {
-        id: "nav-keel-frontier-replicate", blocker: "OPEN -- software only",
+        id: "nav-keel-frontier-replicate", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 41, HELD41 brain/subFleetHeld41.jsonl: PARTLY SUPPORTED for the designated 5 s then 0 s; BOTH empty; 3 s then 0 s came nearest, 57 contacts against 53.5 and 0.892 of the reference arrivals; the 53-of-53 boundary did not replicate as a boundary, 5 s held GAIN with 44)",
         what: "FOLLOW-UP 40: the keel arm's look-ahead trades arrivals for sub contacts with no arm holding both bars (5 s: GAIN at 53 of 53 on the boundary, arrivals 0.875; 3 s: arrivals 0.904, contacts 71 of 106); 10 s then 0 s looked better than 5 s on contacts.",
         how: "On a new held set fly 5 s, 3 s, 10 s then 0 s, 5 s then 0 s and 3 s then 0 s against any+predict and read the frontier of contacts against arrivals; replicate the 53-of-53 boundary.",
         why: "Finds out whether some look-ahead shape reaches both bars or the two bars cannot be met together by look-ahead alone.",

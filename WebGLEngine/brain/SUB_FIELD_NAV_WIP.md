@@ -3304,3 +3304,26 @@ DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and
 ### DEV NOTE TO FOLLOW-UP 41 [SERIES B] (2026-12-21; made BEFORE HELD41 was read or flown; DEV is not a result and nothing registered above is changed)
 
 DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 163 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5f0` (GAIN held with 11 sub contacts against the reference's 31; KEEPS MOVING missed, 197 of 219 arrivals, 0.90 to the rounding: 0.8995). BOTH was empty. Pooled DEV contacts and arrivals: h3 19 and 194; h5 18 and 195; h10f0 6 and 189; h5f0 11 and 197; h3f0 16 and 198. It moves nothing registered.
+
+### RESULT of FOLLOW-UP 41 (flown 2026-12-21)
+
+**HELD41 (seeds 41001 to 41030, 360 runs, flown once, committed unread as `brain/subFleetHeld41.jsonl`). Verdict as printed for `fleet-keel-h5f0`: PARTLY SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals (share of reference) | no-route share |
+|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 107 | 126 | 679 | 0 |
+| fleet-keel-h3 | 3 s | 62 (0.58) | 204 | 588 (0.866) | 4.1 % |
+| fleet-keel-h3f0 | 3 s, then 0 s | 57 (0.53) | 197 | 606 (0.892) | 3.1 % |
+| fleet-keel-h5 | 5 s | 44 (0.41) | 177 | 576 (0.848) | 5.1 % |
+| fleet-keel-h5f0 (designated) | 5 s, then 0 s | 47 (0.44) | 193 | 578 (0.851) | 3.1 % |
+| fleet-keel-h10f0 | 10 s, then 0 s | 29 (0.27) | 198 | 587 (0.864) | 3.3 % |
+
+* GAIN **held** for h5f0 (47 of 107; the bar is 53.5). KEEPS MOVING **missed** (578 of 679, 0.851; bar 0.9).
+* **BOTH is empty.** The nearest to both bars is `fleet-keel-h3f0`: 57 contacts against the bar of 53.5 and 606 arrivals against the bar of 611.1, so it misses each by a small margin.
+* **The 53-of-53 boundary did not replicate as a boundary.** `fleet-keel-h5` held GAIN again with room (44 against 53.5), and its arrivals were 0.848 of the reference's against HELD40's 0.875 and HELD40's 53 contacts. The difference between two seed sets (53 against 44 contacts, 0.875 against 0.848) is the noise to keep in mind when reading a single set: about 9 contacts or 3 points of arrivals share.
+
+**Expectations scored:** V1 held (60); V2 missed (30); V3 missed (25); V4 held (50; with room); V5 held (70; 0.848 is 0.003 above the low edge of 0.845); V6 missed (65; 47 against 44); V7 held (55; 606 against 588); V8 held (85; 29 of 53.5).
+
+**Post hoc, labelled so (none of it a registered test).** HELD40 and HELD41 are different seed sets (60 seas in all). Pooled over both, against the reference's 213 contacts and 1,366 arrivals: h3 133 contacts (0.62) and 1,209 arrivals (0.885); h5 97 (0.455) and 1,177 (0.862); h10f0 69 (0.32) and 1,184 (0.867). No look-ahead shape flown reaches both bars in either set or pooled, and the arrivals share saturates near 0.86 to 0.89 for everything with 0.62 of the reference's contacts or fewer. Sea hits are 177 to 204 for every keel arm against the reference's 126. The two-rung shapes did not beat the single look-aheads by a margin larger than the set-to-set noise.
+
+**What this does not say.** One new seed set; the post hoc pooling mixes two sets' arms by hand and is not a test; look-ahead is not the whole story (the arrivals gap of 10 to 15 percent persists at every setting and is still unexplained, `nav-keel-arrivals-gap`); no setting between 3 s and 0 s with a ladder (a 0 s ladder at 1 s or 2 s) was flown.
