@@ -3022,3 +3022,33 @@ No courier was lost in any run. Pooled: sub contacts 118 / 45 / 22, contacts wit
 
 ### DEV NOTE TO FOLLOW-UP 36 [SERIES B] (2026-12-20; made BEFORE HELD36 was read or flown; DEV is not a result and nothing registered above is changed)
 `--set dev` (seeds 1 to 30, three behaviours, 13 arms, 1,170 flights, 7 minutes) ran cleanly; the control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). The registered degeneracy test for the turn-aware filter (its turn probabilities staying under 0.05 on every ship in `react-turn`) was NOT read directly: the flights do not log the model probabilities. What is on record is indirect: the `imm` arms fly different flights and carry a different velocity error from `kf` (0.57 against 0.54 m/s at 3 m in the median), and on a noiseless turn at the model's own rate the library's turn model reaches a probability of 0.54 (the gate). No amendment is made. Read for sanity, not tuned on (30 scenarios, so the bars of 60 are not tested on it; two sets differ by about five flights): at 3 m `react-none` nominal 20, `kf@3` 20, `imm@3` 16; `react-turn` nominal 21, `kf@3` 27, `imm@3` 24; `react-stop` nominal 20, `kf@3` 26, `imm@3` 28, `kf@3/o0.25` 29. DEV points at `imm@3` missing PRICE and holding the other two, and at the rate helping `react-stop` and not `react-none`; W1, W2, W3, W5 and W8 look missed. The bars and the predictions are NOT moved. HELD36 is flown next, once.
+
+## RESULT OF FOLLOW-UP 36 (2026-12-20; `node tools/ship/subFilterVariantsStudy.mjs --set held36 --write`, HELD36 = seeds 36001 to 36060 of hard-traffic in each of three ship behaviours, 13 arms, 2,340 flights in `brain/subFilterVariantsHeld36.jsonl`, committed unread at `256aec30`, read ONCE): **NOT SUPPORTED for the turn-aware filter** -- `imm@3` held only the stop gain (57 against the nominal arm's 39) and missed the price (38 of 60 against 45 in `react-none`) and the turn gain (43 against 41)
+
+The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached of 60 (the nominal arm: 45 in `react-none`, 41 in `react-turn`, 39 in `react-stop`; FOLLOW-UP 6's `exact`: 45, 51, 55; the plain replan `any+replan`: 35, 48, 60):
+
+| arm | react-none | react-turn | react-stop | worth its cost (price, stop gain, turn gain) |
+|---|---|---|---|---|
+| `kf@3` (control) | 46 | 43 | 52 | no (turn +2) |
+| `kf@3/o0.25` | 45 | 45 | 55 | **yes** |
+| `kf@3/o4` | 44 | 49 | 54 | **yes** |
+| `kf@3/q0.3` | 48 | 48 | 54 | **yes** |
+| `kf@3/q3` | 42 | 48 | 53 | no (price, 42 of 60) |
+| **`imm@3`** (designated) | **38** | 43 | **57** | **no** (price -7, turn +2) |
+| `kf@1.5` / `kf@6` | 45 / 39 | 48 / 45 | 52 / 53 | (not tested; 3 m only) |
+| `imm@1.5` / `imm@6` | 45 / 41 | 46 / 40 | 58 / 57 | (not tested) |
+
+**Verdict (registered, `imm@3`).** PRICE MISSED (38 against 45 minus 1). STOP GAIN held (57 against 39, +18). TURN GAIN MISSED (43 against 41, +2; the bar +3). By the rule: **NOT SUPPORTED** (one of three).
+
+**Predictions scored (moving nothing).** **W1 MISSED** (55): a faster observation rate did not lower the price (45 against 46). **W2 MISSED** (65): the slow filter `kf@3/o4` reached MORE in `react-stop`, 54 against 52, not fewer. **W3 held** (40): `kf@3/q3` 48 against 43 in `react-turn`. **W4 MISSED** (40). **W5 MISSED** (35). **W6 held** (50). **W7 MISSED** (15, as forecast against). **W8 held** (60): 43 against 43. Three of eight held.
+
+**Post hoc, from the 2,340 recorded flights (labelled; none of it was registered and none of it moves the verdict).** Paired against the nominal arm, gained / lost (exact sign test p): in `react-stop` every filter wins, `imm@3` 20 / 2 (p < 0.001), `kf@3/o0.25` 18 / 2, `kf@3` 17 / 4 (p 0.007); in `react-turn` nothing separates a filter from the schedule except possibly `kf@3/o4` 11 / 3 (p 0.057); in `react-none` the only filter that loses is `imm@3` 6 / 13 (p 0.17), and `kf@3/q3` 9 / 12. The velocity error in the median is 0.57 m/s for `imm@3` against 0.55 for `kf@3`, 0.23 for `kf@3/q0.3`, 1.23 for `kf@3/q3`. `imm@3` in `react-stop` (57) is above FOLLOW-UP 6's exact estimate (55) and `any+replan` is still at 60.
+
+**What this says.**
+* The three variants that pass all three tests (`o0.25`, `o4`, `q0.3`) do so by margins of one to a few flights, and the control misses the turn test by one (43 against 41 plus 3). A cell of 60 moves by about nine between two sets, so that these three are worth their cost and the control is not is NOT a result; what is robust is that every constant-velocity filter, at any of these rates and process noises, keeps most of the stop gain (52 to 55 against 39) and none costs more than a few flights in `react-none` except the loudest process noise (`q3`, 42).
+* The turn-aware filter did not find a turn gain (43 against 41) and it cost 7 flights where ships hold course, the price the constant-velocity filter does not pay. The turn models, given the right rate, bend the predicted position of a ship that is holding course whenever the observation noise makes a turn look possible: that is a reading of what the price looks like, not something measured here. Its stop gain is the largest of the filters (57).
+* The observation interval did not matter in the way the registration expected: a four-second filter was not worse than a one-second one.
+
+**What this would not say.** FOLLOW-UP 14's list stands, and the registered ones: the IMM was given the ships' own turn rate (so its failure to find a turn gain is a lower bound on what a filter that has to estimate the rate would find); its stay and start probabilities are mine and untuned; the rate and process noise are varied at 3 m only; the model probabilities were not logged, so what the IMM believed at each ship was not read; and with cells of 60 the filters differ from one another by less than the noise.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-estimate-filter-variants` is closed. New: **`nav-imm-price-in-react-none`** (read the IMM's model probabilities on ships that hold course, and a lower turn weight, to see where its 7-flight price comes from) and **`nav-filter-variants-replicate`** (the three variants that passed, and the control, on a fresh set: the passes are within the noise).
