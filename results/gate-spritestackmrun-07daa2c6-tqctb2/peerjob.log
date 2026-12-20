@@ -1,0 +1,66 @@
+
+1. THE PURE HALF, PRINTED (asserted by tools/ship/spriteStackM-selfcheck.mjs; the forecasts are read from the register)   (the section before took 0.1 s)
+  PASS  the register's forecasts for all 23 rows were found in section 17 of the doc, and the gate holds the registration commit   23 forecasts, registered at 5ac9b2f74
+  PASS  MA1 (asserted here as well, a hard row): every tight rect contains every occupied texel of its tile and is minimal
+  PASS  MA2 (a hard row): the tight vertex shader is the frozen one with one line added and one changed, and the fragment shader is the frozen one   {"added":1,"changed":1,"removed":0,"restSame":true,"fragSame":true}
+  PASS  MA7: the two computations of the tight area agree to 1e-6 and the figure at N = 6000 is 100 times N = 60's within 1 percent   worst 1.49e-15, ratio 100.000
+  ----  MA4 (pure, the pure gate asserts it): tight quads cover 34.9 percent of the full quads' texel area: 0.298, 2.98 and 29.77 unclipped fragments per frame pixel at N = 60, 600 and 6000 against 85.33 at 6000 for the full quads; 76800 instances either way
+  PASS  the expected stack triangles are the Round K page's: 1,536 at N = 60 and 153,600 at N = 6000
+
+2. SWIFTSHADER: the same software renderer on every box (mechanics, pictures and the four frame hashes; the cells run on a short clock and are described, not scored)   (the section before took 0.4 s)
+  PASS  the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader drive
+  PASS  the page reached a WebGL2 context, built every cell, the pictures and the sets, and raised no page error   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE); 41.4 s
+  PASS  SwiftShader: the page read the 9 mechanics cells and the instance sets at both N
+  PASS  !! SwiftShader: MA3 (a hard row) the tight scenes draw in ONE call with the default scenes' instance and triangle counts and 4 rect numbers an instance   stack60: 1 call, 768 instances, 1536 triangles, aRect 0; tight60: 1 call, 768 instances, 1536 triangles, aRect 3072; stack600: 1 call, 7680 instances, 15360 triangles, aRect 0; tight600: 1 call, 7680 instances, 15360 triangles, aRect 30720; stack6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tight6000: 1 call, 76800 instances, 153600 triangles, aRect 307200; stack6000_pr05: 1 call, 76800 instances, 153600 triangles, aRect 0; order6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tightorder6000: 1 call, 76800 instances, 153600 triangles, aRect 307200
+  PASS  !! SwiftShader: MC1 (a hard row) the reversed instances are the same set and the order is reversed (the first reversed instance is the default's last)   N = 60 same set, N = 6000 same set
+  PASS  !! SwiftShader: MA1 on the GPU path: the rects the adapter computes from the uploaded atlas texture equal the node-side rects of the same atlas, and the texels the instances' rects cover equal the arithmetic's, at both N
+  PASS  SwiftShader: the tight cells carry exactly TIGHT_VERT and the frozen fragment shader; the default cells carry the frozen vertex shader and no aRect
+  PASS  SwiftShader: the half-pixel cell's drawing buffer is 640 x 360 (the second point of the fragment line) and every other stack cell's is the frame
+  PASS  !! MH3's picture half: the adapter with its defaults is a pass-through (the default stack frames at N = 60 and 6000 have the SHA-256 Round L recorded from the unmodified code) and the mesh frames are untouched (the recorded mesh hashes)   stack60 same, stack6000 same, mesh60 same, mesh6000 same
+  PASS  the default frames are not blank (a comparison of two blank pictures would hold for the wrong reason)
+  ----  the picture rows on SwiftShader (the scored read for pictures): MA5 MISSED (differing pixels: 0 at 60, 655 at 6000); MA6 MISSED (0 at 60, 655 at 6000); MC2 MISSED (0 at 60, 1149 at 6000)
+  ----  the cells on the short clock (2 blocks of 2, a software renderer: DESCRIBED, NOT SCORED), ms a frame: stack60 11.3, tight60 11.1, mesh60 4.5, stack600 100.1, tight600 102.8, mesh600 41.0, stack6000 1010.5, tight6000 1025.9, mesh6000 329.0, stack6000_pr05 1036.1, order6000 1011.8, tightorder6000 1028.9
+
+3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): the harness's hardware arguments first, each rung probed until one lands on a GPU; the SCORED read for the time rows   (the section before took 42.3 s)
+  ----  rung "the harness's hardware pair" (--enable-unsafe-webgpu --use-angle=d3d11 --enable-webgl --ignore-gpu-blocklist): ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) -- HARDWARE
+  ----  the run uses the rung "the harness's hardware pair"
+  PASS  the hardware run was launched with the arguments of the rung the probes picked, not with any other set
+  PASS  the hardware launch reached a WebGL2 context, built every cell in both passes, the pictures and the sets, and raised no page error   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3; 3.9 s
+  PASS  hardware: the page read the 9 mechanics cells and the instance sets at both N
+  PASS  !! hardware: MA3 (a hard row) the tight scenes draw in ONE call with the default scenes' instance and triangle counts and 4 rect numbers an instance   stack60: 1 call, 768 instances, 1536 triangles, aRect 0; tight60: 1 call, 768 instances, 1536 triangles, aRect 3072; stack600: 1 call, 7680 instances, 15360 triangles, aRect 0; tight600: 1 call, 7680 instances, 15360 triangles, aRect 30720; stack6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tight6000: 1 call, 76800 instances, 153600 triangles, aRect 307200; stack6000_pr05: 1 call, 76800 instances, 153600 triangles, aRect 0; order6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tightorder6000: 1 call, 76800 instances, 153600 triangles, aRect 307200
+  PASS  !! hardware: MC1 (a hard row) the reversed instances are the same set and the order is reversed (the first reversed instance is the default's last)   N = 60 same set, N = 6000 same set
+  PASS  !! hardware: MA1 on the GPU path: the rects the adapter computes from the uploaded atlas texture equal the node-side rects of the same atlas, and the texels the instances' rects cover equal the arithmetic's, at both N
+  PASS  hardware: the tight cells carry exactly TIGHT_VERT and the frozen fragment shader; the default cells carry the frozen vertex shader and no aRect
+  PASS  hardware: the half-pixel cell's drawing buffer is 640 x 360 (the second point of the fragment line) and every other stack cell's is the frame
+  ----  the picture rows on the card's own renderer (DESCRIBED, the scored read is SwiftShader's): MA5 HELD (differing pixels: 0 at 60, 0 at 6000); MA6 HELD (0 at 60, 0 at 6000); MC2 MISSED (0 at 60, 960 at 6000)
+
+4. THE REAL PAGE, sprite-stack-tight.html, loaded once on SwiftShader and its button pressed (a described reading of the front door)   (the section before took 5.6 s)
+  PASS  the page loaded, set its ready flag and raised no page error   0.6 s
+  PASS  the page's numbers are the arithmetic's: 768 instances, one call each way, 1,536 triangles each way, and the tight rects cover the share of the area the pure arithmetic computes   768 instances, share 0.3489, 0 pixel(s) differ
+  PASS  the timing button printed a time for both scenes, and the page has no horizontal scroll at the 1300 px viewport   60 objects | default 11.060 ms a frame, tight 10.760 ms a frame; scrollWidth 1300
+
+5. THE REGISTERED ROWS, READ ONCE (READINGS, NOT ASSERTIONS, except the hard rows above: a MISSED row is a finding, not a failed gate)   (the section before took 1.9 s)
+  ----  HELD     MA1 (forecast 92) [hard]: every tight rect contains every texel of alpha 128 or more and is minimal; an empty tile gets a zero-area rect -- contained and minimal for every tile of the merged atlas
+  ----  HELD     MA2 (forecast 90) [hard]: the tight vertex shader differs from STACK_VERT by one line added and one changed; the fragment shader is the frozen STACK_FRAG -- 1 added, 1 changed, 0 removed, the rest identical; fragment frozen
+  ----  HELD     MA3 (forecast 88) [hard]: the tight scene draws in ONE call with the default scene's instance and triangle counts and 4 rect numbers an instance; a default scene has no aRect and the frozen vertex shader -- stack60: 1 call, 768 instances, 1536 triangles, aRect 0; tight60: 1 call, 768 instances, 1536 triangles, aRect 3072; stack600: 1 call, 7680 instances, 15360 triangles, aRect 0; tight600: 1 call, 7680 instances, 15360 triangles, aRect 30720; stack6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tight6000: 1 call, 76800 instances, 153600 triangles, aRect 307200; stack6000_pr05: 1 call, 76800 instances, 153600 triangles, aRect 0; order6000: 1 call, 76800 instances, 153600 triangles, aRect 0; tightorder6000: 1 call, 76800 instances, 153600 triangles, aRect 307200
+  ----  HELD     MA4 (forecast 70): the tight quads' unclipped fragments per frame pixel at N = 6000 are 0.20 to 0.45 of the default's -- 0.3489 of the area (29.77 against 85.33 fragments per frame pixel; the point forecast of 17.1 was 0.31)
+  ----  MISSED   MA5 (forecast 70): SwiftShader: the tight frame is byte-identical to the default frame at N = 60 and N = 6000 -- differing pixels: 0 at 60, 655 at 6000
+  ----  MISSED   MA6 (forecast 92): at most 92 pixels differ between the tight and the default frame at both N -- 0 at 60, 655 at 6000
+  ----  HELD     MA7 (forecast 85): the two computations of the tight area agree to 1e-6 and the figure at N = 6000 is 100 times N = 60's within 1 percent -- worst relative difference 1.49e-15, ratio 100.000
+  ----  HELD     MB1 (forecast 60): rig, N = 6000: the tight stack's time is at most 0.60 of the default stack's -- 55.5% cut (1.005 ms to 0.447 ms)
+  ----  HELD     MB2 (forecast 50): rig, N = 6000: the tight stack's time is within 25 percent of the same launch's fragment line -- 0.447 ms against the line's 0.406 ms (10.2%; line through the default 1.005 ms at 78.6 M fragments and the half-pixel cell 0.315 ms at 19.7 M; the tight quads have 27.4 M)
+  ----  MISSED   MB3 (forecast 50): rig, N = 6000: the tight stack is no slower than the mesh path -- 1.085 (tight 0.447 ms, mesh 0.412 ms; the default stack is 2.436 times the mesh)
+  ----  HELD     MB4 (forecast 70): rig, N = 600: the tight stack is at most 1.05 times the default stack -- 0.656 (0.105 ms against 0.160 ms)
+  ----  HELD     MB5 (forecast 50): rig controls: the default stack at N = 6000 within 25 percent of Round L's 0.960 ms and the mesh within 25 percent of its 0.420 ms -- default stack 1.005 ms (0.720 to 1.200), mesh 0.412 ms (0.315 to 0.525)
+  ----  HELD     MB6 (forecast 65): rig: in the four N = 6000 cells that carry the reading the slowest block is at most 1.5 times the fastest -- stack6000 1.22, tight6000 1.21, mesh6000 1.28, stack6000_pr05 1.13
+  ----  HELD     MB7 (forecast 60): rig, N = 6000: the tight stack's slowest block is below the default stack's fastest -- tight slowest 0.510 ms, default fastest 0.935 ms
+  ----  HELD     MC1 (forecast 92) [hard]: reversing the instances keeps the set (sorted rows equal), the count and the call, at N = 60 and 6000 -- N = 60 same set, N = 6000 same set
+  ----  MISSED   MC2 (forecast 80): SwiftShader: at most 92 pixels differ between the reversed-order default frame and the default frame at both N -- 0 at 60, 1149 at 6000
+  ----  HELD     MC3 (forecast 40): rig, N = 6000: the reversed order cuts the default stack's time by at least 15 percent -- 71.1% (1.005 ms to 0.290 ms)
+  ----  HELD     MC4 (forecast 35): rig, N = 6000: the tight stack in reversed order is at most 0.90 of the tight stack in default order -- 0.402 (0.447 ms to 0.180 ms)
+  ----  WORDS: TIGHT QUADS CUT THE STACK PATH'S TIME AT N = 6000 BY 55.5 PERCENT (THE QUAD AREA WAS A MAIN COST). THE TIGHT STACK PATH IS STILL 1.085 TIMES THE INSTANCED MESHES AT N = 6000. FRONT-TO-BACK ORDER CUT THE TIME BY 71.1 PERCENT (EARLY DEPTH REJECTION SURVIVES THE DISCARD ON THIS CARD)
+  ----  the cells (ms a frame, median of 18 blocks; fastest and slowest; the two passes' medians): stack60 0.057 [0.040-0.100] (0.070, 0.050); tight60 0.050 [0.040-0.120] (0.055, 0.050); mesh60 0.097 [0.075-0.350] (0.130, 0.090); stack600 0.160 [0.150-0.275] (0.160, 0.160); tight600 0.105 [0.090-0.120] (0.100, 0.110); mesh600 0.115 [0.100-0.205] (0.115, 0.135); stack6000 1.005 [0.935-1.145] (1.095, 0.960); tight6000 0.447 [0.420-0.510] (0.465, 0.435); mesh6000 0.412 [0.400-0.510] (0.415, 0.410); stack6000_pr05 0.315 [0.310-0.350] (0.320, 0.315); order6000 0.290 [0.285-0.320] (0.290, 0.290); tightorder6000 0.180 [0.175-0.200] (0.180, 0.180)
+  ----  fragments at N = 6000: the default stack 78.6 million in 1.005 ms (78.3 billion a second), the tight stack 27.4 million in 0.447 ms (61.3 billion a second)
+  ----  HELD   MH4 (forecast 75): this gate takes 200 s or less on the rig -- 50.3 s so far (the clock stops at the summary line)
+
+26/26 checks pass
