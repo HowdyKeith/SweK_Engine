@@ -3069,3 +3069,27 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 **What this does not say.** It is a replay of one arm in one condition on one set; the near-goal pass was read from a 5 s sampling of positions, so a closer pass may have been missed; whether the goal depth should override the altitude near a goal was not tried.
 
 **What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-floor-arm-timeouts` is closed. New: **`nav-floor-arm-goal-rule`**: the clamp relaxed within a stated distance of the goal (the goal's depth wins when the floor at the goal is deep enough to hold the hull, and the flight is read at the goal's own floor gap), on fresh seeds and with the goals drawn to be at least 3 m above the floor.
+
+## FOLLOW-UP 37 [SERIES B]: IS THE HOLD WHAT COSTS THE KEEL ARM ITS ARRIVALS (backlog `nav-fleet-keel-hold-ablation`; Keith, 2026-12-20: "do nav-floor-arm-timeouts and nav-fleet-keel-hold-ablation"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 35's keel arm cut sub contacts to 22 against the reference's 118 but reached only 477 of 656 arrivals (0.73), no more than FOLLOW-UP 12's full-depth arm (492), and travelled about 9 percent less at N = 8. Besides the keel it does one thing `fleet` does not: it holds at 1 m/s when a replan finds no route. Whether that hold is what costs the arrivals was not measured.
+
+**Two arms added by name to `brain/subFleetNav.mjs` (its registered arms and `fleet-keel` are not changed; the navigator gains a `holdSpeed` option whose default is today's 1.0).**
+* **`fleet-keel-nohold`**: `fleet-keel` without the hold: when a replan finds no route the courier keeps the plan's target and the cruise speed, as `fleet` does.
+* **`fleet-keel-hold2`**: `fleet-keel` with the hold at 2.0 m/s.
+
+**Four arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (FOLLOW-UP 35's, hold 1.0), `fleet-keel-nohold` (**designated**) and `fleet-keel-hold2`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35.
+
+**The set.** NEW: **HELD37, seeds 37001 to 37030 (30 seas x 2 sizes x 4 arms = 240 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD37 is read: if DEV shows the hold never fires (no plan finds no route under `fleet-keel`, so the three keel arms fly the same runs) I amend nothing and say so, since then the question has the answer "no effect".
+
+**Verdict, `fleet-keel-nohold` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. **THE HOLD COSTS ARRIVALS** (reported beside it) = `fleet-keel-nohold`'s arrivals are at least 1.10 times `fleet-keel`'s.
+
+**Predictions, written before DEV and HELD37 (scored held or missed, moving nothing).**
+* **X1**: THE HOLD COSTS ARRIVALS. 40 percent.
+* **X2**: GAIN holds for `fleet-keel-nohold`. 55 percent.
+* **X3**: KEEPS MOVING holds for `fleet-keel-nohold`. 20 percent.
+* **X4**: `fleet-keel-hold2`'s arrivals are at least `fleet-keel`'s and at most `fleet-keel-nohold`'s. 45 percent.
+* **X5**: `fleet-keel-nohold`'s contacts with the sea are at least 1.10 times `fleet-keel`'s (the hold protects the sea). 50 percent.
+* **X6**: `fleet-keel-nohold` travels at least as far as `fleet-keel`, summed. 85 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. The hold speeds (1.0 and 2.0 m/s) are two points, not a sweep; the hold ends at the next replan (3 s); and the keel arm's other loss (11.6 percent of plans with no route) is not touched by this round.
