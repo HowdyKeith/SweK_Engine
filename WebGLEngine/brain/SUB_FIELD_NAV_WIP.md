@@ -3093,3 +3093,25 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 * **X6**: `fleet-keel-nohold` travels at least as far as `fleet-keel`, summed. 85 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. The hold speeds (1.0 and 2.0 m/s) are two points, not a sweep; the hold ends at the next replan (3 s); and the keel arm's other loss (11.6 percent of plans with no route) is not touched by this round.
+
+### DEV NOTE and RESULT of FOLLOW-UP 37 (flown 2026-12-20)
+
+**DEV (seeds 1 to 10, flown once, not a result).** The hold fires (no-route plans 208 to 994 of about 3,250 or 6,500 per cell), so the registered degeneracy test did not fire and nothing was amended. DEV read PARTLY SUPPORTED with the same X pattern HELD37 then showed.
+
+**HELD37 (seeds 37001 to 37030, 240 runs, flown once, committed unread as `brain/subFleetHeld37.jsonl`). Verdict as printed: PARTLY SUPPORTED.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals | travel (km) |
+|---|---|---|---|---|
+| any+predict | 115 | 144 | 638 | 249.9 |
+| fleet-keel (hold 1.0) | 24 | 218 | 468 | 231.2 |
+| fleet-keel-nohold | 31 | 258 | 500 | 246.6 |
+| fleet-keel-hold2 | 28 | 235 | 480 | 238.2 |
+
+* GAIN **held** (31 of 115 contacts, 0.27; bar 0.5). KEEPS MOVING **missed** (500 of 638, 0.78; bar 0.9). So removing the hold does not bring the keel arm back to the reference's arrivals.
+* THE HOLD COSTS ARRIVALS **missed**: nohold's arrivals are 1.068 times fleet-keel's (bar 1.10). The hold costs about 7 percent of arrivals, not the 40 percent loss against the reference; most of the keel arm's lost arrivals are not the hold's.
+
+**Expectations scored:** X1 missed (1.068 against 1.10; 40 percent); X2 held (55); X3 missed (20, as expected low); X4 held (hold2 480 lies between 468 and 500; 45); X5 held (258 against 1.10 x 218 = 240; 50); X6 held (85).
+
+**Post hoc, labelled so (none of it a registered test).** Dropping the hold added 7 sub contacts (24 to 31) and 40 contacts with the sea, for 32 arrivals and 15 km. The hold is therefore a modest trade, not the main cost. Contacts with subs stay far below the reference's either way. The remaining arrivals gap (638 to 500) sits in the keel's other behaviour: plans with no route (about 7 to 15 percent of plans, 656 to 2,866 per cell) leave the courier on the old plan.
+
+**What this does not say.** Two hold speeds, not a sweep; one seed set; the no-route share was not reduced; contacts with the sea rise when the hold goes, so "nohold" is not a free improvement; the 1.10 bar missed by 0.032 and a larger set could cross it.
