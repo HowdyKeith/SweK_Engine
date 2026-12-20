@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxproberun-80bf6eb7-tqcp0a",
+ "kind": "gate",
+ "gate": "tools/ship/vpxProbeRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T15:43:22Z",
+ "commit": "80bf6eb7cffb9587cb11330071ff0312780a02a8",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Round I: VPX probe third rig read, to read the repaired ini row against the real VPX 10.9.0 (opens a VPX window for about four minutes)"
+}
