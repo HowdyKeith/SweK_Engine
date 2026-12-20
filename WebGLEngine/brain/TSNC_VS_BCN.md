@@ -245,3 +245,44 @@ for n in ["diff", "norm", "arm"]:
     print(n, "done", flush=True)
 json.dump(res, open("measure3.json", "w"))
 ```
+
+# Part 4 (2026-12-21): UASTC with RDO and lower effort, file size against quality
+
+Backlog `basis-uastc-rdo-size-measure`. Same three Intel images, `basisu` v2.50.0 (c9891ef), `-uastc -linear [-normal_map] -mipmap -ktx2`, so every file is a KTX2 with Zstandard at the tool's default level 6 unless noted. Configurations: default effort (`-uastc_level 2`); default plus `-ktx2_zstandard_level 19`; `-uastc_level 0`; and `-uastc_rdo_l` 0.5, 1, 2, 4 and 8 (RDO dictionary and smooth-block options left at their defaults). Each file was unpacked by `basisu -unpack` to BC1 and BC7 at mip 0 (4096) and scored against the reference, PSNR in dB / SSIM on luma as in part 3. Normals have blue rebuilt. Full data: `brain/TSNC_VS_BCN_part4.json`.
+
+## Result, three images together
+
+| configuration | file, three images | UASTC to BC1: diff | norm | arm | UASTC to BC7 PSNR: diff / norm / arm |
+|---|---|---|---|---|---|
+| default (level 2) | 51,084,003 B (48.72 MiB) | 38.93 / 0.9786 | 43.80 / 0.9783 | 45.20 / 0.9840 | 47.21 / 51.57 / 50.82 |
+| default, zstd level 19 | 47,852,338 (45.64 MiB) | same as default | same | same | same |
+| `-uastc_level 0` | 48,955,150 (46.69 MiB) | 38.92 / 0.9786 | 44.10 / 0.9835 | 45.38 / 0.9855 | 44.86 / 47.31 / 47.12 |
+| RDO `-uastc_rdo_l 0.5` | 37,910,265 (36.15 MiB) | 38.78 / 0.9766 | 43.00 / 0.9728 | 43.72 / 0.9723 | 46.13 / 46.70 / 46.54 |
+| RDO 1 | 33,715,371 (32.15 MiB) | 38.43 / 0.9715 | 42.44 / 0.9684 | 42.97 / 0.9659 | 44.22 / 44.82 / 44.89 |
+| RDO 2 | 29,925,801 (28.54 MiB) | 37.42 / 0.9547 | 41.77 / 0.9629 | 42.07 / 0.9587 | 40.94 / 43.16 / 43.18 |
+| RDO 4 | 26,783,105 (25.54 MiB) | 35.75 / 0.9204 | 40.95 / 0.9555 | 40.99 / 0.9500 | 37.54 / 41.71 / 41.44 |
+| RDO 8 | 25,320,924 (24.15 MiB) | 34.33 / 0.8905 | 40.17 / 0.9475 | 39.91 / 0.9406 | 35.36 / 40.59 / 39.98 |
+| for comparison: TSNC `test2.tsnc` | 27,965,817 (26.67 MiB); 26,818,591 (25.58 MiB) under zstd 19 | 35.02 / 0.9533 | 40.33 / 0.9482 | 42.13 / 0.9717 | n/a |
+| ETC1S `-q 128` (part 2) | 3,716,400 (3.54 MiB) | 33.29 / 0.8938 | 41.08 / 0.9610 | 36.92 / 0.9374 | 33.48 / 41.02 / 37.35 |
+
+(Resident bytes are not what this table is about: the BC1 transcode is 32.00 MiB resident for three images, TSNC 26.67, BC7 64.00.)
+
+## What this says
+
+- **RDO buys the file down and takes the quality margin with it.** From the default 48.72 MiB to RDO 4's 25.54 MiB (47 percent smaller) the BC1 transcode falls 3.2 dB on the diffuse, 2.9 on the normal and 4.2 on ARM, and the diffuse's SSIM falls from 0.979 to 0.920.
+- **At TSNC's file size the two are level on PSNR and not on SSIM.** RDO 4 (25.54 MiB) against TSNC (25.58 MiB under zstd 19, or 26.67 MiB as shipped): the BC1 transcode is +0.7 dB on the diffuse, +0.6 on the normal and -1.1 on ARM, while SSIM is below TSNC's on the diffuse (0.920 against 0.953) and ARM (0.950 against 0.972) and above it on the normal (0.956 against 0.948). RDO 2 (28.54 MiB, about 1.07 times TSNC's shipped file) is ahead on the diffuse (+2.4 dB) and normal (+1.4 dB) and level on ARM (-0.06 dB).
+- **The BC1 transcode barely cares about encoder effort and the BC7 transcode does.** `-uastc_level 0` matches the default for BC1 (38.92 against 38.93 on the diffuse, 44.10 against 43.80 on the normal, 45.38 against 45.20 on ARM), while its BC7 transcode is 2.4 to 4.3 dB lower.
+- **`-ktx2_zstandard_level 19` is a free 6.3 percent** (48.72 to 45.64 MiB) with no quality change: the same UASTC data, recompressed.
+- **Where the diffuse sits.** The three images do not shrink alike: the diffuse file stays 11.8 to 18.7 MB while the normal and ARM fall to about 6.6 to 7.3 MB each at RDO 4 and 8. A set whose diffuse is the large image gains less from RDO than its total suggests.
+- **What it means for TSNC.** On this one material TSNC's file size is reproducible by UASTC with RDO at about 4 and the two trade 1 dB each way; the resident-byte advantage is TSNC's (26.67 against 32.00 MiB for BC1, 64.00 for BC7). What would still separate them is TSNC's per-texel network cost against hardware sampling, and its D3D12-only encoder (from the review, not measured here); file size does not.
+
+## What this does not say
+
+- One material, Intel's images; PSNR and SSIM on luma only; no perceptual study.
+- RDO's other options (`-uastc_rdo_d`, `-uastc_rdo_b`, `-uastc_rdo_s`) were not varied, nor was `-uastc_level` above 2 (levels 3 and 4 are slow and were not flown).
+- Encode time was not controlled (the machine was running other jobs): the diffuse took 41 s at the default and 111 s at RDO 1 in this run, which proves nothing about the tool's speed.
+- Our own assets and real-GPU decode cost remain owed, as in parts 2 and 3.
+
+## Script
+
+`rdo.sh` (basisu encodes and unpacks) and `rdo_score.py` (the same scoring functions as `measure3.py`, reading the BC7 and BC1 level-0 PNGs of each configuration); the `basisu` command line of each row is above, the rest as in part 2.

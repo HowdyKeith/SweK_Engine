@@ -257,7 +257,7 @@ export const NEXT_ROUNDS = [
         why: "Finds where the arrivals gain stops and what it costs in contacts; 0.9 of the reference's arrivals has not been reached by any look-ahead flown.",
     },
     {
-        id: "basis-uastc-rdo-size-measure", blocker: "OPEN -- software only",
+        id: "basis-uastc-rdo-size-measure", blocker: "CLOSED -- DONE 2026-12-21 (brain/TSNC_VS_BCN.md part 4 and brain/TSNC_VS_BCN_part4.json: RDO 4 brings the UASTC file to 25.54 MiB, level with TSNC's 25.58 MiB on PSNR within about 1 dB either way and behind on SSIM for the diffuse and ARM; zstd 19 saves 6.3 percent free)",
         what: "brain/TSNC_VS_BCN.md part 3 flew UASTC at default effort only (48.72 MiB on disk); the RDO and lower-effort settings were not run.",
         how: "Encode the same three images with -uastc_rdo_l at a few levels (and -uastc_level 0 and 2), unpack to BC1 and BC7, and report file size against PSNR and SSIM beside the TSNC bundle.",
         why: "UASTC to BC1 beat TSNC on quality at 1.2x its resident bytes but with a 1.9x larger file; whether RDO closes that file gap decides the download comparison.",
