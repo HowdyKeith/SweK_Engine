@@ -3142,3 +3142,26 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 * **Y7**: the ladder's contacts with the sea are at most 1.10 times `fleet-keel`'s. 50 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. Two horizons below 30 s, not a sweep; the 84 of 455 plans the sea alone blocks are not touched; the diagnosis is five DEV seas at one size; and a courier that falls back to a 0 s horizon is the other subs' plain discs, which is `fleet`'s optimism again.
+
+### DEV NOTE and RESULT of FOLLOW-UP 38 (flown 2026-12-21)
+
+**DEV (seeds 1 to 10, flown once, not a result).** The ladder falls back (156 and 733 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV read PARTLY SUPPORTED.
+
+**HELD38 (seeds 38001 to 38030, 240 runs, flown once, committed unread as `brain/subFleetHeld38.jsonl`). Verdict as printed: PARTLY SUPPORTED.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals | travel (km) | no-route plans (share) |
+|---|---|---|---|---|---|
+| any+predict | 131 | 159 | 674 | 249.6 | 0 |
+| fleet-keel | 21 | 230 | 506 | 230.0 | 3,605 (12.3 %) |
+| fleet-keel-ladder | 31 | 221 | 519 | 243.0 | 1,037 (3.5 %); 2,461 fallback plans |
+| fleet-keel-h15 | 33 | 216 | 555 | 235.5 | 2,518 (8.6 %) |
+
+* GAIN **held** (31 of 131, 0.24). KEEPS MOVING **missed** (519 of 674, 0.77; bar 0.9).
+* NO-ROUTE CUT **held**: the ladder's share is 0.29 of the keel arm's (bar 0.5). **But it bought 2.6 percent more arrivals (519 against 506), not the 10 percent Y4 asked for.** The no-route plans were not what held the arrivals down.
+* The shorter single look-ahead did better on arrivals than the ladder: h15 555 (0.82 of the reference, 1.10 times the keel arm's) with a no-route share of 8.6 percent.
+
+**Expectations scored:** Y1 held (85); Y2 held (45); Y3 missed (40); Y4 missed (65; 1.026 against 1.10); Y5 missed (60; contacts 31 against 21 is 1.48, bar 1.5, by a hair); Y6 held (70); Y7 held (50; 221 against 230).
+
+**Post hoc, labelled so (none of it a registered test).** Cutting the no-route share from 12.3 to 3.5 percent moved arrivals by 13 of 506, so the keel arm's arrivals gap to the reference (about 25 percent) lies mostly elsewhere: travel is 8 percent short (230 km against 250) and the ladder recovers 13 km of it. The gap to the reference is 168 arrivals here; the ladder recovers 13 of them, and FOLLOW-UP 37's no-hold arm recovered 32 of its 170 (about 7 percent of the arrivals). Plausible but untested: a keel arm's plans are longer detours around the deeper discs. The no-route plans that remain (3.5 percent) are mostly the sea's own (a goal the sea alone blocks, FOLLOW-UP 34).
+
+**What this does not say.** Two look-ahead settings and one ladder, not a sweep (15 s beat the ladder and 10 or 20 s were not flown); one seed set; the cause of the arrivals gap is not found, only shown not to be the no-route plans.

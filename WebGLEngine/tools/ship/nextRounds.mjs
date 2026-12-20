@@ -227,10 +227,22 @@ export const NEXT_ROUNDS = [
         why: "Whether the floor arm's arrivals were limited by the clamp's rule or by anything about the ridge; the replay says the rule.",
     },
     {
-        id: "nav-keel-no-route-share", blocker: "OPEN -- software only",
+        id: "nav-keel-no-route-share", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 38, HELD38 brain/subFleetHeld38.jsonl: PARTLY SUPPORTED; the ladder cut the no-route share from 12.3 to 3.5 percent but gained only 2.6 percent arrivals; h15 did better, 0.82 of the reference)",
         what: "The keel fleet arm finds no route in 7 to 15 percent of its plans and arrives at 0.73 to 0.78 of the reference; FOLLOW-UP 37 showed the hold is only about 7 percent of that gap.",
         how: "Fly a keel arm whose no-route plans fall back to the previous plan or a widened keel (depth + a smaller margin), on a new held set, against any+predict and fleet-keel.",
         why: "Closes the arrivals gap without giving up the contact gain the keel arm already has.",
+    },
+    {
+        id: "nav-keel-arrivals-gap", blocker: "OPEN -- software only",
+        what: "The keel fleet arm arrives at 0.75 to 0.82 of the reference and travels 8 percent less; FOLLOW-UP 37 and 38 showed neither the hold nor the no-route plans are the main cause.",
+        how: "Log, per courier, path length per goal and time per goal for any+predict and fleet-keel on the same seas; compare detour ratio and time spent in no-route, in hold and in avoidance turns before choosing a fix.",
+        why: "The keel arm is the best contact reducer so far; its arrivals gap is the cost left to explain.",
+    },
+    {
+        id: "nav-look-ahead-sweep", blocker: "OPEN -- software only",
+        what: "FOLLOW-UP 38's single 15 s look-ahead (h15) beat the 30/10/0 ladder on arrivals (555 against 519) with 33 contacts against 31; 10 s and 20 s were not flown.",
+        how: "Fly the keel arm at 10, 15 and 20 s (and 15 with the fallback to 0) on a new held set against any+predict and fleet-keel.",
+        why: "Picks the look-ahead the keel arm should ship with, on data rather than on two points.",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
