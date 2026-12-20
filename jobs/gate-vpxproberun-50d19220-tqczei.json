@@ -11,5 +11,6 @@
  "commit": "50d19220516f777016989e45b40e74e3bda214a4",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Round N: VPX gap reading, two real launches (NB1-NB7), pause lines and the conditional step"
+ "note": "Round N: VPX gap reading, two real launches (NB1-NB7), pause lines and the conditional step",
+ "sig": "dae15ef8b3fdeb15acdf740150ab23b96db958777b7b8a7399ad146780f9c40f"
 }
