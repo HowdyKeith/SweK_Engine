@@ -14,6 +14,8 @@ import * as TN from "./subTankNav.mjs";
 export const FLEET_ARMS = Object.freeze(["any+predict", "fleet"]), REFERENCE = "any+predict", DESIGNATED = "fleet", SIZES = Object.freeze([4, 8]);
 /** 2026-11-29 (FOLLOW-UP 17, the fleet reconcile): main's SHIPPED avoidance -- subTankNav.createNavigator stepped with the other live subs and avoidFleet on, as the page's sim passes them. Not in FLEET_ARMS: flyFleet accepts it by name. */
 export const MAIN_FLEET = "main-fleet";
+/** 2026-12-20 (FOLLOW-UP 35, nav-fleet-vertical): `fleet` with the other subs as discs with a KEEL (their depth + the vessel's half height) so the plan passes under a deeper sub, and a courier whose replan finds no route slows to HOLD_SPEED m/s. Accepted by name, not in FLEET_ARMS. */
+export const KEEL_FLEET = "fleet-keel", HOLD_SPEED = 1.0;
 export const SECONDS_FLEET = 240, SUB_RADIUS = N.HULL_HALF, CONTACT_XY = 2 * N.HULL_HALF, CONTACT_Z = 5, START = Object.freeze({ xLo: 60, xHi: 440, yLo: 60, yHi: 240, clear: 20, apart: 50, speed: 2.5 });
 export const HELD12 = Object.freeze(N.range(1201, 1230)), SETS = Object.freeze({ dev: N.range(1, 10), held12: HELD12 });
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -22,6 +24,8 @@ const navModel = () => MODEL || (MODEL = S.createSubModel(Object.freeze({ ...S.E
 
 /** A moving disc for the plan from a sub's observed state { x, y, vx, vy }: { type "ship", sub true, x, y, vx, vy, t0, r (SUB_RADIUS), keel Infinity (a full-depth column), group }. */
 export const subObstacle = (o, t0, group) => ({ type: "ship", sub: true, group, x: o.x, y: o.y, vx: o.vx, vy: o.vy, t0, r: SUB_RADIUS, keel: Infinity });
+/** FOLLOW-UP 35: the same disc with a keel: { ...subObstacle, keel: depth + H.VRADIUS } from an observed state { x, y, vx, vy, depth }. */
+export const subKeelObstacle = (o, t0, group) => ({ ...subObstacle(o, t0, group), keel: o.depth + H.VRADIUS });
 /** An obstacle's centre at tank time t: a sub is where it was seen plus its velocity times the time since; the sea's obstacles are subTankNav.sceneAt's. */
 export const atFor = (o, t) => (o.sub ? [o.x + o.vx * (t - o.t0), o.y + o.vy * (t - o.t0)] : TN.sceneAt(o, t));
 
@@ -29,9 +33,9 @@ export const atFor = (o, t) => (o.sub ? [o.x + o.vx * (t - o.t0), o.y + o.vy * (
  * A navigator for one sub: subTankNav.createNavigator's goal logic and plan, with the plan's obstacle list extended by `others()` (the other subs as { x, y, vx, vy }) at each replan. `others()` returning [] gives the tank navigator's target tick for tick.
  * step(state, t, dt) -> { depth, heading, speed }; snapshot() is { goal, arrivals, hits (the sea's obstacles only), replans, noRoutePlans, travel }.
  */
-export function createFleetNavigator(scene, { seed = 1, others = () => [] } = {}) {
+export function createFleetNavigator(scene, { seed = 1, others = () => [], keel = false } = {}) {
     const rng = mulberry(((seed >>> 0) + 977) >>> 0), u = (lo, hi) => lo + (hi - lo) * rng(), spec = H.ARM_SPEC["any+predict"];
-    let goal = null, field = null, planT = -Infinity, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoutePlans = 0, travel = 0, contact = false;
+    let goal = null, field = null, noRouteNow = false, planT = -Infinity, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoutePlans = 0, travel = 0, contact = false;
     const clearOf = (o, g) => (o.lane ? N.segmentDistance(g.x, g.y, ...TN.laneSegment(o)) : Math.hypot(g.x - o.x, g.y - o.y)) >= o.r + TN.GOAL_CLEAR;
     const routeFrom = (g, state, t) => {
         const f = H.buildLadderField(H.planShapes({ obstacles: scene.obstacles, minDepth: Math.min(-state.pos[2], g.depth) }, t, { mode: "now", at: TN.sceneAt }), g, { x: state.pos[0], y: state.pos[1] }, { grid: TN.TANK_GRID }), c = N.cellOf(f, state.pos[0], state.pos[1]);
@@ -49,10 +53,10 @@ export function createFleetNavigator(scene, { seed = 1, others = () => [] } = {}
         field = null;
     }
     function plan(state, t) {
-        const at = { x: state.pos[0], y: state.pos[1] }, obstacles = [...scene.obstacles, ...others().map((o, k) => subObstacle(o, t, 3000 + k))];
+        const at = { x: state.pos[0], y: state.pos[1] }, obstacles = [...scene.obstacles, ...others().map((o, k) => (keel ? subKeelObstacle(o, t, 3000 + k) : subObstacle(o, t, 3000 + k)))];
         field = H.buildLadderField(H.planShapes({ obstacles, minDepth: Math.min(-state.pos[2], goal.depth) }, t, { mode: "predict", at: atFor }), goal, at, { own: at, grid: TN.TANK_GRID });
         planT = t; replans++;
-        const c = N.cellOf(field, at.x, at.y); if (!(c && field.dist[c.i] < N.BIG)) noRoutePlans++;
+        const c = N.cellOf(field, at.x, at.y); noRouteNow = !(c && field.dist[c.i] < N.BIG); if (noRouteNow) noRoutePlans++;
     }
     return {
         step(state, t, dt) {
@@ -65,7 +69,8 @@ export function createFleetNavigator(scene, { seed = 1, others = () => [] } = {}
             if (MT.reached(state, goal)) { arrivals++; drawGoal(state, t); }
             if (field === null || t - planT >= H.REPLAN_S) plan(state, t);
             if (x < 0 || x > scene.length || y < 0 || y > scene.width) return { depth: goal.depth, heading: Math.atan2(-(scene.width / 2 - y), scene.length / 2 - x), speed: 2 };
-            return H.hardTarget("any+predict", state, field, goal);
+            const tg = H.hardTarget("any+predict", state, field, goal);
+            return keel && noRouteNow ? { ...tg, speed: HOLD_SPEED } : tg;
         },
         snapshot() { return { goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoutePlans, travel }; },
     };
@@ -95,11 +100,11 @@ export function contactStep(st, near, dt) {
  * `starts` (the gate gives its own: sub contacts at known distances) replaces the drawn starts. A sub contact is two live subs under CONTACT_XY m apart in plan view and CONTACT_Z m apart in depth; a new one for the pair only after TN.HIT_CLEAR_S s clear.
  */
 export function flyFleet(pilot, seed, n, armName, { seconds = SECONDS_FLEET, dt = S.DT, model = navModel(), starts: startsGiven = null } = {}) {
-    if (!FLEET_ARMS.includes(armName) && armName !== MAIN_FLEET) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${[...FLEET_ARMS, MAIN_FLEET].join(", ")})`);
+    if (!FLEET_ARMS.includes(armName) && armName !== MAIN_FLEET && armName !== KEEL_FLEET) throw new Error(`subFleetNav.flyFleet: unknown arm "${armName}" (${[...FLEET_ARMS, MAIN_FLEET, KEEL_FLEET].join(", ")})`);
     const scene = TN.tankScene(seed), starts = startsGiven || fleetStarts(scene, n), total = Math.round(seconds / dt), k = starts.length;
     let states = starts.map((p) => S.createState({ pos: [p.x, p.y, -p.depth], speed: START.speed, heading: p.heading, pitch: 0, bank: 0, gamma: 0, w: [0, 0, 0], model }));
-    const alive = starts.map(() => true), mainOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { id: j, x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean), liveOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1] } : null)).filter(Boolean);
-    const navs = starts.map((_, j) => (armName === "fleet" ? createFleetNavigator(scene, { seed: (seed * 131 + j) >>> 0, others: () => liveOthers(j) }) : TN.createNavigator(scene, { arm: "any+predict", seed: (seed * 131 + j) >>> 0 })));
+    const alive = starts.map(() => true), mainOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { id: j, x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean), liveOthers = (me) => states.map((s, j) => (j !== me && alive[j] ? { x: s.pos[0], y: s.pos[1], vx: s.vel[0], vy: s.vel[1], depth: -s.pos[2] } : null)).filter(Boolean);
+    const navs = starts.map((_, j) => (armName === "fleet" || armName === KEEL_FLEET ? createFleetNavigator(scene, { seed: (seed * 131 + j) >>> 0, others: () => liveOthers(j), keel: armName === KEEL_FLEET }) : TN.createNavigator(scene, { arm: "any+predict", seed: (seed * 131 + j) >>> 0 })));
     const pair = new Map();
     let subContacts = 0, lost = 0;
     for (let i = 0; i < total; i++) {
