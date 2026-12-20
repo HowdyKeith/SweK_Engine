@@ -7914,3 +7914,43 @@ copied from NeDO's README ("56 human motion sequences"). It is unreachable: `pre
 `dress/simulations/dress_shape01_*.pkl` in vto-dataset one for one, and vto-dataset (commit 2386902, its latest) holds 55 such
 files. `tools/ship/nedoTrainRig.mjs` now requires 55, and its gate's fake tree and messages follow. No training ran under the old
 count, so no result moves; the next `headToHead114Cmd.mjs check` on Greener should list all five prerequisites as ok.
+
+## Round H114, RESULT (run 2026-12-19/20 on Greener's GTX 1080 in WSL Ubuntu, by hand; brain/rig-results/head-to-head114.json)
+
+**NOT WEIGHED: check 4.4.5 failed, as H99's did on the same reference.** H96's reference L-BFGS converged on 8,897 of 9,000 solves
+(98.86%, DRAPE 2,912 of 3,000) against the 99.5% bar; its energy estimate stayed below 1e-9 of every denominator (worst 2.78e-13)
+and it was beaten on 0 of 2,700 steps. Every other check passed: all five prerequisites, the weights (sha256 the manifest's,
+113,574 of them, from step 500,000), `train.jsonl` at step 500,000, the port equal to NeDO's network in float64 (1.48e-14 of the
+largest update), every arm finite, every pin on target, the scenes as registered, and the reproduced arms carrying H96's record.
+
+- **Training finished on an 8 GB card.** 500,000 steps at batch size 4 in 21,386 s (5 h 56 min) of wall time; final loss -0.3815.
+  The Python that trained reported torch 2.9.1+cu126 and triton 3.5.1 (not the 2.7.1+cu118 tested on 2026-12-16); prerequisite 2
+  ran a Triton kernel on the 6.1 chip with it.
+- **Unweighed, the new weights grade like the released ones.** Median step gap at 5 iterations, H114's weights against the released
+  ones: HANG 0.0214 / 0.0200, DRAPE 0.0602 / 0.0501, TWIST 0.0334 / 0.0303 (ratios 1.07, 1.20, 1.10). At 10 and 20 iterations they
+  stay within the same small factor either way (DRAPE at 10: 0.0265 against 0.0512, better than released). Every NeDO arm is far
+  below XPBD (matched), whose medians sit at 0.86-1.0.
+- **The verdict's parts, unweighed:** A reached 500,000: YES. B median gap at 5: 0.0214 / 0.0602 / 0.0334. C within 2x of the
+  released weights at 5: 3 OF 3. D smaller than XPBD (matched): 9 OF 9.
+- **Predictions:** A YES (60%) hit -- it is a fact of the run, not of the grading. C 3 OF 3 (40%) and D at least 6 OF 9 (45%) cannot
+  be graded; unweighed, both would have hit.
+- **What would weigh it:** H101's stronger reference (memory 50, 5 restarts), which weighed H99 on 8,969 of 9,000 and moved no
+  printed gap. That needs H114's weights, which stayed on Greener (`brain/rig-results/head-to-head114-weights.manifest.json` and
+  `.f32.bin` in its clone); registered below as H171.
+
+## Round H171, REGISTERED 2026-12-20 -- H114 re-graded on H101's reference (not blind)
+
+**Why.** H114's only failed check is the reference's convergence (98.86% against 99.5%), the bar H96's reference also missed for H96,
+H97 and H99 until H101 re-graded them on a stronger one. **Not blind:** H114's gaps on H96's reference are printed above, and H101 found
+the stronger reference moved no printed gap. This round asks only whether H114 can be weighed.
+
+**Run.** On this sandbox's CPU, once Greener's two weight files are in `brain/rig-results/`: H100's arms (H97's seven plus NEDO-REPRO at
+5/10/20, the REPRO arms on H114's weights) in H96's three scenes, 300 steps, with `reference: "h101"`, in 3 parts as H101 ran H99. The
+prerequisites, weights, training and forward-pass checks are taken from H114's record, after checking that the weight files' sha256 is
+the one H114 recorded (51b0adcc...).
+
+**Checks.** H114's checks 1 to 4.5 unchanged, 4.4.5 now on H101's reference; plus W: the weight files' sha256 equals H114's record.
+Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered them.
+
+**Predictions.** W and all checks pass 75%. Given that: every median gap equals H114's record to the four printed digits 80%; C 3 OF
+3 85%; D 9 OF 9 90%.
