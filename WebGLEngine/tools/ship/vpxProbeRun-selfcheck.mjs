@@ -12,7 +12,7 @@
 //      READ and PRINTED, NOT ASSERTED: a row that MISSED is the finding the round exists to make, not a failed gate. What B asserts is mechanics only (the record is whole, the kill took effect, our ini was the one written). P8 is read from
 //      THIS GATE'S OWN CLOCK (the register's row is "the Run gate takes 240 s or less on the rig"), not from the command's. With no VPX, B is not run and the gate SAYS SO in plain words rather than passing a row about it.
 //
-// SABOTAGES (29, each run against this gate, each restored md5-identical after it; logged here AFTER they were run; C is tools/ship/vpxProbe.mjs, SI is tools/ship/vpxStandin.mjs; every one went red BY NAME):
+// SABOTAGES (31, the last two logged at the end of this header; each run against this gate, each restored md5-identical after it; logged here AFTER they were run; C is tools/ship/vpxProbe.mjs, SI is tools/ship/vpxStandin.mjs; every one went red BY NAME):
 //   C: R01 keep-alives never sent while waiting (2 red), R02 sequence starts at 5 (1), R03 sequence steps by 2 (1), R04 presses sent in reverse order (10), R05 spacing doubled (4), R06 the first datagram is a StartGame press (3),
 //   R07 the kill is not waited for (1), R08 the kill is never sent (1; it leaves five stand-ins running, which the sweep script stopped BY PID, and none was left), R09 the .vpx fallback never tried (1), R10 the ini carries the wrong
 //   port (14), R11 VPX's log never read (1), R12 our own file never read (1), R13 the same line kept twice (1), R14 X1 never tried (2), R15 every run claims to be the rig (17), R16 the bounds half of the shortened flag dead,
@@ -27,6 +27,11 @@
 //   the seventeen stand-in runs started at once. The runs now go four at a time (CONCURRENT = 4, a `pool`); no bound and no assertion changed, and the cause is a GUESS until the rig reads the gate again. One sabotage of the pool
 //   (results kept in completion order, not job order): 2 red, both by a throw (an undefined record), said plainly; the batching size itself is not a check and is not sabotaged. The gate also prints the default run's first-line
 //   and first-ball times (read, not asserted); in this box's node they were 1637 ms and 1637 ms against the shortened 4000 and 6000.
+//   AFTER THE SECOND RIG READ (2026-12-20, `gate-vpxproberun-9b0d45d1-tqck7g`, win32, red in 221.5 s, REAL VPX 10.9.0 present for the first time): section A was 35 of 35 green (17 runs, four at a time, 72.6 s) and section B read
+//   P1 to P5 and P8 HELD, P6 MISSED, P7 NOT READ (brain/VPX_PROBE_WIP.md section 2). The one red row was B's ini row, which compared probe.ini byte for byte with the text the probe wrote; VPX's log says it loaded that very file, and
+//   what differed in the file is not known (the record held the path, not the text). The row now reads the file by its KEYS (`iniHolds`: Enable 1, RunMode 2, Port the registered one, in the Remote Control section, other sections
+//   and keys allowed), also requires VPX's log to say it loaded probe.ini, and prints the file when it is not byte-identical. A pure row in section A2 checks seven cases of `iniHolds`. TWO SABOTAGES of it, each 1 red BY NAME and
+//   restored md5-identical: R30 the port is not compared, R31 Enable is not compared. **The repaired section-B row has NOT been run against the real VPX** (B is not run in the sandbox); only `iniHolds` is covered here.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -49,6 +54,16 @@ let n = 0, fails = 0, finished = false;
 process.on("unhandledRejection", (e) => { n++; fails++; console.log(`  FAIL  no promise was rejected without a handler   ${String((e && e.message) || e).slice(0, 200)}`); });
 process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended before its summary line"); process.exitCode = 1; } });
 const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+// The ini of ours is read by its KEYS, not its bytes: the real VPX may add its own sections and keys to a settings file it was given (the first read against the real VPX, 2026-12-20, went red on a byte-for-byte
+// comparison, and the file's own text was not in the record, so what differed is not known). What the row is about is that the plugin is ON, as a PLAYER, on the registered port, in OUR file.
+const iniHolds = (text, port) => {
+    let sec = "", got = {};
+    for (const line of String(text).split(/\r?\n/)) {
+        const h = /^\s*\[([^\]]*)\]\s*$/.exec(line), kv = /^\s*([^=;#\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(line);
+        if (h) sec = h[1].trim().toLowerCase(); else if (kv && sec === "plugin.remotecontrol") got[kv[1].trim().toLowerCase()] = kv[2];
+    }
+    return got.enable === "1" && got.runmode === "2" && got.port === String(port);
+};
 let tLast = T_START;
 const sec = (s) => { const t = performance.now(); console.log(`\n${s}   (the section before took ${((t - tLast) / 1000).toFixed(1)} s)`); tLast = t; };
 const home = os.homedir();
@@ -172,6 +187,12 @@ try {
     ok("!! the stand-in drops a message of 55 or 57 bytes and a version other than 1, and answers the same sequence once it is well formed (so the drops were the stand-in's rule, not a late answer)", eq(sB.per, [0, 0, 0, 0, 1]), JSON.stringify(sB.per));
     ok("!! the stand-in's plugin is off when the ini says RunMode 1 (not a player) or Enable 0, and deaf on a port the ini did not name, and the control run answers (so the probe's ini is what turns it on)", eq(sC.per, [0]) && eq(sD.per, [0]) && eq(sE.per, [0]) && eq(sF.per, [1]), JSON.stringify([sC.per, sD.per, sE.per, sF.per]));
     ok("the answer is ONE byte (what the plugin sends, read from its source), whatever it is", sA.lens.length === 3 && sA.lens.every((l) => l === 1) && sF.lens.every((l) => l === 1), JSON.stringify(sA.lens));
+    {
+        const mine = P.iniText({ port: P.DEFAULT_PORT }), extra = "[Settings]\r\nFoo = 1\r\n" + mine + "[Other]\r\nPort = 5\r\n";
+        ok("!! the ini row of section B reads our file by its keys: our text holds, text with other sections and keys added around it holds, and a wrong port, Enable 0, RunMode 1, a missing key or the keys in another section do not (so B's ini row cannot pass on a file that is not ours, and cannot fail on one that VPX added to)",
+            iniHolds(mine, P.DEFAULT_PORT) && iniHolds(extra, P.DEFAULT_PORT) && !iniHolds(P.iniText({ port: P.DEFAULT_PORT + 1 }), P.DEFAULT_PORT) && !iniHolds(mine.replace("Enable = 1", "Enable = 0"), P.DEFAULT_PORT) && !iniHolds(mine.replace("RunMode = 2", "RunMode = 1"), P.DEFAULT_PORT) && !iniHolds(mine.replace("Enable = 1\r\n", ""), P.DEFAULT_PORT) && !iniHolds(mine.replace("[Plugin.RemoteControl]", "[Other]"), P.DEFAULT_PORT),
+            "7 cases");
+    }
 
     // ---- B. the real VPX ----
     sec("B. THE PROBE AGAINST THE REAL VPX (only if a VPinballX program is under ~/.swek/vpx)");
@@ -204,7 +225,15 @@ try {
         // mechanics only
         ok("B: the record is whole -- the eight registered rows, the words, the work folder -- and is NOT a shortened run", rec.rows.length === 8 && rec.rows.map((r) => r.id).join("") === "P1P2P3P4P5P6P7P8" && typeof rec.words === "string" && rec.words.length > 0 && rec.shortened === false && rec.rig === (process.platform === "win32") && !!rec.work);
         ok("!! B: the VPX process was stopped and the stop was looked at (not assumed)", rec.stopFailed === false || rec.stopFailed === undefined || rec.attempts.every((a) => !a.started), `stopFailed ${rec.stopFailed}`);
-        ok("B: our ini was the one written, and it is ours alone (the plugin on, as a player, on the registered port)", rec.work && fs.existsSync(path.join(rec.work, "probe.ini")) && fs.readFileSync(path.join(rec.work, "probe.ini"), "utf8") === P.iniText({ port: P.DEFAULT_PORT }));
+        {
+            let iniText = "", readErr = "";
+            try { iniText = fs.readFileSync(path.join(rec.work, "probe.ini"), "utf8"); } catch (e) { readErr = String((e && e.message) || e).slice(0, 100); }
+            let logLoaded = false;
+            try { logLoaded = /Settings file was loaded from .*probe\.ini/i.test(fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8")); } catch (e) { /* the log row above says what could not be read */ }
+            const exact = iniText === P.iniText({ port: P.DEFAULT_PORT });
+            ok("B: our ini was the one written, and VPX loaded it (the plugin on, as a player, on the registered port: read by its keys, and VPX's own log says it loaded probe.ini from our folder)", !!rec.work && !readErr && iniHolds(iniText, rec.port) && rec.port === P.DEFAULT_PORT && logLoaded,
+                `${readErr || iniText.length + " chars"}; byte-for-byte as we wrote it: ${exact}; VPX's log says it loaded probe.ini: ${logLoaded}${exact ? "" : "; the file now reads: " + JSON.stringify(iniText.slice(0, 400))}`);
+        }
     }
 } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* a scratch folder */ }

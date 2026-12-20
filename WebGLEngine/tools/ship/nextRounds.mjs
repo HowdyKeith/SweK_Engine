@@ -40,14 +40,14 @@ export const NEXT_ROUNDS = [
     // the sprite stacking items, then the rest. Rounds G (pinball 12) and H (the fly eye in fresh node processes) were running when these were written.
     {
         id: "vpx-probe-plumbing",
-        blocker: "HARDWARE -- REGISTERED 2026-12-19 as brain/VPX_PROBE_WIP.md (commit 441d1ca28); the build is NOT started and starts after rounds G and H are closed. It needs Keith, once, to unzip the Windows x64 BGFX release of Visual Pinball X into %USERPROFILE%\\.swek\\vpx on the rig (outside the repository, never committed) and to approve the Run gate there.",
+        blocker: "HARDWARE -- PARTLY DONE 2026-12-20 (brain/VPX_PROBE_WIP.md sections 1 and 2): built and read ONCE on the rig against VPX 10.9.0 (BGFX, win32): P1 to P5 and P8 HELD (the executable runs, stays up 15 s, our script runs inside it, the ball is read at the start, the plugin acknowledged 208 of 208 datagrams), P6 MISSED (no ball record after the first four, so the presses had nothing to move), P7 NOT READ. NOT done: why the ball stops being read (VPX's log shows Pausing Game right after the fourth ball line and no unpausing in the lines the record printed; cause not found, none tested), the round-trip time, and one rig read of the repaired ini row of the Run gate (it went red on the rig and the repair has not run against the real VPX).",
         what: "Stage 2 of swek-brains-play-pinball, the plumbing only and no brain: can a program outside Visual Pinball X press a button in it and read the ball back, and how long does one round trip take? Rows P1 to P8, their forecasts and the words are in the register.",
         how: "Read brain/VPX_PROBE_WIP.md first. Way in: VPX's Remote Control plugin in player mode takes a raw 56-byte UDP struct (version 1, sequence, VPXInputState) and answers each accepted one with a byte; a wrong version stops it for the session. Way out: a sidecar <table>.vbs of ours that logs GetBalls X, Y, VelX, VelY. Module, command, pure gate and Run gate, each sabotage-swept, one read on the rig. VPX's source is github.com/vpinball/vpinball (GPL-3-or-later: drive it from outside, vendor nothing).",
         why: "Keith asked (2026-12-15 and again 2026-12-19) whether and when SweK brains could play a VPX table. VPX is not controlled from here yet: the tree holds an install page (vpinball.html) and our own simulator, with no bridge between them.",
     },
     {
         id: "vpx-brain-closed-loop",
-        blocker: "UPSTREAM -- worth nothing until vpx-probe-plumbing reads P6 HELD (a press moved a ball and the ball was read back).",
+        blocker: "UPSTREAM -- worth nothing until vpx-probe-plumbing reads P6 HELD (a press moved a ball and the ball was read back). 2026-12-20: P6 MISSED on the first read against the real VPX (no ball read after the start), so this is still blocked.",
         what: "Point a trained brain at a VPX table through the probe's plumbing and compare it with a scripted baseline (flip when the ball is in reach) on the same table, on the rig, in real time.",
         how: "Register first. The brain's six inputs are our simulator's (see brain/PINBALL12_WIP.md and tools/ship/pinball12.mjs); VPX's table has other units, other physics and other geometry, so the round must say how VPX's ball record is mapped to the brain's inputs before any brain flies, and measure the baseline first. VPX cannot be sped up, so the round is sized in real minutes of play and the registration says how many balls that is.",
         why: "This is the round that answers Keith's question itself. The simulator's results (rounds 1 to 12) say nothing about VPX until a brain has flown there.",
@@ -61,7 +61,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "vpx-key-and-capture-route",
-        blocker: "UPSTREAM -- worth nothing unless vpx-probe-plumbing reads a stage as missed: P2, P3, P4 or P5 for the way in or out.",
+        blocker: "UPSTREAM -- NOT TRIGGERED 2026-12-20: the entry waited for the probe to read P2, P3, P4 or P5 as missed, and all four HELD on the first read against the real VPX, so the plugin route and the script route work. P6 MISSED for a reason not found (VPX's log fits a paused game). Worth a look only if the pause cannot be cleared by the next probe round.",
         what: "The fallback routes the probe does not test: ordinary key presses sent to VPX's window (Left and Right Shift are the default flippers) and screen capture of the playfield with a ball detector, in place of the plugin and the sidecar script.",
         how: "Register after the probe's words say which stage failed. Key presses need a desktop session and window focus on the rig; screen capture needs a native or PowerShell helper and a detector for the ball on a table nobody here drew.",
         why: "If the plugin route or the script route does not work, this is the next thing to try and the probe's result says which half is needed.",
