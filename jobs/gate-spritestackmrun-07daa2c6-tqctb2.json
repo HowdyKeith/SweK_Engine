@@ -11,5 +11,6 @@
  "commit": "07daa2c665e7c61684395b433b2ef1ead836ca80",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round M: tight quads and instance order, the twelve cells on the GTX 1080 (rows MB1-MB7, MC3, MC4, MH4); code pushed at 07daa2c66"
+ "note": "Round M: tight quads and instance order, the twelve cells on the GTX 1080 (rows MB1-MB7, MC3, MC4, MH4); code pushed at 07daa2c66",
+ "sig": "2173224dc4ece01804107cc840ca1206fa9b5d10237cf421da3f1db4551b7a80"
 }
