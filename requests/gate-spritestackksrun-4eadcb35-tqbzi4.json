@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackksrun-4eadcb35-tqbzi4",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackKSRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T06:32:28Z",
+ "commit": "4eadcb357136d4db08f6f9ae11e02f296a42fc90",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "Round K: GPU perspective path, ladder above 30000 stacks, engine scene on the pinball table page (arms C D E); scored read on the rig, the sandbox read was SwiftShader"
+}
