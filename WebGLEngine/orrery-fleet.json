@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7d232f2c30b526033e6f63d8b86a798759ca76aa",
+ "head": "8ad687195ab89212c5fc9df6d017db593593f340",
  "bodies": {
   "abyssal-garden": [
    {
@@ -642,7 +642,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 59843,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    }
   ],
   "male-cns": [
@@ -1055,7 +1055,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 59843,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1497,6 +1497,11 @@
     "sha": "1cb720b14edf8a867ab1b576af919226445083e6"
    },
    {
+    "path": "sprite-stack-table.html",
+    "bytes": 3647,
+    "sha": "5ac93896fb0a105b2ce0714044f46d2e0a2e7d79"
+   },
+   {
     "path": "sprite-stack.html",
     "bytes": 5139,
     "sha": "98a32b32dfbca4499a8e70c4563b8bbc4235fa5d"
@@ -1554,7 +1559,7 @@
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
     "bytes": 23041,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
     "path": "tools/ship/dogfightModels-selfcheck.mjs",
@@ -1584,7 +1589,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 59843,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -1610,6 +1615,21 @@
     "path": "tools/ship/spriteStackJRun-selfcheck.mjs",
     "bytes": 37686,
     "sha": "dc578589ef7d47bd9c0422e703868dcf6fe5b0b7"
+   },
+   {
+    "path": "tools/ship/spriteStackK-selfcheck.mjs",
+    "bytes": 79792,
+    "sha": "1fda21cc7823e0f510bc6e73cea40ba351ebe9b0"
+   },
+   {
+    "path": "tools/ship/spriteStackKSRun-selfcheck.mjs",
+    "bytes": 48278,
+    "sha": "8ad687195ab89212c5fc9df6d017db593593f340"
+   },
+   {
+    "path": "tools/ship/spriteStackKVRun-selfcheck.mjs",
+    "bytes": 43448,
+    "sha": "5ac93896fb0a105b2ce0714044f46d2e0a2e7d79"
    },
    {
     "path": "tools/ship/spriteStackPersp-selfcheck.mjs",
@@ -2093,7 +2113,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 59843,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2152,7 +2172,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 59843,
-    "sha": "b07aef7b1983fba7d2333b30fbdfb8843ed7707a"
+    "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

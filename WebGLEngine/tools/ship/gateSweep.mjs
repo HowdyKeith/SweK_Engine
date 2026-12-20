@@ -17450,6 +17450,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round I added (the VPX probe's pure gate and its Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 72 and 20539 ms in the order vpxProbe, vpxProbeRun; the Run gate's time is its stand-in half only, section B reads the real VPX on the rig and prints that it was not run where there is none). Each had been sabotage-swept in its own header when it was built (vpxProbe 60 sabotages, two found 0 red and mended in the gate; vpxProbeRun 29 sabotages, one found 0 red and mended). NOT claimed: that the Run gate has been read on the rig, that the stand-in says anything about VPX, or that these two are the only gates the round touched.",
     }),
+    since665: Object.freeze({
+        at: "Round K, 2026-12-20", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "tools/ship/spriteStackK-selfcheck.mjs",
+            "tools/ship/spriteStackKVRun-selfcheck.mjs",
+            "tools/ship/spriteStackKSRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 3 gates Round K added (sprite stacking's pure gate for the wall, voxeliser, flicker, perspective, ladder and table modules; the visibility Run gate; the scale Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (all three exit 0, none over its cap: 13390, 14107 and 8679 ms in the order spriteStackK, spriteStackKVRun, spriteStackKSRun; the two Run gates' times are their SwiftShader launches only, the rig's hardware launch is not taken here). Each had been sabotage-swept in its own header when it was built (the pure gate 178 sabotages and 5 more, 36 of them first 0 red and mended, two equivalent mutants left and said; the visibility Run gate 22, the scale Run gate 19 and 4 on a scratch plumbing copy). NOT claimed: that either Run gate has been read on the rig, that a SwiftShader reading of any bound says anything about the GTX 1080, or that these three are the only gates the round touched.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

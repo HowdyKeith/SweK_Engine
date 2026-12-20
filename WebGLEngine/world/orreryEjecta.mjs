@@ -572,6 +572,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // Round J -- ONE ARRIVAL, by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the sprite-stacking Run gate voxelises the Round C demo group with three, as the two Round F gates above do,
         // and draws the depth-range ladder, the walk, the four models and the clock jobs with the three.js side in a headless page.
         "tools/ship/spriteStackJRun-selfcheck.mjs",
+        // Round K -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the pure gate voxelises the models and the stand-ins with three, the two Run gates voxelise the demo group and draw the visibility, perspective and
+        // ladder jobs with the three.js side in a headless page, and sprite-stack-table.html maps "three" to the vendored module and draws the pinball table both ways.
+        "sprite-stack-table.html",
+        "tools/ship/spriteStackK-selfcheck.mjs",
+        "tools/ship/spriteStackKSRun-selfcheck.mjs",
+        "tools/ship/spriteStackKVRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
