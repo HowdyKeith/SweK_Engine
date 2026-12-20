@@ -758,8 +758,9 @@ export const SECTIONS = [
       // v4943: lights-three.html, sub-vs-ship3d.html and gl-timer-check.html left -- their week ran out (the lease), so they wait in UNPLACED for a drawer.
       // v4948: coin-pusher.html and sleigh.html left -- coin-pusher's week ran out (added 2026-12-03) and sleigh's ends today (added 2026-12-08); Keith filed both under
       // Game Theory. vpinball.html (first committed 2026-12-15) is listed here for its week as well as in its drawer (Opt-in: somebody else's work), as the rule above allows.
-      added: { "vpinball.html": "2026-12-15" },
-      pages: ["vpinball.html"] },
+      // 2026-12-20: tsnc-demo.html (decode an Intel TSNC texture bundle in WGSL and look at it), first committed today; ours, with Intel's MIT licence in vendor/tsnc/. No drawer decided yet.
+      added: { "vpinball.html": "2026-12-15", "tsnc-demo.html": "2026-12-20" },
+      pages: ["vpinball.html", "tsnc-demo.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

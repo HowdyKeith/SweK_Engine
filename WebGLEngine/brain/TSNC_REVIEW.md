@@ -43,9 +43,7 @@ stb_image) with their own terms; we would not take those.
    ordinary textures than per-sample. Desktop WebGPU with BC support only; mobile GPUs mostly lack BC.
 3. **Idea lift.** Compress the set jointly rather than per channel; low-resolution latents plus a shared small network;
    cheap enough to decode at load. We have per-channel texture work only; no joint model.
-4. **Data lift.** Nothing to take. The repo ships two tiny `.tsnc` test bundles (`tests/data/test1.tsnc`, `test2.tsnc`) and
-   reference BMPs -- useful as KNOWN INPUT for gating a decoder port, nothing more. No datasets, no trained weights of general use
-   (the weights are fitted per texture set).
+4. **Data lift.** Nothing to take into the tree. The repo's two test bundles (`tests/data/test1.tsnc`, `test2.tsnc`, about 28 MB each) and three 4096x4096 reference images (64 MB each) are Git LFS files, so a plain clone holds 133-byte pointer files (this note first called the bundles "tiny" from those pointers: WRONG). They are the known input for gating a decoder, and we do not commit them.
 
 ## What was and was not read
 
@@ -55,8 +53,30 @@ of the HLSL, the encoder source. Nothing was built or run. No quality (PSNR/SSIM
 
 ## Verdict
 
-Yes for one thing, narrowly: a WGSL decoder for TSNC bundles, gated against the two shipped test bundles and their reference
+Yes for one thing, narrowly: a WGSL decoder for TSNC bundles, gated against the shipped test bundle and its reference
 images, is a well-posed port and the licence allows it. It is only useful if we can also produce bundles, which needs the
 Windows encoder. For the rain scene and the fly/sub work it is not needed. It is a texture-memory tool, and our scenes are not
 texture-bound. Parked as backlog (see `tools/ship/nextRounds.mjs`: tsnc-wgsl-decoder, tsnc-encoder-on-the-rig,
 tsnc-vs-ktx2-measure).
+
+## Built, 2026-12-20: tsnc-demo.html
+
+`render/tsncDecode.js` (reader, JavaScript decoder, size arithmetic, BMP and PSNR), `render/tsncGpu.js` (the WGSL decoder) and `tsnc-demo.html`
+(pick a bundle and optional reference images, decode at 256 to 4096, see each image beside its reference with an error image and PSNR, the bundle
+size against plain BC7/BC5/BC1, and the maps on a lit sphere). Gate: `render/tsncDecode-selfcheck.mjs`. Intel's licence is `render/tsnc-LICENSE.txt`.
+Written from Intel's file-format document and the behaviour of their decode shader; no HLSL copied.
+
+Measured on Intel's own `test1.tsnc` (12 -> 16 -> 16 -> 9, relu, float16, four BC1 latents of 4096, 4096, 2048, 2048; 27,963,545 bytes):
+- **Quality against the references (JavaScript decoder):** at 4096x4096, PSNR 34.97 / 39.80 / 41.84 dB for albedo / normal / ARM; at 1024 against the
+  references box-filtered to 1024, 30.46 / 43.59 / 42.36 dB. These are our figures for this one file, not Intel's.
+- **Size, our arithmetic:** the bundle is 26.67 MiB with its 13 mips; the same set as plain BC7 + BC5 + BC1 with the same mips is 53.33 MiB (2.0x); without
+  mips 40.00 MiB against 20.00 MiB. Intel's page quotes 4.8x to 18x for such a set at its High and Low presets; this file is the 20 MiB case, not the 10.63 MiB one.
+- **WGSL against JavaScript (browser on SwiftShader):** at most 1 in 8 bits, on 5 to 73 values in a million. A synthetic-bundle version of this comparison is in the gate.
+- **Speed: NOT MEASURED.** The only WebGPU adapter here is SwiftShader (a CPU rasteriser): 0.16 s at 256x256 and 2.5 s at 1024x1024 mean nothing about a GPU. The JavaScript decoder takes about 30 s at 4096x4096.
+
+Two faults found on the way, both recorded in the gate header: (1) a BC1 texture sampled from a COMPUTE shader returned zeros under Dawn/SwiftShader (fragment
+shaders read it fine), and the first, compute, version gave a plausible wrong answer because a normal map is nearly one colour; the decoder is now a render
+pass. (2) In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
+NOT as a live canvas. Whether the live canvas works is for a real browser on a real GPU to say.
+
+Still open: a real GPU (timing, and the live sphere), `test2.tsnc` (32-wide hidden layers; not decoded yet), bundles we encode ourselves (needs the Windows encoder).

@@ -1,0 +1,153 @@
+// WebGLEngine/render/tsncGpu.js -- the WGSL decoder for Intel TSNC bundles (browser, WebGPU with the texture-compression-bc feature).
+// The same arithmetic as decodeCpu in render/tsncDecode.js, which is its oracle. Written from Intel's file-format document; no HLSL copied.
+// (Intel TSNC: github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation -- render/tsnc-LICENSE.txt.)
+//
+// A RENDER PASS, NOT A COMPUTE PASS -- AND THE REASON IS MEASURED. Under Dawn on SwiftShader (the only WebGPU adapter the build box has), a
+// bc1-rgba-unorm texture sampled from a COMPUTE shader returns zeros (textureLoad and textureSampleLevel alike, on a 4x4 texture with one red
+// block), while the same texture sampled in a FRAGMENT shader returns the red. A real GPU may well not have that fault; the fragment form works on
+// both, so that is the one written. It also writes the decoded images straight into rgba8unorm textures (one colour attachment per image),
+// which the sphere then samples with no read-back.
+//
+// Layout: four latent textures (bc1-rgba-unorm, full mip chains), one f32 buffer holding every layer's weights then biases, one uniform.
+// Point sampling at the output pixel centre by integer arithmetic ((2x+1)*w / (2*outW)), each latent at its own resolution and the mip
+// mipFor() picks; the 8-bit rounding Intel's decoder applies; saturate; quantise.
+"use strict";
+import { mipFor } from "./tsncDecode.js";
+
+export const TSNC_GPU_FEATURE = "texture-compression-bc";
+
+export function tsncWgsl(images) {
+    const outs = Array.from({ length: images }, (_, i) => `  @location(${i}) o${i}: vec4<f32>,`).join("\n");
+    const writes = Array.from({ length: images }, (_, i) => `  r.o${i} = vec4<f32>(q8(a[${i * 3}]), q8(a[${i * 3 + 1}]), q8(a[${i * 3 + 2}]), 1.0);`).join("\n");
+    return /* wgsl */ `
+struct Layer { width: u32, height: u32, stride: u32, wOff: u32, bOff: u32, pad0: u32, pad1: u32, pad2: u32 };
+struct P {
+  outW: u32, outH: u32, nLatents: u32, images: u32,
+  activation: u32, pad0: u32, pad1: u32, pad2: u32,
+  mip: vec4<u32>,
+  dim: array<vec4<u32>, 4>,   // per latent: x, y = that mip's width, height
+  layers: array<Layer, 3>,
+};
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var<storage, read> wts: array<f32>;
+@group(0) @binding(2) var lat0: texture_2d<f32>;
+@group(0) @binding(3) var lat1: texture_2d<f32>;
+@group(0) @binding(4) var lat2: texture_2d<f32>;
+@group(0) @binding(5) var lat3: texture_2d<f32>;
+@group(0) @binding(6) var pt: sampler;
+struct Out {
+${outs}
+};
+fn act(x: f32) -> f32 {
+  if (p.activation == 0u) { return max(x, 0.0); }
+  if (p.activation == 1u) { return x / (1.0 + exp(-x)); }
+  return 0.5 * x * (1.0 + tanh(0.7978845608 * (x + 0.044715 * x * x * x)));
+}
+fn q8(v: f32) -> f32 { return floor(clamp(v, 0.0, 1.0) * 255.0 + 0.5) / 255.0; }
+fn fetch(i: u32, x: u32, y: u32) -> vec3<f32> {
+  let w = p.dim[i].x; let h = p.dim[i].y;
+  let tx = min(w - 1u, ((2u * x + 1u) * w) / (2u * p.outW));
+  let ty = min(h - 1u, ((2u * y + 1u) * h) / (2u * p.outH));
+  let uv = vec2<f32>((f32(tx) + 0.5) / f32(w), (f32(ty) + 0.5) / f32(h)); let m = f32(p.mip[i]);
+  var v: vec4<f32>;
+  if (i == 0u) { v = textureSampleLevel(lat0, pt, uv, m); } else if (i == 1u) { v = textureSampleLevel(lat1, pt, uv, m); }
+  else if (i == 2u) { v = textureSampleLevel(lat2, pt, uv, m); } else { v = textureSampleLevel(lat3, pt, uv, m); }
+  return vec3<f32>(floor(v.r * 255.0 + 0.5), floor(v.g * 255.0 + 0.5), floor(v.b * 255.0 + 0.5)) / 255.0;
+}
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+  var q = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0)); return vec4<f32>(q[i], 0.0, 1.0);
+}
+@fragment fn fs(@builtin(position) pos: vec4<f32>) -> Out {
+  let X = u32(pos.x); let Y = u32(pos.y);
+  var a: array<f32, 64>; var b: array<f32, 64>;
+  for (var i = 0u; i < p.nLatents; i = i + 1u) { let c = fetch(i, X, Y); a[i * 3u] = c.x; a[i * 3u + 1u] = c.y; a[i * 3u + 2u] = c.z; }
+  for (var li = 0u; li < 3u; li = li + 1u) {
+    let L = p.layers[li];
+    for (var r = 0u; r < L.width; r = r + 1u) { b[r] = wts[L.bOff + r]; }
+    for (var c = 0u; c < L.height; c = c + 1u) {
+      let v = a[c]; let base = L.wOff + c * L.stride;
+      for (var r = 0u; r < L.width; r = r + 1u) { b[r] = b[r] + wts[base + r] * v; }
+    }
+    for (var r = 0u; r < L.width; r = r + 1u) { if (li < 2u) { a[r] = act(b[r]); } else { a[r] = b[r]; } }
+  }
+  var r: Out;
+${writes}
+  return r;
+}
+`;
+}
+
+/** The uniform contents for a bundle and an output size, as a Uint32Array (std layout: dim is vec4 per latent). */
+export function paramWords(b, outW, outH = outW) {
+    const u = new Uint32Array(8 + 4 + 16 + 24); u.set([outW, outH, b.latents.length, b.images, b.activation, 0, 0, 0], 0);
+    let wOff = 0;
+    b.latents.forEach((L, i) => { const m = mipFor(L.width, L.nMips, outW); u[8 + i] = m; u[12 + i * 4] = L.mips[m].w; u[13 + i * 4] = L.mips[m].h; });
+    b.layers.forEach((L, i) => { const o = 28 + i * 8; u.set([L.width, L.height, L.rowStride, wOff, wOff + L.weights.length, 0, 0, 0], o); wOff += L.weights.length + L.bias.length; });
+    return u;
+}
+export function weightFloats(b) { const parts = []; for (const L of b.layers) parts.push(L.weights, L.bias); const n = parts.reduce((a, x) => a + x.length, 0), f = new Float32Array(n); let o = 0; for (const x of parts) { f.set(x, o); o += x.length; } return f; }
+
+/** Upload a bundle's latents and weights. Returns { tex, dummy, wbuf, destroy }. Needs a device made with the texture-compression-bc feature. */
+export function uploadBundle(device, b) {
+    const tex = b.latents.map((L) => {
+        const t = device.createTexture({ size: [L.width, L.height], mipLevelCount: L.nMips, format: "bc1-rgba-unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+        L.mips.forEach((m, i) => device.queue.writeTexture({ texture: t, mipLevel: i }, L.data.subarray(m.offset, m.offset + m.size), { bytesPerRow: m.bx * 8, rowsPerImage: m.by }, [m.bx * 4, m.by * 4]));
+        return t;
+    });
+    const dummy = device.createTexture({ size: [4, 4], format: "bc1-rgba-unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+    device.queue.writeTexture({ texture: dummy }, new Uint8Array(8), { bytesPerRow: 8, rowsPerImage: 1 }, [4, 4]);
+    const w = weightFloats(b), wbuf = device.createBuffer({ size: Math.max(16, w.byteLength), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(wbuf, 0, w);
+    return { tex, dummy, wbuf, destroy() { tex.forEach((t) => t.destroy()); dummy.destroy(); wbuf.destroy(); } };
+}
+
+/** Make an rgba8unorm texture of size N with a full mip chain that can be rendered to and sampled. */
+export function makeImageTexture(device, N) {
+    const mips = Math.floor(Math.log2(N)) + 1;
+    return { t: device.createTexture({ size: [N, N], mipLevelCount: mips, format: "rgba8unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT }), mips };
+}
+/** Fill mips 1.. of an rgba8unorm texture from mip 0 by repeated linear blits. */
+export function genMips(device, t, mips) {
+    const mod = device.createShaderModule({ code: `struct O { @builtin(position) p: vec4<f32>, @location(0) uv: vec2<f32> };
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> O { var q = array<vec2<f32>,3>(vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0)); var o: O; o.p = vec4<f32>(q[i], 0.0, 1.0); o.uv = vec2<f32>((q[i].x + 1.0) * 0.5, 1.0 - (q[i].y + 1.0) * 0.5); return o; }
+    @group(0) @binding(0) var s: sampler; @group(0) @binding(1) var t: texture_2d<f32>;
+    @fragment fn fs(i: O) -> @location(0) vec4<f32> { return textureSample(t, s, i.uv); }` });
+    const pipe = device.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs" }, fragment: { module: mod, entryPoint: "fs", targets: [{ format: "rgba8unorm" }] } });
+    const smp = device.createSampler({ minFilter: "linear", magFilter: "linear" }), enc = device.createCommandEncoder();
+    for (let m = 1; m < mips; m++) {
+        const bg = device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: smp }, { binding: 1, resource: t.createView({ baseMipLevel: m - 1, mipLevelCount: 1 }) }] });
+        const pass = enc.beginRenderPass({ colorAttachments: [{ view: t.createView({ baseMipLevel: m, mipLevelCount: 1 }), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] }] });
+        pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.draw(3); pass.end();
+    }
+    device.queue.submit([enc.finish()]);
+}
+
+/** Decode on the GPU into one rgba8unorm texture (full mip chain) per image. Returns { tex: GPUTexture[], mips, ms } -- ms from submit to the queue draining. */
+export async function decodeGpu(device, b, up, outW, outH = outW) {
+    const module = device.createShaderModule({ code: tsncWgsl(b.images) });
+    const pipeline = await device.createRenderPipelineAsync({ layout: "auto", vertex: { module, entryPoint: "vs" },
+        fragment: { module, entryPoint: "fs", targets: Array.from({ length: b.images }, () => ({ format: "rgba8unorm" })) } });
+    const pw = paramWords(b, outW, outH), ubuf = device.createBuffer({ size: pw.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(ubuf, 0, pw);
+    const imgs = Array.from({ length: b.images }, () => makeImageTexture(device, outW)), lat = (i) => (up.tex[i] || up.dummy).createView();
+    const bg = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+        { binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: { buffer: up.wbuf } },
+        { binding: 2, resource: lat(0) }, { binding: 3, resource: lat(1) }, { binding: 4, resource: lat(2) }, { binding: 5, resource: lat(3) },
+        { binding: 6, resource: device.createSampler({ magFilter: "nearest", minFilter: "nearest", mipmapFilter: "nearest" }) }] });
+    const enc = device.createCommandEncoder();
+    const pass = enc.beginRenderPass({ colorAttachments: imgs.map((im) => ({ view: im.t.createView({ baseMipLevel: 0, mipLevelCount: 1 }), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] })) });
+    pass.setPipeline(pipeline); pass.setBindGroup(0, bg); pass.draw(3); pass.end();
+    const t0 = performance.now(); device.queue.submit([enc.finish()]); await device.queue.onSubmittedWorkDone();
+    const ms = performance.now() - t0; ubuf.destroy();
+    for (const im of imgs) genMips(device, im.t, im.mips);
+    return { tex: imgs.map((im) => im.t), mips: imgs[0].mips, ms };
+}
+
+/** Read an rgba8unorm texture (mip 0, N x N) back as a Uint8Array of RGBA, tightly packed (copy rows are padded to 256 bytes, then unpacked). */
+export async function readTexture(device, tex, N) {
+    const bpr = Math.ceil(N * 4 / 256) * 256, rb = device.createBuffer({ size: bpr * N, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), enc = device.createCommandEncoder();
+    enc.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: bpr }, [N, N]); device.queue.submit([enc.finish()]);
+    await rb.mapAsync(GPUMapMode.READ); const raw = new Uint8Array(rb.getMappedRange()), out = new Uint8Array(N * N * 4);
+    for (let y = 0; y < N; y++) out.set(raw.subarray(y * bpr, y * bpr + N * 4), y * N * 4);
+    rb.unmap(); rb.destroy(); return out;
+}
