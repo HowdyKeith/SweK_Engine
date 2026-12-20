@@ -1,6 +1,6 @@
 # TSNC against plain block compression, measured on Intel's own images
 
-Date: 2026-12-20. Backlog item: `tsnc-vs-ktx2-measure` (partly done, see the end).
+Date: 2026-12-20 (part 1), 2026-12-21 (part 2, at the end). Backlog item: `tsnc-vs-ktx2-measure` (partly done; what is still owed is listed in part 2).
 
 ## What was measured
 
@@ -57,3 +57,118 @@ for n in ["diff","norm","arm"]:
             o[...,2]=np.clip(np.round(np.sqrt(np.clip(1-x*x-y*y,0,1))*127.5+127.5),0,255)
         print(n,k,round(psnr(a,o),2))
 ```
+
+
+# Part 2 (2026-12-21): the second bundle, mips, zstd supercompression, and Basis Universal
+
+Keith, 2026-12-21: "do ... the tsnc-vs-ktx2-measure". Same three Intel reference images (the repository holds no PBR texture set of ours, so our own assets are still not measured). New in this part: `test2.tsnc` at 4096; PSNR at 4096, 1024 and 256 (box-filtered references) for both bundles and for plain BCn encoded from each mip; BCn data compressed with zstd level 19 per mip level (what KTX2 zstd supercompression does); and real Basis Universal output (ETC1S and UASTC LDR 4x4) from `basisu` v2.50.0 built from BinomialLLC/basis_universal commit c9891ef, transcoded to BC7 by its own `-unpack` and decoded to PNG. No `toktx` was installed or built; `basisu` writes the KTX2 files itself, so the KTX2 container is not what is being compared here, the codecs inside it are.
+
+## Quality, PSNR in dB (R, G, B of the 8-bit image against the reference at that size)
+
+| image | size | TSNC test1 | TSNC test2 | BC1 | BC7 (BC5 for norm) | ETC1S to BC7 | UASTC to BC7 |
+|---|---|---|---|---|---|---|---|
+| diff | 4096 | 34.97 | 35.02 | 36.08 | 48.58 | 33.48 | 47.21 |
+| diff | 1024 | 30.46 | 30.87 | 32.88 | 46.13 | 29.25 | 40.06 |
+| diff | 256 | 25.47 | 25.85 | 27.63 | 41.92 | 24.59 | 34.54 |
+| norm | 4096 | 39.80 | 40.33 | 41.53 | 50.20 (BC5); 47.77 (BC7) | 41.02 | 51.57 |
+| norm | 1024 | 43.59 | 43.82 | 42.87 | 50.42 (BC5); 50.56 (BC7) | 43.56 | 50.73 |
+| norm | 256 | 49.53 | 48.87 | 43.31 | 50.69 (BC5); 53.46 (BC7) | 49.96 | 52.92 |
+| arm | 4096 | 41.84 | 42.13 | 41.30 | 48.93 | 37.35 | 50.82 |
+| arm | 1024 | 42.36 | 43.04 | 41.65 | 49.03 | 37.42 | 49.04 |
+| arm | 256 | 40.70 | 41.86 | 41.66 | 47.87 | 37.34 | 48.71 |
+
+Normals for BC5, ETC1S (`-normal_map`) and UASTC have blue rebuilt from red and green, as in part 1. Basis files were encoded with `-linear` (the PSNR is on raw 8-bit values). Lower rows of the two Basis columns are against my box-filtered references, while `basisu -mipmap` builds its own mips with a different filter, so those rows (above all UASTC diff, 47.21 falling to 40.06 at 1024) mix codec error with a filter difference; only the 4096 rows are clean.
+
+## Bytes
+
+| set | GPU-resident (all mips) | on disk, zstd 19 per mip | quality at 4096 (diff / norm / arm) |
+|---|---|---|---|
+| TSNC `test1.tsnc` | 27,963,545 (26.67 MiB) | 26,489,843 (25.26 MiB) as one file | 34.97 / 39.80 / 41.84 |
+| TSNC `test2.tsnc` | 27,965,817 (26.67 MiB) | 26,818,591 (25.58 MiB) as one file | 35.02 / 40.33 / 42.13 |
+| BC1 x3 | 33,554,424 (32.00 MiB) | 20,035,927 (19.11 MiB) | 36.08 / 41.53 / 41.30 |
+| BC7, BC5, BC1 | 55,924,040 (53.33 MiB) | 42,092,793 (40.14 MiB) | 48.58 / 50.20 / 41.30 |
+| BC7 x3 | 67,108,848 (64.00 MiB) | 43,576,896 (41.56 MiB) | 48.58 / 47.77 / 48.93 |
+| Basis ETC1S (default `-q 128`), file as written | 3,716,400 on disk (3.54 MiB); transcoded to BC7 it is 64 MiB resident | same file | 33.48 / 41.02 / 37.35 |
+| Basis ETC1S `-q 255` | 5,557,302 on disk (5.30 MiB) | same file | 34.48 / 41.08 / 37.71 |
+| Basis UASTC LDR 4x4 (default effort) | 51,084,003 on disk (48.72 MiB); 64 MiB resident as BC7 | same file | 47.21 / 51.57 / 50.82 |
+
+(The BCn chains here run to the 4x4 level; part 1's 11,184,824 bytes ran to 1x1, a difference of 16 bytes per image. zstd on BCn data is an estimate of KTX2 zstd supercompression, not a KTX2 file.)
+
+## What this says
+
+- **The second bundle is a little better, not different in kind.** `test2.tsnc` is 2,272 bytes larger and 0.05, 0.53 and 0.29 dB better at 4096. Three BC1 textures still score higher on the diffuse (36.08 against 35.02) and the normal (41.53 against 40.33), and TSNC is ahead on ARM (42.13 against 41.30) as before.
+- **Mips do not change the picture.** TSNC trails BC1 on the diffuse by 1.1 dB at 4096, 2.4 at 1024 and 2.2 at 256. On the normal the order flips below 4096: TSNC reaches 43.6 and 49.5 dB at 1024 and 256 against BC1's 42.9 and 43.3, close to BC5 (50.4 and 50.7).
+- **The disc and the memory answer different questions.** In GPU memory, TSNC is 26.67 MiB against 32.00 MiB for three BC1 (1.20x) and 64 MiB for BC7 (2.4x), at lower quality than both BCn sets. On disk and over the wire, ETC1S is 3.54 MiB (7.1x smaller than TSNC's 25.26 MiB zstd) at 1.5 dB lower diffuse, 1.2 dB higher normal and 4.5 dB lower ARM, and zstd'd BC1 is 19.11 MiB. TSNC's latents do not compress: zstd takes 5.3 percent off the file.
+- **If the aim is a small download, Basis ETC1S is the stronger tool on this evidence; if it is a small resident set, TSNC is 1.2x under BC1 and about 2.4x under BC7, at a cost of 1 to 2 dB on the diffuse and normal at full size.** Nothing here shows TSNC beating a Basis ETC1S file transcoded to BC1 on resident bytes and quality together, because that case (ETC1S to BC1, 32 MiB resident) was not decoded: only the BC7 transcode was.
+
+## What this does not say (still owed)
+
+- Our own assets: the repository contains no albedo/normal/ARM set, so nothing of ours was measured. This needs textures from Keith.
+- Decode cost on a real GPU (TSNC runs the network per texel; BCn is hardware sampling). Only the rig can time this.
+- ETC1S and UASTC transcoded to BC1, ASTC or ETC2; only BC7 was decoded. `toktx` itself was not run; the encoder was `basisu`.
+- PSNR only, one material, Intel's own images, `etcpak`'s fast BC7 encoder (a slower one would score higher).
+- Basis lower-mip rows are not comparable (different mip filter, above).
+
+## Scripts
+
+`measure2.py` (BCn and zstd; `python3 -I measure2.py`, needs numpy, pillow, etcpak, texture2ddecoder, zstandard):
+
+```python
+# python3 -I measure2.py   (needs numpy, pillow, etcpak, texture2ddecoder, zstandard)
+import json, numpy as np
+from PIL import Image
+import etcpak as e, texture2ddecoder as t, zstandard as z
+d = "tsnc-data/"
+ENC = {"bc1": e.compress_bc1, "bc5": e.compress_bc5, "bc7": e.compress_bc7}
+DEC = {"bc1": t.decode_bc1, "bc5": t.decode_bc5, "bc7": t.decode_bc7}
+cz = z.ZstdCompressor(level=19)
+def psnr(a, b): return 10 * np.log10(65025 / ((a.astype(np.float64) - b) ** 2).mean())
+def rgba(a, n):
+    o = np.empty((n, n, 4), np.uint8); o[..., :3] = a; o[..., 3] = 255; return o.tobytes()
+def down(a): n = a.shape[0] // 2; return np.round(a.reshape(n, 2, n, 2, 3).astype(np.float64).mean(axis=(1, 3))).astype(np.uint8)
+out = {}
+for name, fmts in [("diff", ["bc1", "bc7"]), ("norm", ["bc1", "bc5", "bc7"]), ("arm", ["bc1", "bc7"])]:
+    a = np.array(Image.open(d + f"default_mat_0_ref_{name}.bmp").convert("RGB"))
+    levels = []
+    while a.shape[0] >= 4: levels.append(a); a = down(a)
+    for k in fmts:
+        tot = 0; ztot = 0; ps = {}
+        for L in levels:
+            n = L.shape[0]; blob = ENC[k](rgba(L, n), n, n); tot += len(blob); ztot += len(cz.compress(blob))
+            if n in (4096, 1024, 256):
+                o = np.frombuffer(DEC[k](blob, n, n), np.uint8).reshape(n, n, 4)[..., [2, 1, 0]].copy()
+                if k == "bc5":
+                    x = o[..., 0] / 127.5 - 1; y = o[..., 1] / 127.5 - 1
+                    o[..., 2] = np.clip(np.round(np.sqrt(np.clip(1 - x * x - y * y, 0, 1)) * 127.5 + 127.5), 0, 255)
+                ps[n] = round(float(psnr(L, o)), 2)
+                if n == 4096: m0 = len(blob); z0 = len(cz.compress(blob))
+        out[f"{name}/{k}"] = {"psnr": ps, "mip0": m0, "mip0_zstd": z0, "chain": tot, "chain_zstd": ztot}
+        print(name, k, out[f"{name}/{k}"], flush=True)
+json.dump(out, open("measure2.json", "w"))
+tb = {}
+for b in ["test1", "test2"]:
+    raw = open(d + b + ".tsnc", "rb").read(); tb[b] = {"bytes": len(raw), "zstd19": len(cz.compress(raw))}; print(b, tb[b], flush=True)
+json.dump(tb, open("tsncfile.json", "w"))
+```
+
+TSNC decode PSNR at 4096, 1024 and 256 (`node tsncall.mjs`, with `render/tsncDecode.js` and the Intel data under `tsnc-data/`):
+
+```js
+import fs from "node:fs";
+import * as T from "/home/user/SweK_Engine/WebGLEngine/render/tsncDecode.js";
+const d = "/tmp/claude-0/s/572412928127/scratchpad/tsnc-data/", names = ["diff", "norm", "arm"];
+const box = (src, W, N) => { const f = W / N, out = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = [0, 0, 0]; for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) { const p = ((y * f + j) * W + x * f + i) * 4; s[0] += src[p]; s[1] += src[p + 1]; s[2] += src[p + 2]; } const q = (y * N + x) * 4; out[q] = Math.round(s[0] / (f * f)); out[q + 1] = Math.round(s[1] / (f * f)); out[q + 2] = Math.round(s[2] / (f * f)); out[q + 3] = 255; } return out; };
+const bms = names.map((n) => T.parseBmp(fs.readFileSync(d + `default_mat_0_ref_${n}.bmp`)));
+const res = {};
+for (const bundle of ["test1", "test2"]) {
+  const b = T.parseTsnc(fs.readFileSync(d + bundle + ".tsnc"));
+  for (const N of [4096, 1024, 256]) {
+    const t = Date.now(), imgs = T.decodeCpu(b, N);
+    res[`${bundle}@${N}`] = imgs.map((im, k) => +T.psnrRgb(im, N === 4096 ? bms[k].rgba : box(bms[k].rgba, 4096, N)).toFixed(2));
+    console.log(bundle, N, JSON.stringify(res[`${bundle}@${N}`]), Date.now() - t, "ms");
+  }
+}
+fs.writeFileSync("tsncall.json", JSON.stringify(res));
+```
+
+Basis, with the images saved as PNG: `basisu -etc1s -linear [-normal_map] -mipmap -ktx2 -output_file X_etc1s.ktx2 X.png` (the same with `-etc1s -q 255` and with `-uastc`), then `basisu -unpack -no_ktx X.ktx2` and the `_unpacked_rgb_BC7_RGBA_level_{0,2,4}` PNGs compared against the box-filtered references. `basisu` was built with `cmake -DCMAKE_BUILD_TYPE=Release -DBASISU_ZSTD=ON` from commit c9891ef.

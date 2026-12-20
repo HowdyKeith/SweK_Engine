@@ -3192,3 +3192,7 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 * **Z7**: `fleet-keel-h15f0`'s arrivals are at least `fleet-keel-h15`'s. 55 percent.
 
 **What a result would not say.** FOLLOW-UP 35's list stands. Three single look-aheads and one two-rung ladder; one seed set; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is not touched.
+
+### DEV NOTE TO FOLLOW-UP 39 [SERIES B] (2026-12-21; made BEFORE HELD39 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and 378 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h15` (GAIN held, KEEPS MOVING missed) with PEAK at 10 s: pooled arrivals 10 s 184, 15 s 179, 20 s 171, 30 s 163 (reference 219). DEV's pattern was Z1, Z4, Z6, Z7 held and Z2, Z3, Z5 missed; it moves nothing registered.

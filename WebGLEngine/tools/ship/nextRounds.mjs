@@ -142,7 +142,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "tsnc-vs-ktx2-measure",
-        blocker: "OPEN -- PART DONE 2026-12-20 on Intel's own references (brain/TSNC_VS_BCN.md: bundle 26.67 MiB scored 34.97/39.80/41.84 dB, three BC1 at 32.00 MiB scored 36.08/41.53/41.30, BC7/BC5/BC1 at 53.33 MiB scored 48.58/50.20/41.30). Still owed: our own assets (needs tsnc-encoder-on-the-rig), toktx/Basis (not installed), a second bundle at 4096, mip levels, and decode cost on a real GPU.",
+        blocker: "OPEN -- PART DONE 2026-12-21 on Intel's own references (brain/TSNC_VS_BCN.md part 2: both bundles at 4096, 1024 and 256; BCn with zstd per mip; Basis ETC1S and UASTC built and run, basisu v2.50.0 c9891ef). Resident: bundle 26.67 MiB against 32.00 for three BC1 and 64.00 for BC7; on disk ETC1S is 3.54 MiB against the bundle's 25.26 zstd. Still owed: our own assets (the repository has no PBR set, so this needs Keith's textures and tsnc-encoder-on-the-rig), decode cost on a real GPU (rig), and the ETC1S/UASTC to BC1 or ASTC transcodes.",
         what: "Measure TSNC against our current KTX2/BC7 path on our own assets: file size, per-channel error, and decode cost, before anyone claims a saving.",
         how: "Same texture set through toktx/BC7 and through TSNC High and Low. Report bytes, mean and worst error per channel, and decode time in the WGSL port. Say that Intel's 4.8x to 18x figures are theirs.",
         why: "Found in the TSNC review. Intel's own FAQ says its figures are not an equal-quality comparison. Our scenes may not be texture-bound at all, in which case the honest result is that it is not worth it.",
@@ -243,6 +243,12 @@ export const NEXT_ROUNDS = [
         what: "FOLLOW-UP 38's single 15 s look-ahead (h15) beat the 30/10/0 ladder on arrivals (555 against 519) with 33 contacts against 31; 10 s and 20 s were not flown.",
         how: "Fly the keel arm at 10, 15 and 20 s (and 15 with the fallback to 0) on a new held set against any+predict and fleet-keel.",
         why: "Picks the look-ahead the keel arm should ship with, on data rather than on two points.",
+    },
+    {
+        id: "basis-etc1s-bc1-transcode-measure", blocker: "OPEN -- software only",
+        what: "Decode the ETC1S and UASTC files of brain/TSNC_VS_BCN.md part 2 transcoded to BC1 (and ASTC 4x4) instead of BC7, and add a perceptual metric beside PSNR.",
+        how: "basisu -unpack already writes the BC1 and ASTC levels; compare them against the box-filtered references at 4096, 1024 and 256 and put the rows beside the TSNC bundle's 26.67 MiB.",
+        why: "Part 2 shows ETC1S at 3.54 MiB on disk but only decoded it to a 64 MiB BC7 resident set; the fair resident-bytes comparison with TSNC is the BC1 transcode (32 MiB).",
     },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
