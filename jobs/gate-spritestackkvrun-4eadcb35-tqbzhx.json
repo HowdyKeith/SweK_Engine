@@ -11,5 +11,6 @@
  "commit": "4eadcb357136d4db08f6f9ae11e02f296a42fc90",
  "by": "vm",
  "timeoutS": 1500,
- "note": "Round K: visibility of the depth-range change (arm A) and factor of ten (arm B) on the GPU; scored read on the rig, the sandbox read was SwiftShader"
+ "note": "Round K: visibility of the depth-range change (arm A) and factor of ten (arm B) on the GPU; scored read on the rig, the sandbox read was SwiftShader",
+ "sig": "7405887e062517ad11f94fae1c38877b465da87c267c1d2607822da8e404e79e"
 }
