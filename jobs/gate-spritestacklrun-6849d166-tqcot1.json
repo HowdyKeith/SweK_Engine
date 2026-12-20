@@ -11,5 +11,6 @@
  "commit": "6849d1667cda3269f3261163ed403b3ad38e3a45",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round L arm A: the front door page loaded on the GTX 1080 (LA1, LA3-LA8, LH4)"
+ "note": "Round L arm A: the front door page loaded on the GTX 1080 (LA1, LA3-LA8, LH4)",
+ "sig": "942314d5936be360d78098b695aefb75245624f585cbb9bd4161cfba3ef87d11"
 }
