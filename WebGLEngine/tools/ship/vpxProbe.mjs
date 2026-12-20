@@ -56,7 +56,7 @@ export function findVpx(dir, platform = process.platform) {
             if (!e.isFile() || !/^VPinballX/i.test(e.name)) continue;
             if (platform === "win32" ? !/\.exe$/i.test(e.name) || /console|crashpad/i.test(e.name) : path.extname(e.name) !== "") continue;
             if (platform !== "win32") { try { fs.accessSync(full, fs.constants.X_OK); } catch (err) { continue; } }
-            found.push({ exe: full, rel: path.relative(dir, full), score: (/BGFX/i.test(e.name) ? 4 : 0) + (/64/.test(e.name) ? 2 : 0) + (/Legacy/i.test(e.name) ? 0 : 1) - depth * 0.1 });
+            found.push({ exe: full, rel: path.relative(dir, full), score: (/BGFX/i.test(e.name) ? 4 : 0) + (/64/.test(e.name) ? 2 : 0) + (/Legacy/i.test(e.name) ? 0 : 1) - depth * 0.1 });   // win32-ok: rel is only sorted, recorded and compared with path.join in the same spelling, never with a posix name
         }
     };
     walk(dir, 0);
