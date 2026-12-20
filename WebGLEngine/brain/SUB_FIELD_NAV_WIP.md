@@ -2967,3 +2967,28 @@ zero, are other rounds.
 
 ### DEV NOTE TO FOLLOW-UP 35 [SERIES B] (2026-12-20; made BEFORE HELD35 was read or flown; DEV is not a result and nothing registered above is changed)
 `--set dev` (seeds 1 to 10, N = 4 and 8, three arms, 60 runs of 240 s, 248 s) ran cleanly and the new arm is NOT degenerate by the registered test: it finds plans blocked by a sub (no route in 226 of 3,249 plans at N = 4 and 909 of 6,490 at N = 8) and no courier was lost. Read for sanity, not tuned on, pooled over the two sizes: sub contacts 31 for the reference, 6 for `fleet`, **7 for `fleet-keel`**; arrivals 219, 161 and **163**; contacts with the sea 56, 87 and **77**; the share of plans with no route 0, 14.9 and **11.7** percent. So the keel arm keeps `fleet`'s contact gain, gives back almost none of the lost arrivals (163 against 161, 0.74 of the reference's) and moves the sea contacts and the no-route share a little toward the reference's. On DEV, V1, V2, V5 and V7 hold; V3, V4 and V6 miss. Nothing is amended. The module's depth hand-off was found NOT gated by its first pass (a sub's depth read as 0 survived) and a row was added; the study found a float flaw at its own V4 bar (1.10 x 200 = 220.00000000000003) and has a 1e-9 slack. HELD35 is flown next, once.
+
+## RESULT OF FOLLOW-UP 35 (2026-12-20; `node tools/ship/subFleetVerticalStudy.mjs --set held35 --write`, HELD35 = seeds 35001 to 35030, fleets of 4 and 8, three arms, 240 s, 180 runs in `brain/subFleetHeld35.jsonl`, committed unread at `f4feec54`, read ONCE): **PARTLY SUPPORTED** -- the keel arm cut sub contacts to **22 against the reference's 118** (19 percent; the bar half) but kept only **477 of 656 arrivals** (0.73; the bar 0.9), no better than FOLLOW-UP 12's full-depth arm.
+
+| fleet | arm | sub contacts | median / run | sea hits | arrivals | travel (km) | plans with no route |
+|---|---|---|---|---|---|---|---|
+| 4 | any+predict (reference) | 13 | 0 | 59 | 212 | 83.2 | 0 of 9,754 |
+| 4 | fleet (control) | 8 | 0 | 82 | 176 | 82.4 | 896 of 9,750 (9.2%) |
+| 4 | **fleet-keel** | **5** | 0 | 61 | 182 | 79.3 | 714 of 9,747 (7.3%) |
+| 8 | any+predict (reference) | 105 | 3.5 | 95 | 444 | 166.5 | 0 of 19,546 |
+| 8 | fleet (control) | 37 | 1 | 183 | 316 | 163.8 | 3,474 of 19,471 (17.8%) |
+| 8 | **fleet-keel** | **17** | 0 | 150 | 295 | 151.8 | 2,671 of 19,459 (13.7%) |
+
+No courier was lost in any run. Pooled: sub contacts 118 / 45 / 22, contacts with the sea 154 / 265 / 211, arrivals 656 / 492 / 477 (reference / `fleet` / `fleet-keel`).
+
+**Verdict (registered).** GAIN: HELD (22 against 118). KEEPS MOVING: MISSED (477 against 656, 0.73). **PARTLY SUPPORTED.**
+
+**Predictions scored (moving nothing).** **V1 held** (80): the reference's median N = 8 run has 3.5 sub contacts. **V2 held** (55). **V3 MISSED** (45). **V4 MISSED** (65): `fleet-keel`'s arrivals are 0.97 of `fleet`'s, not 1.10 times. **V5 held** (40): its contacts with the sea are 1.37 times the reference's (211 against 154), inside the 1.5 bar, though still above. **V6 MISSED** (70): its no-route share is 11.6 percent against `fleet`'s 14.9, not half. **V7 held** (60): 22 against 45. Four of seven held.
+
+**Post hoc, from the 180 recorded runs (labelled; not registered; moves no verdict).** Paired on the same 30 seas, `fleet-keel` against `fleet`: contacts with the sea lower in 17 and higher in 3 at N = 4 (exact sign test p 0.003), lower in 17 and higher in 8 at N = 8 (p 0.11); sub contacts lower in 8 against higher in 4 at N = 4 (p 0.39) and lower in 13 against higher in 5 at N = 8 (p 0.10); arrivals higher in 8 against lower in 2 at N = 4 (p 0.11) and LOWER in 17 against higher in 8 at N = 8 (p 0.11). Against the reference, arrivals are lower in 19 of 19 differing seas at N = 4 and in 30 of 30 at N = 8. Distance travelled at N = 8 is 151.8 km against the reference's 166.5 and `fleet`'s 163.8: the keel arm covers about 9 percent less ground, and the 1 m/s hold is the one thing it does that `fleet` does not.
+
+**What this says.** Using the vertical separation does what it was entered to do on the side of safety: the keel arm has fewer sub contacts than FOLLOW-UP 12's arm (22 against 45) and puts the couriers into the sea less (211 against 265), while its no-route share falls from 14.9 to 11.6 percent. It does not give the arrivals back: 477 against `fleet`'s 492. At N = 8 more seas lose arrivals than gain them. The arrivals are lost somewhere the keel does not reach: 11.6 percent of plans still find no route, and the keel arm's response to that (a hold at 1 m/s) shortens its travel by about 9 percent at N = 8, which would cost goals reached. Whether the hold is what costs them was not measured; no arm without the hold was flown.
+
+**What this would not say.** FOLLOW-UP 35's registered list stands: exact positions, depths and velocities of the other subs, no negotiation, one rule for all, the tank page's navigation and not the page, two fleet sizes, a plan that passes UNDER a sub but never over, the plan's 5 m margin and the 1.0 m/s hold not tuned or swept.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-fleet-vertical` is closed. New: **`nav-fleet-keel-hold-ablation`**, the same arm without the hold (and, as a second arm, with a hold at a higher speed), on fresh seas, to read whether the hold is the cost of the arrivals.

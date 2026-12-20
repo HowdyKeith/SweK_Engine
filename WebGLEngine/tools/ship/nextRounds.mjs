@@ -198,6 +198,13 @@ export const NEXT_ROUNDS = [
         how: "A fourth arm that adds the ridge's footprint (where the floor is shallower than the vessel's depth plus the hull and a margin) to the plan's shapes, on the same seeds and the same two conditions, against any+floor; the paired test beside the totals, and the path ratio.",
         why: "Going over a ridge asks for a shallow depth the hull may not be able to hold; going round costs path. Which is cheaper is the question the clamp cannot answer.",
     },
+    {
+        id: "nav-fleet-keel-hold-ablation",
+        blocker: "OPEN",
+        what: "FOLLOW-UP 35's keel arm kept sub contacts low and cut contacts with the sea, but its arrivals stayed at 0.73 of the reference's, and it travelled about 9 percent less at N = 8; the one thing it does that FOLLOW-UP 12's arm does not, besides the keel, is hold at 1 m/s when a replan finds no route.",
+        how: "On fresh seas and the same two fleet sizes, three arms from the one module: fleet-keel as it was, fleet-keel WITHOUT the hold (the cruise speed on no route, as `fleet` does), and fleet-keel with the hold at 2 m/s; the reference alongside. Same counts, the paired test beside the totals.",
+        why: "If the hold costs the arrivals, the keel arm's safety gain is cheaper than it looked; if it does not, the arrivals are lost to the 11.6 percent of plans with no route, and the next question is the plan, not the speed.",
+    },
     { id: "population-autopin", state: "CLOSED", note: "DONE at v3553. populationCensus.mjs records the population at ship time and diffs it, and gateReach-selfcheck now reads that record instead of a typed number. The verdicts distinguish routine growth from the thing that should stop a ship: GREW names every addition and reconciles the totals; REMOVALS is treated harder than a gain, because adding physics is routine and physics quietly disappearing is how a deletion ships unnoticed, and the old pin fired identically for both. NO-RECORD is its own verdict rather than a pass. And the gate does NOT rewrite the record it compares against -- writing is a ship step, comparing is the gate, deliberately different programs, because a check that repairs its own expectation can never fail twice." },
     { id: "flip3d-gate", state: "CLOSED", note: "DONE at v3427. Free fall to 1.4e-7, 9216 particles conserved exactly, divergence down 2.1e+4 and -- unlike 2D -- MONOTONICALLY. Two differences from the 2D sibling recorded: the monotone convergence, and that step() is synchronous here while 2D's is async, despite the header calling the pipeline identical." },
     { id: "beer-lambert", state: "CLOSED", note: "DONE at v3426. The exact half holds to 5.6e-17 and optical depths add bit-exactly, which is what makes a line integral the right object for CT. The failing half is measured: with a real spectrum the effective attenuation falls 4.4x with depth and a uniform cylinder cups by 30%. The cost to ct.js is now a number -- 12.0562 against a true line integral of 35.3854 for the same slab." },
@@ -4425,7 +4432,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-fleet-vertical",
-        blocker: "OPEN",
+        blocker: "CLOSED -- DONE 2026-12-20 as FOLLOW-UP 35 (HELD35, read once): the keel arm cut sub contacts to 22 against the reference's 118 (and FOLLOW-UP 12's 45) and contacts with the sea to 211 against 265, but kept 477 of 656 arrivals (0.73), no more than the full-depth arm's 492; PARTLY SUPPORTED. Result in brain/SUB_FIELD_NAV_WIP.md.",
         what: "FOLLOW-UP 12's fleet arm made every other sub a full-depth column: sub contacts fell 72 percent, but arrivals fell 28 percent, contacts with the sea doubled and 14 percent of plans found no route.",
         how: "Each other sub as a disc with a keel (its depth plus a margin), so the plan passes above or below a sub at another depth as it already does for icebergs and ships; a sub that finds no route slows or holds instead of flying on; the same design on fresh seas, the paired test beside the totals.",
         why: "Most of the lost water is vertical separation the plan could use; whether using it keeps the contact gain and gives the arrivals back is the question.",

@@ -46,6 +46,11 @@ console.log("\n2. THE OBSTACLE");
     const sc = TN.tankScene(3), ship = sc.obstacles.find((x) => x.type === "ship"), isl = sc.obstacles.find((x) => x.type === "island");
     ok("!! the sea's obstacles are subTankNav.sceneAt's: a ship on its lane at t = 40, an island where it is", same(F.atFor(ship, 40), TN.sceneAt(ship, 40)) && same(F.atFor(isl, 40), [isl.x, isl.y]));
 }
+{   // FOLLOW-UP 35 (the keel arm; its own rows are in brain/subFleetVertical-selfcheck.mjs)
+    const k = F.subKeelObstacle({ x: 1, y: 2, vx: 0, vy: 0, depth: 20 }, 0, 3000);
+    ok("the keel arm: name, hold speed and the keel disc (depth + 0.6)", F.KEEL_FLEET === "fleet-keel" && F.HOLD_SPEED === 1 && Math.abs(k.keel - 20.6) < 1e-9 && k.sub === true);
+}
+
 console.log("\n3. THE STARTS");
 {
     const bad = [];
