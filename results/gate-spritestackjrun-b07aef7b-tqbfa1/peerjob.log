@@ -1,0 +1,102 @@
+
+1. THE JOBS, AND THE CPU HALF OF ARM D (the walk's counts, D7 and D8: the same numbers on every box)   (the section before took 0.1 s)
+  PASS  the Round C model's stack is 18 slices on a 24 x 18 footprint (the model the ladder and the walk are drawn with, as in Round F)
+  PASS  the four registered models are stacks of 24, 24, 60 and 22 slices
+  PASS  the walk is the registered one: 120 frames, 3000 stacks in the world, and 12 sampled frames (0, 10, ... 110), each with a whole-pixel origin and an exact range inside its stable range
+  ----  D-walk (CPU): Q = 32; stacks that can reach the frame run from 780 to 810; the exact range changes on 60 of 120 frames, the stable range on 46; frame 0's exact range is {"min":-8.5,"max":415.5}, frame 119's {"min":876.5,"max":1315.5}
+  ----  UNREGISTERED reading, decided before any run (see the header): the same 3,000 stacks laid 100 wide and 30 deep and panned along x change their exact range on 0 of 120 frames and their stable range on 0 (every row runs the whole width, so the reachable set keeps its extremes in z while any stack of each row is in view)
+  PASS  the depth walk's counts are whole numbers from 0 to 119, and the two ranges are read on the same frames
+  PASS  the walk's sampled origins are the origins of those frames in the walk itself (whole pixels, all twelve different: the pan is real, and no frame is drawn at the origin of another)   0 -150 -300 -450 -600 -750 -900 -1050 -1200 -1350 -1500 -1650
+  PASS  the D9 comparison is not vacuous: at least 6 of the 12 sampled frames have a stable range that is NOT their exact range (else the two draws would be the same draw)   12 of 12 differ
+  PASS  every E1 job's frame is the frame frameFor gives for ITS OWN stack, view and yaw (a frame taken from another model would draw both sides in it and agree)
+  PASS  the jobs: one ladder, one walk, 32 E1 draws (4 models x V1, V2 x 4 yaws), 8 E3 scenes (4 models x 100, 1000), 3 clock jobs; every id is distinct
+  PASS  the ladder is the Arm V scene at N = 1000 in the 1280 x 720 window with the five registered k
+
+2. SWIFTSHADER: the same software renderer on every box (every mechanics row and every bound is read; the bounds are described, not scored)   (the section before took 0.5 s)
+  PASS  the SwiftShader launch is recognised as a SOFTWARE adapter by the gate's own test   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader drive
+  PASS  the page reached a WebGL2 context and drew every job with no page error   ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE); 19.1 s
+
+3. THE BOX'S OWN GPU (the rig, or SWEK_STACK_HW=1): the harness's hardware arguments first, each rung probed until one lands on a GPU   (the section before took 21.7 s)
+  ----  rung "the harness's hardware pair" (--enable-unsafe-webgpu --use-angle=d3d11 --enable-webgl --ignore-gpu-blocklist): ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11) -- HARDWARE
+  ----  the run uses the rung "the harness's hardware pair"
+  PASS  the hardware run was launched with the arguments of the rung the probes picked, not with any other set
+  PASS  the hardware launch reached a WebGL2 context and drew every job with no page error   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3; 5.3 s
+
+4. THE ROWS ON "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh" (a SOFTWARE adapter, software launch)   (the section before took 7.2 s)
+  PASS  the ladder's reference draw used R0 exactly: the page's own depthRange equals the range stackMaterial put in uDepth, and the frame is read back whole (1280 x 720 x 4 bytes), one draw call   R0 = {"min":-8.5,"max":385.5}
+  PASS  the page's R0 is the range the gate computes itself for the Arm V window of 1000 stacks, and the page set the uniform to R0 first and then to R0 widened by each registered k, exactly (the values read back from the uniform, not the ones it was asked for)   R0 {"min":-8.5,"max":385.5}
+  PASS  the ladder's counts agree with the frames' own hashes: a k whose frame hash equals the R0 frame's differs in no pixel, and one whose hash differs differs in at least one (two ways of counting)   1:0= 1.5:7! 3.5:16! 13:62! 50:234!
+  PASS  the walk's draws used the ranges and origins they were given: for each of the 12 frames, the uniforms read back at the exact draw are (exact range, origin) and at the stable draw (stable range, origin)
+  PASS  the walk's counts agree with the draws' own hashes: equal hashes where nothing differs, different hashes where something does   0:1 10:2 20:2 30:2 40:2 50:2 60:4 70:1 80:6 90:1 100:3 110:5
+  PASS  the walk drew all 3000 stacks of its world in ONE call: 2 * 3000 * 18 triangles (the page drew what the CPU counted, not a stack fewer)   1 call(s), 108000 triangles
+  PASS  the walk's hashes are real hashes: twelve hex digits each, for both draws of every sampled frame (a stub or an empty string would agree with the zero side of the row above only by luck)
+  PASS  D1: k = 1: the two draws are byte-identical (the control: the measurement can see zero)   0 differ of 896012
+  PASS  D2: at every k the covered mask is identical (the range never clips)   k 1: 0, k 1.5: 0, k 3.5: 0, k 13: 0, k 50: 0
+  ----  D3 NOT READ (software reading: held): at k = 3.5 at most 0.01 percent of the covered pixels differ -- 16 of 896012 (0.0018 %) (a software renderer: described, not scored)
+  ----  D4 NOT READ (software reading: held): at k = 13 at most 0.02 percent of the covered pixels differ -- 62 of 896012 (0.0069 %) (a software renderer: described, not scored)
+  ----  D5 NOT READ (software reading: held): at k = 50 at most 0.1 percent of the covered pixels differ -- 234 of 896012 (0.0261 %) (a software renderer: described, not scored)
+  ----  D6 NOT READ (software reading: held): the differing-pixel count is non-decreasing over k = 1, 1.5, 3.5, 13, 50 -- 0 <= 7 <= 16 <= 62 <= 234 (a software renderer: described, not scored)
+  ----  D7 NOT READ (software reading: held): D-walk: the exact range changes on at least 50 percent of the 120 frames -- 60 of 120 (frames 1 to 119 compared with the one before; frame 0 has none) (a software renderer: described, not scored)
+  ----  D8 NOT READ (software reading: missed): D-walk: the stable range changes on at most 20 percent of the 120 frames -- 46 of 120 (Q = 32) (a software renderer: described, not scored)
+  ----  D9 NOT READ (software reading: held): at each of the 12 sampled frames the stable range's draw differs from the exact range's by at most 0.05 percent of the covered pixels -- 0: 1/654580, 10: 2/654578, 20: 2/654578, 30: 2/654578, 40: 2/654578, 50: 2/654578, 60: 4/654580, 70: 1/654578, 80: 6/654578, 90: 1/654578, 100: 3/654578, 110: 5/654578 (a software renderer: described, not scored)
+  ----  D-ladder, k: pixels differing (mask differing) of 896012 covered -- 1: 0 (0); 1.5: 7 (0); 3.5: 16 (0); 13: 62 (0); 50: 234 (0); ranges 1: [-8.5, 385.5] 1.5: [-8.5, 582.5] 3.5: [-8.5, 1370.5] 13: [-8.5, 5113.5] 50: [-8.5, 19691.5]
+  ----  D-walk, sampled frames (exact draw against stable draw): 0: 1/654580; 10: 2/654578; 20: 2/654578; 30: 2/654578; 40: 2/654578; 50: 2/654578; 60: 4/654580; 70: 1/654578; 80: 6/654578; 90: 1/654578; 100: 3/654578; 110: 5/654578
+  ----  WORDS (D): A WIDER DEPTH RANGE CHANGED AT MOST 234 PIXELS OF 896012 (k = 50), INSIDE THE REGISTERED BOUNDS; A STABLE RANGE STILL CHANGED ON MORE THAN A FIFTH OF THE FRAMES (a software renderer: described, not scored)
+  PASS  every sampled draw read 12 distinct frames' worth of pixels, and no sampled exact draw or stable draw is blank (covered more than 100,000 pixels)   654580, 654578, 654578, 654578, 654578, 654578, 654580, 654578, 654578, 654578, 654578, 654578
+  PASS  E1 on MS (shell): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MS: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 24 slices triangles (4800 and 48000)   100: 1 call(s), 4800 triangles; 1000: 1 call(s), 48000 triangles
+  PASS  E1 on MB (block): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MB: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 24 slices triangles (4800 and 48000)   100: 1 call(s), 4800 triangles; 1000: 1 call(s), 48000 triangles
+  PASS  E1 on ML (large): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on ML: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 60 slices triangles (12000 and 120000)   100: 1 call(s), 12000 triangles; 1000: 1 call(s), 120000 triangles
+  PASS  E1 on MC (colours): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MC: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 22 slices triangles (4400 and 44000)   100: 1 call(s), 4400 triangles; 1000: 1 call(s), 44000 triangles
+  PASS  every E1 draw was compared with cpuRaster and every E3 scene was read: 32 and 8 (four models; a model left out of the loop would leave M7 and M8 saying "all four" over three)   32 E1 draws compared, 8 E3 scenes read
+  ----  M7 HELD: E1 holds for all four models (a software renderer: described, not scored); M8 HELD: E3 holds for all four
+
+5. THE ROWS ON "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3" (a HARDWARE adapter, hardware launch, rung "the harness's hardware pair")   (the section before took 0.5 s)
+  PASS  the ladder's reference draw used R0 exactly: the page's own depthRange equals the range stackMaterial put in uDepth, and the frame is read back whole (1280 x 720 x 4 bytes), one draw call   R0 = {"min":-8.5,"max":385.5}
+  PASS  the page's R0 is the range the gate computes itself for the Arm V window of 1000 stacks, and the page set the uniform to R0 first and then to R0 widened by each registered k, exactly (the values read back from the uniform, not the ones it was asked for)   R0 {"min":-8.5,"max":385.5}
+  PASS  the ladder's counts agree with the frames' own hashes: a k whose frame hash equals the R0 frame's differs in no pixel, and one whose hash differs differs in at least one (two ways of counting)   1:0= 1.5:72! 3.5:183! 13:678! 50:2020!
+  PASS  the walk's draws used the ranges and origins they were given: for each of the 12 frames, the uniforms read back at the exact draw are (exact range, origin) and at the stable draw (stable range, origin)
+  PASS  the walk's counts agree with the draws' own hashes: equal hashes where nothing differs, different hashes where something does   0:31 10:40 20:37 30:45 40:45 50:37 60:51 70:48 80:42 90:48 100:44 110:53
+  PASS  the walk drew all 3000 stacks of its world in ONE call: 2 * 3000 * 18 triangles (the page drew what the CPU counted, not a stack fewer)   1 call(s), 108000 triangles
+  PASS  the walk's hashes are real hashes: twelve hex digits each, for both draws of every sampled frame (a stub or an empty string would agree with the zero side of the row above only by luck)
+  PASS  D1: k = 1: the two draws are byte-identical (the control: the measurement can see zero)   0 differ of 896009
+  PASS  D2: at every k the covered mask is identical (the range never clips)   k 1: 0, k 1.5: 0, k 3.5: 0, k 13: 0, k 50: 0
+  ----  D3 MISSED: at k = 3.5 at most 0.01 percent of the covered pixels differ -- 183 of 896009 (0.0204 %)
+  ----  D4 MISSED: at k = 13 at most 0.02 percent of the covered pixels differ -- 678 of 896009 (0.0757 %)
+  ----  D5 MISSED: at k = 50 at most 0.1 percent of the covered pixels differ -- 2020 of 896009 (0.2254 %)
+  ----  D6 HELD: the differing-pixel count is non-decreasing over k = 1, 1.5, 3.5, 13, 50 -- 0 <= 72 <= 183 <= 678 <= 2020
+  ----  D7 HELD: D-walk: the exact range changes on at least 50 percent of the 120 frames -- 60 of 120 (frames 1 to 119 compared with the one before; frame 0 has none)
+  ----  D8 MISSED: D-walk: the stable range changes on at most 20 percent of the 120 frames -- 46 of 120 (Q = 32)
+  ----  D9 HELD: at each of the 12 sampled frames the stable range's draw differs from the exact range's by at most 0.05 percent of the covered pixels -- 0: 31/654584, 10: 40/654584, 20: 37/654584, 30: 45/654584, 40: 45/654584, 50: 37/654584, 60: 51/654584, 70: 48/654584, 80: 42/654584, 90: 48/654584, 100: 44/654584, 110: 53/654584
+  ----  D-ladder, k: pixels differing (mask differing) of 896009 covered -- 1: 0 (0); 1.5: 72 (0); 3.5: 183 (0); 13: 678 (0); 50: 2020 (0); ranges 1: [-8.5, 385.5] 1.5: [-8.5, 582.5] 3.5: [-8.5, 1370.5] 13: [-8.5, 5113.5] 50: [-8.5, 19691.5]
+  ----  D-walk, sampled frames (exact draw against stable draw): 0: 31/654584; 10: 40/654584; 20: 37/654584; 30: 45/654584; 40: 45/654584; 50: 37/654584; 60: 51/654584; 70: 48/654584; 80: 42/654584; 90: 48/654584; 100: 44/654584; 110: 53/654584
+  ----  WORDS (D): A WIDER DEPTH RANGE CHANGED MORE PIXELS THAN A REGISTERED BOUND AT D3 AND D4 AND D5 (WORST k = 50: 2020 OF 896009); A STABLE RANGE STILL CHANGED ON MORE THAN A FIFTH OF THE FRAMES
+  PASS  every sampled draw read 12 distinct frames' worth of pixels, and no sampled exact draw or stable draw is blank (covered more than 100,000 pixels)   654584, 654584, 654584, 654584, 654584, 654584, 654584, 654584, 654584, 654584, 654584, 654584
+  PASS  E1 on MS (shell): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MS: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 24 slices triangles (4800 and 48000)   100: 1 call(s), 4800 triangles; 1000: 1 call(s), 48000 triangles
+  PASS  E1 on MB (block): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MB: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 24 slices triangles (4800 and 48000)   100: 1 call(s), 4800 triangles; 1000: 1 call(s), 48000 triangles
+  PASS  E1 on ML (large): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on ML: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 60 slices triangles (12000 and 120000)   100: 1 call(s), 12000 triangles; 1000: 1 call(s), 120000 triangles
+  PASS  E1 on MC (colours): the GPU render equals cpuRaster byte for byte (RGBA, every pixel) at yaws 0, 90, 180, 270 in V1 and in V2 -- 8 of 8 draws   8 of 8 identical
+  PASS  E3 on MC: with 100 and with 1000 stacks, ONE draw call and exactly 2 * stacks * 22 slices triangles (4400 and 44000)   100: 1 call(s), 4400 triangles; 1000: 1 call(s), 44000 triangles
+  PASS  every E1 draw was compared with cpuRaster and every E3 scene was read: 32 and 8 (four models; a model left out of the loop would leave M7 and M8 saying "all four" over three)   32 E1 draws compared, 8 E3 scenes read
+  ----  M7 HELD: E1 holds for all four models; M8 HELD: E3 holds for all four
+  PASS  every clock job ran the frames it says (three's own frame counter: warm-up + repeats x K renders) with ONE read-back after each warm-up frame and after each block of K, and drew ONE call   102 frames and 7 read-backs a job (2 + 5 x 20)
+  PASS  every clock job drew the scene its id names: the page's stacks (by a hash of every position) and frame are the layout this gate computes for that arm and count (Arm F and Arm V differ from 10000 stacks up; 10000 and 1000 are the registered counts)   ML Arm V 10000: 10000 stacks; ML Arm F 1000: 1000 stacks; DEMO Arm V 10000: 10000 stacks
+  ----  ML Arm V 10000 stacks (5 x 20 frames): throughput 14.810 ms a frame (min 13.940); 1200000 triangles
+  ----  ML Arm F  1000 stacks (5 x 20 frames): throughput 13.205 ms a frame (min 10.350); 120000 triangles
+  ----  DEMO Arm V 10000 stacks (5 x 20 frames): throughput 1.330 ms a frame (min 0.835); 360000 triangles
+  ----  M9 MISSED: ML (60 slices) in Arm V at N = 10000 takes at most 4 x the Round F model's 0.705 ms there (2.82 ms) -- 14.810 ms
+  ----  M10 HELD: ML in Arm F at N = 1000 takes at most 33.3 ms -- 13.205 ms
+  ----  UNREGISTERED reading, the Round F model in this same launch: Arm V at 10000 takes 1.330 ms (Round F's rig figure was 0.705 ms), so ML is 11.1 x of it here
+  PASS  every clock reading is a finite positive number (a verdict is not asserted)
+
+9. THE GATE'S OWN CLOCK (row M11)   (the section before took 0.5 s)
+  ----  M11 HELD: the gate takes 240 s or less on the rig -- 30.5 s
+  PASS  the gate's clock is a number (a verdict is not asserted)
+
+55/55 checks pass
