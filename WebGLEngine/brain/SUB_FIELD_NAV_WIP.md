@@ -3165,3 +3165,30 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 **Post hoc, labelled so (none of it a registered test).** Cutting the no-route share from 12.3 to 3.5 percent moved arrivals by 13 of 506, so the keel arm's arrivals gap to the reference (about 25 percent) lies mostly elsewhere: travel is 8 percent short (230 km against 250) and the ladder recovers 13 km of it. The gap to the reference is 168 arrivals here; the ladder recovers 13 of them, and FOLLOW-UP 37's no-hold arm recovered 32 of its 170 (about 7 percent of the arrivals). Plausible but untested: a keel arm's plans are longer detours around the deeper discs. The no-route plans that remain (3.5 percent) are mostly the sea's own (a goal the sea alone blocks, FOLLOW-UP 34).
 
 **What this does not say.** Two look-ahead settings and one ladder, not a sweep (15 s beat the ladder and 10 or 20 s were not flown); one seed set; the cause of the arrivals gap is not found, only shown not to be the no-route plans.
+
+## FOLLOW-UP 39 [SERIES B]: WHICH LOOK-AHEAD SHOULD THE KEEL ARM FLY (backlog `nav-look-ahead-sweep`; Keith, 2026-12-21: "do nav-look-ahead-sweep and the tsnc-vs-ktx2-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 38 flew two settings: the ladder 30/10/0 s (519 arrivals, 31 sub contacts, no-route share 3.5 percent) and a single 15 s look-ahead (555 arrivals, 33 contacts, 8.6 percent) against `fleet-keel` at 30 s (506, 21, 12.3 percent) and the reference (674, 131). 15 s beat the ladder on arrivals although the ladder had fewer no-route plans, which says the look-ahead's length matters beyond the no-route share. Two points are not a curve.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h10`**: always 10 s. `horizons` [10].
+* **`fleet-keel-h20`**: always 20 s. `horizons` [20].
+* **`fleet-keel-h15f0`**: 15 s and, if that finds no route, 0 s (discs where they are now). `horizons` [15, 0].
+`fleet-keel-h15` (FOLLOW-UP 38, [15]) and `fleet-keel` (30 s) are flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (30 s), `fleet-keel-h10`, `fleet-keel-h15` (**designated**), `fleet-keel-h20`, `fleet-keel-h15f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 38.
+
+**The set.** NEW: **HELD39, seeds 39001 to 39030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD39 is read: if DEV shows `fleet-keel-h15f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h15` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **PEAK** = the look-ahead among 10, 15, 20 s with the most arrivals (ties to the longer).
+
+**Predictions, written before DEV and HELD39 (scored held or missed, moving nothing).**
+* **Z1**: GAIN holds for `fleet-keel-h15`. 70 percent.
+* **Z2**: KEEPS MOVING holds for `fleet-keel-h15`. 25 percent.
+* **Z3**: PEAK is 15 s. 35 percent.
+* **Z4**: arrivals fall as the look-ahead lengthens: h10 >= h15 >= h20 >= `fleet-keel` (30 s). 40 percent.
+* **Z5**: sub contacts rise as the look-ahead shortens: h10 >= h15 >= h20 >= `fleet-keel`. 55 percent.
+* **Z6**: no-route plans, as a share of plans, fall as the look-ahead shortens: h10 <= h15 <= h20 <= `fleet-keel`. 85 percent.
+* **Z7**: `fleet-keel-h15f0`'s arrivals are at least `fleet-keel-h15`'s. 55 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Three single look-aheads and one two-rung ladder; one seed set; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is not touched.
