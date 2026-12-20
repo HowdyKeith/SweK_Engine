@@ -3470,3 +3470,31 @@ DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals f
 ### DEV NOTE TO FOLLOW-UP 43 [SERIES B] (2026-12-21; made BEFORE HELD43 was read or flown; DEV is not a result and nothing registered above is changed)
 
 DEV (seeds 1 to 10, 100 runs, flown once). The time-only watchdog fires (15 and 52 goals at 120 s, 4 and 13 at 150 s, 2 and 8 at 180 s), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5w150` (GAIN missed, KEEPS MOVING missed: 190 of 219 arrivals, 0.868). No arm held either bar on DEV; V6 (arrivals rise with the bar) held, V1 to V5, V7 and V8 missed. Arrivals on DEV: control `fleet-keel-h5` 195, `w120` 159, `w150` 190, `w180` 191: every give-up bar flown cost arrivals, the later the less. HELD43 is flown as registered. It moves nothing registered.
+
+## DIAGNOSIS: THE TRACE OF THREE STALLED KEEL LEGS (backlog `nav-keel-stall-trace`; Keith, 2026-12-21: "do nav-keel-stall-trace and nav-keel-stall-lateness"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, and nothing registered above is changed)
+
+**What was open.** The stall-cause diagnosis ruled out five measured candidates and found none. This reads the trajectories themselves. `tools/ship/subFleetTraceDiag.mjs` (committed) flew seeds 41001 to 41012 (read here for a diagnosis only), N = 4 and 8, 240 s, `fleet-keel`, logged every courier once a second, and printed the first near-goal stalled leg and the first two far ones (rows every 5 s from 40 s into the leg), then an aggregate over every leg of the same seas for `fleet-keel` and `fleet-keel-h5`.
+
+**What the three legs show** (all `fleet-keel`, the 30 s look-ahead; 21 stalled legs, 9 near-goal):
+* **Leg A (sea 41002, N = 8, goal (374, 80), closest approach 11 m, 200 s read).** The courier flies 205 m from the goal at 40 s and never settles. It has a route at 3 m/s for 10 to 20 s, then a NO ROUTE plan for 10 to 20 s (the hold: 1 m/s), five times in the leg. While it holds, its velocity heading barely moves (235 to 259 degrees over 20 s, while the plan's target heading, toward the goal, is 355 to 359): it then crosses the tank on the wrong heading and approaches the goal from the far side at 11 m (outside the reach test's 10 m), 33 m from the goal at 170 to 200 s, and goes round again. Another sub is within 30 m in 16 percent of its seconds.
+* **Leg B (sea 41002, N = 4, goal (120, 79), closest 92 m).** 152 s logged. The plan's target heading wanders (56, 74, 142, 144, 110, 188, 131, ... degrees) against a goal bearing of 160 to 199: the route runs round a static obstacle (the static gap is 2 to 11 m for 15 s at 40 to 55 s and again at 90 to 95 s). Nearest sub: 74 to 116 m throughout (0 percent within 30 m). A 25 s NO ROUTE hold at 125 to 150 s with the nearest sub 92 to 106 m away.
+* **Leg C (sea 41003, N = 8, goal (369, 213), closest 223 m).** The courier is 314 m from a goal at bearing 5 degrees and flying west at 173 degrees. NO ROUTE for 35 s at 45 to 75 s with the nearest sub 88 to 184 m away (8 percent of its seconds within 30 m; no static obstacle under 20 m): its velocity heading turns from 171 to 119 degrees in 30 s while the plan's target heading is 355. It then has a route for 55 s, comes back past its start, and holds again at 135 to 150 s.
+
+**What the aggregate shows (every leg of the same seas).**
+
+| | legs | no route (share of seconds) | velocity over 60 deg off the plan's target | nearest sub over 60 m away, of the no-route seconds | turn rate under 1.5 m/s, over 2.5 m/s |
+|---|---|---|---|---|---|
+| fleet-keel NORMAL (150 s or less) | 301 | 10.6 % | 52.1 % | 63.1 % | 1.67, 3.06 deg/s |
+| fleet-keel LONG | 42 | 15.6 % | 58.0 % | 49.0 % | 1.87, 3.99 deg/s |
+| fleet-keel-h5 NORMAL | 365 | 4.4 % | 47.8 % | 46.2 % | 2.27, 2.93 deg/s |
+| fleet-keel-h5 LONG | 23 | 8.6 % | 50.7 % | 53.8 % | 2.34, 3.83 deg/s |
+
+The correlation of a leg's duration with its no-route share is 0.16 for `fleet-keel` (0.17 for `fleet-keel-h5`); the no-route share by duration third is 9.1, 8.9 and 14.4 percent.
+
+**What this settles, and what it does not.**
+* **A hypothesis I formed on reading the three legs is refuted by the aggregate.** I read Leg A and Leg C as "the hold at 1 m/s removes the courier's turning, so it keeps a wrong heading". The turn rate at under 1.5 m/s is about half the cruise rate (1.7 against 3.1 degrees a second), the same in normal and long legs, and the velocity heading is over 60 degrees off the plan's target half the time in NORMAL legs too. The three legs look like a mechanism; the aggregate says they look like every other leg with more of it.
+* **A NO ROUTE plan is usually not about a near sub.** In 63 percent of the no-route seconds of a normal `fleet-keel` leg the nearest sub is over 60 m away: with a 30 s look-ahead and subs at 3 m/s the predicted capsules reach 90 m. The 5 s look-ahead has the same pattern at a third of the volume (4.4 against 10.6 percent of seconds).
+* **A long leg is the tail, not a different thing.** Long legs have about 1.5 to 2 times the no-route share and nothing else that separates them; the duration is only weakly tied to the no-route share (correlation 0.16). No single measured feature of a stalled leg is found.
+* **The cause of the stall is not found, and the trace finds no mechanism beyond "every leg is delayed by no-route holds, a few legs more than the rest".** This closes `nav-keel-stall-trace`. The next question is per-leg and statistical (what, among the many things a leg has, predicts its duration once its goal distance is known), and I add it as `nav-keel-stall-leg-regress`.
+
+**What this does not say.** Twelve seas of one seed range, 343 and 388 legs; three legs read by eye and chosen as the first of their kinds; a 1 s log and 5 s print; the correlation is across legs of different goal distances (goal distance is not controlled for, which is the point of `nav-keel-stall-leg-regress`); the arms are not compared with the reference's legs in the aggregate.
