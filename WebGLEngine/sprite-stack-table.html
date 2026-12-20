@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack Table</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",monospace}
+  #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#141826;border-bottom:1px solid #2a3150;font-size:12px}
+  #bar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #bar select,#bar input{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px}
+  #stat{flex:1 0 100%;height:16px;color:#9ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wrap{overflow:auto}
+  #c{display:block;width:1280px;height:720px;image-rendering:pixelated;background:#1a1f33}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <strong>Sprite Stack Table</strong>
+  <label>path <select id="path"><option value="stack">stack (one instanced call)</option><option value="mesh">mesh (instanced meshes)</option></select></label>
+  <label>objects <input id="n" type="number" min="1" max="200000" value="60"></label>
+  <button id="timeit">time 5 x 20 frames</button>
+  <span id="stat">starting...</span>
+</div>
+<div id="wrap"><canvas id="c" width="1280" height="720"></canvas></div>
+<script type="module">
+// A pinball playfield two ways (docs/sprite-stacking.md section 13.6): 12 bumpers and 48 posts, voxelised by the engine's own voxeliser at one voxel per unit and drawn either as ONE
+// instanced call of stacks or as instanced meshes under the same oblique view. Query: ?n=60&path=stack|mesh. window.__tableReady is set when the first frame is drawn, window.__tableInfo
+// has the draw calls and triangles, window.__table has frame() and time() for the Run gate. The page reads no file under brain/pinball/.
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { tableScene } from "./render/spriteStackTableThree.js";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+if (q.get("path") === "mesh" || q.get("path") === "stack") $("path").value = q.get("path");
+if (q.get("n")) $("n").value = Math.max(1, Math.min(200000, Math.round(+q.get("n")) || 60));
+let cur = null;
+
+function build() {
+    window.__tableReady = false;
+    try {
+        if (cur) { cur.dispose(); cur = null; }
+        const canvas = $("c").cloneNode(false); $("c").replaceWith(canvas); canvas.id = "c";
+        cur = tableScene(THREE, voxelizeObject, canvas, { n: +$("n").value, path: $("path").value });
+        cur.render();
+        window.__table = cur;
+        window.__tableInfo = cur.info();
+        const i = window.__tableInfo;
+        $("stat").textContent = `${i.path} path | ${i.stacks} objects | draw calls: ${i.calls}, triangles: ${i.triangles}`;
+        window.__tableError = null; window.__tableReady = true;
+    } catch (e) {
+        window.__tableError = String((e && e.message) || e); $("stat").textContent = "error: " + window.__tableError; window.__tableReady = false;
+    }
+}
+$("path").addEventListener("input", build);
+$("n").addEventListener("change", build);
+$("timeit").addEventListener("click", () => { if (!cur) return; const t = cur.time({ warm: 2, reps: 5, K: 20 }); $("stat").textContent = `${t.path} path | ${t.stacks} objects | ${t.median.toFixed(3)} ms a frame (median of 5 x 20; fastest ${t.min.toFixed(3)}, slowest ${t.max.toFixed(3)}) | calls ${t.calls}, triangles ${t.triangles}`; });
+build();
+</script>
+</body>
+</html>
