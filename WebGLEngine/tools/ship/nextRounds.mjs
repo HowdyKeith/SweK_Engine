@@ -142,7 +142,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "tsnc-vs-ktx2-measure",
-        blocker: "OPEN -- depends on tsnc-encoder-on-the-rig having produced bundles.",
+        blocker: "OPEN -- PART DONE 2026-12-20 on Intel's own references (brain/TSNC_VS_BCN.md: bundle 26.67 MiB scored 34.97/39.80/41.84 dB, three BC1 at 32.00 MiB scored 36.08/41.53/41.30, BC7/BC5/BC1 at 53.33 MiB scored 48.58/50.20/41.30). Still owed: our own assets (needs tsnc-encoder-on-the-rig), toktx/Basis (not installed), a second bundle at 4096, mip levels, and decode cost on a real GPU.",
         what: "Measure TSNC against our current KTX2/BC7 path on our own assets: file size, per-channel error, and decode cost, before anyone claims a saving.",
         how: "Same texture set through toktx/BC7 and through TSNC High and Low. Report bytes, mean and worst error per channel, and decode time in the WGSL port. Say that Intel's 4.8x to 18x figures are theirs.",
         why: "Found in the TSNC review. Intel's own FAQ says its figures are not an equal-quality comparison. Our scenes may not be texture-bound at all, in which case the honest result is that it is not worth it.",
