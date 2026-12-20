@@ -135,7 +135,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "tsnc-encoder-on-the-rig",
-        blocker: "HARDWARE -- needs the Windows rig; whether the encoder runs on a GTX 1080 (no SM 6.10) through the shader-model 6.2 fallback is UNCHECKED.",
+        blocker: "HARDWARE -- RUN SHEET AND PEER ENTRIES WRITTEN 2026-12-21 (brain/TSNC_RIG_RUNSHEET.md; study entries tsnc-own-sets-smoke, -low, -high; gate tools/ship/tsncRig-selfcheck.mjs). Owed: Keith builds intel/tsnc on the rig, makes the sets, and signs one submit for the smoke study. Whether the encoder runs on a GTX 1080 (no SM 6.10) through the shader-model 6.2 fallback is UNCHECKED.",
         what: "Build intel/tsnc with Visual Studio 2022 and CMake, then run tsnc_encoder on one of our own PBR texture sets and report whether it trains and how long it takes on the Pascal card.",
         how: "Follow the README's Windows setup. Run tsnc_encoder on one albedo/normal/ORM set, then tsnc_decoder to get images back and diff them against the sources. Record size, error, and training time. If the encoder insists on SM 6.10, say so plainly and stop there.",
         why: "Found in the TSNC review. The encoder is D3D12-only, so this is the only way to make bundles for the decoder port.",
@@ -299,7 +299,7 @@ export const NEXT_ROUNDS = [
         why: "The trace and the stall diagnosis tried ten features one at a time; a stall that is a tail of many small delays shows only in the joint fit.",
     },
     {
-        id: "tsnc-own-texture-sets", blocker: "OPEN -- PART DONE 2026-12-21 (brain/TSNC_VS_BCN.md part 5, data brain/TSNC_VS_BCN_part5.json): four CC0 Poly Haven photo sets and five procedural sets at 2048, BCn and Basis only. Still owed: the TSNC encode of these sets (rig, D3D12) and the GPU decode time.",
+        id: "tsnc-own-texture-sets", blocker: "OPEN -- PART DONE 2026-12-21 (brain/TSNC_VS_BCN.md part 5, data brain/TSNC_VS_BCN_part5.json): four CC0 Poly Haven photo sets and five procedural sets at 2048, BCn and Basis only. Still owed: the TSNC encode of these sets (rig, D3D12) and the GPU decode time. The run is ready to submit through the peer runner: brain/TSNC_RIG_RUNSHEET.md.",
         what: "tsnc-vs-ktx2-measure is owed texture sets of our own, and the repository has none (only Kenney colormaps). Two sources can be made here: real CC0 photo-scan PBR sets (Poly Haven's download host answers from this sandbox; ambientCG redirects) and procedural sets generated in Node (wood, brick, rough rock, scratched metal, woven cloth) with a normal map derived from the same height field and an ARM map from the same masks.",
         how: "Build tools/ship/tsncTextureSets.mjs: fetch 3 to 4 CC0 sets at 2K/4K (diffuse, normal, arm) with their licence lines, and generate the 4 to 5 procedural sets at the same size, writing PNG triples under a scratch directory (not committed: size). Run each through the part 2 to 4 pipeline (BC1/BC7 + zstd, ETC1S, UASTC, RDO) and report PSNR and SSIM per channel for photo and procedural sets separately. Then write a rig pack: the same PNG triples, a script that runs tsnc_encoder and tsnc_decoder on each and records size, error and training time, and the WGSL decode timing page already built.",
         why: "A procedural set is smoother than a photograph and any codec flatters itself on it, so the two kinds are reported apart and the photo sets decide. The procedural sets are still the only ones whose content we control (grain direction, metal masks) and the metal/ARM channel is where TSNC and BCn disagreed most.",
