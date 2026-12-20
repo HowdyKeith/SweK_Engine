@@ -11,5 +11,6 @@
  "commit": "4eadcb357136d4db08f6f9ae11e02f296a42fc90",
  "by": "vm",
  "timeoutS": 1800,
- "note": "Round K: GPU perspective path, ladder above 30000 stacks, engine scene on the pinball table page (arms C D E); scored read on the rig, the sandbox read was SwiftShader"
+ "note": "Round K: GPU perspective path, ladder above 30000 stacks, engine scene on the pinball table page (arms C D E); scored read on the rig, the sandbox read was SwiftShader",
+ "sig": "d99c3a3b7ba8b305b439bdd96c129c1d2e2ec3369363880c0bb6901c7267ddec"
 }
