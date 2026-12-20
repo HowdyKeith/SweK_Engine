@@ -279,3 +279,170 @@ export function formatReport(rec, rows) {
     if (Array.isArray(rec.beyond) && rec.beyond.length) for (const l of rec.beyond) out.push(`  UNREGISTERED reading past the first miss: ${l}`);
     return out;
 }
+
+// ============================================================================================================================================================================
+// ROUND N (brain/VPX_PROBE_WIP.md section 4, registered at 0d993ee06 before any of this code): WHY WAS THE BALL UNREAD FOR 26 SECONDS?
+// Everything below is PURE too. It reads VPX's own log lines (kept with the probe-clock time they were read at by tools/ship/vpxProbe.mjs) and the ball records, and says what the unread stretch is.
+// DECIDED WHILE BUILDING, BEFORE ANY REAL RUN, and none of it moves a registered number (section 0's BOUNDS and FORECAST are unchanged):
+//   * `Pausing Game`, `Unpausing Game` and `Startup done` lines are ALWAYS kept (`gameLines`); the cap of 400 applies to every other line that is not ours (`log`, with the number dropped counted).
+//   * a line's own time of day (`stamp`, when it starts with HH:MM:SS.mmm or has a date before it) is kept next to the time it was READ at, so the log's own clock can be compared with ours.
+//   * NB3 reads the REGISTERED presses (`rec.presses.firstMs`, the first AddCredit): the conditional step's Pause datagram is a separate reading (`nudges`) and is not NB3's datagram.
+//   * NB4's sentence says the gap "starts within 2 s AFTER a Pausing Game line"; the game's own order is the other way (section 2 saw `Pausing Game` immediately AFTER the fourth ball line, so the last record
+//     before the silence comes BEFORE the pause line), so NB4 is read as the gap's start within 2 s of a pausing line IN EITHER DIRECTION and the gap's end within 2 s of an unpausing line in either direction. The
+//     offsets are printed for every gap so a reader can apply the literal sentence. Said here before the read, not after it.
+//   * a gap is a silence of 3 s or more BETWEEN two ball records; a silence from the last record to the end of the watch is the TAIL, printed and not counted as a gap (the second read's case).
+// ============================================================================================================================================================================
+
+/** Round N's own numbers (mine, not derived; the register fixes the stall rule at 45 s and the steps 10 s apart, each read for 5 s). */
+export const STALL_MS = 45000, NUDGE_GAP_MS = 10000, NUDGE_READ_MS = 5000, GAP_MIN_MS = 3000, LOG_CAP = 400, NB4_TOL_MS = 2000, NB6_MS = 45000;
+
+/** The three phrases of VPX's own log that say what the game is doing (Player::SetPlayState and the end of startup, read from source, not run until Round N). */
+export const GAME_LINES = Object.freeze({ pausing: /\bPausing Game\b/, unpausing: /\bUnpausing Game\b/, startup: /\bStartup done\b/ });
+/** "pausing", "unpausing", "startup" or null for one line of a log. */
+export function gameLineKind(text) {
+    const s = String(text);
+    if (GAME_LINES.unpausing.test(s)) return "unpausing";
+    if (GAME_LINES.pausing.test(s)) return "pausing";
+    if (GAME_LINES.startup.test(s)) return "startup";
+    return null;
+}
+/** The time of day, in ms since midnight, of a log line that begins with `HH:MM:SS.mmm` (a date and a space or T may come first); null when it does not. */
+export function stampOf(text) {
+    const m = /^\s*(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}):(\d{2}):(\d{2})[.,](\d{1,3})(?!\d)/.exec(String(text).slice(0, 48));
+    if (!m) return null;
+    return ((+m[1] * 60 + +m[2]) * 60 + +m[3]) * 1000 + Number(m[4].padEnd(3, "0"));
+}
+
+/** The pauses the log says: from each `Pausing Game` to the next `Unpausing Game`; a pause with no end is { open: true }. lines: [{ tMs, kind, stamp }] in the order read. */
+export function pauseIntervals(lines) {
+    const out = []; let open = null;
+    for (const l of lines || []) {
+        if (l.kind === "pausing") { if (!open) open = { startMs: l.tMs, startStamp: l.stamp ?? null }; }
+        else if (l.kind === "unpausing" && open) {
+            const both = open.startStamp !== null && l.stamp !== null && l.stamp !== undefined;
+            out.push({ startMs: open.startMs, endMs: l.tMs, lengthMs: l.tMs - open.startMs, stampLengthMs: both ? ((l.stamp - open.startStamp) + 86400000) % 86400000 : null, open: false });
+            open = null;
+        }
+    }
+    if (open) out.push({ startMs: open.startMs, endMs: null, lengthMs: null, stampLengthMs: null, open: true });
+    return out;
+}
+/** Lines that do not fit the pairing: a `Pausing Game` while already paused (repeated) and an `Unpausing Game` while not paused (stray). */
+export function pauseOddities(lines) {
+    let paused = false, repeated = 0, stray = 0;
+    for (const l of lines || []) {
+        if (l.kind === "pausing") { if (paused) repeated++; paused = true; }
+        else if (l.kind === "unpausing") { if (!paused) stray++; paused = false; }
+    }
+    return { repeated, stray };
+}
+/** Silences of minMs or more BETWEEN two ball records, in the order read: [{ fromMs, toMs, gapMs }]. */
+export function ballGaps(balls, minMs = GAP_MIN_MS) {
+    const t = (balls || []).map((b) => b.tMs).filter(finite).sort((a, b) => a - b), out = [];
+    for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] >= minMs) out.push({ fromMs: t[i - 1], toMs: t[i], gapMs: t[i] - t[i - 1] });
+    return out;
+}
+/** The silence from the last ball record to the end of the watch, if it is minMs or more: { fromMs, observedMs, gapMs } or null. */
+export function tailGap(balls, observedMs, minMs = GAP_MIN_MS) {
+    const t = (balls || []).map((b) => b.tMs).filter(finite);
+    if (!t.length || !finite(observedMs)) return null;
+    const last = Math.max(...t);
+    return observedMs - last >= minMs ? { fromMs: last, observedMs, gapMs: observedMs - last } : null;
+}
+/** The stall rule of 4.3: the log says the game is paused (the last pause is open) and no ball record has arrived for stallMs (or none ever, counted from the start). */
+export function isStalled({ pauses, balls, nowMs, stallMs = STALL_MS }) {
+    const last = pauses && pauses.length ? pauses[pauses.length - 1] : null;
+    if (!last || !last.open) return false;
+    const t = (balls || []).map((b) => b.tMs).filter(finite), lastBall = t.length ? Math.max(...t) : 0;
+    return nowMs - lastBall >= stallMs;
+}
+/** What followed a step at atMs within readMs: the first `Unpausing Game` line or the first ball record after it, whichever came first: { by: "unpause" | "ball" | null, ms }. */
+export function nudgeEffect({ atMs, readMs = NUDGE_READ_MS, gameLines, balls }) {
+    const inWin = (t) => finite(t) && t > atMs && t <= atMs + readMs;
+    const u = (gameLines || []).filter((l) => l.kind === "unpausing" && inWin(l.tMs)).map((l) => l.tMs), b = (balls || []).filter((x) => inWin(x.tMs)).map((x) => x.tMs);
+    const tu = u.length ? Math.min(...u) : Infinity, tb = b.length ? Math.min(...b) : Infinity;
+    if (tu === Infinity && tb === Infinity) return { by: null, ms: null };
+    return tu <= tb ? { by: "unpause", ms: tu - atMs } : { by: "ball", ms: tb - atMs };
+}
+/** The nearest pausing line to a gap's start and the nearest unpausing line to its end, with the offsets (line time minus gap time; negative = the line came first). */
+export function gapExplained(gap, gameLines, tolMs = NB4_TOL_MS) {
+    const nearest = (kind, t) => { let best = null; for (const l of gameLines || []) if (l.kind === kind && finite(l.tMs)) { const d = l.tMs - t; if (best === null || Math.abs(d) < Math.abs(best)) best = d; } return best; };
+    const startDelta = nearest("pausing", gap.fromMs), endDelta = nearest("unpausing", gap.toMs);
+    return { startDelta, endDelta, explained: startDelta !== null && endDelta !== null && Math.abs(startDelta) <= tolMs && Math.abs(endDelta) <= tolMs };
+}
+/** Everything the record says about the unread stretch, derived from the lines, the ball records and the sends (nothing here reads a file or a clock). */
+export function pauseReading(rec) {
+    const lines = Array.isArray(rec.gameLines) ? rec.gameLines : [], balls = Array.isArray(rec.balls) ? rec.balls : [];
+    const pauses = pauseIntervals(lines), gaps = ballGaps(balls);
+    return {
+        pauses, firstPause: pauses[0] || null, gaps, tail: tailGap(balls, rec.observedMs), explained: gaps.map((g) => ({ ...g, ...gapExplained(g, lines) })), oddities: pauseOddities(lines),
+        pausingLines: lines.filter((l) => l.kind === "pausing").length, unpausingLines: lines.filter((l) => l.kind === "unpausing").length, startupLines: lines.filter((l) => l.kind === "startup").length,
+        firstUnpauseMs: (lines.find((l) => l.kind === "unpausing") || {}).tMs ?? null, firstActionMs: rec.presses && finite(rec.presses.firstMs) ? rec.presses.firstMs : null,
+        actionTimes: (Array.isArray(rec.sent) ? rec.sent : []).filter((s) => s.kind === "press").map((s) => ({ tMs: s.tMs, action: s.action, down: s.down })),
+        nudges: Array.isArray(rec.nudges) ? rec.nudges : [], logKept: Array.isArray(rec.log) ? rec.log.length : 0, logDropped: rec.logDropped || 0,
+    };
+}
+
+/**
+ * The registered rows NB1 to NB7 over the launches of one read (recs: the records of the real launches, normally two). Each { id, text, state: HELD | MISSED | NOT READ, detail }; NOT READ when the rows' own
+ * premise is absent (no pause to end, no gap, no unpause). NB rows are READINGS; the stand-in's reading of the same functions is asserted by the Run gate (NA1 to NA3).
+ */
+export function gapRows(recs) {
+    const rows = [], NR = "NOT READ", two = Array.isArray(recs) && recs.length === 2;
+    const row = (id, text, state, detail) => rows.push({ id, text, state, detail });
+    const D = (recs || []).map((r) => ({ r, d: pauseReading(r) }));
+    const s1 = (ms) => (finite(ms) ? (ms / 1000).toFixed(1) + " s" : "n/a");
+    row("NB1", "the log of each of the two real launches holds at least one `Pausing Game` line", two ? (D.every((x) => x.d.pausingLines >= 1) ? "HELD" : "MISSED") : NR, D.map((x, i) => `launch ${i + 1}: ${x.d.pausingLines} pausing, ${x.d.unpausingLines} unpausing, ${x.d.startupLines} startup line(s)`).join("; "));
+    row("NB2", "at least one launch holds a `Pausing Game` followed by an `Unpausing Game`", two ? (D.some((x) => x.d.pauses.some((p) => !p.open)) ? "HELD" : "MISSED") : NR, D.map((x, i) => `launch ${i + 1}: ${x.d.pauses.length ? x.d.pauses.map((p) => (p.open ? `open from ${s1(p.startMs)}` : `${s1(p.startMs)} to ${s1(p.endMs)} (${s1(p.lengthMs)})`)).join(", ") : "no pause"}`).join("; "));
+    const unp = D.filter((x) => x.d.firstUnpauseMs !== null);
+    const nb3 = unp.map((x) => x.d.firstActionMs === null || x.d.firstUnpauseMs < x.d.firstActionMs);
+    row("NB3", "in every launch where an `Unpausing Game` is read, it was read before the launch's first registered action datagram", unp.length ? (nb3.every(Boolean) ? "HELD" : "MISSED") : NR, D.map((x, i) => `launch ${i + 1}: first unpause ${s1(x.d.firstUnpauseMs)}, first registered press ${s1(x.d.firstActionMs)}`).join("; "));
+    const gl = D.filter((x) => x.d.gaps.length);
+    row("NB4", "in every launch that has a gap of 3 s or more between ball records, the gap starts within 2 s of a `Pausing Game` line and ends within 2 s of an `Unpausing Game` line (either direction; the literal sentence says `after`, see the module header)", gl.length ? (gl.every((x) => x.d.explained.every((g) => g.explained)) ? "HELD" : "MISSED") : NR,
+        D.map((x, i) => `launch ${i + 1}: ${x.d.explained.length ? x.d.explained.map((g) => `gap ${s1(g.fromMs)} to ${s1(g.toMs)} (${s1(g.gapMs)}; pausing line ${g.startDelta === null ? "none" : g.startDelta.toFixed(0) + " ms from its start"}, unpausing line ${g.endDelta === null ? "none" : g.endDelta.toFixed(0) + " ms from its end"})`).join(", ") : "no gap"}${x.d.tail ? `; TAIL of ${s1(x.d.tail.gapMs)} from ${s1(x.d.tail.fromMs)}` : ""}`).join("; "));
+    const firsts = D.map((x) => x.d.firstPause);
+    const both = two && firsts.every((p) => p && !p.open);
+    row("NB5", "the two launches' pauses differ by less than half of the longer", both ? (Math.abs(firsts[0].lengthMs - firsts[1].lengthMs) < Math.max(firsts[0].lengthMs, firsts[1].lengthMs) / 2 ? "HELD" : "MISSED") : NR, both ? `${s1(firsts[0].lengthMs)} and ${s1(firsts[1].lengthMs)}` : "a launch has no pause, or its pause did not end while watched");
+    const ends = firsts.map((p, i) => (!p ? null : !p.open ? p.lengthMs <= NB6_MS : (finite(D[i].r.observedMs) && D[i].r.observedMs - p.startMs >= NB6_MS ? false : null)));
+    row("NB6", "in both launches the pause ends within 45 s of its start", two && ends.every((e) => e !== null) ? (ends.every(Boolean) ? "HELD" : "MISSED") : (two && ends.some((e) => e === false) ? "MISSED" : NR), firsts.map((p, i) => `launch ${i + 1}: ${!p ? "no pause" : p.open ? "never ended while watched" : s1(p.lengthMs)}`).join("; "));
+    const p6 = D.map((x) => ((x.r.rows || []).find((r) => r.id === "P6") || {}).state || NR);
+    row("NB7", "in both launches the probe's P6 reading holds", two ? (p6.every((s) => s === "HELD") ? "HELD" : p6.some((s) => s === "MISSED") ? "MISSED" : NR) : NR, p6.map((s, i) => `launch ${i + 1}: P6 ${s}`).join("; "));
+    return rows;
+}
+
+/** The registered words of 4.5, from the rows and the numbers (capitals). */
+export function gapWords(recs, rows) {
+    const by = Object.fromEntries(rows.map((r) => [r.id, r])), D = (recs || []).map((r) => pauseReading(r));
+    const secs = D.map((d) => (d.firstPause && !d.firstPause.open ? (d.firstPause.lengthMs / 1000).toFixed(1) : "N/A"));
+    const anyGap = D.some((d) => d.gaps.length);
+    const out = [];
+    if (by.NB2 && by.NB2.state === "HELD" && by.NB4 && by.NB4.state === "HELD") out.push(`THE UNREAD STRETCH IS A PAUSE THE GAME LOGS ITSELF: ${secs[0]} S AND ${secs[1]} S IN THE TWO LAUNCHES`);
+    else if (anyGap) out.push("A GAP IN THE BALL RECORDS THAT THE LOG'S OWN PAUSE LINES DO NOT EXPLAIN");
+    else out.push("NO UNREAD STRETCH IN EITHER LAUNCH (THE 26 S DID NOT REPEAT)");
+    const unp = D.filter((d) => d.firstUnpauseMs !== null);
+    if (unp.length) out.push(unp.every((d) => d.firstActionMs === null || d.firstUnpauseMs < d.firstActionMs) ? "THE FIRST ACTION DATAGRAM CAME AFTER THE UNPAUSE (THE PRESSES DID NOT UNPAUSE IT)" : "THE FIRST ACTION DATAGRAM CAME BEFORE THE UNPAUSE");
+    const steps = D.flatMap((d) => d.nudges);
+    if (steps.length) { const ended = steps.filter((n) => n.followedBy); out.push(`STALL ENDED BY: ${ended.length ? (ended[0].kind === "window" ? "THE WINDOW TO THE FRONT" : "THE PAUSE ACTION") : "NEITHER"}`); }
+    return out.join(". ");
+}
+
+/** The report lines of one launch: the pause intervals, the gaps and tail, the oddities, the registered press times, the conditional steps, and the log's size. */
+export function formatGapReport(rec) {
+    const d = pauseReading(rec), s1 = (ms) => (finite(ms) ? (ms / 1000).toFixed(2) + " s" : "n/a"), out = [];
+    out.push(`  GAP READING: ${d.pausingLines} \`Pausing Game\`, ${d.unpausingLines} \`Unpausing Game\`, ${d.startupLines} \`Startup done\` line(s); oddities ${JSON.stringify(d.oddities)}; kept ${d.logKept} other line(s), dropped ${d.logDropped}`);
+    out.push(`  PAUSES (probe clock, from the line read to the line read): ${d.pauses.length ? d.pauses.map((p) => (p.open ? `${s1(p.startMs)} to never (open while watched)` : `${s1(p.startMs)} to ${s1(p.endMs)} = ${s1(p.lengthMs)}${p.stampLengthMs !== null ? ` (the log's own stamps: ${s1(p.stampLengthMs)})` : ""}`)).join("; ") : "none"}`);
+    out.push(`  BALL-RECORD GAPS of ${GAP_MIN_MS / 1000} s or more: ${d.explained.length ? d.explained.map((g) => `${s1(g.fromMs)} to ${s1(g.toMs)} = ${s1(g.gapMs)}, pausing line ${g.startDelta === null ? "none" : g.startDelta.toFixed(0) + " ms"}, unpausing line ${g.endDelta === null ? "none" : g.endDelta.toFixed(0) + " ms"}, ${g.explained ? "within 2 s of both" : "NOT within 2 s of both"}`).join("; ") : "none"}${d.tail ? `; TAIL ${s1(d.tail.gapMs)} from ${s1(d.tail.fromMs)} to the end of the watch at ${s1(d.tail.observedMs)}` : ""}`);
+    out.push(`  ACTION DATAGRAMS (${d.actionTimes.length}): ${d.actionTimes.slice(0, 12).map((a) => `${a.action}${a.down ? "v" : "^"} ${s1(a.tMs)}`).join(", ")}${d.actionTimes.length > 12 ? ", ..." : ""}; first registered press ${s1(d.firstActionMs)}; first unpause ${s1(d.firstUnpauseMs)}`);
+    if (d.nudges.length) out.push(`  CONDITIONAL STEPS: ${d.nudges.map((n) => `${n.kind} at ${s1(n.atMs)}${n.ok === false ? " (could not be done: " + (n.note || "") + ")" : ""} -> ${n.followedBy ? `followed by ${n.followedBy} after ${finite(n.afterMs) ? n.afterMs.toFixed(0) : "?"} ms` : "nothing followed"}`).join("; ")}`);
+    else out.push("  CONDITIONAL STEPS: none (the launch was not stalled by the rule)");
+    return out;
+}
+
+/** The lines of the log around the first pause: from 2 s before its first line to 5 s after the first ball record that follows the first gap (or after the pause's end, or its start when open), at most max. */
+export function aroundPause(rec, { beforeMs = 2000, afterMs = 5000, max = 80 } = {}) {
+    const d = pauseReading(rec), all = [...(rec.gameLines || []), ...(rec.log || [])].sort((a, b) => a.tMs - b.tMs);
+    if (!d.firstPause) return { note: "no `Pausing Game` line: the first lines kept instead", lines: all.slice(0, 40).map((l) => `${(l.tMs / 1000).toFixed(3)} s  ${l.text}`) };
+    const from = d.firstPause.startMs - beforeMs, end = d.gaps.length ? d.gaps[0].toMs : !d.firstPause.open ? d.firstPause.endMs : d.firstPause.startMs, to = end + afterMs;
+    const sel = all.filter((l) => l.tMs >= from && l.tMs <= to), cut = sel.length > max;
+    return { note: `${sel.length} line(s) from ${(from / 1000).toFixed(2)} s to ${(to / 1000).toFixed(2)} s${cut ? `; the first ${max} printed` : ""}`, lines: sel.slice(0, max).map((l) => `${(l.tMs / 1000).toFixed(3)} s  ${l.text}`) };
+}

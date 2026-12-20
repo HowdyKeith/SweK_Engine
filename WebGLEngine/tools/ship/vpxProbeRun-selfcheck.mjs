@@ -32,6 +32,25 @@
 //   what differed in the file is not known (the record held the path, not the text). The row now reads the file by its KEYS (`iniHolds`: Enable 1, RunMode 2, Port the registered one, in the Remote Control section, other sections
 //   and keys allowed), also requires VPX's log to say it loaded probe.ini, and prints the file when it is not byte-identical. A pure row in section A2 checks seven cases of `iniHolds`. TWO SABOTAGES of it, each 1 red BY NAME and
 //   restored md5-identical: R30 the port is not compared, R31 Enable is not compared. **The repaired section-B row has NOT been run against the real VPX** (B is not run in the sandbox); only `iniHolds` is covered here.
+// ROUND N (brain/VPX_PROBE_WIP.md section 4, registered at 0d993ee06 before any of its code): section A3 runs the probe against the stand-in's NEW pause modes (the lines `Pausing Game`, `Unpausing Game` and `Startup done`, written by my
+// reading of VPX's source and NOT seen from VPX's own log in this box) and asserts NA1 (every line of the log is in the record with the time it was read at, the cap of 400 and the dropped count, the pause lines within 150 ms of the
+// stand-in's own clock), NA2 (the derived readings per mode: no pause, a short pause, a gap of 3.4 s, two pauses, a pause that never ends, a first datagram that unpauses, and the NB rows over pairs of stand-in launches) and NA3 (the
+// conditional step: only in a stalled launch, the window first, the Pause action second and only if the log still says paused, once, named by what ended the stall). The stall rule, the gap between the steps and the read are
+// SHORTENED for these runs (2.5 s, 1.5 s, 0.8 s; every record says shortened: true); the registered 45 s, 10 s and 5 s are asserted by the pure gate, and three runs use the registered 45 s so a pause of seconds is not a stall.
+// Section B now runs the real VPX TWICE, each in a fresh work folder, prints each launch's rows P1 to P8 (readings, not scored again), its gap reading and the lines around its first pause (at most 80), and then reads NB1 to NB7 over the
+// pair, once. ROUND N SABOTAGES (27, each run against this gate, each restored md5-identical after it; logged here AFTER they were run; K is tools/ship/vpxProbe.mjs, S is tools/ship/vpxStandin.mjs; red counts in brackets):
+//   K: RN01 the game's lines not kept (10), RN02 a line's own time of day not kept (3), RN03 a line's read time zero (11), RN04 399 other lines kept (1), RN05 dropped lines not counted (2), RN06 the other lines never kept (12), RN07 the
+//   watch's length not recorded (2), RN08 the spawn's epoch not recorded (1), RN09 the stall rule never fires (8), RN10 the second step runs though the first ended the stall (1), RN11 the Pause action sent to a game the log no longer says
+//   is paused (1), RN12 the second step timed from the end of the first read (1), RN13 the Pause action never released (2), RN14 the step may run again (2), RN15 the window call given no process id (1), RN16 the first step read for 1 ms
+//   (1), RN17 no derived reading (3).  S: SN01 the 3.4 s pause is 2.0 s (2), SN02 the Pause action toggles on its release too (1), SN03 the window never ends the stall (3), SN04 the stand-in's clock 500 ms ahead (1), SN05 a keep-alive
+//   unpauses too (3), SN06 300 noise lines (1), SN07 the ball moves and prints while paused (13), SN08 no startup line (2), SN09 the game's lines carry no time of day (2), SN10 the second pause back at 3.0 s (2).
+//   NONE WENT 0 RED. THINGS FOUND WHILE BUILDING, said plainly: (1) the first plan of the `pausetwice` mode (a second pause at 3.0 s) made the probe's own P6 MISS, and the cause is a property of the PROBE, not of the stand-in: the settle
+//   wait counts a ball as quiet from the records it HAS, so records from before a pause that were slow are enough, and the registered presses went out into the paused game (a log-visible pause does not hold the settle). That is
+//   Round I's rule, not changed (the register does not move it) and not a defect in what Round N asks; it is said here because it bears on how NB3 is read (a press sent into a game that is paused for another reason). SN10 puts the old
+//   plan back and goes red by name; the plan is now 1.0 s to 1.9 s and 2.0 s to 5.3 s, where the ball is still above 1 when the second pause starts. (2) My first run of A3 had two reds: one expectation of mine (P6 holds in EVERY run: it
+//   does not in a game that never unpauses or is unpaused only by the first press, because there is no slow ball before the press) and the plan above. Two fixture slips on the way: a const `presses` already existed in the section, and
+//   `dgram` is the module imported above. Section B's two-launch code was run in a SCRATCH COPY against the stand-in (deleted; 67 checks, the two reds were the rows that say a run is not shortened and is the rig's) and printed its rows,
+//   gap readings, lines around the pause, the NB rows and the words; B itself is NOT swept (no VPX here) and was NEVER RUN against the real VPX in this sandbox.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -77,7 +96,9 @@ fs.writeFileSync(path.join(pack, "script.vbs"), ["Option Explicit", "Dim GateCou
 // registered bounds, shortened (every record of such a run says shortened: true); the settle and observe limits are mine and shortened with them
 const SHORT_BOUNDS = { aliveMs: 2500, scriptMs: 4000, ballMs: 6000, ackMs: 700, settleBeforeMs: 600, afterLaunchMs: 1500 };
 const SHORT_LIMITS = { settleCapMs: 6000, extraSettleCapMs: 4000, extraSettleMs: 500, extraObserveMs: 800, versionTimeoutMs: 1500 };
-const code = (rec) => rec.rows.map((r) => r.state[0]).join("");   // H held, M missed, N not read; eight letters P1..P8
+const code = (rec) => rec.rows.map((r) => r.state[0]).join("");
+// the forecasts of the Round N rows NB1 to NB7, read from the register's own table (section 4 of brain/VPX_PROBE_WIP.md), for the report only
+const REG_NB = (() => { try { const t = fs.readFileSync(path.join(HERE, "..", "..", "brain", "VPX_PROBE_WIP.md"), "utf8"); return Object.fromEntries([...t.matchAll(/^\| (NB\d) \| .* \| (\d+) \|$/gm)].map((m) => [m[1], +m[2]])); } catch (e) { return {}; } })();   // H held, M missed, N not read; eight letters P1..P8
 // FOUR AT A TIME (2026-12-20, after the first rig read): the seventeen runs used to start all at once, and on the rig (Windows, 12 cores) eight rows of this section went red, every one a TIMING row under the shortened bounds
 // (our first line within 4 s, alive at 2.5 s, no silence over 1 s) -- a burst of seventeen process starts is slow on Windows, and the shortened bounds are meant for a run that has the box to itself. Starting them in batches changes no
 // bound and no assertion; it is a guess at the cause, not a finding, and the rig is the only box that can say whether it was the cause.
@@ -194,6 +215,88 @@ try {
             "7 cases");
     }
 
+    // ---- A3. ROUND N: the log read with its times, the pauses and gaps derived, and the conditional step ----
+    sec("A3. ROUND N (brain/VPX_PROBE_WIP.md section 4): THE LOG READ WITH ITS TIMES, THE PAUSES AND GAPS DERIVED, AND THE CONDITIONAL STEP -- against the stand-in's new modes (NA1, NA2, NA3)");
+    console.log("  ----  *** THE STAND-IN IS NOT VPX. Its pause lines are my reading of VPX's source; these rows say the probe reads them, derives from them and acts on them as DESIGNED. They say nothing about what VPX writes. ***");
+    // the registered stall rule (45 s), the steps 10 s apart and the read of 5 s, SHORTENED for a run that takes seconds (every record of such a run says shortened: true)
+    const PL = { ...SHORT_LIMITS, settleCapMs: 9000, stallMs: 2500, nudgeGapMs: 1500, nudgeReadMs: 800, extraSettleCapMs: 1500 };
+    const REAL_STALL = { ...PL, stallMs: X.LIMITS.stallMs };   // the registered 45 s: a pause that ends in seconds is not a stall
+    const NRUNS = [
+        { id: "plain", mode: "", lim: PL }, { id: "pauseshort", mode: "pauseshort", lim: PL }, { id: "pausegap", mode: "pausegap", lim: REAL_STALL }, { id: "pausetwice", mode: "pausetwice", lim: REAL_STALL },
+        { id: "pausestall", mode: "pausestall", lim: PL }, { id: "pausetoggle", mode: "pausetoggle", lim: PL }, { id: "windowends", mode: "windowends", lim: PL }, { id: "datagramunpauses", mode: "datagramunpauses", lim: REAL_STALL },
+        { id: "pauselate", mode: "pauselate", lim: { ...PL, nudgeReadMs: 600, nudgeGapMs: 2400 } }, { id: "noisy", mode: "noisy,pauseshort", lim: PL },
+    ];
+    const acts = {};
+    const driveN = (r, i) => {
+        const work = path.join(tmp, `workN-${i}`); acts[r.id] = [];
+        return X.runProbe({ vpxDir: tmp, port: 49000 + i, work, kit: { exe: process.execPath, exePrefix: [STANDIN], tableSrc: pack, env: { SWEK_STANDIN_MODE: r.mode }, bounds: SHORT_BOUNDS, limits: r.lim,
+            activate: async (pid) => { acts[r.id].push(pid); fs.writeFileSync(path.join(work, "activate.flag"), "x"); return { ok: true, note: "the gate's stand-in for bringing the window forward" }; } } });
+    };
+    const tN = performance.now();
+    const doneN = await pool(NRUNS.map((r, i) => () => driveN(r, i)), CONCURRENT);
+    const N = Object.fromEntries(NRUNS.map((r, i) => [r.id, doneN[i]]));
+    console.log(`  ----  ${NRUNS.length} Round N runs in ${((performance.now() - tN) / 1000).toFixed(1)} s`);
+    const clockOf = (rec) => { try { return fs.readFileSync(path.join(rec.work, "pref", "standin-clock.txt"), "utf8").split("\n").filter(Boolean).map((l) => { const m = /^(\d+) (.*)$/.exec(l); return { atMs: Number(m[1]) - rec.spawnEpochMs, text: m[2] }; }); } catch (e) { return []; } };
+    const fileLines = (rec) => { try { return fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8").split(/\r?\n/).filter(Boolean); } catch (e) { return []; } };
+    const others = (rec) => fileLines(rec).filter((l) => !l.includes(P.MARKER));
+    const actOf = (rec, a) => rec.sent.filter((s) => s.kind === "press" && s.action === a);
+    for (const r of NRUNS) { const d = N[r.id].derived || {}; console.log(`  ----  ${r.id.padEnd(17)} ${code(N[r.id])}  pauses ${JSON.stringify((d.pauses || []).map((p) => (p.open ? "open" : Math.round(p.lengthMs))))}  gaps ${JSON.stringify((d.gaps || []).map((g) => Math.round(g.gapMs)))}  steps ${JSON.stringify((N[r.id].nudges || []).map((x) => x.kind + ":" + (x.followedBy || "-")))}  kept ${N[r.id].log.length}+${N[r.id].gameLines.length} dropped ${N[r.id].logDropped}`); }
+    REPORT.table("A3 (Round N): the probe against the stand-in's pause modes (readings of the stand-in's lines; NOT VPX)", ["stand-in mode", "pauses (ms)", "gaps of 3 s or more (ms)", "conditional steps", "kept lines", "dropped"],
+        NRUNS.map((r) => { const d = N[r.id].derived || {}; return [r.mode || "(none)", JSON.stringify((d.pauses || []).map((p) => (p.open ? "open" : Math.round(p.lengthMs)))), JSON.stringify((d.gaps || []).map((g) => Math.round(g.gapMs))), (N[r.id].nudges || []).map((x) => x.kind + ":" + (x.followedBy || "-")).join(" ") || "none", `${N[r.id].log.length}+${N[r.id].gameLines.length}`, N[r.id].logDropped]; }), "the lines are the stand-in's, and its pauses are timed by its own clock; times are the probe's clock, shortened limits");
+    ok("!! A3: every Round N run is a SHORTENED try-out (shortened: true, rig: false) and kept its record whole -- the eight registered rows, the new fields, the derived reading", NRUNS.every((r) => { const x = N[r.id]; return x.shortened === true && x.rig === false && x.rows.length === 8 && Array.isArray(x.log) && Array.isArray(x.gameLines) && typeof x.logDropped === "number" && Array.isArray(x.nudges) && Number.isFinite(x.observedMs) && x.observedMs > 0 && Number.isFinite(x.spawnEpochMs) && x.derived && eq(JSON.parse(JSON.stringify(x.derived)), JSON.parse(JSON.stringify(P.pauseReading(x)))); }), NRUNS.map((r) => code(N[r.id])).join(" "));
+
+    // NA1
+    ok("!! NA1: EVERY line of the log that is not ours is in the record -- kept (other lines, up to 400), kept as a game line (the three phrases, always) or counted as dropped -- in every run, so nothing the log said is lost without being counted", NRUNS.every((r) => N[r.id].log.length + N[r.id].gameLines.length + N[r.id].logDropped === others(N[r.id]).length && others(N[r.id]).length >= 1), NRUNS.map((r) => `${r.id} ${N[r.id].log.length}+${N[r.id].gameLines.length}+${N[r.id].logDropped}=${others(N[r.id]).length}`).join("; "));
+    ok("!! NA1: each kept line has the probe-clock time it was READ at (finite, in the order read), the file it came from, its text (not ours: no marker), and its own time of day when it begins with one (the same number the module's reader gives)", NRUNS.every((r) => [...N[r.id].gameLines, ...N[r.id].log].every((l) => Number.isFinite(l.tMs) && l.from === "vpx" && typeof l.text === "string" && !l.text.includes(P.MARKER) && l.text.length <= 300 && l.stamp === P.stampOf(l.text) && (/^\d{4}-/.test(l.text) ? l.stamp !== null : true))
+        && N[r.id].log.every((l, i, a) => i === 0 || a[i - 1].tMs <= l.tMs) && N[r.id].gameLines.every((l, i, a) => i === 0 || a[i - 1].tMs <= l.tMs)));
+    const pairsOf = (rec, kind, text) => { const lines = rec.gameLines.filter((l) => l.kind === kind), clock = clockOf(rec).filter((c) => c.text === text); return { lines, clock }; };
+    const within = (rec, ms) => ["pausing", "unpausing"].every((k) => { const { lines, clock } = pairsOf(rec, k, k === "pausing" ? "Pausing Game" : "Unpausing Game"); return lines.length === clock.length && lines.length >= 1 && lines.every((l, i) => Math.abs(l.tMs - clock[i].atMs) <= ms); });
+    const offs = (rec) => ["pausing", "unpausing"].flatMap((k) => { const { lines, clock } = pairsOf(rec, k, k === "pausing" ? "Pausing Game" : "Unpausing Game"); return lines.map((l, i) => (clock[i] ? Math.round(l.tMs - clock[i].atMs) : "?")); });
+    ok("!! NA1: the `Pausing Game` and `Unpausing Game` lines' times are within 150 ms of the stand-in's own clock (it writes the epoch beside every such line; the probe's spawn epoch is in the record), in every run that has them", ["pauseshort", "pausegap", "pausetwice", "pausetoggle", "windowends", "datagramunpauses", "pauselate", "noisy"].every((id) => within(N[id], 150)) && within(N.pausestall, 150) === false && pairsOf(N.pausestall, "pausing", "Pausing Game").lines.length === 1 && Math.abs(pairsOf(N.pausestall, "pausing", "Pausing Game").lines[0].tMs - pairsOf(N.pausestall, "pausing", "Pausing Game").clock[0].atMs) <= 150,
+        `offsets in ms (probe minus stand-in) per run: ${["pauseshort", "pausegap", "pausetwice", "pausetoggle", "windowends", "datagramunpauses", "pauselate", "noisy"].map((id) => id + " " + JSON.stringify(offs(N[id]))).join("; ")}`);
+    ok("!! NA1: the log's own times of day agree with the stand-in's clock: the length of a pause by the two stamps is within 150 ms of its length by the epoch clock", ["pausegap", "pausetwice", "pauselate"].every((id) => { const c = clockOf(N[id]); const p = N[id].derived.pauses; return p.length >= 1 && p.every((q, i) => { const a = c.filter((x) => x.text === "Pausing Game")[i], b = c.filter((x) => x.text === "Unpausing Game")[i]; return a && b && q.stampLengthMs !== null && Math.abs(q.stampLengthMs - (b.atMs - a.atMs)) <= 150; }); }));
+    const nz = N.noisy, nzAll = others(nz);
+    ok("!! NA1: the cap: 450 lines that are not ours are 400 kept (the first 400, in order) and the rest COUNTED, and the pause, unpause and startup lines are kept whole beside them, whatever the cap", nzAll.length >= 454 && nz.log.length === 400 && nz.logDropped === nzAll.length - 400 - nz.gameLines.length && nz.logDropped >= 50 && /stand-in started/.test(nz.log[0].text) && /noise line 398/.test(nz.log[399].text) && eq(nz.gameLines.map((l) => l.kind), ["pausing", "startup", "unpausing"]) && N.pausegap.logDropped === 0 && N.pausegap.log.length === 1, `kept ${nz.log.length}, game ${nz.gameLines.length}, dropped ${nz.logDropped}, in the file ${nzAll.length}`);
+    ok("NA1: a game with no pause writes none of the lines: the default run's record has no game line, and its only other line is the stand-in's own first line", N.plain.gameLines.length === 0 && N.plain.log.length === 1 && /stand-in started/.test(N.plain.log[0].text) && N.plain.logDropped === 0 && eq(N.plain.derived.pauses, []) && N.plain.derived.pausingLines === 0);
+
+    // NA2
+    const near = (v, w, tol) => Number.isFinite(v) && Math.abs(v - w) <= tol;
+    const D = (id) => N[id].derived;
+    ok("!! NA2 no pause: no pause line, no pause, no gap, no tail, no step (a stand-in that does not pause is read as one that does not)", ["plain"].every((id) => D(id).pauses.length === 0 && D(id).gaps.length === 0 && D(id).tail === null && D(id).nudges.length === 0 && D(id).firstUnpauseMs === null && D(id).firstActionMs === N[id].presses.firstMs && N[id].presses.firstMs > 0));
+    ok("!! NA2 a short pause (1.0 s to 2.2 s): one pause that ended, 1.2 s long by the probe's clock and by the log's stamps, and NO gap (1.2 s is under 3 s) and no step", D("pauseshort").pauses.length === 1 && D("pauseshort").pauses[0].open === false && near(D("pauseshort").pauses[0].lengthMs, 1200, 250) && near(D("pauseshort").pauses[0].stampLengthMs, 1200, 150) && D("pauseshort").gaps.length === 0 && D("pauseshort").nudges.length === 0, JSON.stringify(D("pauseshort").pauses[0]));
+    ok("!! NA2 a pause of 3.4 s (1.0 s to 4.4 s): one pause of 3.4 s and ONE gap of about the same length that starts within 150 ms of the pausing line and ends within 150 ms of the unpausing line, explained, and the game's startup line between", D("pausegap").pauses.length === 1 && near(D("pausegap").pauses[0].lengthMs, 3400, 250) && D("pausegap").gaps.length === 1 && near(D("pausegap").gaps[0].gapMs, 3400, 300) && D("pausegap").explained[0].explained === true && Math.abs(D("pausegap").explained[0].startDelta) <= 150 && Math.abs(D("pausegap").explained[0].endDelta) <= 150 && D("pausegap").startupLines === 1 && D("pausegap").nudges.length === 0, JSON.stringify(D("pausegap").explained[0]));
+    ok("!! NA2 a second pause (0.9 s, then 3.3 s): two pauses, in order, and ONE gap (only the second is 3 s or more), explained", D("pausetwice").pauses.length === 2 && near(D("pausetwice").pauses[0].lengthMs, 900, 250) && near(D("pausetwice").pauses[1].lengthMs, 3300, 250) && D("pausetwice").pauses[0].startMs < D("pausetwice").pauses[1].startMs && D("pausetwice").gaps.length === 1 && near(D("pausetwice").gaps[0].gapMs, 3300, 300) && D("pausetwice").explained[0].explained === true && D("pausetwice").pausingLines === 2 && D("pausetwice").unpausingLines === 2, JSON.stringify(D("pausetwice").pauses.map((p) => Math.round(p.lengthMs))));
+    ok("!! NA2 a pause that never ends: the pause is OPEN (no end, no length), there is no `Unpausing Game`, NO gap between records (nothing follows) but a TAIL of 3 s or more from the pause to the end of the watch, and no ball record after the pause line", D("pausestall").pauses.length === 1 && D("pausestall").pauses[0].open === true && D("pausestall").unpausingLines === 0 && D("pausestall").firstUnpauseMs === null && D("pausestall").gaps.length === 0 && D("pausestall").tail !== null && D("pausestall").tail.gapMs >= 3000 && N.pausestall.balls.filter((b) => b.tMs > D("pausestall").pauses[0].startMs + 100).length === 0, JSON.stringify(D("pausestall").tail));
+    const dgr = N.datagramunpauses, dgD = D("datagramunpauses");
+    ok("!! NA2 a first datagram that unpauses: the unpause is read AFTER the first registered action datagram and within 150 ms of it, the pause is as long as the wait for it, and the gap is explained (H4's picture: what the rows NB3 would call MISSED)", dgD.firstUnpauseMs >= dgD.firstActionMs && dgD.firstUnpauseMs - dgD.firstActionMs <= 150 && dgD.firstActionMs === dgr.presses.firstMs && near(dgD.pauses[0].lengthMs, dgD.firstActionMs - 1000, 300) && dgD.explained.length === 1 && dgD.explained[0].explained === true && dgD.nudges.length === 0, `first press ${Math.round(dgD.firstActionMs)} ms, first unpause ${Math.round(dgD.firstUnpauseMs)} ms`);
+    ok("NA2 a 4.0 s pause that ends between the step's first read and its second step: the pause and its gap read as 4.0 s and the gap is explained", near(D("pauselate").pauses[0].lengthMs, 4000, 300) && D("pauselate").gaps.length === 1 && D("pauselate").explained[0].explained === true);
+    const aT = (rec) => rec.derived.actionTimes;
+    ok("NA2 every action datagram is listed with its time: the presses, in the order sent, with the registered first one the AddCredit press, and a keep-alive is not an action", NRUNS.every((r) => { const t = aT(N[r.id]); return t.length === N[r.id].sent.filter((s) => s.kind === "press").length && t.length >= 6 && t.every((x, i) => i === 0 || t[i - 1].tMs <= x.tMs) && N[r.id].rows && t[0].action === (actOf(N[r.id], "Pause").length ? "Pause" : "AddCredit"); }));
+    const mk2 = (a, b) => P.gapRows([N[a], N[b]]);
+    const st2 = (rows) => rows.map((r) => r.state[0]).join("");
+    const rA = mk2("pausegap", "pausetwice"), rB = mk2("datagramunpauses", "pausegap"), rC = mk2("pausestall", "pausegap");
+    ok("!! NA2 the NB rows over two stand-in launches come out as the stand-in was set to make them: a pair of logged pauses that explain their gaps holds NB1 to NB4, NB6 and NB7 and MISSES NB5 (3.4 s and 0.9 s differ by more than half); a first datagram that unpauses MISSES NB3; a pause that never ends reads NB5 and NB6 NOT READ", st2(rA) === "HHHHMHH" && st2(rB)[2] === "M" && st2(rB)[0] === "H" && st2(rB)[3] === "H" && st2(rC)[0] === "H" && st2(rC)[1] === "H" && st2(rC)[4] === "N" && st2(rC)[5] === "N", `${st2(rA)} ${st2(rB)} ${st2(rC)}`);
+    ok("!! NA2 the words over two stand-in launches: the pause is named with both lengths, the action datagram came after the unpause for one pair and BEFORE it for the other, and a stall that ended by the pause action and one that nothing ended say so", /^THE UNREAD STRETCH IS A PAUSE THE GAME LOGS ITSELF: 3\.\d S AND 0\.\d S IN THE TWO LAUNCHES\. THE FIRST ACTION DATAGRAM CAME AFTER THE UNPAUSE \(THE PRESSES DID NOT UNPAUSE IT\)$/.test(P.gapWords([N.pausegap, N.pausetwice], rA)) && / THE FIRST ACTION DATAGRAM CAME BEFORE THE UNPAUSE$/.test(P.gapWords([N.datagramunpauses, N.pausegap], rB))
+        && / STALL ENDED BY: THE PAUSE ACTION$/.test(P.gapWords([N.pausetoggle, N.pausegap], mk2("pausetoggle", "pausegap"))) && / STALL ENDED BY: NEITHER$/.test(P.gapWords([N.pausestall, N.pausegap], rC)), P.gapWords([N.pausegap, N.pausetwice], rA));
+
+    // NA3
+    const N3 = (id) => N[id].nudges;
+    const lastBeforePause = (rec) => Math.max(...rec.balls.filter((b) => b.tMs < 1900).map((b) => b.tMs));
+    ok("!! NA3 the step runs ONLY in a launch the log says is stalled: not in a launch with no pause, a short pause, a pause that ends at 3.4 s or 3.3 s or at the first datagram under the REGISTERED 45 s rule, nor in the pause that ended before the stall rule (2.5 s here) could fire -- and no `Pause` datagram and no window call was made in any of them", ["plain", "pauseshort", "pausegap", "pausetwice", "datagramunpauses", "noisy"].every((id) => N3(id).length === 0 && actOf(N[id], "Pause").length === 0 && acts[id].length === 0), ["plain", "pauseshort", "pausegap", "pausetwice", "datagramunpauses", "noisy"].map((id) => `${id} ${N3(id).length} step(s)`).join(", "));
+    const n = N3("pausestall"), pa = actOf(N.pausestall, "Pause");
+    ok("!! NA3 a stall that nothing ends: the window FIRST (the call was made once, with a process id) and then, 1.5 s after the first began (the shortened 10 s), the `Pause` action pressed and released like a registered press; each read for the shortened 5 s; NEITHER followed; the first step began 2.5 s (the shortened 45 s) after the last ball record before the pause",
+        n.length === 2 && n[0].kind === "window" && n[1].kind === "pauseAction" && n[0].ok === true && n[1].ok === true && n[1].sent === true && n[0].followedBy === null && n[1].followedBy === null && acts.pausestall.length === 1 && Number.isInteger(acts.pausestall[0]) && acts.pausestall[0] > 0
+        && n[1].atMs - n[0].atMs >= 1500 && n[1].atMs - n[0].atMs <= 2000 && n[0].atMs >= lastBeforePause(N.pausestall) + 2500 && n[0].atMs <= lastBeforePause(N.pausestall) + 2900
+        && pa.length === 2 && pa[0].down === true && pa[1].down === false && Math.abs(pa[0].tMs - n[1].atMs) <= 60 && Math.abs((pa[1].tMs - pa[0].tMs) - P.PRESS_PLAN.holdMs) <= 60, `window at ${n[0] ? Math.round(n[0].atMs) : "?"} ms, pause action at ${n[1] ? Math.round(n[1].atMs) : "?"} ms, last ball before the pause ${Math.round(lastBeforePause(N.pausestall))} ms`);
+    const nt = N3("pausetoggle"), pt = actOf(N.pausetoggle, "Pause");
+    ok("!! NA3 a stall the `Pause` action ends (the stand-in toggles on it, as the key P does): the window was tried first and nothing followed, the Pause action was followed by an `Unpausing Game` within the read, and the record NAMES it", nt.length === 2 && nt[0].kind === "window" && nt[0].followedBy === null && nt[1].kind === "pauseAction" && nt[1].followedBy !== null && nt[1].afterMs !== null && nt[1].afterMs <= 800 && pt.length === 2 && N.pausetoggle.derived.firstUnpauseMs - nt[1].atMs >= 0 && N.pausetoggle.derived.firstUnpauseMs - nt[1].atMs <= 150, JSON.stringify(nt.map((x) => [x.kind, x.followedBy, x.afterMs === null ? null : Math.round(x.afterMs)])));
+    const nw = N3("windowends");
+    ok("!! NA3 a stall the window ends (the stand-in unpauses when the gate's stand-in for the window writes a file): the window was the only step, it was followed by the unpause within the read, and the `Pause` action was NEVER sent (it is a toggle: it would pause the game it just woke)", nw.length === 1 && nw[0].kind === "window" && nw[0].followedBy !== null && nw[0].afterMs <= 800 && actOf(N.windowends, "Pause").length === 0 && acts.windowends.length === 1 && N.windowends.derived.firstUnpauseMs - nw[0].atMs >= 0 && N.windowends.derived.firstUnpauseMs - nw[0].atMs <= 150, JSON.stringify(nw.map((x) => [x.kind, x.followedBy, Math.round(x.afterMs)])));
+    const nl = N3("pauselate");
+    ok("!! NA3 a pause that ends AFTER the first step's read and BEFORE the second step: the log no longer says paused when the second step is due, so the `Pause` action is NOT sent (a toggle sent to a running game would pause it), and the record says why", nl.length === 2 && nl[0].kind === "window" && nl[0].followedBy === null && nl[1].kind === "pauseAction" && nl[1].sent === false && nl[1].ok === false && /NOT sent/.test(nl[1].note) && actOf(N.pauselate, "Pause").length === 0 && N.pauselate.derived.pauses[0].open === false, JSON.stringify(nl.map((x) => [x.kind, x.sent, x.note.slice(0, 60)])));
+    ok("NA3 the step is ONCE per launch and the words name what ended the stall: at most two records of steps in any run, and the words end `STALL ENDED BY: ...` exactly in the runs that had steps", NRUNS.every((r) => N3(r.id).length <= 2) && ["pausestall", "pausetoggle", "windowends", "pauselate"].every((id) => /STALL ENDED BY: /.test(P.gapWords([N[id], N[id]], P.gapRows([N[id], N[id]])))) && !/STALL ENDED BY/.test(P.gapWords([N.pausegap, N.pausegap], P.gapRows([N.pausegap, N.pausegap]))));
+    ok("the unregistered rows of a Round N run are still scored by Round I's own code: the registered presses were sent after the settle (the first AddCredit is after the stall's steps), and the ball rows hold in the runs where the game ended its pause", NRUNS.every((r) => N[r.id].presses.firstMs > (N3(r.id).length ? N3(r.id)[N3(r.id).length - 1].atMs : 0)) && ["plain", "pauseshort", "pausegap", "pausetwice", "pausetoggle", "windowends"].every((id) => code(N[id]) === "HHHHHHHN"), NRUNS.map((r) => code(N[r.id])).join(" "));
+
     // ---- B. the real VPX ----
     sec("B. THE PROBE AGAINST THE REAL VPX (only if a VPinballX program is under ~/.swek/vpx)");
     const vdir = X.defaultVpxDir(), found = X.findVpx(vdir);
@@ -203,37 +306,55 @@ try {
         REPORT.skip("B: the registered rows P1 to P8 against the real VPX", "no VPinballX program under ~/.swek/vpx on this box, so they were NOT READ here; nothing in this report says anything about VPX");
     } else {
         console.log(`  ----  VPX found: ${scrub(found.rel)} under ${scrub(vdir)}. The registered run, unshortened. A VPX window may open on this machine for up to a few minutes; the probe sends UDP datagrams, not keystrokes, so typing elsewhere is not read by it.`);
-        const rec = await X.runProbe({ vpxDir: vdir, port: P.DEFAULT_PORT, work: null, kit: {} });
-        const gateSeconds = (performance.now() - T_START) / 1000;
-        const rowsAtGate = P.scoreRows({ ...rec, seconds: gateSeconds }, P.BOUNDS);
-        const reading = { ...rec, rows: rowsAtGate, words: P.words(rowsAtGate, rec), seconds: gateSeconds };
-        console.log("  ----  THE REGISTERED ROWS, READ ONCE ON THIS RUN (READINGS, NOT ASSERTIONS: a MISSED row is a finding, not a red gate; P8 is the gate's own clock)");
-        for (const l of P.formatReport(reading, rowsAtGate)) console.log(scrub(l));
-        REPORT.table("B: the registered rows P1..P8, READ ONCE on this run against the real VPX (readings, not assertions; P8 is this gate's own clock)", ["row", "forecast %", "state", "detail"], rowsAtGate.map((r) => [r.id, r.forecast, r.state, scrub(r.detail)]), `words: ${scrub(reading.words)}`);
-        for (const nt of rec.notes) console.log(scrub(`  ----  NOTE: ${nt}`));
-        console.log(scrub(`  ----  version: ${JSON.stringify(rec.version)}`));
-        console.log(scrub(`  ----  script: ${JSON.stringify(rec.hook)}; attempts ${JSON.stringify(rec.attempts)}`));
-        console.log(scrub(`  ----  datagrams: ${rec.sent.slice(0, 40).map((s) => `#${s.sequence} ${s.kind}${s.action ? ":" + s.action + (s.down ? "v" : "^") : ""} t=${Math.round(s.tMs)} ack=${s.ackMs === null ? "-" : s.ackMs.toFixed(0)}`).join("; ")}${rec.sent.length > 40 ? ` ... (${rec.sent.length} in all)` : ""}`));
-        console.log(scrub(`  ----  lines of ours (first 12 of ${rec.ours.length}): ${rec.ours.slice(0, 12).map((l) => `[${Math.round(l.tMs)} ${l.from}] ${l.text}`).join(" | ")}`));
-        const bs = rec.balls; const ball = (b) => `[${Math.round(b.tMs)}] x=${b.x} y=${b.y} vx=${b.vx} vy=${b.vy}`;
-        console.log(scrub(`  ----  ball records: ${bs.length}; first 6: ${bs.slice(0, 6).map(ball).join(" ")}; last 6: ${bs.slice(-6).map(ball).join(" ")}; highest speed ${bs.length ? Math.max(...bs.map(P.speedOf)).toFixed(3) : "none"}`));
-        console.log(scrub(`  ----  trips: ${JSON.stringify(rec.tripDetail)}; settled ${rec.settled}; presses ${JSON.stringify(rec.presses)}; x1 ${JSON.stringify(rec.x1 || null)}`));
-        let tail = "";
-        try { const lg = fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8").split(/\r?\n/).filter(Boolean); tail = `${lg.length} line(s); the first 25 and the last 25:\n${[...lg.slice(0, 25), ...(lg.length > 50 ? ["  ... "] : []), ...lg.slice(-25)].map((l) => "      | " + l.slice(0, 220)).join("\n")}`; } catch (e) { tail = "not readable: " + String((e && e.message) || e).slice(0, 100); }
-        console.log(scrub(`  ----  VPX's own log (${tail}`));
-        console.log(scrub(`VPXPROBE_JSON ${JSON.stringify({ ...reading, balls: bs.length, ballsSample: bs.slice(0, 30), sent: rec.sent.length })}`));
-        // mechanics only
-        ok("B: the record is whole -- the eight registered rows, the words, the work folder -- and is NOT a shortened run", rec.rows.length === 8 && rec.rows.map((r) => r.id).join("") === "P1P2P3P4P5P6P7P8" && typeof rec.words === "string" && rec.words.length > 0 && rec.shortened === false && rec.rig === (process.platform === "win32") && !!rec.work);
-        ok("!! B: the VPX process was stopped and the stop was looked at (not assumed)", rec.stopFailed === false || rec.stopFailed === undefined || rec.attempts.every((a) => !a.started), `stopFailed ${rec.stopFailed}`);
-        {
-            let iniText = "", readErr = "";
-            try { iniText = fs.readFileSync(path.join(rec.work, "probe.ini"), "utf8"); } catch (e) { readErr = String((e && e.message) || e).slice(0, 100); }
-            let logLoaded = false;
-            try { logLoaded = /Settings file was loaded from .*probe\.ini/i.test(fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8")); } catch (e) { /* the log row above says what could not be read */ }
-            const exact = iniText === P.iniText({ port: P.DEFAULT_PORT });
-            ok("B: our ini was the one written, and VPX loaded it (the plugin on, as a player, on the registered port: read by its keys, and VPX's own log says it loaded probe.ini from our folder)", !!rec.work && !readErr && iniHolds(iniText, rec.port) && rec.port === P.DEFAULT_PORT && logLoaded,
-                `${readErr || iniText.length + " chars"}; byte-for-byte as we wrote it: ${exact}; VPX's log says it loaded probe.ini: ${logLoaded}${exact ? "" : "; the file now reads: " + JSON.stringify(iniText.slice(0, 400))}`);
+        // ROUND N (4.3): TWO launches in a row, each in a fresh work folder, the same ini and bounds and table. The rows P1 to P8 are read and printed for each as before and are NOT scored again here (their forecasts and bounds are
+        // Round I's); the rows NB1 to NB7 are read over the pair, once. P8 of a launch reads THAT LAUNCH's own seconds (the registered P8 is the gate's whole clock for ONE launch and is not read here): NH4 reads the whole gate against 600 s.
+        const launches = [];
+        for (let k = 0; k < 2; k++) {
+            if (k > 0) await new Promise((r) => setTimeout(r, 3000));   // the first VPX has been stopped and the stop looked at; its port and window are given a moment
+            const rec = await X.runProbe({ vpxDir: vdir, port: P.DEFAULT_PORT, work: null, kit: {} });
+            launches.push(rec);
+            const reading = { ...rec, words: P.words(rec.rows, rec) };
+            console.log(`  ----  LAUNCH ${k + 1} OF 2: the registered rows P1 to P8, READ (readings, not assertions; P8 here is this launch's own seconds, not the gate's, and is not scored in Round N)`);
+            for (const l of P.formatReport(reading, rec.rows)) console.log(scrub(l));
+            REPORT.table(`B launch ${k + 1}: the registered rows P1..P8, READ on this launch against the real VPX (readings, not assertions; not scored again in Round N)`, ["row", "forecast %", "state", "detail"], rec.rows.map((r) => [r.id, r.forecast, r.state, scrub(r.detail)]), `words: ${scrub(reading.words)}`);
+            for (const nt of rec.notes) console.log(scrub(`  ----  NOTE: ${nt}`));
+            console.log(scrub(`  ----  version: ${JSON.stringify(rec.version)}`));
+            console.log(scrub(`  ----  script: ${JSON.stringify(rec.hook)}; attempts ${JSON.stringify(rec.attempts)}`));
+            console.log(scrub(`  ----  datagrams: ${rec.sent.slice(0, 40).map((s) => `#${s.sequence} ${s.kind}${s.action ? ":" + s.action + (s.down ? "v" : "^") : ""} t=${Math.round(s.tMs)} ack=${s.ackMs === null ? "-" : s.ackMs.toFixed(0)}`).join("; ")}${rec.sent.length > 40 ? ` ... (${rec.sent.length} in all)` : ""}`));
+            console.log(scrub(`  ----  lines of ours (first 12 of ${rec.ours.length}): ${rec.ours.slice(0, 12).map((l) => `[${Math.round(l.tMs)} ${l.from}] ${l.text}`).join(" | ")}`));
+            const bs = rec.balls; const ball = (b) => `[${Math.round(b.tMs)}] x=${b.x} y=${b.y} vx=${b.vx} vy=${b.vy}`;
+            console.log(scrub(`  ----  ball records: ${bs.length}; first 6: ${bs.slice(0, 6).map(ball).join(" ")}; last 6: ${bs.slice(-6).map(ball).join(" ")}; highest speed ${bs.length ? Math.max(...bs.map(P.speedOf)).toFixed(3) : "none"}`));
+            console.log(scrub(`  ----  trips: ${JSON.stringify(rec.tripDetail)}; settled ${rec.settled}; presses ${JSON.stringify(rec.presses)}; x1 ${JSON.stringify(rec.x1 || null)}`));
+            for (const l of P.formatGapReport(rec)) console.log(scrub(l));
+            const ap = P.aroundPause(rec);
+            console.log(scrub(`  ----  THE LINES AROUND THE FIRST PAUSE, launch ${k + 1} (${ap.note}; the probe-clock time each was read at, then the line):`));
+            for (const l of ap.lines) console.log(scrub(`      | ${l}`.slice(0, 320)));
+            let tail = "";
+            try { const lg = fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8").split(/\r?\n/).filter(Boolean); tail = `${lg.length} line(s); the first 25 and the last 25:\n${[...lg.slice(0, 25), ...(lg.length > 50 ? ["  ... "] : []), ...lg.slice(-25)].map((l) => "      | " + l.slice(0, 220)).join("\n")}`; } catch (e) { tail = `not readable: ${String((e && e.message) || e).slice(0, 100)}`; }
+            console.log(scrub(`  ----  VPX's own log, launch ${k + 1} (${tail}`));
+            console.log(scrub(`VPXPROBE_JSON ${JSON.stringify({ launch: k + 1, ...reading, log: undefined, logKept: rec.log.length, balls: bs.length, ballsSample: bs.slice(0, 30), sent: rec.sent.length, derived: P.pauseReading(rec) })}`));
+            // mechanics only, per launch
+            ok(`B launch ${k + 1}: the record is whole -- the eight registered rows, the words, the work folder, the Round N fields (the lines kept with their times, the watch's length, the spawn's epoch, the derived reading) -- and is NOT a shortened run`, rec.rows.length === 8 && rec.rows.map((r) => r.id).join("") === "P1P2P3P4P5P6P7P8" && typeof rec.words === "string" && rec.words.length > 0 && rec.shortened === false && rec.rig === (process.platform === "win32") && Array.isArray(rec.log) && rec.log.length <= 400 && Array.isArray(rec.gameLines) && Number.isFinite(rec.observedMs) && rec.observedMs > 0 && Number.isFinite(rec.spawnEpochMs) && !!rec.derived,
+                `rows ${rec.rows.map((r) => r.state[0]).join("")}; ${rec.gameLines.length} game line(s), ${rec.log.length} other line(s) kept, ${rec.logDropped} dropped; watched ${(rec.observedMs / 1000).toFixed(1)} s`);
+            ok(`!! B launch ${k + 1}: the VPX process was stopped and the stop was looked at (not assumed)`, rec.stopFailed === false || rec.stopFailed === undefined || rec.attempts.every((a) => !a.started), `stopFailed ${rec.stopFailed}`);
+            {
+                let iniText = "", readErr = "";
+                try { iniText = fs.readFileSync(path.join(rec.work, "probe.ini"), "utf8"); } catch (e) { readErr = String((e && e.message) || e).slice(0, 100); }
+                let logLoaded = false;
+                try { logLoaded = /Settings file was loaded from .*probe\.ini/i.test(fs.readFileSync(path.join(rec.work, "pref", "vpinball.log"), "utf8")); } catch (e) { /* the log row above says what could not be read */ }
+                const exact = iniText === P.iniText({ port: P.DEFAULT_PORT });
+                ok(`B launch ${k + 1}: our ini was the one written, and VPX loaded it (the plugin on, as a player, on the registered port: read by its keys, and VPX's own log says it loaded probe.ini from our folder)`, !!rec.work && !readErr && iniHolds(iniText, rec.port) && rec.port === P.DEFAULT_PORT && logLoaded,
+                    `${readErr || iniText.length + " chars"}; byte-for-byte as we wrote it: ${exact}; VPX's log says it loaded probe.ini: ${logLoaded}${exact ? "" : "; the file now reads: " + JSON.stringify(iniText.slice(0, 400))}`);
+            }
         }
+        ok("B: the two launches were in two different work folders (each launch's log is its own)", launches.length === 2 && launches[0].work !== launches[1].work && !!launches[0].work && !!launches[1].work);
+        const nb = P.gapRows(launches);
+        console.log("  ----  THE REGISTERED ROWS NB1 TO NB7, READ ONCE OVER THE TWO LAUNCHES (READINGS, NOT ASSERTIONS: a MISSED row is a finding, not a failed gate)");
+        for (const r of nb) console.log(scrub(`  ${r.state.padEnd(8)} ${r.id} (forecast ${(REG_NB[r.id] ?? "?")}%): ${r.text}   ${r.detail}`));
+        console.log(scrub(`  ----  WORDS: ${P.gapWords(launches, nb)}`));
+        REPORT.table("B: the registered rows NB1..NB7, READ ONCE over the two launches against the real VPX (readings, not assertions)", ["row", "forecast %", "state", "detail"], nb.map((r) => [r.id, REG_NB[r.id] ?? "?", r.state, scrub(r.detail)]), `words: ${scrub(P.gapWords(launches, nb))}`);
+        const gateSecondsB = (performance.now() - T_START) / 1000;
+        console.log(`  ----  NH4: this gate's own seconds up to here ${gateSecondsB.toFixed(1)} (the register's bound is 600 s on the rig; read from the job's own seconds, not asserted here)`);
     }
 } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* a scratch folder */ }

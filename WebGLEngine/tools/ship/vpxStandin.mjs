@@ -12,6 +12,13 @@
 //   noball      the script says hello and never reads a ball           noack      the plugin never answers                 slowack  the plugin answers after 3 s
 //   nomove      a press never moves the ball     longpull   LaunchBall moves the ball only if held 1000 ms or more      exitearly  the process ends 2 s after -Play
 //   hangv       -v never returns                 nolisten   the plugin is not enabled (the ini is ignored)           packexit   -Play of a pack folder (a .vpz) ends at once with exit 1; a converted .vpx plays
+// ROUND N (brain/VPX_PROBE_WIP.md section 4) -- the stand-in learns the lines `Pausing Game`, `Unpausing Game` and `Startup done` (the phrases are my reading of VPX's source, not seen from VPX's own log in this box) and a side
+// clock, `standin-clock.txt` in the pref folder (epoch milliseconds and the line's text, written when the line is), so a gate can compare the probe's reading times with the stand-in's own clock. While paused the ball does not move
+// and no ball line is written (game time does not advance); our init line is written anyway (it comes from the table's Init, which runs before the game starts). The default mode writes none of these lines.
+//   pauseshort  one pause, 1.0 s to 2.2 s               pausegap   one pause, 1.0 s to 4.4 s                  pausetwice  pauses at 1.0-1.9 s and 2.0-5.3 s              pausestall  paused at 1.0 s and never unpaused
+//   pausetoggle paused at 1.0 s; a Pause action (press or release bit) flips the state, as the key P does       datagramunpauses  paused at 1.0 s; the first datagram that names any action unpauses it (the old guess H4)
+//   pauselate   one pause, 1.0 s to 5.0 s (it ends after a conditional step's first read and before its second step: the log no longer says paused when the second step would go)
+//   windowends  paused at 1.0 s; unpaused when the file activate.flag appears next to the pref folder (a gate's stand for "the window came to the front")      noisy  450 lines that are not ours before anything else (the cap of 400)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -62,6 +69,21 @@ function play() {
         if (ourFile && !MODES.has("nofso")) fs.appendFileSync(ourFile, `${text}\n`);
     };
     fs.appendFileSync(logPath, `${stamp()} INFO  [1] stand-in started, table ${path.basename(table)}\n`);
+    if (MODES.has("noisy")) { let junk = ""; for (let i = 0; i < 450; i++) junk += `${stamp()} INFO  [1] noise line ${i}\n`; fs.appendFileSync(logPath, junk); }
+
+    // ROUND N: the pause state. A line is written, with the time it was written, to the log and to the side clock.
+    const clockPath = path.join(pref, "standin-clock.txt");
+    const logGame = (what) => { fs.appendFileSync(logPath, `${stamp()} INFO  [1] ${what}\n`); fs.appendFileSync(clockPath, `${Date.now()} ${what}\n`); };
+    let paused = false, started = false;
+    const setPaused = (on) => {
+        if (on === paused) return;
+        if (!on && !started) { started = true; logGame("Startup done"); }
+        paused = on; logGame(on ? "Pausing Game" : "Unpausing Game");
+    };
+    const plan = MODES.has("pausetwice") ? [[1000, 1900], [2000, 5300]] : MODES.has("pauseshort") ? [[1000, 2200]] : MODES.has("pausegap") ? [[1000, 4400]] : MODES.has("pauselate") ? [[1000, 5000]]
+        : ["pausestall", "pausetoggle", "datagramunpauses", "windowends"].some((m) => MODES.has(m)) ? [[1000, null]] : [];
+    for (const [a, b] of plan) { setTimeout(() => setPaused(true), a); if (b !== null) setTimeout(() => setPaused(false), b); }
+    const flagPath = path.join(path.dirname(pref), "activate.flag");
 
     // the ball: a kick at the start (the example table does it), friction, a launch when LaunchBall is released after a long enough pull
     const ball = { x: 100, y: 500, vx: 0, vy: -7 };
@@ -69,9 +91,11 @@ function play() {
     let pressedAt = null, lastSeq = 0, hello = false;
     const GAME_TICK = 20;
     setInterval(() => {
+        if (MODES.has("windowends") && paused && fs.existsSync(flagPath)) setPaused(false);
+        if (initOk && !hello && Date.now() - t0 >= 500) { hello = true; say(`init t=${((Date.now() - t0) / 1000).toFixed(3)}`); }
+        if (paused) return;   // game time does not advance while paused: the ball does not move and the script's timer does not fire
         ball.x += ball.vx * 0.2; ball.y += ball.vy * 0.2;
         ball.vx *= 0.97; ball.vy *= 0.97;
-        if (initOk && !hello && Date.now() - t0 >= 500) { hello = true; say(`init t=${((Date.now() - t0) / 1000).toFixed(3)}`); }
         if (tickOk && hello && !MODES.has("noball")) say(`ball t=${((Date.now() - t0) / 1000).toFixed(3)} n=1 i=0 x=${ball.x.toFixed(4)} y=${ball.y.toFixed(4)} vx=${ball.vx.toFixed(4)} vy=${ball.vy.toFixed(4)}`);
     }, GAME_TICK);
     if (MODES.has("exitearly")) setTimeout(() => process.exit(0), 2000);
@@ -87,6 +111,8 @@ function play() {
             if (!MODES.has("noack")) { if (MODES.has("slowack")) setTimeout(ack, 3000); else ack(); }
             const bit = (name) => (m.actionMask & actionBit(name)) !== 0n;
             const down = (name) => (m.actionState & actionBit(name)) !== 0n;
+            if (MODES.has("datagramunpauses") && m.actionMask !== 0n && paused) setPaused(false);
+            if (MODES.has("pausetoggle") && bit("Pause") && down("Pause")) setPaused(!paused);   // the key P is a toggle; a press flips it, a release does not
             if (bit("LaunchBall")) {
                 if (down("LaunchBall")) pressedAt = Date.now();
                 else if (pressedAt !== null) {
