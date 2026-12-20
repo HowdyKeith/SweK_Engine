@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestackovrun-6849d166-tqcost",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackOvRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T15:38:53Z",
+ "commit": "6849d1667cda3269f3261163ed403b3ad38e3a45",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "Round L arm B: the overdraw question, 11 cells on the GTX 1080 (LB1, LB4-LB9, LH3, LH5)"
+}
