@@ -74,3 +74,26 @@ Forecasts P1 to P8 stand unread (90, 55, 40, 30, 50, 20, 30, 70).
 **The gate's one red row, and what I changed.** `B: our ini was the one written, and it is ours alone` compared `probe.ini` byte for byte with the text the probe wrote. It read false on the rig. VPX's log says it loaded `probe.ini` from our folder and started the plugin on 48871 as a player, so the ini was the one used; **what differed in the file I do not know**, because the record carried the path and not the text. A real VPX that adds keys to a settings file it was given is the likeliest cause and is a guess. The row now reads the file's keys (Enable 1, RunMode 2, Port 48871 in the Remote Control section, other sections and keys allowed), also requires VPX's log to say it loaded `probe.ini`, and prints the file's text when it is not byte-identical, so a second read will say what VPX did. A pure row in section A2 checks seven cases of the reader (our text, text with other sections around it, a wrong port, Enable 0, RunMode 1, a missing key, the keys in another section); two sabotages of it went red by name (see the gate's header). **The change has NOT been run against the real VPX**: section B is not run in the sandbox, so the gate is green here without having read that row. A registered row was not moved and none was dropped; the row was a gate assertion of mine, not one of P1 to P8.
 
 **Not done, said plainly.** P7 (the round trip) and the question Keith asked ("can the rig press a button in VPX and see the ball move") are open: the plumbing answers and the ball is read at the start, and nothing moved a ball after. The next probe should find out why the ball stops being read before it tries any other way in; the key-press and screen-capture routes of the backlog are for when the plugin or the script route does not work, and both worked here. No brain, no table of ours and no screen capture was tried; nothing of VPX is in this repository.
+
+## Section 3. The third rig run (2026-12-20): the repaired ini row read against the real VPX, and ALL EIGHT registered rows held
+
+Job `gate-vpxproberun-80bf6eb7-tqcp0a` at 80bf6eb7c, read ONCE: exit 0, 39 of 39 checks (section A's 15 stand-in runs in 73.3 s, four at a time, all as designed; the A2 pure rows; section B against VPX 10.9.0 Beta Rev 7328, BGFX 64, `VPinballX_BGFX64.exe` under `.swek\vpx`), 167 s as a peer job. The probe's code was the second run's; the only change since was the gate's ini row (67aa06e68).
+
+| row | read | forecast | status |
+|---|---|---|---|
+| P1 | `-v` exit 0 and a version (10.9.0 Beta, Rev 7328) | 90 | HELD |
+| P2 | alive at 15 s | 55 | HELD |
+| P3 | our script ran: 568 lines of ours, the first at 6.58 s | 40 | HELD |
+| P4 | a ball record before any datagram: 4 records before the first one, 567 in all | 30 | HELD |
+| P5 | the plugin acknowledged 80 of 81 datagrams within 2 s | 50 | HELD |
+| P6 | speed 0.827 in the 2 s before the first press, 6.596 within 5 s after the LaunchBall | 20 | **HELD** (missed on the second read) |
+| P7 | median round trip 58.5 ms over 3 presses (59, 46, 59), against 150 ms | 30 | HELD |
+| P8 | the gate's own clock 122.9 s against 240 s | 70 | HELD |
+
+Eight of eight held, against the 3.85 the register expected (read ONCE: this is the third read of the build, the second to read P6). The words: THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE; MEDIAN ROUND TRIP 59 MS OVER 3 PRESS(ES).
+
+**The repaired ini row read as designed.** VPX's log says `Settings file was loaded from ...\probe.ini`; the file VPX left is 27,287 characters, not the 5-key file we wrote: it begins with our `[Plugin.RemoteControl]` (Enable 1, RunMode 2, Port 48871, Host empty) and then carries `[Global]`, `[Editor]` and further sections of empty keys that VPX added. So the second read's guess (a real VPX adding keys to a file it was given) was right, and the byte-for-byte row would have gone red again; the key-reading row held, and the gate printed the file as intended.
+
+**What the third read shows about the second read's P6 miss, and what it does not.** In this read the ball is seen four times at the start (VPX time 7.05 s), then NOT at all until 33.26 s, when records resume; the first non-keepalive datagram (the first registered press) was sent at about 33.27 s on the probe's clock, so the records resume at the first press (the clocks are two clocks; the two numbers agree to a few ms, I did not align them). The 26 s with no ball record is what the second read saw as "no ball after the first four", only there the presses were not followed by any record. The log's first and last 25 lines (707 in all) hold no pause line; the lines in the middle were not printed. **A paused game that the first press unpauses is a guess that fits both reads, and nothing tested it**; the second read's miss and the third read's hold are one build, so P6's reliability is one hold in two.
+
+**Not done, said plainly.** The cause of the 26 s unread stretch; any brain, table of ours or screen capture; more than three presses timed (the probe stops at five and this run got three); a second table. The Windows desktop was driven by the probe's UDP datagrams, not by keystrokes, and no other window was typed into. Nothing of VPX is in this repository.

@@ -810,3 +810,49 @@ Round L is built and pushed. Arm B (the overdraw module, the table scene's cost 
 
 ### 16.3 What is not done yet
 The two rig reads; the scores of LA5 to LA8, LB4 to LB9, LH4 and LH5; the words for the overdraw question (FRAGMENT-BOUND, PRIMITIVE-BOUND or MIXED, which the Run gate prints from the registered thresholds of 15.3); the final tally against the expected 15.4 of 22; and the update of the two backlog entries. Nothing in 16.1 will be edited after the rig reads; what the rig says is appended below.
+
+### 16.4 THE RIG'S READ (2026-12-20, the GTX 1080, ANGLE on D3D11, node v24.15.0, "Greener"; each job read ONCE, at 6849d1667)
+The overdraw Run gate (`gate-spritestackovrun-6849d166-tqcost`: exit 0, 18 of 18 checks, 83.5 s as a peer job) and the front door's Run gate (`gate-spritestacklrun-6849d166-tqcot1`: exit 0, 27 of 27 checks, 102.6 s as a peer job). Both launched their hardware pass on the rung "the harness's hardware pair" and it landed on "NVIDIA GeForce GTX 1080 Direct3D11". Both hard rows (LA1 and LB1) held on the SwiftShader pass AND on the hardware pass; LB2 is pure and held.
+
+| id | the read | forecast | status |
+|---|---|---|---|
+| **LA1** | the page loaded on the rig in 1.5 s with no page error, five of five panels ready, and asked for each of the five Round K modules | 92 | HELD |
+| **LA2** | read in 16.1 | 80 | HELD |
+| **LA3** | 4,800 of 9,408 across and 16 of 576 end-on, on both launches | 90 | HELD |
+| **LA4** | hand counts 3,176, 13,824, **113,104 and 6,272** against the registered 119,552 and 7,251 (the voxeliser's counts, which equal a direct call) | 85 | **MISSED** (my mis-registration, said in 16.1; the bound is not moved) |
+| **LA5** | frame 0 changes **97 of 654,584** on the rig (the Round K record), 6 of 654,580 on SwiftShader | 50 | HELD |
+| **LA6** | the perspective panel at N = 1000 draws 482,413 pixels in one call and takes **0.375 ms** a frame | 92 | HELD |
+| **LA7** | the button at N = 100,000: **16.135 ms** (fastest 16.025, slowest 16.585, 9 blocks) against Round K's 16.130; the band was 12.10 to 20.16 | 65 | HELD |
+| **LA8** | scrollWidth 390 at a 390 px viewport on both launches | 70 | HELD |
+| **LB1** | one call; 153,600 triangles at N = 6,000, 76,800 with half the slices, a 640 x 360 buffer at pixelRatio 0.5, no `discard` in discardOff's shader, no fetch in flatFragment's, the default shader text unchanged; the mesh path 4 calls, 1,123,200 triangles; on both launches | 85 | HELD |
+| **LB2**, **LB3** | pure: ratio 100.000, 85.33 unclipped quad fragments per frame pixel at N = 6,000 | 88, 65 | HELD, HELD |
+| **LB4** | stack 0.960 ms, mesh 0.420 ms, ratio **2.286**; the band was 1.35 to 2.25 | 70 | **MISSED** (above the band by 0.036) |
+| **LB5** | stack over mesh: 0.786 at N = 60, 1.435 at 600, 2.286 at 6,000 | 55 | HELD |
+| **LB6** | pixelRatio 0.5 cuts the stack path **66.1 percent** (0.960 to 0.325 ms) | 40 | HELD |
+| **LB7** | sliceStep 2 cuts it **46.9 percent** (to 0.510 ms) | 55 | HELD |
+| **LB8** | discardOff changes it **-40.6 percent** (to 0.570 ms: FASTER) | 30 | HELD |
+| **LB9** | the slowest block over the fastest in each of the eleven cells: 7.29 stack60, 5.0 mesh60, 1.73 stack600, 2.17 mesh600, and 1.04 to 1.34 in the other seven | 65 | **MISSED** (four of eleven cells above 1.5, the four smallest) |
+| **LH1** | read in 16.1 | 45 | **MISSED** |
+| **LH2**, **LH3** | read in 16.1 | 80, 85 | HELD, HELD |
+| **LH4** | the front door's Run gate: 59.9 s on the gate's own clock at the rows (102.6 s as a peer job, including its start and finish); the bound was 300 s | 75 | HELD |
+| **LH5** | the overdraw Run gate: 39.8 s on the gate's own clock at the rows (83.5 s as a peer job); the bound was 600 s | 75 | HELD |
+
+**The tally: 18 of 22 held against the expected 15.4.** By arm: A 7 of 8 (expected 6.2), B 7 of 9 (5.5), H 4 of 5 (3.6). The four misses are LA4 (a mis-registration of mine), LB4 (the ratio is 2.29, above the band), LB9 (the small cells are not quiet) and LH1 (the first read of afterVerdict had a red). The three rows I priced lowest among the rig rows, LB6 (40), LB8 (30) and LA5 (50), all held; the rows I priced highest and missed are LA4 (85) and LB9 (65).
+
+### 16.5 The words for the overdraw question (the gate's own, from the thresholds stated in 15.3 before any read)
+**THE STACK PATH AT N = 6000 READS FRAGMENT-BOUND: HALF THE PIXELS CUT 66.1%, HALF THE SLICES 46.9%, NO DISCARD 40.6%, NO TEXTURE FETCH 38.0%; REMOVING THE DISCARD CUT THE TIME BY 20 PERCENT OR MORE (THE EARLY-DEPTH CAUSE, ON THIS CARD); THE MESH PATH AT HALF THE PIXELS CUT 21.4%.**
+
+In my words, and what it does not say:
+* **The first reading Round K left open is answered for this card and this shader:** the stack path at 6,000 objects is limited by the quad fragments it asks the card to cover (85.33 per frame pixel, 81.9 billion a second at 0.960 ms), not by the instance count alone: a quarter of the pixels takes the time to 34 percent of itself. The mesh path is not limited the same way (half the pixels cut it 21.4 percent).
+* **The `discard` is the whole of the shader's cost here.** Removing it cut 40.6 percent (0.570 ms); removing it AND the texture fetch cut 38.0 percent (0.595 ms), so the fetch itself costs nothing measurable on top. The register's reading attaches the early-depth cause to this, and I keep that wording; what the numbers show is the cost of the discard, not which mechanism inside the card makes it cost (that is not measured and I would not claim it from one card).
+* **A flaw in 15.3's design, which I saw AFTER the read and which moves no bound:** `sliceStep` 2 halves the instances AND halves the quad area, so a 46.9 percent cut from it cannot tell a primitive-bound path from a fragment-bound one; only the pixel-ratio cut separates them, and the reading of 15.3 fired on that alone (66.1 against the 40 percent threshold). LB7 held for a reason that does not discriminate.
+* **Not explained:** the time did not fall to a quarter at half the pixels (it fell to 34 percent, 0.325 ms), so something other than the pixel count is in that 0.325 ms, and the mesh path at half the pixels also reads 0.330 ms; I do not know why the two meet.
+* **Round K's 1.000 ms against 0.555 ms and this round's 0.960 against 0.420 are one card on two days with different harnesses:** the stack path agrees within 4 percent, the mesh path is 24 percent faster now, and that alone moves the ratio from 1.80 to 2.29. The miss of KE4 repeats, bigger. I did not find out why the mesh path read faster (the clock here is 18 blocks to Round K's 5, and each cell here has its own canvas).
+* **LB9's quiet cells:** the noisy cells are the smallest (0.035 to 0.255 ms in the N = 60 stack cell, whose first pass read 0.115 against 0.040 in its second); the N = 6,000 cells, which carry the reading, are within 1.04 to 1.34. The two N = 60 ratios in LB5 (0.786) rest on the noisy cells and are read as the row says, held, not as a finding.
+* **One card, one backend (D3D11), one shader.** A cause found here is a cause there. The pictures of the knobbed variants are not read.
+
+### 16.6 What the front door shows
+The page is `sprite-stack-lab.html`; five panels, each a number a person can see printed under a picture. On the rig it loaded in 1.5 s; its ladder button reproduces Round K's 16.13 ms to 0.03 percent (16.135), which says the page's harness is Round K's. Whether a person understands the page, or reads the thin wall or the flicker marks as the panels intend, was not read and is not claimed. The five orphanScan baseline entries Keith allowed in Round K are out (12 back to 7) and the gate that holds the count says so.
+
+### 16.7 Not done, and what is NOT claimed
+A person looking at the page or any picture; a second physical GPU; the engine's existing world-page scene; the cause inside the card of the discard's cost; a cheaper shader (a result of arm B, not part of it); the Windows desktop browser's own load of the page (the gate loads it in headless Chromium). The three rows the register's 15.5 said would reveal the most (LB6, LB7, LB8) were read once. The counts of this section are derived from the two logs and not from a record file; they are in `gate-reports/spriteStackOvRun-selfcheck.json` and `gate-reports/spriteStackLRun-selfcheck.json` only as SwiftShader's tables (the rig's report was not written: the peer runs do not set SWEK_GATE_REPORT).
