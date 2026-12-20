@@ -3115,3 +3115,30 @@ The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached 
 **Post hoc, labelled so (none of it a registered test).** Dropping the hold added 7 sub contacts (24 to 31) and 40 contacts with the sea, for 32 arrivals and 15 km. The hold is therefore a modest trade, not the main cost. Contacts with subs stay far below the reference's either way. The remaining arrivals gap (638 to 500) sits in the keel's other behaviour: plans with no route (about 7 to 15 percent of plans, 656 to 2,866 per cell) leave the courier on the old plan.
 
 **What this does not say.** Two hold speeds, not a sweep; one seed set; the no-route share was not reduced; contacts with the sea rise when the hold goes, so "nohold" is not a free improvement; the 1.10 bar missed by 0.032 and a larger set could cross it.
+
+## FOLLOW-UP 38 [SERIES B]: CAN A SHORTER LOOK-AHEAD CLOSE THE KEEL ARM'S NO-ROUTE GAP (backlog `nav-keel-no-route-share`; Keith, 2026-12-21: "do nav-keel-no-route-share"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 37 (HELD37): `fleet-keel` found no route in 3,434 of 29,188 plans (11.8 percent) and arrived at 0.73 of the reference; taking the hold away recovered only 7 percent of arrivals. The plan blocks every other sub as the capsule it sweeps in the next HORIZON_S = 30 s (`planShapes` mode "predict"); at 2.5 m/s that is a 75 m capsule per sub, and eight of them wall a 500 x 300 m tank.
+
+**A diagnosis made before this registration (scratch script, five DEV seas of 1 to 5, N = 8, `fleet-keel`, 240 s; not a result and not committed).** Of 455 no-route plans: 84 have no route even with the sea's obstacles alone at that moment; 7 have the courier within 12 m of another sub's disc; 97 have the goal within 12 m of one; 351 are neither. So the other subs' predicted capsules, not a start or goal buried in one disc, are the usual cause. (The 84 are the sea's own: a goal the draw could not route to, as in FOLLOW-UP 34; this round does not touch them.)
+
+**Two arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged; the navigator gains a `horizons` option, default [HORIZON_S] = today's behaviour).** Both are `fleet-keel` (keel discs, hold 1.0 m/s when no route is found) with:
+* **`fleet-keel-ladder`** (**designated**): a plan that finds no route is rebuilt with horizon 10 s and, if that fails too, with horizon 0 s (each other sub a disc where it is now). The hold applies only if all three fail. `horizons` [30, 10, 0].
+* **`fleet-keel-h15`**: always 15 s, no fallback. `horizons` [15].
+
+**Four arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (hold 1.0, 30 s), `fleet-keel-ladder` (designated), `fleet-keel-h15`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 and 37. `fallbackPlans` (plans whose route came from a shorter horizon) is counted.
+
+**The set.** NEW: **HELD38, seeds 38001 to 38030 (30 seas x 2 sizes x 4 arms = 240 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD38 is read: if DEV shows the designated arm never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-ladder` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **NO-ROUTE CUT** = the designated arm's no-route plans are at most half of `fleet-keel`'s, as a share of plans.
+
+**Predictions, written before DEV and HELD38 (scored held or missed, moving nothing).**
+* **Y1**: NO-ROUTE CUT holds. 85 percent.
+* **Y2**: GAIN holds for the ladder arm. 45 percent (shorter capsules let subs pass closer).
+* **Y3**: KEEPS MOVING holds. 40 percent.
+* **Y4**: the ladder's arrivals are at least 1.10 times `fleet-keel`'s. 65 percent.
+* **Y5**: the ladder's sub contacts are at least 1.5 times `fleet-keel`'s (the price of the cut). 60 percent.
+* **Y6**: `fleet-keel-h15`'s arrivals are at least `fleet-keel`'s. 70 percent.
+* **Y7**: the ladder's contacts with the sea are at most 1.10 times `fleet-keel`'s. 50 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Two horizons below 30 s, not a sweep; the 84 of 455 plans the sea alone blocks are not touched; the diagnosis is five DEV seas at one size; and a courier that falls back to a 0 s horizon is the other subs' plain discs, which is `fleet`'s optimism again.
