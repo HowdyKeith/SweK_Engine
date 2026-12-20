@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxproberun-50d19220-tqczei",
+ "kind": "gate",
+ "gate": "tools/ship/vpxProbeRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-20T19:27:54Z",
+ "commit": "50d19220516f777016989e45b40e74e3bda214a4",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Round N: VPX gap reading, two real launches (NB1-NB7), pause lines and the conditional step"
+}
