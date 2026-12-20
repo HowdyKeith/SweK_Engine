@@ -286,3 +286,161 @@ Backlog `basis-uastc-rdo-size-measure`. Same three Intel images, `basisu` v2.50.
 ## Script
 
 `rdo.sh` (basisu encodes and unpacks) and `rdo_score.py` (the same scoring functions as `measure3.py`, reading the BC7 and BC1 level-0 PNGs of each configuration); the `basisu` command line of each row is above, the rest as in part 2.
+
+---
+
+# Part 5 (2026-12-21): nine texture sets of our own making, BCn and Basis only
+
+Backlog `tsnc-own-texture-sets` (Keith, 2026-12-21: "Start texture sets"). The repository has no PBR set, so two kinds were assembled in the sandbox, each at 2048x2048, each as three maps (albedo, tangent-space normal, ARM = AO/roughness/metal):
+
+* **Four photo-scan sets, CC0 (Poly Haven)**, 2K PNG, fetched through `api.polyhaven.com/files/<id>`: `wood_planks_grey`, `brick_wall_005`, `rusty_metal_02` and `fabric_pattern_07` (its albedo is the file `col_1`; the set has no `Diffuse`). Normals are the OpenGL `nor_gl` maps. The sets' licence is CC0; nothing from them is committed (about 150 MB of PNG).
+* **Five procedural sets** (script below): `wood`, `brick`, `rock`, `metal` (brushed, scratched, with rust patches and a metal mask) and `cloth` (a plain weave). Tileable (periodic FFT noise), normal from the same height field, ARM from the same masks.
+
+**A bug found and fixed before anything was reported.** My first procedural normals had a mean tilt of 68 to 83 degrees from vertical (the photo sets: 20.2, 10.2, 7.9 and 6.4), which made BC1 reach 12 dB on them. The generator now bisects the normal strength per set to a mean tilt of 11.0 degrees (the photo mean) and all procedural rows below are from the fixed sets (all procedural files were re-encoded and re-scored). The figures from the first run are discarded.
+
+Each map was compressed (mip 0 only, no mip chain, so sizes are mip 0 sizes) by `etcpak` BC1, BC7 and (normals) BC5, and by `basisu` v2.50.0 (`-linear [-normal_map] -ktx2`) as ETC1S (default), UASTC (default) and UASTC with `-uastc_rdo_l 4`, then unpacked to BC1 and BC7 and scored against the source: PSNR in dB over the three channels, SSIM on luma, and for normals the mean angular error (blue rebuilt for BC5 and the Basis normals as in part 1). **TSNC itself was NOT run on any of these**: its encoder is D3D12 only and the sets are not yet on the rig. So this part says nothing new about TSNC's quality; it tests whether the BCn and Basis findings of parts 2 to 4, made on one Intel material, hold on others. Full per-set data: `brain/TSNC_VS_BCN_part5.json`.
+
+## Result: mean over the sets, PSNR dB / SSIM / MiB at 2048 (BCn sizes are fixed by the format; zstd 19 of the BCn blob in the JSON)
+
+| | photo diff | photo norm (angle) | photo ARM | proc diff | proc norm (angle) | proc ARM |
+|---|---|---|---|---|---|---|
+| BC1 (2.00 MiB) | 34.79 / .970 | 33.15 / .943 (4.01) | 36.16 / .943 | 39.17 / .979 | 26.92 / .908 (7.18) | 38.35 / .961 |
+| BC7 (4.00) | 45.07 / .998 | 39.73 / .990 (1.69) | 48.10 / .996 | 51.87 / .999 | 32.21 / .978 (3.55) | 45.87 / .994 |
+| BC5 (4.00, normals) | | 42.99 / .995 (1.01) | | | 39.72 / .991 (1.63) | |
+| ETC1S to BC1 | 32.14 / .908 (0.51) | 32.59 / .909 (4.33) (0.50) | 31.37 / .879 (0.27) | 38.25 / .945 (0.34) | 26.37 / .826 (7.95) (0.52) | 34.31 / .897 (0.30) |
+| UASTC to BC1 | 36.70 / .975 (3.86) | 36.19 / .937 (2.78) (3.51) | 40.80 / .978 (3.23) | 42.22 / .985 (2.82) | 29.06 / .842 (5.55) (3.61) | 41.85 / .969 (2.97) |
+| UASTC RDO 4 to BC1 | 32.94 / .926 (2.82) | 34.17 / .903 (3.50) (2.26) | 34.62 / .920 (1.66) | 38.12 / .926 (1.43) | 27.62 / .772 (6.68) (3.06) | 37.27 / .907 (1.56) |
+| UASTC to BC7 | 44.00 / .997 (3.86) | 41.48 / .987 (1.38) (3.51) | 47.94 / .995 (3.23) | 50.21 / .998 (2.82) | 36.29 / .975 (2.52) (3.61) | 48.16 / .994 (2.97) |
+
+(Basis cells: PSNR / SSIM, then in brackets the normals' mean angular error where there is one, then the KTX2 file size in MiB.)
+
+## What this says
+
+* **The direction of part 3 replicates on four photo materials; the size of it varies by material.** UASTC transcoded to BC1 beats BC1 encoded straight from the source on every photo map: by 1.4 to 2.4 dB on the albedo, 2.7 to 3.3 on the normal, and 2.0 to 9.8 on the ARM (`fabric_pattern_07`'s ARM is the outlier: BC1 29.4 dB, UASTC to BC1 39.2). It does so from a 3.2 to 3.9 MiB file, not a 2 MiB one.
+* **ETC1S to BC1 loses on every photo albedo (1.7 to 3.3 dB) and, apart from the cloth, on every ARM (6.0 to 6.5 dB lost on brick, rusty metal and wood; 0.5 on the cloth)**, from 0.27 to 0.51 MiB files; on the normal it is level with BC1 (minus 1.5 to plus 0.2 dB). Part 2's "ETC1S is the small-download tool" holds here for albedo and normal and weakens on the ARM, where its error is the largest of anything measured.
+* **UASTC with RDO 4 is not a free size cut.** On the four photo sets (means) it saves 27 percent of the albedo file against default UASTC, 36 percent of the normal's and 49 percent of the ARM's, and costs 3.8 dB on the albedo, 2.0 on the normal and 6.2 on the ARM to BC1.
+* **The two kinds disagree, in the direction that was predicted.** Procedural albedo scores 4.4 dB higher than photo under BC1 (39.17 against 34.79) and 6.8 higher under BC7 (51.87 against 45.07); the procedural ARM 2.2 higher under BC1 but 2.2 LOWER under BC7 (45.87 against 48.10; the procedural cloth and metal are the low ones, 41.7 and 43.4). The codecs come out in the same order on both kinds except that ETC1S and UASTC with RDO 4 swap on the albedo (photo: 32.1 against 32.9; procedural: 38.3 against 38.1). The albedo is the channel where procedural content flatters a codec; the ARM is not a one-way difference. The photo sets decide.
+* **PSNR and SSIM again part ways on the ARM.** On `fabric_pattern_07`'s ARM ETC1S to BC1 has a lower PSNR than BC1 (28.9 against 29.4 dB) and a higher SSIM (.865 against .858).
+
+## What this does not say
+
+* **Nothing about TSNC on these sets.** It was not run. Whether TSNC's 1 to 3 dB deficit against BC1 on the diffuse of Intel's image holds on wood, brick, metal or cloth is exactly what the rig run (`tsnc-encoder-on-the-rig`) would add, and that needs the sets copied there (regenerate them with the scripts below, or copy the scratch directory).
+* Four photo sets and five procedural ones; 2048 not 4096; mip 0 only; `etcpak`'s fast BC7 encoder (a slower one would score higher); the PSNR and SSIM are those of the source image, not of a rendered scene; PSNR on an ARM map weighs metalness and AO as if they were colour. The procedural sets were generated by me, to a mean normal tilt chosen to match the photo mean; they are not a model of any particular material.
+* Decode cost on a real GPU is still unmeasured.
+
+## Scripts
+
+`gen_proc.py` (numpy, pillow): five procedural sets to `proc/<name>/{diff,norm,arm}.png`. The Poly Haven sets were fetched with `api.polyhaven.com/files/<id>` (the `Diffuse`/`col_1`, `nor_gl` and `arm` entries, `2k`, `png`). `enc.py` ran `basisu -linear [-normal_map] -ktx2 {-etc1s | -uastc | -uastc -uastc_rdo_l 4}` and `basisu -unpack -no_ktx` on each of the 27 maps; `score.py` is the scoring below.
+
+```python
+# python3 -I gen_proc.py  (numpy, pillow) -- five procedural PBR sets, 2048 x 2048, tileable, written to proc/<name>/{diff,norm,arm}.png
+import os, numpy as np
+from PIL import Image
+N = 2048
+def fnoise(seed, beta, n=N):
+    r = np.random.default_rng(seed); f = np.fft.fftfreq(n)
+    k = np.sqrt(f[:, None] ** 2 + f[None, :] ** 2); k[0, 0] = 1
+    z = np.fft.ifft2(np.fft.fft2(r.standard_normal((n, n))) / k ** beta).real
+    return (z - z.mean()) / z.std()
+def u01(z): return np.clip(0.5 + z / 6, 0, 1)
+def norm01(a): return (a - a.min()) / (a.max() - a.min())
+y, x = np.mgrid[0:N, 0:N] / N
+TILT = 11.0   # target mean tilt from vertical in degrees: the mean of the four photo sets (20.2, 10.2, 7.9, 6.4)
+def _nrm(h, s):
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * s; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * s
+    l = np.sqrt(gx ** 2 + gy ** 2 + 1); return gx, gy, l
+def normal(h):
+    lo, hi = 1e-3, 1e4
+    for _ in range(40):
+        s = np.sqrt(lo * hi); gx, gy, l = _nrm(h, s)
+        if np.degrees(np.arccos(1 / l)).mean() < TILT: lo = s
+        else: hi = s
+    gx, gy, l = _nrm(h, s)
+    return np.stack([-gx / l, gy / l, 1 / l], -1) * 0.5 + 0.5
+def ramp(t, stops):
+    t = np.clip(t, 0, 1); out = np.zeros(t.shape + (3,))
+    xs = [s[0] for s in stops]
+    for c in range(3): out[..., c] = np.interp(t, xs, [s[1][c] for s in stops])
+    return out
+def save(name, col, h, ao, rough, metal):
+    os.makedirs(f"proc/{name}", exist_ok=True)
+    to8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8)
+    Image.fromarray(to8(col)).save(f"proc/{name}/diff.png"); Image.fromarray(to8(normal(h))).save(f"proc/{name}/norm.png")
+    Image.fromarray(to8(np.stack([ao, rough, metal], -1))).save(f"proc/{name}/arm.png")
+# 1 wood: rings along y with warp, fibres
+w = fnoise(1, 1.6) * 0.012; rings = (x + w + 0.04 * np.sin(2 * np.pi * 3 * y + fnoise(2, 2) * 0.5)) * 38
+g = (rings % 1.0); late = g ** 2.2; fib = fnoise(3, 0.6) * 0.5
+h = norm01(late * 0.7 + 0.3 * fnoise(4, 1.0) * 0.2 + 0.1 * fib)
+col = ramp(0.25 + 0.5 * late + 0.06 * fib + 0.04 * fnoise(5, 1.2), [(0, (0.42, 0.26, 0.12)), (0.5, (0.62, 0.42, 0.22)), (1, (0.78, 0.58, 0.34))])
+save("wood", col, h, 1 - 0.35 * late, 0.55 + 0.25 * u01(fib), np.zeros((N, N)))
+# 2 brick: 8 x 16 running bond, mortar
+rows, cols = 16, 8; ry = y * rows; rx = x * cols + 0.5 * (np.floor(ry) % 2); fy = ry % 1; fx = rx % 1
+d = np.minimum(np.minimum(fy, 1 - fy) * 0.5, np.minimum(fx, 1 - fx) * 1.0); brick = np.clip(d / 0.06, 0, 1)
+bid = np.floor(ry) * 31 + np.floor(rx) % cols; bvar = (np.sin(bid * 12.9898) * 43758.5453) % 1
+n1 = fnoise(6, 1.1); h = norm01(brick * 0.75 + 0.1 * n1 * brick + 0.05 * fnoise(7, 0.5))
+col = brick[..., None] * ramp(0.2 + 0.5 * bvar + 0.1 * n1, [(0, (0.45, 0.16, 0.10)), (1, (0.70, 0.34, 0.22))]) + (1 - brick[..., None]) * ramp(0.4 + 0.2 * fnoise(8, 0.8), [(0, (0.55, 0.53, 0.50)), (1, (0.75, 0.73, 0.70))])
+save("brick", col, h, 0.4 + 0.6 * brick, 0.75 + 0.2 * u01(n1), np.zeros((N, N)))
+# 3 rock: fractal
+r1 = fnoise(9, 1.5); r2 = fnoise(10, 0.9); h = norm01(r1 + 0.35 * r2)
+col = ramp(h * 0.9 + 0.1 * u01(fnoise(11, 0.7)), [(0, (0.20, 0.19, 0.18)), (0.6, (0.42, 0.40, 0.37)), (1, (0.62, 0.59, 0.54))])
+save("rock", col, h, 0.35 + 0.65 * h, 0.7 + 0.25 * u01(r2), np.zeros((N, N)))
+# 4 scratched metal with rust patches: brushed streaks along x, random scratches, rust mask
+rng = np.random.default_rng(12); streak = fnoise(13, 0.0)[:, :1] * np.ones((1, N)); streak = np.fft.ifft(np.fft.fft(fnoise(13, 0.0), axis=1) * np.exp(-(np.fft.fftfreq(N) * 90) ** 2)[None, :], axis=1).real; streak = (streak - streak.mean()) / streak.std()
+sc = np.zeros((N, N))
+for _ in range(220):
+    a = rng.uniform(0, np.pi); cx, cy = rng.uniform(0, N, 2); L = rng.uniform(80, 500); t = np.linspace(0, L, int(L * 2))
+    px = ((cx + t * np.cos(a)) % N).astype(int); py = ((cy + t * np.sin(a)) % N).astype(int); sc[py, px] = rng.uniform(0.4, 1.0)
+sc = np.minimum(sc + np.roll(sc, 1, 0) * 0.5 + np.roll(sc, 1, 1) * 0.5, 1)
+rust = norm01(fnoise(14, 1.7)) > 0.62; rustf = np.clip((norm01(fnoise(14, 1.7)) - 0.62) / 0.1, 0, 1)
+h = norm01(0.5 * u01(streak) - 0.4 * sc + 0.3 * rustf * fnoise(15, 0.9))
+metalc = ramp(0.55 + 0.1 * streak / 3 - 0.3 * sc, [(0, (0.45, 0.45, 0.47)), (1, (0.80, 0.80, 0.82))]); rustc = ramp(0.5 + 0.3 * fnoise(16, 1.0), [(0, (0.32, 0.14, 0.07)), (1, (0.58, 0.28, 0.12))])
+col = metalc * (1 - rustf[..., None]) + rustc * rustf[..., None]
+save("metal", col, h, 0.8 - 0.4 * rustf, 0.25 + 0.2 * u01(streak) + 0.5 * rustf + 0.2 * sc, 1 - rustf)
+# 5 woven cloth: warp and weft threads
+tx = (x * 96) ; ty = (y * 96); warp = 0.5 + 0.5 * np.sin(2 * np.pi * tx); weft = 0.5 + 0.5 * np.sin(2 * np.pi * ty); over = ((np.floor(tx) + np.floor(ty)) % 2) == 0
+h = norm01(np.where(over, warp, weft) * 0.8 + 0.1 * fnoise(17, 0.4)); tv = u01(fnoise(18, 0.5))
+col = ramp(0.35 + 0.4 * np.where(over, warp, weft) * 0.5 + 0.2 * tv, [(0, (0.10, 0.18, 0.35)), (1, (0.36, 0.50, 0.72))])
+save("cloth", col, h, 0.55 + 0.45 * h, 0.85 + 0.1 * tv, np.zeros((N, N)))
+```
+
+`score.py`:
+
+```python
+# python3 -I score.py  (numpy, pillow, scikit-image, etcpak, texture2ddecoder, zstandard): per map, direct BCn and Basis->BC1/BC7, PSNR dB, SSIM (luma), size; normals also mean angular error
+import json, glob, os, numpy as np
+from multiprocessing import Pool
+from PIL import Image
+from skimage.metrics import structural_similarity as ssim
+import etcpak as e, texture2ddecoder as t, zstandard as z
+cz = z.ZstdCompressor(level=19)
+def psnr(a, b): return 10 * np.log10(65025 / ((a.astype(np.float64) - b) ** 2).mean())
+def luma(a): a = a.astype(np.float64); return a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
+def rebuild(o):
+    o = o.copy(); x = o[..., 0] / 127.5 - 1; y = o[..., 1] / 127.5 - 1
+    o[..., 2] = np.clip(np.round(np.sqrt(np.clip(1 - x * x - y * y, 0, 1)) * 127.5 + 127.5), 0, 255); return o
+def ang(a, b):
+    f = lambda q: (q.astype(np.float64) / 127.5 - 1); u, v = f(a), f(b)
+    u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9); v /= np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+    return float(np.degrees(np.arccos(np.clip((u * v).sum(-1), -1, 1))).mean())
+def rgba(a, n):
+    o = np.empty((n, n, 4), np.uint8); o[..., :3] = a; o[..., 3] = 255; return o.tobytes()
+def one(f):
+    base = os.path.basename(f)[:-4]; kind, name, ch = base.split("__"); ref = np.array(Image.open(f).convert("RGB")); n = ref.shape[0]; R = {}
+    def rec(key, o, size, z19=None):
+        if ch == "norm": o = rebuild(o)
+        R[key] = {"psnr": round(float(psnr(ref, o)), 2), "ssim": round(float(ssim(luma(ref), luma(o), data_range=255)), 4), "bytes": size}
+        if z19: R[key]["zstd19"] = z19
+        if ch == "norm": R[key]["ang"] = round(ang(ref, o), 2)
+    for k, enc, dec in [("bc1", e.compress_bc1, t.decode_bc1), ("bc7", e.compress_bc7, t.decode_bc7)] + ([("bc5", e.compress_bc5, t.decode_bc5)] if ch == "norm" else []):
+        blob = enc(rgba(ref, n), n, n); rec(f"{k}/direct", np.frombuffer(dec(blob, n, n), np.uint8).reshape(n, n, 4)[..., [2, 1, 0]].copy() if True else None, len(blob), len(cz.compress(blob)))
+    for c in ("etc1s", "uastc", "uastc_rdo4"):
+        d = f"out/{base}__{c}"; sz = int(open(d + "/done").read())
+        for fmt, nm in (("BC1_RGB", "bc1"), ("BC7_RGBA", "bc7")):
+            g = glob.glob(f"{d}/f_unpacked_rgb_{fmt}_face_0_layer_0000.png")[0]; rec(f"basis/{c}->{nm}", np.array(Image.open(g).convert("RGB")), sz)
+    return (kind, name, ch), R
+if __name__ == "__main__":
+    fs = sorted(glob.glob("in/*.png")); out = {}
+    with Pool(3) as p:
+        for k, R in p.imap_unordered(one, fs): out["/".join(k)] = R; print(k, flush=True)
+    json.dump(out, open("texsets_part5.json", "w"), indent=0)
+```
