@@ -1,0 +1,5 @@
+[study] denoise-r98-test (fly, 1 parts, 1 at once): Round 98's test (section 217): U_TQN against round 87's U_TQ on 48 new scenes (R 113000-113023, C 114000-114023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r98.json
+[study] denoise-r98-test part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 98 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r98-test
+[study] denoise-r98-test part 1/1 exit 0 in 133.6 s
+[study] render/denoise-results-upscale-quarter-r98.json: produced, 17883 bytes, returned as rig-out/denoise-r98-test--denoise-results-upscale-quarter-r98.json
+[study] denoise-r98-test: FLOWN (134 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r98-test-report.json

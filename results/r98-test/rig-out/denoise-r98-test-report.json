@@ -1,0 +1,23 @@
+{
+ "study": "denoise-r98-test",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 133.614,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/denoise-results-upscale-quarter-r98.json",
+   "returned": "denoise-r98-test--denoise-results-upscale-quarter-r98.json",
+   "bytes": 17883,
+   "sha256": "14b84c221534b28ef350e8e0b6d7254c8a5ad474e67ef429f6d8f58386b132b5"
+  }
+ ]
+}

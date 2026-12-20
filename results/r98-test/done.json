@@ -1,0 +1,16 @@
+{
+ "id": "r98-test",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 178.396,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r98-test--denoise-results-upscale-quarter-r98.json",
+  "rig-out/denoise-r98-test-part1.log",
+  "rig-out/denoise-r98-test-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T11:27:52.568Z",
+ "note": ""
+}
