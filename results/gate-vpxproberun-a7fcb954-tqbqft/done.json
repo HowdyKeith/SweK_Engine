@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxproberun-a7fcb954-tqbqft",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 76.254,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-20T11:15:42.793Z",
+ "note": "the gate exited 1; 8 FAIL row(s), the first: FAIL !! default: P1 to P7 HELD, P8 NOT READ, and the words are the plumbing sentence with a median round trip HHMNNNNN V"
+}
