@@ -48,6 +48,7 @@ console.log("\n2. THE OBSTACLE");
 }
 {   // FOLLOW-UP 35 (the keel arm; its own rows are in brain/subFleetVertical-selfcheck.mjs)
     const k = F.subKeelObstacle({ x: 1, y: 2, vx: 0, vy: 0, depth: 20 }, 0, 3000);
+    ok("the hold-ablation exports: KEEL_NOHOLD, KEEL_HOLD2, HOLD_FAST and keelOptions (gate: subFleetHold-selfcheck)", typeof F.KEEL_NOHOLD === "string" && typeof F.KEEL_HOLD2 === "string" && F.HOLD_FAST === 2 && typeof F.keelOptions === "function");
     ok("the keel arm: name, hold speed and the keel disc (depth + 0.6)", F.KEEL_FLEET === "fleet-keel" && F.HOLD_SPEED === 1 && Math.abs(k.keel - 20.6) < 1e-9 && k.sub === true);
 }
 
