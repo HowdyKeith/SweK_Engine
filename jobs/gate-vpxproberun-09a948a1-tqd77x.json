@@ -11,5 +11,6 @@
  "commit": "09a948a1c6580768e0ffe61290dbceef17665d09",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Round O VPX wizard off at 09a948a1c: Run gate, two real launches with SetupDone=1. Do not click in VPX during the launches."
+ "note": "Round O VPX wizard off at 09a948a1c: Run gate, two real launches with SetupDone=1. Do not click in VPX during the launches.",
+ "sig": "7cad2211b31b55caee26795fa3c12afed35f7b0a254a7f0a80b31a1eec00abab"
 }
