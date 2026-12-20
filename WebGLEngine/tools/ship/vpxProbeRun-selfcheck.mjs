@@ -23,6 +23,10 @@
 //   numbers and an empty kit, and R16, R16b and R16c then all went red). Section A2 (the stand-in is as strict as the plugin is READ to be) was added while PLANNING these sabotages, not found by one: the probe's own rows
 //   (P5 HELD with a stand-in that answers anything) would have been vacuous if the stand-in took a bad length, version, sequence or ini; R21 to R25 are the proof that it does not. One fixture of mine was wrong first
 //   (a line that reaches VPX's log AND our file is kept once, so "from both places" cannot be read off one run; the nolog and nofso runs are the reading of each place).
+//   AFTER THE FIRST RIG READ (2026-12-20, `gate-vpxproberun-a7fcb954-tqbqft`, win32, red in 76 s, VPX NOT installed then so section B was not run): 8 FAIL rows, all in section A and all on timing under the shortened bounds, with
+//   the seventeen stand-in runs started at once. The runs now go four at a time (CONCURRENT = 4, a `pool`); no bound and no assertion changed, and the cause is a GUESS until the rig reads the gate again. One sabotage of the pool
+//   (results kept in completion order, not job order): 2 red, both by a throw (an undefined record), said plainly; the batching size itself is not a check and is not sabotaged. The gate also prints the default run's first-line
+//   and first-ball times (read, not asserted); in this box's node they were 1637 ms and 1637 ms against the shortened 4000 and 6000.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -59,23 +63,29 @@ fs.writeFileSync(path.join(pack, "script.vbs"), ["Option Explicit", "Dim GateCou
 const SHORT_BOUNDS = { aliveMs: 2500, scriptMs: 4000, ballMs: 6000, ackMs: 700, settleBeforeMs: 600, afterLaunchMs: 1500 };
 const SHORT_LIMITS = { settleCapMs: 6000, extraSettleCapMs: 4000, extraSettleMs: 500, extraObserveMs: 800, versionTimeoutMs: 1500 };
 const code = (rec) => rec.rows.map((r) => r.state[0]).join("");   // H held, M missed, N not read; eight letters P1..P8
+// FOUR AT A TIME (2026-12-20, after the first rig read): the seventeen runs used to start all at once, and on the rig (Windows, 12 cores) eight rows of this section went red, every one a TIMING row under the shortened bounds
+// (our first line within 4 s, alive at 2.5 s, no silence over 1 s) -- a burst of seventeen process starts is slow on Windows, and the shortened bounds are meant for a run that has the box to itself. Starting them in batches changes no
+// bound and no assertion; it is a guess at the cause, not a finding, and the rig is the only box that can say whether it was the cause.
+const CONCURRENT = 4;
+const pool = async (jobs, n) => { const out = new Array(jobs.length); let next = 0; await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, async () => { while (next < jobs.length) { const i = next++; out[i] = await jobs[i](); } })); return out; };
 const drive = (mode, i) => X.runProbe({ vpxDir: tmp, port: 48900 + i, work: path.join(tmp, `work-${i}`), kit: { exe: process.execPath, exePrefix: [STANDIN], tableSrc: pack, env: { SWEK_STANDIN_MODE: mode }, bounds: SHORT_BOUNDS, limits: SHORT_LIMITS } });
 
 try {
-    sec("A. THE PROBE AGAINST A STAND-IN, one run for each way it can go (all at once, on ports 48900 and up)");
+    sec("A. THE PROBE AGAINST A STAND-IN, one run for each way it can go (four at a time, on ports 48900 and up)");
     console.log("  ----  *** A STAND-IN IS NOT VPX. Every PASS in section A says the probe's plumbing works as designed; none says anything about VPX. ***");
     const MODES = ["", "vexit1", "hangv", "packexit", "exitearly", "noscript", "nolog", "nofso", "nolog,nofso", "noball", "noack", "nolisten", "slowack", "nomove", "longpull"];
     const t0 = performance.now();
     const mainKit = (mode) => ({ exe: process.execPath, exePrefix: [STANDIN], tableSrc: pack, env: { SWEK_STANDIN_MODE: mode }, bounds: SHORT_BOUNDS, limits: SHORT_LIMITS });
     const out = [], errs = [], jf = path.join(tmp, "out.json"), out2 = [];
-    const mainRun1 = X.main(["--vpx-dir", tmp, "--port", "48930", "--work", path.join(tmp, "work-main"), "--out", jf], { out: (l) => out.push(l), err: (l) => errs.push(l), kit: mainKit("") });
-    const mainRun2 = X.main(["--vpx-dir", tmp, "--port", "48931", "--work", path.join(tmp, "work-main2"), "--json"], { out: (l) => out2.push(l), err: () => {}, kit: mainKit("noball") });
-    const recs = await Promise.all(MODES.map((m, i) => drive(m, i)));
-    const [rc, rc2] = await Promise.all([mainRun1, mainRun2]);
+    const mainRun1 = () => X.main(["--vpx-dir", tmp, "--port", "48930", "--work", path.join(tmp, "work-main"), "--out", jf], { out: (l) => out.push(l), err: (l) => errs.push(l), kit: mainKit("") });
+    const mainRun2 = () => X.main(["--vpx-dir", tmp, "--port", "48931", "--work", path.join(tmp, "work-main2"), "--json"], { out: (l) => out2.push(l), err: () => {}, kit: mainKit("noball") });
+    const done = await pool([...MODES.map((m, i) => () => drive(m, i)), mainRun1, mainRun2], CONCURRENT);
+    const recs = done.slice(0, MODES.length), [rc, rc2] = done.slice(MODES.length);
     console.log(`  ----  ${MODES.length} runs (and the command's own two, below) in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     const R = Object.fromEntries(MODES.map((m, i) => [m || "default", recs[i]]));
     for (const [m, r] of Object.entries(R)) console.log(`  ----  ${m.padEnd(12)} ${code(r)}  ${r.words.slice(0, 80)}${r.stopFailed ? "  (!! STOP FAILED)" : ""}`);
     const d = R.default;
+    console.log(`  ----  timing of the default run (read, not asserted): our first line at ${d.ours.length ? Math.round(d.ours[0].tMs) : "none"} ms against the shortened bound of ${SHORT_BOUNDS.scriptMs}, the first ball at ${d.balls.length ? Math.round(d.balls[0].tMs) : "none"} ms against ${SHORT_BOUNDS.ballMs}; ${MODES.length + 2} runs, ${CONCURRENT} at a time`);
     REPORT.table("A: the probe against a STAND-IN, one run per way it can go (the registered rows P1..P8 as H held, M missed, N not read; a stand-in is NOT VPX and these say nothing about VPX)", ["stand-in mode", "P1..P8", "the registered sentence"],
         Object.entries(R).map(([m, r]) => [m, code(r), r.words.split(";")[0]]), "the bounds were shortened for every run here (every record says shortened: true); the words of a run that held end with a median round trip that varies from run to run and is cut off here");
 
