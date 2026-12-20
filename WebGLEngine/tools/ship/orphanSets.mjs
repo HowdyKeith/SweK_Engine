@@ -189,12 +189,15 @@ export const RECORDED = Object.freeze({
         "render/retroRaster.mjs",
         "render/ringFloor.mjs",
         "render/slugTsl.mjs",
-        // 2026-12-19 (Round J) -- ARRIVED: the two modules the round added (the four registered models, and the depth range's ladder, stable range and walk) whose only importers are their two gates (docs/sprite-stacking.md section 11; the demo page is registered OUT of this round, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
-        "render/spriteStackDepth.mjs",
-        "render/spriteStackModels.mjs",
+        // 2026-12-20 (Round K) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 244 -> 239, five ARRIVED and ten PAID DOWN. ARRIVED: the five modules Round K added whose only importers are their gates (docs/sprite-stacking.md section 13): spriteStackFlicker, spriteStackLadder, spriteStackPerspThree (the GPU adapter of the perspective path), spriteStackVox and spriteStackWall. Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
+        // PAID DOWN: render/spriteStackDepth.mjs, spriteStackModels.mjs and spriteStackScale.mjs (Round J's and Round F's modules, now imported by Round K's new modules, which are gate-only themselves, so this is a chain and not a wiring), and seven names that had already left the census BEFORE Round K: a worktree at the commit before the Round K register read 237 actionable against 244 recorded with the gate green, because a departure is not a red. Those seven are tools/export/glbConformance.mjs, tools/ship/bomberReattackLineup.mjs, subAvoidStudy.mjs, subNoiseStudy.mjs, takeTankDropout.mjs, tankNavRun.mjs and tools/tankFlyCxBench.mjs; their names are deleted here so a re-arrival is a red; the cause of their leaving is NOT established by me.
+        "render/spriteStackFlicker.mjs",
+        "render/spriteStackLadder.mjs",
         // 2026-12-19 (Round F) -- ARRIVED: the three modules the round added whose only importers are their gates (docs/sprite-stacking.md section 9; the demo page is registered OUT of this round, 9.5, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
         "render/spriteStackPersp.mjs",
-        "render/spriteStackScale.mjs",
+        "render/spriteStackPerspThree.js",
+        "render/spriteStackVox.mjs",
+        "render/spriteStackWall.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
         "render/transitionModel.mjs",
@@ -207,7 +210,6 @@ export const RECORDED = Object.freeze({
         "tools/bench/meshPerf.mjs",
         "tools/emitStrictLibm.mjs",
         "tools/export/dracoEncode.mjs",
-        "tools/export/glbConformance.mjs",
         "tools/frame-budget.mjs",
         "tools/mac/xbarPlugin.mjs",
         "tools/macSession.mjs",
@@ -327,19 +329,14 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedFollowStudy.mjs",
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
-        "tools/ship/subAvoidStudy.mjs",
         "tools/ship/subCurrentStudy.mjs",
         "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
         "tools/ship/subTerrainStudy.mjs",
-        "tools/ship/takeTankDropout.mjs",
-        "tools/ship/tankNavRun.mjs",
-        "tools/tankFlyCxBench.mjs",
         // v4936 -- ARRIVED through the publish merge of the seven open branches: series B's FOLLOW-UP 13 and 14 commands (brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly line's two topology bakers, run once to write the brain modules' topology and named by those modules' headers as where it came from. RECORDED by name, a rise said as one; glbConformance, takeTankDropout and tankFlyCxBench left the census in the same merge and stay listed (a departure is never asserted on).
         "tools/ship/subReconcileStudy.mjs",
-        "tools/ship/subNoiseStudy.mjs",
         // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
         // run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 and 14 above.
         "tools/ship/subSwitchStudy.mjs",
@@ -369,7 +366,6 @@ export const RECORDED = Object.freeze({
         // This line's own arrival (tools/ship/headToHead102Cmd.mjs) was not recorded: its one export moved into tools/ship/headToHead102.mjs instead.
         "tools/ship/bomberBoomZoom.mjs",
         "tools/ship/bomberReattackHeading.mjs",
-        "tools/ship/bomberReattackLineup.mjs",
         "tools/ship/bomberReattackRecord.mjs",
         "tools/ship/bomberScaleToday.mjs",
         "tools/ship/bomberShortDive.mjs",
@@ -858,7 +854,8 @@ export const RECORDED = Object.freeze({
         // render/spriteStackPersp.mjs and render/spriteStackScale.mjs (Round F's modules, already in orphanUtils above: a mention, not a wire) and tools/ship/flyBridgeCold.mjs (Round H's hand-run command, whose only callers are its Run gate and prose).
         // Recorded by name here, by me, not on Keith's direction, and NOT wired.
         "render/spriteStackPersp.mjs",
-        "render/spriteStackScale.mjs",
+        // 2026-12-20 (Round K) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 427, one ARRIVED and one PAID DOWN. ARRIVED: tools/ship/hardwareLadder.mjs (Round K's two Run gates import it, and a gate is never a non-gate importer; prose names it); recorded by name, by me, not on Keith's direction, and NOT wired. PAID DOWN: render/spriteStackScale.mjs, now imported by a Round K module.
+        "tools/ship/hardwareLadder.mjs",
         "tools/ship/flyBridgeCold.mjs",
         // 2026-12-20 (Round I) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 427, one ARRIVED and one PAID DOWN. ARRIVED: tools/ship/vpxProbe.mjs, Round I's hand-run COMMAND (the VPX probe), whose only
         // callers are its two gates (the Run gate drives it by an imported function, and a gate is never a non-gate importer) and prose; recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/ship/flyBridgeSpread.mjs

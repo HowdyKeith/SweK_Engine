@@ -39,6 +39,9 @@
 //   SECTION 7, five more run by hand: the doc's KE6 renamed (red: 55 ids listed, and a module row the register does not name), the doc's KH4 renamed (red: the KG and KH ids), a non-ASCII character in the wall module,
 //   an fs import in the table module and the word document in the voxeliser module (each red: the imports-and-ASCII row of that file).
 //   NOT sabotaged: the HELD / MISSED lines of section 8 and the KH2 verdict line (readings by design), the md5-pin hex check (a format check).
+//   AFTER the first afterVerdict read (2026-12-20): constantRows named the crowd-of-6000 triangle row as a twelfth constant-expression row (it compared literals), so the row now reads the layout, the
+//   triangle counts and the geometry's instance count. Two sabotages of the rewritten row, both red BY NAME: the table module's bumper-one-in-five changed to one-in-four (3 red: the crowd row, the 76800-instance row, this row)
+//   and the gate's own stack-triangle factor 2 changed to 3 (1 red: this row). Each restored and the md5 checked.
 //
 // Run: node tools/ship/spriteStackK-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
@@ -308,7 +311,9 @@ const MODELS = TB.buildModels(THREE, voxelizeObject);
     ok("maskIoU: masks of 2 and 2 pixels sharing 1 give inter 1, union 3; two empty masks give 1", TB.maskIoU(a, b).inter === 1 && TB.maskIoU(a, b).union === 3 && Math.abs(TB.maskIoU(a, b).iou - 1 / 3) < 1e-12 && TB.maskIoU(new Uint8Array(8), new Uint8Array(8)).iou === 1);
     const tris = MODELS.map((m) => TB.triangleCount(m.group));
     ok("triangle counts of the two groups: 680 for the bumper (base 24 segments, stem 16, a 20 x 14 sphere) and 64 for the post", same(tris, [680, 64]), tris.join(", "));
-    ok("so a crowd of 6000 draws 1200 x 680 + 4800 x 64 = 1123200 mesh triangles against 153600 stack triangles (a seventh), under the quarter KE5 asks", 1200 * 680 + 4800 * 64 === 1123200 && 4 * 153600 <= 1123200);
+    const crowd6k = TB.layoutOf(6000), nBump = crowd6k.filter((o) => o.kind === "bumper").length, nPost = crowd6k.filter((o) => o.kind === "post").length;
+    const meshTri6k = nBump * tris[0] + nPost * tris[1], stackTri6k = 2 * G6k.instanceCount;
+    ok("so a crowd of 6000 (1200 bumpers, 4800 posts, read from the layout) draws 1123200 mesh triangles against 153600 stack triangles (a seventh), under the quarter KE5 asks", nBump === 1200 && nPost === 4800 && meshTri6k === 1123200 && stackTri6k === 153600 && 4 * stackTri6k <= meshTri6k, `mesh ${meshTri6k}, stack ${stackTri6k}`);
     const tr = (ov) => TB.tableRows({ ke1: { ready: true, error: null, calls: 1, stacks: 60 }, iou: { iou: 0.9, inter: 9, union: 10 }, t60: { stackMs: 1, meshMs: 1 }, t6000: { stackMs: 2, meshMs: 4, stackTriangles: 100, meshTriangles: 400 }, ...ov });
     const base = tr({}), h0 = heldOf(base);
     ok("tableRows on a read that meets every bound: KE1 to KE6 all held (KE3 at equal, KE4 at half, KE5 at a quarter, KE2 at 0.90)", base.length === 6 && base.every((r) => r.held === true) && base[0].hard === true);
@@ -455,7 +460,7 @@ console.log("\n8. THE REGISTERED READ (pure rows, read once, on this gate's firs
     const fc = { KF1: 90, KF2: 70, KF3: 60, KF4: 45, KF5: 65, KF6: 55, KF7: 70 };
     for (const r of rowsF.slice(1)) say(`${r.id} ${verdict(r.held)} (forecast ${fc[r.id]}): ${r.text}   [${r.detail}]`);
     say("THE WORDS: " + WL.wallWords(rowsF, W, C));
-    const pc = (x) => (100 * x).toFixed(2);
+    const pc = (x) => Math.round(10000 * x) / 100;   // a number, rounded to two places (gateReport refuses a number stored as text)
     REPORT.table("Arm F: the miss fraction of a 24 x 24 x 1 wall by view, yaw and slices a layer (pure numbers, the same on every box)", ["view", "lean", "yaw", "slices a layer", "covered", "missed", "miss %", "colour differ of both", "colour %"],
         W.reads.map((r) => [r.view, r.lean, r.yaw, r.sub, r.covered, r.miss, pc(r.missFraction), `${r.colour} of ${r.both}`, pc(r.colourFraction)]));
     REPORT.table("KF7: the shell and the block at lean 2, yaw 0 (V4)", ["model", "covered", "missed", "miss %", "colour differ of both", "colour %"],
@@ -469,7 +474,7 @@ console.log("\n8. THE REGISTERED READ (pure rows, read once, on this gate's firs
     for (const r of rowsG.filter((x) => x.id !== "KG7")) say(`${r.id} ${verdict(r.held)} (forecast ${gc[r.id]}): ${r.text}   [${r.detail}]`);
     say("THE WORDS: " + VX.voxWords(rowsG, V));
     REPORT.table("Arm G: the three.js voxeliser on the four stand-ins against the hand models", ["model", "hand voxels", "voxeliser voxels", "hand bounds", "voxeliser dims", "overlap (iou)", "lean-2 miss % hand", "lean-2 miss % voxeliser"],
-        MODEL_IDS.map((id) => [id, V[id].hand.voxels.length, V[id].vox.voxels.length, V[id].handBounds.dims.join("x"), V[id].vox.dims.join("x"), V[id].overlap.iou.toFixed(3), pc(V[id].handM.g.g2.missFraction), pc(V[id].voxM.g.g2.missFraction)]));
+        MODEL_IDS.map((id) => [id, V[id].hand.voxels.length, V[id].vox.voxels.length, V[id].handBounds.dims.join("x"), V[id].vox.dims.join("x"), Math.round(1000 * V[id].overlap.iou) / 1000, pc(V[id].handM.g.g2.missFraction), pc(V[id].voxM.g.g2.missFraction)]));
     const all = [...rowsF, ...rowsG, ...PG.perspRows({ kc1: { poses: kc1 } }).slice(0, 1)];
     const held = all.filter((r) => r.held === true).length;
     say(`${held} of ${all.length} pure rows read here held (KC1, KF1-KF7, KG1-KG8); forecasts in the register: KC1 90, KF 90+70+60+45+65+55+70, KG 90+55+65+65+70+70+55+88+60`);

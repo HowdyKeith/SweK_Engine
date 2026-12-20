@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "8ad687195ab89212c5fc9df6d017db593593f340",
+ "head": "b534562a6d5be9644a3fb7f2fd1dc95bad41ff00",
  "bodies": {
   "abyssal-garden": [
    {
@@ -641,7 +641,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 59843,
+    "bytes": 60868,
     "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    }
   ],
@@ -1054,7 +1054,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 59843,
+    "bytes": 60868,
     "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
@@ -1498,7 +1498,7 @@
    },
    {
     "path": "sprite-stack-table.html",
-    "bytes": 3647,
+    "bytes": 3679,
     "sha": "5ac93896fb0a105b2ce0714044f46d2e0a2e7d79"
    },
    {
@@ -1588,7 +1588,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 59843,
+    "bytes": 60868,
     "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
@@ -1618,7 +1618,7 @@
    },
    {
     "path": "tools/ship/spriteStackK-selfcheck.mjs",
-    "bytes": 79792,
+    "bytes": 80808,
     "sha": "1fda21cc7823e0f510bc6e73cea40ba351ebe9b0"
    },
    {
@@ -2112,7 +2112,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 59843,
+    "bytes": 60868,
     "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
@@ -2171,7 +2171,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 59843,
+    "bytes": 60868,
     "sha": "d6f236a4b2d9434373b74f29e7325fe3300947af"
    },
    {
