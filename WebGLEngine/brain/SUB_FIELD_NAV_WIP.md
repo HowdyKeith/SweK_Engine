@@ -3498,3 +3498,27 @@ The correlation of a leg's duration with its no-route share is 0.16 for `fleet-k
 * **The cause of the stall is not found, and the trace finds no mechanism beyond "every leg is delayed by no-route holds, a few legs more than the rest".** This closes `nav-keel-stall-trace`. The next question is per-leg and statistical (what, among the many things a leg has, predicts its duration once its goal distance is known), and I add it as `nav-keel-stall-leg-regress`.
 
 **What this does not say.** Twelve seas of one seed range, 343 and 388 legs; three legs read by eye and chosen as the first of their kinds; a 1 s log and 5 s print; the correlation is across legs of different goal distances (goal distance is not controlled for, which is the point of `nav-keel-stall-leg-regress`); the arms are not compared with the reference's legs in the aggregate.
+
+### RESULT of FOLLOW-UP 43 (flown 2026-12-21)
+
+**HELD43 (seeds 43001 to 43030, 300 runs, flown once, committed unread as `brain/subFleetHeld43.jsonl` at `c7a8652c`; to say plainly again: I tailed the output while the flight finished and saw its last line (V8 MISSED) before committing the data). Verdict as printed for `fleet-keel-h5w150`: NOT SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals (share of reference) | stalls | watchdog goals |
+|---|---|---|---|---|---|
+| any+predict | 113 | 165 | 667 | 6 | 0 |
+| fleet-keel-h5 (control) | 59 (0.52) | 199 | 575 (0.862) | 24 | 0 |
+| fleet-keel-h5w120 | 59 (0.52) | 218 | 456 (0.684) | 93 | 234 |
+| fleet-keel-h5w150 (designated) | 57 (0.50) | 207 | 546 (0.819) | 57 | 72 |
+| fleet-keel-h5w180 | 57 (0.50) | 202 | 562 (0.843) | 37 | 31 |
+
+* GAIN **missed** for h5w150 by half a contact (57 against a bar of 56.5); the control missed it too (59), where it held on HELD41 (44) and HELD42 (50). KEEPS MOVING **missed** (0.819 against 0.9).
+* **Every give-up bar flown cost arrivals, and the later the bar the smaller the cost:** 120 s lost 119 arrivals against the control (stalls 93 against 24), 150 s lost 29, 180 s lost 13. 13 arrivals of 667 is 2 points, below the 3-point set-to-set difference seen in `fleet-keel-h5`'s 0.875, 0.848, 0.854 and 0.862, so the 180 s arm is not shown to be worse than none; no arm is shown to be better.
+
+**Expectations scored:** V1 missed (60); V2 missed (20); V3 missed (40; 546 against 575); V4 missed (50; 562 against 575); V5 missed (25; 456 against 575); V6 held (55; 562, 546, 456 rise with the bar); V7 missed (15); V8 missed (35; stalls 57 against 24).
+
+**Post hoc, labelled so (none of it a registered test).**
+* The stall count RISES with every bar and falls as the bar rises (93, 57, 37 against 24). A courier given a new goal at 120 s is, by the stall definition, still without an arrival at 150 s more often than one left alone: the new leg does not start from a better place.
+* Two rules in two rounds (FOLLOW-UP 42's time-and-path rule at 120 s; this round's time-only rules at 120, 150 and 180 s) say the same thing from five arms: giving up a leg does not recover arrivals. The best give-up bar flown is the one that fires least.
+* `fleet-keel-h5` fell on the wrong side of GAIN here by two contacts (59 against 56.5) after holding it twice; contacts for this arm are a boundary measure (44, 50, 59 of 107 to 118), as FOLLOW-UP 41 said.
+
+**What this does not say.** Three bars of one rule on one arm; no rule that keeps the goal (re-plan from the same goal, wait, back off) was flown; a bar later than 180 s would fire on too few legs in a 240 s run to say anything; the stall counts are per run end.

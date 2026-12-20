@@ -287,7 +287,7 @@ export const NEXT_ROUNDS = [
         why: "Every candidate cause tried so far has been ruled out by a number; the next step is to look at one, not to guess a sixth.",
     },
     {
-        id: "nav-keel-stall-lateness", blocker: "OPEN -- software only",
+        id: "nav-keel-stall-lateness", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 43): NOT SUPPORTED. HELD43: time-only give-up bars of 120, 150 and 180 s on fleet-keel-h5 all cost arrivals (0.684, 0.819, 0.843 of the reference against the control's 0.862) and raised stalls; the later the bar, the smaller the loss (13 arrivals of 667 at 180 s, inside set-to-set noise). Giving up a leg does not recover arrivals.",
         what: "FOLLOW-UP 42's watchdog fired on 277 legs of fleet-keel-wd and lowered arrivals by a quarter. Of the 42 fleet-keel legs over 150 s in the diagnosis, 21 did finish, so a bar of 120 s cuts legs that would have arrived.",
         how: "Register one later bar (elapsed 240 s only, no path rule) on a new held set against fleet-keel-h5, with stalls and arrivals read beside it. A bar past the run length (240 s) is the same arm without a watchdog and is the control.",
         why: "Tests whether any give-up rule helps, or whether FOLLOW-UP 42's loss was the bar's lateness.",
