@@ -120,6 +120,7 @@ async function pageScript(job) {
     if (out.frames && out.frames.stack && out.frames.mesh) out.iou = WDm.coveredIou(out.frames.stack.data, out.frames.mesh.data);
     if (out.frames && out.frames.stack && out.frames.tight) out.iouTight = WDm.coveredIou(out.frames.stack.data, out.frames.tight.data);
     if (out.frames && out.frames.stack && out.frames.tight) { const a = out.frames.stack.data, b = out.frames.tight.data; let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) d++; out.tightDiff = d; }
+    if (out.frames && out.frames.mesh) { const d = out.frames.mesh.data, set = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) set.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); out.meshDistinct = set.size; }
     delete out.frames;
     // ---- the six cells, two passes on the rig (the second in reverse order), one on SwiftShader
     for (let pass = 0; pass < job.passes; pass++) {
@@ -212,6 +213,7 @@ async function worldDoor(chromium, args) {
         const info = await page.evaluate(() => ({ ready: window.__worldReady === true, error: window.__worldError || null, world: window.__world || null, stat: document.getElementById("stat").textContent }));
         const loadS = (performance.now() - t0) / 1000, shot = async () => ({ left: (await page.locator("#ls canvas:not(.ground)").screenshot()).toString("base64"), right: (await page.locator("#rs canvas:not(.ground)").screenshot()).toString("base64") });
         const setPan = (v) => page.evaluate((x) => { const e = document.getElementById("px"); e.value = String(x); e.dispatchEvent(new Event("input")); }, v);
+        await page.addStyleTag({ content: ".ground{visibility:hidden}" }); // an element screenshot is a screenshot of the PAGE inside the box: the flat ground under the transparent GL canvas shows through it and moves with the pan whether or not the GL picture does
         const s0 = await shot(); await setPan(60); const s1 = await shot(); await setPan(0); const s2 = await shot();
         await page.click("#timeit");
         await page.waitForFunction(() => /ms a frame/.test(document.getElementById("stat").textContent), null, { timeout: 120000 });
@@ -276,6 +278,7 @@ else {
         const pc = byId(WD.worldRows({ plan: PLAN_READ, models: MODELS_READ, sw: { A: r.world.A.map((c) => ({ ...c, expectTriangles: 2 * PLACED.A })), B: r.world.B.map((c) => ({ ...c, expectTriangles: 2 * PLACED.B })), iou: r.iou } }));
         ok("the frames of region A are not blank (a covered count of zero would make an overlap of two empty pictures hold for the wrong reason)", !!r.covered && r.covered.stack > 0 && r.covered.mesh > 0, r.covered ? `stack ${r.covered.stack} covered, mesh ${r.covered.mesh}` : "no frames");
         ok("the tight path draws region A's picture as the stack path does: the same covered pixels (IoU 0.999 or more) and at most 10 percent of the covered pixels differing in any channel (a mechanics bound, NOT a registered row: fitted to ONE SwiftShader read of 6,942 differing pixels of 334,104 covered; a tight path whose slices were drawn in the wrong order read 114,074 differing)", r.iouTight !== null && r.iouTight >= 0.999 && !!r.covered && r.tightDiff <= 0.1 * r.covered.stack, `IoU ${r.iouTight}, ${r.tightDiff} of ${r.covered ? r.covered.stack : "?"} covered pixels differ`);
+        ok("the mesh pane's picture of region A is shaded by its sun: its covered pixels carry at least 100 distinct colours (a mechanics bound, NOT a registered row: fitted to ONE SwiftShader read of 350 distinct colours; the same pane without its directional light read 14, and its covered count and so PC3 did not move)", typeof r.meshDistinct === "number" && r.meshDistinct >= 100, `${r.meshDistinct} distinct colours`);
         say(`PC3 on SwiftShader (the scored read): ${verdict(pc.PC3.held)} (forecast ${FORECAST.PC3}): ${pc.PC3.detail}`);
         say(`the cells on the short clock (${SW_CLOCK.reps} blocks of ${SW_CLOCK.K} after ${SW_CLOCK.warm} warm-up frame, a software renderer: DESCRIBED, NOT SCORED), ms a frame: ${WD.CELLS.map((c) => `${c} ${WD.medianOf(r.cells[c].blocks).toFixed(1)}`).join(", ")}`);
     } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
