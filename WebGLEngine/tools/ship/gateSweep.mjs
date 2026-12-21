@@ -17492,6 +17492,40 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round P added (sprite stacking's pure gate for the flicker readers, the adapter block and its readers, the world planner and atlas, the one-file page tool and the block command; the Run gate for the ladder, the flicker walk and the world scene in a headless page), each run ALONE and serially on 2026-12-21 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 1285 and 72011 ms in the order spriteStackP, spriteStackPRun; the Run gate's time is its SwiftShader launch only, the rig's hardware launch is not taken here). The first timing (1317 and 71447 ms) went to the untracked local file because this box, linux-x64-4c-16gb-142c0d, did not own the record; Keith handed the record over ('Hand it over', 2026-12-21; the row is in quickSweep.mjs's RECORD_HANDOVERS), the local files were deleted, and the two gates were timed again into sweep-timings.json: those second readings are the ones above. Each had been sabotage-swept in its own header when it was built (the pure gate by a mutation harness over its five sources, 1057 mutations with 1038 killed and the 19 survivors judged equivalent one by one in the header; the Run gate 14 hand-picked sabotages, ten 0 red on the first pass and mended with rows, then all 14 red by name). Recorded by me, not on Keith's direction.",
     }),
+    since669: Object.freeze({
+        at: "v4951 (the ship, 2026-12-21)", swept: 22, green: 22, red: 0,
+        added: Object.freeze([
+            "brain/subFleetFrontier-selfcheck.mjs",
+            "brain/subFleetHold-selfcheck.mjs",
+            "brain/subFleetLate-selfcheck.mjs",
+            "brain/subFleetRoute-selfcheck.mjs",
+            "brain/subFleetShort-selfcheck.mjs",
+            "brain/subFleetSweep-selfcheck.mjs",
+            "brain/subFleetVertical-selfcheck.mjs",
+            "brain/subFleetWatchdog-selfcheck.mjs",
+            "brain/subRoughFloor-selfcheck.mjs",
+            "brain/subTurnFilter-selfcheck.mjs",
+            "render/tsncDecode-selfcheck.mjs",
+            "tools/ship/afterstrikeBomber-selfcheck.mjs",
+            "tools/ship/headToHead169-selfcheck.mjs",
+            "tools/ship/headToHead170-selfcheck.mjs",
+            "tools/ship/openUltronOrb-selfcheck.mjs",
+            "tools/ship/tsncRig-selfcheck.mjs",
+            "tools/ship/vpxLoop-selfcheck.mjs",
+            "tools/ship/vpxLoopR-selfcheck.mjs",
+            "tools/ship/vpxLoopRRun-selfcheck.mjs",
+            "tools/ship/vpxLoopRun-selfcheck.mjs",
+            "tools/ship/vpxLoopS-selfcheck.mjs",
+            "tools/ship/vpxLoopSRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 22 gates that arrived at the v4951 merge with no closing: the nav sub-fleet's ten (claude/wizardly-einstein-wr30pd's FOLLOW-UPs 34 to 43), " +
+            "TSNC's decode and rig gates (the same branch), the Afterstrike bomber and OpenUltron orb gates (claude/code-review-nr3a0i), H169 and H170 (ccr-ca830954-770ho4), " +
+            "and the VPX closed loop's six (Rounds Q to S, claude/swek-engine-upgrade-ugijhw). Each run ALONE, one after another, with nothing else running, through " +
+            "`node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 300 --write` on this box (linux-x64-4c-16gb-46f962, which does not own the shared record, so the " +
+            "readings went to its local file and then to its per-box record through boxTimings): every one exit 0. Milliseconds: subFleetFrontier 6083, subFleetHold 2538, subFleetLate 27124, subFleetRoute 4495, subFleetShort 7006, subFleetSweep 6451, subFleetVertical 4179, subFleetWatchdog 11162, subRoughFloor 677, subTurnFilter 4396, tsncDecode 906, afterstrikeBomber 8312, headToHead169 79, headToHead170 75, openUltronOrb 3058, tsncRig 36, vpxLoop 153, vpxLoopR 97, vpxLoopRRun 263261, vpxLoopRun 142769, vpxLoopS 100, vpxLoopSRun 153647.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

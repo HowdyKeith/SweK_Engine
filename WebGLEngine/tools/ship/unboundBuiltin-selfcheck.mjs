@@ -16,7 +16,14 @@
 //
 // AND THE DETECTOR FOUND A SECOND ONE NOBODY WAS LOOKING FOR: tunnelCandidates-selfcheck used path.dirname and
 // url.fileURLToPath with neither imported, at line 70, in a branch this run does not take. THAT GATE PASSES.
-import { scan, codeOnly, BUILTINS } from "./unboundBuiltin.mjs";
+// v4951 (the ship) -- four sprite-stack Run gates named as exceptions (their `crypto` runs in the browser through page.evaluate; the files are md5-pinned by their
+// rounds' registrations, and an edit to globalThis.crypto that broke those pins was reverted), and a row holding every exception to a live hit.
+// SABOTAGES, each restored md5-identical, exit codes read: U1 the MRun exception removed -> 1 RED (nothing unbound, naming spriteStackMRun:crypto);
+// U2 an exception added for spriteStackPRun, which uses no crypto -> 1 RED (the still-a-hit row, naming it).
+// Then the list moved into unboundBuiltin.mjs (KNOWN, one owner for this gate and verify.mjs) and both were RE-RUN on the module, restored md5-identical:
+// U1' -> 1 RED (nothing unbound, naming spriteStackMRun:crypto); U2' -> 1 RED (the still-a-hit row, naming spriteStackPRun:crypto).
+
+import { scan, codeOnly, BUILTINS, KNOWN } from "./unboundBuiltin.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +38,8 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
 // holding a string, and `url.split("/")` is indistinguishable from a namespace access without a real parser.
 // A detector that forced this to zero would either need a JS parser or a wildcard, and a wildcard is how a
 // class stops being visible -- the same reasoning the pageReach baseline carries.
-const KNOWN = [{ file: "kpopFavorites.js", module: "url", why: "local variable named url, holding a string" }];
+// v4951 -- the named exceptions moved to tools/ship/unboundBuiltin.mjs (KNOWN), so this gate and verify.mjs read ONE list: they had two, and the second
+// verdict of the ship found verify's copy without the four entries added here.
 
 // ---- 1. THE BUG THAT WAS SHIPPED IS FIXED -------------------------------------------------------------------
 {
@@ -49,9 +57,13 @@ const KNOWN = [{ file: "kpopFavorites.js", module: "url", why: "local variable n
 {
     const all = DIRS.flatMap((d) => scan(path.join(ENG, d)));
     const unexplained = all.filter((r) => !KNOWN.some((k) => k.file === r.file && k.module === r.module));
+    // v4951 -- an exception must still HIT: a named file that stops using the builtin is news, not a free pass (the four page-crypto entries made this worth a row).
+    const unused = KNOWN.filter((k) => !all.some((r) => r.file === k.file && r.module === k.module));
+    ok("...and every named exception is still a hit (none is left standing after its file changed)", unused.length === 0,
+       unused.length ? "NO LONGER HIT: " + unused.map((k) => k.file + ":" + k.module).join(", ") : KNOWN.length + " exceptions, each still found by the scan");
     ok("!! nothing unbound outside the named exception", unexplained.length === 0,
        unexplained.length ? "UNBOUND: " + unexplained.map((r) => r.file + ":" + r.module).join(", ")
-                          : all.length + " hit(s), all of them the one named false positive");
+                          : all.length + " hit(s), every one a NAMED false positive (" + KNOWN.length + " named)");
     ok("...and the exception is NAMED with its reason", KNOWN.every((k) => (k.why || "").length > 20),
        KNOWN[0].file + " -- " + KNOWN[0].why + ". A wildcard here is how a class stops being visible.");
     ok("the scan covers more than one directory", DIRS.length >= 5, DIRS.length + " directories");

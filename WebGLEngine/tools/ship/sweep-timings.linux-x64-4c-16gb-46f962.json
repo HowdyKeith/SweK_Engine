@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-21T16:17:37.167Z",
+ "captured": "2026-12-21T18:02:29.671Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -165,7 +165,27 @@
   "tools/ship/orreryAuthor-selfcheck.mjs": 1911,
   "tools/ship/orreryUniverse-selfcheck.mjs": 41,
   "ui/stageFlags-selfcheck.mjs": 249,
-  "tools/ship/afterstrikeBomber-selfcheck.mjs": 8304
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": 8304,
+  "brain/subFleetFrontier-selfcheck.mjs": 6606,
+  "brain/subFleetHold-selfcheck.mjs": 2837,
+  "brain/subFleetLate-selfcheck.mjs": 26135,
+  "brain/subFleetRoute-selfcheck.mjs": 4021,
+  "brain/subFleetShort-selfcheck.mjs": 6202,
+  "brain/subFleetSweep-selfcheck.mjs": 6372,
+  "brain/subFleetVertical-selfcheck.mjs": 3052,
+  "brain/subFleetWatchdog-selfcheck.mjs": 10569,
+  "brain/subRoughFloor-selfcheck.mjs": 785,
+  "brain/subTurnFilter-selfcheck.mjs": 5432,
+  "render/tsncDecode-selfcheck.mjs": 679,
+  "tools/ship/headToHead169-selfcheck.mjs": 62,
+  "tools/ship/headToHead170-selfcheck.mjs": 64,
+  "tools/ship/tsncRig-selfcheck.mjs": 33,
+  "tools/ship/vpxLoop-selfcheck.mjs": 146,
+  "tools/ship/vpxLoopR-selfcheck.mjs": 92,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 140207,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 125416,
+  "tools/ship/vpxLoopS-selfcheck.mjs": 116,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 171633
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -330,7 +350,27 @@
   "tools/ship/orreryAuthor-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
   "tools/ship/orreryUniverse-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
   "ui/stageFlags-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
-  "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-21T16:17:37.167Z"
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-21T16:17:37.167Z",
+  "brain/subFleetFrontier-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetHold-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetLate-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetRoute-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetShort-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetSweep-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetVertical-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subFleetWatchdog-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subRoughFloor-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "brain/subTurnFilter-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "render/tsncDecode-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/headToHead169-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/headToHead170-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/tsncRig-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoop-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoopR-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoopS-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -495,7 +535,27 @@
   "tools/ship/orreryAuthor-selfcheck.mjs": "alone",
   "tools/ship/orreryUniverse-selfcheck.mjs": "alone",
   "ui/stageFlags-selfcheck.mjs": "alone",
-  "tools/ship/afterstrikeBomber-selfcheck.mjs": "alone"
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": "alone",
+  "brain/subFleetFrontier-selfcheck.mjs": "alone",
+  "brain/subFleetHold-selfcheck.mjs": "alone",
+  "brain/subFleetLate-selfcheck.mjs": "alone",
+  "brain/subFleetRoute-selfcheck.mjs": "alone",
+  "brain/subFleetShort-selfcheck.mjs": "alone",
+  "brain/subFleetSweep-selfcheck.mjs": "alone",
+  "brain/subFleetVertical-selfcheck.mjs": "alone",
+  "brain/subFleetWatchdog-selfcheck.mjs": "alone",
+  "brain/subRoughFloor-selfcheck.mjs": "alone",
+  "brain/subTurnFilter-selfcheck.mjs": "alone",
+  "render/tsncDecode-selfcheck.mjs": "alone",
+  "tools/ship/headToHead169-selfcheck.mjs": "alone",
+  "tools/ship/headToHead170-selfcheck.mjs": "alone",
+  "tools/ship/tsncRig-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoop-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopR-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopS-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -660,7 +720,27 @@
   "tools/ship/orreryAuthor-selfcheck.mjs": 0,
   "tools/ship/orreryUniverse-selfcheck.mjs": 0,
   "ui/stageFlags-selfcheck.mjs": 0,
-  "tools/ship/afterstrikeBomber-selfcheck.mjs": 0
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": 0,
+  "brain/subFleetFrontier-selfcheck.mjs": 0,
+  "brain/subFleetHold-selfcheck.mjs": 0,
+  "brain/subFleetLate-selfcheck.mjs": 0,
+  "brain/subFleetRoute-selfcheck.mjs": 0,
+  "brain/subFleetShort-selfcheck.mjs": 0,
+  "brain/subFleetSweep-selfcheck.mjs": 0,
+  "brain/subFleetVertical-selfcheck.mjs": 0,
+  "brain/subFleetWatchdog-selfcheck.mjs": 0,
+  "brain/subRoughFloor-selfcheck.mjs": 0,
+  "brain/subTurnFilter-selfcheck.mjs": 0,
+  "render/tsncDecode-selfcheck.mjs": 0,
+  "tools/ship/headToHead169-selfcheck.mjs": 0,
+  "tools/ship/headToHead170-selfcheck.mjs": 0,
+  "tools/ship/tsncRig-selfcheck.mjs": 0,
+  "tools/ship/vpxLoop-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopR-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 1,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopS-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1389,6 +1469,105 @@
    8579,
    8530,
    8304
+  ],
+  "brain/subFleetFrontier-selfcheck.mjs": [
+   6504,
+   6602,
+   6606
+  ],
+  "brain/subFleetHold-selfcheck.mjs": [
+   2749,
+   2792,
+   2837
+  ],
+  "brain/subFleetLate-selfcheck.mjs": [
+   26855,
+   28661,
+   26135
+  ],
+  "brain/subFleetRoute-selfcheck.mjs": [
+   4314,
+   5786,
+   4021
+  ],
+  "brain/subFleetShort-selfcheck.mjs": [
+   6477,
+   7028,
+   6202
+  ],
+  "brain/subFleetSweep-selfcheck.mjs": [
+   6392,
+   6243,
+   6372
+  ],
+  "brain/subFleetVertical-selfcheck.mjs": [
+   3144,
+   3192,
+   3052
+  ],
+  "brain/subFleetWatchdog-selfcheck.mjs": [
+   10938,
+   11709,
+   10569
+  ],
+  "brain/subRoughFloor-selfcheck.mjs": [
+   682,
+   767,
+   785
+  ],
+  "brain/subTurnFilter-selfcheck.mjs": [
+   4963,
+   5285,
+   5432
+  ],
+  "render/tsncDecode-selfcheck.mjs": [
+   744,
+   873,
+   679
+  ],
+  "tools/ship/headToHead169-selfcheck.mjs": [
+   65,
+   80,
+   62
+  ],
+  "tools/ship/headToHead170-selfcheck.mjs": [
+   64,
+   68,
+   64
+  ],
+  "tools/ship/tsncRig-selfcheck.mjs": [
+   30,
+   30,
+   33
+  ],
+  "tools/ship/vpxLoop-selfcheck.mjs": [
+   153,
+   175,
+   146
+  ],
+  "tools/ship/vpxLoopR-selfcheck.mjs": [
+   90,
+   107,
+   92
+  ],
+  "tools/ship/vpxLoopRun-selfcheck.mjs": [
+   151174,
+   121102,
+   125416
+  ],
+  "tools/ship/vpxLoopS-selfcheck.mjs": [
+   121,
+   164,
+   116
+  ],
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": [
+   181048,
+   144159,
+   171633
+  ],
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": [
+   162796,
+   140207
   ]
  }
 }

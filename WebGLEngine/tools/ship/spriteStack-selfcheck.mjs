@@ -85,11 +85,17 @@
 //   and always has visible stacks); the pure gate carries those two.
 //   NOT sabotaged: the G2-G5 and T1-T3 verdict lines (readings, which cannot go red by design), and the page's WEBGL_debug_renderer_info read (R8 covers the test of its answer).
 //
+// v4951 (the ship, 2026-12-21): the no-DOM row read the module through two hand-written comment regexes, which commentFalsePass cannot see
+// and so named GENUINE (render/spriteStack.mjs mentions "window" in comments). It reads through sourceScan's noComments now. Two sabotages,
+// each restored md5-identical: C1 the row reads the raw text -> 1 RED (that row, on the comments); C2 `const __w = typeof window;` appended
+// to render/spriteStack.mjs -> 1 RED (that row).
+//
 // Run: node tools/ship/spriteStack-selfcheck.mjs      (exit 0 all pass, 1 on any fail)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { noComments } from "./sourceScan.mjs";
 import * as THREE from "../../vendor/three/three.module.js";
 import { voxelizeObject } from "../../ui/assetVoxelizer.js";
 import {
@@ -397,7 +403,7 @@ console.log("\n8. THE THREE.JS SIDE THAT NEEDS NO GL: THE GEOMETRY, THE MATERIAL
 console.log("\n9. THE FILES THEMSELVES");
 {
     const src = fs.readFileSync(path.join(ENG, "render/spriteStack.mjs"), "utf8"), srcT = fs.readFileSync(path.join(ENG, "render/spriteStackThree.js"), "utf8");
-    ok("render/spriteStack.mjs imports nothing (no three, no fs, no DOM): the whole data side runs anywhere", !/^\s*import\s/m.test(src) && !/\bdocument\b|\bwindow\b|require\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")));
+    ok("render/spriteStack.mjs imports nothing (no three, no fs, no DOM): the whole data side runs anywhere", !/^\s*import\s/m.test(src) && !/\bdocument\b|\bwindow\b|require\(/.test(noComments(src)));   // v4951: the tree's comment strip (sourceScan), not a hand-written pair of regexes commentFalsePass cannot see
     ok("render/spriteStackThree.js imports only the stack module and takes three as a parameter", (srcT.match(/^\s*import\s.*$/gm) || []).length === 1 && /from "\.\/spriteStack\.mjs"/.test(srcT) && !/from "three"/.test(srcT));
     ok("both new render files are ASCII only", !/[^\x00-\x7F]/.test(src) && !/[^\x00-\x7F]/.test(srcT));
     ok("the registration came first: docs/sprite-stacking.md exists and names every row id this gate reads", (() => { const d = fs.readFileSync(path.join(ENG, "docs/sprite-stacking.md"), "utf8"); return ["P1", "P2", "P3", "G1", "G2", "G3", "G4", "G5", "E1", "E2", "E3", "E4", "T1", "T2", "T3"].every((r) => new RegExp("\\| " + r + " \\|").test(d)); })());

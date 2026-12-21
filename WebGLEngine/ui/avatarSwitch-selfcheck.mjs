@@ -1,6 +1,6 @@
 // WebGLEngine/ui/avatarSwitch-selfcheck.mjs — v3555
 //
-// Run: node ui/avatarSwitch-selfcheck.mjs   (~0.1s — MEASURED individually)
+// Run: node ui/avatarSwitch-selfcheck.mjs   (~0.04s -- re-measured at the v4951 ship: 31-35 ms alone on a 4-core box, the record's 36 ms agrees; it read ~0.1s, MEASURED individually)
 // Gated by tools/ship/selfchecks.mjs (tree walk).
 //
 // Three avatar surfaces in one box on server.html, rotated by a corner button: the SVG robot, RobotExpressive

@@ -329,11 +329,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
         "tools/ship/subCurrentStudy.mjs",
-        "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
-        "tools/ship/subTerrainStudy.mjs",
         // v4936 -- ARRIVED through the publish merge of the seven open branches: series B's FOLLOW-UP 13 and 14 commands (brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly line's two topology bakers, run once to write the brain modules' topology and named by those modules' headers as where it came from. RECORDED by name, a rise said as one; glbConformance, takeTankDropout and tankFlyCxBench left the census in the same merge and stay listed (a departure is never asserted on).
         "tools/ship/subReconcileStudy.mjs",
         // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
@@ -386,6 +384,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
+        // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 236 -> 236, two ARRIVED and two PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs (Rounds R and S's hand-run commands, merged from claude/swek-engine-upgrade-ugijhw; only their gates import them, and a gate is never a non-gate importer); recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, deleted above: tools/ship/subFleetStudy.mjs and tools/ship/subTerrainStudy.mjs, now imported by the keel-stall studies the merge brought (subFleetShortStudy, subRoughFloorStudy).
+        "tools/ship/vpxLoopR.mjs",
+        "tools/ship/vpxLoopS.mjs",
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     // 2026-12-18 (v4950) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 481 -> 422. 62 PAID DOWN, and their names are deleted from the set below so a re-arrival is a red and not a
@@ -766,11 +767,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED in the prose-rescued population through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
         "tools/ship/subCurrentStudy.mjs",
-        "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
-        "tools/ship/subTerrainStudy.mjs",
         // 2026-11-27 -- ARRIVED through the publish merge of the open branches: series B's FOLLOW-UP 13 and 14 commands (tools/ship/subReconcileStudy.mjs and
         // subNoiseStudy.mjs; brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly
         // line's two topology bakers (tools/bakeCompassRingTopology.mjs and tools/bakeGfVisualTopology.mjs), run once to write the topology the brain modules
@@ -863,7 +862,9 @@ export const RECORDED = Object.freeze({
         // callers are its two gates (the Run gate drives it by an imported function, and a gate is never a non-gate importer) and prose; recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/ship/flyBridgeSpread.mjs
         // (round B's command), deleted from the set above so a re-arrival is a red. WHY the gate now reads it as imported is NOT established here: tools/ship/flyBridgeCold.mjs imports seriesBuffer from it and the same line has stood since round H,
         // so the census read it as held off by a mention at the last afterVerdict and does not now; the set follows the reading, as at v4950.
-        "tools/ship/vpxProbe.mjs",
+        // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 429 -> 428, two ARRIVED and three PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs, Rounds R and S's hand-run commands (merged from claude/swek-engine-upgrade-ugijhw), whose only callers are their gates and prose, as vpxProbe's were at Round I; recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, each by a real import the merge brought, deleted above so a re-arrival is a red: tools/ship/vpxProbe.mjs (vpxLoopR.mjs imports it), tools/ship/subFleetStudy.mjs (subFleetShortStudy.mjs and subFleetHoldStudy.mjs import it) and tools/ship/subTerrainStudy.mjs (subRoughFloorStudy.mjs imports it).
+        "tools/ship/vpxLoopR.mjs",
+        "tools/ship/vpxLoopS.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

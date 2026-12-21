@@ -205,12 +205,34 @@ export function looksLikeCondition(arg) {
     return /===|!==|==|!=|<=|>=|&&|\|\||\.test\(|\.includes\(|\.every\(|\.some\(|^!/.test(t);
 }
 
+// *** v4951 (the ship) -- A HELPER THAT CALLS A FUNCTION CONDITION IS READ, NOT ASSUMED AWAY. ***
+// The merge of claude/swek-engine-upgrade-ugijhw brought four gates (vpxLoop, vpxLoopR, vpxLoopS and
+// vpxLoopSRun -selfcheck) whose own ok() starts `if (typeof cond === "function") cond = cond();`: the helper
+// calls the arrow itself, so `ok(name, () => ...)` in those files IS evaluated, and is not a function object
+// standing in for true. The arrow scan below reads call sites only and assumed every helper is the plain one,
+// so the census came back with 79 arrowNotInvoked suspects, every one in those four files and none of them
+// async. A file's own definition decides now. When its helper calls whatever arrives in the condition slot, a
+// plain arrow there is not a suspect. An ASYNC arrow still is, as asyncIife: the helper is handed a promise,
+// which is always truthy. A helper written over several lines, or one that calls a different parameter, is
+// not recognised, and its arrows are still flagged: the reader errs toward reporting.
+export function helperInvokes(src, signature = SIG.nameFirst) {
+    if (signature !== SIG.nameFirst) return false;
+    const code = stripComments(src);
+    const def = code.match(/^[ \t]*(?:const|let)\s+ok\s*=\s*\(([^)]*)\)\s*=>[^\n]*|^[ \t]*function\s+ok\s*\(([^)]*)\)[^\n]*/m);
+    if (!def) return false;
+    const params = (def[1] ?? def[2]).split(",").map((p) => p.trim().replace(/\s*=[\s\S]*$/, ""));
+    const cond = params[1];
+    if (!cond || !/^[A-Za-z_]\w*$/.test(cond)) return false;
+    return new RegExp(`typeof\\s+${cond}\\s*===?\\s*["']function["'][^\\n]*?\\b${cond}\\s*=\\s*${cond}\\s*\\(\\s*\\)`).test(def[0]);
+}
+
 /**
  * Call sites where a non-boolean provably reaches the condition slot. `src` is passed in rather than read, so
  * the gate can hand this a fixture -- the whole point, given the tree's own answer today is zero.
  */
 export function suspectCalls(src, signature = SIG.nameFirst) {
     const code = stripComments(src);
+    const viaHelper = helperInvokes(src, signature);
     const found = [];
     if (signature === SIG.condFirst) {
         const re = /\bok\(\s*(["'`])(?:[^\\]|\\.)*?\1\s*,/g;
@@ -268,7 +290,10 @@ export function suspectCalls(src, signature = SIG.nameFirst) {
         }
         while (i < code.length && /\s/.test(code[i])) i++;
         const invoked = code[i] === "(";
-        if (!invoked) found.push({ shape: SHAPE.arrowNotInvoked, at: m.index, text: m[0].replace(/\s+/g, " ") });
+        if (!invoked && viaHelper) {                 // v4951: the file's own helper calls it (see helperInvokes)
+            if (isAsync) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
+        }
+        else if (!invoked) found.push({ shape: SHAPE.arrowNotInvoked, at: m.index, text: m[0].replace(/\s+/g, " ") });
         else if (isAsync && !isAwait) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
     }
     return found;
@@ -1068,8 +1093,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-20 (Round L): +3 gates, spriteStackL, spriteStackOvRun and spriteStackLRun, the same shape: 3067/3033/2982/2867 -> 3070/3036/2985/2870; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3067 -> 3070, usesOk 3033 -> 3036, definesOk 2982 -> 2985, nameFirst 2867 -> 2870), nothing hand-adjusted.
     // 2026-12-20 (Round M): +2 gates, spriteStackM and spriteStackMRun, the same shape: 3070/3036/2985/2870 -> 3072/3038/2987/2872; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3070 -> 3072, usesOk 3036 -> 3038, definesOk 2985 -> 2987, nameFirst 2870 -> 2872), nothing hand-adjusted
     // 2026-12-21 (Round P): +2 gates, spriteStackP and spriteStackPRun: 3072/3038/2987/2872 -> 3074/3040/2989/2874, and distinctDefinitions 65 -> 66. The new definition is spriteStackP-selfcheck's own spelling of ok, `(label, cond, detail) => { if (cond) passes++; else fails++; ... }`, which no other gate uses (the Run gate uses the shared `(name, cond, detail) => { n++; ... }` spelling); it is name-first like the rest. Read off the gate's own DRIFTED line (gates 3072 -> 3074, usesOk 3038 -> 3040, definesOk 2987 -> 2989, distinctDefinitions 65 -> 66, nameFirst 2872 -> 2874), nothing hand-adjusted; recorded by me, not on Keith's direction.
-    gates: 3074, usesOk: 3040, definesOk: 2989, importsOk: 0,
-    distinctDefinitions: 66, nameFirst: 2874, condFirst: 100, unknownSignature: 66,
+    // v4951 (the ship, 2026-12-21): +22 gates, five chat branches merged plus nothing of this branch's own: 3074/3040/2989/2874 -> 3096/3061/3010/2895 (one of the 22 calls no ok()), distinctDefinitions 66 -> 67 (the VPX gates' helper, which calls a function condition). The first census on the merged tree also said suspects 0 -> 79: every one an arrow in vpxLoop, vpxLoopR, vpxLoopS or vpxLoopSRun -selfcheck, whose own helper calls it, none async. That was the scan's mistake, not the gates': helperInvokes now reads the file's helper, gated by four rows and four sabotages, and suspects is 0 again. Read off the gate's own DRIFTED line, nothing hand-adjusted.
+    gates: 3096, usesOk: 3061, definesOk: 3010, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2895, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
