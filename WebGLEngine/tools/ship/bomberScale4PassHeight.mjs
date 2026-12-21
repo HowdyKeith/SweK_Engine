@@ -1,6 +1,8 @@
 // WebGLEngine/tools/ship/bomberScale4PassHeight.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// HOW HIGH THE JET GETS THROUGH THE PASS AT SCALE 4, A DIAGNOSTIC (registered first in docs/BOMBER-SCALE4-PASSHEIGHT.md, before this code). NO CHANGE TO THE FIGHT: the vertical round's arms
+// HOW HIGH THE JET GETS THROUGH THE PASS AT SCALE 4, A DIAGNOSTIC (registered first in docs/BOMBER-SCALE4-PASSHEIGHT.md, before this code; its first run was VOID and this
+// file now flies the re-run, docs/BOMBER-SCALE4-PASSHEIGHT2.md, with one correction: a collision is credited to the pass that ended within 0.2 s before it, because the arena reports a ram
+// from the closest approach between two ticks, one tick after the range has begun to open. The first run's record, brain/rig-results/bomber-scale4-passheight.json, stays as committed). NO CHANGE TO THE FIGHT: the vertical round's arms
 // (tools/ship/bomberScale4Vertical.mjs armArena, imported), seeds 3101-3132. A PASS is one approach of one jet, from within 650 m and closing until the range stops closing, it rams, or the attack
 // ends. Per pass: dz (height above the bomber's centre) at 650 m, at 350 m and at the closest approach; the closest range and sideways offset; from 350 m to the closest, the median climb rate and
 // commanded dz; the time; and whether it rammed, checked against the arena's collisions.
@@ -14,8 +16,9 @@ import * as D from "../../brain/dogfightTask.mjs";
 import * as SV from "./bomberScale4Vertical.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const OUT = path.join(HERE, "..", "..", "brain", "rig-results", "bomber-scale4-passheight.json");
-export const SEEDS = Object.freeze(Array.from({ length: 32 }, (_, i) => 3101 + i));
+export const OUT = path.join(HERE, "..", "..", "brain", "rig-results", "bomber-scale4-passheight2.json");   // the re-run's; the first run's was bomber-scale4-passheight.json
+export const SEEDS = Object.freeze(Array.from({ length: 32 }, (_, i) => 3201 + i));   // the re-run's fresh seeds; the first run flew 3101-3132
+export const LATE_RAM_S = 0.2;   // the re-run's correction
 export const ARMS = SV.ARMS, OPEN_M = 650, WINDOW_M = 350;
 const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -34,10 +37,13 @@ export function commandedDz(arm, c, b) {
 export function flyArm(seed, arm) {
     const { arena } = SV.armArena(seed, arm), b = arena.crafts[0], jets = arena.crafts.slice(1), cur = new Map(), done = [];
     let rams = 0, collisions = 0;
+    const lastClosed = new Map();
     const close = (id, rammed = false) => { const P = cur.get(id); if (!P) return; cur.delete(id);
         done.push({ id, k: P.k, dz650: r1(P.dz650), dz350: P.dz350 === null ? null : r1(P.dz350), dzClosest: r1(P.best.dz), rClosest: r1(P.best.r), lateralClosest: r1(P.best.lateral),
             climb: P.win.length ? r1(median(P.win.map((w) => w.climb))) : null, cmdDz: P.win.length ? r1(median(P.win.map((w) => w.cmd))) : null,
-            tWindow: P.t350 === null ? null : Math.round((P.best.t - P.t350) * 100) / 100, rammed }); if (rammed) rams++; };
+            tWindow: P.t350 === null ? null : Math.round((P.best.t - P.t350) * 100) / 100, rammed }); if (rammed) rams++; lastClosed.set(id, { idx: done.length - 1, t: arena.t }); };
+    const ram = (id) => { if (cur.has(id)) return close(id, true); const lc = lastClosed.get(id);
+        if (lc && arena.t - lc.t <= LATE_RAM_S + 1e-9 && !done[lc.idx].rammed) { done[lc.idx].rammed = true; rams++; } };
     while (!arena.done) {
         if (b.status === "airborne") for (const c of jets) {
             if (c.status !== "airborne") continue;
@@ -50,7 +56,7 @@ export function flyArm(seed, arm) {
             if (g.r <= WINDOW_M) { if (Q.dz350 === null) { Q.dz350 = g.dz; Q.t350 = arena.t; } Q.win.push({ climb: c.state.vel[2], cmd: commandedDz(arm, c, b) }); }
         }
         A.stepArena(arena);
-        for (const e of arena.events) if (e.type === "collision" && e.with === b.id) { collisions++; close(e.craft, true); }
+        for (const e of arena.events) if (e.type === "collision" && e.with === b.id) { collisions++; ram(e.craft); }
     }
     for (const id of [...cur.keys()]) close(id);
     return { seed, arm, t: arena.t, check: { rams, collisions }, passes: done };
@@ -78,6 +84,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     if (fs.existsSync(OUT)) { console.error(`bomberScale4PassHeight: ${OUT} is already there -- the diagnostic has been run once and is not run again`); process.exit(1); }
     const fights = []; for (const arm of ARMS) for (const s of SEEDS) { fights.push(flyArm(s, arm)); console.error(`flown ${arm} seed ${s}`); }
-    fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberScale4PassHeight.mjs", registered: "docs/BOMBER-SCALE4-PASSHEIGHT.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, fights }) + "\n");
+    fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: "tools/ship/bomberScale4PassHeight.mjs", registered: "docs/BOMBER-SCALE4-PASSHEIGHT2.md", when: new Date().toISOString(), seeds: SEEDS, arms: ARMS, fights }) + "\n");
     console.error(`wrote ${path.relative(process.cwd(), OUT)}`);
 }
