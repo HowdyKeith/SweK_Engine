@@ -31,8 +31,8 @@ export function armArena(seed, arm) {
 }
 export const flyArm = (seed, arm) => ({ ...JC.flyArm(seed, arm, armArena(seed, arm)), arm });
 
-export function report(fights) {
-    return Object.fromEntries(ARMS.map((a) => {
+export function report(fights, arms = ARMS) {   // arms: 2026-12-21, for docs/BOMBER-SCALE4-VERTICAL.md; the first is the baseline
+    return Object.fromEntries(arms.map((a) => {
         const Fs = fights.filter((f) => f.arm === a), all = Fs.flatMap((f) => f.fighters), hb = all.flatMap((x) => x.extra.handBacks), left = all.filter((x) => x.leftAt !== null);
         const firstHits = Fs.reduce((s, f) => { const ts = f.fighters.map((x) => x.extra.takenAtSecond).filter((v) => v !== null); return s + (ts.length ? Math.min(...ts) : f.roundsHit); }, 0);
         return [a, { of: Fs.length, shotDown: Fs.filter((f) => f.bomberStatus === "destroyed").length, rammed: Fs.filter((f) => f.bomberStatus === "collided").length,
@@ -42,9 +42,9 @@ export function report(fights) {
             left: left.length, again: left.filter((x) => x.extra.attacks >= 2).length, handBacks: hb.length, lined: hb.filter((h) => h.linedUp).length }];
     }));
 }
-export function reading(fights) {
-    const per = report(fights), B = per.base, out = { per };
-    for (const a of ARMS.slice(1)) {
+export function reading(fights, arms = ARMS) {
+    const per = report(fights, arms), B = per[arms[0]], out = { per };
+    for (const a of arms.slice(1)) {
         const S = per[a], happens = S.left > 0 && S.again >= 0.5 * S.left, linesUp = S.handBacks > 0 && S.lined >= 0.5 * S.handBacks, v = !(happens && linesUp);
         out[a] = { checks: { happens, linesUp }, r1: v ? "VOID" : S.rammed <= B.rammed - BARS.rams ? "IT TAKES OUT THE RAMS" : "NOT SHOWN",
             r2: v ? "VOID" : S.shotDown >= BARS.gunfire ? "GUNFIRE STILL WINS" : "NOT SHOWN",
