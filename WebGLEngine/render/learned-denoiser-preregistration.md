@@ -13149,6 +13149,51 @@ before it is read. Section 216 reads them.
 
 (Section 216 is held for round 97's verdict.)
 
+## 216. ROUND 97's VERDICT -- H97 HOLDS: U_TN's WEIGHTS HOLD TO THE CPU ON THE 1080, AND THE CHAIN WITH U_TN COSTS 1.212 AND 1.216 x THE CHAIN. U_TN IS READY FOR KEITH's CALL
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the GTX 1080 (nvidia pascal, D3D12 driver 32.0.15.8180, Chromium 160.0.8195.19), all
+at 3670a72d, the round's code commit, made in one session in letter order (15:43, 15:53 and 16:03 UTC on 2026-12-18). They were committed byte for
+byte and unread (129cc40a) before they were read.
+
+**Which runs count, by section 209's rule** (render/timingRule.mjs's countRuns): **w** is the warm-up and never counts. **a** and **b** both count
+(every gate green, exit 0), so the runs stop at b, the second that counts. No run crashed or was red. The Intel was not run; it decides nothing.
+
+**The verdict: H97 HOLDS** (h97 over a and b).
+
+| run | U_TN's packed input | U_TN's image | the chain with U_TN | the chain with its history | **ratio** | the chain with U_TH (same run) |
+|---|---|---|---|---|---|---|
+| a | 1.781e-6 | 1.748e-7 | 39.102 ms | 32.254 ms | **1.212** | 38.027 ms (1.219 x its own chain, 31.184) |
+| b | 1.781e-6 | 1.748e-7 | 38.905 ms | 31.983 ms | **1.216** | 38.568 ms (1.213 x, 31.800) |
+| w (not counted) | 1.781e-6 | 1.748e-7 | 38.896 ms | 32.069 ms | 1.213 | 39.324 ms (1.211 x, 32.476) |
+
+Every pass on the device's clock. Parity holds in both counting runs, within 1e-5 and 1e-4 by more than five times and five hundred times; the
+1080's errors are SwiftShader's to within a factor of 1.3 (1.369e-6 and 1.243e-7). Both ratios are under 1.25.
+
+**The description, deciding nothing.**
+- **What U_TN adds to the chain: 6.848 ms in a and 6.922 in b. What U_TH adds in the same runs: 6.843 and 6.768.** The same passes with other
+  weights cost the same, to within 0.15 ms: accumU 0.79-0.82, the coalesced pack 1.35-1.39, the four layers 1.55 / 1.42 / 1.42 / 0.26, the
+  upsample-hold-composite 0.41.
+- The chain with U_TN over the chain with U_TH, each from its own drive: 1.028 in a, 1.009 in b (0.989 in w). The spread is the chain's own from
+  drive to drive (31.2-32.5 ms with nothing added), not U_TN's.
+
+**An error in section 215, said first.** Its P2 read "1.09-1.13 (U_TH's was 1.106 in section 200)". **That 1.106 was U_TQ's ratio on the 1080,
+not U_TH's.** Section 200's 1080 rows are the ?ut=q drive. U_TH's own ratio with the coalesced pack was 1.181-1.183 in round 76 (section 175), and
+it is 1.211-1.219 in these runs: the chain without U_TH has got faster since (31.2-32.5 ms against 37.3-37.8 then) while U_TH adds about the same
+6.8 ms, so the same cost is a larger share. P2's range was built on the wrong figure. The verdict does not depend on it: H97's threshold is section
+172's 1.25, fixed before any of this.
+
+**The predictions.**
+- **P1 HELD:** U_TN's parity rows held on SwiftShader and on the 1080. The Intel was not run.
+- **P2 MISSED:** the ratio is 1.212-1.216, not 1.09-1.13 -- the range came from U_TQ's figure, as said above. H97 holds, as P2 also said.
+- **P3 MISSED in one counting run:** the chain with U_TN is 1.028 x the chain with U_TH in run a (2.8 %, past the 2 % predicted) and 1.009 in b.
+  Measured by what each net adds to its own drive's chain, the two are within 0.15 ms in both runs; the 2.8 % is the chain's drive-to-drive
+  spread, which P3 did not allow for.
+
+**What it means, as section 215 fixed it** (its "H97 holds" reading). **U_TN is ready to replace U_TH on the 1080 class. The switch is Keith's
+call.** On his yes: UT_NET_BY_ADAPTER's two 1080 entries name UTN_NET, denoise.html's chain runs it there, and the temporal page's default becomes
+U_TN. The Intel class keeps U_TQ, and round 98 (section 217) asks whether U_TQ gains from the same loss. Not asked here, and still open: whether
+U_TN keeps its gain when the objects or the lights move.
+
 ## 217. ROUND 98 -- U_TQ ON THE CROP-NORMALISED LOSS: DOES ROUND 95's LOSS GIVE THE INTEL CLASS's NET WHAT IT GAVE U_TH? FIXED BEFORE ITS CODE
 
 **Why.** Section 212: trained on a loss where each crop counts as its share of its own error at r = 0, U_TH's shape (U_TN) took 6.93 % off Bt

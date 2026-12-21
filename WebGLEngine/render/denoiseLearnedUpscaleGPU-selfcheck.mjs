@@ -40,6 +40,10 @@
 //   calling P2 missed, N5 it keeping U_TQ out of the chain, N6 its added time 95-101 (what I first wrote), N9 the page ignoring the class's
 //   net -> 1 red each; N1 run a with U_TQ typed 543.881 ms, N2 run c's chain typed 420.983 ms, N7 the Intel key out of UTH_BY_ADAPTER, N8 the
 //   Intel class's net U_TH -> 2 red each.
+// SECTION 216 (round 97's verdict rows, 2026-12-19, sabotaged in the committed reports, the registration and h97, each restored byte-identical):
+//   X3 run a's packed input typed 2.781e-5, X4 section 216 saying H97 fails, X5 it calling P2 held, X6 it naming the 1.106 U_TH's, X7 run b's
+//   ratio typed 1.206 in its table, X8 h97 without the parity -> 1 red each; X1 run a with U_TN typed 40.102 ms, X2 run b's chain typed
+//   30.983 ms -> 2 red each.
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -474,7 +478,31 @@ console.log("\n9. SECTION 200: ROUND 90's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i200 = reg.indexOf("## 200."), s200 = reg.slice(i200, reg.indexOf("\n## ", i200 + 1) > 0 ? reg.indexOf("\n## ", i200 + 1) : undefined);
     ok("  section 200 says H90 holds, which runs count and why, P1-P3 held, and that U_TQ goes into the Intel's chain through a net per GPU class -- which UTH_BY_ADAPTER and UT_NET_BY_ADAPTER now carry",
         i200 > 0 && /\*\*The verdict: H90 HOLDS\*\*/.test(s200) && /\*\*P1 HELD:\*\*/.test(s200) && /\*\*P2 HELD:\*\*/.test(s200) && /\*\*P3 HELD:\*\*/.test(s200) && /U_TQ goes into the Intel's chain/.test(s200) && /committed\s+unread/.test(s200) && /added 95-98 ms goes, in the counting runs/.test(s200) &&
-        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTH_NET);
+        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET); // U_TH until section 216
+}
+
+console.log("\n10. SECTION 216: ROUND 97's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const TR = await imp("render/timingRule.mjs");
+    const rd = (k) => JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-s215-${k}-gtx1080.json`), "utf8")), near = (x, y, e = 5e-4) => Math.abs(x - y) < e;
+    const R = { w: rd("w"), a: rd("a"), b: rd("b") }, Q = Object.fromEntries(Object.keys(R).map((k) => [k, G.readH97(R[k])])), U = Object.fromEntries(Object.keys(R).map((k) => [k, G.readH76(R[k])]));
+    const C = TR.countRuns(["w", "a", "b"].map((k) => ({ letter: k, report: R[k] })));
+    ok("!! the three 1080 reports at 3670a72d on Chromium 160, every gate green; by section 209's rule w is the warm-up, a and b count, and the runs stop at b",
+        Object.keys(R).every((k) => R[k].commit.startsWith("3670a72d") && /Chromium 160\.0\.8195\.19/.test(R[k].browsers[0]) && R[k].gates.every((x) => x.ok) && TR.runOutcome(R[k]) === "counts" && Q[k].counts) &&
+        C.warmup === "w" && C.counting.join() === "a,b" && C.complete && C.stopAt === "b" && C.notCounting.length === 0);
+    ok("!! *** H97 HOLDS: the chain with U_TN over the chain 1.212 (39.102 / 32.254 ms) and 1.216 (38.905 / 31.983) in the counting runs, parity 1.781e-6 and 1.748e-7 in both; the warm-up's 1.213 does not count ***",
+        G.h97([Q.a, Q.b]) === "holds" && Q.a.withUT === 39.102 && Q.a.without === 32.254 && Q.b.withUT === 38.905 && Q.b.without === 31.983 && near(Q.a.ratio, 1.2123) && near(Q.b.ratio, 1.2164) && near(Q.w.ratio, 1.2129) &&
+        [Q.a, Q.b, Q.w].every((q) => q.input === 1.781e-6 && q.image === 1.748e-7 && q.parity === true) && Math.max(Q.a.ratio, Q.b.ratio) < G.H75_RATIO);
+    const addN = ["a", "b"].map((k) => Q[k].withUT - Q[k].without), addH = ["a", "b"].map((k) => U[k].withUT - U[k].without);
+    ok("  the description: U_TN adds 6.848 and 6.922 ms, U_TH 6.843 and 6.768 in the same runs (within 0.15 ms); U_TH's own ratio 1.219 and 1.213; the chain with U_TN over the chain with U_TH 1.028 and 1.009 (0.989 in w)",
+        near(addN[0], 6.848, 0.002) && near(addN[1], 6.922, 0.002) && near(addH[0], 6.843, 0.002) && near(addH[1], 6.768, 0.002) && addN.every((x, i) => Math.abs(x - addH[i]) < 0.16) &&
+        near(U.a.ratio, 1.2194) && near(U.b.ratio, 1.2128) && near(Q.a.overUTH, 1.0283) && near(Q.b.overUTH, 1.0087) && near(Q.w.overUTH, 0.9891),
+        addN.map((x) => x.toFixed(3)).join(", ") + " vs " + addH.map((x) => x.toFixed(3)).join(", "));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i216 = reg.indexOf("## 216."), s216 = reg.slice(i216, reg.indexOf("\n## ", i216 + 1) > 0 ? reg.indexOf("\n## ", i216 + 1) : undefined);
+    ok("  section 216 says H97 holds, which runs count, P1 held, P2 missed on U_TQ's figure (section 215's error, said), P3 missed in run a, and that the switch is Keith's call -- which he made on 2026-12-20: UT_NET_BY_ADAPTER names U_TN for the 1080 class",
+        i216 > 0 && /\*\*The verdict: H97 HOLDS\*\*/.test(s216) && /\*\*P1 HELD:\*\*/.test(s216) && /\*\*P2 MISSED:\*\*/.test(s216) && /\*\*P3 MISSED in one counting run:\*\*/.test(s216) && /That 1\.106 was U_TQ's ratio on the 1080/.test(s216) &&
+        /committed byte for\s+byte and unread \(129cc40a\)/.test(s216) && /The switch is Keith's\s+call/.test(s216) && /\| a \| 1\.781e-6 \| 1\.748e-7 \| 39\.102 ms \| 32\.254 ms \| \*\*1\.212\*\*/.test(s216) &&
+        /\| b \| 1\.781e-6 \| 1\.748e-7 \| 38\.905 ms \| 31\.983 ms \| \*\*1\.216\*\*/.test(s216) && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET && G.utNetFor("Windows/nvidia/pascal") === G.UTN_NET && reg.indexOf("## 217.") > i216);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
