@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-21T15:38:56.585Z",
+ "captured": "2026-12-21T15:59:56.606Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -164,7 +164,8 @@
   "tools/ship/orreryFleet-selfcheck.mjs": 51007,
   "tools/ship/orreryAuthor-selfcheck.mjs": 1911,
   "tools/ship/orreryUniverse-selfcheck.mjs": 41,
-  "ui/stageFlags-selfcheck.mjs": 249
+  "ui/stageFlags-selfcheck.mjs": 249,
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": 3287
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -328,7 +329,8 @@
   "tools/ship/orreryFleet-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
   "tools/ship/orreryAuthor-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
   "tools/ship/orreryUniverse-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
-  "ui/stageFlags-selfcheck.mjs": "2026-12-21T15:38:56.585Z"
+  "ui/stageFlags-selfcheck.mjs": "2026-12-21T15:38:56.585Z",
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-21T15:59:56.606Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -492,7 +494,8 @@
   "tools/ship/orreryFleet-selfcheck.mjs": "alone",
   "tools/ship/orreryAuthor-selfcheck.mjs": "alone",
   "tools/ship/orreryUniverse-selfcheck.mjs": "alone",
-  "ui/stageFlags-selfcheck.mjs": "alone"
+  "ui/stageFlags-selfcheck.mjs": "alone",
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -656,7 +659,8 @@
   "tools/ship/orreryFleet-selfcheck.mjs": 0,
   "tools/ship/orreryAuthor-selfcheck.mjs": 0,
   "tools/ship/orreryUniverse-selfcheck.mjs": 0,
-  "ui/stageFlags-selfcheck.mjs": 0
+  "ui/stageFlags-selfcheck.mjs": 0,
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1380,6 +1384,11 @@
    289,
    261,
    249
+  ],
+  "tools/ship/afterstrikeBomber-selfcheck.mjs": [
+   3228,
+   3287,
+   3287
   ]
  }
 }

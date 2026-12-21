@@ -344,6 +344,22 @@
    "bytes": 34884
   },
   {
+   "name": "nightglass-afterstrike",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/nightglass-afterstrike",
+    "owner": "kevintngo",
+    "repo": "nightglass-afterstrike"
+   },
+   "bytes": 370255
+  },
+  {
    "name": "openultron",
    "kind": "collective",
    "who": "The OpenJarvis Authors",
@@ -670,6 +686,14 @@
    "bytes": 436554
   },
   {
+   "author": "Kevin Ngo",
+   "kind": "person",
+   "bodies": [
+    "nightglass-afterstrike"
+   ],
+   "bytes": 370255
+  },
+  {
    "author": "Jonathan Young",
    "kind": "person",
    "bodies": [
@@ -803,13 +827,13 @@
   }
  ],
  "counts": {
-  "bodies": 36,
-  "attributed": 26,
-  "authors": 20,
-  "covered": 26,
+  "bodies": 37,
+  "attributed": 27,
+  "authors": 21,
+  "covered": 27,
   "missing": 10,
-  "withUpstream": 27,
-  "person": 18,
+  "withUpstream": 28,
+  "person": 19,
   "collective": 8,
   "disclaimed": 9,
   "prose": 1,
