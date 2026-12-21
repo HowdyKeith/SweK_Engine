@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopsrun-5655da19-tqelsh",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopSRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-21T16:29:05Z",
+ "commit": "5655da195d31176eb67e1ecee097137483c63c09",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round S read: VPX loop with dead-ball pulse and multiball kept with its player; rows S0-ST read once from VPXLOOPS_JSON"
+}
