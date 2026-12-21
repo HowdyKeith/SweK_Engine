@@ -1,0 +1,63 @@
+{
+ "preset": "smoke",
+ "quality": "preview",
+ "ok": false,
+ "problems": [
+  "photo__wood_planks_grey: encoder exit 2147483668"
+ ],
+ "gpuList": [
+  {
+   "name": "gpu-0",
+   "description": "NVIDIA GeForce GTX 1080"
+  },
+  {
+   "name": "gpu-1",
+   "description": "NVIDIA GeForce GTX 1080"
+  }
+ ],
+ "sets": [
+  {
+   "set": "photo__wood_planks_grey",
+   "encode": {
+    "code": 2147483668,
+    "seconds": 1.1,
+    "timedOut": false,
+    "psnrDb": [],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[failed] Creating compression context  error 0x80000014"
+    ]
+   },
+   "ok": false,
+   "why": "encoder exit 2147483668"
+  }
+ ],
+ "notes": [],
+ "gpuListTail": [
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "gpu-1",
+  "  Description: NVIDIA GeForce GTX 1080",
+  "  Vendor ID: 0x10de",
+  "  Device ID: 0x1b80",
+  "  Adapter LUID: 0x00000000004aa758",
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "Intel(R) Texture Set Neural Compression",
+  "tsnc_encoder",
+  "Copyright (C) 2026 Intel Corporation. All rights reserved."
+ ],
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "binDir": "C:\\Users\\howdy\\.swek\\tsnc\\bin",
+ "scored": true,
+ "at": "2026-12-21T03:30:24.486Z"
+}

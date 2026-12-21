@@ -1,8 +1,8 @@
 {
  "id": "tsnc-smoke2",
- "n": 2,
+ "n": 3,
  "peer": "Greener",
  "exit": 1,
  "note": "the runner exited 1",
- "at": "2026-12-21T03:18:47.303Z"
+ "at": "2026-12-21T03:30:24.564Z"
 }

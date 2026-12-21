@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-smoke2",
+ "peer": "Greener",
+ "status": "failed",
+ "exit": 1,
+ "seconds": 45.102,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-own-sets-smoke--tsnc-own-sets-smoke.json",
+  "rig-out/tsnc-own-sets-smoke-part1.log",
+  "rig-out/tsnc-own-sets-smoke-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-21T03:30:24.564Z",
+ "note": "failed 3 times: the runner exited 1"
+}
