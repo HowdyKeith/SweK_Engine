@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxlooptrun-856ee641-tqf4sz",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopTRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-21T23:19:47Z",
+ "commit": "856ee64133339e178f24ca0a68654e20b8d5629e",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round T read: VPX loop where the held Kicker1 ball is let go by the table's own Gate_Hit; rows T0-TT read once from VPXLOOPT_JSON"
+}
