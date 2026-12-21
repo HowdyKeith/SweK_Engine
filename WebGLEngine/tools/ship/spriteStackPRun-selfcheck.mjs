@@ -119,6 +119,7 @@ async function pageScript(job) {
     }
     if (out.frames && out.frames.stack && out.frames.mesh) out.iou = WDm.coveredIou(out.frames.stack.data, out.frames.mesh.data);
     if (out.frames && out.frames.stack && out.frames.tight) out.iouTight = WDm.coveredIou(out.frames.stack.data, out.frames.tight.data);
+    if (out.frames && out.frames.stack && out.frames.tight) { const a = out.frames.stack.data, b = out.frames.tight.data; let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) d++; out.tightDiff = d; }
     delete out.frames;
     // ---- the six cells, two passes on the rig (the second in reverse order), one on SwiftShader
     for (let pass = 0; pass < job.passes; pass++) {
@@ -274,6 +275,7 @@ else {
         ok(`the frame at N = ${AD.FRAME_RUNG} is drawn with ${AD.FRAME_RUNG} stacks: one call and 2 x ${AD.FRAME_RUNG} x slices triangles, a non-empty picture, and the same covered count and hash as the block the page printed`, !!fa && fa.N === AD.FRAME_RUNG && fa.calls === 1 && fa.triangles === 2 * AD.FRAME_RUNG * fa.slices && fa.covered > 0 && !!BLOCKS.sw && !!BLOCKS.sw.frame && fa.covered === BLOCKS.sw.frame.covered && fa.hash === BLOCKS.sw.frame.hash, fa ? `${fa.calls} call, ${fa.triangles} triangles, ${fa.covered} covered, hash ${fa.hash}` : "no frame");
         const pc = byId(WD.worldRows({ plan: PLAN_READ, models: MODELS_READ, sw: { A: r.world.A.map((c) => ({ ...c, expectTriangles: 2 * PLACED.A })), B: r.world.B.map((c) => ({ ...c, expectTriangles: 2 * PLACED.B })), iou: r.iou } }));
         ok("the frames of region A are not blank (a covered count of zero would make an overlap of two empty pictures hold for the wrong reason)", !!r.covered && r.covered.stack > 0 && r.covered.mesh > 0, r.covered ? `stack ${r.covered.stack} covered, mesh ${r.covered.mesh}` : "no frames");
+        ok("the tight path draws region A's picture as the stack path does: the same covered pixels (IoU 0.999 or more) and at most 10 percent of the covered pixels differing in any channel (a mechanics bound, NOT a registered row: fitted to ONE SwiftShader read of 6,942 differing pixels of 334,104 covered; a tight path whose slices were drawn in the wrong order read 114,074 differing)", r.iouTight !== null && r.iouTight >= 0.999 && !!r.covered && r.tightDiff <= 0.1 * r.covered.stack, `IoU ${r.iouTight}, ${r.tightDiff} of ${r.covered ? r.covered.stack : "?"} covered pixels differ`);
         say(`PC3 on SwiftShader (the scored read): ${verdict(pc.PC3.held)} (forecast ${FORECAST.PC3}): ${pc.PC3.detail}`);
         say(`the cells on the short clock (${SW_CLOCK.reps} blocks of ${SW_CLOCK.K} after ${SW_CLOCK.warm} warm-up frame, a software renderer: DESCRIBED, NOT SCORED), ms a frame: ${WD.CELLS.map((c) => `${c} ${WD.medianOf(r.cells[c].blocks).toFixed(1)}`).join(", ")}`);
     } catch (e) { ok("the software launch ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
