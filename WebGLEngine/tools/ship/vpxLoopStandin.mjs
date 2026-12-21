@@ -26,12 +26,16 @@
 //   multiball  once a ball has been in play 4 s a second ball appears high on the table (X 400, from Y 500 down to Y 1100 over 3 s) and drains 3 s later; a drain while two balls are on the
 //              table says n=2, and the next ball comes only when both have drained (once a ball)
 // The drain line says `n=` (the balls on the table, the draining one included) ONLY when the patched script is Round S's (it has SwekBallsAtDrain), so Rounds Q's and R's lines are as they were.
+// ROUND T's mode (brain/VPX_LOOP_T_WIP.md section 1); it changes none of the above:
+//   kicker     a ball in play 3 s is caught at Kicker1 (448.67, 959.02) and held there, speed 0, until the ask file our script looks for (the log file's name and `.kick`) appears; then the
+//              stand-in deletes it, writes `kick t=... ok=1` (as our script does after calling the table's Gate_Hit) and the ball is kicked down the table (once a ball). It answers the ask
+//              only when the patched script is Round T's (it has SwekKickCheck).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import dgram from "node:dgram";
 import { decodeStateMsg, actionBit, MARKER } from "../../brain/vpxProbe.mjs";
-import { toVpx, flipAngle, SCALE } from "../../brain/vpxLoop.mjs";
+import { toVpx, toSim, flipAngle, SCALE } from "../../brain/vpxLoop.mjs";
 import { HOME, PinballSimV } from "../../brain/pinball/pinballVariant.mjs";
 import { FLIP_REST, FLIP_UP, FLIP_OMEGA, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
 
@@ -54,6 +58,7 @@ const script = fs.existsSync(sidecar) ? fs.readFileSync(sidecar, "utf8") : "";
 const logFile = (/OpenTextFile\("((?:[^"]|"")*)"/.exec(script) || [])[1];
 const hooked = /SwekTick/.test(script) && /SwekDrain/.test(script) && /SwekInit/.test(script);
 const drainN = /SwekBallsAtDrain/.test(script);
+const askFile = /SwekKickCheck/.test(script) && logFile ? logFile.replace(/""/g, '"') + ".kick" : null;
 const vlog = path.join(prefDir, "vpinball.log");
 fs.mkdirSync(prefDir, { recursive: true });
 const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
@@ -92,7 +97,8 @@ let lastStep = Date.now(), lastRec = 0;
 const laneFrac = [0, 0];   // the flippers while no ball is in play: toward held at the sim's speed (FLIP_OMEGA over the swing)
 const SWING = FLIP_UP - FLIP_REST, REL = { x: 840.88, y: 1844.46 };
 let rollFrom = MODES.has("release") ? Date.now() : null, back = null, backDone = 0, playStart = null;
-let dead = false, deadDone = false, extra = null, extraDone = false;
+let dead = false, deadDone = false, extra = null, extraDone = false, caught = false, caughtDone = false, lastAskLook = 0;
+const KICKER = { x: 448.67, y: 959.02 };
 const drainLine = (n) => { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}${drainN ? ` n=${n}` : ""}`); };
 const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; };
 const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
@@ -103,14 +109,19 @@ const tick = () => {
     const rolling = rollFrom !== null && tNow - rollFrom < 600;
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
-    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; extraDone = false; }
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; extraDone = false; caught = false; caughtDone = false; }
     launchPending = false;
     if (sim) {
         let steps = Math.floor((tNow - lastStep) / (1000 / 60));
         if (MODES.has("deadspot") && !deadDone && !dead && !sim.inLane() && tNow - playStart >= 3000) dead = true;
         if (dead && held.left && held.right) { dead = false; deadDone = true; }
         if (MODES.has("multiball") && !extraDone && !extra && !sim.inLane() && tNow - playStart >= 4000) { extra = { t0: tNow }; extraDone = true; }
-        const frozen = dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
+        if (MODES.has("kicker") && !caughtDone && !caught && !sim.inLane() && tNow - playStart >= 3000) { caught = true; [sim.x, sim.y] = toSim(KICKER.x, KICKER.y); }
+        if (askFile && tNow - lastAskLook >= 200) {
+            lastAskLook = tNow;
+            if (fs.existsSync(askFile)) { try { fs.unlinkSync(askFile); } catch (e) { /* as the script's On Error Resume Next */ } ours(`kick t=${f4(now())} ok=1`); if (caught) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; } }
+        }
+        const frozen = caught || dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
         else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
         if (sim.done) { drainLine(extra ? 2 : 1); sim = null; dead = false; if (extra) nextBallAt = Infinity; else nextBall(tNow); }
