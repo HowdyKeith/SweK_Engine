@@ -96,3 +96,29 @@
 10. The result appended here as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (once): `gate-vpxlooprun-e8509d18-tqdow1`, 2026-12-21, Greener, win32, VPX 10.9.0 Beta Rev 7328 (BGFX 64)
+
+The job ran the Run gate at e8509d18a. It ended red after 3,482.7 s: one row of the stand-in section (below). Section B ran the real VPX for the full registered play and ended at the command's 3,300 s hard stop.
+
+| Row | Forecast | Status | Read |
+|---|---|---|---|
+| Q0 | 80 | HELD | `Startup done` and `Unpausing Game` both at 5.8 s after the spawn; median tick 7.8 ms |
+| QM | 60 | MISSED | 0 of 0 presses. MISSED by the rule as written (no presses gives no share). It says NOTHING about VPX's flippers: only two flipper datagrams were sent in the whole job |
+| QL | 55 | HELD | 1 of 1 -- but that one ball "left the lane" with 0 presses, on its first record (see below). Held by the rule, empty in fact |
+| QN | 60 | MISSED | L600 0, NONE 0, SCRIPTED 0 balls |
+| QS | 60 | NOT READ | QN missed |
+| Q1 | LONGER 15 / CANNOT 55 / SHORTER 30 | NOT READ | QN missed |
+| Q2 | 50 | NOT READ | QN missed |
+| QT | 85 | HELD | the job's own seconds 3,482.7 against 3,600 (the command's 3,300.5) |
+
+**Words: TOO FEW BALLS WERE PLAYED TO ASK.** The question the round exists for (Q1) was not reached. The loop did reach a game that was awake: VPX started, unpaused in 5.8 s, ran our script for 55 minutes (328,855 ball records, never more than one ball, never none) and acknowledged all 7,997 datagrams.
+
+**What happened, and the defect is in this register, not in the code.** The record says the one ball came out of the lane with 0 presses (`launches "L0"`), no drain line ever came, and only 2 flipper datagrams and no LaunchBall were sent; the other 7,995 datagrams were keep-alives. The example table's own `Table1_Init` creates its ball at `BallRelease`, X 840.88, and kicks it right (`Kick 90, 7`) toward the plunger lane. Section 1 put the start of play at "the first record with X under 870". So the ball counted as IN PLAY on its very first record, before it had reached the lane. In play, the loop never presses LaunchBall, so the ball most likely rolled into the lane and sat at the plunger for the rest of the job. *That last step is an inference:* the compact record holds no positions, so where the ball sat is not read. I had BallRelease's position in my notes when I wrote the rule and did not check it against the lane edge. Neither gate could see it: the stand-in starts its ball at the plunger, X 901, by my design.
+
+**Forecasts that were wrong:** none was scored wrong in the sense of a read, because the round stopped before its question. Q0 (80) and QT (85) held. QM and QL scored by their rules on no real data. That is a weakness of the rows as written: a row read on zero or one event should have been NOT READ, and I did not write it so.
+
+**The Run gate's red row, said plainly.** In section A (the stand-in, NOT VPX), the default run's longest flipper hold as SENT was 1,679 ms against my gate's allowance of 1,500 + 150 ms. In the sandbox it read 1,508 and 1,511. The hold is measured on the command's clock, which includes how late each record reaches the command. On the rig, with VPX not yet running, that delay was larger. The coil rule itself works on the script's clock, and the hold-all run (where only the coil can drop a flipper) read 1,494 ms a side on the rig. This is a gate check I chose, not a registered bound, and the fix belongs in the next round's code: measure the hold on the script clock, where the rule is applied. It is not moved here.
+
+**Not answered, and now the first thing to ask:** whether the plugin's LeftFlipper and RightFlipper actions move VPX's flippers at all. Round I's P6 read a LaunchBall press moving a ball; no flipper press has yet been read against `CurrentAngle` on VPX. This round sent two flipper datagrams and read nothing from them.
+
+**Next (a new round, registered before its code; this one is closed as read):** a start rule taken from where the ball actually is: in play only after the ball has been in the lane (X 870 or more) and then left it, plus a rule for a ball that lies still in play. A short flipper-response probe before the long play (a few presses with the ball held in the lane, each read against `CurrentAngle`). A position trace about once a second in the record, so the next read can say where the ball was. The coil hold measured on the script clock. And rows that are NOT READ below a stated minimum count of events.
