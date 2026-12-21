@@ -5472,7 +5472,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-rams",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-RAMS.md): LINE-UP-150 at scale 4 with the slide scaled to the bomber's span (700 m, 80 m) or the break started at 600 m, against BASE; seeds 2901-2932, gunners firing; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-RAMS.md RESULT): EARLY BREAK takes out the rams (0 against 13), SCALED SLIDE does not (9). But both cost the kill: 0 bombers of 64 shot down, against BASE's 19 shot down plus 13 rammed. At scale 4 the rams and the kills come from the same pressed-home head-on run: BASE's first pass lands 1,354 hits between 650 m and the pass, and both rules give that window up (first-pass fire 1,420 -> 194 and 556 rounds). The line-up re-attack does not carry the fight alone in 300 s. Untried: a late break over or under the bomber, keeping the window",
         what: "The scales round: at scale 4, 12 of 32 bombers come down by first-pass rams in both arms; a look at seeds 15 and 23 found the rams dead centre, the scale-2 slide having moved the jet sideways by almost nothing.",
         how: "Registered: two treatment arms, each scaled x2 from scale 2's numbers; checks that the re-attack happens and lines up; readings on rams, bombers shot down by gunfire, and bombers down in all.",
         why: "Whether gunfire alone still wins at scale 4 once the rams are taken out, for the default-scale question.",

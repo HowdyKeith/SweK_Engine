@@ -54,3 +54,62 @@ A reason for caution, written first: the scaled slide starts at 700 m, beyond th
 **What it will not say.** It covers head-on only, scale 4 only, `regular` gunners, and two candidate rules at one setting each.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4Rams.mjs`. Its output, `brain/rig-results/bomber-scale4-rams.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-21; `brain/rig-results/bomber-scale4-rams.json`, 96 fights, committed unread at `a2e1cdcf2`, sha256 2778460cf1f19df1..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- Besides the look written into the registration, both rules were flown after registering, while building the tool, on seeds 15 and 23 (the two ram seeds, not round seeds).
+- On both, both rules took the ram out, the bomber survived, and first-pass fire mostly stopped. The gate pins seed 15.
+- That early look pointed at readings 2 and 3 as they came out.
+
+**Both checks pass in both treatments:**
+- SCALED SLIDE: 67 of 69 jets that left re-attacked, all 67 hand-backs lined up.
+- EARLY BREAK: 92 of 96, all 92 lined up.
+
+| arm | bombers shot down | rammed | down in all | first pass: rounds fired / hits | re-attacks: jets firing / rounds | hits in all | jets lost to the gunners |
+|---|---|---|---|---|---|---|---|
+| BASE | **19** | **13** | 32 | 1420 / **1354** | 18 / 350 | 1634 | 0 |
+| SCALED SLIDE | **0** | 9 | 9 | 556 / 454 | 62 / 699 | 713 | 0 |
+| EARLY BREAK | **0** | **0** | 0 | 194 / 192 | 82 / 345 | 537 | 0 |
+
+**SCALED SLIDE:**
+- Reading 1, the rams: **NOT SHOWN** (9 against 13, 4 fewer, short of 6).
+- Reading 2, gunfire: **NOT SHOWN** (0 shot down).
+- Reading 3, the cost: **IT COSTS THE KILL** (9 down against 32).
+
+**EARLY BREAK:**
+- Reading 1, the rams: **IT TAKES OUT THE RAMS** (0 against 13).
+- Reading 2, gunfire: **NOT SHOWN** (0 shot down).
+- Reading 3, the cost: **IT COSTS THE KILL** (0 down against 32).
+
+**What it shows.**
+- **At scale 4 the rams and the kills come from the same thing: pressing the head-on run home.**
+  - BASE's first pass lands 1,354 hits (about 42 a fight, against a 60 hp bomber) between 650 m, where the trigger opens, and the pass.
+  - Both rules that clear the bomber start inside that window or beyond it. The early break at 600 m leaves 50 m of it, and first-pass fire falls from 1,420 rounds to 194. The scaled slide starts at 700 m, turns the gun off line, and fire falls to 556.
+  - With the first pass gone, not one bomber of 64 was shot down.
+- **The line-up re-attack, which won at scale 2, does not carry a scale-4 fight alone.**
+  - More jets survive to re-attack in the treatments (62 and 82 firing, against 18), but their hits come to about 8 to 11 a fight.
+  - Each jet gets about one re-attack in 300 s.
+- **So the trade is real, and on this measurement there is no free fix.**
+  - At scale 4 the head-on jets either ram or do not kill.
+  - A rule that clears the bomber without giving up the 650-to-300 m window, for example a late break that goes over or under it rather than to the side, is the untried candidate. It would be a new round.
+- **The gunners took no jet in any arm,** as in every line-up round.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| SCALED SLIDE: IT TAKES OUT THE RAMS | 60 | did not (4 fewer) |
+| SCALED SLIDE: GUNFIRE STILL WINS | 45 | did not (0) |
+| SCALED SLIDE: IT COSTS THE KILL | 30 | **came** |
+| EARLY BREAK: IT TAKES OUT THE RAMS | 50 | **came** (0 rams) |
+| EARLY BREAK: GUNFIRE STILL WINS | 45 | did not (0) |
+| EARLY BREAK: IT COSTS THE KILL | 30 | **came** |
+| No arm VOID | 75 | **came** |
+
+The caution written first, that the scaled slide might turn the gun off the bomber for the first-pass window, is what happened, and the early break did the same by a different route.
+
+**What it does not say.**
+- It covers head-on, scale 4, `regular` gunners, one setting of each rule, and 300 s.
+- A longer fight might let the re-attacks finish what they start. That is not measured.
+- For `bomber-default-scale`: at scale 4, head-on jets bring the bomber down only by ramming or by the pressed-home first pass that also rams. A ram-free head-on attack did not win there.
