@@ -23,7 +23,26 @@
 // buttons pressed); the cells are built as scenes of their own and their contexts released after they are timed; SwiftShader's cells run on a 1 + 3 x 2 clock; the world page is read on SwiftShader only (the rig's front
 // door is the adapters page); PB2 draws the policy Q (the one that changes range) and PB3 the policy exact, as the rows name them.
 //
-// SABOTAGES: none yet.
+// SABOTAGES (hand-picked: one replacement in the page code, the standalone regenerated when the file is embedded in it, this gate run alone, the file and the standalone restored from git, md5 identical every time; logged after running):
+//   FIRST PASS against the gate as committed in 959afc90a..9a5ca6400, 14 sabotages: ONLY 4 went red (S2, S3, S7, S11); TEN WENT 0 RED, which is a finding about this gate, not a pass: the gate did not read what the page code decides.
+//     0 red then: S1 the walk's origin never set; S4 frameAt drawing 1,000 stacks for the 3,000-stack frame; S5 the ladder's abort check inverted (every rung aborted); S6 every policy drawing the exact range; S8 the page not stopping after an aborted rung; S9 the world's stack pan not applied;
+//     S10 the tight path's slice reversal removed; S12 the depth range not given to the stack material; S14 the world page's pan control doing nothing. (S13 read 1 red, in the adapters front door: a page-click timeout, not the rule, so not a catch.)
+//   THEN rows were added (the walk's stepper records what it gave the shader, frameAt, the first rung, the abort door, each scene's depth range, the tight picture, the pan control on the GL canvases alone, the mesh pane's shading) and the same 14 re-run, each to go red BY NAME:
+//   S1  the walk's origin not set (o.set removed): 1 red, "the walk's stepper gave the shader ... 23 of 24 off".
+//   S2  the range changes not passed to the reader: 1 red, "!! PB2 (a hard row)".
+//   S3  describe() says software false: 1 red, "the block names the file ... SOFTWARE".
+//   S4  frameAt draws 1,000 stacks: 1 red, "the frame at N = 3000 ... 36000 triangles".
+//   S5  the abort check inverted: 1 red, "the first rung of the page's ladder ... not aborted ... with a time limit already past".
+//   S6  every policy draws the exact range: 1 red, "the walk's stepper gave the shader ... 24 of 24 off".
+//   S7  the page's stop rule removed: 2 red ("the standalone file's front door ran to its end without an exception" by a 280 s page timeout, so the run takes 383 s; and "the frame at N = 3000"): caught, slowly.
+//   S8  the page does not stop after an aborted rung: 1 red, "the first rung of the page's ladder ... STOPS (no second rung)".
+//   S9  the world's stack pan not applied: 0 red even with the new row, until the screenshot was found to be of the PAGE inside the element's box (the flat ground canvas under the transparent GL canvas moves with the pan whether or not the GL picture does); the ground is now hidden for those shots; then 1 red, "the pan control moves BOTH panes' GL pictures".
+//   S10 the tight path's slice reversal removed: 1 red, "the tight path draws region A's picture as the stack path does" (covered pixels identical, IoU 1, so the mask could not tell; the pixels that differ went from 6,942 to 114,074 of 334,104).
+//   S11 the world scene always region B: 3 red (PC2, the depth range row, the cells' scene counts).
+//   S12 the depth range not given to the stack material: 1 red, "each scene's depth range is its region's".
+//   S13 the mesh path loses its sun: 0 red (lighting does not move the covered mask, which is all PC3 reads); then a row on the mesh pane's distinct colours (350 read, 14 without the sun): 1 red, "the mesh pane's picture of region A is shaded by its sun".
+//   S14 the world page's pan control does nothing: 1 red, "the pan control moves BOTH panes' GL pictures".
+//   The two bounds added (the tight picture at most 10 percent of the covered pixels differing; at least 100 distinct colours in the mesh pane) and the 0.05 percent worst-pair share are mechanics bounds fitted to ONE SwiftShader read each, NOT registered rows: they catch the sabotages above and say nothing about a real GPU.
 //
 // Run: node tools/ship/spriteStackPRun-selfcheck.mjs
 "use strict";
