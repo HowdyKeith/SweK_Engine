@@ -99,8 +99,9 @@ register's parent 09a948a1c touches only new files, the VPX and sprite-stack doc
 6. Closing: PH2 re-check (diff of the pinned files byte-identical), PH4 (Run gate <= 110 s alone here, <= 400 s on the rig),
    PH5 (orphan baseline <= 7, orphanScan/baselineHygiene/referenceKind/graveyard green), PH6 (the standalone equals the tool's output
    for the final sources and is at most 2.6 MB: it is about 2.3 MB).
-7. Separate small item from Round O (VPX): ask Keith "Did a welcome screen appear in either launch of the Round O run?" (row OB8,
-   his words; scored NOT SCORED until he answers). Round O itself is scored (section 7 of `brain/VPX_PROBE_WIP.md`, commit c26ac1a7b).
+7. Round O's OB8 is CLOSED: Keith answered on 2026-12-21 ("if there was a welcome screen, i do not recall seeing one. i am pretty sure the
+   plunger to launch the ball was sort of launching it."). Scored held on those words, hedge said plainly, in section 7 of
+   `brain/VPX_PROBE_WIP.md`; 15 of 16 Round O rows held. Nothing is owed on Round O.
 
 ## 3. Things I saw BEFORE any registered read (to be said plainly in section 20)
 
