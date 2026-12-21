@@ -41,3 +41,17 @@ Keith, 2026-12-21: "Measure pass height". A diagnostic: the measurement the vert
 | BASE: the median dz at the closest approach of a rammed pass is between 0 and 10 m | 65 |
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4PassHeight.mjs`. Its output, `brain/rig-results/bomber-scale4-passheight.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-21; `brain/rig-results/bomber-scale4-passheight.json`, 96 fights, committed unread at `5ac7ed06b`, sha256 051947299db6f571..., then read once with `--read`): VOID
+
+**The check failed, so the record is VOID by its registered rule:** 45 recorded rams against 51 collisions with the bomber. No figure from this run is claimed.
+
+**Seen before the read, said plainly:** on seed 15 (not a round seed), while building the tool, the jet climbed or sank at 1 to 5 m/s through the window, against the roughly 15 m/s 25 m would need, even with the break asking +94 m. The gate pins that fight.
+
+**Why the check failed, found after the read.**
+- The six disagreeing fights are 3101, 3111, 3114 and 3127 in BASE, 3118 in OVER and 3119 in UNDER, each with one collision and no recorded ram.
+- Two of them (3101 BASE, 3118 OVER) were replayed in a scratch script after the read, to look at the recorder, not to read the fight again. Said plainly.
+- In both, the jet passed within 6 to 8 m of the bomber. On the next tick the range was opening, and the recorder closed the pass there, as written. The arena then reported the collision on the tick after, because it detects a collision from the closest approach between two ticks.
+- So the recorder ends a pass one tick before a ram can be reported. That ram belongs to no pass. This is a defect of the instrument, not of the fight: the six rams were real, the arena's count was right, and the recorder missed them.
+
+**What follows.** The corrected recorder attributes a collision to the pass that has just ended, within 0.2 s of its end. It is registered as a new run on fresh seeds in `docs/BOMBER-SCALE4-PASSHEIGHT2.md`. Its readings and expectations are this one's, written again before it runs.

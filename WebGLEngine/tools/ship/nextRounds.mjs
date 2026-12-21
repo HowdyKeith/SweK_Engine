@@ -5486,10 +5486,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-passheight",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT.md): the jet's height above the bomber through every pass (650 m, 350 m, closest), the climb rate and the commanded height, BASE / OVER / UNDER at scale 4; seeds 3101-3132; not yet run",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT.md RESULT): VOID by its registered check, 45 recorded rams against 51 collisions. The recorder ended a pass on the tick the range began to open, one tick before the arena (which detects collisions from the closest approach between ticks) could report the ram. No figure claimed; re-run with the attribution corrected as bomber-scale4-passheight2",
         what: "The vertical round: a 25 m height command in the last 350 m did not take the jet over or under the bomber (OVER rammed 26 times against 13), and its record held no heights.",
         how: "Registered: no change to the fight; per pass, heights at 650 m, 350 m and closest, the climb rate and commanded height between, and whether it rammed, checked against the arena's collisions.",
         why: "To see how much height the jet actually gains in the window, before choosing whether an earlier height change is worth a round.",
+    },
+    {
+        id: "bomber-scale4-passheight2",
+        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT2.md): the pass-height diagnostic re-run with a collision credited to the pass that ended within 0.2 s before it; seeds 3201-3232; not yet run",
+        what: "The first pass-height run was VOID: the recorder ended a pass one tick before the arena could report the ram.",
+        how: "Registered: the same diagnostic, one correction, fresh seeds; the same check and expectations.",
+        why: "To measure how much height the jet gains in the window, with every ram attributed.",
     },
     {
         id: "bomber-trainer-gunner-survival",
