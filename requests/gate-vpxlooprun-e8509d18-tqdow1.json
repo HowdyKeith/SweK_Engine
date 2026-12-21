@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxlooprun-e8509d18-tqdow1",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-21T04:38:25Z",
+ "commit": "e8509d18a980001448762ff832cba492b3caa4f5",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round Q: brain plays VPX's example table, about 50 min. VPX takes the screen; leave the rig alone while it plays. Prints VPXLOOP_JSON."
+}
