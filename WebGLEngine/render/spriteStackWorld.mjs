@@ -35,7 +35,7 @@ export const BOUNDS = Object.freeze({ iouMin: 0.85, depthLow: 1.0, depthHigh: 4.
 /** The six timed cells of the Run gate, in the order the first pass runs them; the second pass runs them backwards. */
 export const CELLS = Object.freeze(["stackA", "tightA", "meshA", "stackB", "tightB", "meshB"]);
 
-const finite = (v) => typeof v === "number" && Number.isFinite(v);
+const finite = (v) => Number.isFinite(v);
 const NR = null;
 export const medianOf = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
 
@@ -91,6 +91,9 @@ const MAKERS = {
 };
 export const groupOf = (THREE, kind) => { if (!MAKERS[kind]) throw new Error(`world: no model for kind "${kind}"`); return MAKERS[kind](THREE); };
 
+/** The common footprint [FX, FZ] of voxel JSONs: the widest x and the widest z of their dims, each rounded UP to an even number. */
+export const footprintOf = (jsons) => [Math.max(...jsons.map((j) => j.dims[0] + (j.dims[0] & 1))), Math.max(...jsons.map((j) => j.dims[2] + (j.dims[2] & 1)))];
+
 /** The eight models, voxelised at one voxel per unit (the resolution is the longest dimension in units) and padded to a common footprint: [{ kind, group, json, voxelSize, origin, pad, stack }]. */
 export function buildWorldModels(THREE, voxelizeObject) {
     const raw = WORLD_KINDS.map((kind) => {
@@ -98,7 +101,7 @@ export function buildWorldModels(THREE, voxelizeObject) {
         const longest = Math.max(size.x, size.y, size.z), json = voxelizeObject(THREE, group, { resolution: Math.round(longest), fill: true }).toJSON();
         return { kind, group, json, voxelSize: json.voxelSize, origin: json.origin };
     });
-    const FX = Math.max(...raw.map((m) => m.json.dims[0] + (m.json.dims[0] & 1))), FZ = Math.max(...raw.map((m) => m.json.dims[2] + (m.json.dims[2] & 1)));
+    const [FX, FZ] = footprintOf(raw.map((m) => m.json));
     return raw.map((m) => { const json = padTo(m.json, FX, FZ); return { ...m, json, pad: json.pad, stack: stackFromVoxels(json) }; });
 }
 export { mergeStacks };

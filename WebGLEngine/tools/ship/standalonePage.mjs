@@ -45,8 +45,7 @@ export function scanSpecifiers(source) {
     const bad = /(^|[^\w$.])import\s*\(\s*(?!["'])/g, unresolvable = [];
     while ((m = bad.exec(source))) unresolvable.push(m.index + m[1].length);
     found.sort((a, b) => a.start - b.start);
-    const seen = new Set(), unique = found.filter((f) => !seen.has(f.start) && seen.add(f.start));
-    return { found: unique, unresolvable };
+    return { found, unresolvable };
 }
 
 /** The posix path (no leading "./") a specifier names from `from` (a posix path under the root, or "" for the page), through the page's import map; throws a named Error otherwise. */

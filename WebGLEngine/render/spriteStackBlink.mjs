@@ -104,7 +104,7 @@ export class BlinkReader {
     constructor({ width, height, pan, changed }) {
         this.width = width; this.height = height; this.pan = pan; this.changed = changed || [];
         this.frames = []; this.prev = null; this.t = 0;
-        this.perPair = []; this.perPairCovered = []; this.blinks = 0; this.severe = 0; this.isolated = 0; this.maxStep = 0; this.excluded = 0; this.blindPairs = 0;
+        this.perPair = []; this.perPairCovered = []; this.blinks = 0; this.severe = 0; this.isolated = 0; this.maxStep = 0; this.excluded = 0;
         this.unexplainedOnUnchanged = 0; this.unexplainedOnChanged = 0; this.pairsOnChanged = 0; this.pairsOnUnchanged = 0;
     }
     push(frame) {
@@ -166,11 +166,11 @@ export function blinkRows(read) {
     row("PB6", q ? q.maxPairShare <= PAIR_SHARE_MAX : NR, false, "rig: for Q, no frame pair has more than 0.05 percent of the covered pixels unexplained", q ? `worst pair ${q.maxPair} px; ${(q.maxPairShare * 100).toFixed(4)} percent of the covered` : "not read");
     row("PB7", q && q4 ? q4.unexplainedTotal <= q.unexplainedTotal : NR, false, "rig: the pooled unexplained count for 4Q is at most Q's", q && q4 ? `4Q ${q4.unexplainedTotal} against Q ${q.unexplainedTotal}` : "not read");
     row("PB8", q && wide ? wide.unexplainedTotal <= q.unexplainedTotal : NR, false, "rig: the pooled unexplained count for wide is at most Q's", q && wide ? `wide ${wide.unexplainedTotal} against Q ${q.unexplainedTotal}` : "not read");
-    const qFrames = q ? Math.max(0, q.unexplainedTotal) : 0;
-    row("PB9", q && qFrames > 0 ? q.blinks <= BLINK_SHARE_MAX * qFrames : (q ? true : NR), false, "rig: blinks are at most a quarter of Q's unexplained pixel-frames", q ? `${q.blinks} blinks of ${qFrames}` : "not read");
-    row("PB10", q && qFrames > 0 ? q.severe >= SEVERE_SHARE_MIN * qFrames : (q ? true : NR), false, "rig: at least 80 percent of Q's unexplained pixel-frames have a colour step of 32 or more", q ? `${q.severe} of ${qFrames}` : "not read");
+    const qFrames = q && Math.max(0, q.unexplainedTotal);
+    row("PB9", q ? qFrames === 0 || q.blinks <= BLINK_SHARE_MAX * qFrames : NR, false, "rig: blinks are at most a quarter of Q's unexplained pixel-frames", q ? `${q.blinks} blinks of ${qFrames}` : "not read");
+    row("PB10", q ? qFrames === 0 || q.severe >= SEVERE_SHARE_MIN * qFrames : NR, false, "rig: at least 80 percent of Q's unexplained pixel-frames have a colour step of 32 or more", q ? `${q.severe} of ${qFrames}` : "not read");
     const lq = laptop && laptop.policies && laptop.policies.Q;
-    const within = (a, b) => (a === 0 && b === 0) || (a > 0 && b > 0 && a <= LAPTOP_FACTOR * b && b <= LAPTOP_FACTOR * a);
+    const within = (a, b) => a <= LAPTOP_FACTOR * b && b <= LAPTOP_FACTOR * a;   // (0, 0) holds and nothing against something does: 0 <= 3 * 5 but 5 <= 3 * 0 is false
     row("PB11", laptop && lq && q ? (within(lq.unexplainedTotal, q.unexplainedTotal) && laptop.depthBits === 24) : NR, false, "laptop: Q's pooled unexplained count is within a factor of 3 of the rig's (both ways) and the block's depth bits are 24",
         laptop && lq && q ? `laptop ${lq.unexplainedTotal} against rig ${q.unexplainedTotal}; depth bits ${laptop.depthBits}` : "no laptop block, or no Q reading");
     const whole = laptop && laptop.policies && POLICIES.every((p) => laptop.policies[p] && laptop.policies[p].pairs === 119 && !laptop.policies[p].aborted);
@@ -182,7 +182,7 @@ export function blinkRows(read) {
 export function blinkWords(read) {
     const P = read && read.rig && read.rig.policies;
     if (!P || !P.exact || !P.Q) return "NO FLICKER READING WAS TAKEN ON THE RIG";
-    const order = POLICIES.filter((p) => P[p]).sort((a, b) => P[a].unexplainedTotal - P[b].unexplainedTotal || POLICIES.indexOf(a) - POLICIES.indexOf(b));
+    const order = POLICIES.filter((p) => P[p]).sort((a, b) => P[a].unexplainedTotal - P[b].unexplainedTotal);   // a stable sort: a tie keeps the registered order of POLICIES
     const q = P.Q, qs = q.unexplainedTotal;
     const blinkLine = qs === 0 ? "STABLE Q HAS NO UNEXPLAINED PIXELS" : q.blinks <= BLINK_SHARE_MAX * qs ? "BLINKS ARE UNDER A QUARTER OF THEM" : "BLINKS ARE OVER A QUARTER OF THEM";
     return `STABLE Q HAS ${q.unexplainedTotal} UNEXPLAINED PIXELS OVER THE WALK AGAINST ${P.exact.unexplainedTotal} FOR THE EXACT RANGE (FEWEST FIRST: ${order.map((p) => p.toUpperCase()).join(", ")}). ${blinkLine}`;

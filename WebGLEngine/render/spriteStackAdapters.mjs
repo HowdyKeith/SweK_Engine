@@ -46,9 +46,9 @@ export const medianOf = (v) => { const s = v.slice().sort((a, b) => a - b), n = 
 export function loglogSlope(points) {
     const p = points.filter((q) => finite(q.N) && finite(q.ms) && q.N > 0 && q.ms > 0).map((q) => [Math.log(q.N), Math.log(q.ms)]);
     if (p.length < 2) return null;
-    const mx = p.reduce((s, q) => s + q[0], 0) / p.length, my = p.reduce((s, q) => s + q[1], 0) / p.length;
+    const mx = p.reduce((s, q) => s + q[0], 0) / p.length;
     let sxx = 0, sxy = 0;
-    for (const [x, y] of p) { sxx += (x - mx) * (x - mx); sxy += (x - mx) * (y - my); }
+    for (const [x, y] of p) { sxx += (x - mx) ** 2; sxy += (x - mx) * y; }   // the sum of (x - mx) is 0, so y needs no mean of its own
     return sxx > 0 ? sxy / sxx : null;
 }
 
@@ -83,7 +83,7 @@ export function readBlock(text) {
     need(errors, isInt(b.slices) && b.slices > 0, "slices is not a positive whole number");
     if (!Array.isArray(b.rungs) || b.rungs.length === 0) errors.push("rungs is missing or empty");
     else {
-        let prev = null, prevN = 0;
+        let prev = null, prevN = -Infinity;
         b.rungs.forEach((r, i) => {
             const tag = `rung ${i + 1}`;
             need(errors, r && RUNGS.includes(r.N), `${tag}: N is not one of the ladder's rungs`); if (!r) return;
@@ -91,7 +91,7 @@ export function readBlock(text) {
             need(errors, r.stacks === r.N, `${tag}: stacks differ from N`); need(errors, r.calls === 1, `${tag}: not one draw call`);
             need(errors, isInt(b.slices) && r.triangles === 2 * r.stacks * b.slices, `${tag}: triangles are not 2 x stacks x slices`);
             need(errors, i === 0 || mayStart(prev), `${tag}: a rung follows one over ${STOP_MS} ms (the stop rule)`);
-            const wantShort = i > 0 && clockFor(prev) === SHORT_CLOCK; need(errors, r.short === wantShort, `${tag}: short is ${r.short}, the rule says ${wantShort}`);
+            const wantShort = clockFor(prev) === SHORT_CLOCK; need(errors, r.short === wantShort, `${tag}: short is ${r.short}, the rule says ${wantShort}`);
             const clock = wantShort ? SHORT_CLOCK : FULL_CLOCK;
             if (r.aborted === true) { need(errors, Array.isArray(r.thr), `${tag}: thr missing`); prev = Array.isArray(r.thr) && r.thr.length ? medianOf(r.thr) : (r.median ?? null); return; }
             need(errors, Array.isArray(r.thr) && r.thr.length === clock.reps && r.thr.every((v) => finite(v) && v > 0), `${tag}: the block times are not ${clock.reps} positive numbers`);
@@ -118,7 +118,7 @@ export const rungAt = (block, N) => (block && Array.isArray(block.rungs) ? block
 export function adapterRows(read) {
     const rows = [], row = (id, held, hard, text, detail) => rows.push({ id, held, hard, text, detail });
     const sw = read && read.sw, rig = read && read.rig, lap = read && read.laptop;
-    const tri = (b) => (b && b.rungs.length ? b.rungs.every((r) => r.aborted || (r.calls === 1 && r.triangles === 2 * r.N * b.slices)) : NR);
+    const tri = (b) => (b.rungs.length ? b.rungs.every((r) => r.aborted || (r.calls === 1 && r.triangles === 2 * r.N * b.slices)) : NR);
     row("PA4", sw && rig ? tri(sw) === true && tri(rig) === true : NR, true, "SwiftShader and the rig: at every rung read, one draw call and exactly 2 x N x 18 triangles", sw && rig ? `sw ${tri(sw)}, rig ${tri(rig)}` : "a block is missing");
     const f = (b, N) => { const r = rungAt(b, N); return r ? r.median : null; };
     const k = [50000, 100000, 200000].map((N) => ({ N, rig: f(rig, N), k: ROUND_K[N] }));
