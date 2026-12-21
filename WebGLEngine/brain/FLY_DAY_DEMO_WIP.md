@@ -128,3 +128,42 @@ No circuit module was edited.
 **What this means for the registered rows (an inference).** The LOOM spike comes late in the flight (frame 152 of 157 at 30 cm/s, the ball at 50 degrees, close to contact). D1 needs every LOOM seed to spike before its flight's last frame, so a seed whose first spike falls on the last frame or later misses D1. I had not looked at that when I gave D1 85 percent. D2 is close to equal by construction (6.1): it compares the world's plumbing (scene, pose, the fast model and the online Giant Fiber) against the chain's on the same key values.
 
 **The registered run is made next:** `node tools/ship/flyDay.mjs --out brain/flyDay-stage1.swiftshader.json` (SwiftShader, hearing off, cube 256). It is committed unread, then read once with `node tools/flyDayStage1Agg.mjs`. On this adapter D3 prints NOT READ, so the stage can be at best OPEN until the rig's run comes in.
+
+### 6.3 The registered read (2026-12-21, SwiftShader; the run committed unread at 30d553b3, read once with tools/flyDayStage1Agg.mjs from fe120ff7)
+
+`node tools/flyDayStage1Agg.mjs brain/flyDay-stage1.swiftshader.json` gives:
+
+| row | registered | forecast | result |
+|---|---|---|---|
+| D1 | 30/30: LOOM takes off before contact; RECEDE and PASS silent | 85% | **MISSED, 28/30.** LOOM took off in 10/10 and RECEDE was silent in 10/10. PASS seeds 1 and 9 fired, 5 spikes each, with an N_act peak of 1 |
+| D2 | the world's spike train is bit-equal to flyChain's on the same frames | 75% | **HELD.** 90 spikes in both, first at 1.5205 s; the N_act series are equal; the eye stayed put |
+| D3 | on the rig, whole frame median <= 16.7 ms and p95 <= 33 ms | 70% / 55% | **NOT READ** (software adapter). For information only: median 141.8 ms, p95 170.5 ms over 4770 frames; the card's frame is 137.8 ms of it |
+| D4 (reported) | after the takeoff, the predator's angle stops growing at the looming rate within 200 ms, 10/10 | 90% | **HELD, 10/10.** The step fell to half or less on the first frame after the takeoff in every run |
+
+**Verdict: NOT SUPPORTED** (D1 missed; stage forecast 45%). D3 being unread does not change this: SUPPORTED needed D1, D2 and D3 to hold. The integrity checks passed: the 30 registered runs, each once, and node's re-run of the Giant Fiber equal to the page's in every run.
+
+LOOM takeoffs, from the reader's lines: first-spike frames 129 to 164, the predator at 33.8 to 50.4 degrees at the takeoff, 5 spikes in every LOOM run.
+
+**What the miss is (a look after the read, labelled as such).** In all 30 runs, the burst comes from **a single frame in which a single LPLC2 unit is active** (N_act = 1 on one frame, 0 elsewhere before the burst):
+- Through the chain's scale (N_act x 30000/57 = x 526.3), one unit on for one frame gives the Giant Fiber 5 spikes. The same frame unscaled gives 0. Both computed in node with `gfSimulate`.
+- So, at this scale, the chain's Giant Fiber is **a one-unit, one-frame detector**. It has no graded response to how many units are active.
+- In LOOM, the first active frame is the takeoff frame: the first unit to turn on, late in the flight.
+- In PASS seeds 1 and 9 (azimuth 51.8 and 53.7, the low end of the band), one unit turned on at frames 5 and 3. That is at the start of the flight, when the ball (already 30 degrees across at frame 0) begins to move.
+- **Inference, NOT CHECKED:** this is the model's onset transient. The flight starts with the ball already in the frame, with no blank frames before it, and the high-pass filters start on that picture.
+- Section 47 ran one geometry (azimuth 60), where PASS made no unit active, so section 47 could not have seen this. This is a property of the chain stage 1 inherits, not of the world's plumbing (D2 held bit for bit).
+
+**What it says for the demo (an inference).** The fly's reflex in the demo is as good as the chain's Giant Fiber, and that Giant Fiber fires on any one unit's flicker. A demo predator that only passes by would make the fly jump in about 2 seeds in 10 at the low end of the azimuth band.
+
+**For D3 (an inference, not a row):** on SwiftShader the frame's non-card parts are bridge 0.2, step 0.8, Giant Fiber 0.0 and drawing 2.8 ms (medians). The card's lone frame on the rig (section 47.6) was part of a 3.8 ms chain. So D3 should hold on the rig, but it is read only from the rig's run: a peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes it (section 3 of that gate) and prints it whole on a `DAY_JSON` line, to be committed unread and read with the same reader.
+
+**Forecasts scored:** D1 85% missed, D2 75% held, D4 90% held, D3 not read, stage SUPPORTED 45% did not happen.
+
+**NOT CHECKED** (beyond section 6's list):
+- whether blank warm-up frames before each flight would remove the PASS transient;
+- whether the one-unit sensitivity holds at other cube sizes, and on the card (SwiftShader only here);
+- the unscaled Giant Fiber, or any other scale;
+- which unit flickered in PASS 1 and 9;
+- the rig's D3;
+- whether the page's played flights look right to a person (the gate checks only that pixels are drawn).
+
+**What I would register next (not started; Keith's call):** either (a) stage 1b, the same rows with a registered warm-up of blank-sky frames before each flight (a fix to the world, not the circuit); or (b) a chain round on the Giant Fiber's scale, a one-unit detector against a graded one, which is a question about section 47's chain rather than the demo. Either needs its predictions written first.
