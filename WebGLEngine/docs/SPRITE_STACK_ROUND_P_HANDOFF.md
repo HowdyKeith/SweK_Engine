@@ -1,8 +1,8 @@
 # Round P (sprite stacking) -- hand-off, paused 2026-12-21
 
 **Status, later on 2026-12-21: picked up by a second session and read.** The records, PH1, the rig's job, the closing reads, the laptop's block and
-Keith's words on PB13 are scored in `docs/sprite-stacking.md` section 20 (20.0 to 20.6): 32 of the 38 rows read held, all 9 hard rows held, PC8 waits
-on Keith's words. The rest of this note is as the building session wrote it.
+Keith's words on PB13 are scored in `docs/sprite-stacking.md` section 20 (20.0 to 20.8): 32 of the 38 rows read held, all 9 hard rows held, PC8 NOT
+READ (Keith chose to leave it). The round is closed. The rest of this note is as the building session wrote it.
 
 Written so another chat can pick the round up with no other context. Everything described as done is committed and pushed on
 branch `claude/sweet-lovelace-8leivh` (head when this note was written: the commit that adds this file; the commit before it is
