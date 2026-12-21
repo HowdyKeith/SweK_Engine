@@ -94,3 +94,27 @@ PSNR as the encoder reports it: diffuse 28.175 dB, normal 28.298 dB, ARM 31.531 
 
 What this does not say: nothing about `low` or `high` quality (preview is the lowest preset, 100 steps); the PSNR is the encoder's own and has not been checked against our scorer; the bundle's decode (CPU, GPU, timing) has not been run; the build is patched, so these are Intel's algorithm on a patched build, not Intel's shipped binary.
 Open: whether the patched upload heap changes timing relative to a card with GPU upload heaps (not measured). dxcpl's Force On was on for this run (a debug layer slows work); the timing above is therefore an upper bound and must be repeated with it off.
+
+## RESULT 3: THE PEER-RUN SMOKE, tsnc-smoke3 (2026-12-21, Greener; commit d20d3a29; files committed unread at cfff09ff, in brain/tsnc_rig_smoke3/)
+
+The job came back `ok`, exit 0, 96 s, through the peer runner: the study ran the patched encoder, the CPU decode, three GPU decodes and our scorer. One set (photo__wood_planks_grey, 2048, three maps), `-Q preview` (100 steps), debug layer off.
+
+| | diffuse | normal | ARM |
+|---|---|---|---|
+| encoder's own PSNR (dB) | 28.166 | 28.304 | 31.502 |
+| our PSNR (dB) | 28.17 | 28.30 | 31.50 |
+| our SSIM (luma) | 0.6402 | 0.7861 | 0.8135 |
+| normal angular error | | 5.13 deg | |
+
+Encode 13.1 s wall (3.47 s of it "Training network"); bundle 2,786,745 bytes, 2,114,297 after zstd 19, 2,305,001 after gzip 9; CPU decode 12.22 s; GPU decode 4.18, 3.92, 3.78 s (median 3.92).
+Our PSNR agrees with the encoder's to 0.01 dB on all three maps, which says the decoded files were taken to be the right ones and the scorer reads them as the encoder did.
+
+Beside part 5's numbers for the SAME set (mip 0, BCn from our scripts; brain/TSNC_VS_BCN_part5.json):
+- BC1 direct: 35.70 / 34.33 / 39.96 dB, normal angle 2.79 deg, 2,097,152 bytes per map, three maps 6.29 MB (zstd about 4.29 MB). BC7 direct: 48.31 / 40.65 / 49.27 dB, 12.58 MB.
+- Basis ETC1S transcoded to BC1: 33.34 / 32.78 / 33.74 dB, angle 3.33 deg, 0.50 + 0.48 + 0.30 = 1.28 MB.
+- TSNC preview: 28.2 / 28.3 / 31.5 dB, angle 5.13 deg, 2.79 MB (2.11 zstd).
+So at preview TSNC is smaller than BC1 (about 0.44 of its size) and BELOW it in every channel by 6 to 8 dB, and it is larger and lower in quality than ETC1S on all three maps. That is the lowest preset, 100 steps; it says nothing about low or high.
+
+What this does not say: whether the bundle holds mip levels and BCn's sizes here do not (part 5 measured mip 0 only), so the byte comparison may favour or hurt TSNC by the mip chain; one set of nine; the GPU decode seconds are the decoder PROCESS wall time (D3D start-up, bundle read, PNG writes for 2048 maps), not a shader time, and the CPU decode is a different path;
+the decoder ran unpatched, so its D3D heap use did not hit the Pascal problem (not examined further); encode time on this card at higher quality is unmeasured; the encoder is the patched local build (RESULT 2).
+Next: submit tsnc-own-sets-low (one quality step up, all nine sets, up to 2 h per encode) and read it the same way; then high.
