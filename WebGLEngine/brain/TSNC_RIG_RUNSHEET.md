@@ -118,3 +118,29 @@ So at preview TSNC is smaller than BC1 (about 0.44 of its size) and BELOW it in 
 What this does not say: whether the bundle holds mip levels and BCn's sizes here do not (part 5 measured mip 0 only), so the byte comparison may favour or hurt TSNC by the mip chain; one set of nine; the GPU decode seconds are the decoder PROCESS wall time (D3D start-up, bundle read, PNG writes for 2048 maps), not a shader time, and the CPU decode is a different path;
 the decoder ran unpatched, so its D3D heap use did not hit the Pascal problem (not examined further); encode time on this card at higher quality is unmeasured; the encoder is the patched local build (RESULT 2).
 Next: submit tsnc-own-sets-low (one quality step up, all nine sets, up to 2 h per encode) and read it the same way; then high.
+
+## RESULT 4: TSNC AT `low` ON ALL NINE SETS, tsnc-low (2026-12-21, Greener; commit 832f143b; run 3,543.6 s; files committed unread at c5da6529, in brain/tsnc_rig_low/)
+
+`ok`, exit 0, nine sets, no problems, no retries. Same patched encoder and same unpatched decoder as RESULT 3; `-Q low`; debug layer off. Our scorer's PSNR agrees with the encoder's own to 0.01 dB on all 27 maps.
+
+Read once, as printed (our PSNR, dB: diffuse / normal / ARM; normal angle in degrees):
+photo wood_planks_grey 34.43 / 33.77 / 37.05, 3.04; brick_wall_005 30.54 / 26.58 / 32.66, 7.39; rusty_metal_02 32.88 / 39.97 / 35.39, 1.62; fabric_pattern_07 26.91 / 31.69 / 32.04, 4.35;
+proc wood 37.84 / 26.81 / 35.28, 6.80; brick 32.24 / 28.46 / 31.68, 6.45; rock 39.48 / 27.36 / 35.66, 7.32; metal 35.91 / 26.11 / 32.91, 6.65; cloth 38.42 / 29.17 / 33.12, 5.95. Full rows (SSIM, bytes, times) are in the committed JSON.
+
+Measured facts about the run:
+- Every encode took 361.7 to 364.8 s (about 6 min); the nine sets 3,543 s together with the decodes.
+- Every bundle is exactly 2,786,745 bytes, the same as the preview bundle in RESULT 3: the size is set by the format and the input size, not by the quality preset or the content. zstd 19 of it ranges 2.37 to 2.65 MB.
+- CPU decode 5.13 to 5.92 s; GPU decode (decoder process wall time, median of three) 3.56 to 4.25 s.
+
+Against part 5's BCn numbers on the SAME nine sets (mip 0; means over the nine sets, TSNC minus the codec; the bytes are for the three maps of one set):
+| codec | bytes | diffuse dB | normal dB | ARM dB | normal angle | TSNC better in |
+|---|---|---|---|---|---|---|
+| BC1 direct | 6.29 MB | -2.93 | +0.30 | -3.40 | -0.27 deg (TSNC lower) | diffuse 0 of 9, normal 6, ARM 1; angle 6 |
+| Basis ETC1S to BC1 | 0.97 to 1.49 MB | -1.24 | +0.86 | +0.98 | -0.83 deg | diffuse 2, normal 7, ARM 7; angle 7 |
+| BC7 direct | 12.58 MB | -14.56 | -5.56 | -12.88 | +2.78 deg | 0 of 9 in every channel |
+So: TSNC low is 0.44 of BC1's size and 2.2 times ETC1S's. It is below BC1 on diffuse and ARM by about 3 dB and about level on normals; it beats ETC1S on normals and ARM by about 1 dB at 2.2 times the bytes and loses on diffuse; it is far below BC7 everywhere.
+By source kind, TSNC's means (diffuse / normal / ARM, angle): photo 31.19 / 33.00 / 34.28, 4.10 deg; procedural 36.78 / 27.58 / 33.73, 6.63 deg. (Post hoc: the procedural normals are the weak ones, 26 to 29 dB, as they are for BC1 and ETC1S in part 5, so that is the maps, not TSNC.)
+
+What this does not say: bytes assume the TSNC bundle holds what BCn's mip-0 sizes hold -- the bundle may include a mip chain and the BCn sizes do not, so the size ratios could move in either direction (not checked; the format doc would say); `high` is not run, so "TSNC cannot beat BC1" is a statement about `low` only;
+the GPU decode seconds are the decoder process's wall time, not a shader cost, and the CPU decode is a different path; nine sets, four photo and five procedural, one run each, no repeats; the encoder is the patched local build; no browser, no GPU decode in our own WebGPU port was measured.
+Next: `high` on all nine sets (the preset is `tsnc-own-sets-high`; each encode is capped at 4 h and `low` took 6 min, so a few hours at most is the guess, unverified).
