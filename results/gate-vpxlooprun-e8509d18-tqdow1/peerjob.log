@@ -1,0 +1,69 @@
+
+A. THE LOOP AGAINST A STAND-IN (our simulator behind round I's plumbing -- NOT VPX), three runs at a time on ports 48910 and up   (the section before took 0.0 s)
+  ----  the default run's report (shortened: one ball a player):
+        [vpxLoop] node.exe (SweK loop stand-in (NOT VPX): our simulator's home table behind round I's plumbing); ended: balls; 134.1 s
+        [vpxLoop] balls: L600 1 (median 60.00 s), NONE 1 (median 5.50 s), SCRIPTED 1 (median 42.98 s)
+        [vpxLoop] records 8639 (0 with more than one ball, 67 with none); datagrams 1565, acknowledged 1565; VPX speed / our speed ratio median 105.937
+          Q0  HELD     unpause 0.8 s; median tick 16.0 ms   (forecast 80)
+          QM  HELD     80 of 84 presses reached 0.9 within 250 ms   (forecast 60)
+          QL  HELD     3 of 3 new balls left the lane within 3 presses   (forecast 55)
+          QN  MISSED   L600 1, NONE 1, SCRIPTED 1   (forecast 60)
+          QS  NOT READ QN missed   (forecast 60)
+          Q1  NOT READ QN missed   (forecast {"LONGER":15,"CANNOT":55,"SHORTER":30})
+          Q2  NOT READ QN missed   (forecast 50)
+          QT  HELD     134 s against 3600   (forecast 85)
+        [vpxLoop] TOO FEW BALLS WERE PLAYED TO ASK (L600 1, NONE 1, SCRIPTED 1)
+
+  A1. the default run: one ball a player, the registered order, the registered brain
+  PASS  the record is a shortened one and says so, and names the registration it was built from
+  PASS  !! the brain is L600 by its sha (round 12's brain 4, checked before play)   35bdaa52f15e
+  PASS  the loop ended on its balls, not on a stop or an exit   balls
+  PASS  !! Q0 held: VPX's own unpause seen inside 30 s and the records at a median tick of 25 ms or less   unpause 0.8 s; median tick 16.0 ms
+  PASS  !! QM held: the flippers' angles reached 0.9 within 250 ms of nine presses in ten   80 of 84 presses reached 0.9 within 250 ms
+  PASS  !! QL held: every new ball left the lane within 3 presses   3 of 3 new balls left the lane within 3 presses
+  PASS  QN missed (one ball a player is below 20), so QS, Q1 and Q2 are NOT READ and the words say so   TOO FEW BALLS WERE PLAYED TO ASK (L600 1, NONE 1, SCRIPTED 1)
+  PASS  QT held on the command's own clock   134 s against 3600
+  PASS  !! three balls in the order PERMS[0] (L600, NONE, SCRIPTED), each ended by a drain or the 60 s limit, each in play for more than 0 and at most 60 s   L600 60.00 s limit; NONE 5.50 s drain; SCRIPTED 42.98 s drain
+  PASS  !! each ball left the lane only after LaunchBall was released (1 s or more after the press that launched it -- the stand-in fires on the release, as VPX's plunger is read to)   1916 / 2241 / 1985 ms
+  PASS  every datagram was answered (the stand-in answers each with one byte), and LaunchBall was pressed and released   1565 of 1565; LaunchBall 6
+  FAIL  !! the coil rule as sent: no flipper was held longer than 1.5 s on the command's clock (with 150 ms for the records' delay), and at least one press was cut by it or came near (over 1 s)   longest holds 1679 / 533 ms
+  PASS  keep-alives went out while nothing else did (the plugin needs one every 400 ms)   135
+  PASS  !! every run's program is gone after the loop stops (the kill took effect)   all gone
+  PASS  the speed from positions agrees with the stand-in's own written speed (the stand-in writes its velocity as VP units a second divided by 100, so the median ratio of our speed from positions to it is near 100; within 90 to 115 -- a check of the plumbing, not of VPX)   median 105.93665
+  PASS  our patched script sits beside the table with all three hooks, and our ini names the port
+  PASS  --out wrote the same record (its rows and its balls)
+  PASS  the report prints every row and the words
+  PASS  !! a brain 4 with one weight changed by 0.001 is refused by its sha before any play   [vpxLoop] brain 4's weights hash 4ed7beee43b6d4902a23de5e16586d6b84cd992cf6c5bcd21e65b3426bca2631, not the registered 35
+
+  A2. one run for each way the stand-in can be told to fail (each a failure a row has to see)
+  PASS  !! no `Unpausing Game`: the loop stops at 30 s, Q0 MISSED, QM to Q2 NOT READ, the words say the loop never reached a game   no unpause within 30 s; THE LOOP NEVER REACHED A GAME THAT WAS AWAKE
+  PASS  !! records every 40 ms: Q0 MISSED on the median tick   unpause 0.5 s; median tick 47.0 ms
+  PASS  !! the flippers' angles unread (-999): presses were counted and none reached 0.9, QM MISSED   0 of 8 presses reached 0.9 within 250 ms
+  PASS  !! flipper datagrams ignored: presses were counted and none reached 0.9, QM MISSED   0 of 7 presses reached 0.9 within 250 ms
+  PASS  !! no datagram answered: the record says none was acknowledged, of more than none sent   0 of 137
+  PASS  !! a LaunchBall that never launches: five presses 4 s apart, then the loop stops as stuck, and QL MISSED   stuck in the lane; LaunchBall datagrams 10; stuck 4010 ms after the fifth press
+  PASS  !! a brain that holds both flippers for ever: the coil rule drops each after 1.5 s (the longest hold sent is 1.4 to 1.65 s on both sides) and never lifts it again while it is still wanted   longest holds 1494 / 1494 ms; flipper datagrams 4
+  PASS  a ball that ends with no `drain` line is never booked (no drain, no ball), though it was launched   balls 0, launches 1
+  PASS  every run but the stopped ones ended where it was told to (the hard stops are the gate's, for speed)   hard stop, hard stop, hard stop, hard stop, hard stop, hard stop
+
+B. THE LOOP AGAINST THE REAL VPX (VPinballX_BGFX64.exe), the FULL registered play -- rows READ, NOT ASSERTED   (the section before took 134.2 s)
+  ----  hard stop 3300 s (this gate has used 134 s of its 3,480 s)
+  ----  [vpxLoop] VPinballX_BGFX64.exe (2026-12-20 23:45:52.597 INFO  [13304] [VPApp::InitInstance@354] Starting VPX - v10.9.0 Beta (Rev. 7328 (01908a0fb), windows BGFX 64bits)); ended: hard stop; 3300.5 s
+  ----  [vpxLoop] balls: L600 0 (median - s), NONE 0 (median - s), SCRIPTED 0 (median - s)
+  ----  [vpxLoop] records 328855 (0 with more than one ball, 0 with none); datagrams 7997, acknowledged 7997; VPX speed / our speed ratio median 90.250
+  ----    Q0  HELD     unpause 5.8 s; median tick 7.8 ms   (forecast 80)
+  ----    QM  MISSED   0 of 0 presses reached 0.9 within 250 ms   (forecast 60)
+  ----    QL  HELD     1 of 1 new balls left the lane within 3 presses   (forecast 55)
+  ----    QN  MISSED   L600 0, NONE 0, SCRIPTED 0   (forecast 60)
+  ----    QS  NOT READ QN missed   (forecast 60)
+  ----    Q1  NOT READ QN missed   (forecast {"LONGER":15,"CANNOT":55,"SHORTER":30})
+  ----    Q2  NOT READ QN missed   (forecast 50)
+  ----    QT  HELD     3301 s against 3600   (forecast 85)
+  ----  [vpxLoop] TOO FEW BALLS WERE PLAYED TO ASK (L600 0, NONE 0, SCRIPTED 0)
+  PASS  B: the record is whole: eight rows Q0 to QT, words, a job's seconds
+  PASS  B: the play was the REGISTERED one, not shortened
+  PASS  B: the brain was L600 by its sha
+VPXLOOP_JSON {"registration":{"file":"brain/VPX_LOOP_WIP.md","commit":"67c320e99"},"platform":"win32","exe":"VPinballX_BGFX64.exe","version":{"exit":0,"text":"2026-12-20 23:45:52.597 INFO  [13304] [VPApp::InitInstance@354] Starting VPX - v10.9.0 Beta (Rev. 7328 (01908a0fb), windows BGFX 64bits)\r\n2026-12-20 23:45:52.599 INFO  [13304] [VPApp::InitInstance@355] Settings file was loaded from C:\\Users\\howdy\\AppData\\Roaming\\VPinballX\\10.9\\VPinballX.ini\r\n2026-12"},"hook":{"init":true,"tick":true,"drain":true,"source":"extracted","why":""},"attempt":{"kind":"pack","why":""},"aliveAt15s":true,"startup":{"startupDoneMs":5847.688900000008,"unpauseMs":5847.690499999997},"ended":"hard stop","jobSeconds":3300.5453333,"gateSecondsAtStart":134.22460809999998,"hardStopS":3300,"stuck":false,"sent":{"total":7997,"flips":2,"launches":0,"keepalives":7995,"acked":7997},"recs":328855,"multiBallRecs":0,"emptyRecs":0,"tickMedianMs":7.8,"decisionGapMedianMs":9.2,"ratioMedian":90.2496,"flips":{"n":0,"reached":0,"msMedian":null},"launches":"L0","balls":[],"rows":[{"id":"Q0","status":"HELD","read":"unpause 5.8 s; median tick 7.8 ms","forecast":80},{"id":"QM","status":"MISSED","read":"0 of 0 presses reached 0.9 within 250 ms","forecast":60},{"id":"QL","status":"HELD","read":"1 of 1 new balls left the lane within 3 presses","forecast":55},{"id":"QN","status":"MISSED","read":"L600 0, NONE 0, SCRIPTED 0","forecast":60},{"id":"QS","status":"NOT READ","read":"QN missed","forecast":60},{"id":"Q1","status":"NOT READ","read":"QN missed","forecast":{"LONGER":15,"CANNOT":55,"SHORTER":30}},{"id":"Q2","status":"NOT READ","read":"QN missed","forecast":50},{"id":"QT","status":"HELD","read":"3301 s against 3600","forecast":85}],"words":"TOO FEW BALLS WERE PLAYED TO ASK (L600 0, NONE 0, SCRIPTED 0)","notes":[],"gameLines":[{"tMs":5769.842600000004,"kind":"pausing","text":"2026-12-20 23:46:01.734 INFO  [Main] [Player::SetPlayState@1356] Pausing Game"},{"tMs":5847.687399999995,"kind":"startup","text":"2026-12-20 23:46:01.818 INFO  [Main] [Player::Player@470] Startup done"},{"tMs":5847.690100000007,"kind":"unpausing","text":"2026-12-20 23:46:01.820 INFO  [Main] [Player::SetPlayState@1344] Unpausing Game"}],"exitCode":1,"exitedAtMs":3294898.5976}
+  ----  QT on the job's clock: this gate's own seconds up to here 3434.8 (the job's limit is 3,600 s; read from the job's own seconds, not asserted here)
+
+1 FAILED of 31

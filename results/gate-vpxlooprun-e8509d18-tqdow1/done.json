@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxlooprun-e8509d18-tqdow1",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 3482.721,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-21T05:40:51.013Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! the coil rule as sent: no flipper was held longer than 1.5 s on the command's clock (with 150 ms for the records"
+}
