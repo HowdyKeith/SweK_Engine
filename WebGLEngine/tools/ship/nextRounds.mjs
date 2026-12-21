@@ -5479,7 +5479,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-vertical",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-VERTICAL.md): a vertical pass (the commanded altitude the bomber's +25 m or -25 m inside 350 m, heading and airspeed the pursuit's) in place of the slide, LINE-UP-150 at scale 4; against BASE; seeds 3001-3032; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-VERTICAL.md RESULT): all six readings NOT SHOWN. OVER doubles the rams (26 against 13, 6 shot down); UNDER flies as BASE (14 rams, 18 shot down). The firing window survives (first-pass hits 1,331-1,618, against the sideways rules' 192-454), but a 25 m height command in the last 350 m does not take the jet over or under. Why is not measured: the record holds no heights. OVER's check 1 rests on one jet",
         what: "The scale-4 ram round: clearing the 42 m bomber sideways took out the rams and every kill with them; the hull is only about 10 m tall, so a pass over or under needs far less room.",
         how: "Registered: two treatment arms, OVER and UNDER, the scale-4 ram round's checks and readings.",
         why: "Whether a ram-free head-on pass at scale 4 can keep its firing window and still kill.",

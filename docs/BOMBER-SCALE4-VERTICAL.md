@@ -56,3 +56,55 @@ Cautions, written first:
 **What it will not say.** It covers head-on, scale 4, `regular` gunners, one clearance, and 300 s.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4Vertical.mjs`. Its output, `brain/rig-results/bomber-scale4-vertical.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-21; `brain/rig-results/bomber-scale4-vertical.json`, 96 fights, committed unread at `a9e2922ee`, sha256 86db1eda39035c99..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- While building the tool, after registering, both arms were flown on seeds 15 and 23 (the ram seeds, not round seeds).
+- OVER rammed on both. UNDER rammed on 15 and shot the bomber down on 23.
+- The gate pins seed 15. That early look pointed at reading 1 failing.
+
+**The checks pass, one of them thinly, said plainly.**
+- OVER's check 1 rests on a single jet: only 1 of 96 left the bomber to re-attack (it did, and lined up). The rest rammed or were still on their first pass when the fight ended.
+- UNDER: 7 of 8.
+
+| arm | bombers shot down | rammed | down in all | first pass: rounds fired / hits | re-attacks: jets firing / rounds | jets flying at the end |
+|---|---|---|---|---|---|---|
+| BASE | 18 | **13** | 31 | 1529 / 1441 | 12 / 235 | 77 |
+| OVER | **6** | **26** | 32 | 1379 / 1331 | 1 / 20 | 66 |
+| UNDER | 18 | **14** | 32 | 1716 / 1618 | 3 / 93 | 78 |
+
+**OVER:**
+- Reading 1, the rams: **NOT SHOWN.** 26 against 13, twice as many.
+- Reading 2, gunfire: **NOT SHOWN** (6 shot down).
+- Reading 3, the cost: **NOT SHOWN.** 32 down against 31; the rams made up the kills.
+
+**UNDER:**
+- Reading 1, the rams: **NOT SHOWN** (14 against 13).
+- Reading 2, gunfire: **NOT SHOWN** (18 shot down).
+- Reading 3, the cost: **NOT SHOWN** (32 against 31).
+
+**What it shows.**
+- **A commanded height of 25 m over or under, in the last 350 m, does not take the jet over or under the bomber.**
+  - UNDER flies almost exactly as BASE does: the same rams and kills, a little more first-pass fire (1,618 hits against 1,441).
+  - OVER rams twice as often. It also takes away the slide, which in BASE was moving some jets aside, so a jet that cannot gain the height in time meets the bomber more squarely.
+- **The firing window survives,** which was the point of trying vertical: first-pass hits stay at 1,331 to 1,618, where the sideways rules of the last round fell to 192 and 454. What does not happen is the clearance.
+- **Why the jet does not make 25 m is not measured.** This record holds no heights through the pass. The caution written first, that a 25 m change in the 1.5 s the window lasts may be beyond the jet, fits what came out but is not shown by it.
+  - The look at seeds 15 and 23 in the scale-4 ram round found the rams 5-6 m above the bomber's centre, with the break's own 90 m climb already asked for. So the jet was rising, slowly.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| OVER: IT TAKES OUT THE RAMS | 55 | did not (26 against 13) |
+| OVER: GUNFIRE STILL WINS | 45 | did not (6) |
+| OVER: IT COSTS THE KILL | 35 | did not |
+| UNDER: IT TAKES OUT THE RAMS | 55 | did not (14) |
+| UNDER: GUNFIRE STILL WINS | 40 | did not (18) |
+| UNDER: IT COSTS THE KILL | 35 | did not |
+| No arm VOID | 80 | **came**, with OVER's check 1 resting on one jet |
+
+**What it does not say.**
+- It covers head-on, scale 4, one clearance, one window and 300 s.
+- The next question is a measurement: how high the jet gets relative to the bomber through the last 350 m, against what it was asked for. A pass that starts its height change earlier (from 650 m, where the window opens) is the candidate after that. It would cost some of the window, as the sideways rules did.
+- For `bomber-default-scale` it adds that neither a sideways nor a vertical rule, at the settings tried, gives scale 4 a ram-free kill.
