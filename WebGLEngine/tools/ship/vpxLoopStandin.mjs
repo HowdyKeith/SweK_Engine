@@ -15,6 +15,12 @@
 //   nounpause  never writes `Unpausing Game`          noack   never answers a datagram           nolaunch  a LaunchBall never launches
 //   noflip     flipper datagrams are ignored          slow    records every 40 ms instead of 10   nodrain   a ball that ends writes no `drain` line (the next ball still comes)
 //   noangle    the flippers' angles are written as -999 (as our script does when CurrentAngle cannot be read)
+// ROUND R's modes (brain/VPX_LOOP_R_WIP.md section 1); none changes what the modes above do:
+//   release    a new ball appears at BallRelease (X 840.88, Y 1844.46) and rolls right into the lane over 0.6 s, as the example table's `BallRelease.Kick 90, 7` is READ to do
+//   rollback   each ball's FIRST launch is too weak: the ball leaves the lane, comes back within 1.2 s and lies in the lane again; the next launch is a real one
+//   still      a ball in play freezes dead for 15 s after its first 3 s, then plays on       stall   the same, but it never moves again
+//   noflipmove flipper datagrams are acknowledged and the flippers never move (the same as noflip, under the name the register gives it)
+// In every mode the flippers now move while the ball waits in the lane (before, they were drawn at rest there whatever was held), at the sim's own speed.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,7 +28,7 @@ import dgram from "node:dgram";
 import { decodeStateMsg, actionBit, MARKER } from "../../brain/vpxProbe.mjs";
 import { toVpx, flipAngle, SCALE } from "../../brain/vpxLoop.mjs";
 import { HOME, PinballSimV } from "../../brain/pinball/pinballVariant.mjs";
-import { FLIP_REST, FLIP_UP, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
+import { FLIP_REST, FLIP_UP, FLIP_OMEGA, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
 
 const MODES = new Set(String(process.env.SWEK_LOOPSTANDIN_MODE || "").split(",").map((s) => s.trim()).filter(Boolean));
 const argv = process.argv.slice(2);
@@ -67,7 +73,7 @@ sock.on("message", (msg, rinfo) => {
     if (!MODES.has("noack")) sock.send(Buffer.from([1]), rinfo.port, rinfo.address);
     const st = m.state || m;
     const bit = (b) => ((st.actionMask & b) ? ((st.actionState & b) !== 0n) : null);
-    if (!MODES.has("noflip")) { const l = bit(LB), r = bit(RB); if (l !== null) held.left = l; if (r !== null) held.right = r; }
+    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) held.left = l; if (r !== null) held.right = r; }
     const p = bit(PB);
     if (p !== null) { if (held.launch && !p) launchPending = true; held.launch = p; }
 });
@@ -77,24 +83,38 @@ if (port) sock.bind(port, "127.0.0.1");
 const frac = (ang) => (ang - FLIP_REST) / (FLIP_UP - FLIP_REST);
 const restAt = () => ({ x: (LANE_X + W) / 2, y: 1.5 + R + 0.01 });
 let lastStep = Date.now(), lastRec = 0;
+const laneFrac = [0, 0];   // the flippers while no ball is in play: toward held at the sim's speed (FLIP_OMEGA over the swing)
+const SWING = FLIP_UP - FLIP_REST, REL = { x: 840.88, y: 1844.46 };
+let rollFrom = MODES.has("release") ? Date.now() : null, back = null, backDone = 0, playStart = null;
+const laneY = () => toVpx(restAt().x, restAt().y)[1];
 const period = MODES.has("slow") ? 40 : 10;
 const tick = () => {
     const tNow = Date.now();
-    if (!sim && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); }
+    const rolling = rollFrom !== null && tNow - rollFrom < 600;
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
+    if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); }
     launchPending = false;
     if (sim) {
         let steps = Math.floor((tNow - lastStep) / (1000 / 60));
-        if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
-        if (sim.done) { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}`); sim = null; nextBallAt = tNow + 500; }
-    } else lastStep = tNow;
+        const frozen = (MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000);
+        if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
+        else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
+        if (sim.done) { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}`); sim = null; nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; }
+    } else {
+        const dt = (tNow - lastStep) / 1000; lastStep = tNow;
+        [held.left, held.right].forEach((h, i) => { const step = FLIP_OMEGA * dt / SWING; laneFrac[i] = h ? Math.min(1, laneFrac[i] + step) : Math.max(0, laneFrac[i] - step); });
+    }
     if (tNow - lastRec >= period) {
         lastRec = tNow;
         const s = sim, b = s ? { x: s.x, y: s.y, vx: s.vx, vy: s.vy } : { ...restAt(), vx: 0, vy: 0 };
         const lane = !s || s.inLane();
-        const [X, Y] = lane ? [901, toVpx(b.x, b.y)[1]] : toVpx(b.x, b.y);
-        const la = MODES.has("noangle") ? -999 : flipAngle("left", s ? frac(s.flip[0].ang) : 0), ra = MODES.has("noangle") ? -999 : flipAngle("right", s ? frac(s.flip[1].ang) : 0);
+        let [X, Y] = lane ? [901, toVpx(b.x, b.y)[1]] : toVpx(b.x, b.y);
+        const la = MODES.has("noangle") ? -999 : flipAngle("left", s ? frac(s.flip[0].ang) : laneFrac[0]), ra = MODES.has("noangle") ? -999 : flipAngle("right", s ? frac(s.flip[1].ang) : laneFrac[1]);
         // VelX, VelY in "VP units a 10 ms" (the stand-in's own choice; VPX's units are not known, and the loop does not use them)
-        const vx = (b.vx / SCALE) / 100, vy = -(b.vy / SCALE) / 100;
+        let vx = (b.vx / SCALE) / 100, vy = -(b.vy / SCALE) / 100;
+        if (!s && rollFrom !== null && tNow >= rollFrom && tNow - rollFrom < 600) { const u = (tNow - rollFrom) / 600; X = REL.x + u * (901 - REL.x); Y = REL.y + u * (laneY() - REL.y); vx = (901 - REL.x) / 60; vy = (laneY() - REL.y) / 60; }
+        if (!s && back) { const u = (tNow - back.t0) / 1200, k = Math.sin(Math.PI * u); X = 901 - 60 * k; Y = laneY() - 300 * k; vx = -60 * Math.PI * Math.cos(Math.PI * u) / 120; vy = -300 * Math.PI * Math.cos(Math.PI * u) / 120; }
         if (tNow >= nextBallAt || s) ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=1 x0=${f4(X)} y0=${f4(Y)} vx0=${f4(vx)} vy0=${f4(vy)}`);
         else ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=0`);
     }
