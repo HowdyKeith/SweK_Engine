@@ -5542,7 +5542,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-latebreak",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-LATEBREAK.md): the sharp jet with a later break (breakRange 150 m) and with a smaller one (breakClimb 30 m), against BASE and SHARP, LINE-UP-150 at scale 4; seeds 3901-3932; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-LATEBREAK.md RESULT): SHARP LATE NOT SHOWN four ways -- 17 rams (BASE 9, SHARP 0), first pass 256 rounds against BASE's 1,365. SHARP SMALL is SHARP fight for fight (the sharp loop clamps the climb rate at vsMax 25 m/s for any height error over 25 m, found on seed 15 before the round and said): IT TAKES OUT THE RAMS and IT COSTS THE KILL, first pass 147. No arm VOID",
         what: "The climbing break brought the rams back without the first pass: the break's dive is what keeps the sharp jet clear, and its low gun line is the price.",
         how: "Registered: the fighters' guide with breakRange 150 m, or breakClimb 30 m, with the sharp gains; the climbing-break round's four readings.",
         why: "Whether a break that starts later, or asks less, keeps the rams out and lets the sharp first pass fire.",

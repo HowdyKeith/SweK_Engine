@@ -65,3 +65,43 @@ The reason, written first:
 - It does not change the pursuit's default break.
 
 **Cost:** 128 fights, about a minute and a half. The tool will be `tools/ship/bomberScale4LateBreak.mjs`. Its output, `brain/rig-results/bomber-scale4-latebreak.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-21 (the record was committed unread, then read once)
+
+**Seen early and found, said again:**
+- Seed 15 (not a round seed) was flown while the tool was written. LATE shot the bomber down, and SMALL flew **exactly** as SHARP.
+- The break did ask 30 m, but the sharp gains ask kAltVs 1.0 times the height error and clamp it at **vsMax 25 m/s**, so any error over 25 m asks the same climb rate.
+- That was said in the tools' commit before the round was flown. The registered rule was left as it was.
+
+| arm | shot down | rammed | down in all | first pass: fired / hit | re-attack fired | checks |
+|---|---|---|---|---|---|---|
+| BASE | 20 | 9 | 29 | 1,365 / 1,318 | 513 | -- |
+| SHARP | 22 | **0** | 22 | 147 / 147 | 1,743 | both pass |
+| SHARP LATE | 13 | **17** | 30 | 256 / 255 | 888 | both pass |
+| SHARP SMALL | 22 | **0** | 22 | 147 / 147 | 1,743 | both pass |
+
+**SHARP SMALL is SHARP, fight for fight:** all 32 have the same numbers. The 30 m break changed nothing anywhere in the round, for the reason above.
+
+**The readings:**
+- **SHARP LATE:** rams NOT SHOWN (17, more than BASE's 9); gunfire NOT SHOWN (13); cost NOT SHOWN (30 against 29); first pass NOT SHOWN (256, short of 683 and 441).
+- **SHARP SMALL** (and SHARP, the same): IT TAKES OUT THE RAMS (9 to 0); gunfire NOT SHOWN (22); IT COSTS THE KILL (29 to 22); first pass NOT SHOWN (147).
+- No arm is VOID.
+
+**Expectations:**
+- Came true: SHARP SMALL reading 1 (weight 45) and reading 3 (40); no VOID (75).
+- Did not: every SHARP LATE reading (25, 30, 40, 45); SHARP SMALL readings 2 (35) and 4 (35).
+
+**What it shows.**
+- **The later break rams more than any arm in the series except OVER** (17 of 32). The sharp jet's dive starting at 150 m is too late to clear a scale-4 bomber. Its first pass fires a little more than SHARP's (256 against 147) and still a fifth of BASE's.
+- **A smaller break height cannot be tested with the sharp gains** until it is under 25 m: below that, the loop's climb rate is the clamp, not the ask.
+- With the climbing break, three changes to the break have now been tried with the sharp gains:
+  - Climbing brings the rams back.
+  - Later brings more rams back.
+  - Smaller changes nothing.
+- None brings the first pass back to even half of BASE's.
+
+**Not measured, said plainly:**
+- A break under 25 m, or a vsMax raised with it.
+- Whether the first pass can fire with the break as it is if the jet is held slightly above the bomber's centre on the approach, so the break climbs and away.
+
+The pursuit's default break is not changed.
