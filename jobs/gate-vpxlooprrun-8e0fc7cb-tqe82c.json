@@ -11,5 +11,6 @@
  "commit": "8e0fc7cbfb2fc249c827eb173107a5f29fdac152",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round R: brain plays VPX, second try, about 55 min. VPX takes the screen; leave the rig alone while it plays. Prints VPXLOOPR_JSON."
+ "note": "Round R: brain plays VPX, second try, about 55 min. VPX takes the screen; leave the rig alone while it plays. Prints VPXLOOPR_JSON.",
+ "sig": "2cf29878ed812257d8d7f604f77e403d94670182a9d3829b3884f614659af8a3"
 }
