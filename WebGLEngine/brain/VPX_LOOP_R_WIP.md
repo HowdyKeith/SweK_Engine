@@ -75,3 +75,38 @@
 7. The record read ONCE, every row scored, wrong forecasts reported, appended here as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (once): `gate-vpxlooprrun-8e0fc7cb-tqe82c`, 2026-12-21, Greener, win32, VPX 10.9.0 Beta Rev 7328 (BGFX 64)
+
+The job ran the Run gate at 8e0fc7cbf and ended green in 699.0 s: section A (the stand-in) 18 of 18, then section B on the real VPX. B's play stopped as `stalled` after 384.5 s of the command's clock.
+
+| Row | Forecast | Status | Read |
+|---|---|---|---|
+| R0 | 85 | HELD | `Unpausing Game` at 7.9 s after the spawn; median tick 9.8 ms |
+| RF | 60 | HELD | 10 of 10 stage-F presses reached 0.9 within 250 ms (35 to 68 ms; every press lifted its flipper to 1.00) |
+| RL | 60 | HELD | 14 of 14 launches left the lane within 3 presses (12 first launches and 2 back in the lane, each on its first press; the ball left 1.27 to 1.43 s after the press) |
+| RM | 55 | HELD | 81 of 81 presses in play reached 0.9 within 250 ms |
+| RN | 45 | MISSED | L600 3, NONE 4, SCRIPTED 4 balls by drain or limit |
+| RS | 55 | NOT READ | RN missed |
+| R1 | LONGER 15 / CANNOT 55 / SHORTER 30 | NOT READ | RN missed |
+| R2 | 50 | NOT READ | RN missed |
+| RT | 85 | HELD | the job's own seconds 699.0 against 3,600 |
+
+**Words: TOO FEW BALLS WERE PLAYED TO ASK (L600 3, NONE 4, SCRIPTED 4; ended: stalled).** The question (R1) was not reached a second time. Every row that could be read before it HELD.
+
+**What this read settles, which Round Q could not:**
+* **The plugin's flipper actions move VPX's flippers**, at once and fully: every press in stage F and in play reached 0.9 within 250 ms. Round I's reading of the plugin's source was right.
+* **The start rule works on VPX:** the trace shows each new ball released at X 848 to 874 and booked only after the lane (X 899 to 903).
+* **The launch works:** a 1000 ms hold put every ball out of the lane on its first press, and two balls that came back into the lane were relaunched the same way.
+* **Twelve balls were played**, all with the presses and the map working, in 384 s.
+
+**Why it stopped -- read off the trace, so it is a reading, not an inference this time.** Ball 11 (L600's) came to rest at X 585, Y 1753. That is 50 VP units above the RIGHT flipper's pivot (595.9, 1803.3), at the flipper's base. It lay still there for 10 s while L600 was playing it, so it was booked `still` at 22.4 s. After that NONE plays a ball until it drains, by section 1's rule, so nothing flipped it again, and 120 s later the job stopped as `stalled`. The trace's last 120 points are all (585, 1753). Whether one flip would have freed it is NOT read. **The defect is again in this register:** a ball that dies at the base of a flipper is a known thing on a real table, and the rules gave nobody the means to free it.
+
+**Also read, not scored (counts of 3 and 4 are not a test, and none is offered):**
+* medians in seconds: L600 6.9, NONE 8.2, SCRIPTED 22.1;
+* 2,312 records held two balls: the table's kicker multiball (`Kicker1_Hit` creates a second ball). After one of two balls drains, the other is booked as a new, released ball, so its play counts for no one. Section 1 did not foresee this;
+* the longest coil hold was 1,500 ms on the script clock and 1,526 ms on the command's;
+* the median ratio of the speed from positions to VPX's VelX/VelY was 97.7. So VPX's velocity unit reads as about one VP unit per 10 ms; that is a reading, not a finding about VPX's code.
+
+**Forecasts that were wrong:** none of the rows read was wrong. RN, priced at 45 as the weakest row, missed.
+
+**Next (a new round, registered before its code):** a rule to free a dead ball that is the same for every player: still for 5 s in play, the loop pulses both flippers once; if the ball is still after 5 s more, it is booked `still` as now. NONE's "until it drains" also needs that pulse, or a stuck ball ends the job again. The multiball's second ball should stay with the player of the ball in play. Everything else stands as read here.
