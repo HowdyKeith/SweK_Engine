@@ -69,3 +69,13 @@ CPU model, and the host.
 - Decoded images are taken to be `tsnc_output_<k>_mip_0.png` in input order (diffuse, normal, ARM); if that is wrong the scorer's numbers are wrong and the sheet's report keeps the raw tails to show it.
 - The smoke run is one photo set at `preview`: it says whether the encoder runs on this card at all and roughly how long, nothing about quality at `high`.
 - Nothing here decodes in a browser. That is `tsnc-wgsl-decoder`, and it needs bundles from this run.
+
+## RESULT OF THE FIRST SMOKE RUN (2026-12-21, Greener, run by hand from the user's paste; the peer job tsnc-smoke2 had not posted)
+
+Printed by `tsncRigStudy.mjs --preset smoke`: `photo__wood_planks_grey: encoder exit 2147483668`. The encoder's own lines: three 2048x2048 inputs loaded; `Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080` ok;
+`Creating compression context  error 0x80000014` FAILED. Run directly (same arguments) it stops at the same line in 1.1 s. `--gpu-list` shows two GTX 1080 (8059 MiB each) as "Compatible GPUs".
+
+What this establishes: the peer-runner route, the sets, the binaries and the study command all work end to end; the encoder does NOT run on the GTX 1080 as built. 0x80000014 is `TSNC_ERROR_DX12_ERROR` ("the operation failed due to an error with DX12"; docs/api/return-codes).
+What it does not establish: WHICH Direct3D call failed. `tsncCompressContextCreate` makes the queue and fence objects, descriptor heaps, a constant ring buffer, and the root signatures; the error code does not say which. A guess, unverified: in the SDK source the buffers use
+`D3D12_HEAP_TYPE_GPU_UPLOAD` when built with Agility SDK 620 or newer, a heap type Pascal drivers do not offer. Nothing here has checked the build's SDK version or that heap. Not tried: the encoder's `--gpu-list` only lists adapters, so "compatible" there is not a promise that context creation works.
+Next, if anyone continues: run the encoder under the D3D12 debug layer (the Graphics Tools optional feature) to name the failing call; or try a Turing-or-newer GPU, if one exists on a peer. Until then the backlog item `tsnc-encoder-on-the-rig` stands as: does not run on this card, cause unnamed.
