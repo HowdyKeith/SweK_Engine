@@ -61,3 +61,45 @@ A caution, written first: the sharper height loop also tracks the pursuit's own 
 **What it will not say.** It covers head-on, scale 4, `regular` gunners, one gain set and 300 s. It does not change the autopilot's defaults; that would be a decision after a reading.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4Sharp.mjs`. Its output, `brain/rig-results/bomber-scale4-sharp.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-21 (the record was committed unread, then read once)
+
+**Seen early, said again:** before the tools were committed, seeds 15 and 23 (not round seeds) were flown in all three arms while the tool was written. SHARP shot the bomber down on both (60 hits); SHARP UNDER left it airborne (49 and 57 hits). The gate pins seed 15.
+
+| arm | shot down | rammed | still flying | first pass: fired / hit | re-attack fired | checks |
+|---|---|---|---|---|---|---|
+| BASE | 25 | 7 | 0 | 1,402 / 1,328 | 530 | -- |
+| SHARP | 17 | **0** | 15 | **133 / 133** | 1,708 | both pass |
+| SHARP UNDER | 17 | **0** | 15 | **91 / 91** | 1,705 | both pass |
+
+**The readings:**
+- **SHARP: IT TAKES OUT THE RAMS** (7 to 0); **gunfire NOT SHOWN** (17 of 32, not 24); **IT COSTS THE KILL** (32 down to 17).
+- **SHARP UNDER: IT TAKES OUT THE RAMS** (7 to 0); **gunfire NOT SHOWN** (17); **IT COSTS THE KILL** (32 to 17).
+- No arm is VOID.
+
+**Expectations:**
+- Came true: SHARP reading 1 (weight 30) and reading 3 (25); SHARP UNDER reading 1 (55) and reading 3 (35); no VOID (75).
+- Did not: GUNFIRE STILL WINS for SHARP (45) and SHARP UNDER (40).
+
+**What it shows.** The sharper height loop removed every ram in both arms, with or without the UNDER pass. It did so the same way as every earlier rule that cleared the bomber: the first pass nearly stopped firing (1,402 rounds to 133 and 91). The jets made it up afterwards: about 1,700 rounds in re-attacks against BASE's 530, and total hits about the same as BASE (1,752 and 1,734 against 1,753). But the hits were spread over more fights. Every surviving bomber had taken 26 to 58 hits, short of the 60 that brought down the seed-15 and seed-23 bombers. So 15 bombers in each arm were still flying at 300 s.
+
+The registration's own caution held: the gains change every approach, not only the pass.
+
+**Not measured, said plainly:**
+- Why first-pass fire collapsed. A plausible cause is that the tighter loop holds the slide or pursuit height so exactly that the trigger never sees a part, but this round does not show it.
+- Whether the survivors ran out of time, out of rounds, or both.
+
+**Compared with the scale-4 series, the pattern holds a fifth time:**
+
+| rule | shot down | rams |
+|---|---|---|
+| BASE (this round) | 25 | 7 |
+| SCALED SLIDE | 0 | 9 |
+| EARLY BREAK | 0 | 0 |
+| OVER | 6 | 26 |
+| UNDER | 18 | 14 |
+| LOW | 0 | 0 |
+| SHARP | 17 | 0 |
+| SHARP UNDER | 17 | 0 |
+
+SHARP is the first rule to clear the bomber and still bring down more than half of them. It does so on the re-attack, not the head-on pass. The autopilot's defaults are not changed; that remains a decision.

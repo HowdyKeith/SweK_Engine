@@ -5507,7 +5507,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-sharp",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-SHARP.md): the fighters' height loop sharpened (kAltVs 1.0, kVsPitch 0.36), with the slide and with the UNDER pass, against BASE, LINE-UP-150 at scale 4; seeds 3401-3432; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-SHARP.md RESULT): both sharp arms TAKE OUT THE RAMS (BASE 7 -> 0) and COST THE KILL (32 down -> 17); gunfire NOT SHOWN (17 of 32). First-pass fire fell from 1,402 rounds to 133 and 91; re-attacks fired about 1,700 against 530, and total hits matched BASE. No arm VOID; seeds 15 and 23 seen early",
         what: "The scale-4 rounds found the jet's own response the limit; the autopilot asks only about 6 m/s of climb for a 25 m height error. A bare step test found the sideways limit is roll rate, but the height loop can be about three times quicker and still settle.",
         how: "Registered: a sharper height-loop gain set for the fighters, alone and with the vertical round's UNDER pass; the scale-4 ram round's checks and readings.",
         why: "Whether a quicker height loop lets a scale-4 head-on pass fire and still clear the bomber.",
