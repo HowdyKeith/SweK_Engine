@@ -1,0 +1,89 @@
+# A Day in the Life: the fly demo (design, and the registration of stage 1)
+
+**Written 2026-12-21, before any code of this demo exists.** Keith asked for a fresh look at the fly parts and "the ultimate fly demo". This note is the design. Section 6 registers stage 1 (its questions, forecasts and verdict rules), committed before any stage-1 code. Every later stage gets its own registration here before its code. Every number in this note comes from an earlier note, cited by file and section, unless it is marked as a forecast.
+
+## 1. The idea in one paragraph
+
+One fly lives one day in the engine's own scene, and each thing it does is driven by the circuit that does it in a real fly, wired as the connectome wires it:
+- it finds its heading with the compass ring;
+- it forages between odour sources and learns which one is bad with the mushroom body;
+- it escapes a looming predator through the eye → EMD → LPLC2 → Giant Fiber chain on the GPU;
+- it follows a passing fly with the tracking circuit;
+- it gets back to its home with its home vector;
+- at the end of the day the Giant Fiber circuit paints what it did.
+
+The viewer can watch in 3D or through the fly's eye, see the neurons work, and switch neuron classes off to watch a behaviour break. An honesty strip says, for each behaviour, whether it is a published model, connectome-wired, or learned in our rounds, and what our rounds found about it.
+
+## 2. What exists (the parts, on main at d46faf49)
+
+| Part | Module(s) | Status in our notes |
+|---|---|---|
+| Fly-eye frame from the engine scene (GPU, six faces, one luminance pass) | `brain/flyEyeFrame.mjs`, `flyEngineView.mjs`, `flyMovingField.mjs`, `tools/ship/flyEyeLattice.mjs` | Built and gated; pipelined frame 1.00 ms median on the rig (FLY_ENGINE_VIEW_WIP section 33) |
+| The chain: eye frame → bridge → connectome looming model | `brain/flyChain.mjs`, `flyChainFast.mjs`, `flyBridgeFast.mjs`, `flyModelFast.mjs` | The reference chain had a lone median of 3.8 ms (mosaic) and 5.1 ms (smooth), with the model step 2.0 ms (section 47.6). The fast model is bit-equal to the reference (section 48). Section 49 measured the fast chain; I have not read its result for this note |
+| Looming model: EMD → LPLC2 at lattice positions → Giant Fiber | `brain/flyEmdLplc2Gf.mjs` (Zhao et al. 2023) | LOOM fires and RECEDE and PASS stay silent, through the card's frame as well (sections 11 to 13, 47) |
+| Published Giant Fiber models | `brain/flyGfLoomModel.mjs` (Ache et al. 2019), `brain/vonReynGf.mjs` (von Reyn et al. 2017) | Ports, gated |
+| LPLC2 population and topology | `brain/lplc2Population.mjs`, `lplc2Topology.mjs`, `gfVisualTopology.mjs` | Baked from male-cns; FLY_RETINOTOPY_RF_WIP |
+| Compass that learns the scene | `brain/rl/compassFly.mjs`, `compassEnv.mjs`, `compassRingTopology.mjs` | SUPPORTED: the learning fly beats turn-counting (p 0.00049) and frozen wiring (p 7.4e-7) (FLY_COMPASS_LEARNS_WIP section 11) |
+| Home vector | `brain/rl/homingFly.mjs`, `homeEnv.mjs` | SUPPORTED: the learning fly on the real wiring finds home better than path integration alone (FLY_FINDS_HOME_WIP section 11) |
+| Mushroom body, dopamine-taught odour learning | `brain/rl/mushroomFly.mjs`, `odorEnv.mjs` | SUPPORTED: the real teachers beat no teaching (p 7.4e-7) and mixed teachers (FLY_MUSHROOM_BODY_WIP section 11) |
+| Steering helm (central complex) | `brain/flySteering.mjs`, `helmCompassPolicy.mjs`, `cxInputsTopology.mjs` | Connectome weights doing the work; STEERING_READOUT_WIP |
+| Target tracking (LC10/LC11 pathways) | `brain/flyTracking.mjs` | Gunner policies on the fly's tracking wiring |
+| Lesion switchboard | `brain/lesionFlyCx.mjs`, `brain/lesion.mjs` | Built; LESION_TOGGLE_WIP |
+| Self-portrait | `brain/flyPortrait.mjs`, `fly-portrait.html` | Built (PAINTING_FLY_WIP) |
+| Whole-brain graph | `brain/flywireData.mjs`, `fly-brain.html` | FlyWire v783 as packaged by Shiu et al. 2024 |
+| Pages to borrow from | `fly-escape.html` (3D and eye views), `fly-ram.html`, `fly-portrait.html`, `fly-connectome.html` | Built |
+
+**Findings the demo must respect.**
+- Training the escape circuit did not help: in the escape round PLAIN, SHUF and FISH scored 0.5173, 0.5176 and 0.5178 (FLY_ESCAPE_WIP section 11). The collision reflex trained on the fly's circuit was indistinguishable from the pilot alone in all 12 draws (FLY_RAM_REFLEX_WIP section 10). So escape in the demo is the REFLEX of the chain and the Giant Fiber, not a learned policy. The honesty strip says so.
+- The stealth series (STEALTH_ROUNDS_WIP, 104 rounds) found that no loom model reproduces the crabs' moving-stripe effect in an established held-out way. So the striped-predator toggle in act 3 shows a model prediction, labelled as one.
+
+## 3. The scenario (one day, about 3 to 5 minutes of viewing)
+
+1. **Morning: orient.** The fly sits at its home, a marked spot on the ground of the engine scene. The scene has a sun and landmarks. It turns in place, and the compass ring's bump settles as the ring-to-compass connections learn the scene (compassFly, plastic).
+2. **Forage.** Two odour sources (flowers) stand in the scene, each an odour (a set of Kenyon cells, as odorEnv draws them). The fly visits them. One is paired with punishment, and halfway through the day the pairing swaps. The mushroom body learns the bad odour and relearns it after the swap, with the dopamine teachers and the output neurons shown live.
+3. **Threat.** A predator (a dark disc or ellipse, optionally with the cuttlefish's moving stripes) approaches on a collision course. The chain runs on every frame: the engine renders the fly-eye frame, the bridge gives the model its frame, EMD → LPLC2 → Giant Fiber, and a Giant Fiber spike triggers the takeoff. A control flight that passes or recedes must not trigger it (the three flights of FLY_ENGINE_VIEW_WIP section 47).
+4. **Chase.** A second fly crosses, and the tracking circuit turns the fly after it for a while.
+5. **Evening: return.** The home vector takes it back, and the drift between where it thinks home is and where home really is is drawn.
+6. **Night: portrait.** The day's Giant Fiber circuit activity becomes the fly's painting (flyPortrait's rule).
+
+## 4. Architecture
+
+- **One world, one clock.** A new `brain/flyDay.mjs` holds the world state: fly pose, home, odour sources, predator, second fly, sun. It also holds a fixed simulation step (10 ms, the looming model's step) and a script of the day's events (seeded, so a day replays bit-for-bit).
+- **One adapter per circuit, nothing about the circuit changed.** Each circuit keeps its own module and its own interface. The compass, homing and mushroom flies take an observation and return an action (`act(o)`). The chain takes the eye frame. The tracking circuit takes its features. Each adapter turns the world state into that circuit's observation and the circuit's output into a motor request. The circuits' modules are imported, never edited: their gates stay as they are.
+- **Who moves the fly.** One arbiter, written as plain rules and labelled as such: a Giant Fiber spike overrides everything (takeoff); otherwise the active act's circuit steers. The arbiter is a stand-in, not a fly circuit, and the honesty strip says so.
+- **Motion.** The fly walks or glides on the ground plane (2D pose plus a takeoff hop). The repo has no 6-DOF fly flight; borrowing `physics/mechanics/flightModel6dof.mjs` is a later option, not part of the first stages.
+- **Smell.** There is no rendering of odour. Each source has a radius; inside it the fly "smells" that source's Kenyon-cell set. It is drawn as a soft glow, and the strip calls it a stand-in.
+- **Page.** `fly-day.html`, built from `fly-escape.html`'s views. It has the 3D view, the eye view, a neuron panel (compass bump, LPLC2 map, Giant Fiber trace, Kenyon-cell and output activity), the lesion switches, and the honesty strip. Desktop with WebGPU first; a CPU fallback for the chain is a later question.
+
+## 5. Stages (each registered here before its code, gated, with a mutation sweep of its gate)
+
+1. **Stage 1: the threat act alone.** The chain and the Giant Fiber reflex in the engine scene with the eye view: a fly that takes off from a looming predator and not from a passing or receding one, in real time. Registered in section 6.
+2. **Stage 2: orient and return.** The compass and home vector in the same world: does the compass fly, moved into the engine scene's landmarks, still lock its bump to the scene, and does the home vector bring it home within a stated error?
+3. **Stage 3: forage.** Odour sources and the mushroom body: does it learn and relearn the bad odour within the day's visits?
+4. **Stage 4: chase and portrait,** then the full day, the lesion switches and the honesty strip.
+5. **Stage 5 (optional): the stealth toggle,** the cuttlefish-striped predator in the engine scene, with the chain's prediction shown beside the stealth series' verdicts.
+
+## 6. STAGE 1 REGISTRATION: the threat act in the engine scene (registered 2026-12-21, before any of its code exists)
+
+**The question.** The chain gives the right answer for three flights in a measuring page (FLY_ENGINE_VIEW_WIP section 47). Does it still give it when the flights happen in a world, with the fly's own takeoff closing the loop? And does a whole simulated frame (world step, render, chain, arbiter, both views drawn) keep up with real time on the rig?
+
+**What I will build.**
+- `brain/flyDay.mjs`: the world, the clock and the threat act only.
+- `fly-day.html`: the 3D and eye views and the Giant Fiber trace.
+- A gate `tools/ship/flyDay-selfcheck.mjs` with a CPU part and a page part.
+
+The predator flights are section 47's three: LOOM on a collision course, RECEDE, and PASS. The fly sits still until the Giant Fiber spikes, then hops away (a scripted takeoff of fixed speed). The chain is used through `flyChainFast` with the MOSAIC variant (the smaller cost in section 47.6).
+
+**What I have seen (said before registering).** The section 47.6 numbers quoted in section 2: lone median 3.8 / 5.1 ms, model step 2.0 ms. Section 48: the fast model is bit-equal to the reference. Section 49's forecasts: F5, the fast step at 0.45 to 1.0 ms, at 70%; F7, the fast lone chain at 2.0 to 3.2 ms mosaic, at 60%. I have NOT read section 49's result, run the chain in a world, or timed anything for this note.
+
+**Questions and verdict rules.**
+- **D1 (the answer survives the world).** In the world, LOOM makes the Giant Fiber spike and the fly take off before contact, and RECEDE and PASS do not, on all 10 seeds of each flight. Seeds vary the predator's start azimuth and speed within section 47's range. HELD if 30 of 30 runs are right.
+- **D2 (the world adds nothing to the answer).** For a LOOM run in the world with the takeoff disabled, the Giant Fiber's spike train is bit-equal to the same flight run through the measuring path (`flyChain`'s own runner) with the same frames. HELD if bit-equal.
+- **D3 (real time).** On the rig, the median wall-clock time of a whole simulated frame (world step, eye frame, bridge, model step, arbiter, both views) is at most 16.7 ms (60 fps), and its 95th percentile at most 33 ms. Measured over the 30 runs in the page.
+- **D4 (the takeoff closes the loop).** After takeoff, the predator's angular size on the fly's eye stops growing at the looming rate within 200 ms, for 10 of 10 LOOM runs. This checks that the eye view follows the moved fly, not the old pose.
+
+**Forecasts.** D1 85% (section 47's flights work through the card; the risk is the world's geometry differing from the measuring page's). D2 75% (the risk is any per-frame difference in how the world hands frames over). D3 70% for the median and 55% for the 95th percentile (forecast from 47.6 and 49's F7, plus my guess of 3 to 8 ms for drawing the two views). D4 90%. Stage 1 SUPPORTED (D1 and D2 and D3): 45%.
+
+**Verdict.** Stage 1 is SUPPORTED if D1, D2 and D3 all hold; D4 is reported. Otherwise NOT SUPPORTED, and the failing row says which link to fix before stage 2.
+
+**NOT CHECKED in stage 1:** the SMOOTH variant, the reference (slow) chain in the world, SwiftShader or CPU fallbacks, phones, the striped predator, more than one predator, the other acts, the arbiter's behaviour beyond the takeoff.
