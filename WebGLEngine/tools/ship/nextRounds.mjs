@@ -5500,7 +5500,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-low",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-LOW.md): LOW THEN AIM (beyond 650 m the commanded altitude is the bomber's minus 20 or 30 m; within it the pursuit's own) in every attack, LINE-UP-150 at scale 4; against BASE; seeds 3301-3332; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-LOW.md RESULT): both depths take out the rams (0 against 14) and cost the kill: not one round fired in 64 fights. The gun never came onto the bomber inside 650 m. With the scale-4 ram, vertical and pass-height rounds: every rule that clears a scale-4 bomber either leaves the rams in or takes the gun off it. This jet's own response is the limit, and no round opened its autopilot. Scale 2 remains where the jets win by gunfire",
         what: "The pass-height re-run: in the last 350 m the jet moves only 1-6 m vertically and is level with the bomber when the window opens; a parallel low path would never fire, because every part sits within 0.6 m of the centre height.",
         how: "Registered: fly the long approach low and aim normally inside 650 m, so the gun comes up onto the bomber while the slow path still passes under; the scale-4 ram round's checks and readings.",
         why: "Whether an approach offset in height early gives a ram-free head-on kill at scale 4.",

@@ -60,3 +60,52 @@ Cautions, written first:
 **What it will not say.** It covers head-on, scale 4, `regular` gunners, two depths, and 300 s.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4Low.mjs`. Its output, `brain/rig-results/bomber-scale4-low.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-21; `brain/rig-results/bomber-scale4-low.json`, 96 fights, committed unread at `dd0f8c055`, sha256 b19695957f905839..., then read once with `--read`)
+
+**Seen before the read, said plainly:**
+- While building the tool, after registering, both depths were flown on seeds 15 and 23 (not round seeds). Both fired no rounds at all, and the bomber survived.
+- On seed 15 two jets collided with each other. The gate pins seed 15.
+- That early look pointed at the result below.
+
+**Both checks pass in both treatments:** 92 of 96 jets that left re-attacked, all 92 hand-backs lined up.
+
+| arm | bombers shot down | rammed | rounds fired (first pass / re-attacks) | rounds hit | jets flying at the end | jets lost to the gunners |
+|---|---|---|---|---|---|---|
+| BASE | **17** | **14** | 1345 / 362 | 1606 | 82 | 0 |
+| LOW 20 | **0** | **0** | **0 / 0** | **0** | 88 | 0 |
+| LOW 30 | **0** | **0** | **0 / 0** | **0** | 86 | 0 |
+
+**LOW 20 and LOW 30 alike:**
+- Reading 1, the rams: **IT TAKES OUT THE RAMS** (0 against 14).
+- Reading 2, gunfire: **NOT SHOWN** (0 shot down).
+- Reading 3, the cost: **IT COSTS THE KILL** (0 down against 31).
+
+**What it shows.**
+- **Not one round was fired in 64 fights.** The trigger never once saw the gun within a part radius of a part.
+  - The shape this round was built on assumed the nose would come up onto the bomber inside 650 m while the path lagged below. It did not.
+  - The same slowness that keeps the path from climbing keeps the nose from pointing.
+  - Not measured here (the record holds no heights or gun angles): whether the jets were 20 to 30 m low at 650 m as asked. The pass-height run suggests they would be partway there.
+- **The four scale-4 rounds now say one thing.** Every rule that clears the bomber, whether to the side early (the scaled slide, the early break), vertically late (OVER, UNDER) or low early (LOW 20, LOW 30), either leaves the rams in or takes the gun off the bomber.
+  - This jet, under this autopilot, cannot change where it is pointing fast enough to fire at a scale-4 bomber and miss it.
+  - At scale 4, head-on, it kills by the pressed-home pass that also rams, or not at all.
+- **Eight to ten jets per treatment ended neither flying nor lost to the gunners.** Seed 15 showed two jets colliding with each other. How many of these were jet-on-jet collisions is not counted here.
+
+**Against the expectations (written first):**
+
+| expectation | weight | came? |
+|---|---|---|
+| LOW 20: IT TAKES OUT THE RAMS | 50 | **came** |
+| LOW 20: GUNFIRE STILL WINS | 35 | did not (0) |
+| LOW 20: IT COSTS THE KILL | 40 | **came** |
+| LOW 30: IT TAKES OUT THE RAMS | 60 | **came** |
+| LOW 30: GUNFIRE STILL WINS | 30 | did not (0) |
+| LOW 30: IT COSTS THE KILL | 45 | **came** |
+| No arm VOID | 75 | **came** |
+
+The second caution written first, whether the gun would come up onto the bomber fast enough inside 650 m, is the one that decided it.
+
+**What it does not say.**
+- It covers head-on, scale 4, `regular` gunners, two depths and 300 s.
+- For `bomber-default-scale` the four rounds together say this: at scale 4 a ram-free head-on kill was not found by any rule that changes only where this jet is steered. The jet's own response (its autopilot's heading and height loops) is the limit, and none of these rounds opened it.
+- Scale 2, where the slide does clear the bomber, remains the scale at which the jets win by gunfire.
