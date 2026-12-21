@@ -587,13 +587,13 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         // this row, and THE WHOLE FLEET, the body unaccounted); B13 hyparquet's hash 1d7d3b90 -> 1d7d3b91 -> 3 red by name (BY HASH, EVERY RECORDED PREFIX NAMES ONE COMMIT, this row);
         // B14 bodiesNow 35 -> 34 -> 2 red by name (this row, and THE WHOLE FLEET); B15 the record not frozen -> 1 red by name (this row).
     }
-    {   // 2026-12-21 -- the newest record by name: v4950's with ONE body added (openultron, 87e53519); the fleet 36; everything else v4950's own objects
+    {   // 2026-12-21 -- the newest record by name: v4950's with TWO bodies added (openultron, 87e53519; nightglass-afterstrike, 0b8f261b); the fleet 37; everything else v4950's own objects
         // SABOTAGED 2026-12-21: openultron's hash 87e53519 -> 87e53518 -> 3 red by name (BY HASH, EVERY RECORDED PREFIX NAMES ONE COMMIT, this row). Restored.
         const O = F.COMMIT_BELT_DRIFT_V4950, N = F.COMMIT_BELT_DRIFT_20261221;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
-        ok("!! the 2026-12-21 belt record is v4950's with ONE arrived body added (openultron: 87e53519, the avatar choice) and the fleet 36 bodies; its moves and every other arrival v4950's own objects",
-           changed.join(",") === "openultron" && N.at === "2026-12-21" && N.bodiesNow === 36 && O.bodiesNow === 35 && N.movedSince4475 === O.movedSince4475 &&
-           N.arrivedSince4475.openultron.now.join() === "87e53519" && !O.arrivedSince4475.openultron && Object.isFrozen(N),
+        ok("!! the 2026-12-21 belt record is v4950's with TWO arrived bodies added (openultron: 87e53519, the avatar choice; nightglass-afterstrike: 0b8f261b, bomber.html's effects) and the fleet 37 bodies; its moves and every other arrival v4950's own objects",
+           changed.join(",") === "nightglass-afterstrike,openultron" && N.at === "2026-12-21" && N.bodiesNow === 37 && O.bodiesNow === 35 && N.movedSince4475 === O.movedSince4475 &&
+           N.arrivedSince4475.openultron.now.join() === "87e53519" && N.arrivedSince4475["nightglass-afterstrike"].now.join() === "0b8f261b" && !O.arrivedSince4475.openultron && Object.isFrozen(N),
            `arrived ${changed.join(", ")}`);
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's

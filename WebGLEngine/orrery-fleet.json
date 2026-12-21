@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "aaab33e78b1cfcf199d39dc2068a280b8c983819",
+ "head": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45",
  "bodies": {
   "abyssal-garden": [
    {
@@ -851,6 +851,18 @@
     "sha": "891cc90f02dacc7263daa04a4864a84966342e1d"
    }
   ],
+  "nightglass-afterstrike": [
+   {
+    "path": "bomber.html",
+    "bytes": 58852,
+    "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
+   },
+   {
+    "path": "tools/ship/afterstrikeBomber-selfcheck.mjs",
+    "bytes": 9937,
+    "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
+   }
+  ],
   "openultron": [
    {
     "path": "openultron-orb.html",
@@ -865,7 +877,7 @@
    {
     "path": "tools/ship/orreryAuthor-selfcheck.mjs",
     "bytes": 16568,
-    "sha": "82cdb9e5acd3394b258eca21776bacba94d405d1"
+    "sha": "8bbac8b3da51b9a1355e808099fe0276f843aaf7"
    }
   ],
   "santon2025": [
@@ -1165,8 +1177,8 @@
    },
    {
     "path": "bomber.html",
-    "bytes": 55906,
-    "sha": "c5a954315941d22b6441b15f47794fe9544d05a0"
+    "bytes": 58852,
+    "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    },
    {
     "path": "box3d-blobs.html",
@@ -1547,6 +1559,11 @@
     "path": "tools/krbn/krbnCompareLive-selfcheck.mjs",
     "bytes": 55876,
     "sha": "31ab299be167ec177146d9baa49741c98b6e6df3"
+   },
+   {
+    "path": "tools/ship/afterstrikeBomber-selfcheck.mjs",
+    "bytes": 9937,
+    "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",

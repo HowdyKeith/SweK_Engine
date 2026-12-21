@@ -926,15 +926,18 @@ export const COMMIT_BELT_DRIFT_V4950 = Object.freeze({
     }),
 });
 
-// 2026-12-21 -- one arrival on top of v4950's record, dated rather than numbered (this line does not choose version numbers):
-// vendor/openultron, codewithnitish01/openultron's neural orb (Apache-2.0), the server.html avatar choice "ultron".
+// 2026-12-21 -- two arrivals on top of v4950's record, dated rather than numbered (this line does not choose version numbers):
+// vendor/openultron, codewithnitish01/openultron's neural orb (Apache-2.0), the server.html avatar choice "ultron"; and
+// vendor/nightglass-afterstrike, kevintngo/nightglass-afterstrike's effects (MIT), bomber.html's Afterstrike. Extended the same day, before any ship carried it.
 export const COMMIT_BELT_DRIFT_20261221 = Object.freeze({
     ...COMMIT_BELT_DRIFT_V4950,
     at: "2026-12-21",
-    bodiesNow: 36,   // 35 -> 36, openultron
+    bodiesNow: 37,   // 35 -> 37, openultron and nightglass-afterstrike
     arrivedSince4475: Object.freeze({
         ...COMMIT_BELT_DRIFT_V4950.arrivedSince4475,
         openultron: Object.freeze({ now: Object.freeze(["87e53519"]),
             why: "arrived as server.html's \"ultron\" avatar choice (87e53519: the neural orb's two files, types erased, with LICENSE, NOTICE and PROVENANCE)" }),
+        "nightglass-afterstrike": Object.freeze({ now: Object.freeze(["0b8f261b"]),
+            why: "arrived as bomber.html's Afterstrike effects (0b8f261b: kevintngo/nightglass-afterstrike's two effect libraries, MIT)" }),
     }),
 });

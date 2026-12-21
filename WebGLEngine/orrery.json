@@ -1976,8 +1976,8 @@
   },
   {
    "name": "nightglass-afterstrike",
-   "arrived": null,
-   "sha": null,
+   "arrived": "2026-12-21",
+   "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45",
    "bytes": 370255,
    "files": [
     {
