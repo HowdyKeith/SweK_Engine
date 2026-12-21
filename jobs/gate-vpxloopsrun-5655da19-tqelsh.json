@@ -11,5 +11,6 @@
  "commit": "5655da195d31176eb67e1ecee097137483c63c09",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round S read: VPX loop with dead-ball pulse and multiball kept with its player; rows S0-ST read once from VPXLOOPS_JSON"
+ "note": "Round S read: VPX loop with dead-ball pulse and multiball kept with its player; rows S0-ST read once from VPXLOOPS_JSON",
+ "sig": "0da251cea07cbe99581dd624c2eb3db6637a77154342a364c3082f1bea47c696"
 }
