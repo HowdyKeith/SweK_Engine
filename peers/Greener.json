@@ -6,11 +6,9 @@
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
  "platform": "win32",
- "doing": {
-  "job": "tsnc-smoke3"
- },
- "since": "2026-12-21T15:34:10.239Z",
- "seen": "2026-12-21T15:34:10.239Z",
+ "doing": null,
+ "since": "2026-12-21T15:35:08.240Z",
+ "seen": "2026-12-21T15:35:08.240Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
