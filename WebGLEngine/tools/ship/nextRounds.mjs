@@ -5485,6 +5485,13 @@ export const NEXT_ROUNDS = [
         why: "Whether a ram-free head-on pass at scale 4 can keep its firing window and still kill.",
     },
     {
+        id: "bomber-scale4-passheight",
+        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT.md): the jet's height above the bomber through every pass (650 m, 350 m, closest), the climb rate and the commanded height, BASE / OVER / UNDER at scale 4; seeds 3101-3132; not yet run",
+        what: "The vertical round: a 25 m height command in the last 350 m did not take the jet over or under the bomber (OVER rammed 26 times against 13), and its record held no heights.",
+        how: "Registered: no change to the fight; per pass, heights at 650 m, 350 m and closest, the climb rate and commanded height between, and whether it rammed, checked against the arena's collisions.",
+        why: "To see how much height the jet actually gains in the window, before choosing whether an earlier height change is worth a round.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
