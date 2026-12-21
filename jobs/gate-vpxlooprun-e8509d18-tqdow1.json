@@ -11,5 +11,6 @@
  "commit": "e8509d18a980001448762ff832cba492b3caa4f5",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round Q: brain plays VPX's example table, about 50 min. VPX takes the screen; leave the rig alone while it plays. Prints VPXLOOP_JSON."
+ "note": "Round Q: brain plays VPX's example table, about 50 min. VPX takes the screen; leave the rig alone while it plays. Prints VPXLOOP_JSON.",
+ "sig": "ab3758ea05ec1c7e9d5f86050bdb49a3e812044af4b80eb5f2f7e17ea2c0075d"
 }
