@@ -5528,7 +5528,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-nosedown",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-NOSEDOWN.md): the sharp jet's low gun line split into the path term (velocity below the aim) and the attitude term (nose below the velocity), with the height the pursuit asks; BASE and SHARP, last 350 m closing; seeds 3701-3732; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-NOSEDOWN.md RESULT): IT IS ASKED TO DESCEND (SHARP's median height asked -90 m, BASE's +90 m); the path NOT SHOWN (Dpath -0.068, short of -0.08, 3.5 times Datt -0.020); the attitude NOT SHOWN. Explained after the read: the pursuit's break (within 300 m, closing over 40 m/s) asks 90 m away from the bomber, a dive when the jet is below its centre, and SHARP's jets were below it on 63% of window ticks against 36%. Check agreed on every tick; seed 15 seen early",
         what: "The nose re-run found SHARP's gun line a median 0.169 rad low in the last 350 m of the first pass, firing on 2% of those ticks against BASE's 16%. Which loop puts it there was not measured.",
         how: "Registered: the re-run's recorder and window, with the pitch error split into path and attitude terms, the height above the bomber, the climb rate and the pursuit's asked height; the re-run's tick-by-tick check.",
         why: "Whether the fix is in the height the pursuit asks, the path the height loop flies, or the attitude it holds.",
