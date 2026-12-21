@@ -5493,7 +5493,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-passheight2",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT2.md): the pass-height diagnostic re-run with a collision credited to the pass that ended within 0.2 s before it; seeds 3201-3232; not yet run",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-PASSHEIGHT2.md RESULT): the check holds (55 rams, 55 collisions). In the last 350 m the jet moves 1 to 6 m vertically whatever it is asked for: +25 asked gains 1.0 m, -25 asked loses 4.0 m, the break's +91 gains 2.5 m; vertical speeds 1 to 4 m/s against about 15 needed; every ram within 4 m of the bomber's centre height, and the jet level with the bomber at 350 m (dz 0.1). It sinks faster than it climbs. Candidate next: an approach flown offset in height from 1.5 to 2 km out, not a late pass",
         what: "The first pass-height run was VOID: the recorder ended a pass one tick before the arena could report the ram.",
         how: "Registered: the same diagnostic, one correction, fresh seeds; the same check and expectations.",
         why: "To measure how much height the jet gains in the window, with every ram attributed.",
