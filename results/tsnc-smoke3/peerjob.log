@@ -1,0 +1,5 @@
+[study] tsnc-own-sets-smoke (fly, 1 parts, 1 at once): TSNC encoder and decoder smoke test: one photo set (wood_planks_grey) at the encoder's preview preset (100 iterations), the GPU list, the CPU decode and three timed GPU decodes -- minutes, to find out whether the encoder runs on this box at all
+[study] tsnc-own-sets-smoke part 1/1: node tools/ship/tsncRigStudy.mjs --preset smoke --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-own-sets-smoke
+[study] tsnc-own-sets-smoke part 1/1 exit 0 in 49.7 s
+[study] render/tsnc-own-sets-smoke.json: produced, 2524 bytes, returned as rig-out/tsnc-own-sets-smoke--tsnc-own-sets-smoke.json
+[study] tsnc-own-sets-smoke: FLOWN (50 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-own-sets-smoke-report.json

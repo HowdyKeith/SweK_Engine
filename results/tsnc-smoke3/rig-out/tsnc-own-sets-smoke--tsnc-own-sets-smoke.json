@@ -1,0 +1,98 @@
+{
+ "preset": "smoke",
+ "quality": "preview",
+ "ok": true,
+ "problems": [],
+ "gpuList": [
+  {
+   "name": "gpu-0",
+   "description": "NVIDIA GeForce GTX 1080"
+  }
+ ],
+ "sets": [
+  {
+   "set": "photo__wood_planks_grey",
+   "encode": {
+    "code": 0,
+    "seconds": 13.1,
+    "timedOut": false,
+    "psnrDb": [
+     28.166,
+     28.304,
+     31.502
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  100 training steps",
+     "[ok] Training network  3.473s",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-smoke\\smoke__photo__wood_planks_grey.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__diff.png  28.166 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__norm.png  28.304 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__arm.png  31.502 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2114297,
+   "gzip9": 2305001,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 12.22
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.18,
+     3.92,
+     3.78
+    ],
+    "medianSeconds": 3.92
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 28.17,
+     "ssim": 0.6402
+    },
+    "norm": {
+     "psnr": 28.3,
+     "ssim": 0.7861,
+     "ang": 5.13
+    },
+    "arm": {
+     "psnr": 31.5,
+     "ssim": 0.8135
+    }
+   }
+  }
+ ],
+ "notes": [],
+ "gpuListTail": [
+  "Compatible GPUs:",
+  "gpu-0",
+  "  Description: NVIDIA GeForce GTX 1080",
+  "  Vendor ID: 0x10de",
+  "  Device ID: 0x1b80",
+  "  Adapter LUID: 0x000000000007e8a6",
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "Intel(R) Texture Set Neural Compression",
+  "tsnc_encoder",
+  "Copyright (C) 2026 Intel Corporation. All rights reserved."
+ ],
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "binDir": "C:\\Users\\howdy\\.swek\\tsnc\\bin",
+ "scored": true,
+ "at": "2026-12-21T15:35:04.506Z"
+}

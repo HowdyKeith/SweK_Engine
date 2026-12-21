@@ -1,9 +1,0 @@
-{
- "version": 1,
- "id": "tsnc-smoke3",
- "peer": "Greener",
- "host": "Greener",
- "commit": "d20d3a295698b1a7e292f1cb40fadf31f8427c9f",
- "since": "2026-12-21T15:33:23.953Z",
- "beat": "2026-12-21T15:33:23.953Z"
-}
