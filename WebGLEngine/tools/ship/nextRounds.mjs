@@ -5535,7 +5535,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-climbbreak",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-CLIMBBREAK.md): the sharp jet with a break that always climbs (+90 m whichever side of the bomber's centre), against BASE and SHARP, LINE-UP-150 at scale 4; seeds 3801-3832; not yet flown",
+        blocker: "DONE -- read 2026-12-21 (docs/BOMBER-SCALE4-CLIMBBREAK.md RESULT): SHARP CLIMB reads NOT SHOWN four ways -- rams back to 12 (BASE 12, SHARP 1), 15 shot down, 27 down in all against BASE's 30, first pass 316 rounds against BASE's 1,309 and SHARP's 235. The dive the break asked was what kept the sharp jet out of the bomber. No arm VOID; seed 15 seen early",
         what: "The nose-down round found the pursuit's break asks the sharp jet for -90 m in the last 350 m, because it arrives a few metres below the bomber's centre; its first pass then flies a low path and hardly fires.",
         how: "Registered: on every break tick the fighter is asked for its own altitude + 90 m; the scale-4 ram round's checks and readings, and whether the first pass fires again.",
         why: "Whether a climbing break lets the sharp first pass fire and still keeps the rams out.",

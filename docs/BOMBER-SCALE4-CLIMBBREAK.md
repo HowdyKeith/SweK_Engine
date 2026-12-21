@@ -64,3 +64,38 @@ A caution, written first. A climbing break with a quick height loop puts the jet
 - It does not change the pursuit's default break; that would be a decision after a reading.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale4ClimbBreak.mjs`. Its output, `brain/rig-results/bomber-scale4-climbbreak.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-21 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. SHARP CLIMB shot the bomber down (60 hits), its first pass fired 18 rounds, and ALWAYS CLIMB changed 88 targets. That was said in the tools' commit before the round was flown.
+
+| arm | shot down | rammed | down in all | first pass: fired / hit | re-attack fired | targets ALWAYS CLIMB changed | checks |
+|---|---|---|---|---|---|---|---|
+| BASE | 18 | 12 | 30 | 1,309 / 1,242 | 351 | -- | -- |
+| SHARP | 22 | **1** | 23 | 235 / 235 | 1,611 | -- | both pass |
+| SHARP CLIMB | 15 | **12** | 27 | 316 / 315 | 967 | 2,458 | both pass |
+
+**The readings:**
+- **SHARP CLIMB:**
+  - **Rams: NOT SHOWN.** 12, the same as BASE.
+  - **Gunfire: NOT SHOWN.** 15 of 32.
+  - **The cost: NOT SHOWN.** 27 down against 30; it needed 24 or fewer.
+  - **The first pass: NOT SHOWN.** 316 rounds; it needed 655 (half BASE's) and 705 (three times SHARP's).
+- **SHARP, for comparison:** IT TAKES OUT THE RAMS (12 to 1); gunfire NOT SHOWN (22); IT COSTS THE KILL (30 to 23); first pass NOT SHOWN.
+- No arm is VOID.
+
+**Expectations:**
+- Came true: no VOID (weight 75).
+- Did not: SHARP CLIMB readings 1 (40), 2 (35), 3 (45) and 4 (50).
+
+**What it shows.**
+- The climbing break **brought the rams back** (1 to 12, BASE's own count) and **did not bring the first pass back** (235 to 316 rounds, a quarter of BASE's).
+- The registration's caution held. A sharp jet that starts below the bomber and is asked to climb 90 m at three times the climb rate goes up through the bomber's height. That is where the OVER pass rammed.
+- So the dive the break asked of SHARP in the nose-down round was **what kept it out of the bomber**. The low gun line is the price of that clearance, not a separate fault.
+- Six scale-4 rules now find the same thing: clearing the bomber and firing on the head-on pass have not yet been had together.
+
+**Not measured, said plainly:**
+- Whether a break that starts later (inside 300 m) or asks less than 90 m would change this.
+- Why SHARP's own numbers moved from the sharp round on fresh seeds (shot down 17 to 22, first pass 133 to 235).
+
+The pursuit's default break is not changed.
