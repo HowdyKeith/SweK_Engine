@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-high",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-21T22:21:25Z",
+ "commit": "3b04c0415c7e40f00691bc53bb5ee3958571f96c",
+ "by": "Greener",
+ "study": "tsnc-own-sets-high",
+ "sig": "8fcf76bf4a7a36818eb59fccafd05168e2a13db0be49a5cd7aec5709617ec984"
+}
