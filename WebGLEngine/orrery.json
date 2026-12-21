@@ -1975,6 +1975,34 @@
    ]
   },
   {
+   "name": "openultron",
+   "arrived": null,
+   "sha": null,
+   "bytes": 56090,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 10773
+    },
+    {
+     "path": "neuralOrb.mjs",
+     "bytes": 35021
+    },
+    {
+     "path": "NOTICE",
+     "bytes": 1607
+    },
+    {
+     "path": "orbStates.mjs",
+     "bytes": 7558
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1131
+    }
+   ]
+  },
+  {
    "name": "santon2025",
    "arrived": "2026-11-26",
    "sha": "a5c162abd8f9e690d4afc1f40618b75f996863fe",

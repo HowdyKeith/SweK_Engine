@@ -1,0 +1,18 @@
+openultron -- vendored (two files of it)
+https://github.com/codewithnitish01/openultron
+author: Nitish (codeWithNitish01); a derivative work of open-jarvis/OpenJarvis (see NOTICE)
+
+Recorded 2026-12-21, from a clone of the upstream at commit 86bf7b6.
+
+TAKEN: frontend/src/lib/neuralOrb.ts and frontend/src/lib/orbStates.ts -- Ultron's v3 "neural orb", the red
+WebGL2 dust cloud that is the app's face -- as neuralOrb.mjs and orbStates.mjs, types erased (each file's header
+says exactly what changed). Drawn by /openultron-orb.html, the Ultron choice in ui/avatarSwitch.js.
+
+NOT TAKEN: everything else -- the voice assistant, Pilot (the PC-driving agent), the Python backend, the Tauri
+desktop app, the React HUD around the orb, and the humanoid "sentinel" look in frontend/public/sentinel, whose
+head model carries its own licence (NOTICE names it). No asset file was copied.
+
+EVIDENCE:
+  - LICENSE is the Apache License, Version 2.0, unmodified, copied from the upstream root.
+  - NOTICE is the upstream's NOTICE, unmodified, copied from the upstream root. Apache-2.0 section 4(d) asks for
+    it to travel with a derivative work.
