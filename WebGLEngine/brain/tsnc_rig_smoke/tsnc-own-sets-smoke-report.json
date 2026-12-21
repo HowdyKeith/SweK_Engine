@@ -1,0 +1,23 @@
+{
+ "study": "tsnc-own-sets-smoke",
+ "mode": "fly",
+ "verdict": "INCOMPLETE",
+ "partsOk": false,
+ "exits": [
+  1
+ ],
+ "seconds": 0.183,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/tsnc-own-sets-smoke.json",
+   "returned": "tsnc-own-sets-smoke--tsnc-own-sets-smoke.json",
+   "bytes": 1111,
+   "sha256": "8de57e23f71e7436a2819049cc4df68c56b84787eb671431f8ef1720d2daf6c4"
+  }
+ ]
+}
