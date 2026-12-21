@@ -21,6 +21,11 @@
 //   still      a ball in play freezes dead for 15 s after its first 3 s, then plays on       stall   the same, but it never moves again
 //   noflipmove flipper datagrams are acknowledged and the flippers never move (the same as noflip, under the name the register gives it)
 // In every mode the flippers now move while the ball waits in the lane (before, they were drawn at rest there whatever was held), at the sim's own speed.
+// ROUND S's modes (brain/VPX_LOOP_S_WIP.md section 1); none changes what the modes above do:
+//   deadspot   a ball in play stops dead after its first 3 s and stays stopped until BOTH flippers are held together, then plays on (once a ball)
+//   multiball  once a ball has been in play 4 s a second ball appears high on the table (X 400, from Y 500 down to Y 1100 over 3 s) and drains 3 s later; a drain while two balls are on the
+//              table says n=2, and the next ball comes only when both have drained (once a ball)
+// The drain line says `n=` (the balls on the table, the draining one included) ONLY when the patched script is Round S's (it has SwekBallsAtDrain), so Rounds Q's and R's lines are as they were.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,6 +53,7 @@ const sidecar = table.replace(/\.(vpz|vpx)$/i, ".vbs");
 const script = fs.existsSync(sidecar) ? fs.readFileSync(sidecar, "utf8") : "";
 const logFile = (/OpenTextFile\("((?:[^"]|"")*)"/.exec(script) || [])[1];
 const hooked = /SwekTick/.test(script) && /SwekDrain/.test(script) && /SwekInit/.test(script);
+const drainN = /SwekBallsAtDrain/.test(script);
 const vlog = path.join(prefDir, "vpinball.log");
 fs.mkdirSync(prefDir, { recursive: true });
 const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
@@ -86,6 +92,10 @@ let lastStep = Date.now(), lastRec = 0;
 const laneFrac = [0, 0];   // the flippers while no ball is in play: toward held at the sim's speed (FLIP_OMEGA over the swing)
 const SWING = FLIP_UP - FLIP_REST, REL = { x: 840.88, y: 1844.46 };
 let rollFrom = MODES.has("release") ? Date.now() : null, back = null, backDone = 0, playStart = null;
+let dead = false, deadDone = false, extra = null, extraDone = false;
+const drainLine = (n) => { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}${drainN ? ` n=${n}` : ""}`); };
+const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; };
+const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
 const laneY = () => toVpx(restAt().x, restAt().y)[1];
 const period = MODES.has("slow") ? 40 : 10;
 const tick = () => {
@@ -93,18 +103,22 @@ const tick = () => {
     const rolling = rollFrom !== null && tNow - rollFrom < 600;
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
-    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); }
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; extraDone = false; }
     launchPending = false;
     if (sim) {
         let steps = Math.floor((tNow - lastStep) / (1000 / 60));
-        const frozen = (MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000);
+        if (MODES.has("deadspot") && !deadDone && !dead && !sim.inLane() && tNow - playStart >= 3000) dead = true;
+        if (dead && held.left && held.right) { dead = false; deadDone = true; }
+        if (MODES.has("multiball") && !extraDone && !extra && !sim.inLane() && tNow - playStart >= 4000) { extra = { t0: tNow }; extraDone = true; }
+        const frozen = dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
         else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
-        if (sim.done) { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}`); sim = null; nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; }
+        if (sim.done) { drainLine(extra ? 2 : 1); sim = null; dead = false; if (extra) nextBallAt = Infinity; else nextBall(tNow); }
     } else {
         const dt = (tNow - lastStep) / 1000; lastStep = tNow;
         [held.left, held.right].forEach((h, i) => { const step = FLIP_OMEGA * dt / SWING; laneFrac[i] = h ? Math.min(1, laneFrac[i] + step) : Math.max(0, laneFrac[i] - step); });
     }
+    if (extra && tNow - extra.t0 >= EXTRA.ms) { drainLine(sim ? 2 : 1); extra = null; if (!sim) nextBall(tNow); }
     if (tNow - lastRec >= period) {
         lastRec = tNow;
         const s = sim, b = s ? { x: s.x, y: s.y, vx: s.vx, vy: s.vy } : { ...restAt(), vx: 0, vy: 0 };
@@ -115,8 +129,10 @@ const tick = () => {
         let vx = (b.vx / SCALE) / 100, vy = -(b.vy / SCALE) / 100;
         if (!s && rollFrom !== null && tNow >= rollFrom && tNow - rollFrom < 600) { const u = (tNow - rollFrom) / 600; X = REL.x + u * (901 - REL.x); Y = REL.y + u * (laneY() - REL.y); vx = (901 - REL.x) / 60; vy = (laneY() - REL.y) / 60; }
         if (!s && back) { const u = (tNow - back.t0) / 1200, k = Math.sin(Math.PI * u); X = 901 - 60 * k; Y = laneY() - 300 * k; vx = -60 * Math.PI * Math.cos(Math.PI * u) / 120; vy = -300 * Math.PI * Math.cos(Math.PI * u) / 120; }
-        if (tNow >= nextBallAt || s) ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=1 x0=${f4(X)} y0=${f4(Y)} vx0=${f4(vx)} vy0=${f4(vy)}`);
-        else ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=0`);
+        const bs = [];
+        if (tNow >= nextBallAt || s) bs.push([X, Y, vx, vy]);
+        if (extra) { const u = Math.min(1, (tNow - extra.t0) / EXTRA.ms); bs.push([EXTRA.x, EXTRA.y0 + u * (EXTRA.y1 - EXTRA.y0), 0, (EXTRA.y1 - EXTRA.y0) / EXTRA.ms * 10]); }
+        ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=${bs.length}` + bs.map((q, i) => ` x${i}=${f4(q[0])} y${i}=${f4(q[1])} vx${i}=${f4(q[2])} vy${i}=${f4(q[3])}`).join(""));
     }
 };
 setInterval(tick, 2);
