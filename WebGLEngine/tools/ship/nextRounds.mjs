@@ -5514,7 +5514,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-nose",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-NOSE.md): a diagnostic of each jet's first attack, BASE and SHARP, LINE-UP-150 at scale 4 -- in range or not, and the gun line's pitch and yaw error against the parts trigger's aim solution; seeds 3501-3532; not yet flown",
+        blocker: "DONE, VOID -- read 2026-12-21 (docs/BOMBER-SCALE4-NOSE.md RESULT): the recorder agreed with the arena on 80 of SHARP's 96 first attacks (90% needed). 19 of the 20 misses were one- or two-tick triggers that bank less than a round, so the check was too strict. Seen while explaining it, not a reading: SHARP's median yaw error 0.78 rad against BASE's 0.040, pitch 0.080 against 0.063. A re-run needs a tick-by-tick check against the arena's own trigger, and a window that leaves out the turn-in",
         what: "The sharp-gains round took out every ram but its first pass fired 133 rounds against BASE's 1,402, and why was not measured. The parts trigger fires within 450 m when the gun line's predicted miss is within one part radius.",
         how: "Registered: record, without changing the fight, every in-range tick of each jet's first attack in both arms; read whether SHARP reaches range, and whether its gun line is off in pitch or sideways.",
         why: "Which fix to try next depends on whether the sharp first pass is out of range, nose-high or low, or yawed.",

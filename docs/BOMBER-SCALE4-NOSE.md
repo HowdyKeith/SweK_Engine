@@ -73,3 +73,30 @@ The reason for the pitch weight, written first: the sharper loop puts three time
 - It changes nothing in the autopilot.
 
 **Cost:** 64 fights, under a minute. The tool will be `tools/ship/bomberScale4Nose.mjs`. Its output, `brain/rig-results/bomber-scale4-nose.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-21 (the record was committed unread, then read once): VOID
+
+**The check failed, so every reading is VOID.** The recorder agreed with the arena on 92 of BASE's 96 first attacks, but only on **80 of SHARP's 96**, short of the 87 needed (90%).
+
+**Why it failed.** I looked at the 20 disagreements after the read to explain the VOID. Nothing was changed.
+- In all 20, the recorder saw a trigger tick but the arena counted no rounds.
+- 19 of them are first attacks with **one or two trigger ticks**. The gun banks a fraction of a round per tick (flightGuns' fire: rate times dt), so a trigger held for one tick can fire nothing.
+- The 20th (BASE, 21 ticks, 0 rounds) fits fire held for a friendly in the line, which the arena checks after the trigger.
+- So the check was too strict for a trigger that fires in fractions. That flaw is in the registration, not the fight. Readings are not changed after a read, so the round stays VOID.
+
+**Seen while explaining the VOID, said plainly and not a reading:**
+
+| arm | median abs pitch error | median abs yaw error | trigger ticks | in-range ticks |
+|---|---|---|---|---|
+| BASE | 0.063 rad | 0.040 rad | 2,662 | 14,585 |
+| SHARP | 0.080 rad | **0.78 rad** | 306 | 19,037 |
+
+- 86 of SHARP's 96 first attacks have a median yaw error above 0.3 rad, against 41 of BASE's.
+- The window opens at 650 m, while the jet may still be turning in. So these medians mix the turn-in with the pass itself.
+- What it suggests is that SHARP's nose is off **sideways**, not in pitch, against this round's 55-weight guess. It is not a reading.
+
+**Expectations:** "not VOID" (weight 70) did not come true; the other three are unread.
+
+**What a re-run would need, registered first on fresh seeds:**
+- The check compares, tick by tick, the recorder's trigger with the arena's own trigger decision before the friendly hold (`craft.last.fire || craft.last.held`), not rounds fired.
+- The window is the last part of the pass, so the turn-in is not counted.
