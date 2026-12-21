@@ -191,13 +191,9 @@ export const RECORDED = Object.freeze({
         "render/slugTsl.mjs",
         // 2026-12-20 (Round K) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 244 -> 239, five ARRIVED and ten PAID DOWN. ARRIVED: the five modules Round K added whose only importers are their gates (docs/sprite-stacking.md section 13): spriteStackFlicker, spriteStackLadder, spriteStackPerspThree (the GPU adapter of the perspective path), spriteStackVox and spriteStackWall. Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
         // PAID DOWN: render/spriteStackDepth.mjs, spriteStackModels.mjs and spriteStackScale.mjs (Round J's and Round F's modules, now imported by Round K's new modules, which are gate-only themselves, so this is a chain and not a wiring), and seven names that had already left the census BEFORE Round K: a worktree at the commit before the Round K register read 237 actionable against 244 recorded with the gate green, because a departure is not a red. Those seven are tools/export/glbConformance.mjs, tools/ship/bomberReattackLineup.mjs, subAvoidStudy.mjs, subNoiseStudy.mjs, takeTankDropout.mjs, tankNavRun.mjs and tools/tankFlyCxBench.mjs; their names are deleted here so a re-arrival is a red; the cause of their leaving is NOT established by me.
-        "render/spriteStackFlicker.mjs",
-        "render/spriteStackLadder.mjs",
+        // 2026-12-21 (Round P) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 236, two ARRIVED and five PAID DOWN. Re-taken on Keith's direction ("go ahead and re-take the orphan sets", 2026-12-21). PAID DOWN: render/spriteStackFlicker.mjs, spriteStackLadder.mjs, spriteStackPerspThree.js, spriteStackVox.mjs and spriteStackWall.mjs, deleted from this list so a re-arrival is a red. They left the census BEFORE Round P: a worktree at 09a948a1c (the commit before Round P's code) read 234 against 239 with this gate green, naming the same five, because a departure is not a red. Their importer there is render/spriteStackLab.mjs (Round L), which sprite-stack-lab.html loads, so this is a page wiring by Round L and not a chain through Round P. The two ARRIVED are below, beside tools/ship/spriteSheetImport.mjs.
         // 2026-12-19 (Round F) -- ARRIVED: the three modules the round added whose only importers are their gates (docs/sprite-stacking.md section 9; the demo page is registered OUT of this round, 9.5, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
         "render/spriteStackPersp.mjs",
-        "render/spriteStackPerspThree.js",
-        "render/spriteStackVox.mjs",
-        "render/spriteStackWall.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
         "render/transitionModel.mjs",
@@ -294,6 +290,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/shadowedHelper.mjs",
         "tools/ship/spellCost.mjs",
         "tools/ship/spriteSheetImport.mjs",
+        // 2026-12-21 (Round P) -- ARRIVED: tools/ship/spriteStackBlock.mjs (the command that reads the laptop's pasted result block) and tools/ship/standalonePage.mjs (the command that builds the one-file page for the laptop); both are hand-run commands whose only importer is the pure gate spriteStackP-selfcheck, which drives them. Recorded by name on Keith's direction (2026-12-21) and NOT wired: the census says wire it or delete it, and a tools.html door would edit an existing page, which Round P's PH2 forbids.
+        "tools/ship/spriteStackBlock.mjs",
+        "tools/ship/standalonePage.mjs",
         "tools/ship/strandCensus.mjs",
         "tools/ship/substance.mjs",
         "tools/ship/textureBytes.mjs",
@@ -706,6 +705,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/slowCensus.mjs",
         "tools/ship/spellCost.mjs",
         "tools/ship/spriteSheetImport.mjs",
+        // 2026-12-21 (Round P) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 429, two ARRIVED and none PAID DOWN. ARRIVED: tools/ship/spriteStackBlock.mjs and tools/ship/standalonePage.mjs (only the Round P pure gate imports them, and a gate is never a non-gate importer; docs/sprite-stacking.md and the Round P hand-off name them). Recorded by name on Keith's direction ("go ahead and re-take the orphan sets", 2026-12-21), and NOT wired.
+        "tools/ship/spriteStackBlock.mjs",
+        "tools/ship/standalonePage.mjs",
         "tools/ship/strandCensus.mjs",
         "tools/ship/substance.mjs",
         "tools/ship/textureBytes.mjs",

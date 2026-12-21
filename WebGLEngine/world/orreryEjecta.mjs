@@ -589,6 +589,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "sprite-stack-tight.html",
         "tools/ship/spriteStackM-selfcheck.mjs",
         "tools/ship/spriteStackMRun-selfcheck.mjs",
+        // 2026-12-21 (Round P) -- FIVE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck, which read three at 140 against 135 with no other body moved): sprite-stack-adapters.html and sprite-stack-world.html map "three" to the vendored module and draw the scale ladder, the flicker walk and the world scene,
+        // sprite-stack-adapters-standalone.html carries the vendored three.core.js and three.module.js inline as module text (the one-file page for Keith's laptop, built by the standalone tool), the pure gate voxelises the models with three, and the Run gate imports three inside its headless page to draw the ladder, the walk and the scene.
+        "sprite-stack-adapters-standalone.html",
+        "sprite-stack-adapters.html",
+        "sprite-stack-world.html",
+        "tools/ship/spriteStackP-selfcheck.mjs",
+        "tools/ship/spriteStackPRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a

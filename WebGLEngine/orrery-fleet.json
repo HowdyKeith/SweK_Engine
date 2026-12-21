@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "5c90f397a66ac9c2e19a682adf7c593e942ac563",
+ "head": "19b43529370523ec8b457b3fb62c785e24ff67c8",
  "bodies": {
   "abyssal-garden": [
    {
@@ -641,7 +641,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 60868,
+    "bytes": 62658,
     "sha": "4eadcb357136d4db08f6f9ae11e02f296a42fc90"
    }
   ],
@@ -1054,7 +1054,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 60868,
+    "bytes": 62658,
     "sha": "4eadcb357136d4db08f6f9ae11e02f296a42fc90"
    },
    {
@@ -1497,6 +1497,16 @@
     "sha": "1cb720b14edf8a867ab1b576af919226445083e6"
    },
    {
+    "path": "sprite-stack-adapters-standalone.html",
+    "bytes": 2316160,
+    "sha": "79c3ac86a922451dbd3fe48432d2a4f915d13914"
+   },
+   {
+    "path": "sprite-stack-adapters.html",
+    "bytes": 10862,
+    "sha": "959afc90a291e25ba9cb3e556ef795262aaa15a8"
+   },
+   {
     "path": "sprite-stack-lab.html",
     "bytes": 13542,
     "sha": "bcf6759d64828844cff4b63a00c1d4872a779ecf"
@@ -1510,6 +1520,11 @@
     "path": "sprite-stack-tight.html",
     "bytes": 5425,
     "sha": "5c90f397a66ac9c2e19a682adf7c593e942ac563"
+   },
+   {
+    "path": "sprite-stack-world.html",
+    "bytes": 7850,
+    "sha": "959afc90a291e25ba9cb3e556ef795262aaa15a8"
    },
    {
     "path": "sprite-stack.html",
@@ -1598,7 +1613,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 60868,
+    "bytes": 62658,
     "sha": "4eadcb357136d4db08f6f9ae11e02f296a42fc90"
    },
    {
@@ -1665,6 +1680,16 @@
     "path": "tools/ship/spriteStackOvRun-selfcheck.mjs",
     "bytes": 26206,
     "sha": "0538e18a2509fbe029502a27373694682b04f41d"
+   },
+   {
+    "path": "tools/ship/spriteStackP-selfcheck.mjs",
+    "bytes": 136689,
+    "sha": "a2ee1a31d73b1d611746681139e38ed603dbe91f"
+   },
+   {
+    "path": "tools/ship/spriteStackPRun-selfcheck.mjs",
+    "bytes": 49426,
+    "sha": "f5a7189adaf6c356aa2b85138d68c71d9d524510"
    },
    {
     "path": "tools/ship/spriteStackPersp-selfcheck.mjs",
@@ -2147,7 +2172,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 60868,
+    "bytes": 62658,
     "sha": "4eadcb357136d4db08f6f9ae11e02f296a42fc90"
    },
    {
@@ -2206,7 +2231,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 60868,
+    "bytes": 62658,
     "sha": "4eadcb357136d4db08f6f9ae11e02f296a42fc90"
    },
    {

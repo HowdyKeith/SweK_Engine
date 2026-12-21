@@ -17482,6 +17482,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round M added (sprite stacking's pure gate for the tight-quad module, the instance order and the register; the tight-quad Run gate), each run ALONE and serially on 2026-12-20 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 148 and 15760 ms in the order spriteStackM, spriteStackMRun; the Run gate's time is its SwiftShader launch only, the rig's hardware launch is not taken here). Each had been sabotage-swept in its own header when it was built (the pure gate 83 breakages and 3 controls, ten of them 0 red at first and mended; the Run gate 18 breakages and 1 control, two 0 red and said in its header). Recorded by me, not on Keith's direction.",
     }),
+    since668: Object.freeze({
+        at: "Round P, 2026-12-21", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/spriteStackP-selfcheck.mjs",
+            "tools/ship/spriteStackPRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round P added (sprite stacking's pure gate for the flicker readers, the adapter block and its readers, the world planner and atlas, the one-file page tool and the block command; the Run gate for the ladder, the flicker walk and the world scene in a headless page), each run ALONE and serially on 2026-12-21 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 1317 and 71447 ms in the order spriteStackP, spriteStackPRun; the Run gate's time is its SwiftShader launch only, the rig's hardware launch is not taken here). THESE TIMES WERE TAKEN ON linux-x64-4c-16gb-142c0d, WHICH DOES NOT OWN THE TIMING RECORD (it belongs to linux-x64-4c-16gb-46f962), so the tool wrote them to the untracked local file and not to sweep-timings.json; the shared record's entries for these two gates are owed and are NOT claimed here. Each had been sabotage-swept in its own header when it was built (the pure gate by a mutation harness over its five sources, 1057 mutations with 1038 killed and the 19 survivors judged equivalent one by one in the header; the Run gate 14 hand-picked sabotages, ten 0 red on the first pass and mended with rows, then all 14 red by name). Recorded by me, not on Keith's direction.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

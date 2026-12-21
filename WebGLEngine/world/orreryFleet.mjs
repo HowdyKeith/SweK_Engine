@@ -154,10 +154,16 @@ export function satelliteFor(body, importer, opts = {}) {
  * @param importers [{ path, bytes, sha }] -- the ejecta measurement for THIS body, with git and size attached
  */
 export function fleetFor(body, importers = [], opts = {}) {
+    // 2026-12-21 (Round P) -- BY CODE UNIT, NOT localeCompare. localeCompare orders by the host's collation, which is case-folding
+    // (it put tools/ship/spriteStackPersp-selfcheck.mjs before spriteStackPRun-selfcheck.mjs, 'e' before 'R') and differs between
+    // locales, so the fleet's order was a property of the machine -- the thing this sort exists to prevent. orreryFleetScan's bake and
+    // orreryFleet-selfcheck's ordering row already used the plain code-unit order; the row went red the day two paths differed only
+    // in case at the first differing letter. beltFor below sorts with localeCompare too; no path in any belt differs that way today,
+    // and it is left as it is (not changed by me, said here).
     return (importers || [])
         .filter((f) => f && f.path)
         .slice()
-        .sort((x, y) => String(x.path).localeCompare(String(y.path)))
+        .sort((x, y) => { const a = String(x.path), b = String(y.path); return a < b ? -1 : a > b ? 1 : 0; })
         .map((f) => satelliteFor(body, f, opts));
 }
 

@@ -1,0 +1,83 @@
+{
+ "gate": "tools/ship/spriteStackPRun-selfcheck.mjs",
+ "at": "2026-12-21",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0.1
+    ],
+    [
+     "section 1",
+     0.1
+    ],
+    [
+     "section 2",
+     65.1
+    ],
+    [
+     "section 3",
+     5.9
+    ],
+    [
+     "the whole gate",
+     71.3
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  },
+  {
+   "title": "the world's two regions (pure arithmetic at seed 1337)",
+   "columns": [
+    "region",
+    "objects",
+    "placed slices",
+    "triangles"
+   ],
+   "rows": [
+    [
+     "A",
+     2133,
+     23486,
+     46972
+    ],
+    [
+     "B",
+     5580,
+     86248,
+     172496
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "SwiftShader: region A's stack frame against the mesh frame",
+   "columns": [
+    "covered (stack)",
+    "covered (mesh)",
+    "IoU"
+   ],
+   "rows": [
+    [
+     334104,
+     315071,
+     0.94
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (PA5, PA6, PB3 to PB10, PC4 to PC7)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

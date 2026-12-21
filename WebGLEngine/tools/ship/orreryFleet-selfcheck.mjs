@@ -700,6 +700,10 @@ console.log("\n8. EVERY SEED REALLY CAME FROM THE LOG");
     ok("  a short sha is not accepted as sourced", F.satSourced("abc1234") === false && F.satSourced("a".repeat(40)) === true,
         "%h would throw away 128 of the 160 bits, and two commits that look different in a log could seed alike");
     // the fleet is ordered, so a digest means something across machines
+    // 2026-12-21 (Round P) -- THIS ROW WAS RED AND WAS RIGHT. world/orreryFleet.mjs's fleetFor sorted with localeCompare, which is case-folding
+    // and host-dependent, and put spriteStackPersp-selfcheck before spriteStackPRun-selfcheck; this row compares with the plain code-unit
+    // sort. Fixed in fleetFor (code-unit order), not here. SABOTAGED after the fix: localeCompare put back in fleetFor -> 1 red, this row
+    // by name ("140 satellites in path order"); restored, md5 identical.
     const three = fleets.get("three").satellites.map((s) => s.path);
     ok("*** the fleet is sorted by path, so a filesystem walk order cannot change the universe ***",
         three.join("\n") === three.slice().sort().join("\n"), three.length + " satellites in path order");
