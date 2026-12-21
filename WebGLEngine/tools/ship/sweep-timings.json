@@ -1,5 +1,5 @@
 {
- "host": "linux-x64-4c-16gb-46f962",
+ "host": "linux-x64-4c-16gb-142c0d",
  "note": "OBSERVED at the last quickSweep run: ms per gate (serial where a serial re-run happened) and exit code. *** `kinds` (v4579) SAYS WHICH QUANTITY EACH MS IS: `loaded` is a parallel reading taken with `workers` gates running at once, `alone` is a serial re-run, `capped` is the SIGKILL cap and not a runtime at all. The two real kinds sit about 1.93x apart (v4578), so comparing a ms against anything without knowing its kind is comparing two different quantities -- which is how nine entries came to hold the wrong one. *** Rewritten every run; used only to choose which gates are under the ship-time budget. Not a claim about the tree -- the register is. `at` is PER ENTRY (v4408): the capture that actually observed that gate. `captured` is this run's stamp and applies ONLY to entries whose `at` equals it -- the rest were not run and say so. `crossings` (v4536) counts CONSECUTIVE sweeps on which a gate came in over budget, and it takes two to evict: one crossing is a reading from one hour, and this box moves 12-36% between hours on unchanged code. A gate that comes back under loses its count entirely. `serial` (v4562) is the UNCONTENDED cost -- from a phase-2 run or from this sweep's rotating slice -- while `timings` is a sample taken while seven other gates fought for the box and runs a MEDIAN 2.41x above it. Ask costOf(), not timings[], for what a gate costs. `contended` (v4556) says WHICH of the two `timings[g]` is: true for a parallel sample, false for a serial reading filed there -- by a red re-run, a budget confirm, or sweepRotation. A ratio taken without it divides 164 measurements by themselves. Ask contentionPairs() for the population a contention ratio may be taken over. *** `boxScale` (v4672) IS HOW FAST THE BOX WAS DURING ONE CAPTURE PASS, and it is what a ms must be divided by before it is compared to a budget. Keyed by capture stamp -- both the `at` stamp and the `serialAt` stamp a sweep writes, which are one sweep -- and measured as the median of new/prior over the gates that pass re-ran which already had serialRing history, so the GATE cancels and the MACHINE is what is left. A pass with fewer than SCALE_MIN_N such gates gets NO ENTRY, which says `no scale was measured` rather than `the box was ordinary`. selectGates divides by max(1, min(SCALE_MAX, scale)): only a slow pass moves anything, and a gate readmitted this way had a raw reading of at most budgetMs * SCALE_MAX. ***",
  "kindsInferred": [
   "brain/rl/dock-hazard-selfcheck.mjs",
@@ -3196,7 +3196,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": 13833,
   "tools/ship/spriteStackLRun-selfcheck.mjs": 23541,
   "tools/ship/spriteStackM-selfcheck.mjs": 148,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": 15760
+  "tools/ship/spriteStackMRun-selfcheck.mjs": 15760,
+  "tools/ship/spriteStackP-selfcheck.mjs": 1285,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6274,7 +6276,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": 0,
   "tools/ship/spriteStackLRun-selfcheck.mjs": 0,
   "tools/ship/spriteStackM-selfcheck.mjs": 0,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": 0
+  "tools/ship/spriteStackMRun-selfcheck.mjs": 0,
+  "tools/ship/spriteStackP-selfcheck.mjs": 0,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9352,7 +9356,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": "2026-12-20T15:07:20.109Z",
   "tools/ship/spriteStackLRun-selfcheck.mjs": "2026-12-20T15:07:43.809Z",
   "tools/ship/spriteStackM-selfcheck.mjs": "2026-12-20T16:36:49.308Z",
-  "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z"
+  "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z",
+  "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12406,7 +12412,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": 600000,
   "tools/ship/spriteStackLRun-selfcheck.mjs": 600000,
   "tools/ship/spriteStackM-selfcheck.mjs": 600000,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": 600000
+  "tools/ship/spriteStackMRun-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackP-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15479,7 +15487,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": true,
   "tools/ship/spriteStackLRun-selfcheck.mjs": true,
   "tools/ship/spriteStackM-selfcheck.mjs": true,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": true
+  "tools/ship/spriteStackMRun-selfcheck.mjs": true,
+  "tools/ship/spriteStackP-selfcheck.mjs": true,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18916,7 +18926,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": 13833,
   "tools/ship/spriteStackLRun-selfcheck.mjs": 23541,
   "tools/ship/spriteStackM-selfcheck.mjs": 148,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": 15760
+  "tools/ship/spriteStackMRun-selfcheck.mjs": 15760,
+  "tools/ship/spriteStackP-selfcheck.mjs": 1285,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21890,7 +21902,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": "2026-12-20T15:07:20.109Z",
   "tools/ship/spriteStackLRun-selfcheck.mjs": "2026-12-20T15:07:43.809Z",
   "tools/ship/spriteStackM-selfcheck.mjs": "2026-12-20T16:36:49.308Z",
-  "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z"
+  "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z",
+  "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36146,6 +36160,12 @@
   ],
   "tools/ship/spriteStackMRun-selfcheck.mjs": [
    15760
+  ],
+  "tools/ship/spriteStackP-selfcheck.mjs": [
+   1285
+  ],
+  "tools/ship/spriteStackPRun-selfcheck.mjs": [
+   72011
   ]
  },
  "contended": {
@@ -39120,7 +39140,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": false,
   "tools/ship/spriteStackLRun-selfcheck.mjs": false,
   "tools/ship/spriteStackM-selfcheck.mjs": false,
-  "tools/ship/spriteStackMRun-selfcheck.mjs": false
+  "tools/ship/spriteStackMRun-selfcheck.mjs": false,
+  "tools/ship/spriteStackP-selfcheck.mjs": false,
+  "tools/ship/spriteStackPRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42198,7 +42220,9 @@
   "tools/ship/spriteStackOvRun-selfcheck.mjs": "alone",
   "tools/ship/spriteStackLRun-selfcheck.mjs": "alone",
   "tools/ship/spriteStackM-selfcheck.mjs": "alone",
-  "tools/ship/spriteStackMRun-selfcheck.mjs": "alone"
+  "tools/ship/spriteStackMRun-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackP-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
