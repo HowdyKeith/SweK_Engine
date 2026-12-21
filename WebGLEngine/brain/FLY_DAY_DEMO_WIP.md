@@ -98,3 +98,33 @@ Reading `brain/flyChain.mjs`, `brain/flyEyeFrame.mjs`, `brain/flyEyeToFrame.mjs`
 - **Where each row is read.** D1 and D4 are read on the card through `createFlyEyeFrame` in a page (here SwiftShader, on the rig the card). D2 is read in node on the answer key's path (`keyEyeView`, panorama 512, as `flyEyeLattice.keyValues` makes it), at section 47's own geometry (azimuth 60, elevation 0, 30 cm/s), with the world's values computed from the world's own scene and pose. D2 is therefore a check of the world's plumbing (scene, pose, bridge, model and the online Giant Fiber), and it is close to equal by construction. **D3 is a hardware row:** on a software adapter it prints NOT READ, so stage 1's verdict needs a run on the rig. This container has only SwiftShader, so its D3 numbers are printed for information only.
 - **D4 made precise.** For each LOOM run with the takeoff, within 20 frames after the takeoff frame there is a frame k with theta_world[k] - theta_world[k-1] <= 0.5 x (theta_loom[k] - theta_loom[k-1]). Here theta_loom is the angle the predator would have had without the takeoff.
 - **The whole frame of D3:** the world step, the card's frame, the bridge (MOSAIC), the model's step (`flyModelFast.createFastModel`, bit-equal to the reference by section 48), the online Giant Fiber, and both views drawn on 2D canvases of 480 x 270 pixels, measured on `performance.now()` over every frame of the 30 runs.
+
+### 6.2 Stage 1 built (2026-12-21): what exists, and what I saw before the registered run (said first)
+
+**Files.**
+- `brain/flyDay.mjs`: the world, the seeds, the online Giant Fiber, the takeoff, runThreat, d1Of, d4Of. It is pure.
+- `brain/flyDayShow.mjs`: the three pictures, drawn on any 2D context.
+- `brain/flyDayPage.mjs`: threatActOnCard, which the page and the gate both run.
+- `fly-day.html`: the page.
+- `tools/ship/flyDay.mjs`: the command. It writes the raw run and prints no row.
+- `tools/flyDayStage1Agg.mjs`: the one reader of the raw run.
+- `tools/ship/flyDay-selfcheck.mjs`: the pure gate, 57 checks.
+- `tools/flyDaySweep.mjs`: the gate's sabotage sweep, 43 mutants over the five files, **43/43 red**. Two mutants were green on the first sweep (the online Giant Fiber's first-frame rule, and the command's re-run scale), and two checks were added to kill them.
+- `tools/ship/flyDayRun-selfcheck.mjs`: the page gate, 10 checks here. It runs the command's try-out, loads fly-day.html in the engine's origin and plays it, and on a hardware adapter it makes the registered run and prints it whole on a `DAY_JSON` line. **The rig is asked for D3 by a peer job naming this gate.**
+
+No circuit module was edited.
+
+**Not done here, left for ship time:** the tree's gate registers (`tools/ship/observed-gates.json`, `sweep-rotation.json`, the knowledge index) do not list the two new gates. I do not ship.
+
+**A fix made during the build, found by a try-out.** My first world drove the Giant Fiber with the raw N_act. The chain drives it with N_act x w h / nUnits (`flyChain.readNAct`, the lattice's count as the paper's unit density). The world is now `gf.step(nAct * scale)` with readNAct's arithmetic, and a gate row checks the spikes against `gfSimulate(nAct * scale)`.
+
+**What I saw before the registered run.** Every try-out was on section 47's own geometry (seed null), which is not one of the 30 registered runs, on SwiftShader:
+- Cube 64, without the scale: LOOM gave 0 spikes, N_act peak 10. A PASS also gave 0 spikes.
+- Cube 256, without the scale: LOOM gave 0 spikes, N_act peak 10.
+- Cube 256, with the scale: LOOM gave 20 spikes, the first at 1.5205 s, so the takeoff came at frame 152 (the key path's first-spike frame in section 47 is also 152). The predator's angle fell from 50.5 to 47.2 degrees on the next frame, so D4 would hold at frame 153.
+- The whole frame on SwiftShader was about 125 to 180 ms: the card's frame took almost all of it, and drawing took 2.5 to 3.4 ms.
+- The page gate's section 2 plays LOOM seed 1 (a registered run) in fly-day.html. Its text is checked against a pattern and never printed. I have not seen its result.
+
+**What this means for the registered rows (an inference).** The LOOM spike comes late in the flight (frame 152 of 157 at 30 cm/s, the ball at 50 degrees, close to contact). D1 needs every LOOM seed to spike before its flight's last frame, so a seed whose first spike falls on the last frame or later misses D1. I had not looked at that when I gave D1 85 percent. D2 is close to equal by construction (6.1): it compares the world's plumbing (scene, pose, the fast model and the online Giant Fiber) against the chain's on the same key values.
+
+**The registered run is made next:** `node tools/ship/flyDay.mjs --out brain/flyDay-stage1.swiftshader.json` (SwiftShader, hearing off, cube 256). It is committed unread, then read once with `node tools/flyDayStage1Agg.mjs`. On this adapter D3 prints NOT READ, so the stage can be at best OPEN until the rig's run comes in.

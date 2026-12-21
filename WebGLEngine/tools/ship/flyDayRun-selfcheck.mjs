@@ -1,0 +1,79 @@
+// WebGLEngine/tools/ship/flyDayRun-selfcheck.mjs -- UNNUMBERED. The PAGE gate of A Day in the Life, stage 1 (brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1); the pure gate is tools/ship/flyDay-selfcheck.mjs.
+// WHAT IT CHECKS: 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
+// 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
+// flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
+// one gate and cannot pass an argument, so the rig is asked for the registered measurement by asking for this gate; the line is committed unread and read once with tools/flyDayStage1Agg.mjs.
+// Nothing here asserts on time or on a registered row.
+"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { performance } from "node:perf_hooks";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { exitCleanly } from "./headlessGpu.mjs";
+
+const T0 = performance.now(), HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", ".."), CMD = path.join(HERE, "flyDay.mjs");
+let n = 0, fails = 0, finished = false;
+process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate ended in an uncaught exception   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); process.exit(1); });
+process.on("exit", () => { if (!finished) { console.log("  FAIL  the gate ended before its summary line"); process.exitCode = 1; } });
+const ok = (name, cond, detail) => { n++; if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
+const say = (s) => console.log("  ----  " + s);
+const sec = (s) => console.log(`\n${s}   (${((performance.now() - T0) / 1000).toFixed(1)} s in)`);
+const H = await import("./webgpuHarness.mjs");
+const X = await import("./flyDay.mjs");
+const why = H.webgpuSkipReason();
+
+sec("1. the command's try-out (section 47's LOOM, cube 64: not one of the 30 registered runs)");
+if (why) say(`no browser with WebGPU here (${why}): sections 1 to 3 are not run`);
+else {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
+    ok("the command exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 runs \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.page.runs[0];
+    ok("the file: a tryout, one LOOM run of 157 frames on 757 cells and 57 units, no D2, no page error", !!j && j.tryout === true && j.d2 === null && x.kind === "loom" && x.seed === null && x.frames === 157 && j.n === 757 && j.nUnits === 57 && j.pageErrors.length === 0);
+    ok("node's re-run of the Giant Fiber equals the page's", !!j && j.rerun.length === 1 && j.rerun[0].equal === true);
+    ok("the run is live: N_act is above zero on some frame, and the angle grows to the flight's end without a takeoff (or falls after one)", !!x && x.nAct.some((v) => v > 0) && (x.takeoffFrame === null ? x.theta[156] > x.theta[0] : x.theta[x.takeoffFrame + 2] < x.theta[x.takeoffFrame + 1]));
+    ok("every frame has a whole clock: values, bridge, step, gf, draw and the whole, and frameMs has a number a frame", !!x && x.ms.length === 157 && x.ms.every((m) => ["values", "bridge", "step", "gf", "draw", "whole"].every((k) => Number.isFinite(m[k]))) && j.page.frameMs.length === 157);
+    ok("hearing is off on a software launch", !!j && (j.software === false || j.hear === false));
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
+sec("2. fly-day.html in the engine's origin (its text is not printed)");
+if (!why) {
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, st = () => d().getElementById("stats").textContent;
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 100)); } return true; };
+        const ready = await until(() => /^ready: /.test(st()), 60000), readyText = st();
+        if (!ready) return { ready, readyText };
+        d().getElementById("slow").value = "0"; d().getElementById("kind").value = "loom"; d().getElementById("seed").value = "1"; d().getElementById("play").click();
+        const played = await until(() => /^LOOM seed 1: 1\\d\\d frames, \\d+ Giant Fiber spikes(, jumped at \\d+ ms|, no jump)\\nwhole frame median [\\d.]+ ms, p95 [\\d.]+ ms$/.test(st()), 400000);
+        const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        return { ready, readyText, played, ink: { world: ink("world"), eye: ink("eye"), gf: ink("gf") } };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 600000 });
+    const v = rr.result || {};
+    ok("the page loads, finds WebGPU and the retinotopy's 57 units", rr.ok && v.ready === true && /^ready: 57 LPLC2 units/.test(v.readyText || ""), rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+    ok("Play runs a flight to its end and reports it in the page's own words (the text is checked, not printed)", v.played === true);
+    ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 200 && v.ink.gf > 50, v.ink ? JSON.stringify(v.ink) : "");
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
+sec("3. the registered run, on a HARDWARE adapter only (written on the DAY_JSON line, graded by no row here)");
+if (!why) {
+    const probe = await X.runDay({ size: 32, tryout: true, hardware: true });
+    if (probe.skipped || probe.failed) say(`no hardware launch here (${probe.reason}): the registered run is not made by this gate (its software read is the command's own run)`);
+    else if (probe.software !== false) say(`the hardware launch ran on a SOFTWARE adapter (${probe.adapter}): the registered run is not made by this gate (its software read is the command's own run)`);
+    else {
+        const t = performance.now(), r = await X.runDay({ size: 256, hardware: true, tryout: false });
+        ok("the registered run ran on a named hardware adapter: 30 runs, cube 256, D2 made, no page error", !r.skipped && !r.failed && r.software === false && r.page.runs.length === 30 && r.size === 256 && !!r.d2 && r.pageErrors.length === 0);
+        say(`the registered run took ${((performance.now() - t) / 1000).toFixed(1)} s; it is the next line, whole, and is read with tools/flyDayStage1Agg.mjs after it is committed`);
+        console.log("DAY_JSON " + JSON.stringify(r));
+    }
+}
+
+finished = true;
+console.log(`\n${n - fails}/${n} checks pass`);
+if (fails) { console.log(`${fails} FAILED`); exitCleanly(1); } else exitCleanly(0);

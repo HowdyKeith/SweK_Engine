@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="A Day in the Life of a Fly: the Threat">
+<meta name="demo:desc" content="A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.">
+<title>SweK A Day in the Life: the Threat</title>
+<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stage 1 of brain/FLY_DAY_DEMO_WIP.md (sections 6 and 6.1): the threat act only. The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
+     the whole frame's clock (D3 is read on a hardware adapter only). -->
+<style>
+  :root { --ink:#dbe6f5; --dim:#7e93ad; --edge:#243247; --bg:#080b11; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:13px system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--edge); flex-wrap:wrap; }
+  h1 { margin:0; font-size:14px; font-weight:700; color:#8fd0ff; }
+  select,input,button { background:#131c28; color:var(--ink); border:1px solid var(--edge); border-radius:7px; padding:5px 8px; font:12px system-ui,sans-serif; }
+  input { width:64px; } button { cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:12px; align-items:flex-start; }
+  .views { flex:0 1 720px; min-width:0; }
+  canvas { display:block; border:1px solid var(--edge); border-radius:8px; background:#05070b; width:100%; height:auto; }
+  h2 { font-size:12px; font-weight:600; color:var(--dim); margin:10px 0 4px; }
+  aside { flex:1 1 280px; max-width:440px; color:var(--dim); line-height:1.5; }
+  aside p { margin:0 0 9px; }
+  #stats { font:12px ui-monospace,monospace; color:var(--ink); white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>A Day in the Life: the Threat</h1>
+  <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
+  <label>seed <input id="seed" type="number" min="1" max="10" value="1"></label>
+  <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
+  <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
+  <button id="play" disabled>Play</button><button id="measure" disabled>Measure the 30 runs</button>
+</header>
+<main>
+  <div class="views">
+    <h2>From outside</h2>
+    <canvas id="world" width="480" height="270"></canvas>
+    <h2>Through the fly's right eye, and the frame the looming circuit sees</h2>
+    <canvas id="eye" width="480" height="270"></canvas>
+    <h2>The Giant Fiber</h2>
+    <canvas id="gf" width="480" height="120"></canvas>
+  </div>
+  <aside>
+    <p id="stats">starting the GPU...</p>
+    <p>Every 10 ms of the fly's time, the GPU renders the world from the fly's eye: six cube faces, gathered into the 757 cones of the eye. The bridge turns the cones into the 200 x 150 frame of the connectome model of
+       Zhao et al. (2023): an EMD array feeding 57 LPLC2 units at their FlyWire positions, whose count of active units drives the Giant Fiber, a leaky integrate-and-fire cell.</p>
+    <p>When the Giant Fiber spikes, the fly jumps. The jump is a scripted stand-in: away from the predator, climbing at 30 degrees, at 60 cm/s. Nothing was trained: this is the circuit's reflex.</p>
+    <p>A predator flying straight at the fly should make it jump before contact. One flying away, or going by at a fixed distance, should not.</p>
+  </aside>
+</main>
+<script type="module">
+import { requestDevice } from "/gfx/device.js";
+import * as M from "/brain/flyEmdLplc2Gf.mjs";
+import * as P from "/brain/flyDayPage.mjs";
+
+const el = (id) => document.getElementById(id), stats = el("stats");
+const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
+let device = null, units = null, busy = false;
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
+const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
+const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; };
+
+async function play() {
+  if (busy) return; lock(true);
+  try {
+    const kind = el("kind").value, seed = Math.max(1, Math.min(10, Math.round(Number(el("seed").value) || 1)));
+    // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
+    const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+    const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace });
+    const x = r.runs[0];
+    stats.textContent = `${kind.toUpperCase()} seed ${seed}: ${x.frames} frames, ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+      `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms`;
+  } catch (e) { stats.textContent = "the run failed: " + (e && e.message || e); }
+  lock(false);
+}
+
+async function measure() {
+  if (busy) return; lock(true);
+  try {
+    let done = 0;
+    const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
+    const d1 = r.runs.filter((x) => x.d1).length, loom = r.runs.filter((x) => x.kind === "loom"), d4 = loom.filter((x) => x.d4 && x.d4.held).length;
+    stats.textContent = `D1 ${d1}/30 (LOOM jumps, RECEDE and PASS silent)\nD4 ${d4}/${loom.length} (the predator stops growing after the jump)\nD3 whole frame: median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms over ${r.frameMs.length} frames` +
+      `\n(D3 is the registered row on a hardware adapter only)`;
+  } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); }
+  lock(false);
+}
+
+try {
+  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+  device = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+  const res = await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json"); if (!res.ok) throw new Error("the retinotopy file answered " + res.status);
+  units = M.latticeUnits(await res.json(), { side: "R" }).units.map((u) => ({ x: u.x, y: u.y }));
+  stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
+  el("play").onclick = play; el("measure").onclick = measure; lock(false);
+} catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
+</script>
+</body>
+</html>
