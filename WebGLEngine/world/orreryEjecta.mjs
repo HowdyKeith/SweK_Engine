@@ -422,6 +422,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "bomber.html",
         "dogfight.html",
         "space-battleship.html",
+        "tools/ship/afterstrikeBomber-selfcheck.mjs",   // 2026-12-21: imports vendor/three to check the attacks' turned group
         "tools/ship/treeRead-selfcheck.mjs",
         "ai-bridge/ensureThree.js",
         "ai-bridge/server.js",
@@ -903,6 +904,19 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "hyparquet-compressors": Object.freeze([
         "fly-brain.html",
         "tools/ship/headToHead142-selfcheck.mjs",
+    ]),
+    // 2026-12-21 -- vendor/openultron (codewithnitish01/openultron's neural orb, Apache-2.0) arrived as the "ultron"
+    // avatar choice. Its importers: the page that draws it, its gate, and orreryAuthor's gate (its LICENSE is that gate's Apache fixture). ui/openUltronDrive.mjs names the directory
+    // only in a comment, which the scan strips, so it is not one. Read off this gate.
+    // 2026-12-21 -- vendor/nightglass-afterstrike (kevintngo/nightglass-afterstrike, MIT): bomber.html's Afterstrike effects, and their gate.
+    "nightglass-afterstrike": Object.freeze([
+        "bomber.html",
+        "tools/ship/afterstrikeBomber-selfcheck.mjs",
+    ]),
+    "openultron": Object.freeze([
+        "openultron-orb.html",
+        "tools/ship/openUltronOrb-selfcheck.mjs",
+        "tools/ship/orreryAuthor-selfcheck.mjs",   // reads vendor/openultron/LICENSE as the Apache-2.0 fixture for holderFrom's terms rule
     ]),
 });
 

@@ -34,6 +34,10 @@ export const ATTRIBUTED = Object.freeze(["person", "collective"]);
 // are trimmed rather than kept -- they are boilerplate, not part of a name.
 const COPYRIGHT = /^\s*(?:copyright\s*)?(?:\((?:c|C)\)|©|copyright)\s*(?:\(c\)\s*)?((?:\[?\s*\d{4}\s*\]?(?:\s*[-–,]\s*\[?\s*\d{4}\s*\]?)?)?)\s*(.+?)\s*$/i;
 const NOISE = /^(all rights reserved\.?|)$/i;
+/** Apache-2.0's appendix template, "Copyright [yyyy] [name of copyright owner]": shaped like a copyright line, naming nobody. */
+const APACHE_TEMPLATE = /name of copyright owner/i;
+/** Apache-2.0's terms, start and end: a holder is never named between them (see holderFrom). */
+const APACHE_TERMS = /TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION[\s\S]*?END OF TERMS AND CONDITIONS/;
 
 /** "the author", "the copyright holders" and friends name nobody, and a view that drew them would invent one. */
 const DISCLAIMED = /^(the\s+)?(author|authors|copyright\s+holders?|owner)s?\.?$/i;
@@ -42,7 +46,15 @@ const DISCLAIMED = /^(the\s+)?(author|authors|copyright\s+holders?|owner)s?\.?$/
 const COLLECTIVE = /\b(authors|contributors|team|project|foundation|inc|corp|corporation|ltd|llc|gmbh|company|community|developers|labs|group)\b\.?/i;
 
 export function holderFrom(text) {
-    const lines = String(text || "").split("\n");
+    // 2026-12-21 -- APACHE-2.0'S TERMS ARE NOT READ FOR A HOLDER, BECAUSE THEY NEVER NAME ONE. Read line by line,
+    // they open three lines the copyright pattern takes for holders: "copyright notice that is included in or
+    // attached to the work", "copyright license to reproduce, ...", and section 4's "(c) You must retain, ..." --
+    // whose list marker IS the pattern's (c). Found on vendor/openultron; vendor/draco-encoder had carried the
+    // first of them as its author since its arrival. Skipping each sentence was tried first and found the next,
+    // the shape this file's own history names, so the span between the terms' own first and last lines is
+    // dropped whole. A holder line above the terms or in the appendix ("Copyright 2025 The OpenJarvis Authors")
+    // is still read, and the appendix's unfilled template is skipped by APACHE_TEMPLATE.
+    const lines = String(text || "").replace(APACHE_TERMS, "").split("\n");
     for (const raw of lines) {
         // v4778 -- a grant IN A SOURCE HEADER puts its copyright line inside a comment: mikktspace.h's reads
         // ` *  Copyright (C) 2011 by Morten S. Mikkelsen`. The comment's leader is stripped before the match and a
@@ -59,6 +71,7 @@ export function holderFrom(text) {
         const bracketed = /^\[.*\]$/.test(who);
         if (bracketed) who = who.slice(1, -1).trim();
         if (!who || NOISE.test(who)) continue;
+        if (APACHE_TEMPLATE.test(who)) continue;   // 2026-12-21 -- see APACHE_TERMS in holderFrom's first line
         if (DISCLAIMED.test(who)) return { kind: "disclaimed", name: null, year: m[1].trim() || null, line: raw.trim() };
         const kind = COLLECTIVE.test(who) ? "collective" : "person";
         return { kind, name: who, year: (m[1] || "").replace(/[[\]]/g, "").trim() || null, line: raw.trim(), bracketed };

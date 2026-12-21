@@ -85,6 +85,14 @@ console.log("\n1. a copyright line says one of six things, and the fixtures are 
         "keeping it would put a font name in an author's title");
     ok("...and text with no copyright line at all yields null rather than a guess",
         A.holderFrom("Permission to use, copy, modify and distribute this software") === null, "no invention");
+    // 2026-12-21 -- the Apache-2.0 terms name no holder; vendor/openultron found three of their lines read as one.
+    // SABOTAGED: the APACHE_TERMS span not dropped -> 2 red (this row, and the bake equals a fresh scan).
+    const apache = fs.readFileSync(path.join(ENG, "vendor", "openultron", "LICENSE"), "utf8");
+    const terms = apache.slice(0, apache.indexOf("END OF TERMS AND CONDITIONS") + 30);
+    const template = terms + "\n   Copyright [yyyy] [name of copyright owner]\n";
+    ok("!! Apache-2.0's terms are not a holder -- \"copyright notice that...\", \"copyright license to...\", \"(c) You must retain...\" -- nor its unfilled template; a real holder line after them is read",
+        A.holderFrom(terms) === null && A.holderFrom(template) === null && A.holderFrom(apache)?.name === "The OpenJarvis Authors" &&
+        A.holderFrom(terms + "\nCopyright 2024 Jane Roe\n")?.name === "Jane Roe", JSON.stringify([A.holderFrom(terms), A.holderFrom(template), A.holderFrom(apache)?.name]));
 }
 
 console.log("\n2. the six kinds PARTITION the bodies, and nothing is dropped");
