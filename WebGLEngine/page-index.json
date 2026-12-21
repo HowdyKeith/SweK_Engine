@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 522,
+ "count": 523,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2225,6 +2225,13 @@
   {
    "f": "opengen.html",
    "t": "Open Generative AI · SweK",
+   "d": "",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "openultron-orb.html",
+   "t": "- OpenUltron neural orb",
    "d": "",
    "g": "",
    "p": 0

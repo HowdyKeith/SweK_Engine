@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4816f9b9c13d73b181b2cdb4a18ffb62c7e99925",
+ "head": "aaab33e78b1cfcf199d39dc2068a280b8c983819",
  "bodies": {
   "abyssal-garden": [
    {
@@ -512,8 +512,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 948854,
-    "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
+    "bytes": 949534,
+    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -849,6 +849,23 @@
     "path": "render/slugMorph.mjs",
     "bytes": 5386,
     "sha": "891cc90f02dacc7263daa04a4864a84966342e1d"
+   }
+  ],
+  "openultron": [
+   {
+    "path": "openultron-orb.html",
+    "bytes": 7787,
+    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
+   },
+   {
+    "path": "tools/ship/openUltronOrb-selfcheck.mjs",
+    "bytes": 10051,
+    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
+   },
+   {
+    "path": "tools/ship/orreryAuthor-selfcheck.mjs",
+    "bytes": 16568,
+    "sha": "82cdb9e5acd3394b258eca21776bacba94d405d1"
    }
   ],
   "santon2025": [
@@ -1319,7 +1336,7 @@
    {
     "path": "main.js",
     "bytes": 3871384,
-    "sha": "4816f9b9c13d73b181b2cdb4a18ffb62c7e99925"
+    "sha": "d46faf49429804ffc3c8364e7a5064b0fe792121"
    },
    {
     "path": "mpm3d.html",
@@ -1453,8 +1470,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 948854,
-    "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
+    "bytes": 949534,
+    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
    },
    {
     "path": "shipavatar.html",

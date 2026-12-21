@@ -1976,8 +1976,8 @@
   },
   {
    "name": "openultron",
-   "arrived": null,
-   "sha": null,
+   "arrived": "2026-12-21",
+   "sha": "87e5351920aca0c01cf183ce86cb780358c691df",
    "bytes": 56090,
    "files": [
     {

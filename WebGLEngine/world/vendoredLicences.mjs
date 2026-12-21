@@ -97,6 +97,11 @@ export const VENDORED = Object.freeze([
       upstream: "https://github.com/guillermolg00/morphicons", pin: "npm morphicons@1.7.1",
       note: "papered at v4498 with PROVENANCE.md beside it (the tarball's sha256, which files are vendored and which are not)." },
     { path: "vendor/heerich",   kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },
+    { path: "vendor/openultron", kind: KIND.THIRD_PARTY, spdx: "Apache-2.0", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/codewithnitish01/openultron", pin: "86bf7b6",
+      note: "2026-12-21, the server.html avatar choice \"ultron\": frontend/src/lib/neuralOrb.ts and orbStates.ts, types erased " +
+            "(each file's header says what changed, per Apache-2.0 4(b)). NOTICE travels with them (4(d)); PROVENANCE.txt " +
+            "records what was taken and what was not." },
     { path: "vendor/htmx",      kind: KIND.THIRD_PARTY, spdx: "0BSD",      grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/bigskysoftware/htmx", pin: "v2.0.10",
       note: "*** THE ONLY GENUINELY UNPAPERED ONE, AND #61's ACTUAL SUBJECT. *** The bundle carries no banner: " +

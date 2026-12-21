@@ -868,6 +868,14 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "fly-brain.html",
         "tools/ship/headToHead142-selfcheck.mjs",
     ]),
+    // 2026-12-21 -- vendor/openultron (codewithnitish01/openultron's neural orb, Apache-2.0) arrived as the "ultron"
+    // avatar choice. Its importers: the page that draws it, its gate, and orreryAuthor's gate (its LICENSE is that gate's Apache fixture). ui/openUltronDrive.mjs names the directory
+    // only in a comment, which the scan strips, so it is not one. Read off this gate.
+    "openultron": Object.freeze([
+        "openultron-orb.html",
+        "tools/ship/openUltronOrb-selfcheck.mjs",
+        "tools/ship/orreryAuthor-selfcheck.mjs",   // reads vendor/openultron/LICENSE as the Apache-2.0 fixture for holderFrom's terms rule
+    ]),
 });
 
 /** DERIVED from the list above, never typed. The old EJECTA_BASELINE shape, for readers that want a count. */

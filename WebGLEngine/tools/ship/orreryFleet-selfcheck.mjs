@@ -295,8 +295,8 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            ". ORDER and COUNT are still compared exactly; only the LENGTH of each identity is tolerated.");
     }
 
-    const moved = F.COMMIT_BELT_DRIFT_V4950.movedSince4475;   // v4950: the newest record (v4947's with hyparquet and hyparquet-compressors);   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
-    const arrived = F.COMMIT_BELT_DRIFT_V4950.arrivedSince4475;
+    const moved = F.COMMIT_BELT_DRIFT_20261221.movedSince4475;   // 2026-12-21: the newest record   // v4950: the newest record (v4947's with hyparquet and hyparquet-compressors);   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
+    const arrived = F.COMMIT_BELT_DRIFT_20261221.arrivedSince4475;
     const expectedFor = (n) => (moved[n] ? moved[n].now : arrived[n] ? arrived[n].now : (R.perBody[n] || []));
 
     // *** v4665 -- AND THE THIRD TIME THIS ROW HAS COMPARED A RENDERING RATHER THAN AN IDENTITY. *** v4472
@@ -398,7 +398,7 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
     // *** THE TWO FAILURE MODES ARE DIFFERENT FACTS AND WERE REPORTED AS ONE. *** "git renders hashes one
     // character longer now" needs nothing; "this body has new commits" needs a recorded reason. The old row
     // said the same sentence for both and buried one real change under fourteen that had not happened.
-    const D = F.COMMIT_BELT_DRIFT_V4950;   // v4950: the newest record;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
+    const D = F.COMMIT_BELT_DRIFT_20261221;   // 2026-12-21: the newest record;   // v4950: the newest record;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
     // v4776 -- THE v4621 RECORD IS KEPT, SO IT IS GRADED. COMMIT_BELT_DRIFT_V4776 is built by spreading it and
     // extending ONE body; a later edit that changed any other body in the new record, or rewrote the old one, would
     // turn "recorded beside it" into "recorded over it". recordReach counts a record no gate names as unguarded,
@@ -586,6 +586,15 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
         // SABOTAGED v4950 (full clone), each alone on a backup copy of world/orreryFleet.mjs and restored md5-identical: B12 hyparquet-compressors renamed in the record -> 3 red by name (BY HASH,
         // this row, and THE WHOLE FLEET, the body unaccounted); B13 hyparquet's hash 1d7d3b90 -> 1d7d3b91 -> 3 red by name (BY HASH, EVERY RECORDED PREFIX NAMES ONE COMMIT, this row);
         // B14 bodiesNow 35 -> 34 -> 2 red by name (this row, and THE WHOLE FLEET); B15 the record not frozen -> 1 red by name (this row).
+    }
+    {   // 2026-12-21 -- the newest record by name: v4950's with ONE body added (openultron, 87e53519); the fleet 36; everything else v4950's own objects
+        // SABOTAGED 2026-12-21: openultron's hash 87e53519 -> 87e53518 -> 3 red by name (BY HASH, EVERY RECORDED PREFIX NAMES ONE COMMIT, this row). Restored.
+        const O = F.COMMIT_BELT_DRIFT_V4950, N = F.COMMIT_BELT_DRIFT_20261221;
+        const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
+        ok("!! the 2026-12-21 belt record is v4950's with ONE arrived body added (openultron: 87e53519, the avatar choice) and the fleet 36 bodies; its moves and every other arrival v4950's own objects",
+           changed.join(",") === "openultron" && N.at === "2026-12-21" && N.bodiesNow === 36 && O.bodiesNow === 35 && N.movedSince4475 === O.movedSince4475 &&
+           N.arrivedSince4475.openultron.now.join() === "87e53519" && !O.arrivedSince4475.openultron && Object.isFrozen(N),
+           `arrived ${changed.join(", ")}`);
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's
     // entry renamed -> 3 red by name (BY HASH, the v4936 belt row, and THE WHOLE FLEET, santon2025 unaccounted). Restored, sha256 identical.
