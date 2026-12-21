@@ -79,3 +79,18 @@ What this establishes: the peer-runner route, the sets, the binaries and the stu
 What it does not establish: WHICH Direct3D call failed. `tsncCompressContextCreate` makes the queue and fence objects, descriptor heaps, a constant ring buffer, and the root signatures; the error code does not say which. A guess, unverified: in the SDK source the buffers use
 `D3D12_HEAP_TYPE_GPU_UPLOAD` when built with Agility SDK 620 or newer, a heap type Pascal drivers do not offer. Nothing here has checked the build's SDK version or that heap. Not tried: the encoder's `--gpu-list` only lists adapters, so "compatible" there is not a promise that context creation works.
 Next, if anyone continues: run the encoder under the D3D12 debug layer (the Graphics Tools optional feature) to name the failing call; or try a Turing-or-newer GPU, if one exists on a peer. Until then the backlog item `tsnc-encoder-on-the-rig` stands as: does not run on this card, cause unnamed.
+
+## RESULT 2: THE ENCODER RUNS ON THE GTX 1080 AFTER TWO SOURCE PATCHES (2026-12-21, Greener, by hand from the user's paste)
+
+The D3D12 debug layer (dxcpl "Force On", messages read in DebugView) named two failures, each a heap-type problem and neither a Shader Model one:
+1. `CreateCommittedResource: D3D12_HEAP_PROPERTIES::Type is unrecognized. The value is 5` -- heap type 5 is GPU_UPLOAD, which the source asks for when built against Agility SDK 620 or newer (the bundled one is 1.621). The encoder
+   does not export D3D12SDKVersion/D3D12SDKPath (only the editor does), so it runs on the OS's D3D12, which does not know that heap type.
+2. After forcing the plain UPLOAD heap: `A buffer cannot be created on a D3D12_HEAP_TYPE_UPLOAD ... heap when ... ALLOW_UNORDERED_ACCESS is used` -- the upload copy was made from the GPU buffer's description, UAV flag included.
+Patch (tools/ship/tsncSets/patch_tsnc_pascal.py, applied to the user's local clone of intel/tsnc, not to this repo): `#if D3D12_SDK_VERSION < 620` becomes `#if 1` in two places, and the upload buffer's description gets Flags = NONE. Neither changes what is computed;
+they change where the staging buffers live. The encoder's compute shaders (cs_6_6, 16-bit types) were NOT the problem on this card.
+
+Printed by the patched encoder (smoke inputs, `-Q preview`, 100 training steps, three 2048x2048 maps of photo__wood_planks_grey): Training network 3.868 s; output 2,786,745 bytes (the bundle, not squeezed);
+PSNR as the encoder reports it: diffuse 28.175 dB, normal 28.298 dB, ARM 31.531 dB.
+
+What this does not say: nothing about `low` or `high` quality (preview is the lowest preset, 100 steps); the PSNR is the encoder's own and has not been checked against our scorer; the bundle's decode (CPU, GPU, timing) has not been run; the build is patched, so these are Intel's algorithm on a patched build, not Intel's shipped binary.
+Open: whether the patched upload heap changes timing relative to a card with GPU upload heaps (not measured). dxcpl's Force On was on for this run (a debug layer slows work); the timing above is therefore an upper bound and must be repeated with it off.
