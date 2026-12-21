@@ -16,6 +16,12 @@ Keith, 2026-12-21: "Register that round", after `docs/BOMBER-SCALE4-SHARP.md`.
 
 ## REGISTERED 2026-12-21, before its code and before any fight is flown
 
+**CORRECTION, 2026-12-21, after the registration and before any fight of the round (only seed 15, not a round seed, was flown to try the code):**
+- The jets' trigger range is **650 m**, not 450 m. 450 m is the default GUIDE's MAX_RANGE; the jet class flies its own guide, with maxRange 650 m and fireTolerance 1 (read off the arena's crafts).
+- So every "450 m" below means **the jet's own trigger range, 650 m**. The recorder reads it from each craft's own guide, as the trigger does.
+- Without this correction, the agreement check would compare the recorder against shots fired from 450 to 650 m that it never looked at.
+- Nothing else changes: the arms, seeds, check, readings and expectations are the same.
+
 **A diagnostic. NO CHANGE TO THE FIGHT.** There are two arms, the sharp round's own arenas imported from `tools/ship/bomberScale4Sharp.mjs` armArena:
 - **BASE**
 - **SHARP**
