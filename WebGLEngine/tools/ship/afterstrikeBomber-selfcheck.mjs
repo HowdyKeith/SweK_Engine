@@ -9,6 +9,10 @@
 //   S3 the Z-up to Y-up turn reversed                            -> 1 red (the frame)
 //   S4 one .glsl edited without re-packing shaders.mjs           -> 1 red (shaders.mjs re-derived)
 //   S5 the page's effects stop advancing once the fight is over  -> 1 red (the page)
+//   S6 (sound) the context no longer suspended on pause            -> 0 red at first: the row matched only the line computing the wanted state;
+//                                                                     it now requires the statement that acts on it; re-run, 1 red (the page's sound)
+//   S7 (sound) II's gain forced to 0                                 -> 1 red (each makes its sound)
+//   S8 (sound) III cast with sound before its sound is rendered      -> 1 red (the page's sound)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -67,7 +71,7 @@ ok("!! a real fight: one cue per kill, one per ram pair, none for hits; the bomb
     got.length === seen.kill + seen.collision / 2 + seen.engine && got.some((x) => x.id === "crownfall" && Math.abs(x.scale - (BM.B29.span * arena.crafts[0].bomber.k) / 10) < 1e-9) &&
     got.filter((x) => x.id === "split-second").length === seen.collision / 2 && seen.collision === 4 && arena.crafts[0].status === "destroyed",
     J({ seen, cues: got.map((x) => x.id), scale: got.map((x) => +x.scale.toFixed(3)) }));
-console.log("  ----  said plainly: no engine was shot out in this fight or in any of the 24 searched for one; the engine cue is checked on a planted event (row 3) only");
+console.log("  ----  said plainly: no engine was shot out in this fight, in any of the 20 searched for one in Node (seeds 9 and 11, every kind, trainers and jets), or in the two flown in the page; the engine cue is checked on a planted event (row 3) only");
 
 // 6. the page
 const page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8");
@@ -75,6 +79,12 @@ ok("bomber.html maps three, turns the attacks' group +90 degrees about X, loads 
     /"imports": \{ "three": "\/vendor\/three\/three\.module\.js" \}/.test(page) && /fxRoot\.rotation\.x = Math\.PI \/ 2/.test(page) &&
     /import\("\/vendor\/nightglass-afterstrike\/fx\/kit\.mjs"\), import\("\/vendor\/nightglass-afterstrike\/iii\/fx\/kit\.mjs"\)/.test(page) && /\.catch\(\(err\) => \{ el\("fxState"\)/.test(page) &&
     /fxPending \+= A\.DT; fxCue\(arena\.events\);/.test(page) && /if \(arena\.done\) fxPending \+= dt \* Number\(el\("timeScale"\)\.value\);/.test(page) && /<select id="fxSel">/.test(page));
+
+ok("bomber.html's sound: an option of its own; an AudioContext only when it is chosen; II's sounds warmed before the fight, III's awaited and a cast before then silent; new effects silent off 1x; the context suspended while the fight is paused",
+    /<option value="sound">Afterstrike \+ sound<\/option>/.test(page) && /fxAudioSet\(el\("fxSel"\)\.value === "sound"\)/.test(page) && /const ctx = new AudioContext\(\)/.test(page) &&
+    /for \(const id of FX_SOUND_IDS\.ii\) fxPlayers\.ii\.warm\(id\)/.test(page) && /sound: loud && !!fxPlayers\.bank && fxPlayers\.bank\.ready\(q\.id\)/.test(page) &&
+    /!paused && Number\(el\("timeScale"\)\.value\) === 1/.test(page) && /want = arena && !paused && !held \? "running" : "suspended"/.test(page) &&
+    /if \(fxAudio\.ctx\.state !== want && fxAudio\.ctx\.state !== "closed"\) \(want === "running" \? fxAudio\.ctx\.resume\(\) : fxAudio\.ctx\.suspend\(\)\)/.test(page));
 
 // 7. they draw: each cued attack cast through the page's own group on our three r186, read back lit
 const SRC = `<!doctype html><script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}<\/script><script type="module">
@@ -89,7 +99,15 @@ for (const [cue, c] of Object.entries(AC.CUES)) {
   r.render(scene, cam); const gl = r.getContext(), px = new Uint8Array(160 * 120 * 4); gl.readPixels(0, 0, 160, 120, gl.RGBA, gl.UNSIGNED_BYTE, px);
   let lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 60) lit++; out[cue] = lit; pl.dispose();
 }
-parent.postMessage({ afterstrike: out, revision: THREE.REVISION }, "*");
+const rms = (buf) => { let s = 0, n = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { s += d[i] * d[i]; n++; } } return Math.sqrt(s / n); };
+const sound = {};
+for (const [cue, c] of Object.entries(AC.CUES)) {
+  const ctx = new OfflineAudioContext(2, 48000 * 3, 48000), root = new THREE.Group();
+  if (c.set === "ii") { const pl = kits.ii.createPlayer(root, { audioContext: ctx }); pl.warm(c.id); pl.cast(c.id, new THREE.Vector3(), { volume: 0.75 }); }
+  else { const bank = kits.iii.soundBank(ctx), pl = kits.iii.createPlayer(root, { bank }); await pl.warm(c.id); pl.cast(c.id, new THREE.Vector3(), { sound: true }); }
+  sound[cue] = rms(await ctx.startRendering());
+}
+parent.postMessage({ afterstrike: out, sound, revision: THREE.REVISION }, "*");
 <\/script>`;
 const SCRIPT = `async () => { const f = document.createElement("iframe"); f.srcdoc = ${J(SRC)}; document.body.appendChild(f);
     return await new Promise((res) => { addEventListener("message", (e) => { if (e.data && e.data.afterstrike) res(e.data); }); setTimeout(() => res({ timeout: true }), 60000); }); }`;
@@ -97,6 +115,8 @@ const rr = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, timeoutMs:
 if (rr.skipped) console.log(`  ----  the render row was not run: ${rr.reason}`);
 else { const x = rr.result || {};
     ok("!! in a real browser, on vendor/three r186, each of the four cued attacks draws through the page's turned group (lit pixels after 1.5 s)",
-        rr.ok && x.revision === "186" && x.afterstrike && Object.keys(AC.CUES).every((k) => x.afterstrike[k] > 50) && (rr.pageErrors || []).length === 0, J({ ok: rr.ok, reason: rr.reason, x, errors: rr.pageErrors })); }
+        rr.ok && x.revision === "186" && x.afterstrike && Object.keys(AC.CUES).every((k) => x.afterstrike[k] > 50) && (rr.pageErrors || []).length === 0, J({ ok: rr.ok, reason: rr.reason, x, errors: rr.pageErrors }));
+    ok("!! and each of the four makes its sound: rendered offline through the page's own route (II warmed, III's worker awaited), the first 3 s are not silence",
+        x.sound && Object.keys(AC.CUES).every((k) => x.sound[k] > 1e-3), J(x.sound)); }
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

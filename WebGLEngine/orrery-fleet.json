@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45",
+ "head": "9df89f9d1b557462bbfa5e2072549c3d8d027104",
  "bodies": {
   "abyssal-garden": [
    {
@@ -854,12 +854,12 @@
   "nightglass-afterstrike": [
    {
     "path": "bomber.html",
-    "bytes": 58852,
+    "bytes": 61503,
     "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    },
    {
     "path": "tools/ship/afterstrikeBomber-selfcheck.mjs",
-    "bytes": 9937,
+    "bytes": 12435,
     "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    }
   ],
@@ -1177,7 +1177,7 @@
    },
    {
     "path": "bomber.html",
-    "bytes": 58852,
+    "bytes": 61503,
     "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    },
    {
@@ -1562,7 +1562,7 @@
    },
    {
     "path": "tools/ship/afterstrikeBomber-selfcheck.mjs",
-    "bytes": 9937,
+    "bytes": 12435,
     "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45"
    },
    {
