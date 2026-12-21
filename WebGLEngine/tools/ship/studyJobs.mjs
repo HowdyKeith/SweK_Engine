@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -97,6 +97,25 @@ export const STUDIES = Object.freeze([
         what: "Round 98's test (section 217): U_TQN against round 87's U_TQ on 48 new scenes (R 113000-113023, C 114000-114023) -- one CPU harvest; submit it at the commit holding render/upscale-net-r98.json",
         argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "98", "--cache", cache],
         produces: Object.freeze(["render/denoise-results-upscale-quarter-r98.json"]),
+    }),
+    // 2026-12-21 (Keith: "write the rig run sheet ... i would rather the peer rig-runner run reports"): Intel's TSNC encoder and decoder on the nine texture sets of brain/TSNC_VS_BCN.md part 5. The peer needs the built tools and the sets (brain/TSNC_RIG_RUNSHEET.md).
+    Object.freeze({
+        id: "tsnc-own-sets-smoke", mode: "fly", parts: 1,
+        what: "TSNC encoder and decoder smoke test: one photo set (wood_planks_grey) at the encoder's preview preset (100 iterations), the GPU list, the CPU decode and three timed GPU decodes -- minutes, to find out whether the encoder runs on this box at all",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "smoke", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-smoke.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-own-sets-low", mode: "fly", parts: 1,
+        what: "TSNC at the encoder's low preset (depth 16, 10,000 iterations) on the nine texture sets: size, the encoder's PSNR, our PSNR and SSIM, encode time, CPU and GPU decode time -- one run, hours",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "low", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-low.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-own-sets-high", mode: "fly", parts: 1,
+        what: "TSNC at the encoder's high preset (depth 32, 10,000 iterations) on the nine texture sets: size, the encoder's PSNR, our PSNR and SSIM, encode time, CPU and GPU decode time -- one run, hours",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "high", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-high.json"]),
     }),
 ]);
 

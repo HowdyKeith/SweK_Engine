@@ -1,0 +1,146 @@
+# TSNC on the rig: the run sheet (2026-12-21)
+
+What this gets us: Intel's TSNC encoder and decoder run on our nine texture sets (part 5 of `brain/TSNC_VS_BCN.md`), so the BCn and Basis numbers there have TSNC beside them, plus the first real-GPU decode times.
+Backlog: `tsnc-encoder-on-the-rig`, `tsnc-own-texture-sets` (rig half), `tsnc-vs-ktx2-measure` (remainder).
+
+**Can the peer runner do it? Yes.** The peer job kinds are a closed list and a job carries no command; three new `study` entries (`tsnc-own-sets-smoke`, `-low`, `-high`, in `tools/ship/studyJobs.mjs`) name a preset, and
+`tools/ship/tsncRigStudy.mjs` builds every command line from it. The result is one small JSON file that comes back the way the denoise fly entries do. Nothing here touches `rig-data` or `rig-data-dec`.
+
+## One-time setup on the rig box (once, by hand)
+
+1. **Build Intel's encoder and decoder** (github.com/intel/tsnc): Visual Studio 2022, Windows 11 SDK 10.0.22621, CMake 4.0 or newer, the latest GPU driver. Put `tsnc-encoder.exe` and `tsnc-decoder.exe` in
+   `%USERPROFILE%\.swek\tsnc\bin` (or any folder, and set `SWEK_TSNC_BIN` to it).
+2. **Make the nine sets** (needs the network for the four Poly Haven CC0 sets, about a minute for the five procedural ones):
+   ```
+   py -3 -m pip install numpy pillow scikit-image
+   py -3 tools\ship\tsncSets\prep.py
+   ```
+   Output goes to `%USERPROFILE%\.swek\tsnc\sets` (or set `SWEK_TSNC_SETS`). 27 PNGs, `<kind>__<name>__{diff,norm,arm}.png`.
+3. **Is the card even able?** `tsnc-encoder --gpu-list`. Intel's doc asks for Shader Model 6.10; the GTX 1080 is Pascal, which stops at 6.x. **Whether it runs here is unchecked.** The smoke job below answers it; if the
+   list is empty the run says so by name and stops. That is a result, not a failure of the sheet.
+
+Env vars the command reads: `SWEK_TSNC_BIN`, `SWEK_TSNC_SETS`, `SWEK_PYTHON` (default `py -3`; without numpy, pillow and scikit-image the bundles are made and timed but not scored), `SWEK_STUDY_CACHE`.
+The peer must run as the same Windows user that did the setup, or have these set in its own environment.
+
+## Route 1 (preferred): the peer runner
+
+Push the branch first; the commit must be on GitHub. Take the 40-character id of the pushed head (`git rev-parse HEAD`). Submitting needs Keith's signing key, so only Keith can do this.
+
+```
+node tools\ship\peerJobsCmd.mjs submit --id tsnc-smoke --study tsnc-own-sets-smoke --gpu required --commit <40-char sha>
+node tools\ship\peerJobsCmd.mjs result --id tsnc-smoke --wait
+```
+
+**Run the smoke one first, alone.** One set, quality `preview`, three timed GPU decodes. If it passes, submit the other two (they can queue together; each is capped per encode, `low` at 2 h, `high` at 4 h):
+
+```
+node tools\ship\peerJobsCmd.mjs submit --id tsnc-low  --study tsnc-own-sets-low  --gpu required --commit <sha>
+node tools\ship\peerJobsCmd.mjs submit --id tsnc-high --study tsnc-own-sets-high --gpu required --commit <sha>
+```
+
+Results land on the `peer-jobs` branch under `results/<id>/rig-out/`: `<id>--tsnc-own-sets-<preset>.json` (the study's file) and `<id>-report.json` (the runner's: FLOWN or INCOMPLETE, sizes and sha-256). A session can
+read them from there; commit the JSON to the working branch unread, then read it once, as with every flown set. A retried job resumes: sets that finished leave `<preset>__<set>.done.json` in the cache and are not encoded again;
+a failed set leaves none and is tried again.
+
+## Route 2 (fallback): the DOS commands, results pushed to a new branch
+
+Only if the peer route is not available. Run in the engine folder (`WebGLEngine`):
+
+```
+node tools\ship\tsncRigStudy.mjs --preset smoke
+git checkout -b rig-data-tsnc
+git add render\tsnc-own-sets-smoke.json
+git commit -m "TSNC rig run: smoke"
+git push origin rig-data-tsnc
+```
+
+Then `--preset low`, `--preset high` the same way, adding each `render\tsnc-own-sets-<preset>.json`. **Push only these JSON files.** Never the `.tsnc` bundles (about 25 MB each) and never to `rig-data` or `rig-data-dec`; a session fetches the
+branch by name.
+
+## What comes back, and what to read it for
+
+Per set: the encoder's printed PSNR per texture (`encode.psnrDb`, and the raw last lines in `encode.tail`, because the exact `-QM` text is not known yet), encode seconds, bundle bytes and the same after zstd 19 and gzip 9, the CPU decode
+seconds, three GPU decode seconds and their median, and our own PSNR, SSIM and normal angular error from `score_tsnc.py` against the source PNGs, which is directly comparable with part 5's rows. Plus the GPU list the encoder saw, the
+CPU model, and the host.
+
+## What this will not say
+
+- The decoder's GPU wall time includes D3D initialisation and writing the PNGs; it is an upper bound on decode cost, not a shader time.
+- Decoded images are taken to be `tsnc_output_<k>_mip_0.png` in input order (diffuse, normal, ARM); if that is wrong the scorer's numbers are wrong and the sheet's report keeps the raw tails to show it.
+- The smoke run is one photo set at `preview`: it says whether the encoder runs on this card at all and roughly how long, nothing about quality at `high`.
+- Nothing here decodes in a browser. That is `tsnc-wgsl-decoder`, and it needs bundles from this run.
+
+## RESULT OF THE FIRST SMOKE RUN (2026-12-21, Greener, run by hand from the user's paste; the peer job tsnc-smoke2 had not posted)
+
+Printed by `tsncRigStudy.mjs --preset smoke`: `photo__wood_planks_grey: encoder exit 2147483668`. The encoder's own lines: three 2048x2048 inputs loaded; `Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080` ok;
+`Creating compression context  error 0x80000014` FAILED. Run directly (same arguments) it stops at the same line in 1.1 s. `--gpu-list` shows two GTX 1080 (8059 MiB each) as "Compatible GPUs".
+
+What this establishes: the peer-runner route, the sets, the binaries and the study command all work end to end; the encoder does NOT run on the GTX 1080 as built. 0x80000014 is `TSNC_ERROR_DX12_ERROR` ("the operation failed due to an error with DX12"; docs/api/return-codes).
+What it does not establish: WHICH Direct3D call failed. `tsncCompressContextCreate` makes the queue and fence objects, descriptor heaps, a constant ring buffer, and the root signatures; the error code does not say which. A guess, unverified: in the SDK source the buffers use
+`D3D12_HEAP_TYPE_GPU_UPLOAD` when built with Agility SDK 620 or newer, a heap type Pascal drivers do not offer. Nothing here has checked the build's SDK version or that heap. Not tried: the encoder's `--gpu-list` only lists adapters, so "compatible" there is not a promise that context creation works.
+Next, if anyone continues: run the encoder under the D3D12 debug layer (the Graphics Tools optional feature) to name the failing call; or try a Turing-or-newer GPU, if one exists on a peer. Until then the backlog item `tsnc-encoder-on-the-rig` stands as: does not run on this card, cause unnamed.
+
+## RESULT 2: THE ENCODER RUNS ON THE GTX 1080 AFTER TWO SOURCE PATCHES (2026-12-21, Greener, by hand from the user's paste)
+
+The D3D12 debug layer (dxcpl "Force On", messages read in DebugView) named two failures, each a heap-type problem and neither a Shader Model one:
+1. `CreateCommittedResource: D3D12_HEAP_PROPERTIES::Type is unrecognized. The value is 5` -- heap type 5 is GPU_UPLOAD, which the source asks for when built against Agility SDK 620 or newer (the bundled one is 1.621). The encoder
+   does not export D3D12SDKVersion/D3D12SDKPath (only the editor does), so it runs on the OS's D3D12, which does not know that heap type.
+2. After forcing the plain UPLOAD heap: `A buffer cannot be created on a D3D12_HEAP_TYPE_UPLOAD ... heap when ... ALLOW_UNORDERED_ACCESS is used` -- the upload copy was made from the GPU buffer's description, UAV flag included.
+Patch (tools/ship/tsncSets/patch_tsnc_pascal.py, applied to the user's local clone of intel/tsnc, not to this repo): `#if D3D12_SDK_VERSION < 620` becomes `#if 1` in two places, and the upload buffer's description gets Flags = NONE. Neither changes what is computed;
+they change where the staging buffers live. The encoder's compute shaders (cs_6_6, 16-bit types) were NOT the problem on this card.
+
+Printed by the patched encoder (smoke inputs, `-Q preview`, 100 training steps, three 2048x2048 maps of photo__wood_planks_grey): Training network 3.868 s; output 2,786,745 bytes (the bundle, not squeezed);
+PSNR as the encoder reports it: diffuse 28.175 dB, normal 28.298 dB, ARM 31.531 dB.
+
+What this does not say: nothing about `low` or `high` quality (preview is the lowest preset, 100 steps); the PSNR is the encoder's own and has not been checked against our scorer; the bundle's decode (CPU, GPU, timing) has not been run; the build is patched, so these are Intel's algorithm on a patched build, not Intel's shipped binary.
+Open: whether the patched upload heap changes timing relative to a card with GPU upload heaps (not measured). dxcpl's Force On was on for this run (a debug layer slows work); the timing above is therefore an upper bound and must be repeated with it off.
+
+## RESULT 3: THE PEER-RUN SMOKE, tsnc-smoke3 (2026-12-21, Greener; commit d20d3a29; files committed unread at cfff09ff, in brain/tsnc_rig_smoke3/)
+
+The job came back `ok`, exit 0, 96 s, through the peer runner: the study ran the patched encoder, the CPU decode, three GPU decodes and our scorer. One set (photo__wood_planks_grey, 2048, three maps), `-Q preview` (100 steps), debug layer off.
+
+| | diffuse | normal | ARM |
+|---|---|---|---|
+| encoder's own PSNR (dB) | 28.166 | 28.304 | 31.502 |
+| our PSNR (dB) | 28.17 | 28.30 | 31.50 |
+| our SSIM (luma) | 0.6402 | 0.7861 | 0.8135 |
+| normal angular error | | 5.13 deg | |
+
+Encode 13.1 s wall (3.47 s of it "Training network"); bundle 2,786,745 bytes, 2,114,297 after zstd 19, 2,305,001 after gzip 9; CPU decode 12.22 s; GPU decode 4.18, 3.92, 3.78 s (median 3.92).
+Our PSNR agrees with the encoder's to 0.01 dB on all three maps, which says the decoded files were taken to be the right ones and the scorer reads them as the encoder did.
+
+Beside part 5's numbers for the SAME set (mip 0, BCn from our scripts; brain/TSNC_VS_BCN_part5.json):
+- BC1 direct: 35.70 / 34.33 / 39.96 dB, normal angle 2.79 deg, 2,097,152 bytes per map, three maps 6.29 MB (zstd about 4.29 MB). BC7 direct: 48.31 / 40.65 / 49.27 dB, 12.58 MB.
+- Basis ETC1S transcoded to BC1: 33.34 / 32.78 / 33.74 dB, angle 3.33 deg, 0.50 + 0.48 + 0.30 = 1.28 MB.
+- TSNC preview: 28.2 / 28.3 / 31.5 dB, angle 5.13 deg, 2.79 MB (2.11 zstd).
+So at preview TSNC is smaller than BC1 (about 0.44 of its size) and BELOW it in every channel by 6 to 8 dB, and it is larger and lower in quality than ETC1S on all three maps. That is the lowest preset, 100 steps; it says nothing about low or high.
+
+What this does not say: whether the bundle holds mip levels and BCn's sizes here do not (part 5 measured mip 0 only), so the byte comparison may favour or hurt TSNC by the mip chain; one set of nine; the GPU decode seconds are the decoder PROCESS wall time (D3D start-up, bundle read, PNG writes for 2048 maps), not a shader time, and the CPU decode is a different path;
+the decoder ran unpatched, so its D3D heap use did not hit the Pascal problem (not examined further); encode time on this card at higher quality is unmeasured; the encoder is the patched local build (RESULT 2).
+Next: submit tsnc-own-sets-low (one quality step up, all nine sets, up to 2 h per encode) and read it the same way; then high.
+
+## RESULT 4: TSNC AT `low` ON ALL NINE SETS, tsnc-low (2026-12-21, Greener; commit 832f143b; run 3,543.6 s; files committed unread at c5da6529, in brain/tsnc_rig_low/)
+
+`ok`, exit 0, nine sets, no problems, no retries. Same patched encoder and same unpatched decoder as RESULT 3; `-Q low`; debug layer off. Our scorer's PSNR agrees with the encoder's own to 0.01 dB on all 27 maps.
+
+Read once, as printed (our PSNR, dB: diffuse / normal / ARM; normal angle in degrees):
+photo wood_planks_grey 34.43 / 33.77 / 37.05, 3.04; brick_wall_005 30.54 / 26.58 / 32.66, 7.39; rusty_metal_02 32.88 / 39.97 / 35.39, 1.62; fabric_pattern_07 26.91 / 31.69 / 32.04, 4.35;
+proc wood 37.84 / 26.81 / 35.28, 6.80; brick 32.24 / 28.46 / 31.68, 6.45; rock 39.48 / 27.36 / 35.66, 7.32; metal 35.91 / 26.11 / 32.91, 6.65; cloth 38.42 / 29.17 / 33.12, 5.95. Full rows (SSIM, bytes, times) are in the committed JSON.
+
+Measured facts about the run:
+- Every encode took 361.7 to 364.8 s (about 6 min); the nine sets 3,543 s together with the decodes.
+- Every bundle is exactly 2,786,745 bytes, the same as the preview bundle in RESULT 3: the size is set by the format and the input size, not by the quality preset or the content. zstd 19 of it ranges 2.37 to 2.65 MB.
+- CPU decode 5.13 to 5.92 s; GPU decode (decoder process wall time, median of three) 3.56 to 4.25 s.
+
+Against part 5's BCn numbers on the SAME nine sets (mip 0; means over the nine sets, TSNC minus the codec; the bytes are for the three maps of one set):
+| codec | bytes | diffuse dB | normal dB | ARM dB | normal angle | TSNC better in |
+|---|---|---|---|---|---|---|
+| BC1 direct | 6.29 MB | -2.93 | +0.30 | -3.40 | -0.27 deg (TSNC lower) | diffuse 0 of 9, normal 6, ARM 1; angle 6 |
+| Basis ETC1S to BC1 | 0.97 to 1.49 MB | -1.24 | +0.86 | +0.98 | -0.83 deg | diffuse 2, normal 7, ARM 7; angle 7 |
+| BC7 direct | 12.58 MB | -14.56 | -5.56 | -12.88 | +2.78 deg | 0 of 9 in every channel |
+So: TSNC low is 0.44 of BC1's size and 2.2 times ETC1S's. It is below BC1 on diffuse and ARM by about 3 dB and about level on normals; it beats ETC1S on normals and ARM by about 1 dB at 2.2 times the bytes and loses on diffuse; it is far below BC7 everywhere.
+By source kind, TSNC's means (diffuse / normal / ARM, angle): photo 31.19 / 33.00 / 34.28, 4.10 deg; procedural 36.78 / 27.58 / 33.73, 6.63 deg. (Post hoc: the procedural normals are the weak ones, 26 to 29 dB, as they are for BC1 and ETC1S in part 5, so that is the maps, not TSNC.)
+
+What this does not say: bytes assume the TSNC bundle holds what BCn's mip-0 sizes hold -- the bundle may include a mip chain and the BCn sizes do not, so the size ratios could move in either direction (not checked; the format doc would say); `high` is not run, so "TSNC cannot beat BC1" is a statement about `low` only;
+the GPU decode seconds are the decoder process's wall time, not a shader cost, and the CPU decode is a different path; nine sets, four photo and five procedural, one run each, no repeats; the encoder is the patched local build; no browser, no GPU decode in our own WebGPU port was measured.
+Next: `high` on all nine sets (the preset is `tsnc-own-sets-high`; each encode is capped at 4 h and `low` took 6 min, so a few hours at most is the guess, unverified).

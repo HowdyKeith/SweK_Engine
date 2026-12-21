@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- tsnc-demo.html -- UNNUMBERED (the version is chosen at ship time): DECODE AN INTEL TSNC TEXTURE BUNDLE IN THE BROWSER AND LOOK AT IT.
+     TSNC (Texture Set Neural Compression, github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation; render/tsnc-LICENSE.txt) stores a whole PBR texture
+     set as a few small BC1 images plus a tiny three-layer network. This page reads a .tsnc file you choose, runs the network in WGSL on your GPU (or in JavaScript
+     if the GPU lacks BC texture support), shows each decoded image beside its reference if you supply one, and puts the three maps on a lit sphere.
+     THE LOGIC IS render/tsncDecode.js (reader, JavaScript oracle, size arithmetic, PSNR; gated by render/tsncDecode-selfcheck.mjs) AND render/tsncGpu.js (the WGSL).
+     It does NOT bundle Intel's test files (two bundles of 28 MB and three 64 MB reference images): choose them from a clone of intel/tsnc (tests/data, Git LFS) or from the links below.
+     TSNC SAVES MEMORY AND DOWNLOAD SIZE, NOT FRAME TIME. Decoding at load, as this page does, is the cheap way to use it. Our note: brain/TSNC_REVIEW.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="TSNC texture decode">
+<meta name="demo:desc" content="Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.">
+<meta name="demo:category" content="graphics">
+<title>TSNC texture decode</title>
+<style>
+  :root { --bg:#0b1016; --ink:#dbe7f5; --dim:#8aa0b8; --line:#243246; --go:#7fd88f; --warn:#ffd166; --err:#ff8a8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; padding:16px; max-width:1100px; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:13px; color:var(--go); margin:22px 0 8px; letter-spacing:.05em; text-transform:uppercase; }
+  .sub, .note { color:var(--dim); font-size:13px; } a { color:var(--go); }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; background:rgba(255,255,255,.015); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  label { font-size:13px; color:var(--dim); } select, button, input[type=file] { font:14px system-ui; color:var(--ink); background:#14202c; border:1px solid var(--line); border-radius:7px; padding:7px 10px; }
+  button.go { background:#123020; color:var(--go); border-color:#2a6; font-weight:600; cursor:pointer; } button:disabled { opacity:.5; cursor:default; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .cell { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0e151d; } .cell canvas { width:100%; height:auto; display:block; background:#000; image-rendering:auto; }
+  .cell .cap { font-size:12px; color:var(--dim); margin:4px 0 0; overflow-wrap:anywhere; }
+  #sphere { width:100%; max-width:560px; aspect-ratio:1; background:#05080c; border-radius:10px; touch-action:none; cursor:grab; display:block; }
+  table { border-collapse:collapse; font-size:13px; } td, th { border-bottom:1px solid var(--line); padding:4px 10px; text-align:right; } td:first-child, th:first-child { text-align:left; }
+  .ok { color:var(--go); } .warn { color:var(--warn); } .err { color:var(--err); } code { font:12.5px ui-monospace, Menlo, monospace; }
+  #log { white-space:pre-wrap; font:12.5px ui-monospace, Menlo, monospace; color:var(--dim); }
+</style>
+</head>
+<body>
+<h1>TSNC texture decode</h1>
+<div class="sub">Intel's Texture Set Neural Compression (<a href="https://github.com/intel/tsnc" rel="noopener" target="_blank">intel/tsnc</a>, MIT): a whole PBR set stored as a few BC1 images and a small network. Decoded here in your browser. <b>It saves memory and download size, not frame time.</b></div>
+
+<div class="card">
+  <div class="row"><label>Bundle (.tsnc) <input id="fBundle" type="file" accept=".tsnc"></label></div>
+  <div class="row"><label>Reference images, optional (.bmp, any of them) <input id="fRefs" type="file" accept=".bmp" multiple></label></div>
+  <div class="note">Intel's test data lives in <code>tests/data</code> of the repo and is stored with Git LFS (<code>test1.tsnc</code> 28 MB; <code>default_mat_0_ref_diff.bmp</code>, <code>_norm</code>, <code>_arm</code> 64 MB each, 4096&times;4096). A plain <code>git clone</code> gives 133-byte pointer files; use <code>git lfs pull</code> or GitHub's download buttons. A reference is matched to a decoded image by its file name containing <code>diff</code>, <code>norm</code> or <code>arm</code>.</div>
+  <div class="row">
+    <label>Decode size <select id="size"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label>
+    <label>Path <select id="path"><option value="auto" selected>GPU if it has BC textures, else JavaScript</option><option value="cpu">JavaScript only</option></select></label>
+    <button id="go" class="go" disabled>Decode</button>
+  </div>
+  <div id="status" class="note">Choose a bundle.</div>
+</div>
+
+<h2>Bundle and sizes</h2>
+<div class="card" id="info"><span class="note">nothing loaded</span></div>
+
+<h2>Decoded images</h2>
+<div class="grid" id="imgs"></div>
+<div class="note">If a reference was supplied, each decoded image has its reference beside it and an error image (|difference| &times; 4). A reference of another size is scaled by the browser, and then the PSNR is against that scaled copy, which the page says. The roles under the sphere (albedo, normal, ARM) are yours to change: they decide what the sphere does with each image.</div>
+
+<h2>On a sphere</h2>
+<div class="card">
+  <div class="row" id="roles"></div>
+  <canvas id="sphere" width="560" height="560"></canvas>
+  <div class="note">Drag to turn it. Albedo is read as sRGB; the normal map as tangent space; ARM as occlusion, roughness, metalness in R, G, B. A plain GGX shading, nothing more.</div>
+</div>
+
+<h2>Log</h2>
+<div class="card"><div id="log"></div></div>
+<div class="note">Not measured here: how the decode time compares with an ordinary texture upload on your machine, or the quality of bundles we encode ourselves (that needs Intel's Windows encoder). The numbers on this page are for the file you chose.</div>
+
+<script type="module">
+import { parseTsnc, decodeCpu, sizeReport, parseBmp, psnrRgb, ACTIVATION_NAMES } from "./render/tsncDecode.js";
+import { TSNC_GPU_FEATURE, uploadBundle, decodeGpu, readTexture, makeImageTexture, genMips } from "./render/tsncGpu.js";
+
+const $ = (id) => document.getElementById(id), logEl = $("log");
+const log = (s) => { logEl.textContent += s + "\n"; }, say = (s, cls = "") => { $("status").className = "note " + cls; $("status").textContent = s; };
+const MiB = (n) => (n / 1048576).toFixed(2) + " MiB";
+let bundle = null, refs = {}, device = null, gpuNote = "", sph = null, adapterRef = null;   // adapterRef: keep the adapter alive (a collected adapter took its instance with it in the test browser)
+
+async function getDevice() {
+  if (device !== null) return device || null;
+  device = false;
+  try {
+    if (!navigator.gpu) { gpuNote = "this browser has no WebGPU (or this is not a secure context)"; return null; }
+    const ad = adapterRef = await navigator.gpu.requestAdapter(); if (!ad) { gpuNote = "WebGPU found no adapter"; return null; }
+    const feats = ad.features.has(TSNC_GPU_FEATURE) ? [TSNC_GPU_FEATURE] : [];
+    const lim = {}; for (const k of ["maxStorageBufferBindingSize", "maxBufferSize"]) lim[k] = Math.min(ad.limits[k], 536870912);
+    device = await ad.requestDevice({ requiredFeatures: feats, requiredLimits: lim });
+    device.hasBC = feats.length > 0; if (!device.hasBC) gpuNote = "this GPU does not offer BC textures (" + TSNC_GPU_FEATURE + ")";
+    device.onuncapturederror = (e) => log("GPU error: " + e.error.message.slice(0, 300));
+    device.lost.then((i) => log("device lost (" + i.reason + ", t=" + Math.round(performance.now()) + " ms): " + i.message));
+    return device;
+  } catch (e) { gpuNote = "WebGPU failed: " + e.message; device = false; return null; }
+}
+
+$("fBundle").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; bundle = null; $("go").disabled = true;
+  try {
+    if (f.size < 1024) throw new Error(`${f.name} is only ${f.size} bytes -- that is a Git LFS pointer, not the bundle (see the note above)`);
+    say("reading " + f.name + " ..."); bundle = parseTsnc(await f.arrayBuffer()); bundle.name = f.name; showInfo(); say("Ready. Choose a size and decode.", "ok"); $("go").disabled = false;
+  } catch (er) { say(er.message, "err"); $("info").innerHTML = '<span class="note">nothing loaded</span>'; }
+};
+$("fRefs").onchange = async (e) => {
+  refs = {};
+  for (const f of e.target.files) { const n = f.name.toLowerCase(), role = n.includes("diff") ? "diff" : n.includes("norm") ? "norm" : n.includes("arm") ? "arm" : null;
+    if (!role) { log("reference " + f.name + ": name has no diff / norm / arm, skipped"); continue; }
+    try { if (f.size < 1024) throw new Error("a Git LFS pointer, not an image"); refs[role] = Object.assign(parseBmp(await f.arrayBuffer()), { name: f.name }); log(`reference ${role}: ${f.name} ${refs[role].width}x${refs[role].height}`); }
+    catch (er) { log("reference " + f.name + ": " + er.message); } }
+};
+
+function showInfo() {
+  const b = bundle, r = sizeReport(b), L = b.layers;
+  $("info").innerHTML = `<table>
+   <tr><th>file</th><td>${b.name}</td></tr>
+   <tr><th>format</th><td>version ${b.version}, hash ${b.hash.toString(16)}, ${ACTIVATION_NAMES[b.activation]}, weights as ${b.valuesType ? "float16" : "float32"}</td></tr>
+   <tr><th>network</th><td>${L.map((l) => l.height + "&rarr;" + l.width).join(", ")} (${b.images} images of 3 channels)</td></tr>
+   <tr><th>latents</th><td>${b.latents.map((l) => l.width + "&times;" + l.height + " (" + l.nMips + " mips)").join(", ")} as BC1</td></tr>
+   <tr><th>bundle as stored</th><td>${MiB(r.fileBytes)} &nbsp; (latents ${MiB(r.latentBytes)}, network ${r.weightBytes} bytes)</td></tr>
+   <tr><th>the same set as plain BC7 + BC5 + BC1, ${r.width}&times;${r.height}, same mip count</th><td>${MiB(r.plainSetMipsBytes)} &nbsp; (bundle is ${(r.plainSetMipsBytes / r.fileBytes).toFixed(2)}&times; smaller)</td></tr>
+   <tr><th>the same, no mips (bundle without mips: ${MiB(r.latentMip0Bytes + r.weightBytes)})</th><td>${MiB(r.plainSetNoMipsBytes)} &nbsp; (${r.ratioNoMips.toFixed(2)}&times;)</td></tr></table>
+   <div class="note">The plain-BCn figures are arithmetic (16, 16 and 8 bytes per 4&times;4 block), not an encode of this set, and say nothing about quality. Intel's own page quotes 4.8&times; to 18&times; against such a set; this file is ${(r.plainSetNoMipsBytes / (r.latentMip0Bytes + r.weightBytes)).toFixed(1)}&times; with its mips dropped.</div>`;
+}
+
+const ROLES = ["albedo", "normal", "ARM", "unused"], role = [];
+function buildRoles(n) { $("roles").innerHTML = ""; for (let i = 0; i < n; i++) { role[i] = ["albedo", "normal", "ARM", "unused"][i]; const s = document.createElement("select"); ROLES.forEach((r) => s.add(new Option(r))); s.value = role[i]; s.onchange = () => { role[i] = s.value; applySphere(); }; const l = document.createElement("label"); l.textContent = "image " + (i + 1) + " is "; l.append(s); $("roles").append(l); } }
+
+let decoded = null, gpuTex = null;   // decoded = { w, imgs: Uint8Array[] }; gpuTex = the GPU path's rgba8unorm textures with mips, if it ran
+$("go").onclick = async () => {
+  if (!bundle) return; $("go").disabled = true; logEl.textContent = ""; const N = +$("size").value;
+  try {
+    const dev = await getDevice(); const useGpu = $("path").value === "auto" && dev && dev.hasBC; let imgs, ms, how; gpuTex = null;
+    if (useGpu) {
+      say("uploading latents to the GPU ..."); const t0 = performance.now(); const up = uploadBundle(dev, bundle); await dev.queue.onSubmittedWorkDone(); const upMs = performance.now() - t0;
+      say("decoding " + N + "x" + N + " on the GPU ..."); const r = await decodeGpu(dev, bundle, up, N); ms = r.ms; how = `GPU (WGSL), upload ${upMs.toFixed(0)} ms, decode ${ms.toFixed(1)} ms`;
+      imgs = []; for (const t of r.tex) imgs.push(await readTexture(dev, t, N)); gpuTex = r.tex; up.destroy();
+    } else {
+      if (N > 1024) { if (!confirm(`The JavaScript path takes about ${Math.round(N * N / 1048576 * 1.9)} s at ${N}x${N} and the page will freeze meanwhile. Continue?`)) { $("go").disabled = false; say("cancelled"); return; } }
+      say("decoding " + N + "x" + N + " in JavaScript ..."); await new Promise((r) => setTimeout(r, 30)); const t0 = performance.now(); imgs = decodeCpu(bundle, N); ms = performance.now() - t0;
+      how = `JavaScript, ${ms.toFixed(0)} ms` + (dev === null || $("path").value === "cpu" ? "" : "; " + gpuNote);
+    }
+    decoded = { w: N, imgs, gpu: gpuTex }; show(N, imgs); buildRoles(imgs.length); await applySphere();
+    say(`Decoded ${N}\u00d7${N}: ${how}.`, "ok"); log("decode path: " + how);
+  } catch (er) { say(er.message, "err"); log(er.stack || String(er)); }
+  $("go").disabled = false;
+};
+
+function toCanvas(rgba, w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length), w, h), 0, 0); return c; }
+function scaledRef(ref, N) {
+  if (ref.width === N && ref.height === N) return ref.rgba;
+  const src = toCanvas(ref.rgba, ref.width, ref.height), c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, N, N);
+  return new Uint8Array(g.getImageData(0, 0, N, N).data.buffer);
+}
+function show(N, imgs) {
+  const host = $("imgs"); host.innerHTML = "";
+  const refRole = (i) => ({ albedo: "diff", normal: "norm", ARM: "arm" })[["albedo", "normal", "ARM", "unused"][i]];
+  imgs.forEach((px, i) => {
+    const cell = document.createElement("div"); cell.className = "cell"; const cv = toCanvas(px, N, N); cell.append(cv);
+    const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = `image ${i + 1}, ${N}\u00d7${N}`; cell.append(cap); host.append(cell);
+    const ref = refs[refRole(i)];
+    if (ref) {
+      const rp = scaledRef(ref, N), same = ref.width === N, p = psnrRgb(px, rp);
+      const rc = document.createElement("div"); rc.className = "cell"; rc.append(toCanvas(rp, N, N)); const rcap = document.createElement("div"); rcap.className = "cap"; rcap.textContent = `reference ${ref.name} (${ref.width}\u00d7${ref.height}${same ? "" : ", scaled by the browser to " + N})`; rc.append(rcap);
+      const d = new Uint8Array(N * N * 4); for (let k = 0; k < d.length; k += 4) { for (let j = 0; j < 3; j++) d[k + j] = Math.min(255, Math.abs(px[k + j] - rp[k + j]) * 4); d[k + 3] = 255; }
+      const dc = document.createElement("div"); dc.className = "cell"; dc.append(toCanvas(d, N, N)); const dcap = document.createElement("div"); dcap.className = "cap";
+      dcap.textContent = `error \u00d74: PSNR ${p === Infinity ? "\u221e" : p.toFixed(2) + " dB"}${same ? "" : " (against the scaled reference, so not the encoder's figure)"}`; dc.append(dcap); host.append(rc, dc);
+      cap.textContent += `, PSNR ${p === Infinity ? "\u221e" : p.toFixed(2)} dB vs ${ref.name}`; log(`image ${i + 1} vs ${ref.name}: PSNR ${p.toFixed(2)} dB${same ? "" : " (scaled reference)"}`);
+    }
+  });
+}
+
+// ---- the sphere: a plain WebGPU render pass, textures made from the decoded images (no mips needed for a 560 px sphere; we make them anyway) ----
+const SPH = /* wgsl */ `
+struct U { mvp: mat4x4<f32>, model: mat4x4<f32>, light: vec4<f32>, eye: vec4<f32>, flags: vec4<f32> };
+@group(0) @binding(0) var<uniform> u: U; @group(0) @binding(1) var smp: sampler;
+@group(0) @binding(2) var tA: texture_2d<f32>; @group(0) @binding(3) var tN: texture_2d<f32>; @group(0) @binding(4) var tR: texture_2d<f32>;
+struct V { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32>, @location(1) wp: vec3<f32>, @location(2) n: vec3<f32>, @location(3) t: vec3<f32> };
+@vertex fn vs(@location(0) p: vec3<f32>, @location(1) uv: vec2<f32>) -> V {
+  var o: V; o.pos = u.mvp * vec4<f32>(p, 1.0); o.uv = uv; o.wp = (u.model * vec4<f32>(p, 1.0)).xyz; o.n = normalize((u.model * vec4<f32>(p, 0.0)).xyz);
+  o.t = normalize((u.model * vec4<f32>(-p.z, 0.0, p.x, 0.0)).xyz); return o; }
+fn s2l(c: vec3<f32>) -> vec3<f32> { return pow(c, vec3<f32>(2.2)); }
+@fragment fn fs(i: V) -> @location(0) vec4<f32> {
+  var alb = vec3<f32>(0.7); if (u.flags.x > 0.5) { alb = s2l(textureSample(tA, smp, i.uv).rgb); }
+  let N0 = normalize(i.n); let T = normalize(i.t - N0 * dot(i.t, N0)); let B = cross(N0, T); var N = N0;
+  if (u.flags.y > 0.5) { let m = textureSample(tN, smp, i.uv).rgb * 2.0 - 1.0; N = normalize(T * m.x + B * m.y + N0 * max(m.z, 0.05)); }
+  var ao = 1.0; var rough = 0.6; var metal = 0.0;
+  if (u.flags.z > 0.5) { let a = textureSample(tR, smp, i.uv).rgb; ao = a.r; rough = clamp(a.g, 0.04, 1.0); metal = a.b; }
+  let V = normalize(u.eye.xyz - i.wp); let L = normalize(u.light.xyz); let H = normalize(V + L);
+  let nl = max(dot(N, L), 0.0); let nv = max(dot(N, V), 1e-3); let nh = max(dot(N, H), 0.0); let vh = max(dot(V, H), 0.0);
+  let a = rough * rough; let a2 = a * a; let d = nh * nh * (a2 - 1.0) + 1.0; let D = a2 / (3.14159265 * d * d);
+  let k = (rough + 1.0) * (rough + 1.0) / 8.0; let G = (nl / (nl * (1.0 - k) + k)) * (nv / (nv * (1.0 - k) + k));
+  let F0 = mix(vec3<f32>(0.04), alb, metal); let F = F0 + (vec3<f32>(1.0) - F0) * pow(1.0 - vh, 5.0);
+  let spec = D * G * F / max(4.0 * nl * nv, 1e-3); let diff = (1.0 - metal) * alb / 3.14159265 * (vec3<f32>(1.0) - F);
+  let sky = mix(vec3<f32>(0.10, 0.09, 0.08), vec3<f32>(0.22, 0.28, 0.38), 0.5 + 0.5 * N.y);
+  var c = (diff + spec) * nl * 3.2 + alb * sky * ao * (1.0 - 0.5 * metal) + F0 * sky * 0.4 * metal * ao;
+  c = c / (c + vec3<f32>(1.0)); return vec4<f32>(pow(c, vec3<f32>(1.0 / 2.2)), 1.0); }
+`;
+const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+const rotY = (t) => new Float32Array([Math.cos(t), 0, -Math.sin(t), 0, 0, 1, 0, 0, Math.sin(t), 0, Math.cos(t), 0, 0, 0, 0, 1]);
+const rotX = (t) => new Float32Array([1, 0, 0, 0, 0, Math.cos(t), Math.sin(t), 0, 0, -Math.sin(t), Math.cos(t), 0, 0, 0, 0, 1]);
+const persp = (f, a, n, fa) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, fa / (n - fa), -1, 0, 0, fa * n / (n - fa), 0]); };
+const trans = (z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, z, 1]);
+
+async function initSphere() {
+  if (sph) return sph; const dev = await getDevice(); if (!dev) return null;
+  const cv = $("sphere"), ctx = cv.getContext("webgpu"), fmt = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device: dev, format: fmt, alphaMode: "opaque", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+  const seg = 96, ring = 48, vtx = [], idx = [];
+  for (let y = 0; y <= ring; y++) for (let x = 0; x <= seg; x++) { const v = y / ring, u = x / seg, th = v * Math.PI, ph = u * 2 * Math.PI; vtx.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph), u * 2, v); }
+  for (let y = 0; y < ring; y++) for (let x = 0; x < seg; x++) { const a = y * (seg + 1) + x, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const vb = dev.createBuffer({ size: vtx.length * 4, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(vb, 0, new Float32Array(vtx));
+  const ib = dev.createBuffer({ size: idx.length * 4, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(ib, 0, new Uint32Array(idx));
+  const ub = dev.createBuffer({ size: 64 * 2 + 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const mod = dev.createShaderModule({ code: SPH });
+  const pipe = dev.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs", buffers: [{ arrayStride: 20, attributes: [{ shaderLocation: 0, format: "float32x3", offset: 0 }, { shaderLocation: 1, format: "float32x2", offset: 12 }] }] },
+    fragment: { module: mod, entryPoint: "fs", targets: [{ format: fmt }] }, primitive: { cullMode: "back" }, depthStencil: { format: "depth32float", depthWriteEnabled: true, depthCompare: "less" } });
+  const depth = dev.createTexture({ size: [cv.width, cv.height], format: "depth32float", usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  const smp = dev.createSampler({ magFilter: "linear", minFilter: "linear", mipmapFilter: "linear", addressModeU: "repeat", addressModeV: "clamp-to-edge" });
+  const blank = dev.createTexture({ size: [1, 1], format: "rgba8unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); dev.queue.writeTexture({ texture: blank }, new Uint8Array([255, 255, 255, 255]), { bytesPerRow: 4 }, [1, 1]);
+  sph = { dev, ctx, vb, ib, ub, pipe, depth, smp, blank, n: idx.length, yaw: 0.6, pitch: 0.25, tex: [blank, blank, blank], flags: [0, 0, 0], bg: null, fmt };
+  const drag = { on: false, x: 0, y: 0 }; cv.onpointerdown = (e) => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
+  cv.onpointerup = () => { drag.on = false; cv.style.cursor = "grab"; };
+  cv.onpointermove = (e) => { if (!drag.on) return; sph.yaw += (e.clientX - drag.x) * 0.01; sph.pitch = Math.max(-1.2, Math.min(1.2, sph.pitch + (e.clientY - drag.y) * 0.01)); drag.x = e.clientX; drag.y = e.clientY; sph.dirty = true; };
+  const frame = () => { if (sph.dirty) { sph.dirty = false; drawSphere(); } requestAnimationFrame(frame); }; sph.dirty = true; requestAnimationFrame(frame);   // draws only when something changed: a software GPU starves the page of frames otherwise
+  return sph;
+}
+async function applySphere() {
+  if (!decoded) return; const s = await initSphere(); if (!s) { log("sphere: " + gpuNote); return; }
+  const N = decoded.w, pick = (name) => { const i = role.indexOf(name); return i >= 0 ? i : -1; }, want = ["albedo", "normal", "ARM"];
+  s.flags = [0, 0, 0]; s.tex = [s.blank, s.blank, s.blank];
+  for (let k = 0; k < 3; k++) { const i = pick(want[k]); if (i < 0 || !decoded.imgs[i]) continue; let t = decoded.gpu && decoded.gpu[i]; if (!t) { const m = makeImageTexture(s.dev, N); s.dev.queue.writeTexture({ texture: m.t }, decoded.imgs[i], { bytesPerRow: N * 4, rowsPerImage: N }, [N, N]); genMips(s.dev, m.t, m.mips); t = m.t; } s.tex[k] = t; s.flags[k] = 1; }
+  s.dirty = true; s.bg = s.dev.createBindGroup({ layout: s.pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: s.ub } }, { binding: 1, resource: s.smp }, ...s.tex.map((t, i) => ({ binding: 2 + i, resource: t.createView() }))] });
+}
+function drawSphere(targetTexture) {
+  const s = sph; if (!s || !s.bg) return; const cv = $("sphere"), model = mul(rotX(s.pitch), rotY(s.yaw)), view = trans(-3.2), mvp = mul(persp(0.7, 1, 0.1, 20), mul(view, model));
+  const u = new Float32Array(32 + 12); u.set(mvp, 0); u.set(model, 16); u.set([0.6, 0.55, 0.6, 0], 32); u.set([0, 0, 3.2, 0], 36); u.set([...s.flags, 0], 40); s.dev.queue.writeBuffer(s.ub, 0, u);
+  const enc = s.dev.createCommandEncoder(), pass = enc.beginRenderPass({ colorAttachments: [{ view: (targetTexture || s.ctx.getCurrentTexture()).createView(), loadOp: "clear", storeOp: "store", clearValue: [0.02, 0.03, 0.045, 1] }],
+    depthStencilAttachment: { view: s.depth.createView(), depthClearValue: 1, depthLoadOp: "clear", depthStoreOp: "store" } });
+  pass.setPipeline(s.pipe); pass.setBindGroup(0, s.bg); pass.setVertexBuffer(0, s.vb); pass.setIndexBuffer(s.ib, "uint32"); pass.drawIndexed(s.n); pass.end(); s.dev.queue.submit([enc.finish()]);
+}
+// A hook for the gate and for debugging: draw one frame and read it back (a WebGPU canvas cannot be read after the frame is presented). Returns { width, height, rgba } or null.
+window.tsncDemo = { async snapshot() {
+  const s = sph; if (!s || !s.bg) return null; const W = 560, H = 560, bpr = 2304;
+  const tex = s.dev.createTexture({ size: [W, H], format: s.fmt, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC }); drawSphere(tex);
+  const rb = s.dev.createBuffer({ size: bpr * H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), enc = s.dev.createCommandEncoder();
+  enc.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: bpr }, [W, H]); s.dev.queue.submit([enc.finish()]);
+  await rb.mapAsync(GPUMapMode.READ); const raw = new Uint8Array(rb.getMappedRange().slice(0)), out = new Uint8Array(W * H * 4), bgra = s.fmt.startsWith("bgra");
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * bpr + x * 4, o = (y * W + x) * 4; out[o] = bgra ? raw[i + 2] : raw[i]; out[o + 1] = raw[i + 1]; out[o + 2] = bgra ? raw[i] : raw[i + 2]; out[o + 3] = 255; }
+  rb.destroy(); tex.destroy(); return { width: W, height: H, rgba: out }; } };
+getDevice().then((d) => log(d ? (d.hasBC ? "WebGPU ready with BC textures" : "WebGPU ready, but " + gpuNote + "; the decode will run in JavaScript") : "no WebGPU: " + gpuNote + "; the decode will run in JavaScript and there is no sphere"));
+</script>
+</body>
+</html>
