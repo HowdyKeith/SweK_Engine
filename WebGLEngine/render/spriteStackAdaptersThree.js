@@ -82,12 +82,14 @@ export function walkStepper(THREE, ctx, stack, plan) {
             o.set(w.ox, w.oy); u.set(r.min, r.max); draw(ctx);
             return readFrame(renderer, { width: WALK.width, height: WALK.height });
         },
+        /** What the last frameAt gave the shader: the window's origin and the depth range, as numbers. */
+        used() { return { origin: [o.x, o.y], depth: [u.x, u.y] }; },
         dispose() { scene.remove(m.mesh); m.dispose(); },
     };
 }
 
 /**
- * Draw the walk under policies: opts { start = 0, count = 120, policies = POLICIES, hashes = false, yieldEvery = 8, onFrame, plan } where onFrame(policy, f, frame) is called after each frame is read (the gate's
+ * Draw the walk under policies: opts { start = 0, count = 120, policies = POLICIES, hashes = false, yieldEvery = 8, onFrame, plan } where onFrame(policy, f, frame, used) is called after each frame is read, with what the stepper gave the shader (the origin and the depth range) (the gate's
  * determinism rows use it). Returns { start, count, pan, policies: { [policy]: BlinkReader.finish() }, hashes: { [policy]: [hex8, ...] } | undefined, q, firstSwitch }. Each policy's `changed` list is
  * the range changes between consecutive frames INSIDE the window.
  */
@@ -102,7 +104,7 @@ export async function walkRun(THREE, ctx, stack, { start = 0, count = WALK.frame
             for (let i = 0; i < count; i++) {
                 const f = start + i, frame = st.frameAt(policy, f);
                 if (hs) hs[policy].push(hex8(frameHash(frame.data)));
-                if (onFrame) onFrame(policy, f, frame);
+                if (onFrame) onFrame(policy, f, frame, st.used());
                 reader.push(frame);
                 if (yieldEvery && i % yieldEvery === yieldEvery - 1) await tick();
             }

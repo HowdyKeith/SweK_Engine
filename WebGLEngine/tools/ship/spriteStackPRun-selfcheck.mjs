@@ -44,6 +44,7 @@ import { WEBGL_FLAGS, SOFT, hardwareLadder, climb, probeRenderer } from "./hardw
 import * as AD from "../../render/spriteStackAdapters.mjs";
 import * as BL from "../../render/spriteStackBlink.mjs";
 import * as WD from "../../render/spriteStackWorld.mjs";
+import { VIEWS } from "../../render/spriteStack.mjs";
 
 const T_START = performance.now();
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -70,6 +71,7 @@ const MODELS = WD.buildWorldModels(THREE, voxelizeObject), STACKS = MODELS.map((
 const PLAN = { A: WD.enginePlan(WD.REGIONS.A), B: WD.enginePlan(WD.REGIONS.B) };
 const OBJS = { A: WD.worldObjects(PLAN.A, WD.REGIONS.A), B: WD.worldObjects(PLAN.B, WD.REGIONS.B) };
 const PLACED = { A: WD.placedSlices(MERGED.counts, OBJS.A), B: WD.placedSlices(MERGED.counts, OBJS.B) };
+const RANGE = { A: WD.worldRange(STACKS, OBJS.A, VIEWS[WD.WORLD.view], WD.WORLD_FRAME), B: WD.worldRange(STACKS, OBJS.B, VIEWS[WD.WORLD.view], WD.WORLD_FRAME) };
 const PLAN_READ = { A: WD.countKinds(PLAN.A), B: WD.countKinds(PLAN.B), twice: same(PLAN.A, WD.enginePlan(WD.REGIONS.A)) && same(PLAN.B, WD.enginePlan(WD.REGIONS.B)), filesSame: Object.entries(WORLD_PINS).every(([f, h]) => sha(f) === h) };
 const MODELS_READ = WD.WORLD_KINDS.map((kind, i) => ({ kind, slices: STACKS[i].slices.length, texels: STACKS[i].texels, fits: MERGED.counts[i] === STACKS[i].slices.length && MERGED.first[i] + MERGED.counts[i] <= MERGED.slices.length && MERGED.foot[0] === 12 && MERGED.foot[1] === 12 }));
 const SW_CLOCK = Object.freeze({ warm: 1, reps: 3, K: 2 }), RIG_PASSES = 2, WALK_FRAMES = 120, SW_WINDOW = BL.SHORT_PAIRS + 1;
@@ -92,26 +94,31 @@ async function pageScript(job) {
     try {
         const ctx = LAB.glContext(T, document.createElement("canvas")), stack = LAB.demoStack(T, VZ.voxelizeObject), plan = AT.walkPlan(stack);
         const start = job.walk.full ? 0 : Math.max(0, (plan.firstSwitch === null ? 4 : plan.firstSwitch) - 4), count = job.walk.full ? plan.frames : job.walk.count;
-        const once = async () => { const ps = []; const r = await AT.walkRun(T, ctx, stack, { start, count, policies: [job.walk.policy], plan, onFrame: (p, f, fr) => ps.push(crypto.subtle.digest("SHA-256", fr.data)) }); return { r, hex: (await Promise.all(ps)).map((d) => hex(new Uint8Array(d))) }; };
+        const once = async () => { const ps = [], used = []; const r = await AT.walkRun(T, ctx, stack, { start, count, policies: [job.walk.policy], plan, onFrame: (p, f, fr, u) => { ps.push(crypto.subtle.digest("SHA-256", fr.data)); used.push({ f, ...u }); } }); return { r, hex: (await Promise.all(ps)).map((d) => hex(new Uint8Array(d))), used }; };
         const a = await once(), b = await once(), read = a.r.policies[job.walk.policy];
         let shiftOk = true;
         for (let f = start; f < start + count - 1; f++) { const w0 = DP.walkFrame(f, "z", plan.view), w1 = DP.walkFrame(f + 1, "z", plan.view); if (w0.ox !== w1.ox || w0.oy - w1.oy !== plan.pan) shiftOk = false; }
-        out.walk = { policy: job.walk.policy, start, count, drawn: a.hex.length, identical: a.hex.filter((h, i) => h === b.hex[i]).length, distinct: new Set(a.hex).size, shiftOk, pan: plan.pan, firstSwitch: plan.firstSwitch, frames: plan.frames, rangeChanges: read.rangeChanges, unexplained: read.unexplainedTotal };
+        // what the stepper gave the shader at every frame against the plan: the origin of walkFrame and the policy's range; and how many frames of the window the policy's range is NOT the exact one (a stepper that drew the exact range for every policy would pass a count of zero)
+        let usedBad = 0; for (const u of a.used) { const w = DP.walkFrame(u.f, "z", plan.view), rg = plan.ranges[job.walk.policy][u.f]; if (u.origin[0] !== w.ox || u.origin[1] !== w.oy || u.depth[0] !== rg.min || u.depth[1] !== rg.max) usedBad++; }
+        const rangesDiffer = a.used.filter((u) => { const e = plan.ranges.exact[u.f], q = plan.ranges[job.walk.policy][u.f]; return e.min !== q.min || e.max !== q.max; }).length;
+        out.frameAt = { ...AT.frameAt(T, ctx, stack), slices: stack.slices.length };
+        out.walk = { usedChecked: a.used.length, usedBad, rangesDiffer, maxPair: read.maxPair, maxPairShare: read.maxPairShare, coveredMax: read.coveredMax, policy: job.walk.policy, start, count, drawn: a.hex.length, identical: a.hex.filter((h, i) => h === b.hex[i]).length, distinct: new Set(a.hex).size, shiftOk, pan: plan.pan, firstSwitch: plan.firstSwitch, frames: plan.frames, rangeChanges: read.rangeChanges, unexplained: read.unexplainedTotal };
     } catch (e) { out.errors.push(`walk: ${String((e && e.message) || e).slice(0, 220)}`); }
     // ---- the scenes of both regions on all three paths: one call, the triangles, the instances; the two frames of region A for the overlap
     for (const region of ["A", "B"]) for (const path of ["stack", "tight", "mesh"]) {
         let s = null;
         try {
             s = WT.worldScene(T, VZ.voxelizeObject, document.createElement("canvas"), { region, path });
-            const want = job.iou && region === "A" && (path === "stack" || path === "mesh"), fr = want ? s.frame() : null;
+            const want = job.iou && region === "A", fr = want ? s.frame() : null;
             if (!want) s.render();
             const info = s.info();
-            out.world[region].push({ id: path, calls: info.calls, triangles: info.triangles, instances: s.instances, expectedInstances: s.expectedInstances, objects: info.objects, buffer: s.buffer() });
+            out.world[region].push({ id: path, calls: info.calls, triangles: info.triangles, instances: s.instances, expectedInstances: s.expectedInstances, objects: info.objects, buffer: s.buffer(), range: [s.range.min, s.range.max], uDepth: s.material ? [s.material.uniforms.uDepth.value.x, s.material.uniforms.uDepth.value.y] : null });
             if (fr) { (out.frames || (out.frames = {}))[path] = fr; out.covered = out.covered || {}; out.covered[path] = WDm.coveredOf(fr.data); }
         } catch (e) { out.errors.push(`scene ${region}/${path}: ${String((e && e.message) || e).slice(0, 220)}`); }
         finally { release(s); }
     }
     if (out.frames && out.frames.stack && out.frames.mesh) out.iou = WDm.coveredIou(out.frames.stack.data, out.frames.mesh.data);
+    if (out.frames && out.frames.stack && out.frames.tight) out.iouTight = WDm.coveredIou(out.frames.stack.data, out.frames.tight.data);
     delete out.frames;
     // ---- the six cells, two passes on the rig (the second in reverse order), one on SwiftShader
     for (let pass = 0; pass < job.passes; pass++) {
@@ -156,7 +163,7 @@ async function launchRun(chromium, args, label, job) {
     } finally { await b.close(); srv.close(); }
 }
 /** The adapters page's front door: from the standalone file (file://) or the served page; Ladder pressed, and Flicker walk if asked; the block it printed, the requests it made, the errors it raised. */
-async function adaptersDoor(chromium, args, { file, walk }) {
+async function adaptersDoor(chromium, args, { file, walk, abortTry = false }) {
     const srv = file ? null : await serve(), b = await chromium.launch({ executablePath: HEADLESS_SHELL, args });
     const errors = [], schemes = new Set();
     try {
@@ -184,6 +191,7 @@ async function adaptersDoor(chromium, args, { file, walk }) {
             out.text = await page.evaluate(() => document.getElementById("block").value);
             out.stat = await page.evaluate(() => document.getElementById("stat").textContent);
             out.scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+            if (abortTry) out.abort = await page.evaluate(async () => { await window.__adapters.ladder({ limitMs: -1 }); const s = window.__adapters.state; return { n: s.rungs.length, aborted: s.rungs.map((r) => r.aborted), blocks: s.rungs.map((r) => r.thr.length), text: document.getElementById("block").value }; });
         }
         out.schemes = [...schemes].sort(); out.secs = (performance.now() - t0) / 1000;
         return out;
@@ -201,13 +209,13 @@ async function worldDoor(chromium, args) {
         await page.goto(`http://${SECURE_HOST}:${srv.address().port}/sprite-stack-world.html?region=A`);
         await page.waitForFunction(() => window.__worldReady === true || !!window.__worldError, null, { timeout: 120000 });
         const info = await page.evaluate(() => ({ ready: window.__worldReady === true, error: window.__worldError || null, world: window.__world || null, stat: document.getElementById("stat").textContent }));
-        const loadS = (performance.now() - t0) / 1000, shot = async () => (await page.locator("#ls").screenshot()).toString("base64");
+        const loadS = (performance.now() - t0) / 1000, shot = async () => ({ left: (await page.locator("#ls canvas:not(.ground)").screenshot()).toString("base64"), right: (await page.locator("#rs canvas:not(.ground)").screenshot()).toString("base64") });
         const setPan = (v) => page.evaluate((x) => { const e = document.getElementById("px"); e.value = String(x); e.dispatchEvent(new Event("input")); }, v);
         const s0 = await shot(); await setPan(60); const s1 = await shot(); await setPan(0); const s2 = await shot();
         await page.click("#timeit");
         await page.waitForFunction(() => /ms a frame/.test(document.getElementById("stat").textContent), null, { timeout: 120000 });
         const timed = await page.evaluate(() => document.getElementById("stat").textContent), sw = await page.evaluate(() => document.documentElement.scrollWidth);
-        return { ...info, loadS, panChanges: s0 !== s1, panRestores: s0 === s2, timed, scrollWidth: sw, errors };
+        return { ...info, loadS, panChanges: s0.left !== s1.left && s0.right !== s1.right, panRestores: s0.left === s2.left && s0.right === s2.right, timed, scrollWidth: sw, errors };
     } finally { await b.close(); srv.close(); }
 }
 
@@ -236,18 +244,22 @@ else {
         const stackTight = (reg) => r.world[reg].filter((c) => c.id !== "mesh").every((c) => c.calls === 1 && c.triangles === 2 * PLACED[reg] && c.instances === PLACED[reg] && c.expectedInstances === PLACED[reg]);
         ok(`!! ${tag}: PC2 (a hard row) the stack and tight scenes draw each region in ONE call with 2 x (placed slices) triangles and as many instances as placed slices (region A ${2 * PLACED.A}, region B ${2 * PLACED.B})`, stackTight("A") && stackTight("B"), r.world.A.concat(r.world.B).map((c) => `${c.id} ${c.calls} call ${c.triangles} tri`).join(", "));
         ok(`${tag}: the mesh scenes draw in several calls (one an instanced primitive of a kind) and the drawing buffer is the 1280 x 720 frame everywhere`, r.world.A.concat(r.world.B).filter((c) => c.id === "mesh").every((c) => c.calls > 1 && c.triangles > 0) && r.world.A.concat(r.world.B).every((c) => c.buffer.width === 1280 && c.buffer.height === 720), r.world.A.concat(r.world.B).filter((c) => c.id === "mesh").map((c) => `${c.calls} calls ${c.triangles} tri`).join(", "));
+        const near = (a, b) => Math.abs(a - b) < 1e-6;
+        ok(`${tag}: each scene's depth range is its region's (the union of each kind's own range, computed here) and the stack and tight materials were handed exactly that range, the mesh scenes none`, ["A", "B"].every((reg) => r.world[reg].every((c) => near(c.range[0], RANGE[reg].min) && near(c.range[1], RANGE[reg].max) && (c.id === "mesh" ? c.uDepth === null : !!c.uDepth && c.uDepth[0] === c.range[0] && c.uDepth[1] === c.range[1]))), ["A", "B"].map((reg) => `${reg} ${RANGE[reg].min.toFixed(3)}..${RANGE[reg].max.toFixed(3)}`).join(", "));
         ok(`${tag}: the cells' scene counts match the scenes' (stack and tight cells one call with 2 x placed triangles)`, WD.CELLS.filter((c) => !c.startsWith("mesh")).every((c) => r.cells[c].calls === 1 && r.cells[c].triangles === 2 * PLACED[c.endsWith("A") ? "A" : "B"]));
     };
 
     // ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
     sec("2. SWIFTSHADER: the standalone file opened from a file:// path (PA2, PA4), the walk's determinism (PB2), the scenes and their overlap (PC2, PC3); the cells run on a short clock and are described");
     try {
-        RUNS.swDoor = await adaptersDoor(chromium, soft, { file: true, walk: false });
+        RUNS.swDoor = await adaptersDoor(chromium, soft, { file: true, walk: false, abortTry: true });
         const d = RUNS.swDoor, back = AD.readBlock(d.text);
         BLOCKS.sw = back.ok ? back.block : null;
         const fieldsOk = back.ok && REQUIRED_FIELDS.every((f) => back.block[f] !== undefined && back.block[f] !== null);
         ok("!! PA2 (a hard row): the standalone file opened from file:// sets its ready flag with no page error, makes no request but file: and blob:, and its Ladder button prints a block the strict reader accepts with every registered field", d.info.ready && !d.info.error && d.errors.length === 0 && d.schemes.every((s) => s === "file:" || s === "blob:" || s === "data:") && fieldsOk, `${d.secs.toFixed(1)} s; schemes ${d.schemes.join(" ")}; ${back.ok ? "block accepted, " + back.block.rungs.length + " rung(s)" : "reader refuses: " + back.errors.slice(0, 2).join("; ")}${d.errors.length ? "; " + d.errors[0] : ""}`);
         ok("the block names the file: scheme, a SOFTWARE renderer by the page's own test and the gate's, 18 slices, the first rung 1,000 stacks, and the N = 3,000 frame with a non-empty covered count", !!BLOCKS.sw && BLOCKS.sw.scheme === "file:" && BLOCKS.sw.software === true && SOFT.test(BLOCKS.sw.renderer) && BLOCKS.sw.slices === AD.SLICES_DEFAULT && BLOCKS.sw.rungs[0].N === 1000 && BLOCKS.sw.frame && BLOCKS.sw.frame.N === 3000 && BLOCKS.sw.frame.covered > 0, BLOCKS.sw ? `${BLOCKS.sw.renderer.slice(0, 60)}; frame covered ${BLOCKS.sw.frame && BLOCKS.sw.frame.covered}` : "no block");
+        const r0 = BLOCKS.sw && BLOCKS.sw.rungs[0], ab = d.abort, abBack = ab ? AD.readBlock(ab.text) : null;
+        ok(`the first rung of the page's ladder (1,000 stacks) is timed to its end on the full clock (${AD.FULL_CLOCK.reps} blocks, not aborted, not short); and with a time limit already past the page runs the first rung, marks it aborted with no block timed, STOPS (no second rung) and still prints a block the reader accepts`, !!r0 && r0.aborted === false && r0.short === false && r0.thr.length === AD.FULL_CLOCK.reps && !!ab && ab.n === 1 && ab.aborted[0] === true && ab.blocks[0] === 0 && !!abBack && abBack.ok, r0 ? `first rung ${r0.thr.length} blocks, aborted ${r0.aborted}; with the limit past: ${ab ? `${ab.n} rung(s), aborted ${JSON.stringify(ab.aborted)}, blocks ${JSON.stringify(ab.blocks)}, block accepted ${abBack && abBack.ok}${abBack && !abBack.ok ? " (" + abBack.errors.join("; ") + ")" : ""}` : "no abort reading"}` : "no block");
         say(`the SwiftShader ladder through the standalone file (described): ${BLOCKS.sw ? BLOCKS.sw.rungs.map((r) => `${r.N} stacks ${r.median === null ? "n/a" : r.median.toFixed(2)} ms${r.short ? " (short)" : ""}${r.aborted ? " (aborted)" : ""}`).join(", ") : "no block"}; the Ladder button took ${d.ladderS === null ? "n/a" : d.ladderS.toFixed(1)} s`);
     } catch (e) { ok("the standalone file's front door ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
     try {
@@ -257,6 +269,9 @@ else {
         checkLaunch(r, "SwiftShader", 1, SW_CLOCK);
         const w = r.walk, rows = byId(BL.blinkRows({ sw: w ? { det: { identical: w.identical, drawn: w.drawn }, shiftOk: w.shiftOk } : null }));
         ok("!! PB2 (a hard row): the policy Q drawn twice over a window of 24 frames that holds the first stable-range switch is byte-identical at every frame (SHA-256) and the shift the page uses is the pan of walkFrame", !!w && rows.PB2.held === true && w.drawn === SW_WINDOW && w.distinct > 1 && w.rangeChanges >= 1, w ? `${w.identical} of ${w.drawn} identical, ${w.distinct} distinct pictures, window from frame ${w.start}, first switch at ${w.firstSwitch}, ${w.rangeChanges} range change(s), pan ${w.pan}, shift ok ${w.shiftOk}` : "no walk");
+        const fa = r.frameAt;
+        ok(`the walk's stepper gave the shader, at every frame of the window, the origin of walkFrame and the policy's own depth range (${w ? w.usedBad : "?"} of ${w ? w.usedChecked : "?"} off), Q's range is not the exact range at ${w ? w.rangesDiffer : "?"} frame(s) of the window (at least one, or a stepper that drew the exact range would pass), and no frame pair of Q has more than 0.05 percent of the covered pixels unexplained (a stepper that did not move the window leaves the whole picture unexplained)`, !!w && w.usedChecked === SW_WINDOW && w.usedBad === 0 && w.rangesDiffer >= 1 && w.maxPairShare <= BL.PAIR_SHARE_MAX, w ? `worst pair ${w.maxPair} px of ${w.coveredMax} covered, ${(w.maxPairShare * 100).toFixed(4)} percent` : "no walk");
+        ok(`the frame at N = ${AD.FRAME_RUNG} is drawn with ${AD.FRAME_RUNG} stacks: one call and 2 x ${AD.FRAME_RUNG} x slices triangles, a non-empty picture, and the same covered count and hash as the block the page printed`, !!fa && fa.N === AD.FRAME_RUNG && fa.calls === 1 && fa.triangles === 2 * AD.FRAME_RUNG * fa.slices && fa.covered > 0 && !!BLOCKS.sw && !!BLOCKS.sw.frame && fa.covered === BLOCKS.sw.frame.covered && fa.hash === BLOCKS.sw.frame.hash, fa ? `${fa.calls} call, ${fa.triangles} triangles, ${fa.covered} covered, hash ${fa.hash}` : "no frame");
         const pc = byId(WD.worldRows({ plan: PLAN_READ, models: MODELS_READ, sw: { A: r.world.A.map((c) => ({ ...c, expectTriangles: 2 * PLACED.A })), B: r.world.B.map((c) => ({ ...c, expectTriangles: 2 * PLACED.B })), iou: r.iou } }));
         ok("the frames of region A are not blank (a covered count of zero would make an overlap of two empty pictures hold for the wrong reason)", !!r.covered && r.covered.stack > 0 && r.covered.mesh > 0, r.covered ? `stack ${r.covered.stack} covered, mesh ${r.covered.mesh}` : "no frames");
         say(`PC3 on SwiftShader (the scored read): ${verdict(pc.PC3.held)} (forecast ${FORECAST.PC3}): ${pc.PC3.detail}`);
@@ -269,7 +284,7 @@ else {
         const p = RUNS.world, w = p.world;
         ok("the page loaded, set its ready flag and raised no page error", p.ready && !p.error && p.errors.length === 0, `${p.loadS.toFixed(1)} s${p.error ? "; " + p.error : ""}${p.errors.length ? "; " + p.errors[0] : ""}`);
         ok("the page's numbers are the node side's: region A, 2,133 objects with the planner's kind counts, one call and 2 x placed triangles on the stack pane, the instances the placed slices", !!w && w.region === "A" && w.objects === 2133 && same(Object.entries(w.kinds).sort(), Object.entries(PLAN_READ.A.kinds).sort()) && w.calls.left === 1 && w.triangles.left === 2 * PLACED.A && w.instances === PLACED.A && w.expectedInstances === PLACED.A, w ? `${w.objects} objects, ${w.calls.left} call, ${w.triangles.left} triangles, mesh pane ${w.calls.mesh} calls` : "no numbers");
-        ok("the pan control moves the stack pane (the picture changes at 60 pixels) and 0 puts it back (the picture is the first one again)", p.panChanges && p.panRestores, `changes ${p.panChanges}, restores ${p.panRestores}`);
+        ok("the pan control moves BOTH panes' GL pictures (each canvas changes at 60 pixels, the flat ground under them is not read) and 0 puts both back (each picture is the first one again)", p.panChanges && p.panRestores, `changes ${p.panChanges}, restores ${p.panRestores}`);
         ok("the timing button printed a time for both panes, and the page has no horizontal scroll at the 1300 px viewport", /stack [\d.]+ ms a frame, mesh [\d.]+ ms a frame/.test(p.timed) && p.scrollWidth <= 1300, `${p.timed}; scrollWidth ${p.scrollWidth}`);
     } catch (e) { ok("the world page load ran to its end without an exception", false, String((e && e.stack) || e).split("\n").slice(0, 4).join(" | ")); }
 
