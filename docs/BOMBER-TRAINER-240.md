@@ -125,3 +125,5 @@ Fights still open, of 128: REG-3 24 at 90 s, MID-3 39, MID-5 36, GRN-3 38. **At 
 - **The page's default trainer fight is not hopeless.** The fruit fly downs 25 of 128 against `regular` gunners. Only head-on is: 0 of 32.
 - **`middle` gunners suit the PD autopilot only.** Against the trained pilots they lose nearly every bomber. The gunners box's tooltip said otherwise and is corrected.
 - **240 s does less for the page as it opens.** Against `regular` gunners it lets the fruit fly's open head-on fights finish, and no more bombers fall. It makes head-on a contest for the autopilot against `middle` gunners. As before, no beam or stern fight changes for either pilot.
+
+**Keith's call after the correction, 2026-12-22:** "Keep 240 s". The page's trainer fights stay 240 s, decided with the trained pilots' numbers above in hand.
