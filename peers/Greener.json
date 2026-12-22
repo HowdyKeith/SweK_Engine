@@ -8,7 +8,7 @@
  "platform": "win32",
  "doing": null,
  "since": "2026-12-22T08:20:47.476Z",
- "seen": "2026-12-22T09:35:11.821Z",
+ "seen": "2026-12-22T09:41:21.852Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
