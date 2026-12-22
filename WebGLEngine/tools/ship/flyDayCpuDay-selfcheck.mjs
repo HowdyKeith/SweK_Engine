@@ -115,7 +115,7 @@ sec("2. the day's threat on the CPU eye (brain/flyDayCpuDay.dayThreat), flyDayWh
     ok("threatOk takes the record as dayThreat gives it, with its seed and its takeoff", T(a, 21, true) && T(c, 22, false) && T({ ...a, spikeFrames: [] }, 21, true));
     ok("threatOk refuses another seed, the other takeoff, a short or a broken units' list, spike frames out of order, doubled or out of the flight, no frames", !T(a, 22, true) && !T(a, 21, false) && !T(c, 22, true) && !T({ ...a, active: a.active.slice(1) }, 21, true)
         && !T({ ...a, active: [...a.active.slice(1), "012"] }, 21, true) && !T({ ...a, active: [...a.active.slice(1), 5] }, 21, true) && !T({ ...a, spikeFrames: [9, 5] }, 21, true) && !T({ ...a, spikeFrames: [5, 5] }, 21, true)
-        && !T({ ...a, spikeFrames: [a.frames] }, 21, true) && !T({ ...a, spikeFrames: [-1] }, 21, true) && !T({ ...a, spikeFrames: [1.5] }, 21, true) && !T({ ...a, frames: 0, active: [] }, 21, true) && !T({ ...a, frames: 2.5 }, 21, true) && !T(null, 21, true) && !T({ ...a, spikeFrames: null }, 21, true));
+        && !T({ ...a, spikeFrames: [a.frames] }, 21, true) && !T({ ...a, spikeFrames: [-1] }, 21, true) && !T({ ...a, spikeFrames: [1.5] }, 21, true) && !T({ ...a, frames: 0, active: [], spikeFrames: [] }, 21, true) && !T({ ...a, frames: 2.5 }, 21, true) && !T(null, 21, true) && !T({ ...a, spikeFrames: null }, 21, true));
     // cpuActOnPage's two options (stage 8's), on the try-out LOOM 22
     const seen = [], p = await PC.cpuActOnPage({ units: UXY, flights: [{ arm: "plain", kind: "loom", seed: T2.threat }], takeoff: false, keepFrames: false, keyCheck: false, onState: (r, st) => { seen.push({ k: r.k, whole: r.ms.whole, units: CD.unitsString(st.active) }); } });
     const x = p.flights[0];
