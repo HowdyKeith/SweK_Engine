@@ -51,3 +51,42 @@ BASE-S2 is reported the same way for comparison.
 - It changes no default.
 
 **Cost:** 64 fights, about a minute. The tool will be `tools/ship/bomberScale2Rams.mjs`. Its output, `brain/rig-results/bomber-scale2-rams.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seeds 15 and 11 (not round seeds) were flown while the tool was written. There was no collision on 15. On 11, two PITCH jets hit each other while extending, after a break in their first attack. That was said in the tools' commit before the round was flown.
+
+**The check passed:** 4 jet-bomber collisions against 4 bombers rammed, in each arm.
+
+| | BASE-S2 | PITCH-S2 |
+|---|---|---|
+| bombers rammed | 4 | 4 |
+| jets in jet-bomber collisions | 4 | 4 |
+| jets in jet-jet collisions | **8** (4 pairs) | **8** (4 pairs) |
+| jet-jet, by mode | attack 6, line-up 2 | attack 4, line-up 2, extend 2 |
+| jet-bomber rams on a re-attack | 0 of 4 | 0 of 4 |
+| jet-bomber rams after the break fired in that attack | **4 of 4** | **4 of 4** |
+| median closing speed at the tick before a ram | 134 m/s | 118 m/s |
+| median height above the bomber's centre then | -0.8 m | -0.7 m |
+
+**The readings (PITCH-S2):**
+1. **Jets on jets: THE JETS HIT EACH OTHER.** 8 jets in jet-jet collisions against 4 in rams.
+2. **When: NOT SHOWN.** Every ram came on the first attack.
+3. **The break: THE BREAK HAD FIRED.** In every ram, the break had fired in that attack before the collision.
+
+BASE-S2 reads the same way on all three.
+
+**Expectations:**
+- Came true: reading 1 (weight 50), reading 3 (40), not VOID (85).
+- Did not: reading 2 (45).
+
+**What it shows.**
+- **Two thirds of the scale-2 collisions are the jets hitting each other.** Three fighters fly the same head-on attack and line-up at a bomber half the size, and they meet. That happens in both gain sets alike, which is why the pitch gain does not change them.
+- **The rams on the bomber come on the first pass, through a break that had fired.** At the tick before, each jet was within 1 m of the bomber's centre height, closing at 70-160 m/s.
+- The break sends a jet 90 m *away* from the centre, up or down by which side it is on. A jet within a metre of the centre is on neither side by much, so it may not have moved off the bomber's line before reaching it. That is read off the numbers above and the code, not measured.
+
+**Not measured, said plainly:**
+- Whether spacing the three jets (their aim points, or their timing) removes the jet-jet collisions at scale 2. `docs/BOMBER-FIGHTER-SPACING.md` found aiming the fighters at different parts cut collisions from 12 to 4 of 48 at scale 2 with trainers.
+- Whether a break that picks a side when the jet is level with the centre removes the four rams.
+
+No default is changed.

@@ -5619,7 +5619,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale2-rams",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE2-RAMS.md): a diagnostic of every collision at scale 2, BASE and PITCH -- bomber or jet, which attack, whether the break had fired, closing speed and height; seeds 5001-5032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE2-RAMS.md RESULT): THE JETS HIT EACH OTHER (8 jets in jet-jet collisions against 4 in rams, in both arms) and THE BREAK HAD FIRED (4 of 4 rams); NOT on the re-attack (every ram on the first pass). The rams came within 1 m of the bomber's centre height at 70-160 m/s closing. Check passed (4 = 4); seeds 15 and 11 seen early",
         what: "The pitch-gain reach round: at scale 2 PITCH rams 5 of 32, as BASE does, with 13 jets collided; at scales 3 and 4 it rams none. What the scale-2 collisions are was not measured.",
         how: "Registered: no change to the fight; each collision event a jet is in, with what it hit, the attack, the break and the geometry; a check against the bombers rammed.",
         why: "Whether the scale-2 rams are jets hitting each other, re-attack rams, or rams through a break that fired.",
