@@ -5745,7 +5745,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-closing",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-CLOSING.md): why the scale-2 beam jets close at 64 m/s against 27 at scale 3 -- the jet's speed against the arena's asked airspeed, its line against the line of sight, the 110 m/s floor, and the closing split into the jet's part and the bomber's; jet default, plain fight; seeds 6801-6832; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-CLOSING.md RESULT): THE SPEED FLOOR IS ALL IT ASKS (110 m/s on every in-range tick at both scales) and IT IS THE JET'S LINE, NOT THE BOMBER'S (along-sight gap 51.2 m/s for the jet against 2.8 for the bomber); not faster than asked (1.6 m/s over); THEY FLY STRAIGHT AT IT not shown -- 0.335 rad against 1.084 at scale 3, a third of it but over the 0.3 bar; why the scale-2 line is straighter, and whether a lower floor or a wider approach would let the jets shoot, were not tested",
         what: "From the beam the scale-2 jets reach 650 m on time (about 10 s) but close at 64 m/s against 27 at scale 3, make one pass without a shot, and die a median 111 s later. The guide asks 110 m/s inside 650 m at both scales; the bomber flies 43 (scale 2) and 53 (scale 3).",
         how: "Registered: on in-range ticks the jet's speed, the asked airspeed (craft.last.target), the along-sight velocities and the angle to the line of sight; an exact-split check; four readings.",
         why: "Whether a fix for the scale-2 beam is the speed floor, the approach line, or neither.",

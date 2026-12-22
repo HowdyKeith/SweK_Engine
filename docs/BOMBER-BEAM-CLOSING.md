@@ -58,3 +58,32 @@ Keith, 2026-12-22: "Register closing round", after `docs/BOMBER-BEAM-COURSE.md`.
 - It covers the beam start, the plain fight, `regular` gunners and the jet default.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberBeamClosing.mjs`. Its output, `brain/rig-results/bomber-beam-closing.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Both arms flew 32 fights. On every recorded tick, the jet's along-sight velocity minus the bomber's equals closingOf (55,094 of 55,094 at scale 2, 49,178 of 49,178 at scale 3). That is the expected arithmetic identity, so the check confirms the bookkeeping rather than the physics. The tools and gate went in as `e010a01`. The record went in unread as `55340bf`, then I read it once.
+
+| inside 650 m, beam start | BEAM-S2 | BEAM-S3 |
+|---|---|---|
+| bombers down | 2 of 32 | 30 of 32 |
+| median jet speed | 111.6 m/s | 114.8 m/s |
+| median asked airspeed | 110 m/s | 110 m/s |
+| median (speed - asked) | 1.6 m/s | 4.8 m/s |
+| ticks asked at the 110 m/s floor | **100%** | 100% |
+| median angle, jet velocity to line of sight | **0.335 rad (19 degrees)** | 1.084 rad (62 degrees) |
+| median jet velocity along the line of sight | **106.4 m/s** | 55.2 m/s |
+| median bomber velocity along the line of sight | 27.6 m/s | 30.4 m/s |
+| median closing speed | 64.2 m/s | 15.3 m/s |
+
+**Readings:**
+1. **NOT SHOWN.** The jets fly at what they are asked, within 2 m/s at scale 2.
+2. **NOT SHOWN.** The scale-2 jets fly 0.335 rad off the line of sight. That is under half of scale 3's 1.084, but over the registered 0.3 rad bar, so the reading is not shown.
+3. **THE SPEED FLOOR IS ALL IT ASKS.** Inside 650 m the arena asked the 110 m/s floor on every recorded tick, at both scales.
+4. **IT IS THE JET'S LINE, NOT THE BOMBER'S.** Between the scales the jet's along-sight velocity differs by 51.2 m/s and the bomber's by 2.8, so the gap is about eighteen times as large for the jet.
+
+**Said plainly:**
+- **The scale-2 jets close fast because they fly much more nearly at the bomber.** Their speed is the same 110 m/s floor as at scale 3. At scale 2 they come in about 19 degrees off the line of sight, so nearly all of that speed points at the bomber. At scale 3 they come in about 62 degrees off it, mostly across it.
+- **Reading 2 missed by its absolute bar.** The angle is a third of scale 3's, but 0.335 rad is not under 0.3. I am not changing the reading after the fact.
+- **The floor is all the guide asks at both scales,** so the floor alone does not tell the scales apart. Combined with a straight line, though, it fixes the scale-2 closing at about 110 - 43 = 67 m/s. A jet flying straight at the bomber cannot close more slowly than that.
+- **Why the scale-2 jets end up on a straighter line was not measured.** Nor was whether a lower speed floor, or an approach that keeps more angle, would let them shoot. Either would be a round that changes the fight.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
