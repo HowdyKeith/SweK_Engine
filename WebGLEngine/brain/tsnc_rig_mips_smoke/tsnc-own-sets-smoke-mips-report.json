@@ -1,0 +1,23 @@
+{
+ "study": "tsnc-own-sets-smoke-mips",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 52.006,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/tsnc-own-sets-smoke-mips.json",
+   "returned": "tsnc-own-sets-smoke-mips--tsnc-own-sets-smoke-mips.json",
+   "bytes": 5769,
+   "sha256": "dc4fdbba4634f34c69ebb102c1b022ae1c98d06b21b33f99d1aadaeb2bb43602"
+  }
+ ]
+}
