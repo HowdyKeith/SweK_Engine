@@ -2403,3 +2403,118 @@ The page and node gave the same N_act at every frame of every flight, and the sa
 - the CPU eye's values against the card's (stage 6 runs no card).
 
 Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as section 15, before any of its code and before the data it tests is fetched.
+
+## 15. STAGE 7 REGISTRATION: the escape's direction, forward or backward, from LC4 onto DNp11 and DNp02 (2026-12-22, written before any stage-7 code exists and before the data it tests is fetched; Keith: "Would we be able to to extend this into stage 7 and stage 8?")
+
+**What stage 7 is.** The model fly jumps when its Giant Fiber spikes, but the jump's direction is a shortcut: `takeoffVelocity` takes the threat's true position. Stage 7 asks whether the connectome can give the direction instead.
+- **The paper it rests on:** Dombrovski et al. 2023 (Nature 613:534–542, PMC9849133). Two descending neurons downstream of LC4 set the takeoff's direction: DNp11 forward and DNp02 backward. LC4's synapses onto them run in opposite gradients along the lobula's front-to-back axis.
+- **This changes my earlier sketch of stage 7**, which read the direction from the two eyes' LPLC2 activity onto the Giant Fiber. The paper says the Giant Fiber "is not expected to control the escape takeoff direction". So stage 7 is LC4 onto DNp11 and DNp02, and the Giant Fiber only says when. Stages 7 to 10 are my definitions; Keith can redirect them.
+- **Stage 7 is node only.** The day act takes the direction in stage 10.
+
+### 15.1 What was read and computed before this registration (said first)
+
+- **Read** (2026-12-22, PMC9849133): the article from its start through Figure 3's legend, word for word, with the references and the data statements. **Not read word for word:** the rest of Figure 3, Extended Data Figures 4 onward, Figures 4 to 6, the Discussion and the Methods.
+  - "Activation of DNp11 evoked forward takeoffs ... whereas activation of DNp02 and DNp04 together evoked a strong bias towards backward takeoffs."
+  - "As activation of DNp04 alone resulted in omnidirectional takeoffs ... we reasoned that DNp02 was the main contributor to the movements leading to backward takeoff."
+  - "antiparallel synaptic number gradients along the lobula anterior–posterior (A–P) axis for DNp02 and DNp11." "The orientation of these gradients corresponds to the backward- and forward-jumping motor outputs of DNp02 and DNp11, respectively."
+  - "A–P gradients were not seen in LC4 connectivity onto the GF and DNp04."
+  - "GF activation does not drive postural adjustments and is not expected to control the escape takeoff direction."
+  - "Flies orient their escape takeoff away from the direction of a looming stimulus" (its reference 28: Card and Dickinson 2008).
+  - The stimuli were looms from "the front (azimuth 0°), side (azimuth 90°), or back (azimuth 180°)", at elevation 45° in Extended Data Figure 2. The text read gives no mean takeoff angles, proportions or sample sizes.
+  - Its connectomes were FAFB (55 LC4 traced) and the hemibrain (71). **The male CNS, this repository's connectome, is not one of them.**
+- **Not read:** Card and Dickinson 2008. It is not on PMC, and its copies are on hosts this container does not allow.
+- **My reading of the gradients' direction** (an inference, not a quote): DNp02 makes backward jumps and flies jump away from the loom, so DNp02 should take more synapses from the LC4 cells that view the front. DNp11 should take more from those that view the rear.
+- **The data, checked without fetching anything:**
+  - `vendor/male-cns/` holds no LC4 synapse onto DNp02 or DNp11. `lc4-loom-circuit.json` is LC4 onto DNp04 only (LC11's rule chose DNp04).
+  - DNp02 and DNp11 appear only as Giant Fiber inputs (`giant-fiber-input-signs.json`) and in `lc-inhibition.json`. The Giant Fiber's type in the release is DNp01.
+  - The route for a new fetch is the one PROVENANCE.md records: the release's public flat tables (no token) through `tools/maleCnsFlatExtract.py`. With `--check` it reproduced the Neuprint fetches exactly.
+- **The geometry, computed** (no LC4-to-DN synapse was read, and no LC4 unit was run):
+  - Part 48's committed run (`brain/flyLatticeCalibration48Run.json`) gives every LC4 and LPLC2 cell a calibrated azimuth and elevation in Zhao's frame: azimuth positive to the fly's right, 0 at the front. Zhao's map itself is not committed. The 55 right LC4 cells lie at azimuth 4.4° to 141.1°, elevation −67.0° to 64.7°, and 52 of them are inside the map.
+  - **The sign.** Over the fly day's 57 right LPLC2 units, the day's placement (`flyEmdLplc2Gf.latticeUnits`) against Part 48's calibrated azimuth gives Spearman −0.999. Its elevation against Part 48's gives +0.967.
+    - So a larger lattice azimuth, a larger frame x, is more frontal.
+    - That is also the frame's own projection: `flyEyeToFrame.pixelDirections` puts a direction at azimuth 20° (on the horizon) at frame x 150, 60° at 99 and 100° at 49. So the two conventions agree.
+  - Placed by latticeUnits' own rule on their lobula centroids, about the right LPLC2 cells' lobula-plate centre, **31 of the 55 right LC4 cells fall inside the 200 × 150 frame** (x 10.8 to 187.4). Within 20° of the frame point of a loom at azimuth 20°, 60° and 100° (measured on the frame, at its 0.59° a pixel) lie 3, 3 and 4 of them.
+  - The frame is centred on the eye's axis (azimuth 60°, elevation 0: `flyEyeView.EYE`, "from memory") and is 118° wide. Stage 1's LOOMs all come from azimuth 50° to 70°.
+- **The probes** (stage 6's chain on the CPU eye: the PLAIN arm, the sky lead, the takeoff on; the LPLC2 units and the Giant Fiber only, with no LC4 unit; script in my scratchpad):
+  - On the throwaway seed 86 (elevation 0, speed 30), the Giant Fiber spiked at every azimuth tried: 10°, 15°, 20°, 25°, 30°, 40°, 60°, 80°, 90°, 95°, 100°, 105°, 110° and 115°. It gave 5 spikes, and 20 at 60°. The first spike came at frames 182 to 202 of 207.
+  - On the throwaway seeds 87 to 90 (their own LOOM elevation and speed), at azimuths 20°, 60° and 100°: it spiked on all 12, the first spike at frames 162 to 192.
+  - The fast model's units report only an on-or-off flag, and N_act's peak was 1 or 2 on every probe. That is why the read-out below uses the graded motion, not the flags.
+- **No stage-7 code exists**, and no LC4 unit has been run.
+
+### 15.2 Fixed choices
+
+- **The fetch** (new; recorded in PROVENANCE.md as the earlier ones were):
+  - from the release's flat tables, the same files and sha256 PROVENANCE.md records: `body-annotations-male-cns-v1.0-minconf-0.5.feather` and `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`;
+  - the types LC4, DNp01 (the Giant Fiber), DNp02, DNp04 and DNp11, with every connection among them, by `tools/maleCnsFlatExtract.py`, into `vendor/male-cns/lc4-direction-circuit.json`;
+  - it is run twice and must give the same bytes; its LC4-onto-DNp04 edges must equal `lc4-loom-circuit.json`'s.
+- **When it is fetched:** after the stage-7 code is built and gated, on made-up weights. It is committed unread. Nothing computes a gradient or a read-out on it before the registered run except the run and the reader.
+- **The weights:** w_k,i is right LC4 cell i's synapse count onto the DN type k on the right. It is summed over the type's cells with a right soma.
+- **The LC4 units:** the 31 right LC4 cells inside the frame, placed by latticeUnits' rule on their lobula centroids, about the right LPLC2 cells' lobula-plate centre (15.1).
+  - **Each unit's activity is LPLC2's motion measure standing in for LC4's.** It reads the LPLC2 model's own summed-area tables (`flyModelFast`'s `tables()`), after that model's step. It takes four boxes of an LPLC2 unit's size and shape at the LC4 cell's place (`boxCorners`, `boxAt`).
+  - a_i(t) = pos(Lr) + pos(Ll) + pos(Ld) + pos(Lu): each box's outward motion, rectified at 0, with no threshold.
+  - LC4's own tuning, to a looming edge's angular speed, is not modelled. The LPLC2 units, their model and the Giant Fiber are not changed.
+- **The read-out:** for k = DNp02 and DNp11, the drive is D_k = Σ_t Σ_i w_k,i a_i(t) / Σ_i w_k,i. It sums over the 31 units and over every frame from the lead's end to the Giant Fiber's first spike, inclusive.
+  - Each DN's weights are normalised over the 31 units, so a uniform activation drives both alike, and only where the activity is decides.
+  - **BACKWARD** if D_DNp02 > D_DNp11; **FORWARD** if D_DNp11 > D_DNp02. **NONE** if they are equal (all activity zero among them), or if the Giant Fiber does not spike.
+- **The flights:** each seed's LOOM (`flyDay.threatSpec("loom", seed)`: its elevation and speed) with its azimuth set to one of three:
+  - **FRONT** 20°, **SIDE** 60° (the frame's centre) and **REAR** 100°: 40° either side of the centre, on the frame by 15.1.
+  - The PLAIN arm, stage 6's sky lead and takeoff, on stage 6's CPU eye (14.8: the answer key's eye bit for bit).
+  - **The seeds:** 91 to 100, each flown FRONT, SIDE and REAR, so 30 flights. The try-outs are 101 to 105; 86 to 90 were the probes' throwaways and are not used again.
+- **The Giant Fiber is not touched:** the read-out only reads the model's tables. Each flight is also run without the read-out (GF-SAME).
+- **GRADIENT's cells:** the right LC4 cells inside Part 48's map (52), each at Part 48's calibrated azimuth. Spearman's ρ uses average ranks for ties.
+
+### 15.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The tables' sha256 against PROVENANCE.md's; the extract run twice; its LC4-onto-DNp04 edges against `lc4-loom-circuit.json`'s | All hold, or nothing is weighed |
+| **GF-SAME** (integrity) | Each flight's Giant Fiber spikes and takeoff frame, with the read-out and without it | Equal on all 30, or nothing is weighed |
+| **GRADIENT** | Spearman ρ between a right LC4 cell's calibrated azimuth and its synapses onto the right DNp02 (ρ02) and the right DNp11 (ρ11), over the 52 cells | ρ02 ≤ −0.3 and ρ11 ≥ +0.3 |
+| **FRONT** | The read-out on the 10 FRONT LOOMs | BACKWARD on at least 9 |
+| **REAR** | The read-out on the 10 REAR LOOMs | FORWARD on at least 9 |
+| FLAT | The same ρ for the Giant Fiber (DNp01) and DNp04 | Predicted: \|ρ\| < 0.3 for both ("A–P gradients were not seen") |
+| reported | the SIDE looms' read-outs; D_DNp02 and D_DNp11 on every flight; the Giant Fiber's first spike; ρ over the 31 frame cells by frame x; the left side's ρ (mirrored); each DN's total synapses from the right LC4 cells; what the Giant Fiber's and DNp04's weights would read | - |
+
+**The verdict:**
+- **SUPPORTED** (the male CNS carries the paper's gradients, and the model, reading them, jumps away from the loom): FETCH and GF-SAME hold, and GRADIENT, FRONT and REAR all hold.
+- **NOT SUPPORTED:** the integrity rows hold and any of GRADIENT, FRONT and REAR misses.
+- If an integrity row misses, nothing is weighed.
+
+**What each miss would say:**
+- **GRADIENT** missing: the male CNS does not show the gradients at this strength along Part 48's azimuth. That azimuth standing in for the lobula's A–P axis is my inference. It says nothing against the paper's two connectomes.
+- **FRONT or REAR** missing with GRADIENT holding: the stand-in units or the read-out lose the gradient. For example, the loom may cover much of the frame before the Giant Fiber spikes.
+
+### 15.4 Forecasts (written now, before any stage-7 code and before the fetch)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 95% | The route reproduced two Neuprint circuits exactly, and the same tables are named |
+| GF-SAME | 99% | The read-out writes nothing the chain reads |
+| GRADIENT | 70% | The paper saw the gradients in two connectomes. The male CNS is a third animal, male, and Part 48's azimuth is a stand-in for the A–P axis. ±0.3 is a modest bar for 52 cells |
+| FRONT | 60% | It needs GRADIENT, and enough of the stand-in's motion near the loom before the first spike. By 15.1, 3 or 4 units lie within 20° of each loom's centre |
+| REAR | 60% | The same |
+| FLAT | 45% | Both must hold. The paper saw no A–P gradient, but a weak one may still cross 0.3 |
+| SUPPORTED | 45% | 0.70 × 0.65: FRONT and REAR given GRADIENT, and the two together |
+
+### 15.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayDirection.mjs`: the constants, the LC4 units' places, the LC4 layer on the model's tables, the read-out, the flights, Spearman's ρ;
+  - `tools/flyDayDirectionRun.mjs --registered | --tryout`: the 30 flights in node, each with and without the read-out, into `brain/flyDay-stage7.json`; prints no row;
+  - `tools/flyDayStage7Agg.mjs <run>`: the reader, committed before the run. It computes GRADIENT and FLAT from the circuit and Part 48's angles, and reads FETCH's records, GF-SAME, FRONT and REAR;
+  - `tools/ship/flyDayDirection-selfcheck.mjs`, the pure gate, on made-up weights and the try-out seeds;
+  - `tools/flyDayDirectionSweep.mjs`, its mutation sweep.
+- **Then the fetch:** the circuit and its PROVENANCE.md entry, committed unread.
+- **Then the run:** `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`, committed unread, then read once with `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`.
+- **Estimated cost:** the fetch about 0.5 GB from the release bucket (`pyarrow` installed from PyPI); the run about 60 flights at about 2 s each; the sweep about an hour.
+
+### 15.6 NOT CHECKED (planned)
+
+- the takeoff's angle: only its sign, forward or backward, is read;
+- the left eye and the left DNs (the left side's ρ is only reported);
+- DNp04's part and the mix of DNs, and the posture (the centre of mass) that makes the direction;
+- LC4's own tuning: the stand-in is LPLC2's motion measure;
+- looms from outside the frame (0° and 180°), and elevations other than stage 1's ±5°;
+- inhibition onto the DNs;
+- the female connectomes' own numbers;
+- the page and the day act (stage 10).
