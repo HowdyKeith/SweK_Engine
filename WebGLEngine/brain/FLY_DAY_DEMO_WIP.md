@@ -1367,3 +1367,82 @@ The older gates, re-run after `tools/ship/flyDay.mjs` changed: flyDay-selfcheck 
 node tools/flyDayChaseRun.mjs --registered --out brain/flyDay-stage4a.key.json
 node tools/ship/flyDay.mjs --stage 4a --out brain/flyDay-stage4a-card.swiftshader.json
 ```
+
+### 11.9 Stage 4a read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage4a.key.json`, committed unread at f3c9f6ef0.
+- **The card:** `brain/flyDay-stage4a-card.swiftshader.json`, committed unread at a8ef4846c.
+- Both were read once with `node tools/flyDayStage4aAgg.mjs brain/flyDay-stage4a.key.json brain/flyDay-stage4a-card.swiftshader.json`, committed at 00a631474.
+
+**The verdict:**
+- **SUPPORTED, by 11.7's rule** (S1, CHASE, NULL and C1′).
+- **NOT SUPPORTED, by the rule first registered in 11.3** (C1 bit for bit). The page's last bits differ from node's, as 11.7 found on the try-out before any registered run was read.
+
+| row | forecast | result |
+|---|---|---|
+| S1 | 97% | **HELD.** 27,753,000 seen bearings compared, 0 mismatches. (Not blind: 11.7, item 1) |
+| CHASE | 95% | **HOLDS.** fly:medial at 30 ms: 0.980 (bound 0.85) |
+| NULL | 97% | **HOLDS.** none at 30 ms: 0.000 (bound 0.05) |
+| C1 (as first registered, bit for bit) | 90% | **MISSED.** 5,281 values differ across the two card lives (e, seen, c, th, x, y); the largest difference is 4.3e-14 |
+| C1′ (11.7, the verdict's) | 93% | **HOLDS.** Every walk or stand, every in-front call and every integer score is equal; every continuous value is within 1e-9 (largest 4.3e-14) |
+| SUPPORTED (as first registered) | 80% | **DID NOT COME** (C1) |
+| FLAT | 85% | **CAME.** fly:medial − flat: 0.980 − 0.923 = +0.057 |
+| SINE | 80% | **CAME.** 0.980 − 0.938 = +0.042 |
+| SCR | 75% | **CAME.** The scrambles' mean − fly:medial: 0.995 − 0.980 = +0.015 |
+| ORI | 90% | **CAME.** fly:medial − fly:lateral: 0.980 − 0.980 = −0.000 |
+| SHUF | 75% | **CAME.** Exactly 5 of 12 shuffled seeds reach 0.5: seeds 3, 4, 5, 9 and 11 |
+| DELAY | 60% | **CAME.** At 0 ms, flat − fly:medial = +0.005. At 50 ms, fly:medial − flat = +0.249 |
+| ACQ | 60% | **DID NOT COME.** Mean first in-front tick, fly:medial − flat: 27.5 − 26.9 = +0.57 ticks (predicted ≥ +1) |
+
+**The forecasts' score (Brier, by code from the reader's lines and 11.4's table):**
+- 0.1810 over 11.4's 12 rows, of which 9 came.
+- 0.1674 with C1′ added (13 rows, 10 came).
+- Stage 3's was 0.0968. Most of the cost here is C1 and the verdict that rested on it: two confident forecasts that came to nothing over the engines' last bits.
+
+**Reported (from the reader's table; IN FRONT at each delay, 0 to 50 ms):**
+
+| arm | 0 ms | 10 ms | 20 ms | 30 ms | 40 ms | 50 ms |
+|---|---|---|---|---|---|---|
+| fly:medial | 0.995 | 0.993 | 0.990 | 0.980 | 0.943 | 0.830 |
+| fly:lateral | 0.994 | 0.993 | 0.990 | 0.980 | 0.942 | 0.827 |
+| flat | 1.000 | 1.000 | 1.000 | 0.923 | 0.724 | 0.581 |
+| sine | 0.970 | 0.964 | 0.954 | 0.938 | 0.903 | 0.835 |
+| scrambled (12) | 0.999 | 0.999 | 0.999 | 0.995 | 0.874 | 0.667 |
+| shuffled (12) | 0.479 | 0.478 | 0.478 | 0.473 | 0.454 | 0.398 |
+| none | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+
+More from the same table:
+- **The shuffled seeds at 30 ms:**
+  - five chase (0.970 to 0.983);
+  - seeds 10 and 12 reach 0.39;
+  - the other five reach 0.000 to 0.001.
+- **Lives never in front:** none 170 of 200; shuffled 92.9 of 200 on average; 0 for every other arm.
+- **Median least distance:** about 0.297 cm for the chasing arms, so they close to the 0.3 cm stop and stand. Shuffled 2.39 cm; none 4.37 cm.
+- **The card lives:**
+  - 540000001: in front on 0.993 of its scored ticks, first in front at tick 35;
+  - 540007920: 1.000, first in front at tick 63.
+
+**Inferences (not rows; for the next round to test, if anyone wants to):**
+- **The fly's graded read-out trades a little at short delays for a lot at long ones.**
+  - The switch (flat) is perfect to 20 ms, then falls to 0.58 at 50 ms. The fly's read-out falls only to 0.83.
+  - The scrambles, whose read-outs are steeper (scrambled:1 turns 31 degrees a second per degree against the fly's 16.6), beat the fly at 30 ms. They lose to it at 40 and 50 ms (0.874 and 0.667 against 0.943 and 0.830).
+  - So "the fly's arrangement of places buys nothing over a scramble" (SCR) is true at 30 ms only. Across the grid it reads as a gentler gain that tolerates delay.
+  - The same pattern appears in any proportional controller with a lag, where a higher gain leaves less phase margin. It is **not** evidence that the fly's LC10a places were arranged for this.
+- **ACQ.** The switch reaches a passer behind only about half a tick sooner on average. A passer starts 3 cm out, and the first tens of ticks are spent turning at or near the cap in both arms (the fly's read-out gives 0.706 of the cap at 175 degrees), so the head start is small.
+- **NULL.** With no command, 30 of 200 lives are in front at some tick, for example at tick 0 when the passer starts ahead. None is in front in the scored window: the passer, aimed near the door, crosses and leaves.
+
+**NOT CHECKED:**
+- **The delay and the gain:**
+  - delays beyond 50 ms;
+  - any gain other than flyTracking's −3;
+  - a delay in the passer's path or the circuit's own time constants (the circuit is three steps of rate units).
+- **The passer and the fly:**
+  - a passer that reacts to the chaser;
+  - a second chaser;
+  - flight (both flies walk);
+  - courtship context (LC10a is the male's courtship-pursuit pathway; the passer here is a path, not a female fly).
+- **The engines:** whether other Chromium or node versions differ in more than the last bits. One version of each was probed.
+- **The rig:** nothing in this act depends on the adapter.
+
+Stage 4a is closed. Stage 4b (the full day, the portrait, the lesion switches and the honesty strip) is registered next, as section 12, before any of its code.
