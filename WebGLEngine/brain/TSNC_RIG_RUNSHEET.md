@@ -412,10 +412,32 @@ WHAT A LOAD COSTS is then compile once per bundle SHAPE (two bundles with the sa
 A miss on (3) or (6) is a FINDING, not a failure of the job. A pass without a positive time, a GPU error, or images more than 16 levels from decodeCpu fails the bundle.
 Not in this study: the mip chains filled after the decode, upload and parsing (RESULT 9 has those two); other GPUs; memory; loading while a game is drawing.
 
-BUILT 2026-12-22, not yet run on the rig. render/tsncGpu.js holds both forms (NETS, decoderWgsl, makeDecoder, and decodeGpu's `net` option; the default is still `loops`), and the packed network moved there from render/tsncMaterial.js so that the decoder and the material share one copy. tools/ship/tsncPackedDecode.mjs with the command tools/ship/tsncPackedStudy.mjs; gate tools/ship/tsncPackedDecode-selfcheck.mjs (41 sabotages, in its header). The shaders of RESULTS 9 to 12 are byte-identical to before: checked by hash for `loops` and for all five material ways on four rig bundles at two sizes.
+BUILT 2026-12-22, and run the same day: RESULT 13. render/tsncGpu.js holds both forms (NETS, decoderWgsl, makeDecoder, and decodeGpu's `net` option; the default is still `loops`), and the packed network moved there from render/tsncMaterial.js so that the decoder and the material share one copy. tools/ship/tsncPackedDecode.mjs with the command tools/ship/tsncPackedStudy.mjs; gate tools/ship/tsncPackedDecode-selfcheck.mjs (41 sabotages, in its header). The shaders of RESULTS 9 to 12 are byte-identical to before: checked by hash for `loops` and for all five material ways on four rig bundles at two sizes.
 Settled while building, before any rig run, and not in the registration: the queue is drained before each compile and each wall-time run, so that filling the mips of the decode before is not in them (RESULT 9 did not do this); the card is warmed for 1.5 s first; a doubled pass outside 1.6 to 2.4 times the single one is a finding, as in `tsnc-sphere`.
 Seen here only on a software rasteriser, so no time from it counts: on `proc__metal`, `low` and `high`, at 1024 and 2048, `packed` differs from `loops` by one level on at most 185 of an image's 12.6 million values and by more on none.
 
 To run it (about five minutes; `tsnc-own-sets-low` and `-high` must still be in the runner's cache):
     node tools\ship\peerJobsCmd.mjs submit --id tsnc-packed1 --study tsnc-packed-decode --gpu required --commit <full sha of the commit this note is in>
     node tools\ship\peerJobsCmd.mjs result --id tsnc-packed1 --wait
+
+## RESULT 13: THE PACKED NETWORK IN THE LOAD-TIME DECODER, tsnc-packed1 (2026-12-22; Greener, GTX 1080; commit 1ff40607; files committed unread at 5c987099, in brain/tsnc_rig_packed/)
+
+`ok`, exit 0 on the first attempt, 18 of 18 bundles, none resumed, 0 problems, hardware adapter, 5.4 minutes. Read once. Medians over the nine bundles of a preset, one 2048 set of three images unless it says otherwise:
+
+| | `low` loops | `low` packed | `high` loops | `high` packed |
+|---|---|---|---|---|
+| decode pass, GPU time | 47.6 ms | 0.84 ms (56 times faster) | 173.8 ms | 10.3 ms (17 times) |
+| per pixel | 11.4 ns | 0.20 ns | 41.4 ns | 2.46 ns |
+| the same pass, packed, with the other activation | | 0.98 ms (SiLU) | | 9.44 ms (ReLU) |
+| decodeGpu, submit to drained (wall) | 54.3 ms | 10.6 ms | 182.8 ms | 20.9 ms |
+| shader compile, cold | 148 ms | 204 ms | 151 ms | 712 ms |
+The ratios are the same at 512 and 1024 within 6%. Bundles of a preset agree within 4% on every pass time.
+
+Expectations, scored. (1) `low` 0.9 to 1.5 ms: NO, just under it, 0.84. (2) `high` 11 to 20 ms: NO, just under it, 10.3. (3) images the same: YES, and by far more than asked: in all 162 comparisons (54 images at three sizes) the largest difference is 1, and at most 359 of 12.6 million values have it. Both forms are exactly as far from decodeCpu as each other. (4) size and not activation sets `high`'s price: YES. With ReLU `high` still costs 92% of what it costs with SiLU, and 11 times `low` per pixel for 2.9 times the multiply-adds. What about the size does that was not looked at. (5) `packed` compiles slower than `loops`: YES; under 300 ms: at `low` only. `high` takes 0.7 s. (6) `loops` within 10% of RESULT 9's wall time: `low` YES (54.3 against 54.6), `high` NO, 12% slower (182.8 against 162.9), on all nine bundles alike. Why is not known; the two forms were interleaved, so whatever it was, both had it.
+
+THE RULE says ADOPT: images held on 18 of 18, and at most half the time at both presets. decodeGpu's default is `packed` from the commit after this one.
+
+WHAT A LOAD COSTS, worked out as registered (one cold compile per shape, plus a GPU pass per set): 1 set, `low` 196 ms with loops and 205 packed; `high` 324 and 722. 30 sets, `low` 1.58 s and 0.23 s; `high` 5.37 s and 1.02 s. So THE RULE DID NOT WEIGH SOMETHING THAT MATTERS: for a page that loads ONE `high` bundle for the first time, `packed` is 0.4 s slower, because its shader takes 0.7 s to build. It is ahead from the second set at `low` and the fourth at `high`.
+Post hoc: that sum uses GPU time, and a load also waits for the rest. On the wall `packed` takes 10.6 ms at `low`, not 0.84, so a set decodes 5 times faster (`low`) and 9 times faster (`high`) and not 56 and 17. The first pass after a cold compile, into textures that already existed, took 3.7 ms at `low`; so most of the remaining 10 looks like the making of three new 2048 textures, which no form of the network changes. With wall times the 30 sets are 1.78 s and 0.52 s at `low`, 5.63 s and 1.34 s at `high`.
+
+What this does not say: one GPU, one driver, one browser. Whether a second visit pays the compile again (this run defeated every cache on purpose; browsers and drivers keep compiled shaders). Whether several bundles of one shape really compile once: worked out, not timed. Loading while a game draws. Why `high`'s size costs so much more than its arithmetic.
