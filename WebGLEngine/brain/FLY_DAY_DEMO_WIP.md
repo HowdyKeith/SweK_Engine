@@ -2518,3 +2518,74 @@ Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as secti
 - inhibition onto the DNs;
 - the female connectomes' own numbers;
 - the page and the day act (stage 10).
+
+### 15.7 Stage 7 built (2026-12-22): what exists, and what I saw before the fetch and the registered run (said first)
+
+**What exists:**
+
+| file | what |
+|---|---|
+| `brain/flyDayDirection.mjs` | The constants (`DIRECTION`). The LC4 units (`placeAbout`, `lc4Units`) and the layer (`createLc4Layer`). The weights (`weightsOf`) and the read-out (`driveOf`, `callOf`, `readOut`). Spearman's ρ (`ranks`, `pearson`, `spearman`). The flights (`directionSpec`, `flights7Of`, `directionFlight`). The reader's arithmetic (`canonicalCircuit`, `lc4ToDnp04`, `fetchCheck`, `gfSameOf`, `gradientOf`, `rowsOf`) |
+| `tools/flyDayDirectionRun.mjs` | The runner: `--registered` or `--tryout`, one process. Each flight is run with the layer and without it. **It reads no circuit**: it records every frame's activities, and the reader applies the weights |
+| `tools/flyDayStage7Agg.mjs` | The reader, committed here, before the fetch and the run |
+| `tools/flyDayDirectionFetch.mjs` | The fetch. It hashes the two tables, runs the extract twice, and writes the circuit and its record (`brain/flyDay-stage7.fetch.json`). The tables are downloaded by hand, as PROVENANCE.md records for the earlier circuits |
+| `tools/ship/flyDayDirection-selfcheck.mjs` | The pure gate: 101 checks, about 18 s, every flight on the try-out seeds 101 to 105 |
+| `tools/flyDayDirectionSweep.mjs` | Its sweep: 133 mutants |
+
+**Where the code says more than the registration** (decided before the fetch):
+- **"The same bytes."** The extract writes the time it ran (`fetchedAt`), so two runs never give the same bytes. FETCH compares the two runs, and the committed circuit, without their `fetchedAt`: the JSON parsed, `fetchedAt` dropped, written again (`canonicalCircuit`).
+- **FETCH checks two more things than 15.3 names:** the circuit's types are the five, and its LC4 cells are exactly the retinotopy file's 126. Both make the row stricter.
+- **A DN whose weights over the 31 units sum to 0 gives no drive, and the call is NONE.** 15.2 does not say what happens then.
+- **A spike in the lead would give an empty window, and NONE.** With the sky lead the ball is hidden, so it should not happen.
+- **Each run records whether its layer was on**, and the reader refuses a file in which the second run had it on too. Without this, a runner that reused the first run would pass GF-SAME.
+- **GF-SAME compares** the spikes' times bit for bit, and the first-spike and takeoff frames.
+- **The left side's ρ** (reported) uses Part 48's 70 left LC4 cells inside the map, with the azimuth mirrored (−az), onto the DNs with a left soma.
+- **A ρ is null when one side does not vary** (for example, a DN with no synapse from any of the cells). Then GRADIENT misses, or FLAT does not come.
+- **The extract runs as `python3 -I`**, with pyarrow 27.0.0 installed from PyPI.
+
+**The layer's timing** (seen on the try-outs). The motion detector needs a frame of delay. So the layer's first activity comes on the frame after the ball appears, frame 51 (the lead is 50 frames), on all 15 try-outs. The window "from the lead's end" therefore loses nothing.
+
+**What I saw before the fetch** (the try-outs, made-up weights only):
+- **The layer against the reference.** On try-out 101 FRONT, the layer equals the reference model's own maps (`flyEmdLplc2Gf.createModel`'s half-detector maps, integrated, at each LC4 place) at every unit and frame, bit for bit: 189 of 189 frames.
+- **The Giant Fiber** spiked on all 15 try-out looms. The first spikes came at frames:
+  - FRONT 101 to 105: 170, 167, 196, 215, 169;
+  - SIDE: 184, 185, 212, 223, 181;
+  - REAR: 173, 174, 198, 208, 173.
+- **GF-SAME** held on all 15.
+- **With made-up weights rising linearly toward the front** (DNp02: frame x) **and toward the rear** (DNp11: 199 − x), the try-outs gave:
+  - FRONT: BACKWARD on 5 of 5;
+  - REAR: FORWARD on 5 of 5;
+  - SIDE: BACKWARD on 5 of 5.
+
+  So, given a clean gradient over frame x, the stand-in units and the read-out tell a loom at 20° from one at 100°. The real weights are not that clean gradient. The gate prints this line and does not check it.
+- **The forecasts stay as 15.4 wrote them.** An inference, not a row: had I seen the made-up weights' result first, FRONT and REAR given GRADIENT would have been forecast higher.
+
+**Seen after the registration and before the fetch: what the repository already said about FLAT** (said here, before the fetch).
+- While checking for this section which vendored files hold LC4 synapses, I found two things:
+  - `vendor/male-cns/giant-fiber-visual-circuit.json` (types DNp01, LC4, LPLC2) holds LC4's synapses onto the Giant Fiber. 15.1 missed this file: it named only `lc4-loom-circuit.json` as holding LC4 onto a DN. What 15.1 says of DNp02 and DNp11 stands, since no vendored file holds them.
+  - `brain/EVADE_SEAT_REGISTRATION_DRAFT.md` (committed at 14b3ee690, 2026-12-18) says, in its line 23: "Across their sheets: LC4 feeds DNp04 with NO gradient (+0.14 / -0.04: every cell feeds it); LPLC2 feeds the Giant Fiber a little more from the sheet's lateral end (-0.33 / -0.30)". Its line 22 says "LC4 gives DNp01 6,362".
+- So FLAT's DNp04 half was computed on the sheet's two axes four days before this registration, and in the repository: the DNp04 numbers are small. Those axes are not Part 48's calibrated azimuth, and the document gives no LC4-onto-Giant-Fiber gradient. **I had not read the document when I registered**, and FLAT's 45% was written without it. The forecast stays. I read lines 21 to 25 of it, and nothing else of it.
+- I computed neither of FLAT's two ρ from these files, and the gate's tests use made-up weights for every DN.
+
+**The gates** (all eight, after this section was written): flyDay 79/79 (3 s), flyDayCompass 89/89 (48 s), flyDayForage 111/111 (39 s), flyDayChase 89/89 (15 s), flyDayWhole 95/95 (50 s), flyDayStealth 112/112 (6 s), flyDayCpu 85/85 (47 s), flyDayDirection 101/101 (18 s).
+
+**The sweep** (133 mutants, in four tar copies of the tree, never in the working tree). Each copy's unmutated gate passed first (101 of 101).
+- **The first pass: 131 red and 2 green**, none stalled. The swept files in the working tree were unchanged (sha256). Both greens were gaps in the gate:
+  - **M117:** a reader that went on past a failed FETCH. Its verdict still said NOT WEIGHED, but it printed the rows of a circuit that had failed. The gate checked only the verdict. It now also checks that no row is printed past a failed integrity row.
+  - **M132:** a fetch with its comparison of the two extracts removed. The gate's order check still passed, because a missing step's position is −1, which comes before everything. The gate now checks that each step is there and in order.
+- **Both are red against the fixed gate. The whole sweep was then run again**, in four fresh copies, each copy's unmutated gate passing first: **133 of 133 red**, none green, none stalled, in 664 s. The swept files in the working tree were unchanged (sha256).
+
+**NOT CHECKED (added):**
+- the new circuit's LC4-onto-Giant-Fiber edges against `giant-fiber-visual-circuit.json`'s (not registered, so not added: FETCH checks DNp04's only);
+- the made-up weights' outcome for shapes other than a straight line over frame x;
+- the layer on the card's eye (stage 7 uses the CPU eye only).
+
+**The commands, in order:**
+1. The tables, by hand, into a new empty directory outside the repository:
+   ```
+   curl -sS --fail -o <dir>/<file> https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/<file>
+   ```
+   once for each of the two files.
+2. `node tools/flyDayDirectionFetch.mjs --tables <dir>`. Its circuit, its record and the PROVENANCE.md entry are committed unread.
+3. `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`, committed unread.
+4. `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`, once.
