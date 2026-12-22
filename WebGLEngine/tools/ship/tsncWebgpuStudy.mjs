@@ -23,6 +23,7 @@ const report = { ...(await W.runStudy({ sources, cache, limit }, io)), host: os.
 fs.mkdirSync(path.join(ENG, "render"), { recursive: true });
 fs.writeFileSync(path.join(ENG, "render", "tsnc-webgpu-decode.json"), JSON.stringify(report, null, 1) + "\n");
 const s = report.summary;
-console.log(`tsncWebgpuStudy: ${report.ok ? "OK" : "FAILED"}; ${s.ok}/${s.bundles} bundles; worst parity diff ${s.worstParityDiff}; adapter ${report.adapter ? [report.adapter.vendor, report.adapter.architecture, report.adapter.description].filter(Boolean).join(" ") : "none"}${report.software ? " (SOFTWARE)" : ""}; ${report.problems.length} problems`);
+console.log(`tsncWebgpuStudy: ${report.ok ? "OK" : "FAILED"}; ${s.ok}/${s.bundles} bundles; parity held on ${s.parityHeld}, worst parity diff ${s.worstParityDiff}, worst hardware BC1 read diff ${s.worstProbeDiff}; adapter ${report.adapter ? [report.adapter.vendor, report.adapter.architecture, report.adapter.description].filter(Boolean).join(" ") : "none"}${report.software ? " (SOFTWARE)" : ""}; ${report.problems.length} problems`);
 for (const p of report.problems) console.log("  " + p);
+for (const r of report.rows) for (const f of r.findings || []) console.log(`  finding ${r.preset}__${r.set}: ${f}`);
 process.exit(report.ok ? 0 : 1);

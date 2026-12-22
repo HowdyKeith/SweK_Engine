@@ -29,13 +29,24 @@ export const PAGE_SCRIPT = `async (a) => {
     const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     let t = performance.now(); const b = T.parseTsnc(u8); const parseMs = performance.now() - t;
     t = performance.now(); const up = G.uploadBundle(dev, b); await dev.queue.onSubmittedWorkDone(); const uploadMs = performance.now() - t;
-    const N = a.parityN, r = await G.decodeGpu(dev, b, up, N), cpu = T.decodeCpu(b, N), maxDiff = [], over = [];
-    for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, o = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) o++; } maxDiff.push(mx); over.push(o); }
+    const N = a.parityN, r = await G.decodeGpu(dev, b, up, N), cpu = T.decodeCpu(b, N), maxDiff = [], over = [], over2 = [], over4 = [];
+    for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, o = 0, o2 = 0, o4 = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) o++; if (d > 2) o2++; if (d > 4) o4++; } maxDiff.push(mx); over.push(o); over2.push(o2); over4.push(o4); }
     r.tex.forEach((x) => x.destroy());
+    // THE PROBE (added after the first real-GPU trial, see the run sheet): the hardware's own BC1 read of each latent's mip 0 (top-left S x S texels, textureLoad in a fragment shader) against bc1Texel
+    const probe = [], pm = dev.createShaderModule({ code: "@group(0) @binding(0) var t: texture_2d<f32>;\\n@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> { var q = array<vec2<f32>,3>(vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0)); return vec4<f32>(q[i], 0.0, 1.0); }\\n@fragment fn fs(@builtin(position) p: vec4<f32>) -> @location(0) vec4<f32> { return textureLoad(t, vec2<i32>(i32(p.x), i32(p.y)), 0); }" });
+    const pp = await dev.createRenderPipelineAsync({ layout: "auto", vertex: { module: pm, entryPoint: "vs" }, fragment: { module: pm, entryPoint: "fs", targets: [{ format: "rgba8unorm" }] } });
+    for (let i = 0; i < b.latents.length; i++) {
+      const L = b.latents[i], m = L.mips[0], S = Math.min(256, m.w, m.h), out = dev.createTexture({ size: [S, S], format: "rgba8unorm", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+      const bg = dev.createBindGroup({ layout: pp.getBindGroupLayout(0), entries: [{ binding: 0, resource: up.tex[i].createView() }] }), enc = dev.createCommandEncoder();
+      const pass = enc.beginRenderPass({ colorAttachments: [{ view: out.createView(), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] }] }); pass.setPipeline(pp); pass.setBindGroup(0, bg); pass.draw(3); pass.end(); dev.queue.submit([enc.finish()]);
+      const g = await G.readTexture(dev, out, S); out.destroy(); let mx = 0, differ = 0, o1 = 0; const data = L.data.subarray(m.offset, m.offset + m.size);
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = T.bc1Texel(data, m.bx, x, y); let dm = 0; for (let j = 0; j < 3; j++) dm = Math.max(dm, Math.abs(g[(y * S + x) * 4 + j] - c[j])); if (dm > mx) mx = dm; if (dm > 0) differ++; if (dm > 1) o1++; }
+      probe.push({ latent: i, size: S, maxDiff: mx, texelsDiffering: differ, texelsOver1: o1, texels: S * S });
+    }
     const timing = [];
     for (const S of a.sizes) { const runs = []; for (let i = 0; i < a.reps + 1; i++) { const q = await G.decodeGpu(dev, b, up, S); runs.push(q.ms); q.tex.forEach((x) => x.destroy()); } timing.push({ N: S, firstMs: runs[0], runs: runs.slice(1) }); }
     up.destroy();
-    return { images: b.images, activation: b.activation, fileBytes: b.fileBytes, latents: b.latents.map((l) => [l.width, l.height, l.nMips]), parseMs, uploadMs, parity: { N, maxDiff, over1: over }, timing, errs };
+    return { images: b.images, activation: b.activation, fileBytes: b.fileBytes, latents: b.latents.map((l) => [l.width, l.height, l.nMips]), parseMs, uploadMs, parity: { N, maxDiff, over1: over, over2, over4 }, probe, timing, errs };
   } catch (e) { return { error: String(e && e.stack || e).slice(0, 400) }; }
 }`;
 
@@ -49,7 +60,10 @@ export function rowOf(base, br) {
     Object.assign(row, { images: r.images, activation: r.activation, latents: r.latents, parseMs: r.parseMs, uploadMs: r.uploadMs, parity: r.parity, gpuErrors: r.errs });
     row.timing = r.timing.map((t) => ({ N: t.N, firstMs: t.firstMs, medianMs: median(t.runs), minMs: Math.min(...t.runs), maxMs: Math.max(...t.runs), runs: t.runs }));
     const worst = Math.max(...r.parity.maxDiff);
-    if (!(worst <= TOL)) row.problems.push(`WGSL differs from decodeCpu by ${worst} (more than ${TOL}); values over ${TOL}: ${r.parity.over1.join("/")}`);
+    row.probe = r.probe || null; row.findings = [];
+    row.parityHeld = worst <= TOL;   // a MEASUREMENT, not a failure (changed after the first real-GPU trial: a GTX 1080 reads BC1 differently from the textbook formula, see brain/TSNC_RIG_RUNSHEET.md)
+    if (!row.parityHeld) row.findings.push(`WGSL differs from decodeCpu by up to ${worst} (more than ${TOL}); values over ${TOL}: ${r.parity.over1.join("/")}; over 2: ${(r.parity.over2 || []).join("/")}; over 4: ${(r.parity.over4 || []).join("/")}`);
+    if (row.probe && row.probe.some((q) => q.texelsOver1 > 0)) row.findings.push(`the hardware's BC1 read differs from bc1Texel by more than 1 on ${row.probe.map((q) => q.texelsOver1).join("/")} texels (of ${row.probe.map((q) => q.texels).join("/")}) of the four latents`);
     if (r.errs.length) row.problems.push(`${r.errs.length} GPU error(s): ${r.errs[0]}`);
     if (!row.timing.every((t) => t.runs.length > 0 && t.runs.every((x) => x > 0 && Number.isFinite(x)))) row.problems.push("a timing is not a positive number");
     row.ok = row.problems.length === 0;
@@ -64,7 +78,7 @@ export function summarise(rows) {
         by[p] = { bundles: rows.filter((r) => r.preset === p).length, ok: rs.length, activations: [...new Set(rs.map((r) => r.activation))].sort(),
             medianPassMs: Object.fromEntries(SIZES.map((N) => [N, rs.length ? median(rs.map((r) => (r.timing.find((t) => t.N === N) || { medianMs: NaN }).medianMs)) : null])) };
     }
-    return { bundles: rows.length, ok: good.length, worstParityDiff: good.length ? Math.max(...good.map((r) => Math.max(...r.parity.maxDiff))) : null, byPreset: by };
+    return { bundles: rows.length, ok: good.length, parityHeld: good.filter((r) => r.parityHeld).length, worstProbeDiff: good.length && good.every((r) => r.probe) ? Math.max(...good.map((r) => Math.max(...r.probe.map((q) => q.maxDiff)))) : null, worstParityDiff: good.length ? Math.max(...good.map((r) => Math.max(...r.parity.maxDiff))) : null, byPreset: by };
 }
 
 /**

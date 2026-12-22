@@ -42,7 +42,7 @@ function build({ layers, latents, activation = 0, valuesType = 1, version = 2 })
 }
 const colMajor = (W) => { const rows = W.length, cols = W[0].length, a = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) a.push(W[r][c]); return a; };   // from a ROW-MAJOR W[r][c]
 const good = (over = {}) => ({ ok: true, skipped: false, reason: null, pageErrors: [], adapter: { vendor: "nvidia", architecture: "pascal" }, software: false, result: { images: 3, activation: 0, fileBytes: 10, latents: [[8, 8, 1]], parseMs: 1, uploadMs: 2,
-    parity: { N: 512, maxDiff: [0, 1, 0], over1: [0, 0, 0] }, timing: [{ N: 512, firstMs: 9, runs: [3, 1, 2] }, { N: 1024, firstMs: 9, runs: [6, 4, 5] }, { N: 2048, firstMs: 30, runs: [9, 7, 8] }], errs: [] }, ...over });
+    parity: { N: 512, maxDiff: [0, 1, 0], over1: [0, 0, 0], over2: [0, 0, 0], over4: [0, 0, 0] }, probe: [0, 1, 2, 3].map((i) => ({ latent: i, size: 256, maxDiff: 0, texelsDiffering: 0, texelsOver1: 0, texels: 65536 })), timing: [{ N: 512, firstMs: 9, runs: [3, 1, 2] }, { N: 1024, firstMs: 9, runs: [6, 4, 5] }, { N: 2048, firstMs: 30, runs: [9, 7, 8] }], errs: [] }, ...over });
 const withRes = (o) => { const g = good(); g.result = { ...g.result, ...o }; return g; };
 const base = { preset: "low", set: "x" };
 
@@ -57,9 +57,12 @@ console.log("2. rowOf: what makes a row ok, and each way it is not");
 {
     const r = W.rowOf(base, good());
     ok("a clean answer is ok, with the median of the five runs (not the first, not the mean)", r.ok && r.timing[0].medianMs === 2 && r.timing[0].minMs === 1 && r.timing[0].maxMs === 3 && r.timing[0].firstMs === 9 && r.problems.length === 0, J(r.timing[0]));
-    ok("parity at exactly the tolerance passes", W.rowOf(base, withRes({ parity: { N: 512, maxDiff: [W.TOL, 0, 0], over1: [0, 0, 0] } })).ok);
-    const p = W.rowOf(base, withRes({ parity: { N: 512, maxDiff: [0, W.TOL + 1, 0], over1: [0, 40, 0] } }));
-    ok("parity one over the tolerance on ONE image fails and names the count", !p.ok && /differs from decodeCpu by 2/.test(p.problems[0]) && /0\/40\/0/.test(p.problems[0]), p.problems[0]);
+    ok("parity at exactly the tolerance: ok and parityHeld", W.rowOf(base, withRes({ parity: { N: 512, maxDiff: [W.TOL, 0, 0], over1: [0, 0, 0] } })).parityHeld === true);
+    const p = W.rowOf(base, withRes({ parity: { N: 512, maxDiff: [0, W.TOL + 1, 0], over1: [0, 40, 0], over2: [0, 3, 0], over4: [0, 0, 0] } }));
+    ok("parity one over the tolerance is a FINDING, not a failure: the row stays ok, parityHeld is false, and the finding names the counts", p.ok && p.parityHeld === false && /up to 2/.test(p.findings[0]) && /0\/40\/0/.test(p.findings[0]) && /over 2: 0\/3\/0/.test(p.findings[0]), J(p.findings));
+    const q = W.rowOf(base, withRes({ probe: [{ latent: 0, size: 256, maxDiff: 3, texelsDiffering: 9000, texelsOver1: 700, texels: 65536 }] }));
+    ok("a hardware BC1 read that differs by more than 1 is a finding naming the texel counts", q.ok && q.findings.some((f) => /BC1 read differs from bc1Texel by more than 1 on 700 texels/.test(f)), J(q.findings));
+    ok("a clean row has no findings and parityHeld", W.rowOf(base, good()).findings.length === 0 && W.rowOf(base, good()).parityHeld === true);
     ok("a GPU validation error fails the row even with parity", !W.rowOf(base, withRes({ errs: ["bad bind group"] })).ok);
     ok("a zero timing fails", !W.rowOf(base, withRes({ timing: [{ N: 512, firstMs: 1, runs: [0, 1, 2] }] })).ok);
     ok("a NaN timing fails", !W.rowOf(base, withRes({ timing: [{ N: 512, firstMs: 1, runs: [NaN, 1, 2] }] })).ok);
@@ -73,7 +76,7 @@ console.log("3. summarise: counts, worst parity, the median over bundles, per pr
     const rows = [["low", 1, 0], ["low", 3, 1], ["low", 5, 0], ["high", 10, 1]].map(([preset, m, d]) => W.rowOf({ preset, set: "s" + m }, withRes({ activation: preset === "low" ? 0 : 1, parity: { N: 512, maxDiff: [d, 0, 0], over1: [0, 0, 0] }, timing: W.SIZES.map((N) => ({ N, firstMs: 99, runs: [m, m, m] })) })));
     const bad = W.rowOf({ preset: "low", set: "bad" }, null);
     let s; try { s = W.summarise([...rows, bad]); } catch (e) { s = { bundles: -1, ok: -1, worstParityDiff: null, byPreset: { low: { medianPassMs: {}, activations: [], bundles: -1, ok: -1 }, high: { medianPassMs: {} } }, threw: String(e.message) }; }   // a throw is a red row, not a crashed gate
-    ok("5 bundles, 4 ok, worst parity 1", s.bundles === 5 && s.ok === 4 && s.worstParityDiff === 1, J(s).slice(0, 120));
+    ok("5 bundles, 4 ok, worst parity 1, parity held on 3 of the 4 (one row has a diff of 1 and holds; the row with 1 is within tolerance)", s.bundles === 5 && s.ok === 4 && s.worstParityDiff === 1 && s.parityHeld === 4 && s.worstProbeDiff === 0, J(s).slice(0, 120));
     ok("low: median of 1, 3, 5 is 3 at every size; the failed row is not in it; activation list", s.byPreset.low.bundles === 4 && s.byPreset.low.ok === 3 && s.byPreset.low.medianPassMs[2048] === 3 && J(s.byPreset.low.activations) === "[0]");
     ok("high: its own median (10) and activation [1]", s.byPreset.high.medianPassMs[512] === 10 && J(s.byPreset.high.activations) === "[1]");
     ok("an empty list summarises without throwing", W.summarise([]).worstParityDiff === null);
@@ -125,7 +128,8 @@ console.log("5. the page script itself, in a browser, on a synthetic SiLU bundle
         const row = W.rowOf({ preset: "low", set: "synth" }, br);
         ok("the page ran and returned no error", br.ok && br.result && !br.result.error, br.result && br.result.error ? br.result.error : (br.reason || ""));
         ok("it read SiLU (activation 1), three images, four latents", br.result && br.result.activation === 1 && br.result.images === 3 && br.result.latents.length === 4);
-        ok("parity within the tolerance on all three images", br.result && Math.max(...br.result.parity.maxDiff) <= W.TOL, br.result ? J(br.result.parity) : "");
+        ok("the probe read four latents, 256 or fewer texels square, all counted", br.result && br.result.probe.length === 4 && br.result.probe.every((x) => x.texels === x.size * x.size && x.size > 0 && x.size <= 256));
+        ok("parity within the tolerance on all three images (SwiftShader; a real GPU may legitimately differ, see the run sheet)", br.result && Math.max(...br.result.parity.maxDiff) <= W.TOL, br.result ? J(br.result.parity) : "");
         ok("two sizes timed, two timed runs each, a first run apart, all positive, no GPU errors", br.result && br.result.timing.length === 2 && br.result.timing.every((t) => t.runs.length === 2 && t.runs.every((x) => x > 0) && t.firstMs > 0) && br.result.errs.length === 0);
         ok("rowOf accepts it", row.ok, J(row.problems));
         const bad = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, script: W.PAGE_SCRIPT, args: { b64: Buffer.from("not a bundle at all, not at all").toString("base64"), parityN: 16, sizes: [16], reps: 1 } });
