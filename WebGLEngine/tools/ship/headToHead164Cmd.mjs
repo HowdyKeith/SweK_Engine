@@ -18,5 +18,5 @@ if (args[0] === "grade" && arg("--dir") && arg("--connectome")) {
     const r = { round: "H164", shiuCommit: H.SHIU_COMMIT, connectomeSha: sha, sugar: H.summarize(read("sugar.jsonl")), one: H.summarize(read("one.jsonl")), alone: H.summarize(read("alone.jsonl")) };
     const cks = H.checks(r), out = { ...r, checks: cks, verdict: H.verdictOf(r, cks) };
     fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");
-    for (const l of H.report(out)) console.log(l); console.log("[h164] written " + path.relative(ENG, OUT));
+    for (const l of H.report(out)) console.log(l); console.log("[h164] written " + path.relative(ENG, OUT).replace(/\\/g, "/"));
 } else { console.log("usage: node tools/ship/headToHead164Cmd.mjs grade --dir <dir> --connectome <Connectivity_783.parquet>"); process.exitCode = 2; }

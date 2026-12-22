@@ -2,6 +2,7 @@
 //
 // GREEN HERE, RED ON THE RIG'S WINDOWS BOX -- CAUGHT IN THE SANDBOX. The same kind of mistake has failed a rig verdict at v4882, v4892, v4896, v4906, v4907, v4911 and v4912 (docs/CHANGELOG.md; the fixes are commits bf74bb92, 5ec2d403, 7ffe00c9 and 85be06d1): a gate that spells or compares a path the way Linux does. Two instruments, one command:
 //   node tools/ship/winPathLint.mjs                       the STATIC rules over every gate and tool: five patterns a line of code shows, each with a count the tree is held to (W1 to W3 and W5 are at ZERO; W4, path.relative with no normalisation, is a ratchet at the measured count)
+//   node tools/ship/winPathLint.mjs --probe --native ...  the same probe under tools/ship/winPathNative.mjs, which spells EVERY path as Windows does, real roots included (brain/WIN_PATH_PROBE_2026-12-22.md)
 //   node tools/ship/winPathLint.mjs --probe <gate> ...    the DYNAMIC probe: each named gate is run twice, plain and under tools/ship/winPathShim.mjs (node --import), and the verdict says which gates answer differently. `--probe --changed` takes the *-selfcheck.mjs files that differ from origin/main or are uncommitted; `--probe --all` every gate (slow).
 // The rules (what each catches, and the incident it comes from):
 //   W1  a COMMAND STRING that embeds process.execPath (or a NODE built from it) unquoted: `${NODE} script` -- a Windows node path has a space ("Program Files") and backslashes that a command splitter reads as escapes (v4906 advisorLive and others). Fix: quote it, or pass an argument LIST to spawn.
@@ -19,7 +20,7 @@ import { spawn, spawnSync } from "node:child_process";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ENG = path.resolve(HERE, "..", "..");
-export const SHIM = path.join(HERE, "winPathShim.mjs");
+export const SHIM = path.join(HERE, "winPathShim.mjs"), NATIVE = path.join(HERE, "winPathNative.mjs");   // NATIVE: --probe --native, every path in backslashes (2026-12-22)
 const NORMALISED = /replace\(\s*\/\\\\\/g|split\(\s*path\.sep|posix|\bfwd\(|win32-ok/;
 const PATHFN = String.raw`path\.(?:join|resolve|relative|normalize)\((?:[^()]|\([^()]*\))*\)`, LIT = String.raw`(["'\x60])[^"'\x60]*\/[^"'\x60]*\1`;
 
@@ -81,9 +82,9 @@ export const failsOf = (text) => String(text).split("\n").filter((l) => /^\s*FAI
  * One gate, plain and under the shim: { gate, plain: { fails, code }, shim: { fails, code }, verdict }. verdict: "NOT READ (BOTH KILLED AT THE TIMEOUT)", "SAME" (both give the same fails and exit code), "RED ONLY UNDER THE WIN32 SPELLING" (a CANDIDATE for the rig's failure: the fixture gates of the class are reproduced exactly, the shim is an over-approximation elsewhere), "GREEN ONLY UNDER THE SHIM" (odd: reported), "RED BOTH WAYS" (a gate red here already: not this probe's finding).
  * `run(args, opts)` is the process runner (for the gate): returns a promise of { stdout, stderr, status }; status null when the process was killed at `timeout`.
  */
-export async function probeGate(gate, { cwd = ENG, timeout = 300000, run = runNode } = {}) {
+export async function probeGate(gate, { cwd = ENG, timeout = 300000, run = runNode, shim: shimFile = SHIM } = {}) {
     const one = async (args) => { const r = await run(args, { cwd, timeout }); return { fails: failsOf((r.stdout || "") + "\n" + (r.stderr || "")), code: r.status === null || r.status === undefined ? -1 : r.status }; };
-    const plain = await one([gate]), shim = await one(["--import", pathToFileURL(SHIM).href, gate]);   // ONE AFTER THE OTHER: two copies of a gate that writes a scratch file or watches for one (strandCensus) read each other's
+    const plain = await one([gate]), shim = await one(["--import", pathToFileURL(shimFile).href, gate]);   // ONE AFTER THE OTHER: two copies of a gate that writes a scratch file or watches for one (strandCensus) read each other's
     const same = plain.fails === shim.fails && plain.code === shim.code;
     if (plain.code === -1 && shim.code === -1) return { gate, plain, shim, verdict: "NOT READ (BOTH KILLED AT THE TIMEOUT)" };
     const verdict = same ? (plain.code === 0 && plain.fails === 0 ? "SAME" : "RED BOTH WAYS") : (plain.code === 0 && plain.fails === 0 ? "RED ONLY UNDER THE WIN32 SPELLING" : shim.code === 0 && shim.fails === 0 ? "GREEN ONLY UNDER THE SHIM" : "RED BOTH WAYS");
@@ -99,7 +100,7 @@ export function changedGates(git = (a) => spawnSync("git", a, { cwd: ENG, encodi
 
 /** Gates that EDIT OTHER GATES to see whether they go red (gateMutation injects a forced failure into a gate and puts it back): never probed beside others, and left out of --all (in the first whole-tree probe eleven gates were left carrying the injected line). Name one explicitly to run it. */
 export const MUTATORS = Object.freeze(["tools/ship/gateMutation-selfcheck.mjs"]);
-export const USAGE = "usage: node tools/ship/winPathLint.mjs [--probe (<gate> ... | --changed | --all)] [--workers N]";
+export const USAGE = "usage: node tools/ship/winPathLint.mjs [--probe [--native] (<gate> ... | --changed | --all)] [--workers N]";
 /** The command. `io`: { print, err, scan, probe, changed, gates } for the gate. Exit 0 clean; 1 a rule over its baseline or a gate red only under the win32 spelling; 2 usage. */
 export async function main(argv, io = {}) {
     const print = io.print || ((t) => process.stdout.write(t)), err = io.err || console.error;
@@ -111,10 +112,11 @@ export async function main(argv, io = {}) {
         L.push(v.ok ? "STATIC: clean" : "STATIC: A RULE IS OVER ITS BASELINE");
         print(L.join("\n") + "\n"); return v.ok ? 0 : 1;
     }
-    let workers = 1, names = [], mode = null;
+    let workers = 1, names = [], mode = null, native = false;
     for (let i = 0; i < rest.length; i++) {
         const a = rest[i];
         if (a === "--workers") { const n = Number(rest[++i]); if (!Number.isInteger(n) || n < 1 || n > 16) { err(`${USAGE}   (--workers is a whole number from 1 to 16, got ${rest[i]})`); return 2; } workers = n; }
+        else if (a === "--native") native = true;
         else if (a === "--changed" || a === "--all") { if (mode) { err(`${USAGE}   (--changed, --all and named gates are exclusive)`); return 2; } mode = a; }
         else if (a.startsWith("--")) { err(`${USAGE}   (not understood: ${a})`); return 2; }
         else { if (mode && mode !== "names") { err(`${USAGE}   (--changed, --all and named gates are exclusive)`); return 2; } mode = "names"; names.push(a); }
@@ -122,17 +124,17 @@ export async function main(argv, io = {}) {
     if (!mode) { err(`${USAGE}   (--probe needs gates, --changed or --all)`); return 2; }
     const list = mode === "--changed" ? (io.changed || changedGates)() : mode === "--all" ? (io.gates || (() => gatherFiles().filter((f) => f.endsWith("-selfcheck.mjs"))))().filter((f) => !MUTATORS.includes(f)) : names;
     if (!list.length) { print("winPathLint --probe: no gate to probe\n"); return 0; }
-    const results = [], queue = [...list], probe = io.probe || ((g) => probeGate(g));
+    const results = [], queue = [...list], shimFile = native ? NATIVE : SHIM, probe = io.probe ? (g) => io.probe(g, shimFile) : (g) => probeGate(g, { shim: shimFile });
     const worker = async () => { while (queue.length) { const g = queue.shift(); results.push(await probe(g)); } };
     await Promise.all(Array.from({ length: Math.min(workers, list.length) }, worker));
     const unconfirmed = [];
     if (workers > 1) for (let i = 0; i < results.length; i++) if (results[i].verdict === "RED ONLY UNDER THE WIN32 SPELLING") { const again = await probe(results[i].gate); if (again.verdict !== "RED ONLY UNDER THE WIN32 SPELLING") { unconfirmed.push(results[i].gate); results[i] = again; } }   // a difference seen beside other gates counts only if it repeats ALONE
     results.sort((a, b) => (a.gate < b.gate ? -1 : 1));
-    const L = [`winPathLint --probe: ${results.length} gate(s), each plain and under the win32 spelling (tools/ship/winPathShim.mjs)`];
+    const L = [`winPathLint --probe: ${results.length} gate(s), each plain and under the win32 spelling (tools/ship/${path.basename(shimFile)})`];
     for (const r of results) L.push(`  ${r.verdict === "SAME" ? "same" : r.verdict}  ${r.gate}  (plain ${r.plain.fails} red, exit ${r.plain.code}; shim ${r.shim.fails} red, exit ${r.shim.code})`);
     const bad = results.filter((r) => r.verdict === "RED ONLY UNDER THE WIN32 SPELLING");
     if (unconfirmed.length) L.push(`  differed beside other gates and not alone (not counted): ${unconfirmed.join(", ")}`);
-    L.push(bad.length ? `PROBE: ${bad.length} gate(s) RED ONLY UNDER THE WIN32 SPELLING -- CANDIDATES for a red on the rig, not a verdict (the shim respells relative() always and join() only for invented roots, so it can differ here where Windows would not): ${bad.map((r) => r.gate).join(", ")}` : "PROBE: no gate answers differently under the win32 spelling");
+    L.push(bad.length ? `PROBE: ${bad.length} gate(s) RED ONLY UNDER THE WIN32 SPELLING -- CANDIDATES for a red on the rig, not a verdict (${native ? "the native shim respells every path, and what it cannot reproduce is listed at its head" : "the shim respells relative() always and join() only for invented roots, so it can differ here where Windows would not"}): ${bad.map((r) => r.gate).join(", ")}` : "PROBE: no gate answers differently under the win32 spelling");
     print(L.join("\n") + "\n"); return bad.length ? 1 : 0;
 }
 

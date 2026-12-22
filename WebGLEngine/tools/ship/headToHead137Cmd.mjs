@@ -31,4 +31,4 @@ reading.verdict = H.verdictOf(reading);
 const out = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head137-smoke.json" : "head-to-head137.json");
 fs.writeFileSync(out, JSON.stringify(reading, null, 1) + "\n");
 for (const l of H.report(reading)) console.log(l);
-console.log("[h137] wrote " + path.relative(ENG, out));
+console.log("[h137] wrote " + path.relative(ENG, out).replace(/\\/g, "/"));
