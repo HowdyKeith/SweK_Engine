@@ -13242,3 +13242,65 @@ condition: the mean of the family's per-scene effects).
 Section 218 reads them.
 
 (Section 218 is held for round 98's verdict.)
+
+## 218. ROUND 98's VERDICT -- H98 HOLDS: U_TQN (U_TQ ON THE CROP-NORMALISED LOSS) BEATS U_TQ BY 1.30 % (35 OF 48, p 0.00029), +2.91 % ON R AND -0.32 % ON C, AND QUALIFIES
+
+**How it ran.** Both jobs went through the Brain Job Repo Report Runner, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0).
+- **The training,** job r98-train at the round's code commit 3670a72d, finished with exit 0 in 24,239 s. render/upscale-net-r98.json came
+  back at 457,287 bytes, sha-256 81325023...75e5d3, matching the report, and was committed byte for byte and unread at 32e982b6.
+- **The test,** job r98-test at f30f2eed. **Its first attempt exited 1 after about ten hours**, with the scene cache filled; the runner kept no
+  log of that attempt, so the cause is not known. The second attempt read all 48 sequences from that cache (48 hits, 0 misses) and finished
+  with exit 0 in 134 s. render/denoise-results-upscale-quarter-r98.json came back at 17,883 bytes, sha-256 14b84c22...86b132b5, matching the
+  report, and was committed unread at 5569223a. determinism: true.
+- **The candidate:** U_TQN's is seed 1 (validation 1.7175e-3; seeds 2 and 3 1.7306e-3 and 1.7411e-3). The reference is round 87's U_TQ,
+  candidate 1 at 3b0075c2.
+
+**The hypothesis** (verdict(), the exact sign-flip test over 48; one hypothesis, so the threshold is 0.05; U_TQ's chain is the reference;
+positive means U_TQN is lower):
+
+| | mean effect | scenes lower | p | threshold | status |
+|---|---|---|---|---|---|
+| H98, U_TQN against U_TQ | **+1.30 %** | 35 of 48 | **0.00029** | 0.05 | **supported** |
+
+H98 clears section 159's rule: its mean effect is above 1 % and its p is below the threshold.
+
+**The controls hold.** C1: U_TQ's chain beats the noisy input and Bt on 48 of 48, against the 44 required. C3: no scene is near its floor.
+C2 (U_TQN's shuffled-target net) is 149 % worse than Bt. C4 and C5 hold.
+
+**Section 207's family condition (as section 217 applies it):**
+
+| | R against U_TQ | C against U_TQ | qualifies |
+|---|---|---|---|
+| U_TQN | **+2.91 %** (23 of 24, p 1.8e-7) | -0.32 % (12 of 24; p 0.17 for U_TQ lower) | **yes** |
+
+**U_TQN qualifies by section 217's rule:** H98 holds, and on neither family is it more than 1 % worse than U_TQ.
+
+**Descriptive.**
+- **Mean display relMSE:**
+
+  | family | Bt | B1 | U_TQ | U_TQN |
+  |---|---|---|---|---|
+  | R | 0.0007557 | 0.0008746 | 0.0007343 | 0.0007173 |
+  | C | 0.0029555 | 0.0031748 | 0.0027338 | 0.0027471 |
+- **Against Bt** (the per-scene mean effect, scenes lower):
+
+  | | R | C | all 48 |
+  |---|---|---|---|
+  | U_TQ | 3.94 % (14) | 7.46 % (22) | 5.70 % (36) |
+  | U_TQN | **6.85 %** (18) | 7.14 % (23) | **7.00 %** (41) |
+
+  As with U_TN in section 212, the loss nearly doubles the net's gain over Bt on R and keeps C's.
+- **Mean correction:** R 0.00391 (U_TQ) and 0.00408 (U_TQN); C 0.01228 and 0.00976. The crop-normalised loss moves the net's effort from
+  C, where the corrections are large, toward R.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H98 holds, at 1-3 %): held, at 1.30 %.
+- **P3** (U_TQN at least 2 % below U_TQ on R): held, at 2.91 %.
+- **P4** (U_TQN qualifies, no more than 1 % worse on C): held, at -0.32 %.
+
+**What it means, as section 217 fixed it** ("U_TQN qualifies"). **U_TQN is the candidate to replace U_TQ on the Intel class.** It has U_TQ's
+shape, so its device cost should be U_TQ's. The next step is a chain and page check like section 215's, on the Intel: U_TQN's weights hold
+to the CPU on the device, and the chain with U_TQN stays within 1.25 x the chain. U_TQ's ratio there was 1.221-1.230 in section 200, so the
+margin is small, and the check has to measure it, not assume it. Then the switch is Keith's call. **The crop-normalised loss now holds at
+both sizes:** it took 1.63 % off U_TH (section 212) and 1.30 % off U_TQ.
