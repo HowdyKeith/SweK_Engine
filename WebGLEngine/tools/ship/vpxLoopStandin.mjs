@@ -41,6 +41,12 @@
 // more is answered. *** IT ANSWERS IN OUR SCRIPT'S PLACE, SO IT CANNOT SHOW THAT VPX'S SCRIPT HOST WILL. *** Its modes; none changes the modes above:
 //   deafask    no ask is ever answered           deafkick   ask 0 is answered and no other           kickerr    one `kickerr` line in place of every answer, as when FileExists itself fails
 //   keepask    every ask file seen is written again whenever it is gone (a file that cannot be deleted)
+// ROUND Z's mode (brain/VPX_LOOP_Z_WIP.md section 1); it changes none of the above:
+//   newest     the NEWEST datagram only is kept, and it is applied once every 8 ms (as VPX's Remote Control plugin keeps the newest one between two passes of its main loop); every datagram is still
+//              acknowledged. 8 ms is Round Z's choice, not VPX's number
+//   stickleft  the left flipper's 8th raise, and every later one, is never let go. Not in the register: the gate's way to see a link test fail (its raises come after stage F's five) and a flipper
+//              stand up unasked in play
+//   In these two modes the sim's own coil timeout (it drops a flipper held for 1.5 s) is switched off: VPX has none, and it hid a stuck flipper from the gate at first.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -96,12 +102,16 @@ sock.on("message", (msg, rinfo) => {
     if (!m || m.version !== 1 || m.sequence <= lastSeq) return;
     lastSeq = m.sequence;
     if (!MODES.has("noack")) sock.send(Buffer.from([1]), rinfo.port, rinfo.address);
+    if (MODES.has("newest")) newest = m; else apply(m);
+});
+let newest = null, lastApply = 0, leftRaises = 0;
+const apply = (m) => {
     const st = m.state || m;
     const bit = (b) => ((st.actionMask & b) ? ((st.actionState & b) !== 0n) : null);
-    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) held.left = l; if (r !== null) held.right = r; }
+    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) { if (l && !held.left) leftRaises++; if (l || !(MODES.has("stickleft") && leftRaises >= 8)) held.left = l; } if (r !== null) held.right = r; }
     const p = bit(PB);
     if (p !== null) { if (held.launch && !p) launchPending = true; held.launch = p; }
-});
+};
 if (port) sock.bind(port, "127.0.0.1");
 
 // ---- the table
@@ -118,9 +128,11 @@ const drainLine = (n) => { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}
 const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; };
 const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
 const laneY = () => toVpx(restAt().x, restAt().y)[1];
+const noCoil = MODES.has("newest") || MODES.has("stickleft");
 const period = MODES.has("slow") ? 40 : 10;
 const tick = () => {
     const tNow = Date.now();
+    if (newest && tNow - lastApply >= 8) { lastApply = tNow; apply(newest); newest = null; }
     const rolling = rollFrom !== null && tNow - rollFrom < 600;
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
@@ -152,7 +164,7 @@ const tick = () => {
         }
         const frozen = caught || dead || dlCaught || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
-        else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
+        else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) { if (noCoil) for (const f of sim.flip) f.held = 0; sim.tick(held.left, held.right); } }
         if (sim.done) { drainLine(extra ? 2 : 1); sim = null; dead = false; if (extra) nextBallAt = Infinity; else nextBall(tNow); }
     } else {
         const dt = (tNow - lastStep) / 1000; lastStep = tNow;
