@@ -1,8 +1,8 @@
 {
  "id": "tsnc-webgpu-psnr1",
- "n": 1,
+ "n": 2,
  "peer": "Greener",
  "exit": 1,
  "note": "the runner exited 1",
- "at": "2026-12-22T14:15:25.205Z"
+ "at": "2026-12-22T14:27:46.221Z"
 }
