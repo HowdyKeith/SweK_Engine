@@ -5583,7 +5583,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rigged-hands-from-handcraft",
-        blocker: "OPEN",
+        blocker: "OPEN -- TAKEN 2026-12-22 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice: (a) and (b) first, (c) after",
         what: "Hand movement for rigged characters. kevintngo/handcraft (MIT, read 2026-12-22 at af2c578e; the author of our vendor/nightglass-afterstrike) is 64 hand motions at 60 fps for either hand -- grips, gestures, catching a rope, passing a ball -- as "
             + "one plain glTF file: library/hands.glb, 8.7 MB, 256 clips (each motion left and right, fingers only and with the wrist), a wrist and 15 finger joints a hand. The same author's kevintngo/emotes (MIT, read at f5ee4b27) is a full-body character, 53 joints and "
             + "36 clips with finger tracks (pack/Emotes.glb, 11.5 MB); its 32 hand joints carry EXACTLY handcraft's names (hand_l, index_01_l ... thumb_03_r), so handcraft's finger clips should bind to it by name. Read, not run.",
