@@ -5968,6 +5968,13 @@ export const NEXT_ROUNDS = [
         why: "The jet fight is the page's least even one.",
     },
     {
+        id: "bomber-gpu-fair",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-GPU-FAIR.md): the page's GPU Brain trainers, three and two against regular gunners and three against veteran ones, all four starts; seeds 10201-10264; not yet flown",
+        what: "Three GPU Brain trainers bring down 209 of 256 bombers since their beam attack came back, past the 192 the fair rule allows. Two were never flown in a round.",
+        how: "Registered: twelve arms, no engine or page change; whether two trainers, or veteran gunners, make it fair from every start, and whether any start gets less even, by rules written first.",
+        why: "It is the trainer pilot closest to a fair fight on the page.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",

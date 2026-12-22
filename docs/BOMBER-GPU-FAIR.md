@@ -1,0 +1,98 @@
+# A fair fight for the GPU Brain's trainers (backlog `bomber-gpu-fair`)
+
+Keith, 2026-12-22: "Register GPU fair round", from the round suggested after the jets opened on mixed.
+
+## What is known before this round
+
+- **The GPU Brain's trainers are too strong for `regular` gunners.** Since their beam starters lost the trim, three of them bring down 209 of 256 bombers, where the fair rule allows 192 (`docs/BOMBER-GPU-BEAM.md`, START). Every start passed on its own, from behind on its limit: 6 of 64 survived.
+- **More trainers only make it worse:** four downed 120 of 128 and five 125, a check in the same doc.
+- **Better gunners have not made it fair:**
+  - `ace` gunners stop them nearly every time (6 of 128 down with three trainers).
+  - Five trainers against VETERAN gunners, halfway from `regular` to `ace`, are not fair: no bomber survived from behind (`docs/BOMBER-JET-FAIR.md`, reading 6).
+- **For jets the answer was the number.** Two made it fair and better gunners did not.
+- **Not flown in any round:** the GPU Brain with two trainers, or with three against VETERAN gunners.
+
+## What was measured on practice seeds, before registering
+
+Seeds 21-52 (32, not round seeds), 240 s, trainers as the page flies them. QUARTER is a skill a quarter of the way from `regular` to `ace`, VETERAN halfway. Bombers down of 32 (survivors in brackets):
+
+| GPU Brain trainers, gunners | beam | behind | head-on | mixed | down of 128 |
+|---|---|---|---|---|---|
+| 1, `regular` | 0 (32) | 23 (9) | 0 (32) | 23 (9) | 46 |
+| **2, `regular`** | 7 (25) | 27 (5) | 13 (19) | 23 (9) | **70** |
+| 3, `regular` (the page) | 26 (6) | 29 (3) | 26 (6) | 24 (8) | 105 |
+| 4, `regular` | 26 (6) | 30 (2) | 30 (2) | 27 (5) | 113 |
+| 2, QUARTER | 2 (30) | 28 (4) | 4 (28) | 22 (10) | 56 |
+| 3, QUARTER | 9 (23) | 30 (2) | 18 (14) | 23 (9) | 80 |
+| 4, QUARTER | 18 (14) | 31 (1) | 25 (7) | 28 (4) | 102 |
+| 5, QUARTER | 27 (5) | 32 (0) | 31 (1) | 28 (4) | 118 |
+| **3, VETERAN** | 0 (32) | 27 (5) | 6 (26) | 11 (21) | **44** |
+| 4, VETERAN | 0 (32) | 28 (4) | 16 (16) | 23 (9) | 67 |
+| 5, VETERAN | 5 (27) | 29 (3) | 26 (6) | 25 (7) | 85 |
+
+And the fruit fly trained to fight, the page's opening pilot, `regular` gunners:
+
+| fruit fly trainers | beam | behind | head-on | mixed | down of 128 |
+|---|---|---|---|---|---|
+| 2 | 5 (27) | 18 (14) | 1 (31) | 19 (13) | 43 |
+| 3 (the page) | 19 (13) | 23 (9) | 0 (31) | 21 (11) | 63 |
+
+- **Better gunners do not help the bomber where it is weakest.** From behind, with three trainers, 3, 2 and 5 of 32 survive as the gunners improve. They mostly take away the beam and head-on attacks.
+- **Two trainers with `regular` gunners is the only setting here, not already flown in a round, that is fair by the rule cut in half** (3 of 32 each way from every start, 32 to 96 down in all). Five against VETERAN passes it too, and then failed in its round. That is a warning about any pass on 32 seeds, and the place it failed, from behind, is where two trainers are closest to the limit.
+- **Three against VETERAN gunners already looks beaten.** It was suggested for this round before this table was looked at again: its row was in `docs/BOMBER-JET-FAIR.md` already. It is flown anyway, as suggested, so that the answer rests on a round.
+- **Two would not suit the fruit fly:** its beam falls from 19 to 5. If two trainers go on the page, they are for the GPU Brain.
+- These numbers were seen before registering, and the setups below were chosen knowing them.
+
+## REGISTERED 2026-12-22, before its code and before any fight is flown
+
+**No engine or page change.** Every setup is the page's trainer fight with the GPU Brain trained to fight, at scale 2, from `beam`, `stern`, `head-on` and `mixed`:
+
+| setup | trainers | gunners |
+|---|---|---|
+| **GPU3** (the page) | 3 | `regular` |
+| **GPU2** | 2 | `regular` |
+| **GPU3V** | 3 | VETERAN |
+
+- **The trainers** fly as the page flies them: 240 s, the trim except for those that start on the beam, kept apart. With two, the mixed start is one from behind and one from the beam.
+- **VETERAN** is the jet round's: `delay` 0.325, `sigma` 0.021, `observe` window 0.6 and sigmaRange 0.007. It is a setting chosen there, not a measurement of any gunner.
+
+**Seeds and size.** Fresh seeds 10201-10264 (64). 12 arms, 768 fights.
+
+**What is recorded, per fight:** the bomber's end and when, each trainer's end, the hits on the bomber and the tick it stopped on.
+
+**How bombers are counted:** down is shot down; survived is still airborne; rammed is lost in a collision, and is neither. A fight is **open** if the bomber and at least one trainer are still flying when its time is up. The height round's unflyable-arm rule applies.
+
+**FAIR** is the rule of the rounds before: at least 6 of 64 down and at least 6 surviving from each start, and between 64 and 192 of 256 down in all.
+
+**THE READINGS (fixed now):**
+1. "**TWO TRAINERS MAKE IT FAIR**" if GPU2 is fair. "**NOT SHOWN**" otherwise, naming what fails.
+2. "**VETERAN GUNNERS MAKE IT FAIR**" if GPU3V is fair. "**NOT SHOWN**" otherwise, naming what fails.
+3. "**TODAY'S FIGHT IS NOT FAIR**" if GPU3 is not fair, naming what fails. "**TODAY'S FIGHT IS FAIR**" otherwise.
+4. "**NO START GETS LESS EVEN**" if, from every start, GPU2's bombers down are no more than 6 further from 32 of 64 than GPU3's. "**NOT SHOWN**" otherwise, naming the starts. (A fair total can hide one start traded for another, as the page's did before the beam fix.)
+5. "**TWO TRAINERS RUN TO A FINISH**" if at most 25 of GPU2's 256 fights are open at 240 s. "**NOT SHOWN**" otherwise, saying how many.
+
+**What the readings mean (written now):**
+- **1, 3, 4 and 5 shown:** choosing the GPU Brain trained to fight could set the page to two trainers, as choosing the jet does. That needs no new setting. The other pilots would keep three.
+- **1 shown and 4 not:** two trainers are fair by evening the total while a start gets worse. That start is named, and the case for the change is weaker.
+- **1 not shown because of the attack from behind:** the number does not fix it. One trainer is no answer, since it wins nothing from the beam or head-on, so the page is better left alone.
+- **2 shown and 1 not:** a fair fight would need a new gunner skill on the page. **Both shown:** two trainers are to be preferred, because they need nothing new.
+- **3 "fair":** the 209 was the high side of the draw, and there is less to fix.
+- **A pass within 2 of a limit** should be confirmed on fresh seeds before it goes on the page.
+- Changing the page is Keith's call in every case.
+
+**Also reported, per arm:** bombers down, survived and rammed; trainers lost, by how; the median length of a fight.
+
+**Expectations (written first):**
+
+| expectation | weight |
+|---|---|
+| Reading 1 | 72 |
+| Reading 2 | 3 |
+| Reading 3, not fair | 92 |
+| Reading 4 | 78 |
+| Reading 5 | 97 |
+| No arm unflyable | 95 |
+
+**What it will not say.** It covers scale 2 and the GPU Brain trained to fight. The page's other GPU Brain pilots (untrained, and trained only to fly) bring down almost nothing with three trainers and are not flown. Two trainers in a mixed start leave the head-on attack out.
+
+**Cost:** 768 fights of up to 240 s. The tool will be `tools/ship/bomberGpuFair.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-gpu-fair.json`, is committed unread, then read once with `--read`.
