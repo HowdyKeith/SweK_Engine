@@ -12,7 +12,17 @@
 //   B. THE LOOP AGAINST THE REAL VPX, only if a VPinballX program is under ~/.swek/vpx. The FULL registered play. The rows W0 to WT are READ and PRINTED, NOT ASSERTED, with one line
 //      `VPXLOOPW_JSON {...}` so the rig's result carries the read. Its hard stop is the command's 3,300 s or what is left of 3,480 s of this gate's own clock. With no VPX, B is not run and says so.
 //
-// SABOTAGES: logged below after they were run.
+// SABOTAGES (27, each one edit in its own worktree on its own ports, the gate run whole; C is tools/ship/vpxLoopW.mjs, T is tools/ship/vpxLoopStandin.mjs; red counts in brackets; logged AFTER they were
+// run; the runs with no edit were green):
+//   C: R01 the records not read before a deaf ending (2), R02 a deaf channel played on (2), R03 ask 0 never written (15), R04 kickerr lines dropped (1), R05 the helper once only (2), R06 the helper on this
+//   gate's own process (1), R07 some windows moved is behind (1, after the mend below), R08 a failed helper is behind (1), R09 stage F after a deaf channel (1), R10 a kick without its player (1), R11 the
+//   ask's file one number on (2), R12 an escape without its player (1), R13 the ask files left (1), R14 the record gaps not measured (1), R15 the channel's answer taken for a kick (15), R16 no place for a
+//   ball booked still (crash, exit 1), R17 Round U's script (16), R18 the measures on the first 900 samples (2), R19 Round V's reference (crash), R20 Round V's dead-spot rule (crash), R21 a record during
+//   the escape pressing the player's want (2), R22 the escape cut at 500 ms (2), R23 a channel of 100 ms (11), R24 the helper's answer not read (1, after the mend below).
+//   T: R26 the number never goes on (3), R27 a look every 6 s (2). R25 (ask 0 frees a held ball) is 0 red and EQUIVALENT: ask 0 is answered before any ball is in play.
+//   FOUND, said plainly: (1) before the sweep, the first run of this gate showed a deaf channel reported as `W0 missed`: the job ended with its records unread, so no tick was counted. The command now reads
+//   them first. (2) R07 and R24 were 0 red at first: no run had a helper that moved only some windows, and nothing read a helper's real output. Both have a check now, and were run again.
+//   Section B is NOT swept and has NOT been run against the real VPX.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -70,7 +80,7 @@ try {
         deafask: run("deafask", 48992, "deafask"),
         kickerr: run("kickerr", 48993, "kickerr"),
         deafkick: run("deafkick", 48994, "kicker,deafkick", { limits: { hardStopS: 70 } }),
-        deadleft: run("deadleft", 48995, "deadleft", { limits: { hardStopS: 300 } }),
+        deadleft: run("deadleft", 48995, "deadleft", { limits: { hardStopS: 300 }, putBehind: fakeHelper("deadleft", { read: { windows: 2, moved: 1, front: 0 }, code: 0, err: "", ms: 300 }) }),
         multiball: run("multiball", 48996, "multiball", { limits: { hardStopS: 300 } }),
         nounpause: run("nounpause", 48997, "nounpause"),
     };
@@ -110,6 +120,7 @@ try {
     ok("!! asked 3 s after the ball lay still, so no held ball was booked still; no pulse and no escape at the kicker; each kick is counted as its player's rescue", k.ends.still === 0 && k.balls.length === 3 && k.pulses.length === 0 && k.escapes.length === 0 && W.PLAYERS_W.every((p) => k.rescues[p].kicks === 1 && k.rescues[p].kicksFreed === 1) && k.asks.every((a) => a.balls.length === 1 && a.balls[0][0] === 449 && a.balls[0][1] === 959 && a.written === true),
         `ends ${JSON.stringify(k.ends)}; rescues ${JSON.stringify(k.rescues.X)}; seconds still ${JSON.stringify(k.stillS)}`);
     ok("!! a helper that fails does not stop the play: WB MISSED with its words", k.behind.tries.length === 2 && k.behind.sinceMs === null && st(k, "WB") === "MISSED" && /refused/.test(rd(k, "WB")), rd(k, "WB"));
+    ok("!! a helper that moves only one of two windows has not put them behind: WB MISSED, saying so", Rr.deadleft.behind.sinceMs === null && st(Rr.deadleft, "WB") === "MISSED" && /1 of 2 moved/.test(rd(Rr.deadleft, "WB")), rd(Rr.deadleft, "WB"));
     ok("!! the loop deletes its own ask files at the end (in the runs where the stand-in does not write them again)", ["default", "deafkick", "deadleft", "multiball", "deafask"].every((nm) => askFiles(nm).length === 0), names.map((nm) => `${nm} ${askFiles(nm).length}`).join(", "));
     const da = Rr.deafask, ke = Rr.kickerr;
     ok("!! a script that never answers: the job ends on the channel test, no ball played, nothing pressed; W0 HELD, WC MISSED, all but WT NOT READ, and the words", da.ended === W.DEAF && da.balls.length === 0 && da.launches.length === 0 && da.sent.launches === 0 && da.sent.flips === 0 && st(da, "W0") === "HELD" && st(da, "WC") === "MISSED" && REST.every((id) => st(da, id) === "NOT READ") && da.words === "OUR SCRIPT DOES NOT HEAR AN ASK ON THIS VPX; NO BALL WAS JUDGED" && da.jobSeconds < 60, `${da.ended}; ${da.jobSeconds.toFixed(0)} s; ${rd(da, "WC")}`);
@@ -132,6 +143,12 @@ try {
     } else {
         const own = await C.putBehind(process.pid);
         ok("with no PowerShell the helper answers with a failure and does not throw (the real one is NOT tested in this box)", own.read === null && own.err.length > 0, own.err);
+        const bin = path.join(tmp, "bin"), was = process.env.PATH; fs.mkdirSync(bin);
+        fs.writeFileSync(path.join(bin, "powershell.exe"), "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$0.args\"\necho 'BEHIND windows=3 moved=3 front=0'\necho 'a warning' >&2\n", { mode: 0o755 });
+        process.env.PATH = bin + path.delimiter + was;
+        let fake; try { fake = await C.putBehind(4321); } finally { process.env.PATH = was; }
+        const args = fs.readFileSync(path.join(bin, "powershell.exe.args"), "utf8");
+        ok("!! the helper is started as `powershell.exe -NoProfile -NonInteractive -Command <the text for that process>` and its answer is read (a fake program in PowerShell's place)", args === ["-NoProfile", "-NonInteractive", "-Command", W.behindScript(4321)].join("\n") + "\n" && !!fake.read && fake.read.windows === 3 && fake.read.moved === 3 && fake.read.front === 0 && fake.code === 0 && fake.err === "a warning", JSON.stringify(fake));
     }
     REPORT.table("A: Round W's loop against the stand-in (release mode; NOT VPX), one run each", ["run", "ended", "W0", "WC", "WK", "WF", "WE", "WB", "balls"], names.map((nm, i) => { const x = all[i]; return [nm, x.ended, ...["W0", "WC", "WK", "WF", "WE", "WB"].map((id) => st(x, id)), x.balls.length]; }));
 

@@ -12,7 +12,18 @@
 // 1 and 2 once each with their files left in place, called Gate_Hit twice, and wrote ok=0 err=438 when Gate_Hit raised that error. Round U's check, which was silent on VPX in Round V, answered there too,
 // so that engine does not reproduce VPX's silence and Round V's cause stays unknown. The helper's C# was compiled here (mcs, C# 5) and never run here.
 //
-// SABOTAGES: logged below after they were run.
+// SABOTAGES (52, each one edit to brain/vpxLoopW.mjs in its own worktree, the gate run whole; red counts in brackets; logged AFTER they were run):
+//   the script: P02 FileExists in an If (2), P03 its error not kept (1), P04 the number never goes on (1), P05 ask 0 kicks (1), P06 a failed Gate_Hit says ok=1 (1), P07 kickerr without its number (1),
+//   P08 a kick line without n accepted (1), P50 a look every tick (1). When to ask: P01 4 s still (3), P09 anywhere on the table (1), P10 with a ball in the lane (1), P11 with another ball moving (1),
+//   P12 every 4 s (1), P13 a change of balls does not start the 3 s again (1), P14 numbered from 0 (1), P15 freed read for 1 s (1), P16 an unread kick called not freed (1). WK: P17 ok=0 counts (2),
+//   P18 stray kicks ignored (2), P19 an ask not yet due is a miss (2), P20 late counts (2), P21 a kick before its ask counts (1), P22 twice counts (1), P40 a stray kick with no ask not read (1). The dead
+//   spots: P23 attempts at the kicker (1), P24 no escape first at the left base (2), P25 freed during the escape (2), P26 an escape read from its start (2), P27 an unread attempt as failed (1), P28 an
+//   escape far from the last attempt (1), P52 every escape on the left (2). The measures: P30 net distance for path (1), P31 path 0.45 (2), P32 still under 55 (1), P33 a ball in the lane counted still (1,
+//   after the mend below), P34 an unread rescue counted freed (1). The window: P35 every process's windows (1), P36 activating (1), P37 no window at all is put behind (1). The rows: P38 the channel at 15 s
+//   (1), P39 rows read after a deaf channel (1), P41 every escape in WE (1), P42 half not enough (1), P43 a pause before counts (2), P44 pauses ignored (1), P45 no 60 s minimum (1), P46 30 ms (1), P47 no
+//   deaf words (1), P48 the test turned round (3), P49 still counted (1), P51 gravity from 31.99 (2).
+//   FOUND, said plainly: P33 was 0 red at first: no check had a ball back in the lane with its player still set; one was added and the sabotage run again. P29 (no 5 s between attempts) is 0 red and
+//   EQUIVALENT: an attempt starts the 5 s of stillness again, so no attempt can come sooner whatever that line says.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -126,7 +137,7 @@ ok("!! a window's path is the sum of its steps, at least 0.5: 0.49 over a window
 const REFS = VV.referenceSamplesV(), REFM = W.referenceMeasuresW();
 ok("!! at path 0 it is Round U's gravity on the whole reference; the reference's other measures are Round V's, and Round U's gravity is kept beside", () => { const a = W.gravityMovingOf(REFS.samples, 0), u = U.gravityOf(REFS.samples), v = VV.referenceMeasuresV(); return a.g === u.g && a.kept === u.kept && a.windows === u.windows && J(REFM.gravityU) === J(v.gravity) && J(REFM.strike) === J(v.strike) && J(REFM.speed) === J(v.speed) && J(REFM.place) === J(v.place) && REFM.gravity.g >= 32 && REFM.gravity.g <= 40; }, `gravity ${REFM.gravity.g}, ${REFM.gravity.still} still windows`);
 ok("the reference is handed out as a fresh copy each time", () => { const a = W.referenceMeasuresW(); a.gravity.g = -1; return W.referenceMeasuresW().gravity.g === REFM.gravity.g; });
-ok("!! the seconds still: under 50 VP/s in play, to that sample's player; a fast ball's and nobody's are not counted", () => { const slow = lie(10, 0), fast = fall(36, 20).map((s) => ({ ...s, p: "NONE", seg: 2 })), nobody = lie(5, 40).map((s) => ({ ...s, p: null, seg: 3 })), r = W.stillSecondsOf([...slow, ...fast, ...nobody]), edge = (v) => W.stillSecondsOf(Array.from({ length: 61 }, (_, k) => sample(k / 60, 5 + v * V.SCALE * k / 60, 20))).X; return near(r.X, 10, 0.11) && r.NONE < 0.7 && r.SCRIPTED === 0 && edge(49) > 0.8 && edge(51) === 0; }, J(W.stillSecondsOf(lie(10, 0))));
+ok("!! the seconds still: under 50 VP/s in play, to that sample's player; a fast ball's, nobody's and a ball's back in the lane are not counted", () => { const slow = lie(10, 0), fast = fall(36, 20).map((s) => ({ ...s, p: "NONE", seg: 2 })), nobody = lie(5, 40).map((s) => ({ ...s, p: null, seg: 3 })), lane = lie(5, 60).map((s) => ({ ...s, inLane: true, seg: 4 })), r = W.stillSecondsOf([...slow, ...fast, ...nobody, ...lane]), edge = (v) => W.stillSecondsOf(Array.from({ length: 61 }, (_, k) => sample(k / 60, 5 + v * V.SCALE * k / 60, 20))).X; return near(r.X, 10, 0.11) && r.NONE < 0.7 && r.SCRIPTED === 0 && edge(49) > 0.8 && edge(51) === 0; }, J(W.stillSecondsOf(lie(10, 0))));
 ok("!! the rescues: each kick, pulse and escape to its player, freed counted apart, one with no player to nobody", () => { const r = W.rescuesOf({ kicks: [{ player: "X", freed: true }, { player: "X", freed: false }, { player: null, freed: true }], pulses: [{ player: "NONE", freed: null }], escapes: [{ player: "SCRIPTED", freed: true }] }); return J(r.X) === J({ kicks: 2, kicksFreed: 1, pulses: 0, pulsesFreed: 0, escapes: 0, escapesFreed: 0 }) && r.NONE.pulses === 1 && r.NONE.pulsesFreed === 0 && r.SCRIPTED.escapesFreed === 1; });
 
 console.log("\n6. the window helper's text");
