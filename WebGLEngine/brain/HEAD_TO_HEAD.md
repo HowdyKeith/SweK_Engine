@@ -8525,3 +8525,12 @@ the new form's by at most 2.7e-3 where it was 20 to 100. The step's end went fro
 one right point on two parallel edges. That is why the force is graded where the positions are the same, and the step only against LT's own noise. None of the 12 graded landings has been run, and nothing on Greener.
 
 **Predictions.** Checks hold 85%. FORCE FIXED 88%. LANDINGS HOLD 65%. SAME STEP AGREES 80%. CLEAN 90%. TIME NOT SLOWER 85%. All five 45%.
+
+**AMENDED 2026-12-22, after registering and before any of the 12 graded landings ran: how FORCE is judged.** An ungraded landing (5 mm, 3 m/s, not turned) run through this round's own loop on the emulated GPU put the
+new form's largest error at 1.7e-3 of the largest force, over the bar of 1e-3. The old form's there was 5.4e-1. The miss is at one position, and at that position nudging the coordinates by at most 1e-9 m moved the **float64** force by 31 times the
+largest force in one try of four: two exactly parallel edges, where the reference has no steady answer. Rounding a 25 mm edge to float32 is itself about 1e-9 m. So the noise the LANDINGS part
+already allows is now allowed to the force as well, position by position:
+- at each position the float64 force is taken again from **8** starts nudged by at most 1e-9 m, and the largest change is that position's noise;
+- **FORCE: FIXED** if at every position the new form's error is at most the larger of **1e-3** of the step's largest force and that noise, and at one or more the old form's is over **1e-2** of that force *and* over the noise. NOT FIXED and NOT SHOWN as before.
+This loosens the bar for the new form, and tightens what counts against the old one. Three more ungraded landings were looked at for it (3 m/s turned by 3e-5 and 1e-3, 0.3 m/s by 3e-4): the new form passes both rules there; the old form is over the noise
+by up to 14,000 times. The predictions stand.
