@@ -5695,6 +5695,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the scale-2 stern problem is the trigger's size or the jet's aim.",
     },
     {
+        id: "bomber-stern-aim-old",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-AIM-OLD.md): the old jet's aim astern at scale 2 against the default's, with the default at scale 4 as reference; plain fight; the nose re-run's check; seeds 6101-6132; not yet flown",
+        what: "The stern aim round: astern at scale 2 the default jet's gun line is off 0.0182 rad, almost all pitch, against 0.0043 at scale 4. Whether the old jet does the same was not measured.",
+        how: "Registered: the stern aim round's recorder on OLD-S2, NEW-S2 and NEW-S4; two readings on the angular error.",
+        why: "Whether the scale-2 stern aim problem came with the new default or was always there.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
