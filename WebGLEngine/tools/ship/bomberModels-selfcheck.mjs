@@ -88,7 +88,8 @@ const SCRIPT = `async ({ plain, draco }) => {
     B.shoot("engine 2 (inner left)", 12); B.step(8); out.engine = { shown: B.engineShown(), nacVisible: bomberParts(bg).nacelles.every((x) => x.visible), nacDead: bg.userData.engines[1].nac.material === M.engineDead };
     sel("spheres").checked = true; sel("spheres").dispatchEvent(new win.Event("change")); B.step(1); out.spheres = B.spheresShown(); sel("spheres").checked = false; sel("spheres").dispatchEvent(new win.Event("change")); B.step(1);
 
-    B.step(2700); const st = B.state();
+    B.newFight({ kind: "beam", seed: 7, fighters: 3 });   // 2026-12-22 (the trainers' trim): seed 7 ends with one fighter shot down and two flying; the page's opening fight, seed 1, whose bomber this gate has shot at, now ends with every fighter flying
+    B.step(7200); const st = B.state();
     out.fight = { crafts: st.crafts.map((c) => c.status), dead: M.meshes().map((m) => (pmOf(m) ? pmOf(m).meshes.every((x) => x.material === M.deadMaterial) : null)) };
     // a re-dress AFTER the kills (the box toggled makes new materials): the page marked them dead, so the new models are dark too
     sel("pm_keep").checked = true; sel("pm_keep").dispatchEvent(new win.Event("change"));

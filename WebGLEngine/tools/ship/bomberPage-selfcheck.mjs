@@ -1,4 +1,6 @@
 // WebGLEngine/tools/ship/bomberPage-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
+// SABOTAGED 2026-12-22 (the trainers' trim): W1 no trim -> 18 red (every trainer fight); W2 the trim on the first trainer only -> 15 red; W3 jets given the trainers' guide -> 1 red (the fighter-class row); W4 the hold box
+//   ignored, run again because its rows moved to the fruit fly's beam seed 12 -> 3 red (HOLD FIRE IS WIRED, EVERY CONTROL, A CHANGE TO ANY CONTROL).
 // SABOTAGED 2026-12-22 (the trainers' 240 s): T1 trainers left at 90 s, T2 trainers given the jets' 300 s, T3 jets given 240 s -> 1 red each (the fighter-class row, which reads each fight's length).
 // SABOTAGED 2026-12-22 (middle gunners): M2 the box without the middle option -> 1 red (the middle row); M4 the page starting on middle gunners -> red (the page's own fight, the middle row and those that read the start).
 //   M3 the HTML's `selected` moved to middle -> 0 red, and rightly: the page sets the box from BF.DEFAULT_GUNNERS as it starts, so the mark changes nothing a person sees. M4 is the change that would.
@@ -44,6 +46,7 @@ import { fileURLToPath } from "node:url";
 import * as PB from "../../brain/peerBrain.mjs";
 import * as PF from "../../brain/pilotFlightPolicy.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
+import { GUIDE } from "../../brain/dogfightTask.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as JL from "../../brain/bomberJetLineup.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
@@ -56,7 +59,9 @@ import { weightsHash } from "../../brain/drivePolicy.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** The module's fight at the page's length for trainers (2026-12-22, Keith: "Make them 240 s"; the module's own default stays 90 s). */
-const pageFight = (seed, kind, o = {}) => BF.fight(seed, kind, { seconds: 240, ...o });
+const TRIM = Object.freeze({ ...GUIDE, alphaTrim: true });   // 2026-12-22 (Keith: "Put trim on the page"): the page's trainers fly their guide with the trim
+const pageBuild = (seed, kind, o = {}) => { const b = BF.build(seed, kind, { seconds: 240, ...o }); b.arena.crafts.slice(1).forEach((c) => { c.guide = TRIM; }); return b; };
+const pageFight = (seed, kind, o = {}) => BF.tally(A.runArena(pageBuild(seed, kind, o).arena));
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
 function report(name, detail) { console.log(`  ----  ${name}   ${detail}`); }
@@ -105,8 +110,8 @@ else {
                 const k = sel("kind"); k.value = "beam"; k.dispatchEvent(new Event("change")); const after = { kind: B.state().scenario.kind, fc: B.state().fighterClass }; f.value = "trainer"; f.dispatchEvent(new Event("change")); return { onJet, after, back: { kind: B.state().scenario.kind, fc: B.state().fighterClass } }; })();   // 2026-12-22: picking the jet opens head-on
             out.opts.jet = (() => { B.newFight({ kind: "head-on", seed: 3, fighters: 3, gunners: "regular", f: "pd", b: "pd", hold: true, fc: "jet" }); B.step(9000); const r = { tally: B.tally(), state: B.state() }; return { tally: r.tally, fc: r.state.fighterClass, seconds: r.state.seconds, pilotF: r.state.pilots.f.label, disabled: sel("pilotF").disabled, jetMeshes: B.models.meshes().map((m) => !!m.userData.jet) }; })();   // 2026-12-22: the fighter-class choice
             out.opts.jetBack = (() => { const r = fightOf({ kind: "head-on", seed: 3, fighters: 3, gunners: "regular", f: "pd", b: "pd", hold: true, fc: "trainer" }); return { tally: r.tally, fc: r.state.fighterClass, seconds: r.state.seconds, disabled: sel("pilotF").disabled, pilotF: sel("pilotF").value, jetMeshes: B.models.meshes().map((m) => !!m.userData.jet) }; })();
-            out.opts.holdOn = fightOf({ kind: "beam", seed: 9, fighters: 3, gunners: "green", f: "pd", b: "pd", hold: true }).tally;   // 2026-12-08: beam seed 9, not stern seed 1 -- under the parts trigger (now the default) stern seed 1 never puts a team-mate in the line
-            out.opts.holdOff = fightOf({ kind: "beam", seed: 9, fighters: 3, gunners: "green", f: "pd", b: "pd", hold: false });
+            out.opts.holdOn = fightOf({ kind: "beam", seed: 12, fighters: 3, gunners: "green", f: "dogfight", b: "pd", hold: true }).tally;   // 2026-12-22: the fruit fly, beam seed 12 (was the autopilot, seed 9) -- with the trim no autopilot fight of 120 searched puts a team-mate in the line
+            out.opts.holdOff = fightOf({ kind: "beam", seed: 12, fighters: 3, gunners: "green", f: "dogfight", b: "pd", hold: false });
             out.opts.holdOffChecked = [sel("hold").checked, B.state().crafts.slice(1).map((c) => c.friendlyHits)];
             out.opts.gpuFighters = fightOf({ kind: "beam", seed: 1, fighters: 3, gunners: "regular", f: "gpuDogfight", b: "pd", hold: true }).tally;
             out.opts.flyFighters = fightOf({ kind: "beam", seed: 1, fighters: 3, gunners: "regular", f: "dogfight", b: "pd", hold: true }).tally;
@@ -152,10 +157,10 @@ else {
             out.change = {}; for (const [id, v] of [["gunners", "green"], ["kind", "stern"], ["seed", 7], ["nfight", 2], ["hold", false], ["pilotF", "pd"], ["pilotB", "hand"]]) { set(id, v); sel(id).dispatchEvent(new win.Event("change", { bubbles: true })); const st2 = B.state(); out.change[id] = { tick: st2.tick, crafts: st2.crafts.length, kind: st2.scenario.kind, seed: st2.scenario.seed, gunners: st2.gunners, pf: st2.pilots.f.id, pb: st2.pilots.b.id, hold: st2.crafts[1].holdFire }; }
 
             // ---- a fighter holding fire says so in its sight ----
-            B.newFight({ kind: "beam", seed: 9, fighters: 3, gunners: "green", f: "pd", b: "pd", hold: true }); B.step(1400);   // 2026-12-08: beam seed 9 under the parts trigger first holds at tick 1509 (stern seed 1 no longer holds)
+            B.newFight({ kind: "beam", seed: 12, fighters: 3, gunners: "green", f: "dogfight", b: "pd", hold: true }); B.step(600);   // 2026-12-22: with the trim, the fruit fly's beam seed 12 first holds at tick 665
             let heldAt = null; for (let t = 0; t < 400 && heldAt === null; t++) { B.step(1); const k = B.state().crafts.findIndex((c, i) => i > 0 && c.last && c.last.held); if (k > 0) heldAt = k; }
             out.held = { craft: heldAt, tick: B.state().tick };
-            if (heldAt !== null) { B.setView(heldAt, "gunner"); out.held.texts = B.texts(heldAt); B.newFight({ kind: "beam", seed: 9, fighters: 3, gunners: "green", f: "pd", b: "pd", hold: true }); B.setView(heldAt, "gunner"); B.step(1); out.held.textsEarly = B.texts(heldAt); }
+            if (heldAt !== null) { B.setView(heldAt, "gunner"); out.held.texts = B.texts(heldAt); B.newFight({ kind: "beam", seed: 12, fighters: 3, gunners: "green", f: "dogfight", b: "pd", hold: true }); B.setView(heldAt, "gunner"); B.step(1); out.held.textsEarly = B.texts(heldAt); }
 
             // ---- the engines and the hit spheres: shoot an engine to nothing ----
             B.newFight({ kind: "beam", seed: 1, fighters: 3, gunners: "perfect", f: "pd", b: "pd", hold: true }); B.step(30);
@@ -234,7 +239,7 @@ else {
             b.cards.length === 4 && /^bomber/.test(b.cards[0]) && /PD autopilot/.test(b.cards[0]) && /flying/.test(b.cards[0]) && /hit points 60\/60/.test(b.cards[0]) && /engines ● ● ● ● 4 of 4/.test(b.cards[0]) && /hand rule/.test(b.cards[0]) && b.cards.slice(1).every((t, i) => t.startsWith(`fighter ${i + 1}`) && t.includes(b.labels[0]) && /hit points 20\/20/.test(t) && /rounds 300 left/.test(t)) && /beam 1/.test(b.stat) && /0 of 3 fighters down/.test(b.stat) && /click a window/.test(b.note), `${b.stat}`);
 
         // the brain window's numbers are the pilots' own: the bomber's features are those of THE TRAINER'S WORLD it is shown (scaled down by similarity), the fighter's those of its own state, and the fighter's outputs are its network's, at tick 60
-        const ref = BF.build(1, "beam", { pilot: FLY }).arena; for (let i = 0; i < 60; i++) A.stepArena(ref);
+        const ref = pageBuild(1, "beam", { pilot: FLY }).arena; for (let i = 0; i < 60; i++) A.stepArena(ref);
         const bC = ref.crafts[0], fC = ref.crafts[1], wantB = PF.features(SC.scaleState(bC.state, 2), SC.scaleTarget(bC.last.target, 2)), wantF = PF.features(fC.state, fC.last.target), wantOut = (() => { const c = PF.forward(weightsOf("pilotDogfightWeightsDefault.json"), wantF); return [c.pitch, c.roll, c.yaw, c.throttle * 2 - 1]; })();
         const closeTo = (a, bb, tol) => a.length === bb.length && a.every((v, i) => Math.abs(v - bb[i]) <= tol);
         ok("!! THE BRAIN WINDOW SHOWS THE PILOT'S OWN NUMBERS: at tick 60 the bomber's 18 features are those of the TRAINER'S WORLD it is flown in (position over 2, velocity over sqrt 2: PF.features of the scaled state, to 1e-5) and not of the bomber's own metres, the fighter's are PF.features of its own state, and the fighter's four outputs are what its network gives on those features (the window shows the network deciding NOW, on the state the tick ended in)", closeTo(r.feat60[0], Array.from(wantB), 1e-5) && closeTo(r.feat60[1], Array.from(wantF), 1e-5) && !closeTo(r.feat60[0], Array.from(PF.features(bC.state, bC.last.target)), 1e-3) && closeTo(r.feat60[2], wantOut, 1e-5), `bomber ${closeTo(r.feat60[0], Array.from(wantB), 1e-5)} fighter ${closeTo(r.feat60[1], Array.from(wantF), 1e-5)} not-unscaled ${!closeTo(r.feat60[0], Array.from(PF.features(bC.state, bC.last.target)), 1e-3)} outputs ${closeTo(r.feat60[2], wantOut, 1e-5)} | ${r.feat60[2].map((v) => v.toFixed(4))} vs ${wantOut.map((v) => v.toFixed(4))}`);
@@ -259,8 +264,8 @@ else {
             same(o.jetBack.tally, pageFight(3, "head-on", {})) && o.jetBack.fc === "trainer" && o.jetBack.disabled === false && o.jetBack.pilotF === "pd" && JSON.stringify(o.jet.jetMeshes) === JSON.stringify([false, true, true, true]) && JSON.stringify(o.jetBack.jetMeshes) === JSON.stringify([false, false, false, false]), `jet ${line(o.jet.tally)} / trainer ${line(o.jetBack.tally)}`);
         ok("!! PICKING THE JET OPENS HEAD-ON (2026-12-22, Keith: \"Switch to head-on\"; docs/BOMBER-PAGE-JET.md): from a trainer beam fight, choosing jet in the class list starts a head-on jet fight; the attack can then be set back to beam and the jet stays; back to trainer keeps the attack chosen",
             JSON.stringify(o.jetSwitch) === JSON.stringify({ onJet: { kind: "head-on", fc: "jet" }, after: { kind: "beam", fc: "jet" }, back: { kind: "beam", fc: "trainer" } }), JSON.stringify(o.jetSwitch));
-        const hOn = pageFight(9, "beam", { gunners: "green" }), hOff = pageFight(9, "beam", { gunners: "green", holdFire: false });
-        ok("!! HOLD FIRE IS WIRED: the same beam attack (green gunners, PD fighters, seed 9) with the box checked is the module's fight with the rule on (no friendly hit), with it unchecked the module's fight with it off (11 friendly hits, one fighter lost with all 11 taken from its own side), and the page's cards show it (2026-12-08: was stern seed 1 with 39 friendly hits under the span trigger; under the parts trigger, the default since, that fight puts no team-mate in the line, and 2 of 36 fights searched still do: beam 9 and mixed 10)", same(o.holdOn, hOn) && o.holdOn.friendlyHits === 0 && same(o.holdOff.tally, hOff) && o.holdOff.tally.friendlyHits >= 10 && o.holdOffChecked[0] === false && o.holdOffChecked[1].reduce((a, v) => a + v, 0) === o.holdOff.tally.friendlyHits, `with ${line(o.holdOn)} / without ${line(o.holdOff.tally)}, ${o.holdOff.tally.friendlyHits} friendly`);
+        const hOn = pageFight(12, "beam", { gunners: "green", pilot: FLY }), hOff = pageFight(12, "beam", { gunners: "green", pilot: FLY, holdFire: false });
+        ok("!! HOLD FIRE IS WIRED: the same beam attack (green gunners, the fruit fly trained to fight, seed 12) with the box checked is the module's fight with the rule on (no friendly hit), with it unchecked the module's fight with it off (34 friendly hits, two fighters lost to them), and the page's cards show it (2026-12-22: was the autopilot's beam seed 9, 11 friendly hits; with the trim that fight puts no team-mate in the line)", same(o.holdOn, hOn) && o.holdOn.friendlyHits === 0 && same(o.holdOff.tally, hOff) && o.holdOff.tally.friendlyHits === 34 && o.holdOffChecked[0] === false && o.holdOffChecked[1].reduce((a, v) => a + v, 0) === o.holdOff.tally.friendlyHits, `with ${line(o.holdOn)} / without ${line(o.holdOff.tally)}, ${o.holdOff.tally.friendlyHits} friendly`);
         ok("!! a different pilot for the fighters is a different fight: the GPU Brain trained to fight and the fruit fly trained to fight against the same bomber, gunners and seed are the module's two fights (not each other's)", same(o.gpuFighters, pageFight(1, "beam", { pilot: GPU })) && same(o.flyFighters, pageFight(1, "beam", { pilot: FLY })) && !same(o.gpuFighters, o.flyFighters), `gpu ${line(o.gpuFighters)} / fruit fly ${line(o.flyFighters)}`);
 
         // ---- 3b the controls ----
@@ -291,7 +296,7 @@ else {
         ok("THE FIRING SEAT'S ROW IS LIVE: the seat that was firing has its trigger at +1 and a target at +1 in its row, and the rows of a seat that has no target say -1 and -1", r.firingSeat !== null && rb[2 + r.firingSeat] && rb[2 + r.firingSeat].values[4] === 1 && rb[2 + r.firingSeat].values[5] === 1 && rb.slice(2).some((q) => q.values[5] === -1), rb.slice(2).map((q) => `${q.values[4]}/${q.values[5]}`).join(" "));
         ok("a fighter's window in the gunner's view is the fixed gun's sight: the bore cross is drawn and the pipper or the lead pip is on it in a beam attack", P.fightGunner.cross > 8 && (P.fightGunner.pipper > 15 || P.fightGunner.lead > 15), `${P.fightGunner.cross} cross, ${P.fightGunner.pipper} pipper, ${P.fightGunner.lead} lead`);
         // the sights, against the same fight run here to the same tick: THE GUNNER'S OWN target, the bore, the pipper and the lead pip, to half a pixel, for the seat that was firing and for a fighter's fixed gun
-        const ref2 = BF.build(1, "beam", { pilot: FLY }).arena; for (let i = 0; i < r.firingTick; i++) A.stepArena(ref2);
+        const ref2 = pageBuild(1, "beam", { pilot: FLY }).arena; for (let i = 0; i < r.firingTick; i++) A.stepArena(ref2);
         const rc0 = ref2.crafts[0], rst = r.firingSeat !== null ? rc0.seats[r.firingSeat] : null;
         if (rst) {
             const foe = ref2.crafts.find((o) => o.id === rst.last.target), sg = P.seat.sight, W = Math.round(P.seat.rect.width), H = Math.round(P.seat.rect.height);
@@ -305,7 +310,7 @@ else {
             const exp = V.gunsight(V.gunSightCamera(f1.state, { spec: f1.spec }), G.muzzleOf(f1.state, f1.spec), { pos: foe1.state.pos, vel: foe1.state.vel }, W, H, f1.spec), px = (a, b2) => a && b2 && Math.hypot(a[0] - b2[0], a[1] - b2[1]) < 0.5;
             ok("!! A FIGHTER'S SIGHT IS ITS GUN'S: the fixed gun's sight (the pilot's eye along the gun axis, 0.55 rad across) with the bore, the pipper and the lead pip where flightViews.gunsight puts them for the bomber, to half a pixel", sg && sg.foe === foe1.id && px(sg.bore, exp.bore) && px(sg.pipper, exp.pipper) && px(sg.lead, exp.lead) && Math.abs(sg.range - exp.range) < 1e-6, `range ${sg && sg.range && sg.range.toFixed(2)} / ${exp.range.toFixed(2)}`);
         }
-        ok("!! A FIGHTER HOLDING FIRE SAYS SO IN ITS SIGHT: in a beam attack by PD fighters on green gunners (seed 9; stern seed 1 until the parts trigger became the default, 2026-12-08), the window of a fighter whose trigger is held back for a team-mate says 'HOLD — a team-mate in the line', and the same window at the start of the fight does not", r.held.craft !== null && r.held.texts.some((t) => /^HOLD — a team-mate in the line/.test(t)) && !r.held.textsEarly.some((t) => /^HOLD/.test(t)), JSON.stringify(r.held.texts && r.held.texts.slice(0, 3)));
+        ok("!! A FIGHTER HOLDING FIRE SAYS SO IN ITS SIGHT: in a beam attack by the fruit fly on green gunners (seed 12; the autopilot's seed 9 until the trim, 2026-12-22), the window of a fighter whose trigger is held back for a team-mate says 'HOLD — a team-mate in the line', and the same window at the start of the fight does not", r.held.craft !== null && r.held.texts.some((t) => /^HOLD — a team-mate in the line/.test(t)) && !r.held.textsEarly.some((t) => /^HOLD/.test(t)), JSON.stringify(r.held.texts && r.held.texts.slice(0, 3)));
         // the turrets
         const rotY = (q, v) => { const [x, y, z, w] = q, t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]; return [v[0] + w * t[0] + (y * t[2] - z * t[1]), v[1] + w * t[1] + (z * t[0] - x * t[2]), v[2] + w * t[2] + (x * t[1] - y * t[0])]; };
         const bomber = BM.createBomber(), tur = r.turrets.map((t, k) => { const d = GS.dirAt(bomber.seats[k], t.yaw, t.pitch), g = rotY(t.q, [0, 1, 0]); return Math.hypot(d[0] - g[0], d[1] - g[1], d[2] - g[2]); });

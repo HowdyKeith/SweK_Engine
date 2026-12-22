@@ -96,3 +96,7 @@ Bombers shot down of 64:
 - Reading 5 (80): shown.
 - If reading 1 fails, it fails on head-on (90): it did.
 - No arm unflyable (90): held.
+
+**Keith's call, 2026-12-22:** "Put trim on the page". bomber.html's trainers now fly their guide with `alphaTrim` on (`TRAINER_GUIDE`), whichever pilot is chosen. Only the page changes: `dogfightTask.GUIDE` and `BF.build` are as they were, so the finished rounds still reproduce. Where these docs say "the page today" or "today's aim", they mean the page before this change.
+
+**The page's other four pilots (a check, not a registered round).** They were not flown in the rounds, and get the trim too. 64 fights each, seeds 9601-9616 from every start, `regular` gunners: with and without the trim the untrained fruit fly and GPU Brain down 1 bomber each, the trained-to-fly ones none, and no trainer hits the ground.

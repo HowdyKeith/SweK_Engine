@@ -88,6 +88,8 @@ import * as MF from "/brain/pilotFlightMlp.mjs";
 import * as A from "/brain/dogfightArena.mjs";
 import * as BF from "/brain/bomberFight.mjs";
 import * as JL from "/brain/bomberJetLineup.mjs";
+import { GUIDE } from "/brain/dogfightTask.mjs";
+const TRAINER_GUIDE = Object.freeze({ ...GUIDE, alphaTrim: true });   // 2026-12-22 (Keith: "Put trim on the page", docs/BOMBER-TRIM-CONFIRM.md): a trainer points its gun, not its flight path, at the lead point, as the jets do; the module's trainers keep GUIDE
 const TRAINER_SECONDS = 240;   // 2026-12-22 (Keith: "Make them 240 s", docs/BOMBER-TRAINER-240.md): a trainer that passes head-on is back after about 135 s, past the 90 s this page flew; the module's own default stays 90 s (BF.SECONDS)
 const JET_SECONDS = 300;   // 2026-12-22 (Keith: "Use 300 s for jets"): the rounds behind the jet default flew 300 s, and at scale 2 its bombers came down late, after the re-attacks   // 2026-12-22: the jets' slide and LINE-UP-150 re-attack (docs/BOMBER-DEFAULT-COLLISIONS.md)
 import * as SG from "/brain/seatGunnerPolicy.mjs";   // 2026-11-29 (backlog bomber-gunner-network): the seat-gunner networks, as the gunners' hand
@@ -283,6 +285,7 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up off the beam)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
   fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, seconds: fc === "jet" ? JET_SECONDS : TRAINER_SECONDS, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
+  if (fc === "trainer") arena.crafts.slice(1).forEach((c) => { c.guide = TRAINER_GUIDE; });
   if (fc === "jet") JL.wrapPage(arena, fight.scenario.fighters.map((q) => q.kind));   /* 2026-12-22 (Keith: "lets do the 3 decisions"): the line-up without the slide, and none for a jet that starts on the beam (docs/BOMBER-PAGE-BEAMFIX.md) */
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
   meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : fc === "jet" ? makeJetFighter(i - 1) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
