@@ -42,3 +42,38 @@ Keith, 2026-12-22: "lets do the next 3 rounds" (the third of three).
 **What it will not say.** It covers scale 2, head-on, `regular` gunners, the default, and one spacing.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberDefaultCollisions.mjs`. Its output, `brain/rig-results/bomber-default-collisions.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tools were written. On it, the default lost all three jets to the gunners and left the bomber flying. That was said in the tools' commit.
+
+**The check passed** (no bomber was rammed in either arm).
+
+| arm (64 fights) | shot down | rammed | jets in jet-jet collisions | jets lost to the gunners (of 192) | rounds fired |
+|---|---|---|---|---|---|
+| DEFAULT | 16 | 0 | 10 | **134** | 3,002 |
+| DEFAULT SPACED | 6 | 0 | 16 | **158** | 1,986 |
+
+**The readings:**
+- Jets on jets NOT SHOWN: 16 against 10, more.
+- Rams NOT SHOWN: 0 and 0.
+- Gunfire NOT SHOWN: 6 of 64.
+- **IT COSTS THE KILL:** 16 down to 6.
+- Not VOID.
+
+**Expectations:**
+- Came true: reading 4 (weight 25); not VOID (85).
+- Did not: reading 1 (40), reading 2 (15), reading 3 (75).
+
+**What it shows, and it matters for `bomber.html`, said plainly:**
+- **On the plain fight at scale 2, the default jet loses.**
+  - It brought down 16 of 64 bombers, all by gunfire, with no ram.
+  - The gunners took 134 of its 192 jets.
+- Scale 2 is the bomber's default scale (`physics/mechanics/bomber.mjs` DEFAULT_SCALE), so **this is what the page's new "jet" choice shows by default.**
+- **The rounds behind the default change flew the LINE-UP-150 arena,** the line-up re-attack and the slide. There at scale 2 the same jet brought down 30 of 32 and lost none. On the plain fight it has neither, and it stays under the gunners.
+- **Spacing makes it worse here:** 6 bombers down and 158 jets lost.
+- The jet-jet collisions are 10 of 192 jets without spacing.
+
+**Not measured, said plainly:**
+- The old jet on the plain fight at scale 2 with `regular` gunners. The green round has it with `green`: 21 down, 17 by ram, 29 jets lost.
+- Whether the page should fly the line-up wrapper for jets, or a larger scale. Both are decisions for Keith.

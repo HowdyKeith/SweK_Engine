@@ -55,3 +55,29 @@ The reason, written first: the beam's losses came from the crossing approach und
 **What it will not say.** It covers the beam, `regular` gunners and two scales.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberDefaultBeam.mjs`. Its output, `brain/rig-results/bomber-default-beam.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tools were written. That was said in the tools' commit.
+
+**The check passed in every arm** (no bomber was rammed on the beam).
+
+| arm | shot down | rammed | jets lost to the gunners (of 96) | jets collided | rounds fired | median time to the bomber's loss |
+|---|---|---|---|---|---|---|
+| OLD-S2 | 0 | 0 | 96 | 0 | 12 | -- |
+| NEW-S2 | 0 | 0 | 92 | 4 | 16 | -- |
+| OLD-S4 | 5 | 0 | 87 | 4 | 504 | 120 s |
+| NEW-S4 | **27** | 0 | **56** | 4 | 1,859 | 121 s |
+
+**The readings:**
+- **S2:** rams NOT SHOWN, gunfire NOT SHOWN (0), cost NOT SHOWN, gunners NOT SHOWN. At scale 2 on the beam both jets lose every fight.
+- **S4:** rams NOT SHOWN (0 against 0); **GUNFIRE WINS** (27 against 5); cost NOT SHOWN; gunners NOT SHOWN (56 against 87: 31 fewer, not more).
+- Not VOID.
+
+**Expectations:**
+- Came true: S4 reading 2 (weight 15); not VOID (85).
+- Did not: every other expectation (S2: 20, 15, 20, 25; S4: 20, 20, 25). The 15 on S4 gunfire was a large miss the other way: the new jet won on the beam at scale 4.
+
+**What it shows.**
+- **At scale 4 on the beam, the new default brings down 27 of 32 where the old jet brought down 5,** and loses 56 jets of 96 against 87. That is still a heavy cost, but the first beam result in this tree with the bombers coming down.
+- **At scale 2 on the beam, nothing changes:** every bomber flies on, and the gunners take 92-96 of 96 jets.
