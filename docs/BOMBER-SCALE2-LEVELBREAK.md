@@ -64,3 +64,46 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 96 fights, about a minute. The tool will be `tools/ship/bomberScale2LevelBreak.mjs`. Its output, `brain/rig-results/bomber-scale2-levelbreak.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:**
+- Seeds 15, 11 and 22 (not round seeds) were flown while the tool was written. Seed 22 was searched out as the first seed from 16 on where PITCH-S2 rams.
+- There LEVEL turned the ram into a kill. On 11 LEVEL changed nothing, and SPACED LEVEL removed a jet-jet collision.
+- All of it was said in the tools' commit before the round was flown.
+
+**The check passed:** jet-bomber collisions equalled the bombers rammed in every arm.
+
+| arm | shot down | rammed | down in all | jets in jet-jet collisions | jets collided in all | first attack fired | re-attack fired | targets LEVEL changed |
+|---|---|---|---|---|---|---|---|---|
+| PITCH-S2 | 28 | 4 | 32 | 2 | 6 | 1,490 | 506 | -- |
+| PITCH-S2 LEVEL | **30** | **0** | 30 | 6 | 6 | 1,469 | 657 | 133 |
+| PITCH-S2 SPACED LEVEL | 25 | **0** | 25 | 10 | 10 | 1,030 | 917 | 199 |
+
+**The readings:**
+- **LEVEL:** **THE LEVEL BREAK TAKES OUT THE RAMS** (4 to 0); **GUNFIRE STILL WINS** (30); the cost NOT SHOWN (30 down against 32).
+- **SPACED LEVEL:** THE LEVEL BREAK TAKES OUT THE RAMS (4 to 0); GUNFIRE STILL WINS (25); **IT COSTS THE KILL** (25 against 32); the jet collisions NOT SHOWN (10 against 2: more, not fewer).
+- Not VOID.
+
+**Expectations:**
+- Came true: LEVEL readings 1 (weight 40) and 2 (55); SPACED LEVEL readings 1 (40), 2 (50) and 3 (20); not VOID (85).
+- Did not: LEVEL reading 3 (15); SPACED LEVEL reading 4 (50).
+
+**What it shows.**
+- **A climb on the break within 3 m of the bomber's centre height removes the scale-2 rams:** 4 to 0 in both arms. With the pitch gain alone it does so while bringing down 30 of 32 by gunfire.
+- **The jets' collisions with each other did not fall here:**
+  - PITCH-S2 itself had only 2 on these seeds, against 8 in each of the last two rounds.
+  - LEVEL had 6, and SPACED LEVEL 10, the opposite of the spacing round's result.
+  - With counts this small, the jet-jet number moves a lot from one set of seeds to the next. This round cannot say spacing helps or hurts.
+- **Spacing cost first-pass fire again** (1,490 to 1,030 rounds) and, here, seven kills.
+
+**For the default decision, said plainly:**
+- The pitch gain with LEVEL BREAK is the first combination tried at scale 2 that brings bombers down by gunfire with no ram.
+- It has been flown on one set of 32 seeds at scale 2 only.
+- LEVEL BREAK has not been flown at scales 3 and 4, where the pitch gain already rams none.
+
+**Not measured, said plainly:**
+- LEVEL BREAK at scales 3 and 4, or astern.
+- Why the jet-jet collisions vary so much between seed sets.
+
+No default is changed.

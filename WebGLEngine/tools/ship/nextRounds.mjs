@@ -5633,7 +5633,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale2-levelbreak",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE2-LEVELBREAK.md): at scale 2 with the pitch gain, the break asked to climb when the jet is within 3 m of the bomber's centre height, alone and with spacing; rams, gunfire, the kill, jet collisions; seeds 5201-5232; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE2-LEVELBREAK.md RESULT): THE LEVEL BREAK TAKES OUT THE RAMS in both arms (4 to 0) and GUNFIRE STILL WINS (LEVEL 30, SPACED LEVEL 25); SPACED LEVEL also COSTS THE KILL (25 against 32); jet collisions NOT SHOWN (10 against 2; PITCH-S2 had 2 on these seeds against 8 before). Check passed; seeds 15, 11 and 22 seen early (22 searched out)",
         what: "The scale-2 rams round: every ram came on the first pass after the break had fired, within 1 m of the bomber's centre height, where the break's up-or-down choice barely moves the jet. Spacing cut the jet-jet collisions but not the rams.",
         how: "Registered: LEVEL BREAK (a climb on break ticks within 3 m of the centre height), alone and with the spacing round's aim parts; the scale-2 rounds' collision record and check.",
         why: "Whether the remaining scale-2 rams come from the break's choice at the centre line.",
