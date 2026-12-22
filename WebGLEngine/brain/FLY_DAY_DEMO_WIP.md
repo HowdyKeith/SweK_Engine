@@ -534,7 +534,7 @@ Everything below is the abstract life only, on the homing round's own audit live
 **Why these numbers (inferences).**
 - FAR's world differs from the abstract life by:
   - parallax of at most 2.3°;
-  - a change in landmark size of at most 8% (Ω goes as 1/d²);
+  - a change in landmark size of at most 9% (Ω goes as 1/d², and d stays within 300 ± 12.1 cm; corrected from "8%" in the same hour, before any stage-2 code);
   - the band's sampling, about 1 to 2% of a landmark's area.
 - Each of these should cost well under 0.02.
 - NEAR's parallax is 6 to 11° in a typical windy half, and up to about 30° at the farthest. A near landmark also grows as the fly walks toward it, and then dominates the drive.
