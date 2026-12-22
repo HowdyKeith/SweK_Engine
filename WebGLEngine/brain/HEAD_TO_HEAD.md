@@ -8391,3 +8391,37 @@ worst gaps were 5.33e-5 m on DRAPE (the step above), 3.98e-7 on FOLD, 6.97e-8 on
 own option, `deviceStep`; the older `resident` option stays as it was, because H133 and H140 drive it). With self-contact off the per-iteration
 path stays, since this round did not time that. Counts of 5, 10 or 20 set by hand run on it too and were not timed. Held by nedoLabResident-selfcheck
 rows 3 and 9 to 11, and run in Chromium on an emulated GPU through every sheet and switch.
+
+## Round H180, REGISTERED 2026-12-22 -- H136's gap on DRAPE: does the lab's own step wobble as much there?
+
+**Why.** H136 paired the resident step (R) with the lab's per-iteration path (W', the network and DAT on the GPU in float32) and found them 2.37e-4 m apart at DRAPE's step
+70, against a bar of 5e-6 m, with no cause. It kept only the worst step. H179's rehearsal then found a different DRAPE step (59) where the lab's own step is
+ill-conditioned: moving its start by a nanometre moved its end by 1.9e-5 m. This round asks whether step 70 is the same kind of step.
+
+**Paths.** H136's, unchanged: DRAPE at 10 iterations, self-contact on, the exact gradient, H119's network; W' drives for 150 steps from rest, and R takes each step from W''s state. Run
+here on the emulated GPU (SwiftShader), where H136 ran. R's code has changed since (H177 added routes beside this one); H136's route is meant to be the same.
+
+**Probes.** From the same start state, W' takes the step again:
+- **nudged:** every free coordinate of the start moved by at most **1e-9 m**: **16** tries at each step over the bar (the 10 largest if there are more), **8** at each
+  control. Controls are the steps in contact whose number divides by 5 and which are under the bar;
+- **other arithmetic** (steps over the bar only): the same step with DAT in float64 on the CPU, with the network in float64 on the CPU, and with both. Same algorithm, different rounding.
+
+**Checks (all must hold, else NOT WEIGHED):** (1) 150 paired steps, both paths finite, pins on target; (2) the pair sets agree at every step, as in H136; (3) W' taken again with no nudge
+ends bit for bit where it did, so any move a probe shows is the probe's; (4) at least 15 controls.
+
+**Verdict, five parts:**
+- **REPRODUCED** if the worst step is 70 and its gap is within 10% of 2.37e-4 m; else NOT REPRODUCED, and what follows is about the steps this run finds over the bar;
+- **TOUCHY** if at every step over the bar the nudged W' moves by more than 5e-6 m, and at 90% or more of the controls it does not; else NOT TOUCHY;
+- **SIZE REACHED** if at the worst step the probe that moves W' most moves it by at least **half** of the gap; else SIZE NOT REACHED;
+- **SAME PLACE** if that probe's move and the gap point the same way: |cosine| of (probe - W') and (R - W') over all coordinates at least **0.9**; else ELSEWHERE;
+- **JUMP** if, following the worst step iteration by iteration, one iteration multiplies the gap by 10 or more (gaps under 1e-8 m counted as 1e-8); else GROWTH.
+
+**EXPLAINED** if TOUCHY, SIZE REACHED and SAME PLACE all hold; else NOT EXPLAINED. H136's verdict (DOES NOT HOLD, on its bar) stands either way. EXPLAINED means that the miss
+belongs to the step and not to R's code.
+
+**Reported, not graded:** the gap at every step; the cosine at the controls, which shows whether a high one is automatic; how near any probe ends to R's end; which vertices move; and at the
+iteration where the gap opens, whether either path refreshed its snapshot and what DAT cut there.
+
+**Seen before registering:** H136's result, and H179's step 59, on the tiled network and the device step. Nothing has been run on step 70.
+
+**Predictions.** Checks hold 85%. REPRODUCED 75%. TOUCHY 75%. SIZE REACHED 60%. SAME PLACE 75%. JUMP 60%. EXPLAINED 50%.
