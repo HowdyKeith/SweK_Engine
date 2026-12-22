@@ -1,16 +1,18 @@
 // WebGLEngine/tools/ship/headToHead182-selfcheck.mjs -- gate for Round H182 (brain/HEAD_TO_HEAD.md): tools/ship/headToHead182.mjs.
 // The edge forms themselves are gated by physics/learned/clothPairsWgsl-selfcheck.mjs, H179's loops by their own. Rows 1-6 touch no GPU (4 and 5 run the
 // round's loops on stand-in arms); row 7 takes one step of a landing that is not one of the 12 on this box's GPU, through the round's loop.
-// SABOTAGED 2026-12-22 in a scratch worktree beside an unbroken control: the library 35 ways (rows 1-6) and the shared GPU code 8 ways (row 7), all red by name:
-// halves 4 mm apart (1, 2, 5); the turn dropped (2); the upper half rises (2, 5); the whole sheet folded (2, 5, 5c); the noise from one try, the least of the tries, or
-// nudging held vertices (5c), or zero (5, 5c); a pair's numbers on the wrong corners (5c); the lagged gradient in the force, both device steps on the old form, a device step
-// started from the step's end, its gap taken from the start, only the last position kept, simulators not freed (5); forms not alternated or swapped in the times (5b); the
-// force's share of its own position, the old form not asked to fail, either landing limit or the 5e-6 ignored, any gap explained, touchy steps uncounted, the old form's
-// crossings or the whole run's time graded, a move without the force or though slower (3); the noise or the nudge not allowed (3, 4, 6); a move though not weighed, a
-// software adapter, a landing's pins, the contact steps or the landed minimum unchecked (4). GPU: the step ignores the option (7, 7b), only the host-paired or only the
-// device-paired step takes it, the new form is the default, the check kernel ignores it, the numerator's sign turned, the old denominator kept (7), an unknown form taken (7b).
-// Missed at first and mended: held vertices nudged (DRAPE holds none, so 5c now holds two), a pair's corners swapped (5c now sums a float64 kernel), the gap taken from the
-// start (the stand-in moved a point the lab's step does not move) and the new form as the default (row 7 now steps one built without the option).
+// SABOTAGED 2026-12-22 in a scratch worktree beside an unbroken control: the library 45 ways (rows 1-6) and the shared GPU code 8 ways (row 7), all red by name, every one
+// run again after the second amendment. Halves 4 mm apart (1, 2, 5); the turn dropped (2); the upper half rises (2, 5); the whole sheet folded (2, 5, 5c); the noise from one
+// try, only the last try kept, held vertices nudged, a pair's numbers on the wrong corners (5c); the sheet's noise zero (5, 5c). What counts: the sheet's noise used for every
+// vertex, 8 x or only 12 x a vertex's noise, an error that is no number left out (5c), a vertex's noise from one axis (5, 5c); the new form's counted errors or the sheet-wide
+// bar not asked, the old form's uncounted errors taken or its failure not asked, a share of the position's own force, or one that is no number taken as none (3), the forms
+// swapped (3, 4, 6). The loops: the lagged gradient in the force, both device steps on the old form, a device step started from the step's end, its gap taken from the start,
+// only the last position kept, simulators not freed (5); forms not alternated or swapped in the times (5b). The verdict: either landing limit or the 5e-6 ignored, any gap
+// explained, touchy steps uncounted, the old form's crossings or the whole run's time graded, a move without the force or though slower (3); the noise or the nudge not allowed
+// (3, 4, 6); a move though not weighed, a software adapter, a landing's pins, the contact steps or the landed minimum unchecked (4). GPU: the step ignores the option (7, 7b),
+// only the host-paired or only the device-paired step takes it, the new form is the default, the check kernel ignores it, the numerator's sign turned, the old denominator kept
+// (7), an unknown form taken (7b). Missed at first and mended: held vertices nudged (DRAPE holds none, so 5c now holds two), a pair's corners swapped (5c now sums a float64
+// kernel), the gap taken from the start (the stand-in moved a point the lab's step does not move) and the new form as the default (row 7 now steps one built without the option).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
