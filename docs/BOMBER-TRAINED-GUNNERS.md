@@ -110,3 +110,49 @@ Also seen, three fruit fly trainers: the `middle` sight with FLYNET 16 down and 
 **What it will not say.** It covers scale 2. The networks reward firing, and rounds are free: whether a crew would fire like that is not asked. The battleship's networks and the `middle`, `ace` and `perfect` sights are not flown.
 
 **Cost:** 2048 fights of up to 300 s. The tool will be `tools/ship/bomberTrainedGunners.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trained-gunners.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberTrainedGunners.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber lived through every FLY3 and FLY3R fight and went down in half of the page's. Twenty-one sabotages went red by name and are in the gate's header; one of them showed a gate row trusting the tool's own file names, and the row was tightened before the round. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 64 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 256 | rounds a fight | fair? |
+|---|---|---|---|---|---|---|---|
+| PAGE: 3 fruit fly, `regular`, the rule | 43 (21) | 42 (22) | **3** (61) | 34 (30) | 122 | about 450 | no |
+| **FLY3: 3 fruit fly, `green`, FLYNET** | 27 (37) | 26 (38) | **18** (46) | 23 (41) | **94** | about 2300 | **yes** |
+| MLP3: 3 fruit fly, `green`, GPUNET | 14 (50) | 21 (43) | 11 (53) | 15 (49) | 61 | about 2200 | no |
+| **FLY4: 4 fruit fly, `green`, FLYNET** | 45 (19) | 42 (22) | 35 (29) | 50 (14) | **172** | about 2500 | **yes** |
+| **MLP4: 4 fruit fly, `green`, GPUNET** | 33 (31) | 39 (25) | 26 (38) | 46 (18) | **144** | about 2500 | **yes** |
+| FLY3R: 3 fruit fly, `regular`, FLYNET | 2 (62) | 2 (62) | 0 (64) | 0 (64) | 4 | about 1600 | no |
+| **BRAIN3: 3 GPU Brain, `green`, FLYNET** | 14 (50) | 36 (28) | 42 (22) | 27 (37) | **119** | about 2100 | **yes** |
+| **JET2: 2 jets, `green`, FLYNET** | 22 (42) | 57 (7) | 55 (9) | 46 (18) | **180** | 135 to 1240 | **yes** |
+
+(Rounds are the medians of the four starts, rounded.)
+
+**THE READINGS:**
+1. **TRAINED GUNNERS MAKE THE FRUIT FLY'S FIGHT FAIR: FLY3, FLY4, MLP4.** MLP3 misses by 3 bombers in all: 61 down, 64 needed.
+2. **HEAD-ON OPENS UP:** 3 of 64 down on the page, 18 with FLY3.
+3. **THE EVENEST IS MLP4:** 144 of 256 down, 16 from even.
+4. **THE SAME GUNNERS SUIT THE GPU BRAIN:** 119 of 256 down, 9 from even.
+5. **THE SAME GUNNERS SUIT THE JETS,** narrowly: from behind 7 bombers survive, 6 needed.
+6. **ON THE DEFAULT SIGHT THE TRAINERS ARE HOPELESS:** 4 of 256 bombers down.
+7. **TODAY'S OPENING FIGHT IS NOT FAIR:** head-on, 3 of 64 down.
+
+**What it means (per the meaning written first).**
+- **1 names FLY3, and 4 and 5 are shown:** one set of gunners suits every fight on the page, with three trainers for either pilot and two jets. The page could open with the green sight and FLYNET. **For the jets that needs confirming first:** their pass is within 2 of a limit, and from behind these gunners do worse than the page's own (7 survive, against 18 in `docs/BOMBER-JET-FAIR.md`).
+- **6 is shown,** so whatever else is decided, picking a hand trained for this bomber could set the sight to `green`. Today the page lets a person end the trainers' chances with one box and does not say so.
+- **FLY3's four starts are the most alike in the round:** 27, 26, 18 and 23 of 64 down. It leans to the bomber (94 of 256). A fourth trainer turns it round (172).
+- **The gunners fire about five times as much,** and shoot down more trainers: 637 of 768 with FLY3, 548 on the page.
+- Changing the page is Keith's call.
+
+**Expectations against the outcome:**
+- Reading 1 names FLY3 (85), FLY4 (80) and MLP4 (88): yes. MLP3 (55): **no**.
+- Reading 2 (70): shown.
+- Reading 3 names MLP4 (60): yes.
+- Reading 4 (90) and 5 (78): shown.
+- Reading 6 (97): shown.
+- Reading 7, not fair (60): yes.
+- No arm unflyable (92): held.
