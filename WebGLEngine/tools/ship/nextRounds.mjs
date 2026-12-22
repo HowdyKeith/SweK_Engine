@@ -5933,6 +5933,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the trim can go on the page, and for which pilots.",
     },
     {
+        id: "bomber-small-lead",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SMALL-LEAD.md): the page's trainer fight (the trim) with no lead, a 1 s lead always, or a 3 s lead only while closing faster than 70 m/s, for the fruit fly and the GPU Brain, regular gunners, 240 s, all four starts; seeds 9701-9764; not yet flown",
+        what: "With the trim the page's trainer fight is a contest from every start but head-on (3 of 64); the full lead fixes head-on and spoils the beam and behind.",
+        how: "Registered: twenty-four arms, no engine or page change; whether a small lead or a lead on the head-on pass only is fair from every start, by rules written first.",
+        why: "Head-on is the one start the page's default trainer fight still cannot win.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
