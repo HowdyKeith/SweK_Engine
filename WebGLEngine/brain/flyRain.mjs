@@ -34,7 +34,7 @@ export function makeConeEye(eye = F.makeEye(), rays = RAIN_RUNS.rays) {
     for (let j = 0; j < 36; j++) for (let i = 0; i < 72; i++) { const d = F.dirOf(-180 + (i + 0.5) * 5, -90 + (j + 0.5) * 5); for (let c = 0; c < n; c++) if (d[0] * eye.dirs[3 * c] + d[1] * eye.dirs[3 * c + 1] + d[2] * eye.dirs[3 * c + 2] >= near) patches[j * 72 + i].push(c); }
     return { eye, n, rays, dirs, wt, k4, cutCos: Math.cos(cut), coneArea: (Math.PI * fw * fw) / (4 * Math.LN2), ang: (2 * reach) / Math.sqrt(rays), patches };
 }
-const patchOf = (f) => Math.min(35, Math.floor((Math.asin(f[2] > 1 ? 1 : f[2] < -1 ? -1 : f[2]) / DEG + 90) / 5)) * 72 + Math.min(71, Math.floor((Math.atan2(-f[1], f[0]) / DEG + 180) / 5));
+export const patchOf = (f) => Math.min(35, Math.floor((Math.asin(f[2] > 1 ? 1 : f[2] < -1 ? -1 : f[2]) / DEG + 90) / 5)) * 72 + Math.min(71, Math.floor((Math.atan2(-f[1], f[0]) / DEG + 180) / 5));
 
 /** The garden without its drops, from pose P at time t: every ray's direction in the world and its luminance, and each cell's value. Kept, so a flight redraws only what changes. */
 export function backdrop(E, W, P, t) {
@@ -42,10 +42,10 @@ export function backdrop(E, W, P, t) {
     for (let i = 0; i < N; i++) { const d = V.toWorld(P, [E.dirs[3 * i], E.dirs[3 * i + 1], E.dirs[3 * i + 2]]); rays[3 * i] = d[0]; rays[3 * i + 1] = d[1]; rays[3 * i + 2] = d[2]; L[i] = R.lumaOf(R.look(W, P.eye, d, E.ang, t)); values[(i / E.rays) | 0] += E.wt[i % E.rays] * L[i]; }
     return { P, t, rays, L, values };
 }
-/** The backdrop's cells with the predator put in: only the rays that meet the ball change. */
-export function withBall(E, bd, ball) {
+/** The backdrop's cells with the predator put in: only the rays that meet the ball change. `lit`: the light on it against the daylight (1 without a flash). */
+export function withBall(E, bd, ball, lit = 1) {
     const v = Float64Array.from(bd.values), eye = bd.P.eye; if (!ball) return v;
-    for (let i = 0; i < bd.L.length; i++) { const d = [bd.rays[3 * i], bd.rays[3 * i + 1], bd.rays[3 * i + 2]], s = R.hitBall(ball, eye, d); if (s > 0 && !(d[1] < 0 && -eye[1] / d[1] <= s)) v[(i / E.rays) | 0] += E.wt[i % E.rays] * (R.lumaOf(R.ballColour((eye[1] + s * d[1] - ball.c[1]) / ball.r)) - bd.L[i]); }
+    for (let i = 0; i < bd.L.length; i++) { const d = [bd.rays[3 * i], bd.rays[3 * i + 1], bd.rays[3 * i + 2]], s = R.hitBall(ball, eye, d); if (s > 0 && !(d[1] < 0 && -eye[1] / d[1] <= s)) v[(i / E.rays) | 0] += E.wt[i % E.rays] * (R.lumaOf(R.ballColour((eye[1] + s * d[1] - ball.c[1]) / ball.r, lit)) - bd.L[i]); }
     return v;
 }
 /** The rays that look at ground near enough to show rings, found once a backdrop. */
@@ -59,14 +59,14 @@ export const fallSteps = (len, flat) => Math.max(1, Math.min(64, Math.ceil(len /
  * The drops of the frame that starts at time t, laid over cell values: each drop covers its own solid angle for its share of the frame and shows `dropGrey`. A drop behind the predator (`ball`) is hidden. `gain` multiplies every
  * drop's effect (set STRONGER; 1 is the rain as it is). Returns new values.
  */
-export function withRain(E, P, rain, t, values, { gain = 1, exposure = R.GARDEN.exposure, ball = null } = {}) {
+export function withRain(E, P, rain, t, values, { gain = 1, exposure = R.GARDEN.exposure, ball = null, lit = 1 } = {}) {
     const out = Float64Array.from(values), cd = E.eye.dirs, p = {};
     for (let i = 0; i < rain.n; i++) {
         R.dropAt(rain, i, t, p); const r = rain.D[i] / 20, len = rain.v[i] * exposure, dx = p.x - P.eye[0], dz = p.z - P.eye[2], flat = Math.sqrt(dx * dx + dz * dz), m = fallSteps(len, flat);
         for (let s = 0; s < m; s++) {
             const y = p.y - (len * (s + 0.5)) / m; if (y < 0) break;
             const dy = y - P.eye[1], d = Math.sqrt(flat * flat + dy * dy), w = [dx / d, dy / d, dz / d]; if (ball) { const h = R.hitBall(ball, P.eye, w); if (h > 0 && h < d) continue; }
-            const f = V.toFly(P, w), omega = (gain * 2 * Math.PI * (1 - Math.cos(Math.asin(Math.min(1, r / d))))) / m, grey = R.dropGrey(w[1]);
+            const f = V.toFly(P, w), omega = (gain * 2 * Math.PI * (1 - Math.cos(Math.asin(Math.min(1, r / d))))) / m, grey = R.dropGrey(w[1], lit);
             for (const c of E.patches[patchOf(f)]) { const q = f[0] * cd[3 * c] + f[1] * cd[3 * c + 1] + f[2] * cd[3 * c + 2]; if (q < E.cutCos) continue; const th = Math.acos(q > 1 ? 1 : q); out[c] += ((omega * Math.exp(-E.k4 * th * th)) / E.coneArea) * (grey - values[c]); }
         }
     }

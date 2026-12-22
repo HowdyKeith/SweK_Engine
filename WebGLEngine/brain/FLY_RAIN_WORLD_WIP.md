@@ -188,3 +188,15 @@ Fresh rain seeds 201 to 210; the flash has the same seed. Stage 1's eye (64 rays
 | C2 | seed 201's DUSK flight drawn by the card fires if the key's does, and not if not | 65 % |
 
 Run once by `tools/ship/flyStormRun.mjs`; the record is committed unread and read once; no bound moves after that. **What it will not say:** that lightning scares flies. The model has one looming pathway and no adaptation, and 3.1's light is an estimate.
+
+### 3.5 Seen and settled between the registration and the run
+
+No forecast, bound or set of 3.3 and 3.4 has moved. Written before the run:
+
+* **Practice flights, seeds 1 to 4 (not registered).** They showed that the dry flight can fire: seed 1 did (65 spikes), three others did not. Taken apart, none of the ground's light, the cloud, the glow or the channel set it off alone; only together. So T2,
+  written after a probe that was silent in the dry at every strength, is more doubtful than its 75 %. DUSK fired on both practice seeds flown, BRIEF on the one, and the LOOM flight still escaped. These were flown before the two faults below were mended.
+* **Two faults the gates found, mended before the run.** The channel wanders on its way down, and it was the cloud end that stood at the drawn direction and distance, so a strike "at 100 m" could land 150 m off to the side; now the foot stands there. And
+  the points that spread a piece of channel over the lenses were even in metres, not in angle, which gave a tall piece too much light near its top.
+* **3.1 did not say how light falls on the ground.** The 0.44 and 4.4 are the straight light itself. On level ground it arrives at a slant, so the ground, the predator and the drops get 0.30 of an afternoon's light (3.0 of a dusk's) at 100 m, the cloud's part included.
+  The glow and the channel are made from the full 0.44 and 4.4. The predator gets the level ground's light on every side, like stage 1's daylight; a real one would be lit on the side facing the strike.
+* **The field's power eta is 2.** The first drawings used 3 and had few branches; 2 was taken by looking at the drawings, before any flight.
