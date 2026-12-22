@@ -64,7 +64,8 @@ Against the old jet on the same seeds:
 - **How it is checked:**
   - `tools/ship/bomberJetLineup-selfcheck.mjs` holds the page module equal, fight for fight, to the tools' `slidePilot` and `lineupPilot` with LINEUP150. It flies four fights across scales 2 and 4, head-on and astern.
   - `bomberPage-selfcheck` holds the page's jet fight equal to that arrangement.
-- **Not changed, said plainly:**
-  - The page's fights still last `BF.SECONDS`, **90 s**. The rounds flew 300 s, and at scale 2 the line-up arena's bombers came down late: a median 184 s with `perfect` gunners in `docs/BOMBER-LEVELBREAK-REACH.md`.
-  - So a page jet fight may end before the re-attacks finish. This was not measured on the page.
+- **Jet fights on the page last 300 s** (Keith, 2026-12-22: "Use 300 s for jets"), as the rounds flew. The trainer keeps `BF.SECONDS`, 90 s.
+  - The page reports each fight's length in its state hook.
+  - `bomberPage-selfcheck` checks 300 s for the jet and 90 s for the trainer. Its first sabotage went 0 red, because seed 3's jet fight ends inside 90 s; the length check was added for that.
+  - Not measured: how the page's own jet fights end at 300 s across many seeds. The fights are the LINE-UP arena's, so the scale-2 and scale-4 rounds above are the evidence.
 

@@ -87,7 +87,8 @@ import * as PF from "/brain/pilotFlightPolicy.mjs";
 import * as MF from "/brain/pilotFlightMlp.mjs";
 import * as A from "/brain/dogfightArena.mjs";
 import * as BF from "/brain/bomberFight.mjs";
-import * as JL from "/brain/bomberJetLineup.mjs";   // 2026-12-22: the jets' slide and LINE-UP-150 re-attack (docs/BOMBER-DEFAULT-COLLISIONS.md)
+import * as JL from "/brain/bomberJetLineup.mjs";
+const JET_SECONDS = 300;   // 2026-12-22 (Keith: "Use 300 s for jets"): the rounds behind the jet default flew 300 s, and at scale 2 its bombers came down late, after the re-attacks; the trainer keeps BF.SECONDS (90 s)   // 2026-12-22: the jets' slide and LINE-UP-150 re-attack (docs/BOMBER-DEFAULT-COLLISIONS.md)
 import * as SG from "/brain/seatGunnerPolicy.mjs";   // 2026-11-29 (backlog bomber-gunner-network): the seat-gunner networks, as the gunners' hand
 import * as MG from "/brain/seatGunnerMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
@@ -279,7 +280,7 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
   fc = fc === "jet" ? "jet" : "trainer"; el("fclass").value = fc; el("pilotF").disabled = fc === "jet";   // 2026-12-22: the jet flies its class's own autopilot (BF.DEFAULT_JET)
   pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
-  fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
+  fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, ...(fc === "jet" ? { seconds: JET_SECONDS } : {}), pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
   if (fc === "jet") JL.wrapJets(arena);   /* 2026-12-22: the jets fly the slide and the LINE-UP-150 re-attack, as the rounds behind their default did */
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
@@ -555,7 +556,7 @@ Promise.all([ready, planeModelsReady]).then(async () => {
 window.__bomber = {
   ready,
   models: { ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, deadMaterial: HULL_DEAD, engineDead: ENGINE_DEAD },
-  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, fighterClass: fight.fighterClass, closest: arena.closest, rounds: arena.rounds.length,
+  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, fighterClass: fight.fighterClass, seconds: arena.seconds, closest: arena.closest, rounds: arena.rounds.length,
     crafts: arena.crafts.map((c) => ({ id: c.id, team: c.team, name: c.name, status: c.status, pos: c.state.pos.slice(), vel: c.state.vel.slice(), hits: c.hits, taken: c.taken, hp: c.hp, fired: c.gun.fired, ammo: c.gun.ammo, friendlyHits: c.friendlyHits, held: c.held, holdFire: c.holdFire, enginesRunning: c.enginesRunning,
       seats: c.seats.map((s) => ({ id: s.seat.id, name: s.seat.name, yaw: s.state.yaw, pitch: s.state.pitch, fired: s.state.gun.fired, ammo: s.state.gun.ammo, last: s.last && { fire: s.last.fire, target: s.last.target } })), last: c.last && { foe: c.last.foe, fire: c.last.fire, held: c.last.held, target: c.last.target, controls: c.last.controls } })),
     log: log.slice(), pilots: { f: { id: pilots.f.id, label: pilots.f.label }, b: { id: pilots.b.id, label: pilots.b.label } }, gunners: fight.gunners, hand: { id: gunnerHand.id, label: gunnerHand.label, net: !!fight.network } }; },
