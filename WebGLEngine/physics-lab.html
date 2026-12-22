@@ -811,6 +811,8 @@ const FORMULAS = {
   flag:      { formula: "v += (gravity + wind\u00b7sampled)\u00b7dt,  then the XPBD cloth solve", chain: ["wind field", "sampled force", "cloth constraints", "billow"] },
   pile:      { formula: "Coulomb:  |\u0394v_tangential| \u2264 \u03bc\u00b7depth", chain: ["gravity", "grain contacts", "friction \u03bc", "angle of repose"] },
   stretch:   { formula: "compliance(edge) = warp or weft, by edge direction", chain: ["edge direction", "per-edge compliance", "XPBD", "directional sag"] },
+  soft:      { formula: "min over x of  m|x \u2212 x\u0303|\u00b2/2dt\u00b2 + \u222b(\u03bc/2(|F|\u00b2\u22123) + \u03bb/2(J\u22121\u2212\u03bc/\u03bb)\u00b2) + floor + friction", chain: ["free fall", "tetrahedra", "floor contact", "learned or L-BFGS step"] },
+  rigid:     { formula: "min over poses of  inertia/dt\u00b2 + k/2|anchor gap|\u00b2 + k/2|axis gap|\u00b2 + floor + friction", chain: ["free motion", "hinges", "floor contact", "learned or L-BFGS step"] },
   swirl:     { formula: "z = trilinear(field, position),  v += z\u00b7strength\u00b7dt", chain: ["sampled field", "trilinear", "force", "advection"] },
   diffusion: { formula: "D = k_B\u00b7T / (6\u03c0\u00b7\u03b7\u00b7r)  [Stokes\u2013Einstein],   \u03c3 = \u221a(2D\u00b7dt),   z = \u221a2\u00b7erfinv(2u\u22121)", chain: ["temperature T", "diffusion D", "Brownian step \u03c3", "measured T"] },
   aquarium:  { formula: "impulse = kick(T) \u2212 trap\u00b7x \u2212 damp\u00b7v,  box3d resolves overlaps", chain: ["temperature", "Brownian impulse", "box3d collision", "jostling cloud"] },
