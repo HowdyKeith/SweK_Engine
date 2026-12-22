@@ -5549,7 +5549,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-high",
-        blocker: "OPEN -- REGISTERED 2026-12-21 (docs/BOMBER-SCALE4-HIGH.md): the sharp jet asked 4 m or 10 m above the pursuit's height on the approach (within 650 m, closing, off the break), against BASE and SHARP, LINE-UP-150 at scale 4; seeds 4001-4032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-HIGH.md RESULT): HIGH 4 and HIGH 10 both read IT TAKES OUT THE RAMS and IT COSTS THE KILL by shooting down NO bomber (0 and 0; BASE 19, SHARP 16); first pass 131 and 142 rounds (SHARP 165, BASE 1,429); re-attacks 496 and 32 against SHARP's 1,494. The break climbed away (break ticks above the centre 59% and 88%, SHARP 28%) and the gun line passed over the parts. No arm VOID; seed 15 seen early",
         what: "The break sends the jet away from the bomber's centre, down when it is below; the sharp jet arrives a median 2.8 m below it, so the break dives and the first pass hardly fires. Three changes to the break itself did not help.",
         how: "Registered: off the break, within the trigger range and closing, the fighter's target altitude + 4 m or + 10 m; the climbing-break round's four readings, and the share of break ticks flown above the centre.",
         why: "Whether arriving above the bomber's centre lets the break climb away cleanly and the sharp first pass fire.",
