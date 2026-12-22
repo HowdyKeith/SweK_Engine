@@ -1,0 +1,1320 @@
+{
+  "name": "Emotes",
+  "frameRate": 60,
+  "unit": "meter",
+  "up": "+Y",
+  "forward": "+X",
+  "right": "+Z",
+  "space": "in-place",
+  "skeleton": [
+    {
+      "name": "root",
+      "parent": null
+    },
+    {
+      "name": "pelvis",
+      "parent": "root"
+    },
+    {
+      "name": "spine_01",
+      "parent": "pelvis"
+    },
+    {
+      "name": "spine_02",
+      "parent": "spine_01"
+    },
+    {
+      "name": "spine_03",
+      "parent": "spine_02"
+    },
+    {
+      "name": "neck_01",
+      "parent": "spine_03"
+    },
+    {
+      "name": "head",
+      "parent": "neck_01"
+    },
+    {
+      "name": "clavicle_l",
+      "parent": "spine_03"
+    },
+    {
+      "name": "upperarm_l",
+      "parent": "clavicle_l"
+    },
+    {
+      "name": "lowerarm_l",
+      "parent": "upperarm_l"
+    },
+    {
+      "name": "hand_l",
+      "parent": "lowerarm_l"
+    },
+    {
+      "name": "thigh_l",
+      "parent": "pelvis"
+    },
+    {
+      "name": "calf_l",
+      "parent": "thigh_l"
+    },
+    {
+      "name": "foot_l",
+      "parent": "calf_l"
+    },
+    {
+      "name": "ball_l",
+      "parent": "foot_l"
+    },
+    {
+      "name": "index_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "index_02_l",
+      "parent": "index_01_l"
+    },
+    {
+      "name": "index_03_l",
+      "parent": "index_02_l"
+    },
+    {
+      "name": "middle_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "middle_02_l",
+      "parent": "middle_01_l"
+    },
+    {
+      "name": "middle_03_l",
+      "parent": "middle_02_l"
+    },
+    {
+      "name": "ring_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "ring_02_l",
+      "parent": "ring_01_l"
+    },
+    {
+      "name": "ring_03_l",
+      "parent": "ring_02_l"
+    },
+    {
+      "name": "pinky_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "pinky_02_l",
+      "parent": "pinky_01_l"
+    },
+    {
+      "name": "pinky_03_l",
+      "parent": "pinky_02_l"
+    },
+    {
+      "name": "thumb_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "thumb_02_l",
+      "parent": "thumb_01_l"
+    },
+    {
+      "name": "thumb_03_l",
+      "parent": "thumb_02_l"
+    },
+    {
+      "name": "clavicle_r",
+      "parent": "spine_03"
+    },
+    {
+      "name": "upperarm_r",
+      "parent": "clavicle_r"
+    },
+    {
+      "name": "lowerarm_r",
+      "parent": "upperarm_r"
+    },
+    {
+      "name": "hand_r",
+      "parent": "lowerarm_r"
+    },
+    {
+      "name": "thigh_r",
+      "parent": "pelvis"
+    },
+    {
+      "name": "calf_r",
+      "parent": "thigh_r"
+    },
+    {
+      "name": "foot_r",
+      "parent": "calf_r"
+    },
+    {
+      "name": "ball_r",
+      "parent": "foot_r"
+    },
+    {
+      "name": "index_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "index_02_r",
+      "parent": "index_01_r"
+    },
+    {
+      "name": "index_03_r",
+      "parent": "index_02_r"
+    },
+    {
+      "name": "middle_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "middle_02_r",
+      "parent": "middle_01_r"
+    },
+    {
+      "name": "middle_03_r",
+      "parent": "middle_02_r"
+    },
+    {
+      "name": "ring_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "ring_02_r",
+      "parent": "ring_01_r"
+    },
+    {
+      "name": "ring_03_r",
+      "parent": "ring_02_r"
+    },
+    {
+      "name": "pinky_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "pinky_02_r",
+      "parent": "pinky_01_r"
+    },
+    {
+      "name": "pinky_03_r",
+      "parent": "pinky_02_r"
+    },
+    {
+      "name": "thumb_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "thumb_02_r",
+      "parent": "thumb_01_r"
+    },
+    {
+      "name": "thumb_03_r",
+      "parent": "thumb_02_r"
+    }
+  ],
+  "emotes": [
+    {
+      "id": "MatchPoint",
+      "label": "Match Point",
+      "type": "solo",
+      "clips": [
+        "MatchPoint"
+      ],
+      "frames": 161,
+      "hit": 49,
+      "previewYaw": 8
+    },
+    {
+      "id": "NotMe",
+      "label": "Not Me",
+      "type": "solo",
+      "clips": [
+        "NotMe"
+      ],
+      "frames": 170,
+      "hit": 89,
+      "previewYaw": 0
+    },
+    {
+      "id": "CurtainCall",
+      "label": "Curtain Call",
+      "type": "solo",
+      "clips": [
+        "CurtainCall"
+      ],
+      "frames": 178,
+      "hit": 85,
+      "previewYaw": 14
+    },
+    {
+      "id": "ShortCircuit",
+      "label": "Short Circuit",
+      "type": "solo",
+      "clips": [
+        "ShortCircuit"
+      ],
+      "frames": 176,
+      "hit": 85,
+      "previewYaw": -21
+    },
+    {
+      "id": "Louder",
+      "label": "Louder",
+      "type": "solo",
+      "clips": [
+        "Louder"
+      ],
+      "frames": 178,
+      "hit": 66,
+      "previewYaw": -11
+    },
+    {
+      "id": "Veto",
+      "label": "Veto",
+      "type": "solo",
+      "clips": [
+        "Veto"
+      ],
+      "frames": 168,
+      "hit": 49,
+      "previewYaw": 6
+    },
+    {
+      "id": "HeavyLifting",
+      "label": "Heavy Lifting",
+      "type": "solo",
+      "clips": [
+        "HeavyLifting"
+      ],
+      "frames": 191,
+      "hit": 98,
+      "previewYaw": -14
+    },
+    {
+      "id": "CantLook",
+      "label": "Can't Look",
+      "type": "solo",
+      "clips": [
+        "CantLook"
+      ],
+      "frames": 175,
+      "hit": 86,
+      "previewYaw": -9
+    },
+    {
+      "id": "YourMove",
+      "label": "Your Move",
+      "type": "solo",
+      "clips": [
+        "YourMove"
+      ],
+      "frames": 176,
+      "hit": 68,
+      "previewYaw": 51
+    },
+    {
+      "id": "Switchstep",
+      "label": "Switchstep",
+      "type": "solo",
+      "clips": [
+        "Switchstep"
+      ],
+      "frames": 192,
+      "hit": 96,
+      "previewYaw": -8
+    },
+    {
+      "id": "PeakForm",
+      "label": "Peak Form",
+      "type": "solo",
+      "clips": [
+        "PeakForm"
+      ],
+      "frames": 184,
+      "hit": 73,
+      "previewYaw": 1
+    },
+    {
+      "id": "PocketBeat",
+      "label": "Pocket Beat",
+      "type": "solo",
+      "clips": [
+        "PocketBeat"
+      ],
+      "frames": 192,
+      "hit": 62,
+      "previewYaw": 1
+    },
+    {
+      "id": "LeftHanging",
+      "label": "Left Hanging",
+      "type": "pair",
+      "clips": [
+        "LeftHangingA",
+        "LeftHangingB"
+      ],
+      "frames": 224,
+      "hit": 81,
+      "previewYaw": 0,
+      "spacing": 1.382,
+      "placement": [
+        {
+          "id": "LeftHangingA",
+          "z": 0.691,
+          "yaw": 90
+        },
+        {
+          "id": "LeftHangingB",
+          "z": -0.691,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "QuickDraw",
+      "label": "Quick Draw",
+      "type": "pair",
+      "clips": [
+        "QuickDrawA",
+        "QuickDrawB"
+      ],
+      "frames": 224,
+      "hit": 90,
+      "previewYaw": 0,
+      "spacing": 1.806,
+      "placement": [
+        {
+          "id": "QuickDrawA",
+          "z": 0.903,
+          "yaw": 90
+        },
+        {
+          "id": "QuickDrawB",
+          "z": -0.903,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "Shockwave",
+      "label": "Shockwave",
+      "type": "pair",
+      "clips": [
+        "ShockwaveA",
+        "ShockwaveB"
+      ],
+      "frames": 215,
+      "hit": 78,
+      "previewYaw": 0,
+      "spacing": 1.412,
+      "placement": [
+        {
+          "id": "ShockwaveA",
+          "z": 0.706,
+          "yaw": 90
+        },
+        {
+          "id": "ShockwaveB",
+          "z": -0.706,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "FullSend",
+      "label": "Full Send",
+      "type": "solo",
+      "clips": [
+        "FullSend"
+      ],
+      "frames": 168,
+      "hit": 52,
+      "previewYaw": 65
+    },
+    {
+      "id": "SlowClap",
+      "label": "Slow Clap",
+      "type": "solo",
+      "clips": [
+        "SlowClap"
+      ],
+      "frames": 178,
+      "hit": 59,
+      "previewYaw": -22
+    },
+    {
+      "id": "PerfectTen",
+      "label": "Perfect Ten",
+      "type": "solo",
+      "clips": [
+        "PerfectTen"
+      ],
+      "frames": 178,
+      "hit": 81,
+      "previewYaw": 5
+    },
+    {
+      "id": "LightsOut",
+      "label": "Lights Out",
+      "type": "solo",
+      "clips": [
+        "LightsOut"
+      ],
+      "frames": 235,
+      "hit": 105,
+      "previewYaw": -5
+    },
+    {
+      "id": "SoundCheck",
+      "label": "Sound Check",
+      "type": "solo",
+      "clips": [
+        "SoundCheck"
+      ],
+      "frames": 197,
+      "hit": 113,
+      "previewYaw": -39
+    },
+    {
+      "id": "JumpScare",
+      "label": "Jump Scare",
+      "type": "solo",
+      "clips": [
+        "JumpScare"
+      ],
+      "frames": 174,
+      "hit": 49,
+      "previewYaw": 17
+    },
+    {
+      "id": "Rimshot",
+      "label": "Rimshot",
+      "type": "solo",
+      "clips": [
+        "Rimshot"
+      ],
+      "frames": 204,
+      "hit": 147,
+      "previewYaw": -16
+    },
+    {
+      "id": "PowerChord",
+      "label": "Power Chord",
+      "type": "solo",
+      "clips": [
+        "PowerChord"
+      ],
+      "frames": 215,
+      "hit": 123,
+      "previewYaw": 3
+    },
+    {
+      "id": "FrontRow",
+      "label": "Front Row",
+      "type": "solo",
+      "clips": [
+        "FrontRow"
+      ],
+      "frames": 187,
+      "hit": 80,
+      "previewYaw": 0
+    },
+    {
+      "id": "RoyalWave",
+      "label": "Royal Wave",
+      "type": "solo",
+      "clips": [
+        "RoyalWave"
+      ],
+      "frames": 190,
+      "hit": 82,
+      "previewYaw": 9
+    },
+    {
+      "id": "PhotoOp",
+      "label": "Photo Op",
+      "type": "solo",
+      "clips": [
+        "PhotoOp"
+      ],
+      "frames": 195,
+      "hit": 91,
+      "previewYaw": -12
+    },
+    {
+      "id": "Swoon",
+      "label": "Swoon",
+      "type": "solo",
+      "clips": [
+        "Swoon"
+      ],
+      "frames": 189,
+      "hit": 123,
+      "previewYaw": 14
+    },
+    {
+      "id": "StringTheory",
+      "label": "String Theory",
+      "type": "pair",
+      "clips": [
+        "StringTheoryA",
+        "StringTheoryB"
+      ],
+      "frames": 232,
+      "hit": 111,
+      "previewYaw": 0,
+      "spacing": 1.85,
+      "placement": [
+        {
+          "id": "StringTheoryA",
+          "z": 0.925,
+          "yaw": 90
+        },
+        {
+          "id": "StringTheoryB",
+          "z": -0.925,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "NearMiss",
+      "label": "Near Miss",
+      "type": "pair",
+      "clips": [
+        "NearMissA",
+        "NearMissB"
+      ],
+      "frames": 238,
+      "hit": 119,
+      "previewYaw": 0,
+      "spacing": 1.096,
+      "placement": [
+        {
+          "id": "NearMissA",
+          "z": 0.548,
+          "yaw": 90
+        },
+        {
+          "id": "NearMissB",
+          "z": -0.548,
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "id": "HighFlyers",
+      "label": "High Flyers",
+      "type": "pair",
+      "clips": [
+        "HighFlyersA",
+        "HighFlyersB"
+      ],
+      "frames": 240,
+      "hit": 96,
+      "previewYaw": 0,
+      "spacing": 1.45,
+      "placement": [
+        {
+          "id": "HighFlyersA",
+          "z": 0.725,
+          "yaw": 90
+        },
+        {
+          "id": "HighFlyersB",
+          "z": -0.725,
+          "yaw": -90
+        }
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "id": "MatchPoint",
+      "label": "Match Point",
+      "role": "solo",
+      "frames": 161,
+      "samples": 162,
+      "duration": 2.683333333333333,
+      "hit": 49,
+      "cue": "Wind up, punch the sky and stick the landing.",
+      "air": [
+        [
+          38,
+          63
+        ]
+      ],
+      "props": [
+        {
+          "bone": "head",
+          "node": "MatchPoint_head",
+          "label": "Court band"
+        },
+        {
+          "bone": "lowerarm_l",
+          "node": "MatchPoint_lowerarm_l",
+          "label": "Wristband_l"
+        },
+        {
+          "bone": "lowerarm_r",
+          "node": "MatchPoint_lowerarm_r",
+          "label": "Wristband_r"
+        }
+      ],
+      "glb": "clips/MatchPoint.glb",
+      "fbx": "FBX/A_MatchPoint.fbx"
+    },
+    {
+      "id": "NotMe",
+      "label": "Not Me",
+      "role": "solo",
+      "frames": 170,
+      "samples": 171,
+      "duration": 2.8333333333333335,
+      "hit": 89,
+      "cue": "Hands up. A glance aside. Blame the next player.",
+      "props": [],
+      "glb": "clips/NotMe.glb",
+      "fbx": "FBX/A_NotMe.fbx"
+    },
+    {
+      "id": "CurtainCall",
+      "label": "Curtain Call",
+      "role": "solo",
+      "frames": 178,
+      "samples": 179,
+      "duration": 2.966666666666667,
+      "hit": 85,
+      "cue": "A sweeping invitation and an extravagant bow.",
+      "props": [
+        {
+          "bone": "spine_03",
+          "node": "CurtainCall_spine_03",
+          "label": "Satin bow tie"
+        }
+      ],
+      "glb": "clips/CurtainCall.glb",
+      "fbx": "FBX/A_CurtainCall.fbx"
+    },
+    {
+      "id": "ShortCircuit",
+      "label": "Short Circuit",
+      "role": "solo",
+      "frames": 176,
+      "samples": 177,
+      "duration": 2.933333333333333,
+      "hit": 85,
+      "cue": "Lock up, power down and reboot with a jolt.",
+      "props": [
+        {
+          "bone": "head",
+          "node": "ShortCircuit_head",
+          "label": "Signal antenna"
+        }
+      ],
+      "glb": "clips/ShortCircuit.glb",
+      "fbx": "FBX/A_ShortCircuit.fbx"
+    },
+    {
+      "id": "Louder",
+      "label": "Louder",
+      "role": "solo",
+      "frames": 178,
+      "samples": 179,
+      "duration": 2.966666666666667,
+      "hit": 66,
+      "cue": "Cup an ear, lean in and ask the crowd for more.",
+      "props": [],
+      "glb": "clips/Louder.glb",
+      "fbx": "FBX/A_Louder.fbx"
+    },
+    {
+      "id": "Veto",
+      "label": "Veto",
+      "role": "solo",
+      "frames": 168,
+      "samples": 169,
+      "duration": 2.8,
+      "hit": 49,
+      "cue": "Cross both forearms. Cut wide and wag a finger.",
+      "props": [],
+      "glb": "clips/Veto.glb",
+      "fbx": "FBX/A_Veto.fbx"
+    },
+    {
+      "id": "HeavyLifting",
+      "label": "Heavy Lifting",
+      "role": "solo",
+      "frames": 191,
+      "samples": 192,
+      "duration": 3.183333333333333,
+      "hit": 98,
+      "cue": "Get under an invisible weight, fight for the last inch and let go.",
+      "props": [
+        {
+          "bone": "spine_01",
+          "node": "HeavyLifting_spine_01",
+          "label": "Power belt"
+        },
+        {
+          "bone": "lowerarm_l",
+          "node": "HeavyLifting_lowerarm_l",
+          "label": "Wrist wrap_l"
+        },
+        {
+          "bone": "lowerarm_r",
+          "node": "HeavyLifting_lowerarm_r",
+          "label": "Wrist wrap_r"
+        }
+      ],
+      "glb": "clips/HeavyLifting.glb",
+      "fbx": "FBX/A_HeavyLifting.fbx"
+    },
+    {
+      "id": "CantLook",
+      "label": "Can't Look",
+      "role": "solo",
+      "frames": 175,
+      "samples": 176,
+      "duration": 2.9166666666666665,
+      "hit": 86,
+      "cue": "Flinch, cover the eyes and sneak a look through one hand.",
+      "props": [],
+      "glb": "clips/CantLook.glb",
+      "fbx": "FBX/A_CantLook.fbx"
+    },
+    {
+      "id": "YourMove",
+      "label": "Your Move",
+      "role": "solo",
+      "frames": 176,
+      "samples": 177,
+      "duration": 2.933333333333333,
+      "hit": 68,
+      "cue": "Step up, turn a palm over and beckon twice.",
+      "props": [],
+      "glb": "clips/YourMove.glb",
+      "fbx": "FBX/A_YourMove.fbx"
+    },
+    {
+      "id": "Switchstep",
+      "label": "Switchstep",
+      "role": "solo",
+      "frames": 192,
+      "samples": 193,
+      "duration": 3.2,
+      "hit": 96,
+      "cue": "Skip onto a heel, rock back and let the feet trade places.",
+      "props": [],
+      "glb": "clips/Switchstep.glb",
+      "fbx": "FBX/A_Switchstep.fbx"
+    },
+    {
+      "id": "PeakForm",
+      "label": "Peak Form",
+      "role": "solo",
+      "frames": 184,
+      "samples": 185,
+      "duration": 3.066666666666667,
+      "hit": 73,
+      "cue": "Check one bicep, flex both arms and shake out a cramp.",
+      "props": [],
+      "glb": "clips/PeakForm.glb",
+      "fbx": "FBX/A_PeakForm.fbx"
+    },
+    {
+      "id": "PocketBeat",
+      "label": "Pocket Beat",
+      "role": "solo",
+      "frames": 192,
+      "samples": 193,
+      "duration": 3.2,
+      "hit": 62,
+      "cue": "Roll a wave from wrist to wrist. Hit two chest pops and release.",
+      "props": [
+        {
+          "bone": "head",
+          "node": "PocketBeat_head",
+          "label": "Studio headphones"
+        }
+      ],
+      "glb": "clips/PocketBeat.glb",
+      "fbx": "FBX/A_PocketBeat.fbx"
+    },
+    {
+      "id": "LeftHangingA",
+      "label": "Left Hanging",
+      "role": "A",
+      "frames": 224,
+      "samples": 225,
+      "duration": 3.7333333333333334,
+      "hit": 81,
+      "cue": "Go in for a high five and wait. Then wait a little longer.",
+      "partner": "LeftHangingB",
+      "spacing": 1.382,
+      "props": [],
+      "glb": "clips/LeftHangingA.glb",
+      "fbx": "FBX/A_LeftHangingA.fbx"
+    },
+    {
+      "id": "LeftHangingB",
+      "label": "Left Hanging",
+      "role": "B",
+      "frames": 224,
+      "samples": 225,
+      "duration": 3.7333333333333334,
+      "hit": 81,
+      "cue": "Almost return the high five. Smooth it back and play it cool.",
+      "partner": "LeftHangingA",
+      "spacing": 1.382,
+      "props": [
+        {
+          "bone": "head",
+          "node": "LeftHangingB_head",
+          "label": "Smoke shades"
+        }
+      ],
+      "glb": "clips/LeftHangingB.glb",
+      "fbx": "FBX/A_LeftHangingB.fbx"
+    },
+    {
+      "id": "QuickDrawA",
+      "label": "Quick Draw",
+      "role": "A",
+      "frames": 224,
+      "samples": 225,
+      "duration": 3.7333333333333334,
+      "hit": 90,
+      "cue": "Win a finger-gun duel, blow the tip and put it away.",
+      "partner": "QuickDrawB",
+      "spacing": 1.806,
+      "props": [
+        {
+          "bone": "head",
+          "node": "QuickDrawA_head",
+          "label": "Sandstone cattleman"
+        }
+      ],
+      "glb": "clips/QuickDrawA.glb",
+      "fbx": "FBX/A_QuickDrawA.fbx"
+    },
+    {
+      "id": "QuickDrawB",
+      "label": "Quick Draw",
+      "role": "B",
+      "frames": 224,
+      "samples": 225,
+      "duration": 3.7333333333333334,
+      "hit": 90,
+      "cue": "Draw a beat too late, reel back and put both hands up.",
+      "partner": "QuickDrawA",
+      "spacing": 1.806,
+      "props": [
+        {
+          "bone": "head",
+          "node": "QuickDrawB_head",
+          "label": "Chestnut cattleman"
+        }
+      ],
+      "glb": "clips/QuickDrawB.glb",
+      "fbx": "FBX/A_QuickDrawB.fbx"
+    },
+    {
+      "id": "ShockwaveA",
+      "label": "Shockwave",
+      "role": "A",
+      "frames": 215,
+      "samples": 216,
+      "duration": 3.5833333333333335,
+      "hit": 78,
+      "cue": "Offer a fist. Brace for a very big reaction.",
+      "partner": "ShockwaveB",
+      "spacing": 1.412,
+      "props": [
+        {
+          "bone": "lowerarm_r",
+          "node": "ShockwaveA_lowerarm_r",
+          "label": "Sparring tape_r"
+        }
+      ],
+      "glb": "clips/ShockwaveA.glb",
+      "fbx": "FBX/A_ShockwaveA.fbx"
+    },
+    {
+      "id": "ShockwaveB",
+      "label": "Shockwave",
+      "role": "B",
+      "frames": 215,
+      "samples": 216,
+      "duration": 3.5833333333333335,
+      "hit": 78,
+      "cue": "Wind up, bump knuckles and spring back.",
+      "partner": "ShockwaveA",
+      "spacing": 1.412,
+      "props": [
+        {
+          "bone": "lowerarm_l",
+          "node": "ShockwaveB_lowerarm_l",
+          "label": "Sparring tape_l"
+        }
+      ],
+      "glb": "clips/ShockwaveB.glb",
+      "fbx": "FBX/A_ShockwaveB.fbx"
+    },
+    {
+      "id": "FullSend",
+      "label": "Full Send",
+      "role": "solo",
+      "frames": 168,
+      "samples": 169,
+      "duration": 2.8,
+      "hit": 52,
+      "cue": "Throw a standing back tuck, absorb the landing and salute the crowd.",
+      "air": [
+        [
+          33,
+          71
+        ]
+      ],
+      "props": [],
+      "glb": "clips/FullSend.glb",
+      "fbx": "FBX/A_FullSend.fbx"
+    },
+    {
+      "id": "SlowClap",
+      "label": "Slow Clap",
+      "role": "solo",
+      "frames": 178,
+      "samples": 179,
+      "duration": 2.966666666666667,
+      "hit": 59,
+      "cue": "Inspect the effort, clap twice with restraint, then burst into applause.",
+      "props": [],
+      "glb": "clips/SlowClap.glb",
+      "fbx": "FBX/A_SlowClap.fbx"
+    },
+    {
+      "id": "PerfectTen",
+      "label": "Perfect Ten",
+      "role": "solo",
+      "frames": 178,
+      "samples": 179,
+      "duration": 2.966666666666667,
+      "hit": 81,
+      "cue": "Weigh the routine, flash a ten and give an emphatic thumbs-up.",
+      "props": [
+        {
+          "bone": "hand_r",
+          "node": "PerfectTen_hand_r",
+          "label": "Judging paddle"
+        }
+      ],
+      "glb": "clips/PerfectTen.glb",
+      "fbx": "FBX/A_PerfectTen.fbx"
+    },
+    {
+      "id": "LightsOut",
+      "label": "Lights Out",
+      "role": "solo",
+      "frames": 235,
+      "samples": 236,
+      "duration": 3.9166666666666665,
+      "hit": 105,
+      "cue": "Yawn, nestle into folded hands and snap awake.",
+      "props": [
+        {
+          "bone": "head",
+          "node": "LightsOut_head",
+          "label": "Midnight cap"
+        }
+      ],
+      "glb": "clips/LightsOut.glb",
+      "fbx": "FBX/A_LightsOut.fbx"
+    },
+    {
+      "id": "SoundCheck",
+      "label": "Sound Check",
+      "role": "solo",
+      "frames": 197,
+      "samples": 198,
+      "duration": 3.283333333333333,
+      "hit": 113,
+      "cue": "Ask for quiet, draw breath and call across the room.",
+      "props": [
+        {
+          "bone": "hand_r",
+          "node": "SoundCheck_hand_r",
+          "label": "Rally horn"
+        }
+      ],
+      "glb": "clips/SoundCheck.glb",
+      "fbx": "FBX/A_SoundCheck.fbx"
+    },
+    {
+      "id": "JumpScare",
+      "label": "Jump Scare",
+      "role": "solo",
+      "frames": 174,
+      "samples": 175,
+      "duration": 2.9,
+      "hit": 49,
+      "cue": "Lean in, leap sideways, catch your breath and check the coast.",
+      "air": [
+        [
+          35,
+          60
+        ]
+      ],
+      "props": [],
+      "glb": "clips/JumpScare.glb",
+      "fbx": "FBX/A_JumpScare.fbx"
+    },
+    {
+      "id": "Rimshot",
+      "label": "Rimshot",
+      "role": "solo",
+      "frames": 204,
+      "samples": 205,
+      "duration": 3.4,
+      "hit": 147,
+      "cue": "Count in, roll across four imaginary drums, then crash both cymbals.",
+      "props": [
+        {
+          "bone": "hand_l",
+          "node": "Rimshot_hand_l",
+          "label": "Maple stick L"
+        },
+        {
+          "bone": "hand_r",
+          "node": "Rimshot_hand_r",
+          "label": "Maple stick R"
+        }
+      ],
+      "glb": "clips/Rimshot.glb",
+      "fbx": "FBX/A_Rimshot.fbx"
+    },
+    {
+      "id": "PowerChord",
+      "label": "Power Chord",
+      "role": "solo",
+      "frames": 215,
+      "samples": 216,
+      "duration": 3.5833333333333335,
+      "hit": 123,
+      "cue": "Rake the strings, slide up the fretboard and finish on one enormous chord.",
+      "props": [
+        {
+          "bone": "spine_03",
+          "node": "PowerChord_spine_03",
+          "label": "Sea glass six-string"
+        }
+      ],
+      "glb": "clips/PowerChord.glb",
+      "fbx": "FBX/A_PowerChord.fbx"
+    },
+    {
+      "id": "FrontRow",
+      "label": "Front Row",
+      "role": "solo",
+      "frames": 187,
+      "samples": 188,
+      "duration": 3.1166666666666667,
+      "hit": 80,
+      "cue": "Plant one foot, wave a giant foam finger and bounce to the chant.",
+      "props": [
+        {
+          "bone": "hand_r",
+          "node": "FrontRow_hand_r",
+          "label": "Number one glove"
+        }
+      ],
+      "glb": "clips/FrontRow.glb",
+      "fbx": "FBX/A_FrontRow.fbx"
+    },
+    {
+      "id": "RoyalWave",
+      "label": "Royal Wave",
+      "role": "solo",
+      "frames": 190,
+      "samples": 191,
+      "duration": 3.1666666666666665,
+      "hit": 82,
+      "cue": "Straighten an invisible sash, lift your chin and greet the balcony.",
+      "props": [
+        {
+          "bone": "head",
+          "node": "RoyalWave_head",
+          "label": "Garnet coronet"
+        }
+      ],
+      "glb": "clips/RoyalWave.glb",
+      "fbx": "FBX/A_RoyalWave.fbx"
+    },
+    {
+      "id": "PhotoOp",
+      "label": "Photo Op",
+      "role": "solo",
+      "frames": 195,
+      "samples": 196,
+      "duration": 3.25,
+      "hit": 91,
+      "cue": "Check the screen, find the angle, flash a peace sign and inspect the shot.",
+      "props": [
+        {
+          "bone": "hand_r",
+          "node": "PhotoOp_hand_r",
+          "label": "Pocket camera"
+        }
+      ],
+      "glb": "clips/PhotoOp.glb",
+      "fbx": "FBX/A_PhotoOp.fbx"
+    },
+    {
+      "id": "Swoon",
+      "label": "Swoon",
+      "role": "solo",
+      "frames": 189,
+      "samples": 190,
+      "duration": 3.15,
+      "hit": 123,
+      "cue": "Gasp, fan the air and fold into a melodramatic faint.",
+      "props": [],
+      "glb": "clips/Swoon.glb",
+      "fbx": "FBX/A_Swoon.fbx"
+    },
+    {
+      "id": "StringTheoryA",
+      "label": "String Theory",
+      "role": "A",
+      "frames": 232,
+      "samples": 233,
+      "duration": 3.8666666666666667,
+      "hit": 111,
+      "cue": "Hook a pair of invisible strings, lift your partner and cut them loose.",
+      "partner": "StringTheoryB",
+      "spacing": 1.85,
+      "props": [
+        {
+          "bone": "head",
+          "node": "StringTheoryA_head",
+          "label": "Velvet stovepipe"
+        }
+      ],
+      "glb": "clips/StringTheoryA.glb",
+      "fbx": "FBX/A_StringTheoryA.fbx"
+    },
+    {
+      "id": "StringTheoryB",
+      "label": "String Theory",
+      "role": "B",
+      "frames": 232,
+      "samples": 233,
+      "duration": 3.8666666666666667,
+      "hit": 111,
+      "cue": "Let the wrists be lifted in turn, hover like a marionette, drop and check your hands.",
+      "partner": "StringTheoryA",
+      "spacing": 1.85,
+      "air": [
+        [
+          90,
+          153
+        ]
+      ],
+      "props": [],
+      "glb": "clips/StringTheoryB.glb",
+      "fbx": "FBX/A_StringTheoryB.fbx"
+    },
+    {
+      "id": "NearMissA",
+      "label": "Near Miss",
+      "role": "A",
+      "frames": 238,
+      "samples": 239,
+      "duration": 3.966666666666667,
+      "hit": 119,
+      "cue": "Snap out a straight punch, sway under a kick and bow.",
+      "partner": "NearMissB",
+      "spacing": 1.096,
+      "props": [
+        {
+          "bone": "head",
+          "node": "NearMissA_head",
+          "label": "Ember tie"
+        }
+      ],
+      "glb": "clips/NearMissA.glb",
+      "fbx": "FBX/A_NearMissA.fbx"
+    },
+    {
+      "id": "NearMissB",
+      "label": "Near Miss",
+      "role": "B",
+      "frames": 238,
+      "samples": 239,
+      "duration": 3.966666666666667,
+      "hit": 119,
+      "cue": "Slip underneath a straight punch, answer with a high snap kick and return the bow.",
+      "partner": "NearMissA",
+      "spacing": 1.096,
+      "props": [
+        {
+          "bone": "head",
+          "node": "NearMissB_head",
+          "label": "Harbor tie"
+        }
+      ],
+      "glb": "clips/NearMissB.glb",
+      "fbx": "FBX/A_NearMissB.fbx"
+    },
+    {
+      "id": "HighFlyersA",
+      "label": "High Flyers",
+      "role": "A",
+      "frames": 240,
+      "samples": 241,
+      "duration": 4,
+      "hit": 96,
+      "cue": "Call the jump, meet palms in the air and salute the stands.",
+      "partner": "HighFlyersB",
+      "spacing": 1.45,
+      "air": [
+        [
+          82,
+          110
+        ]
+      ],
+      "props": [],
+      "glb": "clips/HighFlyersA.glb",
+      "fbx": "FBX/A_HighFlyersA.fbx"
+    },
+    {
+      "id": "HighFlyersB",
+      "label": "High Flyers",
+      "role": "B",
+      "frames": 240,
+      "samples": 241,
+      "duration": 4,
+      "hit": 96,
+      "cue": "Answer the call, launch to a high five and strike a victory pose.",
+      "partner": "HighFlyersA",
+      "spacing": 1.45,
+      "air": [
+        [
+          82,
+          110
+        ]
+      ],
+      "props": [],
+      "glb": "clips/HighFlyersB.glb",
+      "fbx": "FBX/A_HighFlyersB.fbx"
+    }
+  ]
+}
