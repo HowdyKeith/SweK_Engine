@@ -443,3 +443,33 @@ Post hoc: that sum uses GPU time, and a load also waits for the rest. On the wal
 What this does not say: one GPU, one driver, one browser. Whether a second visit pays the compile again (this run defeated every cache on purpose; browsers and drivers keep compiled shaders). Whether several bundles of one shape really compile once: worked out, not timed. Loading while a game draws. Why `high`'s size costs so much more than its arithmetic.
 
 ADOPTED 2026-12-22, by the rule. decodeGpu and makeDecoder default to `packed`; `loops` stays as the reference. render/tsncGpu.js now keeps the pipelines it has built, per device and by their text, so that "compile once per shape" is what the code does and not only what the sum assumes. tsnc-demo.html says the compile time beside the decode time. The studies behind RESULTS 9 to 12 name `loops` themselves, so a rerun still measures what those results describe.
+
+---
+
+## REGISTERED 2026-12-22, before any code: `tsnc-rendered`, what the codecs do to a LIT PICTURE, judged by a perceptual metric
+
+Every quality figure so far is PSNR (and some SSIM) of one map at a time. A viewer sees none of the maps: they see light on a surface, where a normal's error and an albedo's error meet. TSNC `high` ties BC1 on albedo and ARM and is 4 dB better on normals, `low` is 3 dB worse on two maps and level on the third; what either is worth in a picture is not known. Backlog `tsnc-vs-ktx2-measure`, its last quality item.
+
+**The picture.** A flat square facing the camera, one pixel per texel, 2048 x 2048, orthographic, shaded by the formula of `render/tsncMaterial.js` (GGX, the same sky term, the same tone curve) written in JavaScript so that every machine draws the same picture. Two lights: high (55 degrees above the surface) and raking (15 degrees). The reference is the same picture from the source PNGs.
+
+**The metric.** LDR-FLIP (Andersson and others 2020), mean over the picture, at its default 67 pixels per degree; 0 is the same, 1 the most different, lower is better. Ours will be written from the published method and must agree with NVIDIA's own `flip-evaluator` 1.7 to 0.001 on real pairs from this study before any of its numbers is used. PSNR of the picture is reported beside it.
+
+**Sets and codecs.** The nine sets. Here (the files exist here): three BC1; BC1 + BC5 normal + BC1; three BC7; Basis ETC1S to BC1; Basis UASTC to BC1. TSNC `low` and `high`: the bundles are only on Greener, so those are decoded there by `render/tsncDecode.js` (no GPU, no browser needed; RESULT 10 puts it within 0.09 dB of the GPU decode) and rendered and scored by the same file. The report carries a hash of every source picture's pixels; a set whose hash differs between the machines is reported apart and not compared. Intel's own material (`test1`, `test2`, centre 2048 of the 4096) is scored here in full. Normals follow part 5: blue rebuilt for BC5 and Basis, kept for BC1, BC7 and TSNC.
+
+**Expectations, written first.** (1) BC7 is best on every set. (2) TSNC `high` beats three BC1 on the mean of both lights in at least 7 of 9 sets, because normals carry the raking light. (3) TSNC `low` is worse than three BC1 on the photo sets' mean. (4) ETC1S is worse than three BC1 on at least 7 of 9 sets, and worse than TSNC `high` on all nine. (5) BC1 + BC5 + BC1 (8.39 MB) beats TSNC `high` (5.25 MB) on at least 5 of 9.
+
+**What it decides.** If `high` is no worse than three BC1 on at least 7 of 9 sets and on at least 3 of the 4 photo sets, the summary may say that `high` replaces three BC1 textures at 0.83 of the bytes with no visible loss by this metric; otherwise it says it does not. If `low`'s mean FLIP is more than 1.25 times BC1's, the summary says `low` costs visible quality.
+
+**What it will not say.** Nothing about surfaces seen small (mip 0 only), about motion, or about what a person would report; one flat patch, two lights, one viewing distance.
+
+## REGISTERED 2026-12-22, before any code: `swek-texture-memory`, are our own pages short of texture memory at all
+
+The summary has said from the start that this is unchecked and that it decides whether TSNC (or any texture codec) saves us anything. The tree's committed image files are 3.2 MB, which hints at the answer; what a page puts on the GPU is not its files, so it is counted.
+
+**The count.** Every `*.html` at the engine root is opened in the build box's Chromium with the calls that create and fill textures (WebGL, WebGL2, WebGPU) wrapped before the page's own script runs. For each page, 6 seconds after load: live texture bytes and their peak, split by where the contents came from: an IMAGE (an image element, bitmap, canvas, video, or compressed blocks), DATA (an array the page computed or fetched), or NOTHING (render targets, depth, storage: the GPU writes them). Renderbuffers count as render targets. Requests that fail are listed, because a page whose assets are only on Keith's machine is undercounted here.
+
+**The rule.** Only IMAGE textures can be stored as TSNC. A page is short of texture memory if they exceed 1 GB (an eighth of the GTX 1080's 8 GB); worth a second look above 256 MB. If no page reaches 256 MB, the summary says texture compression of any kind has nothing to save in this tree today, and TSNC stays a tested tool on the shelf.
+
+**Expectations.** (1) No page reaches 256 MB of IMAGE textures. (2) No page reaches 64 MB. (3) On at least nine pages in ten that use textures at all, render targets and data outweigh images.
+
+**What it will not say.** Nothing about files a person drops onto a page, about assets missing here, about pages after 6 seconds or after a click, or about a page that needs a server this box does not run.
