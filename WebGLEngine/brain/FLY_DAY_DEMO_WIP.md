@@ -2335,3 +2335,71 @@ The probes are scratch scripts, not committed.
 node tools/flyDayCpuRun.mjs --registered --workers 4 --out brain/flyDay-stage6.node.json
 node tools/ship/flyDay.mjs --stage 6 --out brain/flyDay-stage6-page.json
 ```
+
+### 14.8 Stage 6 read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The node run:** `brain/flyDay-stage6.node.json` (716,436 bytes, sha256 90a6d1cf…), made by `node tools/flyDayCpuRun.mjs --registered --workers 4 --out brain/flyDay-stage6.node.json`. It took 1,259 s; 14.5 said about 25 minutes on four workers.
+- **The page run:** `brain/flyDay-stage6-page.json` (15,989,445 bytes, sha256 b432d442…), made by `node tools/ship/flyDay.mjs --stage 6`. It took 526 s; 14.5 said about 12 minutes.
+  - It started after the node run, once the 1-minute load average was under 1 (14.7). The wait was 50 s, and the load then was 0.84.
+- Both were committed unread at 5fb56f424. They were read once with `node tools/flyDayStage6Agg.mjs brain/flyDay-stage6.node.json brain/flyDay-stage6-page.json`, the reader of e159747c2 (9 s).
+
+**VERDICT: SUPPORTED.** GF, EXACT, EXACT-PAGE and D3-CPU all hold.
+
+| row | forecast | result |
+|---|---|---|
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each page flight's own N_act gives its spikes on 90 of 90 |
+| EXACT | 90% | **HOLDS.** In node, the CPU eye against the answer key at every frame: 18,708 frames compared, 0 differ |
+| EXACT-PAGE | 92% | **HOLDS.** In the page, the CPU eye against the page's own key at the stored frames: 1,488 frames compared, 0 differ |
+| D3-CPU | 80% | **HOLDS.** The page's whole frame on this machine: median 5.30 ms (bound 16.7), p95 14.30 ms (bound 33), over 18,708 frames |
+| SUPPORTED | 65% | **came** |
+| SAME | 85% | **CAME.** The page's N_act series equals node's on 90 of 90 |
+| D1-SAME | 95% | **CAME.** The page's D1 outcome equals node's on 90 of 90 |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 14.4's table): **0.0293 over 7 rows, all 7 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613 and stage 5's 0.0673. With every row coming, the score is the forecasts' own doubt, and the largest share is SUPPORTED's 65%.
+
+**Reported (from the reader's lines):**
+- The node file's modules are the files as they are now (sha256).
+- **The page's stored values against node's CPU eye at the same views:** 1,488 frames, **all 1,488 not bit-equal**, the largest difference 9.10e-15. So the page's arithmetic and node's differ in the last bits at every stored frame, as 14.1's probe 3 found. Each side still equals its own key bit for bit, and the N_act series are equal.
+- **The eye's time a frame and the whole frame**, by arm and kind (ms, median / p95 / max):
+
+| arm, kind | eye | whole | frames |
+|---|---|---|---|
+| plain loom | 0.30 / 5.00 / 11.30 | 3.90 / 9.20 / 33.20 | 2,085 |
+| plain recede | 0.40 / 5.80 / 53.90 | 5.40 / 10.90 / 60.40 | 2,095 |
+| plain pass | 3.20 / 6.50 / 10.20 | 6.40 / 12.30 / 22.00 | 2,056 |
+| static loom | 0.40 / 7.10 / 19.30 | 4.40 / 10.90 / 24.70 | 2,085 |
+| static recede | 0.40 / 9.90 / 97.20 | 5.10 / 15.00 / 105.10 | 2,095 |
+| static pass | 5.00 / 10.30 / 11.50 | 8.20 / 16.40 / 21.50 | 2,056 |
+| moving loom | 0.40 / 6.70 / 22.40 | 3.50 / 10.40 / 28.70 | 2,085 |
+| moving recede | 0.40 / 7.50 / 60.60 | 3.60 / 11.80 / 64.90 | 2,095 |
+| moving pass | 5.20 / 9.80 / 15.20 | 8.50 / 15.60 / 29.00 | 2,056 |
+
+- **Frames over 16.7 ms**, by kind: LOOM 52 of 6,255, RECEDE 207 of 6,285, PASS 78 of 6,168.
+- **D1 by arm:** 30 of 30 in each arm, on the page and in node.
+- **The costs:** the CPU eye's build 199.90 ms in the page; the page's own key 388.71 s for 1,488 frames; the node run 1,258.18 s on 4 workers.
+- **The machine:** 4 cores, and the page saw 4. The load average (1 / 5 / 15 min) was 0.84 / 2.83 / 3.51 before and 1.08 / 1.36 / 2.44 after. The browser was HeadlessChrome 159.0.8154.112 on Linux x86_64.
+
+**What it says.** On this machine, with the page to itself, the threat act and its stealth toggle ran without WebGPU in real time: a median frame of 5.30 ms and a p95 of 14.30 ms, against stage 1's bounds of 16.7 and 33. And the CPU eye showed the fly the answer key's eye:
+- bit for bit at every one of the 18,708 frames in node;
+- bit for bit at every one of the 1,488 stored frames in the page, against the page's own key.
+
+The page and node gave the same N_act at every frame of every flight, and the same D1 outcome on all 90. That held although their CPU eyes differ in the last bits at every stored frame compared.
+
+**Inferences (not rows; untested here):**
+- **The slowest frames are RECEDE's near ones.** RECEDE's eye maximum (53.90 to 97.20 ms) and its 207 frames over 16.7 ms belong with the frames where the ball is close and the eye traces many pixels. The try-out's most traced was 11,749, on RECEDE 82 (14.7). Read from the times by kind, not by frame.
+- **The p95 falls among PASS's frames**, as 14.4 reasoned: PASS's whole-frame p95 is 12.30 to 16.40 ms, against LOOM's 9.20 to 10.90.
+- **D3-CPU's margin is this machine's, on this run.** The try-out's three runs of the same flights gave p95s from 9.90 to 20.50 ms (14.7), so a second registered run could differ by about that much. The bound's margin here is a little over two.
+
+**Said before the reading:**
+- **The run script's first start ran nothing.** It was not marked executable, and the shell refused it (exit 126). No file was written. It was started again through `bash`, and that is the run above.
+- **What else ran.** During the node run, I ran three small read-only node scripts for stage 7's registration: two reads of Part 48's run file, and the check of the lattice's sign. They took a few seconds of one core, and no file of stage 6 was touched. The node run's time is reported, and no row reads it. During the page run, nothing of mine ran except reading its log, the process list and the clock.
+
+**The page's words.** `fly-day.html`'s CPU text says the eye's values are "the key's to the last bit". It was written in the build. EXACT and EXACT-PAGE now support it on these 90 flights. The page quotes no verdict for stage 6, and it is not edited.
+
+**NOT CHECKED (beyond 14.6 and 14.7):**
+- a second page run, to measure D3-CPU's spread on the registered flights;
+- the frame times by frame (only by arm and kind are read);
+- the CPU eye's values against the card's (stage 6 runs no card).
+
+Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as section 15, before any of its code and before the data it tests is fetched.
