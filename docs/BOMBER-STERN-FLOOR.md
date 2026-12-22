@@ -67,3 +67,32 @@ Keith, 2026-12-22: "Register nose-up round", after `docs/BOMBER-STERN-PITCH.md`.
 - It covers the stern start, `regular` gunners and the default jet.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberSternFloor.mjs`. Its output, `brain/rig-results/bomber-stern-floor.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Every checked tick agrees with the arena's own decision: 20,581 of 20,581 in BASE and 13,256 of 13,256 in FLOOR. The tools and gate went in as `01de349`. The record went in unread as `9974dce`, then I read it once.
+
+| scale 2, astern | BASE (floor 500) | FLOOR (floor 250) |
+|---|---|---|
+| bombers down | 9 of 32 | **26 of 32** |
+| jets lost (of 96) | 70 (66 shot down, 4 collisions) | **21** (17 shot down, 4 collisions) |
+| recorded ticks where the floor holds the ask | **63.6%** | 0% |
+| median signed pitch error (rad) | +0.0177 (high) | **-0.0040** (slightly low) |
+| median absolute pitch error (rad) | 0.0177 | 0.0048 |
+| within 300 m | 0.151 | 0.283 |
+| beyond 450 m | 0.0076 | 0.0045 |
+| trigger ticks | 2,771 of 20,581 (13%) | 4,309 of 13,256 (33%) |
+| median range (m) | 383 | 444 |
+
+**Readings:**
+1. **THE FLOOR HOLDS THE ASK.** On 64% of BASE's closing in-range ticks, the guide's altitude ask was below 500 m and the floor replaced it.
+2. **THE NOSE COMES DOWN.** With the floor at 250, the nose goes from +0.0177 to -0.0040. That is the same small low offset as scale 4 in the pitch round (-0.0030), and the absolute error falls to 0.0048 against scale 4's 0.0035.
+3. **MORE BOMBERS GO DOWN:** 26 against 9.
+4. **NOT SHOWN.** The lower floor did not cost jets; it saved them: 21 lost against 70. No jet hit the ground in either arm. Every loss was to the gunners or a collision.
+
+**Said plainly:**
+- **This is the cause of the scale-2 stern aim fault.** The bomber cruises at 500 m at scale 2, exactly the jet guide's `minAltitude`. The guide's aim ask sits just below that, so the floor held the jet level at the bomber's height with its gun angled up.
+- **The fix is one number, but this round did not choose it.** It tested 250 at scale 2 only. It did not test scales 3 and 4 (where the floor never bites, so nothing should change), head-on, beam, the line-up of bomber.html, or the old jet. Changing the default is a separate decision.
+- **Close in, FLOOR's error is larger** (0.283 against 0.151 within 300 m), but those ticks are few. FLOOR's jets kill sooner and spend less time close (median range 444 m against 383 m).
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It showed the clamp (58%) and the nose coming down (-0.0053 against +0.0195), but no bomber went down in either arm. It is not a round seed.
+- **Every earlier scale-2 jet round flew with this floor in place,** the pitch-gain, level-break, spacing, rams and stern rounds included. Their scale-2 numbers carry it.

@@ -5710,7 +5710,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-stern-floor",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-FLOOR.md): whether the jet guide's 500 m altitude floor, which is the scale-2 bomber's own cruise height, holds the nose up astern -- BASE against FLOOR (minAltitude 250), scale 2, plain fight; seeds 6301-6332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-STERN-FLOOR.md RESULT): THE FLOOR HOLDS THE ASK (64% of BASE's closing in-range ticks), THE NOSE COMES DOWN (+0.0177 -> -0.0040 rad with minAltitude 250), MORE BOMBERS GO DOWN (26 of 32 against 9); the lower floor COST NO JETS, it saved them (21 of 96 lost against 70, none to the ground) -- the 500 m floor, the scale-2 bomber's own height, is the scale-2 stern aim fault; the default is unchanged, and only 250 at scale 2 astern was tested",
         what: "Astern at scale 2 the default jet's nose sits steadily high (+0.0132 rad signed against 0.0134 absolute); at scale 4 it sits slightly low. Read from the code: the guide's altitude ask is floored at 500 m, exactly the scale-2 bomber's height.",
         how: "Registered: the pitch round's recorder plus whether the floor holds the ask; one arm lowers the floor to 250; four readings, including what the lower floor costs in jets.",
         why: "Whether the scale-2 stern aim fault is the guide's altitude floor, which a one-number change would fix.",
