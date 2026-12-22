@@ -8491,3 +8491,37 @@ full length as this is written. If a number here has to change for what they sho
 H180 found a float32 weakness in the pair gradient GT uses, on flat cloth landing hard; the unchanged code is what is timed here.
 
 **Predictions.** Checks hold 80%. CONTACT OFF names HANG 85%, TWIST 80%, DRAPE 80%, FOLD 45%. BY HAND NOT SLOWER 75%. SAME STEP AGREES 65%. CLEAN 85%.
+
+## Round H182, REGISTERED 2026-12-22 -- the GPU contact force on nearly parallel edges, rewritten, on Greener's GTX 1080
+
+**Why.** H180 found that the device step the lab runs since H179 loses its digits where two cloth edges are nearly parallel: `a e - b b` in float32, in the edge-edge closest point of the contact gradient
+(`clothPairsWgsl.mjs`). The point can then land anywhere along the edge, and the force goes to the wrong ends of it. The rewrite is the same number as |d1 x d2|^2, with the numerator
+(d1 x d2).(d2 x r), where nothing cancels. It is an option (`edgeForm: "cross"`); the old form (`"gram"`) stays the default, so H135 to H181 still reproduce.
+
+**Only the force changes.** Two other GPU kernels hold the same formula, and are left alone: the pair search and DAT use the distance and direction between the edges, not the point.
+On 20,000 random edge pairs at each of seven angles the old form's point is off by up to the whole edge below 1e-4 rad, but its distance by at most 2.8e-6 m. The search looks out to 20 mm for a contact that starts at 2.
+
+**Part A, 12 landings.** DRAPE's sheet folded flat over itself, halves **5 mm** apart, the upper one falling at **0.5, 1, 2 and 4 m/s**, turned against the lower by **0, 1e-4 and 3e-3 rad**. The lab's per-iteration path (LT)
+drives **3 steps** of each, 36 steps in all, at 10 iterations. At every position its iterations visit, the contact force is taken by both GPU forms and by the float64 reference, summed by vertex. At
+every step the device step also starts from LT's state, once with each form, and LT is taken again from **8** starts nudged by at most 1e-9 m (H179's nudges).
+
+**Part B, the four sheets as the lab runs them.** The device step with the new form: 300 paired steps against LT on each sheet (H179's loop and its allowance), and on DRAPE and FOLD
+300 steps from rest beside the old form, interleaved, for the time and the crossings.
+
+**Checks (all must hold, else NOT WEIGHED):** 1. the adapter is hardware; 2. every run finishes, finite, pins on target; 3. the contact force is not zero on at least **24** of the 36 landing steps;
+4. on DRAPE and on FOLD both forms carry pairs on at least **50** of the 300 steps.
+
+**Verdict, five parts:**
+- **FORCE: FIXED** if the new form's largest error is at most **1e-3** of the largest contact force of the same step, on every landing step, and the old form's is over **1e-2** on at least one; else NOT FIXED (new form over the bar) or NOT SHOWN (old form never over);
+- **LANDINGS: HOLD** if the new form's step ends further from LT than both 5e-6 m and LT's own largest nudged move on at most **3** of the 36 steps, and on no more steps than the old form's; else DO NOT HOLD;
+- **SAME STEP: AGREES** by H179's rule (5e-6 m, its allowance for touchy steps) on all four sheets; else DIFFERS, naming them;
+- **CLEAN** if the new form's own runs of DRAPE and FOLD have no visible crossing; else NOT CLEAN;
+- **TIME: NOT SLOWER** if on DRAPE and on FOLD its median over the steps where both forms carry pairs is at most **1.05 x** the old form's; else SLOWER.
+
+**What moves.** The lab's device step takes the new form if all five come out well. A later, gated change.
+
+**Seen before registering, on this box's emulated GPU.** Other landings (12 mm apart at 3 m/s; 4 mm apart at 0.3, 1 and 3 m/s; turned by 0, 3e-5 and 1e-3): the old form's force was off by up to 24 where the largest force was 20, and
+the new form's by at most 2.7e-3 where it was 20 to 100. The step's end went from 7.1 mm to 0.09 mm off LT in the worst case, but there a nanometre moves LT itself by 7.8 mm: a sheet lying exactly flat on itself has no
+one right point on two parallel edges. That is why the force is graded where the positions are the same, and the step only against LT's own noise. None of the 12 graded landings has been run, and nothing on Greener.
+
+**Predictions.** Checks hold 85%. FORCE FIXED 88%. LANDINGS HOLD 65%. SAME STEP AGREES 80%. CLEAN 90%. TIME NOT SLOWER 85%. All five 45%.
