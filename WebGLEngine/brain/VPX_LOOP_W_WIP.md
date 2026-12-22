@@ -79,3 +79,37 @@
 4. The rows read ONCE, wrong forecasts reported, appended as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The rows, read ONCE (2026-12-22; nothing above this section was edited)
+**The job:** `gate-vpxloopwrun-c3ba4c3e-tqgnyi` on Greener at c3ba4c3eb, status ok, 2,531 s, 26 of 26 checks. The real VPX 10.9.0 Beta rev 7328 played all 120 registered balls in 2,317 s and **ended `balls`**. Round T finished its play too, but with 715 kicks from one ask; this one took one kick.
+
+**THE WORDS: ON VPX'S OWN TABLE THE BRAIN TRAINED ON A VPX-SHAPED SIMULATOR CANNOT BE TOLD APART FROM THE SCRIPT.** That word leans on the rescues: read the first point below with it.
+
+| row | read | status | forecast |
+|---|---|---|---|
+| W0 | unpause 5.5 s; median tick 11.7 ms | HELD | 90 |
+| WC | ask 0 answered in 0.18 s | HELD | 85 |
+| WK | 1 of 1 asks answered once, within 3 s, `ok=1` | HELD | 80 |
+| WF | 1 of 1 kicks freed the table (minimum 3) | NOT READ | 75 |
+| WE | 21 of 21 escapes at the left base freed the ball | HELD | 60 |
+| WB | behind from 6.3 s; median record gap 11.7 ms over 2,307 s; 0 pauses after it | HELD | 75 |
+| WG | 36.34 units/s^2 from 669 of 2,101 moving windows (14 still ones left out) | HELD | 75 |
+| WP | 93.4 percent of 182,108 samples inside VX's playfield | MISSED | 45 |
+| WH | 84.66 / 57.23 = 1.479 from 115 strikes | HELD | 35 |
+| WN | NONE 40, SCRIPTED 40, X 40 | HELD | 60 |
+| W1 | X against SCRIPTED p 0.146, mean ranks 36.7 / 44.3 (the higher are SCRIPTED's) | CANNOT | LONGER 5, CANNOT 35, SHORTER 60 |
+| W2 | X against NONE p 0.0002, mean ranks 50.1 / 30.9: LONGER | HELD | 45 |
+| WT | 2,317 s against 3,600 | HELD | 85 |
+
+**Wrong forecasts, said plainly.** W1: I gave SHORTER 60 and the word was CANNOT. WH at 35 and W2 at 45 held against the lean; WP at 45 missed with it. WF, at 75, was not read.
+
+* **W1 beside the rescues, as the register asks.** Rescues in play: X 22 (17 escapes, 4 pulses, 1 kick) on 18 of its 40 balls; NONE 4 escapes on 4 balls; **SCRIPTED none on any ball.** The register named this bias before the job: a rescued ball plays on and its seconds count for X.
+* **Without the rescues X would most likely read SHORTER (described AFTER the read; not a row, and it changes no word).** If every ball is ended at its first rescue, whoever's it is, the medians are X 13.46 and SCRIPTED 18.00 s and the same test gives p 0.0067 on SCRIPTED's side, under the round's alpha of 0.01. X against NONE stays LONGER so (p 0.0004). Each rescue was given to its ball by the 120 final drains; all 26 fell on a ball of the player the record names. So CANNOT is a statement about X with our help, not about X alone.
+* **What X does and SCRIPTED does not: it lets the ball come to rest.** Seconds spent still in play: X 142.9, NONE 29.5, SCRIPTED 10.9. All 21 escapes were at the left flipper's base. Why X leaves a ball lying there is not known from this record.
+* **Seconds per ball, median / mean:** NONE 8.06 / 9.20, SCRIPTED 18.00 / 21.44, X 15.89 / 16.62. Two balls reached 60 s, both SCRIPTED's. In the VPX-shaped simulator SCRIPTED's mean was 38.96 and X's 36.75, NONE's 5.74 (Round V, section 6): **both players lose about half of their time on the real table, and NONE does not.** Whatever is missing from the simulator costs the players that use the flippers.
+* **The strike is inside its band, at its edge.** 1.479 against 1.5, now from 115 strikes. VPX's flipper sends the ball about half again as fast as VX's; the row says inside, not equal.
+* **WP, from the trace (a record a second, so rough):** of 1,890 seconds in play 114 were outside: 64 below VX's playfield (the drain's approach), 36 left of it and 14 right of it; none above. The height, Round U's miss, is mended.
+* **The kick works, seen once.** Asked at 52,933.0 s on the script clock, answered 0.2 s later, freed. One is below the minimum of 3. Why Round V's check stayed silent is still not known.
+* **Behind the other windows the game kept its pace,** which was Keith's question. A limit: after both tries VPX was still Windows' foreground window (`front=1`), so it was put at the bottom of the pile without giving up the keyboard; that passes on only when another window is clicked. Whether it LOOKED behind to the person at the rig is not in the record.
+* **The dead spots and the stop are answered:** no ball was booked `still`, and nothing stalled.
+
+**Next, by section 3's CANNOT:** what training could beat the script at all. This record says where to start: X lets the ball rest at the left base, and a trainer whose simulator has no such dead spot can never teach it not to. First look at what X does with a ball lying there in our simulator; then a register for a trainer that has the dead spot (and the faster strike), judged on VPX with a rescued ball ended at its rescue. That scoring is a new rule, so a new registration.
