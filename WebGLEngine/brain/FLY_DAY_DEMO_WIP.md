@@ -167,3 +167,47 @@ LOOM takeoffs, from the reader's lines: first-spike frames 129 to 164, the preda
 - whether the page's played flights look right to a person (the gate checks only that pixels are drawn).
 
 **What I would register next (not started; Keith's call):** either (a) stage 1b, the same rows with a registered warm-up of blank-sky frames before each flight (a fix to the world, not the circuit); or (b) a chain round on the Giant Fiber's scale, a one-unit detector against a graded one, which is a question about section 47's chain rather than the demo. Either needs its predictions written first.
+
+## 7. STAGE 1b REGISTRATION (2026-12-22, written before any stage-1b code; Keith chose "stage 1b and then the Giant Fiber scale round")
+
+**Why there are two arms.** In 6.3 I guessed that the PASS flicker was an onset transient because "the high-pass filters start on that picture". Reading the model's step (`flyModelFast.createFastModel`, the same as the reference) before writing this shows how the start works:
+- The first frame only stores the picture (`xprev`) and returns N_act 0. A still picture after that gives zero high-pass output, so the filters start **settled** on the opening picture.
+- What starts abruptly is the motion: the ball goes from rest to full speed between frame 0 and frame 1. So the candidate cause is a **velocity step**.
+- Blank-sky frames before the flight, which I offered as option (a), would make the ball appear suddenly on the first flight frame, on top of the same velocity step. A still pattern that appears gives the EMD (motion-detector array) a time-separable response, which is nearly zero except where the rectifier's cut acts. So it may not remove the flicker.
+
+Stage 1b therefore runs two lead-ins, each registered with its own verdict:
+- **Arm S (sky):** 50 frames of blank sky before the flight. The ball is hidden at azimuth -120, elevation 0, 1000 cm: 102 degrees from the eye's nearest cell and beyond the card's far plane (400 cm). On the key path this scene's values equal an empty scene's bit for bit, checked once before this registration.
+- **Arm R (run-up):** the predator is already moving for 50 frames before the flight, on the same path at the same speed. LOOM comes from 50 x speed x 10 ms further along its line. PASS comes from 50 azimuth steps further back on its circle. RECEDE cannot run up, because its path would pass through the fly. Its lead is the ball **held still** at its first place for 50 frames, which by the model's code leaves the model exactly as in stage 1. The pure gate holds that the N_act series after a held-still lead equals the series with no lead.
+
+Everything else is stage 1: the world, the card, MOSAIC, the fast model, the scaled online Giant Fiber, the takeoff, cube 256, and the same reader rules. The 50 lead frames are part of each run: a spike in them counts for D1, and a LOOM takeoff during them counts as before contact. 50 frames is 500 ms, which is 2 tauHP and 10 tauLP.
+
+**Runs, blind.** Fresh seeds **11 to 20** for every kind (30 runs an arm), drawn from the same band and generator. Also **two extra runs an arm: PASS seeds 1 and 9**. These are the two that fired in stage 1, so they are not blind. They are read only in row E.
+
+**Rows, for each arm:**
+- **D1b:** on seeds 11 to 20, LOOM takes off before its last frame (10/10), and RECEDE and PASS do not spike at all (20/20). HELD if 30/30.
+- **D2b:** on the key path, section 47's LOOM with this arm's lead and the takeoff off: the world's spike train equals the chain's (`flyChain.readingsOfValues` on `flyEyeLattice.keyValues` of the same rows, lead rows included), bit for bit, and the eye stays put.
+- **D3b:** as D3, on the rig only. NOT READ here.
+- **D4b (reported):** as D4, 10/10 LOOM runs.
+- **E (reported, not blind):** PASS seeds 1 and 9 with this arm's lead give no spike.
+
+**Verdict, each arm:** SUPPORTED if D1b, D2b and D3b hold; OPEN if D1b and D2b hold and D3b is not read; NOT SUPPORTED else. Here on SwiftShader, at best OPEN.
+
+**Forecasts:**
+
+| | arm S (sky) | arm R (run-up) |
+|---|---|---|
+| LOOM 10/10 take off | 85% | 85% |
+| RECEDE 10/10 silent | 75% (an 80-degree disc appears, then contracts) | 95% (the same as stage 1 by construction) |
+| PASS 10/10 silent | 45% | 55% |
+| D1b | 30% | 45% |
+| D2b | 90% | 90% |
+| D4b | 85% | 90% |
+| E | 35% | 60% |
+| arm OPEN or better here | 27% | 40% |
+
+**What a result would mean (an inference, written now):**
+- If R's PASS is silent and S's is not, the flicker is the velocity step, and the demo should start the predator already moving.
+- If both PASS arms fire on fresh seeds during the steady part of the pass (after frame 50 + 10), it is not an onset, and the Giant Fiber scale round (next) is the place to look.
+- Which frame each PASS spike is on is printed by the reader, so these can be told apart.
+
+**NOT CHECKED in 1b:** other lead lengths; a speed ramp instead of a run-up; RECEDE with a real run-up; the card's view of the hidden ball (the page gate checks that two hidden places give the same card values, which is weaker than equality with an empty sky).
