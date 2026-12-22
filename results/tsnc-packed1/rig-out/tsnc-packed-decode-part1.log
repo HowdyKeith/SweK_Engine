@@ -1,0 +1,46 @@
+  low__photo__brick_wall_005: running (1 of 18)
+  low__photo__brick_wall_005: done
+  low__photo__fabric_pattern_07: running (2 of 18)
+  low__photo__fabric_pattern_07: done
+  low__photo__rusty_metal_02: running (3 of 18)
+  low__photo__rusty_metal_02: done
+  low__photo__wood_planks_grey: running (4 of 18)
+  low__photo__wood_planks_grey: done
+  low__proc__brick: running (5 of 18)
+  low__proc__brick: done
+  low__proc__cloth: running (6 of 18)
+  low__proc__cloth: done
+  low__proc__metal: running (7 of 18)
+  low__proc__metal: done
+  low__proc__rock: running (8 of 18)
+  low__proc__rock: done
+  low__proc__wood: running (9 of 18)
+  low__proc__wood: done
+  high__photo__brick_wall_005: running (10 of 18)
+  high__photo__brick_wall_005: done
+  high__photo__fabric_pattern_07: running (11 of 18)
+  high__photo__fabric_pattern_07: done
+  high__photo__rusty_metal_02: running (12 of 18)
+  high__photo__rusty_metal_02: done
+  high__photo__wood_planks_grey: running (13 of 18)
+  high__photo__wood_planks_grey: done
+  high__proc__brick: running (14 of 18)
+  high__proc__brick: done
+  high__proc__cloth: running (15 of 18)
+  high__proc__cloth: done
+  high__proc__metal: running (16 of 18)
+  high__proc__metal: done
+  high__proc__rock: running (17 of 18)
+  high__proc__rock: done
+  high__proc__wood: running (18 of 18)
+  high__proc__wood: done
+tsncPackedStudy: OK; 18/18 bundles; images the same on 18; adapter nvidia pascal; the registered rule says ADOPT packed
+  high: `loops` took 182.8 ms of wall time at 2048 and 162.9 in RESULT 9, more than 10% apart
+  low 512: loops 2.92 ms, packed 0.052 ms (55.849 times faster), packed with SiLU 0.061 ms
+  low 1024: loops 11.95 ms, packed 0.21 ms (56.682 times faster), packed with SiLU 0.248 ms
+  low 2048: loops 47.643 ms, packed 0.84 ms (56.139 times faster), packed with SiLU 0.978 ms
+  low: compile loops 148 ms, packed 203.8 ms; 30 sets: loops 1577.29 ms, packed 229 ms
+  high 512: loops 10.872 ms, packed 0.68 ms (15.991 times faster), packed with ReLU 0.664 ms
+  high 1024: loops 43.472 ms, packed 2.715 ms (16.022 times faster), packed with ReLU 2.614 ms
+  high 2048: loops 173.822 ms, packed 10.307 ms (16.86 times faster), packed with ReLU 9.437 ms
+  high: compile loops 150.5 ms, packed 711.8 ms; 30 sets: loops 5365.16 ms, packed 1021.01 ms

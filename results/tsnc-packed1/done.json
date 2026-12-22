@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-packed1",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 326.531,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-packed-decode--tsnc-packed-decode.json",
+  "rig-out/tsnc-packed-decode-part1.log",
+  "rig-out/tsnc-packed-decode-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T20:59:33.209Z",
+ "note": ""
+}
