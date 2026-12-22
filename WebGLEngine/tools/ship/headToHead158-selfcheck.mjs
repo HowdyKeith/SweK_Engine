@@ -63,5 +63,12 @@ ok("4b a spike off H142 on either MN9 fails check 2; a bad R fails check 3; the 
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead158Cmd.mjs"), "utf8");
 ok("5 the command exports nothing, fetches the connectome and H153's annotation pin only through the pinned fetcher, and writes H158's own file",
    !/^export /m.test(cmd) && /ensureData\(\{ repoRoot, log \}\)/.test(cmd) && /ensureData\(\{ repoRoot, pins: ANNOT_PIN/.test(cmd) && /head-to-head158/.test(cmd));
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead158.mjs "&& index.has(id)" made "&& true"; headToHead158.mjs "Shiu's (right) ${a.shiu" made "Shiu's (right) ${a.other".
+{ const w = (side, cell_type) => ({ side, cell_type }), mine = new Map([["b", w("right", "LB3b")], ["a", w("right", "LB3b")], ["c", w("left", "LB3b")], ["d", w("right", "LB5a")], ["e", w("right", "LB4b")], ["f", w("right", "LB3d")]]), index = new Map(["a", "b", "c", "d", "f"].map((id, i) => [id, i]));
+  const right = H.ofTypes(mine, index, "right"), one = H.ofTypes(mine, index, "right", ["LB5a"]);
+  ok("6 ofTypes takes the asked side, the asked types and only neurons the connectome holds, in id order, and counts each type", right.ids.join() === "a,b,f" && JSON.stringify(right.byType) === '{"LB3b":2,"LB3c":0,"LB3d":1,"LB4b":0}' && one.ids.join() === "d" && H.ofTypes(mine, index, "left").ids.join() === "c", right.ids.join());
+  const r = mk([50, 60], [79, 100]), c = H.checks(r, { rig: r.leftOnly.trials }), v = H.verdictOf(r, c), t = H.report({ ...r, checks: c, verdict: v });
+  ok("6b report keeps Shiu's side and the other apart in all three arms and ends with the verdict; not run says only that", t.includes("[h158] left only: Shiu's (right) 95.0, left 60.0 Hz") && t.includes("[h158] right only: Shiu's (right) 50.0, left 60.0 Hz") && t.includes("[h158] both: Shiu's (right) 79.0, left 100.0 Hz") && t.at(-2) === "  mirror true; balance (both) 0.79" && t.at(-1) === "[h158] NOT SYMMETRIC: not BALANCED" && t.length === 4 + c.length + 2 && H.report({ notRun: "no data" }).join() === "[h158] NOT RUN: no data", t.at(-2)); }
 console.log(fails ? `headToHead158-selfcheck: ${fails} FAILED` : "headToHead158-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

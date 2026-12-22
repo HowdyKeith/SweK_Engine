@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { tierGates, tierCapMs, TIER_CAP_FLOOR_MS, TIER_CAP_MARGIN } from "./recordTier.mjs";
+import { tierGates, tierCapMs, TIER_CAP_FLOOR_MS, TIER_CAP_MARGIN, reportLines } from "./recordTier.mjs";
 import { readFile } from "./sweepCoverage.mjs";
 import { reach, ENG } from "./recordReach.mjs";
 import { STEPS } from "./shipRitual.mjs";
@@ -177,5 +177,10 @@ console.log("  ----  gates from inside a gate would put this one over the budget
 console.log("  ----  its exit code is the verdict.");
 console.log("  ----  NOR THAT EVERY RECORD IS NOW CHECKED. The records with NO guardian are untouched by this");
 console.log("  ----  and are counted above rather than absorbed -- a tier can only run a gate that exists.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: recordTier.mjs "${res.red.length}" made "${res.noVerdict.length + res.red.length}".
+{ const red = { gate: "b-selfcheck.mjs", ms: 41, code: 1, killed: false, records: ["R2"], tail: "  PASS  one\n  FAIL  the count moved\nbye" }, cut = { gate: "c-selfcheck.mjs", ms: 60000, code: null, killed: true, records: ["R3"] };
+  const t = reportLines({ rows: [{ gate: "a-selfcheck.mjs", ms: 12, code: 0, killed: false, records: ["R1"] }, red, cut], records: 3, ms: 61000, red: [red], noVerdict: [cut] });
+  ok("reportLines counts green, red and no verdict apart, and prints what a red gate itself said", / 3 record\(s\), in 61 s: 1 green, 1 red, 1 no verdict\./.test(t[0]) && t.some((l) => /green .*a-selfcheck/.test(l)) && t.some((l) => /RED .*b-selfcheck/.test(l)) && t.some((l) => /NO VERDICT .*c-selfcheck/.test(l)) && t.some((l) => /b-selfcheck\.mjs  guards R2/.test(l)) && t.some((l) => /FAIL  the count moved/.test(l)) && !t.some((l) => /PASS  one/.test(l)), t[0]); }
 if (fails) { console.log("\n[recordTier-selfcheck] FAILED " + fails); process.exit(1); }
 console.log("\n[recordTier-selfcheck] all passed");

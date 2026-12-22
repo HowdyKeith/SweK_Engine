@@ -24,7 +24,8 @@
 //   impossible. Two sibling files, one sentence claiming they match, and a difference that changes how you must
 //   call them.
 
-import { Flip3D } from "./flip3d.mjs";
+import { Flip3D, AIR } from "./flip3d.mjs";
+import * as MG3 from "./multigrid3d.mjs";
 
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -141,5 +142,9 @@ const count = (f) => (f.count ? f.count() : f.px.length);
        "fillBlock takes an rng and defaults to Math.random, so an unseeded run is NOT reproducible — worth knowing before chasing a disagreement");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: flip3d.mjs "AIR = 0" made "AIR = 3".
+{ const f = new Flip3D(7, 6, 5, {}), n = { air: 0, wall: 0, bad: 0 }; for (let k = 0; k < 5; k++) for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) { const edge = i === 0 || j === 0 || k === 0 || i === 6 || j === 5 || k === 4, air = f.type[f.ci(i, j, k)] === AIR; if (edge === air) n.bad++; n[air ? "air" : "wall"]++; }
+  ok("AIR is what a new tank holds inside its one-cell wall, and the pressure solver, which has its own AIR, means the same number", n.bad === 0 && n.air === 60 && n.wall === 150 && MG3.AIR === AIR, `${n.air} air, ${n.wall} wall; the solver's AIR ${MG3.AIR}`); }
 console.log(fails ? ("[flip3d-selfcheck] FAILED " + fails) : "[flip3d-selfcheck] all passed");
 process.exit(fails ? 1 : 0);

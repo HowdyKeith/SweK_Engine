@@ -126,5 +126,9 @@ else {
         sim.destroy();
     }
 }
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead135.mjs "const t = S.sc.pinTargets((n + 1) * X96.DT)" made "const t = S.sc.pinTargets(n * X96.DT)".
+{ const S = { sc: { pins: [2, 0], pinTargets: (t) => [t, 2, 3, -t, 5, 6] } }, t = 5 * H.ctxAt({ sc: { gravity: 0, planesAt: () => 0, pinTargets: () => 0 } }, null, 0).dt, x = Float64Array.from([-t, 5, 6, 9, 9, 9, t, 2, 3]), moved = Float64Array.from(x); moved[8] += 1e-12;
+  ok("pinsOn holds only when every pinned vertex stands exactly on its target at the END of the step", H.pinsOn(S, x, 4) === true && H.pinsOn(S, x, 3) === false && H.pinsOn(S, moved, 4) === false, `the end of step 4 is ${t} s`); }
 console.log(fails ? `headToHead135-selfcheck: ${fails} check(s) FAILED` : "headToHead135-selfcheck: all checks pass");
 exitCleanly(fails ? 1 : 0);

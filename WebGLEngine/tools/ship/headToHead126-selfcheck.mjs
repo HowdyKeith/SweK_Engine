@@ -77,5 +77,10 @@ ok("6 each check fails by name: a fixture or the contact state not identical (1)
   ok("9 the command is export-free, writes head-to-head126.json (a short run beside it), and times only after the parallel runs exit",
      !/^export /m.test(src) && /"head-to-head126\.json"/.test(src) && /"head-to-head126-short\.json"/.test(src) && src.indexOf("await Promise.all(X96.SCENES") < src.indexOf("timing: H.timing(W)")); }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead126.mjs "rst differs at step " + t.firstDiff" made "rst differs at step " + t.steps".
+{ const r = good(), b = good(); b.trajectories[1].identical = false; b.trajectories[1].firstDiff = 7; const t = H.report(r), u = H.report(b);
+  ok("9 report opens with the verdict's own line, gives each sheet and each size a line, and says at which step a sheet first differs", t[0] === "[h126] VERDICT " + H.verdictOf(r).line && t.length === 2 + 3 + r.timing.length && t.some((l) => /21 x 21 \(441 vertices\): old 70\.0 ms, fast 28\.0 ms, 2\.50x; load at most 0\.50 on 4 cores/.test(l))
+     && /NOT WEIGHED: check 2 failed/.test(u[0]) && u.some((l) => l === "[h126] DRAPE 300 steps at 10 iterations: first differs at step 7") && !t.some((l) => /first differs/.test(l)), u[0]); }
 console.log(fails ? `${fails} check(s) FAILED` : "all checks pass");
 process.exitCode = fails ? 1 : 0;

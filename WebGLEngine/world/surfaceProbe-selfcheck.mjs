@@ -528,4 +528,8 @@ console.log("\n" + (fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN") +
     "columns -- the probe only asserts that a body stands on what is actually there. AND NOT REPAIRED "
     + "HERE: Chunk.index()'s missing range check, which is what makes the world answer SOLID above "
     + "its own ceiling. The probe is bounded against it; the engine still has it, and it is filed.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: surfaceProbe.mjs "real surface ${M.column.trueSurface}" made "real surface ${M.column.heightAt}".
+{ const M = SP.MEASURED_AT_V4553, t = SP.reportLines().join(" "), want = [`INSIDE solid rock: ${Math.min(...M.varies.insideSolid)}..${Math.max(...M.varies.insideSolid)} of ${M.sampled}`, `5 different counts in ${M.varies.boots} boots`, `median ${M.deterministic.error.median}, p90 ${M.deterministic.error.p90}, max ${M.deterministic.error.max}`, `model says ${M.column.heightAt}, real surface ${M.column.trueSurface}`];
+  ok("reportLines prints the record's own numbers beside their names, and counts the record's different answers rightly: five in six boots, where it used to say every boot differed", want.every((w) => t.includes(w)) && !/undefined|NaN/.test(t) && new Set(M.varies.insideSolid).size === 5 && new Set(M.varies.topSolidSum).size === 6, want.filter((w) => !t.includes(w)).join("; ")); }
 process.exit(fails ? 1 : 0);
