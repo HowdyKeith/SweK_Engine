@@ -1,0 +1,1720 @@
+{
+ "round": "H181",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "cells": {
+  "DRAPE 5 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 92,
+      "firstCrossing": 58,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 96,
+      "firstCrossing": 54,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 4.547199999999748,
+      "GT": 2.2045999999998003
+     },
+     "all": {
+      "steps": 150,
+      "LT": 4.547199999999748,
+      "GT": 2.2045999999998003
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 6.390636997366528e-8,
+    "worstStep": 62,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "DRAPE 10 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 96,
+      "firstCrossing": 54,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 92,
+      "firstCrossing": 58,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 11.338200000000597,
+      "GT": 5.352649999999812
+     },
+     "all": {
+      "steps": 150,
+      "LT": 11.338200000000597,
+      "GT": 5.352649999999812
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 0.0000020927341985998993,
+    "worstStep": 83,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "DRAPE 20 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 95,
+      "firstCrossing": 55,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 92,
+      "firstCrossing": 58,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 20.142400000000634,
+      "GT": 7.206300000000738
+     },
+     "all": {
+      "steps": 150,
+      "LT": 20.142400000000634,
+      "GT": 7.206300000000738
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 0.00001830480202363871,
+    "worstStep": 86,
+    "overs": [
+     {
+      "step": 11,
+      "gap": 0.000011852360723152433,
+      "lab": 0.0000039320071771875575
+     },
+     {
+      "step": 61,
+      "gap": 0.000016776626277879847,
+      "lab": 0.00002482145956687193
+     },
+     {
+      "step": 63,
+      "gap": 0.000008589375367455687,
+      "lab": 0.000009749528718992935
+     },
+     {
+      "step": 71,
+      "gap": 0.00001822617164252971,
+      "lab": 0.00003029724177399523
+     },
+     {
+      "step": 76,
+      "gap": 0.000016278649042134052,
+      "lab": 0.00004872272780893916
+     },
+     {
+      "step": 86,
+      "gap": 0.00001830480202363871,
+      "lab": 0.00003731716755514536
+     }
+    ],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "FOLD 5 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 6.153599999999642,
+      "GT": 3.4592499999998836
+     },
+     "all": {
+      "steps": 150,
+      "LT": 6.153599999999642,
+      "GT": 3.4592499999998836
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 2.19180235351904e-7,
+    "worstStep": 142,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "FOLD 10 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 13.034649999997782,
+      "GT": 6.339400000004389
+     },
+     "all": {
+      "steps": 150,
+      "LT": 13.034649999997782,
+      "GT": 6.339400000004389
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 0.000004544706578185273,
+    "worstStep": 149,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "FOLD 20 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 27.038550000001123,
+      "GT": 11.92985000000408
+     },
+     "all": {
+      "steps": 150,
+      "LT": 27.038550000001123,
+      "GT": 11.92985000000408
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 0.0000088825830441841,
+    "worstStep": 96,
+    "overs": [
+     {
+      "step": 61,
+      "gap": 0.000007766776827344835,
+      "lab": 0.000016857675831538632
+     },
+     {
+      "step": 76,
+      "gap": 0.0000062379871182682844,
+      "lab": 0.000004835226340038634
+     },
+     {
+      "step": 89,
+      "gap": 0.000005099142828923764,
+      "lab": 0.000007861450909585344
+     },
+     {
+      "step": 91,
+      "gap": 0.000007160704815961649,
+      "lab": 0.000007890841930369152
+     },
+     {
+      "step": 96,
+      "gap": 0.0000088825830441841,
+      "lab": 0.000011983366179191268
+     },
+     {
+      "step": 102,
+      "gap": 0.000008738991669032803,
+      "lab": 0.000008189311524631204
+     },
+     {
+      "step": 103,
+      "gap": 0.000007298478391787322,
+      "lab": 0.000018460583126961305
+     },
+     {
+      "step": 106,
+      "gap": 0.000005089466443508606,
+      "lab": 0.000007784449519654402
+     },
+     {
+      "step": 111,
+      "gap": 0.00000697570509017309,
+      "lab": 0.000012800988486539894
+     },
+     {
+      "step": 116,
+      "gap": 0.000008171400506296056,
+      "lab": 0.00001521120177733204
+     },
+     {
+      "step": 118,
+      "gap": 0.0000051991354317049154,
+      "lab": 0.00000842340893753013
+     },
+     {
+      "step": 122,
+      "gap": 0.000005169593060544431,
+      "lab": 0.000006046888184507715
+     },
+     {
+      "step": 125,
+      "gap": 0.000007397877279477494,
+      "lab": 0.000012090055169128571
+     },
+     {
+      "step": 130,
+      "gap": 0.000005603924262381765,
+      "lab": 0.000005577080967600345
+     },
+     {
+      "step": 134,
+      "gap": 0.000007288902968645428,
+      "lab": 0.000016320356262736983
+     },
+     {
+      "step": 143,
+      "gap": 0.000008555048950031896,
+      "lab": 0.000010069903612373431
+     },
+     {
+      "step": 145,
+      "gap": 0.000006154194859209899,
+      "lab": 0.000011405743076202055
+     },
+     {
+      "step": 148,
+      "gap": 0.000005224178562943799,
+      "lab": 0.000011499799014736203
+     },
+     {
+      "step": 149,
+      "gap": 0.00000753298679541381,
+      "lab": 0.000010197177820922467
+     }
+    ],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "HANG 5 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 6.5464499999980035,
+      "GT": 3.448950000001787
+     },
+     "all": {
+      "steps": 150,
+      "LT": 6.5464499999980035,
+      "GT": 3.448950000001787
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 2.2913105024446878e-8,
+    "worstStep": 130,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "HANG 10 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 12.60284999999567,
+      "GT": 6.221049999992829
+     },
+     "all": {
+      "steps": 150,
+      "LT": 12.60284999999567,
+      "GT": 6.221049999992829
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 5.654097286200699e-8,
+    "worstStep": 139,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "HANG 20 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 25.575799999998708,
+      "GT": 11.803150000007008
+     },
+     "all": {
+      "steps": 150,
+      "LT": 25.575799999998708,
+      "GT": 11.803150000007008
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 3.4684539773621736e-7,
+    "worstStep": 136,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "TWIST 5 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 6.811650000003283,
+      "GT": 3.2384000000020023
+     },
+     "all": {
+      "steps": 150,
+      "LT": 6.811650000003283,
+      "GT": 3.2384000000020023
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 9.817085810936987e-9,
+    "worstStep": 0,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "TWIST 10 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 12.385450000001583,
+      "GT": 5.986900000003516
+     },
+     "all": {
+      "steps": 150,
+      "LT": 12.385450000001583,
+      "GT": 5.986900000003516
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 1.1713624084586094e-8,
+    "worstStep": 62,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "TWIST 20 off": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 150,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 150,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 150,
+      "LT": 26.40799999999581,
+      "GT": 11.64589999999589
+     },
+     "all": {
+      "steps": 150,
+      "LT": 26.40799999999581,
+      "GT": 11.64589999999589
+     }
+    }
+   },
+   "paired": {
+    "steps": 150,
+    "worst": 1.167715455302476e-7,
+    "worstStep": 134,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "DRAPE 5 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 251,
+      "firstPair": 49,
+      "maxPairs": 833,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 251,
+      "firstPair": 49,
+      "maxPairs": 1100,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 251,
+      "LT": 17.634799999999814,
+      "GT": 10.773400000005495
+     },
+     "free": {
+      "steps": 49,
+      "LT": 7.887700000006589,
+      "GT": 6.690299999987474
+     },
+     "all": {
+      "steps": 300,
+      "LT": 17.19359999999142,
+      "GT": 9.56004999999277
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 0.0000013781813379409869,
+    "worstStep": 280,
+    "overs": [],
+    "contactSteps": 251,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "DRAPE 20 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 206,
+      "firstPair": 44,
+      "maxPairs": 1025,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 256,
+      "firstPair": 44,
+      "maxPairs": 1083,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 206,
+      "LT": 67.94150000000081,
+      "GT": 23.204999999987194
+     },
+     "free": {
+      "steps": 44,
+      "LT": 33.36820000001171,
+      "GT": 18.509849999987637
+     },
+     "all": {
+      "steps": 300,
+      "LT": 51.380300000004354,
+      "GT": 21.658150000017486
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 0.000060651849895232424,
+    "worstStep": 59,
+    "overs": [
+     {
+      "step": 11,
+      "gap": 0.000011852360723152433,
+      "lab": 0.0000039320071771875575
+     },
+     {
+      "step": 58,
+      "gap": 0.000008759063887338672,
+      "lab": 0.000026772310172137534
+     },
+     {
+      "step": 59,
+      "gap": 0.000060651849895232424,
+      "lab": 0.0004959247181391679
+     },
+     {
+      "step": 65,
+      "gap": 0.000032247505263995144,
+      "lab": 0.00005287933392437061
+     },
+     {
+      "step": 73,
+      "gap": 0.000043631703823834855,
+      "lab": 0.0000532618353023262
+     },
+     {
+      "step": 76,
+      "gap": 0.000006263744414342076,
+      "lab": 0.000016288524230523294
+     },
+     {
+      "step": 77,
+      "gap": 0.0000053615977069210174,
+      "lab": 0.000006557893113934288
+     },
+     {
+      "step": 83,
+      "gap": 0.000016839361230314154,
+      "lab": 0.0000728787043252771
+     },
+     {
+      "step": 84,
+      "gap": 0.000008683584813179435,
+      "lab": 0.000008517659324976112
+     },
+     {
+      "step": 189,
+      "gap": 0.000016519376972751187,
+      "lab": 0.00001543108177746999
+     }
+    ],
+    "contactSteps": 206,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "FOLD 10 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 93,
+      "firstPair": 207,
+      "maxPairs": 3722,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 91,
+      "firstPair": 209,
+      "maxPairs": 5151,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 302,
+      "halts": 0,
+      "retakes": 2
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 91,
+      "LT": 43.66010000000824,
+      "GT": 17.033400000014808
+     },
+     "free": {
+      "steps": 207,
+      "LT": 33.72949999998673,
+      "GT": 12.711700000014389
+     },
+     "all": {
+      "steps": 300,
+      "LT": 37.13375000000815,
+      "GT": 14.198500000013155
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 0.000007006834433378236,
+    "worstStep": 206,
+    "overs": [
+     {
+      "step": 206,
+      "gap": 0.000007006834433378236,
+      "lab": 0.00001978955677169828
+     }
+    ],
+    "contactSteps": 93,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "FOLD 20 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 87,
+      "firstPair": 204,
+      "maxPairs": 4843,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 86,
+      "firstPair": 204,
+      "maxPairs": 4790,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 302,
+      "halts": 0,
+      "retakes": 2
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 86,
+      "LT": 98.64280000000144,
+      "GT": 28.087400000018533
+     },
+     "free": {
+      "steps": 213,
+      "LT": 44.003300000040326,
+      "GT": 19.343499999988126
+     },
+     "all": {
+      "steps": 300,
+      "LT": 56.4230499999976,
+      "GT": 21.43090000002121
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 0.00006758690731661736,
+    "worstStep": 170,
+    "overs": [
+     {
+      "step": 61,
+      "gap": 0.000007766776827344835,
+      "lab": 0.000016857675831538632
+     },
+     {
+      "step": 76,
+      "gap": 0.0000062379871182682844,
+      "lab": 0.000004835226340038634
+     },
+     {
+      "step": 89,
+      "gap": 0.000005099142828923764,
+      "lab": 0.000007861450909585344
+     },
+     {
+      "step": 91,
+      "gap": 0.000007160704815961649,
+      "lab": 0.000007890841930369152
+     },
+     {
+      "step": 96,
+      "gap": 0.0000088825830441841,
+      "lab": 0.000011983366179191268
+     },
+     {
+      "step": 102,
+      "gap": 0.000008738991669032803,
+      "lab": 0.000008189311524631204
+     },
+     {
+      "step": 103,
+      "gap": 0.000007298478391787322,
+      "lab": 0.000018460583126961305
+     },
+     {
+      "step": 106,
+      "gap": 0.000005089466443508606,
+      "lab": 0.000007784449519654402
+     },
+     {
+      "step": 111,
+      "gap": 0.00000697570509017309,
+      "lab": 0.000012800988486539894
+     },
+     {
+      "step": 116,
+      "gap": 0.000008171400506296056,
+      "lab": 0.00001521120177733204
+     },
+     {
+      "step": 118,
+      "gap": 0.0000051991354317049154,
+      "lab": 0.00000842340893753013
+     },
+     {
+      "step": 122,
+      "gap": 0.000005169593060544431,
+      "lab": 0.000006046888184507715
+     },
+     {
+      "step": 125,
+      "gap": 0.000007397877279477494,
+      "lab": 0.000012090055169128571
+     },
+     {
+      "step": 130,
+      "gap": 0.000005603924262381765,
+      "lab": 0.000005577080967600345
+     },
+     {
+      "step": 134,
+      "gap": 0.000007288902968645428,
+      "lab": 0.000016320356262736983
+     },
+     {
+      "step": 143,
+      "gap": 0.000008555048950031896,
+      "lab": 0.000010069903612373431
+     },
+     {
+      "step": 145,
+      "gap": 0.000006154194859209899,
+      "lab": 0.000011405743076202055
+     },
+     {
+      "step": 148,
+      "gap": 0.000005224178562943799,
+      "lab": 0.000011499799014736203
+     },
+     {
+      "step": 149,
+      "gap": 0.00000753298679541381,
+      "lab": 0.000010197177820922467
+     },
+     {
+      "step": 150,
+      "gap": 0.000007177242379204085,
+      "lab": 0.000015535897771618446
+     },
+     {
+      "step": 151,
+      "gap": 0.000007189248770869683,
+      "lab": 0.000026963760688612434
+     },
+     {
+      "step": 153,
+      "gap": 0.000006496922102389169,
+      "lab": 0.000014415480711182059
+     },
+     {
+      "step": 157,
+      "gap": 0.000008800526493645336,
+      "lab": 0.00003412861479211698
+     },
+     {
+      "step": 158,
+      "gap": 0.000012166323123852414,
+      "lab": 0.000052350896810267594
+     },
+     {
+      "step": 159,
+      "gap": 0.00002474427599130115,
+      "lab": 0.000026300834357290657
+     },
+     {
+      "step": 160,
+      "gap": 0.00002115878374139759,
+      "lab": 0.00008889702540424045
+     },
+     {
+      "step": 161,
+      "gap": 0.000008378350420348846,
+      "lab": 0.00002492577347483352
+     },
+     {
+      "step": 162,
+      "gap": 0.000018687560119759472,
+      "lab": 0.000040237382810377406
+     },
+     {
+      "step": 163,
+      "gap": 0.000022708472046347947,
+      "lab": 0.00011980868777195517
+     },
+     {
+      "step": 164,
+      "gap": 0.000005820009048476075,
+      "lab": 0.000050697283574340814
+     },
+     {
+      "step": 165,
+      "gap": 0.000020028441334137698,
+      "lab": 0.0000759774403227961
+     },
+     {
+      "step": 166,
+      "gap": 0.000011270277087136512,
+      "lab": 0.00003287517683023223
+     },
+     {
+      "step": 170,
+      "gap": 0.00006758690731661736,
+      "lab": 0.00014114152858761986
+     },
+     {
+      "step": 171,
+      "gap": 0.00002015865501162062,
+      "lab": 0.0000655047696383978
+     },
+     {
+      "step": 173,
+      "gap": 0.000056649406055261226,
+      "lab": 0.00011236252997802671
+     },
+     {
+      "step": 187,
+      "gap": 0.000009738490987093451,
+      "lab": 0.000013993096950106268
+     },
+     {
+      "step": 190,
+      "gap": 0.000005517169933855204,
+      "lab": 0.000031980872746655356
+     },
+     {
+      "step": 191,
+      "gap": 0.00000753693570175679,
+      "lab": 0.000024895383547079986
+     },
+     {
+      "step": 192,
+      "gap": 0.000008005268007343913,
+      "lab": 0.00001867582690811241
+     },
+     {
+      "step": 193,
+      "gap": 0.00000696342893757862,
+      "lab": 0.000014953470554489746
+     },
+     {
+      "step": 194,
+      "gap": 0.000022672911345306135,
+      "lab": 0.000026314555064896328
+     },
+     {
+      "step": 195,
+      "gap": 0.000005769948495271127,
+      "lab": 0.000011825598525444514
+     },
+     {
+      "step": 196,
+      "gap": 0.000014535032672319259,
+      "lab": 0.00002798591550514165
+     },
+     {
+      "step": 197,
+      "gap": 0.000014602333834049658,
+      "lab": 0.000027856985005111044
+     },
+     {
+      "step": 198,
+      "gap": 0.000007788445058082294,
+      "lab": 0.00001102334144902073
+     },
+     {
+      "step": 199,
+      "gap": 0.000009888583849704258,
+      "lab": 0.000024268522199860643
+     },
+     {
+      "step": 200,
+      "gap": 0.00004375985635841732,
+      "lab": 0.00007026196414975164
+     },
+     {
+      "step": 202,
+      "gap": 0.000017185494035966073,
+      "lab": 0.000027878440756882658
+     },
+     {
+      "step": 203,
+      "gap": 0.000006542097591433205,
+      "lab": 0.000022242939449648724
+     },
+     {
+      "step": 205,
+      "gap": 0.000052281621722849794,
+      "lab": 0.00008016764228471751
+     },
+     {
+      "step": 206,
+      "gap": 0.0000498226148286751,
+      "lab": 0.00003842972217197194
+     },
+     {
+      "step": 207,
+      "gap": 0.00000837171246226287,
+      "lab": 0.00000953969737440977
+     },
+     {
+      "step": 209,
+      "gap": 0.000006163282693266367,
+      "lab": 0.00001618063772057532
+     },
+     {
+      "step": 210,
+      "gap": 0.000016250101227577307,
+      "lab": 0.000030418078122680138
+     },
+     {
+      "step": 211,
+      "gap": 0.000011087462008174676,
+      "lab": 0.00002779002486097415
+     },
+     {
+      "step": 213,
+      "gap": 0.000012030716297517507,
+      "lab": 0.0000411748014754465
+     },
+     {
+      "step": 214,
+      "gap": 0.000009465622989174305,
+      "lab": 0.00003248449977810708
+     },
+     {
+      "step": 215,
+      "gap": 0.000015240850033210185,
+      "lab": 0.000049101214584956754
+     },
+     {
+      "step": 217,
+      "gap": 0.000012170571698777444,
+      "lab": 0.00002428237658710919
+     },
+     {
+      "step": 219,
+      "gap": 0.000026273511341046163,
+      "lab": 0.00009691541947450498
+     },
+     {
+      "step": 220,
+      "gap": 0.000007548547117236515,
+      "lab": 0.000014631897442191066
+     },
+     {
+      "step": 227,
+      "gap": 0.000007726337768576563,
+      "lab": 0.000013628757515066203
+     },
+     {
+      "step": 229,
+      "gap": 0.000006771675321259885,
+      "lab": 0.000006728926740057206
+     },
+     {
+      "step": 233,
+      "gap": 0.000005051880321876867,
+      "lab": 0.000005221037900904335
+     },
+     {
+      "step": 236,
+      "gap": 0.000012796383347390972,
+      "lab": 0.00001848143330779317
+     },
+     {
+      "step": 237,
+      "gap": 0.000012454114721088816,
+      "lab": 0.00001565729523760051
+     },
+     {
+      "step": 239,
+      "gap": 0.000030101406028132383,
+      "lab": 0.000047682264174203626
+     },
+     {
+      "step": 242,
+      "gap": 0.00003547651334662172,
+      "lab": 0.0000631624084737048
+     },
+     {
+      "step": 247,
+      "gap": 0.000006950553045226293,
+      "lab": 0.0000069572722042055
+     },
+     {
+      "step": 249,
+      "gap": 0.000008367210091453359,
+      "lab": 0.000008728811595415387
+     },
+     {
+      "step": 250,
+      "gap": 0.0000060005536467455656,
+      "lab": 0.000013418167175385798
+     },
+     {
+      "step": 258,
+      "gap": 0.000007193720720777286,
+      "lab": 0.000015073214789051992
+     },
+     {
+      "step": 272,
+      "gap": 0.000010510784258954686,
+      "lab": 0.00001807708942559716
+     },
+     {
+      "step": 273,
+      "gap": 0.000009114207402627361,
+      "lab": 0.00001360943590504593
+     },
+     {
+      "step": 275,
+      "gap": 0.00003537257395262727,
+      "lab": 0.000060023444891324496
+     },
+     {
+      "step": 276,
+      "gap": 0.000010021067138210604,
+      "lab": 0.00004197189256710532
+     },
+     {
+      "step": 277,
+      "gap": 0.00000782788456615835,
+      "lab": 0.00001344193876184896
+     },
+     {
+      "step": 291,
+      "gap": 0.000016391247180558288,
+      "lab": 0.00006958647604238255
+     },
+     {
+      "step": 293,
+      "gap": 0.000005331174519406651,
+      "lab": 0.00000479663162383597
+     }
+    ],
+    "contactSteps": 87,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "HANG 5 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 300,
+      "LT": 34.81909999999334,
+      "GT": 12.453000000037719
+     },
+     "all": {
+      "steps": 300,
+      "LT": 34.81909999999334,
+      "GT": 12.453000000037719
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 2.2913105024446878e-8,
+    "worstStep": 130,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "HANG 20 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 300,
+      "LT": 63.26889999999548,
+      "GT": 23.6786499999871
+     },
+     "all": {
+      "steps": 300,
+      "LT": 63.26889999999548,
+      "GT": 23.6786499999871
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 3.4684539773621736e-7,
+    "worstStep": 136,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "TWIST 5 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 300,
+      "LT": 6.318150000006426,
+      "GT": 4.826150000008056
+     },
+     "all": {
+      "steps": 300,
+      "LT": 6.318150000006426,
+      "GT": 4.826150000008056
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 1.137490832081589e-8,
+    "worstStep": 285,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  },
+  "TWIST 10 on": {
+   "timed": {
+    "arms": {
+     "LT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true
+     },
+     "GT": {
+      "steps": 300,
+      "contactSteps": 0,
+      "firstPair": -1,
+      "maxPairs": 0,
+      "crossingSteps": 0,
+      "firstCrossing": -1,
+      "finite": true,
+      "pins": true,
+      "submissions": 300,
+      "halts": 0,
+      "retakes": 0
+     }
+    },
+    "times": {
+     "contact": {
+      "steps": 0,
+      "LT": null,
+      "GT": null
+     },
+     "free": {
+      "steps": 300,
+      "LT": 11.208050000015646,
+      "GT": 7.271400000026915
+     },
+     "all": {
+      "steps": 300,
+      "LT": 11.208050000015646,
+      "GT": 7.271400000026915
+     }
+    }
+   },
+   "paired": {
+    "steps": 300,
+    "worst": 9.247115759225544e-8,
+    "worstStep": 283,
+    "overs": [],
+    "contactSteps": 0,
+    "countDiffers": 0,
+    "finite": true
+   }
+  }
+ },
+ "seconds": 476.018,
+ "checks": [
+  {
+   "id": 1,
+   "pass": true,
+   "what": "adapter nvidia / pascal / D3D12 driver version 32.0.15.8180"
+  },
+  {
+   "id": 2,
+   "pass": true,
+   "what": "20 of 20 cells ran both arms to the end, finite, on their pins"
+  },
+  {
+   "id": 3,
+   "pass": true,
+   "what": "4 of 4 cells of DRAPE and FOLD in contact have both arms on pairs for 50 steps and neither for 10"
+  },
+  {
+   "id": 4,
+   "pass": true,
+   "what": "20 of 20 paired runs complete and finite"
+  }
+ ],
+ "moves": {
+  "off": [
+   "DRAPE",
+   "FOLD",
+   "HANG",
+   "TWIST"
+  ],
+  "back": []
+ },
+ "verdict": "CONTACT OFF: WORTH IT (DRAPE, FOLD, HANG, TWIST); BY HAND: NOT SLOWER; SAME STEP: AGREES; CLEAN"
+}
