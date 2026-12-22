@@ -1,0 +1,1321 @@
+{
+ "preset": "low-mips",
+ "quality": "low",
+ "ok": true,
+ "problems": [],
+ "gpuList": [
+  {
+   "name": "gpu-0",
+   "description": "NVIDIA GeForce GTX 1080"
+  }
+ ],
+ "sets": [
+  {
+   "set": "photo__wood_planks_grey",
+   "encode": {
+    "code": 0,
+    "seconds": 403,
+    "timedOut": false,
+    "psnrDb": [
+     34.899,
+     33.427,
+     37.254
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:31.894",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__wood_planks_grey.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__diff.png  34.899 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__norm.png  33.427 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__arm.png  37.254 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3431629,
+   "gzip9": 3469020,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.13
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.93,
+     5.08,
+     4.75
+    ],
+    "medianSeconds": 4.93
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 34.9,
+     "ssim": 0.9309
+    },
+    "norm": {
+     "psnr": 33.43,
+     "ssim": 0.8754,
+     "ang": 3.14
+    },
+    "arm": {
+     "psnr": 37.25,
+     "ssim": 0.9489
+    },
+    "mips": {
+     "1": {
+      "diff": 34.09,
+      "norm": 32.78,
+      "ang": 3.25,
+      "arm": 35.23
+     },
+     "2": {
+      "diff": 32.63,
+      "norm": 31.78,
+      "ang": 3.15,
+      "arm": 32
+     },
+     "3": {
+      "diff": 31.32,
+      "norm": 30.63,
+      "ang": 3.03,
+      "arm": 29.52
+     },
+     "4": {
+      "diff": 30.83,
+      "norm": 29.63,
+      "ang": 3.15,
+      "arm": 28.35
+     },
+     "5": {
+      "diff": 31.85,
+      "norm": 31.38,
+      "ang": 2.97,
+      "arm": 31.01
+     },
+     "6": {
+      "diff": 32.84,
+      "norm": 35.15,
+      "ang": 2.35,
+      "arm": 33.48
+     },
+     "7": {
+      "diff": 33.48,
+      "norm": 36.8,
+      "ang": 1.96,
+      "arm": 34.81
+     },
+     "8": {
+      "diff": 34.36,
+      "norm": 35.76,
+      "ang": 2.42,
+      "arm": 36.48
+     },
+     "9": {
+      "diff": 33.7,
+      "norm": 34.6,
+      "ang": 2.89,
+      "arm": 35.97
+     },
+     "10": {
+      "diff": 31.18,
+      "norm": 31.18,
+      "ang": 4.77,
+      "arm": 29.06
+     },
+     "11": {
+      "diff": 32.49,
+      "norm": 33.71,
+      "ang": 3.64,
+      "arm": 28.56
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "photo__brick_wall_005",
+   "encode": {
+    "code": 0,
+    "seconds": 404,
+    "timedOut": false,
+    "psnrDb": [
+     30.993,
+     26.316,
+     32.475
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:32.326",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__brick_wall_005.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__diff.png  30.993 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__norm.png  26.316 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__arm.png  32.475 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3537484,
+   "gzip9": 3543036,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.75
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.39,
+     5.82,
+     5.46
+    ],
+    "medianSeconds": 5.46
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 30.99,
+     "ssim": 0.8702
+    },
+    "norm": {
+     "psnr": 26.32,
+     "ssim": 0.788,
+     "ang": 7.58
+    },
+    "arm": {
+     "psnr": 32.47,
+     "ssim": 0.9152
+    },
+    "mips": {
+     "1": {
+      "diff": 29.63,
+      "norm": 26.04,
+      "ang": 7.87,
+      "arm": 32.6
+     },
+     "2": {
+      "diff": 27.13,
+      "norm": 25.03,
+      "ang": 8.99,
+      "arm": 31.38
+     },
+     "3": {
+      "diff": 24.83,
+      "norm": 23.52,
+      "ang": 10.86,
+      "arm": 29.96
+     },
+     "4": {
+      "diff": 23.32,
+      "norm": 22.41,
+      "ang": 12.84,
+      "arm": 28.92
+     },
+     "5": {
+      "diff": 22.96,
+      "norm": 22.94,
+      "ang": 12.74,
+      "arm": 30.01
+     },
+     "6": {
+      "diff": 22.79,
+      "norm": 24.88,
+      "ang": 10.12,
+      "arm": 30.74
+     },
+     "7": {
+      "diff": 23.77,
+      "norm": 27.16,
+      "ang": 7.78,
+      "arm": 32.99
+     },
+     "8": {
+      "diff": 27.13,
+      "norm": 31.4,
+      "ang": 4.41,
+      "arm": 36.28
+     },
+     "9": {
+      "diff": 30.52,
+      "norm": 34.7,
+      "ang": 2.92,
+      "arm": 41.66
+     },
+     "10": {
+      "diff": 29.13,
+      "norm": 38.92,
+      "ang": 2.08,
+      "arm": 36.62
+     },
+     "11": {
+      "diff": 29.4,
+      "norm": 49.89,
+      "ang": 0.49,
+      "arm": 42.9
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "photo__rusty_metal_02",
+   "encode": {
+    "code": 0,
+    "seconds": 404.4,
+    "timedOut": false,
+    "psnrDb": [
+     32.966,
+     39.391,
+     35.356
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:32.966",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__rusty_metal_02.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__diff.png  32.966 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__norm.png  39.391 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__arm.png  35.356 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3564358,
+   "gzip9": 3574562,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.71
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.25,
+     5.37,
+     5.14
+    ],
+    "medianSeconds": 5.25
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 32.97,
+     "ssim": 0.9039
+    },
+    "norm": {
+     "psnr": 39.39,
+     "ssim": 0.9424,
+     "ang": 1.72
+    },
+    "arm": {
+     "psnr": 35.36,
+     "ssim": 0.9385
+    },
+    "mips": {
+     "1": {
+      "diff": 31.06,
+      "norm": 38.7,
+      "ang": 1.9,
+      "arm": 34.94
+     },
+     "2": {
+      "diff": 27.83,
+      "norm": 39.29,
+      "ang": 1.78,
+      "arm": 34.96
+     },
+     "3": {
+      "diff": 24.97,
+      "norm": 41.03,
+      "ang": 1.44,
+      "arm": 34.25
+     },
+     "4": {
+      "diff": 23.08,
+      "norm": 43.23,
+      "ang": 1.12,
+      "arm": 33.98
+     },
+     "5": {
+      "diff": 22.31,
+      "norm": 46.37,
+      "ang": 0.78,
+      "arm": 34.92
+     },
+     "6": {
+      "diff": 21.96,
+      "norm": 47.2,
+      "ang": 0.7,
+      "arm": 35.68
+     },
+     "7": {
+      "diff": 22.75,
+      "norm": 48.39,
+      "ang": 0.62,
+      "arm": 36.88
+     },
+     "8": {
+      "diff": 25.78,
+      "norm": 49.76,
+      "ang": 0.53,
+      "arm": 38.32
+     },
+     "9": {
+      "diff": 24.31,
+      "norm": 48.41,
+      "ang": 0.65,
+      "arm": 40.2
+     },
+     "10": {
+      "diff": 28.79,
+      "norm": 47.78,
+      "ang": 0.69,
+      "arm": 42.59
+     },
+     "11": {
+      "diff": 31.93,
+      "norm": 48.13,
+      "ang": 0.57,
+      "arm": 40.35
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "photo__fabric_pattern_07",
+   "encode": {
+    "code": 0,
+    "seconds": 404.8,
+    "timedOut": false,
+    "psnrDb": [
+     26.818,
+     31.537,
+     32.33
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:31.878",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__photo__fabric_pattern_07.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__diff.png  26.818 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__norm.png  31.537 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__arm.png  32.330 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3513624,
+   "gzip9": 3523050,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.66
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.39,
+     5.51,
+     5.45
+    ],
+    "medianSeconds": 5.45
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 26.82,
+     "ssim": 0.8989
+    },
+    "norm": {
+     "psnr": 31.54,
+     "ssim": 0.8479,
+     "ang": 4.42
+    },
+    "arm": {
+     "psnr": 32.33,
+     "ssim": 0.9251
+    },
+    "mips": {
+     "1": {
+      "diff": 23.56,
+      "norm": 29.63,
+      "ang": 5.57,
+      "arm": 30.02
+     },
+     "2": {
+      "diff": 20.45,
+      "norm": 27.84,
+      "ang": 6.99,
+      "arm": 27.66
+     },
+     "3": {
+      "diff": 19.46,
+      "norm": 28,
+      "ang": 7.03,
+      "arm": 27.08
+     },
+     "4": {
+      "diff": 20.56,
+      "norm": 32,
+      "ang": 4.41,
+      "arm": 30.83
+     },
+     "5": {
+      "diff": 19.25,
+      "norm": 34.95,
+      "ang": 3.11,
+      "arm": 32.79
+     },
+     "6": {
+      "diff": 17.76,
+      "norm": 37.18,
+      "ang": 2.4,
+      "arm": 34.55
+     },
+     "7": {
+      "diff": 25.55,
+      "norm": 39.87,
+      "ang": 1.74,
+      "arm": 37.84
+     },
+     "8": {
+      "diff": 22.11,
+      "norm": 40.03,
+      "ang": 1.65,
+      "arm": 41.64
+     },
+     "9": {
+      "diff": 23.21,
+      "norm": 36.47,
+      "ang": 2.82,
+      "arm": 41.98
+     },
+     "10": {
+      "diff": 24.21,
+      "norm": 34.25,
+      "ang": 3.68,
+      "arm": 38.39
+     },
+     "11": {
+      "diff": 28.6,
+      "norm": 43.36,
+      "ang": 1.37,
+      "arm": 36.77
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "proc__wood",
+   "encode": {
+    "code": 0,
+    "seconds": 403.1,
+    "timedOut": false,
+    "psnrDb": [
+     37.908,
+     26.122,
+     35.473
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:31.440",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__wood.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__diff.png  37.908 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__norm.png  26.122 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__arm.png  35.473 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3523234,
+   "gzip9": 3537885,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.86
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.49,
+     5.09,
+     5.36
+    ],
+    "medianSeconds": 5.36
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 37.91,
+     "ssim": 0.9151
+    },
+    "norm": {
+     "psnr": 26.12,
+     "ssim": 0.788,
+     "ang": 7.25
+    },
+    "arm": {
+     "psnr": 35.47,
+     "ssim": 0.8924
+    },
+    "mips": {
+     "1": {
+      "diff": 37.27,
+      "norm": 27.9,
+      "ang": 6.04,
+      "arm": 34.85
+     },
+     "2": {
+      "diff": 33.8,
+      "norm": 29.51,
+      "ang": 4.75,
+      "arm": 31.53
+     },
+     "3": {
+      "diff": 32.5,
+      "norm": 31.59,
+      "ang": 3.8,
+      "arm": 30.42
+     },
+     "4": {
+      "diff": 31.93,
+      "norm": 34.21,
+      "ang": 3.24,
+      "arm": 29.92
+     },
+     "5": {
+      "diff": 35.09,
+      "norm": 37.83,
+      "ang": 2.24,
+      "arm": 32.82
+     },
+     "6": {
+      "diff": 38.09,
+      "norm": 41.51,
+      "ang": 1.43,
+      "arm": 37.01
+     },
+     "7": {
+      "diff": 37.55,
+      "norm": 45.84,
+      "ang": 0.83,
+      "arm": 37.67
+     },
+     "8": {
+      "diff": 37.71,
+      "norm": 47.22,
+      "ang": 0.69,
+      "arm": 41.07
+     },
+     "9": {
+      "diff": 39.77,
+      "norm": 50.17,
+      "ang": 0.43,
+      "arm": 49.03
+     },
+     "10": {
+      "diff": 44.3,
+      "norm": 49.89,
+      "ang": 0.51,
+      "arm": 51.14
+     },
+     "11": {
+      "diff": 52.9,
+      "norm": 49.89,
+      "ang": 0.47,
+      "arm": 45.91
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "proc__brick",
+   "encode": {
+    "code": 0,
+    "seconds": 415.8,
+    "timedOut": false,
+    "psnrDb": [
+     35.322,
+     28.069,
+     35.033
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:44.021",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__brick.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__diff.png  35.322 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__norm.png  28.069 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__arm.png  35.033 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3513821,
+   "gzip9": 3530955,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.54
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.03,
+     5.4,
+     5.31
+    ],
+    "medianSeconds": 5.31
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 35.32,
+     "ssim": 0.915
+    },
+    "norm": {
+     "psnr": 28.07,
+     "ssim": 0.7246,
+     "ang": 6.75
+    },
+    "arm": {
+     "psnr": 35.03,
+     "ssim": 0.9199
+    },
+    "mips": {
+     "1": {
+      "diff": 32.36,
+      "norm": 30.77,
+      "ang": 5.07,
+      "arm": 31.85
+     },
+     "2": {
+      "diff": 27.32,
+      "norm": 33.35,
+      "ang": 3.67,
+      "arm": 26.79
+     },
+     "3": {
+      "diff": 23.54,
+      "norm": 32.55,
+      "ang": 3.87,
+      "arm": 23.08
+     },
+     "4": {
+      "diff": 21.82,
+      "norm": 32.88,
+      "ang": 3.8,
+      "arm": 21.24
+     },
+     "5": {
+      "diff": 23.16,
+      "norm": 34.93,
+      "ang": 3.02,
+      "arm": 22.83
+     },
+     "6": {
+      "diff": 22.94,
+      "norm": 37.8,
+      "ang": 2.19,
+      "arm": 23
+     },
+     "7": {
+      "diff": 20.21,
+      "norm": 39.03,
+      "ang": 2.06,
+      "arm": 20.49
+     },
+     "8": {
+      "diff": 24.95,
+      "norm": 34.22,
+      "ang": 3.66,
+      "arm": 24.92
+     },
+     "9": {
+      "diff": 30.33,
+      "norm": 40.3,
+      "ang": 1.63,
+      "arm": 28.3
+     },
+     "10": {
+      "diff": 33.49,
+      "norm": 39.73,
+      "ang": 1.77,
+      "arm": 33.35
+     },
+     "11": {
+      "diff": 35.91,
+      "norm": 41.44,
+      "ang": 1.68,
+      "arm": 37.22
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "proc__rock",
+   "encode": {
+    "code": 0,
+    "seconds": 404.5,
+    "timedOut": false,
+    "psnrDb": [
+     39.665,
+     27.219,
+     35.809
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:33.226",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__rock.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__diff.png  39.665 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__norm.png  27.219 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__arm.png  35.809 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3558629,
+   "gzip9": 3568305,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.22
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     5.01,
+     5.21,
+     5.3
+    ],
+    "medianSeconds": 5.21
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 39.67,
+     "ssim": 0.9162
+    },
+    "norm": {
+     "psnr": 27.22,
+     "ssim": 0.7196,
+     "ang": 7.43
+    },
+    "arm": {
+     "psnr": 35.81,
+     "ssim": 0.8436
+    },
+    "mips": {
+     "1": {
+      "diff": 40.77,
+      "norm": 29.49,
+      "ang": 5.87,
+      "arm": 36.97
+     },
+     "2": {
+      "diff": 40.42,
+      "norm": 33.34,
+      "ang": 3.79,
+      "arm": 36.79
+     },
+     "3": {
+      "diff": 39.36,
+      "norm": 37.46,
+      "ang": 2.36,
+      "arm": 36.16
+     },
+     "4": {
+      "diff": 38.37,
+      "norm": 40.8,
+      "ang": 1.58,
+      "arm": 35.58
+     },
+     "5": {
+      "diff": 36.83,
+      "norm": 43.75,
+      "ang": 1.11,
+      "arm": 34.59
+     },
+     "6": {
+      "diff": 34.48,
+      "norm": 45.3,
+      "ang": 0.9,
+      "arm": 32.71
+     },
+     "7": {
+      "diff": 32.89,
+      "norm": 46.37,
+      "ang": 0.8,
+      "arm": 31.35
+     },
+     "8": {
+      "diff": 29.7,
+      "norm": 42.37,
+      "ang": 1.24,
+      "arm": 28.36
+     },
+     "9": {
+      "diff": 26.31,
+      "norm": 38.19,
+      "ang": 1.91,
+      "arm": 25.23
+     },
+     "10": {
+      "diff": 26.86,
+      "norm": 43.87,
+      "ang": 1.22,
+      "arm": 25.69
+     },
+     "11": {
+      "diff": 168.13,
+      "norm": 41.76,
+      "ang": 1.66,
+      "arm": 52.9
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "proc__metal",
+   "encode": {
+    "code": 0,
+    "seconds": 404,
+    "timedOut": false,
+    "psnrDb": [
+     36.005,
+     26.481,
+     33.023
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:32.742",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__metal.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__diff.png  36.005 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__norm.png  26.481 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__arm.png  33.023 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3192200,
+   "gzip9": 3235915,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.2
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.78,
+     5.22,
+     4.63
+    ],
+    "medianSeconds": 4.78
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 36.01,
+     "ssim": 0.9179
+    },
+    "norm": {
+     "psnr": 26.48,
+     "ssim": 0.8722,
+     "ang": 6.21
+    },
+    "arm": {
+     "psnr": 33.02,
+     "ssim": 0.8875
+    },
+    "mips": {
+     "1": {
+      "diff": 35.04,
+      "norm": 28.51,
+      "ang": 5.44,
+      "arm": 31.72
+     },
+     "2": {
+      "diff": 32.22,
+      "norm": 32.28,
+      "ang": 3.74,
+      "arm": 28.53
+     },
+     "3": {
+      "diff": 28.96,
+      "norm": 35.37,
+      "ang": 2.68,
+      "arm": 25.04
+     },
+     "4": {
+      "diff": 26.69,
+      "norm": 37.43,
+      "ang": 2.08,
+      "arm": 22.71
+     },
+     "5": {
+      "diff": 24.43,
+      "norm": 39.14,
+      "ang": 1.58,
+      "arm": 20.39
+     },
+     "6": {
+      "diff": 22.75,
+      "norm": 39.45,
+      "ang": 1.39,
+      "arm": 18.78
+     },
+     "7": {
+      "diff": 21.65,
+      "norm": 40.51,
+      "ang": 1.11,
+      "arm": 17.7
+     },
+     "8": {
+      "diff": 19.26,
+      "norm": 40.77,
+      "ang": 1.02,
+      "arm": 15.21
+     },
+     "9": {
+      "diff": 23.16,
+      "norm": 44.49,
+      "ang": 0.8,
+      "arm": 18.68
+     },
+     "10": {
+      "diff": 24.22,
+      "norm": 45.91,
+      "ang": 0.44,
+      "arm": 20.1
+     },
+     "11": {
+      "diff": 32.07,
+      "norm": 37.22,
+      "ang": 2.8,
+      "arm": 33.76
+     }
+    },
+    "decodedMipCount": 12
+   },
+   "resumed": true
+  },
+  {
+   "set": "proc__cloth",
+   "encode": {
+    "code": 0,
+    "seconds": 421.3,
+    "timedOut": false,
+    "psnrDb": [
+     38.521,
+     28.302,
+     33.354
+    ],
+    "tail": [
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_1_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_1_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_1_mip_11.png",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Generating mip chain  12 levels",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_1.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_2.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_3.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_4.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_5.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_6.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_7.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_8.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_9.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_10.png",
+     "[ok] C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth__gen\\tsnc_generated_mip_2_mip_11.png",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  6:50.775",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low-mips\\low-mips__proc__cloth.tsnc, 3715225 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__diff.png  38.521 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__norm.png  28.302 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__arm.png  33.354 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 3715225,
+   "zstd19": 3465687,
+   "gzip9": 3489167,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 7.71
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.77,
+     4.85,
+     4.79
+    ],
+    "medianSeconds": 4.79
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 38.52,
+     "ssim": 0.9116
+    },
+    "norm": {
+     "psnr": 28.3,
+     "ssim": 0.7926,
+     "ang": 6.55
+    },
+    "arm": {
+     "psnr": 33.35,
+     "ssim": 0.8902
+    },
+    "mips": {
+     "1": {
+      "diff": 38.5,
+      "norm": 29.71,
+      "ang": 5.6,
+      "arm": 33.46
+     },
+     "2": {
+      "diff": 36.97,
+      "norm": 30,
+      "ang": 5.56,
+      "arm": 31.95
+     },
+     "3": {
+      "diff": 37.28,
+      "norm": 31.08,
+      "ang": 5.03,
+      "arm": 32.51
+     },
+     "4": {
+      "diff": 42.83,
+      "norm": 36.8,
+      "ang": 2.57,
+      "arm": 38.6
+     },
+     "5": {
+      "diff": 41.87,
+      "norm": 39.2,
+      "ang": 2.02,
+      "arm": 37.17
+     },
+     "6": {
+      "diff": 50.31,
+      "norm": 44.65,
+      "ang": 1.03,
+      "arm": 43.91
+     },
+     "7": {
+      "diff": 49.86,
+      "norm": 44.54,
+      "ang": 0.98,
+      "arm": 44.61
+     },
+     "8": {
+      "diff": 52.39,
+      "norm": 46.08,
+      "ang": 0.77,
+      "arm": 48.48
+     },
+     "9": {
+      "diff": 52.16,
+      "norm": 48.41,
+      "ang": 0.55,
+      "arm": 46.02
+     },
+     "10": {
+      "diff": 58.92,
+      "norm": 49.89,
+      "ang": 0.56,
+      "arm": 54.15
+     },
+     "11": {
+      "diff": 168.13,
+      "norm": 45.91,
+      "ang": 1.04,
+      "arm": 43.87
+     }
+    },
+    "decodedMipCount": 12
+   }
+  }
+ ],
+ "notes": [],
+ "gpuListTail": [
+  "Compatible GPUs:",
+  "gpu-0",
+  "  Description: NVIDIA GeForce GTX 1080",
+  "  Vendor ID: 0x10de",
+  "  Device ID: 0x1b80",
+  "  Adapter LUID: 0x0000000000080ff3",
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "Intel(R) Texture Set Neural Compression",
+  "tsnc_encoder",
+  "Copyright (C) 2026 Intel Corporation. All rights reserved."
+ ],
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "binDir": "C:\\Users\\howdy\\.swek\\tsnc\\bin",
+ "scored": true,
+ "at": "2026-12-22T03:55:33.847Z"
+}

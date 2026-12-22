@@ -1,0 +1,5 @@
+[study] tsnc-own-sets-low-mips (fly, 1 parts, 1 at once): TSNC at the low preset with a mip chain (-GMC) on the nine texture sets: bundle size with mips, our PSNR per mip level against the encoder's generated levels, encode time, CPU and GPU decode time -- one run, about an hour or more
+[study] tsnc-own-sets-low-mips part 1/1: node tools/ship/tsncRigStudy.mjs --preset low-mips --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-own-sets-low-mips
+[study] tsnc-own-sets-low-mips part 1/1 exit 0 in 454.5 s
+[study] render/tsnc-own-sets-low-mips.json: produced, 42702 bytes, returned as rig-out/tsnc-own-sets-low-mips--tsnc-own-sets-low-mips.json
+[study] tsnc-own-sets-low-mips: FLOWN (454 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-own-sets-low-mips-report.json
