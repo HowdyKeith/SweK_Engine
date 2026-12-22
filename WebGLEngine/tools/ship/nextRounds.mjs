@@ -5850,7 +5850,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-page-beamfix",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-BEAMFIX.md): the page's jets without the line-up for jets that start on the beam (FIX), at radii as they are and x 1.15, against today, from the beam, behind, head-on and mixed at scale 2; seeds 8301-8332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PAGE-BEAMFIX.md RESULT): all four readings shown -- THE FIX WINS THE PAGE'S BEAM (0 -> 15 of 32 with beam jets off the line-up and 1.15x radii), THE RADIUS IS NEEDED (0 at 1.0), NO OTHER START IS WORSE (stern 31 -> 32, head-on 29 -> 31, mixed 24 -> 32), THE PAGE STAYS TWO-SIDED (18 of 128 survive); a candidate for the page and the default -- two changes, Keith's call, nothing changed",
         what: "The line-up's re-attack loses the page's beam (3 against the plain fight's 23 at 1.15x radii), while it wins head-on and does well from behind.",
         how: "Registered: twelve arms, no code change (each jet wrapped by its own start); bombers down and jets lost; four readings, with what they mean for the page written first.",
         why: "Whether dropping the line-up for beam starts, with 1.15x radii, wins the page's beam without costing the other starts.",

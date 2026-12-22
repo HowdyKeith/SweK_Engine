@@ -50,3 +50,35 @@ On the stern and head-on starts, FIX-1.0 is TODAY by construction (no jet starts
 - The FIX arms keep the slide on the non-beam jets, as today. The no-slide finding (`docs/BOMBER-LINEUP-NOSLIDE.md`) is a separate decision.
 
 **Cost:** 384 fights. The tool will be `tools/ship/bomberPageBeamfix.mjs`. Its output, `brain/rig-results/bomber-page-beamfix.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `7b45696`. The record went in unread as `302a740`, then I read it once.
+
+| page's jets, scale 2 | bombers down: TODAY / FIX-1.0 / FIX-1.15 | jets lost (of 96): TODAY / FIX-1.0 / FIX-1.15 |
+|---|---|---|
+| beam | 0 / 0 / **15** | 54 / 96 / 61 |
+| stern | 31 / 31 / 32 | 23 / 23 / 8 |
+| head-on | 29 / 29 / 31 | 10 / 10 / 8 |
+| mixed | 24 / 22 / **32** | 45 / 49 / 31 |
+
+From behind and head-on, FIX-1.0 is TODAY exactly, as it must be: the control holds.
+
+**Readings:**
+1. **THE FIX WINS THE PAGE'S BEAM:** 15 against 0.
+2. **THE RADIUS IS NEEDED:** 15 against FIX-1.0's 0. Dropping the line-up on the beam alone wins nothing.
+3. **NO OTHER START IS WORSE.** From behind 32 against 31, head-on 31 against 29, mixed 32 against 24.
+4. **THE PAGE STAYS TWO-SIDED.** 18 of FIX-1.15's 128 bombers survive: 17 on the beam, 1 head-on.
+
+**What it means for the page (as written before the round):** readings 1, 3 and 4 are shown, so FIX-1.15 is a candidate for the page and the default. It is two changes:
+1. The page's jets drop the line-up (and its slide) for jets that start on the beam.
+2. The scale-2 B-29 gets 1.15x hit-sphere radii.
+
+Reading 2 says both are needed. Changing either is Keith's call. Nothing has changed.
+
+**Said plainly:**
+- **The page's beam goes from lost to about half won** (15 of 32). Mixed, which includes a beam jet, goes from 24 to 32.
+- **The beam jets now fight and die more:** 61 lost against 54 today. Today's line-up kept them alive by keeping them away. Under FIX they stay in the fight.
+- **1.15x radii would also change trainer fights' hit counts** (not their outcomes) and every gate pinning scale-2 fights. Those would have to be re-pinned, saying why.
+- **The slide stays on the non-beam jets here,** as today. Removing it (`docs/BOMBER-LINEUP-NOSLIDE.md`) is a separate decision.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
