@@ -1,0 +1,35 @@
+// WebGLEngine/brain/flyRainCard.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/rainGardenGpu-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 1 (committed at 9a5958710, before this file existed).
+//
+// THE FLY'S EYE ON THE CARD, IN THE RAIN: render/rainGardenGpu's six faces into the fly chat's own luminance pass and cone gather (flyLumaBatch, flyPageGather, both unchanged), one submit a frame. For a page or a gate.
+"use strict";
+import { createRainGarden } from "../render/rainGardenGpu.mjs";
+import { createLumaBatch } from "./flyLumaBatch.mjs";
+import { createPageGather } from "./flyPageGather.mjs";
+import { cellValues } from "./flyChain.mjs";
+import { flightRows, RAIN_RUNS } from "./flyRain.mjs";
+import * as V from "./flyEngineView.mjs";
+import * as B from "./flyEyeToFrame.mjs";
+import * as R from "../world/rainGarden.mjs";
+
+/** createRainEye({ gpu, eye (flyEyeView.makeEye()), P, size }) -> { garden, values(P, world, opts, also), destroy() }: values draws the world (setWorld's), reads the 757 cells back, and lets `also(enc)` add passes to the same submit. */
+export async function createRainEye({ gpu, eye, P = V.makePose(), size = 256 } = {}) {
+    if (!eye || !eye.dirs) throw new Error("createRainEye: eye -- flyEyeView.makeEye()");
+    const garden = await createRainGarden({ gpu, size }); let batch = null, gather = null;
+    try { batch = await createLumaBatch({ gpu, targets: garden.faces, size }); gather = await createPageGather({ gpu, lumaBuffer: batch.buffer, size, axes: Float64Array.from(eye.dirs), P }); }
+    catch (e) { garden.destroy(); if (batch) batch.destroy(); throw e; }
+    return {
+        garden, n: eye.n,
+        async values(pose, world, opts = {}, also = null) {
+            if (world) garden.setWorld(world); gather.setPose(pose);
+            const raw = await gather.collect(await gather.submit({ prelude: (enc) => { garden.encodeFaces(enc, pose.eye, opts); batch.encode(enc); if (also) also(enc); } }));
+            return cellValues(raw, eye.n);
+        },
+        destroy() { gather.destroy(); batch.destroy(); garden.destroy(); },
+    };
+}
+/** A registered flight drawn by the card: job { kind, R, seed } -> its rows and one Float32Array of cell values a frame, the world as flyRain.flightValues has it (steady film, still clouds, no rings). `only`: just these frames. */
+export async function cardFlight(E, job, { only = null } = {}) {
+    const rows = flightRows(job.kind, job.frames ? { frames: job.frames } : {}), P = V.makePose(), rain = job.R > 0 ? R.makeRain(job.R, job.seed) : null, water = job.R > 0 ? R.makeWater(R.steadyFilm(job.R)) : null, t0 = RAIN_RUNS.start, values = [];
+    for (const k of only || rows.keys()) { const row = rows[k]; values.push(await E.values(P, { water, rain, t: t0 + k * B.STIM.step }, { t: t0, ball: row ? V.bodyAt(P, row.az, row.el, row.dist, B.STIM.r) : null })); }
+    return { rows, values };
+}

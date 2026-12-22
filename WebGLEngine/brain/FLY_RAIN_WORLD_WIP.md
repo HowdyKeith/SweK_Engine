@@ -74,3 +74,12 @@ G1 to G3 run on the software renderer here. The world's own facts are gate rows,
 
 That real flies behave this way: this is one published looming model on the generic eye, with no gain control and no other visual pathway. That the rain is right for a camera's exposure. Anything about speed on a real card.
 Results are read once from the committed record; no bound above moves after that.
+
+### 1.7 Learned while building, before any registered flight ran
+
+* **G1 will be missed, and the reason is known.** On the still garden the registered 64-ray key was 12.2 grey levels from the card in its worst cell (dry; the bound is 8) and 0.94 on average. With 1,024 rays a cell the two differ
+  by 0.03 on average and 1.6 at worst: the card and the key are the same garden, and 64 rays are coarse where bright sky meets dark ground. The bound stays and the registered flights stay at 64 rays. The gate
+  (`tools/ship/rainGardenGpu-selfcheck.mjs`) holds the card to the fine key. **Added:** the 190 flights are flown once more at 256 rays, to see whether any answer leans on the coarse eye. That repeat is not registered.
+* The two rain formulas together land 8 to 15 percent more than the rate asked, and one seed's set of drops can be 5 percent under to 38 over. "Within 20 percent" (1.5) is true of the ten seeds' average, not of each seed.
+* A grit of a few millimetres was added to the soil after the first pictures looked smeared. On probe seeds 1 to 3, RECEDE at 50 mm/h still fires in all three, but weakly: one looming unit, active for one frame.
+* The luminance the drops show is averaged in light and then stored (the probe averaged stored values); that is the registered rule (1.2).

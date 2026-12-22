@@ -1,0 +1,165 @@
+// WebGLEngine/render/rainGardenGpu.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/rainGardenGpu-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 1 (committed at 9a5958710, before this file existed).
+//
+// THE RAIN GARDEN ON THE CARD. world/rainGarden.mjs written again in WGSL, constant for constant: a full-screen pass casts one ray a pixel into the garden (ground, puddles, rings, sky, predator), and a second pass draws every
+// falling drop as the streak it leaves in the frame, faint because the drop is anywhere in it for only part of the time. The SAME two passes draw the fly's six cube faces and a person's view, so the fly and the person see one
+// rain. The faces are 16-bit floats: a streak changes a pixel by one or two parts in 255, which 8 bits would round away. Takes a raw GPUDevice. No node import, no DOM.
+"use strict";
+import { GARDEN, GRID, RING_GRID, RING_WORDS, DIFFUSE_REFLECT, TRAPPED, makeWater, ringAges, dropAt } from "../world/rainGarden.mjs";
+import { FACES } from "./cubeBake.js";
+
+const G = GARDEN, f = (x) => { const s = String(x); return /[.e]/.test(s) ? s : s + ".0"; }, v3 = (a) => `vec3f(${a.map(f).join(", ")})`;
+/** Segments a streak is cut into along its fall, and the least half-width of a streak in pixels (a thinner drop is drawn this wide and fainter by as much). */
+export const STREAK = Object.freeze({ segments: 6, leastHalfPx: 0.6 });
+/** The extra bodies a person's view may show and the fly never does (its own body): at most this many spheres. */
+export const MAX_BODIES = 6;
+export const VIEW_FLOATS = 28 + 8 * MAX_BODIES;
+
+/** The world in WGSL, shared by both passes. */
+export const WORLD_WGSL = /* wgsl */ `
+struct Body { at: vec4f, col: vec4f };
+struct View { eye: vec3f, ang: f32, fwd: vec3f, t: f32, right: vec3f, least: f32, up: vec3f, wetOn: f32, ball: vec4f, ringsOn: f32, gain: f32, exposure: f32, bodies: f32, pad: vec4f, body: array<Body, ${MAX_BODIES}> };
+@group(0) @binding(0) var<uniform> V: View;
+@group(0) @binding(1) var<storage, read> film: array<f32>;
+@group(0) @binding(2) var<storage, read> rings: array<vec4f>;
+fn smooth1(t: f32) -> f32 { return t * t * (3.0 - 2.0 * t); }
+fn hash3(a: i32, b: i32, c: i32) -> f32 {
+    var h = (bitcast<u32>(a) * 0x8da6b343u) ^ (bitcast<u32>(b) * 0xd8163841u) ^ (bitcast<u32>(c) * 0xcb1ab31fu);
+    h = (h ^ (h >> 16u)) * 0x7feb352du; h = (h ^ (h >> 15u)) * 0x846ca68bu; h = h ^ (h >> 16u);
+    return f32(h >> 8u) / 16777216.0;
+}
+fn valueNoise(x: f32, y: f32, s: i32) -> f32 {
+    let fx = floor(x); let fy = floor(y); let ix = i32(fx); let iy = i32(fy); let u = smooth1(x - fx); let v = smooth1(y - fy);
+    return mix(mix(hash3(ix, iy, s), hash3(ix + 1, iy, s), u), mix(hash3(ix, iy + 1, s), hash3(ix + 1, iy + 1, s), u), v);
+}
+fn survives(wave: f32, foot: f32) -> f32 { return clamp(wave / (2.0 * foot + 1e-9) - 1.0, 0.0, 1.0); }
+fn fbm(x: f32, y: f32, s: i32, octaves: i32, wave: f32, foot: f32) -> f32 {
+    var sum = 0.0; var amp = 0.5; var tot = 0.0; var w = wave;
+    for (var o = 0; o < octaves; o++) { let k = survives(w, foot); if (k > 0.0) { sum += amp * k * (valueNoise(x / w, y / w, s + o * 17) - 0.5); } tot += amp; amp *= 0.55; w *= 0.47; }
+    return 0.5 + sum / tot;
+}
+fn encode1(x: f32) -> f32 { let v = clamp(x, 0.0, 1.0); if (v <= 0.0031308) { return 12.92 * v; } return 1.055 * pow(v, 1.0 / 2.4) - 0.055; }
+fn encode(c: vec3f) -> vec3f { return vec3f(encode1(c.x), encode1(c.y), encode1(c.z)); }
+fn fresnel(c: f32) -> f32 { let n = ${f(G.water)}; let t = sqrt(max(0.0, 1.0 - (1.0 - c * c) / (n * n))); let a = (c - n * t) / (c + n * t); let b = (t - n * c) / (t + n * c); return 0.5 * (a * a + b * b); }
+fn wetAlbedo(a: vec3f) -> vec3f { return ${f((1 - DIFFUSE_REFLECT) * (1 - TRAPPED))} * a / (vec3f(1.0) - ${f(TRAPPED)} * a); }
+fn gridAt(i: i32, j: i32) -> f32 { return film[u32(clamp(j, 0, ${GRID - 1}) * ${GRID} + clamp(i, 0, ${GRID - 1}))]; }
+fn filmAt(x: f32, z: f32) -> f32 {
+    let u = (x + ${f(G.rainHalf)}) / ${f(G.gridCell)} - 0.5; let v = (z + ${f(G.rainHalf)}) / ${f(G.gridCell)} - 0.5; let i = i32(floor(u)); let j = i32(floor(v)); let a = u - floor(u); let b = v - floor(v);
+    return mix(mix(gridAt(i, j), gridAt(i + 1, j), a), mix(gridAt(i, j + 1), gridAt(i + 1, j + 1), a), b);
+}
+fn ringSlopeAt(x: f32, z: f32, foot: f32) -> vec2f {
+    let k = survives(${f(G.ringWave)}, foot); var out = vec2f(0.0); if (V.ringsOn < 0.5 || k <= 0.0) { return out; }
+    let ci = i32(floor((x + ${f(G.rainHalf)}) / ${f(G.ringCell)})); let cj = i32(floor((z + ${f(G.rainHalf)}) / ${f(G.ringCell)}));
+    for (var j = max(0, cj - 2); j <= min(${RING_GRID - 1}, cj + 2); j++) { for (var i = max(0, ci - 2); i <= min(${RING_GRID - 1}, ci + 2); i++) { for (var s = 0; s < ${G.ringSlots}; s++) {
+        let q = rings[u32((j * ${RING_GRID} + i) * ${G.ringSlots} + s)]; let age = q.z; if (!(age >= 0.0 && age < ${f(G.ringLife)})) { continue; }
+        let d = vec2f(x - q.x, z - q.y); let r = length(d); if (r >= ${f(G.ringReach)} || r < 1e-4) { continue; }
+        let front = ${f(G.ringSpeed)} * age; let u = (r - front) / ${f(G.ringWidth)}; let p = 1.0 - age / ${f(G.ringLife)};
+        out += d * (k * ${f(G.ringSlope)} * min(1.5, q.w / 2.0) * p * p * exp(-u * u) * sin(6.283185307179586 * (r - front) / ${f(G.ringWave)}) / (1.0 + front / 2.0) / r);
+    } } }
+    return out;
+}
+fn skyAt(d: vec3f, foot: f32) -> f32 { let s = max(0.0, d.y); let h = 1.0 / (s + 0.12); return ${f(G.zenith)} * (1.0 + 2.0 * s) / 3.0 * (0.72 + 0.56 * fbm(d.x * h + V.t * 0.02, d.z * h, 901, 4, 1.4, foot * h * h * 1.2)); }
+fn soilAt(x: f32, z: f32, foot: f32) -> vec3f {
+    let a = fbm(x, z, 11, 6, 9.0, foot); let m = 0.85 * smooth1(clamp((fbm(x, z, 71, 3, 40.0, foot) - 0.52) * 9.0, 0.0, 1.0)); let t = clamp((a - 0.5) * 2.4 + 0.42, 0.0, 1.0); let g = 1.5 * (0.55 + 0.9 * (a - 0.05));
+    return (0.4 + 1.2 * fbm(x, z, 211, 3, 0.4, foot)) * mix(mix(${v3(G.soilLow)}, ${v3(G.soilHigh)}, t), ${v3(G.moss)} * g, m);
+}
+fn lowAt(x: f32, z: f32, foot: f32) -> f32 { return smooth1(clamp((0.5 - fbm(x, z, 131, 3, 14.0, foot)) * 8.0 + 0.2, 0.0, 1.0)); }
+fn groundColour(x: f32, z: f32, d: vec3f, dist: f32) -> vec3f {
+    let down = max(1e-3, -d.y); let foot = dist * V.ang / sqrt(down); let a = soilAt(x, z, foot); var mm = 0.0; if (V.wetOn > 0.5) { mm = filmAt(x, z); }
+    let wet = clamp(mm / ${f(G.fullFilm)}, 0.0, 1.0); let pool = smooth1(clamp((mm - ${f(G.fullFilm)}) / ${f(G.puddleBand)}, 0.0, 1.0)) * lowAt(x, z, foot); let shine = 0.35 * wet * (1.0 - pool) + pool; let light = ${f(G.zenith * (7 / 9))};
+    var F = 0.0; var mirror = 0.0;
+    if (shine > 0.0) {
+        let g = ringSlopeAt(x, z, foot); let n = vec3f(-g.x, 1.0, -g.y) / sqrt(1.0 + dot(g, g)); let c = clamp(-dot(d, n), 0.001, 1.0); var r = d + 2.0 * c * n; r.y = max(0.001, r.y);
+        F = fresnel(c); mirror = skyAt(r, V.ang * 2.0);
+    }
+    return encode(mix(a, wetAlbedo(a), wet) * light * (1.0 - pool * F) + mirror * F * shine * ${v3(G.skyTint)});
+}
+fn hitBall(b: vec4f, d: vec3f) -> f32 { if (b.w <= 0.0) { return -1.0; } let o = V.eye - b.xyz; let h = dot(o, d); let q = h * h - (dot(o, o) - b.w * b.w); if (q < 0.0) { return -1.0; } let s = -h - sqrt(q); if (s > 0.0) { return s; } return -1.0; }
+fn ballColour(ny: f32) -> vec3f { return encode(${v3(G.ballAlbedo)} * (${f(G.zenith * (7 / 9))} * (0.5 + 0.5 * ny) * 0.9 + 0.02)); }
+fn look(d: vec3f) -> vec3f {
+    var g = 1e9; if (d.y < 0.0) { g = min(${f(G.farthest)}, -V.eye.y / d.y); }
+    var best = hitBall(V.ball, d); var col = vec3f(0.0); var have = false;
+    if (best > 0.0 && best < g) { col = ballColour((V.eye.y + best * d.y - V.ball.y) / V.ball.w); have = true; } else { best = g; }
+    for (var i = 0; i < i32(V.bodies); i++) { let b = V.body[i]; let s = hitBall(b.at, d); if (s > 0.0 && s < best) { best = s; have = true; let n = (V.eye + s * d - b.at.xyz) / b.at.w; let m = max(0.0, dot(reflect(d, n), vec3f(0.0, 1.0, 0.0))); col = encode(b.col.rgb * (${f(G.zenith * (7 / 9))} * (0.55 + 0.45 * n.y) + 0.02) + vec3f(b.col.a * pow(m, 20.0))); } }
+    if (have) { return col; }
+    if (g < 1e9) { return groundColour(V.eye.x + g * d.x, V.eye.z + g * d.z, d, g); }
+    return encode(skyAt(d, V.ang) * ${v3(G.skyTint)});
+}
+`;
+/** The full-screen pass: one ray a pixel. */
+export const BACK_WGSL = WORLD_WGSL + /* wgsl */ `
+struct O { @builtin(position) pos: vec4f, @location(0) at: vec2f };
+@vertex fn vs(@builtin(vertex_index) i: u32) -> O { let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u)) * 2.0 - 1.0; return O(vec4f(p, 0.0, 1.0), p); }
+@fragment fn fs(o: O) -> @location(0) vec4f { return vec4f(look(normalize(V.fwd + o.at.x * V.right + o.at.y * V.up)), 1.0); }
+`;
+/** The streaks: one instance a drop (where it starts the frame, its radius, how far it falls), blended over the first pass. */
+export const RAIN_WGSL = WORLD_WGSL + /* wgsl */ `
+struct O { @builtin(position) pos: vec4f, @location(0) q: vec3f, @location(1) @interpolate(flat) drop: vec3f };
+@vertex fn vs(@builtin(vertex_index) i: u32, @location(0) a: vec4f, @location(1) len: f32) -> O {
+    let end = max(0.0, a.y - len); let s = f32(i / 2u) / ${f(STREAK.segments)}; var q = vec3f(a.x, mix(a.y, end, s), a.z); let e = q - V.eye; let d = length(e); let flat_ = length(e.xz);
+    let half = max(a.w, V.least * d); var side = vec3f(1.0, 0.0, 0.0); if (flat_ > 1e-3) { side = vec3f(-e.z, 0.0, e.x) / flat_; }
+    var p = q + side * half * select(-1.0, 1.0, (i & 1u) == 1u); if (s == 0.0) { p.y += half; } if (s == 1.0) { p.y -= half; }
+    let r = p - V.eye; let w = dot(r, V.fwd) / dot(V.fwd, V.fwd);
+    var o: O; o.pos = vec4f(dot(r, V.right) / dot(V.right, V.right), dot(r, V.up) / dot(V.up, V.up), 0.5 * w, w); o.q = q; o.drop = vec3f(a.w, len, flat_); return o;
+}
+@fragment fn fs(o: O) -> @location(0) vec4f {
+    let e = o.q - V.eye; let d = length(e); let dir = e / d; let h = hitBall(V.ball, dir); if (h > 0.0 && h < d) { discard; }
+    let r = o.drop.x / d; let half = max(r, V.least); let share = 3.141592653589793 * r * r / (2.0 * half * (o.drop.y * o.drop.z / (d * d) + 2.0 * half));
+    let s = 0.5 + asin(clamp(dir.y, -1.0, 1.0)) / 3.141592653589793; let grey = encode1(${f(G.dropPass * G.zenith * (7 / 9))} * (s + (1.0 - s) * ${f(G.groundMean)}));
+    return vec4f(vec3f(grey), clamp(share * V.gain, 0.0, 1.0));
+}
+`;
+
+/** The six cube faces as camera frames: { fwd, right, up }, one ray a pixel at fwd + x right + y up with x and y the picture's -1 to 1 (cubeBake's faces, the way flyLumaPass reads them). */
+export const FACE_FRAMES = Object.freeze(FACES.map((g) => { const c = g(0, 0), a = g(1, 0), b = g(0, 1); return Object.freeze({ fwd: c, right: a.map((x, i) => x - c[i]), up: b.map((x, i) => x - c[i]) }); }));
+/** A person's camera at `eye` looking at `target`: { eye, fwd, right, up } for a view `fovDeg` high. */
+export function cameraFrame(eye, target, fovDeg, aspect) {
+    const sub = (a, b) => a.map((x, i) => x - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a); if (!(l > 1e-9)) throw new Error("cameraFrame: the eye is at the target, or looks straight up or down"); return a.map((x) => x / l); };
+    const fwd = unit(sub(target, eye)), r = unit(cross(fwd, [0, 1, 0])), u = cross(r, fwd), h = Math.tan((fovDeg * Math.PI) / 360); return { eye, fwd, right: r.map((x) => x * h * aspect), up: u.map((x) => x * h) };
+}
+/** One view's uniform words. `px` is the picture's height in pixels; the look's angle is one pixel's at the middle. */
+export function viewWords(frame, eye, px, { t = 0, ball = null, wet = false, rings = false, gain = 1, exposure = G.exposure, bodies = [] } = {}) {
+    if (bodies.length > MAX_BODIES) throw new Error(`viewWords: ${bodies.length} bodies -- at most ${MAX_BODIES}`);
+    const ang = (2 * Math.hypot(...frame.up)) / px, w = new Float32Array(VIEW_FLOATS);
+    w.set([...eye, ang, ...frame.fwd, t, ...frame.right, STREAK.leastHalfPx * ang, ...frame.up, wet ? 1 : 0, ...(ball ? [...ball.c, ball.r] : [0, 0, 0, 0]), rings ? 1 : 0, gain, exposure, bodies.length]);
+    bodies.forEach((b, i) => w.set([...b.c, b.r, ...b.colour, b.shine || 0], 28 + 8 * i)); return w;
+}
+/** The drops of the frame that starts at t, five numbers each: x, y, z, radius (cm), how far it falls in the frame (cm). */
+export function dropWords(rain, t, exposure = G.exposure, out = null) { const n = rain ? rain.n : 0, w = out && out.length >= 5 * n ? out : new Float32Array(5 * Math.max(1, n)), p = {}; for (let i = 0; i < n; i++) { dropAt(rain, i, t, p); w[5 * i] = p.x; w[5 * i + 1] = p.y; w[5 * i + 2] = p.z; w[5 * i + 3] = rain.D[i] / 20; w[5 * i + 4] = rain.v[i] * exposure; } return w; }
+
+/**
+ * createRainGarden({ gpu, size (of a face), U }) -> { faces: six { view }, setWorld({ water, rings, rain, t, exposure }), encodeFaces(enc, eye, opts), encodeView(enc, view, format, frame, px, opts), destroy() }.
+ * setWorld uploads what moved (t, the world's time, is needed with rain or rings); the opts of the two encoders are viewWords' ({ t, ball, gain, exposure, bodies }). Throws by name on a shader that does not compile.
+ */
+export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBufferUsage, T = globalThis.GPUTextureUsage } = {}) {
+    if (!gpu || typeof gpu.createShaderModule !== "function") throw new Error("createRainGarden: gpu is not a GPUDevice");
+    if (!Number.isInteger(size) || size < 8) throw new Error(`createRainGarden: size ${size} -- a whole number, at least 8`);
+    const mods = {}; for (const [id, code] of [["back", BACK_WGSL], ["rain", RAIN_WGSL]]) { const m = gpu.createShaderModule({ code }), bad = (await m.getCompilationInfo()).messages.filter((x) => x.type === "error"); if (bad.length) throw new Error(`createRainGarden: the ${id} shader did not compile: ` + bad.map((x) => `${x.lineNum}:${x.linePos} ${x.message}`).join(" | ")); mods[id] = m; }
+    const both = 3, layout = gpu.createBindGroupLayout({ entries: [{ binding: 0, visibility: both, buffer: { type: "uniform" } }, { binding: 1, visibility: both, buffer: { type: "read-only-storage" } }, { binding: 2, visibility: both, buffer: { type: "read-only-storage" } }] }), pl = gpu.createPipelineLayout({ bindGroupLayouts: [layout] }), pipes = new Map();
+    const pipesFor = (format) => {
+        if (!pipes.has(format)) pipes.set(format, {
+            back: gpu.createRenderPipeline({ layout: pl, vertex: { module: mods.back, entryPoint: "vs" }, fragment: { module: mods.back, entryPoint: "fs", targets: [{ format }] }, primitive: { topology: "triangle-list" } }),
+            rain: gpu.createRenderPipeline({ layout: pl, vertex: { module: mods.rain, entryPoint: "vs", buffers: [{ arrayStride: 20, stepMode: "instance", attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32" }] }] },
+                fragment: { module: mods.rain, entryPoint: "fs", targets: [{ format, blend: { color: { srcFactor: "src-alpha", dstFactor: "one-minus-src-alpha", operation: "add" }, alpha: { srcFactor: "zero", dstFactor: "one", operation: "add" } } }] }, primitive: { topology: "triangle-strip" } }),
+        });
+        return pipes.get(format);
+    };
+    const made = [], buf = (bytes, usage) => { const b = gpu.createBuffer({ size: bytes, usage: usage | U.COPY_DST }); made.push(b); return b; };
+    const filmBuf = buf(GRID * GRID * 4, U.STORAGE), ringBuf = buf(RING_WORDS * 4, U.STORAGE), views = Array.from({ length: 7 }, () => buf(VIEW_FLOATS * 4, U.UNIFORM));
+    const binds = views.map((b) => gpu.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: b } }, { binding: 1, resource: { buffer: filmBuf } }, { binding: 2, resource: { buffer: ringBuf } }] }));
+    const FACE = "rgba16float", faces = Array.from({ length: 6 }, () => { const x = gpu.createTexture({ size: [size, size], format: FACE, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING | T.COPY_SRC }); made.push(x); return { gpu: x, view: x.createView() }; });
+    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, words = null, ages = new Float32Array(RING_WORDS);
+    const draw = (enc, view, format, bind) => { const p = pipesFor(format), pass = enc.beginRenderPass({ colorAttachments: [{ view, loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] }] }); pass.setBindGroup(0, bind); pass.setPipeline(p.back); pass.draw(3); if (drops) { pass.setPipeline(p.rain); pass.setVertexBuffer(0, dropBuf); pass.draw(2 * (STREAK.segments + 1), drops); } pass.end(); };
+    return {
+        size, faces, get drops() { return drops; },
+        setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure } = {}) {
+            if ((rings || (rain && rain.n)) && !Number.isFinite(t)) throw new Error("setWorld: rain and rings need t, the world's time in seconds (without it nothing would show, and nothing would say so)");
+            wet = !!water; ringsOn = !!rings; if (water) gpu.queue.writeBuffer(filmBuf, 0, water); if (rings) gpu.queue.writeBuffer(ringBuf, 0, ringAges(rings, t, ages));
+            drops = rain ? rain.n : 0; if (!drops) return;
+            if (drops > dropRoom) { if (dropBuf) dropBuf.destroy(); dropRoom = Math.ceil(drops * 1.25); dropBuf = gpu.createBuffer({ size: dropRoom * 20, usage: U.VERTEX | U.COPY_DST }); words = new Float32Array(5 * dropRoom); }
+            gpu.queue.writeBuffer(dropBuf, 0, dropWords(rain, t, exposure, words), 0, 5 * drops);
+        },
+        encodeFaces(enc, eye, opts = {}) { FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i]); }); },
+        encodeView(enc, view, format, frame, px, opts = {}) { gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn })); draw(enc, view, format, binds[6]); },
+        destroy() { for (const x of made) x.destroy(); if (dropBuf) dropBuf.destroy(); },
+    };
+}
