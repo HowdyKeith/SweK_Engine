@@ -16,7 +16,8 @@
 // *** MEASURED ON INTEL'S OWN FILES (not part of this gate -- 28 MB bundles and 64 MB images are not in the tree; set SWEK_TSNC_DATA to a folder holding
 //     test1.tsnc and default_mat_0_ref_{diff,norm,arm}.bmp to run section 9). Decoding test1.tsnc with decodeCpu at 4096x4096 against the three 4096x4096
 //     references: PSNR 34.97 / 39.80 / 41.84 dB (30 s in JavaScript). At 1024 against the references box-filtered to 1024: 30.46 / 43.59 / 42.36 dB. The
-//     first image is the albedo (a numbered-circle calibration pattern), the second the tangent-space normal, the third ARM. In a browser on SwiftShader the
+//     (2026-12-22) test2.tsnc, 32 wide: 35.02 / 40.33 / 42.13 dB at 4096 from the WGSL decode too, 30.87 / 43.82 / 43.04 at 1024. Section 9 holds both files at 1024 and both WGSL forms at 256.
+//     The first image is the albedo (a numbered-circle calibration pattern), the second the tangent-space normal, the third ARM. In a browser on SwiftShader the
 //     WGSL decode of the same file differs from decodeCpu by at most 1 in 8 bits, at 9 to 73 values in a million.
 //
 // *** A FAULT THAT SHAPED THE WGSL (measured, Dawn on SwiftShader): a bc1-rgba-unorm texture sampled from a COMPUTE shader returns zeros (a 4x4 texture with
@@ -233,16 +234,28 @@ console.log("8. the WGSL decoder against decodeCpu on a synthetic bundle (browse
 }
 
 // ---- 9. Intel's own files, when present ----
-console.log("9. Intel's test bundle against its reference images (SWEK_TSNC_DATA)");
+console.log("9. Intel's test bundles against its reference images (SWEK_TSNC_DATA)");
 {
-    const dir = process.env.SWEK_TSNC_DATA;
-    if (!dir) skip("test1.tsnc against the three 4096x4096 references", "set SWEK_TSNC_DATA to a folder holding test1.tsnc and default_mat_0_ref_{diff,norm,arm}.bmp (Git LFS files in intel/tsnc tests/data)");
+    const dir = process.env.SWEK_TSNC_DATA, N = 1024;
+    if (!dir) skip("test1.tsnc and test2.tsnc against the three 4096x4096 references", "set SWEK_TSNC_DATA to a folder holding both bundles and default_mat_0_ref_{diff,norm,arm}.bmp (Git LFS files in intel/tsnc tests/data)");
     else {
-        const b = T.parseTsnc(fs.readFileSync(path.join(dir, "test1.tsnc"))), N = 1024, imgs = T.decodeCpu(b, N);
         const box = (src, W) => { const f = W / N, out = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = [0, 0, 0]; for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) { const p = ((y * f + j) * W + x * f + i) * 4; s[0] += src[p]; s[1] += src[p + 1]; s[2] += src[p + 2]; } const q = (y * N + x) * 4; out[q] = Math.round(s[0] / (f * f)); out[q + 1] = Math.round(s[1] / (f * f)); out[q + 2] = Math.round(s[2] / (f * f)); out[q + 3] = 255; } return out; };
-        const want = [["diff", 30.46], ["norm", 43.59], ["arm", 42.36]];
-        want.forEach(([n, db], k) => { const bm = T.parseBmp(fs.readFileSync(path.join(dir, `default_mat_0_ref_${n}.bmp`))); const p = T.psnrRgb(imgs[k], box(bm.rgba, bm.width)); ok(`image ${k + 1} against ${n} (box-filtered to 1024): ${p.toFixed(2)} dB, recorded ${db}`, Math.abs(p - db) < 0.05); });
-        ok("test1.tsnc: 12 -> 16 -> 16 -> 9, relu, float16, four latents (4096, 4096, 2048, 2048), 27,963,545 bytes", b.layers.map((l) => l.height + ">" + l.width).join() === "12>16,16>16,16>9" && b.activation === 0 && b.valuesType === 1 && b.latents.map((l) => l.width).join() === "4096,4096,2048,2048" && b.fileBytes === 27963545);
+        const names = ["diff", "norm", "arm"], refs = names.map((n) => { const bm = T.parseBmp(fs.readFileSync(path.join(dir, `default_mat_0_ref_${n}.bmp`))); return box(bm.rgba, bm.width); });
+        for (const [file, h, bytes, want] of [["test1.tsnc", 16, 27963545, [30.46, 43.59, 42.36]], ["test2.tsnc", 32, 27965817, [30.87, 43.82, 43.04]]]) {
+            const raw = fs.readFileSync(path.join(dir, file)), b = T.parseTsnc(raw), imgs = T.decodeCpu(b, N);
+            ok(`${file}: 12 -> ${h} -> ${h} -> 9, relu, float16, four latents (4096, 4096, 2048, 2048), ${bytes.toLocaleString("en-US")} bytes`, b.layers.map((l) => l.height + ">" + l.width).join() === `12>${h},${h}>${h},${h}>9` && b.activation === 0 && b.valuesType === 1 && b.latents.map((l) => l.width).join() === "4096,4096,2048,2048" && b.fileBytes === bytes);
+            want.forEach((db, k) => { const p = T.psnrRgb(imgs[k], refs[k]); ok(`${file} image ${k + 1} against ${names[k]} (box-filtered to 1024): ${p.toFixed(2)} dB, recorded ${db}`, Math.abs(p - db) < 0.05); });
+            const why = webgpuSkipReason(); if (why) { skip(`${file}: WGSL equals decodeCpu at 256`, why); continue; }
+            const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: { b64: raw.toString("base64") }, script: `async (a) => {
+                const T = await import("/render/tsncDecode.js"), G = await import("/render/tsncGpu.js"); const ad = navigator.gpu && await navigator.gpu.requestAdapter(); if (!ad || !ad.features.has("texture-compression-bc")) return { skip: "no adapter with texture-compression-bc" };
+                const dev = await ad.requestDevice({ requiredFeatures: ["texture-compression-bc"] }), errs = []; dev.onuncapturederror = (e) => errs.push(e.error.message.slice(0, 200));
+                const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const b = T.parseTsnc(u8), up = G.uploadBundle(dev, b), cpu = T.decodeCpu(b, 256), out = {};
+                for (const net of G.NETS) { const r = await G.decodeGpu(dev, b, up, 256, 256, { net }); let mx = 0; for (let k = 0; k < 3; k++) { const g = await G.readTexture(dev, r.tex[k], 256); for (let i = 0; i < g.length; i++) mx = Math.max(mx, Math.abs(g[i] - cpu[k][i])); } out[net] = mx; }
+                return { out, errs }; }` });
+            if (r.skipped || (r.result && r.result.skip)) skip(`${file}: WGSL equals decodeCpu at 256`, r.reason || r.result.skip);
+            else ok(`${file}: both WGSL forms differ from decodeCpu by at most 1 in 8 bits at 256 (SwiftShader; a real GPU reads BC1 differently, RESULT 9)`, r.ok && !r.result.errs.length && NETS.every((n) => r.result.out[n] <= 1), r.ok ? JSON.stringify(r.result) : String(r.reason).slice(0, 160));
+        }
     }
 }
 
