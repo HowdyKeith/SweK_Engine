@@ -218,3 +218,26 @@ What this does not say:
 - The GPU decode seconds are decoder process wall time (RESULT 3 caveats stand); the 5.3 s against 3.9 s without mips is one run each.
 - The scorer's mip code met a real bundle for the first time here and produced sensible numbers; it was not otherwise tested against ground truth.
 Next: `tsnc-own-sets-low-mips` on all nine sets (about an hour and a half if it scales as the smoke did; unverified).
+
+## RESULT 7: TSNC AT `low` WITH A MIP CHAIN ON ALL NINE SETS, tsnc-low-mips (2026-12-22; Greener; commit 33d70dfa; files committed unread at 527160ba, in brain/tsnc_rig_low_mips/)
+
+`ok`, exit 0, nine sets, no problems; each set has twelve decoded levels (mips 0 to 11), every level scored. The runner's last run took 507 s and the study part 454.5 s, because it RESUMED: eight of the nine rows carry `resumed: true` (read back from the done files an earlier run left), and only `proc__cloth` was encoded in that run.
+The queue branch shows the job was running from about 21:47 (heartbeats every 10 minutes to 22:23) and was claimed afresh at 22:47; the first run's end is not in the files I read, and I do not know why it stopped. The resume path of tools/ship/tsncRig.mjs did what its gate says it does. All nine encodes are the same preset, a few minutes apart on one box; the resumed rows keep the numbers of their own run.
+
+Read once, as printed:
+- Every bundle is exactly 3,715,225 bytes (zstd 19: 3.19 to 3.56 MB): the same size as the preview chain in RESULT 6, so the size with a chain, like the one without, is set by depth, downscale factors and input size. Encode 403.0 to 421.3 s per set (about 6.7 min, against about 6 min without mips). CPU decode 7.13 to 7.86 s; GPU decode (process wall time, median of three) 4.78 to 5.46 s.
+- Mip 0 against the source, our PSNR, with mips minus the same preset without mips (RESULT 4), mean over nine sets: diffuse +0.50 dB, normal -0.34, ARM +0.48; normal angle +0.16 degrees. Per-set range: diffuse -0.09 to +3.08, normal -0.87 to +0.37, ARM -0.19 to +3.35. Normal is lower in 8 of 9 sets, diffuse in 1, ARM in 2.
+  The two large values are one set, proc__brick (+3.08 and +3.35 dB); the other eight sets lie within about +-0.7 dB.
+- Per-level means over the nine sets, against the encoder's own generated levels (dB diffuse / normal / ARM; normal angle):
+  1: 33.59 / 30.39 / 33.52, 5.18; 2: 30.97 / 31.38 / 31.29, 4.71; 3: 29.14 / 32.36 / 29.78, 4.46; 4: 28.83 / 34.38 / 30.01, 3.87; 5: 28.64 / 36.72 / 30.73, 3.29; 6: 29.32 / 39.24 / 32.21, 2.50; 7: 29.75 / 40.95 / 32.70, 1.99; 8: 30.38 / 40.85 / 34.53, 1.82; 9: 31.50 / 41.75 / 36.34, 1.62; 10: 33.46 / 42.38 / 36.79, 1.75; 11: (see below) / 43.48 / 40.25, 1.52.
+  Diffuse and ARM dip to 28.6 to 30 dB around levels 3 to 5 and then rise; the normal improves steadily with level. Per-set diffuse at one level spans about 20 to 50 dB, so a mean hides large differences between sets (the JSON has them).
+
+What this says: the chain costs about 0.9 MB (1.33 times the bundle), a minute of encoding in nine, and decode time seconds. Mip 0 does not get worse on average once the chain is added: the mean change is within half a dB either way.
+It also bears on RESULT 6: the 0.6 / 0.7 / 1.3 dB drop of mip 0 in the one-set preview smoke is no larger than the spread here (-0.87 to +3.35 dB per set), so that single drop cannot be attributed to the chain. The spread is itself a finding: the same preset on the same set can differ by about 3 dB between two runs
+(proc__brick: 32.24 / 31.68 dB in RESULT 4, 35.32 / 35.03 here). The earlier tables (RESULTS 4 and 5) are one run each and carry that spread; a 0.2 to 1 dB gap in them, against BC1 for example, is not separable from it.
+(Post hoc: I had expected, before reading, that the chain would not change mip 0 by more than a dB on average; that held, and the single 3 dB outlier I did not expect.)
+
+What this does not say:
+- The level-11 diffuse mean in the JSON-derived table (64.4 dB, with one set at 168 dB) is a 1x1 level and means nothing; levels 9 and 10 are 4x4 and 2x2. Read levels 1 to 8.
+- The reference is the encoder's own gaussian prefilter, so these are TSNC reproducing ITS chain, not the quality of that chain; BCn at levels 1 and up was not measured.
+- One run per set, no repeats (the spread above is two runs of the same preset on different days, not a variance estimate); the encoder is the patched local build; GPU decode times are process wall time; nothing here measures the decoder port or shader cost.
