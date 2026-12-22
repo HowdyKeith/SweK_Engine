@@ -5765,6 +5765,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the beam fix belongs to the jets' approach or to what the bomber is.",
     },
     {
+        id: "bomber-beam-height",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-HEIGHT.md): whether the bomber's height or its size wins the beam -- scale 2 at 43.3 m/s and 500 m (BASE), at 53.0 and 500 (FAST), at 53.0 and 750 (HIGH), at 43.3 and 750 (HIGH-SLOW), and scale 3 as it is (REF); an arm with 4 or more bombers landing or crashing on their own is unflyable; seeds 7101-7132; not yet flown",
+        what: "From the beam the scale-3 bomber downs 30 of 32, the scale-2 bomber 1, and the scale-2 bomber at scale 3's speed 0. A scale-3 bomber slowed to 43.3 m/s could not fly. Size (x 1.5) and height (750 against 500 m) remain unseparated.",
+        how: "Registered: five arms on the build's bomberSpeed and bomberAltitude; bombers down, bomber ends and jets lost; closing and angle in range; four readings and an unflyable-arm rule.",
+        why: "Whether the beam's win at scale 3 comes from where the bomber flies or from what it is.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
