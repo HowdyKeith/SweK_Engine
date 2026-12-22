@@ -844,6 +844,22 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
+        // 2026-12-22 -- ARRIVED over the bomber line's rounds of that day (this gate is in no routine run, so nobody was told): twelve round commands, looked at one by one before they were recorded. Each is run as the
+        // command its registration names (docs/BOMBER-*.md), has flown its round once with its record committed and its RESULT written, refuses to fly again, and exports its rules for its own gate, the one file that
+        // imports it. Eleven are held by a later tool's header saying which fight it builds on, a mention and not a wire. The twelfth, tools/ship/bomberKeepApart.mjs, is named by NOTHING: the census matches a bare file
+        // name, and brain/bomberKeepApart.mjs, which the page imports, has the same one. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class.
+        "tools/ship/bomberBeamHeight.mjs",
+        "tools/ship/bomberBeamSize.mjs",
+        "tools/ship/bomberBeamSpheres.mjs",
+        "tools/ship/bomberBeamSplit.mjs",
+        "tools/ship/bomberDefaultBeam.mjs",
+        "tools/ship/bomberDefaultCollisions.mjs",
+        "tools/ship/bomberDefaultGreen.mjs",
+        "tools/ship/bomberKeepApart.mjs",
+        "tools/ship/bomberLineupNoslide.mjs",
+        "tools/ship/bomberPagePair.mjs",
+        "tools/ship/bomberScale4High.mjs",
+        "tools/ship/bomberSternAimOld.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
