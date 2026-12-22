@@ -55,4 +55,4 @@ Against the old jet on the same seeds:
 - **`bomber.html` now has a fighter-class choice** (Keith, 2026-12-22: "Add the choice"). The default stays trainer; "jet" builds the jet class at its default and flies the jet's own autopilot, so the trained-pilot list is disabled while it is chosen.
   - `tools/ship/bomberPage-selfcheck.mjs` holds that the page's jet is `bomberFight.fight()`'s jet to the bit (head-on, seed 3), and that switching back gives the trainer's fight with the list live.
   - Checked in headless Chromium: the jets fly at 129-141 m/s, against the trainers' 47-50, with no errors.
-  - Not checked: how the jet looks with the trainer's plane model, which the page still draws for every fighter.
+  - The jets are drawn with their own mesh (Keith, 2026-12-22: "Add a jet model"), dogfight.html's makeJet at life size: an 11 m fuselage, swept wing, canopy, tailplane and fin. They are dressed in the plane-model panel's "fighters" slot, and the page gate checks which mesh each craft wears.

@@ -214,6 +214,18 @@ function makeFighter(i) {
   const prop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })); prop.rotation.z = Math.PI / 2; prop.position.x = 4.3; g.add(prop);
   g.userData = { hull: [fus, nose, wing, tailplane, fin], kind: "fighter" }; scene.add(g); return g;
 }
+// 2026-12-22: THE JET'S MESH, for the fighter-class choice -- dogfight.html's makeJet (eleven metres of fuselage, a swept wing, a tailplane and a fin; nose +X, up +Z, left +Y), drawn LIFE SIZE here
+// because this page draws every craft at its real size; it is dressed as a fighter (the plane-model panel's "fighters" slot), and userData.jet says which mesh it is.
+function makeJetFighter(i) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: FIGHTER_COLORS[i % FIGHTER_COLORS.length], metalness: 0.3, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0x1b2a3a, metalness: 0.6, roughness: 0.2 });
+  const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.55, 8, 14), mat); fus.rotation.z = Math.PI / 2; fus.position.x = -0.8; g.add(fus);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.75, 3, 14), mat); nose.rotation.z = -Math.PI / 2; nose.position.x = 4.7; g.add(nose);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), glass); canopy.scale.set(2, 0.8, 0.8); canopy.position.set(1.4, 0, 0.7); g.add(canopy);
+  const wings = [1, -1].map((side) => { const w = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.3, 0.14), mat); w.position.set(-0.5, side * 1.85, 0); w.rotation.z = side * 0.45; g.add(w); return w; });
+  const tails = [1, -1].map((side) => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.8, 0.1), mat); t.position.set(-4.5, side * 1.1, 0.1); t.rotation.z = side * 0.4; g.add(t); return t; });
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 1.9), mat); fin.position.set(-4.2, 0, 1.2); fin.rotation.y = -0.35; g.add(fin);
+  g.userData = { hull: [fus, nose, ...wings, ...tails, fin], kind: "fighter", jet: true }; scene.add(g); return g;
+}
 // THE BOMBER is drawn from the same numbers the fight is: the fuselage between its hull spheres, the wings from tip to tip, a nacelle and a disc at each ENGINE sphere, the fin at the fin sphere, and a dome and a pair of barrels at each SEAT's mount
 // (the barrels point where the seat points NOW). `showSpheres` adds the hit spheres themselves.
 function makeBomber(bomber) {
@@ -269,7 +281,7 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
-  meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
+  meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : fc === "jet" ? makeJetFighter(i - 1) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
   log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; if (fc !== "jet") el("pilotF").value = pilots.f.id; /* 2026-12-22: the jet's autopilot is not in the list, so the trainer's choice stays where it was */ el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
   buildWindows(); camPos.set(...arena.crafts[0].state.pos).add(new THREE.Vector3(-200, -150, 100)); camLook.set(...arena.crafts[0].state.pos);
   renderNote(); renderFrame(0, true);
