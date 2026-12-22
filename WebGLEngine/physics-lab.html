@@ -127,8 +127,9 @@ import { makeNedoGpuFused } from "./physics/learned/nedoWgslFused.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
 // 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
 // self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
-async function loadNedo() {
-  const base = "./physics/learned/nedo/nedo-2026-12-08";
+// 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
+async function loadNedo(stem = "nedo-2026-12-08") {
+  const base = "./physics/learned/nedo/" + stem;
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
   const weights = nedoLoadWeights(manifest, bytes);

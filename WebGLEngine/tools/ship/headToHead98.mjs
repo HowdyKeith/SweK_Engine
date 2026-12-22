@@ -82,7 +82,7 @@ export function pageWiring(html) {
     return {
         imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuFused \} from "\.\/physics\/learned\/nedoWgslFused\.mjs";/.test(html),
         inScenes: /\n  cloth: labSceneDef\(loadNedo\),\n/.test(html),
-        loader: /async function loadNedo\(\)/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuFused\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
+        loader: /async function loadNedo\(stem = "nedo-2026-12-08"\) \{\s*const base = "\.\/physics\/learned\/nedo\/" \+ stem;/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuFused\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
     };
 }
 

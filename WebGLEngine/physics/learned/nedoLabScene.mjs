@@ -38,6 +38,16 @@ export const LAB_ITERS = Object.freeze([5, 10, 20]);
 // FOLD has no proposer count (its reference is NOT WEIGHED, H108), so it keeps the page's earlier 5. 1, 2, 3 are 5, 10, 20 by hand.
 export const LAB_AUTO_ITERS = Object.freeze({ HANG: 10, DRAPE: 10, TWIST: 20, FOLD: 5 });
 export const SOLVERS = Object.freeze(["XPBD", "NEDO"]);
+// 2026-12-22 (Keith: "items 1 through 4"): A SECOND WEIGHT SET. Greener's GTX 1080 trained NeDO with NeDO's own trainer (H114, 500,000 steps,
+// batch 4); H171 weighed it within 2x of the released weights on H101's reference, and H174 asked whether the cloth proposer picks the same
+// counts with it. The weights slider is 0 released / 1 Greener's; a sheet restarts when it changes, so a run is one set from start to end.
+// load(stem) is the page's; a load that ignores the stem (the gates') gets the same result for both.
+export const WEIGHT_SETS = Object.freeze([
+    Object.freeze({ id: "released", stem: "nedo-2026-12-08", label: "NeDO's released weights" }),
+    Object.freeze({ id: "greener", stem: "nedo-h114-greener", label: "Greener's trained weights (H114)" }),
+]);
+// The AUTO count per weight set (H174: the proposer's count with each set; the released set's is LAB_AUTO_ITERS).
+export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITERS, greener: LAB_AUTO_ITERS });
 // 2026-12-16 (item 1, after v4949): THE RESIDENT WGSL STEP (physics/learned/nedoResident.mjs, H125/H131/H132) for the sheets it can run
 // exactly as the lab runs them. It has no self-contact, so it is used only where self-contact cannot act: HANG and TWIST formed NO pair in
 // 300 steps with contact on, and their contact-on and contact-off runs were bit-identical (probe 2026-12-16, CPU, 10 and 20 iterations);
@@ -133,12 +143,16 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
 // The lab page's scene entry. load() -> Promise<{ weights, network }> is the page's: it fetches the weights and asks
 // for WebGPU (network null without it). Until it resolves, or if it fails, the scene runs XPBD and says why.
 export function labSceneDef(load) {
-    let loaded = null, loadErr = null, started = false;
+    // one load per weight set, started when that set is first asked for
+    const sets = WEIGHT_SETS.map(() => ({ loaded: null, loadErr: null, started: false }));
+    let loaded = null, loadErr = null;
     const now = () => (typeof performance !== "undefined" ? performance : Date).now();
-    const begin = () => { if (started) return; started = true; Promise.resolve().then(load).then((r) => { loaded = r; }, (e) => { loadErr = String((e && e.message) || e); }); };
+    const begin = (w = 0) => { const t = sets[w]; if (t.started) return; t.started = true; Promise.resolve().then(() => load(WEIGHT_SETS[w].stem)).then((r) => { t.loaded = r; }, (e) => { t.loadErr = String((e && e.message) || e); }); };
+    const use = (w) => { loaded = sets[w].loaded; loadErr = sets[w].loadErr; };
     const read = (p) => {
         const scene = ALL_SCENES[Math.round(p.scene ?? 0)] || "HANG", k = Math.round(p.iters ?? 0), auto = !(k >= 1 && k <= LAB_ITERS.length);
-        return { scene, solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: auto ? LAB_AUTO_ITERS[scene] : LAB_ITERS[k - 1], auto, selfContact: Math.round(p.contact ?? 1) === 1 };
+        const w = Math.round(p.weights ?? 0) === 1 ? 1 : 0, autoIters = LAB_AUTO_ITERS_BY_WEIGHTS[WEIGHT_SETS[w].id];
+        return { scene, solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: auto ? autoIters[scene] : LAB_ITERS[k - 1], auto, selfContact: Math.round(p.contact ?? 1) === 1, weights: w };
     };
     const show = (s) => { const k = 4; for (let i = 0; i < 3 * s.n; i++) s.state.pos[i] = k * s.cloth.x[i]; };
     const fresh = (want) => {
@@ -155,18 +169,22 @@ export function labSceneDef(load) {
             { name: "solver", label: "XPBD 0 / NeDO 1", min: 0, max: 1, default: 1, step: 1 },
             { name: "iters", label: "Iterations auto / 5 / 10 / 20", min: 0, max: 3, default: 0, step: 1 },
             { name: "contact", label: "NeDO self-contact off 0 / on 1", min: 0, max: 1, default: 1, step: 1 },
+            { name: "weights", label: "NeDO weights released 0 / Greener's 1", min: 0, max: 1, default: 0, step: 1 },
         ],
         pointR: 1.6,
-        build() { begin(); return fresh(read({})); },
+        build() { begin(0); return fresh(read({})); },
         step(s, p) {
             if (s.busy) return;
             // the page calls step twice a frame; a NeDO step on the CPU takes a few hundred ms, so one per 30 ms at most
             if (s.cloth.solver === "NEDO" && s.cloth.path === "cpu" && now() - (s.lastCpu || 0) < 30) return;
-            const want = read(p);
+            const want = read(p), was = s.want;
             s.want = want;
-            if (want.scene !== s.cloth.scene) Object.assign(s, fresh(want));
+            begin(want.weights); use(want.weights);
+            if (want.scene !== s.cloth.scene || (was && was.weights !== want.weights)) Object.assign(s, fresh(want));
             const ready = loaded && (loaded.network || loaded.weights), only = NEDO_ONLY.includes(want.scene);
             if (only && !ready) { s.waiting = true; return; }   // FOLD has no XPBD to fall back on: hold the sheet until NeDO loads
+            // Greener's set, asked for and still loading: hold the fresh sheet rather than start it on XPBD, so the run is that set's from step 0
+            if (want.weights === 1 && want.solver === "NEDO" && !ready && !loadErr) { s.waiting = true; return; }
             s.waiting = false;
             const nedo = (only || want.solver === "NEDO") && ready;
             s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
@@ -177,19 +195,22 @@ export function labSceneDef(load) {
             if (r && r.then) {
                 s.busy = true;
                 r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
-                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = { ...loaded, network: null, dat: null, resident: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setResident(null); });
+                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = sets[want.weights].loaded = { ...loaded, network: null, dat: null, resident: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setResident(null); });
                 return;
             }
             s.ms = now() - t0; s.lastCpu = now(); show(s);
         },
         status(s) {
             const c = s.cloth, asked = s.want && (s.want.solver === "NEDO" || NEDO_ONLY.includes(c.scene));
+            if (s.waiting && !NEDO_ONLY.includes(c.scene)) return `${c.scene}  loading ${WEIGHT_SETS[1].label}...`;
             if (s.waiting) return `${c.scene}  waiting for NeDO (XPBD has no floor and no self-contact, so this sheet runs NeDO only)${loadErr ? "  (NeDO unavailable: " + loadErr + ")" : ""}`;
             const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs${c.datOnGpu ? ", DAT on WebGPU" : ""})` : "  self-contact off") : "";
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
             const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "resident" ? "WebGPU (the whole step on the device)" : c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
-            return `${c.scene}  ${path}, ${c.iterations} it${s.want && s.want.auto ? " (auto)" : ""}${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
+            const wl = c.solver === "NEDO" && s.want && s.want.weights === 1 ? "  " + WEIGHT_SETS[1].label : "";
+            return `${c.scene}  ${path}, ${c.iterations} it${s.want && s.want.auto ? " (auto)" : ""}${wl}${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
+        weightSet: (s) => WEIGHT_SETS[(s && s.want && s.want.weights) || 0].id,
         loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), resident: !!(loaded && loaded.resident), loadErr }),
     };
 }

@@ -4,6 +4,8 @@
 // Sabotage log (scratch worktree, library broken one way at a time): B1 T is the released file -> 2. B2 convergence 97% -> 96% -> 2b, 4d.
 // B3 the count takes the most iterations -> 4, 4b, 4d. B4 the adjudication on NeDO's own gradient -> 0 red at first (row 3 ran HANG, which has no
 // contact, so both gradients give the same numbers); row 3 now also compares the arm's id with the route's (NEDO-EXACT-10), and B4 goes red on 3.
+// The lab's weights slider (physics/learned/nedoLabScene.mjs broken): C1 both sets load the released stem -> 6b, 6c. C2 Greener's the default -> 6.
+// C3 no restart on a switch -> 6b, 6c. C4 the sheet not held while the set loads -> 6b, 6c. C5 the wrong set used -> 6b, 6c. C6 status silent -> 6b.
 // B5 V4 dropped -> 4e. B6 V2 ignores pins -> 4c. B7 V1 ignores loading -> 4c. B8 the verdict compares T with itself -> 4b. B9 window 300 -> 60 -> 2b, 4b, 4d, 4e.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +13,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead174.mjs";
 import * as P from "../../physics/learned/nedoClothProposer.mjs";
+import * as LS from "../../physics/learned/nedoLabScene.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIR = path.join(ENG, "physics/learned/nedo");
@@ -53,10 +56,32 @@ ok("4e V4: R must reproduce the lab's counts", V(X((x) => { find(x, "R", "DRAPE"
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead174Cmd.mjs"), "utf8");
 ok("5 the command has no exports, loads both sets from physics/learned/nedo with their sha256, and writes head-to-head174.json", !/^export /m.test(cmd) && /physics\/learned\/nedo/.test(cmd) && /createHash\("sha256"\)/.test(cmd) && /head-to-head174\.json/.test(cmd));
 
+// 6: the lab's weights slider. A fake loader records which stem it was asked for; the sheet is HANG on the CPU path at 5 iterations.
+{
+    const asked = [], tick = () => new Promise((r) => setTimeout(r, 0));
+    const wOf = Object.fromEntries(LS.WEIGHT_SETS.map((s) => [s.stem, loadWeights(JSON.parse(fs.readFileSync(path.join(DIR, s.stem + ".manifest.json"), "utf8")), new Uint8Array(fs.readFileSync(path.join(DIR, s.stem + ".f32.bin"))))]));
+    const def = LS.labSceneDef(async (stem) => { asked.push(stem); return { weights: wOf[stem], network: null, dat: null, resident: null }; }), q = def.params.find((x) => x.name === "weights");
+    ok("6 the slider: 0 released (the default), 1 Greener's; the stems are this round's two files", !!q && q.min === 0 && q.max === 1 && q.default === 0 && LS.WEIGHT_SETS[0].stem === H.FILES.R && LS.WEIGHT_SETS[1].stem === H.FILES.T);
+    const run = async (s, p, n) => { for (let i = 0; i < n; i++) { s.lastCpu = 0; def.step(s, p); await tick(); } };
+    const s = def.build(), p0 = { scene: 0, solver: 1, iters: 1, contact: 0, weights: 0 }, p1 = { ...p0, weights: 1 };
+    await tick(); await run(s, p0, 3);
+    const onlyR = asked.join(), f0 = s.cloth.frame, x0 = Float64Array.from(s.cloth.x), t0 = def.status(s);
+    s.lastCpu = 0; def.step(s, p1); const restarted = s.cloth.frame === 0 && s.waiting === true && /loading Greener/.test(def.status(s)); await tick(); await run(s, p1, 6);
+    const viaLab = Float64Array.from(s.cloth.x), nF = s.cloth.frame, t1 = def.status(s);
+    ok("6b the released set alone is fetched until Greener's is asked for; switching fetches it once and holds a fresh sheet at step 0; the status names it", onlyR === H.FILES.R && asked.join() === H.FILES.R + "," + H.FILES.T && f0 >= 2 && restarted && /Greener/.test(t1) && !/Greener/.test(t0), `${asked.join()} frame ${f0} -> restart -> ${nF}`);
+    ok("6c the sheet was held until the set arrived, then every step was NeDO on Greener's weights: equal to makeCloth run on them from rest", (() => {
+        const c = LS.makeCloth({ scene: "HANG", iterations: 5, weights: wOf[H.FILES.T], selfContact: false }); for (let i = 0; i < nF; i++) c.step();
+        return nF >= 3 && c.x.every((v, i) => v === viaLab[i]); })() && !!s.cloth.fast && s.cloth.fast.weights === wOf[H.FILES.T] && viaLab.every(Number.isFinite));
+    await run(s, p0, 3);
+    ok("6d switching back uses the released set again without fetching it twice", asked.length === 2 && s.cloth.fast.weights === wOf[H.FILES.R] && !/Greener/.test(def.status(s)));
+    const byT = LS.LAB_AUTO_ITERS_BY_WEIGHTS;
+    ok("6e each set has an AUTO count for every sheet, the released set's being LAB_AUTO_ITERS", byT.released === LS.LAB_AUTO_ITERS && LS.ALL_SCENES.every((k) => [5, 10, 20].includes(byT.greener[k])));
+}
+
 const resF = path.join(ENG, "brain/rig-results/head-to-head174.json");
-if (!fs.existsSync(resF)) console.log("  ----  6 not run: no result yet");
+if (!fs.existsSync(resF)) console.log("  ----  7 not run: no result yet");
 else { const R = JSON.parse(fs.readFileSync(resF, "utf8"));
-    ok("6 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict); }
+    ok("7 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict); }
 
 console.log(fails ? `[h174] ${fails} FAILED` : "[h174] all checks pass");
 process.exit(fails ? 1 : 0);
