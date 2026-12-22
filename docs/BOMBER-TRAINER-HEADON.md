@@ -115,3 +115,5 @@ The first pass, over the trainers that finished it (none was lost in it):
 - Reading 4 (75): shown.
 - The 90 s check holds (97): held.
 - No arm unflyable (95): held.
+
+**CORRECTION 2026-12-22 (`docs/BOMBER-TRAINER-240.md`):** the trainers here fly the PD autopilot, `BF.build`'s default, not the pilot bomber.html opens with, which is the fruit fly network trained to fight. So what it says of the page's default gunners making head-on hopeless holds for the fruit fly too in a check (0 of 32), but the GPU Brain downed 2 of 32.

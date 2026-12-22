@@ -134,3 +134,5 @@ What happened to the trainers:
 | green | 31 | 32 | 31 | 32 | 126 | 1 | 13 |
 
 (One head-on bomber was rammed at each skill.) Middle gunners make a fair fight for the trainers only. Against jets they are close to `green`, and the box's tooltip says so.
+
+**CORRECTION 2026-12-22 (`docs/BOMBER-TRAINER-240.md`):** the trainers here fly the PD autopilot, `BF.build`'s default, not the pilot bomber.html opens with, which is the fruit fly network trained to fight. So what it says of the page's default trainer fight, and of `middle` gunners giving "the trainers" a fair fight, holds for the autopilot only.

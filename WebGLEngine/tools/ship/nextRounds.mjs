@@ -5906,7 +5906,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-240",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINER-240.md, RESULT): at 240 s the middle trainer fight is two-sided from every start (head-on 8 of 32 down with 3 trainers, 20 with 5; 0 at 90 s), the beam and behind do not change (0 of 256), regular gunners still lose no bomber and green ones nearly all (2 of 128 survive). Lengthening the page's trainer fight is Keith's call",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINER-240.md, RESULT): at 240 s the middle trainer fight is two-sided from every start (head-on 8 of 32 down with 3 trainers, 20 with 5; 0 at 90 s), the beam and behind do not change (0 of 256), regular gunners still lose no bomber and green ones nearly all (2 of 128 survive). Keith made the page's trainer fights 240 s (2026-12-22). CORRECTION in the doc: these trainers fly the PD autopilot; the page opens with the fruit fly, which downs 25 of 128 against regular gunners",
         what: "A longer fight makes head-on two-sided against middle gunners, but the page's length covers every start; the mixed start, and green gunners head-on, have not been flown past 90 s.",
         how: "Registered: sixteen arms, no engine or page change; whether every start is a contest at 240 s, whether the beam and behind change at all, and what happens to the default and green gunners.",
         why: "Whether the page's trainer fights should be 240 s.",
@@ -5920,7 +5920,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-default-scale",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-DEFAULT-SCALE.md, RESULT): no scale serves both classes (trainers down 0 of 128 at 2, 3 and 4), so no reason to move; the default stays 2",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-DEFAULT-SCALE.md, RESULT): no scale serves both classes (trainers down 0 of 128 at 2, 3 and 4), so no reason to move; the default stays 2. Those trainers flew the PD autopilot; the page's own pilot, the fruit fly, downs 25 of 128 at scale 2 (docs/BOMBER-TRAINER-240.md, CORRECTION), so 2 stands",
         what: "The bomber's default scale stays 2 after the faster fighter class (docs/BOMBER-FASTER-FIGHTER.md). Jets reach the bomber at every scale and kill it from astern from scale 3; trainers never hit from astern. A page choice of fighter class, and the default scale that goes with it, is a decision, not a measurement.",
         how: "Offer the page a fighter-class choice (bomber.html); if the default scale moves (4 is the B-29's own span), re-fit the model swap's hull box and the page gates' goldens to it, saying why in each.",
         why: "Which fight a person sees first.",

@@ -66,3 +66,5 @@ Keith, 2026-12-22: "lets do 1 through 5, as you suggested". This is round 5 of f
 **What it means.** The three decisions did not touch trainer fights: same ends, same stopping tick, in all 512. The old page can still be rebuilt exactly with `bomberRadiusScale` null and `JL.wrapJets`.
 
 **Expectations:** 1 (97), 2 (97) and 3 (95) all shown.
+
+**CORRECTION 2026-12-22 (`docs/BOMBER-TRAINER-240.md`):** the trainers here fly the PD autopilot, `BF.build`'s default, not the pilot bomber.html opens with, which is the fruit fly network trained to fight. So its result stands: it compares the same fights before and after the three decisions, with the autopilot flying them.

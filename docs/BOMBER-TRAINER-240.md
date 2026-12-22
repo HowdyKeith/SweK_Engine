@@ -103,3 +103,25 @@ Fights still open, of 128: REG-3 24 at 90 s, MID-3 39, MID-5 36, GRN-3 38. **At 
 - **`green` stops being a contest at 240 s,** so `middle` is the skill to recommend.
 
 **Expectations against the outcome:** readings 1 (75), 2 (80), 3 (85), 4 (90) and 5 (65) all shown; the 90 s check (97) held; none unflyable (95) held.
+
+**Keith's call, 2026-12-22:** "Make them 240 s". bomber.html's trainer fights are now 240 s (`TRAINER_SECONDS`). `BF.SECONDS` stays 90, so the finished rounds still reproduce.
+
+## CORRECTION 2026-12-22, found while making that change: these are not the page's default pilots
+
+**What was wrong.** This registration, and those of the default scale, page trainers, trainer chance and trainer head-on rounds, fly `BF.build`'s default pilot, the PD autopilot, and call it the page's. It is not. When bomber.html opens, its trainers fly **the fruit fly network trained to fight**. The autopilot is one choice in the page's box. Every number in those rounds stands, for the autopilot. What they say about "the page's default fight" does not. The jet rounds are not affected: jets fly their own autopilot on the page too.
+
+**A check on the page's trained pilots (not a registered round).** Three trainers, this round's seeds 9301-9332, bombers shot down of 32 at 90 s -> at 240 s:
+
+| pilot, gunners | beam | behind | head-on | mixed | down of 128 at 240 s | fights open at 90 s |
+|---|---|---|---|---|---|---|
+| **fruit fly, `regular` (the page as it opens)** | 8 -> 8 | 12 -> 12 | 0 -> 0 | 5 -> 5 | **25** | 15 |
+| fruit fly, `middle` | 32 -> 32 | 32 -> 32 | 17 -> 28 | 29 -> 30 | **122** | 14 |
+| GPU Brain, `regular` | 21 -> 21 | 17 -> 17 | 0 -> 2 | 8 -> 8 | **48** | 28 |
+| GPU Brain, `middle` | 29 -> 29 | 31 -> 31 | 0 -> 32 | 27 -> 28 | **120** | 34 |
+
+(Fruit fly, head-on: one bomber rammed at each skill, and against `middle` 2 fights still open at 240 s.)
+
+**What changes in what these rounds say:**
+- **The page's default trainer fight is not hopeless.** The fruit fly downs 25 of 128 against `regular` gunners. Only head-on is: 0 of 32.
+- **`middle` gunners suit the PD autopilot only.** Against the trained pilots they lose nearly every bomber. The gunners box's tooltip said otherwise and is corrected.
+- **240 s does less for the page as it opens.** Against `regular` gunners it lets the fruit fly's open head-on fights finish, and no more bombers fall. It makes head-on a contest for the autopilot against `middle` gunners. As before, no beam or stern fight changes for either pilot.
