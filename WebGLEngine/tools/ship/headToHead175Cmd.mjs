@@ -25,8 +25,9 @@ if (side) {
     const todo = all.filter((s, i) => i % of === part && !done.has(s)), out = path.join(cache, `${side}-${part}of${of}.jsonl`), put = (t) => fs.appendFileSync(out, JSON.stringify(t) + "\n");
     const data = await ensureData({ repoRoot: path.resolve(ENG, ".."), log: console.log });
     if (side === "P") { const graph = await loadLocal(data); for (const s of todo) put(H.portTrial(graph, s)); }
-    else if (todo.length) await new Promise((ok, bad) => {
-        const p = spawn(val("--python"), ["-I", path.join(ENG, "tools/ship/shiuBrian2Harness.py"), val("--model"), data.files.completeness.path, data.files.connectivity.path, JSON.stringify(brian2Ids(H.ARM)), JSON.stringify(todo), "200"], { stdio: ["ignore", "pipe", "inherit"] });
+    // A fresh Python every 5 trials: one process keeps about 300 MB a trial and crawls after ten. Each trial seeds itself, so the split changes no number (V3).
+    else for (let k = 0; k < todo.length; k += 5) await new Promise((ok, bad) => {
+        const p = spawn(val("--python"), ["-I", path.join(ENG, "tools/ship/shiuBrian2Harness.py"), val("--model"), data.files.completeness.path, data.files.connectivity.path, JSON.stringify(brian2Ids(H.ARM)), JSON.stringify(todo.slice(k, k + 5)), "200"], { stdio: ["ignore", "pipe", "inherit"] });
         createInterface({ input: p.stdout }).on("line", (l) => put({ side, ...JSON.parse(l) }));
         p.on("close", (c) => (c === 0 ? ok() : bad(new Error("brian2 exited " + c))));
     });

@@ -50,7 +50,7 @@ const bad = [["V1", (x) => x.P.pop()], ["V1", (x) => x.B.pop()], ["V1", (x) => {
 ok("5d NOT WEIGHED, by name, on a missing or repeated seed, a missing neuron, a non-finite trial, or a control that is off or absent", bad.every(([id, f]) => V(R(10, 10, f)) === `NOT WEIGHED (${id})`), bad.map(([, f]) => V(R(10, 10, f))).join(", "));
 ok("5e the order trials finish in does not matter", V(R(10, 10, (x) => { x.P.reverse(); x.B.reverse(); })) === "ALIKE");
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead175Cmd.mjs"), "utf8");
-ok("6 the command has no exports, keeps the controls out of the 200, drives Shiu's code with H172's 38 ids at 200 Hz", !/^export /m.test(cmd) && /r\[s\] = t\.filter\(\(x\) => x\.seed >= H\.SEEDS\[0\]\)/.test(cmd) && /brian2Ids\(H\.ARM\)\), JSON\.stringify\(todo\), "200"\]/.test(cmd));
+ok("6 the command has no exports, keeps the controls out of the 200, drives Shiu's code with H172's 38 ids at 200 Hz", !/^export /m.test(cmd) && /r\[s\] = t\.filter\(\(x\) => x\.seed >= H\.SEEDS\[0\]\)/.test(cmd) && /brian2Ids\(H\.ARM\)\), JSON\.stringify\(todo\.slice\(k, k \+ 5\)\), "200"\]/.test(cmd));
 
 const resF = path.join(ENG, "brain/rig-results/head-to-head175.json");
 if (!fs.existsSync(resF)) console.log("  ----  7 not run: no result yet");
