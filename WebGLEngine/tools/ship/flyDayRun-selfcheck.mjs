@@ -4,6 +4,9 @@
 // STAGE 3 (section 10, added before stage 3's registered runs): 1d. the command's stage-3 try-out (one day that is not registered, 630000001): the raw file's shape, and every visit equal to node's same day
 // on the key path (brain/flyDayForage.runDay); 2c. fly-day.html's forage act plays a registered day and is STOPPED early (no return is made; the text is checked for shape only), with its three pictures
 // drawn. Stage 3 has no rig row: nothing in its act depends on the adapter.
+// STAGE 4a (section 11, added before stage 4a's registered runs): 1e. the command's stage-4a try-out (one life that is not registered, 640000001): the raw file's shape, and every tick against node's
+// same life on the key path (brain/flyDayChase.runChase on brain/flyTracking.mjs's circuit) by 11.7's C1' (the calls and integer scores exact, every continuous value within 1e-9; the bit-for-bit count
+// is said, not graded); 2d. fly-day.html's chase act plays a registered life and is STOPPED early (no score is made; the text is checked for shape only), with its three pictures drawn. No rig row.
 // WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
@@ -95,6 +98,26 @@ if (!why) {
     fs.rmSync(dir, { recursive: true, force: true });
 }
 
+sec("1e. stage 4a on the page: the command's try-out (one life that is not registered, 640000001), against node's same life");
+if (!why) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout4a.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "4a", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
+    ok("the stage-4a try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.lives[0];
+    const F = ["e", "seen", "c", "th", "walk", "x", "y", "px", "py"];
+    ok("the file: stage 4a's card round, a tryout, fly:medial at 3 ticks, one whole chase of 640000001 (800 ticks of every field), no page error", !!x && j.round === "fly-day-stage4a-card" && j.section === 11 && j.tryout === true
+        && j.wiring === "fly:medial" && j.delay === 3 && j.lives.length === 1 && x.seed === 640000001 && x.early === false && x.ticks === 800 && F.every((f) => Array.isArray(x.trace[f]) && x.trace[f].length === 800)
+        && !!x.scores && x.scores.scored === 600 && (j.pageErrors || []).length === 0);
+    if (x) {
+        const C4 = await import("../../brain/flyDayChase.mjs"), T4 = await import("../../brain/flyTracking.mjs"), A4 = await import("../flyDayStage4aAgg.mjs");
+        const y = C4.runChase(640000001, T4.wiringOf("fly:medial").S, { delay: 3, trace: true }), { trace, ...scores } = y, node = JSON.parse(JSON.stringify({ seed: 640000001, scores, trace: C4.columnsOf(trace) }));
+        const c = A4.cardRows({ card: { lives: [node] } }, { lives: [x] });
+        ok("the page's chase is node's same chase by 11.7's C1': every tick's walk or stand and in-front call and the integer scores exact, every continuous value within 1e-9", c.held === true, c.held ? "" : c.miss.slice(0, 4).join(", "));
+        say(`the largest page-node difference ${c.largest.toExponential(2)}; values not bit-equal: ${c.bits.values} (C1 as first registered is reported, not graded, here)`);
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
 sec("2. fly-day.html in the engine's origin (its text is not printed)");
 if (!why) {
     const script = `async () => {
@@ -173,6 +196,38 @@ if (!why) {
     const v = rr.result || {};
     ok("the act switch shows the forage controls (50 flies, RECOV-9 first) and the card measurement's name", rr.ok && v.ready === true && v.shown === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
     ok("Play starts the day, Stop ends it early, and the page says so in its own words (no return is made)", v.stopOn === true && v.drawn === true && v.stopped === true && v.idle === true);
+    ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 50 && v.ink.gf > 20, v.ink ? JSON.stringify(v.ink) : "");
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
+sec("2d. fly-day.html's chase act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
+if (!why) {
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, st = () => d().getElementById("stats").textContent;
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
+        const ready = await until(() => /^ready: /.test(st()), 60000);
+        if (!ready) return { ready };
+        const act = d().getElementById("act"); act.value = "chase"; act.dispatchEvent(new Event("change"));
+        const sel = d().getElementById("chaseWiring"), del = d().getElementById("chaseDelay");
+        const shown = d().getElementById("chaseControls").style.display !== "none" && d().getElementById("forageControls").style.display === "none" && d().getElementById("orientControls").style.display === "none"
+            && d().getElementById("threatControls").style.display === "none" && d().getElementById("chaseText").style.display !== "none" && /2 card lives/.test(d().getElementById("measure").textContent)
+            && sel.options.length === 7 && sel.value === "fly:medial" && del.value === "3" && del.options.length === 6;
+        d().getElementById("slow").value = "1"; d().getElementById("chaseLife").value = "0";
+        const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        const t0 = ink("gf");
+        d().getElementById("play").click();
+        const stopOn = await until(() => !d().getElementById("stop").disabled, 30000);
+        const drawn = await until(() => ink("gf") > t0 + 20 && ink("world") > 200 && ink("eye") > 50, 120000);
+        d().getElementById("stop").click();
+        const stopped = await until(() => /^stopped after \\d+ ticks$/.test(st()), 120000), idle = !d().getElementById("play").disabled && d().getElementById("stop").disabled;
+        return { ready, shown, stopOn, drawn, stopped, idle, ink: { world: ink("world"), eye: ink("eye"), gf: ink("gf") } };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 400000 });
+    const v = rr.result || {};
+    ok("the act switch shows the chase controls (7 wirings, fly:medial first; 6 delays, 30 ms chosen), its text and the card measurement's name", rr.ok && v.ready === true && v.shown === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+    ok("Play starts the chase, Stop ends it early, and the page says so in its own words (no score is made)", v.stopOn === true && v.drawn === true && v.stopped === true && v.idle === true);
     ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 50 && v.ink.gf > 20, v.ink ? JSON.stringify(v.ink) : "");
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }

@@ -6,10 +6,11 @@
 <meta name="demo:title" content="A Day in the Life of a Fly: the Threat">
 <meta name="demo:desc" content="A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.">
 <title>SweK A Day in the Life: the Threat</title>
-<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1, 2 and 3 of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1), the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
+<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1, 2, 3 and 4a of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1), the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
      the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only) and the forage act (section 10;
      brain/flyDayForagePage.forageActOnPage, the same code tools/ship/flyDay.mjs --stage 3 runs; its "Measure" plays RECOV draw 9's two registered card days and prints their returns: C1 is read by
-     tools/flyDayStage3Agg.mjs against the key path's file, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     tools/flyDayStage3Agg.mjs against the key path's file, not here), and the chase act (section 11; brain/flyDayChasePage.chaseActOnPage, the same code tools/ship/flyDay.mjs --stage 4a runs; its
+     "Measure" plays the two registered card lives with fly:medial at 30 ms and prints their scores: C1 is read by tools/flyDayStage4aAgg.mjs, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -31,7 +32,7 @@
 <body>
 <header>
   <h1>A Day in the Life</h1>
-  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option></select></label>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option></select></label>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
   <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
@@ -46,6 +47,11 @@
   <span id="forageControls" style="display:none">
   <label>fly <select id="forageFly"></select></label>
   <label>day <input id="forageLife" type="number" min="0" max="199" value="0"></label>
+  </span>
+  <span id="chaseControls" style="display:none">
+  <label>wiring <select id="chaseWiring"><option value="fly:medial">the fly's (front at the medial end)</option><option value="fly:lateral">the fly's (front at the lateral end)</option><option value="flat">no places (a switch)</option><option value="scrambled:1">places scrambled (seed 1)</option><option value="shuffled:3">targets shuffled (seed 3)</option><option value="sine">no circuit (a sine)</option><option value="none">no command</option></select></label>
+  <label>delay <select id="chaseDelay"><option value="0">0 ms</option><option value="1">10 ms</option><option value="2">20 ms</option><option value="3" selected>30 ms</option><option value="4">40 ms</option><option value="5">50 ms</option></select></label>
+  <label>life <input id="chaseLife" type="number" min="0" max="199" value="0"></label>
   </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
   <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button>
@@ -74,6 +80,11 @@
        the bad flower punishes it, and PPL1 teachers weaken the connections from the cells that fired; landing on the good one feeds it, through PAM teachers. After the 15th visit the meanings swap, and
        the fly is not told. The recovery round's fly can let its lessons fade, so it can relearn; with its recovery off it learns once and then avoids both. The walk between flowers is a plain rule (it
        always goes to the other flower), and the smell has no plume: these are stand-ins, not fly circuits.</p>
+    <p id="chaseText" style="display:none">The chase act: a second fly walks by, and the fly's target-tracking circuit turns it after the passer. The passer's bearing drives the 275 LC10a cells of
+       the eye on its side (both eyes within 15 degrees of straight ahead), each at its place on the dendritic sheet; their connections onto AOTU019 and AOTU025, and those onto the steering neurons DNa02,
+       carry the male connectome's synapse counts as weights; DNa02 right less left is the turn. Nothing was trained. The circuit sees the bearing 30 ms late, a delay chosen from flying flies' pursuits.
+       The fly walks at 2 cm/s and stands when within 0.3 cm; the passer is a path that meanders, not a fly. These are stand-ins. Switch the wiring to see what the cells' places do: with no places the
+       command is a switch, which overshoots at this delay; with no command the fly walks straight on.</p>
   </aside>
 </main>
 <script type="module">
@@ -84,6 +95,8 @@ import * as P2 from "/brain/flyDayOrientPage.mjs";
 import * as W from "/brain/flyDayCompass.mjs";
 import * as P3 from "/brain/flyDayForagePage.mjs";
 import * as S3 from "/brain/flyDayForage.mjs";
+import * as P4 from "/brain/flyDayChasePage.mjs";
+import * as S4 from "/brain/flyDayChase.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
@@ -93,11 +106,13 @@ const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? 
 const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
 const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and the frame the looming circuit sees", "The Giant Fiber", "Measure the 30 runs"],
   orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"],
-  forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"] };
+  forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"],
+  chase: ["The two flies, from above", "The tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "The passer's bearing", "Measure the 2 card lives"] };
 function showAct() {
   const a = el("act").value, t = ACT_TEXT[a];
   el("threatControls").style.display = a === "threat" ? "" : "none"; el("orientControls").style.display = a === "orient" ? "" : "none"; el("orientText").style.display = a === "orient" ? "" : "none";
   el("forageControls").style.display = a === "forage" ? "" : "none"; el("forageText").style.display = a === "forage" ? "" : "none";
+  el("chaseControls").style.display = a === "chase" ? "" : "none"; el("chaseText").style.display = a === "chase" ? "" : "none";
   el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
 }
 async function playOrient() {
@@ -140,11 +155,26 @@ async function measureForage() {
   stats.textContent = `the 2 registered card days, ${r.fly}:` + r.lives.map((x) => `\nday ${x.seed}: return ${x.ret.toFixed(4)}, ${x.ticks} ticks, landed ${x.visits.map((v) => (v.go ? "1" : "0")).join("")}`).join("") +
     "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage3Agg.mjs from tools/ship/flyDay.mjs --stage 3's file)";
 }
+async function playChase() {
+  stopped = false;
+  const wiring = el("chaseWiring").value, delay = Number(el("chaseDelay").value), k = Math.max(0, Math.min(199, Math.round(Number(el("chaseLife").value) || 0))), seed = S4.DAY_CHASE.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S4.DAY_CHASE.tickMs)) : null;
+  const r = await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped }), x = r.lives[0];
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${wiring} at ${delay * S4.DAY_CHASE.tickMs} ms: the passer was in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks (${(100 * x.scores.inFront / x.scores.scored).toFixed(1)}%)` +
+    `\nfirst in front at tick ${x.scores.first}; ${x.scores.stood} ticks standing; least distance ${x.scores.least.toFixed(2)} cm\ntick median ${x.msMedian.toFixed(3)} ms, p95 ${x.msP95.toFixed(3)} ms`;
+}
+async function measureChase() {
+  let done = 0;
+  const r = await P4.chaseActOnPage({ canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
+  stats.textContent = `the 2 registered card lives, ${r.wiring} at ${r.delay * S4.DAY_CHASE.tickMs} ms:` + r.lives.map((x) => `\nlife ${x.seed}: in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks, first in front at tick ${x.scores.first}, ${x.scores.stood} ticks standing`).join("") +
+    "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage4aAgg.mjs from tools/ship/flyDay.mjs --stage 4a's file)";
+}
 
 async function play() {
   if (busy) return; lock(true);
   if (el("act").value === "orient") { try { await playOrient(); } catch (e) { stats.textContent = "the life failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await playForage(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
@@ -161,6 +191,7 @@ async function measure() {
   if (busy) return; lock(true);
   if (el("act").value === "orient") { try { await measureOrient(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
     const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });

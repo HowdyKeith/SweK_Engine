@@ -1314,3 +1314,56 @@ Each run is committed unread, then read once with the reader committed before it
   - **within 1e-9:** every tick's bearing, seen bearing, command, heading and both positions, and each life's sum of |e| and least distance. (1e-9 cm or rad. The try-out's largest difference was 2.0e-14.)
 - **The verdict:** SUPPORTED if S1, CHASE, NULL and C1′ hold. The reader also prints the verdict under the rule first registered, with C1 bit for bit.
 - **Forecast for C1′: 93%**, written after the try-out. The risk is a call that flips when a bearing or a distance falls within about 1e-14 of 15° or 0.3 cm on one of the 1,600 card ticks.
+
+### 11.8 Stage 4a built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the world, the circuit reader, the life, the scores | `brain/flyDayChase.mjs` | 11.2's world and life (`ChaseLife`, `runChase`); `wiringOf`, a pure reader of `brain/flyTracking.mjs`'s circuit (the page cannot import flyTracking: its gunner pulls in the ships' modules); `scoresOf` |
+| the key path | `tools/flyDayChaseRun.mjs --registered \| --tryout` | every arm, delay and registered life on flyTracking's own read-out, the page's reader asked on every seen bearing (S1's counts); the card block; prints no row |
+| the reader | `tools/flyDayStage4aAgg.mjs <key> [<card>]` | the integrity checks, S1, CHASE, NULL, C1′ and C1 (11.7), the predictions, the reported table, the verdict under 11.7's rule and under the rule first registered |
+| the page's half | `brain/flyDayChasePage.mjs`, `brain/flyDayChaseShow.mjs` | the chase act, one tick at a time on the page's reader, with three pictures: from above, the circuit, the bearing |
+| the card command | `tools/ship/flyDay.mjs --stage 4a [--tryout]` | the two card lives on the page; every tick for C1′ |
+| the page | `fly-day.html`, act "the chase (stage 4a)" | seven wirings, the six delays, a registered life 0 to 199; Play, Stop, Measure |
+| the pure gate | `tools/ship/flyDayChase-selfcheck.mjs` | **89/89.** Only try-out lives (640000001 + 7919 k) are run. It covers the constants against 11.2's text, the reader against flyTracking for every wired arm, the life against 11.2's words written again, the runner, the reader on scripted files, the page's half in node, the command on a scripted page, the page's text and the pictures |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1e and 2d added) | **33/33.** 1e: the command's try-out against node by C1′. 2d: the chase act played on a registered life and stopped early (no score is made) |
+| the sweep | `tools/flyDayChaseSweep.mjs` | **175 mutants, all red.** The first full run gave 174 red and 1 green, M73 (`never: life.first < 0` → `<= 0`). It differs only for a life in front at tick 0, and no gate life was. A new check on try-out 18, which is in front at tick 0, closed it: the gate is 89/89, and M73 re-run alone is red |
+
+The older gates, re-run after `tools/ship/flyDay.mjs` changed: flyDay-selfcheck 79/79, flyDayCompass-selfcheck 89/89, flyDayForage-selfcheck 111/111.
+
+**Where the code says more than 11.2 and 11.3 did** (fixed now, before any registered run is read):
+- **S1** compares every bearing the circuit sees, so it starts at the delay: 200 × (800 − delay) bearings an arm. Before the delay the circuit sees nothing and the command is 0.
+- **In the reported table:**
+  - "mean |e|" is the pooled sum of |e| over the scored ticks, in degrees;
+  - "mean ticks standing" counts all 800 ticks;
+  - "median least distance" is each life's least distance over the scored ticks (200–799), and the median over lives.
+- **The trace:**
+  - `walk` is true or false;
+  - the seen bearing is null before the delay;
+  - the heading and both positions are those after the tick's moves;
+  - the bearing and the distance are from before them.
+- **The turn per tick** is written `2 * Math.PI / 100`.
+- **The gain** is flyTracking's SHIPPED9 gain, −3. The gate checks it against flyTracking's export.
+- **The runner refuses to start** unless exactly one of `--registered` and `--tryout` is named (11.7). The refusal is a pure function, `argsOf`, which the gate checks without starting anything. The one command the gate spawns names both flags: a broken refusal there would run the try-out, never the registered lives.
+
+**What I saw before the registered runs** (all on try-out lives, 640000001 + 7919 k, never registered), beyond 11.7's list:
+- **fly:medial at 30 ms, ticks standing per try-out life.** I looked these up to choose a gate life that stands:
+
+  | k | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | ticks standing | 2 | 11 | 35 | 11 | 46 | 0 | 23 | 32 | 35 | 5 | 15 | 36 | 0 | 19 | 32 | 26 | 10 | 22 | 32 | 23 |
+
+- **Life 640007920 (k = 1):** fly:medial at 30 ms had 581 of 600 scored ticks in front.
+- **Try-out 18 (fly:medial, 30 ms)** is in front at tick 0, so its first in-front tick is 0. I looked for such a life to close M73.
+- **No command at all** (S = 0, the same as the arm "none"): 19 of the 20 try-out lives were never in front; the one that was in front at some tick is k = 18. This bears on NULL; its forecast stays as written (97%).
+- **The page gate's try-out on Chromium:** the largest page-node difference was 5.0e-14 (the sum of |e|), and 2,741 values were not bit-equal, as 11.7 said.
+- **No registered life's score has been seen**, apart from what 11.7 said of the early start: its file's shape and S1's counts.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage4aAgg.mjs brain/flyDay-stage4a.key.json brain/flyDay-stage4a-card.swiftshader.json`:**
+
+```
+node tools/flyDayChaseRun.mjs --registered --out brain/flyDay-stage4a.key.json
+node tools/ship/flyDay.mjs --stage 4a --out brain/flyDay-stage4a-card.swiftshader.json
+```
