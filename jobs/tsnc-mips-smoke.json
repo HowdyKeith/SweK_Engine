@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-mips-smoke",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T01:52:04Z",
+ "commit": "9447ea911e81f77b37d6a9569187aa6d8feb84e7",
+ "by": "Greener",
+ "study": "tsnc-own-sets-smoke-mips",
+ "sig": "ace8c5a8a7cc254e3969e6049c7a36adbcfefe130ac648952695f7a6bc64e7f1"
+}
