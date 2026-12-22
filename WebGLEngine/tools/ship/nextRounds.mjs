@@ -5913,7 +5913,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-headon-aim",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-HEADON-AIM.md): the page's own trainer fight (the fruit fly trained to fight, regular gunners, 240 s) with the guide's leadTime 3, alphaTrim, both or neither, from all four starts; seeds 9401-9464; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-HEADON-AIM.md, RESULT): correcting the aim (leadTime 3 and alphaTrim) takes the page's own trainers from 48 to 183 of 256 bombers down, better from every start, head-on 2 to 22 of 64; 4 bombers rammed head-on against 1, one more than allowed. Whether the page flies it is Keith's call",
         what: "On the head-on pass the trainers' nose lags the bomber's bearing by 3 to 7 degrees, growing as the range closes, so most never get a shot; the page's own fight downs 0 of 32 bombers head-on.",
         how: "Registered: sixteen arms, no engine or page change; whether the lag correction puts them on target, wins head-on, and costs nothing from the other starts.",
         why: "Head-on is the one start the page's default trainer fight cannot win.",

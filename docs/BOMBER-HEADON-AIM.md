@@ -69,3 +69,51 @@ Seeds 21-44 (24, not round seeds), head-on, the first 30 s, 72 trainers a settin
 - It covers `regular` gunners and scale 2.
 
 **Cost:** 1024 fights of up to 240 s. The tool will be `tools/ship/bomberHeadonAim.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-headon-aim.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberHeadonAim.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 and the trainer chance round's 9006 were flown when the tool was written, to pin the gate; neither is a round seed. On seed 15, BOTH downed the bomber from every start. The gate also checks that the pilot is the one bomber.html opens with. Eleven sabotages went red by name and are in its header. The record was committed unread, then read once.
+
+**Valid: all 1024 fights.** No arm was unflyable.
+
+Bombers shot down of 64 (rammed in brackets):
+
+| guide | beam | behind | head-on | mixed | down of 256 | survived |
+|---|---|---|---|---|---|---|
+| BASE (the page today) | 27 | 7 | 2 (1) | 12 | **48** | 207 |
+| LEAD | 54 | 15 | 7 (4) | 30 | **106** | 146 |
+| TRIM | 23 | 41 | 7 (1) | 39 | **110** | 145 |
+| BOTH | 58 | 51 | **22** (4) | 52 | **183** | 69 |
+
+The head-on first pass:
+
+| guide | on target, of passes finished | rounds fired | hits | bombers down within 40 s |
+|---|---|---|---|---|
+| BASE | 36 of 192 (19 %) | 468 | 466 | 0 |
+| LEAD | 76 of 192 (40 %) | 1067 | 1058 | 2 |
+| TRIM | 51 of 189 (27 %) | 888 | 879 | 3 |
+| BOTH | 90 of 174 (52 %) | 1817 | 1794 | 11 |
+
+(BOTH finished fewer passes because in 16 the bomber came down or was lost before the trainer was through, and 2 trainers never got inside 450 m. Of BOTH's 22 bombers, 9 fell in the first 11 s, on the pass itself; the rest fell from 30 s on, to trainers that turned back. Every ramming was at 11 or 12 s, on the pass.)
+
+**THE READINGS:**
+1. **THE LEAD PUTS THEM ON TARGET:** 39.6 % against 18.8 %, 20.8 points higher. 15 were needed.
+2. **THE AIM WINS HEAD-ON:** 22 against 2. 6 more were needed.
+3. **NO OTHER START IS WORSE:** every one is much better (beam +31, behind +44, mixed +40).
+4. **THE FIGHT STAYS TWO-SIDED:** 183 down, 69 survive.
+5. **IT IS NOT RAMMING: NOT SHOWN.** 4 bombers rammed against 1, so 3 more; 2 were allowed.
+
+**What it means.**
+- **The trainers were losing to their own aim.** The same pilot against the same gunners goes from 48 bombers of 256 to 183 when its guide corrects for the lag and points the gun rather than the flight path. It helps from every start, not only head-on, where it was looked for.
+- **The two corrections do different work.** The lead wins the beam (27 -> 54), the trim wins from behind (7 -> 41), and head-on needs both (7 each, 22 together).
+- **Better aim head-on brings some rammings.** The registered meaning for "all five shown" is not met. The 18 extra bombers down on 3 extra rammed say the win is gunfire, but the ramming is real, and LEAD has it too.
+- **BOTH may be more than the page wants.** It is two-sided over all four starts, but from the beam only 6 of 64 bombers survive. LEAD or TRIM alone gives an even fight overall (106 and 110 of 256) but leaves head-on at 7.
+
+- **The jets already fly both corrections** (`GUIDE_JET`: `leadTime` 2.5, `alphaTrim` on). The trainers' guide never had them.
+
+**Nothing on the page or in the engine changes on this round.** Whether the page's trainers fly one of these guides is Keith's call.
+
+**Expectations against the outcome:**
+- Readings 1 (90), 2 (65), 3 (60) and 4 (75): shown.
+- Reading 5 (80): **not shown**.
+- No arm unflyable (90): held.
