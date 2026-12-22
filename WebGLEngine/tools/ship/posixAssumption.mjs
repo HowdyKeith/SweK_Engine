@@ -167,7 +167,8 @@ export function scan({ files = null, read = (f) => fs.readFileSync(f, "utf8"), s
  *    2 were defective, both found by running on Windows and neither by any static rule here.
  *
  * So the instrument for this class is A SECOND BOX, and that is the finding rather than a gap to be closed
- * with a better regex. What a reader should take from it: path.join in a comparison is not a defect. A
+ * with a better regex. (2026-12-22: or a run under tools/ship/winPathNative.mjs, which spells every path as Windows does and turned
+ * all thirteen gates of this class that a Windows box had read red at v4951 red here: brain/WIN_PATH_PROBE_2026-12-22.md.) What a reader should take from it: path.join in a comparison is not a defect. A
  * MISMATCH between the two sides is, and only the producer says which you have.
  */
 export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
@@ -176,6 +177,8 @@ export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
     // with that producer rather than folded into the v4647 figures, which stay what was found then.
     // 2026-12-10 -- RETIRED: four of the eight v4647 sites compared a path.relative result with path.join("dir", "file"). The relative
     // path now normalises to "/" (winPathLint W4), so each expectation became the posix literal and the line is no longer a site.
+    // 2026-12-22 -- CORRECTED for bezierEasing: its inline expectation did become a literal, but the SELF it filters itself out by stayed path.join, a named const this census cannot see (the gate below says so of gateSweep), and
+    // the gate was red on a Windows laptop at v4951 until c7ff897bf. The other three were re-read: no path.join expectation is left in any of them.
     retiredCorrect: Object.freeze(["tools/ship/bezierEasing-selfcheck.mjs", "tools/ship/homography-selfcheck.mjs",
                                    "tools/ship/meshBVH-selfcheck.mjs", "tools/ship/singleSource-selfcheck.mjs"]),
     addedCorrect: Object.freeze([

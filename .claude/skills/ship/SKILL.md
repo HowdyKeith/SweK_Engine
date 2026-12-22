@@ -155,6 +155,18 @@ with a reason; never widen the register to get green. `SWEK_QUICKSWEEP=0` skips 
 not a way to ship. The timings file is rewritten by the run and ships with the round (`git add -A WebGLEngine`
 covers it). Gates OVER the budget are still only covered by the full two-phase sweep.
 
+## 4a. Read the round's gates as Windows spells paths, before the rig is asked
+
+    git fetch origin main
+    node tools/ship/winPathLint.mjs --probe --native --changed --workers 3; echo "exit=$?"
+
+Every gate the round changed (against origin/main), run plain and then under `tools/ship/winPathNative.mjs`, which spells
+every path with backslashes. v4951 needed an extra rig verify for twelve gates and a laptop verdict for a thirteenth, all green
+here and all red on Windows over a separator or an execute bit; this turns all thirteen red in the sandbox. A gate listed as
+RED ONLY UNDER THE WIN32 SPELLING is read by hand: fix it, or say why Windows would not do that. Run it BEFORE main is
+fast-forwarded -- afterwards `--changed` has nothing to compare. It is NOT Windows (drive letters, file locks, process.platform,
+line endings are not reproduced), so a clean probe does not replace the rig. What it was measured at: brain/WIN_PATH_PROBE_2026-12-22.md.
+
 ## 4b. Grade what no ship-time step ran, before the rig is asked
 
     node tools/ship/afterVerdict.mjs; echo "exit=$?"      # --list prints the plan and runs nothing

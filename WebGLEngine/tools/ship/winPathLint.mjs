@@ -122,6 +122,7 @@ export async function main(argv, io = {}) {
         else { if (mode && mode !== "names") { err(`${USAGE}   (--changed, --all and named gates are exclusive)`); return 2; } mode = "names"; names.push(a); }
     }
     if (!mode) { err(`${USAGE}   (--probe needs gates, --changed or --all)`); return 2; }
+    if (native && (io.platform || process.platform) === "win32") { err("winPathLint --probe --native: this box IS Windows, so the gate itself is the reading; the native shim is for a POSIX box"); return 2; }
     const list = mode === "--changed" ? (io.changed || changedGates)() : mode === "--all" ? (io.gates || (() => gatherFiles().filter((f) => f.endsWith("-selfcheck.mjs"))))().filter((f) => !MUTATORS.includes(f)) : names;
     if (!list.length) { print("winPathLint --probe: no gate to probe\n"); return 0; }
     const results = [], queue = [...list], shimFile = native ? NATIVE : SHIM, probe = io.probe ? (g) => io.probe(g, shimFile) : (g) => probeGate(g, { shim: shimFile });

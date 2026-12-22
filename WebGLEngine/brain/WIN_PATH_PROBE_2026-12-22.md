@@ -57,3 +57,40 @@ red here, and could not run vpxProbe or bezierEasing at all. So P1 is not blind 
 
 A shim is not Windows. Drive letters, case-insensitive names, the 260-character limit, file locks, kill semantics, line endings and a space in the node path are not reproduced. A green
 probe is not a green rig.
+
+## 7. RESULT (2026-12-22): ALL THIRTEEN CAUGHT, 5.1 PERCENT FALSE ALARMS AS FIRST BUILT, 0.24 PERCENT AS IT STANDS -- IT IS A SHIP STEP
+
+**The registered reading (the shim as first built, 5f7b9c583).**
+
+| | |
+|---|---|
+| Known bugs red only under the native shim | **13 of 13** |
+| The same thirteen under the older shim | 2 of 13 (`tsncRig`, and `vpxProbe` for another reason: its fake roots) |
+| Their fixes read SAME | 12 of 13 (`vpxProbe` stays red: its repaired row asks `process.platform`, which the shim leaves alone) |
+| False alarms | **106 of 2,060 (5.1 percent)**: 2,065 gates in the set, 112 red in the first pass; read again plain and shimmed, 5 were red both ways in the measuring checkout, 1 was SAME |
+
+The rule in section 4 is met (13 is at least 12, 5.1 is at most 10), so it is step 4a of the ship skill.
+
+**What the 106 were, read by hand: no Windows bug among them.** 36 lost their GPU because a path put in `VK_ICD_FILENAMES` reached the Vulkan loader in backslashes. 53 walked the tree and met a stray
+folder named `\tmp\playwright-artifacts-...` that an earlier shimmed browser run had left in the checkout. The other 17 were read one at a time: arguments of a node child respelt that Windows leaves alone, a relative
+path not respelt, `require.cache` keyed by a native path, `path.dirname` imitated where Windows keeps the slashes it is given, an execute bit decided by platform, shell scripts written to disk with native paths in them.
+
+**Then the shim was repaired** (node's own `path.win32` functions instead of an imitation, the environment, child arguments, installed packages answered in POSIX, `require.cache`, `node:sqlite`), and two gates (`vpxProbe`,
+`appInstall`) now ask the file system for the execute bit as well as the platform. The whole set again: **5 of 2,060 (0.24 percent)**, and 13 of 13 known bugs still red. That second figure is NOT blind: the repairs were made
+with the first list in hand. The five: `tvpipeBridge` (`__dirname`), `ntfsMounter`, `tvDebloat` and `xbarPlugin` (a script on disk run by a shell), `headlessGpu` (a deliberate crash at exit that does not happen with the shim loaded).
+
+**Predictions.**
+
+| | Prediction | Confidence | Read |
+|---|---|---|---|
+| P1 | all 13 go red | 60 | **hit** |
+| P2 | the older shim turns at most 2 red | 65 | **hit** (2) |
+| P3 | all 13 fixes read SAME | 65 | **missed** (12) |
+| P4 | false alarms at most 5 percent | 45 | **missed** (5.1) |
+| P5 | false alarms at most 10 percent | 65 | **hit** |
+| P6 | a real Windows bug neither box has shown | 60 | **missed** (none) |
+
+**Found on the way.** `winPathLint-selfcheck` was RED in the v4951 tree: 29 lines printed or compared a raw `path.relative`, brought in by the merged branches. The gate takes 7.4 s, over the 3 s line, so neither the verdict nor
+`afterVerdict` ran it; the rotation last graded it on 2026-11-27. All 29 are normalised. There are 1,001 gates over that line.
+
+**Not covered.** The over-budget gates have not been read under this shim. The set was green on a Windows laptop already, so P6 looked where a bug was least likely.

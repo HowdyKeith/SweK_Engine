@@ -185,6 +185,12 @@
     "kind": "rig"
    },
    {
+    "path": "brain/WIN_PATH_PROBE_2026-12-22.md",
+    "title": "The Windows path probe, native level",
+    "why": "What the second shim catches of the thirteen gates Windows read red at v4951, how often it cries wolf, and why it is now a ship step.",
+    "kind": "rig"
+   },
+   {
     "path": "brain/PLAIN14_ROBUST_STAGE_WIP.md",
     "title": "Round 7 stage 2 (one stage): the robust-objective control, registered, to run",
     "why": "Twenty draws started from the stage-1 champions and trained for the five-vessel objective, then read once; the commands are in the rig commands.",

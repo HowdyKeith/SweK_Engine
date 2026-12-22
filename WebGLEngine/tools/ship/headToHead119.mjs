@@ -41,9 +41,9 @@ export async function identity(fixtures, one, wide, sides = SIDES) {
 
 // WHERE EQUAL BITS MAY BE CLAIMED (registered 2026-12-22 in brain/HEAD_TO_HEAD.md, after both gates were red on an Intel UHD 620). WGSL lets an implementation reassociate and fuse operations, so two modules doing the same
 // arithmetic can round differently: identity is a fact about a device and its compiler. It was measured on these two adapters; anywhere else a kernel is held to the port at H98's registered tolerance and nothing is claimed about bits.
-export const IDENTITY_MEASURED = Object.freeze([/swiftshader/i, /^nvidia \/ pascal\b/i]);
+const IDENTITY_MEASURED = Object.freeze([/swiftshader/i, /^nvidia \/ pascal\b/i]);
 export const adapterName = (info) => [(info || {}).vendor, (info || {}).architecture, (info || {}).description].filter(Boolean).join(" / ") || "unnamed";
-export const identityClaimed = (name) => IDENTITY_MEASURED.some((r) => r.test(String(name)));
+const identityClaimed = (name) => IDENTITY_MEASURED.some((r) => r.test(String(name)));
 /** The identity cases read on adapter `name`: { claimed, ok, text }. ok is null where identity is not claimed; a value that is not finite is red everywhere. */
 export function identityOn(name, cases, want = cases.length) {
     const claimed = identityClaimed(name), finite = cases.length === want && cases.every((c) => c.finite), same = cases.every((c) => c.identical);

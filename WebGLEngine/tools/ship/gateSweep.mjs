@@ -17526,6 +17526,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "`node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 300 --write` on this box (linux-x64-4c-16gb-46f962, which does not own the shared record, so the " +
             "readings went to its local file and then to its per-box record through boxTimings): every one exit 0. Milliseconds: subFleetFrontier 6083, subFleetHold 2538, subFleetLate 27124, subFleetRoute 4495, subFleetShort 7006, subFleetSweep 6451, subFleetVertical 4179, subFleetWatchdog 11162, subRoughFloor 677, subTurnFilter 4396, tsncDecode 906, afterstrikeBomber 8312, headToHead169 79, headToHead170 75, openUltronOrb 3058, tsncRig 36, vpxLoop 153, vpxLoopR 97, vpxLoopRRun 263261, vpxLoopRun 142769, vpxLoopS 100, vpxLoopSRun 153647.",
     }),
+    since670: Object.freeze({
+        at: "the native Windows path shim, 2026-12-22", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/winPathNative-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of tools/ship/winPathNative.mjs, the shim that spells every path as Windows does (brain/WIN_PATH_PROBE_2026-12-22.md): exit 0 alone, 26 sabotages red by name, one of them only after its row was tightened.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
