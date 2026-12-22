@@ -1,0 +1,23 @@
+{
+ "study": "tsnc-own-sets-high",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 8308.12,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/tsnc-own-sets-high.json",
+   "returned": "tsnc-own-sets-high--tsnc-own-sets-high.json",
+   "bytes": 16117,
+   "sha256": "edecf723e0235df8968c3e35a630dc311f3d7ca111b2616aec86be1c2e65c07e"
+  }
+ ]
+}
