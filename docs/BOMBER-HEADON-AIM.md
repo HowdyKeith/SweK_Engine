@@ -106,7 +106,7 @@ The head-on first pass:
 **What it means.**
 - **The trainers were losing to their own aim.** The same pilot against the same gunners goes from 48 bombers of 256 to 183 when its guide corrects for the lag and points the gun rather than the flight path. It helps from every start, not only head-on, where it was looked for.
 - **The two corrections do different work.** The lead wins the beam (27 -> 54), the trim wins from behind (7 -> 41), and head-on needs both (7 each, 22 together).
-- **Better aim head-on brings some rammings.** The registered meaning for "all five shown" is not met. The 18 extra bombers down on 3 extra rammed say the win is gunfire, but the ramming is real, and LEAD has it too.
+- **Better aim head-on brings some rammings.** The registered meaning for "all five shown" is not met. The 20 extra bombers down on 3 extra rammed say the win is gunfire, but the ramming is real, and LEAD has it too.
 - **BOTH may be more than the page wants.** It is two-sided over all four starts, but from the beam only 6 of 64 bombers survive. LEAD or TRIM alone gives an even fight overall (106 and 110 of 256) but leaves head-on at 7.
 
 - **The jets already fly both corrections** (`GUIDE_JET`: `leadTime` 2.5, `alphaTrim` on). The trainers' guide never had them.
