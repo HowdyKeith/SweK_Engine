@@ -11,5 +11,6 @@
  "commit": "d080ad5ccbd768a82a8549e906a821271a892662",
  "by": "vm",
  "timeoutS": 600,
- "note": "Round Y: reads Round W's own flight log in the temp folder. VPX is not started, no ball is played, nothing is deleted."
+ "note": "Round Y: reads Round W's own flight log in the temp folder. VPX is not started, no ball is played, nothing is deleted.",
+ "sig": "984789677dacf13e0da58e121f67cea0efdde71f6d9bd6459b14043d5eb9ddb4"
 }
