@@ -5752,7 +5752,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-slow",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-SLOW.md): whether the jet guide's speed floor at 80 m/s instead of 110 wins the scale-2 beam -- beam, stern and head-on, BASE against SLOW, scale 2, plain fight; seeds 6901-6932; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-SLOW.md RESULT): THE BEAM CLOSES SLOWER (64.5 -> 48.2 m/s) but does not win (1 -> 0 bombers down); head-on collapses (26 -> 0 down, 56 -> 96 jets lost); THE LOWER FLOOR COSTS JETS (+41, none to the ground); the evidence is against a lower speed floor and the default is unchanged; the beam problem is still open",
         what: "From the beam at scale 2 the jets fly the 110 m/s floor nearly straight at the bomber and close at 64 m/s, too fast to shoot; 1-4 of 32 bombers go down. At 80 m/s a straight run would close at about 37 m/s, under the break-off's 40.",
         how: "Registered: speedLimits [80, 190] on every jet in the SLOW arms; bombers down, jets lost and to the ground; the beam's closing and speed in range; four readings, with what they mean for the default written first.",
         why: "Whether the scale-2 beam has a one-number fix, and what it costs.",

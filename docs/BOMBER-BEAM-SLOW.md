@@ -59,3 +59,30 @@ No check is needed: everything is read from the arena's state.
 - It covers `regular` gunners, the plain fight and the jet default.
 
 **Cost:** 192 fights. The tool will be `tools/ship/bomberBeamSlow.mjs`. Its output, `brain/rig-results/bomber-beam-slow.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** All six arms flew 32 fights. The tools and gate went in as `76df2fc`. The record went in unread as `92fabee`, then I read it once.
+
+| scale 2 | bombers down, BASE -> SLOW | jets lost (of 96), BASE -> SLOW | to the ground |
+|---|---|---|---|
+| beam | 1 -> **0** | 94 -> 96 | 0 / 0 |
+| stern | 30 -> 31 | 21 -> 20 | 0 / 0 |
+| head-on | 26 -> **0** | 56 -> **96** | 0 / 0 |
+
+On the beam, inside 650 m: median closing 64.5 -> **48.2 m/s**; median jet speed 112.7 -> 101.7 m/s.
+
+**Readings:**
+1. **NOT SHOWN.** The beam did not win more: 0 bombers down against 1.
+2. **THE BEAM CLOSES SLOWER.** The median closing fell by 16.3 m/s, past the 15 m/s bar.
+3. **NOT SHOWN.** Head-on collapsed: 0 bombers down against 26. From behind was unchanged (31 against 30).
+4. **THE LOWER FLOOR COSTS JETS.** SLOW lost 41 more jets over the three starts (212 against 171), almost all of them head-on. None reached the ground.
+
+**What it means for the default (as written before the round):** reading 1 is not shown, reading 3 is not shown, and reading 4 is. The evidence is against a lower speed floor. The default is unchanged.
+
+**Said plainly:**
+- **Slowing the jets is not the fix.** It slowed the beam's closing (to 48 m/s; the jets flew about 102 m/s, not 80), but no shots came of it, and the gunners got every beam jet.
+- **Head-on, the slow floor is a disaster:** every jet lost, no bomber down. Why was not measured. A slower jet spends longer in the gunners' reach on the way in, which fits, but that is a guess.
+- **No jet hit the ground,** so the 80 m/s floor did not make the jets fall out of the sky. They were shot down.
+- **The beam problem is still open.** Closing speed alone is not it: at 48 m/s the beam jets still did not get the bomber. What else differs from scale 3 (where they close at 27 m/s, across the line of sight, and win) was not tested.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It showed the head-on loss (one kill lost) and the slower beam closing. It is not a round seed.
