@@ -5675,7 +5675,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-page-jet",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-JET.md): the page's jet (the default under wrapJets, 300 s) against the plain default jet, scale 2, regular gunners, on all four attacks; seeds 5801-5832; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PAGE-JET.md RESULT): the page's line-up jet at scale 2: head-on SAVES JETS (59 to 0), GUNFIRE WINS (31 of 32), BRINGS MORE DOWN (12 to 31); mixed SAVES JETS (79 to 52) and BRINGS MORE DOWN (6 to 18); beam SAVES JETS (92 to 78) but brings 1 down; stern nothing shown (13-15 down, 52-61 lost). No rams anywhere; check passed; seed 15 seen early",
         what: "bomber.html's jet now flies the slide and LINE-UP-150 for 300 s at scale 2. The plain default lost 134 of 192 jets head-on; the line-up has never been flown on the beam (the page's opening attack) or the mixed attack.",
         how: "Registered: the plain-fight library with a lineup option (wrapJets); LINEUP against PLAIN for stern, beam, head-on and mixed; the collision check; four readings.",
         why: "What the page's jet choice shows on each attack it offers.",

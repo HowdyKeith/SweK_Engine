@@ -53,3 +53,45 @@ The reason, written first:
 - The page's trained-pilot choices are the trainer's, not the jet's.
 
 **Cost:** 256 fights. The tool will be `tools/ship/bomberPageJet.mjs`. Its output, `brain/rig-results/bomber-page-jet.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. The line-up jet brought the bomber down head-on and in the mixed attack with no jet lost; astern and on the beam both lost every jet. That was said in the tools' commit.
+
+**The check passed in every arm** (no bomber was rammed in any arm).
+
+| attack | arm | shot down / 32 | jets lost to the gunners (of 96) | jets in jet-jet collisions | rounds fired | median time to the bomber's loss |
+|---|---|---|---|---|---|---|
+| stern | PLAIN | 15 | 52 | 2 | 1,623 | 14 s |
+| | LINEUP | 13 | 61 | 0 | 1,563 | 14 s |
+| beam | PLAIN | 0 | 92 | 4 | 56 | -- |
+| | LINEUP | 1 | **78** | 6 | 376 | 172 s |
+| head-on | PLAIN | 12 | 59 | 2 | 1,616 | 16 s |
+| | LINEUP | **31** | **0** | 6 | 2,149 | 187 s |
+| mixed | PLAIN | 6 | 79 | 0 | 1,257 | 15 s |
+| | LINEUP | **18** | **52** | 4 | 1,881 | 187 s |
+
+**The readings (LINEUP against PLAIN):**
+- **Stern:** nothing shown. 13 against 15 down, 61 against 52 jets lost.
+- **Beam:** **THE LINE-UP SAVES JETS** (92 to 78); gunfire NOT SHOWN (1 down); kills NOT SHOWN; rams NOT SHOWN.
+- **Head-on:** **THE LINE-UP SAVES JETS** (59 to 0); **GUNFIRE WINS** (31 of 32); **THE LINE-UP BRINGS MORE DOWN** (12 to 31); rams NOT SHOWN.
+- **Mixed:** **THE LINE-UP SAVES JETS** (79 to 52); gunfire NOT SHOWN (18); **THE LINE-UP BRINGS MORE DOWN** (6 to 18); rams NOT SHOWN.
+- Not VOID.
+
+**Expectations:**
+- Came true: head-on readings 1-3 (weights 80, 70, 75); mixed readings 1 (50) and 3 (50); beam reading 1 (30); not VOID (85).
+- Did not:
+  - stern readings 1-3 (30, 70, 20);
+  - beam readings 2 and 3 (10, 20);
+  - mixed reading 2 (40).
+- No arm rammed, so every rams reading stayed NOT SHOWN, as expected (5-10).
+
+**What it shows, for the page:**
+- **Head-on, the page's jet now does what the rounds said:** 31 of 32 bombers shot down, no ram, no jet lost.
+- **The mixed attack is half-way:** 18 down and 52 jets lost, because one fighter in three attacks head-on.
+- **On the beam, which the page opens on,** the jet still loses: 1 bomber down and 78 of 96 jets lost.
+- **Astern at scale 2 the jets do badly with or without the line-up:** 13-15 down, 52-61 jets lost. At scale 4 astern they brought down all 32. At scale 2 the bomber is half the size and slower.
+
+**Not measured, said plainly:**
+- Why astern at scale 2 is so much worse than at scale 4.
+- Whether the page should open jets on the head-on attack. That is a choice for Keith.
