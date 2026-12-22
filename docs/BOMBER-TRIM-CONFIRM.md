@@ -56,3 +56,43 @@ Reading 1 is only 60 because of head-on: at about 1 in 10, 64 fights give 6 or 7
 - It covers `regular` gunners and scale 2.
 
 **Cost:** 1536 fights of up to 240 s. The tool will be `tools/ship/bomberTrimConfirm.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trim-confirm.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberTrimConfirm.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, the GPU Brain with the trim downed the bomber head-on. Thirteen sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 1536 fights.** No arm was unflyable.
+
+Bombers shot down of 64:
+
+| pilot, aim | beam | behind | head-on | mixed | down of 256 | survived | rammed |
+|---|---|---|---|---|---|---|---|
+| **fruit fly, today** | 22 | 8 | 1 | 7 | **38** | 218 | 0 |
+| **fruit fly, trim** | 26 | 33 | **3** | 35 | **97** | 159 | 0 |
+| GPU Brain, today | 41 | 27 | 1 | 21 | 90 | 165 | 1 |
+| GPU Brain, trim | **11** | 53 | **52** | 44 | 160 | 96 | 0 |
+| autopilot, today | 0 | 1 | 0 | 0 | 1 | 254 | 1 |
+| autopilot, trim | 0 | 2 | 0 | 1 | 3 | 253 | 0 |
+
+**THE READINGS:**
+1. **NOT SHOWN: the trim is not fair on fresh seeds.** Head-on, 3 of 64 were down and 6 were needed. The beam, behind and mixed starts all pass, and so does the total.
+2. **THE TRIM BEATS TODAY'S AIM:** 97 against 38, so 59 more. 40 were needed.
+3. **THE GPU BRAIN'S FIGHT IS NOT SPOILED:** 160 against 90, with 96 surviving.
+4. **THE AUTOPILOT'S FIGHT IS NOT SPOILED:** 3 against 1, with 253 surviving.
+5. **THE TRIM DOES NOT RAM:** 0 against 2.
+
+**What it means.** This is the case written first: **reading 1 fails on head-on alone, with 2 shown.** In those words, the trim still makes the page's fight far more even than today, but head-on stays close to out of reach. That favours the trim over today's aim. Whether it goes on the page is Keith's call.
+
+- **The aim and gunners round's "fair" did not hold.** It passed head-on with exactly the 3 of 32 it needed. Over the three rounds that have flown it, the fruit fly with the trim downs 13 of 160 head-on bombers, about 1 in 12. Today's aim downs 4 of 160.
+- **The trim does nothing for the autopilot,** good or bad.
+
+**What reading 3 does not show, said plainly.** It was written on the total, and the total hides a loss: with the trim the GPU Brain goes from 41 to **11** of 64 from the beam. It gains far more elsewhere (head-on 1 -> 52, behind 27 -> 53, mixed 21 -> 44). By reading 1's rule, which was registered for the fruit fly only, the GPU Brain's fight with the trim would be fair from every start, and with today's aim it would not.
+
+**Expectations against the outcome:**
+- Reading 1 (60): **not shown**.
+- Reading 2 (92): shown.
+- Reading 3 (65): shown.
+- Reading 4 (90): shown.
+- Reading 5 (80): shown.
+- If reading 1 fails, it fails on head-on (90): it did.
+- No arm unflyable (90): held.

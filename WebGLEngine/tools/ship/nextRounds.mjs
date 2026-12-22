@@ -5927,7 +5927,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trim-confirm",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRIM-CONFIRM.md): the page's trainer fight with today's aim and with the trim, for the fruit fly, the GPU Brain and the autopilot, regular gunners, 240 s, all four starts; seeds 9601-9664; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRIM-CONFIRM.md, RESULT): the trim takes the page's trainers from 38 to 97 of 256 bombers down and rams none, but is NOT fair from every start: head-on 3 of 64, 6 needed. The GPU Brain gains overall (90 to 160, head-on 1 to 52) and loses the beam (41 to 11); the autopilot does not change. Whether it goes on the page is Keith's call",
         what: "The trim made the page's trainer fight fair, on a thin head-on margin (3 of 32, 3 needed), and only with the fruit fly; the page's other pilots would get it too.",
         how: "Registered: twenty-four arms, no engine or page change; fair on fresh seeds, better than today, and not spoiling the GPU Brain's or the autopilot's fight, by rules written first.",
         why: "Whether the trim can go on the page, and for which pilots.",
