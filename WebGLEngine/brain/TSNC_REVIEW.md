@@ -79,4 +79,4 @@ shaders read it fine), and the first, compute, version gave a plausible wrong an
 pass. (2) [CORRECTED 2026-12-22: the flags did that, not the page, and the picture checked here was the sphere inside out; both in brain/TSNC_RIG_RUNSHEET.md under `tsnc-sphere`] In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
 NOT as a live canvas. Whether the live canvas works is for a real browser on a real GPU to say.
 
-Still open: a real GPU (timing, and the live sphere), `test2.tsnc` (32-wide hidden layers; not decoded yet), bundles we encode ourselves (needs the Windows encoder).
+Still open when this was written, all since done [2026-12-22]: a real GPU (timing and the live sphere: RESULTS 9, 12 and 13 of brain/TSNC_RIG_RUNSHEET.md), `test2.tsnc` (32-wide hidden layers: decodes, in JavaScript and WGSL), bundles we encode ourselves (RESULTS 3 to 8).

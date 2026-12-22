@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs", "tools/ship/tsncPackedStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs", "tools/ship/tsncPackedStudy.mjs", "tools/ship/tsncRenderedStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -119,6 +119,12 @@ export const STUDIES = Object.freeze([
         what: "The two forms of the network in render/tsncGpu.js (loops, and sizes written in with 4x4 matrices) decoding the 18 bundles of the low and high studies into textures: the images against each other, GPU pass time, wall time and cold compile time -- about five minutes",
         argv: (k, K, dir, cache) => ["tools/ship/tsncPackedStudy.mjs", "--cache", cache],
         produces: Object.freeze(["render/tsnc-packed-decode.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-rendered", mode: "fly", parts: 1,
+        what: "What TSNC low and high do to a lit picture of each of the nine texture sets, scored with the perceptual metric FLIP against the same picture from the source maps, on the bundles of the low and high studies; no GPU is used -- about ten minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRenderedStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-rendered.json"]),
     }),
 ]);
 

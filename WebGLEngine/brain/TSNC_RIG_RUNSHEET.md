@@ -462,6 +462,14 @@ Every quality figure so far is PSNR (and some SSIM) of one map at a time. A view
 
 **What it will not say.** Nothing about surfaces seen small (mip 0 only), about motion, or about what a person would report; one flat patch, two lights, one viewing distance.
 
+BUILT 2026-12-22, before any score was read (render/flip.mjs, tools/ship/tsncRendered.mjs, command tools/ship/tsncRenderedStudy.mjs, tools/ship/tsncSets/codec_maps.py for the BCn and Basis side; gates render/flip-selfcheck.mjs and tools/ship/tsncRendered-selfcheck.mjs). The metric: every pixel of ours is within 0.000007 of the map NVIDIA's flip-evaluator 1.7 makes, on six 800 x 512 pairs, two of them real codec pairs of this study. Its own MEAN is off by up to 0.0016 at that size, because it adds its map up in single precision, so its maps are the reference and its means are not. The picture: the real fragment shader of render/tsncMaterial.js, run in a browser on 4096 random texels under three lights, agrees with ours within one level.
+Settled while building: the raking light comes from the left and a little below (200 degrees), the high one from the upper right (45).
+
+To run it on Greener (about ten minutes, no GPU used; `tsnc-own-sets-low` and `-high` must still be in the runner's cache, and the nine sets in ~/.swek/tsnc/sets):
+    node tools\ship\peerJobsCmd.mjs submit --id tsnc-rendered1 --study tsnc-rendered --gpu required --commit <full sha of the commit this note is in>
+    node tools\ship\peerJobsCmd.mjs result --id tsnc-rendered1 --wait
+(`--gpu required` only so that the job goes to the box that holds the bundles.)
+
 ## REGISTERED 2026-12-22, before any code: `swek-texture-memory`, are our own pages short of texture memory at all
 
 The summary has said from the start that this is unchecked and that it decides whether TSNC (or any texture codec) saves us anything. The tree's committed image files are 3.2 MB, which hints at the answer; what a page puts on the GPU is not its files, so it is counted.
