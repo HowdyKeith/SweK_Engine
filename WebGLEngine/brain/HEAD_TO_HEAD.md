@@ -8364,3 +8364,30 @@ both arms were in contact on 222 of DRAPE's steps and 137 of FOLD's, neither on 
 worst gaps were 5.33e-5 m on DRAPE (the step above), 3.98e-7 on FOLD, 6.97e-8 on HANG and 2.20e-7 on TWIST. HANG and TWIST formed no pair. Nothing has run on Greener.
 
 **Predictions.** All checks hold 85%. IN CONTACT WORTH IT 85%. HANG AND TWIST WORTH IT 80%. SAME STEP AGREES 80%. CLEAN 92%. All four sheets move 60%.
+
+## Round H179, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h179`, 140 s)
+
+**Verdict: IN CONTACT: WORTH IT; HANG AND TWIST: WORTH IT; SAME STEP: AGREES; CLEAN. All four sheets move.** All four checks pass.
+
+| Median ms per step | graded on | LT (the lab's path) | GT (the device step) | GT / LT |
+|---|---|---|---|---|
+| DRAPE | 233 steps in contact | 29.51 | 11.71 | **0.40** |
+| DRAPE | 45 steps free | 10.71 | 6.95 | 0.65 |
+| FOLD | 135 steps in contact | 19.30 | 10.78 | **0.56** |
+| FOLD | 161 steps free | 8.36 | 7.67 | 0.92 |
+| HANG | all 300 | 43.34 | 14.20 | **0.33** |
+| TWIST | all 300 | 30.66 | 17.31 | **0.56** |
+
+- **The allowance for touchy steps was not used.** On the card no paired step was over 5e-6 m: worst 1.45e-6 on DRAPE, 3.70e-6 on FOLD, 5.65e-8 on HANG, 1.38e-7 on
+  TWIST. DRAPE's worst is again step 59, the ill-conditioned step the rehearsal found.
+- **No visible crossing** on either arm of any sheet in 300 steps, and both arms' pair counts agree at every paired step. GT took one FOLD step again for want of room.
+- **Read the ratios, not the milliseconds.** H177 timed GT at 7.3 ms on DRAPE in contact, this run 11.7; LT went the other way, 40.6 to 29.5. The arms are interleaved,
+  so the ratio is between two paths under the same conditions, but the difference between the runs was not looked into. Nor was HANG's per-iteration
+  time, higher than DRAPE's although HANG never touches itself.
+
+**Predictions:** 6 of 6 (checks 85%; IN CONTACT 85%; HANG AND TWIST 80%; SAME STEP 80%; CLEAN 92%; all four move 60%).
+
+**Moved, the same day:** physics-lab.html builds the device step with the tiled network, and `nedoLabScene.makeCloth` runs every sheet on it when self-contact is on (its
+own option, `deviceStep`; the older `resident` option stays as it was, because H133 and H140 drive it). With self-contact off the per-iteration
+path stays, since this round did not time that. Counts of 5, 10 or 20 set by hand run on it too and were not timed. Held by nedoLabResident-selfcheck
+rows 3 and 9 to 11, and run in Chromium on an emulated GPU through every sheet and switch.

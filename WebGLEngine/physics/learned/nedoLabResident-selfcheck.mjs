@@ -7,7 +7,15 @@
 // contact moves it up to 5.2 cm), FOLD never. A contact-on resident sheet is checked for pairs every RESIDENT_CHECK_EVERY steps and the
 // first pair hands the state back to stepAsync, after reading its snapshot and history back from the device.
 //
-// Rows 1-3 run anywhere; rows 4-7 need a headless WebGPU device (SwiftShader here) and say so when there is none.
+// 2026-12-22 (H179): the page runs none of that any more. With self-contact on every sheet takes THE DEVICE STEP (makeCloth's deviceStep: the
+// resident step finding its own pairs, tiled network), held by rows 3 and 9-11; rows 1, 2 and 4-8 hold the older route for H133 and H140.
+// SABOTAGED 2026-12-22 in a scratch worktree, 18 ways, 17 red by name: contact off sent to the device, bound without device pairs, NeDO's lagged gradient,
+// loaded every step, leaving without a sync, a frame not counted (9, 11); no FOLD on the device, a fresh state not loaded, not reloaded after a sync,
+// bound without a network, the older route taken first (9; the last crashed the gate until row 9 caught it); the pair count read off the state (9, 10,
+// 11); release keeping its buffers (9, 10); a replaced sheet not released, a failed set keeping its device, the step never handed over, the status
+// calling it the CPU (10). EQUIVALENT: the failure handler not clearing the cloth's device step, since the next tick hands it the failed set's null.
+//
+// Rows 1-3, 9 and 10 run anywhere; rows 4-8 and 11 need a headless WebGPU device (SwiftShader here) and say so when there is none.
 // NOT checked here: the frame time on a real card (H125 measured the resident step 39% cheaper per step at 21x21 and 20 iterations on a
 // GTX 1080; this gate times nothing), and the resident step on FOLD's floor, which it is never given.
 //
@@ -28,6 +36,8 @@ import * as LS from "./nedoLabScene.mjs";
 import { loadWeights } from "./nedoNet.mjs";
 import { makeNedoResident } from "./nedoResident.mjs";
 import { makeNedoGpuWide } from "./nedoWgslWide.mjs";
+import { makeNedoGpuTiled } from "./nedoWgslTiled.mjs";
+import { makeDatGpu } from "./datWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../../tools/ship/headlessGpu.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -38,7 +48,7 @@ const bytes = new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32
 const maxDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d; };
 // three steps of float32 device arithmetic against float64: H132 measured one step within 9.2e-7 m on a GTX 1080; here (SwiftShader) 4.5e-8 m
 const TOL = 1e-6;
-console.log("nedoLabResident-selfcheck -- the lab's HANG / DRAPE / TWIST on the resident WGSL step, where self-contact cannot act\n");
+console.log("nedoLabResident-selfcheck -- the lab's cloth on the resident and the device WGSL steps\n");
 
 // 1. the rule
 const table = [["HANG", true, true], ["HANG", false, true], ["TWIST", true, true], ["TWIST", false, true], ["DRAPE", true, false], ["DRAPE", false, true], ["FOLD", true, false], ["FOLD", false, false], ["NOPE", false, false]];
@@ -54,20 +64,47 @@ ok("1 residentEligible: HANG and TWIST always, DRAPE only with self-contact off,
     ok("2 a resident with no network is never bound: the CPU path is unchanged bit for bit", b.path === "cpu" && maxDiff(a.x, b.x) === 0, `path ${b.path}, diff ${maxDiff(a.x, b.x)}`);
 }
 
-// 3. the scene entry can take a resident step, and the page no longer hands one in (2026-12-17, H133 and H139: on the GTX 1080 the resident
-// step was 1.03-1.45x slower than the per-iteration path on HANG and TWIST, 1.55x with self-contact; Keith: "do both")
+// 3. what the page and the scene entry hand over. 2026-12-17 to 2026-12-22 the page built no resident step (H133, H139: the older one was slower on
+// the GTX 1080). Since H179 it builds the one that finds its own pairs, with the tiled network, and hands it in as `device`; the older route stays in
+// makeCloth for H133 and H140, and nothing on the page can reach it.
 {
     const page = fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"), scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
-    const wired = !/makeNedoResident/.test(page) && /let network = null, dat = null, resident = null;/.test(page) && /return \{ weights, network, dat, resident \}/.test(page) &&
-                  !/resident = (?!null)/.test(page.slice(page.indexOf("async function loadNedo"), page.indexOf("return { weights, network, dat, resident }")));
-    // and bound with the lab's gradient (exact, H128/H131): on HANG and TWIST exact and nedo agree bit for bit, so no step below can tell
-    const handed = /s\.cloth\.setResident\(loaded\.network \? loaded\.resident \|\| null : null\)/.test(scn) && /s\.cloth\.setResident\(null\)/.test(scn) &&
-                   /resident\.bind\(model, graph, \{ gradient: LAB_GRADIENT \}\)/.test(scn) && LS.LAB_GRADIENT === "exact";
-    ok("3 physics-lab.html no longer builds the resident step (H133, H139); the scene entry still hands one to the cloth when given it (and drops it when the device fails)", wired && handed, `page builds none ${wired}, scene entry ${handed}`);
+    const load = page.slice(page.indexOf("async function loadNedo"), page.indexOf("return { weights, network, dat, device }"));
+    const wired = /import \{ makeNedoResident \} from "\.\/physics\/learned\/nedoResident\.mjs"/.test(page) && /let network = null, dat = null, device = null;/.test(load) && /return \{ weights, network, dat, device \}/.test(page) &&
+                  /if \(eight\) try \{ device = makeNedoResident\(dev, \{ network: "tiled", manifest, bytes \}\); \} catch \(e\) \{ device = null; \}/.test(load) && !/resident:/.test(load);
+    // bound with the lab's gradient (exact, H128/H131): on HANG and TWIST exact and nedo agree bit for bit, so no step below can tell
+    const handed = !/setResident\(loaded/.test(scn) && /resident\.bind\(model, graph, \{ gradient: LAB_GRADIENT \}\)/.test(scn) && LS.LAB_GRADIENT === "exact";
+    ok("3 physics-lab.html builds the device step with the tiled network where the adapter has 8 storage buffers, and hands it in (H179); the older resident step is reachable from makeCloth alone", wired && handed, `page ${wired}, scene entry ${handed}`);
 }
 
+// 9. the device route's rule, on stand-ins: who is bound, with what, who steps, and the ways out
+try {
+    const table9 = [...LS.ALL_SCENES.map((x) => [x, true, true]), ...LS.ALL_SCENES.map((x) => [x, false, false]), ["NOPE", true, false]], wrong = table9.filter(([x, c, want]) => LS.deviceEligible(x, c) !== want);
+    const log = [], stand = (tag) => ({ bind(model, graph, o) { const e = { tag, o, loads: [], steps: [], gone: 0, syncs: 0 }; log.push(e); const stats = { pairs: 0 };
+        return { stats, load: (st) => e.loads.push(st), destroy: () => { e.gone++; }, sync: async (st) => { e.syncs++; st.reference = Float64Array.from(st.positions); st.resident = false; return st; },
+                 step: async (st, ctx, { iterations }) => { e.steps.push(iterations); stats.pairs = 7; st.previousVelocity = st.velocity; st.positions = Float64Array.from(st.positions); st.reference = null; st.history = null; st.resident = true; if (ctx.pinTargets) { let r = 0; model.pinned.forEach((p, i) => { if (p) { for (let q = 0; q < 3; q++) st.positions[3 * i + q] = ctx.pinTargets[3 * r + q]; r++; } }); } } }; } });
+    let calls = 0; const still = async (i) => { calls++; return { update: new Float64Array(i.gradient.length), logScale: [-9, -9, -9] }; }, D = stand("device"), old = stand("resident");
+    const c = LS.makeCloth({ scene: "DRAPE", iterations: 10, network: still, deviceStep: D, resident: old }), go = async (k) => { for (let i = 0; i < k; i++) { const r = c.step(); if (r && r.then) await r; } };
+    await go(2); const o = log[0].o, a1 = c.path === "device" && log.length === 1 && log[0].tag === "device" && o.devicePairs === true && o.gradient === "exact" && o.selfContact && typeof o.selfContact.detect === "function" && log[0].loads.length === 1 && log[0].steps.join() === "10,10" && calls === 0 && c.pairCount() === 7 && !c.datOnGpu && c.frame === 2 && c.pinsOk;
+    c.setIterations(5); await go(1); const a2 = log[0].steps.join() === "10,10,5" && log[0].loads.length === 1;
+    const held = c.nedo; c.setDeviceStep(D); c.setResident(null); c.setSelfContact(false); await go(1); const a3 = c.path === "webgpu" && log[0].syncs === 1 && c.nedo === held && calls > 0 && c.pairCount() === 0 && c.frame === 4;
+    c.setSelfContact(true); await go(1); const a4 = c.path === "device" && log.length === 1 && log[0].loads.length === 2 && log[0].loads[1] === held;
+    c.setSolver("XPBD"); await go(1); c.setSolver("NEDO"); await go(1); const a5 = c.path === "device" && log[0].loads.length === 3 && log[0].loads[2] !== held;
+    c.release(); const a6 = log[0].gone === 1 && c.onDevice === null; await go(1); const a7 = log.length === 2 && log[1].loads.length === 1;
+    const n = LS.makeCloth({ scene: "HANG", iterations: 5, weights, deviceStep: D }); n.step(); const a8 = n.path === "cpu" && log.length === 2;
+    ok("9 deviceEligible: every sheet with self-contact on, none with it off; the sheet is bound once with its pairs on the device and loaded only when the state is not already there; contact off syncs back and carries on, XPBD and back loads a fresh state, release frees the buffers, and with no network it is never bound",
+       wrong.length === 0 && [a1, a2, a3, a4, a5, a6, a7, a8].every(Boolean), wrong.length ? "wrong for " + wrong.map((x) => x.slice(0, 2).join(" ")).join(", ") : JSON.stringify([a1, a2, a3, a4, a5, a6, a7, a8]));
+    // 10. the scene entry: hands it over, says so, frees a replaced sheet, and falls to the CPU when the step fails
+    const L10 = [], fails10 = { on: false }, dev10 = { bind: (m, g, o2) => { const inner = D.bind(m, g, o2), e = { gone: 0 }; L10.push(e); return { ...inner, stats: inner.stats, destroy: () => { e.gone++; }, step: async (...z) => { if (fails10.on) throw new Error("device lost"); return inner.step(...z); } }; } };
+    const def = LS.labSceneDef(async () => ({ weights, network: still, dat: null, device: dev10 })), s = def.build(), P = { scene: 1, solver: 1, iters: 0, contact: 1, weights: 0 }, tick = async (p) => { def.step(s, p); for (let i = 0; i < 200 && s.busy; i++) await new Promise((r) => setTimeout(r, 1)); };
+    await new Promise((r) => setTimeout(r, 0)); await tick(P); const said = def.status(s), b1 = s.cloth.path === "device" && /NeDO on WebGPU \(the whole step on the device\), 10 it \(auto\)/.test(said) && /self-contact on \(7 pairs found on the GPU\)/.test(said) && def.loaded().device === true;
+    await tick({ ...P, scene: 0 }); const b2 = L10.length === 2 && L10[0].gone === 1 && L10[1].gone === 0 && s.cloth.scene === "HANG";
+    fails10.on = true; await tick({ ...P, scene: 0 }); fails10.on = false; await tick({ ...P, scene: 0 }); const after10 = def.status(s), b3 = s.cloth.path === "cpu" && s.cloth.finite && def.loaded().device === false && /WebGPU failed, on the CPU now: device lost/.test(after10);
+    ok("10 the scene entry hands the device step over and the status says so; a replaced sheet's buffers are freed; a failed device step goes on with the CPU", b1 && b2 && b3, JSON.stringify([b1, b2, b3]) + "  " + said);
+} catch (e) { ok("9, 10 the device route ran to its end on stand-ins", false, String((e && e.message) || e)); }
+
 const skip = headlessGpuSkipReason();
-if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 4-7 not run");
+if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 4-8 and 11 not run");
 else {
     configureVulkanIcd();
     const { mod } = resolveWebgpu(), inst = mod.create([]), G = mod.globals || globalThis; globalThis.__labResidentInstance = inst;
@@ -114,6 +151,19 @@ else {
         c.setSolver("XPBD"); await run(c, 1); c.setSolver("NEDO");
         let err = null; try { await run(c, 2); } catch (e) { err = String(e.message || e); }
         ok("8 switching XPBD and back hands the resident step a fresh state, which it loads and steps", !err && c.path === "resident" && c.frame === 5 && c.finite && c.pinsOk, err || `path ${c.path}, frame ${c.frame}`);
+    }
+    // 11. the real device step in contact, against the per-iteration path from the same folded sheet
+    {
+        const tiledNet = makeNedoGpuTiled(dev, o), net = (i, p, g) => tiledNet.forward(i, p, g), D = makeNedoResident(dev, { ...o, network: "tiled" }), dat = makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode });
+        // two halves of the DRAPE sheet 12 mm apart, so pairs abound
+        const lay = (c) => { const x = Float64Array.from(c.x), u = [0, 2, 1].find((q) => { const w = Array.from({ length: c.n }, (_, i) => x[3 * i + q]); return Math.max(...w) - Math.min(...w) > 0.4; }), lo = Math.min(...Array.from({ length: c.n }, (_, i) => x[3 * i + u])); for (let i = 0; i < c.n; i++) { const a = x[3 * i + u] - lo; if (a > 0.26) { x[3 * i + u] = lo + 0.52 - a; x[3 * i + 1] += 0.012; } } c.x = x; return c; };
+        const mk = (more) => lay(LS.makeCloth({ scene: "DRAPE", iterations: 5, weights, network: net, dat, ...more })), a = await run(mk({ deviceStep: D }), 2), b = await run(mk({}), 2), d = maxDiff(a.x, b.x);
+        const pairs = [a.pairCount(), b.pairCount()];
+        a.setSelfContact(false); b.setSelfContact(false); await run(a, 1); await run(b, 1); const off = maxDiff(a.x, b.x), offPath = a.path;
+        a.setSelfContact(true); b.setSelfContact(true); await run(a, 1); await run(b, 1); const back = maxDiff(a.x, b.x);
+        ok(`11 in contact the device step stays within 5e-6 m of the per-iteration path over 2 steps with as many pairs, and through self-contact switched off and on again`, a.path === "device" && b.path === "webgpu" && b.datOnGpu && offPath === "webgpu" && pairs[0] === pairs[1] && pairs[0] > 200 && [d, off, back].every((q) => q <= 5e-6) && a.finite && a.frame === 4,
+           `${pairs.join(" / ")} pairs; ${[d, off, back].map((q) => q.toExponential(1)).join(", ")} m`);
+        a.release();
     }
 }
 console.log("nedoLabResident-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));

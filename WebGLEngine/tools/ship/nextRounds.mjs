@@ -309,10 +309,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-device-pairs-in-contact",
-        blocker: "HARDWARE -- rig-h179 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
+        blocker: "CLOSED 2026-12-22 by H179 (brain/HEAD_TO_HEAD.md): WORTH IT on all four sheets (0.40x DRAPE and 0.56x FOLD in contact, 0.33x HANG, 0.56x TWIST), same step, no crossing. The lab runs every self-contact sheet on it.",
         what: "H177's self-contact question asked where there is self-contact: the GPU-pairs resident step with the tiled network (GT) against the lab's per-iteration path (LT), on DRAPE and on FOLD run past step 163, where H173 found its first pair.",
         how: "Sign rig-h179 (H179, tools/ship/headToHead179.mjs): 300 steps, steps in contact graded apart, the 0.8 bar kept, HANG and TWIST timed with self-contact on as the lab runs them. If its MOVES line names sheets, move those in physics/learned/nedoLabScene.mjs and physics-lab.html behind nedoLabResident-selfcheck.",
         why: "On DRAPE the new step took 0.21x the time (7.1 ms against 34.6 ms). If it holds in contact on FOLD, the lab's self-contact sheets should move to it.",
+    },
+    {
+        id: "nedo-device-step-contact-off",
+        blocker: "OPEN",
+        what: "The lab's cloth with self-contact switched OFF still runs the per-iteration path: H179 timed the device step with self-contact on only. Time it off (direct dispatch, tiled network) against the per-iteration path on all four sheets, and at 5, 10 and 20 iterations set by hand with it on.",
+        how: "tools/ship/headToHead179.mjs is the harness; bind with { dispatch: direct } and no selfContact (H177's arm DT). Needs Greener's card; a few minutes.",
+        why: "Switching self-contact off may now make a sheet slower than leaving it on.",
+    },
+    {
+        id: "nedo-h136-gap-touchy-step",
+        blocker: "OPEN",
+        what: "H136's unexplained 2.37e-4 m gap on DRAPE at step 70: is it a step where the per-iteration path itself is ill-conditioned, as H179's rehearsal found at step 59?",
+        how: "Rebuild H136's two paths to step 70 and nudge the start by a nanometre (headToHead179.mjs labMoves). Runs here on the emulated GPU.",
+        why: "It is the one disagreement between the two NeDO paths still without a cause.",
     },
     {
         id: "nedo-soft-and-rigid-bodies",

@@ -127,8 +127,9 @@ import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
 // sheet on a GTX 1080. Not bit-identical: a step from the same state ends within 2.8e-6 m on H176's three sheets.
 import { makeNedoGpuTiled } from "./physics/learned/nedoWgslTiled.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
-// 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
-// self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
+import { makeNedoResident } from "./physics/learned/nedoResident.mjs";
+// 2026-12-22 (H179): with self-contact on, the whole NeDO step runs on the device, contact pairs included (physics/learned/nedoLabScene.mjs
+// deviceEligible): 0.33x to 0.56x the per-iteration path's time on a GTX 1080. It binds 8 storage buffers, so the device asks for 8.
 // 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
 async function nedoFiles(stem) {
   const base = "./physics/learned/nedo/" + stem;
@@ -139,18 +140,19 @@ async function nedoFiles(stem) {
 const nedoWeights = async (stem) => (await nedoFiles(stem)).weights;
 async function loadNedo(stem = "nedo-2026-12-08") {
   const { manifest, bytes, weights } = await nedoFiles(stem);
-  let network = null, dat = null, resident = null;
+  let network = null, dat = null, device = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
     if (adapter) { const eight = adapter.limits.maxStorageBuffersPerShaderStage >= 8;
       const dev = await adapter.requestDevice(eight ? { requiredLimits: { maxStorageBuffersPerShaderStage: 8 } } : undefined);
       const net = makeNedoGpuTiled(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
       const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) };
-      // 2026-12-17 (H133, H139, Keith: "do both"): the resident step is no longer handed in. On the GTX 1080 it was 1.03-1.45x slower than this
-      // per-iteration path on HANG and TWIST, and 1.55x with self-contact; the scene entry can still take one (physics/learned/nedoLabScene.mjs).
+      // H133 and H139 had taken an older resident step off this page: it stopped for the host at every contact search. This one does not (H177).
+      // If it cannot be built, the per-iteration path above still runs.
+      if (eight) try { device = makeNedoResident(dev, { network: "tiled", manifest, bytes }); } catch (e) { device = null; }
     }
-  } catch (e) { network = null; dat = null; resident = null; }
-  return { weights, network, dat, resident };
+  } catch (e) { network = null; dat = null; device = null; }
+  return { weights, network, dat, device };
 }
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 

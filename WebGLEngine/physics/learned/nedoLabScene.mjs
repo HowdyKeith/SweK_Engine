@@ -57,13 +57,19 @@ export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITER
 // state back to stepAsync for the rest of the run.
 // 2026-12-17 (H133, H139 on the GTX 1080; Keith: "do both"): physics-lab.html no longer hands a resident step in. On hardware it was 1.03-1.45x
 // slower than the per-iteration path on HANG and TWIST, and 1.55x with self-contact. The routing below stays for the rounds that time it.
+// 2026-12-22 (H179 on the GTX 1080): THE DEVICE STEP. The resident step with its contact pairs found on the GPU (nedoResidentPairs.mjs, H177) and the
+// tiled network (H176) never stops for the host. With self-contact on it took 0.40x the per-iteration path's time on DRAPE and 0.56x on FOLD while in
+// contact, 0.33x on HANG and 0.56x on TWIST, took the same step within 3.7e-6 m, and let nothing cross. So every sheet runs on it when self-contact is
+// on. With self-contact off the per-iteration path stays: H179 did not time that. It is its own option (deviceStep), beside `resident`, because
+// H133 and H140 drive makeCloth with the older step and must reproduce.
+export const deviceEligible = (scene, selfContact) => ALL_SCENES.includes(scene) && !!selfContact;
 export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
 export const RESIDENT_CHECK_EVERY = 30;
 export function residentEligible(scene, selfContact) { return LAB_SCENES.includes(scene) && (!selfContact || NO_PAIR_SCENES.includes(scene)); }
 
 // One sheet. opts: { scene, solver, iterations, weights (Float64 tensors, for the CPU path), network (async, the GPU
 // path, or null) }. step() advances one dt; for NEDO with a network it returns a promise.
-export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true, dat = null, resident = null, pairCheck = null } = {}) {
+export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, weights = null, network = null, selfContact = true, dat = null, resident = null, pairCheck = null, deviceStep = null } = {}) {
     // weights and network can be handed in later (setWeights / setNetwork): the page loads them after the scene starts
     if (!ALL_SCENES.includes(scene)) throw new Error("nedoLabScene: no scene " + scene);
     const sc = scene === "FOLD" ? foldScene() : X96.sceneOf(scene), model = X96.modelOf(sc), graph = meshGraph(model.n, model.edges);
@@ -86,10 +92,14 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     // resident: makeNedoResident(gpu, ...) on the same device as the network, or null. Bound once per sheet, with the lab's gradient.
     c.setResident = (r) => { r = r || null; if (r !== resident) { resident = r; c.bound = null; c.boundState = null; } };
     c.bound = null; c.boundState = null; c.residentOff = false; c.residentFrames = 0;
+    // deviceStep: makeNedoResident(gpu, { network: "tiled", ... }) on the same device as the network, or null. Bound once per sheet.
+    c.setDeviceStep = (d) => { d = d || null; if (d !== deviceStep) { deviceStep = d; c.onDevice = null; c.deviceState = null; } };
+    c.onDevice = null; c.deviceState = null;
+    c.release = () => { if (c.onDevice) c.onDevice.destroy(); c.onDevice = null; c.deviceState = null; };   // the sheet is done with: its GPU buffers go
     c.datOnGpu = false;
     c.selfContact = !!selfContact;
     c.setSelfContact = (on) => { c.selfContact = !!on; };   // the pairs are re-detected at the next step's snapshot either way
-    c.pairCount = () => (c.nedo && c.nedo.pairs ? c.nedo.pairs.vt.length + c.nedo.pairs.ee.length : 0);
+    c.pairCount = () => (c.path === "device" && c.onDevice ? c.onDevice.stats.pairs : c.nedo && c.nedo.pairs ? c.nedo.pairs.vt.length + c.nedo.pairs.ee.length : 0);
     c.setSolver = (s) => { if (!SOLVERS.includes(s)) throw new Error("nedoLabScene: no solver " + s); if (s === "XPBD" && NEDO_ONLY.includes(c.scene)) throw new Error("nedoLabScene: " + c.scene + " runs NeDO only"); if (s !== c.solver) { c.solver = s; c.nedo = null; c.xpbd = null; } };
     c.setIterations = (k) => { if (!LAB_ITERS.includes(k)) throw new Error("nedoLabScene: iterations are 5, 10 or 20"); if (k !== c.iterations) { c.iterations = k; c.xpbd = null; } };
     c.step = () => {
@@ -105,6 +115,12 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         const sco = c.selfContact ? { selfContact: contact } : {};
         if (!c.selfContact) c.nedo.pairs = null;
         const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
+        if (network && deviceStep && deviceEligible(c.scene, c.selfContact)) {
+            c.path = "device"; c.datOnGpu = false;
+            if (!c.onDevice) { c.onDevice = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, selfContact: contact, devicePairs: true }); c.deviceState = null; }
+            if (c.deviceState !== c.nedo) { c.onDevice.load(c.nedo); c.deviceState = c.nedo; }
+            return c.onDevice.step(c.nedo, ctx, { iterations: c.iterations }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
+        }
         if (network && resident && !c.residentOff && residentEligible(c.scene, c.selfContact)) {
             c.path = "resident"; c.datOnGpu = false;
             if (!c.bound) { c.bound = resident.bind(model, graph, { gradient: LAB_GRADIENT }); c.boundState = null; }
@@ -116,11 +132,13 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
                 if (c.selfContact && c.residentFrames % RESIDENT_CHECK_EVERY === 0 && pairsAt(c.x) > 0) c.residentOff = true;
             });
         }
-        // leaving the resident path (self-contact switched on for DRAPE, a pair found, or the device lost): the snapshot and history come
+        // leaving the device or resident path (self-contact switched off, or on for DRAPE, a pair found, or the device lost): the snapshot and history come
         // back from the device first; without a device to read them from, NeDO starts a fresh state where the sheet is
         if (c.nedo.resident) {
-            if (network && c.bound) { const b = c.bound, st = c.nedo; c.boundState = null; return b.sync(st).then(() => c.step()); }
-            c.nedo = createState(c.x, c.v); c.boundState = null;
+            const b = c.deviceState === c.nedo ? c.onDevice : c.bound;
+            c.boundState = null; c.deviceState = null;
+            if (network && b) return b.sync(c.nedo).then(() => c.step());
+            c.nedo = createState(c.x, c.v);
             if (c.selfContact) c.nedo.pairs = null;
         }
         if (network) {
@@ -180,7 +198,7 @@ export function labSceneDef(load) {
             const want = read(p), was = s.want;
             s.want = want;
             begin(want.weights); use(want.weights);
-            if (want.scene !== s.cloth.scene || (was && was.weights !== want.weights)) Object.assign(s, fresh(want));
+            if (want.scene !== s.cloth.scene || (was && was.weights !== want.weights)) { s.cloth.release(); Object.assign(s, fresh(want)); }
             const ready = loaded && (loaded.network || loaded.weights), only = NEDO_ONLY.includes(want.scene);
             if (only && !ready) { s.waiting = true; return; }   // FOLD has no XPBD to fall back on: hold the sheet until NeDO loads
             // Greener's set, asked for and still loading: hold the fresh sheet rather than start it on XPBD, so the run is that set's from step 0
@@ -190,12 +208,12 @@ export function labSceneDef(load) {
             s.cloth.setSolver(nedo ? "NEDO" : "XPBD");
             s.cloth.setSelfContact(want.selfContact);
             s.cloth.setIterations(want.iterations);
-            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); s.cloth.setResident(loaded.network ? loaded.resident || null : null); }
+            if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); s.cloth.setDeviceStep(loaded.network ? loaded.device || null : null); }
             const t0 = now(), r = s.cloth.step();
             if (r && r.then) {
                 s.busy = true;
                 r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
-                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = sets[want.weights].loaded = { ...loaded, network: null, dat: null, resident: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setResident(null); });
+                       (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = sets[want.weights].loaded = { ...loaded, network: null, dat: null, device: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setDeviceStep(null); });
                 return;
             }
             s.ms = now() - t0; s.lastCpu = now(); show(s);
@@ -204,13 +222,13 @@ export function labSceneDef(load) {
             const c = s.cloth, asked = s.want && (s.want.solver === "NEDO" || NEDO_ONLY.includes(c.scene));
             if (s.waiting && !NEDO_ONLY.includes(c.scene)) return `${c.scene}  loading ${WEIGHT_SETS[1].label}...`;
             if (s.waiting) return `${c.scene}  waiting for NeDO (XPBD has no floor and no self-contact, so this sheet runs NeDO only)${loadErr ? "  (NeDO unavailable: " + loadErr + ")" : ""}`;
-            const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs${c.datOnGpu ? ", DAT on WebGPU" : ""})` : "  self-contact off") : "";
+            const contact = c.solver === "NEDO" ? (c.selfContact ? `  self-contact on (${c.pairCount()} pairs${c.path === "device" ? " found on the GPU" : c.datOnGpu ? ", DAT on WebGPU" : ""})` : "  self-contact off") : "";
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
-            const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "resident" ? "WebGPU (the whole step on the device)" : c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
+            const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "device" ? "WebGPU (the whole step on the device)" : c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
             const wl = c.solver === "NEDO" && s.want && s.want.weights === 1 ? "  " + WEIGHT_SETS[1].label : "";
             return `${c.scene}  ${path}, ${c.iterations} it${s.want && s.want.auto ? " (auto)" : ""}${wl}${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
         weightSet: (s) => WEIGHT_SETS[(s && s.want && s.want.weights) || 0].id,
-        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), resident: !!(loaded && loaded.resident), loadErr }),
+        loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), device: !!(loaded && loaded.device), loadErr }),
     };
 }
