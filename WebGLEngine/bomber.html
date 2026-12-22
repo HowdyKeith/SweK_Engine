@@ -504,6 +504,7 @@ function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (co
 function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB")); }
 el("newBtn").onclick = () => newFight();
 for (const id of ["kind", "fclass", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
+el("fclass").onchange = () => { if (el("fclass").value === "jet") el("kind").value = "head-on"; newFight(); };   // 2026-12-22 (Keith: "Switch to head-on"): picking the jet opens on the head-on attack, where docs/BOMBER-PAGE-JET.md found it brings down 31 of 32 with no jet lost (1 on the beam); the attack can still be changed after
 el("fxSel").onchange = () => { fxAudioSet(el("fxSel").value === "sound"); if (fxKits) fxReset(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };

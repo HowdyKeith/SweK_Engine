@@ -69,3 +69,16 @@ Against the old jet on the same seeds:
   - `bomberPage-selfcheck` checks 300 s for the jet and 90 s for the trainer. Its first sabotage went 0 red, because seed 3's jet fight ends inside 90 s; the length check was added for that.
   - Not measured: how the page's own jet fights end at 300 s across many seeds. The fights are the LINE-UP arena's, so the scale-2 and scale-4 rounds above are the evidence.
 
+## Picking the jet opens head-on (2026-12-22, Keith: "Switch to head-on")
+
+- **Why:** `docs/BOMBER-PAGE-JET.md` found the page's line-up jet at scale 2:
+  - head-on, 31 of 32 down and no jet lost;
+  - on the beam, which the page opens on, 1 down and 78 of 96 jets lost.
+- **What changed:** choosing "jet" in the fighter-class list now sets the attack to head-on before the fight starts.
+- **What did not:**
+  - The attack can be changed back afterwards, and the jet stays.
+  - Going back to trainer keeps whatever attack was chosen.
+- **How it is checked:**
+  - `bomberPage-selfcheck` drives the list's change event and checks all three steps. A sabotage that stops the switch goes red.
+  - In headless Chromium, a real selection moved the page from beam to head-on, with no errors.
+
