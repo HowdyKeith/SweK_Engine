@@ -29,7 +29,7 @@
 
 import crypto from "node:crypto";
 
-export const TIERS = ["notify", "download", "verified"];
+const TIERS = ["notify", "download", "verified"];
 export const DEFAULT_TIER = "notify";
 
 /** Parse a peer's local policy. Unknown or absent values fall back to the SAFE end, never the permissive one. */

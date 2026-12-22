@@ -19,7 +19,7 @@ import { lame } from "../../physics/mpm/constitutive.mjs";
 import { alphaOf } from "../../physics/mpm/druckerPrager.mjs";
 import { restBlock, centreOfMass, step } from "../../physics/mpm/step.mjs";
 
-export const PILE_OBSERVABLES = [
+const PILE_OBSERVABLES = [
     "widths", "monotone", "narrowing", "widthAtLow", "widthAtHigh",
     "contained", "angles", "steps", "spread",
 ];
@@ -29,7 +29,7 @@ export const PILE_MODES = ["friction", "clamp", "deafangle"];
 const DEF = { steps: 720, dt: 1 / 240, gy: -9.81, E: 500, nu: 0.3, nx: 48, ny: 16, h: 0.5,
               angles: [25, 30, 35, 40, 45] };
 
-export function pileDefaults(hyp) {
+function pileDefaults(hyp) {
     const h = { mode: "friction", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

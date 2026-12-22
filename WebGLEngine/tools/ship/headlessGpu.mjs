@@ -116,7 +116,7 @@ export const WEBGPU_PATHS = Object.freeze([
 // so this imports it rather than writing a fourth copy, which is the exact warning that file's own header
 // gives about itself.
 /** Where a Playwright browser bundle keeps its Vulkan driver -- every root shellRoots() knows, not one. */
-export function icdRoots(env = process.env) { return shellRoots(env); }
+function icdRoots(env = process.env) { return shellRoots(env); }
 
 /** Back-compat single root: the first candidate, same value this always returned when PLAYWRIGHT_BROWSERS_PATH
  * was set (which every gate here runs with) or on a box whose only root is /opt/pw-browsers. */

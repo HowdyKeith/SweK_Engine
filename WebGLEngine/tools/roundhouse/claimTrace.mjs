@@ -26,12 +26,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** Numbers precise enough to be a measurement rather than a round constant. */
-export function claimsIn(headerText) {
+function claimsIn(headerText) {
     return [...new Set((headerText.match(/\b\d+\.\d{2,}(?:e-?\d+)?\b/g) || []).map(Number))].filter((n) => isFinite(n));
 }
 
 /** The header is everything before the first import -- where a gate explains itself. */
-export function headerOf(src) { return src.split(/\nimport /)[0]; }
+function headerOf(src) { return src.split(/\nimport /)[0]; }
 
 /**
  * For every roundhouse gate naming exactly ONE device, which of its numeric claims can be reproduced by

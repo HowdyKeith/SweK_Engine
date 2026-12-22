@@ -125,7 +125,7 @@ export function pairConstants(dt, material = { friction: 0.6 }) {
 
 // A standalone kernel over a list of pairs, for checking the functions against clothTerms: pairs packed as
 // [kind, then 12 relative positions, then 12 displacements] (25 floats each, kind as a float); out[12 p + 3 c + m].
-export const PAIR_CHECK_WGSL = PAIR_FNS + /* wgsl */ `
+const PAIR_CHECK_WGSL = PAIR_FNS + /* wgsl */ `
 struct PU { count: u32, exact: u32, R: f32, K: f32, mu: f32, eps: f32, edgeEps: f32, pad: f32 };
 @group(0) @binding(0) var<storage, read> pr: array<f32>;
 @group(0) @binding(1) var<uniform> U: PU;

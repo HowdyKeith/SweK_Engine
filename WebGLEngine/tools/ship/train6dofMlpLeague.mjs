@@ -19,7 +19,7 @@ import { flyDefault, FLY_DEFAULT_HASH, USED_DUEL_SEEDS as USED_BEFORE_ROUND_1, A
 export { qualifies, LEAD_FLOOR, REGRESSION_SLACK, FLY_DEFAULT_HASH, POLICY_ID };
 const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.resolve(HERE, "..", "..", "brain");
 export const REGISTRATION = "brain/SIXDOF_GPU_BRAIN_WIP.md (Round 2)";
-export const START_FILE = path.join(BRAIN, "pilot6dofMlpWeightsDefault.json");
+const START_FILE = path.join(BRAIN, "pilot6dofMlpWeightsDefault.json");
 export const START_HASH = "0ffd8554";
 export const DEFAULT_RESULTS = path.join(BRAIN, "sixdofGpuLeagueResults.json");
 export const DEFAULT_OUT = path.join(BRAIN, "pilot6dofMlpWeightsLeague.json");

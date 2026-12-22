@@ -34,7 +34,7 @@ function distUnclamped(p, a, b) {
     return Math.hypot(p[0] - cx, p[1] - cy, p[2] - cz);
 }
 
-export const BONEFIELD_OBSERVABLES = [
+const BONEFIELD_OBSERVABLES = [
     "segmentErr", "capErr", "unionErr",
     "segmentExact", "capClamped", "unionIsMin", "deterministic", "planted",
 ];

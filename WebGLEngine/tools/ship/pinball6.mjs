@@ -13,7 +13,9 @@ import { FlightPolicy } from "../../brain/rl/dockPolicy.js";
 import * as P5 from "./pinball5.mjs";
 
 export const RESULTS = "brain/pinball6Round.jsonl", PRIOR = P5.RESULTS, PRIOR_SHA = "ebfc69d5e1325c7aa5473ac946cf5dd5e187d03ce5e09247e59348667ef9e13a";
-export const TABLE_KS = Object.freeze(Array.from({ length: 12 }, (_, i) => i + 1)), PER_TABLE = 100, BASE = 960000;
+export const TABLE_KS = Object.freeze(Array.from({ length: 12 }, (_, i) => i + 1));
+const PER_TABLE = 100;
+export const BASE = 960000;
 export const ballsOf = (k) => Object.freeze(Array.from({ length: PER_TABLE }, (_, j) => k === 0 ? 961201 + j : BASE + PER_TABLE * (k - 1) + j + 1));
 export const PLAYERS = Object.freeze(["BRAIN", "SCRIPTED", "NONE"]), STRENGTH = P5.STRENGTH, ALPHA = 0.01, BRAIN_SEED = 1;
 export const NO_CORRECTION = "two tests at alpha 0.01 each, no correction across them";

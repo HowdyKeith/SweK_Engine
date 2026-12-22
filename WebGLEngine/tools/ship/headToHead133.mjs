@@ -19,7 +19,7 @@ export const WARMUP = 5, TIMED = 60, AGREE_STEPS = 3, AGREE_TOL = 1e-6, FASTER =
 export const ARMS = Object.freeze({ R: "resident", P: "webgpu", Q: "webgpu" });
 
 export const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
-export const maxDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d; };
+const maxDiff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d; };
 
 /** The lab's makeCloth for arm R, P or Q. */
 export function clothFor(arm, scene, iterations, { weights, network, resident }) {

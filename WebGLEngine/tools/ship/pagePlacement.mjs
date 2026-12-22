@@ -89,7 +89,7 @@ export function readJsonOrSay(file, regenerate) {
 }
 
 /** Read the page list the rest of the ship tooling already derives. No second walker. */
-export function readPages() {
+function readPages() {
     const j = readJsonOrSay(path.join(ENG, "page-index.json"), "node tools/ship/buildPageIndex.mjs");
     const byFile = new Map(j.pages.map((p) => [p.f, p.t || p.f]));
     // launch-index carries eight pages the page walker misses; fold them in so the inventory is of the TREE

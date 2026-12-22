@@ -100,7 +100,7 @@ export function originMainRef(exec) {
 }
 
 /** The whole of origin/main's main.js, so a same-number case can ask whether the BYTES differ too. */
-export function mainSource({ run = null } = {}) {
+function mainSource({ run = null } = {}) {
     const exec = run || ((args) => execFileSync("git", args, { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }));
     try { return exec(["show", "origin/main:WebGLEngine/main.js"]); } catch { return null; }
 }

@@ -172,12 +172,12 @@ export const KC_ERROR_AT_V4446 = Object.freeze({
 // KC_ERROR_AT_V4446's whole finding is that the sign changes, and a table of magnitudes would hide exactly
 // the thing that makes "Kulla-Conty is within a few per cent" an unanswerable claim.
 
-export function reportLines() {
+export function reportLines({ n = 60000 } = {}) {
     const L = [];
     const R = KC_ERROR_AT_V4446;
     L.push("[microsurfaceWalk] Heitz's random walk as ground truth, and what Kulla-Conty scaling is worth");
     L.push("");
-    L.push("  " + R.where + ", walk n = 60000");
+    L.push("  " + R.where + ", walk n = " + n);
     L.push("  `truth` is re-measured here; `kc` is the value recorded at " + R.at + " (this module does not");
     L.push("  compute the compensation -- it is the instrument the compensation is graded against).");
     L.push("");
@@ -185,7 +185,7 @@ export function reportLines() {
     let worstUnder = 0, worstOver = 0;
     for (const row of R.rows) {
         const F = (c) => row.f0 + (1 - row.f0) * Math.pow(1 - c, 5);     // Schlick, conductor
-        const now = albedo(0.7, 1.0, F, { n: 60000, seed: 1 }).value;
+        const now = albedo(0.7, 1.0, F, { n, seed: 1 }).value;
         const rel = row.truth > 0 ? (row.kc - row.truth) / row.truth : 0;
         if (rel < worstUnder) worstUnder = rel;
         if (rel > worstOver) worstOver = rel;
@@ -204,7 +204,7 @@ export function reportLines() {
     // escaping, and where it escapes from is countable.
     L.push("  where the energy goes, by bounce count (F0 = 0.5)");
     const F5 = (c) => 0.5 + 0.5 * Math.pow(1 - c, 5);
-    const all = albedo(0.7, 1.0, F5, { n: 60000, seed: 1 });
+    const all = albedo(0.7, 1.0, F5, { n, seed: 1 });
     L.push("     bounces    albedo contribution");
     let acc = 0;
     for (let b = 1; b <= 5; b++) {

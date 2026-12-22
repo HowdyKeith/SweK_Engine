@@ -244,7 +244,7 @@ export function pagesImportingPhysics(engRoot, maxHops = 4) {
 }
 
 /** For one device's module list, the pages that import any of them. Empty means nothing on a page touches it. */
-export function frontDoorPages(modules, byModule) {
+function frontDoorPages(modules, byModule) {
     const best = new Map();                      // page -> fewest hops seen
     for (const m of modules) for (const e of (byModule.get(m) || [])) {
         if (!best.has(e.page) || e.hops < best.get(e.page)) best.set(e.page, e.hops);
@@ -269,7 +269,7 @@ export function frontDoorPages(modules, byModule) {
  * DELETED FROM HERE AND LEFT UNANSWERED, AND THIS LINE GOES RED WHEN THE LIST EMPTIES -- delete the mechanism
  * then, do not weaken it. ***
  */
-export const AWAITING = {
+const AWAITING = {
     // *** EMPTY AT v3419, AND THE MECHANISM EMPTIED IT RATHER THAN A DECISION TO STOP CARING. *** All five were
     // answered: pulsar at v3418 (a missing declaration), then vibrations and figureeight (physics-lab.html
     // already carried both, and beam/device/hmc/method-lab/samplers prove one page may carry several rows),

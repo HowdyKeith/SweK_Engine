@@ -11,7 +11,8 @@ import * as H18 from "./headToHead18.mjs";
 import * as X from "./headToHead21.mjs";
 
 export const TRAIN = Object.freeze({ from: 25000, to: 25023 }), HELD = Object.freeze({ from: 25100, to: 25139 }), IDS = Object.freeze({ from: 25200, to: 25399 });
-export const SECONDS = 160, ITERS = 300, SIGMA_FRAC = 0.1, FULL_THROTTLE = 0.9, WEIGHT_NAMES = X.WEIGHT_NAMES;
+export const SECONDS = 160, ITERS = 300, SIGMA_FRAC = 0.1, FULL_THROTTLE = 0.9;
+const WEIGHT_NAMES = X.WEIGHT_NAMES;
 export const PRICES = Object.freeze([0.005, 0.01, 0.02, 0.04]);
 export const GROUPS = Object.freeze(["P005", "P01", "P02", "P04"]);
 export const SEEDS = Object.freeze({ P005: Object.freeze([25001, 25002, 25003, 25004, 25005, 25006]), P01: Object.freeze([25011, 25012, 25013, 25014, 25015, 25016]), P02: Object.freeze([25021, 25022, 25023, 25024, 25025, 25026]), P04: Object.freeze([25031, 25032, 25033, 25034, 25035, 25036]) });
@@ -25,7 +26,8 @@ const clampTo = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const gauss = (rng) => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const checkGroup = (g) => { if (!GROUPS.includes(g)) throw new Error(`headToHead25: the group must be one of ${GROUPS.join(", ")}, got ${JSON.stringify(g)}`); };
 const avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
-export const insideBox = X.insideBox, sAtEdge = X.sAtEdge;
+export const insideBox = X.insideBox;
+const sAtEdge = X.sAtEdge;
 /** The priced objective of a law at a price (H18's): (dark + lit mean score)/2 - price x (dark + lit mean kW)/2, on `range` ids. */
 export const objective = (w, range, price, seconds = SECONDS, flyFn = H15.fly) => H18.objective(w, range, price, seconds, flyFn);
 /** One (1+1)-ES search of a group from the zero law, all four weights free, at the group's price. Returns { seed, group, law, trainScore, heldScore, accepted, iters }. */

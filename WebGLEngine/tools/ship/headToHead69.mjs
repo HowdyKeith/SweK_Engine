@@ -19,7 +19,9 @@ export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32
 export const GROUPS = Object.freeze(["H72", "E72"]), SEEDS = Object.freeze({ H72: [26011, 26012, 26013, 26014], E72: [26011, 26012, 26013, 26014] });
 export const S_IDS = Object.freeze(X32.SEEDS.S02.map((s) => "s02_" + s)), H_IDS = Object.freeze(SEEDS.H72.map((s) => "h72_" + s)), E_IDS = Object.freeze(SEEDS.E72.map((s) => "e72_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...S_IDS, ...H_IDS, ...E_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const need = (group) => { if (!GROUPS.includes(group)) throw new Error(`headToHead69: the group must be one of ${GROUPS.join(", ")}, got ${J(group)}`); return group; };
@@ -93,7 +95,7 @@ export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 /** The arm id of a group's champion at 1800 (h72_<seed> or e72_<seed>). */
 export const champArm = (au, group) => (group === "H72" ? "h72_" : "e72_") + champion(au.search, group, LAST).seed;
 /** The audit's difficulty split by the autopilot's penalised score on the audit ids: { hard: [the 50 lowest indices], easy: [the 50 highest] } (indices into the audit's runs; ties by the smaller index first). */
@@ -127,7 +129,7 @@ const l1 = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.a
 /** Per new network: its L1 distance from wip, group by group: { H72: [{ id, l1Wip }], E72: [...] }. */
 export const distances = (au) => ({ H72: H_IDS.map((id, i) => ({ id, l1Wip: l1(au.fresh.H72[i], au.wip) })), E72: E_IDS.map((id, i) => ({ id, l1Wip: l1(au.fresh.E72[i], au.wip) })) });
 /** The generalisation gap (train minus held-out value) of each group's champion at each checkpoint, and of every seed at 1800 (NOT comparable across groups: the train sets differ in difficulty). */
-export function gapsOf(au) {
+function gapsOf(au) {
     const g = (c) => c.trainScore - c.heldScore, one = (grp) => ({ champ: CHECKPOINTS.map((it) => g(champion(au.search, grp, it))), seeds: SEEDS[grp].map((s) => g(cpOf(au.search.find((r) => r.seed === s && r.group === grp), LAST))) });
     return { H72: one("H72"), E72: one("E72") };
 }

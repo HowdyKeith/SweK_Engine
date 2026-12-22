@@ -16,8 +16,8 @@ export { SEEDS };
 export const SCENE = "DRAPE";
 export const STEPS = 150;
 export const ROUTE_TOL = 1e-6;
-export const STATUSES = Object.freeze(["FILTERED", "MISSED", "NO SEPARATOR", "CUT"]);
-export const VERDICT_OF = Object.freeze({ FILTERED: "FILTERED ROUTE", MISSED: "MISSED PAIR", "NO SEPARATOR": "NO SEPARATOR", CUT: "CUT NOT ENOUGH" });
+const STATUSES = Object.freeze(["FILTERED", "MISSED", "NO SEPARATOR", "CUT"]);
+const VERDICT_OF = Object.freeze({ FILTERED: "FILTERED ROUTE", MISSED: "MISSED PAIR", "NO SEPARATOR": "NO SEPARATOR", CUT: "CUT NOT ENOUGH" });
 
 const P3 = (x, i) => [x[3 * i], x[3 * i + 1], x[3 * i + 2]];
 

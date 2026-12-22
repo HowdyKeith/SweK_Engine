@@ -21,7 +21,7 @@
 // matters, an unwired cache or an accidental O(n^2) -- clears 2x with room to spare.
 
 export const REGRESS_FACTOR = 2.0;     // recent median must exceed baseline median by this to flag (noise range is ~1.35)
-export const IMPROVE_FACTOR = 0.5;     // recent median below this * baseline flags a (welcome) speedup worth noting
+const IMPROVE_FACTOR = 0.5;     // recent median below this * baseline flags a (welcome) speedup worth noting
 export const MIN_RUNS_EACH = 3;        // need at least this many runs on each side before judging -- a median of noise is noise
 
 const median = (xs) => {

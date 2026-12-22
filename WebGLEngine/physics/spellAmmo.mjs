@@ -78,7 +78,7 @@ export function hitEffect(name, dist = 0) {
 }
 
 /** The cars a landing shell reaches: the one it hit at distance 0, and every other within the spell's radius of the point. */
-export function splashTargets(name, point, poses, hitIndex, owner) {
+function splashTargets(name, point, poses, hitIndex, owner) {
     const r = SPELLS[name].radius, out = [];
     for (let i = 0; i < poses.length; i++) {
         if (i === owner) continue;

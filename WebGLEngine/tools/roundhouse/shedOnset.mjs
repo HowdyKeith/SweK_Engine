@@ -20,7 +20,7 @@ export const nuOf = (tau) => (tau - 0.5) / 3;
 
 // 2. build a run. `force` shape is RIG-BIND: confirm whether lbm2d.js wants
 //    a scalar gx, {x,y}, or {gx,gy}. Adjust the one line inside.
-export function buildRun(makeLBM, cfg) {
+function buildRun(makeLBM, cfg) {
   const solidAt = cylinderSolid(cfg.cylinder);
   return makeLBM({
     nx: cfg.nx,
@@ -34,21 +34,21 @@ export function buildRun(makeLBM, cfg) {
 
 // 3. read transverse velocity uy at the probe cell. RIG-BIND: confirm the
 //    macro accessor (lbm.uy(i,j)? lbm.macro[...]? lbm.u(i,j).y?).
-export function probeUy(lbm, px, py) {
+function probeUy(lbm, px, py) {
   return lbm.uy[lbm.idx(px, py)]; // BOUND: uy is a Float64Array indexed by idx
 }
 
 // 4. read a characteristic velocity U for the Reynolds number. Centerline
 //    speed just UPSTREAM of the cylinder is the honest choice (undisturbed
 //    inflow). RIG-BIND the accessor as in (3).
-export function measureU(lbm, cfg) {
+function measureU(lbm, cfg) {
   const xUp = Math.max(1, cfg.cylinder.cx - 4 * cfg.cylinder.D);
   const yMid = Math.floor(cfg.ny / 2);
   return Math.abs(lbm.ux[lbm.idx(xUp, yMid)]); // BOUND
 }
 
 // 5. read total mass for the conservation health check. RIG-BIND.
-export function measureMass(lbm) {
+function measureMass(lbm) {
   return lbm.mass(); // BOUND: lbm2d.js exposes mass()
 }
 

@@ -15,7 +15,8 @@ import * as X30 from "./headToHead30.mjs";
 import * as X32 from "./headToHead32.mjs";
 
 export const IDS = Object.freeze({ from: 35200, to: 35399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
-export const OLD72 = X32.TRAIN, HELD = X32.HELD, SIGMA = X30.SIGMA, MAXK = X30.MAXK;
+export const OLD72 = X32.TRAIN, HELD = X32.HELD;
+const SIGMA = X30.SIGMA, MAXK = X30.MAXK;
 const r24 = (from) => Object.freeze({ from, to: from + 23 });
 /** The pool: twelve batches (each one range of 24 ids): H27's 26000-26023, H30's two halves 30000-30023 and 30024-30047, and nine new ranges 36000-36215. */
 export const POOL = Object.freeze([r24(26000), r24(30000), r24(30024), ...Array.from({ length: 9 }, (_, i) => r24(36000 + 24 * i))].map((r) => Object.freeze([r])));
@@ -23,7 +24,9 @@ export const BLOCK = 150, ITERS = 5400, CHECKPOINTS = Object.freeze([2700, 3600,
 export const GROUPS = Object.freeze(["U02"]), SEEDS = Object.freeze({ U02: [26011, 26012, 26013, 26014] });
 export const S_IDS = Object.freeze(SEEDS.U02.map((s) => "s02_" + s)), U_IDS = Object.freeze(SEEDS.U02.map((s) => "u02_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...S_IDS, ...U_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter, validateState = X32.validateState;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter, validateState = X32.validateState;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -89,12 +92,13 @@ export function audit(wip, h27, s32, fresh, { range = IDS, seconds = SECONDS, ar
 /** Wip's penalised value on the first block's ids (26000-26023) at 0.02: the first scored candidate of every search. */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, batch = POOL[0] } = {}) => X30.netObj(wip, batch, PRICE, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 /** The arm id of the group champion at 5400 (the best held-out value of the four searches). */
 export const champArm = (au) => "u02_" + champion(au.search, 5400).seed;
 /** H32's champion's generalisation gap at 1800 (train minus held-out value of the champion of its stored search). */

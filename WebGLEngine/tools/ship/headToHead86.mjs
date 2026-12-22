@@ -16,7 +16,9 @@ export const TRAIN = X36.TRAIN, HELD = X36.HELD, MU = X36.MU, LAMBDA = X36.LAMBD
 export const GROUPS = Object.freeze(["U02"]), SEEDS = Object.freeze({ U02: [39001, 39002, 39003, 39004] });
 export const O_IDS = Object.freeze(X36.SEEDS.V02.map((s) => "v02_" + s)), N_IDS = Object.freeze(SEEDS.U02.map((s) => "u02_" + s)), V36C = "v02_26012";
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", "s02_26011", ...O_IDS, ...N_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter, evaluationProbe = X36.evaluationProbe;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, evaluationProbe = X36.evaluationProbe;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -65,8 +67,11 @@ export function audit(wip, h27, old, fresh, { range = IDS, seconds = SECONDS, ar
 /** Wip's penalised value on the 72 train ids at 0.02 (the first parent's value in every search). */
 export const startVal = X36.startVal;
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf;
+export const scoreMean = H15.meanOf;
+const extraPower = X27.extraPower;
+const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b, p = PRICE) => penPair(au, a, b, p);
 /** An arm's mean penalised priced score at a price (default 0.02) over the audit ids. */

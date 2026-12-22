@@ -254,7 +254,8 @@ export function macPages() {
         // raycast.html is already listed here for, one line above.
         { file: "pairlane.html",       why: "drives a Mac peer -- /pairlane/relay, /pairlane/peer-exec" },
         { file: "hosting.html",        why: "calls /hosting/tunnel/status, the tunnel the Mac fronts" },
-        { file: "settings.html",       why: "same tunnel status route" },
+        // 2026-12-22: settings.html stood here for "same tunnel status route". v4039 moved that control to server.html and
+        // the page has not called the route since; it drives nothing that needs a Mac, so it left this view. It keeps its own section.
         { file: "phone.html",        why: "launches a .command from its own script" },
         // v4125 -- Keith: "this would be in the Mac System panel section on Server.html," about the NTFS mounter
         // install button. Its real home is System Tools (pageSections.mjs), same as galaxy-profile.html and

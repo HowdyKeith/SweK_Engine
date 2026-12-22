@@ -51,7 +51,7 @@ export function jpegSize(buf) {
     return null;
 }
 
-export function sizeOf(ext, buf) {
+function sizeOf(ext, buf) {
     if (ext === ".png") return pngSize(buf);
     if (ext === ".jpg" || ext === ".jpeg") return jpegSize(buf);
     return null;

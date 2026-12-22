@@ -23,7 +23,8 @@ import * as CS from "../brain/pilotSubCircuitState.mjs";
 import * as D from "./subDropout.mjs";
 import { navigator, headingRate } from "./subNavigator.mjs";
 
-export const NF = 15, YAW_FEATURE = 5, MAX_TICKS = Math.round(T.SECONDS / T.DT);
+export const NF = 15, YAW_FEATURE = 5;
+const MAX_TICKS = Math.round(T.SECONDS / T.DT);
 export const RADII = Object.freeze([0.9, 0.99, 0.999]), LEAKY_SIGMAS = Object.freeze([0.95, 0.99, 0.999, 0.9999]), LAMBDAS = Object.freeze([1e-6, 1e-4, 1e-2, 1, 100]);   // lambda is relative to the mean diagonal of the normal equations
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 

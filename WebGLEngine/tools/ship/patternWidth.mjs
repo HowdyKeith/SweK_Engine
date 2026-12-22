@@ -51,7 +51,7 @@ export { isDocumentary };   // a re-export alone gives no LOCAL binding, and nea
  * THE DETECTOR FOR THE SPECIES. Single-character classes are expanded before the search, bounded so a pattern
  * with many classes cannot blow up: this is not a regex engine, it is enough of one to read a spelling.
  */
-export function expansions(body, cap = 32) {
+function expansions(body, cap = 32) {
     let out = [String(body || "")];
     const CLASS = /\[([A-Za-z0-9]{1,8})\]/;
     for (let guard = 0; guard < 6; guard++) {
@@ -93,7 +93,7 @@ function oneVariant(low) {
 }
 
 /** Regex literals on non-comment lines. Deliberately simple: a parser here would be its own defect surface. */
-export function extractPatterns(src) {
+function extractPatterns(src) {
     const out = [];
     const RE = /\/((?:[^/\\\n[]|\\.|\[[^\]\n]*\])+)\/([gimsuy]*)/g;
     String(src || "").split("\n").forEach((line, i) => {

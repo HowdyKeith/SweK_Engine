@@ -41,13 +41,13 @@ import * as NS from "./neutronStar.js";
 export const G = 1, M = 1, C = 1, RS = BH.schwarzschildRadius(M, G, C);   // rs = 2 in both scenes' units
 export const TOL_DETECTOR_STEPS = 2;      // an apoapsis is located to within a step; two steps of headroom
 export const TOL_FLOOR = 1e-4;            // the quadrature's own truncation at QUAD_N panels, stated separately
-export const QUAD_N = 20000;
+const QUAD_N = 20000;
 
 const Phi = (r) => -G * M / (r - RS);
 const effective = (E, L, r) => 2 * (E - Phi(r)) - L * L / (r * r);
 
 /** The apocentre: the effective potential's outer root above r0, or null when the launch is unbound. */
-export function apocentre(E, L, r0) {
+function apocentre(E, L, r0) {
     if (E >= 0) return null;
     let hi = r0 * 1.001; while (effective(E, L, hi) > 0) { hi *= 1.5; if (hi > 1e7) return null; }
     let a = r0 * 1.001, b = hi;
@@ -95,7 +95,7 @@ export function measure(r0, { vFactor, dt, surface = null, radialPeriods = 6, ma
 }
 
 /** The adjudicator for one scene: the two routes agree modulo a turn within the detector's derived bound, or it says why not. */
-export function adjudicateWith(scene) {
+function adjudicateWith(scene) {
     return function adjudicate(r0, opts = {}) {
         if (!Number.isFinite(r0) || r0 <= RS) return { pass: false, evidence: { r0, reason: "the start radius must be finite and outside the horizon (rs = " + RS + ")" } };
         const m = measure(r0, { ...scene, ...opts });
@@ -112,7 +112,7 @@ export function adjudicateWith(scene) {
 
 /** The two scenes as the page launches them (physics-lab.html): the black hole at 1.05 vc and dt 0.01, the neutron star at 1.02 vc and dt 0.008 with its surface. */
 export const BLACK_HOLE = Object.freeze({ vFactor: 1.05, dt: 0.01, surface: null });
-export const NEUTRON_STAR = Object.freeze({ vFactor: 1.02, dt: 0.008, surface: NS.surfaceGeom(1.4, 11) });
+const NEUTRON_STAR = Object.freeze({ vFactor: 1.02, dt: 0.008, surface: NS.surfaceGeom(1.4, 11) });
 
 export const adjudicateBlackHole = adjudicateWith(BLACK_HOLE);
 export const adjudicateNeutronStar = adjudicateWith(NEUTRON_STAR);

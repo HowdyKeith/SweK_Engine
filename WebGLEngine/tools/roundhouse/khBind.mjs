@@ -34,7 +34,7 @@ export const KH_OBSERVABLES = [
 const DEF = { nx: 96, ny: 96, tau: 0.52, U0: 0.04, delta: 9, mode: 1, steps: 1500 };
 const SWEEP_DELTAS = [4, 6, 9, 13, 18];        // kd from ~0.26 to ~1.18 at nx=96: across the band and past it
 
-export function khDefaults(hyp) {
+function khDefaults(hyp) {
     const h = { mode: "sweep", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

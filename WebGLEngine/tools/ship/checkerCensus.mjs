@@ -112,7 +112,7 @@ export const SPAWNED_BY_VARIABLE = [
     "physics/box3d-lockstep-net-selfcheck.mjs",
     "physics/box3d-lockstep-loss-selfcheck.mjs",
 ];
-export const SPAWNERS = /\b(?:execSync|execFileSync|spawnSync|spawn)\s*\(/g;
+const SPAWNERS = /\b(?:execSync|execFileSync|spawnSync|spawn)\s*\(/g;
 
 /**
  * THE PURE FORM, AND IT IS PURE FOR A MEASURED REASON. My first version read the file inside itself, so the

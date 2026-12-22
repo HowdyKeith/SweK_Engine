@@ -26,7 +26,7 @@ export const ISING_OBSERVABLES = [
 
 const DEF = { L: 24, T: 2.0, warmup: 400, samples: 400, seed: 12345 };
 
-export function isingDefaults(hyp) {
+function isingDefaults(hyp) {
     const h = { mode: "order", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
