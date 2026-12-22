@@ -52,3 +52,29 @@ Keith, 2026-12-22: "lets do the next round", after `docs/BOMBER-SPHERES-REACH.md
 - "Balanced" here is a count of surviving bombers. It is not a judgement of how the fight feels.
 
 **Cost:** 384 fights. The tool will be `tools/ship/bomberRadiusSweep.mjs`. Its output, `brain/rig-results/bomber-radius-sweep.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `727af73`. The record went in unread as `0e2796d`, then I read it once.
+
+| radius factor | beam: down / jets lost | stern: down / jets lost | head-on: down / jets lost | bombers down (of 96) | bombers surviving | jets lost (of 288) |
+|---|---|---|---|---|---|---|
+| 1.0 (as it is) | 2 / 91 | 28 / 17 | 22 / 62 | 52 | 44 | 170 |
+| **1.15** | **20 / 44** | 30 / 14 | 24 / 48 | 74 | **22** | 106 |
+| 1.3 | 25 / 31 | 31 / 7 | 26 / 25 | 82 | 14 | 63 |
+| 1.5 | 29 / 25 | 32 / 4 | 27 / 17 | 88 | 8 | 46 |
+
+**Readings:**
+1. **1.3 WINS THE BEAM:** 25 of 32.
+2. **1.15 WINS THE BEAM:** 20 of 32.
+3. **THE BEAM GROWS WITH THE RADIUS:** 2, 20, 25, 29.
+4. **A BALANCED FACTOR EXISTS (1.15).** 1.15 is the smallest factor tried that wins the beam, and 22 of the 96 bombers survive at it, over the 10 needed.
+
+**What it means for the default (as written before the round):** 1.15 is a candidate for the scale-2 default. It wins the jets' beam (2 -> 20 of 32) and keeps the fight two-sided: 22 bombers survive over the three starts, against 8 at 1.5. Choosing it is Keith's call. Nothing has changed in the default.
+
+**Said plainly:**
+- **Most of the beam's gain comes in the first step:** 1.0 -> 1.15 takes the beam from 2 to 20. After that each step adds less.
+- **At 1.15 the jets still lose a lot of aircraft:** 106 of 288 over the three starts, against 170 at 1.0 and 46 at 1.5. Their win is not cheap at 1.15.
+- **"Balanced" is a count of surviving bombers,** as registered. It is not a judgement of how the fight feels.
+- **Not flown at 1.15:** the trainers (no outcome moved at 1.5), the page's line-up, other gunner settings and other scales.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.

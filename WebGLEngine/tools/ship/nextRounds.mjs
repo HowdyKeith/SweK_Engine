@@ -5801,7 +5801,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-radius-sweep",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-RADIUS-SWEEP.md): which hit-sphere radius factor (1.0, 1.15, 1.3, 1.5) wins the scale-2 beam while some bombers survive -- jets from the beam, behind and head-on; seeds 7601-7632; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-RADIUS-SWEEP.md RESULT): all four readings shown -- 1.15 and 1.3 both win the beam (20 and 25 of 32; 1.0 gives 2, 1.5 gives 29), the beam grows with the radius, and A BALANCED FACTOR EXISTS (1.15): 22 of 96 bombers survive over three starts there (8 at 1.5), jets lost 106 of 288 (170 at 1.0); 1.15 is a candidate for the scale-2 default, Keith's call, not changed",
         what: "Radii x 1.5 win the jets' scale-2 beam (2-3 -> 29-31 of 32) but leave few bombers alive over three starts (about 90 of 96 down). Factors between 1 and 1.5 have not been flown.",
         how: "Registered: twelve arms, no code change; bombers down and jets lost; four readings, with what they mean for the default written first.",
         why: "Whether a smaller radius factor fixes the beam without making the jets' fight one-sided.",
