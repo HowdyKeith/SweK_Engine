@@ -183,3 +183,16 @@ For a 2048 input at `low`: (262,144 + 65,536 + 16,384 + 4,096) blocks x 8 bytes 
 A bundle with mip levels would be about a third larger for the latents alone; neither measured total leaves room for that.
 So the byte comparison with part 5's mip-0 BCn sizes is like for like, and the bundle size is set by the preset's depth and downscale factors and the input size, not by content (this also settles the CORRECTION in RESULT 5).
 What this does not say: the numbers behind the sums are read from source, not measured on a bundle (the bundles stayed on the rig); with mips both sides grow, BCn by about a third and the TSNC latents by about a third, so the ratio probably stays near where it is, but that is arithmetic and no `-GMC` run has been made; nothing was measured about the quality of TSNC's lower mip levels.
+
+## THE MIP PRESETS (added 2026-12-22; Keith: "add the -GMC mip preset to the rig study")
+
+Two more presets and study entries, the same encoder and decoder, with a mip chain:
+- `tsnc-own-sets-smoke-mips` (preset `smoke-mips`): one photo set at `preview`, cap 1 h per encode. Run this first.
+- `tsnc-own-sets-low-mips` (preset `low-mips`): all nine sets at `low`, cap 4 h per encode.
+What changes: the encoder is also given `-GMC -DM <folder> -FM png`, so it builds the chain and writes its own generated levels. The decoder writes every level (`tsnc_output_<k>_mip_<m>.png`). `score_tsnc.py` gets the generated-levels folder as a fourth argument and
+scores each decoded level from 1 up against the encoder's generated level of the same index (PSNR per channel, and the normal's angle), alongside the usual mip-0 scores against the source images. The decoded and generated folders are deleted after scoring (hundreds of MB per set); only the numbers stay.
+What the study will say: the bundle's size WITH mips (to compare with the mip-0 sizes in RESULTS 3 to 5, and the mip arithmetic in the MIP-CHAIN CHECK), how encode time changes, and how well each level is reproduced.
+What it will not say: the reference for levels 1 and up is the encoder's own gaussian prefilter, not our own downsample, so the numbers measure how well TSNC reproduces ITS chain; BCn at the same levels was not measured and has no mip rows to compare with (part 5 is mip 0 only).
+Submit (from WebGLEngine, with the head commit of the pushed branch; smoke first, alone):
+  node tools\ship\peerJobsCmd.mjs submit --id tsnc-mips-smoke --study tsnc-own-sets-smoke-mips --gpu required --commit <the 40-character sha>
+  node tools\ship\peerJobsCmd.mjs result --id tsnc-mips-smoke --wait

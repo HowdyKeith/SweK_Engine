@@ -78,6 +78,18 @@ export const STUDIES = Object.freeze([
         argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "high", "--cache", cache],
         produces: Object.freeze(["render/tsnc-own-sets-high.json"]),
     }),
+    Object.freeze({
+        id: "tsnc-own-sets-smoke-mips", mode: "fly", parts: 1,
+        what: "TSNC with a mip chain (-GMC), one photo set at the preview preset: the bundle's size with mips, and each decoded mip level scored against the encoder's own generated level -- minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "smoke-mips", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-smoke-mips.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-own-sets-low-mips", mode: "fly", parts: 1,
+        what: "TSNC at the low preset with a mip chain (-GMC) on the nine texture sets: bundle size with mips, our PSNR per mip level against the encoder's generated levels, encode time, CPU and GPU decode time -- one run, about an hour or more",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "low-mips", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-low-mips.json"]),
+    }),
 ]);
 
 /** The entry named `id`, or null. */
