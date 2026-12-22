@@ -64,3 +64,44 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 192 fights, about two and a half minutes. The tool will be `tools/ship/bomberLevelBreakReach.mjs`. Its output, `brain/rig-results/bomber-levelbreak-reach.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seeds 15 and 22 (not round seeds) were flown while the tool was written. LEVEL BREAK acted only head-on, turning a scale-2 ram into a kill on 22. That was said in the tools' commit before the round was flown.
+
+**The checks passed in all six arms.** The fewest jets firing in their first attack was STERN's 66 of 96: astern, the first jet often brings the bomber down before the others fire.
+
+| condition | arm | shot down | rammed | jets lost to the gunners | jets collided | first attack fired | targets LEVEL changed | median time to the bomber's loss |
+|---|---|---|---|---|---|---|---|---|
+| STERN (scale 4, regular) | PITCH | 32 | 0 | 2 | 0 | 2,358 | -- | 14.1 s |
+| | LEVEL | 32 | 0 | 2 | 0 | 2,357 | 22 | 14.1 s |
+| S2P (scale 2, perfect) | PITCH | 24 | **6** | 0 | 12 | 1,435 | -- | 184 s |
+| | LEVEL | **30** | **0** | 0 | 6 | 1,409 | 125 | 186 s |
+| S4P (scale 4, perfect) | PITCH | 32 | 0 | 0 | 0 | 2,112 | -- | 14.3 s |
+| | LEVEL | 32 | 0 | 0 | 4 | 2,089 | 370 | 14.3 s |
+
+**The readings (each LEVEL arm against its condition's PITCH):**
+- **STERN:** harm NOT SHOWN; GUNFIRE STILL WINS (32); cost NOT SHOWN; gunners NOT SHOWN (2 against 2).
+- **S2P:** harm NOT SHOWN (0 against 6); GUNFIRE STILL WINS (30); cost NOT SHOWN (30 against 30); gunners NOT SHOWN.
+- **S4P:** harm NOT SHOWN; GUNFIRE STILL WINS (32); cost NOT SHOWN; gunners NOT SHOWN.
+- No arm is VOID.
+
+**Expectations:** reading 2 came true in all three conditions (weights 80, 60, 80), and no arm was VOID (85). Readings 1, 3 and 4 were expected not to show (weights 10-20) and did not.
+
+**What it shows.**
+- **LEVEL BREAK costs nothing where it is not needed.**
+  - Astern it acted on 22 ticks and changed no outcome.
+  - At scale 4 against `perfect` gunners it acted on 370 and changed no outcome.
+- **Where it is needed, it works against `perfect` gunners too.** At scale 2 it took the rams from 6 to 0 and brought down 30 by gunfire instead of 24, with no jet lost.
+- **`perfect` gunners took no pitch-gain jet in any head-on arm,** and 2 of 96 astern, the same with and without LEVEL BREAK.
+- **Across every round flown,** pitch gain plus LEVEL BREAK has brought down 30-32 of 32 by gunfire with no ram on the bomber:
+  - head-on at scales 2, 3 and 4 with `regular` gunners;
+  - astern at scale 4;
+  - head-on at scales 2 and 4 with `perfect` gunners.
+  - It lost no jets head-on, and 2 of 96 astern.
+- **What remains is the jets' collisions with each other:** 6 of 96 at scale 2 here, 4 at scale 4.
+
+**Not measured, said plainly:**
+- The jet-jet collisions, which vary between seed sets.
+- Trainer-class fighters and `green` gunners.
+- The default is not changed: that is Keith's decision.

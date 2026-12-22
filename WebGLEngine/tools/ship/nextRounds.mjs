@@ -5647,7 +5647,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-levelbreak-reach",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LEVELBREAK-REACH.md): the pitch gain with and without LEVEL BREAK astern at scale 4, and head-on with perfect gunners at scales 2 and 4; harm, gunfire, the kill, the gunners; seeds 5401-5432; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LEVELBREAK-REACH.md RESULT): GUNFIRE STILL WINS in all three conditions; harm, cost and gunners NOT SHOWN. Astern and at scale 4 with perfect gunners LEVEL changed no outcome (32 of 32, no rams); at scale 2 with perfect gunners it took the rams from 6 to 0 and shot down 30 instead of 24, no jet lost. Checks passed; seeds 15 and 22 seen early. The default is Keith's decision",
         what: "Pitch gain plus LEVEL BREAK brings down 30-32 of 32 head-on at scales 2-4 with regular gunners, no ram, no jet lost. Keith has not changed the default; the combination has not been flown astern or against perfect gunners.",
         how: "Registered: the line-up arena's kind and gunners options; PITCH and PITCH LEVEL in three conditions; the collision and first-attack checks; four readings.",
         why: "Evidence for the default decision where the combination has not been flown.",
