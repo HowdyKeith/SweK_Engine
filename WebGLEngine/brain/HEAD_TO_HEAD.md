@@ -8107,3 +8107,25 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 **Reported, not graded:** each side's rate with its Wilson 95% interval; and, over untipped seeds only, mean whole-brain spikes and MN9 rate on each side.
 
 **Predictions.** V passes 90%. ALIKE 60%, PORT TIPS MORE 30%, UNRESOLVED 9%, PORT TIPS LESS 1%. The port's rate between 5% and 20% 75%. Brian2's between 1% and 10% 65%.
+
+## Round H176, REGISTERED 2026-12-22 -- NeDO Web Sim's tiled network kernel against our fused one, on Greener's GTX 1080
+
+**Why.** H125 and H134 left the network's own arithmetic as the GPU cost: 19.1 ms a call at 81 x 81 with H134's kernel (FUSED). NeDO Web Sim (github.com/scottstts/NeDO-Web-Sim @ 574f9d9, Apache-2.0) runs the same network with 32 vertices a workgroup and the weights copied into workgroup memory. Its README reports an Apple M5 only and says NVIDIA and D3D12 are untested, so nothing is known about Greener.
+
+**Arms.** TILED (`physics/learned/nedoWgslTiled.mjs`: its encode and update stages ported, our RMS and scale passes, and a pool without atomics) and FUSED (`nedoWgslFused.mjs`, H134). Both with NeDO's released weights (H97's file).
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware (H103's rule);
+2. **accuracy:** on H97's 3 network fixtures and the sheets at 21, 41, 81 and 161, TILED's update is within **2e-5** of the largest update of the float64 port, and its log scale within **1e-5**;
+3. **steps:** on H97's solver fixtures (3 steps of 5 iterations, H98's check) every vertex is within **1e-6 m** of the float64 solver;
+4. **the lab's sheets:** HANG at 10, DRAPE at 10 and TWIST at 20 iterations, 150 steps each, driven by FUSED; at every step TILED takes the same step from the same state and ends within **5e-6 m** (H136's bound);
+5. **repeatable:** two TILED calls on the same input give the same bits, on all 7 cases;
+6. every timing is finite and positive.
+
+**Timing.** H134's method: per side, 3 warm-ups each, then 20 interleaved awaited calls, medians.
+
+**Verdict** at 81 x 81: **2X FASTER** if TILED is at most 0.5 x FUSED; **FASTER** if at most 0.9; otherwise **NOT FASTER**. On either of the first two, the lab page and the resident step move to TILED in a later, gated change.
+
+**Seen before registering.** On this box's emulated GPU the kernel had already run on the fixtures and the two smaller sheets: worst update error 9.9e-6 (FUSED 8.7e-6 on the same fixture), log scale under 1.1e-6, and 4 to 5 times FUSED's speed at 41 x 41. H98's bar was 1e-5 for the update; it is 2e-5 here because FUSED itself reaches 1.09e-5 with Greener's weights, and a different card rounds differently. Nothing has run on Greener.
+
+**Predictions.** Checks 2 to 5 all hold 75%. 2X FASTER 75%. At most 0.2 x at 81 x 81 45%. The ratio is lower at 161 than at 21 70%.
