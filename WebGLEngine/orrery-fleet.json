@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2bf08e855b686fb7ee36bf7befe2be68a4b6b80f",
+ "head": "2f850cea250a4309caa15b6b153790f76e938a6c",
  "bodies": {
   "abyssal-garden": [
    {
@@ -184,6 +184,18 @@
    }
   ],
   "drerup2025": [],
+  "emotes": [
+   {
+    "path": "finger-layer.html",
+    "bytes": 11278,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
+    "path": "tools/ship/fingerLayer-selfcheck.mjs",
+    "bytes": 18795,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   }
+  ],
   "fonts": [
    {
     "path": "ascii-shape.html",
@@ -338,6 +350,23 @@
     "path": "tools/ship/orrery-selfcheck.mjs",
     "bytes": 16811,
     "sha": "ae0544df7e35f965eab495100fcef5a1d0716fa4"
+   }
+  ],
+  "handcraft": [
+   {
+    "path": "finger-layer.html",
+    "bytes": 11278,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
+    "path": "render/fingerLayer.mjs",
+    "bytes": 8885,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
+    "path": "tools/ship/fingerLayer-selfcheck.mjs",
+    "bytes": 18795,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    }
   ],
   "heerich": [
@@ -512,8 +541,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 955196,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "bytes": 955584,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1261,6 +1290,11 @@
     "sha": "ed8fcc2f9df0910635db4a19afd1464b0959707b"
    },
    {
+    "path": "finger-layer.html",
+    "bytes": 11278,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
     "path": "fire-demo.html",
     "bytes": 5560,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
@@ -1369,6 +1403,11 @@
     "path": "pipboy-models.html",
     "bytes": 107632,
     "sha": "a8e63be48bd09ad1587373c5321be7985733066c"
+   },
+   {
+    "path": "render/fingerLayer.mjs",
+    "bytes": 8885,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    },
    {
     "path": "render/gardenDepth-selfcheck.mjs",
@@ -1482,8 +1521,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 955196,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "bytes": 955584,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    },
    {
     "path": "shipavatar.html",
@@ -1639,6 +1678,11 @@
     "path": "tools/ship/fbxIngest-selfcheck.mjs",
     "bytes": 105144,
     "sha": "fa8a6c7d4f57021b30063e2e03b9d2a7314e1ab3"
+   },
+   {
+    "path": "tools/ship/fingerLayer-selfcheck.mjs",
+    "bytes": 18795,
+    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    },
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
