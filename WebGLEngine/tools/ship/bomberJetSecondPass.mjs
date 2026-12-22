@@ -22,7 +22,7 @@ export const ARMS = Object.freeze(["jet", "silent+jet"]), SECONDS = 300, REACH_M
 const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 export function armArena(seed, arm) {
-    const b = BF.build(seed, "head-on", { fighterClass: "jet", jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS });
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "jet", jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS });
     if (b.partsTrigger !== true) throw new Error("bomberJetSecondPass: the registered fight flies the parts trigger, the default");
     if (arm.startsWith("silent+")) for (const st of b.arena.crafts[0].seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;

@@ -30,7 +30,7 @@ const r3 = (x) => (x === null ? null : Math.round(x * 1000) / 1000);
 /** The arm's arena: bomberDefaultFights.arenaOf's build (the jet class at the default, regular gunners, its 300 s) with the arm's scale, bomberSpeed and bomberAltitude. */
 export function armArena(seed, arm) {
     const S = ARM_SPECS[arm]; if (!S) throw new Error(`bomberBeamSplit: no arm ${arm}`);
-    return BF.build(seed, "beam", { fighterClass: "jet", jet: JET, scale: S.scale, gunners: "regular", seconds: DF.SECONDS, bomberSpeed: S.speed, bomberAltitude: S.altitude });
+    return BF.build(seed, "beam", { bomberRadiusScale: null, fighterClass: "jet", jet: JET, scale: S.scale, gunners: "regular", seconds: DF.SECONDS, bomberSpeed: S.speed, bomberAltitude: S.altitude });
 }
 export function flyArm(seed, arm) {
     const { arena } = armArena(seed, arm), b = arena.crafts[0], jets = arena.crafts.slice(1), closing = [], angle = [];

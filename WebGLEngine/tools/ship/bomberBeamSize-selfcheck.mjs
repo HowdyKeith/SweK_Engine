@@ -33,11 +33,11 @@ ok("the registration says the same", /Fresh seeds 7201-7232/.test(note) && /PART
 {
     const p = BM.createBomber({ scale: 2, partsScale: 3 }), q = BM.createBomber({ scale: 2, seatsScale: 3 }), n = BM.createBomber({ scale: 2, partsScale: null, seatsScale: null });
     const strip = (b) => J({ parts: b.parts, seats: b.seats.map((s) => [s.id, s.mount, s.reach]), spec: b.spec, k: b.k, span: b.span, cruise: b.cruiseSpeed, alt: b.altitude });
-    const fp = (o) => { const b = BF.build(9, "beam", { fighterClass: "jet", scale: 2, seconds: 60, ...o }); A.runArena(b.arena); return J(BF.tally(b.arena)); };
+    const fp = (o) => { const b = BF.build(9, "beam", { fighterClass: "jet", scale: 2, seconds: 60, bomberRadiusScale: null, ...o }); A.runArena(b.arena); return J(BF.tally(b.arena)); };
     ok("!! THE LAYOUT OPTIONS: null gives the bomber as it was, and the fight to the bit; partsScale 3 gives scale 3's hit spheres (centres and radii) on a scale-2 airframe, seats untouched; seatsScale 3 gives scale 3's seats (mounts and reach), parts untouched; build passes both",
         strip(n) === strip(s2) && fp({}) === fp({ bomberPartsScale: null, bomberSeatsScale: null }) && J(p.parts) === J(s3.parts) && J(p.seats.map((s) => [s.mount, s.reach])) === J(s2.seats.map((s) => [s.mount, s.reach])) && J(p.spec) === J(s2.spec) && p.k === s2.k &&
         J(q.seats.map((s) => [s.mount, s.reach])) === J(s3.seats.map((s) => [s.mount, s.reach])) && J(q.parts) === J(s2.parts) &&
-        J(BF.build(9, "beam", { fighterClass: "jet", scale: 2, bomberPartsScale: 3, bomberSeatsScale: 3 }).arena.crafts[0].bomber.parts) === J(s3.parts) && J(BF.build(9, "beam", { fighterClass: "jet", scale: 2, bomberSeatsScale: 3 }).arena.crafts[0].bomber.seats.map((s) => s.mount)) === J(s3.seats.map((s) => s.mount)));
+        J(BF.build(9, "beam", { fighterClass: "jet", scale: 2, bomberRadiusScale: null, bomberPartsScale: 3, bomberSeatsScale: 3 }).arena.crafts[0].bomber.parts) === J(s3.parts) && J(BF.build(9, "beam", { fighterClass: "jet", scale: 2, bomberSeatsScale: 3 }).arena.crafts[0].bomber.seats.map((s) => s.mount)) === J(s3.seats.map((s) => s.mount)));
 }
 const five = T.ARMS.map((a) => T.flyArm(15, a)), R15 = T.reading(five), bh = { high: BH.flyArm(15, "high"), ref: BH.flyArm(15, "ref") };
 const same = (x, y) => J([x.bomberStatus, x.jets, x.closing, x.angle]) === J([y.bomberStatus, y.jets, y.closing, y.angle]);

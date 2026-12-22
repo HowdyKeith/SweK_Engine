@@ -22,7 +22,7 @@ export const parseArm = (arm) => { const silent = arm.startsWith("silent+"), [cl
 
 /** The arena for an arm: the default fight of the arm's class and kind at SECONDS; a silent arm's seats never fire. */
 export function armArena(seed, arm) {
-    const { silent, cls, kind } = parseArm(arm), b = BF.build(seed, kind, { fighterClass: cls, jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS });
+    const { silent, cls, kind } = parseArm(arm), b = BF.build(seed, kind, { bomberRadiusScale: null, fighterClass: cls, jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS });
     if (b.partsTrigger !== true) throw new Error("bomberJetClass: the registered fight flies the parts trigger, the default");
     if (silent) for (const st of b.arena.crafts[0].seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;

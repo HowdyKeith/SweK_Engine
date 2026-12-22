@@ -24,7 +24,7 @@ const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b)
 /** The arm's arena: the page's jets; LINEUP is wrapJets, NOSLIDE the same line-up over each jet's own pilot. */
 export function armArena(seed, name) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberLineupNoslide: no arm ${name}`);
-    const b = BF.build(seed, S.kind, { scale: 2, gunners: "regular", fighterClass: "jet", seconds: SECONDS }), bomber = b.arena.crafts[0];
+    const b = BF.build(seed, S.kind, { bomberRadiusScale: null, scale: 2, gunners: "regular", fighterClass: "jet", seconds: SECONDS }), bomber = b.arena.crafts[0];
     if (S.slide) JL.wrapJets(b.arena); else for (const c of b.arena.crafts.slice(1)) c.pilot = JL.lineupPilot(c.pilot, bomber, c);
     return b;
 }

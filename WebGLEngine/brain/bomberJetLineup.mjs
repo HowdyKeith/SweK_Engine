@@ -43,6 +43,13 @@ export function lineupPilot(inner, bomber, craft, L = LINEUP150) {
         return inner(state, { heading: bearing(p, carrotPoint(p, bomber.state, L)), altitude: q[2], airspeed: L.speed }, wind);
     };
 }
+/** 2026-12-22, Keith's page default ("lets do the 3 decisions"; docs/BOMBER-PAGE-BEAMFIX.md, -LINEUP-NOSLIDE.md): the page's jets fly the line-up WITHOUT the slide, and a jet whose own start
+ *  (`kinds[i]`, BF.build's scenario.fighters[i].kind) is the beam flies the plain fight, with no line-up. wrapJets, below, is the line-up as it was and stays for the rounds flown on it. */
+export function wrapPage(arena, kinds) {
+    const b = arena.crafts[0];
+    arena.crafts.slice(1).forEach((c, i) => { if (kinds[i] !== "beam") c.pilot = lineupPilot(c.pilot, b, c); });
+    return arena;
+}
 /** Put the slide and the line-up on every fighter of a bomber-fight arena (crafts[0] the bomber), as the LINE-UP-150 arena does. */
 export function wrapJets(arena) {
     const b = arena.crafts[0];

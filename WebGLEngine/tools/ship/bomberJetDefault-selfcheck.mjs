@@ -15,6 +15,7 @@
 //   K2 the floor at 300 instead of 250                        -> 1 red here (the floor-default row), 1 in brain/bomberFight-selfcheck
 //   K3 pitch-level-floor given the 500 m guide                -> 2 red here, 1 in brain/bomberFight-selfcheck
 //   K4 bomberDefaultFights.arenaOf defaulting to the new jet  -> red in the finished rounds' gates (bomberSternFloor 2, bomberFloorCheck 1, bomberSternPitch 1)
+// 2026-12-22 (the three decisions): the FLOOR-arm row pins bomberRadiusScale null, the radii the floor check flew; the jets' 1.15x default is held in brain/bomberFight-selfcheck.
 // A sweep of the 72 bomber, jet and dogfight gates after the change: 71 clean, and bomberPage red on its pinned label "pitch-level, line-up", now "pitch-level-floor, line-up".
 "use strict";
 import * as BF from "../../brain/bomberFight.mjs";
@@ -44,11 +45,11 @@ ok("!! THE DEFAULT IS pitch-level-floor (Keith, 2026-12-22, after docs/BOMBER-FL
     BF.fighterClass("jet").guide === BF.GUIDE_JET_BOMBER_FLOOR && BF.fighterClass("jet").pilot === AF.jetBomberPilot);
 {
     const FC = await import("./bomberFloorCheck.mjs"), JL = await import("../../brain/bomberJetLineup.mjs"), lined = (b) => { JL.wrapJets(b.arena); return b; };
-    const viaRound = (seed, cond) => run(FC.armArena(seed, cond, "floor")), viaDefault = (seed, kind, scale, lineup) => run(lineup ? lined(BF.build(seed, kind, { fighterClass: "jet", scale, seconds: 300 })) : BF.build(seed, kind, { fighterClass: "jet", scale, seconds: 300 }));
+    const viaRound = (seed, cond) => run(FC.armArena(seed, cond, "floor")), viaDefault = (seed, kind, scale, lineup) => run(lineup ? lined(BF.build(seed, kind, { fighterClass: "jet", scale, seconds: 300, bomberRadiusScale: null })) : BF.build(seed, kind, { fighterClass: "jet", scale, seconds: 300, bomberRadiusScale: null }));
     const eq = [[15, "plain-s2-stern", "stern", 2, false], [15, "plain-s2-head-on", "head-on", 2, false], [15, "lineup-s2-beam", "beam", 2, true], [15, "lineup-s2-head-on", "head-on", 2, true]].map(([sd, c, k, sc, l]) => J(viaDefault(sd, k, sc, l)) === J(viaRound(sd, c)));
     const s2 = J(run(BF.build(15, "head-on", { fighterClass: "jet", scale: 2, seconds: 300 }))) !== J(run(BF.build(15, "head-on", { fighterClass: "jet", jet: "pitch-level", scale: 2, seconds: 300 })));
     const s4 = J(run(BF.build(15, "beam", { fighterClass: "jet", scale: 4, seconds: 300 }))) === J(run(BF.build(15, "beam", { fighterClass: "jet", jet: "pitch-level", scale: 4, seconds: 300 })));
-    ok("!! fight for fight, the default IS the floor check's FLOOR arm (plain stern and head-on, line-up beam and head-on, scale 2, seed 15); at scale 2 it changes the fight from pitch-level, at scale 4 it does not", eq.every(Boolean) && s2 && s4, J([eq, s2, s4]));
+    ok("!! fight for fight, the default jet (at the radii the floor check flew: bomberRadiusScale null, since the jets' 1.15x radius default) IS the floor check's FLOOR arm (plain stern and head-on, line-up beam and head-on, scale 2, seed 15); at scale 2 it changes the fight from pitch-level, at scale 4 it does not", eq.every(Boolean) && s2 && s4, J([eq, s2, s4]));
 }
 const foe = { pos: [200, 0, 1000], vel: [-100, 0, 0] }, me = (z) => F.createState({ pos: [0, 0, z], speed: 170 }), alt = (z, K) => D.pursuit(me(z), foe, JF.JET_GUN, K).target.altitude;
 ok("!! the pursuit's break: with levelBand 3, 1 m below climbs (1089) and 5 m below dives (905); without it (GUIDE_JET, D.GUIDE) 1 m below dives, as before",

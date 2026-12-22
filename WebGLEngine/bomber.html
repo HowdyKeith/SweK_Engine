@@ -279,10 +279,10 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   gunnerHand = resolveHand(hand);
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
   fc = fc === "jet" ? "jet" : "trainer"; el("fclass").value = fc; el("pilotF").disabled = fc === "jet";   // 2026-12-22: the jet flies its class's own autopilot (BF.DEFAULT_JET)
-  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
+  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up off the beam)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
   fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, ...(fc === "jet" ? { seconds: JET_SECONDS } : {}), pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
-  if (fc === "jet") JL.wrapJets(arena);   /* 2026-12-22: the jets fly the slide and the LINE-UP-150 re-attack, as the rounds behind their default did */
+  if (fc === "jet") JL.wrapPage(arena, fight.scenario.fighters.map((q) => q.kind));   /* 2026-12-22 (Keith: "lets do the 3 decisions"): the line-up without the slide, and none for a jet that starts on the beam (docs/BOMBER-PAGE-BEAMFIX.md) */
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
   meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : fc === "jet" ? makeJetFighter(i - 1) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
   log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; if (fc !== "jet") el("pilotF").value = pilots.f.id; /* 2026-12-22: the jet's autopilot is not in the list, so the trainer's choice stays where it was */ el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;

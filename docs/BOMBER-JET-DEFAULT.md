@@ -99,3 +99,27 @@ Against the old jet on the same seeds:
   - At scale 2 the beam start still loses (2 of 32 plain, 0 on the line-up).
   - With the floor lowered, the nose sits slightly low on beam and head-on (about -0.011 to -0.015 rad).
   - Jet-against-jet fights use their own guide and are unchanged.
+
+## Three decisions at once (2026-12-22, Keith: "lets do the 3 decisions")
+
+**What changed:**
+1. **The scale-2 B-29's hit-sphere radii are x 1.15 by default in JET fights** (`brain/bomberFight.mjs` `DEFAULT_RADIUS_SCALE`, centres kept). `build` uses it when `bomberRadiusScale` is not given and the fighters are jets. Trainer fights keep the radii as they were. An explicit `null` gives the radii as they were.
+   - **Why jets only (Keith's choice):** applying it to every fight turned seven `brain/bomberFight-selfcheck` rows red. Those rows pin trainer fights, and at 1.15x the outcomes move: green gunners' fighters win more, and so do the shipped trained brains. My earlier statement that trainer outcomes do not move was too broad. It held only for autopilot trainers against `regular` gunners (`docs/BOMBER-RADIUS-PAGE.md`).
+   - Evidence: `docs/BOMBER-RADIUS-SWEEP.md`: the plain jets' beam 2 -> 20 of 32, with 22 of 96 bombers surviving over three starts.
+   - `docs/BOMBER-RADIUS-PAGE.md`: no trainer outcome moves.
+2. **The page's jets fly the line-up without the slide** (`brain/bomberJetLineup.mjs` `wrapPage`).
+   - Evidence: `docs/BOMBER-LINEUP-NOSLIDE.md`: as many or more bombers down from every start, and fewer jets lost.
+3. **A page jet that starts on the beam flies the plain fight, with no line-up** (`wrapPage`, by each jet's own start).
+   - Evidence: `docs/BOMBER-PAGE-BEAMFIX.md`: with 1.15x radii the page's beam goes 0 -> 15 of 32, and every other start is no worse.
+
+**bomber.html** now calls `JL.wrapPage(arena, fight.scenario.fighters.map(q => q.kind))` instead of `JL.wrapJets(arena)`. Its label reads "jet autopilot (pitch-level-floor, line-up off the beam)".
+
+**What stays:**
+- `JL.wrapJets` (the line-up over the slide) is unchanged, for the rounds flown on it.
+- Every finished round's tool that builds the bomber fight now passes `bomberRadiusScale: null`, so it reproduces its committed record.
+
+**Not flown, said plainly:** these three were each measured, but not all together.
+- The beam-fix round kept the slide on the non-beam jets.
+- The no-slide round flew radii as they were.
+- So the page as it now is (no slide anywhere, beam jets off the line-up, 1.15x radii in jet fights) has not been flown as one arm. A confirmation round would close that.
+- **Gates:** five sabotages are red, logged in `brain/bomberFight-selfcheck` and `tools/ship/bomberJetLineup-selfcheck`. 94 bomber, jet, dogfight and gunner-seat gates are clean.

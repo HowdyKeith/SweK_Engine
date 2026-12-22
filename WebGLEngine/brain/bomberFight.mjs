@@ -39,6 +39,10 @@ export const GUIDE_JET_BOMBER = Object.freeze({ ...JF.GUIDE_JET, levelBand: 3 })
 export const GUIDE_JET_BOMBER_FLOOR = Object.freeze({ ...GUIDE_JET_BOMBER, minAltitude: 250 });
 export const JET_SETTINGS = Object.freeze({ "pitch-level-floor": Object.freeze({ pilot: AF.jetBomberPilot, guide: GUIDE_JET_BOMBER_FLOOR }), "pitch-level": Object.freeze({ pilot: AF.jetBomberPilot, guide: GUIDE_JET_BOMBER }), fighting: Object.freeze({ pilot: AF.jetFightPilot, guide: JF.GUIDE_JET }) });
 export const DEFAULT_JET = "pitch-level-floor";
+/** 2026-12-22, Keith's default ("lets do the 3 decisions"; docs/BOMBER-RADIUS-SWEEP.md, -RADIUS-PAGE.md, -PAGE-BEAMFIX.md): the B-29's hit-sphere radii x 1.15 at scale 2 (centres kept), where the
+ *  jets' beam was lost on spheres too small to land rounds on. JET FIGHTS ONLY (Keith's choice, after the trainer pins showed green gunners and the trained brains' outcomes move at 1.15x): build uses it
+ *  when bomberRadiusScale is not given and the fighters are jets; trainer fights keep the radii as they were. An explicit null is the radii as they were, and the finished rounds' tools pass it. */
+export const DEFAULT_RADIUS_SCALE = Object.freeze({ 2: 1.15 });
 export function fighterClass(name, jet = DEFAULT_JET) {
     if (name === "trainer") return { name, distance: 1, speed: 1, pilot: AF.pilot, model: null, spec: null, guide: null };
     if (name === "jet") { const J = JET_SETTINGS[jet]; if (!J) throw new Error(`bomberFight.fighterClass: a jet setting is ${Object.keys(JET_SETTINGS).join(" or ")} (got ${JSON.stringify(jet)})`);
@@ -92,14 +96,14 @@ export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBo
  * that the only trained seat-gunner weights were the space battleship's, trained against its sight. A network's HAND weights are the rule written into the net, and a fight with them
  * is the rule's fight to the bit (the gate flies both).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null, partsTrigger = DEFAULT_PARTS_TRIGGER, jet = DEFAULT_JET, bomberSpeed = null, bomberAltitude = null, bomberPartsScale = null, bomberSeatsScale = null, bomberRadiusScale = null } = {}) {   // bomberSpeed, bomberAltitude: 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md), createBomber's overrides; null is the bomber as it was
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null, partsTrigger = DEFAULT_PARTS_TRIGGER, jet = DEFAULT_JET, bomberSpeed = null, bomberAltitude = null, bomberPartsScale = null, bomberSeatsScale = null, bomberRadiusScale = undefined } = {}) {   // bomberSpeed, bomberAltitude: 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md), createBomber's overrides; null is the bomber as it was
     if (typeof partsTrigger !== "boolean") throw new Error(`bomberFight.build: partsTrigger must be true or false (got ${partsTrigger})`);
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`bomberFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
     if (network !== null && !(network && typeof network.module?.gunnerFactory === "function" && network.weights?.length === network.module.WEIGHT_COUNT))
         throw new Error(`bomberFight.build: network must be null or { module (a seat-gunner library: gunnerFactory and WEIGHT_COUNT), weights (WEIGHT_COUNT of them) } (got ${network && typeof network === "object" ? `a module ${typeof network.module?.gunnerFactory === "function" ? "with" : "without"} gunnerFactory and ${network.weights?.length ?? "no"} weights` : typeof network})`);
     const FC = fighterClass(fcName, jet), pilots = pilot === null ? FC.pilot : pilot;
-    const bomber = BM.createBomber({ scale, speed: bomberSpeed, altitude: bomberAltitude, partsScale: bomberPartsScale, seatsScale: bomberSeatsScale, radiusScale: bomberRadiusScale }), sc = scenario(seed, kind, { fighters, bomber, fighterClass: fcName }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
+    const bomber = BM.createBomber({ scale, speed: bomberSpeed, altitude: bomberAltitude, partsScale: bomberPartsScale, seatsScale: bomberSeatsScale, radiusScale: bomberRadiusScale === undefined ? (fcName === "jet" ? DEFAULT_RADIUS_SCALE[scale] ?? null : null) : bomberRadiusScale }), sc = scenario(seed, kind, { fighters, bomber, fighterClass: fcName }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
     // a seat's gunner: the hand gunner (the SIGHT and the HAND), or the network as the hand behind that same sight -- seeded as the rule's, so the hand weights fly the rule's fight to the bit
     const sightOf = (seat, k) => GS.handGunner({ seed: seed * 10 + k, ...opts });
     const gunnerOf = network ? network.module.gunnerFactory(network.weights, sightOf, { reach: opts.maxRange ?? 450, sigma: opts.sigma ?? 0, seed: seed * 10 + 500 }) : sightOf;

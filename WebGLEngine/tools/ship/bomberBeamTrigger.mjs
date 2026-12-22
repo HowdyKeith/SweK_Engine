@@ -28,7 +28,7 @@ const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b)
 
 export function armArena(seed, name) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberBeamTrigger: no arm ${name}`);
-    const b = BF.build(seed, S.kind, { fighterClass: "jet", jet: JET, scale: 2, gunners: "regular", seconds: DF.SECONDS, bomberSpeed: S.high ? HIGH.speed : null, bomberAltitude: S.high ? HIGH.altitude : null, bomberPartsScale: S.parts ? 3 : null });
+    const b = BF.build(seed, S.kind, { bomberRadiusScale: null, fighterClass: "jet", jet: JET, scale: 2, gunners: "regular", seconds: DF.SECONDS, bomberSpeed: S.high ? HIGH.speed : null, bomberAltitude: S.high ? HIGH.altitude : null, bomberPartsScale: S.parts ? 3 : null });
     if (S.loose) for (const c of b.arena.crafts.slice(1)) c.guide = Object.freeze({ ...c.guide, fireTolerance: LOOSE });
     return b;
 }

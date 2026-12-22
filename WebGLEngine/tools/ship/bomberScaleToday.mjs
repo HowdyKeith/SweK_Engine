@@ -19,7 +19,7 @@ export const HOLDS = 4, WINS = 12;
 export const parseArm = (arm) => { const [cls, kind, s] = arm.split("/"); return { cls, kind, scale: Number(s) }; };
 
 export function armArena(seed, arm) {
-    const { cls, kind, scale } = parseArm(arm), b = BF.build(seed, kind, { fighterClass: cls, jet: "fighting", scale, gunners: "regular", seconds: SECONDS });
+    const { cls, kind, scale } = parseArm(arm), b = BF.build(seed, kind, { bomberRadiusScale: null, fighterClass: cls, jet: "fighting", scale, gunners: "regular", seconds: SECONDS });
     if (b.partsTrigger !== true) throw new Error("bomberScaleToday: the registered fight flies the parts trigger, the default");
     return b;
 }

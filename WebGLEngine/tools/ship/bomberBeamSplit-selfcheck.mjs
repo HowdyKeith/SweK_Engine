@@ -55,7 +55,7 @@ ok("the readings: +8, +8 and +28 with every winner's angle at least twice BASE's
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn.winners].map((x) => x.r4 ?? x)));
 const src = fs.readFileSync(path.join(HERE, "bomberBeamSplit.mjs"), "utf8"), bf = fs.readFileSync(path.join(HERE, "..", "..", "brain", "bomberFight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arena is bomberDefaultFights.arenaOf's build with the two options; build passes them to createBomber; refuses to fly twice; this gate flies no seed of the round",
-    /BF\.build\(seed, "beam", \{ fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) && /BM\.createBomber\(\{ scale, speed: bomberSpeed, altitude: bomberAltitude[ ,]/.test(bf) &&
+    /BF\.build\(seed, "beam", \{ bomberRadiusScale: null, fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) && /BM\.createBomber\(\{ scale, speed: bomberSpeed, altitude: bomberAltitude[ ,]/.test(bf) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

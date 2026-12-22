@@ -7,6 +7,9 @@
 //   W1 the slide's offset 30 m                                -> 2 red (the numbers row, the fight-for-fight row)
 //   W2 the line-up speed 120 m/s (LINE-UP, not LINE-UP-150)   -> 2 red (the numbers row, the fight-for-fight row)
 //   W3 wrapJets without the slide                              -> 1 red (the fight-for-fight row)
+// 2026-12-22, THE THREE DECISIONS (Keith: "lets do the 3 decisions"; docs/BOMBER-JET-DEFAULT.md). SABOTAGED, each restored: D1 the 1.15x radius default given to trainers too -> 9 red in brain/bomberFight-selfcheck (the
+// trainer pins); D2 the default radius at 1 -> 1 red there; D3 wrapPage keeping the slide -> 1 red in tools/ship/bomberJetLineup-selfcheck; D4 wrapPage wrapping the beam's jets too -> 1 red there; D5 bomber.html
+// on wrapJets -> 1 red in tools/ship/bomberPage-selfcheck. A sweep of 94 bomber, jet, dogfight and gunner-seat gates is clean after the change.
 "use strict";
 import * as JL from "../../brain/bomberJetLineup.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
@@ -30,5 +33,14 @@ const plain = (s) => { const b = BF.build(s, "head-on", { fighterClass: "jet", s
 ok("!! and it changes the fight: the wrapped and the plain default jet differ on seed 22 at scale 2", run(viaPage(22, "head-on", 2)) !== plain(22));
 const a = BF.build(3, "head-on", { fighterClass: "jet", scale: 2 }).arena; JL.wrapJets(a);
 ok("wrapJets leaves the bomber's pilot alone and gives every fighter a reattackMode, starting in attack", a.crafts[0].reattackMode === undefined && a.crafts.slice(1).every((c) => c.reattackMode() === "attack"));
+{
+    // 2026-12-22 (Keith: "lets do the 3 decisions"; docs/BOMBER-JET-DEFAULT.md): wrapPage, the page's line-up -- no slide, and none for a jet starting on the beam.
+    const mixed = BF.build(3, "mixed", { fighterClass: "jet", seconds: 60 }), kinds = mixed.scenario.fighters.map((q) => q.kind); JL.wrapPage(mixed.arena, kinds);
+    const hand = BF.build(3, "mixed", { fighterClass: "jet", seconds: 60 }), hb = hand.arena.crafts[0]; hand.arena.crafts.slice(1).forEach((c, i) => { if (kinds[i] !== "beam") c.pilot = JL.lineupPilot(c.pilot, hb, c); });
+    const plainBeam = BF.build(4, "beam", { fighterClass: "jet", seconds: 60 }), pagedBeam = BF.build(4, "beam", { fighterClass: "jet", seconds: 60 }); JL.wrapPage(pagedBeam.arena, pagedBeam.scenario.fighters.map((q) => q.kind));
+    const slid = BF.build(3, "mixed", { fighterClass: "jet", seconds: 60 }); JL.wrapJets(slid.arena); const paged2 = BF.build(3, "mixed", { fighterClass: "jet", seconds: 60 }); JL.wrapPage(paged2.arena, kinds);
+    ok("!! wrapPage: in the mixed start the beam jet (the second) gets no line-up and the stern and head-on jets the line-up with NO slide -- fight for fight the hand-built arena; a beam fight under wrapPage is the plain fight; and it is not wrapJets (which keeps the slide)",
+        J(kinds) === J(["stern", "beam", "head-on"]) && J(mixed.arena.crafts.slice(1).map((c) => typeof c.reattackMode === "function")) === "[true,false,true]" && run(mixed) === run(hand) && run(pagedBeam) === run(plainBeam) && run(slid) !== run(paged2));
+}
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

@@ -15,7 +15,7 @@ const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b)
 
 // jet: "pitch-level" -- 2026-12-22, when the default moved to "pitch-level-floor" (docs/BOMBER-FLOOR-CHECK.md), the rounds flown through this library had all flown "pitch-level"; it stays their default so they reproduce their records.
 export function arenaOf(seed, { kind, scale, gunners, jet = "pitch-level", spaced = false, lineup = false }) {   // lineup: 2026-12-22 (docs/BOMBER-PAGE-JET.md), brain/bomberJetLineup.mjs wrapJets, as bomber.html flies its jets
-    const b = BF.build(seed, kind, { fighterClass: "jet", jet, scale, gunners, seconds: SECONDS });
+    const b = BF.build(seed, kind, { bomberRadiusScale: null, fighterClass: "jet", jet, scale, gunners, seconds: SECONDS });
     if (spaced) b.arena.crafts.slice(1).forEach((c, i) => { c.aimPart = FS.AIM_PARTS[i]; });
     if (lineup) JL.wrapJets(b.arena);
     return b;
