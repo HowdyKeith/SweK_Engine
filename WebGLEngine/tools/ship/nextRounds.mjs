@@ -5759,7 +5759,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-split",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md): which of the scale-3 bomber's differences wins the beam -- a scale-2 bomber at scale 3's speed (SPEED), a scale-3 bomber at scale 2's speed and height (SIZE), against scale 2 and scale 3 as they are; build gains off-by-default bomberSpeed and bomberAltitude; seeds 7001-7032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md RESULT): SCALE 3 STILL WINS (30 of 32 against 1) and THE WIDER LINE GOES WITH THE WIN, but the bomber's speed alone does not (scale 2 at 53 m/s: 0 down, every jet lost); the SIZE arm did not test size -- 31 of its 32 scale-3 bombers touched down at 43.3 m/s, as the note added before the round warned; size and height remain unseparated (a scale-2 bomber at 53 m/s and 750 m would separate them)",
         what: "From the beam the jet default downs 1-4 of 32 at scale 2 and 29-31 at scale 3. A lower speed floor did not fix it. The scale-3 bomber differs in size (x 1.5), cruise speed (53.0 against 43.3 m/s) and height (750 against 500 m).",
         how: "Registered: four arms, bombers down and jets lost, the closing speed and the angle to the line of sight inside 650 m; four readings.",
         why: "Whether the beam fix belongs to the jets' approach or to what the bomber is.",

@@ -65,3 +65,27 @@ No check is needed: everything is read from the arena's state.
 - **While writing the tool, on seed 15, SIZE's bomber touched down on its own.** A scale-3 airframe held to scale 2's 43.3 m/s cannot hold its height: its own cruise is 53.0 m/s.
 - So the SIZE arm may not test the bomber's size alone. A bomber that lands is not `destroyed`, so it does not count as a bomber down in reading 2.
 - **Nothing registered changes.** The arms, the seeds and the readings stand as written. The tool also reports how each arm's bombers ended (`bomberEnds`: airborne, destroyed, touchdown or crashed), and the RESULT reads reading 2 with that said.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** All four arms flew 32 fights. The build options, tools and gate went in as `2f3fa3d`. The record went in unread as `979b20f`, then I read it once.
+
+| beam start | bomber | bombers down | bomber ends | jets lost (of 96) | median closing in 650 m | median angle to line of sight |
+|---|---|---|---|---|---|---|
+| BASE | scale 2, 43.3 m/s, 500 m | 1 | 31 airborne, 1 destroyed | 93 | 65.6 m/s | 0.283 rad |
+| SPEED | scale 2, 53.0 m/s, 500 m | **0** | 32 airborne | 96 | 48.6 m/s | 0.569 rad |
+| SIZE | scale 3, 43.3 m/s, 500 m | 0 | **31 touchdown**, 1 airborne | 40 | 43.7 m/s | 0.927 rad |
+| REF | scale 3, 53.0 m/s, 750 m | **30** | 30 destroyed, 2 airborne | 41 | 23.8 m/s | 0.987 rad |
+
+**Readings:**
+1. **NOT SHOWN.** At scale 3's speed, the scale-2 bomber still wins every fight: 0 down, all 96 jets lost. The faster bomber slows the closing (49 m/s) and widens the line (0.57 rad), but no kills come of it.
+2. **NOT SHOWN, and the arm did not test what it was meant to.** As the note added before the round warned, 31 of SIZE's 32 bombers touched down on their own. A scale-3 airframe cannot hold its height at 43.3 m/s. So SIZE says nothing about the bomber's size.
+3. **SCALE 3 STILL WINS:** 30 down against 1.
+4. **THE WIDER LINE GOES WITH THE WIN.** REF, the only arm that won, flew 0.987 rad off the line of sight, 3.5 times BASE's 0.283.
+
+**Said plainly:**
+- **The bomber's speed alone does not win the beam.** That removes one of the three differences.
+- **The other two, size and height, were not separated.** The SIZE arm failed, because the bomber could not fly that slowly. REF differs from SPEED in both size (x 1.5) and height (750 m against 500), and that combination wins 30 against 0.
+- **A test that could separate them:** a scale-2 bomber at scale 3's speed and height (53 m/s, 750 m). That airframe can fly it, since its speed is above its own cruise. If it wins, height matters; if not, size does.
+- **The wider line goes with the win,** but SPEED widened its line to 0.57 and still lost, so a wider line is not enough by itself.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
