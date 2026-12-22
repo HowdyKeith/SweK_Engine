@@ -5780,7 +5780,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-trigger",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-TRIGGER.md): whether a looser trigger (fireTolerance 1.5 instead of 1) wins the scale-2 beam -- at 53.0 m/s and 750 m against the size round's bigger spheres, and in the default fight from the beam, behind and head-on; seeds 7301-7332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-TRIGGER.md RESULT): the trigger is not it -- fireTolerance 1.5 makes the beam jets fire a median 30-60 rounds where they fired none, and downs no more bombers (0 against 0 at 53.0 m/s and 750 m, 1 against 1 in the default beam); scale-3 spheres still win 26; NO OTHER START IS WORSE; no jets lost for it; so the bigger spheres win by being hit, and a looser trigger is not supported for the default",
         what: "The scale-2 beam is lost on the size of the bomber's hit spheres: scale-3 spheres on a scale-2 bomber take it from 0 to 26 of 32. A bigger sphere loosens the jets' trigger and enlarges what their rounds hit; the two were not separated.",
         how: "Registered: nine arms, no code change (fireTolerance is a guide field); bombers down, ends, jets lost and rounds fired; five readings, with what they mean for the default written first.",
         why: "Whether the scale-2 beam's fix is the jets' trigger, which a one-number change would make.",

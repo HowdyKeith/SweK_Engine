@@ -64,3 +64,33 @@ Keith, 2026-12-22: "Register trigger round", after `docs/BOMBER-BEAM-SIZE.md`.
 - It covers `regular` gunners, the plain fight and the jet default.
 
 **Cost:** 288 fights. The tool will be `tools/ship/bomberBeamTrigger.mjs`. Its output, `brain/rig-results/bomber-beam-trigger.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `d55d7a6`. The record went in unread as `ebe5d85`, then I read it once.
+
+| arm | bombers down | jets lost (of 96) | median rounds fired per jet |
+|---|---|---|---|
+| HIGH-BASE (beam, 53.0 m/s, 750 m) | 0 | 96 | 0 |
+| HIGH-LOOSE (the same, trigger 1.5) | **0** | 96 | **30** |
+| HIGH-PARTS (the same, scale-3 spheres) | **26** | 46 | 0 |
+| default beam, BASE | 1 | 93 | 0 |
+| default beam, LOOSE | **1** | 93 | **60** |
+| default stern, BASE / LOOSE | 30 / 31 | 11 / 10 | 22 / 37 |
+| default head-on, BASE / LOOSE | 24 / 24 | 57 / 56 | 18 / 26.5 |
+
+**Readings:**
+1. **NOT SHOWN.** The loose trigger downs no more bombers at 53.0 m/s and 750 m: 0 against 0.
+2. **NOT SHOWN.** Scale-3 spheres won (26 against 0), but the loose trigger stayed 26 short of them.
+3. **NOT SHOWN.** The default beam is unchanged: 1 against 1.
+4. **NO OTHER START IS WORSE.** From behind 31 against 30; head-on 24 against 24.
+5. **NOT SHOWN.** The loose trigger lost 2 fewer jets over the three starts.
+
+**What it means for the default (as written before the round):** reading 3 is not shown, so the evidence does not support a looser trigger. The default is unchanged.
+
+**Said plainly:**
+- **The trigger is not it.** With a 1.5-radius tolerance the beam jets fire a median 30-60 rounds each, where they fired none, and down no more bombers. The rounds miss the scale-2 spheres.
+- **So the bigger spheres win by being hit, not by firing the trigger.** The scale-2 B-29's hit spheres are too small for the jets' rounds to land on from the beam, at the ranges and angles they shoot from.
+- **The HIGH-PARTS jets fire a median of 0 rounds and still down 26 bombers.** So in most fights a minority of jets do the killing. Which jets, and from where, was not measured.
+- **What is left to change, if the scale-2 beam is to be won:** the spheres themselves (the B-29's hit model at scale 2), or the jets' gun (round spread, rate, or hit radius). Either changes the game more than a guide number, and either is Keith's call.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
