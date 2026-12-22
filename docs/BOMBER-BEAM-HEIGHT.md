@@ -55,3 +55,28 @@ Keith, 2026-12-22: "Register height round", after `docs/BOMBER-BEAM-SPLIT.md`.
 - It covers the beam start, the plain fight, `regular` gunners and the jet default.
 
 **Cost:** 160 fights. The tool will be `tools/ship/bomberBeamHeight.mjs`. Its output, `brain/rig-results/bomber-beam-height.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable:** every bomber in every arm either flew to the end or was shot down, and none landed or crashed on its own. The tools and gate went in as `6be40e1`. The record went in unread as `c64380d`, then I read it once.
+
+| beam start | bomber | bombers down | jets lost (of 96) | median closing in 650 m | median angle to line of sight |
+|---|---|---|---|---|---|
+| BASE | scale 2, 43.3 m/s, 500 m | 0 | 96 | 64.3 m/s | 0.325 rad |
+| FAST | scale 2, 53.0 m/s, 500 m | 0 | 96 | 50.6 m/s | 0.546 rad |
+| HIGH | scale 2, 53.0 m/s, 750 m | 0 | 96 | 52.8 m/s | 0.507 rad |
+| HIGH-SLOW | scale 2, 43.3 m/s, 750 m | 0 | 96 | 65.0 m/s | 0.306 rad |
+| REF | scale 3, 53.0 m/s, 750 m | **31** | 44 | 27.6 m/s | 0.993 rad |
+
+**Readings:**
+1. **NOT SHOWN.** At scale 3's speed, flying at scale 3's height adds nothing: 0 against 0.
+2. **SIZE WINS THE BEAM.** The scale-3 bomber at the same speed and height as HIGH downs 31 against 0.
+3. **NOT SHOWN.** Height alone adds nothing: 0 against 0.
+4. **SCALE 3 STILL WINS:** 31 against 0.
+
+**Said plainly:**
+- **The beam is won or lost on the bomber's size.** Every scale-2 bomber lost all four ways: at either speed, at either height, all 96 jets lost and no bomber down. The scale-3 bomber at the same speed and height downs 31 of 32 and loses 44 jets.
+- **The jets' line changes with the bomber's size too.** Against a scale-2 bomber at 53 m/s and 750 m the jets fly about 0.51 rad off the line of sight and close at 53 m/s. Against the scale-3 bomber at the same speed and height they fly 0.99 rad off it and close at 28 m/s.
+- **Which part of size matters was not tested.** Size changes the parts' radii, which set how far off the trigger may be. It also changes where the gunners sit and their reach (the gunners' 450 m is not scaled), and the span. Each would be a round of its own.
+- **This rules out the fixes tried before as the main cause:** the speed floor, the bomber's speed and its height. The altitude floor (`docs/BOMBER-STERN-FLOOR.md`) did help from behind at scale 2. The beam is a different fight.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.

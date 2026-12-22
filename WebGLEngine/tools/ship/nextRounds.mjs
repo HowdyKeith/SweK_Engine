@@ -5766,7 +5766,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-height",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-HEIGHT.md): whether the bomber's height or its size wins the beam -- scale 2 at 43.3 m/s and 500 m (BASE), at 53.0 and 500 (FAST), at 53.0 and 750 (HIGH), at 43.3 and 750 (HIGH-SLOW), and scale 3 as it is (REF); an arm with 4 or more bombers landing or crashing on their own is unflyable; seeds 7101-7132; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-HEIGHT.md RESULT): SIZE WINS THE BEAM (scale 3 at 53.0 m/s and 750 m downs 31 of 32, the scale-2 bomber at the same speed and height 0) and SCALE 3 STILL WINS; height does not (0 against 0, at either speed); every scale-2 arm lost all 96 jets; no arm unflyable; which part of size (the parts' radii, the gunners' seats, the span) was not tested",
         what: "From the beam the scale-3 bomber downs 30 of 32, the scale-2 bomber 1, and the scale-2 bomber at scale 3's speed 0. A scale-3 bomber slowed to 43.3 m/s could not fly. Size (x 1.5) and height (750 against 500 m) remain unseparated.",
         how: "Registered: five arms on the build's bomberSpeed and bomberAltitude; bombers down, bomber ends and jets lost; closing and angle in range; four readings and an unflyable-arm rule.",
         why: "Whether the beam's win at scale 3 comes from where the bomber flies or from what it is.",
