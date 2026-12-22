@@ -106,3 +106,20 @@ Nothing above this line is edited after the code exists.
 **THE EXTRACT DID NOT COME BACK, AND THAT MISTAKE IS MINE.** The reader wrote it (230,898 records, 1.9 MB) into the folder rig-out, and the peer runner brings that folder back for a study, not for a gate. I had not checked. The log itself is untouched on the rig.
 
 **Next, by section 3's "a flipper up, but not as the fault says":** the extract is looked at before the next flight. So the same read is asked for once more, with the extract printed into the job's log, which does come back. Its rows are the same rows of the same log and are not scored again. After that, the mended link: every datagram names both flippers, the one that keeps the link alive included. That puts a lost one right within 0.4 s, whichever side it was and whyever it was lost.
+
+## 7. The extract, looked at (2026-12-22; described AFTER the read, no row, and it changes no word)
+**The job:** `gate-vpxloopyrun-d6e07096-tqguc0` on Greener at d6e070961, status ok, 66 s, 13 of 13 checks. The same log gave the same seven rows. The extract came back whole, as 26 lines of the job's log on the peer-jobs branch (`extractFrom` in tools/ship/vpxLoopY.mjs turns them back into the file); it is not in this tree.
+
+**THE FLIPPER STICKS WHERE BOTH ARE LET GO TOGETHER.** In X's balls, taking each hold in which the OTHER flipper came down while this one was UP, and the first time it did:
+
+| this flipper | came down with it (within 35 ms) | came down later, inside 1.7 s | stayed UP too long |
+|---|---|---|---|
+| left | 16 | 4 | **42** (every one of X's too long left holds) |
+| right | 18 | 12 | 10 (every one of X's too long right holds) |
+
+* **They begin as presses of both.** 25 of the 42 left ones, and 7 of the 10 right ones, begin within about 0.03 s of the other flipper's rise. Among X's other holds that is 22 of 724 on the left and 52 of 2,883 on the right.
+* **Then one release is missing.** In 38 of the 42 the right comes down within 0.1 s of the left's start, as after a tap of both; the left does not.
+* **The left four times as often as the right.** So section 6's "at times, not always" has a number: of about 60 times that the right came down with the left UP, the left failed to follow in two of three. That fits a newest-datagram-only link in which two datagrams sent together usually, not always, fall into one pass, and in which the right one can be overtaken by the next decision's. It is not proof of it: what was sent is not in the log.
+* It fits the three pulses of YP too: there both flippers were PRESSED together, and the one of the two that could be seen, the left, got through. Three is few.
+
+**What this leaves for the next round, which needs its own register:** the mended link (every datagram names both flippers, the keep-alive included), a stand-in that keeps only the newest datagram and on which the old way of sending goes red, a check IN the flight that no flipper stands up longer than was asked, and X, unchanged, against SCRIPTED once more. Nothing says yet that X will do better: SCRIPTED was hurt too.
