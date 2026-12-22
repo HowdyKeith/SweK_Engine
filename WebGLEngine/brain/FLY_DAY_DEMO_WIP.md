@@ -1283,3 +1283,34 @@ Each run is committed unread, then read once with the reader committed before it
 - **The state that gates the pathway.** Hindmarsh Sten et al. 2021's title is "Sexual arousal gates visual processing during Drosophila courtship". Here nothing gates the pathway, and the gain is fixed.
 - **Other cells:** other LC10 subtypes, LC9, and the LC11 pathway.
 - **The 3D view in the engine scene, and the passer in the eye view** (4b).
+
+### 11.7 Before any registered run is read: two things to say, and an amendment to C1 (2026-12-22)
+
+**1. The registered run was started once by mistake.**
+- **What happened.** I meant to run a try-out. The command `node tools/flyDayChaseRun.mjs --out <scratch file>` lacked `--tryout`, so it ran the registered lives: 174 arm-delays × 200 lives, 18.7 s, a file of 3,631,677 bytes.
+- **What was printed and seen:**
+  - the file's top-level keys and its byte size;
+  - 174 arm-delay entries;
+  - S1's counts: **27,753,000 bearings compared, 0 mismatches**;
+  - the card block's shape: 2 lives, the fields e, seen, c, th, walk, x, y, px and py, 800 ticks each.
+- **What was not seen:** any arm's scores, and any value of the card block. The file was deleted at once, unread beyond that.
+- **So S1 is not blind.** Its forecast stands as written (97%) and is scored as it comes.
+- **The fix.** The runner now needs `--registered` or `--tryout` to start.
+
+**2. What the try-outs showed** (lives 640000001 and 640007920, never registered):
+- **On the key path:** fly:medial on 640000001 had the passer in front on all 600 scored ticks, first in front at tick 48, 2 ticks standing, least distance 0.299 cm. The try-out file's other values were not printed.
+- **The page against node on 640000001:** 2,741 of the 7,200 continuous values differ (e, seen, c, th, x, y; the walk and the passer's positions never do), first in the command at tick 7.
+  - The largest difference: 2.0e-14 (the command), 5.8e-15 (the bearing), 5.3e-15 (the heading), 1.8e-15 (a position).
+  - The in-front ticks, scored ticks, first in-front tick, never and ticks standing are equal. The sum of |e| differs by 5.0e-14; the least distance is equal.
+- **Why (a probe, no life involved).** The harness's Chromium (159.0.8154.112) and node (v22.24.0) give different last bits for some arguments of Math.atan2, sin, cos, tanh and exp. Over 20,000 random arguments the counts that differ are 3,545, 665, 576, 1,421 and 1,866. Math.sqrt and Math.hypot never differ.
+  - Stage 3's world used only adds, multiplies, divides and square roots for exactly this reason (10.2).
+  - **11.3's C1 assumed the two engines' maths agree bit for bit, and they do not.** I took stage 2's C1 holding as proof of that, but stage 2's C1 has a tolerance (9.3).
+  - The chase's world cannot avoid angles, and flyTracking's read-out uses Math.exp and Math.atan2 itself. So no page on this harness can replay the key path bit for bit.
+
+**3. The amendment** (written now, before any registered run is read; the key path and S1 are unchanged).
+- **C1 as first registered** (every tick's fields and every score bit for bit) **stays as a reported row.** Its forecast of 90% is scored as written: it will almost surely miss.
+- **C1′** carries the verdict in its place. On each card life, it HOLDS if:
+  - **exactly equal:** every tick's walk or stand and in-front call (|e| ≤ 15°), and each life's in-front ticks, scored ticks, first in-front tick, never and ticks standing;
+  - **within 1e-9:** every tick's bearing, seen bearing, command, heading and both positions, and each life's sum of |e| and least distance. (1e-9 cm or rad. The try-out's largest difference was 2.0e-14.)
+- **The verdict:** SUPPORTED if S1, CHASE, NULL and C1′ hold. The reader also prints the verdict under the rule first registered, with C1 bit for bit.
+- **Forecast for C1′: 93%**, written after the try-out. The risk is a call that flips when a bearing or a distance falls within about 1e-14 of 15° or 0.3 cm on one of the 1,600 card ticks.
