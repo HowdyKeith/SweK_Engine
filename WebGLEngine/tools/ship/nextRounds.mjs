@@ -459,7 +459,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-wet-ground-from-rayengine",
-        blocker: "OPEN -- idea only; nothing built. Rederive from the cited papers, do not copy code.",
+        blocker: "OPEN for our other rain scenes -- DONE 2026-12-22 for the fly's rain garden (world/rainGarden.mjs and its shader render/rainGardenGpu.mjs, derived from Lekner and Dorf, no code copied): soil darkens as a film builds from the drops that land, puddles mirror the sky, it dries in 20 s. No other scene uses it yet.",
         what: "Wet ground for the rain scenes: darken diffuse colour by up to 45 percent when soaked, drop roughness to about 0.08 while a water film lies on it, and dry over about 20 seconds.",
         how: "Read docs/decisions/0015-wet-ground.md and Lekner and Dorf 1988. Add a wetness value per ground cell, driven by rain hits, applied after the ground material in our shader. Gate: a soaked cell is darker and less rough than a dry one by the stated factors, and drying returns it toward dry on the stated time constant. Compare the look with and without on the rain scene.",
         why: "Found in the RayEngine review. Rain on dry-looking ground is the obvious missing cue in our rain scenes.",
@@ -5587,6 +5587,29 @@ export const NEXT_ROUNDS = [
         what: "Read after v4928 (deferral tranche): still open in part. face/MediaPipeHandTracker.js l.20 defers consumer wiring of the hand metrics, naming cursor->raycast and pinch->grab. Neither exists; the hand-tracking demo, ui/gestureVfx.js and tools/roundhouse/handsBind.mjs consume the metrics in other ways.",
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
+    },
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. What is left:
+    {
+        id: "rain-garden-clouds-and-trees",
+        blocker: "OPEN",
+        what: "Stage 2: clouds with shape and trees that move in the wind, in the garden the fly sees. Today the sky is a drifting overcast and the ground has nothing standing on it.",
+        how: "Trees first: they are the first large thing that moves and is no predator. One tree on the ground a fly can perch on, its branches swaying by a stated wind, in the answer key (world/rainGarden.mjs) and in the shader alike, held to each other as stage 1 is; then a registered set: does a swaying branch set off the escape, dry and in rain? "
+            + "Then the clouds: rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees.",
+        why: "Keith asked (2026-12-22) for wet ground, dynamic trees and dynamic clouds for the flies to roam in, seen by the fly.",
+    },
+    {
+        id: "rain-garden-roaming-flies",
+        blocker: "OPEN -- after rain-garden-clouds-and-trees, and agreed with the chat that trains the flies (its files are not ours to edit).",
+        what: "Stage 3: the fly chat's trained flies live in the garden: they walk, fly, feed and flee in it, and see its weather. Today one fly hovers or walks a circle.",
+        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is a height to stand on, things to perch on, and their day's page pointed at this world. Measure the frame time on the rig first.",
+        why: "It is what the garden was asked for.",
+    },
+    {
+        id: "rain-garden-more-than-one-cell",
+        blocker: "OPEN -- a small registered round in the sandbox, about ten minutes of flights.",
+        what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
+        how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
+        why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so.",
     },
     {
         id: "rigged-hands-from-handcraft",

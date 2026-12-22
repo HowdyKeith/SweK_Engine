@@ -116,5 +116,14 @@ cells, 8 to 16 frames); a coming predator turns on 8 or 9 at once. The Giant Fib
 once, the count at 50 mm/h would be: leaving 0 of 10, passing 0, rings 1 of 10, there-then-gone 7 of 10, coming 10 of 10. If it took six, every false alarm in the record would go and every escape would stay. That threshold was picked
 after seeing the numbers and needs fresh seeds before anyone uses it.
 
+**The finer repeat (1.7; not registered).** All 190 flights again with 256 rays a cell, four times the registered eye (`brain/fly_rain_stage1_fine.json`): the same forecasts hold and the same two miss. Six flights of 190 change their
+answer: one passing flight goes quiet (F3: 1 of 20), one leaving flight at 25 mm/h fires (F4b: 0, 1, 4, 9), and four ring flights fire, so F7 becomes 10 of 10. The coarse eye was hiding some of the rings' effect, not making it.
+
 **What this does not say:** anything about real flies (1.6), about other eyes or predators of other sizes, or about speed on a real card. G3's 20-frame gap in the leaving flight is why single frames of a one-cell alarm should not be
 quoted: whether it comes is repeatable, when it comes is not.
+
+### 2.1 What came of it
+
+`rain-garden.html` is the garden live: from outside, and through the fly's eye, with the rain, the rings and four predators to send. There the rings are on unless switched off, so in heavy rain the fly raises false alarms with nothing
+there; that is F7, not a fault. Next, each its own round: clouds and trees that move (a branch in the wind is a large slow edge, nothing like a drop), then the fly chat's flies roaming in it. For whoever takes the looming model
+further: rings on wet ground are its hardest weather so far, and asking for more than one cell at once is the first thing to try, on fresh seeds.

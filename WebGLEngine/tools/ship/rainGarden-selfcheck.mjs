@@ -69,3 +69,9 @@ ok("every colour the key gives is a stored colour, 0 to 1 (six faces, wet, 600 l
 console.log(" 7 refusals");
 ok("a rate below 0 or not a number, a seed that is not whole, time going backwards and a film below 0 are refused by name", () => [refuses(() => R.makeRain(-1), /makeRain: R/), refuses(() => R.makeRain(NaN), /makeRain: R/), refuses(() => R.makeRain(5, 1.5), /seed 1.5/), refuses(() => R.stepWater(R.makeWater(), null, 2, 1), /time goes forward/), refuses(() => R.makeWater(-1), /makeWater: film/)].find((x) => x !== true) ?? true);
 console.log(failed ? `rainGarden-selfcheck: ${failed} FAILED` : "rainGarden-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);
+
+// SABOTAGE LOG. One fault each in world/rainGarden.mjs, in an overlay copy of the tree: 21 of 21 RED, the untouched control 0 red. Rows gone red in brackets.
+//   a hash constant changed (3) | fbm not faded by the footprint (2) | Fresnel with one polarisation (3) | nothing trapped under the film (4) | fall speed 1 m/s slow (2) | Marshall and Palmer's slope to R^-0.11 (3)
+//   a drop lands where it landed before (1) | landings told a cycle early (2) | landings at the next place (1) | water added ten times over (2) | the ground never dries (2) | film read half a square off (1)
+//   rings at half speed (1) | only one square of rings looked at (1) | one slot for rings (1) | a drop shows the ground from below (1) | wet soil as bright as dry (2) | the predator seen through the ground (1)
+//   puddles everywhere (2) | puddles do not mirror (2) | clouds stand still (1)
