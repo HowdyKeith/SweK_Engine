@@ -5898,6 +5898,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the page can offer a trainer fight that either side can win.",
     },
     {
+        id: "bomber-trainer-headon",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRAINER-HEADON.md): the trainers' head-on fight at scale 2 flown 300 s against regular gunners (3 trainers) and middle gunners (3 and 5), with each trainer's first pass logged; seeds 9201-9264; not yet flown",
+        what: "Trainers have never shot the bomber down head-on with the gunners firing. One pass lands too few hits, the return takes about 135 s of a 90 s fight, and regular gunners stop every returner; middle gunners were never given a longer fight, and why most first passes land nothing is not known.",
+        how: "Registered: three setups, no engine or page change; whether time makes it two-sided, whether regular gunners still stop it, and whether most first passes ever get a firing solution.",
+        why: "Head-on is the one start where a trainer fight still cannot be won.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
