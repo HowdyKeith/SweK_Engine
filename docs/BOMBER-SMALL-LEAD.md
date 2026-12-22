@@ -119,3 +119,5 @@ Bombers shot down of 64:
 - Reading 5 (70): **not shown**.
 - Reading 6 (80): shown.
 - No arm unflyable (90): held.
+
+**Keith's call, 2026-12-22:** "Leave it as is". The page's trainers keep the trim alone, with no lead.
