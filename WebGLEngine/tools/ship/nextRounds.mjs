@@ -5682,7 +5682,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-stern-scale2",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-SCALE2.md): a diagnostic of the default jet astern, plain fight, scale 2 against scale 4 -- seconds within the gunners' 450 m, closing speed, trigger ticks; seeds 5901-5932; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-STERN-SCALE2.md RESULT): astern at scale 2 the jet closes as fast as at 4 (67 m/s) but IT FIRES LESS (1.8 trigger ticks a second against 25.3) and IT STAYS LONGER UNDER THE GUNS (4.8 s against 0, met trivially, said); 12 down and 54 jets lost against 32 and 1. Closing NOT SHOWN. Check passed; seed 15 seen early",
         what: "The page-jet round: astern at scale 2 the jet brings down 13-15 of 32 and loses 52-61 of 96; at scale 4 astern it brought down all 32. Why was not measured.",
         how: "Registered: no change to the fight; every tick within 450 m with the closing speed and the arena's trigger; a check that the lost jets were seen there; three readings.",
         why: "Whether the scale-2 stern losses come from exposure, slow closing, or too little fire.",

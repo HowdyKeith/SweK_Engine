@@ -58,3 +58,44 @@ The reason, written first:
 - It describes; it changes nothing.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberSternScale2.mjs`. Its output, `brain/rig-results/bomber-stern-scale2.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early and found, said again:**
+- Seed 15 (not a round seed) was flown while the tool was written. At scale 2 the jets closed as fast as at scale 4, but fired 2.2 trigger ticks a second against 30.
+- STERN-S4's median seconds within 450 m was 0 there, which makes "at least twice" trivially met.
+- Both were said in the tools' commit before the round was flown.
+- **In the round, STERN-S4's median is again 0,** so reading 1 is met trivially. It is reported, but it is not a ratio.
+
+**The check passed:** 54 of 54 (S2) and 1 of 1 (S4) jets lost to the gunners were seen within 450 m.
+
+| | STERN-S2 | STERN-S4 |
+|---|---|---|
+| bombers shot down (of 32) | 12 | **32** |
+| jets lost to the gunners (of 96) | **54** | 1 |
+| median seconds within 450 m, per jet | 4.8 | 0 |
+| median closing speed within 450 m | 67 m/s | 67 m/s |
+| trigger ticks per second within 450 m | **1.8** | **25.3** |
+| median range on trigger ticks | 387 m | 407 m |
+| median time to the bomber's loss | 13 s | 15 s |
+
+**The readings:**
+1. **Exposure: IT STAYS LONGER UNDER THE GUNS.** 4.8 s against 0; the bar was met trivially, as said above.
+2. **Closing: NOT SHOWN.** 67 m/s at both scales.
+3. **Fire: IT FIRES LESS.** 1.8 trigger ticks a second against 25.3, a fourteenth.
+
+**Expectations:**
+- Came true: reading 1 (weight 55), reading 3 (50), not VOID (85).
+- Did not: reading 2 (15), as expected.
+
+**What it shows.**
+- **Astern at scale 2, the jet closes as fast as at scale 4, but its trigger almost never fires.** So it sits within the gunners' reach, about 5 s each, and the gunners take it.
+- **At scale 4 the trigger fires 14 times as often,** from about the same range. The bomber is down before most jets are within 450 m.
+- The parts trigger fires when the gun line passes within one part's radius of a part. At scale 2 every part is half the size it is at scale 4, so the same aim error misses it.
+- That fits the numbers, but this round does not show it. It measures how often the trigger fires, not why.
+
+**Not measured, said plainly:**
+- The gun line's error astern at scale 2. The stern-nose round's recorder could measure it.
+- Whether the trigger's tolerance should scale with the bomber, which would be a change to the fight.
+
+No default is changed.
