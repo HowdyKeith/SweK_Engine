@@ -1,0 +1,47 @@
+
+=== 2026-12-22T23:54:38.216Z node tools/ship/headToHead182Cmd.mjs read
+[h182] 17 s: landing 0.5 m/s, 0 rad done
+[h182] 47 s: landing 1 m/s, 0 rad done
+[h182] 71 s: landing 2 m/s, 0 rad done
+[h182] 92 s: landing 4 m/s, 0 rad done
+[h182] 105 s: landing 0.5 m/s, 0.0001 rad done
+[h182] 120 s: landing 1 m/s, 0.0001 rad done
+[h182] 140 s: landing 2 m/s, 0.0001 rad done
+[h182] 160 s: landing 4 m/s, 0.0001 rad done
+[h182] 176 s: landing 0.5 m/s, 0.003 rad done
+[h182] 192 s: landing 1 m/s, 0.003 rad done
+[h182] 213 s: landing 2 m/s, 0.003 rad done
+[h182] 233 s: landing 4 m/s, 0.003 rad done
+[h182] 245 s: paired DRAPE done
+[h182] 254 s: paired FOLD done
+[h182] 272 s: paired HANG done
+[h182] 288 s: paired TWIST done
+[h182] 297 s: forms DRAPE done
+[h182] 303 s: forms FOLD done
+[h182] ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h182] landings, a step: largest force error old / new, of the largest force (old / new that counts, over 10 x the vertex's own noise); step's end off LT old / new, LT nudged
+[h182] 0.5 m/s, 0 rad: 0.0e+0 / 0.0e+0 of 0.0e+0 (0.0e+0 / 0.0e+0); 2.7e-6 / 2.7e-6, 3.3e-5 | 2.0e-3 / 1.0e-4 of 3.7e+1 (5.3e-5 / 2.5e-7); 4.2e-5 / 1.0e-5, 4.0e-5 | 2.7e-5 / 2.7e-5 of 1.8e+1 (0.0e+0 / 0.0e+0); 2.5e-7 / 1.3e-7, 3.3e-6
+[h182] 1 m/s, 0 rad: 3.5e-3 / 7.1e-5 of 2.0e+1 (1.8e-4 / 0.0e+0); 1.2e-3 / 4.0e-3, 5.6e-3 | 2.7e-1 / 2.9e-3 of 9.5e+1 (2.8e-3 / 0.0e+0); 7.2e-6 / 7.4e-7, 4.1e-4 | 4.5e-6 / 1.8e-6 of 2.2e+0 (0.0e+0 / 0.0e+0); 3.1e-7 / 1.2e-7, 8.9e-6
+[h182] 2 m/s, 0 rad: 1.6e+1 / 1.5e-3 of 2.4e+1 (6.8e-1 / 6.2e-7); 7.2e-3 / 7.6e-3, 8.6e-3 | 5.1e-1 / 1.2e-3 of 5.7e+1 (9.0e-3 / 0.0e+0); 5.9e-3 / 6.5e-5, 7.9e-3 | 1.0e-5 / 6.8e-6 of 1.1e+1 (0.0e+0 / 0.0e+0); 7.6e-8 / 1.0e-7, 2.2e-7
+[h182] 4 m/s, 0 rad: 1.7e+1 / 1.5e-3 of 3.2e+1 (5.3e-1 / 3.8e-7); 6.9e-3 / 1.2e-3, 9.2e-3 | 8.2e-5 / 2.4e-5 of 3.4e+1 (0.0e+0 / 0.0e+0); 8.6e-7 / 8.6e-7, 1.5e-6 | 3.9e-5 / 4.6e-5 of 2.1e+1 (0.0e+0 / 0.0e+0); 7.7e-7 / 1.1e-6, 3.3e-6
+[h182] 0.5 m/s, 0.0001 rad: 0.0e+0 / 0.0e+0 of 0.0e+0 (0.0e+0 / 0.0e+0); 1.8e-5 / 1.8e-5, 3.3e-5 | 1.4e-3 / 8.7e-5 of 3.5e+1 (3.9e-5 / 0.0e+0); 1.5e-4 / 2.0e-5, 5.7e-5 | 3.4e-6 / 1.1e-5 of 8.3e+0 (0.0e+0 / 0.0e+0); 6.9e-8 / 1.2e-7, 9.4e-7
+[h182] 1 m/s, 0.0001 rad: 3.1e+0 / 6.9e-5 of 6.0e+0 (5.1e-1 / 0.0e+0); 3.7e-3 / 8.6e-4, 2.0e-4 | 2.4e-1 / 7.6e-4 of 1.3e+2 (1.9e-3 / 4.0e-6); 3.0e-4 / 3.0e-6, 1.2e-4 | 7.5e-7 / 1.9e-6 of 3.4e+0 (0.0e+0 / 0.0e+0); 1.3e-7 / 3.0e-8, 9.4e-7
+[h182] 2 m/s, 0.0001 rad: 5.6e+2 / 2.8e-3 of 5.3e+2 (9.8e-1 / 0.0e+0); 5.2e-3 / 7.4e-3, 1.1e-2 | 1.8e-3 / 2.5e-3 of 5.0e+1 (3.2e-5 / 9.3e-7); 1.3e-5 / 1.0e-5, 8.4e-5 | 3.3e-5 / 5.4e-5 of 1.6e+1 (0.0e+0 / 0.0e+0); 7.8e-5 / 6.0e-5, 9.1e-5
+[h182] 4 m/s, 0.0001 rad: 5.6e+2 / 1.9e-3 of 5.3e+2 (9.8e-1 / 0.0e+0); 7.1e-3 / 1.8e-3, 8.2e-3 | 2.9e-4 / 2.8e-4 of 5.2e+1 (2.1e-8 / 1.9e-7); 4.5e-7 / 1.6e-6, 1.3e-5 | 3.2e-4 / 1.3e-4 of 7.9e+1 (0.0e+0 / 1.3e-8); 1.3e-6 / 3.8e-7, 1.2e-5
+[h182] 0.5 m/s, 0.003 rad: 0.0e+0 / 0.0e+0 of 0.0e+0 (0.0e+0 / 0.0e+0); 9.1e-6 / 9.1e-6, 4.4e-5 | 1.3e-2 / 5.2e-4 of 6.6e+1 (1.2e-4 / 0.0e+0); 4.9e-4 / 2.6e-5, 2.5e-5 | 2.1e-3 / 6.1e-4 of 4.1e+1 (5.0e-5 / 0.0e+0); 5.3e-6 / 1.4e-6, 3.1e-5
+[h182] 1 m/s, 0.003 rad: 1.5e-2 / 4.1e-5 of 1.4e+1 (1.1e-3 / 0.0e+0); 5.1e-4 / 4.0e-5, 2.1e-4 | 5.4e-4 / 5.9e-4 of 9.8e+1 (2.3e-6 / 6.0e-6); 1.1e-6 / 1.9e-6, 2.6e-5 | 3.1e-7 / 2.8e-7 of 4.5e-1 (0.0e+0 / 0.0e+0); 1.0e-8 / 8.4e-9, 2.6e-8
+[h182] 2 m/s, 0.003 rad: 4.7e+0 / 9.0e-4 of 2.4e+1 (3.5e-3 / 4.8e-6); 5.1e-3 / 2.8e-5, 6.6e-3 | 1.7e-3 / 9.0e-4 of 8.5e+1 (1.2e-5 / 3.5e-7); 5.5e-5 / 1.6e-5, 1.1e-4 | 3.8e-6 / 4.9e-6 of 5.2e+0 (0.0e+0 / 0.0e+0); 2.7e-8 / 7.1e-8, 1.0e-7
+[h182] 4 m/s, 0.003 rad: 8.7e+0 / 9.0e-4 of 8.5e+1 (1.0e-1 / 5.1e-6); 1.0e-2 / 1.7e-3, 1.2e-2 | 2.9e-4 / 5.1e-5 of 5.6e+1 (0.0e+0 / 0.0e+0); 1.9e-5 / 2.6e-5, 3.8e-4 | 2.8e-6 / 2.2e-6 of 5.3e+0 (0.0e+0 / 0.0e+0); 4.4e-8 / 2.5e-8, 1.7e-7
+[h182] DRAPE paired, new form: worst 4.0e-6 m at step 59, 0 over 0.000005
+[h182] FOLD paired, new form: worst 4.6e-7 m at step 248, 0 over 0.000005
+[h182] HANG paired, new form: worst 5.7e-8 m at step 139, 0 over 0.000005
+[h182] TWIST paired, new form: worst 1.4e-7 m at step 195, 0 over 0.000005
+[h182] DRAPE ms per step old / new: in contact 7.80 / 7.88 (1.010 x, 255 steps); all 7.99 / 8.05 (1.008 x, 300 steps); steps with a visible crossing 0 / 0
+[h182] FOLD ms per step old / new: in contact 6.19 / 6.19 (1.000 x, 139 steps); all 4.36 / 4.50 (1.033 x, 300 steps); steps with a visible crossing 0 / 0
+[h182] ok   1 adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h182] ok   2 20 of 20 runs finished, finite, on their pins
+[h182] ok   3 contact force on 33 of 36 landing steps
+[h182] ok   4 DRAPE: both forms on pairs on 255 steps; FOLD: both forms on pairs on 139 steps
+[h182] largest force error that counts, of the step's largest force: old 9.8e-1, new 6.0e-6 (new over the sheet's noise: 3.8e-5); landing steps beyond LT's noise old 6, new 2
+[h182] MOVES the lab to the new form: yes
+[h182] VERDICT FORCE: FIXED; LANDINGS: HOLD; SAME STEP: AGREES; CLEAN; TIME: NOT SLOWER
