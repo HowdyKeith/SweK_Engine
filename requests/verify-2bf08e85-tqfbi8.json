@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-2bf08e85-tqfbi8",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-22T01:44:32Z",
+ "commit": "2bf08e855b686fb7ee36bf7befe2be68a4b6b80f",
+ "by": "vm",
+ "shipVersion": "v4951",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4951 ship: verify then afterVerdict in a fresh full clone"
+}
