@@ -10,8 +10,9 @@ import { makeBestForward } from "../../physics/learned/nedoNetSimd.mjs";
 
 export const SCENES = Object.freeze(["SOFT", "STIFF", "CHAIN", "TUMBLE"]), ITERS = Object.freeze([5, 10, 20]);
 export const STEPS = Object.freeze({ SOFT: 90, STIFF: 90, CHAIN: 240, TUMBLE: 150 });
-export const FLOOR_J = 1e-9, NEGATIVE = -1e-6, CONVERGED = 0.995, HINGE_BAR = 5e-3, SOFT_DT = 1 / 300, G = 9.81;
-export const isSoft = (scene) => scene === "SOFT" || scene === "STIFF";
+export const FLOOR_J = 1e-9, NEGATIVE = -1e-6, CONVERGED = 0.995, HINGE_BAR = 5e-3, SOFT_DT = 1 / 300;
+const G = 9.81;
+const isSoft = (scene) => scene === "SOFT" || scene === "STIFF";
 export const armsOf = (scene) => (isSoft(scene) ? ["RELEASED", "LOCAL", "LBFGS"] : ["RIGID", "LBFGS"]).flatMap((a) => ITERS.map((k) => `${a}-${k}`));
 
 // ---------- the soft block ----------
@@ -31,7 +32,7 @@ export function softForwards(model, weights) {
 export const softContext = (x) => ({ dt: SOFT_DT, gravity: G, planes: B.floorPlanes(x) });
 /** A converged minimum: L-BFGS as in H101, then again from where that ended with steps judged by gradients, E(a) - E(b) = (g(a) + g(b)).(a - b)/2,
  *  because near the bottom an energy difference is mostly rounding. bench: { evaluate, difference }. */
-export function minimise(model, ctx, from, bench) {
+function minimise(model, ctx, from, bench) {
     const first = lbfgs(model, ctx, from, { ...REFERENCES.h101, stall: 30 }, bench); if (first.atTolerance) return first;
     const seen = [], at = (x) => { let e = seen.find((s) => s.x.every((v, i) => v === x[i])); if (!e) { e = { x: Float64Array.from(x), v: bench.evaluate(x) }; seen.unshift(e); seen.length = Math.min(seen.length, 3); } return e.v; };
     const flat = (a, b) => { const g = at(a).grad, h = at(b).grad; let t = 0; for (let i = 0; i < a.length; i++) if (!model.pinned[Math.floor(i / 3)]) t += 0.5 * (g[i] + h[i]) * (a[i] - b[i]); return t; };
@@ -149,7 +150,7 @@ export function networkAgreement(P, weights, run = (W, n, graph) => makeBestForw
     return { soft, rigid: Math.max(worst(r.direction, Q.direction), worst(r.logScale, Q.new_log_scale)), features: worst(f, Q.features), framesOff: off, frames: D.iterations.length * n, fit };
 }
 /** How badly frame A (by row) turns vertex i's rest neighbourhood onto its current one: the sum of squares the fit minimises. */
-export function ringCost(rest, frames, graph, x, i, A) {
+function ringCost(rest, frames, graph, x, i, A) {
     const Rm = [0, 1, 2].map((p) => [0, 1, 2].map((q) => [0, 1, 2].reduce((s, c) => s + A[3 * p + c] * frames[9 * i + 3 * q + c], 0))), ring = graph[i].map((u) => [0, 1, 2].map((q) => [rest[3 * u + q] - rest[3 * i + q], x[3 * u + q] - x[3 * i + q]])), mean = [0, 1, 2].map((q) => [0, 1].map((k) => ring.reduce((s, r) => s + r[q][k], 0) / ring.length));
     return ring.reduce((s, r) => s + [0, 1, 2].reduce((t, p) => t + (Rm[p].reduce((v, m, q) => v + m * (r[q][0] - mean[q][0]), 0) - (r[p][1] - mean[p][1])) ** 2, 0), 0);
 }

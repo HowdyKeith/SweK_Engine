@@ -54,7 +54,8 @@ ok("6 the command has no exports, keeps the controls out of the 200, drives Shiu
 
 const resF = path.join(ENG, "brain/rig-results/head-to-head175.json");
 if (!fs.existsSync(resF)) console.log("  ----  7 not run: no result yet");
-else { const r = JSON.parse(fs.readFileSync(resF, "utf8")); ok("7 the recorded trials re-grade to the recorded checks and verdict", JSON.stringify(H.checks(r)) === JSON.stringify(r.checks) && JSON.stringify(H.verdictOf(r)) === JSON.stringify(r.verdict), H.verdictOf(r).verdict); }
+else { const r = JSON.parse(fs.readFileSync(resF, "utf8")); ok("7 the recorded trials re-grade to the recorded checks and verdict", JSON.stringify(H.checks(r)) === JSON.stringify(r.checks) && JSON.stringify(H.verdictOf(r)) === JSON.stringify(r.verdict), H.verdictOf(r).verdict);
+    const said = H.report(r); ok("7b the report has a line per side and per check and ends on the graded verdict", H.SIDES.join() === "P,B" && said.length === H.SIDES.length + r.checks.length + 2 && said.at(-1) === "[h175] VERDICT: " + r.verdict.verdict && said[0].includes("port: 5 of 200") && said[1].includes("Shiu's code: 3 of 200"), said.at(-1)); }
 
 console.log(fails ? `[h175] ${fails} FAILED` : "[h175] all checks pass");
 process.exit(fails ? 1 : 0);

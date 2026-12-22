@@ -49,6 +49,11 @@ ok("6 the command has no exports, refuses a software adapter without --allow-sof
     ok("6b timingAt names FUSED's and TILED's medians the right way round", x.fused === 4 && x.tiled === 1 && x.ratio === 0.25, JSON.stringify(x));
 }
 
+{ const said = H.report(good()); ok("2c the report has a line per side and check and ends on the verdict; without a reading it says NOT RUN", said.length === 1 + H.SIDES.length + 6 + 1 && said.at(-1) === "VERDICT 2X FASTER" && /^NOT RUN: x$/.test(H.report({ notRun: "x" })[1])); }
+{ // 6c a sheet stepped by one network with the other shadowing it
+    const W = loadWeights(R.manifest, R.bytes), js = async (i, p, g) => forward(W, i, p, g), off = async (i, p, g) => { const o = forward(W, i, p, g); return { ...o, update: o.update.map((v, q) => (q === 30 ? v + 1e-4 : v)) }; };
+    const same = await H.sheetSteps("HANG", js, js, 2), odd = await H.sheetSteps("HANG", off, js, 2);
+    ok("6c sheetSteps reads zero between a network and itself, and sees one coordinate off", same.worst === 0 && same.worstStep === -1 && same.steps === 2 && same.iterations === 10 && same.finite && odd.worst > 1e-6 && odd.worstStep >= 0, `off by ${odd.worst.toExponential(1)} m`); }
 const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  7 not run: " + skip);
 else {

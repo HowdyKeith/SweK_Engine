@@ -81,7 +81,8 @@ ok("5 the command has no exports, loads both sets from physics/learned/nedo with
 const resF = path.join(ENG, "brain/rig-results/head-to-head174.json");
 if (!fs.existsSync(resF)) console.log("  ----  7 not run: no result yet");
 else { const R = JSON.parse(fs.readFileSync(resF, "utf8"));
-    ok("7 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict); }
+    ok("7 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict);
+    const said = H.report(R); ok("7b the report has a line per check and ends on the graded verdict", said.at(-1) === "[h174] VERDICT: " + R.verdict.verdict && said.filter((l) => /^\[h174\] (ok  |FAIL) /.test(l)).length === R.checks.length, said.at(-1)); }
 
 console.log(fails ? `[h174] ${fails} FAILED` : "[h174] all checks pass");
 process.exit(fails ? 1 : 0);

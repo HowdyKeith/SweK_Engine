@@ -16,6 +16,8 @@ import * as H35 from "./headToHead135.mjs";
 import * as RP from "../../physics/learned/nedoResidentPairs.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { packContact } from "../../physics/learned/nedoResidentContact.mjs";
+import { makeNedoGpuFused } from "../../physics/learned/nedoWgslFused.mjs";
+import { makeDatGpu } from "../../physics/learned/datWgsl.mjs";
 import { createState } from "../../physics/learned/nedoSolver.mjs";
 import { SELF_CONTACT } from "../../physics/xpbd/clothSelfContact.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
@@ -64,6 +66,11 @@ const folded = (seed, gap, sc = S) => { const x = Float64Array.from(sc.sc.rest),
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead177Cmd.mjs"), "utf8");
 ok("6 the command has no exports, refuses a software adapter without --allow-software, and a smoke writes no file", !/^export /m.test(cmd) && /!H\.adapterIsHardware\(name\) && !SMOKE/.test(cmd) && /if \(SMOKE\) return;/.test(cmd) && /i >= 0 && SMOKE \? args\[i \+ 1\] : d/.test(cmd));
 
+{ const said = H.report(good()); ok("2c the report has a line per scene and check and ends on the verdict; without a reading it says NOT RUN", said.length === 1 + 3 + H.checks(good()).length + 1 && said.at(-1) === "VERDICT " + H.verdictOf(good()) && said[1] === "DRAPE: L 10.00, R 99.00, G 8.00, LT 5.00, GT 4.00 ms per step" && /^NOT RUN: x$/.test(H.report({ notRun: "x" })[1])); }
+{ // 6b the timing loop, on stand-ins that log what each arm was bound with and cost a known time
+    let clock = 0; const log = [], made = (net, ms) => ({ bind: (m, g, o) => { const e = { net, dispatch: o.dispatch, steps: 0, gone: false }; log.push(e); return { stats: { pairs: 0, submissions: 1, halts: 0, retakes: 0 }, step: async () => { e.steps++; clock += o.dispatch === "indirect" ? 7 : ms; }, destroy: () => { e.gone = true; } }; } });
+    const still = async (i) => { clock += 0.1; return { update: new Float64Array(i.gradient.length), logScale: [-9, -9, -9] }; }, t = await H.runScene("TWIST", { networks: { fused: still, tiled: null }, residents: { fused: made("fused", 5), tiled: made("tiled", 3) } }, { steps: 3, now: () => clock });
+    ok("6b runScene books each arm's time under its own name, with the network and dispatch its name stands for", Object.keys(t).join() === "I,D,L0,DT" && t.I.median === 7 && t.D.median === 5 && t.DT.median === 3 && Math.abs(t.L0.median - 2) < 1e-9 && log.map((e) => `${e.net}/${e.dispatch}/${e.steps}/${e.gone}`).join(" ") === "fused/indirect/3/true fused/direct/3/true tiled/direct/3/true" && H.CONTACT_SCENES.join() === "DRAPE,FOLD", JSON.stringify(Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.median])))); }
 const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  7-10 not run: " + skip);
 else {
@@ -100,6 +107,8 @@ else {
       for (let k = 0; k < 2; k++) { await I.step(a, H35.ctxAt(W, a.positions, k), { iterations: 2 }); await D.step(b, H35.ctxAt(W, b.positions, k), { iterations: 2 }); }
       await fused.step(e, H35.ctxAt(W, e.positions, 0), { iterations: 1 }); await passes.step(f, H35.ctxAt(W, f.positions, 0), { iterations: 1 });
       ok("9 direct and indirect dispatch give the same bits on TWIST, and so do the fused network and H119's", same(a.positions, b.positions) && same(e.positions, f.positions) && H35.maxDiff(a.positions, W.sc.rest) > 1e-6); }
+    { const F = makeNedoGpuFused(dev, o), parts = { networks: { fused: (i, p, g) => F.forward(i, p, g) }, dat: makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }), residents: { fused: makeNedoResident(dev, { ...o, network: "fused" }) } }, p = await H.runPaired("FOLD", parts, { steps: 2 });
+      ok("9b runPaired takes both resident steps from the lab path's state and finds them the same on FOLD's first two steps", p.steps === 2 && p.finite && p.worst <= H.PAIRED_TOL && p.oddWorst <= H.EDGE_TOL && p.worstL > 0 && p.worstL < 1e-4, `worst ${p.worst.toExponential(1)} m, against the lab path ${p.worstL.toExponential(1)} m`); }
     const refuses = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } };
     ok("10 refused: device pairs without self-contact, direct dispatch on a step that can halt, an unknown dispatch or network; and the device reported no error", refuses(() => tiled.bind(S.model, S.graph, { devicePairs: true }), /needs selfContact/) && refuses(() => bind({ dispatch: "direct" }), /can halt/) && refuses(() => bind({ dispatch: "x" }), /no dispatch/) && refuses(() => makeNedoResident(dev, { ...o, network: "x" }), /no network/) && errors === 0);
 }

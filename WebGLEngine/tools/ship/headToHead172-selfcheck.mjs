@@ -39,6 +39,7 @@ ok("3 the runner gives H170's counts, Hz and mean spikes arm for arm, on the mai
    && a.hz === theirs.arms[j].hz && Math.abs(a.spikes - theirs.arms[j].spikes) < 1e-9) && /from "\.\.\/\.\.\/brain\/lifShiuWgsl\.mjs"/.test(fs.readFileSync(path.join(ENG, "tools/ship/headToHead172.mjs"), "utf8")),
    mine.arms.map((a) => a.hz.toFixed(1)).join(","));
 const st = L.makeState(7, 36); L.stepCpuActive(graph.net, L.inputsOf(7, { rate: Float64Array.from([200, 0, 0, 0, 0, 0, 0]) }), st, 1500, { seed: 1 });
+{ const a = H170.arms().find((x) => x.name === H.RUNAWAY_ARM), one = H.runArm(graph, a, { seeds: [2], steps: 1500 }), full = mine.arms.find((x) => x.name === H.RUNAWAY_ARM); ok("3a runArm on one seed is that seed of the full reading", !!a && one.perSeed.length === 1 && one.perSeed[0] === full.perSeed[2] && one.perSeed[0] > 0, String(one.perSeed[0])); }
 ok("3b perSeed holds each seed's whole-brain spike total, in seed order", mine.arms[0].perSeed.length === 3 && mine.arms[0].perSeed[1] === st.spikes.length
    && Math.abs(mine.arms[0].spikes - mine.arms[0].perSeed.reduce((s, x) => s + x, 0) / 3) < 1e-9);
 
@@ -86,7 +87,8 @@ ok("7 the command has no exports, reads v630 through ensureData with PINS_630, a
 const resF = path.join(ENG, "brain/rig-results/head-to-head172.json");
 if (!fs.existsSync(resF)) console.log("  ----  8 not run: no result yet");
 else { const R = JSON.parse(fs.readFileSync(resF, "utf8")), cks = H.checks(R), v = H.verdictOf(R, cks);
-    ok("8 the recorded result re-grades to its own checks and verdict", JSON.stringify(cks.map((c) => c.ok)) === JSON.stringify(R.checks.map((c) => c.ok)) && v.verdict === R.verdict.verdict, v.verdict); }
+    ok("8 the recorded result re-grades to its own checks and verdict", JSON.stringify(cks.map((c) => c.ok)) === JSON.stringify(R.checks.map((c) => c.ok)) && v.verdict === R.verdict.verdict, v.verdict);
+    const L8 = H.report(R); ok("8b the report has a line per port arm, Brian2 arm and check, and ends on the graded verdict", L8.length === R.port.arms.length + R.brian2.length + R.checks.length + 2 && L8.at(-1) === `[h172] VERDICT: ${v.verdict}`, L8.at(-1)); }
 
 console.log(fails ? `[h172] ${fails} FAILED` : "[h172] all checks pass");
 process.exit(fails ? 1 : 0);

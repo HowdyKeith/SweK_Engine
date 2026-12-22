@@ -12,7 +12,8 @@ import { triangleClosest, edgeEdgeClosest, SELF_CONTACT } from "../../physics/xp
 
 export { median, adapterIsHardware };
 export const STEPS = 150, WORTH = 0.8, PAIRED_TOL = 5e-6, EDGE_TOL = 1e-6, MIN_CONTACT_STEPS = 10;
-export const CONTACT_SCENES = Object.freeze(["DRAPE", "FOLD"]), PLAIN_SCENE = "TWIST";
+export const CONTACT_SCENES = Object.freeze(["DRAPE", "FOLD"]);
+const PLAIN_SCENE = "TWIST";
 // arm: [path, network, bind options]
 export const ARMS = Object.freeze({
     L: ["host", "fused"], R: ["resident", "fused", {}], G: ["resident", "fused", { devicePairs: true }], LT: ["host", "tiled"], GT: ["resident", "tiled", { devicePairs: true }],
@@ -89,7 +90,7 @@ export function checks(r) {
     ];
 }
 const under = (r, scenes, a, b) => scenes.every((s) => { const x = r.scenes[s] || {}; return !!(x[a] && x[b]) && x[a].median <= WORTH * x[b].median; });
-export const partsOf = (r) => ({ contact: under(r, CONTACT_SCENES, "G", "L"), tiled: under(r, CONTACT_SCENES, "GT", "LT"), indirect: under(r, [PLAIN_SCENE], "D", "I") });
+const partsOf = (r) => ({ contact: under(r, CONTACT_SCENES, "G", "L"), tiled: under(r, CONTACT_SCENES, "GT", "LT"), indirect: under(r, [PLAIN_SCENE], "D", "I") });
 export function verdictOf(r) {
     const p = partsOf(r), t = `SELF-CONTACT: ${p.contact ? "" : "NOT "}WORTH IT; WITH THE TILED NETWORK: ${p.tiled ? "" : "NOT "}WORTH IT; INDIRECT DISPATCH: ${p.indirect ? "" : "NOT "}THE COST`, bad = checks(r).filter((c) => !c.pass);
     return bad.length ? `NOT WEIGHED (${bad.map((c) => c.id).join(", ")}; unweighed: ${t})` : t;

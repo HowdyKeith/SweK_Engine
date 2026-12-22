@@ -12,7 +12,8 @@ export const PINS_630 = Object.freeze({
 });
 export const FOUND_630 = Object.freeze({ SUGAR: 21, IR94E: 18, BITTER: 20, JO_CE: 69, JO_F: 60 });
 export const BAR_FACTOR = 5, H170_BAR = H170.RUNAWAY, SEEDS = H170.SEEDS, STEPS = H170.STEPS;
-export const RUNAWAY_ARM = "sugar200+ir94e200", BASE_ARM = "sugar200";
+export const RUNAWAY_ARM = "sugar200+ir94e200";
+const BASE_ARM = "sugar200";
 export const STRONG_IR = Object.freeze(["sugar100+ir94e200", "sugar140+ir94e200", "sugar200+ir94e200"]);
 export const BRIAN2_ARMS = Object.freeze([
     { conn: "v783", name: BASE_ARM }, { conn: "v783", name: RUNAWAY_ARM }, { conn: "v630", name: BASE_ARM }, { conn: "v630", name: RUNAWAY_ARM }]);

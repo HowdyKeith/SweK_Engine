@@ -4,7 +4,8 @@ import * as H170 from "./headToHead170.mjs";
 import * as H172 from "./headToHead172.mjs";
 
 export const ARM = H172.RUNAWAY_ARM, SIDES = Object.freeze(["P", "B"]), SEEDS = Object.freeze(Array.from({ length: 200 }, (_, i) => 100 + i));
-export const BAR = 80000, LATE_BAR = 40000, FOUND = 38, ALPHA = 0.05, MARGIN = 0.10, Z = 1.959963984540054;
+export const BAR = 80000, LATE_BAR = 40000, FOUND = 38, ALPHA = 0.05, MARGIN = 0.10;
+const Z = 1.959963984540054;
 export const CONTROLS = Object.freeze({ P: Object.freeze({ 1: 294858, 5: 365238 }), B: Object.freeze({ 0: 18620, 3: 21467 }) });
 
 /** One port trial in the harness's line shape: { side, seed, found, total, right, finite }. */

@@ -64,7 +64,7 @@ export function checks(r) {
         { id: 6, pass: SIDES.every((s) => r.timing.some((t) => t.side === s && pos(t.fused) && pos(t.tiled))), what: `${r.timing.length} sides timed` },
     ];
 }
-export const speedOf = (r) => { const t = r.timing.find((x) => x.side === AT); return !t ? "NOT TIMED" : t.tiled <= TWICE * t.fused ? "2X FASTER" : t.tiled <= FASTER * t.fused ? "FASTER" : "NOT FASTER"; };
+const speedOf = (r) => { const t = r.timing.find((x) => x.side === AT); return !t ? "NOT TIMED" : t.tiled <= TWICE * t.fused ? "2X FASTER" : t.tiled <= FASTER * t.fused ? "FASTER" : "NOT FASTER"; };
 export function verdictOf(r) { const bad = checks(r).filter((c) => !c.pass); return bad.length ? `NOT WEIGHED (${bad.map((c) => c.id).join(", ")}; ${speedOf(r)} unweighed)` : speedOf(r); }
 export function report(r) {
     if (!r.accuracy) return [`ADAPTER ${r.adapter || "none"}`, `NOT RUN: ${r.notRun || "not a hardware adapter (H103's rule); --allow-software for a smoke"}`];

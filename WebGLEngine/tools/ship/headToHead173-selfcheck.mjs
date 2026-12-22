@@ -8,6 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead173.mjs";
+import * as H138 from "./headToHead138.mjs";
+import { loadWeights } from "../../physics/learned/nedoNet.mjs";
+import { makeBestForward } from "../../physics/learned/nedoNetSimd.mjs";
 import * as H107 from "./headToHead107.mjs";
 import * as H35 from "./headToHead135.mjs";
 import * as H136 from "./headToHead136.mjs";
@@ -44,13 +47,18 @@ ok("4e DISAGREES on drift over 5e-6 (not at it) or a pair-set mismatch, naming t
    && V(W((x) => { x.paired.pairMismatches = [99]; })).includes("pair sets differ on 1 step(s)"));
 ok("4f NOT CLEAN names each run with a visible crossing and its first step", V(W((x) => { x.runs[2].visible = 4; x.runs[2].firstVisible = 201; x.runs[8].visible = 1; x.runs[8].firstVisible = 260; })) === "AGREE; NOT CLEAN (C seed 2 from step 201, R seed 3 from step 260)");
 
+{ // 4g: a run through the round's own wrapper is H138's on FOLD
+    const S = H35.sceneFor(H.SCENE), dir = path.join(ENG, "physics/learned/nedo/nedo-2026-12-08"), W = loadWeights(JSON.parse(fs.readFileSync(dir + ".manifest.json", "utf8")), new Uint8Array(fs.readFileSync(dir + ".f32.bin"))), arms = { forward: makeBestForward(W, S.model.n, S.graph) };
+    const a = await H.runVisible("C", H.SEEDS[1], arms, { steps: 2 }), b = await H138.runOne("FOLD", "C", H.SEEDS[1], arms, { steps: 2 });
+    ok("4g runVisible is H138's run on FOLD, the same reading", JSON.stringify(a) === JSON.stringify(b) && a.scene === "FOLD" && a.steps === 2 && a.finite && a.pins, `${a.steps} steps`); }
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead173Cmd.mjs"), "utf8");
 ok("5 the command has no exports, writes head-to-head173.json, runs the paired run then C and R from every start", !/^export /m.test(cmd) && /head-to-head173\.json/.test(cmd) && /H\.runPaired\(arms/.test(cmd) && /for \(const p of H\.PATHS\) for \(const seed of H\.SEEDS\)/.test(cmd) && /H\.pairedSummary\(rows\)/.test(cmd));
 
 const resF = path.join(ENG, "brain/rig-results/head-to-head173.json");
 if (!fs.existsSync(resF)) console.log("  ----  6 not run: no result yet");
 else { const R = JSON.parse(fs.readFileSync(resF, "utf8"));
-    ok("6 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict); }
+    ok("6 the recorded result re-grades to its own checks and verdict", JSON.stringify(H.checks(R).map((c) => c.pass)) === JSON.stringify(R.checks.map((c) => c.pass)) && H.verdictOf(R).verdict === R.verdict.verdict, H.verdictOf(R).verdict);
+    const said = H.report(R); ok("6b the report has a line per check and ends on the graded verdict", said.at(-1) === "[h173] VERDICT: " + R.verdict.verdict && said.filter((l) => /^\[h173\] (ok  |FAIL) /.test(l)).length === R.checks.length, said.at(-1)); }
 
 console.log(fails ? `[h173] ${fails} FAILED` : "[h173] all checks pass");
 process.exit(fails ? 1 : 0);
