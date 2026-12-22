@@ -94,3 +94,5 @@ Keith, 2026-12-22: "Register confirmation", after the three decisions (`docs/BOM
 - Trainer fights were not flown.
 - It covers scale 2 and `regular` gunners only.
 - It does not say which of the three changes makes the page one-sided; this round flew them only together.
+
+**Keith's call, 2026-12-22:** "Keep it as is". The page keeps the new setup: no slide, no line-up for beam-start jets, and 1.15x radii in jet fights. The page accepts that the fights are close to one-sided.

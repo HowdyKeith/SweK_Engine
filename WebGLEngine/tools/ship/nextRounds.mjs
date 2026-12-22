@@ -5857,7 +5857,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-page-confirm",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PAGE-CONFIRM.md, RESULT): NEW downs 118 of 128 (beam 23 vs OLD 1, behind 31 vs 28, head-on 32 vs 30, mixed 32 vs 26) and loses 71 jets against 134; readings 1, 2 and 4 shown, reading 3 NOT SHOWN (10 of 128 survive, 12 needed): the new page is close to one-sided for the jets, Keith's call",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PAGE-CONFIRM.md, RESULT): NEW downs 118 of 128 (beam 23 vs OLD 1, behind 31 vs 28, head-on 32 vs 30, mixed 32 vs 26) and loses 71 jets against 134; readings 1, 2 and 4 shown, reading 3 NOT SHOWN (10 of 128 survive, 12 needed): the new page is close to one-sided for the jets; Keith kept it as is (2026-12-22)",
         what: "The three decisions (commit 77cf6cb) were each measured, but not together: the beam fix kept the slide on the other jets, and the no-slide round flew radii as they were.",
         how: "Registered: eight arms, no code change; NEW exactly as bomber.html builds it; bombers down and jets lost; four readings, with what they mean written first.",
         why: "Whether the page's new setup does, flown whole, what its parts promised.",
