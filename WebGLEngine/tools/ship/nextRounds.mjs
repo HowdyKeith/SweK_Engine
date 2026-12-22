@@ -5584,7 +5584,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-sternnose",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-STERNNOSE.md): the gun line astern, STERN and STERN SHARP, first attack within the trigger range -- pitch and yaw error against the parts trigger's aim, the path/attitude split, a tick-by-tick check; seeds 4501-4532; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-STERNNOSE.md RESULT): THE NOSE IS OFF IN PITCH -- STERN SHARP's median absolute pitch error 0.0403 rad against STERN's 0.0055 (yaw 0.0034); not low (signed -0.0073, NOT SHOWN); yaw NOT SHOWN. On the trigger 13% of ticks against 54%. The gun line swings both ways around the aim. Check agreed on every tick; seed 15 seen early",
         what: "The stern-loss round: STERN SHARP's jets sit 14 m below the bomber's centre and spend 5.3 s in the gunners' reach against STERN's 0.13 s, because their bombers do not come down. Where their gun line points astern was not measured.",
         how: "Registered: the nose and nose-down recorders, imported, on each jet's first attack astern; the nose re-run's check; readings for pitch, yaw, and a low nose.",
         why: "Whether the sharp jets kill slowly astern because their gun line is off in pitch, sideways, or low.",

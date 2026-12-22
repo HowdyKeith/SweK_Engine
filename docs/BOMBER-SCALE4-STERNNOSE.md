@@ -61,3 +61,42 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 64 fights, about a minute. The tool will be `tools/ship/bomberScale4SternNose.mjs`. Its output, `brain/rig-results/bomber-scale4-sternnose.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. STERN SHARP's median absolute pitch error was 0.022 rad against STERN's 0.006, signed about zero, 16.5 m below the bomber. That was said in the tools' commit before the round was flown.
+
+**The check passed:** every one of 8,822 (STERN) and 23,999 (STERN SHARP) recorded ticks agreed with the arena's own trigger decision.
+
+| first attack, within the trigger range | STERN | STERN SHARP |
+|---|---|---|
+| recorded ticks | 8,822 | 23,999 |
+| trigger ticks | 4,783 (**54%**) | 3,067 (**13%**) |
+| median absolute pitch error | 0.0055 rad | **0.0403 rad** |
+| median absolute yaw error | 0.0015 rad | 0.0034 rad |
+| median signed pitch error | -0.0042 | **-0.0073** |
+| median path term | -0.020 | -0.034 |
+| median attitude term | +0.013 | +0.024 |
+| median height above the bomber's centre | -7.0 m | -13.3 m |
+| median range | 510 m | 406 m |
+
+**The readings:**
+1. **Pitch: THE NOSE IS OFF IN PITCH.** 0.0403 rad is over seven times STERN's and twelve times its own yaw error.
+2. **Yaw: NOT SHOWN.**
+3. **Low: NOT SHOWN.** The median signed pitch error is -0.0073, nowhere near the -0.05 bar.
+
+**Expectations:**
+- Came true: reading 1 (weight 55) and not VOID (85).
+- Did not: reading 2 (15) and reading 3 (40).
+
+**What it shows.**
+- **Astern, the sharp jet's gun line is off in pitch, but not one way:** a median absolute error of 0.040 rad around a signed median of almost zero.
+- So it is pitched sometimes above and sometimes below the parts, and on the trigger only 13% of the time against STERN's 54%.
+- That kills slowly. The stern-loss round showed the cost: a jet that does not bring its bomber down sits under the guns.
+- It is not the head-on finding repeated. There the gun line was held low by the break's dive. Here it swings both ways.
+
+**Not measured, said plainly:**
+- **The swing itself:** how often the nose crosses the aim, and whether the sharp loop is oscillating. A loop with three times the gain on height and pitch, chasing a bomber that moves, would do this. This round shows only the spread, not its period.
+- Which of the height loop and the pitch loop drives it.
+
+No default is changed.
