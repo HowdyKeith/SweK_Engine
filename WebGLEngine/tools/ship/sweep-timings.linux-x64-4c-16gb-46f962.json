@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T16:06:42.937Z",
+ "captured": "2026-12-22T16:17:37.664Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -180,7 +180,8 @@
   "tools/ship/bomberTrainerChance-selfcheck.mjs": 5941,
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": 9710,
   "tools/ship/bomberTrainer240-selfcheck.mjs": 18270,
-  "tools/ship/bomberHeadonAim-selfcheck.mjs": 5841
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": 5841,
+  "tools/ship/bomberAimGunners-selfcheck.mjs": 9070
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -360,7 +361,8 @@
   "tools/ship/bomberTrainerChance-selfcheck.mjs": "2026-12-22T15:22:12.637Z",
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": "2026-12-22T15:41:36.629Z",
   "tools/ship/bomberTrainer240-selfcheck.mjs": "2026-12-22T15:48:43.083Z",
-  "tools/ship/bomberHeadonAim-selfcheck.mjs": "2026-12-22T16:06:42.937Z"
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": "2026-12-22T16:06:42.937Z",
+  "tools/ship/bomberAimGunners-selfcheck.mjs": "2026-12-22T16:17:37.664Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -540,7 +542,8 @@
   "tools/ship/bomberTrainerChance-selfcheck.mjs": "alone",
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": "alone",
   "tools/ship/bomberTrainer240-selfcheck.mjs": "alone",
-  "tools/ship/bomberHeadonAim-selfcheck.mjs": "alone"
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": "alone",
+  "tools/ship/bomberAimGunners-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -720,7 +723,8 @@
   "tools/ship/bomberTrainerChance-selfcheck.mjs": 0,
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": 0,
   "tools/ship/bomberTrainer240-selfcheck.mjs": 0,
-  "tools/ship/bomberHeadonAim-selfcheck.mjs": 0
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": 0,
+  "tools/ship/bomberAimGunners-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1524,6 +1528,11 @@
    4388,
    6754,
    5841
+  ],
+  "tools/ship/bomberAimGunners-selfcheck.mjs": [
+   10135,
+   10178,
+   9070
   ]
  }
 }
