@@ -71,3 +71,54 @@ Any reading that is not met reads "**NOT SHOWN**".
 - More trainers also means more team-mates to collide with. Spacing is not added, so a failure of REG-5 or REG-8 may be collisions; the trainers' ends will show it.
 
 **Cost:** 640 fights. The tool will be `tools/ship/bomberTrainerChance.mjs`, and it can fly the seeds in parallel shares, since each fight depends only on its seed and arm. Its output, `brain/rig-results/bomber-trainer-chance.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberTrainerChance.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, MID-3 and MID-5 had already downed bombers. Nine sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 640 fights.** No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 32:
+
+| setup | beam | behind | head-on | mixed | down of 128 | survived |
+|---|---|---|---|---|---|---|
+| REG-3 | 0 | 0 | 0 | 0 | **0** | 128 |
+| REG-5 | 0 | 1 | 0 | 0 | **1** | 127 |
+| REG-8 | 0 | 1 | 0 | 2 | **3** | 125 |
+| MID-3 | 9 | 14 | 0 | 18 | **41** | 87 |
+| MID-5 | 17 | 17 | 0 | 21 | **55** | 73 |
+
+What happened to the trainers:
+
+| setup | flown | shot down | collided | still flying | fights with a hit on the bomber |
+|---|---|---|---|---|---|
+| REG-3 | 384 | 291 | 50 (13 %) | 43 | 24 |
+| REG-5 | 640 | 388 | 144 (23 %) | 108 | 33 |
+| REG-8 | 1024 | 470 | 355 (35 %) | 199 | 46 |
+| MID-3 | 384 | 111 | 122 (32 %) | 151 | 76 |
+| MID-5 | 640 | 112 | 274 (43 %) | 254 | 91 |
+
+**THE READINGS:**
+1. **NOT SHOWN:** five trainers against `regular` gunners down 1 of 128. 12 needed.
+2. **NOT SHOWN:** eight down 3.
+3. **MIDDLE GUNNERS MAKE IT TWO-SIDED:** 41 down, 87 survive.
+4. **MIDDLE GUNNERS AND FIVE MAKE IT TWO-SIDED:** 55 down, 73 survive.
+5. **HEAD-ON STAYS HOPELESS:** 0 of 128.
+
+**What it means (per the meaning written first).**
+- **The gunners' skill is the lever, not the number of trainers.** A skill between `regular` and `green` would give the page a two-sided trainer fight. Adding one is Keith's call.
+- **The page's own number box does not do it.** Setting five fighters against `regular` gunners changes almost nothing, so there is no case here for moving the default of three.
+- **Head-on needs its own fix.** No setup downed a bomber from head-on. Trainers do land hits there (9 to 17 fights of 32), but never enough, and in 90 s most do not come back.
+
+**What the trainers' ends add.**
+- **More trainers are partly spent on each other.** The gunners shoot down more as well, but collisions rise from 13 % at three trainers to 35 % at eight. This round does not say how eight would do if they kept apart.
+- **Against MIDDLE gunners, collisions cost the trainers more than the gunners do** (122 against 111 with three; 274 against 112 with five).
+
+**Expectations against the outcome:**
+- Reading 1 (25): not shown.
+- Reading 2 (50): not shown.
+- Reading 3 (50): shown.
+- Reading 4 (55): shown.
+- Reading 5 (85): shown.
+- REG-3 downs at most 3 (95): held, 0.
+- No arm unflyable (95): held.

@@ -5892,7 +5892,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-chance",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRAINER-CHANCE.md): the page's trainer fight at scale 2 with 3, 5 and 8 trainers against regular gunners, and 3 and 5 against gunners halfway between regular and green; seeds 9001-9032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINER-CHANCE.md, RESULT): the gunners' skill is the lever, not the number: gunners halfway between regular and green make it two-sided (3 trainers down 41 of 128, 5 down 55), while 5 and 8 trainers against regular gunners down 1 and 3; head-on 0 in every setup. Adding a middle skill to bomber.html is Keith's call",
         what: "Three trainers down 0 of 128 bombers against regular gunners and nearly all of them, bar head-on, against green. The rounds that changed how trainers fly did not fix it; their number and an in-between gunner skill were never flown.",
         how: "Registered: twenty arms, no engine or page change; five readings, with what they mean written first; rammed bombers counted apart from survivors.",
         why: "Whether the page can offer a trainer fight that either side can win.",
