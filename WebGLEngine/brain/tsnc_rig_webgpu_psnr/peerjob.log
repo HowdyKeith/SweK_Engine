@@ -1,0 +1,5 @@
+[study] tsnc-webgpu-psnr (fly, 1 parts, 1 at once): What the WGSL decode on the rig's GPU costs in dB against the source images (and against decodeCpu), at 2048, on the bundles of the low and high studies; Intel's own scores are the control -- about ten minutes
+[study] tsnc-webgpu-psnr part 1/1: node tools/ship/tsncWebgpuPsnrStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-webgpu-psnr
+[study] tsnc-webgpu-psnr part 1/1 exit 0 in 423.4 s
+[study] render/tsnc-webgpu-psnr.json: produced, 17432 bytes, returned as rig-out/tsnc-webgpu-psnr--tsnc-webgpu-psnr.json
+[study] tsnc-webgpu-psnr: FLOWN (423 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-webgpu-psnr-report.json
