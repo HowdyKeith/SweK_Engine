@@ -11,5 +11,6 @@
  "commit": "847fc45656dd040421facbaf108da5134cc8780c",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round U read: VPX physics gap (gravity, speed, flipper hit, map) on one yardstick vs our sim; kick check mended; rows U0-UT from VPXLOOPU_JSON"
+ "note": "Round U read: VPX physics gap (gravity, speed, flipper hit, map) on one yardstick vs our sim; kick check mended; rows U0-UT from VPXLOOPU_JSON",
+ "sig": "f88854b56548de8c73828d43314582e126b460f66c15a22542b9dbd4cd2ce0ba"
 }
