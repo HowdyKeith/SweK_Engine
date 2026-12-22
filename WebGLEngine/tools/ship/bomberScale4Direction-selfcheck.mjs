@@ -45,7 +45,7 @@ ok("the readings: the ram round's three; the first attack at half BASE's; the gu
     T.report(plant(sp)).stern.toGunners === 14, J([R.stern, R.beam, R["stern-sharp"]]));
 const src = fs.readFileSync(path.join(HERE, "bomberScale4Direction.mjs"), "utf8"), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the line-up arena builds from its kind, defaulting to head-on; STERN SHARP passes the sharp pilot; refuses to fly twice; this gate flies no seed of the round",
-    /kind = "head-on" \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{/.test(lu) && /\{ kind: KIND\[arm\], basePilot: SH\.sharpPilot \}/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
+    /kind = "head-on"(, gunners = "regular")? \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{/.test(lu) && /\{ kind: KIND\[arm\], basePilot: SH\.sharpPilot \}/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);
