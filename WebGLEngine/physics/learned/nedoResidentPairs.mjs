@@ -24,9 +24,9 @@ export const wkWords = (n, E) => WK_HEAD + n + E + 1 + n;
 /** Words of the pair buffer at a capacity: 5 a pair | rows (n + 1) | slots (4 a pair) | the pair count. */
 export const prWords = (n, cap) => 9 * cap + n + 2;
 
-/** The contact kernels with the pair count read from the buffer: the uniform's count is the capacity, which fixes the offsets. */
-export function contactWgslOnDevice() {
-    let t = CONTACT_WGSL;
+/** The contact kernels (as given: H182 hands them in its edge form) with the pair count read from the buffer: the uniform's count is the capacity, which fixes the offsets. */
+export function contactWgslOnDevice(code = CONTACT_WGSL) {
+    let t = code;
     const swap = (a, b, times) => { if (t.split(a).length - 1 !== times) throw new Error("nedoResidentPairs: CONTACT_WGSL has moved: " + a); t = t.split(a).join(b); };
     swap("if (k >= 12u * PU.count ||", "if (k >= 12u * np() ||", 1); swap("if (k >= PU.count ||", "if (k >= np() ||", 2);
     swap("fn pid(p: u32, c: u32)", "fn np() -> u32 { return pr[9u * PU.count + S.n + 1u]; }\nfn pid(p: u32, c: u32)", 1);

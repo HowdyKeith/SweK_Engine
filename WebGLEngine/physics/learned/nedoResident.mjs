@@ -31,7 +31,7 @@ import { PHASES, nedoKernelWide, elementsOf, gridOf } from "./nedoWgslWide.mjs";
 import { stretchingCoefficients, NEDO_PHYSICS } from "../xpbd/incrementalPotential.mjs";
 import { NEDO_SOLVER, datRadius, maxLogScale } from "./nedoSolver.mjs";
 import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from "./nedoResidentContact.mjs";
-import { pairConstants } from "./clothPairsWgsl.mjs";
+import { pairConstants, withEdgeForm } from "./clothPairsWgsl.mjs";
 import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
 import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
 import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
@@ -372,8 +372,10 @@ export function uniformsOf(model, ctx, cfg = NEDO_SOLVER, gradient = "nedo") {
 // gpu: a GPUDevice. Returns { bind(model, graph, opts) -> sim, destroy() }. One network pipeline set is shared by every
 // model bound; each sim keeps its own buffers.
 // opts.entries: the step kernels a gate may drop or reorder per iteration (default: the full list).
+// edgeForm (H182): how the self-contact gradient writes the edge-edge closest point (clothPairsWgsl.mjs's EDGE_FORMS); "gram" is what H135 to H181 ran.
 // network (H177): "passes" netCode and phases (H119's by default), "fused" nedoWgslFused.mjs's kernel, "tiled" nedoWgslTiled.mjs's.
-export function makeNedoResident(gpu, { network = "passes", manifest, bytes, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode, ShaderStage = globalThis.GPUShaderStage, stepCode = STEP_WGSL, netCode = null, phases = PHASES }) {
+export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", manifest, bytes, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode, ShaderStage = globalThis.GPUShaderStage, stepCode = STEP_WGSL, netCode = null, phases = PHASES }) {
+    const contactCode = withEdgeForm(CONTACT_WGSL, edgeForm);
     const tiled = network === "tiled", tw = tiled ? packTiled(manifest, bytes) : null;
     const fused = network === "fused";
     if (!["passes", "fused", "tiled"].includes(network)) throw new Error("nedoResident: no network " + network);
@@ -394,7 +396,7 @@ export function makeNedoResident(gpu, { network = "passes", manifest, bytes, Buf
     let C = null;
     const contactPipes = () => {
         if (C) return C;
-        const cModule = gpu.createShaderModule({ code: CONTACT_WGSL });
+        const cModule = gpu.createShaderModule({ code: contactCode });
         const bgl = gpu.createBindGroupLayout({ entries: [entry(0, "uniform"), entry(1, "read-only-storage"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage"),
                                                           entry(5, "storage"), entry(6, "read-only-storage"), entry(7, "storage"), entry(8, "uniform"), entry(9, "storage")] });
         const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
@@ -407,7 +409,7 @@ export function makeNedoResident(gpu, { network = "passes", manifest, bytes, Buf
         const mod = (code) => gpu.createShaderModule({ code }), set = (bgl, m, names) => { const layout_ = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] }); return Object.fromEntries(names.map((e) => [e, gpu.createComputePipeline({ layout: layout_, compute: { module: m, entryPoint: e } })])); };
         const sBgl = gpu.createBindGroupLayout({ entries: ["uniform", "uniform", "read-only-storage", "read-only-storage", "read-only-storage", "read-only-storage", "storage", "storage", "storage", "storage"].map((t, b) => entry(b, t)) });
         const c = contactPipes();
-        return (onDev = { sBgl, S: set(sBgl, mod(PAIRS_WGSL), PAIRS_ENTRIES), C: set(c.bgl, mod(contactWgslOnDevice()), CONTACT_ENTRIES) });
+        return (onDev = { sBgl, S: set(sBgl, mod(PAIRS_WGSL), PAIRS_ENTRIES), C: set(c.bgl, mod(contactWgslOnDevice(contactCode)), CONTACT_ENTRIES) });
     };
     const wbuf = gpu.createBuffer({ size: tiled ? tw.data.byteLength : bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
     if (tiled) gpu.queue.writeBuffer(wbuf, 0, tw.data); else gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);

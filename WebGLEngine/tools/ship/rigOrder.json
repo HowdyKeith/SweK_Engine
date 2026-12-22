@@ -251,6 +251,16 @@
    "note": "H181: 20 cells (4 sheets at 5, 10, 20 iterations without self-contact, 150 steps; 8 cells with it, 300 steps), 2 arms interleaved from rest, then as many paired steps; NOT RUN on a software adapter"
   },
   {
+   "round": "182",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the device step's contact force on nearly parallel edges, rewritten (H180's float32 weakness): the force against float64, landings against the lab's own noise, and the time and agreement on the lab's sheets",
+   "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
