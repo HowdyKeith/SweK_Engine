@@ -1,0 +1,5 @@
+[study] tsnc-intel-compare (fly, 1 parts, 1 at once): Intel's own CPU and GPU decoders against our WGSL and our decodeCpu, all pairs, at 2048, on the bundles of the low and high studies: is our decode the same as Intel's, and do Intel's two backends differ from each other as ours do -- about fifteen minutes
+[study] tsnc-intel-compare part 1/1: node tools/ship/tsncIntelCompareStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-intel-compare
+[study] tsnc-intel-compare part 1/1 exit 0 in 61.0 s
+[study] render/tsnc-intel-compare.json: produced, 33274 bytes, returned as rig-out/tsnc-intel-compare--tsnc-intel-compare.json
+[study] tsnc-intel-compare: FLOWN (61 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-intel-compare-report.json
