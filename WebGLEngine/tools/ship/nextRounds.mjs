@@ -5815,7 +5815,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-lineup-beam",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LINEUP-BEAM.md): why bomber.html's line-up beam jets never score -- rounds fired, hits per round, time in range and time of death, the page's line-up against the plain fight at 1.15x radii (1.0 reported); scale 2; seeds 7801-7832; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LINEUP-BEAM.md RESULT): the line-up's beam jets DIE SOONER (median 18.2 s against 115.2 s), STAY OUT OF RANGE (7.6 s in 650 m against 17.2) and FIRE LESS (786 rounds against 1,853), but do not hit less per round (0.99 against 0.91); the radius changes nothing for them; what the line-up does on the beam in its first 18 s was not measured",
         what: "From the beam at scale 2, 1.15x radii take the plain fight from 2 to 20 of 32 but leave the page's line-up at 0, with the same 63 jets lost.",
         how: "Registered: four arms, no change to the fight; per jet rounds fired, hits, time in 650 m and time of death; four readings.",
         why: "Which part of the line-up's beam attack fails, before any change to it.",

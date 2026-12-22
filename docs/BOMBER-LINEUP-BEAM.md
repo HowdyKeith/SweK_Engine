@@ -60,3 +60,27 @@ Per fight: the bomber's end. The height round's unflyable-arm rule applies.
 - It covers the beam start, scale 2, `regular` gunners and the jet default.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberLineupBeam.mjs`. Its output, `brain/rig-results/bomber-lineup-beam.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `25fc10e`. The record went in unread as `94685da`, then I read it once.
+
+| beam, scale 2 | bombers down | jets lost (of 96) | rounds fired | hits on the bomber | hits per round | median time per jet in 650 m | median time of death |
+|---|---|---|---|---|---|---|---|
+| **PAGE-1.15** (line-up) | 1 | 57 | 786 | 781 | 0.99 | **7.6 s** | **18.2 s** |
+| **PLAIN-1.15** | 17 | 53 | 1,853 | 1,685 | 0.91 | 17.2 s | 115.2 s |
+| PAGE-1.0 | 0 | 57 | 719 | 719 | 1.00 | 7.6 s | 18.2 s |
+| PLAIN-1.0 | 4 | 86 | 692 | 656 | 0.95 | 19.8 s | 119.8 s |
+
+**Readings:**
+1. **THE LINE-UP JETS FIRE LESS:** 786 rounds against 1,853 (42%).
+2. **NOT SHOWN.** They do not hit less per round: 0.99 against 0.91.
+3. **THE LINE-UP JETS DIE SOONER:** a median 18.2 s against 115.2 s.
+4. **THE LINE-UP JETS STAY OUT OF RANGE:** a median 7.6 s in 650 m against 17.2 s.
+
+**Said plainly:**
+- **The line-up's beam jets are shot down early, about 18 s in, before they have fired much.** When they do fire, they hit with almost every round. The problem is not their aim. It is that the line-up puts them where the gunners kill them first.
+- **The radius makes no difference to them:** 1.0 and 1.15 give the same deaths, at the same median time, and the same time in range. That is why 1.15x did nothing for the page's beam.
+- **In the plain fight the jets live about two minutes,** and 1.15x lets them fire far more (1,853 rounds against 692) at the same high hit rate. That is how bigger spheres won the plain beam: more chances to fire on a hit, not a looser trigger.
+- **What the line-up does on the beam in those first 18 s was not measured:** its slide and line-up paths, and where the jets are when they die. That, or a change to the line-up for the beam start, would be the next round.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
