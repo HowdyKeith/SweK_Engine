@@ -394,3 +394,16 @@ above; committed before anything in it was read. sha256 935162dd38aa21ce11fdd4c3
 (`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-12-08 (UTC), once, the token supplied by the session's network proxy and never seen, typed or stored.
 Made by `tools/maleCnsT4T5Status.py` (read-only), which printed only the counts above; committed before anything in it was read. sha256
 daa64b0272e1929d456560e229bac7f55f95846159a82b9c5046a1d1008e53aa. Same licence and caution as the files above.
+
+## The escape-direction circuit (LC4, DNp01, DNp02, DNp04, DNp11) -- fly day stage 7, 2026-12-22, the same route
+
+`lc4-direction-circuit.json` was read off the same two public flat tables as `cx-steering-circuit.json` (above).
+They were fetched by hand with `curl` into a new, empty directory outside the repository:
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`, the same file as above
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`, the same file as above
+
+`tools/flyDayDirectionFetch.mjs` hashed both tables. It then ran `tools/maleCnsFlatExtract.py` twice (`python3 -I`, pyarrow 27.0.0) with the types `LC4`, `DNp01` (the Giant Fiber), `DNp02`, `DNp04` and `DNp11`. The two runs gave the same circuit but for their `fetchedAt`. Its record is `brain/flyDay-stage7.fetch.json`.
+
+The extract's own line: 134 neurons (`LC4` 126, `DNp01` 2, `DNp02` 2, `DNp04` 2, `DNp11` 2), 5,938 edges among them, of 25,568,639 rows read.
+
+It is the data that A Day in the Life's stage 7 tests (`brain/FLY_DAY_DEMO_WIP.md` section 15), and it was committed **UNREAD**. No synapse count between an LC4 cell and a descending neuron was read or summed before the registered run; the reader (`tools/flyDayStage7Agg.mjs`) reports them. Only the extract's own line above (its neurons by type and its edge count) was seen.
