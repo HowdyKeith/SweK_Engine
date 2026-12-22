@@ -2027,3 +2027,161 @@ Both probes, and a check of the band arithmetic, are scratch scripts, not commit
 node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stage5.key.json
 node tools/ship/flyDay.mjs --stage 5 --out brain/flyDay-stage5-card.swiftshader.json
 ```
+
+## 14. STAGE 6 REGISTRATION: the CPU eye, the threat act without WebGPU (2026-12-22, written before any stage-6 code exists; Keith: "after stage 4, lets do stage 5 and stage 6")
+
+**Stage 6 is defined here.** Section 5 lists five stages, and Keith asked for a sixth. None was written down, so this section takes the item section 4 left open: "Desktop with WebGPU first; a CPU fallback for the chain is a later question." Stage 1's NOT CHECKED list also named "SwiftShader or CPU fallbacks". This reading of "stage 6" is mine, not Keith's. If he meant another stage, this one stands on its own and the other gets its own section.
+
+**Where things stand.**
+- fly-day.html's threat act needs a WebGPU device, because the card renders the eye's view. A page with no device gets no threat act.
+- On this container's software WebGPU (SwiftShader), a card frame is slow. Stage 5's try-out gave a median of 172 ms for the whole frame, 167 ms of it the eye.
+- The views are drawn on 2D canvases. Only the eye needs WebGPU.
+
+**The question.** Can the threat act, with stage 5's toggle, run on the CPU in real time, while showing the fly exactly the eye the answer key shows it?
+
+**The CPU eye** is the answer key made fast: flyEngineView.keyEyeView (for PLAIN) and flyDayStealth.keyEyeStriped (for STATIC and MOVING), at stage 1's key settings of 512 × 256, ss 2.
+- With the ground off (the threat act's scenes), every ray that misses the predator returns the sky. A pixel whose sub-samples all miss holds the sky's value, by panoramaFromFunction's own sum.
+- So only the pixels near the predator need their rays: those whose centre lies within the ball's angular radius, plus the largest angle from a pixel's centre to one of its sub-samples, plus a margin.
+- Each cell's value is flyEyeView's gather: a fixed weighted sum over a fixed list of pixels, in a fixed order. The lists and the weights can be computed once.
+
+### 14.1 What was computed before this registration (said first)
+
+The probes are scratch scripts, not committed.
+- **Where they ran.** In a copy of the engine's code taken before stage 5's page sweep, on throwaway flights of seed 66, which no registered or try-out flight below uses. All used stage 1b's sky lead with the takeoff on.
+- **Their times are high.** They were measured while stage 5's page sweep or page gate ran on the same four cores.
+
+- **Probe 1: smaller panoramas instead.** keyEyeView at smaller sizes against 512 × 256 at ss 2, on every third frame of LOOM 66 (the flight driven by the full key), by section 47's C4 measure. That measure is 100 × |cpu − key|, with the bounds median 0.02, p95 1.5 and max 4.0:
+
+  | panorama | median | p95 | max |
+  |---|---|---|---|
+  | 64 × 32, ss 1 | 0.000 | 0.000 | 34.4 |
+  | 96 × 48, ss 1 | 0.000 | 0.000 | 19.4 |
+  | 128 × 64, ss 1 | 0.000 | 0.000 | 11.7 |
+  | 128 × 64, ss 2 | 0.000 | 0.000 | 6.0 |
+  | 192 × 96, ss 1 | 0.000 | 0.000 | 7.3 |
+  | 256 × 128, ss 1 | 0.000 | 0.000 | 5.6 |
+
+  Most cells see only sky, so the median and p95 are 0. Near the ball every size misses C4's max, because a far, small ball is point-sampled. **So the CPU eye keeps the key's own panorama.**
+- **Probe 2: the CPU eye against keyEyeView on PLAIN's LOOM 66.**
+  - It was bit-equal on all 54 frames compared (every fourth frame). The flight, driven by the CPU eye's own values, had 213 frames, 5 spikes and the takeoff at 203.
+  - Its setup took 201 ms. The largest centre-to-sub-sample angle was 0.2486 degrees (measured); the margin was 0.02 radians.
+  - Its time a frame (contended): median 4.18 ms, p95 10.42, max 30.16. Pixels traced: median 102, max 2,584.
+- **Probe 3: the page's arithmetic against node's.** 200,000 random inputs each, in this container's headless Chromium and in node (V8 12.4):
+
+  | function | outputs that differ | the largest relative difference |
+  |---|---|---|
+  | acos | 15,109 | 2.2e-16 |
+  | asin | 11,925 | 2.2e-16 |
+  | atan2 | 35,727 | 2.2e-16 |
+  | sin | 6,622 | 2.2e-16 |
+  | cos | 6,555 | 2.2e-16 |
+  | exp | 19,268 | 2.2e-16 |
+  | pow | 20,013 | 2.2e-16 |
+  | sqrt, hypot | 0 | - |
+
+  Each difference is the last bit. **So the page's CPU eye cannot be bit-equal to node's**, and the page is compared with node by outcomes (14.3).
+- **Probe 4: the CPU eye with the striped kind** (flyDayStealth.lumaStriped, MOVING's LOOM 66): bit-equal to keyEyeStriped on all 36 frames compared (every sixth). The flight took off at 203. Time a frame (contended): median 4.94 ms, p95 15.97, max 51.64.
+- **Probe 5: the work by kind, PLAIN and MOVING on seed 66** (contended):
+
+  | flight | frames | pixels traced: median / p95 / max | frames over 2,000 | ms a frame, PLAIN: median / p95 / max | MOVING |
+  |---|---|---|---|---|---|
+  | LOOM | 213 | 102 / 1,542 / 2,584 | 5 | 5.17 / 14.19 / 35.55 | 4.81 / 15.29 / 21.50 |
+  | RECEDE | 201 | 100 / 2,075 / 14,336 | 11 | 5.48 / 11.29 / 100.40 | 5.50 / 18.11 / 103.03 |
+  | PASS | 198 | 1,711 / 1,720 / 1,721 | 0 | 9.28 / 14.48 / 25.36 | 14.39 / 19.63 / 23.55 |
+
+  - RECEDE starts near: 14,336 pixels at its first frame after the lead, 2,330 by its tenth.
+  - PASS 66 circles the fly at 5.8 cm (the ball 30 degrees across), from azimuth 95 degrees through the panorama's seam at 180. During the sky lead, 14 pixels are traced (the hidden ball, DAY_THREAT.hide).
+  - **Against keyEyeView (PLAIN):** bit-equal at PASS 66's frames 0, 40, 60, 80, 120 and 160, at all 18 of its frames 180 to 197 (the seam), and at all 10 of RECEDE 66's frames 50 to 59.
+- **The page's other parts**, from stage 5's card try-out file (753 frames, this container's Chromium):
+  - the three views drawn: median 3.40 ms (p95 5.00, max 25.6);
+  - the model step: 1.0 ms (p95 1.6);
+  - the bridge: 0.2 ms;
+  - the Giant Fiber: at most 0.2 ms.
+- **Not run before this registration:** the CPU eye in a page, any flight below, and the CPU eye with nothing else running. **The forecast on D3-CPU (14.4) is informed by the probes' contended times.**
+- **Stage 5's registered runs** were running while this section was written. None of their results had been read, and nothing here depends on them.
+
+### 14.2 Fixed choices
+
+- **The CPU eye** (`brain/flyDayCpuEye.mjs`, new):
+  - **Built once per eye:**
+    - each cell's gather list (pixel indices and weights) in flyEyeView.gatherDetail's order and arithmetic, with its weight sum;
+    - each pixel's sub-sample directions, as panoramaFromFunction computes them.
+  - **Each frame:**
+    1. The panorama is filled with the sky's pixel value: panoramaFromFunction's mean of ss × ss sky lumas.
+    2. A pixel is traced if its centre is within asin(r / d) + the largest centre-to-sub-sample angle + 0.02 radians of the ball's centre direction, where d is the eye's distance from the ball's centre. A traced pixel's value is panoramaFromFunction's mean of its ss × ss sub-samples, by the arm's luma: flyEngineView.lumaAlong for PLAIN, flyDayStealth.lumaStriped for STATIC and MOVING.
+    3. Every cell is gathered from its list. A cell may instead take a value computed once from an all-sky panorama by the same loop, when none of its pixels was traced.
+  - An eye within a ball traces every pixel. A scene with the ground on, or more than one ball, is refused.
+- **The page** (`brain/flyDayCpuPage.mjs`, new): stage 5's act (13.2's arms, the MOSAIC bridge, flyModelFast on the 57 right-side units, the online Giant Fiber, the takeoff on, stage 1b's sky lead, the views drawn as stage 1's), with its values from the CPU eye instead of the card.
+  - It needs no device and no warm-up. The CPU eye is built before the first flight's clock is read. The card's settings (its size, ring and hearing) do not apply.
+  - **fly-day.html** offers the eye as a switch on the threat act (the card or the CPU). With no WebGPU device it uses the CPU, and says so. The other acts still need the card. Its seed box goes to 85, so the try-outs can be played.
+- **The flights:**
+  - PLAIN, STATIC and MOVING × LOOM, RECEDE and PASS × seeds 71 to 80, in stage 5's order: 90 flights.
+  - The try-outs are seeds 81 to 85. Seed 66 is the probes' throwaway, and 67 to 70 are not used.
+- **The page run:** `tools/ship/flyDay.mjs --stage 6`, in headless Chromium on this container, with no WebGPU device requested.
+  - **Stored frames:** every flight's every 10th frame from the end of the lead (k = 50, 60, ...) and its takeoff frame.
+  - **The page's own key:** after all 90 flights are run and timed, the page computes the answer key (keyEyeView or keyEyeStriped, 512 × 256 at ss 2) at each stored frame's view, in the same page, and compares it bit for bit with the CPU eye's values there.
+  - **The file keeps** every flight's N_act series, spikes, first-spike and takeoff frames, eyes and frame times. It also keeps the CPU eye's values at the stored frames (float64, base64), and the page's key comparison at each.
+- **The node run:** `tools/flyDayCpuRun.mjs --registered`, the same 90 flights on the CPU eye in node, in forked workers.
+  - At every frame it also computes the answer key and compares it with the CPU eye's values bit for bit.
+  - Each flight is driven by the CPU eye's values.
+- **The whole frame** of D3-CPU is stage 1's: the world step, the eye, the bridge, the model's step, the online Giant Fiber and the views drawn, on performance.now(). It covers every frame of the 90 flights, with no slow motion.
+  - **The machine is this container**: four cores, the page's main thread, nothing else running.
+  - It is a CPU, so this is not the rig's T. Its result belongs to this machine and is labelled so.
+
+### 14.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **GF** (integrity) | Node's re-run of the Giant Fiber on the page's own N_act, every page flight (`rerunGf`) | Equal spikes on all 90, or nothing is weighed |
+| **EXACT** | In node, the CPU eye's values against the answer key's, at every frame of every flight | Bit-equal at every frame of all 90 |
+| **EXACT-PAGE** | In the page, the CPU eye's values against the page's own answer key, at the stored frames | Bit-equal at every stored frame of all 90 |
+| **D3-CPU** | The page's whole frame on the CPU eye | Median ≤ 16.7 ms and p95 ≤ 33 ms (stage 1's D3; the nearest rank, `flyDayStage1Agg.nearestRank`), over every frame of the 90 flights |
+| SAME | The page's N_act series against node's run of the same flight | Predicted: equal at every frame of all 90 |
+| D1-SAME | The page's D1 outcome (stage 1's rule, `d1Of`) against node's | Predicted: equal on all 90 |
+| reported | the page's stored values against node's CPU eye at the same views (the largest difference); the CPU eye's own time a frame, by arm and kind; the frames over 16.7 ms; D1 by arm, page and node; the setup's time | - |
+
+**The verdict:**
+- **SUPPORTED** (the threat act and its toggle run without WebGPU in real time on this machine, showing the fly the answer key's eye): GF, EXACT, EXACT-PAGE and D3-CPU all hold.
+- **NOT SUPPORTED:** GF holds, and EXACT, EXACT-PAGE or D3-CPU misses.
+- If GF misses, nothing is weighed.
+
+**What each miss would say:**
+- **EXACT or EXACT-PAGE** missing: the CPU eye's shortcut leaves out something the key sees. The frames and cells are reported. That would be a fault of this build, not a finding about the fly.
+- **D3-CPU** missing: the eye is exact but too slow on this machine. The frames over the budget are reported by kind.
+
+### 14.4 Forecasts (written now, before any stage-6 code)
+
+| row | forecast | why |
+|---|---|---|
+| GF | 97% | Equal in every page run so far |
+| EXACT | 90% | The probes were bit-equal on all 124 frames compared, the seam and RECEDE's near frames among them. Untested: about 18,000 frames, the views after each takeoff, STATIC's bands |
+| EXACT-PAGE | 92% | The same code on both sides, in one page's arithmetic. The risk is a step of the key that the CPU eye computes in another order |
+| D3-CPU | 80% | The probes' eye times (contended) were a median of about 5 ms on LOOM and RECEDE, and 9 to 14 on PASS. The page's other parts are about 4.6 ms (median) and 7 (p95). PASS is about a quarter of all frames, so the p95 should fall among PASS's frames, about 15 to 25 ms. RECEDE's near frames (100 ms in probe 5) are under 2% of frames. The risks: the page's JS slower than node's, its garbage collector, and the time being this machine's |
+| SAME | 85% | The page's values differ from node's in last bits (probe 3). The chain's integer outcomes held through larger differences before: the card against the key (about 1e-2 a value) in stage 5's try-out, and stage 4a's page against node |
+| D1-SAME | 95% | A flipped frame rarely changes a flight's outcome |
+| SUPPORTED | 65% | 0.97 × 0.90 × 0.92 × 0.80 is 0.64; EXACT and EXACT-PAGE are not independent |
+
+### 14.5 The build (after this commit), the runs, the cost
+
+- **Older files edited:** `fly-day.html` (the eye's switch and the fallback) and `tools/ship/flyDay.mjs` (`--stage 6`). Their gates are re-run after.
+- **New:**
+  - `brain/flyDayCpuEye.mjs`, the CPU eye (above);
+  - `brain/flyDayCpuPage.mjs`, the act on the CPU eye;
+  - `tools/flyDayCpuRun.mjs --registered | --tryout`, the node run;
+  - `tools/flyDayStage6Agg.mjs <node> <page>`, the reader, committed before either file;
+  - `tools/ship/flyDayCpu-selfcheck.mjs`, the pure gate;
+  - new sections of `tools/ship/flyDayRun-selfcheck.mjs`, the page gate, among them the page with WebGPU taken away;
+  - a mutation sweep of both gates.
+- **The files:** `brain/flyDay-stage6.node.json` and `brain/flyDay-stage6-page.json`. Both are committed unread, then read once.
+- **Estimated cost:**
+  - the node run computes the full key at every frame: about 18,000 frames at about 0.3 s each, 90 minutes in one thread, about 25 on four workers;
+  - the page: the 90 flights at about 10 ms a frame (about 3 minutes), then the page's key at about 1,500 stored frames (about 9 minutes).
+  - They are run one after the other, so the page has the machine to itself.
+
+### 14.6 NOT CHECKED (planned)
+
+- the ground on (the CPU eye refuses it), more than one predator;
+- the other acts (orient, forage, the chase, the day) without WebGPU;
+- other machines, phones, other browsers;
+- the CPU eye in a worker thread;
+- the card's time on the rig (stage 1's T).
