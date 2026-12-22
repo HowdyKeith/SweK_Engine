@@ -507,3 +507,15 @@ The summary has said from the start that this is unchecked and that it decides w
 **Expectations.** (1) No page reaches 256 MB of IMAGE textures. (2) No page reaches 64 MB. (3) On at least nine pages in ten that use textures at all, render targets and data outweigh images.
 
 **What it will not say.** Nothing about files a person drops onto a page, about assets missing here, about pages after 6 seconds or after a click, or about a page that needs a server this box does not run.
+
+BUILT AND RUN 2026-12-22 (tools/ship/textureMemory.mjs, command tools/ship/takeTextureMemory.mjs, gate tools/ship/textureMemory-selfcheck.mjs: textures of known size in WebGL2 and WebGPU are counted to the byte). RUN TWICE. The first run read only the top document of a page, so a page that draws in a frame showed nothing, and 4 pages did not answer; both were mended after its figures had been seen, and everything was run again. The figures below are the second run's. Its answer to the question is the first run's.
+
+## RESULT 14: OUR PAGES' TEXTURE MEMORY, swek-texture-memory (2026-12-22; build box, Chromium on SwiftShader, 1280 x 720; brain/texture_memory.json, committed unread at d58de99a)
+
+521 of 521 pages answered, 6 seconds after load. 167 made a WebGL or WebGPU context; 133 made any texture; **11 hold an image texture at all, and the most any page holds is 6.8 MB** (coin-pusher.html; then es-box3d-fly3d.html 5.5, aquarelle.html 2.7, terminal.html 1.3; the rest under 1). All 521 pages together hold 17.7 MB of image textures, 12.8 MB of computed data and 617 MB of render targets and other textures only the GPU writes. The largest page of any kind is sea-host.html at 112 MB, all of it render targets.
+
+Expectations: (1) no page reaches 256 MB of image textures: YES. (2) none reaches 64 MB: YES, by nine times. (3) targets and data outweigh images on nine pages in ten: YES, 129 of 133.
+
+THE RULE: no page is short of texture memory and none is worth a second look. **Texture compression of any kind has nothing to save in this tree today, and TSNC stays a tested tool on the shelf.** What our pages do spend memory on is render targets, which no texture codec can store.
+
+What this does not say: nothing about a file dropped on a viewer page, about a page after a click, or about pages that need a server (197 pages had a request refused; nearly all are calls to the bridge). Four pages asked for picture or model files that are not in the repository (lineage, rtx-viewer, shipavatar, sleigh), so they are counted without them; on Keith's machine they may hold more. Render targets grow with the window: at 4K they would be about nine times these figures. If a scene with dozens of 2K material sets is ever built, this count should be run again before anything above it is quoted.

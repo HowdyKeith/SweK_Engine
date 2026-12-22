@@ -50,6 +50,7 @@ else {
 
 console.log("2. the pieces by hand");
 eq("the lights: unit length, 55 and 15 degrees above the surface, one from the right and one from the left", Object.values(R.LIGHTS).map((L) => [Math.round(Math.hypot(...L) * 1e6) / 1e6, Math.round(Math.asin(L[2]) * 180 / Math.PI), Math.sign(L[0])]), [[1, 55, 1], [1, 15, -1]]);
+eq("the registered picture is 2048 on a side, of the three maps the sets hold", [R.N, R.CHANNELS], [2048, ["diff", "norm", "arm"]]);
 ok("a map of the wrong size is refused", throws(() => R.litPatch({ ...maps, arm: { ch: 4, data: maps.arm.data } }, S, S, R.LIGHTS.high)));
 { const four = { ch: 4, data: new Uint8Array(S * S * 4).fill(9) }; for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) four.data[i * 4 + c] = maps.diff.data[i * 3 + c]; const two = { ch: 3, data: maps.diff.data.slice() }; two.data[100] ^= 1;
     eq("the hash of a picture ignores alpha and sees one bit", [R.hashMap(four) === R.hashMap(maps.diff), R.hashMap(two) === R.hashMap(maps.diff), R.hashMap(maps.diff).length], [true, false, 16]); }

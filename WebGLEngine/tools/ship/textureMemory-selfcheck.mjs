@@ -30,6 +30,7 @@ console.log("2. the registered reading");
 {
     const row = (page, image, data = 0, none = 0, more = {}) => ({ page, ok: true, missing: [], peak: { image: image * M.MB, data: data * M.MB, none: none * M.MB }, ...more });
     const r = M.read([row("a", 1025), row("b", 1024), row("c", 257, 0, 300), row("d", 256), row("e", 65, 10, 60), row("f", 0, 1), row("g", 0), { page: "h", ok: false }, row("i", 2, 2, 0, { missing: ["x.glb"] })]);
+    eq("the registered lines are 1 GB and 256 MB", [M.SHORT, M.LOOK], [2 ** 30, 2 ** 28]);
     eq("over 1 GB is short, over 256 MB is a second look, and both lines are strict", [r.short, r.look], [["a"], ["a", "b", "c"]]);
     eq("over 64 MB; pages; opened; the one that failed; with textures; with images", [r.over64, r.pages, r.opened, r.failed, r.withTextures, r.withImages], [["a", "b", "c", "d", "e"], 9, 8, ["h"], 7, 6]);
     eq("pages that made a WebGL or WebGPU context (a 2D one is not that), and pages drawn by a worker", [M.read([row("a", 0, 0, 0, { ctx: { "2d": 1 } }), row("b", 0, 0, 0, { ctx: { webgl2: 1 } }), row("c", 0, 0, 0, { ctx: { gpudevice: 1 }, offscreen: 1 })])].map((q) => [q.drew, q.blind])[0], [2, ["c"]]);
