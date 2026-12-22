@@ -1,4 +1,6 @@
-// WebGLEngine/tools/ship/flyDayRun-selfcheck.mjs -- UNNUMBERED. The PAGE gate of A Day in the Life, stage 1 (brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1); the pure gate is tools/ship/flyDay-selfcheck.mjs.
+// WebGLEngine/tools/ship/flyDayRun-selfcheck.mjs -- UNNUMBERED. The PAGE gate of A Day in the Life, stages 1 and 2 (brain/FLY_DAY_DEMO_WIP.md sections 6, 6.1 and 9); the pure gates are tools/ship/flyDay-selfcheck.mjs and
+// tools/ship/flyDayCompass-selfcheck.mjs. STAGE 2 (section 9, added before stage 2's registered runs): 1c. the command's stage-2 try-out (one life that is not registered, cut to 30 ticks): the raw file's shape;
+// 2b. fly-day.html's orient act plays a registered life and is STOPPED early, so no score is ever made, with its three pictures drawn; 3. on a hardware adapter only, the registered card run on one DAY2_JSON line (for T).
 // WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
@@ -61,6 +63,18 @@ if (!why) {
     ok("on the card, the hidden ball's values equal those of a ball hidden elsewhere (az -150, 3000 cm), and a ball in view changes them", rr.ok && rr.result && rr.result.same === true && rr.result.seen === true, rr.ok ? JSON.stringify(rr.result) : String(rr.reason).slice(0, 200));
 }
 
+sec("1c. stage 2 on the card: the command's try-out (one life that is not registered, 610000001, cut to 30 ticks)");
+if (!why) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout2.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "2", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
+    ok("the stage-2 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.lives[0], fin = (a) => Array.isArray(a) && a.every(Number.isFinite);
+    ok("the file: stage 2's card round, a tryout, FAR, PLASTIC draw 1 with three weights, cube 256, one life of 610000001 stopped at 30 ticks with no score", !!x && j.round === "fly-day-stage2-card" && j.tryout === true && j.arm === "far" && j.draw === 1 && j.weights.length === 3 && j.size === 256 && j.lives.length === 1 && x.seed === 610000001 && x.early === true && x.ticks === 30 && x.orient === null && x.home === null);
+    ok("every tick has a key-path difference and a clock reading, and tick 0 has the whole band's comparison", !!x && x.err.length === 30 && fin(x.err) && x.ms.length === 30 && fin(x.ms) && x.full.length === 1 && x.full[0].t === 0 && Number.isFinite(x.full[0].diff) && (j.pageErrors || []).length === 0);
+    if (x) { const so = [...x.err].sort((a, b) => a - b); say(`the try-out life (not registered): per-tick max difference from the key path, median ${so[14].toFixed(4)}, max ${so[29].toFixed(4)}; whole band against skipping at tick 0: ${x.full[0].diff}`); }
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
 sec("2. fly-day.html in the engine's origin (its text is not printed)");
 if (!why) {
     const script = `async () => {
@@ -83,7 +97,36 @@ if (!why) {
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }
 
-sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line) and stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON), graded by no row here");
+sec("2b. fly-day.html's orient act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
+if (!why) {
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, st = () => d().getElementById("stats").textContent;
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
+        const ready = await until(() => /^ready: /.test(st()), 60000);
+        if (!ready) return { ready };
+        const act = d().getElementById("act"); act.value = "orient"; act.dispatchEvent(new Event("change"));
+        const shown = d().getElementById("orientControls").style.display !== "none" && d().getElementById("threatControls").style.display === "none" && /2 card lives/.test(d().getElementById("measure").textContent);
+        d().getElementById("slow").value = "0"; d().getElementById("fly").value = "PLASTIC-1"; d().getElementById("arm").value = "far"; d().getElementById("life").value = "0";
+        const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        const t0 = ink("gf");
+        d().getElementById("play").click();
+        const stopOn = await until(() => !d().getElementById("stop").disabled, 30000);
+        const drawn = await until(() => ink("gf") > t0 + 20, 120000);
+        d().getElementById("stop").click();
+        const stopped = await until(() => /^stopped after \\d+ ticks$/.test(st()), 120000), idle = !d().getElementById("play").disabled && d().getElementById("stop").disabled;
+        return { ready, shown, stopOn, drawn, stopped, idle, ink: { world: ink("world"), eye: ink("eye"), gf: ink("gf") } };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 400000 });
+    const v = rr.result || {};
+    ok("the act switch shows the orient controls and the card measurement's name", rr.ok && v.ready === true && v.shown === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+    ok("Play starts the life, Stop ends it early, and the page says so in its own words (no score is made)", v.stopOn === true && v.drawn === true && v.stopped === true && v.idle === true);
+    ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 200 && v.ink.gf > 20, v.ink ? JSON.stringify(v.ink) : "");
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
+sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line), stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON) and stage 2's card (DAY2_JSON), graded by no row here");
 if (!why) {
     const probe = await X.runDay({ size: 32, tryout: true, hardware: true });
     if (probe.skipped || probe.failed) say(`no hardware launch here (${probe.reason}): the registered run is not made by this gate (its software read is the command's own run)`);
@@ -100,6 +143,11 @@ if (!why) {
             say(`stage 1b arm ${lead} took ${((performance.now() - t1) / 1000).toFixed(1)} s; it is the next line, whole`);
             console.log(`DAY1B_${lead.toUpperCase()}_JSON ` + JSON.stringify(q));
         }
+        // stage 2's card (section 9), for T: the two registered card lives, printed whole on one line, read with tools/flyDayStage2Agg.mjs after it is committed
+        const t2 = performance.now(), c = await X.runDay2({ hardware: true, tryout: false });
+        ok("stage 2's card ran on a named hardware adapter: 2 whole lives, cube 256, FAR, PLASTIC draw 1, no page error", !c.skipped && !c.failed && c.software === false && c.lives.length === 2 && c.lives.every((x) => !x.early && x.ticks === 1500) && c.size === 256 && c.arm === "far" && c.draw === 1 && c.pageErrors.length === 0);
+        say(`stage 2's card took ${((performance.now() - t2) / 1000).toFixed(1)} s; it is the next line, whole`);
+        console.log("DAY2_JSON " + JSON.stringify(c));
     }
 }
 

@@ -563,3 +563,104 @@ Each run is committed unread, then read once with the reader committed before it
 - **Other walking speeds and distances**, and flies trained in the world.
 - **The home vector** is kept by a sum, not by the fan-shaped body (FLY_FINDS_HOME_WIP section 8).
 - **The card on hardware**, except T.
+
+### 9.7 Stage 2 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**Code.**
+- `brain/flyDayCompass.mjs` (pure) has the landmarks, the pose, the ring view from either source, the life, the flies and the scores, as 9.2 fixes them.
+  - The ring view: `keyView` (the answer key) and `cardRing` (a captured cube) share one band and one ring code.
+  - The skipping box has a margin of 0.5°. That is a code choice; 9.2 says only "conservative".
+  - The life: `OrientLife` is homeEnv with its observation taken after the move. `runLife` is node's loop and `runLifeAsync` is the page's, the same loop with an async view. `abstractLife` is homeEnv's own loop, the reference.
+  - The told fly is told as `flyHome.homeScore` tells it: `phi` is set to the true heading before each tick.
+- `tools/flyDayOrientRun.mjs` is the key-path runner: four workers, raw JSON, no row printed. It checks the committed weights' sha256 and decodes them twice.
+  - **It renders 7 flies, not the 5 that 9.5's cost assumed.** OFF and TOLD are run on the FAR and NEAR views too, so S1's second half is checked on the views themselves. That makes 1,400 rendered lives, not 1,000. This changes the cost, not a row.
+- `tools/flyDayStage2Agg.mjs` is the one reader. It fixes these choices, which 9.3 leaves open:
+  - If the key file fails a check (try-out, lives, flies, compass sha256, weights, job order, whole lives, S2), nothing is weighed.
+  - If the card file fails a check, C1 and T are not read, and the verdict is INCOMPLETE. With no card file the verdict is also INCOMPLETE.
+  - S1 rules on the orient and home scores, as registered. The other four fields (out, closest, offset, wobble) are compared and reported, not ruled.
+  - T is NOT READ on a software adapter. If T misses on the rig while everything else holds, the reader says "NOT NAMED BY 9.3" rather than invent a verdict.
+  - L reports, over the 400 PLASTIC lives:
+    - the mean signed offset;
+    - the median size of the offset;
+    - the mean wobble. The forecast's test is FAR's mean wobble within 2° of the abstract's.
+  - G gives means over the PLASTIC lives, and closest approach and distance out in cm (0.02 cm a tick's walk).
+- The card:
+  - `brain/flyDayOrientPage.orientActOnCard` builds the field once a life and captures a cube at 256 every tick through `render/liveCubeCapture.mjs`.
+  - The life runs on the card's ring view. The key path's view is computed outside the clock at the same pose, and the whole band every 100th tick.
+  - The clock covers the capture, the read, the band, the ring and the fly's step. It excludes the key path and the drawing.
+  - `brain/flyDayOrientShow.mjs` draws three pictures:
+    - the field from above, with the trail, the true and believed headings, where the fly thinks its door is, and the landmarks' directions;
+    - the compass rose with the ring neurons;
+    - the heading error and the distance from the door.
+  - fly-day.html gains an act switch with an orient act:
+    - fly PLASTIC 1 to 4, HAND or OFF (not TOLD);
+    - landmarks far or near;
+    - life 0 to 99 (a registered life by its number);
+    - Play, Stop, and "Measure the 2 card lives".
+  - `tools/ship/flyDay.mjs --stage 2` runs the two registered card lives and writes raw JSON. With `--tryout` it runs one unregistered life, cut to 30 ticks.
+
+**Gates.**
+- Pure gate `tools/ship/flyDayCompass-selfcheck.mjs`: **89/89**, about 27 s. It checks:
+  - the constants against 9.2 and 9.3;
+  - the landmark geometry (120 lives' worth, worst error 2e-14);
+  - the pose and frame conventions;
+  - the tuning table;
+  - the ring view against the formula at the door, and the skipping against the whole band on 8 poses (random, the seam behind the fly, near the zenith, the band's foot, near landmarks);
+  - the skipping box's margin directly: directions 0.45° outside each landmark's disk fall in kept pixels (0 of 1,440 outside);
+  - the card's sampler against `flyEngineView.cubeSampler` bit for bit, and its sky;
+  - homeEnv bit for bit, all 7 flies;
+  - the orient score, offset and wobble recomputed on homeEnv itself, and the home score against `flyHome.homeScore`;
+  - the weights through node's and the page's decoders;
+  - that OFF and TOLD never read the view, and PLASTIC and HAND do;
+  - the page's loop on stand-ins for the device: a lazily cast answer-key cube at 256, and a fake clock that shows the key path is outside T's span;
+  - the runner, including its own try-out;
+  - the reader on scripted files;
+  - the command's stage-2 options on a scripted page;
+  - fly-day.html's text.
+  Every life it runs is unregistered (610000001 + 7919 k).
+- Sweep `tools/flyDayCompassSweep.mjs`: **68/68 red**, with one fix on the way.
+  - **M17 (the box's margin set to 0) was green on the first pass.** On the key path the box is the disk's exact bounding box, rounded out to whole pixels, so the skipping stays exact without the margin. Only the card's nearest texel needs it, and no check tested that.
+  - The direct check of the margin above was added while the sweep ran, and M17 was re-run red (`--only 17`).
+  - M18 to M68 ran with that check in the gate, M1 to M16 without it. Adding a check can only turn a mutant red.
+- The stage-1 pure gate used `--stage 2` as its example of a refused stage. Stage 2 now exists, so it uses `--stage 3`.
+  - After all the edits: stage-1 pure gate **79/79**, its sweep **66/66 red**, the scale gate **27/27**.
+- Page gate `tools/ship/flyDayRun-selfcheck.mjs`: **19/19**, with three new sections:
+  - **1c**, the stage-2 try-out's file;
+  - **2b**, the page's orient act, Play then Stop;
+  - **3**, a DAY2_JSON line for T on a hardware adapter. Its stage-2 line has never run, since no hardware adapter is here.
+
+**What I saw before the runs.** Every life named here is unregistered unless said.
+- **The runner's try-out printed scores while I checked the command.** Lives 610000001 and 610007920, PLASTIC-1 and OFF, orient / home:
+
+  | | 610000001 | 610007920 |
+  |---|---|---|
+  | abstract = formula | 0.778 / 0.900 | 0.772 / 0.409 |
+  | FAR | 0.779 / 0.883 | 0.778 / 0.431 |
+  | NEAR | 0.799 / 0.688 | 0.844 / 0.990 |
+
+  OFF was equal in all four on both lives. S2 at the doors was 0.0087 and 0.0046.
+  - Two lives say little about a mean over 400, and 9.4's forecasts were written before this.
+  - But it was seen. *Inference:* it leans toward O and R holding, and toward NEAR moving the home score a long way in both directions.
+- **The card's try-out** (610000001, 30 ticks, SwiftShader, cube 256):
+  - per-tick max difference from the key path: median 0.0057, max 0.0273;
+  - the whole band equal to the skipping band at tick 0;
+  - the tick's clock: median 40.2 ms (software). *Inference:* C1's 0.05 looks within reach. T can only be read on the rig.
+- **The gate's stand-in cube.** On a cube made from the answer key, the skipping band is exact only when a texel is small next to the box's margin.
+  - At 32 texels a face (610000001, 120 ticks): whole band against skipping 0.0038; per-tick difference from the key median 0.086, max 0.264.
+  - At 64: 0, and median 0.020, max 0.065.
+  - At the registered 256, a texel's half-diagonal is about 0.32°, inside the 0.5° margin, and the gate's checks there are exact.
+  - So C1's second clause (the whole band within 1e-9 of the skipping band) depends on the cube being 256. It also assumes the card's markers are drawn no larger than the true disks plus that margin. *Inference:* a sphere mesh drawn inside its true sphere is.
+- **Other try-outs on the key path:**
+  - lives 11 to 15 and two of the 610000001 lives: the ring view at the door against the formula, 0.0012 to 0.0127; the skipping band equal to the whole band, exactly;
+  - one rendered life of 610015839: 3.5 s FAR, 3.6 s NEAR, about 2.3 ms a tick.
+- **The page gate's 2b plays registered life 0** (520000001, PLASTIC-1, FAR) on the page for a few ticks and stops it.
+  - No score is made, and its text is checked for shape only.
+  - The gate prints only counts of light pixels in the three pictures.
+  - I did not look at the pictures.
+- **No registered life has been run to its end.** No registered score, S2 or card difference has been computed.
+
+**The registered runs, in order, each committed unread:**
+- `node tools/flyDayOrientRun.mjs --out brain/flyDay-stage2.key.json --workers 4`
+- `node tools/ship/flyDay.mjs --stage 2 --out brain/flyDay-stage2-card.swiftshader.json`
+
+Then both are read once with `node tools/flyDayStage2Agg.mjs brain/flyDay-stage2.key.json brain/flyDay-stage2-card.swiftshader.json`.

@@ -6,7 +6,8 @@
 <meta name="demo:title" content="A Day in the Life of a Fly: the Threat">
 <meta name="demo:desc" content="A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.">
 <title>SweK A Day in the Life: the Threat</title>
-<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stage 1 of brain/FLY_DAY_DEMO_WIP.md (sections 6 and 6.1): the threat act only. The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1 and 2 of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1) and the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
+     the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -27,21 +28,29 @@
 </head>
 <body>
 <header>
-  <h1>A Day in the Life: the Threat</h1>
+  <h1>A Day in the Life</h1>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option></select></label>
+  <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
   <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
   <label>lead-in <select id="lead"><option value="none">none (stage 1)</option><option value="sky">blank sky, 0.5 s</option><option value="runup">already moving, 0.5 s</option></select></label>
   <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
+  </span>
+  <span id="orientControls" style="display:none">
+  <label>fly <select id="fly"><option value="PLASTIC-1">learned compass, draw 1</option><option value="PLASTIC-2">draw 2</option><option value="PLASTIC-3">draw 3</option><option value="PLASTIC-4">draw 4</option><option value="HAND">the rule set by hand</option><option value="OFF">vision off (path integration)</option></select></label>
+  <label>landmarks <select id="arm"><option value="far">far (300 cm)</option><option value="near">near (20 cm)</option></select></label>
+  <label>life <input id="life" type="number" min="0" max="99" value="0"></label>
+  </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
-  <button id="play" disabled>Play</button><button id="measure" disabled>Measure the 30 runs</button>
+  <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button>
 </header>
 <main>
   <div class="views">
-    <h2>From outside</h2>
+    <h2 id="h-world">From outside</h2>
     <canvas id="world" width="480" height="270"></canvas>
-    <h2>Through the fly's right eye, and the frame the looming circuit sees</h2>
+    <h2 id="h-eye">Through the fly's right eye, and the frame the looming circuit sees</h2>
     <canvas id="eye" width="480" height="270"></canvas>
-    <h2>The Giant Fiber</h2>
+    <h2 id="h-gf">The Giant Fiber</h2>
     <canvas id="gf" width="480" height="120"></canvas>
   </div>
   <aside>
@@ -50,22 +59,52 @@
        Zhao et al. (2023): an EMD array feeding 57 LPLC2 units at their FlyWire positions, whose count of active units drives the Giant Fiber, a leaky integrate-and-fire cell.</p>
     <p>When the Giant Fiber spikes, the fly jumps. The jump is a scripted stand-in: away from the predator, climbing at 30 degrees, at 60 cm/s. Nothing was trained: this is the circuit's reflex.</p>
     <p>A predator flying straight at the fly should make it jump before contact. One flying away, or going by at a fixed distance, should not.</p>
+    <p id="orientText" style="display:none">The orient act: the fly walks from its door under two bright landmarks. Its 282 ring neurons read the rendered sky above the horizon every 10 ms, and its compass
+       neurons' connections from them weaken where both are active, so in each life it learns a map from the scene to its heading (the compass round's rule and trained weights, unchanged). In the calm first
+       third it turns to new goals and learns the map; then gusts push it, and it must hold its course by what it sees; from tick 1,000 it steers home by a home vector summed from the heading it believes. The
+       home vector is a sum, not neurons. With the landmarks near, parallax misleads the compass.</p>
   </aside>
 </main>
 <script type="module">
 import { requestDevice } from "/gfx/device.js";
 import * as M from "/brain/flyEmdLplc2Gf.mjs";
 import * as P from "/brain/flyDayPage.mjs";
+import * as P2 from "/brain/flyDayOrientPage.mjs";
+import * as W from "/brain/flyDayCompass.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
-let device = null, units = null, busy = false;
+let device = null, units = null, busy = false, weights = {}, stopped = false;
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
-const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; };
+const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value !== "orient"; };
+const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and the frame the looming circuit sees", "The Giant Fiber", "Measure the 30 runs"],
+  orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"] };
+function showAct() {
+  const a = el("act").value, t = ACT_TEXT[a];
+  el("threatControls").style.display = a === "threat" ? "" : "none"; el("orientControls").style.display = a === "orient" ? "" : "none"; el("orientText").style.display = a === "orient" ? "" : "none";
+  el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
+}
+async function playOrient() {
+  stopped = false;
+  const fly = el("fly").value, arm = el("arm").value, k = Math.max(0, Math.min(99, Math.round(Number(el("life").value) || 0))), seed = W.DAY_ORIENT.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * W.DAY_ORIENT.tickMs)) : null;
+  const r = await P2.orientActOnCard({ device, weights: weights[fly] || null, fly, lives: [seed], arm, canvases, pace, check: false, stop: () => stopped });
+  const x = r.lives[0], cm = (u) => (u * W.DAY_ORIENT.stepCm).toFixed(2);
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${fly}, landmarks ${arm}: orient score ${x.orient.toFixed(3)}, home score ${x.home.toFixed(3)}` +
+    `\nit was ${cm(x.out)} cm out at tick 1000 and came within ${cm(x.closest)} cm of its door` + `\ntick median ${med(x.ms).toFixed(2)} ms, p95 ${q(x.ms, 0.95).toFixed(2)} ms`;
+}
+async function measureOrient() {
+  let done = 0;
+  const r = await P2.orientActOnCard({ device, weights: weights["PLASTIC-1"], canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
+  const err = r.lives.flatMap((x) => x.err), full = r.lives.flatMap((x) => x.full.map((f) => f.diff)), ms = r.lives.flatMap((x) => x.ms);
+  stats.textContent = `C1: card against the answer key, median of the per-tick max difference ${med(err).toFixed(4)} (bound 0.05), max ${Math.max(...err).toFixed(4)}; whole band against skipping: max ${Math.max(...full)}` +
+    `\nT: tick median ${med(ms).toFixed(2)} ms, p95 ${q(ms, 0.95).toFixed(2)} ms (bounds 10 and 20 ms; read on a hardware adapter only)` + r.lives.map((x) => `\nlife ${x.seed}: orient ${x.orient.toFixed(3)}, home ${x.home.toFixed(3)}`).join("");
+}
 
 async function play() {
   if (busy) return; lock(true);
+  if (el("act").value === "orient") { try { await playOrient(); } catch (e) { stats.textContent = "the life failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
@@ -80,6 +119,7 @@ async function play() {
 
 async function measure() {
   if (busy) return; lock(true);
+  if (el("act").value === "orient") { try { await measureOrient(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
     const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
@@ -95,8 +135,10 @@ try {
   device = await requestDevice(cv, { backend: "webgpu", offscreen: true });
   const res = await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json"); if (!res.ok) throw new Error("the retinotopy file answered " + res.status);
   units = M.latticeUnits(await res.json(), { side: "R" }).units.map((u) => ({ x: u.x, y: u.y }));
+  const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
+  const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
   stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
-  el("play").onclick = play; el("measure").onclick = measure; lock(false);
+  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; showAct(); lock(false);
 } catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
 </script>
 </body>

@@ -234,7 +234,7 @@ sec("10. stage 1b's lead-ins (section 7)");
       ok("runThreat with a lead plays the lead's frames first and says so (lead, leadFrames, frames, thetaLoom)", run.lead === "sky" && run.leadFrames === 50 && run.frames === 50 + B.stimulus("loom").length && run.thetaLoom.length === run.frames
           && eq(seen[0], D.worldScene(path.centres[0])) && eq(seen[50], B.sceneOf(V.makePose(), B.stimulus("loom")[0])) && eq(run.thetaLoom, path.rows.map((r) => r.theta))); }
     // the command's 1b options
-    ok("--stage 1b needs --lead sky or runup; stage 1 refuses a lead; a bad stage is refused", !X.readOptions({ "--out": "x", "--stage": "1b" }).ok && !X.readOptions({ "--out": "x", "--lead": "sky" }).ok && !X.readOptions({ "--out": "x", "--stage": "2" }).ok
+    ok("--stage 1b needs --lead sky or runup; stage 1 refuses a lead; a bad stage is refused", !X.readOptions({ "--out": "x", "--stage": "1b" }).ok && !X.readOptions({ "--out": "x", "--lead": "sky" }).ok && !X.readOptions({ "--out": "x", "--stage": "3" }).ok
         && X.readOptions({ "--out": "x", "--stage": "1b", "--lead": "runup" }).opts.lead === "runup" && X.readOptions({ "--out": "x" }).opts.lead === "none");
     const r1b = X.runsOf(false, "1b");
     ok("stage 1b's runs: 30 fresh (seeds 11..20) then PASS 1 and 9 marked extra; stage 1's are unchanged", r1b.length === 32 && r1b.slice(0, 30).every((x) => x.seed >= 11 && x.seed <= 20 && !x.extra) && eq(r1b.slice(30), [{ kind: "pass", seed: 1, extra: true }, { kind: "pass", seed: 9, extra: true }]) && X.runsOf(false).length === 30);
