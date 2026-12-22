@@ -8534,3 +8534,12 @@ already allows is now allowed to the force as well, position by position:
 - **FORCE: FIXED** if at every position the new form's error is at most the larger of **1e-3** of the step's largest force and that noise, and at one or more the old form's is over **1e-2** of that force *and* over the noise. NOT FIXED and NOT SHOWN as before.
 This loosens the bar for the new form, and tightens what counts against the old one. Three more ungraded landings were looked at for it (3 m/s turned by 3e-5 and 1e-3, 0.3 m/s by 3e-4): the new form passes both rules there; the old form is over the noise
 by up to 14,000 times. The predictions stand.
+
+**AMENDED AGAIN 2026-12-22, still before any of the 12 graded landings ran: whose noise an error is held against.** The first amendment gives a position one noise, the largest anywhere on the sheet. Rehearsing the command on ungraded
+landings showed what that hides. At 1.5 and at 3 m/s, turned by 1.5e-4, the old form's force is off by 97% of the largest force, and the rule counts 0.26% and 1.1% of it; at 3 m/s, not turned, it is off by 54% and 0.92%
+counts. One vertex where the float64 force has no steady answer sets the allowance for every other. The 12 landings could then have come back NOT SHOWN with the old form failing on most of them. Held against its own noise
+instead, the old form is wrong at 27, 29 and 56 places (a vertex at a position), each more than 30 times over the noise there; the new form's largest error over its own vertex's noise is 5e-6 of the largest force. So:
+- a vertex's noise is the largest change of the float64 force on it over the same **8** nudged starts, and an error on a vertex *counts* if it is over **10 x** that vertex's noise;
+- **FORCE: FIXED** if the new form keeps to the first amendment's bar at every position, no error of it that counts is over **1e-3** of the step's largest force, and at least one of the old form's that counts is over **1e-2** of it.
+  NOT FIXED if the new form fails either; else NOT SHOWN if the old form has none.
+For the new form this only adds a bar. For the old one it replaces the test of the first amendment. The other four parts and the predictions stand.
