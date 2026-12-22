@@ -49,3 +49,48 @@ Keith, 2026-12-22: "Register confirmation", after the three decisions (`docs/BOM
 - It covers scale 2 and `regular` gunners, the page's defaults.
 
 **Cost:** 256 fights. The tool will be `tools/ship/bomberPageConfirm.mjs`. Its output, `brain/rig-results/bomber-page-confirm.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberPageConfirm.mjs --read`)
+
+**Pre-round notes.**
+- **Seed 15 was flown when the tool was written,** to pin the gate. It is not a round seed. Every OLD arm ended as the beam-fix round's TODAY, and beam NEW ended as that round's FIX-1.15. NEW downed every start's bomber on it.
+- **Seven sabotages went red by name before the round.** They are logged in the gate's header.
+- **A planted-reading error was fixed before those sabotages.** The planted world gave 5 more jets lost where its row said 6.
+- **The record was committed unread,** then read once.
+
+**Valid: all 256 fights.** No arm was unflyable (no bomber touched down or crashed).
+
+| start | NEW bombers down | OLD bombers down | NEW jets lost | OLD jets lost |
+|---|---|---|---|---|
+| beam | **23** of 32 | 1 | 40 (38 shot down, 2 collided) | 55 (47, 8) |
+| behind | 31 | 28 | 4 | 29 |
+| head-on | 32 | 30 | 4 (all collisions) | 8 (all collisions) |
+| mixed | 32 | 26 | 23 | 42 |
+| **all four** | **118** of 128 | 85 | **71** | **134** |
+
+**THE READINGS:**
+1. **THE NEW PAGE WINS MORE BEAMS:** 23 against 1, so +22. It needed +8.
+2. **NO START IS WORSE:** every other start is better under NEW (behind +3, head-on +2, mixed +6).
+3. **NOT SHOWN:** 10 of NEW's 128 bombers survive. It needed 12. The survivors are 9 from the beam and 1 from behind; none survive head-on or in the mixed start.
+4. **IT COSTS NO JETS:** NEW loses 63 fewer jets than OLD, 71 against 134.
+
+**What it means (per the meaning written first).**
+- **Readings 1 and 2 are shown,** so the combination does not behave worse than its parts. It does better than the parts measured separately:
+  - from the beam 23, against 15 in the beam-fix round (different seeds);
+  - from behind 31, head-on 32 and mixed 32.
+- **Reading 3 is not shown.** With every start but the beam above 30 of 32, the new page's jet fight is close to one-sided for the jets: the bomber gets away about 1 time in 13. That is the open question, and it is Keith's call:
+  - keep it, since the page is a demonstration of the jets;
+  - or give the bomber something back, for example by trying the radius below 1.15 at the page's starts.
+- **Reading 4 says the jets are also safer.** NEW loses about half as many jets: most of the old losses were the slide and the line-up flying jets into the gunners from behind and on the beam.
+
+**Expectations against the outcome:**
+- Reading 1 (65): shown.
+- Reading 2 (80): shown.
+- Reading 3 (55): **not shown**.
+- Reading 4 (50): shown.
+- No arm unflyable (90): held.
+
+**What it does not say.**
+- Trainer fights were not flown.
+- It covers scale 2 and `regular` gunners only.
+- It does not say which of the three changes makes the page one-sided; this round flew them only together.
