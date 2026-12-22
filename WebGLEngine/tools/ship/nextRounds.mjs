@@ -5582,6 +5582,17 @@ export const NEXT_ROUNDS = [
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
     {
+        id: "rigged-hands-from-handcraft",
+        blocker: "OPEN",
+        what: "Hand movement for rigged characters. kevintngo/handcraft (MIT, read 2026-12-22 at af2c578e; the author of our vendor/nightglass-afterstrike) is 64 hand motions at 60 fps for either hand -- grips, gestures, catching a rope, passing a ball -- as "
+            + "one plain glTF file: library/hands.glb, 8.7 MB, 256 clips (each motion left and right, fingers only and with the wrist), a wrist and 15 finger joints a hand. The same author's kevintngo/emotes (MIT, read at f5ee4b27) is a full-body character, 53 joints and "
+            + "36 clips with finger tracks (pack/Emotes.glb, 11.5 MB); its 32 hand joints carry EXACTLY handcraft's names (hand_l, index_01_l ... thumb_03_r), so handcraft's finger clips should bind to it by name. Read, not run.",
+        how: "(a) Vendor Emotes.glb, hands.glb and handcraft/retarget (three files, 22 KB, three.js only) with their LICENSE files and pins; (b) a page: the character plays a body clip and a finger clip is laid over it (an AnimationAction masked to the 15 finger joints a hand), with a gate that the "
+            + "finger joints move and no other joint does; (c) drive the same joints from face/MediaPipeHandTracker.js's 21 points a hand, so a webcam hand moves the character's fingers. "
+            + "GPU_Assets/RobotExpressive.glb, the only GLB of ours with finger bones, does NOT fit: retarget/adapter.js throws unless all 15 finger joints map, and the robot has no little finger and two bones a finger; it needs a map of its own (written here) or stays out.",
+        why: "Keith asked (2026-12-22) where the hand-rigging project went: it had been looked at and was in no backlog on any branch. Nothing here moves a character's fingers today; hand-metrics-consumers is the webcam half of the same gap. The repos are 343 MB and 336 MB, mostly Unreal and Blender files: take the GLBs, not the repos.",
+    },
+    {
         id: "uvtt-level-pairs",
         blocker: "OPEN",
         what: "Read after v4928: still open. maps/uvtt/presets-selfcheck.mjs l.142 defers loading and stacking a real lvl1/lvl2 .uvtt pair from the Levels slider. pairsWith is data only (maps/uvtt/presets.mjs) and a display note in uvtt.html; the slider still generates levels from one map.",
