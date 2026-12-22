@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T13:45:29.907Z",
+ "captured": "2026-12-22T13:54:57.483Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -168,7 +168,8 @@
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 8304,
   "tools/ship/bomberLineupPath-selfcheck.mjs": 1605,
   "tools/ship/bomberLineupNoslide-selfcheck.mjs": 2827,
-  "tools/ship/bomberPagePair-selfcheck.mjs": 5921
+  "tools/ship/bomberPagePair-selfcheck.mjs": 5921,
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": 5456
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -336,7 +337,8 @@
   "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-21T16:17:37.167Z",
   "tools/ship/bomberLineupPath-selfcheck.mjs": "2026-12-22T13:22:56.349Z",
   "tools/ship/bomberLineupNoslide-selfcheck.mjs": "2026-12-22T13:36:16.752Z",
-  "tools/ship/bomberPagePair-selfcheck.mjs": "2026-12-22T13:45:29.907Z"
+  "tools/ship/bomberPagePair-selfcheck.mjs": "2026-12-22T13:45:29.907Z",
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": "2026-12-22T13:54:57.483Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -504,7 +506,8 @@
   "tools/ship/afterstrikeBomber-selfcheck.mjs": "alone",
   "tools/ship/bomberLineupPath-selfcheck.mjs": "alone",
   "tools/ship/bomberLineupNoslide-selfcheck.mjs": "alone",
-  "tools/ship/bomberPagePair-selfcheck.mjs": "alone"
+  "tools/ship/bomberPagePair-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -672,7 +675,8 @@
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 0,
   "tools/ship/bomberLineupPath-selfcheck.mjs": 0,
   "tools/ship/bomberLineupNoslide-selfcheck.mjs": 0,
-  "tools/ship/bomberPagePair-selfcheck.mjs": 0
+  "tools/ship/bomberPagePair-selfcheck.mjs": 0,
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1416,6 +1420,11 @@
    7458,
    6241,
    5921
+  ],
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": [
+   8825,
+   5977,
+   5456
   ]
  }
 }
