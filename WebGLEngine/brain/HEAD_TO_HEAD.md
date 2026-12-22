@@ -8071,3 +8071,15 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 **A probe after the run, not graded** (`head-to-head172-probe.json`): the same arm on v783 with 20 seeds each. The port tipped on 3 of 20 (seeds 1, 5, 18), Shiu's code on 0 of 20. Fisher's exact test gives p = 0.23, so this does not show that the port tips more easily; it does not rule it out either.
 
 **Predictions:** 5 of 7. Hit: V passes (85%), port v630 does not run away (given 40% to), Brian2 v630 does not (35% to), FIG 3 (70%), FIG 5G (85%). Missed: Brian2 v783 runs away (60%), and at least 2 of 3 strong-Ir94e cells within (given only 40%).
+
+## Round H173, RESULT (run 2026-12-22 here on SwiftShader, an emulated GPU): AGREE; CLEAN
+
+`node tools/ship/headToHead173Cmd.mjs read`, 3,109 s; `brain/rig-results/head-to-head173.json`. V1-V3 all passed.
+
+- **FOLD now touches itself.** The paired run's first self-contact pair is at step 163, thirteen steps after the earlier rounds stopped, and it carries pairs on every step from there to 300 (137 steps, at most 2,054 pairs). H135, H136, H138 and H139 said nothing about self-contact on FOLD.
+- **AGREE:** reloaded from the lab's per-iteration path at each step, the resident step ends within 2.98e-6 m of it (bound 5e-6; the worst is step 192, no other step is over 1.1e-7), with the same pair set on all 300 steps. H136's DRAPE failed this check.
+- **CLEAN:** no visible crossing on any of the ten runs (paths C and R, five starts each), and none in the old in-reach count either.
+- **Two runs had crossings outside self-contact's reach:** C seed 0 (34, summed over steps) and R seed 4 (18). These are an edge against a triangle with both of its ends inside the 2-ring filter, so neither path is ever shown them.
+- **Not covered:** this is per-step agreement, not two free runs compared; no real card was used; and there is no XPBD arm, since the lab's XPBD has no self-contact.
+
+**Predictions:** 3 of 4. Hit: V passes (80%), CLEAN (65%), first pair before step 200 (80%). Missed: AGREE, given only 35%.

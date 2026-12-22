@@ -174,7 +174,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-fold-self-contact",
-        blocker: "OPEN -- runs in this sandbox (CPU and the emulated GPU); the timing half, if any, is a rig job.",
+        blocker: "CLOSED 2026-12-22 by H173 (brain/HEAD_TO_HEAD.md): AGREE; CLEAN. The earlier rounds stopped at step 150 and FOLD first touches itself at 163; at 300 steps the resident step matches the lab's path within 2.98e-6 m a step and no run has a visible crossing.",
         what: "FOLD never produced a self-contact pair in H136 or H139, so every FOLD self-contact number so far is really contact-free. Find a FOLD setup (fold depth, sheet size, initial velocity) where the cloth actually folds onto itself, then re-run H136's agreement and H138's visible-crossing count on it.",
         how: "tools/ship/headToHead136.mjs and headToHead138.mjs are the harnesses; register the setup and the minimum number of self-contact pairs it must produce before grading anything on it.",
         why: "Keith planned it for after the v4950 ship; it does not depend on the ship.",
