@@ -5899,7 +5899,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-headon",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRAINER-HEADON.md): the trainers' head-on fight at scale 2 flown 300 s against regular gunners (3 trainers) and middle gunners (3 and 5), with each trainer's first pass logged; seeds 9201-9264; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINER-HEADON.md, RESULT): time makes head-on two-sided against middle gunners (3 trainers down 14 of 64, 5 down 40, all between 125 and 222 s); regular gunners still stop every one (0 of 64); 169 of 190 first passes never get a firing solution, so the pass fails on aim. A longer trainer fight on the page is Keith's call",
         what: "Trainers have never shot the bomber down head-on with the gunners firing. One pass lands too few hits, the return takes about 135 s of a 90 s fight, and regular gunners stop every returner; middle gunners were never given a longer fight, and why most first passes land nothing is not known.",
         how: "Registered: three setups, no engine or page change; whether time makes it two-sided, whether regular gunners still stop it, and whether most first passes ever get a firing solution.",
         why: "Head-on is the one start where a trainer fight still cannot be won.",

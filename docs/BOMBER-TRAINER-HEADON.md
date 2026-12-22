@@ -67,3 +67,51 @@ Keith, 2026-12-22: "Register head-on round", after middle gunners went into the 
 - It changes no guidance, so it cannot say that a better-aimed pass would win.
 
 **Cost:** 192 fights of up to 300 s, plus 24 of 90 s for the check. The tool will be `tools/ship/bomberTrainerHeadon.mjs`, and it can fly the seeds in parallel shares. Its output, `brain/rig-results/bomber-trainer-headon.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberTrainerHeadon.mjs --read`)
+
+**Pre-round notes.**
+- **Seen early:** seeds 15 and 16, and seed 9006 of the trainer chance round, were flown when the tool was written, to pin the gate. None is a round seed. On seed 16, MID-5 had already downed a bomber.
+- **An addition to the log, before any round fight:** a trainer may fire a round or two just inside 140 m, where the pass as registered ends. Those are counted separately (`firedAll`), so that hits are set against all the rounds that could have made them.
+- **The check also compares the tick,** after a sabotage showed a mark taken 5 s late could pass on quiet seeds.
+- Eleven sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid.** All 192 fights, and all 24 of the 90 s fights were the long fight at 90 s. No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 64, as the fight goes on:
+
+| setup | by 90 s | by 180 s | by 300 s | survived | median time of loss | trainers lost (shot down / collided) |
+|---|---|---|---|---|---|---|
+| REG-3 | 0 | 0 | **0** | 64 | -- | 186 / 6 of 192 |
+| MID-3 | 0 | 2 | **14** | 50 | 199 s | 150 / 22 of 192 |
+| MID-5 | 0 | 8 | **40** | 24 | 196 s | 131 / 90 of 320 |
+
+The first pass, over the trainers that finished it (none was lost in it):
+
+| setup | finished | never had a solution | median length | median best miss | rounds fired | hits |
+|---|---|---|---|---|---|---|
+| REG-3 | 190 | **169 (89 %)** | 3.4 s | 13 part radii | 157 | 154 |
+| MID-3 | 190 | **169 (89 %)** | 3.4 s | 13 part radii | 157 | 157 |
+| MID-5 | 318 | **286 (90 %)** | 3.4 s | 14 part radii | 242 | 242 |
+
+**THE READINGS:**
+1. **TIME MAKES HEAD-ON TWO-SIDED:** 14 down, 50 survive.
+2. **TIME MAKES HEAD-ON TWO-SIDED (FIVE):** 40 down, 24 survive.
+3. **REGULAR GUNNERS STILL STOP THEM:** 0 down of 64, even with 300 s.
+4. **MOST FIRST PASSES NEVER GET A SHOT:** 169 of 190.
+
+**What it means (per the meaning written first).**
+- **A longer trainer fight against `middle` gunners gives the page a head-on fight either side can win.** Changing the page's length is Keith's call. It would lengthen the other starts too, and those were not flown.
+- **The page's default gunners still make head-on hopeless,** whatever the length.
+- **The first pass fails on aim, not on rounds.** Nine in ten trainers never have the bomber in their sights. When one does, nearly every round hits (154 of 157), but it is on target for only about half a second. The guidance's aim in the pass is what would have to change.
+- **The gunners do not spoil the pass:** no trainer was lost in it, in any setup. They shoot them down afterwards.
+
+**How long it needs (from the same record, not registered).** The earliest loss was at 125 s and the latest at 222 s. By 210 s, 13 of MID-3's 14 and 33 of MID-5's 40 had come down, and by 240 s all of them. Every fight was over before 300 s, so 240 s would have lost nothing here; 180 s would have lost most.
+
+**Expectations against the outcome:**
+- Reading 1 two-sided (55), the trainers' win (10): two-sided.
+- Reading 2 two-sided (55), the trainers' win (15): two-sided.
+- Reading 3 (85): shown.
+- Reading 4 (75): shown.
+- The 90 s check holds (97): held.
+- No arm unflyable (95): held.
