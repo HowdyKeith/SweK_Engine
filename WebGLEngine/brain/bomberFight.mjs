@@ -34,8 +34,11 @@ export const FIGHTER_CLASSES = Object.freeze(["trainer", "jet"]), DEFAULT_FIGHTE
 /** 2026-12-22, Keith's default (docs/BOMBER-LEVELBREAK-REACH.md and the rounds before it): the bomber fight's jets fly the pitch gain (AF.jetBomberPilot) and a break that climbs within 3 m of the
  *  bomber's height (GUIDE_JET with levelBand 3). JET_SETTINGS.fighting is what every jet fight flew before; the finished rounds' tools pass jet: "fighting" and reproduce their committed records. */
 export const GUIDE_JET_BOMBER = Object.freeze({ ...JF.GUIDE_JET, levelBand: 3 });
-export const JET_SETTINGS = Object.freeze({ "pitch-level": Object.freeze({ pilot: AF.jetBomberPilot, guide: GUIDE_JET_BOMBER }), fighting: Object.freeze({ pilot: AF.jetFightPilot, guide: JF.GUIDE_JET }) });
-export const DEFAULT_JET = "pitch-level";
+/** 2026-12-22, Keith's default (docs/BOMBER-STERN-FLOOR.md, docs/BOMBER-FLOOR-CHECK.md): the same guide with its altitude floor at 250 m instead of 500. The bomber cruises at 500 m at scale 2, so the
+ *  500 m floor held the aim ask level with it and the nose high; at scales 3 and 4 the floor never bites and the fights are unchanged. "pitch-level" (floor 500) is kept, and the rounds flown on it pass it. */
+export const GUIDE_JET_BOMBER_FLOOR = Object.freeze({ ...GUIDE_JET_BOMBER, minAltitude: 250 });
+export const JET_SETTINGS = Object.freeze({ "pitch-level-floor": Object.freeze({ pilot: AF.jetBomberPilot, guide: GUIDE_JET_BOMBER_FLOOR }), "pitch-level": Object.freeze({ pilot: AF.jetBomberPilot, guide: GUIDE_JET_BOMBER }), fighting: Object.freeze({ pilot: AF.jetFightPilot, guide: JF.GUIDE_JET }) });
+export const DEFAULT_JET = "pitch-level-floor";
 export function fighterClass(name, jet = DEFAULT_JET) {
     if (name === "trainer") return { name, distance: 1, speed: 1, pilot: AF.pilot, model: null, spec: null, guide: null };
     if (name === "jet") { const J = JET_SETTINGS[jet]; if (!J) throw new Error(`bomberFight.fighterClass: a jet setting is ${Object.keys(JET_SETTINGS).join(" or ")} (got ${JSON.stringify(jet)})`);

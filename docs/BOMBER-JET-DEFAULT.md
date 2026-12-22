@@ -82,3 +82,20 @@ Against the old jet on the same seeds:
   - `bomberPage-selfcheck` drives the list's change event and checks all three steps. A sabotage that stops the switch goes red.
   - In headless Chromium, a real selection moved the page from beam to head-on, with no errors.
 
+
+## The altitude floor at 250 m (2026-12-22, Keith: "Change the default")
+
+- **What changed:** the bomber fight's jet default is now `pitch-level-floor` (`brain/bomberFight.mjs`):
+  - the same pilot (`AF.jetBomberPilot`);
+  - `GUIDE_JET_BOMBER_FLOOR`, which is `GUIDE_JET_BOMBER` with `minAltitude` 250 instead of 500. Nothing else changes.
+- **Why:**
+  - At scale 2 the bomber cruises at 500 m, the old floor. The guide's aim ask sat just below it, so the floor held the jet level with the bomber and its nose high (`docs/BOMBER-STERN-FLOOR.md`).
+  - Across twelve conditions (`docs/BOMBER-FLOOR-CHECK.md`), the 250 m floor changed nothing at scales 3 and 4. At scale 2 it downed 21 more bombers on the plain fight and 12 more on the page's line-up. No condition lost more than 3 extra jets, and no jet hit the ground.
+- **What stays:**
+  - `pitch-level` (floor 500) and `fighting` (the old jet) remain as settings.
+  - `tools/ship/bomberDefaultFights.mjs` arenaOf now defaults to `pitch-level`, because every round flown through it flew that. Those rounds still reproduce their committed records.
+- **bomber.html:** its jets take the default, so the page now flies the 250 m floor. Its label reads "jet autopilot (pitch-level-floor, line-up)".
+- **Not measured, said plainly:**
+  - At scale 2 the beam start still loses (2 of 32 plain, 0 on the line-up).
+  - With the floor lowered, the nose sits slightly low on beam and head-on (about -0.011 to -0.015 rad).
+  - Jet-against-jet fights use their own guide and are unchanged.
