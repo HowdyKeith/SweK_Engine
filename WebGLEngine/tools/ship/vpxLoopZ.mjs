@@ -325,13 +325,15 @@ export async function runLoopZ(o) {
             // ---- the link test: the ball still waits in the lane; the old way first, then the new
             if (ready && !rec.ended) {
                 inPlayPresses = false;
-                rec.link = { old: [], mended: [], pairs: kit.pairs ?? Z.LINK_Z.pairs };
+                rec.link = { old: [], mended: [], pairs: kit.pairs ?? Z.LINK_Z.pairs, between: 0 };   // between: datagrams sent during the old pairs that were not theirs (must stay 0)
                 const listen = async (untilMs, into) => { while (rel() < untilMs && !h.exited) { poll(); while (queue.length) { const it = queue.shift(); take(it.tMs, it.r, false); if (it.r.kind === "rec") into.push({ tMs: it.tMs, la: it.r.la, ra: it.r.ra }); } repeat(); await sleep(L.pollMs); } };
                 for (const way of ["old", "mended"]) for (let i = 0; i < rec.link.pairs && !h.exited; i++) {
                     const recs = [], both = (down) => { if (way === "old") sides.forEach((s) => sendOld(s, down)); else setHeld([down, down]); };
                     oldWay = way === "old";
+                    const others = () => rec.sent.changes + rec.sent.repeats, before = others();
                     const downMs = rel(); both(true); await listen(downMs + Z.LINK_Z.pressMs, recs);
                     const upMs = rel(); both(false); await listen(upMs + Z.LINK_Z.releaseMs, recs);
+                    if (way === "old") rec.link.between += others() - before;
                     if (oldWay) { oldWay = false; sendState("repeats"); await listen(rel() + Z.LINK_Z.settleMs, []); }   // nothing stuck is carried on
                     rec.link[way].push(Z.readPairZ(recs, downMs, upMs));
                 }

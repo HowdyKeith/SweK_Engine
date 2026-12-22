@@ -69,7 +69,7 @@ try {
         link20: run("link20", 10, "newest", { pairs: undefined, limits: { hardStopS: 60 } }),   // the whole link test, 20 pairs each way; it stops as the play begins
         chordW: () => CW.runLoopW({ port: BASE + 1, work: work("chordW"), kit: kitFor("newest", { brain: chord() }) }),
         chordZ: run("chordZ", 2, "newest", { brain: chord() }),
-        sound: run("sound", 3, "", { pairs: 4 }),
+        sound: run("sound", 3, "", { pairs: 4, brain: { act: () => [performance.now() % 1500 < 1200 ? 1 : -1, -1, 0], weightsHash: "holds" } }),
         stuck: run("stuck", 4, "stickleft"),
         later: run("later", 5, "stickleft", { pairs: 1 }),
         kicker: run("kicker", 6, "kicker"),
@@ -91,20 +91,25 @@ try {
     ok("!! the whole link test there: 20 pairs each way, the old way loses something in at least 5 (ZA HELD), the new way in none (ZB HELD), and the play goes on", L20.link.old.length === 20 && L20.link.mended.length === 20 && st(L20, "ZA") === "HELD" && st(L20, "ZB") === "HELD" && L20.ended === "hard stop" && d.ended === "balls", `${rd(L20, "ZA")}; ${rd(L20, "ZB")}`);
     ok("!! on a link that loses nothing the test finds nothing, either way: it is not the test that loses datagrams", () => { const s = Rr.sound.link; return s.old.length === 4 && s.mended.length === 4 && Z.linkCounts(s.old).complete === 4 && Z.linkCounts(s.old).faulty === 0 && Z.linkCounts(s.mended).faulty === 0 && Rr.sound.ended === "balls"; }, J(Z.linkCounts(Rr.sound.link.old)));
     ok("!! every datagram was answered; the old way sent two datagrams a press and two a release and nothing else (80 in 20 pairs)", [d, L20].every((x) => x.sent.acked === x.sent.total && x.sent.total === x.sent.changes + x.sent.repeats + x.sent.oldWay) && L20.sent.oldWay === 80 && Rr.sound.sent.oldWay === 16, J([d.sent, L20.sent]));
+    const presses = (x) => x.launches.reduce((a, l) => a + l.presses, 0);
+    ok("!! ONE datagram a change, however many flippers changed, and one a press or release of LaunchBall", () => [d, L20, Rr.sound, Rr.chordZ].every((x) => x.sent.changes === x.wants.length + 2 * presses(x)), [d, L20, Rr.sound, Rr.chordZ].map((x) => `${x.sent.changes} = ${x.wants.length} + 2 x ${presses(x)}`).join("; "));
+    ok("!! nothing but the old datagrams is sent during an old pair", [d, L20, Rr.sound, Rr.chordZ].every((x) => x.link.between === 0));
+    ok("!! a flipper HELD for 1.2 s because the brain wants it is not UNASKED", Rr.sound.unasked.length === 0 && Rr.sound.upShare.X[0] > 0.5, `left UP for ${Rr.sound.upShare.X[0]} of X's time, UNASKED ${Rr.sound.unasked.length}`);
     ok("!! with nothing to say the state is sent again about ten times a second", () => { const s = Rr.noflip.sent, x = Rr.sound, perS = x.sent.repeats / x.jobSeconds; return s.repeats > 50 && perS > 6 && perS < 10.5; }, `${(Rr.sound.sent.repeats / Rr.sound.jobSeconds).toFixed(1)} a second over the job`);
 
     console.log("\n  A2. A FLIPPER THAT STICKS IS SEEN");
     const s = Rr.stuck, l = Rr.later;
     ok("!! by the link test, and then no ball is played: ended as registered, nothing launched, no ball booked", s.ended === Z.LOST && s.balls.length === 0 && s.launches.length === 0 && s.link.mended.length === 2 && s.link.mended.some((p) => p.stuck[0]) && s.link.mended.every((p) => p.complete && !p.stuck[1]), `${s.ended}; ${J(s.link.mended)}`);
     ok("!! by UNASKED when it comes after a sound link test: at least one stretch, every one the left's, with its player, longer than 0.5 s", l.link.mended.length === 1 && l.balls.length === 3 && l.unasked.length >= 1 && l.unasked.every((x) => x.side === "left" && x.s > 0.5 && Z.PLAYERS_Z.includes(x.player) && x.ball >= 0 && x.ball <= 2) && l.watchedS > 5, l.unasked.map((x) => `${x.player}#${x.ball} ${x.s}`).join(", ") + ` of ${l.watchedS.toFixed(1)} s`);
-    ok("!! its share of the time in play is seen too, and a sound flipper's is small", l.upShare.SCRIPTED && Math.max(...Z.PLAYERS_Z.map((p) => (l.upShare[p] ? l.upShare[p][0] : 0))) > 0.5 && Rr.sound.upShare.NONE[0] === 0 && Rr.sound.upShare.X[0] === 0, J([l.upShare, Rr.sound.upShare]));
+    ok("!! its share of the time in play is seen too, and a sound flipper's is small", l.upShare.SCRIPTED && Math.max(...Z.PLAYERS_Z.map((p) => (l.upShare[p] ? l.upShare[p][0] : 0))) > 0.5 && Rr.sound.upShare.NONE[0] === 0 && Rr.sound.upShare.X[1] === 0, J([l.upShare, Rr.sound.upShare]));
     const nf = Rr.noflip;
     ok("!! flippers that never move: ended by stage F, no link test, no ball; ZA and ZB NOT READ and the words are not the link's", nf.ended === "the flippers did not answer" && nf.link === null && nf.balls.length === 0 && nf.launches.length === 0 && st(nf, "ZA") === "NOT READ" && st(nf, "ZB") === "NOT READ" && nf.words.startsWith("TOO FEW BALLS WERE PLAYED TO ASK (NONE 0, SCRIPTED 0, X 0 per player; ended: the flippers"), nf.words);
 
     console.log("\n  A3. THE SECONDS TO THE FIRST RESCUE");
+    // a ball's seconds stop while it is back in the lane (Round R's rule), so the script's clock is held against them only for a ball that never went back
     const k = Rr.kicker, dl = Rr.deadleft, near = (a, b, tol) => Math.abs(a - b) <= tol;
-    ok("!! a ball kicked out of the kicker ends its count at the kick, in every ball", k.balls.length === 3 && k.kicks.length === 3 && k.balls.every((b) => b.rescuedBy === "kick" && b.cutS > 3 && b.cutS < b.inPlayS) && k.balls.every((b, i) => b.end === "limit" || near(b.inPlayS - b.cutS, b.endT - k.kicks[i].t, 0.6)), k.balls.map((b) => `${b.cutS.toFixed(2)} of ${b.inPlayS.toFixed(2)}`).join(", "));
-    ok("!! so does one freed from the left base by an escape, and the escape knows its ball", dl.balls.length === 3 && [0, 1, 2].every((i) => dl.escapes.some((e) => e.ball === i)) && dl.escapes.every((e) => dl.balls[e.ball] && dl.balls[e.ball].player === e.player) && dl.balls.every((b, i) => b.rescuedBy === "escape" && b.cutS < b.inPlayS && near(b.inPlayS - b.cutS, b.endT - dl.escapes.find((e) => e.ball === i).t, 0.6)), dl.balls.map((b) => `${b.cutS.toFixed(2)} of ${b.inPlayS.toFixed(2)}`).join(", "));
+    ok("!! a ball kicked out of the kicker ends its count at the kick, in every ball", k.balls.length === 3 && k.kicks.length === 3 && k.balls.every((b) => b.rescuedBy === "kick" && b.cutS > 3 && b.cutS < b.inPlayS) && k.balls.every((b, i) => b.end === "limit" || b.backs > 0 || near(b.inPlayS - b.cutS, b.endT - k.kicks[i].t, 0.6)), k.balls.map((b) => `${b.cutS.toFixed(2)} of ${b.inPlayS.toFixed(2)}`).join(", "));
+    ok("!! so does one freed from the left base by an escape, and the escape knows its ball", dl.balls.length === 3 && [0, 1, 2].every((i) => dl.escapes.some((e) => e.ball === i)) && dl.escapes.every((e) => dl.balls[e.ball] && dl.balls[e.ball].player === e.player) && dl.balls.some((b) => b.end !== "limit" && b.backs === 0) && dl.balls.every((b, i) => b.rescuedBy === "escape" && b.cutS < b.inPlayS && (b.end === "limit" || b.backs > 0 || near(b.inPlayS - b.cutS, b.endT - dl.escapes.find((e) => e.ball === i).t, 0.6))), dl.balls.map((b) => `${b.cutS.toFixed(2)} of ${b.inPlayS.toFixed(2)}`).join(", "));
     ok("!! a ball nobody rescued counts as booked", Rr.sound.balls.length === 3 && Rr.sound.balls.every((b) => b.rescuedBy === null && b.cutS === b.inPlayS));
 
     console.log("\n  A4. THE REST OF THE PLUMBING");
