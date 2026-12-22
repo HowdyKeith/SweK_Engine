@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-webgpu-psnr2",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 467.53,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-webgpu-psnr--tsnc-webgpu-psnr.json",
+  "rig-out/tsnc-webgpu-psnr-part1.log",
+  "rig-out/tsnc-webgpu-psnr-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T14:44:25.605Z",
+ "note": ""
+}
