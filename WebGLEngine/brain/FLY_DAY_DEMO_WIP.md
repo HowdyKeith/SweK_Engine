@@ -295,3 +295,35 @@ The code:
 - `tools/flyGfScaleSweep.mjs`: the sweep, **30/30 red**. Eight mutants were green on the first sweep (the key path's settings, G1's scale, frameOf's rounding, the cut-flight and reference-time checks, H3's bound, the two claims), and one did not apply. Checks were added for each.
 
 The gate's runner check uses point-sampled values, plus one key-path frame that is bit-equal to `flyEyeLattice.keyValues` (PASS, the ball in view). No registered flight has been run. The run waits for stage 1b's runs to finish.
+
+### 7.2 Stage 1b, the registered read (2026-12-22; both arms committed unread at 4501a657e and aafd70328, read once with tools/flyDayStage1bAgg.mjs from 10c3654ea)
+
+| row | arm S (sky) | forecast | arm R (run-up) | forecast |
+|---|---|---|---|---|
+| LOOM 10/10 take off | 10/10 | 85% | 10/10 | 85% |
+| RECEDE 10/10 silent | 10/10 | 75% | 10/10 | 95% |
+| PASS 10/10 silent | 10/10 | 45% | 10/10 | 55% |
+| **D1b** | **HELD 30/30** | 30% | **HELD 30/30** | 45% |
+| **D2b** | **HELD** (90 spikes, first at 2.0205 s = stage 1's 1.5205 + the 0.5 s lead; N_act equal; the eye put) | 90% | **HELD** (the same) | 90% |
+| D3b | NOT READ (software); info only: median 164.2, p95 215.6 ms over 6777 frames | - | NOT READ; info only: median 157.5, p95 182.6 ms | - |
+| D4b (reported) | HELD 10/10, one frame after every takeoff | 85% | HELD 10/10 | 90% |
+| E (reported, not blind) | HELD: PASS 1 and 9 silent | 35% | HELD: silent | 60% |
+
+**Verdict: both arms OPEN** (D1b and D2b held; D3b is read on the rig). Forecast 27% for S and 40% for R.
+
+**What else the reader printed:**
+- Every fresh RECEDE and PASS run in both arms had N_act 0 on every frame, lead included.
+- The ten LOOM runs are the same in both arms, line for line: first-spike flight frames 130 to 172, the predator at 33.8 to 50.7 degrees at the takeoff, N_act peak 1 (8 runs) or 2 (2 runs).
+- As in stage 1, every takeoff is a one-unit (or two-unit) event.
+
+**What this says, and what it does not (inferences, after the read):**
+- The registered meaning written before the run ("R silent and S not, then the cause is the velocity step") **did not happen**: both arms are silent.
+- The sky arm keeps the abrupt start of motion and adds a sudden appearance, yet PASS 1 and 9 went quiet. That weakens my velocity-step explanation.
+- What the two arms share is that the card rendered 50 frames of this run, and the model stepped 50 frames, before the flight's first frame.
+- In stage 1, each run's first frame followed the previous run's last frame on the same card: PASS 1 followed RECEDE 10, and PASS 9 followed PASS 8.
+- So a **carry-over or start-of-run effect on the card** is now a live candidate alongside a model onset. The data here cannot separate them.
+- The scale round (section 8) runs on the key path with a fresh model a flight, so no carry-over is possible there. Its H5 shows whether fresh PASS flights flicker at onset without any lead.
+
+**For the demo (an inference):** a 0.5 s lead-in of either kind gives the registered threat rows on SwiftShader. Arm R (the predator already moving) is the natural one for a demo. D3b waits for the rig.
+
+**NOT CHECKED:** whether the lead helps through carry-over or through the model's onset (7.3 registers a check); other lead lengths; the card on hardware.
