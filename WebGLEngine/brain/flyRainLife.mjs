@@ -9,9 +9,11 @@ import * as B from "./flyEyeToFrame.mjs";
 import * as M from "./flyEmdLplc2Gf.mjs";
 import { createFastModel } from "./flyModelFast.mjs";
 import { flightRows, FLIGHTS } from "./flyRain.mjs";
+import { flashFor, strikeAz, STORMS } from "./flyStorm.mjs";
+import { lightAt, finer } from "../world/stormLight.mjs";
 import * as R from "../world/rainGarden.mjs";
 
-export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps
+export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5, fade: 0.18, rest: 1.2 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps; s, a flash held for a person's picture falls by 1/e in this; s, from one strike to the next at the least
 
 /** The Giant Fiber, running: step(count) takes one frame's active count (scaled as flyChain.readNAct scales it) and returns { v (mV), spikes (this frame's) }. The same arithmetic as gfInput and lifRun, in the same order. */
 export function createFiber(params = {}) {
@@ -27,13 +29,24 @@ export function createFiber(params = {}) {
 export function walkPose(s) { const P0 = V.makePose(), a = s / LIFE.walkRadius, r = LIFE.walkRadius; return V.makePose({ eye: [P0.eye[0] + r * Math.sin(a), P0.eye[1], P0.eye[2] + r * (1 - Math.cos(a))], forward: [Math.cos(a), 0, Math.sin(a)] }); }
 
 /**
- * createRainLife({ units, map, values }) -> { state, setRain(R), send(kind), setWalk(on), setRings(on), skip(seconds), step() }. values({ P, world, opts }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
- * setWorld argument, opts its views' { t, ball }. step() returns the step's record { k, t, values, active, nAct, v, spikes, flight, ball }; state.log holds every escape with what was in the air when it came.
+ * A flash as a person's picture shows it: the brightest light so far, fading. The strokes of one flash come 60 ms apart, too short for a screen and a strobe for the one looking at it; held like this they are one flash that only fades.
+ * held: what it was a step ago; L: this step's light (world/stormLight.mjs's lightAt) or null. Returns the new one, or null when it has faded away.
+ */
+export function holdLight(held, L, dt = LIFE.step) {
+    const k = Math.exp(-dt / LIFE.fade), a = held || L; if (!a) return null; const out = { u: a.u, top: a.top }; for (const f of ["ground", "cloud", "glow", "line", "branches"]) out[f] = Math.max(held ? held[f] * k : 0, L ? L[f] : 0); return out.line > 0.01 ? out : null;
+}
+
+/** The same for the picture of the eye's cells: while a flash is held, a cell falls back to its new value no faster than the flash does. shown: what the picture showed a step ago, or null. */
+export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) return Float64Array.from(v); const k = Math.exp(-dt / LIFE.fade); return Float64Array.from(v, (x, c) => (shown[c] > x ? x + (shown[c] - x) * k : x)); }
+
+/**
+ * createRainLife({ units, map, values }) -> { state, setRain(R), send(kind), setWalk(on), setRings(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
+ * setWorld argument, opts its views' { t, ball }, held the flash for a person's picture (holdLight's, its channel with finer kinks) or null. step() returns the step's record { k, t, values, active, nAct, v, spikes, flight, ball }; state.log holds every escape with what was in the air when it came.
  */
 export function createRainLife({ units, map, values, seed = 1 } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
     const fresh = () => createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units }), fiber = createFiber(), scale = (B.FRAME.w * B.FRAME.h) / units.length; let model = fresh();
-    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null };
+    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0 };
     return {
         state: S,
         setRain(rate) { S.rain = rate > 0 ? R.makeRain(rate, seed) : null; S.R = rate; },
@@ -44,13 +57,19 @@ export function createRainLife({ units, map, values, seed = 1 } = {}) {
         skip(seconds) { const n = Math.round(seconds / LIFE.step / LIFE.filmEvery) * LIFE.filmEvery, end = (S.k + n) * LIFE.step; for (let i = 0; i < n; i += LIFE.filmEvery) R.stepWater(S.water, S.rain, (S.k + i) * LIFE.step, (S.k + i + LIFE.filmEvery) * LIFE.step); if (S.rain) for (let i = 0; i < n; i++) R.stepRings(S.rings, S.rain, (S.k + i) * LIFE.step, (S.k + i + 1) * LIFE.step); S.k += n; S.t = end; },
         /** Sends the predator on one of the registered flights, from the fly's place at this moment. The looming model starts afresh, as each registered flight did, so a predator that is there at once is not itself seen as an event. */
         send(kind) { if (kind === "alone" || !FLIGHTS.includes(kind)) throw new Error(`send: ${kind} -- loom, recede, pass or vanish`); S.flight = { kind, rows: flightRows(kind), i: 0, from: S.P }; model = fresh(); },
+        /** Lightning, now: one of flyStorm's STORMS, somewhere to the fly's right. Returns its direction (degrees), or null when the last one was under LIFE.rest seconds ago (at most one flash a second is shown to anyone). */
+        strike(storm = "dusk", number = seed + S.strikes) {
+            if (!Object.hasOwn(STORMS, storm)) throw new Error(`strike: ${storm} -- ${Object.keys(STORMS).join(", ")}`); if (S.flash && S.t - S.flash.start < LIFE.rest) return null;
+            S.flash = flashFor(S.P, number, STORMS[storm], S.k + 1, 0); S.flashFine = finer(S.flash); S.strikes++; return strikeAz(number);
+        },
         async step() {
             const t = (S.k + 1) * LIFE.step; if (S.rain) R.stepRings(S.rings, S.rain, S.t, t); if (S.k % LIFE.filmEvery === LIFE.filmEvery - 1) R.stepWater(S.water, S.rain, t - LIFE.filmEvery * LIFE.step, t);
             if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
             const F = S.flight, row = F ? F.rows[F.i] : null; S.ball = row ? V.bodyAt(F.from, row.az, row.el, row.dist, B.STIM.r) : null; S.t = t;
-            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t }, opts: { t, ball: S.ball } }), m = model.step(B.eyeFrame(map, v)), g = fiber.step(m.nAct * scale);
+            const f = S.flash, lit = f ? lightAt(f, t, t + LIFE.step) : null; S.held = holdLight(S.held, lit); 
+            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs } }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(map, v)), g = fiber.step(m.nAct * scale);
             const rec = { k: S.k, t, values: v, active: m.active, nAct: m.nAct, v: g.v, spikes: g.spikes, flight: F ? F.kind : null, ball: S.ball };
-            if (g.spikes) { const e = S.log[S.log.length - 1]; if (e && S.k - e.last <= 20) { e.last = S.k; e.spikes += g.spikes; } else S.log.push({ t, last: S.k, spikes: g.spikes, flight: rec.flight, theta: row ? row.theta : null, R: S.R }); }
+            if (g.spikes) { const e = S.log[S.log.length - 1]; if (e && S.k - e.last <= 20) { e.last = S.k; e.spikes += g.spikes; } else S.log.push({ t, last: S.k, spikes: g.spikes, flight: rec.flight, theta: row ? row.theta : null, R: S.R, after: f && t - f.start < LIFE.rest ? Math.max(0, t - f.start) : null }); }
             S.trace.push([m.nAct, g.v, g.spikes]); if (S.trace.length > LIFE.keep) S.trace.shift();
             S.k++; if (F && ++F.i >= F.rows.length) { S.flight = null; }
             return rec;
@@ -65,6 +84,6 @@ export function cellPlaces(eye, azelOf, tangentBasis) {
     return out;
 }
 /** What an escape in the log says, in plain words. */
-export function escapeLine(e) { const why = { loom: "a predator was coming", recede: "a predator was LEAVING: a false alarm", pass: "a predator was only passing: a false alarm", vanish: "a predator had been there and vanished: a false alarm" }[e.flight] || "nothing was there: a false alarm"; return `${e.t.toFixed(2)} s, ${e.R ? e.R + " mm/h" : "dry"}: ${why}${e.theta && e.flight === "loom" ? `, ${Math.round(e.theta)} degrees wide` : ""}`; }
+export function escapeLine(e) { const why = { loom: "a predator was coming", recede: "a predator was LEAVING: a false alarm", pass: "a predator was only passing: a false alarm", vanish: "a predator had been there and vanished: a false alarm" }[e.flight] || (e.after === null || e.after === undefined ? "nothing was there: a false alarm" : "lightning, and nothing there: a false alarm"); return `${e.t.toFixed(2)} s, ${e.R ? e.R + " mm/h" : "dry"}: ${why}${e.theta && e.flight === "loom" ? `, ${Math.round(e.theta)} degrees wide` : ""}`; }
 /** The spheres that make up the fly for a person's view (never drawn in the fly's own eye). `alarm` reddens it. */
 export function flyBodies(P, alarm = false) { const at = (f, l, u, r, colour, shine) => ({ c: [0, 1, 2].map((i) => P.eye[i] + f * P.f[i] + l * P.l[i] + u * P.u[i]), r, colour, shine }), dark = alarm ? [0.75, 0.12, 0.08] : [0.16, 0.10, 0.05]; return [at(-0.72, 0, -0.10, 0.30, alarm ? dark : [0.24, 0.15, 0.06], 0.25), at(-0.34, 0, -0.02, 0.24, dark, 0.2), at(-0.06, 0, 0, 0.17, dark, 0.15), at(-0.02, 0.13, 0.03, 0.10, [0.45, 0.04, 0.03], 0.4), at(-0.02, -0.13, 0.03, 0.10, [0.45, 0.04, 0.03], 0.4)]; }

@@ -169,21 +169,22 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
     const filmBuf = buf(GRID * GRID * 4, U.STORAGE), ringBuf = buf(RING_WORDS * 4, U.STORAGE), views = Array.from({ length: 7 }, () => buf(VIEW_FLOATS * 4, U.UNIFORM));
     const binds = views.map((b) => gpu.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: b } }, { binding: 1, resource: { buffer: filmBuf } }, { binding: 2, resource: { buffer: ringBuf } }] }));
     const FACE = "rgba16float", faces = Array.from({ length: 6 }, () => { const x = gpu.createTexture({ size: [size, size], format: FACE, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING | T.COPY_SRC }); made.push(x); return { gpu: x, view: x.createView() }; });
-    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, boltBuf = null, boltRoom = 0, bolts = 0, shownSegs = null, words = null, ages = new Float32Array(RING_WORDS);
-    const draw = (enc, view, format, bind) => { const p = pipesFor(format), pass = enc.beginRenderPass({ colorAttachments: [{ view, loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] }] }); pass.setBindGroup(0, bind); pass.setPipeline(p.back); pass.draw(3); if (flash && bolts) { pass.setPipeline(p.bolt); pass.setVertexBuffer(0, boltBuf); pass.draw(4, bolts); } if (drops) { pass.setPipeline(p.rain); pass.setVertexBuffer(0, dropBuf); pass.draw(2 * (STREAK.segments + 1), drops); } pass.end(); };
+    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, bolts = [0, 1].map(() => ({ buf: null, room: 0, n: 0, shown: null })), words = null, ages = new Float32Array(RING_WORDS);
+    const putBolt = (b, segs) => { b.n = segs ? segs.length / 8 : 0; if (b.n && segs !== b.shown) { if (b.n > b.room) { if (b.buf) b.buf.destroy(); b.room = b.n; b.buf = gpu.createBuffer({ size: b.room * 32, usage: U.VERTEX | U.COPY_DST }); } gpu.queue.writeBuffer(b.buf, 0, segs); b.shown = segs; } return b; };
+    const draw = (enc, view, format, bind, bolt) => { const p = pipesFor(format), pass = enc.beginRenderPass({ colorAttachments: [{ view, loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] }] }); pass.setBindGroup(0, bind); pass.setPipeline(p.back); pass.draw(3); if (bolt && bolt.n) { pass.setPipeline(p.bolt); pass.setVertexBuffer(0, bolt.buf); pass.draw(4, bolt.n); } if (drops) { pass.setPipeline(p.rain); pass.setVertexBuffer(0, dropBuf); pass.draw(2 * (STREAK.segments + 1), drops); } pass.end(); };
     return {
         size, faces, get drops() { return drops; },
         setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure, flash: lit = null } = {}) {
             if ((rings || (rain && rain.n)) && !Number.isFinite(t)) throw new Error("setWorld: rain and rings need t, the world's time in seconds (without it nothing would show, and nothing would say so)");
             wet = !!water; ringsOn = !!rings; if (water) gpu.queue.writeBuffer(filmBuf, 0, water); if (rings) gpu.queue.writeBuffer(ringBuf, 0, ringAges(rings, t, ages));
-            flash = lit; bolts = lit && lit.segs ? lit.segs.length / 8 : 0;
-            if (bolts && lit.segs !== shownSegs) { if (bolts > boltRoom) { if (boltBuf) boltBuf.destroy(); boltRoom = bolts; boltBuf = gpu.createBuffer({ size: boltRoom * 32, usage: U.VERTEX | U.COPY_DST }); } gpu.queue.writeBuffer(boltBuf, 0, lit.segs); shownSegs = lit.segs; }
+            flash = lit;
             drops = rain ? rain.n : 0; if (!drops) return;
             if (drops > dropRoom) { if (dropBuf) dropBuf.destroy(); dropRoom = Math.ceil(drops * 1.25); dropBuf = gpu.createBuffer({ size: dropRoom * 20, usage: U.VERTEX | U.COPY_DST }); words = new Float32Array(5 * dropRoom); }
             gpu.queue.writeBuffer(dropBuf, 0, dropWords(rain, t, exposure, words), 0, 5 * drops);
         },
-        encodeFaces(enc, eye, opts = {}) { FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i]); }); },
-        encodeView(enc, view, format, frame, px, opts = {}) { gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash })); draw(enc, view, format, binds[6]); },
-        destroy() { for (const x of made) x.destroy(); if (dropBuf) dropBuf.destroy(); if (boltBuf) boltBuf.destroy(); },
+        encodeFaces(enc, eye, opts = {}) { const bolt = flash && putBolt(bolts[0], flash.segs); FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i], bolt); }); },
+        /** A person's view. opts.flash, given (or null), is the light in this view instead of the world's: a screen cannot show 10 ms, so a page holds a flash and lets it fade. Its channel has a buffer of its own. */
+        encodeView(enc, view, format, frame, px, opts = {}) { const lit = opts.flash === undefined ? flash : opts.flash; gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash: lit })); draw(enc, view, format, binds[6], lit && putBolt(bolts[1], lit.segs)); },
+        destroy() { for (const x of made) x.destroy(); if (dropBuf) dropBuf.destroy(); for (const b of bolts) if (b.buf) b.buf.destroy(); },
     };
 }

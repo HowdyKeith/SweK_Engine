@@ -330,7 +330,9 @@ export const NEXT_ROUNDS = [
         id: "rain-scene-lightning-from-published-physics",
         blocker: "OPEN for the sandbox physics; HARDWARE for the GPU solver's speed. Several rounds, not one.",
         what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
-        how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list.",
+        how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list. "
+            + "DONE for the rain garden (2026-12-22, brain/FLY_RAIN_WORLD_WIP.md section 3): rounds 1 and 2 are world/stormLight.mjs, a seeded channel on a 41 x 56 grid grown from the solved field with the power as a parameter, its light following the Heidler charge, and render/rainGardenGpu.mjs draws it. "
+            + "Left: decay along the channel, a channel in three dimensions, a bolt that starts in a drawn cloud, thunder, and the other rain scenes.",
         why: "Keith asked whether the triggered-discharge lightning could be triggered in the rain scenes: it cannot be lifted (no licence) and has no embed API, so the route is to re-derive the physics. The live demo is linked from server.html in the meantime.",
     },
     {
@@ -5588,14 +5590,24 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. What is left:
     {
         id: "rain-garden-clouds-and-trees",
         blocker: "OPEN",
         what: "Stage 2: clouds with shape and trees that move in the wind, in the garden the fly sees. Today the sky is a drifting overcast and the ground has nothing standing on it.",
         how: "Trees first: they are the first large thing that moves and is no predator. One tree on the ground a fly can perch on, its branches swaying by a stated wind, in the answer key (world/rainGarden.mjs) and in the shader alike, held to each other as stage 1 is; then a registered set: does a swaying branch set off the escape, dry and in rain? "
-            + "Then the clouds: rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees.",
+            + "Then the clouds: rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees. "
+            + "A better source of clouds than cloud-lab for this scene (read 2026-12-22, not tried): the ocean we already run, vendor/web-ocean/js/wgsl/sky.js (MIT), has two cloud layers in WGSL (cloudFbm, hitLayer, shadeLayer, cloudLayers), so it needs no second canvas and has arithmetic a CPU key can repeat. "
+            + "Its waves are metres long and the fly hovers 1.2 cm up, so that sea is no use as it is. The comic reader's Ripple filter (ui/pageFxOverlay.js) and waterTank.js draw water over a page, not in a world a fly could see.",
         why: "Keith asked (2026-12-22) for wet ground, dynamic trees and dynamic clouds for the flies to roam in, seen by the fly.",
+    },
+    {
+        id: "rain-garden-pond",
+        blocker: "OPEN",
+        what: "A pond in the garden with ripples the fly sees, from the sea the submarine pages already draw: physics/ocean/oceanSurface.mjs (sub-aquarium.html, sub-vs-ship3d.html, battleship3d.html).",
+        how: "The surface is a sum of a few waves worked out in plain arithmetic, so the answer key and the shader can both have it. Two things to change for water centimetres across: the dispersion needs surface tension (w^2 = g k + (sigma / rho) k^3; the module has g k alone, which is right for waves of metres and wrong under about 5 cm), "
+            + "and the slopes must be small. Mirror the sky in it as the puddles do (skyLit), let the rain's rings run over it, and register the question: does a sky moving in ripples set the escape off, dry and in wind?",
+        why: "Keith pointed (2026-12-22) at the ocean surface of the submarine pages as something we already have.",
     },
     {
         id: "rain-garden-roaming-flies",
@@ -5609,7 +5621,8 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN -- a small registered round in the sandbox, about ten minutes of flights.",
         what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
-        why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so.",
+        why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "
+            + "Lightning (section 3.6, seeds 201 to 210, post hoc too) says the number is not free: 4 cells would remove every false alarm of the storm, 6 would lose five of the ten coming predators. Put DUSK of brain/flyStorm.mjs among the sets, and 6 cells among the thresholds, since 6 was what cleared stage 1.",
     },
     {
         id: "rigged-hands-from-handcraft",

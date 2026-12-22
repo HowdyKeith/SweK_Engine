@@ -200,3 +200,38 @@ No forecast, bound or set of 3.3 and 3.4 has moved. Written before the run:
 * **3.1 did not say how light falls on the ground.** The 0.44 and 4.4 are the straight light itself. On level ground it arrives at a slant, so the ground, the predator and the drops get 0.30 of an afternoon's light (3.0 of a dusk's) at 100 m, the cloud's part included.
   The glow and the channel are made from the full 0.44 and 4.4. The predator gets the level ground's light on every side, like stage 1's daylight; a real one would be lit on the side facing the strike.
 * **The field's power eta is 2.** The first drawings used 3 and had few branches; 2 was taken by looking at the drawings, before any flight.
+
+### 3.6 RESULT (one run, 2026-12-22, `brain/fly_storm.json`, committed unread at 11c9ec259)
+
+Lightning close by at dusk fools the model: it fired in 10 of 10 flights in heavy rain and 8 of 10 in light rain with nothing coming. In a darker-than-usual afternoon it fired once in 10, from 1 km never. A coming predator was still escaped from in 10 of 10. Nine of eleven forecasts held.
+
+| id | | flights that fired, or what was measured |
+|---|---|---|
+| T1 | **HELD** | no flash: 0 of 10 |
+| T2 | **MISSED** | dry: 3 of 10 |
+| T3 | **HELD** | afternoon: 1 of 10 |
+| T4 | **HELD** | dusk: 10 of 10 |
+| T5 | **HELD** | without the current that goes on 9, with it 10 |
+| T6 | **HELD** | 1 km: 0 of 10 |
+| T7 | **HELD** | 10 mm/h 8, 50 mm/h 10 |
+| T8 | **MISSED** | brightening path off: 5 of 10 |
+| T9 | **HELD** | the escape came in 10 of 10; 9 also fired early |
+| C1 | **HELD** | r 1, slope 0.999 (software renderer) |
+| C2 | **HELD** | key 5 spikes, card 10: both fire |
+
+**The two misses.** *T2:* rain is not needed. The probe behind T2 flashed the whole eye evenly and was silent; a flash that is brighter on one side is not. *T8:* stage 1's false alarms all went when the brightening path was switched off (F6), and I carried that over.
+Here half stay. A flash is a brightening and, one frame later, a darkening, and the darkening path was left on; that is my explanation, not something the run tested.
+
+**T5 held by one flight,** so the reason I gave for it is not supported: it is the strokes, not the current that goes on after them, that set the model off. (With the current there are more spikes: 175 against 65 over the ten flights.)
+
+**T9 says less than it sounds.** The escape was in time in all ten, but in nine the fiber had fired before it was due, in seven of them in the frame of the first stroke. A fly that acts on the first spike would have jumped at the lightning, 0.3 s early.
+
+**After the fact, on the record's peaks (not registered).** Stage 1 ended with an idea: ask for six looming cells at once instead of one, which removed every false alarm there and kept every escape. In this storm no false alarm reached more than three cells, so four would remove
+them all; but five of the ten coming predators never reached six, so asking for six would lose those escapes. The number that suits one does not suit the other. `rain-garden-more-than-one-cell` in the backlog carries this.
+
+**What this does not say.** Not that lightning scares flies: 3.1's light is an estimate from memory, this eye has no adaptation and cannot be dazzled, there is one looming pathway, and a strike 100 m away is rare. The card's rows were run on a software renderer, not a real graphics card.
+
+### 3.7 On the page
+
+`rain-garden.html` has a Strike button with three of the registered storms. The fly gets the real strokes, 10 ms each. A person's picture and the picture of the eye do not: a screen cannot show 10 ms, and strokes 60 ms apart are a strobe. There the flash is held at its brightest and
+fades (1/e in 0.18 s), one flash a strike, at most one every 1.2 s of garden time, and a third as bright for someone whose system asks for less motion. The channel in a person's picture also has finer kinks than the fly's; both hang from the same points.

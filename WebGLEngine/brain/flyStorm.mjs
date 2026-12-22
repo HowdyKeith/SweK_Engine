@@ -58,7 +58,8 @@ export function runStorm(kit, job) {
 }
 export const spikeFrames = (spikes) => [...new Set(spikes.map((s) => Math.floor(s / STEP + 1e-9)))];
 
-const STORMS = Object.freeze({ dusk: { metres: STORM_RUNS.near, lux: S.STORM.lux.dusk, going: true }, afternoon: { metres: STORM_RUNS.near, lux: S.STORM.lux.afternoon, going: true }, brief: { metres: STORM_RUNS.near, lux: S.STORM.lux.dusk, going: false }, far: { metres: STORM_RUNS.far, lux: S.STORM.lux.dusk, going: true } });
+/** The four storms the sets use: how far off it strikes (m), the daylight (lux), whether a current goes on after the last stroke. */
+export const STORMS = Object.freeze({ dusk: { metres: STORM_RUNS.near, lux: S.STORM.lux.dusk, going: true }, afternoon: { metres: STORM_RUNS.near, lux: S.STORM.lux.afternoon, going: true }, brief: { metres: STORM_RUNS.near, lux: S.STORM.lux.dusk, going: false }, far: { metres: STORM_RUNS.far, lux: S.STORM.lux.dusk, going: true } });
 /** The registered sets of section 3.3, in order. */
 export function stormJobs(q = STORM_RUNS) {
     const sets = [["CALM", { R: q.heavy, storm: null }], ["DRY", { R: 0, storm: STORMS.dusk }], ["AFTERNOON", { R: q.heavy, storm: STORMS.afternoon }], ["DUSK", { R: q.heavy, storm: STORMS.dusk }], ["BRIEF", { R: q.heavy, storm: STORMS.brief }],

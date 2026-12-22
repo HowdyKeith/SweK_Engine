@@ -5,6 +5,7 @@
 //
 //   growChannel(seed)          the channel and its branches, by dielectric breakdown on a grid: Laplace's equation round what has grown, the next cell drawn by the field to the power eta
 //   makeFlash({ ... })         one flash: the channel stood up in the world, its strokes in time
+//   finer(flash)               the channel with finer kinks, for a person's picture
 //   lightAt(flash, t0, t1)     what it adds in that time, in the words world/rainGarden.mjs's `flash` and the shader take; null when it is dark
 "use strict";
 import { heidler, PARAMS } from "../physics/discharge/heidler.mjs";
@@ -61,6 +62,18 @@ export function makeFlash({ seed = 1, metres = 100, lux = S.lux.dusk, going = tr
     const end = (c) => { const q = ch.cells[c], j = c && q.y < ch.ny - 1 ? 0.7 : 0, side = (q.x - ch.cells[ch.main[ch.main.length - 1]].x + j * (hash3(seed, c, 80) - 0.5)) * step, up = (ch.ny - 1 - q.y + j * (hash3(seed, c, 81) - 0.5)) * step; return [foot[0] + 100 * metres * u[0] - side * u[1], up, foot[1] + 100 * metres * u[1] + side * u[0]]; };
     const segs = new Float32Array(8 * (ch.cells.length - 1)); for (let c = 1; c < ch.cells.length; c++) { const f = ch.cells[c].from, m = isMain[c] && isMain[f]; segs.set([...end(f), ((m ? S.boltDeg : S.branchDeg) * DEG) / 2, ...end(c), m ? 1 : 0], 8 * (c - 1)); }
     return { seed, metres, lux, going, u, start, strokes, goingFrom: going ? last : Infinity, goingTo: going ? last + S.goingFor : Infinity, segs, top: Math.atan(S.tall / metres), over: (going ? last + S.goingFor : last) + 0.012 };
+}
+/**
+ * The same channel with finer kinks, for a person's picture: every piece halved `times` times, each new middle pushed aside by up to a fifth of its piece's length, in the plane the channel stands in. The ends stay where they
+ * are. A piece is 27 m tall and at 100 m looks like a ruled line to a person; a fly's lens is 5 degrees wide and is given the pieces as they are.
+ */
+export function finer(f, times = 3) {
+    if (!(Number.isInteger(times) && times >= 0 && times <= 5)) throw new Error(`finer: ${times} -- halved 0 to 5 times`); let s = f.segs;
+    for (let k = 0; k < times; k++) { const n = s.length / 8, o = new Float32Array(16 * n); for (let i = 0; i < n; i++) {
+        const a = s.subarray(8 * i, 8 * i + 3), b = s.subarray(8 * i + 4, 8 * i + 7), side = (b[0] - a[0]) * -f.u[1] + (b[2] - a[2]) * f.u[0], up = b[1] - a[1], g = 0.4 * (hash3(f.seed, i, 90 + k) - 0.5);
+        const m = [(a[0] + b[0]) / 2 + g * up * f.u[1], Math.max(0, (a[1] + b[1]) / 2 + g * side), (a[2] + b[2]) / 2 - g * up * f.u[0]]; o.set([...a, s[8 * i + 3], ...m, s[8 * i + 7]], 16 * i); o.set([...m, s[8 * i + 3], ...b, s[8 * i + 7]], 16 * i + 8);
+    } s = o; }
+    return s;
 }
 /** The charge that flows between t0 and t1, as a share of a whole first stroke. */
 export function chargeShare(f, t0, t1) {
