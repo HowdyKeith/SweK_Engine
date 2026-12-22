@@ -52,3 +52,41 @@ Keith, 2026-12-22: "Measure the aim", after `docs/BOMBER-STERN-SCALE2.md`.
 - It does not change the trigger.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberSternAim.mjs`. Its output, `brain/rig-results/bomber-stern-aim.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. At scale 2 the angular error was 0.0195 rad, mostly pitch, against 0.0046 at scale 4. That was said in the tools' commit before the round was flown.
+
+**The check passed:** all 21,039 (S2) and 6,839 (S4) recorded ticks agreed with the arena's own trigger decision.
+
+| closing, in trigger range | STERN-S2 | STERN-S4 |
+|---|---|---|
+| bombers shot down (of 32) | 12 | 32 |
+| recorded ticks / trigger ticks | 21,039 / 3,534 (17%) | 6,839 / 5,364 (78%) |
+| median angular error | **0.0182 rad** | **0.0043 rad** |
+| median absolute pitch error | 0.0178 rad | 0.0034 rad |
+| median absolute yaw error | 0.0016 rad | 0.0020 rad |
+| median relative miss | 4.3 part radii | 0.69 |
+| median range | 381 m | 548 m |
+
+**The readings:**
+1. **Size: NOT SHOWN.** The aim is not about the same: 4.2 times worse.
+2. **Aim: THE AIM IS WORSE.** 0.0182 rad against 0.0043.
+
+**Expectations:**
+- Came true: reading 2 (weight 30); not VOID (85).
+- Did not: reading 1 (55). The smaller parts were not the reason.
+
+**What it shows.**
+- **Astern at scale 2, the jet's gun line is off in pitch about five times as much as at scale 4:** 0.0178 rad against 0.0034. Its yaw is the same.
+- That puts the miss at 4.3 part radii, where the trigger fires at 1. So the trigger fires on 17% of ticks against 78%.
+- The parts being half the size would double the relative miss. The pitch error multiplies it by about five more.
+- **This is the stern-swing pattern again** (`docs/BOMBER-SCALE4-STERNSWING.md`): there the sharp height gain swung the nose in pitch astern at scale 4. Here the default jet does it at scale 2, where the bomber is slower and lower.
+- Why is not measured. A slower target means a smaller closing angle, so a height loop chasing it has more time to swing.
+
+**Not measured, said plainly:**
+- Whether the pitch error swings (crossings) or sits to one side.
+- Whether the old jet does the same at scale 2.
+- Whether a gentler height response astern at scale 2 would fix it.
+
+No default is changed.

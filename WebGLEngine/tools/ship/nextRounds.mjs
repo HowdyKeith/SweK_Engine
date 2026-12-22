@@ -5689,7 +5689,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-stern-aim",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-AIM.md): the default jet's aim astern, plain fight, scale 2 against scale 4 -- angular error and relative miss against the parts trigger; the nose re-run's check; seeds 6001-6032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-STERN-AIM.md RESULT): THE AIM IS WORSE astern at scale 2 -- median angular error 0.0182 rad against 0.0043, almost all pitch (0.0178 against 0.0034; yaw 0.0016 against 0.0020); relative miss 4.3 part radii against 0.69, trigger on 17% of ticks against 78%. The parts being smaller is NOT SHOWN as the reason. Check agreed on every tick; seed 15 seen early",
         what: "The stern scale-2 round: astern at scale 2 the jet closes as fast as at 4 but its trigger fires a fourteenth as often (1.8 against 25.3 a second). Whether the aim is worse or the parts are just smaller was not measured.",
         how: "Registered: noseOf on every closing tick in trigger range; the tick-by-tick check; readings on the angular error and the relative miss.",
         why: "Whether the scale-2 stern problem is the trigger's size or the jet's aim.",
