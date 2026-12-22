@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T17:16:22.823Z",
+ "captured": "2026-12-22T18:24:30.220Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -185,7 +185,8 @@
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": 8886,
   "tools/ship/bomberSmallLead-selfcheck.mjs": 7068,
   "tools/ship/bomberKeepApart-selfcheck.mjs": 8276,
-  "tools/ship/bomberBigTrainers-selfcheck.mjs": 14785
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": 14785,
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": 6815
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -370,7 +371,8 @@
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": "2026-12-22T16:29:19.498Z",
   "tools/ship/bomberSmallLead-selfcheck.mjs": "2026-12-22T16:45:46.792Z",
   "tools/ship/bomberKeepApart-selfcheck.mjs": "2026-12-22T17:16:22.823Z",
-  "tools/ship/bomberBigTrainers-selfcheck.mjs": "2026-12-22T17:00:46.400Z"
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": "2026-12-22T17:00:46.400Z",
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": "2026-12-22T18:24:30.220Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -555,7 +557,8 @@
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": "alone",
   "tools/ship/bomberSmallLead-selfcheck.mjs": "alone",
   "tools/ship/bomberKeepApart-selfcheck.mjs": "alone",
-  "tools/ship/bomberBigTrainers-selfcheck.mjs": "alone"
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": "alone",
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -740,7 +743,8 @@
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": 0,
   "tools/ship/bomberSmallLead-selfcheck.mjs": 0,
   "tools/ship/bomberKeepApart-selfcheck.mjs": 0,
-  "tools/ship/bomberBigTrainers-selfcheck.mjs": 0
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": 0,
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1569,6 +1573,11 @@
    13901,
    13842,
    14785
+  ],
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": [
+   7719,
+   8282,
+   6815
   ]
  }
 }
