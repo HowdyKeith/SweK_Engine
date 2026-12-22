@@ -8170,3 +8170,38 @@ If the network H176 picks has its part WORTH IT, the lab's self-contact sheets m
 **Seen before registering,** on this box's emulated GPU: G against R from the same start gave the same bits and the same pair buffers on FOLD steps 0 to 3 and DRAPE steps 50 to 57 (up to 269 pairs), and again with a 60-pair buffer that overflowed and retook the step. Emulated times say nothing about the card. Nothing has run on Greener.
 
 **Predictions.** Checks all hold 80%. SELF-CONTACT WORTH IT 55%. WITH THE TILED NETWORK WORTH IT 65%. INDIRECT THE COST 65%. G at most 0.7 x R on DRAPE 75%.
+
+## Round H178, REGISTERED 2026-12-22 -- NeDO on soft bodies and rigid bodies, for two new kinds of physics-lab scene
+
+**Asked by Keith** ("port their network code next, and the other 2 items you listed"; this is the last). Our cloth port of NeDO has no
+solid and no rigid body. NeDO's own soft-body scenes run the ordinary cloth weights on tetrahedra. The Newton developers' open pull request
+(newton-physics/newton-neural pull/8 @ 6491141, Apache-2.0) adds two more weight sets: one for particles that works in each vertex's local
+frame, and an experimental one for rigid bodies. NeDO Web Sim ships both; its soft bodies use the ordinary weights and refuse the local ones.
+
+**Built:** `physics/learned/nedoSoftBody.mjs` (stable Neo-Hookean tetrahedra; both weight sets) and `physics/learned/nedoRigid.mjs` (bodies,
+hinges, a floor, the rigid network), with the two weight sets converted. The energies are our own scalars, so a reference minimises the same
+number the arms do. Neither has body-body contact or self-contact.
+
+**Scenes, all on this box's CPU in float64:** SOFT, a tilted 5x5x5-cell block (15 cm, 30 kPa, Poisson 0.3, 600 kg/m3) dropped 3 cm on a floor,
+90 steps of 1/300 s; STIFF, the same at 600 kPa; CHAIN, Newton's six links on hinges with alternating axes, released from the horizontal, 240
+steps of 1/240 s; TUMBLE, three loose turned boxes dropped on the floor, 150 steps of 1/240 s.
+
+**Arms at K = 5, 10, 20, each on its own trajectory:** RELEASED (soft scenes: NeDO's released weights), LOCAL (soft scenes: the local-frame
+weights), RIGID (rigid scenes), and LBFGS from NeDO's own start point with K accepted steps, which is K + 1 gradients plus the energies its
+line search needs: at least as much work as NeDO's K gradients, not counting the network.
+
+**Measure:** H96's gap at every step, (E(arm) - E*) / (E(free motion) - E*), against a converged minimiser of that arm's own step; a step
+counts when the bottom is above 1e-9 J (a body in free fall has nothing to solve). Median over the counted steps.
+
+**Checks (any failure: NOT WEIGHED):** (1) the networks reproduce Newton's recorded tensors, step to 1e-4 relative and log scale to 1e-4;
+(2) both gradients match central differences to 1e-5; (3) the reference converges on at least 99.5% of the solves of every scene; (4) every arm
+is finite at every step and no gap is below -1e-6.
+
+**Verdict, four parts:** SOFT AHEAD if RELEASED-10's median is under LBFGS-10's on SOFT and STIFF; LOCAL BETTER if LOCAL-10's is under
+RELEASED-10's on both; RIGID AHEAD if RIGID-10's is under LBFGS-10's on CHAIN and TUMBLE; SOUND if, at K = 10, no tetrahedron is ever inside out
+and no hinge ever opens 5 mm (Newton's own bar). The lab gets the scenes either way; the verdict decides which weights they default to.
+
+**Seen before registering:** the parity numbers (step 1e-6), and one run of the module on CHAIN and TUMBLE at K = 10 with no reference and no
+other arm (hinges 0.8 mm at worst, the boxes at rest). No gap, and nothing on the soft scenes, has been computed.
+
+**Predictions:** checks pass 75%; SOFT AHEAD 60%; LOCAL BETTER 45%; RIGID AHEAD 65%; SOUND 80%.
