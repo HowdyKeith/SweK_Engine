@@ -5808,7 +5808,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-radius-page",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-RADIUS-PAGE.md): 1.15x hit-sphere radii on bomber.html's jet line-up and for trainers, from the beam, behind and head-on, against 1.0; scale 2; seeds 7701-7732; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-RADIUS-PAGE.md RESULT): 1.15x radii do NOT win the page's line-up beam (0 against 0, the same 63 jets lost); THE PAGE IS NO WORSE ELSEWHERE (stern 26 -> 32, head-on 30 -> 31); TRAINER OUTCOMES DO NOT MOVE (0 everywhere); THE PAGE STAYS TWO-SIDED (33 of 96 survive, 32 of them the beam's); the line-up beam is a different problem from the plain beam, why not measured; the default is unchanged",
         what: "1.15x radii win the plain jets' scale-2 beam (2 -> 20 of 32) and keep 22 of 96 bombers alive. The page's line-up and the trainers were not flown at 1.15.",
         how: "Registered: twelve arms, no code change; bombers down and fighters lost; four readings, with what they mean for the default written first.",
         why: "Whether a 1.15x default would do on the page what it does in the plain fight, without moving trainer outcomes.",

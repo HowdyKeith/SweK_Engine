@@ -49,3 +49,31 @@ Keith, 2026-12-22: "lets do the next round", after `docs/BOMBER-RADIUS-SWEEP.md`
 - Changing the default would still re-pin the gates that pin scale-2 fights.
 
 **Cost:** 384 fights. The tool will be `tools/ship/bomberRadiusPage.mjs`. Its output, `brain/rig-results/bomber-radius-page.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `bbf5e63`. The record went in unread as `e8845c6`, then I read it once.
+
+| scale 2 as it is | bombers down, 1.0 / 1.15 | fighters lost (of 96), 1.0 / 1.15 |
+|---|---|---|
+| page jets (line-up), beam | **0 / 0** | 63 / 63 |
+| page jets, stern | 26 / 32 | 28 / 15 |
+| page jets, head-on | 30 / 31 | 6 / 4 |
+| trainers, beam | 0 / 0 | 96 / 96 |
+| trainers, stern | 0 / 0 | 96 / 96 |
+| trainers, head-on | 0 / 0 | 51 / 51 |
+
+**Readings:**
+1. **NOT SHOWN.** The page's beam is not helped: 0 against 0, with the same 63 jets lost.
+2. **THE PAGE IS NO WORSE ELSEWHERE.** From behind 32 against 26, head-on 31 against 30.
+3. **TRAINER OUTCOMES DO NOT MOVE.** 0 against 0 from every start, with the same trainers lost.
+4. **THE PAGE STAYS TWO-SIDED.** 33 of the 96 page bombers survive at 1.15, though 32 of those are the beam's.
+
+**What it means for the default (as written before the round):** not all four are shown. Reading 1 fails, so 1.15x radii do **not** win the page's jet beam. The default is unchanged.
+
+**Said plainly:**
+- **The page's line-up beam is a different problem from the plain fight's beam.** In the plain fight, 1.15x took the beam from 2 to 20 (`docs/BOMBER-RADIUS-SWEEP.md`). Under the line-up it stays at 0, with exactly the same jets lost at both radii. That suggests the line-up's beam jets never land the hits that bigger spheres would turn into kills. Why was not measured.
+- **The page's line-up beam already lost before** (0 of 32 in the floor check's line-up arms). Bigger spheres do not reach it.
+- **On the page, 1.15x mostly makes the stern easier** (26 -> 32) and leaves head-on and the trainers where they are.
+- **The trainers lose every fight at scale 2,** from every start, at either radius. That was true before and stays true.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
