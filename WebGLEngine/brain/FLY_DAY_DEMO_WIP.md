@@ -2788,3 +2788,103 @@ Stage 7 is closed. Stage 8 (the whole day without WebGPU) is registered next, as
 - the CPU eye in a worker thread;
 - the card's day against the CPU day, beyond the reported lines;
 - the rig's time (stage 1's T).
+
+### 16.7 Stage 8 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the CPU day | `brain/flyDayCpuDay.mjs` | 16.2's and 16.3's constants (`CPU_DAY`, `REGISTRATION`). The day's threat in node (`dayThreat`): stage 6's chain, each frame's 57 units as a string of 0s and 1s, the frames the Giant Fiber spiked on, and the key beside it when asked. The CPU orient act (`orientActOnCpu`): `orientActOnCard` with the ring view `keyView(lands)(P)`, its clock, and one turn of the event loop a tick. The CPU day (`dayOnCpu`): `dayOnCard`'s acts, hooks, record and portrait, with no device |
+| node's day | `brain/flyDayWhole.mjs` | `dayInNode`'s `threat`. Absent, the day is stage 4b's, bit for bit. Present, the threat runs between forage and the chase, with its span on the clock. `threatOk` checks a threat before the day takes it |
+| the threat act | `brain/flyDayCpuPage.mjs` | `cpuActOnPage`'s `takeoff` (by default 14.2's) and `onState` (each frame's state, after the frame's clock is read) |
+| the node run | `tools/flyDayCpuDayRun.mjs --registered \| --tryout [--workers n]` | The ten flights on the CPU eye with the key at every frame, then the 100 days with their threats, days 0 to 9 in full. It runs in forked workers and writes one file, with each module's sha256 and the key file's. It prints no row |
+| the reader | `tools/flyDayStage8Agg.mjs <node> <page>` | the integrity checks, NODE-DAY, GF, EXACT-DAY, SAME-DAY, ORIENT, D3-DAY, the reported lines, the verdict |
+| the page command | `tools/ship/flyDay.mjs --stage 8 [--tryout]` | The 10 days in headless Chromium, with no device asked for. The try-out runs stage 4b's two try-out days. `--lead`, `--size` and `--hardware` are refused (16.2 fixes them) |
+| the page | `fly-day.html` | The eye switch now applies to the orient act and the day as well. On the CPU, Play runs one life or one day, and Measure runs the 2 card lives or the 10 days. With no device, every act is on, on the CPU |
+| the pure gate | `tools/ship/flyDayCpuDay-selfcheck.mjs` | **137/137 checks**: 86 s alone on the machine, 114 s beside the sweeps (135 before the sweep's three greens, below). Only try-out lives run: stage 4b's try-out days, asked for as day 100 (which `flyDayWhole.daySeeds` refuses), and the LOOM seeds 21 and 22 |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1j, 1k, 2i and 2j added, 2g changed; `--8-only` runs them alone) | **`--8-only`: 43/43 (about 180 s). All sections: 110/110 (871 s, alone on the machine)**; its section 3, the registered runs on a hardware adapter, said it ran on SwiftShader and ran nothing, as it is written to. 1j: the command's try-out and the node runner's try-out, with GF, EXACT-DAY and SAME-DAY graded on them, and ORIENT and D3-DAY said. 1k: the lesion switches on the CPU, on one try-out day. 2i: with no device, the orient act and the day on the CPU, a registered life and a registered day each played and stopped early, so no score is made (as 2b to 2e do on the card). 2j: with a device, the eye switch on the orient act and the day, and life 50 with the landmarks NEAR, which no row reads, played on the CPU to its end |
+| the sweep | `tools/flyDayCpuDaySweep.mjs` | **204 mutants**: 184 against the pure gate and 20 against the page gate's stage-8 sections (`--page`: the gate with `--8-only`). `--part i/k` splits a list between copies of the tree. A gate that times out or is killed counts as STALLED, and fails the sweep. **On its first full run: 201 red, 3 green, none stalled, none failing to apply.** It ran in four copies of the tree at once. The pure list was split three ways (89 to 92 minutes, about 90 s a mutant under that load, a load average of about 5 to 7), and the page list ran in the fourth (74 minutes). The three greens were closed before any registered run (below) |
+
+**The sweep's three greens, and what was done** (each red afterwards, run alone in a fresh copy against the gate as it now is; a check added to a gate cannot turn a red mutant green):
+- **Mutant 56: the day's middle run one tick late.** `dayOnCpu` builds the clock and the record from `middleAt`, not from the tick the middle ran at, so no number moved, only the hooks' order. The pure gate now counts the orient act's paces until the morning act ends: 20 on its short day.
+- **Mutant 77: `threatOk` taking a threat of no frames.** The gate's no-frames case kept a spike frame, which `threatOk` refuses on its own. That case now has no spike frames.
+- **Mutant 131: the reader's GF re-run at one unit more. This mutant is equivalent.**
+  - The re-run gives the same spikes with 56, 57 or 58 units on both try-out flights, and on every single rise to 1 to 57 units (0 of 57 differ).
+  - Inference: the Giant Fiber's input is the count times its rise, about 1,108 at a rise of one unit with 57 units, so each climb to threshold falls on the same 0.5 ms step either way.
+  - A factor shows: flight 21 spikes 5 times with 57 units, once with 114, and 20 times with 28.
+  - So the mutant is now the count doubled, and the gate holds GF on flight 21 with 57 units and has it miss with 114 or with 28.
+- **Mutant 77's fix changed a case; it did not add one.** A changed case could free a mutant that only the old one caught. So the sweep's other mutants on `threatOk` and its call (66, 67, 71, 72, 73, 75 and 76) were run again, alone, against the gate as it now is. **All seven red.**
+- **The pure gate after the three: 137/137.**
+
+**Where the code says more than 16.2 and 16.3, or differs from them** (fixed now, before any registered run):
+- **ORIENT's `out` is read as written.** 16.3 says "`out` must be equal", and the four fields after it "are compared by their difference". `out` is the life's distance from its start at tick 1,000 (`HomeEnv.out`, in the world's units; section 9 gives it in cm), a float.
+  - The reader takes "equal" literally: bit-equal (`Object.is`). The other five fields are held within 1e-9, offset by the angle between.
+  - It also reports `out` by its difference, within 1e-9, as a line. That line is not the row.
+- **A frame can hold several spikes.** The Giant Fiber's spike times are in seconds, and several can fall in one frame. Flight 21's five spikes, at 2.161 to 2.169 s, are all in frame 216. So the day's record keeps each spiking frame once, in order. `threatOk` and the reader hold it to that.
+- **The threat's span on the clock is the path's length, takeoff or not.** A LOOM runs to the end of its path after a takeoff. N_act differs from the frame after the takeoff on (flight 22: 209 frames, the takeoff at 198). With the Giant Fiber's output cut, the frames are the same.
+- **NODE-DAY reads forage by the encoders that wrote stage 4b's key file** (`flyDayForage.goOf` and `flowersOf`, as `tools/flyDayWholeRun.mjs` does), so the comparison is like for like.
+- **Each frame's units are 57 characters.** The reader holds each string of the threat's units to the 57 units, as well as to 0s and 1s.
+- **Each act's time.** The CPU day records each act's wall time (`actMs`), for 16.3's reported "each act's share of the day's time".
+- **The eye switch moved.** It now has its own span (`eyeControls`), shown on the threat, the orient act and the day. Stage 6 had it inside the threat's controls.
+- **With no device, no act is off** (16.2). Stage 6's fallback switched the orient act and the day off. Stage 8's turns the eye to the CPU, switches the card's option off, and leaves every act on. The page gate's 2g now expects that.
+- **Older gates and sweeps followed these edits:**
+  - stage 6's pure gate: the refused stage's message now lists stage 8, and section 7 reads the moved switch and the new fallback;
+  - stage 4b's pure gate: its check on the day act's Play and Measure lines, which I found only after the sweep (below);
+  - stage 6's sweep: mutants 40, 95, 103, 106 and 116 (pure) and P14 (page), whose text changed;
+  - flyDayChaseSweep's mutant 151 and flyDayStealthSweep's 124, whose text is the command's stage list;
+  - flyDayCompassSweep's 68, flyDayForageSweep's 105, and flyDayWholeSweep's 107 and 114, whose old text now also appears in stage 8's code. Each now names a longer text, unique again, with the same sabotage.
+- **The page gate under `--8-only` skips stage 1's card try-out (section 1)**, as it does under `--5-only` and `--6-only`.
+- **The pure gate asks for its days as day 100.** `flyDayWhole.daySeeds` refuses a day outside 0 to 99, so a mutant that drops the try-out's seeds throws instead of running a registered day. The sweep's mutants that would send a try-out to the registered days in the page are in its pure list only.
+
+**The older gates and sweeps** (after the last edits of `fly-day.html`, `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `brain/flyDayCpuPage.mjs`):
+- **The ten pure gates**, one after another in the main tree, with four sweep copies running beside them (a load average of 6 to 8):
+  - flyDay 79/79 (3 s), flyDayCompass 89/89 (77 s), flyDayForage 111/111 (44 s), flyDayChase 89/89 (19 s), flyDayStealth 112/112 (8 s), flyDayCpu 85/85 (49 s), flyDayDirection 101/101 (23 s), flyDayCpuDay 137/137 (87 s), flyGfScale 27/27 (4 s);
+  - **flyDayWhole 94/95: stage 8 had broken one of stage 4b's checks, and I saw it only here.**
+- **What broke.** Section 11 of `tools/ship/flyDayWhole-selfcheck.mjs` pinned the day act's Play and Measure lines in `fly-day.html` word for word. Stage 8 rewrote both: they now take the CPU's day when the eye switch says "cpu", and the card's otherwise.
+  - My `--dry` checks of the older sweeps had shown that their mutants still apply, but `--dry` runs no gate.
+  - The check now pins the card's branch whole, the eye switch, and the Measure dispatch. flyDayWhole: 95/95 (52 s).
+- **Two retargeted mutants had been run against that failing gate.** The older sweeps make no run without a mutant first, so flyDayWholeSweep's 107 and 114 counted red whatever they did.
+  - They were run again against the fixed gate, with the sweep's six mutants on `fly-day.html` (116 to 121). The changed check reads only that file, so only those six could have been caught by it alone. **All eight red**, each on its own check:
+    - 117 (the day's stop dropped) and 118 (the registered card days cut to day 0) on the fixed check;
+    - 107 and 114 on the command's checks (the registered days whole at HOME_AT; a lesion refused on the registered run);
+    - 116, 119, 120 and 121 on the act's controls, the portrait's canvas and the switches' classes.
+- **The other retargeted mutants**, each run alone in a fresh copy against a gate that passes with no mutant: flyDayChaseSweep's 151, flyDayCompassSweep's 68, flyDayForageSweep's 105 and flyDayStealthSweep's 124. **All red.**
+- **flyDaySweep in full** (stage 1's sweep; `tools/ship/flyDay.mjs` changed): **66/66 red.**
+- **Stage 6's sweep in full** (stage 8 changed both its gates: `flyDayCpu-selfcheck` and the page gate's stage-6 sections), each list in a fresh copy:
+  - **the pure list: 119/119 red**, in three parts run side by side, about half an hour each;
+  - **the page list: 15/15 red** (55 minutes).
+
+**What I saw before the registered runs** (all on try-out days):
+- **The command's try-out** (`node tools/ship/flyDay.mjs --stage 8 --tryout`, run by the page gate's 1j): stage 4b's try-out days 0 and 1, whole, with no device.
+  - Each day's stored threat frames were equal to the page's own key. GF was equal on both days.
+  - EXACT-DAY (the node runner's try-out): 432 of 432 frames bit-equal.
+  - SAME-DAY held on both days.
+  - **ORIENT** (said, not graded):
+    - day 0: `out` 2.5e-12 apart, so not bit-equal. The other five fields were within 1e-9. φ's largest difference was 2.34e-12 rad.
+    - day 1: `out` 8.4e-13 apart, the other five within 1e-9. φ's largest difference was 1.24e-8 rad, first past 1e-9 at tick 1,336.
+  - **D3-DAY's numbers** (said, not graded): ticks median 3.90 ms and p95 5.80 ms over 3,000 ticks; frames median 5.90 ms and p95 10.50 ms over 432 frames. All inside the bounds. The try-out is no registered day.
+- **The node runner's try-out** (`node tools/flyDayCpuDayRun.mjs --tryout`; its file is in my scratchpad, not committed):
+  - flight 21: 223 frames, the takeoff at 216;
+  - flight 22: 209 frames, the takeoff at 198;
+  - every frame bit-equal to the key.
+- **The portraits** of the two try-out days: the page's hash differs from node's, with the same segment counts. The φ trails differ in their last bits (above), so the hash is not expected to match. It is a reported line, not a row.
+- **The lesioned try-out day** (1k): forage and the chase were node's, the Giant Fiber still spiked, nothing took off, and the orient life's 20 morning and 20 evening ticks were within 1e-9 of node's.
+- **What that says about the registered run, said now:** ORIENT will very likely miss.
+  - By 16.3's literal "`out` must be equal", it missed on both try-out days.
+  - By any reading, φ passed 1e-9 on try-out day 1.
+  - So the verdict will very likely be NOT SUPPORTED.
+  - **The forecasts stay as written** (16.4: ORIENT 75%, SUPPORTED 50%), and they will be scored as written.
+- **No registered day or flight has been run**, in node or on the page.
+
+**NOT CHECKED (added):**
+- the page's Measure on the CPU (it would run the 2 card lives or the 10 registered days; the gate checks only its words);
+- the day's lesion switches on the page beyond 1k's one try-out day;
+- a second page run, or the page under another load.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage8Agg.mjs brain/flyDay-stage8.node.json brain/flyDay-stage8-page.json`.** The page run starts after the node run, once the machine's 1-minute load average is under 1:
+
+```
+node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage8.node.json
+node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json
+```
