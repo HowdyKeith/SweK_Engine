@@ -8049,3 +8049,25 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 - **Not covered:** FOLD has no proposer count for either set, so its 5 iterations with Greener's weights is unchecked.
 
 **Predictions:** 4 of 4. V passed (75%); SAME COUNTS (60%); T accepts DRAPE at 10 (55%); T's median below R's at every accepted count (30%) did not happen.
+
+## Round H172, RESULT (run 2026-12-22 on this box's CPU): PORT v630 DOES NOT RUN AWAY; BRIAN2 v783 DOES NOT RUN AWAY (0 of 10 seeds); BRIAN2 v630 DOES NOT RUN AWAY (1 of 10 seeds); FIG 3 MATCHES; FIG 5G MATCHES; STRONG IR94E 3 OF 3
+
+`node tools/ship/headToHead172Cmd.mjs port`, `brian2`, `grade`; `brain/rig-results/head-to-head172.json` (parts `-port`, `-brian2`). V1-V4 all passed.
+
+**On the connectome Shiu's figures used, the port reproduces all 46 values: figure 3 28 of 28 (RMS 2.7 Hz, worst 7.3), figure 5g 18 of 18 (RMS 0.5 Hz, worst 1.3).** On v783 (H170, not weighed) the same arms gave 25 of 28 (RMS 6.8) and 18 of 18.
+
+| arm, Shiu's MN9 | figure | port v630 | port v783 (H170) | Brian2 v630 | Brian2 v783 |
+|---|---|---|---|---|---|
+| sugar 140 + Ir94e 100 | 53.1 | 53.8 | 39.0 | - | - |
+| sugar 140 + Ir94e 200 | 25.7 | 20.4 | 10.7 | - | - |
+| sugar 200 + Ir94e 200 | 63.1 | 61.8 | 45.6 | 64.0 | 51.3 |
+
+- **H170's three figure-3 misses were the connectome, not the port.** All three match on v630, and Shiu's own code moves the same way on the one it was run on (64.0 on v630, 51.3 on v783). In both simulators Ir94e suppresses harder on v783.
+- **The runaway is an occasional event, decided by the seed.** On sugar 200 + Ir94e 200, v630, one seed of ten tipped in the port and one of ten in Shiu's code; the other nine sit near 20,000 spikes. Two other v630 port arms had tipped seeds: sugar 60 + Ir94e 200 (1 of 10) and sugar 140 + Ir94e 200 (2 of 10). **DOES NOT RUN AWAY therefore means the ten-seed mean stayed under the bar, not that no seed tipped.**
+- **A mean over ten seeds is a poor way to call a runaway that hits one seed in ten.** Two tipped seeds out of ten is what made H170 NOT WEIGHED. A later round should count tipped seeds.
+
+**Registration error, found after the run.** The registration names "the three cells H170 missed" as sugar 100, 140 and 200 with Ir94e 200. H170's misses were sugar 140 + Ir94e **100**, sugar 140 + Ir94e 200 and sugar 200 + Ir94e 200; sugar 100 + Ir94e 200 had matched. The graded part (STRONG IR94E 3 OF 3) is on the cells as registered. The cell left out matches too (53.8 against 53.1), so the count is 3 of 3 on either list.
+
+**A probe after the run, not graded** (`head-to-head172-probe.json`): the same arm on v783 with 20 seeds each. The port tipped on 3 of 20 (seeds 1, 5, 18), Shiu's code on 0 of 20. Fisher's exact test gives p = 0.23, so this does not show that the port tips more easily; it does not rule it out either.
+
+**Predictions:** 5 of 7. Hit: V passes (85%), port v630 does not run away (given 40% to), Brian2 v630 does not (35% to), FIG 3 (70%), FIG 5G (85%). Missed: Brian2 v783 runs away (60%), and at least 2 of 3 strong-Ir94e cells within (given only 40%).
