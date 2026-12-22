@@ -13455,3 +13455,81 @@ predictions stand unchanged.
 **The runs, in place of section 219's.** All of them are made again on the Intel at the fix's commit, under section 209's rule: a new warm-up
 **w**, then **a, b, ...**, stopping at the second that counts or at six, in files named denoise-rig-s221-*-intel.json. Any run made at 962b91d5
 is committed and reported, and none of them counts, w or lettered, toward either the two or the six. Section 220 reads the new ones.
+
+## 222. ROUND 100 -- THE QUARTER PACK, EACH VALUE READ ONCE: THREE SHAPES, THE WARM-UP CHOOSES ONE, AND U_TQN's CHAIN CHECK ASKED AGAIN WITH IT. FIXED BEFORE ITS CODE
+
+**Why.** Section 220: the chain with U_TQN costs the Intel 1.252 and 1.223 x the chain, over 1.25 in one counting run of two, and U_TQ, with the
+same passes, is at the same edge. The quarter pack is the largest part of what either net adds: 57.9 ms of 134 in run a and 41.6 of 91 in run b.
+Sections 219 and 220 named it as the cost to cut next, for both nets at once. Keith asked for it to be registered as round 100.
+
+**What the pack does now (PACKQ_FAST_WGSL, round 90).** One thread per quarter-size value, 17 a quarter-size pixel. Each thread reads its channel at
+the block's sixteen full-size pixels, one float at a time. Counted from its text, a full-size pixel on a sphere costs 26 one-float reads: Bt's
+history 4, its twin 3, the frame 3, the first hits 13 (the sphere's number is read again by each of seven channels), the albedo table 3. In run b
+that is about 1.3 billion reads a second. The 17 channels need 20 different floats a pixel, and every buffer they sit in can be read four floats at
+a time: 5.75 four-float reads a pixel.
+
+**What the record says about shapes, and why three are written.**
+- One thread per pixel, looping over the channels, was slow on both GPUs: the down pass took 72 ms so on the Intel and 20.7 with one thread a value
+  (section 171), and the 1080's pack 5.2 ms and then 1.34 (sections 173, 175). Those loops read one float at a time and wrote with a stride of 17.
+- Four-float reads made the convolution 1.46 x as fast in Chrome on the Intel at 1024 (section 60's table).
+- A workgroup tile halved the Intel's accumulation (section 123: 0.523 and 0.544 x).
+So reading each value once should help, and how the results are written may undo it. The record does not say which of the two wins.
+
+**ROUND 100's passes (render/denoiseUpscaleGPU.mjs).** All three read the history, its twin, the frame, the first hits and the albedo table (padded to
+four floats a sphere) as vec4s, each full-size pixel's values once. All three sum a block's sixteen values in PACKQ_FAST_WGSL's order, row by row
+from zero, and divide by 16. They differ in how the work is cut and written:
+- **pixel** (packQP): one thread per quarter-size pixel, 64 to a group along x. It writes its own 17 values.
+- **source** (packQS): four threads per quarter-size pixel, one for each source (the history; its twin; the frame; the first hits with the albedo),
+  the source fixed for a whole workgroup. Each writes the 3 to 7 values of its source.
+- **tile** (packQT): pixel, but its 64 threads put their values in workgroup memory, and after a barrier write the group's 1,088 values in order, 64
+  neighbours at a time.
+PACKQ_FAST_WGSL is kept, unchanged, as the reference. No other pass, no net and no default changes in this round's code.
+
+**Rows.**
+- **On SwiftShader:** each shape's packed input is PACKQ_FAST_WGSL's bit for bit, at 64 x 64 and at a size that is not square.
+- **On every adapter, with U_TQN's committed weights** (64 x 64, round 33's fixture, family R's seed 990000, as section 219's rows): each shape's packed
+  input is within 1e-5 of quarterInput(temporalInput(...)), and the image made with it within 1e-4 of compositeEmitters(temporalUpscale(U_TQN, x)).
+  Whether it is bit for bit PACKQ_FAST_WGSL's on a real GPU is printed, not required: a driver may contract the depth's dot product its own way.
+- **At 1920 x 1080,** each of the gate's quarter-size drives (the page's default on the Intel, ?ut=q, ?ut=qn) times all four packs, and prints a line
+  "section 222: the quarter pack" with the chain with its history and the drive's net under each. readH100 reads it.
+
+**How the shape is chosen: by the warm-up, never by a counting run.** The choice is the shape whose times, summed over run w's three quarter-size
+drives, are the least. Section 209 says w never counts, and it still does not: it picks which shape is tested, and a, b, ... test that shape alone. If
+w has no such reading (it crashed, or a line is missing), the choice is **tile**. The other two shapes' times in the counting runs are reported and decide
+nothing, even if one of them was the faster there.
+
+**H100: on the Intel, in every run that counts, with the chosen shape in the pack's place, (1) its parity rows hold, and (2) the chain with its history
+and U_TQN (the ?ut=qn drive) costs at most 1.25 x the chain with its history; and at most 1.22 x where that chain takes under 450 ms.**
+- 1.25 is section 172's threshold, unchanged.
+- The 1.22 is there because section 220 found the ratio rises when the GPU is slow: 1.217-1.223 where the chain took 405-410 ms, 1.230-1.254 where it
+  took 486-575. A net's two readings differed by 0.025 to 0.037 between runs a and b. If both counting runs happened to be fast, 1.25 alone would
+  say nothing about a slow one. 1.22 leaves the slow run 0.03. The 450 ms lies between the two groups.
+
+**Descriptive, deciding nothing:** all four packs' times in every drive; U_TQ's ratio with the chosen shape in the same runs, by ?ut=q and by the page's
+default; each added pass. A 1080 run is not asked for; if one is made it is reported, because the 1080 class runs U_TN.
+
+**The runs, under section 209's rule as section 210 amends it, on the Intel at the round's code commit:** tools/render-qa's npm install first, then the
+warm-up **w** and the counted runs **a, b, ...** of `realGpuRun --only denoise`, back to back, each to its own file
+(denoise-rig-s222-w-intel.json, -a-, -b-, ...), stopping at the second run that counts or at six. Every report is committed byte for byte and unread
+before it is read. Section 223 reads them. **Before they start, the gate is run here with the page's adapter key answered as the Intel's and as the
+1080's, the rig-size rows driven at the pilot's size, and must be green under both** (section 221's lesson).
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** each shape is PACKQ_FAST_WGSL's bit for bit on SwiftShader, and every parity row holds on the Intel.
+- **P2:** the warm-up chooses **tile**.
+- **P3:** the chosen shape costs 0.35-0.60 of PACKQ_FAST_WGSL in each counting run (about 15-25 ms where the pack was 41.6).
+- **P4:** H100 holds, at 1.15-1.18 in a fast run and 1.17-1.21 in a slow one.
+- **P5:** U_TQ with the chosen shape is under 1.22 in every drive of every counting run.
+
+**What each outcome means, fixed now.**
+- **H100 holds:** the chosen shape becomes the quarter pack for both nets, and U_TQN is ready to replace U_TQ on the Intel class. **The switch is
+  Keith's call.** On that yes, UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET.
+- **H100 fails on cost, and the chosen shape is faster than PACKQ_FAST_WGSL in every counting run's ?ut=qn drive:** it becomes the quarter pack, since
+  its output is the same and it costs less. U_TQN does not go in, and the twin accumulation is the cost to cut next.
+- **H100 fails on cost, and the chosen shape is not faster in every counting run:** the pack stays as it is, U_TQN does not go in, and the twin is next.
+- **H100 fails on parity:** the shape does not go in, whatever it costs, and the cause is found first.
+- **No verdict** (six runs, fewer than two that count): nothing changes, and the reasons are reported.
+
+**Not asked here:** the half-size pack (U_TH's and U_TN's, on the 1080), the twin accumulation, and moving scenes.
+
+(Section 223 is held for round 100's verdict.)
