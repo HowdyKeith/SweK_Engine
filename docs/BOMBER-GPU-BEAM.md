@@ -72,3 +72,46 @@ The GPU Brain trained to fight (**GPU**) flies all three. The fruit fly trained 
 **What it will not say.** It covers `regular` gunners, three trainers and scale 2. The page's other GPU Brain pilots (untrained, and trained only to fly) are not flown; the trim made no difference to them.
 
 **Cost:** 1280 fights. The tool will be `tools/ship/bomberGpuBeam.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-gpu-beam.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberGpuBeam.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, the GPU Brain downed the beam bomber with START and with HALF and not as the page is. Sixteen sabotages went red by name and are in the gate's header, with one planted-reading error fixed before them. The record was committed unread, then read once.
+
+**Valid: all 1280 fights.** No arm was unflyable.
+
+Bombers shot down of 64:
+
+| pilot, rule | beam | behind | head-on | mixed | down of 256 | survived | rammed |
+|---|---|---|---|---|---|---|---|
+| **GPU Brain, PAGE** | **10** | 58 | 53 | 50 | **171** | 84 | 1 |
+| **GPU Brain, START** | **48** | 58 | 53 | 50 | **209** | 46 | 1 |
+| GPU Brain, HALF | 35 | 60 | 32 | 54 | 181 | 75 | 0 |
+| fruit fly, PAGE | 46 | 43 | 3 | 33 | 125 | 131 | 0 |
+| fruit fly, START | 50 | 43 | 3 | 32 | 128 | 128 | 0 |
+
+**THE READINGS:**
+
+| reading | START | HALF |
+|---|---|---|
+| 1. the beam comes back | **SHOWN** (+38) | **SHOWN** (+25) |
+| 2. it costs nothing elsewhere | **SHOWN** (no other start loses a bomber down) | **NOT SHOWN** (head-on 32 against 53) |
+| 3. the fight is fair | **NOT SHOWN** (209 down in all, 192 allowed) | **NOT SHOWN** (from behind, 4 survive) |
+
+4. **START SUITS THE FRUIT FLY TOO:** 128 down against 125.
+5. **NEITHER RAMS.**
+
+The page as it is reads fair for the GPU Brain on these seeds, on its limit from behind (6 survive).
+
+**What it means (per the meaning written first).**
+- **START: 1 and 2 shown, 3 not, because too many are down.** The beam is fixed, but over the four starts the GPU Brain becomes too strong for `regular` gunners: 82 % of bombers down, against 67 % today. As written first, the page would trade a weak start for a one-sided fight.
+- **HALF is out.** It gives back less of the beam, loses a third of the head-on wins, and is not fair either.
+- **For the fruit fly START does nothing that shows,** good or bad. The page's opening fight has no need of it.
+
+**Worth knowing, not registered.** START fails on the total alone: every start passes on its own (6 survive from behind, as on the page). And no start gets less even. The beam goes from 10 of 64, 22 short of half, to 48, 16 past it, and the others do not move. The page's total looks fairer only because a beam the trainers nearly always lose is set against three starts they nearly always win.
+
+**Expectations against the outcome:**
+- Reading 1, START (95) and HALF (85): shown.
+- Reading 2, START (90): shown. HALF (35): not shown.
+- Reading 3, START (15) and HALF (40): not shown.
+- Reading 4 (85) and 5 (85): shown.
+- No arm unflyable (92): held.

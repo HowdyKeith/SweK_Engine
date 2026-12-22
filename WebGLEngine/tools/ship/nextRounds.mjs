@@ -5955,7 +5955,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-gpu-beam",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-GPU-BEAM.md): the page's trainer fight with the GPU Brain as it is, with no trim for trainers that start on the beam, or with half the trim, and the first two with the fruit fly, all four starts; seeds 10001-10064; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-GPU-BEAM.md, RESULT): with no trim for trainers that start on the beam the GPU Brain downs 48 of 64 there against 10 and loses nothing elsewhere, but 209 of 256 in all is past the fair limit of 192; half the trim gives 35 and costs head-on 21; the fruit fly does not change. Whether the GPU Brain takes it on the page is Keith's call",
         what: "The trim took the GPU Brain's beam attack from 41 of 64 bombers down to about 10: for that pilot it overshoots, and the gun points above the bomber instead of below it.",
         how: "Registered: twenty arms, no engine or page change; whether the beam comes back, what it costs elsewhere, and whether the fight stays fair, by rules written first.",
         why: "The one thing the trim made worse on the page.",
