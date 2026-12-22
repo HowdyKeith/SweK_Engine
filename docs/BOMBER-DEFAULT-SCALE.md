@@ -71,3 +71,5 @@ Keith, 2026-12-22: "lets do 1 through 5, as you suggested". This is round 3 of f
 **Expectations:** 2, 3 and 4 serve both (15, 30, 30) none shown; reading 4 (70) shown; none unflyable (85) held.
 
 **CORRECTION 2026-12-22 (`docs/BOMBER-TRAINER-240.md`):** the trainers here fly the PD autopilot, `BF.build`'s default, not the pilot bomber.html opens with, which is the fruit fly network trained to fight. So "the trainer fight against regular gunners is hopeless" holds for the autopilot; at scale 2 the page's own pilot, the fruit fly, downed 25 of 128 in a check. The trained pilots were not flown at scales 3 and 4, so "no scale serves both" is known for the autopilot only.
+
+**Settled for the page 2026-12-22 (`docs/BOMBER-BIG-TRAINERS.md`):** the page's trained pilots, with the trim and 240 s, down 4 and 9 of 256 bombers (fruit fly) and 7 and 5 (GPU Brain) at scales 3 and 4, against 111 and 155 at 2. So no scale above 2 serves trainers on the page either, and the default stays 2.

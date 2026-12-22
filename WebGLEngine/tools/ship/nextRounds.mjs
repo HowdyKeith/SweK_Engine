@@ -5948,7 +5948,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-big-trainers",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BIG-TRAINERS.md): the page's trainer fight (the trim, 240 s) at scales 2, 3 and 4 for the fruit fly and the GPU Brain, all four starts; seeds 9901-9964; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BIG-TRAINERS.md, RESULT): the page's trainers cannot win at scales 3 and 4 (fruit fly 4 and 9 of 256 bombers down, GPU Brain 7 and 5, against 111 and 155 at 2): the bomber is as fast as they are. The default scale stays 2",
         what: "The finding that trainers cannot win at scales 3 and 4 was the autopilot's, with the old aim and 90 s; the page's own pilots were not flown there.",
         how: "Registered: twenty-four arms, no engine or page change; whether the page's trainers can win there, and which scale is the evenest, by rules written first.",
         why: "Whether the page could offer a bigger bomber to trainers as well as jets.",

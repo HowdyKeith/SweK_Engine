@@ -50,3 +50,43 @@ Keith, 2026-12-22: collisions first, then "Bigger bombers. I haven't flown the f
 **What it will not say.** It covers `regular` gunners and radii as they are for trainers at every scale. Jets are not flown.
 
 **Cost:** 1536 fights. The tool will be `tools/ship/bomberBigTrainers.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-big-trainers.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberBigTrainers.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, neither pilot downed a bomber at scale 3 or 4. Ten sabotages went red by name and are in the gate's header, with one planted-reading error fixed before them. The record was committed unread, then read once.
+
+**Valid: all 1536 fights.** No arm was unflyable.
+
+Bombers shot down of 64:
+
+| pilot, scale | beam | behind | head-on | mixed | down of 256 | survived | trainers shot down of 768 |
+|---|---|---|---|---|---|---|---|
+| **fruit fly, 2 (the page)** | 23 | 47 | 4 | 37 | **111** | 145 | 489 |
+| fruit fly, 3 | 0 | 0 | 3 | 1 | **4** | 251 | 138 |
+| fruit fly, 4 | 0 | 0 | 9 | 0 | **9** | 246 | 92 |
+| GPU Brain, 2 | 11 | 50 | 51 | 43 | 155 | 101 | 432 |
+| GPU Brain, 3 | 2 | 1 | 3 | 1 | 7 | 249 | 137 |
+| GPU Brain, 4 | 0 | 0 | 5 | 0 | 5 | 251 | 86 |
+
+One bomber was rammed at each of 3 and 4, by the fruit fly head-on.
+
+**THE READINGS:**
+1. **NOT SHOWN at 3 (4 down) or 4 (9 down):** the page's trainers cannot win there. 24 of 256 were needed.
+2. **NOT SHOWN at 3 (7) or 4 (5):** nor can the GPU Brain.
+3. **SCALE 2 IS THE EVENEST:** 111 of 256, against 4 and 9.
+4. **FROM BEHIND IS LOST AT 4:** 0 of 64.
+5. **NO SCALE ABOVE 2 SERVES THE PAGE.**
+
+**What it means (per the meaning written first).**
+- **The default scale stays 2,** now on the page's own pilots, aim and length. The default scale round's finding was the autopilot's; for scales 3 and 4 it holds for the trained pilots as well.
+- **They cannot get to it.** Far fewer trainers are shot down than at scale 2, though the gunners are as good: most fly on out of reach. From behind and from the beam a trainer has to catch a bomber as fast as itself (53 m/s at 3) or faster (61 at 4).
+- **Head-on is the one start with anything in it,** 9 of 64 for the fruit fly at 4, because there the bomber does the closing. It is one pass, at a bigger target.
+- **A bigger bomber is a jet's target.** Jets won at every scale in the default scale round.
+
+**Expectations against the outcome:**
+- Reading 1 at 3 (45) and 4 (25): not shown.
+- Reading 2 at 3 (65) and 4 (45): not shown.
+- Reading 3, scale 2 (85): yes.
+- Reading 4 (90): shown.
+- Reading 5 names none (88): yes.
+- No arm unflyable (85): held.
