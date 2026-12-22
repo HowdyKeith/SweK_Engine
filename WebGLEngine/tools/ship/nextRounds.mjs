@@ -5563,7 +5563,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-direction",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-DIRECTION.md): the first attack from the stern or the beam (the scenario kind; re-attacks stay head-on), fighting gains and sharp gains astern, against head-on BASE, LINE-UP-150 at scale 4; seeds 4201-4232; not yet flown",
+        blocker: "DONE, STERN VOID -- read 2026-12-22 (docs/BOMBER-SCALE4-DIRECTION.md RESULT): STERN and STERN SHARP are VOID (no jet ever left the bomber, so the re-attack checks could not pass). Seen in them, not readings: STERN shot down all 32 bombers with no ram and lost 10 of 96 jets; STERN SHARP 10 bombers, 73 jets lost. BEAM read IT TAKES OUT THE RAMS and IT COSTS THE KILL with no bomber down and THE GUNNERS TAKE THE JETS (88 of 96). A stern re-run needs checks fit for an attack that does not come round again",
         what: "Ten scale-4 head-on rounds: every rule that keeps a sharp-gains jet out of the bomber fires a first pass of 130-320 rounds against BASE's 1,250-1,430; the fixed gun cannot clear the hull and point at it head-on.",
         how: "Registered: the line-up arena built from the stern or beam scenario; the ram round's three readings, whether the first attack fires, and whether the gunners take the jets.",
         why: "Whether a first attack that is not head-on lets the jets fire and stay out of the bomber.",

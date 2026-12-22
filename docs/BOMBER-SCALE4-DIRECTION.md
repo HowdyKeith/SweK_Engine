@@ -74,3 +74,35 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 128 fights, about a minute and a half. The tool will be `tools/ship/bomberScale4Direction.mjs`. Its output, `brain/rig-results/bomber-scale4-direction.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. STERN shot the bomber down on its first attack (68 rounds); BEAM lost all three jets without firing; STERN SHARP shot it down and lost one jet. That was said in the tools' commit before the round was flown.
+
+| arm | shot down | rammed | first attack: fired / hit | re-attack fired | jets that left | jets lost to the gunners (of 96) | checks |
+|---|---|---|---|---|---|---|---|
+| BASE (head-on) | 18 | 12 | 1,305 / 1,257 | 377 | 34 | 0 | -- |
+| STERN | **32** | **0** | 2,293 / 1,927 | 0 | **0** | 10 | **fail: VOID** |
+| BEAM | 0 | 0 | 199 / 199 | 162 | 6 | **88** | both pass |
+| STERN SHARP | 10 | 0 | 1,407 / 1,348 | 0 | **0** | **73** | **fail: VOID** |
+
+**STERN and STERN SHARP are VOID.** No jet in either arm ever left the bomber, so no jet began a second attack and there were no hand-backs. The scale-4 ram round's checks were written for head-on passes that end and come round again. A stern attack that stays behind the bomber until the fight ends cannot pass them. That flaw is in this registration, not the fight. Readings are not changed after a read, so both arms stay VOID.
+
+**The readings:**
+- **BEAM:** IT TAKES OUT THE RAMS (12 to 0); gunfire NOT SHOWN (0); IT COSTS THE KILL (30 to 0); first pass NOT SHOWN (199 against 1,305); **THE GUNNERS TAKE THE JETS (88 of 96, against 0)**.
+- **STERN, STERN SHARP:** VOID.
+
+**Expectations:**
+- Came true: BEAM readings 1 (weight 50), 3 (50) and 5 (50).
+- Did not: BEAM readings 2 (20) and 4 (30); no VOID (70).
+- Every STERN and STERN SHARP expectation is unread.
+
+**Seen in the VOID arms, said plainly and not readings:**
+- **STERN** (the fighting gains, from astern) brought down **all 32 bombers by gunfire with no ram**, firing 2,293 first-attack rounds. It lost 10 of 96 jets to the gunners.
+- **STERN SHARP** brought down 10 and lost **73 jets**. Why the sharp gains fare so much worse astern is not measured.
+
+**What it shows.**
+- **The beam is the trainers' result again:** the gunners took 88 of 96 jets, and no bomber came down.
+- The stern numbers would answer the question this series has asked, all kills and no rams, if they could be read. They cannot, because of how the checks were written.
+
+**What a re-run needs, registered first on fresh seeds:** checks that fit a stern attack. For example, that the fight runs its course and that the jets reach gun range, not that they leave and come round again.
