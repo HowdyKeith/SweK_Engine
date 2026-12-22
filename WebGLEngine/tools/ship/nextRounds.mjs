@@ -194,6 +194,20 @@ export const NEXT_ROUNDS = [
         why: "Says whether the whole NeDO step, self-contact included, can live on the GPU at a gain.",
     },
     {
+        id: "nedo-soft-and-rigid-bodies",
+        blocker: "CLOSED 2026-12-22 by H178 (brain/HEAD_TO_HEAD.md): SOFT AHEAD; LOCAL NOT BETTER; RIGID NOT AHEAD; SOUND. Two physics-lab scenes, soft and rigid, on NeDO's released weights and Newton's rigid weights.",
+        what: "Soft bodies and rigid bodies as physics-lab scenes, using the two extra weight sets NeDO Web Sim ships.",
+        how: "physics/learned/nedoSoftBody.mjs, nedoRigid.mjs and nedoBodiesLab.mjs; tools/ship/headToHead178.mjs is the harness.",
+        why: "Keith asked for it with the tiled network and the GPU self-contact.",
+    },
+    {
+        id: "nedo-bodies-contact-and-gpu",
+        blocker: "OPEN",
+        what: "What H178 left out: contact between bodies (boxes pass through each other, a soft block through itself), and the GPU. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
+        how: "Grade by time as well as by count: give L-BFGS the milliseconds NeDO takes, on a real card with the network on the GPU. The soft body uses the cloth network unchanged, so H134's or H176's kernel serves it; the rigid network needs its own.",
+        why: "H178 counts iterations. Which solver the lab should default to depends on time.",
+    },
+    {
         id: "nedo-h114-training-on-8gb",
         blocker: "CLOSED 2026-12-20 by H114 and H171 (brain/HEAD_TO_HEAD.md): Greener's GTX 1080 trained all 500,000 steps (5 h 56 min); NOT WEIGHED on H96's reference, WEIGHED on H101's (8,966 of 9,000 converged). Reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and below matched XPBD in 9 of 9 arms.",
         what: "H114: NeDO's own trainer at batch size 4 on an 8 GB card. node tools/ship/headToHead114Cmd.mjs check lists what is missing.",
@@ -1149,7 +1163,7 @@ export const NEXT_ROUNDS = [
         what: "Cutting a tetrahedral mesh along an arbitrary path -- Ruprecht-Muller (1998) edge-cut subdivision, so a surface separates the way a scalpel does rather than the way a thread snaps.",
         how: "The algorithm is 1998 published academic work, not any repository's IP: 11 deterministically generated equivalence classes of cutting template, a 6-bit edge mask looked up against ~64 entries, corner-peeling and optimal-apex coning. matthias-research/tet-cut is a from-scratch WebGL prototype of it with a Node regression twin -- the same 'hand-written pair, gate with a runnable twin' shape this tree uses -- and carries no licence, which does not matter for a published algorithm reimplemented from the paper.",
         why: "*** THE CAPABILITY IS GENUINELY ABSENT AND GENUINELY DIFFERENT FROM WHAT IS HERE. *** physics/xpbd/tear.js is a FAILURE RESPONSE, and says so in its own first line: 'tearing REMOVES constraints whose strain, measured against a snapshot, has exceeded a breaking threshold ... a tear is PERMANENT'. Removing constraints is not refining topology along a path, and fx/fracture/cellFracture.js (Voronoi) is not either. Nothing in the tree cuts.",
-        upstream: "A DEFORMABLE TETRAHEDRAL BODY, WHICH THIS TREE DOES NOT HAVE -- and the sweep that raised this assumed it does. Its words were that tet-cut 'pairs naturally with the volumetric soft-body constraints (volume.js, muscle.js, plastic.js) already built', and all three are edge- or surface-based: volume.js is ONE global pressure constraint over a closed TRIANGLE mesh whose 'tetrahedra' are the divergence-theorem signed tets used to integrate enclosed volume, not a mesh; muscle.js and plastic.js modulate per-constraint rest lengths. A grep for a deformable tet mesh across physics/, fx/ and world/ returns NOTHING. Tetrahedra appear in exactly two unrelated places: marching TETRAHEDRA in physics/mesh/marchingCubes.js (isosurface extraction) and finite-volume gradient reconstruction in physics/mesh/tetReconstruct.mjs (CFD). Ruprecht-Muller subdivides a tet mesh; there is none to subdivide, so the prerequisite is a tetrahedralised soft body with volumetric constraints -- a substantial piece this tree has never needed. Worth building the day something wants to be cut open rather than torn.",
+        upstream: "A DEFORMABLE TETRAHEDRAL BODY, WHICH THIS TREE DOES NOT HAVE -- and the sweep that raised this assumed it does. Its words were that tet-cut 'pairs naturally with the volumetric soft-body constraints (volume.js, muscle.js, plastic.js) already built', and all three are edge- or surface-based: volume.js is ONE global pressure constraint over a closed TRIANGLE mesh whose 'tetrahedra' are the divergence-theorem signed tets used to integrate enclosed volume, not a mesh; muscle.js and plastic.js modulate per-constraint rest lengths. A grep for a deformable tet mesh across physics/, fx/ and world/ returns NOTHING. Tetrahedra appear in exactly two unrelated places: marching TETRAHEDRA in physics/mesh/marchingCubes.js (isosurface extraction) and finite-volume gradient reconstruction in physics/mesh/tetReconstruct.mjs (CFD). Ruprecht-Muller subdivides a tet mesh; there is none to subdivide, so the prerequisite is a tetrahedralised soft body with volumetric constraints -- a substantial piece this tree has never needed. Worth building the day something wants to be cut open rather than torn. *** H178 (2026-12-22) BUILT ONE: *** physics/learned/nedoSoftBody.mjs holds a tetrahedral grid with a stable Neo-Hookean energy, on the CPU and for blocks only; nothing has tried to cut it.",
     },
     {
         id: "transvoxel-transition-cells",
@@ -5641,7 +5655,7 @@ export function lines() {
  *   `blocker: "HARDWARE" | "UPSTREAM"`  16 entries -- not a status at all, but the KIND of thing blocking
  *
  * The third is the one that bites. HARDWARE and UPSTREAM entries are OPEN -- browser-screenshot-floor needs
- * real devices, tet-cut needs a deformable tetrahedral body this tree does not have -- but neither word is
+ * real devices, tet-cut needed a deformable tetrahedral body this tree did not have (H178 has since built one) -- but neither word is
  * the word "OPEN", so a filter looking for it drops them silently.
  *
  * *** MEASURED, AND THE MEASUREMENT IS ON THE ROUND THAT FOUND IT. *** An answer to "what are the open

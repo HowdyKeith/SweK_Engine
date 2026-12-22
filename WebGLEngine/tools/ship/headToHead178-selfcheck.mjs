@@ -1,12 +1,25 @@
 // WebGLEngine/tools/ship/headToHead178-selfcheck.mjs -- the gate for Round H178 (brain/HEAD_TO_HEAD.md): NeDO on soft and rigid bodies,
 // tools/ship/headToHead178.mjs, physics/learned/nedoSoftBody.mjs, nedoRigid.mjs, nedoBodiesLab.mjs and the two scenes on physics-lab.html.
 // Newton's recorded tensors (physics/learned/nedo/nedo-bodies-parity.json) are the outside witness for both networks.
+// Sabotaged 2026-12-22 in scratch worktrees, 29 ways, every one red by name (rows in brackets). Ten got through the first gate, which is why
+// rows 9b-9e and 18b exist; row 15 also sees most of them, but only as a difference from our own recorded run.
+//   soft body: lambda not shifted by mu [8]; frames never turned [4]; the update left in the local frame [3]; reference tilt dropped [4, 5];
+//     fit not centred [4]; determinant term's sign [7].
+//   rigid: history not in the body's frame [9c*]; torque scaled by the force's size [3]; no gyroscopic torque [6]; friction load's slope
+//     dropped [7]; rotation gradient without its Jacobian [9b*]; scale response [3]; window of two [9c*]; turns on the length scale [9c*]; start
+//     with full gravity [9d*]; history dropped each step [9c*].
+//   round: soft verdict on one scene [10]; soundness without the local weights [11]; hinge bar <= [11]; convergence unchecked [12]; floor on the
+//     arm instead of the room [13]; L-BFGS from the free motion [9e*]; no second pass in the reference [9]; the left Jacobian dropped in
+//     L-BFGS's transport [15 only: the minimiser still arrives, by other steps].
+//   lab: the other weights [16-20]; the solver switch restarts, rigid [18b*] and soft [17*]; a failed load hangs [19]; wrong drawing scale [18].
+//   (* got through the first gate.)
 import fs from "node:fs";
 import crypto from "node:crypto";
 import * as H from "./headToHead178.mjs";
 import * as B from "../../physics/learned/nedoSoftBody.mjs";
 import * as R from "../../physics/learned/nedoRigid.mjs";
 import { loadWeights, forward } from "../../physics/learned/nedoNet.mjs";
+import { step } from "../../physics/learned/nedoSolver.mjs";
 import { softSceneDef, rigidSceneDef, STEMS } from "../../physics/learned/nedoBodiesLab.mjs";
 
 const at = (p) => new URL("../../" + p, import.meta.url), text = (p) => fs.readFileSync(at(p), "utf8"), DIR = "physics/learned/nedo/";
@@ -43,6 +56,18 @@ ok("4. where our vertex frames leave Newton's by more than 1e-4, ours fit the ne
 // 9. the reference finds the bottom from two different starts, and NeDO's gap is measured from it
 { const w = H.worldOf("CHAIN"), s = R.rigidState(w); for (let k = 0; k < 3; k++) H.rigidAdvance(w, weights.rigid, s, "RIGID", 10);
   const p = R.rigidProblem(w, s), one = H.rigidLbfgs(w, p, p.target), two = H.rigidLbfgs(w, p, p.start); ok("9. two starts reach one minimum", one.converged && two.converged && far(one.pose.pos, two.pose.pos) < 1e-9 && far(one.pose.quat, two.pose.quat) < 1e-9, far(one.pose.pos, two.pose.pos).toExponential(1) + " m"); }
+// 9b. the pieces a converged answer cannot vouch for
+{ const w = H.worldOf("TUMBLE"), s = R.rigidState(w), p = R.rigidProblem(w, s), h = 1e-6, far1 = R.moved(p.target.pos, p.target.quat, Float64Array.from({ length: 18 }, (_, i) => (i % 6 > 2 ? 0.5 - 0.2 * (i % 4) : 0))), E = R.rigidEnergy(w, far1.pos, far1.quat, p.ctx); let bad = 0;
+  for (let i = 0; i < 18; i++) { const at1 = (v) => { const d = new Float64Array(18); d[i] = v; return R.moved(far1.pos, far1.quat, d); }; bad = Math.max(bad, Math.abs(R.rigidDifference(w, at1(h), at1(-h), p.ctx) / (2 * h) - E.grad[i])); }
+  const from = H.rigidLbfgs(w, p, far1); ok("9b. half a radian from the free motion the turning gradient is still the slope, and a start there still reaches the bottom", E.terms.contact === 0 && bad < 1e-6 * E.grad.reduce((m, v) => Math.max(m, Math.abs(v)), 0) && from.converged && from.iterations < 60 && far(from.pose.pos, p.target.pos) < 1e-9 && [0, 1, 2].every((b) => Math.abs(Math.abs([0, 1, 2, 3].reduce((x, c) => x + from.pose.quat[4 * b + c] * p.target.quat[4 * b + c], 0)) - 1) < 1e-12), `${from.iterations} iterations`); }
+try { const w = H.worldOf("CHAIN"), s = R.rigidState(w), cfg = JSON.parse(text(DIR + "nedo-rigid-pr8.manifest.json")).config; for (let k = 0; k < 4; k++) R.rigidStep(w, s, weights.rigid, 5);
+  const p = R.rigidProblem(w, s), q = Array.from({ length: 6 }, (_, b) => Array.from(p.start.quat.subarray(4 * b, 4 * b + 4))), body = (v) => Float64Array.from(q.flatMap((r, b) => [0, 3].flatMap((o) => R.rotate([-r[0], -r[1], -r[2], r[3]], Array.from(v.subarray(6 * b + o, 6 * b + o + 3))))));
+  const g = R.rigidEnergy(w, p.start.pos, p.start.quat, p.ctx).grad, net = R.rigidNetwork(weights.rigid, R.rigidFeatures(body(g), s.past.map((v) => ({ gradient: body(v.gradient), direction: body(v.direction) })), new Uint8Array(6), w.object), w.graph, w.group, s.logScale);
+  const by = Float64Array.from(q.flatMap((r, b) => [0, 3].flatMap((o, i) => R.rotate(r, Array.from(net.direction.subarray(6 * b + o, 6 * b + o + 3))).map((v) => v * Math.exp(net.logScale[i]))))), want = R.moved(p.start.pos, p.start.quat, by), past = s.past, got = R.rigidIterate(w, s, p, weights.rigid, 1);
+  ok("9c. one iteration, put together by hand: every stored vector in its body's frame, a length and an angle scale, three past pairs carried from the last step", past.length === 3 && past.every((v) => v.gradient.some((x) => x !== 0)) && far(got.pos, want.pos) < 1e-15 && far(got.quat, want.quat) < 1e-15 && s.past[1] === past[0] && R.WINDOW === cfg.history_window && R.INITIAL_SCALE === cfg.initial_scale && R.INITIAL_SCALE === cfg.initial_rotational_scale && R.CARRY_RATIO === cfg.scale_carry_ratio && cfg.scale_response === "log_reciprocal" && net.logScale[0] !== net.logScale[1]); } catch (e) { ok("9c. one iteration can be put together by hand", false, String(e.message)); }
+{ const w = H.worldOf("TUMBLE"), s = R.rigidState(w); s.follow = Float64Array.from([0, 0.5, 1]); const p = R.rigidProblem(w, s), drop = 9.81 / 240 ** 2; ok("9d. a body starts its step falling only as far as it followed gravity last time", [0, 0.5, 1].every((f, b) => Math.abs(p.start.pos[3 * b + 1] - s.pos[3 * b + 1] + f * drop) < 1e-15 && Math.abs(p.target.pos[3 * b + 1] - s.pos[3 * b + 1] + drop) < 1e-15)); }
+{ const m = H.blockModel(H.SOFT.young.SOFT), s = H.softStart(m), nets = H.softForwards(m, weights); for (let k = 0; k < 2; k++) H.softAdvance(m, nets, s, "RELEASED", 5); const copy = () => structuredClone(s), a1 = copy(), b1 = copy(), c1 = H.softAdvance(m, nets, a1, "LBFGS", 0); step(b1, m, H.softContext(s.positions), { graph: nets.graph, energy: B.softEnergy, gradient: "exact", iterations: 0 });
+  ok("9e. the L-BFGS arm starts where NeDO does, not at the free motion", far(a1.positions, b1.positions) === 0 && far(a1.positions, c1.inertial) > 1e-5); }
 // 10. grading, by hand
 { const arm = (m, S, extra = {}) => ({ gaps: Array.from({ length: S }, () => m), solves: S, converged: S, finite: true, sound: { least: 0.5, open: 0.001 }, end: [], ...extra }), mk = (f) => Object.fromEntries(H.SCENES.map((s) => [s, { scene: s, steps: H.STEPS[s], arms: Object.fromEntries(H.armsOf(s).map((id) => [id, f(s, id)])) }])), good = { networks: 1e-6, gradients: 1e-7 };
   const base = (s, id) => arm(id.startsWith("LBFGS") ? 0.3 : id.startsWith("LOCAL") ? 0.1 : 0.2, H.STEPS[s]), V = (f, h = good) => { const r = mk(f); return H.verdictOf(r, H.checksOf(r, h)); }, but = (S, ID, x) => (s, id) => (s === S && id === ID ? { ...base(s, id), ...x } : base(s, id));
@@ -58,16 +83,17 @@ ok("4. where our vertex frames leave Newton's by more than 1e-4, ours fit the ne
     const N = { SOFT: 3, STIFF: 3, CHAIN: 6, TUMBLE: 62 }, same = (x, y) => (x === null || y === null ? x === y : Math.abs(x - y) <= 1e-9 * Math.max(1e-3, Math.abs(y))), off = [];
     for (const s of H.SCENES) { const ids = s === "TUMBLE" ? ["RIGID-5", "LBFGS-5"] : H.armsOf(s).filter((v) => v.endsWith("-5")), r = H.runScene(s, weights, { steps: N[s], arms: ids }); for (const id of ids) if (!r.arms[id].gaps.every((g, i) => same(g, d.res[s].arms[id].gaps[i])) || (s === "TUMBLE" && !r.arms[id].gaps.some((g) => g !== null))) off.push(s + " " + id); }
     ok("15. the first steps of every scene run again to the recorded gaps", off.length === 0, off.join(", ")); } }
-// 16-18. the lab
-{ const held = new Map(), ld = (stem) => { held.set(stem, (held.get(stem) || 0) + 1); return Promise.resolve(weights[Object.keys(STEMS).find((k) => STEMS[k] === stem)]); }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// 16-20. the lab
+try { const held = new Map(), ld = (stem) => { held.set(stem, (held.get(stem) || 0) + 1); return Promise.resolve(weights[Object.keys(STEMS).find((k) => STEMS[k] === stem)]); }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const drive = async (def, p, steps, s = def.build()) => { const goal = s.frame + steps, t = Date.now(); do { def.step(s, p); await wait(2); } while (s.frame !== goal && Date.now() - t < 8000); return s; };
   const soft = softSceneDef(ld), s = await drive(soft, {}, 3), twin = H.blockModel(H.SOFT.young.SOFT), st = H.softStart(twin), nets = H.softForwards(twin, weights); for (let k = 0; k < 3; k++) H.softAdvance(twin, nets, st, "RELEASED", 10);
   ok("16. the soft scene shows the round's own steps", s.frame === 3 && s.n === 216 && far(s.state.pos, st.positions.map((v) => 5 * v)) === 0 && /30 kPa {2}NeDO, 10 it {2}t 0\.010 s/.test(soft.status(s)) && held.get(STEMS.released) === 1 && !held.has(STEMS.local), soft.status(s));
-  await drive(soft, { solver: 0 }, 1, s); const kept = s.frame === 4 && /L-BFGS/.test(soft.status(s)); await wait(20); soft.step(s, { weights: 1 }); await wait(20); await drive(soft, { weights: 1 }, 1, s);
+  const same = s.body; await drive(soft, { solver: 0 }, 1, s); const kept = s.body === same && s.frame === 4 && /L-BFGS/.test(soft.status(s)); await wait(20); soft.step(s, { weights: 1 }); await wait(20); await drive(soft, { weights: 1 }, 1, s);
   ok("17. the solver switch keeps the motion; the other weights start again", kept && s.frame <= 2 && /local-frame weights {2}NeDO/.test(soft.status(s)) && held.get(STEMS.local) === 1, soft.status(s));
   const rigid = rigidSceneDef(ld), r = await drive(rigid, {}, 3), w = H.worldOf("CHAIN"), q = R.rigidState(w); for (let k = 0; k < 3; k++) H.rigidAdvance(w, weights.rigid, q, "RIGID", 10);
   const c0 = R.rotate(Array.from(q.quat.subarray(0, 4)), w.corners[0][7]); ok("18. the rigid scene shows the round's own steps, a box as 8 corners and 12 edges", r.n === 48 && r.edges.length === 72 && [0, 1, 2].every((c) => Math.abs(r.state.pos[21 + c] - (c0[c] + q.pos[c] - (c === 1 ? 1.6 : 0))) < 1e-15) && r.edges.every(([i, j]) => { const e = Math.hypot(...[0, 1, 2].map((c) => r.state.pos[3 * i + c] - r.state.pos[3 * j + c])); return Math.abs(e - 0.2) < 1e-12 || Math.abs(e - 0.05) < 1e-12; }), rigid.status(r));
+  const run = r.body; await drive(rigid, { solver: 0, iters: 2 }, 1, r); ok("18b. ...and its solver switch keeps the motion too", r.body === run && r.frame === 4 && /L-BFGS, 20 it/.test(rigid.status(r)), rigid.status(r));
   const broken = rigidSceneDef(() => Promise.reject(new Error("no such file"))), b = await drive(broken, {}, 2); ok("19. weights that do not load leave L-BFGS running, and the page says so", b.frame === 2 && /L-BFGS.*weights did not load \(no such file\)/.test(broken.status(b)), broken.status(b));
-  const page = text("physics-lab.html"); ok("20. the page offers both scenes and hands them the weight loader", /\n {2}soft: softSceneDef\(nedoWeights\),/.test(page) && /\n {2}rigid: rigidSceneDef\(nedoWeights\),/.test(page) && /const nedoWeights = async \(stem\) => \(await nedoFiles\(stem\)\)\.weights;/.test(page)); }
+  const page = text("physics-lab.html"); ok("20. the page offers both scenes and hands them the weight loader", /\n {2}soft: softSceneDef\(nedoWeights\),/.test(page) && /\n {2}rigid: rigidSceneDef\(nedoWeights\),/.test(page) && /const nedoWeights = async \(stem\) => \(await nedoFiles\(stem\)\)\.weights;/.test(page)); } catch (e) { ok("16-20. the lab scenes run", false, String(e.message)); }
 console.log(fails ? `${fails} FAILED` : "all checks pass");
 process.exit(fails ? 1 : 0);

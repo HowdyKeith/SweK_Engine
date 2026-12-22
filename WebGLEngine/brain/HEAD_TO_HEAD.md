@@ -8218,3 +8218,42 @@ constant plus mu (NeDO's own config adds it), and without it a 1% swell stored 0
 three minutes in, before any result file, fixed the constant, and started all four scenes again. Seen by then, all at the wrong material for the
 soft scenes: SOFT RELEASED-10 6.7e-4, STIFF RELEASED-10 1.1e-3, no L-BFGS arm on either; on the unaffected rigid scenes, CHAIN RIGID-10 0.030
 against LBFGS-10 0.46, and all of TUMBLE. No bar moved.
+
+## Round H178, RESULT (run 2026-12-22 on this box's CPU, 261 s)
+
+**Verdict: SOFT AHEAD; LOCAL NOT BETTER; RIGID NOT AHEAD; SOUND.** All four checks pass: networks 1.9e-6 and 8.9e-7 from Newton's recorded
+tensors, gradients 1.5e-7 or better, the reference converged on 809 of 810 (SOFT), 810 of 810, 1,440 of 1,440 and 900 of 900 solves, everything finite,
+lowest gap -1.5e-11.
+
+| Median step gap | K = 5 | K = 10 | K = 20 |
+|---|---|---|---|
+| SOFT, NeDO released | 0.0223 | **0.000591** | 4.15e-6 |
+| SOFT, NeDO local-frame | 0.0283 | 0.00107 | 1.19e-5 |
+| SOFT, L-BFGS | 0.0683 | 0.0225 | 0.00916 |
+| STIFF, NeDO released | 0.0141 | **0.00178** | 5.07e-5 |
+| STIFF, NeDO local-frame | 0.0339 | 0.00304 | 0.000225 |
+| STIFF, L-BFGS | 0.245 | 0.0483 | 0.000523 |
+| CHAIN, NeDO rigid | 0.0860 | **0.0297** | 0.00964 |
+| CHAIN, L-BFGS | 0.789 | 0.463 | 0.114 |
+| TUMBLE, NeDO rigid | 0.00174 | 2.14e-5 | 8.23e-9 |
+| TUMBLE, L-BFGS | 0.00103 | **3.10e-7** | 6.99e-15 |
+
+- **Soft bodies:** weights trained only on cloth beat L-BFGS at 10 iterations, by 38x on the soft block and 27x on the stiff one. The local-frame
+  weights beat L-BFGS too, but trail the released ones by 1.7 to 1.8x, so the lab defaults to the released set.
+- **Rigid bodies:** split. On the hinge chain NeDO is 16x closer at 10 iterations; on three loose boxes L-BFGS is closer at every count. Loose boxes
+  are three separate small problems, which L-BFGS finishes; the chain is one coupled one.
+- **SOUND at K = 10:** least tetrahedron volume 0.53 of rest, hinges 0.77 mm at worst. L-BFGS at K = 5 opened a hinge 5.35 mm and squeezed a
+  tetrahedron to 0.02 of rest.
+- **Medians hide the hard steps.** Every soft arm has single steps with a gap near 1 (NeDO released at K = 10: 0.857 SOFT, 0.663 STIFF), and so does
+  NeDO on TUMBLE (0.99), where L-BFGS's worst is 0.028.
+- **This counts iterations, not time.** In JavaScript on this CPU a NeDO step at K = 10 takes about 90 ms on the block and 20 ms on the chain, L-BFGS
+  about 5 ms and 1 ms. L-BFGS given the same time was not tried, so nothing here says NeDO is the faster way to a given gap.
+- **Not ported:** contact between bodies and self-contact.
+
+**Predictions:** checks pass (75%) yes; SOFT AHEAD (60%) yes; LOCAL BETTER (45%) no; RIGID AHEAD (65%) no; SOUND (80%) yes. The one called wrongly is RIGID
+AHEAD.
+
+**In the lab:** physics-lab.html has "Soft block" and "Rigid bodies", each with a switch between NeDO and L-BFGS, 5, 10 or 20 iterations, and the body;
+the soft one also switches weight sets. They run the round's own step functions.
+
+**Gate:** 29 sabotages; ten got through at first and have rows of their own now.
