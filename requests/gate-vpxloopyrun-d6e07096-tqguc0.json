@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopyrun-d6e07096-tqguc0",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopYRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-22T21:28:48Z",
+ "commit": "d6e070961ef1ecd6cc20e70be3b4a7b76888543d",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round Y again, only to bring back the copy of Round W's log that the first job could not return. VPX is not started."
+}
