@@ -737,3 +737,183 @@ Over the 13 rows read (T aside), 12 came, and the Brier score is 0.090.
 - Other walking speeds and distances, and flies trained in the world.
 - The home vector kept by the fan-shaped body: here it is a sum.
 - Why NEAR's cost falls on the home score (the inference above).
+
+## 10. STAGE 3 REGISTRATION: forage (2026-12-22, written before any stage-3 code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+**The question (section 5's stage 3): does the fly learn and relearn the bad odour within the day's visits?**
+- In the mushroom round, flies on the real wiring learned within each 30-trial life which of two odours is bad (FLY_MUSHROOM_BODY_WIP section 11). When the meanings swapped halfway (the task REV), they did much worse: PLASTIC scored 0.7757 on ONE and 0.2524 on REV.
+- The recovery round gave the fly one more weight: a rate at which its taught connections drift back to their synapse counts (FLY_MUSHROOM_RECOVER_WIP section 10).
+  - On REV it scored 0.3785, above the mushroom round's fly (p 0.00086).
+  - Two of its twelve REV flies trained the rate to 0.
+- In both rounds a trial was abstract: an odour drawn at random, presented, then approached or not.
+- Stage 3 puts the flies, unchanged and untrained, into the demo's world:
+  - two flowers stand on the ground, each with one of the life's two odours;
+  - the fly walks between them, and at each flower its mushroom body decides whether to land or turn away;
+  - halfway through the day the pairing swaps.
+- It asks:
+  - does the recovery round's fly learn the bad flower before the swap (LEARN), and relearn it after (RELEARN)?
+  - does the page replay the key path exactly (C1)?
+- It also reports, against registered predictions:
+  - whether the relearning comes from the recovery (UNDO);
+  - whether the mushroom round's fly learns but does not relearn (P0);
+  - what the walk's order of visits does (W);
+  - the controls.
+
+### 10.1 What was computed before this registration (said first)
+- **Where:** all of it ran on the mushroom round's audit lives (9000001 + 7919 k, k 0..199), which both rounds already ran and read, in odorEnv's own order (a coin each trial).
+- Nothing of the stage-3 world exists. The scratch script is not committed.
+- **D** in a window of trials is the approach rate on good trials minus the approach rate on bad trials. Each rate is pooled over the 200 lives; an arm's D is the mean over its draws.
+
+| fly (REV weights) | trials 1–5 | 6–15 | 16–20 | 21–30 | mean return |
+|---|---|---|---|---|---|
+| RECOV (12 draws) | 0.385 | 0.699 | −0.233 | 0.357 | 0.379 |
+| RECOV with b set to 0 | 0.391 | 0.784 | −0.454 | −0.068 | 0.228 |
+| PLASTIC (12) | 0.392 | 0.770 | −0.370 | −0.023 | 0.252 |
+| FROZEN (12) | −0.017 | −0.015 | 0.017 | 0.012 | 0.003 |
+| the hand rule | 0.520 | 0.970 | −0.739 | −0.200 | 0.222 |
+| the hand rule with a recovery of 0.1 | 0.520 | 0.840 | −0.256 | 0.521 | 0.500 |
+
+- **Approach rates, good / bad:**
+  - RECOV: 0.822 / 0.124 in trials 6–15; 0.509 / 0.152 in trials 21–30.
+  - PLASTIC in trials 21–30: 0.017 / 0.040. After the swap it approaches neither odour.
+- **The least D of any single draw:**
+  - RECOV: 0.648 in trials 6–15, −0.019 in trials 21–30.
+  - PLASTIC: 0.617 and −0.047.
+- **The returns match the rounds' committed scores:** 0.3785, 0.2282 and 0.2524; the hand rules 0.2220 and 0.5000.
+- **Read from the committed recovery file:**
+  - REV draws 1 and 6 have b 0; the other ten have b from 0.062 to 0.108.
+  - Draw 1's REV score is the lowest of the twelve (0.2053).
+- **Seeds:** an exact search finds no committed file holding 530000001 + 7919 k for k 0..199, nor 630000001 + 7919 k for k 0..19.
+
+**What these fixed:**
+- **The lead fly:** RECOV, the only trained fly that relearns at all.
+- **The windows.**
+- **The bounds:** set well inside what was seen, since the world changes only the order of visits.
+- **The card's draw:** not draw 1, which cannot relearn.
+
+### 10.2 Fixed choices
+
+**The world.** Lengths are in cm, in the life's frame (x, y). The door is at (0, 0), as in stage 2 (9.2): FIELD.eye's ground point, with θ counterclockwise from above.
+- **The flowers:**
+  - Flower 0 is at (−2.5, 2) and flower 1 at (2.5, 2). Each has an odour radius of 0.75.
+  - Flower i carries the life's odour i (one of odorEnv's two Kenyon-cell sets). odorEnv's draw says which flower is bad.
+- **The walk:**
+  - The fly walks 0.02 cm a tick (stage 2's speed; one tick is 10 ms), straight at its target. It turns at once.
+  - It starts at the door and walks to its first flower.
+  - The walk uses only adds, multiplies and square roots, so node and the browser make the same ticks.
+- **The decision:**
+  - On the first tick the fly is within the odour radius of the flower it is walking to, it smells. The Kenyon cells fire as odorEnv draws a presentation: each of the flower's cells with P_ON 0.8, every other cell with P_BG 0.01.
+  - Its mushroom body decides on that one draw. That is one decision a visit, as odorEnv has one a trial.
+- **What follows:**
+  - **Approach** (the drive above 0): the fly walks to the flower's centre and lands. On a good flower it is fed and stays 50 ticks. On a bad one it is punished and leaves at once. Either way it then walks to the other flower.
+  - **Away** (the drive 0 or below): it turns at once and walks to the other flower.
+- **The order of visits:**
+  - The first flower is the one odorEnv presents first (the life's first coin).
+  - After that the fly always goes to the other flower. So it alternates, and each flower gets 15 of the day's 30 visits.
+- **The swap:** from the 16th visit on (t ≥ 15), the meanings swap, as in odorEnv's REV. The fly is told nothing.
+- **The end:** the forage ends after the 30th visit's outcome or turn.
+- **What the fly sees and gets:** odorEnv's observation, {t (the visit, from 0), x (the firing cells), us (the last visit's outcome)}, and odorEnv's reward of ±1/15 on an approach.
+- **The draws:**
+  - They are the life's seed's own stream, used exactly as odorEnv uses it: the two odours, the bad one, then for each visit a coin and the nk firing draws. After the first visit the coin is drawn but not used.
+  - So a world life and odorEnv's life on the same seed share the odours, the bad flower, the first flower and every firing draw. They differ only in which flower each later visit is at.
+  - **That order is the only way the world enters what the fly does. The geometry sets only the time.**
+- **The arbiter** (where to walk, how long to stay) is plain rules, labelled as a stand-in, not a fly circuit (section 4).
+
+**The coin order** is the same world code with each visit's flower set by that visit's coin, as odorEnv presents it. It is the abstract life, and its decisions must equal odorEnv's bit for bit.
+
+**The flies.** All are as committed; nothing is trained.
+- **RECOV:** the recovery round's REV draws 1–12 (brain/flyMushroomRecoverRound.jsonl, sha256 f49dca61697f1407…), each in brain/rl/mushroomRecoverFly.mjs on the real teachers.
+- **RECOV with b off:** the same weights with p_b 0 (flyMushroomRecover.mjs's recoveryOff).
+- **PLASTIC and FROZEN:** the mushroom round's REV draws 1–12 (brain/flyMushroomRound.jsonl, sha256 b4d8db8d81395987…), in brain/rl/mushroomFly.mjs.
+- **The hand rules:** the mushroom round's (HAND), and the recovery round's with a recovery of 0.1 (HAND_B).
+- **The circuit:** vendor/male-cns/mushroom-body-circuit.json (sha256 24b7da49e9c74e9f…).
+  - A new pure function reads it, so the page can too.
+  - The gate checks it against flyMushroom.mjs's CIRCUIT, teachers and hand rules.
+  - No circuit module is edited.
+
+**The lives.**
+- 200 fresh lives, seeds 530000001 + 7919 k for k 0..199. They are the same for every fly and both orders.
+- Try-outs use 630000001 + 7919 k for k 0..19, never the registered lives.
+
+**The card.**
+- The page's forage act runs lives k 0 and 1 with RECOV **draw 9**.
+  - Draw 9 has the lower of the two middle committed REV scores (0.3880; b 0.079).
+  - The rule was chosen because draw 1 has b 0.
+- **Nothing is rendered.** The act draws three things on 2D canvases:
+  - a top view;
+  - the mushroom body: the output neurons' responses and their teachers;
+  - the visit trace.
+- The forage's 3D view in the engine scene belongs to stage 4 (the full day).
+
+### 10.3 Rows
+
+**The score.**
+- For a fly and a window of visits, D is the approach rate on good visits minus the approach rate on bad visits. Each rate is pooled over the 200 lives; an arm's D is the mean over its draws.
+- The windows are visits 1–5, **6–15 (PRE)**, 16–20 and **21–30 (POST)**.
+- In the alternating order, every window of 10 holds 5 visits to each flower in every life.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | The coin order against odorEnv: every fly's drives, decisions, outcomes and return, on all 200 lives | Bit-equal, or nothing is weighed |
+| **LEARN** | RECOV's D in PRE, in the world | HOLDS if ≥ 0.5 |
+| **RELEARN** | RECOV's D in POST, in the world | HOLDS if ≥ 0.25 |
+| **C1** | The page, on any adapter, on the card's two lives | HOLDS if every visit's decision tick, flower, drive, decision and outcome, and the return, equal the key path's bit for bit |
+| UNDO | RECOV's D in POST less that of RECOV with b off | Predicted ≥ 0.2 |
+| P0 | PLASTIC's D in PRE and in POST | Predicted PRE ≥ 0.5 and POST < 0.1 |
+| W | RECOV's mean return, the world's order against the coin's, on the same lives | Predicted world ≥ coin − 0.02 |
+| N | How many RECOV draws have D in POST ≥ 0.1 | Predicted 10: the ten with b above 0 |
+| F0 | FROZEN's D in PRE and in POST | Predicted both within ±0.05 |
+| H | The hand rules in the world | Predicted: HAND's PRE ≥ 0.5 and POST < 0.1; HAND_B's POST ≥ 0.25 |
+| reported | Every arm's four windows in both orders; the returns; RECOV's D in POST for each draw, beside its b; the ticks a day; the card lives' visit traces | - |
+
+**The verdict:**
+- **SUPPORTED:** S1, LEARN, RELEARN and C1 hold.
+- **NOT SUPPORTED:** S1 holds, and LEARN, RELEARN or C1 misses.
+- There is no rig row: nothing in this act depends on the adapter.
+
+### 10.4 Forecasts (written now, before any stage-3 code)
+
+| row | forecast |
+|---|---|
+| S1 | 95% |
+| LEARN | 95% |
+| RELEARN | 85% |
+| C1 | 90% |
+| SUPPORTED | 70% |
+| UNDO | 90% |
+| P0 | 85% |
+| W | 80% |
+| N | 55% |
+| F0 | 80% |
+| H | 85% |
+
+**Why these numbers (inferences).**
+- The world changes only the order of visits.
+- Alternating removes runs of one odour. With a recovery of about 0.08 a visit, a lesson fades by about 15% over a gap of two visits, so the order's effect should be a few hundredths at most.
+- FROZEN's D swings with the 200 lives' bad flowers, and the twelve draws share those lives. So its spread does not shrink with the draws.
+- N: a fly with b above 0 may still fall short of 0.1 in POST. The lowest committed REV score among the ten is 0.3610.
+
+### 10.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayForage.mjs` (pure): the world and the life in both orders, the circuit reader, the weight decoding, the scores.
+- `tools/flyDayForageRun.mjs`: the key path in node. It writes raw JSON and prints no row.
+- `tools/flyDayStage3Agg.mjs`: the one reader.
+- The card: a forage act in fly-day.html. `tools/ship/flyDay.mjs --stage 3` runs C1.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- About 50 flies × 200 lives × 2 orders, plus S1's odorEnv runs: a minute or two.
+- The card's two lives: under a minute.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 10.6 NOT CHECKED (planned)
+- **Odour plumes.** There is no gradient, wind or mixing: inside a flower's radius the fly smells its whole odour, and outside it nothing.
+- **The decision.** It is one draw at the odour's edge. Real flies sample as they walk, and their output neurons bias their steering.
+- **The arbiter's rules:** alternation, straight walks, instant turns, 50 ticks of feeding, an immediate flight from punishment.
+- **Other orders** (a fly that returns to a good flower, a random walk), other day lengths, and a swap set by the clock rather than by visits.
+- **Flies trained in the world.**
+- **How the animal undoes a lesson.** FLY_MUSHROOM_RECOVER_WIP section 10's caveat holds.
+- **The dopamine neurons.** They are drawn from the teaching rule (which family taught, and when), not modelled.
+- **The forage's 3D view in the engine scene** (stage 4).
