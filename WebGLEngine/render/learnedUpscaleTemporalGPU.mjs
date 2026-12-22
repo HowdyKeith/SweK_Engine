@@ -342,6 +342,30 @@ export function h97(runs) {
     if (!runs.length || !runs.every((r) => r.counts && r.ratio !== null && r.parity !== null)) return "no verdict";
     return runs.every((r) => r.parity === true && r.ratio <= H75_RATIO) ? "holds" : "fails";
 }
+/** Section 219 (round 99): round 98's committed U_TQN (U_TQ's shape on the crop-normalised loss), which denoise.html's ?ut=qn runs in U_TQ's place. */
+export const UTQN_NET = "render/upscale-net-r98.json";
+/**
+ * SECTION 219's RULE (H99) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 219 lines (one run): the chain with its history and
+ * U_TQN against the chain with its history, and U_TQN's parity on the device, the packed quarter-size input's and the image's worst relative errors
+ * against the CPU (within 1e-5 and 1e-4). h97 is its verdict rule, over the Intel's runs that count. `adds` is what U_TQN adds to its own drive's chain,
+ * `addsUTQ` what U_TQ adds to its own in the same run's ?ut=q drive, `overUTQ` the first over the second (descriptive); null where U_TQ did not run.
+ */
+export function readH99(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let withUT = null, without = null, addsUTQ = null, ratioUTQ = null, input = null, image = null;
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 219: U_TQN in the chain -- .*with its history and U_TQN ([\d.]+) ms, with its history ([\d.]+) ms/);
+        if (m && withUT === null && +m[1] > 0 && +m[2] > 0) {
+            withUT = +m[1]; without = +m[2];
+            const u = l.match(/; with U_TQ ([\d.]+) ms over ([\d.]+) ms/); if (u && +u[1] > 0 && +u[2] > 0) { addsUTQ = +u[1] - +u[2]; ratioUTQ = +u[1] / +u[2]; }
+        }
+        const q = l.match(/^section 219: U_TQN's parity -- the packed input ([\d.e+-]+), the image ([\d.e+-]+)$/);
+        if (q && input === null) { input = +q[1]; image = +q[2]; }
+    }
+    const parity = input !== null && Number.isFinite(input) && Number.isFinite(image) ? input <= 1e-5 && image <= 1e-4 : null, adds = withUT !== null ? withUT - without : null;
+    return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null, adds, addsUTQ, ratioUTQ,
+             overUTQ: adds !== null && addsUTQ !== null && addsUTQ > 0 ? adds / addsUTQ : null, input, image, parity };
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

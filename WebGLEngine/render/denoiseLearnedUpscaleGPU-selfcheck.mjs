@@ -44,6 +44,8 @@
 //   X3 run a's packed input typed 2.781e-5, X4 section 216 saying H97 fails, X5 it calling P2 held, X6 it naming the 1.106 U_TH's, X7 run b's
 //   ratio typed 1.206 in its table, X8 h97 without the parity -> 1 red each; X1 run a with U_TN typed 40.102 ms, X2 run b's chain typed
 //   30.983 ms -> 2 red each.
+// ROUND 99 (section 219), 2026-12-22, each in its own git worktree: A5 readH99's packed-input bound 1e-4, A6 what the two nets add inverted, A12
+//   readH99 reading any learned net's line -> 1 red each; A1 UTQN_NET round 87's file -> 1 red here (4 in denoiseUpscaleGPU-selfcheck).
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -138,6 +140,17 @@ console.log("1. ON THE CPU");
         G.h97([G.readH97(r97(l215))]) === "no verdict" && G.h97([G.readH97(r97(p215))]) === "no verdict" && G.h97([]) === "no verdict" &&
         G.readH97(r97("section 215: U_TN in the chain -- not asked (?ut=n)", p215)).ratio === null &&
         G.readH97(r97(l215.replace("; with U_TH 34.700 ms, U_TN over U_TH 1.006 x", "; U_TH not run on this adapter"), p215)).uth === null && G.UTN_NET === "render/upscale-net-r95n.json" && G.H75_RATIO === 1.25);
+    // round 99 (section 219): readH99 reads the chain gate's two U_TQN lines; h97 is its rule; what each net adds is read off its own drive
+    const l219 = "section 219: U_TQN in the chain -- accumU 23.500 ms (device); x; the half-size chain with its history and U_TQN 525.000 ms, with its history 430.000 ms, ratio 1.221 x; with U_TQ 524.000 ms over 426.000 ms on win32/intel/gen-9";
+    const p219 = "section 219: U_TQN's parity -- the packed input 2.100e-7, the image 3.400e-6", R99 = G.readH99(r97(l219, p219));
+    ok("!! readH99, section 219's rule: the chain with U_TQN (525) over its drive's chain (430), U_TQ's two sums beside it (98 added against 95), the parity's two errors; h97 holds at 1.221 with parity, fails past 1.25 or on either parity error, no verdict without either line; U_TN's lines are not read as U_TQN's; UTQN_NET round 98's net",
+        R99.withUT === 525 && R99.without === 430 && Math.abs(R99.ratio - 525 / 430) < 1e-12 && R99.adds === 95 && R99.addsUTQ === 98 && Math.abs(R99.overUTQ - 95 / 98) < 1e-12 && Math.abs(R99.ratioUTQ - 524 / 426) < 1e-12 &&
+        R99.input === 2.1e-7 && R99.image === 3.4e-6 && R99.parity === true && R99.counts === true &&
+        G.h97([R99, R99]) === "holds" && G.h97([R99, G.readH99(r97(l219.replace("525.000", "538.000"), p219))]) === "fails" &&
+        G.readH99(r97(l219, p219.replace("3.400e-6", "2.000e-4"))).parity === false && G.readH99(r97(l219, p219.replace("2.100e-7", "2.000e-5"))).parity === false && G.h97([G.readH99(r97(l219, p219.replace("2.100e-7", "2.000e-5")))]) === "fails" &&
+        G.h97([G.readH99(r97(l219))]) === "no verdict" && G.h97([G.readH99(r97(p219))]) === "no verdict" && G.readH99(r97("section 219: U_TQN in the chain -- not asked (?ut=qn)", p219)).ratio === null &&
+        G.readH99(r97(l215, p215)).ratio === null && G.readH99(r97(l215, p215)).parity === null && G.readH97(r97(l219, p219)).ratio === null &&
+        G.readH99(r97(l219.replace("; with U_TQ 524.000 ms over 426.000 ms", "; U_TQ not run"), p219)).overUTQ === null && G.UTQN_NET === "render/upscale-net-r98.json");
     ok("  U_TH's device buffers: its input at full size is the largest, 141,004,800 bytes at 1920 x 1080 -- over the default binding too, so temporalDevice raises it",
         G.temporalBytes(1080, 1920, true) === 1920 * 1080 * 17 * 4 && G.temporalBytes(1080, 1920, true) > 134217728 && /fn k_down/.test(G.DOWN_WGSL) && /fn k_uphold/.test(G.UPHOLD_WGSL));
     // section 164: the rig's first 1080 runs printed 0.000 ms from passes that failed on the default binding limit, and readH71 read it
