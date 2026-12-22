@@ -44,7 +44,7 @@ ok("the readings, each PITCH arm against its own condition's BASE: S2 cannot sho
     R.per["pitch-s3"].firedFirst === 90 && T.report(plant(sp))["base-s4p"].toGunners === 3, J([R.s2, R.s3, R.s4p]));
 const src = fs.readFileSync(path.join(HERE, "bomberPitchGainReach.mjs"), "utf8"), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the line-up arena's gunners option defaults to regular and reaches the build; PITCH uses the single-gain pilot; refuses to fly twice; this gate flies no seed of the round",
-    /gunners = "regular" \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{ fighterClass: "jet", scale, gunners, seconds/.test(lu) && /basePilot: SW\.pilotOf\(SW\.GAINS\["stern-pitch"\]\)/.test(src) &&
+    /gunners = "regular" \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{ fighterClass: "jet", jet: "fighting", scale, gunners, seconds/.test(lu) && /basePilot: SW\.pilotOf\(SW\.GAINS\["stern-pitch"\]\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

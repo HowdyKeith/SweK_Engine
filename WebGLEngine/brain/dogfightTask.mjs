@@ -97,9 +97,11 @@ export function pursuit(me, foe, spec = G.GUN, K = GUIDE) {
     // KEEP OUT (the first training run's finding): the break above is for a FAST closure (over 15 m/s inside 140 m). A pilot trained on this task learned to ignore the airspeed the guidance asks for (speed is not in the score, and a faster aircraft turns
     // tighter), carried 50 m/s through a request for 38 and crept up a turning opponent's tail at 4 m/s -- under the break's 15 -- until it clipped it at 6 m, in three of the fifty turning fights of a safety audit; the PD autopilot, which follows the
     // speed it is asked for, never closes and never did. The guidance has to keep any pilot out of the opponent, so inside KEEP_OUT_RANGE and still closing at all it breaks off as well. Shooting from 30 m or more is unchanged.
+    // LEVEL BAND (2026-12-22, Keith's default for the bomber fight's jets; docs/BOMBER-SCALE2-LEVELBREAK.md and the rounds after it): a guide with levelBand > 0 asks a CLIMB when the jet is within
+    // levelBand metres of the opponent's height, where up-or-down by side barely moves it off the line. No guide but the bomber fight's jet sets it, so every other fight is unchanged.
     if ((range < K.breakRange && closing > K.breakClosing) || (range < K.keepOutRange && closing > K.keepOutClosing)) {
         const a = F.attitude(me), f = fwdOf(a.heading), side = f[0] * los[1] - f[1] * los[0];   // (forward x line of sight).z: positive when the opponent is on the left
-        return { target: { heading: a.heading + (side > 0 ? K.breakTurn : -K.breakTurn), altitude: Math.max(K.minAltitude, me.pos[2] + (foe.pos[2] > me.pos[2] ? -K.breakClimb : K.breakClimb)), airspeed: clamp(vFoe, K.speedLimits[0], K.speedLimits[1]) }, range, sol, breaking: true };
+        return { target: { heading: a.heading + (side > 0 ? K.breakTurn : -K.breakTurn), altitude: Math.max(K.minAltitude, me.pos[2] + (K.levelBand > 0 && Math.abs(foe.pos[2] - me.pos[2]) <= K.levelBand ? K.breakClimb : foe.pos[2] > me.pos[2] ? -K.breakClimb : K.breakClimb)), airspeed: clamp(vFoe, K.speedLimits[0], K.speedLimits[1]) }, range, sol, breaking: true };
     }
     let heading = headingTo(pt[0] - me.pos[0], pt[1] - me.pos[1]), aimZ = pt[2];
     if (K.leadTime) { const rel = sub(foe.vel, me.vel), lx = pt[0] - me.pos[0], ly = pt[1] - me.pos[1]; heading -= K.leadTime * (lx * rel[1] - ly * rel[0]) / Math.max(1, lx * lx + ly * ly); }   // the azimuth's rate (counter-clockwise) is the heading's with the sign reversed

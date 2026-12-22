@@ -55,7 +55,7 @@ export function reattackPilot(inner, bomber, craft, geo = GEOMETRY) {
 }
 
 export function armArena(seed, arm, geo = GEOMETRY) {
-    const b = BF.build(seed, "head-on", { fighterClass: "jet", scale: 2, gunners: "regular", seconds: SECONDS }), bomber = b.arena.crafts[0];
+    const b = BF.build(seed, "head-on", { fighterClass: "jet", jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS }), bomber = b.arena.crafts[0];
     if (b.partsTrigger !== true) throw new Error("bomberJetReattack: the registered fight flies the parts trigger, the default");
     for (const c of b.arena.crafts.slice(1)) { c.pilot = JS.slidePilot(c.pilot, bomber, c); if (arm.includes("reattack")) c.pilot = reattackPilot(c.pilot, bomber, c, geo); }
     if (arm.startsWith("silent+")) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }

@@ -169,7 +169,7 @@ section(() => {
 
 console.log("\n5. THE FRONT DOOR");
 section(() => {
-    ok("!! the export list is pinned: BOMBER_ID, DEFAULT_FIGHTER_CLASS, DEFAULT_GUNNERS, DEFAULT_PARTS_TRIGGER, FIGHTERS, FIGHTER_CLASSES, GUNNERS, KINDS, SECONDS, build, fight, fighterClass, reportLines, scenario, tally (the fighter classes added 2026-11-30; DEFAULT_PARTS_TRIGGER 2026-12-08)", Object.keys(BF).sort().join(",") === "BOMBER_ID,DEFAULT_FIGHTER_CLASS,DEFAULT_GUNNERS,DEFAULT_PARTS_TRIGGER,FIGHTERS,FIGHTER_CLASSES,GUNNERS,KINDS,SECONDS,build,fight,fighterClass,reportLines,scenario,tally", Object.keys(BF).sort().join(","));
+    ok("!! the export list is pinned: BOMBER_ID, DEFAULT_FIGHTER_CLASS, DEFAULT_GUNNERS, DEFAULT_JET, DEFAULT_PARTS_TRIGGER, FIGHTERS, FIGHTER_CLASSES, GUNNERS, GUIDE_JET_BOMBER, JET_SETTINGS, KINDS, SECONDS, build, fight, fighterClass, reportLines, scenario, tally (the fighter classes added 2026-11-30; DEFAULT_PARTS_TRIGGER 2026-12-08; the jet settings 2026-12-22, Keith's default, docs/BOMBER-JET-DEFAULT.md)", Object.keys(BF).sort().join(",") === "BOMBER_ID,DEFAULT_FIGHTER_CLASS,DEFAULT_GUNNERS,DEFAULT_JET,DEFAULT_PARTS_TRIGGER,FIGHTERS,FIGHTER_CLASSES,GUIDE_JET_BOMBER,GUNNERS,JET_SETTINGS,KINDS,SECONDS,build,fight,fighterClass,reportLines,scenario,tally", Object.keys(BF).sort().join(","));
     const lines = BF.reportLines();
     ok("the report lines say real numbers and that the settings are chosen, not measured", lines.length === 2 && lines.every((l) => !/NaN|undefined/.test(l)) && /chosen, not measured/.test(lines[0]) && /perfect 4\/4 bomber, 12\/12/.test(lines[1]), lines[1]);
 });
@@ -191,8 +191,8 @@ section(() => {
 console.log("\n7. THE FIGHTER CLASSES (2026-11-30, backlog bomber-faster-fighter-class)");
 section(() => {
     const JF = BF.fighterClass("jet");
-    ok("!! the classes are trainer (the default) and jet; the jet is jetFight's: the light jet's model (4,500 kg), JET_GUN, GUIDE_JET, jetFightPilot, its layout x 3.1 in distance and x 140/45 in speed; an unknown class refused by name",
-        BF.FIGHTER_CLASSES.join() === "trainer,jet" && BF.DEFAULT_FIGHTER_CLASS === "trainer" && JF.model.mass === 4500 && JF.spec.muzzleSpeed === 800 && JF.spec.life === 1.5 && JF.guide.minAltitude === 500 && JF.pilot === AF.jetFightPilot && JF.distance === 3.1 && Math.abs(JF.speed - 140 / 45) < 1e-15
+    ok("!! the classes are trainer (the default) and jet; the jet is jetFight's light jet (4,500 kg), JET_GUN, its layout x 3.1 in distance and x 140/45 in speed; since 2026-12-22 (Keith's default, docs/BOMBER-JET-DEFAULT.md) it flies jetBomberPilot and GUIDE_JET_BOMBER, and jet: \"fighting\" is the jet as it was (jetFightPilot, GUIDE_JET); an unknown class refused by name",
+        BF.FIGHTER_CLASSES.join() === "trainer,jet" && BF.DEFAULT_FIGHTER_CLASS === "trainer" && JF.model.mass === 4500 && JF.spec.muzzleSpeed === 800 && JF.spec.life === 1.5 && JF.guide.minAltitude === 500 && JF.pilot === AF.jetBomberPilot && JF.guide === BF.GUIDE_JET_BOMBER && BF.fighterClass("jet", "fighting").pilot === AF.jetFightPilot && BF.fighterClass("jet", "fighting").guide.levelBand === undefined && JF.distance === 3.1 && Math.abs(JF.speed - 140 / 45) < 1e-15
         && BF.fighterClass("trainer").pilot === AF.pilot && BF.fighterClass("trainer").model === null && /a fighter class is trainer or jet/.test(throws(() => BF.fighterClass("rocket")) || "") && /a fighter class is/.test(throws(() => spanBuild(1, "stern", { fighterClass: "rocket" })) || ""));
     ok("!! the TRAINER's scenario is the fight as it was: no class and 'trainer' give the same scenario to the bit, every kind", BF.KINDS.every((k) => [1, 2, 3].every((sd) => JSON.stringify(BF.scenario(sd, k)) === JSON.stringify(BF.scenario(sd, k, { fighterClass: "trainer" })))));
     const sc4 = (fc) => BF.scenario(5, "mixed", { fighters: 3, bomber: BM.createBomber({ scale: 4 }), fighterClass: fc }), T = sc4("trainer"), J = sc4("jet"), b = T.bomber.pos;
@@ -201,7 +201,7 @@ section(() => {
         JSON.stringify(J.fighters.map((f) => [f.kind, f.speed.toFixed(1)])));
     const bj = spanBuild(2, "stern", { fighterClass: "jet", scale: 4 }), bt = spanBuild(2, "stern", { scale: 4 }), fj = bj.arena.crafts.slice(1), ft = bt.arena.crafts.slice(1);
     ok("!! a jet build's fighters fly the jet's model, gun, guide and pilot; a trainer build's the arena's defaults (the trainer); the bomber is the same craft in both",
-        fj.every((c) => c.model === JF.model && c.spec === JF.spec && c.guide === JF.guide && c.pilot === AF.jetFightPilot) && ft.every((c) => c.spec.muzzleSpeed === 300 && c.pilot === AF.pilot && c.model !== JF.model) && bj.fighterClass === "jet" && bt.fighterClass === "trainer"
+        fj.every((c) => c.model === JF.model && c.spec === JF.spec && c.guide === JF.guide && c.pilot === AF.jetBomberPilot) && ft.every((c) => c.spec.muzzleSpeed === 300 && c.pilot === AF.pilot && c.model !== JF.model) && bj.fighterClass === "jet" && bt.fighterClass === "trainer"
         && bj.arena.crafts[0].bomber.scale === 4 && bj.arena.crafts[0].spec.life === bt.arena.crafts[0].spec.life);
     let seen = null; for (let i = 0; i < 90 * 60 && !bj.arena.done && !seen; i++) { A.stepArena(bj.arena); const fr = bj.arena.rounds.filter((r) => r.owner !== BF.BOMBER_ID); if (fr.length) seen = fr; }
     ok("!! EACH ROUND LIVES AS ITS GUN SAYS (the arena, 2026-11-30): a jet's rounds carry the jet gun's 1.5 s in a fight whose first craft (the bomber) has a 2 s gun", seen !== null && seen.every((r) => r.life === 1.5), seen ? `${seen.length} rounds, life ${seen[0].life}` : "no fighter round in the fight");
