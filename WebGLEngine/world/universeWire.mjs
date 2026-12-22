@@ -353,18 +353,25 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             cause: "nightglass-afterstrike and openultron arrived as new bodies (37 now, 35 on main) with their files and arrival dates; no body present on both sides differs in any field",
             control: "on main's v4950 bake (2cae9e6e), ONLY nightglass-afterstrike added gives ef7a5157 and ONLY openultron added gives 8286c92a; on today's, taking out ONLY nightglass-afterstrike gives 8286c92a, " +
                      "ONLY openultron ef7a5157 and both 2cae9e6e -- so the two arrivals move it together and nothing else does" }),
+        // 2026-12-22 -- TWO BODIES, BOTH NEW. vendor/handcraft (7 files) and vendor/emotes (4 files) arrived for finger-layer.html, in one commit, and orrery.json was re-baked with them; the key is re-taken in
+        // the same round. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against main's committed v4951 bake, 37 bodies, whose key is 6775c558), not read off the diff.
+        Object.freeze({ version: "unnumbered, 2026-12-22", commit: "a6582129", hash: "308a4ead", file: "orrery.json",
+            field: "arrived", bodiesTouched: 2,
+            cause: "handcraft and emotes arrived as new bodies (39 now, 37 on main) with their files and arrival dates; no body present on both sides differs in any field",
+            control: "on main's v4951 bake (6775c558), ONLY handcraft added gives 08bc8475 and ONLY emotes added gives dffd34f6; on today's, taking out ONLY handcraft gives dffd34f6, " +
+                     "ONLY emotes 08bc8475 and both 6775c558 -- so the two arrivals move it together and nothing else does" }),
     ]),
-    current: "6775c558",
+    current: "308a4ead",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
     // again in the same file four moves later. `sha` reaches NOTHING: each of the 18 bodies' sha set to
     // forty zeros in turn, one at a time, and the hash never moved. A DIFF NAMES WHAT CHANGED, NOT WHAT
     // COUNTED, and the only way to tell them apart is to run it.
-    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 37, movedTheHash: 0,
+    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 39, movedTheHash: 0,
         note: "against `arrived`, the same probe on the same 22 bodies: 22 of 22 moved the hash. 18 at " +
               "v4534; xatlas made it 19 at v4560; draco-encoder made it 20 at v4535; male-cns and mikktspace " +
-              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951, and the probe is re-run rather than the count adjusted" }),
+              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and handcraft and emotes made it 39 on 2026-12-22, and the probe is re-run rather than the count adjusted" }),
     // WHY THE 2026-09-07 DRIFT SHIPPED ANYWAY, read from tools/ship/sweep-timings.json rather than argued:
     // the gate is over the ship-time budget, so quickSweep does not run it, so its recorded verdict is a
     // snapshot of a tree that no longer exists. The RELATION (gate slower than budget) is asserted live in
