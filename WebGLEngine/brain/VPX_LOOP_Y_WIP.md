@@ -24,7 +24,7 @@
 ## 1. The design
 * **New files:** `brain/vpxLoopY.mjs` (pure: the reading and the model), `tools/ship/vpxLoopY.mjs` (the reader), the gates `tools/ship/vpxLoopY-selfcheck.mjs` (pure) and `tools/ship/vpxLoopYRun-selfcheck.mjs` (Run; on the rig it reads the real log).
 * **What it opens.** In the rig's temp folder, folders whose name begins with `swek-vpx-loop-`, and in them only `swek-loop.log`, for reading. It writes, moves and deletes nothing there and prints no path.
-* **Round W's log is known by its content:** at least 230,773 `rec` lines, one of them with t = 53767.7031. Those numbers are from Round W's record.
+* **Round W's log is known by its content:** at least 228,466 `rec` lines (99 percent of the 230,773 in Round W's record), one of them with t = 53767.7031, the last in that record. *Amended 2026-12-22, before any code and before any read: this line first said "at least 230,773". Round W's loop counted from two logs at once, VPX's own and ours, and a line could reach it from either one or, now and then, from both; ours alone may hold a few less. No other line was changed.*
 * **UP:** the flipper's angle within a tenth of its swing of the raised end (left 120.5 down, 70 up; so 75.05 or less). The right by its own two ends, in the same way.
 * **A HOLD:** records in a row in which the flipper is UP; a gap of more than 0.5 s between two records ends it. **TOO LONG:** a hold of more than 1.7 s of script clock. Our loop never asks for more than 1.5 s; the longest it asked for in Round W, on the same clock, was 1.508 s.
 * **Whose hold.** Round W's 120 final drains, in order, divide the log among its 120 balls; a ball's time runs from the drain before it to its own. A hold belongs to the ball in which it BEGAN.
