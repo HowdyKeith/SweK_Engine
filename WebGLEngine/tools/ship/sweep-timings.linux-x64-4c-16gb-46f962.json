@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T14:38:41.772Z",
+ "captured": "2026-12-22T15:04:59.211Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -171,7 +171,12 @@
   "tools/ship/bomberPagePair-selfcheck.mjs": 5921,
   "tools/ship/bomberLineupReattack-selfcheck.mjs": 5456,
   "tools/ship/bomberPageBeamfix-selfcheck.mjs": 6691,
-  "tools/ship/bomberPageConfirm-selfcheck.mjs": 5993
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": 5993,
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": 6636,
+  "tools/ship/bomberPageGunners-selfcheck.mjs": 5526,
+  "tools/ship/bomberPageParts-selfcheck.mjs": 13403,
+  "tools/ship/bomberPageScales-selfcheck.mjs": 2602,
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": 10321
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -342,7 +347,12 @@
   "tools/ship/bomberPagePair-selfcheck.mjs": "2026-12-22T13:45:29.907Z",
   "tools/ship/bomberLineupReattack-selfcheck.mjs": "2026-12-22T13:54:57.483Z",
   "tools/ship/bomberPageBeamfix-selfcheck.mjs": "2026-12-22T14:06:05.781Z",
-  "tools/ship/bomberPageConfirm-selfcheck.mjs": "2026-12-22T14:38:41.772Z"
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": "2026-12-22T14:38:41.772Z",
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageGunners-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageParts-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageScales-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": "2026-12-22T15:04:59.211Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -513,7 +523,12 @@
   "tools/ship/bomberPagePair-selfcheck.mjs": "alone",
   "tools/ship/bomberLineupReattack-selfcheck.mjs": "alone",
   "tools/ship/bomberPageBeamfix-selfcheck.mjs": "alone",
-  "tools/ship/bomberPageConfirm-selfcheck.mjs": "alone"
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageGunners-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageParts-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageScales-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -684,7 +699,12 @@
   "tools/ship/bomberPagePair-selfcheck.mjs": 0,
   "tools/ship/bomberLineupReattack-selfcheck.mjs": 0,
   "tools/ship/bomberPageBeamfix-selfcheck.mjs": 0,
-  "tools/ship/bomberPageConfirm-selfcheck.mjs": 0
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": 0,
+  "tools/ship/bomberPageGunners-selfcheck.mjs": 0,
+  "tools/ship/bomberPageParts-selfcheck.mjs": 0,
+  "tools/ship/bomberPageScales-selfcheck.mjs": 0,
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1443,6 +1463,31 @@
    5768,
    6127,
    5993
+  ],
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": [
+   6662,
+   5828,
+   6636
+  ],
+  "tools/ship/bomberPageGunners-selfcheck.mjs": [
+   6330,
+   7813,
+   5526
+  ],
+  "tools/ship/bomberPageParts-selfcheck.mjs": [
+   12486,
+   12387,
+   13403
+  ],
+  "tools/ship/bomberPageScales-selfcheck.mjs": [
+   2640,
+   2185,
+   2602
+  ],
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": [
+   10616,
+   9732,
+   10321
   ]
  }
 }
