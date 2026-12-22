@@ -129,7 +129,7 @@ proc wood 37.84 / 26.81 / 35.28, 6.80; brick 32.24 / 28.46 / 31.68, 6.45; rock 3
 
 Measured facts about the run:
 - Every encode took 361.7 to 364.8 s (about 6 min); the nine sets 3,543 s together with the decodes.
-- Every bundle is exactly 2,786,745 bytes, the same as the preview bundle in RESULT 3: the size is set by the format and the input size, not by the quality preset or the content. zstd 19 of it ranges 2.37 to 2.65 MB.
+- Every bundle is exactly 2,786,745 bytes, the same as the preview bundle in RESULT 3: the size does not vary with the content, and it did not vary between `preview` and `low`. (CORRECTION, see RESULT 5: I first wrote that it is not set by the quality preset at all; `high` makes a larger bundle, so the preset does set it.) zstd 19 of it ranges 2.37 to 2.65 MB.
 - CPU decode 5.13 to 5.92 s; GPU decode (decoder process wall time, median of three) 3.56 to 4.25 s.
 
 Against part 5's BCn numbers on the SAME nine sets (mip 0; means over the nine sets, TSNC minus the codec; the bytes are for the three maps of one set):
@@ -144,3 +144,32 @@ By source kind, TSNC's means (diffuse / normal / ARM, angle): photo 31.19 / 33.0
 What this does not say: bytes assume the TSNC bundle holds what BCn's mip-0 sizes hold -- the bundle may include a mip chain and the BCn sizes do not, so the size ratios could move in either direction (not checked; the format doc would say); `high` is not run, so "TSNC cannot beat BC1" is a statement about `low` only;
 the GPU decode seconds are the decoder process's wall time, not a shader cost, and the CPU decode is a different path; nine sets, four photo and five procedural, one run each, no repeats; the encoder is the patched local build; no browser, no GPU decode in our own WebGPU port was measured.
 Next: `high` on all nine sets (the preset is `tsnc-own-sets-high`; each encode is capped at 4 h and `low` took 6 min, so a few hours at most is the guess, unverified).
+
+## RESULT 5: TSNC AT `high` ON ALL NINE SETS, tsnc-high (2026-12-22; Greener; commit 3b04c041; run 8,350.6 s; files committed unread at e572ab0c, in brain/tsnc_rig_high/)
+
+`ok`, exit 0, nine sets, no problems, no retries; the debug layer off; the same patched encoder and unpatched decoder as RESULTS 3 and 4; `-Q high` (the study's own text: depth 32, 10,000 iterations). Our scorer's PSNR agrees with the encoder's to 0.005 dB or better on all 27 maps.
+
+Read once, as printed (our PSNR, dB: diffuse / normal / ARM; normal angle in degrees):
+photo wood_planks_grey 37.59 / 37.21 / 40.72, 2.04; brick_wall_005 33.27 / 30.04 / 34.99, 4.97; rusty_metal_02 36.88 / 42.53 / 38.80, 1.21; fabric_pattern_07 30.28 / 34.28 / 36.05, 3.25;
+proc wood 38.57 / 30.85 / 36.08, 4.12; brick 38.87 / 33.07 / 39.26, 3.85; rock 41.64 / 30.97 / 37.54, 4.79; metal 38.44 / 31.52 / 35.97, 3.54; cloth 41.13 / 32.81 / 35.56, 3.93. Full rows are in the committed JSON.
+
+Measured facts:
+- Every bundle is exactly 5,246,617 bytes (zstd 19: 4.27 to 4.96 MB). CORRECTION to RESULT 4: the bundle size does follow the preset: 2,786,745 bytes at `preview` and `low`, 5,246,617 at `high` (1.88 times). That is consistent with the study text's "depth 32" at high; I have not read the preset table to say what `preview` and `low` use.
+- Encode 875.4 to 918.3 s per set (about 15 min), 8,030 s of encoding in all, against about 362 s per set at `low` (about 2.5 times). CPU decode 8.47 to 9.86 s; GPU decode (decoder process wall time, median of three) 3.76 to 4.72 s, about the same as at `low`.
+
+High against low, our PSNR, mean over the nine sets: diffuse +3.11 dB, normal +3.71, ARM +3.24 (per-set range: diffuse +0.73 to +6.63, normal +2.56 to +5.41, ARM +0.80 to +7.58); normal angle 1.99 degrees lower (better on all nine, from 0.41 to 3.11). Every channel of every set improved.
+
+Against part 5's BCn numbers on the same nine sets (mip 0; TSNC-high minus the codec, mean dB; "better" counts sets out of nine):
+| codec | bytes (three maps) | diffuse | normal | ARM | normal angle | TSNC better |
+|---|---|---|---|---|---|---|
+| BC1 direct | 6.29 MB | +0.18 | +4.01 | -0.16 | 2.25 deg lower | diffuse 5, normal 9, ARM 4; angle 9 |
+| Basis ETC1S to BC1 | 0.97 to 1.49 MB | +1.88 | +4.56 | +4.22 | 2.82 deg lower | diffuse 8, normal 9, ARM 9; angle 9 |
+| Basis UASTC to BC1 | 7.8 to 11.7 MB | -2.36 | +1.47 | -4.17 | 0.80 deg lower | diffuse 0, normal 6, ARM 0; angle 6 |
+| BC7 direct | 12.58 MB | -11.44 | -1.85 | -9.64 | 0.80 deg higher | diffuse 0, normal 1, ARM 0; angle 1 |
+So at `high` the bundle is 0.83 of BC1's size and about level with BC1 on diffuse and ARM (+0.18 and -0.16 dB, split five and four sets of nine) and about 4 dB better on normals, better on every normal map (angle 2.25 degrees lower on all nine). Against ETC1S it is better in every channel at 3.5 to 5.4 times the bytes. It is still below BC7 on diffuse and ARM by 10 to 11 dB, and below UASTC-to-BC1 on diffuse and ARM, at a bundle 0.45 to 0.67 the size of UASTC's. 
+By source kind, TSNC-high's means (diffuse / normal / ARM, angle): photo 34.51 / 36.02 / 37.64, 2.87 deg; procedural 39.73 / 31.84 / 36.88, 4.05 deg. (Post hoc: the procedural normals are again the weakest maps, 30.8 to 33.1 dB, as for every codec in part 5.)
+
+EXPECTATION CHECK: I wrote under RESULT 4 that "TSNC cannot beat BC1" was a statement about `low` only, and that `high` was unrun. `high` does beat BC1 on normals, ties on diffuse and ARM, at 0.83 of the size. That is the reading for this run and these nine sets, not a rule.
+
+What this does not say: the byte ratios hold only if the TSNC bundle carries no more than mip 0 does in the BCn sizes -- the bundle may include a mip chain and the BCn sizes here do not (still unchecked; it would move every size ratio); the GPU decode seconds are decoder process wall time, not a shader cost, and are not a measure of decode in a game or in a browser; nine sets, one run each, no repeats, so a 0.2 dB gap (diffuse and ARM against BC1) is inside what I would not call a difference;
+the encoder is the patched local build; nothing about the decoder port (tsnc-wgsl-decoder) or the rendering cost was measured; and `high` is the encoder's highest preset only as far as the study text says -- I did not check whether an even slower setting exists.
