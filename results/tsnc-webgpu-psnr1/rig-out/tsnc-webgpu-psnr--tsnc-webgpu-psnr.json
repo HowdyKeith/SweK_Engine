@@ -1,0 +1,827 @@
+{
+ "study": "tsnc-webgpu-psnr",
+ "ok": true,
+ "rows": [
+  {
+   "preset": "low",
+   "set": "photo__brick_wall_005",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 30.57,
+     "cpuVsSource": 30.55,
+     "gpuMinusCpu": 0.03,
+     "gpuVsCpu": 54.15,
+     "maxDiffGpuCpu": 2,
+     "intel": 30.55,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 26.59,
+     "cpuVsSource": 26.59,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 53.15,
+     "maxDiffGpuCpu": 4,
+     "angGpu": 7.38,
+     "angCpu": 7.39,
+     "angGpuMinusCpu": 0,
+     "intel": 26.59,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 32.65,
+     "cpuVsSource": 32.65,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 58.57,
+     "maxDiffGpuCpu": 3,
+     "intel": 32.65,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "photo__fabric_pattern_07",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 26.95,
+     "cpuVsSource": 26.91,
+     "gpuMinusCpu": 0.04,
+     "gpuVsCpu": 50.4,
+     "maxDiffGpuCpu": 5,
+     "intel": 26.91,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 31.68,
+     "cpuVsSource": 31.7,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 54.33,
+     "maxDiffGpuCpu": 3,
+     "angGpu": 4.35,
+     "angCpu": 4.35,
+     "angGpuMinusCpu": 0.01,
+     "intel": 31.7,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 32.05,
+     "cpuVsSource": 32.07,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 56.75,
+     "maxDiffGpuCpu": 2,
+     "intel": 32.06,
+     "controlDiff": 0.01
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "photo__rusty_metal_02",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 32.91,
+     "cpuVsSource": 32.9,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 56.37,
+     "maxDiffGpuCpu": 2,
+     "intel": 32.9,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 39.95,
+     "cpuVsSource": 39.97,
+     "gpuMinusCpu": -0.02,
+     "gpuVsCpu": 58.82,
+     "maxDiffGpuCpu": 1,
+     "angGpu": 1.62,
+     "angCpu": 1.62,
+     "angGpuMinusCpu": 0,
+     "intel": 39.96,
+     "controlDiff": 0.01
+    },
+    "arm": {
+     "gpuVsSource": 35.4,
+     "cpuVsSource": 35.38,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 58.66,
+     "maxDiffGpuCpu": 2,
+     "intel": 35.37,
+     "controlDiff": 0.01
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "photo__wood_planks_grey",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 34.46,
+     "cpuVsSource": 34.45,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 57.45,
+     "maxDiffGpuCpu": 3,
+     "intel": 34.45,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 33.77,
+     "cpuVsSource": 33.77,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 56.16,
+     "maxDiffGpuCpu": 5,
+     "angGpu": 3.04,
+     "angCpu": 3.03,
+     "angGpuMinusCpu": 0.01,
+     "intel": 33.78,
+     "controlDiff": -0.01
+    },
+    "arm": {
+     "gpuVsSource": 37.17,
+     "cpuVsSource": 37.15,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 61.99,
+     "maxDiffGpuCpu": 5,
+     "intel": 37.15,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__brick",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 32.17,
+     "cpuVsSource": 32.16,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 57.42,
+     "maxDiffGpuCpu": 3,
+     "intel": 32.16,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 28.46,
+     "cpuVsSource": 28.47,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 54.34,
+     "maxDiffGpuCpu": 2,
+     "angGpu": 6.45,
+     "angCpu": 6.45,
+     "angGpuMinusCpu": 0.01,
+     "intel": 28.47,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 31.66,
+     "cpuVsSource": 31.65,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 58.79,
+     "maxDiffGpuCpu": 4,
+     "intel": 31.64,
+     "controlDiff": 0.01
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__cloth",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 38.43,
+     "cpuVsSource": 38.44,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 59.5,
+     "maxDiffGpuCpu": 1,
+     "intel": 38.43,
+     "controlDiff": 0.01
+    },
+    "norm": {
+     "gpuVsSource": 29.16,
+     "cpuVsSource": 29.17,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 53.8,
+     "maxDiffGpuCpu": 4,
+     "angGpu": 5.95,
+     "angCpu": 5.95,
+     "angGpuMinusCpu": 0,
+     "intel": 29.17,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 33.08,
+     "cpuVsSource": 33.09,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 58.51,
+     "maxDiffGpuCpu": 2,
+     "intel": 33.09,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__metal",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 35.32,
+     "cpuVsSource": 35.33,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 58.27,
+     "maxDiffGpuCpu": 4,
+     "intel": 35.33,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 24.08,
+     "cpuVsSource": 24.08,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 53.74,
+     "maxDiffGpuCpu": 9,
+     "angGpu": 6.85,
+     "angCpu": 6.87,
+     "angGpuMinusCpu": -0.03,
+     "intel": 24.08,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 32.29,
+     "cpuVsSource": 32.29,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 57.57,
+     "maxDiffGpuCpu": 8,
+     "intel": 32.29,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__rock",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 39.51,
+     "cpuVsSource": 39.51,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 57.94,
+     "maxDiffGpuCpu": 1,
+     "intel": 39.51,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 27.35,
+     "cpuVsSource": 27.36,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 54.66,
+     "maxDiffGpuCpu": 2,
+     "angGpu": 7.33,
+     "angCpu": 7.32,
+     "angGpuMinusCpu": 0.01,
+     "intel": 27.36,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 35.68,
+     "cpuVsSource": 35.69,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 56.92,
+     "maxDiffGpuCpu": 2,
+     "intel": 35.69,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__wood",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 37.92,
+     "cpuVsSource": 37.83,
+     "gpuMinusCpu": 0.08,
+     "gpuVsCpu": 57.75,
+     "maxDiffGpuCpu": 3,
+     "intel": 37.83,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 26.81,
+     "cpuVsSource": 26.81,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 53.91,
+     "maxDiffGpuCpu": 8,
+     "angGpu": 6.82,
+     "angCpu": 6.82,
+     "angGpuMinusCpu": 0.01,
+     "intel": 26.81,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 35.36,
+     "cpuVsSource": 35.27,
+     "gpuMinusCpu": 0.09,
+     "gpuVsCpu": 57.57,
+     "maxDiffGpuCpu": 6,
+     "intel": 35.27,
+     "controlDiff": 0
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__brick_wall_005",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 33.28,
+     "cpuVsSource": 33.27,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 56.55,
+     "maxDiffGpuCpu": 2,
+     "intel": 33.27,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 30.06,
+     "cpuVsSource": 30.04,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 53.73,
+     "maxDiffGpuCpu": 4,
+     "angGpu": 4.96,
+     "angCpu": 4.97,
+     "angGpuMinusCpu": -0.01,
+     "intel": 30.04,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 35.02,
+     "cpuVsSource": 35.01,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 58.07,
+     "maxDiffGpuCpu": 4,
+     "intel": 34.99,
+     "controlDiff": 0.02
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__fabric_pattern_07",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 30.32,
+     "cpuVsSource": 30.28,
+     "gpuMinusCpu": 0.04,
+     "gpuVsCpu": 54.04,
+     "maxDiffGpuCpu": 3,
+     "intel": 30.28,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 34.29,
+     "cpuVsSource": 34.29,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 56.29,
+     "maxDiffGpuCpu": 3,
+     "angGpu": 3.25,
+     "angCpu": 3.25,
+     "angGpuMinusCpu": 0,
+     "intel": 34.28,
+     "controlDiff": 0.01
+    },
+    "arm": {
+     "gpuVsSource": 36.08,
+     "cpuVsSource": 36.06,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 57.83,
+     "maxDiffGpuCpu": 2,
+     "intel": 36.05,
+     "controlDiff": 0.01
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__rusty_metal_02",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 36.89,
+     "cpuVsSource": 36.89,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 56.8,
+     "maxDiffGpuCpu": 3,
+     "intel": 36.88,
+     "controlDiff": 0.01
+    },
+    "norm": {
+     "gpuVsSource": 42.55,
+     "cpuVsSource": 42.55,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 62.12,
+     "maxDiffGpuCpu": 1,
+     "angGpu": 1.21,
+     "angCpu": 1.21,
+     "angGpuMinusCpu": 0,
+     "intel": 42.53,
+     "controlDiff": 0.02
+    },
+    "arm": {
+     "gpuVsSource": 38.84,
+     "cpuVsSource": 38.82,
+     "gpuMinusCpu": 0.03,
+     "gpuVsCpu": 58.74,
+     "maxDiffGpuCpu": 2,
+     "intel": 38.8,
+     "controlDiff": 0.02
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__wood_planks_grey",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 37.68,
+     "cpuVsSource": 37.59,
+     "gpuMinusCpu": 0.09,
+     "gpuVsCpu": 55.93,
+     "maxDiffGpuCpu": 2,
+     "intel": 37.59,
+     "controlDiff": 0
+    },
+    "norm": {
+     "gpuVsSource": 37.24,
+     "cpuVsSource": 37.23,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 56.93,
+     "maxDiffGpuCpu": 3,
+     "angGpu": 2.03,
+     "angCpu": 2.03,
+     "angGpuMinusCpu": 0,
+     "intel": 37.21,
+     "controlDiff": 0.02
+    },
+    "arm": {
+     "gpuVsSource": 40.82,
+     "cpuVsSource": 40.75,
+     "gpuMinusCpu": 0.07,
+     "gpuVsCpu": 60.72,
+     "maxDiffGpuCpu": 5,
+     "intel": 40.72,
+     "controlDiff": 0.03
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__brick",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 38.89,
+     "cpuVsSource": 38.88,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 58.28,
+     "maxDiffGpuCpu": 2,
+     "intel": 38.87,
+     "controlDiff": 0.01
+    },
+    "norm": {
+     "gpuVsSource": 33.08,
+     "cpuVsSource": 33.07,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 56.72,
+     "maxDiffGpuCpu": 2,
+     "angGpu": 3.84,
+     "angCpu": 3.85,
+     "angGpuMinusCpu": -0.01,
+     "intel": 33.07,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 39.28,
+     "cpuVsSource": 39.28,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 59.95,
+     "maxDiffGpuCpu": 2,
+     "intel": 39.26,
+     "controlDiff": 0.02
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__cloth",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 41.14,
+     "cpuVsSource": 41.14,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 60.08,
+     "maxDiffGpuCpu": 1,
+     "intel": 41.13,
+     "controlDiff": 0.01
+    },
+    "norm": {
+     "gpuVsSource": 32.83,
+     "cpuVsSource": 32.82,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 56.63,
+     "maxDiffGpuCpu": 2,
+     "angGpu": 3.92,
+     "angCpu": 3.93,
+     "angGpuMinusCpu": -0.01,
+     "intel": 32.81,
+     "controlDiff": 0.01
+    },
+    "arm": {
+     "gpuVsSource": 35.58,
+     "cpuVsSource": 35.58,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 58.43,
+     "maxDiffGpuCpu": 2,
+     "intel": 35.56,
+     "controlDiff": 0.02
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__metal",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 38.45,
+     "cpuVsSource": 38.46,
+     "gpuMinusCpu": 0,
+     "gpuVsCpu": 59.17,
+     "maxDiffGpuCpu": 2,
+     "intel": 38.44,
+     "controlDiff": 0.02
+    },
+    "norm": {
+     "gpuVsSource": 31.59,
+     "cpuVsSource": 31.52,
+     "gpuMinusCpu": 0.07,
+     "gpuVsCpu": 53.61,
+     "maxDiffGpuCpu": 4,
+     "angGpu": 3.5,
+     "angCpu": 3.54,
+     "angGpuMinusCpu": -0.04,
+     "intel": 31.52,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 36,
+     "cpuVsSource": 36,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 58.09,
+     "maxDiffGpuCpu": 4,
+     "intel": 35.97,
+     "controlDiff": 0.03
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__rock",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 41.64,
+     "cpuVsSource": 41.65,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 58.91,
+     "maxDiffGpuCpu": 1,
+     "intel": 41.64,
+     "controlDiff": 0.01
+    },
+    "norm": {
+     "gpuVsSource": 30.98,
+     "cpuVsSource": 30.98,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 53.83,
+     "maxDiffGpuCpu": 3,
+     "angGpu": 4.78,
+     "angCpu": 4.79,
+     "angGpuMinusCpu": -0.01,
+     "intel": 30.97,
+     "controlDiff": 0.01
+    },
+    "arm": {
+     "gpuVsSource": 37.56,
+     "cpuVsSource": 37.57,
+     "gpuMinusCpu": -0.01,
+     "gpuVsCpu": 57.68,
+     "maxDiffGpuCpu": 1,
+     "intel": 37.54,
+     "controlDiff": 0.03
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__wood",
+   "ok": true,
+   "problems": [],
+   "findings": [],
+   "images": {
+    "diff": {
+     "gpuVsSource": 38.61,
+     "cpuVsSource": 38.59,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 59.54,
+     "maxDiffGpuCpu": 2,
+     "intel": 38.57,
+     "controlDiff": 0.02
+    },
+    "norm": {
+     "gpuVsSource": 30.86,
+     "cpuVsSource": 30.85,
+     "gpuMinusCpu": 0.01,
+     "gpuVsCpu": 55.65,
+     "maxDiffGpuCpu": 5,
+     "angGpu": 4.11,
+     "angCpu": 4.12,
+     "angGpuMinusCpu": -0.01,
+     "intel": 30.85,
+     "controlDiff": 0
+    },
+    "arm": {
+     "gpuVsSource": 36.13,
+     "cpuVsSource": 36.11,
+     "gpuMinusCpu": 0.02,
+     "gpuVsCpu": 59.48,
+     "maxDiffGpuCpu": 4,
+     "intel": 36.08,
+     "controlDiff": 0.03
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "resumed": true
+  }
+ ],
+ "problems": [],
+ "notes": [],
+ "summary": {
+  "bundles": 18,
+  "ok": 18,
+  "worstControlDiff": 0.03,
+  "byPreset": {
+   "low": {
+    "bundles": 9,
+    "ok": 9,
+    "diff": {
+     "meanGpuMinusCpu": 0.02,
+     "minGpuMinusCpu": -0.01,
+     "maxGpuMinusCpu": 0.08,
+     "lowestGpuVsCpu": 50.4
+    },
+    "norm": {
+     "meanGpuMinusCpu": -0.01,
+     "minGpuMinusCpu": -0.02,
+     "maxGpuMinusCpu": 0,
+     "lowestGpuVsCpu": 53.15
+    },
+    "arm": {
+     "meanGpuMinusCpu": 0.01,
+     "minGpuMinusCpu": -0.01,
+     "maxGpuMinusCpu": 0.09,
+     "lowestGpuVsCpu": 56.75
+    },
+    "worstAngGpuMinusCpu": 0.03
+   },
+   "high": {
+    "bundles": 9,
+    "ok": 9,
+    "diff": {
+     "meanGpuMinusCpu": 0.02,
+     "minGpuMinusCpu": -0.01,
+     "maxGpuMinusCpu": 0.09,
+     "lowestGpuVsCpu": 54.04
+    },
+    "norm": {
+     "meanGpuMinusCpu": 0.02,
+     "minGpuMinusCpu": 0,
+     "maxGpuMinusCpu": 0.07,
+     "lowestGpuVsCpu": 53.61
+    },
+    "arm": {
+     "meanGpuMinusCpu": 0.02,
+     "minGpuMinusCpu": -0.01,
+     "maxGpuMinusCpu": 0.07,
+     "lowestGpuVsCpu": 57.68
+    },
+    "worstAngGpuMinusCpu": 0.04
+   }
+  }
+ },
+ "adapter": null,
+ "software": null,
+ "host": "Greener",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "at": "2026-12-22T14:45:46.539Z"
+}

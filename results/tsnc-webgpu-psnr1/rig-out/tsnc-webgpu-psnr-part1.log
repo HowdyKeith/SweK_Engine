@@ -1,0 +1,19 @@
+tsncWebgpuPsnrStudy: OK; 18/18 bundles; worst control difference 0.03 dB; adapter none; 0 problems
+  low__photo__brick_wall_005: GPU minus CPU against the source diff 0.03, norm 0, arm 0 dB; GPU against CPU 54.15/53.15/58.57 dB
+  low__photo__fabric_pattern_07: GPU minus CPU against the source diff 0.04, norm -0.01, arm -0.01 dB; GPU against CPU 50.4/54.33/56.75 dB
+  low__photo__rusty_metal_02: GPU minus CPU against the source diff 0.01, norm -0.02, arm 0.01 dB; GPU against CPU 56.37/58.82/58.66 dB
+  low__photo__wood_planks_grey: GPU minus CPU against the source diff 0.02, norm 0, arm 0.02 dB; GPU against CPU 57.45/56.16/61.99 dB
+  low__proc__brick: GPU minus CPU against the source diff 0.01, norm -0.01, arm 0.01 dB; GPU against CPU 57.42/54.34/58.79 dB
+  low__proc__cloth: GPU minus CPU against the source diff 0, norm 0, arm 0 dB; GPU against CPU 59.5/53.8/58.51 dB
+  low__proc__metal: GPU minus CPU against the source diff -0.01, norm 0, arm 0 dB; GPU against CPU 58.27/53.74/57.57 dB
+  low__proc__rock: GPU minus CPU against the source diff 0, norm -0.01, arm -0.01 dB; GPU against CPU 57.94/54.66/56.92 dB
+  low__proc__wood: GPU minus CPU against the source diff 0.08, norm -0.01, arm 0.09 dB; GPU against CPU 57.75/53.91/57.57 dB
+  high__photo__brick_wall_005: GPU minus CPU against the source diff 0.01, norm 0.02, arm 0.01 dB; GPU against CPU 56.55/53.73/58.07 dB
+  high__photo__fabric_pattern_07: GPU minus CPU against the source diff 0.04, norm 0, arm 0.02 dB; GPU against CPU 54.04/56.29/57.83 dB
+  high__photo__rusty_metal_02: GPU minus CPU against the source diff 0, norm 0, arm 0.03 dB; GPU against CPU 56.8/62.12/58.74 dB
+  high__photo__wood_planks_grey: GPU minus CPU against the source diff 0.09, norm 0.01, arm 0.07 dB; GPU against CPU 55.93/56.93/60.72 dB
+  high__proc__brick: GPU minus CPU against the source diff 0.01, norm 0.01, arm 0 dB; GPU against CPU 58.28/56.72/59.95 dB
+  high__proc__cloth: GPU minus CPU against the source diff 0, norm 0.01, arm 0 dB; GPU against CPU 60.08/56.63/58.43 dB
+  high__proc__metal: GPU minus CPU against the source diff 0, norm 0.07, arm 0.01 dB; GPU against CPU 59.17/53.61/58.09 dB
+  high__proc__rock: GPU minus CPU against the source diff -0.01, norm 0.01, arm -0.01 dB; GPU against CPU 58.91/53.83/57.68 dB
+  high__proc__wood: GPU minus CPU against the source diff 0.02, norm 0.01, arm 0.02 dB; GPU against CPU 59.54/55.65/59.48 dB
