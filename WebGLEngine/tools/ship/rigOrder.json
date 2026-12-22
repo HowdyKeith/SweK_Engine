@@ -241,6 +241,16 @@
    "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter"
   },
   {
+   "round": "181",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H179's comparison where it did not look: the resident NeDO step against the lab's per-iteration path with self-contact off, and with it on at the iteration counts a person sets by hand",
+   "note": "H181: 20 cells (4 sheets at 5, 10, 20 iterations without self-contact, 150 steps; 8 cells with it, 300 steps), 2 arms interleaved from rest, then as many paired steps; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
