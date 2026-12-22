@@ -105,7 +105,8 @@ export function pursuit(me, foe, spec = G.GUN, K = GUIDE) {
     }
     let heading = headingTo(pt[0] - me.pos[0], pt[1] - me.pos[1]), aimZ = pt[2];
     if (K.leadTime) { const rel = sub(foe.vel, me.vel), lx = pt[0] - me.pos[0], ly = pt[1] - me.pos[1]; heading -= K.leadTime * (lx * rel[1] - ly * rel[0]) / Math.max(1, lx * lx + ly * ly); }   // the azimuth's rate (counter-clockwise) is the heading's with the sign reversed
-    if (K.alphaTrim) aimZ -= range * (F.attitude(me).alpha + spec.boresight);
+    // BANK TRIM (2026-12-22, docs/BOMBER-BANK-TRIM.md): the trim's offset lies along the lift, so in a bank only cos(bank) of it is vertical. alphaTrimBank (off unless a guide sets it) scales the trim by that; off, the arithmetic is the old one.
+    if (K.alphaTrim) { const at = F.attitude(me); aimZ -= range * (at.alpha + spec.boresight) * (K.alphaTrimBank ? Math.cos(at.bank) : 1); }
     return { target: { heading, altitude: Math.max(K.minAltitude, aimZ), airspeed: clamp(vFoe + K.speedGain * (range - K.standoff), K.speedLimits[0], K.speedLimits[1]) }, range, sol };
 }
 
