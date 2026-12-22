@@ -1,0 +1,23 @@
+{
+ "study": "tsnc-webgpu-decode",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 0.339,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/tsnc-webgpu-decode.json",
+   "returned": "tsnc-webgpu-decode--tsnc-webgpu-decode.json",
+   "bytes": 45623,
+   "sha256": "ee30d0c4bd29c69a35ee2fa5b9ea38830b240080d0310d9f1cb02b718885b6e4"
+  }
+ ]
+}
