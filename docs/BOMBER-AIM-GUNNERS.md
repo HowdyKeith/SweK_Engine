@@ -58,3 +58,52 @@ Keith, 2026-12-22: "Register aim & gunners", the first of five rounds suggested 
 - With 32 fights a start, a start close to 3 down or 3 surviving could fall either way on other seeds. A pairing chosen for the page should be confirmed on fresh seeds first.
 
 **Cost:** 1536 fights of up to 240 s. The tool will be `tools/ship/bomberAimGunners.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-aim-gunners.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberAimGunners.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, no `perfect` or `ace` arm downed a bomber. Twelve sabotages went red by name; one of them first went unnoticed and the gate was extended (its header says which). The record was committed unread, then read once.
+
+**Valid: all 1536 fights.** No arm was unflyable.
+
+Bombers shot down of 32 (survivors in brackets):
+
+| aim, gunners | beam | behind | head-on | mixed | down of 128 | rammed | fair? |
+|---|---|---|---|---|---|---|---|
+| BASE, `perfect` | 0 | 0 | 0 | 0 | 0 | 0 | no |
+| BASE, `ace` | 0 | 0 | 0 | 0 | 0 | 1 | no |
+| BASE, `regular` (the page today) | 16 | 6 | 1 | 2 | 25 | 2 | no: head-on, mixed, total |
+| LEAD, `perfect` | 0 | 0 | 0 | 0 | 0 | 0 | no |
+| LEAD, `ace` | 0 | 0 | 0 | 0 | 0 | 0 | no |
+| **LEAD, `regular`** | 29 (3) | 9 (23) | 4 (28) | 15 (17) | **57** | 0 | **yes** |
+| TRIM, `perfect` | 0 | 0 | 1 | 0 | 1 | 0 | no |
+| TRIM, `ace` | 0 | 0 | 1 | 0 | 1 | 0 | no |
+| **TRIM, `regular`** | 20 (12) | 25 (7) | 3 (29) | 22 (10) | **70** | 0 | **yes** |
+| BOTH, `perfect` | 1 | 0 | 7 | 1 | 9 | 0 | no |
+| BOTH, `ace` | 2 | 0 | 7 | 2 | 11 | 0 | no |
+| BOTH, `regular` | 32 (0) | 30 (2) | 11 (21) | 27 (5) | 100 | 0 | no: beam, behind, total |
+
+**THE READINGS:**
+1. **A CORRECTED AIM HAS A FAIR PAIRING: lead-regular, trim-regular.**
+2. **THE EVENEST IS trim-regular:** 70 of 128 down, against lead-regular's 57. That is 6 from even against 7, so close to a tie.
+3. **TODAY'S AIM HAS NO FAIR PAIRING.**
+4. **BETTER GUNNERS STILL MATTER:** with BOTH, `regular` gunners lose 100 bombers and `ace` ones 11.
+5. **NOT SHOWN:** BOTH downs 9 of 128 against `perfect` gunners. More than 64 were needed.
+
+**What it means (per the meaning written first).**
+- **Reading 2 names a pairing with `regular` gunners,** so the page could take that aim and keep its default gunners. Keith's call.
+- **One correction makes the fight even; two make it one-sided.** BOTH against `regular` gunners leaves no survivor from the beam.
+- **`ace` and `perfect` gunners are not a middle ground.** They still win nearly every fight, even against BOTH.
+- **TRIM and LEAD differ in where the fight is even.** With TRIM the beam, behind and mixed starts all go both ways, and head-on is hard for the trainers (3 of 32). With LEAD the beam is hard for the bomber (3 survive of 32) and behind and head-on are hard for the trainers.
+
+**Both fair pairings pass on a thin margin,** TRIM head-on (3 down, 3 needed) and LEAD from the beam (3 survive, 3 needed). The head-on aim round flew both on 64 other seeds a start, and there both would also have passed at the same rates (6 of 64 needed): TRIM head-on 7 down, LEAD beam 10 surviving, with 110 and 106 of 256 down in all. That comparison was not registered.
+
+**Head-on ramming (reported, not read).** Over the three skills, 3 bombers were rammed with BASE and none with LEAD, TRIM or BOTH. The head-on aim round's 4 against 1 did not come back here.
+
+**Expectations against the outcome:**
+- Reading 1 names at least one (65): yes.
+- Reading 2 names a pairing with BOTH (45): **no**.
+- Reading 2 names a pairing with `regular` gunners (30): yes.
+- Reading 3, today's aim has none (80): yes.
+- Reading 4 (85): shown.
+- Reading 5 (25): not shown.
+- No arm unflyable (90): held.

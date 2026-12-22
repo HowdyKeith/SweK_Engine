@@ -5920,7 +5920,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-aim-gunners",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-AIM-GUNNERS.md): the page's own trainer fight (the fruit fly trained to fight, 240 s) with today's aim, the lead, the trim or both, against perfect, ace and regular gunners from all four starts; seeds 9501-9532; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-AIM-GUNNERS.md, RESULT): against regular gunners one correction makes the page's trainer fight fair from every start (the trim 70 of 128 down, the evenest; the lead 57), both corrections make it one-sided (100), today's aim is not fair with any skill; ace and perfect gunners still win nearly every fight. Whether the page takes the trim is Keith's call",
         what: "Correcting the trainers' aim takes the page's fight from 48 to 183 of 256 bombers down against regular gunners, which may be too much; better gunners were not flown against it.",
         how: "Registered: forty-eight arms, no engine or page change; which pairings of aim and gunners are fair from every start, and which is the evenest, by rules written first.",
         why: "Which aim and gunners the page should pair, if its trainers take the corrected aim.",
