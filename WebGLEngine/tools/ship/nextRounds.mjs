@@ -5731,7 +5731,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-loss",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-LOSS.md): how the scale-2 beam jets die -- breaking or not, before or after firing, time inside the gunners' 450 m, aspect at death -- against scale 3, where the beam wins; jet default, plain fight; seeds 6601-6632; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-LOSS.md RESULT): THEY DIE BEFORE THEY SHOOT (61 of 80 shot down had never fired); not breaking off (19 of 80), not from the side (median aspect 36.5 degrees, the rear quarter), not twice as long in the guns (12.5 s against 7.6); described after: half the scale-2 deaths fall at 106-124 s, at about 120 m, against 19-23 s at scale 3 -- what the jets do in those two minutes, and why one 120 m behind the bomber does not fire, was not measured",
         what: "At scale 2 the beam start downs 1-2 of 32 bombers and loses 93-95 of 96 jets, about 80 to the gunners, and a better nose (the bank trim) did not change it. At scale 3 the same start downs 31 of 32.",
         how: "Registered: per jet, each tick's range, gunner-range, break-off, trigger and aspect; the record at death; four readings, scale 2 against scale 3.",
         why: "Which kind of change the scale-2 beam attack needs.",

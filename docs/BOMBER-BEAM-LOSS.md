@@ -60,3 +60,34 @@ Keith, 2026-12-22: "Register beam round", after `docs/BOMBER-BANK-TRIM.md`.
 - It covers the beam start, the plain fight (not the page's line-up), `regular` gunners and the jet default.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberBeamLoss.mjs`. Its output, `brain/rig-results/bomber-beam-loss.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Both arms flew 32 fights. The tools and gate went in as `65b712b`. The record went in unread as `e955545`, then I read it once.
+
+| beam start | BEAM-S2 | BEAM-S3 |
+|---|---|---|
+| bombers down | 1 of 32 | 29 of 32 |
+| jets lost (of 96) | 94 (80 shot down, 14 collisions) | 45 (39 shot down, 6 collisions) |
+| shot down while breaking off | 19 of 80 | 0 of 39 |
+| shot down never having fired | **61 of 80** | 33 of 39 |
+| median time per jet inside 450 m without firing | 12.5 s | 7.6 s |
+| median aspect at death | 36.5 degrees (rear quarter) | 66 degrees |
+| median range at death | 124 m | 178 m |
+| median time of death | **120 s** | 21 s |
+| share of in-gun-range ticks breaking off | 35% | 22% |
+| trigger ticks | 1,134 | 3,956 |
+
+**Readings:**
+1. **NOT SHOWN.** Only 19 of the 80 jets shot down were breaking off when they died.
+2. **THEY DIE BEFORE THEY SHOOT.** 61 of the 80 had never fired.
+3. **NOT SHOWN.** 12.5 s inside the guns without firing is 1.65 times scale 3's 7.6 s, short of twice.
+4. **NOT SHOWN.** The median aspect at death is 36.5 degrees. The guns get them from the rear quarter, not the side.
+
+**Also described from the same record, after the reading (not registered):** when the scale-2 jets die. Half of the 80 deaths fall between 106 s and 124 s (10th to 90th percentile: 22 s to 124 s). At scale 3 they fall between 19 s and 23 s. In the 24 scale-2 fights with two or more deaths, the median spread between the first and last is 23 s, against 4 s at scale 3.
+
+**Said plainly:**
+- **The scale-2 beam jets die late, close behind the bomber, without having fired.** Most deaths come about two minutes in, at about 120 m, 30-40 degrees off the tail, and not while breaking off.
+- **Dying before firing is not special to scale 2.** At scale 3, 33 of the 39 jets shot down had not fired either. The difference is that at scale 3 the other jets kill the bomber within about 20 s.
+- **What the scale-2 jets do in the two minutes before they die was not measured.** Neither was why a jet 120 m behind the bomber does not fire. The deaths clustering near 120 s points at something in the fight's course (the approach from the side, the re-attacks, or the line the jets settle on). The next round should look at that course.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It showed the same pattern: three deaths at 121-123 s, close in, none having fired. It is not a round seed.
