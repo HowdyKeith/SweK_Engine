@@ -2662,3 +2662,129 @@ Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as secti
 - why the margins are not symmetric.
 
 Stage 7 is closed. Stage 8 (the whole day without WebGPU) is registered next, as section 16, before any of its code.
+
+## 16. STAGE 8 REGISTRATION: the whole day without WebGPU (2026-12-22, written before any stage-8 code exists; Keith: "Would we be able to to extend this into stage 7 and stage 8?")
+
+**Stage 8 is defined here, and this reading is mine.** Stage 6 (section 14) ran the threat act on the CPU, and its NOT CHECKED list (14.6) left "the other acts (orient, forage, the chase, the day) without WebGPU". Stage 8 takes that up. If Keith meant another stage 8, this one stands on its own.
+
+**Where things stand.**
+- **The morning and the evening need the card.** Each of their ticks captures a cube on the GPU and reads the ring view from it (`flyDayOrientPage.orientActOnCard`). The day's threat runs on the card's chain (`flyDayPage.threatActOnCard`).
+- **With no WebGPU device, fly-day.html turns the orient act and the day off.** Only the threat act has a CPU switch (stage 6).
+- **Forage and the chase** render nothing. They are pure already.
+- **Node's day has no threat act.** 12.2 says "Node has no threat act (no GPU)", and node's clock marks the threat absent. Stage 6's CPU eye now gives node a threat.
+
+**The question.** Can the whole day run on a page with no WebGPU device, in real time on this machine, and give node's day? The whole day is the morning, forage, the threat, the chase, the evening and the night's portrait. And with the threat on the CPU eye, is node's day whole?
+
+**The CPU morning and evening** use the answer key's own ring view, as node computes it: `flyDayCompass.keyView`, which samples `flyEngineView.lumaAlong` on the skipping band. The orient act gets no new eye. The key is fast enough (16.1), so the page shows the fly the key's ring.
+
+### 16.1 What was computed or seen before this registration (said first)
+
+- **One probe** (a scratch script, not committed): node's time for the key's ring view.
+  - It used a throwaway orient life that no stage uses: seed 760000001, FAR, PLASTIC draw 1 with its committed weights.
+  - Over 1,500 ticks, the ring view took a median of 2.961 ms, a p95 of 3.210 and a max of 9.837.
+  - The whole tick (the ring view and the fly's step, no drawing) took a median of 3.176 ms, a p95 of 3.439 and a max of 15.337.
+  - The 1-minute load was 0.01 before it.
+- **Not run before this registration:** the page, any CPU orient act, and any day below.
+- **Read before, and known:**
+  - stage 4b's results, both node's 100 days (their orient, forage and chase records) and the card's days 0 and 1;
+  - stage 1b's sky file, the card's LOOM flights at seeds 11 to 20;
+  - stage 6's results: the CPU eye on PLAIN, STATIC and MOVING flights at seeds 71 to 80.
+- **The day's threat flights** (LOOM, seeds 11 to 20, the sky lead) **have never run on the CPU eye.**
+
+### 16.2 Fixed choices
+
+- **Node's whole day.** `flyDayWhole.dayInNode` gets a new option, `threat`. Absent, the day is stage 4b's, bit for bit.
+  - **The threat** is inserted between forage and the chase, as the page's day puts it. It is a LOOM at seed 11 + (k mod 10), PLAIN, with stage 1b's sky lead. The takeoff is on, unless the Giant Fiber's output is cut.
+  - It runs on the CPU eye (`flyDayCpuEye.makeCpuEye`), through `flyDay.runThreat`, with the MOSAIC bridge, `flyModelFast` on the 57 right-side LPLC2 units and the online Giant Fiber. This is the chain of stage 6's node flight (`flyDayCpuRun.cpuFlight`).
+  - **Its record** keeps the frames, each frame's 57 units' 0/1 (the portrait's threat band), the spike frames, the N_act series, and the first-spike and takeoff frames.
+  - **On the clock**, the threat's span is its frames, as the page's day counts them.
+- **The CPU day on the page** (`brain/flyDayCpuDay.mjs`, new): `dayOnCard`'s acts in its order, with its hooks, its record and its portrait, but no device.
+  - **The morning and evening** come from a new `orientActOnCpu`. It is `orientActOnCard` with the ring view `keyView(lands)(P)` in place of the card's cube, and no card. After each tick's clock is read, it yields one turn of the page's event loop.
+  - **The threat** is stage 6's `cpuActOnPage`: PLAIN, the day's LOOM. It gets two new options, and each changes nothing when absent:
+    - `takeoff`, the switch;
+    - `onState`, each frame's units.
+  - **Forage and the chase** run as `dayOnCard` runs them.
+- **fly-day.html.** The eye switch (the card or the CPU) applies to the orient act and the day, as well as to the threat.
+  - With no WebGPU device, every act runs on the CPU, and the page says so. No act is off.
+  - The card's settings (its size and hearing) do not apply on the CPU.
+- **The days.**
+  - **Node:** days 0 to 99, all of stage 4b's.
+  - **The page:** days 0 to 9, which run each of the ten LOOM seeds once. No lesion.
+  - **The try-outs** are stage 4b's try-out days (each stage's try-out lives, with the LOOM seeds 21 and 22), for the gates only.
+- **The node run:** `tools/flyDayCpuDayRun.mjs --registered`. It runs the 100 days in forked workers.
+  - **The key:** at every frame of days 0 to 9's threats, it also computes the answer key (`flyDayCpuEye.keyValuesFor`, 512 × 256 at ss 2) and compares it with the CPU eye's values bit for bit. Those are the ten flights; days 10 to 99 repeat them, and NODE-DAY checks that they do.
+  - **Days 0 to 9 are written in full**, for the page's comparison: every tick's φ, the forage visits and the chase's every tick.
+- **The page run:** `tools/ship/flyDay.mjs --stage 8`, in headless Chromium on this container.
+  - No WebGPU device is requested. The views are drawn, and the run is not paced.
+  - **Stored frames:** as stage 6 does, the threat's stored frames are compared with the page's own key after every clock (stage 6's EXACT-PAGE, reported here).
+  - **The file keeps, for each day:**
+    - the clock;
+    - the orient life's six fields, every tick's φ and every tick's time (morning and evening);
+    - the forage day and its tick times;
+    - the threat's N_act series, spikes, first-spike and takeoff frames, units, whole-frame times and stored-frame comparison;
+    - the chase's scores and every tick's trace;
+    - the portrait's hash and segment count.
+- **The machine:** this container, four cores, the page's main thread, nothing else running. The page runs after the node run, so it has the machine to itself. The result belongs to this machine and is labelled so.
+
+### 16.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **NODE-DAY** (integrity, node) | Node's whole day against stage 4b's key file (`brain/flyDay-stage4b.key.json`), days 0 to 99. Checked: the orient life's six fields; the forage day's decisions, flowers, bad flower, return and ticks; the chase's scores. The clock is 4b's with the threat's span (its frames) in place of the absent one, and the chase and the evening moved by that many ticks. Each threat flight is the same on every day that shares its seed | Bit-equal on all 100 days, or nothing is weighed |
+| **GF** (integrity, the page) | Node's re-run of the Giant Fiber on each page day's threat N_act (`rerunGf`) | Equal spikes on all 10, or nothing is weighed |
+| **EXACT-DAY** (node) | The CPU eye's values against the answer key's, at every frame of the ten threat flights | Bit-equal at every frame of all ten |
+| **SAME-DAY** (the page against node) | Each page day against node's same day. Forage by 10.3's C1: every visit's decision tick, flower, drive, decision and outcome, and the return, bit for bit. The chase by 11.7's C1′. The threat by stage 6's SAME: the N_act series at every frame, the spikes, and the first-spike and takeoff frames, equal. The clock, equal | Holds on all 10 days |
+| **ORIENT** (the page against node) | The morning and the evening against node's: the orient life's six fields and every tick's φ. `out` must be equal. orient, home, closest and wobble are compared by their difference. offset and φ are compared by the angle between them | Equal within 1e-9, in each field's own unit (degrees for offset and wobble, radians for φ), on all 10 days |
+| **D3-DAY** (the page's time) | The morning's and evening's whole ticks: the ring view, the fly's step and the views drawn. This is 9.3's T without the card, plus the drawing. The threat's whole frames, as stage 1's D3 | Ticks: median ≤ 10 ms and p95 ≤ 20 ms. Frames: median ≤ 16.7 ms and p95 ≤ 33 ms. Both over every tick or frame of the 10 days, by the nearest rank (`flyDayStage1Agg.nearestRank`) |
+| reported | the page's stored threat frames against its own key; forage's and the chase's tick times; each act's share of the day's time; the portrait's time; the CPU threat against the card's on the same seeds (stage 1b's sky file); D1 on node's 100 threats; the portraits' hashes and segment counts, node's against the page's; the CPU days 0 and 1 against stage 4b's card days; the largest difference in ORIENT's numbers; node's day clock | - |
+
+**The verdict:**
+- **SUPPORTED** (the whole day runs without WebGPU, in real time on this machine, and gives node's day): EXACT-DAY, SAME-DAY, ORIENT and D3-DAY all hold.
+- **NOT SUPPORTED:** NODE-DAY and GF hold, and one of the four misses.
+- If NODE-DAY or GF misses, nothing is weighed.
+
+**What each miss would say:**
+- **EXACT-DAY:** the CPU eye leaves out something the key sees on the day's flights. The frames and cells are reported. That would be a fault of this build, not a finding about the fly.
+- **SAME-DAY:** a pure act, or one of the threat's whole-number outcomes, differs between the page and node.
+- **ORIENT:** a last-bit difference between the page's maths and node's grew through the orient life past 1e-9, or a branch of the life flipped. The first tick that differs is reported.
+- **D3-DAY:** the day is exact, but too slow on this machine. The ticks and frames over the budget are reported by act.
+
+### 16.4 Forecasts (written now, before any stage-8 code)
+
+| row | forecast | why |
+|---|---|---|
+| NODE-DAY | 95% | The threat shares nothing with the other acts but the clock. The risk is state shared through a module's cache (the CPU eye's, the model's) within a worker |
+| GF | 97% | Equal in every page run so far |
+| EXACT-DAY | 93% | Stage 6 compared 18,708 frames of 90 flights, 10 of them PLAIN LOOMs, and all were bit-equal. These are ten new PLAIN LOOMs with the same lead |
+| SAME-DAY | 85% | Stage 6's SAME came on 90 of 90 flights, and stage 4b's CARD held forage and the chase on two days. Here there are ten days. C1′'s risk is a call within about 1e-14 of its threshold (11.7) |
+| ORIENT | 75% | The page's ring view and node's are the same code, but their sin, cos, exp and atan2 differ in last bits (14.1's probe 3). Untested: whether such differences stay under 1e-9 through 1,500 ticks of a plastic compass fly that walks. A wobble near 0 would magnify one through its square root |
+| D3-DAY | 85% | Node's ring view took a median of 2.96 ms and a p95 of 3.21 (16.1). The drawing is not in that. Stage 6's PLAIN LOOM frames were 3.90 ms (median) and 9.20 (p95) whole. The risks: the page slower than node, the garbage collector, and the drawing of a 1,500-point trail |
+| SUPPORTED | 50% | 0.93 × 0.85 × 0.75 × 0.85 is 0.50; the rows are not independent |
+
+### 16.5 The build (after this commit), the runs, the cost
+
+- **Older files edited.** The modules' changes do nothing when their option is absent, and the older gates are re-run after.
+  - `brain/flyDayWhole.mjs`: `dayInNode` gets `threat`.
+  - `brain/flyDayCpuPage.mjs`: `cpuActOnPage` gets `takeoff` and `onState`.
+  - `fly-day.html`: the switch on the orient act and the day, and the fallback.
+  - `tools/ship/flyDay.mjs`: `--stage 8`.
+- **New:**
+  - `brain/flyDayCpuDay.mjs`: the CPU orient act, the CPU day, and node's threat for the day;
+  - `tools/flyDayCpuDayRun.mjs --registered | --tryout`: the node run;
+  - `tools/flyDayStage8Agg.mjs <node> <page>`: the reader, committed before either file;
+  - `tools/ship/flyDayCpuDay-selfcheck.mjs`: the pure gate;
+  - new sections of `tools/ship/flyDayRun-selfcheck.mjs` (the page gate): the orient act and the day with WebGPU taken away;
+  - a mutation sweep of both gates.
+- **The files:** `brain/flyDay-stage8.node.json` and `brain/flyDay-stage8-page.json`. Both are committed unread, then read once.
+- **Estimated cost:**
+  - **the node run:** about 10 minutes on four workers. That is 100 days at about 5 s each, plus the key at about 2,100 frames at about 0.3 s each;
+  - **the page:** the 10 days at about 10 s each, then the page's key at about 160 stored frames (about 45 s).
+
+### 16.6 NOT CHECKED (planned)
+
+- other machines, phones and other browsers (the reason a CPU path matters, but only this container is run);
+- the day's lesion switches on the CPU (the page gate tries them; there is no row);
+- the NEAR landmarks on the CPU (the day uses FAR; the page gate tries NEAR on the orient act);
+- the CPU eye in a worker thread;
+- the card's day against the CPU day, beyond the reported lines;
+- the rig's time (stage 1's T).
