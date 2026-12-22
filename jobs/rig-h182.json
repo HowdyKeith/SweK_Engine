@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h182",
+ "kind": "rounds",
+ "rounds": [
+  "182"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-22T23:43:54Z",
+ "commit": "fcc3a04eb78a97b064cd229d3c5a8ff80ef44844",
+ "by": "Greener",
+ "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter",
+ "sig": "35285bb166c6faa2b983754e60530f7a260ea86d1f09d209bb294c22e0347e93"
+}
