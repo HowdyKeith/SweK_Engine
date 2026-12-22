@@ -61,6 +61,7 @@ export const GUNNERS = Object.freeze({
     perfect: Object.freeze({ delay: 0.25, sigma: 0.012 }),
     ace: Object.freeze({ delay: 0.25, sigma: 0.012, observe: Object.freeze({ window: 0.6, sigmaRange: 0.004 }) }),
     regular: Object.freeze({ delay: 0.4, sigma: 0.03, observe: Object.freeze({ window: 0.6, sigmaRange: 0.01 }) }),
+    middle: Object.freeze({ delay: 0.5, sigma: 0.045, observe: Object.freeze({ window: 0.55, sigmaRange: 0.015 }) }),   // 2026-12-22, Keith (docs/BOMBER-TRAINER-CHANCE.md): halfway between regular and green in every number, where the trainers' fight is two-sided
     green: Object.freeze({ delay: 0.6, sigma: 0.06, observe: Object.freeze({ window: 0.5, sigmaRange: 0.02 }) }),
 });
 export const DEFAULT_GUNNERS = "regular";

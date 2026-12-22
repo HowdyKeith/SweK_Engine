@@ -8,7 +8,7 @@
      plane, pilot, then ONE VIEW PER GUN SEAT -- the forward upper turret, the forward lower, the aft upper, the aft lower, the tail -- looking along the turret as it slews, with the sight drawn for the target that gunner has chosen, and then brain: the
      pilot's network (or the PD autopilot's features and outputs) and, under it, a row per seat of what its gunner wants the seat to do and what the seat is doing. THE HAND GUNNER HAS NO NETWORK: those rows are the inputs and outputs of its rule.
 
-     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, green -- brain/bomberFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the same roster as dogfight.html's (the PD autopilot, the fruit fly's network, the GPU Brain's network on its
+     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, middle, green -- brain/bomberFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the same roster as dogfight.html's (the PD autopilot, the fruit fly's network, the GPU Brain's network on its
      CPU twin; hand, trained to fly, trained to fight) -- and so can be the BOMBER'S: the pilots we have fly it through froudeScale.scalePilot(), shown the trainer's world. WHAT THE DOGFIGHT PILOTS WERE GRADED AGAINST, SAID PLAINLY: only the PD autopilot, in fights of two.
      Against this bomber the trained fighters hit it where the PD ones never do (the gate for brain/bomberFight.mjs pins that) -- and nothing was trained for a bomber.
 
@@ -49,7 +49,7 @@
     seed <input id="seed" type="number" min="1" max="99999" value="1"></label>
   <label>fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
   <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained IN THE SPACE BATTLESHIP (nothing was trained for this bomber)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
-  <label>gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="green">green</option></select></label>
+  <label title="2026-12-22: middle is halfway between regular and green in every number. Against it three trainers bring the bomber down in about a third of fights (docs/BOMBER-TRAINER-CHANCE.md), where regular gunners stop them every time; jets beat it nearly always">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle (between regular and green)</option><option value="green">green</option></select></label>
   <label title="2026-12-22: the jet is brain/bomberFight.mjs's jet class at its default (the pitch gain and the level break, docs/BOMBER-JET-DEFAULT.md); it flies its own autopilot, so the pilot choice applies to the trainer">fighter class <select id="fclass"><option value="trainer" selected>trainer</option><option value="jet">jet</option></select></label>
   <label>fighters fly <select id="pilotF" style="max-width:190px"></select></label>
   <label>bomber flies <select id="pilotB" style="max-width:190px"></select></label>

@@ -122,3 +122,15 @@ What happened to the trainers:
 - Reading 5 (85): shown.
 - REG-3 downs at most 3 (95): held, 0.
 - No arm unflyable (95): held.
+
+**Keith's call, 2026-12-22:** "Add middle gunners". `BF.GUNNERS.middle` is this round's MIDDLE, and bomber.html's gunners box offers it between `regular` and `green`. `regular` stays the default, so no existing fight changes.
+
+**Jets against middle gunners (a check, not a registered round).** The page's jet fight on the gunners round's seeds, 8601-8632, already flown with the other skills:
+
+| gunners | beam | behind | head-on | mixed | down of 128 | survived | jets lost |
+|---|---|---|---|---|---|---|---|
+| regular | 23 | 31 | 31 | 31 | 116 | 11 | 65 |
+| **middle** | 30 | 32 | 31 | 32 | **125** | 2 | 24 |
+| green | 31 | 32 | 31 | 32 | 126 | 1 | 13 |
+
+(One head-on bomber was rammed at each skill.) Middle gunners make a fair fight for the trainers only. Against jets they are close to `green`, and the box's tooltip says so.

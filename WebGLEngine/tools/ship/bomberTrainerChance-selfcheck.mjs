@@ -22,11 +22,11 @@ import * as BF from "../../brain/bomberFight.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
-ok("!! seeds 9001-9032, above every earlier bomber round's; REG-3, REG-5, REG-8, MID-3, MID-5 x four starts; MIDDLE is halfway between regular and green in every number; the four shares are the seeds, each once; unflyable from 4 fallen",
+ok("!! seeds 9001-9032, above every earlier bomber round's; REG-3, REG-5, REG-8, MID-3, MID-5 x four starts; MIDDLE is halfway between regular and green in every number, and is the page's `middle` (added after the round, 2026-12-22); the four shares are the seeds, each once; unflyable from 4 fallen",
     J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 9001 + i)) && T.SEEDS.every((s) => !PT.SEEDS.includes(s)) && J(T.KINDS) === J(["beam", "stern", "head-on", "mixed"]) &&
     J(Object.entries(T.SETUPS).map(([k, s]) => [k, s.fighters, s.gunners === T.MIDDLE ? "middle" : s.gunners])) === J([["reg-3", 3, "regular"], ["reg-5", 5, "regular"], ["reg-8", 8, "regular"], ["mid-3", 3, "middle"], ["mid-5", 5, "middle"]]) &&
     T.ARMS.length === 20 && T.ARMS.every((a) => `${T.ARM_SPECS[a].setup}-${T.ARM_SPECS[a].kind}` === a) &&
-    [[T.MIDDLE.delay, "delay"], [T.MIDDLE.sigma, "sigma"]].every(([v, k]) => Math.abs(v - (BF.GUNNERS.regular[k] + BF.GUNNERS.green[k]) / 2) < 1e-12) && ["window", "sigmaRange"].every((k) => Math.abs(T.MIDDLE.observe[k] - (BF.GUNNERS.regular.observe[k] + BF.GUNNERS.green.observe[k]) / 2) < 1e-12) &&
+    J(T.MIDDLE) === J(BF.GUNNERS.middle) && [[T.MIDDLE.delay, "delay"], [T.MIDDLE.sigma, "sigma"]].every(([v, k]) => Math.abs(v - (BF.GUNNERS.regular[k] + BF.GUNNERS.green[k]) / 2) < 1e-12) && ["window", "sigmaRange"].every((k) => Math.abs(T.MIDDLE.observe[k] - (BF.GUNNERS.regular.observe[k] + BF.GUNNERS.green.observe[k]) / 2) < 1e-12) &&
     J(Array.from({ length: T.SHARES }, (_, i) => T.shareSeeds(i)).flat().sort((a, b) => a - b)) === J(T.SEEDS) && T.UNFLYABLE_AT === 4 && J(T.FELL) === J(["touchdown", "crashed"]) && path.basename(T.OUT) === "bomber-trainer-chance.json");
 const N = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-TRAINER-CHANCE.md"), "utf8");
 ok("the registration says the same", /Fresh seeds 9001-9032/.test(N) && /`delay` 0\.5, `sigma` 0\.045, `observe` window 0\.55 and sigmaRange 0\.015/.test(N) && /if REG-5 downs at least 12/.test(N) && /if REG-8 downs at least 12/.test(N) && /in MID-3, at least 12 bombers are down and at least 12 survive/.test(N) &&
