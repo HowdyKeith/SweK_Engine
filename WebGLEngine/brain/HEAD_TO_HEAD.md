@@ -5281,6 +5281,18 @@ Both rows assert that two kernels give the same bits "on this box's GPU". That w
 SwiftShader passes the port row for WIDE and for FUSED: 95. The dropped dispatch is outside the tolerance on SwiftShader: 90. The laptop's Intel UHD 620 passes the port row for both kernels: 85. The laptop's largest difference between the two kernels is under 1e-5 of the largest update: 85.
 ### 4. The rule for the laptop
 One run of each gate on the laptop, read once. If a kernel is outside 1e-5 there, the row stays red and that is a finding about the kernel on Intel; the tolerance does not move.
+### 5. RESULT, the sandbox half (2026-12-22, SwiftShader driver 5.0.0): BOTH EXPECTATIONS HIT; THE LAPTOP HALF IS NOT READ YET
+Both gates exit 0. Largest difference from the JavaScript port, as a share of the largest update, then log scale (the limit is 1e-5 on each):
+
+| fixture | ONE | WIDE | FUSED |
+|---|---|---|---|
+| pinned-fresh | 4.34e-6, 2.01e-6 | 4.34e-6, 2.01e-6 | 4.34e-6, 2.01e-6 |
+| free-history | 8.67e-6, 8.59e-7 | 8.67e-6, 8.59e-7 | 8.67e-6, 8.59e-7 |
+| zero-gradient | 5.19e-6, 8.98e-7 | 5.19e-6, 8.98e-7 | 5.19e-6, 8.98e-7 |
+
+* The port row passes for WIDE and FUSED (expected at 95): **hit**. The three columns are equal because the kernels are bit-identical here.
+* The dropped dispatch is outside the tolerance (expected at 90): **hit**, 0.95, 3.6 and 168 times the largest update.
+* **The margin is thin.** free-history uses 87 percent of the limit on the adapter where everything agrees, so a red on the Intel is quite possible. The 85 for the laptop was written before this was seen and stays as written.
 
 
 ## Round H120, REGISTERED (2026-12-10, before anything is built or run; item 1 of the suggestions after H118): DOES ROUNDING EVERY OPERATION TO FLOAT32 ACCOUNT FOR THE REST OF H113'S GPU DRIFT?
