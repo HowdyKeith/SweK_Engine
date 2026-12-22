@@ -8010,3 +8010,19 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 - **CLEAN** if no run has a visible crossing at any step; otherwise NOT CLEAN, naming each run and its first visible step.
 
 **Predictions.** V passes 80%. AGREE 35% (H136's DRAPE, the scene with contact, failed check 1). CLEAN 65%. First self-contact pair before step 200 80%.
+
+## Round H174, REGISTERED 2026-12-22 -- does the cloth proposer pick the same iteration counts with Greener's trained weights (H114)?
+
+**Why.** H171 weighed H114: the weights Greener's GTX 1080 trained are within 2x of NeDO's released weights. The lab opens each sheet at the count the cloth proposer accepts with the released weights (physics/learned/nedoLabScene.LAB_AUTO_ITERS: HANG 10, DRAPE 10, TWIST 20). Before the lab offers the trained weights as a second choice, this round asks whether the proposer, run unchanged, would open each sheet at the same count with them.
+
+**Arms.** physics/learned/nedoClothProposer.adjudicateOn exactly as the lab's route runs it (the exact gradient, every sheet on the full energy, H101's reference, 300 steps from rest, the key median <= 0.01 and largest <= 0.1), for HANG, DRAPE and TWIST at 5, 10 and 20 iterations, with each weight set: R the released `nedo-2026-12-08`, T Greener's `head-to-head114-weights` (18 adjudications). A sheet's count is the fewest iterations the key accepts (the proposer's score always prefers fewer).
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1** T's weight file has H114's recorded sha256 (51b0adcc...) and loads against its manifest.
+- **V2** all 18 adjudications ran 300 steps, finite, pins on target.
+- **V3** in every adjudication the reference converged on at least 97% of its steps. (Set from H128's adjudications, which converged on 97.7-99.7%; the proposer itself checks no convergence. H96's 99.5% would have refused H128.)
+- **V4** R reproduces the lab's counts: HANG 10, DRAPE 10, TWIST 20.
+
+**Finding:** SAME COUNTS if T's count equals R's on all three sheets; otherwise DIFFERENT COUNTS, naming each sheet with both counts (a sheet where no count passes reads NONE).
+
+**Predictions.** V passes 75%. SAME COUNTS 60%. T accepts DRAPE at 10 iterations 55%. T's median gap below R's at every accepted count 30%.
