@@ -12,5 +12,6 @@
  "shipVersion": "v4951",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4951 ship: verify then afterVerdict in a fresh full clone"
+ "note": "v4951 ship: verify then afterVerdict in a fresh full clone",
+ "sig": "7f98811f53652f1a6a5ac74ae8517bd15450bef1087a79fb1d2a4ab2141110d3"
 }
