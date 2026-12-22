@@ -59,3 +59,9 @@ No check is needed: everything is read from the arena's state.
 - It covers the beam start, the plain fight, `regular` gunners and the jet default.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberBeamSplit.mjs`. Its output, `brain/rig-results/bomber-beam-split.json`, is committed unread, then read once with `--read`.
+
+## NOTE ADDED 2026-12-22, before any fight of the round (seen on seed 15, not a round seed)
+
+- **While writing the tool, on seed 15, SIZE's bomber touched down on its own.** A scale-3 airframe held to scale 2's 43.3 m/s cannot hold its height: its own cruise is 53.0 m/s.
+- So the SIZE arm may not test the bomber's size alone. A bomber that lands is not `destroyed`, so it does not count as a bomber down in reading 2.
+- **Nothing registered changes.** The arms, the seeds and the readings stand as written. The tool also reports how each arm's bombers ended (`bomberEnds`: airborne, destroyed, touchdown or crashed), and the RESULT reads reading 2 with that said.
