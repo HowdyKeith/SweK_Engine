@@ -5591,7 +5591,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-sternswing",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-STERNSWING.md): astern, the pitch error's crossing rate and spread with the fighting gains, the sharp gains, and each sharp gain alone (kAltVs 1.0; kVsPitch 0.36); seeds 4601-4632; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-STERNSWING.md RESULT): IT OSCILLATES (spread 0.0377 rad against 0.0059; STERN's median crossing rate was 0, so the rate test was met trivially, said) and THE HEIGHT GAIN DRIVES IT (kAltVs 1.0 alone: 0.0463, 10 bombers down, 77 jets lost); the pitch gain NOT SHOWN. kVsPitch 0.36 alone is better astern than the fighting gains: 0.0033, on the trigger 75% of ticks, 32 down, 1 jet lost against 9. Check agreed on every tick; seed 15 seen early",
         what: "The stern-nose round: STERN SHARP's gun line is spread both ways around the aim (0.0403 rad against 0.0055) and on the trigger 13% of ticks against 54%. Whether it oscillates, and which of its two changed gains drives it, was not measured.",
         how: "Registered: four gain sets on the stern arena; noseOf on each first-attack tick in range, the crossings of the pitch error per second, the nose re-run's check.",
         why: "Which gain to change back, if the sharp loop is to keep its head-on clearance without its stern swing.",
