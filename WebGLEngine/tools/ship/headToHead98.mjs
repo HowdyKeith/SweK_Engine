@@ -78,11 +78,12 @@ export async function timing(W, network, reps = TIMING_REPS, now = () => perform
 // Since H119 (2026-12-16) the page builds the whole-card network (makeNedoGpuWide), bit-identical to makeNedoGpu on every
 // fixture and sheet on SwiftShader and on the GTX 1080; H98's own network checks still drive makeNedoGpu. Since H134 (2026-12-17) it
 // builds the five-dispatch network (makeNedoGpuFused), bit-identical to makeNedoGpuWide on all 7 of H134's cases on the GTX 1080.
+// 2026-12-22 (H176): the page now builds NeDO Web Sim's tiled network (makeNedoGpuTiled) instead, 2X FASTER on the GTX 1080 and within H176's bars.
 export function pageWiring(html) {
     return {
-        imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuFused \} from "\.\/physics\/learned\/nedoWgslFused\.mjs";/.test(html),
+        imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuTiled \} from "\.\/physics\/learned\/nedoWgslTiled\.mjs";/.test(html),
         inScenes: /\n  cloth: labSceneDef\(loadNedo\),\n/.test(html),
-        loader: /async function nedoFiles\(stem\) \{\s*const base = "\.\/physics\/learned\/nedo\/" \+ stem;/.test(html) && /async function loadNedo\(stem = "nedo-2026-12-08"\) \{\s*const \{ manifest, bytes, weights \} = await nedoFiles\(stem\);/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuFused\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
+        loader: /async function nedoFiles\(stem\) \{\s*const base = "\.\/physics\/learned\/nedo\/" \+ stem;/.test(html) && /async function loadNedo\(stem = "nedo-2026-12-08"\) \{\s*const \{ manifest, bytes, weights \} = await nedoFiles\(stem\);/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuTiled\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
     };
 }
 

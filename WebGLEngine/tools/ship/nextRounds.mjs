@@ -295,17 +295,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-tiled-network",
-        blocker: "HARDWARE -- rig-h176 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
+        blocker: "CLOSED 2026-12-22 by H176 (brain/HEAD_TO_HEAD.md): 2X FASTER, 0.146x H134's kernel at 81 x 81 on the GTX 1080. physics-lab.html moved to it; the resident step takes it by option.",
         what: "NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against H134's: accuracy, then time. On this box's emulated GPU it is 4 to 5 times faster at 21 and 41 a side.",
         how: "Sign rig-h176. If the verdict is 2X FASTER or FASTER, move physics-lab.html and the resident step (nedoResident.mjs, netCode and phases) to it behind their gates.",
         why: "The network is most of the GPU time of a NeDO cloth step (H125, H134).",
     },
     {
         id: "nedo-resident-indirect-dispatch",
-        blocker: "HARDWARE -- rig-h177 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
+        blocker: "CLOSED 2026-12-22 by H177 (brain/HEAD_TO_HEAD.md): NOT WORTH IT as registered, on FOLD alone, which made no contact in the 150 steps; DRAPE took 0.21x. Indirect dispatch was THE COST.",
         what: "H177: the resident NeDO step with its contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs), so it never halts for the host, against the lab's per-iteration path; and direct against indirect dispatch, H140's suspect for the resident step's slowdown.",
         how: "Sign rig-h177. If the part for the network H176 picks is WORTH IT, move the lab's self-contact sheets to the new step behind nedoLabResident-selfcheck.",
         why: "Says whether the whole NeDO step, self-contact included, can live on the GPU at a gain.",
+    },
+    {
+        id: "nedo-device-pairs-in-contact",
+        blocker: "OPEN",
+        what: "H177's self-contact question asked where there is self-contact: the GPU-pairs resident step with the tiled network (GT) against the lab's per-iteration path (LT), on DRAPE and on FOLD run past step 163, where H173 found its first pair.",
+        how: "tools/ship/headToHead177.mjs is the harness; FOLD at 300 steps, a minimum number of contact steps on both sheets as a check, and the 0.8 bar kept. Register it as a second look taken after H177's times were seen. Time TWIST and HANG per-iteration with the tiled network too, which H177 did not. Needs Greener's card.",
+        why: "On DRAPE the new step took 0.21x the time (7.1 ms against 34.6 ms). If it holds in contact on FOLD, the lab's self-contact sheets should move to it.",
     },
     {
         id: "nedo-soft-and-rigid-bodies",

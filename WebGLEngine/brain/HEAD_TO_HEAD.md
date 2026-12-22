@@ -8274,3 +8274,47 @@ AHEAD.
 the soft one also switches weight sets. They run the round's own step functions.
 
 **Gate:** 29 sabotages; ten got through at first and have rows of their own now.
+
+## Round H176, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h176`, 40 s)
+
+**Verdict: 2X FASTER.** All six checks pass: worst update error 1.16e-5 of the largest (bar 2e-5), log scale 2.01e-6, solver steps within 8.4e-8 m,
+the lab's sheets within 2.74e-6 m a step (DRAPE, step 76; bar 5e-6), and the same bits twice on 7 of 7.
+
+| Sheet | FUSED (H134) | TILED | ratio |
+|---|---|---|---|
+| 21 x 21 (the lab's size) | 6.49 ms | 1.53 ms | 0.235 |
+| 41 x 41 | 5.92 ms | 0.99 ms | 0.168 |
+| 81 x 81 (the graded one) | 20.31 ms | 2.96 ms | **0.146** |
+| 161 x 161 | 76.17 ms | 11.13 ms | 0.146 |
+
+- Both kernels are slower at 21 than at 41. The reason was not looked into, so the 21 x 21 times should be read loosely.
+- TILED is not bit-identical to FUSED, as FUSED was to H119's. It is inside the registered bars.
+
+**Predictions:** 4 of 4 (checks 75%; 2X FASTER 75%; at most 0.2x at 81 45%; lower ratio at 161 than at 21 70%).
+
+**Moved:** physics-lab.html now builds TILED for the cloth scene (H98's page check pins it; HANG, DRAPE and FOLD run in Chromium on an emulated GPU). The
+resident step already takes `network: "tiled"`. Its default stays H119's network, because the only callers that rely on the default are recorded
+rounds that must reproduce, and the page builds no resident step.
+
+## Round H177, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h177`, 90 s)
+
+**Verdict: SELF-CONTACT: NOT WORTH IT; WITH THE TILED NETWORK: NOT WORTH IT; INDIRECT DISPATCH: THE COST.** All four checks pass: 14 of 14 arms finished on
+their pins; L and G carried pairs on 105 DRAPE steps; G and R agree within 2.1e-9 m on DRAPE (same bits on 147 of 150 steps) and bit for bit on
+FOLD, with the same pair lists at every step.
+
+| Median ms per step | L | R | G | LT | GT | G / L | GT / LT |
+|---|---|---|---|---|---|---|---|
+| DRAPE | 50.34 | 61.27 | 19.11 | 34.55 | **7.11** | 0.38 | **0.21** |
+| FOLD | 10.33 | 13.17 | 10.16 | 4.99 | 4.04 | 0.98 | 0.81 |
+
+TWIST: indirect 42.26, direct 29.12 (0.69 x), per-iteration 38.63, direct with the tiled network 5.22.
+
+- **Both self-contact parts fail on FOLD alone,** the tiled one by a hundredth (0.81 against 0.80).
+- **The FOLD half did not test self-contact.** It formed no pair in 150 steps. H173 had already found that FOLD first touches itself at step 163, so
+  registering 150 steps was a mistake of mine, and I should have caught it. The verdict stands as registered: nothing moves on it.
+- **On DRAPE, which does touch,** the new step takes 0.21 x the per-iteration time with the same network, and never halts (R halted 96 times).
+- **Indirect dispatch was a real cost,** as H140 suspected: direct dispatch alone takes 0.69 x the time on TWIST.
+- LT carried pairs on 83 DRAPE steps against 105 for the others. Each arm runs its own trajectory, and the difference was not traced.
+
+**Predictions:** 3 of 5. Hit: checks (80%), INDIRECT THE COST (65%), G at most 0.7 x R on DRAPE (75%; it was 0.31). Missed: SELF-CONTACT WORTH IT (55%) and WITH
+THE TILED NETWORK WORTH IT (65%).

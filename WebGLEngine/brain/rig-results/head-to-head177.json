@@ -1,0 +1,216 @@
+{
+ "round": "H177",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "scenes": {
+  "DRAPE": {
+   "L": {
+    "steps": 150,
+    "median": 50.33964999999989,
+    "contactMedian": 57.23790000000008,
+    "contactSteps": 105,
+    "maxPairs": 1118,
+    "finite": true,
+    "pins": true
+   },
+   "R": {
+    "steps": 150,
+    "median": 61.26994999999988,
+    "contactMedian": 68.71179999999913,
+    "contactSteps": 105,
+    "maxPairs": 837,
+    "finite": true,
+    "pins": true,
+    "submissions": 246,
+    "halts": 96,
+    "retakes": 0
+   },
+   "G": {
+    "steps": 150,
+    "median": 19.11109999999917,
+    "contactMedian": 19.401700000002165,
+    "contactSteps": 105,
+    "maxPairs": 837,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   },
+   "LT": {
+    "steps": 150,
+    "median": 34.55379999999968,
+    "contactMedian": 40.57800000000134,
+    "contactSteps": 83,
+    "maxPairs": 929,
+    "finite": true,
+    "pins": true
+   },
+   "GT": {
+    "steps": 150,
+    "median": 7.111299999999574,
+    "contactMedian": 7.287599999999657,
+    "contactSteps": 105,
+    "maxPairs": 1083,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   }
+  },
+  "FOLD": {
+   "L": {
+    "steps": 150,
+    "median": 10.327799999999115,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true
+   },
+   "R": {
+    "steps": 150,
+    "median": 13.171899999999368,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 207,
+    "halts": 57,
+    "retakes": 0
+   },
+   "G": {
+    "steps": 150,
+    "median": 10.1633499999989,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   },
+   "LT": {
+    "steps": 150,
+    "median": 4.985349999999016,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true
+   },
+   "GT": {
+    "steps": 150,
+    "median": 4.03664999999819,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   }
+  },
+  "TWIST": {
+   "I": {
+    "steps": 150,
+    "median": 42.255450000000565,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   },
+   "D": {
+    "steps": 150,
+    "median": 29.116449999997712,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   },
+   "L0": {
+    "steps": 150,
+    "median": 38.63305000000037,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true
+   },
+   "DT": {
+    "steps": 150,
+    "median": 5.224550000002637,
+    "contactMedian": null,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "submissions": 150,
+    "halts": 0,
+    "retakes": 0
+   }
+  }
+ },
+ "paired": {
+  "DRAPE": {
+   "steps": 150,
+   "worst": 2.1009327610954642e-9,
+   "worstStep": 113,
+   "same": 147,
+   "oddPairs": 0,
+   "oddWorst": 0,
+   "maxPairs": 1118,
+   "worstL": 0.0000019371260344125396,
+   "worstLStep": 65,
+   "finite": true
+  },
+  "FOLD": {
+   "steps": 150,
+   "worst": 0,
+   "worstStep": -1,
+   "same": 150,
+   "oddPairs": 0,
+   "oddWorst": 0,
+   "maxPairs": 0,
+   "worstL": 1.5503988338907287e-7,
+   "worstLStep": 146,
+   "finite": true
+  }
+ },
+ "seconds": 88.068,
+ "checks": [
+  {
+   "id": 1,
+   "pass": true,
+   "what": "adapter nvidia / pascal / D3D12 driver version 32.0.15.8180"
+  },
+  {
+   "id": 2,
+   "pass": true,
+   "what": "14 of 14 arms ran 150 steps, finite, on their pins"
+  },
+  {
+   "id": 3,
+   "pass": true,
+   "what": "DRAPE contact steps: L 105, G 105"
+  },
+  {
+   "id": 4,
+   "pass": true,
+   "what": "DRAPE: worst 2.10e-9 m, same bits on 147 of 150, 0 pair(s) in one list only (0.0e+0 m from the radius); FOLD: worst 0.00e+0 m, same bits on 150 of 150, 0 pair(s) in one list only (0.0e+0 m from the radius)"
+  }
+ ],
+ "verdict": "SELF-CONTACT: NOT WORTH IT; WITH THE TILED NETWORK: NOT WORTH IT; INDIRECT DISPATCH: THE COST"
+}
