@@ -207,6 +207,10 @@
 //   the section 199 line without its round-87 condition, A8 U_TQ's sum over U_TQN's drive's chain, A9 the parity row held to U_TQ's CPU image -> 1
 //   red each; A2 ?ut=qn running U_TQ, A3 ?ut=qn not read from the URL, A10 the Windows/ Intel key on U_TQN, A11 a page label typed U_TQ -> 2 red
 //   each; A1 UTQN_NET round 87's file -> 4 red here and 1 in denoiseLearnedUpscaleGPU-selfcheck.
+// SECTION 221, THE PILOT's U_TH, 2026-12-22: on the Intel this gate was red in three pilot rows (75, 76, 90), and with the 1080's key in three (75, 76,
+//   97), because ?ut=1 is the class's own net. Reproduced on SwiftShader by answering pageAdapterKey as each GPU's in a worktree; with ?ut=h ALL GREEN
+//   under both keys, the rig-size rows driven too at the pilot's size. B1 the pilot back on ?ut=1 -> 1 red (the source row: SwiftShader has no
+//   class), B2 the page's ?ut=h running U_TQ -> 5, B3 ?ut=h not read from the URL -> 4. Each in its own worktree.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -609,7 +613,8 @@ else {
 
 console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at its pilot size, in Chromium");
 {
-    // section 172: the pilot asks for U_TH after the history (?ut=1); the rig's size runs it where UTH_BY_ADAPTER says
+    // section 172: the pilot asks for U_TH after the history (?ut=h since section 221: ?ut=1 is the class's own net, U_TQ on the Intel and U_TN on the
+    // 1080, and these rows were red on both GPUs while the pilot asked for it); the rig's size runs it where UTH_BY_ADAPTER says
     const drive = (size, ms, query = "") => runInEngineOrigin({ engineRoot: ENG, timeoutMs: ms + 60000, args: { size, ms, query }, script: `async (a) => {
         const f = document.createElement("iframe"); f.style.width = "1200px"; f.style.height = "900px"; f.src = "/denoise.html?net=shipped" + a.query; document.body.appendChild(f);
         await new Promise((r) => f.onload = r);
@@ -620,7 +625,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
         while (Date.now() - t < a.ms && ($("chain").disabled || !$("chainJson").textContent) && !/failed|no WebGPU/.test($("chainStatus").textContent)) await wait(100);
         return { status: $("chainStatus").textContent, json: $("chainJson").textContent, shown: $("chainTable").style.display !== "none", rows: $("chainTable").querySelectorAll("tbody tr").length };
     }` });
-    const pg = await drive("128x72", 540000, "&ut=1");
+    const pg = await drive("128x72", 540000, "&ut=h");
     if (pg.skipped) console.log("  SKIP  " + pg.reason);
     else {
         let J = null; try { J = JSON.parse(pg.result?.json || "null"); } catch {}
@@ -799,7 +804,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             // round 55 (section 126): the chain with its history on the plain accumulation (temporalUntiled), the reference -- the
             // default's sum with accum in accumT's place; the rig's section 126 line carrying each figure
             const l126 = rigLines(J)[12];
-            // round 75 (section 172): the pilot asked for U_TH (?ut=1), so it ran: the chain with it is the chain with its history, the
+            // round 75 (section 172): the pilot asked for U_TH (?ut=h), so it ran: the chain with it is the chain with its history, the
             // final pass out and U_TH's seven passes in, each one pass on the history's clock; the rig's line carries both sums
             const UTS = ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC"], l172 = rigLines(J)[13];
             ok("!! round 75: with U_TH after the history the chain is the chain with its history, the final pass out and U_TH's seven passes in -- each timed, one pass, on the history's clock -- and the rig's section 172 line carries both sums",
@@ -1199,8 +1204,13 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     const dh = fs.readFileSync(path.join(ENG, "denoise.html"), "utf8");
     ok("  section 200: denoise.html's chain runs the GPU class's net when the learned upscaler is on (utNetFor), U_TQ when ?ut=q asks, U_TH for a class with none",
         // section 215 (round 97) added ?ut=n to this line and UTN_NET to the import, section 219 (round 99) ?ut=qn and UTQN_NET
-        /const utNet = askUT === "q" \? UTQ_NET : askUT === "n" \? UTN_NET : askUT === "qn" \? UTQN_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q" \|\| askUT === "n" \|\| askUT === "qn";/.test(dh) &&
+        /const utNet = askUT === "q" \? UTQ_NET : askUT === "n" \? UTN_NET : askUT === "qn" \? UTQN_NET : askUT === "h" \? UTH_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q" \|\| askUT === "n" \|\| askUT === "qn" \|\| askUT === "h";/.test(dh) &&
         /import \{ uthFor, UTH_NET, UTQ_NET, UTN_NET, UTQN_NET, utNetFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
+    // section 221: SwiftShader has no GPU class, so ?ut=1 runs U_TH here and the class's net on the rig -- the pilot's U_TH rows were red on both GPUs and
+    // green here. So the source is read: the pilot asks for ?ut=h, no drive asks for ?ut=1, and the page's ?ut=h names U_TH whatever the class
+    const own = fs.readFileSync(fileURLToPath(import.meta.url), "utf8"), asks = (q) => own.split('", 540000, "' + "&ut=" + q + '")').length - 1;
+    ok("!! section 221: the pilot asks for U_TH by name (?ut=h), once, and no pilot drive asks for ?ut=1, the GPU class's own net; ?ut=q, ?ut=n and ?ut=qn once each; the page's ?ut=h is U_TH before the class is asked",
+        asks("h") === 1 && asks("1") === 0 && ["q", "n", "qn"].every((q) => asks(q) === 1) && dh.indexOf('askUT === "h" ? UTH_NET :') > 0 && dh.indexOf('askUT === "h" ? UTH_NET :') < dh.indexOf("utNetFor(key) || UTH_NET"));
     ok("!! section 219: ?ut=qn runs UTQN_NET -- round 98's U_TQN -- and this round's code leaves UT_NET_BY_ADAPTER alone: no class names it, the Intel class keeps U_TQ (the switch is Keith's call, after section 220)",
         TG.UTQN_NET === "render/upscale-net-r98.json" && !Object.values(TG.UT_NET_BY_ADAPTER).includes(TG.UTQN_NET) && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
         !/U_TQ after the history: the unclamped twin/.test(dh) && !/with its history and U_TQ, in all/.test(dh));
@@ -1214,7 +1224,7 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     // section 216 (Keith's yes, 2026-12-20): the 1080 class runs U_TN by default, and the page's labels name the net that runs (utLabel) -- this row
     // read that UT_NET_BY_ADAPTER kept U_TH for the 1080, and the labels off ?ut=n, until then
     ok("!! section 215: ?ut=n is read from the URL before the upscaler switch, as ?ut=q is, and runs UTN_NET -- round 95's U_TN; since section 216 it is the 1080 class's net, and every label names the net that runs",
-        TG.UTN_NET === "render/upscale-net-r95n.json" && /askUT = urlUT === "q" \|\| urlUT === "n" \|\| urlUT === "qn" \? urlUT : sw === "uth"/.test(dh) && TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET &&
+        TG.UTN_NET === "render/upscale-net-r95n.json" && /askUT = urlUT === "q" \|\| urlUT === "n" \|\| urlUT === "qn" \|\| urlUT === "h" \? urlUT : sw === "uth"/.test(dh) && TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET &&
         Object.entries(TG.UT_NET_BY_ADAPTER).filter(([, v]) => v === TG.UTN_NET).map(([k]) => k).join() === "win32/nvidia/pascal,Windows/nvidia/pascal" &&
         /const utLabel = utNet === UTQ_NET \? "U_TQ" : utNet === UTQN_NET \? "U_TQN" : utNet === UTN_NET \? "U_TN" : "U_TH";/.test(dh) && (dh.match(/\$\{utLabel\}/g) || []).length === 5 && !/askUT === "n" \? "U_TN"/.test(dh));
 }
