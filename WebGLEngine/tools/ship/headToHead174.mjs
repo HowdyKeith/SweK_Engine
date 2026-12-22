@@ -12,7 +12,7 @@ export const STEPS = P.LAB_STEPS, MIN_CONVERGED = 0.97, LAB_COUNTS = Object.free
 export function adjudicate(set, scene, i, W, opts = {}) {
     const arm = P.nedoArm(ITERS[i], W, { gradient: P.PROPOSER_GRADIENT });
     const r = P.adjudicateOn(scene, { index: i, iterations: ITERS[i], arm }, { steps: opts.steps ?? STEPS });
-    return { set, scene, iterations: ITERS[i], pass: r.pass, reason: r.reason, ran: r.ran, steps: r.steps, median: r.median, max: r.max, finite: r.finite, pins: r.pins, refConverged: r.refConverged, reference: r.reference, yardstick: r.yardstick };
+    return { set, scene, iterations: ITERS[i], arm: r.arm, pass: r.pass, reason: r.reason, ran: r.ran, steps: r.steps, median: r.median, max: r.max, finite: r.finite, pins: r.pins, refConverged: r.refConverged, reference: r.reference, yardstick: r.yardstick };
 }
 
 /** The fewest iterations accepted on a sheet for a weight set, or null. */
