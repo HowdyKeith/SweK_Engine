@@ -470,6 +470,32 @@ To run it on Greener (about ten minutes, no GPU used; `tsnc-own-sets-low` and `-
     node tools\ship\peerJobsCmd.mjs result --id tsnc-rendered1 --wait
 (`--gpu required` only so that the job goes to the box that holds the bundles.)
 
+### The half scored on the build box (2026-12-22; `brain/tsnc_rendered_here.json`, `brain/tsnc_rendered_intel.json`; no TSNC score on the nine sets exists yet)
+
+Mean FLIP over the two lights, lower is better:
+
+| set | BC1 x3 | BC1, BC5 normal, BC1 | BC7 x3 | ETC1S to BC1 | UASTC to BC1 |
+|---|---|---|---|---|---|
+| brick wall (photo) | 0.0630 | 0.0485 | 0.0264 | 0.0726 | 0.0476 |
+| fabric (photo) | 0.0622 | 0.0538 | 0.0247 | 0.0666 | 0.0467 |
+| rusty metal (photo) | 0.0525 | 0.0477 | 0.0189 | 0.0562 | 0.0355 |
+| wood planks (photo) | 0.0477 | 0.0445 | 0.0156 | 0.0542 | 0.0314 |
+| brick (procedural) | 0.0528 | 0.0434 | 0.0272 | 0.0558 | 0.0424 |
+| cloth | 0.0479 | 0.0389 | 0.0232 | 0.0551 | 0.0378 |
+| metal | 0.1060 | 0.0542 | 0.0376 | 0.1419 | 0.0803 |
+| rock | 0.0505 | 0.0407 | 0.0271 | 0.0649 | 0.0442 |
+| wood | 0.0681 | 0.0498 | 0.0307 | 0.0682 | 0.0470 |
+| **mean** | 0.0612 | 0.0468 | 0.0257 | 0.0706 | 0.0459 |
+| megabytes in memory | 6.29 | 8.39 | 12.58 | 6.29 | 6.29 |
+
+So far: BC7 is best of these five on 9 of 9. ETC1S is worse than three BC1 on 9 of 9, though on the procedural wood by 0.00003, which is a tie.
+
+Intel's own material (their 4096 images, centre 2048): BC7 0.0160, UASTC to BC1 0.0309, **`test2` 0.0351**, BC1 with a BC5 normal 0.0473, BC1 x3 0.0482, ETC1S 0.0510, **`test1` 0.0523**. The two bundles are the same size, within 0.5 dB of each other on every map, and a third apart here. The reason, looked for afterwards: at 67 pixels per degree FLIP blurs the noise of single texels away and what is left is colour that is wrong over an area. Averaged over 8 x 8 texels the albedo's error is 1.2 levels in `test2`, 1.7 in `test1`, 2.0 in this BC1 and 0.7 in UASTC's. PSNR of the picture ranks both bundles BELOW three BC1 (37.7 and 37.8 dB against 39.4 under the high light), so the two metrics disagree about `test2`.
+
+Control: 117 of 135 map scores are the ones in part 5 of brain/TSNC_VS_BCN.md to 0.01 dB. The other 18 are the BC1 and BC7 normals, where part 5's script rebuilt blue and this study keeps it, as registered.
+
+**ADDED BEFORE ANY TSNC SCORE ON THE NINE SETS WAS SEEN.** The registered rule compares `high` with BC1 from etcpak, a fast encoder. UASTC transcoded to BC1 is also three BC1 textures in memory and beats it on all nine sets (mean 0.0459 against 0.0612), so etcpak's BC1 is not the best BC1. The rule stands as written, and its answer will be reported with a second one beside it: on how many of the nine is `high` no worse than UASTC to BC1. If that is fewer than seven, the summary may not say `high` replaces BC1 without saying which BC1. My expectation: `high` is worse than UASTC to BC1 on most sets.
+
 ## REGISTERED 2026-12-22, before any code: `swek-texture-memory`, are our own pages short of texture memory at all
 
 The summary has said from the start that this is unchecked and that it decides whether TSNC (or any texture codec) saves us anything. The tree's committed image files are 3.2 MB, which hints at the answer; what a page puts on the GPU is not its files, so it is counted.
