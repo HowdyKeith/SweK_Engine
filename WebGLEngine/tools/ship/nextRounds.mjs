@@ -5717,7 +5717,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-floor-check",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-FLOOR-CHECK.md): the 250 m guide floor against 500 across scales 2-4 and stern, beam and head-on starts, plus bomber.html's line-up at scale 2 -- 12 conditions, BASE against FLOOR; seeds 6401-6432; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-FLOOR-CHECK.md RESULT): all four readings shown -- NOTHING CHANGES ABOVE SCALE 2 (scales 3 and 4 identical), SCALE 2 GAINS ON EVERY ATTACK (+11 stern, +2 beam, +8 head-on), NO CONDITION COSTS JETS (worst +3, plain head-on at scale 2), THE PAGE GAINS (+12 over the line-up); by the rule written first the evidence supports a 250 m floor for the bomber fight's jets, Keith's call, not changed; the scale-2 beam start still loses (2 of 32 plain, 0 line-up) and the nose now sits slightly low on beam and head-on",
         what: "Astern at scale 2, the jet guide's 500 m floor (the bomber's own height) held the aim ask; lowered to 250, bombers down rose from 9 to 26 of 32 and jets lost fell from 70 to 21. Other scales, other starts and the page's line-up were not tested.",
         how: "Registered: the stern floor round's recorder over 12 conditions x 2 arms; four readings, with what they mean for the default written first.",
         why: "Whether lowering the floor can become the bomber fight's jet default without harm elsewhere.",

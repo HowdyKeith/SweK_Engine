@@ -63,3 +63,35 @@ Keith, 2026-12-22: "Register floor check", after `docs/BOMBER-STERN-FLOOR.md`.
 - It does not test the mixed start.
 
 **Cost:** 768 fights. The tool will be `tools/ship/bomberFloorCheck.mjs`. Its output, `brain/rig-results/bomber-floor-check.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** All 24 arms flew 32 fights, and every checked tick in every arm agrees with the arena's own decision. The tools and gate went in as `75ca854`. The record went in unread as `abbad88`, then I read it once.
+
+| condition | bombers down, BASE -> FLOOR | jets lost (of 96), BASE -> FLOOR | floor holds (BASE) | signed pitch error (rad), BASE -> FLOOR |
+|---|---|---|---|---|
+| plain, scale 2, stern | 19 -> **30** | 40 -> **13** | 70% | +0.0086 -> -0.0037 |
+| plain, scale 2, beam | 0 -> 2 | 96 -> 93 | 60% | +0.0244 -> -0.0123 |
+| plain, scale 2, head-on | 16 -> **24** | 48 -> 51 | 57% | +0.0361 -> -0.0112 |
+| plain, scale 3, stern / beam / head-on | 32 / 31 / 25, unchanged | 1 / 41 / 21, unchanged | 0% | unchanged |
+| plain, scale 4, stern / beam / head-on | 32 / 21 / 18, unchanged | 2 / 71 / 14, unchanged | 0% | unchanged |
+| line-up, scale 2, stern | 18 -> **29** | 46 -> **29** | 72% | +0.0073 -> -0.0035 |
+| line-up, scale 2, beam | 0 -> 0 | 88 -> **53** | 59% | +0.0264 -> -0.0147 |
+| line-up, scale 2, head-on | 29 -> 30 | 8 -> 4 | 61% | +0.0040 -> -0.0019 |
+
+No jet hit the ground in any arm.
+
+**Readings:**
+1. **NOTHING CHANGES ABOVE SCALE 2.** At scales 3 and 4, FLOOR flew BASE's fights exactly: every count and every tick is the same. The floor never held there.
+2. **SCALE 2 GAINS ON EVERY ATTACK:** +11 from behind, +2 beam, +8 head-on, so +21 over the three.
+3. **NO CONDITION COSTS JETS.** The only rise is plain head-on at scale 2, +3 (48 to 51), under the bar of 5. Elsewhere jets lost fell or held, by up to 35 (the line-up beam, 88 to 53).
+4. **THE PAGE GAINS:** +12 over the three line-up conditions (+11, 0, +1).
+
+**What it means for the default (as written before the round):** readings 1, 2 and 3 are all shown, so the evidence supports changing the bomber fight's jet guide to `minAltitude` 250. That is Keith's call. This round did not change it.
+
+**Said plainly:**
+- **The beam start at scale 2 is still bad:** 2 of 32 down on the plain fight, 0 on the line-up. The floor was not what kept the beam fights from winning.
+- **With the floor lowered, the nose now sits low on beam and head-on** (-0.011 to -0.015 rad). That is a smaller offset than BASE's high one, but it is not zero. This round did not look into it.
+- **Plain head-on at scale 2 lost 3 more jets,** within the registered bar but a real number.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate over all 24 arms. It is not a round seed.
+- **Not covered:** the old jet, jet-against-jet fights (their own guide), the mixed start, and floors other than 250.
