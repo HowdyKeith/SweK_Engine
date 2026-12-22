@@ -54,3 +54,28 @@ The height round's unflyable-arm rule applies.
 - The line-up was chosen for the head-on start (`docs/BOMBER-PAGE-JET.md`). This round does not fly head-on.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberLineupReattack.mjs`. Its output, `brain/rig-results/bomber-lineup-reattack.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `4725d62`. The record went in unread as `e264232`, then I read it once.
+
+| beam, scale 2 | bombers down | jets lost (of 96) | rounds fired | time attacking / extending / lining up |
+|---|---|---|---|---|
+| **REATTACK-1.15** (line-up, no slide) | **3** | **19** | 1,320 | 16% / 58% / 26% |
+| **PLAIN-1.15** | **23** | 42 | 1,914 | (no legs) |
+| REATTACK-1.0 | 3 | 19 | 1,222 | 16% / 58% / 26% |
+| PLAIN-1.0 | 0 | 96 | 755 | (no legs) |
+
+**Readings:**
+1. **THE RE-ATTACK LOSES THE BEAM.** The plain fight downs 23 against the re-attack's 3.
+2. **THE RE-ATTACK KEEPS JETS ALIVE.** 19 jets lost against 42.
+3. **THE RE-ATTACK TAKES THEM AWAY.** 84% of the re-attack jets' time is spent extending (58%) or lining up (26%), and only 16% attacking.
+4. **NOT SHOWN.** They fire 1,320 rounds against 1,914, 69% of it and not half or less.
+
+**Said plainly:**
+- **The line-up's re-attack is what loses the page's beam.** It sends each jet 10 km ahead after every pass and brings it back from 9 km. On the beam that leaves a jet attacking only 16% of a 300 s fight.
+- **It saves jets and costs kills.** The re-attack jets survive (19 lost against 42), but they spread their fire over many short passes and bring down 3 bombers where the plain fight's continuous attack brings down 23.
+- **They still fire a fair amount** (69% of the plain fight's rounds). Hits were not counted this round. If they hit as often as before (about 0.99 a round, `docs/BOMBER-LINEUP-BEAM.md`), they land about 41 hits a fight against the bomber's 60 hit points. That is a guess from earlier numbers, not a measurement.
+- **The radius does nothing for the re-attack** (3 and 3) **and everything for the plain fight** (0 -> 23).
+- **What this means for the page:** the line-up was chosen because it won head-on (`docs/BOMBER-PAGE-JET.md`). On the beam it loses. Flying the beam without the line-up (and with 1.15x radii) would win it, but that is two changes to the page, and Keith's call. Nothing has changed.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.

@@ -5843,7 +5843,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-lineup-reattack",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LINEUP-REATTACK.md): whether the line-up's re-attack loses the page's beam -- the line-up without the slide against the plain fight, at 1.15x radii (1.0 reported); bombers down, jets lost, rounds fired, time in each leg; scale 2; seeds 8201-8232; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LINEUP-REATTACK.md RESULT): THE RE-ATTACK LOSES THE BEAM (3 against the plain fight's 23 at 1.15x radii), KEEPS JETS ALIVE (19 lost against 42) and TAKES THEM AWAY (84% of the time extending or lining up, 16% attacking); they fire 69% as many rounds (not half); the line-up won head-on and loses the beam; flying the beam without it (and with 1.15x radii) would win it -- Keith's call, nothing changed",
         what: "From the beam at 1.15x radii the plain fight downs 20 of 32 and the page's line-up without the slide 3; the difference left is the line-up's re-attack (extend 10 km ahead, line up from 9 km).",
         how: "Registered: four arms, no change to the fight; per jet rounds fired and end, the line-up leg per tick; four readings.",
         why: "Whether the page's beam is lost to the line-up's re-attack, before any change to it.",
