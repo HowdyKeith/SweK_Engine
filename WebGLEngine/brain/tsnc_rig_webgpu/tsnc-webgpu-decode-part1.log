@@ -1,0 +1,37 @@
+tsncWebgpuStudy: OK; 18/18 bundles; parity held on 0, worst parity diff 9, worst hardware BC1 read diff 6; adapter nvidia pascal; 0 problems
+  finding low__photo__brick_wall_005: WGSL differs from decodeCpu by up to 4 (more than 1); values over 1: 1030/10430/1014; over 2: 0/477/7; over 4: 0/0/0
+  finding low__photo__brick_wall_005: the hardware's BC1 read differs from bc1Texel by more than 1 on 27676/30402/24664/22744 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__photo__fabric_pattern_07: WGSL differs from decodeCpu by up to 4 (more than 1); values over 1: 38107/3530/244; over 2: 1995/2/0; over 4: 0/0/0
+  finding low__photo__fabric_pattern_07: the hardware's BC1 read differs from bc1Texel by more than 1 on 29929/34033/31565/25486 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__photo__rusty_metal_02: WGSL differs from decodeCpu by up to 2 (more than 1); values over 1: 157/0/5; over 2: 0/0/0; over 4: 0/0/0
+  finding low__photo__rusty_metal_02: the hardware's BC1 read differs from bc1Texel by more than 1 on 35512/30283/32771/22032 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__photo__wood_planks_grey: WGSL differs from decodeCpu by up to 5 (more than 1); values over 1: 170/1015/718; over 2: 1/94/85; over 4: 0/1/0
+  finding low__photo__wood_planks_grey: the hardware's BC1 read differs from bc1Texel by more than 1 on 40332/31579/23909/33876 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__proc__brick: WGSL differs from decodeCpu by up to 3 (more than 1); values over 1: 134/1594/492; over 2: 0/0/8; over 4: 0/0/0
+  finding low__proc__brick: the hardware's BC1 read differs from bc1Texel by more than 1 on 33941/37803/19378/8300 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__proc__cloth: WGSL differs from decodeCpu by up to 4 (more than 1); values over 1: 0/3143/19; over 2: 0/49/0; over 4: 0/0/0
+  finding low__proc__cloth: the hardware's BC1 read differs from bc1Texel by more than 1 on 39013/32711/30748/21992 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__proc__metal: WGSL differs from decodeCpu by up to 9 (more than 1); values over 1: 800/22767/2626; over 2: 97/1885/766; over 4: 0/127/111
+  finding low__proc__metal: the hardware's BC1 read differs from bc1Texel by more than 1 on 31874/24127/28550/16360 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__proc__rock: WGSL differs from decodeCpu by up to 2 (more than 1); values over 1: 0/2532/54; over 2: 0/0/0; over 4: 0/0/0
+  finding low__proc__rock: the hardware's BC1 read differs from bc1Texel by more than 1 on 36133/33674/22569/5383 texels (of 65536/65536/65536/65536) of the four latents
+  finding low__proc__wood: WGSL differs from decodeCpu by up to 6 (more than 1); values over 1: 1824/15087/7243; over 2: 31/3294/2044; over 4: 0/203/19
+  finding low__proc__wood: the hardware's BC1 read differs from bc1Texel by more than 1 on 14864/34543/28896/23854 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__photo__brick_wall_005: WGSL differs from decodeCpu by up to 4 (more than 1); values over 1: 15/6578/3188; over 2: 0/152/152; over 4: 0/0/0
+  finding high__photo__brick_wall_005: the hardware's BC1 read differs from bc1Texel by more than 1 on 22033/20896/19947/23655 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__photo__fabric_pattern_07: WGSL differs from decodeCpu by up to 3 (more than 1); values over 1: 2573/568/47; over 2: 8/0/0; over 4: 0/0/0
+  finding high__photo__fabric_pattern_07: the hardware's BC1 read differs from bc1Texel by more than 1 on 27186/27005/23597/22522 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__photo__rusty_metal_02: WGSL differs from decodeCpu by up to 2 (more than 1); values over 1: 350/0/13; over 2: 0/0/0; over 4: 0/0/0
+  finding high__photo__rusty_metal_02: the hardware's BC1 read differs from bc1Texel by more than 1 on 22965/38558/11664/19057 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__photo__wood_planks_grey: WGSL differs from decodeCpu by up to 5 (more than 1); values over 1: 9/169/495; over 2: 0/1/44; over 4: 0/0/1
+  finding high__photo__wood_planks_grey: the hardware's BC1 read differs from bc1Texel by more than 1 on 36039/36439/30248/23578 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__proc__brick: WGSL differs from decodeCpu by up to 2 (more than 1); values over 1: 0/80/13; over 2: 0/0/0; over 4: 0/0/0
+  finding high__proc__brick: the hardware's BC1 read differs from bc1Texel by more than 1 on 30717/41228/21084/6956 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__proc__cloth: WGSL differs from decodeCpu by up to 2 (more than 1); values over 1: 0/18/45; over 2: 0/0/0; over 4: 0/0/0
+  finding high__proc__cloth: the hardware's BC1 read differs from bc1Texel by more than 1 on 32844/31240/26743/22356 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__proc__metal: WGSL differs from decodeCpu by up to 3 (more than 1); values over 1: 66/19111/2057; over 2: 0/815/51; over 4: 0/0/0
+  finding high__proc__metal: the hardware's BC1 read differs from bc1Texel by more than 1 on 33254/23125/26963/9896 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__proc__rock: WGSL differs from decodeCpu by up to 3 (more than 1); values over 1: 0/3251/0; over 2: 0/3/0; over 4: 0/0/0
+  finding high__proc__rock: the hardware's BC1 read differs from bc1Texel by more than 1 on 37368/40690/29598/30234 texels (of 65536/65536/65536/65536) of the four latents
+  finding high__proc__wood: WGSL differs from decodeCpu by up to 5 (more than 1); values over 1: 10/2166/518; over 2: 0/251/23; over 4: 0/1/0
+  finding high__proc__wood: the hardware's BC1 read differs from bc1Texel by more than 1 on 31298/38794/21429/25981 texels (of 65536/65536/65536/65536) of the four latents
