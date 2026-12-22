@@ -62,9 +62,9 @@ export function lineupPilot(inner, bomber, craft, L = LINEUP) {
 }
 
 /** An arm's arena: REATTACK is the re-attack round's rule (its WIDE geometry); LINE-UP this round's. */
-export function armArena(seed, arm, L = LINEUP, scale = 2, { slide = JS.SLIDE, breakRange = null, pass = null, basePilot = null } = {}) {   // basePilot: 2026-12-21 (docs/BOMBER-SCALE4-SHARP.md), the fighters' own pilot replaced before any wrapper   // pass: 2026-12-21 (docs/BOMBER-SCALE4-VERTICAL.md), a wrapper in the slide's place   // slide, breakRange: 2026-12-21 (docs/BOMBER-SCALE4-RAMS.md); the defaults change nothing   // scale: 2026-12-13 (docs/BOMBER-LINEUP150-SCALES.md), the default keeps this round's 2   // L: 2026-12-13 (docs/BOMBER-REATTACK-LINEUP150.md), the rule as an argument; the default is this round's
+export function armArena(seed, arm, L = LINEUP, scale = 2, { slide = JS.SLIDE, breakRange = null, pass = null, basePilot = null, kind = "head-on" } = {}) {   // kind: 2026-12-22 (docs/BOMBER-SCALE4-DIRECTION.md), the scenario the fight is built from; the default is every earlier round's   // basePilot: 2026-12-21 (docs/BOMBER-SCALE4-SHARP.md), the fighters' own pilot replaced before any wrapper   // pass: 2026-12-21 (docs/BOMBER-SCALE4-VERTICAL.md), a wrapper in the slide's place   // slide, breakRange: 2026-12-21 (docs/BOMBER-SCALE4-RAMS.md); the defaults change nothing   // scale: 2026-12-13 (docs/BOMBER-LINEUP150-SCALES.md), the default keeps this round's 2   // L: 2026-12-13 (docs/BOMBER-REATTACK-LINEUP150.md), the rule as an argument; the default is this round's
     if (arm.endsWith("reattack")) return RA.armArena(seed, (arm.startsWith("silent+") ? "silent+" : "") + "slide+reattack");
-    const b = BF.build(seed, "head-on", { fighterClass: "jet", scale, gunners: "regular", seconds: RA.SECONDS }), bomber = b.arena.crafts[0];
+    const b = BF.build(seed, kind, { fighterClass: "jet", scale, gunners: "regular", seconds: RA.SECONDS }), bomber = b.arena.crafts[0];
     if (b.partsTrigger !== true) throw new Error("bomberReattackLineup: the registered fight flies the parts trigger, the default");
     for (const c of b.arena.crafts.slice(1)) {
         if (breakRange !== null) c.guide = Object.freeze({ ...c.guide, breakRange });
