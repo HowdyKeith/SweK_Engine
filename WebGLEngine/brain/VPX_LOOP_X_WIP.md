@@ -102,3 +102,38 @@
 7. The flight's rows read ONCE, wrong forecasts reported, appended as section 7.
 
 Nothing above this line is edited after the code exists.
+## 6. SP, read ONCE, and the stop (2026-12-22; nothing above this section was edited)
+**THE WORDS: THE OLD BRAIN IS NOT CAUGHT IN THE NEW SIMULATOR; NOTHING WAS TRAINED.** The stop of section 1 applies: no brain was trained, nothing flew, no job was sent to the rig. SR, SA, SB and every flight row are NOT READ.
+
+| row | read | status | forecast |
+|---|---|---|---|
+| SP | X caught on 40 of 1,200 balls, 0.033; band 0.28 to 0.58, stop under 0.10 | MISSED | 40 |
+
+**Wrong forecast, said plainly.** I gave SP 40 percent, so a miss was likelier than not, but I expected it upwards. It came far downwards: about a thirteenth of VPX's 17 in 40.
+
+**The order was kept.** The simulator, its command and their gate came first (f86ccf106; 55 sabotages, swept before SP was read, e2582015c). The audit's record was committed unread (679ab0325) and SP read once from it. VXR was not changed after that.
+
+**The audit, now that nothing more hangs on it (described, no row):**
+
+| player | mean s | median s | caught | reached 60 s |
+|---|---|---|---|---|
+| SCRIPTED | 36.05 | 37.11 | 0 | 396 |
+| X | 32.85 | 29.03 | 40 | 312 |
+| NONE | 5.32 | 5.39 | 96 | 0 |
+
+**Why X is not caught (asked AFTER the read, 480 balls a player on calibration tables 361 to 372, with the catch switched off and its conditions only watched; no row).** X's ball seldom gets there. It passes over a flipper's base on 35 percent of its balls, and at its slowest there it still does a median of 20.5 units/s; on 2.9 percent it is under the catch's 9. The 0.5 s condition is not what lets it off (2.7 percent with it).
+
+**THE PREMISE WAS WRONG, AND THE MISTAKE IS MINE.** The register says that a ball at rest at (289, 1753) touches the round base of a flipper that lies down. I had added the flipper's rubber (5.9 VP) to its base radius. The table's own radii are 20.6 at the base and 11.8 at the tip. With them:
+* At (289, 1753) the ball is 5.8 VP clear of the lowered flipper and 0.3 VP from the RAISED one.
+* Round W's trace has a record a second. For 17 of its 21 rests at the left base it holds one in the last seconds before the rest with the ball out over the flipper. In 13 of the 17 the ball lies within 3.2 VP of the raised flipper's face, 12 to 72 VP from the lowered one. The four others are 5.3, 5.9, 26.5 and 48.7 VP from the raised face.
+* **So the ball is cradled: it rolls down a raised left flipper to its base and stays there.** A lowered flipper slopes the other way and would roll it to the tip. A catch over a lowered flipper's base describes something VPX does not do.
+
+**WHO HOLDS THE FLIPPER UP? A SUSPICION, NOT A FINDING.** Four of those 21 rests were NONE's, and NONE never presses. No player may hold a flipper longer than 1.5 s either, and these balls lay still for 5 s. So the left flipper may have stood raised on VPX while our loop took it for lowered.
+* For it: all four of NONE's rests came on a ball played directly after X. But half of NONE's balls do (20 of 40), so chance gives that about one time in 19. X presses and lets go faster than any other player. The ball did not move while our escape held the flipper, which fits a flipper that was up already.
+* Against it, or unexplained: a pulse lets the flipper go as well, and Round U's pulses at the left base freed the ball 1 time in 30.
+* **If it is true, it is a fault of our loop or of the link to VPX, and it touched every round flown so far, X's balls most.** Their words stand as registered; what they say about X would need a second flight.
+* **The record that settles it probably exists.** Our script writes both flippers' angles in every record, about every 12 ms, to `swek-loop.log` in a work folder under the rig's temp folder. The job's result carries only a line a second without the angles, and the command does not delete the folder. Whether Round W's is still there is not known.
+
+**Next.** Section 3 asked for VPX's ball at full rate as it comes to rest. That is the log above, so the next round is a register for READING it on the rig: the left flipper's angle through each rest, against what our loop had asked for. It plays no ball and needs no VPX. If the log is gone, a short flight that brings the angles back. No simulator is changed and no brain is trained before that is known.
+
+**For a later flight, found while drafting it (the draft was not committed, since nothing flies).** In Round W's record a ball went back into the lane in the middle of play 20 times (the book's count; the trace shows 15). A ball booked `rest` that does so must be launched again, or it lies there until the 120 s stall rule ends the job.
