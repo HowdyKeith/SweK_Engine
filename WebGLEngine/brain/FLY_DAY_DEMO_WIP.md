@@ -2888,3 +2888,208 @@ Stage 7 is closed. Stage 8 (the whole day without WebGPU) is registered next, as
 node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage8.node.json
 node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json
 ```
+
+## 17. STAGE 9 REGISTRATION: both eyes, both Giant Fibers (2026-12-22, written before any stage-9 code exists; Keith: "let's do a stage 9 and stage 10 too")
+
+**Stage 9 is defined here, and this reading is mine.** Stages 7 to 10 are my definitions (section 15); Keith can redirect them.
+
+**Where things stand.**
+- **The model fly has one eye and one Giant Fiber.**
+  - The eye is the generic right eye (`flyEyeView.makeEye`: axis at azimuth 60°, radius 78°, 757 cells).
+  - Its frame carries the 57 right LPLC2 units that fall inside it (`loadUnits("R")`).
+  - One fiber (`flyDay.createGfOnline`) takes their count, and the fly takes off at its first spike.
+- **Every looming ball in the day comes from the right** (azimuth 50° to 70°). A ball on the left would never be seen.
+- **The male CNS has two of each.** Its 311 LC4 and LPLC2 cells that synapse onto a Giant Fiber each synapse onto their own side's fiber only (17.1).
+
+**The question.** Add the left eye, its own 58 LPLC2 units and the left Giant Fiber, each side its own chain, with the fly taking off at the first spike of either fiber. Then:
+- is the right side's day unchanged?
+- does the fly escape a loom on its left, through the left fiber, as it escapes one on its right?
+- does each fiber stay silent for the other side's balls, including the part of a ball that crosses into its frame?
+- does it escape a loom from straight ahead, where the two frames meet?
+
+**Stage 9 is node only**, as stage 7 was. The day act takes both eyes, with stage 7's direction, in stage 10.
+
+### 17.1 What was computed or seen before this registration (said first)
+
+**A first draft of this section was wrong on the seam, and was corrected before it was committed.** It said a ball straight ahead "falls in a gap 2.3° wide" between the frames, and forecast CROSS at 93% because "the far frame never holds the ball". A second probe (below) showed that each frame's values see about 10° past the midline, and that the far frame sees the start of every PASS. The rows, the forecasts and BLIND (a new integrity row) were then rewritten. No flight had been run.
+
+- **The inputs onto the two fibers** (`vendor/male-cns/giant-fiber-input-signs.json`, its `lcCells`; GF_R is body 10001, GF_L is 10010):
+
+  | type, side | cells | synapses onto its own side's fiber | onto the other fiber |
+  |---|---|---|---|
+  | LC4, left | 71 | 3,782 | 0 |
+  | LC4, right | 55 | 2,580 | 0 |
+  | LPLC2, left | 94 | 2,642 | 0 |
+  | LPLC2, right | 91 | 2,220 | 0 |
+
+  All 11,224 synapses are onto the cell's own side's fiber. No cell has even one onto the other.
+- **Between the two fibers** (`vendor/male-cns/lc4-direction-circuit.json`, stage 7's fetch from the male CNS's significant-only weights, among LC4, DNp01, DNp02, DNp04 and DNp11): one synapse from GF_R onto GF_L, and one from GF_L onto GF_R.
+- **The units** (`tools/ship/flyEyeLattice.loadUnits`, by `flyEmdLplc2Gf.latticeUnits`' rule, in each side's 200 x 150 frame, +x toward the front):
+
+  | side | units | x | y | x ≥ 150 (the front quarter) | x ≤ 49 (the back quarter) | the most frontal unit looks at | can ever be active (below) |
+  |---|---|---|---|---|---|---|---|
+  | right | 57 | 11.3 to 184.3 | 1.6 to 144.8 | 12 | 12 | azimuth 5.42°, elevation 6.33° | 43 (x 18.3 to 180.4) |
+  | left | 58 | 12.4 to 187.1 | 6.9 to 148.6 | 11 | 12 | azimuth −4.48°, elevation −5.11° | 46 (x 19.0 to 182.8) |
+
+- **The units that can ever be active** (computed from the model's arm boxes):
+  - A unit's value (`flyEmdLplc2Gf`, multiplicative) is the product of its four arms, each over its threshold. Each arm is a box of the 100-pixel receptive field, clipped to the frame (`flyModelFast`'s boxes are the reference's).
+  - So a unit with an arm clipped wholly out of the frame can never be active: 14 of the right's 57, and 12 of the left's 58. Both most frontal units are among them.
+  - Near the front edge, the live units keep little of their front arm: the right's at x ≥ 150 keep 9% to 88% of it, the left's 3% to 100%.
+- **The left side's orientation.** `latticeUnits` uses one rule for both sides: front is (+1, −1)/√2 and up is (+1, +1)/√2 in lattice units.
+  - **Read in FLY_RETINOTOPY_RF_WIP.md Part 1:** LPLC2's four lobula-plate sub-fields lie at the same lattice offsets on both sides. Layer 1 (front-to-back) is at (−1.38, +1.37) on the right and (−1.28, +1.30) on the left, and so on.
+  - So the rule gives the same anatomical directions on both sides. That is my inference. Part 1 itself says only that the lattice is indexed the same way, not what that means in space.
+- **The left eye's geometry** (computed, by a scratch probe):
+  - `flyEyeView.mirrorEye(makeEye())`: every left cell's direction is the right cell's with y negated, exactly.
+  - The left frame's pixel directions (`flyEyeToFrame.pixelDirections`, whose +x is toward the front on either side) are the right's mirrored, exactly.
+  - So the left eye's mosaic map (`makeFrameMap(left, "mosaic")`) is the right's at all 30,000 pixels.
+  - The threat's world is a flat sky and the ball, with the ground off (`flyDay.worldScene`), so a flight with every azimuth negated is the mirror image of the original, up to rounding.
+- **The frames' reach** (computed, by a second scratch probe: one static ball at a time, at set places 0.25° apart, seen by one eye's CPU eye and frame; no model, and no flight's frame):
+  - Each frame's pixel centres run, at the middle row, from azimuth ±118.87° at x = 0 to ±1.13° at x = 199. No pixel centre lies within 1.13° of the midline.
+  - **But each frame's values see past the midline.** A frame changes when a ball's near edge comes within 10.0° to 10.7° of the midline from the other side, or crosses it. This holds at elevations −5° to 5°, for balls of 30° and 80°, with no gaps. Inference: the cells' acceptance reaches past the frame's front pixels. The cells themselves reach 18° past the midline.
+  - So a ball straight ahead shows in both frames: a 30° ball there changes 4,362 of each frame's 30,000 pixels.
+  - Checked on the mirror: the right frame on a mirrored ball changes as many pixels as the left frame on the original.
+- **What the far frame can see of each flight** (computed from `threatSpec` and `stimulus` only).
+  - g is the angle from the ball's near edge to the midline: asin(cos el · |sin az|) minus the ball's radius. By the reach above, g under 10° is seen, and g of 11° or more is not.
+  - **LOOM:** g stays at least 11.68° after any takeoff at up to 78°, on every LOOM of seeds 11 to 20 and 111 to 125, seen from the eye as `runThreat` moves it. So the far frame never sees a LOOM that takes off by then. Without a takeoff, the last frame of LOOM 112 (g 7.1°) would be seen, and of the day's 17 and 18.
+  - **RECEDE:** the far frame sees the first frame of RECEDE 115 (g 4.2°) and 118 (5.6°). 111's first frame is at the edge of the reach (10.9°). The other seven are never seen.
+  - **PASS: the far frame sees the start of all ten.** A PASS starts 45° in front of its azimuth, at 30°, and sweeps backward.
+    - Its first 10 to 33 frames are seen, with 1 or 2 more at the edge of the reach.
+    - On seven of the ten, the ball crosses the midline, by up to 9.6° (seed 117).
+  - The LEFT flights mirror these exactly, for the right frame.
+  - The try-outs: PASS 121 to 125 are seen for 13 to 26 frames, and RECEDE 123 for its first frame.
+- **The sky lead's hidden ball** (`DAY_THREAT.hide`: azimuth −120°, distance 1000, angular radius 0.086°):
+  - it is 180° from the right eye's axis but 60° from the left's, inside the left eye's 78°;
+  - on the CPU eye's panorama (512 x 256 at ss 2), the sub-sample nearest its centre is 0.185° away, so it covers none.
+- **The flights' azimuths** (`flyDay.threatSpec("loom", seed)`, computed, not flown):
+  - seeds 111 to 120: 63.6, 51.5, 65.1, 64.7, 60.1, 67.5, 64.2, 59.5, 56.9 and 65.0°;
+  - so AHEAD (each minus 60°): 3.6, −8.5, 5.1, 4.7, 0.1, 7.5, 4.2, −0.5, −3.1 and 5.0°. Two start within 1.13° of the midline (seeds 115 and 118);
+  - try-outs 121 to 125, AHEAD: −9.0, 9.3, −9.2, −8.3 and −7.6°.
+- **Each LOOM's centre against the units that can be active.** The centre's frame place is the pixel nearest its direction. The nearest live unit is measured by the larger of |dx| and |dy|; a unit's central square is ±16.7 px.
+  - The right's LOOMs that took off: stage 1b's (seeds 11 to 20), 7.1 to 14.1 px; stage 6's PLAIN (71 to 80), 8.6 to 13.1 px.
+  - RIGHT (111 to 120), with the right's units: 8.1 to 13.1 px.
+  - LEFT, with the left's units at the same frame places: 8.2 to 13.2 px.
+  - **AHEAD:**
+    - The centre falls in the right frame on 111, 113, 114, 116, 117 and 120. On 112 and 119 it falls in the left frame. 118's nearest pixel is on the left frame's front edge. 115 is in neither (its nearest pixels are 1.0° and 1.2° away).
+    - The nearest live unit is 5.1 to 15.6 px off on seven (111: 14.6, 112: 5.1, 113: 10.6, 114: 11.6, 116: 10.1, 117: 15.6, 120: 13.1). It is 19.2 px off on 119 and 26.2 on 118.
+    - Each of those units keeps only 12% to 30% of its front arm.
+- **Read before, and known:**
+  - FLY_RETINOTOPY_RF_WIP.md Parts 52 and 53: in Part 42's population model, at calibrated angles, the left LPLC2 population encodes the same looming size as the right (38.7° against 38.5°). That is another model.
+  - all on the right eye:
+    - stage 1b's sky-lead flights, seeds 11 to 20: LOOM took off 10 of 10 (at 33.8° to 50.7°, N_act peaking at 1 or 2), and RECEDE and PASS were silent (D1b, 30 of 30);
+    - stage 1's flights without a lead: PASS seeds 1 and 9 fired, 5 spikes each (D1, 28 of 30);
+    - stage 6's PLAIN flights, seeds 71 to 80: D1, 30 of 30;
+    - stage 8's try-out flights 21 and 22 (N_act peak 1; flight 21 spiked 5 times).
+- **Not run before this registration:** any model or fiber on any flight below, left or right, and any two-eyed flight.
+  - The probes rendered single static balls at set places, not a flight's frames.
+  - They read the model's arm boxes, but stepped no model.
+
+### 17.2 Fixed choices
+
+- **The left eye:** `flyEyeView.mirrorEye(flyEyeView.makeEye())`, the generic right eye's mirror image (axis at azimuth −60°).
+  - Its values come from stage 6's CPU eye (`flyDayCpuEye.makeCpuEye(left)`), on the same panorama: 512 x 256 at ss 2, the answer key's.
+- **The left frame:** `flyEyeToFrame.makeFrameMap(left, "mosaic")`, the bridge the right uses.
+- **The left units:** `loadUnits("L")`, the 58 left LPLC2 units inside the frame.
+- **The left model:** the right's model, with the 58 units.
+- **The left Giant Fiber:** `createGfOnline` with the right's parameters, driven by N_act × 200 · 150 / 58, the right's scale with the left's own count.
+  - Both fibers keep the same weight w. The left's 2,642 synapses against the right's 2,220 are reported, not used.
+- **The two fibers are independent.** Neither excites or inhibits the other (17.1: one chemical synapse each way).
+- **The takeoff:** at the first frame on which either fiber spikes. Both may spike on that frame, and the run records which did.
+  - Its velocity is still `takeoffVelocity`'s, away from the predator's true direction. The circuit's direction is stage 10's.
+- **The right side's chain is the day's, unchanged:** the same eye, frame, units, model and fiber, and the same frame order.
+- **Each side's sky frame** is its frame on a flight's first frame.
+  - Every flight starts with the sky lead, whose hidden ball covers no sub-sample on either eye (17.1), so this is the frame of an empty sky.
+  - Every frame records, per side, how many of its 30,000 pixels differ from it.
+- **The flights**, all on the PLAIN arm with the sky lead and the takeoff, as stage 6 flies them:
+  - **DAY:** the day's 10 LOOMs (seeds 11 to 20), each flown twice: one eye, by `flyDayCpuDay.dayThreat` as the day flies it, and both eyes.
+  - **RIGHT:** seeds 111 to 120, each LOOM, RECEDE and PASS as `threatSpec` draws it (azimuth 50° to 70°), so 30 flights.
+    - Each is flown with both eyes, and with the right eye alone.
+  - **LEFT:** the 30 RIGHT flights mirrored: every azimuth on the path negated, the lead's hidden ball's included (to +120°). Each is flown:
+    - with both eyes;
+    - **for MIRROR**, with the left eye alone carrying the RIGHT's 57 units at their places in the frame, and their fiber.
+  - **AHEAD:** seeds 111 to 120, each LOOM with its azimuth minus 60° (17.1), and the day's hidden ball. Flown with both eyes, so 10 flights.
+- **The seeds:**
+  - 111 to 120 are registered. The try-outs are 121 to 125.
+  - 106 to 110 are for the probes' throwaways. This registration's probes flew none.
+- **150 flights in all:** DAY 20, RIGHT 60, LEFT 60, AHEAD 10.
+
+### 17.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **DAY-SAME** (integrity) | The day's 10 LOOMs with both eyes, against one eye: the right's N_act at every frame, its fiber's spikes and the takeoff frame. And the left fiber | Equal on all 10, with the left fiber silent on all 10; or nothing is weighed |
+| **MIRROR** (integrity) | The left eye alone, with the right's 57 units, on each LEFT flight, against the right eye alone on its RIGHT flight | N_act at every frame, the spikes and the takeoff frame equal on all 30; or nothing is weighed |
+| **BLIND** (integrity) | Each side, on each of the 150 flights, whose frame equals its sky frame (17.2) on every frame | N_act 0 on every frame, and no spike; or nothing is weighed |
+| **LEFT** | The 10 LEFT LOOMs with both eyes | The fly takes off on all 10, each on a frame on which the left fiber spikes |
+| **CROSS** | Each fiber on the other side's flights, with both eyes: the left on the 30 RIGHT flights, the right on the 30 LEFT flights | No spike on any of the 60 |
+| **AHEAD** | The 10 AHEAD LOOMs with both eyes | The fly takes off on all 10 |
+| reported | see below | - |
+
+**Reported, not rows:**
+- RIGHT's 10 LOOMs: their takeoffs with one eye and with both;
+- the takeoffs on the 20 RECEDEs and PASSes, left against right;
+- each LOOM's takeoff frame and first-spike angle, left against right on the same seed;
+- each side's N_act peak;
+- for CROSS:
+  - on each of the 60 flights, the frames on which the far frame differs from its sky frame, and the far side's N_act on them;
+  - whether those are the flights 17.1's geometry names: every PASS, and RECEDEs 115 and 118, with 111 at the edge;
+- on AHEAD: which fiber spiked first, and whether both did;
+- for MIRROR: the largest difference between a left cell's value on a mirrored flight and the right cell's on the original.
+
+**The verdict:**
+- **SUPPORTED** (with both eyes, the fly escapes a loom on either side, each side by its own fiber, and the right side's day is unchanged): DAY-SAME, MIRROR and BLIND hold, and LEFT and CROSS hold.
+- **NOT SUPPORTED:** the integrity rows hold, and LEFT or CROSS misses.
+- If an integrity row misses, nothing is weighed.
+- **AHEAD is scored on its own.** It is not in the verdict.
+
+**What each miss would say:**
+- **BLIND** missing: a chain moved with no change in its frame. That is a slip in the code.
+- **LEFT** missing with MIRROR holding: the left eye's machinery is the right's mirror image, but the left's own 58 units, at their own places, do not drive its fiber to a spike on every loom. That is the left lattice's layout or its orientation (17.1's inference), not the mirror.
+- **CROSS** missing, with BLIND holding: the far fiber spiked on a flight whose far frame saw part of the ball.
+  - The far side's front units took the other side's ball, at its frame's edge, for a threat.
+  - On a PASS or a RECEDE, that is a false alarm by D1's rule.
+- **AHEAD** missing: a ball from straight ahead escapes the model on some flights.
+  - Its centre falls at or past each frame's front edge, where the units that can be active keep little of their front arm (17.1).
+  - The male CNS has no LPLC2 cell onto the other side's fiber, so a real fly would see such a ball with the two eyes' overlap. This model's frames do see about 10° past the midline, but their units there are cut short.
+
+### 17.4 Forecasts (written now, before any stage-9 code)
+
+| row | forecast | why |
+|---|---|---|
+| DAY-SAME | 97% | The right's chain is the day's code. The left frame cannot see a day LOOM while the fly takes off by 78° (17.1), and stage 1b's took off by 50.7° |
+| MIRROR | 88% | The left eye's cells, frame and pixel directions are the right's mirrored, exactly, and the threat's world has no ground (17.1). But the CPU eye sums a mirrored cell's pixels in the other order along a row, so its values may differ in the last bits. N_act counts units over thresholds, and moves only if a value sits on one |
+| BLIND | 99% | A frame that never changes gives the model nothing: its first frame only stores the picture, and a still picture gives no high-pass output (`flyDay.leadRows`' note). So a side that never sees the ball should count no unit, and drive its fiber not at all |
+| LEFT | 85% | The left's live units put one within 8.2 to 13.2 px of each LEFT LOOM's centre. That is as close as on the right's LOOMs that took off (7.1 to 14.1 px, in stages 1b and 6). But one or two units carry each takeoff (N_act peaked at 1 or 2 on stage 1b's LOOMs, and at 1 on stage 8's try-outs), and the left's are not at the right's places |
+| CROSS | 88% | The far frame sees part of the ball on 12 flights a side (17.1): the start of every PASS, and the first frame of two RECEDEs. Inference: what it sees shrinks toward its front edge as the ball leaves. Inward motion inhibits an arm, and a unit fires only with all four arms past threshold. The near eye saw the whole of such balls and stayed silent (stage 1b's and 6's sky-lead PASSes and RECEDEs, 40 of 40). But one unit's rise can fire a fiber (stage 8's try-out flight 21), and stage 1's PASSes without a lead fired 2 of 10 |
+| AHEAD | 40% | Both frames see each AHEAD ball from its first frame (17.1), and on seven of the ten a live unit lies within 16.7 px of its centre. But those units sit at the frames' front edges and keep only 12% to 30% of their front arm, which must pass its threshold too. 115's centre is in neither frame, and 118's and 119's nearest live units are 26.2 and 19.2 px off |
+| SUPPORTED | 63% | 0.97 × 0.88 × 0.99 × 0.85 × 0.88 = 0.63 |
+
+### 17.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayBinocular.mjs`:
+    - the constants and the flights;
+    - the mirrored path;
+    - the left side's chain;
+    - `runThreat2`: one flight with one side or two, each with its own fiber, and one takeoff;
+    - per side and frame, the pixels that differ from the side's sky frame;
+    - the rows' helpers.
+  - `tools/flyDayBinocularRun.mjs --registered | --tryout`: the 150 flights in node, into `brain/flyDay-stage9.json`. It prints no row.
+  - `tools/flyDayStage9Agg.mjs <run>`: the reader, committed before the run.
+  - `tools/ship/flyDayBinocular-selfcheck.mjs`: the pure gate, on the try-out seeds and on made-up series.
+  - `tools/flyDayBinocularSweep.mjs`: its mutation sweep. No mutant makes the gate fly a registered seed.
+- **Then the run:** `node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json`, committed unread. It is read once, with `node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json`.
+- **Estimated cost:** the 150 flights at about 2 to 4 s each; the sweep about an hour.
+
+### 17.6 NOT CHECKED (planned)
+
+- the page and the day act (stage 10);
+- any coupling between the two fibers: electrical synapses are not in the connectome's tables, and the one chemical synapse each way is left out;
+- LC4's part: the fibers are driven by the LPLC2 units only, as before, though 6,362 of the 11,224 synapses are LC4's;
+- the left eye's own map: it is the generic right eye's mirror image;
+- the left lattice's orientation in space: 17.1's inference, and Part 49's left calibration, which reads IN PART;
+- the two sides' synapse counts: both fibers keep the same weight;
+- the eyes' overlap in front: here each frame's values see about 10° past the midline, and each eye's cells 18°. This was not compared with the fly's own binocular overlap;
+- the arms clipped at the frame's edges: the model's own rule, kept, which leaves 14 right and 12 left units that can never be active;
+- looms from behind, from above, or between 10° and 50° to the side;
+- a world with the ground on: the threat's world has none, so the mirror is exact;
+- the takeoff's direction (stage 10), and what one fiber's spike alone does to the legs.
