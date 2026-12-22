@@ -14,6 +14,7 @@ import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoGpu } from "../../physics/learned/nedoWgsl.mjs";
 import { makeDatGpu } from "../../physics/learned/datWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ENG, "brain/rig-results/head-to-head113.json");
@@ -36,14 +37,17 @@ async function run() {
     const net = makeNedoGpu(dev, { manifest, bytes, ...use }), dg = makeDatGpu(dev, use);
     const gpu = { network: (i, p, q) => net.forward(i, p, q), dat: { fractions: (...a) => dg.fractions(...a) } };
     const res = { adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed", precondition: pre, steps, pairs: [] };
+    const card = await startCard();
     for (const k of H.ITERS) {
         const p = await H.runPair(k, W, gpu, { steps, onStep: (n) => { if ((n + 1) % 50 === 0) console.log(`  ${k} it: step ${n + 1}`); } });
         res.pairs.push(p);
         fs.writeFileSync(OUT, JSON.stringify(res) + "\n");   // a partial record survives a stopped run
     }
+    res.card = await card.end();
     res.line = H.lineOf(res.pairs.map((p) => ({ k: p.k, verdict: H.verdictOf(H.checksOf(p, steps)) })));
     fs.writeFileSync(OUT, JSON.stringify(res) + "\n");
     console.log(H.report(res));
+    console.log(res.card.line);
     exitCleanly(0);
 }
 

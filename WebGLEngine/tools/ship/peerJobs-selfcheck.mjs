@@ -416,6 +416,7 @@ sec("11. 2026-11-30: A RESULT CARRIES ITS DATA, A FAILED RESULT KEEPS ITS STATE,
     try {
         const T = path.join(tmp, "eng"), rrd = path.join(T, "brain", "rig-results"); fs.mkdirSync(path.join(T, "tools", "ship"), { recursive: true }); fs.mkdirSync(rrd, { recursive: true });
         fs.copyFileSync(new URL("./rigRunner.mjs", import.meta.url), path.join(T, "tools", "ship", "rigRunner.mjs"));
+        fs.copyFileSync(new URL("./cardState.mjs", import.meta.url), path.join(T, "tools", "ship", "cardState.mjs"));   // the runner reads the card around every phase
         fs.writeFileSync(path.join(T, "tools", "ship", "headToHead99Cmd.mjs"), 'if (args[0] === "search") {} if (args[0] === "fly") {} throw new Error("must not run");\n');
         fs.writeFileSync(path.join(rrd, "head-to-head99.json"), J({ report: ["BOTTOM LINE: VERDICT: X"] }));
         const run = (extra) => spawnSync(process.execPath, ["tools/ship/rigRunner.mjs", "--rounds", "99", "--workers", "1", ...extra], { cwd: T, encoding: "utf8", timeout: 60000 });
@@ -678,6 +679,9 @@ sec("13. 2026-12-07: THE GATE JOB, THE VERIFY JOB (AND AFTERVERDICT, AND A FRESH
         ok("!! the APPROVED gate runs on a peer that did not opt in (a signed job): in a worktree of its commit, `node <gate>` with the limit said; the result is ok with the gate's own output as peerjob.log, and `result` prints the verdict and the log's end and exits 0",
             w1.code === 0 && /running gate-pass: node tools\/ship\/pass-selfcheck\.mjs in .*, killed after 60 s/.test(w1.out) && /gate-pass: ok, result pushed/.test(w1.out) && d1 && d1.status === "ok" && d1.exit === 0 && J(d1.files) === '["peerjob.log"]' && d1.peer === "peer-a" &&
             /^  PASS  one row$/m.test(g(T, "--git-dir", origin, "show", "peer-jobs:results/gate-pass/peerjob.log").stdout) && res1.code === 0 && /"status": "ok"/.test(res1.out) && /--- 0 FAIL row\(s\) ---/.test(res1.out) && /all checks pass/.test(res1.out), w1.out.split("\n").slice(-3).join(" | "));
+        const cardLines = (g(T, "--git-dir", origin, "show", "peer-jobs:results/gate-pass/peerjob.log").stdout.match(/^\[peerjobs\] CARD .*$/gm) || []);
+        ok("!! a gate job's log ends with what the graphics card was doing before and after it (brain/CARD_STATE_2026-12-22.md: a gate can time the card, and one run was 23 times slower with nothing recorded): one line, QUIET, BUSY or UNKNOWN with the reason, and the console says the same",
+            cardLines.length === 1 && /^\[peerjobs\] CARD (QUIET|BUSY|UNKNOWN)\b/.test(cardLines[0]) && w1.out.includes(cardLines[0]), J(cardLines));
         S(["request", "--gate", "tools/ship/red-selfcheck.mjs", "--id", "gate-red"]);
         const w2 = W(["--run-requests"]), d2 = onRemote("results/gate-red/done.json") ? remoteJson("results/gate-red/done.json") : null, res2 = S(["result", "--id", "gate-red"]);
         ok("!! a peer that OPTED IN (--run-requests) runs an unsigned request at once; a red gate is the result at once, RED, final (no attempt counted, not tried again), its note counting the FAIL rows and quoting the first; `result` lists the FAIL rows and exits 1",

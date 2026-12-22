@@ -35,3 +35,18 @@ R1 to R3 are read once, from one gate job on Greener. The limits do not move aft
 ## 4. What this does not say
 
 It would not prove that a quiet card gives a true time, and it sees nothing that starts and ends between the two readings. It would have recorded H119's second run; whether it would have flagged it cannot be known.
+
+## 5. BUILT (2026-12-22, before the reading on Greener)
+
+**My count of nine was wrong: nineteen commands time a GPU kernel through node-webgpu.** I had counted from memory of the rounds; the gate's scan reads every command under `tools/ship/`, follows what it imports, and found ten more (H113, H133, H135, H136,
+H139, H141, H142, H143, `takeLifScale`, `takeReservoirGpu`). All nineteen now read the card before and after, keep both readings in their record and print the line. Four more open the device and report no GPU time (H111, H120, H131, H138): they are left out by
+name with the reason, and the gate asks that each is still such a command.
+
+The round runner reads the card around every phase and writes it in the phase's timing row and log. The peer runner reads it around every gate job and writes the line at the end of the job's log, which `result --full` shows.
+
+* **Gate:** `tools/ship/cardState-selfcheck.mjs`, 22 rows, 2 seconds here. The rows that run a stand-in `nvidia-smi` are skipped on Windows, where the only card asked is the real one.
+* **Sabotage:** 28, each red. One crashed the gate instead of failing a row; it was made again as a mutant that fails its row (K4b). The list is in the gate's header; one of the 28 is the peer runner's log line, held by `peerJobs-selfcheck`.
+* **Not covered:** a page that times itself in a browser. The browser rounds record what the page reports, and nothing here reads the card for them unless they go through the round runner or the peer runner.
+* **New commands on other branches:** H172 to H178's commands are not in this branch. If one of them times a GPU and does not read the card, the gate names it when they are merged.
+
+R1 to R4 are not read yet.

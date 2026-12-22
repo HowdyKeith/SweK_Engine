@@ -17535,6 +17535,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of tools/ship/winPathNative.mjs, the shim that spells every path as Windows does (brain/WIN_PATH_PROBE_2026-12-22.md): exit 0 alone, 26 sabotages red by name, one of them only after its row was tightened.",
     }),
+    since671: Object.freeze({
+        at: "the card's state at GPU timing runs, 2026-12-22", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/cardState-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of tools/ship/cardState.mjs, which reads the graphics card before and after every GPU timing run (brain/CARD_STATE_2026-12-22.md): exit 0, 27 sabotages red, one of them a crash of the gate and the other 26 by the row named.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

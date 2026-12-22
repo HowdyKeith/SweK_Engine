@@ -20,6 +20,7 @@ import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";
 import { headlessGpuSkipReason, configureVulkanIcd, resolveWebgpu, storageWords, noteNativeAdapter, runWgslComputeNative, LIVENESS_SENTINEL, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 import * as F from "../../brain/flyEyeView.mjs";
 import * as V from "../../brain/flyEngineView.mjs";
 import * as G from "../../brain/flyGatherWgsl.mjs";
@@ -278,10 +279,11 @@ export async function runBench({ size = BENCH_DEFAULTS.size, reps = BENCH_DEFAUL
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
     const cli = parseOrExit("flyGatherBench", BENCH_SPEC);
-    const r = await runBench({ size: cli.values["--size"], reps: cli.values["--reps"], warmup: cli.values["--warmup"], say: cli.flags.has("--json") ? () => {} : console.log });
+    const card = await startCard(), r = await runBench({ size: cli.values["--size"], reps: cli.values["--reps"], warmup: cli.values["--warmup"], say: cli.flags.has("--json") ? () => {} : console.log });
     if (r.skipped) { console.error("[flyGatherBench] no node-webgpu device here: " + r.reason); exitCleanly(3); }
     else {
-        if (!cli.flags.has("--json")) for (const l of formatReport(r)) console.log(l);
+        r.card = await card.end();
+        if (!cli.flags.has("--json")) for (const l of [...formatReport(r), "  ----  " + r.card.line]) console.log(l);
         console.log("BENCH_JSON " + JSON.stringify(r));
         if (cli.values["--out"]) fs.writeFileSync(cli.values["--out"], JSON.stringify(r, null, 1) + "\n");
         exitCleanly(0);
