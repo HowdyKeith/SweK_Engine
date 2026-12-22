@@ -107,7 +107,7 @@ console.log("1. *** THE GAP IS STRUCTURAL, and both halves of it are asserted ag
 console.log("\n2. *** THE POPULATION, and every entry's evidence is greppable in the file it names ***");
 {
     ok("the register holds " + C.COPIED.length + " copies and " + C.DERIVED.length + " derived works",
-        C.COPIED.length === 2 && C.DERIVED.length === 11);   // v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file)
+        C.COPIED.length === 2 && C.DERIVED.length === 12);   // v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file); 2026-12-22: render/tsncDecode.js (Intel's TSNC, notice beside it)
     for (const c of C.COPIED) {
         const src = read(c.path);
         ok("  " + c.path + " exists and contains the evidence recorded for it",
@@ -118,6 +118,7 @@ console.log("\n2. *** THE POPULATION, and every entry's evidence is greppable in
     let bad = [];
     for (const d of C.DERIVED) { const src = read(d.path); if (src === null || !src.includes(d.evidence)) bad.push(d.path); }
     ok("every DERIVED entry's evidence is present in its file too", bad.length === 0, bad.join(" ") || "all " + C.DERIVED.length);
+    ok("every DERIVED entry that names a notice file has it, with the full clause, and the file itself points there", C.DERIVED.filter((d) => d.noticeFile).length >= 1 && C.DERIVED.filter((d) => d.noticeFile).every((d) => { const t = read(d.noticeFile), s = read(d.path); return t && t.includes("Permission is hereby granted, free of charge") && t.includes("WITHOUT WARRANTY OF ANY KIND") && s && s.includes(d.noticeFile); }), C.DERIVED.filter((d) => d.noticeFile).map((d) => d.noticeFile).join(" "));
     ok("no path appears in both lists", C.COPIED.every((c) => !C.DERIVED.some((d) => d.path === c.path)));
 }
 
@@ -151,7 +152,9 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // And a registered copy may carry its notice IN THE FILE -- that is what MIT asks of a copy -- so those
     // are excluded by the register's own say-so, not by name here.
     const inFile = new Set([...C.COPIED, ...C.DERIVED].filter((e) => e.noticeInFile).map((e) => e.path));
-    const preexisting = all.filter((f) => !quoters.test(f) && !inFile.has(f));
+    // 2026-12-22: a notice file a register entry NAMES is that entry's own paper; the row in section 1 holds each one to the full clause.
+    const noticeFiles = new Set([...C.COPIED, ...C.DERIVED].map((e) => e.noticeFile).filter(Boolean));
+    const preexisting = all.filter((f) => !quoters.test(f) && !inFile.has(f) && !noticeFiles.has(f));
     // v4322 -- sixteen: vendor/three-webgpu/LICENSE arrived at v4319 (three 0.178's WebGPU build and TSL, beside r160), under
     // vendor/ where a vendored copy's notice belongs; the count moved by one and this line says why.
     //
@@ -179,17 +182,19 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // not, and vendoredLicences-selfcheck and this gate both went red on the merged tree). The count moved because the vendor tree grew; nothing outside vendor/ gained one.
     // SABOTAGED v4950, each alone and restored md5-identical: the notice count 35 -> 36 -> 1 red by name (the count row); the vendor/ count 34 -> 33 -> 1 red by name (the 34-of-35 row). And world/vendoredLicences.mjs's
     // vendor/hyparquet entry renamed -> 4 red by name in vendoredLicences-selfcheck (declared, exists, grant file on disk x2).
+    // 2026-12-22 -- thirty-six: vendor/nightglass-afterstrike/LICENSE (MIT) arrived with the bomber's effects at v4951, under vendor/ and in world/vendoredLicences.mjs. This gate was red from that
+    // ship until the slow gates were read (brain/SLOW_POOL_READ_2026-12-22.md): it is over the quick sweep's budget and the ship's after-verdict plan did not name it.
     ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, vendor/atlantis and vendor/abyssal-garden at v4939, and vendor/hyparquet and vendor/hyparquet-compressors at v4950), quoters and in-file copies aside",
-        preexisting.length === 35, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 34 of those 35 are under vendor/ -- the 35th is a packaged dependency, not engine code ***",
-        underVendor.length === 34 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+        preexisting.length === 36, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 35 of those 36 are under vendor/ -- the 36th is a packaged dependency, not engine code ***",
+        underVendor.length === 35 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",
         preexisting.filter((f) => !f.startsWith("vendor/") && !f.startsWith("tools/strict-libm-pkg/")).length === 0);
     // *** THE ONES THAT DO NOW ARE REGISTERED AND SAY SO. *** Every in-file notice outside vendor/ must be a
     // register entry with noticeInFile, and every such entry must really carry the clause.
-    const outside = all.filter((f) => !f.startsWith("vendor/") && !f.startsWith("tools/strict-libm-pkg/") && !quoters.test(f));
+    const outside = all.filter((f) => !f.startsWith("vendor/") && !f.startsWith("tools/strict-libm-pkg/") && !quoters.test(f) && !noticeFiles.has(f));
     ok("every remaining notice outside vendor/ is a REGISTERED copy that declares noticeInFile: " + [...inFile].join(", "),
         outside.every((f) => inFile.has(f)) && [...inFile].every((f) => outside.includes(f)),
         "found: " + (outside.join(" ") || "none") + " -- an unregistered one here is a copy nobody papered");
@@ -264,7 +269,7 @@ console.log("\n5. *** THE FILE THAT STATED THE OBLIGATION STATED IT WRONG ***");
         C.DERIVED.some((d) => d.path === "shaders/ashimaNoise.mjs") &&
         !C.COPIED.some((c) => c.path === "shaders/ashimaNoise.mjs"));
     report("*** AND THE REGISTER REFUSES TO RULE ON THE PORTS. *** Whether a re-implementation is a " +
-        "'substantial portion of the Software' is a legal judgement, not a grep result. The nine DERIVED " +
+        "'substantial portion of the Software' is a legal judgement, not a grep result. The DERIVED " +
         "entries are recorded with their attributions and are NOT called a compliance gap -- claiming either " +
         "way would be this file pretending to an authority it does not have.");
 }
@@ -302,7 +307,7 @@ console.log(fails ? "\nFAIL -- " + fails + " check(s)" : "\nALL GREEN");
 console.log("unchecked here: WHETHER THE REPRODUCED LICENCE TEXT MATCHES UPSTREAM'S OWN FILE. This sandbox " +
     "has no network, so both notices were written from the standard MIT form under the stated copyright " +
     "holder and are LABELLED as reproduced rather than fetched -- section 4 asserts the label, which is the " +
-    "most this can honestly do. Also unchecked: whether the nine DERIVED works owe anything at all, which " +
+    "most this can honestly do. Also unchecked: whether the DERIVED works owe anything at all, which " +
     "is a legal judgement this gate deliberately declines; whether the two copies are the WHOLE population, " +
     "since the search was for third-party copyright lines in .js/.mjs/.glsl/.wgsl and a copy carrying no " +
     "notice at all would be invisible to it by definition; and the DENSO WAVE trademark notice in " +

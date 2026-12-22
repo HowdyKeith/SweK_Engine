@@ -128,6 +128,10 @@ export const DERIVED = Object.freeze([
     // v4935: the splat GPU sort (main's PlayCanvas line, v4933) carries PlayCanvas's WGSL with their full MIT notice in its header; the copy census found it unregistered.
     { path: "render/splatSortGPU.mjs", upstream: "playcanvas/engine", spdx: "MIT", evidence: "The WGSL below is theirs",
       noticeInFile: true },
+    // 2026-12-22: Intel's TSNC reader (arrived at v4951) carries Intel's notice in a file of its own, like the two copies above, and no register named it. It is a reader written from
+    // Intel's format document, so it is DERIVED; tools/ship/copiedOutsideVendor-selfcheck.mjs went red on the notice, and nothing at that ship ran it.
+    { path: "render/tsncDecode.js", upstream: "intel/tsnc", spdx: "MIT", evidence: "Written from Intel's published file-format document",
+      noticeFile: "render/tsnc-LICENSE.txt" },
 ]);
 
 /** The MIT sentence this round turned on, so a gate can assert against the words rather than a paraphrase. */
