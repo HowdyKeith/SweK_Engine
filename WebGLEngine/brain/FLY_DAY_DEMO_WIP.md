@@ -396,3 +396,14 @@ Integrity passed: 33 flights, whole, and G0 on section 47's LOOM gives the chain
 2. A 30-degree ball that **starts to move abruptly** near the low end of the azimuth band (about 51 to 55 degrees) makes one unit flicker 3 to 5 frames after the start, in the model itself (8.2, 7.4), and so fires the Giant Fiber. The dense readout sees the same onsets.
 3. **Either 0.5 s lead-in removes it on the card**: 1b, both arms 30/30, with PASS 1 and 9 silent. The run-up, a predator already moving, is the one a demo should use.
 4. Still owed: **D3 on the rig**, for stage 1 and both 1b arms.
+
+### 7.5 What the rig is asked for
+
+One peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes, on a hardware adapter, all three registered sets:
+- stage 1, on the `DAY_JSON` line, read with `tools/flyDayStage1Agg.mjs`;
+- stage 1b arm S, on the `DAY1B_SKY_JSON` line, read with `tools/flyDayStage1bAgg.mjs`;
+- stage 1b arm R, on the `DAY1B_RUNUP_JSON` line, read with `tools/flyDayStage1bAgg.mjs`.
+
+Each line is committed unread, then read once. The rows not read here (D3, D3b) are read from those lines. D1, D2, D4 and E on the rig are a second, hardware reading of the same registered rows, and are reported beside the SwiftShader ones.
+
+Section 3 of that gate was extended to the 1b arms after 7.4's read. Only what the gate runs changed; no row or bound did. The page gate still passes 12/12 here, where section 3 is skipped (software).

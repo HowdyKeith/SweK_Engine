@@ -83,7 +83,7 @@ if (!why) {
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }
 
-sec("3. the registered run, on a HARDWARE adapter only (written on the DAY_JSON line, graded by no row here)");
+sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line) and stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON), graded by no row here");
 if (!why) {
     const probe = await X.runDay({ size: 32, tryout: true, hardware: true });
     if (probe.skipped || probe.failed) say(`no hardware launch here (${probe.reason}): the registered run is not made by this gate (its software read is the command's own run)`);
@@ -93,6 +93,13 @@ if (!why) {
         ok("the registered run ran on a named hardware adapter: 30 runs, cube 256, D2 made, no page error", !r.skipped && !r.failed && r.software === false && r.page.runs.length === 30 && r.size === 256 && !!r.d2 && r.pageErrors.length === 0);
         say(`the registered run took ${((performance.now() - t) / 1000).toFixed(1)} s; it is the next line, whole, and is read with tools/flyDayStage1Agg.mjs after it is committed`);
         console.log("DAY_JSON " + JSON.stringify(r));
+        // stage 1b's two arms (section 7), for D3b: each printed whole on its own line, read with tools/flyDayStage1bAgg.mjs after it is committed
+        for (const lead of ["sky", "runup"]) {
+            const t1 = performance.now(), q = await X.runDay({ size: 256, hardware: true, tryout: false, stage: "1b", lead });
+            ok(`stage 1b arm ${lead} ran on a named hardware adapter: 32 runs, cube 256, D2 with the lead, no page error`, !q.skipped && !q.failed && q.software === false && q.page.runs.length === 32 && q.size === 256 && !!q.d2 && q.d2.lead === lead && q.pageErrors.length === 0);
+            say(`stage 1b arm ${lead} took ${((performance.now() - t1) / 1000).toFixed(1)} s; it is the next line, whole`);
+            console.log(`DAY1B_${lead.toUpperCase()}_JSON ` + JSON.stringify(q));
+        }
     }
 }
 
