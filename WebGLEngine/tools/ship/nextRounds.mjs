@@ -5653,6 +5653,27 @@ export const NEXT_ROUNDS = [
         why: "Evidence for the default decision where the combination has not been flown.",
     },
     {
+        id: "bomber-default-green",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-DEFAULT-GREEN.md): the old jet against the new default, plain fight, head-on, green gunners, scales 2 and 4; seeds 5501-5532; not yet flown",
+        what: "No jet fight has been flown against green gunners, and the new default not on the plain fight the page flies.",
+        how: "Registered: the plain BF.build fight, jet: \"fighting\" against the default; the collision check; four readings.",
+        why: "Whether the new default holds against the weakest gunners.",
+    },
+    {
+        id: "bomber-default-beam",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-DEFAULT-BEAM.md): the old jet against the new default, plain fight, the beam, regular gunners, scales 2 and 4; seeds 5601-5632; not yet flown",
+        what: "On the LINE-UP arena the old jet on the beam brought down none and lost 88 of 96 jets; the new default has not been flown on the beam.",
+        how: "Registered: the plain BF.build beam fight, jet: \"fighting\" against the default; the collision check; four readings.",
+        why: "Whether the new default changes the beam.",
+    },
+    {
+        id: "bomber-default-collisions",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-DEFAULT-COLLISIONS.md): the new default with and without spacing, plain fight, head-on, scale 2, 64 seeds (5701-5764); jets on jets, rams, gunfire, the kill; not yet flown",
+        what: "Jet-jet collisions at scale 2 moved from 2 to 10 between 32-seed rounds; too noisy to read.",
+        how: "Registered: the plain BF.build fight at the default, spaced with the spacing round's aim parts or not, on 64 seeds; the collision check; four readings.",
+        why: "How many jet-jet collisions the default has, and whether spacing cuts them.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
