@@ -8145,3 +8145,28 @@ Raw results: `brain/rig-results/head-to-head175.json`. All three validity checks
 - **What it means for the fly rounds:** at this drive about 1 trial in 50 runs away, in the published model as in the port. A 10-seed round meets at least one about one time in five, and one such trial moves a mean, so strong-drive rounds should count tipped seeds and report medians or untipped means beside the plain mean.
 - Away from the runaway the two agree to 0.2% in spikes and 0.4% in MN9.
 - **Predictions: 3 of 4.** V passes (90%): hit. ALIKE (60%): hit. Port rate 5 to 20% (75%): missed (2.5%). Brian2's rate 1 to 10% (65%): hit.
+
+## Round H177, REGISTERED 2026-12-22 -- the resident step with its contact pairs found on the GPU, on Greener's GTX 1080
+
+**Why.** H139: with self-contact, the resident step is 1.55x slower than the lab's per-iteration path. H140: it is slower without contact too, and the untested suspect is H135's `dispatchWorkgroupsIndirect`, which exists only so that a halt can zero the rest of a step. NeDO Web Sim (@ 574f9d9) searches for pairs on the device and never halts. `physics/learned/nedoResidentPairs.mjs` does the same for our step (its idea, our code): a brute-force search at every snapshot refresh, in the host detector's own order, with every dispatch direct and one readback a step.
+
+**Arms.** NeDO's released weights, the lab's exact gradient, 150 steps from rest, each arm on its own trajectory, interleaved step by step with the order rotated.
+- DRAPE (10 iterations) and FOLD (5), self-contact on: **L** per-iteration, H134's network, GPU DAT (H109); **R** H135's resident step, H134's network; **G** the new step, H134's network; **LT** and **GT**: L and G with H176's tiled network.
+- TWIST (20 iterations), no self-contact: **I** the resident step with indirect dispatches; **D** the same with direct ones; **L0** per-iteration; **DT** D with the tiled network. H134's network unless named.
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware;
+2. every arm finishes 150 steps, finite, pins on target;
+3. L and G each carry pairs on at least 10 DRAPE steps;
+4. **the same step:** on DRAPE and FOLD, driven by L for 150 steps, G and R take each step from the same state and end within **5e-6 m** of each other, and their pair lists differ only by pairs whose distance is within **1e-6 m** of the 0.02 m query radius (the host searches in float64, the device in float32).
+
+**Verdict,** three parts, on the median ms per step:
+- **SELF-CONTACT: WORTH IT** if G is at most **0.8 x L** on both DRAPE and FOLD, else NOT WORTH IT;
+- **WITH THE TILED NETWORK: WORTH IT** if GT is at most **0.8 x LT** on both, else NOT WORTH IT;
+- **INDIRECT DISPATCH: THE COST** if D is at most **0.8 x I** on TWIST, else NOT THE COST.
+
+If the network H176 picks has its part WORTH IT, the lab's self-contact sheets move to the new step in a later, gated change.
+
+**Seen before registering,** on this box's emulated GPU: G against R from the same start gave the same bits and the same pair buffers on FOLD steps 0 to 3 and DRAPE steps 50 to 57 (up to 269 pairs), and again with a 60-pair buffer that overflowed and retook the step. Emulated times say nothing about the card. Nothing has run on Greener.
+
+**Predictions.** Checks all hold 80%. SELF-CONTACT WORTH IT 55%. WITH THE TILED NETWORK WORTH IT 65%. INDIRECT THE COST 65%. G at most 0.7 x R on DRAPE 75%.
