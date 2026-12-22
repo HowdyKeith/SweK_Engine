@@ -13304,3 +13304,9 @@ shape, so its device cost should be U_TQ's. The next step is a chain and page ch
 to the CPU on the device, and the chain with U_TQN stays within 1.25 x the chain. U_TQ's ratio there was 1.221-1.230 in section 200, so the
 margin is small, and the check has to measure it, not assume it. Then the switch is Keith's call. **The crop-normalised loss now holds at
 both sizes:** it took 1.63 % off U_TH (section 212) and 1.30 % off U_TQ.
+
+**A correction to this section's C1 line, and to sections 208's and 212's (2026-12-22, after 2c7cacbbe).** Each says the reference's chain
+"beats the noisy input and Bt on 48 of 48". That is not what C1 counts. C1 counts the scenes on which the new net's chain beats the noisy
+input, and those on which the reference's chain does: 48 and 48 of 48 in all three rounds, so C1 holds in each. Against Bt the references are
+lower on fewer scenes: U_TH on 35 of 48 (round 94) and 32 of 48 (round 95), U_TQ on 36 of 48 (round 98), as the tables against Bt give for
+rounds 95 and 98. No verdict changes: none of the hypotheses is against Bt.

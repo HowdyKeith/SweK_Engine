@@ -835,9 +835,17 @@ console.log("\n6l. ROUND 98's VERDICT (section 218), RE-DERIVED FROM THE COMMITT
         i218 > pre.indexOf("## 217. ") && pre.indexOf("(Section 218 is held for round 98's verdict.)") < i218 && /H98 HOLDS/.test(s218) && /\*\*U_TQN qualifies by section 217's rule:\*\*/.test(s218) &&
         ["P1", "P2", "P3", "P4"].every((k) => new RegExp("\\*\\*" + k + "\\*\\* \\([^\\n]*\\): held").test(s218)) && /\*\*Its first attempt exited 1 after about ten hours\*\*/.test(s218) &&
         /committed unread at 5569223a/.test(s218) && /\| H98, U_TQN against U_TQ \| \*\*\+1\.30 %\*\* \| 35 of 48 \| \*\*0\.00029\*\* \|/.test(s218) && /Then the switch is Keith's call/.test(s218));
+    // the correction: C1 is each chain against the NOISY input; the references against Bt are 35, 32 and 36 of 48 (rounds 94, 95, 98)
+    const t94 = rd("render/denoise-results-upscale-wide-r94.json").tables, t95 = rd("render/denoise-results-upscale-balanced-r95.json").tables;
+    ok("  section 218's correction: C1 counts the new nets and the references against the noisy input, 48 of 48 each in rounds 94, 95 and 98; against Bt the references are lower on 35, 32 and 36",
+        [[t94.UH, t94], [t94.UW, t94], [t94.UL, t94], [t95.UH, t95], [t95.UW, t95], [t95.UL, t95], [Tb.UR, Tb], [Tb.UN, Tb]].every(([a, t]) => lower(a, t.noisy) === 48) &&
+        lower(t94.UH, t94.bt) === 35 && lower(t95.UH, t95.bt) === 32 && lower(Tb.UR, Tb.bt) === 36 && /\*\*A correction to this section's C1 line/.test(s218) &&
+        /U_TH on 35 of 48 \(round 94\) and 32 of 48 \(round 95\), U_TQ on 36 of 48 \(round 98\)/.test(s218));
     // SABOTAGED (in the committed files and section 218, each restored byte-identical): Z1 H98's p typed 0.00029, Z2 the cache's hits typed 47,
     //   Z3 the baseline's commit typed 3b0075c3, Z4 section 218 calling P3 missed, Z5 it leaving the failed attempt out, Z6 its table reading
     //   36 of 48 -> 1 red each; Z7 one U_TQN grade nudged 1 % -> 3 red.
+    //   The correction's row, each in its own worktree: Z8 the correction saying U_TQ beats Bt on 48 of 48 -> 1 red; Z9 one round 94 Bt grade set
+    //   below U_TH's -> 3 red.
 }
 
 console.log("\n6f. ROUND 93 (section 205): Bt_L AGAINST Bt WITH THE LIGHTS MOVING -- A TEST ONLY");
