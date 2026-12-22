@@ -9,8 +9,9 @@ import * as D from "./flyDayChaseShow.mjs";
 const nearest = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.ceil(p * s.length) - 1))] : null; };
 
 export async function chaseActOnPage({ wiring = C.DAY_CHASE.card.wiring, delay = C.DAY_CHASE.card.delay, lives = C.cardLives(), canvases = null, every = 10, pace = null, stop = null, onLife = null,
-    now = () => performance.now(), yieldNow = () => new Promise((r) => setTimeout(r, 0)) } = {}) {
-    const g = canvases ? { top: canvases.world.getContext("2d"), circuit: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null, lib = C.wiringOf(wiring), out = [];
+    now = () => performance.now(), yieldNow = () => new Promise((r) => setTimeout(r, 0)), lib: given = null } = {}) {
+    // lib: stage 4b's day (section 12) hands its own read-out (brain/flyDayLesion.chaseLibOf, lesions included); absent, the wiring's
+    const g = canvases ? { top: canvases.world.getContext("2d"), circuit: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null, lib = given || C.wiringOf(wiring), out = [];
     for (const seed of lives) {
         const life = new C.ChaseLife({ delay }).reset(seed), ms = [], trace = [], trail = [[life.x, life.y]], ptrail = [[life.px, life.py]], es = [];
         let early = false;

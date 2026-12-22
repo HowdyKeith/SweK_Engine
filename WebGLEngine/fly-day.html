@@ -10,7 +10,9 @@
      the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only) and the forage act (section 10;
      brain/flyDayForagePage.forageActOnPage, the same code tools/ship/flyDay.mjs --stage 3 runs; its "Measure" plays RECOV draw 9's two registered card days and prints their returns: C1 is read by
      tools/flyDayStage3Agg.mjs against the key path's file, not here), and the chase act (section 11; brain/flyDayChasePage.chaseActOnPage, the same code tools/ship/flyDay.mjs --stage 4a runs; its
-     "Measure" plays the two registered card lives with fly:medial at 30 ms and prints their scores: C1 is read by tools/flyDayStage4aAgg.mjs, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     "Measure" plays the two registered card lives with fly:medial at 30 ms and prints their scores: C1 is read by tools/flyDayStage4aAgg.mjs, not here), and the day (section 12, stage 4b;
+     brain/flyDayWholePage.dayOnCard, the same code tools/ship/flyDay.mjs --stage 4b runs: every act in order on one clock, with the lesion switches, then the night's portrait and the honesty strip;
+     its "Measure" plays the two registered card days intact and prints each act's figures and the portrait's hash: CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -32,7 +34,7 @@
 <body>
 <header>
   <h1>A Day in the Life</h1>
-  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option></select></label>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option></select></label>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
   <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
@@ -53,6 +55,12 @@
   <label>delay <select id="chaseDelay"><option value="0">0 ms</option><option value="1">10 ms</option><option value="2">20 ms</option><option value="3" selected>30 ms</option><option value="4">40 ms</option><option value="5">50 ms</option></select></label>
   <label>life <input id="chaseLife" type="number" min="0" max="199" value="0"></label>
   </span>
+  <span id="dayControls" style="display:none">
+  <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
+  <label>silence, in the chase <select id="dayChase"><option value="">nothing</option></select></label>
+  <label>in forage <select id="dayForage"><option value="">nothing</option></select></label>
+  <label><input id="dayGf" type="checkbox" style="width:auto"> cut the Giant Fiber's output</label>
+  </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
   <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button>
 </header>
@@ -64,6 +72,8 @@
     <canvas id="eye" width="480" height="270"></canvas>
     <h2 id="h-gf">The Giant Fiber</h2>
     <canvas id="gf" width="480" height="120"></canvas>
+    <h2 id="h-portrait" style="display:none">The night: the day's record, drawn by a rule</h2>
+    <canvas id="portrait" width="720" height="720" style="display:none"></canvas>
   </div>
   <aside>
     <p id="stats">starting the GPU...</p>
@@ -85,6 +95,12 @@
        carry the male connectome's synapse counts as weights; DNa02 right less left is the turn. Nothing was trained. The circuit sees the bearing 30 ms late, a delay chosen from flying flies' pursuits.
        The fly walks at 2 cm/s and stands when within 0.3 cm; the passer is a path that meanders, not a fly. These are stand-ins. Switch the wiring to see what the cells' places do: with no places the
        command is a switch, which overshoots at this delay; with no command the fly walks straight on.</p>
+    <p id="dayText" style="display:none">The day: the morning's walk out under the landmarks (the orient act to tick 1,000), forage, the threat, the chase, and the evening's walk home (the orient act's
+       last 500 ticks), on one clock of 10 ms ticks. Each act is its own world with its own seed: nothing carries between them but the clock and the record, and the order is a script. Silence a class of
+       cells and watch what it costs: one eye's LC10a, the front or back of their sheet, an AOTU type or one DNa02 in the chase; the PPL1 or PAM teachers in forage (a silenced teacher teaches nothing,
+       and the others teach as before); or cut the Giant Fiber's output, so it spikes and nothing moves. The chase's read-out stays the intact fly's, so a lesion is not hidden by re-calibrating. At night
+       the day's record is drawn by the rule below.</p>
+    <div id="dayStrip" style="display:none"></div>
   </aside>
 </main>
 <script type="module">
@@ -97,22 +113,27 @@ import * as P3 from "/brain/flyDayForagePage.mjs";
 import * as S3 from "/brain/flyDayForage.mjs";
 import * as P4 from "/brain/flyDayChasePage.mjs";
 import * as S4 from "/brain/flyDayChase.mjs";
+import * as PW from "/brain/flyDayWholePage.mjs";
+import * as Wh from "/brain/flyDayWhole.mjs";
+import * as LS from "/brain/flyDayLesion.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
-let device = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null;
+let device = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null, forageClasses = null;
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
 const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
 const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and the frame the looming circuit sees", "The Giant Fiber", "Measure the 30 runs"],
   orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"],
   forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"],
-  chase: ["The two flies, from above", "The tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "The passer's bearing", "Measure the 2 card lives"] };
+  chase: ["The two flies, from above", "The tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "The passer's bearing", "Measure the 2 card lives"],
+  day: ["The act, from outside", "The act's circuit", "The act's trace", "Measure the 2 card days"] };
 function showAct() {
   const a = el("act").value, t = ACT_TEXT[a];
   el("threatControls").style.display = a === "threat" ? "" : "none"; el("orientControls").style.display = a === "orient" ? "" : "none"; el("orientText").style.display = a === "orient" ? "" : "none";
   el("forageControls").style.display = a === "forage" ? "" : "none"; el("forageText").style.display = a === "forage" ? "" : "none";
   el("chaseControls").style.display = a === "chase" ? "" : "none"; el("chaseText").style.display = a === "chase" ? "" : "none";
+  for (const id of ["dayControls", "dayText", "dayStrip", "h-portrait", "portrait"]) el(id).style.display = a === "day" ? "" : "none";
   el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
 }
 async function playOrient() {
@@ -169,12 +190,58 @@ async function measureChase() {
   stats.textContent = `the 2 registered card lives, ${r.wiring} at ${r.delay * S4.DAY_CHASE.tickMs} ms:` + r.lives.map((x) => `\nlife ${x.seed}: in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks, first in front at tick ${x.scores.first}, ${x.scores.stood} ticks standing`).join("") +
     "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage4aAgg.mjs from tools/ship/flyDay.mjs --stage 4a's file)";
 }
+function fillDay() {
+  const sel = el("dayChase");
+  for (const [n, cells] of Object.entries(LS.CHASE_CLASSES)) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} (${cells.length} cell${cells.length > 1 ? "s" : ""})`; sel.appendChild(o); }
+  const strip = el("dayStrip"), add = (t, c) => { const p = document.createElement("p"); p.textContent = t; if (c) p.style.color = c; strip.appendChild(p); };
+  add("The portrait's rule:", "var(--ink)"); for (const l of Wh.ruleLines()) add(l);
+  add("The honesty strip, what drives each part and its registered verdicts (quoted from brain/FLY_DAY_DEMO_WIP.md):", "var(--ink)"); for (const l of Wh.stripLines()) add(l);
+}
+async function dayKit() {
+  const kit = await kitForage();
+  if (!forageClasses) {
+    forageClasses = LS.forageClassesOf(kit.circuit); const sel = el("dayForage");
+    for (const n of ["PPL1", "PAM"]) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} (${forageClasses[n].length} teachers)`; sel.appendChild(o); }
+  }
+  return kit;
+}
+const daySummary = (r) => {
+  const o = r.orient, f = r.forage, t = r.threat, c = r.chase, lines = [];
+  if (o && typeof o.orient === "number" && typeof o.home === "number") lines.push(`morning and evening: orient score ${o.orient.toFixed(3)}, home score ${o.home.toFixed(3)}`);
+  if (f) lines.push(`forage: landed ${f.visits.map((v) => (v.go ? "1" : "0")).join("")}, return ${f.ret.toFixed(3)}`);
+  if (t) lines.push(`the threat: ${t.spikes.length} Giant Fiber spikes, ` + (t.takeoffFrame !== null ? `jumped at ${t.takeoffFrame * 10} ms` : "no jump"));
+  if (c) lines.push(`the chase: the passer in front on ${c.scores.inFront} of ${c.scores.scored} scored ticks (${(100 * c.scores.inFront / c.scores.scored).toFixed(1)}%)`);
+  lines.push("the clock: " + r.clock.map((s) => `${s.act} ${s.from}-${s.to}`).join(", "));
+  if (r.portrait) lines.push(`the portrait: ${r.portrait.strokes} lines, ${r.portrait.segments} segments, hash ${r.portrait.hash}`);
+  return lines.join("\n");
+};
+async function playDay() {
+  stopped = false;
+  const kit = await dayKit(), k = Math.max(0, Math.min(99, Math.round(Number(el("dayK").value) || 0))), ch = el("dayChase").value, fo = el("dayForage").value;
+  const lesion = { chase: ch ? LS.CHASE_CLASSES[ch] : [], forage: fo ? forageClasses[fo] : [], gfCut: el("dayGf").checked };
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+  const named = [ch && "the chase's " + ch, fo && "forage's " + fo, lesion.gfCut && "the Giant Fiber's output"].filter(Boolean);
+  const r = await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, check: false, stop: () => stopped, picture: true,
+    onAct: (act) => { stats.textContent = `day ${k}: the ${act} is done`; } });
+  if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+  stats.textContent = (r.early ? `stopped (day ${k})` : `day ${k}${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(r);
+}
+async function measureDay() {
+  const kit = await dayKit(), out = [];
+  for (const k of PW.registeredCardDays()) {
+    const r = await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, canvases, picture: true, onAct: (act) => { stats.textContent = `measuring: card day ${k}, the ${act} is done`; } });
+    if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+    out.push(`card day ${k}:\n` + daySummary(r));
+  }
+  stats.textContent = out.join("\n") + "\n(CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs from tools/ship/flyDay.mjs --stage 4b's file)";
+}
 
 async function play() {
   if (busy) return; lock(true);
   if (el("act").value === "orient") { try { await playOrient(); } catch (e) { stats.textContent = "the life failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await playForage(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
@@ -192,6 +259,7 @@ async function measure() {
   if (el("act").value === "orient") { try { await measureOrient(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "day") { try { await measureDay(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
     const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
@@ -210,7 +278,7 @@ try {
   const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
   const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
   stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
-  fillForageFlies();
+  fillForageFlies(); fillDay();
   el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; showAct(); lock(false);
 } catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
 </script>

@@ -20,7 +20,7 @@ export function weightsFromJsonl(text, s) {
 }
 
 export async function orientActOnCard({ device, weights = null, fly = "PLASTIC-1", lives = registeredCardLives(), arm = W.DAY_ORIENT.card.arm, size = W.DAY_ORIENT.card.size, canvases = null, every = W.DAY_ORIENT.bounds.every,
-    now = () => performance.now(), pace = null, ticks = null, stop = null, onLife = null, check = true, kit = {} }) {
+    now = () => performance.now(), pace = null, ticks = null, stop = null, onLife = null, check = true, kit = {}, onStep = null }) {
     const K = { buildField: V.buildField, capture: captureLiveCubemap, keyView: W.keyView, ...kit };   // kit: the pure gate's stand-ins (no device)
     const bg = [V.FIELD.sky[0] / 255, V.FIELD.sky[1] / 255, V.FIELD.sky[2] / 255, 1], out = [];
     const g = canvases ? { top: canvases.world.getContext("2d"), ring: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null;
@@ -48,6 +48,7 @@ export async function orientActOnCard({ device, weights = null, fly = "PLASTIC-1
                         S.drawRing(g.ring, { ring: lastRing, th: life.th, phi: h.phi, t: life.t }); S.drawTrace(g.trace, live);
                     }
                     if (pace) await pace(life);   // a page's slow motion, after the clock is read
+                    if (onStep) await onStep(life, h);   // stage 4b's day (section 12): after each tick, the fly as it now stands; absent, nothing changes
                 },
             });
             const rec = { seed, arm, fly, ...res, err, full, ms };

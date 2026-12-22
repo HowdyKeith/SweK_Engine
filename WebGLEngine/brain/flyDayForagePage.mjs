@@ -23,7 +23,7 @@ export async function loadKit({ fetchBytes = async (u) => { const r = await fetc
 const nearest = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.ceil(p * s.length) - 1))] : null; };
 
 export async function forageActOnPage({ kit, fly = S.DAY_FORAGE.card.fly, lives = registeredCardLives(), canvases = null, every = 10, pace = null, stop = null, onLife = null, now = () => performance.now(),
-    yieldNow = () => new Promise((r) => setTimeout(r, 0)) }) {
+    yieldNow = () => new Promise((r) => setTimeout(r, 0)), onEvent = null }) {
     const g = canvases ? { top: canvases.world.getContext("2d"), mb: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null, fam = S.familiesOf(kit.teach), out = [];
     for (const seed of lives) {
         const f = S.flyOf(fly, kit), life = new S.ForageLife({ order: "alt", nk: kit.circuit.nk }).reset(seed), ms = [], trail = [[0, 0]];
@@ -36,6 +36,7 @@ export async function forageActOnPage({ kit, fly = S.DAY_FORAGE.card.fly, lives 
             if (stop && stop()) { early = true; break; }
             const t0 = now(), v = life.advance(f); ms.push(now() - t0);
             if (v) { ev = { kind: v.landTick === life.tick ? "land" : "smell", go: v.go, us: v.us }; if (ev.kind === "smell") { resp = S.responsesOf(f, life.lastX); drive = v.drive; go = v.go; } }
+            if (v && onEvent) await onEvent(life, v, ev, resp);   // stage 4b's day (section 12): each smell and landing, with the responses drawn; absent, nothing changes
             if (life.tick % 5 === 0) trail.push([life.x, life.y]);
             if (g && (v || life.tick % every === 0 || life.done)) draw();
             if (pace) await pace(life); else if (life.tick % every === 0) await yieldNow();

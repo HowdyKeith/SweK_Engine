@@ -1630,3 +1630,102 @@ How the day runs:
   - whether a viewer can tell a lesioned day's portrait from an intact one (no row asks it);
   - any portrait rule but 12.2's.
 - **The rig's time** (T), here.
+
+### 12.7 Stage 4b built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the lesions | `brain/flyDayLesion.mjs` | 12.2's chase circuit with silenced cells and its fixed read-out stage (`chaseLibOf`), the classes and the matched draws, p; forage's teachers silenced (`teachLesioned`) and its classes |
+| the day, the portrait, the strip | `brain/flyDayWhole.mjs` | 12.2's day in node (`dayInNode`: the orient life held at HOME_AT while forage and the chase run; node has no threat act), the clock and the record, the portrait rule (`portraitOf`), the strip |
+| the key path | `tools/flyDayWholeRun.mjs --registered \| --tryout` | the 100 days (DAY) and the lesion rows into one key file, in forked workers; node's whole forage day and chase trace for the two card days (CARD's node side); prints no row |
+| the reader | `tools/flyDayStage4bAgg.mjs <key> <card>` | the integrity checks, DAY, CARD, EYE, PPL1, the predictions, the reported figures, the verdict |
+| the page's half | `brain/flyDayWholePage.mjs` | the day on the card: the orient life on the GPU card, held at the middle tick while forage, the threat (the card chain) and the chase run, then the evening; the record; the night's portrait, drawn |
+| the card command | `tools/ship/flyDay.mjs --stage 4b [--tryout]` | the two card days whole; the page's segments kept for PORTRAIT |
+| the page | `fly-day.html`, act "the day (stage 4b)" | a registered day 0 to 99; the switches (a chase class, a forage teacher, the Giant Fiber's output); the portrait, the strip; Play, Stop, Measure |
+| the pure gate | `tools/ship/flyDayWhole-selfcheck.mjs` | **95/95.** Only try-out lives are run. It covers the constants against 12.2's and 12.3's text, the silenced circuit and the read-out written again, the teachers and the draws, the day in node against each act's own module, the portrait rule written again, the strip against this note, the runner, the reader on scripted files, the page's half in node, the command on a scripted page, the page's text |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1f, 1g and 2e added) | **47/47** (all sections; the stage-4b ones alone, `--4b-only`, 20/20). 1f: the command's try-out day against node by each act's own rule, and the page's record and stored segments. 1g: the lesion switches on the card (below). 2e: the day act played on a registered day and stopped in its morning (no act's score is made) |
+| the sweep | `tools/flyDayWholeSweep.mjs` | **137 mutants, all red, in the first full run:** 121 against the pure gate and 16 against the page gate's stage-4b sections (`--4b-only`: 1f, 1g and 2e). They include the four hooks below and the page's lesion path. No mutant makes a gate run a registered life |
+
+**The older gates**, re-run after the hooks below and after the last edit of `tools/ship/flyDay.mjs`: flyDay-selfcheck 79/79, flyDayCompass-selfcheck 89/89, flyDayForage-selfcheck 111/111, flyDayChase-selfcheck 89/89.
+
+**The older sweeps.** flyDaySweep was re-run in full: 66/66 red. The compass, forage and chase sweeps were checked to apply, not re-run: each mutant still applies once. One mutant text in flyDayChaseSweep (M151) followed stage 4b's edit of the command's stage list. M151 was re-run alone and is red.
+
+**The hooks** in the earlier acts' page modules change nothing when absent:
+- flyDayOrientPage's `onStep`: after each tick, the fly as it now stands;
+- flyDayPage's `onState`: each frame's state, the LPLC2 units' 0/1;
+- flyDayForagePage's `onEvent`: each smell and landing, with the responses drawn;
+- flyDayChasePage's `lib`: a given read-out stage (the lesioned one).
+
+The sweep's page mutants cover each hook.
+
+**Where the code says more than 12.2 and 12.3 did** (fixed now, before any registered run is read):
+- **The middle tick.** The orient life's ticks are counted from 1. The morning is the ticks t ≤ 1000 (1000 entries in the record), the evening the 500 after.
+- **The record.**
+  - Forage records its smells only (the 30 decisions), each with the 91 output neurons' responses.
+  - The threat records the 57 units' 0/1 per frame and the frames on which the Giant Fiber spiked.
+  - The chase records the seen bearing per tick, null before the delay. Its cells are the read-out stage's: the lesioned one on a lesioned day.
+- **A point's time** within a band is the tick × 16, as in flyPortrait (12.2 did not name it). The gate holds it to flyPortrait's text.
+- **PORTRAIT's tolerance**, 1e-6, is applied to all six numbers of a segment (x1, y1, x2, y2, alpha, width), not to the positions alone. Alpha and width are not px.
+- **CARD's rules** are the earlier readers' own code:
+  - stage 2's C1 (`tools/flyDayStage2Agg.cardRows`);
+  - stage 3's (`tools/flyDayStage3Agg.cardRows`: the visits' seven fields and the return, bit for bit);
+  - stage 4a's C1′ (`tools/flyDayStage4aAgg.cardNear`, 1e-9);
+  - the threat: node's re-run of the Giant Fiber on the page's N_act (`rerunGf`, equal spikes) and a whole-numbered takeoff frame.
+- **REPLAY** compares every field but the clock readings at the top of each act (ms, msMedian, msP95).
+- **The card file** keeps the page's segments (float64, base64). The reader checks them against the page's own hash and count.
+- **The strip** has seven lines.
+  - The acts: the morning and the evening share one line (one fly, one circuit), then forage, the threat and the chase.
+  - Then the arbiter (a stand-in), the day (the acts as they are, on one clock) and the night's portrait (a rule chosen by a person).
+  - The arbiter, the day and the portrait have no registered verdict, so their lines quote none.
+- **The lesion switches on the page** are checked by the page gate's 1g, on a try-out day:
+  - The switches: the left eye's LC10a, PPL1 and the Giant Fiber's output.
+  - Each act is held against node's same lesioned day by its own rule.
+  - The Giant Fiber still spikes, and nothing takes off.
+  - `tools/ship/flyDay.mjs` passes a lesion to the page on a try-out only. The registered card run refuses one, and the reader refuses a lesioned card day.
+- **The page gate's hardware section** (3) also runs stage 4b's two card days whole, onto one `DAY4B_JSON` line. This is T. It has no registered bound and no row reads it.
+- **A slip, said:**
+  - I imported the sweep module to count its mutants, and importing it ran the sweep in the working tree. I stopped it during its second mutant: M2, which moves the try-out lesion lives along their own sequence.
+  - That file was restored from a copy taken before, and every swept file was compared with two copies. No registered life was run.
+  - The sweep itself was then run in three parts, in the working tree and in two hard-link copies of the engine. Each swept file was a real copy in each. Before any mutant ran there, the pure gate passed in one copy (95/95) and the page gate's stage-4b sections in the other (20/20).
+
+**What I saw before the registered runs** (beyond 12.1):
+- **DAY on registered days 0 and 1.** I checked the composition on them in node during the build. Every act was bit-equal to its stage's committed record. DAY's forecast (95%) was written before this.
+- **The try-out day on the card** (1f; each stage's try-out lives, the LOOM at seed 21, the middle acts at tick 20, the orient life cut at 40):
+  - each act held its own rule against node;
+  - PORTRAIT, said, not graded: the same count (113,396 segments, 522 strokes) and 6,692 segments not bit-equal. The largest difference was 6.13e-4, in the chase's alpha. The positions differed by at most 1.71e-13 px. The hashes: page ba3deff4, node 930bc61f.
+- **Why the portrait differs** (an inference, tested once). The shaded brush (the chase's) gives a point's alpha as base × (1 − d/r), with base = alpha / sqrt(the number of neighbours within r = 24). A neighbour at the radius flips in or out with a last-bit difference in a position (11.7: the page's and node's atan2, sin and cos differ in the last bits).
+  - Nudging the positions by 1e-15 changed 66 alphas.
+  - 77 pairs lie within 1e-9 of the radius.
+  - **So I expect PORTRAIT to miss on the card days.** Its forecast stays as registered (65%).
+- **The lesioned try-out day on the card** (1g; the same day):
+  - in node, the left eye silenced moves the chase from 600 of 600 scored ticks in front to 139;
+  - PPL1 silenced changes forage's choice at 9 of the 30 visits.
+- **The lesion try-outs in the key path** (the runner's try-out, 4 lives, 650000001 + 7919k, k < 4; one draw each):
+  - **The chase, IN FRONT pooled:**
+
+    | condition | IN FRONT |
+    |---|---|
+    | intact | 0.978 |
+    | the left eye | 0.510 |
+    | the left eye's first matched draw | 0.799 |
+    | DNa02 left | 0.066 |
+
+  - **Forage, D in PRE:**
+
+    | condition | D in PRE |
+    |---|---|
+    | intact | 0.633 |
+    | PPL1 | 0.121 |
+    | PPL1's first draw | 0.617 |
+
+  - **EYE's forecast rested on a different read-out.** Its "why" (one eye costs about 0.9) came from 12.1's raw read-out. On the registered read-out, one eye costs about 0.47 on these four lives, against 0.18 for one draw. The forecasts stay as written.
+- **No registered lesion life's score has been seen,** and no registered card day.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage4bAgg.mjs brain/flyDay-stage4b.key.json brain/flyDay-stage4b-card.swiftshader.json`:**
+
+```
+node tools/flyDayWholeRun.mjs --registered --out brain/flyDay-stage4b.key.json
+node tools/ship/flyDay.mjs --stage 4b --out brain/flyDay-stage4b-card.swiftshader.json
+```

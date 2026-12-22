@@ -170,7 +170,7 @@ export const MUTANTS = [
     // the command
     [CMD, "if (stage === \"4a\" && lead !== null) return bad(", "if (false) return bad("],
     [CMD, "if (stage === \"4a\" && v[\"--size\"] !== undefined) return bad(", "if (false) return bad("],
-    [CMD, "stage !== \"3\" && stage !== \"4a\") return bad(", "stage !== \"3\" && stage !== \"4a\" && stage !== \"4\") return bad("],
+    [CMD, "stage !== \"4a\" && stage !== \"4b\") return bad(", "stage !== \"4a\" && stage !== \"4b\" && stage !== \"4\") return bad("],   // the text follows stage 4b's edit (section 12.7)
     [CMD, "(tryout ? [S4.DAY_CHASE.tryout[0]] : S4.cardLives())", "(tryout ? [S4.DAY_CHASE.tryout[1]] : S4.cardLives())"],
     [CMD, "args: { wiring, delay, lives }, script: PAGE_SCRIPT_4A", "args: { wiring: \"flat\", delay, lives }, script: PAGE_SCRIPT_4A"],
     [CMD, "registration: S4.REGISTRATION, tryout, adapter", "registration: S4.REGISTRATION, tryout: false, adapter"],

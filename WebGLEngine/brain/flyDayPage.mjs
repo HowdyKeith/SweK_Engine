@@ -18,7 +18,7 @@ export const registeredRuns = () => D.DAY_THREAT.kinds.flatMap((kind) => D.DAY_T
 /** Stage 1b's runs of one arm (section 7): every kind at the fresh seeds 11 to 20, then the two not-blind extras (PASS 1 and 9). */
 export const registeredRuns1b = () => [...D.DAY_THREAT.kinds.flatMap((kind) => D.DAY_THREAT.seeds1b.map((seed) => ({ kind, seed }))), ...D.DAY_THREAT.extras1b.map((x) => ({ ...x, extra: true }))];
 
-export async function threatActOnCard({ device, units, size = C.CHAIN_REGISTERED.size, hear = true, canvases = null, takeoff = true, runs = registeredRuns(), warmup = C.CHAIN_REGISTERED.warmup, onRun = null, now = () => performance.now(), keepValues = false, pace = null, lead = "none" }) {
+export async function threatActOnCard({ device, units, size = C.CHAIN_REGISTERED.size, hear = true, canvases = null, takeoff = true, runs = registeredRuns(), warmup = C.CHAIN_REGISTERED.warmup, onRun = null, now = () => performance.now(), keepValues = false, pace = null, lead = "none", onState = null }) {
     const eye = F.makeEye(), P0 = V.makePose(), map = B.makeFrameMap(eye, "mosaic");
     const first = D.threatPath(D.threatSpec("loom", null)).centres[0];
     const frame = await createFlyEyeFrame({ device, scene: D.worldScene(first), axes: Float64Array.from(eye.dirs), P: P0, size, hear, ring: C.CHAIN_REGISTERED.ring });
@@ -43,6 +43,7 @@ export async function threatActOnCard({ device, units, size = C.CHAIN_REGISTERED
                         S.drawEye(g.e, eye, st.values, st.img); S.drawGf(g.gf, live);
                     }
                     rec.ms.draw = now() - t0; rec.ms.whole = rec.ms.frame + rec.ms.draw; frameMs.push(rec.ms.whole);
+                    if (onState) await onState(rec, st);   // stage 4b's day (section 12): each frame's state (the LPLC2 units' 0/1); absent, nothing changes
                     if (pace) await pace(rec);   // a page's slow motion, after the clock is read
                 },
             });
