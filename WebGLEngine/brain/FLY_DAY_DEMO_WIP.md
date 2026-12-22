@@ -327,3 +327,19 @@ The gate's runner check uses point-sampled values, plus one key-path frame that 
 **For the demo (an inference):** a 0.5 s lead-in of either kind gives the registered threat rows on SwiftShader. Arm R (the predator already moving) is the natural one for a demo. D3b waits for the rig.
 
 **NOT CHECKED:** whether the lead helps through carry-over or through the model's onset (7.3 registers a check); other lead lengths; the card on hardware.
+
+### 7.3 Where did stage 1's PASS flicker come from? A small check, registered after 7.2's read and before any of its runs (2026-12-22)
+
+All the runs have no lead, and are stage 1's PASS seeds 1 and 9 (not blind: both fired in stage 1). Each card sequence runs in a **fresh page**, through `flyDayPage.threatActOnCard`, with its usual 8-frame warm-up, cube 256 on SwiftShader. The script is `tools/flyDayCarry73.mjs`, committed before its run; it writes `brain/flyDay-carry73.swiftshader.json` and reads it with `--read`.
+- **K1:** the key path in node (a fresh lattice model a flight, no card): N_act57 > 0 on a flight frame <= 10, for PASS 1 and for PASS 9.
+- **K2:** the card, PASS 1 alone in a fresh page. Does it spike?
+- **K3:** the card, RECEDE 10 then PASS 1 in one page (stage 1's order). Does PASS 1 spike?
+- **K4:** the card, PASS 8 then PASS 9 in one page (stage 1's order). Does PASS 9 spike?
+- **K5:** the card, PASS 9 alone in a fresh page. Does it spike?
+
+**Forecasts:** K3 reproduces stage 1, 75%; K4 reproduces it, 75%; K2 spikes, 40%; K5 spikes, 40%; K1 flickers for both, 30%.
+
+**Readings, written now:**
+- K3 and K4 spike while K2 and K5 do not: the flicker is a **carry-over from the previous run on the card**.
+- All four spike: it is a start-of-flight effect on the card, and K1 says whether the key path's model shares it.
+- K3 and K4 silent: stage 1's flicker did not reproduce, so the card is not deterministic here. That would itself be a finding to chase.
