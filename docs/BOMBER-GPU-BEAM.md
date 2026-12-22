@@ -115,3 +115,16 @@ The page as it is reads fair for the GPU Brain on these seeds, on its limit from
 - Reading 3, START (15) and HALF (40): not shown.
 - Reading 4 (85) and 5 (85): shown.
 - No arm unflyable (92): held.
+
+**Keith's call, 2026-12-22:** "Put it on for GPU". When bomber.html's trainers fly the GPU Brain trained to fight, those that start on the beam fly without the trim (`dogfightTask.GUIDE`). Every other pilot, and the GPU Brain's other two (untrained, and trained only to fly), keep the trim from every start. Where this doc says PAGE for the GPU Brain, it means the page before this change.
+
+**What the round did not fly (a check, not a registered round).** The GPU Brain, seeds 9601-9632 (32 a start), bombers down of 128 without the change -> with it:
+
+| trainers, gunners | beam, of 32 | all four starts, of 128 |
+|---|---|---|
+| 4, `regular` | 7 -> 31 | 97 -> 120 |
+| 5, `regular` | 8 -> 31 | 99 -> 125 |
+| 3, `ace` | 0 -> 0 | 6 -> 6 |
+| 5, `ace` | 0 -> 0 | 12 -> 12 |
+
+With four or five GPU Brain trainers the bomber's only chance against `regular` gunners was the beam, and it is gone now. `ace` gunners are no middle ground: they stop the GPU Brain nearly every time, five of them included.
