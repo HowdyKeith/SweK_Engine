@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxloopurun-847fc456-tqfxrf",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 1365.469,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T13:36:01.865Z",
+ "note": ""
+}
