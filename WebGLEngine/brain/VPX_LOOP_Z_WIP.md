@@ -1,5 +1,7 @@
 # ROUND Z: THE SAME BRAIN AGAINST THE SCRIPT ON VPX, ON FLIPPERS THAT ARE TOLD EVERYTHING EVERY TIME (registered 2026-12-22, before any of its code exists)
 
+**AMENDED 2026-12-22, still before any of its code exists** (first registered at 49f34b599; the row ZA, its reason, and the link test's timing). ZA first asked for a flipper STUCK in 5 of the 20 old pairs. That was my mistake: on a link that loses datagrams the PRESS can be lost as well, and a flipper that never came up cannot stick. By my own arithmetic, with a loss of one in three to four in five, five STUCK would be seen in only 20 to 58 percent of tests, so ZA could have been MISSED by the very fault it is there to show. It now asks for what ZB asks, turned round: a pair in which a flipper did not come up, or stuck. No other row, bound or forecast is touched.
+
 **What this is.** Round Y (brain/VPX_LOOP_Y_WIP.md, sections 6 and 7) read that on VPX a flipper stood up for up to 54.7 s while our loop was not holding it, nearly always after both had been let go together, and that this reached into the next players' balls. So no round from Q to W compared the players fairly on VPX. Keith asked for this round on 2026-12-22. **It mends how we tell VPX about the flippers, checks the mend on VPX before a ball is played, and asks Round W's question again.** X is the same brain (seed 7, weights 6582e02ae8c0...); nothing is trained. Rounds Q to Y are closed as read; nothing in their files is edited.
 
 **What is known, and from where:**
@@ -12,8 +14,8 @@
 ## 1. The design (what is not named here is Round W's flight, unchanged)
 * **New files:** `brain/vpxLoopZ.mjs`, `tools/ship/vpxLoopZ.mjs`, the gates `tools/ship/vpxLoopZ-selfcheck.mjs` (pure) and `tools/ship/vpxLoopZRun-selfcheck.mjs` (Run). The stand-in gains one mode and keeps its present behaviour by default.
 * **THE MENDED LINK.** Every datagram names the left flipper, the right flipper and LaunchBall, each with the state we want now. One datagram a decision, however many of them changed. With nothing to say for 100 ms the same state is sent again (Round W: an empty message after 400 ms). So whichever datagram is the newest is the whole truth, and a lost one is made good by the next.
-* **THE LINK TEST, before any ball is played.** After Round W's ten single presses, with the ball waiting in the lane: both flippers pressed for 400 ms and let go for 600 ms, 20 times THE OLD WAY (two datagrams, the left first; nothing else sent in between), and then 20 times THE NEW WAY. After each old one the whole state is sent, 600 ms after the release, so that nothing stuck is carried on. A flipper STUCK is one that is still UP (Round Y's UP: within a tenth of its swing of the raised end) 400 ms after its release was sent. A flipper CAME UP if it was UP in some record between its press and its release.
-* **If the new way fails the test, no ball is played** and the job ends there (`ended: the mended link loses a flipper`).
+* **THE LINK TEST, before any ball is played.** After Round W's ten single presses, with the ball waiting in the lane: both flippers pressed for 400 ms and let go for 600 ms, 20 times THE OLD WAY (two datagrams, the left first; nothing else sent in between), and then 20 times THE NEW WAY. After each old one the whole state is sent, 600 ms after the release, and the next pair waits 200 ms more, so that nothing stuck is carried on and that datagram is not itself overtaken. A flipper STUCK is one that is still UP (Round Y's UP: within a tenth of its swing of the raised end) 400 ms after its release was sent. A flipper CAME UP if it was UP in some record between its press and its release.
+* **If the new way fails the test, no ball is played** and the job ends there (`ended: the mended link loses a flipper`). If the test cannot be run to its end, no ball is played either (`ended: the link test was not run`), ZA and ZB are NOT READ, and the words are ZN's.
 * **UNASKED.** In play, a flipper that is UP in every record for more than 0.5 s while our loop has not wanted it up at any time from 0.2 s before that stretch to its end. The loop knows what it wanted and when; both are on the same clock as the records. Every such stretch is counted, with its side, its length and the player.
 * **THE SCORE OF A BALL.** For Z1 and Z2 a ball's seconds end at its FIRST RESCUE in play (a pulse, an escape or a kick), whoever's it is; the ball itself plays on as in Round W. Round W's rule let a rescued ball count on, which helped X alone. For Z3 and Z4 the seconds are as booked, Round W's own rule, because they are set against Round W's.
 * **The flight:** NONE, SCRIPTED, X in Round W's order, 40 balls a player, at most 45 minutes of play, windows behind the others, the kicker, the rescues, the channel test and the stops as in Round W.
@@ -25,7 +27,7 @@
 |---|---|---|---|
 | Z0 | VPX started, `Unpausing Game` after `Startup done` within 30 s, and records every 25 ms or less (median) for the first 10 s after it | -- | 92 |
 | ZC | the channel test: ask 0 answered within 10 s | -- | 93 |
-| ZA | the old way sticks: in at least 5 of the 20 a flipper is STUCK | 20 | 80 |
+| ZA | the old way loses datagrams: in at least 5 of the 20 a flipper did not come UP, or is STUCK | 20 | 80 |
 | ZB | the new way does not: in all 20 both flippers CAME UP and neither is STUCK | 20 | 88 |
 | ZU | in play at most 3 stretches are UNASKED, all players together | 60 s of play | 85 |
 | ZN | the job booked at least 20 balls per player, ended by `drain` or `limit` | -- | 80 |
@@ -47,7 +49,7 @@
 **Also read, not scored:** how often the left, the right and both stuck in the old way; every UNASKED stretch; Round W's rows on the kicker, the escapes, the window, gravity, the playfield and the strike; the rescues per player; the medians and means both ways; Z1 with the seconds as booked; presses wanted for less than 10 ms; the share of each player's time with a flipper UP.
 
 **Why these forecasts.**
-* ZA at 80: Round W's numbers would give about 15 in 20, but those were taps of about 50 ms in the middle of play; these are held for 400 ms and the release is followed by silence. If the old way loses nothing here, the cause of Round Y's stuck flippers is not shown, though the mend stands.
+* ZA at 80: if a pair loses its left one as often here as in Round W's play (about two in three), nearly every one of the 20 shows it. But those were taps of about 50 ms in the middle of play; these are held for 400 ms with silence around them. If the old way loses nothing here, the cause of Round Y's stuck flippers is not shown, though the mend stands.
 * ZB at 88: with one datagram there is no pair to lose. The doubt is what I do not know about.
 * ZU at 85: a ball lying on a flipper might hold it, or the table might.
 * Z1: in our simulator the two are level, and 40 balls a side tell apart only a factor of about 1.6. SHORTER keeps 25 because X was SHORTER in Round W when its balls were ended at the first rescue, and not all of that need be the link.
