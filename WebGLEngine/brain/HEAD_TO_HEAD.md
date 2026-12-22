@@ -7965,3 +7965,29 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 - **Reading:** Greener's GTX 1080 reproduced NeDO's training (500,000 steps, 5 h 56 min). The reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and both sit about 40x below XPBD.
 
 **Predictions:** 4 of 4 hit. W and all checks pass (75%); every median gap equals H114's to four digits (80%); C 3 of 3 (85%); D 9 of 9 (90%).
+
+## Round H172, REGISTERED 2026-12-22 -- Shiu's figures and the Ir94e runaway on the connectome his figures used (v630), and in his own code
+
+**Why.** H170 compared our port (Brian2's rule) with values read off Shiu's Figures 3 and 5g, but on FlyWire v783, while his figures were made on v630. It came back NOT WEIGHED because one arm, sugar 200 Hz + Ir94e 200 Hz, ran away (81,316 whole-brain spikes per trial). Unweighed, Figure 5g matched 18 of 18 and Figure 3 25 of 28, the three misses all strong-Ir94e cells. This round asks whether the runaway and the misses are a connectome-version difference, and whether Shiu's own code runs away on that arm.
+
+**Data.** v630: `2023_03_23_connectivity_630_final.parquet` (sha256 94db8c65...57b3) and `2023_03_23_completeness_630_final.csv` (sha256 e6b71e17...bfdfb) from philshiu/Drosophila_brain_model @ 91bdd1e (MIT), read through brain/flywireData.connectomeFrom, never committed. v783 as pinned in flywireData.PINS. Brian2 arms run Shiu's model.py unmodified (Brian2 2.11, as in H164).
+
+**Arms.**
+- **Part A (port, Brian2's rule, CPU, 10 seeds of 1 s):** H170's 46 arms unchanged (same lists, rates, figure values and tolerance |port - figure| <= max(10 Hz, 25%)), on v630. Every arm records each seed's whole-brain spike total.
+- **Part B (Shiu's own code, 10 seeds):** sugar 200 Hz alone and sugar 200 + Ir94e 200 Hz, on v783 and on v630 (40 trials), each seed's whole-brain total and MN9 count.
+
+**Runaway rule (new, per connectome and per simulator):** an arm runs away if its mean whole-brain spikes per trial exceed 5 times the sugar-200-alone arm's mean on the same connectome and simulator. Seeds over that bar are counted separately.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- V1 on v630 every listed neuron is found (21 sugar, 18 Ir94e, 20 bitter, 69 JO-CE, 60 JO-F; Shiu's MN9 and aBN1) and all 46 arms run;
+- V2 every voltage finite;
+- V3 all 40 Brian2 trials complete;
+- V4 the port's sugar-200-alone arm on v630 is not itself above H170's fixed bar (64,239), so the per-connectome bar is anchored on a normal arm.
+
+**Verdict parts:**
+- **PORT v630:** RUNS AWAY or DOES NOT, for sugar 200 + Ir94e 200.
+- **BRIAN2 v783 / BRIAN2 v630:** RUNS AWAY or DOES NOT, same arm, plus how many seeds of 10 crossed.
+- **FIG 3 (v630):** MATCHES if at least 23 of 28 within; a runaway arm counts as a miss. **FIG 5G (v630):** MATCHES if at least 15 of 18.
+- **STRONG IR94E:** how many of the three cells H170 missed (sugar 100 + Ir94e 200, sugar 140 + Ir94e 200, sugar 200 + Ir94e 200) are within on v630.
+
+**Predictions.** V passes 85%. Port v630 runs away 40%. Brian2 v783 runs away 60%. Brian2 v630 runs away 35%. FIG 3 MATCHES on v630 70%. FIG 5G MATCHES 85%. At least 2 of the 3 strong-Ir94e cells within on v630 40%.
