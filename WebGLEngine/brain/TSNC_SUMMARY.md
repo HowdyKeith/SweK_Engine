@@ -64,6 +64,6 @@ It can be read directly by a material (RESULT 12, GTX 1080, 1920x1080 with every
 ## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
 
 - `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); decoding in a material shader is timed and the live sphere holds on a real GPU (RESULT 12). Left: `test2.tsnc`, not decoded yet.
-- `tsnc-packed-decoder`: give our decoder the packed network. The slow part was how the network was written; what it saves at load is not measured.
+- `tsnc-packed-decoder`: our decoder has the packed network as an option; the study `tsnc-packed-decode` (built, not yet run) measures what it saves at load, compile time counted, and decides the default.
 - `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
 - A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.

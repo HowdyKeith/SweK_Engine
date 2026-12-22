@@ -11,6 +11,9 @@
 // Layout: four latent textures (bc1-rgba-unorm, full mip chains), one f32 buffer holding every layer's weights then biases, one uniform.
 // Point sampling at the output pixel centre by integer arithmetic ((2x+1)*w / (2*outW)), each latent at its own resolution and the mip
 // mipFor() picks; the 8-bit rounding Intel's decoder applies; saturate; quantise.
+//
+// TWO FORMS OF THE NETWORK (NETS). "loops" is one shader for every bundle; RESULTS 9 to 11 of brain/TSNC_RIG_RUNSHEET.md measured it, and it is the default. "packed" is written for one bundle's sizes; inside a material on a
+// GTX 1080 it was 90 (low) and 14 (high) times faster (RESULT 12). What it saves in this pass, compile time counted, is the study tsnc-packed-decode's question, and that run decides the default.
 "use strict";
 import { mipFor } from "./tsncDecode.js";
 
@@ -83,6 +86,75 @@ ${writes}
 `;
 }
 
+/**
+ * The network's weights as 4x4 blocks: { data: Float32Array (every matrix column-major, then every bias as vec4), layers: [{ R, C, mat, bias }] (in matrices and in vec4s from the start of the biases), nMats, nBias }.
+ * Matrix (r, c) of a layer sits at mat + r * C + c and holds rows r*4.. and inputs c*4..; sizes that are not a multiple of four are padded with zeros.
+ */
+export function packLayers(b) {
+    let nMats = 0, nBias = 0;
+    const layers = b.layers.map((L) => { const R = Math.ceil(L.width / 4), C = Math.ceil(L.height / 4), o = { R, C, mat: nMats, bias: nBias }; nMats += R * C; nBias += R; return o; });
+    const data = new Float32Array(nMats * 16 + nBias * 4);
+    b.layers.forEach((L, i) => {
+        const { C, mat, bias } = layers[i];
+        for (let c = 0; c < L.height; c++) for (let r = 0; r < L.width; r++) data[(mat + (r >> 2) * C + (c >> 2)) * 16 + (c & 3) * 4 + (r & 3)] = L.weights[c * L.rowStride + r];
+        for (let r = 0; r < L.width; r++) data[nMats * 16 + (bias + (r >> 2)) * 4 + (r & 3)] = L.bias[r];
+    });
+    return { data, layers, nMats, nBias };
+}
+
+const ACT4 = ["max(x, vec4<f32>(0.0))", "x / (1.0 + exp(-x))", "0.5 * x * (1.0 + tanh(0.7978845608 * (x + 0.044715 * x * x * x)))"];
+
+/**
+ * WGSL for the network of bundle b with everything that is known before the shader is built written into it: { head, body, image }. `head` declares the bindings in `group` (0 the weights, 1.. the latents) and two helpers;
+ * `body` reads u32 X and Y (a texel of the outW x outH image) and leaves the raw outputs in vec4s; image(k) is the expression for image k's rgb, saturated and rounded to 8 bits.
+ * Two bundles with the same layer sizes, latent sizes and activation give the same text for the same output size.
+ */
+export function packedNetwork(b, outW, outH, group) {
+    const k = packLayers(b), nIn = b.latents.length * 3, scal = [], lines = [];
+    b.latents.forEach((L, i) => {
+        const m = mipFor(L.width, L.nMips, outW), w = L.mips[m].w, h = L.mips[m].h;
+        lines.push(`  let c${i} = floor(textureLoad(tl${i}, vec2<u32>(min(${w - 1}u, ((2u * X + 1u) * ${w}u) / ${2 * outW}u), min(${h - 1}u, ((2u * Y + 1u) * ${h}u) / ${2 * outH}u)), ${m}).rgb * 255.0 + 0.5) / 255.0;`);
+        scal.push(`c${i}.x`, `c${i}.y`, `c${i}.z`);
+    });
+    while (scal.length % 4) scal.push("0.0");
+    for (let i = 0; i < Math.ceil(nIn / 4); i++) lines.push(`  let v0_${i} = vec4<f32>(${scal.slice(i * 4, i * 4 + 4).join(", ")});`);
+    k.layers.forEach((L, li) => {
+        for (let r = 0; r < L.R; r++) {
+            const sum = `w.bias[${L.bias + r}]` + Array.from({ length: L.C }, (_, c) => ` + w.mat[${L.mat + r * L.C + c}] * v${li}_${c}`).join("");
+            lines.push(`  let v${li + 1}_${r} = ${li < k.layers.length - 1 ? `act4(${sum})` : sum};`);
+        }
+    });
+    const o = (i) => `v${k.layers.length}_${i >> 2}.${"xyzw"[i & 3]}`;
+    return { body: lines.join("\n") + "\n", image: (i) => `q83(vec3<f32>(${o(i * 3)}, ${o(i * 3 + 1)}, ${o(i * 3 + 2)}))`, head: `struct PackedNet { mat: array<mat4x4<f32>, ${k.nMats}>, bias: array<vec4<f32>, ${k.nBias}> };
+@group(${group}) @binding(0) var<uniform> w: PackedNet;
+${b.latents.map((_, i) => `@group(${group}) @binding(${i + 1}) var tl${i}: texture_2d<f32>;`).join("\n")}
+fn act4(x: vec4<f32>) -> vec4<f32> { return ${ACT4[b.activation]}; }
+fn q83(v: vec3<f32>) -> vec3<f32> { return floor(clamp(v, vec3<f32>(0.0), vec3<f32>(1.0)) * 255.0 + 0.5) / 255.0; }
+` };
+}
+
+/** The two decoders: "loops" is tsncWgsl (one text for every bundle, sizes read from a uniform); "packed" writes the bundle's sizes into the text and works in 4x4 matrices. */
+export const NETS = Object.freeze(["loops", "packed"]);
+/** The decode pass's shader for bundle b in one of NETS. */
+export function decoderWgsl(b, outW, outH, net) {
+    if (!NETS.includes(net)) throw new Error(`tsncGpu: no net ${JSON.stringify(net)} (${NETS.join(", ")})`);
+    if (net === "loops") return tsncWgsl(b.images);
+    const k = packedNetwork(b, outW, outH, 0), each = (f) => Array.from({ length: b.images }, (_, i) => f(i)).join("\n");
+    return `${k.head}struct Out {
+${each((i) => `  @location(${i}) o${i}: vec4<f32>,`)}
+};
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+  var q = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0)); return vec4<f32>(q[i], 0.0, 1.0);
+}
+@fragment fn fs(@builtin(position) pos: vec4<f32>) -> Out {
+  let X = u32(pos.x); let Y = u32(pos.y);
+${k.body}  var r: Out;
+${each((i) => `  r.o${i} = vec4<f32>(${k.image(i)}, 1.0);`)}
+  return r;
+}
+`;
+}
+
 /** The uniform contents for a bundle and an output size, as a Uint32Array (std layout: dim is vec4 per latent). */
 export function paramWords(b, outW, outH = outW) {
     const u = new Uint32Array(8 + 4 + 16 + 24); u.set([outW, outH, b.latents.length, b.images, b.activation, 0, 0, 0], 0);
@@ -128,25 +200,32 @@ export function genMips(device, t, mips) {
     device.queue.submit([enc.finish()]);
 }
 
-/** Decode on the GPU into one rgba8unorm texture (full mip chain) per image. Returns { tex: GPUTexture[], mips, ms } -- ms from submit to the queue draining. */
-export async function decodeGpu(device, b, up, outW, outH = outW) {
-    const module = device.createShaderModule({ code: tsncWgsl(b.images) });
+/**
+ * The decode pass for bundle b at outW x outH, ready to draw: { net, compileMs, draw(pass, times), destroy }. compileMs runs from the shader's text to the finished pipeline. draw covers every pixel of the pass's
+ * b.images rgba8unorm targets `times` times. `code` compiles another text in place of the net's own; it must keep its bindings (the study tsnc-packed-decode uses it to defeat the compiler's caches).
+ */
+export async function makeDecoder(device, b, up, outW, outH = outW, { net = "loops", code = decoderWgsl(b, outW, outH, net) } = {}) {
+    const t0 = performance.now(), module = device.createShaderModule({ code });
     const pipeline = await device.createRenderPipelineAsync({ layout: "auto", vertex: { module, entryPoint: "vs" },
         fragment: { module, entryPoint: "fs", targets: Array.from({ length: b.images }, () => ({ format: "rgba8unorm" })) } });
-    const pw = paramWords(b, outW, outH), ubuf = device.createBuffer({ size: pw.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(ubuf, 0, pw);
-    const imgs = Array.from({ length: b.images }, () => makeImageTexture(device, outW)), lat = (i) => (up.tex[i] || up.dummy).createView();
-    const bg = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
-        { binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: { buffer: up.wbuf } },
-        { binding: 2, resource: lat(0) }, { binding: 3, resource: lat(1) }, { binding: 4, resource: lat(2) }, { binding: 5, resource: lat(3) },
-        { binding: 6, resource: device.createSampler({ magFilter: "nearest", minFilter: "nearest", mipmapFilter: "nearest" }) }] });
-    const enc = device.createCommandEncoder();
+    const compileMs = performance.now() - t0, words = net === "packed" ? packLayers(b).data : paramWords(b, outW, outH), lat = (i) => (up.tex[i] || up.dummy).createView();
+    const ubuf = device.createBuffer({ size: words.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(ubuf, 0, words);
+    const entries = net === "packed" ? [{ binding: 0, resource: { buffer: ubuf } }, ...b.latents.map((_, i) => ({ binding: 1 + i, resource: lat(i) }))]
+        : [{ binding: 0, resource: { buffer: ubuf } }, { binding: 1, resource: { buffer: up.wbuf } }, ...[0, 1, 2, 3].map((i) => ({ binding: 2 + i, resource: lat(i) })),
+            { binding: 6, resource: device.createSampler({ magFilter: "nearest", minFilter: "nearest", mipmapFilter: "nearest" }) }];
+    const bg = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries });
+    return { net, compileMs, draw(pass, times = 1) { pass.setPipeline(pipeline); pass.setBindGroup(0, bg); pass.draw(3, times); }, destroy() { ubuf.destroy(); } };
+}
+
+/** Decode on the GPU into one rgba8unorm texture (full mip chain) per image, with one of NETS. Returns { tex: GPUTexture[], mips, ms, compileMs } -- ms from submit to the queue draining. */
+export async function decodeGpu(device, b, up, outW, outH = outW, { net = "loops" } = {}) {
+    const dec = await makeDecoder(device, b, up, outW, outH, { net }), imgs = Array.from({ length: b.images }, () => makeImageTexture(device, outW)), enc = device.createCommandEncoder();
     const pass = enc.beginRenderPass({ colorAttachments: imgs.map((im) => ({ view: im.t.createView({ baseMipLevel: 0, mipLevelCount: 1 }), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] })) });
-    pass.setPipeline(pipeline); pass.setBindGroup(0, bg); pass.draw(3); pass.end();
+    dec.draw(pass); pass.end();
     const t0 = performance.now(); device.queue.submit([enc.finish()]); await device.queue.onSubmittedWorkDone();
-    const ms = performance.now() - t0; ubuf.destroy();
+    const ms = performance.now() - t0; dec.destroy();
     for (const im of imgs) genMips(device, im.t, im.mips);
-    return { tex: imgs.map((im) => im.t), mips: imgs[0].mips, ms };
+    return { tex: imgs.map((im) => im.t), mips: imgs[0].mips, ms, compileMs: dec.compileMs };
 }
 
 /** Read an rgba8unorm texture (mip 0, N x N) back as a Uint8Array of RGBA, tightly packed (copy rows are padded to 256 bytes, then unpacked). */

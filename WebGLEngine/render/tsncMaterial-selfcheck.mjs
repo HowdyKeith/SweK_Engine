@@ -6,7 +6,7 @@
 "use strict";
 import crypto from "node:crypto";
 import * as M from "./tsncMaterial.js";
-import { TSNC_WGSL_BINDINGS, TSNC_WGSL_FUNCTIONS, TSNC_WGSL_NETWORK, tsncWgsl } from "./tsncGpu.js";
+import { TSNC_WGSL_BINDINGS, TSNC_WGSL_FUNCTIONS, TSNC_WGSL_NETWORK, tsncWgsl, packLayers, packedNetwork } from "./tsncGpu.js";
 
 let fails = 0;
 const ok = (name, cond, detail = "") => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
@@ -19,7 +19,7 @@ const bundle = (sizes, activation = 0) => ({ activation, images: 3, layers: size
 console.log("1. packLayers: the packed matrices do what the plain loops do");
 attempt("packLayers", () => {
     for (const sizes of [[[16, 12], [16, 16], [9, 16]], [[10, 12], [7, 10], [9, 7]]]) {
-        const b = bundle(sizes), k = M.packLayers(b); let worst = 0;
+        const b = bundle(sizes), k = packLayers(b); let worst = 0;
         b.layers.forEach((L, li) => {
             const x = Array.from({ length: L.height }, () => rnd()), { R, C, mat, bias } = k.layers[li], pad = [...x, 0, 0, 0];
             for (let r = 0; r < L.width; r++) {
@@ -49,6 +49,8 @@ attempt("materialWgsl", () => {
     ok("flat reads no texture at all", !/texture/.test(src.flat));
     const act = [0, 1, 2].map((a) => M.packedWgsl({ ...b, activation: a }, 2048, 1).match(/fn act4.*\{ return (.*); \}/)[1]);
     ok("the packed activation follows the bundle's: relu, SiLU, GELU", /^max\(x/.test(act[0]) && /^x \/ \(1\.0 \+ exp\(-x\)\)$/.test(act[1]) && /tanh/.test(act[2]), act.join(" | "));
+    const net = packedNetwork(b, 2048, 2048, 1);
+    ok("packed runs render/tsncGpu.js's own packed network, bindings and body", src.packed.includes(net.head) && src.packed.includes(net.body) && net.body.length > 1000);
     ok("the last layer has no activation, the others have", /let v3_0 = w\.bias/.test(src.packed) && /let v1_0 = act4\(/.test(src.packed) && /let v2_0 = act4\(/.test(src.packed));
     let threw = ""; try { M.materialWgsl("nearest", b, 64); } catch (e) { threw = e.message; }
     ok("the pipeline culls back faces", /cullMode: "back"/.test(M.makeScene.toString()));
@@ -77,7 +79,7 @@ attempt("the sphere and the camera", () => {
 
 console.log("5. every export is named here");
 {
-    const held = ["WAYS", "SAME_TEXEL_WAYS", "packLayers", "packedWgsl", "materialWgsl", "sphereMesh", "sceneUniform", "makeScene"];   // makeScene needs a device: tools/ship/tsncSphere-selfcheck.mjs draws with it
+    const held = ["WAYS", "SAME_TEXEL_WAYS", "packedWgsl", "materialWgsl", "sphereMesh", "sceneUniform", "makeScene"];   // makeScene needs a device: tools/ship/tsncSphere-selfcheck.mjs draws with it
     ok("the library exports these and nothing else", JSON.stringify(Object.keys(M).sort()) === JSON.stringify([...held].sort()), Object.keys(M).join(","));
 }
 

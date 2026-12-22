@@ -135,9 +135,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "tsnc-packed-decoder",
-        blocker: "OPEN -- found by RESULT 12 (brain/TSNC_RIG_RUNSHEET.md, 2026-12-22): the network with its sizes written into the shader and its weights as 4x4 matrices ran 90 times (low) and 14 times (high) faster than the loops, in a fragment shader on the GTX 1080.",
-        what: "Give render/tsncGpu.js, the decoder that fills ordinary textures at load, the packed network render/tsncMaterial.js already has. It still runs the loops: about 55 ms (low) and 163 ms (high) for one 2048 set.",
-        how: "Register first: the same bundles, the old pass and the new one interleaved, GPU timestamps, and the new images held to the old ones (at most 1 level apart, or say where). The old text is what RESULTS 9 to 11 measured, so keep it as the reference. The old pass is a fragment shader too, so the gain should carry over in kind; by how much is the question (that pass was already 1.7 to 1.9 times cheaper per pixel than the same loops in the material).",
+        blocker: "OPEN -- found by RESULT 12 (brain/TSNC_RIG_RUNSHEET.md, 2026-12-22): the network with its sizes written into the shader and its weights as 4x4 matrices ran 90 times (low) and 14 times (high) faster than the loops, in a fragment shader on the GTX 1080. BUILT 2026-12-22, not yet run: the study tsnc-packed-decode (tools/ship/tsncPackedDecode.mjs, registered in brain/TSNC_RIG_RUNSHEET.md); render/tsncGpu.js has both forms and still defaults to the loops. Owed: the rig's run, then the registered rule decides the default.",
+        what: "Make the packed network the default of render/tsncGpu.js's decodeGpu, the decoder that fills ordinary textures at load, if the rig's run says so. By default it still runs the loops: about 55 ms (low) and 163 ms (high) for one 2048 set.",
+        how: "Run the study, read it once, apply the rule written down before it: images the same on all 18 bundles and at most half the time at both presets. The old text is what RESULTS 9 to 11 measured, so keep it as the reference. The old pass is a fragment shader too, so the gain should carry over in kind; by how much is the question (that pass was already 1.7 to 1.9 times cheaper per pixel than the same loops in the material).",
         why: "Decode at load is the answer for high bundles, and a scene with dozens of sets pays it for each one: at 163 ms, thirty sets are five seconds.",
     },
     {

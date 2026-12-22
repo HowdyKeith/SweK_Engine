@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs", "tools/ship/tsncPackedStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -113,6 +113,12 @@ export const STUDIES = Object.freeze([
         what: "What decoding a TSNC bundle inside a lit material's shader costs a 1080p frame against ordinary textures (GPU timestamps), and whether tsnc-demo.html's live sphere keeps its device, on four bundles of the low and high studies -- about three minutes",
         argv: (k, K, dir, cache) => ["tools/ship/tsncSphereStudy.mjs", "--cache", cache],
         produces: Object.freeze(["render/tsnc-sphere.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-packed-decode", mode: "fly", parts: 1,
+        what: "The two forms of the network in render/tsncGpu.js (loops, and sizes written in with 4x4 matrices) decoding the 18 bundles of the low and high studies into textures: the images against each other, GPU pass time, wall time and cold compile time -- about five minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncPackedStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-packed-decode.json"]),
     }),
 ]);
 

@@ -411,3 +411,11 @@ THE RULE, fixed now: `packed` becomes what decodeGpu does by default if (3) hold
 WHAT A LOAD COSTS is then compile once per bundle SHAPE (two bundles with the same layer sizes, latent sizes, activation and output size have the same shader text) plus one pass per bundle; it is worked out for 1 and for 30 sets from (b) and (d).
 A miss on (3) or (6) is a FINDING, not a failure of the job. A pass without a positive time, a GPU error, or images more than 16 levels from decodeCpu fails the bundle.
 Not in this study: the mip chains filled after the decode, upload and parsing (RESULT 9 has those two); other GPUs; memory; loading while a game is drawing.
+
+BUILT 2026-12-22, not yet run on the rig. render/tsncGpu.js holds both forms (NETS, decoderWgsl, makeDecoder, and decodeGpu's `net` option; the default is still `loops`), and the packed network moved there from render/tsncMaterial.js so that the decoder and the material share one copy. tools/ship/tsncPackedDecode.mjs with the command tools/ship/tsncPackedStudy.mjs; gate tools/ship/tsncPackedDecode-selfcheck.mjs (41 sabotages, in its header). The shaders of RESULTS 9 to 12 are byte-identical to before: checked by hash for `loops` and for all five material ways on four rig bundles at two sizes.
+Settled while building, before any rig run, and not in the registration: the queue is drained before each compile and each wall-time run, so that filling the mips of the decode before is not in them (RESULT 9 did not do this); the card is warmed for 1.5 s first; a doubled pass outside 1.6 to 2.4 times the single one is a finding, as in `tsnc-sphere`.
+Seen here only on a software rasteriser, so no time from it counts: on `proc__metal`, `low` and `high`, at 1024 and 2048, `packed` differs from `loops` by one level on at most 185 of an image's 12.6 million values and by more on none.
+
+To run it (about five minutes; `tsnc-own-sets-low` and `-high` must still be in the runner's cache):
+    node tools\ship\peerJobsCmd.mjs submit --id tsnc-packed1 --study tsnc-packed-decode --gpu required --commit <full sha of the commit this note is in>
+    node tools\ship\peerJobsCmd.mjs result --id tsnc-packed1 --wait

@@ -6,60 +6,21 @@
 //   point      the maps decoded once at load into ordinary textures; one texel of mip 0 read per map
 //   trilinear  the same textures with ordinary mip filtering: what a game does
 //   generic    the bundle decoded in the fragment shader with render/tsncGpu.js's own network text (loops over sizes from a uniform, weights in a storage buffer)
-//   packed     the same network with its sizes written into the shader and its weights packed four by four, so every step is a mat4x4 times a vec4
+//   packed     the same network with its sizes written into the shader and its weights packed four by four, so every step is a mat4x4 times a vec4 (render/tsncGpu.js's packedNetwork)
 // point, generic and packed pick the SAME texel for a given uv, so their pictures must agree; that is how a caller knows they did the same work.
 //
 // A per-pixel decode here is ONE decode at ONE texel: no filtering. Filtering it as `trilinear` does would take several decodes, or noise and a temporal filter; neither is here.
 "use strict";
-import { mipFor } from "./tsncDecode.js";
-import { TSNC_WGSL_BINDINGS, TSNC_WGSL_FUNCTIONS, TSNC_WGSL_NETWORK, paramWords } from "./tsncGpu.js";
+import { TSNC_WGSL_BINDINGS, TSNC_WGSL_FUNCTIONS, TSNC_WGSL_NETWORK, paramWords, packLayers, packedNetwork } from "./tsncGpu.js";
 
 export const WAYS = Object.freeze(["flat", "point", "trilinear", "generic", "packed"]);
 export const SAME_TEXEL_WAYS = Object.freeze(["point", "generic", "packed"]);
 
-/**
- * The network's weights as 4x4 blocks: { data: Float32Array (every matrix column-major, then every bias as vec4), layers: [{ R, C, mat, bias }] (in matrices and in vec4s from the start of the biases), nMats, nBias }.
- * Matrix (r, c) of a layer sits at mat + r * C + c and holds rows r*4.. and inputs c*4..; sizes that are not a multiple of four are padded with zeros.
- */
-export function packLayers(b) {
-    let nMats = 0, nBias = 0;
-    const layers = b.layers.map((L) => { const R = Math.ceil(L.width / 4), C = Math.ceil(L.height / 4), o = { R, C, mat: nMats, bias: nBias }; nMats += R * C; nBias += R; return o; });
-    const data = new Float32Array(nMats * 16 + nBias * 4);
-    b.layers.forEach((L, i) => {
-        const { C, mat, bias } = layers[i];
-        for (let c = 0; c < L.height; c++) for (let r = 0; r < L.width; r++) data[(mat + (r >> 2) * C + (c >> 2)) * 16 + (c & 3) * 4 + (r & 3)] = L.weights[c * L.rowStride + r];
-        for (let r = 0; r < L.width; r++) data[nMats * 16 + (bias + (r >> 2)) * 4 + (r & 3)] = L.bias[r];
-    });
-    return { data, layers, nMats, nBias };
-}
-
-const ACT4 = ["max(x, vec4<f32>(0.0))", "x / (1.0 + exp(-x))", "0.5 * x * (1.0 + tanh(0.7978845608 * (x + 0.044715 * x * x * x)))"];
-
-/** WGSL for the packed network of bundle b whose decoded image is N x N: bindings in `group`, and fn decodeMaps(X, Y) -> Maps. */
+/** WGSL for the packed network of bundle b (render/tsncGpu.js's packedNetwork) as the material wants it: its bindings in `group`, and fn decodeMaps(X, Y) -> Maps for a decoded image of N x N. */
 export function packedWgsl(b, N, group) {
-    const k = packLayers(b), nIn = b.latents.length * 3, scal = [], lines = [];
-    b.latents.forEach((L, i) => {
-        const m = mipFor(L.width, L.nMips, N), w = L.mips[m].w, h = L.mips[m].h;
-        lines.push(`  let c${i} = floor(textureLoad(tl${i}, vec2<u32>(min(${w - 1}u, ((2u * X + 1u) * ${w}u) / ${2 * N}u), min(${h - 1}u, ((2u * Y + 1u) * ${h}u) / ${2 * N}u)), ${m}).rgb * 255.0 + 0.5) / 255.0;`);
-        scal.push(`c${i}.x`, `c${i}.y`, `c${i}.z`);
-    });
-    while (scal.length % 4) scal.push("0.0");
-    for (let i = 0; i < Math.ceil(nIn / 4); i++) lines.push(`  let v0_${i} = vec4<f32>(${scal.slice(i * 4, i * 4 + 4).join(", ")});`);
-    k.layers.forEach((L, li) => {
-        for (let r = 0; r < L.R; r++) {
-            const sum = `w.bias[${L.bias + r}]` + Array.from({ length: L.C }, (_, c) => ` + w.mat[${L.mat + r * L.C + c}] * v${li}_${c}`).join("");
-            lines.push(`  let v${li + 1}_${r} = ${li < k.layers.length - 1 ? `act4(${sum})` : sum};`);
-        }
-    });
-    const o = (i) => `v${k.layers.length}_${i >> 2}.${"xyzw"[i & 3]}`, img = (i) => `q83(vec3<f32>(${o(i * 3)}, ${o(i * 3 + 1)}, ${o(i * 3 + 2)}))`;
-    return `struct PackedNet { mat: array<mat4x4<f32>, ${k.nMats}>, bias: array<vec4<f32>, ${k.nBias}> };
-@group(${group}) @binding(0) var<uniform> w: PackedNet;
-${b.latents.map((_, i) => `@group(${group}) @binding(${i + 1}) var tl${i}: texture_2d<f32>;`).join("\n")}
-fn act4(x: vec4<f32>) -> vec4<f32> { return ${ACT4[b.activation]}; }
-fn q83(v: vec3<f32>) -> vec3<f32> { return floor(clamp(v, vec3<f32>(0.0), vec3<f32>(1.0)) * 255.0 + 0.5) / 255.0; }
-fn decodeMaps(X: u32, Y: u32) -> Maps {
-${lines.join("\n")}
-  return Maps(${img(0)}, ${img(1)}, ${img(2)});
+    const k = packedNetwork(b, N, N, group);
+    return `${k.head}fn decodeMaps(X: u32, Y: u32) -> Maps {
+${k.body}  return Maps(${k.image(0)}, ${k.image(1)}, ${k.image(2)});
 }
 `;
 }
