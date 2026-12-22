@@ -1,0 +1,25 @@
+
+=== 2026-12-22T20:36:41.629Z node tools/ship/headToHead179Cmd.mjs read
+[h179] 21 s: DRAPE timed
+[h179] 35 s: FOLD timed
+[h179] 56 s: HANG timed
+[h179] 77 s: TWIST timed
+[h179] 94 s: DRAPE paired
+[h179] 106 s: FOLD paired
+[h179] 123 s: HANG paired
+[h179] 138 s: TWIST paired
+[h179] ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h179] DRAPE ms per step: in contact LT 29.51, GT 11.71 (0.40 x, 233 steps); free LT 10.71, GT 6.95 (0.65 x, 45 steps); all LT 29.47, GT 11.36 (0.39 x, 300 steps); first pair LT 45, GT 45; steps with a visible crossing LT 0, GT 0; GT retakes 0
+[h179] FOLD ms per step: in contact LT 19.30, GT 10.78 (0.56 x, 135 steps); free LT 8.36, GT 7.67 (0.92 x, 161 steps); all LT 14.10, GT 8.76 (0.62 x, 300 steps); first pair LT 162, GT 161; steps with a visible crossing LT 0, GT 0; GT retakes 1
+[h179] HANG ms per step: in contact none; free LT 43.34, GT 14.20 (0.33 x, 300 steps); all LT 43.34, GT 14.20 (0.33 x, 300 steps); first pair LT -1, GT -1; steps with a visible crossing LT 0, GT 0; GT retakes 0
+[h179] TWIST ms per step: in contact none; free LT 30.66, GT 17.31 (0.56 x, 300 steps); all LT 30.66, GT 17.31 (0.56 x, 300 steps); first pair LT -1, GT -1; steps with a visible crossing LT 0, GT 0; GT retakes 0
+[h179] DRAPE paired: worst 1.45e-6 m at step 59, 0 step(s) over 0.000005; 233 in contact; pair counts differ on 0
+[h179] FOLD paired: worst 3.70e-6 m at step 248, 0 step(s) over 0.000005; 135 in contact; pair counts differ on 0
+[h179] HANG paired: worst 5.65e-8 m at step 139, 0 step(s) over 0.000005; 0 in contact; pair counts differ on 0
+[h179] TWIST paired: worst 1.38e-7 m at step 195, 0 step(s) over 0.000005; 0 in contact; pair counts differ on 0
+[h179] ok   1 adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h179] ok   2 8 of 8 arms ran 300 steps, finite, on their pins
+[h179] ok   3 DRAPE: both arms in contact on 233 steps, neither on 45; FOLD: both arms in contact on 135 steps, neither on 161
+[h179] ok   4 4 of 4 paired runs complete and finite
+[h179] MOVES DRAPE, FOLD, HANG, TWIST
+[h179] VERDICT IN CONTACT: WORTH IT; HANG AND TWIST: WORTH IT; SAME STEP: AGREES; CLEAN
