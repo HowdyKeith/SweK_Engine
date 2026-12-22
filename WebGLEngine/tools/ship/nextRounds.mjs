@@ -5912,6 +5912,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the page's trainer fights should be 240 s.",
     },
     {
+        id: "bomber-headon-aim",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-HEADON-AIM.md): the page's own trainer fight (the fruit fly trained to fight, regular gunners, 240 s) with the guide's leadTime 3, alphaTrim, both or neither, from all four starts; seeds 9401-9464; not yet flown",
+        what: "On the head-on pass the trainers' nose lags the bomber's bearing by 3 to 7 degrees, growing as the range closes, so most never get a shot; the page's own fight downs 0 of 32 bombers head-on.",
+        how: "Registered: sixteen arms, no engine or page change; whether the lag correction puts them on target, wins head-on, and costs nothing from the other starts.",
+        why: "Head-on is the one start the page's default trainer fight cannot win.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
