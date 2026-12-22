@@ -5926,6 +5926,13 @@ export const NEXT_ROUNDS = [
         why: "Which aim and gunners the page should pair, if its trainers take the corrected aim.",
     },
     {
+        id: "bomber-trim-confirm",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRIM-CONFIRM.md): the page's trainer fight with today's aim and with the trim, for the fruit fly, the GPU Brain and the autopilot, regular gunners, 240 s, all four starts; seeds 9601-9664; not yet flown",
+        what: "The trim made the page's trainer fight fair, on a thin head-on margin (3 of 32, 3 needed), and only with the fruit fly; the page's other pilots would get it too.",
+        how: "Registered: twenty-four arms, no engine or page change; fair on fresh seeds, better than today, and not spoiling the GPU Brain's or the autopilot's fight, by rules written first.",
+        why: "Whether the trim can go on the page, and for which pilots.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",

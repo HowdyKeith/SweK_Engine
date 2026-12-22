@@ -1,0 +1,58 @@
+# The trim confirmed on fresh seeds, for the page's three fighting pilots (backlog `bomber-trim-confirm`)
+
+Keith, 2026-12-22: "Register confirmation", after the aim and gunners round.
+
+## What is known before this round
+
+- **The trim** (`alphaTrim`: the gun is pointed at the lead point, not the flight path) is an option the trainers' guide has and does not use.
+- **With it, the page's trainer fight was fair** against its default `regular` gunners (`docs/BOMBER-AIM-GUNNERS.md`): 70 of 128 bombers down, every start a contest. Today's aim downed 25 and was not fair.
+- **It passed on a thin margin:** head-on, 3 of 32 down with 3 needed. On the head-on aim round's seeds it was 7 of 64 (`docs/BOMBER-HEADON-AIM.md`). Together that is 10 of 96, about 1 in 10.
+- **Both rounds flew one pilot,** the fruit fly trained to fight, which the page opens with. The page's box also offers the GPU Brain trained to fight and the PD autopilot, and a change to the trainers' guide would reach them too. In a check at 240 s with today's aim, the GPU Brain downed 48 of 128 bombers (`docs/BOMBER-TRAINER-240.md`), and in that round the autopilot downed 0.
+
+## REGISTERED 2026-12-22, before its code and before any fight is flown
+
+**No engine or page change.** The page's trainer fight: three trainers, `regular` gunners, scale 2, 240 s, from `beam`, `stern`, `head-on` and `mixed`. Two aims for each of three pilots:
+- **Aims:** BASE (the page today) and TRIM (`alphaTrim` on), as the head-on aim round set them.
+- **Pilots:** FLY (the fruit fly trained to fight, the page's opening pilot), GPU (the GPU Brain trained to fight, its CPU twin, as the page flies it) and PD (the autopilot).
+
+**Seeds and size.** Fresh seeds 9601-9664 (64). 24 arms, 1536 fights.
+
+**What is recorded, per fight:** the bomber's end and when, each trainer's end, the hits on the bomber and the tick it stopped on.
+
+**How bombers are counted:** down is shot down; survived is still airborne; rammed is lost in a collision, and is neither. The height round's unflyable-arm rule applies.
+
+**THE READINGS (fixed now):**
+1. "**THE TRIM IS FAIR ON FRESH SEEDS**" if, with FLY and TRIM, at least 6 of 64 bombers are down and at least 6 survive from each start, and between 64 and 192 of 256 are down in all. This is the aim and gunners round's rule at twice the seeds. "**NOT SHOWN**" otherwise, naming what fails.
+2. "**THE TRIM BEATS TODAY'S AIM**" if, with FLY, TRIM downs at least 40 more of 256 bombers than BASE. "**NOT SHOWN**" otherwise.
+3. "**THE GPU BRAIN'S FIGHT IS NOT SPOILED**" if, with GPU, TRIM downs no more than 10 fewer of 256 bombers than BASE, and at least 24 of 256 survive. "**NOT SHOWN**" otherwise, saying which fails.
+4. "**THE AUTOPILOT'S FIGHT IS NOT SPOILED**", the same for PD.
+5. "**THE TRIM DOES NOT RAM**" if, over the three pilots, TRIM loses no more than 3 more of 192 head-on bombers to collisions than BASE. "**NOT SHOWN**" otherwise.
+
+**What the readings mean (written now):**
+- **1 to 5 all shown:** the trim can go on the page for every trainer pilot.
+- **1 to 2 shown and 3 or 4 not:** the page could give the trim to the fruit fly only.
+- **1 fails on head-on alone, with 2 shown:** the trim still makes the page's fight far more even than today, but head-on stays close to out of reach. That would still favour the trim over today's aim, and would be said in those words.
+- **2 not shown:** the last two rounds misled, and the page should stay as it is.
+- Changing the page is Keith's call in every case.
+
+**Also reported, per arm:** bombers down, survived and rammed; trainers lost, by how.
+
+**Expectations (written first):**
+
+| expectation | weight |
+|---|---|
+| Reading 1 | 60 |
+| Reading 2 | 92 |
+| Reading 3 | 65 |
+| Reading 4 | 90 |
+| Reading 5 | 80 |
+| If reading 1 fails, it fails on head-on | 90 |
+| No arm unflyable | 90 |
+
+Reading 1 is only 60 because of head-on: at about 1 in 10, 64 fights give 6 or 7 on average, and 6 are needed.
+
+**What it will not say.**
+- The page's untrained and trained-to-fly pilots are not flown.
+- It covers `regular` gunners and scale 2.
+
+**Cost:** 1536 fights of up to 240 s. The tool will be `tools/ship/bomberTrimConfirm.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trim-confirm.json`, is committed unread, then read once with `--read`.
