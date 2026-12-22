@@ -323,10 +323,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-h136-gap-touchy-step",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-22 by H180 (brain/HEAD_TO_HEAD.md): EXPLAINED. A nanometre's nudge moves the lab's own step 2.72e-4 m at step 70, more than the 2.37e-4 m gap, and can land on the resident step's answer.",
         what: "H136's unexplained 2.37e-4 m gap on DRAPE at step 70: is it a step where the per-iteration path itself is ill-conditioned, as H179's rehearsal found at step 59?",
         how: "Rebuild H136's two paths to step 70 and nudge the start by a nanometre (headToHead179.mjs labMoves). Runs here on the emulated GPU.",
         why: "It is the one disagreement between the two NeDO paths still without a cause.",
+    },
+    {
+        id: "nedo-parallel-edge-float32",
+        blocker: "OPEN",
+        what: "The GPU contact gradient's edge-edge closest point (physics/learned/clothPairsWgsl.mjs eeClosestD) forms a e - b b in float32, which loses its digits when two edges are nearly parallel: 8.5e-5 off in H180's crash state, 2.9 mm at the step's end. As |d1 x d2|^2, with the numerator (d1 x d2).(d2 x r), it is 9.3e-7 off, and 0.06 mm at the end.",
+        how: "Change the two expressions behind an option, so H135 to H179 still reproduce; register a round on hard contact (two halves closing at 0.3 to 3 m/s, all four sheets as they are) against the lab's float64 gradient; then the lab takes it. Check datWgsl.mjs and nedoResidentPairs.mjs for the same form.",
+        why: "The lab's cloth runs this code since H179. Nothing is known to be wrong there, but a hard landing of flat cloth on itself is where it would show.",
     },
     {
         id: "nedo-soft-and-rigid-bodies",

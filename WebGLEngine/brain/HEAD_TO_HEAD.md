@@ -8425,3 +8425,33 @@ iteration where the gap opens, whether either path refreshed its snapshot and wh
 **Seen before registering:** H136's result, and H179's step 59, on the tiled network and the device step. Nothing has been run on step 70.
 
 **Predictions.** Checks hold 85%. REPRODUCED 75%. TOUCHY 75%. SIZE REACHED 60%. SAME PLACE 75%. JUMP 60%. EXPLAINED 50%.
+
+## Round H180, RESULT (run 2026-12-22 here on SwiftShader, 150 paired steps, 20 min): REPRODUCED; TOUCHY; SIZE REACHED; SAME PLACE; JUMP: **EXPLAINED**
+
+**H136's miss belongs to the step, not to R's code.** All four checks pass, and the gap came back exactly: 2.37e-4 m at step 70. Moving the start of the lab's own step by a
+nanometre moves its end by up to **2.72e-4 m**, more than the two paths differ.
+
+| step over the bar | gap W' to R | W' nudged by 1e-9 m moves | W' with DAT in float64 | cosine |
+|---|---|---|---|---|
+| 70 | 2.37e-4 m | 2.72e-4 m | 2.18e-4 m | 0.908 |
+| 66 | 1.50e-5 | 2.76e-5 | 0 | -0.537 |
+| 61 | 1.36e-5 | 9.22e-5 | 7.95e-5 | -0.227 |
+| 71 | 7.52e-6 | 1.30e-5 | 1.09e-5 | 0.977 |
+| 89 | 5.00e-6 | 7.85e-6 | 0 | 0.807 |
+
+- **A nudge lands on R's answer.** Two of the 16 nudged runs of the lab's path end 2.1e-5 and 2.3e-5 m from R (cosine 0.998 and 0.997), ten times nearer R than the lab's own un-nudged end.
+- **Two parts passed narrowly.** 18 of 20 controls stay under the bar, exactly the 90% asked for (steps 60 and 80 are touchy too, though R agrees there). The cosine is 0.908 against 0.9. SAME PLACE was
+  registered for the worst step alone; at steps 66 and 61 the probe that moves W' most points elsewhere.
+- **How it opens.** 2.7e-7 m apart when the iterations start, 12.6 x more after the first, then a steady climb to 2.4e-4 by the eighth. The snapshots refresh together on both paths.
+- **Why step 70** (looked at afterwards, not graded). Vertex 16 is driven at the edge between vertices 103 and 104. Each prepare round lets a pair close at most 85% of what separates it, so the pair goes from
+  0.99 mm to 0.15 to **0.025 mm**, and each cut multiplies the difference the last one left. At 0.025 mm the direction of the contact force is set by the last digits. No pair is
+  closer than 1.96 mm when the step starts, so a look at the start alone does not show it.
+
+**A real weakness in R's code turned up on the way, and it is not this one.** This round's gate sets two flat, grid-aligned halves of the sheet closing at 3 m/s. There R and W' part by 2.9 mm,
+nine times what a nudge does (0.32 mm). The cause is one line of the GPU's edge-edge closest point (`clothPairsWgsl.mjs`): `a e - b b` in float32 loses its digits when two edges are nearly parallel. The lab's
+per-iteration path takes that gradient in float64. Written as |d1 x d2|^2, the same number, the device's contact-gradient error at that state falls from 8.5e-5 to 9.3e-7 and the step's
+end from 2.9 mm to 0.06 mm off, inside the nudge. The device step (GT's route) gives the same numbers as R. On step 70
+the rewrite changes nothing (still 2.37e-4). The device step the lab now runs uses that line; H179 found no paired step over 3.7e-6 m on Greener, so nothing is known to be wrong in the lab.
+Not changed here: backlog `nedo-parallel-edge-float32`.
+
+**Predictions: 7 of 7** (checks 85%, REPRODUCED 75%, TOUCHY 75%, SIZE REACHED 60%, SAME PLACE 75%, JUMP 60%, EXPLAINED 50%).
