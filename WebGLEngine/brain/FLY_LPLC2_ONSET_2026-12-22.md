@@ -63,3 +63,34 @@ much weaker than a sudden one. So I expect the calibrated flash response to end 
 **What it could not say.** That the fly's LPLC2 works this way; that `g` is right for T4, or for bright discs; anything about LC4's own response to a disc that pops on, which the model also lacks (Part 137).
 
 **Data.** The recordings stay outside the repository (CC BY-NC); `rho`, the count of cells, the per-cell ratios and the files' checksums go in, with the citation.
+
+## 2. RESULT (2026-12-22, run once, read once): NOT SUPPORTED
+
+T5's flash response, at the size the recordings give it, is not what the model's LPLC2 is missing. It ends the blindness only for discs of 60 degrees and more, it makes LPLC2 answer a slow darkening that the fly's ignores, and it moves the Giant Fiber's peak on every loom.
+
+**The fit.** Across 14 T5 cells the flash gives 0.934 of the moving bar's peak (the median; 9 degree bar, 160 ms), so `g` is 0.194. The value depends on the stimulus: a 20 degree square gives 0.243, 40 ms steps 0.633, a 4.5 degree bar 0.840, a 10 degree square 0.192. One number does not
+describe the model's T5 across bar widths and speeds. No condition gives a `g` clearly smaller than the one used, so none of them would have made the term gentler.
+
+**Reading 1, S3B: IT ANSWERS, BUT NOT AS THE FLY'S** (three of six sizes within 0.5 mV).
+
+| disc (degrees) | 5 | 10 | 20 | 30 | 60 | 90 |
+|---|---|---|---|---|---|---|
+| the fly's LPLC2 share (mV) | -0.01 | -0.09 | 1.09 | 1.48 | 1.32 | 1.74 |
+| the model's, BASE | 0.00 | 0.00 | 0.00 | 0.00 | 1.16 | 3.00 |
+| reported: DIV / SUB / NONE | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0.91 / 0.76 / 1.51 | 1.63 / 2.21 / 4.07 |
+
+Without the term the population's peak is 0 on the five larger discs and 0.0004 on the 5 degree one, whose edge pixels are only part covered; the r/v 40 ms loom's is about 10^12. So "exactly 0" in section 1 holds from 10 degrees up, and at 5 it is nothing that could be seen.
+
+**Reading 2, the slow darkening: IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT.** Its peak is 0.42, 0.45, 0.46 and 0.46 of the same loom's at r/v 10, 20, 40 and 80 ms, where the line is 0.10.
+
+**Reading 3, the looms: THEY MOVE.** The Giant Fiber's peak comes 75, 83, 105 and 159 ms later than without the term, after contact at r/v 10, 20 and 40 ms. The line is 5 ms.
+
+**Why.** A loom also darkens each pixel pair nearly at once, so the discarded part is large during a loom as well, and it is summed over whole arms where the motion part lives on the disc's edge. With the term on, it carries almost all of LPLC2's drive: the scale that brings
+the r/v 40 ms loom to Ache's peak falls 217-fold. LPLC2 becomes a darkness detector. The loom run backwards, which gives nothing without the term, then gives 0.36 of the loom.
+
+**Predictions.** Right: O1 (0.934), O2, O3 (0.194, just inside), O4, O5 (1.09 mV below), O6 (1.26 mV above), O7, O9. Wrong: O8, the looms do not hold; I gave that 65.
+
+**What it leaves.** The fly's share is nearly level from 20 to 90 degrees, it starts between 10 and 20, and the slow darkening is ignored. A term that adds up darkness over the field gives none of the three. A mechanism that could would respond to the sudden step and not to the slow one, and
+would saturate or be normalized with size. This round did not test one. LC4 is blind to these discs in the model too (Part 137): at 20 and 30 degrees the model's whole peak is 0.00 mV against the fly's 3.13 and 3.22, so LPLC2 is not the only cell to look at.
+
+**What changed:** nothing in the shared model, the fly pages or the population. `brain/lplc2Onset.mjs` stays as the tested record of this answer, and nothing imports it but its own command and gate.

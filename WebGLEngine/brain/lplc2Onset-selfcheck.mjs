@@ -11,6 +11,7 @@
 //   O26 a bad g accepted: 4c      O27 the dimming by d, not d squared: 4d      O28 no stop at D: 4d      O29 a bad diameter accepted: 4d      O30 O31 a line made exclusive: 5      O32 the best r/v read, not the worst: 5c
 //   O33 an earlier peak not counted: 5d      O34 the darkening left out of the verdict: 5e      O35 a line moved: 5c, 5f      O36 the T5 median edited: 6      O38 O39 a missing value accepted: 5b, 5c
 //   O40 a step a frame long: 2c      O41 every cell at the centre: 4      O42 the command's step refusal removed: 6b
+//   After the run: O43 the run's g edited: 6c, 6d (the command stops)      O44 the fit's g edited: 6c, 6d      O45 the scale taken from the 20 ms loom: 6d      O46 a second run allowed: 6b
 //   O37, a finding: the same as O42, was 0 red. Without the refusal the command still left with 2, because no run existed; 6b now reads the reason too, and O42 turns it red.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { spawnSync } from "node:child_process";
@@ -103,7 +104,11 @@ ok("5f. the lines are the registered ones and cannot be moved", Object.isFrozen(
 { const t = json("gruntman2019T5.json"), med = (r) => { const s = r.map((x) => x.ratio).sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }, own = t.conditions[0];
   ok("6. the T5 record: the registered condition first (9 degrees, 160 ms), at least 8 cells, every median its cells' own, 17 files' checksums, the citation", own.widthDeg === 9 && own.stepMs === 160 && own.cells >= O.ONSET.minCells && t.conditions.length === 6 && t.conditions.every((c) => c.cells === c.perCell.length && near(med(c.perCell), c.rho, 1.01e-4)) && Object.keys(t.sha256).length === 17 && Object.values(t.sha256).every((x) => /^[0-9a-f]{64}$/.test(x)) && /eLife 8:e50706/.test(t.source) && /CC BY-NC/.test(t.source), `rho ${own.rho} over ${own.cells} cells`); }
 const run = (...a) => { const r = spawnSync(process.execPath, [TAKE, ...a], { encoding: "utf8", timeout: 60000 }); return { code: r.status, out: r.stdout + r.stderr }; };
-ok("6b. the command: --read with --write or --fit is refused for that reason, and with no flag it does nothing and says so", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }) && (() => { const r = run(); return r.code === 0 && /pass --write to run/.test(r.out); })());
+ok("6b. the command: --read with --write or --fit is refused for that reason, and neither step runs a second time", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }) && [["--fit", "--write"], ["--write"]].every((a) => { const r = run(...a); return r.code === 2 && /REFUSED: brain\/lplc2Onset(Fit|Run)\.json exists/.test(r.out); }));
+{ const F = json("lplc2OnsetFit.json"), T = json("gruntman2019T5.json"), tr = (m) => O.t5Traces(O.barTimeline(m)), g = O.fitG(tr(false), tr(true), T.conditions[0].rho), r = json("lplc2OnsetRun.json");
+  ok("6c. the committed fit is this module's own, from the T5 record's first condition, and the run used it", F.fit.g === g && F.fit.rho === T.conditions[0].rho && F.fit.aperture === 15 && r.g === g && F.reported.length === 4, `g ${g.toFixed(4)}`); }
+{ const r = run("--read"), has = (t) => r.out.includes(t);
+  ok("6d. the committed run still reads as it was read: NOT SUPPORTED on all three", r.code === 0 && has("READING 1 (S3B): IT ANSWERS, BUT NOT AS THE FLY'S (3 of 6 sizes") && has("READING 2 (the slow darkening): IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT (the largest ratio 0.464") && has("READING 3 (the looms): THEY MOVE (the largest move 159.0 ms") && has("THE ROUND: NOT SUPPORTED")); }
 
 console.log(failed ? `lplc2Onset-selfcheck: ${failed} FAILED` : "lplc2Onset-selfcheck: all checks pass");
 process.exitCode = failed ? 1 : 0;
