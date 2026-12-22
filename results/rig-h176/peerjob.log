@@ -1,0 +1,24 @@
+[rig] 2026-12-22T17:48:03.072Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H176
+[rig] plan H176: read
+[rig] 2026-12-22T17:48:03.092Z H176 read: node tools/ship/headToHead176Cmd.mjs read
+[h176] 12 s: accuracy read
+[h176] 13 s: solver steps and repeats read
+[h176] 16 s: timed
+[h176] 22 s: HANG stepped
+[h176] 27 s: DRAPE stepped
+[h176] 37 s: TWIST stepped
+[h176] ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h176] SIDE 21 (441): FUSED 6.49 ms, TILED 1.53 ms, ratio 0.235
+[h176] SIDE 41 (1681): FUSED 5.92 ms, TILED 0.99 ms, ratio 0.168
+[h176] SIDE 81 (6561): FUSED 20.31 ms, TILED 2.96 ms, ratio 0.146
+[h176] SIDE 161 (25921): FUSED 76.17 ms, TILED 11.13 ms, ratio 0.146
+[h176] ok   1 adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h176] ok   2 worst update 1.16e-5 of the largest, log scale 2.01e-6, 7 cases
+[h176] ok   3 solver fixtures: hang 5.02e-8, twist 8.38e-8, fast 3.38e-8 m
+[h176] ok   4 HANG 1.44e-8 m at step 101, DRAPE 2.74e-6 m at step 76, TWIST 2.65e-8 m at step 0
+[h176] ok   5 same bits twice on 7 of 7
+[h176] ok   6 4 sides timed
+[h176] VERDICT 2X FASTER
+[rig] H176 read finished in 40 s (exit 0)
+[rig] wrote rig-out\H176.zip
+[rig] 2026-12-22T17:48:43.212Z done. Timings: brain/rig-results/rig-timings.jsonl
