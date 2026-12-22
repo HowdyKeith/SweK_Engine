@@ -5836,7 +5836,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-page-pair",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-PAIR.md): no slide and 1.15x radii together on the page's jets (PAIR), against today and no slide alone, from the beam, behind and head-on at scale 2; seeds 8101-8132; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PAGE-PAIR.md RESULT): the pair does NOT win the page's beam (3 of 32 against 0 today; the radius adds 2 over no slide alone); NO OTHER START IS WORSE (stern 25 -> 31, head-on 29 -> 31) and THE PAGE STAYS TWO-SIDED (31 survive, 29 the beam's); jets lost 94 -> 39 over three starts; the line-up's own re-attack path on the beam is the remaining suspect; nothing changed",
         what: "Alone, removing the slide takes the page's beam from 1 to 7 of 32 and cuts jets lost; 1.15x radii do nothing for the page's beam. The two together have not been flown.",
         how: "Registered: nine arms, no code change; bombers down and jets lost; four readings, with what they mean for the page written first.",
         why: "Whether the two candidates together win the page's beam without a one-sided fight.",

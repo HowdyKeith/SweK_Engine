@@ -48,3 +48,28 @@ Keith, 2026-12-22: "lets do the next round", after `docs/BOMBER-LINEUP-NOSLIDE.m
 - It covers scale 2, `regular` gunners and the jet default.
 
 **Cost:** 288 fights. The tool will be `tools/ship/bomberPagePair.mjs`. Its output, `brain/rig-results/bomber-page-pair.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `4bcb4c6`. The record went in unread as `dcb5011`, then I read it once.
+
+| page's jets, scale 2 | bombers down: TODAY / NOSLIDE / PAIR | jets lost (of 96): TODAY / NOSLIDE / PAIR |
+|---|---|---|
+| beam | 0 / 1 / **3** | 52 / 18 / 18 |
+| stern | 25 / 29 / **31** | 34 / 22 / 15 |
+| head-on | 29 / 29 / **31** | 8 / 8 / 6 |
+
+**Readings:**
+1. **NOT SHOWN.** The pair downs 3 of the beam's 32 against 0 today, short of 8 more.
+2. **NOT SHOWN.** The radius adds 2 on the beam over no slide alone (3 against 1), short of 4.
+3. **NO OTHER START IS WORSE.** From behind 31 against 25, head-on 31 against 29.
+4. **THE PAGE STAYS TWO-SIDED.** 31 of PAIR's 96 bombers survive, but 29 of them are the beam's.
+
+**What it means for the page (as written before the round):** reading 1 is not shown, so the pair is **not** a candidate that wins the page's beam. Nothing has changed.
+
+**Said plainly:**
+- **The page's beam is still lost with both changes.** Without the slide the beam jets survive far more often (18 lost against 52), but they still do not bring the bomber down.
+- **Both changes help elsewhere.** The pair downs more bombers from behind (+6) and head-on (+2), and loses fewer jets on every start: 39 against 94 over the three.
+- **The beam without the slide downed 1 here and 7 in `docs/BOMBER-LINEUP-NOSLIDE.md`,** on different seeds. 32 seeds a start leave that much room.
+- **What still keeps the page's beam jets from killing the bomber was not found.** Under the line-up they now live, but they hardly shoot. The plain fight's beam jets, without the line-up at all, win at 1.15x radii (`docs/BOMBER-RADIUS-SWEEP.md`). So the line-up's own re-attack path on the beam is the remaining suspect.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
