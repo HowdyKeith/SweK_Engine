@@ -1,9 +1,0 @@
-{
- "version": 1,
- "id": "tsnc-webgpu-psnr1",
- "peer": "Greener",
- "host": "Greener",
- "commit": "d952f3126647672c2f505bd96bb5c6a06f006311",
- "since": "2026-12-22T14:07:30.346Z",
- "beat": "2026-12-22T14:07:30.346Z"
-}
