@@ -399,10 +399,11 @@ Integrity passed: 33 flights, whole, and G0 on section 47's LOOM gives the chain
 
 ### 7.5 What the rig is asked for
 
-One peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes, on a hardware adapter, all three registered sets:
+One peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes, on a hardware adapter, all four registered sets:
 - stage 1, on the `DAY_JSON` line, read with `tools/flyDayStage1Agg.mjs`;
 - stage 1b arm S, on the `DAY1B_SKY_JSON` line, read with `tools/flyDayStage1bAgg.mjs`;
-- stage 1b arm R, on the `DAY1B_RUNUP_JSON` line, read with `tools/flyDayStage1bAgg.mjs`.
+- stage 1b arm R, on the `DAY1B_RUNUP_JSON` line, read with `tools/flyDayStage1bAgg.mjs`;
+- stage 2's card, on the `DAY2_JSON` line (added with stage 2's build, a6c0faeab), read with `tools/flyDayStage2Agg.mjs` beside the key-path file: T, and a hardware C1 beside SwiftShader's.
 
 Each line is committed unread, then read once. The rows not read here (D3, D3b) are read from those lines. D1, D2, D4 and E on the rig are a second, hardware reading of the same registered rows, and are reported beside the SwiftShader ones.
 
@@ -664,3 +665,75 @@ Each run is committed unread, then read once with the reader committed before it
 - `node tools/ship/flyDay.mjs --stage 2 --out brain/flyDay-stage2-card.swiftshader.json`
 
 Then both are read once with `node tools/flyDayStage2Agg.mjs brain/flyDay-stage2.key.json brain/flyDay-stage2-card.swiftshader.json`.
+
+### 9.8 The registered read (2026-12-22; the key-path run committed unread at 6ef033870 and the card run at f9764dce5, read once with tools/flyDayStage2Agg.mjs from a6c0faeab)
+
+**The checks held.** Both files are the registered ones:
+- the key file: 700 whole jobs on the 100 registered lives, with the committed compass file and weights;
+- the card file: the two registered lives, whole, 1,500 ticks each.
+
+An earlier start of the key run was killed by a container restart before it wrote anything. It printed nothing, and nothing of it was seen.
+
+| row | forecast | result |
+|---|---|---|
+| S1 | 95% | **HELD.** Fed the formula, every fly's orient and home scores are homeEnv's bit for bit on all 700 lives, and OFF and TOLD are bit-equal across the abstract life, FAR and NEAR. All six fields are equal, not only the two scores |
+| S2 (reported) | 85% | **HELD.** At the door the max abs difference is 0.0141 (life 520197976, peak 1.41), against a bound of 0.03 |
+| O | 90% | **HOLDS.** FAR 0.7228 against the abstract 0.7236: −0.0008, against a bound of −0.02 |
+| R | 90% | **HOLDS.** FAR 0.5858 against 0.5875: −0.0017 |
+| R3 | 85% | **HOLDS.** FAR's median home score is 0.6522 (bound 0.5); the abstract's is 0.6594 |
+| C1 | 70% | **HOLDS.** The per-tick max difference from the key path has a median of 0.0066 over 3,000 ticks (bound 0.05), p95 0.0149, max 0.0250. The whole band equals the skipping band on all 30 checked ticks (max 0) |
+| T (rig only) | 50% | **NOT READ.** On SwiftShader, for information only: median 30.1 ms, p95 39.0 ms a tick |
+| FAR OPEN or better here | 50% | **Came: OPEN** |
+| O_N holds | 50% | **Came.** NEAR 0.7135 against 0.7236: −0.0101 |
+| R_N holds | 45% | **Did not come: R_N MISSES.** NEAR 0.5585 against 0.5875: −0.0290 |
+| R3_N holds | 65% | **Came.** NEAR's median home score is 0.6218 |
+| NEAR's prediction (O_N or R_N misses) | 60% | **Came** (through R_N) |
+| L: FAR's wobble within 2° of the abstract's | 85% | **Came.** Abstract / FAR / NEAR: mean wobble 20.1° / 20.1° / 20.4°; mean offset −9.0° / −9.1° / −9.5°; median size of the offset 21.5° / 21.5° / 21.1° |
+| G: FAR's PLASTIC above vision off on both means | 90% | **Came.** +0.0333 on orient, +0.1543 on home |
+
+Over the 13 rows read (T aside), 12 came, and the Brier score is 0.090.
+
+**VERDICT for FAR, the demo's world: OPEN.** S1, O, R, R3 and C1 hold here; T waits for the rig.
+
+**The rest of the read:**
+- **The card's two lives** (key path's same life in brackets):
+
+  | life | orient | home |
+  |---|---|---|
+  | 520000001 | 0.8360 (0.8360) | 0.6947 (0.6944) |
+  | 520007920 | 0.8071 (0.8071) | 0.7118 (0.7130) |
+
+- **The hand rule, abstract / FAR / NEAR:** orient 0.7599 / 0.7595 / 0.7548; home 0.5668 / 0.5674 / 0.5531.
+- **The told fly's home score:** 0.9969.
+- **Distances, abstract / FAR / NEAR:**
+  - the closest approach after tick 1,000, median (p90): 0.94 cm (2.83) / 0.96 (2.81) / 0.99 (3.12);
+  - the distance out at tick 1,000, median: 3.06 / 3.06 / 3.08 cm.
+
+**What it says (inferences, after the read):**
+- **At FAR's scale, the compass and the home vector survive the move into the engine's scene.**
+  - On the same 400 lives, the world's means are within 0.002 of the abstract life's on both scores, ten times inside the bound.
+  - The heading error's spread and offset do not change: about 20° and −9° in both.
+  - The card's ring view agrees with the answer key's to a median of 0.0066. The card's own lives score as the key path's do, differing by 0.0003 and 0.0012 on home.
+  - The fly's homing is imperfect because of its compass (a wobble of about 20°), not because of the world. Told its true heading, the same home vector scores 0.9969.
+- **NEAR costs the home vector more than the heading.** The orient score lost 0.010 (inside the bound), the home score 0.029 (outside it), and the wobble rose only 0.3°.
+  - *Inference:* parallax makes the heading error depend on where the fly is, so the error does not cancel on the way home. This is 9.4's reasoning, and NOT CHECKED here.
+- **For the demo:**
+  - The orient act runs in the engine scene with landmarks at 300 cm, unchanged.
+  - Near landmarks can be shown as the parallax case, labelled.
+  - Real time needs T on the rig: on SwiftShader a tick takes 30 ms, three times the 10 ms clock.
+
+**Changed after the read (pictures only).** No row, life or clock reads the pictures; the pure gate still passes 89/89.
+- The top view now follows the walk: whole centimetres, at least 3, on a 1 cm grid. At a fixed 15 cm, the walk (about 3 cm out) was a scribble.
+- The legends were shortened to fit.
+
+**Seen on the page after the read:** registered life 0 played to its end gives the card run's scores (orient 0.836, home 0.695), with no page error.
+
+**NOT CHECKED:**
+- T, and the card, on hardware (the rig, 7.5).
+- The fly's own field of view: the ring view sees the whole sky above the horizon.
+- What ring neurons respond to: here, brightness above the sky's anywhere above the horizon.
+- Richer scenes: more landmarks, a sky gradient, a sun, the ground's texture.
+- The compass neurons' ring attractor: the bump is an angle.
+- Other walking speeds and distances, and flies trained in the world.
+- The home vector kept by the fan-shaped body: here it is a sum.
+- Why NEAR's cost falls on the home score (the inference above).

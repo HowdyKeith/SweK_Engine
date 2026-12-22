@@ -7,17 +7,19 @@ import { NR, PREF, LIFE_STEPS, SCORE_FROM } from "./rl/compassEnv.mjs";
 import { HOME_AT } from "./rl/homeEnv.mjs";
 import { DAY_ORIENT } from "./flyDayCompass.mjs";
 
-export const SHOW = Object.freeze({ halfCm: 15, ink: "#dbe6f5", dim: "#7e93ad", edge: "#243247", fly: "#8fd0ff", belief: "#ffb347", mark: "#ffffff", door: "#7cdb8a", bg: "#05070b" });
+export const SHOW = Object.freeze({ minHalfCm: 3, ink: "#dbe6f5", dim: "#7e93ad", edge: "#243247", fly: "#8fd0ff", belief: "#ffb347", mark: "#ffffff", door: "#7cdb8a", bg: "#05070b" });
 const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The field from above. s: { lands, trail ([[x, y] in the life's units]), x, y, th, phi, hx, hy, arm }. */
 export function drawTop(g, s) {
-    const W = g.canvas.width, H = g.canvas.height, cx = W / 2, cy = H / 2, k = (H / 2 - 12) / SHOW.halfCm, u = DAY_ORIENT.stepCm;
+    const W = g.canvas.width, H = g.canvas.height, cx = W / 2, cy = H / 2, u = DAY_ORIENT.stepCm;
+    let far = 0; for (const [x, y] of s.trail || []) far = Math.max(far, Math.hypot(x, y) * u);   // the view follows the walk: whole centimetres, at least 3
+    const half = Math.max(SHOW.minHalfCm, Math.ceil(1.25 * far)), grid = half > 8 ? 5 : 1, k = (H / 2 - 22) / half;
     const X = (x) => cx + k * x * u, Y = (y) => cy - k * y * u;
     g.fillStyle = SHOW.bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = SHOW.edge; g.lineWidth = 1; g.beginPath(); for (let c = -SHOW.halfCm; c <= SHOW.halfCm; c += 5) { g.moveTo(cx + k * c, cy - k * SHOW.halfCm); g.lineTo(cx + k * c, cy + k * SHOW.halfCm); g.moveTo(cx - k * SHOW.halfCm, cy + k * c); g.lineTo(cx + k * SHOW.halfCm, cy + k * c); } g.stroke();
+    g.strokeStyle = SHOW.edge; g.lineWidth = 1; g.beginPath(); for (let c = -Math.floor(half / grid) * grid; c <= half; c += grid) { g.moveTo(cx + k * c, cy - k * half); g.lineTo(cx + k * c, cy + k * half); g.moveTo(cx - k * half, cy + k * c); g.lineTo(cx + k * half, cy + k * c); } g.stroke();
     for (const L of s.lands || []) {   // a landmark's direction from the door, at the picture's edge
-        const r = k * SHOW.halfCm + 4, x = cx + r * Math.cos(L.az), y = cy - r * Math.sin(L.az);
+        const r = k * half + 10, x = cx + r * Math.cos(L.az), y = cy - r * Math.sin(L.az);
         g.fillStyle = SHOW.mark; g.beginPath(); g.arc(x, y, 3 + 3 * L.s, 0, 2 * Math.PI); g.fill();
     }
     g.fillStyle = SHOW.door; g.beginPath(); g.arc(cx, cy, 4, 0, 2 * Math.PI); g.fill();
@@ -31,8 +33,9 @@ export function drawTop(g, s) {
         g.fillStyle = SHOW.fly; g.beginPath(); g.arc(fx, fy, 3, 0, 2 * Math.PI); g.fill();
     }
     g.fillStyle = SHOW.dim; g.font = "11px system-ui,sans-serif";
-    g.fillText(`from above, 5 cm grid; landmarks at ${DAY_ORIENT.dist[s.arm] || "?"} cm (edge dots)`, 8, 14);
-    g.fillText("blue: true heading   orange: believed heading, dashed: where it thinks its door is", 8, H - 6);
+    g.fillText(`from above, ${grid} cm grid`, 8, 14); g.fillText(`landmarks ${DAY_ORIENT.dist[s.arm] || "?"} cm away`, 8, 28); g.fillText("(white dots: their directions)", 8, 42);
+    g.fillStyle = SHOW.fly; g.fillText("blue: true heading", 8, H - 34); g.fillStyle = SHOW.belief; g.fillText("orange: believed heading", 8, H - 20); g.fillText("dashed: where it thinks its door is", 8, H - 6);
+    g.fillStyle = SHOW.door; g.fillText("green: its door", W - 92, 14);
 }
 /** The compass rose and the ring neurons. s: { ring, th, phi, t }. */
 export function drawRing(g, s) {
@@ -54,7 +57,8 @@ export function drawRing(g, s) {
     g.fillStyle = SHOW.dim;
     g.fillText(`tick ${s.t ?? "-"} of ${LIFE_STEPS}${s.t >= HOME_AT ? ": going home" : s.t >= SCORE_FROM ? ": windy" : ": calm, learning the scene"}`, H + 4, 44);
     g.fillText(`heading error ${Number.isFinite(err) ? err.toFixed(0) : "-"} deg`, H + 4, 62);
-    g.fillText("white bars: the 282 ring neurons, each at the", H + 4, H - 40); g.fillText("direction it prefers; blue true, orange believed", H + 4, H - 24);
+    g.fillText("white bars: the 282 ring", H + 4, H - 70); g.fillText("neurons, each drawn at the", H + 4, H - 56); g.fillText("direction it prefers", H + 4, H - 42);
+    g.fillStyle = SHOW.fly; g.fillText("blue: true heading", H + 4, H - 22); g.fillStyle = SHOW.belief; g.fillText("orange: believed heading", H + 4, H - 8);
 }
 /** The life so far. live: { err: [heading error, radians], dist: [distance from the door, units] }. */
 export function drawTrace(g, live) {
@@ -63,5 +67,6 @@ export function drawTrace(g, live) {
     g.strokeStyle = SHOW.edge; g.lineWidth = 1; g.beginPath(); for (const t of [SCORE_FROM, HOME_AT]) { g.moveTo(x(t), 0); g.lineTo(x(t), H); } g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
     if (live.err.length) { g.strokeStyle = SHOW.belief; g.lineWidth = 1; g.beginPath(); live.err.forEach((e, i) => { const y = mid - (mid - 6) * (e / Math.PI); i ? g.lineTo(x(i), y) : g.moveTo(x(i), y); }); g.stroke(); }
     if (live.dist.length) { const m = Math.max(1, ...live.dist); g.strokeStyle = SHOW.door; g.lineWidth = 1.2; g.beginPath(); live.dist.forEach((d, i) => { const y = H - 4 - (H - 8) * (d / m); i ? g.lineTo(x(i), y) : g.moveTo(x(i), y); }); g.stroke(); }
-    g.fillStyle = SHOW.dim; g.font = "11px system-ui,sans-serif"; g.fillText("orange: heading error (+-180 deg)   green: distance from the door   lines: tick 500 (wind) and 1000 (home)", 8, 12);
+    g.font = "11px system-ui,sans-serif"; g.fillStyle = SHOW.belief; g.fillText("heading error (+-180 deg)", 8, 12); g.fillStyle = SHOW.door; g.fillText("distance from the door", 168, 12);
+    g.fillStyle = SHOW.dim; g.fillText("wind", x(SCORE_FROM) + 3, H - 4); g.fillText("home", x(HOME_AT) + 3, H - 4);
 }
