@@ -18,6 +18,12 @@
 // the PLAIN arm against stage 1's act (brain/flyDayPage.threatActOnCard) on the same try-out flight, every frame's values bit for bit; the key runner's try-out (node), its D1 against the card's said, not
 // graded. 2f. fly-day.html's stealth toggle: MOVING's LOOM on the try-out seed 61 played to its end, the lead and the jump held, the quoted words shown, and the plain act back. 3 (hardware only) also
 // runs stage 5's 90 card flights on one DAY5_JSON line (T is NOT READ here: a record). --5-only runs 1h and 2f alone (for tools/flyDayStealthSweep.mjs).
+// STAGE 6 (section 14, added before stage 6's registered runs): 1i. the command's stage-6 try-out on the CPU eye (four flights on the try-out seeds 81 to 84, no device asked for): the raw file's shape,
+// 14.2's stored frames, node's re-run of the Giant Fiber, EXACT-PAGE on the try-out (the page's own key in Chromium; graded, as the try-out is no registered flight), and the node runner's try-out with
+// EXACT on it (graded); SAME, D1-SAME and the try-out's frame times said, not graded. 2g. fly-day.html with no WebGPU device: the browser launched without the WebGPU flag (this container's then has no
+// adapter; where it still has one, that is said and the check is left to the next), and the page asked with ?webgpu=off: the CPU eye, the card's option, the orient act and the day off, the reason said,
+// a try-out flight played to its end with the three pictures, forage still playing. 2h. with a device: the eye switched to the CPU plays MOVING's PASS on the try-out seed 83, and back. No rig row
+// (14.2: the CPU is this machine's). --6-only runs 1i, 2g and 2h alone (for tools/flyDayCpuSweep.mjs).
 // WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
@@ -41,6 +47,7 @@ const say = (s) => console.log("  ----  " + s);
 const sec = (s) => console.log(`\n${s}   (${((performance.now() - T0) / 1000).toFixed(1)} s in)`);
 const H = await import("./webgpuHarness.mjs");
 const X = await import("./flyDay.mjs");
+const A1 = await import("../flyDayStage1Agg.mjs");
 const why = H.webgpuSkipReason();
 // --4b-only: stage 4b's sections (1f, 2e) alone, for tools/flyDayWholeSweep.mjs's page mutants; the full gate runs every section
 const ONLY4B = process.argv.includes("--4b-only");
@@ -48,10 +55,13 @@ if (ONLY4B) say("--4b-only: stage 4b's sections (1f, 1g and 2e) alone");
 // --5-only: stage 5's sections (1h, 2f) alone, for tools/flyDayStealthSweep.mjs's page mutants
 const ONLY5 = process.argv.includes("--5-only");
 if (ONLY5) say("--5-only: stage 5's sections (1h and 2f) alone");
+// --6-only: stage 6's sections (1i, 2g, 2h) alone, for tools/flyDayCpuSweep.mjs's page mutants
+const ONLY6 = process.argv.includes("--6-only");
+if (ONLY6) say("--6-only: stage 6's sections (1i, 2g and 2h) alone");
 
 sec("1. the command's try-out (section 47's LOOM, cube 64: not one of the 30 registered runs)");
 if (why) say(`no browser with WebGPU here (${why}): sections 1 to 3 are not run`);
-else if (!ONLY5) {
+else if (!ONLY5 && !ONLY6) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the command exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 runs \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -65,7 +75,7 @@ else if (!ONLY5) {
 }
 
 sec("1b. stage 1b on the card: the command's try-out with the run-up lead (section 47's LOOM, cube 64), and the hidden ball of the sky lead is seen by no cell");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout1b.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "1b", "--lead", "runup", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.page.runs[0];
@@ -87,7 +97,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("1c. stage 2 on the card: the command's try-out (one life that is not registered, 610000001, cut to 30 ticks)");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout2.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "2", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-2 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -99,7 +109,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("1d. stage 3 on the page: the command's try-out (one day that is not registered, 630000001), against node's same day");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout3.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "3", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-3 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card days \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -116,7 +126,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("1e. stage 4a on the page: the command's try-out (one life that is not registered, 640000001), against node's same life");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout4a.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "4a", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-4a try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -136,7 +146,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("1f. stage 4b on the card: the command's try-out (one day on lives that are not registered, its middle acts at tick 20 of an orient life cut at 40), against node's same day");
-if (!why && !ONLY5) {
+if (!why && !ONLY6 && !ONLY5) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout4b.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "4b", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
     ok("the stage-4b try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card days \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -165,7 +175,7 @@ if (!why && !ONLY5) {
 }
 
 sec("1g. stage 4b's lesion switches on the card: the try-out day with the left eye's LC10a, PPL1 and the Giant Fiber's output silenced, against node's same lesioned day");
-if (!why && !ONLY5) {
+if (!why && !ONLY6 && !ONLY5) {
     const Wh = await import("../../brain/flyDayWhole.mjs"), L = await import("../../brain/flyDayLesion.mjs"), RUN = await import("../flyDayWholeRun.mjs"), AG = await import("../flyDayStage4bAgg.mjs"), TD = RUN.TRYOUT.days[0];
     const { committedWeights } = await import("../flyDayOrientRun.mjs"), { committedKit } = await import("../flyDayForageRun.mjs"), kit = committedKit().kit;
     const les = { chase: L.CHASE_CLASSES["left eye"].slice(), forage: L.forageClassesOf(kit.circuit).PPL1.slice(), gfCut: true };
@@ -185,7 +195,7 @@ if (!why && !ONLY5) {
 }
 
 sec("1h. stage 5 on the card: the command's try-out (four flights on the try-out seeds 61 and 62), the striped arms against the striped key, the PLAIN arm against stage 1's act");
-if (!why && !ONLY4B) {
+if (!why && !ONLY6 && !ONLY4B) {
     const St = await import("../../brain/flyDayStealth.mjs"), AG5 = await import("../flyDayStage5Agg.mjs"), { loadUnits } = await import("./flyEyeLattice.mjs"), want = St.flightsOf(true);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout5.json"), kout = path.join(dir, "tryout5.key.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "5", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
@@ -241,8 +251,36 @@ if (!why && !ONLY4B) {
     fs.rmSync(dir, { recursive: true, force: true });
 }
 
-sec("2. fly-day.html in the engine's origin (its text is not printed)");
+sec("1i. stage 6 on the CPU eye: the command's try-out (four flights on the try-out seeds 81 to 84, no device asked for) and the node runner's try-out; EXACT and EXACT-PAGE graded on them, SAME and D1-SAME said");
 if (!why && !ONLY4B && !ONLY5) {
+    const Cpu = await import("../../brain/flyDayCpuEye.mjs"), AG6 = await import("../flyDayStage6Agg.mjs"), want = Cpu.flights6Of(true), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout6.json"), nout = path.join(dir, "tryout6.node.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "6", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
+    ok("the stage-6 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*4 page flights on the CPU eye \(TRYOUT: not the registered run\), stage 6, no device asked for/.test(r.stdout) && !/HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
+    ok("the file: stage 6's page round, section 14, a try-out, the four try-out flights in order on 757 cells and 57 units, the sky lead, no device, no page error", !!j && j.round === "fly-day-stage6" && j.section === 14 && j.path === "page" && j.tryout === true
+        && j.device === null && same(j.cpuEye, Cpu.CPU_EYE) && j.n === 757 && j.nUnits === 57 && j.flights.length === 4 && j.flights.every((x, i) => x.arm === want[i].arm && x.kind === want[i].kind && x.seed === want[i].seed && x.lead === "sky"
+        && x.leadFrames === 50 && x.nAct.length === x.frames && x.eyes.length === x.frames && x.ms.length === x.frames) && same(j.frameMs, j.flights.flatMap((x) => x.ms.map((m) => m.whole))) && (j.pageErrors || []).length === 0);
+    ok("every flight's stored frames are 14.2's (every 10th from the lead's end, and the takeoff), each with the flight's eye and 757 float64 values", !!j && j.flights.every((x) => same(x.stored.map((q) => q.k), AG6.storedFramesOf(x))
+        && x.stored.every((q) => same(q.eye, x.eyes[q.k]) && Cpu.b64ToF64(q.values).length === 757)));
+    ok("node's re-run of the Giant Fiber equals the page's on every flight", !!j && j.flights.every((x) => X.rerunGf(x, j.nUnits).equal));
+    const keys = j ? j.flights.flatMap((x) => x.stored.map((q) => q.key)) : [];
+    ok("EXACT-PAGE on the try-out: in Chromium, the page's own key equals the CPU eye at every stored frame, bit for bit", keys.length > 40 && keys.every((k) => !!k && k.equal === true && k.cells === 0), `${keys.filter((k) => k && k.equal).length} of ${keys.length}`);
+    const kr = spawnSync(process.execPath, [path.join(ENG, "tools", "flyDayCpuRun.mjs"), "--tryout", "--workers", "4", "--out", nout], { cwd: ENG, encoding: "utf8", timeout: 900000 });
+    const kj = kr.status === 0 ? JSON.parse(fs.readFileSync(nout, "utf8")) : null;
+    ok("the node runner's try-out exits 0 and writes the four flights, whole, and prints no row", !!kj && kj.round === "fly-day-stage6" && kj.path === "node" && kj.tryout === true && kj.flights.length === 4
+        && kj.flights.every((x, i) => x.arm === want[i].arm && x.kind === want[i].kind && x.seed === want[i].seed && x.nAct.length === x.frames && x.traced.length === x.frames) && /TRYOUT: not the registered experiment/.test(kr.stdout) && !/HOLDS|MISSES|VERDICT/.test(kr.stdout), (kr.stderr || "").slice(0, 200));
+    ok("EXACT on the try-out: in node, the CPU eye equals the key at every frame of the four flights", !!kj && kj.flights.every((x) => x.exact.frames === x.frames && x.exact.differ.length === 0), kj ? `${kj.flights.reduce((s, x) => s + x.exact.frames, 0)} frames` : "");
+    if (kj && j) {
+        const pv = AG6.pageVsNode(j), fm = j.frameMs;
+        say(`SAME and D1-SAME on the try-out (said, not graded): ${j.flights.map((x, i) => `${x.arm} ${x.kind} ${x.seed}: N_act ${same(x.nAct, kj.flights[i].nAct) ? "equal" : "differs"}, D1 page ${AG6.d1OfFlight(x)} node ${AG6.d1OfFlight(kj.flights[i])}, takeoff ${x.takeoffFrame} | ${kj.flights[i].takeoffFrame}`).join("; ")}`);
+        say(`the page's stored values against node's CPU eye at the same views (said): ${pv.unequal} of ${pv.frames} frames not bit-equal; the try-out's whole frame (said, not graded: D3-CPU is the registered run's) median ${A1.medianOf(fm).toFixed(2)} ms, p95 ${A1.nearestRank(fm, 0.95).toFixed(2)} ms over ${fm.length} frames`);
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
+sec("2. fly-day.html in the engine's origin (its text is not printed)");
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -264,7 +302,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("2b. fly-day.html's orient act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -293,7 +331,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("2c. fly-day.html's forage act: a registered day played and STOPPED early (no return is made; the text is checked for shape only)");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -324,7 +362,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("2d. fly-day.html's chase act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
-if (!why && !ONLY4B && !ONLY5) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -356,7 +394,7 @@ if (!why && !ONLY4B && !ONLY5) {
 }
 
 sec("2e. fly-day.html's day act: a registered day played and STOPPED in its morning (no act's score is made; the text is checked for shape only)");
-if (!why && !ONLY5) {
+if (!why && !ONLY6 && !ONLY5) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -390,7 +428,7 @@ if (!why && !ONLY5) {
 }
 
 sec("2f. fly-day.html's stealth toggle: MOVING's LOOM on the try-out seed 61 played to its end (no registered flight), the lead and the jump held, the words shown, the plain act back");
-if (!why && !ONLY4B) {
+if (!why && !ONLY6 && !ONLY4B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -422,8 +460,88 @@ if (!why && !ONLY4B) {
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }
 
-sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line), stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON), stage 2's card (DAY2_JSON), stage 4b's (DAY4B_JSON) and stage 5's (DAY5_JSON), graded by no row here");
+sec("2g. fly-day.html with no WebGPU device: the browser launched without the WebGPU flag (this container's then has no adapter), and the page asked with ?webgpu=off; each starts on the CPU eye, says why, plays a try-out flight to its end; forage still plays");
 if (!why && !ONLY4B && !ONLY5) {
+    const script = `async (a) => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html" + a.q; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, el = (id) => d().getElementById(id), st = () => el("stats").textContent, vis = (id) => el(id).style.display !== "none";
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 100)); } return true; };
+        await until(() => /^ready/.test(st()) || /^The page could not start/.test(st()), 60000);
+        const readyText = st();
+        if (!/^ready/.test(readyText)) return { ready: false, readyText };
+        const opt = (s, v) => el(s).querySelector('option[value="' + v + '"]');
+        const offs = { card: opt("eyeKind", "card").disabled, orient: opt("act", "orient").disabled, day: opt("act", "day").disabled, threat: opt("act", "threat").disabled, forage: opt("act", "forage").disabled, chase: opt("act", "chase").disabled };
+        const held = el("eyeKind").value === "cpu" && el("lead").value === "sky" && el("lead").disabled && el("jump").checked && el("jump").disabled && vis("cpuText") && el("measure").textContent === "Measure the arm's 30 flights on the CPU eye";
+        el("slow").value = "0"; el("kind").value = a.kind; el("seed").value = String(a.seed); el("stealth").value = a.arm; el("stealth").dispatchEvent(new Event("change"));
+        const ink = (id) => { const c = el(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        el("play").click();
+        await until(() => !el("play").disabled, 400000);
+        const playedText = st(), inked = { world: ink("world"), eye: ink("eye"), gf: ink("gf") };
+        // forage renders nothing (stage 3), so it plays with no device: started and stopped early, as 2c (no return is made)
+        el("act").value = "forage"; el("act").dispatchEvent(new Event("change")); el("slow").value = "1"; el("forageLife").value = "0";
+        el("play").click();
+        const stopOn = await until(() => !el("stop").disabled, 30000);
+        await new Promise((r) => setTimeout(r, 1500));
+        el("stop").click();
+        const stopped = await until(() => /^stopped after \\d+ ticks, \\d+ visits$/.test(st()), 120000);
+        return { ready: true, readyText, offs, held, playedText, ink: inked, stopOn, stopped };
+    }`;
+    const words = { plain: "the plain predator", static: "still stripes", moving: "moving stripes" };
+    for (const R of [{ what: "without the WebGPU flag", q: "", launchArgs: [], arm: "plain", kind: "loom", seed: 81 }, { what: "?webgpu=off", q: "?webgpu=off", launchArgs: null, arm: "static", kind: "recede", seed: 82 }]) {
+        const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, args: { q: R.q, arm: R.arm, kind: R.kind, seed: R.seed }, timeoutMs: 600000, ...(R.launchArgs ? { launchArgs: R.launchArgs } : {}) });
+        const v = rr.result || {};
+        if (R.launchArgs && rr.ok && rr.adapter !== null) { say(`${R.what}: this launch still found an adapter (${JSON.stringify(rr.adapter).slice(0, 120)}), so the real no-adapter start is not checked here; ?webgpu=off is, next`); continue; }
+        ok(`${R.what}: the page starts on the CPU eye with the 57 units, and says why`, rr.ok && v.ready === true && /^ready on the CPU eye: 57 LPLC2 units\. There is no WebGPU device here \(.+\), so the threat act runs on the CPU eye \(stage 6\); the orient act and the day render on the card and are off\.$/.test(v.readyText || "")
+            && (R.q !== "?webgpu=off" || v.readyText.includes("(WebGPU is switched off by the page's address (?webgpu=off))")), rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+        ok(`${R.what}: the card's option, the orient act and the day are off; the threat, forage and the chase on; the lead and the jump held, the CPU's words and measurement shown`, !!v.offs && v.offs.card && v.offs.orient && v.offs.day && !v.offs.threat && !v.offs.forage && !v.offs.chase && v.held === true);
+        const re = new RegExp(`^${R.kind.toUpperCase()} seed ${R.seed}, ${words[R.arm]}, on the CPU eye: \\d+ frames \\(50 of them the sky lead-in\\), \\d+ Giant Fiber spikes(, jumped at \\d+ ms|, no jump)\\nwhole frame median [\\d.]+ ms, p95 [\\d.]+ ms \\(this machine's CPU\\)$`);
+        ok(`${R.what}: Play runs ${R.arm.toUpperCase()} ${R.kind.toUpperCase()} on the try-out seed ${R.seed} to its end on the CPU eye, in the page's own words (the text is checked, not printed)`, re.test(v.playedText || ""));
+        ok(`${R.what}: the three pictures are drawn (light pixels in each)`, !!v.ink && v.ink.world > 200 && v.ink.eye > 200 && v.ink.gf > 50, v.ink ? JSON.stringify(v.ink) : "");
+        ok(`${R.what}: forage plays with no device (started, then stopped early: no return is made)`, v.stopOn === true && v.stopped === true);
+        ok(`${R.what}: no page error`, rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+    }
+}
+
+sec("2h. fly-day.html with a device: the eye switched to the CPU plays MOVING's PASS on the try-out seed 83 to its end, the lead and the jump held; back to the card, then to plain, the controls freed");
+if (!why && !ONLY4B && !ONLY5) {
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, el = (id) => d().getElementById(id), st = () => el("stats").textContent, vis = (id) => el(id).style.display !== "none";
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 100)); } return true; };
+        const ready = await until(() => /^ready: /.test(st()), 60000);
+        if (!ready) return { ready };
+        const opt = (s, v) => el(s).querySelector('option[value="' + v + '"]');
+        const before = el("eyeKind").value === "card" && !opt("eyeKind", "card").disabled && !vis("cpuText") && !el("lead").disabled && !el("jump").disabled && !opt("act", "orient").disabled && !opt("act", "day").disabled;
+        el("lead").value = "none"; el("jump").checked = false; el("eyeKind").value = "cpu"; el("eyeKind").dispatchEvent(new Event("change"));
+        const held = el("lead").value === "sky" && el("lead").disabled && el("jump").checked && el("jump").disabled && vis("cpuText") && el("measure").textContent === "Measure the arm's 30 flights on the CPU eye";
+        el("slow").value = "0"; el("kind").value = "pass"; el("seed").value = "83"; el("stealth").value = "moving"; el("stealth").dispatchEvent(new Event("change"));
+        const both = vis("stealthText") && vis("cpuText") && el("measure").textContent === "Measure the arm's 30 flights on the CPU eye";
+        const ink = (id) => { const c = el(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        // the page shares this thread: while it plays, these timers run only if it yields to the event loop each frame
+        el("play").click();
+        let polls = 0; const t0 = performance.now();
+        while (el("play").disabled && performance.now() - t0 < 400000) { polls++; await new Promise((r) => setTimeout(r, 50)); }
+        const playMs = performance.now() - t0, playedText = st(), inked = { world: ink("world"), eye: ink("eye"), gf: ink("gf") };
+        el("eyeKind").value = "card"; el("eyeKind").dispatchEvent(new Event("change"));
+        const stripesHold = el("lead").disabled && el("jump").disabled && !vis("cpuText") && vis("stealthText") && el("measure").textContent === "Measure the arm's 30 flights";
+        el("stealth").value = "plain"; el("stealth").dispatchEvent(new Event("change"));
+        const back = !el("lead").disabled && !el("jump").disabled && !vis("cpuText") && !vis("stealthText") && el("measure").textContent === "Measure the 30 runs";
+        return { ready, before, held, both, playedText, ink: inked, stripesHold, back, polls, playMs };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 600000 });
+    const v = rr.result || {};
+    ok("with a device the eye starts on the card with every act on; choosing the CPU sets the lead to the sky and the jump on and holds both (14.2), with its words and measurement", rr.ok && v.ready === true && v.before === true && v.held === true && v.both === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+    ok("Play runs MOVING's PASS on the try-out seed 83 to its end on the CPU eye, in the page's own words (the text is checked, not printed)", /^PASS seed 83, moving stripes, on the CPU eye: \d+ frames \(50 of them the sky lead-in\), \d+ Giant Fiber spikes(, jumped at \d+ ms|, no jump)\nwhole frame median [\d.]+ ms, p95 [\d.]+ ms \(this machine's CPU\)$/.test(v.playedText || ""));
+    ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 200 && v.ink.gf > 50, v.ink ? JSON.stringify(v.ink) : "");
+    ok("the page yields to its event loop while it plays on the CPU: this frame's timers ran through the flight (at least 10 polls)", v.polls >= 10, `${v.polls} polls in ${((v.playMs || 0) / 1000).toFixed(1)} s`);
+    ok("back to the card: the stripes still hold the lead and the jump (13.2); back to plain: the controls freed, stage 1's measurement", v.stripesHold === true && v.back === true);
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
+sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line), stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON), stage 2's card (DAY2_JSON), stage 4b's (DAY4B_JSON) and stage 5's (DAY5_JSON), graded by no row here");
+if (!why && !ONLY6 && !ONLY4B && !ONLY5) {
     const probe = await X.runDay({ size: 32, tryout: true, hardware: true });
     if (probe.skipped || probe.failed) say(`no hardware launch here (${probe.reason}): the registered run is not made by this gate (its software read is the command's own run)`);
     else if (probe.software !== false) say(`the hardware launch ran on a SOFTWARE adapter (${probe.adapter}): the registered run is not made by this gate (its software read is the command's own run)`);

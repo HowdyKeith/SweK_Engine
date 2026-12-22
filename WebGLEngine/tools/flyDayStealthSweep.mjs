@@ -150,7 +150,7 @@ export const MUTANTS = [
     [CMD, "hear: !!hardware, units: units.map((u) => ({ x: u.x, y: u.y })) }, script: PAGE_SCRIPT_5", "hear: true, units: units.map((u) => ({ x: u.x, y: u.y })) }, script: PAGE_SCRIPT_5"],
     [CMD, "equal: rerunGf(x, units.length).equal }));\n    return { skipped: false, failed: false, round: \"fly-day-stage5-card\"", "equal: true }));\n    return { skipped: false, failed: false, round: \"fly-day-stage5-card\""],
     [CMD, "flights: a.flights, onRun: (x) => { console.log(\"[swek-step] flight \"", "onRun: (x) => { console.log(\"[swek-step] flight \""],
-    [CMD, "stage !== \"4b\" && stage !== \"5\") return bad(", "stage !== \"4b\") return bad("],
+    [CMD, "stage !== \"4b\" && stage !== \"5\" && stage !== \"6\") return bad(", "stage !== \"4b\" && stage !== \"6\") return bad("],   // the text follows stage 6's edit (section 14.7)
     // fly-day.html's toggle (its text)
     [HTML, "<option value=\"moving\">moving stripes (the cuttlefish)</option>", "<option value=\"moving\">moving stripes</option>"],
     [HTML, "if (striped) { el(\"lead\").value = \"sky\"; el(\"jump\").checked = true; }", "if (striped) { el(\"jump\").checked = true; }"],

@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/flyDay.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyDay-selfcheck.mjs (pure) and tools/ship/flyDayRun-selfcheck.mjs (the page). Registered first:
 // brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1 (committed before this file existed).
 //
-//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
+//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
 // --stage 1b (section 7) runs ONE arm a file (--lead sky or runup): the 30 fresh runs (seeds 11 to 20) and the two not-blind extras (PASS 1 and 9), and D2 with that lead.
 // --stage 2 (section 9) runs the orient act's registered card lives (brain/flyDayOrientPage.orientActOnCard: PLASTIC draw 1 with its committed weights, FAR, lives k 0 and 1, the cube at 256): every tick's
 //   card-against-key difference (C1), the whole band every 100th tick, and the tick's clock (T, read on a hardware adapter only). Read by tools/flyDayStage2Agg.mjs with the key-path file.
@@ -20,6 +20,11 @@
 //   stage 1b's sky lead, the takeoff on, the cube at 256): every flight's N_act series, spikes, first-spike and takeoff frames and eyes, the STATIC and MOVING LOOMs' stored frames (13.2), and node's
 //   re-run of the Giant Fiber on each flight's own N_act (row GF). Read by tools/flyDayStage5Agg.mjs with the key-path file. --size and --lead are refused: 13.2 fixes them. With --tryout: the four
 //   try-out flights of brain/flyDayStealth.flightsOf(true) (seeds 61 and 62).
+// --stage 6 (section 14) runs the threat act's 90 registered flights on THE CPU EYE in the page, with no WebGPU device asked for (brain/flyDayCpuPage.cpuActOnPage: PLAIN, STATIC and MOVING x LOOM,
+//   RECEDE and PASS x seeds 71 to 80, stage 1b's sky lead, the takeoff on, the three views drawn on stage 1's canvases): every flight's N_act series, spikes, first-spike and takeoff frames, eyes and frame
+//   times, the CPU eye's values at the stored frames (14.2) and the page's own key's comparison at each, and the machine's cores and load average before and after. Read by tools/flyDayStage6Agg.mjs
+//   with tools/flyDayCpuRun.mjs's node file. --size, --lead and --hardware are refused: 14.2 fixes the flights, and no device is asked for. With --tryout: the four try-out flights of
+//   brain/flyDayCpuEye.flights6Of(true) (seeds 81 to 84).
 //
 // A DAY IN THE LIFE, STAGE 1, MEASURED. Writes the raw run and PRINTS NO ROW: the rows are read once, afterwards, by tools/flyDayStage1Agg.mjs (committed before the run).
 //   * THE PAGE (tools/ship/webgpuHarness.runInEngineOrigin): brain/flyDayPage.threatActOnCard over the 30 registered runs (LOOM, RECEDE, PASS x seeds 1 to 10) with the takeoff on and the three pictures drawn on
@@ -29,9 +34,10 @@
 //     brain/flyChain.readingsOfValues on tools/ship/flyEyeLattice.keyValues (the reference model), MOSAIC both.
 // --tryout: section 47's LOOM only (seed null, not one of the 30), and no D2: a check that the command works, not the registered experiment, and the file says so.
 // --hardware passes the harness's hardware arguments and turns hearing on; without it the launch is software and hearing is off (as tools/ship/flyChain.mjs, 41.1).
-// Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here or the page failed.
+// Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here (stage 6: no browser page here) or the page failed.
 "use strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, refusalLines } from "./cliArgs.mjs";
@@ -53,6 +59,7 @@ import * as S4 from "../../brain/flyDayChase.mjs";
 import * as S5 from "../../brain/flyDayWhole.mjs";
 import { TRYOUT as TRY4B } from "../flyDayWholeRun.mjs";
 import * as ST from "../../brain/flyDayStealth.mjs";
+import * as CPU from "../../brain/flyDayCpuEye.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
@@ -67,7 +74,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
-    if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3" && stage !== "4a" && stage !== "4b" && stage !== "5") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9), 3 (section 10), 4a (section 11), 4b (section 12) or 5 (section 13)`);
+    if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3" && stage !== "4a" && stage !== "4b" && stage !== "5" && stage !== "6") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9), 3 (section 10), 4a (section 11), 4b (section 12), 5 (section 13) or 6 (section 14)`);
     const lead = v["--lead"] === undefined ? null : String(v["--lead"]);
     if (stage === "1" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 1 has no lead-in");
     if (stage === "2" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 2 is the orient act");
@@ -80,6 +87,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "4b") size = W.DAY_ORIENT.card.size;
     if (stage === "5" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 5's flights have the sky lead (13.2)");
     if (stage === "5" && v["--size"] !== undefined) return bad("--size: stage 5's cube is 256, stage 1's (13.2)");
+    if (stage === "6" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 6's flights have the sky lead (14.2)");
+    if (stage === "6" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 6 renders no cube (14.2)");
+    if (stage === "6" && flags.has("--hardware")) return bad("--hardware is the card's: stage 6 asks for no device (14.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -237,6 +247,27 @@ export async function runDay5({ hardware = false, tryout = false, kit = {}, engi
         hardwareAsked: !!hardware, hear: !!page.hearing, size: page.size, n: page.n, nUnits: units.length, flights: page.flights, rerun, frameMs: page.frameMs, pageErrors: rr.pageErrors || [] };
 }
 
+export const PAGE_SCRIPT_6 = `async (a) => {
+    const P = await import("/brain/flyDayCpuPage.mjs");
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    let done = 0;
+    const r = await P.cpuActOnPage({ units: a.units, canvases: { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, flights: a.flights, onRun: (x) => console.log("[swek-step] flight " + (++done) + " " + x.arm + " " + x.kind + " " + x.seed) });
+    return { r, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 6's flights: the 90 registered (14.2), or the four try-outs. Pure. */
+export const flights6Of = (tryout) => CPU.flights6Of(!!tryout);
+/** Stage 6 in the page on the CPU eye (section 14's EXACT-PAGE and D3-CPU, and the page's side of GF, SAME and D1-SAME). No device is asked for, so no adapter is described. */
+export async function runDay6({ tryout = false, kit = {}, engineRoot = ENG } = {}) {
+    const K = { runPage: runInEngineOrigin, units: () => loadUnits("R"), loadavg: () => os.loadavg(), cores: () => os.cpus().length, ...kit }, units = K.units(), flights = flights6Of(tryout), before = K.loadavg();
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, args: { flights, units: units.map((u) => ({ x: u.x, y: u.y })) }, script: PAGE_SCRIPT_6 });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const page = rr.result.r;
+    return { skipped: false, failed: false, round: "fly-day-stage6", section: CPU.CPU_EYE.registration.section, registration: CPU.CPU_EYE.registration, path: "page", tryout, cpuEye: CPU.CPU_EYE, device: null,
+        browser: rr.result.browser || null, machine: { cores: K.cores(), load: { before, after: K.loadavg() } }, nUnits: units.length, n: page.n, maxOff: page.maxOff, margin: page.margin, setupMs: page.setupMs,
+        keySeconds: page.keySeconds, flights: page.flights, frameMs: page.frameMs, pageErrors: rr.pageErrors || [] };
+}
+
 /** The node re-run of a page run's Giant Fiber: readNAct's scale and gfSimulate on the page's own N_act series. Pure. */
 export function rerunGf(run, nUnits, { w = B.FRAME.w, h = B.FRAME.h } = {}) {
     const scale = (w * h) / nUnits, g = M.gfSimulate(run.nAct.map((v) => v * scale));
@@ -275,9 +306,16 @@ export async function main(argv, io) {
         : o.opts.stage === "3" ? await runDay3({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "4a" ? await runDay4a({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "4b" ? await runDay4b({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
-        : o.opts.stage === "5" ? await runDay5({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
-    if (r.skipped) { io.err(`${TAG} no WebGPU page here: ${r.reason}`); return 3; }
+        : o.opts.stage === "5" ? await runDay5({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "6" ? await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "6") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.flights.length} page flights on the CPU eye${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 6, no device asked for; no row is printed here (tools/flyDayStage6Agg.mjs reads it with the node file)`);
+        return 0;
+    }
     if (o.opts.stage === "5") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }

@@ -381,8 +381,8 @@ sec("13. the reader (tools/flyDayStage5Agg.mjs) on scripted files");
 sec("14. the command: tools/ship/flyDay.mjs --stage 5 (a scripted page)");
 {
     const ro = (v) => X.readOptions({ "--out": "o", ...v });
-    ok("stage 5 is a stage at 256; --lead and --size are refused (13.2 fixes them); stage 6 is not", ro({ "--stage": "5" }).ok && ro({ "--stage": "5" }).opts.size === 256 && ro({ "--stage": "5" }).opts.stage === "5" && !ro({ "--stage": "5", "--lead": "sky" }).ok
-        && !ro({ "--stage": "5", "--size": "256" }).ok && !ro({ "--stage": "6" }).ok && /or 5 \(section 13\)/.test(ro({ "--stage": "6" }).message));
+    ok("stage 5 is a stage at 256; --lead and --size are refused (13.2 fixes them); stage 7 is not", ro({ "--stage": "5" }).ok && ro({ "--stage": "5" }).opts.size === 256 && ro({ "--stage": "5" }).opts.stage === "5" && !ro({ "--stage": "5", "--lead": "sky" }).ok
+        && !ro({ "--stage": "5", "--size": "256" }).ok && !ro({ "--stage": "7" }).ok && /5 \(section 13\)/.test(ro({ "--stage": "7" }).message));   // "7" since stage 6 became a stage (14.7)
     ok("the flights: 13.2's 90, or the four try-outs", eq(X.flights5Of(false), St.flightsOf()) && eq(X.flights5Of(true), St.flightsOf(true)));
     ok("the page script runs the stage-5 act on the flights it is given, the cube and hearing as asked, with the three canvases", X.PAGE_SCRIPT_5.includes('const P = await import("/brain/flyDayStealthPage.mjs");')
         && X.PAGE_SCRIPT_5.includes("P.stealthActOnCard({ device: dev, units: a.units, size: a.size, hear: a.hear, canvases: { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, flights: a.flights,") && !X.PAGE_SCRIPT_5.includes("keepValues"));

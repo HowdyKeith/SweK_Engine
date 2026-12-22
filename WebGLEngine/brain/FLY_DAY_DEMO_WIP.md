@@ -2259,3 +2259,79 @@ The probes are scratch scripts, not committed.
 - other machines, phones, other browsers;
 - the CPU eye in a worker thread;
 - the card's time on the rig (stage 1's T).
+
+### 14.7 Stage 6 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the CPU eye | `brain/flyDayCpuEye.mjs` | 14.2's constants (`CPU_EYE`), the flights (`flights6Of`), the answer key's values for a scene (`keyValuesFor`), the bit-for-bit comparison (`compareBits`: equal, the cells that differ, the largest difference, the first), float64 to base64 and back, and `makeCpuEye`, 14.2's eye |
+| the act | `brain/flyDayCpuPage.mjs` | `cpuActOnPage`: stage 5's act with its values from the CPU eye; the stored frames; the page's own key at them after every flight is run and timed; the setup's time |
+| the node run | `tools/flyDayCpuRun.mjs --registered \| --tryout [--workers n]` | the 90 flights on the CPU eye in forked workers, the answer key at every frame beside it, into one file with each module's sha256; prints no row |
+| the reader | `tools/flyDayStage6Agg.mjs <node> <page>` | the integrity checks, GF, EXACT, EXACT-PAGE, D3-CPU, SAME, D1-SAME, the reported figures, the verdict |
+| the page command | `tools/ship/flyDay.mjs --stage 6 [--tryout]` | the 90 flights in headless Chromium with no device asked for (the try-out: four); `--lead`, `--size` and `--hardware` are refused (14.2 fixes them) |
+| the page | `fly-day.html` | the threat act's eye switch (the card or the CPU); with the CPU, Play runs one flight and Measure the arm's 30 registered flights on the CPU eye; with no device, or with `?webgpu=off`, the page starts on the CPU eye and says why |
+| the pure gate | `tools/ship/flyDayCpu-selfcheck.mjs` | **85/85 checks, about 35 s.** Only try-out flights are run (seeds 81 to 85) |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1i, 2g and 2h added; `--6-only` runs them alone) | **85/85 over all its sections (673 s)**, run before the sweep; the stage-6 sections alone (`--6-only`): 25/25 (92 s). 1i: the command's try-out and the node runner's try-out, with EXACT and EXACT-PAGE graded on them and SAME and D1-SAME said. 2g: the page with no device, by a launch without the WebGPU flag and by `?webgpu=off`, with forage played there. 2h: the eye switched to the CPU with a device, and back |
+| the sweep | `tools/flyDayCpuSweep.mjs` | **134 mutants**: 119 against the pure gate and 15 against the page gate's stage-6 sections (`--page`: the gate with `--6-only`). A gate that times out or is killed counts as STALLED, neither red nor green, and fails the sweep. **Every one red on its first full run, none green, none stalled, none failing to apply.** It ran in four copies of the tree at once: the 119 pure mutants split three ways (36 minutes), and the 15 page mutants in the fourth (36 minutes, about 2.4 a mutant under that load, a load average of about 4 to 7). Each red is on a check about the code mutated. Two ended the gate with an exception it does not catch (the base64 decoder refusing a short buffer, and a property missing from the command's file), which fails it as well. No red was a timeout. Each copy's six swept files came back as they were, and the tree's 13 changed and new files kept their sha256 throughout |
+
+**Where the code says more than 14.2 and 14.3, or differs from it** (fixed now, before any registered run):
+- **14.2's "The other acts still need the card" is wrong for two of them.** Forage and the chase render nothing on the card, so with no device they stay on. Only the orient act and the day are off. The page gate plays forage with no device (2g). It does not play the chase there (below).
+- **A device with no adapter.** Asked for WebGPU on a machine with no adapter, `gfx/device.requestDevice` does not throw. It answers with its null backend, which draws nothing.
+  - The page now takes only a device whose backend is `webgpu`. Anything else is no device, and the page says so.
+  - Before stage 6 the page took any device. Every earlier run had an adapter, so no earlier result is touched.
+  - The page gate's 2g found this. Its launch without the WebGPU flag got the null backend, and the page called itself ready on the card.
+- **The eye switch's id.** I first gave the switch the id `eye`, which the eye view's canvas already has. `el("eye")` then found the switch, and every act's eye view would have failed (`c.getContext is not a function`).
+  - The page gate's first run of 2g and 2h found it. The switch is now `eyeKind`.
+  - The pure gate now holds every id in the page to one element, and a mutant that brings the collision back is red.
+- **`?webgpu=off`.** The page's address can switch WebGPU off, so the fallback can be seen on a machine that has WebGPU. The page gate checks both ways in: the launch without the WebGPU flag, and the address.
+- **The yield.** After a frame's clock is read, the act yields once to the page's event loop by a message (`yieldTurn`; a timer would be clamped to 4 ms), so the page can paint. The yield is outside the timed frame. Without it, a flight on the CPU would hold the page for its whole length. The page gate holds a flight to at least 10 turns of a timer (2h).
+- **While the CPU is chosen, the lead is the sky and the jump is on, and both are held** (14.2: the flights are stage 5's). This is its own line, after stage 5's lines, which are kept word for word because older gates quote them.
+- **The machine.** The command records the cores and the load average before and after the page run. The reader reports them (`machineLine`). It is not a row.
+- **The test hooks.** A gate can script the act's CPU eye (`cpuOf`) and the node run's key (`keyOf`). The page's own key is never the CPU eye's. The pure gate uses `cpuOf` to make a CPU eye wrong in one cell: the page's key says so at every stored frame, in that cell only.
+- **The pure gate's stripe check, replaced.** Its first version required MOVING's PASS 83 to differ from PLAIN's in N_act, as proof that the runner sees the stripes.
+  - But the stripes do not change N_act (13.8), so that check could not catch a runner that drops the stripes. It failed on its first run for that reason, not for a fault in the code.
+  - It now logs every frame's scene, in node through the key and in the act through a scripted CPU eye. It holds each to the arm's scene, rebuilt from the flight and that frame's eye.
+  - Three new mutants are red under it: the act's `sceneOf` dropped, MOVING's scene swapped for STATIC's, and the runner's scene swapped. This is a change to a gate, not to a row.
+- **Older gates and sweeps followed the command's new stage** (as at 13.7):
+  - the stealth and whole gates' example of a refused stage is now `--stage 7`;
+  - flyDayChaseSweep's mutant 151 and flyDayStealthSweep's mutant 124, whose text is the command's stage list;
+  - `PAGE_SCRIPT_6`'s `onRun` is written without braces, so flyDayStealthSweep's mutant 123 still matches one place.
+- **The page run's start.** It starts after the node run, once the machine's 1-minute load average is under 1. The command records the load.
+
+**The older gates and sweeps** (after the last edits of `fly-day.html` and `tools/ship/flyDay.mjs`):
+- the pure gates: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (30 s), flyDayChase 89/89 (10 s), flyDayWhole 95/95 (36 s), flyDayStealth 112/112 (5 s);
+- flyDaySweep in full, since `tools/ship/flyDay.mjs` changed: 66/66 red;
+- the others with `--dry`: Compass 68/68, Forage 107/107, Chase 175/175, Whole 137/137, Stealth 142/142;
+- the older mutants whose text changed, run alone: Chase 151 red; Stealth 123, 124 and 126 red.
+- **After this section was written** (the pure gates read the note), all seven pure gates again: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (35 s), flyDayChase 89/89 (14 s), flyDayWhole 95/95 (45 s), flyDayStealth 112/112 (6 s), flyDayCpu 85/85 (37 s).
+
+**What I saw before the registered runs:**
+- **The command's try-out** (`node tools/ship/flyDay.mjs --stage 6 --tryout`), run by the page gate's 1i on each of three runs. The flights: PLAIN LOOM 81, STATIC RECEDE 82, MOVING PASS 83 and MOVING LOOM 84.
+  - EXACT-PAGE: 70 of 70 stored frames bit-equal. EXACT (the node runner's try-out): 867 of 867 frames bit-equal.
+  - SAME and D1-SAME: N_act equal and D1 met on all four, page and node. The takeoffs: PLAIN LOOM 81 at frame 212 and MOVING LOOM 84 at 201 on both; neither RECEDE 82 nor PASS 83 took off.
+  - The page's stored values against node's CPU eye at the same views: **70 of 70 frames not bit-equal**, as 14.1's probe 3 found. SAME holds through it here.
+  - **The whole frame on the try-out** (867 frames each time, nothing else of mine running): median 6.50, 6.30 and 3.60 ms; p95 14.90, 20.50 and 9.90 ms. So this machine's speed varies by about two between runs of the same flights. All six figures are inside D3-CPU's bounds. The try-out is no registered flight.
+- **The node runner's try-out** (`node tools/flyDayCpuRun.mjs --tryout --workers 4`, 61 s; its file is in my scratchpad, not committed):
+  - PLAIN LOOM 81: 218 frames (50 of them the lead), 20 spikes, the first spike and the takeoff at frame 212, N_act's peak 2;
+  - STATIC RECEDE 82: 238 frames, no spike; MOVING PASS 83: 203 frames, no spike;
+  - MOVING LOOM 84: 208 frames, 20 spikes, the first spike and the takeoff at 201, peak 2;
+  - D1 met on all four, and every frame bit-equal to the key.
+  - The pixels traced a frame: a median of 101 to 105 on the LOOMs and the RECEDE, and 1,714 on the PASS; at most 11,749 (on the RECEDE), of 131,072.
+- **The act in node, while the pure gate was being written** (MOVING PASS 83: 203 frames, 16 stored, no spike): the whole frame's median 11.08 ms and p95 14.11 ms, with other work running. Said; it is node, not the page.
+- **The forecasts stay as written** (14.4).
+- **No registered flight has been run**, in node or on the page.
+
+**NOT CHECKED (added):**
+- the chase played with no device (2g plays forage);
+- the page's Measure on the CPU eye (it would run 30 registered flights; the gate plays one try-out flight);
+- a browser that has WebGPU but no adapter for another reason (only this container's launch without the flag, and the address);
+- the page's time under another load, or a second page run.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage6Agg.mjs brain/flyDay-stage6.node.json brain/flyDay-stage6-page.json`:**
+
+```
+node tools/flyDayCpuRun.mjs --registered --workers 4 --out brain/flyDay-stage6.node.json
+node tools/ship/flyDay.mjs --stage 6 --out brain/flyDay-stage6-page.json
+```

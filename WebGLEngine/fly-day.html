@@ -15,7 +15,10 @@
      its "Measure" plays the two registered card days intact and prints each act's figures and the portrait's hash: CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs, not here), and the
      stealth toggle (section 13, stage 5; brain/flyDayStealthPage.stealthActOnCard, the same code tools/ship/flyDay.mjs --stage 5 runs: the threat act's predator plain, with still stripes or with
      stripes sweeping down; with stripes chosen, "Measure" plays that arm's 30 registered flights and prints D1 and the LOOMs' takeoff frames: PICTURE, STRIPE and SHIFT are read by
-     tools/flyDayStage5Agg.mjs, not here; the words beside it are brain/flyDayStealthText.mjs's, quoted from the series' files). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     tools/flyDayStage5Agg.mjs, not here; the words beside it are brain/flyDayStealthText.mjs's, quoted from the series' files), and the eye switch (section 14, stage 6;
+     brain/flyDayCpuPage.cpuActOnPage, the same code tools/ship/flyDay.mjs --stage 6 runs: the threat act on the CPU eye, the answer key's own eye made fast, with no WebGPU device; with the CPU chosen,
+     "Measure" plays the arm's 30 registered stage-6 flights and prints D1 and the whole frame's clock on this machine: EXACT, EXACT-PAGE and D3-CPU are read by tools/flyDayStage6Agg.mjs, not here; with no
+     WebGPU device, or with ?webgpu=off in the page's address, the page starts on the CPU eye and says so, and the orient act and the day, which render on the card, are off). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -41,7 +44,8 @@
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
   <label>predator <select id="stealth"><option value="plain">plain (stage 1)</option><option value="static">still stripes</option><option value="moving">moving stripes (the cuttlefish)</option></select></label>
-  <label>seed <input id="seed" type="number" min="1" max="65" value="1"></label>
+  <label>eye <select id="eyeKind"><option value="card">the card (WebGPU)</option><option value="cpu">the CPU (no WebGPU)</option></select></label>
+  <label>seed <input id="seed" type="number" min="1" max="85" value="1"></label>
   <label>lead-in <select id="lead"><option value="none">none (stage 1)</option><option value="sky">blank sky, 0.5 s</option><option value="runup">already moving, 0.5 s</option></select></label>
   <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
   </span>
@@ -80,11 +84,14 @@
     <canvas id="portrait" width="720" height="720" style="display:none"></canvas>
   </div>
   <aside>
-    <p id="stats">starting the GPU...</p>
+    <p id="stats">starting...</p>
     <p>Every 10 ms of the fly's time, the GPU renders the world from the fly's eye: six cube faces, gathered into the 757 cones of the eye. The bridge turns the cones into the 200 x 150 frame of the connectome model of
        Zhao et al. (2023): an EMD array feeding 57 LPLC2 units at their FlyWire positions, whose count of active units drives the Giant Fiber, a leaky integrate-and-fire cell.</p>
     <p>When the Giant Fiber spikes, the fly jumps. The jump is a scripted stand-in: away from the predator, climbing at 30 degrees, at 60 cm/s. Nothing was trained: this is the circuit's reflex.</p>
     <p>A predator flying straight at the fly should make it jump before contact. One flying away, or going by at a fixed distance, should not.</p>
+    <p id="cpuText" style="display:none">On the CPU eye (stage 6), nothing is rendered on the GPU. The eye sees what the answer key sees: the world traced ray by ray (a 512 x 256 panorama, four rays a
+       pixel), but only near the predator, since every other ray meets the plain sky; then gathered into the same 757 cones, with the same arithmetic, so its values are the key's to the last bit. The
+       flights have the sky lead-in and the jump on, as stage 5's. Its speed is this machine's.</p>
     <p id="orientText" style="display:none">The orient act: the fly walks from its door under two bright landmarks. Its 282 ring neurons read the rendered sky above the horizon every 10 ms, and its compass
        neurons' connections from them weaken where both are active, so in each life it learns a map from the scene to its heading (the compass round's rule and trained weights, unchanged). In the calm first
        third it turns to new goals and learns the map; then gusts push it, and it must hold its course by what it sees; from tick 1,000 it steers home by a home vector summed from the heading it believes. The
@@ -123,10 +130,11 @@ import * as Wh from "/brain/flyDayWhole.mjs";
 import * as LS from "/brain/flyDayLesion.mjs";
 import * as PS from "/brain/flyDayStealthPage.mjs";
 import * as StT from "/brain/flyDayStealthText.mjs";
+import * as PC from "/brain/flyDayCpuPage.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
-let device = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null, forageClasses = null;
+let device = null, noGpu = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null, forageClasses = null;
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
 const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
@@ -145,12 +153,37 @@ function showAct() {
   const striped = a === "threat" && el("stealth").value !== "plain";
   el("stealthText").style.display = striped ? "" : "none";
   if (striped) el("measure").textContent = "Measure the arm's 30 flights";
+  const cpu = a === "threat" && el("eyeKind").value === "cpu";
+  el("cpuText").style.display = cpu ? "" : "none";
+  if (cpu) el("measure").textContent = "Measure the arm's 30 flights on the CPU eye";
 }
 // the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
 function showStealth() {
   const striped = el("stealth").value !== "plain";
   if (striped) { el("lead").value = "sky"; el("jump").checked = true; }
   el("lead").disabled = striped; el("jump").disabled = striped; showAct();
+  // and while the CPU eye is chosen (section 14: its flights are stage 5's, with the sky lead and the jump on)
+  if (el("eyeKind").value === "cpu") { el("lead").value = "sky"; el("jump").checked = true; el("lead").disabled = true; el("jump").disabled = true; }
+}
+// with no WebGPU device (section 14): the CPU eye, the card's option off, and the acts that render on the card off (the orient act and the day; forage and the chase render nothing)
+function noCard() {
+  el("eyeKind").value = "cpu"; el("eyeKind").querySelector('option[value="card"]').disabled = true;
+  for (const o of el("act").options) if (o.value === "orient" || o.value === "day") o.disabled = true;
+  if (el("act").value === "orient" || el("act").value === "day") el("act").value = "threat";
+  showStealth();
+}
+const ARM_WORDS = { plain: "the plain predator", static: "still stripes", moving: "moving stripes" };
+async function playCpu(arm, kind, seed, pace) {
+  const r = await PC.cpuActOnPage({ units, canvases, flights: [{ arm, kind, seed }], pace, keepFrames: false, keyCheck: false }), x = r.flights[0];
+  stats.textContent = `${kind.toUpperCase()} seed ${seed}, ${ARM_WORDS[arm]}, on the CPU eye: ${x.frames} frames (${x.leadFrames} of them the sky lead-in), ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+    `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms (this machine's CPU)`;
+}
+async function measureCpu(arm) {
+  let done = 0;
+  const r = await PC.cpuActOnPage({ units, canvases, flights: PC.registeredFlights6().filter((f) => f.arm === arm), keepFrames: false, keyCheck: false, onRun: () => { done++; stats.textContent = `measuring on the CPU eye: ${done} of 30 flights`; } });
+  const d1 = r.flights.filter((x) => x.d1).length;
+  stats.textContent = `D1 ${d1}/30 for ${ARM_WORDS[arm]} on the CPU eye (LOOM jumps, RECEDE and PASS silent), seeds 71 to 80, the sky lead` +
+    `\nwhole frame: median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms over ${r.frameMs.length} frames, on this machine` + "\n(EXACT, EXACT-PAGE and D3-CPU are read by tools/flyDayStage6Agg.mjs from the files of tools/ship/flyDay.mjs --stage 6 and tools/flyDayCpuRun.mjs)";
 }
 function fillStealth() { const box = el("stealthText"); for (const l of StT.stealthLines()) { const p = document.createElement("p"); p.textContent = l; box.appendChild(p); } }
 async function playStealth(arm, kind, seed, pace) {
@@ -272,9 +305,10 @@ async function play() {
   if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   try {
-    const kind = el("kind").value, seed = Math.max(1, Math.min(65, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
+    const kind = el("kind").value, seed = Math.max(1, Math.min(85, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
     const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+    if (el("eyeKind").value === "cpu") { await playCpu(arm, kind, seed, pace); lock(false); return; }
     if (arm !== "plain") { await playStealth(arm, kind, seed, pace); lock(false); return; }
     const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace, lead: el("lead").value });
     const x = r.runs[0];
@@ -290,6 +324,7 @@ async function measure() {
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await measureDay(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("eyeKind").value === "cpu") { try { await measureCpu(el("stealth").value); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("stealth").value !== "plain") { try { await measureStealth(el("stealth").value); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
@@ -302,16 +337,24 @@ async function measure() {
 }
 
 try {
-  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
-  device = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+  try {
+    if (new URLSearchParams(location.search).get("webgpu") === "off") throw new Error("WebGPU is switched off by the page's address (?webgpu=off)");
+    const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+    device = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+    // with no adapter, gfx/device answers with its null backend (it draws nothing) rather than throwing: that is no card
+    if (!device || device.backend !== "webgpu") throw new Error("no WebGPU adapter: gfx/device answered with its " + (device ? device.backend : "missing") + " backend");
+  } catch (e) { device = null; noGpu = String((e && e.message) || e).slice(0, 200); }
   const res = await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json"); if (!res.ok) throw new Error("the retinotopy file answered " + res.status);
   units = M.latticeUnits(await res.json(), { side: "R" }).units.map((u) => ({ x: u.x, y: u.y }));
   const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
   const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
-  stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
+  stats.textContent = device ? `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`
+    : `ready on the CPU eye: ${units.length} LPLC2 units. There is no WebGPU device here (${noGpu}), so the threat act runs on the CPU eye (stage 6); the orient act and the day render on the card and are off.`;
   fillForageFlies(); fillDay(); fillStealth();
-  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; showAct(); lock(false);
-} catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
+  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; el("eyeKind").onchange = showStealth;
+  if (!device) noCard();
+  showAct(); lock(false);
+} catch (e) { stats.textContent = "The page could not start: " + (e && e.message || e); }
 </script>
 </body>
 </html>
