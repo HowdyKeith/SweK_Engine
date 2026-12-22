@@ -2589,3 +2589,76 @@ Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as secti
 2. `node tools/flyDayDirectionFetch.mjs --tables <dir>`. Its circuit, its record and the PROVENANCE.md entry are committed unread.
 3. `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`, committed unread.
 4. `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`, once.
+
+### 15.8 Stage 7 read (2026-12-22): the fetch and the registered run, read once with the reader committed before them
+
+**The files:**
+- **The circuit:** `vendor/male-cns/lc4-direction-circuit.json` (108,033 bytes, sha256 f26488eb…), with its record `brain/flyDay-stage7.fetch.json`.
+  - Made by `node tools/flyDayDirectionFetch.mjs --tables <dir>` (12 s; the two extracts 4.8 s and 5.3 s) from the two tables, which were fetched by hand: 14,483,314 and 502,169,298 bytes, in 4 s. Both tables' sha256 were PROVENANCE.md's.
+  - Committed unread at b9643f53d. Only the extract's own line was seen: 134 neurons (LC4 126, DNp01 2, DNp02 2, DNp04 2, DNp11 2) and 5,938 edges.
+- **The run:** `brain/flyDay-stage7.json` (992,738 bytes, sha256 bd55ab43…), made by `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`.
+  - It took 30 s; 15.5 said about 60 flights at about 2 s each. The 1-minute load was 0.73 before it and 0.84 after.
+  - Committed unread at 3320347d2.
+- Read once with `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`, the reader of faf6d82b3 (under a second).
+
+**VERDICT: SUPPORTED.** FETCH and GF-SAME hold, and GRADIENT, FRONT and REAR all hold.
+
+| row | forecast | result |
+|---|---|---|
+| FETCH | 95% | **HOLDS.** All eight checks: the two tables are PROVENANCE.md's; the extract ran twice and gave the same circuit but for fetchedAt, and the committed circuit is that one; its types are the five; its LC4-onto-DNp04 edges are `lc4-loom-circuit.json`'s; its LC4 cells are the retinotopy file's 126 |
+| GF-SAME | 99% | **HOLDS.** The Giant Fiber's spikes, first-spike and takeoff frames with the LC4 layer equal those without it on 30 of 30 |
+| GRADIENT | 70% | **HOLDS.** Over the 52 right LC4 cells inside Part 48's map: ρ02 **−0.832** (bound ≤ −0.3) and ρ11 **+0.802** (bound ≥ +0.3) |
+| FRONT | 60% | **HOLDS.** BACKWARD on 10 of 10 FRONT looms (bound 9) |
+| REAR | 60% | **HOLDS.** FORWARD on 10 of 10 REAR looms (bound 9) |
+| FLAT | 45% | **CAME.** ρ for the Giant Fiber (DNp01) +0.103, for DNp04 −0.271 (predicted \|ρ\| < 0.3 for both) |
+| SUPPORTED | 45% | **came** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 15.4's table): **0.1454 over 7 rows, all 7 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613, stage 5's 0.0673 and stage 6's 0.0293. With every row coming, the score is the forecasts' own doubt. Its largest shares are FLAT's and SUPPORTED's 45% (0.3025 each), and FRONT's and REAR's 60% (0.16 each).
+
+**Reported (from the reader's lines):**
+- The run's modules are the files as they are now (sha256). The run's 31 LC4 units are `lc4Units`' now.
+- **SIDE** (azimuth 60): BACKWARD on 10 of 10.
+- **Each flight's drives** (D for DNp02, DNp11, DNp01 and DNp04) are in the reader's output. By code from those lines, D_DNp02 / D_DNp11 is:
+  - FRONT: 4.51 to 5.12;
+  - SIDE: 1.19 to 1.38;
+  - REAR: 0.54 to 0.61.
+- **What the Giant Fiber's and DNp04's weights would read** (15.3's reported line): on all 30 flights, both drives lie strictly between DNp02's and DNp11's (by code from the reader's lines).
+- **Every window** runs from frame 50 (the lead's end) to the Giant Fiber's first spike: frames 163 to 211 (FRONT), 182 to 224 (SIDE) and 171 to 212 (REAR). The takeoff came on the first spike's frame on all 30.
+- **ρ over the 31 frame LC4 units by frame x** (larger x is more frontal): DNp02 +0.867, DNp11 −0.841, DNp01 +0.072, DNp04 +0.128.
+- **The left side** (mirrored: −az), over its 70 LC4 cells inside Part 48's map, onto the left DNs: DNp02 −0.758, DNp11 +0.754, DNp01 −0.069, DNp04 −0.106.
+- **The right DNs' synapses from the 55 right LC4 cells:**
+
+| DN | synapses | from cells | from the 52 in Part 48's map | from the 31 frame units |
+|---|---|---|---|---|
+| DNp01 | 2,580 | 55 | 2,427 (52) | 1,536 (31) |
+| DNp02 | 1,930 | 54 | 1,898 (51) | 1,159 (31) |
+| DNp04 | 4,786 | 55 | 4,470 (52) | 2,499 (31) |
+| DNp11 | 1,644 | 53 | 1,460 (50) | 826 (30) |
+
+- **The DN cells:** DNp01 10001 (`DNp01(GF)_R`) and 10010 (`DNp01(GF)_L`); DNp02 10117 (R) and 10197 (L); DNp04 11137 (R) and 531898 (L); DNp11 10106 (R) and 10259 (L).
+
+**What it says.**
+- **The connectome.** In the male CNS, LC4's synapses onto DNp02 fall from the front of the eye to the rear, and those onto DNp11 rise. This is what Dombrovski et al. found in two other connectomes (FAFB and the hemibrain). Here ρ is −0.832 and +0.802 along Part 48's calibrated azimuth, and the left eye shows the same (−0.758 and +0.754, reported).
+- **The model.** Reading those synapses through its stand-in LC4 units, it jumps backward from every loom at 20° and forward from every loom at 100°, on all 20 of those flights.
+- **The Giant Fiber and DNp04** show no such gradient (\|ρ\| < 0.3), as the paper saw in its two ("A–P gradients were not seen").
+- **The timing.** The Giant Fiber's timing was not changed by the read-out on any flight.
+
+**Inferences (not rows; untested here):**
+- **The read-out's neutral point is behind the frame's centre.** At 60°, the frame's centre, all 10 SIDE looms went BACKWARD, with D_DNp02 1.19 to 1.38 times D_DNp11. So the azimuth where the two drives are equal lies between 60° and 100° for these looms. Where exactly was not run, and neither was the paper's side loom at 90°.
+- **The margins are not symmetric.** FRONT's ratio is 4.5 to 5.1, while REAR's inverse is 1.6 to 1.9 (by code: 1 / 0.61 to 1 / 0.54). Why was not checked: the synapses' shape along the axis and where each loom's activity falls among the 31 units both enter.
+- **DNp04's ρ, −0.271, is near FLAT's bound.** On the sheet's two axes, the earlier document found +0.14 and −0.04 (15.7). Those axes are not Part 48's azimuth, so the numbers are not the same measure.
+- **The earlier document's "LC4 gives DNp01 6,362".** The 2,580 here are the right LC4 cells onto the right Giant Fiber only. Whether 6,362 counts both sides was not checked.
+- **What the result rests on.** The stand-in units (LPLC2's motion measure at LC4's places), and Part 48's calibrated azimuth standing in for the lobula's A–P axis (15.3). A model of LC4's own tuning could give other drives. GRADIENT itself is about the synapses alone and needs no model.
+
+**Said before the reading** (in 15.7 and the commits):
+- the earlier document's LC4-onto-DNp04 numbers, seen after the registration and before the fetch;
+- that `giant-fiber-visual-circuit.json` already held LC4 onto the Giant Fiber;
+- the extract's counts, seen at the fetch.
+
+**NOT CHECKED (beyond 15.6 and 15.7):**
+- the azimuth where the read-out turns from BACKWARD to FORWARD;
+- looms at 90° (the paper's side) or from outside the frame;
+- the new circuit's LC4-onto-Giant-Fiber edges against `giant-fiber-visual-circuit.json`'s;
+- why the margins are not symmetric.
+
+Stage 7 is closed. Stage 8 (the whole day without WebGPU) is registered next, as section 16, before any of its code.
