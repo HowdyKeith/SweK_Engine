@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T05:31:25.065Z",
+ "captured": "2026-12-22T05:38:11.569Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -424,7 +424,8 @@
   "tools/ship/bomberBeamSplit-selfcheck.mjs": 2640,
   "tools/ship/bomberBeamHeight-selfcheck.mjs": 2787,
   "tools/ship/bomberBeamSize-selfcheck.mjs": 4446,
-  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 4328
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 4328,
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": 4237
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -848,7 +849,8 @@
   "tools/ship/bomberBeamSplit-selfcheck.mjs": "2026-12-22T05:12:42.718Z",
   "tools/ship/bomberBeamHeight-selfcheck.mjs": "2026-12-22T05:17:26.344Z",
   "tools/ship/bomberBeamSize-selfcheck.mjs": "2026-12-22T05:23:54.704Z",
-  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "2026-12-22T05:31:25.065Z"
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "2026-12-22T05:31:25.065Z",
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": "2026-12-22T05:38:11.569Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1272,7 +1274,8 @@
   "tools/ship/bomberBeamSplit-selfcheck.mjs": "alone",
   "tools/ship/bomberBeamHeight-selfcheck.mjs": "alone",
   "tools/ship/bomberBeamSize-selfcheck.mjs": "alone",
-  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "alone"
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1696,7 +1699,8 @@
   "tools/ship/bomberBeamSplit-selfcheck.mjs": 0,
   "tools/ship/bomberBeamHeight-selfcheck.mjs": 0,
   "tools/ship/bomberBeamSize-selfcheck.mjs": 0,
-  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 0
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3481,6 +3485,11 @@
    4431,
    4315,
    4328
+  ],
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": [
+   6150,
+   4264,
+   4237
   ]
  }
 }

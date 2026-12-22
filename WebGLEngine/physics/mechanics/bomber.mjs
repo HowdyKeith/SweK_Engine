@@ -53,9 +53,9 @@ const SEATS_B29 = [
  * (30 sqrt(s) m/s, plus 2%) unless `speed` says otherwise.
  */
 // partsScale, seatsScale: 2026-12-22 (docs/BOMBER-BEAM-SIZE.md), the hit spheres' or the gun seats' layout at another scale's k; null is the bomber's own.
-export function createBomber({ scale = DEFAULT_SCALE, speed = null, altitude = null, partsScale = null, seatsScale = null } = {}) {
+export function createBomber({ scale = DEFAULT_SCALE, speed = null, altitude = null, partsScale = null, seatsScale = null, radiusScale = null } = {}) {   // radiusScale: 2026-12-22 (docs/BOMBER-BEAM-SPHERES.md), every part's radius x it, centres kept; null is the bomber's own
     const law = SC.similarity(scale), k = metresOf(scale), kp = partsScale === null ? k : metresOf(partsScale), ks = seatsScale === null ? k : metresOf(seatsScale), spec = SC.scaleSpec(F.TRAINER, scale), model = F.createFlightModel(spec), turret = Object.freeze({ ...TURRET_GUN });
-    const parts = Object.freeze(PARTS_B29.map(([name, kind, x, y, z, r], i) => Object.freeze({ id: i, name, kind, center: Object.freeze([x * kp, y * kp, z * kp]), radius: r * kp, hp: kind === "engine" ? ENGINE_HIT_POINTS : null })));
+    const parts = Object.freeze(PARTS_B29.map(([name, kind, x, y, z, r], i) => Object.freeze({ id: i, name, kind, center: Object.freeze([x * kp, y * kp, z * kp]), radius: r * kp * (radiusScale === null ? 1 : radiusScale), hp: kind === "engine" ? ENGINE_HIT_POINTS : null })));
     const seats = Object.freeze(SEATS_B29.map(([id, name, x, y, z, rest, up, ya, pa, sy, sp]) => GS.makeSeat({ id, name, mount: [x * ks, y * ks, z * ks], rest, up, arc: { yaw: ya, pitch: pa }, slew: { yaw: sy, pitch: sp }, reach: 1.2 * ks, gun: turret })));
     const engines = Object.freeze(parts.filter((p) => p.kind === "engine").map((p) => p.id));
     const cache = new Map([[ENGINES, model]]);
