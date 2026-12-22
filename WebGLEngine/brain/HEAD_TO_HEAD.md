@@ -8083,3 +8083,27 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 - **Not covered:** this is per-step agreement, not two free runs compared; no real card was used; and there is no XPBD arm, since the lab's XPBD has no self-contact.
 
 **Predictions:** 3 of 4. Hit: V passes (80%), CLEAN (65%), first pair before step 200 (80%). Missed: AGREE, given only 35%.
+
+## Round H175, REGISTERED 2026-12-22 -- does our port tip into a runaway more often than Shiu's own code?
+
+**Why.** H172's probe ran sugar 200 Hz + Ir94e 200 Hz on v783 with 20 seeds a side: the port tipped on 3, Shiu's code on 0 (Fisher p = 0.23). That settles nothing. H170 was NOT WEIGHED on two tipped seeds of ten, so the rate matters to every strong-drive round.
+
+**Arms.** One input, sugar 200 Hz + Ir94e 200 Hz on v783, 1 s trials, **200 seeds a side, seeds 100 to 299** (fresh: H170, H172 and its probe used 0 to 19, and none of those trials count here):
+- **P:** the port (brain/lifShiuWgsl.mjs, Brian2's rule, stepCpuActive).
+- **B:** Shiu's model.py @ 91bdd1e unmodified, Brian2 2.11, through tools/ship/shiuBrian2Harness.py.
+
+**A seed is tipped** if its whole-brain spike total is above **80,000**: 5 times sugar 200 alone, which is 16,208 in the port (H170) and 16,119 in Brian2 (H172); one number for both sides. A seed that tips late in its second can end under the bar, so counts above 40,000 are reported too, not graded.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1** each side has exactly seeds 100 to 299, once each, and every trial found 38 driven neurons (20 sugar, 18 Ir94e);
+- **V2** every voltage finite in the port;
+- **V3** the control seeds reproduce earlier records exactly: port seeds 1 and 5 total 294,858 and 365,238, Brian2 seeds 0 and 3 total 18,620 and 21,467.
+
+**Verdict,** from the two tipped counts:
+- **PORT TIPS MORE** or **PORT TIPS LESS** if Fisher's exact test, two-sided, gives p < 0.05;
+- otherwise **ALIKE** if the 95% interval of the difference in rates (Newcombe's, from Wilson intervals) lies inside -10 to +10 points;
+- otherwise **UNRESOLVED**.
+
+**Reported, not graded:** each side's rate with its Wilson 95% interval; and, over untipped seeds only, mean whole-brain spikes and MN9 rate on each side.
+
+**Predictions.** V passes 90%. ALIKE 60%, PORT TIPS MORE 30%, UNRESOLVED 9%, PORT TIPS LESS 1%. The port's rate between 5% and 20% 75%. Brian2's between 1% and 10% 65%.
