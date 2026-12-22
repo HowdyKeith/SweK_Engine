@@ -159,7 +159,7 @@ export const MUTANTS = [
     [AG, "J(d.clock) !== J(clockWithThreat(b.clock, d.threat.frames))", "J(d.clock.slice(0, 3)) !== J(clockWithThreat(b.clock, d.threat.frames).slice(0, 3))"],
     [AG, "for (const i of [3, 4])", "for (const i of [3])"],
     [AG, "if (!f || THREAT_SAME.some((x) => J(d.threat[x]) !== J(f[x])))", "if (!f)"],
-    [AG, "!rerunGf(d.threat, page.nUnits).equal", "!rerunGf(d.threat, page.nUnits + 1).equal"],
+    [AG, "!rerunGf(d.threat, page.nUnits).equal", "!rerunGf(d.threat, page.nUnits * 2).equal"],   // first written as nUnits + 1, which is equivalent: the re-run spikes the same with 56, 57 or 58 units (16.7)
     [AG, "per.every((x) => x.whole && x.differ === 0)", "per.every((x) => x.differ === 0)"],
     [AG, "fo = card3Rows({ card: { days: [n.full.forage] } }, { lives: [d.forage] })", "fo = card3Rows({ card: { days: [d.forage] } }, { lives: [d.forage] })"],
     [AG, "ch = card4Near({ card: { lives: [n.full.chase] } }, { lives: [d.chase] })", "ch = card4Near({ card: { lives: [d.chase] } }, { lives: [d.chase] })"],
