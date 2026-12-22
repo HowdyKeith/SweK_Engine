@@ -173,3 +173,13 @@ EXPECTATION CHECK: I wrote under RESULT 4 that "TSNC cannot beat BC1" was a stat
 
 What this does not say: the byte ratios hold only if the TSNC bundle carries no more than mip 0 does in the BCn sizes -- the bundle may include a mip chain and the BCn sizes here do not (still unchecked; it would move every size ratio); the GPU decode seconds are decoder process wall time, not a shader cost, and are not a measure of decode in a game or in a browser; nine sets, one run each, no repeats, so a 0.2 dB gap (diffuse and ARM against BC1) is inside what I would not call a difference;
 the encoder is the patched local build; nothing about the decoder port (tsnc-wgsl-decoder) or the rendering cost was measured; and `high` is the encoder's highest preset only as far as the study text says -- I did not check whether an even slower setting exists.
+
+## MIP-CHAIN CHECK (2026-12-22, read from the docs and source; no run)
+
+Question left open by RESULTS 3 to 5: does the TSNC bundle hold a mip chain that the part 5 BCn sizes (mip 0 only) lack?
+Answer: no, for the bundles we made. The encoder makes a mip chain only when given `--generate-mip-chain` / `-GMC` or `--input-mip` (docs/tools/tsnc_encoder.md); our study's command (encoderArgs in tools/ship/tsncRig.mjs) passes neither, so each latent stores one level (`n_mips` = 1; docs/programming_guide/file_format.md).
+Checked against the bytes: a bundle is four BC1 latent surfaces plus the network. The preset's downscale factors are {1,2,4,8} for `preview` and `low` and {1,1,2,2} for `high` (source/tsnc_compress/tsnc_compress_private.cpp), depth 16 and 32 respectively.
+For a 2048 input at `low`: (262,144 + 65,536 + 16,384 + 4,096) blocks x 8 bytes = 2,785,280 bytes, leaving 1,465 bytes of the measured 2,786,745 for the network and headers. At `high`: (262,144 x 2 + 65,536 x 2) x 8 = 5,242,880, leaving 3,737 of the measured 5,246,617 (a depth-32 network is larger than a depth-16 one, which is the direction it goes).
+A bundle with mip levels would be about a third larger for the latents alone; neither measured total leaves room for that.
+So the byte comparison with part 5's mip-0 BCn sizes is like for like, and the bundle size is set by the preset's depth and downscale factors and the input size, not by content (this also settles the CORRECTION in RESULT 5).
+What this does not say: the numbers behind the sums are read from source, not measured on a bundle (the bundles stayed on the rig); with mips both sides grow, BCn by about a third and the TSNC latents by about a third, so the ratio probably stays near where it is, but that is arithmetic and no `-GMC` run has been made; nothing was measured about the quality of TSNC's lower mip levels.
