@@ -21,7 +21,7 @@ export const ARMS = Object.freeze({
 export const SCENE_ARMS = Object.freeze({ DRAPE: ["L", "R", "G", "LT", "GT"], FOLD: ["L", "R", "G", "LT", "GT"], TWIST: ["I", "D", "L0", "DT"] });
 
 // parts: { networks: { fused, tiled } (input, pinned, graph) -> Promise, residents: { fused, tiled }, dat }
-function stepper(S, arm, parts, contact) {
+export function stepper(S, arm, parts, contact) {
     const [path, net, o] = ARMS[arm];
     if (path === "host") return { sim: null, step: (s, n) => stepAsync(s, S.model, H35.ctxAt(S, s.positions, n), { iterations: S.iterations, graph: S.graph, network: parts.networks[net], gradient: LAB_GRADIENT, ...(contact ? { selfContact: S.contact, dat: parts.dat } : {}) }),
                                   pairs: (s) => (s.pairs ? s.pairs.vt.length + s.pairs.ee.length : 0) };

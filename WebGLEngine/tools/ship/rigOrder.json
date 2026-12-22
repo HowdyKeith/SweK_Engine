@@ -231,6 +231,16 @@
    "note": "H177: DRAPE and FOLD, 5 arms each, TWIST 4 arms, 150 interleaved steps from rest; then 150 paired steps of the new step against H135's on DRAPE and FOLD; NOT RUN on a software adapter"
   },
   {
+   "round": "179",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H177's self-contact question asked while the cloth touches itself: the resident NeDO step with pairs found on the GPU against the lab's per-iteration path, both with the tiled network",
+   "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

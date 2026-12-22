@@ -8318,3 +8318,49 @@ TWIST: indirect 42.26, direct 29.12 (0.69 x), per-iteration 38.63, direct with t
 
 **Predictions:** 3 of 5. Hit: checks (80%), INDIRECT THE COST (65%), G at most 0.7 x R on DRAPE (75%; it was 0.31). Missed: SELF-CONTACT WORTH IT (55%) and WITH
 THE TILED NETWORK WORTH IT (65%).
+
+## Round H179, REGISTERED 2026-12-22 -- H177's self-contact question again, this time while the cloth touches itself, on Greener's GTX 1080
+
+**Why, and that this is a second look.** H177 read NOT WORTH IT because FOLD came in at 0.98 x and 0.81 x against a bar of 0.8 x. FOLD formed no pair in
+its 150 steps: H173 had already put the first one at step 163. So that half measured a sheet without contact. This round asks the same question with the
+bar unchanged, and **it is registered after H177's times were seen** (DRAPE: GT 7.3 ms against LT 40.6 ms on steps in contact; FOLD without contact:
+4.04 against 4.99). H177's verdict stands whatever happens here.
+
+**Two flaws of H177's design are fixed, not only the length.** (1) At 300 steps FOLD would still spend over half its steps free, so a median over the
+whole run would again be a contact-free step. Steps in contact are now graded apart. (2) H177 compared the new step with H135's, not with the path
+the lab uses. The paired run here is against the lab's path.
+
+**Arms.** Both use H176's tiled network, NeDO's released weights, the lab's exact gradient, and self-contact on, which is how the lab runs every sheet:
+**LT**, the lab's per-iteration path; **GT**, the resident step with its pairs found on the GPU (H177). DRAPE and HANG at 10 iterations, FOLD at 5, TWIST at 20.
+300 steps from rest, each arm on its own trajectory, interleaved step by step, the first arm alternating.
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware;
+2. all 8 arms finish 300 steps, finite, pins on target;
+3. on DRAPE and on FOLD both arms carry pairs on at least **50** steps, and neither does on at least **10**;
+4. the four paired runs finish, finite.
+
+**Verdict, four parts:**
+- **IN CONTACT: WORTH IT** if on both DRAPE and FOLD GT's median is at most **0.8 x LT** over the steps where both arms carry pairs, and at most
+  **1.0 x LT** over the steps where neither does; else NOT WORTH IT;
+- **HANG AND TWIST: WORTH IT** if GT is at most **0.8 x LT** over all steps on both; else NOT WORTH IT;
+- **SAME STEP: AGREES** if, with LT driving for 300 steps and GT taking each step from LT's state, the two end within **5e-6 m**, sheet by sheet; else
+  DIFFERS, naming the sheets. A step over that is allowed only if all three hold: the lab's own step fails the same bar there (LT is taken again from
+  the same state with every free coordinate nudged by at most **1e-9 m**, **8** tries, and the largest move is over 5e-6 m); the gap is at most **2.5e-4 m**, 1% of the
+  sheet's 25 mm spacing; and at most **6** steps of the sheet's 300 (2%) are over;
+- **CLEAN** if no step of GT's own run has a visible crossing (H138's count) on any sheet; else NOT CLEAN, naming them.
+
+**What moves.** DRAPE and FOLD move to the new step in the lab, together, if IN CONTACT is WORTH IT and neither sheet differs or crosses. HANG and TWIST
+move on the same terms with their own part. The move is a later, gated change.
+
+**Where the allowance comes from.** A rehearsal on this box's emulated GPU, not a guess. On DRAPE the two paths ended 5.3e-5 m apart at step 59 and within 5e-6 m at
+the other 299. Step 59 is one where the lab's own step is ill-conditioned: nudging its start by a nanometre moves its end by up to 1.9e-5 m, at the
+same vertices (323 and 211). At 13 of the 14 other steps tried (60 to 73, all in contact) the same nudge moved it by 7e-7 m or less, and GT differed by
+4.2e-7 m or less at every one of them. So the bar stays strict where the lab's step is well-conditioned, and the allowance was written with that one step in
+view. H136's unexplained gap on DRAPE (2.37e-4 m at step 70) may be the same thing; that was not tested.
+
+**Seen before registering,** all of it at full length on the emulated GPU (SwiftShader), whose times say nothing about the card (there GT was 1.3 to 1.7 x LT):
+both arms were in contact on 222 of DRAPE's steps and 137 of FOLD's, neither on 45 and 162; no visible crossing on any arm of any sheet; the paired runs'
+worst gaps were 5.33e-5 m on DRAPE (the step above), 3.98e-7 on FOLD, 6.97e-8 on HANG and 2.20e-7 on TWIST. HANG and TWIST formed no pair. Nothing has run on Greener.
+
+**Predictions.** All checks hold 85%. IN CONTACT WORTH IT 85%. HANG AND TWIST WORTH IT 80%. SAME STEP AGREES 80%. CLEAN 92%. All four sheets move 60%.

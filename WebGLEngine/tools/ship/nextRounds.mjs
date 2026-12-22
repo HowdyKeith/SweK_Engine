@@ -309,9 +309,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-device-pairs-in-contact",
-        blocker: "OPEN",
+        blocker: "HARDWARE -- rig-h179 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
         what: "H177's self-contact question asked where there is self-contact: the GPU-pairs resident step with the tiled network (GT) against the lab's per-iteration path (LT), on DRAPE and on FOLD run past step 163, where H173 found its first pair.",
-        how: "tools/ship/headToHead177.mjs is the harness; FOLD at 300 steps, a minimum number of contact steps on both sheets as a check, and the 0.8 bar kept. Register it as a second look taken after H177's times were seen. Time TWIST and HANG per-iteration with the tiled network too, which H177 did not. Needs Greener's card.",
+        how: "Sign rig-h179 (H179, tools/ship/headToHead179.mjs): 300 steps, steps in contact graded apart, the 0.8 bar kept, HANG and TWIST timed with self-contact on as the lab runs them. If its MOVES line names sheets, move those in physics/learned/nedoLabScene.mjs and physics-lab.html behind nedoLabResident-selfcheck.",
         why: "On DRAPE the new step took 0.21x the time (7.1 ms against 34.6 ms). If it holds in contact on FOLD, the lab's self-contact sheets should move to it.",
     },
     {
