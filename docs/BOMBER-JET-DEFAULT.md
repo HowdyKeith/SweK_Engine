@@ -81,6 +81,7 @@ Against the old jet on the same seeds:
 - **How it is checked:**
   - `bomberPage-selfcheck` drives the list's change event and checks all three steps. A sabotage that stops the switch goes red.
   - In headless Chromium, a real selection moved the page from beam to head-on, with no errors.
+- **Changed since (2026-12-22, Keith: "Open on mixed"):** picking the jet now opens on the mixed attack, with two jets. `docs/BOMBER-JET-FAIR.md` has the numbers and the reason.
 
 
 ## The altitude floor at 250 m (2026-12-22, Keith: "Change the default")
