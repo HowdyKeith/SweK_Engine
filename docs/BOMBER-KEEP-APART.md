@@ -1,0 +1,61 @@
+# Keeping the page's trainers apart (backlog `bomber-keep-apart`)
+
+Keith, 2026-12-22: "start with the collisions", then bigger bombers. This is the first of the two.
+
+## What is known before this round
+
+- **The page's trainers still fly into each other.** With the trim and the fruit fly, the pilot the page opens with, 82 of 768 trainers were lost in collisions in the small lead round (`docs/BOMBER-SMALL-LEAD.md`): 44 of 192 from the beam, 32 of 192 from behind, 4 head-on, 2 mixed.
+- **The engine has an option, unused by the page:** `aimPart`, each trainer steering for its own part of the bomber (the centre and the two wing tips). With the autopilot and the gunners silent it cut collisions from 12 to 4 of 48; with them firing nothing showed (`docs/BOMBER-FIGHTER-SPACING.md`). It was never flown with a trained pilot.
+
+## What was measured on practice seeds, before registering
+
+Seeds 21-52 (32, not round seeds), the fruit fly, the page's trim, `regular` gunners, 240 s.
+
+- **They drift together; they do not cross.** Of 19 pairs lost, all but one closed at 3 m/s or less (16 at 1 or less). They were 286 to 395 m from the bomber, settling in behind it, and 7 pairs had not fired a round.
+- **Rules tried** (bombers down of 128; trainers lost in collisions of 384): the page 48 and 39; `aimPart` 63 and 12; climbing or diving away from a near team-mate, five settings, 32 to 55 and 1 to 6; turning away from one, five settings, 54 to 63 and 1 to 3.
+- **The gentlest turn does as well as any:** within 30 m, up to 0.15 rad. 63 down, 3 lost in collisions. By start: beam 9 -> 19 down, behind 22 -> 23, head-on 0 -> 0, mixed 17 -> 21.
+
+## REGISTERED 2026-12-22, before its code and before any fight is flown
+
+**No engine or page change.** The page's trainer fight (three trainers, the trim, `regular` gunners, scale 2, 240 s) from `beam`, `stern`, `head-on` and `mixed`. Three rules:
+- **PAGE:** the page today.
+- **PARTS:** `aimPart`: trainer 1 the centre, trainer 2 the left wing tip, trainer 3 the right wing tip, as the fighter spacing round set them.
+- **APART:** while a flying team-mate is within **30 m**, the heading asked of the pilot is turned away from the side the nearest one is on, by 0.15 rad x (1 - distance / 30). Within 0.5 m of dead ahead or astern, the trainer with the higher number turns right and the other left. The rest of what the guidance asks is unchanged.
+
+Two pilots: **FLY** (the fruit fly trained to fight, the page's opening pilot) and **GPU** (the GPU Brain trained to fight).
+
+**Seeds and size.** Fresh seeds 9801-9864 (64). 24 arms, 1536 fights.
+
+**What is recorded, per fight:** the bomber's end and when, each trainer's end, the hits on the bomber and the tick it stopped on.
+
+**How things are counted:** a bomber is down when shot down, survived when still airborne, rammed when lost in a collision. **Lost to each other** is trainers lost in collisions, less one for each rammed bomber. The height round's unflyable-arm rule applies.
+
+**THE READINGS (fixed now):**
+1. "**TURNING AWAY KEEPS THEM APART**" if FLY with APART loses to each other at most a quarter as many of 768 trainers as with PAGE. "**NOT SHOWN**" otherwise.
+2. "**IT PAYS**" if FLY with APART downs at least 16 more of 256 bombers than with PAGE. "**NOT SHOWN**" otherwise.
+3. "**THE FIGHT STAYS FAIR**" if FLY with APART has at least 6 of 64 down and 6 surviving from the beam, behind and mixed, between 64 and 192 of 256 down in all, and no more than 4 fewer head-on bombers down than PAGE. "**NOT SHOWN**" otherwise, naming what fails. (Head-on is compared, not held to 6: over four rounds the page wins it 5.7 times in 64, so 6 is a coin toss there.)
+4. "**THE BUILT-IN OPTION WOULD DO**" if FLY with PARTS loses to each other at most half as many trainers as with PAGE and downs at least 16 more bombers. "**NOT SHOWN**" otherwise.
+5. "**THE GPU BRAIN'S FIGHT IS NOT SPOILED**" if GPU with APART downs no more than 10 fewer of 256 bombers than with PAGE, at least 24 survive, and no single start downs more than 12 fewer of 64. "**NOT SHOWN**" otherwise, saying which fails.
+6. "**IT DOES NOT RAM**" if, over both pilots and all starts, APART loses no more than 3 more bombers to collisions than PAGE. "**NOT SHOWN**" otherwise.
+
+**What the readings mean (written now):**
+- **1, 3, 5 and 6 shown:** the rule could go on the page. **With 2 shown too,** it also makes the trainers stronger; **without 2,** it only stops the crashes, which may be reason enough for a page people watch.
+- **4 shown:** the engine's own option is the simpler choice, if it does not lose something APART keeps.
+- **3 not shown because too few survive:** it helps the trainers too much.
+- Changing the page is Keith's call in every case.
+
+**Expectations (written first):**
+
+| expectation | weight |
+|---|---|
+| Reading 1 | 95 |
+| Reading 2 | 65 |
+| Reading 3 | 80 |
+| Reading 4 | 50 |
+| Reading 5 | 75 |
+| Reading 6 | 85 |
+| No arm unflyable | 92 |
+
+**What it will not say.** The autopilot and the page's other pilots are not flown, nor more than three trainers, where there is more to keep apart.
+
+**Cost:** 1536 fights. The tool will be `tools/ship/bomberKeepApart.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-keep-apart.json`, is committed unread, then read once with `--read`.

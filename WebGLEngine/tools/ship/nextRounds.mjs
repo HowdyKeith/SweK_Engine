@@ -5940,6 +5940,20 @@ export const NEXT_ROUNDS = [
         why: "Head-on is the one start the page's default trainer fight still cannot win.",
     },
     {
+        id: "bomber-keep-apart",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-KEEP-APART.md): the page's trainer fight as it is, with aimPart, or with a turn away from a team-mate within 30 m, for the fruit fly and the GPU Brain, all four starts; seeds 9801-9864; not yet flown",
+        what: "The page's trainers drift into each other behind the bomber: 82 of 768 lost that way, many before firing.",
+        how: "Registered: twenty-four arms, no engine or page change; whether they stay apart, whether it pays, and whether the fight stays fair, by rules written first.",
+        why: "The crashes happen in the fight a person sees first.",
+    },
+    {
+        id: "bomber-big-trainers",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BIG-TRAINERS.md): the page's trainer fight (the trim, 240 s) at scales 2, 3 and 4 for the fruit fly and the GPU Brain, all four starts; seeds 9901-9964; not yet flown",
+        what: "The finding that trainers cannot win at scales 3 and 4 was the autopilot's, with the old aim and 90 s; the page's own pilots were not flown there.",
+        how: "Registered: twenty-four arms, no engine or page change; whether the page's trainers can win there, and which scale is the evenest, by rules written first.",
+        why: "Whether the page could offer a bigger bomber to trainers as well as jets.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
