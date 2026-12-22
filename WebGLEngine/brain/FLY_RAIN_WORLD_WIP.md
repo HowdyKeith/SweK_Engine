@@ -83,3 +83,38 @@ Results are read once from the committed record; no bound above moves after that
 * The two rain formulas together land 8 to 15 percent more than the rate asked, and one seed's set of drops can be 5 percent under to 38 over. "Within 20 percent" (1.5) is true of the ten seeds' average, not of each seed.
 * A grit of a few millimetres was added to the soil after the first pictures looked smeared. On probe seeds 1 to 3, RECEDE at 50 mm/h still fires in all three, but weakly: one looming unit, active for one frame.
 * The luminance the drops show is averaged in light and then stored (the probe averaged stored values); that is the registered rule (1.2).
+
+## 2. RESULT: rain alone never sets off the escape; rain behind a predator that leaves does
+
+Read once from `brain/fly_rain_stage1.json` (190 flights and the card's part, committed unread). **10 of 13 held.** Fired means at least one Giant Fiber spike.
+
+| id | verdict | what happened |
+|---|---|---|
+| F1 | **HELD** | rain alone, 2 to 50 mm/h: 0 of 40 fired; not one looming cell was active in any of them |
+| F2 | **HELD** | a coming predator: 20 of 20 fired, at 50.5 degrees, the dry flight's own angle, every time |
+| F3 | **MISSED** | a passing predator: 2 of 20 fired, both at 50 mm/h |
+| F4a | **HELD** | a leaving predator at 50 mm/h: 9 of 10; dry 0 |
+| F4b | **HELD** | leaving, at 2 / 10 / 25 / 50 mm/h: 0, 1, 3, 9 of 10 |
+| F5 | **HELD** | a predator there and then gone, nothing moving: 10 of 10 in rain, 0 dry |
+| F6 | **HELD** | brightening path off: leaving 0 of 10, coming 10 of 10 |
+| F7 | **MISSED** | rings on the wet ground, no predator: 6 of 10 fired |
+| F8 | **HELD** | walking in rain, clouds moving: 0 of 10; dry 0 |
+| F9 | **HELD** | rain made stronger: times 3, 0 of 5; times 10, 0 of 5; times 30, 5 of 5 |
+| G1 | **MISSED** | still garden, card against the 64-ray key: dry 1.57 on average and 12.2 at most, wet 1.24 and 7.0 (1.7 says why; against 1,024 rays: 0.03 and 1.6) |
+| G2 | **HELD** | the change rain makes: r 0.989, slope 0.963 |
+| G3 | **HELD** | the card's own flights: coming fires at frame 152 on both, leaving in the dry is silent on both, leaving in rain fires on both (frame 62 in the key, 82 on the card) |
+
+**What it means.** Rain is far too fine for this eye to take for a predator, and it does not hide one. The model is fooled when something dark has just left: the ground or sky behind it brightens, the model's brightening filter stays
+charged for about a quarter of a second, and rain's flicker is multiplied by that charge. F5 (no motion, only the brightening) and F6 (that path off, the alarm gone, escape kept) are the two tests of that idea, and both held.
+The same cause would explain F3's two; no PASS flight was flown with the path off, so that is a guess.
+
+**F7 was the surprise.** Rings on wet ground, each a small thing that spreads, set off the escape in 6 of 10 flights of 1.5 s where falling drops alone did so in none of 40. So wet ground matters more to this fly than the rain in
+the air. Whether it is the spreading or only the flicker close below the eye was not tested.
+
+**Post hoc, from the record's own columns (nothing reflown).** The leaving, passing and ring alarms are nearly all one looming cell of 57, on for one to five frames (there-then-gone: 1 to 5
+cells, 8 to 16 frames); a coming predator turns on 8 or 9 at once. The Giant Fiber here fires on a single cell. If it took two at
+once, the count at 50 mm/h would be: leaving 0 of 10, passing 0, rings 1 of 10, there-then-gone 7 of 10, coming 10 of 10. If it took six, every false alarm in the record would go and every escape would stay. That threshold was picked
+after seeing the numbers and needs fresh seeds before anyone uses it.
+
+**What this does not say:** anything about real flies (1.6), about other eyes or predators of other sizes, or about speed on a real card. G3's 20-frame gap in the leaving flight is why single frames of a one-cell alarm should not be
+quoted: whether it comes is repeatable, when it comes is not.
