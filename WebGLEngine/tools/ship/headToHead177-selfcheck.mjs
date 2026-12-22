@@ -8,6 +8,7 @@
 // sheet then moved enough to refresh, so row 7c, a sheet at rest, was added); DAT fractions not reset (8); pair gradient dropped (8); the
 // fused network's scratch too small (9). headToHead177.mjs: G and L swapped (2); the odd pairs' distance unchecked (2b); pins unchecked (2b);
 // one scene enough for WORTH IT (2).
+// 2026-12-22, rows 2c, 6b, 9b added; clock not differenced [6b], arm D on the other network [1, 6b], simulators never freed [6b], the paired difference taken from the lab path [9b]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -5,6 +5,7 @@
 // S3 the runaway arm drives sugar only -> 4. S4 v630 sha off by one -> 2. S5 v630 expects 20 sugar -> 2b, 6b. S6 a runaway arm not a figure miss -> 6c.
 // S7 perSeed keeps the read neuron's count -> 3, 3b. S8 V3 ignores seed order -> 6b. S9 V4 dropped -> 6b. S10 the strong-Ir94e list misses one -> 6, 6c, 6e.
 // S11 Brian2 lines not sorted by seed -> 4b. S12 the library swapped for lifShiuPort.mjs -> 3.
+// 2026-12-22, rows 3a, 8b added; the report's verdict blanked [8b]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

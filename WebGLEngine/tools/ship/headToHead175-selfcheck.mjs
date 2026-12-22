@@ -6,6 +6,7 @@
 //   D6 margin 10 -> 20 points [2, 5b, 5c]; D7 ALIKE ignores the upper end [5b]; D8 ignores the lower end [5c]; D9 MORE and LESS swapped [5b];
 //   D10 V1 ignores repeated seeds [5d]; D11 ignores the neurons found [5d]; D12 V2 dropped [5d]; D13 V3 checks the port only [5d];
 //   D14 the port runs sugar alone [3]; D15 the seed is ignored [3]; D16 untipped means include tipped seeds [5].
+// 2026-12-22, rows 7b added; the two sides' names swapped [7b]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

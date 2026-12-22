@@ -13,6 +13,7 @@
 //     L-BFGS's transport [15 only: the minimiser still arrives, by other steps].
 //   lab: the other weights [16-20]; the solver switch restarts, rigid [18b*] and soft [17*]; a failed load hangs [19]; wrong drawing scale [18].
 //   (* got through the first gate.)
+// 2026-12-22, rows 14b added; the report's verdict blanked [14b]: red by name.
 import fs from "node:fs";
 import crypto from "node:crypto";
 import * as H from "./headToHead178.mjs";

@@ -7,6 +7,7 @@
 // The lab's weights slider (physics/learned/nedoLabScene.mjs broken): C1 both sets load the released stem -> 6b, 6c. C2 Greener's the default -> 6.
 // C3 no restart on a switch -> 6b, 6c. C4 the sheet not held while the set loads -> 6b, 6c. C5 the wrong set used -> 6b, 6c. C6 status silent -> 6b.
 // B5 V4 dropped -> 4e. B6 V2 ignores pins -> 4c. B7 V1 ignores loading -> 4c. B8 the verdict compares T with itself -> 4b. B9 window 300 -> 60 -> 2b, 4b, 4d, 4e.
+// 2026-12-22, rows 7b added; the report's verdict line dropped [7b]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";

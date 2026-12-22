@@ -4,6 +4,7 @@
 // A3 contact steps counted as the first pair's index -> 3. A4 V1 made > -> 4b. A5 V2 ignores pins -> 4c. A6 V3 ignores visible over in-reach -> 4d.
 // A7 AGREE ignores pair mismatches -> 4e. A8 AGREE made strict -> 4e. A9 CLEAN ignores the R runs -> 4f. A10 the paired run on DRAPE -> 2b.
 // A11 firstOver made >= -> 0 red at first (no synthetic row sat exactly on the bound); row 3 now has one at step 205, and A11 goes red on 3.
+// 2026-12-22, rows 4g, 6b added; runVisible with the seed ignored [2b, 4g]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

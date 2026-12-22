@@ -7,6 +7,7 @@
 //   at first: no case reached the floor. Row 7d was added for it and catches it.
 //   library: accuracy bar 2e-4 (1, 2b); 2X at any gain (1, 2); verdict read at 21 (1, 2); sheets' step count unchecked (2b); a NaN
 //   accuracy passes (2b); FUSED and TILED swapped in the timing (6b).
+// 2026-12-22, rows 2c, 6c added; sheetSteps' shadow run on the first network [6c], its worst never kept [6c]: red by name.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
