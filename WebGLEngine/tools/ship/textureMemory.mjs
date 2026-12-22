@@ -5,6 +5,7 @@
 //   none   nothing was ever uploaded: a render target, depth, storage. The GPU writes it. Renderbuffers and the page's own canvases' WebGPU textures: renderbuffers count here, canvas swap chains are not counted.
 //   data   an array the page computed or fetched
 //   image  an image element, bitmap, canvas, video or compressed blocks -- the only kind a texture codec could store
+// It also counts the graphics contexts a page made (so "no textures" can be told from "drew nothing") and canvases handed to a worker: what a worker draws is NOT seen, and such a page is said to be blind.
 // Bytes are the format's texel size times the texels of every level that exists; three-component formats are counted packed (drivers usually pad them), multisampled targets by their sample count.
 "use strict";
 
@@ -47,6 +48,11 @@ export const HOOK = `(() => {
   const drop = (r) => { if (r && all.delete(r)) now[r.kind] -= r.bytes; };
   const srcKind = (s) => { if (!s) return null; const n = Object.prototype.toString.call(s); return /HTML(Image|Canvas|Video)Element|ImageBitmap|OffscreenCanvas|VideoFrame/.test(n) ? "image" : "data"; };
   const raf = window.requestAnimationFrame.bind(window), tick = () => { frames++; raf(tick); }; raf(tick);
+  // ---- contexts, and what this hook cannot see
+  const ctx = {}; let offscreen = 0; const more = (k) => { ctx[k] = (ctx[k] || 0) + 1; };
+  for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas]) if (C) { const g = C.prototype.getContext; C.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (c && !this.__texmemCtx) { try { this.__texmemCtx = 1; } catch {} more(String(t)); } return c; }; }
+  if (window.HTMLCanvasElement && HTMLCanvasElement.prototype.transferControlToOffscreen) { const o = HTMLCanvasElement.prototype.transferControlToOffscreen; HTMLCanvasElement.prototype.transferControlToOffscreen = function () { offscreen++; return o.call(this); }; }
+  if (window.GPUAdapter) { const q = GPUAdapter.prototype.requestDevice; GPUAdapter.prototype.requestDevice = function (...a) { more("gpudevice"); return q.apply(this, a); }; }
   // ---- WebGL and WebGL2
   const T2 = 0x0DE1, T3 = 0x806F, A2 = 0x8C1A, CUBE = 0x8513, isCube = (t) => t >= 0x8515 && t <= 0x851A;
   for (const P of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) { if (!P) continue; const p = P.prototype, W = new WeakMap(), state = new WeakMap();
@@ -85,14 +91,19 @@ export const HOOK = `(() => {
     const cp = GPUCommandEncoder.prototype, bt = cp.copyBufferToTexture; cp.copyBufferToTexture = function (s, d, z) { const g = G.get(d.texture); if (g) rise(g, g.compressed ? "image" : "data"); return bt.call(this, s, d, z); };
   }
   window.__texmem = () => { const big = [...all].filter((r) => r.kind === "image" && r.bytes).sort((a, b) => b.bytes - a.bytes).slice(0, 5).map((r) => ({ dims: (r.dims || []).slice(0, 3).join("x"), bytes: r.bytes, compressed: !!r.compressed }));
-    const n = { none: 0, data: 0, image: 0 }; for (const r of all) if (r.bytes) n[r.kind]++; return { now: { ...now }, peak: { ...peak }, peakTotal, count: n, made, frames, api: [...api], big, hookErrors: (window.__texmemErr || []).slice(0, 5) }; };
+    const n = { none: 0, data: 0, image: 0 }; for (const r of all) if (r.bytes) n[r.kind]++; return { now: { ...now }, peak: { ...peak }, peakTotal, count: n, made, frames, api: [...api], ctx: { ...ctx }, offscreen, big, hookErrors: (window.__texmemErr || []).slice(0, 5) }; };
 })();`;
 
 export const MB = 1048576, SHORT = 1024 * MB, LOOK = 256 * MB;   // the registered lines: 1 GB is short of texture memory, 256 MB is worth a second look
+/** The answers of a page's frames as one: bytes, counts and contexts added (peaks too, so the peak of a page with frames is at most this), the five biggest images kept. Pure. */
+export function merge(list) {
+    const add = (k) => list.reduce((o, m) => { for (const [n, v] of Object.entries(m[k] || {})) o[n] = (o[n] || 0) + v; return o; }, {}), sum = (k) => list.reduce((s, m) => s + (m[k] || 0), 0);
+    return { now: add("now"), peak: add("peak"), peakTotal: sum("peakTotal"), count: add("count"), made: sum("made"), frames: Math.max(...list.map((m) => m.frames)), documents: list.length, api: [...new Set(list.flatMap((m) => m.api))], ctx: add("ctx"), offscreen: sum("offscreen"), big: list.flatMap((m) => m.big).sort((a, b) => b.bytes - a.bytes).slice(0, 5), hookErrors: list.flatMap((m) => m.hookErrors).slice(0, 5) };
+}
 /** The registered reading of a list of page rows ({ page, ok, peak: { none, data, image }, ... }). Pure. */
 export function read(rows) {
     const good = rows.filter((r) => r.ok), used = good.filter((r) => r.peak.none + r.peak.data + r.peak.image > 0), top = [...good].sort((a, b) => b.peak.image - a.peak.image);
-    return { pages: rows.length, opened: good.length, failed: rows.filter((r) => !r.ok).map((r) => r.page), withTextures: used.length, withImages: used.filter((r) => r.peak.image > 0).length,
+    return { pages: rows.length, opened: good.length, failed: rows.filter((r) => !r.ok).map((r) => r.page), withTextures: used.length, drew: good.filter((r) => Object.keys(r.ctx || {}).some((k) => /webgl|gpu/.test(k))).length, blind: good.filter((r) => r.offscreen).map((r) => r.page), withImages: used.filter((r) => r.peak.image > 0).length,
         short: good.filter((r) => r.peak.image > SHORT).map((r) => r.page), look: good.filter((r) => r.peak.image > LOOK).map((r) => r.page), over64: good.filter((r) => r.peak.image > 64 * MB).map((r) => r.page),
         othersOutweigh: used.filter((r) => r.peak.none + r.peak.data > r.peak.image).length, missing: good.filter((r) => r.missing && r.missing.length).length,
         top: top.slice(0, 12).map((r) => ({ page: r.page, imageMB: +(r.peak.image / MB).toFixed(2), dataMB: +(r.peak.data / MB).toFixed(2), noneMB: +(r.peak.none / MB).toFixed(2), missing: (r.missing || []).length })) };
