@@ -5703,7 +5703,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-stern-pitch",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-PITCH.md): the shape of the scale-2 stern pitch error, default jet, plain fight, against scale 4 -- crossing rate, signed offset, and the error close in against far out; seeds 6201-6232; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-STERN-PITCH.md RESULT): THE NOSE SITS OFF THE AIM, high -- astern at scale 2 the default jet's median signed pitch error is +0.0132 rad against an absolute 0.0134, no crossings at either scale (THE NOSE SWINGS not shown); IT IS WORST CLOSE IN (0.149 within 300 m against 0.006 beyond 450 m), but scale 4 blows up close in too (0.118 against 0.004), so the scale-2 fault is the steady high offset and more time close (median range 399 m against 534 m); 15 of 32 bombers down against 32; which loop holds the nose up was not tested",
         what: "Astern at scale 2 both jets aim about four times worse in pitch than at scale 4 (0.017-0.018 rad against 0.0034). Whether it is a swing, a steady offset or grows close in was not measured.",
         how: "Registered: noseOf on every closing tick in range, crossingsOf per jet, ranges binned; the nose re-run's check; three readings.",
         why: "Which kind of fix the scale-2 stern aim needs.",

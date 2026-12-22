@@ -50,3 +50,33 @@ Per jet, the crossing rate is crossingsOf's: sign changes between ticks one aren
 - It covers the stern start, `regular` gunners and the default jet.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberSternPitch.mjs`. Its output, `brain/rig-results/bomber-stern-pitch.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Every checked tick agrees with the arena's own decision: 18,318 of 18,318 at scale 2 and 7,252 of 7,252 at scale 4. The tools and gate went in as `4178a8a`. The record went in unread as `7e85662`, then I read it once.
+
+| | STERN-S2 | STERN-S4 |
+|---|---|---|
+| bombers down | 15 of 32 | 32 of 32 |
+| closing in-range ticks | 18,318 | 7,252 |
+| trigger ticks | 3,503 | 5,140 |
+| median crossing rate (per s) | 0 | 0 |
+| median signed pitch error (rad) | **+0.0132** (high) | -0.0030 (low) |
+| median absolute pitch error (rad) | 0.0134 | 0.0035 |
+| within 300 m | **0.1488** | 0.1178 |
+| 450 m to trigger range | 0.0062 | 0.0039 |
+| median range (m) | 399 | 534 |
+
+**Readings:**
+1. **NOT SHOWN.** The nose does not swing: the median jet's nose never crosses the aim at either scale. The "twice scale 4" test is trivial, since both rates are 0, so the 0.2-per-second floor and the share bar are what decided it.
+2. **THE NOSE SITS OFF THE AIM, high.** At scale 2 the signed error is 0.98 of the absolute error, so almost every tick has the nose above the aim. At scale 4 it sits slightly low and about a quarter as far off.
+3. **IT IS WORST CLOSE IN.** At scale 2 the error within 300 m is 24 times the error beyond 450 m.
+
+**Said plainly:**
+- **Reading 3 is not special to scale 2.** Scale 4 shows the same blow-up close in (0.118 against 0.004). This comparison was reported, not registered as a reading. The close-in error looks like what any jet does closing on a target, not the scale-2 fault.
+- **What does differ at scale 2:**
+  - The jet spends more of its time close: median range 399 m against 534 m.
+  - Far out it still sits high: 0.0062 against 0.0039.
+  - Fewer of its closing ticks are trigger ticks: 19% against 71%.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It showed the same shape: high, no crossings, worst close in. It is not a round seed.
+- **This describes the error's shape, not which loop causes it.** The steady high offset points at something that holds the nose up, such as the altitude or level-band hold working against the aim at scale 2's geometry. That was not tested.
