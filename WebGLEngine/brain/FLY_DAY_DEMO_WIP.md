@@ -1000,3 +1000,75 @@ Each run is committed unread, then read once with the reader committed before it
 1. `node tools/flyDayForageRun.mjs --out brain/flyDay-stage3.key.json`
 2. `node tools/ship/flyDay.mjs --stage 3 --out brain/flyDay-stage3-card.swiftshader.json`
 3. `node tools/flyDayStage3Agg.mjs brain/flyDay-stage3.key.json brain/flyDay-stage3-card.swiftshader.json`
+
+### 10.8 Stage 3 read: the registered runs, read once with the reader committed before them
+
+**The runs:**
+- **Key path:** `brain/flyDay-stage3.key.json` (commit c8bc82ac0, sha256 2d384186e1632ce7…), 43 s on 4 workers.
+- **Card:** `brain/flyDay-stage3-card.swiftshader.json` (commit 2d86b07e6, sha256 bc8fa0a25260f252…), SwiftShader, 6 s. Only its shape was looked at before the read.
+- **Read once:** `node tools/flyDayStage3Agg.mjs brain/flyDay-stage3.key.json brain/flyDay-stage3-card.swiftshader.json`, the reader of 8c3b39e58.
+
+**VERDICT: SUPPORTED.** S1, LEARN, RELEARN and C1 all hold.
+
+| row | forecast | result | |
+|---|---|---|---|
+| S1 | 95% | HELD: the coin order equals odorEnv's life bit for bit on all 10,000 fly-days | came |
+| LEARN | 95% | HOLDS: RECOV's D in visits 6–15, in the world, 0.696 (bound 0.5); the coin order's 0.698 | came |
+| RELEARN | 85% | HOLDS: RECOV's D in visits 21–30, in the world, 0.309 (bound 0.25); the coin order's 0.340 | came |
+| C1 | 90% | HOLDS: both card days equal the key path bit for bit on every visit field and the return; their ticks are equal too | came |
+| SUPPORTED | 70% | yes | came |
+| UNDO | 90% | 0.309 − (−0.058) = 0.367 (predicted ≥ 0.2) | came |
+| P0 | 85% | PLASTIC 0.758 in visits 6–15 and −0.012 in 21–30 | came |
+| W | 80% | RECOV's mean return: world 0.3502, coin order 0.3814, a difference of −0.0312 (predicted ≥ −0.02) | **did not come** |
+| N | 55% | 10 of 12 draws | came |
+| F0 | 80% | FROZEN 0.009 and −0.012 | came |
+| H | 85% | HAND 0.965 and −0.165; HAND_B 0.423 in visits 21–30 | came |
+
+- **10 of 11 forecasts came. Brier score 0.0968** (computed by code from the table).
+
+**Reported** (the reader's lines): each arm's D in visits 1–5, 6–15, 16–20 and 21–30, then its mean return, as world / coin order.
+
+| arm | 1–5 | 6–15 | 16–20 | 21–30 | mean return |
+|---|---|---|---|---|---|
+| RECOV | 0.361 / 0.401 | 0.696 / 0.698 | −0.268 / −0.208 | 0.309 / 0.340 | 0.3502 / 0.3814 |
+| RECOV with b off | 0.371 / 0.406 | 0.790 / 0.782 | −0.448 / −0.429 | −0.058 / −0.071 | 0.2309 / 0.2373 |
+| PLASTIC | 0.341 / 0.389 | 0.758 / 0.755 | −0.350 / −0.336 | −0.012 / −0.016 | 0.2465 / 0.2594 |
+| FROZEN | 0.019 / 0.032 | 0.009 / 0.019 | −0.006 / −0.029 | −0.012 / −0.018 | 0.0005 / 0.0035 |
+| HAND | 0.499 / 0.522 | 0.965 / 0.933 | −0.739 / −0.685 | −0.165 / −0.190 | 0.2260 / 0.2247 |
+| HAND_B | 0.487 / 0.516 | 0.827 / 0.810 | −0.336 / −0.229 | 0.423 / 0.467 | 0.4410 / 0.4767 |
+
+- **RECOV's draws, D in visits 21–30 in the world:**
+  - Draws 1 and 6 (b 0): −0.003 and 0.007.
+  - The other ten: 0.301 to 0.462. Draw 7, with the largest b (0.108), has the largest D (0.462).
+- **The card days (RECOV-9):**
+  - Day 530000001: a return of −0.0667, landing on 5 of 30 visits.
+  - Day 530007920: a return of 0.3333, landing on 9 of 30.
+- **The world's days:** a median of 6368 ticks (63.7 s), from 5236 to 8211.
+
+**What this says (inferences, labelled):**
+- **The world.** In the world, the recovery round's fly learns the bad flower before the swap and relearns it after, much as in the abstract life.
+- **The relearning comes from the recovery.** With b off, D after the swap is −0.058, and the two draws with b 0 do not relearn.
+- **What alternation costs.** It cost the arms that recover the most return:
+  - RECOV −0.031 and HAND_B −0.036;
+  - against PLASTIC −0.013, RECOV with b off −0.006, FROZEN −0.003 and HAND +0.001.
+  - For RECOV the cost is after the swap: D in visits 16–20 is 0.060 lower in the world, and in 21–30 0.031 lower. Before the swap the two orders are within 0.002 in visits 6–15.
+- **One explanation, not tested:**
+  - In the alternating order the gap between two visits to the same flower is always 2. In the coin order it varies, with a mean of 2.
+  - A lesson that fades by (1 − b) a visit keeps (1 − b)^gap of itself. That is convex in the gap, so a varying gap keeps more on average (Jensen).
+  - I have not worked out which lessons that helps or hurts after the swap.
+- **The forecast that missed.** 10.4's inference ("a few hundredths at most") was right in size, but W's bound of 0.02 was tighter than a few hundredths.
+- **The try-out glimpse** (0 of 8 good visits before the swap, one day; 10.7) was not typical of the pooled rows. It is consistent with RECOV-9 landing rarely on some days: the first registered card day lands on 5 of 30 visits.
+
+**NOT CHECKED:**
+- Why the alternating order costs the recovering flies. The Jensen idea above is untested.
+- RECOV's per-draw D before the swap. The reader reports each draw's D after it only.
+- The card on a hardware adapter. C1 does not depend on the adapter, so no rig run is owed for stage 3.
+- Everything in 10.6:
+  - odour plumes;
+  - the one-draw decision;
+  - the arbiter's rules;
+  - other orders and day lengths;
+  - flies trained in the world;
+  - how the animal undoes a lesson;
+  - the dopamine neurons as models;
+  - the forage's 3D view (stage 4).
