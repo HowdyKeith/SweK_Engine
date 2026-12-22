@@ -13370,6 +13370,64 @@ stopping at the second run that counts or at six. Every report is committed byte
 
 (Section 220 is held for round 99's verdict.)
 
+## 220. ROUND 99's VERDICT -- H99 FAILS ON COST ALONE, BY 0.002 IN ONE RUN: THE CHAIN WITH U_TQN COSTS THE INTEL 1.252 AND 1.223 x THE CHAIN. U_TQN DOES NOT GO IN; U_TQ, WITH THE SAME PASSES, IS AT THE SAME EDGE
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the Intel (gen-9, D3D12 driver 31.0.101.2137, Chromium 161.0.8219.4), all at
+006b72313, section 221's fix, made in one session in letter order (20:30, 20:49 and 21:10 UTC on 2026-12-22). They were committed byte for byte
+and unread (3668c20b6) before they were read. The one report made before the fix, at 962b91d5, is red and does not count (section 221).
+
+**Which runs count, by section 209's rule: w is the warm-up; a and b both count** (every gate green, exit 0), so the runs stop at b.
+
+**The verdict: H99 FAILS** (h97 over a and b). Parity holds in both; run a's ratio is over 1.25, and every counting run must be within it.
+
+| run | U_TQN's packed input | U_TQN's image | the chain with U_TQN | the chain with its history | **ratio** |
+|---|---|---|---|---|---|
+| a | 6.917e-7 | 2.127e-7 | 666.241 ms | 532.175 ms | **1.252** (1.2519) |
+| b | 6.917e-7 | 2.127e-7 | 498.229 ms | 407.234 ms | **1.223** |
+| w (not counted) | 6.917e-7 | 2.127e-7 | 597.362 ms | 485.831 ms | 1.230 |
+
+The miss is 0.0019 in one run of two. It is a miss: the threshold was fixed in section 172, "every counting run" in section 219, and the stopping
+point in section 209, so no run is added to change it.
+
+**U_TQ in the same runs,** which section 219 asked to be reported beside it. Each run drives U_TQ twice: by ?ut=q, the drive section 219 named,
+and by the page's default, since U_TQ is this class's net.
+
+| run | U_TQ by ?ut=q | U_TQ by default | what U_TQN adds | what U_TQ adds (?ut=q) | U_TQN over U_TQ |
+|---|---|---|---|---|---|
+| a | 1.245 | **1.254** | 134.066 ms | 127.752 ms | 1.049 |
+| b | 1.220 | 1.217 | 90.995 ms | 89.100 ms | 1.021 |
+| w (not counted) | 1.235 | 1.247 | 111.531 ms | 135.165 ms | 0.825 |
+
+**So U_TQ is over 1.25 in one of its two drives in run a, and under it in the other.** Section 219's "if U_TQ is over 1.25 there too" is not met by
+the drive it named (1.245) and is met by the other (1.254). It is not settled either way by these runs. What they do show is that the two nets cannot
+be told apart by cost: the passes are the same, and the spread between two drives of U_TQ in run a (0.009) is larger than U_TQN's distance from
+either (0.002 and 0.007).
+
+**The description, deciding nothing, and made after the runs were read.**
+- **The GPU was slower in run a.** The chain without either net took 532 ms in a against 407 in b, 426-431 in section 200's counting runs. In w it
+  went from 575 to 486 ms between two drives. The cause is not known; nothing in the reports names it.
+- **The ratio is higher when the GPU is slower.** Over the nine drives of the two nets in w, a and b, the ratio is 1.217-1.223 where the chain took
+  405-410 ms and 1.230-1.254 where it took 486-575. What the nets add grew faster than the chain did: 134 ms against 91 (x 1.47) where the chain grew
+  x 1.31. U_TQ's margin in section 200 was 0.02-0.03, and this spread uses it up.
+- **Where U_TQN's added time goes** (a, b): the quarter pack 57.9 and 41.6 ms, the four layers 35.0 and 23.2, the twin accumulation 30.1 and 21.7,
+  the upsample-hold-composite 11.1 and 4.5 more than the final pass it replaces. **The pack is the largest part in both runs,** 43 and 46 % of what
+  is added.
+
+**The predictions.**
+- **P1 HELD:** the parity rows held on SwiftShader (7.303e-7, 1.233e-7) and on the Intel in every run.
+- **P2 MISSED:** H99 does not hold, and run a's 1.252 is outside 1.21-1.24 (b's 1.223 is inside). The risk P2 named, a chain that had got faster, is
+  not what happened: the miss is in the run where everything was slower.
+- **P3 HELD, by a hair in a:** what U_TQN adds is 4.9 % above what U_TQ adds in a, and 2.1 % above in b, against the 5 % allowed.
+- **P4 MISSED:** the warm-up's chain with U_TQN (597 ms) is slower than b's (498) and faster than a's (666).
+
+**What it means, as section 219 fixed it** (its "fails on cost alone" reading).
+- **U_TQN does not go in by this round.** UT_NET_BY_ADAPTER is unchanged and the Intel class keeps U_TQ. Section 218's result stands: U_TQN is the
+  better net (+1.30 % per scene), its weights hold to the CPU on the Intel, and it stays available by ?ut=qn.
+- **The finding is about the shape's cost, not U_TQN's weights,** to the extent these runs can say (above). U_TQ's place in the Intel's chain rests on
+  section 200, which these runs neither repeat nor overturn; its margin is thinner than section 200 showed.
+- **The cost to cut next is the quarter pack,** as section 219 named, in a round of its own, for both nets at once. If it holds the ratio under 1.25 on
+  a slow run as well as a fast one, U_TQN's chain check is asked again there. It is not registered yet.
+
 ## 221. AN AMENDMENT TO SECTION 219 -- ROUND 99's RUNS START AGAIN AT A FIXED GATE. FIXED BEFORE ITS CODE, AND AFTER THE WARM-UP WAS READ
 
 (Section 220 is held for round 99's verdict.)
