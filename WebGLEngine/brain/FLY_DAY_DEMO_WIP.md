@@ -343,3 +343,34 @@ All the runs have no lead, and are stage 1's PASS seeds 1 and 9 (not blind: both
 - K3 and K4 spike while K2 and K5 do not: the flicker is a **carry-over from the previous run on the card**.
 - All four spike: it is a start-of-flight effect on the card, and K1 says whether the key path's model shares it.
 - K3 and K4 silent: stage 1's flicker did not reproduce, so the card is not deterministic here. That would itself be a finding to chase.
+
+### 8.2 The scale round, the registered read (2026-12-22; the run committed unread at b4b21ae8a, read once with tools/flyGfScaleAgg.mjs from c112083d8)
+
+Integrity passed: 33 flights, whole, and G0 on section 47's LOOM gives the chain's 90 spikes, the first at 1.5205 s.
+
+| row | forecast | result |
+|---|---|---|
+| H1, G0 a one-unit trigger | 75% | **HELD.** 13 flights spike under G0. (a) The first spike is on the first frame with N_act57 >= 1 in 13/13; (b) N_act57 is exactly 1 there in 12/13 |
+| H2 G0 | 15% | **MISSED.** LOOM 10/10, but PASS 23, 24 and 26 fire (17/20 silent) |
+| H2 G1 | 3% | **MISSED.** LOOM 0/10 |
+| H2 G2 | 40% | **MISSED.** LOOM 10/10, but PASS 23 and 26 fire, one spike each (18/20 silent) |
+| H3, G1 deaf | 85% | **HELD.** LOOM 0/10, with N_act57 peaking at 10 to 12 |
+| H4, G2's timing within 10 degrees of the paper's square | 45% | **MISSED, 6/10.** G2 fires at 36.8 to 40.3 degrees against the paper's square at 46.7 to 50.7 at the same r/v, about 10 degrees earlier in every flight |
+| H5 (reported) | 1 to 4 PASS, all at onset: 40% | **It happened.** PASS 23, 24 and 26 fire under G0, first at flight frames 5, 3 and 3: all at onset |
+
+**Claims:**
+- "The chain's Giant Fiber, as built, is a one-unit detector": **SUPPORTED.**
+- "The paper's dense readout passes the threat rows on the key path": **NOT SUPPORTED.**
+
+**What it says (inferences, after the read):**
+- **The PASS flicker is in the model, not only on the card.** On the key path, with a fresh model for every flight and nothing carried over, 3 of 10 fresh PASS flights fire at onset (frames 3 to 5). All three are at the low end of the azimuth band (52.4, 55.1, 53.4 degrees), as stage 1's PASS 1 and 9 were (51.8, 53.7). The dense model sees the same onsets (dense N_act 353, 124, 234), so the flicker is a real response of the EMD array to a 30-degree ball that starts moving abruptly near the front of the eye. It is not an artefact of the 57-unit sample.
+- This **weakens the carry-over candidate of 7.2**. 7.3 (registered before this read, still running) tests it directly on the card.
+- **Why both 1b leads silence it is still unexplained.** The run-up removes the abrupt start. The sky lead does not, but it changes what the model saw just before the start (sky, rather than the still ball as on its first frame). NOT CHECKED which part of that matters.
+- **The dense readout is graded but not a fix.** It ignores N_act57's one-unit steps, yet it still spikes once on two of the onsets. It also fires about 10 degrees earlier than the paper's square at the same r/v (38 against 49 degrees). Read as a property of this eye and bridge against a crisp square, that is an inference.
+- **For the demo:** keep the chain's readout (G0), whose LOOM takeoffs are right in every run so far, and start every threat with the predator already moving (arm R of 1b). The dense readout brings no gain on these rows, and costs a second model step a frame.
+
+**NOT CHECKED:**
+- the card (key path only);
+- scales between 1 and 526, or a dense readout with a threshold;
+- why the azimuth band's low end flickers (the units near the front of the frame, the frame's edge, or the bridge's mosaic);
+- the onset with a speed ramp instead of a run-up.
