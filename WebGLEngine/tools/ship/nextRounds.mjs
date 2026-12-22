@@ -5696,7 +5696,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-stern-aim-old",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-AIM-OLD.md): the old jet's aim astern at scale 2 against the default's, with the default at scale 4 as reference; plain fight; the nose re-run's check; seeds 6101-6132; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-STERN-AIM-OLD.md RESULT): THE OLD JET HAS IT TOO -- astern at scale 2 its angular error is 0.0171 rad, the default's 0.0177, the scale-4 reference 0.0044; the new default did NOT make it worse. The new jet fares a little better (15 down, 53 lost, against 11 and 67). Check agreed on every tick; seed 15 seen early",
         what: "The stern aim round: astern at scale 2 the default jet's gun line is off 0.0182 rad, almost all pitch, against 0.0043 at scale 4. Whether the old jet does the same was not measured.",
         how: "Registered: the stern aim round's recorder on OLD-S2, NEW-S2 and NEW-S4; two readings on the angular error.",
         why: "Whether the scale-2 stern aim problem came with the new default or was always there.",

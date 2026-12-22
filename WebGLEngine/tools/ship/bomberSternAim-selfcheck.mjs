@@ -20,6 +20,7 @@ ok("!! seeds 6001-6032, fresh in the bomber line; STERN-S2 and STERN-S4 on the p
 const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-STERN-AIM.md"), "utf8");
 ok("the registration says the same", /Fresh seeds 6001-6032/.test(note) && /between 0\.8 and 1\.25 times/.test(note) && /at least \*\*99%\*\*/.test(note));
 const two = T.ARMS.map((a) => T.flyArm(15, a)), R15 = T.reading(two);
+ok("flyArm is flyCond on the arm's condition (flyCond shared with tools/ship/bomberSternAimOld.mjs since 2026-12-22, which also returns the jets lost)", J(T.flyCond(15, T.CONDS["stern-s4"]).ticks) === J(two[1].ticks) && two[1].lost === 0 && two[0].lost === 3);
 ok("!! seed 15 as flown when this gate was written (seen before the round, said in the RESULT): every checked tick agrees; at scale 2 the angular error is 0.0195 rad (mostly pitch) against 0.0046 at scale 4",
     J(two.map((f) => [f.bomberStatus, f.agree, f.checked, f.ticks.length])) === J([["airborne", 714, 714, 714], ["destroyed", 176, 176, 176]]) && R15.per["stern-s2"].medAng === 0.0195 && R15.per["stern-s4"].medAng === 0.0046 &&
     R15.per["stern-s2"].medAbsPitch === 0.0195 && R15.per["stern-s2"].trig === 90, J(R15.per));

@@ -47,3 +47,36 @@ Keith, 2026-12-22: "Compare the old jet", after `docs/BOMBER-STERN-AIM.md`.
 - It changes nothing.
 
 **Cost:** 96 fights. The tool will be `tools/ship/bomberSternAimOld.mjs`. Its output, `brain/rig-results/bomber-stern-aim-old.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. The old jet's angular error at scale 2 was 0.0198 rad, the new's 0.0195. That was said in the tools' commit before the round was flown.
+
+**A slip of mine, said plainly:** the tools' commit was pushed with the definition gate red. The stern aim module's new export `flyCond` was not named in its own gate. It is named now, and the gate is green. The round's tools and record are unaffected.
+
+**The check passed:** every recorded tick in all three arms agreed with the arena's own trigger decision.
+
+| arm | shot down (of 32) | jets lost (of 96) | median angular error | median absolute pitch error | median absolute yaw error | relative miss | trigger ticks |
+|---|---|---|---|---|---|---|---|
+| OLD-S2 | 11 | 67 | **0.0171** | 0.0169 | 0.0015 | 4.0 | 2,999 of 18,711 (16%) |
+| NEW-S2 | 15 | 53 | **0.0177** | 0.0173 | 0.0015 | 4.3 | 3,238 of 18,991 (17%) |
+| NEW-S4 | 32 | 2 | 0.0044 | 0.0034 | 0.0019 | 0.70 | 4,838 of 6,495 (74%) |
+
+**The readings:**
+1. **The default's part: NOT SHOWN.** The new jet aims within 4% of the old: 0.0177 against 0.0171.
+2. **The old jet: THE OLD JET HAS IT TOO.** 0.0171 rad, 3.9 times the scale-4 reference.
+
+**Expectations:**
+- Came true: reading 2 (weight 60); not VOID (85).
+- Did not: reading 1 (35), which was expected not to.
+
+**What it shows.**
+- **The scale-2 stern aim problem was there before the default changed.** Both jets aim about four times worse in pitch at scale 2 than at scale 4. Neither the pitch gain nor the level break caused it.
+- The new jet does a little better on the outcome: 15 bombers down and 53 jets lost, against 11 and 67.
+- The cause lies in the scale-2 stern geometry itself: a bomber at about 43 m/s and 500 m, chased from behind by a 140 m/s jet. It is the same for both jets.
+
+**Not measured, said plainly:**
+- Whether the pitch error swings or sits to one side.
+- Which part of the geometry drives it: the slow closing, the low height, or the jet's speed.
+
+No default is changed.
