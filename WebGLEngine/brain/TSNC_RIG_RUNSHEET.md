@@ -260,3 +260,11 @@ CORRECTIONS this forces:
    The tie with BC1 on diffuse and ARM at `high` (+0.18 and -0.16 dB) rests on the per-set split (5 and 4 of nine), not on noise, and a 0.2 dB gap in a mean over nine sets should simply be read as small.
 
 What this does not say: one repeat of one preset (`low`), no repeat of `high` or the chain; a repeat on the same box, the same day, same drivers; nothing about other GPUs; proc metal's cause is untested; the other presets may differ in how reproducible they are.
+
+## REGISTERED BEFORE ANY CODE: THE WEBGPU DECODE STUDY, `tsnc-webgpu-decode` (2026-12-22)
+
+Question: does our WGSL decoder (render/tsncGpu.js) read bundles made by Intel's real encoder, agree with our JavaScript decoder on a real GPU, and how long does one decode pass take there?
+Set: every bundle the `low` and `high` studies left in the runner's cache folders (`tsnc-own-sets-low`, `tsnc-own-sets-high`; up to 18). One browser launch per bundle, hardware flags (not SwiftShader).
+Measures, per bundle: parse (our reader accepts it, activation read); upload time; parity at 512x512, WGSL against decodeCpu, largest 8-bit difference per image; the decode pass at 512, 1024 and 2048 -- first run, then the median of 5 (submit to queue drained, the decode pass only, not the mip fill, not pipeline creation); GPU validation errors; the adapter, and whether it is software.
+Expectations, written before any run: (1) all bundles parse, ReLU on `low` and SiLU on `high`; (2) parity within 1 in 8 bits on every pixel (the same as the synthetic result), but I would not be surprised by a few values over 1 at SiLU from float32 against float64 exp; (3) the adapter on the rig is the GTX 1080 via D3D11 ANGLE, software false; (4) a 2048 pass in the tens to low hundreds of ms; I have no basis for a tighter guess; (5) the live sphere canvas is NOT part of this study.
+Not in this study: Intel's own decoder as a second oracle (its PNGs are deleted after scoring; the scored PSNRs of RESULTS 4 and 5 already compare Intel's decoder with the sources), timestamp queries, any frame cost, any other GPU.
