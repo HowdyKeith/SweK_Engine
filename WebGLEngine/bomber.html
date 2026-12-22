@@ -50,6 +50,7 @@
   <label>fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
   <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained IN THE SPACE BATTLESHIP (nothing was trained for this bomber)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
   <label>gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="green">green</option></select></label>
+  <label title="2026-12-22: the jet is brain/bomberFight.mjs's jet class at its default (the pitch gain and the level break, docs/BOMBER-JET-DEFAULT.md); it flies its own autopilot, so the pilot choice applies to the trainer">fighter class <select id="fclass"><option value="trainer" selected>trainer</option><option value="jet">jet</option></select></label>
   <label>fighters fly <select id="pilotF" style="max-width:190px"></select></label>
   <label>bomber flies <select id="pilotB" style="max-width:190px"></select></label>
   <label title="a fighter holds its fire while a team-mate is in its line (without it the fighters shoot each other)"><input id="hold" type="checkbox" checked> hold fire</label>
@@ -259,16 +260,17 @@ el("scenery").addEventListener("change", (e) => { scenery.set(e.target.value); e
 const nameOf = (c) => (c.bomber ? "bomber" : c.name.split(" · ")[0]);
 function clearFight() { for (const m of meshes) { if (planeHost) planeHost.release(m); scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } for (const t of trails) { scene.remove(t); t.geometry.dispose(); } for (const f of flashes) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); } flashes.length = 0; meshes = []; trails = []; }
 function newFightFx() { if (fxKits) fxReset(); }
-function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value } = {}) {
+function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value, fc = el("fclass").value } = {}) {
   clearFight(); newFightFx();
   gunnerHand = resolveHand(hand);
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
-  pilots = { f: resolvePilot(f), b: resolvePilot(b) };
-  fight = BF.build(seed, kind, { fighters, gunners, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
+  fc = fc === "jet" ? "jet" : "trainer"; el("fclass").value = fc; el("pilotF").disabled = fc === "jet";   // 2026-12-22: the jet flies its class's own autopilot (BF.DEFAULT_JET)
+  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET})`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
+  fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
   meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
-  log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; el("pilotF").value = pilots.f.id; el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
+  log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; if (fc !== "jet") el("pilotF").value = pilots.f.id; /* 2026-12-22: the jet's autopilot is not in the list, so the trainer's choice stays where it was */ el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
   buildWindows(); camPos.set(...arena.crafts[0].state.pos).add(new THREE.Vector3(-200, -150, 100)); camLook.set(...arena.crafts[0].state.pos);
   renderNote(); renderFrame(0, true);
 }
@@ -486,7 +488,7 @@ function updateBoard() {
 function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label + (available(c) ? "" : " — not available"); o.disabled = !available(c); sel.appendChild(o); } if (keep) sel.value = keep; }
 function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB")); }
 el("newBtn").onclick = () => newFight();
-for (const id of ["kind", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
+for (const id of ["kind", "fclass", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
 el("fxSel").onchange = () => { fxAudioSet(el("fxSel").value === "sound"); if (fxKits) fxReset(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
@@ -539,7 +541,7 @@ Promise.all([ready, planeModelsReady]).then(async () => {
 window.__bomber = {
   ready,
   models: { ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, deadMaterial: HULL_DEAD, engineDead: ENGINE_DEAD },
-  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, closest: arena.closest, rounds: arena.rounds.length,
+  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, fighterClass: fight.fighterClass, closest: arena.closest, rounds: arena.rounds.length,
     crafts: arena.crafts.map((c) => ({ id: c.id, team: c.team, name: c.name, status: c.status, pos: c.state.pos.slice(), vel: c.state.vel.slice(), hits: c.hits, taken: c.taken, hp: c.hp, fired: c.gun.fired, ammo: c.gun.ammo, friendlyHits: c.friendlyHits, held: c.held, holdFire: c.holdFire, enginesRunning: c.enginesRunning,
       seats: c.seats.map((s) => ({ id: s.seat.id, name: s.seat.name, yaw: s.state.yaw, pitch: s.state.pitch, fired: s.state.gun.fired, ammo: s.state.gun.ammo, last: s.last && { fire: s.last.fire, target: s.last.target } })), last: c.last && { foe: c.last.foe, fire: c.last.fire, held: c.last.held, target: c.last.target, controls: c.last.controls } })),
     log: log.slice(), pilots: { f: { id: pilots.f.id, label: pilots.f.label }, b: { id: pilots.b.id, label: pilots.b.label } }, gunners: fight.gunners, hand: { id: gunnerHand.id, label: gunnerHand.label, net: !!fight.network } }; },

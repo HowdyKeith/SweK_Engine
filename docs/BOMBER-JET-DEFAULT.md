@@ -52,4 +52,7 @@ Against the old jet on the same seeds:
 
 - **Jet-against-jet collisions** remain: 2-6 jets of 96 in the rounds above, varying between seed sets.
 - **Not flown:** trainer-class fighters (unchanged anyway), `green` gunners, the beam, and attack mixes.
-- **`bomber.html` does not fly the jet** (see the correction above). If a page is to show the new jet default, it needs a fighter-class choice, which it does not have today.
+- **`bomber.html` now has a fighter-class choice** (Keith, 2026-12-22: "Add the choice"). The default stays trainer; "jet" builds the jet class at its default and flies the jet's own autopilot, so the trained-pilot list is disabled while it is chosen.
+  - `tools/ship/bomberPage-selfcheck.mjs` holds that the page's jet is `bomberFight.fight()`'s jet to the bit (head-on, seed 3), and that switching back gives the trainer's fight with the list live.
+  - Checked in headless Chromium: the jets fly at 129-141 m/s, against the trainers' 47-50, with no errors.
+  - Not checked: how the jet looks with the trainer's plane model, which the page still draws for every fighter.
