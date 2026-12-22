@@ -215,7 +215,7 @@ export async function runLoopZ(o) {
             const was = held;
             held = [want[0], want[1]];
             sendState("changes");   // one datagram for the whole change
-            if (rec.wants.length < 50000) rec.wants.push([lastRecT, held[0] ? 1 : 0, held[1] ? 1 : 0]);
+            if (rec.wants.length < 300000) rec.wants.push([lastRecT, held[0] ? 1 : 0, held[1] ? 1 : 0]);
             held.forEach((w, i) => {
                 if (w === was[i]) return;
                 watch.mark(i, lastRecT);   // wanted up to now (a release), or from now (a press)

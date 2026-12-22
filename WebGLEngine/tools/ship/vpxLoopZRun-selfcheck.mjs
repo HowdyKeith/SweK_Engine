@@ -12,7 +12,18 @@
 //      and then the log's flippers and ball as VPXLOOPY_EXTRACT lines (Round Y's; tools/ship/vpxLoopY.mjs extractFrom turns them back), because the rig's result brings back this log and no file. Its hard
 //      stop is the command's 3,300 s or what is left of 3,480 s of this gate's own clock. With no VPX, B is not run and says so.
 //
-// SABOTAGES: the sweep of the command and the stand-in is running as this is committed; its counts are written here when it is done.
+// SABOTAGES (27, each one edit in its own worktree on its own ports, the gate run whole; C is tools/ship/vpxLoopZ.mjs, T is tools/ship/vpxLoopStandin.mjs; red counts in brackets; the run with no edit was
+// green):
+//   C: G01 a datagram a flipper in play (2), G02 repeats during the old pairs (1), G03 the old pairs sent the new way (3), G04 the link's verdict not heeded (1), G05 always taken as wanted (1), G06 never (1),
+//   G08 a kick (1), G09 an escape (1) not counted as a rescue, G10 an escape without its ball (1), G11 no first-rescue seconds (2), G12 rescued at 0 s (2), G13 the state again after 400 ms only (1), G14 five
+//   pairs for twenty (2), G15 LaunchBall's press left to the next repeat (1), G16 UNASKED not kept (1), G17 the shares not kept (crash), G18 a short play called whole (1), G19 the link tested on dead flippers
+//   (1), G20 the new pairs filed as old (6), G21 the wants not kept (2), G22 Round W's rows not kept (1), G26 LaunchBall never named (6), G27 the ways swapped (5).
+//   T: G23 `newest` losing nothing (2), G24 the sim's coil timeout left on (5), G25 a pass every 600 ms (5).
+//   G07 (what is wanted not marked as it changes) is 0 red HERE: it matters only for a press between two records, and no run has one. The pure gate sees it (its P16).
+//   FOUND: in a first sweep the run with no edit was itself red (a rescued ball that rolled back into the lane, where its seconds stop, against the script's clock), which hid that G02, G06 and G15 were
+//   seen by nothing and G01 by luck. The check was put right, three checks were added, and all 27 were run again: the counts above are the second sweep's.
+//   Section B is NOT swept and has NOT been run against the real VPX. It was rehearsed once, on 2026-12-22, in a copy whose hard stop was 150 s, with the stand-in in VPX's place (the whole link test and two
+//   balls): its record and its extract were read back from the printed log. That showed the wants growing by some 2,500 a minute, past their limit of 50,000 in a full flight; it is 300,000 now.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
