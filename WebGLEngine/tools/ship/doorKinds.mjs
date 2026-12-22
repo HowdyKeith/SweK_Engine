@@ -277,6 +277,12 @@ export const MEASURED_V3608 = {
             "genGateAbsoluteMeasure-selfcheck. The design's own re-run control is C12 -- one fold reproduced bit " +
             "for bit -- not the whole design again; a Run button for the full harvest and fold is a press that " +
             "can be repeated until the answer pleases, which is what pre-registration exists to rule out.",
+        // 2026-12-22 -- READ, THEN REFUSED: four that arrived in November and December and left this register's gate red, unseen, until the slow gates were read (brain/SLOW_POOL_READ_2026-12-22.md).
+        "tools/bakeCompassRingTopology.mjs": "writes a module the fly's compass imports, from a vendored file that does not change; " +
+            "flyCompass-selfcheck bakes it again on every run and holds the module to the result, so a press would either change nothing or put the tree out of step with its data.",
+        "tools/bakeGfVisualTopology.mjs": "the same shape: writes the giant fibre's visual wiring from a vendored file, and flyEscapeVision-selfcheck holds the module to a fresh bake on every run.",
+        "tools/ship/spriteStackBlock.mjs": "reads a file a person saved from their own clipboard and names on the command line; a button has no file to give it.",
+        "tools/ship/standalonePage.mjs": "takes the page to pack and the file to write as arguments; its one product, sprite-stack-adapters-standalone.html, is committed and spriteStackP-selfcheck holds it to its sources.",
     },
     genuinelyOwed: {
         "physics/backend-qa-check.mjs": "needs a rig where box3d's WASM builds; a gate importing " +
