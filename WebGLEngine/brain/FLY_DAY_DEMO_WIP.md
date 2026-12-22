@@ -1729,3 +1729,75 @@ The sweep's page mutants cover each hook.
 node tools/flyDayWholeRun.mjs --registered --out brain/flyDay-stage4b.key.json
 node tools/ship/flyDay.mjs --stage 4b --out brain/flyDay-stage4b-card.swiftshader.json
 ```
+
+### 12.8 Stage 4b read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage4b.key.json`, made by `node tools/flyDayWholeRun.mjs --registered --workers 3 --out brain/flyDay-stage4b.key.json` (525 s). 12.7's runs block named no `--workers`; three were used, which changes how the lives are split between processes, not what any life computes.
+- **The card:** `brain/flyDay-stage4b-card.swiftshader.json`, `node tools/ship/flyDay.mjs --stage 4b` on SwiftShader (402 s). 16.5 MB, most of it the page's portrait segments.
+- Both were committed unread at 1f1227797 (sha256 9f8833cf… and 1ff2abd5…) and read once with `node tools/flyDayStage4bAgg.mjs brain/flyDay-stage4b.key.json brain/flyDay-stage4b-card.swiftshader.json`, the reader of 55341aea7.
+
+**VERDICT: SUPPORTED.** DAY, CARD, EYE and PPL1 all hold.
+
+| row | forecast | result |
+|---|---|---|
+| DAY | 95% | **HOLDS.** 100 of 100 days bit-equal to the committed key files of stages 2, 3 and 4a. (Not blind for days 0 and 1: 12.7) |
+| CARD | 85% | **HOLDS** on both days. The orient life by 9.3's C1 (median per-tick difference 0.0085 and 0.0055, bound 0.05). Forage by 10.3's C1. The chase by 11.7's C1′ (largest difference 3.6e-14 and 4.3e-14). The threat: node's re-run of the Giant Fiber gives the page's 5 spikes, and the fly takes off (frames 206 and 200) |
+| EYE | 95% | **HOLDS.** IN FRONT intact 0.976. The left eye's 135 LC10a cost 0.586, the right eye's 140 cost 0.965; p = 0.05 for both (no draw costs as much) |
+| PPL1 | 95% | **HOLDS.** D in PRE intact 0.716; PPL1's 16 cost 0.552 (p = 0.05) |
+| SUPPORTED | 70% | **came** |
+| REPLAY | 70% | **CAME.** Every act on both days equals the committed card files of stages 2, 3, 4a and 1b (sky), every field but the clock readings |
+| FRONT | 90% | **CAME.** Cost 0.547, p = 0.05 |
+| BACK | 85% | **CAME.** Cost 0.001, p = 1 |
+| AOTU | 90% | **CAME.** AOTU025 0.388 against AOTU019 0.038: +0.351 (predicted ≥ +0.2) |
+| DNA | 90% | **CAME.** DNa02 left silenced 0.064, right 0.063 (predicted < 0.2) |
+| PAM | 85% | **CAME.** Cost 0.185 on D in PRE, p = 1: every one of the 19 random sets of 316 cost more (0.339 to 0.663) |
+| PORTRAIT | 65% | **DID NOT COME,** as 12.7 expected before the runs. The same segment counts (124,795 and 122,197), but 7,490 and 7,396 segments not bit-equal, the largest difference 1.09e-3 and 5.88e-4 |
+| hash equal | 30% | **did not come** (day 0 node f14eb8e4, page 835c82b5; day 1 node c615e584, page 00e02e88) |
+| T | - | NOT READ here (12.3) |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 12.4's table): **0.0613 over 13 rows, of which 11 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674 (with C1′). PORTRAIT is scored at its registered 65%, though 12.7 said before the runs that I expected it to miss.
+
+**Reported (from the reader's lines):**
+
+| chase class | IN FRONT silenced | cost | its 19 draws' costs |
+|---|---|---|---|
+| the left eye (135) | 0.391 | +0.586 | 0.139 to 0.242 |
+| the right eye (140) | 0.011 | +0.965 | 0.122 to 0.298 |
+| FRONT (92) | 0.429 | +0.547 | 0.050 to 0.153 |
+| BACK (92) | 0.976 | +0.001 | 0.058 to 0.124 |
+| AOTU019 | 0.939 | +0.038 | - |
+| AOTU025 | 0.588 | +0.388 | - |
+| DNa02 left | 0.064 | +0.912 | - |
+| DNa02 right | 0.063 | +0.914 | - |
+
+| forage | D in PRE | D in POST | cost in PRE / POST | its 19 draws' costs in PRE |
+|---|---|---|---|---|
+| intact | 0.716 | 0.308 | - | - |
+| PPL1 (16) | 0.164 | 0.001 | +0.552 / +0.307 | 0.000 to 0.030 |
+| PAM (316) | 0.531 | 0.214 | +0.185 / +0.095 | 0.339 to 0.663 |
+
+- **Node's day clock over the 100 days:** the morning 1,000 ticks, forage 5,376 to 7,471 (median 6,516), the chase 800, the evening 500. Node has no threat act.
+- **The page's two days:**
+  - day 0: morning 0–999, forage 1000–6706, the threat 6707–6918, the chase 6919–7718, the evening 7719–8218;
+  - day 1: morning 0–999, forage 1000–7251, the threat 7252–7459, the chase 7460–8259, the evening 8260–8759.
+- **Node's portraits of node's own days** (no threat ring): day 0 0e42d08c (113,467 segments), day 1 a7dde544 (111,230).
+
+**Inferences (not rows; untested here):**
+- **The two eyes are not equal under this read-out.** Silencing the right eye's LC10a leaves the fly in front on 0.011 of the scored ticks; silencing the left eye's leaves 0.391. Both are far beyond any draw. Why the right eye costs more was not checked. Two candidates, neither tested:
+  - the passer's paths may favour one side;
+  - with one eye silent, the read-out's odd (left minus right) term is the other eye's alone, a turn bias that helps on one side.
+- **PAM is p = 1 because the draws take PPL1 with them.** A random 316 of the pool, the 340 dopamine neurons, silences about 15 of the 16 PPL1 (316/340 of them on average; 12.4's "why"), and PPL1 is the larger cost. PAM's own +0.185 is still a cost. Whether PAM matters more in a task with more reward than punishment was not checked.
+- **PORTRAIT.** On the try-out day 12.7 traced the difference to the shaded brush (the chase's). On days 0 and 1 the reader reports only the largest difference, not which brush holds it, so that cause is not confirmed here.
+
+**What REPLAY says.** The page's acts repeat bit for bit across page loads: this run's orient lives, forage days, chase lives and LOOM flights equal the files committed by stages 2, 3, 4a and 1b, each from its own earlier page load. That is one Chromium and one SwiftShader, on two dates.
+
+**NOT CHECKED (beyond 12.6):**
+- why the right eye costs more than the left;
+- which brush carries the portrait's differences on the card days;
+- a lesioned day on the card in a registered run (the page gate's 1g ran one on a try-out day);
+- T on the rig.
+
+**The strip** quotes no stage-4b verdict yet: its lines quote the acts' own stages. A line quoting this verdict is a text change for the next stage's build, held by its gate.
+
+Stage 4b is closed, and with it stage 4. Stage 5 (the stealth toggle) is registered next, as section 13, before any of its code.
