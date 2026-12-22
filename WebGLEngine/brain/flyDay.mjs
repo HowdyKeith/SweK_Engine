@@ -18,6 +18,9 @@ export const DAY_THREAT = Object.freeze({
     takeoff: Object.freeze({ speed: 60, climbDeg: 30 }), step: B.STIM.step, r: B.STIM.r,
     d4: Object.freeze({ frames: 20, ratio: 0.5 }),
     reference: Object.freeze({ az: B.STIM.az, el: B.STIM.el, speed: B.STIM.speed }),
+    // stage 1b (section 7): the lead-ins, their length, where the blank sky hides the ball, the fresh seeds and the two not-blind extras
+    leads: Object.freeze(["none", "sky", "runup"]), leadFrames: 50, hide: Object.freeze({ az: -120, el: 0, dist: 1000 }),
+    seeds1b: Object.freeze([11, 12, 13, 14, 15, 16, 17, 18, 19, 20]), extras1b: Object.freeze([Object.freeze({ kind: "pass", seed: 1 }), Object.freeze({ kind: "pass", seed: 9 })]),
 });
 
 /** mulberry32: a fixed 32-bit generator, so a seed gives the same draws in every engine. */
@@ -35,10 +38,26 @@ export function threatSpec(kind, seed = null) {
     return Object.freeze({ kind, seed, az: lerp(DAY_THREAT.az), el: lerp(DAY_THREAT.el), speed: lerp(DAY_THREAT.speed) });
 }
 
-/** The predator's world path: the measuring flight's rows and the ball's world centre at each, from the first pose P0. { rows, centres, P0 }. */
-export function threatPath(spec, P0 = V.makePose()) {
-    const rows = B.stimulus(spec.kind, { az: spec.az, el: spec.el, speed: spec.speed });
-    return { rows, centres: rows.map((row) => V.bodyAt(P0, row.az, row.el, row.dist, DAY_THREAT.r).c), P0 };
+/**
+ * The lead-in rows before a flight (section 7), `frames` of them, in time order. "none": no rows. "sky": the ball hidden (DAY_THREAT.hide) every frame. "runup": the flight continued backwards at its own speed --
+ * LOOM from further along its line (dist d0 + speed x step x j), PASS from further back on its circle (flyEyeToFrame.stimulus's azimuth formula at i = -j); RECEDE cannot run up (its path would pass through the
+ * fly), so its lead is the ball HELD at its first place (which leaves the model as with no lead: the first frame only stores the picture and a still picture gives no high-pass output).
+ */
+export function leadRows(spec, rows, lead = "none", frames = DAY_THREAT.leadFrames) {
+    if (!DAY_THREAT.leads.includes(lead)) throw new Error(`leadRows: lead ${lead} -- none, sky or runup`);
+    if (lead === "none") return [];
+    if (!Number.isInteger(frames) || frames < 1) throw new Error(`leadRows: frames ${frames} -- a whole number, at least 1`);
+    const r = DAY_THREAT.r, js = Array.from({ length: frames }, (_, i) => frames - i);   // j = frames ... 1: the row j frames before the flight's first
+    if (lead === "sky") { const H = DAY_THREAT.hide; return js.map(() => ({ az: H.az, el: H.el, dist: H.dist, theta: B.ballAngleDeg(r, H.dist), lead: "sky" })); }
+    if (spec.kind === "loom") { const d0 = rows[0].dist, v = spec.speed * DAY_THREAT.step; return js.map((j) => { const dist = d0 - v * -j; return { az: spec.az, el: spec.el, dist, theta: B.ballAngleDeg(r, dist), lead: "runup" }; }); }
+    if (spec.kind === "pass") { const n = rows.length, half = B.STIM.passHalfSpanDeg, dist = rows[0].dist; return js.map((j) => ({ az: spec.az - half + (2 * half * -j) / (n - 1), el: spec.el, dist, theta: rows[0].theta, lead: "runup" })); }
+    return js.map(() => ({ ...rows[0], lead: "hold" }));
+}
+
+/** The predator's world path: the lead's rows then the measuring flight's rows, and the ball's world centre at each, from the first pose P0. { rows, centres, P0, leadFrames }. */
+export function threatPath(spec, P0 = V.makePose(), lead = "none") {
+    const flight = B.stimulus(spec.kind, { az: spec.az, el: spec.el, speed: spec.speed }), pre = leadRows(spec, flight, lead), rows = [...pre, ...flight];
+    return { rows, centres: rows.map((row) => V.bodyAt(P0, row.az, row.el, row.dist, DAY_THREAT.r).c), P0, leadFrames: pre.length };
 }
 
 /** The scene of one world frame: the ground off (a flat sky, as section 47's flights), the predator at its centre. Equal to flyEyeToFrame.sceneOf(P0, row) when the centre is bodyAt's. */
@@ -83,17 +102,18 @@ export function takeoffVelocity(eye, predator, { speed = DAY_THREAT.takeoff.spee
  * One flight of the threat act. env = { spec, takeoff (true), values(view) -> cell values (async allowed), map (the bridge's), model (createModel or createFastModel's), nUnits (the model's units), now, onFrame(record, state) }.
  * The Giant Fiber is driven by N_act x w h / nUnits, flyChain.readNAct's scale, so a series gives the chain's spikes; `nAct` in the result is the unscaled count.
  * Returns { spec, frames, records: [{ k, eye, dist, theta, nAct, V, spikes, ms: { values, bridge, step, gf, frame } }], spikes (seconds), nAct, takeoffFrame, firstSpikeFrame, thetaLoom }.
- * thetaLoom is the predator's angle on the measuring flight's rows (what it would be without the takeoff).
+ * thetaLoom is the predator's angle on the path's rows (what it would be without the takeoff). env.lead ("none", "sky", "runup"; section 7) puts DAY_THREAT.leadFrames lead rows before the flight;
+ * every frame index (takeoffFrame, firstSpikeFrame, records) counts them.
  */
 export async function runThreat(env) {
-    const { spec, takeoff = true, values, map, model, nUnits, w = B.FRAME.w, h = B.FRAME.h, now = () => 0, onFrame = null, gfParams = {} } = env || {};
+    const { spec, takeoff = true, values, map, model, nUnits, lead = "none", w = B.FRAME.w, h = B.FRAME.h, now = () => 0, onFrame = null, gfParams = {} } = env || {};
     if (!spec || !DAY_THREAT.kinds.includes(spec.kind)) throw new Error("runThreat: spec -- threatSpec's");
     if (typeof values !== "function") throw new Error("runThreat: values(view) -- the eye's cell values for { eye, P, scene }");
     if (!map || typeof map !== "object") throw new Error("runThreat: map -- the bridge's (flyEyeToFrame.makeFrameMap)");
     if (!model || typeof model.step !== "function") throw new Error("runThreat: model -- a model with step(frame)");
     if (!Number.isInteger(nUnits) || nUnits < 1) throw new Error(`runThreat: nUnits ${nUnits} -- the model's unit count (the Giant Fiber is driven by N_act x w h / nUnits, as flyChain.readNAct)`);
     const scale = (w * h) / nUnits;
-    const path = threatPath(spec), gf = createGfOnline(gfParams), r = DAY_THREAT.r, dtS = DAY_THREAT.step;
+    const path = threatPath(spec, V.makePose(), lead), gf = createGfOnline(gfParams), r = DAY_THREAT.r, dtS = DAY_THREAT.step;
     let P = path.P0, vel = null, takeoffFrame = null, firstSpikeFrame = null;
     const records = [], nAct = [];
     for (let k = 0; k < path.rows.length; k++) {
@@ -111,7 +131,7 @@ export async function runThreat(env) {
         if (onFrame) await onFrame(rec, { P, scene, values: v, img, active: st.active, takeoffFrame });
         if (vel) P = V.makePose({ eye: [P.eye[0] + vel[0] * dtS, P.eye[1] + vel[1] * dtS, P.eye[2] + vel[2] * dtS] });
     }
-    return { spec, frames: records.length, records, spikes: gf.spikes.slice(), V: gf.V.slice(), nAct, takeoffFrame, firstSpikeFrame, thetaLoom: path.rows.map((row) => row.theta) };
+    return { spec, lead, leadFrames: path.leadFrames, frames: records.length, records, spikes: gf.spikes.slice(), V: gf.V.slice(), nAct, takeoffFrame, firstSpikeFrame, thetaLoom: path.rows.map((row) => row.theta) };
 }
 
 /** D4 on one LOOM run with the takeoff: within DAY_THREAT.d4.frames after the takeoff frame, a frame whose angle step is at most ratio x the measuring flight's step there. { held, frame }. */

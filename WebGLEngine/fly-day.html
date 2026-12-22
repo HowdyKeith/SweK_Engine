@@ -29,7 +29,8 @@
 <header>
   <h1>A Day in the Life: the Threat</h1>
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
-  <label>seed <input id="seed" type="number" min="1" max="10" value="1"></label>
+  <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
+  <label>lead-in <select id="lead"><option value="none">none (stage 1)</option><option value="sky">blank sky, 0.5 s</option><option value="runup">already moving, 0.5 s</option></select></label>
   <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
   <button id="play" disabled>Play</button><button id="measure" disabled>Measure the 30 runs</button>
@@ -66,12 +67,12 @@ const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabl
 async function play() {
   if (busy) return; lock(true);
   try {
-    const kind = el("kind").value, seed = Math.max(1, Math.min(10, Math.round(Number(el("seed").value) || 1)));
+    const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
     const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
-    const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace });
+    const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace, lead: el("lead").value });
     const x = r.runs[0];
-    stats.textContent = `${kind.toUpperCase()} seed ${seed}: ${x.frames} frames, ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+    stats.textContent = `${kind.toUpperCase()} seed ${seed}: ${x.frames} frames${x.leadFrames ? ` (${x.leadFrames} of them the lead-in)` : ""}, ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
       `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms`;
   } catch (e) { stats.textContent = "the run failed: " + (e && e.message || e); }
   lock(false);

@@ -211,3 +211,28 @@ Everything else is stage 1: the world, the card, MOSAIC, the fast model, the sca
 - Which frame each PASS spike is on is printed by the reader, so these can be told apart.
 
 **NOT CHECKED in 1b:** other lead lengths; a speed ramp instead of a run-up; RECEDE with a real run-up; the card's view of the hidden ball (the page gate checks that two hidden places give the same card values, which is weaker than equality with an empty sky).
+
+### 7.1 Stage 1b built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**Code.**
+- `brain/flyDay.mjs` gains `leadRows`, `threatPath(spec, P0, lead)` and `runThreat({ lead })`. With no lead, every path is stage 1's exactly (a gate row).
+- `brain/flyDayPage.mjs` passes the lead through and hides the sky lead's ball in the outside view.
+- `fly-day.html` gains a lead-in selector, and seeds run 1 to 20.
+- The command takes `--stage 1b --lead sky|runup`: one arm a file, 30 fresh runs, the two extras, and D2 with the lead.
+- The new reader is `tools/flyDayStage1bAgg.mjs`, which reuses stage 1's reader helpers.
+
+**Gates.**
+- Pure gate: **79/79**. New checks: the lead rows; a held-still lead leaves the model's half-detector maps on frames 1 to 20 bit-equal to no lead's (PASS, with the ball in view, motion in 19 of 20 frames); a blank-sky lead does change those maps; on the key path the hidden ball equals an empty sky bit for bit; the command's 1b options; the 1b reader on scripted runs.
+- Sweep: **66/66 red**, with 23 new mutants. One was green on the first try (`runThreat` not passing the lead to the path), and a check was added to kill it.
+- Page gate: **12/12**. New checks: the run-up try-out, and on the card, the hidden ball's words equal those of a ball hidden elsewhere, while a ball in view changes them. That last check first failed because of my own error: it read the first n of the card's 3n words. Fixed to compare every word.
+
+**What I saw before the runs:**
+- In the pure gate's point-sampled check (one ray a cell, not the card), **the blank-sky lead gave the same N_act series as no lead on section 47's LOOM**. The reason is that the 3.5-degree LOOM ball falls between the cells' axes at the start, so its first frames equal the blank sky to that eye. This says nothing about PASS or about the card's cone-gathered eye, where the ball is seen from frame 0.
+- The 1b try-out (section 47's LOOM, run-up, cube 64) ran; I checked only its shape (frames, lead, re-run equal), not its spikes.
+- I have seen no run of seeds 11 to 20, and no lead-in run of PASS 1 or 9.
+
+**The registered runs, in order, each committed unread:**
+- `node tools/ship/flyDay.mjs --stage 1b --lead sky --out brain/flyDay-stage1b-sky.swiftshader.json`
+- `node tools/ship/flyDay.mjs --stage 1b --lead runup --out brain/flyDay-stage1b-runup.swiftshader.json`
+
+Each is then read once with `node tools/flyDayStage1bAgg.mjs` on both files.

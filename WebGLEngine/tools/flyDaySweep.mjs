@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = path.join(ENG, "tools", "ship", "flyDay-selfcheck.mjs");
-const W = "brain/flyDay.mjs", PG = "brain/flyDayPage.mjs", SH = "brain/flyDayShow.mjs", CMD = "tools/ship/flyDay.mjs", AG = "tools/flyDayStage1Agg.mjs";
+const A2B = "tools/flyDayStage1bAgg.mjs", W = "brain/flyDay.mjs", PG = "brain/flyDayPage.mjs", SH = "brain/flyDayShow.mjs", CMD = "tools/ship/flyDay.mjs", AG = "tools/flyDayStage1Agg.mjs";
 export const MUTANTS = [
     [W, "if (v < P.vMin) v = P.vMin;", ""],
     [W, "const I = t === 0 ? 0 :", "const I = t < 0 ? 0 :"],
@@ -40,7 +40,7 @@ export const MUTANTS = [
     [SH, "if (img && typeof g.createImageData === \"function\") {", "if (false) {"],
     [CMD, "const scale = (w * h) / nUnits, g = M.gfSimulate", "const scale = (w * h) / (nUnits + 1), g = M.gfSimulate"],
     [CMD, "equal: JSON.stringify(g.spikes) === JSON.stringify(run.spikes)", "equal: true"],
-    [CMD, "const d2 = tryout ? null : await K.d2({ eye, units });", "const d2 = null;"],
+    [CMD, "const d2 = tryout ? null : await K.d2({ eye, units, lead });", "const d2 = null;"],
     [CMD, "D.DAY_THREAT.seeds.map((seed) => ({ kind, seed }))", "D.DAY_THREAT.seeds.slice(0, 9).map((seed) => ({ kind, seed }))"],
     [CMD, "if (!v[\"--out\"]) return bad(", "if (false) return bad("],
     [AG, "x.kind === \"loom\" ? x.takeoffFrame !== null && x.takeoffFrame < x.frames - 1 && x.spikes.length >= 1 : x.spikes.length === 0", "x.kind === \"loom\" ? x.takeoffFrame !== null && x.takeoffFrame < x.frames - 1 && x.spikes.length >= 1 : x.spikes.length <= 1"],
@@ -54,6 +54,30 @@ export const MUTANTS = [
     [AG, "med <= STAGE1.d3.median && p95 <= STAGE1.d3.p95", "med <= STAGE1.d3.median"],
     [AG, "x.equal === true)) why.push(", "x.equal !== undefined)) why.push("],
     [AG, "const runs = r.page.runs, d1n = runs.filter(d1Run).length", "const runs = r.page.runs, d1n = runs.filter((x) => x.d1).length"],
+    // stage 1b (section 7)
+    [W, "leadFrames: 50, hide:", "leadFrames: 49, hide:"],
+    [W, "hide: Object.freeze({ az: -120, el: 0, dist: 1000 })", "hide: Object.freeze({ az: -120, el: 0, dist: 100 })"],
+    [W, "seeds1b: Object.freeze([11, 12, 13, 14, 15, 16, 17, 18, 19, 20])", "seeds1b: Object.freeze([1, 12, 13, 14, 15, 16, 17, 18, 19, 20])"],
+    [W, "const dist = d0 - v * -j;", "const dist = d0 - v * -(j + 1);"],
+    [W, "az: spec.az - half + (2 * half * -j) / (n - 1)", "az: spec.az - half + (2 * half * -j) / n"],
+    [W, "return js.map(() => ({ ...rows[0], lead: \"hold\" }));", "return js.map(() => ({ ...rows[1], lead: \"hold\" }));"],
+    [W, "rows = [...pre, ...flight];", "rows = [...flight, ...pre];"],
+    [W, "const path = threatPath(spec, V.makePose(), lead), gf", "const path = threatPath(spec, V.makePose()), gf"],
+    [W, "if (lead === \"none\") return [];", "if (lead === \"none\" || lead === \"sky\") return [];"],
+    [CMD, "const d2 = tryout ? null : await K.d2({ eye, units, lead });", "const d2 = tryout ? null : await K.d2({ eye, units });"],
+    [CMD, "args: { size, hear: !!hardware, lead, units:", "args: { size, hear: !!hardware, units:"],
+    [CMD, "if (stage === \"1\" && lead !== null) return bad(", "if (false) return bad("],
+    [CMD, "...D.DAY_THREAT.extras1b.map((x) => ({ kind: x.kind, seed: x.seed, extra: true }))]", "]"],
+    [CMD, "registration: stage === \"1b\" ? { note: D.REGISTRATION.note, section: 7 } : D.REGISTRATION", "registration: D.REGISTRATION"],
+    [A2B, "if (r.stage !== \"1b\" || !STAGE1B.leads.includes(r.lead))", "if (!STAGE1B.leads.includes(r.lead))"],
+    [A2B, "x.lead === r.lead && x.leadFrames === STAGE1B.leadFrames", "x.lead === r.lead"],
+    [A2B, "if (!r.d2 || r.d2.lead !== r.lead)", "if (!r.d2)"],
+    [A2B, "return f < x.leadFrames ? `lead ${f}` : `flight ${f - x.leadFrames}`;", "return `flight ${f}`;"],
+    [A2B, "held: eSilent === extras.length && extras.length === 2", "held: eSilent >= 1"],
+    [A2B, "const d1n = fresh.filter(d1Run).length;", "const d1n = fresh.filter((x) => x.kind === \"recede\" || d1Run(x)).length;"],
+    [A2B, "held: soft ? null : med <= STAGE1.d3.median && p95 <= STAGE1.d3.p95", "held: soft ? null : med <= STAGE1.d3.median"],
+    [A2B, "by(\"D3b\") === null ? \"OPEN (D1b and D2b held; D3b is read on the rig)\"", "by(\"D3b\") === null ? \"SUPPORTED\""],
+    [A2B, "const loom = fresh.filter((x) => x.kind === \"loom\"), d4 =", "const loom = r.page.runs.filter((x) => x.kind === \"loom\").slice(1), d4 ="],
 ];
 
 let green = 0, missing = 0;

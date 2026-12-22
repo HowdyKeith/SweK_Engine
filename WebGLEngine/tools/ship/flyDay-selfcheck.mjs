@@ -195,6 +195,74 @@ sec("9. the reader on scripted runs");
     ok("the reader's thresholds are section 6's", A.STAGE1.d3.median === 16.7 && A.STAGE1.d3.p95 === 33 && A.STAGE1.d4.frames === 20 && A.STAGE1.d4.ratio === 0.5);
 }
 
+sec("10. stage 1b's lead-ins (section 7)");
+{
+    const A2 = await import("../flyDayStage1bAgg.mjs"), Fy = await import("../../brain/flyEyeView.mjs"), MF = await import("../../brain/flyModelFast.mjs");
+    ok("the 1b constants: 50 lead frames, the ball hidden at az -120, el 0, 1000 cm, fresh seeds 11..20, extras PASS 1 and 9",
+        D.DAY_THREAT.leadFrames === 50 && eq(D.DAY_THREAT.hide, { az: -120, el: 0, dist: 1000 }) && eq(D.DAY_THREAT.seeds1b, [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) && eq(D.DAY_THREAT.extras1b, [{ kind: "pass", seed: 1 }, { kind: "pass", seed: 9 }]));
+    const none = D.threatPath(D.threatSpec("pass", 12)), sky = D.threatPath(D.threatSpec("pass", 12), V.makePose(), "sky"), run = D.threatPath(D.threatSpec("pass", 12), V.makePose(), "runup");
+    ok("no lead is stage 1's path exactly (0 lead frames)", none.leadFrames === 0 && eq(none.rows, B.stimulus("pass", (({ az, el, speed }) => ({ az, el, speed }))(D.threatSpec("pass", 12)))));
+    ok("sky: 50 hidden rows, then the flight unchanged", sky.leadFrames === 50 && sky.rows.slice(0, 50).every((r) => r.az === -120 && r.el === 0 && r.dist === 1000) && eq(sky.rows.slice(50), none.rows));
+    const dAz = none.rows[1].az - none.rows[0].az, dd = run.rows.slice(0, 51).map((r, i, a) => (i ? r.az - a[i - 1].az : null)).slice(1);
+    ok("PASS run-up: 50 rows on the same circle at the flight's own azimuth step, then the flight unchanged", run.leadFrames === 50 && dd.every((x) => Math.abs(x - dAz) < 1e-9) && run.rows.slice(0, 50).every((r) => r.dist === none.rows[0].dist) && eq(run.rows.slice(50), none.rows));
+    const ln = D.threatPath(D.threatSpec("loom", 12)), lr = D.threatPath(D.threatSpec("loom", 12), V.makePose(), "runup"), ls = D.threatSpec("loom", 12).speed * 0.01;
+    ok("LOOM run-up: 50 rows further along its line at its own speed, then the flight unchanged", lr.rows.slice(0, 51).every((r, i, a) => i === 0 || Math.abs(a[i - 1].dist - r.dist - ls) < 1e-9) && lr.rows.slice(0, 50).every((r) => r.az === ln.rows[0].az && r.el === ln.rows[0].el) && eq(lr.rows.slice(50), ln.rows));
+    const rn = D.threatPath(D.threatSpec("recede", 12)), rr = D.threatPath(D.threatSpec("recede", 12), V.makePose(), "runup");
+    ok("RECEDE 'run-up' is the ball held at its first place for 50 frames", rr.rows.slice(0, 50).every((r) => r.az === rn.rows[0].az && r.dist === rn.rows[0].dist && r.lead === "hold") && eq(rr.rows.slice(50), rn.rows));
+    ok("a bad lead is refused by name", throws(() => D.leadRows(D.threatSpec("loom", 1), ln.rows, "fog"), /lead fog/) && throws(() => D.threatPath(D.threatSpec("loom", 1), V.makePose(), "ramp"), /lead ramp/));
+    // the mechanism the registration leans on: a held-still lead leaves the model exactly as with no lead (real bridge, real fast model, point-sampled values of the LOOM path)
+    const eye = Fy.makeEye(), map = B.makeFrameMap(eye, "mosaic"), units = (await import("./flyEyeLattice.mjs")).loadUnits("R"), P0 = V.makePose();
+    const pt = (scene) => { const o = new Float32Array(eye.n); for (let i = 0; i < eye.n; i++) o[i] = V.lumaAlong(scene, P0.eye, V.toWorld(P0, [eye.dirs[3 * i], eye.dirs[3 * i + 1], eye.dirs[3 * i + 2]])); return o; };
+    const frames = ln.centres.map((c) => B.eyeFrame(map, pt(D.worldScene(c)))), m1 = MF.createFastModel({ w: 200, h: 150, units }), m2 = MF.createFastModel({ w: 200, h: 150, units });
+    const a1 = frames.map((f) => m1.step(f).nAct); for (let i = 0; i < 50; i++) m2.step(frames[0]); const a2 = frames.map((f) => m2.step(f).nAct);
+    ok("a held-still lead of 50 frames leaves the model's N_act series exactly as with none (and the series is live)", eq(a1, a2) && a1.some((v) => v > 0), `peak ${Math.max(...a1)}`);
+    // the sky arm is a real change at the model's input: its half-detector maps on the flight's frames differ from no lead's (the reference model, keepMaps; N_act need not differ)
+    const r1 = M.createModel({ w: 200, h: 150, units, keepMaps: true }), r3 = M.createModel({ w: 200, h: 150, units, keepMaps: true }), skyF = B.eyeFrame(map, pt(D.worldScene(sky.centres[0])));
+    for (let i = 0; i < 50; i++) r3.step(skyF);
+    const passFrames = none.centres.map((c) => B.eyeFrame(map, pt(D.worldScene(c))));   // PASS: its 30-degree ball is seen by the point-sampled eye from frame 0 (the 3.5-degree LOOM ball falls between the cells' axes)
+    const mapsDiffer = passFrames.slice(0, 6).some((f) => { const x = r1.step(f), y = r3.step(f); return x.maps && y.maps && x.maps.dh.some((v, i) => v !== y.maps.dh[i]); });
+    ok("a blank-sky lead is a real change: the ball's appearance reaches the model's half-detector maps", mapsDiffer);
+    const h1 = M.createModel({ w: 200, h: 150, units, keepMaps: true }), h2 = M.createModel({ w: 200, h: 150, units, keepMaps: true });
+    for (let i = 0; i < 50; i++) h2.step(passFrames[0]);
+    h1.step(passFrames[0]); h2.step(passFrames[0]);   // h1's first frame only stores the picture (no maps); h2's is one more still frame
+    let live = 0; const heldSame = passFrames.slice(1, 21).every((f) => { const x = h1.step(f), y = h2.step(f); if (x.maps.dh.some((v) => v !== 0)) live++; return x.nAct === y.nAct && x.maps.dh.every((v, i) => Object.is(v, y.maps.dh[i])) && x.maps.dv.every((v, i) => Object.is(v, y.maps.dv[i])); });
+    ok("held still with the ball in view (PASS, frame 0 shows it): the half-detector maps of frames 1 to 20 equal no lead's, bit for bit", heldSame && live >= 10 && passFrames[0].data.some((v) => v !== passFrames[0].data[0]), `${live} of 20 frames with motion in the maps`);
+    const empty = V.keyEyeView(V.makeScene({ ground: false, balls: [] }), P0, eye, { width: 512, height: 256, ss: 2 }).values, hid = V.keyEyeView(D.worldScene(sky.centres[0]), P0, eye, { width: 512, height: 256, ss: 2 }).values;
+    ok("on the key path the hidden ball's values equal an empty sky's, bit for bit", empty.every((x, i) => Object.is(x, hid[i])));
+    { const seen = [], ramp = () => { let k = 0; return { step: () => ({ nAct: k++ > 120 ? 3 : 0, active: null }) }; }, sp = D.threatSpec("loom", null), path = D.threatPath(sp, V.makePose(), "sky");
+      const run = await D.runThreat({ spec: sp, lead: "sky", takeoff: false, values: (vw) => { seen.push(vw.scene); return new Float32Array(eye.n).fill(0.5); }, map, model: ramp(), nUnits: 57 });
+      ok("runThreat with a lead plays the lead's frames first and says so (lead, leadFrames, frames, thetaLoom)", run.lead === "sky" && run.leadFrames === 50 && run.frames === 50 + B.stimulus("loom").length && run.thetaLoom.length === run.frames
+          && eq(seen[0], D.worldScene(path.centres[0])) && eq(seen[50], B.sceneOf(V.makePose(), B.stimulus("loom")[0])) && eq(run.thetaLoom, path.rows.map((r) => r.theta))); }
+    // the command's 1b options
+    ok("--stage 1b needs --lead sky or runup; stage 1 refuses a lead; a bad stage is refused", !X.readOptions({ "--out": "x", "--stage": "1b" }).ok && !X.readOptions({ "--out": "x", "--lead": "sky" }).ok && !X.readOptions({ "--out": "x", "--stage": "2" }).ok
+        && X.readOptions({ "--out": "x", "--stage": "1b", "--lead": "runup" }).opts.lead === "runup" && X.readOptions({ "--out": "x" }).opts.lead === "none");
+    const r1b = X.runsOf(false, "1b");
+    ok("stage 1b's runs: 30 fresh (seeds 11..20) then PASS 1 and 9 marked extra; stage 1's are unchanged", r1b.length === 32 && r1b.slice(0, 30).every((x) => x.seed >= 11 && x.seed <= 20 && !x.extra) && eq(r1b.slice(30), [{ kind: "pass", seed: 1, extra: true }, { kind: "pass", seed: 9, extra: true }]) && X.runsOf(false).length === 30);
+    let seenLead = null; const fake = async (o) => { seenLead = o.args.lead; return { ok: true, software: true, adapter: null, result: { errs: [], r: { n: 757, size: 64, hearing: false, frameMs: [1], runs: [] } } }; };
+    let wrote = null, d2lead = null;
+    await X.main(["--out", "o.json", "--stage", "1b", "--lead", "sky"], { out: () => {}, err: () => {}, writeFile: (p, t) => { wrote = JSON.parse(t); }, kit: { runPage: fake, units: () => [{ x: 1, y: 1 }], eye: () => ({}), d2: async (o) => { d2lead = o.lead; return { lead: o.lead }; } } });
+    ok("the command passes the lead to the page and to D2, and writes stage and lead", seenLead === "sky" && d2lead === "sky" && wrote && wrote.stage === "1b" && wrote.lead === "sky" && wrote.registration.section === 7);
+    // the 1b reader on scripted runs
+    const runOf = (kind, seed, o = {}) => ({ kind, seed, lead: "runup", leadFrames: 50, frames: 90, spikes: kind === "loom" ? [0.7] : [], takeoffFrame: kind === "loom" ? 70 : null, firstSpikeFrame: kind === "loom" ? 70 : null, nAct: Array(90).fill(0),
+        theta: Array.from({ length: 90 }, (_, i) => (i <= 71 ? i : 71)), thetaLoom: Array.from({ length: 90 }, (_, i) => i), ms: Array(90).fill({ values: 4, bridge: 0.1, step: 0.5, gf: 0, draw: 2 }), spec: { az: 60, el: 0, speed: 30 }, ...o });
+    const base = (mod = {}) => { const runs = [...["loom", "recede", "pass"].flatMap((k) => D.DAY_THREAT.seeds1b.map((s) => runOf(k, s))), runOf("pass", 1), runOf("pass", 9)];
+        return { tryout: false, stage: "1b", lead: "runup", software: false, adapter: "card", size: 256, hear: true, n: 757, nUnits: 57, page: { runs, frameMs: Array(2000).fill(8) }, rerun: runs.map((x) => ({ kind: x.kind, seed: x.seed, equal: true })),
+            d2: { lead: "runup", frames: 207, leadFrames: 50, world: { spikes: [2], nAct: [1], eyeFixed: true }, chain: { spikes: [2], nAct: [1] } }, ...mod }; };
+    const R2 = (r) => A2.rows(r), row2 = (r, id) => R2(r).rows.find((x) => x.id === id);
+    ok("1b reader: all held on hardware is SUPPORTED; software is OPEN", R2(base()).verdict === "SUPPORTED" && /^OPEN/.test(R2(base({ software: true })).verdict));
+    const e1 = base(); e1.page.runs[31].spikes = [0.03];
+    ok("1b reader: an extra that fires misses E only (the verdict unmoved)", row2(e1, "E").held === false && R2(e1).verdict === "SUPPORTED" && /lead 3/.test(row2(e1, "E").detail));
+    const e2 = base(); e2.page.runs[25].spikes = [0.9];
+    ok("1b reader: a fresh PASS that fires misses D1b and places its spike in the flight", row2(e2, "D1b").held === false && R2(e2).verdict === "NOT SUPPORTED" && R2(e2).lines.some((l) => /pass seed 16: az 60.0; 1 spikes \(flight 40\)/.test(l)));
+    const e3 = base(); e3.page.runs[12].spikes = [0.1];
+    ok("1b reader: a RECEDE spike in the lead counts for D1b", row2(e3, "D1b").held === false);
+    ok("1b reader integrity: stage 1's file, a lead that is not the file's, a D2 of another lead, a tryout, a missing run are NOT READ",
+        R2(base({ stage: "1" })).verdict === "NOT READ" && (() => { const q = base(); q.page.runs[3].lead = "sky"; return R2(q).verdict === "NOT READ"; })() && R2(base({ d2: { ...base().d2, lead: "sky" } })).verdict === "NOT READ"
+        && R2(base({ tryout: true })).verdict === "NOT READ" && (() => { const q = base(); q.page.runs.pop(); q.rerun.pop(); return R2(q).verdict === "NOT READ"; })() && (() => { const q = base(); q.page.runs[0].leadFrames = 49; return R2(q).verdict === "NOT READ"; })());
+    ok("1b reader: D3b's thresholds are stage 1's, by nearest rank", (() => { const q = base(); q.page.frameMs = [...Array(1900).fill(5), ...Array(100).fill(40)]; const q2 = base(); q2.page.frameMs = [...Array(1899).fill(5), ...Array(101).fill(40)]; return row2(q, "D3b").held === true && row2(q2, "D3b").held === false; })());
+    ok("1b reader: D4b over the 10 fresh LOOMs", (() => { const q = base(); q.page.runs[4].theta = Array.from({ length: 90 }, (_, i) => i); return row2(q, "D4b").held === false && row2(base(), "D4b").held === true; })());
+}
+
 finished = true;
 console.log(`\n${n - fails}/${n} checks pass`);
 if (fails) { console.log(`${fails} FAILED`); exitCleanly(1); } else exitCleanly(0);

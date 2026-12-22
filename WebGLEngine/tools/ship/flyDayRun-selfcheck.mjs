@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/flyDayRun-selfcheck.mjs -- UNNUMBERED. The PAGE gate of A Day in the Life, stage 1 (brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1); the pure gate is tools/ship/flyDay-selfcheck.mjs.
-// WHAT IT CHECKS: 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
+// WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
 // one gate and cannot pass an argument, so the rig is asked for the registered measurement by asking for this gate; the line is committed unread and read once with tools/flyDayStage1Agg.mjs.
@@ -37,6 +37,28 @@ else {
     ok("every frame has a whole clock: values, bridge, step, gf, draw and the whole, and frameMs has a number a frame", !!x && x.ms.length === 157 && x.ms.every((m) => ["values", "bridge", "step", "gf", "draw", "whole"].every((k) => Number.isFinite(m[k]))) && j.page.frameMs.length === 157);
     ok("hearing is off on a software launch", !!j && (j.software === false || j.hear === false));
     fs.rmSync(dir, { recursive: true, force: true });
+}
+
+sec("1b. stage 1b on the card: the command's try-out with the run-up lead (section 47's LOOM, cube 64), and the hidden ball of the sky lead is seen by no cell");
+if (!why) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout1b.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "1b", "--lead", "runup", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.page.runs[0];
+    ok("the 1b try-out: stage 1b, lead runup, one LOOM run of 50 + 157 frames, node's re-run equal, a clock on every frame", !!x && j.stage === "1b" && j.lead === "runup" && x.lead === "runup" && x.leadFrames === 50 && x.frames === 207 && j.rerun[0].equal === true && x.ms.length === 207, (r.stderr || "").slice(0, 200));
+    fs.rmSync(dir, { recursive: true, force: true });
+    const script = `async () => {
+        const { requestDevice } = await import("/gfx/device.js"); const V = await import("/brain/flyEngineView.mjs"); const F = await import("/brain/flyEyeView.mjs"); const EF = await import("/brain/flyEyeFrame.mjs"); const D = await import("/brain/flyDay.mjs");
+        const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+        const eye = F.makeEye(), P0 = V.makePose(), H = D.DAY_THREAT.hide, at = (az, el, dist) => D.worldScene(V.bodyAt(P0, az, el, dist, D.DAY_THREAT.r).c);
+        const frame = await EF.createFlyEyeFrame({ device: dev, scene: at(H.az, H.el, H.dist), axes: Float64Array.from(eye.dirs), P: P0, size: 64, hear: false });
+        try {
+            const get = async (sc) => Array.from(await frame.frame({ eye: P0.eye, P: P0, scene: sc })).slice(0, 3 * frame.n);   // every word of every cell (3 a cell; flyChain.cellValues reads the first)
+            const a = await get(at(H.az, H.el, H.dist)), b = await get(at(-150, 10, 3000)), c = await get(at(60, 0, 10));
+            return { same: a.every((v, i) => Object.is(v, b[i])), seen: c.some((v, i) => v !== a[i]) };
+        } finally { frame.destroy(); dev.destroy(); }
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 300000 });
+    ok("on the card, the hidden ball's values equal those of a ball hidden elsewhere (az -150, 3000 cm), and a ball in view changes them", rr.ok && rr.result && rr.result.same === true && rr.result.seen === true, rr.ok ? JSON.stringify(rr.result) : String(rr.reason).slice(0, 200));
 }
 
 sec("2. fly-day.html in the engine's origin (its text is not printed)");

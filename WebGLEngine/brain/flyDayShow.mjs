@@ -18,7 +18,7 @@ export function camera(origin, { w = SHOW.w, h = SHOW.h, from = SHOW.cam.from, a
     return (p) => { const d = sub(p, eye), z = dot(d, f); if (z <= 0.1) return null; return { x: w / 2 + (k * dot(d, r)) / z, y: h / 2 - (k * dot(d, u)) / z, s: k / z, z }; };
 }
 
-/** st = { origin, centres (the predator's path), k (this frame), trail (the fly's eye places so far), takeoffFrame, kind, r }. */
+/** st = { origin, centres (the predator's path; null where it is hidden), k (this frame), trail (the fly's eye places so far), takeoffFrame, kind, r }. */
 export function draw3d(g, st, { w = SHOW.w, h = SHOW.h } = {}) {
     const pr = camera(st.origin, { w, h });
     g.fillStyle = "#0b1320"; g.fillRect(0, 0, w, h);
@@ -29,7 +29,7 @@ export function draw3d(g, st, { w = SHOW.w, h = SHOW.h } = {}) {
     }
     g.stroke();
     g.strokeStyle = "#5b6f8a"; g.setLineDash([4, 4]); g.beginPath(); let on = false;
-    for (const c of st.centres) { const p = pr(c); if (!p) { on = false; continue; } if (on) g.lineTo(p.x, p.y); else { g.moveTo(p.x, p.y); on = true; } }
+    for (const c of st.centres) { const p = c ? pr(c) : null; if (!p) { on = false; continue; } if (on) g.lineTo(p.x, p.y); else { g.moveTo(p.x, p.y); on = true; } }
     g.stroke(); g.setLineDash([]);
     g.strokeStyle = "#8fd0ff"; g.lineWidth = 2; g.beginPath(); on = false;
     for (const e of st.trail) { const p = pr(e); if (!p) continue; if (on) g.lineTo(p.x, p.y); else { g.moveTo(p.x, p.y); on = true; } }
@@ -37,7 +37,7 @@ export function draw3d(g, st, { w = SHOW.w, h = SHOW.h } = {}) {
     const fly = pr(st.trail[st.trail.length - 1]), shadow = pr([st.trail[st.trail.length - 1][0], 0, st.trail[st.trail.length - 1][2]]);
     if (shadow) { g.fillStyle = "#000a"; g.beginPath(); g.ellipse(shadow.x, shadow.y, 5, 2, 0, 0, 2 * Math.PI); g.fill(); }
     if (fly) { g.fillStyle = st.takeoffFrame !== null && st.k > st.takeoffFrame ? "#ffd166" : "#8fd0ff"; g.beginPath(); g.arc(fly.x, fly.y, 4, 0, 2 * Math.PI); g.fill(); }
-    const b = pr(st.centres[st.k]);
+    const b = st.centres[st.k] ? pr(st.centres[st.k]) : null;   // null: the ball is hidden (a blank-sky lead-in)
     if (b) { g.fillStyle = "#121212"; g.strokeStyle = "#c33"; g.beginPath(); g.arc(b.x, b.y, Math.max(2, st.r * b.s), 0, 2 * Math.PI); g.fill(); g.stroke(); }
     g.fillStyle = "#dbe6f5"; g.font = "12px ui-monospace,monospace";
     g.fillText(`${st.kind.toUpperCase()}  t ${(st.k * 10).toString().padStart(4)} ms${st.takeoffFrame !== null && st.k >= st.takeoffFrame ? "  TAKEOFF at " + st.takeoffFrame * 10 + " ms" : ""}`, 8, 16);
