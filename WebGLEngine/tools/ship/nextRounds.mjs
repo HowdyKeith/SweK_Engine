@@ -5674,6 +5674,13 @@ export const NEXT_ROUNDS = [
         why: "How many jet-jet collisions the default has, and whether spacing cuts them.",
     },
     {
+        id: "bomber-page-jet",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-JET.md): the page's jet (the default under wrapJets, 300 s) against the plain default jet, scale 2, regular gunners, on all four attacks; seeds 5801-5832; not yet flown",
+        what: "bomber.html's jet now flies the slide and LINE-UP-150 for 300 s at scale 2. The plain default lost 134 of 192 jets head-on; the line-up has never been flown on the beam (the page's opening attack) or the mixed attack.",
+        how: "Registered: the plain-fight library with a lineup option (wrapJets); LINEUP against PLAIN for stern, beam, head-on and mixed; the collision check; four readings.",
+        why: "What the page's jet choice shows on each attack it offers.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
