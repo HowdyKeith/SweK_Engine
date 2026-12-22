@@ -77,3 +77,45 @@ Two pilots: **FLY** (the fruit fly trained to fight, the page's opening pilot) a
 - It covers `regular` gunners and scale 2.
 
 **Cost:** 1536 fights of up to 240 s. The tool will be `tools/ship/bomberSmallLead.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-small-lead.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberSmallLead.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, FLY with PASS downed the head-on bomber and with TRIM did not. Thirteen sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 1536 fights.** No arm was unflyable.
+
+Bombers shot down of 64:
+
+| pilot, aim | beam | behind | head-on | mixed | down of 256 | survived | rammed |
+|---|---|---|---|---|---|---|---|
+| **fruit fly, TRIM (the page)** | 29 | 39 | **7** | 38 | **113** | 143 | 0 |
+| fruit fly, SMALL | 51 | 48 | 9 | 38 | 146 | 110 | 0 |
+| fruit fly, PASS | 29 | 39 | **13** | 38 | 119 | 134 | 3 |
+| GPU Brain, TRIM | 11 | 58 | 52 | 49 | 170 | 86 | 0 |
+| GPU Brain, SMALL | 4 | 59 | 46 | 47 | 156 | 100 | 0 |
+| GPU Brain, PASS | 11 | 58 | **36** | 48 | 153 | 103 | 0 |
+
+**THE READINGS:**
+1. **THE LEAD ON THE PASS IS FAIR.** The closest start is head-on, 13 down where 6 are needed.
+2. **NOT SHOWN: it does not win head-on by enough.** 13 against 7, so 6 more; 8 were needed.
+3. **IT TOUCHES ONLY HEAD-ON:** 0 of 256 beam and stern fights differ.
+4. **THE SMALL LEAD IS FAIR.** The closest is head-on, 9 down.
+5. **NOT SHOWN: it spoils the GPU Brain's fight.** 153 down against 170 in all, and head-on 36 against 52. Both rules fail.
+6. **IT DOES NOT RAM:** 3 against 0, the most the rule allows. All three are the fruit fly's.
+
+**What it means, and what readings 1 and 4 do not.**
+- **Today's page is fair on these seeds too.** By the same rule TRIM passes every start, with 7 down head-on. That was not registered as a reading. So "fair" for PASS and SMALL here is not something either of them added.
+- **SMALL adds almost nothing head-on** (9 against 7) and makes the beam easier for the trainers (51 against 29). The registered preference for it, "if 4 and 1 are shown", assumed fairness would tell the aims apart, and on these seeds it does not.
+- **PASS probably helps the fruit fly head-on, by less than the practice seeds promised** (0 -> 8 of 24 there; 7 -> 13 of 64 here), and it costs the GPU Brain a third of its head-on wins and some rammings.
+- **Neither is a clear gain, so nothing here is a reason to change the page.** Keith's call.
+
+**Where head-on stands.** Over the four rounds that have flown the page's aim with the fruit fly, 20 of 224 head-on bombers came down: about 1 in 11, or 5.7 of 64, right at the rule's limit of 6. That is why it has passed on some seeds (7 of 64, 3 of 32, 7 of 64) and failed on others (3 of 64). Head-on is hard for the trainers but not hopeless, and "fair" by this rule is close to a coin toss for it.
+
+**Expectations against the outcome:**
+- Reading 1 (80): shown.
+- Reading 2 (85): **not shown**.
+- Reading 3 (90): shown.
+- Reading 4 (15): **shown**.
+- Reading 5 (70): **not shown**.
+- Reading 6 (80): shown.
+- No arm unflyable (90): held.

@@ -5934,7 +5934,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-small-lead",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SMALL-LEAD.md): the page's trainer fight (the trim) with no lead, a 1 s lead always, or a 3 s lead only while closing faster than 70 m/s, for the fruit fly and the GPU Brain, regular gunners, 240 s, all four starts; seeds 9701-9764; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SMALL-LEAD.md, RESULT): no reason to change the page. The lead on the pass takes the fruit fly from 7 to 13 of 64 head-on (8 more were needed) and the GPU Brain from 52 to 36; a 1 s lead gives 9 and makes the beam easier (51 against 29). Today's page is itself fair on these seeds: head-on 7, and 20 of 224 over four rounds",
         what: "With the trim the page's trainer fight is a contest from every start but head-on (3 of 64); the full lead fixes head-on and spoils the beam and behind.",
         how: "Registered: twenty-four arms, no engine or page change; whether a small lead or a lead on the head-on pass only is fair from every start, by rules written first.",
         why: "Head-on is the one start the page's default trainer fight still cannot win.",
