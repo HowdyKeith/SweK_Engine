@@ -21,9 +21,10 @@ export function split(ms, np) {
     const n = ms.LT.length, at = (keep) => { const k = [...Array(n).keys()].filter(keep); return { steps: k.length, ...Object.fromEntries(IDS.map((a) => [a, k.length ? median(k.map((i) => ms[a][i])) : null])) }; };
     return { contact: at((i) => np.LT[i] > 0 && np.GT[i] > 0), free: at((i) => !np.LT[i] && !np.GT[i]), all: at(() => true) };
 }
+// H181 hands both loops the same sheet at another iteration count (S), without self-contact, or with another of H177's arms as GT (device).
 /** Both arms from rest, each on its own trajectory, one step each in turn, the first alternating; crossings are counted after the clock stops. */
-export async function runSheet(name, parts, { steps = STEPS, now = () => performance.now() } = {}) {
-    const S = H35.sceneFor(name), runs = IDS.map((id) => ({ id, ...stepper(S, id, parts, true), s: createState(Float64Array.from(S.sc.rest), new Float64Array(3 * S.model.n)), ms: [], np: [], xs: [], finite: true, pins: true }));
+export async function runSheet(name, parts, { steps = STEPS, now = () => performance.now(), S = H35.sceneFor(name), contact = true, device = "GT" } = {}) {
+    const runs = IDS.map((id) => ({ id, ...stepper(S, id === "GT" ? device : id, parts, contact), s: createState(Float64Array.from(S.sc.rest), new Float64Array(3 * S.model.n)), ms: [], np: [], xs: [], finite: true, pins: true }));
     for (let n = 0; n < steps; n++) for (let j = 0; j < 2; j++) {
         const r = runs[(j + n) % 2], t = now(); await r.step(r.s, n); r.ms.push(now() - t); r.np.push(r.pairs(r.s)); r.xs.push(Float64Array.from(r.s.positions));
         r.finite = r.finite && r.s.positions.every(Number.isFinite); r.pins = r.pins && H35.pinsOn(S, r.s.positions, n);
@@ -47,8 +48,8 @@ export async function labMoves(S, L, start, end, n) {
     return most;
 }
 /** LT drives; at each step GT takes it from LT's state. A step whose ends differ by more than PAIRED_TOL is listed with how far LT's own step moves there. */
-export async function runPaired(name, parts, { steps = STEPS } = {}) {
-    const S = H35.sceneFor(name), L = stepper(S, "LT", parts, true), G = stepper(S, "GT", parts, true);
+export async function runPaired(name, parts, { steps = STEPS, S = H35.sceneFor(name), contact = true, device = "GT" } = {}) {
+    const L = stepper(S, "LT", parts, contact), G = stepper(S, device, parts, contact);
     const w = createState(Float64Array.from(S.sc.rest), new Float64Array(3 * S.model.n)), o = { steps: 0, worst: 0, worstStep: -1, overs: [], contactSteps: 0, countDiffers: 0, finite: true };
     for (let n = 0; n < steps; n++) {
         const start = H35.cloneState(w), g = H35.cloneState(w); G.sim.load(g); await L.step(w, n); await G.step(g, n);

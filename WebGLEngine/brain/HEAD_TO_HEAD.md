@@ -8455,3 +8455,39 @@ the rewrite changes nothing (still 2.37e-4). The device step the lab now runs us
 Not changed here: backlog `nedo-parallel-edge-float32`.
 
 **Predictions: 7 of 7** (checks 85%, REPRODUCED 75%, TOUCHY 75%, SIZE REACHED 60%, SAME PLACE 75%, JUMP 60%, EXPLAINED 50%).
+
+## Round H181, REGISTERED 2026-12-22 -- the lab's cloth with self-contact off, and at iteration counts set by hand, on Greener's GTX 1080
+
+**Why.** H179 moved the lab's cloth to the device step, but only what it timed: self-contact on, each sheet at the lab's own iteration count. Two gaps are left.
+With self-contact OFF the lab still runs the per-iteration path, so switching it off may now make a sheet slower. And with it ON the lab uses the device step at every
+count a person can pick (5, 10, 20), though H179 timed one count a sheet.
+
+**Arms.** Both use H176's tiled network, NeDO's released weights and the lab's exact gradient. **LT** is the lab's per-iteration path. **GT** is the resident step: with pairs found on the
+GPU when self-contact is on (H179's arm), and with no pairs and direct dispatch when it is off (H177's arm DT).
+
+**20 cells**, a cell being a sheet, a count and self-contact on or off: 12 with it off (4 sheets at 5, 10 and 20 iterations, **150 steps**) and 8 with it on (the two counts a sheet that H179 did not
+time, **300 steps**). In each, both arms run from rest on their own trajectories, interleaved step by step; then LT drives again and GT takes each step from LT's state. H179's loops, unchanged.
+
+**Checks (all must hold, else NOT WEIGHED, and nothing moves):**
+1. the adapter is hardware;
+2. in all 20 cells both arms finish, finite, pins on target;
+3. in the 4 cells of DRAPE and FOLD with self-contact on, both arms carry pairs on at least **50** steps and neither does on at least **10**;
+4. all 20 paired runs finish, finite.
+
+**Verdict, four parts:**
+- **CONTACT OFF: WORTH IT (sheets)**, naming each sheet where GT's median is at most **0.8 x LT** at the lab's own count and at most **1.0 x LT** at the other two; NOT WORTH IT if there is none;
+- **BY HAND: NOT SLOWER** if GT is at most **1.0 x LT** in all 8 cells with self-contact on (DRAPE and FOLD: over the steps in contact, and over the free ones too); else SLOWER, naming the cells;
+- **SAME STEP: AGREES** if every paired run stays within **5e-6 m**, with H179's allowance for steps where the lab's own step fails the same bar (gap at most **2.5e-4 m**, at most **2%** of the
+  cell's steps: 6 of 300, 3 of 150); else DIFFERS, naming the cells;
+- **CLEAN** if in no cell with self-contact on GT has a visible crossing on more steps than LT; else CROSSES MORE, naming them. Not CLEAN's old form (no crossing at all): 5 iterations may be too few for
+  either path to hold DRAPE apart. With self-contact off nothing stops the sheet crossing itself, so that is not graded.
+
+**What moves.** With self-contact off, each sheet that is WORTH IT and differs in none of its three cells goes to the device step. With it on, each cell that is slower, differs or crosses more goes back
+to the per-iteration path. Both are later, gated changes.
+
+**Seen before registering.** From Greener: H179's free steps on FOLD at 5 iterations, 7.67 ms against 8.36 (0.92 x), with the pair search still running; H177's DT on TWIST, 5.2 ms. On this box's emulated GPU: six
+cells for 2 or 3 steps each, to see that they run; its times say nothing about the card. Four of the cells in contact (DRAPE at 5 and 20, FOLD at 10 and 20) are being rehearsed there at
+full length as this is written. If a number here has to change for what they show, that will be an amendment, said as one, before Greener runs.
+H180 found a float32 weakness in the pair gradient GT uses, on flat cloth landing hard; the unchanged code is what is timed here.
+
+**Predictions.** Checks hold 80%. CONTACT OFF names HANG 85%, TWIST 80%, DRAPE 80%, FOLD 45%. BY HAND NOT SLOWER 75%. SAME STEP AGREES 65%. CLEAN 85%.
