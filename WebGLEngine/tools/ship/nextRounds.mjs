@@ -5954,6 +5954,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the page could offer a bigger bomber to trainers as well as jets.",
     },
     {
+        id: "bomber-gpu-beam",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-GPU-BEAM.md): the page's trainer fight with the GPU Brain as it is, with no trim for trainers that start on the beam, or with half the trim, and the first two with the fruit fly, all four starts; seeds 10001-10064; not yet flown",
+        what: "The trim took the GPU Brain's beam attack from 41 of 64 bombers down to about 10: for that pilot it overshoots, and the gun points above the bomber instead of below it.",
+        how: "Registered: twenty arms, no engine or page change; whether the beam comes back, what it costs elsewhere, and whether the fight stays fair, by rules written first.",
+        why: "The one thing the trim made worse on the page.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
