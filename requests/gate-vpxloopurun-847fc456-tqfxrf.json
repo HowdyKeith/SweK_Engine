@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopurun-847fc456-tqfxrf",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopURun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-22T09:45:15Z",
+ "commit": "847fc45656dd040421facbaf108da5134cc8780c",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round U read: VPX physics gap (gravity, speed, flipper hit, map) on one yardstick vs our sim; kick check mended; rows U0-UT from VPXLOOPU_JSON"
+}
