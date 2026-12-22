@@ -12,8 +12,9 @@
 // Point sampling at the output pixel centre by integer arithmetic ((2x+1)*w / (2*outW)), each latent at its own resolution and the mip
 // mipFor() picks; the 8-bit rounding Intel's decoder applies; saturate; quantise.
 //
-// TWO FORMS OF THE NETWORK (NETS). "loops" is one shader for every bundle; RESULTS 9 to 11 of brain/TSNC_RIG_RUNSHEET.md measured it, and it is the default. "packed" is written for one bundle's sizes; inside a material on a
-// GTX 1080 it was 90 (low) and 14 (high) times faster (RESULT 12). What it saves in this pass, compile time counted, is the study tsnc-packed-decode's question, and that run decides the default.
+// TWO FORMS OF THE NETWORK (NETS). "packed", the default, is written for one bundle's sizes; "loops" is one shader for every bundle, what RESULTS 9 to 11 of brain/TSNC_RIG_RUNSHEET.md measured, kept as the reference.
+// RESULT 13 (GTX 1080, 18 bundles, 2048): packed takes 0.84 ms of GPU time at low and 10.3 at high where loops takes 47.6 and 173.8, and no value of any image differs by more than one level. ITS PRICE IS THE COMPILE: 0.2 s
+// at low and 0.7 s at high the first time, against 0.15 s, so a page that loads one high bundle once, with nothing cached, is 0.4 s slower. makeDecoder keeps the pipelines it has built, so more bundles of the shape do not pay again.
 "use strict";
 import { mipFor } from "./tsncDecode.js";
 
@@ -200,14 +201,25 @@ export function genMips(device, t, mips) {
     device.queue.submit([enc.finish()]);
 }
 
+/** The pipelines already built, per device, by their text. Bundles of one shape share a text, and building one can take longer than decoding with it. */
+const built = new WeakMap();
+function pipelineFor(device, code, images) {
+    if (!built.has(device)) built.set(device, new Map());
+    const kept = built.get(device);
+    if (!kept.has(code)) {
+        const module = device.createShaderModule({ code }), made = device.createRenderPipelineAsync({ layout: "auto", vertex: { module, entryPoint: "vs" },
+            fragment: { module, entryPoint: "fs", targets: Array.from({ length: images }, () => ({ format: "rgba8unorm" })) } });
+        kept.set(code, made); made.catch(() => kept.delete(code));
+    }
+    return kept.get(code);
+}
+
 /**
- * The decode pass for bundle b at outW x outH, ready to draw: { net, compileMs, draw(pass, times), destroy }. compileMs runs from the shader's text to the finished pipeline. draw covers every pixel of the pass's
+ * The decode pass for bundle b at outW x outH, ready to draw: { net, compileMs, draw(pass, times), destroy }. compileMs runs from the shader's text to the finished pipeline, and is next to nothing when this device has built that text before. draw covers every pixel of the pass's
  * b.images rgba8unorm targets `times` times. `code` compiles another text in place of the net's own; it must keep its bindings (the study tsnc-packed-decode uses it to defeat the compiler's caches).
  */
-export async function makeDecoder(device, b, up, outW, outH = outW, { net = "loops", code = decoderWgsl(b, outW, outH, net) } = {}) {
-    const t0 = performance.now(), module = device.createShaderModule({ code });
-    const pipeline = await device.createRenderPipelineAsync({ layout: "auto", vertex: { module, entryPoint: "vs" },
-        fragment: { module, entryPoint: "fs", targets: Array.from({ length: b.images }, () => ({ format: "rgba8unorm" })) } });
+export async function makeDecoder(device, b, up, outW, outH = outW, { net = "packed", code = decoderWgsl(b, outW, outH, net) } = {}) {
+    const t0 = performance.now(), pipeline = await pipelineFor(device, code, b.images);
     const compileMs = performance.now() - t0, words = net === "packed" ? packLayers(b).data : paramWords(b, outW, outH), lat = (i) => (up.tex[i] || up.dummy).createView();
     const ubuf = device.createBuffer({ size: words.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); device.queue.writeBuffer(ubuf, 0, words);
     const entries = net === "packed" ? [{ binding: 0, resource: { buffer: ubuf } }, ...b.latents.map((_, i) => ({ binding: 1 + i, resource: lat(i) }))]
@@ -218,7 +230,7 @@ export async function makeDecoder(device, b, up, outW, outH = outW, { net = "loo
 }
 
 /** Decode on the GPU into one rgba8unorm texture (full mip chain) per image, with one of NETS. Returns { tex: GPUTexture[], mips, ms, compileMs } -- ms from submit to the queue draining. */
-export async function decodeGpu(device, b, up, outW, outH = outW, { net = "loops" } = {}) {
+export async function decodeGpu(device, b, up, outW, outH = outW, { net = "packed" } = {}) {
     const dec = await makeDecoder(device, b, up, outW, outH, { net }), imgs = Array.from({ length: b.images }, () => makeImageTexture(device, outW)), enc = device.createCommandEncoder();
     const pass = enc.beginRenderPass({ colorAttachments: imgs.map((im) => ({ view: im.t.createView({ baseMipLevel: 0, mipLevelCount: 1 }), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 1] })) });
     dec.draw(pass); pass.end();

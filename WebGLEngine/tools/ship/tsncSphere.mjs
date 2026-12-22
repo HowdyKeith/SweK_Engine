@@ -13,7 +13,7 @@ export const SETTINGS = Object.freeze({ N: 2048, W: 1920, H: 1080, views: Object
 export const FRAME_60_MS = 1000 / 60, SAME_WITHIN = 2, SAME_SHARE = 0.999, PAGE_TIMEOUT_MS = 300000;
 export { SOURCES };
 
-/** Part 1's page script, one bundle: args { b64, ...SETTINGS, sameWithin }. Only numbers come back. */
+/** (The maps decoded at load come from `net: "loops"`, as in RESULT 12; decodeGpu's default has been the packed form since RESULT 13.) Part 1's page script, one bundle: args { b64, ...SETTINGS, sameWithin }. Only numbers come back. */
 export const PAGE_SCRIPT = `async (a) => {
   const step = (s) => console.log("[swek-step] " + s);
   try {
@@ -28,7 +28,7 @@ export const PAGE_SCRIPT = `async (a) => {
     const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const b = T.parseTsnc(u8); if (b.images !== 3) return { error: "expected 3 images, the bundle has " + b.images };
     step("decode at load");
-    const up = G.uploadBundle(dev, b), dec = await G.decodeGpu(dev, b, up, a.N), scene = await M.makeScene(dev, b, up, dec.tex, a.N);
+    const up = G.uploadBundle(dev, b), dec = await G.decodeGpu(dev, b, up, a.N, a.N, { net: "loops" }), scene = await M.makeScene(dev, b, up, dec.tex, a.N);
     const { W, H } = a, target = dev.createTexture({ size: [W, H], format: "rgba8unorm", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC }), tv = target.createView();
     const qs = dev.createQuerySet({ type: "timestamp", count: 2 }), qb = dev.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }), qr = dev.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     const timed = async (way, times) => {   // GPU milliseconds of one render pass that draws the sphere "times" times

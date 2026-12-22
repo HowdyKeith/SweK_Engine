@@ -132,7 +132,7 @@ $("go").onclick = async () => {
     const dev = await getDevice(); const useGpu = $("path").value === "auto" && dev && dev.hasBC; let imgs, ms, how; gpuTex = null;
     if (useGpu) {
       say("uploading latents to the GPU ..."); const t0 = performance.now(); const up = uploadBundle(dev, bundle); await dev.queue.onSubmittedWorkDone(); const upMs = performance.now() - t0;
-      say("decoding " + N + "x" + N + " on the GPU ..."); const r = await decodeGpu(dev, bundle, up, N); ms = r.ms; how = `GPU (WGSL), upload ${upMs.toFixed(0)} ms, decode ${ms.toFixed(1)} ms`;
+      say("decoding " + N + "x" + N + " on the GPU ..."); const r = await decodeGpu(dev, bundle, up, N); ms = r.ms; how = `GPU (WGSL), upload ${upMs.toFixed(0)} ms, shader ${r.compileMs.toFixed(0)} ms, decode ${ms.toFixed(1)} ms`;
       imgs = []; for (const t of r.tex) imgs.push(await readTexture(dev, t, N)); gpuTex = r.tex; up.destroy();
     } else {
       if (N > 1024) { if (!confirm(`The JavaScript path takes about ${Math.round(N * N / 1048576 * 1.9)} s at ${N}x${N} and the page will freeze meanwhile. Continue?`)) { $("go").disabled = false; say("cancelled"); return; } }

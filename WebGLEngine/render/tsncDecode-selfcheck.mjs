@@ -214,7 +214,7 @@ console.log("8. the WGSL decoder against decodeCpu on a synthetic bundle (browse
             const out = [], asked = [undefined, ...G.NETS.map((net) => ({ net }))];   // no options at all is the default
             for (const [f, b64] of a.files.entries()) { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
             const b = T.parseTsnc(u8), up = G.uploadBundle(dev, b);
-            for (const N of a.sizes) for (const o of asked) { texts.length = 0; const r = await G.decodeGpu(dev, b, up, N, N, o), ran = texts[0].includes("PackedNet") ? "packed" : "loops", cpu = T.decodeCpu(b, N); for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, over = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) over++; } out.push({ f, net: o ? o.net : "default", ran, N, k, mx, over }); } } up.destroy(); }
+            for (const N of a.sizes) for (const o of asked) { texts.length = 0; const r = await G.decodeGpu(dev, b, up, N, N, o), ran = !texts.length || !/struct Out/.test(texts[0]) ? "kept" : texts[0].includes("PackedNet") ? "packed" : "loops", cpu = T.decodeCpu(b, N); for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, over = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) over++; } out.push({ f, net: o ? o.net : "default", ran, N, k, mx, over }); } } up.destroy(); }
             return { out, errs, keep: ad.features.size >= 0 }; }` });
         if (r.skipped) skip("WGSL decode equals decodeCpu", r.reason);
         else if (!r.ok) ok("the browser run completed", false, String(r.reason || "").slice(0, 200));
@@ -223,7 +223,9 @@ console.log("8. the WGSL decoder against decodeCpu on a synthetic bundle (browse
             const res = r.result;
             ok("no GPU validation errors", res.errs.length === 0, res.errs.join("; "));
             const rows = res.out; ok(`all ${rows.length} comparisons ran: 64, 16 and 128 (an upsample past the 64 latents), three images of the first bundle and four of the second, by default and in each form`, rows.length === 63);
-            ok("each form ran the shader it is named for (the images agree, so they cannot show it), and the default is loops until brain/TSNC_RIG_RUNSHEET.md's rule says otherwise", rows.every((x) => x.ran === (x.net === "packed" ? "packed" : "loops")));
+            // by default, then loops, then packed, at each size: what was compiled. The images agree, so they cannot show which form ran.
+            const seq = [0, 1].map((f) => rows.filter((x) => x.f === f && x.k === 0).map((x) => x.ran).join(" "));
+            ok("the default is packed (brain/TSNC_RIG_RUNSHEET.md RESULT 13), loops runs loops, and a text this device has compiled is not compiled again: packed once per bundle and size, loops once per image count", seq.every((q) => q === "packed loops kept packed kept kept packed kept kept"), seq.join(" | "));
             for (const net of ["default", ...NETS]) for (const f of [0, 1]) { const q = rows.filter((x) => x.net === net && x.f === f), worst = Math.max(...q.map((x) => x.mx)), over = q.reduce((a, x) => a + x.over, 0);
                 ok(`${net}, ${f ? "6->10->7->12 SiLU, two latents, four images" : "12->16->16->9 ReLU, four latents"}: differs from decodeCpu by at most 1 in 8 bits on every pixel of every image (float32 against float64 rounding)`, q.length > 0 && worst <= 1 && over === 0, `worst ${worst}, values over 1: ${over}`); }
         }

@@ -50,7 +50,9 @@ All 18 `low` and `high` bundles from the rig parse in `render/tsncDecode.js`, an
 
 The port is right (RESULT 11): against INTEL'S OWN GPU decoder on the same card, our WGSL differs by 1 level on 2 to 14 values in a million and by nothing else, on all 54 images. Intel's CPU and GPU decoders differ from each other by up to 10 levels, on the same images as ours do, so the gap is GPU against CPU decoding and not a fault in the port. Our JavaScript decoder is close to Intel's CPU decoder (at most 2 levels, 55 to 63 dB) but not identical to it.
 
-It can be read directly by a material (RESULT 12, GTX 1080, 1920x1080 with every pixel covered). Decoding in the fragment shader, with the network's sizes written into the shader and its weights packed as 4x4 matrices, costs 0.57 ms a frame at `low` and 9.7 ms at `high`; ordinary mipmapped textures cost 0.13 ms. The same network written as loops, which is what our decoder still uses, costs 51 and 135 ms. So at `low` a game could keep only the bundle in GPU memory and decode as it draws; at `high`, decode at load. The catch: one point sample and no mips, so surfaces seen small would shimmer.
+It can be read directly by a material (RESULT 12, GTX 1080, 1920x1080 with every pixel covered). Decoding in the fragment shader, with the network's sizes written into the shader and its weights packed as 4x4 matrices, costs 0.57 ms a frame at `low` and 9.7 ms at `high`; ordinary mipmapped textures cost 0.13 ms. The same network written as loops costs 51 and 135 ms. So at `low` a game could keep only the bundle in GPU memory and decode as it draws; at `high`, decode at load. The catch: one point sample and no mips, so surfaces seen small would shimmer.
+
+Decoding once at load (RESULT 13, all 18 bundles, one 2048 set) now uses the packed network too: 0.84 ms of GPU time at `low` and 10.3 at `high`, where the loops took 47.6 and 173.8, with images that differ by one level on at most 359 of 12.6 million values. Waiting for it takes 10.6 and 20.9 ms, 5 and 9 times less than before. The price is compiling its shader the first time a bundle shape is seen: 0.2 s at `low`, 0.7 s at `high`. Thirty sets come out far ahead; one `high` set loaded once, with nothing cached, comes out 0.4 s behind.
 
 ## What this does not say
 
@@ -64,6 +66,5 @@ It can be read directly by a material (RESULT 12, GTX 1080, 1920x1080 with every
 ## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
 
 - `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); decoding in a material shader is timed and the live sphere holds on a real GPU (RESULT 12). Left: `test2.tsnc`, not decoded yet.
-- `tsnc-packed-decoder`: our decoder has the packed network as an option; the study `tsnc-packed-decode` (built, not yet run) measures what it saves at load, compile time counted, and decides the default.
 - `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
 - A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.

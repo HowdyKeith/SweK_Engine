@@ -15,6 +15,7 @@ export function bundleFiles(names, preset, dir) {
 }
 
 /**
+ * (`net: "loops"`: RESULT 9 measured that form, so that is the form this study runs; decodeGpu's default has been the packed one since RESULT 13.)
  * The script the browser runs for ONE bundle (args { b64, parityN, sizes, reps }). Returns { error } or the measurements. `decodeGpu`'s ms is submit to the queue draining for the decode pass only.
  */
 export const PAGE_SCRIPT = `async (a) => {
@@ -29,7 +30,7 @@ export const PAGE_SCRIPT = `async (a) => {
     const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     let t = performance.now(); const b = T.parseTsnc(u8); const parseMs = performance.now() - t;
     t = performance.now(); const up = G.uploadBundle(dev, b); await dev.queue.onSubmittedWorkDone(); const uploadMs = performance.now() - t;
-    const N = a.parityN, r = await G.decodeGpu(dev, b, up, N), cpu = T.decodeCpu(b, N), maxDiff = [], over = [], over2 = [], over4 = [];
+    const N = a.parityN, r = await G.decodeGpu(dev, b, up, N, N, { net: "loops" }), cpu = T.decodeCpu(b, N), maxDiff = [], over = [], over2 = [], over4 = [];
     for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, o = 0, o2 = 0, o4 = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) o++; if (d > 2) o2++; if (d > 4) o4++; } maxDiff.push(mx); over.push(o); over2.push(o2); over4.push(o4); }
     r.tex.forEach((x) => x.destroy());
     // THE PROBE (added after the first real-GPU trial, see the run sheet): the hardware's own BC1 read of each latent's mip 0 (top-left S x S texels, textureLoad in a fragment shader) against bc1Texel
@@ -44,7 +45,7 @@ export const PAGE_SCRIPT = `async (a) => {
       probe.push({ latent: i, size: S, maxDiff: mx, texelsDiffering: differ, texelsOver1: o1, texels: S * S });
     }
     const timing = [];
-    for (const S of a.sizes) { const runs = []; for (let i = 0; i < a.reps + 1; i++) { const q = await G.decodeGpu(dev, b, up, S); runs.push(q.ms); q.tex.forEach((x) => x.destroy()); } timing.push({ N: S, firstMs: runs[0], runs: runs.slice(1) }); }
+    for (const S of a.sizes) { const runs = []; for (let i = 0; i < a.reps + 1; i++) { const q = await G.decodeGpu(dev, b, up, S, S, { net: "loops" }); runs.push(q.ms); q.tex.forEach((x) => x.destroy()); } timing.push({ N: S, firstMs: runs[0], runs: runs.slice(1) }); }
     up.destroy();
     return { images: b.images, activation: b.activation, fileBytes: b.fileBytes, latents: b.latents.map((l) => [l.width, l.height, l.nMips]), parseMs, uploadMs, parity: { N, maxDiff, over1: over, over2, over4 }, probe, timing, errs };
   } catch (e) { return { error: String(e && e.stack || e).slice(0, 400) }; }

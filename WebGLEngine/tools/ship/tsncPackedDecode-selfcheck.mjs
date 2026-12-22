@@ -7,10 +7,10 @@
 // S4 the count of values off by more than one ignored ........ 1. S5 the largest difference ignored ........ 2. S6 different images fail the job ........ 1. S7 blank images accepted ........ 2. S8 NaN from decodeCpu accepted ........ 1. S9 cheap
 // repeats not noticed ........ 1. S10 GPU errors ignored ........ 1. S11 zero times accepted ........ 1. S12 first wall run kept ........ 1. S13 a load without its compile ........ 1. S14 rule needs one preset ........ 1. S15 rule forgets the
 // images ........ 1. S16 rule with a bundle missing ........ 1. S17 rule at the smallest size ........ 3. S18 half means as fast ........ 1. S19 RESULT 9 not compared ........ 1. S20 done file for a failed bundle ........ 1. S21 a trial kept as the
-// run ........ 1. S22 no resume ........ 2. S23 trial not said ........ 1. S24 activation names swapped ........ 1. On the page: P1 loops compared with loops ........ 1. P2 packed never asked for ........ 1. P3 swapped not swapped ........ 1.
-// P4 packed timed as loops ........ 1. P5 the same constant every time ........ 3. P6 repeats not drawn ........ 1. P7 only alpha compared ........ 1. On render/tsncGpu.js: G3 matrix transposed ........ 9. G4 packed reads the next texel ........ 9.
-// G5 activation on the last layer ........ 6. G6 latents in the wrong order ........ 10. G7 one image written twice ........ 9. G8 draws ignore their count ........ 1. G10 the caller's text ignored ........ FIRST RUN 0 red: the page asked for a
-// cold compile and nothing saw that it got a cached one. The row now reads the text that was compiled, not the text that was asked for: 2. (G1 the form asked for ignored, G2 packed already the default, G9 an unknown form accepted: 1 each, in
+// run ........ 1. S22 no resume ........ 2. S23 trial not said ........ 1. S24 activation names swapped ........ 1. On the page: P1 loops compared with loops ........ 1. P2 packed never asked for ........ 2. P3 swapped not swapped ........ 3.
+// P4 packed timed as loops ........ 3. P5 the same constant every time ........ 7. P6 repeats not drawn ........ 1. P7 only alpha compared ........ 1. On render/tsncGpu.js: G3 matrix transposed ........ 9. G4 packed reads the next texel ........ 9.
+// G5 activation on the last layer ........ 6. G6 latents in the wrong order ........ 10. G7 one image written twice ........ 9. G8 draws ignore their count ........ 1. G11 kept pipelines not told apart ........ 3. P8 the warm-up drawn with packed ........ 2. O1 an old study left on the default ........ 1. G10 the caller's text ignored ........ FIRST RUN 0 red: the page asked for a
+// cold compile and nothing saw that it got a cached one. The row now reads the text each draw used, not the text that was asked for: 6. (G1 the form asked for ignored, G2 the default, G9 an unknown form accepted, G12 no pipeline kept: 1 each, in
 // render/tsncDecode-selfcheck.mjs.) A row that TIMED a doubled pass went red on G1 and G2 for no reason but a busy box; it counts the draws now.
 "use strict";
 import fs from "node:fs";
@@ -48,6 +48,24 @@ function build({ layers, latents, activation = 0, valuesType = 1, version = 2 })
     return new Uint8Array(Buffer.concat([...head, netBuf, ...latBufs]));
 }
 const colMajor = (W) => { const rows = W.length, cols = W[0].length, a = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) a.push(W[r][c]); return a; };   // from a ROW-MAJOR W[r][c]
+
+/** Runs IN THE PAGE, between it and render/tsncGpu.js: hands `packed` its latents in the wrong order, and writes down every decoder asked for, the shader every decode really drew with, and how many times. */
+function spy(G0) {
+    const saw = { log: [], draws: [], cold: [] }, textOf = new Map(), D = GPUDevice.prototype, E = GPURenderPassEncoder.prototype, { createShaderModule, createRenderPipelineAsync } = D, { setPipeline, draw } = E; let now = "";
+    D.createShaderModule = function (x) { const m = createShaderModule.call(this, x); textOf.set(m, x.code); return m; };
+    D.createRenderPipelineAsync = async function (x) { const p = await createRenderPipelineAsync.call(this, x); textOf.set(p, textOf.get(x.fragment.module)); return p; };
+    E.setPipeline = function (p) { now = textOf.get(p) || ""; return setPipeline.call(this, p); };
+    E.draw = function (n, k = 1) {
+        if (/struct Out/.test(now)) {   // a decode, and not the filling of a mip
+            const cold = /if \(X == 1000000u\) \{ r\.o0\.x = 0\.\d{7}; \}/.test(now); if (cold) saw.cold.push(now);
+            saw.draws.push((now.includes("PackedNet") ? (/return max\(/.test(now) ? "packedReLU" : "packedSiLU") : "loops") + (cold ? "Cold" : "") + k);
+        }
+        return draw.call(this, n, k);
+    };
+    const turned = (l) => l.map((_, i) => l[i ^ 1]);
+    return { saw, G: { ...G0, makeDecoder(d, b, up, w, h, o) { saw.log.push([b.activation, o.net, w, !!o.code].join(" ")); return G0.makeDecoder(d, b, up, w, h, o); },
+        decodeGpu: (d, b, up, w, h, o) => (o.net === "packed" ? G0.decodeGpu(d, { ...b, latents: turned(b.latents) }, { ...up, tex: turned(up.tex) }, w, h, o) : G0.decodeGpu(d, b, up, w, h, o)) } };
+}
 
 const MS = { loops: 50, packed: 20, swapped: 30 }, TIMES = { loops: 1, packed: 10, swapped: 10 };   // a whole pass, and the draws in it: 50, 2 and 3 ms a decode
 const size = (over = {}) => ({ times: TIMES, ms: Object.fromEntries(W.PASSES.map((p) => [p, [999, 1, 1.1, 0.9, 1.2, 0.8, 1].map((k) => (k === 999 ? 999 : k * MS[p]))])), twice: Object.fromEntries(W.PASSES.map((p) => [p, 2 * MS[p]])), ...over });
@@ -130,8 +148,8 @@ console.log("5. the page script in a browser, on synthetic bundles");
             return Buffer.from(build({ layers: L, activation, latents: [lat(64, 64, 4), lat(64, 64, 4), lat(32, 32, 3), lat(32, 32, 3)] })).toString("base64");
         };
         const o = { engineRoot: ENG, timeoutMs: 100000, launchArgs: [...PRESENT_ARGS], script: W.PAGE_SCRIPT }, args = { ...W.SETTINGS, sizes: [32, 64], cpuN: 32, rounds: 3, wallRuns: 2, compiles: 2, warmMs: 1, targetMs: 5, maxTimes: 4, passes: [...W.PASSES] };
-        // and one page whose packed decoder is broken on purpose (it reads its latents in the wrong order), to show the comparison sees it; the same page writes down the text every decoder it makes really compiles, and the count of every draw
-        const broken = W.PAGE_SCRIPT.replace('G = await import("/render/tsncGpu.js");', 'G0 = await import("/render/tsncGpu.js"), log = [], G = { ...G0, makeDecoder: async (d, b, up, w, h, opt) => { let text = ""; d.createShaderModule = (x) => { text = x.code; return GPUDevice.prototype.createShaderModule.call(d, x); }; const dec = await G0.makeDecoder(d, b, up, w, h, opt); delete d.createShaderModule; log.push([b.activation, opt.net, w, text]); return dec; }, decodeGpu: (d, b, up, w, h, opt) => G0.decodeGpu(d, opt.net === "packed" ? { ...b, latents: b.latents.map((l, i) => b.latents[i ^ 1]) } : b, opt.net === "packed" ? { ...up, tex: up.tex.map((t, i) => up.tex[i ^ 1]) } : up, w, h, opt) }, draws = [], draw = GPURenderPassEncoder.prototype.draw; GPURenderPassEncoder.prototype.draw = function (n, k = 1) { draws.push(k); return draw.call(this, n, k); };').replace("sizes, errs };", "sizes, errs, log, draws };");
+        // and one page whose packed decoder is broken on purpose (it reads its latents in the wrong order), to show the comparison sees it; the same page writes down which shader every draw really used, and how often it drew
+        const broken = W.PAGE_SCRIPT.replace('G = await import("/render/tsncGpu.js");', () => `G0 = await import("/render/tsncGpu.js"), spied = (${spy})(G0), G = spied.G;`).replace("sizes, errs };", "sizes, errs, ...spied.saw };");
         const [t0, t1, t2, wrong, junk] = await Promise.all([...[0, 1, 2].map((a) => runInEngineOrigin({ ...o, args: { ...args, b64: synth(a) } })), runInEngineOrigin({ ...o, script: broken, args: { ...args, b64: synth(0) } }), runInEngineOrigin({ ...o, args: { ...args, b64: Buffer.alloc(2000, 65).toString("base64") } })]);
         for (const [i, t] of [t0, t1, t2].entries()) {
             const row = W.rowOf(base, t), what = ["ReLU", "SiLU", "GELU"][i], all = Object.values(row.same || {}).flat();
@@ -141,12 +159,13 @@ console.log("5. the page script in a browser, on synthetic bundles");
         }
         const w = W.rowOf(base, wrong);
         ok("a packed decoder that reads its latents in the wrong order is seen, by the comparison and by decodeCpu", broken !== W.PAGE_SCRIPT && w.imagesHeld === false && !w.ok && /`packed` is \d+ levels from decodeCpu/.test(w.problems[0] || ""), J(w.problems) + J(w.findings).slice(0, 160));
-        const { log = [], draws = [], sizes: timed = {} } = wrong.result || {}, isCold = (l) => /if \(X == 1000000u\) \{ r\.o0\.x = 0\.\d{7}; \}/.test(l[3]), plain = log.filter((l) => !isCold(l)).map((l) => l.slice(0, 3).join(" ")), cold = log.filter(isCold);
-        ok("what is timed is what its name says: loops, packed, and packed with the other activation, at each size, after one warm-up of loops", log.every((l) => l[3].includes("PackedNet") === (l[1] === "packed")) && J(plain) === J(["0 loops 64", ...[32, 64].flatMap((N) => [`0 loops ${N}`, `0 packed ${N}`, `1 packed ${N}`])]), plain.join(", "));
-        ok("the four cold compiles are two of each form at the largest size, and no two texts are alike", J(cold.map((l) => l.slice(0, 3).join(" "))) === J(["0 loops 64", "0 packed 64", "0 loops 64", "0 packed 64"]) && new Set(cold.map((l) => l[3])).size === 4);
+        const { log = [], draws = [], cold = [], sizes: timed = {} } = wrong.result || {}, said = draws.join(" "), pair = "loops1 packedReLU1 ";
+        ok("the decoders asked for: loops to warm up, two cold ones of each form at the largest size, then loops, packed and packed with the other activation at each size", J(log) === J(["0 loops 64 false", "0 loops 64 true", "0 packed 64 true", "0 loops 64 true", "0 packed 64 true", ...[32, 64].flatMap((N) => [`0 loops ${N} false`, `0 packed ${N} false`, `1 packed ${N} false`])]), log.join(", "));
+        ok("what drew is what its name says, up to the timed passes: images at two sizes, the warm-up, the cold shaders, the wall runs", new RegExp(`^${pair}${pair}(loops1 )+(loopsCold1 packedReLUCold1 ){2}${pair}${pair}loops1 loops1 packedReLU1 packedReLU1 packedSiLU1 packedSiLU1 `).test(said), said.slice(0, 260));
+        ok("no two of the four cold texts are alike", cold.length === 4 && new Set(cold).size === 4);
+        const want = Object.values(timed).flatMap(({ times }) => { const t = (k) => ["loops", "packedReLU", "packedSiLU"].map((n, i) => n + k * times[W.PASSES[i]]); return ["loops1", "loops1", "packedReLU1", "packedReLU1", "packedSiLU1", "packedSiLU1", ...t(1), ...t(1), ...t(1), ...t(2)]; });
+        ok("a pass draws as often as it is divided by, and the doubled one twice that: every timed draw, in order (counted and not timed, because a busy box makes a time wander)", want.length === 36 && J(draws.slice(-want.length)) === J(want), draws.slice(-want.length).join(" "));
         ok("two cold compiles and two wall runs came back for each form", NETS.every((n) => t0.result.compile[n].length === 2 && t0.result.wall[n].length === 2 && t0.result.compile[n].every((x) => x.ms > 0 && x.firstPassMs > 0)));
-        const want = Object.values(timed).flatMap(({ times }) => { const t = W.PASSES.map((p) => times[p]); return [1, 1, 1, 1, 1, 1, ...t, ...t, ...t, ...t.map((k) => 2 * k)]; });
-        ok("a pass draws as often as it is divided by, and the doubled one twice that: every timed draw's count, in order (counted and not timed, because a busy box makes a time wander)", want.length === 36 && J(draws.slice(-want.length)) === J(want), draws.slice(-want.length).join(","));
         ok("a file that is not a bundle is an error, not a hang", junk.ok && /tsnc: bad magic/.test((junk.result || {}).error || ""), J(junk.result).slice(0, 160));
     });
 }
@@ -155,6 +174,8 @@ console.log("6. the text, the command and the registry");
 {
     const cmd = fs.readFileSync(path.join(ENG, "tools/ship/tsncPackedStudy.mjs"), "utf8"), e = SJ.studyOf("tsnc-packed-decode"), b = { activation: 0, images: 3, layers: [[16, 12], [16, 16], [9, 16]].map(([w, h]) => ({ width: w, height: h, rowStride: w, weights: new Float32Array(w * h), bias: new Float32Array(w) })), latents: [64, 64, 32, 32].map((s) => ({ width: s, height: s, nMips: 1, mips: [{ w: s, h: s }] })) };
     ok("both texts have exactly one place for the constant that keeps a compile cold, and the page draws a new constant each time", NETS.every((n) => decoderWgsl(b, 64, 64, n).split("\n  return r;").length === 2) && /"  return r;"/.test(W.PAGE_SCRIPT) && /Math\.random\(\)/.test(W.PAGE_SCRIPT));
+    const calls = Object.fromEntries(["tsncWebgpuDecode", "tsncWebgpuPsnr", "tsncIntelCompare", "tsncSphere"].map((n) => [n, fs.readFileSync(path.join(ENG, `tools/ship/${n}.mjs`), "utf8").match(/G\.decodeGpu\([^;]*?(?=\)[,;])/g) || []]));
+    ok("the studies behind RESULTS 9 to 12 still run the form they measured, now that decodeGpu's default is the other one", Object.values(calls).every((l) => l.length >= 1 && l.every((c) => /\{ net: "loops" \}$/.test(c))) && Object.values(calls).flat().length === 5, J(calls).slice(0, 400));
     ok("the command has no exports, and asks for the hardware flags", !/^export /m.test(cmd) && /HARDWARE_ARGS/.test(cmd));
     ok("the registry holds tsnc-packed-decode: a fly entry, one part, this command, render/tsnc-packed-decode.json", e && e.mode === "fly" && e.parts === 1 && J(e.argv(1, 1, "d", "C")) === J(["tools/ship/tsncPackedStudy.mjs", "--cache", "C"]) && J(e.produces) === J(["render/tsnc-packed-decode.json"]) && SJ.flyProblems(e).length === 0);
     const held = ["PASSES", "SETTINGS", "SAME_MISS", "SAME_WORST", "CPU_WORST", "RESULT9_WALL", "WALL_WITHIN", "BUNDLES", "PAGE_TIMEOUT_MS", "SOURCES", "PAGE_SCRIPT", "sizeOf", "rowOf", "summarise", "runStudy"];

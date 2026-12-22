@@ -28,7 +28,7 @@ export const PAGE_SCRIPT = `async (a) => {
       if (bm.width !== N || bm.height !== N) return { error: "a source image is " + bm.width + "x" + bm.height + ", not " + N };
       const cv = new OffscreenCanvas(N, N), cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, 0, 0); src.push(cx.getImageData(0, 0, N, N).data);
     }
-    const up = G.uploadBundle(dev, b), r = await G.decodeGpu(dev, b, up, N), gpu = [];
+    const up = G.uploadBundle(dev, b), r = await G.decodeGpu(dev, b, up, N, N, { net: "loops" }), gpu = [];
     for (let k = 0; k < 3; k++) gpu.push(await G.readTexture(dev, r.tex[k], N));
     r.tex.forEach((x) => x.destroy()); up.destroy();
     const cpu = T.decodeCpu(b, N);
