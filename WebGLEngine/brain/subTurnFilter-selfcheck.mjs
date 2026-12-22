@@ -14,6 +14,9 @@
 //   5  THE FLIGHTS     the base values are the control; another interval is another flight; determinism; the record
 //   6  THE STUDY       the registered judgements at each boundary, the cells, the command's arguments
 "use strict";
+// v4951 (the ship's rig verify) -- the --write row compared the command's NATIVE path (path.join) with a forward-slash endsWith, so it went red on the win32 rig;
+// it now normalises separators before comparing. SABOTAGE (run, then tools/ship/subFilterVariantsStudy.mjs restored md5-identical): its output file named .json
+// instead of .jsonl -> 2 RED, by name: the arms row and this write row, on linux.
 import * as TF from "./subTurnFilter.mjs";
 import * as NZ from "./subNoiseNav.mjs";
 import * as R from "./subReactNav.mjs";
@@ -137,7 +140,7 @@ console.log("\n6. THE STUDY");
     const errs = []; const cmd = (a, io = {}) => V.command(a, { out: () => {}, err: (m) => errs.push(m), exists: () => false, controls: () => ({ ok: true, checked: 0, bad: [] }), fly: (p, sc, arm, b) => ({ arm, behaviour: b, seed: sc.seed, status: "reached", reached: true, t: 1, path: 1, ticks: 1, velErrMedian: 0.1 }), ...io });
     ok("!! the command refuses an unknown set or argument, --write with dev, --write with --seeds, bad numbers, and a second write of HELD36", cmd(["--set", "x"]) === 2 && cmd(["--bogus"]) === 2 && cmd(["--write"], { writeFile: () => {} }) === 2 && cmd(["--set", "held36", "--seeds", "2", "--write"]) === 2 && cmd(["--seeds", "0"]) === 2 && cmd(["--seeds", "1.5"]) === 2 && cmd(["--set", "held36", "--write"], { exists: () => true, writeFile: () => { throw new Error("wrote a second HELD36"); } }) === 2);
     let wrote = null;
-    ok("--set held36 --write writes one line per flight (60 x 3 x 13 = 2340) to brain/subFilterVariantsHeld36.jsonl", cmd(["--set", "held36", "--write"], { writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote[0].endsWith("brain/subFilterVariantsHeld36.jsonl") && wrote[1].trim().split("\n").length === 2340 && JSON.parse(wrote[1].split("\n")[0]).set === "held36");
+    ok("--set held36 --write writes one line per flight (60 x 3 x 13 = 2340) to brain/subFilterVariantsHeld36.jsonl", cmd(["--set", "held36", "--write"], { writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote[0].replace(/\\/g, "/").endsWith("brain/subFilterVariantsHeld36.jsonl") && wrote[1].trim().split("\n").length === 2340 && JSON.parse(wrote[1].split("\n")[0]).set === "held36");
     const order = []; cmd(["--set", "dev", "--seeds", "1"], { fly: (p, sc, arm, b) => { order.push(`${b}|${arm}`); return { arm, behaviour: b, seed: sc.seed, status: "reached", reached: true, t: 1, path: 1, ticks: 1, velErrMedian: 0.1 }; } });
     ok("the flights go scenario-major, then behaviour, then arm (the arm list's order)", order.length === 39 && order[0] === "react-none|any+replan" && order[12] === "react-none|imm@6" && order[13] === "react-turn|any+replan");
 }

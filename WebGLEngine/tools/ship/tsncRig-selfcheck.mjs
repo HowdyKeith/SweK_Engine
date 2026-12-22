@@ -7,6 +7,11 @@
 //
 // Holds tools/ship/tsncRig.mjs (the argument builders, the readers of the encoder's text, the presets, and `runStudy`) and the three registry entries of tools/ship/studyJobs.mjs that hand it to the peer runner.
 "use strict";
+// v4951 (the ship's rig verify) -- the fake box now holds native paths (see allFiles). SABOTAGES of tools/ship/tsncRig.mjs, each run on linux and under a win32 path
+// emulation (path.join etc. swapped for path.win32, process.platform win32), each restored md5-identical: TR1 exeName never adds .exe -> 1 RED on linux and 1 under the
+// emulation (row 1); TR2 encoderArgs builds its paths by '/' concatenation -> 0 RED ON LINUX, said plainly: on POSIX the two spellings are the same string, so only a
+// Windows box can see this class -- 1 RED under the emulation (row 1); TR3 the source-image check by '/' concatenation -> 0 red on linux, 6 RED under the emulation
+// (rows 4 to 9). Row 11 reads a real file and cannot run under the emulation at all; that red is the emulation's, and the rig did not report it.
 import * as R from "./tsncRig.mjs";
 import * as SJ from "./studyJobs.mjs";
 import fs from "node:fs";
@@ -32,11 +37,14 @@ function box({ files = [], encode = { code: 0, stdout: "PSNR 41.5 dB\nPSNR 38.2 
     return { io, calls, fsx };
 }
 const ENV = { bin: "/b", sets: "/s", cache: "/c", python: { cmd: "python3", args: [] }, scoreScript: "/score.py" };
-const allFiles = (preset) => ["/b/tsnc-encoder", "/b/tsnc-decoder", ...R.PRESETS[preset].sets.flatMap((s) => R.CHANNELS.map((c) => `/s/${s}__${c}.png`))];
+// v4951 (the ship's rig verify) -- the fake box holds NATIVE paths, built the way tsncRig.mjs builds them (path.join, exeName for this platform). They were spelt
+// posix ("/b/tsnc-encoder", "/s/x.png"), so on the win32 rig the module looked for \b\tsnc-encoder.exe, found nothing, and seven rows went red there.
+const P = (...a) => path.join(...a), DONE = P("/c", "smoke__photo__wood_planks_grey") + ".done.json";
+const allFiles = (preset) => [P("/b", R.exeName("tsnc-encoder")), P("/b", R.exeName("tsnc-decoder")), ...R.PRESETS[preset].sets.flatMap((s) => R.CHANNELS.map((c) => P("/s", `${s}__${c}.png`)))];
 
 row("1 THE ARGUMENTS: the encoder gets the three maps in the order diffuse, normal, ARM, then -O, -Q <preset>, -QM and -f; the decoder gets the bundle, -O, -F png, -BE <backend> and -f; a Windows binary ends in .exe", () => {
     const e = R.encoderArgs("/s", "proc__wood", "high", "/o.tsnc"), d = R.decoderArgs("/o.tsnc", "/d", "gpu");
-    return J(e) === J(["-I", "/s/proc__wood__diff.png", "-I", "/s/proc__wood__norm.png", "-I", "/s/proc__wood__arm.png", "-O", "/o.tsnc", "-Q", "high", "-QM", "-f"]) &&
+    return J(e) === J(["-I", P("/s", "proc__wood__diff.png"), "-I", P("/s", "proc__wood__norm.png"), "-I", P("/s", "proc__wood__arm.png"), "-O", "/o.tsnc", "-Q", "high", "-QM", "-f"]) &&
         J(d) === J(["/o.tsnc", "-O", "/d", "-F", "png", "-BE", "gpu", "-f"]) && R.exeName("tsnc-encoder", "win32") === "tsnc-encoder.exe" && R.exeName("tsnc-encoder", "linux") === "tsnc-encoder";
 });
 row("2 THE READERS: parseQm takes every '<n> dB' in order; parseGpuList pairs each gpu-N line with the Description under it and ignores other text; tail keeps the last non-blank lines; median of an even and an odd list", () => {
@@ -57,7 +65,7 @@ row("4 A GOOD RUN: smoke asks --gpu-list first, then encodes, decodes on the CPU
     const b = box({ files: allFiles("smoke") }), r = R.runStudy("smoke", ENV, b.io), s = r.sets[0], c = b.calls;
     return r.ok && r.problems.length === 0 && r.gpuList.length === 1 && r.gpuList[0].description === "Fake GPU" && c[0].args[0] === "--gpu-list" && c[1].args.includes("-Q") && c.filter((x) => x.args.includes("-BE")).length === 4 &&
         s.ok && J(s.encode.psnrDb) === J([41.5, 38.2]) && s.encode.seconds === 5 && s.bundleBytes === 4000 && s.gzip9 > 0 && J(s.decodeGpu.seconds) === J([0.3, 0.1, 0.2]) && s.decodeGpu.medianSeconds === 0.2 && s.decodeCpu.seconds === 0.9 &&
-        s.score && s.score.psnr.diff === 40.1 && b.fsx.has("/c/smoke__photo__wood_planks_grey.done.json");
+        s.score && s.score.psnr.diff === 40.1 && b.fsx.has(DONE);
 });
 row("5 NOTHING TO RUN: a missing binary or a missing source image is a problem named with what to set or run, and nothing is executed", () => {
     const noBin = box({ files: allFiles("smoke").slice(2) }), r1 = R.runStudy("smoke", ENV, noBin.io);
@@ -73,12 +81,12 @@ row("7 AN ENCODER FAILURE: a non-zero exit, or a zero exit with no bundle, is a 
     const a = box({ files: allFiles("smoke"), encode: { code: 3, stdout: "boom\n", ms: 100 } }), ra = R.runStudy("smoke", ENV, a.io);
     const b = box({ files: allFiles("smoke"), makeBundle: false }), rb = R.runStudy("smoke", ENV, b.io);
     const c = box({ files: allFiles("smoke"), encode: { code: 1, stdout: "", ms: 100, timedOut: true } }), rc = R.runStudy("smoke", ENV, c.io);
-    return !ra.ok && ra.sets[0].ok === false && /encoder exit 3/.test(ra.problems[0]) && a.calls.filter((x) => x.args.includes("-BE")).length === 0 && !a.fsx.has("/c/smoke__photo__wood_planks_grey.done.json") && !rb.ok && /encoder exit 0/.test(rb.problems[0]) && !rc.ok && /timed out after 1800 s/.test(rc.problems[0]);
+    return !ra.ok && ra.sets[0].ok === false && /encoder exit 3/.test(ra.problems[0]) && a.calls.filter((x) => x.args.includes("-BE")).length === 0 && !a.fsx.has(DONE) && !rb.ok && /encoder exit 0/.test(rb.problems[0]) && !rc.ok && /timed out after 1800 s/.test(rc.problems[0]);
 });
 row("8 RESUME: a set that left its done file is read back (marked resumed) and not encoded again; a failed one stays a problem", () => {
-    const done = JSON.stringify({ set: "photo__wood_planks_grey", ok: true, bundleBytes: 7 }), a = box({ files: [...allFiles("smoke"), "/c/smoke__photo__wood_planks_grey.done.json"] }); a.fsx.set("/c/smoke__photo__wood_planks_grey.done.json", done);
+    const done = JSON.stringify({ set: "photo__wood_planks_grey", ok: true, bundleBytes: 7 }), a = box({ files: [...allFiles("smoke"), DONE] }); a.fsx.set(DONE, done);
     const ra = R.runStudy("smoke", ENV, a.io);
-    const bad = JSON.stringify({ set: "photo__wood_planks_grey", ok: false, why: "encoder exit 3" }), b = box({ files: [...allFiles("smoke"), "/c/smoke__photo__wood_planks_grey.done.json"] }); b.fsx.set("/c/smoke__photo__wood_planks_grey.done.json", bad);
+    const bad = JSON.stringify({ set: "photo__wood_planks_grey", ok: false, why: "encoder exit 3" }), b = box({ files: [...allFiles("smoke"), DONE] }); b.fsx.set(DONE, bad);
     const rb = R.runStudy("smoke", ENV, b.io);
     return ra.ok && ra.sets[0].resumed === true && ra.sets[0].bundleBytes === 7 && a.calls.length === 1 && !rb.ok && /encoder exit 3/.test(rb.problems[0]);
 });

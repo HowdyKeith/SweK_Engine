@@ -58,6 +58,9 @@
 // the OB3 tail fixture left a 92 s hole before its last record, and one Round I row and one Round N row read the module differently after Round O (the option spec above; a `rec.post` I had put into `finish()` and took out again, the
 // readings are derived from the record by the module). The new section reads no file but the register, the command and the modules, starts no program and opens no socket.
 "use strict";
+// v4951 (the ship's rig verify) -- the off-Windows findVpx row split in two (section 8). SABOTAGES of tools/ship/vpxProbe.mjs, each restored md5-identical: VP1 the
+// extension rule off Windows removed -> 1 RED (the extension row, through the new lin3 folder; the old row would have passed it, because in lin the extension-less
+// file sorts first); VP2 the X_OK check removed -> 1 RED (the execute-bit row, graded on this POSIX box and named as not graded on win32).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -229,8 +232,15 @@ sec("8. THE COMMAND'S PURE PARTS");
         const reach = X.findVpx(path.join(tmp, "reach"), "win32");
         ok("!! the search goes three folders down and no further: one at reach/a/b/c is found, one at deep/a/b/c/d is not (null)", reach && reach.rel === path.join("a", "b", "c", "VPinballX_BGFX64.exe") && X.findVpx(path.join(tmp, "deep"), "win32") === null);
         ok("!! a folder with no VPinballX program (another .exe, a .pdb), a folder with only a console build and a .pdb, and a folder that does not exist, find nothing (null, not a throw)", X.findVpx(path.join(tmp, "none"), "win32") === null && X.findVpx(path.join(tmp, "cons"), "win32") === null && X.findVpx(path.join(tmp, "nope"), "win32") === null);
-        mk("lin/VPinballX_BGFX", "#!/bin/sh\n", 0o755); mk("lin/VPinballX_BGFX.txt", "x", 0o755); mk("lin2/VPinballX_BGFX", "x", 0o644);
-        ok("off Windows an executable VPinballX file with no extension is taken; one with an extension, and one without the execute bit, is not", X.findVpx(path.join(tmp, "lin"), "linux") && X.findVpx(path.join(tmp, "lin"), "linux").rel === "VPinballX_BGFX" && X.findVpx(path.join(tmp, "lin2"), "linux") === null);
+        mk("lin/VPinballX_BGFX", "#!/bin/sh\n", 0o755); mk("lin/VPinballX_BGFX.txt", "x", 0o755); mk("lin2/VPinballX_BGFX", "x", 0o644); mk("lin3/VPinballX_BGFX.txt", "x", 0o755);
+        // v4951 (the ship's rig verify) -- SPLIT IN TWO. This row read the real execute bit, and win32 has none: Node's fs.accessSync with X_OK answers there as F_OK
+        // does (the file exists), so the 0o644 file was taken and the row went red on the rig. The extension rule is graded on every box, now with a folder whose
+        // ONLY candidate has an extension (in `lin` the extension-less file sorts first, so a broken extension rule passed there); the execute bit is graded where
+        // it exists and named as not graded where it does not.
+        const linF = X.findVpx(path.join(tmp, "lin"), "linux");
+        ok("off Windows an executable VPinballX file with no extension is taken, and a folder whose only VPinballX file has an extension finds nothing", linF && linF.rel === "VPinballX_BGFX" && X.findVpx(path.join(tmp, "lin3"), "linux") === null, linF && linF.rel);
+        if (process.platform === "win32") console.log("  ----  NOT GRADED on win32: that a VPinballX file without the execute bit is refused off Windows -- this box has no execute bit (fs.accessSync X_OK reads as existence here); every POSIX box grades it");
+        else ok("...and one without the execute bit is not taken (read from the real file mode, on this POSIX box)", X.findVpx(path.join(tmp, "lin2"), "linux") === null);
         mk("tab/assets/exampleTable.vpz/script.vbs"); mk("tab2/deep/a/b/c/d/exampleTable.vpz", "x");
         ok("the example table is found, as a pack folder, within 4 folders, and not beyond", X.findTable(path.join(tmp, "tab")) === path.join(tmp, "tab", "assets", "exampleTable.vpz") && X.findTable(path.join(tmp, "tab2")) === null && X.findTable(path.join(tmp, "nope")) === null);
         const lf = path.join(tmp, "grow.log"), s = { offset: 0, carry: "" };
