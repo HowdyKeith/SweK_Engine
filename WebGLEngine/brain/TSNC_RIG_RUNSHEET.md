@@ -241,3 +241,22 @@ What this does not say:
 - The level-11 diffuse mean in the JSON-derived table (64.4 dB, with one set at 168 dB) is a 1x1 level and means nothing; levels 9 and 10 are 4x4 and 2x2. Read levels 1 to 8.
 - The reference is the encoder's own gaussian prefilter, so these are TSNC reproducing ITS chain, not the quality of that chain; BCn at levels 1 and up was not measured.
 - One run per set, no repeats (the spread above is two runs of the same preset on different days, not a variance estimate); the encoder is the patched local build; GPU decode times are process wall time; nothing here measures the decoder port or shader cost.
+
+## RESULT 8: THE REPEAT OF `low`, tsnc-low-rerun (2026-12-22; Greener; commit 88005af5; 3,516 s; files committed unread at eb1fcb5c, in brain/tsnc_rig_low_rerun/)
+
+Purpose: how far two runs of the same preset on the same sets differ (RESULT 7 had read a spread of about 3 dB into two runs that were NOT repeats: one had a mip chain, one did not). Before submitting, the rig's cache folder for this study was renamed, so all nine sets were encoded again (every row `fresh`, none `resumed`). Same patched encoder, decoder, sets and preset as RESULT 4.
+`ok`, exit 0, nine sets, no problems. Read once, run 2 minus run 1, our PSNR in dB (diffuse / normal / ARM):
+wood_planks_grey +0.02 / +0.01 / +0.10; brick_wall_005 +0.01 / +0.01 / -0.01; rusty_metal_02 +0.02 / -0.01 / -0.02; fabric_pattern_07 0.00 / +0.01 / +0.02; proc wood -0.01 / 0.00 / -0.01; proc brick -0.08 / +0.01 / -0.04; proc rock +0.03 / 0.00 / +0.03;
+proc metal -0.58 / -2.03 / -0.62; proc cloth +0.01 / 0.00 / -0.03. Normal angle differs by 0.00 to 0.02 degrees on eight sets and by 0.22 degrees on proc metal (6.65 to 6.87).
+Over the 27 maps: median absolute difference 0.01 dB, mean 0.14 dB, largest 2.03 dB; without proc metal, every difference is 0.10 dB or less. Bundles are 2,786,745 bytes in both runs; encode 355.1 to 361.5 s per set (362 to 365 s in run 1); GPU decode 3.78 to 4.58 s (3.56 to 4.25 s in run 1; process wall time).
+
+What this says: on this box, a repeat of the same preset gives the same mip-0 numbers to about 0.01 dB on eight of nine sets. That fits the source seeding its random generator with a constant (the same constant in the context setup and the hash buffer), though I did not trace whether every source of randomness is seeded.
+ONE set, proc__metal, came out 0.6 to 2.0 dB lower on the second run, in all three channels (its normal SSIM went UP by 0.04 while its PSNR went down 2 dB, and ARM and diffuse SSIM went down). I do not know why; a guess I did not test is GPU arithmetic that depends on the order of operations, which would not show on most sets and could on one.
+
+CORRECTIONS this forces:
+1. RESULT 7 read the mip-0 differences between the chain run and the no-chain run (up to +3.35 dB on proc brick; normal lower in 8 of 9) as spread between runs. They are not: a repeat differs by 0.01 dB where those differ by 0.1 to 0.9 dB and by 3 dB on proc brick. Those differences are mostly the effect of training with a mip chain, which changes what the network is fitted to (an explanation, not a measurement of why).
+   The measured mean change at mip 0 with the chain (+0.50 diffuse, -0.34 normal, +0.48 ARM) stands as a measurement of the chain, and is not "within noise". The preview smoke's lower mip 0 in RESULT 6 may be the chain as well; one set cannot say.
+2. RESULT 7's backlog line said earlier single-run gaps under about 1 dB were not separable. That was too cautious for the tables of RESULTS 4 and 5: run to run differences on `low` are 0.1 dB or less on eight sets in nine, with an occasional set (proc metal here) off by about 2 dB.
+   The tie with BC1 on diffuse and ARM at `high` (+0.18 and -0.16 dB) rests on the per-set split (5 and 4 of nine), not on noise, and a 0.2 dB gap in a mean over nine sets should simply be read as small.
+
+What this does not say: one repeat of one preset (`low`), no repeat of `high` or the chain; a repeat on the same box, the same day, same drivers; nothing about other GPUs; proc metal's cause is untested; the other presets may differ in how reproducible they are.
