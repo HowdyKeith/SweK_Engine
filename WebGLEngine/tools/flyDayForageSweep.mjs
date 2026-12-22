@@ -124,7 +124,7 @@ export const MUTANTS = [
     [SH, "if (s.resp) order.forEach(", "order.forEach("],
     [HTML, "seed = S3.DAY_FORAGE.lives[k]", "seed = 630000001 + k"],
     [HTML, "el(\"stop\").disabled = !on || el(\"act\").value === \"threat\";", "el(\"stop\").disabled = !on || el(\"act\").value !== \"orient\";"],
-    [HTML, "canvases, pace, stop: () => stopped })", "canvases, pace, stop: null })"],
+    [HTML, "canvases, pace, stop: () => stopped }), x = r.lives[0];", "canvases, pace, stop: null }), x = r.lives[0];"],   // the text follows stage 8's edit (section 16.7: the CPU orient act has the same words)
     [HTML, "<option value=\"forage\">forage (stage 3)</option>", ""],
     [HTML, "for (const name of [S3.DAY_FORAGE.card.fly, ...S3.FLIES.filter((n) => n !== S3.DAY_FORAGE.card.fly)])", "for (const name of S3.FLIES)"],
 ];

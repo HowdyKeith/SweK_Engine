@@ -87,10 +87,12 @@ export function chaseAct(seed, off = [], rec = null, keepTrace = false) {
 /** Node's day k (12.2), the key path: the orient life on the answer key's ring view (stage 2's FAR record's path), held at HOME_AT while forage and the chase run; node has no threat act.
  *  weights: PLASTIC draw 1's three committed weights; kit: flyDayForage's kit. With `record`, the portrait's record; with `full`, the chase's every tick too (chaseTrace). Returns { k, seeds, lesion,
  *  clock, orient, forage (the whole day, every visit), chase (the scores), record }. */
-export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, record = false, seeds = null, middleAt = HOME_AT, full = false } = {}) {
+export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, record = false, seeds = null, middleAt = HOME_AT, full = false, threat = null } = {}) {
     // seeds and middleAt: a try-out's (the gates'): other lives, and the middle acts at another tick of the orient life; the registered day is daySeeds(k) at HOME_AT
     if (!Number.isInteger(middleAt) || middleAt < 1 || middleAt >= LIFE_STEPS) throw new Error(`flyDayWhole.dayInNode: the middle acts come at a tick 1..${LIFE_STEPS - 1} of the orient life (got ${middleAt})`);
     const s = seeds ? { ...seeds } : daySeeds(k), les = lesionOf(lesion), marks = new W.OrientLife().reset(s.orient).marks, key = keyView(W.landmarksOf(marks, DAY_WHOLE.orient.arm));
+    // threat: stage 8's (section 16): the day's threat act, already run on the CPU eye (brain/flyDayCpuDay.dayThreat), put in its place on the clock and in the record; absent, node has no threat act
+    if (threat !== null && !threatOk(threat, s.threat, !les.gfCut)) throw new Error(`flyDayWhole.dayInNode: day ${k}'s threat is not its LOOM at seed ${s.threat} with the takeoff ${!les.gfCut ? "on" : "cut"} (flyDayCpuDay.dayThreat's record)`);
     const clock = [], rec = record ? { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } } : null;
     let forage = null, chase = null, at = 0, evening = 0;
     const orient = W.runLife({ seed: s.orient, fly: W.flyOf(DAY_WHOLE.orient.fly, weights), view: (P) => key(P), told: false, onTick: (life, h) => {
@@ -98,13 +100,19 @@ export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, r
         if (life.t === middleAt) {
             clock.push(spanOf("morning", 0, middleAt)); at = middleAt;
             forage = forageAct(s.forage, kit, les.forage, rec); clock.push(spanOf("forage", at, forage.day.ticks)); at += forage.day.ticks;
-            clock.push(spanOf("threat", at, 0, true));
+            if (threat) { clock.push(spanOf("threat", at, threat.frames)); at += threat.frames; if (rec) rec.threat = { frames: threat.frames, active: threat.active.slice(), spikeFrames: threat.spikeFrames.slice() }; }
+            else clock.push(spanOf("threat", at, 0, true));
             chase = chaseAct(s.chase, les.chase, rec, full); clock.push(spanOf("chase", at, chase.ticks)); at += chase.ticks;
         }
     } });
     if (!forage) throw new Error(`flyDayWhole.dayInNode: day ${k}'s orient life ended before tick ${middleAt}`);
     clock.push(spanOf("evening", at, evening));
-    return { k, seeds: s, lesion: les, clock, orient, forage: forage.day, chase: chase.scores, record: rec, ...(full ? { chaseTrace: chase.trace } : {}) };
+    return { k, seeds: s, lesion: les, clock, orient, forage: forage.day, chase: chase.scores, record: rec, ...(full ? { chaseTrace: chase.trace } : {}), ...(threat ? { threat } : {}) };
+}
+/** A threat record dayInNode takes (stage 8): the LOOM at `seed` with the takeoff as asked, its frames whole, one units' string a frame, and the frames the Giant Fiber spiked on, each once and in order (a frame can hold several spikes). */
+export function threatOk(t, seed, takeoff) {
+    return !!t && t.seed === seed && t.takeoff === takeoff && Number.isInteger(t.frames) && t.frames > 0 && Array.isArray(t.active) && t.active.length === t.frames && t.active.every((x) => typeof x === "string" && /^[01]+$/.test(x))
+        && Array.isArray(t.spikeFrames) && t.spikeFrames.every((f, i) => Number.isInteger(f) && f >= 0 && f < t.frames && (i === 0 || f > t.spikeFrames[i - 1]));
 }
 
 // ---- the portrait --------------------------------------------------------------------------------------------------------------------------------------

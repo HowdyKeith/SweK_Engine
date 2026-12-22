@@ -131,7 +131,7 @@ export const MUTANTS = [
     [CMD, "    if (stage === \"4b\" && v[\"--size\"] !== undefined) return bad(", "    if (stage === \"4b-x\" && v[\"--size\"] !== undefined) return bad("],
     [CMD, "    if (stage === \"4b\" && lead !== null) return bad(", "    if (stage === \"4b-x\" && lead !== null) return bad("],
     [CMD, "seeds: [{ ...TRY4B.days[0] }], middleAt: 20, ticks: 40 }", "seeds: [{ ...TRY4B.days[0] }], middleAt: 30, ticks: 40 }"],
-    [CMD, "seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: null });", "seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: 1500 });"],
+    [CMD, "{ days: S5.DAY_WHOLE.card.days.slice(), seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: null });", "{ days: S5.DAY_WHOLE.card.days.slice(), seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: 1500 });"],   // the text follows stage 8's edit (section 16.7: days8Of ends the same way)
     [CMD, "size: W.DAY_ORIENT.card.size, hear: !!hardware, units:", "size: W.DAY_ORIENT.card.size, hear: true, units:"],
     [CMD, "canvases: { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, keepSegments: true,", "canvases: { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, keepSegments: false,"],
     [CMD, "round: \"fly-day-stage4b-card\", section: S5.DAY_WHOLE.section,", "round: \"fly-day-stage4b\", section: S5.DAY_WHOLE.section,"],
@@ -139,7 +139,7 @@ export const MUTANTS = [
     [CMD, "    if (rr.result.errs && rr.result.errs.length) return { failed: true, reason: (\"the device reported errors: \" + rr.result.errs.join(\" | \")).slice(0, 400) };\n    const page = rr.result.r;\n    return { skipped: false, failed: false, round: \"fly-day-stage4b-card\"",
         "    const page = rr.result.r;\n    return { skipped: false, failed: false, round: \"fly-day-stage4b-card\""],
     [CMD, "if (lesions !== null && !tryout) throw new Error(", "if (lesions !== null && tryout === null) throw new Error("],
-    [CMD, "lesion: a.lesions ? a.lesions[i] : {},", "lesion: {},"],
+    [CMD, "lesion: a.lesions ? a.lesions[i] : {}, size: a.size,", "lesion: {}, size: a.size,"],   // the text follows stage 8's edit (section 16.7: the CPU day's page script has the same words)
     [CMD, "args: { ...d, ...(lesions ? { lesions } : {}), size:", "args: { ...d, size:"],
     // the page's text
     [HTML, "<option value=\"day\">the day (stage 4b)</option>", ""],

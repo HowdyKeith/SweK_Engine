@@ -58,7 +58,7 @@ export const MUTANTS = [
     [CE, "values[k] = sw[k] > 0 ? sl / sw[k] : NaN; gathered++;", "values[k] = sw[k] > 0 ? sl * (1 / sw[k]) : NaN; gathered++;"],
     // the act (in node)
     [PG, "values: (view) => cpu.view(view.scene, view.P).values,", "values: (view) => cpu.view(view.scene, V.makePose()).values,"],
-    [PG, "takeoff: Cpu.CPU_EYE.takeoff, lead, map", "takeoff: false, lead, map"],
+    [PG, "takeoff = Cpu.CPU_EYE.takeoff, onState = null }", "takeoff = false, onState = null }"],   // stage 8 (section 16) made the takeoff an option: its default is 14.2's
     [PG, "St.storedAt(rec.k, path.leadFrames, st.takeoffFrame)", "St.storedAt(rec.k, path.leadFrames, null)"],
     [PG, "eye: rec.eye.slice(), values: Float64Array.from(st.values)", "eye: [0, 0, 0], values: Float64Array.from(st.values)"],
     [PG, "rec.ms.whole = rec.ms.frame + rec.ms.draw;", "rec.ms.whole = rec.ms.frame;"],
@@ -116,7 +116,7 @@ export const MUTANTS = [
     [AG, "a.filter((v) => v > bound).length", "a.filter((v) => v < bound).length"],
     [AG, "before ${la(l.before)}", "before ${la(l.after)}"],
     // the command (scripted)
-    [CMD, "&& stage !== \"5\" && stage !== \"6\") return bad(", "&& stage !== \"5\") return bad("],
+    [CMD, "&& stage !== \"5\" && stage !== \"6\" && stage !== \"8\") return bad(", "&& stage !== \"5\" && stage !== \"8\") return bad("],   // stage 8 added a stage to the list
     [CMD, "if (stage === \"6\" && lead !== null) return bad(", "if (stage === \"6\" && lead === \"runup\") return bad("],
     [CMD, "if (stage === \"6\" && v[\"--size\"] !== undefined) return bad(", "if (false) return bad("],
     [CMD, "if (stage === \"6\" && flags.has(\"--hardware\")) return bad(", "if (false) return bad("],
@@ -124,10 +124,10 @@ export const MUTANTS = [
     [CMD, "export const flights6Of = (tryout) => CPU.flights6Of(!!tryout);", "export const flights6Of = (tryout) => CPU.flights6Of(!tryout);"],
     [CMD, "flights = flights6Of(tryout), before = K.loadavg();", "flights = flights6Of(true), before = K.loadavg();"],
     [CMD, "cpuEye: CPU.CPU_EYE, device: null,", "cpuEye: CPU.CPU_EYE, device: undefined,"],
-    [CMD, "load: { before, after: K.loadavg() } }", "load: { before, after: before } }"],
+    [CMD, "load: { before, after: K.loadavg() } }, nUnits: units.length, n: page.n", "load: { before, after: before } }, nUnits: units.length, n: page.n"],   // stage 8's runDay8 has the same words
     [CMD, "nUnits: units.length, n: page.n, maxOff: page.maxOff", "nUnits: 56, n: page.n, maxOff: page.maxOff"],
     [CMD, "await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} })", "await runDay6({ tryout: !o.opts.tryout, kit: io.kit || {} })"],
-    [CMD, "${o.opts.stage === \"6\" ? \"no browser page here\" : \"no WebGPU page here\"}", "${o.opts.stage === \"6\" ? \"no WebGPU page here\" : \"no WebGPU page here\"}"],
+    [CMD, "${o.opts.stage === \"6\" || o.opts.stage === \"8\" ? \"no browser page here\" : \"no WebGPU page here\"}", "${o.opts.stage === \"8\" ? \"no browser page here\" : \"no WebGPU page here\"}"],   // stage 8 shares the line
     [CMD, "${r.flights.length} page flights on the CPU eye", "${r.flights.length} page flights"],
     [CMD, "if (o.opts.stage === \"6\") {\n        try {", "if (o.opts.stage === \"6x\") {\n        try {"],
     // fly-day.html (its text)
@@ -138,7 +138,7 @@ export const MUTANTS = [
     [HTML, "if (el(\"eyeKind\").value === \"cpu\") { await playCpu(arm, kind, seed, pace); lock(false); return; }", ""],
     [HTML, "  if (el(\"eyeKind\").value === \"cpu\") { el(\"lead\").value = \"sky\"; el(\"jump\").checked = true; el(\"lead\").disabled = true; el(\"jump\").disabled = true; }\n", ""],
     [HTML, "if (!device) noCard();", ""],
-    [HTML, "if (o.value === \"orient\" || o.value === \"day\") o.disabled = true;", "if (o.value === \"orient\") o.disabled = true;"],
+    [HTML, "el(\"eyeKind\").value = \"cpu\"; el(\"eyeKind\").querySelector('option[value=\"card\"]').disabled = true;\n  showStealth();", "el(\"eyeKind\").value = \"cpu\"; el(\"eyeKind\").querySelector('option[value=\"card\"]').disabled = true;\n  for (const o of el(\"act\").options) if (o.value === \"orient\") o.disabled = true;\n  showStealth();"],   // stage 8 (16.2): the orient act off again with no device
     [HTML, "PC.registeredFlights6().filter((f) => f.arm === arm), keepFrames: false, keyCheck: false", "PC.registeredFlights6().filter((f) => f.arm === arm), keepFrames: false"],
     [HTML, "el(\"eyeKind\").onchange = showStealth;", ""],
     [HTML, "import * as PC from \"/brain/flyDayCpuPage.mjs\";", ""],
@@ -158,7 +158,7 @@ export const PAGE_MUTANTS = [
     [HTML, "el(\"cpuText\").style.display = cpu ? \"\" : \"none\";", "el(\"cpuText\").style.display = \"none\";"],
     [HTML, "if (el(\"eyeKind\").value === \"cpu\") { el(\"lead\").value = \"sky\"; el(\"jump\").checked = true;", "if (el(\"eyeKind\").value === \"cpu\") { el(\"jump\").checked = true;"],
     [HTML, "on the CPU eye: ${x.frames} frames (${x.leadFrames} of them the sky lead-in)", "on the CPU: ${x.frames} frames (${x.leadFrames} of them the sky lead-in)"],
-    [HTML, "if (o.value === \"orient\" || o.value === \"day\") o.disabled = true;", "if (o.value === \"orient\" || o.value === \"day\" || o.value === \"forage\") o.disabled = true;"],
+    [HTML, "el(\"eyeKind\").value = \"cpu\"; el(\"eyeKind\").querySelector('option[value=\"card\"]').disabled = true;\n  showStealth();", "el(\"eyeKind\").value = \"cpu\"; el(\"eyeKind\").querySelector('option[value=\"card\"]').disabled = true;\n  for (const o of el(\"act\").options) if (o.value === \"forage\") o.disabled = true;\n  showStealth();"],   // stage 8 (16.2): forage off with no device
     [HTML, "if (!device || device.backend !== \"webgpu\") throw new Error(", "if (!device) throw new Error("],   // the null backend kept: only a launch with no adapter shows it (2g)
 ];
 

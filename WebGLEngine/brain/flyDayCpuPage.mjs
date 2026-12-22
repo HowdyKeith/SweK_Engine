@@ -26,11 +26,15 @@ export const yieldTurn = () => new Promise((resolve) => { const ch = new Message
 
 const LABEL = Object.freeze({ plain: "PLAIN (stage 1), CPU eye", static: "STATIC STRIPES, CPU eye", moving: "MOVING STRIPES, CPU eye" });
 
-export async function cpuActOnPage({ units, canvases = null, flights = registeredFlights6(), onRun = null, now = () => performance.now(), pace = null, keepFrames = true, keyCheck = true, keepValues = false, yieldEach = true, keyOf = null, cpuOf = Cpu.makeCpuEye }) {
+export async function cpuActOnPage({ units, canvases = null, flights = registeredFlights6(), onRun = null, now = () => performance.now(), pace = null, keepFrames = true, keyCheck = true, keepValues = false, yieldEach = true, keyOf = null, cpuOf = Cpu.makeCpuEye,
+    takeoff = Cpu.CPU_EYE.takeoff, onState = null }) {
+    // takeoff and onState: stage 8's day (section 16): the Giant Fiber's output switch, and each frame's state after its clock is read (the units' 0/1); absent, the act is stage 6's
     if (!Array.isArray(units) || !units.length) throw new Error("cpuActOnPage: units -- the LPLC2 units' { x, y }, at least one");
     if (!Array.isArray(flights) || !flights.length) throw new Error("cpuActOnPage: flights -- [{ arm, kind, seed }], at least one");
     for (const f of flights) if (!Cpu.CPU_EYE.arms.includes(f.arm)) throw new Error(`cpuActOnPage: arm ${f.arm} -- plain, static or moving`);
     if (keyCheck && !keepFrames) throw new Error("cpuActOnPage: keyCheck needs keepFrames (the key is compared at the stored frames)");
+    if (typeof takeoff !== "boolean") throw new Error("cpuActOnPage: takeoff -- true or false (the Giant Fiber's output cut is false)");
+    if (onState !== null && typeof onState !== "function") throw new Error("cpuActOnPage: onState -- a function (rec, state), or absent");
     const eye = F.makeEye(), map = B.makeFrameMap(eye, "mosaic"), lead = Cpu.CPU_EYE.lead;
     const t0 = now(), cpu = cpuOf(eye), setupMs = now() - t0;
     const g = canvases ? { w: canvases.world.getContext("2d"), e: canvases.eye.getContext("2d"), gf: canvases.gf.getContext("2d") } : null;
@@ -39,7 +43,7 @@ export async function cpuActOnPage({ units, canvases = null, flights = registere
         const spec = D.threatSpec(kind, seed), path = D.threatPath(spec, V.makePose(), lead), trail = [], stored = [], vals = [];
         const live = { V: [], nAct: [], spikes: [], frames: path.rows.length }, sceneOf = St.sceneOfArm(arm);
         const run = await D.runThreat({
-            spec, takeoff: Cpu.CPU_EYE.takeoff, lead, map, model: createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units }), nUnits: units.length, now, ...(sceneOf ? { sceneOf } : {}),
+            spec, takeoff, lead, map, model: createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units }), nUnits: units.length, now, ...(sceneOf ? { sceneOf } : {}),
             values: (view) => cpu.view(view.scene, view.P).values,
             onFrame: async (rec, st) => {
                 trail.push(rec.eye); live.V.push(rec.V); live.nAct.push(rec.nAct); if (keepValues) vals.push(Array.from(st.values));
@@ -52,6 +56,7 @@ export async function cpuActOnPage({ units, canvases = null, flights = registere
                     S.drawEye(g.e, eye, st.values, st.img); S.drawGf(g.gf, live);
                 }
                 rec.ms.draw = now() - t1; rec.ms.whole = rec.ms.frame + rec.ms.draw; frameMs.push(rec.ms.whole);
+                if (onState) await onState(rec, st);   // stage 8's day: after the clock is read
                 if (pace) await pace(rec);          // a page's slow motion, after the clock is read
                 else if (yieldEach) await yieldTurn();   // one turn of the event loop, after the clock is read
             },

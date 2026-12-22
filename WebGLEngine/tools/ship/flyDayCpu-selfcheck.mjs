@@ -151,9 +151,9 @@ sec("3. the act in node (brain/flyDayCpuPage.mjs, no canvases), and its text");
     ok("the act's yield is a turn of the event loop (a message), after the microtasks", eq(order, ["micro", "yield"]));
     const src = read("brain/flyDayCpuPage.mjs"), body = src.slice(src.indexOf("export async function cpuActOnPage"));
     ok("the page module asks for no device and builds no card frame; its values are the CPU eye's, built by makeCpuEye unless scripted; its key is keyValuesFor", !/requestDevice|createFlyEyeFrame|navigator\.gpu/.test(src) && body.includes("values: (view) => cpu.view(view.scene, view.P).values")
-        && body.includes("cpuOf = Cpu.makeCpuEye }") && body.includes("cpu = cpuOf(eye)") && body.includes("key = keyOf || ((scene, P) => Cpu.keyValuesFor(scene, P, eye))"));
+        && body.includes("cpuOf = Cpu.makeCpuEye,") && body.includes("cpu = cpuOf(eye)") && body.includes("key = keyOf || ((scene, P) => Cpu.keyValuesFor(scene, P, eye))"));
     ok("the clock is read before the yield, and the key runs after every flight", body.indexOf("rec.ms.whole = rec.ms.frame + rec.ms.draw") < body.indexOf("await yieldTurn()") && body.indexOf("for (const stored of keep)") > body.indexOf("if (onRun) await onRun(res)"));
-    ok("its flights: 14.2's lead and takeoff, the arm's sceneOf", body.includes("takeoff: Cpu.CPU_EYE.takeoff, lead, map") && body.includes("lead = Cpu.CPU_EYE.lead") && body.includes("...(sceneOf ? { sceneOf } : {})"));
+    ok("its flights: 14.2's lead and takeoff (stage 8's takeoff option defaults to 14.2's), the arm's sceneOf", body.includes("takeoff = Cpu.CPU_EYE.takeoff, onState = null }") && body.includes("spec, takeoff, lead, map") && body.includes("lead = Cpu.CPU_EYE.lead") && body.includes("...(sceneOf ? { sceneOf } : {})"));
 }
 
 sec("4. the node runner (tools/flyDayCpuRun.mjs)");
@@ -246,7 +246,7 @@ sec("6. the command: tools/ship/flyDay.mjs --stage 6 (a scripted page; every cal
 {
     const ro = (v, f = []) => X.readOptions({ "--out": "x.json", ...v }, new Set(f));
     ok("stage 6 is a stage; --lead, --size and --hardware are refused (14.2); stage 7 is not", ro({ "--stage": "6" }).ok && ro({ "--stage": "6" }).opts.stage === "6" && !ro({ "--stage": "6", "--lead": "sky" }).ok && !ro({ "--stage": "6", "--size": "256" }).ok
-        && !ro({ "--stage": "6" }, ["--hardware"]).ok && /asks for no device/.test(ro({ "--stage": "6" }, ["--hardware"]).message) && !ro({ "--stage": "7" }).ok && /5 \(section 13\) or 6 \(section 14\)/.test(ro({ "--stage": "7" }).message));
+        && !ro({ "--stage": "6" }, ["--hardware"]).ok && /asks for no device/.test(ro({ "--stage": "6" }, ["--hardware"]).message) && !ro({ "--stage": "7" }).ok && /5 \(section 13\), 6 \(section 14\) or 8 \(section 16\)/.test(ro({ "--stage": "7" }).message));   // stage 8 added its stage to the list
     ok("the flights: the 90 registered, or the four try-outs", eq(X.flights6Of(false), Cpu.flights6Of(false)) && eq(X.flights6Of(true), Cpu.flights6Of(true)) && X.flights6Of(false).length === 90);
     ok("the page script asks for no device and runs the CPU act on stage 1's canvases", !/requestDevice|gfx\/device/.test(X.PAGE_SCRIPT_6) && X.PAGE_SCRIPT_6.includes('import("/brain/flyDayCpuPage.mjs")') && X.PAGE_SCRIPT_6.includes("world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120)")
         && X.PAGE_SCRIPT_6.includes("P.cpuActOnPage({ units: a.units, canvases") && X.PAGE_SCRIPT_6.includes("flights: a.flights"));
@@ -275,7 +275,7 @@ sec("7. fly-day.html's eye switch and its start without WebGPU (its text; the pa
     const html = read("fly-day.html"), script = html.slice(html.indexOf('<script type="module">'));
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]), dupIds = ids.filter((x, i) => ids.indexOf(x) !== i);
     ok("every id in fly-day.html is used once: the eye switch is eyeKind, and the eye view's canvas keeps the id eye (the page's el(id) finds one element)", ids.length > 40 && dupIds.length === 0 && ids.includes("eyeKind") && /<canvas id="eye" /.test(html), dupIds.join(", "));
-    ok("the eye switch, the card or the CPU, in the threat act's controls; the seed box to 85 (14.2), and play's clamp", /<span id="threatControls">(?:(?!<\/span>)[\s\S])*<select id="eyeKind"><option value="card">the card \(WebGPU\)<\/option><option value="cpu">the CPU \(no WebGPU\)<\/option><\/select>/.test(html)
+    ok("the eye switch, the card or the CPU (since stage 8 in its own controls, for the threat, the orient act and the day: 16.2); the seed box to 85 (14.2), and play's clamp", /<span id="eyeControls"><label>eye <select id="eyeKind"><option value="card">the card \(WebGPU\)<\/option><option value="cpu">the CPU \(no WebGPU\)<\/option><\/select><\/label><\/span>/.test(html)
         && html.includes('<input id="seed" type="number" min="1" max="85" value="1">') && script.includes('Math.min(85, Math.round(Number(el("seed").value) || 1))'));
     ok("the page imports the CPU act and plays and measures on it when the CPU is chosen (before the card's paths), with no frames kept and no key", script.includes('import * as PC from "/brain/flyDayCpuPage.mjs";')
         && script.indexOf('if (el("eyeKind").value === "cpu") { await playCpu(') > 0 && script.indexOf('if (el("eyeKind").value === "cpu") { await playCpu(') < script.indexOf('if (arm !== "plain") { await playStealth(')
@@ -284,12 +284,13 @@ sec("7. fly-day.html's eye switch and its start without WebGPU (its text; the pa
     ok("the lead and the jump are set and held while the CPU is chosen, as while stripes are (14.2: stage 5's act); stage 5's own lines are kept word for word", script.includes('if (el("eyeKind").value === "cpu") { el("lead").value = "sky"; el("jump").checked = true; el("lead").disabled = true; el("jump").disabled = true; }')
         && script.includes('if (striped) { el("lead").value = "sky"; el("jump").checked = true; }') && script.includes('el("lead").disabled = striped; el("jump").disabled = striped; showAct();') && script.includes('el("eyeKind").onchange = showStealth;')
         && script.indexOf('el("lead").disabled = striped; el("jump").disabled = striped; showAct();') < script.indexOf('if (el("eyeKind").value === "cpu") { el("lead").value = "sky";'));
-    ok("with no device (or ?webgpu=off) the page goes on: the CPU eye, the card's option off, the orient act and the day off, and it says so", script.includes('if (new URLSearchParams(location.search).get("webgpu") === "off") throw new Error(')
+    ok("with no device (or ?webgpu=off) the page goes on: the CPU eye and the card's option off; since stage 8 (16.2) no act off; and it says so", script.includes('if (new URLSearchParams(location.search).get("webgpu") === "off") throw new Error(')
         && script.includes('if (!device || device.backend !== "webgpu") throw new Error("no WebGPU adapter: gfx/device answered with its "')
         && script.indexOf('device = await requestDevice(cv, { backend: "webgpu", offscreen: true });') < script.indexOf('if (!device || device.backend !== "webgpu") throw')
         && script.indexOf('if (!device || device.backend !== "webgpu") throw') < script.indexOf("} catch (e) { device = null; noGpu = ")
         && script.includes("} catch (e) { device = null; noGpu = ") && script.includes("if (!device) noCard();") && script.includes(`el("eyeKind").querySelector('option[value="card"]').disabled = true;`)
-        && script.includes('if (o.value === "orient" || o.value === "day") o.disabled = true;') && /ready on the CPU eye: \$\{units\.length\} LPLC2 units\. There is no WebGPU device here/.test(script));
+        && /function noCard\(\) \{\n  el\("eyeKind"\)\.value = "cpu"; el\("eyeKind"\)\.querySelector\('option\[value="card"\]'\)\.disabled = true;\n  showStealth\(\);\n\}/.test(script) && !/\bo\.disabled = true/.test(script)
+        && /ready on the CPU eye: \$\{units\.length\} LPLC2 units\. There is no WebGPU device here/.test(script));
     ok("with a device the ready line is stage 1's, unchanged", script.includes("ready: ${units.length} LPLC2 units. Choose a flight and press Play."));
 }
 

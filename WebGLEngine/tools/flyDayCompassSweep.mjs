@@ -81,7 +81,7 @@ export const MUTANTS = [
     [PG, "x.arm === \"PLASTIC\" && x.s === s);", "x.arm === \"PLASTIC\" && x.s === s + 1);"],
     [PG, "const bg = [V.FIELD.sky[0] / 255, V.FIELD.sky[1] / 255, V.FIELD.sky[2] / 255, 1]", "const bg = [0, 0, 0, 1]"],
     [HTML, "seed = W.DAY_ORIENT.lives[k]", "seed = 610000001 + k"],
-    [HTML, "weights: weights[\"PLASTIC-1\"], canvases, onLife", "weights: weights[\"PLASTIC-2\"], canvases, onLife"],
+    [HTML, "device, weights: weights[\"PLASTIC-1\"], canvases, onLife", "device, weights: weights[\"PLASTIC-2\"], canvases, onLife"],   // the text follows stage 8's edit (section 16.7: the CPU's measure has the same words, without the device)
 ];
 const dry = process.argv.includes("--dry"), oi = process.argv.indexOf("--only"), only = oi >= 0 ? new Set(String(process.argv[oi + 1]).split(",").map(Number)) : null;
 let green = 0, missing = 0, ran = 0;
