@@ -47,7 +47,10 @@ console.log("gpuTimerAuto-selfcheck -- the GPU timer on the other WebGL2 pages\n
 console.log("1. THE SOURCE");
 await section(() => {
     const makers = html.filter((f) => /getContext\(\s*["']webgl2["']/.test(src(f)));
-    const missing = makers.filter((f) => !carriers.includes(f) && !OWN_TIMER.includes(f));
+    // 2026-12-22: a page whose ONE webgl2 context is made to read the card's name and dropped at once draws nothing, so there is nothing to time. Held to exactly that.
+    const nameOnly = makers.filter((f) => { const s = src(f), calls = s.match(/getContext\(\s*["']webgl2["']/g) || []; return calls.length === 1 && /function glRendererName\(\) \{[^\n]*getContext\("webgl2"\)[^\n]*loseContext\(\)[^\n]*\}/.test(s); });
+    ok("the pages that open a context only to read the card's name and drop it are the one known", nameOnly.join() === "sub-vs-ship3d.html", nameOnly.join(" "));
+    const missing = makers.filter((f) => !carriers.includes(f) && !OWN_TIMER.includes(f) && !nameOnly.includes(f));
     ok(`!! every page that makes a WebGL2 context itself carries the line or times its own passes (${makers.length} pages: ${carriers.length} carry it, ${OWN_TIMER.length} have their own)`, missing.length === 0 && carriers.length >= 31 && OWN_TIMER.every((f) => !carriers.includes(f) && /gpuTimer/.test(src(f))), missing.join(", "));
     const late = carriers.filter((f) => { const s = src(f), first = s.search(/<script\b/i); return s.indexOf(TAG) !== first; });
     ok("!! where it is carried it is the FIRST script in the page (it must see the context made)", late.length === 0, late.join(", "));
@@ -81,7 +84,8 @@ let browser = null, srv = null;
 const server = async () => {
     srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split("?")[0]); if (u === "/__auto.html") { r.writeHead(200, { "Content-Type": "text/html" }); return r.end(TEST); } const f = path.join(ENG, u); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); } r.writeHead(404); r.end(); });
     await new Promise((res) => srv.listen(0, "127.0.0.1", res));
-    const { chromium } = resolvePlaywright(require); browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+    // 2026-12-22: Chromium 158 offers EXT_disjoint_timer_query_webgl2 on SwiftShader only with --enable-webgl-developer-extensions (153 offered it without), so every timed row here read no time at all.
+    const { chromium } = resolvePlaywright(require); browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl-developer-extensions"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
 };
 const R = () => window.__gpuTimerAuto, box = () => (document.getElementById("gpuTimerAuto") || {}).textContent || null;
 
