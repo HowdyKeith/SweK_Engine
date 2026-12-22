@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-sphere1",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T20:02:34Z",
+ "commit": "fff373d20beaeab86379a9d42f0dee2250a3f94f",
+ "by": "Galaxina",
+ "study": "tsnc-sphere",
+ "sig": "ada467453afb3042d75d93782881fd1c75df62840de326f65ad0ac7ccdacd245"
+}
