@@ -5773,7 +5773,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-size",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-SIZE.md): which part of the bomber's size wins the beam -- a scale-2 bomber with scale-3 hit spheres (PARTS), gun seats (SEATS) or both (BOTH), against scale 2 and 3, all at 53.0 m/s and 750 m; createBomber gains off-by-default partsScale and seatsScale, build passes them; seeds 7201-7232; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-SIZE.md RESULT): THE HIT SPHERES WIN THE BEAM (a scale-2 bomber with scale-3 spheres: 26 of 32 down, against 0) and SPHERES AND SEATS ARE ALL OF IT (BOTH 27 = REF 27); the gun seats alone change nothing (0); no arm unflyable; whether it is the jets' trigger (fires within one radius) or their rounds' hits that the bigger spheres help was not separated",
         what: "The beam is won on the bomber's size: every scale-2 bomber, at either speed and height, downs 0 of 32 and loses all 96 jets; the scale-3 bomber at the same speed and height downs 31.",
         how: "Registered: five arms; bombers down, bomber ends and jets lost; closing and angle in range; four readings and the unflyable-arm rule.",
         why: "Which property of the bomber the scale-2 beam loses to, and so what a fix would have to change.",
