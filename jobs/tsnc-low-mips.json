@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-low-mips",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T02:22:25Z",
+ "commit": "33d70dfa316f5820426e3776504fa1a12de8bd70",
+ "by": "Greener",
+ "study": "tsnc-own-sets-low-mips",
+ "sig": "3926a757cede763985327b5f0c5229bd338a37947a1c94ed018d8bfbfb21e903"
+}
