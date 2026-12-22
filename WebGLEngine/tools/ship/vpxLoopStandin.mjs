@@ -30,6 +30,9 @@
 //   kicker     a ball in play 3 s is caught at Kicker1 (448.67, 959.02) and held there, speed 0, until the ask file our script looks for (the log file's name and `.kick`) appears; then the
 //              stand-in deletes it, writes `kick t=... ok=1` (as our script does after calling the table's Gate_Hit) and the ball is kicked down the table (once a ball). It answers the ask
 //              only when the patched script is Round T's (it has SwekKickCheck).
+// ROUND U's mode (brain/VPX_LOOP_U_WIP.md section 1); it changes none of the above:
+//   stickyask  the ask file is never deleted by the stand-in (as on VPX in Round T). When the patched script is Round U's (it has SwekLastStamp) the stand-in answers as that script does:
+//              only an ask file whose modified time it has not kicked on, and its kick line adds `del=` (1 when the file is gone afterwards). Round T's script it answers as before.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -59,6 +62,8 @@ const logFile = (/OpenTextFile\("((?:[^"]|"")*)"/.exec(script) || [])[1];
 const hooked = /SwekTick/.test(script) && /SwekDrain/.test(script) && /SwekInit/.test(script);
 const drainN = /SwekBallsAtDrain/.test(script);
 const askFile = /SwekKickCheck/.test(script) && logFile ? logFile.replace(/""/g, '"') + ".kick" : null;
+const stampRule = /SwekLastStamp/.test(script);   // Round U's mended kick check
+let lastStamp = null;
 const vlog = path.join(prefDir, "vpinball.log");
 fs.mkdirSync(prefDir, { recursive: true });
 const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
@@ -119,7 +124,8 @@ const tick = () => {
         if (MODES.has("kicker") && !caughtDone && !caught && !sim.inLane() && tNow - playStart >= 3000) { caught = true; [sim.x, sim.y] = toSim(KICKER.x, KICKER.y); }
         if (askFile && tNow - lastAskLook >= 200) {
             lastAskLook = tNow;
-            if (fs.existsSync(askFile)) { try { fs.unlinkSync(askFile); } catch (e) { /* as the script's On Error Resume Next */ } ours(`kick t=${f4(now())} ok=1`); if (caught) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; } }
+            let stamp = null; try { stamp = fs.statSync(askFile).mtimeMs; } catch (e) { stamp = null; }
+            if (stamp !== null && !(stampRule && stamp === lastStamp)) { lastStamp = stamp; if (!MODES.has("stickyask")) { try { fs.unlinkSync(askFile); } catch (e) { /* as the script's On Error Resume Next */ } } ours(`kick t=${f4(now())} ok=1${stampRule ? ` del=${fs.existsSync(askFile) ? 0 : 1}` : ""}`); if (caught) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; } }
         }
         const frozen = caught || dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
