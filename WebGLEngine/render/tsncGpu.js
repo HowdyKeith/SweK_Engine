@@ -16,10 +16,9 @@ import { mipFor } from "./tsncDecode.js";
 
 export const TSNC_GPU_FEATURE = "texture-compression-bc";
 
-export function tsncWgsl(images) {
-    const outs = Array.from({ length: images }, (_, i) => `  @location(${i}) o${i}: vec4<f32>,`).join("\n");
-    const writes = Array.from({ length: images }, (_, i) => `  r.o${i} = vec4<f32>(q8(a[${i * 3}]), q8(a[${i * 3 + 1}]), q8(a[${i * 3 + 2}]), 1.0);`).join("\n");
-    return /* wgsl */ `
+/** The decoder's WGSL in pieces, so that a material shader (render/tsncMaterial.js) runs THIS network and not a copy of it: the bindings (group 0, 0 to 6), the functions, and the
+ *  network's body, which reads u32 X and Y (a texel of the outW x outH image) and leaves the raw outputs in `a`. tsncWgsl() below is these pieces and nothing else. */
+export const TSNC_WGSL_BINDINGS = /* wgsl */ `
 struct Layer { width: u32, height: u32, stride: u32, wOff: u32, bOff: u32, pad0: u32, pad1: u32, pad2: u32 };
 struct P {
   outW: u32, outH: u32, nLatents: u32, images: u32,
@@ -35,10 +34,8 @@ struct P {
 @group(0) @binding(4) var lat2: texture_2d<f32>;
 @group(0) @binding(5) var lat3: texture_2d<f32>;
 @group(0) @binding(6) var pt: sampler;
-struct Out {
-${outs}
-};
-fn act(x: f32) -> f32 {
+`;
+export const TSNC_WGSL_FUNCTIONS = /* wgsl */ `fn act(x: f32) -> f32 {
   if (p.activation == 0u) { return max(x, 0.0); }
   if (p.activation == 1u) { return x / (1.0 + exp(-x)); }
   return 0.5 * x * (1.0 + tanh(0.7978845608 * (x + 0.044715 * x * x * x)));
@@ -54,12 +51,8 @@ fn fetch(i: u32, x: u32, y: u32) -> vec3<f32> {
   else if (i == 2u) { v = textureSampleLevel(lat2, pt, uv, m); } else { v = textureSampleLevel(lat3, pt, uv, m); }
   return vec3<f32>(floor(v.r * 255.0 + 0.5), floor(v.g * 255.0 + 0.5), floor(v.b * 255.0 + 0.5)) / 255.0;
 }
-@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
-  var q = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0)); return vec4<f32>(q[i], 0.0, 1.0);
-}
-@fragment fn fs(@builtin(position) pos: vec4<f32>) -> Out {
-  let X = u32(pos.x); let Y = u32(pos.y);
-  var a: array<f32, 64>; var b: array<f32, 64>;
+`;
+export const TSNC_WGSL_NETWORK = /* wgsl */ `  var a: array<f32, 64>; var b: array<f32, 64>;
   for (var i = 0u; i < p.nLatents; i = i + 1u) { let c = fetch(i, X, Y); a[i * 3u] = c.x; a[i * 3u + 1u] = c.y; a[i * 3u + 2u] = c.z; }
   for (var li = 0u; li < 3u; li = li + 1u) {
     let L = p.layers[li];
@@ -70,7 +63,20 @@ fn fetch(i: u32, x: u32, y: u32) -> vec3<f32> {
     }
     for (var r = 0u; r < L.width; r = r + 1u) { if (li < 2u) { a[r] = act(b[r]); } else { a[r] = b[r]; } }
   }
-  var r: Out;
+`;
+
+export function tsncWgsl(images) {
+    const outs = Array.from({ length: images }, (_, i) => `  @location(${i}) o${i}: vec4<f32>,`).join("\n");
+    const writes = Array.from({ length: images }, (_, i) => `  r.o${i} = vec4<f32>(q8(a[${i * 3}]), q8(a[${i * 3 + 1}]), q8(a[${i * 3 + 2}]), 1.0);`).join("\n");
+    return TSNC_WGSL_BINDINGS + /* wgsl */ `struct Out {
+${outs}
+};
+` + TSNC_WGSL_FUNCTIONS + /* wgsl */ `@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+  var q = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0)); return vec4<f32>(q[i], 0.0, 1.0);
+}
+@fragment fn fs(@builtin(position) pos: vec4<f32>) -> Out {
+  let X = u32(pos.x); let Y = u32(pos.y);
+` + TSNC_WGSL_NETWORK + /* wgsl */ `  var r: Out;
 ${writes}
   return r;
 }

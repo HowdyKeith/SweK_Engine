@@ -76,7 +76,7 @@ Measured on Intel's own `test1.tsnc` (12 -> 16 -> 16 -> 9, relu, float16, four B
 
 Two faults found on the way, both recorded in the gate header: (1) a BC1 texture sampled from a COMPUTE shader returned zeros under Dawn/SwiftShader (fragment
 shaders read it fine), and the first, compute, version gave a plausible wrong answer because a normal map is nearly one colour; the decoder is now a render
-pass. (2) In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
+pass. (2) [CORRECTED 2026-12-22: the flags did that, not the page, and the picture checked here was the sphere inside out; both in brain/TSNC_RIG_RUNSHEET.md under `tsnc-sphere`] In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
 NOT as a live canvas. Whether the live canvas works is for a real browser on a real GPU to say.
 
 Still open: a real GPU (timing, and the live sphere), `test2.tsnc` (32-wide hidden layers; not decoded yet), bundles we encode ourselves (needs the Windows encoder).

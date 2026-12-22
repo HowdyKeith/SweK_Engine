@@ -61,6 +61,6 @@ The port is right (RESULT 11): against INTEL'S OWN GPU decoder on the same card,
 
 ## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
 
-- `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); left are per-sample decode time in a material shader and the live sphere canvas that destroyed the device in the test browser.
+- `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); left are per-sample decode time in a material shader and the live sphere canvas on a real GPU: the study `tsnc-sphere` is built and not yet run. (The device lost in the test browser was the browser flags' doing, and the demo's sphere was drawn inside out until 2026-12-22; see the run sheet.)
 - `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
 - A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.
