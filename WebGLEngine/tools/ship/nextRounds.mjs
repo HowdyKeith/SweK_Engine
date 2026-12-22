@@ -5941,7 +5941,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-keep-apart",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-KEEP-APART.md, RESULT): a turn away from a team-mate within 30 m takes the page's trainers lost to each other from 100 to 12 of 768 and bombers down from 113 to 142 of 256, fair from every start and good for the GPU Brain too; aimPart does less (44, 134). Whether it goes on the page is Keith's call",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-KEEP-APART.md, RESULT): a turn away from a team-mate within 30 m takes the page's trainers lost to each other from 100 to 12 of 768 and bombers down from 113 to 142 of 256, fair from every start and good for the GPU Brain too; aimPart does less (44, 134). Keith put it on the page (2026-12-22, brain/bomberKeepApart.mjs)",
         what: "The page's trainers drift into each other behind the bomber: 82 of 768 lost that way, many before firing.",
         how: "Registered: twenty-four arms, no engine or page change; whether they stay apart, whether it pays, and whether the fight stays fair, by rules written first.",
         why: "The crashes happen in the fight a person sees first.",

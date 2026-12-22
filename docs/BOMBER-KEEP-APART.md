@@ -93,3 +93,20 @@ One bomber was rammed: the fruit fly, PAGE, head-on.
 - **The balance tips, it does not improve.** The page today is 15 bombers short of half; with APART it is 14 past it. The fight goes from slightly the bomber's to slightly the trainers'.
 
 **Expectations against the outcome:** readings 1 (95), 2 (65), 3 (80), 4 (50), 5 (75) and 6 (85) all shown; none unflyable (92) held.
+
+**Keith's call, 2026-12-22:** "Put it on the page". The rule is now `brain/bomberKeepApart.mjs`, which this round's tool also uses (40 of its recorded fights re-flown on it, none different). bomber.html's trainers fly on it, whichever pilot is chosen and however many there are; its jets do not. The page's brain window shows the heading the pilot is handed, with the turn in it. `BF.build` does not know the rule, so finished rounds still reproduce.
+
+**What the round did not fly (a check, not a registered round).** 64 fights each (seeds 9601-9616 from every start), the page's trim, `regular` gunners, without -> with the rule:
+
+| pilot, trainers | bombers down of 64 | trainers lost in collisions |
+|---|---|---|
+| fruit fly, 4 | 38 -> 42 | 30 -> 0 |
+| fruit fly, 5 | 40 -> 49 | 48 -> 6 |
+| GPU Brain, 4 | 45 -> 48 | 14 -> 2 |
+| GPU Brain, 5 | 48 -> 48 | 32 -> 6 |
+| autopilot, 3 | 1 -> 1 | 24 -> 2 |
+| autopilot, 5 | 2 -> 2 | 76 -> 16 |
+| untrained fruit fly, untrained GPU Brain, 3 | 1 -> 1 each | 24 -> 2 each |
+| trained to fly: fruit fly, GPU Brain, 3 | 0 -> 0 each | 26 -> 6, 26 -> 8 |
+
+No bomber was rammed in any of them. With five trainers the fruit fly's fight leans further to the trainers: 49 of 64 down, and from behind all 16.

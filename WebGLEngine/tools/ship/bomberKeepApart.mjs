@@ -16,31 +16,20 @@ import * as D from "../../brain/dogfightTask.mjs";
 import * as PF from "../../brain/pilotFlightPolicy.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
 import { PILOT_FILES } from "./bomberTrimConfirm.mjs";
+import { NEAR_M, TURN_RAD, ABREAST_M, turnAway, apartPilot } from "../../brain/bomberKeepApart.mjs";   // 2026-12-22: the rule moved there when the page took it; it was written here, and is the same
+export { NEAR_M, TURN_RAD, ABREAST_M, turnAway, apartPilot };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HERE, "..", "..", "brain");
 export const OUT = path.join(BRAIN, "rig-results", "bomber-keep-apart.json");
 const weights = (f) => Float32Array.from(JSON.parse(fs.readFileSync(path.join(BRAIN, f), "utf8")).weights);
 const PILOT_FNS = { fly: PF.pilotFor(weights(PILOT_FILES.fly)), gpu: MF.pilotFor(weights(PILOT_FILES.gpu)) };
-export const SEEDS = Object.freeze(Array.from({ length: 64 }, (_, i) => 9801 + i)), SHARES = 4, SECONDS = 240, NEAR_M = 30, TURN_RAD = 0.15, ABREAST_M = 0.5;
+export const SEEDS = Object.freeze(Array.from({ length: 64 }, (_, i) => 9801 + i)), SHARES = 4, SECONDS = 240;
 export const PAGE_GUIDE = Object.freeze({ ...D.GUIDE, alphaTrim: true }), AIM_PARTS = Object.freeze([null, "left wing tip", "right wing tip"]);
 export const PILOTS = Object.freeze(["fly", "gpu"]), RULES = Object.freeze(["page", "parts", "apart"]), KINDS = Object.freeze(["beam", "stern", "head-on", "mixed"]);
 export const ARM_SPECS = Object.freeze(Object.fromEntries(PILOTS.flatMap((pilot) => RULES.flatMap((rule) => KINDS.map((kind) => [`${pilot}-${rule}-${kind}`, Object.freeze({ pilot, rule, kind })])))));
 export const ARMS = Object.freeze(Object.keys(ARM_SPECS));
 export const UNFLYABLE_AT = 4, FELL = Object.freeze(["touchdown", "crashed"]);
 
-/** How far to turn the heading asked (rad, right positive) for a craft (id, pos, vel) with these team-mates ([{ id, pos }], flying): away from the nearest within NEAR_M, the more the nearer; 0 with none. */
-export function turnAway(me, mates) {
-    let n = null, nd = NEAR_M;
-    for (const q of mates) { const d = Math.hypot(...q.pos.map((v, k) => v - me.pos[k])); if (d < nd) { nd = d; n = q; } }
-    if (!n) return 0;
-    const h = Math.atan2(-me.vel[1], me.vel[0]), right = -(n.pos[0] - me.pos[0]) * Math.sin(h) - (n.pos[1] - me.pos[1]) * Math.cos(h);   // the mate's distance to the right: the heading's right-hand side is (-sin h, -cos h)
-    const away = Math.abs(right) > ABREAST_M ? -Math.sign(right) : me.id > n.id ? 1 : -1;
-    return away * TURN_RAD * (1 - nd / NEAR_M);
-}
-/** The APART rule round a craft's pilot. */
-export function apartPilot(inner, craft, trainers) {
-    return (state, target, wind) => { const turn = turnAway({ id: craft.id, pos: state.pos, vel: state.vel }, trainers.filter((q) => q !== craft && q.status === "airborne").map((q) => ({ id: q.id, pos: q.state.pos }))); return inner(state, turn ? { ...target, heading: target.heading + turn } : target, wind); };
-}
 export function armArena(seed, name) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberKeepApart: no arm ${name}`);
     const b = BF.build(seed, S.kind, { fighters: 3, gunners: "regular", fighterClass: "trainer", seconds: SECONDS, pilot: PILOT_FNS[S.pilot] }), trainers = b.arena.crafts.slice(1);

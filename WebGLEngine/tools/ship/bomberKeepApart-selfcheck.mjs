@@ -16,6 +16,10 @@
 //   E12 reading 5's single-start rule dropped      -> 1 red (the readings)
 //   E13 reading 6's 3 raised to 4                  -> 1 red (the readings)
 //   E14 a ramming counted as a loss to each other  -> 2 red (the readings, the rammed row)
+// SABOTAGED 2026-12-22 (the rule moved to brain/bomberKeepApart.mjs and the page took it), each restored after:
+//   G1 turned toward the mate -> 4 red | G2 a lost mate still avoided -> 3 red | G3 the craft avoiding itself -> 2 red | G4 askedOf ignoring the state it is given -> 2 red (it first crashed the gate instead: the
+//   pilot row's craft had no state of its own) | G5 the first trainer left off the rule -> 1 red | G6 the bomber on the rule too -> 1 red | X3 bomber.html's jets kept apart too -> 1 red (the page row; the page gate's
+//   one jet fight never brings two jets within 30 m, so it cannot see it).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +27,9 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberKeepApart.mjs";
 import * as SL from "./bomberSmallLead.mjs";
 import * as FS from "./bomberFighterSpacing.mjs";
+import * as K from "../../brain/bomberKeepApart.mjs";
+import * as A from "../../brain/dogfightArena.mjs";
+import * as BF from "../../brain/bomberFight.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8"), N = fs.readFileSync(path.join(ENG, "..", "docs", "BOMBER-KEEP-APART.md"), "utf8");
 let fails = 0;
@@ -39,9 +46,17 @@ const me0 = { id: 3, pos: [0, 0, 0], vel: [50, 0, 0] }, t = (id, x, y, z = 0) =>
 ok("!! the turn: a mate on the right turns it left and on the left right, 0.075 rad at 15 m, nothing at 30, more the nearer, from the nearest of two; dead ahead the higher number goes right and the lower left; height counts in the distance",
     near(t(2, 0, -15), -0.075) && near(t(2, 0, 15), 0.075) && t(2, 0, 30) === 0 && near(t(2, 0, 3), 0.135) && near(T.turnAway(me0, [{ id: 2, pos: [0, 20, 0] }, { id: 4, pos: [0, -10, 0] }]), -0.1) && near(t(2, 15, 0), 0.075) && near(t(4, 15, 0), -0.075) && t(2, 0, 20, 25) === 0 && T.turnAway(me0, []) === 0 &&
     near(T.turnAway({ id: 3, pos: [0, 0, 0], vel: [0, 50, 0] }, [{ id: 2, pos: [15, 0, 0] }]), -0.075));
-const asked = []; const wrapped = T.apartPilot((s, g) => { asked.push(g); return 7; }, { id: 3 }, [{ id: 2, status: "airborne", state: { pos: [0, -15, 0] } }]), tg = { heading: 1, altitude: 500, airspeed: 45 };
-const dead = T.apartPilot((s, g) => { asked.push(g); return 7; }, { id: 3 }, [{ id: 2, status: "destroyed", state: { pos: [0, -15, 0] } }]);
+const asked = []; const wrapped = T.apartPilot((s, g) => { asked.push(g); return 7; }, { id: 3, state: { pos: [0, 500, 0], vel: [50, 0, 0] } }, [{ id: 2, status: "airborne", state: { pos: [0, -15, 0] } }]), tg = { heading: 1, altitude: 500, airspeed: 45 };
+const dead = T.apartPilot((s, g) => { asked.push(g); return 7; }, { id: 3, state: { pos: [0, 500, 0], vel: [50, 0, 0] } }, [{ id: 2, status: "destroyed", state: { pos: [0, -15, 0] } }]);
 ok("the pilot is handed the page's target with only the heading turned, untouched when no flying mate is near, and a mate shot down is not avoided", wrapped({ pos: [0, 0, 0], vel: [50, 0, 0] }, tg) === 7 && near(asked[0].heading, 0.925) && asked[0].altitude === 500 && asked[0].airspeed === 45 && dead({ pos: [0, 0, 0], vel: [50, 0, 0] }, tg) === 7 && asked[1] === tg);
+// 2026-12-22 (Keith: "Put it on the page"): the rule moved to brain/bomberKeepApart.mjs, which the page loads; this gate is that module's too
+const mate = (id, y, status = "airborne") => ({ id, status, state: { pos: [0, y, 0], vel: [50, 0, 0] } }), me3 = mate(3, 0);
+ok("!! brain/bomberKeepApart.mjs is the rule the round flew: the tool's turnAway, apartPilot and three numbers are the module's own; askedOf is the target with the turn in it, on the craft's own state or another given, the same object with no flying team-mate near, and never avoids itself",
+    T.turnAway === K.turnAway && T.apartPilot === K.apartPilot && T.NEAR_M === K.NEAR_M && T.TURN_RAD === K.TURN_RAD && T.ABREAST_M === K.ABREAST_M && near(K.askedOf(me3, [me3, mate(2, -15)], tg).heading, 0.925) && K.askedOf(me3, [me3, mate(2, -15)], tg, { pos: [0, 100, 0], vel: [50, 0, 0] }) === tg && K.askedOf(me3, [me3], tg) === tg && K.askedOf(me3, [me3, mate(2, -15, "collided")], tg) === tg);
+const five = () => { const b = BF.build(15, "stern", { fighters: 5, seconds: 60 }); b.arena.crafts.slice(1).forEach((c) => { c.guide = T.PAGE_GUIDE; }); return b.arena; }, ends = (a) => J([a.i, a.crafts.map((c) => c.status)]), plain5 = five(), wrap5 = five(), hand5 = five(), bomberPilot = wrap5.crafts[0].pilot, before = wrap5.crafts.map((c) => c.pilot);
+K.wrapTrainers(wrap5); { const t = hand5.crafts.slice(1); t.forEach((c) => { c.pilot = T.apartPilot(c.pilot, c, t); }); }
+ok("!! wrapTrainers puts every trainer on the rule, five as well as three, among all the others, and leaves the bomber's pilot alone (seed 15, behind: the fight wrapped by hand, and not the plain one)", wrap5.crafts[0].pilot === bomberPilot && wrap5.crafts.slice(1).every((c, i) => c.pilot !== before[i + 1]) && ends(A.runArena(wrap5)) === ends(A.runArena(hand5)) && ends(wrap5) !== ends(A.runArena(plain5)), `${ends(wrap5)} / plain ${ends(plain5)}`);
+ok("!! bomber.html flies its trainers on it, and only its trainers, and its brain window shows the target with the turn in", /if \(fc === "trainer"\) \{ arena\.crafts\.slice\(1\)\.forEach\(\(c\) => \{ c\.guide = TRAINER_GUIDE; \}\); KA\.wrapTrainers\(arena\); \}/.test(page) && /fight\.fighterClass === "trainer" \? KA\.askedOf\(c, arena\.crafts\.slice\(1\), guided\) : guided;/.test(page));
 const crafts = (a) => T.armArena(15, a).arena.crafts.slice(1);
 ok("!! seed 15 as flown when this tool was written (seen before the round, said in the RESULT): PAGE's fights are the small lead round's TRIM; PARTS aims trainers at the three parts and APART at none; APART changes the fruit fly's beam fight; the ends as written",
     T.PILOTS.every((p) => T.KINDS.every((k) => six(get(`${p}-page-${k}`)) === six(SL.flyArm(15, `${p}-trim-${k}`)))) && J(crafts("fly-parts-beam").map((c) => c.aimPart)) === J(T.AIM_PARTS) && ["page", "apart"].every((r) => crafts(`fly-${r}-beam`).every((c) => c.aimPart === null)) && T.ARMS.every((a) => crafts(a).every((c) => c.guide === T.PAGE_GUIDE)) &&
