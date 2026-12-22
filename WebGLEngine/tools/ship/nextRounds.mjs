@@ -5738,7 +5738,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-course",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-COURSE.md): what the scale-2 beam jets do before they die -- first time in range, closing speed, passes, the gun line's miss -- against scale 3; jet default, plain fight; seeds 6701-6732; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-COURSE.md RESULT): THEY CLOSE TOO FAST TO SHOOT (64 m/s inside 650 m against 27 at scale 3); not late into range (about 10 s at both), not pass after pass (one each), not a worse gun line (miss 44 against 51 hit radii); the scale-2 jets die a median 111 s after first coming into range, against 9 s -- the way out and back after the first pass, and why scale 2 closes so much faster, were not measured",
         what: "The scale-2 beam jets die late (half at 106-124 s), close astern, mostly never having fired; at scale 3 they die by about 20 s and the bomber falls. The jets cannot fly slower than 110 m/s, against the bomber's 43 (scale 2) and 53 (scale 3).",
         how: "Registered: per jet per tick the range, closing, break-off and noseOf's miss; first entry within 650 m and passes derived; the stern rounds' check; four readings.",
         why: "Which part of the beam attack's course fails at scale 2.",

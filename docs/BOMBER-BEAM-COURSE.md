@@ -65,3 +65,33 @@ Keith, 2026-12-22: "Register course round", after `docs/BOMBER-BEAM-LOSS.md`.
 - It covers the beam start, the plain fight, `regular` gunners and the jet default.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberBeamCourse.mjs`. Its output, `brain/rig-results/bomber-beam-course.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Both arms flew 32 fights, and every checked tick agrees with the arena's own trigger: 56,257 of 56,257 at scale 2 and 48,673 of 48,673 at scale 3. The tools and gate went in as `4a8a7f1`. The record went in unread as `872dba7`, then I read it once.
+
+| beam start | BEAM-S2 | BEAM-S3 |
+|---|---|---|
+| bombers down | 4 of 32 | 29 of 32 |
+| jets lost (of 96) | 88 | 47 |
+| median first time within 650 m | 10.4 s | 10.8 s |
+| median passes per jet | 1 | 1 |
+| median closing speed inside 650 m | **64.1 m/s** | 26.8 m/s |
+| median miss inside 650 m (hit radii) | 44.3 | 50.9 |
+| share of in-range ticks breaking off | 21% | 12% |
+| trigger ticks | 1,468 | 4,261 |
+| median time from first in range to death (jets shot down) | **111 s** | 9 s |
+
+**Readings:**
+1. **NOT SHOWN.** The jets are not late into range: they arrive at about 10 s at both scales.
+2. **THEY CLOSE TOO FAST TO SHOOT.** Inside 650 m the scale-2 jets close at a median 64 m/s, 2.4 times scale 3's 27 m/s.
+3. **NOT SHOWN.** The median jet makes one pass at both scales. 91 of 96 scale-2 jets make exactly one.
+4. **NOT SHOWN.** The scale-2 gun line is not further off: a median miss of 44 hit radii, against 51 at scale 3.
+
+**Also described from the same record, after the reading (not registered):** the median scale-2 jet spends 621 ticks (21 s) inside 650 m, against 470 (16 s) at scale 3.
+
+**Said plainly:**
+- **At scale 2 the jets arrive on time, then go through the bomber's range too fast to shoot.** They close at more than twice scale 3's speed, make one pass, and spend most of the following ~110 s outside 650 m before they die. At scale 3 the bomber is down about 9 s after they arrive.
+- **The second approach was not measured.** A jet shot down on its way in dies at the bottom of a dip, which `passesOf` does not count as a pass. So the shape that fits these numbers is one fast pass, a long way out and back, then death on the second approach. This round's data does not show the way out and back.
+- **Why scale 2 closes so much faster was not measured either.** The jet's 110 m/s floor against the bomber's 43 m/s (53 at scale 3) only accounts for about 10 m/s of the gap.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
