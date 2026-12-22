@@ -5822,7 +5822,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-lineup-path",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LINEUP-PATH.md): what bomber.html's line-up does on the beam before its jets die -- the leg at death, the slide (inside 350 m, closing over 40 m/s, pass 40 m aside) at death and its effect on firing, against the stern; scale 2; seeds 7901-7932; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LINEUP-PATH.md RESULT): THEY DIE ON THE FIRST ATTACK (51 of 52, about 116 m and 18 s in); the slide is NOT it -- on at only 5 of the 52 beam deaths, on as often from behind (31% against 28% of in-range ticks), and firing with it 0.62 of without; the beam jets hardly fire on that first pass even with the slide off (4.8% of in-range ticks against 36% from behind); what differs on the first beam pass was not measured, and the slide earlier in the run is not ruled out",
         what: "Under the line-up the beam jets die a median 18 s in, after 7.6 s in range, having fired 42% as many rounds as the plain fight's (which hit 0.99 a round). Read from the code: the slide turns a jet closing faster than 40 m/s inside 350 m to pass the bomber, and the beam jets close at about 64 m/s.",
         how: "Registered: per jet per tick the range, the line-up leg, the slide and firing; the record at death; four readings.",
         why: "Whether the line-up's slide is what kills the page's beam jets, before any change to it.",

@@ -59,3 +59,31 @@ Keith, 2026-12-22: "Register path round", after `docs/BOMBER-LINEUP-BEAM.md`.
 - It covers scale 2, `regular` gunners and the jet default.
 
 **Cost:** 64 fights. The tool will be `tools/ship/bomberLineupPath.mjs`. Its output, `brain/rig-results/bomber-lineup-path.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** Both arms flew 32 fights. The tools and gate went in as `59e7893`. The record went in unread as `b89e3c3`, then I read it once.
+
+| page's jets, scale 2 | PAGE-BEAM | PAGE-STERN |
+|---|---|---|
+| bombers down | 1 of 32 | 28 of 32 |
+| jets shot down | 52 | 30 |
+| shot down on the first attack | **51** | 30 |
+| shot down with the slide on | **5** | 29 |
+| median range at death | 116 m | 114.5 m |
+| median time of death | 18.5 s | 14.6 s |
+| in-range ticks with the slide on | 28.1% | 31.5% |
+| firing share, slide on / off | 0.030 / **0.048** | 0.216 / 0.356 |
+
+**Readings:**
+1. **THEY DIE ON THE FIRST ATTACK.** 51 of the 52 beam jets shot down die before ever leaving their first attack.
+2. **NOT SHOWN.** The slide was on at only 5 of the 52 beam deaths.
+3. **NOT SHOWN.** With the slide on, the beam jets fire on 3.0% of in-range ticks, against 4.8% with it off. That is 0.62 of it, not half or less.
+4. **NOT SHOWN.** The slide is on about as often from the beam (28%) as from behind (31%).
+
+**Said plainly:**
+- **The slide is not what kills the page's beam jets.** I read the code as saying it would be, and I was wrong. It is on no more often than from behind, and almost never at the moment a beam jet dies.
+- **The beam jets die on their first pass, about 116 m from the bomber, about 18 s in, and they hardly fire.** Even with the slide off they fire on under 5% of their in-range ticks, against 36% from behind. On their first run in from the side, they rarely line up a shot before the gunners get them.
+- **Stern jets die at the same range and nearly the same time** (114.5 m, 14.6 s), but by then they have fired a lot, and 28 of 32 bombers fall.
+- **What differs on the first beam pass was not measured:** the angle the jets come in at, and how fast they cross in front of the gunners. The plain fight's beam jets, without the line-up, survive that first pass and die about two minutes later (`docs/BOMBER-BEAM-LOSS.md`). The line-up's first attack is the pursuit plus the slide, so the slide earlier in the run, before the moment of death, is not ruled out either.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It showed the same pattern: beam deaths with the slide off. It is not a round seed.
