@@ -87,3 +87,44 @@ Seeds 21-52 (32, not round seeds). VETERAN is the skill halfway between `regular
 **What it will not say.** It covers scale 2. Two jets in a mixed start leave the head-on attack out. Four and five jets are not flown: three are already too many.
 
 **Cost:** 1280 fights of up to 300 s. The tool will be `tools/ship/bomberJetFair.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-jet-fair.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberJetFair.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, two jets with `regular` gunners downed the bomber from every start but behind. Fourteen sabotages went red by name and are in the gate's header; one first went unnoticed and the gate was extended. The record was committed unread, then read once.
+
+**Valid: all 1280 fights.** No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 64 (survivors in brackets):
+
+| fight | beam | behind | head-on | mixed | down of 256 | open at the end | fair? |
+|---|---|---|---|---|---|---|---|
+| 3 jets, `regular` (the page) | 45 (19) | 61 (3) | 62 (2) | 63 (1) | **231** | 3 | no |
+| **2 jets, `regular`** | 22 (42) | 46 (18) | 55 (9) | 42 (22) | **165** | 7 | **yes** |
+| 3 jets, VETERAN | 25 (39) | 58 (6) | 62 (2) | 58 (6) | 203 | 7 | no |
+| **2 jets, VETERAN** | 8 (56) | 39 (25) | 55 (9) | 17 (47) | **119** | 6 | **yes** |
+| 5 GPU Brain trainers, VETERAN | 18 (46) | 64 (0) | 49 (15) | 44 (20) | 175 | 0 | no |
+
+**THE READINGS:**
+1. **TWO JETS MAKE IT FAIR.** The closest start is head-on, 9 surviving where 6 are needed.
+2. **VETERAN GUNNERS MAKE IT FAIR: jet2v.** With three jets they do not: head-on, 2 survive, and 203 are down in all.
+3. **THE EVENEST JET FIGHT IS jet2v:** 119 of 256 down, 9 from even, against jet2's 165, 37 from even.
+4. **TODAY'S JET FIGHT IS NOT FAIR:** 3, 2 and 1 survive from behind, head-on and mixed, and 231 are down in all.
+5. **TWO JETS RUN TO A FINISH:** 7 of 256 fights are open at 300 s.
+6. **NOT SHOWN: VETERAN GUNNERS DO NOT SUIT FIVE GPU BRAINS.** From behind, no bomber survives.
+
+**What it means (per the meaning written first).**
+- **1, 4 and 5 are shown,** so the page could start its jet fights with two jets and keep its default gunners. That needs no new setting. It is the number that matters: two jets fix what better gunners could not.
+- **JET2V is more even still,** at the price of a new skill. But JET2 is fair without it, and JET2V passes from the beam with 8 down, within 2 of the limit, so by the rule written first it would need confirming before it went on the page.
+- **6 is not shown,** so VETERAN has no second use on the page. Five GPU Brain trainers have no fair setting still.
+- Changing the page is Keith's call.
+
+**One thing to know about head-on with two jets.** Of the 9 bombers that survive there, 6 were still under attack when the 300 s ran out. The page's jet fights end at 300 s, so the result stands for the page; a longer fight would likely tip head-on further to the jets.
+
+**Expectations against the outcome:**
+- Reading 1 (80): shown.
+- Reading 2 names JET2V (45): yes. JET3V (5): no.
+- Reading 3 names JET2 (50): **no**, JET2V.
+- Reading 4, not fair (95): yes.
+- Reading 5 (65): shown.
+- Reading 6 (40): not shown.
+- No arm unflyable (90): held.
