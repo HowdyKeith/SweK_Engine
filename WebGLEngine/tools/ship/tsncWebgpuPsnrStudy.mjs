@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/tsncWebgpuPsnrStudy.mjs -- UNNUMBERED. Export-free command (logic: tools/ship/tsncWebgpuPsnr.mjs, gate: tools/ship/tsncWebgpuPsnr-selfcheck.mjs).
 //   node tools/ship/tsncWebgpuPsnrStudy.mjs [--cache <folder>] [--limit <n>] [--which low|high|both]
 // Reads the bundles in ~/.swek/peerjobs/cache/tsnc-own-sets-{low,high}, the sources in ~/.swek/tsnc/sets (SWEK_TSNC_SETS), and Intel's own scores for the control from the committed results
-// brain/tsnc_rig_low and brain/tsnc_rig_high. Hardware launch flags (SWEK_LAUNCH_ARGS overrides). Writes render/tsnc-webgpu-psnr.json; exits 1 if anything failed.
+// brain/tsnc_rig_low_rerun (NOT brain/tsnc_rig_low: the `low` bundles in the runner's cache are the REPEAT run's, RESULT 8; run 1's scores differ on three sets) and brain/tsnc_rig_high. Hardware launch flags (SWEK_LAUNCH_ARGS overrides). Writes render/tsnc-webgpu-psnr.json; exits 1 if anything failed.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -16,7 +16,7 @@ const root = path.join(os.homedir(), ".swek", "peerjobs", "cache"), cache = arg(
 if (!["low", "high", "both"].includes(which)) { console.error("tsncWebgpuPsnrStudy: --which needs low, high or both"); process.exit(2); }
 const sources = W.SOURCES.filter((s) => which === "both" || s.preset === which).map((s) => ({ preset: s.preset, dir: process.env.SWEK_TSNC_BUNDLES || path.join(root, s.study) }));
 const sets = process.env.SWEK_TSNC_SETS || path.join(os.homedir(), ".swek", "tsnc", "sets");
-const intelFile = { low: "brain/tsnc_rig_low/tsnc-own-sets-low--tsnc-own-sets-low.json", high: "brain/tsnc_rig_high/tsnc-own-sets-high--tsnc-own-sets-high.json" };
+const intelFile = { low: "brain/tsnc_rig_low_rerun/tsnc-own-sets-low--tsnc-own-sets-low.json", high: "brain/tsnc_rig_high/tsnc-own-sets-high--tsnc-own-sets-high.json" };
 const intelRows = {}; for (const [p, f] of Object.entries(intelFile)) { try { intelRows[p] = JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")).sets; } catch { intelRows[p] = []; } }
 const intel = (preset, set) => { const r = (intelRows[preset] || []).find((x) => x.set === set); return r && r.score ? r.score : null; };
 const launchArgs = process.env.SWEK_LAUNCH_ARGS ? process.env.SWEK_LAUNCH_ARGS.split(/\s+/).filter(Boolean) : [...HARDWARE_ARGS];

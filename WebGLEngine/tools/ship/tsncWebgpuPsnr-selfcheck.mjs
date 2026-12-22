@@ -3,6 +3,7 @@
 // Run: node tools/ship/tsncWebgpuPsnr-selfcheck.mjs   (exit 0 all-pass, 1 on any fail; the browser section SKIPs, and says so, when no browser can be launched)
 // The live section feeds the real page script a synthetic bundle and sources that ARE decodeCpu's own output written as PNG files: our CPU decode against that source must then be exactly identical (99 dB, the code's cap),
 // which holds the PNG reading path (no colour management, no premultiplication) to the byte. What it cannot hold: a real GPU, or Intel's encoder's files (the rig's run).
+// FOUND ON THE RIG (first full run): the control used run 1's scores but the cache holds run 2's bundles; three sets (wood_planks_grey, proc__brick, proc__metal) failed the control, correctly, and the job returned no files.
 // SABOTAGES (each run on a backup copy, watched go red by name, restored): P1 sign of GPU minus CPU flipped ........ 3 red. P2 the control scored from the GPU decode ........ 5. P3 control never enforced ........ 2. P4 wrong size (1024) ........ 2.
 // P5 done file even when failed ........ 2. P6 PNG read WITH colour conversion and premultiply ........ 0 RED, NOT COVERED: the synthetic sources are opaque and untagged, where the conversion changes nothing; on the rig the CONTROL (our CPU decode
 // against the source, held to Intel's score) is the guard. P7 the CPU angle computed from the GPU image ........ 0 RED, NOT COVERED: on SwiftShader the GPU image equals the CPU one, so the two angles cannot differ. P8 summary counts failed rows
@@ -137,6 +138,7 @@ console.log("5. the command and the registry");
     ok("the registry holds tsnc-webgpu-psnr: a fly entry, one part, this command, produces render/tsnc-webgpu-psnr.json", e && e.mode === "fly" && e.parts === 1 && e.argv(1, 1, "d", "C")[0] === "tools/ship/tsncWebgpuPsnrStudy.mjs" && e.argv(1, 1, "d", "C").includes("C") && J(e.produces) === J(["render/tsnc-webgpu-psnr.json"]) && SJ.flyProblems(e).length === 0, e ? J(SJ.flyProblems(e)) : "no entry");
     const held = ["N", "CONTROL_TOL", "SOURCES", "PAGE_SCRIPT", "rowOf", "summarise", "runStudy"];
     ok("this gate names every export of the library, and the library has no export it does not name", held.every((x) => x in W) && Object.keys(W).every((x) => held.includes(x)), Object.keys(W).join(","));
+    ok("the command controls the low bundles against the REPEAT run's scores (the cache holds run 2's bundles) and the high ones against the high run", /low: "brain\/tsnc_rig_low_rerun\//.test(cmd) && /high: "brain\/tsnc_rig_high\//.test(cmd) && fs.existsSync(path.join(ENG, "brain/tsnc_rig_low_rerun/tsnc-own-sets-low--tsnc-own-sets-low.json")) && fs.existsSync(path.join(ENG, "brain/tsnc_rig_high/tsnc-own-sets-high--tsnc-own-sets-high.json")));
     ok("the control tolerance is the registered 0.05 dB and the size 2048", W.CONTROL_TOL === 0.05 && W.N === 2048);
 }
 
