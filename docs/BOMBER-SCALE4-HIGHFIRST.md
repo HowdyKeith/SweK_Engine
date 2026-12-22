@@ -74,3 +74,42 @@ The reason, written first:
 - It does not change the pursuit's default aim.
 
 **Cost:** 128 fights, about a minute and a half. The tool will be `tools/ship/bomberScale4HighFirst.mjs`. Its output, `brain/rig-results/bomber-scale4-highfirst.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. Both FIRST arms shot the bomber down, every first-attack break tick was above the centre, and the first passes fired 8 and 11 rounds. That was said in the tools' commit before the round was flown.
+
+| arm | shot down | rammed | down in all | first pass: fired / hit | re-attack fired | first-attack break ticks above the centre | checks |
+|---|---|---|---|---|---|---|---|
+| BASE | 15 | 14 | 29 | 1,258 / 1,224 | 524 | 2,178 of 3,624 (60%) | -- |
+| SHARP | 19 | 0 | 19 | 163 / 163 | 1,691 | 1,395 of 4,461 (31%) | both pass |
+| SHARP FIRST 650 | 18 | 2 | 20 | 156 / 156 | 1,583 | 3,213 of 4,435 (72%) | both pass |
+| SHARP FIRST 450 | 22 | 0 | 22 | 146 / 145 | 1,746 | 3,859 of 4,483 (86%) | both pass |
+
+**The readings:**
+- **SHARP FIRST 650:** IT TAKES OUT THE RAMS (14 to 2); gunfire NOT SHOWN (18); IT COSTS THE KILL (29 to 20); first pass NOT SHOWN (156).
+- **SHARP FIRST 450:** IT TAKES OUT THE RAMS (14 to 0); gunfire NOT SHOWN (22); IT COSTS THE KILL (29 to 22); first pass NOT SHOWN (146).
+- **SHARP, for comparison:** IT TAKES OUT THE RAMS (14 to 0); gunfire NOT SHOWN (19); IT COSTS THE KILL (29 to 19); first pass NOT SHOWN (163).
+- No arm is VOID.
+
+**Expectations:**
+- Came true: readings 1 and 3 for both arms (weights 45, 45, 50, 50); no VOID (75).
+- Did not: readings 2 and 4 for both arms (35, 35, 25, 30).
+
+**What it shows.**
+- **Keeping the re-attacks untouched kept SHARP's kills:** 18 and 22 shot down against SHARP's 19, with re-attacks of 1,583 and 1,746 rounds against 1,691. The high round's collapse came from its offset running through the re-attacks.
+- **The jet did arrive above the centre:** 72% and 86% of first-attack break ticks, against SHARP's 31%. So the break climbed away, and the rams stayed out.
+- **The first pass still did not fire:** 156 and 146 rounds against SHARP's 163, an eighth of BASE's. Arriving high and descending onto the aim, then climbing away at the break, leaves no stretch where the fixed gun points at a part.
+- The FIRST arms are SHARP again, with the break flown upward instead of down. Neither direction of the break gives the sharp first pass its gun.
+
+**The scale-4 head-on series, as it stands (ten rounds):**
+- Every rule that keeps a sharp-gains jet out of the bomber fires a first pass of about 130 to 320 rounds, against BASE's 1,250 to 1,430.
+- Its kills come from the re-attacks.
+- Unless the gun can point somewhere the path does not go, the head-on first pass and the clearance look like one trade.
+
+**Not measured, said plainly:**
+- A fighter with a gun that is not fixed along its path.
+- A first attack that is not head-on.
+- The fighting gains with any of these approach rules.
+
+The pursuit's default aim is not changed.

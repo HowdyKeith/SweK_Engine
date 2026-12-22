@@ -5556,7 +5556,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-highfirst",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-HIGHFIRST.md): the sharp jet asked +10 m on its first approach only, from 2,000 m, released at 650 m or 450 m, against BASE and SHARP, LINE-UP-150 at scale 4; seeds 4101-4132; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-HIGHFIRST.md RESULT): both FIRST arms read IT TAKES OUT THE RAMS (14 to 2 and 0) and IT COSTS THE KILL (29 to 20 and 22); gunfire NOT SHOWN (18, 22); first pass NOT SHOWN (156 and 146 rounds, SHARP 163, BASE 1,258). The re-attacks kept SHARP's kills, and the break climbed away (72% and 86% of first-attack break ticks above the centre, SHARP 31%), but the first pass still did not fire. No arm VOID; seed 15 seen early",
         what: "The high approach climbed away from the bomber but shot down none: its offset ran through the pass and every re-attack, where SHARP's kills come from.",
         how: "Registered: +10 m on the first attack only, between 2,000 m and the release range, off the break; the climbing-break round's four readings.",
         why: "Whether arriving high and coming back down before the pass lets the first pass fire, while the re-attacks keep SHARP's kills.",
