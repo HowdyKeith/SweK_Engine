@@ -1,0 +1,60 @@
+# TSNC (Intel Texture Set Neural Compression) in this repo: what was measured, and what it supports
+
+2026-12-22. Written after the rig runs in `brain/TSNC_RIG_RUNSHEET.md` (RESULTS 1 to 8). Intel's own figures are not used anywhere below; every number is ours, from the files named. PSNR is the 8-bit image against its source at mip 0 unless a line says otherwise.
+
+## The short version
+
+- **Resident size, the case TSNC is for.** Three maps (diffuse, normal, ARM) at 2048: three BC1 textures are 6.29 MB, BC7 for all three 12.58 MB. A TSNC bundle is 2.79 MB at the `preview` and `low` presets (0.44 of BC1) and 5.25 MB at `high` (0.83 of BC1). With a 12-level chain it is 1.33 times that (3.72 MB at `low`).
+- **Quality at those sizes, nine sets of our own, mean dB (TSNC minus the codec):** at `low` it is 2.9 dB below BC1 on diffuse, level on normals (+0.3), 3.4 dB below on ARM. At `high` it is level with BC1 on diffuse and ARM (+0.18, -0.16) and 4.0 dB above on normals, for 0.83 of the bytes. Plain BC7 is far above TSNC on diffuse and ARM at either preset (11 to 15 dB), at about 2.4 times `high`'s bytes.
+- **Against the small-download format.** Basis ETC1S transcoded to BC1 is 0.97 to 1.49 MB on disk. TSNC `high` beats it in every channel (+1.9 / +4.6 / +4.2 dB) but is 3.5 to 5.4 times larger on disk and sits at 0.83 of BC1 in memory; ETC1S transcoded to BC1 is 6.29 MB in memory like any BC1. They answer different questions: ETC1S the download, TSNC the resident set.
+- **What the evidence supports:** TSNC at `high` is a real option when resident texture memory matters and normals matter; it is not better than BC1 on colour, and it is not a quality upgrade over BC7. What it does not show: any runtime cost in a game, any perceptual result, any benefit on scenes that are not texture-memory-bound (unchecked for ours).
+
+## What was done, in order
+
+| step | where | what |
+|---|---|---|
+| Intel's own bundles against BCn, Basis, UASTC (4096 / 1024 / 256) | `TSNC_VS_BCN.md` parts 1 to 4 | TSNC's `test1.tsnc` bundle is 1.20 times smaller than three BC1 textures and scores 1.1 to 2.4 dB lower on diffuse, level or higher on normals below 4096; ETC1S is the small-download tool. |
+| Nine texture sets of our own (four CC0 photo, five procedural), BCn and Basis | part 5, `TSNC_VS_BCN_part5.json` | UASTC transcoded to BC1 beats BC1 straight from the source on every photo map; ETC1S loses on albedo and ARM; procedural albedo flatters every codec. |
+| TSNC run on those sets | `TSNC_RIG_RUNSHEET.md` RESULTS 3 to 8; data in `brain/tsnc_rig_*` | encoder and decoder on the rig through the peer runner; smoke, `low`, `high`, mip chain smoke and `low` with chain, and a repeat of `low`. |
+
+## The TSNC numbers (nine sets, one run each unless said; our scorer agrees with the encoder's own PSNR to 0.01 dB on all of them)
+
+| preset | bundle (3 maps, 2048) | encode per set | diffuse / normal / ARM, mean dB | normal angle, mean | decode, CPU / GPU process |
+|---|---|---|---|---|---|
+| preview (one set) | 2.79 MB | 13 s | 28.2 / 28.3 / 31.5 | 5.1 deg | 12.2 s / 3.9 s |
+| low | 2.79 MB | 6.0 min | photo 31.2 / 33.0 / 34.3, procedural 36.8 / 27.6 / 33.7 | photo 4.1, proc 6.6 | 5.1 to 5.9 s / 3.6 to 4.3 s |
+| high | 5.25 MB | 15 min | photo 34.5 / 36.0 / 37.6, procedural 39.7 / 31.8 / 36.9 | photo 2.9, proc 4.1 | 8.5 to 9.9 s / 3.8 to 4.7 s |
+| low, 12-level chain | 3.72 MB | 6.7 min | mip 0 within about half a dB of `low` without a chain on average | | 7.1 to 7.9 s / 4.8 to 5.5 s |
+`high` against `low`: every channel of every set improved, by 3.1 / 3.7 / 3.2 dB on average (normal angle 2.0 degrees lower), for 1.88 times the bytes and 2.5 times the encode time. The "decode" columns are the decoder PROCESS's wall time (start-up, bundle read, PNG writes), not a shader cost.
+
+## Against the BCn and Basis codecs (same nine sets, TSNC minus the codec, mean dB)
+
+| codec (bytes for three maps) | TSNC `low` diffuse / normal / ARM | TSNC `high` diffuse / normal / ARM |
+|---|---|---|
+| BC1 direct (6.29 MB) | -2.93 / +0.30 / -3.40 | +0.18 / +4.01 / -0.16 |
+| Basis ETC1S to BC1 (0.97 to 1.49 MB) | -1.24 / +0.86 / +0.98 | +1.88 / +4.56 / +4.22 |
+| Basis UASTC to BC1 (7.8 to 11.7 MB) | not computed | -2.36 / +1.47 / -4.17 |
+| BC7 direct (12.58 MB) | -14.56 / -5.56 / -12.88 | -11.44 / -1.85 / -9.64 |
+Normal angle (mean, degrees): `low` is 0.27 lower than BC1 and 0.83 lower than ETC1S, 2.78 higher than BC7; `high` is 2.25 lower than BC1, 2.82 lower than ETC1S, 0.80 lower than UASTC to BC1 and 0.80 higher than BC7.
+
+## What got in the way, and what it means for anyone repeating this
+
+- **The stock encoder does not run on the rig's GTX 1080.** Via the D3D12 debug layer, two buffer-creation failures: a GPU upload heap type (5) the OS runtime does not know, and an upload buffer made with the unordered-access flag. Two small source edits fix both (`tools/ship/tsncSets/patch_tsnc_pascal.py`: use the plain upload heap, and clear the flag on the upload copy). They change where staging buffers live, not what is computed. Every TSNC number above is from that patched build; the decoder ran unpatched.
+- **The run is one command through the peer runner** (`tsnc-own-sets-smoke`, `-low`, `-high`, `-smoke-mips`, `-low-mips`; library `tools/ship/tsncRig.mjs`, gate `tsncRig-selfcheck.mjs`, 15 checks, 29 mutants). A retry resumes finished sets; to repeat a study the runner's cache folder for it must be moved aside first.
+- **Reproducibility.** A repeat of `low` reproduced mip 0 to a median of 0.01 dB (every difference under 0.1 dB on eight sets in nine); one set, `proc__metal`, came out 0.6 to 2.0 dB lower, cause unknown. So gaps of about a tenth of a dB between runs of the same preset are not noise, and an occasional set can be off by about 2 dB. `high` and the chain were not repeated.
+- **Corrections made along the way** (all written into the run sheet where they happened): the first reading of the 12-level chain as run-to-run spread (RESULT 7, corrected in RESULT 8); "bundle size is not set by the preset" (RESULT 4, corrected in RESULT 5); the bundle's size is fixed by depth, downscale factors and input size, and the byte sums reproduce the measured sizes exactly (`MIP-CHAIN CHECK`, RESULT 6).
+
+## What this does not say
+
+- **No runtime evidence.** TSNC decodes per texel; BCn is hardware sampling. The GPU times above are whole-process wall time. Nothing was measured of decode cost in a frame, in a browser (`tsnc-wgsl-decoder`, built, not timed on a real GPU), or on any other GPU.
+- **PSNR (and SSIM) only, on mip 0, on nine sets.** No perceptual metric, no render. The procedural sets are ours and flatter every codec on albedo; the four photo sets are the better guide, and four is few. The "TSNC tie with BC1 at `high`" rests on the per-set split (5 of 9 sets ahead on diffuse, 4 on ARM), not on the 0.2 dB mean gap.
+- **The chain.** The reference for levels 1 and up is the encoder's own gaussian prefilter; BCn at those levels was not measured; levels 9 to 11 are 4x4 and smaller. Training with a chain moves mip 0 by 0.1 to 3 dB per set (mean +0.5 / -0.3 / +0.5), cause not measured.
+- **Quality settings:** `preview` is one set; `medium` was not run; `high` is the highest preset the docs list, not checked for an even slower setting.
+- **One box**, one GPU model, one driver, a patched encoder. Whether the encoder's results differ on a card that supports GPU upload heaps was not measured.
+- **Whether our scenes are texture-bound at all** is still unchecked; the answer decides whether any of this saves anything that matters.
+
+## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
+
+- `tsnc-wgsl-decoder`: a real-GPU check of the port (shader time, not process time, and the live sphere canvas that destroyed the device in the test browser).
+- `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
+- A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.
