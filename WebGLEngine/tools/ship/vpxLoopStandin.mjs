@@ -36,6 +36,11 @@
 // ROUND V's mode (brain/VPX_LOOP_V_WIP.md section 1); it changes none of the above:
 //   deadleft   a ball in play 3 s is caught at the LEFT flipper's base (289, 1753) and held there; a pulse (both flippers 200 ms) does not free it; the left flipper held 900 ms or more does, and
 //              the ball is sent up the table (once a ball). It is still not VPX: the spot's shape on VPX is not known, only where Round U's ball lay.
+// ROUND W (brain/VPX_LOOP_W_WIP.md section 1): when the patched script is Round W's (it has SwekAskN) the stand-in answers as that script does: once a second it looks for the ask file of the number it
+// waits for (`<log>.kick.<n>`, from 0), goes to the next number and writes `kick t= n= ok=1 err=0`; ask 0 frees nothing. `kicker` then holds the ball, the only one on the table, until an ask of 1 or
+// more is answered. *** IT ANSWERS IN OUR SCRIPT'S PLACE, SO IT CANNOT SHOW THAT VPX'S SCRIPT HOST WILL. *** Its modes; none changes the modes above:
+//   deafask    no ask is ever answered           deafkick   ask 0 is answered and no other           kickerr    one `kickerr` line in place of every answer, as when FileExists itself fails
+//   keepask    every ask file seen is written again whenever it is gone (a file that cannot be deleted)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -64,9 +69,10 @@ const script = fs.existsSync(sidecar) ? fs.readFileSync(sidecar, "utf8") : "";
 const logFile = (/OpenTextFile\("((?:[^"]|"")*)"/.exec(script) || [])[1];
 const hooked = /SwekTick/.test(script) && /SwekDrain/.test(script) && /SwekInit/.test(script);
 const drainN = /SwekBallsAtDrain/.test(script);
-const askFile = /SwekKickCheck/.test(script) && logFile ? logFile.replace(/""/g, '"') + ".kick" : null;
+const numbered = /SwekAskN/.test(script);   // Round W's numbered asks
+const askFile = !numbered && /SwekKickCheck/.test(script) && logFile ? logFile.replace(/""/g, '"') + ".kick" : null;
 const stampRule = /SwekLastStamp/.test(script);   // Round U's mended kick check
-let lastStamp = null;
+let lastStamp = null, waitN = 0, nextLook = 0, errSaid = false; const keptAsks = [];
 const vlog = path.join(prefDir, "vpinball.log");
 fs.mkdirSync(prefDir, { recursive: true });
 const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
@@ -120,6 +126,17 @@ const tick = () => {
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; dlCaught = false; dlDone = false; dlHeldSince = null; extraDone = false; caught = false; caughtDone = false; }
     launchPending = false;
+    if (numbered && logFile && tNow >= nextLook && !MODES.has("deafask") && !(MODES.has("deafkick") && waitN > 0)) {
+        nextLook = tNow + 1000;
+        const base = logFile.replace(/""/g, '"') + ".kick.";
+        if (MODES.has("keepask")) for (const f of keptAsks) if (!fs.existsSync(f)) { try { fs.writeFileSync(f, "kept\r\n"); } catch (e) { /* the folder is gone */ } }
+        if (MODES.has("kickerr")) { if (!errSaid) { errSaid = true; ours(`kickerr t=${f4(now())} n=${waitN} err=438`); } }
+        else if (fs.existsSync(base + waitN)) {
+            keptAsks.push(base + waitN); const n = waitN++;
+            ours(`kick t=${f4(now())} n=${n} ok=1 err=0`);
+            if (n > 0 && caught && sim) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; }
+        }
+    }
     if (sim) {
         let steps = Math.floor((tNow - lastStep) / (1000 / 60));
         if (MODES.has("deadspot") && !deadDone && !dead && !sim.inLane() && tNow - playStart >= 3000) dead = true;
