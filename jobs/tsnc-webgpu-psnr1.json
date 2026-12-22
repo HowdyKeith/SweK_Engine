@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-webgpu-psnr1",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T14:07:00Z",
+ "commit": "d952f3126647672c2f505bd96bb5c6a06f006311",
+ "by": "Greener",
+ "study": "tsnc-webgpu-psnr",
+ "sig": "b4643b4c243365411a6741053169495c49657365c72bf88c6efe685423bbcb3f"
+}
