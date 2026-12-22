@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T02:16:05.397Z",
+ "captured": "2026-12-22T02:24:05.596Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -403,7 +403,11 @@
   "tools/ship/bomberLevelBreakScales-selfcheck.mjs": 1997,
   "tools/ship/bomberLevelBreakReach-selfcheck.mjs": 1728,
   "tools/ship/bomberJetDefault-selfcheck.mjs": 1719,
-  "tools/ship/bomberPage-selfcheck.mjs": 19900
+  "tools/ship/bomberPage-selfcheck.mjs": 19900,
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": 544,
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": 1116,
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": 935,
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": 762
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -806,7 +810,11 @@
   "tools/ship/bomberLevelBreakScales-selfcheck.mjs": "2026-12-22T01:18:52.904Z",
   "tools/ship/bomberLevelBreakReach-selfcheck.mjs": "2026-12-22T01:23:42.439Z",
   "tools/ship/bomberJetDefault-selfcheck.mjs": "2026-12-22T01:43:12.011Z",
-  "tools/ship/bomberPage-selfcheck.mjs": "2026-12-22T02:16:05.397Z"
+  "tools/ship/bomberPage-selfcheck.mjs": "2026-12-22T02:16:05.397Z",
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": "2026-12-22T02:24:05.596Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1209,7 +1217,11 @@
   "tools/ship/bomberLevelBreakScales-selfcheck.mjs": "alone",
   "tools/ship/bomberLevelBreakReach-selfcheck.mjs": "alone",
   "tools/ship/bomberJetDefault-selfcheck.mjs": "alone",
-  "tools/ship/bomberPage-selfcheck.mjs": "alone"
+  "tools/ship/bomberPage-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1612,7 +1624,11 @@
   "tools/ship/bomberLevelBreakScales-selfcheck.mjs": 0,
   "tools/ship/bomberLevelBreakReach-selfcheck.mjs": 0,
   "tools/ship/bomberJetDefault-selfcheck.mjs": 0,
-  "tools/ship/bomberPage-selfcheck.mjs": 0
+  "tools/ship/bomberPage-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3292,6 +3308,26 @@
    19589,
    19542,
    19900
+  ],
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": [
+   548,
+   544,
+   544
+  ],
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": [
+   1007,
+   1056,
+   1116
+  ],
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": [
+   895,
+   943,
+   935
+  ],
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": [
+   784,
+   766,
+   762
   ]
  }
 }
