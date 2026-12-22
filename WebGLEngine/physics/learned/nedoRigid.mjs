@@ -11,7 +11,8 @@
 // friction. Newton's forces differ from its gradient only at second order in the angle a body turns away from its free motion or a
 // hinge's axes tilt apart. No body-body contact. Bodies turn about their centre of mass; quaternions are x, y, z, w. Float64.
 // ---------------------------------------------------------------------------------------------------------------
-import { apply, gelu, layerNorm, linear, silu, softClip } from "./nedoNet.mjs";
+import { apply, gelu, layerNorm, silu, softClip } from "./nedoNet.mjs";
+import { linearInto } from "./nedoNetFast.mjs";   // nedoNet.linear, blocked: the same sums in the same order
 import { contactPotential, frictionWork } from "../xpbd/incrementalPotential.mjs";
 
 export const RIGID = Object.freeze({ dt: 1 / 240, gravity: 9.81, linearKe: 1e5, angularKe: 1e5, contactRadius: 0.002, contactKe: 3e4, frictionEps: 0.01, friction: 0.6 });
@@ -131,7 +132,7 @@ export function rigidFeatures(gradient, past, fixed, object) {
 }
 /** NeDO's network at the rigid weights' size. logScale: two numbers per group. { direction (6 per body), logScale } */
 export function rigidNetwork(W, features, graph, group, logScale) {
-    const n = graph.length, C = W["output_norm.weight"].length, I = features.length / n, G = logScale.length / 2, L = (x, r, i, name, o) => linear(x, r, i, W[name + ".weight"], W[name + ".bias"], o), N = (x, name) => layerNorm(x, n, C, W[name + ".weight"], W[name + ".bias"]);
+    const n = graph.length, C = W["output_norm.weight"].length, I = features.length / n, G = logScale.length / 2, L = (x, r, i, name, o) => linearInto(new Float64Array(r * o), x, r, i, W[name + ".weight"], W[name + ".bias"], o), N = (x, name) => layerNorm(x, n, C, W[name + ".weight"], W[name + ".bias"]);
     const h = L(apply(L(features, n, I, "input_encoder.0", C), silu), n, C, "input_encoder.2", C), a = N(h, "blocks.0.norm1"), mean = new Float64Array(n * C);
     graph.forEach((list, v) => { for (const u of list) for (let c = 0; c < C; c++) mean[v * C + c] += a[u * C + c] / list.length; });
     L(mean, n, C, "blocks.0.projection", C).forEach((v, i) => { h[i] += v; });

@@ -23,10 +23,10 @@ export function blockModel(young, { cells, cell, lift, tilt, ...material } = SOF
     for (let i = 1; i < g.rest.length; i += 3) g.rest[i] += lift - low;
     return B.softModel(g.rest, g.tets, new Uint8Array(g.rest.length / 3), { ...material, young });
 }
-/** The two soft networks for one model, as nedoSolver's opts.forward. */
+/** The two soft networks for one model, as nedoSolver's opts.forward; a weight set not handed in has none. */
 export function softForwards(model, weights) {
     const graph = meshGraph(model.n, model.edges);
-    return { graph, RELEASED: makeBestForward(weights.released, model.n, graph), LOCAL: B.localForward(makeBestForward(B.expandLocal(weights.local), model.n, graph), model.rest, B.restFrames(model.rest, model.surface), graph) };
+    return { graph, RELEASED: weights.released && makeBestForward(weights.released, model.n, graph), LOCAL: weights.local && B.localForward(makeBestForward(B.expandLocal(weights.local), model.n, graph), model.rest, B.restFrames(model.rest, model.surface), graph) };
 }
 export const softContext = (x) => ({ dt: SOFT_DT, gravity: G, planes: B.floorPlanes(x) });
 /** A converged minimum: L-BFGS as in H101, then again from where that ended with steps judged by gradients, E(a) - E(b) = (g(a) + g(b)).(a - b)/2,
@@ -40,16 +40,22 @@ export function minimise(model, ctx, from, bench) {
 }
 const softBench = (model, ctx) => ({ evaluate: (y) => B.softEnergy(model, y, ctx, { gradient: "exact" }), difference: (a, b) => B.softDifference(model, a, b, ctx) });
 
+/** One step of the soft body, in place: kind RELEASED or LOCAL (NeDO with those weights) or LBFGS. Returns the step's problem. The lab's step too. */
+export function softAdvance(model, nets, state, kind, K) {
+    const x = state.positions, v = state.velocity, common = { graph: nets.graph, energy: B.softEnergy, gradient: "exact" }, planes = softContext(x);
+    const inertial = x.map((p, i) => p + SOFT_DT * v[i]), ctx = { ...planes, inertial, current: x }, bench = softBench(model, ctx);
+    if (kind === "LBFGS") {   // NeDO's own start point (its step with no iterations), then K accepted L-BFGS steps
+        const from = step(state, model, planes, { ...common, iterations: 0 }).positions, y = lbfgs(model, ctx, from, { ...REFERENCES.h101, maxIterations: K }, bench).x;
+        state.positions = y; state.velocity = y.map((p, i) => (p - x[i]) / SOFT_DT);
+    } else step(state, model, planes, { ...common, iterations: K, forward: nets[kind] });
+    return { ctx, inertial, bench };
+}
+export const softStart = (model) => createState(model.rest, new Float64Array(3 * model.n));
 function softArm(model, nets, id) {
-    const [kind, k] = id.split("-"), K = Number(k), state = createState(model.rest, new Float64Array(3 * model.n)); let least = Infinity;
+    const [kind, k] = id.split("-"), state = softStart(model); let least = Infinity;
     return {
         step() {
-            const x = state.positions, v = state.velocity, common = { graph: nets.graph, energy: B.softEnergy, gradient: "exact" }, planes = softContext(x);
-            const inertial = x.map((p, i) => p + SOFT_DT * v[i]), ctx = { ...planes, inertial, current: x }, bench = softBench(model, ctx);
-            if (kind === "LBFGS") {   // NeDO's own start point (its step with no iterations), then K accepted L-BFGS steps
-                const from = step(state, model, planes, { ...common, iterations: 0 }).positions, y = lbfgs(model, ctx, from, { ...REFERENCES.h101, maxIterations: K }, bench).x;
-                state.positions = y; state.velocity = y.map((p, i) => (p - x[i]) / SOFT_DT);
-            } else step(state, model, planes, { ...common, iterations: K, forward: nets[kind] });
+            const { ctx, inertial, bench } = softAdvance(model, nets, state, kind, Number(k));
             least = Math.min(least, B.leastVolume(model, state.positions));
             const ref = [inertial, state.positions].map((s) => minimise(model, ctx, s, bench)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
             return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, finite: state.positions.every(Number.isFinite) };
@@ -72,14 +78,19 @@ export function rigidLbfgs(world, problem, from, cfg = null) {
     const bench = { evaluate, difference: (a, b) => R.rigidDifference(world, at(a), at(b), problem.ctx) }, zero = new Float64Array(6 * world.n), r = cfg ? lbfgs(flat, { dt: world.cfg.dt }, zero, cfg, bench) : minimise(flat, { dt: world.cfg.dt }, zero, bench);
     return { ...r, pose: at(r.x) };
 }
+/** One step of the rigid world, in place: kind RIGID (NeDO rigid) or LBFGS. Returns the problem and the pose it ended at. The lab's step too. */
+export function rigidAdvance(world, W, state, kind, K) {
+    const problem = R.rigidProblem(world, state), pose = kind === "RIGID" ? R.rigidIterate(world, state, problem, W, K) : rigidLbfgs(world, problem, problem.start, { ...REFERENCES.h101, maxIterations: K }).pose;
+    R.rigidFinish(world, state, pose); return { problem, pose };
+}
 function rigidArm(world, weights, id) {
-    const [kind, k] = id.split("-"), K = Number(k), state = R.rigidState(world); let open = 0;
+    const [kind, k] = id.split("-"), state = R.rigidState(world); let open = 0;
     return {
         step() {
-            const problem = R.rigidProblem(world, state), pose = kind === "RIGID" ? R.rigidIterate(world, state, problem, weights.rigid, K) : rigidLbfgs(world, problem, problem.start, { ...REFERENCES.h101, maxIterations: K }).pose;
+            const { problem, pose } = rigidAdvance(world, weights.rigid, state, kind, Number(k));
             const E = (a, b) => R.rigidDifference(world, a, b, problem.ctx), ref = [problem.target, pose].map((s) => rigidLbfgs(world, problem, s)).reduce((a, b) => (E(b.pose, a.pose) < 0 ? b : a));
             const out = { above: E(pose, ref.pose), room: E(problem.target, ref.pose), converged: ref.converged, gmax: ref.gmax, finite: pose.pos.every(Number.isFinite) && pose.quat.every(Number.isFinite) };
-            R.rigidFinish(world, state, pose); open = Math.max(open, R.openHinge(world, state)); return out;
+            open = Math.max(open, R.openHinge(world, state)); return out;
         },
         sound: () => ({ open }), end: () => [...state.pos, ...state.quat],
     };

@@ -44,7 +44,8 @@ export function softModel(rest, tets, pinned, material) {
         for (const f of [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]].map((f) => f.map((q) => ids[q]))) { const k = f.slice().sort((a, b) => a - b).join(); if (open.has(k)) open.delete(k); else open.set(k, f); }
         for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) pairs.add(Math.min(ids[a], ids[b]) * n + Math.max(ids[a], ids[b]));
     }
-    const mu = material.young / (2 * (1 + material.poisson)), lambda = material.young * material.poisson / ((1 + material.poisson) * (1 - 2 * material.poisson));
+    // this energy's lambda is the Lame constant plus mu, as NeDO's config sets it (lame_shift): with the bare constant the body is softer than asked
+    const mu = material.young / (2 * (1 + material.poisson)), lambda = material.young * material.poisson / ((1 + material.poisson) * (1 - 2 * material.poisson)) + mu;
     const edges = Int32Array.from([...pairs].sort((a, b) => a - b).flatMap((k) => [Math.floor(k / n), k % n]));
     // faces, hinges, dmInv, area, bendingWeight are the cloth energy's, empty: it adds inertia, gravity, contact and friction only
     return { n, rest: Float64Array.from(rest), tets, inv, volume, mu, lambda, edges, surface: Int32Array.from([...open.values()].flat()), vertexMass, pinned: Uint8Array.from(pinned), contactStiffness: material.contactStiffness,

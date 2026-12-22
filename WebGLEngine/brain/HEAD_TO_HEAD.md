@@ -8212,3 +8212,9 @@ H101's minimiser followed by a second pass that judges a step by gradients, (g(a
 arm's own answer), keeping the lower. In the second smoke it converged on every solve, worst gradient 2.2e-10 N. No bar, arm or scene moved. **The
 smokes showed gaps,** over the fall and the first contact only: at K = 10, SOFT 1.5e-9 RELEASED against 6.8e-10 LBFGS, STIFF 4.0e-11 against
 2.3e-7, CHAIN 0.040 RIGID against 0.102; the predictions above were written before them and stay.
+
+**H178, the run restarted (2026-12-22).** The gate found the soft blocks were not the registered material: this Neo-Hookean's lambda is the Lame
+constant plus mu (NeDO's own config adds it), and without it a 1% swell stored 0.55 of what 30 kPa and Poisson 0.3 give. I stopped the run about
+three minutes in, before any result file, fixed the constant, and started all four scenes again. Seen by then, all at the wrong material for the
+soft scenes: SOFT RELEASED-10 6.7e-4, STIFF RELEASED-10 1.1e-3, no L-BFGS arm on either; on the unaffected rigid scenes, CHAIN RIGID-10 0.030
+against LBFGS-10 0.46, and all of TUMBLE. No bar moved.

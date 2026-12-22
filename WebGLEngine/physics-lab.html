@@ -121,6 +121,7 @@ import { scanScreen as hoScan, twoSources as hoSources, fringeSpacing as hoSpaci
 import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
 // H98 -- H96's sheets with an XPBD / NeDO switch; NeDO's network on WebGPU where the browser has it
 import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
+import { softSceneDef, rigidSceneDef } from "./physics/learned/nedoBodiesLab.mjs";   // H178: soft blocks and rigid bodies
 import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
 // H119 (2026-12-16): the whole-card kernel, bit-identical to H98's one-workgroup network and 8.8-10.9x faster on a GTX 1080.
 import { makeNedoGpuFused } from "./physics/learned/nedoWgslFused.mjs";
@@ -128,11 +129,15 @@ import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
 // 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
 // self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
 // 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
-async function loadNedo(stem = "nedo-2026-12-08") {
+async function nedoFiles(stem) {
   const base = "./physics/learned/nedo/" + stem;
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
-  const weights = nedoLoadWeights(manifest, bytes);
+  return { manifest, bytes, weights: nedoLoadWeights(manifest, bytes) };
+}
+const nedoWeights = async (stem) => (await nedoFiles(stem)).weights;
+async function loadNedo(stem = "nedo-2026-12-08") {
+  const { manifest, bytes, weights } = await nedoFiles(stem);
   let network = null, dat = null, resident = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
@@ -229,6 +234,8 @@ const SCENES = {
     status(s) { return "warp " + extent(s.state.pos, s.n, 0).toFixed(2) + "  weft " + extent(s.state.pos, s.n, 2).toFixed(2) + "  (soft dir stretches more)"; },
   },
   cloth: labSceneDef(loadNedo),
+  soft: softSceneDef(nedoWeights),
+  rigid: rigidSceneDef(nedoWeights),
   swirl: {
     label: "Swirl  (sampled vector field)",
     desc: "Particles carried by an external volumetric field, sampled trilinearly at each point -- the OpenStorm coupling. Here the field is a rotation, so the particles circulate as if caught in an eddy.",

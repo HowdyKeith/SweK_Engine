@@ -65,7 +65,7 @@ export const gelu = (v) => 0.5 * v * (1 + erf(v * Math.SQRT1_2));
 export const softClip = (v) => 10 * Math.tanh(v / 10);
 
 // out[r*O + o] = b[o] + sum_i x[r*I + i] W[o*I + i], for R rows.
-export function linear(x, R, I, W, b, O) {
+function linear(x, R, I, W, b, O) {
     const y = new Float64Array(R * O);
     for (let r = 0; r < R; r++) {
         const xo = r * I, yo = r * O;
