@@ -223,12 +223,12 @@ const P0 = Wh.portraitOf(day0.record);
 sec("6. the honesty strip, against the note");
 {
     const chk = Wh.stripChecks(NOTE);
-    ok("every verdict the strip quotes is in its section of the note", chk.length === 6 && chk.every((x) => x.found), JSON.stringify(chk.filter((x) => !x.found)));
+    ok("every verdict the strip quotes is in its section of the note", chk.length === 7 && chk.every((x) => x.found), JSON.stringify(chk.filter((x) => !x.found)));
     ok("a line an act, and lines for the arbiter, the day and the portrait", eq(Wh.STRIP.map((s) => s.act), ["morning and evening", "forage", "threat", "chase", "the arbiter", "the day", "the night's portrait"]));
     ok("what drives each: connectome-wired and learned in our rounds (the compass, forage), a published model (the threat), connectome-wired (the chase), a stand-in (the arbiter), a rule chosen by a person (the portrait)",
         eq(Wh.STRIP.map((s) => s.drives), ["connectome-wired, learned in our rounds", "connectome-wired, learned in our rounds", "a published model on the connectome's positions", "connectome-wired", "a stand-in", "the acts as they are, on one clock", "a rule chosen by a person"]));
-    ok("the quotes: 9.8 OPEN, 10.8 SUPPORTED, 6.3 NOT SUPPORTED and 7.2 OPEN, 11.9 both readings", eq(Wh.STRIP.flatMap((s) => s.verdicts.map((v) => v.section)), ["9.8", "10.8", "6.3", "7.2", "11.9", "11.9"])
-        && Wh.stripLines().length === 7 && Wh.stripLines().filter((l) => / Registered: /.test(l)).length === 4);
+    ok("the quotes: 9.8 OPEN, 10.8 SUPPORTED, 6.3 NOT SUPPORTED and 7.2 OPEN, 11.9 both readings, and the day's 12.8 SUPPORTED (stage 5's text edit, 13.7)", eq(Wh.STRIP.flatMap((s) => s.verdicts.map((v) => v.section)), ["9.8", "10.8", "6.3", "7.2", "11.9", "11.9", "12.8"])
+        && Wh.STRIP[5].verdicts[0].quote === "VERDICT: SUPPORTED." && Wh.stripLines().length === 7 && Wh.stripLines().filter((l) => / Registered: /.test(l)).length === 5);
     ok("the strip check is not fooled: a quote moved to another section is not found", !Wh.sectionText(NOTE, "9.7")?.includes("VERDICT for FAR, the demo's world: OPEN.") && Wh.sectionText(NOTE, "12.4").includes("| DAY | 95% |"));
 }
 
@@ -352,7 +352,7 @@ sec("9. the page's half in node (brain/flyDayWholePage.mjs): the stored segments
 sec("10. the command: tools/ship/flyDay.mjs --stage 4b (a scripted page)");
 {
     const ro = (v) => X.readOptions({ "--out": "x", ...v });
-    ok("stage 4b is a stage; --size and --lead are refused (the acts' own)", ro({ "--stage": "4b" }).ok && ro({ "--stage": "4b" }).opts.size === 256 && !ro({ "--stage": "4b", "--size": "128" }).ok && !ro({ "--stage": "4b", "--lead": "sky" }).ok && /4b \(section 12\)/.test(ro({ "--stage": "5" }).message));
+    ok("stage 4b is a stage; --size and --lead are refused (the acts' own)", ro({ "--stage": "4b" }).ok && ro({ "--stage": "4b" }).opts.size === 256 && !ro({ "--stage": "4b", "--size": "128" }).ok && !ro({ "--stage": "4b", "--lead": "sky" }).ok && /4b \(section 12\)/.test(ro({ "--stage": "6" }).message));   // "6" since stage 5 became a stage (13.7)
     ok("the days: the registered card days whole, at HOME_AT; the try-out's one day on try-out lives, its middle acts at tick 20, cut at 40", eq(X.days4bOf(false), { days: [0, 1], seeds: null, middleAt: 1000, ticks: null }) && eq(X.days4bOf(true), { days: [0], seeds: [TD], middleAt: 20, ticks: 40 }));
     let got = null;
     const fake = { runPage: async (o) => { got = o; return { ok: true, software: true, adapter: { vendor: "x" }, result: { r: { days: [{ k: 0, early: false }] }, errs: [] }, pageErrors: [] }; }, units: () => Array.from({ length: 57 }, (_, i) => ({ x: i, y: i })), weights: () => ({ "PLASTIC-1": WTS }) };

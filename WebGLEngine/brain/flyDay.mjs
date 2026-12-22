@@ -104,20 +104,22 @@ export function takeoffVelocity(eye, predator, { speed = DAY_THREAT.takeoff.spee
  * Returns { spec, frames, records: [{ k, eye, dist, theta, nAct, V, spikes, ms: { values, bridge, step, gf, frame } }], spikes (seconds), nAct, takeoffFrame, firstSpikeFrame, thetaLoom }.
  * thetaLoom is the predator's angle on the path's rows (what it would be without the takeoff). env.lead ("none", "sky", "runup"; section 7) puts DAY_THREAT.leadFrames lead rows before the flight;
  * every frame index (takeoffFrame, firstSpikeFrame, records) counts them.
+ * env.sceneOf(c, k, P) (stage 5, section 13: the stealth toggle's striped predator) gives frame k's scene from the predator's centre c and the fly's pose P; absent, it is worldScene(c), and nothing else changes.
  */
 export async function runThreat(env) {
-    const { spec, takeoff = true, values, map, model, nUnits, lead = "none", w = B.FRAME.w, h = B.FRAME.h, now = () => 0, onFrame = null, gfParams = {} } = env || {};
+    const { spec, takeoff = true, values, map, model, nUnits, lead = "none", w = B.FRAME.w, h = B.FRAME.h, now = () => 0, onFrame = null, gfParams = {}, sceneOf = null } = env || {};
     if (!spec || !DAY_THREAT.kinds.includes(spec.kind)) throw new Error("runThreat: spec -- threatSpec's");
     if (typeof values !== "function") throw new Error("runThreat: values(view) -- the eye's cell values for { eye, P, scene }");
     if (!map || typeof map !== "object") throw new Error("runThreat: map -- the bridge's (flyEyeToFrame.makeFrameMap)");
     if (!model || typeof model.step !== "function") throw new Error("runThreat: model -- a model with step(frame)");
     if (!Number.isInteger(nUnits) || nUnits < 1) throw new Error(`runThreat: nUnits ${nUnits} -- the model's unit count (the Giant Fiber is driven by N_act x w h / nUnits, as flyChain.readNAct)`);
+    if (sceneOf !== null && typeof sceneOf !== "function") throw new Error("runThreat: sceneOf -- a function (c, k, P) -> the frame's scene, or absent");
     const scale = (w * h) / nUnits;
     const path = threatPath(spec, V.makePose(), lead), gf = createGfOnline(gfParams), r = DAY_THREAT.r, dtS = DAY_THREAT.step;
     let P = path.P0, vel = null, takeoffFrame = null, firstSpikeFrame = null;
     const records = [], nAct = [];
     for (let k = 0; k < path.rows.length; k++) {
-        const t0 = now(), c = path.centres[k], scene = worldScene(c), view = { eye: P.eye, P, scene };
+        const t0 = now(), c = path.centres[k], scene = sceneOf ? sceneOf(c, k, P) : worldScene(c), view = { eye: P.eye, P, scene };
         const v = await values(view), t1 = now();
         const img = B.eyeFrame(map, v), t2 = now();
         const st = model.step(img), t3 = now();

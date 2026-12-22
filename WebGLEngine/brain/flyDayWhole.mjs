@@ -210,7 +210,7 @@ export const STRIP = Object.freeze([
         verdicts: Object.freeze([]) }),
     Object.freeze({ act: "the day", drives: "the acts as they are, on one clock",
         text: "Each act is its own world with its own seed; nothing carries between acts but the clock and the record. The walk, the passer's path, the odour radius and the takeoff are plain rules. Node has no threat act (no GPU): its day goes from forage to the chase.",
-        verdicts: Object.freeze([]) }),
+        verdicts: Object.freeze([Object.freeze({ section: "12.8", quote: "VERDICT: SUPPORTED." })]) }),   // stage 5's text edit (section 13.7), as 12.8 said
     Object.freeze({ act: "the night's portrait", drives: "a rule chosen by a person",
         text: "Each line is one recorded cell of one act, time running outward; its activity is the swing of its line. Not the fly expressing itself.",
         verdicts: Object.freeze([]) }),

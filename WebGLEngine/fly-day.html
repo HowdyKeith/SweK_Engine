@@ -12,7 +12,10 @@
      tools/flyDayStage3Agg.mjs against the key path's file, not here), and the chase act (section 11; brain/flyDayChasePage.chaseActOnPage, the same code tools/ship/flyDay.mjs --stage 4a runs; its
      "Measure" plays the two registered card lives with fly:medial at 30 ms and prints their scores: C1 is read by tools/flyDayStage4aAgg.mjs, not here), and the day (section 12, stage 4b;
      brain/flyDayWholePage.dayOnCard, the same code tools/ship/flyDay.mjs --stage 4b runs: every act in order on one clock, with the lesion switches, then the night's portrait and the honesty strip;
-     its "Measure" plays the two registered card days intact and prints each act's figures and the portrait's hash: CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     its "Measure" plays the two registered card days intact and prints each act's figures and the portrait's hash: CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs, not here), and the
+     stealth toggle (section 13, stage 5; brain/flyDayStealthPage.stealthActOnCard, the same code tools/ship/flyDay.mjs --stage 5 runs: the threat act's predator plain, with still stripes or with
+     stripes sweeping down; with stripes chosen, "Measure" plays that arm's 30 registered flights and prints D1 and the LOOMs' takeoff frames: PICTURE, STRIPE and SHIFT are read by
+     tools/flyDayStage5Agg.mjs, not here; the words beside it are brain/flyDayStealthText.mjs's, quoted from the series' files). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -37,7 +40,8 @@
   <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option></select></label>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
-  <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
+  <label>predator <select id="stealth"><option value="plain">plain (stage 1)</option><option value="static">still stripes</option><option value="moving">moving stripes (the cuttlefish)</option></select></label>
+  <label>seed <input id="seed" type="number" min="1" max="65" value="1"></label>
   <label>lead-in <select id="lead"><option value="none">none (stage 1)</option><option value="sky">blank sky, 0.5 s</option><option value="runup">already moving, 0.5 s</option></select></label>
   <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
   </span>
@@ -101,6 +105,7 @@
        and the others teach as before); or cut the Giant Fiber's output, so it spikes and nothing moves. The chase's read-out stays the intact fly's, so a lesion is not hidden by re-calibrating. At night
        the day's record is drawn by the rule below.</p>
     <div id="dayStrip" style="display:none"></div>
+    <div id="stealthText" style="display:none"></div>
   </aside>
 </main>
 <script type="module">
@@ -116,6 +121,8 @@ import * as S4 from "/brain/flyDayChase.mjs";
 import * as PW from "/brain/flyDayWholePage.mjs";
 import * as Wh from "/brain/flyDayWhole.mjs";
 import * as LS from "/brain/flyDayLesion.mjs";
+import * as PS from "/brain/flyDayStealthPage.mjs";
+import * as StT from "/brain/flyDayStealthText.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
@@ -135,6 +142,28 @@ function showAct() {
   el("chaseControls").style.display = a === "chase" ? "" : "none"; el("chaseText").style.display = a === "chase" ? "" : "none";
   for (const id of ["dayControls", "dayText", "dayStrip", "h-portrait", "portrait"]) el(id).style.display = a === "day" ? "" : "none";
   el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
+  const striped = a === "threat" && el("stealth").value !== "plain";
+  el("stealthText").style.display = striped ? "" : "none";
+  if (striped) el("measure").textContent = "Measure the arm's 30 flights";
+}
+// the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
+function showStealth() {
+  const striped = el("stealth").value !== "plain";
+  if (striped) { el("lead").value = "sky"; el("jump").checked = true; }
+  el("lead").disabled = striped; el("jump").disabled = striped; showAct();
+}
+function fillStealth() { const box = el("stealthText"); for (const l of StT.stealthLines()) { const p = document.createElement("p"); p.textContent = l; box.appendChild(p); } }
+async function playStealth(arm, kind, seed, pace) {
+  const r = await PS.stealthActOnCard({ device, units, canvases, flights: [{ arm, kind, seed }], pace, keepFrames: false }), x = r.flights[0];
+  stats.textContent = `${kind.toUpperCase()} seed ${seed}, ${arm === "moving" ? "moving" : "still"} stripes: ${x.frames} frames (${x.leadFrames} of them the sky lead-in), ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+    `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms`;
+}
+async function measureStealth(arm) {
+  let done = 0;
+  const r = await PS.stealthActOnCard({ device, units, canvases, flights: PS.registeredFlights().filter((f) => f.arm === arm), keepFrames: false, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 flights`; } });
+  const d1 = r.flights.filter((x) => x.d1).length, loom = r.flights.filter((x) => x.kind === "loom");
+  stats.textContent = `D1 ${d1}/30 for the ${arm === "moving" ? "moving" : "still"} stripes (LOOM jumps, RECEDE and PASS silent), seeds 51 to 60, the sky lead` +
+    `\nthe LOOMs' takeoff frames: ${loom.map((x) => `${x.seed} ${x.takeoffFrame === null ? "none" : x.takeoffFrame}`).join(", ")}` + "\n(PICTURE, STRIPE and SHIFT are read by tools/flyDayStage5Agg.mjs from tools/ship/flyDay.mjs --stage 5's file)";
 }
 async function playOrient() {
   stopped = false;
@@ -243,9 +272,10 @@ async function play() {
   if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   try {
-    const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
+    const kind = el("kind").value, seed = Math.max(1, Math.min(65, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
     const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+    if (arm !== "plain") { await playStealth(arm, kind, seed, pace); lock(false); return; }
     const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace, lead: el("lead").value });
     const x = r.runs[0];
     stats.textContent = `${kind.toUpperCase()} seed ${seed}: ${x.frames} frames${x.leadFrames ? ` (${x.leadFrames} of them the lead-in)` : ""}, ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
@@ -260,6 +290,7 @@ async function measure() {
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await measureDay(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("stealth").value !== "plain") { try { await measureStealth(el("stealth").value); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
     const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
@@ -278,8 +309,8 @@ try {
   const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
   const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
   stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
-  fillForageFlies(); fillDay();
-  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; showAct(); lock(false);
+  fillForageFlies(); fillDay(); fillStealth();
+  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; showAct(); lock(false);
 } catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
 </script>
 </body>

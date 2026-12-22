@@ -1958,3 +1958,72 @@ Both probes, and a check of the band arithmetic, are scratch scripts, not commit
   - the Giant Fiber after the takeoff, beyond the spike count reported;
   - Zhao's own eye map (the generic eye only, as stage 1).
 - **The rig's time** (T), here.
+
+### 13.7 Stage 5 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the bands, the mesh, the key | `brain/flyDayStealth.mjs` | 13.2's constants; the bands' frame, phase and rule; the quaternion that takes the mesh's frame to the bands' (`bandQuat`); the band mesh; the striped answer key (`radianceStriped`, `keyEyeStriped`); each arm's `sceneOf`; the flights, the stored frames, PICTURE's measure |
+| the scene option | `brain/flyDay.mjs` (runThreat's `sceneOf`) | frame k's scene from `sceneOf(c, k, P)` when it is given; `worldScene(c)` otherwise, as before |
+| the words | `brain/flyDayStealthText.mjs` | the lines beside the toggle, with the series' verdicts quoted, and the check that each quote is in its section of its file. Stage 5's own verdict is null until 13.8 |
+| the page's half | `brain/flyDayStealthPage.mjs` | the striped field (the band mesh as a fourth fleet on litSphere's quat pipeline, its quaternion each frame) and `stealthActOnCard`: stage 1's act with an arm, keeping 13.2's stored frames |
+| the key path | `tools/flyDayStealthRun.mjs --registered \| --tryout` | the 90 flights through the striped key, in forked workers, into one key file; prints no row |
+| the reader | `tools/flyDayStage5Agg.mjs <key> <card>` | the integrity checks, GF, PLAIN, PICTURE (its key values computed here, for the card's stored views), STRIPE, SHIFT, the predictions, the reported figures, the verdict |
+| the card command | `tools/ship/flyDay.mjs --stage 5 [--tryout]` | the 90 flights on the card (the try-out: four) |
+| the page | `fly-day.html`, the threat act's "predator" toggle | plain (stage 1), still stripes, moving stripes (the cuttlefish); Play runs one flight, Measure the arm's 30 registered flights; the quoted words beside it |
+| the pure gate | `tools/ship/flyDayStealth-selfcheck.mjs` | **112/112 checks, about 5 s.** Only try-out flights are run. It covers the constants against 13.2's and 13.3's text, the bands and the quaternions written again, the mesh, the striped key against radianceAlong, the scenes and runThreat's `sceneOf`, the flights and stored frames, PICTURE's measure, the quotes against their files, the page's half in node, the page's text, the runner, the reader on scripted files, the command on a scripted page |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1h and 2f added, stage 5 in section 3) | **60/60 over all its sections (651 s)**, run after both stage-5 sweeps (the stage-5 sections alone, `--5-only`: 13/13). 1h: the command's try-out against the striped key (below), the PLAIN arm against stage 1's act, the key runner's try-out. 2f: the toggle played on MOVING's LOOM 61 |
+| the sweep | `tools/flyDayStealthSweep.mjs` | **141 mutants, every one red on its first full run, none green, none failing to apply:** 127 against the pure gate (about 10 minutes) and 14 against the page gate's stage-5 sections (`--page`: the gate with `--5-only`, about 6.6 minutes a mutant, 92 minutes in all) |
+
+**The older gates** were run after the last edits of `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `fly-day.html`, and again after both stage-5 sweeps. The second run: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (27 s), flyDayChase 89/89 (10 s), flyDayWhole 95/95 (36 s). The sha256 of all 14 changed and new files was the same before and after it and mutant 151's run below.
+
+**The older sweeps.**
+- flyDaySweep in full, since `brain/flyDay.mjs` changed: 66/66 red.
+- The others with `--dry` (every mutant still applies once to the edited files): flyDayCompassSweep 68/68, flyDayForageSweep 107/107, flyDayChaseSweep 175/175, flyDayWholeSweep 137/137.
+- flyDayChaseSweep's mutant 151, whose text changed with the command's stage list, run alone: red.
+
+**Where the code says more than 13.2 and 13.3** (fixed now, before any registered run is read):
+- **A stored frame's view.** A stored frame keeps the fly's eye at that frame. PICTURE's key for it is the flight's scene at that frame, rebuilt from the flight and the stored eye (`viewScene`), seen from the pose of that eye. After a takeoff, runThreat makes the pose from the moved eye with the default orientation, so this is the card's own view.
+- **PICTURE's numbers** are flyEngineView's `errorStats` (100 × |card − key|) over every value of every stored frame of the arm's 10 LOOMs, pooled, as section 47's C4.
+- **The integrity checks** (any failure: nothing is weighed):
+  - the files' rounds and section, neither a try-out;
+  - the key's constants equal to 13.2's (`STEALTH`), 57 units, the card at 256 with 757 cells;
+  - every flight in 13.2's order, on its registered path (its frames and lead), with whole series and its own D1 the rule's;
+  - the stored frames exactly 13.2's, with the flight's eye and 757 values each, and none on the other flights;
+  - no page error, and a sha256 recorded for each module the key path is made of.
+- **The key file's module hashes are reported against the files, not checked.** A later edit of a module (such as 13.8's text line) does not unmake the run; the reader names the modules that differ.
+- **The band mesh's colours** are flat per quad, by the mesh's own rule at the quad's middle. The 5° grid divides the bands' 10°, so every band edge is a grid line. The mesh is still facets against the key's true sphere, which shows in PICTURE at the silhouette and the band edges.
+- **The page gate's 1h** grades PICTURE on the try-out's two striped LOOMs (the try-out is no registered flight), and holds the card's MOVING minus STATIC to the key's: correlation at least 0.9 over the cells where either differs.
+  - Its first version was a sign test per cell where the key's two arms differ by more than 0.005. That is finer than the card's own error per value. It failed on 1 cell of 137: frame 70, cell 406. There, the key's arms differ by 0.0054 and the card's by −0.0026, and the card's STATIC value is 0.0082 off the key.
+  - At twice the card's error, a sign test is implied by PICTURE. So I replaced it with the correlation, before any registered run. This is a change to a gate, not to a row.
+- **The gates as first written.** The pure gate's first run failed 8 of its 109 checks. Each was an error in the gate's own arithmetic: a quad's middle at the poles, `/1.5` against `*(1/1.5)`, the base64 length, the stored-frame counts, a tampered flight that never spiked, and an ill-posed test of small differences. While writing the sweep's mutants I then strengthened the pure gate in seven places, before the sweep's first run: the quote check's negative test, the two refusal messages (an arm's and `sceneOf`'s), a module hash that is not hex, the mesh's winding, the marker's size in the key test, and the worker's text with the try-out's takeoff required. The page gate's first `--5-only` run failed its sign test (above).
+- **The page's seed box** now goes to 65 (it went to 20), so the try-out seeds 61 to 65 can be played. That reaches stage 1's plain act too; the page is a viewer, and none of its plays is a run of record.
+- **The page gate's section 3** (hardware only) also runs stage 5's 90 card flights, onto one `DAY5_JSON` line. This is T. It is not read here.
+- **An older module edited beyond 13.5's "one edit"** (said). 13.5's page item listed it, but its "one edit" line did not:
+  - `brain/flyDayWhole.mjs`'s strip: the day's line now quotes 12.8's verdict ("VERDICT: SUPPORTED."), as 12.8 said. The edit is text only. The stage-4b key file recorded this module's earlier sha256; stage 4b's reader checks that the hashes are there, not their values, so its reading stands.
+  - Three gate files followed: flyDayWhole-selfcheck (its strip rows, seven quotes with 12.8's last, and its refused-stage example, `--stage 6` now that 5 is a stage), flyDayChaseSweep (its mutant of the command's stage list) and flyDayRun-selfcheck (its older sections, skipped under `--5-only` as under `--4b-only`).
+
+**What I saw before the registered runs** (beyond 13.1):
+- **The key's try-out** (`node tools/flyDayStealthRun.mjs --tryout --workers 4`, 59 s):
+  - PLAIN, STATIC and MOVING on LOOM 61: 187 frames (50 of them the lead), 20 spikes, the first spike and the takeoff at frame 181, D1 met, N_act's peak 2. The three arms gave the same numbers.
+  - MOVING on RECEDE 62: 192 frames, no spike, D1 met.
+- **The card's try-out** (`node tools/ship/flyDay.mjs --stage 5 --tryout`, 137 s for the four flights):
+  - each flight equal to the key's in its spikes (20 on the LOOMs, none on the RECEDE), the N_act peak (2), the first-spike angle (45.18°) and the takeoff frame (181);
+  - node's re-run of the Giant Fiber equal on all four;
+  - PICTURE: STATIC median 3.0e-6, p95 6.6e-5, max 1.198 over 15 frames; MOVING median 3.0e-6, p95 7.4e-5, max 1.198;
+  - the card's STATIC and MOVING differ by up to 0.055 a cell at frame 181, as the key's do (correlation 0.998), and not at all at frames 50 and 150, where MOVING's phase is a whole number of cycles.
+- **So on the try-out seed 61, the stripes changed nothing the rows read.** All three arms took off at the same frame. The forecasts stay as written (13.4).
+- **The pure gate's one key-path flight** (MOVING's LOOM 61 at a 64 × 32 panorama): 20 spikes, takeoff at 183. Said; it is no row.
+- **No registered flight has been run**, on the card or the key path.
+- **The cost, measured on the try-outs:** the card about 34 s a flight (about 51 minutes for the 90; 13.5 said 50); the key path about 54 s of CPU a flight (about 20 minutes on four workers; 13.5 said 12).
+
+**NOT CHECKED (added):** the page's Measure with stripes (it would run 30 registered flights; the gate plays one try-out flight); the card on a hardware adapter; hearing on.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage5Agg.mjs brain/flyDay-stage5.key.json brain/flyDay-stage5-card.swiftshader.json`:**
+
+```
+node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stage5.key.json
+node tools/ship/flyDay.mjs --stage 5 --out brain/flyDay-stage5-card.swiftshader.json
+```
