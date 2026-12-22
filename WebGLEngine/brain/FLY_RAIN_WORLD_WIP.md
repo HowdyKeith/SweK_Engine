@@ -1,0 +1,76 @@
+# The rain garden: weather the fly sees
+
+Keith asked (2026-12-22) for the rain scene as a place the fly chat's flies could roam in, and chose: **the fly sees the rain**. So the weather is drawn into what the fly's eye renders, not laid over the
+picture afterwards. This note belongs to the rain garden only. The fly chat's files (`brain/flyDay*`, `fly-day.html`, on its own branch) are not touched; its page can take this world when that chat is ready.
+
+## 1. Stage 1, registered before any code (this section is committed alone)
+
+### 1.1 What is built (new files only)
+
+* `world/rainGarden.mjs` -- the world as pure functions: soil, moss, an overcast sky with moving cloud, falling drops, the water film on the ground, rings where drops land, and `look(world, eye, direction)`, the
+  answer key: the colour along one direction, no renderer.
+* `render/rainGardenGpu.mjs` -- the same world in WGSL. One shader for the fly's six cube faces and for a person's view, so there is one rain and not two.
+* `brain/flyRain.mjs` -- the fly's 757 cell values from the answer key (a cone of 64 rays a cell), the flights, the readings. `tools/ship/flyRainRun.mjs` runs them and writes the record.
+* `rain-garden.html` -- the page: the garden from outside, the same garden through the fly's eye, the looming neurons and the Giant Fiber, a rain slider, and a predator to send.
+* Gates for each. Stage 2 is clouds from the backlog and trees that sway; stage 3 is roaming and the rig; stage 4 offers it to the fly chat.
+
+### 1.2 The physics, and what is only chosen
+
+From memory, not looked up here; parameters, not findings:
+
+* Drop sizes: Marshall and Palmer 1948, N(D) = 8000 exp(-4.1 R^-0.21 D) per cubic metre per mm, R in mm/h, D from 0.5 to 6 mm. Fall speed: Atlas, Srivastava and Sekhon 1973, 9.65 - 10.3 exp(-0.6 D) m/s.
+* A drop's brightness: it refracts about 165 degrees of the scene behind it and passes about 94 percent (Garg and Nayar 2004). Here: 0.94 of the mean of sky and ground over the half-sphere about the line of sight.
+  A drop falls 4 to 9 cm in one 10 ms frame, so it is averaged over the frame: a faint streak, not a ball.
+* Wet soil is darker because light is trapped under the film: Lekner and Dorf 1988, with water's index 4/3. Reflection off water: Fresnel. Sky: the CIE overcast sky, (1 + 2 sin elevation)/3 of the zenith.
+
+Chosen, not measured: the film is full at 0.1 mm and drains with a 20 s time constant (the backlog's figure; real soil differs widely), the soil and moss colours, where puddles lie, the rings' shape (they spread at 23 cm/s,
+water's slowest ripple speed), the cloud pattern. The eye stands 2 cm up and walks at 2 cm/s, as the fly chat's does. No splash crowns are drawn and no drop ever hits the fly.
+
+### 1.3 Seen before this was written
+
+A throwaway version in the scratchpad (not committed) was run on seeds 1 to 3. It showed: rain landed at 2.3, 11.3, 26.6 and 52.9 mm/h when asked for 2, 10, 25 and 50; rain alone (5, 25, 50 mm/h) never made a looming
+unit active; LOOM first fired at 50.5 degrees dry and in every rain tried; PASS was silent in rain once it had a lead-in (without one it spikes at frame 3 even in the dry, a start-up effect the fly chat met first); and
+**RECEDE, silent in the dry, set off the Giant Fiber in 3 of 3 seeds at 50 mm/h and 1 of 2 at 10**. Slowing the rain 10, 30 or 100 times did not set it off. Making each drop 3 or 10 times stronger did not either; 30 times
+did (seed 1). So F1 to F4 and F9 below are partly known. F5 to F8 and every graphics-card row are not.
+
+### 1.4 The runs
+
+Fresh seeds 101 to 110. The generic right eye, the MOSAIC map, the 57 right LPLC2 units, the Giant Fiber driven by the active count scaled as `flyChain.readNAct` scales it. The predator is the fly chat's: 1.5 cm, 30 cm/s, 60
+degrees to the right. Every flight has a 50-frame lead: LOOM and PASS run up along their own path, RECEDE holds the ball at its first place. The film is at its steady depth for the rate (R x 20 s / 3600 mm); the clouds
+stand still during a flight, except in F8. A **false alarm** is one or more Giant Fiber spikes anywhere in a flight with no approaching predator.
+
+| set | flights |
+|---|---|
+| ALONE | no predator, 300 frames, 2 / 10 / 25 / 50 mm/h, 10 seeds each |
+| LOOM, PASS | dry once; 10 and 50 mm/h, 10 seeds each |
+| RECEDE | dry once; 2 / 10 / 25 / 50 mm/h, 10 seeds each |
+| VANISH | the ball held at 80 degrees for the 50-frame lead, then gone in one frame; dry once; 50 mm/h, 10 seeds |
+| ON-OFF | RECEDE and LOOM at 50 mm/h with the model's brightening path switched off (`polarity: "off"`), 10 seeds each |
+| RINGS | ALONE at 50 mm/h with the rings on the wet ground drawn, 150 frames, 10 seeds |
+| WALK | the eye walks forward at 2 cm/s, clouds moving, dry once and 50 mm/h, 100 frames, 10 seeds |
+| STRONGER | ALONE at 50 mm/h with every drop's effect times 3, 10 and 30, seeds 101 to 105 |
+
+### 1.5 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| F1 | ALONE: no false alarm in any of the 40 flights | 90 % |
+| F2 | LOOM in rain: a spike in all 20 flights, the first within 5 degrees of the dry flight's angle | 93 % |
+| F3 | PASS in rain: no false alarm in 20 flights | 85 % |
+| F4a | RECEDE at 50 mm/h: a false alarm in at least 7 of 10; dry none | 85 % |
+| F4b | RECEDE: the count of false alarms does not fall as the rate rises, 2 to 10 to 25 to 50 | 65 % |
+| F5 | VANISH: dry silent; at 50 mm/h a false alarm in at least 7 of 10. The idea tested: the bright step where the shadow was leaves the model's brightness filter charged (0.25 s), and small flickers of rain are multiplied by that charge. Then no motion is needed, only the step | 60 % |
+| F6 | ON-OFF: with the brightening path off RECEDE gives a false alarm in at most 1 of 10 and LOOM still fires in 10 of 10 | 65 % |
+| F7 | RINGS: no false alarm in 10 flights, although a ring is an expanding thing on the ground | 75 % |
+| F8 | WALK in rain: no false alarm in 10 flights; dry none | 80 % |
+| F9 | STRONGER: no false alarm at times 3 and times 10; at least one at times 30 | 60 % |
+| G1 | the card's cell values for the still garden (dry, and wet at 50 mm/h) are within 1.5 grey levels of the answer key on average and 8 at most (of 255) | 65 % |
+| G2 | the change rain makes, cell by cell at 50 mm/h over 20 frames: card against key correlates at 0.9 or better with a slope of 0.8 to 1.2 | 60 % |
+| G3 | seed 101's flights drawn by the card give the key's verdicts: LOOM in rain fires within 3 frames of the key's, RECEDE dry silent, RECEDE at 50 mm/h as the key says | 60 % |
+
+G1 to G3 run on the software renderer here. The world's own facts are gate rows, not forecasts: the rate that lands is within 20 percent of the rate asked, wet soil is darker by Lekner and Dorf's factor, the film dries by 1/e in 20 s.
+
+### 1.6 What this will not say
+
+That real flies behave this way: this is one published looming model on the generic eye, with no gain control and no other visual pathway. That the rain is right for a camera's exposure. Anything about speed on a real card.
+Results are read once from the committed record; no bound above moves after that.
