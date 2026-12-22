@@ -12,5 +12,6 @@
  "shipVersion": "v4951",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4951 ship, second rig read: eleven POSIX-assuming gates fixed"
+ "note": "v4951 ship, second rig read: eleven POSIX-assuming gates fixed",
+ "sig": "16212aa9bb52277c722e35fc8b82af4bf84048f1d4f714f3527ca0332018cf7f"
 }
