@@ -3257,3 +3257,77 @@ Stage 8 is closed. Stage 9 (both eyes, both Giant Fibers) was registered as sect
 node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json
 node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json
 ```
+
+### 17.8 Stage 9 read (2026-12-22): the registered run, read once with the reader committed before it
+
+**The file:** `brain/flyDay-stage9.json` (849,570 bytes, sha256 b1685b6f…), made by `node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json`.
+- It took 43 s on 4 workers (the file says 42.5 s). The 1-minute load was 0.74 before it and 2.57 after. 17.5 said about 2 to 4 s a flight.
+- Committed unread at 89ed9e6e1. Only the runner's own line was seen, and it prints no row.
+- Read once with `node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json`, the reader of 4532dacee (127 ms).
+
+**VERDICT: SUPPORTED.** DAY-SAME, MIRROR and BLIND hold, and LEFT and CROSS hold. AHEAD, scored on its own, holds too.
+
+| row | forecast | result |
+|---|---|---|
+| DAY-SAME | 97% | **HOLDS.** On the day's 10 LOOMs, both eyes against one: the right's N_act at every frame, its spikes and the takeoff frame were equal on 10 of 10, and the left fiber was silent on 10 |
+| MIRROR | 88% | **HOLDS.** The left eye alone with the right's 57 units, on the 30 LEFT flights, against the right eye alone on RIGHT's: N_act at every frame, the spikes and the takeoff frame were equal on 30 of 30 |
+| BLIND | 99% | **HOLDS.** 44 of the 230 sides never saw the ball, and every one had N_act 0 at every frame and no spike |
+| LEFT | 85% | **HOLDS.** The 10 LEFT LOOMs with both eyes took off on 10, each on a frame on which the left fiber spiked |
+| CROSS | 88% | **HOLDS.** No far fiber spiked on any of the 60 flights: the left on RIGHT's 30, the right on LEFT's 30 |
+| AHEAD | 40% | **HOLDS.** The 10 AHEAD LOOMs took off on 10 |
+| SUPPORTED | 63% | **came** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 17.4's table): **0.0785 over 7 rows, all 7 came.**
+- AHEAD's 40% gave 0.36 of the sum 0.5492, SUPPORTED's 63% 0.1369, and the other five 0.0523.
+- Stage 7's was 0.1454 and stage 8's 0.1237.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The run's modules** are the files as they are now (sha256).
+- **RIGHT's 10 LOOMs:** the takeoff frame with the right eye alone and with both eyes was the same on 10 of 10 (frames 179 to 221), by the right fiber.
+- **The RECEDEs and PASSes:** no takeoff on any of the 40, RIGHT or LEFT.
+- **Each LOOM, LEFT against RIGHT on the same seed:**
+  - LEFT took off by the left fiber at frames 181 to 223, with the predator at 43.0° to 52.0° (median 44.5°);
+  - RIGHT took off by the right fiber at frames 179 to 221, at 35.4° to 49.0° (median 46.65°);
+  - LEFT's frame less RIGHT's ran from −1 to 3, and was 0 on 114 and 120. LEFT's angle was the larger on 4 seeds, the same on 2 and the smaller on 4.
+- **N_act's peaks:**
+  - On every LOOM flight one side peaked at 1 or 2, and every other side at 0. On RIGHT's, LEFT's and AHEAD's, that side's fiber is the one the fly took off by.
+    - It was 2 on the day's LOOMs 13 and 20 (with one eye and with both) and on LEFT's 114 and 118.
+    - It was 1 on all the others: RIGHT's 10, the mirror's 10, AHEAD's 10 and the rest of the day's and LEFT's.
+  - On every RECEDE and PASS, every side peaked at 0.
+- **CROSS's far frames:**
+  - The far frame differed from its sky frame on 26 of the 60 flights. These are the 13 a side that 17.1's geometry names: every PASS, RECEDEs 115 and 118, and 111, which 17.1 put at the edge and which was seen on both sides.
+  - On the PASSes it differed on 11 to 33 frames, each time from frame 50 (the lead's end) on; on the RECEDEs on frame 50 alone. The two sides' counts were the same, seed by seed.
+  - The far N_act was 0 on every frame of all 60.
+- **AHEAD:**
+  - The right fiber spiked first on 6 (111, 113, 114, 116, 117, 120) and the left on 4 (112, 115, 118, 119). On every one only one fiber spiked at all.
+  - The first spikes came at frames 173 to 214, with the predator at 18.7° to 40.2° at the takeoff.
+  - The three 17.4 doubted most took off by the left fiber: 115, whose centre is in neither frame, at 214; 118 and 119, whose nearest live units are 26.2 and 19.2 px off, at 203 and 185.
+- **MIRROR's largest value difference:** 0.0782, on RECEDE 112, frame 52, cell 489. By kind, the LOOMs' was 0.0771, the RECEDEs' 0.0782 and the PASSes' 0.0742. The try-outs' was 0.0757 (17.7: the lamp).
+
+**What it says.**
+- **With both eyes, the model fly escapes a loom on either side, each side by its own Giant Fiber.** The right side's day is unchanged.
+- **Neither fiber fired for the other side's balls.** That includes the 26 flights on which part of the ball crossed into its frame. No side whose frame never changed counted a unit or spiked.
+- **The left side's machinery acts as the right's mirror image.** In N_act and in the fibers it did so on all 30 mirrored flights, though the lamp lights a mirrored ball differently.
+- **A loom from straight ahead escaped on all 10,** each by one fiber alone: the right on 6, the left on 4.
+
+**Inferences (not rows; untested here):**
+- **LEFT's differences from RIGHT come from the left units' own places.**
+  - With the right's units, the left eye gave RIGHT's N_act, spikes and takeoffs exactly (MIRROR).
+  - With its own 58 units, the takeoff moved by −1 to 3 frames.
+  - So, by the rows' design, the differences come from the left lattice's layout, not from the mirrored eye. Which units carried each LEFT takeoff was not read.
+- **AHEAD's 40% was too low.** 17.4 doubted the units at the frames' front edges, which keep 12% to 30% of their front arm. Every AHEAD loom drove one unit on one side to a spike anyway. Which units, and how much of their arms they kept, was not read.
+- **The lamp's largest difference came early in a RECEDE,** whose ball starts near (RECEDE is LOOM reversed). On the try-outs the largest came with the ball 3 to 6 cm from the eye (17.7). The registered flights' distances were not computed.
+
+**Said before the reading** (in 17.7 and the commits):
+- the try-out's flights and rows, which all held;
+- the lamp's effect on MIRROR's values, seen on the try-outs;
+- the sweep's one green mutant, and the gate's added check;
+- the gate's two corrections.
+
+**NOT CHECKED (beyond 17.6 and 17.7):**
+- which units carried each takeoff on either side, and how much of their arms AHEAD's kept;
+- a second run of the registered flights. The gate compared the try-out's flights in its own process with the runner's;
+- where on the registered flights the lamp's differences fall, beyond the largest's place;
+- looms between 10° and 50° to either side, or from behind (17.6).
+
+Stage 9 is closed. Stage 10 (the day act with both eyes and stage 7's direction) is registered next, as section 18, before any of its code.
