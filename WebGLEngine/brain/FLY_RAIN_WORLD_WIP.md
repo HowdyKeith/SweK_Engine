@@ -127,3 +127,64 @@ quoted: whether it comes is repeatable, when it comes is not.
 `rain-garden.html` is the garden live: from outside, and through the fly's eye, with the rain, the rings and four predators to send. There the rings are on unless switched off, so in heavy rain the fly raises false alarms with nothing
 there; that is F7, not a fault. Next, each its own round: clouds and trees that move (a branch in the wind is a large slow edge, nothing like a drop), then the fly chat's flies roaming in it. For whoever takes the looming model
 further: rings on wet ground are its hardest weather so far, and asking for more than one cell at once is the first thing to try, on fresh seeds.
+
+## 3. Lightning (registered before its code)
+
+Keith, 2026-12-22: "if we can't use the lightning from the lightning repo we looked at before, then we can generate our own." We cannot (triggered-discharge has no licence), so this is made from published physics, with no line of that code read
+or used. It is also the sharpest question stage 1 left: the model is fooled when something brightens while rain flickers (F5, F6), and a flash is the largest brightening there is.
+
+### 3.1 What a flash is here
+
+From memory, not looked up; parameters, not findings:
+
+* **The channel** grows by dielectric breakdown (Niemeyer, Pietronero and Wiesmann 1984): Laplace's equation solved round the channel on a grid, the next cell drawn with probability proportional to the field to the power eta. The path that
+  reaches the ground is the channel; the rest are branches, and only the first stroke lights them. It is 1.5 km tall under the cloud and stands in a plane facing the fly.
+* **The strokes:** 3 to 5, about 60 ms apart (each gap drawn once, 20 to 200 ms). In some flashes a current of 150 A goes on for 120 ms after the last one; here that is a switch, with it or without.
+* **The light follows the charge** that flows in each 10 ms frame. A stroke's charge is the integral of the Heidler current physics/discharge/heidler.mjs already holds: 18.2 C for a first stroke, 1.9 C for a later one, 1.5 C a frame for the
+  current that goes on. The first stroke gives 370 kJ of light (Guo and Krider 1982) along 5 km of channel. (18.2 C is what our parameters give; measured first strokes carry less. It makes later strokes dimmer against the first.)
+* **How bright that is** depends on how dark the storm is: 2,000 lux for a dark afternoon, 200 lux for dusk under a storm, the eye used to either. A strike's straight light falls off as a tall line's does; the part inside the cloud comes down
+  spread out. At 100 m the first stroke's frame has 0.44 times the afternoon's light again, or 4.4 times the dusk's; at 1 km, 0.03 and 0.29.
+* **Chosen, not measured:** a fifth of the straight light is spread by rain into a glow about the channel that falls by 1/e in 15 degrees; the channel is drawn white, 0.6 degrees wide (0.3 for a branch), because a picture clips. A real one is far
+  thinner and far brighter. No thunder, no afterimage, no adaptation: a real fly's eye would be dazzled, and this model has no such part.
+
+Files: `world/stormLight.mjs` (the flash), `brain/flyStorm.mjs` (flights and scoring), `tools/ship/flyStormRun.mjs` (the command), two gates; stage 1's world, shader, page loop and page learn to take a flash, and must give the same bits without one.
+
+### 3.2 Seen before this was written
+
+A throwaway probe multiplied stage 1's cell values by a flash, the same over the whole eye (no channel, no glow, no cloud), seeds 1 to 3. **Dry: silent at every strength up to 8 times the daylight.** One frame of light alone: silent even in heavy
+rain. At 50 mm/h a flash as in 3.1 set off the Giant Fiber in 0 of 3 seeds at 0.1 and 0.4 times the daylight, and at 4 times in 3 of 3 with the current that goes on and 2 of 3 without; at 10 mm/h with it, 2 of 2. So T2, T3, T4 and T7 are partly
+known. That the channel, the glow and the unlit lower half of the eye change nothing is not.
+
+### 3.3 The runs
+
+Fresh rain seeds 201 to 210; the flash has the same seed. Stage 1's eye (64 rays), map, cells and Giant Fiber. The predatorless flights last 130 frames with the first stroke at frame 60. The strike stands 20 to 100 degrees to the fly's right (drawn).
+
+| set | rain | flash |
+|---|---|---|
+| CALM | 50 mm/h | none |
+| DRY | none | dusk, 100 m, current goes on |
+| AFTERNOON | 50 mm/h | afternoon, 100 m, current goes on |
+| DUSK | 50 mm/h | dusk, 100 m, current goes on |
+| BRIEF | 50 mm/h | the same without the current that goes on |
+| FAR | 50 mm/h | dusk, 1 km, current goes on |
+| LIGHT RAIN | 10 mm/h | dusk, 100 m, current goes on |
+| OFF | 50 mm/h | as DUSK, the model's brightening path switched off |
+| LOOM | 50 mm/h | as DUSK, a predator coming, the first stroke 30 frames before the dry flight's first spike |
+
+### 3.4 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| T1 | CALM: no false alarm in 10 | 95 % |
+| T2 | DRY: none in 10 | 75 % |
+| T3 | AFTERNOON: at most 1 of 10 | 75 % |
+| T4 | DUSK: at least 7 of 10 | 65 % |
+| T5 | BRIEF: fewer flights than DUSK | 70 % |
+| T6 | FAR: at most 1 of 10 | 75 % |
+| T7 | LIGHT RAIN: no more flights than DUSK | 85 % |
+| T8 | OFF: at most 1 of 10 | 85 % |
+| T9 | LOOM: the escape still comes, a spike within 5 frames of the dry flight's first, in 10 of 10 | 85 % |
+| C1 | what the first stroke's frame adds to the picture, cell by cell, dusk at 100 m: the card against the key at 256 rays correlates at 0.95 or better, slope 0.9 to 1.1 | 65 % |
+| C2 | seed 201's DUSK flight drawn by the card fires if the key's does, and not if not | 65 % |
+
+Run once by `tools/ship/flyStormRun.mjs`; the record is committed unread and read once; no bound moves after that. **What it will not say:** that lightning scares flies. The model has one looming pathway and no adaptation, and 3.1's light is an estimate.
