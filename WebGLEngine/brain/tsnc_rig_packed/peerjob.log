@@ -1,0 +1,5 @@
+[study] tsnc-packed-decode (fly, 1 parts, 1 at once): The two forms of the network in render/tsncGpu.js (loops, and sizes written in with 4x4 matrices) decoding the 18 bundles of the low and high studies into textures: the images against each other, GPU pass time, wall time and cold compile time -- about five minutes
+[study] tsnc-packed-decode part 1/1: node tools/ship/tsncPackedStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-packed-decode
+[study] tsnc-packed-decode part 1/1 exit 0 in 284.7 s
+[study] render/tsnc-packed-decode.json: produced, 69102 bytes, returned as rig-out/tsnc-packed-decode--tsnc-packed-decode.json
+[study] tsnc-packed-decode: FLOWN (285 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-packed-decode-report.json
