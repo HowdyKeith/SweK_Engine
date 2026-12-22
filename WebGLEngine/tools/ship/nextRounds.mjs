@@ -5681,6 +5681,13 @@ export const NEXT_ROUNDS = [
         why: "What the page's jet choice shows on each attack it offers.",
     },
     {
+        id: "bomber-stern-scale2",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-STERN-SCALE2.md): a diagnostic of the default jet astern, plain fight, scale 2 against scale 4 -- seconds within the gunners' 450 m, closing speed, trigger ticks; seeds 5901-5932; not yet flown",
+        what: "The page-jet round: astern at scale 2 the jet brings down 13-15 of 32 and loses 52-61 of 96; at scale 4 astern it brought down all 32. Why was not measured.",
+        how: "Registered: no change to the fight; every tick within 450 m with the closing speed and the arena's trigger; a check that the lost jets were seen there; three readings.",
+        why: "Whether the scale-2 stern losses come from exposure, slow closing, or too little fire.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
