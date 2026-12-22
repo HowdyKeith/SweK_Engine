@@ -5807,6 +5807,13 @@ export const NEXT_ROUNDS = [
         why: "Whether a smaller radius factor fixes the beam without making the jets' fight one-sided.",
     },
     {
+        id: "bomber-radius-page",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-RADIUS-PAGE.md): 1.15x hit-sphere radii on bomber.html's jet line-up and for trainers, from the beam, behind and head-on, against 1.0; scale 2; seeds 7701-7732; not yet flown",
+        what: "1.15x radii win the plain jets' scale-2 beam (2 -> 20 of 32) and keep 22 of 96 bombers alive. The page's line-up and the trainers were not flown at 1.15.",
+        how: "Registered: twelve arms, no code change; bombers down and fighters lost; four readings, with what they mean for the default written first.",
+        why: "Whether a 1.15x default would do on the page what it does in the plain fight, without moving trainer outcomes.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
