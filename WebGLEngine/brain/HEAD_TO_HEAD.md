@@ -8118,7 +8118,7 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 1. the adapter is hardware (H103's rule);
 2. **accuracy:** on H97's 3 network fixtures and the sheets at 21, 41, 81 and 161, TILED's update is within **2e-5** of the largest update of the float64 port, and its log scale within **1e-5**;
 3. **steps:** on H97's solver fixtures (3 steps of 5 iterations, H98's check) every vertex is within **1e-6 m** of the float64 solver;
-4. **the lab's sheets:** HANG at 10, DRAPE at 10 and TWIST at 20 iterations, 150 steps each, driven by FUSED; at every step TILED takes the same step from the same state and ends within **5e-6 m** (H136's bound);
+4. **the lab's sheets:** HANG at 10, DRAPE at 10 and TWIST at 20 iterations, 150 steps each, driven by FUSED; at every step TILED takes the same step from the same state and ends within **5e-6 m** (H136's bound). Self-contact is off, so only the network differs;
 5. **repeatable:** two TILED calls on the same input give the same bits, on all 7 cases;
 6. every timing is finite and positive.
 
@@ -8129,3 +8129,19 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 **Seen before registering.** On this box's emulated GPU the kernel had already run on the fixtures and the two smaller sheets: worst update error 9.9e-6 (FUSED 8.7e-6 on the same fixture), log scale under 1.1e-6, and 4 to 5 times FUSED's speed at 41 x 41. H98's bar was 1e-5 for the update; it is 2e-5 here because FUSED itself reaches 1.09e-5 with Greener's weights, and a different card rounds differently. Nothing has run on Greener.
 
 **Predictions.** Checks 2 to 5 all hold 75%. 2X FASTER 75%. At most 0.2 x at 81 x 81 45%. The ratio is lower at 161 than at 21 70%.
+
+## Round H175, RESULT (run 2026-12-22 on this box's CPU) -- ALIKE: OUR PORT TIPS NO MORE OFTEN THAN SHIU'S OWN CODE
+Raw results: `brain/rig-results/head-to-head175.json`. All three validity checks pass: seeds 100 to 299 once each a side with 38 driven neurons found, no non-finite voltage, and all four control seeds to the spike.
+
+| Sugar 200 Hz + Ir94e 200 Hz on v783, 200 seeds a side | Port | Shiu's code |
+|---|---|---|
+| Tipped (above 80,000 spikes) | 5 (**2.5%**, 95% 1.1% to 5.7%) | 3 (**1.5%**, 95% 0.5% to 4.3%) |
+| Above 40,000 (reported) | 6 | 4 |
+| Untipped seeds: spikes per trial | 19,043 (sd 4,235) | 18,999 (sd 3,611) |
+| Untipped seeds: MN9 | 52.9 Hz (sd 6.7) | 53.1 Hz (sd 6.7) |
+
+**Verdict: ALIKE.** Fisher p = 0.72; the difference is 1.0 point, 95% interval -2.2 to 4.4, inside the registered 10 either way. A difference smaller than about 4 points is not excluded.
+- **H172's 3 of 20 against 0 of 20 was chance.** Seeds 0 to 19 held more tipped trials for the port than its rate of 2.5% gives on average.
+- **What it means for the fly rounds:** at this drive about 1 trial in 50 runs away, in the published model as in the port. A 10-seed round meets at least one about one time in five, and one such trial moves a mean, so strong-drive rounds should count tipped seeds and report medians or untipped means beside the plain mean.
+- Away from the runaway the two agree to 0.2% in spikes and 0.4% in MN9.
+- **Predictions: 3 of 4.** V passes (90%): hit. ALIKE (60%): hit. Port rate 5 to 20% (75%): missed (2.5%). Brian2's rate 1 to 10% (65%): hit.

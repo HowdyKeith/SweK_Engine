@@ -167,7 +167,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-runaway-seed-rate",
-        blocker: "OPEN -- runs on the CPU in this sandbox; Shiu's code needs a Python with brian2 (H172's harness, tools/ship/shiuBrian2Harness.py).",
+        blocker: "CLOSED 2026-12-22 by H175 (brain/HEAD_TO_HEAD.md): ALIKE. The port tipped on 5 of 200 fresh seeds, Shiu's code on 3 of 200 (Fisher p = 0.72; difference 1.0 point, 95% -2.2 to 4.4).",
         what: "Does our port tip into a runaway more often than Shiu's own code? H172's probe: sugar 200 + Ir94e 200 on v783 tipped the port on 3 of 20 seeds and his code on 0 of 20 (Fisher p = 0.23), too few to say.",
         how: "Count tipped seeds, not the mean: register the bar per seed and about 100 seeds a side (3 in 20 against 0 in 20 is resolved at that size), port and Brian2 on v783. If the rates differ, the likely places are the Poisson input's timing and the order of a step's updates (H165).",
         why: "H170 was NOT WEIGHED on two tipped seeds of ten; every strong-drive fly round carries the same risk.",
@@ -178,6 +178,13 @@ export const NEXT_ROUNDS = [
         what: "FOLD never produced a self-contact pair in H136 or H139, so every FOLD self-contact number so far is really contact-free. Find a FOLD setup (fold depth, sheet size, initial velocity) where the cloth actually folds onto itself, then re-run H136's agreement and H138's visible-crossing count on it.",
         how: "tools/ship/headToHead136.mjs and headToHead138.mjs are the harnesses; register the setup and the minimum number of self-contact pairs it must produce before grading anything on it.",
         why: "Keith planned it for after the v4950 ship; it does not depend on the ship.",
+    },
+    {
+        id: "nedo-tiled-network",
+        blocker: "HARDWARE -- rig-h176 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
+        what: "NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against H134's: accuracy, then time. On this box's emulated GPU it is 4 to 5 times faster at 21 and 41 a side.",
+        how: "Sign rig-h176. If the verdict is 2X FASTER or FASTER, move physics-lab.html and the resident step (nedoResident.mjs, netCode and phases) to it behind their gates.",
+        why: "The network is most of the GPU time of a NeDO cloth step (H125, H134).",
     },
     {
         id: "nedo-resident-indirect-dispatch",
