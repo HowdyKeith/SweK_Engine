@@ -567,6 +567,8 @@ const r = scan();
     // *** v4673 -- MEMBERSHIP, NOT HEADCOUNT. *** The assertion is that no module has ARRIVED in this
     // population since the record was taken. Departures are printed and never asserted on: leaving is what
     // the three routes (wire it, delete it, teach the census to resolve) are supposed to achieve.
+    // 2026-12-22 -- 239 -> 288 RECORDED, 281 in the census: forty-nine round commands of the bomber line, since the v4950 ship (tools/ship/orphanSets.mjs says what they are, beside their names). SABOTAGED the same day,
+    // each restored: the newest command left out of the record, another left out, and a new module that only a gate imports -> 1 red each, naming the module.
     const R = ratchet("orphanUtils", orphanUtils.map((g) => g.file));
     if (R.left.length) console.log("          PAID DOWN SINCE THE RECORD: " + R.left.join(", "));
     ok("!! *** NO ORPHANED UTILITY HAS ARRIVED SINCE THE RECORDED SET ***", R.arrived.length === 0,
