@@ -50,9 +50,11 @@ All 18 `low` and `high` bundles from the rig parse in `render/tsncDecode.js`, an
 
 The port is right (RESULT 11): against INTEL'S OWN GPU decoder on the same card, our WGSL differs by 1 level on 2 to 14 values in a million and by nothing else, on all 54 images. Intel's CPU and GPU decoders differ from each other by up to 10 levels, on the same images as ours do, so the gap is GPU against CPU decoding and not a fault in the port. Our JavaScript decoder is close to Intel's CPU decoder (at most 2 levels, 55 to 63 dB) but not identical to it.
 
+It can be read directly by a material (RESULT 12, GTX 1080, 1920x1080 with every pixel covered). Decoding in the fragment shader, with the network's sizes written into the shader and its weights packed as 4x4 matrices, costs 0.57 ms a frame at `low` and 9.7 ms at `high`; ordinary mipmapped textures cost 0.13 ms. The same network written as loops, which is what our decoder still uses, costs 51 and 135 ms. So at `low` a game could keep only the bundle in GPU memory and decode as it draws; at `high`, decode at load. The catch: one point sample and no mips, so surfaces seen small would shimmer.
+
 ## What this does not say
 
-- **No runtime evidence.** TSNC decodes per texel; BCn is hardware sampling. The GPU times above are whole-process wall time. Nothing was measured of decode cost in a frame or in a material shader (one whole decode pass in a browser was timed, RESULT 9), or on any other GPU.
+- **Little runtime evidence.** The encoder's and decoder's GPU times above are whole-process wall time. Decode cost in a frame was measured on one GPU, one object and one material (RESULT 12), with no filtering; nothing on any other GPU, and nothing of how an unfiltered decode looks.
 - **PSNR (and SSIM) only, on mip 0, on nine sets.** No perceptual metric, no render. The procedural sets are ours and flatter every codec on albedo; the four photo sets are the better guide, and four is few. The "TSNC tie with BC1 at `high`" rests on the per-set split (5 of 9 sets ahead on diffuse, 4 on ARM), not on the 0.2 dB mean gap.
 - **The chain.** The reference for levels 1 and up is the encoder's own gaussian prefilter; BCn at those levels was not measured; levels 9 to 11 are 4x4 and smaller. Training with a chain moves mip 0 by 0.1 to 3 dB per set (mean +0.5 / -0.3 / +0.5), cause not measured.
 - **Quality settings:** `preview` is one set; `medium` was not run; `high` is the highest preset the docs list, not checked for an even slower setting.
@@ -61,6 +63,7 @@ The port is right (RESULT 11): against INTEL'S OWN GPU decoder on the same card,
 
 ## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
 
-- `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); left are per-sample decode time in a material shader and the live sphere canvas on a real GPU: the study `tsnc-sphere` is built and not yet run. (The device lost in the test browser was the browser flags' doing, and the demo's sphere was drawn inside out until 2026-12-22; see the run sheet.)
+- `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); decoding in a material shader is timed and the live sphere holds on a real GPU (RESULT 12). Left: `test2.tsnc`, not decoded yet.
+- `tsnc-packed-decoder`: give our decoder the packed network. The slow part was how the network was written; what it saves at load is not measured.
 - `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
 - A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.

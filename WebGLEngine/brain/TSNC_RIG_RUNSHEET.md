@@ -353,7 +353,7 @@ Expectations, written before any run: (1) `generic` costs what RESULT 9's decode
 A miss on (5) or a lost device in part 2 is a FINDING and is recorded, not a failure of the job. If (5) misses, the time of that way is reported but not used for the answer.
 Not in this study: filtering of a per-pixel decode (one decode per pixel, point sampled, so `packed` and `generic` are the cheapest honest form and look worse than `trilinear` when the texture is minified); 16-bit shader arithmetic (this adapter does not offer shader-f16) and cooperative vectors, both of which Intel's own shader can use, so this says nothing about Intel's best case; other GPUs; memory use; a real scene.
 
-BUILT 2026-12-22, not yet run on the rig. render/tsncMaterial.js (the lit material and its five ways), tools/ship/tsncSphere.mjs with the command tools/ship/tsncSphereStudy.mjs, gates render/tsncMaterial-selfcheck.mjs and tools/ship/tsncSphere-selfcheck.mjs (28 sabotages of the study's gate and 7 of the material's; what each one turned red is in their headers). render/tsncGpu.js was cut into pieces so that `generic` runs the decoder's own text; its shader is byte-identical to before.
+BUILT 2026-12-22, and run the same day: RESULT 12. render/tsncMaterial.js (the lit material and its five ways), tools/ship/tsncSphere.mjs with the command tools/ship/tsncSphereStudy.mjs, gates render/tsncMaterial-selfcheck.mjs and tools/ship/tsncSphere-selfcheck.mjs (28 sabotages of the study's gate and 7 of the material's; what each one turned red is in their headers). render/tsncGpu.js was cut into pieces so that `generic` runs the decoder's own text; its shader is byte-identical to before.
 Settled while building, before any rig run, and not in the registration: part 2 has a browser launch of its own, so a live page that takes the browser down cannot lose the times; each view starts with 1.5 s of drawing, because an idle card runs its first passes at a low clock; a doubled pass outside 1.6 to 2.4 times the single one is a finding; and a run fails if the plain sphere's middle is not lit.
 Found while building, all three on tsnc-demo.html and all fixed:
 - THE SPHERE WAS DRAWN INSIDE OUT since 2026-12-20. Its triangles ran the wrong way, so with back faces culled the page showed the unlit inside of the far half, correctly textured and too dark. The offscreen check of 2026-12-20 (brain/TSNC_REVIEW.md) looked at that picture and did not notice. Decoded images, parity and every dB figure are untouched: they never went through the sphere. The mesh is now one function shared by the page and the study, and a gate row holds its winding.
@@ -366,3 +366,27 @@ The page's frames in a headless browser are paced at 60 a second by the browser 
 To run it (about three minutes; `tsnc-own-sets-low` and `-high` must still be in the runner's cache):
     node tools\ship\peerJobsCmd.mjs submit --id tsnc-sphere1 --study tsnc-sphere --gpu required --commit <full sha of the commit this note is in>
     node tools\ship\peerJobsCmd.mjs result --id tsnc-sphere1 --wait
+
+## RESULT 12: DECODING INSIDE THE MATERIAL SHADER, AND THE LIVE SPHERE, tsnc-sphere1 (2026-12-22; Greener, GTX 1080; commit fff373d2; files committed unread at 43374215, in brain/tsnc_rig_sphere/)
+
+`ok`, exit 0 on the first attempt, 4 bundles, 0 problems, 0 findings, hardware adapter, 56 s. Read once.
+GPU time of one 1920x1080 frame, median of six, the two bundles of a preset averaged (the two decoding ways agree within 1%, the ones under a tenth of a millisecond within 10%):
+
+| way | `low` object | `low` full | `high` object | `high` full |
+|---|---|---|---|---|
+| flat (no textures) | 0.038 ms | 0.087 ms | 0.038 ms | 0.087 ms |
+| point (decoded at load, one texel) | 0.075 | 0.130 | 0.081 | 0.131 |
+| trilinear (decoded at load, mips: what a game does) | 0.057 | 0.126 | 0.056 | 0.125 |
+| generic (decoded per pixel, loops) | 23.0 | 51.3 | 59.2 | 135.2 |
+| packed (decoded per pixel, sizes written in, 4x4 matrices) | 0.253 | 0.573 | 4.25 | 9.66 |
+
+`object` covers 743,333 pixels, `full` all 2,073,600. Per covered pixel in `full`: generic 24.8 ns (`low`) and 65.2 ns (`high`); packed 0.28 and 4.66 ns.
+THE LIVE SPHERE: the page kept its device on all four bundles, 120 of 120 frames each, median interval 16.7 ms, one interval of 133 to 150 ms in each run (where in the run is not recorded), picture not blank.
+
+Expectations, scored. (1) generic at RESULT 9's 13 and 39 ns a pixel, 27 and 81 ms: NO, 1.9 and 1.7 times dearer. The same network text costs more in this fragment shader than in the decoder's own pass; why was not looked at. (2) packed 2 to 4 times faster than generic: NO, far more: 90 times at `low`, 14 times at `high`. (3) trilinear under 1 ms over flat: YES, 0.04 ms. (4) per-pixel decoding does not fit 16.7 ms at `high` either way, at `low` only if packed does well: HALF. At `low` packed takes 0.57 ms, 3% of the frame. At `high` it takes 9.7 ms, which does fit, contrary to what was written, but leaves 7 ms for everything else. (5) at most 2 levels from `point` on 99.9% of pixels: YES. Largest difference 1 everywhere except packed on `high proc__metal`, where at most 25 of two million pixels differ by more than 1 (3 at most). (6) the live sphere keeps its device and its rate: YES, at the 60 a second a headless browser paces.
+
+IS THE 90 TIMES REAL? It was checked because it is so far from the guess. The packed picture is the `point` picture to one level, so the decode was done. Doubling the draws multiplied its time by 1.99 to 2.02, so the repeats were drawn and not skipped. And it is within the card's means: `low` is 592 multiply-adds a pixel, which in the 0.21 ns above `point` is about 60% of a GTX 1080's peak (post hoc arithmetic from the published clock and core count, not a measurement). `high` has 2.9 times the multiply-adds of `low` and costs 17 times as much, so something else sets its price; it also uses a different activation (SiLU, not ReLU), and the two were not separated.
+
+WHAT THIS SAYS: on this GPU a material can read a `low` TSNC bundle directly, every pixel, every frame, for about half a millisecond at 1080p, with only the compressed bundle in GPU memory. That was not expected. For `high`, decode at load. And the slow part of our decoder was how the network was written, not the network: render/tsncGpu.js still has the slow form, and at load it takes 55 to 163 ms a 2048 set (RESULT 9). Whether the packed form speeds that up as much was not measured: backlog `tsnc-packed-decoder`.
+
+What this does not say: anything about looks when the texture is smaller on screen than in the file. packed takes one point sample and no mips, so a distant surface will shimmer where `trilinear` does not, and filtering a neural texture costs several decodes a pixel. One GPU, one driver, one object and one material; a scene with overdraw pays per layer. Two sets per preset. Nothing about Intel's own shader, 16-bit arithmetic or cooperative vectors.
