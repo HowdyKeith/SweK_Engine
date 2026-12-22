@@ -32,6 +32,9 @@ import { stretchingCoefficients, NEDO_PHYSICS } from "../xpbd/incrementalPotenti
 import { NEDO_SOLVER, datRadius, maxLogScale } from "./nedoSolver.mjs";
 import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from "./nedoResidentContact.mjs";
 import { pairConstants } from "./clothPairsWgsl.mjs";
+import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
+import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
+import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
 
 export const SWG = 64;
 export const ARG_SLOTS = 32;   // distinct dispatch sizes one step can use (about 12)
@@ -369,12 +372,18 @@ export function uniformsOf(model, ctx, cfg = NEDO_SOLVER, gradient = "nedo") {
 // gpu: a GPUDevice. Returns { bind(model, graph, opts) -> sim, destroy() }. One network pipeline set is shared by every
 // model bound; each sim keeps its own buffers.
 // opts.entries: the step kernels a gate may drop or reorder per iteration (default: the full list).
-export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode, ShaderStage = globalThis.GPUShaderStage, stepCode = STEP_WGSL, netCode = null, phases = PHASES }) {
-    const netModule = gpu.createShaderModule({ code: netCode || nedoKernelWide(manifest) });
+// network (H177): "passes" netCode and phases (H119's by default), "fused" nedoWgslFused.mjs's kernel, "tiled" nedoWgslTiled.mjs's.
+export function makeNedoResident(gpu, { network = "passes", manifest, bytes, BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode, ShaderStage = globalThis.GPUShaderStage, stepCode = STEP_WGSL, netCode = null, phases = PHASES }) {
+    const tiled = network === "tiled", tw = tiled ? packTiled(manifest, bytes) : null;
+    const fused = network === "fused";
+    if (!["passes", "fused", "tiled"].includes(network)) throw new Error("nedoResident: no network " + network);
+    if (tiled || fused) phases = tiled ? TILED : FUSED;
+    const netModule = gpu.createShaderModule({ code: tiled ? nedoKernelTiled(manifest, tw.at) : fused ? nedoKernelFused(manifest) : netCode || nedoKernelWide(manifest) });
     const stModule = gpu.createShaderModule({ code: stepCode });
     const L = (type) => type === "uniform" ? { type } : { type };
     const entry = (b, type) => ({ binding: b, visibility: ShaderStage.COMPUTE, buffer: L(type) });
-    const netBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage")] });
+    const netBgl = gpu.createBindGroupLayout({ entries: tiled ? [entry(0, "storage"), entry(1, "uniform"), entry(3, "read-only-storage"), entry(4, "read-only-storage"), entry(5, "storage"), entry(6, "read-only-storage")]
+        : [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "read-only-storage")] });
     const stBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage"), entry(1, "uniform"), entry(2, "read-only-storage"), entry(3, "read-only-storage"), entry(4, "storage"), entry(5, "read-only-storage"), entry(6, "storage"), entry(7, "storage")] });
     const haltBgl = gpu.createBindGroupLayout({ entries: [entry(0, "storage")] });
     const netPipes = phases.map(([e, kind]) => ({ kind, pipe: gpu.createComputePipeline({ layout: gpu.createPipelineLayout({ bindGroupLayouts: [netBgl] }), compute: { module: netModule, entryPoint: e } }) }));
@@ -391,8 +400,17 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
         const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
         return (C = { bgl, P: Object.fromEntries(CONTACT_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: lay, compute: { module: cModule, entryPoint: e } })])) });
     };
-    const wbuf = gpu.createBuffer({ size: bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
-    gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    // H177: the pair search, and the contact kernels reading the count it leaves on the device
+    let onDev = null;
+    const devicePipes = () => {
+        if (onDev) return onDev;
+        const mod = (code) => gpu.createShaderModule({ code }), set = (bgl, m, names) => { const layout_ = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] }); return Object.fromEntries(names.map((e) => [e, gpu.createComputePipeline({ layout: layout_, compute: { module: m, entryPoint: e } })])); };
+        const sBgl = gpu.createBindGroupLayout({ entries: ["uniform", "uniform", "read-only-storage", "read-only-storage", "read-only-storage", "read-only-storage", "storage", "storage", "storage", "storage"].map((t, b) => entry(b, t)) });
+        const c = contactPipes();
+        return (onDev = { sBgl, S: set(sBgl, mod(PAIRS_WGSL), PAIRS_ENTRIES), C: set(c.bgl, mod(contactWgslOnDevice()), CONTACT_ENTRIES) });
+    };
+    const wbuf = gpu.createBuffer({ size: tiled ? tw.data.byteLength : bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
+    if (tiled) gpu.queue.writeBuffer(wbuf, 0, tw.data); else gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const size4 = (b) => Math.max(16, Math.ceil(b / 16) * 16);
     const sims = new Set();
 
@@ -404,7 +422,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
         const lay = layout(n), topoNet = packTopology(model.pinned, graph);
         const B = {
             st: mk(4 * 15 * n, S | D | R), su: mk(80, BufferUsage.UNIFORM | D), geo: mk(4 * (27 * n + 9 * F + pm.stat.length), S | D),
-            tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * lay.total, S | R), fl: mk(4 * (4 + n), S | D | R),
+            tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * (tiled ? scratchFloats(n) : lay.total + (fused ? extraFloats(n) : 0)), S | R), fl: mk(4 * (4 + n), S | D | R),
             fg: mk(4 * (9 * F + 12 * H), S), nu: mk(16, BufferUsage.UNIFORM | D), topo: mk(4 * topoNet.length, S | D),
             read: mk(4 * (15 * n + 9 * n + 4), BufferUsage.COPY_DST | BufferUsage.MAP_READ),
             args: mk(4 * 3 * ARG_SLOTS, S | D | BufferUsage.INDIRECT),
@@ -432,8 +450,33 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
         gpu.queue.writeBuffer(B.topo, 0, topoNet);
         const bg = (layout_, list) => gpu.createBindGroup({ layout: layout_, entries: list.map((buffer, binding) => ({ binding, resource: { buffer } })) });
         const stBind = bg(stBgl, [B.st, B.su, B.geo, B.tp, B.inp, B.scr, B.fl, B.fg]), haltBind = bg(haltBgl, [B.args]);
-        const netBind = bg(netBgl, [B.scr, B.nu, wbuf, B.inp, B.topo]);
-        const netGrids = netPipes.map((p) => gridOf(elementsOf(p.kind, n)));
+        if (tiled) B.hv = mk(16 * stateVec4s(n), S);
+        const netBind = tiled ? gpu.createBindGroup({ layout: netBgl, entries: [[0, B.scr], [1, B.nu], [3, B.inp], [4, B.topo], [5, B.hv], [6, wbuf]].map(([binding, buffer]) => ({ binding, resource: { buffer } })) })
+            : bg(netBgl, [B.scr, B.nu, wbuf, B.inp, B.topo]);
+        const netGrids = netPipes.map((p) => (tiled ? tiledGrid(p.kind, n) : fused ? fusedGrid(p.kind, n) : gridOf(elementsOf(p.kind, n))));
+        // H177: opts.devicePairs finds the pairs on the device (nedoResidentPairs.mjs), so nothing halts and every dispatch is direct;
+        // opts.dispatch "direct" does the same for a sheet without self-contact ("indirect", H135's way, stays the default).
+        const onDevice = !!(sc && opts.devicePairs), direct = onDevice || (!sc && opts.dispatch === "direct");
+        if (opts.devicePairs && !sc) throw new Error("nedoResident: devicePairs needs selfContact");
+        if (opts.dispatch && !["direct", "indirect"].includes(opts.dispatch)) throw new Error("nedoResident: no dispatch " + opts.dispatch);
+        if (sc && !onDevice && opts.dispatch === "direct") throw new Error("nedoResident: a step that can halt needs indirect dispatches; use devicePairs");
+        let dcap = 0, dBind = null, sBind = null, plan = null, force = false, near = null;
+        const deviceBuffers = (cap_) => {
+            const DP = devicePipes(), first = !near;
+            if (first) {
+                near = packSearch(sc.edges, n);
+                B.ed = mk(4 * near.data.length, S | D); gpu.queue.writeBuffer(B.ed, 0, near.data);
+                B.wk = mk(4 * wkWords(n, near.E), S | D | R); B.ps = mk(12 * n, S); B.du = mk(32, BufferUsage.UNIFORM | D); B.cu = mk(32, BufferUsage.UNIFORM | D);
+                B.bs = mk(4 * 15 * n, D | R); B.bi = mk(4 * (9 * n + 4), D | R);   // the step's start, for a step taken again
+            } else { B.pr.destroy(); B.pg.destroy(); }
+            dcap = cap_;
+            B.pr = mk(4 * prWords(n, dcap), S | D | R); B.pg = mk(4 * 12 * dcap, S);
+            gpu.queue.writeBuffer(B.du, 0, searchUniforms(near.E, near.W, dcap));
+            dBind = bg(contactPipes().bgl, [B.su, B.st, B.geo, B.tp, B.scr, B.fl, B.pr, B.pg, B.cu, B.inp]);
+            sBind = bg(DP.sBgl, [B.su, B.du, B.st, B.geo, B.tp, B.ed, B.fl, B.pr, B.wk, B.ps]);
+            plan = searchPlan(n, near.E, dcap).map(([e, k]) => [DP.S[e], Math.max(1, Math.ceil(k / PWG))]);
+        };
+        if (onDevice) deviceBuffers(opts.pairCapacity || 2048);
         const groups = (e) => Math.max(1, Math.ceil(e / SWG));
         let lastX = null, expected = null, loaded = false;
 
@@ -463,7 +506,26 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
             if (np) { crun(pass, ix, "k_frinit", n); crun(pass, ix, "k_datIter", np); }
             irun(pass, ix, "k_upd", groups(n)); irun(pass, ix, "k_commit", groups(n)); run(pass, "k_clear", 1);
         };
-        const stats = { submissions: 0, halts: 0, detections: 0 };
+        // The same phase with every dispatch direct (H177); with pairs on the device their count lives in B.pr.
+        const cdir = (pass, name, count) => { pass.setPipeline(onDev.C[name]); pass.setBindGroup(0, dBind); pass.dispatchWorkgroups(Math.max(1, Math.ceil(count / CWG))); };
+        const searchPairs = (pass, flag) => { pass.setBindGroup(0, sBind); pass.setPipeline(onDev.S[flag]); pass.dispatchWorkgroups(1); for (const [pipe, g] of plan) { pass.setPipeline(pipe); pass.dispatchWorkgroups(g); } };
+        const directPhase = (pass, k, rounds) => {
+            if (k < rounds) {
+                if (onDevice) { cdir(pass, "k_frinit", n); cdir(pass, "k_datPrep", dcap); }
+                run(pass, "k_prep", groups(n)); run(pass, "k_pcommit", groups(n));
+                if (onDevice) searchPairs(pass, "d_prep");
+                run(pass, "k_pfinish", 1);
+                return;
+            }
+            gradient(pass);
+            if (onDevice) { cdir(pass, "k_pairs", 12 * dcap); cdir(pass, "k_pgather", n); }
+            network(pass);
+            if (onDevice) { cdir(pass, "k_frinit", n); cdir(pass, "k_datIter", dcap); }
+            run(pass, "k_upd", groups(n)); run(pass, "k_commit", groups(n));
+            if (onDevice) searchPairs(pass, "d_iter");
+            run(pass, "k_clear", 1);
+        };
+        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0 };
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -487,6 +549,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
             else for (let q = 0; q < 3; q++) inp0[9 * n + q] = s;
             gpu.queue.writeBuffer(B.inp, 0, inp0);
             lastX = Float64Array.from(X); expected = null; loaded = true;
+            if (onDevice) { force = true; pairs = null; return; }   // the pairs are the snapshot's: searched at the next step's start
             if (sc) { pairs = state.pairs || sc.detect(state.reference || X); if (!state.pairs) stats.detections++; }
         }
 
@@ -500,14 +563,45 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 const X = state.positions, v = state.velocity, prev = state.previousVelocity || Float64Array.from(v);
                 if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
                 const uni = uniformsOf(model, ctx, cfg, grad);
-                if (sc) new Float32Array(uni.buffer)[18] = 1;   // S.p1: halt at every snapshot refresh, so the host re-detects the pairs
+                if (sc && !onDevice) new Float32Array(uni.buffer)[18] = 1;   // S.p1: halt at every snapshot refresh, so the host re-detects the pairs
                 gpu.queue.writeBuffer(B.su, 0, uni);
                 gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, v, prev, ctx));
                 const rounds = ctx.gravity * ctx.dt * ctx.dt !== 0 ? cfg.prepareRefreshes : 1, total = rounds + iterations;
-                let np = sc ? contactFor(pairs) : 0;
-                if (sc) gpu.queue.writeBuffer(B.cu, 0, contactUniforms(np, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
+                let np = sc && !onDevice ? contactFor(pairs) : 0;
+                if (sc && !onDevice) gpu.queue.writeBuffer(B.cu, 0, contactUniforms(np, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
                 let from = 0, d = null;
-                for (;;) {
+                if (direct) {
+                    const forced = force; let again = false;
+                    for (;;) {
+                        if (onDevice) {
+                            gpu.queue.writeBuffer(B.cu, 0, contactUniforms(dcap, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
+                            gpu.queue.writeBuffer(B.wk, 0, new Uint32Array([forced || again ? 1 : 0, 0])); gpu.queue.writeBuffer(B.wk, 12, new Uint32Array([0]));
+                        }
+                        const enc = gpu.createCommandEncoder();
+                        if (onDevice) {
+                            if (again) { enc.copyBufferToBuffer(B.bs, 0, B.st, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.bi, 0, B.inp, 0, 4 * (9 * n + 4)); }
+                            else { enc.copyBufferToBuffer(B.st, 0, B.bs, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.inp, 0, B.bi, 0, 4 * (9 * n + 4)); }
+                        }
+                        const pass = enc.beginComputePass();
+                        run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
+                        if (onDevice && (forced || again)) searchPairs(pass, "d_force");
+                        for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
+                        pass.end();
+                        enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
+                        if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 16);
+                        gpu.queue.submit([enc.finish()]); stats.submissions++;
+                        await B.read.mapAsync(MapMode.READ);
+                        const raw = B.read.getMappedRange(0, size4(4 * (3 * n + 4))).slice(0);
+                        B.read.unmap();
+                        d = new Float32Array(raw, 0, 3 * n);
+                        if (!onDevice) break;
+                        const w = new Uint32Array(raw, 4 * 3 * n, 4); stats.pairs = w[2];
+                        if (w[3] <= dcap) break;
+                        // a search found more than the buffer holds: the step is taken again from its start with room for it
+                        deviceBuffers(2 * w[3]); stats.retakes++; again = true;
+                    }
+                    force = false;
+                } else for (;;) {
                     const enc = gpu.createCommandEncoder(), pass = enc.beginComputePass(), ix = indirect();
                     if (from === 0) { run(pass, "k_reset", 1); run(pass, "k_init", groups(n)); }
                     else crun(pass, ix, "k_frinit", n);   // a resumed step: the new pairs' fractions start from 1 (the old ones may have cut)
@@ -543,7 +637,7 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 state.previousVelocity = state.velocity;
                 state.velocity = velocity;
                 state.positions = positions;
-                state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;
+                state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;   // null with devicePairs: readPairs()
                 lastX = Float64Array.from(X); expected = Float64Array.from(positions);
                 return { positions };
             },
@@ -553,9 +647,17 @@ export function makeNedoResident(gpu, { manifest, bytes, BufferUsage = globalThi
                 const X = lastX;
                 state.reference = Float64Array.from({ length: 3 * n }, (_, i) => X[i] + out[3 * n + i]);
                 state.history = { lastGradient: Float64Array.from(out.subarray(6 * n, 9 * n)), lastUpdate: Float64Array.from(out.subarray(9 * n, 12 * n)), logScale: Array.from(out.subarray(12 * n, 12 * n + 3), Number) };
-                if (sc) state.pairs = pairs;
+                if (sc) state.pairs = onDevice ? sc.detect(state.reference) : pairs;
                 state.resident = false; loaded = false;
                 return state;
+            },
+            // devicePairs: the packed pair buffer as the device holds it ({ count, cap, data }, packContact's layout at the capacity).
+            async readPairs() {
+                if (!onDevice) throw new Error("nedoResident: readPairs is for devicePairs");
+                const words = prWords(n, dcap), buf = mk(4 * words, D | BufferUsage.MAP_READ), enc = gpu.createCommandEncoder();
+                enc.copyBufferToBuffer(B.pr, 0, buf, 0, 4 * words); gpu.queue.submit([enc.finish()]);
+                await buf.mapAsync(MapMode.READ); const data = new Uint32Array(buf.getMappedRange().slice(0, 4 * words)); buf.unmap(); buf.destroy();
+                return { count: data[9 * dcap + n + 1], cap: dcap, data };
             },
             // H125 check 1: the WGSL "nedo" gradient at x for an energy context { inertial, current, planes, dt, gravity }.
             async gradientAt(x, ctx) {

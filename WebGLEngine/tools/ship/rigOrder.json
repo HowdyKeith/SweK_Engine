@@ -221,6 +221,16 @@
    "note": "H176: TILED vs FUSED; accuracy against the float64 port on 7 cases, 150 paired steps on HANG, DRAPE, TWIST, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
   },
   {
+   "round": "177",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the resident NeDO step with contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs) against the lab's per-iteration path, and direct against indirect dispatch",
+   "note": "H177: DRAPE and FOLD, 5 arms each, TWIST 4 arms, 150 interleaved steps from rest; then 150 paired steps of the new step against H135's on DRAPE and FOLD; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

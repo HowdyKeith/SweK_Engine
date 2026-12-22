@@ -188,10 +188,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-resident-indirect-dispatch",
-        blocker: "HARDWARE -- a rig job on Greener's card. Only worth doing if the resident GPU step is wanted back in the lab.",
-        what: "H140 found the resident NeDO step about 2x slower than at H125 on the same card and driver; its leading suspect is H135's switch of every dispatch to dispatchWorkgroupsIndirect. Time the resident step with and without indirect dispatch.",
-        how: "A switch in physics/learned/nedoResident.mjs behind an option, gated for identical output, and an H140-style rig round.",
-        why: "Says whether the resident step can be repaired; the lab uses the per-iteration path meanwhile.",
+        blocker: "HARDWARE -- rig-h177 on Greener's card (tools/ship/rigOrder.json); built, gated and registered 2026-12-22.",
+        what: "H177: the resident NeDO step with its contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs), so it never halts for the host, against the lab's per-iteration path; and direct against indirect dispatch, H140's suspect for the resident step's slowdown.",
+        how: "Sign rig-h177. If the part for the network H176 picks is WORTH IT, move the lab's self-contact sheets to the new step behind nedoLabResident-selfcheck.",
+        why: "Says whether the whole NeDO step, self-contact included, can live on the GPU at a gain.",
     },
     {
         id: "nedo-h114-training-on-8gb",
