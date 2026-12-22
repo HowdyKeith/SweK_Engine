@@ -47,7 +47,7 @@
   <b style="color:#2fd6b0">&#9992; Bomber</b>
   <label>attack <select id="kind"><option value="stern">stern</option><option value="beam" selected>beam</option><option value="head-on">head-on</option><option value="mixed">mixed</option></select>
     seed <input id="seed" type="number" min="1" max="99999" value="1"></label>
-  <label>fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
+  <label title="1 to 5. Picking the fighter class sets it: two jets or three trainers, the numbers at which either side can win against regular gunners (docs/BOMBER-JET-FAIR.md)">fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
   <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained IN THE SPACE BATTLESHIP (nothing was trained for this bomber)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
   <label title="2026-12-22: middle is halfway between regular and green in every number. It suits trainers flown by the PD autopilot, which regular gunners stop every time (docs/BOMBER-TRAINER-CHANCE.md). The trained pilots, which the page starts with, and the jets beat it nearly always; for them regular is the fair fight or the harder one">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle (between regular and green)</option><option value="green">green</option></select></label>
   <label title="2026-12-22: the jet is brain/bomberFight.mjs's jet class at its default (the pitch gain and the level break, docs/BOMBER-JET-DEFAULT.md); it flies its own autopilot, so the pilot choice applies to the trainer">fighter class <select id="fclass"><option value="trainer" selected>trainer</option><option value="jet">jet</option></select></label>
@@ -511,7 +511,8 @@ function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (co
 function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB")); }
 el("newBtn").onclick = () => newFight();
 for (const id of ["kind", "fclass", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
-el("fclass").onchange = () => { if (el("fclass").value === "jet") el("kind").value = "head-on"; newFight(); };   // 2026-12-22 (Keith: "Switch to head-on"): picking the jet opens on the head-on attack, where docs/BOMBER-PAGE-JET.md found it brings down 31 of 32 with no jet lost (1 on the beam); the attack can still be changed after
+const CLASS_FIGHTERS = Object.freeze({ jet: 2, trainer: 3 });   // 2026-12-22 (Keith: "Start with two jets", docs/BOMBER-JET-FAIR.md): three jets bring the bomber down nearly every time but from the beam, two leave it a fight from every start; the number can still be changed after
+el("fclass").onchange = () => { const fc = el("fclass").value; if (fc === "jet") el("kind").value = "head-on"; el("nfight").value = String(CLASS_FIGHTERS[fc]); newFight(); };   // 2026-12-22 (Keith: "Switch to head-on"): picking the jet opens on the head-on attack, where docs/BOMBER-PAGE-JET.md found it brings down 31 of 32 with no jet lost (1 on the beam); the attack can still be changed after
 el("fxSel").onchange = () => { fxAudioSet(el("fxSel").value === "sound"); if (fxKits) fxReset(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };

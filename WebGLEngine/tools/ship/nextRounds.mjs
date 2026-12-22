@@ -5962,7 +5962,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-fair",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-JET-FAIR.md, RESULT): two jets make the page's jet fight fair from every start with its own gunners (165 of 256 bombers down; three down 231 and leave 6 survivors of 192 outside the beam); veteran gunners make two jets more even still (119) and do not make five GPU Brain trainers fair. Whether jets start at two is Keith's call",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-JET-FAIR.md, RESULT): two jets make the page's jet fight fair from every start with its own gunners (165 of 256 bombers down; three down 231 and leave 6 survivors of 192 outside the beam); veteran gunners make two jets more even still (119) and do not make five GPU Brain trainers fair. Keith started the page's jets at two (2026-12-22)",
         what: "The page's jet fight is one-sided from every start but the beam: 10 of 384 bombers survive. Better gunners barely help, and fewer jets were never flown.",
         how: "Registered: twenty arms, no engine or page change; whether two jets, or a skill between regular and ace, make it fair from every start, by rules written first.",
         why: "The jet fight is the page's least even one.",
