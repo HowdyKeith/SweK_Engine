@@ -96,3 +96,40 @@ And the fruit fly trained to fight, the page's opening pilot, `regular` gunners:
 **What it will not say.** It covers scale 2 and the GPU Brain trained to fight. The page's other GPU Brain pilots (untrained, and trained only to fly) bring down almost nothing with three trainers and are not flown. Two trainers in a mixed start leave the head-on attack out.
 
 **Cost:** 768 fights of up to 240 s. The tool will be `tools/ship/bomberGpuFair.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-gpu-fair.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberGpuFair.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, three trainers downed the bomber from every start, two did from every start but the beam, and so did three against VETERAN gunners. Seventeen sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 768 fights.** No arm was unflyable, no bomber was rammed and no fight was open at 240 s.
+
+Bombers shot down of 64 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 256 | fair? |
+|---|---|---|---|---|---|---|
+| GPU3: 3 trainers, `regular` (the page) | 48 (16) | 57 (7) | 53 (11) | 53 (11) | **211** | no |
+| **GPU2: 2 trainers, `regular`** | 14 (50) | 54 (10) | 28 (36) | 49 (15) | **145** | **yes** |
+| GPU3V: 3 trainers, VETERAN | 2 (62) | 50 (14) | 14 (50) | 24 (40) | 90 | no |
+
+**THE READINGS:**
+1. **TWO TRAINERS MAKE IT FAIR.** The closest start to a limit is behind, 10 surviving where 6 are needed.
+2. **NOT SHOWN: VETERAN GUNNERS DO NOT MAKE IT FAIR.** From the beam 2 bombers of 64 go down, 6 needed.
+3. **TODAY'S FIGHT IS NOT FAIR:** 211 down in all, 192 allowed. Every start passes on its own.
+4. **NO START GETS LESS EVEN.** Distance from an even 32 of 64, three trainers -> two: beam 16 -> 18, behind 25 -> 22, head-on 21 -> 4, mixed 21 -> 17.
+5. **TWO TRAINERS RUN TO A FINISH:** no fight of 256 was open at 240 s.
+
+**What it means (per the meaning written first).**
+- **1, 3, 4 and 5 are shown,** so choosing the GPU Brain trained to fight could set the page to two trainers, as choosing the jet does. That needs no new setting, and the other pilots would keep three.
+- **No pass is within 2 of a limit,** so by the rule written first it needs no confirmation.
+- **2 is not shown,** so VETERAN gunners still have no use on the page.
+- Changing the page is Keith's call.
+
+**Fair is not even, start by start.** Head-on is close to an even fight (28 of 64 down). From behind the trainers still win 54 of 64, and mixed 49. From the beam the fight changes hands: three trainers win 48 of 64 and two win 14. The page opens on a beam attack, so with two GPU Brain trainers its bomber would usually live there.
+
+**Expectations against the outcome:**
+- Reading 1 (72): shown.
+- Reading 2 (3): not shown.
+- Reading 3, not fair (92): yes.
+- Reading 4 (78): shown.
+- Reading 5 (97): shown.
+- No arm unflyable (95): held.

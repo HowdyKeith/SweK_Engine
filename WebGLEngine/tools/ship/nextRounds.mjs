@@ -5969,7 +5969,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-gpu-fair",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-GPU-FAIR.md): the page's GPU Brain trainers, three and two against regular gunners and three against veteran ones, all four starts; seeds 10201-10264; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-GPU-FAIR.md, RESULT): two GPU Brain trainers make a fair fight from every start with the page's own gunners (145 of 256 bombers down; three down 211), and no start gets less even; three against veteran gunners do not (2 of 64 down from the beam). Changing the page is Keith's call",
         what: "Three GPU Brain trainers bring down 209 of 256 bombers since their beam attack came back, past the 192 the fair rule allows. Two were never flown in a round.",
         how: "Registered: twelve arms, no engine or page change; whether two trainers, or veteran gunners, make it fair from every start, and whether any start gets less even, by rules written first.",
         why: "It is the trainer pilot closest to a fair fight on the page.",
