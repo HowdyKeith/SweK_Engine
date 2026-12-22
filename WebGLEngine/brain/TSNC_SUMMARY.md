@@ -44,6 +44,10 @@ Normal angle (mean, degrees): `low` is 0.27 lower than BC1 and 0.83 lower than E
 - **Reproducibility.** A repeat of `low` reproduced mip 0 to a median of 0.01 dB (every difference under 0.1 dB on eight sets in nine); one set, `proc__metal`, came out 0.6 to 2.0 dB lower, cause unknown. So gaps of about a tenth of a dB between runs of the same preset are not noise, and an occasional set can be off by about 2 dB. `high` and the chain were not repeated.
 - **Corrections made along the way** (all written into the run sheet where they happened): the first reading of the 12-level chain as run-to-run spread (RESULT 7, corrected in RESULT 8); "bundle size is not set by the preset" (RESULT 4, corrected in RESULT 5); the bundle's size is fixed by depth, downscale factors and input size, and the byte sums reproduce the measured sizes exactly (`MIP-CHAIN CHECK`, RESULT 6).
 
+## Our WGSL decoder on a real GPU (RESULT 9, added 2026-12-22)
+
+All 18 `low` and `high` bundles from the rig parse in `render/tsncDecode.js`, and `render/tsncGpu.js` decodes them on the GTX 1080 with no GPU errors. One decode of the set into three textures takes about 55 ms at 2048 for `low` bundles and about 163 ms for `high` (median of five, whole set once, not a frame cost). The WGSL output is NOT bit-equal to the JavaScript decoder on the real GPU: it differs by 1 to 9 in 8 bits, mostly 1 to 3, and the hardware's own BC1 read differs from the textbook formula by up to 6 on a third to a half of latent texels, which fits but was not shown to cause it. The JavaScript decoder is a check, not an exact oracle. The effect on error against the source images was not measured.
+
 ## What this does not say
 
 - **No runtime evidence.** TSNC decodes per texel; BCn is hardware sampling. The GPU times above are whole-process wall time. Nothing was measured of decode cost in a frame, in a browser (`tsnc-wgsl-decoder`, built, not timed on a real GPU), or on any other GPU.
