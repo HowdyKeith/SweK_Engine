@@ -11,5 +11,6 @@
  "commit": "856ee64133339e178f24ca0a68654e20b8d5629e",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round T read: VPX loop where the held Kicker1 ball is let go by the table's own Gate_Hit; rows T0-TT read once from VPXLOOPT_JSON"
+ "note": "Round T read: VPX loop where the held Kicker1 ball is let go by the table's own Gate_Hit; rows T0-TT read once from VPXLOOPT_JSON",
+ "sig": "f01a1aca75d8dd292f2258310b5364875bd85e01ae2b42495398996bd52f70ae"
 }
