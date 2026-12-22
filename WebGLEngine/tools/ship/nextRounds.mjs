@@ -5570,7 +5570,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-stern",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-STERN.md): the stern re-run, STERN and STERN SHARP against head-on BASE, with a check fit for an attack that does not come round again (half the jets fire in their first attack); the direction round's five readings; seeds 4301-4332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-STERN.md RESULT): STERN reads IT TAKES OUT THE RAMS (11 to 0), GUNFIRE STILL WINS (32 of 32) and THE FIRST PASS FIRES (2,269 rounds), cost and gunners NOT SHOWN (11 jets lost against 0, one short of the bar); median bomber loss 16 s against head-on 193 s. STERN SHARP: 11 bombers down, THE GUNNERS TAKE THE JETS (72 of 96). The check passed in both; not blind (the VOID run's numbers were seen and said)",
         what: "The direction round's stern arms were VOID: no jet ever left the bomber, so the head-on re-attack checks could not pass. Seen in them, not readings: STERN shot down all 32 with no ram and lost 10 jets; STERN SHARP 10 bombers, 73 jets.",
         how: "Registered: the direction round's arenas, imported; the check that half the jets fire in their first attack; its five readings.",
         why: "Whether the stern attack at scale 4 brings the bombers down by gunfire without ramming, read where it can be read.",
