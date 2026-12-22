@@ -234,7 +234,10 @@ console.log("\n7. *** ONE SOLVER IN THE TREE, WHICH IS THE HALF OF THIS THAT IS 
     })(ROOT);
     // THIS FILE IS EXCLUDED, AND FOR A STATED REASON: it deliberately carries a copy of the OLD solver, so
     // that the improvement in section 3 is asserted against it rather than remembered from a session.
-    const SELF = path.join("tools", "ship", "bezierEasing-selfcheck.mjs");
+    // v4951 (the publish run on a win32 laptop, box win32-x64-8c-8gb-fe8d9a): SELF was built with path.join, so on Windows it read tools\ship\..., while the owners
+    // below are respelt with forward slashes -- the gate never excluded itself there and listed two owners (brain/WIN_PATH_PROBE_2026-11-06.md had named it a suspect). SABOTAGE (run, then restored md5-identical): SELF spelt
+    // with backslashes, as path.join gives on win32 -> 1 RED on linux, by name, listing this gate beside ui/bezierEasing.mjs -- the laptop's red, reproduced.
+    const SELF = "tools/ship/bezierEasing-selfcheck.mjs";
     const owners = files.filter((f) => /3 \* ct \* ct \* t \* x1|calcBezier\(t, a1, a2\)/.test(codeOnly(fs.readFileSync(f, "utf8"))))
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => f !== SELF);
     ok("!! exactly one file in the tree computes the bezier basis, and it is the shared module",
