@@ -5640,7 +5640,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-levelbreak-scales",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LEVELBREAK-SCALES.md): the pitch gain with and without LEVEL BREAK at scales 3 and 4, head-on; whether it adds rams, keeps gunfire winning, or costs the kill; seeds 5301-5332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LEVELBREAK-SCALES.md RESULT): at scales 3 and 4 LEVEL BREAK costs nothing -- harm NOT SHOWN (0 rams against 0), GUNFIRE STILL WINS (31, 32), cost NOT SHOWN (the same bombers down, the same 15 s), first-pass fire within 2%. With the scale-2 round: pitch gain plus LEVEL BREAK brings down 30-32 of 32 by gunfire, no ram, no jet lost, at scales 2-4. Checks passed; seeds 15 and 22 seen early. The default is Keith's decision",
         what: "LEVEL BREAK took the scale-2 rams to 0 with the pitch gain; at scales 3 and 4 the pitch gain alone already rams none. Whether adding it costs anything there was not flown.",
         how: "Registered: LEVEL BREAK imported onto the pitch-gain line-up arena at scales 3 and 4; the collision and first-attack checks; three readings against the same scale's PITCH arm.",
         why: "Whether pitch gain plus LEVEL BREAK is safe as one setting across scales 2 to 4.",

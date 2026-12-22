@@ -62,3 +62,41 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 128 fights, about a minute and a half. The tool will be `tools/ship/bomberLevelBreakScales.mjs`. Its output, `brain/rig-results/bomber-levelbreak-scales.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seeds 15 and 22 (not round seeds) were flown while the tool was written. On 15, LEVEL BREAK never acted. On 22 it acted (21 and 19 targets) and changed no outcome. That was said in the tools' commit before the round was flown.
+
+**The checks passed in all four arms:** no bomber was rammed, and every arm's jets fired in their first attack (91-94 of 96).
+
+| arm | shot down | rammed | jets in jet-jet collisions | first attack fired | re-attack fired | targets LEVEL changed | jets lost | median time to the bomber's loss |
+|---|---|---|---|---|---|---|---|---|
+| PITCH-S3 | 31 | 0 | 4 | 2,053 | 100 | -- | 0 | 15.4 s |
+| PITCH-S3 LEVEL | 31 | 0 | 6 | 2,015 | 114 | 557 | 0 | 15.4 s |
+| PITCH-S4 | 32 | 0 | 2 | 2,107 | 77 | -- | 0 | 14.7 s |
+| PITCH-S4 LEVEL | 32 | 0 | 2 | 2,071 | 92 | 480 | 0 | 14.7 s |
+
+**The readings:**
+- **S3:** harm NOT SHOWN (0 rams against 0); GUNFIRE STILL WINS (31); the cost NOT SHOWN (31 against 31).
+- **S4:** harm NOT SHOWN (0 against 0); GUNFIRE STILL WINS (32); the cost NOT SHOWN (32 against 32).
+- No arm is VOID.
+
+**Expectations:**
+- Came true: reading 2 at both scales (weights 80, 80); no VOID (85).
+- Did not: reading 1 at either scale (15, 15) and reading 3 at either scale (10, 10). Those were the outcomes expected *not* to happen, and they did not.
+
+**What it shows.**
+- **At scales 3 and 4, LEVEL BREAK costs nothing:**
+  - the same bombers down;
+  - no rams;
+  - the same median time;
+  - first-pass fire within 2%.
+- It acted on 480-557 ticks per arm and changed no outcome. The pitch-gain jets bring the bomber down before the break matters.
+- **With the scale-2 round, pitch gain plus LEVEL BREAK has now been flown head-on at scales 2, 3 and 4.** It brought down 30, 31 and 32 of 32 by gunfire, with no ram on the bomber and no jet lost.
+- Jet-jet collisions remain: 6, 6 and 2 jets of 96.
+
+**Not measured, said plainly:**
+- LEVEL BREAK astern, or with `perfect` gunners.
+- Jet-jet collisions, which remain at a few per 96 jets and vary between seed sets.
+
+The default is not changed: that is Keith's decision.
