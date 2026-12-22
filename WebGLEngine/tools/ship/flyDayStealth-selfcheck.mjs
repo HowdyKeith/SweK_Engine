@@ -225,8 +225,10 @@ sec("9. the words beside the toggle (brain/flyDayStealthText.mjs) against their 
     ok("the check is not fooled: Round 3's verdict is not in its registration's section, nor section 2's note in section 3", !T.headingText(read("brain/STEALTH_ROUNDS_WIP.md"), "## Round 3 REGISTRATION").includes(T.QUOTES[0].quote)
         && !T.headingText(NOTE, "## 3. The scenario").includes(T.QUOTES[3].quote) && T.headingText(NOTE, "## 99. none") === null);
     const L = T.stealthLines();
-    ok("the page's lines carry every quote, say what the toggle shows and is not, and say stage 5's verdict is not read yet", T.QUOTES.every((q) => L.some((l) => l.includes(`"${q.quote}"`))) && T.STAGE5_VERDICT === null
-        && L.some((l) => /the model's prediction through a model eye, not a claim about a real fly or cuttlefish/.test(l)) && L[L.length - 1] === "Stage 5's own verdict (section 13): not read yet." && L.some((l) => /sky lead and the jump on/.test(l)));
+    const v13 = T.headingText(NOTE, "### 13.8"), v137 = T.headingText(NOTE, "### 13.7");
+    ok("the page's lines carry every quote, say what the toggle shows and is not, and quote stage 5's own verdict from 13.8 (it is there, not in 13.7)", T.QUOTES.every((q) => L.some((l) => l.includes(`"${q.quote}"`))) && typeof T.STAGE5_VERDICT === "string"
+        && /^SUPPORTED: /.test(T.STAGE5_VERDICT) && !!v13 && v13.includes(T.STAGE5_VERDICT) && !!v137 && !v137.includes(T.STAGE5_VERDICT)
+        && L.some((l) => /the model's prediction through a model eye, not a claim about a real fly or cuttlefish/.test(l)) && L[L.length - 1] === `Stage 5's own verdict (section 13): "${T.STAGE5_VERDICT}"` && L.some((l) => /sky lead and the jump on/.test(l)));
 }
 
 sec("10. the page module's pure parts and its text (brain/flyDayStealthPage.mjs, in node)");

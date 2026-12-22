@@ -2028,6 +2028,80 @@ node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stag
 node tools/ship/flyDay.mjs --stage 5 --out brain/flyDay-stage5-card.swiftshader.json
 ```
 
+### 13.8 Stage 5 read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage5.key.json`, made by `node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stage5.key.json` (1,298 s; 13.7 said about 20 minutes). Committed unread at c76169561 (sha256 8ea80e59…).
+- **The card:** `brain/flyDay-stage5-card.swiftshader.json`, `node tools/ship/flyDay.mjs --stage 5` on SwiftShader (3,187 s, 35.4 s a flight; 13.7 measured about 34 on the try-outs). 5.3 MB. Committed unread at 40abf2d47 (sha256 b7938b56…).
+- Read once with `node tools/flyDayStage5Agg.mjs brain/flyDay-stage5.key.json brain/flyDay-stage5-card.swiftshader.json`, the reader of 941db2ab5 (72 s).
+
+**VERDICT: SUPPORTED.** GF, PLAIN, PICTURE, STRIPE and SHIFT all hold.
+
+| row | forecast | result |
+|---|---|---|
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each card flight's own N_act gives its spikes on 90 of 90 |
+| PLAIN | 88% | **HOLDS.** 30 of 30 by D1's rule |
+| PICTURE | 85% | **HOLDS.** MOVING's 10 LOOMs, 172 stored frames, 130,204 values, the card against the striped key: median 0.000, p95 0.000, max 1.185 (bounds 0.02, 1.5 and 4.0) |
+| STRIPE | 75% | **HOLDS.** MOVING 30 of 30 by D1's rule |
+| SHIFT | 70% | **HOLDS.** MOVING minus PLAIN: 0 frames on all 10 LOOMs |
+| SUPPORTED | 50% | **came** |
+| STATIC | 80% | **CAME.** 30 of 30 |
+| STILL | 75% | **CAME.** STATIC minus PLAIN: 0 frames on all 10 |
+| KEY | 75% | **CAME.** The key path's D1 outcome equals the card's on 90 of 90 |
+| T | - | NOT READ here (13.3) |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 13.4's table): **0.0673 over 9 rows, all 9 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613. With every row coming, the score is the forecasts' own doubt; SUPPORTED's 50% is its largest term.
+
+**Reported (from the reader's lines):**
+- STATIC's PICTURE: 172 stored frames, 130,204 values: median 0.000, p95 0.000, max 1.359.
+- The key path by D1's rule: PLAIN, STATIC and MOVING 30 of 30 each; MOVING minus PLAIN and STATIC minus PLAIN 0 frames on all 10 LOOMs.
+- The key file's modules are the files as they are now (sha256).
+- Each flight's line, card | key (its spikes, N_act peak, first-spike angle and takeoff frame): the card's equals the key's on all 90 (by code from the lines). On each of the 30 kind-and-seed pairs, the three arms' lines are equal (by code).
+- The LOOMs, the same in all three arms and on both paths:
+
+| seed | spikes | N_act peak | first spike | takeoff frame |
+|---|---|---|---|---|
+| 51 | 5 | 1 | 36.15° | 177 |
+| 52 | 20 | 3 | 51.42° | 190 |
+| 53 | 20 | 3 | 52.22° | 192 |
+| 54 | 5 | 1 | 34.30° | 205 |
+| 55 | 5 | 1 | 41.80° | 185 |
+| 56 | 5 | 1 | 39.51° | 220 |
+| 57 | 5 | 1 | 38.58° | 223 |
+| 58 | 5 | 1 | 39.85° | 202 |
+| 59 | 20 | 2 | 51.05° | 230 |
+| 60 | 20 | 2 | 53.30° | 210 |
+
+- RECEDE and PASS: no spike in any arm, on either path.
+
+**What it says.** Through the fly's own model eye (the card's, held to the striped key by PICTURE), neither still nor moving stripes changed the chain's escape on these 90 flights. This agrees with the series' summary ("The fly's looming array is not fooled by the stripes the way the crabs are"), now through the engine's scene and the fly's eye rather than Round 3's fine pixels. It is the model's prediction, not a claim about a real fly or cuttlefish. The flights are stage 1's approach: Round 3's partial effect at its fast approach (50 ms) was not tested here.
+
+**Inferences (not rows; untested here):**
+- The reader compares the flights' integer summaries. Whether the stripes changed any frame's N_act, or any unit's response below those summaries, was not read.
+- Why nothing moved: through the eye the bands are a small dimming (13.4's probe 1: at most 0.094 a cell). Whether wider bands, a slower ball or a nearer start would show an effect was not checked.
+
+**Said before the reading** (in the card file's commit, 40abf2d47):
+- For about two minutes of the card run (1797945586 to 1797945719), a stray process ran beside it: the stage-1 sweep (`tools/flyDaySweep.mjs`, which has no `--dry`), started by mistake in a scratch copy of the tree, with a copy of the tree (970 MB) just before it.
+- It mutated and restored only the copy's files; git status showed the repository untouched. One gate process ran at a time, on one of the four cores.
+- Stage 5's frame times are information only, and no row reads them. At the run's mean pace that window is about flights 35 to 39 (an inference).
+
+**NOT CHECKED (beyond 13.6):**
+- the N_act series and the units' responses between arms, frame by frame;
+- Round 3's fast approach through the engine's eye;
+- other band widths, counts or speeds than 13.2's;
+- the striped predator in the day act;
+- the card on a hardware adapter (T).
+
+**The page's words now quote this verdict.** `brain/flyDayStealthText.mjs`'s `STAGE5_VERDICT` is the sentence below, quoted from this section. The edit is text only, and the module is outside the key file's modules (13.7).
+
+> SUPPORTED: through the fly's own model eye, neither still nor moving stripes changed the escape. On every seed the striped predator gave the plain one's spikes, peak, first-spike angle and takeoff frame, and no striped RECEDE or PASS spiked.
+
+Its gates hold it to this section: the stealth gate's section 9 (the quote is in 13.8 and not in 13.7, and the page's last line quotes it) and the page gate's 2f (the page's box shows it).
+
+After the edit: the stealth gate 112/112 (5 s); the page gate's stage-5 sections (`--5-only`) 13/13 (342 s). The sweep's mutant 73 now unquotes the verdict, and a new mutant 128 changes a word of the quote. Both are red, and all 142 of the sweep's mutants apply once.
+
+Stage 5 is closed. Stage 6 (the CPU eye) was registered before it was read, as section 14.
+
 ## 14. STAGE 6 REGISTRATION: the CPU eye, the threat act without WebGPU (2026-12-22, written before any stage-6 code exists; Keith: "after stage 4, lets do stage 5 and stage 6")
 
 **Stage 6 is defined here.** Section 5 lists five stages, and Keith asked for a sixth. None was written down, so this section takes the item section 4 left open: "Desktop with WebGPU first; a CPU fallback for the chain is a later question." Stage 1's NOT CHECKED list also named "SwiftShader or CPU fallbacks". This reading of "stage 6" is mine, not Keith's. If he meant another stage, this one stands on its own and the other gets its own section.

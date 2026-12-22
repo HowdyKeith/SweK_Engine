@@ -14,8 +14,8 @@ export const QUOTES = Object.freeze([
     Object.freeze({ who: "This demo's design, section 2", file: "brain/FLY_DAY_DEMO_WIP.md", heading: "## 2. What exists",
         quote: "So the striped-predator toggle in act 3 shows a model prediction, labelled as one." }),
 ]);
-/** Stage 5's own verdict, quoted once section 13 is read (null until then: the page says it is not read). */
-export const STAGE5_VERDICT = null;
+/** Stage 5's own verdict, quoted from section 13.8 (the reading). */
+export const STAGE5_VERDICT = "SUPPORTED: through the fly's own model eye, neither still nor moving stripes changed the escape. On every seed the striped predator gave the plain one's spikes, peak, first-spike angle and takeoff frame, and no striped RECEDE or PASS spiked.";
 
 /** A section of a markdown file: from the line that starts with `heading` to the next heading of the same or a higher level. null if there is none. */
 export function headingText(text, heading) {

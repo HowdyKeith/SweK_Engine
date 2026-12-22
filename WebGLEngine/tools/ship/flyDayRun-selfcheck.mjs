@@ -403,7 +403,7 @@ if (!why && !ONLY4B) {
         lead.value = "none"; jump.checked = false; sel.value = "moving"; sel.dispatchEvent(new Event("change"));
         const held = lead.value === "sky" && lead.disabled && jump.checked && jump.disabled;
         const words = vis("stealthText") && box.querySelectorAll("p").length === 8 && /VERDICT \\(by the rule written before the run\\): NOT SUPPORTED\\./.test(box.textContent) && /not fooled by the stripes the way the crabs are/.test(box.textContent)
-            && /shows a model prediction, labelled as one/.test(box.textContent) && /not read yet/.test(box.textContent) && d().getElementById("measure").textContent === "Measure the arm's 30 flights";
+            && /shows a model prediction, labelled as one/.test(box.textContent) && /Stage 5's own verdict \\(section 13\\): "SUPPORTED: through the fly's own model eye, neither still nor moving stripes changed the escape\\./.test(box.textContent) && d().getElementById("measure").textContent === "Measure the arm's 30 flights";
         d().getElementById("slow").value = "0"; d().getElementById("kind").value = "loom"; d().getElementById("seed").value = "61";
         const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
         d().getElementById("play").click();

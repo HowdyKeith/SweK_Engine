@@ -95,7 +95,7 @@ export const MUTANTS = [
     // the words beside the toggle
     [TX, "quote: \"VERDICT (by the rule written before the run): NOT SUPPORTED.\" }),", "quote: \"VERDICT (by the rule written before the run): SUPPORTED.\" }),"],
     [TX, "heading: \"## Round 3 RESULTS\",\n        quote: \"VERDICT", "heading: \"## Round 3 REGISTRATION\",\n        quote: \"VERDICT"],
-    [TX, "export const STAGE5_VERDICT = null;", "export const STAGE5_VERDICT = \"SUPPORTED\";"],
+    [TX, "export const STAGE5_VERDICT = \"SUPPORTED: through", "export const STAGE5_VERDICT = null && \"SUPPORTED: through"],   // the text follows 13.8's quote: the verdict unquoted
     [TX, "while (j < lines.length && !(/^#+ /.test(lines[j]) && lines[j].match(/^#+/)[0].length <= level)) j++;", "while (j < lines.length) j++;"],
     [TX, "\"What the fly's chain makes of it is the model's prediction through a model eye, not a claim about a real fly or cuttlefish.\",", "\"What the fly's chain makes of it is the model's prediction.\","],
     [TX, "for (const q of QUOTES) out.push(", "for (const q of QUOTES.slice(1)) out.push("],
@@ -155,6 +155,7 @@ export const MUTANTS = [
     [HTML, "<option value=\"moving\">moving stripes (the cuttlefish)</option>", "<option value=\"moving\">moving stripes</option>"],
     [HTML, "if (striped) { el(\"lead\").value = \"sky\"; el(\"jump\").checked = true; }", "if (striped) { el(\"jump\").checked = true; }"],
     [HTML, "el(\"stealthText\").style.display = striped ? \"\" : \"none\";", "el(\"stealthText\").style.display = \"\";"],
+    [TX, "neither still nor moving stripes changed the escape", "still stripes changed the escape"],   // 13.8: a quote no longer the section's
 ];
 // the card's side (brain/flyDayStealthPage.stealthActOnCard and fly-day.html's toggle), against the page gate's stage-5 sections
 export const PAGE_MUTANTS = [
