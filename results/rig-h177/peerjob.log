@@ -1,0 +1,20 @@
+[rig] 2026-12-22T18:02:08.440Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H177
+[rig] plan H177: read
+[rig] 2026-12-22T18:02:08.472Z H177 read: node tools/ship/headToHead177Cmd.mjs read
+[h177] 28 s: DRAPE timed
+[h177] 39 s: FOLD timed
+[h177] 58 s: TWIST timed
+[h177] 79 s: DRAPE paired: {"steps":150,"worst":2.1009327610954642e-9,"worstStep":113,"same":147,"oddPairs":0,"oddWorst":0,"maxPairs":1118,"worstL":0.0000019371260344125396,"worstLStep":65,"finite":true}
+[h177] 88 s: FOLD paired: {"steps":150,"worst":0,"worstStep":-1,"same":150,"oddPairs":0,"oddWorst":0,"maxPairs":0,"worstL":1.5503988338907287e-7,"worstLStep":146,"finite":true}
+[h177] ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h177] DRAPE: L 50.34, R 61.27, G 19.11, LT 34.55, GT 7.11 ms per step
+[h177] FOLD: L 10.33, R 13.17, G 10.16, LT 4.99, GT 4.04 ms per step
+[h177] TWIST: I 42.26, D 29.12, L0 38.63, DT 5.22 ms per step
+[h177] ok   1 adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h177] ok   2 14 of 14 arms ran 150 steps, finite, on their pins
+[h177] ok   3 DRAPE contact steps: L 105, G 105
+[h177] ok   4 DRAPE: worst 2.10e-9 m, same bits on 147 of 150, 0 pair(s) in one list only (0.0e+0 m from the radius); FOLD: worst 0.00e+0 m, same bits on 150 of 150, 0 pair(s) in one list only (0.0e+0 m from the radius)
+[h177] VERDICT SELF-CONTACT: NOT WORTH IT; WITH THE TILED NETWORK: NOT WORTH IT; INDIRECT DISPATCH: THE COST
+[rig] H177 read finished in 90 s (exit 0)
+[rig] wrote rig-out\H177.zip
+[rig] 2026-12-22T18:03:38.775Z done. Timings: brain/rig-results/rig-timings.jsonl
