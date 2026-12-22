@@ -25,7 +25,12 @@ Keith, 2026-12-22: "Change the default", after `docs/BOMBER-LEVELBREAK-REACH.md`
 - **The trainer class** is untouched.
 - **No other guide sets levelBand,** so no other fight's break moves.
 
-**Who sees it:** `bomber.html`, and anything else that builds a jet bomber fight without naming a setting.
+**Who sees it:** anything that builds a jet bomber fight (`fighterClass: "jet"`) without naming a setting.
+
+**CORRECTION, 2026-12-22, after the change was pushed:** this record first said `bomber.html` sees it. **It does not.**
+- `bomber.html` calls `BF.build` without a fighter class, so its fighters are the trainer class, which this change does not touch.
+- Loaded in headless Chromium after the change, the page ran a fight with no page or console errors. Its fighters flew at about 48 m/s, the trainer's speed (beam, seed 1, 8 s in).
+- At present no page flies the jet bomber fight. Only the tools do.
 
 ## The evidence it rests on
 
@@ -47,4 +52,4 @@ Against the old jet on the same seeds:
 
 - **Jet-against-jet collisions** remain: 2-6 jets of 96 in the rounds above, varying between seed sets.
 - **Not flown:** trainer-class fighters (unchanged anyway), `green` gunners, the beam, and attack mixes.
-- **`bomber.html`'s own fights were not re-run in a browser for this change.** Its page gate is listed with the others in the commit.
+- **`bomber.html` does not fly the jet** (see the correction above). If a page is to show the new jet default, it needs a fighter-class choice, which it does not have today.
