@@ -80,3 +80,33 @@
 7. The record read ONCE, every row scored, wrong forecasts reported, appended here as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (2026-12-22, read ONCE; nothing above this section was edited)
+
+**The job:** `gate-vpxloopurun-847fc456-tqfxrf` on Greener at 847fc4565, exit 0, 1,365 s, 17 of 17 checks (section A on the stand-in, and B's two record checks). Section B, the real VPX 10.9.0 Beta rev 7328 BGFX 64-bit, ran the registered play and **ended `stalled` at 1,035 s** with L600 14, NONE 16, SCRIPTED 16 balls booked. The record is the line `VPXLOOPU_JSON`.
+
+**THE WORDS: THE GAP IS IN: GRAVITY, FLIPPER HIT, THE MAP.** (UV held; the speed row is the one physics row inside its band.)
+
+| row | read | status | forecast |
+|---|---|---|---|
+| U0 | unpause 7.9 s after start; median tick 9.8 ms | HELD | 90 |
+| UK | no ask was made (no ball lay still at Kicker1 for 20 s; the table's own gate let the held ball go each time) | NOT READ | 85 |
+| UN | L600 14, NONE 16, SCRIPTED 16 | MISSED | 75 |
+| UG | VPX 36.33 units/s^2 from 348 of 655 windows; ours 27.60 | MISSED | 15 |
+| UV | median VPX 10.94 / ours 15.03 = 0.728; 90th percentile 34.39 / 37.31 = 0.922; 72,416 samples | HELD | 40 |
+| UH | after-hit speed VPX 26.05 / ours 6.61 = 3.94; 104 hits | MISSED -- see below | 40 |
+| UP | 74.4 percent of 72,615 samples in play inside our playfield; 21.0 above y 40, 1.1 right of x 20 | MISSED | 10 |
+| U1 | UN missed | NOT READ | LONGER 2, CANNOT 18, SHORTER 80 |
+| UT | 1,035 s against 3,600 | HELD | 85 |
+
+**Wrong forecasts, said plainly.** UN at 75 missed: a new stop (below) ended the play first. UV at 40 held: VPX's ball is SLOWER than ours at the median (0.73), not faster, though gravity is higher. UK at 85 is NOT READ, so the mended kick was never tested on VPX. UG (15), UH (40) and UP (10) missed as priced or worse than priced. U1 was not read, so Round T's answer is not replicated here, and not contradicted either.
+
+**What the numbers say.**
+* **Gravity:** 36.3 of our units/s^2 on VPX, above anything training drew (20 to 32) and about 1.3 times our reference's 27.6. My arithmetic on a guessed 6-degree slope said about 53; the measure says 36. Windows with the ball held still in Kicker1 read 0 and count toward the median, so if anything 36.3 is low.
+* **The map:** a fifth of the time (21.0 percent) VPX's ball is above our top wall, where the brain was never shown a ball. The brain's y input ran to 1.63 on VPX (our reference: at most 0.93), and its velocity inputs to 7.8 and 4.4 (ours: about 1.5). The largest are very likely the ball jumping at a creation or release; I have not separated those out.
+* **The flipper hit, NOT what the ratio suggests.** UH missed by the registered rule (3.94). But our side's reads split in two: the 10th, 50th and 90th percentiles are 1.7, 6.6 and 44.6, and the ball's median speed at our press is 3.2. SCRIPTED often presses on a slow, nearly cradled ball, and a press in reach is often not a strike. VPX's reads are mostly L600's and SCRIPTED's presses on another table. **So UH says the two sides' presses in reach end differently. It does NOT establish that VPX's flippers hit four times harder.** That is a weakness of the measure as I registered it, and I say so rather than reading it as flipper strength.
+
+**The stop: a new dead spot.** From 905 s of play the ball lay at (289, 1753), at the LEFT flipper's base, the mirror of Round R's right-side spot (585, 1753). 23 pulses there freed it none of the times (22 not freed, 1 not read); in the whole job the left base took 30 pulses and was freed once. The right base took 4 and was freed all 4 times. The stall rule ended the job 120 s later, as registered.
+
+**Also read.** The kicker locked balls and the table's own gate released them repeatedly (11 drains inside a multiball; every one of 57 drains had an n equal to the balls in the record before it). Descriptive medians from 14 to 16 balls (not a test): L600 9.71 s, NONE 8.37 s, SCRIPTED 11.91 s. Stage F: 35 to 67 ms. Every one of 4,213 datagrams was acknowledged.
+
+**What this says, per section 3.** "UG or UV or UH missed: our simulator is not VPX's physics where the brain lives ... UP missed: the brain is asked about places it never saw." Both hold: **VPX's gravity is outside what training drew, and a fifth of VPX's play happens where the brain has never seen a ball.** The next round, per section 3: a simulator variant set to what this round measured (gravity about 36 units/s^2, and a playfield tall enough to hold VPX's whole table through the map), a brain trained there by round 12's recipe, and that brain flown on VPX. Before any further play on VPX, the left flipper's dead spot needs its own way out (the pulse frees the right one, not the left). The flipper-hit measure needs a better definition (a strike, not any press in reach) before any number is set from it.
