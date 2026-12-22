@@ -52,10 +52,11 @@ const SEATS_B29 = [
  * `parts` are { id, name, kind, center (body frame, m), radius, hp }; `engines` the indices of the four engine parts; `seats` the gunSeats seats at the layout's positions; `cruiseSpeed` is the slowest steady speed the autopilot holds
  * (30 sqrt(s) m/s, plus 2%) unless `speed` says otherwise.
  */
-export function createBomber({ scale = DEFAULT_SCALE, speed = null, altitude = null } = {}) {
-    const law = SC.similarity(scale), k = metresOf(scale), spec = SC.scaleSpec(F.TRAINER, scale), model = F.createFlightModel(spec), turret = Object.freeze({ ...TURRET_GUN });
-    const parts = Object.freeze(PARTS_B29.map(([name, kind, x, y, z, r], i) => Object.freeze({ id: i, name, kind, center: Object.freeze([x * k, y * k, z * k]), radius: r * k, hp: kind === "engine" ? ENGINE_HIT_POINTS : null })));
-    const seats = Object.freeze(SEATS_B29.map(([id, name, x, y, z, rest, up, ya, pa, sy, sp]) => GS.makeSeat({ id, name, mount: [x * k, y * k, z * k], rest, up, arc: { yaw: ya, pitch: pa }, slew: { yaw: sy, pitch: sp }, reach: 1.2 * k, gun: turret })));
+// partsScale, seatsScale: 2026-12-22 (docs/BOMBER-BEAM-SIZE.md), the hit spheres' or the gun seats' layout at another scale's k; null is the bomber's own.
+export function createBomber({ scale = DEFAULT_SCALE, speed = null, altitude = null, partsScale = null, seatsScale = null } = {}) {
+    const law = SC.similarity(scale), k = metresOf(scale), kp = partsScale === null ? k : metresOf(partsScale), ks = seatsScale === null ? k : metresOf(seatsScale), spec = SC.scaleSpec(F.TRAINER, scale), model = F.createFlightModel(spec), turret = Object.freeze({ ...TURRET_GUN });
+    const parts = Object.freeze(PARTS_B29.map(([name, kind, x, y, z, r], i) => Object.freeze({ id: i, name, kind, center: Object.freeze([x * kp, y * kp, z * kp]), radius: r * kp, hp: kind === "engine" ? ENGINE_HIT_POINTS : null })));
+    const seats = Object.freeze(SEATS_B29.map(([id, name, x, y, z, rest, up, ya, pa, sy, sp]) => GS.makeSeat({ id, name, mount: [x * ks, y * ks, z * ks], rest, up, arc: { yaw: ya, pitch: pa }, slew: { yaw: sy, pitch: sp }, reach: 1.2 * ks, gun: turret })));
     const engines = Object.freeze(parts.filter((p) => p.kind === "engine").map((p) => p.id));
     const cache = new Map([[ENGINES, model]]);
     const modelFor = (n) => { const m = Math.max(0, Math.min(ENGINES, Math.round(n))); if (!cache.has(m)) cache.set(m, F.createFlightModel(Object.freeze({ ...spec, thrustMax: spec.thrustMax * m / ENGINES }))); return cache.get(m); };

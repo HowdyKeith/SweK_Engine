@@ -92,14 +92,14 @@ export function scenario(seed, kind, { fighters = FIGHTERS, bomber = BM.createBo
  * that the only trained seat-gunner weights were the space battleship's, trained against its sight. A network's HAND weights are the rule written into the net, and a fight with them
  * is the rule's fight to the bit (the gate flies both).
  */
-export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null, partsTrigger = DEFAULT_PARTS_TRIGGER, jet = DEFAULT_JET, bomberSpeed = null, bomberAltitude = null } = {}) {   // bomberSpeed, bomberAltitude: 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md), createBomber's overrides; null is the bomber as it was
+export function build(seed, kind, { fighters = FIGHTERS, gunners = DEFAULT_GUNNERS, pilot = null, fighterClass: fcName = DEFAULT_FIGHTER_CLASS, scale = BM.DEFAULT_SCALE, holdFire = true, seconds = SECONDS, bomberPilot = AF.pilot, network = null, partsTrigger = DEFAULT_PARTS_TRIGGER, jet = DEFAULT_JET, bomberSpeed = null, bomberAltitude = null, bomberPartsScale = null, bomberSeatsScale = null } = {}) {   // bomberSpeed, bomberAltitude: 2026-12-22 (docs/BOMBER-BEAM-SPLIT.md), createBomber's overrides; null is the bomber as it was
     if (typeof partsTrigger !== "boolean") throw new Error(`bomberFight.build: partsTrigger must be true or false (got ${partsTrigger})`);
     const opts = typeof gunners === "string" ? GUNNERS[gunners] : gunners;
     if (!opts || typeof opts !== "object") throw new Error(`bomberFight.build: gunners must be one of ${Object.keys(GUNNERS).join(", ")} or a handGunner options object (got ${gunners})`);
     if (network !== null && !(network && typeof network.module?.gunnerFactory === "function" && network.weights?.length === network.module.WEIGHT_COUNT))
         throw new Error(`bomberFight.build: network must be null or { module (a seat-gunner library: gunnerFactory and WEIGHT_COUNT), weights (WEIGHT_COUNT of them) } (got ${network && typeof network === "object" ? `a module ${typeof network.module?.gunnerFactory === "function" ? "with" : "without"} gunnerFactory and ${network.weights?.length ?? "no"} weights` : typeof network})`);
     const FC = fighterClass(fcName, jet), pilots = pilot === null ? FC.pilot : pilot;
-    const bomber = BM.createBomber({ scale, speed: bomberSpeed, altitude: bomberAltitude }), sc = scenario(seed, kind, { fighters, bomber, fighterClass: fcName }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
+    const bomber = BM.createBomber({ scale, speed: bomberSpeed, altitude: bomberAltitude, partsScale: bomberPartsScale, seatsScale: bomberSeatsScale }), sc = scenario(seed, kind, { fighters, bomber, fighterClass: fcName }), alt = bomber.altitude, hB = sc.heading, cv = bomber.cruiseSpeed;
     // a seat's gunner: the hand gunner (the SIGHT and the HAND), or the network as the hand behind that same sight -- seeded as the rule's, so the hand weights fly the rule's fight to the bit
     const sightOf = (seat, k) => GS.handGunner({ seed: seed * 10 + k, ...opts });
     const gunnerOf = network ? network.module.gunnerFactory(network.weights, sightOf, { reach: opts.maxRange ?? 450, sigma: opts.sigma ?? 0, seed: seed * 10 + 500 }) : sightOf;

@@ -8,6 +8,7 @@
 //   P3 reading 1's 8 more bombers lowered to 4                 -> 1 red (the readings)
 //   P4 reading 4 asking no arm to have won                     -> 1 red (the readings)
 //   P5 the 32-fights-per-arm rule dropped                      -> 2 red (seed 15, the readings)
+// 2026-12-22 (docs/BOMBER-BEAM-SIZE.md): the source row now allows build's later layout options after bomberAltitude in the createBomber call.
 // The first draft's "none" plant gave REF +15, which counts as a winner for reading 4; it now gives +7. With the options unset, 8 gates that build bomber fights (bomberPage in the page included) stay green.
 "use strict";
 import fs from "node:fs";
@@ -54,7 +55,7 @@ ok("the readings: +8, +8 and +28 with every winner's angle at least twice BASE's
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn.winners].map((x) => x.r4 ?? x)));
 const src = fs.readFileSync(path.join(HERE, "bomberBeamSplit.mjs"), "utf8"), bf = fs.readFileSync(path.join(HERE, "..", "..", "brain", "bomberFight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arena is bomberDefaultFights.arenaOf's build with the two options; build passes them to createBomber; refuses to fly twice; this gate flies no seed of the round",
-    /BF\.build\(seed, "beam", \{ fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) && /BM\.createBomber\(\{ scale, speed: bomberSpeed, altitude: bomberAltitude \}\)/.test(bf) &&
+    /BF\.build\(seed, "beam", \{ fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) && /BM\.createBomber\(\{ scale, speed: bomberSpeed, altitude: bomberAltitude[ ,]/.test(bf) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);
