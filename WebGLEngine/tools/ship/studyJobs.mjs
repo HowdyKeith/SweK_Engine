@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -101,6 +101,12 @@ export const STUDIES = Object.freeze([
         what: "What the WGSL decode on the rig's GPU costs in dB against the source images (and against decodeCpu), at 2048, on the bundles of the low and high studies; Intel's own scores are the control -- about ten minutes",
         argv: (k, K, dir, cache) => ["tools/ship/tsncWebgpuPsnrStudy.mjs", "--cache", cache],
         produces: Object.freeze(["render/tsnc-webgpu-psnr.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-intel-compare", mode: "fly", parts: 1,
+        what: "Intel's own CPU and GPU decoders against our WGSL and our decodeCpu, all pairs, at 2048, on the bundles of the low and high studies: is our decode the same as Intel's, and do Intel's two backends differ from each other as ours do -- about fifteen minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncIntelCompareStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-intel-compare.json"]),
     }),
 ]);
 
