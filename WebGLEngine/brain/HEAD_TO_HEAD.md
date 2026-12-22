@@ -8205,3 +8205,10 @@ and no hinge ever opens 5 mm (Newton's own bar). The lab gets the scenes either 
 other arm (hinges 0.8 mm at worst, the boxes at rest). No gap, and nothing on the soft scenes, has been computed.
 
 **Predictions:** checks pass 75%; SOFT AHEAD 60%; LOCAL BETTER 45%; RIGID AHEAD 65%; SOUND 80%.
+
+**H178, amended before the round (2026-12-22, after smokes of 16 and 24 steps of every arm).** In the first smoke H116's reference converged on 0 to 8% of
+SOFT, STIFF and CHAIN: near the bottom an energy difference is mostly rounding, so its line search stops short of the 1e-8 bar. The reference is now
+H101's minimiser followed by a second pass that judges a step by gradients, (g(a) + g(b)).(a - b)/2, run from two starts (the free motion and the
+arm's own answer), keeping the lower. In the second smoke it converged on every solve, worst gradient 2.2e-10 N. No bar, arm or scene moved. **The
+smokes showed gaps,** over the fall and the first contact only: at K = 10, SOFT 1.5e-9 RELEASED against 6.8e-10 LBFGS, STIFF 4.0e-11 against
+2.3e-7, CHAIN 0.040 RIGID against 0.102; the predictions above were written before them and stay.
