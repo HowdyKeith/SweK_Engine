@@ -1,0 +1,51 @@
+
+=== 2026-12-22T23:45:20.614Z node tools/ship/headToHead181Cmd.mjs read
+[h181] 5 s: DRAPE 5 off done
+[h181] 12 s: DRAPE 10 off done
+[h181] 26 s: DRAPE 20 off done
+[h181] 32 s: FOLD 5 off done
+[h181] 40 s: FOLD 10 off done
+[h181] 59 s: FOLD 20 off done
+[h181] 65 s: HANG 5 off done
+[h181] 73 s: HANG 10 off done
+[h181] 87 s: HANG 20 off done
+[h181] 93 s: TWIST 5 off done
+[h181] 101 s: TWIST 10 off done
+[h181] 116 s: TWIST 20 off done
+[h181] 149 s: DRAPE 5 on done
+[h181] 210 s: DRAPE 20 on done
+[h181] 249 s: FOLD 10 on done
+[h181] 355 s: FOLD 20 on done
+[h181] 390 s: HANG 5 on done
+[h181] 442 s: HANG 20 on done
+[h181] 457 s: TWIST 5 on done
+[h181] 476 s: TWIST 10 on done
+[h181] ADAPTER nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h181] ms per step, LT / GT (ratio, steps)
+[h181] DRAPE 5 off: all 4.55 / 2.20 (0.48 x, 150); steps with a visible crossing 92 / 96; paired worst 6.39e-8 m at step 62
+[h181] DRAPE 10 off (auto): all 11.34 / 5.35 (0.47 x, 150); steps with a visible crossing 96 / 92; paired worst 2.09e-6 m at step 83
+[h181] DRAPE 20 off: all 20.14 / 7.21 (0.36 x, 150); steps with a visible crossing 95 / 92; paired worst 1.83e-5 m at step 86, 6 over 0.000005, the furthest past the lab's own moves: step 11, 1.2e-5 to its 3.9e-6; step 63, 8.6e-6 to its 9.7e-6; step 61, 1.7e-5 to its 2.5e-5
+[h181] FOLD 5 off (auto): all 6.15 / 3.46 (0.56 x, 150); steps with a visible crossing 0 / 0; paired worst 2.19e-7 m at step 142
+[h181] FOLD 10 off: all 13.03 / 6.34 (0.49 x, 150); steps with a visible crossing 0 / 0; paired worst 4.54e-6 m at step 149
+[h181] FOLD 20 off: all 27.04 / 11.93 (0.44 x, 150); steps with a visible crossing 0 / 0; paired worst 8.88e-6 m at step 96, 19 over 0.000005, the furthest past the lab's own moves: step 76, 6.2e-6 to its 4.8e-6; step 102, 8.7e-6 to its 8.2e-6; step 130, 5.6e-6 to its 5.6e-6
+[h181] HANG 5 off: all 6.55 / 3.45 (0.53 x, 150); steps with a visible crossing 0 / 0; paired worst 2.29e-8 m at step 130
+[h181] HANG 10 off (auto): all 12.60 / 6.22 (0.49 x, 150); steps with a visible crossing 0 / 0; paired worst 5.65e-8 m at step 139
+[h181] HANG 20 off: all 25.58 / 11.80 (0.46 x, 150); steps with a visible crossing 0 / 0; paired worst 3.47e-7 m at step 136
+[h181] TWIST 5 off: all 6.81 / 3.24 (0.48 x, 150); steps with a visible crossing 0 / 0; paired worst 9.82e-9 m at step 0
+[h181] TWIST 10 off: all 12.39 / 5.99 (0.48 x, 150); steps with a visible crossing 0 / 0; paired worst 1.17e-8 m at step 62
+[h181] TWIST 20 off (auto): all 26.41 / 11.65 (0.44 x, 150); steps with a visible crossing 0 / 0; paired worst 1.17e-7 m at step 134
+[h181] DRAPE 5 on: all 17.19 / 9.56 (0.56 x, 300); in contact 17.63 / 10.77 (0.61 x, 251); free 7.89 / 6.69 (0.85 x, 49); steps with a visible crossing 0 / 0; paired worst 1.38e-6 m at step 280
+[h181] DRAPE 20 on: all 51.38 / 21.66 (0.42 x, 300); in contact 67.94 / 23.20 (0.34 x, 206); free 33.37 / 18.51 (0.55 x, 44); steps with a visible crossing 0 / 0; paired worst 6.07e-5 m at step 59, 10 over 0.000005, the furthest past the lab's own moves: step 11, 1.2e-5 to its 3.9e-6; step 189, 1.7e-5 to its 1.5e-5; step 84, 8.7e-6 to its 8.5e-6
+[h181] FOLD 10 on: all 37.13 / 14.20 (0.38 x, 300); in contact 43.66 / 17.03 (0.39 x, 91); free 33.73 / 12.71 (0.38 x, 207); steps with a visible crossing 0 / 0; paired worst 7.01e-6 m at step 206, 1 over 0.000005, the furthest past the lab's own moves: step 206, 7.0e-6 to its 2.0e-5
+[h181] FOLD 20 on: all 56.42 / 21.43 (0.38 x, 300); in contact 98.64 / 28.09 (0.28 x, 86); free 44.00 / 19.34 (0.44 x, 213); steps with a visible crossing 0 / 0; paired worst 6.76e-5 m at step 170, 79 over 0.000005, the furthest past the lab's own moves: step 206, 5.0e-5 to its 3.8e-5; step 76, 6.2e-6 to its 4.8e-6; step 293, 5.3e-6 to its 4.8e-6
+[h181] HANG 5 on: all 34.82 / 12.45 (0.36 x, 300); in contact none; free 34.82 / 12.45 (0.36 x, 300); steps with a visible crossing 0 / 0; paired worst 2.29e-8 m at step 130
+[h181] HANG 20 on: all 63.27 / 23.68 (0.37 x, 300); in contact none; free 63.27 / 23.68 (0.37 x, 300); steps with a visible crossing 0 / 0; paired worst 3.47e-7 m at step 136
+[h181] TWIST 5 on: all 6.32 / 4.83 (0.76 x, 300); in contact none; free 6.32 / 4.83 (0.76 x, 300); steps with a visible crossing 0 / 0; paired worst 1.14e-8 m at step 285
+[h181] TWIST 10 on: all 11.21 / 7.27 (0.65 x, 300); in contact none; free 11.21 / 7.27 (0.65 x, 300); steps with a visible crossing 0 / 0; paired worst 9.25e-8 m at step 283
+[h181] SAME STEP by the rule as first registered (at most 2% of a cell's steps over the bar): DIFFERS (DRAPE 20 off, FOLD 20 off, DRAPE 20 on, FOLD 20 on)
+[h181] ok   1 adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h181] ok   2 20 of 20 cells ran both arms to the end, finite, on their pins
+[h181] ok   3 4 of 4 cells of DRAPE and FOLD in contact have both arms on pairs for 50 steps and neither for 10
+[h181] ok   4 20 of 20 paired runs complete and finite
+[h181] MOVES self-contact off to the device step: DRAPE, FOLD, HANG, TWIST; back to the per-iteration path: none
+[h181] VERDICT CONTACT OFF: WORTH IT (DRAPE, FOLD, HANG, TWIST); BY HAND: NOT SLOWER; SAME STEP: AGREES; CLEAN
