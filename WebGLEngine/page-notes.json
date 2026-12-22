@@ -185,6 +185,12 @@
     "kind": "rig"
    },
    {
+    "path": "brain/CARD_STATE_2026-12-22.md",
+    "title": "Was the card busy?",
+    "why": "The graphics card's load and free memory, recorded before and after every GPU timing run, because one run was up to 23 times slower and nothing said why.",
+    "kind": "rig"
+   },
+   {
     "path": "brain/SLOW_POOL_READ_2026-12-22.md",
     "title": "The slow gates, read once",
     "why": "Every gate the quick sweep never runs, read once: which were red, why, and whether a ship step would have caught them.",
