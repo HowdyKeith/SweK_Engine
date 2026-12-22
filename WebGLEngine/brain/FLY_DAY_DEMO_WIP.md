@@ -1446,3 +1446,187 @@ More from the same table:
 - **The rig:** nothing in this act depends on the adapter.
 
 Stage 4a is closed. Stage 4b (the full day, the portrait, the lesion switches and the honesty strip) is registered next, as section 12, before any of its code.
+
+## 12. STAGE 4b REGISTRATION: the day, the lesion switches, the portrait and the honesty strip (2026-12-22, written before any stage-4b code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+Stage 4a (section 11) was the chase. Stage 4b is the rest of stage 4 in section 5:
+- **the day:** the acts in order on one clock;
+- **the lesion switches:** silencing a named class against matched random sets;
+- **the portrait:** the night, the day's record drawn by a rule;
+- **the honesty strip.**
+
+This section is committed before any of its code.
+
+### 12.1 What was computed before this registration (said first)
+
+The lesion questions below were tried on throwaway lives, 700000001 + 7919k (60 lives for the chase, 40 for forage). Those lives are not registered anywhere. The scratch code was a copy of flyDayChase's circuit with silenced cells, plus 12.2's teacher rule. It is not committed. **So the lesion rows' forecasts are informed by what follows; they are not blind.** The registered lives are new.
+
+**The chase.** fly:medial at 30 ms. The read-out here was the raw read-out over the intact peak, which is not 12.2's rule (12.2 also subtracts the intact fly's offset).
+
+| lesion | IN FRONT |
+|---|---|
+| none (stage 4a's fly; this read-out: 0.969) | 0.972 |
+| the left eye's LC10a | 0.071 |
+| the right eye's LC10a | 0.054 |
+| AOTU019 | 0.940 |
+| AOTU025 | 0.562 |
+| DNa02, left | 0.061 |
+| DNa02, right | 0.063 |
+| both AOTU types | 0.001 |
+| random 135 of the 275 LC10a (6 draws) | 0.750 to 0.798 |
+| the medial places (place > 0.7, 83 cells) | 0.558 |
+| random 83 (3 draws) | 0.873 to 0.897 |
+| the lateral places (< 0.3, 83 cells) | 0.969 |
+| the middle places (109 cells) | 0.930 |
+| random 109 | 0.823 to 0.848 |
+| one AOTU019 | 0.955 |
+| one AOTU025 | 0.618 and 0.716 |
+
+**Re-calibrating the read-out hides a lesion.** If the lesioned read-out is made odd again and divided by its own peak (stage 4a's read-out recomputed on the lesioned circuit), the one-eye lesions read 0.977 and 0.964. So 12.2 fixes the read-out stage at the intact fly's.
+
+**Forage.** RECOV draws 1 to 12, the alternating order, teachers silenced as 12.2 says:
+
+| lesion | D in PRE | D in POST |
+|---|---|---|
+| none | 0.679 | 0.307 |
+| PPL1 (16 cells) | 0.136 | 0.022 |
+| PAM (316 cells) | 0.486 | 0.183 |
+| random 16 of the 340 dopamine neurons (5 draws) | 0.667 to 0.678 | 0.302 to 0.306 |
+| random 316 (3 draws) | 0.018 to 0.116 | 0.009 to 0.033 |
+
+**Also computed.**
+- The chase circuit's cells: left eye 135, right eye 140, AOTU019 275 and 276, AOTU025 277 and 278, DNa02 280 (left) and 279 (right).
+- 92 LC10a have place ≥ 2/3 (45 left, 47 right), and 92 have place ≤ 1/3.
+- The mushroom body circuit's dopamine neurons: 16 PPL1, 316 PAM and 8 others. 52 output neurons are PPL1-taught, 36 PAM-taught and 3 neither.
+- Stage 1b's sky file holds the LOOM flights at seeds 11 to 20 on the card (57 LPLC2 units, 212 frames, 50 of them the lead-in).
+
+### 12.2 Fixed choices
+
+**The day (day k, k = 0..99; stage 2 has 100 lives).**
+1. **Morning.** Stage 2's orient life DAY_ORIENT.lives[k]: PLASTIC draw 1 with its committed weights, the FAR landmarks, ticks 0 to 999 (up to homeEnv's HOME_AT).
+2. **Forage.** Stage 3's day DAY_FORAGE.lives[k], with RECOV draw 9 in the alternating order, the whole day (30 visits).
+3. **Threat.** A LOOM at seed 11 + (k mod 10), with stage 1b's sky lead-in (arm S), on the page's card chain. **Node has no threat act** (no GPU). In node the day goes from forage straight to the chase, and the record says so.
+4. **Chase.** Stage 4a's life DAY_CHASE.lives[k], fly:medial at 30 ms.
+5. **Evening.** The orient life's ticks 1000 to 1499 (its homeward half). Then the night.
+
+How the day runs:
+- **The clock.** One counter of 10 ms ticks runs through the acts in order. Each act starts on the tick after the last one ended, and the record keeps each act's first and last tick.
+- **Nothing carries between acts except the clock and the record.** Each act is its own world with its own seed. The fly's place in one act is not its place in the next. The orient life is held at HOME_AT while the middle acts run, and resumes unchanged.
+- **The order is a script** (plain rules, a stand-in), not a fly circuit.
+- **On the page**, the morning, the threat and the evening run on the GPU card, as in stages 2 and 1b. Forage and the chase are the pure acts.
+
+**The chase lesions** (flyDayChase.CELLS, 281 cells).
+- **The classes:**
+  - the left eye's 135 LC10a, and the right eye's 140;
+  - FRONT, the 92 LC10a with place ≥ 2/3 (they answer targets near the front), and BACK, the 92 with place ≤ 1/3;
+  - AOTU019 (both cells) and AOTU025 (both cells);
+  - DNa02 left and DNa02 right.
+- **Silencing is exact.** The cell's activity is 0 at the input and after each of the three steps, before the next step reads it.
+- **The read-out stage is the intact fly's and is not recalibrated.**
+  - S_les(e) = (odd(e) + raw_les(e) − raw(e)) / A, where odd, raw and A are stage 4a's fly:medial (its odd table, its raw read-out and its peak).
+  - It is computed on the 1,441 bearings πk/720, k = −720..720, linear between them.
+  - With nothing silenced it is stage 4a's S bit for bit. The gate checks this on every grid bearing and between them.
+- **Matched random sets.**
+  - Each set has the same number of cells, of the same role. The left eye, the right eye, FRONT and BACK each draw from the 275 LC10a of both eyes.
+  - Each class gets 19 draws: Fisher–Yates shuffles of the pool in ascending order, by mulberry(seed), taking the first n. The seeds are 4100 + j (left eye), 4200 + j (right eye), 4300 + j (FRONT) and 4400 + j (BACK), j = 1..19.
+  - AOTU019, AOTU025 and the DNa02 have no matched set worth the name: their role holds 4 cells, or 2. They are compared with each other or with a bound.
+- **The cost** is IN FRONT intact minus IN FRONT lesioned: stage 4a's score, pooled over the lives, fly:medial at 30 ms.
+- **p** = (1 + draws costing at least as much as the class) / (1 + draws). With 19 draws the least p is 0.05.
+
+**The forage lesions.**
+- **The classes:** PPL1 (16 dopamine neurons) and PAM (316).
+- **Silencing a dopamine neuron** removes its synapses from the numerators of its output neurons' teacher shares. Each share's denominator stays the intact total of that output neuron's dopamine synapses: a silenced teacher teaches nothing, and the others teach as before. With nothing silenced it is teachOf bit for bit (the gate checks).
+- **Matched random sets:** the same number drawn from the 340 dopamine neurons (one role: all teach), 19 draws each, by mulberry(4500 + j) for PPL1 and (4600 + j) for PAM.
+- **The cost** is RECOV's D in PRE (LEARN's measure: the mean over the 12 draws of D pooled over the lives), intact minus lesioned. The same in POST is reported.
+
+**Lives and the threat switch.**
+- **The lesion rows' lives (new):** 550000001 + 7919k, k < 200, for the chase and forage both.
+- **Try-outs (the gates only):** 650000001 + 7919k, k < 20.
+- **The threat switch.** "The Giant Fiber's output cut" stops the takeoff. The Giant Fiber still spikes, but its spikes move nothing. There is no row: this is a switch on the page.
+
+**The portrait (the night).** The day's record drawn by a rule. flyPortrait's rule draws the 34-unit record of a 6-DOF duel. This rule is that one generalised, and flyPortrait itself is not used.
+- **Bands.** Five bands from the centre outward, one per act in the day's order. The radius runs from 0.08 to 0.46 of the canvas in five equal bands: the morning innermost, the evening outermost.
+- **Spokes.** In each band, the act's recorded cells are one spoke each, evenly spaced from −90 degrees:
+  - **morning and evening:** the 46 compass neurons' bump, B_k = exp(3(cos(angle_k − φ) − 1)), after each tick;
+  - **forage:** the 91 output neurons' responses at each visit's decision, 0 on other ticks;
+  - **threat:** the 57 LPLC2 units' 0/1 per frame, and the Giant Fiber (1 on a frame with a spike);
+  - **chase:** the 281 cells' activities at the seen bearing, 0 before the delay.
+- **Time** runs outward within the band, from the act's first tick to its last. A spoke has at most 120 points: one every m ticks, m = ceil(ticks / 120). A point carries the largest activity over its m ticks.
+- **Activity is the swing of the line's wave**, as in flyPortrait: up to 1.25 places either side of the spoke at the act's largest activity, as the square root of the share, one swing every 9 points. A cell that never fires is a straight spoke.
+- **Brushes**, with flyPortrait's BRUSH_OPTS: ribbon for the morning and evening, fur for forage, sketchy for the threat, shaded for the chase. Each act has its own colour.
+- **The hash** is FNV-1a over the segments' float32s (flyPortrait.hashFloats).
+- **Not the fly expressing itself:** this rule from activity to ink was chosen by a person.
+
+**The honesty strip** has one line per act, and lines for the arbiter, the day and the portrait. Each line says:
+- what drives it: a published model, connectome-wired, learned in our rounds, or a stand-in;
+- that act's registered verdict in this note, quoted. The gate holds each quote to this note's verdict line.
+
+### 12.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **DAY** (integrity, node) | Days k = 0..99. Each act is held against the committed key file of its stage, for the same life and fly: the orient life's six fields against stage 2's FAR record; the forage day's decisions, return and ticks against stage 3's RECOV-9 alternating record; the chase's scores against stage 4a's fly:medial record at 3 ticks | Bit-equal on all 100 days, or nothing is weighed |
+| **CARD** (the page) | The day on the page, days k = 0 and 1. Each act by its own registered rule against node: the morning and evening by 9.3's C1; forage by 10.3's C1; the chase by 11.7's C1′; the threat by node's re-run of the Giant Fiber on the page's N_act (equal spikes), and the fly takes off | HOLDS if all hold, on both days |
+| **EYE** | Each eye's LC10a: its cost against its 19 matched random sets | HOLDS if p = 0.05 for both eyes |
+| **PPL1** | PPL1's cost on D in PRE against its 19 matched random sets | HOLDS if p = 0.05 |
+| REPLAY | The day's acts on the page against the committed card files of stages 2, 3, 4a and 1b (sky). These are the same lives, flies and flights. Every field but the clock readings is compared | Predicted: all equal |
+| FRONT | FRONT's cost against its 19 random sets | Predicted p = 0.05 |
+| BACK | BACK's cost against its 19 random sets | Predicted p = 1 (every draw costs at least as much) |
+| AOTU | AOTU025's cost against AOTU019's | Predicted AOTU025's ≥ AOTU019's + 0.2 |
+| DNA | Each DNa02 silenced alone | Predicted IN FRONT < 0.2 for both |
+| PAM | PAM's cost on D in PRE against its 19 random sets | Predicted p = 1 |
+| PORTRAIT | Node's portrait of the page's own day record against the page's portrait | Predicted: the same segment count, and every segment's floats within 1e-6 px. Hash equality reported |
+| T (rig only) | The day's per-tick time on a hardware adapter (the card's ticks and frames) | NOT READ here |
+| reported | Each class's cost and its draws' costs; D in POST for the forage classes; the day's clock act by act; the portraits' hashes | - |
+
+**The verdict:**
+- **SUPPORTED:** DAY, CARD, EYE and PPL1 hold.
+- **NOT SUPPORTED:** DAY holds, and CARD, EYE or PPL1 misses.
+- If DAY misses, nothing is weighed.
+
+### 12.4 Forecasts (written now, before any stage-4b code)
+
+| row | forecast | why |
+|---|---|---|
+| DAY | 95% | The day calls the acts as they are. The risk is the composition itself: holding the orient life at HOME_AT, and state shared between acts (the wiring cache, the streams) |
+| CARD | 85% | Each act held its own C1 on these lives alone (sections 9.8, 10.8, 11.9). The new risk is one page and one device for every act |
+| EYE | 95% | Informed: on the throwaway lives one eye costs about 0.9, and random halves about 0.2 |
+| PPL1 | 95% | Informed: about 0.54 against about 0.005 |
+| SUPPORTED | 70% | The product of the four, lifted a little because they are not independent |
+| REPLAY | 70% | Whether the card repeats to the bit across page loads has not been tried here |
+| FRONT | 90% | Informed (83 cells: 0.41 against about 0.1) |
+| BACK | 85% | Informed (about 0 against about 0.1) |
+| AOTU | 90% | Informed (0.41 against 0.03) |
+| DNA | 90% | Informed (about 0.06) |
+| PAM | 85% | Informed: random 316 take about 15 of the 16 PPL1 |
+| PORTRAIT | 65% | The rule uses cos, sin and sqrt, whose last bits differ between the page and node (11.7). A brush that links points closer than a radius can flip a link. Hash equal: 30% |
+
+### 12.5 The build (after this commit), the runs, the cost
+
+- **The pure modules.**
+  - `brain/flyDayLesion.mjs`: the chase circuit with silenced cells, its fixed read-out stage, the classes and the draws, and the forage teachers silenced.
+  - `brain/flyDayWhole.mjs`: the day's order, clock and record, the portrait rule and the strip.
+- **The page half:** `brain/flyDayWholePage.mjs`, the day on the card. The demo's own page modules may get hooks that change nothing when absent: an orient tick hook, and the threat's per-frame state. The circuits' modules are not edited.
+- **The key path:** `tools/flyDayWholeRun.mjs` runs the 100 days (DAY) and the lesion rows into one key file, `brain/flyDay-stage4b.key.json`.
+- **The card:** `tools/ship/flyDay.mjs --stage 4b` runs days 0 and 1 into `brain/flyDay-stage4b-card.swiftshader.json`.
+- **The reader:** `tools/flyDayStage4bAgg.mjs`, committed before either file.
+- **The page:** a new act on `fly-day.html`, "the day (stage 4b)", with the lesion switches, the portrait and the strip.
+- **The gates:** `tools/ship/flyDayWhole-selfcheck.mjs` (pure) and `tools/ship/flyDayRun-selfcheck.mjs` (the page), with a mutation sweep of both.
+- **Order:** both runs are committed unread, then read once.
+- **Estimated cost:** the key file 20 to 30 minutes in one thread, the card about 3 minutes on SwiftShader.
+
+### 12.6 NOT CHECKED (planned)
+
+- **The lesions:**
+  - lesions in the morning, the evening or the threat (only the Giant Fiber's output switch, with no row);
+  - lesions of the Kenyon cells or the output neurons;
+  - a delay other than 30 ms under a lesion;
+  - sparing or partial silencing (every silencing here is total).
+- **The day:**
+  - any carrying of state between acts (by design there is none, and the strip says so);
+  - the arbiter as a circuit;
+  - the threat in node.
+- **The portrait:**
+  - whether a viewer can tell a lesioned day's portrait from an intact one (no row asks it);
+  - any portrait rule but 12.2's.
+- **The rig's time** (T), here.
