@@ -947,3 +947,18 @@ export const COMMIT_BELT_DRIFT_20261221 = Object.freeze({
             why: "arrived as bomber.html's Afterstrike effects (0b8f261b: kevintngo/nightglass-afterstrike's two effect libraries, MIT)" }),
     }),
 });
+
+// 2026-12-22 -- two arrivals: vendor/handcraft (kevintngo's 64 hand motions and the code that fits them to another hand) and vendor/emotes (kevintngo's
+// rigged character and its body clips), both MIT, both for finger-layer.html.
+export const COMMIT_BELT_DRIFT_20261222 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261221,
+    at: "2026-12-22",
+    bodiesNow: 39,   // 37 -> 39, handcraft and emotes
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261221.arrivedSince4475,
+        handcraft: Object.freeze({ now: Object.freeze(["a6582129"]),
+            why: "arrived as finger-layer.html's hand motions (a6582129: the library, its catalog and retarget/, MIT)" }),
+        emotes: Object.freeze({ now: Object.freeze(["a6582129"]),
+            why: "arrived as finger-layer.html's character (a6582129: the character file and its catalog, MIT)" }),
+    }),
+});

@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- finger-layer.html -- UNNUMBERED (the version is chosen at ship time): HAND MOTIONS LAID OVER A MOVING CHARACTER.
+     The character and its 36 body clips are kevintngo/emotes (vendor/emotes, MIT); the 64 hand motions are kevintngo/handcraft (vendor/handcraft, MIT). render/fingerLayer.mjs
+     lays a hand motion over the body clip: it takes the 15 finger joints of a hand and leaves the other joints to the body clip. tools/ship/fingerLayer-selfcheck.mjs is the gate.
+     "By joint name only" shows what happens without retargeting: the two rigs name their joints alike and hold the hand a quarter turn apart, so the fingers bend sideways.
+     NOT DONE, said plainly: the webcam half (face/MediaPipeHandTracker.js driving these joints); the emotes' props, so a clip that holds one mimes it; handcraft's wrist clips. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="Finger Layer">
+<meta name="demo:desc" content="A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers.">
+<title>SweK &middot; Finger Layer</title>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  :root { --bg:#11151b; --panel:#181e27; --ink:#e3eaf3; --dim:#93a3b8; --line:#2b3646; --go:#8fd3ff; --warn:#ffb86b; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+  body { display:flex; }
+  #stage { flex:1 1 auto; position:relative; min-width:0; min-height:0; }
+  #stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #msg { position:absolute; left:16px; top:14px; color:var(--dim); max-width:80%; }
+  #panel { flex:0 0 312px; background:var(--panel); border-left:1px solid var(--line); padding:16px; overflow:auto; }
+  h1 { font-size:18px; margin:0 0 4px; } p { margin:0 0 12px; color:var(--dim); font-size:13px; }
+  fieldset { border:0; border-top:1px solid var(--line); margin:0; padding:12px 0; } legend { padding:0 8px 0 0; font-weight:600; }
+  label.f { display:block; margin:8px 0 0; color:var(--dim); font-size:12px; } select, button { font:inherit; color:var(--ink); background:#202937; border:1px solid var(--line); border-radius:7px; padding:8px 10px; min-height:38px; }
+  select { width:100%; margin-top:3px; } button { cursor:pointer; } button[aria-pressed="true"] { border-color:var(--go); color:var(--go); }
+  select:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--go); outline-offset:2px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; } .row button { flex:1 1 auto; }
+  .say { min-height:3.9em; margin:8px 0 0; } label.c { display:flex; gap:8px; align-items:center; margin-top:10px; } #state { color:var(--ink); } #state.wrong { color:var(--warn); }
+  a { color:var(--go); }
+  @media (max-width:760px) { body { flex-direction:column; } #stage { flex:1 1 46vh; } #panel { flex:0 1 54vh; border-left:0; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="msg" role="status">Loading the character and the hand motions (20 MB)&hellip;</div></div>
+<div id="panel">
+  <h1>Finger Layer</h1>
+  <p>The body plays one clip. A hand motion takes over the fingers, and only the fingers.</p>
+  <fieldset><legend>Body</legend><label class="f" for="body">Clip<select id="body" disabled></select></label></fieldset>
+  <fieldset><legend>Fingers</legend>
+    <label class="f" for="hand">Hand motion<select id="hand" disabled></select></label>
+    <div class="row" role="group" aria-label="Which hand"><button id="sideL" aria-pressed="false" disabled>Left</button><button id="sideR" aria-pressed="false" disabled>Right</button><button id="sideB" aria-pressed="false" disabled>Both</button></div>
+    <p class="say" id="say"></p>
+    <label class="c"><input type="checkbox" id="naive" disabled> By joint name only (wrong)</label>
+  </fieldset>
+  <fieldset><legend>View</legend>
+    <div class="row" role="group" aria-label="View"><button id="viewB" aria-pressed="true">Body</button><button id="viewL" aria-pressed="false">Left hand</button><button id="viewR" aria-pressed="false">Right hand</button></div>
+    <div class="row"><button id="play">Pause</button><button id="slow" aria-pressed="false">Quarter speed</button></div>
+  </fieldset>
+  <p id="state" role="status"></p>
+  <p>Character and hand motions by Kevin Ngo: <a href="https://github.com/kevintngo/emotes" rel="noopener">emotes</a> and <a href="https://github.com/kevintngo/handcraft" rel="noopener">handcraft</a>, both MIT.</p>
+</div>
+<script type="module">
+import * as THREE from "/vendor/three/three.module.js";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import * as FL from "/render/fingerLayer.mjs";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), stage = $("stage");
+const get = async (url, as) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r[as](); };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: q.has("shot") });
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a2029);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 60), controls = new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x3a3530, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 4, 2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc8ff, 1.2); rim.position.set(-3, 2, -2); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 64), new THREE.MeshStandardMaterial({ color: 0x232b36, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+new ResizeObserver(size).observe(stage); size();
+
+let layer = null, gltf = null, takes = [], sources = null, hands = null, side = "r", view = "b", running = true, speed = 1;
+const target = new THREE.Vector3(), was = new THREE.Vector3(), pressed = (ids, on) => ids.forEach((id) => $(id).setAttribute("aria-pressed", String(id === on)));
+const sidesNow = () => (side === "b" ? FL.SIDES : [side]);
+
+function frameView(v) {
+  view = v; pressed(["viewB", "viewL", "viewR"], { b: "viewB", l: "viewL", r: "viewR" }[v]);
+  if (v === "b") { target.set(0, 0.9, 0); camera.position.set(3.4, 1.35, 1.1); }
+  else { gltf.scene.getObjectByName(`middle_01_${v}`).getWorldPosition(target); camera.position.copy(target).add(new THREE.Vector3(0.42, 0.12, v === "l" ? -0.22 : 0.22)); }
+  was.copy(target); controls.target.copy(target); controls.update();
+}
+function follow() { if (view === "b") return; gltf.scene.getObjectByName(`middle_01_${view}`).getWorldPosition(target); const d = target.clone().sub(was); camera.position.add(d); controls.target.add(d); was.copy(target); }
+function layFingers(fade) {
+  const id = $("hand").value, naive = $("naive").checked;
+  for (const s of FL.SIDES) if (id && sidesNow().includes(s)) layer.lay(s, naive ? FL.byNameClip(hands, id, s) : sources[s].clip(id), { fade }); else layer.lift(s, { fade });
+  const t = takes.find((x) => x.id === id), body = $("body").selectedOptions[0]?.textContent, n = id ? 15 * sidesNow().length : 0;
+  $("say").textContent = t ? t.description : "The body clip moves its own fingers.";
+  $("state").textContent = !t ? `All 53 joints follow ${body}.` : `${n} finger joints follow ${t.label}; the other ${53 - n} follow ${body}.` + (naive ? " Not turned to fit this hand, so the fingers bend sideways." : "");
+  $("state").className = t && naive ? "wrong" : "";
+}
+const playBody = () => { layer.playBody(gltf.animations.find((a) => a.name === $("body").value)); };
+
+try {
+  const [hb, eb, cat, em] = await Promise.all([get("/vendor/handcraft/library/hands.glb", "arrayBuffer"), get("/vendor/emotes/pack/Emotes.glb", "arrayBuffer"),
+    get("/vendor/handcraft/library/catalog.json", "json"), get("/vendor/emotes/pack/catalog.json", "json")]);
+  gltf = await new GLTFLoader().parseAsync(eb, ""); hands = FL.unpack(hb); takes = cat.takes;
+  const who = FL.unpack(eb); sources = { l: FL.layerSource(hands, who, "l"), r: FL.layerSource(hands, who, "r") };
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); scene.add(gltf.scene);
+  layer = new FL.FingerLayer(gltf.scene);
+  for (const e of em.emotes) for (const [i, c] of e.clips.entries()) $("body").add(new Option(e.label + (e.clips.length > 1 ? ` (${"AB"[i]} of a pair)` : ""), c));
+  $("hand").add(new Option("None: the body clip's own fingers", ""));
+  for (const g of cat.groups) { const o = document.createElement("optgroup"); o.label = g; for (const t of takes.filter((x) => x.group === g)) o.append(new Option(t.label, t.id)); $("hand").append(o); }
+  const pick = (id, v, d) => { $(id).value = v ?? d; if ($(id).selectedIndex < 0) $(id).value = d; };
+  pick("body", q.get("body"), "PerfectTen"); pick("hand", q.get("hand"), "Ripple"); side = ["l", "r", "b"].includes(q.get("side")) ? q.get("side") : "b"; $("naive").checked = q.has("naive");
+  pressed(["sideL", "sideR", "sideB"], { l: "sideL", r: "sideR", b: "sideB" }[side]);
+  for (const id of ["body", "hand", "sideL", "sideR", "sideB", "naive"]) $(id).disabled = false;
+  playBody(); layFingers(0); if (q.has("t")) { layer.update(Math.max(0, +q.get("t") || 0)); running = false; $("play").textContent = "Play"; }
+  gltf.scene.updateMatrixWorld(true); frameView(["l", "r"].includes(q.get("view")) ? q.get("view") : "b"); $("msg").remove(); document.body.dataset.ready = "1";
+} catch (e) { $("msg").textContent = "Could not load: " + (e && e.message || e); throw e; }
+
+const change = (body) => { if (body) playBody(); layFingers(running && !body ? 0.25 : 0); if (!running) layer.update(0); };   // while paused there is no next frame to show a choice, so it is posed at once
+$("body").onchange = () => change(true); $("hand").onchange = () => change(); $("naive").onchange = () => change();
+for (const [id, s] of [["sideL", "l"], ["sideR", "r"], ["sideB", "b"]]) $(id).onclick = () => { side = s; pressed(["sideL", "sideR", "sideB"], id); change(); };
+for (const [id, v] of [["viewB", "b"], ["viewL", "l"], ["viewR", "r"]]) $(id).onclick = () => frameView(v);
+$("play").onclick = () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; };
+$("slow").onclick = () => { speed = speed === 1 ? 0.25 : 1; $("slow").setAttribute("aria-pressed", String(speed !== 1)); };
+
+let last = performance.now();
+renderer.setAnimationLoop((now) => { const dt = Math.min(0.1, (now - last) / 1000); last = now; if (running) layer.update(dt * speed); gltf.scene.updateMatrixWorld(true); follow(); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 531,
+  "page": 532,
   "demo": 49,
   "builtin": 38
  },
@@ -1408,6 +1408,14 @@
    "display": "Fdtd",
    "href": "/fdtd.html",
    "section": "PL: Electromagnetism",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "finger-layer.html",
+   "display": "Finger Layer",
+   "href": "/finger-layer.html",
+   "section": "Avatars",
    "collision": false
   },
   {

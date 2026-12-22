@@ -5583,7 +5583,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rigged-hands-from-handcraft",
-        blocker: "OPEN -- TAKEN 2026-12-22 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice: (a) and (b) first, (c) after",
+        blocker: "OPEN -- (a) AND (b) DONE 2026-12-22 (branch claude/tier-2-keys-patch-4lwhzk): vendor/handcraft, vendor/emotes, render/fingerLayer.mjs, finger-layer.html and tools/ship/fingerLayer-selfcheck.mjs. (c), the webcam hand, IS LEFT. "
+            + "ONE CORRECTION TO THE ROW: the joint names match and the hands do not. Handcraft's index side is +Y of the hand and the character's is +Z, so a clip bound by name bends the fingers sideways: 49 degrees off a bone on average, 92 at most, over all 128 finger clips. "
+            + "Its own retarget/adapter.js turns them right (0.3 on average, 3.3 at most) and then moves fingers apart where the character's thicker ones would meet (0.9 and 19). For (c): the layer takes any clip or pose of the 15 joints a hand, turned into the character's palm the same way.",
         what: "Hand movement for rigged characters. kevintngo/handcraft (MIT, read 2026-12-22 at af2c578e; the author of our vendor/nightglass-afterstrike) is 64 hand motions at 60 fps for either hand -- grips, gestures, catching a rope, passing a ball -- as "
             + "one plain glTF file: library/hands.glb, 8.7 MB, 256 clips (each motion left and right, fingers only and with the wrist), a wrist and 15 finger joints a hand. The same author's kevintngo/emotes (MIT, read at f5ee4b27) is a full-body character, 53 joints and "
             + "36 clips with finger tracks (pack/Emotes.glb, 11.5 MB); its 32 hand joints carry EXACTLY handcraft's names (hand_l, index_01_l ... thumb_03_r), so handcraft's finger clips should bind to it by name. Read, not run.",

@@ -661,7 +661,9 @@ export const SECTIONS = [
     // (a family with zero prior home) rather than a drift out of an existing one.
     { id: "avatars", tab: "avatars", label: "Avatars", note: "character rendering: the ASCII cluster and the Krbn/Heerich rig family",
       pages: ["ascii-avatar.html", "ascii-object.html", "ascii-shape.html",
-              "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html"] },
+              "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html",
+              // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
+              "finger-layer.html"] },
 
     // v4590 -- NEW DRAWER, FROM registerResidue's SECOND (JUDGEMENT) PASS, Keith's explicit yes. Three pages --
     // toroidal-wave, wear-field, fog-of-war -- are a literal sequential family (v3837 a wraparound-buffer wave

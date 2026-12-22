@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 531,
+ "count": 532,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1212,6 +1212,13 @@
    "t": "SweK Physics — Maxwell on a grid",
    "d": "The only solver here that can be told in advance exactly how wrong it will be. Discretising Maxwell gives waves that travel slightly slow, by a closed-form factor, so what is graded is not 'the answer is right' but 'the answer is wrong by exactly this much'. At the magic timestep S=1 the error is exactly zero, and taking a SMALLER step makes it worse.",
    "g": "em",
+   "p": 0
+  },
+  {
+   "f": "finger-layer.html",
+   "t": "SweK &middot; Finger Layer",
+   "d": "A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers.",
+   "g": "avatars",
    "p": 0
   },
   {
