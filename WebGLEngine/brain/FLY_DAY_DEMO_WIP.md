@@ -2889,6 +2889,88 @@ node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage
 node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json
 ```
 
+### 16.8 Stage 8 read (2026-12-22): the two registered runs, read once with the reader committed before them
+
+**The files:**
+- **The page run:** `brain/flyDay-stage8-page.json` (4,875,455 bytes, sha256 b725863a…), made by `node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json`.
+  - It took 147 s, with Chromium's launch. The 1-minute load was 0.13 before it (the file's own record) and 0.89 after.
+  - Committed unread at 05773f82a.
+  - **It ran before the node run, not after it as 16.7 said.** The machine was quiet then, and 16.7's condition was a 1-minute load under 1. Neither run reads the other's file; the reader reads both together.
+- **The node run:** `brain/flyDay-stage8.node.json` (3,145,384 bytes, sha256 78fb9394…), made by `node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage8.node.json`.
+  - It took 249 s on 4 workers; 16.5 said about 10 minutes.
+  - Committed unread at 81a3fee28.
+- Only the commands' own lines were seen before the reading. The page's was read only to "10 page days on the CPU,"; the node's says "10 flights with the key at every frame and 100 days".
+- Read once with `node tools/flyDayStage8Agg.mjs brain/flyDay-stage8.node.json brain/flyDay-stage8-page.json`, the reader of 9c296aa9e (unchanged since).
+- Section 17, stage 9's registration, was committed before the runs (2f819e461).
+
+**VERDICT: NOT SUPPORTED.** NODE-DAY and GF hold, and EXACT-DAY, SAME-DAY and D3-DAY hold. ORIENT misses.
+
+| row | forecast | result |
+|---|---|---|
+| NODE-DAY | 95% | **HOLDS.** Node's 100 days against stage 4b's key file, the threat in its place: all bit-equal, and every threat its seed's flight |
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each page day's N_act gives its spikes on 10 of 10 |
+| EXACT-DAY | 93% | **HOLDS.** The CPU eye against the answer key at every frame of the ten flights: 2,065 frames, none differ |
+| SAME-DAY | 85% | **HOLDS.** Forage (10.3's C1), the chase (11.7's C1′), the threat and the clock equal node's on 10 of 10 days |
+| ORIENT | 75% | **MISSES.** `out` is bit-equal on 1 of 10 days (day 1). The other five fields are within 1e-9 on 10 of 10, and so is every tick's φ |
+| D3-DAY | 85% | **HOLDS.** The morning's and evening's whole ticks: median 2.30 ms (bound 10), p95 4.40 ms (bound 20), over 15,000. The threat's whole frames: median 3.60 ms (bound 16.7), p95 7.90 ms (bound 33), over 2,065 |
+| SUPPORTED | 50% | **did not come** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 16.4's table): **0.1237 over 7 rows, of which 5 came.**
+- Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613, stage 5's 0.0673, stage 6's 0.0293 and stage 7's 0.1454.
+- ORIENT's 75% gives 0.5625 of the sum of 0.8658, and SUPPORTED's 50% gives 0.25. The other five give 0.0533 together.
+- 16.7 said before the runs that ORIENT would very likely miss on its literal reading, and kept the forecasts as written. They are scored as written.
+
+**Reported (from the reader's lines):**
+- The node run's modules are the files as they are now (sha256).
+- **ORIENT's largest differences over the 10 days:**
+  - orient 3.77e-15, home 1.32e-11, `out` 1.82e-12, closest 5.33e-10;
+  - offset 1.09e-12 and wobble 1.78e-13 (degrees);
+  - `out` within 1e-9 by its difference on 10 of 10 days (16.7's line, not the row).
+- **φ:** each day's largest angle runs from 3.55e-15 (day 8) to 5.49e-10 rad (day 5), and is never past 1e-9. Between 67 and 484 of each day's 1,500 ticks are not bit-equal. The six fields are bit-equal together on no day.
+- **The threat:**
+  - each day's stored frames (14 to 19 a day) equal the page's own key;
+  - the CPU threat equals the card's on all 10 seeds, in spikes, takeoff frame and frames (stage 1b's sky file);
+  - D1 holds on all 100 of node's threats;
+  - the takeoff frames run from 180 (seed 18) to 222 (seed 14); seeds 13 and 20 spiked 20 times, the other eight 5 times.
+- **The timing:**
+  - 4 of 15,000 ticks are over 10 ms (the largest 27.6 ms), and 18 of 2,065 frames over 16.7 ms (the largest 34.4 ms);
+  - the ring view and the step: median 2.00, p95 3.80, max 16.90 ms. The drawing: 0.30, 0.70 and 14.80 ms;
+  - each act's time, summed over the 10 days: morning 35.1 s (24.2%), forage 29.9 s (20.6%), the threat 49.8 s (34.3%, with the CPU eye's build and the page's key), the chase 3.9 s (2.7%), evening 23.1 s (16.0%), portrait 3.2 s (2.2%);
+  - the CPU eye's build 109 to 186 ms, the page's key 3.0 to 4.5 s, the portrait 260 to 425 ms.
+- **The portraits:** the page's hash equals node's on days 4 and 7 and differs on the other eight. The segment counts are the same on all 10.
+- **The CPU days 0 and 1 against stage 4b's card days:**
+  - forage the same by C1, the chase bit-equal, and the threat's spikes and takeoff equal;
+  - the orient life's home 0.69438 against the card's 0.69469 (day 0), and 0.71301 against 0.71180 (day 1).
+- **Node's day clock:** forage 5,376 to 7,471 ticks, the threat 188 to 230 frames, the day 7,865 to 10,001 ticks.
+- **The page's machine:** 4 cores, HeadlessChrome 159.
+
+**What it says.**
+- **The whole day runs in the page with no WebGPU device**, and it is node's day:
+  - the CPU eye equals the answer key on every frame of the ten flights;
+  - forage, the chase, the threat and the day's clock equal node's on every registered day;
+  - the timing bounds hold with room: the median tick is 2.3 ms against 10, and the median frame 3.6 ms against 16.7.
+- **The orient life is node's within 1e-9, but not bit for bit.** That holds on every field and every tick, the morning and the evening. `out` differs in its last bits on 9 of the 10 days.
+  - ORIENT's registered reading asked for `out` bit for bit, and that is the miss.
+  - 16.7 said so before the runs, from the try-out days.
+
+**Inferences (not rows; untested here):**
+- **Why the orient life's last bits differ.** Both lives take the key's ring view (`flyDayCompass.keyView`). Node's day runs the life with `flyDayCompass.runLife`, the page's with `runLifeAsync`, in the browser.
+  - So the bits part either between those two functions or in the two engines' arithmetic.
+  - Which operation first differs, and why, was not checked.
+- **The portraits' hashes differ** because the trails they draw differ in their last bits. The segment counts are the same.
+
+**Said before the reading** (in 16.7 and the commits):
+- ORIENT would very likely miss on its literal reading, and the verdict would very likely be NOT SUPPORTED. On the try-out days, `out` was 2.5e-12 and 8.4e-13 apart;
+- the try-outs' numbers for every row (16.7);
+- the commands' own lines (above).
+
+**NOT CHECKED (beyond 16.6 and 16.7):**
+- which operation makes the orient life's last bits differ;
+- ORIENT under the other reading as a row: `out` by its difference held on 10 of 10 as a reported line only, and no amendment was made;
+- a second page run, or the page on another machine, browser or load.
+
+Stage 8 is closed. Stage 9 (both eyes, both Giant Fibers) was registered as section 17, before any of its code, and is being built.
+
 ## 17. STAGE 9 REGISTRATION: both eyes, both Giant Fibers (2026-12-22, written before any stage-9 code exists; Keith: "let's do a stage 9 and stage 10 too")
 
 **Stage 9 is defined here, and this reading is mine.** Stages 7 to 10 are my definitions (section 15); Keith can redirect them.
