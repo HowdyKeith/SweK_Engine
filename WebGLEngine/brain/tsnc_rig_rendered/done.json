@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-rendered1",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 262.84,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-rendered--tsnc-rendered.json",
+  "rig-out/tsnc-rendered-part1.log",
+  "rig-out/tsnc-rendered-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T22:13:45.616Z",
+ "note": ""
+}
