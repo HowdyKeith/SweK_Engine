@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberPageJet.mjs";
 import * as DF from "./bomberDefaultFights.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -27,7 +28,7 @@ ok("!! seed 15 as flown when this gate was written (seen before the round, said 
 const fake = (per) => T.ARMS.flatMap((a) => { const S = per[a] || [0, 0, 0]; return Array.from({ length: 32 }, (_, i) => ({ arm: a, bomberStatus: i < S[0] ? "destroyed" : i < S[0] + S[1] ? "collided" : "airborne", downAt: 20, hits: i >= S[0] && i < S[0] + S[1] ? [{ jet: 2, hit: "bomber" }] : [], fighters: [0, 1, 2].map((k) => ({ status: i * 3 + k < S[2] ? "destroyed" : "airborne", fired: 5 })) })); });
 const R = T.reading(fake({ "plain-head-on": [16, 0, 70], "lineup-head-on": [30, 0, 0], "plain-beam": [0, 0, 92], "lineup-beam": [2, 0, 81], "plain-mixed": [10, 1, 40], "lineup-mixed": [12, 4, 30] }));
 ok("the readings, each LINEUP against its kind's PLAIN: head-on saves jets, wins and brings more down; the beam saves 11 (not 12) jets; the mixed adds 3 rams", R.valid && R["head-on"].r1 === "THE LINE-UP SAVES JETS" && R["head-on"].r2 === "GUNFIRE WINS" && R["head-on"].r3 === "THE LINE-UP BRINGS MORE DOWN" && R.beam.r1 === "NOT SHOWN" && R.mixed.r4 === "THE LINE-UP ADDS RAMS" && R.mixed.r3 === "NOT SHOWN" && T.report(fake({}))["plain-stern"].of === 32, J([R["head-on"], R.beam, R.mixed]));
-const src = fs.readFileSync(path.join(HERE, "bomberPageJet.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageJet.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the plain-fight library, imported; refuses to fly twice; this gate flies no seed of the round", /DF\.flyPlain\(seed, CONDS\[arm\]\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|flyPlain|arenaOf)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberPageParts.mjs";
 import * as PC from "./bomberPageConfirm.mjs";
 import * as PB from "./bomberPageBeamfix.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -51,7 +52,7 @@ ok("the readings: gains 10/2/1 of 33 carry nothing, no beam +8, 33 NEW-1.0 survi
     J(rr(Ru)) === J(["VOID (UNFLYABLE)", "NO CHANGE ALONE WINS THE BEAM", "WITHOUT THE RADIUS IT IS TWO-SIDED", "WITHOUT THE RADIUS THE BEAM IS LOST"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rc, Rg, Ru].map(rr)));
 const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
 ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(5, "new-1-beam")).new1Survivors === 28);
-const src = fs.readFileSync(path.join(HERE, "bomberPageParts.mjs"), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageParts.mjs"), "utf8"));
 ok("each setup wraps as registered (wrapJets, wrapPage, line-up alone on every jet, line-up over the slide off the beam); NEW passes no radius option; refuses to fly twice; this gate flies no seed of the round",
     /if \(S\.wrap === "jets"\) JL\.wrapJets\(b\.arena\);/.test(src) && /else if \(S\.wrap === "page"\) JL\.wrapPage\(b\.arena, kinds\);/.test(src) && /else if \(S\.wrap === "noslide"\) b\.arena\.crafts\.slice\(1\)\.forEach\(\(c\) => \{ c\.pilot = JL\.lineupPilot\(c\.pilot, bomber, c\); \}\);/.test(src) &&
     /else b\.arena\.crafts\.slice\(1\)\.forEach\(\(c, i\) => \{ if \(kinds\[i\] !== "beam"\) c\.pilot = JL\.lineupPilot\(JL\.slidePilot\(c\.pilot, bomber\), bomber, c\); \}\);/.test(src) &&

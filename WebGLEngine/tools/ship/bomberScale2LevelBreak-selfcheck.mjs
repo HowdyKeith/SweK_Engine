@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale2LevelBreak.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -42,7 +43,7 @@ const Rn = T.reading(plant({ ...sp, "pitch-s2": { shot: 23, ram: 7, jj: 3 }, "pi
 ok("the readings against PITCH-S2: 3 fewer rams; 24 shot down; 6 fewer down in all; SPACED LEVEL's jet collisions at half and 4 fewer (3 to 1 is half but not 4 fewer)",
     R.valid && R["pitch-s2-level"].r1 === "THE LEVEL BREAK TAKES OUT THE RAMS" && R["pitch-s2-level"].r2 === "GUNFIRE STILL WINS" && R["pitch-s2-level"].r3 === "NOT SHOWN" && R["pitch-s2-spaced-level"].r1 === "NOT SHOWN" &&
     R["pitch-s2-spaced-level"].r4 === "THE JET COLLISIONS FALL" && Rn["pitch-s2-spaced-level"].r4 === "NOT SHOWN" && R.per["pitch-s2-level"].levelChanged === 32 && T.report(plant(sp))["pitch-s2-spaced-level"].jetJet === 2 && J(T.armArena(15, "pitch-s2-spaced-level").arena.crafts.slice(1).map((c) => c.aimPart ?? null)) === J([null, "left wing tip", "right wing tip"]), J([R["pitch-s2-level"], R["pitch-s2-spaced-level"], Rn["pitch-s2-spaced-level"].r4]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale2LevelBreak.mjs"), "utf8"), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale2LevelBreak.mjs"), "utf8")), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the break test is the pursuit's own; the reach round's PITCH-S2 arena underneath; refuses to fly twice; this gate flies no seed of the round", /D\.pursuit\(state, CB\.aimState\(craft, bomber\), craft\.spec, craft\.guide\)\.breaking/.test(src) &&
     /PR\.armArena\(seed, "pitch-s2"\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me2.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

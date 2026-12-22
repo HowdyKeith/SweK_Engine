@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberDefaultScale.mjs";
 import * as PC from "./bomberPageConfirm.mjs";
 import * as PS from "./bomberPageScales.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -45,7 +46,7 @@ ok("the readings: 8 jet survivors at 2 do not serve, 28 survivors and 5 trainer 
     J(rr(Rn)) === J(["SCALE 2 SERVES BOTH", "SCALE 3 SERVES BOTH", "NOT SHOWN", "NOT SHOWN"]) && J(rr(Ru)) === J(["NOT SHOWN", "VOID (UNFLYABLE)", "NOT SHOWN", "THE JETS WIN AT EVERY SCALE"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rn, Ru].map(rr)));
 const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
 ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(2, "s3-jet-beam")).jetSurvivors[3] === 26);
-const src = fs.readFileSync(path.join(HERE, "bomberDefaultScale.mjs"), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberDefaultScale.mjs"), "utf8"));
 ok("jets are the page's build (no radius option, 300 s, wrapPage); trainers the page's (BF.SECONDS, unwrapped); refuses to fly twice; this gate flies no seed of the round",
     /BF\.build\(seed, S\.kind, \{ scale: S\.scale, gunners: "regular", fighterClass: S\.fc, \.\.\.\(S\.fc === "jet" \? \{ seconds: JET_SECONDS \} : \{\}\) \}\);\n\s*if \(S\.fc === "jet"\) JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\);/.test(src) && !/bomberRadiusScale/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && noRoundSeed(T));

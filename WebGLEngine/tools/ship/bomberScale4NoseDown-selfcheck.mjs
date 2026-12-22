@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4NoseDown.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -38,7 +39,7 @@ ok("the readings as registered: path low, nose below the path, -0.07 NOT SHOWN, 
     Rp.r1 === "THE PATH POINTS LOW" && Rp.r2 === "NOT SHOWN" && Rp.r3 === "IT IS ASKED TO DESCEND" && Ra.r2 === "THE NOSE SITS BELOW THE PATH" && Ra.r1 === "NOT SHOWN" && Rn.r1 === "NOT SHOWN" &&
     Rmix.r1 === "NOT SHOWN" && Rmix.r2 === "NOT SHOWN" && Rb.r3 === "NOT SHOWN" && Rb.r1 === "THE PATH POINTS LOW" && !Rv.valid && Rv.r1 === "VOID" && Rv.r2 === "VOID" && Rv.r3 === "VOID" &&
     T.report(fz(w(0, 0, 0), w(-0.12, -0.02, -20))).sharp.path === -0.12, J([Rp, Ra.r2, Rmix, Rb.r3, Rv.r1]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4NoseDown.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4NoseDown.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the re-run's recorder and closing test, imported; the check against the arena's own decision; the height asked against the tick-start altitude; refuses to fly twice; no seed of the round flown here",
     /N1\.noseOf\(c\.state, b\.state, BM\.partCentres\(b\.bomber, b\.state\), c\.gun, c\.spec, c\.guide\)/.test(src) && /n\.range <= WINDOW_M && N2\.closingOf\(/.test(src) && /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) &&
     /c\.last\.target\.altitude - t\.z/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

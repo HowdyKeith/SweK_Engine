@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4ClimbBreak.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -19,7 +20,7 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
 const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532], [601, 632], [701, 732], [801, 832], [901, 932], [1001, 1032], [1101, 1132], [1201, 1232], [1301, 1303], [1401, 1432], [1501, 1532], [1601, 1632], [1701, 1732], [1801, 1816], [1901, 1932], [2001, 2032], [2101, 2132], [2201, 2232], [2301, 2332], [2401, 2432], [2601, 2632], [2701, 2732], [2801, 2832], [2901, 2932], [3001, 3032], [3101, 3132], [3201, 3232], [3301, 3332], [3401, 3432], [3501, 3532], [3601, 3632], [3701, 3732]];
 ok("!! seeds 3801-3832, fresh in the bomber line; arms BASE, SHARP, SHARP CLIMB", J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 3801 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) &&
     J(T.ARMS) === J(["base", "sharp", "sharp-climb"]) && path.basename(T.OUT) === "bomber-scale4-climbbreak.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-CLIMBBREAK.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-CLIMBBREAK.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 3801-3832/.test(note) && /\*\*altitude = the jet's own altitude \+ 90 m\*\*/.test(note) && /At least three times SHARP's/.test(note));
 // ALWAYS CLIMB on a real jet of the round, against a stand-in bomber
 const { arena } = T.armArena(15, "sharp-climb"), jet = arena.crafts[1], bom = arena.crafts[0];
@@ -42,7 +43,7 @@ const Rlow = T.reading(plant({ base: { shot: 25, ram: 7, fp: 10 }, sharp: { shot
 ok("the readings: the ram round's three against BASE, and the first pass at half BASE's and three times SHARP's (5 of 10 and 3x 1 fires again; against SHARP's 2 it does not)",
     R["sharp-climb"].r1 === "IT TAKES OUT THE RAMS" && R["sharp-climb"].r2 === "GUNFIRE STILL WINS" && R["sharp-climb"].r3 === "NOT SHOWN" && R["sharp-climb"].r4 === "THE FIRST PASS FIRES AGAIN" &&
     Rlow["sharp-climb"].r4 === "NOT SHOWN" && R.sharp.r3 === "IT COSTS THE KILL" && T.report(plant({ base: { shot: 25, ram: 7, fp: 10 }, sharp: { shot: 17, ram: 0, fp: 1 }, "sharp-climb": { shot: 26, ram: 1, fp: 5 } }))["sharp-climb"].firstPassFired === 480, J([R["sharp-climb"], Rlow["sharp-climb"].r4]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4ClimbBreak.mjs"), "utf8"), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4ClimbBreak.mjs"), "utf8")), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the break test is the pursuit's own, on the craft's guide; the ram round's reading; refuses to fly twice; this gate flies no seed of the round",
     /D\.pursuit\(state, aimState\(craft, bomber\), craft\.spec, craft\.guide\)\.breaking/.test(src) && /S4\.reading\(fights, ARMS\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me2.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

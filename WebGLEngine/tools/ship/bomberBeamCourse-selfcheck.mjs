@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberBeamCourse.mjs";
 import * as BL from "./bomberBeamLoss.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -42,7 +43,7 @@ const Rv = T.reading([...mk("beam-s2", [[70, 3, 45, 12]], 32, 9), ...mk("beam-s3
 ok("the readings: in range at 80 s against 25, closing 50 against 25, 4 passes against 1 and a miss of 14 against 6 name all four; 55 s, 37 m/s, 2 passes and a miss under twice name none; late but not twice as late, 3 passes but not twice, closing under 1.5 times name none; 90% VOIDs",
     Ry.r1 === "THEY ARE LATE INTO RANGE" && Ry.r2 === "THEY CLOSE TOO FAST TO SHOOT" && Ry.r3 === "THEY MAKE PASS AFTER PASS" && Ry.r4 === "THE GUN LINE IS NEVER ON" && Ry.per["beam-s2"].medFirstIn === 80 && Ry.per["beam-s2"].medPasses === 4 && J(T.report([...mk("beam-s2", [[70, 3, 45, 12], [80, 4, 50, 14], [90, 5, 55, 16]]), ...mk("beam-s3", S3)])) === J(Ry.per) &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && [Rf.r1, Rf.r2, Rf.r3, Rf.r4].every((x) => x === "NOT SHOWN") && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry.r1, Ry.r2, Ry.r3, Ry.r4, Rf.per["beam-s2"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamCourse.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamCourse.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the stern rounds' recorder and closing, imported; the check against the arena's own decision; refuses to fly twice; this gate flies no seed of the round", /N1\.noseOf\(/.test(src) && /N2\.closingOf\(c\.state\.pos, c\.state\.vel, b\.state\.pos, b\.state\.vel\)/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

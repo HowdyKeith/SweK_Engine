@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4High.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -44,7 +45,7 @@ const sp = { base: { shot: 18, ram: 12, fp: 10 }, sharp: { shot: 22, ram: 1, fp:
 ok("the readings: the ram round's three against BASE and the first pass at half BASE's and three times SHARP's; the break tallies summed per arm",
     R["sharp-high4"].r1 === "IT TAKES OUT THE RAMS" && R["sharp-high4"].r2 === "GUNFIRE STILL WINS" && R["sharp-high4"].r3 === "NOT SHOWN" && R["sharp-high4"].r4 === "THE FIRST PASS FIRES AGAIN" &&
     R["sharp-high10"].r4 === "NOT SHOWN" && R["sharp-high10"].r3 === "IT COSTS THE KILL" && J(T.report(plant(sp)).base.high) === J({ changed: 32, breakTicks: 64, breakAbove: 32 }), J([R["sharp-high4"], R["sharp-high10"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4High.mjs"), "utf8"), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4High.mjs"), "utf8")), me2 = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the break test is the pursuit's own on the craft's guide; the trigger range is the craft's; refuses to fly twice; this gate flies no seed of the round",
     /D\.pursuit\(state, aim, craft\.spec, craft\.guide\)/.test(src) && /r > craft\.guide\.maxRange/.test(src) && /S4\.reading\(fights, ARMS\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me2.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

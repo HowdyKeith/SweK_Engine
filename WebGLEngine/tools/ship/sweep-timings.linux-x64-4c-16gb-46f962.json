@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T19:09:38.284Z",
+ "captured": "2026-12-22T22:19:38.331Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -179,7 +179,7 @@
   "tools/ship/bomberPageTrainers-selfcheck.mjs": 10321,
   "tools/ship/bomberTrainerChance-selfcheck.mjs": 5941,
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": 9710,
-  "tools/ship/bomberTrainer240-selfcheck.mjs": 18270,
+  "tools/ship/bomberTrainer240-selfcheck.mjs": 6101,
   "tools/ship/bomberHeadonAim-selfcheck.mjs": 5841,
   "tools/ship/bomberAimGunners-selfcheck.mjs": 9070,
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": 8886,
@@ -188,7 +188,8 @@
   "tools/ship/bomberBigTrainers-selfcheck.mjs": 14785,
   "tools/ship/bomberGpuBeam-selfcheck.mjs": 6815,
   "tools/ship/bomberJetFair-selfcheck.mjs": 11389,
-  "tools/ship/bomberGpuFair-selfcheck.mjs": 5051
+  "tools/ship/bomberGpuFair-selfcheck.mjs": 5051,
+  "tools/ship/bomberPage-selfcheck.mjs": 21357
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -367,7 +368,7 @@
   "tools/ship/bomberPageTrainers-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
   "tools/ship/bomberTrainerChance-selfcheck.mjs": "2026-12-22T15:22:12.637Z",
   "tools/ship/bomberTrainerHeadon-selfcheck.mjs": "2026-12-22T15:41:36.629Z",
-  "tools/ship/bomberTrainer240-selfcheck.mjs": "2026-12-22T15:48:43.083Z",
+  "tools/ship/bomberTrainer240-selfcheck.mjs": "2026-12-22T22:19:38.331Z",
   "tools/ship/bomberHeadonAim-selfcheck.mjs": "2026-12-22T16:06:42.937Z",
   "tools/ship/bomberAimGunners-selfcheck.mjs": "2026-12-22T16:17:37.664Z",
   "tools/ship/bomberTrimConfirm-selfcheck.mjs": "2026-12-22T16:29:19.498Z",
@@ -376,7 +377,8 @@
   "tools/ship/bomberBigTrainers-selfcheck.mjs": "2026-12-22T17:00:46.400Z",
   "tools/ship/bomberGpuBeam-selfcheck.mjs": "2026-12-22T18:24:30.220Z",
   "tools/ship/bomberJetFair-selfcheck.mjs": "2026-12-22T18:45:02.243Z",
-  "tools/ship/bomberGpuFair-selfcheck.mjs": "2026-12-22T19:09:38.284Z"
+  "tools/ship/bomberGpuFair-selfcheck.mjs": "2026-12-22T19:09:38.284Z",
+  "tools/ship/bomberPage-selfcheck.mjs": "2026-12-22T22:19:38.331Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -564,7 +566,8 @@
   "tools/ship/bomberBigTrainers-selfcheck.mjs": "alone",
   "tools/ship/bomberGpuBeam-selfcheck.mjs": "alone",
   "tools/ship/bomberJetFair-selfcheck.mjs": "alone",
-  "tools/ship/bomberGpuFair-selfcheck.mjs": "alone"
+  "tools/ship/bomberGpuFair-selfcheck.mjs": "alone",
+  "tools/ship/bomberPage-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -752,7 +755,8 @@
   "tools/ship/bomberBigTrainers-selfcheck.mjs": 0,
   "tools/ship/bomberGpuBeam-selfcheck.mjs": 0,
   "tools/ship/bomberJetFair-selfcheck.mjs": 0,
-  "tools/ship/bomberGpuFair-selfcheck.mjs": 0
+  "tools/ship/bomberGpuFair-selfcheck.mjs": 0,
+  "tools/ship/bomberPage-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1548,9 +1552,9 @@
    9710
   ],
   "tools/ship/bomberTrainer240-selfcheck.mjs": [
-   16917,
-   17421,
-   18270
+   6550,
+   6683,
+   6101
   ],
   "tools/ship/bomberHeadonAim-selfcheck.mjs": [
    4388,
@@ -1596,6 +1600,11 @@
    5291,
    6584,
    5051
+  ],
+  "tools/ship/bomberPage-selfcheck.mjs": [
+   22751,
+   22956,
+   21357
   ]
  }
 }

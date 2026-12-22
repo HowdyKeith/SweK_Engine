@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4LateBreak.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -42,7 +43,7 @@ const sp = { base: { shot: 18, ram: 12, fp: 10 }, sharp: { shot: 22, ram: 1, fp:
 ok("the readings: the ram round's three against BASE and the first pass at half BASE's and three times SHARP's, for both treatments (SMALL at half BASE's but only 2.5 times SHARP's does not)",
     R["sharp-late"].r1 === "IT TAKES OUT THE RAMS" && R["sharp-late"].r2 === "GUNFIRE STILL WINS" && R["sharp-late"].r3 === "NOT SHOWN" && R["sharp-late"].r4 === "THE FIRST PASS FIRES AGAIN" &&
     R["sharp-small"].r4 === "NOT SHOWN" && R["sharp-small"].r3 === "IT COSTS THE KILL" && T.report(plant(sp))["sharp-late"].firstPassFired === 672, J([R["sharp-late"], R["sharp-small"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4LateBreak.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4LateBreak.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the sharp round's SHARP arena underneath; the ram round's reading; refuses to fly twice; this gate flies no seed of the round",
     /SH\.armArena\(seed, "sharp"\)/.test(src) && /S4\.reading\(fights, ARMS\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

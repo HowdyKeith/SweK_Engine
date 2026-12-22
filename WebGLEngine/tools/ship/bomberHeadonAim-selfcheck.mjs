@@ -24,6 +24,7 @@ import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as D from "../../brain/dogfightTask.mjs";
 import * as PF from "../../brain/pilotFlightPolicy.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, page = fs.readFileSync(path.join(HERE, "..", "..", "bomber.html"), "utf8");
 let fails = 0;
@@ -55,7 +56,7 @@ ok("the readings: 69 of 192 on target against 40 (15.1 points), 6 more down, 5 f
     J(rr(Ry)) === J(Y) && J(Ry.onTargetPct) === J({ base: 20.8, lead: 35.9, trim: 20.8, both: 41.7 }) && Ry.per["both-head-on"].downOnPass === 3 && Ry.per["both-head-on"].passes.hits === 384 && J(T.report(W())) === J(T.reading(W()).per) && J(rr(Rn)) === J(["NOT SHOWN", "NOT SHOWN", "NOT SHOWN (beam, stern, mixed)", Y[3], "NOT SHOWN"]) &&
     Rl.total.both.down === 23 && Rl.r4 === "NOT SHOWN" && Rs.total.both.survived === 23 && Rs.r4 === "NOT SHOWN" && J(rr(Ru)) === J([Y[0], Y[1], "VOID (UNFLYABLE)", "VOID (UNFLYABLE)", Y[4]]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Rn, Ru].map(rr)));
 ok("!! a rammed bomber is neither down nor a survivor", Rm.total.both.survived === 18 && Rm.total.both.rammed === 5 && Rm.total.both.down === 233);
-const src = fs.readFileSync(path.join(HERE, "bomberHeadonAim.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberHeadonAim.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

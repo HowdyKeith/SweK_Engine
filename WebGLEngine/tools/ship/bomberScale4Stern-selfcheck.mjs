@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4Stern.mjs";
 import * as DIR from "./bomberScale4Direction.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -33,7 +34,7 @@ ok("the check (half the jets fire in their FIRST attack: 60 of 96 yes, 40 no, ro
     R.stern.checks.reach === true && R["stern-sharp"].checks.reach === false && R["stern-sharp"].r1 === "VOID" && R["stern-sharp"].r5 === "VOID" &&
     R.stern.r1 === "IT TAKES OUT THE RAMS" && R.stern.r2 === "GUNFIRE STILL WINS" && R.stern.r3 === "NOT SHOWN" && R.stern.r4 === "THE FIRST PASS FIRES" && R.stern.r5 === "NOT SHOWN" &&
     T.reading(plant({ ...sp, stern: { ...sp.stern, lost: 14 } })).stern.r5 === "THE GUNNERS TAKE THE JETS" && R.per.stern.firedFirst === 60 && R.per.stern.medDownAt === 65.5, J([R.stern, R["stern-sharp"], R.per.stern]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Stern.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Stern.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the direction round's arenas and bars, imported; refuses to fly twice; this gate flies no seed of the round",
     /export const armArena = DIR\.armArena;/.test(src) && /DIR\.JETS_BAR/.test(src) && /S4\.BARS\.rams/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

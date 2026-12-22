@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberSmallLead.mjs";
 import * as TC from "./bomberTrimConfirm.mjs";
 import * as D from "../../brain/dogfightTask.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8");
 let fails = 0;
@@ -56,7 +57,7 @@ ok("the readings: the edges name all six (6 surviving, 8 more head-on, no beam o
 const Rm = R({}, { "fly-small-stern": { rammed: 1 } });
 ok("!! a rammed bomber is neither down nor a survivor: one from behind leaves SMALL 5 survivors there", Rm.r4 === "NOT SHOWN (stern: 5 survive)" && Rm.total["fly-small"].down === 152 && Rm.total["fly-small"].rammed === 1);
 ok("a fallen SMALL beam arm VOIDs 4 only; a missing fight VOIDs everything", J(rr(Ru)) === J([...Y.slice(0, 3), "VOID (UNFLYABLE)", ...Y.slice(4)]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberSmallLead.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSmallLead.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberLevelBreakScales.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -35,7 +36,7 @@ ok("the readings: 3 more rams is harm (2 is not); 24 shot down; 6 fewer down in 
     R.s3.r1 === "THE LEVEL BREAK ADDS RAMS" && R.s3.r2 === "GUNFIRE STILL WINS" && R.s3.r3 === "NOT SHOWN" && R.s4.checks.level === false && R.s4.r1 === "VOID" && R.s4.r3 === "VOID" &&
     T.reading(plant({ ...sp, "pitch-s4-level": { shot: 24, ram: 2, firing: 32 } })).s4.r1 === "NOT SHOWN" && T.reading(plant({ ...sp, "pitch-s4-level": { shot: 24, ram: 2, firing: 32 } })).s4.r3 === "IT COSTS THE KILL" &&
     T.report(plant(sp))["pitch-s4-level"].firedFirst === 10, J([R.s3, R.s4]));
-const src = fs.readFileSync(path.join(HERE, "bomberLevelBreakScales.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberLevelBreakScales.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("LEVEL BREAK is the scale-2 round's own, imported; the pitch-gain pilot; refuses to fly twice; this gate flies no seed of the round", /c\.pilot = LB\.levelPilot\(c\.pilot, b, c\)/.test(src) && /basePilot: SW\.pilotOf\(SW\.GAINS\["stern-pitch"\]\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

@@ -14,6 +14,7 @@ import * as T from "./bomberScale4Nose.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
 import * as D from "../../brain/dogfightTask.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -45,7 +46,7 @@ ok("the readings as registered: pitch at twice both, yaw at twice both, range at
     R2.r2 === "THE NOSE IS OFF IN PITCH" && R2.r3 === "NOT SHOWN" && R3.r3 === "THE NOSE IS OFF SIDEWAYS" && R3.r2 === "NOT SHOWN" && R1.r1 === "IT NEVER GETS IN RANGE" && R2.r1 === "NOT SHOWN" &&
     Rn.r2 === "NOT SHOWN" && Rv.valid === false && Rv.r1 === "VOID" && Rv.r2 === "VOID" && Rv.r3 === "VOID" && T.report(fz(jt(0.01, 0.01), jt(0.03, 0.01))).sharp.medAbsPitch === 0.03 &&
     path.basename(T.OUT) === "bomber-scale4-nose.json", J([R2, R3, R1.r1, Rn.r2, Rv.r2]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Nose.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Nose.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("only the first attack in attack mode; the craft's own guide; refuses to fly twice; this gate flies no seed of the round",
     /c\.extra\(\)\.attacks !== 1 \|\| c\.reattackMode\(\) !== "attack"/.test(src) && /c\.gun, c\.spec, c\.guide\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

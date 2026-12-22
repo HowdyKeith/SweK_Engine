@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberPageConfirm.mjs";
 import * as PB from "./bomberPageBeamfix.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -46,7 +47,7 @@ ok("the readings: the beam +8, the others -2, 44 survivors and 3 more jets lost 
     Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && Rn.r4 === "NOT SHOWN" && Rn.extraJetsLost === 5 + 1 && Rs.r3 === "NOT SHOWN" && Rs.newSurvivors === 3 &&
     Ru.r1 === "THE NEW PAGE WINS MORE BEAMS" && [Ru.r2, Ru.r3, Ru.r4].every((x) => x === "VOID (UNFLYABLE)") && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"),
     J([Ry, Rn, Rs, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4, r.newSurvivors, r.extraJetsLost])));
-const src = fs.readFileSync(path.join(HERE, "bomberPageConfirm.mjs"), "utf8"), page = fs.readFileSync(path.join(HERE, "..", "..", "bomber.html"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageConfirm.mjs"), "utf8")), page = fs.readFileSync(path.join(HERE, "..", "..", "bomber.html"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("NEW is the page's build (no radius option, wrapPage by each jet's start, as bomber.html does); OLD is radii null and wrapJets; refuses to fly twice; this gate flies no seed of the round",
     /if \(S\.page === "new"\) \{ const b = BF\.build\(seed, S\.kind, opts\); JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\);/.test(src) && !/bomberRadiusScale/.test(src.match(/const opts = [^\n]*/)[0]) &&
     /JL\.wrapPage\(arena, fight\.scenario\.fighters\.map\(\(q\) => q\.kind\)\)/.test(page) && /BF\.build\(seed, S\.kind, \{ bomberRadiusScale: null, \.\.\.opts \}\); JL\.wrapJets\(b\.arena\);/.test(src) &&

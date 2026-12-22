@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberSternFloor.mjs";
 import * as P from "./bomberSternPitch.mjs";
 import * as D from "../../brain/dogfightTask.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -48,7 +49,7 @@ const Rl = T.reading([...F("base", 10, 20, [tk(-0.02, true), tk(-0.02, true)]), 
 ok("the readings: a clamp on two ticks of three, the nose halved, four more bombers and five more jets lost name all four (report's figures are reading's: 0.6667 clamped, 14 down, 25 lost); one tick of three, a nose at 0.55, three more and four more name none; a low BASE nose is never 'comes down'; 98% VOIDs every reading",
     Ry.r1 === "THE FLOOR HOLDS THE ASK" && Ry.r2 === "THE NOSE COMES DOWN" && Ry.r3 === "MORE BOMBERS GO DOWN" && Ry.r4 === "THE LOWER FLOOR COSTS JETS" && Ry.per.base.lostBy.crashed === 20 && J(Py) === J(Ry.per) && Py.base.floorShare === 0.6667 && Py.floor.shotDown === 14 && Py.floor.jetsLost === 25 &&
     Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && Rn.r4 === "NOT SHOWN" && Rl.r2 === "NOT SHOWN" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn]));
-const src = fs.readFileSync(path.join(HERE, "bomberSternFloor.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSternFloor.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the pitch round's recorder, imported; the clamp from pursuit itself; the check against the arena's own decision; refuses to fly twice; this gate flies no seed of the round", /N1\.noseOf\(/.test(src) && /D\.pursuit\(me, foe, spec, \{ \.\.\.guide, minAltitude: -Infinity \}\)/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

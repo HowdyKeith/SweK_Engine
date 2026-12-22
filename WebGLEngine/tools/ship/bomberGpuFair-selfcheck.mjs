@@ -30,6 +30,7 @@ import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as KA from "../../brain/bomberKeepApart.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8"), N = fs.readFileSync(path.join(ENG, "..", "docs", "BOMBER-GPU-FAIR.md"), "utf8");
 let fails = 0;
@@ -65,7 +66,7 @@ const Rm = R({}, { "gpu2-stern": { rammed: 1 } });
 ok("!! a rammed bomber is neither down nor a survivor: one from behind leaves GPU2 5 survivors there; and it is not an open fight", Rm.r1 === "NOT SHOWN (stern: 5 survive)" && Rm.total.gpu2.down === 120 && Rm.total.gpu2.rammed === 1 && Rm.total.gpu2.open === 0);
 const fell = (a) => rr(R({}, { [a]: { fell: 4 } })).map((x) => x === "VOID (UNFLYABLE)"), Rv = T.reading(W().slice(0, -1));
 ok("a fallen arm VOIDs what reads it: GPU2 1, 4 and 5; GPU3V 2; GPU3 3 and 4; three fallen VOID nothing; a missing fight VOIDs everything", J(fell("gpu2-beam")) === J([true, false, false, true, true]) && J(fell("gpu3v-beam")) === J([false, true, false, false, false]) && J(fell("gpu3-beam")) === J([false, false, true, true, false]) && R({}, { "gpu3-beam": { fell: 3 } }).unflyable.length === 0 && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberGpuFair.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberGpuFair.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

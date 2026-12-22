@@ -18,6 +18,7 @@ import * as BH from "./bomberBeamHeight.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -52,7 +53,7 @@ ok("the readings: PARTS +8, SEATS +8, BOTH 4 short of REF +30 name all four; +7,
     Ry.r1 === "THE HIT SPHERES WIN THE BEAM" && Ry.r2 === "THE GUN SEATS WIN THE BEAM" && Ry.r3 === "SPHERES AND SEATS ARE ALL OF IT" && Ry.r4 === "SCALE 3 STILL WINS" && J(T.report(W()).both.bomberEnds) === J({ destroyed: 26, airborne: 6 }) &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Rb.r3 === "NOT SHOWN" && Ru.r2 === "VOID (UNFLYABLE)" && Ru.r1 === "THE HIT SPHERES WIN THE BEAM" && Ru.r3 === "SPHERES AND SEATS ARE ALL OF IT" &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn, Rb, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4])));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamSize.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamSize.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arena is the height round's build with the two layout options; refuses to fly twice; this gate flies no seed of the round", /bomberSpeed: SPEED, bomberAltitude: ALTITUDE, bomberPartsScale: S\.parts, bomberSeatsScale: S\.seats \}\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

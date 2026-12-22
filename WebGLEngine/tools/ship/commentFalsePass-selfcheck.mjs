@@ -38,6 +38,9 @@
 // *** AND IT NEARLY DID NOT GET RE-CHECKED. *** This gate costs 9.6 s and the sweep budget is 3,000 ms, so no
 // ship-time step has run it since it was written -- it reached the killed bucket v4568 opened, and the red it
 // had been holding was found there, unread, along with four others. A gate nothing runs is a comment.
+//
+// 2026-12-22 -- IT CAUGHT SEVENTY-TWO AT ONCE, AND EVERY ONE WAS REAL. The bomber line's round gates looked in their tools' raw source for the line that refuses to fly a round twice. MEASURED: that line commented out in a
+// copy of each tool, each gate run on its copy -> 72 of 72 still green. They read the source through noComments now (codeOnly would drop the refusal's own words, which are a string), and the same 72 -> 72 red.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

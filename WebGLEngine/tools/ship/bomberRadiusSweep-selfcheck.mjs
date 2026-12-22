@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberRadiusSweep.mjs";
 import * as BS from "./bomberBeamSpheres.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -45,7 +46,7 @@ ok("the readings: the beam winning from 1.3 (18), growing, with 22 survivors the
         Rt.survivorsAt === 14 && Rt.r4 === "A BALANCED FACTOR EXISTS (1.3)" && T.reading(W({ "beam-1.3": 30, "stern-1.3": 32, "head-on-1.3": 32 })).r4 === "NOT SHOWN" &&
         Rf.r4 === "VOID (UNFLYABLE)" && Rf.r1 === "1.3 WINS THE BEAM" && Rf.r3 === "THE BEAM GROWS WITH THE RADIUS");
 }
-const src = fs.readFileSync(path.join(HERE, "bomberRadiusSweep.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberRadiusSweep.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("1.0 flies with the option unset; refuses to fly twice; this gate flies no seed of the round", /bomberRadiusScale: S\.factor === 1 \? null : S\.factor/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

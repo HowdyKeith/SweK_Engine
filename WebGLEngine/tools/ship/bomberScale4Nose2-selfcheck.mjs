@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4Nose2.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -34,7 +35,7 @@ const R99 = T.reading(fz(jt(0.01, 0.01), jt(0.01, 0.03), [100, 99])), R98 = T.re
 ok("the readings as registered: yaw at twice both, pitch at twice both, 1.9x NOT SHOWN, no window tick at all is out of range; 99 of 100 ticks agreeing stands, 98 VOIDs every reading",
     R3.r3 === "THE NOSE IS OFF SIDEWAYS" && R3.r2 === "NOT SHOWN" && R2.r2 === "THE NOSE IS OFF IN PITCH" && R2.r3 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && R1.r1 === "IT NEVER GETS IN RANGE" && R3.r1 === "NOT SHOWN" &&
     R99.valid && R99.r3 === "THE NOSE IS OFF SIDEWAYS" && !R98.valid && R98.r1 === "VOID" && R98.r2 === "VOID" && R98.r3 === "VOID", J([R3, R2.r2, Rn.r3, R1.r1, R98.r3]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Nose2.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Nose2.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the first run's recorder, imported unchanged; the check against the arena's own decision before the hold; the window is range AND closing; refuses to fly twice; this gate flies no seed of the round",
     /N1\.noseOf\(c\.state, b\.state, BM\.partCentres\(b\.bomber, b\.state\), c\.gun, c\.spec, c\.guide\)/.test(src) && /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /t\.range <= WINDOW_M && t\.closing/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4Low.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -32,7 +33,7 @@ const plant = (spec) => T.ARMS.flatMap((a) => Array.from({ length: 32 }, (_, i) 
 const R = T.reading(plant({ base: { shot: 18, ram: 13 }, low20: { shot: 24, ram: 7 }, low30: { shot: 0, ram: 0 } }));
 ok("the readings are the scale-4 ram round's, against BASE", R.low20.r1 === "IT TAKES OUT THE RAMS" && R.low20.r2 === "GUNFIRE STILL WINS" && R.low20.r3 === "NOT SHOWN" && R.low30.r1 === "IT TAKES OUT THE RAMS" && R.low30.r2 === "NOT SHOWN" && R.low30.r3 === "IT COSTS THE KILL" &&
     T.report(plant({ base: { shot: 18, ram: 13 }, low20: { shot: 24, ram: 7 }, low30: { shot: 0, ram: 0 } })).low30.rammed === 0, J([R.low20, R.low30]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Low.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Low.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("it keeps the slide under the low pilot in the line-up round's arena, with the ram round's report and reading, imported; refuses to fly twice; this gate flies no seed of the round",
     /lowPilot\(JS\.slidePilot\(p, b, c\), b, c, DEPTH\[arm\]\)/.test(src) && /S4\.reading\(fights, ARMS\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

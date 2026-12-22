@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4Direction.mjs";
 import * as SH from "./bomberScale4Sharp.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -19,7 +20,7 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
 const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532], [601, 632], [701, 732], [801, 832], [901, 932], [1001, 1032], [1101, 1132], [1201, 1232], [1301, 1303], [1401, 1432], [1501, 1532], [1601, 1632], [1701, 1732], [1801, 1816], [1901, 1932], [2001, 2032], [2101, 2132], [2201, 2232], [2301, 2332], [2401, 2432], [2601, 2632], [2701, 2732], [2801, 2832], [2901, 2932], [3001, 3032], [3101, 3132], [3201, 3232], [3301, 3332], [3401, 3432], [3501, 3532], [3601, 3632], [3701, 3732], [3801, 3832], [3901, 3932], [4001, 4032], [4101, 4132]];
 ok("!! seeds 4201-4232, fresh in the bomber line; four arms and their kinds; the gunners' bar 12", J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 4201 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) &&
     J(T.ARMS) === J(["base", "stern", "beam", "stern-sharp"]) && J(T.KIND) === J({ base: "head-on", stern: "stern", beam: "beam", "stern-sharp": "stern" }) && T.JETS_BAR === 12 && path.basename(T.OUT) === "bomber-scale4-direction.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-DIRECTION.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-DIRECTION.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 4201-4232/.test(note) && /at least 12 more than BASE's/.test(note) && /at least half of BASE's/.test(note));
 // where each arm's fighters start, in the bomber's frame (ahead +, to the side), at scale 4
 const frame = (a) => { const { arena } = T.armArena(15, a), b = arena.crafts[0], h = Math.atan2(b.state.vel[1], b.state.vel[0]), f = [Math.cos(h), Math.sin(h)];
@@ -43,7 +44,7 @@ ok("the readings: the ram round's three; the first attack at half BASE's; the gu
     R.stern.r1 === "IT TAKES OUT THE RAMS" && R.stern.r2 === "GUNFIRE STILL WINS" && R.stern.r4 === "THE FIRST PASS FIRES" && R.stern.r5 === "THE GUNNERS TAKE THE JETS" &&
     R.beam.r3 === "IT COSTS THE KILL" && R.beam.r4 === "NOT SHOWN" && R.beam.r5 === "NOT SHOWN" && R["stern-sharp"].r1 === "NOT SHOWN" && R["stern-sharp"].r4 === "THE FIRST PASS FIRES" && R["stern-sharp"].r5 === "NOT SHOWN" &&
     T.report(plant(sp)).stern.toGunners === 14, J([R.stern, R.beam, R["stern-sharp"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Direction.mjs"), "utf8"), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Direction.mjs"), "utf8")), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the line-up arena builds from its kind, defaulting to head-on; STERN SHARP passes the sharp pilot; refuses to fly twice; this gate flies no seed of the round",
     /kind = "head-on"(, gunners = "regular")? \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{/.test(lu) && /\{ kind: KIND\[arm\], basePilot: SH\.sharpPilot \}/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

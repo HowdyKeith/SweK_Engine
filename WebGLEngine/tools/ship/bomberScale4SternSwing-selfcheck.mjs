@@ -16,6 +16,7 @@ import * as T from "./bomberScale4SternSwing.mjs";
 import * as SN from "./bomberScale4SternNose.mjs";
 import * as AF from "../../brain/autopilotFlight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -41,7 +42,7 @@ const Rh = T.reading(fz(base, sharp, jt(1, 0.03), jt(0.5, 0.015))), Rp = T.readi
 ok("the readings: it oscillates at twice the rate and twice the spread (1.8x the rate is NOT SHOWN); the height or the pitch gain only when the other single-gain arm is not at twice; both at twice is neither; 98% VOIDs",
     Rh.r1 === "IT OSCILLATES" && Rh.r2 === "THE HEIGHT GAIN DRIVES IT" && Rh.r3 === "NOT SHOWN" && Rp.r3 === "THE PITCH GAIN DRIVES IT" && Rp.r2 === "NOT SHOWN" && Rb.r2 === "NOT SHOWN" && Rb.r3 === "NOT SHOWN" &&
     Rs.r1 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID" && Rv.r2 === "VOID" && Rv.r3 === "VOID" && T.report(fz(base, sharp, jt(1, 0.03), jt(0.5, 0.015)))["stern-alt"].medRate === 1, J([Rh, Rp.r3, Rb, Rs.r1, Rv.r1]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4SternSwing.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4SternSwing.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("STERN and STERN SHARP from the direction round's arena; the single-gain arms on the same arena with decide() on the jet's model; the check against the arena's own decision; refuses to fly twice; no seed of the round flown here",
     /return DIR\.armArena\(seed, arm\)/.test(src) && /kind: "stern", basePilot: pilotOf\(GAINS\[arm\]\)/.test(src) && /AF\.decide\(state, target, wind, \{ \.\.\.g, model: AF\.jetModel\(\) \}\)\.controls/.test(src) && T.pilotOf(T.GAINS["stern-alt"]).length === 3 &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))) && typeof T.armArena === "function");

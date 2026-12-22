@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberBeamClosing.mjs";
 import * as N2 from "./bomberScale4Nose2.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -22,7 +23,7 @@ const used = [[1, 5], [101, 108], [201, 216], [301, 316], ...Array.from({ length
 ok("!! seeds 6801-6832, fresh in the bomber line; beam at scales 2 and 3; the jet default; inside 650 m; the split to 1e-6 m/s, the floor to 0.01 m/s; the check 99%",
     J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 6801 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) && J(T.CONDS) === J({ "beam-s2": { kind: "beam", scale: 2 }, "beam-s3": { kind: "beam", scale: 3 } }) &&
     J(T.ARMS) === J(["beam-s2", "beam-s3"]) && T.JET === "pitch-level-floor" && T.RANGE_M === 650 && T.SPLIT_TOL === 1e-6 && T.FLOOR_TOL === 0.01 && T.AGREE === 0.99 && path.basename(T.OUT) === "bomber-beam-closing.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-BEAM-CLOSING.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-BEAM-CLOSING.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 6801-6832/.test(note) && /at least 15 m\/s/.test(note) && /at most 0\.3 rad, and at most half/.test(note) && /at least 80% of BEAM-S2's/.test(note) && /at least three times as large for the jet/.test(note) && /to within 1e-6 m\/s/.test(note));
 {
     const behind = T.splitOf([-500, 0, 0], [110, 0, 0], [0, 0, 0], [43, 0, 0]), across = T.splitOf([0, -500, 0], [110, 0, 0], [0, 0, 0], [43, 0, 0]), hc = N2.closingOf([0, -500, 0], [110, 0, 0], [0, 0, 0], [43, 0, 0]);
@@ -46,7 +47,7 @@ const Rv = T.reading([...mk("beam-s2", [[130, 110, 0.2, 109, 31], [128, 110, 0.2
 ok("the readings: 18 m/s over the ask, 0.25 rad against 1.0, the floor on every tick and a gap of 46 m/s in the jet's part against 1 in the bomber's name all four; 10 m/s over, 0.4 rad, the floor on one tick in three and a gap of 30 against 11 name none; 0.25 against 0.48 is straight but not half (so not shown), 2 m/s over is not faster; 2 ticks of 3 split VOIDs",
     Ry.r1 === "THEY FLY FASTER THAN ASKED" && Ry.r2 === "THEY FLY STRAIGHT AT IT" && Ry.r3 === "THE SPEED FLOOR IS ALL IT ASKS" && Ry.r4 === "IT IS THE JET'S LINE, NOT THE BOMBER'S" && J(T.report([...mk("beam-s2", [[130, 110, 0.2, 109, 31]]), ...mk("beam-s3", S3)])["beam-s2"].floorShare) === "1" &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Rn.per["beam-s2"].floorShare === 0.333 && Rh.r2 === "NOT SHOWN" && Rh.r1 === "NOT SHOWN" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry.r1, Ry.r2, Ry.r3, Ry.r4, Rn.per["beam-s2"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamClosing.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamClosing.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the asked airspeed is the arena's own, read after the step; a tick agrees only when the split is within tolerance (on real ticks the split and closingOf are the same arithmetic, so the check is held here); the floor is the jet's guide's; closingOf imported; refuses to fly twice; this gate flies no seed of the round", /t\.asked = c\.last && c\.last\.target \? r3\(c\.last\.target\.airspeed\) : null/.test(src) &&
     src.indexOf("A.stepArena(arena);") < src.indexOf("t.asked = c.last") && /floor = jets\[0\]\.guide\.speedLimits\[0\]/.test(src) && /N2\.closingOf\(/.test(src) && /if \(Math\.abs\(s\.closing - closing\) <= SPLIT_TOL\) agree\+\+;/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import * as T from "./bomberPageTrainers.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -43,7 +44,7 @@ const Ry = T.reading(W({ "jetdefault-stern": 3 })), Rt = T.reading(W({ "jetdefau
 ok("the readings: only the control differing names all three; 2 trainer and 1 old-page fights differing are counted and not shown; nothing differing is BLIND; a missing fight VOIDs everything",
     J(rr(Ry)) === J(["TRAINER FIGHTS UNCHANGED", "THE OLD PAGE IS REPRODUCED", "THE CHECK CAN SEE A CHANGE"]) && J(Ry.differ) === J({ trainer: 0, oldpage: 0, jetdefault: 3 }) && J(T.report(W({ "jetdefault-stern": 3 }))) === J(Ry.per) &&
     J(rr(Rt)) === J(["NOT SHOWN (2 of 512 differ)", "NOT SHOWN (1 of 128 differ)", "THE CHECK CAN SEE A CHANGE"]) && J(rr(Rb)) === J(["VOID (BLIND)", "VOID (BLIND)", "NOT SHOWN"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rt, Rb].map(rr)));
-const src = fs.readFileSync(path.join(HERE, "bomberPageTrainers.mjs"), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageTrainers.mjs"), "utf8"));
 ok("trainers are BF.build's trainer with no wrapping; OLDPAGE passes radii null; JETDEFAULT passes no radius option; PRE is deleted in a finally; refuses to fly twice; this gate flies no seed of the round",
     /if \(S\.group === "trainer"\) return bf\.build\(seed, S\.kind, \{ gunners: S\.gunners, fighterClass: "trainer" \}\);/.test(src) && /\.\.\.\(S\.group === "oldpage" \? \{ bomberRadiusScale: null \} : \{\}\)/.test(src) &&
     /finally \{ fs\.rmSync\(PRE_FILE, \{ force: true \}\); \}/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && noRoundSeed(T));

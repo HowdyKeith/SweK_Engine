@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberBeamSlow.mjs";
 import * as BC from "./bomberBeamClosing.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -39,7 +40,7 @@ ok("the readings: +8 on the beam, closing down 17 m/s, stern -2 and head-on even
     Ry.r1 === "THE BEAM WINS MORE" && Ry.r2 === "THE BEAM CLOSES SLOWER" && Ry.r3 === "NO OTHER START IS WORSE" && Ry.r4 === "NOT SHOWN" && T.reading(W({ bl: 96, sl: 12 })).r4 === "NOT SHOWN" && Rc.r4 === "THE LOWER FLOOR COSTS JETS" &&
     Rg.r4 === "THE LOWER FLOOR COSTS JETS" && T.report(W({ btd: 5 }))["beam-slow"].ground === 5 && Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && Rh.r3 === "NOT SHOWN" &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry.r1, Ry.r2, Ry.r3, Ry.r4, Rc.r4, Rg.r4]));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamSlow.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamSlow.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the closing is closingOf's; the SLOW arm changes only speedLimits; refuses to fly twice; this gate flies no seed of the round", /N2\.closingOf\(c\.state\.pos, c\.state\.vel, b\.state\.pos, b\.state\.vel\)/.test(src) && /c\.guide = Object\.freeze\(\{ \.\.\.c\.guide, speedLimits: SLOW_LIMITS \}\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

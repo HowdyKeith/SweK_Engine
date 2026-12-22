@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4Rams.mjs";
 import * as JS from "./bomberJetSlide.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -43,7 +44,7 @@ ok("!! at the bars: SCALED SLIDE 6 fewer rams and 24 shot down -> both, not the 
     T.reading(plant({ base: { shot: 18, ram: 12, again: true }, "scaled-slide": { shot: 24, ram: 6, again: false }, "early-break": { shot: 12, ram: 7, again: true } }))["scaled-slide"].r1 === "VOID", J([R["scaled-slide"], R["early-break"]]));
 const P = T.report(plant({ base: { shot: 18, ram: 12, again: true }, "scaled-slide": { shot: 24, ram: 6, again: true }, "early-break": { shot: 12, ram: 7, again: true } }));
 ok("report: first-pass and re-attack rounds counted apart; first-pass hits are the hits before the first re-attack began", P.base.firstPassFired === 96 * 5 && P.base.reattackFired === 96 * 2 && P.base.firstPassHits === 32 * 3 && P.base.firedInReattack === 96);
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Rams.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Rams.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("it flies the line-up round's arena and LINE-UP-150, imported; refuses to fly twice; this gate flies no seed of the round", /LU\.armArena\(seed, "lineup", L150\.LINEUP150, SCALE, opts\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

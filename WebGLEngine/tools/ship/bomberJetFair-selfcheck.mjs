@@ -29,6 +29,7 @@ import * as BF from "../../brain/bomberFight.mjs";
 import * as JL from "../../brain/bomberJetLineup.mjs";
 import * as KA from "../../brain/bomberKeepApart.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8"), N = fs.readFileSync(path.join(ENG, "..", "docs", "BOMBER-JET-FAIR.md"), "utf8");
 let fails = 0;
@@ -64,7 +65,7 @@ ok("the readings: 6 down and 6 surviving at the edges, 192 and 64 down in all, 2
 const Rm = R({}, { "jet2-head-on": { rammed: 1 } });
 ok("!! a rammed bomber is neither down nor a survivor: one head-on leaves JET2 5 survivors there; and it is not an open fight", Rm.r1 === "NOT SHOWN (head-on: 5 survive)" && Rm.total.jet2.down === 174 && Rm.total.jet2.rammed === 1 && Rm.total.jet2.open === 0);
 ok("a fallen JET2 arm VOIDs 1, 3 and 5 only; a missing fight VOIDs everything", J(rr(Ru)) === J(["VOID (UNFLYABLE)", Y[1], "VOID (UNFLYABLE)", Y[3], "VOID (UNFLYABLE)", Y[5]]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberJetFair.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberJetFair.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

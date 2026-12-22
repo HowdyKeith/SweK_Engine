@@ -30,6 +30,7 @@ import * as FS from "./bomberFighterSpacing.mjs";
 import * as K from "../../brain/bomberKeepApart.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8"), N = fs.readFileSync(path.join(ENG, "..", "docs", "BOMBER-KEEP-APART.md"), "utf8");
 let fails = 0;
@@ -73,7 +74,7 @@ ok("the readings: a quarter of the collisions, 16 more down, 4 fewer head-on, ha
     Rs.r3 === "NOT SHOWN (stern: 5 survive)" && Rl.r3 === "NOT SHOWN (63 down in all)" && Rg.r5 === "NOT SHOWN (139 down against 150)" && Rk.r5 === "NOT SHOWN (23 survive)", J([Ry, Rn, Rs, Rl, Rg, Rk].map(rr)));
 ok("!! a rammed bomber is neither down nor a survivor, and the trainer that rammed it was not lost to another", Ry.total["fly-apart"].survived === 256 - 129 - 2 && Ry.total["fly-apart"].rammed === 2 && Ry.per["fly-apart-stern"].lostBy.collided === 8 && Ry.per["fly-apart-stern"].toEachOther === 6);
 ok("a fallen PARTS arm VOIDs 4 only; a missing fight VOIDs everything", J(rr(Ru)) === J([...Y.slice(0, 3), "VOID (UNFLYABLE)", ...Y.slice(4)]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberKeepApart.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberKeepApart.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

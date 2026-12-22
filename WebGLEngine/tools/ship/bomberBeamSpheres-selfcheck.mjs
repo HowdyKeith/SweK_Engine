@@ -18,6 +18,7 @@ import * as TR from "./bomberBeamTrigger.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -52,7 +53,7 @@ const Ru = T.reading(W({ fell: { "trainer-radii": 4 } })), Rv = T.reading(W().fi
 ok("the readings: the beam +8 with PARTS 4 ahead (PARTS +12), the other starts +4, trainers +4 name all four; the beam +7, PARTS 5 ahead, the other starts +3 and trainers +3 name none; PARTS only +7 is not 'the radii are enough'; a fallen trainer arm VOIDs reading 4 only; 31 trainer fights VOID everything",
     Ry.r1 === "BIGGER SPHERES WIN THE BEAM" && Ry.r2 === "THE RADII ARE ENOUGH" && Ry.r3 === "THE OTHER STARTS GET EASIER TOO" && Ry.r4 === "TRAINERS GAIN TOO" && T.report(W())["beam-parts"].shotDown === 13 &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Rp.r2 === "NOT SHOWN" && Ru.r4 === "VOID (UNFLYABLE)" && Ru.r1 === "BIGGER SPHERES WIN THE BEAM" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn, Rp, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4])));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamSpheres.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamSpheres.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arms pass only the bomber options; refuses to fly twice; this gate flies no seed of the round", /const opts = \{ scale: 2, gunners: "regular", bomberRadiusScale: S\.radius, bomberPartsScale: S\.parts \}/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

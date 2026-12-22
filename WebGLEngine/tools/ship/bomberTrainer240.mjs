@@ -12,6 +12,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const OUT = path.join(HERE, "..", "..", "brain", "rig-results", "bomber-trainer-240.json");
@@ -64,10 +65,10 @@ export function reading(fights, checks) {
 export const shareSeeds = (i) => SEEDS.filter((_, k) => k % SHARES === i);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    if (process.argv.includes("--read")) { const R = JSON.parse(fs.readFileSync(OUT, "utf8")), r = reading(R.fights, R.checks); for (const a of ARMS) console.log(`${a}: ${JSON.stringify(r.per[a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
+    const cli = parseOrExit("bomberTrainer240", { values: { "--share": "index" }, flags: ["--read"] }), at = cli.values["--share"];   // "index" and not "number": the parser's number refuses 0, the first share
+    if (cli.flags.has("--read")) { const R = JSON.parse(fs.readFileSync(OUT, "utf8")), r = reading(R.fights, R.checks); for (const a of ARMS) console.log(`${a}: ${JSON.stringify(r.per[a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
     if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
-    const at = process.argv.indexOf("--share");
-    if (at > 0) { const S = shareSeeds(Number(process.argv[at + 1])); process.stdout.write(JSON.stringify({ fights: S.flatMap((s) => ARMS.map((a) => flyArm(s, a))), checks: S.filter((s) => CHECK_SEEDS.includes(s)).flatMap((s) => ARMS.map((a) => checkOf(s, a))) })); }
+    if (at !== undefined) { const S = shareSeeds(Number(at)); process.stdout.write(JSON.stringify({ fights: S.flatMap((s) => ARMS.map((a) => flyArm(s, a))), checks: S.filter((s) => CHECK_SEEDS.includes(s)).flatMap((s) => ARMS.map((a) => checkOf(s, a))) })); }
     else {
         const share = (i) => new Promise((done, fail) => { let out = ""; const p = spawn(process.execPath, [fileURLToPath(import.meta.url), "--share", String(i)], { stdio: ["ignore", "pipe", "inherit"] }); p.stdout.on("data", (d) => { out += d; }); p.on("error", fail); p.on("close", (code) => (code === 0 ? done(JSON.parse(out)) : fail(new Error(`share ${i} exited ${code}`)))); });
         const R = await Promise.all(Array.from({ length: SHARES }, (_, i) => share(i))), order = (x, y) => x.seed - y.seed || ARMS.indexOf(x.arm) - ARMS.indexOf(y.arm), fights = R.flatMap((r) => r.fights).sort(order), checks = R.flatMap((r) => r.checks).sort(order);

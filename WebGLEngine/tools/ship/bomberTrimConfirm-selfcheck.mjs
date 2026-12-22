@@ -26,6 +26,7 @@ import * as T2 from "./bomberTrainer240.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8");
 let fails = 0;
@@ -57,7 +58,7 @@ ok("the readings: 6 down and 6 surviving at the edges, 40 more than today, 10 fe
 const Rm = R({}, { "fly-trim-stern": { rammed: 1 }, "pd-trim-beam": { rammed: 1 } });
 ok("!! a rammed bomber is neither down nor a survivor: one from behind leaves FLY 5 survivors there, one from the beam leaves the autopilot 23", Rm.r1 === "NOT SHOWN (stern: 5 survive)" && Rm.r4 === "NOT SHOWN (23 survive)" && Rm.total["fly-trim"].down === 100 && Rm.total["fly-trim"].rammed === 1);
 ok("a fallen GPU TRIM beam arm VOIDs 3 only; a missing fight VOIDs everything", J(rr(Ru)) === J([Y[0], Y[1], "VOID (UNFLYABLE)", Y[3], Y[4]]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberTrimConfirm.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberTrimConfirm.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

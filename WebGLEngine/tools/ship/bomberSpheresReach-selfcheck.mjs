@@ -16,6 +16,7 @@ import * as T from "./bomberSpheresReach.mjs";
 import * as BS from "./bomberBeamSpheres.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -44,7 +45,7 @@ const Rz = T.reading(W(Object.fromEntries(T.ARMS.filter((a) => a.startsWith("jet
 ok("the readings: trainers +4 from behind and head-on and an engine share of 0.16 against 0.10 name all three (0.15 sits on the floating-point edge of 1.5x); +3, +3 and 0.14 against 0.10 name none; 0 against 0 is not more on engines; a fallen jet arm VOIDs reading 3 only; 31 fights VOID everything",
     Ry.r1 === "TRAINERS GAIN FROM BEHIND" && Ry.r2 === "TRAINERS GAIN HEAD-ON" && Ry.r3 === "MORE HITS LAND ON ENGINES" && J(Ry.engineShare) === J({ base: 0.1, radii: 0.16 }) && T.report(W())["jet-beam-radii"].engineShare === 0.16 &&
     [Rn.r1, Rn.r2, Rn.r3].every((x) => x === "NOT SHOWN") && Rz.r3 === "NOT SHOWN" && Ru.r3 === "VOID (UNFLYABLE)" && Ru.r1 === "TRAINERS GAIN FROM BEHIND" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3].every((x) => x === "VOID"), J([Ry, Rn, Rz, Ru].map((r) => [r.r1, r.r2, r.r3])));
-const src = fs.readFileSync(path.join(HERE, "bomberSpheresReach.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSpheresReach.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("enemy hits on the bomber only, by the part's own kind; the arms pass only the radius option; refuses to fly twice; this gate flies no seed of the round", /e\.type === "hit" && e\.victim === b\.id && !e\.friendly/.test(src) && /kinds\[e\.part\] === "engine"/.test(src) &&
     /const opts = \{ scale: 2, gunners: "regular", bomberRadiusScale: S\.radius \}/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

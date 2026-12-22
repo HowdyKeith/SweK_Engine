@@ -17,6 +17,7 @@ import * as PF from "../../brain/pilotFlightPolicy.mjs";
 import * as MF from "../../brain/pilotFlightMlp.mjs";
 import { PILOT_FILES } from "./bomberTrimConfirm.mjs";
 import { NEAR_M, TURN_RAD, ABREAST_M, turnAway, apartPilot } from "../../brain/bomberKeepApart.mjs";   // 2026-12-22: the rule moved there when the page took it; it was written here, and is the same
+import { parseOrExit } from "./cliArgs.mjs";
 export { NEAR_M, TURN_RAD, ABREAST_M, turnAway, apartPilot };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HERE, "..", "..", "brain");
@@ -69,10 +70,10 @@ export function reading(fights) {
 export const shareSeeds = (i) => SEEDS.filter((_, k) => k % SHARES === i);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    if (process.argv.includes("--read")) { const r = reading(JSON.parse(fs.readFileSync(OUT, "utf8")).fights); for (const a of ARMS) console.log(`${a}: ${JSON.stringify(r.per[a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
+    const cli = parseOrExit("bomberKeepApart", { values: { "--share": "index" }, flags: ["--read"] }), at = cli.values["--share"];   // "index" and not "number": the parser's number refuses 0, the first share
+    if (cli.flags.has("--read")) { const r = reading(JSON.parse(fs.readFileSync(OUT, "utf8")).fights); for (const a of ARMS) console.log(`${a}: ${JSON.stringify(r.per[a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
     if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
-    const at = process.argv.indexOf("--share");
-    if (at > 0) process.stdout.write(JSON.stringify(shareSeeds(Number(process.argv[at + 1])).flatMap((s) => ARMS.map((a) => flyArm(s, a)))));
+    if (at !== undefined) process.stdout.write(JSON.stringify(shareSeeds(Number(at)).flatMap((s) => ARMS.map((a) => flyArm(s, a)))));
     else {
         const share = (i) => new Promise((done, fail) => { let out = ""; const p = spawn(process.execPath, [fileURLToPath(import.meta.url), "--share", String(i)], { stdio: ["ignore", "pipe", "inherit"] }); p.stdout.on("data", (d) => { out += d; }); p.on("error", fail); p.on("close", (code) => (code === 0 ? done(JSON.parse(out)) : fail(new Error(`share ${i} exited ${code}`)))); });
         const fights = (await Promise.all(Array.from({ length: SHARES }, (_, i) => share(i)))).flat().sort((x, y) => x.seed - y.seed || ARMS.indexOf(x.arm) - ARMS.indexOf(y.arm));

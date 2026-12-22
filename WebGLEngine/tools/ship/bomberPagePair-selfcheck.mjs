@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberPagePair.mjs";
 import * as NS from "./bomberLineupNoslide.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -38,7 +39,7 @@ ok("the readings: the beam +8 on TODAY and +4 on NOSLIDE, stern and head-on -2, 
     Ry.r1 === "THE PAIR WINS THE PAGE'S BEAM" && Ry.r2 === "THE RADIUS ADDS TO NO SLIDE" && Ry.r3 === "NO OTHER START IS WORSE" && Ry.r4 === "THE PAGE STAYS TWO-SIDED" && Ry.pairSurvivors === 31 && J(T.report(W())) === J(Ry.per) &&
     Rn.r1 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && R2.r2 === "NOT SHOWN" && Rs.r4 === "NOT SHOWN" && Rs.pairSurvivors === 2 && Ru.r3 === "VOID (UNFLYABLE)" && Ru.r4 === "VOID (UNFLYABLE)" && Ru.r1 === "THE PAIR WINS THE PAGE'S BEAM" &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn, R2, Rs, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4, r.pairSurvivors])));
-const src = fs.readFileSync(path.join(HERE, "bomberPagePair.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPagePair.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("TODAY is wrapJets and the others the line-up alone; only the radius option differs between NOSLIDE and PAIR; refuses to fly twice; this gate flies no seed of the round", /if \(S\.slide\) JL\.wrapJets\(b\.arena\); else for \(const c of b\.arena\.crafts\.slice\(1\)\) c\.pilot = JL\.lineupPilot\(c\.pilot, bomber, c\);/.test(src) &&
     /seconds: SECONDS, bomberRadiusScale: S\.radius \}\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

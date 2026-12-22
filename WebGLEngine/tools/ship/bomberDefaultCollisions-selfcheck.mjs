@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberDefaultCollisions.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -22,7 +23,7 @@ ok("!! seed 15 as flown when this gate was written (seen before the round, said 
 const fake = (per) => T.ARMS.flatMap((a) => { const S = per[a]; return Array.from({ length: 64 }, (_, i) => ({ arm: a, bomberStatus: i < S[0] ? "destroyed" : i < S[0] + S[1] ? "collided" : "airborne", downAt: 20, hits: [...(i >= S[0] && i < S[0] + S[1] ? [{ jet: 2, hit: "bomber" }] : []), ...(i < S[2] ? [{ jet: 3, hit: "jet" }] : [])], fighters: [{ status: "airborne", fired: 5 }] })); });
 const R = T.reading(fake({ "default": [50, 8, 14], "default-spaced": [52, 3, 7] })), Rn = T.reading(fake({ "default": [50, 8, 10], "default-spaced": [40, 5, 5] }));
 ok("the readings on 64 seeds: jet collisions at half and 6 fewer (14 to 7 yes; 10 to 5 is half but 5 fewer); 4 fewer rams; 48 shot down; 10 fewer down in all", R.valid && R.r1 === "SPACING CUTS THE JET COLLISIONS" && R.r2 === "SPACING CUTS THE RAMS" && R.r3 === "GUNFIRE WINS" && R.r4 === "NOT SHOWN" && Rn.r1 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && Rn.r4 === "IT COSTS THE KILL", J([R, Rn]));
-const src = fs.readFileSync(path.join(HERE, "bomberDefaultCollisions.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberDefaultCollisions.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the plain fight, imported; refuses to fly twice; this gate flies no seed of the round", /DF\.flyPlain\(seed, CONDS\[arm\]\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|flyPlain)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))) && typeof T.report === "function");
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

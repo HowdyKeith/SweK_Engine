@@ -13,6 +13,7 @@ import * as T from "./bomberScale4Sharp.mjs";
 import * as AF from "../../brain/autopilotFlight.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -38,7 +39,7 @@ const plant = (spec) => T.ARMS.flatMap((a) => Array.from({ length: 32 }, (_, i) 
 const R = T.reading(plant({ base: { shot: 18, ram: 13 }, sharp: { shot: 24, ram: 7 }, "sharp-under": { shot: 10, ram: 8 } }));
 ok("the readings are the scale-4 ram round's, against BASE", R.sharp.r1 === "IT TAKES OUT THE RAMS" && R.sharp.r2 === "GUNFIRE STILL WINS" && R["sharp-under"].r3 === "IT COSTS THE KILL" && R["sharp-under"].r1 === "NOT SHOWN" &&
     T.report(plant({ base: { shot: 18, ram: 13 }, sharp: { shot: 24, ram: 7 }, "sharp-under": { shot: 10, ram: 8 } })).sharp.shotDown === 24, J([R.sharp, R["sharp-under"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4Sharp.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4Sharp.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("SHARP UNDER is the vertical round's own UNDER pass, imported; the ram round's report and reading; refuses to fly twice; this gate flies no seed of the round",
     /SV\.verticalPilot\(p, b, c, -SV\.CLEARANCE\)/.test(src) && /S4\.reading\(fights, ARMS\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

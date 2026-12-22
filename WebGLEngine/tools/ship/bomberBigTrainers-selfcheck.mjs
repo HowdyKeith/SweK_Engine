@@ -21,6 +21,7 @@ import * as T from "./bomberBigTrainers.mjs";
 import * as SL from "./bomberSmallLead.mjs";
 import * as KA from "./bomberKeepApart.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify, ENG = path.join(HERE, "..", ".."), page = fs.readFileSync(path.join(ENG, "bomber.html"), "utf8"), N = fs.readFileSync(path.join(ENG, "..", "docs", "BOMBER-BIG-TRAINERS.md"), "utf8");
 let fails = 0;
@@ -47,7 +48,7 @@ ok("the readings: 24 down is a chance and 23 is not; 2 from behind at 4 is lost 
 const Rm = R({ "fly-s3": [58, 40, 8, 38] }, { "fly-s3-beam": { rammed: 1 } }), Ru = R({}, { "gpu-s3-beam": { fell: 4 } }), Rv = T.reading(W().slice(0, -1));
 ok("!! a rammed bomber is neither down nor a survivor: one from the beam at 3 leaves 5 survivors", J(Rm.why[3]) === J(["beam: 5 survive"]) && Rm.total["fly-s3"].down === 144 && Rm.total["fly-s3"].rammed === 1);
 ok("a fallen GPU scale-3 arm VOIDs its own reading only; a missing fight VOIDs everything", Ru["r2@3"] === "VOID (UNFLYABLE)" && J(rr(Ru).filter((_, i) => i !== 2)) === J(rr(Ry).filter((_, i) => i !== 2)) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberBigTrainers.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBigTrainers.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

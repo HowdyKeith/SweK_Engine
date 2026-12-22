@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import * as T from "./bomberPageGunners.mjs";
 import * as PC from "./bomberPageConfirm.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -45,7 +46,7 @@ ok("the readings: 40, 20, 10 and 4 survivors with 88 perfect downs name all four
     Ru.r1 === "ACE GUNNERS MAKE IT TWO-SIDED" && [Ru.r2, Ru.r3, Ru.r4].every((x) => x === "VOID (UNFLYABLE)") && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Ra, Ro, Rp, Ru].map(rr)));
 const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
 ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(1, "ace-beam")).survivors.ace === 19);
-const src = fs.readFileSync(path.join(HERE, "bomberPageGunners.mjs"), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageGunners.mjs"), "utf8"));
 ok("the build is the page's (no scale, no radius option, wrapPage by each jet's start); refuses to fly twice; this gate flies no seed of the round",
     /BF\.build\(seed, S\.kind, \{ gunners: S\.gunners, fighterClass: "jet", seconds: SECONDS \}\);\n\s*JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\);/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && noRoundSeed(T));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

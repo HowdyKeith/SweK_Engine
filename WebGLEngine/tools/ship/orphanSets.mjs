@@ -913,6 +913,15 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberPagePair.mjs",
         "tools/ship/bomberScale4High.mjs",
         "tools/ship/bomberSternAimOld.mjs",
+        // 2026-12-22 -- ARRIVED when cliArgs-selfcheck began to drive them (a mistyped option is refused now, and that gate's list names each command it runs): seven more of the bomber line's round commands, all of them in
+        // orphanUtils above already with what they are. A gate's list is a mention and not a wire. Recorded by name, a rise said as one.
+        "tools/ship/bomberAimGunners.mjs",
+        "tools/ship/bomberBigTrainers.mjs",
+        "tools/ship/bomberGpuFair.mjs",
+        "tools/ship/bomberSmallLead.mjs",
+        "tools/ship/bomberTrainer240.mjs",
+        "tools/ship/bomberTrainerChance.mjs",
+        "tools/ship/bomberTrainerHeadon.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

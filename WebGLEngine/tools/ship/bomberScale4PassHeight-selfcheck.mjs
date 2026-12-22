@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4PassHeight.mjs";
 import * as SV from "./bomberScale4Vertical.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -22,7 +23,7 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
 const used = [[1, 5], [101, 108], [201, 216], [301, 316], [401, 432], [501, 532], [601, 632], [701, 732], [801, 832], [901, 932], [1001, 1032], [1101, 1132], [1201, 1232], [1301, 1303], [1401, 1432], [1501, 1532], [1601, 1632], [1701, 1732], [1801, 1816], [1901, 1932], [2001, 2032], [2101, 2132], [2201, 2232], [2301, 2332], [2401, 2432], [2601, 2632], [2701, 2732], [2801, 2832], [2901, 2932], [3001, 3032], [3101, 3132]];
 ok("!! the re-run's seeds 3201-3232, fresh in the bomber line (the first run's 3101-3132 among the used); the vertical round's arms; the pass from 650 m, the window from 350 m; late rams credited within 0.2 s", T.LATE_RAM_S === 0.2 && J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 3201 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) &&
     T.ARMS === SV.ARMS && T.OPEN_M === 650 && T.WINDOW_M === 350);
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-PASSHEIGHT.md"), "utf8"), note2 = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-PASSHEIGHT2.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-PASSHEIGHT.md"), "utf8"), note = noteRaw.replace(/\s+/g, " "), note2Raw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-SCALE4-PASSHEIGHT2.md"), "utf8"), note2 = note2Raw.replace(/\s+/g, " ");
 ok("the registrations say the same: the first run's diagnostic, and the re-run's one correction and fresh seeds", /NO CHANGE TO THE FIGHT/.test(note) && /within 650 m and closing/.test(note) && /Fresh seeds 3201-3232/.test(note2) && /within \*\*0\.2 s\*\*/.test(note2) &&
     /bomber-scale4-passheight2\.json/.test(fs.readFileSync(path.join(HERE, "bomberScale4PassHeight.mjs"), "utf8")));
 const g = T.relate([100, 30, 1010], [-150, 0, 0], [0, 0, 1000], [60, 0, 0]);
@@ -43,7 +44,7 @@ ok("!! the first run's defect is gone: seed 3101 BASE (a seed of the VOID first 
 const R = T.reading(three);
 ok("the reading: first passes, re-attacks and rammed passes apart; height gained from 350 m to the closest", R.per.over.first.passes === 3 && R.per.over.rammedOnly.passes === 1 && R.per.base.rammedOnly.dzClosest === 6 &&
     R.per.under.first.gained !== null && R.void === false, J(R.per.over.first));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4PassHeight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4PassHeight.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("it flies the vertical round's arenas, imported; the commanded height is the pass's in its window and the pursuit's otherwise; refuses to run twice; this gate runs no seed of the diagnostic",
     /SV\.armArena\(seed, arm\)/.test(src) && /SV\.inWindow\(/.test(src) && /D\.pursuit\(c\.state, b\.state, c\.spec, c\.guide\)\.target\.altitude/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not run again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|armArena|build)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

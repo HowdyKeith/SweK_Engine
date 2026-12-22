@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSternPitch.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -32,7 +33,7 @@ const Rs = T.reading(fz([jt(0.5, [tk(0.02, 200), tk(-0.02, 200), tk(0, 500)])], 
 ok("the readings: a swing at five times the scale-4 rate with no offset; a steady low offset worst close in; an offset half the error is neither; 98% VOIDs every reading",
     Rs.r1 === "THE NOSE SWINGS" && Rs.r2 === "NOT SHOWN" && Rm.r1 === "NOT SHOWN" && Rm.r2 === "NOT SHOWN" && Ro.r2 === "THE NOSE SITS OFF THE AIM" && Ro.side === "low" && Ro.r3 === "IT IS WORST CLOSE IN" && Ro.r1 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID" && Rv.r3 === "VOID" &&
     T.report(fz([jt(0, [tk(-0.04, 200)])], S4))["stern-s2"].nearAbs === 0.04, J([Rs, Ro]));
-const src = fs.readFileSync(path.join(HERE, "bomberSternPitch.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSternPitch.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the nose recorder and the swing counter, imported; the check against the arena's own decision; refuses to fly twice; this gate flies no seed of the round", /N1\.noseOf\(/.test(src) && /SW\.crossingsOf\(ts\)/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|arenaOf)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

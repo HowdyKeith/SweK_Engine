@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberBeamTrigger.mjs";
 import * as BZ from "./bomberBeamSize.mjs";
 import * as BH from "./bomberBeamHeight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -44,7 +45,7 @@ ok("the readings: +20 and +24 at 53/750 with the loose 4 short, the beam +8, ste
     Ry.r1 === "THE TRIGGER IS IT" && Ry.r2 === "THE TRIGGER IS ALL OF IT" && Ry.r3 === "THE DEFAULT BEAM WINS MORE" && Ry.r4 === "NO OTHER START IS WORSE" && Ry.r5 === "NOT SHOWN" && T.report(W())["beam-loose"].medFired === 20 &&
     Rn.r1 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && Rn.r4 === "NOT SHOWN" && Rp.r2 === "NOT SHOWN" && Rc.r5 === "THE LOOSE TRIGGER COSTS JETS" &&
     Ru.r4 === "VOID (UNFLYABLE)" && Ru.r5 === "VOID (UNFLYABLE)" && Ru.r3 === "THE DEFAULT BEAM WINS MORE" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4, Rv.r5].every((x) => x === "VOID"), J([Ry, Rn, Rp, Rc, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4, r.r5])));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamTrigger.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamTrigger.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("LOOSE changes only fireTolerance; the arena is the size round's build; refuses to fly twice; this gate flies no seed of the round", /c\.guide = Object\.freeze\(\{ \.\.\.c\.guide, fireTolerance: LOOSE \}\)/.test(src) && /bomberPartsScale: S\.parts \? 3 : null \}\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

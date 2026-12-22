@@ -19,6 +19,7 @@ import * as BC from "./bomberBeamClosing.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -29,7 +30,7 @@ ok("!! seeds 7001-7032, fresh in the bomber line; BASE scale 2, SPEED scale 2 at
     J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 7001 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) && J(T.ARMS) === J(["base", "speed", "size", "ref"]) &&
     J(T.ARM_SPECS) === J({ base: { scale: 2, speed: null, altitude: null }, speed: { scale: 2, speed: s3.cruiseSpeed, altitude: null }, size: { scale: 3, speed: s2.cruiseSpeed, altitude: 500 }, ref: { scale: 3, speed: null, altitude: null } }) &&
     Math.abs(s3.cruiseSpeed - 53.0) < 0.01 && Math.abs(s2.cruiseSpeed - 43.275) < 0.001 && s2.altitude === 500 && s3.altitude === 750 && T.JET === "pitch-level-floor" && T.RANGE_M === 650 && path.basename(T.OUT) === "bomber-beam-split.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-BEAM-SPLIT.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-BEAM-SPLIT.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same, and the note added before the round says what seed 15 showed", /Fresh seeds 7001-7032/.test(note) && /at least 8 more of its 32 bombers than BASE/.test(note) && /at least 16 more/.test(note) && /at least twice BASE's/.test(note) &&
     /NOTE ADDED 2026-12-22, before any fight of the round/.test(note) && /SIZE's bomber touched down on its own/.test(note));
 {
@@ -53,7 +54,7 @@ ok("the readings: +8, +8 and +28 with every winner's angle at least twice BASE's
     Ry.r1 === "THE BOMBER'S SPEED WINS THE BEAM" && Ry.r2 === "THE BOMBER'S SIZE WINS THE BEAM" && Ry.r3 === "SCALE 3 STILL WINS" && Ry.r4 === "THE WIDER LINE GOES WITH THE WIN" && J(Ry.winners) === J(["speed", "size", "ref"]) &&
     [Rn.r1, Rn.r2, Rn.r3].every((x) => x === "NOT SHOWN") && Rn.r4 === "THE WIDER LINE GOES WITH THE WIN" && J(Rn.winners) === "[]" && Rl.r4 === "NOT SHOWN" && Rt.r2 === "NOT SHOWN" && T.report(W(2, 2, 30, { ztd: 20 })).size.bomberEnds.touchdown === 20 &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn.winners].map((x) => x.r4 ?? x)));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamSplit.mjs"), "utf8"), bf = fs.readFileSync(path.join(HERE, "..", "..", "brain", "bomberFight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamSplit.mjs"), "utf8")), bf = fs.readFileSync(path.join(HERE, "..", "..", "brain", "bomberFight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arena is bomberDefaultFights.arenaOf's build with the two options; build passes them to createBomber; refuses to fly twice; this gate flies no seed of the round",
     /BF\.build\(seed, "beam", \{ bomberRadiusScale: null, fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) && /BM\.createBomber\(\{ scale, speed: bomberSpeed, altitude: bomberAltitude[ ,]/.test(bf) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

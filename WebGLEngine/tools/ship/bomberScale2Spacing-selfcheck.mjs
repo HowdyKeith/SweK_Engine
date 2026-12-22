@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale2Spacing.mjs";
 import * as FS from "./bomberFighterSpacing.mjs";
 import * as PR from "./bomberPitchGainReach.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -41,7 +42,7 @@ ok("the readings: half and 4 fewer jet collisions (8 to 2 yes; 2 to 1 is half bu
 const Rv = T.reading(plant({ ...sp, "pitch-s2": { shot: 26, ram: 5, jj: 8 } }).map((f) => (f.arm === "pitch-s2" && f.bomberStatus === "collided" && f.seed < 28 ? { ...f, hits: [] } : f)));
 const R1off = T.reading(plant(sp).map((f) => (f.arm === "pitch-s2" && f.bomberStatus === "collided" && f.seed === 26 ? { ...f, hits: [] } : f)));
 ok("the check: rams the recorder did not see by one stand (4 against 5); by four (1 against 5) void every reading", R1off.valid && R1off.per["pitch-s2"].jetBomber === 4 && !Rv.valid && Rv.pitch.r1 === "VOID" && Rv.base.r3 === "VOID", J([R1off.valid, Rv.valid, Rv.per["pitch-s2"]]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale2Spacing.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale2Spacing.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the reach round's arena; the aim parts set on the crafts; refuses to fly twice; this gate flies no seed of the round", /PR\.armArena\(seed, arm\.replace\("-spaced", ""\)\)/.test(src) && /c\.aimPart = FS\.AIM_PARTS\[i\]/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

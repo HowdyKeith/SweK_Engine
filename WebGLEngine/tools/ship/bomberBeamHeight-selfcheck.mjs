@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberBeamHeight.mjs";
 import * as BS from "./bomberBeamSplit.mjs";
 import * as BM from "../../physics/mechanics/bomber.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -43,7 +44,7 @@ ok("the readings: HIGH +8 on FAST, REF +21 on HIGH, HIGH-SLOW +8 on BASE and REF
     Ry.r1 === "HEIGHT WINS THE BEAM" && Ry.r2 === "SIZE WINS THE BEAM" && Ry.r3 === "HEIGHT ALONE WINS THE BEAM" && Ry.r4 === "SCALE 3 STILL WINS" && J(T.report(W()).high.bomberEnds) === J({ destroyed: 9, airborne: 23 }) &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Ru.r3 === "VOID (UNFLYABLE)" && Ru.r1 === "HEIGHT WINS THE BEAM" && J(Ru.unflyable) === J(["high-slow"]) && Rc.r1 === "VOID (UNFLYABLE)" && Rc.r2 === "VOID (UNFLYABLE)" && Rc.r4 === "SCALE 3 STILL WINS" &&
     R3.r3 === "HEIGHT ALONE WINS THE BEAM" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn, Ru, Rc].map((r) => [r.r1, r.r2, r.r3, r.r4])));
-const src = fs.readFileSync(path.join(HERE, "bomberBeamHeight.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBeamHeight.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the arena is the split round's build; refuses to fly twice; this gate flies no seed of the round", /BF\.build\(seed, "beam", \{ bomberRadiusScale: null, fighterClass: "jet", jet: JET, scale: S\.scale, gunners: "regular", seconds: DF\.SECONDS, bomberSpeed: S\.speed, bomberAltitude: S\.altitude \}\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

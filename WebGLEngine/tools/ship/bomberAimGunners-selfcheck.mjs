@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberAimGunners.mjs";
 import * as HA from "./bomberHeadonAim.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -50,7 +51,7 @@ ok("the readings: a pairing with 2 surviving in a start, 31 down or 97 down in a
     J(rr(Rn)) === J(["NO CORRECTED AIM HAS A FAIR PAIRING", "NONE", "TODAY'S AIM HAS NO FAIR PAIRING", "NOT SHOWN", "BOTH BEATS EVEN PERFECT GUNNERS"]) && Rb.r3 === "TODAY'S AIM IS FAIR WITH ace, regular" && Rb.r1.startsWith(Y) && !/base-/.test(Rb.r1) && Rb.r4 === "NOT SHOWN" && Rb.r5 === "NOT SHOWN", J([Ry, Rn, Rb].map(rr)));
 ok("!! a tie goes to fewer rammed, then to the one listed first; a rammed bomber is neither down nor a survivor (14 rammed leave the beam 2 survivors, and BOTH against perfect is not fair)", Rt.r2 === "THE EVENEST IS both-perfect" && Rf.r2 === "THE EVENEST IS lead-perfect" && J(Rm.pairs["both-perfect"].why) === J(["beam: 2 survive"]) && Rm.pairs["both-perfect"].down === 65 && Rm.pairs["both-perfect"].rammed === 14 && R({}, { "both-ace-head-on": { rammed: 3 } }).headOnRammed.both === 3);
 ok("a fallen BOTH-ace arm VOIDs 1, 2 and 4 only; a missing fight VOIDs everything", J(rr(Ru)) === J(["VOID (UNFLYABLE)", "VOID (UNFLYABLE)", Ry.r3, "VOID (UNFLYABLE)", Ry.r5]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"));
-const src = fs.readFileSync(path.join(HERE, "bomberAimGunners.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberAimGunners.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("refuses to fly twice; this gate flies no seed of the round", /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

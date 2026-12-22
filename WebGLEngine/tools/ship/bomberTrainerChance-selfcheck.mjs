@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "./bomberTrainerChance.mjs";
 import * as PT from "./bomberPageTrainers.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -47,7 +48,7 @@ ok("the readings: 12, 12, 12 down with survivors, 91 down with 37 surviving and 
     J(rr(Ry)) === J(ALL5) && Ry.total["mid-5"].survived === 37 && Ry.headOnDown === 3 && J(T.report(W())) === J(Ry.per) && Ry.per["reg-5-beam"].hitFights === 4 && J(Ry.per["reg-5-beam"].lostBy) === J({ collided: 32 }) &&
     rr(Rn).every((x) => x === "NOT SHOWN") && Rn.total["mid-5"].survived === 11 && Rh.r5 === "NOT SHOWN" && Rh.headOnDown === 4 && J(rr(Ru)) === J([ALL5[0], "VOID (UNFLYABLE)", ALL5[2], ALL5[3], "VOID (UNFLYABLE)"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rn, Ru].map(rr)));
 ok("!! a rammed bomber is neither down nor a survivor: 9 rammed do not lift REG-5's 11 downs to 12, and 1 rammed takes MID-5's 12 survivors to 11", Rr.r1 === "NOT SHOWN" && Rr.total["reg-5"].rammed === 9 && Rr.total["reg-5"].down === 11 && Rr.r4 === "NOT SHOWN" && Rr.total["mid-5"].survived === 11);
-const src = fs.readFileSync(path.join(HERE, "bomberTrainerChance.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberTrainerChance.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the build is the page's trainer (no scale, no seconds, no wrapping), with only the number and the gunners set; refuses to fly twice; this gate flies no seed of the round",
     /return BF\.build\(seed, S\.kind, \{ fighterClass: "trainer", fighters: S\.fighters, gunners: S\.gunners \}\);/.test(src) && !/bomberJetLineup/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

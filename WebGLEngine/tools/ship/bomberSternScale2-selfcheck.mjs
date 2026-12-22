@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSternScale2.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -30,7 +31,7 @@ const fz = (a, b, lostUnseen = false) => [{ arm: "stern-s2", bomberStatus: "airb
 const R = T.reading(fz([jt("destroyed", 6, 6, 30)], [jt("airborne", 2, 20, 70)])), Rn = T.reading(fz([jt("destroyed", 3, 9, 40)], [jt("airborne", 2, 10, 70)])), Rv = T.reading(fz([jt("destroyed", 6, 6, 30)], [jt("airborne", 2, 20, 70)], true));
 ok("the readings: twice the seconds, half the closing, half the trigger rate; 1.5x, 0.57x and 0.6x are NOT SHOWN; a lost jet never seen within 450 m VOIDs every reading",
     R.valid && R.r1 === "IT STAYS LONGER UNDER THE GUNS" && R.r2 === "IT CLOSES TOO SLOWLY" && R.r3 === "IT FIRES LESS" && Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID", J([R, Rn, Rv.valid]));
-const src = fs.readFileSync(path.join(HERE, "bomberSternScale2.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSternScale2.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the plain-fight library's arena; the trigger read after the step from the arena's own decision; refuses to fly twice; this gate flies no seed of the round", /DF\.arenaOf\(seed, CONDS\[arm\]\)/.test(src) &&
     /A\.stepArena\(arena\);[^\n]*\n\s*for \(const \[c, R, r\] of now\) if \(c\.last && c\.last\.fire\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|arenaOf)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

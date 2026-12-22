@@ -22,6 +22,7 @@ import * as T from "./bomberTrainerHeadon.mjs";
 import * as TC from "./bomberTrainerChance.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as D from "../../brain/dogfightTask.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -30,7 +31,7 @@ ok("!! seeds 9201-9264, above every earlier bomber round's; REG-3, MID-3, MID-5;
     J(T.SEEDS) === J(Array.from({ length: 64 }, (_, i) => 9201 + i)) && Math.max(...TC.SEEDS) < T.SEEDS[0] && J(T.SETUPS) === J({ "reg-3": { fighters: 3, gunners: "regular" }, "mid-3": { fighters: 3, gunners: "middle" }, "mid-5": { fighters: 5, gunners: "middle" } }) && J(T.ARMS) === J(Object.keys(T.SETUPS)) &&
     T.SECONDS === 300 && J(T.MARKS) === "[90,180]" && T.REACH === D.MAX_RANGE && T.BREAK === D.BREAK_RANGE && T.AFTER_S === 2 && J(Array.from({ length: T.SHARES }, (_, i) => T.shareSeeds(i)).flat().sort((a, b) => a - b)) === J(T.SEEDS) && J(T.CHECK_SEEDS) === J(T.SEEDS.slice(0, 8)) &&
     T.UNFLYABLE_AT === 4 && J(T.FELL) === J(["touchdown", "crashed"]) && path.basename(T.OUT) === "bomber-trainer-headon.json");
-const N = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-TRAINER-HEADON.md"), "utf8");
+const NRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-TRAINER-HEADON.md"), "utf8"), N = NRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 9201-9264/.test(N) && /in MID-3 at 300 s, at least 8 bombers are down and at least 8 survive/.test(N) && /REG-3 at 300 s downs at most 2/.test(N) && /at least half had no tick with a solution/.test(N) && /VOID if fewer than 40 trainers finish it/.test(N) &&
     /first 8 seeds of each setup, the fight is also flown at 90 s/.test(N) && /the range passes 140 m, the range starts to open, or the trainer is lost/.test(N));
 const seen = [15, 16].flatMap((s) => T.ARMS.map((a) => T.flyArm(s, a)));
@@ -56,7 +57,7 @@ ok("the readings: 8 down of 64, 2 against regular and half of 192 passes without
     J(rr(Ru)) === J(["VOID (UNFLYABLE)", Y[1], Y[2], "VOID (UNFLYABLE)"]) && Rf.r4 === "VOID (TOO FEW)" && Rf.per["mid-3"].passes.finished === 39, J([Ry, Rn, Rt, Ru, Rf].map(rr)));
 ok("!! a rammed bomber is neither down nor a survivor: 9 rammed do not lift MID-3's 7 downs to 8, and 7 rammed leave MID-5 7 survivors of 50 downs, the trainers' win", Rm.r1 === "NOT SHOWN" && Rm.per["mid-3"].at300.rammed === 9 && Rm.r2 === "TIME WINS IT FOR THE TRAINERS (FIVE)" && Rm.per["mid-5"].at300.survived === 7);
 ok("!! one 90 s fight that is not the 300 s fight at 90 s, a missing check or a missing fight VOIDs everything", !Rc.checkHolds && !Rk.checkHolds && Rs.checkHolds === true && [Rc, Rs, Rk].every((r) => !r.valid && rr(r).every((x) => x === "VOID")));
-const src = fs.readFileSync(path.join(HERE, "bomberTrainerHeadon.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberTrainerHeadon.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the build is the page's trainer head-on with only the number, the gunners and the length set; refuses to fly twice; this gate flies no seed of the round",
     /return BF\.build\(seed, "head-on", \{ fighterClass: "trainer", fighters: S\.fighters, gunners: S\.gunners, seconds \}\);/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena|checkOf)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSternAim.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -29,7 +30,7 @@ const fz = (a, b, ag = 100) => [{ arm: "stern-s2", bomberStatus: "airborne", agr
 const Rs = T.reading(fz(tk(0.005, 1.4), tk(0.005, 0.7))), Rw = T.reading(fz(tk(0.008, 2), tk(0.005, 0.7))), Rb = T.reading(fz(tk(0.007, 2), tk(0.005, 0.7))), Rv = T.reading(fz(tk(0.008, 2), tk(0.005, 0.7), 98));
 ok("the readings: the same aim with twice the relative miss is THE PARTS ARE TOO SMALL; 1.6x the aim is THE AIM IS WORSE; 1.4x is neither; 98% VOIDs both",
     Rs.r1 === "THE PARTS ARE TOO SMALL" && Rs.r2 === "NOT SHOWN" && Rw.r2 === "THE AIM IS WORSE" && Rw.r1 === "NOT SHOWN" && Rb.r1 === "NOT SHOWN" && Rb.r2 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID" && Rv.r2 === "VOID" && T.report(fz(tk(0.005, 1.4), tk(0.005, 0.7)))["stern-s2"].medRel === 1.4, J([Rs, Rw.r2, Rb, Rv.r1]));
-const src = fs.readFileSync(path.join(HERE, "bomberSternAim.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSternAim.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the nose recorder, imported; the check against the arena's own decision before the hold; refuses to fly twice; this gate flies no seed of the round", /N1\.noseOf\(c\.state, b\.state, BM\.partCentres\(b\.bomber, b\.state\), c\.gun, c\.spec, c\.guide\)/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|arenaOf)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

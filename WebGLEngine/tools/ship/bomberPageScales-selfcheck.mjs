@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as T from "./bomberPageScales.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -48,7 +49,7 @@ ok("the readings: beam +8, the radius +8, the others -2 and 46 survivors name al
     J([Ry, Rn, Rs, Ru].map(keys)));
 const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
 ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(4, "s3-head-on-new")).newSurvivors[3] === 42 && T.reading(ram(4, "s3-head-on-new")).newSurvivors[4] === 46);
-const src = fs.readFileSync(path.join(HERE, "bomberPageScales.mjs"), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPageScales.mjs"), "utf8"));
 ok("NEW passes no radius option (S.radius undefined) and wraps by wrapPage; OLD passes null and wraps by wrapJets; refuses to fly twice; this gate flies no seed of the round",
     /\.\.\.\(S\.radius === undefined \? \{\} : \{ bomberRadiusScale: S\.radius \}\)/.test(src) && /if \(S\.page === "new"\) JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\); else JL\.wrapJets\(b\.arena\);/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && noRoundSeed(T));

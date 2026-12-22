@@ -20,7 +20,7 @@
 // SABOTAGED 2026-12-22 (the fighter-class choice): J1 the page building every fight as the trainer -> 1 red (the fighter-class row); J2 the pilot list left live for the jet -> 1 red (the fighter-class row).
 // SABOTAGED 2026-12-08 (the hold-fire rows moved to beam seed 9 when the parts trigger became the default), on a backup copy of bomber.html and restored: H1 the page ignoring the hold box -> 3 red (HOLD FIRE IS WIRED, EVERY CONTROL, A CHANGE TO ANY CONTROL).
 //
-// Run: node tools/ship/bomberPage-selfcheck.mjs      (~40 s: a real browser, software rendering, a dozen full fights of up to 240 s)
+// Run: node tools/ship/bomberPage-selfcheck.mjs      (~24 s, the median of 24.5/26.4/21.3 alone on 2026-12-22: a real browser, software rendering, full fights of up to 300 s)
 //
 // THE PAGE-WIRING GATE for bomber.html. Everything the page WIRES TOGETHER -- brain/bomberFight.mjs (the scenario, the gunners, the tally: pinned on its own), brain/dogfightArena.mjs (the bomber, its seats, its hull, its engines, the friendly-fire rule: held on
 // its own), physics/mechanics/bomber.mjs, render/flightViews.mjs (the cameras, nextWindow, seatRows), the two flight networks and their shipped files -- is gated on its own; this file proves the WIRING in a real browser: the page boots with no error and

@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberDefaultGreen.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -23,7 +24,7 @@ const sm = (shot, ram, lost, jj = 0, n = 32) => ({ of: n, shotDown: shot, rammed
 const fake = (per) => T.ARMS.flatMap((a) => { const S = per[a]; return Array.from({ length: 32 }, (_, i) => ({ arm: a, bomberStatus: i < S[0] ? "destroyed" : i < S[0] + S[1] ? "collided" : "airborne", downAt: 20, hits: i >= S[0] && i < S[0] + S[1] ? [{ jet: 2, hit: "bomber" }] : [], fighters: [0, 1, 2].map((k) => ({ status: i * 3 + k < S[2] ? "destroyed" : "airborne", fired: 5 })) })); });
 const R = T.reading(fake({ "old-s2": [20, 8, 0], "new-s2": [26, 4, 0], "old-s4": [18, 10, 0], "new-s4": [24, 8, 13] }));
 ok("the readings, NEW against OLD of the same scale: S2 rams less (8 to 4) and gunfire wins (26); S4 rams 2 fewer (not 3), gunfire wins (24), the gunners take 13 more jets", R.valid && R.s2.r1 === "THE NEW JET RAMS LESS" && R.s2.r2 === "GUNFIRE WINS" && R.s4.r1 === "NOT SHOWN" && R.s4.r2 === "GUNFIRE WINS" && R.s4.r4 === "THE GUNNERS TAKE MORE JETS" && R.s2.r4 === "NOT SHOWN", J([R.s2, R.s4]));
-const src = fs.readFileSync(path.join(HERE, "bomberDefaultGreen.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberDefaultGreen.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the plain fight, imported; refuses to fly twice; this gate flies no seed of the round", /DF\.flyPlain\(seed, CONDS\[arm\]\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|flyPlain)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))) && typeof T.report === "function");
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

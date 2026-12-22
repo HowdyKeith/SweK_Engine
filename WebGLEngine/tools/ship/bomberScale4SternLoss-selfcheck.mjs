@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberScale4SternLoss.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -35,7 +36,7 @@ const fz = (s, x) => [{ arm: "stern", jets: s }, { arm: "stern-sharp", jets: x }
 const R = T.reading(fz([jt(2, 10, 0.02)], [jt(3, 5, 0.01, "destroyed")])), Rn = T.reading(fz([jt(2, 10, 0.02)], [jt(2.9, 5.1, 0.011)])), Rv = T.reading(fz([jt(2, 10, 0.02)], [jt(3, 5, 0.01, "destroyed", false)]));
 ok("the readings: 1.5x the time, half the height, half the bearing rate; 1.45x, 0.51x, 0.55x are NOT SHOWN; a lost jet never seen in reach VOIDs every reading",
     R.r1 === "IT STAYS LONGER" && R.r2 === "IT SITS IN LINE" && R.r3 === "IT HOLDS STILL" && Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID" && Rv.r3 === "VOID" && R.per["stern-sharp"].medToLoss === 10, J([R, Rn.r1, Rv.r1]));
-const src = fs.readFileSync(path.join(HERE, "bomberScale4SternLoss.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberScale4SternLoss.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the direction round's arenas; first attack only; refuses to fly twice; this gate flies no seed of the round", /DIR\.armArena\(seed, arm\)/.test(src) && /c\.extra\(\)\.attacks !== 1 \|\| c\.reattackMode\(\) !== "attack"/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberSternAimOld.mjs";
 import * as SA from "./bomberSternAim.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -29,7 +30,7 @@ const fz = (o, n, r, ag = 100) => [["old-s2", o], ["new-s2", n], ["new-s4", r]].
 const R = T.reading(fz(0.01, 0.016, 0.004)), Rn = T.reading(fz(0.01, 0.014, 0.006)), Rv = T.reading(fz(0.01, 0.016, 0.004, 98));
 ok("the readings: NEW at 1.6x OLD made it worse, at 1.4x not; OLD at 2.5x the reference has it too, at 1.67x not; 98% VOIDs both",
     R.r1 === "THE NEW DEFAULT MADE IT WORSE" && R.r2 === "THE OLD JET HAS IT TOO" && Rn.r1 === "NOT SHOWN" && Rn.r2 === "NOT SHOWN" && !Rv.valid && Rv.r1 === "VOID" && T.report(fz(0.01, 0.016, 0.004))["old-s2"].lost === 1, J([R, Rn]));
-const src = fs.readFileSync(path.join(HERE, "bomberSternAimOld.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberSternAimOld.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the stern aim round's flyCond and check bar, imported; refuses to fly twice; this gate flies no seed of the round", /SA\.flyCond\(seed, CONDS\[arm\]\)/.test(src) && /SA\.AGREE/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) &&
     ![...me.matchAll(/(?:flyArm|flyCond)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

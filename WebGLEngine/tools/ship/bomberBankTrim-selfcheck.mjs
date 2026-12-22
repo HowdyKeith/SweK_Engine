@@ -19,6 +19,7 @@ import * as D from "../../brain/dogfightTask.mjs";
 import * as F from "../../physics/mechanics/flightModel6dof.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as JF from "../../brain/jetFight.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -58,7 +59,7 @@ ok("the readings: banked -0.02 against level -0.002, lifted to -0.009, +4 bomber
     Ry.r1 === "THE NOSE SITS LOW WHEN BANKED" && Ry.r2 === "THE BANK TRIM LIFTS THE NOSE" && Ry.r3 === "MORE BOMBERS GO DOWN" && Ry.r4 === "NOT SHOWN" && T.reading(W({ b0: low, b1: lifted, l: 95 })).r4 === "THE BANK TRIM COSTS JETS" &&
     Rn.r1 === "NOT SHOWN" && Rn.r3 === "NOT SHOWN" && Rlev.r1 === "NOT SHOWN" && Rmid.r2 === "NOT SHOWN" && Rsh.r1 === "NOT SHOWN" && Rsh.base.banked === null &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID") && T.report(W({ b0: low, b1: lifted }))["beam-base"].bankedSigned === -0.02 && T.pooled(W({ b0: low, b1: lifted }), true).banked === -0.009, J([Ry.r1, Ry.r2, Ry.r3, Ry.r4, Rsh.base]));
-const src = fs.readFileSync(path.join(HERE, "bomberBankTrim.mjs"), "utf8"), dt = fs.readFileSync(path.join(HERE, "..", "..", "brain", "dogfightTask.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberBankTrim.mjs"), "utf8")), dt = fs.readFileSync(path.join(HERE, "..", "..", "brain", "dogfightTask.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the stern rounds' recorder, imported; the bank from F.attitude; the check against the arena's own decision; refuses to fly twice; pursuit's trim line is the one this round registered; this gate flies no seed of the round", /N1\.noseOf\(/.test(src) && /bank: r4\(F\.attitude\(c\.state\)\.bank\)/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && /\(K\.alphaTrimBank \? Math\.cos\(at\.bank\) : 1\)/.test(dt) &&
     ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

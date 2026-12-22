@@ -15,6 +15,7 @@ import * as T from "./bomberLineupNoslide.mjs";
 import * as LP from "./bomberLineupPath.mjs";
 import * as RP from "./bomberRadiusPage.mjs";
 import * as JL from "../../brain/bomberJetLineup.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -24,7 +25,7 @@ ok("!! seeds 8001-8032, fresh in the bomber line; six arms (beam, stern, head-on
     J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 8001 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) && J(T.KINDS) === J(["beam", "stern", "head-on"]) && T.SECONDS === 300 &&
     J(T.ARMS) === J(["beam-lineup", "beam-noslide", "stern-lineup", "stern-noslide", "head-on-lineup", "head-on-noslide"]) && T.ARMS.every((a) => a === `${T.ARM_SPECS[a].kind}-${T.ARM_SPECS[a].slide ? "lineup" : "noslide"}`) &&
     T.UNFLYABLE_AT === 4 && J(T.FELL) === J(["touchdown", "crashed"]) && J(T.DEAD) === J(["destroyed", "collided"]) && path.basename(T.OUT) === "bomber-lineup-noslide.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-LINEUP-NOSLIDE.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-LINEUP-NOSLIDE.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 8001-8032/.test(note) && /at least 8 more of its 32 bombers than beam LINEUP/.test(note) && /at least twice beam LINEUP's/.test(note) && /at least 4 fewer bombers than LINEUP/.test(note) && /at least 10 more jets/.test(note) && /no more than 2 fewer than LINEUP/.test(note));
 const six = T.ARMS.map((a) => T.flyArm(15, a)), R15 = T.reading(six), lp = LP.flyArm(15, "page-beam"), rp = RP.flyArm(15, "page-head-on-1");
 ok("!! seed 15 as flown when this tool was written (seen before the round, said in the RESULT): LINEUP's beam is the path round's beam (deaths at 18.7 and 17.6 s) and its head-on the page round's; NOSLIDE's beam jets outlive the first pass (two collide at 124.3 s); NOSLIDE's pilots carry the line-up's leg and no slide",
@@ -42,7 +43,7 @@ ok("the readings: the beam +8 with deaths at 40 s against 18, head-on -4 and the
     Ry.r1 === "NO SLIDE WINS THE PAGE'S BEAM" && Ry.r2 === "WITHOUT THE SLIDE THEY OUTLIVE THE FIRST PASS" && Ry.r3 === "THE SLIDE EARNS ITS PLACE HEAD-ON" && Ry.r4 === "THE STERN IS NO WORSE WITHOUT IT" && J(T.report(W())) === J(Ry.per) &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Rj.r3 === "THE SLIDE EARNS ITS PLACE HEAD-ON" && Ru.r4 === "VOID (UNFLYABLE)" && Ru.r1 === "NO SLIDE WINS THE PAGE'S BEAM" && !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"),
     J([Ry, Rn, Rj, Ru].map((r) => [r.r1, r.r2, r.r3, r.r4])));
-const src = fs.readFileSync(path.join(HERE, "bomberLineupNoslide.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberLineupNoslide.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("LINEUP is wrapJets; NOSLIDE is lineupPilot over the jet's own pilot and nothing else; refuses to fly twice; this gate flies no seed of the round", /if \(S\.slide\) JL\.wrapJets\(b\.arena\); else for \(const c of b\.arena\.crafts\.slice\(1\)\) c\.pilot = JL\.lineupPilot\(c\.pilot, bomber, c\);/.test(src) &&
     typeof JL.lineupPilot === "function" && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

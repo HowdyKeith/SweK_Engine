@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberFloorCheck.mjs";
 import * as SF from "./bomberSternFloor.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -62,7 +63,7 @@ ok("the readings: +2 bombers and +3 jets at scale 3, +3 on each scale-2 attack, 
     Ry.valid && Ry.r1 === "NOTHING CHANGES ABOVE SCALE 2" && Ry.r2 === "SCALE 2 GAINS ON EVERY ATTACK" && Ry.r3 === "NO CONDITION COSTS JETS" && Ry.r4 === "THE PAGE GAINS" && T.report(world({ "lineup-s2-stern": { fl: 24, fo: { ground: true } } }))["lineup-s2-stern"].floor.ground === 24 &&
     Rn1.r1 === "NOT SHOWN" && Rn1b.r1 === "NOT SHOWN" && Rn2.r2 === "NOT SHOWN" && Rn2b.r2 === "NOT SHOWN" && Rn2b.per["plain-s2-stern"].floor.shotDown === 12 && Rn3.r3 === "NOT SHOWN" && Rn4.r4 === "NOT SHOWN" &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID") && !Rv2.valid && Rv2.r3 === "VOID", J([Ry.r1, Ry.r2, Ry.r3, Ry.r4]));
-const src = fs.readFileSync(path.join(HERE, "bomberFloorCheck.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberFloorCheck.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the stern rounds' recorder and clamp, imported; the check against the arena's own decision; refuses to fly twice; this gate flies no seed of the round", /N1\.noseOf\(/.test(src) && /SF\.floorHolds\(/.test(src) &&
     /c\.last && \(c\.last\.fire \|\| c\.last\.held\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

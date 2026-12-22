@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./bomberDefaultBeam.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -22,7 +23,7 @@ ok("!! seed 15 as flown when this gate was written (seen before the round, said 
 const fake = (per) => T.ARMS.flatMap((a) => { const S = per[a]; return Array.from({ length: 32 }, (_, i) => ({ arm: a, bomberStatus: i < S[0] ? "destroyed" : i < S[0] + S[1] ? "collided" : "airborne", downAt: 20, hits: i >= S[0] && i < S[0] + S[1] ? [{ jet: 2, hit: "bomber" }] : [], fighters: [0, 1, 2].map((k) => ({ status: i * 3 + k < S[2] ? "destroyed" : "airborne", fired: 5 })) })); });
 const R = T.reading(fake({ "old-s2": [0, 0, 90], "new-s2": [2, 0, 96], "old-s4": [10, 0, 60], "new-s4": [3, 0, 80] }));
 ok("the readings, NEW against OLD of the same scale: S2 neither rams less nor wins (2 down), S4 costs the kill (10 to 3) and the gunners take 20 more jets", R.valid && R.s2.r1 === "NOT SHOWN" && R.s2.r2 === "NOT SHOWN" && R.s4.r3 === "IT COSTS THE KILL" && R.s4.r4 === "THE GUNNERS TAKE MORE JETS" && R.s2.r4 === "NOT SHOWN", J([R.s2, R.s4]));
-const src = fs.readFileSync(path.join(HERE, "bomberDefaultBeam.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberDefaultBeam.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the plain fight, imported; refuses to fly twice; this gate flies no seed of the round", /DF\.flyPlain\(seed, CONDS\[arm\]\)/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|flyPlain)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))) && typeof T.report === "function");
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
 process.exit(fails ? 1 : 0);

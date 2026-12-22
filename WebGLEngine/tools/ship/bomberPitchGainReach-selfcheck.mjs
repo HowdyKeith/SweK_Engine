@@ -16,6 +16,7 @@ import * as T from "./bomberPitchGainReach.mjs";
 import * as LU from "./bomberReattackLineup.mjs";
 import * as L150 from "./bomberReattackLineup150.mjs";
 import * as JC from "./bomberJetClass.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -42,7 +43,7 @@ const sp = { "base-s2": { shot: 28, ram: 2, firing: 96, lost: 0 }, "pitch-s2": {
 ok("the readings, each PITCH arm against its own condition's BASE: S2 cannot show the rams (BASE 2); S3 takes them out; S4P fails its check and is VOID",
     R.s2.r1 === "NOT SHOWN" && R.s2.r2 === "GUNFIRE STILL WINS" && R.s2.r4 === "THE FIRST PASS FIRES" && R.s3.r1 === "IT TAKES OUT THE RAMS" && R.s3.r3 === "NOT SHOWN" && R.s4p.checks.reach === false && R.s4p.r5 === "VOID" &&
     R.per["pitch-s3"].firedFirst === 90 && T.report(plant(sp))["base-s4p"].toGunners === 3, J([R.s2, R.s3, R.s4p]));
-const src = fs.readFileSync(path.join(HERE, "bomberPitchGainReach.mjs"), "utf8"), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberPitchGainReach.mjs"), "utf8")), lu = fs.readFileSync(path.join(HERE, "bomberReattackLineup.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("the line-up arena's gunners option defaults to regular and reaches the build; PITCH uses the single-gain pilot; refuses to fly twice; this gate flies no seed of the round",
     /gunners = "regular" \} = \{\}\)/.test(lu) && /BF\.build\(seed, kind, \{ (?:bomberRadiusScale: null, )?fighterClass: "jet", jet: "fighting", scale, gunners, seconds/.test(lu) && /basePilot: SW\.pilotOf\(SW\.GAINS\["stern-pitch"\]\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));

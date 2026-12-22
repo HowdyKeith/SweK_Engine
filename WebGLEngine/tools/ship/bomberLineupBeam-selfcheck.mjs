@@ -16,6 +16,7 @@ import * as RP from "./bomberRadiusPage.mjs";
 import * as RS from "./bomberRadiusSweep.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as A from "../../brain/dogfightArena.mjs";
+import { noComments } from "./sourceScan.mjs";   // the refusal must be in the code: read raw, a commented-out one passed (2026-12-22)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), J = JSON.stringify;
 let fails = 0;
@@ -25,7 +26,7 @@ ok("!! seeds 7801-7832, fresh in the bomber line; PAGE and PLAIN at 1.15 (read) 
     J(T.SEEDS) === J(Array.from({ length: 32 }, (_, i) => 7801 + i)) && T.SEEDS.every((s) => used.every(([a, b]) => s < a || s > b)) && J(T.ARMS) === J(["page-1.15", "plain-1.15", "page-1", "plain-1"]) &&
     J(T.ARM_SPECS) === J({ "page-1.15": { from: "page", arm: "page-beam-1.15" }, "plain-1.15": { from: "plain", arm: "beam-1.15" }, "page-1": { from: "page", arm: "page-beam-1" }, "plain-1": { from: "plain", arm: "beam-1" } }) &&
     T.RANGE_M === 650 && T.UNFLYABLE_AT === 4 && J(T.FELL) === J(["touchdown", "crashed"]) && J(T.DEAD) === J(["destroyed", "collided"]) && path.basename(T.OUT) === "bomber-lineup-beam.json");
-const note = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-LINEUP-BEAM.md"), "utf8");
+const noteRaw = fs.readFileSync(path.join(HERE, "..", "..", "..", "docs", "BOMBER-LINEUP-BEAM.md"), "utf8"), note = noteRaw.replace(/\s+/g, " ");
 ok("the registration says the same", /Fresh seeds 7801-7832/.test(note) && /at most half the rounds PLAIN-1\.15's do/.test(note) && /at least 100 rounds in all/.test(note) && /hits per round fired are at most half/.test(note) && /median time of death \(jets that die\) is at most half/.test(note) && /median time per jet inside 650 m is at most half/.test(note));
 const four = T.ARMS.map((a) => T.flyArm(15, a)), R15 = T.reading(four), tallied = (a) => { const { arena } = T.armArena(15, a); A.runArena(arena); return BF.tally(arena).hitsOnBomber; };
 const rp = RP.flyArm(15, "page-beam-1.15"), rs = RS.flyArm(15, "beam-1.15");
@@ -46,7 +47,7 @@ ok("the readings: 100 rounds against 300, 0.2 hits a round against 0.5, death at
     Ry.r1 === "THE LINE-UP JETS FIRE LESS" && Ry.r2 === "THE LINE-UP JETS HIT LESS PER ROUND" && Ry.r3 === "THE LINE-UP JETS DIE SOONER" && Ry.r4 === "THE LINE-UP JETS STAY OUT OF RANGE" && Ry.per["page-1.15"].hitsPerRound === 0.2 && Ry.per["page-1.15"].medInRangeS === 15 && J(T.report(W(P0))) === J(Ry.per) &&
     [Rn.r1, Rn.r2, Rn.r3, Rn.r4].every((x) => x === "NOT SHOWN") && Rf.r2 === "NOT SHOWN" && Rf.r1 === "THE LINE-UP JETS FIRE LESS" && [Ru.r1, Ru.r2, Ru.r3, Ru.r4].every((x) => x === "VOID (UNFLYABLE)") &&
     !Rv.valid && [Rv.r1, Rv.r2, Rv.r3, Rv.r4].every((x) => x === "VOID"), J([Ry, Rn, Rf].map((r) => [r.r1, r.r2, r.r3, r.r4, r.per["page-1.15"]])));
-const src = fs.readFileSync(path.join(HERE, "bomberLineupBeam.mjs"), "utf8"), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+const src = noComments(fs.readFileSync(path.join(HERE, "bomberLineupBeam.mjs"), "utf8")), me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
 ok("enemy hits on the bomber by each jet; the arms are the page and sweep rounds' own; refuses to fly twice; this gate flies no seed of the round", /e\.type === "hit" && e\.victim === b\.id && !e\.friendly && R\.has\(e\.shooter\)/.test(src) && /\(S\.from === "page" \? RP : RS\)\.armArena\(seed, S\.arm\)/.test(src) &&
     /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && ![...me.matchAll(/(?:flyArm|armArena)\(\s*(\d+)/g)].some((m) => T.SEEDS.includes(Number(m[1]))));
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
