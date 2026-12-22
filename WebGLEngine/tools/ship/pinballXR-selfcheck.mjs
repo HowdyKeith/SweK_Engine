@@ -8,7 +8,19 @@
 // play; the recipe as Round V's; the validation and audit balls and tables; SP's band and the stop, and that no training starts without the record or past the stop; the record checks on whole and
 // broken records; SR, SA and SB's rules; the command's arguments.
 //
-// SABOTAGES: logged below after they were run.
+// SABOTAGES (55, each one edit in its own worktree, the gate run whole; S is brain/pinball/pinballVariantXR.mjs, C is tools/ship/pinballXR.mjs; red counts in brackets; logged AFTER they were run; the run
+// with no edit was green):
+//   S: Z01 23 rad/s (2), Z02 cap 119 (2), Z03 a reach of 0.90 (2), Z04 9.5 units/s (2), Z05 up from 0.95 (2), Z06 quiet for 0.4 s (3), Z07 below the pivot too (1), Z08 anywhere along the flipper (1), Z09 no
+//   quiet time (3), Z10 no coil limit (1, after the mend below), Z11 a flipper's push at 16 (4), Z12 both flippers' rises on the left's clock (1), Z13 caught in the lane too (1), Z14 the end's name (3), Z15
+//   always the left base (1), Z16 no cap (2), Z17 gravity 36 (2), Z18 the last substep not counted (1), Z19 the nearest point of a flipper at rest (1), Z20 no right flipper (4), Z55 a Node built-in (1).
+//   C: Z21 the validation balls one on (1), Z22 nine validation tables (1), Z23 the audit's balls spread (1), Z24 the audit on Round V's seeds (1), Z25 SP to 0.60 (1), Z26 the stop at 0.12 (1), Z27 the stop
+//   at 0.10 itself (1), Z28 SP read off SCRIPTED (5), Z29 training past the stop (1), Z30 training without the players' record (1), Z31 VXR's file out of the hash (1), Z32 trained on Round V's environment
+//   (1), Z33 SCRIPTED told table 521 (1), Z34 the environment one table on (1), Z35 brain X unchecked (1), Z36 SB against SCRIPTED (1), Z37 SA turned round (1), Z38 SB held by CANNOT (1), Z39 alpha's edge
+//   (1), Z40 the repeat's mean unread (1), Z41 its weights unread (1), Z42 one broken record forgiven (1), Z43 the audit's brain X unchecked (1), Z44 a brain on another simulation (1), Z45 no repeat (1), Z46
+//   the audit by another brain (1), Z47 an unknown end (1), Z48 NONE's balls unchecked (1), Z49 another recipe (1), Z50 four jobs (1), Z51 SP's line says more than SP (1), Z53 the reward off the clock (1),
+//   Z54 the validation on points (1). Z52 the register edited (1).
+//   FOUND, said plainly: (1) Z10 was 0 red at first: nobody in the replay of VX held a flipper past the coil's limit; a player who never lets go was added and the sabotage run again. (2) Two of this gate's own
+//   checks were wrong when first run and were mended before the sweep: one compared SCRIPTED on two tables whose gaps give the same play, the other took a sentence's own words for a leak.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -39,11 +51,11 @@ ok("!! VX, its record and Round V's command are untouched (by their sha); brain 
 console.log("\n2. VXR is VX with three changes");
 const T = (k) => X.tableX(k), sim = (k, seed, o = {}) => new VXR.PinballSimXR({ table: T(k), seed, strength: 0.5, timeLimit: 60, ...o });
 const XB = X.loadX(), polX = (() => { const p = new FlightPolicy({ hidden: [16, 16], obsDim: 6, actDim: 3 }); p.setParams(Float32Array.from(XB.weights)); return p; })();
-const CTL = { SCRIPTED: (t) => scriptedOn(t), NONE: () => none, X: () => (o) => { const a = polX.act(o); return [a[0] > 0, a[1] > 0]; } };
+const CTL = { SCRIPTED: (t) => scriptedOn(t), NONE: () => none, HELD: () => () => [true, true], X: () => (o) => { const a = polX.act(o); return [a[0] > 0, a[1] > 0]; } };
 const run = (s, c, log = null) => { while (!s.done) { const [l, r] = c(s.observe(), s); s.tick(l, r); if (log) log.push(s.x, s.y, s.vx, s.vy, s.flip[0].ang, s.flip[1].ang, s.play, s.points); } return s; };
-ok("!! with VX's flipper speed and cap and no catch it is Round V's PinballSimX to the bit, tick for tick (SCRIPTED, X and NONE, 4 tables each)", () => {
+ok("!! with VX's flipper speed and cap and no catch it is Round V's PinballSimX to the bit, tick for tick (SCRIPTED, X, NONE and a player who never lets go, so the coil's own limit bites, 4 tables each)", () => {
     let ticks = 0;
-    for (const p of ["SCRIPTED", "X", "NONE"]) for (const k of [361, 364, 367, 370]) {
+    for (const p of ["SCRIPTED", "X", "NONE", "HELD"]) for (const k of [361, 364, 367, 370]) {
         const a = [], b = [], s = run(new VX.PinballSimX({ table: T(k), seed: 890000 + k, strength: 0.5, timeLimit: 60 }), CTL[p](T(k)), a), q = run(sim(k, 890000 + k, { as: { omega: 16, cap: 84, catch: false } }), CTL[p](T(k)), b);
         if (J(a) !== J(b) || s.end !== q.end || s.launches !== q.launches) return false; ticks += a.length / 8;
     }
