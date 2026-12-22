@@ -50,6 +50,8 @@
 //   run a's packed input typed 6.917e-5, C4 section 220 saying H99 holds, C5 it calling P4 held, C6 its table reading U_TQ's default 1.245, C9 the
 //   red report's commit typed the fix's -> 1 red each; C7 the Intel key on U_TQN -> 2; C1 run a with U_TQN typed 664.241 ms (which would hold), C8
 //   the threshold 1.26 -> 3 each.
+// SECTION 222 (round 100's reader and rule, 2026-12-22): D6 the warm-up's slowest shape chosen, D8 h100 without the parity -> 1 red each; D7 one
+//   limit, 1.25, at every speed -> 2.
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -155,6 +157,21 @@ console.log("1. ON THE CPU");
         G.h97([G.readH99(r97(l219))]) === "no verdict" && G.h97([G.readH99(r97(p219))]) === "no verdict" && G.readH99(r97("section 219: U_TQN in the chain -- not asked (?ut=qn)", p219)).ratio === null &&
         G.readH99(r97(l215, p215)).ratio === null && G.readH99(r97(l215, p215)).parity === null && G.readH97(r97(l219, p219)).ratio === null &&
         G.readH99(r97(l219.replace("; with U_TQ 524.000 ms over 426.000 ms", "; U_TQ not run"), p219)).overUTQ === null && G.UTQN_NET === "render/upscale-net-r98.json");
+    // round 100 (section 222): readH100 reads the three quarter-size drives' pack lines and the packs' parity; chooseH100 the warm-up's shape; h100 the rule
+    const line222 = (net, by, p, base, chain) => `section 222: the quarter pack, ${net} by ${by} -- packQF ${p[0].toFixed(3)} ms (device); packQP ${p[1].toFixed(3)} ms (device); packQS ${p[2].toFixed(3)} ms (device); packQT ${p[3].toFixed(3)} ms (device); the half-size chain with its history and ${net} with ` +
+        ["packQF", "packQP", "packQS", "packQT"].map((k, q) => `${k} ${(chain + base + p[q]).toFixed(3)} ms`).join(", ") + `; with its history ${chain.toFixed(3)} ms on Windows/intel/gen-9`;
+    const p222 = "section 222: the packs' parity, U_TQN -- packQP input 2.100e-7 image 3.400e-6; packQS input 2.200e-7 image 3.500e-6; packQT input 2.300e-7 image 3.600e-6; bit for bit packQF's: packQP yes, packQS yes, packQT no";
+    const run100 = (p, chain, par = p222, by3 = true) => G.readH100(r97(...(by3 ? [line222("U_TQ", "the default", p, 50, chain), line222("U_TQ", "?ut=q", p, 50, chain)] : []), line222("U_TQN", "?ut=qn", p, 50, chain), par));
+    const F1 = run100([42, 20, 25, 18], 410), S1 = run100([58, 30, 33, 28], 530);
+    ok("!! readH100, section 222's rule: each drive's four packs and four chains, the ?ut=qn drive H100's, each shape's time summed over the three drives, each shape's parity; chooseH100 takes the least sum, tile on a tie or without all three drives; h100Limit 1.22 under 450 ms and 1.25 from it",
+        F1.counts === true && F1.drives.length === 3 && F1.qn.net === "U_TQN" && F1.qn.without === 410 && F1.qn.packs.ref === 42 && F1.qn.packs.pixel === 20 && F1.qn.packs.source === 25 && F1.qn.packs.tile === 18 && F1.qn.withs.ref === 502 && F1.qn.withs.pixel === 480 && F1.qn.withs.source === 485 && F1.qn.withs.tile === 478 &&
+        F1.packSum.pixel === 60 && F1.packSum.source === 75 && F1.packSum.tile === 54 && F1.parity.pixel.input === 2.1e-7 && F1.parity.source.image === 3.5e-6 && F1.parity.tile.holds === true &&
+        G.chooseH100(F1) === "tile" && G.chooseH100(run100([42, 17, 25, 18], 410)) === "pixel" && G.chooseH100(run100([42, 19, 16, 18], 410)) === "source" && G.chooseH100(run100([42, 18, 18, 18], 410)) === "tile" &&
+        G.chooseH100(run100([42, 1, 25, 18], 410, p222, false)) === "tile" && G.chooseH100(null) === "tile" && G.h100Limit(449.9) === 1.22 && G.h100Limit(450) === 1.25);
+    ok("!! ...h100: holds with parity and both runs' ratios within their limits (1.166 at 410 ms, 1.147 at 530); a fast run at 1.23 fails where a slow one at 1.23 holds; past 1.25 fails; the chosen shape's parity error fails and another's does not; no verdict without the ?ut=qn line, the parity line, a run or a shape; and a red run's lines give none",
+        G.h100([F1, S1], "tile") === "holds" && G.h100([run100([42, 20, 25, 44.3], 410)], "tile") === "fails" && G.h100([run100([42, 20, 25, 44.3], 410)], "pixel") === "holds" && G.h100([run100([58, 30, 33, 72], 530)], "tile") === "holds" && G.h100([F1, run100([58, 30, 33, 83], 530)], "tile") === "fails" &&
+        G.h100([run100([42, 20, 25, 18], 410, p222.replace("2.300e-7", "2.000e-5"))], "tile") === "fails" && G.h100([run100([42, 20, 25, 18], 410, p222.replace("3.600e-6", "2.000e-4"))], "tile") === "fails" && G.h100([run100([42, 20, 25, 18], 410, p222.replace("2.300e-7", "2.000e-5"))], "pixel") === "holds" &&
+        G.h100([G.readH100(r97(line222("U_TQ", "?ut=q", [42, 20, 25, 18], 50, 410), p222))], "tile") === "no verdict" && G.h100([run100([42, 20, 25, 18], 410, "x")], "tile") === "no verdict" && G.h100([], "tile") === "no verdict" && G.h100([F1], "block") === "no verdict" && G.h100([{ ...F1, counts: false }], "tile") === "no verdict");
     ok("  U_TH's device buffers: its input at full size is the largest, 141,004,800 bytes at 1920 x 1080 -- over the default binding too, so temporalDevice raises it",
         G.temporalBytes(1080, 1920, true) === 1920 * 1080 * 17 * 4 && G.temporalBytes(1080, 1920, true) > 134217728 && /fn k_down/.test(G.DOWN_WGSL) && /fn k_uphold/.test(G.UPHOLD_WGSL));
     // section 164: the rig's first 1080 runs printed 0.000 ms from passes that failed on the default binding limit, and readH71 read it

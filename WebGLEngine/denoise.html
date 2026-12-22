@@ -333,7 +333,10 @@ $("chain").onclick = async () => {
             // section 172: U_TH after the history, where it runs
             // round 90 (section 199): U_TQ after the history, where ?ut=q asks; section 219: with ?ut=qn the two rows are U_TQN's
             ...(r.temporalUTQ ? [[`${utLabel} after the history: the unclamped twin, the quarter pack, four layers, the upsample-by-4-hold-composite`, ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].map((k) => f(st[k])).join(" / ")],
-                                 [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUTQ)]] : []),
+                                 [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUTQ)],
+                                 // round 100 (section 222): the quarter pack's three shapes that read each value once, timed beside it
+                                 ["...the quarter pack reading each value once (round 100): a thread a pixel / a source / a pixel through a tile", ["packQP", "packQS", "packQT"].map((k) => f(st[k])).join(" / ")],
+                                 ["...and the same chain with each in the pack's place", ["pixel", "source", "tile"].map((k) => f(r.temporalUTQPacks[k])).join(" / ")]] : []),
             // section 215 (round 97): with ?ut=n the half-size rows below are U_TN's, not U_TH's
             ...(r.temporalUT ? [[`${utLabel} after the history: the unclamped twin, the pack, four layers, the upsample-hold-composite`, ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC"].map((k) => f(st[k])).join(" / ")],
                                 [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUT)],

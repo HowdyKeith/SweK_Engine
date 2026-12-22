@@ -366,6 +366,36 @@ export function readH99(rep) {
     return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null, adds, addsUTQ, ratioUTQ,
              overUTQ: adds !== null && addsUTQ !== null && addsUTQ > 0 ? adds / addsUTQ : null, input, image, parity };
 }
+/** Round 100 (section 222): the quarter pack's three shapes, in the order a tie is settled (section 222's fallback, tile, first). */
+export const H100_SHAPES = Object.freeze(["tile", "pixel", "source"]);
+/** H100's threshold for a run whose chain with its history takes `without` ms: H75_RATIO, and 1.22 under 450 ms, so a fast pair of runs leaves a slow one its 0.03. */
+export function h100Limit(without) { return without < 450 ? 1.22 : H75_RATIO; }
+/**
+ * SECTION 222's RULE (H100) over a realGpuRun report, off the denoiseUpscaleGPU gate's section 222 lines: every quarter-size drive's four pack times and
+ * its chain with its history and net under each ({ net, by, packs, withs, without }, `ref` the pack as round 90 wrote it), and each shape's parity on the
+ * device with U_TQN's weights. `qn` is the ?ut=qn drive, H100's; `packSum` each shape's time summed over the three drives, null unless all three gave it.
+ */
+export function readH100(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs"), NAMES = { packQF: "ref", packQP: "pixel", packQS: "source", packQT: "tile" };
+    const drives = [], parity = {};
+    const four = (t) => { const o = {}; for (const m of t.matchAll(/(packQ[FPST]) ([\d.]+) ms/g)) if (+m[2] > 0) o[NAMES[m[1]]] = +m[2]; return Object.keys(o).length === 4 ? o : null; };
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 222: the quarter pack, (U_TQN?) by (the default|\?ut=q|\?ut=qn) -- (.*); the half-size chain with its history and U_TQN? with (.*); with its history ([\d.]+) ms on /);
+        if (m) { const packs = four(m[3]), withs = four(m[4]); if (packs && withs && +m[5] > 0 && !drives.some((d) => d.by === m[2])) drives.push({ net: m[1], by: m[2], packs, withs, without: +m[5] }); }
+        const q = l.match(/^section 222: the packs' parity, U_TQN -- (.*)$/);
+        if (q && !Object.keys(parity).length) for (const k of q[1].matchAll(/(packQ[PST]) input ([\d.e+-]+) image ([\d.e+-]+)/g)) parity[NAMES[k[1]]] = { input: +k[2], image: +k[3], holds: +k[2] <= 1e-5 && +k[3] <= 1e-4 };
+    }
+    const qn = drives.find((d) => d.by === "?ut=qn" && d.net === "U_TQN") || null;
+    const packSum = drives.length === 3 ? Object.fromEntries(H100_SHAPES.map((k) => [k, drives.reduce((a, d) => a + d.packs[k], 0)])) : null;
+    return { commit: base.commit, counts: base.counts, drives, qn, packSum, parity };
+}
+/** Section 222's choice, made on the warm-up's reading alone: the shape whose times over its three quarter-size drives sum least; tile without a full reading. */
+export function chooseH100(w) { return w && w.packSum ? H100_SHAPES.reduce((a, k) => (w.packSum[k] < w.packSum[a] ? k : a)) : "tile"; }
+/** H100 for `shape` over the runs that count: "holds" when in every run its parity holds and its ratio is within h100Limit of that run's chain; "no verdict" without a full reading. */
+export function h100(runs, shape) {
+    if (!runs.length || !H100_SHAPES.includes(shape) || !runs.every((r) => r.counts && r.qn && r.parity[shape])) return "no verdict";
+    return runs.every((r) => r.parity[shape].holds && r.qn.withs[shape] / r.qn.without <= h100Limit(r.qn.without)) ? "holds" : "fails";
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

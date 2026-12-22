@@ -3359,8 +3359,8 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-quarter-pack",
         blocker: "OPEN",
-        what: "Not registered. Cut PACKQ_FAST_WGSL's cost on the Intel (section 220): it is the largest part of what U_TQ and U_TQN add there, 41.6 ms of 91 and 57.9 of 134, because it computes all sixteen full-size values of each of the 17 channels from the chain's buffers. A round of its own for both nets, bit for bit or within the parity bounds, the ratio held under 1.25 on a slow run as well as a fast one; then U_TQN's chain check is asked again.",
-        how: "A pre-registration first (its threshold, its runs under section 209's rule, and what a slow GPU does to the ratio), then the pass, the parity rows, and the Intel's runs.",
+        what: "Round 100, registered (section 222) and coded: the quarter pack reading each full-size value once, as vec4s, in three shapes -- packQP a thread a quarter pixel, packQS a thread a source, packQT a thread a pixel writing through workgroup memory -- timed beside PACKQ_FAST_WGSL in every quarter-size drive. PACKQ_FAST_WGSL reads one float at a time, 26 a full-size pixel, and is the largest part of what U_TQ and U_TQN add on the Intel (section 220: 41.6 ms of 91, 57.9 of 134).",
+        how: "Keith's Intel: npm install in tools/render-qa, then realGpuRun --only denoise as denoise-rig-s222-w-intel.json (the warm-up, which chooses the shape by its three drives' summed times and never counts), -a-, -b-, ... to the second run that counts or six. Each committed unread; readH100, chooseH100 and h100 read them for section 223. H100: parity, and the chain with U_TQN at most 1.25 x the chain, 1.22 where the chain takes under 450 ms.",
         why: "Section 219 named it for this outcome. U_TQN is 1.30 % better than U_TQ and costs the same; both sit at the threshold.",
     },
     {

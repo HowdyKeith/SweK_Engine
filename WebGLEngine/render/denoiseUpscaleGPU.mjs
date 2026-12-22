@@ -809,6 +809,8 @@ export function albedoTable(scene) {
     scene.forEach((s, k) => { let c = [1, 1, 1]; if (!s.emit) { const src = s.roughness !== undefined ? (s.F0 ?? 1) : s.albedo; c = typeof src === "number" ? [src, src, src] : src; } out.set(c, k * 3); });
     return out;
 }
+/** Round 100 (section 222): albedoTable padded to a vec4 a sphere, for the packs that read vec4s. */
+export function albedoTable4(scene) { const t = albedoTable(scene), out = new Float32Array(scene.length * 4); for (let k = 0; k < scene.length; k++) out.set(t.subarray(k * 3, k * 3 + 3), k * 4); return out; }
 /** PACKH_WGSL's uniform: the half and full sizes, then the newest eye and its forward axis (depth's), at W x H. Round 90 (section 199): `sc` 4 for U_TQ's quarter size. */
 export function packUniform(S, eye, W, H, sc = 2) {
     const B = cameraBasis({ ...S, eye }), b = new ArrayBuffer(48), u = new Uint32Array(b), f = new Float32Array(b);
@@ -878,6 +880,98 @@ fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg
     xh[i] = s / 16.0;
 }
 `;
+/**
+ * Round 100 (section 222): THE QUARTER PACK, EACH VALUE READ ONCE. PACKQ_FAST_WGSL's threads read one float at a time, 26 a full-size pixel for
+ * 20 different ones; these read every buffer as vec4s (the histories and the albedo table one a pixel or sphere, the first hits two a pixel, the
+ * frame three for four pixels), 5.75 a pixel. Every channel's sixteen values are summed in PACKQ_FAST_WGSL's order, row by row from zero, and
+ * divided by 16, with chan()'s rules. The three differ only in how the work is cut and written:
+ *   pixel   one thread a quarter-size pixel, 64 to a group along x, writing its own 17 values
+ *   source  four threads a quarter-size pixel, one a source -- the history, its twin, the frame, the first hits -- the source fixed for a group (z)
+ *   tile    pixel, its values put in workgroup memory and, after a barrier, written by the group's 64 threads in order, neighbours together
+ */
+export const PACKQ_SHAPES = Object.freeze({ pixel: "packQP", source: "packQS", tile: "packQT" });
+export const PACKQ_GROUP = 64;
+export const PACKQ4_SHARED = /* wgsl */`
+struct K { w:u32, h:u32, W:u32, H:u32, eye:vec4<f32>, fwd:vec4<f32> };
+@group(0) @binding(0) var<storage,read> histC:array<vec4<f32>>;  // W x H: Bt's light and n
+@group(0) @binding(1) var<storage,read> histU:array<vec4<f32>>;  // W x H: the same accumulation unclamped
+@group(0) @binding(2) var<storage,read> cur:array<vec4<f32>>;    // W x H x 3 floats, three vec4s for four pixels of a row (W divides by 4)
+@group(0) @binding(3) var<storage,read> geo:array<vec4<f32>>;    // W x H x 2: position and the normal's x; the normal's y and z, the sphere, a spare
+@group(0) @binding(4) var<storage,read> alb:array<vec4<f32>>;    // one a sphere
+@group(0) @binding(5) var<storage,read_write> xh:array<f32>;     // w x h x ${UTH_CHANNELS}
+@group(0) @binding(6) var<uniform> u:K;
+
+struct Guides { a:vec4<f32>, b:vec4<f32> };   // the albedo and depth's d / (1 + d); the normal
+
+// each: the sum over the 4 x 4 block whose first full-size pixel is p, row by row from zero
+fn sumClamped(p:u32) -> vec4<f32> {
+    var s = vec4<f32>(0.0);
+    for (var dy = 0u; dy < 4u; dy++) { for (var dx = 0u; dx < 4u; dx++) { let v = histC[p + dy * u.W + dx]; s = s + vec4<f32>(v.xyz, v.w / f32(${UTH_FRAMES}u)); } }
+    return s;
+}
+fn sumUnclamped(p:u32) -> vec4<f32> {
+    var s = vec4<f32>(0.0);
+    for (var dy = 0u; dy < 4u; dy++) { for (var dx = 0u; dx < 4u; dx++) { s = s + histU[p + dy * u.W + dx]; } }
+    return s;
+}
+fn sumFrame(p:u32) -> vec3<f32> {
+    var s = vec3<f32>(0.0);
+    for (var dy = 0u; dy < 4u; dy++) {
+        let i = (p + dy * u.W) / 4u * 3u; let a = cur[i]; let b = cur[i + 1u]; let c = cur[i + 2u];
+        s = s + a.xyz; s = s + vec3<f32>(a.w, b.x, b.y); s = s + vec3<f32>(b.z, b.w, c.x); s = s + c.yzw;
+    }
+    return s;
+}
+fn sumGuides(p:u32) -> Guides {
+    var a = vec4<f32>(0.0); var b = vec4<f32>(0.0);
+    for (var dy = 0u; dy < 4u; dy++) { for (var dx = 0u; dx < 4u; dx++) {
+        let o = (p + dy * u.W + dx) * 2u; let g0 = geo[o]; let g1 = geo[o + 1u];
+        if (g1.z < 0.0) { a = a + vec4<f32>(1.0, 1.0, 1.0, 0.0); }
+        else {
+            let d = max(dot(g0.xyz - u.eye.xyz, u.fwd.xyz), 0.0);
+            a = a + vec4<f32>(alb[u32(g1.z)].xyz, d / (1.0 + d)); b = b + vec4<f32>(g0.w, g1.x, g1.y, 0.0);
+        }
+    } }
+    return Guides(a, b);
+}
+`;
+if (GEO_STRIDE !== 8) throw new Error("denoiseUpscaleGPU: PACKQ4_SHARED reads the first hits as two vec4s a pixel");
+const PACKQ_WHERE = `    let q = g.x + g.y * nwg.x * ${PACKQ_GROUP}u; let p = 4u * (q / u.w) * u.W + 4u * (q % u.w);
+`;
+export const PACKQ_PIXEL_WGSL = PACKQ4_SHARED + `@compute @workgroup_size(${PACKQ_GROUP},1,1)
+fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg:vec3<u32>) {
+${PACKQ_WHERE}    if (q >= u.w * u.h) { return; }
+    let o = q * ${UTH_CHANNELS}u; let c = sumClamped(p) / 16.0; let n = sumUnclamped(p) / 16.0; let f = sumFrame(p) / 16.0; let s = sumGuides(p); let a = s.a / 16.0; let b = s.b / 16.0;
+    xh[o] = c.x; xh[o + 1u] = c.y; xh[o + 2u] = c.z; xh[o + 3u] = n.x; xh[o + 4u] = n.y; xh[o + 5u] = n.z; xh[o + 6u] = f.x; xh[o + 7u] = f.y; xh[o + 8u] = f.z; xh[o + 9u] = c.w;
+    xh[o + 10u] = a.x; xh[o + 11u] = a.y; xh[o + 12u] = a.z; xh[o + 13u] = b.x; xh[o + 14u] = b.y; xh[o + 15u] = b.z; xh[o + 16u] = a.w;
+}
+`;
+export const PACKQ_SOURCE_WGSL = PACKQ4_SHARED + `@compute @workgroup_size(${PACKQ_GROUP},1,1)
+fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg:vec3<u32>) {
+${PACKQ_WHERE}    if (q >= u.w * u.h) { return; }
+    let o = q * ${UTH_CHANNELS}u;
+    if (g.z == 0u) { let c = sumClamped(p) / 16.0; xh[o] = c.x; xh[o + 1u] = c.y; xh[o + 2u] = c.z; xh[o + 9u] = c.w; }
+    else if (g.z == 1u) { let n = sumUnclamped(p) / 16.0; xh[o + 3u] = n.x; xh[o + 4u] = n.y; xh[o + 5u] = n.z; }
+    else if (g.z == 2u) { let f = sumFrame(p) / 16.0; xh[o + 6u] = f.x; xh[o + 7u] = f.y; xh[o + 8u] = f.z; }
+    else { let s = sumGuides(p); let a = s.a / 16.0; let b = s.b / 16.0; xh[o + 10u] = a.x; xh[o + 11u] = a.y; xh[o + 12u] = a.z; xh[o + 13u] = b.x; xh[o + 14u] = b.y; xh[o + 15u] = b.z; xh[o + 16u] = a.w; }
+}
+`;
+export const PACKQ_TILE_WGSL = PACKQ4_SHARED + `var<workgroup> tile:array<f32, ${PACKQ_GROUP * UTH_CHANNELS}>;
+
+@compute @workgroup_size(${PACKQ_GROUP},1,1)
+fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(local_invocation_id) l:vec3<u32>, @builtin(num_workgroups) nwg:vec3<u32>) {
+${PACKQ_WHERE}    let all = u.w * u.h * ${UTH_CHANNELS}u; let first = (q - l.x) * ${UTH_CHANNELS}u;
+    if (q < u.w * u.h) {
+        let o = l.x * ${UTH_CHANNELS}u; let c = sumClamped(p) / 16.0; let n = sumUnclamped(p) / 16.0; let f = sumFrame(p) / 16.0; let s = sumGuides(p); let a = s.a / 16.0; let b = s.b / 16.0;
+        tile[o] = c.x; tile[o + 1u] = c.y; tile[o + 2u] = c.z; tile[o + 3u] = n.x; tile[o + 4u] = n.y; tile[o + 5u] = n.z; tile[o + 6u] = f.x; tile[o + 7u] = f.y; tile[o + 8u] = f.z; tile[o + 9u] = c.w;
+        tile[o + 10u] = a.x; tile[o + 11u] = a.y; tile[o + 12u] = a.z; tile[o + 13u] = b.x; tile[o + 14u] = b.y; tile[o + 15u] = b.z; tile[o + 16u] = a.w;
+    }
+    workgroupBarrier();
+    for (var j = 0u; j < ${UTH_CHANNELS}u; j++) { let v = j * ${PACKQ_GROUP}u + l.x; if (first + v < all) { xh[first + v] = tile[v]; } }
+}
+`;
+/** The round 100 packs' dispatch for an h x w quarter-size pack: [x, y, z] groups, x at most 65535; `source` has four along z. */
+export function packQGroups(shape, h, w) { const n = Math.ceil(h * w / PACKQ_GROUP), x = Math.min(n, 65535); return [x, Math.ceil(n / x), shape === "source" ? 4 : 1]; }
 /** PACKH_FAST_WGSL's dispatch for an h x w half-size pack: [x, y] groups, x at most 65535. */
 export function packFastGroups(h, w) { const n = Math.ceil(h * w * UTH_CHANNELS / PACKH_FAST_GROUP), x = Math.min(n, 65535); return [x, Math.ceil(n / x)]; }
 export const UPHOLD_COMP_WGSL = /* wgsl */`
@@ -972,7 +1066,8 @@ export class DenoiseUpscaleGPU {
                                   ["tinit", FILL_TILEINIT_WGSL], ["tile", FILL_TILE_WGSL], ["tleft", FILL_TILELEFT_WGSL],
                                   ["ltinit", FILL_LTINIT_WGSL], ["ltargs", FILL_LTARGS_WGSL], ["ltile", FILL_LTILE_WGSL],
                                   ["packH", PACKH_WGSL], ["packHF", PACKH_FAST_WGSL], ["upholdC", UPHOLD_COMP_WGSL],
-                                  ["packQF", PACKQ_FAST_WGSL], ["upholdQC", UPHOLDQ_COMP_WGSL]]) {
+                                  ["packQF", PACKQ_FAST_WGSL], ["upholdQC", UPHOLDQ_COMP_WGSL],
+                                  ["packQP", PACKQ_PIXEL_WGSL], ["packQS", PACKQ_SOURCE_WGSL], ["packQT", PACKQ_TILE_WGSL]]) {
             const p = this.p[k] = device.compute({ wgsl });
             if (p && p.error) throw new Error(`render/denoiseUpscaleGPU: the ${k} kernel did not compile -- ${p.error}`);
         }
@@ -1217,13 +1312,19 @@ export class DenoiseUpscaleGPU {
     // U_TH's buffers at W x H and its passes after the history: pack, four layers at half size, the upsample, hold and composite
     _utBufs(S, eye, W, H) {
         const dev = this.device, sc = this.utScale, w = W / sc, h = H / sc, mk = (k) => dev.buffer({ data: new Float32Array(k), usage: ["storage"] });
-        return { w, h, sc, xh: mk(w * h * UTH_CHANNELS), outs: this.ut.map((u) => mk(w * h * u.L.Cout)), alb: dev.buffer({ data: albedoTable(S.scene), usage: ["storage"] }),
+        return { w, h, sc, xh: mk(w * h * UTH_CHANNELS), outs: this.ut.map((u) => mk(w * h * u.L.Cout)), alb: dev.buffer({ data: albedoTable(S.scene), usage: ["storage"] }), alb4: sc === 4 ? dev.buffer({ data: albedoTable4(S.scene), usage: ["storage"] }) : null,
                  uP: dev.buffer({ data: packUniform(S, eye, W, H, sc), usage: "uniform" }), uU: dev.buffer({ data: u4(W, H, w, h), usage: "uniform" }),
                  uL: this.ut.map((u) => dev.buffer({ data: new Uint8Array(packFastUniforms({ H: h, W: w, layer: u.L }).buffer), usage: "uniform" })) };
     }
-    _utFree(b) { for (const x of [b.xh, ...b.outs, b.alb, b.uP, b.uU, ...b.uL]) x.destroy(); }
+    _utFree(b) { for (const x of [b.xh, ...b.outs, b.alb, ...(b.alb4 ? [b.alb4] : []), b.uP, b.uU, ...b.uL]) x.destroy(); }
     // round 76: `fast` the coalesced pack, PACKH_FAST_WGSL; round 75's PACKH_WGSL otherwise
-    _utPack(pass, b, histC, histU, cur, geo, fast = false) {
+    // round 100 (section 222): `shape`, "pixel" | "source" | "tile", U_TQ's pack reading vec4s, one of PACKQ_SHAPES in PACKQ_FAST_WGSL's place
+    _utPack(pass, b, histC, histU, cur, geo, fast = false, shape = null) {
+        if (shape) {
+            const k = this.p[PACKQ_SHAPES[shape]];
+            k.bind("histC", histC).bind("histU", histU).bind("cur", cur).bind("geo", geo).bind("alb", b.alb4).bind("xh", b.xh).bind("u", b.uP);
+            pass.dispatch(k, packQGroups(shape, b.h, b.w)); return Object.keys(PACKQ_SHAPES).find((n) => this.p[PACKQ_SHAPES[n]] === k);   // the shape dispatched
+        }
         // round 90: U_TQ has the coalesced quarter pack only
         const k = b.sc === 4 ? this.p.packQF : fast ? this.p.packHF : this.p.packH;
         if (b.sc === 4) fast = true;
@@ -1241,7 +1342,10 @@ export class DenoiseUpscaleGPU {
      */
     async accumulate(S, eyes, frames, W, H, { clamp = true, geo = null, full = null, tile = true, ut = false, pack = "fast" } = {}) {
         // section 175: the coalesced pack (round 76) by default; round 75's loop pack, the reference it is held to, by name
-        if (!["loop", "fast"].includes(pack)) throw new Error(`render/denoiseUpscaleGPU.accumulate: the pack is "loop" (round 75's) or "fast" (round 76's) -- got ${JSON.stringify(pack)}`);
+        // round 100 (section 222): and for a quarter-size net one of PACKQ_SHAPES by name
+        const shape = Object.hasOwn(PACKQ_SHAPES, pack) ? pack : null;
+        if (!shape && !["loop", "fast"].includes(pack)) throw new Error(`render/denoiseUpscaleGPU.accumulate: the pack is "loop" (round 75's) or "fast" (round 76's), or for a quarter-size net "pixel", "source" or "tile" (round 100's) -- got ${JSON.stringify(pack)}`);
+        if (shape && !(ut && this.utScale === 4)) throw new Error(`render/denoiseUpscaleGPU.accumulate: the ${shape} pack is a quarter-size net's -- it needs { ut: true } and setUT with scale 4`);
         if (ut && !this.ut) throw new Error("render/denoiseUpscaleGPU.accumulate: { ut: true } needs setUT(net) first");
         if (ut && (W % 2 || H % 2 || !clamp)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TH runs on Bt's clamped history at an even size");
         if (ut && this.utScale === 4 && (W % 4 || H % 4)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TQ runs at a size that divides by 4");
@@ -1258,7 +1362,7 @@ export class DenoiseUpscaleGPU {
         // section 172: U_TH's unclamped twin of the history, beside it a frame, and its buffers
         const U0 = ut ? mk(n * 4) : null, U1 = ut ? mk(n * 4) : null, dstU = ut ? mk(n * 3) : null, uAcU = ut ? eyes.map((eye, f) => dev.buffer({ data: accumUniform(S, eyes[Math.max(f - 1, 0)], eye, W, H, { clamp: false }), usage: "uniform" })) : [];
         const ub = ut ? this._utBufs(S, eyes[F - 1], W, H) : null;
-        let lastU = null;
+        let lastU = null, ranShape = null;   // round 100: the quarter pack's shape as dispatched, null for rounds 75, 76 and 90's packs
         const fc = full ? dev.buffer({ data: Float32Array.from(full.cov), usage: ["storage"] }) : mk(n), fE = full ? dev.buffer({ data: Float32Array.from(full.E), usage: ["storage"] }) : mk(n * 3);
         let last = null;
         const skyG = new Float32Array(n * GEO_STRIDE); for (let p = 0; p < n; p++) skyG[p * GEO_STRIDE + 6] = -1;
@@ -1276,7 +1380,7 @@ export class DenoiseUpscaleGPU {
             }
             last = a; lastU = ua;
             this.p.final.bind("hist", a).bind("cov", fc).bind("emis", fE).bind("dst", dst).bind("u", uF); pass.dispatch(this.p.final, groups(W, H));
-            if (ut) { this._utPack(pass, ub, a, ua, cur, G[F - 1], pack === "fast"); for (let i = 0; i < 4; i++) this._utLayer(pass, ub, i); this._utHold(pass, ub, a, fc, fE, dstU); }
+            if (ut) { ranShape = this._utPack(pass, ub, a, ua, cur, G[F - 1], pack === "fast", shape); for (let i = 0; i < 4; i++) this._utLayer(pass, ub, i); this._utHold(pass, ub, a, fc, fE, dstU); }
             pass.clear([0, 0, 0, 1]);
         }, { offscreen: true });
         const h = new Float32Array(await dev.read(last)), y = Float64Array.from(new Float32Array(await dev.read(dst)));
@@ -1286,7 +1390,7 @@ export class DenoiseUpscaleGPU {
         let utOut = null;
         if (ut) {
             const hu = new Float32Array(await dev.read(lastU)), Au = new Float64Array(n * 3); for (let p = 0; p < n; p++) for (let c = 0; c < 3; c++) Au[p * 3 + c] = hu[p * 4 + c];
-            utOut = { y: Float64Array.from(new Float32Array(await dev.read(dstU))), xh: new Float32Array(await dev.read(ub.xh)), rh: new Float32Array(await dev.read(ub.outs[3])), Au, pack: ub.sc === 4 ? "quarter" : pack, scale: ub.sc };
+            utOut = { y: Float64Array.from(new Float32Array(await dev.read(dstU))), xh: new Float32Array(await dev.read(ub.xh)), rh: new Float32Array(await dev.read(ub.outs[3])), Au, pack: ranShape || (ub.sc === 4 ? "quarter" : pack), scale: ub.sc };
             for (const bb of [U0, U1, dstU, ...uAcU]) bb.destroy(); this._utFree(ub);
         }
         for (const bb of [bS, ...G, ...uCam, ...src, cur, ...uSh, ...uAc, H0, H1, dst, uF, fc, fE, sky]) bb.destroy();
@@ -1363,18 +1467,22 @@ export class DenoiseUpscaleGPU {
             packH: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB),
             packHF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
             packQF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
+            // round 100 (section 222): the same pack in its three shapes, timed beside it, in no sum of the default's
+            packQP: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "pixel"),
+            packQS: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "source"),
+            packQT: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "tile"),
             ut0: (pass) => this._utLayer(pass, utB, 0), ut1: (pass) => this._utLayer(pass, utB, 1), ut2: (pass) => this._utLayer(pass, utB, 2), ut3: (pass) => this._utLayer(pass, utB, 3),
             upholdC: (pass) => this._utHold(pass, utB, hB, cF, eF, outB),
             upholdQC: (pass) => this._utHold(pass, utB, hB, cF, eF, outB),
         });
         // round 90 (section 199): U_TQ's steps are its own -- the twin, the quarter pack, four layers at quarter size, the upsample by 4
-        const UT_STEPS = !this.ut ? [] : this.utScale === 4 ? ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"] : ["accumU", "packH", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"];
+        const UT_STEPS = !this.ut ? [] : this.utScale === 4 ? ["accumU", "packQF", "packQP", "packQS", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"] : ["accumU", "packH", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"];
         const step = { covHalf: [], covFull: [], fill: [], rest: [], whole: [], hits: [], shift: [], accum: [], final: [], fillList: [], wholeList: [], fillTile: [], wholeTile: [], fillLTile: [], wholeLTile: [], covHalfB: [], covFullB: [], restToT: [], restEasu: [], restComp: [], restToTFree: [], restEasuQ: [], restEasuComp: [], accumT: [], restF: [], ...Object.fromEntries(UT_STEPS.map((k) => [k, []])) }, clock = {};
         // round 42 (section 110): the rest steps record which of this runner's pipelines they dispatched, so a split step is held to its
         // one kernel -- through a thin wrapper on those steps alone, so no other step's timing changes
         const nameOf = (pipe) => Object.keys(this.p).find((n) => this.p[n] === pipe) || "?", dispatched = {};
         const run = async (k, ops, passes) => {
-            const dc = stamps && passes <= 30, seen = /^rest|^accumT$/.test(k) ? [] : null;   // round 48: and the tiled accumulation
+            const dc = stamps && passes <= 30, seen = /^rest|^accumT$|^packQ/.test(k) ? [] : null;   // round 48: and the tiled accumulation; round 100: and the quarter packs, whose outputs are the same bits
             await gpu.queue.onSubmittedWorkDone();
             const t0 = now(), res = dev.frame(({ pass }) => {
                 ops(seen ? { dispatch: (pipe, wg) => { seen.push(nameOf(pipe)); pass.dispatch(pipe, wg); } } : pass);
@@ -1485,7 +1593,10 @@ export async function timeHalfChain({ device, net, newAdapter, kernels, S, w, h,
              temporal: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.final]),
              // section 172: the same with U_TH after the history -- its twin accumulation, pack, four layers and upsample-hold-composite, no final
              // round 90 (section 199): with U_TQ (scale 4), its own sum -- the twin, the quarter pack, four layers, the upsample by 4 -- and not U_TH's two
-             ...(ut && ut.scale === 4 ? { temporalUTQ: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packQF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC]) } : {}),
+             ...(ut && ut.scale === 4 ? { temporalUTQ: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packQF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC]),
+                        // round 100 (section 222): the same sum with each of the pack's three shapes in PACKQ_FAST_WGSL's place
+                        temporalUTQPacks: Object.fromEntries(Object.entries(PACKQ_SHAPES).map(([k, step]) => [k,
+                            sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st[step], st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC])])) } : {}),
              ...(ut && ut.scale !== 4 ? { temporalUT: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packH, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]),
                         // round 76 (section 174): the same with the coalesced pack in round 75's pack's place
                         temporalUTF: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packHF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]) } : {}),
