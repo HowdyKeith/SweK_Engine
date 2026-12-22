@@ -285,3 +285,13 @@ Each is then read once with `node tools/flyDayStage1bAgg.mjs` on both files.
 **NOT CHECKED:** the card's values (key path only; section 47's C4 is the card-to-key link); other scales between 1 and 526; a denser lattice, or lattice units with receptive fields matched to the dense ones; the left eye; any timing.
 
 **Order.** This round's code and gate are written after stage 1b's runs finish (so as not to load the CPU under them), then the round runs, is committed unread and is read once with its reader. Stage 1b's read comes first.
+
+### 8.1 The scale round's code (written while stage 1b ran; not run)
+
+The code:
+- `tools/flyGfScaleRun.mjs`: the runner. It prints no row, and runs four worker processes on the key path.
+- `tools/flyGfScaleAgg.mjs`: the one reader. It takes the registered reference (90 spikes, first at 1.5205 s) by default, and a gate may pass a scripted one.
+- `tools/ship/flyGfScale-selfcheck.mjs`: the pure gate, **27/27**.
+- `tools/flyGfScaleSweep.mjs`: the sweep, **30/30 red**. Eight mutants were green on the first sweep (the key path's settings, G1's scale, frameOf's rounding, the cut-flight and reference-time checks, H3's bound, the two claims), and one did not apply. Checks were added for each.
+
+The gate's runner check uses point-sampled values, plus one key-path frame that is bit-equal to `flyEyeLattice.keyValues` (PASS, the ball in view). No registered flight has been run. The run waits for stage 1b's runs to finish.
