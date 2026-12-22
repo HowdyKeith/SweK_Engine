@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 531,
+ "count": 532,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2570,6 +2570,13 @@
    "t": "SweK &middot; Ragdoll &mdash; a rig is a joint graph",
    "d": "",
    "g": "box3d",
+   "p": 0
+  },
+  {
+   "f": "rain-garden.html",
+   "t": "SweK The Rain Garden",
+   "d": "A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. Send a predator and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.",
+   "g": "flybrain",
    "p": 0
   },
   {
