@@ -1,11 +1,14 @@
 // WebGLEngine/tools/ship/flyDay.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyDay-selfcheck.mjs (pure) and tools/ship/flyDayRun-selfcheck.mjs (the page). Registered first:
 // brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1 (committed before this file existed).
 //
-//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
+//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
 // --stage 1b (section 7) runs ONE arm a file (--lead sky or runup): the 30 fresh runs (seeds 11 to 20) and the two not-blind extras (PASS 1 and 9), and D2 with that lead.
 // --stage 2 (section 9) runs the orient act's registered card lives (brain/flyDayOrientPage.orientActOnCard: PLASTIC draw 1 with its committed weights, FAR, lives k 0 and 1, the cube at 256): every tick's
 //   card-against-key difference (C1), the whole band every 100th tick, and the tick's clock (T, read on a hardware adapter only). Read by tools/flyDayStage2Agg.mjs with the key-path file.
 //   With --tryout: one life that is not registered (610000001), cut to 30 ticks.
+// --stage 3 (section 10) runs the forage act's registered card days on the page (brain/flyDayForagePage.forageActOnPage: RECOV draw 9 with its committed weights, lives k 0 and 1, the alternating order;
+//   the page fetches the three committed files and checks their sha256s): every visit in full, for C1 against the key-path file's card block (tools/flyDayStage3Agg.mjs). Nothing is rendered, so any
+//   adapter will do; --size and --lead are refused. With --tryout: one day that is not registered (630000001).
 //
 // A DAY IN THE LIFE, STAGE 1, MEASURED. Writes the raw run and PRINTS NO ROW: the rows are read once, afterwards, by tools/flyDayStage1Agg.mjs (committed before the run).
 //   * THE PAGE (tools/ship/webgpuHarness.runInEngineOrigin): brain/flyDayPage.threatActOnCard over the 30 registered runs (LOOM, RECEDE, PASS x seeds 1 to 10) with the takeoff on and the three pictures drawn on
@@ -34,6 +37,7 @@ import * as D from "../../brain/flyDay.mjs";
 import { createFastModel } from "../../brain/flyModelFast.mjs";
 import * as W from "../../brain/flyDayCompass.mjs";
 import { committedWeights } from "../flyDayOrientRun.mjs";
+import * as S3 from "../../brain/flyDayForage.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
@@ -48,10 +52,12 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
-    if (stage !== "1" && stage !== "1b" && stage !== "2") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7) or 2 (section 9)`);
+    if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9) or 3 (section 10)`);
     const lead = v["--lead"] === undefined ? null : String(v["--lead"]);
     if (stage === "1" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 1 has no lead-in");
     if (stage === "2" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 2 is the orient act");
+    if (stage === "3" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 3 is the forage act");
+    if (stage === "3" && v["--size"] !== undefined) return bad("--size is the cube's: stage 3 renders nothing");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -104,6 +110,28 @@ export async function runDay2({ size = W.DAY_ORIENT.card.size, hardware = false,
         size: page.size, arm: page.arm, draw: L.draw, weights, ticksCut: ticks, lives: page.lives, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 3's page script: the forage act's days on the page (section 10). Nothing is rendered. */
+export const PAGE_SCRIPT_3 = `async (a) => {
+    const P = await import("/brain/flyDayForagePage.mjs");
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const kit = await P.loadKit();
+    let done = 0;
+    const r = await P.forageActOnPage({ kit, fly: a.fly, lives: a.lives, canvases: { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, onLife: () => { console.log("[swek-step] day " + (++done)); } });
+    return { r, errs: [] };
+}`;
+/** Stage 3's days: the registered card lives, or the try-out's one unregistered life. Pure. */
+export const lives3Of = (tryout) => (tryout ? [S3.DAY_FORAGE.tryout[0]] : S3.DAY_FORAGE.card.lives.map((k) => S3.DAY_FORAGE.lives[k]));
+/** Stage 3 on the page (section 10's C1). */
+export async function runDay3({ hardware = false, tryout = false, kit = {}, engineRoot = ENG } = {}) {
+    const K = { runPage: runInEngineOrigin, hardwareArgs: HARDWARE_ARGS, ...kit }, fly = S3.DAY_FORAGE.card.fly, lives = lives3Of(tryout);
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, args: { fly, lives }, script: PAGE_SCRIPT_3, ...(hardware ? { launchArgs: [...K.hardwareArgs] } : {}) });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const page = rr.result.r;
+    return { skipped: false, failed: false, round: "fly-day-stage3-card", section: S3.DAY_FORAGE.section, registration: S3.REGISTRATION, tryout, adapter: describeAdapter(rr.adapter), software: rr.software !== false,
+        hardwareAsked: !!hardware, fly: page.fly, lives: page.lives, pageErrors: rr.pageErrors || [] };
+}
+
 /** The node re-run of a page run's Giant Fiber: readNAct's scale and gfSimulate on the page's own N_act series. Pure. */
 export function rerunGf(run, nUnits, { w = B.FRAME.w, h = B.FRAME.h } = {}) {
     const scale = (w * h) / nUnits, g = M.gfSimulate(run.nAct.map((v) => v * scale));
@@ -138,9 +166,16 @@ export async function main(argv, io) {
     if (cli.errors.length) { for (const l of refusalLines("flyDay", cli.errors, DAY_SPEC)) io.err(l); return 2; }
     const o = readOptions(cli.values, cli.flags);
     if (!o.ok) { for (const l of refusalLines("flyDay", [o.message], DAY_SPEC)) io.err(l); return 2; }
-    const r = o.opts.stage === "2" ? await runDay2({ size: o.opts.size, hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    const r = o.opts.stage === "2" ? await runDay2({ size: o.opts.size, hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "3" ? await runDay3({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
     if (r.skipped) { io.err(`${TAG} no WebGPU page here: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "3") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.lives.length} card days${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 3, adapter ${r.software ? "SOFTWARE" : "hardware"}; no row is printed here (tools/flyDayStage3Agg.mjs reads it with the key-path file)`);
+        return 0;
+    }
     if (o.opts.stage === "2") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }

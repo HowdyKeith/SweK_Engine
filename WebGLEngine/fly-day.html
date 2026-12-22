@@ -6,8 +6,10 @@
 <meta name="demo:title" content="A Day in the Life of a Fly: the Threat">
 <meta name="demo:desc" content="A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.">
 <title>SweK A Day in the Life: the Threat</title>
-<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1 and 2 of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1) and the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
-     the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1, 2 and 3 of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1), the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
+     the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only) and the forage act (section 10;
+     brain/flyDayForagePage.forageActOnPage, the same code tools/ship/flyDay.mjs --stage 3 runs; its "Measure" plays RECOV draw 9's two registered card days and prints their returns: C1 is read by
+     tools/flyDayStage3Agg.mjs against the key path's file, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -29,7 +31,7 @@
 <body>
 <header>
   <h1>A Day in the Life</h1>
-  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option></select></label>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option></select></label>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
   <label>seed <input id="seed" type="number" min="1" max="20" value="1"></label>
@@ -40,6 +42,10 @@
   <label>fly <select id="fly"><option value="PLASTIC-1">learned compass, draw 1</option><option value="PLASTIC-2">draw 2</option><option value="PLASTIC-3">draw 3</option><option value="PLASTIC-4">draw 4</option><option value="HAND">the rule set by hand</option><option value="OFF">vision off (path integration)</option></select></label>
   <label>landmarks <select id="arm"><option value="far">far (300 cm)</option><option value="near">near (20 cm)</option></select></label>
   <label>life <input id="life" type="number" min="0" max="99" value="0"></label>
+  </span>
+  <span id="forageControls" style="display:none">
+  <label>fly <select id="forageFly"></select></label>
+  <label>day <input id="forageLife" type="number" min="0" max="199" value="0"></label>
   </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
   <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button>
@@ -63,6 +69,11 @@
        neurons' connections from them weaken where both are active, so in each life it learns a map from the scene to its heading (the compass round's rule and trained weights, unchanged). In the calm first
        third it turns to new goals and learns the map; then gusts push it, and it must hold its course by what it sees; from tick 1,000 it steers home by a home vector summed from the heading it believes. The
        home vector is a sum, not neurons. With the landmarks near, parallax misleads the compass.</p>
+    <p id="forageText" style="display:none">The forage act: two flowers, each with one of the day's two odours, and one of them bad. The fly walks from one to the other. When it first smells a flower, 4,064
+       Kenyon cells fire as the odour draws them, and its mushroom body (the male connectome's Kenyon-cell-to-output wiring, taught by its own dopamine neurons) decides once: land or turn away. Landing on
+       the bad flower punishes it, and PPL1 teachers weaken the connections from the cells that fired; landing on the good one feeds it, through PAM teachers. After the 15th visit the meanings swap, and
+       the fly is not told. The recovery round's fly can let its lessons fade, so it can relearn; with its recovery off it learns once and then avoids both. The walk between flowers is a plain rule (it
+       always goes to the other flower), and the smell has no plume: these are stand-ins, not fly circuits.</p>
   </aside>
 </main>
 <script type="module">
@@ -71,18 +82,22 @@ import * as M from "/brain/flyEmdLplc2Gf.mjs";
 import * as P from "/brain/flyDayPage.mjs";
 import * as P2 from "/brain/flyDayOrientPage.mjs";
 import * as W from "/brain/flyDayCompass.mjs";
+import * as P3 from "/brain/flyDayForagePage.mjs";
+import * as S3 from "/brain/flyDayForage.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
-let device = null, units = null, busy = false, weights = {}, stopped = false;
+let device = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null;
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
-const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value !== "orient"; };
+const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
 const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and the frame the looming circuit sees", "The Giant Fiber", "Measure the 30 runs"],
-  orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"] };
+  orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"],
+  forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"] };
 function showAct() {
   const a = el("act").value, t = ACT_TEXT[a];
   el("threatControls").style.display = a === "threat" ? "" : "none"; el("orientControls").style.display = a === "orient" ? "" : "none"; el("orientText").style.display = a === "orient" ? "" : "none";
+  el("forageControls").style.display = a === "forage" ? "" : "none"; el("forageText").style.display = a === "forage" ? "" : "none";
   el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
 }
 async function playOrient() {
@@ -101,10 +116,35 @@ async function measureOrient() {
   stats.textContent = `C1: card against the answer key, median of the per-tick max difference ${med(err).toFixed(4)} (bound 0.05), max ${Math.max(...err).toFixed(4)}; whole band against skipping: max ${Math.max(...full)}` +
     `\nT: tick median ${med(ms).toFixed(2)} ms, p95 ${q(ms, 0.95).toFixed(2)} ms (bounds 10 and 20 ms; read on a hardware adapter only)` + r.lives.map((x) => `\nlife ${x.seed}: orient ${x.orient.toFixed(3)}, home ${x.home.toFixed(3)}`).join("");
 }
+const FLY_NAMES = { RECOV: "can relearn (recovery round), draw ", RECOVOFF: "recovery off, draw ", PLASTIC: "mushroom round, draw ", FROZEN: "no teaching, draw " };
+function fillForageFlies() {
+  const sel = el("forageFly");
+  for (const name of [S3.DAY_FORAGE.card.fly, ...S3.FLIES.filter((n) => n !== S3.DAY_FORAGE.card.fly)]) {
+    const o = document.createElement("option"), arm = S3.armOf(name); o.value = name;
+    o.textContent = name === "HAND" ? "the rule set by hand" : name === "HAND_B" ? "the rule set by hand, with recovery" : FLY_NAMES[arm] + name.slice(arm.length + 1); sel.appendChild(o);
+  }
+}
+async function kitForage() { if (!forageKit) { stats.textContent = "loading the mushroom body's wiring and the committed flies..."; forageKit = await P3.loadKit(); } return forageKit; }
+async function playForage() {
+  stopped = false;
+  const kit = await kitForage(), fly = el("forageFly").value, k = Math.max(0, Math.min(199, Math.round(Number(el("forageLife").value) || 0))), seed = S3.DAY_FORAGE.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S3.DAY_FORAGE.tickMs)) : null;
+  const r = await P3.forageActOnPage({ kit, fly, lives: [seed], canvases, pace, stop: () => stopped }), x = r.lives[0];
+  const half = (a, b) => { const V = x.visits.filter((v) => v.t >= a && v.t <= b), g = V.filter((v) => !v.bad), bd = V.filter((v) => v.bad); return `landed on ${g.filter((v) => v.go).length} of ${g.length} good visits and ${bd.filter((v) => v.go).length} of ${bd.length} bad ones`; };
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks, ${x.visits.length} visits` : `day ${k} (seed ${seed}), ${fly}: return ${x.ret.toFixed(3)} over ${(x.ticks * S3.DAY_FORAGE.tickMs / 1000).toFixed(1)} s` +
+    `\nbefore the swap it ${half(0, S3.DAY_FORAGE.swapAt - 1)}\nafter it, ${half(S3.DAY_FORAGE.swapAt, S3.DAY_FORAGE.visits - 1)}`;
+}
+async function measureForage() {
+  const kit = await kitForage(); let done = 0;
+  const r = await P3.forageActOnPage({ kit, canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card days`; } });
+  stats.textContent = `the 2 registered card days, ${r.fly}:` + r.lives.map((x) => `\nday ${x.seed}: return ${x.ret.toFixed(4)}, ${x.ticks} ticks, landed ${x.visits.map((v) => (v.go ? "1" : "0")).join("")}`).join("") +
+    "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage3Agg.mjs from tools/ship/flyDay.mjs --stage 3's file)";
+}
 
 async function play() {
   if (busy) return; lock(true);
   if (el("act").value === "orient") { try { await playOrient(); } catch (e) { stats.textContent = "the life failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "forage") { try { await playForage(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(20, Math.round(Number(el("seed").value) || 1)));
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
@@ -120,6 +160,7 @@ async function play() {
 async function measure() {
   if (busy) return; lock(true);
   if (el("act").value === "orient") { try { await measureOrient(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   try {
     let done = 0;
     const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
@@ -138,6 +179,7 @@ try {
   const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
   const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
   stats.textContent = `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`;
+  fillForageFlies();
   el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; showAct(); lock(false);
 } catch (e) { stats.textContent = "This page needs WebGPU: " + (e && e.message || e); }
 </script>

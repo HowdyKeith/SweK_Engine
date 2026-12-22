@@ -917,3 +917,86 @@ Each run is committed unread, then read once with the reader committed before it
 - **How the animal undoes a lesson.** FLY_MUSHROOM_RECOVER_WIP section 10's caveat holds.
 - **The dopamine neurons.** They are drawn from the teaching rule (which family taught, and when), not modelled.
 - **The forage's 3D view in the engine scene** (stage 4).
+
+### 10.7 Stage 3 built: what exists, and what I saw before the registered runs (said first)
+
+**What exists** (committed with this section, before either registered run):
+- `brain/flyDayForage.mjs` (pure):
+  - the world, and the life in both orders (`ForageLife`);
+  - the circuit read from the vendored file (`circuitOf`, `teachOf`, the hand rules);
+  - the committed weights (`decodeWeights`, `weightsOf`, and `kitOf`, which refuses a file whose sha256 is not 10.2's);
+  - the 50 flies (`flyOf`);
+  - odorEnv's own life as the same data (`runOdorEnv`);
+  - the scores (`countsOf`, `dOfCounts`).
+- `brain/flyDayForagePage.mjs`:
+  - `loadKit` fetches the three committed files from the engine's origin and checks their sha256s with crypto.subtle;
+  - `forageActOnPage` plays a day one tick at a time with the same `ForageLife`.
+- `brain/flyDayForageShow.mjs`: the three pictures, on 2D canvases. They are the ground from above, the 91 output neurons' responses grouped by teacher, and the visit trace.
+- `fly-day.html`: a third act, "forage (stage 3)".
+  - It has a fly menu (RECOV-9 first, then the other 49) and a day number from 0 to 199 (the registered lives).
+  - Play and Stop play a day.
+  - Measure plays the two card days and prints their returns. C1 itself is read by the reader, from the command's file.
+- `tools/flyDayForageRun.mjs`: the key path (50 flies × 200 lives × three runs: the world, the coin order and odorEnv) and the card block. It prints no row.
+- `tools/flyDayStage3Agg.mjs`: the one reader.
+- `tools/ship/flyDay.mjs --stage 3`: the card's two days on the page.
+
+**Where the code's words differ from 10.2's** (said before the runs):
+- 10.2 says the walk uses only adds, multiplies and square roots. The code also divides: the heading is the step over its length.
+  - Division is correctly rounded, as the others are, so node and the browser still make the same ticks.
+  - C1 tests exactly that.
+- "Within the odour radius" is taken as distance² ≤ radius², so the edge counts.
+- When the fly is within one step of a flower's centre, its last step snaps to the centre. So a landing fly is exactly at the centre.
+- Fed, the fly stays at the centre for the landing tick and the 50 ticks after it, and walks on the next tick. Punished or turned away, it walks on the next tick.
+- In the coin order, two visits in a row can be at the same flower.
+  - Then the fly is still inside the radius when it sets off, and it smells on the very next tick.
+  - This only sets the time, and no row reads the coin order's time.
+- RECOV with b off is set exactly as `flyMushroomRecover.recoveryOff` sets it. The gate checks this weight for weight.
+
+**What I saw before the registered runs.** All of it was on try-out days (630000001 + 7919 k), never on a registered life.
+- **The scratch check** (not committed), on 3 try-out lives × 50 flies:
+  - the coin order equals odorEnv bit for bit (150 of 150);
+  - the world's days took 5310 to 8137 ticks (median 6318).
+- **The card's try-out** (day 630000001, RECOV-9): 30 visits in 6166 ticks. The page equals node on every field, the return and the ticks.
+- **Two days of RECOV-9 in the world, seen in the pictures.** I played them to check the layout.
+  - Day 630000001, stopped at tick 2600: the fly was at visit 15, and its last decision was to turn away (drive −5.932).
+  - Day 630007920, whole: before the swap it landed on 0 of 8 good visits and 2 of 7 bad ones; after it, on 4 of 8 good and 1 of 7 bad.
+  - So on that one day, RECOV-9 did not prefer the good flower before the swap. In the coin order on the audit lives (10.1), RECOV's pooled rates in trials 6–15 were 0.822 on good trials and 0.124 on bad ones.
+  - It is one day of one draw, and it says little about a mean over 12 draws and 200 lives. It points against LEARN.
+  - The forecasts in 10.4 stand as committed (5e63b42b2). I computed no D on try-out lives.
+- **One sweep mutant ran registered days, unseen.**
+  - In the first full sweep, mutant 6 set the try-out seeds to the registered lives. Under it, the gate ran its try-out days on registered lives 0–19, and the runner's try-out on lives 0 and 1.
+  - They ran in memory and in a temporary file that the gate deleted. Nothing of them was printed or kept: the sweep prints only each mutant's first failing line, and for M6 that was the constants check.
+  - M6 now shifts the try-out seeds along their own sequence, and was re-run alone (below).
+- **What the gates print**, on try-out or scripted days: RECOV's b per draw (already in 10.1), the gaps between smells for a fly that never lands (176 to 185 ticks), and call and yield counts. None of these is a row.
+
+**The gates** (all green before the runs):
+- `tools/ship/flyDayForage-selfcheck.mjs`, the pure gate: 111 of 111. It checks:
+  - the constants against the text of 10.2 and 10.3;
+  - the circuit, teachers and hand rules against flyMushroom's and flyMushroomRecover's;
+  - the weights, decoded both ways;
+  - the flies: their classes, weights, `recoveryOff` and b;
+  - the coin order against odorEnv: 50 flies × 6 try-out lives, and `flyMushroom.auditScore`;
+  - the alternation and its shared draws;
+  - the walk's rules;
+  - the scores;
+  - the runner's try-out;
+  - the reader on scripted files: every verdict, each row's edge, and each prediction coming and not coming;
+  - the page's half in node, and the command on a scripted page;
+  - the html's text and the pictures.
+- `tools/flyDayForageSweep.mjs`: 107 of 107 mutants red.
+  - The full run (51 minutes) gave 106 red and 1 green.
+  - The green one, M60, stopped the reader's alternation check from looking at visits 1–11. The gate's only broken-alternation file broke at visit 11, and that is still caught at visit 12.
+  - I added one check, with breaks at visits 4 and 26, and changed no other. M60 re-run alone is red.
+  - M6 was replaced (above) and re-run alone: red.
+- `tools/ship/flyDayRun-selfcheck.mjs`, the page gate (on SwiftShader here): 26 of 26, run alone. Its new sections are:
+  - 1d: the command's stage-3 try-out day, equal to node's same day on every field;
+  - 2c: the forage act plays registered day 0 and is stopped early, so no return is made.
+- The older gates, re-run after the changes:
+  - stage 1's `flyDay-selfcheck`: 79 of 79, and its sweep 66 of 66 red;
+  - stage 2's `flyDayCompass-selfcheck`: 89 of 89; its sweep's 68 mutants all still apply, and the 7 of them on the two files I changed (`tools/ship/flyDay.mjs`, `fly-day.html`) are 7 of 7 red when re-run.
+  - Their bad-stage examples now use "9", since "3" is now a stage.
+
+**The runs, in order** (each committed unread, then read once):
+1. `node tools/flyDayForageRun.mjs --out brain/flyDay-stage3.key.json`
+2. `node tools/ship/flyDay.mjs --stage 3 --out brain/flyDay-stage3-card.swiftshader.json`
+3. `node tools/flyDayStage3Agg.mjs brain/flyDay-stage3.key.json brain/flyDay-stage3-card.swiftshader.json`

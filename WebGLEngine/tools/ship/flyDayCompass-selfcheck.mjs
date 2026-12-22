@@ -330,8 +330,8 @@ sec("10. the reader (tools/flyDayStage2Agg.mjs) on scripted files");
 sec("11. the command: tools/ship/flyDay.mjs --stage 2 (a scripted page)");
 {
     const ro = (v) => X.readOptions(v);
-    ok("--stage 2 is read; its cube is 256 unless given; a lead is refused; no stage 3", ro({ "--out": "o", "--stage": "2" }).ok && ro({ "--out": "o", "--stage": "2" }).opts.size === 256 && ro({ "--out": "o", "--stage": "2", "--size": "64" }).opts.size === 64
-        && !ro({ "--out": "o", "--stage": "2", "--lead": "sky" }).ok && !ro({ "--out": "o", "--stage": "3" }).ok);
+    ok("--stage 2 is read; its cube is 256 unless given; a lead is refused; no stage 9 (stage 3 came with section 10)", ro({ "--out": "o", "--stage": "2" }).ok && ro({ "--out": "o", "--stage": "2" }).opts.size === 256 && ro({ "--out": "o", "--stage": "2", "--size": "64" }).opts.size === 64
+        && !ro({ "--out": "o", "--stage": "2", "--lead": "sky" }).ok && !ro({ "--out": "o", "--stage": "9" }).ok);
     ok("the lives: the registered card lives whole, or the try-out's one unregistered life cut to 30 ticks", eq(X.lives2Of(false), { lives: [520000001, 520007920], ticks: null }) && eq(X.lives2Of(true), { lives: [610000001], ticks: 30 }));
     const calls = [], page = { size: 256, arm: "far", fly: "PLASTIC-1", lives: [{ seed: 1 }] };
     const kit = (res) => ({ runPage: async (o) => { calls.push(o); return res; }, hardwareArgs: ["--hw"] });

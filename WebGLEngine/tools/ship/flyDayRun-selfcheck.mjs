@@ -1,6 +1,9 @@
 // WebGLEngine/tools/ship/flyDayRun-selfcheck.mjs -- UNNUMBERED. The PAGE gate of A Day in the Life, stages 1 and 2 (brain/FLY_DAY_DEMO_WIP.md sections 6, 6.1 and 9); the pure gates are tools/ship/flyDay-selfcheck.mjs and
 // tools/ship/flyDayCompass-selfcheck.mjs. STAGE 2 (section 9, added before stage 2's registered runs): 1c. the command's stage-2 try-out (one life that is not registered, cut to 30 ticks): the raw file's shape;
 // 2b. fly-day.html's orient act plays a registered life and is STOPPED early, so no score is ever made, with its three pictures drawn; 3. on a hardware adapter only, the registered card run on one DAY2_JSON line (for T).
+// STAGE 3 (section 10, added before stage 3's registered runs): 1d. the command's stage-3 try-out (one day that is not registered, 630000001): the raw file's shape, and every visit equal to node's same day
+// on the key path (brain/flyDayForage.runDay); 2c. fly-day.html's forage act plays a registered day and is STOPPED early (no return is made; the text is checked for shape only), with its three pictures
+// drawn. Stage 3 has no rig row: nothing in its act depends on the adapter.
 // WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
@@ -75,6 +78,23 @@ if (!why) {
     fs.rmSync(dir, { recursive: true, force: true });
 }
 
+sec("1d. stage 3 on the page: the command's try-out (one day that is not registered, 630000001), against node's same day");
+if (!why) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout3.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "3", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
+    ok("the stage-3 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card days \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.lives[0];
+    ok("the file: stage 3's card round, a tryout, RECOV-9, one whole day of 630000001 (30 visits), no page error", !!x && j.round === "fly-day-stage3-card" && j.section === 10 && j.tryout === true && j.fly === "RECOV-9" && j.lives.length === 1
+        && x.seed === 630000001 && x.early === false && x.visits.length === 30 && Number.isFinite(x.ret) && Number.isInteger(x.ticks) && (j.pageErrors || []).length === 0);
+    if (x) {
+        const S3 = await import("../../brain/flyDayForage.mjs"), RUN = await import("../flyDayForageRun.mjs"), K = RUN.committedKit().kit;
+        const y = S3.runDay({ seed: 630000001, fly: S3.flyOf("RECOV-9", K), order: "alt", nk: K.circuit.nk }), F = ["t", "flower", "bad", "tick", "drive", "go", "us", "landTick"];
+        const miss = x.visits.reduce((m, v, i) => m + F.filter((f) => !Object.is(v[f], y.visits[i][f])).length, 0);
+        ok("the page's day equals node's same day on the key path: every visit's tick, flower, drive, decision, outcome and landing, the return and the day's ticks", miss === 0 && Object.is(x.ret, y.ret) && x.ticks === y.ticks, `misses ${miss}`);
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
 sec("2. fly-day.html in the engine's origin (its text is not printed)");
 if (!why) {
     const script = `async () => {
@@ -123,6 +143,37 @@ if (!why) {
     ok("the act switch shows the orient controls and the card measurement's name", rr.ok && v.ready === true && v.shown === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
     ok("Play starts the life, Stop ends it early, and the page says so in its own words (no score is made)", v.stopOn === true && v.drawn === true && v.stopped === true && v.idle === true);
     ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 200 && v.ink.gf > 20, v.ink ? JSON.stringify(v.ink) : "");
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
+sec("2c. fly-day.html's forage act: a registered day played and STOPPED early (no return is made; the text is checked for shape only)");
+if (!why) {
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, st = () => d().getElementById("stats").textContent;
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
+        const ready = await until(() => /^ready: /.test(st()), 60000);
+        if (!ready) return { ready };
+        const act = d().getElementById("act"); act.value = "forage"; act.dispatchEvent(new Event("change"));
+        const sel = d().getElementById("forageFly");
+        const shown = d().getElementById("forageControls").style.display !== "none" && d().getElementById("orientControls").style.display === "none" && d().getElementById("threatControls").style.display === "none"
+            && /2 card days/.test(d().getElementById("measure").textContent) && sel.options.length === 50 && sel.value === "RECOV-9";
+        d().getElementById("slow").value = "1"; d().getElementById("forageLife").value = "0";
+        const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        const t0 = ink("gf");
+        d().getElementById("play").click();
+        const stopOn = await until(() => !d().getElementById("stop").disabled, 30000);
+        const drawn = await until(() => ink("gf") > t0 + 20 && ink("world") > 200, 120000);
+        d().getElementById("stop").click();
+        const stopped = await until(() => /^stopped after \\d+ ticks, \\d+ visits$/.test(st()), 120000), idle = !d().getElementById("play").disabled && d().getElementById("stop").disabled;
+        return { ready, shown, stopOn, drawn, stopped, idle, ink: { world: ink("world"), eye: ink("eye"), gf: ink("gf") } };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 400000 });
+    const v = rr.result || {};
+    ok("the act switch shows the forage controls (50 flies, RECOV-9 first) and the card measurement's name", rr.ok && v.ready === true && v.shown === true, rr.ok ? "" : String(rr.reason || "").slice(0, 200));
+    ok("Play starts the day, Stop ends it early, and the page says so in its own words (no return is made)", v.stopOn === true && v.drawn === true && v.stopped === true && v.idle === true);
+    ok("the three pictures are drawn (light pixels in each)", !!v.ink && v.ink.world > 200 && v.ink.eye > 50 && v.ink.gf > 20, v.ink ? JSON.stringify(v.ink) : "");
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }
 
