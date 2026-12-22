@@ -56,3 +56,15 @@ Against the old jet on the same seeds:
   - `tools/ship/bomberPage-selfcheck.mjs` holds that the page's jet is `bomberFight.fight()`'s jet to the bit (head-on, seed 3), and that switching back gives the trainer's fight with the list live.
   - Checked in headless Chromium: the jets fly at 129-141 m/s, against the trainers' 47-50, with no errors.
   - The jets are drawn with their own mesh (Keith, 2026-12-22: "Add a jet model"), dogfight.html's makeJet at life size: an 11 m fuselage, swept wing, canopy, tailplane and fin. They are dressed in the plane-model panel's "fighters" slot, and the page gate checks which mesh each craft wears.
+
+## The page's jets fly the line-up (2026-12-22, Keith: "Add line-up for jets")
+
+- **Why:** `docs/BOMBER-DEFAULT-COLLISIONS.md` found the default jet losing on the plain fight at scale 2. It brought down 16 of 64, and the gunners took 134 of 192 jets.
+- **What changed:** with "fighter class: jet", `bomber.html` now puts the slide and the LINE-UP-150 re-attack on each jet. These come from `brain/bomberJetLineup.mjs` `wrapJets`, the arrangement the rounds behind the default flew.
+- **How it is checked:**
+  - `tools/ship/bomberJetLineup-selfcheck.mjs` holds the page module equal, fight for fight, to the tools' `slidePilot` and `lineupPilot` with LINEUP150. It flies four fights across scales 2 and 4, head-on and astern.
+  - `bomberPage-selfcheck` holds the page's jet fight equal to that arrangement.
+- **Not changed, said plainly:**
+  - The page's fights still last `BF.SECONDS`, **90 s**. The rounds flew 300 s, and at scale 2 the line-up arena's bombers came down late: a median 184 s with `perfect` gunners in `docs/BOMBER-LEVELBREAK-REACH.md`.
+  - So a page jet fight may end before the re-attacks finish. This was not measured on the page.
+

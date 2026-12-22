@@ -87,6 +87,7 @@ import * as PF from "/brain/pilotFlightPolicy.mjs";
 import * as MF from "/brain/pilotFlightMlp.mjs";
 import * as A from "/brain/dogfightArena.mjs";
 import * as BF from "/brain/bomberFight.mjs";
+import * as JL from "/brain/bomberJetLineup.mjs";   // 2026-12-22: the jets' slide and LINE-UP-150 re-attack (docs/BOMBER-DEFAULT-COLLISIONS.md)
 import * as SG from "/brain/seatGunnerPolicy.mjs";   // 2026-11-29 (backlog bomber-gunner-network): the seat-gunner networks, as the gunners' hand
 import * as MG from "/brain/seatGunnerMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
@@ -277,9 +278,10 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   gunnerHand = resolveHand(hand);
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
   fc = fc === "jet" ? "jet" : "trainer"; el("fclass").value = fc; el("pilotF").disabled = fc === "jet";   // 2026-12-22: the jet flies its class's own autopilot (BF.DEFAULT_JET)
-  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET})`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
+  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b) };
   fight = BF.build(seed, kind, { fighters, gunners, fighterClass: fc, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
+  if (fc === "jet") JL.wrapJets(arena);   /* 2026-12-22: the jets fly the slide and the LINE-UP-150 re-attack, as the rounds behind their default did */
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
   meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : fc === "jet" ? makeJetFighter(i - 1) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
   log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; if (fc !== "jet") el("pilotF").value = pilots.f.id; /* 2026-12-22: the jet's autopilot is not in the list, so the trainer's choice stays where it was */ el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
