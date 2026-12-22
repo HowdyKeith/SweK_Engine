@@ -5793,6 +5793,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the scale-2 beam has a hit-model fix, and how far it would move every other bomber fight.",
     },
     {
+        id: "bomber-spheres-reach",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SPHERES-REACH.md): what 1.5x hit-sphere radii do beyond the jets' beam -- trainers from behind and head-on, and where the jets' hits land (engines or not) from the beam, behind and head-on; BASE against RADII at scale 2; seeds 7501-7532; not yet flown",
+        what: "1.5x radii win the jets' scale-2 beam (3 -> 31 of 32) and help from behind and head-on; the trainers' beam is unchanged. Trainers from behind and head-on, and which parts are hit, were not looked at.",
+        how: "Registered: ten arms, no code change; bombers down, fighters lost, enemy hits by part kind, engine kills; three readings.",
+        why: "What a 1.5x-radius default would change that the beam round did not show.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
