@@ -5863,6 +5863,34 @@ export const NEXT_ROUNDS = [
         why: "Whether the page's new setup does, flown whole, what its parts promised.",
     },
     {
+        id: "bomber-page-scales",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-SCALES.md): the page's new jet setup at scales 3 and 4 (OLD, NEW as the page would build it, NEW-1.15); seeds 8501-8532; not yet flown",
+        what: "The new setup was measured only at scale 2, the page's only scale; the radius default is scale 2's only.",
+        how: "Registered: 24 arms; beam, other starts, radius needed and two-sided readings at each scale.",
+        why: "Whether the setup carries if the default scale moves.",
+    },
+    {
+        id: "bomber-page-gunners",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-GUNNERS.md): the page's new jet setup against perfect, ace, regular and green gunners; seeds 8601-8632; not yet flown",
+        what: "With regular gunners the new page is close to one-sided (10 of 128 survive); the page's other gunner skills were not flown.",
+        how: "Registered: 16 arms; two-sided readings for ace and perfect, the skill order, and whether jets still win against perfect.",
+        why: "Whether the page's gunners box already gives the bomber a fight.",
+    },
+    {
+        id: "bomber-page-parts",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-PARTS.md): each of the three changes alone on the old page, plus the new page without its radius; seeds 8801-8832; not yet flown",
+        what: "The three decisions were flown only together.",
+        how: "Registered: six arms per start; which change carries the gain, which alone wins the beam, and the new page at radius 1.0.",
+        why: "Which change makes the page one-sided, and what removing the radius would cost.",
+    },
+    {
+        id: "bomber-page-trainers",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PAGE-TRAINERS.md): trainer fights and the old page's jet fight flown in the code before the three decisions (77cf6cb^) and now; seeds 8901-8932; not yet flown",
+        what: "Trainer outcomes moved when the radius was first applied to all fights; nothing has shown they are now exactly as before.",
+        how: "Registered: identical-record readings for trainers and the old page, with the jet default as the control that must differ.",
+        why: "That the page's trainer fight did not change by accident.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
@@ -5871,7 +5899,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-default-scale",
-        blocker: "OPEN",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-DEFAULT-SCALE.md): the page's jet and trainer fights at scales 2, 3 and 4, the numbers for the decision; seeds 8701-8732; not yet flown",
         what: "The bomber's default scale stays 2 after the faster fighter class (docs/BOMBER-FASTER-FIGHTER.md). Jets reach the bomber at every scale and kill it from astern from scale 3; trainers never hit from astern. A page choice of fighter class, and the default scale that goes with it, is a decision, not a measurement.",
         how: "Offer the page a fighter-class choice (bomber.html); if the default scale moves (4 is the B-29's own span), re-fit the model swap's hull box and the page gates' goldens to it, saying why in each.",
         why: "Which fight a person sees first.",
