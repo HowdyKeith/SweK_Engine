@@ -15,7 +15,7 @@ import { packPairs, pairConstants } from "../../physics/learned/clothPairsWgsl.m
 import { clothTerms, intersections } from "../../physics/xpbd/clothSelfContact.mjs";
 
 export const FORMS = Object.freeze(["gram", "cross"]), GAP = 0.005, SPEEDS = Object.freeze([0.5, 1, 2, 4]), TURNS = Object.freeze([0, 1e-4, 3e-3]), LAND_STEPS = 3, FOLD_AT = 0.26;
-export const FORCE_BAR = 1e-3, WEAK = 1e-2, MAX_BEYOND = 3, MIN_LANDED = 24, SLOWER = 1.05, TIMED = H179.TOUCHING;
+export const FORCE_BAR = 1e-3, WEAK = 1e-2, OWN_NOISE = 10, MAX_BEYOND = 3, MIN_LANDED = 24, SLOWER = 1.05, TIMED = H179.TOUCHING;
 export const LANDINGS = Object.freeze(TURNS.flatMap((turn) => SPEEDS.map((speed) => Object.freeze({ key: `${speed} m/s, ${turn} rad`, speed, turn }))));
 
 /** DRAPE's sheet folded flat over itself at FOLD_AT along its length: the far half GAP above, turned about the vertical, falling. */
@@ -28,17 +28,21 @@ export function landing(S, { speed, turn }) {
     }
     return createState(x, v);
 }
-/** The contact force by vertex: float64 as the lab's path takes it, and each GPU form's pairs summed. Returns { top, noise, gram, cross }: the largest
- *  force, how far the float64 force moves when the free coordinates do by at most H179.NUDGE (the most of H179.NUDGES tries), each form's largest error. */
+/** The contact force by vertex: float64 as the lab's path takes it, and each GPU form's pairs summed. Returns { top, noise, gram, cross, over }: the
+ *  largest force, how far the float64 force moves when the free coordinates do by at most H179.NUDGE (the most of H179.NUDGES tries), each form's largest
+ *  error, and in `over` the largest of each that counts: on a vertex where it is more than OWN_NOISE times that vertex's own share of the noise. */
 export async function forceAt(S, checks_, x, cur, pairs, dt) {
     const { faces, edges, n } = S.model, pins = new Set(S.sc.pins), f64 = (at) => { const g = new Float64Array(3 * n); clothTerms(at, pairs, faces, edges, { dt, current: cur }, S.model.material, { cloth_contact: 0, cloth_friction: 0 }, g, LAB_GRADIENT); return g; };
-    const ref = f64(x), { packed, list } = packPairs(x, cur, pairs, faces, edges), out = { top: ref.reduce((m, g) => Math.max(m, Math.abs(g)), 0), noise: 0 };
+    const ref = f64(x), { packed, list } = packPairs(x, cur, pairs, faces, edges), own = new Float64Array(n), out = { top: ref.reduce((m, g) => Math.max(m, Math.abs(g)), 0), over: {} };
+    const most = (g, into) => { for (let i = 0; i < 3 * n; i++) { const v = Math.floor(i / 3); into[v] = Math.max(into[v], Math.abs(g[i] - ref[i])); } return into; };   // the largest change on each vertex
     let r = 12345; const rnd = () => { r = (Math.imul(r, 1103515245) + 12345) >>> 0; return r / 4294967296 - 0.5; };
-    if (list.length) for (let k = 0; k < H179.NUDGES; k++) out.noise = Math.max(out.noise, H35.maxDiff(f64(x.map((c, i) => (pins.has(Math.floor(i / 3)) ? c : c + 2 * H179.NUDGE * rnd()))), ref));
+    if (list.length) for (let k = 0; k < H179.NUDGES; k++) most(f64(x.map((c, i) => (pins.has(Math.floor(i / 3)) ? c : c + 2 * H179.NUDGE * rnd()))), own);
+    out.noise = Math.max(...own);
     for (const f of FORMS) {
         const sum = new Float64Array(3 * n);
         if (list.length) { const g = await checks_[f](packed, list.length, pairConstants(dt, S.model.material), LAB_GRADIENT === "exact"); list.forEach(([, ...ids], p) => ids.forEach((v, c) => { for (let m = 0; m < 3; m++) sum[3 * v + m] += g[12 * p + 3 * c + m]; })); }
-        out[f] = H35.maxDiff(sum, ref);
+        const err = most(sum, new Float64Array(n)); out[f] = Math.max(...err);
+        out.over[f] = err.reduce((m, d, v) => (d <= OWN_NOISE * own[v] ? m : Math.max(m, Number.isFinite(d) ? d : Infinity)), 0);
     }
     return out;
 }
@@ -81,13 +85,14 @@ export function checks(r) {
     ];
 }
 const beyond = (q, f) => !(q.gap[f] <= Math.max(H179.PAIRED_TOL, q.nudge));
-/** Each form's largest error over the positions where it is more than the float64 force's own noise, as a share of the step's largest force. */
-const overNoise = (steps, f) => steps.filter((q) => q.top > 0).reduce((m, q) => q.at.reduce((k, p) => (p[f] <= p.noise ? k : Math.max(k, Number.isFinite(p[f]) ? p[f] / q.top : Infinity)), m), 0);
+const share = (d, top) => (Number.isFinite(d) ? d / top : Infinity), largest = (steps, of) => steps.filter((q) => q.top > 0).reduce((m, q) => q.at.reduce((k, p) => Math.max(k, of(p, q.top)), m), 0);
+/** As shares of the step's largest force: a form's largest error at the positions where it is over the sheet's noise, and its largest that counts (forceAt's `over`). */
+const overNoise = (steps, f) => largest(steps, (p, top) => (p[f] <= p.noise ? 0 : share(p[f], top))), counts = (steps, f) => largest(steps, (p, top) => share(p.over[f], top));
 export function partsOf(r) {
     const n = (f) => landed(r).filter((x) => beyond(x, f)).length;
-    const p = { newForce: overNoise(landed(r), "cross"), oldForce: overNoise(landed(r), "gram"), newBeyond: n("cross"), oldBeyond: n("gram"), differs: H179.SHEETS.filter((s, i) => { const x = P(r)[i]; return !((x.worst <= H179.PAIRED_TOL || x.overs.length > 0) && x.overs.length <= H179.MAX_OVER && x.overs.every(H179.explained)); }),
+    const p = { newForce: overNoise(landed(r), "cross"), newCounts: counts(landed(r), "cross"), oldCounts: counts(landed(r), "gram"), newBeyond: n("cross"), oldBeyond: n("gram"), differs: H179.SHEETS.filter((s, i) => { const x = P(r)[i]; return !((x.worst <= H179.PAIRED_TOL || x.overs.length > 0) && x.overs.length <= H179.MAX_OVER && x.overs.every(H179.explained)); }),
                 crossed: TIMED.filter((s, i) => T(r)[i].arms.cross.crossingSteps > 0), slower: TIMED.filter((s, i) => !(T(r)[i].contact.cross <= SLOWER * T(r)[i].contact.gram)) };
-    return { ...p, force: !(p.newForce <= FORCE_BAR) ? "NOT FIXED" : p.oldForce > WEAK ? "FIXED" : "NOT SHOWN", holds: p.newBeyond <= MAX_BEYOND && p.newBeyond <= p.oldBeyond };
+    return { ...p, force: !(p.newForce <= FORCE_BAR && p.newCounts <= FORCE_BAR) ? "NOT FIXED" : p.oldCounts > WEAK ? "FIXED" : "NOT SHOWN", holds: p.newBeyond <= MAX_BEYOND && p.newBeyond <= p.oldBeyond };
 }
 const whole = (r) => [...L(r), ...P(r), ...T(r)].every(Boolean);
 /** The lab's device step takes the new form only if every part comes out well. */
@@ -100,10 +105,10 @@ export function verdictOf(r) {
 export function report(r) {
     if (!r.landings) return [`ADAPTER ${r.adapter || "none"}`, `NOT RUN: ${r.notRun || "not a hardware adapter (H103's rule); --allow-software for a smoke"}`];
     const e = (v) => Number(v).toExponential(1), ms = (t) => (t.steps ? `${t.gram.toFixed(2)} / ${t.cross.toFixed(2)} (${(t.cross / t.gram).toFixed(3)} x, ${t.steps} steps)` : "none");
-    return [`ADAPTER ${r.adapter}`, "landings, a step: largest force error old / new, of the largest force (old / new counted: only where over the float64 force's noise); step's end off LT old / new, LT nudged",
-        ...LANDINGS.filter((l) => (r.landings || {})[l.key]).map((l) => `${l.key}: ${r.landings[l.key].steps.map((q) => `${FORMS.map((f) => e(Math.max(0, ...q.at.map((p) => p[f])))).join(" / ")} of ${e(q.top)} (${FORMS.map((f) => e(overNoise([q], f))).join(" / ")}); ${e(q.gap.gram)} / ${e(q.gap.cross)}, ${e(q.nudge)}`).join(" | ")}`),
+    return [`ADAPTER ${r.adapter}`, `landings, a step: largest force error old / new, of the largest force (old / new that counts, over ${OWN_NOISE} x the vertex's own noise); step's end off LT old / new, LT nudged`,
+        ...LANDINGS.filter((l) => (r.landings || {})[l.key]).map((l) => `${l.key}: ${r.landings[l.key].steps.map((q) => `${FORMS.map((f) => e(Math.max(0, ...q.at.map((p) => p[f])))).join(" / ")} of ${e(q.top)} (${FORMS.map((f) => e(counts([q], f))).join(" / ")}); ${e(q.gap.gram)} / ${e(q.gap.cross)}, ${e(q.nudge)}`).join(" | ")}`),
         ...H179.SHEETS.filter((s) => (r.paired || {})[s]).map((s) => `${s} paired, new form: worst ${e(r.paired[s].worst)} m at step ${r.paired[s].worstStep}, ${r.paired[s].overs.length} over ${H179.PAIRED_TOL}${r.paired[s].overs.map((o) => ` (${o.step}: ${e(o.gap)}, LT nudged ${e(o.lab)})`).join("")}`),
         ...TIMED.filter((s) => (r.forms || {})[s]).map((s) => `${s} ms per step old / new: in contact ${ms(r.forms[s].contact)}; all ${ms(r.forms[s].all)}; steps with a visible crossing ${FORMS.map((f) => r.forms[s].arms[f].crossingSteps).join(" / ")}`),
-        ...checks(r).map((c) => `${c.pass ? "ok  " : "FAIL"} ${c.id} ${c.what}`), ...(whole(r) ? [(({ newForce, oldForce, newBeyond, oldBeyond }) => `largest force error over the noise, of the step's largest force: old ${e(oldForce)}, new ${e(newForce)}; landing steps beyond LT's noise old ${oldBeyond}, new ${newBeyond}`)(partsOf(r))] : []),
+        ...checks(r).map((c) => `${c.pass ? "ok  " : "FAIL"} ${c.id} ${c.what}`), ...(whole(r) ? [(({ newForce, newCounts, oldCounts, newBeyond, oldBeyond }) => `largest force error that counts, of the step's largest force: old ${e(oldCounts)}, new ${e(newCounts)} (new over the sheet's noise: ${e(newForce)}); landing steps beyond LT's noise old ${oldBeyond}, new ${newBeyond}`)(partsOf(r))] : []),
         `MOVES the lab to the new form: ${moves(r) ? "yes" : "no"}`, `VERDICT ${verdictOf(r)}${r.smoke ? " (SMOKE ON A SOFTWARE ADAPTER: NOT THE ROUND)" : ""}`];
 }
