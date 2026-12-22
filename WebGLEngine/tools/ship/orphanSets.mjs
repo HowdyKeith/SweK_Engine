@@ -384,7 +384,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
-        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4950 ship (verify runs this census and referenceKind's at a ship, and this line has not been shipped since; the checks run between rounds left both out): forty-nine round commands. Checked before they were recorded:
+        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line, at 3f4e99e3d on 2026-12-21 (verify runs this census and referenceKind's at a ship; the checks run between rounds left both out): forty-nine round commands. Checked before they were recorded:
         // every one is run as the command its registration names (docs/BOMBER-*.md), has its record committed in brain/rig-results and its RESULT written, refuses to fly again, and exports its rules for its own gate,
         // and only gates import it. The twelve of them that something else in the tree names are in proseRescued below too. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class. The
         // next round's command will arrive here as well: run graveyard-selfcheck and referenceKind-selfcheck in the round that adds it, and record it then.
@@ -897,7 +897,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
-        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4950 ship (verify runs this gate at a ship; the checks run between rounds left it out): twelve round commands, looked at one by one before they were recorded. Each is run as the
+        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line (verify runs this gate at a ship; the checks run between rounds left it out): twelve round commands, looked at one by one before they were recorded. Each is run as the
         // command its registration names (docs/BOMBER-*.md), has flown its round once with its record committed and its RESULT written, refuses to fly again, and exports its rules for its own gate, the one file that
         // imports it. Eleven are held by a later tool's header saying which fight it builds on, a mention and not a wire. The twelfth, tools/ship/bomberKeepApart.mjs, is named by NOTHING: the census matches a bare file
         // name, and brain/bomberKeepApart.mjs, which the page imports, has the same one. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class.
