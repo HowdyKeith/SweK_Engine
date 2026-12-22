@@ -71,3 +71,35 @@ Keith, 2026-12-22: "Register 240 s round", after the head-on round.
 - It does not say whether a person wants to watch four minutes; the page's speed box goes to 8x.
 
 **Cost:** 512 fights of up to 240 s, plus 64 of 90 s for the check. The tool will be `tools/ship/bomberTrainer240.mjs`, and it can fly the seeds in parallel shares. Its output, `brain/rig-results/bomber-trainer-240.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberTrainer240.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. It agreed with the trainer chance, page trainers and head-on rounds wherever the fights are the same. On it, `green` gunners lost the bomber from every start, head-on included. Eleven sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid.** All 512 fights, and all 64 of the 90 s fights were the long fight at 90 s. No arm was unflyable. One bomber was rammed (MID-5, head-on).
+
+Bombers shot down of 32, at 90 s -> at 240 s:
+
+| setup | beam | behind | head-on | mixed | down of 128 | survived at 240 s |
+|---|---|---|---|---|---|---|
+| REG-3 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> **0** | 128 |
+| MID-3 | 15 -> 15 | 17 -> 17 | 0 -> **8** | 18 -> 18 | 50 -> **58** | 70 |
+| MID-5 | 17 -> 17 | 18 -> 18 | 0 -> **20** | 19 -> 19 | 54 -> **74** | 53 |
+| GRN-3 | 32 -> 32 | 32 -> 32 | 0 -> **32** | 26 -> 30 | 90 -> **126** | 2 |
+
+Fights still open, of 128: REG-3 24 at 90 s, MID-3 39, MID-5 36, GRN-3 38. **At 240 s, none in any setup.** The median head-on fight lasts 166 s (REG-3) to 206 s (MID-5); the median of every other start is 41 to 63 s.
+
+**THE READINGS:**
+1. **EVERY START IS TWO-SIDED AT 240 S.** The closest is head-on, 8 down and 24 surviving.
+2. **EVERY START IS TWO-SIDED AT 240 S (FIVE).** The closest is head-on, 11 surviving.
+3. **THE BEAM AND BEHIND DO NOT CHANGE:** 0 of 256 fights differ.
+4. **THE DEFAULT FIGHT STAYS HOPELESS:** 0 of 128.
+5. **GREEN GUNNERS LOSE NEARLY EVERY BOMBER:** 2 of 128 survive.
+
+**What it means (per the meaning written first).**
+- **Readings 1 and 3 together are the case for lengthening the page.** At 240 s the `middle` trainer fight is a contest from every start, and the beam and behind stay exactly as they are. Keith's call.
+- **It is head-on that changes.** In the mixed start the open fights run on to an end, but with `middle` gunners no more bombers fall.
+- **The default fight stays hopeless.** With `regular` gunners a longer head-on fight only takes longer to lose. The page's default skill would be a separate decision.
+- **`green` stops being a contest at 240 s,** so `middle` is the skill to recommend.
+
+**Expectations against the outcome:** readings 1 (75), 2 (80), 3 (85), 4 (90) and 5 (65) all shown; the 90 s check (97) held; none unflyable (95) held.

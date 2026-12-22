@@ -5906,7 +5906,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-240",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-TRAINER-240.md): the page's trainer fight at scale 2 flown 240 s from all four starts, against regular, middle and green gunners (3 trainers) and middle (5), each read at 90 s and at 240 s; seeds 9301-9332; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINER-240.md, RESULT): at 240 s the middle trainer fight is two-sided from every start (head-on 8 of 32 down with 3 trainers, 20 with 5; 0 at 90 s), the beam and behind do not change (0 of 256), regular gunners still lose no bomber and green ones nearly all (2 of 128 survive). Lengthening the page's trainer fight is Keith's call",
         what: "A longer fight makes head-on two-sided against middle gunners, but the page's length covers every start; the mixed start, and green gunners head-on, have not been flown past 90 s.",
         how: "Registered: sixteen arms, no engine or page change; whether every start is a contest at 240 s, whether the beam and behind change at all, and what happens to the default and green gunners.",
         why: "Whether the page's trainer fights should be 240 s.",
