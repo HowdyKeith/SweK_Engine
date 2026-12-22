@@ -13369,3 +13369,31 @@ stopping at the second run that counts or at six. Every report is committed byte
 **Not asked here:** whether U_TQN keeps its gain when the objects or the lights move. Round 98 tested still scenes only.
 
 (Section 220 is held for round 99's verdict.)
+
+## 221. AN AMENDMENT TO SECTION 219 -- ROUND 99's RUNS START AGAIN AT A FIXED GATE. FIXED BEFORE ITS CODE, AND AFTER THE WARM-UP WAS READ
+
+(Section 220 is held for round 99's verdict.)
+
+**What happened.** Round 99's warm-up run w on the Intel, at 962b91d5 (render/denoise-rig-s219-w-intel.json, committed unread at 6b46efb50),
+came back red in render/denoiseUpscaleGPU-selfcheck.mjs: three rows of the pilot, rounds 75's, 76's and 90's. **The fault is the gate's, not the
+rig's.** The pilot asks denoise.html for U_TH with ?ut=1. Since section 200, ?ut=1 has meant "the learned upscaler on", with the GPU class's own
+net, so on the Intel the pilot runs U_TQ and the rows that hold U_TH fail. No Intel run had been made since section 200's wiring, and
+SwiftShader has no class, so nothing here showed it. The same rows fail on the 1080 class since it was switched to U_TN (f30f2eed). Both were
+reproduced here on SwiftShader, with the page's adapter key answered as each GPU's: three red rows each.
+
+**What it costs.** Every run of `realGpuRun --only denoise` at 962b91d5 is red on the Intel, whatever U_TQN does, so H99 could get no verdict there.
+
+**What was already read, said plainly.** The warm-up was read before this was written: the chain with U_TQN 1.232 x the chain (513.978 / 417.082
+ms), U_TQ's 1.233 in the same run, parity 6.917e-7 and 2.127e-7. A warm-up never counts, and H99, its threshold, its reading and section 219's
+predictions stand unchanged.
+
+**The fix (no pass, net or timing changes).**
+- **denoise.html's ?ut=h** runs round 72's U_TH whatever the GPU class, read from the URL as ?ut=q, ?ut=n and ?ut=qn are. ?ut=1 keeps its
+  meaning.
+- **The gate's pilot** asks for ?ut=h, so its U_TH rows hold U_TH on every adapter.
+- **The gate is run here with the page's adapter key answered as the Intel's and as the 1080's,** the rig-size rows included at the pilot's size,
+  and must be green under both before the runs start.
+
+**The runs, in place of section 219's.** All of them are made again on the Intel at the fix's commit, under section 209's rule: a new warm-up
+**w**, then **a, b, ...**, stopping at the second that counts or at six, in files named denoise-rig-s221-*-intel.json. Any run made at 962b91d5
+is committed and reported, and none of them counts, w or lettered, toward either the two or the six. Section 220 reads the new ones.
