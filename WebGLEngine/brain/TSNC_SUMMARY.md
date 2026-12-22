@@ -1,6 +1,6 @@
 # TSNC (Intel Texture Set Neural Compression) in this repo: what was measured, and what it supports
 
-2026-12-22. Written after the rig runs in `brain/TSNC_RIG_RUNSHEET.md` (RESULTS 1 to 8). Intel's own figures are not used anywhere below; every number is ours, from the files named. PSNR is the 8-bit image against its source at mip 0 unless a line says otherwise.
+2026-12-22. Written after the rig runs in `brain/TSNC_RIG_RUNSHEET.md` (RESULTS 1 to 11). Intel's own figures are not used anywhere below; every number is ours, from the files named. PSNR is the 8-bit image against its source at mip 0 unless a line says otherwise.
 
 ## The short version
 
@@ -48,9 +48,11 @@ Normal angle (mean, degrees): `low` is 0.27 lower than BC1 and 0.83 lower than E
 
 All 18 `low` and `high` bundles from the rig parse in `render/tsncDecode.js`, and `render/tsncGpu.js` decodes them on the GTX 1080 with no GPU errors. One decode of the set into three textures takes about 55 ms at 2048 for `low` bundles and about 163 ms for `high` (median of five, whole set once, not a frame cost). The WGSL output is NOT bit-equal to the JavaScript decoder on the real GPU: it differs by 1 to 9 in 8 bits, mostly 1 to 3, and the hardware's own BC1 read differs from the textbook formula by up to 6 on a third to a half of latent texels, which fits but was not shown to cause it. The JavaScript decoder is a check, not an exact oracle. Against the SOURCE images that difference is worth at most 0.09 dB (mean +0.013 dB, 54 images) and at most 0.04 degrees of normal angle, with our CPU decode within 0.03 dB of Intel's own decoder's scores (RESULT 10): for quality the two decoders can be treated as the same on this GPU. One GPU only.
 
+The port is right (RESULT 11): against INTEL'S OWN GPU decoder on the same card, our WGSL differs by 1 level on 2 to 14 values in a million and by nothing else, on all 54 images. Intel's CPU and GPU decoders differ from each other by up to 10 levels, on the same images as ours do, so the gap is GPU against CPU decoding and not a fault in the port. Our JavaScript decoder is close to Intel's CPU decoder (at most 2 levels, 55 to 63 dB) but not identical to it.
+
 ## What this does not say
 
-- **No runtime evidence.** TSNC decodes per texel; BCn is hardware sampling. The GPU times above are whole-process wall time. Nothing was measured of decode cost in a frame, in a browser (`tsnc-wgsl-decoder`, built, not timed on a real GPU), or on any other GPU.
+- **No runtime evidence.** TSNC decodes per texel; BCn is hardware sampling. The GPU times above are whole-process wall time. Nothing was measured of decode cost in a frame or in a material shader (one whole decode pass in a browser was timed, RESULT 9), or on any other GPU.
 - **PSNR (and SSIM) only, on mip 0, on nine sets.** No perceptual metric, no render. The procedural sets are ours and flatter every codec on albedo; the four photo sets are the better guide, and four is few. The "TSNC tie with BC1 at `high`" rests on the per-set split (5 of 9 sets ahead on diffuse, 4 on ARM), not on the 0.2 dB mean gap.
 - **The chain.** The reference for levels 1 and up is the encoder's own gaussian prefilter; BCn at those levels was not measured; levels 9 to 11 are 4x4 and smaller. Training with a chain moves mip 0 by 0.1 to 3 dB per set (mean +0.5 / -0.3 / +0.5), cause not measured.
 - **Quality settings:** `preview` is one set; `medium` was not run; `high` is the highest preset the docs list, not checked for an even slower setting.
@@ -59,6 +61,6 @@ All 18 `low` and `high` bundles from the rig parse in `render/tsncDecode.js`, an
 
 ## What is left (backlog entries in `tools/ship/nextRounds.mjs`)
 
-- `tsnc-wgsl-decoder`: a real-GPU check of the port (shader time, not process time, and the live sphere canvas that destroyed the device in the test browser).
+- `tsnc-wgsl-decoder`: the port is checked and its decode pass timed on a real GPU (RESULTS 9 to 11); left are per-sample decode time in a material shader and the live sphere canvas that destroyed the device in the test browser.
 - `tsnc-vs-ktx2-measure`: the remainder (a render or a perceptual metric, and the cost of decode on a real GPU, which only a rig with a browser and a GPU can give).
 - A repeat of `high` and of the chain run, a `medium` run, and a look at why `proc__metal` differed, if any of those decide something.
