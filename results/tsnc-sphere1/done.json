@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-sphere1",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 97.454,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-sphere--tsnc-sphere.json",
+  "rig-out/tsnc-sphere-part1.log",
+  "rig-out/tsnc-sphere-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T20:04:44.491Z",
+ "note": ""
+}
