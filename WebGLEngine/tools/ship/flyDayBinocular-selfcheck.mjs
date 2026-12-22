@@ -433,6 +433,13 @@ sec("8. the runner's try-out end to end (tools/flyDayBinocularRun.mjs --tryout -
     const fm = find("LEFT", "pass", 123, "mirror");
     ok("the mirror flight is this process's (the left eye with the right's units on the mirrored PASS 123), and its value difference is the left values' against the right's at every frame",
         !!fm && eq(fm, named("LEFT", "pass", 123, "mirror", { ...lm, valueDiff: RUN.valueDiff(vm, vr) })) && fm.valueDiff.frames === 212);
+    // ... and on the LOOM, where the units decide (on the PASS no unit is ever active, so the left's own 58 units would pass for the right's 57 there)
+    const vr2 = [], vm2 = [];
+    await BI.runThreat2({ path: BI.pathOf("RIGHT", "loom", 123), sides: [sR], onFrame: (k, s) => { vr2.push(s.values[0]); } });
+    const lm2 = await BI.runThreat2({ path: BI.pathOf("LEFT", "loom", 123), sides: [sLr], onFrame: (k, s) => { vm2.push(s.values[0]); } });
+    const fm2 = find("LEFT", "loom", 123, "mirror");
+    ok("... and on the mirrored LOOM 123, where a unit is active: the mirror flight is this process's, the left eye with the right's 57 units (not the left's own 58), and so is its value difference",
+        !!fm2 && fm2.sides[0].nAct.some((n) => n > 0) && eq(fm2, named("LEFT", "loom", 123, "mirror", { ...lm2, valueDiff: RUN.valueDiff(vm2, vr2) })));
     const RD = AG.readStage9({ run: T, modulesNow: AG.modulesChanged(T), tryout: true }), LD = RD.lines.join("\n");
     const rows = { daySame: BI.daySameRow(T.flights, [21]).held, mirror: BI.mirrorRow(T.flights, [123]).held, blind: BI.blindRow(T.flights).held, left: BI.leftRow(T.flights, [123]).held, cross: BI.crossRow(T.flights, [123]).held };
     const r123 = find("RIGHT", "loom", 123, "right"), b123 = find("RIGHT", "loom", 123, "both"), l123 = find("LEFT", "loom", 123, "both");

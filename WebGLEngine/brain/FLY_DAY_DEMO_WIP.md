@@ -3175,3 +3175,85 @@ Stage 8 is closed. Stage 9 (both eyes, both Giant Fibers) was registered as sect
 - looms from behind, from above, or between 10° and 50° to the side;
 - a world with the ground on: the threat's world has none, so the mirror is exact;
 - the takeoff's direction (stage 10), and what one fiber's spike alone does to the legs.
+
+### 17.7 Stage 9 built (2026-12-22): what exists, and what I saw before the registered run (said first)
+
+**What I saw before the registered run** (all on try-outs: the day's try-out LOOM 21 and seed 123, and for paths only the try-outs 121 to 125 and the throwaways 106 to 110; no registered flight has been flown):
+1. **17.1's "a flight with every azimuth negated is the mirror image of the original, up to rounding", and 17.6's "so the mirror is exact", were wrong for the ball's light.** The scene's lamp (`flyEngineView.FIELD.lamp`) is a point light at [10, 30, 5], with ambient 0.25. That is 4.7 cm to the fly's right of the eye (z 0.3), so a mirrored ball is lit from another angle.
+   - Along the ray to its centre, a ball at azimuth 60° and elevation 0 has luma 0.2275 on the right at 30 cm, and 0.2562 mirrored. At 100 cm the two are 0.3242 and 0.3251, and at 300 cm both are 0.3349 (by code, a probe with the ball placed by hand at azimuth ±60°). The sky's luma is 0.6845.
+   - On the try-out's three mirrored flights (seed 123), the largest difference between a left cell's value and the right cell's was 0.0729 on the LOOM (frame 200), 0.0757 on the RECEDE (frame 54) and 0.0721 on the PASS (frame 159). On those frames the ball was 4.8, 3.2 and 5.8 cm from the eye; the LOOM's path runs from 49.1 to 2.1 cm, and the PASS keeps 5.8 cm.
+   - **MIRROR still held on all three:** N_act at every frame, the spikes and the takeoff frame were equal.
+   - The eyes, their frames and the world's geometry are exact mirrors. The left frame's map is the right's pixel for pixel (0 of 30,000 differ). The LEFT paths' centres are the RIGHT paths' mirrored about the eye's plane (z = 0.3) to within 1.1e-13 cm: over 6,311 centres, by code, on the try-outs and throwaways, the largest on the lead's hidden ball at 1,000 cm.
+   - This was not known when 17.4's MIRROR forecast (88%) was written. Its reason ("its values may differ in the last bits") was wrong in size.
+   - **The forecast and the row stay as written**, and they will be scored as written.
+2. **The try-out's rows** (15 flights; the try-out is no registered flight):
+   - DAY-SAME held on the 1 day LOOM, MIRROR on the 3 mirrored flights, BLIND on the 3 of 23 sides that never saw the ball, LEFT on the 1 LEFT LOOM, CROSS on all 6, and AHEAD on the 1.
+   - **DAY 21:** one eye and both alike, the takeoff at 216 by the right fiber. The left frame never changed.
+   - **LOOM 123:** RIGHT took off at 200 by the right fiber (the predator at 36.4°), with one eye and with both. LEFT took off at 203 by the left fiber (45.1°), 3 frames after its mirror flight's 200.
+   - **CROSS:** on both sides alike, the far frame differed from its sky frame on the RECEDE's first frame (50) and the PASS's first 18 frames (50 to 67), as 17.1 said, and never on the LOOM. The far N_act was 0 on every frame.
+   - **AHEAD 123** (azimuth −9.25°): the takeoff at 177 by the left fiber, with the predator at 14.9°. The right fiber never spiked.
+3. **What the try-outs cannot show:**
+   - **A fiber's scale.** AHEAD 123's left fiber spikes on the same 0.5 ms sub-steps (1.771 to 1.779 s) at 30,000 / 58 and at 30,000 / 57. One unit is active on one frame, and either drive crosses threshold at once. Stage 8's mutant 131 was equivalent for the same reason (16.7).
+   - **Spikes in two frames.** On every try-out side that spiked, its 5 spikes fell in one frame, the one frame on which N_act was above 0 (it was 1). So the takeoff kept at the first spiking frame, and the first spike frame kept first, are read in the code but not seen.
+   - **Both fibers on the takeoff frame.** No try-out flight had it, so the record of both is not seen either.
+4. **Time:** the runner's try-out flew its 15 flights in 11.0 s on 2 workers. So the registered 150 should take about 2 minutes on 2 workers, and less on 4.
+
+**What exists** (committed at 4532dacee, before any registered flight; the gate's added check is committed with this section):
+- **`brain/flyDayBinocular.mjs`:**
+  - `BINOCULAR`, 17.2 to 17.4's choices, rows, forecasts and 17.1's far-frame lists. Loading it throws if the day's threat is not 17.2's PLAIN LOOM with the sky lead.
+  - `flightsOf`, the 150 flights or the try-out's 15.
+  - `pathOf`, the paths:
+    - RIGHT and DAY are `threatPath`'s;
+    - LEFT has every row's azimuth negated (the hidden ball's to +120) and its centres placed again by `bodyAt`;
+    - AHEAD is the LOOM turned by −60°.
+  - `chainOf`, an eye with stage 6's CPU eye and the bridge's mosaic map. `sideOf`, a chain with its units and a label: R, L, or Lr (the left eye with the right's 57 units, for MIRROR).
+  - `runThreat2`, one flight with one side or two:
+    - each side keeps `runThreat`'s order on its own fast model and its own online fiber, driven by N_act × 30,000 / its own units;
+    - one takeoff, at the first frame on which a side spikes, with the sides that spiked on it;
+    - per side and frame, N_act and the pixels that differ from its sky frame.
+  - `dayThreatSeen`, `flyDayCpuDay.dayThreat` as the day flies it, with its CPU eye's values only watched.
+  - The rows' helpers and `verdictOf`.
+- **`tools/flyDayBinocularRun.mjs --registered | --tryout [--workers N]`:**
+  - fifty jobs in worker processes. A day job flies one eye, then both. A pair job flies RIGHT with both eyes and with the right eye alone, then LEFT with both and with the mirror, and records MIRROR's value difference. An AHEAD job flies both eyes;
+  - the file holds every flight whole, and the modules' and the units' file's sha256s. It prints no row.
+- **`tools/flyDayStage9Agg.mjs <run>`:** the one reader.
+  - The file's checks: every flight named in order, its sides, every series whole, the spikes in order and in their frames, the takeoff the first spike's and by its sides, the angles, the value difference.
+  - Then the six rows, the verdict and 17.3's reported lines.
+- **`tools/ship/flyDayBinocular-selfcheck.mjs`:** 111 checks in 19 s (the 111th was added after the sweep, below).
+  - It flies only the try-out's seeds.
+  - It stops before any flight if one of its checks of the constants, flights, paths, chains, rows, runner or reader fails.
+  - It runs the runner's try-out end to end with 2 workers.
+- **`tools/flyDayBinocularSweep.mjs`:** 117 mutants. It runs the gate unmutated first, and counts no mutant if that run is red.
+
+**Choices made in the build** (not in 17.2):
+- **The sky frame** is kept as the frame's own type (Float32). A NaN pixel counts as equal to a NaN.
+- **The one-eyed DAY flight** keeps no angles: `dayThreat` returns none.
+- **MIRROR's value difference** is the largest |left − right| over every cell and frame. Two NaNs count as 0 apart, and a NaN against a number as Infinity.
+- **When an integrity row misses,** the reader prints the integrity rows, NOT WEIGHED and the reported lines, but not LEFT, CROSS or AHEAD. Stage 8's reader stopped before its reported lines.
+- **A try-out mode in the reader**, for the gate. Its every line says TRYOUT, and the reader's command refuses a try-out file.
+
+**The gate and the sweep:**
+- **The gate's three first runs** (said here because two changed it):
+  1. Its first run failed its check that the left frame's map differs from the right's. They are the same, pixel for pixel. The check now asserts that they are the same, so a mutant giving the left chain the right eye's map is equivalent, and it is not in the sweep.
+  2. Its second run failed its check that AHEAD 123's left spikes at 30,000 / 57 differ from those at 30,000 / 58. They are the same (above). That check became a check of the runner's text: each side's drive is N_act × (w·h) / its own units, into its own fiber.
+  3. Its third run passed 110/110 in 20 s.
+- **The sweep:** 117 mutants, each applying once, in four tar copies of the engine, one part each. In each copy the gate unmutated was green first. The parts took 354 s together; 17.5 said about an hour.
+  - **116 red and 1 green: M80**, the mirror flight flown with the left's own 58 units in place of the right's 57.
+    - The gate compared the runner's mirror flight with its own on the PASS only, where no unit is ever active.
+    - It now does so on the mirrored LOOM 123 too (where a unit is active), keeping the PASS. An added check cannot turn a red mutant green.
+    - Against the gate as it now is (111/111 unmutated), M80 alone, in a fresh copy: **red**.
+  - No mutant made the gate fly a registered flight: the gate flies only the try-out's seeds, and it stops before any flight when one of its sections 1 to 6 fails. The mutants that move the try-out's seeds or flights are caught there.
+- **The older gates:** since they last passed (after 16.8), only stage 9's new files have changed.
+
+**NOT CHECKED (added):**
+- a flight on which both fibers spike on the takeoff frame, or whose spikes fall in two frames (above);
+- a fiber's scale changing its spikes;
+- how much of MIRROR's value differences the lamp makes. The probe compared the rays to the centre and along the disc's horizontal line only;
+- the left lattice's units against the right's mirrored places. They are `loadUnits("L")`'s, as 17.2 says.
+
+**The run, next.** It is committed unread and read once:
+
+```
+node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json
+node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json
+```
