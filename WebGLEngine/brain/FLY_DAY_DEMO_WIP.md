@@ -407,3 +407,159 @@ One peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes, on a hardware ad
 Each line is committed unread, then read once. The rows not read here (D3, D3b) are read from those lines. D1, D2, D4 and E on the rig are a second, hardware reading of the same registered rows, and are reported beside the SwiftShader ones.
 
 Section 3 of that gate was extended to the 1b arms after 7.4's read. Only what the gate runs changed; no row or bound did. The page gate still passes 12/12 here, where section 3 is skipped (software).
+
+## 9. STAGE 2 REGISTRATION: orient and return in the engine scene (2026-12-22, written before any stage-2 code exists; Keith chose "Register stage 2")
+
+**The question (section 5's stage 2).**
+- The compass round's flies learn, in each life, a map from what their 282 ring neurons see to their heading (FLY_COMPASS_LEARNS_WIP section 11).
+- The homing round showed that the compass they learn carries them back toward their door better than path integration alone (FLY_FINDS_HOME_WIP section 11).
+- In both rounds the ring neurons' activity came from a formula: each landmark was an azimuth and a strength, and each ring neuron had a drawn tuning (brain/rl/compassEnv.mjs).
+- Stage 2 moves the same flies, unchanged and untrained, into the engine's own scene. The two landmarks become bodies in the field, the fly walks on the ground, and its ring neurons' activity is read from the rendered scene.
+- It asks:
+  - does the compass still lock to the scene (O)?
+  - does the home vector still bring the fly back, within a stated error (R, R3)?
+  - does the card see what the answer key sees (C1)?
+- A second arm, with the landmarks near (NEAR), asks what parallax does.
+
+### 9.1 What was computed before this registration (said first)
+Everything below is the abstract life only, on the homing round's own audit lives, which were already run and read. Nothing of the stage-2 world exists. The scratch scripts are not committed.
+- **How far the fly walks**, in ticks' walks: PLASTIC draw 1 on the 200 lives 50000001 + 7919 k.
+  - The farthest it gets in a life: median 212, p90 372, max 603.
+  - At tick 1000: median 160, p90 320.
+- **On the first 100 of those lives:**
+  - The orient score (defined in 9.3): PLASTIC draw 1 0.718 (per-life sd 0.229), vision off 0.671, the hand rule 0.736. PLASTIC draw 1 is above vision off in 64 of 100 lives.
+  - Home: PLASTIC draw 1 0.522, vision off 0.436, the hand rule 0.528. PLASTIC draw 1 is above vision off in 60 of 100 lives.
+  - PLASTIC draw 1's home-score quartiles: 0.03, 0.23, 0.59, 0.80, 0.91.
+  - PLASTIC draws 1 and 2 differ per life by sd 0.012 (orient) and 0.022 (home).
+- **Cost:** the answer key's ray cast costs about 0.2 to 0.35 µs a ray in node.
+
+**What these fixed:**
+- the scale (9.2);
+- the number of lives and of draws;
+- the rows' design. Against vision off, 100 lives give only a weak per-life test (64 and 60 of 100). So the rows compare each world life with the abstract life on the same seed, where two draws differ by only 0.01 to 0.02 a life.
+
+### 9.2 Fixed choices
+
+**The life.**
+- The life is the homing round's (brain/rl/homeEnv.mjs, unchanged): 1,500 ticks, a new goal every 50, gusts from tick 500, home from tick 1,000.
+- Its draws (the landmarks' azimuths and strengths, the goals, the gusts) come from the life's seed exactly as homeEnv draws them. So a world life and its abstract life share every draw, and differ only in what the ring neurons see.
+- One tick is one world step of 10 ms, the demo's one clock. A life is 15 s of world time.
+
+**The world.**
+- The fly walks **0.02 cm a tick** (2 cm/s) along its true heading, its eye 2 cm up (FIELD.eye's height), from its door at FIELD.eye. With 9.1's walks, its farthest point is 4.2 cm in a median life and 12.1 cm at most.
+- Frames: homeEnv's heading θ (counterclockwise from above) gives forward (cos θ, 0, −sin θ) in the engine's world, with up +y. The life's position (x, y) puts the eye at the door + 0.02 (x, 0, −y).
+- **The landmarks:**
+  - They are the life's two, drawn as white markers (emissive).
+  - A landmark at compass azimuth az has its centre at the door + D (cos e cos az, sin e, −cos e sin az).
+  - e is 10° for the first and 25° for the second, so the two never touch as seen from the door.
+  - Strength s sets the angular radius α at the door, by cos α = 1 − s (1 − cos 5°). Its solid angle there is then s times that of a disk of 5° radius.
+- **FAR:** D 300 cm, inside the card's far plane of 400. **NEAR:** D 20 cm, about 1.7 times the farthest any life of 9.1 got.
+- No other body. The ground is drawn on the card for the 3D view, but the ring view never reaches it: its band starts above the horizon.
+
+**The ring view.** It is the same on the key path and on the card.
+- **The band:** elevation 1° to 89°, all 360° of azimuth, 1° pixels, 4 × 4 samples a pixel.
+- **Each sample:**
+  - its luminance L (the key path: flyEngineView.lumaAlong; the card: its captured cube through cubeSampler);
+  - its contrast, max(0, L − L_sky), with L_sky 0.68448, the clear colour's;
+  - times its solid angle, added into its column's sum.
+- **Ring neuron j's activity:** the sum over columns of (the column's sum) × exp(3 (cos(ego − PREF_j) − 1)), divided by (1 − L_sky) Ω_ref.
+  - Ω_ref is the solid angle of a 5°-radius disk.
+  - ego is the column centre's azimuth counterclockwise, which is minus the fly frame's azimuth.
+  - PREF and the tuning of 3 are compassEnv's.
+  - So a small marker of strength s, seen from the door, gives s exp(3 (cos(az − θ − PREF_j) − 1)): the formula.
+- **Skipping:** samples that can only be sky (outside a conservative box around each landmark's disk) are skipped. The gate checks the skipping version against the whole band.
+- **The observation:** the 282 activities, then the goal, then the clock (homeEnv's layout).
+
+**The flies.** All are as committed; nothing is trained.
+- PLASTIC draws 1 to 4 (brain/flyCompassRound.jsonl, its sha256 checked as tools/ship/flyHome.mjs checks it), each in brain/rl/homingFly.mjs's wrapper.
+- Why 4 draws, not 12: in 9.1 two draws differ by only 0.012 and 0.022 a life. The lives, not the draws, carry the spread.
+- The hand rule: a 0.01, b 0, c 1e-5, on the real wiring.
+- Vision off: c 0. It never reads its ring neurons.
+- Told: the vision-off fly given its true heading before each tick, so it never reads its ring neurons either. **This differs from flyHome.mjs's told floor**, which was the start fly with vision on.
+
+**The lives.**
+- 100 fresh lives, seeds 520000001 + 7919 k for k from 0 to 99.
+- No committed file holds any of these numbers (checked by an exact search).
+- The same 100 lives are used for FAR, NEAR and the abstract life.
+
+**The card.**
+- The field and the two markers are built once a life.
+- Each tick, a cube at 256 is captured through the engine's own capture (render/liveCubeCapture.mjs), and the band is read from it.
+
+### 9.3 Rows
+
+**Scores.**
+- The **orient score** of a life: the mean of cos(true heading − goal) over ticks 500 to 999, the windy half before the fly turns for home. It is 2 × homeEnv's return at tick 1,000.
+- The **home score**: homeEnv's score(), which is 1 less the closest the fly comes to its door after tick 1,000, over how far it was at tick 1,000.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | Fed the formula's ring activities, the world's life code gives every fly's orient and home scores bit-equal to homeEnv's on all 100 lives. Vision off and told are also bit-equal across the abstract life, FAR and NEAR | Must hold, or nothing is weighed |
+| S2 (reported) | The ring view at the door (each life's first tick, FAR) against the formula | Max abs difference ≤ 0.03 on every life |
+| **O** | FAR: the world's orient score, as the mean over PLASTIC 1 to 4 and the 100 lives, against the abstract life's on the same lives | HOLDS if world ≥ abstract − 0.02 |
+| **R** | FAR: the same comparison for the home score | HOLDS if world ≥ abstract − 0.02 |
+| **R3** (the stated error) | FAR: the median home score over PLASTIC 1 to 4 × 100 lives | HOLDS if ≥ 0.5: in at least half its lives the fly gets within half its distance out. The abstract life's median is printed beside it, so a miss can be put on the move or on the model |
+| **C1** | The card (SwiftShader allowed): PLASTIC draw 1, FAR, lives k 0 and 1, each life run on the card's ring view. Every tick, the key path's ring view is computed at the card's own pose | HOLDS if the median over ticks of the per-tick max abs difference is ≤ 0.05, and on every 100th tick the whole band equals the skipping band within 1e-9 |
+| T (rig only) | C1's per-tick time on a hardware adapter: the capture, the read, the band, the ring and the fly's step (not the key path) | Median ≤ 10 ms and p95 ≤ 20 ms, so the act runs at the 10 ms clock in real time. NOT READ on a software adapter |
+| O_N, R_N, R3_N | The same rows with D 20 cm | The same rules, reported against the forecasts. No demo verdict rests on them |
+| L (reported) | The heading error, phi − θ, over ticks 500 to 999: each life's circular mean (offset) and circular spread (wobble), world against abstract, FAR and NEAR | - |
+| G (reported) | The world's PLASTIC against vision off (orient and home), the hand rule's world against its abstract, and the closest approach in cm | - |
+
+**The verdict for FAR (the demo's world):**
+- **SUPPORTED:** S1, O, R, R3 and C1 hold, and T holds on the rig.
+- **OPEN:** all of those hold here, and T waits for the rig.
+- **NOT SUPPORTED:** S1 holds, and any of O, R, R3 or C1 misses.
+
+**NEAR's registered prediction:** near landmarks cost more than 0.02, so O_N or R_N misses.
+
+### 9.4 Forecasts (written now, before any stage-2 code)
+
+| row | forecast |
+|---|---|
+| S1 | 95% |
+| S2 | 85% |
+| O | 90% |
+| R | 90% |
+| R3 | 85% (9.1's abstract median of 0.59 was seen) |
+| C1 | 70% |
+| T | 50% |
+| FAR OPEN or better here | 50% |
+| O_N holds | 50% |
+| R_N holds | 45% |
+| R3_N holds | 65% |
+| NEAR's prediction (O_N or R_N misses) | 60% |
+| L: FAR's wobble within 2° of the abstract's | 85% |
+| G: FAR's world PLASTIC above vision off, on both the orient and home means | 90% |
+
+**Why these numbers (inferences).**
+- FAR's world differs from the abstract life by:
+  - parallax of at most 2.3°;
+  - a change in landmark size of at most 8% (Ω goes as 1/d²);
+  - the band's sampling, about 1 to 2% of a landmark's area.
+- Each of these should cost well under 0.02.
+- NEAR's parallax is 6 to 11° in a typical windy half, and up to about 30° at the farthest. A near landmark also grows as the fly walks toward it, and then dominates the drive.
+- A constant heading error would cancel on the way home, but these depend on where the fly is, so they need not cancel.
+
+### 9.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayCompass.mjs` (pure): the landmarks, the ring view from either source, the world life (an advance and observe loop on homeEnv's draws), and the scores.
+- `tools/flyDayOrientRun.mjs`: the key-path run in node, on four workers. It writes raw JSON and prints no row.
+- `tools/flyDayStage2Agg.mjs`: the one reader.
+- The card: an orient-and-return act in fly-day.html. `tools/ship/flyDay.mjs --stage 2` runs C1, and the page gate's hardware section adds T.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- 1,000 rendered lives (5 flies × 100 lives × 2 arms) at about 1 to 4 ms a tick: about 7 to 25 minutes on four workers.
+- The card's two lives: about 5 to 8 minutes on SwiftShader.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 9.6 NOT CHECKED (planned)
+- **The fly's own field of view.** The ring view sees the whole sky above the horizon, while the generic eye pair covers about ±138° of azimuth.
+- **What ring neurons respond to.** Here they respond to brightness above the sky's, anywhere above the horizon. Real ring neurons have small excitatory-inhibitory fields, and some see the sky's polarisation.
+- **Richer scenes:** more than two bright spheres, a sky gradient, a sun, clouds, the ground's texture.
+- **The compass neurons' ring attractor.** The bump is an angle, as in the compass round.
+- **Other walking speeds and distances**, and flies trained in the world.
+- **The home vector** is kept by a sum, not by the fan-shaped body (FLY_FINDS_HOME_WIP section 8).
+- **The card on hardware**, except T.
