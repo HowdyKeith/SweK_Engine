@@ -2875,3 +2875,650 @@ and 28. No amendment was made. N4 and N5 are counts sized for HELD20's 60 flight
 
 The window comes from one principle, and it was not tuned. A filter that knows the current's form, and a start that is not
 zero, are other rounds.
+
+## FOLLOW-UP 34 [SERIES B]: A FLOOR THAT RISES INTO THE VESSEL'S DEPTH (backlog `nav-3d-rough-floor`; Keith, 2026-12-20: "do the tsnc-vs-ktx2 measure, and then 6"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 11 drew a floor 47 to 105 m deep and no arm ever grounded, so the first half of `nav-3d-terrain` (a seabed that rises) was never tested, `any+floor` was `any`, and the dive-under result was only as good as that floor. This round draws a floor that comes into the vessel's depth.
+
+**One new thing, in a new module `brain/subRoughFloor.mjs` (`brain/subTerrain3dNav.mjs` is called; it gains one option, `sonarSd`, default 0, that adds a reading error to the floor the arms read and leaves the grounding test on the true floor).**
+1. **The floor** for a seed, a function (x, y): base uniform in [25, 45] m, one sinusoid along track (amplitude [2, 4] m, wavelength [100, 160] m) and one RIDGE across the route. The ridge sits at a fraction uniform in [0.35, 0.65] of the way from the start to the goal along the chord, runs across the chord, is centred up to 20 m off it, has a Gaussian profile along the chord (sigma 22 m) and a flat-topped profile across (half width uniform in [50, 90] m, so a vessel can go OVER, UNDER the arms' blindness, or ROUND it), and its crest is at a depth uniform in [14, 26] m. The start and the goal are not on the ridge.
+2. **The same three arms** as FOLLOW-UP 11 (`any`, `any+floor`, `any+3d`), the same constants (ALTITUDE 10 m, DIVE_PAD 20 m, DIVE_LOOK_M 90 m), the same hard-islands scenario for the seed, the same autopilot. GROUNDED is the hull's lowest point at or under the TRUE floor.
+3. **Two conditions on the same seeds.** EXACT: the arms read the floor exactly, as in FOLLOW-UP 11. NOISY: every floor reading (under the hull and 20 m ahead) has a Gaussian error of 0.3 m (the terrain mission's own sonar noise), a fresh draw each tick and each reading.
+
+**The set.** NEW: **HELD34, seeds 34001 to 34060 (60 scenarios x 3 arms x 2 conditions, 360 flights), flown ONCE**, after the module, the study command and their gates are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD34 is read: if DEV shows the floor degenerate (the start or goal under the floor in most scenarios, or no arm ever grounding or ever reaching) I amend the ranges and write it here.
+
+**Verdicts (EXACT condition; the noisy one is reported against them).**
+* **FLOOR HELPS** = `any+floor` reaches at least 8 more of 60 than `any` AND its groundings are at most half `any`'s.
+* **3D** (`any+3d` against `any+floor`, paired as FOLLOW-UP 11): SHORTER = the median over pairs both reached of path(any+3d) / path(any+floor) at most 0.97; SAFE = reaches no fewer than `any+floor` minus 2 and groundings plus collisions at most `any+floor`'s plus 2; SUPPORTED / PARTLY SUPPORTED / NOT SUPPORTED by the same rule.
+* **NOISE-ROBUST** = under the NOISY condition `any+floor` reaches at least its EXACT count minus 3 and grounds at most 2 more than in EXACT.
+
+**Predictions, written before DEV and HELD34 (scored held or missed, moving nothing).**
+* **R1**: `any` grounds in at least 15 of 60 (EXACT). 65 percent.
+* **R2**: `any+floor` grounds in at most 3 of 60. 65 percent.
+* **R3**: `any+floor` reaches at least 45 of 60. 55 percent.
+* **R4**: FLOOR HELPS. 70 percent.
+* **R5**: SHORTER. 25 percent.
+* **R6**: SAFE. 60 percent.
+* **R7**: `any+3d` is held down by a keel in at least 10 of 60. 45 percent.
+* **R8**: NOISE-ROBUST. 70 percent.
+
+**What a result would not say.** FOLLOW-UP 3's and 5's lists stand (a perfect position fix, an exact map, no current, one hull and one autopilot). The floor is one ridge and sinusoids drawn by me, no cliffs, no overhangs; the sonar error is white and 0.3 m, nothing like a real return's dropouts; the vertical plan is a depth floor and not a 3D path search; ALTITUDE, DIVE_PAD and DIVE_LOOK_M were not swept; the plan itself is still a plan view, so a ridge is never planned round, only flown over by the depth clamp.
+
+### DEV NOTE TO FOLLOW-UP 34 [SERIES B] (2026-12-20; made BEFORE HELD34 was read or flown; DEV is not a result and nothing registered above is changed)
+`--set dev` (seeds 1 to 30, 3 arms, 2 conditions, 180 flights, 5 s) ran cleanly. The floor is a hazard: `any` grounded in 23 of 30 (EXACT and NOISY alike, it does not read the floor), `any+floor` in 6, and reached 12 against `any`'s 7. **The floor is NOT degenerate by the registered test** (the start or the goal at or under the floor in 9 of 30 seeds, 30 percent; the bar for an amendment was MOST), so **no amendment is made**, but it is not clean either: in those 9 the vessel starts grounded or its goal lies under the floor, so no arm can reach them, and 13 of 30 have an end within 3 m of the floor. That is a consequence of drawing a base of 25 to 45 m under start depths of 20 to 30 and goal depths of 15 to 40, which I did not check before registering. It is carried into HELD34 as it stands, and the verdicts and R1 to R8 are read on all 60 seeds as registered; the study also prints, labelled POST HOC and not the verdict, the same table on the seeds whose start and goal are both at least 3 m clear of the floor (17 of the 30 DEV seeds). On DEV, `any+3d` was held down by a keel in 4 flights (5 in NOISY) and matched `any+floor`'s outcomes. The sonar error moved nothing that DEV could see (the floor arms' counts are the same in both conditions). The module, the study command and their gate (`brain/subRoughFloor-selfcheck.mjs`) were sabotaged first: 19 mutants, 18 red, 1 equivalent (logged in the gate's header). HELD34 is flown next, once.
+
+## RESULT OF FOLLOW-UP 34 (2026-12-20; `brain/subRoughFloorHeld34.jsonl`, HELD34 = seeds 34001 to 34060 over a rough floor, 3 arms x 2 conditions, 360 flights, committed unread at `4e0bff5c`, read ONCE from `node tools/ship/subRoughFloorStudy.mjs --set held34 --write`): **THE FLOOR ARM HELPS AND SURVIVES A NOISY SONAR; THE VERTICAL PLAN IS PARTLY SUPPORTED, AS BEFORE**
+
+**Checks.** The floor is finite, every crest is as drawn, every path is finite. The start or the goal is at or under the floor in **12 of 60 seeds** (the degeneracy bar was more than half), so those 12 cannot be reached by any arm; 38 seeds have both ends at least 3 m clear.
+
+| condition | arm | reached | grounded | collided | timeout | held down by a keel | median time (s) | path / chord | median min floor gap (m) |
+|---|---|---|---|---|---|---|---|---|---|
+| exact | any | 17/60 | 43 | 0 | 0 | 0 | 134.33 | 1.07 | -0.01 |
+| exact | any+floor | **32/60** | 11 | 2 | 15 | 0 | 131.60 | 1.05 | 2.79 |
+| exact | any+3d | 31/60 | 11 | 3 | 15 | 2 | 131.43 | 1.02 | 2.62 |
+| noisy | any | 17/60 | 43 | 0 | 0 | 0 | 134.33 | 1.07 | -0.01 |
+| noisy | any+floor | 32/60 | 11 | 2 | 15 | 0 | 131.58 | 1.05 | 2.79 |
+| noisy | any+3d | 31/60 | 11 | 3 | 15 | 3 | 131.40 | 1.02 | 2.62 |
+
+**The verdicts (registered).**
+* **FLOOR HELPS: held.** `any+floor` reaches 32 against `any`'s 17 (15 more; 8 were needed) and grounds 11 times against 43 (at most half of 43 was allowed).
+* **3D (`any+3d` against `any+floor`), exact: PARTLY SUPPORTED.** SHORTER missed (the paired median path ratio is 1.000; the bar 0.97). SAFE held (31 against 32, within 2; groundings plus collisions 14 against 13, within 2).
+* **NOISE-ROBUST: held.** With 0.3 m of error on every floor reading `any+floor` reaches the same 32 and grounds the same 11. The two conditions differ in the arms' median time by 0.02 s and in no outcome.
+
+**Predictions scored (moving nothing).** R1 held (65): `any` grounded in 43 of 60. R2 MISSED (65): `any+floor` grounded in 11, the bar 3. R3 MISSED (55): 32 reached, the bar 45. R4 held (70). R5 missed (25, as forecast against). R6 held (60). R7 MISSED (45): `any+3d` was held down by a keel in 2 flights, the bar 10. R8 held (70). Five of eight held; the three misses are all the same fact: far fewer flights end well than I expected.
+
+**What it says.**
+* On a floor that rises into the vessel's depth the blind arm grounds in 43 of 60 flights and the floor arm cuts that to 11, with no collision cost (2 against 0). Reading the floor 20 m ahead and holding 10 m above it is worth 15 arrivals here.
+* A 0.3 m reading error on those readings changed no outcome in any of 120 paired flights. That is the registered white error on a clamp that is held 10 m off; it says nothing about dropouts or a bias.
+* The vertical plan did almost nothing: on this floor (25 to 45 m) a berg is rarely passable under, so `any+3d` was held down by a keel in 2 flights, and its record is the floor arm's within a flight (31 against 32). FOLLOW-UP 11's gain was a deep-floor gain.
+
+**Post hoc, from the 360 recorded flights (labelled; none of it was registered and none of it moves a verdict).**
+* On the 38 seeds with both ends at least 3 m clear of the floor (the subset printed by the study, written into the DEV note before HELD34 was flown): `any` reaches 13 of 38 (34 percent) and grounds in 25; `any+floor` reaches 27 (71 percent), grounds in 3, collides in 0 and times out in 8; `any+3d` reaches 26, grounds in 3, collides in 1 and times out in 8.
+* So the floor arm's remaining failures are mostly TIMEOUTS, not groundings: 15 of 60, 8 of the 38 clear seeds. The study did not look inside them. A held depth target 10 m above a ridge whose crest is 14 to 26 m deep asks for 4 to 16 m of depth, and I do not know whether those flights circled, hung over the ridge or ran short of time; the cause is unmeasured.
+
+**What this would not say.** FOLLOW-UP 3's and 5's lists stand. One ridge and two sinusoids drawn by me; a white 0.3 m error and no dropouts; the plan is a plan view, so the ridge was never planned round, only flown over; 12 of the 60 seeds cannot be reached by any arm because the floor was drawn under their start or goal, which I did not check before registering (the registered bar for an amendment was most, and it was not met); ALTITUDE, DIVE_PAD and DIVE_LOOK_M were not swept.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-3d-rough-floor` is closed. New: **`nav-floor-arm-timeouts`** (why do 15 of the floor arm's 60 flights time out, and is it the ridge) and **`nav-ridge-in-the-plan`** (a plan that routes round a ridge it can see, against the clamp that flies over it).
+
+## FOLLOW-UP 35 [SERIES B]: THE OTHER SUBS AS DISCS WITH A KEEL (backlog `nav-fleet-vertical`; Keith, 2026-12-20: "do the tsnc-vs-ktx2 measure, and then 6"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 12's fleet arm made every other sub a full-depth column. Sub contacts fell 72 percent (29 against 102), but arrivals fell 28 percent (522 against 693), contacts with the sea doubled (280 against 137) and 14 percent of plans found no route. The entry named vertical separation as the water the plan could use.
+
+**One new arm, `fleet-keel`, in the same module `brain/subFleetNav.mjs` (it gains the arm by name, as it gained `main-fleet`; the two registered arms and their constants are not changed).**
+1. **`fleet-keel`** is the `fleet` arm with two changes. (a) Each other sub is a moving disc of the same 4 m radius whose KEEL is its depth plus the vessel's half height (0.6 m), not a full-depth column: the plan blocks it, as it blocks an iceberg, only when the keel plus the plan's own 5 m margin is deeper than the shallower of the courier's depth and its goal's, so a courier at least 5.6 m deeper than a sub plans under it. (b) When a replan finds no route from the courier's cell the courier's target speed is **1.0 m/s** (the cruise is 2.5) until the next replan, instead of flying on at cruise.
+2. **The rest is HELD12's, unchanged:** the tank scene, N = 4 and N = 8, 240 s, the starts, replans every 3 s, exact positions and velocities of the other subs, the contact rule (under 8 m in plan view and under 5 m in depth, 1 s to clear).
+
+**Three arms flown on the same seas:** `any+predict` (the reference), `fleet` (FOLLOW-UP 12's, the control) and `fleet-keel` (designated).
+
+**The set.** NEW: **HELD35, seeds 35001 to 35030 (30 seas x 2 sizes x 3 arms = 180 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD35 is read: if DEV shows the new arm degenerate (it never finds a plan blocked by a sub, so it is the reference; or every courier holds at 1 m/s for most of a run) I amend the keel margin or the hold speed and write it here.
+
+**Designated comparison and verdict, `fleet-keel` against the reference, the sizes pooled** (the bars are FOLLOW-UP 12's). **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it and not part of it: its contacts with the sea against the reference's, and every figure against `fleet`.
+
+**Predictions, written before DEV and HELD35 (scored held or missed, moving nothing).**
+* **V1**: the reference has at least 1 sub contact in the median N = 8 run. 80 percent.
+* **V2** (GAIN): holds. 55 percent.
+* **V3** (KEEPS MOVING): holds. 45 percent.
+* **V4**: `fleet-keel`'s arrivals are at least 1.10 times `fleet`'s. 65 percent.
+* **V5**: `fleet-keel`'s contacts with the sea are at most 1.5 times the reference's. 40 percent.
+* **V6**: the share of `fleet-keel`'s plans that find no route is at most half `fleet`'s. 70 percent.
+* **V7**: `fleet-keel`'s sub contacts are at most twice `fleet`'s. 60 percent.
+
+**What a result would not say.** FOLLOW-UP 12's list stands: every sub sees every other's exact position, depth and velocity; there is no negotiation (all run one rule); the model is the tank page's navigation and not the page; N = 4 and 8 are two sizes. The keel model passes UNDER a sub only: a courier shallower than a sub is blocked by its column and goes round, so the plan still cannot pass over. The keel margin (the plan's 5 m) and the hold speed (1.0 m/s) were not tuned or swept.
+
+### DEV NOTE TO FOLLOW-UP 35 [SERIES B] (2026-12-20; made BEFORE HELD35 was read or flown; DEV is not a result and nothing registered above is changed)
+`--set dev` (seeds 1 to 10, N = 4 and 8, three arms, 60 runs of 240 s, 248 s) ran cleanly and the new arm is NOT degenerate by the registered test: it finds plans blocked by a sub (no route in 226 of 3,249 plans at N = 4 and 909 of 6,490 at N = 8) and no courier was lost. Read for sanity, not tuned on, pooled over the two sizes: sub contacts 31 for the reference, 6 for `fleet`, **7 for `fleet-keel`**; arrivals 219, 161 and **163**; contacts with the sea 56, 87 and **77**; the share of plans with no route 0, 14.9 and **11.7** percent. So the keel arm keeps `fleet`'s contact gain, gives back almost none of the lost arrivals (163 against 161, 0.74 of the reference's) and moves the sea contacts and the no-route share a little toward the reference's. On DEV, V1, V2, V5 and V7 hold; V3, V4 and V6 miss. Nothing is amended. The module's depth hand-off was found NOT gated by its first pass (a sub's depth read as 0 survived) and a row was added; the study found a float flaw at its own V4 bar (1.10 x 200 = 220.00000000000003) and has a 1e-9 slack. HELD35 is flown next, once.
+
+## RESULT OF FOLLOW-UP 35 (2026-12-20; `node tools/ship/subFleetVerticalStudy.mjs --set held35 --write`, HELD35 = seeds 35001 to 35030, fleets of 4 and 8, three arms, 240 s, 180 runs in `brain/subFleetHeld35.jsonl`, committed unread at `f4feec54`, read ONCE): **PARTLY SUPPORTED** -- the keel arm cut sub contacts to **22 against the reference's 118** (19 percent; the bar half) but kept only **477 of 656 arrivals** (0.73; the bar 0.9), no better than FOLLOW-UP 12's full-depth arm.
+
+| fleet | arm | sub contacts | median / run | sea hits | arrivals | travel (km) | plans with no route |
+|---|---|---|---|---|---|---|---|
+| 4 | any+predict (reference) | 13 | 0 | 59 | 212 | 83.2 | 0 of 9,754 |
+| 4 | fleet (control) | 8 | 0 | 82 | 176 | 82.4 | 896 of 9,750 (9.2%) |
+| 4 | **fleet-keel** | **5** | 0 | 61 | 182 | 79.3 | 714 of 9,747 (7.3%) |
+| 8 | any+predict (reference) | 105 | 3.5 | 95 | 444 | 166.5 | 0 of 19,546 |
+| 8 | fleet (control) | 37 | 1 | 183 | 316 | 163.8 | 3,474 of 19,471 (17.8%) |
+| 8 | **fleet-keel** | **17** | 0 | 150 | 295 | 151.8 | 2,671 of 19,459 (13.7%) |
+
+No courier was lost in any run. Pooled: sub contacts 118 / 45 / 22, contacts with the sea 154 / 265 / 211, arrivals 656 / 492 / 477 (reference / `fleet` / `fleet-keel`).
+
+**Verdict (registered).** GAIN: HELD (22 against 118). KEEPS MOVING: MISSED (477 against 656, 0.73). **PARTLY SUPPORTED.**
+
+**Predictions scored (moving nothing).** **V1 held** (80): the reference's median N = 8 run has 3.5 sub contacts. **V2 held** (55). **V3 MISSED** (45). **V4 MISSED** (65): `fleet-keel`'s arrivals are 0.97 of `fleet`'s, not 1.10 times. **V5 held** (40): its contacts with the sea are 1.37 times the reference's (211 against 154), inside the 1.5 bar, though still above. **V6 MISSED** (70): its no-route share is 11.6 percent against `fleet`'s 14.9, not half. **V7 held** (60): 22 against 45. Four of seven held.
+
+**Post hoc, from the 180 recorded runs (labelled; not registered; moves no verdict).** Paired on the same 30 seas, `fleet-keel` against `fleet`: contacts with the sea lower in 17 and higher in 3 at N = 4 (exact sign test p 0.003), lower in 17 and higher in 8 at N = 8 (p 0.11); sub contacts lower in 8 against higher in 4 at N = 4 (p 0.39) and lower in 13 against higher in 5 at N = 8 (p 0.10); arrivals higher in 8 against lower in 2 at N = 4 (p 0.11) and LOWER in 17 against higher in 8 at N = 8 (p 0.11). Against the reference, arrivals are lower in 19 of 19 differing seas at N = 4 and in 30 of 30 at N = 8. Distance travelled at N = 8 is 151.8 km against the reference's 166.5 and `fleet`'s 163.8: the keel arm covers about 9 percent less ground, and the 1 m/s hold is the one thing it does that `fleet` does not.
+
+**What this says.** Using the vertical separation does what it was entered to do on the side of safety: the keel arm has fewer sub contacts than FOLLOW-UP 12's arm (22 against 45) and puts the couriers into the sea less (211 against 265), while its no-route share falls from 14.9 to 11.6 percent. It does not give the arrivals back: 477 against `fleet`'s 492. At N = 8 more seas lose arrivals than gain them. The arrivals are lost somewhere the keel does not reach: 11.6 percent of plans still find no route, and the keel arm's response to that (a hold at 1 m/s) shortens its travel by about 9 percent at N = 8, which would cost goals reached. Whether the hold is what costs them was not measured; no arm without the hold was flown.
+
+**What this would not say.** FOLLOW-UP 35's registered list stands: exact positions, depths and velocities of the other subs, no negotiation, one rule for all, the tank page's navigation and not the page, two fleet sizes, a plan that passes UNDER a sub but never over, the plan's 5 m margin and the 1.0 m/s hold not tuned or swept.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-fleet-vertical` is closed. New: **`nav-fleet-keel-hold-ablation`**, the same arm without the hold (and, as a second arm, with a hold at a higher speed), on fresh seas, to read whether the hold is the cost of the arrivals.
+
+## FOLLOW-UP 36 [SERIES B]: THE FILTER AT OTHER RATES, OTHER PROCESS NOISES, AND A TURN-AWARE ONE (backlog `nav-estimate-filter-variants`; Keith, 2026-12-20: "do the tsnc-vs-ktx2 measure, and then 6"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 14 flew one filter: a constant-velocity Kalman filter observed once a second, with a process noise taken from the stopping ship's greatest acceleration (0.5 m/s squared), neither tuned. At 3 m of noise it kept the exact estimate's gain where ships stop and cost flights where they hold course; where ships turn nothing separated any belief from the schedule. One filter at one rate is one point.
+
+**What is new, in `brain/subNoiseNav.mjs` (which gains arm names, as before; its registered arms and constants are not changed) and a new library `brain/subTurnFilter.mjs`.**
+1. **Arm names.** `kf@3/o0.25` and `kf@3/o4`: the same filter observed every 0.25 s and every 4 s (the observation error is the same at each observation). `kf@3/q0.3` and `kf@3/q3`: the same filter with its process noise (the white acceleration, 0.5 m/s squared) multiplied by 0.3 and by 3. `imm@s`: **an interacting multiple model of three linear models**, a constant-velocity model and two coordinated-turn models with turn rates of **plus and minus 0.07 rad/s** (the reacting ship's own rate, `TURN_RATE`, from the ships' rules and not tuned), each with the same white acceleration of 0.5 m/s squared, a stay probability of 0.96 and 0.02 to each other model per observation, starting at 0.8 on the constant-velocity model and 0.1 on each turn model, mixed by the standard IMM cycle (mixing, a Kalman step per model, the Gaussian likelihood of the innovation, the model probabilities). The planner places a ship at the probability-weighted mean of the models' positions propagated to the time asked, and uses the mixed velocity where a velocity is read. Observed once a second. The start is the first observation and the ship's nominal velocity with a variance of 1 m/s squared, as the control's.
+2. **The arms flown, in each of the three behaviours (`react-none`, `react-turn`, `react-stop`), 13:** the nominal arm, `exact` and `any+replan` (FOLLOW-UP 14's references); `kf@1.5`, `kf@3`, `kf@6` (the controls); `kf@3/o0.25`, `kf@3/o4`, `kf@3/q0.3`, `kf@3/q3`; `imm@1.5`, `imm@3` (**designated**), `imm@6`. The observation interval and the process noise are varied at the designated 3 m only; at 1.5 and 6 m they are not flown.
+3. Everything else is FOLLOW-UP 14's: the ships and their reactions, the plan, the edge band, the yield speed 2.0 m/s, the ladder, 260 s, the autopilot.
+
+**The set.** NEW: **HELD36 = seeds 36,001 to 36,060 of hard-traffic in each of the three behaviours (60 scenarios x 13 arms x 3 behaviours = 2,340 flights), flown ONCE**, after the module, the library, the study command and their gates are sabotaged. DEV (seeds 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD36 is read: if DEV shows the turn-aware filter diverging or never leaving the constant-velocity model (its turn probabilities stay under 0.05 on every ship in react-turn), I amend its stay probability and write it here.
+
+**Checks first (a failure: NOT WEIGHED).** (1) `kf@3/o1/q1` is `kf@3`: the control arm and the variant at the base values fly the same flights on five DEV seeds. (2) The library: on a noiseless constant-velocity track the IMM holds the truth to a millimetre; on a noiseless constant-turn track at 0.07 rad/s its velocity error is below the constant-velocity filter's after 20 observations; its model probabilities sum to 1 at every step; its covariances stay symmetric. (3) Deterministic: the same seed, the same flights. (4) The same scenarios for every arm.
+
+**The registered tests (paired by seed, "reached" counted, at 3 m).** For a filter F: **PRICE** = F reaches at least the nominal arm's count minus 1 in `react-none`; **STOP GAIN** = at least the nominal arm's plus 8 in `react-stop`; **TURN GAIN** = at least the nominal arm's plus 3 in `react-turn`. A filter is **WORTH ITS COST** iff all three hold. **The verdict, for the designated arm `imm@3`:** SUPPORTED iff it is worth its cost; PARTLY SUPPORTED iff two of the three hold; NOT SUPPORTED otherwise. The same three tests are printed for the control and the four variants and are not part of the verdict. **RATE** (reported): `kf@3/o0.25` reaches at least `kf@3`'s plus 3 in `react-none`.
+
+**Predictions, written before DEV and HELD36 (scored held or missed, moving nothing).**
+* **W1**: RATE holds (a faster observation rate lowers the price). 55 percent.
+* **W2**: `kf@3/o4` reaches fewer than `kf@3` in `react-stop`. 65 percent.
+* **W3**: `kf@3/q3` reaches at least `kf@3`'s plus 2 in `react-turn`. 40 percent.
+* **W4**: `imm@3` TURN GAIN holds. 40 percent.
+* **W5**: `imm@3` PRICE holds. 35 percent.
+* **W6**: `imm@3` STOP GAIN holds. 50 percent.
+* **W7**: the verdict is SUPPORTED. 15 percent.
+* **W8**: `imm@3` reaches at least `kf@3`'s count in `react-turn`. 60 percent.
+
+**What a result would not say.** FOLLOW-UP 14's list stands (Gaussian, independent noise, no association, no missed observations, the ships' rules mine, the vessel's own position exact). The turn rate in the IMM is the ships' own: a filter given the right answer to one number, so a gain is an upper bound on a turn-aware filter that has to find the rate; the stay probabilities and the starting probabilities are mine and were not tuned; the rate and the process noise are varied at 3 m only; and a cell of 60 scenarios moves by about nine between two sets.
+
+### DEV NOTE TO FOLLOW-UP 36 [SERIES B] (2026-12-20; made BEFORE HELD36 was read or flown; DEV is not a result and nothing registered above is changed)
+`--set dev` (seeds 1 to 30, three behaviours, 13 arms, 1,170 flights, 7 minutes) ran cleanly; the control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). The registered degeneracy test for the turn-aware filter (its turn probabilities staying under 0.05 on every ship in `react-turn`) was NOT read directly: the flights do not log the model probabilities. What is on record is indirect: the `imm` arms fly different flights and carry a different velocity error from `kf` (0.57 against 0.54 m/s at 3 m in the median), and on a noiseless turn at the model's own rate the library's turn model reaches a probability of 0.54 (the gate). No amendment is made. Read for sanity, not tuned on (30 scenarios, so the bars of 60 are not tested on it; two sets differ by about five flights): at 3 m `react-none` nominal 20, `kf@3` 20, `imm@3` 16; `react-turn` nominal 21, `kf@3` 27, `imm@3` 24; `react-stop` nominal 20, `kf@3` 26, `imm@3` 28, `kf@3/o0.25` 29. DEV points at `imm@3` missing PRICE and holding the other two, and at the rate helping `react-stop` and not `react-none`; W1, W2, W3, W5 and W8 look missed. The bars and the predictions are NOT moved. HELD36 is flown next, once.
+
+## RESULT OF FOLLOW-UP 36 (2026-12-20; `node tools/ship/subFilterVariantsStudy.mjs --set held36 --write`, HELD36 = seeds 36001 to 36060 of hard-traffic in each of three ship behaviours, 13 arms, 2,340 flights in `brain/subFilterVariantsHeld36.jsonl`, committed unread at `256aec30`, read ONCE): **NOT SUPPORTED for the turn-aware filter** -- `imm@3` held only the stop gain (57 against the nominal arm's 39) and missed the price (38 of 60 against 45 in `react-none`) and the turn gain (43 against 41)
+
+The control held (`kf@3/o1/q1` is `kf@3`, flight for flight, 15 of 15). Reached of 60 (the nominal arm: 45 in `react-none`, 41 in `react-turn`, 39 in `react-stop`; FOLLOW-UP 6's `exact`: 45, 51, 55; the plain replan `any+replan`: 35, 48, 60):
+
+| arm | react-none | react-turn | react-stop | worth its cost (price, stop gain, turn gain) |
+|---|---|---|---|---|
+| `kf@3` (control) | 46 | 43 | 52 | no (turn +2) |
+| `kf@3/o0.25` | 45 | 45 | 55 | **yes** |
+| `kf@3/o4` | 44 | 49 | 54 | **yes** |
+| `kf@3/q0.3` | 48 | 48 | 54 | **yes** |
+| `kf@3/q3` | 42 | 48 | 53 | no (price, 42 of 60) |
+| **`imm@3`** (designated) | **38** | 43 | **57** | **no** (price -7, turn +2) |
+| `kf@1.5` / `kf@6` | 45 / 39 | 48 / 45 | 52 / 53 | (not tested; 3 m only) |
+| `imm@1.5` / `imm@6` | 45 / 41 | 46 / 40 | 58 / 57 | (not tested) |
+
+**Verdict (registered, `imm@3`).** PRICE MISSED (38 against 45 minus 1). STOP GAIN held (57 against 39, +18). TURN GAIN MISSED (43 against 41, +2; the bar +3). By the rule: **NOT SUPPORTED** (one of three).
+
+**Predictions scored (moving nothing).** **W1 MISSED** (55): a faster observation rate did not lower the price (45 against 46). **W2 MISSED** (65): the slow filter `kf@3/o4` reached MORE in `react-stop`, 54 against 52, not fewer. **W3 held** (40): `kf@3/q3` 48 against 43 in `react-turn`. **W4 MISSED** (40). **W5 MISSED** (35). **W6 held** (50). **W7 MISSED** (15, as forecast against). **W8 held** (60): 43 against 43. Three of eight held.
+
+**Post hoc, from the 2,340 recorded flights (labelled; none of it was registered and none of it moves the verdict).** Paired against the nominal arm, gained / lost (exact sign test p): in `react-stop` every filter wins, `imm@3` 20 / 2 (p < 0.001), `kf@3/o0.25` 18 / 2, `kf@3` 17 / 4 (p 0.007); in `react-turn` nothing separates a filter from the schedule except possibly `kf@3/o4` 11 / 3 (p 0.057); in `react-none` the only filter that loses is `imm@3` 6 / 13 (p 0.17), and `kf@3/q3` 9 / 12. The velocity error in the median is 0.57 m/s for `imm@3` against 0.55 for `kf@3`, 0.23 for `kf@3/q0.3`, 1.23 for `kf@3/q3`. `imm@3` in `react-stop` (57) is above FOLLOW-UP 6's exact estimate (55) and `any+replan` is still at 60.
+
+**What this says.**
+* The three variants that pass all three tests (`o0.25`, `o4`, `q0.3`) do so by margins of one to a few flights, and the control misses the turn test by one (43 against 41 plus 3). A cell of 60 moves by about nine between two sets, so that these three are worth their cost and the control is not is NOT a result; what is robust is that every constant-velocity filter, at any of these rates and process noises, keeps most of the stop gain (52 to 55 against 39) and none costs more than a few flights in `react-none` except the loudest process noise (`q3`, 42).
+* The turn-aware filter did not find a turn gain (43 against 41) and it cost 7 flights where ships hold course, the price the constant-velocity filter does not pay. The turn models, given the right rate, bend the predicted position of a ship that is holding course whenever the observation noise makes a turn look possible: that is a reading of what the price looks like, not something measured here. Its stop gain is the largest of the filters (57).
+* The observation interval did not matter in the way the registration expected: a four-second filter was not worse than a one-second one.
+
+**What this would not say.** FOLLOW-UP 14's list stands, and the registered ones: the IMM was given the ships' own turn rate (so its failure to find a turn gain is a lower bound on what a filter that has to estimate the rate would find); its stay and start probabilities are mine and untuned; the rate and process noise are varied at 3 m only; the model probabilities were not logged, so what the IMM believed at each ship was not read; and with cells of 60 the filters differ from one another by less than the noise.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-estimate-filter-variants` is closed. New: **`nav-imm-price-in-react-none`** (read the IMM's model probabilities on ships that hold course, and a lower turn weight, to see where its 7-flight price comes from) and **`nav-filter-variants-replicate`** (the three variants that passed, and the control, on a fresh set: the passes are within the noise).
+
+## DIAGNOSIS OF FOLLOW-UP 34's TIMEOUTS (2026-12-20; post hoc, a replay of recorded flights with no new set and no registered bar; backlog `nav-floor-arm-timeouts`)
+
+**The question.** In HELD34 the floor arm (`any+floor`, EXACT condition) timed out in 15 of 60 flights. Was it the ridge?
+
+**What was done.** The 15 flights were re-flown (the same seeds, arm and condition; they reproduce, all 15 time out) with a wrapper on the pilot that recorded the position, depth, target depth and speed every 5 s, and each was read against its floor, its ridge and its goal.
+
+**What it found.**
+* **Not the ridge.** In all 15 the vessel passed within 5.6 m of the goal's plan position at some point (the closest 0.3 to 5.6 m) and the vessel was moving at 2.7 m/s at the end, not held, circling or at the surface; its depth and target depth were 15 to 32 m, nowhere near the surface. Only 3 to 30 of the 78 samples of each flight were over the ridge's flank.
+* **The goal's depth.** `MT.reached` needs the vessel within `REACH.depth` of the goal's depth as well as its position. The floor arm's depth target is the smaller of the goal's depth and the floor minus ALTITUDE (10 m). In **every one of the 15**, the floor at the goal is less than 10 m below the goal's depth (the gap is -8.0 to +7.0 m), so the clamp holds the vessel above the depth the goal asks for and the flight cannot end.
+* **The contrast, over all 60 flights of the arm (EXACT).** Goal 10 m or more above the floor: 22 flights, 20 reached, 2 grounded, **0 timeouts**. Goal within 10 m above the floor: 29 flights, 12 reached, 11 timed out, 6 grounded. Goal under the floor: 9 flights, none reached (4 timeouts, 3 grounded, 2 collided).
+
+**What it says.** The floor arm's timeouts are a rule of its own making, not a ridge effect: HELD34 drew goal depths of 15 to 40 m over a floor of 25 to 45 m, and a clamp that holds the vessel 10 m off the floor cannot arrive at a goal that is closer than that to the floor. The 15 are 11 of the 29 flights whose goal was within the altitude of the floor but above it and 4 of the 9 whose goal was under it. It was one of the three misses in the registered predictions (R3, `any+floor` reaching at least 45 of 60): the bar was not reachable with 38 of the 60 goals inside 10 m of the floor.
+
+**What this does not say.** It is a replay of one arm in one condition on one set; the near-goal pass was read from a 5 s sampling of positions, so a closer pass may have been missed; whether the goal depth should override the altitude near a goal was not tried.
+
+**What it leaves open (entered in `tools/ship/nextRounds.mjs`).** `nav-floor-arm-timeouts` is closed. New: **`nav-floor-arm-goal-rule`**: the clamp relaxed within a stated distance of the goal (the goal's depth wins when the floor at the goal is deep enough to hold the hull, and the flight is read at the goal's own floor gap), on fresh seeds and with the goals drawn to be at least 3 m above the floor.
+
+## FOLLOW-UP 37 [SERIES B]: IS THE HOLD WHAT COSTS THE KEEL ARM ITS ARRIVALS (backlog `nav-fleet-keel-hold-ablation`; Keith, 2026-12-20: "do nav-floor-arm-timeouts and nav-fleet-keel-hold-ablation"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 35's keel arm cut sub contacts to 22 against the reference's 118 but reached only 477 of 656 arrivals (0.73), no more than FOLLOW-UP 12's full-depth arm (492), and travelled about 9 percent less at N = 8. Besides the keel it does one thing `fleet` does not: it holds at 1 m/s when a replan finds no route. Whether that hold is what costs the arrivals was not measured.
+
+**Two arms added by name to `brain/subFleetNav.mjs` (its registered arms and `fleet-keel` are not changed; the navigator gains a `holdSpeed` option whose default is today's 1.0).**
+* **`fleet-keel-nohold`**: `fleet-keel` without the hold: when a replan finds no route the courier keeps the plan's target and the cruise speed, as `fleet` does.
+* **`fleet-keel-hold2`**: `fleet-keel` with the hold at 2.0 m/s.
+
+**Four arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (FOLLOW-UP 35's, hold 1.0), `fleet-keel-nohold` (**designated**) and `fleet-keel-hold2`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35.
+
+**The set.** NEW: **HELD37, seeds 37001 to 37030 (30 seas x 2 sizes x 4 arms = 240 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD37 is read: if DEV shows the hold never fires (no plan finds no route under `fleet-keel`, so the three keel arms fly the same runs) I amend nothing and say so, since then the question has the answer "no effect".
+
+**Verdict, `fleet-keel-nohold` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. **THE HOLD COSTS ARRIVALS** (reported beside it) = `fleet-keel-nohold`'s arrivals are at least 1.10 times `fleet-keel`'s.
+
+**Predictions, written before DEV and HELD37 (scored held or missed, moving nothing).**
+* **X1**: THE HOLD COSTS ARRIVALS. 40 percent.
+* **X2**: GAIN holds for `fleet-keel-nohold`. 55 percent.
+* **X3**: KEEPS MOVING holds for `fleet-keel-nohold`. 20 percent.
+* **X4**: `fleet-keel-hold2`'s arrivals are at least `fleet-keel`'s and at most `fleet-keel-nohold`'s. 45 percent.
+* **X5**: `fleet-keel-nohold`'s contacts with the sea are at least 1.10 times `fleet-keel`'s (the hold protects the sea). 50 percent.
+* **X6**: `fleet-keel-nohold` travels at least as far as `fleet-keel`, summed. 85 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. The hold speeds (1.0 and 2.0 m/s) are two points, not a sweep; the hold ends at the next replan (3 s); and the keel arm's other loss (11.6 percent of plans with no route) is not touched by this round.
+
+### DEV NOTE and RESULT of FOLLOW-UP 37 (flown 2026-12-20)
+
+**DEV (seeds 1 to 10, flown once, not a result).** The hold fires (no-route plans 208 to 994 of about 3,250 or 6,500 per cell), so the registered degeneracy test did not fire and nothing was amended. DEV read PARTLY SUPPORTED with the same X pattern HELD37 then showed.
+
+**HELD37 (seeds 37001 to 37030, 240 runs, flown once, committed unread as `brain/subFleetHeld37.jsonl`). Verdict as printed: PARTLY SUPPORTED.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals | travel (km) |
+|---|---|---|---|---|
+| any+predict | 115 | 144 | 638 | 249.9 |
+| fleet-keel (hold 1.0) | 24 | 218 | 468 | 231.2 |
+| fleet-keel-nohold | 31 | 258 | 500 | 246.6 |
+| fleet-keel-hold2 | 28 | 235 | 480 | 238.2 |
+
+* GAIN **held** (31 of 115 contacts, 0.27; bar 0.5). KEEPS MOVING **missed** (500 of 638, 0.78; bar 0.9). So removing the hold does not bring the keel arm back to the reference's arrivals.
+* THE HOLD COSTS ARRIVALS **missed**: nohold's arrivals are 1.068 times fleet-keel's (bar 1.10). The hold costs about 7 percent of arrivals, not the 40 percent loss against the reference; most of the keel arm's lost arrivals are not the hold's.
+
+**Expectations scored:** X1 missed (1.068 against 1.10; 40 percent); X2 held (55); X3 missed (20, as expected low); X4 held (hold2 480 lies between 468 and 500; 45); X5 held (258 against 1.10 x 218 = 240; 50); X6 held (85).
+
+**Post hoc, labelled so (none of it a registered test).** Dropping the hold added 7 sub contacts (24 to 31) and 40 contacts with the sea, for 32 arrivals and 15 km. The hold is therefore a modest trade, not the main cost. Contacts with subs stay far below the reference's either way. The remaining arrivals gap (638 to 500) sits in the keel's other behaviour: plans with no route (about 7 to 15 percent of plans, 656 to 2,866 per cell) leave the courier on the old plan.
+
+**What this does not say.** Two hold speeds, not a sweep; one seed set; the no-route share was not reduced; contacts with the sea rise when the hold goes, so "nohold" is not a free improvement; the 1.10 bar missed by 0.032 and a larger set could cross it.
+
+## FOLLOW-UP 38 [SERIES B]: CAN A SHORTER LOOK-AHEAD CLOSE THE KEEL ARM'S NO-ROUTE GAP (backlog `nav-keel-no-route-share`; Keith, 2026-12-21: "do nav-keel-no-route-share"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 37 (HELD37): `fleet-keel` found no route in 3,434 of 29,188 plans (11.8 percent) and arrived at 0.73 of the reference; taking the hold away recovered only 7 percent of arrivals. The plan blocks every other sub as the capsule it sweeps in the next HORIZON_S = 30 s (`planShapes` mode "predict"); at 2.5 m/s that is a 75 m capsule per sub, and eight of them wall a 500 x 300 m tank.
+
+**A diagnosis made before this registration (scratch script, five DEV seas of 1 to 5, N = 8, `fleet-keel`, 240 s; not a result and not committed).** Of 455 no-route plans: 84 have no route even with the sea's obstacles alone at that moment; 7 have the courier within 12 m of another sub's disc; 97 have the goal within 12 m of one; 351 are neither. So the other subs' predicted capsules, not a start or goal buried in one disc, are the usual cause. (The 84 are the sea's own: a goal the draw could not route to, as in FOLLOW-UP 34; this round does not touch them.)
+
+**Two arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged; the navigator gains a `horizons` option, default [HORIZON_S] = today's behaviour).** Both are `fleet-keel` (keel discs, hold 1.0 m/s when no route is found) with:
+* **`fleet-keel-ladder`** (**designated**): a plan that finds no route is rebuilt with horizon 10 s and, if that fails too, with horizon 0 s (each other sub a disc where it is now). The hold applies only if all three fail. `horizons` [30, 10, 0].
+* **`fleet-keel-h15`**: always 15 s, no fallback. `horizons` [15].
+
+**Four arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (hold 1.0, 30 s), `fleet-keel-ladder` (designated), `fleet-keel-h15`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 and 37. `fallbackPlans` (plans whose route came from a shorter horizon) is counted.
+
+**The set.** NEW: **HELD38, seeds 38001 to 38030 (30 seas x 2 sizes x 4 arms = 240 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD38 is read: if DEV shows the designated arm never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-ladder` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = its sub contacts are at most half the reference's. **KEEPS MOVING** = its arrivals are at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **NO-ROUTE CUT** = the designated arm's no-route plans are at most half of `fleet-keel`'s, as a share of plans.
+
+**Predictions, written before DEV and HELD38 (scored held or missed, moving nothing).**
+* **Y1**: NO-ROUTE CUT holds. 85 percent.
+* **Y2**: GAIN holds for the ladder arm. 45 percent (shorter capsules let subs pass closer).
+* **Y3**: KEEPS MOVING holds. 40 percent.
+* **Y4**: the ladder's arrivals are at least 1.10 times `fleet-keel`'s. 65 percent.
+* **Y5**: the ladder's sub contacts are at least 1.5 times `fleet-keel`'s (the price of the cut). 60 percent.
+* **Y6**: `fleet-keel-h15`'s arrivals are at least `fleet-keel`'s. 70 percent.
+* **Y7**: the ladder's contacts with the sea are at most 1.10 times `fleet-keel`'s. 50 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Two horizons below 30 s, not a sweep; the 84 of 455 plans the sea alone blocks are not touched; the diagnosis is five DEV seas at one size; and a courier that falls back to a 0 s horizon is the other subs' plain discs, which is `fleet`'s optimism again.
+
+### DEV NOTE and RESULT of FOLLOW-UP 38 (flown 2026-12-21)
+
+**DEV (seeds 1 to 10, flown once, not a result).** The ladder falls back (156 and 733 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV read PARTLY SUPPORTED.
+
+**HELD38 (seeds 38001 to 38030, 240 runs, flown once, committed unread as `brain/subFleetHeld38.jsonl`). Verdict as printed: PARTLY SUPPORTED.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals | travel (km) | no-route plans (share) |
+|---|---|---|---|---|---|
+| any+predict | 131 | 159 | 674 | 249.6 | 0 |
+| fleet-keel | 21 | 230 | 506 | 230.0 | 3,605 (12.3 %) |
+| fleet-keel-ladder | 31 | 221 | 519 | 243.0 | 1,037 (3.5 %); 2,461 fallback plans |
+| fleet-keel-h15 | 33 | 216 | 555 | 235.5 | 2,518 (8.6 %) |
+
+* GAIN **held** (31 of 131, 0.24). KEEPS MOVING **missed** (519 of 674, 0.77; bar 0.9).
+* NO-ROUTE CUT **held**: the ladder's share is 0.29 of the keel arm's (bar 0.5). **But it bought 2.6 percent more arrivals (519 against 506), not the 10 percent Y4 asked for.** The no-route plans were not what held the arrivals down.
+* The shorter single look-ahead did better on arrivals than the ladder: h15 555 (0.82 of the reference, 1.10 times the keel arm's) with a no-route share of 8.6 percent.
+
+**Expectations scored:** Y1 held (85); Y2 held (45); Y3 missed (40); Y4 missed (65; 1.026 against 1.10); Y5 missed (60; contacts 31 against 21 is 1.48, bar 1.5, by a hair); Y6 held (70); Y7 held (50; 221 against 230).
+
+**Post hoc, labelled so (none of it a registered test).** Cutting the no-route share from 12.3 to 3.5 percent moved arrivals by 13 of 506, so the keel arm's arrivals gap to the reference (about 25 percent) lies mostly elsewhere: travel is 8 percent short (230 km against 250) and the ladder recovers 13 km of it. The gap to the reference is 168 arrivals here; the ladder recovers 13 of them, and FOLLOW-UP 37's no-hold arm recovered 32 of its 170 (about 7 percent of the arrivals). Plausible but untested: a keel arm's plans are longer detours around the deeper discs. The no-route plans that remain (3.5 percent) are mostly the sea's own (a goal the sea alone blocks, FOLLOW-UP 34).
+
+**What this does not say.** Two look-ahead settings and one ladder, not a sweep (15 s beat the ladder and 10 or 20 s were not flown); one seed set; the cause of the arrivals gap is not found, only shown not to be the no-route plans.
+
+## FOLLOW-UP 39 [SERIES B]: WHICH LOOK-AHEAD SHOULD THE KEEL ARM FLY (backlog `nav-look-ahead-sweep`; Keith, 2026-12-21: "do nav-look-ahead-sweep and the tsnc-vs-ktx2-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 38 flew two settings: the ladder 30/10/0 s (519 arrivals, 31 sub contacts, no-route share 3.5 percent) and a single 15 s look-ahead (555 arrivals, 33 contacts, 8.6 percent) against `fleet-keel` at 30 s (506, 21, 12.3 percent) and the reference (674, 131). 15 s beat the ladder on arrivals although the ladder had fewer no-route plans, which says the look-ahead's length matters beyond the no-route share. Two points are not a curve.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h10`**: always 10 s. `horizons` [10].
+* **`fleet-keel-h20`**: always 20 s. `horizons` [20].
+* **`fleet-keel-h15f0`**: 15 s and, if that finds no route, 0 s (discs where they are now). `horizons` [15, 0].
+`fleet-keel-h15` (FOLLOW-UP 38, [15]) and `fleet-keel` (30 s) are flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel` (30 s), `fleet-keel-h10`, `fleet-keel-h15` (**designated**), `fleet-keel-h20`, `fleet-keel-h15f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 38.
+
+**The set.** NEW: **HELD39, seeds 39001 to 39030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD39 is read: if DEV shows `fleet-keel-h15f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h15` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **PEAK** = the look-ahead among 10, 15, 20 s with the most arrivals (ties to the longer).
+
+**Predictions, written before DEV and HELD39 (scored held or missed, moving nothing).**
+* **Z1**: GAIN holds for `fleet-keel-h15`. 70 percent.
+* **Z2**: KEEPS MOVING holds for `fleet-keel-h15`. 25 percent.
+* **Z3**: PEAK is 15 s. 35 percent.
+* **Z4**: arrivals fall as the look-ahead lengthens: h10 >= h15 >= h20 >= `fleet-keel` (30 s). 40 percent.
+* **Z5**: sub contacts rise as the look-ahead shortens: h10 >= h15 >= h20 >= `fleet-keel`. 55 percent.
+* **Z6**: no-route plans, as a share of plans, fall as the look-ahead shortens: h10 <= h15 <= h20 <= `fleet-keel`. 85 percent.
+* **Z7**: `fleet-keel-h15f0`'s arrivals are at least `fleet-keel-h15`'s. 55 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Three single look-aheads and one two-rung ladder; one seed set; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is not touched.
+
+### DEV NOTE TO FOLLOW-UP 39 [SERIES B] (2026-12-21; made BEFORE HELD39 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h15f0` falls back (86 and 378 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h15` (GAIN held, KEEPS MOVING missed) with PEAK at 10 s: pooled arrivals 10 s 184, 15 s 179, 20 s 171, 30 s 163 (reference 219). DEV's pattern was Z1, Z4, Z6, Z7 held and Z2, Z3, Z5 missed; it moves nothing registered.
+
+### RESULT of FOLLOW-UP 39 (flown 2026-12-21)
+
+**HELD39 (seeds 39001 to 39030, 360 runs, flown once, committed unread as `brain/subFleetHeld39.jsonl`). Verdict as printed for `fleet-keel-h15`: PARTLY SUPPORTED. PEAK: 10 s.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals | travel (km) | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 101 | 146 | 643 | 250.2 | 0 |
+| fleet-keel | 30 s | 24 | 227 | 496 | 231.5 | 11.6 % |
+| fleet-keel-h20 | 20 s | 15 | 206 | 512 | 235.5 | 8.8 % |
+| fleet-keel-h15 (designated) | 15 s | 29 | 196 | 528 | 236.6 | 8.1 % |
+| fleet-keel-h10 | 10 s | 31 | 202 | 553 | 239.1 | 6.4 % |
+| fleet-keel-h15f0 | 15 s, then 0 s | 24 | 185 | 539 | 244.2 | 3.1 % (1,401 fallback plans) |
+
+* GAIN **held** for h15 (29 of 101, 0.29). KEEPS MOVING **missed** (528 of 643, 0.82; bar 0.9).
+* Arrivals rise steadily as the look-ahead shortens (496, 512, 528, 553 for 30, 20, 15, 10 s), and the no-route share falls with it (11.6, 8.8, 8.1, 6.4 percent). No look-ahead flown reaches 0.9 of the reference's arrivals; the best, 10 s, reaches 0.86.
+
+**Expectations scored:** Z1 held (70); Z2 missed (25); Z3 missed (35; the peak is the shortest look-ahead flown, 10 s, not 15); Z4 held (40); Z5 missed (55; contacts are not monotone: 31, 29, 15, 24 for 10, 15, 20, 30 s, because 20 s has fewer than 30 s); Z6 held (85); Z7 held (55; 539 against 528).
+
+**Post hoc, labelled so (none of it a registered test).** Against the same keel arm at 30 s, 10 s gains 57 arrivals (11.5 percent) and loses 25 sea hits (227 to 202) for 7 more sub contacts (24 to 31); contacts stay below a third of the reference's. `fleet-keel-h15f0` has the fewest sea hits (185), 2.5 percent fewer arrivals than 10 s and the same contacts as the 30 s arm. The FOLLOW-UP 38 observation that 15 s beat the ladder on arrivals did not repeat as a gap to 10 s: shorter is simply better across what was flown, so the optimum is at or below 10 s and was not found. The remaining 14 percent of the reference's arrivals (643 against 553) is again not the no-route share.
+
+**What this does not say.** Look-aheads shorter than 10 s were not flown alone (0 s appears only as a fallback); one seed set; contacts are not monotone in the look-ahead, so a "shorter is safer or riskier" claim about subs would be unsupported; the cause of the arrivals gap (`nav-keel-arrivals-gap`) is untouched.
+
+## FOLLOW-UP 40 [SERIES B]: HOW SHORT CAN THE KEEL ARM'S LOOK-AHEAD GO (backlog `nav-look-ahead-shorter`; Keith, 2026-12-21: "do nav-look-ahead-shorter and basis-etc1s-bc1-transcode-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 39 (HELD39): the keel arm's arrivals rose as its look-ahead shortened, 496, 512, 528 and 553 of the reference's 643 for 30, 20, 15 and 10 s, and its no-route share fell, 11.6, 8.8, 8.1 and 6.4 percent; sub contacts were 24, 15, 29 and 31 (not monotone). 10 s was the shortest flown alone, and 0.9 of the reference's arrivals (579) was not reached.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h0`**: look-ahead 0 s (every other sub a disc where it is now, with a keel). `horizons` [0].
+* **`fleet-keel-h3`**: 3 s. `horizons` [3].
+* **`fleet-keel-h5`**: 5 s (**designated**). `horizons` [5].
+* **`fleet-keel-h10f0`**: 10 s, then 0 s if that finds no route. `horizons` [10, 0].
+`fleet-keel-h10` (FOLLOW-UP 39) is flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h10`, `fleet-keel-h0`, `fleet-keel-h3`, `fleet-keel-h5` (designated), `fleet-keel-h10f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 39.
+
+**The set.** NEW: **HELD40, seeds 40001 to 40030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD40 is read: if DEV shows `fleet-keel-h10f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **PEAK** = the look-ahead among 0, 3, 5 and 10 s (single look-aheads) with the most arrivals (ties to the longer).
+
+**Predictions, written before DEV and HELD40 (scored held or missed, moving nothing).**
+* **W1**: GAIN holds for `fleet-keel-h5`. 60 percent.
+* **W2**: KEEPS MOVING holds for `fleet-keel-h5`. 35 percent.
+* **W3**: PEAK is shorter than 10 s. 55 percent.
+* **W4**: arrivals fall as the look-ahead lengthens: h0 >= h3 >= h5 >= h10. 25 percent.
+* **W5**: sub contacts fall as the look-ahead lengthens: h0 >= h3 >= h5 >= h10. 45 percent.
+* **W6**: `fleet-keel-h0`'s sub contacts are at least twice `fleet-keel-h10`'s. 40 percent.
+* **W7**: `fleet-keel-h10f0`'s arrivals are at least `fleet-keel-h10`'s. 50 percent.
+* **W8**: the no-route share rises as the look-ahead lengthens: h0 <= h3 <= h5 <= h10. 80 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Four look-aheads and one ladder, one seed set; a 0 s look-ahead is `fleet`'s optimism with a keel (other subs as discs where they are); contacts were not monotone in FOLLOW-UP 39 and need not be here; `nav-keel-arrivals-gap` is not touched.
+
+### DEV NOTE TO FOLLOW-UP 40 [SERIES B] (2026-12-21; made BEFORE HELD40 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h10f0` falls back (61 and 310 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5` (GAIN missed: 18 sub contacts against the reference's 31; KEEPS MOVING missed: 195 of 219 arrivals, 0.89) with PEAK at 0 s (208 arrivals, 0.95 of the reference's, with 22 sub contacts). Pooled DEV contacts by look-ahead 0, 3, 5, 10 s: 22, 19, 18, 7; arrivals 208, 194, 195, 184. It reads as a trade of arrivals against contacts as the look-ahead shortens; it moves nothing registered.
+
+### RESULT of FOLLOW-UP 40 (flown 2026-12-21)
+
+**HELD40 (seeds 40001 to 40030, 360 runs, flown once, committed unread as `brain/subFleetHeld40.jsonl`). Verdict as printed for `fleet-keel-h5`: PARTLY SUPPORTED. PEAK: 0 s.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals | travel (km) | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 106 | 137 | 687 | 250.1 | 0 |
+| fleet-keel-h10 | 10 s | 32 | 195 | 580 | 238.7 | 6.6 % |
+| fleet-keel-h10f0 | 10 s, then 0 s | 40 | 194 | 597 | 244.0 | 3.1 % (1,029 fallback plans) |
+| fleet-keel-h5 (designated) | 5 s | 53 | 196 | 601 | 241.2 | 5.0 % |
+| fleet-keel-h3 | 3 s | 71 | 204 | 621 | 242.5 | 4.3 % |
+| fleet-keel-h0 | 0 s | 92 | 197 | 637 | 244.9 | 2.9 % |
+
+* GAIN **held for h5 on the boundary: 53 sub contacts against half of 106, which is 53** (the bar is "at most", so it holds, with nothing to spare). KEEPS MOVING **missed** (601 of 687, 0.875; bar 0.9).
+* The trade is clean and monotone. Arrivals rise and sub contacts rise together as the look-ahead shortens: 580 and 32 at 10 s, 601 and 53 at 5 s, 621 and 71 at 3 s, 637 and 92 at 0 s. **No arm flown holds both bars.** The one that clears KEEPS MOVING is 0 s (0.927) and the next, 3 s (0.904, 621 of 687); both fail GAIN (92 and 71 against the bar of 53). The no-route share falls to 2.9 percent at 0 s.
+
+**Expectations scored:** W1 held (60; on the boundary); W2 missed (35); W3 held (55); W4 held (25); W5 held (45); W6 held (40; 92 against twice 32); W7 held (50; 597 against 580); W8 held (80).
+
+**Post hoc, labelled so (none of it a registered test).** `fleet-keel-h10f0` has fewer sub contacts than h5 (40 against 53) for four fewer arrivals (597 against 601), so on these seas it dominates h5; the ladder's 1,029 fallback plans are the 0 s moments only when 10 s finds no route. Sea hits sit near 195 to 204 for every keel arm against the reference's 137, so the look-ahead does not move them. The two arms that clear KEEPS MOVING (3 s and 0 s) carry 71 and 92 sub contacts against the reference's 106, a cut of 33 and 13 percent; the arms that meet GAIN (10 s, 10 s then 0 s, 5 s) reach 0.844, 0.869 and 0.875 of its arrivals. The arrivals gap of those three is therefore 12.5 to 15.6 percent, and the no-route share does not explain it either: 0 s has the lowest share (2.9 percent) and still stops at 0.927.
+
+**What this does not say.** One seed set; the frontier is read off five points, one of which (h10f0) is a different shape; the 53-against-53 GAIN is a single boundary and a replicate could land either side of it; the arrivals gap's cause (`nav-keel-arrivals-gap`) is still unexplained.
+
+## FOLLOW-UP 41 [SERIES B]: DOES ANY LOOK-AHEAD SHAPE HOLD BOTH BARS, AND DOES FOLLOW-UP 40's BOUNDARY REPLICATE (backlog `nav-keel-frontier-replicate`; Keith, 2026-12-21: "do nav-keel-frontier-replicate and basis-uastc-rdo-size-measure"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 40 (HELD40): the keel arm's single look-aheads traded arrivals for sub contacts with no arm holding both bars. 5 s held GAIN on the boundary (53 of 53) and reached 0.875 of the reference's arrivals; 3 s reached 0.904 with 71 contacts (0.67 of the reference's); 10 s then 0 s had 40 contacts and 0.869. Shapes of a ladder other than 10 s then 0 s were not flown.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel` (keel discs, hold 1.0 m/s when no route) with:**
+* **`fleet-keel-h5f0`**: 5 s, then 0 s if that finds no route. `horizons` [5, 0]. (**designated**)
+* **`fleet-keel-h3f0`**: 3 s, then 0 s. `horizons` [3, 0].
+`fleet-keel-h3` ([3]), `fleet-keel-h5` ([5]) and `fleet-keel-h10f0` ([10, 0]) are flown again on the new seas.
+
+**Six arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h3`, `fleet-keel-h5`, `fleet-keel-h10f0`, `fleet-keel-h5f0` (designated), `fleet-keel-h3f0`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 40.
+
+**The set.** NEW: **HELD41, seeds 41001 to 41030 (30 seas x 2 sizes x 6 arms = 360 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD41 is read: if DEV shows `fleet-keel-h5f0` never falls back (zero fallback plans) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5f0` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the arms of the five keel arms that hold GAIN and KEEPS MOVING together (a list, possibly empty).
+
+**Predictions, written before DEV and HELD41 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5f0`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5f0`. 30 percent.
+* **V3**: BOTH is not empty (some arm holds both bars). 25 percent.
+* **V4**: `fleet-keel-h5` holds GAIN again (the replicate of the 53-of-53 boundary). 50 percent.
+* **V5**: `fleet-keel-h5`'s arrivals are between 0.845 and 0.905 of the reference's (HELD40's 0.875 plus or minus 0.03). 70 percent.
+* **V6**: `fleet-keel-h5f0`'s sub contacts are at most `fleet-keel-h5`'s. 65 percent.
+* **V7**: `fleet-keel-h3f0`'s arrivals are at least `fleet-keel-h3`'s. 55 percent.
+* **V8**: `fleet-keel-h10f0` holds GAIN again. 85 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Five look-ahead shapes, one new seed set; a bar that is met by one count is a boundary and the set will say which side it fell on; `nav-keel-arrivals-gap` is not touched.
+
+### DEV NOTE TO FOLLOW-UP 41 [SERIES B] (2026-12-21; made BEFORE HELD41 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 120 runs, flown once). `fleet-keel-h5f0` falls back (24 and 163 fallback plans), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5f0` (GAIN held with 11 sub contacts against the reference's 31; KEEPS MOVING missed, 197 of 219 arrivals, 0.90 to the rounding: 0.8995). BOTH was empty. Pooled DEV contacts and arrivals: h3 19 and 194; h5 18 and 195; h10f0 6 and 189; h5f0 11 and 197; h3f0 16 and 198. It moves nothing registered.
+
+### RESULT of FOLLOW-UP 41 (flown 2026-12-21)
+
+**HELD41 (seeds 41001 to 41030, 360 runs, flown once, committed unread as `brain/subFleetHeld41.jsonl`). Verdict as printed for `fleet-keel-h5f0`: PARTLY SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | look-ahead | sub contacts | sea hits | arrivals (share of reference) | no-route share |
+|---|---|---|---|---|---|
+| any+predict | (30 s, no keel) | 107 | 126 | 679 | 0 |
+| fleet-keel-h3 | 3 s | 62 (0.58) | 204 | 588 (0.866) | 4.1 % |
+| fleet-keel-h3f0 | 3 s, then 0 s | 57 (0.53) | 197 | 606 (0.892) | 3.1 % |
+| fleet-keel-h5 | 5 s | 44 (0.41) | 177 | 576 (0.848) | 5.1 % |
+| fleet-keel-h5f0 (designated) | 5 s, then 0 s | 47 (0.44) | 193 | 578 (0.851) | 3.1 % |
+| fleet-keel-h10f0 | 10 s, then 0 s | 29 (0.27) | 198 | 587 (0.864) | 3.3 % |
+
+* GAIN **held** for h5f0 (47 of 107; the bar is 53.5). KEEPS MOVING **missed** (578 of 679, 0.851; bar 0.9).
+* **BOTH is empty.** The nearest to both bars is `fleet-keel-h3f0`: 57 contacts against the bar of 53.5 and 606 arrivals against the bar of 611.1, so it misses each by a small margin.
+* **The 53-of-53 boundary did not replicate as a boundary.** `fleet-keel-h5` held GAIN again with room (44 against 53.5), and its arrivals were 0.848 of the reference's against HELD40's 0.875 and HELD40's 53 contacts. The difference between two seed sets (53 against 44 contacts, 0.875 against 0.848) is the noise to keep in mind when reading a single set: about 9 contacts or 3 points of arrivals share.
+
+**Expectations scored:** V1 held (60); V2 missed (30); V3 missed (25); V4 held (50; with room); V5 held (70; 0.848 is 0.003 above the low edge of 0.845); V6 missed (65; 47 against 44); V7 held (55; 606 against 588); V8 held (85; 29 of 53.5).
+
+**Post hoc, labelled so (none of it a registered test).** HELD40 and HELD41 are different seed sets (60 seas in all). Pooled over both, against the reference's 213 contacts and 1,366 arrivals: h3 133 contacts (0.62) and 1,209 arrivals (0.885); h5 97 (0.455) and 1,177 (0.862); h10f0 69 (0.32) and 1,184 (0.867). No look-ahead shape flown reaches both bars in either set or pooled, and the arrivals share saturates near 0.86 to 0.89 for everything with 0.62 of the reference's contacts or fewer. Sea hits are 177 to 204 for every keel arm against the reference's 126. The two-rung shapes did not beat the single look-aheads by a margin larger than the set-to-set noise.
+
+**What this does not say.** One new seed set; the post hoc pooling mixes two sets' arms by hand and is not a test; look-ahead is not the whole story (the arrivals gap of 10 to 15 percent persists at every setting and is still unexplained, `nav-keel-arrivals-gap`); no setting between 3 s and 0 s with a ladder (a 0 s ladder at 1 s or 2 s) was flown.
+
+## DIAGNOSIS OF THE KEEL ARM'S ARRIVALS GAP (backlog `nav-keel-arrivals-gap`; Keith, 2026-12-21: "do nav-keel-arrivals-gap, and the still owed items"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, and nothing registered above is changed)
+
+**What was open.** FOLLOW-UP 37 to 41 found that neither the hold, the no-route share nor the look-ahead explains why the keel family reaches 0.75 to 0.89 of the reference's arrivals. `tools/ship/subFleetGapDiag.mjs` (committed; it copies `flyFleet`'s loop so each tick can be measured, with no verdict and no bars) flew the seas of seeds 41001 to 41012 (HELD41's first twelve, read here for a diagnosis only), N = 4 and 8, 240 s, for `any+predict`, `fleet-keel` (30 s) and `fleet-keel-h5`: 144 couriers an arm.
+
+| | any+predict | fleet-keel (30 s) | fleet-keel-h5 |
+|---|---|---|---|
+| arrivals | 276 | 199 (0.72) | 244 (0.88) |
+| couriers with 0 arrivals | 0 | 12 | 3 |
+| completed legs: straight distance | 219.6 m | 215.3 m | 218.9 m |
+| completed legs: path | 283.5 m | 299.2 m | 287.7 m |
+| completed legs: path over straight | 1.291 | 1.390 | 1.314 |
+| completed legs: duration | 97.6 s | 109.6 s | 102.0 s |
+| mean speed | 2.89 m/s | 2.67 m/s | 2.80 m/s |
+| ticks under 2 m/s | 0.0 % | 10.7 % | 4.5 % |
+| ticks off the goal bearing by over 30 degrees | 38.2 % | 50.8 % | 42.9 % |
+| couriers whose unfinished last leg is over 150 s | 0 | 21 | 11 |
+
+**What it says.**
+* **The goals are not harder.** Straight distance per leg is within 2 percent across the arms, so the keel arms are not drawing farther goals.
+* **A tail of stalled couriers, not a uniform slowdown.** The completed legs of `fleet-keel` take 12 percent longer than the reference's (109.6 against 97.6 s), which on its own would cost about 11 percent of arrivals. The measured gap is 28 percent. The rest is 21 of 144 couriers (15 percent) that have been on one leg for over 150 s at the end, against none for the reference, and 12 that never arrived. Those 21 spent a mean of 525 m of path on a leg whose straight distance is 235 m. Counting their 150 or more seconds each at the reference's pace, they account for roughly half of the 77 missing arrivals (a rough estimate, not a measurement); the hold (10.7 percent of ticks) and the longer completed legs account for most of the rest.
+* **Two kinds of stall.** Nine of the 21 came within 30 m of their goal (closest 16 m on average) but not within the 10 m the arrival test wants (`MT.REACH` is 10 m horizontally and 4 m in depth); they spent 21 percent of the leg within 30 m of it and 586 m of path on a 220 m leg. Twelve never came within 50 m (closest 119 m on average, 480 m of path on a 274 m leg). `fleet-keel-h5` has 3 and 8 of them.
+* **Subs at the goal do not explain the near-goal stalls.** Another sub was within 20 m of the goal in 13 percent of the courier's ticks within 40 m of it (9 percent for h5), so they are not mostly a goal held by another sub. Their no-route share (17 percent of plans on that leg, 17.5 percent for the far ones) is above the arm's overall 11.8 percent but is far from all of the leg, so they are not mostly holds either.
+* **So the cause of the stalls is not found.** What is shown: the gap is a stall tail (about 10 to 15 percent of couriers) rather than a speed loss, the tail is shorter with a short look-ahead (11 against 21), and it needs a subs-in-the-plan explanation because the reference, which ignores subs, has none.
+
+**What this does not say.** Twelve seas of one seed range, read for a diagnosis, no replicate; the counterfactual "half of the gap" is arithmetic on means, not a flown test; a stall's cause (an oscillating plan, a goal cell blocked by a moving capsule, a ladder-field cycle) was not identified; and the near-goal stalls could reflect the 10 m arrival radius against a planner whose inflation (hull half plus margin) keeps the courier near but outside it.
+
+## FOLLOW-UP 42 [SERIES B]: DOES A STALL WATCHDOG CLOSE THE KEEL ARM'S ARRIVALS GAP (backlog `nav-keel-stall-watchdog`; Keith, 2026-12-21: "do nav-keel-stall-watchdog and nav-keel-stall-cause"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** The diagnosis above found the keel arm's arrivals gap to be a tail: 21 of 144 `fleet-keel` couriers (11 of 144 for `fleet-keel-h5`) spent over 150 s on one leg, against none for the reference, while the legs that did finish were only about 12 percent longer. If that is the whole story, a courier that gives up a stuck leg and draws a new goal should recover most of the gap without the cause being known. If it does not, the stall is not the gap.
+
+**The rule (one rule, fixed here).** A courier's leg starts when its goal is drawn. The watchdog fires when, on that leg, **the elapsed time passes 120 s, or the path flown passes 2.5 times the straight distance from the leg's start to its goal and is also over 300 m**. It then draws a new goal exactly as an arrival does (same generator, same rules), without counting an arrival, and starts a new leg. Nothing else about the navigator changes. Fired watchdogs are counted (`watchdogGoals`).
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged):**
+* **`fleet-keel-wd`**: `fleet-keel` (30 s look-ahead, keel discs, hold 1.0 m/s) with the watchdog.
+* **`fleet-keel-h5wd`**: `fleet-keel-h5` (5 s look-ahead) with the watchdog. (**designated**: the keel arm nearest both bars in FOLLOW-UP 40 and 41)
+
+**Measures added to each run and to the study.** `stalls`: couriers whose last arrival (or the start) is more than 150 s before the end of the run, which a watchdog's new goal does NOT reset (so it is not zero by construction); `watchdogGoals`.
+
+**Five arms flown on the same seas:** `any+predict` (the reference), `fleet-keel`, `fleet-keel-wd`, `fleet-keel-h5`, `fleet-keel-h5wd`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 41.
+
+**The set.** NEW: **HELD42, seeds 42001 to 42030 (30 seas x 2 sizes x 5 arms = 300 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD42 is read: if DEV shows the watchdog never fires (`watchdogGoals` zero in every `-wd` DEV run) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5wd` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the keel arms of the four that hold both bars together.
+
+**Predictions, written before DEV and HELD42 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5wd`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5wd`. 45 percent.
+* **V3**: `fleet-keel-h5wd`'s stalls are fewer than half `fleet-keel-h5`'s. 60 percent.
+* **V4**: `fleet-keel-wd`'s arrivals are at least `fleet-keel`'s. 70 percent.
+* **V5**: `fleet-keel-h5wd`'s arrivals are at least `fleet-keel-h5`'s. 70 percent.
+* **V6**: `fleet-keel-h5wd`'s sub contacts are at most 1.25 times `fleet-keel-h5`'s. 60 percent.
+* **V7**: BOTH is not empty. 35 percent.
+* **V8**: `fleet-keel` has more stalls than `fleet-keel-h5` (the diagnosis' 21 against 11, replicated). 65 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. One rule with one pair of bars (120 s, 2.5 times and 300 m); a watchdog that works shows the gap is a tail, not why the tail forms (`nav-keel-stall-cause`, diagnosed separately and post hoc); a new goal changes which legs are flown, so arrivals are compared pooled, not leg for leg.
+
+### DEV NOTE TO FOLLOW-UP 42 [SERIES B] (2026-12-21; made BEFORE HELD42 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 100 runs, flown once). The watchdog fires (27 and 60 goals for `fleet-keel-wd`, 15 and 52 for `fleet-keel-h5wd`), so the registered degeneracy test did not fire and nothing was amended. DEV printed PARTLY SUPPORTED for `fleet-keel-h5wd` (GAIN held; KEEPS MOVING missed: 159 of 219 arrivals, 0.73). BOTH was empty. The watchdog arms did WORSE than the arms they extend on DEV, which the registration did not predict: arrivals 123 against `fleet-keel`'s 163 and 159 against `fleet-keel-h5`'s 195, and more stalls (45 against 14, 34 against 8). Pooled DEV V1 to V8: V1 held, V2 missed, V3 missed, V4 missed, V5 missed, V6 held, V7 missed, V8 held. HELD42 is flown as registered. It moves nothing registered.
+
+### RESULT of FOLLOW-UP 42 (flown 2026-12-21)
+
+**HELD42 (seeds 42001 to 42030, 300 runs, flown once, committed unread as `brain/subFleetHeld42.jsonl` at `54d7b829`; one thing to say plainly: while the flight ran I tailed its output and saw the last line, V8 HELD, before the data was committed). Verdict as printed for `fleet-keel-h5wd`: PARTLY SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals (share of reference) | stalls | watchdog goals | no-route share |
+|---|---|---|---|---|---|---|
+| any+predict | 118 | 148 | 685 | 5 | 0 | 0 |
+| fleet-keel | 30 (0.25) | 220 | 500 (0.730) | 55 | 0 | 12.2 % |
+| fleet-keel-wd | 26 (0.22) | 222 | 368 (0.537) | 147 | 277 | 12.1 % |
+| fleet-keel-h5 | 50 (0.42) | 201 | 585 (0.854) | 31 | 0 | 5.2 % |
+| fleet-keel-h5wd (designated) | 54 (0.46) | 202 | 481 (0.702) | 102 | 208 | 5.0 % |
+
+* GAIN **held** for h5wd (54 of 118; the bar is 59). KEEPS MOVING **missed**: 481 of 685 is 0.702, against a bar of 0.9 and against `fleet-keel-h5` alone at 0.854.
+* **The watchdog made the gap larger.** It fired 277 and 208 times and arrivals fell by 132 (`fleet-keel`) and 104 (`fleet-keel-h5`). Stalls, which a new goal does not reset, rose from 55 to 147 and from 31 to 102.
+* `fleet-keel-h5` held GAIN again on a third set (50 of 118; the bar is 59).
+
+**Expectations scored:** V1 held (60); V2 missed (45); V3 missed (60; 102 stalls against 31, where fewer than 15.5 was needed); V4 missed (70; 368 against 500); V5 missed (70; 481 against 585); V6 held (60; 54 against a limit of 62.5); V7 missed (35); V8 held (65; 55 against 31, the diagnosis' direction again). Two held of eight on the arms' own effect; the registered expectation (a watchdog that at worst does no harm) was wrong.
+
+**Post hoc, labelled so (none of it a registered test).**
+* The loss is read as the watchdog cutting legs that would have finished: in the stall diagnosis 21 of the 42 `fleet-keel` legs over 150 s DID arrive, so a bar at 120 s (or a path over 2.5 times the straight line, which a detour round another sub reaches on a leg that is moving) discards progress, and the new goal starts a leg that stalls at the same rate. Not tested: `nav-keel-stall-lateness` is the test.
+* A new goal did not free a stalled courier (stalls rose, not fell), which points at the courier's situation in the field rather than at its goal. Not tested apart from that.
+* `fleet-keel-h5` is the nearest keel arm to both bars on three sets now (0.875, 0.848 and 0.854 of the reference's arrivals, with contacts at or under half the reference's on all three).
+
+**What this does not say.** One rule, one bar and one pair of paths; the "cuts legs that would have finished" reading is a hypothesis fitted after the result; no later bar was flown; the stall counts are per run end (a courier counts if it has not arrived in the last 150 s), not per leg, and are not comparable one for one with the diagnosis' per-leg count.
+
+## DIAGNOSIS OF THE KEEL ARM'S STALL CAUSE (backlog `nav-keel-stall-cause`; Keith, 2026-12-21: "do nav-keel-stall-watchdog and nav-keel-stall-cause"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, nothing registered above is changed)
+
+**What was open.** Why a keel-arm courier flies 500 m on a 235 m leg while the plan has a route in most of its replans. `tools/ship/subFleetCauseDiag.mjs` (committed; it copies the gap diagnosis' loop, with no verdict and no bars) flew the seas of seeds 41001 to 41012 (read here for a diagnosis only), N = 4 and 8, 240 s, `any+predict`, `fleet-keel` and `fleet-keel-h5`, logging each leg at its replans. A leg is LONG if it lasts over 150 s, finished or not. The counts replicate the gap diagnosis (21 and 11 long unfinished legs).
+
+| group | legs | replan heading flips | plans with no route | goal covered by a sub's track | another courier on a long leg within 40 m | span of last 100 s |
+|---|---|---|---|---|---|---|
+| any+predict, NORMAL | 410 | 2.6 % | 0 | 21.3 % | 0 | 177 m |
+| any+predict, LONG | 9 | 2.5 % | 0 | 22.3 % | 0 | 242 m |
+| fleet-keel, NORMAL | 298 | 6.6 % | 9.9 % | 16.5 % | 0 | 170 m |
+| fleet-keel, LONG | 42 | 9.6 % | 14.9 % | 19.6 % | 0.3 % | 178 m |
+| fleet-keel, LONG unfinished | 21 | 9.8 % | 17.2 % | 22.2 % | 0.2 % | 152 m |
+| fleet-keel-h5, NORMAL | 364 | 3.8 % | 3.9 % | 8.4 % | 0 | 174 m |
+| fleet-keel-h5, LONG | 23 | 5.4 % | 8.5 % | 12.8 % | 0 | 181 m |
+| fleet-keel-h5, LONG unfinished | 11 | 7.0 % | 9.3 % | 13.4 % | 0 | 151 m |
+
+**What the numbers say about the three candidates.**
+* **An oscillating plan is not it.** Consecutive replans' headings differ by over 90 degrees 10 percent of the time on a stalled keel leg against 7 percent on a normal one; the reference's long legs flip 2.5 percent.
+* **A covered goal is not it.** The goal sits within 15 m of another sub's track at 22 percent of the stalled legs' replans against 17 percent of a normal leg's, and the reference, which does not see the subs at all, has 21 percent on its normal legs.
+* **A mutual lock is not it.** Another courier on a long leg was within 40 m in 0.2 percent of the ticks.
+* **A depth miss at the goal is not it.** Of the 21 stalled keel legs only 3 ever came within 12 m of the goal in plan view, and in those ticks none was more than 4 m off the goal's depth (the reach test is 10 m in plan and 4 m in depth); in normal legs 3 percent of the near ticks were.
+* **No-route share is higher on a stalled leg (17 against 10 percent) and is not enough.** Four of five plans on a stalled leg still have a route.
+* **The courier is not circling in place.** In its last 100 s a stalled courier travels about 270 m inside a box 150 m across: about as spread as a normal leg's 170 m.
+* **It is not one fleet size or one sea.** Stalled `fleet-keel` legs: 6 of 48 couriers at N = 4, 15 of 96 at N = 8 (13 and 16 percent), spread over 10 of the 12 seas; `fleet-keel-h5`: 2 of 48 and 9 of 96.
+
+**What is found, and what is not.** The cause is NOT found. Five candidates are ruled out by number, and the watchdog round (FOLLOW-UP 42) found that a new goal does not free the courier and that cutting a long leg costs arrivals. The one lead is weak: a stalled leg has more no-route plans and more covered goals than a normal one, both modestly, which fits "the plan's route is long and indirect and the courier then flies it slowly" but does not say why the leg takes 3 times as long as the straight line. `nav-keel-stall-trace` (read three stalled legs second by second) is the next step.
+
+**What this does not say.** Twelve seas of one seed range; five candidate causes, chosen by me; averages over legs hide the one rule that may govern a handful of legs; the 30-second look-ahead's long-leg numbers rest on 21 legs, the 5-second's on 11.
+
+## FOLLOW-UP 43 [SERIES B]: IS ANY GIVE-UP BAR BETTER THAN NONE (backlog `nav-keel-stall-lateness`; Keith, 2026-12-21: "do nav-keel-stall-trace and nav-keel-stall-lateness"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 42's watchdog (120 s elapsed, or a path over 2.5 times the straight line and over 300 m) lowered the arrivals of both keel arms and raised their stalls. Post hoc I read that as the bar cutting legs that would have finished (21 of the 42 `fleet-keel` legs over 150 s did arrive). Two things were mixed in that arm: the time bar and the path rule. This round separates them and tests later time bars.
+
+**One amendment to the backlog item, said here before any code.** The item proposed a 240 s bar. A run lasts 240 s, so a 240 s bar can never fire: it is the control (`fleet-keel-h5`), not an arm. The arms use bars of 120, 150 and 180 s.
+
+**Arms added by name to `brain/subFleetNav.mjs` (existing arms unchanged), each `fleet-keel-h5` (5 s look-ahead, keel discs, hold 1.0 m/s) with a TIME-ONLY watchdog** (the watchdog of FOLLOW-UP 42 with `detour` and `minPath` at infinity, so the path rule never fires): **`fleet-keel-h5w120`** (120 s), **`fleet-keel-h5w150`** (150 s, **designated**: the stall line), **`fleet-keel-h5w180`** (180 s).
+
+**Five arms flown on the same seas:** `any+predict` (the reference), `fleet-keel-h5` (the control: no watchdog), `fleet-keel-h5w120`, `fleet-keel-h5w150`, `fleet-keel-h5w180`. N = 4 and N = 8, 240 s, everything else as in FOLLOW-UP 35 to 42. Stalls and watchdog goals are read as in FOLLOW-UP 42.
+
+**The set.** NEW: **HELD43, seeds 43001 to 43030 (30 seas x 2 sizes x 5 arms = 300 fleet runs), flown ONCE**, after the module change, the study command and their gates are sabotaged. DEV (seeds 1 to 10) is flown once and is NOT a result. The one amendment allowed before HELD43 is read: if DEV shows no time-only watchdog ever fires (`watchdogGoals` zero in every DEV run of the three arms) I amend nothing and say so.
+
+**Verdict, `fleet-keel-h5w150` against the reference, sizes pooled (FOLLOW-UP 35's bars).** **GAIN** = sub contacts at most half the reference's. **KEEPS MOVING** = arrivals at least 0.9 of the reference's. **SUPPORTED** if both; **PARTLY SUPPORTED** if one; **NOT SUPPORTED** otherwise. Reported beside it: **BOTH** = the four keel arms that hold both bars together (`fleet-keel-h5` included).
+
+**Predictions, written before DEV and HELD43 (scored held or missed, moving nothing).**
+* **V1**: GAIN holds for `fleet-keel-h5w150`. 60 percent.
+* **V2**: KEEPS MOVING holds for `fleet-keel-h5w150`. 20 percent.
+* **V3**: `fleet-keel-h5w150`'s arrivals are at least `fleet-keel-h5`'s (a give-up bar at the stall line does no harm). 40 percent.
+* **V4**: `fleet-keel-h5w180`'s arrivals are at least `fleet-keel-h5`'s. 50 percent.
+* **V5**: `fleet-keel-h5w120`'s arrivals are at least `fleet-keel-h5`'s (a time bar alone, at FOLLOW-UP 42's 120 s, does no harm). 25 percent.
+* **V6**: arrivals rise with the bar: `w180` at least `w150` at least `w120`. 55 percent.
+* **V7**: BOTH is not empty. 15 percent.
+* **V8**: `fleet-keel-h5w150`'s stalls are fewer than `fleet-keel-h5`'s. 35 percent.
+
+**What a result would not say.** FOLLOW-UP 35's list stands. Three time bars on one arm; a bar that never fires in most legs (a leg must start before the run's 90 s mark to be cut at 150 s) is a small treatment, and a null result says only that; a give-up rule that draws a new goal is the only rule tried (waiting, or re-planning from the same goal, are not); `nav-keel-stall-trace` is a separate post hoc diagnosis and does not set any of this round's bars.
+
+### DEV NOTE TO FOLLOW-UP 43 [SERIES B] (2026-12-21; made BEFORE HELD43 was read or flown; DEV is not a result and nothing registered above is changed)
+
+DEV (seeds 1 to 10, 100 runs, flown once). The time-only watchdog fires (15 and 52 goals at 120 s, 4 and 13 at 150 s, 2 and 8 at 180 s), so the registered degeneracy test did not fire and nothing was amended. DEV printed NOT SUPPORTED for `fleet-keel-h5w150` (GAIN missed, KEEPS MOVING missed: 190 of 219 arrivals, 0.868). No arm held either bar on DEV; V6 (arrivals rise with the bar) held, V1 to V5, V7 and V8 missed. Arrivals on DEV: control `fleet-keel-h5` 195, `w120` 159, `w150` 190, `w180` 191: every give-up bar flown cost arrivals, the later the less. HELD43 is flown as registered. It moves nothing registered.
+
+## DIAGNOSIS: THE TRACE OF THREE STALLED KEEL LEGS (backlog `nav-keel-stall-trace`; Keith, 2026-12-21: "do nav-keel-stall-trace and nav-keel-stall-lateness"; a diagnosis, not a registered round: no set was reserved, nothing here is scored held or missed, and nothing registered above is changed)
+
+**What was open.** The stall-cause diagnosis ruled out five measured candidates and found none. This reads the trajectories themselves. `tools/ship/subFleetTraceDiag.mjs` (committed) flew seeds 41001 to 41012 (read here for a diagnosis only), N = 4 and 8, 240 s, `fleet-keel`, logged every courier once a second, and printed the first near-goal stalled leg and the first two far ones (rows every 5 s from 40 s into the leg), then an aggregate over every leg of the same seas for `fleet-keel` and `fleet-keel-h5`.
+
+**What the three legs show** (all `fleet-keel`, the 30 s look-ahead; 21 stalled legs, 9 near-goal):
+* **Leg A (sea 41002, N = 8, goal (374, 80), closest approach 11 m, 200 s read).** The courier flies 205 m from the goal at 40 s and never settles. It has a route at 3 m/s for 10 to 20 s, then a NO ROUTE plan for 10 to 20 s (the hold: 1 m/s), five times in the leg. While it holds, its velocity heading barely moves (235 to 259 degrees over 20 s, while the plan's target heading, toward the goal, is 355 to 359): it then crosses the tank on the wrong heading and approaches the goal from the far side at 11 m (outside the reach test's 10 m), 33 m from the goal at 170 to 200 s, and goes round again. Another sub is within 30 m in 16 percent of its seconds.
+* **Leg B (sea 41002, N = 4, goal (120, 79), closest 92 m).** 152 s logged. The plan's target heading wanders (56, 74, 142, 144, 110, 188, 131, ... degrees) against a goal bearing of 160 to 199: the route runs round a static obstacle (the static gap is 2 to 11 m for 15 s at 40 to 55 s and again at 90 to 95 s). Nearest sub: 74 to 116 m throughout (0 percent within 30 m). A 25 s NO ROUTE hold at 125 to 150 s with the nearest sub 92 to 106 m away.
+* **Leg C (sea 41003, N = 8, goal (369, 213), closest 223 m).** The courier is 314 m from a goal at bearing 5 degrees and flying west at 173 degrees. NO ROUTE for 35 s at 45 to 75 s with the nearest sub 88 to 184 m away (8 percent of its seconds within 30 m; no static obstacle under 20 m): its velocity heading turns from 171 to 119 degrees in 30 s while the plan's target heading is 355. It then has a route for 55 s, comes back past its start, and holds again at 135 to 150 s.
+
+**What the aggregate shows (every leg of the same seas).**
+
+| | legs | no route (share of seconds) | velocity over 60 deg off the plan's target | nearest sub over 60 m away, of the no-route seconds | turn rate under 1.5 m/s, over 2.5 m/s |
+|---|---|---|---|---|---|
+| fleet-keel NORMAL (150 s or less) | 301 | 10.6 % | 52.1 % | 63.1 % | 1.67, 3.06 deg/s |
+| fleet-keel LONG | 42 | 15.6 % | 58.0 % | 49.0 % | 1.87, 3.99 deg/s |
+| fleet-keel-h5 NORMAL | 365 | 4.4 % | 47.8 % | 46.2 % | 2.27, 2.93 deg/s |
+| fleet-keel-h5 LONG | 23 | 8.6 % | 50.7 % | 53.8 % | 2.34, 3.83 deg/s |
+
+The correlation of a leg's duration with its no-route share is 0.16 for `fleet-keel` (0.17 for `fleet-keel-h5`); the no-route share by duration third is 9.1, 8.9 and 14.4 percent.
+
+**What this settles, and what it does not.**
+* **A hypothesis I formed on reading the three legs is refuted by the aggregate.** I read Leg A and Leg C as "the hold at 1 m/s removes the courier's turning, so it keeps a wrong heading". The turn rate at under 1.5 m/s is about half the cruise rate (1.7 against 3.1 degrees a second), the same in normal and long legs, and the velocity heading is over 60 degrees off the plan's target half the time in NORMAL legs too. The three legs look like a mechanism; the aggregate says they look like every other leg with more of it.
+* **A NO ROUTE plan is usually not about a near sub.** In 63 percent of the no-route seconds of a normal `fleet-keel` leg the nearest sub is over 60 m away: with a 30 s look-ahead and subs at 3 m/s the predicted capsules reach 90 m. The 5 s look-ahead has the same pattern at a third of the volume (4.4 against 10.6 percent of seconds).
+* **A long leg is the tail, not a different thing.** Long legs have about 1.5 to 2 times the no-route share and nothing else that separates them; the duration is only weakly tied to the no-route share (correlation 0.16). No single measured feature of a stalled leg is found.
+* **The cause of the stall is not found, and the trace finds no mechanism beyond "every leg is delayed by no-route holds, a few legs more than the rest".** This closes `nav-keel-stall-trace`. The next question is per-leg and statistical (what, among the many things a leg has, predicts its duration once its goal distance is known), and I add it as `nav-keel-stall-leg-regress`.
+
+**What this does not say.** Twelve seas of one seed range, 343 and 388 legs; three legs read by eye and chosen as the first of their kinds; a 1 s log and 5 s print; the correlation is across legs of different goal distances (goal distance is not controlled for, which is the point of `nav-keel-stall-leg-regress`); the arms are not compared with the reference's legs in the aggregate.
+
+### RESULT of FOLLOW-UP 43 (flown 2026-12-21)
+
+**HELD43 (seeds 43001 to 43030, 300 runs, flown once, committed unread as `brain/subFleetHeld43.jsonl` at `c7a8652c`; to say plainly again: I tailed the output while the flight finished and saw its last line (V8 MISSED) before committing the data). Verdict as printed for `fleet-keel-h5w150`: NOT SUPPORTED. BOTH: none.**
+
+| arm (sizes pooled) | sub contacts | sea hits | arrivals (share of reference) | stalls | watchdog goals |
+|---|---|---|---|---|---|
+| any+predict | 113 | 165 | 667 | 6 | 0 |
+| fleet-keel-h5 (control) | 59 (0.52) | 199 | 575 (0.862) | 24 | 0 |
+| fleet-keel-h5w120 | 59 (0.52) | 218 | 456 (0.684) | 93 | 234 |
+| fleet-keel-h5w150 (designated) | 57 (0.50) | 207 | 546 (0.819) | 57 | 72 |
+| fleet-keel-h5w180 | 57 (0.50) | 202 | 562 (0.843) | 37 | 31 |
+
+* GAIN **missed** for h5w150 by half a contact (57 against a bar of 56.5); the control missed it too (59), where it held on HELD41 (44) and HELD42 (50). KEEPS MOVING **missed** (0.819 against 0.9).
+* **Every give-up bar flown cost arrivals, and the later the bar the smaller the cost:** 120 s lost 119 arrivals against the control (stalls 93 against 24), 150 s lost 29, 180 s lost 13. 13 arrivals of 667 is 2 points, below the 3-point set-to-set difference seen in `fleet-keel-h5`'s 0.875, 0.848, 0.854 and 0.862, so the 180 s arm is not shown to be worse than none; no arm is shown to be better.
+
+**Expectations scored:** V1 missed (60); V2 missed (20); V3 missed (40; 546 against 575); V4 missed (50; 562 against 575); V5 missed (25; 456 against 575); V6 held (55; 562, 546, 456 rise with the bar); V7 missed (15); V8 missed (35; stalls 57 against 24).
+
+**Post hoc, labelled so (none of it a registered test).**
+* The stall count RISES with every bar and falls as the bar rises (93, 57, 37 against 24). A courier given a new goal at 120 s is, by the stall definition, still without an arrival at 150 s more often than one left alone: the new leg does not start from a better place.
+* Two rules in two rounds (FOLLOW-UP 42's time-and-path rule at 120 s; this round's time-only rules at 120, 150 and 180 s) say the same thing from five arms: giving up a leg does not recover arrivals. The best give-up bar flown is the one that fires least.
+* `fleet-keel-h5` fell on the wrong side of GAIN here by two contacts (59 against 56.5) after holding it twice; contacts for this arm are a boundary measure (44, 50, 59 of 107 to 118), as FOLLOW-UP 41 said.
+
+**What this does not say.** Three bars of one rule on one arm; no rule that keeps the goal (re-plan from the same goal, wait, back off) was flown; a bar later than 180 s would fire on too few legs in a 240 s run to say anything; the stall counts are per run end.

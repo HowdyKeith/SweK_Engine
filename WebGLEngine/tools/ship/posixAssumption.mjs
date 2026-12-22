@@ -228,6 +228,10 @@ export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
             why: "expects path.join(\"/r\", OUT) against the path the tool's injected writer receives, which the tool builds with the same path.join over the same injected root; the same join on both sides over the same parts" }),
         Object.freeze({ at: "2026-11-05 merge", gate: "tools/ship/subSensedDetStudy-selfcheck.mjs",
             why: "expects the study's file under the engine folder (path.join over ENG and the file name) against the path the study's writer is handed, which the tool builds with path.resolve over the same directory; both are the platform's own normalised absolute path" }),
+        // v4951 (the ship merge) -- the VPX probe's gate (round I, registered at 441d1ca28): findVpx returns rel through path.relative, findTable and defaultVpxDir
+        // build with path.join, and the gate expects path.join over the same parts -- native on both sides, so correct on win32 too (the probe is a Windows tool and ran on the rig).
+        Object.freeze({ at: "v4951", gate: "tools/ship/vpxProbe-selfcheck.mjs",
+            why: "expects path.join(\"release\", \"VPinballX_BGFX64.exe\"), path.join(\"a\", \"b\", \"c\", ...), path.join(tmp, \"tab\", \"assets\", ...) and path.join(os.homedir(), \".swek\", \"vpx\") against findVpx's path.relative rel, findTable and defaultVpxDir, which tools/ship/vpxProbe.mjs builds with path.relative and path.join over the same parts" }),
     ]),
     defects: Object.freeze([
         Object.freeze({ gate: "tools/ship/gateSweep-selfcheck.mjs", where: "cross-file",

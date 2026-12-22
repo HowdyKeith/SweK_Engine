@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
+import { scriptBodies } from "./deadImportScan.mjs";   // v4951: only the scripts a browser runs (a text/plain block is data)
 
 // engine root is two levels up from tools/ship/
 // v3937 -- fileURLToPath, NOT .pathname. On Windows `new URL(...).pathname` yields "/C:/dir" and
@@ -57,7 +58,7 @@ let pass = 0, fail = 0;
 const offenders = [];
 for (const file of htmlFiles(ROOT)) {
     const src = readFileSync(file, "utf8");
-    if (!needsThree(src)) continue;
+    if (!needsThree(scriptBodies(src))) continue;   // v4951 (the ship): the one-file page's text/plain module copies are data, not imports
     const short = file.slice(ROOT.length);
     if (!hasThreeMap(src)) { fail++; offenders.push(short + "  (no importmap mapping \"three\")"); }
     else if (!mapBeforeModule(src)) { fail++; offenders.push(short + "  (importmap is AFTER the module script)"); }

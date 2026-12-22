@@ -1,0 +1,79 @@
+{
+ "gate": "tools/ship/spriteStackJ-selfcheck.mjs",
+ "at": "2026-12-19",
+ "tables": [
+  {
+   "title": "M1 to M6: the share of covered pixels the gap report misses, by lean, per model (pure numbers, the same on every box)",
+   "columns": [
+    "model",
+    "voxels",
+    "slices",
+    "covered at lean 0",
+    "lean 0",
+    "lean 0.5",
+    "lean 1 V1",
+    "lean 1 V2",
+    "lean 2",
+    "lean 2, two slices a layer",
+    "lean 2 miss of covered"
+   ],
+   "rows": [
+    [
+     "MS",
+     3176,
+     24,
+     9216,
+     "0.00 %",
+     "1.39 %",
+     "2.08 %",
+     "2.08 %",
+     "2.78 %",
+     "1.39 %",
+     "384 of 13824"
+    ],
+    [
+     "MB",
+     13824,
+     24,
+     9216,
+     "0.00 %",
+     "1.39 %",
+     "2.08 %",
+     "2.08 %",
+     "2.78 %",
+     "1.39 %",
+     "384 of 13824"
+    ],
+    [
+     "ML",
+     113104,
+     60,
+     45248,
+     "0.00 %",
+     "0.93 %",
+     "1.48 %",
+     "1.48 %",
+     "1.86 %",
+     "0.93 %",
+     "960 of 51552"
+    ],
+    [
+     "MC",
+     6272,
+     22,
+     6528,
+     "0.00 %",
+     "2.31 %",
+     "3.64 %",
+     "3.64 %",
+     "4.62 %",
+     "2.31 %",
+     "352 of 7616"
+    ]
+   ],
+   "note": "read once on this gate's first complete run (docs/sprite-stacking.md section 12); not a measurement of a GPU"
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -20,6 +20,30 @@
 //   V  plan() never adds treeRatchets                                     -> RED (over the line it is on the plan)
 //   W  treeRatchets keeps a gate UNDER the line too                       -> RED (under the line it is left off)
 //   X  a holds name misspelled (BASELINE_WIDEN)                           -> RED (each named in the gate's code)
+// 2026-12-19 -- SECTION 6 (Round A: a gate that counts the gates; and, opt in, a gate the range itself changed). Seventeen sabotages, each applied to
+// tools/ship/afterVerdict.mjs, this gate run, the file restored (md5-identical after every one), each logged only AFTER it was run:
+//   S1  the matcher reads the raw text, comments and all                      -> 3 RED (section 2's prose row, definitionGates' fixture row, 6a's prose row)
+//   S2  plan() never adds the enumerator kind                                 -> 4 RED (6a's code row, 6a's never-timed row, the hand list, the enumerateGates( row)
+//       *** FIRST TRY, S2 WENT 3 RED, NOT 4: the row "every gate that calls enumerateGates( over the line is on the plan" STAYED GREEN, because the
+//       three such gates (this one, budgetExile and quickSweep-selfcheck) all read the timing record and are on the plan for OTHER reasons. A row that cannot tell the new kind
+//       from the old ones guards nothing today. It now asks for the kind (kinds.includes("enumerator")), and S2 turns it red. ***
+//   S3  a never-timed enumerator counts as under the line                     -> 1 RED (6a's never-timed row)
+//   S4  the pattern loses walkMjs                                             -> 4 RED (6a's never-timed row, the hand list, gateEnumerators() live, the pattern pinned character for character)
+//   S5  changedFiles drops the untracked files                                -> 2 RED (the real-git row, changedGates)
+//   S6  changedFiles diffs against the base itself, not the merge base        -> 2 RED (main's own later edit z appears)
+//   S7  the diff keeps deleted files (--diff-filter=AMRD)                     -> 2 RED
+//   S8  the diff is not relative to the folder                                -> 2 RED (eng/-prefixed paths and the file outside the folder)
+//   S9  the cap comparison is flipped (m < capMs)                             -> 3 RED (the plan row, runAll, the outcome row)
+//   S10 a gate there for another reason too is capped as well                 -> 3 RED
+//   S11 runAll runs the capped gate                                           -> 2 RED
+//   S12 a capped gate counts as a pass in the outcome (exit 0, not 3)         -> 1 RED
+//   S13 the stale-record note needs 30x, not 3x                               -> 1 RED
+//   S14 the stale-record note loses its 30 s floor                            -> 1 RED
+//   S15 --base / --cap-s without --changed is ignored                         -> 1 RED (the command-line row)
+//   S16 a base that cannot be resolved does not stop the run                  -> 1 RED
+//   S17 an unresolvable base reads as an empty list (ok:true, no files)       -> 3 RED (the refusal row, the real depth-1 clone, the command line)
+// definitionGates-selfcheck went RED on the first build (555 / 1689 / 1388 against 554 / 1687 / 1386): gateEnumerators and GATE_ENUMERATOR were exported and
+// named by no gate. They are now named by rows here (the live gateEnumerators() row and the pattern row) and the ratchets are NOT raised.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -168,6 +192,99 @@ console.log("\n5. a shallow clone cannot grade the two gates that read git histo
         o0.code === 0 && /all 57 green/.test(o0.line) && o1.code === 1 && /1 RED/.test(o1.line) && /1 more NOT GRADED/.test(o1.line) && o3.code === 3 && /55 green, 2 NOT GRADED/.test(o3.line) && /git fetch --unshallow/.test(o3.line), `${o0.code} / ${o1.code} / ${o3.code}: ${o3.line.slice(0, 120)}`);
     const avSrc = fs.readFileSync(path.join(ENG, "tools", "ship", "afterVerdict.mjs"), "utf8");
     ok("...and the command line is wired to all of it: it asks isShallow(), hands the answer to runAll, and exits with outcome()'s code", /isShallow\(\)/.test(avSrc) && /runAll\(p, \{ timeoutMs, shallow, ungraded \}\)/.test(avSrc) && /process\.exitCode = o\.code/.test(avSrc));
+}
+
+console.log("\n6. 2026-12-19 -- a gate that counts the gates, and (opt in) a gate the range itself changed, are graded when the sweep did not run them");
+{
+    // 6a. the enumerator kind, driven with fixtures: code selects, prose does not, the sweep's line decides, never timed counts as over it
+    const src = {
+        "x/walk-selfcheck.mjs": 'import { enumerateGates } from "./gateSweep.mjs";\nconst n = enumerateGates().length;',
+        "x/prose-selfcheck.mjs": "// counts the tree through enumerateGates() -- in prose only\nconst n = 3;",
+        "x/fast-selfcheck.mjs": "const n = gateFiles().length;",
+        "x/new-selfcheck.mjs": "const n = walkMjs().length;",
+    };
+    const T0 = { budgetMs: 3000, timings: { "x/walk-selfcheck.mjs": 9000, "x/prose-selfcheck.mjs": 9000, "x/fast-selfcheck.mjs": 800 } };
+    const P = AV.plan({ gates: Object.keys(src), read: (g) => src[g], r: { blockers: [] }, timings: T0 }), on = (g) => P.find((x) => x.gate === g);
+    ok("!! *** a gate whose CODE calls a gate-list walker and sits over the sweep's line is on the plan as an enumerator, with its recorded cost ***",
+        !!on("x/walk-selfcheck.mjs") && on("x/walk-selfcheck.mjs").kinds.includes("enumerator") && on("x/walk-selfcheck.mjs").ms === 9000 && /enumerates the gate list/.test(on("x/walk-selfcheck.mjs").why.join()),
+        JSON.stringify(on("x/walk-selfcheck.mjs") || null).slice(0, 200));
+    ok("!! ...a mention in a COMMENT selects nothing, and a walker UNDER the line is left to the sweep", !on("x/prose-selfcheck.mjs") && !on("x/fast-selfcheck.mjs"), P.filter((x) => x.gate.startsWith("x/")).map((x) => x.gate).join(", "));
+    ok("!! ...and a gate never timed is over the line by default: on the plan, said to be untimed", !!on("x/new-selfcheck.mjs") && on("x/new-selfcheck.mjs").ms === null && /never timed/.test(on("x/new-selfcheck.mjs").why.join()), (on("x/new-selfcheck.mjs") || {}).why + "");
+    // 6b. live: the derived list against a hand list, on this tree's own record
+    const T = JSON.parse(fs.readFileSync(path.join(ENG, "tools", "ship", "sweep-timings.json"), "utf8")), line = T.budgetMs ?? 3000, live = AV.plan({ r: reach() });
+    const HAND = ["moduleRefs", "changedPaths", "exitBusy", "checkerCensus", "constantRows", "wasmTeardown", "vendoredLicences", "gateSelection"].map((n) => "tools/ship/" + n + "-selfcheck.mjs");
+    const missing = HAND.filter((g) => !(T.timings[g] <= line) && !(live.find((x) => x.gate === g) || { kinds: [] }).kinds.includes("enumerator"));
+    ok("!! *** the eight gates found by hand on 2026-12-19 each call a gate-list walker: over the line they are on the plan as enumerators, under it the sweep has them ***", missing.length === 0,
+        missing.length ? "MISSING: " + missing.join(", ") : HAND.map((g) => path.basename(g, "-selfcheck.mjs") + " " + (T.timings[g] ?? "untimed") + (live.find((x) => x.gate === g) ? " planned" : " swept")).join(", "));
+    const GE = AV.gateEnumerators(), geNames = GE.map((x) => x.gate);
+    ok("!! gateEnumerators() on this tree's record: each is over the sweep's line or never timed, and every hand-found gate over the line is among them",
+        GE.every((x) => x.ms === null || x.ms > line) && HAND.filter((g) => !(T.timings[g] <= line)).every((g) => geNames.includes(g)), GE.length + " gates, " + GE.reduce((n, x) => n + (x.ms || 0), 0) + " ms recorded");
+    ok("!! the pattern is the five spellings measured on 2026-12-19, character for character -- a sixth walker is a decision, not a drift",
+        AV.GATE_ENUMERATOR.source === String.raw`\b(?:enumerateGates|gateFiles|walkGates|allGates|walkMjs)\b`, AV.GATE_ENUMERATOR.source);
+    const noCmt = (await import("./sourceScan.mjs")).noComments, all = enumerateGates().map((g) => g.split(path.sep).join("/"));
+    const calls = all.filter((g) => { try { return /\benumerateGates\s*\(/.test(noCmt(fs.readFileSync(path.join(ENG, g), "utf8"))); } catch { return false; } });
+    const off = calls.filter((g) => !(T.timings[g] <= line) && !(live.find((x) => x.gate === g) || { kinds: [] }).kinds.includes("enumerator"));
+    ok("...and every gate that calls enumerateGates( itself, over the line, is on the plan AS AN ENUMERATOR (not merely planned for some other reason) -- none is run by nothing", off.length === 0, off.length ? "NOT PLANNED AS ENUMERATORS: " + off.join(", ") : calls.length + " call it; " + calls.filter((g) => !(T.timings[g] <= line)).length + " are over the line");
+
+    // 6c. the changed kind, from a real git repository: committed since the merge base, uncommitted, untracked; not deleted, not main's own later work, not outside the folder
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), "av-changed-")), eng = path.join(repo, "eng");
+    const git = (cwd, ...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd, encoding: "utf8" });
+    const w = (f, t) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), t); };
+    const G = (n) => "eng/tools/ship/" + n + "-selfcheck.mjs";
+    git(repo, "init", "-q"); git(repo, "symbolic-ref", "HEAD", "refs/heads/trunk");
+    for (const n of ["a", "b", "e", "f", "z"]) w(G(n), "// " + n + "\n");
+    w("outside.txt", "1\n"); git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "c1");
+    const c1 = git(repo, "rev-parse", "HEAD").stdout.trim();
+    git(repo, "checkout", "-q", "-b", "feat");
+    w(G("a"), "// a2\n"); w(G("c"), "// c\n"); w("outside.txt", "2\n"); git(repo, "rm", "-q", G("e")); git(repo, "mv", G("f"), G("g"));
+    git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "c2");
+    git(repo, "checkout", "-q", "trunk"); w(G("z"), "// z2\n"); git(repo, "add", "-A"); git(repo, "commit", "-q", "-m", "t2");
+    git(repo, "checkout", "-q", "feat"); w(G("b"), "// b2\n"); w(G("d"), "// d\n");
+    const C = AV.changedFiles({ base: "trunk", cwd: eng }), want = ["a", "b", "c", "d", "g"].map((n) => "tools/ship/" + n + "-selfcheck.mjs");
+    ok("!! *** changedFiles reads the range from git: edited, added, renamed, UNCOMMITTED and UNTRACKED files are in; the deleted one, main's own later edit (z) and a file outside the folder are out ***",
+        C.ok && JSON.stringify(C.files) === JSON.stringify(want), C.ok ? C.files.join(", ") : C.why);
+    const gs = ["a", "b", "c", "d", "e", "g", "z"].map((n) => "tools/ship/" + n + "-selfcheck.mjs");
+    const tm = { budgetMs: 3000, timings: { "tools/ship/a-selfcheck.mjs": 9000, "tools/ship/b-selfcheck.mjs": 500, "tools/ship/d-selfcheck.mjs": 20000, "tools/ship/g-selfcheck.mjs": 4000 } };
+    const CG = AV.changedGates({ files: [...C.files, "notes.txt"], gates: gs, timings: tm });
+    ok("!! ...and changedGates keeps only the gates the sweep did not run: over the line (a, d, g) or never timed (c); b is under the line, and notes.txt is no gate",
+        CG.map((x) => x.gate.replace(/^tools\/ship\/|-selfcheck\.mjs$/g, "")).join() === "a,c,d,g" && CG.find((x) => x.gate.includes("/c-")).ms === null, JSON.stringify(CG.map((x) => [x.gate.slice(11, 12), x.ms])));
+    // 6d. it refuses what it cannot answer, and a real shallow clone cannot see the base
+    const bad = AV.changedFiles({ base: "no-such-ref-xyz", cwd: eng });
+    ok("!! a base that does not exist is a refusal that names --base, not an empty list", bad.ok === false && /--base/.test(bad.why), bad.why);
+    const sh = path.join(repo, "..", path.basename(repo) + "-shallow");
+    git(repo, "clone", "-q", "--depth", "1", "--branch", "feat", "file://" + repo, sh);
+    const sd = AV.changedFiles({ base: c1, cwd: path.join(sh, "eng") }), sdHead = AV.changedFiles({ base: "HEAD", cwd: path.join(sh, "eng") });
+    ok("!! *** on a real depth-1 clone the base commit is out of reach: refused (not 0 files); and --base HEAD, the way out the message names, answers: ok, nothing uncommitted ***",
+        sd.ok === false && sdHead.ok === true && sdHead.files.length === 0, (sd.why || "").slice(0, 90) + " | HEAD: " + (sdHead.ok ? sdHead.files.length + " files" : sdHead.why));
+    fs.rmSync(repo, { recursive: true, force: true }); fs.rmSync(sh, { recursive: true, force: true });
+
+    // 6e. the cap: a gate there ONLY because the range changed it, recorded over the cap, is listed and not run; it is never read as a pass
+    const csrc = { "x/big-selfcheck.mjs": "1", "x/mid-selfcheck.mjs": "1", "x/both-selfcheck.mjs": 'import "./sweep-timings.json";', "x/unk-selfcheck.mjs": "1" };
+    const Tc = { budgetMs: 3000, timings: { "x/big-selfcheck.mjs": 400000, "x/mid-selfcheck.mjs": 50000, "x/both-selfcheck.mjs": 400000 } };
+    const chg = { files: Object.keys(csrc), base: "B", capMs: 120000 };
+    const PC = AV.plan({ gates: Object.keys(csrc), read: (g) => csrc[g], r: { blockers: [] }, timings: Tc, changed: chg }).filter((x) => x.gate.startsWith("x/"));
+    ok("!! *** the cap leaves off ONLY a gate whose sole reason is the range: 400 s recorded is capped; 50 s is not; one that ALSO reads the timing record is not; one never timed is not ***",
+        PC.filter((x) => x.capped).map((x) => x.gate).join() === "x/big-selfcheck.mjs" && PC.length === 4, PC.map((x) => x.gate.slice(2, 6) + (x.capped ? " CAPPED" : "") + " " + x.kinds.join("+")).join(" | "));
+    ok("...no cap given, nothing is capped", AV.plan({ gates: Object.keys(csrc), read: (g) => csrc[g], r: { blockers: [] }, timings: Tc, changed: { ...chg, capMs: null } }).filter((x) => x.capped).length === 0);
+    const called = [], lines = [], ung = [], reds = AV.runAll(PC, { ungraded: ung, run: (g) => { called.push(g); return { status: 0 }; }, out: (m) => lines.push(m) });
+    ok("!! *** runAll does not run the capped gate, lists it NOT RUN with its recorded cost, and files it as ungraded with kind cap -- the other three run ***",
+        !called.includes("x/big-selfcheck.mjs") && called.length === 3 && reds.length === 0 && ung.length === 1 && ung[0].kind === "cap" && ung[0].ms === 400000 && lines.some((l) => /big-selfcheck/.test(l) && /NOT RUN/.test(l) && /400000 ms/.test(l)), lines.join(" | ").slice(0, 240));
+    const oc = AV.outcome({ reds: [], ungraded: ung, total: PC.length }), orr = AV.outcome({ reds: [{ gate: "x/mid-selfcheck.mjs" }], ungraded: ung, total: PC.length }), omix = AV.outcome({ reds: [], ungraded: [...ung, { gate: "h" }], total: 5 });
+    ok("!! *** a run with a capped gate exits 3 and names it with its cost -- not 0, which would read as a pass; a real red outranks it with 1 and still names the cap; with a shallow-clone gate too, both are said ***",
+        oc.code === 3 && /3 green, 1 NOT GRADED/.test(oc.line) && /x\/big-selfcheck\.mjs \(400000 ms recorded\)/.test(oc.line) && /--cap-s/.test(oc.line) && orr.code === 1 && /1 RED/.test(orr.line) && /big-selfcheck/.test(orr.line) &&
+        omix.code === 3 && /shallow/.test(omix.line) && /cap/.test(omix.line), oc.line.slice(0, 200));
+    // 6f. a record gone stale is said, not silent: >3x and >30 s
+    let clock = 0; const dur = { s1: 120000, s2: 120000, s3: 120000, s4: 20000 }, out6 = [];
+    AV.runAll([{ gate: "s1", ms: 10000, why: ["f"] }, { gate: "s2", ms: 100000, why: ["f"] }, { gate: "s3", ms: null, why: ["f"] }, { gate: "s4", ms: 1000, why: ["f"] }],
+        { now: () => clock, run: (g) => { clock += dur[g]; return { status: 0 }; }, out: (m) => out6.push(m) });
+    ok("!! a gate that takes more than 3x its recorded cost AND over 30 s says its record is stale (12.0x); at 1.2x, with no record, or under 30 s it says nothing",
+        /12\.0x stale/.test(out6[0]) && !/stale/.test(out6[1]) && !/stale/.test(out6[2]) && !/stale/.test(out6[3]), out6.map((l) => l.replace(/\s+/g, " ")).join(" | ").slice(0, 260));
+    // 6g. the real command line
+    const cli = (args) => spawnSync(process.execPath, [path.join(ENG, "tools", "ship", "afterVerdict.mjs"), ...args], { cwd: ENG, encoding: "utf8", timeout: 120000 });
+    const r1 = cli(["--base", "HEAD", "--list"]), r2 = cli(["--cap-s", "5", "--list"]), r3 = cli(["--changed", "--base", "no-such-ref-xyz", "--list"]), r4 = cli(["--changed", "--base", "HEAD", "--list"]), r5 = cli(["--list"]);
+    ok("!! *** --base or --cap-s without --changed is REFUSED (exit 2), not ignored; a base that does not exist is refused (exit 2) and names --base ***",
+        r1.status === 2 && /only mean something with --changed/.test(r1.stderr) && r2.status === 2 && /only mean something with --changed/.test(r2.stderr) && r3.status === 2 && /--changed:/.test(r3.stderr) && /--base/.test(r3.stderr), (r1.stderr + r3.stderr).split("\n").filter(Boolean).join(" | ").slice(0, 240));
+    ok("...--changed --base HEAD --list answers (exit 0) and names the range; the plain --list names the enumerator count", r4.status === 0 && /changed since HEAD/.test(r4.stdout) && r5.status === 0 && /\d+ enumerate the gate list/.test(r5.stdout), (r4.stdout.split("\n")[1] || "").slice(0, 160));
 }
 
 console.log(fails ? `\nafterVerdict-selfcheck: ${fails} FAILED` : "\nafterVerdict-selfcheck: all checks pass");

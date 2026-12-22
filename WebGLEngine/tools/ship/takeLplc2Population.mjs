@@ -58,6 +58,11 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
 
+// Round E (2026-12-19) -- THE EYE-MAP GUARD COMPARES BY path.relative, NOT BY startsWith. It was an equality test or a startsWith on the root plus a separator, which on win32 (and a case-insensitive macOS)
+// reads a differently-cased spelling of a path INSIDE the repository as outside it: c:\users\keith\swek_engine\eyemap.json against C:\Users\Keith\SweK_Engine says false, path.win32.relative says "eyemap.json".
+// The premise that fs.realpathSync hands back the spelling it was given on win32 is Node's documented behaviour and was NOT run here (this box is Linux); the comparison is robust to it either way. One line, so
+// that brain/lplc2Population-selfcheck.mjs can read it out of this file and run it against path.win32 and path.posix.
+const insideRoot = (p, root) => { const r = path.relative(root, p); return r !== ".." && !r.startsWith(".." + path.sep) && !path.isAbsolute(r); };   // win32-ok: a boolean, nothing printed
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), out = path.join(ENG, "brain", "lplc2PopulationRun.json"), rel = (f) => path.relative(ENG, f).replace(/\\/g, "/");
 const cli = parseOrExit("takeLplc2Population", { values: { "--side": "string", "--eyemap": "string" }, flags: ["--write", "--read", "--t4t5-status", "--reconstruction", "--deviations", "--gf", "--calibrated", "--ache", "--delay", "--refit", "--knobs", "--geometry", "--territory", "--built", "--lopsided", "--where", "--per-cell", "--lc4", "--fine", "--split-half", "--speed", "--unrounded", "--lc4-sigmoid", "--pooled", "--grid", "--left-field", "--left-runner-up", "--swap-medians", "--table-s1", "--median-cells", "--placements", "--exchange", "--crossed-medians", "--pvlp011", "--orientation", "--cell-geometry", "--shuffled", "--vonreyn-delays", "--vonreyn-i2", "--lc4-inhibitor", "--pop-on", "--loom-share"] });
 const data = () => JSON.parse(fs.readFileSync(path.join(ENG, "vendor", "male-cns", "giant-fiber-visual-retinotopy.json"), "utf8"));
@@ -580,7 +585,7 @@ if (cli.flags.has("--orientation")) {   // PART 116 (registered first): the righ
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --orientation --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (Part 116)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (Part 116)`); process.exit(2); }
     if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -916,7 +921,7 @@ if (cli.flags.has("--left-field") || cli.flags.has("--left-runner-up")) {   // P
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --left-field and --left-runner-up need --eyemap <json> to write (outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (Part 93)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (Part 93)`); process.exit(2); }
     if (fs.existsSync(out)) { console.error(`[takeLplc2Population] REFUSED: ${rel(out)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -1075,7 +1080,7 @@ if (cli.flags.has("--per-cell") && cli.flags.has("--gf") && cli.values["--side"]
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --gf --per-cell --side L --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (left per-cell)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (left per-cell)`); process.exit(2); }
     if (fs.existsSync(outL)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outL)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -1247,7 +1252,7 @@ if (cli.flags.has("--split-half")) {   // PART 82 (a reported check, its method 
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --split-half --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (split-half)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46) (split-half)`); process.exit(2); }
     if (fs.existsSync(outS)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outS)} exists -- the check is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -1497,7 +1502,7 @@ if (cli.flags.has("--territory")) {   // PART 67 (registered first): the inhibit
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --territory --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
     if (fs.existsSync(outT)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outT)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -1544,7 +1549,7 @@ if (cli.flags.has("--geometry")) {   // PART 65 (registered first): the sub-fiel
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --geometry --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository)"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
     if (fs.existsSync(outG)) { console.error(`[takeLplc2Population] REFUSED: ${rel(outG)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }
@@ -1704,7 +1709,7 @@ if (cli.flags.has("--calibrated") && cli.values["--side"] === "L") {   // PART 5
     const em = cli.values["--eyemap"];
     if (!em) { console.error("[takeLplc2Population] REFUSED: --side L --write needs --eyemap <json> (tools/flyEyemapRead.py's output, outside this repository) for the left centre"); process.exit(2); }
     const emReal = fs.realpathSync(path.resolve(em)), root = fs.realpathSync(path.resolve(ENG, ".."));
-    if (emReal === root || emReal.startsWith(root + path.sep)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
+    if (insideRoot(emReal, root)) { console.error(`[takeLplc2Population] REFUSED: --eyemap ${em} is inside this repository; Zhao's values are kept outside it (Part 46)`); process.exit(2); }
     if (fs.existsSync(leftOut)) { console.error(`[takeLplc2Population] REFUSED: ${rel(leftOut)} exists -- the round is run once`); process.exit(2); }
     const C = await import("../../brain/flyLatticeCalibration.mjs"), eyemap = JSON.parse(fs.readFileSync(emReal, "utf8"));
     if (eyemap.commit !== C.CAL.eyemapCommit) { console.error(`[takeLplc2Population] REFUSED: the map is from commit ${eyemap.commit}, Part 46 names ${C.CAL.eyemapCommit}`); process.exit(2); }

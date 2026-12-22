@@ -20,6 +20,13 @@ const navModel = () => MODEL || (MODEL = S.createSubModel(Object.freeze({ ...S.E
 
 /** 2026-11-29 (FOLLOW-UP 16, the depth reconcile): the floor at (x, y) of a terrain -- missionTask's sinusoid form, or a function (x, y) -> floor depth (main's world: a ridge's crest inside its x-range). */
 export const floorOf = (terrain, x, y) => (typeof terrain === "function" ? terrain(x, y) : MT.seabedAt(terrain, x, y));
+/** FOLLOW-UP 34: a floor READING with a Gaussian error of sd metres, a fresh draw for each tick (i), each point and each seed: terrain -> (x, y) -> floor + error. The true floor (the grounding test) is never read through it. Deterministic. */
+export function noisyFloor(terrain, seed, i, sd) {
+    return (x, y) => {
+        const r = mulberry((Math.imul(seed + 1, 2654435761) ^ Math.imul(i + 7, 40503) ^ Math.imul(Math.round(x * 100) + 99991, 2246822519) ^ Math.imul(Math.round(y * 100) + 777, 3266489917)) >>> 0), u1 = Math.max(1e-12, r()), u2 = r();
+        return floorOf(terrain, x, y) + sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    };
+}
 /** The seabed for a seed: a terrain { base, a1, l1, p1, a2, l2, p2, b, ly, py } in missionTask.seabedAt's form, ranges in TERRAIN, from a seeded generator (not the scenario's). */
 export function terrainFor(seed) {
     const r = mulberry((seed * 2654435761 + 9013) >>> 0), u = (lo, hi) => lo + (hi - lo) * r(), T = TERRAIN;
@@ -51,18 +58,18 @@ export function depthTarget(armName, terrain, obstacles, x, y, h, wantDepth) {
 }
 
 /** Fly one hard-islands seed (over `terrain` when given, else terrainFor(seed): the gate gives a shallow one to reach the grounding) under an arm of TERRAIN_ARMS; the flyHard record plus { arm, grounded (bool), minFloor (least hull-to-floor gap, m), dives (ticks held down by a keel), passable (bergs passable under in this scenario), terrain }. */
-export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null, scenario = null } = {}) {
+export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null, scenario = null, sonarSd = 0 } = {}) {
     if (!TERRAIN_ARMS.includes(armName)) throw new Error(`subTerrain3dNav.flyTerrain: unknown arm "${armName}" (${TERRAIN_ARMS.join(", ")})`);
     const sc = scenario || H.hardScenario(seed, KIND),   // FOLLOW-UP 16: another world's scenario may be given (default: the hard-islands one, as before)
          terrain = terrainOverride || terrainFor(seed), st = sc.start, total = Math.round(seconds / dt), R = model.spec.radius, L = model.spec.length;
-    const passable = sc.obstacles.filter((o) => passableUnder(terrain, o)), planSc = armName === "any+3d" ? Object.freeze({ ...sc, obstacles: Object.freeze(sc.obstacles.filter((o) => !passable.includes(o))) }) : sc;
+    const passable = sc.obstacles.filter((o) => passableUnder(sonarSd > 0 ? noisyFloor(terrain, seed, -1, sonarSd) : terrain, o)), planSc = armName === "any+3d" ? Object.freeze({ ...sc, obstacles: Object.freeze(sc.obstacles.filter((o) => !passable.includes(o))) }) : sc;
     const field = H.buildLadderField(H.planShapes(planSc, 0, { mode: "now" }), sc.goal, st, { ladder }), sc0 = N.cellOf(field, st.x, st.y), noRoute = !(sc0 && field.dist[sc0.i] < N.BIG);
     let s = S.createState({ pos: [st.x, st.y, -st.depth], speed: st.speed, heading: st.heading, pitch: st.pitch, bank: st.bank, gamma: 0, w: [0, 0, 0], model });
     const clearAt = (x, y, depth, tt) => sc.obstacles.reduce((m, o) => Math.min(m, H.gapTo(o, x, y, depth, tt)), Infinity);
     let status = "timeout", path = 0, minClear = clearAt(st.x, st.y, st.depth, 0), minFloor = Infinity, ticks = 0, t = null, hit = null, dives = 0;
     for (let i = 0; i < total; i++) {
         let target = H.hardTarget("any", s, field, sc.goal, null);
-        const a0 = S.attitude(s), dt3 = depthTarget(armName, terrain, sc.obstacles, s.pos[0], s.pos[1], a0.heading, target.depth);
+        const a0 = S.attitude(s), dt3 = depthTarget(armName, sonarSd > 0 ? noisyFloor(terrain, seed, i, sonarSd) : terrain, sc.obstacles, s.pos[0], s.pos[1], a0.heading, target.depth);
         if (dt3.held) dives++;
         target = { ...target, depth: dt3.depth };
         const cv = ST.currentAt(sc.current, i * dt), cmd = pilot(s, target, cv), res = S.stepSub(model, s, cmd, dt, cv, sc.weightError), px = s.pos[0], py = s.pos[1];

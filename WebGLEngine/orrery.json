@@ -1975,6 +1975,534 @@
    ]
   },
   {
+   "name": "nightglass-afterstrike",
+   "arrived": "2026-12-21",
+   "sha": "0b8f261bbf5db691e6b2044e22f2c941cbe06e45",
+   "bytes": 370255,
+   "files": [
+    {
+     "path": "fx/catalog.mjs",
+     "bytes": 1655
+    },
+    {
+     "path": "fx/core.mjs",
+     "bytes": 4095
+    },
+    {
+     "path": "fx/emitter.mjs",
+     "bytes": 3356
+    },
+    {
+     "path": "fx/fault.mjs",
+     "bytes": 4430
+    },
+    {
+     "path": "fx/glsl/basalt.frag.glsl",
+     "bytes": 1426
+    },
+    {
+     "path": "fx/glsl/basalt.vert.glsl",
+     "bytes": 2013
+    },
+    {
+     "path": "fx/glsl/breaker.frag.glsl",
+     "bytes": 558
+    },
+    {
+     "path": "fx/glsl/breaker.vert.glsl",
+     "bytes": 715
+    },
+    {
+     "path": "fx/glsl/brush.frag.glsl",
+     "bytes": 1225
+    },
+    {
+     "path": "fx/glsl/brush.vert.glsl",
+     "bytes": 2291
+    },
+    {
+     "path": "fx/glsl/conduit.vert.glsl",
+     "bytes": 2936
+    },
+    {
+     "path": "fx/glsl/crane.frag.glsl",
+     "bytes": 680
+    },
+    {
+     "path": "fx/glsl/crane.vert.glsl",
+     "bytes": 1173
+    },
+    {
+     "path": "fx/glsl/crater.frag.glsl",
+     "bytes": 1150
+    },
+    {
+     "path": "fx/glsl/dust.frag.glsl",
+     "bytes": 120
+    },
+    {
+     "path": "fx/glsl/facing.vert.glsl",
+     "bytes": 230
+    },
+    {
+     "path": "fx/glsl/flight.frag.glsl",
+     "bytes": 421
+    },
+    {
+     "path": "fx/glsl/flight.vert.glsl",
+     "bytes": 830
+    },
+    {
+     "path": "fx/glsl/flower.frag.glsl",
+     "bytes": 651
+    },
+    {
+     "path": "fx/glsl/flower.vert.glsl",
+     "bytes": 1856
+    },
+    {
+     "path": "fx/glsl/foldpath.glsl",
+     "bytes": 1451
+    },
+    {
+     "path": "fx/glsl/forge.glsl",
+     "bytes": 692
+    },
+    {
+     "path": "fx/glsl/furnace.frag.glsl",
+     "bytes": 268
+    },
+    {
+     "path": "fx/glsl/furnace.vert.glsl",
+     "bytes": 322
+    },
+    {
+     "path": "fx/glsl/gate.frag.glsl",
+     "bytes": 908
+    },
+    {
+     "path": "fx/glsl/gate.vert.glsl",
+     "bytes": 1577
+    },
+    {
+     "path": "fx/glsl/geyser.frag.glsl",
+     "bytes": 298
+    },
+    {
+     "path": "fx/glsl/geyser.vert.glsl",
+     "bytes": 647
+    },
+    {
+     "path": "fx/glsl/lobes.frag.glsl",
+     "bytes": 327
+    },
+    {
+     "path": "fx/glsl/lobes.vert.glsl",
+     "bytes": 461
+    },
+    {
+     "path": "fx/glsl/mantle.frag.glsl",
+     "bytes": 2768
+    },
+    {
+     "path": "fx/glsl/mantle.vert.glsl",
+     "bytes": 252
+    },
+    {
+     "path": "fx/glsl/motion.frag.glsl",
+     "bytes": 1673
+    },
+    {
+     "path": "fx/glsl/motion.vert.glsl",
+     "bytes": 3002
+    },
+    {
+     "path": "fx/glsl/needle.frag.glsl",
+     "bytes": 169
+    },
+    {
+     "path": "fx/glsl/needle.vert.glsl",
+     "bytes": 561
+    },
+    {
+     "path": "fx/glsl/noise.glsl",
+     "bytes": 743
+    },
+    {
+     "path": "fx/glsl/plane.vert.glsl",
+     "bytes": 126
+    },
+    {
+     "path": "fx/glsl/plasma.frag.glsl",
+     "bytes": 296
+    },
+    {
+     "path": "fx/glsl/plume.frag.glsl",
+     "bytes": 259
+    },
+    {
+     "path": "fx/glsl/plume.vert.glsl",
+     "bytes": 676
+    },
+    {
+     "path": "fx/glsl/pool.frag.glsl",
+     "bytes": 1219
+    },
+    {
+     "path": "fx/glsl/pressure.frag.glsl",
+     "bytes": 1079
+    },
+    {
+     "path": "fx/glsl/rift.vert.glsl",
+     "bytes": 875
+    },
+    {
+     "path": "fx/glsl/scar.frag.glsl",
+     "bytes": 510
+    },
+    {
+     "path": "fx/glsl/shared.glsl",
+     "bytes": 1094
+    },
+    {
+     "path": "fx/glsl/slip.vert.glsl",
+     "bytes": 616
+    },
+    {
+     "path": "fx/glsl/sparkle.frag.glsl",
+     "bytes": 506
+    },
+    {
+     "path": "fx/glsl/splash.frag.glsl",
+     "bytes": 860
+    },
+    {
+     "path": "fx/glsl/splash.vert.glsl",
+     "bytes": 978
+    },
+    {
+     "path": "fx/glsl/stem.frag.glsl",
+     "bytes": 851
+    },
+    {
+     "path": "fx/glsl/stem.vert.glsl",
+     "bytes": 1614
+    },
+    {
+     "path": "fx/glsl/stream.frag.glsl",
+     "bytes": 452
+    },
+    {
+     "path": "fx/glsl/stream.vert.glsl",
+     "bytes": 949
+    },
+    {
+     "path": "fx/glsl/swim.glsl",
+     "bytes": 1040
+    },
+    {
+     "path": "fx/glsl/thorn.vert.glsl",
+     "bytes": 786
+    },
+    {
+     "path": "fx/glsl/thread.frag.glsl",
+     "bytes": 421
+    },
+    {
+     "path": "fx/glsl/thread.vert.glsl",
+     "bytes": 853
+    },
+    {
+     "path": "fx/glsl/veil.frag.glsl",
+     "bytes": 303
+    },
+    {
+     "path": "fx/glsl/veil.vert.glsl",
+     "bytes": 443
+    },
+    {
+     "path": "fx/glsl/vine.glsl",
+     "bytes": 1043
+    },
+    {
+     "path": "fx/glsl/whorl.frag.glsl",
+     "bytes": 225
+    },
+    {
+     "path": "fx/glsl/whorl.vert.glsl",
+     "bytes": 587
+    },
+    {
+     "path": "fx/glsl/wind.frag.glsl",
+     "bytes": 249
+    },
+    {
+     "path": "fx/glsl/wind.vert.glsl",
+     "bytes": 657
+    },
+    {
+     "path": "fx/index.mjs",
+     "bytes": 711
+    },
+    {
+     "path": "fx/kit.mjs",
+     "bytes": 132
+    },
+    {
+     "path": "fx/manta.mjs",
+     "bytes": 6952
+    },
+    {
+     "path": "fx/paper.mjs",
+     "bytes": 4529
+    },
+    {
+     "path": "fx/player.mjs",
+     "bytes": 5152
+    },
+    {
+     "path": "fx/rail.mjs",
+     "bytes": 5674
+    },
+    {
+     "path": "fx/shaders.mjs",
+     "bytes": 56582
+    },
+    {
+     "path": "fx/silk.mjs",
+     "bytes": 5935
+    },
+    {
+     "path": "fx/synth.mjs",
+     "bytes": 17182
+    },
+    {
+     "path": "fx/thorn.mjs",
+     "bytes": 6252
+    },
+    {
+     "path": "iii/fx/afterbell.mjs",
+     "bytes": 9069
+    },
+    {
+     "path": "iii/fx/audio.mjs",
+     "bytes": 4986
+    },
+    {
+     "path": "iii/fx/bronze.mjs",
+     "bytes": 6392
+    },
+    {
+     "path": "iii/fx/catalog.mjs",
+     "bytes": 1801
+    },
+    {
+     "path": "iii/fx/chain.mjs",
+     "bytes": 5393
+    },
+    {
+     "path": "iii/fx/core.mjs",
+     "bytes": 7374
+    },
+    {
+     "path": "iii/fx/crown.mjs",
+     "bytes": 11758
+    },
+    {
+     "path": "iii/fx/geometry.mjs",
+     "bytes": 6327
+    },
+    {
+     "path": "iii/fx/glsl/blade.frag.glsl",
+     "bytes": 1764
+    },
+    {
+     "path": "iii/fx/glsl/brine.frag.glsl",
+     "bytes": 1083
+    },
+    {
+     "path": "iii/fx/glsl/dust.frag.glsl",
+     "bytes": 822
+    },
+    {
+     "path": "iii/fx/glsl/dust.vert.glsl",
+     "bytes": 1440
+    },
+    {
+     "path": "iii/fx/glsl/fin.frag.glsl",
+     "bytes": 1260
+    },
+    {
+     "path": "iii/fx/glsl/flare.frag.glsl",
+     "bytes": 493
+    },
+    {
+     "path": "iii/fx/glsl/flare.vert.glsl",
+     "bytes": 234
+    },
+    {
+     "path": "iii/fx/glsl/jet.frag.glsl",
+     "bytes": 1373
+    },
+    {
+     "path": "iii/fx/glsl/jet.vert.glsl",
+     "bytes": 1138
+    },
+    {
+     "path": "iii/fx/glsl/lake.frag.glsl",
+     "bytes": 3454
+    },
+    {
+     "path": "iii/fx/glsl/lake.vert.glsl",
+     "bytes": 263
+    },
+    {
+     "path": "iii/fx/glsl/mesh.vert.glsl",
+     "bytes": 481
+    },
+    {
+     "path": "iii/fx/glsl/metal.frag.glsl",
+     "bytes": 4282
+    },
+    {
+     "path": "iii/fx/glsl/pond.glsl",
+     "bytes": 1077
+    },
+    {
+     "path": "iii/fx/glsl/ripple.frag.glsl",
+     "bytes": 259
+    },
+    {
+     "path": "iii/fx/glsl/scar.frag.glsl",
+     "bytes": 1010
+    },
+    {
+     "path": "iii/fx/glsl/seam.frag.glsl",
+     "bytes": 1304
+    },
+    {
+     "path": "iii/fx/glsl/shade.glsl",
+     "bytes": 2196
+    },
+    {
+     "path": "iii/fx/glsl/shared.glsl",
+     "bytes": 1203
+    },
+    {
+     "path": "iii/fx/glsl/surge.frag.glsl",
+     "bytes": 891
+    },
+    {
+     "path": "iii/fx/glsl/surge.vert.glsl",
+     "bytes": 1044
+    },
+    {
+     "path": "iii/fx/glsl/thread.frag.glsl",
+     "bytes": 698
+    },
+    {
+     "path": "iii/fx/grain.mjs",
+     "bytes": 1561
+    },
+    {
+     "path": "iii/fx/index.mjs",
+     "bytes": 559
+    },
+    {
+     "path": "iii/fx/kit.mjs",
+     "bytes": 172
+    },
+    {
+     "path": "iii/fx/math.mjs",
+     "bytes": 2301
+    },
+    {
+     "path": "iii/fx/needle.mjs",
+     "bytes": 4181
+    },
+    {
+     "path": "iii/fx/particles.mjs",
+     "bytes": 6266
+    },
+    {
+     "path": "iii/fx/player.mjs",
+     "bytes": 5014
+    },
+    {
+     "path": "iii/fx/razor.mjs",
+     "bytes": 10680
+    },
+    {
+     "path": "iii/fx/scars.mjs",
+     "bytes": 1310
+    },
+    {
+     "path": "iii/fx/seam.mjs",
+     "bytes": 1349
+    },
+    {
+     "path": "iii/fx/shaders.mjs",
+     "bytes": 29004
+    },
+    {
+     "path": "iii/fx/sickle.mjs",
+     "bytes": 8213
+    },
+    {
+     "path": "iii/fx/slip.mjs",
+     "bytes": 10697
+    },
+    {
+     "path": "iii/fx/split.mjs",
+     "bytes": 4399
+    },
+    {
+     "path": "iii/fx/surge.mjs",
+     "bytes": 959
+    },
+    {
+     "path": "iii/fx/synth.mjs",
+     "bytes": 23630
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1066
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1427
+    }
+   ]
+  },
+  {
+   "name": "openultron",
+   "arrived": "2026-12-21",
+   "sha": "87e5351920aca0c01cf183ce86cb780358c691df",
+   "bytes": 56090,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 10773
+    },
+    {
+     "path": "neuralOrb.mjs",
+     "bytes": 35021
+    },
+    {
+     "path": "NOTICE",
+     "bytes": 1607
+    },
+    {
+     "path": "orbStates.mjs",
+     "bytes": 7558
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1131
+    }
+   ]
+  },
+  {
    "name": "santon2025",
    "arrived": "2026-11-26",
    "sha": "a5c162abd8f9e690d4afc1f40618b75f996863fe",

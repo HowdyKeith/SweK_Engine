@@ -1001,6 +1001,9 @@ export const EXCLUDED = Object.freeze([
     // harness cannot feed. They are graded on BOTH real backends, through gfx/device.js, by their own gate.
     // (`keeps` is reserved for the ONE shader that stays on the browser harness; these are graded on both real
     // backends by tools/ship/deviceFormats-selfcheck.mjs, which is named in `why` instead.)
+    // v4951 (the ship): the TSNC decoder arrived with claude/wizardly-einstein-wr30pd and crossBackend named it, on the merged tree, in neither list.
+    Object.freeze({ id: "tsncGpu.tsncWgsl", kind: "render pair, graded through the device",
+                    why: "render/tsncGpu.js's tsncWgsl(images) emits a vs+fs pass that samples four bc1-rgba-unorm latent textures (the texture-compression-bc feature) and writes one rgba8unorm attachment per image; the corpus dispatches compute over buffers and binds neither, and its header measured that a bc1 texture read from COMPUTE returns zeros under Dawn on SwiftShader. render/tsncDecode-selfcheck.mjs section 8 runs it on the device against decodeCpu, its CPU twin, at 64, 16 and 128 for three images, within 1 in 8 bits (worst 0 on this box's SwiftShader at v4951); it skips where the adapter lacks the feature" }),
     Object.freeze({ id: "texelProbe.FLOAT_PROBE_WGSL", kind: "render pair, graded through the device",
                     why: "a vs+fs pair reading an rgba16float texture; the corpus dispatches compute over buffers. tools/ship/deviceFormats-selfcheck.mjs reads its bits back on WebGPU and WebGL2" }),
     Object.freeze({ id: "texelProbe.TWO_TEXTURE_PROBE_WGSL", kind: "render pair, graded through the device",

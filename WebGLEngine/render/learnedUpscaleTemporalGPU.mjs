@@ -303,12 +303,6 @@ export function h75(runs) {
 export const UTH_NET = "render/upscale-net-r72.json";
 /** Section 199 (round 90): round 87's committed U_TQ, which denoise.html's ?ut=q runs in the chain. */
 export const UTQ_NET = "render/upscale-net-r87.json";
-/**
- * Section 200: which learned temporal upscaler each GPU class's chain runs -- U_TH on the 1080 class (sections 171-175), U_TQ on the Intel
- * class (sections 196, 198, 200). Every key of UTH_BY_ADAPTER has a net here; utNetFor gives null for a class with none.
- */
-export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTH_NET, "Windows/nvidia/pascal": UTH_NET, "win32/intel/gen-9": UTQ_NET, "Windows/intel/gen-9": UTQ_NET });
-export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
 /** SECTION 199's RULE (H90): the chain with its history and U_TQ against the chain with its history, off the denoiseUpscaleGPU gate's section 199 line; h75 is its verdict rule. */
 export function readH90(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
@@ -318,6 +312,13 @@ export function readH90(rep) {
 }
 /** Section 215 (round 97): round 95's committed U_TN (U_TH's shape on the crop-normalised loss), which denoise.html's ?ut=n runs in U_TH's place. */
 export const UTN_NET = "render/upscale-net-r95n.json";
+/**
+ * Which learned temporal upscaler each GPU class's chain runs: U_TQ on the Intel class (sections 196, 198, 200); on the 1080 class U_TN since
+ * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175). Every key of UTH_BY_ADAPTER has a net here.
+ */
+export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQ_NET, "Windows/intel/gen-9": UTQ_NET });
+/** This GPU class's net, from UT_NET_BY_ADAPTER; null for a class with none. */
+export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
 /**
  * SECTION 215's RULE (H97) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 215 lines (one run): the chain with its history and
  * U_TN (the coalesced pack, the chain's default) against the chain with its history -- h75 is that half's rule -- and U_TN's parity on the device,

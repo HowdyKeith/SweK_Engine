@@ -57,6 +57,7 @@
   <button id="newBtn" title="start this fight again from its first tick, with what is chosen">&#8635; New fight</button>
   <button id="pauseBtn">&#10074;&#10074; Pause</button><button id="stepBtn" title="one tick (1/30 s)">+1 tick</button>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>x</label>
+  <label title="Afterstrike (kevintngo/nightglass-afterstrike, MIT): spectacle on the fight's big events, not physics -- an engine shot out plays Fault Engine at that engine, a fighter destroyed plays Silk Reaver, the bomber destroyed plays Crownfall, a ram plays Split Second (render/afterstrikeCues.mjs). They run in fight time, so they pause with the fight. With sound: each attack's own synthesized stereo sound (Afterstrike's synth, made in this browser, nothing downloaded), paused with the fight; at a speed other than 1x new effects play silent, because the sound cannot follow the speed.">effects <select id="fxSel"><option value="on">Afterstrike</option><option value="sound">Afterstrike + sound</option><option value="off">off</option></select> <span id="fxState" style="color:#7c8fa8"></span></label>
   <label>view <select id="camMode"><option value="overview">overview</option><option value="chase0">chase bomber</option><option value="chase1">chase fighter 1</option><option value="orbit">orbit</option></select></label>
   <label title="What the main view flies over. Fields: the plain ground, grid and pylons, drawn by this page. Atlantis: the vendored garden city of noniv/atlantis (MIT; atlantis-host.html), drawn with WebGPU behind this page's canvas and seen from the main camera; the arena's middle is the city's, north toward the mountains. The small windows keep the fields (they look from elsewhere), and the aircraft are drawn in front of all of the city. Needs WebGPU; render/atlantisBackdrop.mjs.">scenery <select id="scenery"><option value="fields">fields</option><option value="atlantis">Atlantis (WebGPU)</option></select> <span id="sceneryState" class="sub"></span></label>
   <details id="planeModels" style="position:relative" title="Put a downloaded .glb on the bomber or the fighters (the drawn aircraft stay the fallback; the bomber keeps its drawn turrets and engines)"><summary style="cursor:pointer;color:#8fb6d0">model (.glb)</summary><div id="planeModelsPanel" style="position:absolute;top:22px;left:0;z-index:5;background:#0a1220f2;border:1px solid #2f486c;border-radius:8px;padding:8px"></div></details>
@@ -89,6 +90,7 @@ import * as SG from "/brain/seatGunnerPolicy.mjs";   // 2026-11-29 (backlog bomb
 import * as MG from "/brain/seatGunnerMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
 import * as V from "/render/flightViews.mjs";
+import * as AC from "/render/afterstrikeCues.mjs";   // 2026-12-21: which Afterstrike attack plays on which fight event
 import { weightsHash } from "/brain/drivePolicy.mjs";
 
 const R2D = 180 / Math.PI, FIGHTER_COLORS = [0xf6a623, 0xe8734a, 0xd4a017, 0xff8c42, 0xc97b2a], BOMBER_COLOR = 0x2fd6b0;
@@ -256,8 +258,9 @@ const el = (id) => document.getElementById(id);
 el("scenery").addEventListener("change", (e) => { scenery.set(e.target.value); el("sceneryState").textContent = ""; });
 const nameOf = (c) => (c.bomber ? "bomber" : c.name.split(" · ")[0]);
 function clearFight() { for (const m of meshes) { if (planeHost) planeHost.release(m); scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } for (const t of trails) { scene.remove(t); t.geometry.dispose(); } for (const f of flashes) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); } flashes.length = 0; meshes = []; trails = []; }
+function newFightFx() { if (fxKits) fxReset(); }
 function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value } = {}) {
-  clearFight();
+  clearFight(); newFightFx();
   gunnerHand = resolveHand(hand);
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
   pilots = { f: resolvePilot(f), b: resolvePilot(b) };
@@ -269,8 +272,51 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   buildWindows(); camPos.set(...arena.crafts[0].state.pos).add(new THREE.Vector3(-200, -150, 100)); camLook.set(...arena.crafts[0].state.pos);
   renderNote(); renderFrame(0, true);
 }
+// ---- 2026-12-21: Afterstrike (vendor/nightglass-afterstrike, MIT) on the fight's big events -- see render/afterstrikeCues.mjs ----
+// The attacks are Y-up and this world is Z-up, so they live in a group turned +90 degrees about X. Loaded lazily: if the vendored
+// modules fail to load, the fight runs as before and the switch says why. They advance in FIGHT time (fxPending, filled per tick).
+const fxRoot = new THREE.Group(); fxRoot.rotation.x = Math.PI / 2; fxRoot.name = "afterstrike"; scene.add(fxRoot);
+let fxKits = null, fxPlayers = null, fxPending = 0, fxCast = 0, fxAudio = null;   // fxAudio: { ctx, out } while "+ sound" is chosen
+const fxOn = () => el("fxSel").value !== "off" && fxPlayers !== null;
+const fxLoad = Promise.all([import("/vendor/nightglass-afterstrike/fx/kit.mjs"), import("/vendor/nightglass-afterstrike/iii/fx/kit.mjs")])
+  .then(([ii, iii]) => { fxKits = { ii, iii }; fxReset(); }).catch((err) => { el("fxState").textContent = "could not load: " + err.message; });
+// SOUND (2026-12-21): an AudioContext is made only when "+ sound" is CHOSEN -- the choice is the user gesture a browser asks for.
+// II synthesizes each attack's sound on this thread when the attack is warmed, so the two it can play are warmed here, before the
+// fight needs them; III renders in its own worker and must be warmed and awaited, so a cast before that is silent rather than refused.
+const FX_SOUND_IDS = { ii: Object.values(AC.CUES).filter((c) => c.set === "ii").map((c) => c.id), iii: Object.values(AC.CUES).filter((c) => c.set === "iii").map((c) => c.id) };
+function fxAudioSet(on) {
+  if (on && !fxAudio) { try { const ctx = new AudioContext(), out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination); fxAudio = { ctx, out }; } catch (err) { el("fxState").textContent = "no sound: " + err.message; } }
+  else if (!on && fxAudio) { fxAudio.ctx.close().catch(() => {}); fxAudio = null; }
+}
+function fxReset() {
+  if (fxPlayers) { fxPlayers.ii.dispose(); fxPlayers.iii.dispose(); }
+  fxPlayers = null;
+  if (fxKits) {
+    const bank = fxAudio ? fxKits.iii.soundBank(fxAudio.ctx) : undefined;
+    fxPlayers = { ii: fxKits.ii.createPlayer(fxRoot, fxAudio ? { audioContext: fxAudio.ctx, destination: fxAudio.out } : {}), iii: fxKits.iii.createPlayer(fxRoot, bank ? { bank } : {}), bank };
+    if (fxAudio) { for (const id of FX_SOUND_IDS.ii) fxPlayers.ii.warm(id); for (const id of FX_SOUND_IDS.iii) Promise.resolve(fxPlayers.iii.warm(id)).catch((err) => { el("fxState").textContent = "sound: " + err.message; }); }
+  }
+  fxPending = 0; fxCast = 0; if (fxKits) el("fxState").textContent = "";
+}
+const fxSoundNow = () => !!fxAudio && !paused && Number(el("timeScale").value) === 1;
+// read-only, for a test to ask what the effects are doing (tools/ship/afterstrikeBomber-selfcheck.mjs)
+window.__bomberFx = Object.freeze({ get audio() { return fxAudio ? fxAudio.ctx.state : null; }, get played() { return fxCast; },
+  soundReady: (id) => !!(fxPlayers && fxPlayers.bank && fxPlayers.bank.ready(id)) });
+function fxCue(events) {
+  if (!fxOn()) return;
+  const cues = AC.cuesFor(events, arena.crafts, { partCentre: (c, k) => BM.partCentres(c.bomber, c.state)[k].center, bomberSpan: (c) => BM.B29.span * c.bomber.k });
+  for (const q of cues) {
+    const [x, y, z] = AC.toYUp(q.at);
+    const loud = fxSoundNow(), opts = q.set === "ii" ? { scale: q.scale, yaw: q.yaw, volume: loud ? 0.75 : 0 }
+      : { scale: q.scale, yaw: q.yaw, sound: loud && !!fxPlayers.bank && fxPlayers.bank.ready(q.id), destination: fxAudio ? fxAudio.out : undefined };
+    try { fxPlayers[q.set].cast(q.id, new THREE.Vector3(x, y, z), opts); fxCast++; el("fxState").textContent = `${fxCast} played`; }
+    catch (err) { el("fxState").textContent = `${q.id}: ${err.message}`; }
+  }
+}
+function fxAdvance() { if (fxPlayers && fxPending > 0) { try { fxPlayers.ii.update(fxPending); fxPlayers.iii.update(fxPending); } catch (err) { el("fxState").textContent = err.message; } } fxPending = 0; }
 function tickOnce() {
   A.stepArena(arena);
+  fxPending += A.DT; fxCue(arena.events);
   const nm = (id) => nameOf(arena.crafts.find((c) => c.id === id));
   for (const e of arena.events) {
     if (e.type === "hit") {
@@ -441,19 +487,23 @@ function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (co
 function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB")); }
 el("newBtn").onclick = () => newFight();
 for (const id of ["kind", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
+el("fxSel").onchange = () => { fxAudioSet(el("fxSel").value === "sound"); if (fxKits) fxReset(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
 addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(INPUT|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || "")) { e.preventDefault(); el("pauseBtn").click(); } });
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (arena) buildWindows(); });
 
 let last = performance.now(), acc = 0;
-function renderFrame(dt = 0, snap = false) { syncScene(dt); updateCamera(snap); updateBoard(); renderer.setViewport(0, 0, innerWidth, innerHeight); scenery.beforeMain(camera); renderer.render(scene, camera); scenery.afterMain(); renderWindows(); if (scenery.kind() === ATLANTIS) el("sceneryState").textContent = scenery.state() === "live" ? "" : "(waiting for the city: it needs WebGPU)"; }
+function renderFrame(dt = 0, snap = false) { fxAdvance(); syncScene(dt); updateCamera(snap); updateBoard(); renderer.setViewport(0, 0, innerWidth, innerHeight); scenery.beforeMain(camera); renderer.render(scene, camera); scenery.afterMain(); renderWindows(); if (scenery.kind() === ATLANTIS) el("sceneryState").textContent = scenery.state() === "live" ? "" : "(waiting for the city: it needs WebGPU)"; }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (arena && !paused && !held) {
     acc += dt * Number(el("timeScale").value); let n = 0;
     while (acc >= A.DT && n < 16 && !arena.done) { tickOnce(); acc -= A.DT; n++; } if (acc > A.DT * 16) acc = 0;
+    if (arena.done) fxPending += dt * Number(el("timeScale").value);   // 2026-12-21: no more ticks, so the last effects finish in time scaled like the fight's
   }
+  if (fxAudio) { const want = arena && !paused && !held ? "running" : "suspended";   // 2026-12-21: the effects' sound pauses with the fight
+    if (fxAudio.ctx.state !== want && fxAudio.ctx.state !== "closed") (want === "running" ? fxAudio.ctx.resume() : fxAudio.ctx.suspend()).catch(() => {}); }
   if (arena) renderFrame(dt);
   requestAnimationFrame(frame);
 }

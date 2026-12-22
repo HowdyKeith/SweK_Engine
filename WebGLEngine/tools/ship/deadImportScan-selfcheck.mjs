@@ -1,5 +1,18 @@
 // tools/ship/deadImportScan-selfcheck.mjs
 //
+// v4951 (the ship, 2026-12-21) -- scriptBodies reads only the scripts a browser RUNS (deadImportScan.mjs has why).
+// v4951 (the ship) -- and a row naming exportDecls (definitionGates found it unnamed by any gate that imports its module). SABOTAGES on deadImportScan.mjs,
+// each restored md5-identical, exit codes read: X1 a line break never ends a declaration -> 1 RED (the exportDecls row); X2 every depth-0 line break ends it
+// (the continuation check removed) -> 1 RED (the same row); X3 strings not tracked, so `'a;b'` ends early -> 1 RED (the same row). The first X2 was a
+// malformed sed that applied nothing (0 matches, 0 red, not a reading); it was re-run with the mutant applied.
+// SABOTAGES, run against a green tree, each restored and md5-checked, counted across the three gates that read pages
+// through it (this one, threeImportmap and videoFrames):
+//   D1 the type filter returns true for every block  -> 2 RED here (the data-block fixture row and the tree's page row,
+//      naming the one-file page's ./three.core.js), 1 in threeImportmap, 1 in videoFrames. My FIRST D1 was malformed
+//      (`true || { ... }` is a syntax error, so every gate crashed on import and printed no FAIL line); a counter of
+//      FAIL lines read it as 0 red. Re-run as `return true;`, with exit codes read, and it went red as above.
+//   D2 text/plain counted as a type the browser runs  -> the same 2 + 1 + 1, by name.
+//
 // v3126 -- AN IMPORT THAT NAMES A FILE THAT IS NOT THERE, AND THE PUBLISHABLE PACKAGE THAT WAS BROKEN BY ONE.
 //
 // Found while checking whether engine/'s 41 orphaned modules were safe to delete. Two live findings came out of
@@ -21,7 +34,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { deadImportScan, resolves, walkCode, workerSpecifiers, deadPageImports, resolvesFromPage, scriptBodies } from "./deadImportScan.mjs";
+import { deadImportScan, resolves, walkCode, workerSpecifiers, deadPageImports, resolvesFromPage, scriptBodies, exportDecls } from "./deadImportScan.mjs";
 
 // THE KEY IS "IMPORTER -> SPECIFIER", NOT THE SPECIFIER ALONE. v3204 keyed this baseline on the bare
 // specifier and it only LOOKED like a tree path because main.js sits at the root, so "./gpu/Foo.js" and
@@ -273,6 +286,26 @@ console.log();
         !resolvesFromPage(ENG, path.join(ENG, "predictions.html"), "...VoxelWorld.js"),
         "a page is mostly prose, and this file's whole subject is a claim about the outside world -- reading " +
         "that prose as imports would invent breakages nobody can fix");
+
+    // v4951 (the ship): only the scripts a browser RUNS are code (see scriptBodies). Fixture tags built by
+    // concatenation so this file is never read as a page itself.
+    const T = (attrs, body) => "<scr" + "ipt" + attrs + ">" + body + "</scr" + "ipt>";
+    const page = T("", "const a = 1;") + T(' type="module"', "import b from './b.js';") + T(' type="text/javascript"', "const c = 3;") +
+                 T(' type="text/plain" id="swek-src-0"', "import d from './d.js';") + T(' type="application/json"', '{"e": "./e.js"}') +
+                 T(' type="importmap"', '{"imports": {"three": "./f.js"}}');
+    const sb = scriptBodies(page);
+    ok("!! a script the browser runs is read (no type, module, text/javascript), and a data block is not (text/plain, application/json, importmap)",
+        /const a = 1/.test(sb) && /from '\.\/b\.js'/.test(sb) && /const c = 3/.test(sb) && !/d\.js|e\.js|f\.js/.test(sb),
+        "the one-file page carries every module as text/plain text; read as code, its copies were imports of files beside it that are not there");
+
+    // v4951 (the ship): exportDecls, the reader the export-name scan uses for `export const/let/var`, named and driven here directly (exportResolve-selfcheck
+    // grades it through whole files). A declaration ends at a top-level `;`, or at a line break that cannot continue it -- written without semicolons,
+    // as vendor/nightglass-afterstrike is, the old reader ran on to the next `;` anywhere and swallowed the declarations after it.
+    const decls = exportDecls("export const A = 1\nconst HIDDEN = 2\nexport let B = { x: [1, 2],\n  y: 3 }\nexport var C = 4,\n  D = 5\nexport const E = 'a;b'; const F = 6;\nexport const G = 7\n  + 8\n");
+    ok("!! exportDecls ends a declaration at a line break that cannot continue it, and at a top-level `;` -- and not inside brackets, strings, or after a comma or an operator",
+        decls.length === 5 && decls[0] === "A = 1" && /^B = \{ x: \[1, 2\],\n  y: 3 \}$/.test(decls[1]) && /^C = 4,\n  D = 5$/.test(decls[2]) &&
+        decls[3] === "E = 'a;b'" && /^G = 7\n  \+ 8$/.test(decls[4]) && !decls.some((d) => /HIDDEN|F = 6/.test(d)),
+        JSON.stringify(decls));
 }
 
 if (fails) { console.log("deadImportScan-selfcheck: " + fails + " FAILURES"); process.exit(1); }

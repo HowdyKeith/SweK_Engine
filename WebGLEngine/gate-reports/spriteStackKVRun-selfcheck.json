@@ -1,0 +1,51 @@
+{
+ "gate": "tools/ship/spriteStackKVRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 1",
+     0.2
+    ],
+    [
+     "section 2",
+     12.8
+    ],
+    [
+     "section 5",
+     0.2
+    ],
+    [
+     "section 6",
+     0
+    ],
+    [
+     "section 7",
+     0
+    ],
+    [
+     "the whole gate",
+     13.3
+    ]
+   ],
+   "note": "taken on the box the report was taken on"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (KA2 to KA5, KB2 to KB9)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "gate": "tools/ship/vpxLoopRun-selfcheck.mjs",
+ "at": "2026-12-21",
+ "tables": [
+  {
+   "title": "A: the loop against the stand-in (NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "Q0",
+    "QM",
+    "QL",
+    "balls",
+    "acked/sent"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "HELD",
+     "HELD",
+     3,
+     "3739/3739"
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     0,
+     "0/0"
+    ],
+    [
+     "slow",
+     "hard stop",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     0,
+     "54/54"
+    ],
+    [
+     "noangle",
+     "hard stop",
+     "HELD",
+     "MISSED",
+     "HELD",
+     2,
+     "76/76"
+    ],
+    [
+     "noflip",
+     "hard stop",
+     "HELD",
+     "MISSED",
+     "HELD",
+     2,
+     "77/77"
+    ],
+    [
+     "noack",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "HELD",
+     0,
+     "0/298"
+    ],
+    [
+     "nolaunch",
+     "stuck in the lane",
+     "HELD",
+     "MISSED",
+     "MISSED",
+     0,
+     "55/55"
+    ],
+    [
+     "holdall",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "HELD",
+     1,
+     "42/42"
+    ],
+    [
+     "nodrain",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "HELD",
+     0,
+     "454/455"
+    ]
+   ],
+   "note": "The stand-in is our simulator behind round I's plumbing; nothing here is evidence about VPX."
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 522,
+ "count": 531,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2230,6 +2230,13 @@
    "p": 0
   },
   {
+   "f": "openultron-orb.html",
+   "t": "- OpenUltron neural orb",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "orbs.html",
    "t": "State orbs (v3357)",
    "d": "",
@@ -3105,6 +3112,55 @@
    "p": 0
   },
   {
+   "f": "sprite-stack-adapters-standalone.html",
+   "t": "Sprite Stack Adapters",
+   "d": "",
+   "g": "",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-adapters.html",
+   "t": "Sprite Stack Adapters",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-lab.html",
+   "t": "Sprite Stack Lab",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-table.html",
+   "t": "Sprite Stack Table",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-tight.html",
+   "t": "Sprite Stack Tight Quads",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-world.html",
+   "t": "Sprite Stack World",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack.html",
+   "t": "Sprite Stack",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "spritemesh.html",
    "t": "Sprite to 3D",
    "d": "Turns a 2D sprite into an extruded 3D mesh -- trace the silhouette from the centroid, fan-triangulate, extrude for depth -- then spins it so you see real parallax. The missing link for offline-scanning sprites into 3D: true blueprints + a 3D-parallax comic-character filter, from art we already have.",
@@ -3340,6 +3396,13 @@
    "t": "- TSL on the rig",
    "d": "TSL on the rig: three's node shading language and the transplanted device pipelines run on THIS machine's GPU -- the physics keys read off pictures, badTv held to the byte, and the 448-step Lyapunov loop timed on both paths. Save the JSON as tools/ship/tsl-rig.json.",
    "g": "rendertsl",
+   "p": 0
+  },
+  {
+   "f": "tsnc-demo.html",
+   "t": "TSNC texture decode",
+   "d": "Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.",
+   "g": "recentnew",
    "p": 0
   },
   {

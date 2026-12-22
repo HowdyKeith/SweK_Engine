@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack World</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",monospace}
+  #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#141826;border-bottom:1px solid #2a3150;font-size:12px}
+  #bar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #bar select,#bar input{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px}
+  #bar button{background:#1d2540;color:#cdf;border:1px solid #3a4570;border-radius:4px;padding:3px 10px;cursor:pointer}
+  #stat{flex:1 0 100%;min-height:16px;color:#9ab;white-space:normal}
+  #wrap{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .pane{flex:1 1 420px;min-width:0}
+  .pane h2{margin:0 0 4px;font-size:13px;font-weight:600;color:#9cf}
+  .stage{position:relative;width:100%;aspect-ratio:16/9;background:#1a1f33}
+  .stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+  p{margin:6px 10px;font-size:12px;color:#9ab;max-width:90ch;line-height:1.45}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <strong>Sprite Stack World</strong>
+  <label>region <select id="region"><option value="A">A: (0, 0), 200 x 200 columns</option><option value="B">B: (-100, -100), a forest</option></select></label>
+  <label>left pane <select id="left"><option value="stack">default stack</option><option value="tight">tight and reversed stack</option></select></label>
+  <label>pan across <input id="px" type="range" min="-200" max="200" value="0"></label>
+  <label>pan down <input id="py" type="range" min="-120" max="120" value="0"></label>
+  <button id="timeit">time both panes</button>
+  <span id="stat">starting...</span>
+</div>
+<div id="wrap">
+  <div class="pane"><h2 id="lt">stack path</h2><div class="stage" id="ls"><canvas class="ground" width="1280" height="720"></canvas></div></div>
+  <div class="pane"><h2>instanced meshes (the same objects)</h2><div class="stage" id="rs"><canvas class="ground" width="1280" height="720"></canvas></div></div>
+</div>
+<p>The engine's own world planner (world/biomeSpawns.js) places trees, rocks, boulders, stumps, an obelisk and small animals over a 200 x 200 column region at seed 1337. The left pane draws each object as a sprite stack, the right pane as the same shapes in plain meshes, from the SAME list of objects at the same places (docs/sprite-stacking.md section 19). The ground under both is a flat picture of the Worley biome of each block of columns and costs nothing in the timed frames. Does the left read as the same scene as the right (the same trees, the same rocks, the same places)? That is the question for a person.</p>
+<p id="counts"></p>
+<script type="module">
+// Round P, arm C (docs/sprite-stacking.md section 19): the world scene in two panes. window.__worldReady is set when both panes are drawn; window.__world has the numbers; window.__worldTime() times both scenes
+// (the Run gate presses the button).
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { worldScene } from "./render/spriteStackWorldThree.js";
+import { REGIONS, WORLD, WORLD_KINDS, SEED, enginePlan, countKinds, worldObjects } from "./render/spriteStackWorld.mjs";
+import { biomeAt } from "./world/worleyBiomes.js";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+if (REGIONS[q.get("region")]) $("region").value = q.get("region");
+if (q.get("left") === "stack" || q.get("left") === "tight") $("left").value = q.get("left");
+const GROUND = { tundra: "#8a9a9e", taiga: "#3d6b4a", shrubland: "#7a8a4a", plains: "#6f9a45", forest: "#2f6a38", desert: "#c7b27a", savanna: "#a9a050", jungle: "#1f6a3a" };
+let scenes = [], objects = null;
+
+/** The ground: a flat canvas under the GL canvas, one rectangle for each 4 x 4 block of columns, painted at the pan's offset. It is not drawn by the GL canvas and is in no timed frame. */
+function paintGround(canvas, region, dx, dy) {
+    const g = canvas.getContext("2d"); g.clearRect(0, 0, 1280, 720); g.fillStyle = "#1a1f33"; g.fillRect(0, 0, 1280, 720);
+    const k = 2, B = 4, half = 6;
+    for (let r = 0; r < region.h; r += B) for (let c = 0; c < region.w; c += B) {
+        const biome = biomeAt(region.x0 + c + B / 2, region.z0 + r + B / 2, SEED).primary;
+        g.fillStyle = GROUND[biome] || "#555";
+        g.fillRect(WORLD.ox + dx + k * (WORLD.margin + half + WORLD.col * c), WORLD.oy + dy + k * (WORLD.margin + half + WORLD.col * r), k * WORLD.col * B + 1, k * WORLD.col * B + 1);
+    }
+}
+const release = (s) => { try { s.dispose(); s.renderer.forceContextLoss(); } catch (e) { /* gone either way */ } };
+
+function build() {
+    window.__worldReady = false;
+    try {
+        for (const s of scenes) { release(s); s.canvas.remove(); }
+        scenes = [];
+        const id = $("region").value, region = REGIONS[id], plan = enginePlan(region), counts = countKinds(plan);
+        objects = worldObjects(plan, region);
+        $("lt").textContent = $("left").value === "stack" ? "default stack path" : "tight and reversed stack path";
+        const info = [];
+        [["ls", $("left").value], ["rs", "mesh"]].forEach(([stageId, path]) => {
+            const stage = $(stageId), canvas = document.createElement("canvas");
+            paintGround(stage.querySelector(".ground"), region, 0, 0);
+            const s = worldScene(THREE, voxelizeObject, canvas, { region: id, path, objects });
+            s.canvas = canvas; s.render(); stage.appendChild(canvas); scenes.push(s); info.push(s.info());
+        });
+        const merged = scenes[0].expectedInstances;
+        window.__world = { region: id, left: $("left").value, objects: objects.length, kinds: counts.kinds, calls: { left: info[0].calls, mesh: info[1].calls }, triangles: { left: info[0].triangles, mesh: info[1].triangles },
+            instances: scenes[0].instances, expectedInstances: merged, buffer: scenes[0].buffer() };
+        $("counts").textContent = `region ${id}: ${objects.length} objects: ` + WORLD_KINDS.map((k) => `${k} ${counts.kinds[k]}`).join(", ") + ` | the stack pane: ${scenes[0].instances} instances in ${info[0].calls} draw call, ${info[0].triangles} triangles; the mesh pane: ${info[1].calls} draw calls, ${info[1].triangles} triangles`;
+        $("stat").textContent = `${objects.length} objects | stack pane ${info[0].calls} call, ${info[0].triangles} triangles | mesh pane ${info[1].calls} calls, ${info[1].triangles} triangles`;
+        window.__worldError = null; window.__worldReady = true;
+    } catch (e) {
+        window.__worldError = String((e && e.message) || e); $("stat").textContent = "error: " + window.__worldError;
+    }
+}
+function pan() {
+    const dx = +$("px").value, dy = +$("py").value, region = REGIONS[$("region").value];
+    scenes.forEach((s, i) => { s.pan(dx, dy); s.render(); paintGround($(i === 0 ? "ls" : "rs").querySelector(".ground"), region, dx, dy); });
+}
+window.__worldTime = () => {
+    const out = {};
+    scenes.forEach((s, i) => { const t = s.time({ warm: 1, reps: 3, K: 5 }); out[i === 0 ? s.path : "mesh"] = t.median; });
+    $("stat").textContent = `${objects.length} objects | ` + Object.entries(out).map(([k, v]) => `${k} ${v.toFixed(3)} ms a frame`).join(", ");
+    return out;
+};
+$("region").addEventListener("change", () => { $("px").value = 0; $("py").value = 0; build(); });
+$("left").addEventListener("change", build);
+$("px").addEventListener("input", pan); $("py").addEventListener("input", pan);
+$("timeit").addEventListener("click", () => window.__worldTime());
+build();
+</script>
+</body>
+</html>

@@ -762,8 +762,15 @@ export const SECTIONS = [
       // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
       // v4950: fly-brain.html, the fly brain run live in the browser (merged from claude/wizardly-einstein-wr30pd), linked on server.html in this ship (pageReach found it unlinked on the merged tree);
       // first committed 2026-12-17. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
-      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17" },
-      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html"] },
+      // Round C: sprite-stack.html, sprite stacking built natively in three.js (docs/sprite-stacking.md), linked on server.html beside the voxel viewer; first committed 2026-12-19.
+      // Recorded by me, not on Keith's direction, because pageReach and pageIndex name a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      // 2026-12-20: tsnc-demo.html (decode an Intel TSNC texture bundle in WGSL and look at it), first committed today; ours, with Intel's MIT licence in vendor/tsnc/. No drawer decided yet.
+      // v4951 (the ship): the six sprite-stack pages of Rounds K to P (lab, table, tight, world and adapters; the adapters page's one-file build is in UNPLACED, below), linked on server.html in this ship because pageReach
+      // found them linked from nowhere; all first committed 2026-12-20. Recorded by me, not on Keith's direction. Here for their week, then they wait in UNPLACED for the drawer Keith picks.
+      // v4951 (the ship): openultron-orb.html, OpenUltron's neural orb as a server.html avatar choice (merged from claude/code-review-nr3a0i, which linked it on server.html and placed it nowhere;
+      // registerResidue named it on the merged tree). First committed 2026-12-21. Here for its week by Keith's default, then it waits in UNPLACED for the drawer Keith picks.
+      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20" },
+      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -795,6 +802,7 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
     ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],
     ["gl-timer-check.html", "its week in Recent New Pages ran out (added 2026-12-01, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the GPU timer query check)."],

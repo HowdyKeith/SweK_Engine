@@ -1,0 +1,22 @@
+nightglass-afterstrike -- vendored (its two effect libraries)
+https://github.com/kevintngo/nightglass-afterstrike
+author: Kevin Ngo (kevintngo)
+
+Recorded 2026-12-21, from a clone of the upstream at commit f79f9874764a84ff2ccf8a0191d762327a26aa7e.
+
+TAKEN, UNCHANGED: source/fx (Afterstrike II: six attacks, their player and sound synthesizer) as fx/, and source/iii/fx
+(Afterstrike III: five attacks, player, sound bank) as iii/fx/, each with its glsl/ folder.
+
+ONE FILE IN EACH IS GENERATED, NOT COPIED: fx/shaders.mjs and iii/fx/shaders.mjs. Upstream builds them with its own
+tools/pack.mjs, which reads glsl/*.glsl and writes them out as one JSON object (`export default {...}`); that script was
+run unchanged on the upstream checkout and its output is what is here. Re-run it after editing a .glsl file.
+
+The modules import 'three' by bare name; a page maps it with an import map (bomber.html maps it to vendor/three, r186;
+upstream pins 0.187.0, one revision ahead -- measured: all eight attacks cast in a headless check ran without an error).
+
+NOT TAKEN: the viewer and its stages (source/*.mjs, source/stage, source/iii/stage, source/iii/camera.mjs), the
+preview stills and webp loops, docs/, tools/, and the dist/ bundles (which embed three.js; docs/Three-LICENSE.txt
+covers those, and nothing here embeds three).
+
+EVIDENCE:
+  - LICENSE reads "MIT License / Copyright (c) 2026 Kevin Ngo", copied from the upstream root.
