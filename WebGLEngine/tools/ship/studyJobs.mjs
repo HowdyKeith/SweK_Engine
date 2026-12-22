@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -95,6 +95,12 @@ export const STUDIES = Object.freeze([
         what: "Our WGSL TSNC decoder on the rig's GPU, on the bundles the low and high studies left in the runner's cache: does it parse Intel's encoder's files, agree with the JavaScript decoder (largest 8-bit difference), and how long is one decode pass at 512, 1024 and 2048 -- minutes",
         argv: (k, K, dir, cache) => ["tools/ship/tsncWebgpuStudy.mjs", "--cache", cache],
         produces: Object.freeze(["render/tsnc-webgpu-decode.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-webgpu-psnr", mode: "fly", parts: 1,
+        what: "What the WGSL decode on the rig's GPU costs in dB against the source images (and against decodeCpu), at 2048, on the bundles of the low and high studies; Intel's own scores are the control -- about ten minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncWebgpuPsnrStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-webgpu-psnr.json"]),
     }),
 ]);
 
