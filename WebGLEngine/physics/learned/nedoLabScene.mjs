@@ -46,7 +46,7 @@ export const WEIGHT_SETS = Object.freeze([
     Object.freeze({ id: "released", stem: "nedo-2026-12-08", label: "NeDO's released weights" }),
     Object.freeze({ id: "greener", stem: "nedo-h114-greener", label: "Greener's trained weights (H114)" }),
 ]);
-// The AUTO count per weight set (H174: the proposer's count with each set; the released set's is LAB_AUTO_ITERS).
+// The AUTO count per weight set. H174 (weighed, SAME COUNTS): the proposer picks HANG 10, DRAPE 10, TWIST 20 with either set. FOLD's 5 has no proposer behind it.
 export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITERS, greener: LAB_AUTO_ITERS });
 // 2026-12-16 (item 1, after v4949): THE RESIDENT WGSL STEP (physics/learned/nedoResident.mjs, H125/H131/H132) for the sheets it can run
 // exactly as the lab runs them. It has no self-contact, so it is used only where self-contact cannot act: HANG and TWIST formed NO pair in

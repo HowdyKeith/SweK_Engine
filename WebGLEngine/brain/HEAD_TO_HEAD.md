@@ -8026,3 +8026,26 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 **Finding:** SAME COUNTS if T's count equals R's on all three sheets; otherwise DIFFERENT COUNTS, naming each sheet with both counts (a sheet where no count passes reads NONE).
 
 **Predictions.** V passes 75%. SAME COUNTS 60%. T accepts DRAPE at 10 iterations 55%. T's median gap below R's at every accepted count 30%.
+
+## Round H174, RESULT (run 2026-12-22 on this box's CPU): SAME COUNTS
+
+`node tools/ship/headToHead174Cmd.mjs read`; `brain/rig-results/head-to-head174.json`. Gate `tools/ship/headToHead174-selfcheck.mjs`. V1-V4 all passed (lowest reference convergence 293 of 300, bar 291).
+
+| sheet, iterations | R released: median / largest | key | T Greener's: median / largest | key |
+|---|---|---|---|---|
+| HANG 5 | 2.00e-2 / 0.152 | refused | 2.14e-2 / 0.142 | refused |
+| HANG 10 | 3.72e-4 / 0.0643 | accepted | 3.78e-4 / 0.0221 | accepted |
+| HANG 20 | 1.20e-6 / 2.11e-4 | accepted | 1.75e-6 / 3.92e-5 | accepted |
+| DRAPE 5 | 1.65e-2 / 0.139 | refused | 1.56e-2 / 0.0798 | refused |
+| DRAPE 10 | 4.53e-4 / 0.0119 | accepted | 4.79e-4 / 0.0109 | accepted |
+| DRAPE 20 | 1.63e-6 / 2.01e-3 | accepted | 1.86e-6 / 4.93e-3 | accepted |
+| TWIST 5 | 3.03e-2 / 213 | refused | 3.34e-2 / 180 | refused |
+| TWIST 10 | 3.63e-4 / 4.28 | refused | 4.40e-4 / 2.63 | refused |
+| TWIST 20 | 6.44e-7 / 2.14e-3 | accepted | 1.11e-6 / 2.57e-3 | accepted |
+
+- **The proposer opens each sheet at the same count with either set: HANG 10, DRAPE 10, TWIST 20.** Every one of the nine accept/refuse decisions agrees.
+- T's median gap is a little above R's at every accepted count (1.02 to 1.7 times), and its largest gap is below R's at three of the five accepted counts. Neither changes a decision.
+- **The lab now offers both** (physics-lab.html, the cloth scene's "NeDO weights" slider: 0 released, the default; 1 Greener's), at the same AUTO counts. A switch restarts the sheet and holds it until the set has loaded. Checked on the real page in Chromium: WebGPU, no errors, Greener's files fetched only when asked for.
+- **Not covered:** FOLD has no proposer count for either set, so its 5 iterations with Greener's weights is unchecked.
+
+**Predictions:** 4 of 4. V passed (75%); SAME COUNTS (60%); T accepts DRAPE at 10 (55%); T's median below R's at every accepted count (30%) did not happen.
