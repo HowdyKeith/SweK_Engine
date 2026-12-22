@@ -5577,7 +5577,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-sternloss",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-STERNLOSS.md): a diagnostic of STERN and STERN SHARP astern -- seconds within the gunners' reach, height offset, and the bearing rate seen from the bomber; seeds 4401-4432; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-STERNLOSS.md RESULT): IT STAYS LONGER -- STERN SHARP's median jet spends 5.28 s inside the gunners' 450 m against STERN's 0.13 s (STERN's bombers come down first); height NOT SHOWN (15.1 m off, further than STERN's 6.1 m, sitting 14 m below); steadiness NOT SHOWN (bearing rate 0.0207 against 0.0129). Once in reach both last about 5 s. 79 and 10 jets lost; check passed; seed 15 seen early",
         what: "The stern re-run: STERN brought down all 32 with no ram and lost 11 of 96 jets; STERN SHARP brought down 11 and lost 72. Why the sharp gains are lost astern was not measured.",
         how: "Registered: no change to the fight; every in-reach tick of each jet's first attack, with the time in reach, height offset and bearing rate; a check that the destroyed jets were seen in reach.",
         why: "Whether the sharp jets are lost by staying longer, sitting in line, or holding a steady line for the gunners to lead.",

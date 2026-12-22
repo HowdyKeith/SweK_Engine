@@ -64,3 +64,46 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 64 fights, about a minute. The tool will be `tools/ship/bomberScale4SternLoss.mjs`. Its output, `brain/rig-results/bomber-scale4-sternloss.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seed 15 (not a round seed) was flown while the tool was written. STERN SHARP lost one jet after 5.0 s in reach, flown 13 m below the bomber's centre. That was said in the tools' commit before the round was flown.
+
+**The gunners' reach,** read off the arena: `regular` names no maxRange, so every seat uses handGunner's default, **450 m** from the bomber's centre, not scaled with the bomber.
+
+**The check passed:** all 10 (STERN) and 79 (STERN SHARP) destroyed jets were recorded in reach.
+
+| over each jet's first attack, in reach | STERN | STERN SHARP |
+|---|---|---|
+| jets lost (of 96) | 10 | 79 |
+| median seconds in reach, per jet | **0.13 s** | **5.28 s** |
+| median seconds from first in reach to lost | 4.3 s | 5.5 s |
+| median height above the bomber's centre | -6.0 m | **-14.4 m** |
+| median absolute height offset | 6.1 m | 15.1 m |
+| median bearing rate | 0.0129 rad/s | 0.0207 rad/s |
+| median range | 363 m | 302 m |
+
+**The readings:**
+1. **Time: IT STAYS LONGER.** 5.28 s against 0.13 s, forty times STERN's.
+2. **Height: NOT SHOWN.** STERN SHARP sits further from the bomber's height, not nearer: 15.1 m against 6.1 m.
+3. **Steadiness: NOT SHOWN.** Its bearing rate is higher, 0.0207 against 0.0129.
+
+**Expectations:**
+- Came true: reading 1 (weight 50) and not VOID (85).
+- Did not: reading 2 (35) and reading 3 (55). The sharp jets were neither in line nor steadier.
+
+**What it shows.**
+- **The sharp jets are lost by exposure, not by being easy to lead.**
+  - Once in reach, a jet in either arm lasts about the same before the gunners take it (4.3 s and 5.5 s).
+  - STERN's typical jet is in reach for a tenth of a second, because its bombers come down first: a median 16 s into the fight in the stern re-run.
+  - STERN SHARP's jets sit in reach for over five seconds.
+- They also sit lower, 14 m below the bomber's centre against 6 m, and closer.
+- That fits a sharp jet that does not bring its bomber down quickly, and so stays under the guns. The stern re-run's 11 bombers down against 32 says the same.
+- Why the sharp jets sit lower and kill more slowly from astern is not measured. It may be the same low-gun-line effect the head-on rounds found, from below instead of on the pass.
+
+**Not measured, said plainly:**
+- Where STERN SHARP's gun line points from astern.
+- Which gunner seat takes the jets.
+- Whether fighting-gains jets held under the guns as long would be lost as often.
+
+No default is changed.
