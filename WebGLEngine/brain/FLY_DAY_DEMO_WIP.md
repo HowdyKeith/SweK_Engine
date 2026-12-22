@@ -1801,3 +1801,160 @@ node tools/ship/flyDay.mjs --stage 4b --out brain/flyDay-stage4b-card.swiftshade
 **The strip** quotes no stage-4b verdict yet: its lines quote the acts' own stages. A line quoting this verdict is a text change for the next stage's build, held by its gate.
 
 Stage 4b is closed, and with it stage 4. Stage 5 (the stealth toggle) is registered next, as section 13, before any of its code.
+
+## 13. STAGE 5 REGISTRATION: the stealth toggle (2026-12-22, written before any stage-5 code exists; Keith: "after stage 4, lets do stage 5 and stage 6")
+
+Section 5's stage 5 (optional): "the stealth toggle, the cuttlefish-striped predator in the engine scene, with the chain's prediction shown beside the stealth series' verdicts." Section 2 already said what the toggle may claim: no loom model in the stealth series reproduced the crabs' moving-stripe effect, so the toggle shows a model's prediction, labelled as one. This section is committed before any of its code.
+
+**The question.**
+- **What the series found.** The stealth series' Round 3 (`brain/STEALTH_ROUNDS_WIP.md`) drove Zhao et al.'s model with screen pixels: a dark ellipse looming in a 200 × 150 frame over 118 × 103 degrees, about 0.6 degrees a pixel, with stripes 3 cycles down its height moving down at 4 cycles a second.
+  - On the 57-unit lattice (its detector D), the moving stripes halved the Giant Fiber's spikes at r/v 50 ms (30 to 15) and left them at 45 at 100 ms.
+  - The first spike came at the same angle on the plain and the moving ellipse: 70.0 and 63.1 degrees on D, 57.3 on the paper's array (A), from the raw table `brain/stealthRound3-results.txt`.
+  - Round 3's verdict was NOT SUPPORTED: the stripes do not mask the loom from the LPLC2 array. The series summary (`brain/STEALTH_SERIES_SUMMARY.md`, section 4, item 1): "The fly's looming array is not fooled by the stripes the way the crabs are."
+- **What is different in the demo.** The same model sees through the fly's own eye: 757 cells about 5 degrees apart, each a cone of 5 degrees FWHM, through the MOSAIC bridge.
+  - A dark band (below) is 10 degrees of the sphere. Near the face's centre it spans about 4 degrees when the ball subtends 34 degrees and about 7.5 at 51 (the range of stage 1b's sky-arm takeoffs), so the eye's cells partly resolve it there. Toward the top and bottom of the face the bands narrow.
+  - At the start of RECEDE (80 degrees) a central band spans about 18 degrees: the eye resolves it.
+- **So: does the stealth toggle change the fly's escape, in the engine scene, seen through the fly's own eye?** The hypothesis carried over from the series is that it does not.
+
+### 13.1 What was computed before this registration (said first)
+
+Both probes, and a check of the band arithmetic, are scratch scripts, not committed. The probes used one throwaway LOOM (seed 41, which no registered or try-out flight below uses), with stage 1b's sky lead and no takeoff.
+
+- **Probe 1: what the eye sees of the bands** (the answer key's ray casting, 1024 × 512 at ss 2, plain against striped, at the frames where the ball subtends about 15, 25, 35 and 45 degrees):
+
+  | the ball | cells changed by the stripes | the largest change | the mean of those | the moving bands' largest change in one frame |
+  |---|---|---|---|---|
+  | 15.0° | 42 | 0.046 | 0.005 | 0.001 |
+  | 25.4° | 73 | 0.043 | 0.006 | 0.012 |
+  | 36.3° | 94 | 0.092 | 0.010 | 0.014 |
+  | 46.2° | 127 | 0.094 | 0.012 | 0.025 |
+
+  The ball's edge against the sky is a step of about 0.35 to 0.5 (the ball's luma 0.336 × its shading, the sky 0.684). Through the eye, the stripes are a small dimming of the ball and a weak flicker.
+  - Probe 1's bands moved UP as the phase grew (a sign slip; it measured sizes, which the sign does not change). The design below moves them down, and the gate checks the direction.
+- **Probe 2: the striped ball on the card** (SwiftShader, size 256; the field below passed to flyEyeFrame through `pieces.buildMovingFields`; the answer key 512 × 256 at ss 2, as stage 1's key path; every 10th frame after the lead, 15 frames × 757 cells):
+  - It renders, with no device or page error.
+  - The card against the key, by section 47's C4 measure (100 × |card − key|): moving stripes median 0.000, p95 0.001, max 1.078 (the band mesh at 5 degrees); 1.071 at 2.5 degrees; the plain ball 1.063. C4's bound is 0.02, 1.5 and 4.0.
+  - The stripes' change on the card has the key's sign at every cell where the key's change exceeds 0.005 (2, 1, 2, 4 and 14 cells at 3.5 to 18.9 degrees).
+  - A frame took 165 ms with the 5-degree mesh, 175 ms with the 2.5-degree mesh and 169 ms for the plain ball (medians, no other load).
+  - The probe's own check: its plain key equals `flyEngineView.keyEyeView` to 2.8e-17.
+- **Not run before this registration:** the chain (the bridge, the model, the Giant Fiber) on any striped ball, any flight below, and anything in node beyond the probes' pictures. **The forecasts on the chain's behaviour (13.4) are not informed by a run.**
+
+### 13.2 Fixed choices
+
+- **The predator** is stage 1's ball: r 1.5 cm, its red [255, 40, 40], lit by FIELD.lamp, the ground off.
+- **The bands** are black (Weber contrast 1 against the ball), a stand-in for the cuttlefish's display:
+  - **The axis** is horizontal and perpendicular to the line of sight: los = unit(eye − c), ax = unit(up × los), up = world +y, e3 = ax × up (the horizontal toward the eye).
+  - **The pattern.** A point of the ball with unit normal n is dark iff frac(6 φ / 2π + phase) < 1/6, with φ = atan2(n · up, n · e3). That is 6 cycles a turn (3 across the half the fly sees), dark a sixth of a cycle.
+  - **The phase** is in cycles: STATIC 0; MOVING 0.04 × k, with k the frame index, lead frames included. That is 4 cycles a second at 10 ms a frame, Santon's rate. As the phase grows the bands move to lower φ: DOWN across the face the fly sees.
+  - **The frame follows the eye.** ax and e3 are recomputed every frame from the current eye, so after the takeoff the bands still sweep down as the fly sees them.
+  - **Why meridians.** A rigid sphere cannot carry latitude bands that move. These bands converge at the left and right limbs. Santon's stripes run across an ellipse body, 3 cycles down its height.
+- **The three arms:**
+  - PLAIN: stage 1's ball, kind "ball", drawn by the field's own ball fleet;
+  - STATIC: the bands still;
+  - MOVING: the bands sweeping down (the cuttlefish's).
+- **The flights:**
+  - seeds 51 to 60 for LOOM, RECEDE and PASS (threatSpec's draws), stage 1b's sky lead, the takeoff on: 30 flights an arm, 90 in all;
+  - on the card in the order PLAIN, STATIC, MOVING; within an arm by kind (loom, recede, pass), seeds ascending;
+  - the MOSAIC bridge, the fast model (flyModelFast) with the 57 right-side units, the online Giant Fiber, size 256, the ring 2, hearing off on SwiftShader (stage 1's settings).
+  - **Seeds 31 to 40 were avoided.** A stage-4b sweep mutant wrote 31 + i into a try-out list; the pure gate it ran against flies no threat (node has no threat act), but I left them out anyway. 41 is the probes' throwaway.
+  - The try-outs are seeds 61 to 65.
+- **On the card.** A fourth fleet in the eye frame's field: the band mesh.
+  - **The mesh:** a unit sphere gridded every 5 degrees, in the angle from the mesh's x axis and in the angle about it, with four vertices a quad. Each quad is one flat colour: black on the dark bands, the ball's red elsewhere, so every band edge lies on a grid line. That is 5,184 triangles, against the plain ball's 5,120.
+  - **Its pipeline:** litSphere's "quat" pipeline. The record's extra is the quaternion that takes the mesh's x, y, z to ax, up, e3 and then turns it about ax by 2π × phase / 6. It is computed in the page each frame in float64 and uploaded as float32.
+  - **How it reaches the eye frame:** through `createFlyEyeFrame`'s `pieces.buildMovingFields`. That docstring calls `pieces` a gate's, so this is the first page to pass it.
+  - flyEyeFrame, flyMovingField, gpuDriven and litSphere are not edited.
+- **The answer key.** radianceAlong's arithmetic, with the band at the hit point:
+  - the hit's unit normal is turned into the mesh's frame by the inverse of the same quaternion;
+  - it is dark iff frac(6 atan2(m_y, m_z) / 2π) < 1/6. The scratch check of the arithmetic: this agrees with the world-frame test above on 20,000 random normals and phases, and an edge on the face's centre line moves down 0.042 radians per 0.04 of phase (2π × 0.04 / 6).
+  - A lit point is shaded as the plain ball's (shadeAt, emissive 0); a dark point is 0.
+  - The eye's values are taken from a panorama of 512 × 256 at ss 2, as stage 1's key path.
+- **The scene each frame.** `brain/flyDay.runThreat` builds each frame's scene with `worldScene(c)`. Stage 5 adds an option `sceneOf(c, k, P)`; absent, the scene is `worldScene(c)` as now. Stage 1's gates are re-run after it, and flyDaySweep in full.
+- **The key path in node:** the same 90 flights through the answer key's eye, the same bridge, model and online Giant Fiber, the takeoff on.
+- **What the card file keeps.**
+  - Every flight's N_act series, spikes, first-spike and takeoff frames, and eye positions.
+  - For the STATIC and MOVING arms' LOOM flights: the page's 757 cell values (float32, base64) at every 10th frame from the end of the lead (k = 50, 60, ...) and at the takeoff frame, with the eye at each.
+
+### 13.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **GF** (integrity) | Node's re-run of the Giant Fiber on the page's own N_act, every card flight (`rerunGf`) | Equal spikes on all 90, or nothing is weighed |
+| **PLAIN** (integrity) | The PLAIN arm on the card: stage 1's D1 rule (`d1Of`): LOOM takes off before the flight's last frame, RECEDE and PASS do not spike | 30 of 30, or nothing is weighed |
+| **PICTURE** | The card's cell values against the striped key's, at the stored frames of the MOVING arm's 10 LOOMs, for the card's own views (its eye at each frame) | Section 47's C4: 100 × \|card − key\| over every stored value, median ≤ 0.02, p95 ≤ 1.5, max ≤ 4.0 |
+| **STRIPE** | The MOVING arm on the card, by D1's rule | 30 of 30 |
+| **SHIFT** | Each LOOM's takeoff frame on the card, MOVING minus PLAIN | \|difference\| ≤ 2 frames on all 10 |
+| STATIC | The STATIC arm on the card, by D1's rule | Predicted 30 of 30 |
+| STILL | Each LOOM's takeoff frame on the card, STATIC minus PLAIN | Predicted \|difference\| ≤ 2 on all 10 |
+| KEY | The key path's D1 outcome against the card's, every flight of every arm | Predicted equal on all 90 |
+| reported | Spikes, the N_act peak, the first-spike angle and the takeoff frame per flight and arm, card and key; STATIC's PICTURE numbers; the key path's SHIFT | - |
+| T (rig only) | The striped frame's time on a hardware adapter | NOT READ here |
+
+**The verdict:**
+- **SUPPORTED** (the fly's chain is not fooled by the toggle): GF, PLAIN, PICTURE, STRIPE and SHIFT all hold.
+- **NOT SUPPORTED:** GF, PLAIN and PICTURE hold, and STRIPE or SHIFT misses. The cuttlefish's moving stripes then change the chain's escape through the fly's own eye: a prediction Round 3's pixels did not make.
+- **If PICTURE misses** (GF and PLAIN holding), STRIPE and SHIFT are not weighed. The card does not show the stripes as the key does, so its answer is not the stripes' answer. The key path's rows are reported.
+- If GF or PLAIN misses, nothing is weighed.
+
+**What each miss would say:**
+- **STRIPE** missing by a false alarm: the moving bands alone drive the LPLC2 array, likely where the eye resolves them (RECEDE's first frames).
+- **STRIPE** missing by a lost takeoff: the stripes mask the loom.
+- **SHIFT** missing: the stripes move the takeoff by more than 2 frames. The direction is reported. An earlier takeoff would point to the bands' black edges driving the units harder than the ball's own edge; that would be a question for a later round, not a finding of this one.
+
+### 13.4 Forecasts (written now, before any stage-5 code)
+
+| row | forecast | why |
+|---|---|---|
+| GF | 97% | Equal in every card run so far (stages 1, 1b and 4b) |
+| PLAIN | 88% | Stage 1b's sky arm was 30 of 30 on seeds 11 to 20, and the two extras were silent. These are fresh seeds |
+| PICTURE | 85% | Probe 2 gave max 1.08 against the bound's 4.0 on one flight. Untested: the views after a takeoff, and nine more flights |
+| STRIPE | 75% | No chain has seen a striped ball yet. Zhao's units multiply their four arms' outward motion (Round 3's registration: "the unit needs all four arms"), and the bands move one way, so bands alone should not drive a unit. The risk is where the eye resolves them: RECEDE starts at 80 degrees, where a central band spans about 18 degrees, and the ball appears there out of the sky lead |
+| SHIFT | 70% | Through the eye the stripes are a small dimming (probe 1: at most 0.094 a cell, a flicker of at most 0.025 a frame). Round 3's fine pixels did not move the first spike on its looming detectors (A, C and the lattice D); only the additive control B fired earlier, being a motion detector. In the engine view series, changing the ball's contrast (its colour channel) moved the first spike by 0 to 1 frames (FLY_ENGINE_VIEW_WIP section 13, C2 and C5) |
+| SUPPORTED | 50% | The product of the five is about 0.38. It is lifted because STRIPE and SHIFT both say "the stripes change little" and are not independent |
+| STATIC | 80% | As STRIPE without the motion; static bands only dim the ball |
+| STILL | 75% | As SHIFT |
+| KEY | 75% | The card and the key gave the same verdicts in section 47's flights, but 90 flights on fresh seeds have not been compared. A borderline flight (stage 1's PASS fired with an N_act peak of 1) can go either way |
+
+### 13.5 The build (after this commit), the runs, the cost
+
+- **The one edit of an older module:** `brain/flyDay.mjs`, runThreat's `sceneOf` option (above), which changes nothing when absent.
+- **The pure module:** `brain/flyDayStealth.mjs`. It holds:
+  - the bands: the frame, the phase and the quaternion;
+  - the band mesh;
+  - the striped answer key: radiance and the eye's values;
+  - each arm's `sceneOf`;
+  - the registered and try-out flights.
+- **The page half:** `brain/flyDayStealthPage.mjs`. It holds the striped field and the threat act with an arm (`stealthActOnCard`): stage 1's act, with the arm's field and scenes, keeping the stored frames. The gate holds its PLAIN arm equal to `brain/flyDayPage.threatActOnCard` on try-out flights.
+- **The key path:** `tools/flyDayStealthRun.mjs --registered | --tryout`, in forked workers, into `brain/flyDay-stage5.key.json`.
+- **The card:** `tools/ship/flyDay.mjs --stage 5 [--tryout]`, into `brain/flyDay-stage5-card.swiftshader.json`.
+- **The reader:** `tools/flyDayStage5Agg.mjs <key> <card>`, committed before either file. It computes PICTURE's key values itself, for the card's stored views.
+- **The page:** `fly-day.html`.
+  - The threat act gets the toggle: plain (stage 1), static stripes, moving stripes (the cuttlefish).
+  - Beside the toggle go the series' verdicts, quoted: Round 3's (NOT SUPPORTED: the stripes do not mask the loom from the LPLC2 array), the summary's section 4, item 1, and section 2's note that the toggle shows a model's prediction. This section's verdict follows once it is read.
+  - The strip's day line quotes 12.8's verdict, as 12.8 said.
+- **The gates:** `tools/ship/flyDayStealth-selfcheck.mjs` (pure) and new sections of `tools/ship/flyDayRun-selfcheck.mjs` (the page), with a mutation sweep of both. The older gates and sweeps are re-run or re-checked after the edits.
+- **Order:** both runs are committed unread, then read once.
+- **Estimated cost:**
+  - the card: 90 flights of about 200 frames at about 0.17 s a frame, about 50 minutes on SwiftShader;
+  - the key path: about 0.15 s a frame in node, about 45 minutes in one thread, or 12 on four workers;
+  - the reader: about a minute (PICTURE's key frames).
+
+### 13.6 NOT CHECKED (planned)
+
+- **The stripes:**
+  - latitude bands on a body that is not rigid;
+  - Santon's ellipse body, or any light predator (the demo's ball is darker than the sky);
+  - contrasts other than black bands;
+  - bands moving up or sideways;
+  - other rates, such as one tuned to the approach.
+- **The animals:**
+  - the crab model in the engine scene (the series' crab results stay where they are);
+  - any claim about a real fly or cuttlefish: this is the model's prediction through a model eye.
+- **The scene:**
+  - the ground on;
+  - more than one predator;
+  - leads other than the sky lead.
+- **The model:**
+  - SMOOTH (only MOSAIC);
+  - the Giant Fiber after the takeoff, beyond the spike count reported;
+  - Zhao's own eye map (the generic eye only, as stage 1).
+- **The rig's time** (T), here.
