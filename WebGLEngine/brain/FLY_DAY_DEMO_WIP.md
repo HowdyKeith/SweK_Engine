@@ -1072,3 +1072,214 @@ Each run is committed unread, then read once with the reader committed before it
   - how the animal undoes a lesson;
   - the dopamine neurons as models;
   - the forage's 3D view (stage 4).
+
+## 11. STAGE 4a REGISTRATION: the chase (2026-12-22, written before any stage-4a code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+**Stage 4 is split in two.** Section 5's stage 4 is "chase and portrait, then the full day, the lesion switches and the honesty strip". The portrait paints the day's activity, so it belongs with the full day.
+- **4a (this section):** the chase act alone.
+- **4b (section 12, registered after 4a's read):** the full day in one world and one clock, the portrait, the lesion switches and the honesty strip.
+
+**The question (section 3's act 4): a second fly crosses. Does the tracking circuit, wired as the fly wires it, turn the fly after it and keep it in front?**
+- **The circuit** is brain/flyTracking.mjs's:
+  - the 275 LC10a cells of the two eyes, onto AOTU019 and AOTU025, onto the steering neurons DNa02 (281 neurons, 6589 edges), with the connectome's signed weights;
+  - a target's bearing drives the cells at its place on the dendritic sheet;
+  - the read-out S(e) is DNa02 right less left, odd in the bearing, over its own peak.
+- **In the ships' gunnery study** (tools/ship/takeFlyWiredGunner.mjs, as flyTracking.mjs's header reads it):
+  - the fly-wired gunner led the hand gunner either way round, and could not be told from the sine;
+  - the cells' places were worth +0.101 (z 2.7) over the same circuit with none (flat).
+- **Stage 4a puts the circuit, unchanged, on the walking fly:** its command turns the fly, and a plain rule walks it.
+- **It asks:**
+  - does the fly on the fly's wiring keep the passer in front (CHASE), while a fly with no command does not (NULL)?
+  - does the page replay the key path exactly (C1)?
+- **It also reports, against registered predictions:** the switch (flat), the sine, the places scrambled, the orientation, the shuffled targets, the delay, and the time to acquire.
+
+### 11.1 What was computed before this registration (said first)
+- **Where:** scratch scripts, not committed, on throwaway lives 700000001 + 7919 k (k 0..199), never to be registered. Nothing of the stage-4a world exists.
+- **The score:** IN FRONT, as 11.3 defines it, over ticks 200–799. "Other world" below is the passer at 0.01 cm a tick with no stop rule.
+
+| world tried | fly:medial | fly:lateral | flat | sine | scrambled | shuffled with IN FRONT ≥ 0.5 | none |
+|---|---|---|---|---|---|---|---|
+| a straight passer, both flies 0.01 cm a tick, no delay, no stop rule | 0.998 | 0.997 | 0.998 | 0.997 | 0.998 (each of 12) | 5 of 12 | 0.000 |
+| the other world: meander 0.2, no delay | 0.954 | 0.953 | 0.972 | 0.925 | 0.966 to 0.969 | 5 of 12 | 0.007 |
+| the other world, 30 ms | 0.920 | 0.920 | 0.878 | 0.899 | 0.912 to 0.920 | 5 of 12 | 0.007 |
+| the other world, 50 ms | 0.848 | 0.846 | 0.627 | 0.853 | 0.702 to 0.768 | 5 of 12 | 0.007 |
+| both flies 0.02 cm a tick, meander 0.2, 30 ms, no stop rule | 0.888 | – | 0.828 | 0.863 | 0.884 (seed 1) | – | 0.000 |
+| **the registered world: as above with the stop rule at 0.3 cm** | **0.975** | – | **0.918** | **0.927** | **0.994 (seed 1)** | – | **0.001** |
+| the same with meander 0.1 | 1.000 | – | 0.986 | 1.000 | 1.000 (seed 1) | – | 0.000 |
+| both flies 0.01 cm a tick, meander 0.2, 30 ms, stop rule 0.3 | 0.994 | – | 0.990 | 0.992 | 0.995 (seed 1) | – | 0.008 |
+
+- **The other world's delays, 0 / 10 / 20 / 30 / 40 / 50 ms:**
+  - fly:medial 0.954 0.948 0.937 0.920 0.893 0.848;
+  - flat 0.972 0.966 0.941 0.878 0.760 0.627;
+  - sine 0.925 0.919 0.911 0.899 0.881 0.853;
+  - scrambled:1 0.966 0.961 0.949 0.920 0.865 0.765.
+- **Shuffled, in the other world:** seeds 3, 4, 5, 9 and 11 chase (about 0.95); seeds 10 and 12 reach 0.29; the other five 0.000.
+- **The registered world on the throwaway lives:**
+  - per-life spread of IN FRONT (sd over the 200 lives): fly:medial 0.028, flat 0.032, sine 0.053, scrambled:1 0.014, none 0.005. The standard error of a 200-life mean is about 0.002.
+  - paired differences: fly:medial − flat +0.057 (se 0.002); − sine +0.048 (se 0.002); − scrambled:1 −0.019 (se 0.002).
+  - the median first in-front tick is 26 for fly:medial, flat, sine and scrambled:1; the median ticks standing are 23, 24, 18 and 29; the median least distance is 0.30 cm.
+- **Other variants tried, the fly at 0.01 cm a tick and no delay** (seven arms each: the four wirings, scrambled:1 and 2, shuffled:3):
+  - a straight passer at twice the fly's speed: every wiring 1.000, none 0.015;
+  - the same with the turn cap at 90°/s: 0.870 to 0.888;
+  - meander 0.3 with the passer at 1.5 times the fly's speed: 0.946 to 0.972 at a cap of 360°/s, 0.813 to 0.881 at 180°/s.
+- **What these fixed:**
+  - **The meander.** With a straight passer, every wiring but none and some shuffled seeds tracks at 0.998, so nothing would be told apart.
+  - **The stop rule.** Without it, at the day's speed, the chaser closes to a median least distance of 0.18 cm, less than a body.
+  - **The delay was chosen after seeing that it turns the order of flat and the fly's wiring.**
+    - Without a delay, the switch tracks best: flat's slope near straight ahead is 4.9 per radian.
+    - At 30 ms and more, the switch overshoots.
+    - So the whole grid of delays is reported beside the card's one delay. 11.2 says where the 30 ms comes from.
+  - **Not seen in the registered world:** fly:lateral; scrambled seeds 2–12; the shuffled seeds; any delay but 30 ms; the mean first in-front ticks.
+- **Read from the code** (pure calls, no life). Each wiring's slope of S near straight ahead (S(0.25°) over 0.25°, per radian), and the turning it gives at the turn cap Ω = 2π rad/s with |g| = 3 (2π × 3 × slope, in °/s per degree):
+
+| wiring | slope per radian | turning (°/s per degree) |
+|---|---|---|
+| fly:medial | 0.883 | 16.6 |
+| fly:lateral | 0.941 | 17.7 |
+| flat | 4.865 | 91.7 |
+| sine | 1.000 | 18.8 |
+| scrambled:1 | 1.651 | 31.1 |
+| shuffled:3 | 0.752 | 14.2 |
+
+  - fly:medial's S at 175° is 0.293, so a passer straight behind gets tanh(3 × 0.293) = 0.706 of the cap.
+- **Seeds:** an exact whole-word search finds no committed file holding 540000001 + 7919 k for k 0..199, nor 640000001 + 7919 k for k 0..19.
+- **Read in the literature for the delay and the gain:**
+  - **Varennes, Krapp and Viollet 2020** ("Two pursuit strategies for a single sensorimotor control task in blowfly", Scientific Reports; read on PMC, PMC7695743, through a fetching agent: about 40% of the page verbatim). Male blowflies pursue a dummy.
+    - Horizontally: "The maximum correlation (R = 0.75) is for ΩP=kp·θE(t-Δt) with kp = 17.4 s-1 and Δt = 10 ms". Vertically: kp 15.6 s⁻¹ and Δt 21 ms.
+    - "The fastest trajectory adjustments in the range of 20 ms observed so far were reported for male dipteran flies when pursuing a female conspecific on the wing" (their reference 5).
+    - They describe Land and Collett's 1974 housefly model as a proportional-derivative controller with a time delay.
+  - **Land and Collett 1974** (J. Comp. Physiol. 89, 331–357). Its page could not be fetched from here. A web search's summary of its abstract gives about 20°/s of turning per degree of error, best correlated at a lag of about 30 ms. **Not read, and not relied on.**
+  - **Hindmarsh Sten et al. 2021** (Nature; PMC8973426), the LC10a courtship paper: no lag or gain between the female's angle and the male's turning in the part read.
+
+### 11.2 Fixed choices
+
+**The world.** Lengths are in cm and a tick is 10 ms, in the life's frame (x, y), with θ counterclockwise from above, as in stages 2 and 3.
+- **The chaser** (the day's fly) starts at the door (0, 0) facing θ = π/2.
+- **The passer** (a second fly) is a path. It does not react to the chaser.
+  - From the life's stream it draws a = 2π r, then d = (2 r − 1) π/4. Each r is one draw of odorEnv's `stream(seed)`.
+  - It starts at (3 cos a, 3 sin a), heading φ = a + π + d: toward the door, give or take 45°.
+- **Each tick t = 0..799, in this order:**
+  1. **The bearing** e_t = wrap(atan2(py − y, px − x) − θ), with wrap(α) = atan2(sin α, cos α); positive is to the left. The distance r_t = √(dx² + dy²).
+  2. **The circuit sees the bearing of 3 ticks before** (the delay, 30 ms): e_{t−3}. Before tick 3 it sees nothing and the command is 0.
+  3. **The turn:** θ ← θ + (2π/100) tanh(g S(e_{t−3})), with g = −3. The cap is Ω = 2π rad/s, a full turn a second.
+  4. **The walk:** if r_t > 0.3, the chaser steps 0.02 cm along its new heading; otherwise it stands.
+  5. **The passer:** φ ← φ + 0.2 (2 r − 1), one draw; then it steps 0.02 cm along φ.
+- **The chase lasts 800 ticks (8 s).** The score counts ticks 200–799.
+- **The draws:** a, d, then one a tick. The passer's path is the life's alone, so it is the same for every fly.
+- **Where the numbers come from:**
+  - **30 ms: chosen.** It is longer than the fastest flying pursuits read (10 ms and about 20 ms, 11.1), because this fly walks. A walking fly's own delay is not known here. The grid of 0 to 50 ms is reported.
+  - **Ω: chosen** (a full turn a second) before the literature was read. With |g| = 3, fly:medial turns at 16.6°/s per degree near straight ahead, near the blowfly's kp of 17.4 s⁻¹. That is a comparison, not a fit.
+  - **g = −3:** the shipped gunner's gain (flyTracking's SHIPPED9). As there, tanh(g S) is the share of the full rate.
+  - **0.02 cm a tick:** the day's walking speed (stage 2's), for both flies.
+  - **0.3 cm (about a body), the meander of 0.2 rad, the 3 cm start, the ±45°, and the 800 and 200 ticks: chosen.**
+- **The walk-or-stand rule and the passer's path are plain rules**, a stand-in, not a fly circuit (section 4).
+
+**The flies (the arms).** Every one is a wiring of flyTracking.wiringOf, unchanged:
+- **fly:medial:** the lead; the shipped gunner's wiring.
+- **fly:lateral.**
+- **flat:** no places, so the command is a switch.
+- **sine:** no circuit; S = −sin e to a quarter turn, held beyond it.
+- **scrambled:1..12:** each eye's cells trade places. This is the control for the places.
+- **shuffled:1..12:** each pathway's targets shuffled within their type.
+- **none:** no command, so the fly walks straight.
+
+**The circuit on the page.**
+- The page cannot cheaply import flyTracking.mjs: its gunner's imports pull in the ships' and the race's modules.
+- So `brain/flyDayChase.mjs` carries a pure reader of the same circuit, from lc10Topology, lc10Synapses and lc10Places.
+- The gate checks the reader against flyTracking.wiringOf for every arm, at the 721 grid bearings and between them, bit for bit.
+- The key path uses flyTracking.wiringOf itself.
+
+**The delays.** The registered rows use 3 ticks. The grid runs every arm at 0, 1, 2, 3, 4 and 5 ticks (0–50 ms) on the same lives.
+
+**The lives.**
+- 200 fresh lives: seeds 540000001 + 7919 k for k 0..199, the same for every arm and delay.
+- Try-outs use 640000001 + 7919 k for k 0..19, never the registered lives.
+
+**The card.**
+- The page's chase act runs lives k 0 and 1 with fly:medial at 30 ms.
+- **Nothing is rendered.** It draws on 2D canvases:
+  - the top view: both flies, their trails, and the chaser's ±15° overlap;
+  - the circuit: the 275 LC10a cells of each eye by place, then AOTU019, AOTU025 and DNa02;
+  - the bearing trace, with the ±15° band.
+- The chase's 3D view in the engine scene belongs to 4b.
+
+### 11.3 Rows
+
+**The score.**
+- **IN FRONT:** the share of the scored ticks with |e_t| ≤ 15° (flyTracking's OVERLAP: where the bearing drives both eyes).
+- It is pooled over the 200 lives. Every life has 600 scored ticks, so it equals the mean of the lives' shares.
+- An arm of 12 seeds scores the mean over its seeds.
+- **The first in-front tick** of a life is the first t with |e_t| ≤ 15°, or 800 if there is none.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | For every arm, every delay and every tick of every life, the page's circuit reader against flyTracking.wiringOf at the bearing the circuit sees | Bit-equal, or nothing is weighed |
+| **CHASE** | fly:medial's IN FRONT at 30 ms | HOLDS if ≥ 0.85 |
+| **NULL** | none's IN FRONT at 30 ms | HOLDS if ≤ 0.05 |
+| **C1** | The page, on any adapter, on the card's two lives | HOLDS if each of the following equals the key path's bit for bit: every tick's bearing, seen bearing, command, heading, walk or stand, and both flies' positions; and each life's scores |
+| FLAT | fly:medial − flat, 30 ms | Predicted ≥ +0.03 |
+| SINE | fly:medial − sine, 30 ms | Predicted ≥ +0.02 |
+| SCR | scrambled (the mean of 12) − fly:medial, 30 ms | Predicted ≥ 0: the fly's arrangement of places buys nothing over a scramble of it |
+| ORI | fly:medial − fly:lateral, 30 ms | Predicted within ±0.01 |
+| SHUF | How many shuffled seeds have IN FRONT ≥ 0.5, 30 ms | Predicted 5 of 12 |
+| DELAY | The grid | Predicted: flat ≥ fly:medial at 0 ms, and fly:medial − flat ≥ 0.1 at 50 ms |
+| ACQ | The mean first in-front tick, fly:medial − flat, 30 ms | Predicted ≥ +1 tick: flat acquires a passer behind sooner |
+| reported | Every arm at every delay: IN FRONT, mean \|e\|, mean first in-front tick, lives never in front, mean ticks standing, median least distance. Each scrambled and shuffled seed at 30 ms. The card lives' traces and scores | - |
+
+**The verdict:**
+- **SUPPORTED:** S1, CHASE, NULL and C1 hold.
+- **NOT SUPPORTED:** S1 holds, and CHASE, NULL or C1 misses.
+- There is no rig row: nothing in this act depends on the adapter.
+
+### 11.4 Forecasts (written now, before any stage-4a code)
+
+| row | forecast |
+|---|---|
+| S1 | 97% |
+| CHASE | 95% |
+| NULL | 97% |
+| C1 | 90% |
+| SUPPORTED | 80% |
+| FLAT | 85% |
+| SINE | 80% |
+| SCR | 75% |
+| ORI | 90% |
+| SHUF | 75% |
+| DELAY | 60% |
+| ACQ | 60% |
+
+**Why these numbers (inferences).**
+- **CHASE, NULL, FLAT and SINE** were seen in this world on the throwaway lives: 0.975, 0.001, +0.057 and +0.048. Fresh lives should move each by about ±0.006 (three standard errors), and the bounds sit well inside that.
+- **SCR:**
+  - in this world only scrambled:1 was seen, +0.019 over the fly's;
+  - in the other world at 30 ms, the 12 seeds sat between 0.912 and 0.920, against the fly's 0.920.
+  - The scrambles' steeper slopes (1.7 per radian for seed 1) suit a 30 ms delay at least as well.
+- **ORI:** the orientations' slopes differ by 7%. In the other world they were within 0.002 at every delay.
+- **SHUF:** which shuffled seeds chase depends on the sign of the wiring's command at large bearings. So the same five should chase, though the two that reached 0.29 could cross 0.5 here.
+- **DELAY:** the order flipped between 20 and 30 ms in the other world. The stop rule changes the close range, so 0 ms is the less certain half.
+- **ACQ:** a passer straight behind gets 0.706 of the cap from fly:medial and 0.995 from flat. Over the lives that should average about a tick or two, but the medians were equal.
+
+### 11.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayChase.mjs` (pure, no node import): the constants, the circuit reader, the world, the life, the scores.
+- `tools/flyDayChaseRun.mjs`: the key path in node, on flyTracking.wiringOf. It writes raw JSON, with S1's count of mismatches, and prints no row.
+- `tools/flyDayStage4aAgg.mjs`: the one reader.
+- The card: a chase act in fly-day.html (`brain/flyDayChasePage.mjs`, `brain/flyDayChaseShow.mjs`). `tools/ship/flyDay.mjs --stage 4a` runs C1.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- 29 arms × 6 delays × 200 lives × 800 ticks is about 28 million ticks: a minute or less in node.
+- The card's two lives take seconds.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 11.6 NOT CHECKED (planned)
+- **The passer is a path, not a fly.** It does not react, flee or court. Its meander is chosen, not measured.
+- **The circuit sees one bearing only:** no size, no distance, no motion. flyTracking's header says so: "A real LC10a cell answers a small MOVING object; nothing here moves".
+- **The delay** is chosen from flying flies' pursuits and put on a walking Drosophila.
+- **Other turn caps, gains and stop distances.** Only the delay is varied.
+- **Forward speed.** DNa02 is a steering neuron. The walk is the arbiter's rule, and so is the instant turn.
+- **The state that gates the pathway.** Hindmarsh Sten et al. 2021's title is "Sexual arousal gates visual processing during Drosophila courtship". Here nothing gates the pathway, and the gain is fixed.
+- **Other cells:** other LC10 subtypes, LC9, and the LC11 pathway.
+- **The 3D view in the engine scene, and the passer in the eye view** (4b).
