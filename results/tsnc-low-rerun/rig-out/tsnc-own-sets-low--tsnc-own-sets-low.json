@@ -1,0 +1,607 @@
+{
+ "preset": "low",
+ "quality": "low",
+ "ok": true,
+ "problems": [],
+ "gpuList": [
+  {
+   "name": "gpu-0",
+   "description": "NVIDIA GeForce GTX 1080"
+  },
+  {
+   "name": "gpu-1",
+   "description": "NVIDIA GeForce GTX 1080"
+  }
+ ],
+ "sets": [
+  {
+   "set": "photo__wood_planks_grey",
+   "encode": {
+    "code": 0,
+    "seconds": 355.1,
+    "timedOut": false,
+    "psnrDb": [
+     34.447,
+     33.775,
+     37.148
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:45.174",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__photo__wood_planks_grey.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__diff.png  34.447 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__norm.png  33.775 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__arm.png  37.148 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2593073,
+   "gzip9": 2621096,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.9
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     3.74,
+     4.04,
+     3.94
+    ],
+    "medianSeconds": 3.94
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 34.45,
+     "ssim": 0.923
+    },
+    "norm": {
+     "psnr": 33.78,
+     "ssim": 0.8869,
+     "ang": 3.03
+    },
+    "arm": {
+     "psnr": 37.15,
+     "ssim": 0.9453
+    }
+   }
+  },
+  {
+   "set": "photo__brick_wall_005",
+   "encode": {
+    "code": 0,
+    "seconds": 357.8,
+    "timedOut": false,
+    "psnrDb": [
+     30.546,
+     26.586,
+     32.649
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:47.500",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__photo__brick_wall_005.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__diff.png  30.546 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__norm.png  26.586 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__brick_wall_005__arm.png  32.649 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2632520,
+   "gzip9": 2636254,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 6.27
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.74,
+     4.48,
+     4.58
+    ],
+    "medianSeconds": 4.58
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 30.55,
+     "ssim": 0.8576
+    },
+    "norm": {
+     "psnr": 26.59,
+     "ssim": 0.8036,
+     "ang": 7.39
+    },
+    "arm": {
+     "psnr": 32.65,
+     "ssim": 0.9174
+    }
+   }
+  },
+  {
+   "set": "photo__rusty_metal_02",
+   "encode": {
+    "code": 0,
+    "seconds": 357.5,
+    "timedOut": false,
+    "psnrDb": [
+     32.901,
+     39.963,
+     35.375
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:47.677",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__photo__rusty_metal_02.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__diff.png  32.901 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__norm.png  39.963 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__rusty_metal_02__arm.png  35.375 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2651160,
+   "gzip9": 2659708,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.59
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.32,
+     4.25,
+     4.1
+    ],
+    "medianSeconds": 4.25
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 32.9,
+     "ssim": 0.9053
+    },
+    "norm": {
+     "psnr": 39.96,
+     "ssim": 0.9487,
+     "ang": 1.62
+    },
+    "arm": {
+     "psnr": 35.37,
+     "ssim": 0.9364
+    }
+   }
+  },
+  {
+   "set": "photo__fabric_pattern_07",
+   "encode": {
+    "code": 0,
+    "seconds": 358.2,
+    "timedOut": false,
+    "psnrDb": [
+     26.913,
+     31.696,
+     32.063
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:47.927",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__photo__fabric_pattern_07.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__diff.png  26.913 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__norm.png  31.696 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__fabric_pattern_07__arm.png  32.063 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2622796,
+   "gzip9": 2630789,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 6.13
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.5,
+     4.38,
+     4.21
+    ],
+    "medianSeconds": 4.38
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 26.91,
+     "ssim": 0.8999
+    },
+    "norm": {
+     "psnr": 31.7,
+     "ssim": 0.842,
+     "ang": 4.35
+    },
+    "arm": {
+     "psnr": 32.06,
+     "ssim": 0.9224
+    }
+   }
+  },
+  {
+   "set": "proc__wood",
+   "encode": {
+    "code": 0,
+    "seconds": 358.4,
+    "timedOut": false,
+    "psnrDb": [
+     37.831,
+     26.812,
+     35.268
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:48.092",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__proc__wood.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__diff.png  37.831 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__norm.png  26.812 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__wood__arm.png  35.268 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2655036,
+   "gzip9": 2663807,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.9
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.4,
+     4.14,
+     4.79
+    ],
+    "medianSeconds": 4.4
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 37.83,
+     "ssim": 0.9153
+    },
+    "norm": {
+     "psnr": 26.81,
+     "ssim": 0.7582,
+     "ang": 6.82
+    },
+    "arm": {
+     "psnr": 35.27,
+     "ssim": 0.8851
+    }
+   }
+  },
+  {
+   "set": "proc__brick",
+   "encode": {
+    "code": 0,
+    "seconds": 361.5,
+    "timedOut": false,
+    "psnrDb": [
+     32.16,
+     28.465,
+     31.644
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:52.158",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__proc__brick.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__diff.png  32.160 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__norm.png  28.465 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__brick__arm.png  31.644 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2652780,
+   "gzip9": 2660564,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.9
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.46,
+     4.54,
+     4.31
+    ],
+    "medianSeconds": 4.46
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 32.16,
+     "ssim": 0.8838
+    },
+    "norm": {
+     "psnr": 28.47,
+     "ssim": 0.7586,
+     "ang": 6.45
+    },
+    "arm": {
+     "psnr": 31.64,
+     "ssim": 0.9024
+    }
+   }
+  },
+  {
+   "set": "proc__rock",
+   "encode": {
+    "code": 0,
+    "seconds": 357.4,
+    "timedOut": false,
+    "psnrDb": [
+     39.511,
+     27.357,
+     35.688
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:47.109",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__proc__rock.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__diff.png  39.511 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__norm.png  27.357 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__rock__arm.png  35.688 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2646526,
+   "gzip9": 2656429,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.88
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.1,
+     3.95,
+     3.91
+    ],
+    "medianSeconds": 3.95
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 39.51,
+     "ssim": 0.915
+    },
+    "norm": {
+     "psnr": 27.36,
+     "ssim": 0.7442,
+     "ang": 7.32
+    },
+    "arm": {
+     "psnr": 35.69,
+     "ssim": 0.8427
+    }
+   }
+  },
+  {
+   "set": "proc__metal",
+   "encode": {
+    "code": 0,
+    "seconds": 356.7,
+    "timedOut": false,
+    "psnrDb": [
+     35.325,
+     26.137,
+     32.287
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:46.838",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__proc__metal.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__diff.png  35.325 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__norm.png  26.137 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__metal__arm.png  32.287 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2353040,
+   "gzip9": 2383614,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.34
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     3.61,
+     3.96,
+     3.78
+    ],
+    "medianSeconds": 3.78
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 35.33,
+     "ssim": 0.9034
+    },
+    "norm": {
+     "psnr": 24.08,
+     "ssim": 0.8927,
+     "ang": 6.87
+    },
+    "arm": {
+     "psnr": 32.29,
+     "ssim": 0.8634
+    }
+   }
+  },
+  {
+   "set": "proc__cloth",
+   "encode": {
+    "code": 0,
+    "seconds": 357,
+    "timedOut": false,
+    "psnrDb": [
+     38.43,
+     29.165,
+     33.085
+    ],
+    "tail": [
+     "Intel(R) Texture Set Neural Compression",
+     "tsnc_encoder",
+     "Copyright (C) 2026 Intel Corporation. All rights reserved.",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Loading input image  2048x2048, 3 channels",
+     "[ok] Initializing Direct3D 12  gpu-0: NVIDIA GeForce GTX 1080",
+     "[ok] Creating compression context",
+     "[ok] Preparing compression  10000 training steps",
+     "[ok] Training network  5:47.010",
+     "[ok] Finalizing texture bundle",
+     "[ok] Writing output file  C:\\Users\\howdy\\.swek\\peerjobs\\cache\\tsnc-own-sets-low\\low__proc__cloth.tsnc, 2786745 bytes",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__diff.png  38.430 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__norm.png  29.165 dB",
+     "[ok] Compressed C:\\Users\\howdy\\.swek\\tsnc\\sets\\proc__cloth__arm.png  33.085 dB"
+    ]
+   },
+   "ok": true,
+   "bundleBytes": 2786745,
+   "zstd19": 2651411,
+   "gzip9": 2660936,
+   "decodeCpu": {
+    "code": 0,
+    "seconds": 5.81
+   },
+   "decodeGpu": {
+    "code": 0,
+    "seconds": [
+     4.73,
+     4.17,
+     4.41
+    ],
+    "medianSeconds": 4.41
+   },
+   "scoreExit": 0,
+   "score": {
+    "diff": {
+     "psnr": 38.43,
+     "ssim": 0.9092
+    },
+    "norm": {
+     "psnr": 29.17,
+     "ssim": 0.788,
+     "ang": 5.95
+    },
+    "arm": {
+     "psnr": 33.09,
+     "ssim": 0.8904
+    }
+   }
+  }
+ ],
+ "notes": [],
+ "gpuListTail": [
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "gpu-1",
+  "  Description: NVIDIA GeForce GTX 1080",
+  "  Vendor ID: 0x10de",
+  "  Device ID: 0x1b80",
+  "  Adapter LUID: 0x000000000035ff9b",
+  "  Dedicated video memory: 8059 MiB",
+  "  Shared system memory: 16339 MiB",
+  "Intel(R) Texture Set Neural Compression",
+  "tsnc_encoder",
+  "Copyright (C) 2026 Intel Corporation. All rights reserved."
+ ],
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "binDir": "C:\\Users\\howdy\\.swek\\tsnc\\bin",
+ "scored": true,
+ "at": "2026-12-22T08:20:43.546Z"
+}
