@@ -196,3 +196,25 @@ What it will not say: the reference for levels 1 and up is the encoder's own gau
 Submit (from WebGLEngine, with the head commit of the pushed branch; smoke first, alone):
   node tools\ship\peerJobsCmd.mjs submit --id tsnc-mips-smoke --study tsnc-own-sets-smoke-mips --gpu required --commit <the 40-character sha>
   node tools\ship\peerJobsCmd.mjs result --id tsnc-mips-smoke --wait
+
+## RESULT 6: THE MIP-CHAIN SMOKE, tsnc-mips-smoke (2026-12-22; Greener; commit 9447ea91; 91.7 s; files committed unread at 8af8e047, in brain/tsnc_rig_mips_smoke/)
+
+`ok`, exit 0, no problems. One set (photo__wood_planks_grey, 2048, three maps), `-Q preview` with `-GMC` (a 12-level chain), the debug layer off, the patched encoder as before.
+
+Read once, as printed:
+- Bundle 3,715,225 bytes (zstd 19: 2,772,379). Encode 15.7 s (13.1 s without mips in RESULT 3). CPU decode 8.0 s; GPU decode 5.21, 5.48, 5.34 s (median 5.34), against 12.22 and 3.92 s in RESULT 3.
+- Mip 0 against the source (our scorer): diffuse 27.54 dB / SSIM 0.5804, normal 27.59 / 0.7766, angle 5.52 deg, ARM 30.21 / 0.7759. The encoder printed 27.541, 27.587 and 30.215 dB, agreeing to 0.01 dB.
+- Each decoded level against the encoder's generated level (dB: diffuse / normal / ARM; normal angle):
+  1: 29.08 / 27.97 / 30.72, 5.01; 2: 29.68 / 28.50 / 30.28, 4.19; 3: 30.02 / 29.36 / 29.75, 3.46; 4: 31.06 / 30.90 / 30.46, 2.94; 5: 32.30 / 34.48 / 31.63, 2.28; 6: 32.88 / 35.66 / 32.56, 2.19;
+  7: 33.66 / 36.17 / 32.54, 2.10; 8: 33.05 / 35.19 / 32.33, 2.23; 9: 33.05 / 34.52 / 30.61, 2.74; 10: 30.45 / 33.69 / 29.44, 2.88; 11: 29.32 / 32.65 / 31.93, 4.48. Twelve levels were decoded (mips 0 to 11).
+
+The size prediction of the MIP-CHAIN CHECK held exactly. The source's rule (four latents at downscale 1, 2, 4 and 8, each with its mips reduced by log2 of the factor) gives 3,713,760 bytes of BC1 blocks for the chain, and 3,715,225 - 3,713,760 = 1,465: the same 1,465 bytes of network and headers I found without mips. With mips the latents are 1.3334 times larger, the whole bundle 1.3332 times.
+So a bundle with a chain is 3.72 MB, against 6.29 MB for three BC1 maps at mip 0 and 8.39 MB for three BC1 maps WITH a mip chain (6.29 x 4/3; arithmetic, not measured). TSNC's size ratio to BC1 stays at about 0.44 at preview and low, as the earlier sums said.
+
+What this does not say:
+- It is `preview` (100 steps) on one set. Mip 0 reads 0.6 / 0.7 / 1.3 dB LOWER than the same preset without mips (RESULT 3: 28.17 / 28.30 / 31.50), so adding the chain may cost mip-0 quality; one run on one set cannot separate that from run-to-run noise (no repeat was made).
+- Levels 9 to 11 are 4x4, 2x2 and 1x1 images; a PSNR over a handful of pixels is not comparable with the large levels. The dip at levels 10 and 11 should not be read as a quality trend.
+- The reference for levels 1 and up is the encoder's own gaussian prefilter, not our downsample, so these numbers measure how well TSNC reproduces ITS chain, not how good a mip chain it is. BCn has no mip rows to compare with (part 5 is mip 0 only).
+- The GPU decode seconds are decoder process wall time (RESULT 3 caveats stand); the 5.3 s against 3.9 s without mips is one run each.
+- The scorer's mip code met a real bundle for the first time here and produced sensible numbers; it was not otherwise tested against ground truth.
+Next: `tsnc-own-sets-low-mips` on all nine sets (about an hour and a half if it scales as the smoke did; unverified).
