@@ -75,3 +75,34 @@
 4. The rows are read once, from the job's record, into section 6. Nothing is moved after the read.
 
 Nothing above this line is edited after the code exists.
+## 6. The rows, read ONCE (2026-12-22; nothing above this section was edited)
+**The job:** `gate-vpxloopyrun-d080ad5c-tqgtqa` on Greener at d080ad5cc, status ok, 69 s, 12 of 12 checks. Eight logs of our flights were still there; Round W's is one of them.
+
+**THE WORDS: ON VPX A FLIPPER STOOD UP WHILE OUR LOOP WAS NOT HOLDING IT, BUT NOT AS THE LINK FAULT SAYS.**
+
+| row | read | status | forecast |
+|---|---|---|---|
+| Y0 | 230,898 records, one at t 53767.7031 | HELD | 80 |
+| YL | 42 left holds of more than 1.7 s began in X's balls | HELD | 85 |
+| YR | 10 right ones against those 42; a fifth is 8.4 | MISSED | 75 |
+| YS | 1 left one began in SCRIPTED's balls | HELD | 75 |
+| YE | the left UP through the 2 s before the escape at 21 of 21 rests | HELD | 80 |
+| YN | at 4 of NONE's 4 rests the hold began in the ball before, X's | HELD | 70 |
+| YP | the right came UP and the left stayed at 0 of 3 pulses judged | MISSED | 50 |
+
+**Wrong forecasts, said plainly.** YR, at 75, missed, and YP, at 50, missed as clearly as it could: in all three pulses judged it was the RIGHT flipper that was UP already, and the left datagram, the first of the pair, got through and moved the flipper by 34 to 46 degrees. **So "the left one of a pair is lost" is not the rule on VPX.** At best it is lost sometimes, and the right one is lost too.
+
+**What is settled.** At every one of the 21 rests the left flipper stood at its raised end, 70 degrees, and had stood there for 6.6 to 50.5 s. Our loop never asks for more than 1.5. The suspicion of Round X's section 6 was right.
+
+**Described, no row:**
+* **It is not X that holds it.** Asked AFTER the read, in this box: with a ball lying at (289, 1753) and the left flipper up, X asks for neither flipper. A player that lets go, and a flipper that stays up, is a release that did not arrive or was not obeyed.
+* **The right base is the same thing mirrored.** With a ball at (585, 1753) and the right flipper up X asks for the left one only.
+* **IT TOUCHES ALL THREE PLAYERS.** Share of each player's time with the left flipper up too long: X 0.65, NONE 0.42, SCRIPTED 0.21; the right: 0.16, 0.07, 0.03. A flipper that X leaves up stays up through the next player's ball until that player presses it. NONE never does. **So Round W compared three players on a table whose flippers did not obey, and part of SCRIPTED's lost time may be X's doing.** How large a part is not known.
+* The longest hold: left 54.7 s, right 43.7 s.
+* The other seven logs, by side only: too long holds left/right 23/30, 7/1, 3/3, 7/15, 10/13, 0/0 (328,871 records) and 5/0. So it is not Round W's alone, and in one long flight it never happened.
+
+**What fits, not shown.** The plugin keeps the newest datagram only. Our loop reads its log in pieces and answers every record of a piece at once, so not only the two of a pair but the datagrams of several decisions can follow each other within one pass of VPX's loop. Then either side can lose one, by chance, the left more often. Whether that is what happened the extract can say better than these rows: a hold that is too long should begin where both flippers, or two decisions, changed close together.
+
+**THE EXTRACT DID NOT COME BACK, AND THAT MISTAKE IS MINE.** The reader wrote it (230,898 records, 1.9 MB) into the folder rig-out, and the peer runner brings that folder back for a study, not for a gate. I had not checked. The log itself is untouched on the rig.
+
+**Next, by section 3's "a flipper up, but not as the fault says":** the extract is looked at before the next flight. So the same read is asked for once more, with the extract printed into the job's log, which does come back. Its rows are the same rows of the same log and are not scored again. After that, the mended link: every datagram names both flippers, the one that keeps the link alive included. That puts a lost one right within 0.4 s, whichever side it was and whyever it was lost.

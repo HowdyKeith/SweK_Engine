@@ -6,15 +6,17 @@
 // TWO SECTIONS:
 //   A. THE READER ON FOLDERS THIS GATE MAKES, in a temp folder of its own: two modelled flights in Round W's shape (one whose link loses the left datagram of every pair, one that loses nothing), a log of
 //      another round, and what must be left alone. It finds the right log, reads only that name in only such folders, changes nothing there, prints no path, and hands back the extract.
-//   B. THE READER ON THE RIG'S OWN TEMP FOLDER, only on Windows. The rows Y0 to YP are READ and PRINTED, NOT ASSERTED, with one line `VPXLOOPY_JSON {...}`; the extract goes to rig-out, which the peer
-//      brings back. VPX is not started. Elsewhere B is not run and says so.
+//   B. THE READER ON THE RIG'S OWN TEMP FOLDER, only on Windows. The rows Y0 to YP are READ and PRINTED, NOT ASSERTED, with one line `VPXLOOPY_JSON {...}`; the extract goes to rig-out and,
+//      since the peer brings only a gate's log back, into the log as lines of text. VPX is not started. Elsewhere B is not run and says so.
 //
 // SABOTAGES (21, each one edit to tools/ship/vpxLoopY.mjs in its own worktree, the gate run whole; red counts in brackets; logged AFTER they were run; the run with no edit was green):
 //   G01 a link or a file taken for a folder (1), G02 the name anywhere in the folder's (1), G03 a folder of the log's name (1), G04 the first log is Round W's (7), G05 the piece at a chunk's end lost (3), G06 the
 //   last line lost (1), G07 a second log of Round W's not said (1), G08 Node's own message printed (2), G09 the file's path in the record (2), G10 an extract with no log (crash), G11 the extract beside the log
 //   (4), G12 the log not read into the rows (3), G13 the log opened for writing (1), G14 its times touched (2), G15 the extract never written (2), G16 no forecast said (1), G17 the extract cut short (1), G18 a path in
 //   a note (2), G19 the folders in another order (2), G20 --temp ignored (1), G21 the last piece not read (6).
-//   Section B is NOT swept and has NOT been run: this box is not the rig.
+//   Added 2026-12-22 with the extract as lines of a log: G22 the order not checked (1), G23 the count not checked (1), G24 a character lost a line (1). G25 (no \r allowed at a line's end) is 0 red and
+//   EQUIVALENT: in a multiline pattern $ stands before a \r too.
+//   Section B is NOT swept. It was run once on the rig (section 6 of the register); its printing of the extract has not been run yet.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -58,6 +60,10 @@ try {
         const at = (i) => { const v = lines[i + 1].split(",").map(Number); return Math.abs(v[0] - c.t[i]) < 1e-4 && Math.abs(v[1] - c.la[i]) <= 0.0051 && Math.abs(v[2] - c.ra[i]) <= 0.0051 && Math.abs(v[3] - c.x[i]) <= 0.051 && Math.abs(v[4] - c.y[i]) <= 0.051; };
         return J(files) === J([C.EXTRACT]) && lines[0] === "t,left,right,x,y" && lines.length === c.recs + 1 && [0, 1, 77777, 200000, c.recs - 1].every(at) && rec.extract.bytes === z.length && rec.extract.records === c.recs && rec.extract.written && z.length < C.EXTRACT_MAX_BYTES && !lines.some((l) => /[a-z\\/]/i.test(l) && l !== lines[0]);
     });
+    ok("!! the extract as lines of a log comes back byte for byte from among other lines; with a line missing, twice there or out of order it does not", () => {
+        const z = fs.readFileSync(path.join(out, C.EXTRACT)), l = C.extractText(z), log2 = (x) => ["  ----  before", ...x, "after"].join("\r\n"), back = C.extractFrom(log2(l));
+        return l.length > 3 && l.every((x) => x.length <= C.LINE_CHARS + 40) && back !== null && Buffer.compare(back, z) === 0 && C.extractFrom(log2(l.slice(1))) === null && C.extractFrom(log2(l.slice(0, -1))) === null && C.extractFrom(log2([l[0], ...l])) === null && C.extractFrom(log2([l[1], l[0], ...l.slice(2)])) === null && C.extractFrom("") === null;
+    });
     const b = path.join(tmp, "b"); put(b, "swek-vpx-loop-q1", C.LOG_NAME, clean); put(b, "swek-vpx-loop-q2", C.LOG_NAME, clean);
     const cli = spawnSync(process.execPath, [path.join(HERE, "vpxLoopY.mjs"), "--temp", b, "--out", path.join(tmp, "out2"), "--json"], { encoding: "utf8", maxBuffer: 64e6 }), two = JSON.parse(cli.stdout || "{}");
     ok("!! the command on a flight that lost nothing: Y0 HELD, YL MISSED, YR NOT READ, and the words say no; of two such logs the first is read and the other is said", cli.status === 0 && J(st(two)) === J(["HELD", "MISSED", "NOT READ", "HELD", "MISSED", "MISSED", "MISSED"]) && two.reading.words === Y.WORDS_Y.no && two.w === 1 && two.notes.length === 1 && /log 2 is Round W's too/.test(two.notes[0]) && fs.existsSync(path.join(tmp, "out2", C.EXTRACT)));
@@ -77,6 +83,8 @@ try {
         for (const l of C.formatReportY(real)) console.log(`  ----  ${l}`);
         ok("B: the record is whole: seven rows Y0 to YP and the words", J(real.reading.rows.map((r) => r.id)) === J(Y.ROW_IDS_Y) && typeof real.reading.words === "string");
         console.log("VPXLOOPY_JSON " + J(real));
+        const zf = path.join(ENG, "rig-out", C.EXTRACT);   // 2026-12-22: the peer brings a gate job's log back and not its rig-out (section 6), so the extract goes into the log
+        if (real.extract && real.extract.written) for (const l of C.extractText(fs.readFileSync(zf))) console.log(l);
         REPORT.table("B: the registered rows Y0..YP, READ ONCE from Round W's log (readings, not assertions)", ["row", "forecast", "status", "read"], real.reading.rows.map((r) => [r.id, r.forecast, r.status, r.read]), real.reading.words);
         console.log(`  ----  the read took ${((performance.now() - t) / 1000).toFixed(1)} s`);
     }

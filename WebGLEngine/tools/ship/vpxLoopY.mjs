@@ -62,6 +62,17 @@ export function runY({ temp = os.tmpdir(), out = null } = {}) {
     }
     return rec;
 }
+/** The extract as lines of text, for a job whose log comes back and whose files do not (section 6 of the register): `VPXLOOPY_EXTRACT <i>/<n> <base64>`. */
+export const EXTRACT_MARK = "VPXLOOPY_EXTRACT", LINE_CHARS = 100000;
+export function extractText(z, chars = LINE_CHARS) {
+    const b = Buffer.from(z).toString("base64"), n = Math.max(1, Math.ceil(b.length / chars));
+    return Array.from({ length: n }, (_, i) => `${EXTRACT_MARK} ${i + 1}/${n} ${b.slice(i * chars, (i + 1) * chars)}`);
+}
+/** ...and back: the gzip file's bytes, or null when a line is missing, twice there or out of order. */
+export function extractFrom(text) {
+    const m = [...String(text).matchAll(/^VPXLOOPY_EXTRACT (\d+)\/(\d+) ([A-Za-z0-9+/=]*)\r?$/gm)];
+    return m.length && m.every((x, i) => Number(x[1]) === i + 1 && Number(x[2]) === m.length) ? Buffer.from(m.map((x) => x[3]).join(""), "base64") : null;
+}
 export function formatReportY(rec) {
     const out = [`${TAG} logs of ours found: ${rec.found}; Round W's: ${rec.w === null ? "none" : `log ${rec.w}`}`], d = rec.reading.described;
     for (const l of rec.logs) out.push(`${TAG} log ${l.i}: ${l.recs} records, ${(l.bytes / 1e6).toFixed(1)} MB; flipper up over ${Y.RULES_Y.tooLongS} s: left ${l.tooLong[0]}, right ${l.tooLong[1]}${l.isW ? "   <- Round W's" : ""}`);
