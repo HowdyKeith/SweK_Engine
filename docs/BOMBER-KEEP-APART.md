@@ -59,3 +59,37 @@ Two pilots: **FLY** (the fruit fly trained to fight, the page's opening pilot) a
 **What it will not say.** The autopilot and the page's other pilots are not flown, nor more than three trainers, where there is more to keep apart.
 
 **Cost:** 1536 fights. The tool will be `tools/ship/bomberKeepApart.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-keep-apart.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (read once, `node tools/ship/bomberKeepApart.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it, the fruit fly downed the beam bomber as the page is and did not with APART. Fourteen sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 1536 fights.** No arm was unflyable.
+
+Bombers shot down of 64, and trainers lost to each other of 192 (in brackets):
+
+| pilot, rule | beam | behind | head-on | mixed | down of 256 | survived | lost to each other, of 768 |
+|---|---|---|---|---|---|---|---|
+| **fruit fly, PAGE** | 28 (44) | 45 (36) | 5 (8) | 35 (12) | **113** | 142 | **100** |
+| fruit fly, PARTS | 50 (18) | 39 (16) | 5 (6) | 40 (4) | 134 | 122 | 44 |
+| **fruit fly, APART** | 47 (2) | 50 (2) | 8 (4) | 37 (4) | **142** | 114 | **12** |
+| GPU Brain, PAGE | 7 (20) | 49 (10) | 50 (8) | 50 (4) | 156 | 100 | 42 |
+| GPU Brain, PARTS | 9 (10) | 56 (4) | 46 (2) | 47 (8) | 158 | 98 | 24 |
+| GPU Brain, APART | 9 (4) | 56 (0) | 53 (2) | 49 (2) | 167 | 89 | 8 |
+
+One bomber was rammed: the fruit fly, PAGE, head-on.
+
+**THE READINGS:**
+1. **TURNING AWAY KEEPS THEM APART:** 12 trainers lost to each other against 100. A quarter was needed; it is an eighth.
+2. **IT PAYS:** 142 bombers down against 113, so 29 more. 16 were needed.
+3. **THE FIGHT STAYS FAIR.** The fewest survivors from a start are 14, from behind. Head-on is 8 down against 5.
+4. **THE BUILT-IN OPTION WOULD DO:** 44 lost to each other against 100, and 21 more bombers down.
+5. **THE GPU BRAIN'S FIGHT IS NOT SPOILED:** 167 down against 156, 89 survive, and no start is worse by more than 1.
+6. **IT DOES NOT RAM:** 0 bombers rammed against 1.
+
+**What it means (per the meaning written first).**
+- **1, 2, 3, 5 and 6 are all shown,** so the turn could go on the page, and it makes the trainers stronger as well as stopping the crashes. Keith's call.
+- **4 is shown too,** and the registration calls the engine's option the simpler choice *if it does not lose something APART keeps*. It does: it still loses 44 trainers to each other where APART loses 12, and it helps less.
+- **The balance tips, it does not improve.** The page today is 15 bombers short of half; with APART it is 14 past it. The fight goes from slightly the bomber's to slightly the trainers'.
+
+**Expectations against the outcome:** readings 1 (95), 2 (65), 3 (80), 4 (50), 5 (75) and 6 (85) all shown; none unflyable (92) held.
