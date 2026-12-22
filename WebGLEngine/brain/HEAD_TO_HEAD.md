@@ -7954,3 +7954,14 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 
 **Predictions.** W and all checks pass 75%. Given that: every median gap equals H114's record to the four printed digits 80%; C 3 OF
 3 85%; D 9 OF 9 90%.
+
+## Round H171, RESULT (run 2026-12-20 on this box's CPU, re-grading Greener's H114 training on H101's reference)
+
+**Verdict: WEIGHED. H114's trained weights stand on H101's stronger reference: within 2x of NeDO's released weights in 3 of 3 scenes, and smaller median step gap than matched XPBD in 9 of 9 arms.**
+
+- **W:** the uploaded weight files' sha256 is H114's record's (51b0adcc...), so this grades the weights Greener trained, not a re-download.
+- **The reference converged on 8,966 of 9,000 solves (99.62%)**, above the registered 99.5% (H114's H96 reference: 8,897, 98.86%). Worst energy estimate 3.87e-13. Every other check (1, 2, 3, 4.3, 4.4.1-4.4.10, 4.5) passed, with the port matching NeDO's PyTorch network to 1.48e-14.
+- **The numbers did not move.** Median step gap at 5 iterations: HANG 0.0214, DRAPE 0.0602, TWIST 0.0334, as H114 printed. Of all 27 gap and drift figures in the record, 26 agree with H114's to four significant digits; the one that moves is a drift (TWIST, released weights at 20 iterations: 7.707e-05 -> 7.708e-05), not a gap. As H101 found for H96/H97/H99, the stronger reference changes whether a result counts, not what it says.
+- **Reading:** Greener's GTX 1080 reproduced NeDO's training (500,000 steps, 5 h 56 min). The reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and both sit about 40x below XPBD.
+
+**Predictions:** 4 of 4 hit. W and all checks pass (75%); every median gap equals H114's to four digits (80%); C 3 of 3 (85%); D 9 of 9 (90%).

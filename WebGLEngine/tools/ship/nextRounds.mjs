@@ -181,7 +181,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-h114-training-on-8gb",
-        blocker: "HARDWARE -- waiting on Keith's Ubuntu (WSL) retest on Greener: torch 2.7.1 cu118 on Python 3.12, since the cu132 build lacks sm_61 for the GTX 1080; then Triton's check, the datasets (SMPL and the archives in NeDO's README) and prepare_data.",
+        blocker: "CLOSED 2026-12-20 by H114 and H171 (brain/HEAD_TO_HEAD.md): Greener's GTX 1080 trained all 500,000 steps (5 h 56 min); NOT WEIGHED on H96's reference, WEIGHED on H101's (8,966 of 9,000 converged). Reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and below matched XPBD in 9 of 9 arms.",
         what: "H114: NeDO's own trainer at batch size 4 on an 8 GB card. node tools/ship/headToHead114Cmd.mjs check lists what is missing.",
         how: "See H114's registration in brain/HEAD_TO_HEAD.md and the steps given in chat on 2026-12-17.",
         why: "Our own NeDO weights, graded against the released ones.",
