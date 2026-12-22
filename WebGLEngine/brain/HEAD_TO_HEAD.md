@@ -8492,6 +8492,22 @@ H180 found a float32 weakness in the pair gradient GT uses, on flat cloth landin
 
 **Predictions.** Checks hold 80%. CONTACT OFF names HANG 85%, TWIST 80%, DRAPE 80%, FOLD 45%. BY HAND NOT SLOWER 75%. SAME STEP AGREES 65%. CLEAN 85%.
 
+**AMENDED 2026-12-22, before Greener ran: SAME STEP no longer counts the steps over 5e-6 m, it holds each one against the lab's own step.** The rehearsal on this box's emulated GPU is done. DRAPE at 5 and 20
+iterations and FOLD at 10 kept every limit (0, 5 and 1 steps over 5e-6 m, each where the lab's own step fails it too), and all four cells had the contact and the free steps they need and no visible
+crossing on either path. FOLD at 20 did not keep them: **78** of its 300 steps were over, against 6 allowed.
+
+No device step could be expected to keep that limit there. At 77 of the 78 steps the lab's own step fails the same 5e-6 m when its start is moved by 1e-9 m, and at 70 of them GT ends nearer to LT than such a
+nudge moves LT's own step (a median of 0.6 x that move, 1.7 x at most). Nor is it the edge formula of H182: taken again with H182's new form, 77 of the 78 are still over, by the same amount to 1% at 72, and no
+other step from 57 on is. The count says how touchy the sheet is, not that GT takes another step.
+
+The rule now, at each step over 5e-6 m: the lab's own step, nudged (H179's 8 tries of 1e-9 m), must move
+- at least **a tenth** as far as GT is off (H182's 10 x);
+- at least **half** as far once GT is off by more than 2.5e-4 m (H180's test of size). Nothing here broke that limit, but at DRAPE's step 59 at 20 iterations the lab's own step moves 3.9e-3 m, so on Greener
+  chance could.
+
+One step that fails makes its cell DIFFER, however few there are. The rule as first registered is still read out beside the verdict, and SAME STEP's 65% is graded on that one. With the rehearsal seen, the amended
+rule AGREES 85%. Everything else stands.
+
 ## Round H182, REGISTERED 2026-12-22 -- the GPU contact force on nearly parallel edges, rewritten, on Greener's GTX 1080
 
 **Why.** H180 found that the device step the lab runs since H179 loses its digits where two cloth edges are nearly parallel: `a e - b b` in float32, in the edge-edge closest point of the contact gradient
