@@ -68,3 +68,32 @@ The height round's unflyable-arm rule applies: 4 or more `touchdown` or `crashed
 - It covers `regular` gunners and the plain fight. The page's line-up is not flown.
 
 **Cost:** 352 fights. The tool will be `tools/ship/bomberBeamSpheres.mjs`. Its output, `brain/rig-results/bomber-beam-spheres.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The radius option, tools and gate went in as `a3ded1e`. The record went in unread as `5575dd3`, then I read it once.
+
+| scale 2 as it is (43.3 m/s, 500 m) | bombers down: BASE / RADII / PARTS | fighters lost (of 96): BASE / RADII / PARTS |
+|---|---|---|
+| jets, beam | 3 / **31** / 31 | 89 / **18** / 18 |
+| jets, stern | 29 / **32** / 32 | 13 / **3** / 3 |
+| jets, head-on | 22 / **27** / 27 | 62 / **22** / 20 |
+| trainers, beam | 0 / 0 / (not flown) | 96 / 96 / (not flown) |
+
+**Readings:**
+1. **BIGGER SPHERES WIN THE BEAM.** Radii x 1.5 take the jets' beam from 3 to 31 of 32 bombers down.
+2. **THE RADII ARE ENOUGH.** RADII downs 31, the same as scale-3 spheres (PARTS 31). Moving the centres adds nothing.
+3. **THE OTHER STARTS GET EASIER TOO:** +3 from behind and +5 head-on, +8 together.
+4. **NOT SHOWN.** The trainers' beam is unchanged: 0 against 0, all 96 trainers lost both ways, with the same losses by kind.
+
+**What it means for the default (as written before the round):**
+- **Reading 1 is shown:** a scale-2 B-29 with 1.5x sphere radii wins the jets' beam, and the jets lose far fewer aircraft at every start (109 lost over three starts against 164).
+- **The trainers' beam fight does not move.** The trainers lose that fight either way.
+- **Making it the default would change the bomber's hit model in every fight at scale 2.** That includes the gunner-training rigs, the page and the gates that pin those fights. They would have to be re-pinned, saying why. That is Keith's call. Nothing has changed in the default.
+
+**Said plainly:**
+- **This is the fix the beam rounds were looking for.** The scale-2 beam was lost because the jets' rounds could not land on the small spheres. 1.5x radii, centres unchanged, make the beam about as winnable as from behind.
+- **It also makes the bomber easier from behind and head-on.** The jets' fight against the B-29 at scale 2 becomes a lopsided win: 90 of 96 bombers down over the three starts, against 54.
+- **Only the trainers' beam was flown for trainers.** That trainers are unchanged there says nothing about the trainers from behind or head-on.
+- **Bigger spheres overlap more,** and which parts are hit was not looked at. Engine kills and the bomber's damage model may change in ways this round does not show.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.

@@ -5787,7 +5787,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-beam-spheres",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-SPHERES.md): whether bigger B-29 hit spheres win the scale-2 beam in the default fight -- radii x 1.5 (RADII) or scale-3 spheres (PARTS) against BASE, jets from the beam, behind and head-on, and trainers from the beam; createBomber gains off-by-default radiusScale, build passes it; seeds 7401-7432; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BEAM-SPHERES.md RESULT): BIGGER SPHERES WIN THE BEAM (radii x 1.5: 3 -> 31 of 32 down, jets lost 89 -> 18), THE RADII ARE ENOUGH (= scale-3 spheres, 31), THE OTHER STARTS GET EASIER TOO (+3 stern, +5 head-on); the trainers' beam is unchanged (0 and 0); the default is unchanged -- a 1.5x-radius B-29 at scale 2 would re-pin every fight at that scale, Keith's call",
         what: "At 53.0 m/s and 750 m, scale-3 spheres take the scale-2 beam from 0 to 26 of 32 and a looser trigger wins nothing, so the spheres win by being hit. Not yet flown in the default fight (43.3 m/s, 500 m), with radii alone, or for trainers.",
         how: "Registered: eleven arms; bombers down and fighters lost; four readings, with what they mean for the default written first.",
         why: "Whether the scale-2 beam has a hit-model fix, and how far it would move every other bomber fight.",
