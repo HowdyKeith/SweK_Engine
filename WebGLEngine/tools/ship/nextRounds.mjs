@@ -5737,6 +5737,13 @@ export const NEXT_ROUNDS = [
         why: "Which kind of change the scale-2 beam attack needs.",
     },
     {
+        id: "bomber-beam-course",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-COURSE.md): what the scale-2 beam jets do before they die -- first time in range, closing speed, passes, the gun line's miss -- against scale 3; jet default, plain fight; seeds 6701-6732; not yet flown",
+        what: "The scale-2 beam jets die late (half at 106-124 s), close astern, mostly never having fired; at scale 3 they die by about 20 s and the bomber falls. The jets cannot fly slower than 110 m/s, against the bomber's 43 (scale 2) and 53 (scale 3).",
+        how: "Registered: per jet per tick the range, closing, break-off and noseOf's miss; first entry within 650 m and passes derived; the stern rounds' check; four readings.",
+        why: "Which part of the beam attack's course fails at scale 2.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
