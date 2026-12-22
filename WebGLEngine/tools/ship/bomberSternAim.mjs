@@ -23,8 +23,9 @@ export const AGREE = N2.AGREE;
 const median = (v) => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const r4 = (x) => (x === null ? null : Math.round(x * 1e4) / 1e4);
 
-export function flyArm(seed, arm) {
-    const { arena } = DF.arenaOf(seed, CONDS[arm]), b = arena.crafts[0], jets = arena.crafts.slice(1), ticks = [];
+/** One fight of the plain library under the stern aim recorder (2026-12-22: also tools/ship/bomberSternAimOld.mjs's, with jets lost added). */
+export function flyCond(seed, cond) {
+    const { arena } = DF.arenaOf(seed, cond), b = arena.crafts[0], jets = arena.crafts.slice(1), ticks = [];
     let agree = 0, checked = 0;
     while (!arena.done) {
         const now = [];
@@ -36,8 +37,9 @@ export function flyArm(seed, arm) {
         A.stepArena(arena);
         for (const [c, t] of now) { checked++; if (!!(c.last && (c.last.fire || c.last.held)) === t.fire) agree++; }
     }
-    return { seed, arm, bomberStatus: b.status, agree, checked, ticks };
+    return { seed, bomberStatus: b.status, lost: jets.filter((c) => c.status === "destroyed").length, agree, checked, ticks };
 }
+export const flyArm = (seed, arm) => ({ ...flyCond(seed, CONDS[arm]), arm });
 export function report(fights) {
     const per = {};
     for (const a of ARMS) {
