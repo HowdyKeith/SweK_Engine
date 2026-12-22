@@ -5730,6 +5730,13 @@ export const NEXT_ROUNDS = [
         why: "Whether the low nose on turning attacks is the trim's arithmetic, which a one-line change would fix.",
     },
     {
+        id: "bomber-beam-loss",
+        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BEAM-LOSS.md): how the scale-2 beam jets die -- breaking or not, before or after firing, time inside the gunners' 450 m, aspect at death -- against scale 3, where the beam wins; jet default, plain fight; seeds 6601-6632; not yet flown",
+        what: "At scale 2 the beam start downs 1-2 of 32 bombers and loses 93-95 of 96 jets, about 80 to the gunners, and a better nose (the bank trim) did not change it. At scale 3 the same start downs 31 of 32.",
+        how: "Registered: per jet, each tick's range, gunner-range, break-off, trigger and aspect; the record at death; four readings, scale 2 against scale 3.",
+        why: "Which kind of change the scale-2 beam attack needs.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
