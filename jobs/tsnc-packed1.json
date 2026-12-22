@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-packed1",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T20:52:29Z",
+ "commit": "1ff406073618087e30af5c5aa95897e1e1395414",
+ "by": "Greener",
+ "study": "tsnc-packed-decode",
+ "sig": "a7c9255832380d1a631d1762555edb543354281bd49cd3337e326ebfb4484398"
+}
