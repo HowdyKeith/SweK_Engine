@@ -33,6 +33,9 @@
 // ROUND U's mode (brain/VPX_LOOP_U_WIP.md section 1); it changes none of the above:
 //   stickyask  the ask file is never deleted by the stand-in (as on VPX in Round T). When the patched script is Round U's (it has SwekLastStamp) the stand-in answers as that script does:
 //              only an ask file whose modified time it has not kicked on, and its kick line adds `del=` (1 when the file is gone afterwards). Round T's script it answers as before.
+// ROUND V's mode (brain/VPX_LOOP_V_WIP.md section 1); it changes none of the above:
+//   deadleft   a ball in play 3 s is caught at the LEFT flipper's base (289, 1753) and held there; a pulse (both flippers 200 ms) does not free it; the left flipper held 900 ms or more does, and
+//              the ball is sent up the table (once a ball). It is still not VPX: the spot's shape on VPX is not known, only where Round U's ball lay.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -102,8 +105,9 @@ let lastStep = Date.now(), lastRec = 0;
 const laneFrac = [0, 0];   // the flippers while no ball is in play: toward held at the sim's speed (FLIP_OMEGA over the swing)
 const SWING = FLIP_UP - FLIP_REST, REL = { x: 840.88, y: 1844.46 };
 let rollFrom = MODES.has("release") ? Date.now() : null, back = null, backDone = 0, playStart = null;
+let dlCaught = false, dlDone = false, dlHeldSince = null;
 let dead = false, deadDone = false, extra = null, extraDone = false, caught = false, caughtDone = false, lastAskLook = 0;
-const KICKER = { x: 448.67, y: 959.02 };
+const KICKER = { x: 448.67, y: 959.02 }, DEADLEFT = { x: 289, y: 1753 };
 const drainLine = (n) => { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}${drainN ? ` n=${n}` : ""}`); };
 const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; };
 const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
@@ -114,12 +118,14 @@ const tick = () => {
     const rolling = rollFrom !== null && tNow - rollFrom < 600;
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
-    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; extraDone = false; caught = false; caughtDone = false; }
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; dlCaught = false; dlDone = false; dlHeldSince = null; extraDone = false; caught = false; caughtDone = false; }
     launchPending = false;
     if (sim) {
         let steps = Math.floor((tNow - lastStep) / (1000 / 60));
         if (MODES.has("deadspot") && !deadDone && !dead && !sim.inLane() && tNow - playStart >= 3000) dead = true;
         if (dead && held.left && held.right) { dead = false; deadDone = true; }
+        if (MODES.has("deadleft") && !dlDone && !dlCaught && !sim.inLane() && tNow - playStart >= 3000) { dlCaught = true; [sim.x, sim.y] = toSim(DEADLEFT.x, DEADLEFT.y); }
+        if (dlCaught) { if (!held.left) dlHeldSince = null; else if (dlHeldSince === null) dlHeldSince = tNow; else if (tNow - dlHeldSince >= 900) { dlCaught = false; dlDone = true; lastStep = tNow; sim.vx = 3; sim.vy = 18; } }
         if (MODES.has("multiball") && !extraDone && !extra && !sim.inLane() && tNow - playStart >= 4000) { extra = { t0: tNow }; extraDone = true; }
         if (MODES.has("kicker") && !caughtDone && !caught && !sim.inLane() && tNow - playStart >= 3000) { caught = true; [sim.x, sim.y] = toSim(KICKER.x, KICKER.y); }
         if (askFile && tNow - lastAskLook >= 200) {
@@ -127,7 +133,7 @@ const tick = () => {
             let stamp = null; try { stamp = fs.statSync(askFile).mtimeMs; } catch (e) { stamp = null; }
             if (stamp !== null && !(stampRule && stamp === lastStamp)) { lastStamp = stamp; if (!MODES.has("stickyask")) { try { fs.unlinkSync(askFile); } catch (e) { /* as the script's On Error Resume Next */ } } ours(`kick t=${f4(now())} ok=1${stampRule ? ` del=${fs.existsSync(askFile) ? 0 : 1}` : ""}`); if (caught) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; } }
         }
-        const frozen = caught || dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
+        const frozen = caught || dead || dlCaught || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
         else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
         if (sim.done) { drainLine(extra ? 2 : 1); sim = null; dead = false; if (extra) nextBallAt = Infinity; else nextBall(tNow); }
