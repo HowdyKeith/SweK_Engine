@@ -3331,3 +3331,169 @@ node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json
 - looms between 10° and 50° to either side, or from behind (17.6).
 
 Stage 9 is closed. Stage 10 (the day act with both eyes and stage 7's direction) is registered next, as section 18, before any of its code.
+
+## 18. STAGE 10 REGISTRATION: the day's threat act with both eyes and the circuit's direction (2026-12-22, written before any stage-10 code exists; Keith: "let's do a stage 9 and stage 10 too")
+
+**Stage 10 is defined here, and this reading is mine.** Stages 7 to 10 are my definitions (section 15); Keith can redirect them.
+
+**Where things stand.**
+- **The day's threat act** (stages 4b and 8) flies one eye and one Giant Fiber. It jumps by `takeoffVelocity`: away from the predator's true direction, a shortcut.
+- **Stage 7** showed that the connectome can give the jump's fore-aft direction. LC4's synapses onto DNp02 (backward) and DNp11 (forward), read through stand-in units, called BACKWARD for every loom at 20° and FORWARD for every loom at 100° (15.8).
+- **Stage 9** showed that with both eyes, each with its own Giant Fiber, the fly escapes a loom on either side, and the right side's day is unchanged (17.8).
+- Both were node only.
+
+**The question.** Put both into the day:
+- the day's threat act flies both eyes and both fibers, as stage 9 does. The day's LOOM comes from the right on half the days and from the left on the other half;
+- the jump's direction is the LC4 read-out's call (stage 7), on the side whose fiber fired, in place of `takeoffVelocity`'s;
+- in node, and on the page (fly-day.html's day act), as stage 8 did for one eye.
+
+Then:
+- is the rest of the day unchanged?
+- does each side's read-out call the day's looms backward?
+- does the fly still escape, jumping that way?
+- does the page fly the same day as node, in real time?
+
+### 18.1 What was computed or seen before this registration (said first)
+
+- **The day's LOOMs** (`flyDay.threatSpec("loom", seed)`, seeds 11 to 20, computed as in every earlier stage):
+  - azimuth 50.51° to 69.31°, elevation −4.34° to 4.49°, speed 26.14 to 34.35 cm/s;
+  - seeds 15 (69.01°) and 20 (69.31°) are nearest the read-out's neutral point (below), and 12 is at 67.01°.
+- **Stage 7's neutral point, by a straight line** (by code from 15.8's reported ratios). D_DNp02 / D_DNp11 ran 1.19 to 1.38 at 60° (SIDE) and 0.54 to 0.61 at 100° (REAR). A straight line through the midpoints (1.285 and 0.575) crosses 1 at 76.06°.
+  - This is an inference: no loom between 60° and 100° was flown, and the day's LOOMs have their own elevations and speeds.
+- **The left LC4 units** (`flyDayDirection.lc4Units(retino, { side: "L" })`, computed):
+  - 42 of the 71 left LC4 cells fall inside the left frame (x 9.6 to 188.1), against the right's 31 of 55;
+  - their synapses onto the left DNs: DNp02 1,395 (from 42 units), DNp11 1,054 (from 41), DNp01 2,264 (42) and DNp04 3,659 (42). The right's 31 units give the right DNs 1,159, 826, 1,536 and 2,499 (15.8);
+  - they are placed by the right's rule, about the left LPLC2 cells' centre, as stage 9's left LPLC2 units are. 17.1 read that LPLC2's lobula-plate sub-fields lie at the same lattice offsets on both sides. Whether the lobula's lattice, where LC4's places come from, does the same was not read;
+  - **no gradient (ρ) was computed over the left frame's units**, and no read-out was run on any left flight.
+- **D4 under four jumps, on constructed looms** (a scratch probe: no chain, no fiber, no registered seed).
+  - 54 looms over the day's ranges: azimuth 50°, 60° and 70°; elevation −5°, 0° and 5°; speed 25 and 35 cm/s.
+  - The takeoff was placed where the loom's angle first reaches 35°, 45° or 55°, and the fly moved from the next frame on.
+  - **The true direction** (`takeoffVelocity`): D4 held on 54, on the first frame after the takeoff.
+  - **Straight BACKWARD** (the takeoff's speed and climb, along the body's axis): held on 54, on the first frame. The first frame's step was at most 0.441 of the loom's (D4's bound is 0.5).
+  - **Straight FORWARD:** held on 45, 3 to 6 frames after the takeoff. The 9 misses were every loom at 35 cm/s with the takeoff at 55°.
+  - **Straight up:** held on 54, 2 to 3 frames after the takeoff.
+  - For scale: the day's LOOMs took off at 33.8° to 50.7° in stage 1b (17.1), and stage 9's RIGHT and LEFT LOOMs at 35.4° to 52.0° (17.8).
+- **Stage 8's one-eyed day** (16.8): the page's threat frame took 3.60 ms at the median and 7.90 ms at p95, with the drawing.
+- **Not run before this registration:** the read-out on any day LOOM, on either side; any flight with a jump in the circuit's direction; any two-eyed day.
+
+### 18.2 Fixed choices
+
+- **The day's LOOM** (node's `dayInNode` and the page's `dayOnCpu`):
+  - day k's own (seed 11 + k mod 10, PLAIN, the sky lead);
+  - **on the right when ⌊k/10⌋ is even, and mirrored to the left when it is odd**, by stage 9's mirrored path (every azimuth negated, the hidden ball's included);
+  - so days 0 to 9 are on the right, 10 to 19 on the left, and so on: 50 days a side, each seed on 5 days a side.
+- **Both eyes**, as stage 9 flies them:
+  - the right chain is the day's: its eye, frame, 57 units, model and fiber;
+  - the left chain: `mirrorEye`, its frame, the 58 left units, their model and fiber;
+  - each on stage 6's CPU eye, with the takeoff at the first frame on which either fiber spikes.
+- **The read-out**, stage 7's, on each side:
+  - each side's LC4 units: the right's 31 (stage 7's) and the left's 42, by `lc4Units` on that side;
+  - their activity is read from that side's LPLC2 model's tables after its step: stage 7's stand-in (four boxes of an LPLC2 unit's size, outward motion rectified);
+  - the weights: each unit's synapses onto that side's DNp02 and DNp11, normalised over the side's units;
+  - each side's D_DNp02 and D_DNp11 sum over its units and over the frames from the lead's end to the takeoff frame, inclusive.
+- **The call**, at the takeoff frame, over the sides whose fiber spiked on it:
+  - D02 is the sum of their D_DNp02, and D11 the sum of their D_DNp11;
+  - BACKWARD if D02 > D11, FORWARD if D11 > D02, NONE if they are equal.
+- **The jump**, from the next frame on, at `takeoffVelocity`'s speed (60 cm/s) and climb (30°), along the fly's body axis:
+  - backward for BACKWARD, forward for FORWARD, straight up for NONE. In world terms (the fly faces +x, and up is +y): (−51.96, 30, 0), (+51.96, 30, 0) and (0, 60, 0) cm/s;
+  - it has no sideways part: no lateral DN is modelled.
+- **The lesion switch:** the Giant Fibers' output cut (`gfCut`) cuts both. Then there is no takeoff, and no call is used. The registered runs cut nothing.
+- **The day's record of the threat:**
+  - each frame's units on each side (57 and 58 characters of 0 and 1), and each fiber's spike frames;
+  - the call, with both sides' drives, and the side of the day's LOOM.
+  - The portrait draws both sides' units and both fibers in the threat's ring. The one-eyed day's record and portrait are unchanged.
+- **The page:** fly-day.html's day act gets an eyes switch: ONE (stage 8's day, the default, unchanged) or BOTH (stage 10's).
+  - BOTH runs on the CPU eye.
+  - It draws the left eye and its frame beside the right's, both fibers, the call with its drives, and the jump.
+  - The honesty strip's threat line says that the direction is the read-out's call and that the jump has no sideways part.
+- **The flights:**
+  - **node's day:** the 100 days, as stage 8's node run, with this threat act;
+  - **the 20 day flights** (10 seeds, each side) are also flown with stage 9's takeoff (`flyDayBinocular.runThreat2`: `takeoffVelocity`'s jump), for THREAT-SAME and the reported distances;
+  - **the page's day:** days 0 to 19 (10 right, 10 left), BOTH, through the card command, as stage 8's page run.
+- **The try-outs:** LOOM seeds 21 and 22, each on either side, in days given their lives, as stage 8's try-outs were. No registered day is flown before the registered runs.
+
+### 18.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **ACTS-SAME** (integrity) | Node's 100 days against stage 8's node run (`brain/flyDay-stage8.node.json`): the clock, and every act but the threat. That is the orient life's six fields, forage's and the chase's scores, and the full records of days 0 to 9 | Equal on 100 of 100; or nothing is weighed |
+| **THREAT-SAME** (integrity) | The 20 day flights with the read-out and the circuit's jump, against stage 9's on the same path: each side's N_act and spikes up to and including the takeoff frame, the first-spike frames, the takeoff frame and its fibers | Equal on 20 of 20; or nothing is weighed |
+| **CALL-R** | The right read-out on the 10 right day LOOMs | BACKWARD on at least 9 |
+| **CALL-L** | The left read-out on the 10 mirrored day LOOMs | BACKWARD on at least 9 |
+| **ESCAPE** | D4 (section 6) on the 20 day flights with the circuit's jump | Holds on 20 of 20 |
+| **PAGE** | The page's BOTH day on days 0 to 19, against node's same days | The threat's record (both sides' units at every frame, both fibers' spike frames), the call, its drives and the takeoff frame equal on 20 of 20 |
+| **D3-BOTH** | The page's whole threat frame with both eyes (both CPU eyes' values, bridges, models, fibers and LC4 layers, and the drawing), over the 20 page days | Median ≤ 16.7 ms and p95 ≤ 33 ms (16.3's bounds) |
+| reported | see below | - |
+
+**Reported, not rows:**
+- each flight's drives (D_DNp02 and D_DNp11 on each side), their ratio and the call;
+- for each of the 20 flights, with the circuit's jump and with stage 9's: D4's frame, the fly's closest approach to the ball after the takeoff, and their distance at the last frame;
+- the 100 days' sides and calls;
+- each two-eyed day's portrait (its hash and segments);
+- the page's other acts against node's (stage 8's ORIENT missed on `out`'s last bits);
+- the page's tick and frame times, beside stage 8's one-eyed ones.
+
+**The verdict:**
+- **SUPPORTED** (the day escapes by the circuit, with both eyes, in node and on the page, in real time): ACTS-SAME and THREAT-SAME hold, and CALL-R, CALL-L, ESCAPE, PAGE and D3-BOTH all hold.
+- **NOT SUPPORTED:** the integrity rows hold, and any of the five misses.
+- If an integrity row misses, nothing is weighed.
+
+**What each miss would say:**
+- **CALL-R** missing: some day LOOMs lie past the right read-out's neutral point. 18.1's line put it near 76°, and seeds 15 and 20 are at 69°.
+- **CALL-L** missing with CALL-R holding: the left read-out does not mirror the right's on these looms.
+  - The cause is the left LC4 cells' places in the left frame, or the left DNs' synapses over them.
+  - The left gradient along Part 48's azimuth was −0.758 and +0.754 (15.8), so the frame's places would be the first suspect.
+- **ESCAPE** missing: on that flight, a jump straight along the body's axis, with no sideways part, does not slow the loom's growth within 200 ms. 18.1's probe says that would most likely follow a FORWARD call on a fast loom caught late.
+- **PAGE** missing: the page's flight is not node's. That is a slip in the page's act.
+- **D3-BOTH** missing: two CPU eyes and two chains do not fit the frame's budget in this machine's browser.
+
+### 18.4 Forecasts (written now, before any stage-10 code)
+
+| row | forecast | why |
+|---|---|---|
+| ACTS-SAME | 97% | The other acts read nothing of the threat but its frame count, which is the path's length on either side. The risk is a slip in the day's new record |
+| THREAT-SAME | 98% | The read-out writes nothing the chain reads (stage 7's GF-SAME held 30 of 30), and the jump acts only after the takeoff frame |
+| CALL-R | 85% | Stage 7's SIDE looms (60°) went BACKWARD on 10 of 10 with D02/D11 1.19 to 1.38, and 18.1's line puts the neutral point near 76°. But seeds 15 and 20, at 69°, are nearest it, and the day's LOOMs differ from stage 7's in elevation and speed. One may miss |
+| CALL-L | 70% | It needs the left read-out to mirror the right's. The left gradient holds along Part 48's azimuth (15.8), and the left frame places its 42 units by the same rule. But no left read-out has been run, the lobula's lattice on the left was not read (18.1), and the left's neutral point may sit lower: three LOOMs are at 67° to 69° |
+| ESCAPE | 93% | With BACKWARD jumps, 18.1's probe held D4 on all 54 constructed looms on the first frame. FORWARD jumps held on 45 of 54; the misses were fast looms caught at 55°, and the day's took off at 33.8° to 52.0° |
+| PAGE | 95% | The page runs node's flight code with the drawing beside it, and stage 8's EXACT-DAY and SAME-DAY held |
+| D3-BOTH | 85% | Stage 8's one-eyed frame took 3.60 ms at the median and 7.90 ms at p95. Two eyes and two chains should about double that, still under the bounds. But the drawing doubles too, and the machine's load varies |
+| SUPPORTED | 42% | 0.97 × 0.98 × 0.85 × 0.70 × 0.93 × 0.95 × 0.85 = 0.42, the rows taken as independent |
+
+### 18.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayEscape.mjs`:
+    - the constants;
+    - the day's side;
+    - the left LC4 units and both sides' weights;
+    - `runThreat3`: stage 9's `runThreat2` with each side's LC4 layer and the circuit's jump;
+    - the call;
+    - the day's threat record;
+    - the rows' helpers.
+  - `brain/flyDayEscapePage.mjs`: the page's BOTH threat act.
+  - `tools/flyDayEscapeRun.mjs --registered | --tryout`: node's 100 days, and the 20 day flights with stage 9's jump, into `brain/flyDay-stage10.node.json`. It prints no row.
+  - `tools/flyDayStage10Agg.mjs <node> <page>`: the reader, committed before the runs.
+  - `tools/ship/flyDayEscape-selfcheck.mjs`: the pure gate. New sections go into the page gate (`tools/ship/flyDayRun-selfcheck.mjs`).
+  - `tools/flyDayEscapeSweep.mjs`: the mutation sweep.
+- **Changed** (the old paths kept bit for bit, which the older gates check):
+  - `brain/flyDayWhole.mjs`: `threatOk`, `dayInNode`'s record and `activityOf` take the two-eyed record;
+  - `brain/flyDayCpuDay.mjs`: `dayOnCpu`'s eyes option;
+  - `fly-day.html`: the eyes switch, the left eye's canvas, the call;
+  - `tools/ship/flyDay.mjs --stage 10`: the page's 20 days, into `brain/flyDay-stage10-page.json`.
+- **Then the runs**, each committed unread:
+  - node's: `node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json`;
+  - the page's: `node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json`.
+  - They are read once, together, with `node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json`.
+- **Estimated cost:** node's 100 days in about 5 minutes on 4 workers (stage 8's took 249 s), and the page's 20 days in about 5 to 8 minutes (stage 8's 10 took 147 s).
+
+### 18.6 NOT CHECKED (planned)
+
+- a sideways part of the jump: no lateral DN is modelled, so a loom at 60° on the right is fled straight back, not back and to the left;
+- the DNs' own dynamics: the call sums the stand-in's activity over the whole window, with no DN model and no time constant;
+- looms from the front or from behind in the day: the day's are at 50° to 70° on either side;
+- the GPU card with both eyes: BOTH runs on the CPU eye only;
+- what the legs do when both fibers spike, or when the call is NONE;
+- LC4's synapses onto the Giant Fibers (as 17.6);
+- the portrait's two-eyed ring as a picture: only its hash and segments are recorded;
+- where the left read-out's neutral point lies, and the right's between 60° and 100° (15.8).
