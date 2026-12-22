@@ -17544,6 +17544,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of tools/ship/cardState.mjs, which reads the graphics card before and after every GPU timing run (brain/CARD_STATE_2026-12-22.md): exit 0, 27 sabotages red, one of them a crash of the gate and the other 26 by the row named.",
     }),
+    since672: Object.freeze({
+        at: "LPLC2's onset term, 2026-12-22", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "brain/lplc2Onset-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of brain/lplc2Onset.mjs, T5's flash response as an onset input for the fly page's LPLC2, tried once and NOT SUPPORTED (brain/FLY_LPLC2_ONSET_2026-12-22.md): exit 0, 46 sabotages red by the row named.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

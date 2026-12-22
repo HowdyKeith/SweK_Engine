@@ -21,7 +21,8 @@ import * as P from "./lplc2Population.mjs";
 import * as O from "./lplc2Onset.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, ".."), TAKE = path.join(ENG, "tools", "ship", "takeLplc2Onset.mjs"), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
-let failed = 0; const ok = (name, cond, note = "") => { if (!cond) failed++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${note ? "   " + note : ""}`); };
+let fails = 0;
+const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } }, near = (a, b, e = 1e-9) => Math.abs(a - b) <= e, sum = (m) => { let s = 0; for (const x of m) s += x; return s; };
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const rnd = (() => { let s = 12345; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; })();
@@ -110,5 +111,5 @@ ok("6b. the command: --read with --write or --fit is refused for that reason, an
 { const r = run("--read"), has = (t) => r.out.includes(t);
   ok("6d. the committed run still reads as it was read: NOT SUPPORTED on all three", r.code === 0 && has("READING 1 (S3B): IT ANSWERS, BUT NOT AS THE FLY'S (3 of 6 sizes") && has("READING 2 (the slow darkening): IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT (the largest ratio 0.464") && has("READING 3 (the looms): THEY MOVE (the largest move 159.0 ms") && has("THE ROUND: NOT SUPPORTED")); }
 
-console.log(failed ? `lplc2Onset-selfcheck: ${failed} FAILED` : "lplc2Onset-selfcheck: all checks pass");
-process.exitCode = failed ? 1 : 0;
+console.log(fails ? `lplc2Onset-selfcheck: ${fails} FAILED` : "lplc2Onset-selfcheck: all checks pass");
+process.exitCode = fails ? 1 : 0;
