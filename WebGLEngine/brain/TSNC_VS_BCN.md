@@ -1,6 +1,6 @@
 # TSNC against plain block compression, measured on Intel's own images
 
-Date: 2026-12-20 (part 1), 2026-12-21 (part 2, at the end). Backlog item: `tsnc-vs-ktx2-measure` (partly done; what is still owed is listed in part 2).
+Date: 2026-12-20 (part 1), 2026-12-21 (part 2, at the end). Backlog item: `tsnc-vs-ktx2-measure` (CLOSED 2026-12-22; what part 2 lists as owed has since been done, see its note).
 
 ## What was measured
 
@@ -30,7 +30,7 @@ Encoder: `etcpak` 0.9.15 (a fast encoder). Decoder: `texture2ddecoder`. The scri
 
 - One material, one bundle (`test1.tsnc`, 12-16-16-9 network). `test2.tsnc` has a larger network and decodes better at 1024 (30.87/43.82/43.04 against 30.46/43.59/42.36 box-filtered), but its 4096 PSNR was not measured here.
 - Only mip 0 was compared. How the lower mips of each approach compare was not measured.
-- PSNR is not what a viewer sees. No perceptual metric was used.
+- PSNR is not what a viewer sees. No perceptual metric was used. [2026-12-22: one has been since, on a lit picture: RESULT 15 of brain/TSNC_RIG_RUNSHEET.md.]
 - No KTX2, Basis Universal, UASTC or ETC1S was measured: no `toktx` or `basisu` is installed here. Those formats reduce the file on disk, not the memory the GPU holds, so they answer a different question. Not done.
 - Decode cost was not measured. BCn is hardware texture sampling. TSNC runs the network per texel; the only GPU here is SwiftShader, whose timings mean nothing.
 - Our own assets were not used. Whether our scenes are texture-bound at all is still unchecked.
@@ -102,6 +102,8 @@ Normals for BC5, ETC1S (`-normal_map`) and UASTC have blue rebuilt from red and 
 - **If the aim is a small download, Basis ETC1S is the stronger tool on this evidence; if it is a small resident set, TSNC is 1.2x under BC1 and about 2.4x under BC7, at a cost of 1 to 2 dB on the diffuse and normal at full size.** Nothing here shows TSNC beating a Basis ETC1S file transcoded to BC1 on resident bytes and quality together, because that case (ETC1S to BC1, 32 MiB resident) was not decoded: only the BC7 transcode was.
 
 ## What this does not say (still owed)
+
+[2026-12-22: owed when part 2 was written; since done: parts 3 to 5 here, and RESULTS 3 to 8, 12, 13 and 15 of brain/TSNC_RIG_RUNSHEET.md. Not done, and nothing waits on them: ETC2, and a run of `toktx` itself.]
 
 - Our own assets: the repository contains no albedo/normal/ARM set, so nothing of ours was measured. This needs textures from Keith.
 - Decode cost on a real GPU (TSNC runs the network per texel; BCn is hardware sampling). Only the rig can time this.

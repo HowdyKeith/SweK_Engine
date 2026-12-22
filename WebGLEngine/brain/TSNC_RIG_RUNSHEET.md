@@ -519,3 +519,32 @@ Expectations: (1) no page reaches 256 MB of image textures: YES. (2) none reache
 THE RULE: no page is short of texture memory and none is worth a second look. **Texture compression of any kind has nothing to save in this tree today, and TSNC stays a tested tool on the shelf.** What our pages do spend memory on is render targets, which no texture codec can store.
 
 What this does not say: nothing about a file dropped on a viewer page, about a page after a click, or about pages that need a server (197 pages had a request refused; nearly all are calls to the bridge). Four pages asked for picture or model files that are not in the repository (lineage, rtx-viewer, shipavatar, sleigh), so they are counted without them; on Keith's machine they may hold more. Render targets grow with the window: at 4K they would be about nine times these figures. If a scene with dozens of 2K material sets is ever built, this count should be run again before anything above it is quoted.
+
+## RESULT 15: TSNC ON A LIT PICTURE, tsnc-rendered1 (2026-12-22; Greener; commit 78e490e5; 263 s; files committed unread at 76f7c7e2, in brain/tsnc_rig_rendered/)
+
+All nine sets scored, no problems. Every source picture has the same hash on both machines, so all nine are compared with the build box's half (`brain/tsnc_rendered_here.json`). Mean FLIP over the two lights, lower is better:
+
+| set | BC1 x3 | UASTC to BC1 | BC1, BC5 normal, BC1 | BC7 x3 | TSNC `low` | TSNC `high` |
+|---|---|---|---|---|---|---|
+| brick wall (photo) | 0.0630 | 0.0476 | 0.0485 | 0.0264 | 0.0810 | 0.0562 |
+| fabric (photo) | 0.0622 | 0.0467 | 0.0538 | 0.0247 | 0.0940 | 0.0641 |
+| rusty metal (photo) | 0.0525 | 0.0355 | 0.0477 | 0.0189 | 0.0570 | 0.0362 |
+| wood planks (photo) | 0.0477 | 0.0314 | 0.0445 | 0.0156 | 0.0445 | 0.0322 |
+| brick (procedural) | 0.0528 | 0.0424 | 0.0434 | 0.0272 | 0.0609 | 0.0331 |
+| cloth | 0.0479 | 0.0378 | 0.0389 | 0.0232 | 0.0416 | 0.0302 |
+| metal | 0.1060 | 0.0803 | 0.0542 | 0.0376 | 0.0864 | 0.0574 |
+| rock | 0.0505 | 0.0442 | 0.0407 | 0.0271 | 0.0416 | 0.0326 |
+| wood | 0.0681 | 0.0470 | 0.0498 | 0.0307 | 0.0505 | 0.0370 |
+| **mean, all nine** | 0.0612 | 0.0459 | 0.0468 | 0.0257 | 0.0620 | 0.0421 |
+| **mean, four photos** | 0.0564 | 0.0403 | 0.0486 | 0.0214 | 0.0691 | 0.0472 |
+| megabytes in memory | 6.29 | 6.29 | 8.39 | 12.58 | 2.79 | 5.25 |
+
+Expectations: (1) BC7 best on every set: YES, 9 of 9. (2) `high` beats three BC1 on at least 7 of 9: YES, 8 of 9 (not the fabric photo). The reason given, that normals carry the raking light, is NOT what shows: `high` is ahead by the same third under both lights (0.0438 against 0.0634 high, 0.0404 against 0.0590 raking). (3) `low` worse than BC1 on the photos' mean: YES, 0.0691 against 0.0564. (4) ETC1S worse than BC1 on at least 7 and worse than `high` on all: YES, 9 and 9. (5) BC1 with a BC5 normal beats `high` on at least 5 of 9: NO, on 3. The one added before these scores were seen, that `high` is worse than UASTC to BC1 on most sets: NO, on 4 of 9.
+
+THE RULE, as registered: `high` is no worse than three BC1 on 8 of 9 sets and 3 of 4 photos, so the summary may say it replaces three BC1 textures at 0.83 of the bytes with no visible loss by this metric. THE SECOND ANSWER, added before the scores: against UASTC to BC1 it is no worse on 5 of 9, fewer than seven, so **the summary must say WHICH BC1: the fast encoder's (etcpak), not the best one.** `low`'s mean is 1.012 times BC1's, under 1.25, so the rule does not say `low` costs visible quality.
+
+Looked for afterwards, not registered: the split is by kind of set. Against UASTC to BC1, `high` wins on all five procedural sets (0.72 to 0.80 of its score) and loses on all four photos (1.02, 1.03, 1.18 and 1.37 times it). `low`'s level mean hides the same split: 0.86 of BC1 on the procedural sets, 1.23 on the photos, 1.51 on the fabric. The photos are the better guide to real material, so for photographic sets `low` does cost something here, though the registered rule did not ask per kind.
+
+Control: the maps scored are the earlier runs' maps. `high` agrees with RESULT 5 to 0.03 dB on all 27, `low` with the repeat (RESULT 8) to 0.01 dB on all 27. The `low` metal is therefore the repeat's, the one that came out 0.6 to 2 dB below the first run, so the first run's would have scored better.
+
+What this does not say: mip 0 only, a flat patch, two lights, one viewing distance, nine sets, and a metric, not a person. The TSNC half is the JavaScript decode, not the GPU's (RESULT 10: within 0.09 dB). It changes nothing in RESULT 14: no page of ours is short of texture memory.
