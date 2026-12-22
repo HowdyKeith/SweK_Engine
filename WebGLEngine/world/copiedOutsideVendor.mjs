@@ -128,6 +128,11 @@ export const DERIVED = Object.freeze([
     // v4935: the splat GPU sort (main's PlayCanvas line, v4933) carries PlayCanvas's WGSL with their full MIT notice in its header; the copy census found it unregistered.
     { path: "render/splatSortGPU.mjs", upstream: "playcanvas/engine", spdx: "MIT", evidence: "The WGSL below is theirs",
       noticeInFile: true },
+    // 2026-12-22: two notices that had arrived as render/<name>-LICENSE.txt, which no register covers, moved into the files they are about, as splatSortGPU's is
+    { path: "render/tsncDecode.js", upstream: "intel/tsnc", spdx: "MIT", evidence: "Written from Intel's published file-format document",
+      noticeInFile: true },
+    { path: "render/solidWood.mjs", upstream: "boytchev/tsl-textures", spdx: "MIT", evidence: "The licence of the ported formula, whole",
+      noticeInFile: true },
 ]);
 
 /** The MIT sentence this round turned on, so a gate can assert against the words rather than a paraphrase. */

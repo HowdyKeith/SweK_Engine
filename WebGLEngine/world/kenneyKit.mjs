@@ -36,6 +36,7 @@ import { loadGlb } from "../gpu/glbLoad.js";
 import { GLBParser } from "../gpu/GLBParser.js";
 import { packMeshes, LAYOUTS, EXTRA_FLOATS, RECORD_FLOATS } from "../render/gpuDriven.mjs";
 import { litPipelineDesc, litBind } from "../render/litSphere.mjs";
+import { WOOD } from "../render/solidWood.mjs";
 
 /** The two kits: where each lives, what papers it, where its models and colormap are and how big a tile is. */
 export const KITS = Object.freeze({
@@ -197,13 +198,15 @@ export function kitGrid(entries = MANIFEST, { pitch = 13, perRow = 7, size = 10 
     return out;
 }
 
+/** The length of a truck, the size `wood.scale` is given for. */
+export const WOOD_SPAN = 2.8;
 /**
  * The placements as a gpuDriven scene: one fleet per distinct model, in first-appearance order, every placement a record (position,
  * uniform scale) with its quaternion in the extras, drawn by litSphere's lit pipeline in quat mode. The records and extras are
  * static Float32Arrays (nothing here moves; a mover brings its own buffer, per round 4's finding). Returns the scene with `fleets`
  * (the file names in fleet order) and `fleetOf` beside it.
  */
-export function kitScene(device, loaded, placements, G, L, { light = [600, 1400, 400, 0.38], cull = "back", extraFleets = [], dynamic = false } = {}) {
+export function kitScene(device, loaded, placements, G, L, { light = [600, 1400, 400, 0.38], cull = "back", extraFleets = [], dynamic = false, wood = null } = {}) {
     const files = []; for (const p of placements) if (!files.includes(p.file)) files.push(p.file);
     const missing = files.filter((f) => !loaded.ranges.has(f)); if (missing.length) throw new Error(`kenneyKit: placements name models the kit did not load: ${missing.join(", ")}`);
     // Racing city 1 -- `extraFleets` ride behind the kit's: [{ name, mesh, pipeline, bind, records (n x 4), extras (n x 4) }], the
@@ -212,12 +215,15 @@ export function kitScene(device, loaded, placements, G, L, { light = [600, 1400,
     const extraCount = extraFleets.reduce((s, f) => s + f.records.length / RECORD_FLOATS, 0);
     const count = placements.length + extraCount, records = new Float32Array(count * RECORD_FLOATS), extras = new Float32Array(count * EXTRA_FLOATS), fleetOf = new Uint32Array(count);
     placements.forEach((p, i) => { records.set([p.pos[0], p.pos[1], p.pos[2], p.scale == null ? 1 : p.scale], i * RECORD_FLOATS); extras.set(p.quat || [0, 0, 0, 1], i * EXTRA_FLOATS); fleetOf[i] = files.indexOf(p.file); });
-    const pipeline = L.litPipelineDesc({ cull, extra: "quat" }), bind = L.litBind(light);
-    const fleets = files.map((f) => { const m = loaded.models.get(f); return { name: f, lods: [{ name: "only", mesh: kitMesh(m, loaded.colours.get(f)) }], layout: G.LAYOUTS.lit, pipeline, bind }; });
+    // `wood`: every model turned from solid wood stained its own colours (render/solidWood.mjs, litSphere's wood option) -- the options, or a function giving them each
+    // draw. A city tile is 1 unit across and a racing tile 10, so the grain is sized to the model: `scale` is what a truck gets, and every model shows as many rings.
+    const pipeline = L.litPipelineDesc({ cull, extra: "quat", wood: !!wood });
+    const bindOf = (m) => L.litBind(light, wood ? () => { const w = { ...WOOD, ...(typeof wood === "function" ? wood() : wood) }; return { ...w, scale: w.scale - Math.log(Math.max(...m.bounds.size) / WOOD_SPAN) }; } : null);
+    const fleets = files.map((f) => { const m = loaded.models.get(f); return { name: f, lods: [{ name: "only", mesh: kitMesh(m, loaded.colours.get(f)) }], layout: G.LAYOUTS.lit, pipeline, bind: bindOf(m) }; });
     let at = placements.length;
     for (const f of extraFleets) {
         const n = f.records.length / RECORD_FLOATS, idx = fleets.length;
-        fleets.push({ name: f.name, lods: [{ name: "only", mesh: f.mesh }], layout: G.LAYOUTS.lit, pipeline: f.pipeline || L.litPipelineDesc({ cull: "none" }), bind: f.bind || bind });
+        fleets.push({ name: f.name, lods: [{ name: "only", mesh: f.mesh }], layout: G.LAYOUTS.lit, pipeline: f.pipeline || L.litPipelineDesc({ cull: "none" }), bind: f.bind || L.litBind(light) });
         records.set(f.records, at * RECORD_FLOATS); if (f.extras) extras.set(f.extras, at * EXTRA_FLOATS);
         for (let i = 0; i < n; i++) fleetOf[at + i] = idx;
         at += n;

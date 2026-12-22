@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- tsnc-demo.html -- UNNUMBERED (the version is chosen at ship time): DECODE AN INTEL TSNC TEXTURE BUNDLE IN THE BROWSER AND LOOK AT IT.
-     TSNC (Texture Set Neural Compression, github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation; render/tsnc-LICENSE.txt) stores a whole PBR texture
+     TSNC (Texture Set Neural Compression, github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation; the notice is in render/tsncDecode.js) stores a whole PBR texture
      set as a few small BC1 images plus a tiny three-layer network. This page reads a .tsnc file you choose, runs the network in WGSL on your GPU (or in JavaScript
      if the GPU lacks BC texture support), shows each decoded image beside its reference if you supply one, and puts the three maps on a lit sphere.
      THE LOGIC IS render/tsncDecode.js (reader, JavaScript oracle, size arithmetic, PSNR; gated by render/tsncDecode-selfcheck.mjs) AND render/tsncGpu.js (the WGSL).

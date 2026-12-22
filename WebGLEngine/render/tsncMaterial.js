@@ -1,5 +1,5 @@
 // WebGLEngine/render/tsncMaterial.js -- a lit material whose three maps (albedo, normal, ARM) come from an Intel TSNC bundle in one of five ways, for measuring what decoding INSIDE the material shader costs.
-// (Intel TSNC: github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation -- render/tsnc-LICENSE.txt. The WGSL here is ours; see render/tsncGpu.js.)
+// (Intel TSNC: github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation -- the notice is in render/tsncDecode.js. The WGSL here is ours; see render/tsncGpu.js.)
 //
 // The five ways (WAYS):
 //   flat       no maps: the shading alone, the floor every other way stands on

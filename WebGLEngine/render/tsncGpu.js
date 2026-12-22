@@ -1,6 +1,6 @@
 // WebGLEngine/render/tsncGpu.js -- the WGSL decoder for Intel TSNC bundles (browser, WebGPU with the texture-compression-bc feature).
 // The same arithmetic as decodeCpu in render/tsncDecode.js, which is its oracle. Written from Intel's file-format document; no HLSL copied.
-// (Intel TSNC: github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation -- render/tsnc-LICENSE.txt.)
+// (Intel TSNC: github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation -- the notice is in render/tsncDecode.js.)
 //
 // A RENDER PASS, NOT A COMPUTE PASS -- AND THE REASON IS MEASURED. Under Dawn on SwiftShader (the only WebGPU adapter the build box has), a
 // bc1-rgba-unorm texture sampled from a COMPUTE shader returns zeros (textureLoad and textureSampleLevel alike, on a 4x4 texture with one red

@@ -447,11 +447,13 @@ export const REACHED_SOURCES = Object.freeze([
              "which cannot become a false accusation. What makes it settled now is the file. " +
              "See world/licenceSweep.mjs, which opened this and twelve others.",
         redistributable: true, posture: POSTURE.REACHED,
-        taken: "The idea only: procedural texture as a function evaluated on the GPU rather than an image " +
-             "fetched from a file. No bytes. The library is TSL against a WebGPURenderer and this tree has " +
-             "neither, so the ALGORITHM was rewritten twice here, once in JS and once in GLSL, the way every " +
-             "shader in this tree is graded.",
-        takenPaths: ["render/solidTexture.mjs"],
+        taken: "Two things. (1) v4243, render/solidTexture.mjs: the idea only -- procedural texture as a function " +
+             "evaluated on the GPU rather than an image fetched from a file; its concrete is this tree's own. " +
+             "(2) 2026-12-22, render/solidWood.mjs: the library's `wood` FORMULA, src/wood.js of 3.0.6, ported line for " +
+             "line from TSL to JavaScript, WGSL and GLSL with its default numbers. That is a derived work, so the MIT " +
+             "text is carried in its header (the file whose hash is above, line for line) and both pages " +
+             "that draw it name the author. The noise under it is MaterialX's, by way of three.js's own mx_noise_float.",
+        takenPaths: ["render/solidTexture.mjs", "render/solidWood.mjs"],
         // *** render/rebar.mjs IS NOT LISTED HERE AND ALMOST WAS. *** It says "Keith's TSL blueprint reached
         // for mx_noise_vec3", which names TSL and a blueprint and NOT this repository -- a near-miss that a
         // grep for "TSL" would have filed as a citation. The existing reachedLicences gate only checks that

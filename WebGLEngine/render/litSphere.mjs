@@ -35,6 +35,7 @@
 "use strict";
 import { icosphere } from "../world/spaceStructures.js";
 import { LAYOUTS, renderPipelineDesc } from "./gpuDriven.mjs";
+import { WOOD, WOOD_WGSL, WOOD_GLSL, woodUniforms } from "./solidWood.mjs";
 
 /** A unit icosphere as a gpuDriven mesh: positions, NORMALS (= positions), indices, one colour. */
 export function sphereMesh(subdiv = 2, color = [1, 1, 1, 1]) {
@@ -91,9 +92,15 @@ function tintChain(tints, lang) {
 const ROTATE_WGSL = "fn rotateQ(q: vec4<f32>, v: vec3<f32>) -> vec3<f32> { let t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }";
 const ROTATE_GLSL = "vec3 rotateQ(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }";
 export const EXTRA_MODES = Object.freeze(["tint", "quat", "colour"]);
+/**
+ * `wood` (the "quat" and "colour" modes): the mesh's colour becomes solid wood stained that colour -- render/solidWood.mjs evaluated at the vertex's own
+ * position, before the instance's scale, turn and move, so the grain stays with the body. The dark grain is the colour times `darken`. Off, both shaders
+ * are byte for byte what they were. Three more uniforms, woodA, woodB and woodC = (darken, 0), which litBind(light, wood) sets.
+ */
+function checkWood(wood, extra) { if (wood && extra === "tint") throw new Error('litSphere: wood needs extra "quat" or "colour"; the tint mode does not carry the body\'s own position'); return !!wood; }
 function checkExtra(extra) { if (!EXTRA_MODES.includes(extra)) throw new Error(`litSphere: extra must be one of ${EXTRA_MODES.join(", ")}, not ${JSON.stringify(extra)}`); return extra; }
-export function litWgsl(tints = null, { extra = "tint" } = {}) {
-    checkExtra(extra);
+export function litWgsl(tints = null, { extra = "tint", wood = false } = {}) {
+    checkExtra(extra); wood = checkWood(wood, extra);
     if (extra === "tint") return `
 struct Cam { viewProj: mat4x4<f32>, light: vec4<f32> };   // light = (position.xyz, ambient)
 @group(0) @binding(0) var<uniform> cam: Cam;
@@ -122,28 +129,28 @@ ${tintChain(tints, "wgsl")}
 `;
     const quat = extra === "quat";
     return `
-struct Cam { viewProj: mat4x4<f32>, light: vec4<f32> };
+struct Cam { viewProj: mat4x4<f32>, light: vec4<f32>${wood ? ", woodA: vec4<f32>, woodB: vec4<f32>, woodC: vec4<f32>" : ""} };
 @group(0) @binding(0) var<uniform> cam: Cam;
-struct VOut { @builtin(position) pos: vec4<f32>, @location(0) color: vec4<f32>, @location(1) n: vec3<f32>, @location(2) w: vec3<f32> };
-${quat ? ROTATE_WGSL : ""}
+struct VOut { @builtin(position) pos: vec4<f32>, @location(0) color: vec4<f32>, @location(1) n: vec3<f32>, @location(2) w: vec3<f32>${wood ? ", @location(3) own: vec3<f32>" : ""} };
+${quat ? ROTATE_WGSL : ""}${wood ? WOOD_WGSL : ""}
 @vertex fn vs(@location(0) p: vec3<f32>, @location(1) color: vec4<f32>, @location(2) rec: vec4<f32>, @location(4) n: vec3<f32>, @location(5) extra: vec4<f32>) -> VOut {
   var o: VOut;
   let w = rec.xyz + ${quat ? "rotateQ(extra, p * rec.w)" : "p * rec.w"};
   o.pos = cam.viewProj * vec4<f32>(w, 1.0);
   o.color = ${quat ? "color" : "vec4<f32>(extra.rgb, color.a)"};
   o.n = ${quat ? "rotateQ(extra, n)" : "n"};
-  o.w = w;
+  o.w = w;${wood ? "\n  o.own = p;" : ""}
   return o;
 }
 @fragment fn fs(v: VOut) -> @location(0) vec4<f32> {
   let l = normalize(cam.light.xyz - v.w);
   let lambert = cam.light.w + (1.0 - cam.light.w) * max(0.0, dot(normalize(v.n), l));
-  return vec4<f32>(v.color.rgb * lambert, v.color.a);
+  return vec4<f32>(v.color.rgb${wood ? " * mix(vec3<f32>(1.0), cam.woodC.rgb, woodMix(v.own, cam.woodA, cam.woodB))" : ""} * lambert, v.color.a);
 }
 `;
 }
-export function litVertexGlsl({ extra = "tint" } = {}) {
-    checkExtra(extra);
+export function litVertexGlsl({ extra = "tint", wood = false } = {}) {
+    checkExtra(extra); wood = checkWood(wood, extra);
     if (extra === "tint") return `#version 300 es
 precision highp float;
 uniform mat4 viewProj;
@@ -160,17 +167,17 @@ void main() {
 precision highp float;
 uniform mat4 viewProj;
 in vec3 p; in vec4 color; in vec4 rec; in vec3 n; in vec4 extra;
-out vec4 vColor; out vec3 vN; out vec3 vW;
+out vec4 vColor; out vec3 vN; out vec3 vW;${wood ? " out vec3 vOwn;" : ""}
 ${quat ? ROTATE_GLSL : ""}
 void main() {
   vec3 w = rec.xyz + ${quat ? "rotateQ(extra, p * rec.w)" : "p * rec.w"};
   gl_Position = viewProj * vec4(w, 1.0);
-  vColor = ${quat ? "color" : "vec4(extra.rgb, color.a)"}; vN = ${quat ? "rotateQ(extra, n)" : "n"}; vW = w;
+  vColor = ${quat ? "color" : "vec4(extra.rgb, color.a)"}; vN = ${quat ? "rotateQ(extra, n)" : "n"}; vW = w;${wood ? " vOwn = p;" : ""}
 }
 `;
 }
-export function litFragmentGlsl(tints = null, { extra = "tint" } = {}) {
-    checkExtra(extra);
+export function litFragmentGlsl(tints = null, { extra = "tint", wood = false } = {}) {
+    checkExtra(extra); wood = checkWood(wood, extra);
     if (extra === "tint") return `#version 300 es
 precision highp float;
 uniform vec4 light;
@@ -187,13 +194,13 @@ void main() {
 }
 `;
     return `#version 300 es
-precision highp float;
-uniform vec4 light;
-in vec4 vColor; in vec3 vN; in vec3 vW; out vec4 fragColor;
+precision highp float;${wood ? " precision highp int;" : ""}
+uniform vec4 light;${wood ? " uniform vec4 woodA; uniform vec4 woodB; uniform vec4 woodC;" : ""}
+in vec4 vColor; in vec3 vN; in vec3 vW;${wood ? " in vec3 vOwn;" : ""} out vec4 fragColor;${wood ? WOOD_GLSL : ""}
 void main() {
   vec3 l = normalize(light.xyz - vW);
   float lambert = light.w + (1.0 - light.w) * max(0.0, dot(normalize(vN), l));
-  fragColor = vec4(vColor.rgb * lambert, vColor.a);
+  fragColor = vec4(vColor.rgb${wood ? " * mix(vec3(1.0), woodC.rgb, woodMix(vOwn, woodA, woodB))" : ""} * lambert, vColor.a);
 }
 `;
 }
@@ -209,16 +216,20 @@ export function tintsFromHex(hexes) {
 }
 
 /** The lit pipeline over LAYOUTS.lit: the same two vertex slots every gpuDriven pipeline takes, plus `light`; `tints` bakes a palette in. */
-export function litPipelineDesc({ cull = null, frontFace = null, blend = null, tints = null, extra = "tint" } = {}) {
+export function litPipelineDesc({ cull = null, frontFace = null, blend = null, tints = null, extra = "tint", wood = false } = {}) {
     return renderPipelineDesc({
         layout: LAYOUTS.lit,
-        shaders: { wgsl: litWgsl(tints, { extra }), glsl: { vertex: litVertexGlsl({ extra }), fragment: litFragmentGlsl(tints, { extra }) } },
-        uniforms: [{ name: "viewProj", type: "mat4" }, { name: "light", type: "vec4" }],
+        shaders: { wgsl: litWgsl(tints, { extra, wood }), glsl: { vertex: litVertexGlsl({ extra, wood }), fragment: litFragmentGlsl(tints, { extra, wood }) } },
+        uniforms: [{ name: "viewProj", type: "mat4" }, { name: "light", type: "vec4" }, ...(wood ? ["woodA", "woodB", "woodC"].map((name) => ({ name, type: "vec4" })) : [])],
         cull, frontFace, blend,
     });
 }
 
-/** The bind hook a lit fleet hands makeGpuDrivenScene: the light, each draw. `light` may be a function of ctx. */
-export function litBind(light = LIGHT_AT_CENTRE) {
-    return (pass, ctx) => { const l = typeof light === "function" ? light(ctx) : light; pass.uniform("light", Float32Array.from(l)); };
+/** The bind hook a lit fleet hands makeGpuDrivenScene: the light, each draw, and for a `wood` pipeline the wood (options over solidWood's WOOD). Either may be a function of ctx. */
+export function litBind(light = LIGHT_AT_CENTRE, wood = null) {
+    return (pass, ctx) => {
+        const l = typeof light === "function" ? light(ctx) : light; pass.uniform("light", Float32Array.from(l));
+        if (!wood) return;
+        const w = typeof wood === "function" ? wood(ctx) : wood, u = woodUniforms(w); pass.uniform("woodA", u.a); pass.uniform("woodB", u.b); pass.uniform("woodC", Float32Array.from([...(w.darken || WOOD.darken), 0]));
+    };
 }

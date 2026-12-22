@@ -63,7 +63,7 @@ tsnc-vs-ktx2-measure).
 
 `render/tsncDecode.js` (reader, JavaScript decoder, size arithmetic, BMP and PSNR), `render/tsncGpu.js` (the WGSL decoder) and `tsnc-demo.html`
 (pick a bundle and optional reference images, decode at 256 to 4096, see each image beside its reference with an error image and PSNR, the bundle
-size against plain BC7/BC5/BC1, and the maps on a lit sphere). Gate: `render/tsncDecode-selfcheck.mjs`. Intel's licence is `render/tsnc-LICENSE.txt`.
+size against plain BC7/BC5/BC1, and the maps on a lit sphere). Gate: `render/tsncDecode-selfcheck.mjs`. Intel's licence is in the header of `render/tsncDecode.js`.
 Written from Intel's file-format document and the behaviour of their decode shader; no HLSL copied.
 
 Measured on Intel's own `test1.tsnc` (12 -> 16 -> 16 -> 9, relu, float16, four BC1 latents of 4096, 4096, 2048, 2048; 27,963,545 bytes):
