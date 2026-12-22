@@ -7991,3 +7991,22 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 - **STRONG IR94E:** how many of the three cells H170 missed (sugar 100 + Ir94e 200, sugar 140 + Ir94e 200, sugar 200 + Ir94e 200) are within on v630.
 
 **Predictions.** V passes 85%. Port v630 runs away 40%. Brian2 v783 runs away 60%. Brian2 v630 runs away 35%. FIG 3 MATCHES on v630 70%. FIG 5G MATCHES 85%. At least 2 of the 3 strong-Ir94e cells within on v630 40%.
+
+## Round H173, REGISTERED 2026-12-22 -- FOLD with the cloth actually folded onto itself: H136's pairing and H138's visible count at 300 steps
+
+**Why.** H135, H136, H138 and H139 ran FOLD for 150 steps, but FOLD's pinned edge takes 240 steps to turn over (headToHead107.FOLD_STEPS), so at 150 the halves had not met: H136 recorded 0 self-contact pairs, and every FOLD self-contact number since has really been contact-free. H107 ran FOLD for 300 steps and its NeDO-without-self-contact arm crossed the sheet from step 188, so 300 steps is a setup that does fold. Nothing about the scene changes; only the length.
+
+**Arms (lab settings: FOLD at 5 iterations, the exact gradient, self-contact on; the emulated GPU here, the adapter recorded):**
+- **P (H136's pairing):** the lab's per-iteration path W' (whole-card network, GPU DAT) and the resident step R, R reloaded from W' every step, 300 steps from rest.
+- **V (H138's visible count):** path C (the CPU path, H137's classifier on every projection) and path R, from H136's 5 starts each, 300 steps, visible crossings counted at every step's end.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1 contact is reached:** the paired W' run carries at least one self-contact pair on at least 50 of its 300 steps.
+- **V2** all 11 runs reach 300 steps, finite, every pin on target at every step.
+- **V3** H138's own soundness: no onset H137 traced through a filtered route counts as visible, and visible never exceeds the old in-reach count, on any C run.
+
+**Findings:**
+- **AGREE** if the paired run's worst drift is at most H135's PAIRED_TOL (5e-6 m) and the pair sets match on every step (H136's checks 1 and 2); otherwise DISAGREES, with the first step over the bound.
+- **CLEAN** if no run has a visible crossing at any step; otherwise NOT CLEAN, naming each run and its first visible step.
+
+**Predictions.** V passes 80%. AGREE 35% (H136's DRAPE, the scene with contact, failed check 1). CLEAN 65%. First self-contact pair before step 200 80%.
