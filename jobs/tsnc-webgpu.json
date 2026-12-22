@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-webgpu",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T13:14:18Z",
+ "commit": "871954d00b5e73c9c8442977d23b3f273b89cadf",
+ "by": "Greener",
+ "study": "tsnc-webgpu-decode",
+ "sig": "1f680de59e8a6821eb9229f670593c935c8629870d8ea2988f89ec17be51b768"
+}
