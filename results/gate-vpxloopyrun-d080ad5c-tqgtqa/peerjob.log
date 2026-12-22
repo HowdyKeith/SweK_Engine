@@ -1,0 +1,42 @@
+
+A. THE READER ON FOLDERS THIS GATE MAKES (modelled logs; nothing here is about VPX)
+  PASS  !! it opens swek-loop.log in the folders of our flights and nothing else: two found (not another name, another folder, a deeper one, a file, a folder of that name, a link)   found 2; a link was not made
+  PASS  !! Round W's log is the one with its content, not the first by name
+  PASS  !! from the file it reads what the pure reading reads from the same text: seven rows, HELD, and the words
+  PASS  a log of another round is counted by side and not worked out   {"i":1,"bytes":21998,"isW":false,"recs":500,"tooLong":[1,1]}
+  PASS  !! nothing in those folders was written, moved, touched or deleted (names, sizes, times and bytes as before)
+  PASS  !! the extract: one gzip file with a line a record, the log's own numbers, and no word of where it came from
+  PASS  !! the command on a flight that lost nothing: Y0 HELD, YL MISSED, YR NOT READ, and the words say no; of two such logs the first is read and the other is said
+  PASS  !! no log of Round W's, or no such folder: Y0 MISSED, the rest NOT READ, the words say it is gone, no extract
+  PASS  !! nothing it says holds a path or a folder's name
+  PASS  the report says the rows with their forecasts, the words and what is described
+  PASS  !! the reader's own text: it lists, looks and reads; it writes in one place, the caller's folder; it starts nothing   closeSync lstatSync mkdirSync openSync readSync readdirSync writeFileSync
+
+B. THE READER ON THE RIG'S OWN TEMP FOLDER -- rows READ, NOT ASSERTED; VPX is not started
+  ----  [vpxLoopY] logs of ours found: 8; Round W's: log 6
+  ----  [vpxLoopY] log 1: 244829 records, 24.9 MB; flipper up over 1.7 s: left 23, right 30
+  ----  [vpxLoopY] log 2: 48985 records, 4.7 MB; flipper up over 1.7 s: left 7, right 1
+  ----  [vpxLoopY] log 3: 37187 records, 3.7 MB; flipper up over 1.7 s: left 3, right 3
+  ----  [vpxLoopY] log 4: 91030 records, 9.4 MB; flipper up over 1.7 s: left 7, right 15
+  ----  [vpxLoopY] log 5: 102507 records, 10.7 MB; flipper up over 1.7 s: left 10, right 13
+  ----  [vpxLoopY] log 6: 230898 records, 23.0 MB; flipper up over 1.7 s: left 43, right 12   <- Round W's
+  ----  [vpxLoopY] log 7: 328871 records, 30.3 MB; flipper up over 1.7 s: left 0, right 0
+  ----  [vpxLoopY] log 8: 26526 records, 2.6 MB; flipper up over 1.7 s: left 5, right 0
+  ----    Y0 HELD     230898 records, one at t 53767.7031   (forecast 80)
+  ----    YL HELD     42 left holds of more than 1.7 s began in X's balls   (forecast 85)
+  ----    YR MISSED   10 right ones against 42 left ones in X's balls   (forecast 75)
+  ----    YS HELD     1 left ones began in SCRIPTED's balls   (forecast 75)
+  ----    YE HELD     the left UP through the 2 s before the escape at 21 of 21 rests read   (forecast 80)
+  ----    YN HELD     at 4 of NONE's 4 rests the left's hold began in the ball before, X's   (forecast 70)
+  ----    YP MISSED   the right came UP and the left stayed at 0 of 3 pulses judged (4 sent)   (forecast 50)
+  ----  [vpxLoopY] ON VPX A FLIPPER STOOD UP WHILE OUR LOOP WAS NOT HOLDING IT, BUT NOT AS THE LINK FAULT SAYS
+  ----  [vpxLoopY] described: share of a player's time with a flipper up too long, left/right: NONE 0.423/0.073; SCRIPTED 0.209/0.03; X 0.65/0.159; how many: NONE 0/0; SCRIPTED 1/2; X 42/10
+  ----  [vpxLoopY] described: the longest hold, left 54.68 s, right 43.73 s; of X's 42 too long left holds 0 end with the ball
+  ----  [vpxLoopY] described: the left's angle at the rests: X70 for 34.9 s, X70 for 24.8 s, X70 for 20.7 s, X70 for 32.8 s, X70 for 14.3 s, X70 for 7.7 s, X70 for 29.6 s, X70 for 14.6 s, X70 for 8.1 s, X70 for 50.5 s, X70 for 12.3 s, X70 for 6.6 s, N70 for 17.8 s, N70 for 16.5 s, X70 for 17.7 s, N70 for 22.3 s, X70 for 14.2 s, X70 for 40.1 s, N70 for 17.9 s, X70 for 14.2 s, X70 for 22.3 s
+  ----  [vpxLoopY] described: the pulses: right was up before, left moved 43.27; not judged (the left was UP when it was sent); right was up before, left moved 34.05; right was up before, left moved 46.45
+  ----  [vpxLoopY] the extract: 230898 records, 1.9 MB
+  PASS  B: the record is whole: seven rows Y0 to YP and the words
+VPXLOOPY_JSON {"registration":{"file":"brain/VPX_LOOP_Y_WIP.md","commit":"cf06d2c01","sha256":"550a4a2b7ff626ee5593e0a0785a028907fae90339ef07602d0a52ac399143f6"},"platform":"win32","found":8,"notes":[],"logs":[{"i":1,"bytes":24858586,"isW":false,"recs":244829,"tooLong":[23,30]},{"i":2,"bytes":4688528,"isW":false,"recs":48985,"tooLong":[7,1]},{"i":3,"bytes":3719762,"isW":false,"recs":37187,"tooLong":[3,3]},{"i":4,"bytes":9396745,"isW":false,"recs":91030,"tooLong":[7,15]},{"i":5,"bytes":10673304,"isW":false,"recs":102507,"tooLong":[10,13]},{"i":6,"bytes":23000099,"isW":true,"recs":230898,"tooLong":[43,12]},{"i":7,"bytes":30333710,"isW":false,"recs":328871,"tooLong":[0,0]},{"i":8,"bytes":2591678,"isW":false,"recs":26526,"tooLong":[5,0]}],"w":6,"reading":{"rows":[{"id":"Y0","status":"HELD","read":"230898 records, one at t 53767.7031","forecast":80},{"id":"YL","status":"HELD","read":"42 left holds of more than 1.7 s began in X's balls","forecast":85},{"id":"YR","status":"MISSED","read":"10 right ones against 42 left ones in X's balls","forecast":75},{"id":"YS","status":"HELD","read":"1 left ones began in SCRIPTED's balls","forecast":75},{"id":"YE","status":"HELD","read":"the left UP through the 2 s before the escape at 21 of 21 rests read","forecast":80},{"id":"YN","status":"HELD","read":"at 4 of NONE's 4 rests the left's hold began in the ball before, X's","forecast":70},{"id":"YP","status":"MISSED","read":"the right came UP and the left stayed at 0 of 3 pulses judged (4 sent)","forecast":50}],"words":"ON VPX A FLIPPER STOOD UP WHILE OUR LOOP WAS NOT HOLDING IT, BUT NOT AS THE LINK FAULT SAYS","described":{"tooLongShare":{"NONE":[0.423,0.073],"SCRIPTED":[0.209,0.03],"X":[0.65,0.159]},"longestS":[54.68,43.73],"holds":[998,3142],"tooLong":{"NONE":[0,0],"SCRIPTED":[1,2],"X":[42,10]},"rests":[{"t":51556.1,"player":"X","recs":195,"angle":70,"up":true,"heldForS":34.858},{"t":51688.9,"player":"X","recs":195,"angle":70,"up":true,"heldForS":24.787},{"t":51757.1,"player":"X","recs":195,"angle":70,"up":true,"heldForS":20.748},{"t":51858.7,"player":"X","recs":195,"angle":70,"up":true,"heldForS":32.841},{"t":51996.4,"player":"X","recs":195,"angle":70,"up":true,"heldForS":14.279},{"t":52050.8,"player":"X","recs":196,"angle":70,"up":true,"heldForS":7.73},{"t":52236.4,"player":"X","recs":195,"angle":70,"up":true,"heldForS":29.599},{"t":52322.6,"player":"X","recs":195,"angle":70,"up":true,"heldForS":14.627},{"t":52333.4,"player":"X","recs":195,"angle":70,"up":true,"heldForS":8.146},{"t":52639.4,"player":"X","recs":195,"angle":70,"up":true,"heldForS":50.478},{"t":52653.6,"player":"X","recs":195,"angle":70,"up":true,"heldForS":12.28},{"t":52662.1,"player":"X","recs":195,"angle":70,"up":true,"heldForS":6.639},{"t":52682.2,"player":"NONE","recs":195,"angle":70,"up":true,"heldForS":17.778},{"t":53014.6,"player":"NONE","recs":195,"angle":70,"up":true,"heldForS":16.479},{"t":53139.1,"player":"X","recs":195,"angle":70,"up":true,"heldForS":17.748},{"t":53229.2,"player":"NONE","recs":195,"angle":70,"up":true,"heldForS":22.29},{"t":53363.8,"player":"X","recs":196,"angle":70,"up":true,"heldForS":14.167},{"t":53424.1,"player":"X","recs":195,"angle":70,"up":true,"heldForS":40.12},{"t":53445.2,"player":"NONE","recs":194,"angle":70,"up":true,"heldForS":17.95},{"t":53480.6,"player":"X","recs":195,"angle":70,"up":true,"heldForS":14.151},{"t":53692.5,"player":"X","recs":196,"angle":70,"up":true,"heldForS":22.27}],"pulses":[{"t":52406.1,"player":"X","judged":true,"rightBefore":true,"right":false,"leftMoved":43.27,"held":false},{"t":52996.6,"player":"X","judged":false,"why":"the left was UP when it was sent"},{"t":53033.7,"player":"X","judged":true,"rightBefore":true,"right":false,"leftMoved":34.05,"held":false},{"t":53666.7,"player":"X","judged":true,"rightBefore":true,"right":false,"leftMoved":46.45,"held":false}],"xTooLong":42,"xEndWithBall":0,"drainLines":129,"otherLines":3}},"extract":{"bytes":1928123,"records":230898,"written":true}}
+  ----  the read took 8.3 s
+
+12/12 checks pass   (26.2 s)
