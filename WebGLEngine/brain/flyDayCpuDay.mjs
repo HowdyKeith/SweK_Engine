@@ -114,11 +114,15 @@ export async function orientActOnCpu({ weights = null, fly = "PLASTIC-1", lives 
  * the threat being cpuActOnPage's flight record and threatCpu its CPU eye's { n, maxOff, margin, setupMs, keySeconds }. keyCheck: the page's own key at the threat's stored frames (stage 6's EXACT-PAGE).
  */
 export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesion = {}, canvases = null, middleAt = DW.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true,
-    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView } = {}) {
+    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView, eyes = "one", both = null } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("flyDayCpuDay.dayOnCpu: units -- the LPLC2 units' { x, y }, at least one");
+    // eyes and both: stage 10's (section 18): "one" is this stage's day, unchanged; "both" runs the threat act with both eyes and the circuit's jump (both: brain/flyDayEscapePage.bothOf's act)
+    if (eyes !== "one" && eyes !== "both") throw new Error(`flyDayCpuDay.dayOnCpu: eyes ${eyes} -- one or both`);
+    if (eyes === "both" ? !(both && typeof both.act === "function") : both !== null) throw new Error("flyDayCpuDay.dayOnCpu: both -- flyDayEscapePage.bothOf's act, with eyes both (and only then)");
     if (!kit || !kit.circuit) throw new Error("flyDayCpuDay.dayOnCpu: kit -- flyDayForage's kit (the forage act's circuit and teachers)");
     const s = seeds ? { ...seeds } : Wh.daySeeds(k), les = Wh.lesionOf(lesion);
     const rec = { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } }, clock = [], out = { k, seeds: s, lesion: les, middleAt, ticksCut: ticks, eye: "cpu" };
+    if (eyes === "both") out.eyes = "both";   // stage 10's day says so (the one-eyed day's out is stage 8's, unchanged)
     let at = 0, evening = 0, reached = false, halted = false, tEve = null;
     const actMs = {}, t0 = now();   // each act's wall time (16.3's reported share): the threat's holds the CPU eye's build and the page's key, which are reported by themselves too
     const middle = async () => {
@@ -134,6 +138,13 @@ export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesio
         out.forage = f.lives[0]; rec.forage = { ticks: out.forage.ticks, events }; clock.push(Wh.spanOf("forage", at, out.forage.ticks)); at += out.forage.ticks;
         if (onAct) await onAct("forage", out.forage);
         if (out.forage.early) { halted = true; return; }
+        if (eyes === "both") {   // stage 10: the day's LOOM on its side, both eyes, the circuit's jump; the day keeps the two-eyed record (flyDayWhole.twoEyedRecordOf)
+            const tb = now(), t2 = await both.act({ k, seed: s.threat, takeoff: !les.gfCut, canvases, now, pace, yieldEach });
+            if (!Wh.threatOk2(t2.record, s.threat, !les.gfCut, t2.record.side)) throw new Error(`flyDayCpuDay.dayOnCpu: day ${k}'s two-eyed threat is not its LOOM at seed ${s.threat} with the takeoff as asked`);
+            actMs.threat = now() - tb; out.threat = t2.flight; out.threatCpu = { setupMs: t2.setupMs }; rec.threat = Wh.twoEyedRecordOf(t2.record);
+            clock.push(Wh.spanOf("threat", at, t2.record.frames)); at += t2.record.frames;
+            if (onAct) await onAct("threat", t2.flight);
+        } else {   // stage 8's one-eyed act, unchanged
         // the threat, on the CPU eye: each frame's LPLC2 units and the frames the Giant Fiber spiked on
         const active = [], spikeFrames = []; let last = 0, fi = 0;
         ta = now();
@@ -144,6 +155,7 @@ export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesio
         rec.threat = { frames: out.threat.frames, active, spikeFrames };
         clock.push(Wh.spanOf("threat", at, out.threat.frames)); at += out.threat.frames;
         if (onAct) await onAct("threat", out.threat);
+        }
         if (stop && stop()) { halted = true; return; }
         // the chase, on the day's circuit
         ta = now();

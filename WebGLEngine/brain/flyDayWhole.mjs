@@ -17,6 +17,8 @@
 //     Brushes (fx/procBrush.mjs, flyPortrait's BRUSH_OPTS): the morning and the evening ribbon, forage fur, the threat sketchy, the chase shaded; a colour an act. The hash is FNV-1a over the
 //     segments' float32s (flyPortrait.hashFloats, copied: flyPortrait's imports are not page-cheap; the gate holds the copy to it). A rule chosen by a person, not the fly expressing itself.
 //   * THE HONESTY STRIP: a line an act (and the order, and the portrait): what drives it, and the verdicts this note registered for it, quoted; the gate holds every quote to the note.
+//   * STAGE 10 (section 18): dayInNode also takes a TWO-EYED threat (threat2, brain/flyDayEscape.dayThreat2's record: both sides' units a frame, each fiber's spike frames, the call), checked by threatOk2
+//     against the day's side (threatSide); the portrait's threat ring then draws the right's units and fiber, then the left's. The one-eyed day is unchanged.
 // Pure: no node import, no device, no DOM, no Math.random.
 "use strict";
 import * as W from "./flyDayCompass.mjs";
@@ -87,12 +89,14 @@ export function chaseAct(seed, off = [], rec = null, keepTrace = false) {
 /** Node's day k (12.2), the key path: the orient life on the answer key's ring view (stage 2's FAR record's path), held at HOME_AT while forage and the chase run; node has no threat act.
  *  weights: PLASTIC draw 1's three committed weights; kit: flyDayForage's kit. With `record`, the portrait's record; with `full`, the chase's every tick too (chaseTrace). Returns { k, seeds, lesion,
  *  clock, orient, forage (the whole day, every visit), chase (the scores), record }. */
-export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, record = false, seeds = null, middleAt = HOME_AT, full = false, threat = null } = {}) {
+export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, record = false, seeds = null, middleAt = HOME_AT, full = false, threat = null, threat2 = null, threatSide = null } = {}) {
     // seeds and middleAt: a try-out's (the gates'): other lives, and the middle acts at another tick of the orient life; the registered day is daySeeds(k) at HOME_AT
     if (!Number.isInteger(middleAt) || middleAt < 1 || middleAt >= LIFE_STEPS) throw new Error(`flyDayWhole.dayInNode: the middle acts come at a tick 1..${LIFE_STEPS - 1} of the orient life (got ${middleAt})`);
     const s = seeds ? { ...seeds } : daySeeds(k), les = lesionOf(lesion), marks = new W.OrientLife().reset(s.orient).marks, key = keyView(W.landmarksOf(marks, DAY_WHOLE.orient.arm));
     // threat: stage 8's (section 16): the day's threat act, already run on the CPU eye (brain/flyDayCpuDay.dayThreat), put in its place on the clock and in the record; absent, node has no threat act
     if (threat !== null && !threatOk(threat, s.threat, !les.gfCut)) throw new Error(`flyDayWhole.dayInNode: day ${k}'s threat is not its LOOM at seed ${s.threat} with the takeoff ${!les.gfCut ? "on" : "cut"} (flyDayCpuDay.dayThreat's record)`);
+    // threat2: stage 10's (section 18): the two-eyed threat act (brain/flyDayEscape.dayThreat2's record) on the day's side, threatSide; it takes the one-eyed threat's place, and the two are not given together
+    if (threat2 !== null && (threat !== null || !threatOk2(threat2, s.threat, !les.gfCut, threatSide))) throw new Error(`flyDayWhole.dayInNode: day ${k}'s two-eyed threat is not its LOOM at seed ${s.threat} on side ${threatSide} with the takeoff ${!les.gfCut ? "on" : "cut"} (or a one-eyed threat came with it)`);
     const clock = [], rec = record ? { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } } : null;
     let forage = null, chase = null, at = 0, evening = 0;
     const orient = W.runLife({ seed: s.orient, fly: W.flyOf(DAY_WHOLE.orient.fly, weights), view: (P) => key(P), told: false, onTick: (life, h) => {
@@ -100,20 +104,35 @@ export function dayInNode(k, { weights, kit, keyView = W.keyView, lesion = {}, r
         if (life.t === middleAt) {
             clock.push(spanOf("morning", 0, middleAt)); at = middleAt;
             forage = forageAct(s.forage, kit, les.forage, rec); clock.push(spanOf("forage", at, forage.day.ticks)); at += forage.day.ticks;
-            if (threat) { clock.push(spanOf("threat", at, threat.frames)); at += threat.frames; if (rec) rec.threat = { frames: threat.frames, active: threat.active.slice(), spikeFrames: threat.spikeFrames.slice() }; }
+            if (threat2) { clock.push(spanOf("threat", at, threat2.frames)); at += threat2.frames; if (rec) rec.threat = twoEyedRecordOf(threat2); }
+            else if (threat) { clock.push(spanOf("threat", at, threat.frames)); at += threat.frames; if (rec) rec.threat = { frames: threat.frames, active: threat.active.slice(), spikeFrames: threat.spikeFrames.slice() }; }
             else clock.push(spanOf("threat", at, 0, true));
             chase = chaseAct(s.chase, les.chase, rec, full); clock.push(spanOf("chase", at, chase.ticks)); at += chase.ticks;
         }
     } });
     if (!forage) throw new Error(`flyDayWhole.dayInNode: day ${k}'s orient life ended before tick ${middleAt}`);
     clock.push(spanOf("evening", at, evening));
-    return { k, seeds: s, lesion: les, clock, orient, forage: forage.day, chase: chase.scores, record: rec, ...(full ? { chaseTrace: chase.trace } : {}), ...(threat ? { threat } : {}) };
+    return { k, seeds: s, lesion: les, clock, orient, forage: forage.day, chase: chase.scores, record: rec, ...(full ? { chaseTrace: chase.trace } : {}), ...(threat2 ? { threat2 } : {}), ...(threat ? { threat } : {}) };
 }
 /** A threat record dayInNode takes (stage 8): the LOOM at `seed` with the takeoff as asked, its frames whole, one units' string a frame, and the frames the Giant Fiber spiked on, each once and in order (a frame can hold several spikes). */
 export function threatOk(t, seed, takeoff) {
     return !!t && t.seed === seed && t.takeoff === takeoff && Number.isInteger(t.frames) && t.frames > 0 && Array.isArray(t.active) && t.active.length === t.frames && t.active.every((x) => typeof x === "string" && /^[01]+$/.test(x))
         && Array.isArray(t.spikeFrames) && t.spikeFrames.every((f, i) => Number.isInteger(f) && f >= 0 && f < t.frames && (i === 0 || f > t.spikeFrames[i - 1]));
 }
+
+/** Stage 10's two-eyed threat record (section 18): the LOOM at `seed` on `side` ("R" or "L"), the takeoff as asked, its frames whole; sides R then L, each one units' string a frame (one length a side) and
+ *  its fiber's spike frames, each once and in order; the call ({ call: BACKWARD, FORWARD or NONE, from, to, by }) on a takeoff, or null. */
+export function threatOk2(t, seed, takeoff, side) {
+    const framesOk = (list, n) => Array.isArray(list) && list.every((x, i) => Number.isInteger(x) && x >= 0 && x < n && (i === 0 || x > list[i - 1]));
+    const sideOk = (x, label, n) => !!x && x.label === label && Array.isArray(x.active) && x.active.length === n && x.active.every((a) => typeof a === "string" && a.length > 0 && a.length === x.active[0].length && /^[01]+$/.test(a))
+        && framesOk(x.spikeFrames, n);
+    return !!t && t.eyes === "both" && t.seed === seed && t.takeoff === takeoff && (side === "R" || side === "L") && t.side === side && Number.isInteger(t.frames) && t.frames > 0
+        && Array.isArray(t.sides) && t.sides.length === 2 && sideOk(t.sides[0], "R", t.frames) && sideOk(t.sides[1], "L", t.frames)
+        && (t.call === null || (takeoff && !!t.call && ["BACKWARD", "FORWARD", "NONE"].includes(t.call.call)));
+}
+/** What the day's record keeps of a two-eyed threat: its side, frames and call, and each side's units a frame and spike frames. */
+export const twoEyedRecordOf = (t) => ({ eyes: "both", side: t.side, frames: t.frames, call: t.call === null ? null : JSON.parse(JSON.stringify(t.call)),
+    sides: t.sides.map((x) => ({ label: x.label, active: x.active.slice(), spikeFrames: x.spikeFrames.slice() })) });
 
 // ---- the portrait --------------------------------------------------------------------------------------------------------------------------------------
 /** flyPortrait.hashFloats, copied (a 32-bit FNV-1a fold of float32s). */
@@ -134,6 +153,10 @@ export function activityOf(rec, act) {
     }
     if (act === "threat") {
         const g = rec.threat; if (!g || !g.frames) return { n: 0, T: 0, at: null };
+        if (g.eyes === "both") {   // stage 10: the right's units and its fiber, then the left's units and its fiber
+            const parts = g.sides.map((x) => ({ n: x.active[0].length, active: x.active, spiked: new Set(x.spikeFrames) })), m = parts.reduce((a, q) => a + q.n + 1, 0);
+            return { n: m, T: g.frames, at: (t) => { const v = new Float64Array(m); let o = 0; for (const q of parts) { const a = q.active[t]; for (let i = 0; i < q.n; i++) v[o + i] = a.charCodeAt(i) === 49 ? 1 : 0; v[o + q.n] = q.spiked.has(t) ? 1 : 0; o += q.n + 1; } return v; } };
+        }
         const u = g.active[0].length, sp = new Set(g.spikeFrames);
         return { n: u + 1, T: g.frames, at: (t) => { const v = new Float64Array(u + 1), s = g.active[t]; for (let i = 0; i < u; i++) v[i] = s.charCodeAt(i) === 49 ? 1 : 0; v[u] = sp.has(t) ? 1 : 0; return v; } };
     }

@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/flyDay.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyDay-selfcheck.mjs (pure) and tools/ship/flyDayRun-selfcheck.mjs (the page). Registered first:
 // brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1 (committed before this file existed).
 //
-//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
+//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8|10] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
 // --stage 1b (section 7) runs ONE arm a file (--lead sky or runup): the 30 fresh runs (seeds 11 to 20) and the two not-blind extras (PASS 1 and 9), and D2 with that lead.
 // --stage 2 (section 9) runs the orient act's registered card lives (brain/flyDayOrientPage.orientActOnCard: PLASTIC draw 1 with its committed weights, FAR, lives k 0 and 1, the cube at 256): every tick's
 //   card-against-key difference (C1), the whole band every 100th tick, and the tick's clock (T, read on a hardware adapter only). Read by tools/flyDayStage2Agg.mjs with the key-path file.
@@ -38,6 +38,11 @@
 //   forage and the chase as the day runs them, the threat on stage 6's CPU eye with the page's own key at its stored frames, the night's portrait; the three views drawn): each day's clock, its acts'
 //   records and every tick's and frame's time, and the machine's cores and load average before and after. Read by tools/flyDayStage8Agg.mjs with tools/flyDayCpuDayRun.mjs's node file. --size, --lead
 //   and --hardware are refused: 16.2 fixes the days, and no device is asked for. With --tryout: stage 4b's two try-out days, whole.
+// --stage 10 (section 18) runs THE DAY WITH BOTH EYES ON THE CPU in the page, with no WebGPU device asked for (brain/flyDayCpuDay.dayOnCpu with eyes "both" and brain/flyDayEscapePage.bothOf's act:
+//   days 0 to 19, the day's LOOM on the right on days 0 to 9 and mirrored to the left on days 10 to 19, both eyes, the read-out's call and its jump; the other acts as stage 8's; the five views drawn).
+//   The page fetches the retinotopy and the LC4 direction circuit itself and builds both read-outs. Each day's clock, its acts' records and every tick's and frame's time, and the machine's cores and
+//   load average before and after. Read by tools/flyDayStage10Agg.mjs with tools/flyDayEscapeRun.mjs's node file. --size, --lead and --hardware are refused. With --tryout: 18.2's try-outs (LOOM seeds
+//   21 and 22 in stage 4b's two try-out days' lives, on the right as days 100 and 101 and on the left as days 110 and 111), whole.
 //
 // Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here (stages 6 and 8: no browser page here) or the page failed.
 "use strict";
@@ -66,6 +71,8 @@ import { TRYOUT as TRY4B } from "../flyDayWholeRun.mjs";
 import * as ST from "../../brain/flyDayStealth.mjs";
 import * as CPU from "../../brain/flyDayCpuEye.mjs";
 import * as CD from "../../brain/flyDayCpuDay.mjs";
+import * as ES from "../../brain/flyDayEscape.mjs";
+import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
@@ -80,6 +87,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
+    if (stage !== "10")   // stage 10 (section 18) is accepted here; the list below is the older stages'
     if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3" && stage !== "4a" && stage !== "4b" && stage !== "5" && stage !== "6" && stage !== "8") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9), 3 (section 10), 4a (section 11), 4b (section 12), 5 (section 13), 6 (section 14) or 8 (section 16)`);
     const lead = v["--lead"] === undefined ? null : String(v["--lead"]);
     if (stage === "1" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 1 has no lead-in");
@@ -99,6 +107,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "8" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 8's threat has the day's lead-in, sky (16.2)");
     if (stage === "8" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 8 renders no cube (16.2)");
     if (stage === "8" && flags.has("--hardware")) return bad("--hardware is the card's: stage 8 asks for no device (16.2)");
+    if (stage === "10" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 10's threat has the day's lead-in, sky (18.2)");
+    if (stage === "10" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 10 renders no cube (18.2)");
+    if (stage === "10" && flags.has("--hardware")) return bad("--hardware is the card's: stage 10 asks for no device (18.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -305,6 +316,41 @@ export async function runDay8({ tryout = false, kit = {}, engineRoot = ENG, lesi
         machine: { cores: K.cores(), load: { before, after: K.loadavg() } }, nUnits: units.length, weights: Array.from(weights), middleAt: d.middleAt, ticksCut: d.ticks, days: page.days, pageErrors: rr.pageErrors || [] };
 }
 
+export const PAGE_SCRIPT_10 = `async (a) => {
+    const P = await import("/brain/flyDayCpuDay.mjs"), P3 = await import("/brain/flyDayForagePage.mjs"), EP = await import("/brain/flyDayEscapePage.mjs");
+    const json = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " answered " + r.status); return r.json(); };
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const kit = await P3.loadKit(), retino = await json("/" + a.files.retinotopy), circuit = await json("/" + a.files.circuit);
+    const both = EP.bothOf({ unitsR: a.units, unitsL: a.unitsL, retino, circuit }), sum = (w) => Array.from(w).reduce((x, y) => x + y, 0);
+    const canvases = { world: mk(480, 270), eye: mk(480, 270), eyeL: mk(480, 270), gf: mk(480, 120), gfL: mk(480, 120) }, days = [];
+    for (let i = 0; i < a.days.length; i++) {
+        const r = await P.dayOnCpu({ eyes: "both", both, units: a.units, weights: a.weights, kit, k: a.days[i], seeds: a.seeds ? a.seeds[i] : null, middleAt: a.middleAt, ticks: a.ticks,
+            lesion: a.lesions ? a.lesions[i] : {}, canvases, keyCheck: false, onAct: (act) => { console.log("[swek-step] day " + a.days[i] + ": " + act); } });
+        days.push(r);
+    }
+    const readouts = Object.fromEntries(["R", "L"].map((s) => [s, { units: both.readouts[s].units.length, DNp02: sum(both.readouts[s].weights.DNp02), DNp11: sum(both.readouts[s].weights.DNp11) }]));
+    return { r: { days, readouts }, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 10's days: the registered page days 0 to 19 whole (18.2), or 18.2's try-outs (stage 4b's two try-out lives on each side, as days 100, 101, 110 and 111) whole. Pure. */
+export const days10Of = (tryout) => (tryout ? { days: TRY10.days.map((d) => d.k), seeds: TRY10.days.map((d) => ({ ...d.seeds })), middleAt: S5.DAY_WHOLE.homeAt, ticks: null }
+    : { days: ES.ESCAPE.pageDays.slice(), seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: null });
+/** Stage 10 in the page on the CPU with both eyes (section 18's PAGE and D3-BOTH). No device is asked for. `lesions` and `days` are the page gate's, on a try-out only: the registered page days are
+ *  18.2's, intact. */
+export async function runDay10({ tryout = false, kit = {}, engineRoot = ENG, lesions = null, days = null } = {}) {
+    if (!tryout && (lesions !== null || days !== null)) throw new Error("flyDay --stage 10: lesions and other days are a try-out's only (the registered page days are 18.2's, intact)");
+    const K = { runPage: runInEngineOrigin, units: (side) => loadUnits(side), weights: () => committedWeights().weights, loadavg: () => os.loadavg(), cores: () => os.cpus().length, ...kit };
+    const units = K.units("R"), unitsL = K.units("L"), weights = K.weights()[S5.DAY_WHOLE.orient.fly], d = days || days10Of(tryout), before = K.loadavg();
+    const files = { retinotopy: ES.ESCAPE.files.retinotopy, circuit: ES.ESCAPE.files.circuit };
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_10,
+        args: { ...d, ...(lesions ? { lesions } : {}), files, units: units.map((u) => ({ x: u.x, y: u.y })), unitsL: unitsL.map((u) => ({ x: u.x, y: u.y })), weights } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const page = rr.result.r;
+    return { skipped: false, failed: false, round: "fly-day-stage10", section: ES.ESCAPE.section, registration: ES.REGISTRATION, path: "page", tryout, device: null, browser: rr.result.browser || null,
+        machine: { cores: K.cores(), load: { before, after: K.loadavg() } }, nUnits: { R: units.length, L: unitsL.length }, middleAt: d.middleAt, ticksCut: d.ticks, weights: Array.from(weights),
+        readouts: page.readouts || null, days: page.days, pageErrors: rr.pageErrors || [] };
+}
+
 /** The node re-run of a page run's Giant Fiber: readNAct's scale and gfSimulate on the page's own N_act series. Pure. */
 export function rerunGf(run, nUnits, { w = B.FRAME.w, h = B.FRAME.h } = {}) {
     const scale = (w * h) / nUnits, g = M.gfSimulate(run.nAct.map((v) => v * scale));
@@ -345,9 +391,17 @@ export async function main(argv, io) {
         : o.opts.stage === "4b" ? await runDay4b({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "5" ? await runDay5({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "6" ? await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} })
-        : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+        : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
     if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" || o.opts.stage === "8" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "10") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.days.length} page days with both eyes on the CPU${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 10, no device asked for; no row is printed here (tools/flyDayStage10Agg.mjs reads it with the node file)`);
+        return 0;
+    }
     if (o.opts.stage === "8") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
