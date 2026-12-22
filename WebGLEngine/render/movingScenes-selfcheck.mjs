@@ -178,7 +178,9 @@ console.log("\n3. ROUND 77's STUDY CODE");
     // 2026-12-05: the list grew with rounds 92 and 93. Round 92's commit (7f929e13) added 92 to the message and left this row red: this gate was not in that round's census.
     //   2026-12-09: round 94 (section 207) added 94; this row read "... 92 or 93" until then.
     //   And the sampling row's dispatch pattern now allows round 93's branch (RD.lumTaus ? LT.runLumRejectTest :) before RD.sampling, where it read "(RD.sampling" at the start.
-    ok("  ...and temporalRound refuses any other round, naming 77 (and, since sections 178 and 180, 78 and 79)", /70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92, 93 or 94/.test(bad || ""));
+    //   2026-12-22: the row held the list by hand and went red with round 95, and the message itself never learned round 98. It now compares the list with what the function accepts.
+    const takes = Array.from({ length: 300 }, (_, n) => n).filter((n) => { try { return !!LT.temporalRound(n); } catch { return false; } });
+    ok("  ...and temporalRound refuses any other round, naming exactly the rounds it takes", takes.includes(77) && takes.length >= 17 && bad !== null && bad.split(" -- ")[1] === takes.slice(0, -1).join(", ") + " or " + takes.at(-1), `${bad} | takes ${takes.join(" ")}`);
     const o = { W: 256, sppIn: 4, sppRef: 2048, ref2: true, harvest: true };
     ok("  movingKey is the still sequence's key marked moving, so the two never share a cache entry", LT.movingKey("R", 77000, o) === LT.temporalKey("R", 77000, o) + "-moving");
     const y = Float64Array.from({ length: 12 }, (_, i) => 0.1 + i / 20), r = Float64Array.from({ length: 12 }, (_, i) => 0.12 + i / 21), m = Uint8Array.of(1, 0, 1, 0);
