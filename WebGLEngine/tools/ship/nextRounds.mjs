@@ -5598,7 +5598,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-pitchgain",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-PITCHGAIN.md): head-on at scale 4, each sharp gain alone (kVsPitch 0.36; kAltVs 1.0) against BASE and SHARP; the climbing-break round's four readings; seeds 4701-4732; not yet flown",
+        blocker: "DONE, PITCH VOID -- read 2026-12-22 (docs/BOMBER-SCALE4-PITCHGAIN.md RESULT): PITCH is VOID (every bomber came down on the first pass, so no jet left and the re-attack checks could not pass; seed 15 showed it and I missed it, said). Seen in it, not readings: 32 shot down, 0 rams, 0 jets lost, first pass 2,196 rounds. ALT: 0 shot down, 7 rams, IT COSTS THE KILL. A re-run needs the stern re-run's first-attack check",
         what: "The stern-swing round: the height gain alone carries all of the sharp loop's stern trouble, and the pitch gain alone beats the fighting gains astern (1 jet lost against 9, every bomber down). Neither has been flown head-on.",
         how: "Registered: the sharp round's head-on arena with each single gain; the ram round's checks and the climbing-break round's four readings.",
         why: "Whether the pitch gain alone is a better default for both directions, and whether head-on clearance needs the height gain.",
