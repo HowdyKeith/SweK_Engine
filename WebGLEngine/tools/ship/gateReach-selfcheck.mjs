@@ -244,6 +244,10 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          AND BY GATE (each is named in at least one selfcheck, found by name). Growth only, live work, none of it from this round. The census
     //          file differs from before in exactly those 20 module names and the four totals. Re-recorded with populationCensus.mjs --write AFTER
     //          compare() had been read.
+    //   613 -> 2026-12-22 (H182's build) -- found RED by that round's run over the gates its shared code touches; main b0f6c22f6 (v4951) read 608 and was
+    //          green. compare(), read BEFORE writing, reported GREW, 5 ADDED, 0 REMOVED, reconciles:true: physics/learned +5, all from this branch since
+    //          v4951 -- nedoWgslTiled (H176), nedoResidentPairs (H177), nedoSoftBody and nedoRigid (H178) and nedoBodiesLab (their lab scenes) -- each named
+    //          in at least one selfcheck. Growth only, live work. Re-recorded with populationCensus.mjs --write AFTER compare() had been read.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so
