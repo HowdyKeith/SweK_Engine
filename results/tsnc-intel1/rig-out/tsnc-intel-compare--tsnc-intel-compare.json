@@ -1,0 +1,2080 @@
+{
+ "study": "tsnc-intel-compare",
+ "ok": true,
+ "rows": [
+  {
+   "preset": "low",
+   "set": "photo__brick_wall_005",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 7.2,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.1,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 98.41,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.13,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 102.69,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 59.5,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 57.89,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 59.49,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 54.15,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.15,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.57,
+      "maxDiff": 3
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 53.88,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.64,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 57.14,
+      "maxDiff": 3
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 53.88,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.64,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 57.14,
+      "maxDiff": 3
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 54.15,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.15,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.57,
+      "maxDiff": 3
+     }
+    }
+   }
+  },
+  {
+   "preset": "low",
+   "set": "photo__fabric_pattern_07",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.5,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.6,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 98.52,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 98.75,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.04,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.63,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 57.9,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 59.42,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 50.4,
+      "maxDiff": 5
+     },
+     "norm": {
+      "psnr": 54.33,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 56.75,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 50.29,
+      "maxDiff": 5
+     },
+     "norm": {
+      "psnr": 53.58,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 56.09,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 50.29,
+      "maxDiff": 5
+     },
+     "norm": {
+      "psnr": 53.58,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 56.09,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 50.4,
+      "maxDiff": 5
+     },
+     "norm": {
+      "psnr": 54.33,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 56.75,
+      "maxDiff": 2
+     }
+    }
+   }
+  },
+  {
+   "preset": "low",
+   "set": "photo__rusty_metal_02",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.4,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 3.6,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 98.23,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 103.81,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 103.69,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.59,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 60,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 59.58,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 56.37,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 58.82,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 58.66,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 57.27,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 57.08,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 57.27,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 57.08,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 56.37,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 58.82,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 58.66,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "photo__wood_planks_grey",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.3,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.4,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 102.9,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 103.94,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 106.12,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 63.5,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 61.26,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 62.15,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 57.45,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 56.16,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 61.99,
+      "maxDiff": 5
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.28,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 55.81,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 60.22,
+      "maxDiff": 5
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.28,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 55.81,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 60.22,
+      "maxDiff": 5
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 57.45,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 56.16,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 61.99,
+      "maxDiff": 5
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__brick",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.4,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.7,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 101.49,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.17,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.89,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 60.47,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 58.74,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 59.63,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 57.42,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 54.34,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 58.79,
+      "maxDiff": 4
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.82,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.71,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 57.17,
+      "maxDiff": 4
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.82,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.71,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 57.17,
+      "maxDiff": 4
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 57.42,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 54.34,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 58.79,
+      "maxDiff": 4
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__cloth",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.8,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.8,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 105.15,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 100.32,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 101.97,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 60.99,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 58.68,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 59.57,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 59.5,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.8,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.51,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 58.52,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.24,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 57.28,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 58.52,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.24,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 57.28,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 59.5,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.8,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.51,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__metal",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 5.9,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 3.7,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 99.99,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 97.14,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.71,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 57.44,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 57.34,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 58.27,
+      "maxDiff": 4
+     },
+     "norm": {
+      "psnr": 53.74,
+      "maxDiff": 9
+     },
+     "arm": {
+      "psnr": 57.57,
+      "maxDiff": 8
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.6,
+      "maxDiff": 4
+     },
+     "norm": {
+      "psnr": 52.62,
+      "maxDiff": 10
+     },
+     "arm": {
+      "psnr": 55.24,
+      "maxDiff": 8
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.6,
+      "maxDiff": 4
+     },
+     "norm": {
+      "psnr": 52.62,
+      "maxDiff": 10
+     },
+     "arm": {
+      "psnr": 55.24,
+      "maxDiff": 8
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 58.27,
+      "maxDiff": 4
+     },
+     "norm": {
+      "psnr": 53.74,
+      "maxDiff": 9
+     },
+     "arm": {
+      "psnr": 57.57,
+      "maxDiff": 8
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__rock",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.5,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.6,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 101.35,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.73,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.73,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 61.23,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 58.11,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 60.02,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 57.94,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 54.66,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.92,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.44,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.77,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.42,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.44,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.77,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.42,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 57.94,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 54.66,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.92,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "low",
+   "set": "proc__wood",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 6.9,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5,
+     "timedOut": false
+    }
+   },
+   "activation": 0,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 105.51,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.44,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 101.07,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 61.49,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 58.75,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 60.09,
+      "maxDiff": 1
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 57.75,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.91,
+      "maxDiff": 8
+     },
+     "arm": {
+      "psnr": 57.57,
+      "maxDiff": 6
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.21,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.25,
+      "maxDiff": 8
+     },
+     "arm": {
+      "psnr": 56.55,
+      "maxDiff": 6
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.21,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.25,
+      "maxDiff": 8
+     },
+     "arm": {
+      "psnr": 56.55,
+      "maxDiff": 6
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 57.75,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.91,
+      "maxDiff": 8
+     },
+     "arm": {
+      "psnr": 57.57,
+      "maxDiff": 6
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__brick_wall_005",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 11.7,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.2,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 97.11,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 97.01,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.94,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 57.26,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 55.43,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.13,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 56.55,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.73,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.07,
+      "maxDiff": 4
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.2,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.49,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 54.83,
+      "maxDiff": 5
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.2,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.49,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 54.83,
+      "maxDiff": 5
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 56.55,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.73,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.07,
+      "maxDiff": 4
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__fabric_pattern_07",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 10,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.4,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 96.95,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.59,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 100.04,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 56.84,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 55.58,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.47,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 54.04,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 56.29,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.83,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 53.33,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.95,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 55.35,
+      "maxDiff": 3
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 53.33,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 53.95,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 55.35,
+      "maxDiff": 3
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 54.04,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 56.29,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.83,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__rusty_metal_02",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 8.3,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 3.7,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 98.45,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 103.45,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 101.72,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 57.06,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 59.15,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 58.06,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 56.8,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 62.12,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 58.74,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.03,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 58.53,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 56.69,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.03,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 58.53,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 56.69,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 56.8,
+      "maxDiff": 3
+     },
+     "norm": {
+      "psnr": 62.12,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 58.74,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "photo__wood_planks_grey",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 9.6,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 101.35,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 98.88,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 102.69,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 59.75,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 56.15,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 58.37,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 55.93,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 56.93,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 60.72,
+      "maxDiff": 5
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 54.62,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.46,
+      "maxDiff": 5
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 54.62,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.46,
+      "maxDiff": 5
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 55.93,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 56.93,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 60.72,
+      "maxDiff": 5
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__brick",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 11.8,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.8,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 99.49,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 100.32,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.89,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.16,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 56.01,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 57.76,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 58.28,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 56.72,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 59.95,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 54.42,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.95,
+      "maxDiff": 3
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 56.53,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 54.42,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.95,
+      "maxDiff": 3
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 58.28,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 56.72,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 59.95,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__cloth",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 10.5,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.5,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 102.79,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 99.13,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.17,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.56,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 55.28,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 55.89,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 60.08,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 56.63,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 58.43,
+      "maxDiff": 2
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.6,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.86,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 55.08,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.6,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.86,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 55.08,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 60.08,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 56.63,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 58.43,
+      "maxDiff": 2
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__metal",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 10.8,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 4.7,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 98.56,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 98.19,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 96.6,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 56.74,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 55.83,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 54.61,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 59.17,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.61,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.09,
+      "maxDiff": 4
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.69,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.26,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 53.73,
+      "maxDiff": 4
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 55.69,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 52.26,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 53.73,
+      "maxDiff": 4
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 59.17,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.61,
+      "maxDiff": 4
+     },
+     "arm": {
+      "psnr": 58.09,
+      "maxDiff": 4
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__rock",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 11.2,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.3,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 102.14,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 98.79,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 100.1,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 59.04,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 55.56,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.75,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 58.91,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.83,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.68,
+      "maxDiff": 1
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.43,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 52.52,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 55.51,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.43,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 52.52,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 55.51,
+      "maxDiff": 2
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 58.91,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 53.83,
+      "maxDiff": 3
+     },
+     "arm": {
+      "psnr": 57.68,
+      "maxDiff": 1
+     }
+    }
+   },
+   "resumed": true
+  },
+  {
+   "preset": "high",
+   "set": "proc__wood",
+   "ok": true,
+   "problems": [],
+   "runs": {
+    "cpu": {
+     "code": 0,
+     "seconds": 9.3,
+     "timedOut": false
+    },
+    "gpu": {
+     "code": 0,
+     "seconds": 5.2,
+     "timedOut": false
+    }
+   },
+   "activation": 1,
+   "gpuErrors": [],
+   "pairs": {
+    "ourGpu|intelGpu": {
+     "diff": {
+      "psnr": 101,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 98.75,
+      "maxDiff": 1
+     },
+     "arm": {
+      "psnr": 99.89,
+      "maxDiff": 1
+     }
+    },
+    "ourCpu|intelCpu": {
+     "diff": {
+      "psnr": 58.28,
+      "maxDiff": 1
+     },
+     "norm": {
+      "psnr": 55.49,
+      "maxDiff": 2
+     },
+     "arm": {
+      "psnr": 56.41,
+      "maxDiff": 2
+     }
+    },
+    "ourGpu|ourCpu": {
+     "diff": {
+      "psnr": 59.54,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 55.65,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 59.48,
+      "maxDiff": 4
+     }
+    },
+    "intelGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.16,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.5,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 55.7,
+      "maxDiff": 4
+     }
+    },
+    "ourGpu|intelCpu": {
+     "diff": {
+      "psnr": 57.16,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 53.5,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 55.7,
+      "maxDiff": 4
+     }
+    },
+    "ourCpu|intelGpu": {
+     "diff": {
+      "psnr": 59.54,
+      "maxDiff": 2
+     },
+     "norm": {
+      "psnr": 55.65,
+      "maxDiff": 5
+     },
+     "arm": {
+      "psnr": 59.48,
+      "maxDiff": 4
+     }
+    }
+   },
+   "resumed": true
+  }
+ ],
+ "problems": [],
+ "notes": [],
+ "summary": {
+  "bundles": 18,
+  "ok": 18,
+  "byPreset": {
+   "low": {
+    "bundles": 9,
+    "ok": 9,
+    "pairs": {
+     "ourGpu|intelGpu": {
+      "lowestPsnr": 97.14,
+      "largestDiff": 1,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourCpu|intelCpu": {
+      "lowestPsnr": 57.34,
+      "largestDiff": 1,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourGpu|ourCpu": {
+      "lowestPsnr": 50.4,
+      "largestDiff": 9,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "intelGpu|intelCpu": {
+      "lowestPsnr": 50.29,
+      "largestDiff": 10,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourGpu|intelCpu": {
+      "lowestPsnr": 50.29,
+      "largestDiff": 10,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourCpu|intelGpu": {
+      "lowestPsnr": 50.4,
+      "largestDiff": 9,
+      "identicalImages": 0,
+      "images": 27
+     }
+    }
+   },
+   "high": {
+    "bundles": 9,
+    "ok": 9,
+    "pairs": {
+     "ourGpu|intelGpu": {
+      "lowestPsnr": 96.6,
+      "largestDiff": 1,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourCpu|intelCpu": {
+      "lowestPsnr": 54.61,
+      "largestDiff": 2,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourGpu|ourCpu": {
+      "lowestPsnr": 53.61,
+      "largestDiff": 5,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "intelGpu|intelCpu": {
+      "lowestPsnr": 52.26,
+      "largestDiff": 5,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourGpu|intelCpu": {
+      "lowestPsnr": 52.26,
+      "largestDiff": 5,
+      "identicalImages": 0,
+      "images": 27
+     },
+     "ourCpu|intelGpu": {
+      "lowestPsnr": 53.61,
+      "largestDiff": 5,
+      "identicalImages": 0,
+      "images": 27
+     }
+    }
+   }
+  }
+ },
+ "adapter": {
+  "vendor": "nvidia",
+  "architecture": "pascal",
+  "device": null,
+  "description": null,
+  "isFallback": null,
+  "caps": {
+   "features": [
+    "atomic-vec2u-min-max",
+    "bgra8unorm-storage",
+    "chromium-experimental-multi-draw-indirect",
+    "chromium-experimental-sampling-resource-table",
+    "chromium-experimental-timestamp-query-inside-passes",
+    "clip-distances",
+    "core-features-and-limits",
+    "depth-clip-control",
+    "depth32float-stencil8",
+    "dual-source-blending",
+    "float32-blendable",
+    "float32-filterable",
+    "indirect-first-instance",
+    "primitive-index",
+    "rg11b10ufloat-renderable",
+    "subgroup-size-control",
+    "subgroups",
+    "texture-component-swizzle",
+    "texture-compression-bc",
+    "texture-compression-bc-sliced-3d",
+    "texture-compression-unaligned",
+    "texture-formats-tier1",
+    "texture-formats-tier2",
+    "timestamp-query"
+   ],
+   "limits": {
+    "maxComputeWorkgroupStorageSize": 32768,
+    "maxComputeInvocationsPerWorkgroup": 1024,
+    "maxComputeWorkgroupSizeX": 1024,
+    "maxStorageBufferBindingSize": 2147483644,
+    "maxUniformBufferBindingSize": 65536,
+    "maxBufferSize": 2147483648,
+    "maxStorageBuffersPerShaderStage": 16
+   },
+   "subgroups": {
+    "min": 32,
+    "max": 32
+   }
+  }
+ },
+ "software": false,
+ "decoderTails": {},
+ "host": "Greener",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "launchArgs": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11"
+ ],
+ "at": "2026-12-22T18:56:55.551Z"
+}

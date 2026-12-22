@@ -1,0 +1,15 @@
+  done low__photo__brick_wall_005
+  done low__photo__fabric_pattern_07
+tsncIntelCompareStudy: OK; 18/18 bundles; adapter nvidia pascal; 0 problems
+  low ourGpu|intelGpu: lowest PSNR 97.14 dB, largest difference 1, 0/27 images identical
+  low ourCpu|intelCpu: lowest PSNR 57.34 dB, largest difference 1, 0/27 images identical
+  low ourGpu|ourCpu: lowest PSNR 50.4 dB, largest difference 9, 0/27 images identical
+  low intelGpu|intelCpu: lowest PSNR 50.29 dB, largest difference 10, 0/27 images identical
+  low ourGpu|intelCpu: lowest PSNR 50.29 dB, largest difference 10, 0/27 images identical
+  low ourCpu|intelGpu: lowest PSNR 50.4 dB, largest difference 9, 0/27 images identical
+  high ourGpu|intelGpu: lowest PSNR 96.6 dB, largest difference 1, 0/27 images identical
+  high ourCpu|intelCpu: lowest PSNR 54.61 dB, largest difference 2, 0/27 images identical
+  high ourGpu|ourCpu: lowest PSNR 53.61 dB, largest difference 5, 0/27 images identical
+  high intelGpu|intelCpu: lowest PSNR 52.26 dB, largest difference 5, 0/27 images identical
+  high ourGpu|intelCpu: lowest PSNR 52.26 dB, largest difference 5, 0/27 images identical
+  high ourCpu|intelGpu: lowest PSNR 53.61 dB, largest difference 5, 0/27 images identical
