@@ -162,6 +162,9 @@
   "temporalTslCoverage-selfcheck.json",
   "timingProvenance-selfcheck.json",
   "vorticity-selfcheck.json",
+  "vpxLoopRRun-selfcheck.json",
+  "vpxLoopRun-selfcheck.json",
+  "vpxLoopSRun-selfcheck.json",
   "vpxProbeRun-selfcheck.json",
   "xatlasRef-selfcheck.json"
  ]

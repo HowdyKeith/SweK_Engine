@@ -1,0 +1,80 @@
+{
+ "gate": "tools/ship/vpxLoopSRun-selfcheck.mjs",
+ "at": "2026-12-21",
+ "tables": [
+  {
+   "title": "A: Round S's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "S0",
+    "SF",
+    "SD",
+    "SN",
+    "balls",
+    "pulses",
+    "multi drains"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     0,
+     0
+    ],
+    [
+     "deadspot",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     3,
+     0
+    ],
+    [
+     "multiball",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     0,
+     3
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0,
+     0,
+     0
+    ],
+    [
+     "holdall",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     2,
+     0,
+     0
+    ]
+   ],
+   "note": "The stand-in is our simulator behind round I's plumbing; nothing here is evidence about VPX."
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

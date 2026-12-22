@@ -1,0 +1,94 @@
+{
+ "gate": "tools/ship/vpxLoopRRun-selfcheck.mjs",
+ "at": "2026-12-21",
+ "tables": [
+  {
+   "title": "A: Round R's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "R0",
+    "RF",
+    "RL",
+    "RN",
+    "balls",
+    "ends"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     "{\"drain\":1,\"limit\":2,\"still\":0,\"unlaned\":0}"
+    ],
+    [
+     "rollback",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     "{\"drain\":2,\"limit\":1,\"still\":0,\"unlaned\":0}"
+    ],
+    [
+     "still",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     5,
+     "{\"drain\":0,\"limit\":0,\"still\":5,\"unlaned\":0}"
+    ],
+    [
+     "stall",
+     "stalled",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     1,
+     "{\"drain\":0,\"limit\":0,\"still\":1,\"unlaned\":0}"
+    ],
+    [
+     "noflipmove",
+     "the flippers did not answer",
+     "HELD",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     0,
+     "{\"drain\":0,\"limit\":0,\"still\":0,\"unlaned\":0}"
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0,
+     "{\"drain\":0,\"limit\":0,\"still\":0,\"unlaned\":0}"
+    ],
+    [
+     "holdall",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     2,
+     "{\"drain\":2,\"limit\":0,\"still\":0,\"unlaned\":0}"
+    ]
+   ],
+   "note": "The stand-in is our simulator behind round I's plumbing; nothing here is evidence about VPX."
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}
