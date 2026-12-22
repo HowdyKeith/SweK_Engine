@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-22T03:30:37.022Z",
+ "captured": "2026-12-22T03:40:52.080Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -414,7 +414,8 @@
   "tools/ship/bomberSternAim-selfcheck.mjs": 680,
   "tools/ship/bomberSternAimOld-selfcheck.mjs": 792,
   "tools/ship/bomberSternPitch-selfcheck.mjs": 432,
-  "tools/ship/bomberSternFloor-selfcheck.mjs": 709
+  "tools/ship/bomberSternFloor-selfcheck.mjs": 709,
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": 7825
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -828,7 +829,8 @@
   "tools/ship/bomberSternAim-selfcheck.mjs": "2026-12-22T03:15:37.186Z",
   "tools/ship/bomberSternAimOld-selfcheck.mjs": "2026-12-22T03:14:35.056Z",
   "tools/ship/bomberSternPitch-selfcheck.mjs": "2026-12-22T03:19:48.087Z",
-  "tools/ship/bomberSternFloor-selfcheck.mjs": "2026-12-22T03:30:37.022Z"
+  "tools/ship/bomberSternFloor-selfcheck.mjs": "2026-12-22T03:30:37.022Z",
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": "2026-12-22T03:40:52.080Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1242,7 +1244,8 @@
   "tools/ship/bomberSternAim-selfcheck.mjs": "alone",
   "tools/ship/bomberSternAimOld-selfcheck.mjs": "alone",
   "tools/ship/bomberSternPitch-selfcheck.mjs": "alone",
-  "tools/ship/bomberSternFloor-selfcheck.mjs": "alone"
+  "tools/ship/bomberSternFloor-selfcheck.mjs": "alone",
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1656,7 +1659,8 @@
   "tools/ship/bomberSternAim-selfcheck.mjs": 0,
   "tools/ship/bomberSternAimOld-selfcheck.mjs": 0,
   "tools/ship/bomberSternPitch-selfcheck.mjs": 0,
-  "tools/ship/bomberSternFloor-selfcheck.mjs": 0
+  "tools/ship/bomberSternFloor-selfcheck.mjs": 0,
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3391,6 +3395,11 @@
    722,
    773,
    709
+  ],
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": [
+   8266,
+   9363,
+   7825
   ]
  }
 }
