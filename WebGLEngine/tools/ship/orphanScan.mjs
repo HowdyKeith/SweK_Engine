@@ -303,6 +303,9 @@ export function orphanScan(root, pop = MODULE_POP) {
         } catch { texts.set(f, ""); }
     }
 
+    // 2026-12-22 -- SMALLEST FIRST. The question below is "does ANY other file contain the name", so the order cannot change an answer; walk order put hundreds of megabytes of recorded data ahead of the
+    // source that names most modules, and the scan had grown to 455 s, past toolFrontDoor's cap and the tools page's. Files with no text left (a generated record, a gate) are dropped here, once.
+    const searched = corpusFiles.filter((g) => texts.get(g) && !/selfcheck/.test(g)).sort((a, b) => texts.get(a).length - texts.get(b).length);
     const candidates = [];
     for (const f of codeFiles) {
         const rel = path.relative(root, f).replace(/\\/g, "/");
@@ -323,16 +326,15 @@ export function orphanScan(root, pop = MODULE_POP) {
         if (isGateTool(rel)) continue;
 
         let reached = false;
-        for (const g of corpusFiles) {
+        for (const g of searched) {
             if (g === f) continue;
             // v3126 -- A GATE IS NOT A CALL SITE. Excluding selfchecks from the corpus is not a convenience: a
             // module whose ONLY referrer is its own test is still unreachable in the sense that matters, and that
             // is precisely the meshMerge case -- proven, gated, and called by nothing. Leaving them in also let
             // this gate's own message strings mark SSAOPass and SpatialHash reachable, which is the fourth face
             // of the same self-reference trap in one round.
-            if (/selfcheck/.test(g)) continue;
+            // (the filter that builds `searched` leaves them out)
             const t = texts.get(g);
-            if (!t) continue;
             // (1) basename  (2) directory  (3) engine-relative path
             if (t.includes(base) || t.includes(rel)) { reached = true; break; }
         }
