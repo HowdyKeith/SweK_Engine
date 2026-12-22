@@ -13,7 +13,18 @@
 //      `VPXLOOPV_JSON {...}` (the record without its large arrays: the rows, both sides' measures and Round U's, the escapes and pulses with where every ball lay, the asks and kicks, the drains
 //      and the trace) so the rig's result carries the read. Its hard stop is the command's 3,300 s or what is left of 3,480 s of this gate's own clock. With no VPX, B is not run and says so.
 //
-// SABOTAGES: logged below after they were run.
+// SABOTAGES (19, each one edit in its own worktree on its own ports, the gate run whole; C is tools/ship/vpxLoopV.mjs, T is tools/ship/vpxLoopStandin.mjs; red counts in brackets; logged AFTER
+// they were run; five runs with no edit were all green):
+//   C: R01 no escape pressed (3), R02 the escape on the far flipper (2), R03 the escape cut at 500 ms (2), R04 the players in another order (1), R05 samples without their player (1), R06 a brain
+//   that is not the champion (9), R07 round 6's reference for VX's (the gate crashes on the report, exit 1), R08 Round U's measures dropped (2), R09 a pulse the escape replaced kept as a pulse (1),
+//   R10 no new segment at a new ball (1), R11 the escapes not recorded (2), R12 a record during the escape pressing the player's want instead (2), R15 Round T's script (2), R16 no coil rule (1),
+//   R17 the escape never over (1, after the mend below), R18 VPX's side measured on its first 900 samples (2), R19 the escape's end recorded 400 ms late (1).
+//   T: R13 the dead spot freed by a 100 ms hold (2), R14 the ball caught at the right base (2).
+//   FOUND, said plainly: (1) R17 was caught by no check of the escape; each escape now records when its presses ended, and A2 checks 1.8 s. (2) `every datagram was answered` went red on edits
+//   that cannot touch it: the loop closed its socket right after its last releases, before their answers. The command now waits up to 0.5 s for them; two of the five runs with no edit show two
+//   answers collected in that wait. (3) The hold-both run stopped at 45 s, before X's turn (X is third here; L600 was first in Round U); it now has time to reach X, and the check asks for X's
+//   ball. (4) A first pass gave `vpx exited` on edits that cannot cause it: R07's crash had left stand-ins holding ports; those results were thrown away and run again.
+//   Section B is NOT swept and has NOT been run against the real VPX.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -94,7 +105,7 @@ try {
         st(d, "V0") === "HELD" && st(d, "VK") === "NOT READ" && st(d, "VE") === "NOT READ" && st(d, "VN") === "MISSED" && st(d, "V1") === "NOT READ" && st(d, "V2") === "NOT READ" && st(d, "VT") === "HELD" && ["VG", "VP", "VH"].every((id) => ["HELD", "MISSED", "NOT READ"].includes(st(d, id)) && /VPX|percent/.test(rd(d, id))),
         ["VG", "VP", "VH"].map((id) => `${id} ${st(d, id)}`).join(", "));
     ok("!! three balls booked in the order PERMS_V[0] (NONE, SCRIPTED, X), each by drain or limit", d.balls.length === 3 && d.balls.map((b) => b.player).join(",") === VV.PERMS_V[0].join(",") && d.balls.every((b) => b.end === "drain" || b.end === "limit"), d.balls.map((b) => `${b.player} ${b.inPlayS.toFixed(2)} ${b.end}`).join("; "));
-    ok("every datagram was answered, the coil hold on the script clock is at most 1,520 ms, and --out wrote the same record", () => { let o = null; try { o = JSON.parse(fs.readFileSync(outFile, "utf8")); } catch (e) { /* none */ } return d.sent.acked === d.sent.total && d.holdMsScript.every((m) => m <= 1520) && !!o && o.words === d.words && JSON.stringify(o.measures) === JSON.stringify(d.measures); });
+    ok("every datagram was answered, the coil hold on the script clock is at most 1,520 ms, and --out wrote the same record", () => { let o = null; try { o = JSON.parse(fs.readFileSync(outFile, "utf8")); } catch (e) { /* none */ } return d.sent.acked === d.sent.total && d.holdMsScript.every((m) => m <= 1520) && !!o && o.words === d.words && JSON.stringify(o.measures) === JSON.stringify(d.measures); }, `sent ${d.sent.total}, answered ${d.sent.acked} (${d.ackedBeforeWait} before the wait at the stop); hold ${d.holdMsScript.join(" / ")} ms`);
 
     console.log("\n  A2. THE ESCAPE at the left flipper's dead spot (deadleft), and Round U's kick check and Round S's multiball carried");
     const dl = Rr.deadleft, esc = dl.escapes || [];
@@ -104,6 +115,7 @@ try {
         const at = [...dl.pulses.map((p) => ({ kind: "pulse", t: p.t, freed: p.freed })), ...esc.map((e) => ({ kind: "escape", t: e.t, freed: e.freed }))].sort((a, b) => a.t - b.t);
         return dl.maxHeldMs[0] >= 990 && dl.maxHeldMs[0] <= 1520 && at.every((a, i) => a.kind !== "escape" || (i >= 2 && at[i - 1].freed === false && at[i - 2].freed === false));
     }, `left held up to ${dl.maxHeldMs[0]} ms, right ${dl.maxHeldMs[1]} ms`);
+    ok("!! every escape's own presses are over 1.8 s after they began (1,790 to 1,950 ms), and the flippers go back to the player", esc.length >= 3 && esc.every((e) => e.endedMs - e.sentMs >= 1790 && e.endedMs - e.sentMs <= 1950), esc.map((e) => e.endedMs - e.sentMs).join(" ") + " ms");
     const sk = Rr.sticky;
     ok("!! Round U's mended kick check carried: with an ask file the script cannot delete, ONE kick an ask (del=0 each), every kick within 3 s of its ask; VK HELD",
         sk.asks.length >= 3 && sk.kicks.length >= 3 && sk.kicks.length <= sk.asks.length && sk.kicks.every((k) => k.del === 0) && U.kicksAgainstAsks(sk.asks, sk.kicks).ok && st(sk, "VK") === "HELD" && lines("sticky", "kick").length === sk.kicks.length,

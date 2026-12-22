@@ -253,7 +253,7 @@ export async function runLoopV(o) {
             lastOut = out;
             const dz = pulse.step(r, book.state);
             if (dz && dz.kind === "pulse") { pulseUntil = tMs + S.PULSE.pressMs; rec.pulseSends++; const lp = pulse.pulse.pulses[pulse.pulse.pulses.length - 1]; lp.sentMs = Math.round(rel()); lp.balls = r.balls.map((b) => [Math.round(b.x), Math.round(b.y)]); setHeld([true, true]); }
-            if (dz && dz.kind === "escape") { pulseUntil = null; escape = { atMs: rel(), side: dz.side }; const le = pulse.attempts[pulse.attempts.length - 1]; le.sentMs = Math.round(rel()); le.balls = r.balls.map((b) => [Math.round(b.x), Math.round(b.y)]); setHeld(escapeWant()); }
+            if (dz && dz.kind === "escape") { pulseUntil = null; escape = { atMs: rel(), side: dz.side }; const le = pulse.attempts[pulse.attempts.length - 1]; escape.le = le; le.sentMs = Math.round(rel()); le.balls = r.balls.map((b) => [Math.round(b.x), Math.round(b.y)]); setHeld(escapeWant()); }
             if (kick.step(r)) { try { fs.writeFileSync(askFile, `ask t=${r.t}\r\n`); kick.asks[kick.asks.length - 1].sentMs = Math.round(rel()); } catch (e) { note(`ask file: ${e.message}`); } if (askDelete) clearTimeout(askDelete); const askNow = kick.asks[kick.asks.length - 1]; askDelete = setTimeout(() => { askDelete = null; try { fs.rmSync(askFile, { force: true }); askNow.loopDeletedMs = Math.round(rel()); } catch (e) { /* the script's turn */ } }, U.KICK_U.loopDeletesAfterMs); }
             if (lastDecMs !== null && rec.decisionGapsMs.length < 5000) rec.decisionGapsMs.push(Math.round((tMs - lastDecMs) * 10) / 10);
             lastDecMs = tMs;
@@ -318,7 +318,7 @@ export async function runLoopV(o) {
             if (launchUpAt === null && book.wantLaunch(now)) { send("press", "LaunchBall", true); book.pressed(now); launchUpAt = now + V.LAUNCH.holdMs; if (firstLaunchMs === null) firstLaunchMs = now; }
             if (launchUpAt !== null && now >= launchUpAt) { send("press", "LaunchBall", false); launchUpAt = null; }
             if (pulseUntil !== null && now >= pulseUntil) { pulseUntil = null; setHeld(lastOut); }
-            if (escape !== null) { if (now - escape.atMs >= VV.ESCAPE_MS) { escape = null; setHeld(lastOut); } else setHeld(escapeWant()); }   // the escape's own presses, then back to the coil rule   // the pulse's 200 ms are up: back to what the coil rule last said
+            if (escape !== null) { if (now - escape.atMs >= VV.ESCAPE_MS) { escape.le.endedMs = Math.round(now); escape = null; setHeld(lastOut); } else setHeld(escapeWant()); }   // the escape's own presses, then back to the coil rule   // the pulse's 200 ms are up: back to what the coil rule last said
             if (now - lastSend >= L.keepAliveMs) send("keepalive", null, false);
             await sleep(L.pollMs);
         }
@@ -337,6 +337,8 @@ export async function runLoopV(o) {
         pulseUntil = null; escape = null;
         setHeld([false, false]);
         if (launchUpAt !== null) { send("press", "LaunchBall", false); launchUpAt = null; }   // never leave LaunchBall held as the loop stops
+        rec.ackedBeforeWait = rec.sent.acked;
+        for (const until = rel() + 500; rec.sent.acked < rec.sent.total && rel() < until;) await sleep(5);   // the last releases' answers, before the socket closes
     } finally {
         if (sock) try { sock.close(); } catch (e) { /* closed */ }
         await stop();
