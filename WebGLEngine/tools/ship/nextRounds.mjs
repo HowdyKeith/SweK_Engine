@@ -5724,7 +5724,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-bank-trim",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-BANK-TRIM.md): whether the guide's angle-of-attack trim, which assumes wings level, puts the nose low in a bank -- a new off-by-default guide option alphaTrimBank (trim x cos bank); beam and head-on at scale 2, BASE against BANK; seeds 6501-6532; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-BANK-TRIM.md RESULT): THE NOSE SITS LOW WHEN BANKED (-0.018 rad banked against -0.004 level) and THE BANK TRIM LIFTS THE NOSE (-0.0087 banked, just within half), but no more bombers go down (27 against 26 over beam and head-on) and no jets are lost for it (150 against 153); the scale-2 beam still downs 2 of 32 with 77 of 96 jets shot down by the gunners, so its losses have another cause; alphaTrimBank stays off",
         what: "With the 250 m floor default, the scale-2 beam start still loses (2 of 32 down, 93 of 96 jets lost) and the nose sits low on beam and head-on (-0.011 to -0.012 rad) but hardly from behind (-0.004). Read from the code: alphaTrim lowers the altitude ask by the whole angle-of-attack offset, of which only cos(bank) is vertical in a turn.",
         how: "Registered: the stern rounds' recorder plus each tick's bank; banked (|bank| >= 0.5) against level (<= 0.2) ticks; four readings.",
         why: "Whether the low nose on turning attacks is the trim's arithmetic, which a one-line change would fix.",

@@ -65,3 +65,30 @@ Per fight: the bomber's status, and each jet's end status.
 - It covers scale 2, `regular` gunners and the default jet.
 
 **Cost:** 128 fights. The tool will be `tools/ship/bomberBankTrim.mjs`. Its output, `brain/rig-results/bomber-bank-trim.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid.** All four arms flew 32 fights, and every checked tick agrees with the arena's own decision. The guide option, tools and gate went in as `891fd90`. The record went in unread as `feb9ba5`, then I read it once.
+
+| arm | bombers down | jets lost (of 96) | banked share | signed pitch, banked (rad) | signed pitch, level (rad) | median absolute pitch (rad) | trigger ticks |
+|---|---|---|---|---|---|---|---|
+| beam, BASE | 1 | 95 (83 shot down, 12 collisions) | 61% | -0.0211 | -0.0041 | 0.0134 | 1,393 of 36,522 (3.8%) |
+| beam, BANK | 2 | 93 (77, 16) | 62% | -0.0096 | -0.0039 | 0.0078 | 1,545 of 34,974 (4.4%) |
+| head-on, BASE | 25 | 58 (50, 8) | 60% | -0.0160 | -0.0038 | 0.0154 | 4,329 of 29,977 (14%) |
+| head-on, BANK | 25 | 57 (51, 6) | 60% | -0.0076 | -0.0033 | 0.0072 | 4,464 of 32,626 (14%) |
+
+Pooled over beam and head-on, the median signed pitch error is -0.0180 banked and -0.0040 level in BASE, against -0.0087 and -0.0037 in BANK.
+
+**Readings:**
+1. **THE NOSE SITS LOW WHEN BANKED.** In BASE, banked ticks sit at -0.018, and level ticks at -0.004, under a quarter of that.
+2. **THE BANK TRIM LIFTS THE NOSE.** BANK's banked ticks sit at -0.0087, within the bar of half BASE's (0.0090), but only just.
+3. **NOT SHOWN.** The BANK arms downed 27 bombers against 26, short of 4 more.
+4. **NOT SHOWN.** The bank trim did not cost jets: 150 lost against 153.
+
+**Said plainly:**
+- **The trim's arithmetic is the cause of the low nose in turns.** Scaling it by cos(bank) halves the banked error and halves the median absolute pitch error on both starts.
+- **It is not why the beam start loses.** With a better nose, beam still downs 2 of 32 and loses 93 of 96 jets. 77 were shot down by the gunners, and the trigger still fires on only 4% of closing in-range ticks. Something else keeps the beam jets from getting a shot before the gunners get them. This round did not look for it.
+- **Head-on was already won on most seeds** (25 of 32), and the trim did not move it.
+- **A low offset remains in a bank** (-0.009). The trim's sideways part (sin(bank) of the offset) is not aimed, and this round did not test it.
+- **The option stays off.** No guide sets `alphaTrimBank`, so no fight outside this round changed. Making it the default would be a separate decision: it improves the aim but did not change the score here.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
