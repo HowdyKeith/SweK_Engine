@@ -374,3 +374,25 @@ Integrity passed: 33 flights, whole, and G0 on section 47's LOOM gives the chain
 - scales between 1 and 526, or a dense readout with a threshold;
 - why the azimuth band's low end flickers (the units near the front of the frame, the frame's edge, or the bridge's mosaic);
 - the onset with a speed ramp instead of a run-up.
+
+### 7.4 The 7.3 check, read (2026-12-22; the run committed unread, read once with `node tools/flyDayCarry73.mjs --read`)
+
+| row | forecast | result |
+|---|---|---|
+| K1: the key path flickers by frame 10, for both | 30% | **Yes, for both.** PASS 1 has N_act57 > 0 on flight frames 5 to 10; PASS 9 on frames 3 to 9 |
+| K2: PASS 1 alone on the card spikes | 40% | **Yes**, 5 spikes, first at frame 5 |
+| K3: RECEDE 10 then PASS 1 reproduces stage 1 | 75% | **Yes**, 5 spikes, first at frame 5 |
+| K4: PASS 8 then PASS 9 reproduces stage 1 | 75% | **Yes**, 5 spikes, first at frame 3 |
+| K5: PASS 9 alone on the card spikes | 40% | **Yes**, 5 spikes, first at frame 3 |
+
+**Reading (registered):** a start-of-flight effect on the card, which the key path's model shares (K1). **Not a carry-over.** My 7.2 candidate is ruled out.
+
+**What else this shows:**
+- Stage 1's two PASS flickers reproduce exactly on the card: same frames, same spike counts, whether a run comes first in a fresh page or follows another run. The card is deterministic here.
+- On the key path the same flights are active for 6 or 7 frames, against one frame on the card. That is a card-to-key difference near the units' threshold. Read as the cone gather's small errors (section 47's C4) moving a unit across its threshold, that is an inference, NOT CHECKED.
+
+**Where the three rounds leave the threat act:**
+1. The chain's Giant Fiber is a **one-unit detector** (8.2, H1). Every takeoff so far, in all 30 LOOM runs, came on the first frame any of the 57 units was active.
+2. A 30-degree ball that **starts to move abruptly** near the low end of the azimuth band (about 51 to 55 degrees) makes one unit flicker 3 to 5 frames after the start, in the model itself (8.2, 7.4), and so fires the Giant Fiber. The dense readout sees the same onsets.
+3. **Either 0.5 s lead-in removes it on the card**: 1b, both arms 30/30, with PASS 1 and 9 silent. The run-up, a predator already moving, is the one a demo should use.
+4. Still owed: **D3 on the rig**, for stage 1 and both 1b arms.
