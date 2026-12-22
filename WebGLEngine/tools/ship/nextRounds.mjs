@@ -5829,7 +5829,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-lineup-noslide",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-LINEUP-NOSLIDE.md): the page's line-up without the slide, against as it is, from the beam, behind and head-on at scale 2; seeds 8001-8032; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-LINEUP-NOSLIDE.md RESULT): only THE STERN IS NO WORSE WITHOUT IT shown, but without the slide the page's jets down as many or more from every start (beam 1 -> 7, stern 29 -> 30, head-on 31 -> 32) and lose fewer jets on every start (63 -> 25, 22 -> 11, 4 -> 2); the beam's +6 is short of the registered 8; head-on does not need the slide; removing it is a candidate, Keith's call, not changed",
         what: "Under the page's line-up the beam jets die on their first pass (51 of 52, about 116 m, 18 s in), hardly firing; the slide was on at only 5 of those deaths, but its effect earlier in the run is not ruled out. The plain fight's beam jets survive that pass.",
         how: "Registered: six arms, no code change (lineupPilot without slidePilot); bombers down, jets lost and times of death; four readings, with what they mean for the page written first.",
         why: "Whether the page's jets do better on the beam without the slide, and whether head-on still needs it.",

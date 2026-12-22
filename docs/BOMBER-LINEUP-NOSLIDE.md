@@ -55,3 +55,31 @@ The height round's unflyable-arm rule applies.
 - It does not try other slide settings.
 
 **Cost:** 192 fights. The tool will be `tools/ship/bomberLineupNoslide.mjs`. Its output, `brain/rig-results/bomber-lineup-noslide.json`, is committed unread, then read once with `--read`.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools and gate went in as `ed1ef20`. The record went in unread as `0a2d33c`, then I read it once.
+
+| page's jets, scale 2 | bombers down, LINEUP / NOSLIDE | jets lost (of 96), LINEUP / NOSLIDE | median time of death, LINEUP / NOSLIDE |
+|---|---|---|---|
+| beam | 1 / **7** | 63 / **25** | 17.9 s / 20.6 s |
+| stern | 29 / 30 | 22 / **11** | 15.1 s / 19.7 s |
+| head-on | 31 / 32 | 4 / 2 | 118 s / 134 s |
+
+**Readings:**
+1. **NOT SHOWN.** Without the slide the beam downs 7 against 1: 6 more, short of the 8 registered.
+2. **NOT SHOWN.** The beam jets that do die, die a median 20.6 s in against 17.9 s, not twice as late. But far fewer die: 25 lost against 63.
+3. **NOT SHOWN.** Head-on does not need the slide: 32 against 31 down, 2 against 4 jets lost.
+4. **THE STERN IS NO WORSE WITHOUT IT:** 30 against 29, and half the jets lost (11 against 22).
+
+**What it means for the page (as written before the round):**
+- Reading 1 falls short, so the registered case for "better on the beam" is not made: +6 against a bar of 8.
+- **Read plainly, though, the slide does not help anywhere.** Without it the page's jets down as many or more bombers from every start, and lose fewer jets on every start: 90 against 38 over the three.
+- Reading 3 is not shown, so there is no case for keeping the slide even head-on.
+- Removing the slide from the page's jets is a candidate. Changing the page is Keith's call. Nothing has changed.
+
+**Said plainly:**
+- **The slide was built for head-on collisions, and head-on loses nothing without it.** The line-up's re-attack, which stays, may already keep the jets apart.
+- **Without the slide the page's beam is still mostly lost:** 7 of 32 down. The slide accounts for a part of the beam's losses (38 fewer jets lost), not the beam's failure to kill.
+- **About half the deaths without the slide on the beam are collisions** (10 of 25). Whether those are jets hitting each other or the bomber was not looked at.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
