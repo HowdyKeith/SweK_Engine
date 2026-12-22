@@ -92,3 +92,33 @@ The training ran at 144d75b27 in its own worktree: 114.6 minutes at three jobs, 
 * **Described, not scored: training on VX did not show itself better on VX than training on round 6's tables.** L600, which never saw a VX table, cannot be told apart from X there (p 0.47, its ranks the higher). So on this evidence matching gravity and height gave the brain no gain that this audit can see. (L600 was also trained at a 600 s limit, X at 60 s; the two differ by more than the tables.)
 * A limit of the read: 37 to 46 percent of the balls of X, SCRIPTED and L600 ended at the 60 s limit, so differences beyond 60 s are not seen.
 * The forecasts: VR right; VA's word was the likeliest one forecast. V1's forecast stands as registered.
+
+## 7. The VPX rows, read ONCE (2026-12-22; nothing above this section was edited)
+**The job:** `gate-vpxloopvrun-be6ec87d-tqggio` on Greener at be6ec87dd, status ok, 723 s, 20 of 20 checks. The real VPX 10.9.0 Beta rev 7328 played and **ended `stalled` at 499 s**, on a ball held in Kicker1.
+
+**THE WORDS: TOO FEW BALLS WERE PLAYED TO ASK.** Keith's question (X against SCRIPTED on VPX) is not answered.
+
+| row | read | status | forecast |
+|---|---|---|---|
+| V0 | unpause 5.4 s; median tick 11.7 ms | HELD | 90 |
+| VK | 6 asks, 0 kicks | HELD by the registered rule, and hollow: see below | 85 |
+| VE | 2 of 26 escapes freed the ball | MISSED -- see below | 40 |
+| VG | 0.00 units/s^2 from 585 of 772 windows | MISSED -- not a reading of gravity, see below | 85 |
+| VP | 95.4 percent of 39,580 samples inside VX's playfield | HELD | 45 |
+| VH | 85.7 / 57.2 = 1.50 from 11 strikes (minimum 30) | NOT READ | 40 |
+| VN | NONE 5, SCRIPTED 5, X 2 counted | MISSED | 50 |
+| V1 | VN missed | NOT READ | LONGER 8, CANNOT 37, SHORTER 55 |
+| V2 | VN missed | NOT READ | 35 |
+| VT | 499 s against 3,600 | HELD | 85 |
+
+**Wrong forecasts, said plainly.** VG at 85 and VN at 50 missed, VE at 40 missed as priced. VP at 45 held.
+
+* **The stop: our script never answered an ask.** A ball lay in Kicker1 at (449, 959) from about 45,850 s to the end. The loop asked six times, 20 s apart; no `kick` line came. Round U's mended check was never exercised on VPX before this (UK was NOT READ), so this is its first test there, and it failed.
+* **Why, as far as the record says.** The check leaves without a word when it cannot read the ask file's `DateLastModified`; Round T's unmended check, which did not read it, did kick, and its `DeleteFile` evidently did not work. Both fit a script host in which `FileExists` and `OpenTextFile` work and some other file calls do not. That is my inference and NOT shown: the check swallows its error. A defect of mine: a silent exit on a failure.
+* **VK's rule let this through.** It counts kicks per ask and never requires that an ask be answered. The status stands as registered; the row says nothing good about the kick. The stand-in answers asks itself, so no gate could see it.
+* **VE counts escapes that could not work.** 24 of the 26 read were at the kicker, where a flipper reaches nothing. **At the left flipper's dead spot the escape freed the ball 2 of 2 times,** the place it was built for and where Round U's pulses freed 1 of 30. Two is below the minimum of 3 and is not a rate.
+* **VG is the held ball's.** Windows of a ball lying still read 0 and are the majority here. It does not contradict Round U's 36.3.
+* **X's balls:** 2 drained (8.1 and 18.0 s) and 4 were booked `still` (three at the left flipper's base, one at the kicker), so most of X's play went uncounted. The five counted balls each of NONE and SCRIPTED have medians 8.8 and 17.0 s. Descriptive, no test.
+* **Was it paused by hand? The record shows no sign of it.** Keith thought they may have paused it. VPX's log has one `Pausing Game`, before play began, and the trace, a record a second for all 489 s, has no gap over 1.5 s. Whether a key was pressed in the window cannot be told.
+
+**Next:** a kick that needs no file stamp and says so when a file call fails, a row that requires each ask answered, no pulse or escape at the kicker, and gravity from moving windows only. Those are new rules, so a new registration.
