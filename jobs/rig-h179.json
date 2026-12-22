@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h179",
+ "kind": "rounds",
+ "rounds": [
+  "179"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-22T20:33:41Z",
+ "commit": "32c892a7527c799723f844abb153969203300c55",
+ "by": "Greener",
+ "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter",
+ "sig": "9810ac164a7c13ae055d9311b2c7c4633740bc21d44663f9e1f1390b389f3d89"
+}
