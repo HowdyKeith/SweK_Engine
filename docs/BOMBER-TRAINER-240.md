@@ -1,0 +1,73 @@
+# Trainer fights of 240 s from every start (backlog `bomber-trainer-240`)
+
+Keith, 2026-12-22: "Register 240 s round", after the head-on round.
+
+## What is known before this round
+
+- **The page's trainer fight is 90 s** (`BF.SECONDS`); its jet fight is 300 s.
+- **Head-on, time makes it two-sided against `middle` gunners** (`docs/BOMBER-TRAINER-HEADON.md`): three trainers downed 14 of 64 bombers and five downed 40, all between 125 and 222 s. Against `regular` gunners, 0 of 64.
+- **240 s is that round's number, taken from its record after the read.** This round tests it on fresh seeds.
+- **From the beam and from behind, 90 s already decides every fight on record.** At 90 s, fights still open (the bomber and at least one trainer flying), of 32, from the trainer chance and page trainers rounds:
+
+| gunners, trainers | beam | behind | head-on | mixed |
+|---|---|---|---|---|
+| `regular`, 3 | 0 | 0 | 30 | 2 |
+| `middle`, 3 | 0 | 0 | 32 | 7 |
+| `middle`, 5 | 0 | 0 | 32 | 5 |
+| `green`, 3 | 0 | 0 | 32 | 11 |
+
+  So a longer fight can change only the head-on and mixed starts.
+- **Not flown:** the mixed start past 90 s, and `green` gunners head-on past 90 s, which the page also offers.
+
+## REGISTERED 2026-12-22, before its code and before any fight is flown
+
+**No engine or page change.** The page's trainer fight at scale 2, with `BF.build`'s default pilots and the hand gunner's rule, flown for **240 s** from `beam`, `stern`, `head-on` and `mixed`. Four setups:
+
+| setup | trainers | gunners |
+|---|---|---|
+| **REG-3** (the page's default) | 3 | `regular` |
+| **MID-3** | 3 | `middle` |
+| **MID-5** | 5 | `middle` |
+| **GRN-3** | 3 | `green` |
+
+**Seeds and size.** Fresh seeds 9301-9332. 16 arms, 512 fights. Each fight is read twice: as it stood at 90 s (today's page) and at its end.
+
+**A check, not a reading.** For the first 4 seeds of each arm, the fight is also flown at 90 s. Its end must be the 240 s fight as it stood at 90 s: the same crafts flying, the same hits, the same tick. If any differs, the round is VOID.
+
+**What is recorded, per fight:** the bomber's end and when, each trainer's end and when, the hits on the bomber and the tick the fight stopped on, with all but the times also as they stood at 90 s.
+
+**How bombers are counted:** down is shot down; survived is still airborne; rammed is lost in a collision, and is neither. The height round's unflyable-arm rule applies.
+
+**THE READINGS (fixed now):**
+1. "**EVERY START IS TWO-SIDED AT 240 S**" if, in MID-3 at 240 s, each of the four starts has at least 3 of its 32 bombers down and at least 3 survived. "**NOT SHOWN**" otherwise, naming the starts that fail.
+2. The same for MID-5, with "**(FIVE)**" added.
+3. "**THE BEAM AND BEHIND DO NOT CHANGE**" if, in all four setups, every beam and stern fight has the same crafts flying at 240 s as at 90 s. "**NOT SHOWN**" otherwise, counting those that differ.
+4. "**THE DEFAULT FIGHT STAYS HOPELESS**" if REG-3 at 240 s downs at most 3 of 128. "**NOT SHOWN**" otherwise.
+5. "**GREEN GUNNERS LOSE NEARLY EVERY BOMBER**" if fewer than 12 of GRN-3's 128 bombers survive at 240 s. "**NOT SHOWN**" otherwise.
+
+**What the readings mean (written now):**
+- **1 shown, and 3:** 240 s gives the page's `middle` trainer fight a contest from every start and leaves the beam and behind as they are. That is the case for lengthening the page. Keith's call.
+- **1 not shown because a start has too few down:** 240 s is not enough there. **Because too few survive:** the length overshoots there.
+- **4 shown:** a person who changes nothing on the page still sees the trainers lose, only for longer when they start head-on. The default gunners would be a separate decision.
+- **5 shown:** at 240 s `green` stops being a contest, and `middle` is the skill to recommend.
+
+**Also reported, per arm:** bombers down, survived and rammed at 90 and 240 s; fights still open at 90 and at 240 s; the median length of the fight; trainers lost, by how.
+
+**Expectations (written first):**
+
+| expectation | weight |
+|---|---|
+| Reading 1 | 75 |
+| Reading 2 | 80 |
+| Reading 3 | 85 |
+| Reading 4 | 90 |
+| Reading 5 | 65 |
+| The 90 s check holds | 97 |
+| No arm unflyable | 95 |
+
+**What it will not say.**
+- `perfect` and `ace` gunners are not flown. They are stronger than `regular`, which has stopped the trainers at every length so far.
+- It covers the page's default pilots, not the trained brains in the page's box, and scale 2 only.
+- It does not say whether a person wants to watch four minutes; the page's speed box goes to 8x.
+
+**Cost:** 512 fights of up to 240 s, plus 64 of 90 s for the check. The tool will be `tools/ship/bomberTrainer240.mjs`, and it can fly the seeds in parallel shares. Its output, `brain/rig-results/bomber-trainer-240.json`, is committed unread, then read once with `--read`.
