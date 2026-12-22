@@ -1,0 +1,115 @@
+{
+ "round": "H156",
+ "mn9": [
+  {
+   "id": "720575940660219265",
+   "side": "right",
+   "cell_type": "CB0701",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 0,
+   "ontoOther": 1
+  },
+  {
+   "id": "720575940618238523",
+   "side": "left",
+   "cell_type": "CB0701",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 0,
+   "ontoOther": 0
+  }
+ ],
+ "cb": [
+  {
+   "id": "720575940621261296",
+   "side": "right",
+   "cell_type": "CB0493",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 11,
+   "ontoOther": 321
+  },
+  {
+   "id": "720575940632252743",
+   "side": "left",
+   "cell_type": "CB0493",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 281,
+   "ontoOther": 10
+  }
+ ],
+ "dn": [
+  {
+   "id": "720575940615023535",
+   "side": "right",
+   "cell_type": "DNge062",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 6,
+   "ontoOther": 631
+  },
+  {
+   "id": "720575940627099338",
+   "side": "left",
+   "cell_type": "DNge062",
+   "status": "",
+   "completed": "True",
+   "inConnectome": true,
+   "ontoShiu": 561,
+   "ontoOther": 11
+  }
+ ],
+ "cbFocus": {
+  "id": "720575940632252743",
+  "side": "left",
+  "cell_type": "CB0493",
+  "status": "",
+  "completed": "True",
+  "inConnectome": true,
+  "ontoShiu": 281,
+  "ontoOther": 10
+ },
+ "dnFocus": {
+  "id": "720575940627099338",
+  "side": "left",
+  "cell_type": "DNge062",
+  "status": "",
+  "completed": "True",
+  "inConnectome": true,
+  "ontoShiu": 561,
+  "ontoOther": 11
+ },
+ "checks": [
+  {
+   "name": "1 the files match their pins",
+   "ok": true
+  },
+  {
+   "name": "2 both MN9, 720575940632252743 and 720575940627099338 are in both tables, typed CB0493 and DNge062",
+   "ok": true
+  },
+  {
+   "name": "3 720575940632252743 makes 281 synapses onto Shiu's MN9",
+   "ok": true,
+   "detail": "281"
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "partners": [
+   "720575940621261296"
+  ],
+  "partnerOntoOther": 321,
+  "dnPartners": [
+   "720575940615023535"
+  ],
+  "verdict": "MIRRORED"
+ }
+}

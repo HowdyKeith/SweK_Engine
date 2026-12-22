@@ -9,9 +9,13 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as R from "./tsncRig.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+// v4951 (the ship): through cliArgs.parseOrExit -- an unknown or misspelt option, or one with no value, is refused with exit 2 before anything runs,
+// where the old indexOf reader ran on a silent default (cliArgs-selfcheck section 7 found it at the merge).
+const CLI = parseOrExit("tsncRigStudy", { values: { "--preset": "string", "--cache": "string" } }).values;
+const arg = (k, d) => (k in CLI ? CLI[k] : d);
 const preset = arg("--preset", ""), cache = arg("--cache", path.join(os.homedir(), ".swek", "peerjobs", "cache", "tsnc-own-sets-" + preset));
 if (!R.PRESETS[preset]) { console.error(`tsncRigStudy: --preset needs one of ${Object.keys(R.PRESETS).join(", ")}`); process.exit(2); }
 const home = path.join(os.homedir(), ".swek", "tsnc");

@@ -90,9 +90,20 @@ const rows = D.decisionIndex(ENG);
         "it CANNOT tell a decision from a description, and a filter built on that would HIDE work -- the exact " +
         "opposite of the point. v3103: a report is where a real judgement goes when source alone cannot decide");
 
+    // *** v4950 -- THE CEILING WAS A TYPED 60 AGAINST A DENOMINATOR OF ~579, AND THE TREE HAS 3,048. *** It was
+    // written at v3845 as a stand-in for "most of the gates" (60 of 579 is 10.4 percent), and a typed number does
+    // not follow the tree: the index reached exactly 60 when the merge of the other chats' branches brought two
+    // gates whose headers close a question, and the row went red about a count rather than about the marks.
+    // The ceiling is now a tenth of the tree's derived gate count, which is the proportion it was set at -- so
+    // it is LOOSER in absolute terms (304 now) and says so here, and the row's job, to go red if the marks
+    // start measuring "is a gate", is unchanged: at 3,048 gates it takes 305 matching headers to trip it. The
+    // count read is the one the knowledge index prints (enumerateGates), not a second definition of a gate.
+    // SABOTAGED: the divisor 10 -> 100000 (a ceiling of 1) -> this row RED by name (60 of 3048); restored md5-identical.
+    const { enumerateGates } = await import(pathToFileURL(path.join(HERE, "gateSweep.mjs")).href);
+    const treeGates = enumerateGates().length, ceiling = Math.ceil(treeGates / 10);
     ok("...and a header with no closure mark is not indexed",
-        rows.length < 60,
-        rows.length + " of ~579 gates. If most matched, the marks would be measuring 'is a gate' rather than " +
+        rows.length < ceiling,
+        rows.length + " of " + treeGates + " gates (a tenth is " + ceiling + "). If most matched, the marks would be measuring 'is a gate' rather than " +
         "'records a decision', and the index would be a directory listing with extra steps");
 }
 

@@ -216,7 +216,10 @@ const C = {
     add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
     mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
     div: (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; },
-    sqrt: (a) => { const r = Math.sqrt(a[0]); return [r, r > 0 ? a[1] / (2 * r) : 0]; },   // first order in the imaginary part
+    // first order in the imaginary part. The real part is clamped at 0: a squared length formed as re^2 - im^2 reads
+    // -1e-60 when re is exactly 0 (no tangential motion), and Math.sqrt of that was NaN (found 2026-12-15 when the lab
+    // fed NeDO the exact gradient on FOLD). Wherever the real part is >= 0 the result is unchanged, bit for bit.
+    sqrt: (a) => { const r = Math.sqrt(Math.max(a[0], 0)); return [r, r > 0 ? a[1] / (2 * r) : 0]; },
     k: (v) => [v, 0],
     clamp01: (a) => (a[0] < 0 ? [0, 0] : a[0] > 1 ? [1, 0] : a),
 };
@@ -390,27 +393,36 @@ export function planeTruncationT(v, dv, n, d, gamma, minDist = 0) {
 const pairEps = (a, b, c, d) => separationEps(Math.max(1, Math.max(V.amax(a), V.amax(b)), Math.max(V.amax(c), V.amax(d))));
 
 // origin: the positions the move starts from; disp: the proposed move. Returns fractions (Float64Array, 1 = no cut).
-export function datFractions(origin, disp, pairs, faces, edges, gamma) {
+// H137: onPair(kind, index, status), optional, reports each pair's fate -- "box" (boxes apart), "zero" (no motion),
+// "uncertified" (no separating plane) or "cut" (a plane, clipping applied); it changes nothing.
+export function datFractions(origin, disp, pairs, faces, edges, gamma, onPair = null) {
     const n = origin.length / 3, fr = new Float64Array(n).fill(1);
     const clip = (i, p, d, nrm, plane, eps) => { const t = planeTruncationT(p, d, nrm, plane, gamma, eps); if (t < 1) fr[i] = Math.min(fr[i], t); };
     const zero = (ds) => ds.every((d) => V.len2(d) === 0);
-    for (const [v, f] of pairs.vt) {
+    const tell = onPair || (() => {});
+    for (let pi = 0; pi < pairs.vt.length; pi++) {
+        const [v, f] = pairs.vt[pi];
         const ids = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]];
         const pv = pt(origin, v), dv = pt(disp, v), P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
-        if (separated(boxOf([pv], [dv]), boxOf(P, D)) || zero([dv, ...D])) continue;
+        if (separated(boxOf([pv], [dv]), boxOf(P, D))) { tell("vt", pi, "box"); continue; }
+        if (zero([dv, ...D])) { tell("vt", pi, "zero"); continue; }
         const eps = pairEps(pv, P[0], P[1], P[2]), sep = vtSeparator(pv, P[0], P[1], P[2], eps);
-        if (!(sep.gap > 0)) continue;
+        if (!(sep.gap > 0)) { tell("vt", pi, "uncertified"); continue; }
+        tell("vt", pi, "cut");
         const vApp = Math.max(-V.dot(sep.n, dv), 0), tApp = Math.max(V.dot(sep.n, D[0]), V.dot(sep.n, D[1]), V.dot(sep.n, D[2]), 0);
         const plane = divisionPlane(sep.n, sep.support, sep.gap, vApp, tApp, eps), neg = V.scale(-1, sep.n);
         clip(v, pv, dv, sep.n, plane, eps);
         ids.forEach((i, k) => clip(i, P[k], D[k], neg, plane, eps));
     }
-    for (const [ea, eb] of pairs.ee) {
+    for (let pi = 0; pi < pairs.ee.length; pi++) {
+        const [ea, eb] = pairs.ee[pi];
         const ids = [edges[2 * ea], edges[2 * ea + 1], edges[2 * eb], edges[2 * eb + 1]];
         const P = ids.map((i) => pt(origin, i)), D = ids.map((i) => pt(disp, i));
-        if (separated(boxOf(P.slice(0, 2), D.slice(0, 2)), boxOf(P.slice(2), D.slice(2))) || zero(D)) continue;
+        if (separated(boxOf(P.slice(0, 2), D.slice(0, 2)), boxOf(P.slice(2), D.slice(2)))) { tell("ee", pi, "box"); continue; }
+        if (zero(D)) { tell("ee", pi, "zero"); continue; }
         const eps = pairEps(P[0], P[1], P[2], P[3]), sep = eeSeparator(P[0], P[1], P[2], P[3], eps);
-        if (!(sep.gap > 0)) continue;
+        if (!(sep.gap > 0)) { tell("ee", pi, "uncertified"); continue; }
+        tell("ee", pi, "cut");
         const aApp = Math.max(-V.dot(sep.n, D[0]), -V.dot(sep.n, D[1]), 0), bApp = Math.max(V.dot(sep.n, D[2]), V.dot(sep.n, D[3]), 0);
         const plane = divisionPlane(sep.n, sep.support, sep.gap, aApp, bApp, eps), neg = V.scale(-1, sep.n);
         clip(ids[0], P[0], D[0], sep.n, plane, eps); clip(ids[1], P[1], D[1], sep.n, plane, eps);
@@ -421,7 +433,10 @@ export function datFractions(origin, disp, pairs, faces, edges, gamma) {
 
 // Edge-triangle intersections (H107's measure): a segment through a triangle, sharing no vertex with it. With a
 // filter (filterKeys), also counts those in DAT's scope: a crossing is OUT of scope when both of the edge's ends are
-// filtered against the triangle, since DAT never sees such a pair (H107, amendment 2). Returns { all, inScope }.
+// filtered against the triangle, since DAT never sees such a pair (H107, amendment 2). Returns { all, inScope, visible }.
+// FROM H138 ON, CHECKS READ `visible`: a crossing none of whose 5 witnesses is filtered. H137 found that every DRAPE
+// crossing `inScope` counts entered through a filtered witness, so inScope counts crossings DAT is told not to look at.
+// inScope stays, unchanged, so H107-H137 reproduce; nothing new should be graded on it.
 export function intersections(x, faces, edges, filter = null) {
     const nf = faces.length / 3, ne = edges.length / 2, cell = 0.03, grid = new Map(), key = (i, j, k) => `${i},${j},${k}`;
     for (let f = 0; f < nf; f++) {
@@ -429,7 +444,15 @@ export function intersections(x, faces, edges, filter = null) {
         for (let i = Math.floor(lo[0] / cell); i <= Math.floor(hi[0] / cell); i++) for (let j = Math.floor(lo[1] / cell); j <= Math.floor(hi[1] / cell); j++)
             for (let k = Math.floor(lo[2] / cell); k <= Math.floor(hi[2] / cell); k++) { const kk = key(i, j, k); let l = grid.get(kk); if (!l) grid.set(kk, (l = [])); l.push(f); }
     }
-    let count = 0, inScope = 0;
+    let count = 0, inScope = 0, visible = 0;
+    // H138: visible -- none of the crossing's 5 witnesses (the edge's ends against the triangle, the edge against the
+    // triangle's three edges) is filtered, so every way it could have entered is one DAT watches.
+    let sides = null;
+    if (filter) {
+        const ek = new Map(), k2 = (u, w) => (u < w ? u * 4194304 + w : w * 4194304 + u);
+        for (let q = 0; q < ne; q++) ek.set(k2(edges[2 * q], edges[2 * q + 1]), q);
+        sides = (f) => { const t = [faces[3 * f], faces[3 * f + 1], faces[3 * f + 2]]; return [ek.get(k2(t[0], t[1])), ek.get(k2(t[1], t[2])), ek.get(k2(t[2], t[0]))]; };
+    }
     for (let e = 0; e < ne; e++) {
         const a = edges[2 * e], b = edges[2 * e + 1], A = pt(x, a), B = pt(x, b), seen = new Set();
         const lo = [0, 1, 2].map((q) => Math.min(A[q], B[q])), hi = [0, 1, 2].map((q) => Math.max(A[q], B[q]));
@@ -441,10 +464,11 @@ export function intersections(x, faces, edges, filter = null) {
                 if (segmentHitsTriangle(A, B, pt(x, t[0]), pt(x, t[1]), pt(x, t[2]))) {
                     count++;
                     if (filter && !(filter.vt.has(a * nf + f) && filter.vt.has(b * nf + f))) inScope++;
+                    if (filter && !filter.vt.has(a * nf + f) && !filter.vt.has(b * nf + f) && sides(f).every((g) => g === undefined || !filter.ee.has(e * ne + g))) visible++;
                 }
             }
     }
-    return { all: count, inScope: filter ? inScope : null };
+    return { all: count, inScope: filter ? inScope : null, visible: filter ? visible : null };
 }
 // Moller-Trumbore on the segment A->B, parameter strictly inside (0, 1) and the hit strictly inside the triangle.
 export function segmentHitsTriangle(A, B, p0, p1, p2) {

@@ -1,0 +1,224 @@
+{
+ "source": "H114: NeDO's trainer (train.py --config train-b4.yaml, unmodified; batch_size 4) on NVIDIA GeForce GTX 1080, 8192 MiB; weights_500000.pt",
+ "upstreamCommit": "5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4",
+ "licence": "Apache-2.0",
+ "checkpointSha256": "f1f0922afd6fc00c1a9a1548fcdf0a4748049c71c58a43ea864bc3bc593272ff",
+ "binSha256": "51b0adcccfdfe97d0b0c3dd0189b41594a48df6fa3280cf51927be3d20c12979",
+ "config": {
+  "width": 96,
+  "depth": 1,
+  "initial_scale": 0.0001
+ },
+ "parameters": 113574,
+ "tensors": [
+  {
+   "name": "input_encoder.0.weight",
+   "shape": [
+    96,
+    9
+   ],
+   "offset": 0,
+   "count": 864
+  },
+  {
+   "name": "input_encoder.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 864,
+   "count": 96
+  },
+  {
+   "name": "input_encoder.2.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 960,
+   "count": 9216
+  },
+  {
+   "name": "input_encoder.2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 10176,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm1.weight",
+   "shape": [
+    96
+   ],
+   "offset": 10272,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm1.bias",
+   "shape": [
+    96
+   ],
+   "offset": 10368,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.projection.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 10464,
+   "count": 9216
+  },
+  {
+   "name": "blocks.0.projection.bias",
+   "shape": [
+    96
+   ],
+   "offset": 19680,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm2.weight",
+   "shape": [
+    96
+   ],
+   "offset": 19776,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.norm2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 19872,
+   "count": 96
+  },
+  {
+   "name": "blocks.0.mlp.0.weight",
+   "shape": [
+    384,
+    96
+   ],
+   "offset": 19968,
+   "count": 36864
+  },
+  {
+   "name": "blocks.0.mlp.0.bias",
+   "shape": [
+    384
+   ],
+   "offset": 56832,
+   "count": 384
+  },
+  {
+   "name": "blocks.0.mlp.2.weight",
+   "shape": [
+    96,
+    384
+   ],
+   "offset": 57216,
+   "count": 36864
+  },
+  {
+   "name": "blocks.0.mlp.2.bias",
+   "shape": [
+    96
+   ],
+   "offset": 94080,
+   "count": 96
+  },
+  {
+   "name": "output_norm.weight",
+   "shape": [
+    96
+   ],
+   "offset": 94176,
+   "count": 96
+  },
+  {
+   "name": "output_norm.bias",
+   "shape": [
+    96
+   ],
+   "offset": 94272,
+   "count": 96
+  },
+  {
+   "name": "direction_head.0.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 94368,
+   "count": 9216
+  },
+  {
+   "name": "direction_head.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 103584,
+   "count": 96
+  },
+  {
+   "name": "direction_head.2.weight",
+   "shape": [
+    3,
+    96
+   ],
+   "offset": 103680,
+   "count": 288
+  },
+  {
+   "name": "direction_head.2.bias",
+   "shape": [
+    3
+   ],
+   "offset": 103968,
+   "count": 3
+  },
+  {
+   "name": "scale_head.0.weight",
+   "shape": [
+    96,
+    96
+   ],
+   "offset": 103971,
+   "count": 9216
+  },
+  {
+   "name": "scale_head.0.bias",
+   "shape": [
+    96
+   ],
+   "offset": 113187,
+   "count": 96
+  },
+  {
+   "name": "scale_head.2.weight",
+   "shape": [
+    3,
+    96
+   ],
+   "offset": 113283,
+   "count": 288
+  },
+  {
+   "name": "scale_head.2.bias",
+   "shape": [
+    3
+   ],
+   "offset": 113571,
+   "count": 3
+  }
+ ],
+ "trainedStep": 500000,
+ "checkpointMatchesWeights": true,
+ "trainedWith": {
+  "steps": 500000,
+  "seed": 317,
+  "batch": 4,
+  "pool": 12
+ }
+}

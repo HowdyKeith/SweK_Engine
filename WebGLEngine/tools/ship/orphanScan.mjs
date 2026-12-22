@@ -189,6 +189,15 @@ const REPORT_MODULE = {
     "render/exactHash.mjs": "the sin-hash census -- SHADER_SINHASH_V4578 names every site the idiom survives " +
         "at, classified by what its hash feeds, including a `notLoaded` list of files nothing loads. Every " +
         "path in the module is inside that record; the arithmetic it exports refers to no file at all",
+    // v4950 -- *** THE SIXTH FACE, AND IT HAD BEEN READ AS PROGRESS FOR TWO HUNDRED VERSIONS WITHOUT ANYBODY RE-TIMING THE GATE. ***
+    // orphanSets.mjs (v4673) records the orphan census BY NAME -- hundreds of module paths as string data, so a ratchet can say WHICH
+    // one moved -- and six of the seven files the orphan baseline suppresses are among them. orphanScan read each name as a mention and
+    // the six stopped being candidates; baselineHygiene-selfcheck then called them stale and prescribed deleting the baseline entries,
+    // exactly the v4571 outcome with a different record. Nobody saw it because that gate costs minutes, sits over the quick sweep's
+    // budget, and its last reading (2026-09-09, green) predates the record. Naming a path IS this module's job, as it is redCensus's.
+    "tools/ship/orphanSets.mjs": "the recorded sets of the orphan census -- it names every module of its populations by path, as " +
+        "data, so the ratchets can report WHICH one moved; the paths are the record's contents and none is loaded from it, so a name " +
+        "held here is a census row and not a call site",
     "tools/ship/gateSweep.mjs": "the sweep's closings -- each `since<N>` entry records which gates a round " +
         "added and swept, so 348 gate paths sit in it as history. The phase-2 runner takes its work from " +
         "argv and a TSV, never from those arrays: a record of what was swept is not a call site",

@@ -1,0 +1,230 @@
+{
+ "round": "H157",
+ "n": 138639,
+ "sugarFound": 20,
+ "mn9": {
+  "found": 2,
+  "shiuIsRight": true
+ },
+ "annotated": {
+  "sugar": 20,
+  "mn9": 2
+ },
+ "base": {
+  "trials": [
+   [
+    60,
+    98
+   ],
+   [
+    59,
+    98
+   ],
+   [
+    69,
+    108
+   ],
+   [
+    62,
+    96
+   ],
+   [
+    61,
+    89
+   ],
+   [
+    57,
+    91
+   ],
+   [
+    57,
+    91
+   ],
+   [
+    57,
+    92
+   ],
+   [
+    60,
+    97
+   ],
+   [
+    60,
+    93
+   ]
+  ],
+  "finite": true,
+  "shiu": 95.3,
+  "other": 60.2
+ },
+ "drive": {
+  "right": 51934.79999999999,
+  "left": 26400.9
+ },
+ "split": {
+  "diff": 25533.899999999987,
+  "rows": [
+   {
+    "key": "DNge062",
+    "right": 20768.4,
+    "left": 1605.8999999999999,
+    "diff": 19162.5,
+    "share": 0.7504729007319685
+   },
+   {
+    "key": "CB0493",
+    "right": 17403.2,
+    "left": 10718.5,
+    "diff": 6684.700000000001,
+    "share": 0.2617970619451006
+   },
+   {
+    "key": "DNge051",
+    "right": -13721.7,
+    "left": -17734.4,
+    "diff": 4012.7000000000007,
+    "share": 0.1571518647758471
+   },
+   {
+    "key": "CB0553",
+    "right": 27323.8,
+    "left": 29611.2,
+    "diff": -2287.4000000000015,
+    "share": -0.08958286826532581
+   },
+   {
+    "key": "DNge059",
+    "right": 3032.4,
+    "left": 5074.5,
+    "diff": -2042.1,
+    "share": -0.07997603186352265
+   }
+  ]
+ },
+ "sides": {
+  "left": 20,
+  "right": 0,
+  "other": 0,
+  "twentyFirst": null
+ },
+ "leftOnly": {
+  "trials": [
+   [
+    60,
+    98
+   ],
+   [
+    59,
+    98
+   ],
+   [
+    69,
+    108
+   ],
+   [
+    62,
+    96
+   ],
+   [
+    61,
+    89
+   ],
+   [
+    57,
+    91
+   ],
+   [
+    57,
+    91
+   ],
+   [
+    57,
+    92
+   ],
+   [
+    60,
+    97
+   ],
+   [
+    60,
+    93
+   ]
+  ],
+  "finite": true,
+  "shiu": 95.3,
+  "other": 60.2
+ },
+ "rightOnly": {
+  "trials": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "finite": true,
+  "shiu": 0,
+  "other": 0
+ },
+ "checks": [
+  {
+   "name": "1 the files match their pins; 20 sugar GRNs and both MN9 found",
+   "ok": true
+  },
+  {
+   "name": "2 the base arm's trials equal Greener's H142 trials 0-9 exactly",
+   "ok": true
+  },
+  {
+   "name": "3 every sugar GRN and both MN9 are in the annotations table",
+   "ok": true
+  },
+  {
+   "name": "4 every voltage finite",
+   "ok": true
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "ratio": 1.9671602104473707,
+  "inDrive": true,
+  "top": "DNge062",
+  "verdict": "IN THE DRIVE"
+ },
+ "seconds": 110.947
+}

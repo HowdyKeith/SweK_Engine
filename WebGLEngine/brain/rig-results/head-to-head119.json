@@ -65,33 +65,33 @@
    "side": 21,
    "n": 441,
    "reps": 20,
-   "jsMs": 113.78179,
-   "oneMs": 37.93543499999996,
-   "wideMs": 22.23485499999997
+   "jsMs": 124.55727999999999,
+   "oneMs": 26.350604999999995,
+   "wideMs": 3.006795000000011
   },
   {
    "side": 41,
    "n": 1681,
    "reps": 20,
-   "jsMs": 407.35275999999993,
-   "oneMs": 66.36656999999995,
-   "wideMs": 100.35776999999999
+   "jsMs": 456.527685,
+   "oneMs": 60.37793499999989,
+   "wideMs": 6.297470000000066
   },
   {
    "side": 81,
    "n": 6561,
    "reps": 20,
-   "jsMs": 1640.2854599999998,
-   "oneMs": 249.17065999999977,
-   "wideMs": 431.65872499999966
+   "jsMs": 1649.394345,
+   "oneMs": 240.69805000000014,
+   "wideMs": 24.790194999999947
   },
   {
    "side": 161,
    "n": 25921,
    "reps": 20,
-   "jsMs": 6548.24875,
-   "oneMs": 1280.0749450000003,
-   "wideMs": 1936.6032949999994
+   "jsMs": 6680.90071,
+   "oneMs": 922.6736050000006,
+   "wideMs": 84.52420500000008
   }
  ],
  "report": [
@@ -103,15 +103,15 @@
   "IDENTITY sheet 41x41 (1681 vertices): bit-identical",
   "IDENTITY sheet 81x81 (6561 vertices): bit-identical",
   "IDENTITY sheet 161x161 (25921 vertices): bit-identical",
-  "TIMING 21x21 (441 vertices), 20 calls after 3 warm-up: WIDE 22.23 ms, ONE 37.94 ms, JavaScript 113.78 ms",
-  "TIMING 41x41 (1681 vertices), 20 calls after 3 warm-up: WIDE 100.36 ms, ONE 66.37 ms, JavaScript 407.35 ms",
-  "TIMING 81x81 (6561 vertices), 20 calls after 3 warm-up: WIDE 431.66 ms, ONE 249.17 ms, JavaScript 1640.29 ms",
-  "TIMING 161x161 (25921 vertices), 20 calls after 3 warm-up: WIDE 1936.60 ms, ONE 1280.07 ms, JavaScript 6548.25 ms",
+  "TIMING 21x21 (441 vertices), 20 calls after 3 warm-up: WIDE 3.01 ms, ONE 26.35 ms, JavaScript 124.56 ms",
+  "TIMING 41x41 (1681 vertices), 20 calls after 3 warm-up: WIDE 6.30 ms, ONE 60.38 ms, JavaScript 456.53 ms",
+  "TIMING 81x81 (6561 vertices), 20 calls after 3 warm-up: WIDE 24.79 ms, ONE 240.70 ms, JavaScript 1649.39 ms",
+  "TIMING 161x161 (25921 vertices), 20 calls after 3 warm-up: WIDE 84.52 ms, ONE 922.67 ms, JavaScript 6680.90 ms",
   "PASS  CHECK 1 THE ADAPTER IS HARDWARE (NOT SWIFTSHADER, LLVMPIPE, LAVAPIPE, MICROSOFT BASIC RENDER OR SOFTWARE)",
   "PASS  CHECK 2 BOTH KERNELS RAN ON ALL 3 FIXTURES AND 4 SHEETS, EVERY VALUE FINITE",
   "PASS  CHECK 3 EVERY TIMING IS A FINITE POSITIVE MS OVER 20 CALLS AT EACH OF 21, 41, 81, 161",
   "PASS  CHECK 4 THE WEIGHTS ARE H97'S FILE (SHA, CHECKPOINT AND COUNT AS ITS MANIFEST)",
   "PASS  CHECK 5 CONTROL: ONE'S 21/41/81 TIMINGS ARE WITHIN A FACTOR OF 2 OF H103'S ON THE SAME CARD",
-  "VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7; WIDE PER CALL: 21X21 22.2 MS / 41X41 100.4 MS / 81X81 431.7 MS / 161X161 1936.6 MS AGAINST ONE 37.9 / 66.4 / 249.2 / 1280.1 MS (1.7x / 0.7x / 0.6x / 0.7x); WIDE AGAINST JAVASCRIPT: 5.1x / 4.1x / 3.8x / 3.4x"
+  "VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7; WIDE PER CALL: 21X21 3.0 MS / 41X41 6.3 MS / 81X81 24.8 MS / 161X161 84.5 MS AGAINST ONE 26.4 / 60.4 / 240.7 / 922.7 MS (8.8x / 9.6x / 9.7x / 10.9x); WIDE AGAINST JAVASCRIPT: 41.4x / 72.5x / 66.5x / 79.0x"
  ]
 }

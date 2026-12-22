@@ -8,6 +8,9 @@
 // FOLLOW-UP 34 of brain/SUB_FIELD_NAV_WIP.md, held to its word before HELD34 is flown: the constants; the floor by hand (the crest, the profile, the flat floor); the noise (deterministic, zero mean, the sd asked); the flight (sonarSd 0 is the old flight; unknown condition refused);
 // the study (the registered judgements by hand, the degeneracy check, the command's arguments).
 "use strict";
+// v4951 (the ship's rig verify) -- the --write row compared the command's NATIVE path (path.join) with a forward-slash endsWith, so it went red on the win32 rig;
+// it now normalises separators before comparing. SABOTAGE (run, then tools/ship/subRoughFloorStudy.mjs restored md5-identical): its output file named .json
+// instead of .jsonl -> 2 RED, by name: the arms row and this write row, on linux.
 import * as R from "./subRoughFloor.mjs";
 import * as T from "./subTerrain3dNav.mjs";
 import * as H from "./subHardNav.mjs";
@@ -119,7 +122,7 @@ console.log("\n5. THE STUDY");
     const errs = []; const cmd = (a, io = {}) => S.command(a, { out: () => {}, err: (m) => errs.push(m), flights: () => [], ...io });
     ok("!! the command refuses an unknown set, an unknown argument, --write with dev, --write with --seeds, a bad --seeds", cmd(["--set", "x"]) === 2 && cmd(["--bogus"]) === 2 && cmd(["--write"], { writeFile: () => {} }) === 2 && cmd(["--set", "held34", "--seeds", "3", "--write"]) === 2 && cmd(["--seeds", "0"]) === 2 && cmd(["--seeds", "2.5"]) === 2);
     let wrote = null; const lines = [];
-    ok("--set held34 --write writes one line per flight to the file", cmd(["--set", "held34", "--write"], { out: (m) => lines.push(m), flights: (s) => [{ seed: s[0], condition: "exact", arm: "any", path: 1, status: "reached", reached: true, chord: 1, t: 1, dives: 0 }], writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote && wrote[0].endsWith("brain/subRoughFloorHeld34.jsonl") && wrote[1].trim().split("\n").length === 1 && JSON.parse(wrote[1]).set === "held34");
+    ok("--set held34 --write writes one line per flight to the file", cmd(["--set", "held34", "--write"], { out: (m) => lines.push(m), flights: (s) => [{ seed: s[0], condition: "exact", arm: "any", path: 1, status: "reached", reached: true, chord: 1, t: 1, dives: 0 }], writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote && wrote[0].replace(/\\/g, "/").endsWith("brain/subRoughFloorHeld34.jsonl") && wrote[1].trim().split("\n").length === 1 && JSON.parse(wrote[1]).set === "held34");
     ok("a real set prints the expectations; DEV does not", lines.some((l) => l.includes("expectation (about")) && (() => { const d = []; cmd(["--set", "dev"], { out: (m) => d.push(m) }); return !d.some((l) => l.includes("expectation (about")); })());
 }
 console.log(`\n${fails === 0 ? "all checks pass" : fails + " FAILED"}`);

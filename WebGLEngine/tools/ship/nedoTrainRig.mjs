@@ -25,7 +25,9 @@ import * as X97 from "./headToHead97.mjs";
 
 export const NEDO_COMMIT = "5f9e94f", MIN_GPU_MIB = 10240, FULL_STEPS = 500000, PARAMETERS = 113574, WITHIN = 2;
 export const DATASETS = Object.freeze(["SMPL_python_v.1.1.0", "hood_data", "ccraft_data", "vto-dataset"]);
-export const CACHES = Object.freeze({ hood: 7, ccraft: 8, motions: 56 });   // train.yaml's garment lists; the README's 56 motion sequences
+export const CACHES = Object.freeze({ hood: 7, ccraft: 8, motions: 55 });   // train.yaml's garment lists; the 55 dress_shape01_*.pkl in vto-dataset
+// (commit 2386902), which prepare_data.py converts one for one. NeDO's README says 56; that repository has never held 56, so the
+// earlier 56 here was unreachable -- corrected 2026-12-19 after Greener's run read 55 of 56.
 export const REPRO_IDS = Object.freeze(X97.NEDO_ITERS.map((k) => `NEDO-REPRO-${k}`));
 export const ARM_IDS = Object.freeze([...X97.ARM_IDS, ...REPRO_IDS]);
 const XPBD_IDS = X97.NEDO_ITERS.map((k) => `XPBD-MATCHED-${k}`);
@@ -69,9 +71,13 @@ export function prereqs(probe, variant = VARIANTS["100"]) {
     return [
         { id: "1 GPU", ok: big.length > 0, what: big.length ? `${big[0].name}, ${big[0].mib} MiB` : (p.gpus || []).length ? `no GPU with ${MIN} MiB (${p.gpus.map((g) => `${g.name} ${g.mib} MiB`).join(", ")})` : "nvidia-smi lists no GPU",
           fix: `an NVIDIA GPU with at least ${MIN} MiB, its driver, and nvidia-smi on the PATH` },
-        { id: "2 PYTHON", ok: !!(py && i0(py.torch) && py.cuda === true && i0(py.warp) && i0(py.triton)),
-          what: py ? `torch ${py.torch || "missing"}${py.cuda === true ? " (CUDA)" : " (no CUDA)"}, warp ${py.warp || "missing"}, triton ${py.triton || "missing"}` : "no Python ran the probe",
-          fix: "a Python with PyTorch built for CUDA, NVIDIA Warp and Triton (pip install -e . in NeDO's clone); name it with SWEK_NEDO_PYTHON" },
+        // 2026-12-16: and a Triton kernel compiled and ran on the card (with NeDO's libdevice import): installed is not enough on a card
+        // Triton may not build for (a GTX 1080 is compute capability 6.1)
+        { id: "2 PYTHON", ok: !!(py && i0(py.torch) && py.cuda === true && i0(py.warp) && i0(py.triton) && py.tritonRuns === true),
+          what: py ? `torch ${py.torch || "missing"}${py.cuda === true ? " (CUDA)" : " (no CUDA)"}, warp ${py.warp || "missing"}, triton ${py.triton || "missing"}` +
+                (py.cc ? `; compute capability ${py.cc}` : "") + (py.tritonRuns === true ? "; a Triton kernel ran" : py.tritonRuns === false ? `; a Triton kernel FAILED: ${py.tritonError || "no reason given"}` : "") : "no Python ran the probe",
+          fix: py && py.tritonRuns === false ? "Triton installed but could not run a kernel on this card -- NeDO's training cannot run here as written (its fused kernels are Triton); a newer card, or a Triton build for it"
+             : "a Python with PyTorch built for CUDA, NVIDIA Warp and Triton (pip install -e . in NeDO's clone); name it with SWEK_NEDO_PYTHON" },
         { id: "3 NEDO", ok: i0(p.head) && p.head.startsWith(NEDO_COMMIT), what: i0(p.head) ? `HEAD ${p.head.slice(0, 7)}` : "no clone at <home>/nedo",
           fix: `git clone https://github.com/zhojyu/nedo <home>/nedo && git -C <home>/nedo checkout ${NEDO_COMMIT}` },
         { id: "4 DATASETS", ok: missingSets.length === 0, what: missingSets.length ? `missing ${missingSets.join(", ")}` : "all four",

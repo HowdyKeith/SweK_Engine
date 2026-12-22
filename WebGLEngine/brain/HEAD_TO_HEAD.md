@@ -5242,7 +5242,8 @@ The network call alone, not a whole solver step (DAT, pairs and the rest stay wh
 
 
 ## Round H119, RESULT (2026-12-20): THE WHOLE-CARD KERNEL GIVES THE SAME NUMBERS BUT IS NOT FASTER -- IT IS 1.7x FASTER AT 21x21 AND ABOUT 0.6-0.7x (SLOWER) AT 41, 81 AND 161
-Run by hand on Greener's rig (`node tools/ship/headToHead119Cmd.mjs read`, not through the peer queue): NVIDIA GeForce GTX 1080 (pascal, D3D12, driver 32.0.15.8180). Raw results: `brain/rig-results/head-to-head119.json`.
+Run by hand on Greener's rig (`node tools/ship/headToHead119Cmd.mjs read`, not through the peer queue): NVIDIA GeForce GTX 1080 (pascal, D3D12, driver 32.0.15.8180). Raw results: `brain/rig-results/head-to-head119-hand-2026-12-20.json`.
+**Merge note (2026-12-21, at the ship that merged claude/wizardly-einstein-wr30pd): this is the SECOND H119 run, and it disagrees with the first.** Main already held an H119 RESULT from a run on 2026-12-16 through the peer runner (`rig-h119`, the section headed "Round H119, RESULT (run 2026-12-16 ...)" further down), which read WIDE 8.8x to 10.9x faster than ONE; this branch did not have it and ran the round again by hand. Both runs wrote `brain/rig-results/head-to-head119.json`; at the merge the first run keeps that path (later rounds, H125, H133 and H134, were read against it) and this run's file is kept beside it, byte for byte, as `head-to-head119-hand-2026-12-20.json`. Both runs are on the same card, driver and weights; same identity result (7 of 7); WIDE differs by 7x to 23x between them (21x21: 22.2 ms here against 3.0 in the first; 161x161: 1,936.6 against 84.5). Why is NOT known and not claimed here; the first run's reading stands as the round's, and this one is a second reading that does not reproduce it.
 `VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7; WIDE PER CALL: 21X21 22.2 MS / 41X41 100.4 MS / 81X81 431.7 MS / 161X161 1936.6 MS AGAINST ONE 37.9 / 66.4 / 249.2 / 1280.1 MS (1.7x / 0.7x / 0.6x / 0.7x); WIDE AGAINST JAVASCRIPT: 5.1x / 4.1x / 3.8x / 3.4x`
 - **Checks:** all five PASS on the first attempt (hardware adapter; both kernels ran and every value finite; every timing finite and positive over 20 calls; the weights are H97's file, 113,574 parameters; control: ONE's 21/41/81 timings within a factor of 2 of H103's).
 - **Identity:** the update and log scale are bit-identical (`Object.is`) on all seven cases: H97's three fixtures (16, 30 and 9 vertices) and the four sheets (441, 1,681, 6,561 and 25,921 vertices).
@@ -5571,3 +5572,2402 @@ Run in this cloud sandbox (3 parts, 300 steps, 27 arms, 3 scenes), `brain/rig-re
 - DRAPE keeps the noisiest tail (largest per-step gaps above 1.3 in four S1/S4 arms), as in H115.
 
 **What this does NOT say:** section 8 of the registration, unchanged -- one run, dt 1/300, one stretch compliance, no self-collision, and nothing about which of XPBD or NeDO is closer to the physical motion. Nothing in the engine's default XPBD settings changes on this result.
+
+## Round H125 -- NeDO's whole step on the GPU, one readback per step (registered 2026-12-15, before any build)
+
+**Question.** H103's GPU path computes the energy gradient and the step projection on the CPU, and sends the gradient up, runs the network and reads the answer back once per iteration: 10–20 round trips per step. H103 measured 21.3 ms per network call on Greener's GTX 1080 at 21×21, against a CPU energy gradient of 0.6 ms (measured 2026-12-15 on this box), so most of that 21 ms is probably dispatch and readback, not arithmetic. Does a step that stays on the GPU for all its iterations, reading back once, run faster?
+
+**What gets built.** A WGSL pipeline for one whole NeDO step on the three sheets (HANG, DRAPE, TWIST), with no self-contact, in a single command buffer:
+- the inertial and gravity-adjusted target, with pins placed;
+- per iteration: the "nedo" energy gradient (inertia, gravity, body contact and friction on the step's frozen planes, stretching, bending), H119's whole-card network, the update with pins placed, DAT's radius truncation with its snapshot refresh, and the history update;
+- one readback of positions and velocity at the end.
+
+Self-contact (H107's pairs and H109's DAT fractions) is out of scope. The network kernel is H119's, unchanged.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The WGSL "nedo" gradient matches `incrementalPotential.evaluate(..., { gradient: "nedo" })` to within 1e-5 of the largest component, on fixtures that include body contact (DRAPE's step-20 state) and a pinned sheet.
+2. Over 3 steps on each sheet, the resident step stays within 1e-6 m of the float64 CPU step (`nedoSolver.step`). H103's per-call path was 2e-9 to 1.3e-7 m from it.
+3. Positions stay finite and pins stay exactly on target.
+4. The timing ran on a real GPU adapter, not a software one (SwiftShader runs are allowed for smokes and are marked as such).
+
+**The timing (rig job, Greener).** Per-step time, median of 20 after 3 warm-ups, at 10 and 20 iterations, on sheets of 21×21, 41×41 and 81×81. Three arms: the resident step, H119's whole-card kernel called once per iteration through `stepAsync`, and JavaScript.
+
+**Verdict.** At 21×21 and 20 iterations, the resident step's time as a multiple of the per-iteration path's. FASTER if it is at most 0.5×, NOT FASTER otherwise. Every other cell is reported.
+
+**Predictions.**
+- P1 (65%): FASTER at 21×21, 20 iterations.
+- P2 (50%): at 81×81 the gain is under 1.5×, because larger sheets are bound by arithmetic, not round trips.
+- P3 (55%): checks 1–3 pass on the first rig run.
+- P4 (40%): at 21×21 and 10 iterations the resident step is under 2 ms.
+
+**What it can't say.** The gain on cards other than a GTX 1080, or with self-contact on, which this build leaves out.
+
+### H125 build note (2026-12-15) -- a smoke on SwiftShader, NOT the result
+
+Built: physics/learned/nedoResident.mjs (state, gradient, network and DAT resident; one readback of d per step), tools/ship/headToHead125.mjs, headToHead125Cmd.mjs and the gate (14 rows). The round's checks and verdict are unchanged from the registration above. Two float32 faults surfaced during the build and are fixed in the kernel; the gate pins both:
+
+- **SwiftShader's atan2(-0, 1) returns pi**, not -0. Every exactly flat hinge read as folded by pi from the second iteration (errors ~1.85e-4 m). Guarded: `select(atan2(sine, cosine), 0.0, sine == 0.0 && cosine > 0.0)`.
+- **Stretching stress cancelled in float32.** TWIST stood 2.6e-6 m off the float64 step (over the 1e-6 bound) with the gradient 5e-4 off relative. The host now forms |F_X0|^2 - 1, |F_X1|^2 - 1 and F_X0.F_X1 in float64 per face per step and the GPU builds J - 1 from small terms (jm1 = detm1 / (J + 1)); the gradient went to 7e-11 relative and TWIST to 2.2e-7 m.
+
+Smoke (`--sides 21 --reps 3`, software adapter): gradient within 2.09e-7 (HANG, TWIST perturbed) and 2.06e-6 (DRAPE step 20, 17 vertices in contact) of the largest component; 3 steps at 20 iterations within 7.3e-9 m (HANG), 8.4e-9 m (DRAPE), 3.85e-8 m (TWIST). Checks 1-3 pass; check 4 (timing) is NOT RUN on a software adapter by design, so nothing about speed is known yet. The rig job is `rig-h125` (GPU required, after rig-h119); it needs signing.
+
+Sabotage: 8 breaks; 4 went 0 red at first (snapshot refresh in two kernels, pinned-row masking, the log-scale cap), all because the step rows start from rest. Row 8b, a 3 m/s TWIST under a small query radius, catches all four. Not graded and noted only: at the default radius and 3 m/s the GPU and CPU steps drift 1.3e-5 m by step 2, the same size as a 1e-7 m nudge between two CPU runs (8.8e-6 m), so a fast sheet amplifies float32 rounding there.
+
+## Round H126 -- a faster CPU NeDO network, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** NeDO's CPU network (`nedoNet.forward`) costs 68 ms per iteration on a 441-vertex sheet on this box, about 99% of a CPU iteration (the energy gradient is 0.6 ms). That sets the lab's CPU speed and the cost of judging a candidate (15–20 minutes on DRAPE). How much faster can the same arithmetic run in JavaScript?
+
+**What gets built.** `forward` restructured: flat `Float64Array` weights and activations, buffers allocated once per mesh and reused, fused loops, and no per-call object or array creation. **The arithmetic stays the same, operation by operation, in the same order,** so the result must be bit-identical. WebAssembly SIMD is left out, because it would reorder sums and lose bit-identity; it would be a separate round.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. On H97's network fixtures (pinned-fresh, free-history, zero-gradient) and on DRAPE's step-20 state, every output (update, log scale, raw gradient) is bit-identical to `forward`'s.
+2. A 300-step NeDO-10 run on each sheet through `nedoSolver.step` gives bit-identical positions at every step with the new network and the old one.
+3. The timing ran with no other heavy process on the box (checked with `os.loadavg()` before each arm).
+
+**The timing (this box).** Per call, median of 20 after 3 warm-ups, on 21×21, 41×41 and 81×81 sheets. Old `forward` and new, interleaved.
+
+**Verdict.** The speed-up at 21×21: FASTER if at least 2×, NOT FASTER otherwise, with the factor reported for every size.
+
+**Predictions.**
+- Q1 (75%): FASTER (at least 2×) at 21×21.
+- Q2 (40%): at least 5× at 21×21.
+- Q3 (60%): the speed-up at 81×81 is within 25% of the one at 21×21.
+
+**If it passes,** the lab's CPU path and the cloth proposer switch to the new network. Because the results are bit-identical, H102–H124's numbers stand unchanged.
+
+## Round H126, RESULT (run 2026-12-15) -- NOT WEIGHED (check 3); the network is bit-identical and about 2.3x faster
+
+**Verdict: NOT WEIGHED, check 3 failed.** Checks 1 and 2 passed: every output was bit-identical to `forward`'s on H97's three network fixtures and on DRAPE's step-20 contact state, and 300-step NeDO-10 runs on HANG, DRAPE and TWIST gave bit-identical positions at every step with the new network and the old.
+
+| Sheet | Old `forward` | New | Speed-up | Largest one-minute load seen |
+|---|---|---|---|---|
+| 21 x 21 (441) | 74.2 ms | 32.9 ms | 2.25x | 1.87 |
+| 41 x 41 (1,681) | 263.9 ms | 110.2 ms | 2.39x | 2.06 |
+| 81 x 81 (6,561) | 1,029.3 ms | 446.8 ms | 2.30x | 1.97 |
+
+**Why check 3 failed: my command, not another process.** Check 3 requires the one-minute load average to stay below half the core count (2.0 on this 4-core box) before every timed call. The command ran the three 300-step trajectories as parallel children (load about 3), waited only 30 s, then timed. A one-minute average takes several minutes to fall from 3, and the timing loop itself adds about 1. At 41 x 41 it read 2.06. Nothing else was running (checked with `ps` straight after). The numbers above are reported, not weighed.
+
+**Predictions (on the unweighed numbers, for the record):** Q1 (at least 2x at 21 x 21) would hit at 2.25x; Q2 (at least 5x) missed; Q3 (81 x 81 within 25% of 21 x 21) would hit (2.30 against 2.25).
+
+**What this does not change.** Because the outputs are bit-identical, nothing graded in H102-H124 moves either way. H126's switch-over clause ("if it passes, the lab's CPU path and the cloth proposer switch to the new network") does not fire on a NOT WEIGHED result; the switch waits for H127.
+
+## Round H127 -- H126's timing on a quiet box (registered 2026-12-15, after H126's numbers were seen)
+
+**Why.** H126 was NOT WEIGHED only because its command timed the networks 30 s after three parallel runs, before the load average had fallen. **This is a re-measurement of numbers already seen** (2.25x at 21 x 21), registered after the fact, and it says so.
+
+**What runs.** H126's own timing function (`headToHead126.mjs` `timing`, unchanged), alone, after the command waits for the one-minute load average to fall below 1.0 (polled every 10 s, giving up after 15 minutes with NOT RUN). Nothing else runs in the process before it.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. The network files are the ones H126 graded: git blob `86e467850cfb2cfaa89a887d71cac78372518791` for `physics/learned/nedoNetFast.mjs` and `3d6c3aa224dafaad86a9f56a05183629aa43030a` for `physics/learned/nedoNet.mjs`, so H126's checks 1 and 2 (bit-identity on fixtures and 300-step runs) carry over.
+2. H126's check 3 unchanged: every load reading taken before a timed call is below half the core count.
+3. The timing covers 21, 41 and 81 with 20 calls of each network after 3 warm-ups.
+
+**Verdict.** As H126's: FASTER if the speed-up at 21 x 21 is at least 2x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** R1 (75%): FASTER. R2 (70%): every size's speed-up lands within 10% of H126's unweighed reading. R3 (85%): check 2 passes.
+
+**If it is weighed and FASTER,** H126's switch-over goes ahead: the lab's CPU path and the cloth proposer use the new network.
+
+## Round H127, RESULT (run 2026-12-15) -- FASTER, weighed: 2.20x at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 2.20x (71.9 -> 32.6 ms per call).** All three checks passed: both network files were H126's (git blobs as registered), every load reading before a timed call was at most 0.67 on this 4-core box (the line is 2.0), and every size has 20 calls of each network after 3 warm-ups. The box was already quiet (one-minute load 0.25), so the command waited 0 s.
+
+| Sheet | Old `forward` | New | Speed-up | H126 (unweighed) | Largest load |
+|---|---|---|---|---|---|
+| 21 x 21 (441) | 71.9 ms | 32.6 ms | 2.20x | 2.25x | 0.31 |
+| 41 x 41 (1,681) | 264.4 ms | 111.0 ms | 2.38x | 2.39x | 0.41 |
+| 81 x 81 (6,561) | 1,010.2 ms | 431.3 ms | 2.34x | 2.30x | 0.67 |
+
+**Predictions:** R1 (FASTER) hit; R2 (every size within 10% of H126) hit, the largest move 2.2%; R3 (check 2 passes) hit. With H126's checks 1-2 this also grades H126's Q1 (at least 2x) as a hit, Q2 (at least 5x) as a miss and Q3 (81 x 81 within 25% of 21 x 21) as a hit.
+
+**Switch-over done (H126's clause).** `nedoSolver.step` takes an optional `forward`; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoClothProposer.mjs` `nedoArm`) hand in `nedoNetFast`'s. Because the outputs are bit-identical, every digest and result in H102-H124 stands; the proposer gate's bit-for-bit row against H124 and the lab-scene, fold, H98, H118 and H126 gates all pass with it. The proposer's per-iteration cost constant moves from 80 to 35 ms (the score ranks the same way; only its value changes). What is still unmeasured: a full lab CPU step on this box end to end, and any browser's timing (these are Node's).
+
+## Round H128 -- NeDO fed the exact friction gradient on DRAPE (registered 2026-12-15, before any build)
+
+**Question.** H124 showed NeDO converges to the point its own gradient defines, and that DRAPE fails on the full energy because that gradient holds friction's load fixed (`evaluate(..., { gradient: "nedo" })`). If the network is handed the exact gradient instead (`gradient: "exact"`, which adds the load's derivative), does DRAPE pass H102's key against the full energy? No retraining: the released H97 weights, unchanged.
+
+**What changes.** `nedoSolver.step` gets an optional `gradient` option (default `"nedo"`, so every existing caller is bit-identical); `nedoClothProposer.nedoArm` passes it through. The H128 arms use `"exact"`.
+
+**What runs.** H104's adjudication (`adjudicateOn`, 300 steps, H101's reference, the full-energy yardstick, H102's key: median gap <= 0.01 and largest <= 0.1) on DRAPE with NeDO-exact at 5, 10 and 20 iterations, and NeDO with its own gradient at 20 as a control.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. Every arm ran its 300 steps finite with its pins held.
+2. The reference is H101's, recorded on the run and every adjudication; the weights are H97's file; H102's key is unchanged.
+3. Control: NeDO-20 with its own gradient reproduces H121's recorded DRAPE-20 gaps bit for bit (H121 reproduced H104 the same way).
+4. Before contact the two gradients are the same vector: NeDO-exact-20's gaps on steps 0-9 equal the control's bit for bit (the earlier probe found the first contact at step 11 on the reference's trajectory).
+
+**Verdict.** A: the smallest count NeDO-exact passes DRAPE at, or NONE. B: NeDO-exact's largest gap at 5 / 10 / 20 against NeDO's own at 20 (0.543).
+
+**Predictions.** F1 (60%): NONE -- the network was trained on the lagged gradient and has learned that model, so feeding it the exact one does not make it minimise the full energy. F2 (55%): NeDO-exact-20's largest gap is below 0.543 all the same. F3 (25%): NeDO-exact-20 goes non-finite or its gaps grow past 1 (the network sees inputs off its training distribution). F4 (85%): checks 3 and 4 pass.
+
+**If DRAPE passes,** the cloth proposer can go back to one yardstick (the full energy) for every sheet with that gradient. **If not,** only retraining (H100/H114) can change what NeDO converges to, and the proposer keeps judging DRAPE on NeDO's own answer.
+
+## Round H128, RESULT (run 2026-12-15) -- weighed: DRAPE ACCEPTED AT 10 on the full energy with the exact gradient
+
+**Verdict: DRAPE ON THE FULL ENERGY WITH THE EXACT GRADIENT: ACCEPTED AT 10.** All four checks passed: every arm ran 300 steps finite with its pins held; H101's reference, H97's weights and H102's key throughout; the NeDO-20 control reproduced H121's DRAPE-20 gaps bit for bit at all 300 steps; and before contact the two gradients gave identical gaps (they first part at step 11, where the sheet first touches the sphere).
+
+| Arm (DRAPE, full energy) | Median gap | Largest | First step over 0.1 | Steps over 0.01 | Key |
+|---|---|---|---|---|---|
+| NeDO-exact, 5 iterations | 1.65e-2 | 0.139 | 12 | 182 | refused |
+| NeDO-exact, 10 | 4.53e-4 | 0.0119 | none | 2 | **accepted** |
+| NeDO-exact, 20 | 1.63e-6 | 0.00201 | none | 0 | **accepted** |
+| NeDO's own gradient, 20 (control) | 1.66e-2 | 0.543 | 80 | 192 | refused |
+
+**What it means.** The network, trained on the lagged-friction gradient, still minimises the full energy when it is handed the true gradient: at 20 iterations the largest gap falls 270-fold (0.543 to 0.00201) and the steps where the sheet settles onto the sphere (76-90), where every own-gradient count failed in H104, H121 and H123/H124, stay under 6e-5. So DRAPE's failure was the gradient NeDO was fed, not what NeDO learned, and no retraining is needed to pass it. The cost is the same per iteration (one gradient evaluation either way; the run's four arms took 132-260 s each).
+
+**Predictions:** F1 (NONE, 60%) missed -- it passes at 10 and 20. F2 (NeDO-exact-20's largest below 0.543, 55%) hit. F3 (non-finite or gaps past 1, 25%) did not happen, a miss. F4 (checks 3 and 4 pass, 85%) hit.
+
+**Not covered.** One sheet (DRAPE) and the released weights; HANG and TWIST have no contact, so the two gradients are the same vector there and their results stand unchanged. Whether the lab's cloth proposer should switch to the exact gradient (one yardstick, the full energy, for every sheet) is a decision left to the owner; nothing has been switched.
+
+
+**Switch-over (2026-12-15, Keith's call after this result).** The lab's cloth proposer and the lab's NeDO scene now feed NeDO the
+exact gradient (`PROPOSER_GRADIENT` and `LAB_GRADIENT` = "exact"), and every sheet is judged on the full energy; DRAPE's fixed-point
+yardstick from H124 is retired from the proposer (it stays available, and H124's numbers still reproduce through it). HANG and TWIST
+are unchanged: nothing touches there, so the two gradients are the same. The historical rounds stay pinned to NeDO's own gradient:
+H102/H104's partOne builds `nedoArm(k, W)` and asks for the full yardstick explicitly, and their gates still reproduce bit for bit.
+nedoArm's default stays "nedo".
+
+The switch surfaced a bug: on the lab's FOLD scene the exact gradient went NaN. `clothSelfContact`'s complex-step square root took
+`Math.sqrt` of a real part of -1e-60 when a pair moved only along its normal (zero tangential motion, rounding below zero). It now
+clamps that real part at 0, which changes nothing wherever the old result was finite; the H106, H107 and H109 gates pass unchanged.
+nedoLabFold rows 11 (the zero-tangential pair is finite) and 12 (the lab steps a sheet in contact with the exact gradient, bit for
+bit) guard both; the proposer gate's section 9 pins the per-sheet yardsticks and the gradient. Sabotage: 6 breaks, all red by name
+once row 12 existed.
+
+## Round H129 -- NeDO's network in WebAssembly SIMD, bit-identical (registered 2026-12-15, before any build)
+
+**Question.** H126/H127 made the CPU network 2.2x faster in plain JavaScript (32.6 ms per call at 21 x 21). Can WebAssembly's 128-bit SIMD make it at least 1.5x faster again without changing a single output bit?
+
+**What is built.** `physics/learned/nedoNetSimd.mjs`, the same API as `nedoNetFast.makeFastForward`. The dense layers run in a WebAssembly module generated at load time by a small byte encoder in the same file (no toolchain, nothing binary committed), two outputs per f64x2 lane, weights transposed once per mesh. Each output still starts at 0, adds x[i] * w[i] for i in order, then the bias, with a separate multiply and add (no fused multiply-add: plain SIMD has none), so it rounds exactly as nedoNet's linear(). Activations, LayerNorm, the graph mean and the heads stay in JavaScript on views into the module's memory.
+
+**Checks (all must pass, or NOT WEIGHED).**
+1. H126's check 1 with the SIMD network in place of nedoNetFast: bit-identical to `nedoNet.forward` on H126's fixtures and its contact case.
+2. H126's check 2 the same way: 300-step trajectories on HANG, DRAPE and TWIST bit-identical to the plain network's.
+3. H127's quiet-box rule: wait for the one-minute load below 1.0, then every load reading before a timed call below half the core count.
+4. The timing covers 21, 41 and 81 a side with 20 interleaved calls of each network (nedoNetFast and SIMD) after 3 warm-ups, medians compared.
+
+**Verdict.** FASTER if nedoNetFast / SIMD at 21 x 21 is at least 1.5x, NOT FASTER otherwise; every size reported.
+
+**Predictions.** S1 (85%): checks 1 and 2 pass. S2 (55%): FASTER (at least 1.5x). S3 (25%): at least 2x. S4 (60%): the speed-up is larger at 81 x 81 than at 21 x 21.
+
+**If weighed and FASTER,** the lab's CPU path and the cloth proposer switch to it (outputs are bit-identical, so every earlier result stands); where WebAssembly SIMD is missing they keep nedoNetFast.
+
+## Round H129, RESULT (run 2026-12-15) -- FASTER, weighed: 1.75x over nedoNetFast at 21 x 21
+
+**Verdict: FASTER AT 21 x 21: 1.75x (27.6 -> 15.8 ms per call).** All four checks passed: the SIMD network is bit-identical to `nedoNet.forward` on H97's three network fixtures and on DRAPE's contact case; HANG, DRAPE and TWIST ran 300 steps at 10 iterations through nedoSolver bit-identical to the plain network; the command waited 70 s for the one-minute load to fall below 1.0 (0.94 when timing began; every reading before a timed call at most 0.96, the line being 2.0 on this 4-core box); every size has 20 interleaved calls of each after 3 warm-ups.
+
+| Sheet | nedoNetFast | SIMD | Speed-up |
+|---|---|---|---|
+| 21 x 21 (441) | 27.6 ms | 15.8 ms | 1.75x |
+| 41 x 41 (1,681) | 108.2 ms | 59.5 ms | 1.82x |
+| 81 x 81 (6,561) | 428.2 ms | 236.0 ms | 1.81x |
+
+Against the original `nedoNet.forward` (71.9 ms at 21 x 21 in H127) that is about 4.5x in all. The module is generated at load time by a byte encoder in `nedoNetSimd.mjs` (nothing binary in the tree), and only the dense layers run in it; what is left in JavaScript -- the GELU's erf over the 384-wide layer, LayerNorm and the graph mean -- is now the larger share of a call, which is why the gain stops near 1.8x.
+
+**Predictions:** S1 (checks 1 and 2 pass, 85%) hit. S2 (FASTER, at least 1.5x, 55%) hit. S3 (at least 2x, 25%) missed. S4 (larger at 81 x 81 than at 21 x 21, 60%) hit, 1.81x against 1.75x.
+
+**Switch-over done (the registration's clause).** `nedoNetSimd.makeBestForward` returns the SIMD network where the engine validates WebAssembly SIMD and nedoNetFast otherwise; the lab's CPU path (`nedoLabScene.mjs`) and the cloth proposer's arms (`nedoArm`) use it. The outputs are bit-identical, so every digest and result in H102-H128 stands: the proposer (with its bit-for-bit row against H124), lab-scene, fold, H98, H118 and H126-H129 gates all pass with it. The proposer's per-iteration cost constant moves from 35 to 18 ms (the score ranks by iteration count either way).
+
+**Gate:** `tools/ship/headToHead129-selfcheck.mjs`, 7 rows; 8 sabotages, 7 caught by name, the eighth (swapping an addition's operands) harmless.
+
+## Round H130, REGISTERED (2026-12-16, before anything is built or run; Keith asked for it after the exact-gradient switch): WHAT DOES THE LAB'S CLOTH PROPOSER ACTUALLY OFFER OVER 300 STEPS?
+### 1. Why
+Since 525beb450 the lab's cloth proposer feeds NeDO the exact gradient and judges every sheet on the full energy. Its "DRAPE: 10" rests on H128's run of the same arm through H128's own command, and its HANG and TWIST answers on H104 (NeDO's own gradient, which is the exact one where nothing touches). Nothing has driven the proposers themselves, through the registry the route uses, at the lab's 300 steps.
+### 2. The run
+For each sheet (HANG, DRAPE, TWIST): `knobRegistry.registerSlow()`, `await ready()`, then `runProposer("nedo-cloth-<sheet>")` with no options -- the same call `/roundhouse/lab-scene-run?scene=cloth&sheet=<sheet>` makes, at LAB_STEPS = 300, the module's reference (h101) and the sheet's yardstick (full). Recorded: the answer (`accepted`, `greedyVerdict`, the search's trail of probed counts and their verdicts with median, largest and the reference's converged count).
+### 3. The verdict
+`THE LAB OFFERS: HANG a / DRAPE b / TWIST c` -- each the iteration count the proposer accepts (NONE if it accepts none).
+### 4. Checks (any failure: NOT WEIGHED)
+1. Every probed verdict ran all 300 steps, finite, pins on target.
+2. The reference converged on at least 99.5% of the solves pooled over every probed run (H101's bar, which is pooled). **AMENDED 2026-12-16, before H130 ran anything:** as first registered this read "of each probed run's steps". Reading H128's published result file while building, its DRAPE runs (the same arms this proposer now uses) show the reference converging on 298, 298 and 293 of 300 steps, so a per-run bar would have failed DRAPE on numbers already known. H101's own bar is pooled, and that is what this check now uses; the per-run counts are reported beside it. Expected pooled count if every count is probed on every sheet: 2,689 of 2,700 (99.59%), from H104's HANG/TWIST and H128's DRAPE runs.
+3. DRAPE at 10, if probed: median and largest equal H128's exact-10 (4.53e-4, 0.0119) to 3 significant figures; HANG and TWIST at any probed count equal H104's reading at that count to 3 significant figures (no contact there, so the exact gradient is NeDO's own).
+4. The search's trail is consistent: no accepted count is above a refused one it reports as the boundary.
+### 5. Predictions
+- HANG 10 (85%). DRAPE 10 (80%). TWIST 20 (85%).
+- Check 3 holds wherever it applies (80%).
+- The whole run takes under 2 hours on this box (60%).
+
+## Round H131, REGISTERED (2026-12-16, before anything is built or run; Keith asked for "the GPU exact gradient"): THE RESIDENT WGSL STEP WITH THE EXACT FRICTION GRADIENT
+### 1. Why
+The lab's WebGPU path (`nedoSolver.stepAsync`) forms the energy gradient in JavaScript, so it already takes `LAB_GRADIENT = "exact"`. H125's resident step (`physics/learned/nedoResident.mjs`, the whole step on the GPU) forms it in WGSL, and only NeDO's version: friction's load held fixed. A lab moved onto the resident path would silently go back to NeDO's friction. This round adds the load's derivative to the WGSL gradient behind a switch (`bind(model, graph, { gradient: "exact" })`, default "nedo") and checks it against the float64 one.
+### 2. The change
+In `k_grad`, when the switch is on and a vertex is in body contact: add `s * n` with `s = -mu * unit * 2 * kc * pen / r`, `unit` friction's work per unit load (`dist * ratio * (1 - ratio / 3)` below eps, `dist - eps / 3` above) -- the float64 port's term, line for line. The switch rides in the step uniform's spare slot; the "nedo" kernel's arithmetic is untouched.
+### 3. Checks (on this box's adapter, SwiftShader; correctness only, no timing; any failure: NOT WEIGHED)
+1. **Exact gradient:** the WGSL exact gradient within H125's GRAD_TOL (1e-5 of the largest component) of `evaluate(..., { gradient: "exact" })` on DRAPE's step-20 contact state and on HANG and TWIST perturbed.
+2. **Nothing else moved:** with the switch off, the WGSL gradient on all three cases is bit-identical to the unswitched kernel's (H125's), and on HANG and TWIST (no contact) the exact gradient is bit-identical to the "nedo" one.
+3. **It matters where it should:** on the DRAPE contact case the exact and "nedo" WGSL gradients differ by more than 100 x GRAD_TOL (relative), so check 1 is not passing on a term too small to see.
+4. **Steps:** 3 resident steps from DRAPE's step-20 state at 20 iterations with the exact gradient stay within H125's STEP_TOL (1e-6 m) of `nedoSolver.step` with gradient "exact"; finite; pins on target.
+### 4. Predictions
+- All four checks pass (70%). Check 3's difference is above 1e-3 relative (75%).
+- Check 4's largest difference is under 1e-7 m (55%).
+
+## Round H131, RESULT (run 2026-12-16 on this box's SwiftShader adapter; correctness only) -- NOT WEIGHED: check 4 missed by 2.1e-7 m
+Raw results: `brain/rig-results/head-to-head131.json`. Command: `node tools/ship/headToHead131Cmd.mjs`. Gate: `tools/ship/headToHead131-selfcheck.mjs` (9 rows; 5 sabotages, all red by name).
+| Check | Reading | |
+|---|---|---|
+| 1 exact gradient vs float64 exact (bound 1e-5 of the largest component) | DRAPE step 20 (17 in contact): 2.03e-6; HANG and TWIST perturbed: 2.09e-7 | pass |
+| 2 switch off == H125's kernel, bitwise; no contact: exact == nedo, bitwise | all three cases; HANG and TWIST | pass |
+| 3 exact vs nedo in contact (more than 1e-3 relative) | 1.21e-1 | pass |
+| 4 three resident steps from DRAPE 20 at 20 iterations vs nedoSolver.step "exact" (bound 1e-6 m) | 2.19e-8, 4.41e-7, **1.21e-6** m; finite; pins on target | **miss** |
+**What it means.** The WGSL term is the float64 one: it agrees to float32 rounding where it acts, leaves the shipped kernel untouched when switched off, and changes the contact gradient by 12%. The miss is in the steps, and a diagnostic run after the verdict (not part of it) shows it is not the new term: the same three steps with NeDO's own gradient on both sides, through H125's unchanged kernel, drift 5.4e-8, 7.0e-7, 7.8e-7 m and pass 1e-6 at step 4 (1.12e-6); at 5 iterations both gradients stay under 1e-6 for four steps. H125's 1e-6 m bound was set on steps from rest, before anything touches; once the sheet is on the sphere, the float32 step drifts past it within a few steps either way. The round stays NOT WEIGHED as registered.
+**Predictions:** all four pass (70%): **missed**. Check 3 above 1e-3 (75%): **hit** (0.121). Check 4 under 1e-7 m (55%): **missed**.
+**What changed in the tree.** `nedoResident.bind(model, graph, { gradient: "exact" })` now gives the exact friction gradient on the GPU-resident path (default "nedo", unchanged bit for bit). Nothing calls it with "exact" yet: the lab's WebGPU path is `stepAsync`, whose gradient is formed in JavaScript and already exact (LAB_GRADIENT). A lab moved onto the resident path can now keep the exact gradient.
+
+
+## Round H130, RESULT (run 2026-12-16 on this box, 1,523 s) -- weighed: THE LAB OFFERS HANG 10 / DRAPE 10 / TWIST 20
+Raw results: `brain/rig-results/head-to-head130.json`. Command: `node tools/ship/headToHead130Cmd.mjs`. Gate: `tools/ship/headToHead130-selfcheck.mjs` (5 sabotages, all red by name after one row was tightened).
+Each sheet's proposer, registered and run as `/roundhouse/lab-scene-run` does it, probed all three counts and verified its boundary (the count below it refused):
+| Sheet | 5 | 10 | 20 | Offers |
+|---|---|---|---|---|
+| HANG | refused (median 2.00e-2) | accepted (3.72e-4, largest 6.43e-2) | accepted (1.20e-6) | **10** |
+| DRAPE | refused (1.65e-2) | accepted (4.53e-4, largest 1.19e-2) | accepted (1.63e-6) | **10** |
+| TWIST | refused (3.03e-2) | refused (largest 4.28) | accepted (6.44e-7) | **20** |
+**Checks:** 1 every probe ran 300 steps, finite, pins on target: **pass**. 2 the reference converged on 2,689 of 2,700 pooled solves (99.59%; per run: DRAPE 298, 298, 293, every other run 300): **pass** (check amended to H101's pooled bar before the run; see the registration). 3 every probed reading equals the earlier one to 3 significant figures (DRAPE 10 against H128's exact-10; HANG and TWIST against H104 at all three counts): **pass**. 4 the search's trail is consistent: **pass**.
+**What it means.** The lab's cloth proposer, as the lab runs it, now offers a count on every sheet: 10 on DRAPE on the full energy, where under NeDO's own gradient (H104) it had none. HANG and TWIST are unchanged, as they should be with nothing touching.
+**Predictions:** HANG 10 (85%) **hit**; DRAPE 10 (80%) **hit**; TWIST 20 (85%) **hit**; check 3 holds (80%) **hit**; under 2 hours (60%) **hit** (25 minutes).
+
+## Round H119, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h119`, 285 s) -- WIDE IS BIT-IDENTICAL AND 8.8x TO 10.9x FASTER
+Raw results: `brain/rig-results/head-to-head119.json`. All five checks pass (hardware adapter: nvidia / pascal / D3D12; every value finite; every timing finite; H97's weights; ONE's timings within 2x of H103's on the same card).
+`VERDICT WIDE IS BIT-IDENTICAL TO ONE ON 7 OF 7`
+| Sheet | WIDE (whole card) | ONE (one workgroup) | JavaScript | WIDE vs ONE | WIDE vs JavaScript |
+|---|---|---|---|---|---|
+| 21 x 21 | 3.01 ms | 26.35 ms | 124.6 ms | 8.8x | 41x |
+| 41 x 41 | 6.30 ms | 60.38 ms | 456.5 ms | 9.6x | 72x |
+| 81 x 81 | 24.79 ms | 240.70 ms | 1,649 ms | 9.7x | 67x |
+| 161 x 161 | 84.52 ms | 922.67 ms | 6,681 ms | 10.9x | 79x |
+Both kernels gave identical output, bit for bit, on all three fixtures and all four sheets, under D3D12's compiler as under SwiftShader's.
+**Predictions:** 7 of 7 identical (75%) **hit**; WIDE faster at every side (90%) **hit**; at least 10x at 81 x 81 (55%) **missed** (9.7x); the speed-up grows with side (70%) **hit**; every check green on the first attempt (70%) **hit**.
+**What it means.** The whole-card kernel is a drop-in replacement for H98's, about ten times faster on this card. The physics lab's page still builds H98's one-workgroup network (`makeNedoGpu` in physics-lab.html); since the outputs are identical, switching it to `makeNedoGpuWide` changes no result.
+
+## Round H125, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h125`, 1,620 s) -- NOT FASTER: 0.61x THE PER-ITERATION PATH AT 21 x 21, 20 ITERATIONS
+Raw results: `brain/rig-results/head-to-head125.json` (and `-smoke.json`, the runner's smoke phase). All four checks pass.
+| Check | Reading | |
+|---|---|---|
+| 1 WGSL gradient within 1e-5 of the largest component | HANG and TWIST perturbed 2.54e-7; DRAPE step 20 (17 in contact) 2.23e-6 | pass |
+| 2 three steps per sheet within 1e-6 m of float64 | HANG 6.5e-9, DRAPE 9.3e-9, TWIST 3.4e-8 m by step 3 | pass |
+| 3 finite, pins exactly on target | every step graded and timed | pass |
+| 4 hardware adapter | nvidia / pascal / D3D12 | pass |
+Per step, resident / per-iteration (H119's whole-card network, gradient in JavaScript) / JavaScript:
+| Sheet | 10 iterations | 20 iterations |
+|---|---|---|
+| 21 x 21 | 20.5 / 29.3 / 1,163 ms | **40.3 / 66.3** / 2,255 ms |
+| 41 x 41 | 59.3 / 83.2 / 4,355 ms | 121.0 / 152.6 / 8,717 ms |
+| 81 x 81 | 222.5 / 292.9 / 16,393 ms | 525.3 / 564.1 / 33,297 ms |
+**Verdict: NOT FASTER.** Keeping the step on the GPU saves 39% at the registered cell (40.3 against 66.3 ms), short of the 0.5x the round asked for, and the saving shrinks with size (7% at 81 x 81, 20 iterations). About 2 ms per iteration remains at 21 x 21 with no round trips left, so what is left is the network's own arithmetic, not readbacks. Both GPU paths are 55-60x JavaScript.
+**Predictions:** P1 FASTER (65%) **missed**; P2 gain under 1.5x at 81 x 81 (50%) **hit** (1.07x); P3 checks 1-3 pass on the first rig run (55%) **hit**; P4 under 2 ms at 21 x 21, 10 iterations (40%) **missed** (20.5 ms).
+**Note for H131.** On this card the contact-free steps stay within 3.4e-8 m of float64 (SwiftShader drifted far more in H131). H131's step check ran on SwiftShader only.
+
+## Round H132, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "run H131's step check on Greener"): THE EXACT-GRADIENT RESIDENT STEP ON REAL HARDWARE
+### 1. Why
+H131 added the exact friction gradient to the resident WGSL step and passed three of its four checks on this box's emulated GPU (SwiftShader). It missed check 4: three steps from DRAPE's step-20 contact state drifted 1.21e-6 m from the float64 step against a 1e-6 bound, and a diagnostic showed NeDO's own gradient drifting the same way on H125's unchanged kernel. On Greener's GTX 1080 (H125), contact-free resident steps stayed within 3.4e-8 m of float64, 30-100 times tighter than SwiftShader. Does the exact-gradient step hold on real hardware?
+**This is not a blind test.** H131's numbers on SwiftShader, and H125's on the GTX 1080, are known. It re-asks H131's question, unchanged, on a different device; H131 stays NOT WEIGHED whatever this round finds.
+### 2. The run
+H131's library (`tools/ship/headToHead131.mjs`), checks and bounds, unchanged: the same three gradient cases, the same three steps from DRAPE step 20 at 20 iterations. Through the peer runner on a GPU-required job (`rig-h132`).
+### 3. Checks (any failure: NOT WEIGHED)
+1-4. H131's checks 1-4, unchanged (gradient within 1e-5; switch off == H125's kernel and exact == nedo without contact, bitwise; exact vs nedo more than 1e-3 in contact; three steps within 1e-6 m, finite, pins on target).
+5. The adapter is hardware (H103's rule: not SwiftShader, llvmpipe, lavapipe, Microsoft Basic Render or software).
+### 4. Predictions
+- All five checks pass (65%).
+- Check 4's largest step difference is under 1e-7 m (55%).
+- Check 1's contact reading is within a factor of 2 of H125's DRAPE step-20 reading on the same card (2.23e-6) (70%).
+
+## Round H132, RESULT (run 2026-12-16 on Greener's GTX 1080 through the peer runner, `rig-h132`, 54 s) -- weighed: THE EXACT-GRADIENT RESIDENT STEP HOLDS ON REAL HARDWARE
+Raw results: `brain/rig-results/head-to-head132.json`. All five checks pass.
+| Check | GTX 1080 (this round) | SwiftShader (H131) | |
+|---|---|---|---|
+| 1 exact gradient vs float64 (bound 1e-5) | DRAPE step 20: 2.19e-6; HANG, TWIST: 2.54e-7 | 2.03e-6; 2.09e-7 | pass |
+| 2 switch off == H125's kernel; exact == nedo without contact (bitwise) | yes, all three | yes | pass |
+| 3 exact vs nedo in contact (more than 1e-3) | 1.21e-1 | 1.21e-1 | pass |
+| 4 three steps from DRAPE 20 vs float64 exact (bound 1e-6 m) | 1.91e-8, 8.39e-7, **9.21e-7** m | 2.19e-8, 4.41e-7, 1.21e-6 m | pass |
+| 5 hardware adapter | nvidia / pascal / D3D12 | | pass |
+**What it means.** On the card the lab would run on, the exact-gradient resident step matches the float64 step within H125's bound for three steps in contact, so a lab on the resident path can keep the exact gradient. The margin is thin (9.2e-7 against 1e-6), and H131's diagnostic showed the same float32 drift with NeDO's own gradient: in contact, GPU and CPU steps part by about 1e-6 m within a few steps whichever gradient is used. This re-asked H131's question on a different device with H131's numbers known; H131 stays NOT WEIGHED.
+**Predictions:** all five pass (65%) **hit**; check 4 under 1e-7 m (55%) **missed** (9.21e-7); check 1's contact reading within 2x of H125's 2.23e-6 (70%) **hit** (2.19e-6).
+
+## Round H133, REGISTERED (2026-12-16, before anything is built or run; Keith said yes to "time the lab's cloth on Greener"): THE LAB'S CLOTH ON THE RESIDENT STEP, TIMED ON REAL HARDWARE
+### 1. Why
+The physics lab's HANG and TWIST now run NeDO's whole step on the GPU (`physics/learned/nedoLabScene.mjs` with `physics/learned/nedoResident.mjs`, commit 32b825732): one readback per step, and a self-contact pair check only every 30 steps. Before, they ran H119's network once per iteration with the gradient on the CPU, and detected self-contact pairs every step. H125 measured a 39% saving for the bare step at 21 a side and 20 iterations; nothing has timed the lab's own code path on a real card.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h133`, GPU required), in Node with Dawn (node-webgpu), not in a browser. The lab's own `makeCloth`, three arms per cell:
+- **R** (the lab now): network and resident step handed in, self-contact on (the lab's default).
+- **P** (the lab before): network only, self-contact on.
+- **Q**: network only, self-contact off (separates the pair detection from the residency).
+
+Cells: HANG and TWIST, each at 5 iterations (the page's default) and at the proposer's count (HANG 10, TWIST 20). Each arm runs 5 warm-up steps, then 60 timed steps; the time of a step is the wall time to its awaited end; the cell's number is the median.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every timed step ran on the arm's intended path (R "resident", P and Q "webgpu").
+3. Every arm finite, pins on target, throughout.
+4. After its first 3 steps, R is within 1e-6 m of Q (the bound of `physics/learned/nedoLabResident-selfcheck.mjs`).
+### 4. Verdict
+**FASTER** if R's median is at most 0.8 x P's median in all four cells; otherwise **NOT FASTER**. Reported, not graded: R/Q (the residency alone) and P - Q (the per-step pair detection).
+### 5. Predictions
+- FASTER (70%).
+- R/Q at most 0.8 in all four cells (45%).
+- P - Q at least 10 ms per step on HANG at 5 iterations (60%).
+
+## Round H100 / H114, AMENDMENT (2026-12-16, before either has trained): PREREQUISITE 2 NOW RUNS A TRITON KERNEL
+Prerequisite 2 (the Python) passed on Triton being importable. NeDO's fused network kernels are Triton (`nedo/nn/fused.py`, imported unconditionally by its solver), and Greener's GTX 1080 is compute capability 6.1, which this Triton may not build for; an import says nothing about that. The probe now also reads the card's compute capability and compiles and runs one small Triton kernel using the libdevice module NeDO imports; item 2 holds only if that kernel ran and returned the right values. If it fails, the NOT RUN message says so with the error and the capability. Nothing graded changes: both rounds' checks, predictions and recipe are as registered.
+
+## Round H134, REGISTERED (2026-12-16, before it runs on hardware; Keith: "do all 6", item 3): NEDO'S NETWORK IN FIVE DISPATCHES
+### 1. Why
+On the GPU, NeDO's network is now most of a step's cost (H125: about 2 ms per iteration left once the round trips are gone). H119's kernel (`physics/learned/nedoWgslWide.mjs`) runs it as seventeen dispatches. `physics/learned/nedoWgslFused.mjs` runs the same arithmetic as five: one workgroup per vertex carries each chain of per-vertex phases between storage barriers, and only the neighbour mean, the pooled mean and the final scale wait for every vertex. Two new scratch regions keep a chained vertex from overwriting what another vertex's workgroup still reads; the values and their order are H119's. Before registering, on this box's emulated GPU (SwiftShader): bit-identical to H119's kernel on H97's three fixtures and on the 21- and 41-side sheets, and SLOWER (820 against 555 ms a call at 41 a side). An emulator runs workgroups on four CPU cores, so that says nothing about a card; this round asks the card.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h134`, GPU required). A: H119's identity check with FUSED in place of ONE against WIDE (H97's three fixtures, sheets at 21, 41, 81, 161). B: per side, 3 untimed calls of each, then 20 interleaved timed calls of WIDE and FUSED, each awaited; the median.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every value finite.
+3. FUSED is bit-identical to WIDE on all 7 cases.
+### 4. Verdict
+**FASTER** if FUSED's median is at most 0.9 x WIDE's at 21 a side (the lab's sheet); otherwise **NOT FASTER**. The other sides are reported. If FASTER, the lab's network and the resident step switch to it in a later change.
+### 5. Predictions
+- Check 3 holds on the card (80%).
+- FASTER at 21 (45%).
+- FUSED's ratio to WIDE is lower at 21 than at 161 (60%).
+
+## Round H135, REGISTERED (2026-12-16, before its run; Keith: "do all 6", item 2): SELF-CONTACT INSIDE THE RESIDENT STEP
+### 1. Why
+The resident step (H125, `physics/learned/nedoResident.mjs`) runs NeDO's whole step on the device with one readback, but without self-contact, so the lab keeps DRAPE with contact on, and FOLD, on the per-iteration path (a round trip every iteration). The step now carries the cloth's self-contact: the pair gradient in WGSL (`physics/learned/clothPairsWgsl.mjs`, gated against clothTerms to 2.3e-6 of each pair's largest component), DAT's fractions per pair (H109's logic on the step's buffers, `physics/learned/nedoResidentContact.mjs`), and a halt at every snapshot refresh: the step stops, the host re-detects the pairs on the refreshed snapshot (as stepBody's refreshTo does), and the step resumes where it stopped. A halt zeroes the step's indirect dispatch sizes, so nothing after it runs. Readbacks per step: one plus the refreshes.
+Disclosed before the run: a 5-step probe from DRAPE's step 60 (CPU path to there, 10 iterations, the exact gradient), one step at a time from the per-iteration path's state, on SwiftShader: one-step differences 9.2e-7, 6.3e-8, 9.1e-8, 8.9e-8, 4.9e-8 m; the pair counts equal after every step (395 ... 571); 7 halts over the 5 steps. Run freely from the same state, the two paths differed by 4.5e-4 m after 4 steps (the contact chaos H118/H122 measured).
+### 2. The run
+Here, on SwiftShader (an agreement round, not a timing one). DRAPE with contact on at 10 iterations and FOLD at 5 (the lab's automatic counts), both with the lab's exact gradient, 150 steps each from the scene's start.
+- Arm W (the reference path): the lab's per-iteration path (nedoSolver.stepAsync, the H119 network on the device, gradient and DAT on the CPU in float64).
+- Arm R: the resident step with self-contact. Paired: before each step R is loaded with W's state, and both take that step.
+- Arm R-free: the resident step on its own trajectory, 150 steps.
+### 3. Checks (any failure: NOT WEIGHED, or on 3 the verdict below)
+1. Paired, every step: R's positions within 5e-6 m of W's (the probe's largest was 9.2e-7).
+2. Paired, every step: R's pairs after the step are the same set as W's.
+3. R-free, every step: finite, pins on target, and no edge-triangle crossing inside DAT's reach (H107's measure).
+### 4. Verdict
+**HOLDS** if checks 1-3 pass on both scenes; then the lab may run DRAPE with contact on, and FOLD, on the resident step (a later change). Otherwise **DOES NOT HOLD**, with the failing scene and check named. Readbacks and halts per step, and the time per step of W and R, are reported, not graded (SwiftShader runs WGSL on the CPU; the rig times it separately).
+### 5. Predictions
+- HOLDS (65%).
+- Check 1's worst over both scenes is under 2e-6 m (60%).
+- R-free's crossings in DAT's reach: zero on both scenes (75%).
+- DRAPE averages fewer than 2 halts per step (70%).
+
+## Round H135, RESULT (2026-12-16, run here on SwiftShader, 2,120 s): **DOES NOT HOLD** (DRAPE checks 1 and 3); FOLD passes all three
+| Scene | 1: paired, worst (bound 5e-6 m) | 2: pair sets | 3: R-free crossings in DAT's reach | halts / readbacks per step |
+|---|---|---|---|---|
+| DRAPE (10 it.) | **9.17e-5 m at step 59** | equal on all 150 (up to 1,050 pairs) | **52** (306 in all), finite, pins held | 0.64 / 1.64 |
+| FOLD (5 it.) | 8.97e-8 m | equal on all 150 (no pairs form) | 0, finite, pins held | 0.38 / 1.38 |
+The verdict stands as registered: the lab does not move DRAPE-with-contact or FOLD to the resident step on this round. Time per step, not graded: DRAPE W 3,037 ms against R 2,990 ms, FOLD 1,450 against 1,410 (SwiftShader runs WGSL on the CPU).
+**What the two misses are (diagnosis after the run, not a re-grade):**
+- **Check 1 is DAT's float32 against float64, not the resident step.** Step 59 is where the first pairs (31) come inside the 2 mm contact radius. From W's own state at step 59: W with DAT on the CPU (float64, as registered) and W with H109's GPU DAT (float32, the lab's own setting when a device is present) land 9.17e-5 m apart, at the same vertex (410) where R differs; R and the GPU-DAT W agree to 5.8e-7 m. On every other DRAPE step the paired difference stayed under about 1e-7 m (2.4e-8 at step 50, 7.9e-8 at 75).
+- **Check 3 asked for something no NeDO path meets on DRAPE.** The per-iteration path on its own DRAPE trajectory, measured the same way after the run: 61 crossings in DAT's reach with float64 DAT (first at step 58, on 49 steps) and 41 with float32 GPU DAT (33 steps); R-free had 52. H107 and H113 measured NeDO's DAT only on FOLD, where none of the three paths crosses; DRAPE's sheet folding over the sphere is new ground, and the registration's "no crossing" was an expectation, not a measurement.
+**Predictions:** HOLDS (65%): missed. Check 1's worst under 2e-6 m (60%): missed (9.17e-5). Zero crossings in reach on both scenes (75%): missed (DRAPE 52). DRAPE under 2 halts per step (70%): hit (0.64).
+**What is built and kept** (the code stays; the lab does not use it): the pair gradient in WGSL (`physics/learned/clothPairsWgsl.mjs`, gate `clothPairsWgsl-selfcheck`, 7 sabotages), the resident step's self-contact (`physics/learned/nedoResidentContact.mjs` and the halt-and-resume in `nedoResident.mjs`; with no pairs, or self-contact off, the step is bit-identical to before: H135 gate row 3, and the H125, H131 and lab-resident gates pass unchanged), H135's library, command and gate (9 sabotages, 2 logged as not reachable or not observable).
+**What would settle it:** a new round, registered before it runs, with W as the lab's own per-iteration path (GPU DAT) and check 3 read against W's own crossings on the same scene rather than zero. It would be a re-grade of a scene whose numbers are now known, and would have to say so.
+
+## Round H136, REGISTERED (2026-12-16, before its run; Keith: "register the follow-up round"): H135 RE-GRADED AGAINST THE LAB'S OWN PATH
+### 1. Why
+H135 graded the resident step's self-contact against the per-iteration path with DAT in float64 on the CPU, and asked R's own DRAPE trajectory for zero crossings in DAT's reach. Both turned out to be the wrong yardstick: the lab's per-iteration path runs DAT in float32 on the GPU (H109) whenever it has a device, and no NeDO path reaches zero crossings on DRAPE. **This is a re-grade of numbers already seen**, and says so: H135 measured, on single trajectories, R-free 52 crossings in reach, the per-iteration path 41 (GPU DAT) and 61 (CPU DAT); at DRAPE's step 59, R against the GPU-DAT path 5.8e-7 m. Because DRAPE's contact is chaotic (H118, H122: a 1e-7 m nudge grows to centimetres), one trajectory's crossing count is one sample, so check 3 compares several.
+### 2. The run
+Here, on SwiftShader. DRAPE (10 iterations) and FOLD (5), the lab's exact gradient, 150 steps from the start, as H135.
+- W': the lab's per-iteration path with H109's GPU DAT (nedoSolver.stepAsync with `dat`).
+- R: the resident step with self-contact, paired with W' as in H135 (loaded with W''s state before every step).
+- Free runs: R and W' each on their own trajectory from 5 starts: the scene's rest positions plus a nudge of 1e-7 m on every coordinate, drawn from seeds 1-5 (seed 0: no nudge), the same 5 starts for both.
+### 3. Checks (any failure: DOES NOT HOLD, naming the scene and check)
+1. Paired, every step: R within 5e-6 m of W'.
+2. Paired, every step: the same pair set.
+3. Free: every R run finite with pins on target, and R's median crossings-in-reach count (over its 5 runs) at most the largest of W''s 5 counts on the same scene.
+### 4. Verdict
+**HOLDS** if all three pass on both scenes: the lab may then run DRAPE with self-contact on, and FOLD, on the resident step (a later change, gated). Otherwise **DOES NOT HOLD**. Reported, not graded: each run's crossings (in reach and in all), halts and readbacks per step, time per step.
+### 5. Predictions
+- HOLDS (50%).
+- Check 1's worst over both scenes under 2e-6 m (55%).
+- On DRAPE, R's median crossing count lies within the range of W''s 5 counts (60%).
+- FOLD: zero crossings in all 10 free runs (70%).
+
+## Round H136, RESULT (2026-12-17, run here on SwiftShader, 150 steps): **DOES NOT HOLD** (DRAPE check 1); FOLD passes all three
+- **DRAPE check 1 fails:** paired with the lab's per-iteration path (GPU DAT), the resident step strays up to **2.37e-4 m at step 70**, against the 5e-6 m bound -- about 50 times over. FOLD's worst is 8.97e-8 m (step 144). The run records only each scene's worst step, not the per-step series, so where on DRAPE the difference first passes the bound is not known; H135 measured 5.8e-7 m at step 59, so it grows after the sheet is well into contact.
+- **Check 2 passes on both scenes:** the pair sets agree at every paired step (up to 1,076 pairs on DRAPE). So the two paths see the same contacts and differ in what they do with them -- most likely in DAT's cuts, which both run in float32 on the GPU by different kernels. Not tested.
+- **Check 3 passes on both scenes**, on the count it was registered with: R's free-run crossings in reach are [52, 83, 44, 35, 109] (median 52) against W''s [41, 0, 0, 294, 47] (largest 294); every R run is finite with pins on target. FOLD: 0 in all 10 runs. **H137 and H138 have since shown this count measures wrinkles the 2-ring filter drops on purpose**: on H138's visible count, R and the CPU path are both at zero on all of DRAPE's starts. Check 3 stands as registered; the visible count is not substituted after the fact.
+- **Reported, not graded:** DRAPE 0.65 halts and 1.65 readbacks per step, W' 1,411 ms and R 1,368 ms per step; FOLD 0.38 and 1.38, 737 and 707 ms. On SwiftShader the resident step is only 3-4% faster here; a real card is untested.
+- **What it means for the lab:** per the registration, nothing moves. DRAPE with self-contact and FOLD stay on the per-iteration path. FOLD alone would pass, but the round asked for both.
+- **Predictions: 2 of 4.** HOLDS (50%): missed. Check 1 under 2e-6 m (55%): missed (2.37e-4). R's DRAPE median within W''s range (60%): hit (52 in [0, 294]). FOLD zero in all 10 (70%): hit.
+- The run died silently twice (once on a container restart, once at 00:27 with memory to spare, cause unknown) and was completed on the third start with nothing else running. The numbers come from that one full run.
+
+## Round H137, REGISTERED (2026-12-17, before its build; Keith: "register the DRAPE crossing round"): WHY DRAPE PASSES THROUGH ITSELF
+### 1. Why
+Every NeDO path with self-contact lets DRAPE pass through itself on some starts: the resident step, the per-iteration path with float32 DAT and with float64 DAT (H135's diagnosis; H136's first free runs, killed by a container restart, read 52, 41, 83, 0 and 44 crossing-steps in reach on seeds 0-2). So it is not the GPU or rounding: something in the self-contact pipeline lets the sheet through. H135's count is also summed over steps, so one crossing that persists counts once per step; how many crossings actually START is unknown. This round finds each start and names the route it took. Nothing here has been run; H136's partial counts above are the only DRAPE crossing data seen, and they are on other paths.
+### 2. The run
+Here, on the CPU. DRAPE, the lab's 10 iterations and exact gradient, 150 steps, from H136's 5 starts (seed 0: rest; seeds 1-4: a 1e-7 m nudge). The path is the lab's CPU path: nedoSolver.step with the SIMD network and DAT in float64, instrumented without changing it: every projection (each of DAT's calls, prepare and per-iteration) is watched from its start positions to its end positions.
+- **An onset** is an edge-triangle crossing (H107's measure, in DAT's reach) present at a projection's end and absent at its start, whose edge crossed no face sharing an edge with that triangle at the start (that is a slide, counted separately).
+- **Its route**: positions move linearly over a projection, so the onset's first contact is found by sampling then bisecting along that motion; at contact, the closest of its 5 witnesses (the edge's two ends against the triangle, the edge against the triangle's three edges) is the route.
+- **The route's status** at that projection, one of four:
+  - FILTERED: the route witness is dropped by the 2-ring filter, so DAT never sees it by design.
+  - MISSED: not filtered, but not in the projection's pair list. Split into "beyond the query radius at the snapshot" (DAT's distance guarantee broken: reported with the largest displacement from the snapshot against DAT's radius) and "within it but not detected".
+  - NO SEPARATOR: in the pair list, but DAT skipped it (no certified separating plane, boxes judged apart, or no motion).
+  - CUT: in the pair list with a certified plane, and the crossing happened anyway.
+### 3. Validity checks (any failure: NOT WEIGHED)
+1. The instrumented run from seed 0 is bit-identical, every step, to the same run without the instrumentation.
+2. Every onset gets a route: contact found with the route witness within 1e-6 m.
+3. All 5 runs reach 150 steps, finite, pins on target.
+### 4. Verdict
+The status that holds more than half of all onsets over the 5 runs: **FILTERED ROUTE**, **MISSED PAIR**, **NO SEPARATOR** or **CUT NOT ENOUGH**; **MIXED** if none does. Reported, not graded: onsets per run, crossing-steps in reach (H135's count), how long crossings persist, slides, crossings that clear, and each onset's step and witness kind (vertex-triangle or edge-edge).
+### 5. Predictions
+- Valid (90%).
+- Onsets are far fewer than crossing-steps: at most a third of seed 0's crossing-step count (65%).
+- The verdict is FILTERED ROUTE or NO SEPARATOR (60%).
+- MISSED PAIR holds no onset in any run (70%).
+
+## Round H137, RESULT (2026-12-17): FILTERED ROUTE -- every crossing enters where the 2-ring filter has told DAT not to look
+All three validity checks pass: the instrumented seed-0 run is bit-identical to the plain one over 150 steps; every onset's route was found (contact within 2.6e-17 m, bound 1e-6); all 5 runs finite, full length, pins on target. 273 s on this box's CPU. brain/rig-results/head-to-head137.json.
+
+| Start | Onsets | Route filtered | Missed | No separator | Cut | Crossing-steps in reach | Cleared | Slides |
+|---|---|---|---|---|---|---|---|---|
+| seed 0 | 28 | 28 | 0 | 0 | 0 | 30 | 5 | 11 |
+| seed 1 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
+| seed 2 | 38 | 38 | 0 | 0 | 0 | 57 | 8 | 13 |
+| seed 3 | 67 | 67 | 0 | 0 | 0 | 98 | 11 | 15 |
+| seed 4 | 19 | 19 | 0 | 0 | 0 | 9 | 1 | 4 |
+| all | 157 | **157** | 0 | 0 | 0 | 194 | 25 | 43 |
+
+- **All 157 onsets took a route the 2-ring filter drops**: 136 edge-edge, 21 vertex-triangle, between steps 54 and 91 (the sheet meeting the sphere and wrinkling). DAT never missed a pair it should have had, never skipped one, and never failed on one it cut. Its distance guarantee held throughout.
+- **So these are not two separate parts of the cloth meeting.** Each crossing is between features a couple of edges apart, at a sharp wrinkle, which NeDO's filter treats as neighbours that always touch. H107 found the same at FOLD's sharp fold and put those crossings out of reach by both of the edge's ends being filtered against the triangle.
+- **The "in DAT's reach" count used since H107 is therefore too generous.** It calls a crossing in reach when either end of the edge is unfiltered against the triangle, but the crossing actually enters through a filtered witness. H135's and H136's crossing checks on DRAPE were counting crossings DAT cannot see by design, on every path; that is why no path ever reached zero, and why the counts swing so much between nudged starts (0 to 98 here).
+- **Starts outnumber crossing-steps.** Most crossings start inside a step and clear before it ends (seed 4: 19 onsets, 9 crossing-steps), so a count at step ends sees only some of them.
+- **Predictions: 3 of 4.** Valid (90%): hit. Onsets at most a third of seed 0's crossing-steps (65%): miss, 28 against 30. FILTERED ROUTE or NO SEPARATOR (60%): hit. No MISSED onset (70%): hit.
+- **What this does not settle:** whether the filter should be narrower (1 ring) on cloth that wrinkles this hard. That trades these crossings for pairs between true neighbours, which NeDO filters because they are always in contact; it would need its own round. Nor does it re-grade H135 or H136: their checks stand as registered.
+
+## Round H138, REGISTERED (2026-12-17, before its build; Keith: "register the round that fixes the crossing count"): A CROSSING COUNT THAT MEANS WHAT DAT CAN SEE
+### 1. Why
+H137 found every DRAPE crossing entering through a witness NeDO's 2-ring filter drops, while H107's count called those crossings "in DAT's reach" because one end of the edge was unfiltered against the triangle. A check built on that count asks DAT to prevent crossings it is told not to look at. This round defines a count that matches what DAT sees and measures it on the paths and scenes that matter. **Not blind:** H137's runs are known, and by construction the new count reads zero on them (every H137 onset's route was filtered); that is a validity check here, not the finding. The new information is on the resident step and on FOLD, neither of which H137 traced, and on whether any crossing DAT could see survives at all.
+### 2. The count
+A crossing (an edge through a triangle, sharing no vertex: H107's measure) is **visible** when none of its 5 witnesses (the edge's two ends against the triangle, the edge against the triangle's three edges) is dropped by the filter. Any way the crossing could have entered is then one DAT watches. Added to clothSelfContact.intersections as a third field, `visible`; `all` and `inScope` stay exactly as they are, so every earlier result reproduces.
+### 3. The run
+Here. DRAPE (10 iterations) and FOLD (5), the lab's exact gradient and self-contact, 150 steps, H136's 5 starts (seed 0: rest; seeds 1-4: the 1e-7 m nudge). Two paths: C, the lab's CPU path (nedoSolver with the SIMD network, DAT in float64, as H137); R, the resident step with self-contact on SwiftShader (as H135/H136). The three counts at every step's end.
+### 4. Checks
+Validity (any failure: NOT WEIGHED):
+1. C's DRAPE runs reproduce H137 bit for bit: the same crossing-steps in reach (30, 0, 57, 98, 9) from the old count.
+2. On C's DRAPE runs, re-traced with H137's classifier, no onset whose route was filtered is visible (the new count agrees with H137's routes), and visible never exceeds inScope at any step on any run.
+3. All 20 runs reach 150 steps, finite, pins on target.
+The finding:
+4. Visible crossings are zero at every step's end, on every run, both scenes, both paths.
+### 5. Verdict
+**CLEAN** if check 4 passes: the lab's self-contact keeps out every crossing DAT can see, and later checks (and the gates that read crossings) move to the visible count, as a separate gated change. **NOT CLEAN** otherwise, naming each scene, path and start with a visible crossing and its first step. Reported, not graded: the three counts per run, and how many crossings are invisible because the edge's ends are filtered against the triangle (H107's out-of-reach case) against because only an edge-edge witness is.
+### 6. Predictions
+- Valid (90%).
+- C on DRAPE: zero visible (95%; it follows from H137 unless check 2 fails).
+- R on DRAPE: zero visible on all 5 starts (70%).
+- FOLD: zero visible on all 10 runs (80%).
+- CLEAN (60%).
+
+## Round H138, RESULT (2026-12-17): CLEAN -- no crossing DAT can see, on any run
+All four checks pass. 1,793 s here (C on the CPU, R on SwiftShader). brain/rig-results/head-to-head138.json.
+1. C on DRAPE reproduces H137's old counts exactly: 30, 0, 57, 98, 9.
+2. No onset H137's classifier traced through a filtered route counts as visible (157 onsets on C's DRAPE runs, 0 visible), and visible never exceeded the old in-reach count at any step.
+3. All 20 runs full length, finite, pins on target.
+4. **Zero visible crossings at every step's end on all 20 runs.**
+
+| Scene, path | Crossing-steps in all (5 starts) | In reach, old count | Visible |
+|---|---|---|---|
+| DRAPE, C (CPU) | 281, 254, 357, 497, 450 | 30, 0, 57, 98, 9 | 0 on every start |
+| DRAPE, R (resident) | 306, 389, 328, 362, 637 | 52, 83, 44, 35, 109 | 0 on every start |
+| FOLD, C | 0 on every start | 0 | 0 |
+| FOLD, R | 0 on every start | 0 | 0 |
+
+- **The lab's self-contact keeps out every crossing DAT can see, on both paths.** What DRAPE shows is entirely wrinkles between features a couple of edges apart, which the 2-ring filter drops by design (H137).
+- **R's old counts match H135 and H136 where they overlap:** seed 0 is 52 (H135's R-free, and H136's), seed 1 is 83 (H136's run before the container restart). So R's free runs are deterministic across those rounds.
+- **The resident step looks no worse than the CPU path on what DAT can see** (both zero). On the old count R ran higher on 4 of 5 starts, but that count is now known to measure filtered wrinkles, which swing between 0 and 109 with a 1e-7 m nudge.
+- **Predictions: 5 of 5.** Valid (90%), C on DRAPE zero (95%), R on DRAPE zero on all 5 (70%), FOLD zero on all 10 (80%), CLEAN (60%).
+- **Next, as registered:** checks that read crossings move to the visible count, as a separate gated change. H135 and H136 stand as registered (their check 3 used the old count).
+
+### H138, follow-up (2026-12-17; Keith: "move the crossing checks to the visible count")
+- **No live check read the old count:** only the round libraries H107, H113, H118, H120 and H135-H137 did, and they keep their checks as registered, so their recorded verdicts reproduce. clothSelfContact.intersections' header now says checks from H138 on read `visible`, and that `inScope` is kept only for reproduction.
+- **The guard that was missing is added:** physics/learned/nedoLabCrossings-selfcheck.mjs runs the lab's own cloth (makeCloth, DRAPE, NeDO at its auto 10 iterations, self-contact on, the CPU path) for 90 steps and requires zero visible crossings at every step. The run reproduces H138's C seed 0 exactly (30 old-count crossing-steps, at steps 75-88), and a corner edge stood through the sheet's middle is seen (37 visible), so the count is not blind.
+- **It tests something real:** with DAT's cuts ignored the same 90 steps have 360 visible crossing-steps, and with self-contact off 483, both from step 59. With self-contact on: 0.
+
+## Round H139, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the real-card timing round"): SELF-CONTACT ON THE RESIDENT STEP, TIMED ON REAL HARDWARE
+### 1. Why
+H136 found the resident step with self-contact strays 2.37e-4 m from the lab's per-iteration path on DRAPE, and on SwiftShader it was only 3-4% faster (DRAPE 1,368 against 1,411 ms per step; FOLD 707 against 737). SwiftShader runs WGSL on the CPU, so that says nothing about a card. If a real card shows no real gain either, fixing H136's gap is not worth a round; if it does, it is. H133 times the lab's sheets without self-contact (HANG, TWIST); nothing has timed the self-contact paths on hardware.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h139`, GPU required), in Node with Dawn. H136's two arms, each on its own trajectory from the scene's rest positions (no nudge), 150 steps, DRAPE with self-contact at 10 iterations and FOLD at 5 (the lab's automatic counts), the lab's exact gradient:
+- **W'**: the per-iteration path with H109's GPU DAT (`nedoSolver.stepAsync` with `dat`, H119's network on the device) -- the lab's setting with a device.
+- **R**: the resident step with self-contact (`nedoResident` bound with `selfContact`).
+
+The time of a step is the wall time to its awaited end. Each scene's number per arm is the median over all 150 steps; the median over the steps that carry at least one self-contact pair is reported beside it.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every run is 150 steps, finite throughout, with pins on target.
+3. Self-contact was exercised: on DRAPE, both arms carry pairs on at least 10 steps.
+### 4. Verdict
+**WORTH IT** if R's median is at most 0.8 x W''s on both scenes; otherwise **NOT WORTH IT**. If WORTH IT, the next round finds where H136's two DAT kernels first disagree; if not, H136's gap is left as it is and the lab stays on the per-iteration path for self-contact. Reported, not graded: the contact-step medians, the min and max, R's halts and readbacks per step, and each arm's pair counts.
+### 5. Predictions
+- Valid (85%).
+- WORTH IT (45%).
+- On DRAPE, R/W' at most 0.6 (30%).
+- R's contact-step median exceeds its all-step median on DRAPE by at least 20% (55%).
+
+## Round H133, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h133`, 33 s) -- NOT FASTER: THE LAB'S RESIDENT STEP IS SLOWER THAN THE PATH IT REPLACED
+Raw results: `brain/rig-results/head-to-head133.json`. All four checks pass (nvidia / pascal / D3D12; every timed step on its arm's path; finite, pins on target; R within 2.7e-8 m of Q after 3 steps).
+| Cell | R (resident, the lab now) | P (per-iteration, contact on) | Q (contact off) | R/P | R/Q | P - Q |
+|---|---|---|---|---|---|---|
+| HANG 5 | 22.07 | 15.18 | 13.36 ms | 1.45 | 1.65 | 1.82 ms |
+| HANG 10 | 40.81 | 39.62 | 26.11 ms | 1.03 | 1.56 | 13.50 ms |
+| TWIST 5 | 19.39 | 14.21 | 13.53 ms | 1.36 | 1.43 | 0.68 ms |
+| TWIST 20 | 76.59 | 53.84 | 54.57 ms | 1.42 | 1.40 | -0.73 ms |
+**Verdict: NOT FASTER.** On the card the resident step is slower than the per-iteration path in all four cells, by 3% (HANG 10) to 45% (HANG 5); against the contact-free per-iteration path it is 40-65% slower. The lab moved HANG and TWIST onto the resident step on H125's reading, so **the lab is currently running its slower path on real hardware**.
+- **This contradicts H125**, run on the same card: at 21 a side and 20 iterations it measured the resident step at 40.3 ms against 66.3 for the per-iteration path. Here, at the same size and count, TWIST reads 76.6 against 53.8. Since H125 the resident step has gained the exact gradient (H131) and self-contact (H135), and R runs with self-contact on; which of those (or something else) costs the ~36 ms is not measured. No arm here is the resident step with self-contact off.
+- **Predictions: 0 of 3.** FASTER (70%): missed. R/Q at most 0.8 everywhere (45%): missed (1.40-1.65). P - Q at least 10 ms on HANG 5 (60%): missed (1.82 ms; it is 13.5 ms on HANG 10).
+
+## Round H134, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h134`, 7 s) -- FASTER: THE FIVE-DISPATCH NETWORK IS 0.75x H119'S AT THE LAB'S SHEET
+Raw results: `brain/rig-results/head-to-head134.json`. All three checks pass: hardware adapter, every value finite, and FUSED bit-identical to WIDE on all 7 cases (H97's three fixtures and sheets at 21, 41, 81, 161).
+| Side (vertices) | WIDE (H119, 17 dispatches) | FUSED (5) | ratio |
+|---|---|---|---|
+| 21 (441) | 2.54 ms | 1.91 ms | **0.752** |
+| 41 (1,681) | 6.55 | 5.46 | 0.833 |
+| 81 (6,561) | 22.84 | 19.09 | 0.836 |
+| 161 (25,921) | 85.17 | 72.07 | 0.846 |
+**Verdict: FASTER** (0.752, under the 0.9 the round asked for at 21). The saving is largest on the smallest sheet, where dispatch overhead is the biggest share, and settles at 15-17% on the large ones. Per the registration, the lab's network and the resident step switch to FUSED in a later change (bit-identical, so no numbers move).
+- **Predictions: 3 of 3.** Check 3 holds (80%): hit. FASTER at 21 (45%): hit. Ratio lower at 21 than at 161 (60%): hit (0.752 against 0.846).
+
+## Round H139, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h139`, 32 s) -- NOT WORTH IT: WITH SELF-CONTACT THE RESIDENT STEP IS 1.55x SLOWER
+Raw results: `brain/rig-results/head-to-head139.json`. All three checks pass (hardware adapter; all four runs 150 steps, finite, pins on target; DRAPE carries pairs on 105 steps in both arms).
+| Scene | R (resident + self-contact) | W' (per-iteration, GPU DAT) | R/W' | Contact steps only, R / W' |
+|---|---|---|---|---|
+| DRAPE (10 it) | 85.54 ms | 55.33 ms | **1.55** | 100.40 / 59.46 ms (105 steps) |
+| FOLD (5 it) | 23.60 | 14.94 | **1.58** | none |
+**Verdict: NOT WORTH IT.** On the card the resident step is about 55% slower than the per-iteration path on both scenes, the opposite of what it exists for; on SwiftShader it had read 3-4% faster (H136). Per the registration, H136's 2.37e-4 m gap is left as it is and the lab keeps self-contact on the per-iteration path. R averaged 0.64 halts and 1.64 readbacks per step on DRAPE, 0.38 and 1.38 on FOLD; up to 837 pairs (R) and 1,118 (W') on DRAPE.
+- **FOLD makes no self-contact pair** in this scene setup (0 pairs in both arms over 150 steps, as in H136), so its row is a contact-free timing. The registration did not say so; it does not change the verdict, which DRAPE alone also fails.
+- Together with H133, the resident step is slower than the per-iteration path everywhere it has now been timed on hardware since H125.
+- **Predictions: 1 of 4.** Valid (85%): hit. WORTH IT (45%): missed. DRAPE R/W' at most 0.6 (30%): missed (1.55). R's contact-step median at least 20% over its all-step median on DRAPE (55%): missed (100.40 against 85.54, +17%).
+
+## Round H140, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the resident step round"): WHERE THE RESIDENT STEP LOST ITS SPEED
+### 1. Why
+H125 timed the resident step on Greener's GTX 1080 at 40.3 ms against 66.3 for the per-iteration path (a 21-a-side sheet, 20 iterations). H133 timed the lab's resident step on the same card at 76.6 against 53.8 (TWIST, 21 a side, 20 iterations), and H139 found it 1.55x slower with self-contact. Between them: the exact gradient in WGSL (H131), self-contact in the resident step (H135), the lab's wrapper (`nedoLabScene.makeCloth`), a different scene (H125's hanging test sheet against the lab's TWIST and HANG), and a different harness (H125 interleaved each step with a JavaScript step of about 2 s; H133 ran each arm alone). This round separates them, to show whether the resident step can be made worth having again.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h140`, GPU required), in Node with Dawn. One harness for arms A-G: each arm alone, on its own state from rest, 5 untimed steps then 60 timed, each awaited; the arm's number is the median.
+- **A**: H125's sheet (`headToHead125.sheetScene(21)`), 20 iterations, the resident step called directly, NeDO's gradient, no self-contact (H125's resident arm).
+- **B**: the same sheet, the per-iteration path with H119's network, NeDO's gradient (H125's per-iteration arm).
+
+On each of the lab's cells TWIST 20 and HANG 10 (the proposer's counts):
+- **C**: the resident step called directly, NeDO's gradient, no self-contact.
+- **D**: as C with the exact gradient.
+- **E**: the lab's `makeCloth` with a resident step handed in (H133's R: exact gradient, bound without self-contact, the 30-step pair check).
+- **F**: the lab's `makeCloth`, per-iteration, the five-dispatch network, self-contact on (the lab now).
+- **G**: as F with H119's network (H133's P).
+
+And **H**: H125's own harness, unchanged (`headToHead125.timingAt` at 21 a side, 20 iterations: 3 warm-up and 20 timed steps, interleaved with the JavaScript step).
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every arm finite throughout, pins on target.
+3. Every timed step of E on the resident path, of F and G on the per-iteration path.
+### 4. Verdict
+**REPAIRABLE** if, on both lab cells, the fastest of C, D and E is at most 0.8 x F; otherwise **NOT REPAIRABLE** (then the resident step is left in the code, unused by the lab). Reported, not graded: H against H125's 40.3 / 66.3 ms; A/B; the steps C to D (the exact gradient), D to E (the lab's wrapper), A against C (the scene); F/G.
+### 5. Predictions
+- Valid (85%).
+- H reproduces H125 within 20% on both of its numbers (60%).
+- REPAIRABLE (35%).
+- On TWIST 20, D is at least 10 ms slower than C (40%).
+- F at most G on both cells (85%).
+
+## Round H140, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, `rig-h140`) -- NOT REPAIRABLE, AND NONE OF THE REGISTERED CAUSES IS THE CAUSE
+Raw results: `brain/rig-results/head-to-head140.json`. All three checks pass (nvidia / pascal / D3D12 driver 32.0.15.8180, the same driver H125 ran on; every arm finite, on its pins, on its path).
+| Arm | TWIST 20 | HANG 10 |
+|---|---|---|
+| C resident, direct, NeDO's gradient | 77.83 ms | 38.71 ms |
+| D resident, direct, exact gradient | 78.38 | 38.03 |
+| E the lab on the resident step | 80.28 | 38.77 |
+| F the lab now (per-iteration, five-dispatch network) | **39.67** | **29.43** |
+| G per-iteration, H119's network (H133's P) | 50.76 | 32.89 |
+On H125's sheet (21 a side, 20 iterations): A resident 79.31 ms, B per-iteration 56.87 ms. **H, H125's own harness unchanged: resident 87.46 ms, per-iteration 63.65 ms** against H125's 40.3 / 66.3.
+**Verdict: NOT REPAIRABLE** as registered: the fastest resident arm is 1.96x F on TWIST 20 and 1.29x on HANG 10. The resident step stays in the code, unused by the lab.
+- **None of the four registered causes accounts for the loss.** The exact gradient costs 0.56 ms on TWIST (-0.67 on HANG); the lab's wrapper 1.9 and 0.7 ms; the scene nothing (A 79.3 against C 77.8 at the same size and count). The harness is not it either: **H125's own harness, run unchanged on the same card and driver, now reads 87.5 ms for the resident step against H125's 40.3**, while its per-iteration number reproduces (63.7 against 66.3). So the resident step's own code became about twice as slow between H125 and now.
+- **What changed in that code, not tested:** since H125, `nedoResident.mjs` changed in H131 (the exact gradient, measured here as under 1 ms) and H135 (self-contact). H135 moved every dispatch of the step to `dispatchWorkgroupsIndirect`, so that a halt can zero the rest of the step. Dawn validates indirect dispatch arguments, which on D3D12 can add work per dispatch; that is the leading suspect, and nothing here measures it.
+- **The lab's change from H134 pays on the card:** F (five-dispatch) is 0.78x G (H119's network) on TWIST 20 and 0.89x on HANG 10, per step of the whole lab path.
+- **Predictions: 2 of 5.** Valid (85%): hit. H reproduces H125 within 20% (60%): missed (87.5 against 40.3; per-iteration 63.7 reproduced). REPAIRABLE (35%): missed. D at least 10 ms slower than C on TWIST (40%): missed (0.56 ms). F at most G on both cells (85%): hit.
+
+## Round H141, REGISTERED (2026-12-17, before anything is built or run; Keith: "set up the fly timing job"): THE WHOLE-BRAIN FLY MODEL ON A REAL CARD
+### 1. Why
+`brain/lifShiuWgsl.mjs` ports Shiu et al. 2024's whole-brain LIF model (as flysim's `brain.py` runs it) to WebGPU; its gate and `tools/ship/takeLifScale.mjs` show the GPU kernel giving the CPU reference's spikes exactly, on SwiftShader. Two things are unknown: whether that agreement survives a real card's compiler (fused multiply-adds change the last bits of a voltage, and a last bit can move a spike), and how fast a brain-sized network steps. Real time is 0.1 ms of wall time per 0.1 ms step.
+### 2. The run
+On Greener's GPU through the peer runner (`rig-h141`, GPU required), in Node with Dawn, on `randomNet(138639, 15000000, { seed: 1 })` (the size of FlyWire v783 as Shiu used it; random, no connectome data). Poisson drive at 150 Hz on every 1,000th, 100th and 10th neuron (three drive levels, 0.1%, 1% and 10%), each from rest:
+- **Agreement**: the GPU at 18 steps per dispatch against `stepCpu`, 180 steps (18 ms) at the 1% drive, seed 7.
+- **Timing**: at each drive level, 180 untimed steps then 1,800 timed (180 ms of fly time) in one `run` call, at 18 steps per dispatch; and at the 1% drive also at 1 step per dispatch. The number is wall milliseconds per step, readback included.
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is hardware (H103's rule).
+2. Every voltage finite after every arm.
+3. The agreement arm has at least 500 spikes (it measured something).
+### 4. Verdict
+**AGREES** if the agreement arm's GPU spikes equal the CPU's (step and neuron, all of them) and its voltages are within 1e-3 mV; else **DIFFERS** (reported with the first differing spike). Separately, **REAL TIME** if the 1% drive at 18 steps per dispatch takes at most 0.100 ms per step, else **SLOWER THAN REAL TIME** with the factor. Reported, not graded: the 0.1% and 10% levels, 1 against 18 steps per dispatch, spikes per step.
+### 5. Predictions
+- Valid (90%).
+- AGREES (70%).
+- REAL TIME at the 1% drive (45%).
+- The 10% drive at least 2x slower per step than the 0.1% (55%).
+- 18 steps per dispatch at least 3x faster than 1 (70%).
+
+## Round H142, REGISTERED (2026-12-17, before anything is built or run; Keith: "register the Shiu round"): SUGAR NEURONS DRIVE THE FEEDING MOTOR NEURON, IN THE REAL CONNECTOME
+### 1. Why
+Shiu et al. 2024's headline test: activating the sugar-sensing gustatory receptor neurons (GRNs) in the whole-brain LIF model drives MN9, the motor neuron of proboscis extension, as the real fly does. If our port runs FlyWire's real graph and gives that, it is a fly brain and not only a kernel. flysim's own run of the same model reports MN9 at 85-103 Hz under sugar (`results/drug_check.json`, 3 seeds; its stimulus settings are not in that file), which is the number the predictions lean on.
+### 2. The run
+On the rig (`rig-h142`, GPU required), in Node with Dawn. **Data, never committed:** `Completeness_783.csv` and `Connectivity_783.parquet` from github.com/philshiu/Drosophila_brain_model at commit 91bdd1e7, downloaded into `~/.swek/flywire/` (or `$SWEK_FLYWIRE_DIR`) and refused unless their SHA-256 match the pins flysim's `tools/fetch.py` uses. The parquet is read with hyparquet (MIT, vendored). Neurons: flysim's `neurons.py` lists (MIT), the 21 right-side sugar GRNs of Shiu's example notebook (v630 ids, 20 present in v783) and MN9 left and right (720575940618238523, 720575940660219265).
+- **Sugar**: the sugar GRNs found, Poisson at 150 Hz (Shiu's `model.py` default), 1,000 ms, 30 trials (seeds 0..29), each from rest, 18 steps per dispatch.
+- **Control**: the same with no neuron driven, one trial.
+- **Agreement**: trial 0's first 1,000 steps on the CPU reference against the GPU.
+### 3. Checks (any failure: NOT WEIGHED)
+1. Both files match their pinned SHA-256; the graph has 138,639 neurons, and every connection's weight is a whole signed count.
+2. Exactly 20 of the 21 sugar ids, and both MN9 ids, are found.
+3. The control has no spike at all (the model has no spontaneous activity).
+4. The agreement window's GPU spikes equal the CPU's.
+5. Every voltage finite.
+### 4. Verdict
+**REPRODUCED** if MN9's mean rate (both neurons, 30 trials) is at least 20 Hz under sugar; else **NOT REPRODUCED**. Reported, not graded: each side's rate and spread over trials, the 20 most active neurons that are not sugar GRNs, how many neurons fired at all, the time per trial.
+### 5. Predictions
+- Valid (70%; the download and the agreement on a real card are the risks).
+- REPRODUCED (80%).
+- MN9's mean rate between 60 and 130 Hz (50%).
+- Both sides at least 20 Hz (65%).
+- Fewer than 1% of the brain's neurons fire at all in a sugar trial (60%).
+
+## Round H143, REGISTERED (2026-12-17, before anything is built or run; Keith: "we want to do 1 through 4"): SKIPPING NEURONS AT REST
+### 1. Why
+In this model a neuron at rest with nothing arriving is a fixed point, and in the real brain almost every neuron is at rest at any moment (flysim's runs: about 0.1% active). flysim exploits that: it integrates only an active set and snaps a neuron back to rest once its voltage and conductance are within 1e-6 mV of rest with nothing in flight. Our port integrates every neuron every step. Two questions: how much that saves, on the CPU (which can skip) and on the GPU (where a thread still runs but can skip its memory traffic), and whether the snap moves any spike.
+### 2. The run
+On the rig (`rig-h143`, GPU required), on the real connectome as H142 loads it, with H142's sugar stimulus (seed 0, 1,000 ms):
+- **GPU A**: the kernel as it is. **GPU B**: a neuron whose ring slot reads zero skips the atomic exchange (an exact change: must give A's spikes and voltages bit for bit). **GPU C**: B plus flysim's snap at 1e-6 mV.
+- **CPU F**: `stepCpu` as it is. **CPU S**: an active-set step (flysim's rule: a neuron is integrated while it is driven, in flight or away from rest; snapped at 1e-6 mV).
+Timed as wall milliseconds per step over the 10,000 steps, each arm alone from rest.
+### 3. Checks (any failure: NOT WEIGHED)
+1. H142's data checks 1 and 2 pass, and the adapter is hardware.
+2. B equals A bit for bit (spikes and final voltages).
+3. Every voltage finite.
+### 4. Verdict
+**WORTH IT** if C is at most 0.8x A's time per step, or S at most 0.5x F's; else **NOT WORTH IT**. Separately **SAME SPIKES** if C's spikes equal A's and S's equal F's (step and neuron); else **SNAP MOVES SPIKES** with how many differ. Reported: the active fraction per step, B/A, C/A, S/F.
+### 5. Predictions
+- Valid (75%).
+- WORTH IT (65%), carried by the CPU (S at most 0.5x F: 75%); C at most 0.8x A (35%).
+- SAME SPIKES (60%).
+
+## Round H141, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h141)
+
+**AGREES; REAL TIME.** All three validity checks passed (hardware adapter; every voltage finite; 3,780 CPU spikes in the agreement arm). The random brain at the real size (138,639 neurons, 15,000,000 connections, seed 1): the GPU's 3,780 spikes equal the CPU reference's over 180 steps, max voltage difference 0.
+
+| Drive | Steps per dispatch | ms per 0.1 ms step | Spikes per step |
+|---|---|---|---|
+| 1 in 1,000 at 150 Hz | 18 | 0.0204 | 2.1 |
+| **1 in 100 at 150 Hz** | **18** | **0.0277** | 20.9 |
+| 1 in 10 at 150 Hz | 18 | 0.599 | 2,296 |
+| 1 in 100 at 150 Hz | 1 | 0.179 | 20.9 |
+
+At the 1% drive one step of model time (0.1 ms) costs 0.028 ms of wall time: **3.6x faster than real time**, against the 0.100 ms bar. The cost follows the spike traffic (the 10% drive is 29x slower than the 0.1%), and batching 18 steps per dispatch is 6.4x faster than one.
+
+Predictions, 5 of 5: valid (90%) hit; AGREES (70%) hit; REAL TIME (45%) hit; 10% drive at least 2x slower than 0.1% (55%) hit, 29x; 18 steps per dispatch at least 3x faster than 1 (70%) hit, 6.4x.
+
+## Round H142, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h142)
+
+**REPRODUCED.** All five checks passed: both files downloaded on the rig and matched their pins (138,639 neurons, 15,091,983 connections, every weight a whole count); exactly 20 of the 21 sugar GRNs (missing 720575940620900446, as registered) and both MN9; the undriven control fired no spike; the GPU's first 1,000 steps equal the CPU's (1,307 spikes each); every voltage finite.
+
+Over 30 one-second trials with the 20 sugar GRNs at 150 Hz, **MN9 fires at 79.4 Hz** (left 61.7 Hz, range 56-69; right 97.1 Hz, range 88-108), against the 20 Hz bar. On average 382 neurons fired per trial (0.28% of the brain, at most 400); about 15,700 spikes per trial. A trial (1 s of fly time, 10,000 steps) took 149 ms of wall time on the card: 6.7x faster than real time with the real graph.
+
+For comparison, not graded: flysim reports MN9 at 85-103 Hz under the same stimulus. Our right MN9 sits inside that band and our left below it; the mean, 79.4, is just under. The left/right asymmetry is in every one of the 30 trials, so it comes from the graph, not from noise; whether flysim averages the two sides, or which side it reads, is not checked here.
+
+**Not blind on trials 0 and 1.** A two-trial smoke on this box's emulated GPU, before the registered run, gave MN9 left 59.5 and right 98.0 (the registration says so). The rig's trials 0 and 1 give exactly those numbers, so the emulator and the card agree; the other 28 trials were unseen.
+
+Predictions, 5 of 5: valid (70%) hit; REPRODUCED (80%) hit; MN9 60-130 Hz (50%) hit, 79.4; both sides at least 20 Hz (65%) hit; under 1% of neurons fire (60%) hit, 0.28%.
+
+## Round H143, RESULT (run 2026-12-17 on Greener's GTX 1080, D3D12, through the peer runner, rig-h143)
+
+**WORTH IT; SAME SPIKES.** All three checks passed: H142's data checks and a hardware adapter; arm B (read the ring before clearing it) equals arm A bit for bit; every voltage finite. 10,000 steps of the sugar stimulus on the real graph; every arm gave the same 15,487 spikes.
+
+| Arm | ms per step | vs its baseline |
+|---|---|---|
+| A GPU, plain | 0.0163 | |
+| B GPU, read first | 0.0168 | 1.03x A |
+| C GPU, read first + snap at 1e-6 | 0.0142 | **0.87x A** |
+| F CPU, every neuron | 3.62 | |
+| S CPU, active set (7.6% of neuron-steps) | 0.985 | **0.27x F** |
+
+WORTH IT comes from the CPU: skipping neurons at rest makes the CPU path 3.7x faster. On the GPU it saves 13%, short of the registered 0.8x, because the card is already far faster than real time and a skipped neuron still costs its thread.
+
+Predictions, 4 of 5: valid (75%) hit; WORTH IT (65%) hit; S at most 0.5x F (75%) hit, 0.27x; C at most 0.8x A (35%) missed, 0.87x; SAME SPIKES (60%) hit.
+
+**Together:** the port runs the real fly brain on a 2016 card at 6-7x faster than real time, gives the CPU reference's spikes exactly, and reproduces Shiu's sugar -> MN9 result. The live page (fly-brain.html) can therefore run the whole real brain in real time on such a card; the active set is the way to make the CPU path usable.
+
+## Round H144, REGISTERED 2026-12-17 -- why the right MN9 fires faster than the left under sugar
+
+### 1. Why
+H142 reproduced Shiu's sugar -> MN9 result, but the two MN9 neurons differ in every one of 30 trials: left 61.7 Hz, right 97.1 Hz. flysim's own figure (85-103 Hz, `results/drug_check.json`) cannot settle which side it reads: the script that wrote that file is not in flysim's repository, so how `out_hz` was computed for a two-neuron group is unknown.
+
+**Exploratory probe before registering (not graded; 3 CPU trials, seeds 0-2, which equal the rig's trials 0-2 to the spike: L 60/59/69, R 98/98/108).** Neither MN9 has a direct synapse from a sugar GRN. Weighting each input's synapse count by its firing rate under sugar, the right MN9 gets net drive 54,200 (synapses x Hz) against the left's 27,600: more excitation (81,300 against 62,200) and less inhibition (27,100 against 34,600). Each side has one large excitatory partner of the same strength (left 720575940607272649, 472 synapses at 64 Hz; right 720575940623211725, 424 at 66 Hz), but the right has two more that the left lacks (**720575940627099338**, 561 synapses at 40 Hz; **720575940632252743**, 281 at 61 Hz; together 39,700), and the left's largest inhibitor (720575940610677828, -252 at 55 Hz) hits it three times harder than it hits the right (-82).
+
+### 2. The run
+On this box, CPU, the active-set step (`stepCpuActive`, eps 1e-6; H143 showed it gives the card's spikes), FlyWire v783 from the pinned files, the 20 sugar GRNs at 150 Hz, 10 one-second trials per arm, seeds 0-9, each from rest.
+- **Control**: nothing silenced.
+- **R-extra**: the right MN9's two extra excitatory partners (627099338, 632252743) silenced (their output gated off, as `inputsOf`'s `silenced`).
+- **L-inhibitor**: the left MN9's largest inhibitor (610677828) silenced.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The control's per-trial MN9 counts equal the rig's H142 trials 0-9 exactly, both sides (the CPU path is the card's model).
+3. Every voltage finite in every arm.
+
+### 4. Verdict
+**EXPLAINED** if, with R-extra silenced, the right MN9's mean is at most 71 Hz (1.15x the left's control mean); otherwise **NOT EXPLAINED**. L-inhibitor is reported, not graded.
+
+### 5. Predictions
+- Valid (90%).
+- EXPLAINED (70%).
+- The right MN9 falls below 50 Hz with R-extra silenced (40%).
+- The left MN9 rises by at least 20% with L-inhibitor silenced (60%).
+- Silencing R-extra moves the left MN9 by less than 10% (75%).
+
+## Round H144, RESULT (run 2026-12-17 on this box's CPU, the active-set step, FlyWire v783 from the pinned files)
+
+**EXPLAINED.** All three checks passed: files on their pins, 20 sugar GRNs and both MN9, every silenced neuron found; the control's 10 trials equal Greener's H142 trials 0-9 to the spike on both sides (so the CPU path here is the card's model); every voltage finite.
+
+| Arm (10 trials) | Left MN9 | Right MN9 |
+|---|---|---|
+| Control | 60.2 Hz | 95.3 Hz |
+| R-extra silenced (627099338, 632252743) | 61.0 Hz | **67.9 Hz** |
+| L-inhibitor silenced (610677828) | 79.9 Hz | 103.1 Hz |
+
+Silencing the two excitatory inputs that only the right MN9 has takes it from 95.3 to 67.9 Hz, under the 71 Hz bar, and leaves the left where it was (+1.3%). Silencing the inhibitor that hits the left MN9 hardest raises the left by a third, to 79.9 Hz; it also lifts the right by 8%, since it inhibits both. So the asymmetry is in the wiring: the right MN9 has two extra excitatory partners driven under sugar, and the left takes the larger share of a common inhibitor. Neither alone closes the whole gap (the right without its extra partners, 67.9, is still above the left, 60-61).
+
+What this does not settle: whether the two extra partners are a real left/right difference in the fly or a gap in FlyWire's tracing of the left side (FlyWire's cell-type annotations are not in these files), and how flysim's 85-103 Hz figure combines the two MN9s (the script that wrote it is not in flysim's repository).
+
+Predictions, 4 of 5: valid (90%) hit; EXPLAINED (70%) hit; the right MN9 below 50 Hz with R-extra silenced (40%) missed, 67.9; the left MN9 up at least 20% with L-inhibitor silenced (60%) hit, +33%; silencing R-extra moves the left by less than 10% (75%) hit, +1.3%.
+
+## Round H145, REGISTERED 2026-12-17 -- the live page runs the real fly brain as H142 did
+
+### 1. Why
+`fly-brain.html` reads FlyWire's files from the user's disk and steps them on WebGPU or, without it, on the CPU (skipping neurons at rest). That route has been tested only on a synthetic file. H142 measured the real brain in Node on Greener's card; this round asks whether the page, in a browser on the same card, is the same model.
+
+### 2. The run
+On the rig (`rig-h145`, GPU required). The pinned FlyWire files (fetched into `~/.swek/flywire` if missing, never into the tree). Headless Chromium on the hardware adapter (`HARDWARE_ARGS`), the page served from the engine folder, both files handed to its file inputs (`setInputFiles`, as a user picks them), "Load files" pressed. Then through the page's own model (a test hook that resets it, sets the drive and runs an exact number of steps):
+- **GPU engine**: the 20 sugar GRNs at 150 Hz, 10,000 steps, seeds 0-4.
+- **CPU engine** (switched in the page's engine menu): the same, seeds 0-1.
+- **Live**: the GPU engine running as a user sees it, sugar drive, for at least 10,000 steps; the MN9 rates the page shows. Reported, not graded.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The page's WebGPU adapter is hardware (`adapterIsHardware`).
+2. The page reports the pinned v783 files (its own SHA-256 check), 138,639 neurons and 15,091,983 connections, 20 sugar GRNs and both MN9.
+3. No page error.
+
+### 4. Verdict
+**THE PAGE IS THE MODEL** if every seed's MN9 spike counts, both sides, equal H142's rig trials (seeds 0-4 on the GPU engine, seeds 0-1 on the CPU engine); otherwise **DIFFERS**.
+
+### 5. Predictions
+- Valid (75%).
+- THE PAGE IS THE MODEL (80%).
+- Loading the real files in the page takes under 60 s (65%).
+- The CPU engine takes at least 5 s per one-second trial in the browser (70%).
+
+## Round H146, REGISTERED 2026-12-17 -- water drives MN9, bitter does not and suppresses sugar's drive (Shiu et al. 2024)
+
+### 1. Why
+H142 reproduced Shiu's sugar result. The paper's other taste predictions use the same model: water GRNs, like sugar, activate MN9; bitter GRNs do not, and bitter co-activated with sugar reduces MN9's response. The neuron lists come from flysim's `data/shiu_named_sets.json` (MIT, written from Shiu's files; FlyWire citations): `neu_water` 18 ids, `neu_bitter` 20, all present in v783 (checked against the completeness file only; no arm below was run before registering).
+
+### 2. The run
+On this box, CPU, the active-set step (H144 showed it gives the card's spikes), FlyWire v783 from the pinned files, 10 one-second trials per arm (seeds 0-9), each from rest, every driven GRN at 150 Hz:
+- **Sugar** (the H142 drive; the control),
+- **Water**,
+- **Bitter**,
+- **Sugar + bitter**.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar, 18 water and 20 bitter GRNs and both MN9 found.
+2. The sugar arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. Every voltage finite in every arm.
+
+### 4. Verdict
+Three findings, each graded on the mean of both MN9 over the 10 trials:
+- **WATER DRIVES** if water's MN9 rate is at least 20 Hz (H142's bar);
+- **BITTER SILENT** if bitter's is under 2 Hz;
+- **BITTER SUPPRESSES** if sugar + bitter is at most 0.8x sugar alone.
+**REPRODUCED** if all three hold; otherwise the round names those that do not.
+
+### 5. Predictions
+- Valid (90%).
+- WATER DRIVES (75%).
+- BITTER SILENT (80%).
+- BITTER SUPPRESSES (60%).
+- REPRODUCED (40%).
+- Water's MN9 rate below sugar's (55%).
+
+## Round H146, RESULT (run 2026-12-17 on this box's CPU, the active-set step, FlyWire v783 from the pinned files)
+
+**NOT REPRODUCED: not WATER DRIVES.** All three checks passed: files on their pins; 20 sugar, 18 water and 20 bitter GRNs and both MN9 found; the sugar arm's 10 trials equal Greener's H142 trials 0-9 to the spike; every voltage finite. Two of the three findings hold and one does not.
+
+| Arm (10 trials, every driven GRN at 150 Hz) | Left MN9 | Right MN9 | Mean |
+|---|---|---|---|
+| Sugar | 60.2 Hz | 95.3 Hz | 77.8 Hz |
+| Water | 1.8 Hz | 12.0 Hz | **6.9 Hz** |
+| Bitter | 0.0 Hz | 0.0 Hz | **0.0 Hz** |
+| Sugar + bitter | 13.6 Hz | 1.9 Hz | **7.8 Hz** |
+
+- **WATER DRIVES: no.** Water's MN9 rate is 6.9 Hz against the 20 Hz bar. MN9 does respond (every trial has right-MN9 spikes, 8-16 a second), but weakly, and the left barely at all.
+- **BITTER SILENT: yes.** Not one MN9 spike in 10 trials.
+- **BITTER SUPPRESSES: yes,** and hard: sugar + bitter is 0.10x sugar alone, against a 0.8x bar. The right MN9, sugar's stronger side, falls from 95 Hz to 2; the left keeps 14.
+
+Not tested, and the obvious places to look: whether 150 Hz on all 18 water GRNs is the drive Shiu used for water (this round used H142's sugar drive for every set), and whether flysim's `neu_water` list is the set Shiu activated. Both lists are flysim's, written from Shiu's files; this round did not compare them with Shiu's notebook.
+
+Predictions, 4 of 6: valid (90%) hit; WATER DRIVES (75%) missed, 6.9 Hz; BITTER SILENT (80%) hit; BITTER SUPPRESSES (60%) hit, 0.10x; REPRODUCED (40%) missed; water's MN9 rate below sugar's (55%) hit.
+
+## Round H145, RESULT (run 2026-12-17 on Greener's GTX 1080 in headless Chromium, through the peer runner, rig-h145b)
+
+The first job, `rig-h145`, reported NOT RUN: the runner's engine folder had no Playwright, so its fresh clone found none. Keith installed it there and the round ran again as `rig-h145b` at the same commit; that run is the result.
+
+**THE PAGE IS THE MODEL.** All three checks passed: the page's WebGPU adapter is the card (nvidia / pascal, launched with `--use-angle=d3d11`); the page's own SHA-256 check reports the pinned v783 files, 138,639 neurons, 15,091,983 connections, 20 sugar GRNs and both MN9; no page error.
+
+| Engine | Seed | MN9 [left, right] | H142 | Wall time for 1 s of fly time |
+|---|---|---|---|---|
+| GPU | 0-4 | [60,98] [59,98] [69,108] [62,96] [61,89] | the same | 0.13-0.15 s (0.47 s for the first, with the pipeline built) |
+| CPU (skipping neurons at rest) | 0-1 | [60,98] [59,98] | the same | 9.0-9.6 s |
+
+Every count equals Greener's H142 trials to the spike, on both engines. Loading the two files in the page (Brotli decode, SHA-256 and graph build) took 8.0 s.
+
+Live, as a user runs it (GPU engine, the page's sugar drive, 90 steps a frame): 10,350 steps, MN9 shown at 61 Hz left and 100 Hz right over the last second, and 0.101 ms of wall time a step -- about real time. The exact runs take 0.014 ms a step on the same card, so the live view is held to real time by its once-a-frame read-back and drawing, not by the model.
+
+Predictions, 4 of 4: valid (75%) hit; THE PAGE IS THE MODEL (80%) hit; loading under 60 s (65%) hit, 8.0 s; the CPU engine at least 5 s per one-second trial (70%) hit, 9.0-9.6 s.
+
+## Round H147, REGISTERED 2026-12-17 -- water on Shiu's own setup: his rate sweep and his MN9
+
+### 1. Why
+H146 found water drives MN9 at only 6.9 Hz (left 1.8, right 12.0), under the 20 Hz bar. Before calling that a disagreement with Shiu, the setup has to be his. Read from Shiu's repository (philshiu/Drosophila_brain_model at 91bdd1e, `figures.ipynb` cells 32-46 and `model.py`):
+- **The water list is the same:** his `neu_water` is the same 18 ids as flysim's, which H146 used. The list is not the cause.
+- **His water rates go higher:** he swept water GRNs at 20, 40, ..., 260 Hz (fig 4a), not only 150 Hz, and picked his top-200 water neurons at 260 Hz.
+- **His MN9 is one neuron:** every figure reads `id_mn9 = 720575940660219265`, which his notebook comments as "left". flysim, and our `F.MN9`, call that id **right**. So H142, H144 and H146's left/right labels follow flysim, and may be swapped relative to Shiu. H146 graded the mean of both MN9; Shiu's figures read only this one.
+- **Bitter, for the record:** Shiu lists 21 bitter ids; flysim's 20 are all among them, and the 21st (720575940618600651) is not in the v783 completeness file. H146's bitter list was complete for v783.
+
+**Not blind:** H146's water reading at 150 Hz is known (this id: 12.0 Hz), and so are its per-trial counts.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, 10 one-second trials per rate (seeds 0-9), each from rest:
+- **Water** GRNs (the 18) at each of Shiu's 13 rates, 20-260 Hz;
+- **Sugar** at 150 Hz, the control.
+MN9 is read on id 720575940660219265 (also the other MN9, reported only).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. The sugar arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. The water arm at 140 and 160 Hz brackets nothing odd: the 150 Hz rate is not in Shiu's sweep, so instead water at 150 Hz is run once more as a control and must equal H146's water trials exactly, per trial and both MN9.
+4. Every voltage finite.
+
+### 4. Verdict
+On Shiu's MN9 (720575940660219265), mean over the 10 trials:
+- **WATER DRIVES AT 260** if its rate at 260 Hz is at least 20 Hz (H142's and H146's bar);
+- **RISES WITH RATE** if its rate at 260 Hz exceeds its rate at 20 Hz and the rates rise in at least 10 of the 12 steps between neighbouring rates.
+**REPRODUCED** if both hold, otherwise the round names what does not. Also reported: the lowest rate at which it reaches 20 Hz, and the ratio to sugar at 150 Hz.
+
+### 5. Predictions
+- Valid (90%).
+- WATER DRIVES AT 260 (60%).
+- RISES WITH RATE (85%).
+- REPRODUCED (55%).
+- Still below sugar's 150 Hz rate on this MN9 even at 260 Hz (70%).
+
+## Round H148, REGISTERED 2026-12-17 -- the live view runs as fast as the card allows
+
+### 1. Why
+H145 showed the live page on Greener at 0.101 ms of wall time a step at its default 90 steps a frame, about real time, while its exact runs took 0.014 ms a step: the live view is held back by frames, not by the model. The page now has a **Fastest** setting, its new default, which adapts the steps per frame so that one model run takes about 25 ms of wall time (whole batches of 18 steps, 18 to 3,600 a frame, at most doubling per frame), plus fixed 900 and 1,800 settings. Its last-second panel is now a running sum (added when a run arrives, taken off when it leaves the window) instead of a re-sum of every run in the window every 400 ms. Both are held by fly-brain's page gate (rows 6 and 7).
+
+### 2. The run
+On Greener's GTX 1080 in a real browser (the H145 launch, hardware WebGPU), the page loading the pinned FlyWire v783 files through its own file inputs:
+1. **Exact runs:** `flyBrainRunExact`, sugar drive, seeds 0-4, 10,000 steps each, MN9 read.
+2. **Live, at each of 90, 900 and Fastest:** Reset, pick the setting, Run, and time the model clock from the moment it passes 2,000 steps to the moment it passes 32,000 (3 fly-seconds), end to end in wall time (frames, drawing and all). Record frames per second, the steps per frame at the end, and the running window's drift from a fresh re-sum.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The adapter is real hardware, and the page reports the pinned files.
+2. The exact runs' MN9 counts equal Greener's H142 trials 0-4 exactly.
+3. At every setting the running window equals a fresh re-sum exactly (drift 0) and the live run passes 32,000 steps.
+4. No page error.
+
+### 4. Verdict
+End to end, steps of model time per second of wall time:
+- **FASTER** if Fastest runs at least 2x the 90 setting's rate, at least real time (10,000 steps a second), and at no fewer than 20 frames a second.
+- Otherwise **NOT FASTER**, naming which of the three failed.
+Also reported: 900's rate, and each setting's frames per second.
+
+### 5. Predictions
+- Valid (85%).
+- Fastest at least 2x the 90 setting (80%).
+- Fastest at least real time (85%).
+- Fastest at 20 frames a second or more (70%).
+- FASTER (55%).
+- Fastest beats the fixed 900 setting (50%).
+
+## Round H147, RESULT (run 2026-12-17 on this box's CPU, 150 one-second trials, 1,056 s): NOT REPRODUCED: not RISES WITH RATE
+
+All four checks passed: the pinned files, 20 sugar and 18 water GRNs and both MN9; the sugar control equal to Greener's H142 trials to the spike; water at 150 Hz equal to H146's water trials to the spike on both MN9; every voltage finite.
+
+MN9 rate on Shiu's id 720575940660219265 (the other MN9 in brackets), mean of 10 trials:
+
+| Water GRN rate | 20-100 Hz | 120 | 140 | 160 | 180 | 200 | 220 | 240 | 260 |
+|---|---|---|---|---|---|---|---|---|---|
+| MN9 (Hz) | 0 (0) | 0.9 (0) | 6.7 (1.0) | 17.8 (3.3) | 31.3 (10.1) | 43.2 (14.0) | 52.2 (18.4) | 60.1 (22.0) | 65.4 (24.7) |
+
+Sugar at 150 Hz on the same id: 95.3 Hz.
+
+- **WATER DRIVES AT 260: yes.** 65.4 Hz, over three times the 20 Hz bar. It first passes 20 Hz at 180 Hz.
+- **RISES WITH RATE: no, as registered.** The curve has a threshold: MN9 is silent for every rate from 20 to 100 Hz, so four of the twelve steps between neighbouring rates are flat (0 to 0), and the bar asked for rises in 10 of 12; it got 8. From 100 Hz up it rises at every step. The criterion was badly chosen: it did not allow for a silent stretch below threshold. It stays as registered.
+- **What this says about H146:** H146's water miss was a question of setup, not of the model. At 150 Hz the water drive sits just above MN9's threshold (12.0 Hz on this id); Shiu swept water up to 260 Hz, where it drives MN9 at 65 Hz, 0.69x sugar at 150 Hz. The lists were already the same as Shiu's. So the model does give water -> MN9 activation, at higher GRN rates than sugar needs.
+- **The MN9 labels:** this is the id Shiu's notebook calls "left" and flysim calls right. The other MN9 reaches 24.7 Hz at 260 Hz. Our left/right labels in H142, H144 and H146 follow flysim and may be swapped relative to Shiu; nothing graded depends on the label, only on the id.
+
+Predictions:
+- Valid (90%): **hit**.
+- WATER DRIVES AT 260 (60%): **hit**.
+- RISES WITH RATE (85%): **miss** (the flat sub-threshold stretch).
+- REPRODUCED (55%): **miss**.
+- Still below sugar's 150 Hz rate even at 260 Hz (70%): **hit** (65.4 against 95.3).
+
+## Round H148, RESULT (run 2026-12-17 on Greener's GTX 1080 through the peer runner, rig-h148, 18 s): FASTER
+
+All four checks passed: hardware adapter (nvidia / pascal) and the pinned files; the page's exact runs equal Greener's H142 trials 0-4 to the spike; a zero window drift and a full live run at every setting; no page error.
+
+End to end, from 2,000 to 32,000 steps of model time, frames and drawing included:
+
+| Setting | Steps of model time a second | x real time | Frames a second | Steps a frame at the end |
+|---|---|---|---|---|
+| 90 (the old default) | 5,273 | 0.53 | 58.6 | 90 |
+| 900 | 42,672 | 4.27 | 47.4 | 900 |
+| **Fastest** (the new default) | **52,172** | **5.22** | **33.3** | 1,584 |
+
+- **FASTER:** Fastest runs 9.89x the old default, 5.22x real time, at 33 frames a second. All three bars hold with room.
+- **A correction to H145:** H145 reported the live view at "about real time" (0.101 ms a step), but that was the model's own run time, the page's speed readout. End to end, with frames and drawing, the old 90-a-frame default ran at 0.53x real time: one frame a display refresh, so 90 steps every 17 ms. The page's readout still measures model time only (here it read 1.0x, 4.9x and 5.6x), so it overstates the old setting's speed by about 2x; it is not graded here.
+- **Fastest against 900:** 1.22x, from about 1,600 steps a frame at 33 fps against 900 at 47 fps. The model takes 0.018 ms a step in Fastest, close to the 0.013-0.015 ms of H145's exact runs.
+
+Predictions:
+- Valid (85%): **hit**.
+- Fastest at least 2x the 90 setting (80%): **hit** (9.89x).
+- Fastest at least real time (85%): **hit** (5.22x).
+- Fastest at 20 frames a second or more (70%): **hit** (33.3).
+- FASTER (55%): **hit**.
+- Fastest beats the fixed 900 setting (50%): **hit** (1.22x).
+
+## Round H149, REGISTERED 2026-12-17 -- silencing one neuron at a time: few of sugar's top 200 carry its drive to MN9 (Shiu et al. 2024, fig 1F)
+
+### 1. Why
+Shiu's figure 1F silences, one at a time, each of the 200 neurons most active under sugar, and reads MN9. The claim the screen supports is that the sugar -> MN9 drive runs through a small set of neurons: silencing most of the 200 changes little, silencing a few cuts MN9 hard. The procedure is from Shiu's `figures.ipynb` (cells 4-14, philshiu/Drosophila_brain_model at 91bdd1e): rank by rate under the sugar GRNs at 200 Hz, keep the top 200, then silence each (its outgoing synapse weights set to 0, `model.py` `silence`) under sugar at 50-120 Hz. Our port silences the same way (`inputsOf(..., { silenced })`: the neuron still spikes, its synapses carry nothing). H144 already used it.
+
+**Not blind in one respect:** H144 silenced two neuron sets on the right MN9's inputs and saw MN9 fall 30%. Neither set is chosen here; the 200 come from the ranking.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, one-second trials from rest:
+1. **Rank:** the 20 sugar GRNs at 200 Hz, 10 trials (seeds 0-9); the 200 neurons with the highest mean rate, ties broken by index.
+2. **Control:** sugar at 100 Hz, nothing silenced, seeds 0-4.
+3. **Screen:** for each of the 200, sugar at 100 Hz with that one neuron silenced, seeds 0-4.
+4. **Check arm:** sugar at 150 Hz, seeds 0-9 (H142's drive).
+MN9 is Shiu's id 720575940660219265 (also the other MN9, reported only). 100 Hz is one of Shiu's 50-120 Hz rates; one rate, to keep the run near 90 minutes.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; 200 neurons ranked, all distinct.
+2. The 150 Hz arm's per-trial MN9 counts equal Greener's H142 trials 0-9 exactly.
+3. The control drives Shiu's MN9 at 10 Hz or more (so a 50% cut is measurable).
+4. Every voltage finite.
+
+### 4. Verdict
+For each silenced neuron, its cut = 1 - (Shiu's MN9 rate with it silenced) / (the control's rate), on the same seeds.
+- **SPARSE** if at least 1 and at most 20 (10%) of the 200 cut MN9 by 50% or more.
+- Otherwise **NOT SPARSE**, saying whether none or more than 20 did.
+Also reported: how many cut it by 20% or more, how many raise it by 20% or more, which of the 50%-cutters are sugar GRNs, and each 50%-cutter's id.
+
+### 5. Predictions
+- Valid (90%).
+- At least one neuron cuts MN9 by 50% or more (75%).
+- SPARSE (55%).
+- None of the 50%-cutters is a sugar GRN (85%).
+- At least one silencing raises MN9 by 20% or more (40%).
+
+## Round H150, REGISTERED 2026-12-17 -- sugar and water together drive MN9 more than either alone (Shiu et al. 2024, fig 4e)
+
+### 1. Why
+H147 showed water drives Shiu's MN9 at higher GRN rates than sugar needs. Shiu's figure 4e drives the two together (sugar 0-200 Hz by water 0-260 Hz, `figures.ipynb` cells 44-46: sugar as the first Poisson set, water as the second, each at its own rate). If both feed the same path to MN9, the two should add.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, 10 one-second trials per cell (seeds 0-9), each from rest: sugar GRNs at 0, 50, 100, 150 and 200 Hz by water GRNs at 0, 100, 180 and 260 Hz, 20 cells. MN9 is Shiu's id 720575940660219265.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. Sugar 150 / water 0 equals Greener's H142 trials 0-9 exactly, per trial and both MN9.
+3. Sugar 0 / water 180 and sugar 0 / water 260 equal H147's water trials exactly, per trial and both MN9.
+4. Every voltage finite.
+
+### 4. Verdict
+On Shiu's MN9, mean over the 10 trials:
+- **MONOTONE** if every cell is at least the cell with the next lower sugar rate (same water) and the cell with the next lower water rate (same sugar), less 2 Hz.
+- **SUMMATES** if, of the four cells with sugar at 50 or 100 Hz and water at 100 or 180 Hz, at least three exceed both their sugar-alone and water-alone cells by more than 2 Hz.
+**ADDS UP** if both hold; otherwise the round names what does not.
+
+### 5. Predictions
+- Valid (90%).
+- MONOTONE (85%).
+- SUMMATES (70%).
+- ADDS UP (60%).
+- Sugar 200 / water 260 is the grid's highest cell (80%).
+
+## Round H150, RESULT (run 2026-12-17 on this box's CPU, 1,108 s) -- NOT REPRODUCED: not MONOTONE; sugar and water do summate
+
+All four validity checks passed: the files matched their pins (20 sugar and 18 water GRNs and both MN9 found, Shiu's MN9 read); sugar 150 / water 0 equals Greener's H142 trials 0-9 exactly; sugar 0 / water 180 and 260 equal H147's water trials exactly; every voltage finite.
+
+Shiu's MN9 (Hz, 10 trials per cell; rows sugar, columns water):
+
+| Sugar \ water | 0 | 100 | 180 | 260 |
+|---|---|---|---|---|
+| 0 | 0.0 | 0.0 | 31.3 | 65.4 |
+| 50 | 13.1 | 58.0 | 64.9 | 73.4 |
+| 100 | 73.0 | 105.2 | 101.8 | 95.2 |
+| 150 | 95.3 | 120.7 | 124.3 | 115.3 |
+| 200 | 117.0 | 133.4 | 135.8 | 130.3 |
+
+- **SUMMATES: yes, in all 4 inner cells.** Water at 100 Hz drives MN9 not at all on its own, yet adds 32-45 Hz to sugar at 50 and 100 Hz. Sugar 50 alone gives 13 Hz; with water 100 it gives 58.
+- **MONOTONE: no, 4 breaks.** At sugar 100 and above, adding more water lowers MN9: water 260 is below water 180 in every row from sugar 100 up (by 5.5-9.0 Hz), and at sugar 100 water 180 is 3.4 Hz below water 100. Below sugar 100 every row and column rises. So the grid saturates near 120-135 Hz and then turns down; the highest cell is sugar 200 / water 180 (135.8 Hz), not sugar 200 / water 260.
+- **Why it turns down is not tested.** The likely reading is inhibition recruited by strong water drive once MN9 is already near its ceiling, but no arm here isolates it.
+- **Not blind:** a one-trial smoke run after registration showed the sugar 100 row dipping at high water. The 10-trial grid confirms it; the bar was not changed.
+- **Against Shiu's fig 4e** (heatmap, read by eye): his grid also rises with both drives and summates; whether his shows the same downturn at the high-water corner I cannot read from the figure. The verdict is on the registered bar only.
+
+Predictions (2 of 5): valid (90%) hit; MONOTONE (85%) missed; SUMMATES (70%) hit; ADDS UP (60%) missed; sugar 200 / water 260 highest (80%) missed (sugar 200 / water 180 was, by 5.5 Hz).
+
+## Round H149, RESULT (run 2026-12-17 on this box's CPU, 5,097 s) -- SPARSE: one of sugar's top 200 cuts MN9 by half
+
+All four validity checks passed: pins, 20 sugar GRNs and both MN9 found, 200 distinct neurons ranked; the 150 Hz check arm equals Greener's H142 trials 0-9 exactly; the control (sugar 100 Hz, seeds 0-4) drives Shiu's MN9 at 75.6 Hz; every voltage finite.
+
+The top 200 by rate under sugar at 200 Hz ran from 228.8 down to 31.7 Hz and include all 20 sugar GRNs. Silencing each alone (its outgoing synapses carry nothing, as in Shiu's code), under sugar at 100 Hz:
+
+| Neuron (FlyWire id) | Rank | MN9 (Hz) | Change |
+|---|---|---|---|
+| 720575940607272649 | 85 | 35.0 | **-54%** |
+| 720575940623211725 | | 43.8 | -42% |
+| 720575940632047890 | | 47.8 | -37% |
+| 720575940620874757 | | 55.0 | -27% |
+| 720575940627099338 | | 55.4 | -27% |
+| 720575940639198653 (sugar GRN) | | 56.6 | -25% |
+| 720575940640589171 | 27 | 134.6 | **+78%** |
+| 720575940612906518 | | 91.4 | +21% |
+
+- **SPARSE:** exactly 1 of the 200 cuts MN9 by 50% or more; 11 cut it by 20% or more; 2 raise it by 20% or more.
+- **No single sugar GRN matters much:** the 20 GRNs, each silenced alone, leave MN9 at 56.6-74.4 Hz (the strongest -25%). Sugar's drive is spread across them.
+- **The one 50% cutter is just over the bar** (-54% on 5 trials); the next is -42%. Read the line between "one" and "a few" as soft.
+- **One silencing raises MN9 by 78%:** that neuron (rank 27) is presumably inhibitory onto the sugar-to-MN9 pathway. Its cell type is not looked up here; FlyWire's annotations would name it (backlog: fly-mn9-annotations).
+- **Against Shiu's fig 1F:** not compared cell by cell. Matching the cells his figure names to these ids needs the same annotations, so this round only says the effect is concentrated in few neurons.
+
+Predictions (5 of 5): valid (90%), at least one 50% cutter (75%), SPARSE (55%), no sugar GRN among the 50% cutters (85%), at least one 20% raise (40%) -- all hit.
+
+## Round H151, REGISTERED 2026-12-17 -- H149's silencing cuts hold on 30 trials
+
+### 1. Why
+H149's one 50% cutter (720575940607272649, -54%) cleared the bar on 5 trials, and the next was -42%. Thirty trials say whether "one neuron carries half of sugar's drive" is real or the edge of the noise.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, 30 one-second trials (seeds 0-29) per arm, each from rest. Arms: a control (nothing silenced), and each of these 14 neurons silenced alone (its outgoing synapses carry nothing), fixed now from H149's screen -- its 12 lowest MN9 readings and its 2 raisers of 20% or more:
+720575940607272649, 720575940623211725, 720575940632047890, 720575940620874757, 720575940627099338, 720575940639198653, 720575940626835146, 720575940632425919, 720575940630579574, 720575940632252743, 720575940627847752, 720575940624023188; raisers 720575940640589171, 720575940612906518. MN9 is Shiu's id 720575940660219265.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and all 14 neurons found.
+2. Trials 0-4 of the control and of every arm equal H149's control and screen trials for that neuron exactly, both MN9.
+3. The control drives Shiu's MN9 at 10 Hz or more.
+4. Every voltage finite.
+
+### 4. Verdict
+Cut = 1 - arm / control, on the 30-trial means.
+- **HOLDS** if 720575940607272649 cuts MN9 by 50% or more; otherwise **DOES NOT HOLD** with its cut.
+Also reported: how many of the 14 cut by 50% or more and by 20% or more, whether both raisers still raise MN9 by 20% or more, and each neuron's 30-trial cut beside its 5-trial cut.
+
+### 5. Predictions
+- Valid (90%).
+- HOLDS (55%).
+- Exactly one of the 14 cuts by 50% or more (50%).
+- Both raisers still raise MN9 by 20% or more (80%).
+- Every neuron's 30-trial cut is within 10 points of its 5-trial cut (75%).
+
+## Round H152, REGISTERED 2026-12-17 -- H150's high-water dip comes from inhibition that strong water recruits
+
+### 1. Why
+In H150, at sugar 150 Hz, Shiu's MN9 fell from 124.3 Hz at water 180 to 115.3 Hz at water 260. If strong water switches on inhibitory neurons that brake the sugar path, silencing just those neurons should remove the dip; silencing as many other inhibitory neurons should not.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 150 Hz, 10 one-second trials (seeds 0-9) per arm, each from rest.
+1. **Base:** water at 180 and at 260 Hz, nothing silenced; per-neuron rates summed over the trials.
+2. **Recruited set R:** inhibitory neurons (every outgoing synapse count negative in the connectome's signed column) whose rate at water 260 is at least 5 Hz above, and at least 1.5 times, their rate at water 180. If more than 200 qualify, the 200 with the largest rise (ties: lower index).
+3. **Control set C:** the same number of inhibitory neurons, none in R, active at water 180, with the smallest absolute rate change between the two (ties: the most active at water 180 first, then lower index).
+   *Amended 2026-12-17 before the full run.* The registered rule (change under 1 Hz, most active first) gave 21 neurons for R's 23 on a one-seed smoke, so check 3 would have failed on the rule rather than the question. The smoke also showed one-seed dips (base 10, R silenced 8, C silenced 21 Hz); the amendment touches only how C is chosen, and no bar moved.
+4. **Arms:** water 180 and 260 with R silenced; water 180 and 260 with C silenced.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar and 18 water GRNs and both MN9 found.
+2. The two base arms equal H150's sugar 150 / water 180 and sugar 150 / water 260 trials exactly, per trial and both MN9.
+3. R has at least one neuron, and C as many as R.
+4. Every voltage finite.
+
+### 4. Verdict
+Dip = MN9 at water 180 - MN9 at water 260, on Shiu's MN9, 10-trial means.
+- **RECRUITED INHIBITION** if with R silenced the dip is 2 Hz or less, and with C silenced it is more than 2 Hz.
+- **INHIBITION, NOT SPECIFIC** if both silencings bring the dip to 2 Hz or less.
+- **NOT EXPLAINED** if silencing R leaves a dip of more than 2 Hz.
+Also reported: the size of R, the base dip, each arm's MN9, and R's ten largest risers by id.
+
+### 5. Predictions
+- Valid (85%).
+- R has at least one neuron (90%).
+- Silencing R brings the dip to 2 Hz or less (50%).
+- Silencing C leaves a dip of more than 2 Hz (70%).
+- RECRUITED INHIBITION (35%).
+
+## Round H152, RESULT (run 2026-12-17 on this box's CPU) -- RECRUITED INHIBITION
+
+All four validity checks passed: pins, 20 sugar and 18 water GRNs and both MN9 found; the base arms equal H150's sugar 150 / water 180 and 260 trials exactly; R has 19 neurons (all 19 that qualified) and C 19; every voltage finite. C was chosen by the rule amended before the full run.
+
+Shiu's MN9 at sugar 150 Hz (10 trials each):
+
+| Arm | Water 180 | Water 260 | Dip |
+|---|---|---|---|
+| Nothing silenced | 124.3 | 115.3 | 9.0 |
+| R silenced (19 recruited inhibitory) | 136.1 | 139.7 | **-3.6** (rises) |
+| C silenced (19 steady inhibitory) | 130.9 | 122.1 | 8.8 |
+
+- **The dip comes from inhibition that strong water switches on.** Silencing the 19 inhibitory neurons whose rate jumps between water 180 and 260 removes the dip, and MN9 then rises with water again. Silencing 19 equally many inhibitory neurons whose rate does not change leaves the dip almost untouched.
+- **R brakes MN9 at water 180 too** (silencing it lifts MN9 from 124.3 to 136.1 Hz there), so these neurons are already partly on at water 180; strong water drives them harder.
+- **The largest risers** (rate at water 180 -> 260, Hz): 720575940621771041 44->77, 720575940632030008 3->26, 720575940633170969 11->33, 720575940622541005 27->46, 720575940620441024 21->37. Their cell types are not looked up here (backlog: fly-mn9-annotations).
+- **Not tested:** which of the 19 matter, and whether they act on MN9 directly or on the sugar path upstream.
+- **Not blind:** a one-seed smoke before the full run showed the same pattern (dips 10, 8 and 21 Hz); the C rule was amended after it and no bar moved.
+
+Predictions (5 of 5): valid (85%), R non-empty (90%), silencing R removes the dip (50%), silencing C leaves it (70%), RECRUITED INHIBITION (35%) -- all hit.
+
+## Round H151, RESULT (run 2026-12-17 on this box's CPU) -- DOES NOT HOLD: H149's strongest cutter cuts MN9 by 48% on 30 trials
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and all 14 neurons found; trials 0-4 of the control and every arm equal H149's exactly; the control drives Shiu's MN9 at 71.3 Hz over 30 trials (75.6 on H149's 5); every voltage finite.
+
+| Neuron | 30 trials: MN9 (Hz), cut | H149's 5 trials: cut |
+|---|---|---|
+| 720575940607272649 | 36.8, **48.4%** | 53.7% |
+| 720575940623211725 | 43.2, 39.5% | 42.1% |
+| 720575940632047890 | 49.3, 30.8% | 36.8% |
+| 720575940630579574 | 55.0, 22.9% | 22.5% |
+| 720575940627099338 | 57.1, 20.0% | 26.7% |
+| the other 7 cutters | 57.7-62.4, 12.5-19.1% | 19.8-27.2% |
+| raiser 720575940640589171 | 135.2, **-89.5%** | -78.0% |
+| raiser 720575940612906518 | 90.8, -27.3% | -20.9% |
+
+- **H149's one 50% cutter falls just short at 30 trials (48.4%).** It is still by far the strongest single cutter and still cuts MN9 by about half; it is the 50% line that it no longer clears. So H149's SPARSE stands on its own 5 trials but is not confirmed: on 30 trials none of these 14 cuts by half.
+- **Most cuts shrink with more trials:** 11 of the 12 cutters read weaker than on 5 trials, by up to 10 points. That is what picking the 12 lowest of 200 noisy readings should give (the lowest are partly low by chance); the order of the top three holds.
+- **The raisers hold and grow:** the strongest raises MN9 by 89.5% (moved 11.5 points from H149, the one neuron outside the 10-point band).
+- **Counts on 30 trials:** 0 cut by 50% or more, 4 by 20% or more, both raisers still raise by 20% or more.
+
+Predictions (2 of 5): valid (90%) hit; HOLDS (55%) missed; exactly one 50% cutter (50%) missed (none); both raisers still raise (80%) hit; every neuron within 10 points (75%) missed (the strongest raiser moved 11.5).
+
+## Round H153, REGISTERED 2026-12-18 -- naming the neurons: FlyWire's cell-type annotations against our MN9, GRNs, cutters and recruited inhibitors
+
+### 1. Why
+H149-H152 found neurons by id only: a near-50% cutter, a +89% raiser, 19 recruited inhibitory neurons. Shiu and flysim disagree on which MN9 is left. FlyWire's systematic annotations (Schlegel et al. 2024; Dorkenwald et al. 2024; Matsliah et al. 2024; Berg et al. 2026; Tastekin et al. 2026), made for the same 783 release as our connectome, name each neuron's side, class, cell type and predicted transmitter.
+
+### 2. Licence and data
+`flyconnectome/flywire_annotations` carries no licence file; its README asks that the five papers above be cited. So it is treated like the connectome: `supplemental_files/Supplemental_file1_neuron_annotations.tsv` is fetched on demand from commit a83b2776d60d5764cef36b927f5f9679c16c47a2 (31,720,298 bytes, sha256 b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd) into the same folder outside the tree, never committed. Results quote only ids, sides, classes, cell-type names and transmitters, with the citations.
+
+### 3. The run
+On this box: read the pinned table, and look up the 20 sugar and 18 water GRNs, both MN9 (720575940618238523, 720575940660219265), H151's 14 neurons and H152's 19 recruited inhibitory neurons (ids from their committed results). Only the columns' vocabularies were looked at before registering, not any of these rows.
+
+### 4. Checks (any failure: NOT WEIGHED)
+1. The file matches its pin; 139,248 rows; every root_id distinct.
+2. Every id named above is in the table.
+3. At least 99% of the connectome's 138,639 neurons are in the table (same release).
+
+### 5. Verdict
+- **A (MN9):** both MN9 have a cell type containing "MN9", on opposite sides. Reported: the side of Shiu's MN9 (720575940660219265).
+- **B (GRNs):** all 38 GRNs have cell class "gustatory".
+- **C (transmitter):** all 19 recruited inhibitory neurons have a predicted transmitter of GABA or glutamate.
+**CONSISTENT** if A, B and C hold; otherwise the round names which do not.
+Also reported: side, super class, cell class, cell type and transmitter of H151's top three cutters, its two raisers and H152's 19.
+
+### 6. Predictions
+- Valid (90%).
+- A (85%).
+- Shiu's MN9 is annotated "right", as flysim labels it (60%).
+- B (80%).
+- C (85%).
+- H151's strongest cutter has super class "central" (50%).
+
+## Round H153, RESULT (run 2026-12-18 on this box) -- NOT CONSISTENT: A (MN9) only; B and C hold
+
+Annotations: flyconnectome/flywire_annotations at a83b277, 783 release (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026). Fetched on demand into the data folder outside the tree; not committed.
+
+All three validity checks passed: the file matched its pin (139,248 rows, every root_id distinct); every named id is in the table; 99.99% of the connectome's 138,639 neurons are in it. **A correction before the verdict:** the first run read NOT WEIGHED because the lookup used all 21 ids of Shiu's sugar list, and one of them (720575940620900446) is from the 630 release and not in the 783 connectome, as every round since H142 found ("20 of the 21"). The registration names the 20 sugar GRNs, so the lookup now keeps the GRNs that are in the connectome; no bar moved.
+
+- **A fails as registered:** both MN9 are a matched pair, type **CB0701**, super class motor (brain motor neuron), one on each side, leaving through the pharyngeal nerve, acetylcholine. But no column names them "MN9" (not the cell type, the hemibrain type or the synonyms), so the registered test of the name fails. The pair itself is what MN9 should look like; the name is simply not in this table.
+- **Shiu's MN9 (720575940660219265) is annotated right**, as flysim labels it; Shiu's own code calls it left. Our F.MN9 labels match the annotation.
+- **B holds:** all 38 GRNs (20 sugar, 18 water) are class gustatory.
+- **C holds:** all 19 of H152's recruited inhibitors are predicted GABA (9) or glutamate (10), consistent with the connectome's signed column, which was built from these predictions.
+
+What the neurons are:
+
+| Neuron | Side | Class | Cell type | Transmitter |
+|---|---|---|---|---|
+| H151's strongest cutter 720575940607272649 (-48%) | right | central | **CB0553** | acetylcholine |
+| H151's 2nd cutter 720575940623211725 (-40%) | left | central | **CB0553** | acetylcholine |
+| H151's 3rd cutter 720575940632047890 (-31%) | left | central | CB0393 | acetylcholine |
+| Raiser 720575940640589171 (+89%) | left | descending | **DNge031** | GABA |
+| Raiser 720575940612906518 (+27%) | right | central | CB0480 | GABA |
+
+- **The two strongest cutters are the same cell type, one on each side:** the CB0553 pair. Each cut MN9 by 40-48% alone, so together they may carry most of sugar's drive to MN9. That is untested; silencing the pair together is the obvious next round.
+- **The strongest raiser is a GABAergic descending neuron (DNge031).**
+- **H152's 19, all central:** pairs of the same type on both sides (CB0438, the antennal-lobe projection neurons Z_vPNml1, CB0011), a third antennal-lobe projection neuron (VP1m+_lvPN), lateral-horn types (LHPV6m1, LHPD1b1, LHPV6l2), and single CB types. That the water-recruited brake runs partly through antennal-lobe and lateral-horn neurons is reported, not tested.
+
+Predictions (5 of 6): valid (90%) hit; A (85%) missed (the name is absent); Shiu's MN9 annotated right (60%) hit; B (80%) hit; C (85%) hit; strongest cutter central (50%) hit.
+
+## Round H154, REGISTERED 2026-12-18 -- silencing the CB0553 pair together cuts most of sugar's drive to MN9
+
+### 1. Why
+H153 found that H151's two strongest single cutters (-48% and -40% on 30 trials) are one cell type, CB0553, one on each side; the annotations hold exactly these two CB0553 neurons. If the pair is the main relay from sugar to MN9, silencing both should cut far more than either alone.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, 30 one-second trials (seeds 0-29) per arm, each from rest. Arms: a control (nothing silenced), and both CB0553 silenced together (720575940607272649 right, 720575940623211725 left). Each alone is H151's reading on the same seeds. MN9 is Shiu's id 720575940660219265; the other MN9 is reported.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and both CB0553 found.
+2. The control's 30 trials equal H151's control exactly, both MN9.
+3. The control drives Shiu's MN9 at 10 Hz or more.
+4. Every voltage finite.
+
+### 4. Verdict
+Cut = 1 - arm / control, 30-trial means, Shiu's MN9.
+- **CARRIES MOST** if the pair cuts MN9 by 75% or more; otherwise **NOT MOST** with the cut named.
+Also reported: the pair's cut beside each alone (48.4% and 39.5%), the sum of the two (87.9%), the cut if they acted independently (1 - 0.516 x 0.605 = 68.8%), and the other MN9's cut.
+
+### 5. Predictions
+- Valid (90%).
+- CARRIES MOST (55%).
+- The pair cuts at least 10 points more than either alone (85%).
+- The pair cuts at least the independent figure, 68.8% (60%).
+- The other MN9 is cut by 50% or more too (60%).
+
+## Round H154, RESULT (run 2026-12-18 on this box's CPU, 264 s) -- CARRIES MOST: silencing the CB0553 pair cuts MN9 by 83.6%
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and both CB0553 found; the control's 30 trials equal H151's control exactly; the control drives Shiu's MN9 at 71.3 Hz; every voltage finite. (After the run started, the gate's trial comparison gained a guard for references of a different length; for equal lengths, as here, it gives the same answer.)
+
+| Sugar 100 Hz, 30 trials | Shiu's MN9 (Hz) | Cut | Other MN9 (Hz) |
+|---|---|---|---|
+| Control | 71.3 | -- | 50.2 |
+| CB0553 right alone (H151) | 36.8 | 48.4% | |
+| CB0553 left alone (H151) | 43.2 | 39.5% | |
+| **Both silenced** | **11.7** | **83.6%** | **2.3 (-95.5%)** |
+
+- **The CB0553 pair is the main relay from sugar to MN9 in this model.** Silenced together they remove 84% of Shiu's MN9's response and 96% of the other MN9's. Each alone removes 40-48%.
+- **They act together, not independently:** the pair's cut (83.6%) is well above what two independent paths would give (68.8%) and close to the sum of the two singles (87.9%). Read as: the two converge onto MN9 and each supplies roughly its own share of the drive, so MN9 sits just above threshold with either one and well below it with neither.
+- **Not tested here:** whether CB0553 corresponds to a neuron Shiu's paper names, and what carries the remaining 16% to Shiu's MN9.
+
+Predictions (5 of 5): valid (90%), CARRIES MOST (55%), at least 10 points beyond either alone (85%; 35 points), at least the independent figure (60%), the other MN9 cut by half or more too (60%; 95.5%) -- all hit.
+
+## Round H155, REGISTERED 2026-12-18 -- what carries the last 16%: MN9's own active inputs, with the CB0553 pair silenced
+
+### 1. Why
+In H154, with both CB0553 silenced, sugar at 100 Hz still drives Shiu's MN9 at 11.7 Hz (16% of the 71.3 Hz control). Whatever carries it must reach MN9 through MN9's own presynaptic partners, so the question is whether those partners, silenced, take out the rest, and whether one of them carries most of it.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, sugar GRNs at 100 Hz, both CB0553 silenced in every arm, 30 one-second trials (seeds 0-29) per arm, each from rest. MN9 is Shiu's id 720575940660219265.
+1. **Base:** the pair silenced, nothing else; per-neuron rates summed over the trials.
+2. **Candidates:** neurons with at least one synapse onto Shiu's MN9, every outgoing synapse count positive (excitatory), and at least one spike in the base arm; ranked by base rate times synapse count onto Shiu's MN9 (ties: lower index); at most 20.
+   *Amended 2026-12-18 before any result:* and not one of the two CB0553, which are already silenced in every arm. Silenced neurons still spike (silencing removes only their output), so as first written the pair would have taken two of the 20 slots for arms identical to the base. The gate found this on its hand graph; the first full run was stopped during its base arm and restarted.
+3. **Arms:** each candidate silenced alone (with the pair), and all candidates silenced together (with the pair).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and both CB0553 found.
+2. The base arm's 30 trials equal H154's pair arm exactly, both MN9.
+3. At least one candidate.
+4. Every voltage finite.
+
+### 4. Verdict
+Residual = Shiu's MN9 in the base arm (30-trial mean); a candidate's share = 1 - arm / residual.
+- **DIRECT INPUTS** if silencing all candidates together brings Shiu's MN9 to 2 Hz or less; otherwise **NOT DIRECT** with the rate named.
+Also reported: the number of candidates (and how many qualified before the cap), each candidate's share with its FlyWire type where H153's table is on disk, and whether one candidate alone removes half the residual or more.
+
+### 5. Predictions
+- Valid (90%).
+- At least one candidate (95%).
+- DIRECT INPUTS (60%).
+- One candidate alone removes half the residual or more (45%).
+- At most 20 qualify, so the cap is not used (70%).
+
+## Round H155, RESULT (run 2026-12-18 on this box's CPU, 2,222 s) -- DIRECT INPUTS: one neuron, CB0493, carries most of the last 16%
+
+All four validity checks passed: pins, 20 sugar GRNs, both MN9 and both CB0553 found; the base arm's 30 trials equal H154's pair arm exactly; 20 candidates (21 qualified, so the cap was used); every voltage finite. The first full run was lost to a container restart before it wrote anything and was rerun unchanged. Cell types are from H153's pinned annotations table.
+
+With both CB0553 silenced, sugar at 100 Hz drives Shiu's MN9 at 11.7 Hz. With all 20 candidates silenced as well it fires at **0.0 Hz**.
+
+| Candidate (FlyWire type, side) | Synapses onto MN9 | Its rate | MN9 when also silenced | Share of the 11.7 Hz |
+|---|---|---|---|---|
+| 720575940632252743 (**CB0493**, left) | 281 | 11.9 Hz | **1.4 Hz** | **88%** |
+| 720575940632365905 (CB0051, left) | 1 | 8.3 Hz | 6.4 Hz | 46% |
+| 720575940609407939 (DNge080, right) | 88 | 5.3 Hz | 10.2 Hz | 13% |
+| 720575940627847752 (DNge080, left) | 70 | 2.8 Hz | 10.3 Hz | 12% |
+| 720575940627099338 (DNge062, left) | 561 | 1.2 Hz | 11.6 Hz | 1% |
+| the other 15 | 1-31 | 0.2-36 Hz | 10.6-13.8 Hz | -18 to 10% |
+
+- **CB0493 carries the rest.** With the CB0553 pair gone, silencing this one neuron takes Shiu's MN9 from 11.7 to 1.4 Hz. With the pair intact it mattered much less (H151: 12.5% of the full drive). So sugar reaches MN9 mainly through the CB0553 pair, with CB0493 as a smaller second route.
+- **CB0493 is one of H144's two "extra" inputs** that make this MN9 outfire the other (720575940632252743 and 720575940627099338). The other, DNge062, has the most synapses onto MN9 (561) but fires at only 1.2 Hz under sugar and carries 1%.
+- **CB0051 has a single synapse onto MN9 yet removes 46%,** so it most likely acts upstream, through CB0493 or another input. Not tested.
+- **Not tested:** whether CB0493 has a left/right partner and whether that partner reaches the other MN9 (backlog: fly-mn9-wiring-annotations, now with a concrete question).
+
+Predictions (4 of 5): valid (90%), at least one candidate (95%), DIRECT INPUTS (60%), one candidate removes half the residual or more (45%) -- hit; the cap not used (70%) -- missed (21 qualified).
+
+## Round H156, REGISTERED 2026-12-18 -- does CB0493 have a partner on the other side, reaching the other MN9?
+
+### 1. Why
+H144 found that Shiu's MN9 (720575940660219265, annotated right) outfires the other (720575940618238523, left) partly because it has two inputs the other lacks: 720575940632252743 and 720575940627099338. H153/H155 named them CB0493 and DNge062, and showed CB0493 carries most of the sugar drive the CB0553 pair leaves. Neurons in the fly mostly come in left/right pairs. If CB0493 has a partner that reaches the other MN9 as strongly, the asymmetry is in how the two MN9 are wired up in the data, not a missing cell type; if the partner exists but barely reaches the other MN9, or does not exist, the asymmetry is in the dataset as it stands.
+
+### 2. The run
+On this box, no simulation: FlyWire v783 from the pinned files and H153's pinned annotations table. List every neuron of type CB0493 and of type DNge062; for each, count its synapses (the connectome's signed count) onto each MN9. Report each one's side, annotation status and the completeness file's Completed flag, and the same for both MN9. Nothing in the two tables was looked at for these types before registering, beyond the column vocabularies.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins.
+2. Both MN9, 720575940632252743 and 720575940627099338 are in both tables, typed CB0493 and DNge062 as H155 reported.
+3. 720575940632252743 makes 281 synapses onto Shiu's MN9, as H155 reported.
+
+### 4. Verdict
+For CB0493. "Partner": a CB0493 on the opposite side to 720575940632252743. "Other MN9": 720575940618238523.
+- **MIRRORED** if exactly one partner exists and it makes at least 141 synapses (half of 281) onto the other MN9.
+- **PARTIAL** if exactly one partner exists and it makes 29 to 140 onto the other MN9.
+- **ONE-SIDED** if exactly one partner exists and it makes 28 or fewer (10% of 281 or less).
+- **NO PARTNER** if none exists; **NOT A PAIR** if more than one.
+Also reported, not graded: every CB0493's synapses onto both MN9, and the same for DNge062.
+
+### 5. Predictions
+- Valid (95%).
+- Exactly one partner exists (80%).
+- MIRRORED (35%).
+- ONE-SIDED (35%).
+- DNge062 has exactly one partner on the opposite side (70%).
+
+## Round H156, RESULT (run 2026-12-18 on this box) -- MIRRORED: both "extra" inputs have partners that reach the other MN9
+
+All three validity checks passed: the files on their pins; both MN9 and both focus neurons in both tables, typed CB0493 and DNge062; 720575940632252743 makes 281 synapses onto Shiu's MN9. Annotations from H153's pinned table (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026).
+
+| Neuron | Side | Onto Shiu's MN9 (right) | Onto the other MN9 (left) |
+|---|---|---|---|
+| CB0493 720575940632252743 (H144's input) | left | **281** | 10 |
+| CB0493 720575940621261296 (its partner) | right | 11 | **321** |
+| DNge062 720575940627099338 (H144's input) | left | **561** | 11 |
+| DNge062 720575940615023535 (its partner) | right | 6 | **631** |
+
+Every one of these, and both MN9, is marked Completed in the connectome and carries no outlier status in the annotations.
+
+- **The left MN9 has its own CB0493 and its own DNge062,** each making as many or more synapses onto it (321 and 631) as the right MN9 gets from its pair (281 and 561). Each pair crosses the midline: the left neuron drives the right MN9 and the right neuron the left.
+- **A correction to H144.** H144 called 720575940627099338 and 720575940632252743 "two excitatory inputs that only the right MN9 has". That was true by neuron id and wrong by cell type: the left MN9's inputs of the same two types are different neurons, which H144 compared by id and so did not see. H144's measurements stand (silencing those two takes the right MN9 from 95.3 to 67.9 Hz); its reading of them as anatomy the left lacks does not.
+- **So the two MN9's different rates under sugar are not a missing input on one side,** and not a tracing gap on these neurons. Where the difference does come from (for example, how strongly sugar drives each side's CB0493 and DNge062, or the larger share of the common inhibitor H144 found on the left) is not tested here.
+
+Predictions (4 of 5): valid (95%), exactly one partner (80%), MIRRORED (35%), DNge062 has exactly one partner (70%) -- hit; ONE-SIDED (35%) -- missed, as it had to be if MIRRORED hit.
+
+## Round H157, REGISTERED 2026-12-18 -- why the two MN9 fire at different rates under sugar
+
+### 1. Why
+Under sugar at 150 Hz Shiu's MN9 (right) fires at 95.3 Hz and the other (left) at 60.2 Hz (H142, H144), yet H156 found their main inputs mirrored. The difference must then come from how active each MN9's inputs are, not from which inputs exist. This round measures each MN9's net synaptic drive and which cell types make up the difference, and looks at the sugar GRNs by side.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, H153's pinned annotations table.
+1. **Base:** the 20 sugar GRNs at 150 Hz, 10 one-second trials (seeds 0-9) from rest; per-neuron rates.
+2. **Drive:** for each MN9, D = the sum over its presynaptic partners of (partner's base rate x signed synapse count onto that MN9). The difference D(right) - D(left) is split by the partners' cell type (an untyped partner counts as its own id).
+3. **Sides:** the 20 sugar GRNs counted by annotated side; the side of Shiu's 21st sugar id (absent from v783) if the table has it.
+4. **Side-only arms** (reported, not graded): only the left-side sugar GRNs at 150 Hz, then only the right-side ones; 10 trials each; both MN9.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The base arm's trials equal Greener's H142 trials 0-9 exactly, both MN9.
+3. Every sugar GRN and both MN9 are in the annotations table.
+4. Every voltage finite.
+
+### 4. Verdict
+- **IN THE DRIVE** if D(right) is at least 1.2 times D(left) (the right MN9 receives at least 20% more net drive), matching its higher rate; otherwise **NOT IN THE DRIVE** with the ratio named.
+Also reported: the five cell types contributing most to D(right) - D(left) with their shares, the GRN side counts and the 21st's side, and the side-only arms.
+
+### 5. Predictions
+- Valid (90%).
+- IN THE DRIVE (70%).
+- The largest contributing type is CB0553 (40%).
+- The 20 sugar GRNs are not 10 and 10 by side (60%).
+- The left-side GRNs alone drive Shiu's (right) MN9 harder than the left MN9 (50%).
+
+## Round H157, RESULT (run 2026-12-18 on this box's CPU, 111 s) -- IN THE DRIVE: the sugar GRNs are all on the left, and the drive crosses to the right MN9
+
+All four validity checks passed: pins, 20 sugar GRNs and both MN9 found; the base arm equals Greener's H142 trials 0-9 exactly; every sugar GRN and both MN9 are in the annotations table; every voltage finite. Types and sides from H153's pinned table (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026).
+
+- **All 20 sugar GRNs are annotated left; none right.** The stimulus in H142 and every round since is one-sided. (Shiu's 21st id is not in the 783 table at all.) Whether one-sided stimulation was deliberate in Shiu's paper is not checked here; it is how the list, as used by Shiu's code and flysim, behaves.
+- **Net drive onto Shiu's (right) MN9 is 1.97 times that onto the left** (51,935 against 26,401, partner rate x signed synapses), matching its 95.3 against 60.2 Hz.
+- **Left GRNs only** reproduce the base exactly (95.3 / 60.2 Hz), since every sugar GRN is left; **right GRNs only** is an empty set and both MN9 stay silent.
+
+Where the difference comes from (largest contributions to D(right) - D(left)):
+
+| Type | Drive onto right MN9 | onto left MN9 | Difference | Share |
+|---|---|---|---|---|
+| DNge062 | 20,768 | 1,606 | 19,163 | **75%** |
+| CB0493 | 17,403 | 10,719 | 6,685 | 26% |
+| DNge051 (inhibitory) | -13,722 | -17,734 | 4,013 | 16% |
+| CB0553 | 27,324 | 29,611 | -2,287 | -9% |
+| DNge059 | 3,032 | 5,075 | -2,042 | -8% |
+
+- **The asymmetry is the crossing pairs H156 found, driven from one side.** The left DNge062 and left CB0493 cross to the right MN9; with only left GRNs active, they are busy and their right-side partners (which feed the left MN9) are not. DNge062 alone accounts for three quarters of the difference.
+- **CB0553, the main relay (H154), drives both MN9 about equally** (27,324 and 29,611), so it carries sugar to both sides and does not make the difference.
+- **The left MN9 also gets more inhibition** from DNge051, consistent with H144's common inhibitor.
+- So H142's left/right difference is neither the fly lacking an input (H156) nor a tracing gap: it is a one-sided stimulus meeting crossed wiring. Driving the right-side sugar GRNs as well would be the test of that; there are none in Shiu's list, so it needs the right side's sugar GRNs identified first.
+
+Predictions (4 of 5): valid (90%), IN THE DRIVE (70%), GRNs not 10 and 10 (60%; 20 and 0), left GRNs drive Shiu's MN9 harder (50%) -- hit; the largest type is CB0553 (40%) -- missed (DNge062; CB0553 is nearly symmetric).
+
+## Round H158, REGISTERED 2026-12-18 -- sugar on both sides: do the two MN9 then fire alike?
+
+### 1. Why
+H157 found Shiu's 20 sugar GRNs are all left-side, and that this one-sided stimulus, through crossed wiring, is why his MN9 (right) outfires the other. In H153's annotations the 20 are four gustatory types entering through the MxLbN nerve: LB3b (2), LB3c (9), LB3d (5) and LB4b (4). (The table's sub-classes call LB3b sugar/low salt, LB3c sugar, LB3d high salt/heavy metal and LB4b putative attractive; reported, not acted on.) Driving the right side's neurons of the same types tests whether the model's MN9 response is symmetric once the stimulus is.
+
+### 2. The run
+On this box, CPU, the active-set step, FlyWire v783 from the pinned files, H153's pinned annotations table, 10 one-second trials (seeds 0-9) per arm at 150 Hz, each from rest.
+- **Right set R:** every right-side neuron in the table whose cell type is LB3b, LB3c, LB3d or LB4b, and that is in the connectome.
+- **Arms:** left only (Shiu's 20, as H142); right only (R); both (Shiu's 20 and R).
+Also reported: how many left-side neurons of those types the table holds (whether Shiu's 20 are all of them), R's count by type.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found.
+2. The left-only arm equals Greener's H142 trials 0-9 exactly, both MN9.
+3. R has at least one neuron, every one gustatory, MxLbN, right side.
+4. Every voltage finite.
+
+### 4. Verdict
+- **MIRROR** if, right only, the left MN9 fires faster than Shiu's (right) MN9.
+- **BALANCED** if, both sides, the slower MN9 fires at least 0.8 times the faster.
+**SYMMETRIC** if both hold; otherwise the round names which does not.
+Also reported: Shiu's MN9 rate with both sides against left only.
+
+### 5. Predictions
+- Valid (90%).
+- R has at least 15 neurons (75%).
+- MIRROR (75%).
+- BALANCED (60%).
+- SYMMETRIC (50%).
+- Shiu's MN9 fires faster with both sides than with left only (85%).
+
+## Round H158, RESULT (run 2026-12-18 on this box's CPU, 516 s) -- SYMMETRIC; and the right side's GRNs shut MN9 down
+
+All four checks passed: the files matched their pins, the left-only arm equalled Greener's H142 trials 0-9 exactly, R held 44 right-side
+neurons (all gustatory, MxLbN), and every voltage stayed finite.
+
+| Sugar GRNs driven at 150 Hz (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Left only (Shiu's 20, = H142) | 95.3 Hz | 60.2 Hz |
+| Right only (R, 44 neurons) | 6.4 Hz | 10.8 Hz |
+| Both | 8.2 Hz | 9.6 Hz |
+
+- **MIRROR:** right-only drive makes the left MN9 the faster one (10.8 against 6.4 Hz), the mirror of left-only.
+- **BALANCED:** with both sides driven the slower MN9 is 0.85 of the faster (bar 0.8). Verdict **SYMMETRIC**.
+- **But the symmetry is near silence.** Adding the right side drops Shiu's MN9 from 95.3 to 8.2 Hz, and driving the right side alone barely
+  moves either MN9. The 44 right-side neurons do not drive MN9 the way Shiu's 20 do: on their own they give about a tenth of the response,
+  and added to the left 20 they suppress it.
+- **R is not a mirror of Shiu's 20, and that is the likely reason.** The four types match by name, but the counts do not: R holds 14 LB3d
+  and only 12 LB3c, while the left side of the table holds 52 neurons of the types (20 LB3c), of which Shiu's list uses 20. Shiu chose his
+  20 from the left set by some rule this round did not reproduce; R took every right-side neuron of the four types. If LB3d (in the
+  literature a high-salt / non-sugar class) or other members of R recruit inhibition onto the MN9 path, both the weak right-only response
+  and the both-sides collapse follow. Not tested.
+- **What this does and does not say.** It does not say Shiu's sugar -> MN9 result fails with a bilateral stimulus: it says R, as chosen by
+  type and side, is not the right side's equivalent of his 20. The fair bilateral test needs the right-side counterparts chosen by the same
+  rule that picked the 20 (or by mirrored connectivity), which is the follow-up now in the backlog (`fly-sugar-matched-right`).
+
+Gate: `tools/ship/headToHead158-selfcheck.mjs`, 7 rows on a hand graph with crossing relays; 10 sabotages, all red by name.
+
+Predictions: valid (90%) hit; R >= 15 (75%) hit, 44; MIRROR (75%) hit; BALANCED (60%) hit, 0.85; SYMMETRIC (50%) hit; Shiu's MN9 faster
+with both sides (85%) **missed**: 8.2 against 95.3 Hz. 5 of 6.
+
+## Round H159, REGISTERED 2026-12-18 -- sugar on both sides with matched right-side GRNs, and which type shuts MN9 down
+
+### 1. Why
+H158 drove every right-side neuron of the four sugar GRN types (44) and Shiu's MN9 fell from 95.3 to 8.2 Hz. That set took all 12 right
+LB3b, while Shiu's 20 hold only 2 LB3b (they are 9 LB3c, 5 LB3d, 4 LB4b, 2 LB3b), so it was not the right side's equivalent of his 20.
+This round (a) chooses the right side's counterparts by mirrored wiring and reruns the bilateral test, and (b) adds each of H158's four
+right-side type groups to Shiu's 20 to find which one does the shutting down. Annotations: H153's pin (cite Schlegel et al. 2024,
+Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026); connectome as in H142, neither in the tree.
+
+### 2. Run
+- **Matching rule (M).** For each neuron, its output profile: synapse counts (absolute) summed by the postsynaptic neuron's cell type
+  and side, over typed partners only. Shiu's 20 profiles are mirrored (left and right swapped). Candidates are every right-side
+  neuron annotated gustatory on nerve MxLbN that is in the connectome (141). Each candidate's score is its mean cosine similarity to
+  the 20 mirrored profiles; M is the top 20 by score, ties broken by id.
+- **Disclosed before running:** I computed the scores (no simulation) to design this round. M is 9 LB3c, 7 LB3d, 4 LB4b and no LB3b.
+  The same rule applied to the left side (each candidate against Shiu's 20, itself excluded) puts 14 of Shiu's 20 in its top 20.
+- **Arms**, sugar at 150 Hz, seeds 0-9, 10,000 steps each (CPU, stepCpuActive), recording both MN9:
+  left only (Shiu's 20); M only; Shiu's 20 + M; and Shiu's 20 + each of H158's right-side groups by type (LB3b 12, LB3c 12, LB3d 14,
+  LB4b 6), four arms.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; Shiu's MN9 is the right one.
+2. The left-only arm equals Greener's H142 trials 0-9 exactly, on both MN9.
+3. M has 20 neurons, every one right-side, gustatory, MxLbN; the left-side rule puts at least 12 of Shiu's 20 in its top 20.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(a) MATCHED HOLDS** if both: *M DRIVES*, M alone drives the left MN9 at least 0.5 times the left-only arm's Shiu's MN9; and
+  *BILATERAL HOLDS*, with Shiu's 20 + M, Shiu's MN9 is at least 0.8 times its left-only rate and the slower MN9 is at least 0.8 times
+  the faster. Otherwise NOT HOLDS, naming which failed.
+- **(b)** A type group **SUPPRESSES** if adding it to Shiu's 20 cuts Shiu's MN9 by at least 50% from the left-only arm. Reported per
+  group; the verdict line names the groups that suppress, or NONE.
+
+### 5. Predictions
+- Valid (90%).
+- M DRIVES (55%).
+- BILATERAL HOLDS (40%).
+- MATCHED HOLDS (35%).
+- The LB3b group suppresses (60%).
+- The LB3d group suppresses (30%).
+- At least one group suppresses (80%).
+
+## Round H159, RESULT (run 2026-12-18 on this box's CPU) -- NOT HOLDS on the balance; the right LB3b group is what shut MN9 down
+
+All four checks passed: pins, the left-only arm equal to Greener's H142 trials 0-9, M of 20 right-side gustatory MxLbN neurons
+(9 LB3c, 7 LB3d, 4 LB4b, scores 0.58 to 0.43; the same rule recovers 14 of Shiu's 20 on the left), and every voltage finite.
+
+| Sugar GRNs driven at 150 Hz (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Shiu's 20 (left only, = H142) | 95.3 Hz | 60.2 Hz |
+| M (matched right 20) only | 40.3 Hz | 55.0 Hz |
+| Shiu's 20 + M | 95.9 Hz | 63.8 Hz |
+| Shiu's 20 + right LB3b (12) | **13.3 Hz** | **6.7 Hz** |
+| Shiu's 20 + right LB3c (12) | 91.1 Hz | 62.4 Hz |
+| Shiu's 20 + right LB3d (14) | 98.8 Hz | 64.6 Hz |
+| Shiu's 20 + right LB4b (6) | 95.5 Hz | 59.2 Hz |
+
+- **(b) The culprit is the LB3b group alone.** Adding the 12 right LB3b neurons cuts Shiu's MN9 by 86%; the other three groups change it by
+  under 5%. So H158's collapse came from the LB3b neurons its type-and-side rule swept in, not from bilateral sugar as such. LB3d, which
+  I flagged in H158 as the likely cause, does nothing here; that guess was wrong.
+- **(a) Matched right GRNs drive MN9, mirrored.** M alone drives the left MN9 at 55.0 Hz (0.58 of the left-only rate; bar 0.5), and the
+  left one is the faster, so M DRIVES. With Shiu's 20 + M, Shiu's MN9 holds (95.9 Hz, bar 0.8 of 95.3) but the left MN9 only reaches
+  63.8 Hz: the slower is 0.67 of the faster (bar 0.8), so BILATERAL HOLDS fails and the verdict is **NOT HOLDS**.
+- **The two sides do not add.** M alone puts 55 Hz on the left MN9 and Shiu's 20 alone put 60 Hz there, yet together it is 63.8 Hz;
+  likewise Shiu's MN9 goes 95.3 + (M's 40.3) to 95.9. Each MN9 behaves as if it is near a ceiling, or as if the two sides share
+  inhibition. Not tested.
+- **Shiu's sugar -> MN9 result survives a bilateral stimulus** when the right side's GRNs are matched by wiring: Shiu's MN9 is unchanged.
+  What fails is the symmetry bar, because the left MN9 saturates lower.
+
+Gate: `tools/ship/headToHead159-selfcheck.mjs`, 9 rows on a hand graph; 10 sabotages, all red by name (S5 needed a direct candidates row).
+
+Predictions: valid (90%) hit; M DRIVES (55%) hit; BILATERAL HOLDS (40%) missed; MATCHED HOLDS (35%) missed; LB3b suppresses (60%) hit;
+LB3d suppresses (30%) missed (it raised MN9 slightly); at least one group suppresses (80%) hit. 4 of 7.
+
+## Round H160, REGISTERED 2026-12-18 -- the LB3b veto: which inhibitory neurons carry it, do the left LB3b do it too, does MN9 saturate
+
+### 1. Why
+H159: adding the 12 right-side LB3b GRNs to Shiu's 20 cut his MN9 from 95.3 to 13.3 Hz, and with the matched right 20 the two sides'
+drive did not add at MN9 (55 + 60 Hz gave 63.8 on the left MN9). This round asks three things: (A) which inhibitory neurons carry the
+LB3b veto, (B) whether the left LB3b do the same, (C) whether the non-addition is a ceiling (sides add at a lower rate) or not.
+Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026);
+connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, both MN9 recorded)
+- **Base:** Shiu's 20 at 150 Hz. **Veto (V):** Shiu's 20 + the 12 right LB3b, all at 150 Hz.
+- **(A)** Inhibitory neurons (every outgoing connection negative, as H152) other than the driven ones. R: those whose mean rate rises by
+  at least 5 Hz and at least 1.5 times from Base to V, largest rise first, at most 200. C: the same number of inhibitory neurons not in R
+  and not driven, active in Base, with the smallest absolute change (ties: more active in Base, then lower index), as H152's amended C.
+  Arms: V with R silenced; V with C silenced.
+- **(B)** Shiu's 20 + the left-side LB3b not in Shiu's 20 (the table holds 13 left LB3b; 2 are Shiu's), at 150 Hz.
+- **(C)** H159's matched right 20 (M, rebuilt by its rule), at 75 Hz: Shiu's 20 alone, M alone, both.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs and both MN9 found; 12 right LB3b; Shiu's MN9 is the right one.
+2. Base equals Greener's H142 trials 0-9 exactly; V equals H159's "Shiu's 20 + right LB3b" trials exactly; M equals H159's M.
+3. R has at least one neuron and C the same number, disjoint from R.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(A) R CARRIES** if V with R silenced brings Shiu's MN9 back to at least 0.8 times Base, and V with C silenced leaves it below 0.5
+  times Base. Otherwise NOT CARRIES, naming which part failed.
+- **(B) LEFT SUPPRESSES** if adding the left LB3b cuts Shiu's MN9 by at least 50% from Base.
+- **(C) ADDS AT 75** if, on each MN9, Shiu's 20 + M at 75 Hz reaches at least 0.8 times the sum of Shiu's 20 alone and M alone at 75 Hz.
+
+### 5. Predictions
+- Valid (90%).
+- R has at least 10 neurons (70%).
+- R CARRIES (55%).
+- LEFT SUPPRESSES (50%).
+- ADDS AT 75 (45%).
+
+## Round H160, RESULT (run 2026-12-18 on this box's CPU) -- NOT CARRIES; LEFT DOES NOT SUPPRESS; ADDS AT 75 (weakly)
+
+All four checks passed: pins, 12 right LB3b, Base equal to Greener's H142 trials 0-9, the veto arm equal to H159's trial for trial,
+M equal to H159's, R and C 200 each and disjoint, every voltage finite.
+
+| Arm (10 trials) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| Base: Shiu's 20 at 150 Hz | 95.3 Hz | 60.2 Hz |
+| Veto: + right LB3b (12) | 13.3 Hz | 6.7 Hz |
+| Veto, R silenced (200 biggest risers) | 13.8 Hz | 5.8 Hz |
+| Veto, C silenced (200 steadiest active inhibitors) | **66.1 Hz** | 41.9 Hz |
+| Shiu's 20 + left LB3b (11) | **121.5 Hz** | 77.4 Hz |
+| 75 Hz: Shiu's 20 | 51.1 Hz | 37.4 Hz |
+| 75 Hz: M | 1.1 Hz | 1.1 Hz |
+| 75 Hz: Shiu's 20 + M | 47.3 Hz | 40.0 Hz |
+
+- **(A) NOT CARRIES, both ways round.** The veto is not a small circuit: 2,465 inhibitory neurons rise by the registered margin, so R took
+  only the top 200 of them, and silencing those changes nothing (13.8 Hz). The control did the opposite of what a control should:
+  silencing the 200 inhibitory neurons that fire steadily in both arms brings Shiu's MN9 back to 66.1 Hz. So C is not a neutral set; it
+  holds inhibitors that bear on MN9 all the time, and removing them outweighs most of the veto. What this says about the veto itself is
+  limited: it is spread wide enough that its 200 biggest risers do not carry it.
+- **(B) The left LB3b do the opposite.** Adding the 11 left LB3b raises Shiu's MN9 by 27% (95.3 to 121.5 Hz) and the other MN9 too.
+  The right LB3b cut it by 86%. One type, opposite effects by side, in this model. Why is not tested.
+- **(C) ADDS AT 75, but the test was weak.** At 75 Hz M alone barely moves either MN9 (1.1 Hz), so the "sum" is almost Shiu's 20 alone,
+  and the combined arm matches it (ratios 0.91 right, 1.04 left). The bar passed without the two sides both contributing much. What it
+  does show: at 150 Hz M alone drove the left MN9 at 55 Hz, at 75 Hz at 1 Hz, so the right side's path has a steep threshold; the
+  non-addition at 150 Hz (H159) is not settled by this round.
+
+Gate: `tools/ship/headToHead160-selfcheck.mjs`, 10 rows on a hand graph and made-up readings; 11 sabotages, all red by name (S3 and S4
+needed new cases in rows 2 and 2b).
+
+Predictions: valid (90%) hit; R at least 10 (70%) hit, 200 (2,465 qualified); R CARRIES (55%) missed; LEFT SUPPRESSES (50%) missed, it
+raises MN9; ADDS AT 75 (45%) hit, on the weak test above. 3 of 5.
+
+## Round H161, REGISTERED 2026-12-18 -- LB3b by side or by sugar's side; which tonic inhibitors hold MN9 down
+
+### 1. Why
+H160: the right LB3b cut Shiu's MN9 86% while the left LB3b raised it 27%. Shiu's 20 are all left-side, so "right" was also "opposite to
+the sugar". This round swaps the sugar's side to tell the two apart. H160 also found that silencing 200 steadily firing inhibitory
+neurons (its control C) restores Shiu's MN9 from 13.3 to 66.1 Hz under the veto; this round splits that set by whether each neuron
+synapses directly onto either MN9. Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024,
+Berg et al. 2026, Tastekin et al. 2026); connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, 150 Hz, both MN9 recorded)
+- **Disclosed before running (no simulation):** LB3b output profiles (H159's measure) are about as alike across sides as within one:
+  mean cosine right vs mirrored left 0.58, within right 0.54, within left 0.72. The left LB3b have about 2.5 times the output synapses
+  of the right. Of H160's C, 49 neurons synapse directly onto an MN9 (among them both DNge051 and both DNge031) and 151 do not; none of
+  H160's R does.
+- **(A)** Sugar on the right: H159's M (rebuilt by its rule) alone; M + the 12 right LB3b; M + the 13 left LB3b (none are in M). The MN9
+  that M drives harder is the left one (H159: 55.0 against 40.3 Hz); the cut is measured on it.
+- **(B)** H160's veto (Shiu's 20 + right LB3b) with C's direct half (Cd) silenced; with C's other half (Ci) silenced. Each arm's
+  restoration is its rise in Shiu's MN9 over H160's veto arm (13.3 Hz), as a fraction of H160's C-silenced rise (66.1 - 13.3 Hz).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; both MN9 found; 12 right and 13 left LB3b; Shiu's MN9 is the right one.
+2. M equals H159's M; the M-alone arm equals H159's M-only trials exactly.
+3. Cd and Ci are disjoint and together are H160's C exactly; Cd is exactly the members with a direct synapse onto either MN9.
+4. Every voltage finite.
+
+### 4. Verdicts
+- **(A)** On M's MN9: a group *vetoes* if adding it cuts the rate by at least 50% from M alone. **SIDE RELATIVE TO SUGAR** if the left LB3b
+  veto and the right do not (the mirror of H160); **FIXED SIDE** if the right veto and the left do not; otherwise **BOTH VETO** or **NEITHER**.
+- **(B) DIRECT BRAKE** if Cd's restoration is at least 0.8; **INDIRECT BRAKE** if Ci's is at least 0.8; the verdict names each that holds,
+  or **SHARED** if neither does.
+
+### 5. Predictions
+- Valid (90%).
+- SIDE RELATIVE TO SUGAR (50%).
+- FIXED SIDE (25%).
+- DIRECT BRAKE (45%).
+- INDIRECT BRAKE (35%).
+
+## Round H161, RESULT (run 2026-12-18 on this box's CPU) -- FIXED SIDE; DIRECT BRAKE, INDIRECT BRAKE (but the brake arms are a runaway)
+
+All four checks passed: pins, 12 right and 13 left LB3b, M equal to H159's and the M-alone arm equal to H159's trials, C split 49 direct
+and 151 indirect (together exactly H160's C), every voltage finite.
+
+| Arm (10 trials, 150 Hz) | Shiu's MN9 (right) | Other MN9 (left) |
+|---|---|---|
+| M alone (sugar on the right) | 40.3 Hz | 55.0 Hz |
+| M + right LB3b | 3.9 Hz | **5.3 Hz** |
+| M + left LB3b | 36.5 Hz | 33.4 Hz |
+| Veto, Cd (49 direct) silenced | 246.3 Hz | 257.5 Hz |
+| Veto, Ci (151 indirect) silenced | 197.2 Hz | 89.3 Hz |
+| *(H160) veto, all 200 of C silenced* | *66.1 Hz* | *41.9 Hz* |
+
+- **(A) FIXED SIDE.** With the sugar moved to the right, the right LB3b still veto: they cut M's MN9 by 90% (55.0 to 5.3 Hz), as they cut
+  Shiu's by 86% in H159. The left LB3b cut it by 39%, under the 50% bar; with left sugar (H160) they had raised Shiu's MN9 by 27%. So the
+  veto belongs to the right LB3b, whichever side the sugar is on; the left LB3b's effect does depend on the sugar's side. Their wiring
+  (disclosed at registration) is about as alike across sides as within one, so the difference is not visible in output cell types; the
+  left LB3b do have about 2.5 times the output synapses. Not explained.
+- **(B) Both halves pass the brake bar, but the measure broke.** Silencing the direct half alone sends Shiu's MN9 to 246 Hz and the other
+  half alone to 197 Hz, while silencing all 200 together (H160) gave 66 Hz. Restorations of 4.4 and 3.5 times H160's are what the
+  registered rule calls DIRECT BRAKE and INDIRECT BRAKE, and the verdict stands as registered, but they do not mean what the rule assumed.
+- **Why: these arms put the whole brain into runaway firing.** After the run I reran H160's all-of-C arm (it reproduced 66.1 Hz trial for
+  trial) and counted every spike: about 833,000 per one-second trial, roughly 6 Hz averaged over all 138,639 neurons, against the few
+  hundred neurons that fire under sugar alone (H142). H160's "control restores MN9" was therefore not a brake being lifted on MN9; it was
+  the network running away, with MN9 caught up in it. I did not count spikes in this round's two arms; at 197 to 258 Hz on MN9 they are
+  very likely the same kind of state. So H160's reading of C, and this round's part B, say little about a specific standing brake on MN9.
+  This corrects my H160 write-up, which called C "inhibitors that bear on MN9 all the time".
+
+Gate: `tools/ship/headToHead161-selfcheck.mjs`, 10 rows on a hand graph and made-up readings; 11 sabotages, all red by name (S1 and S9
+needed new cases).
+
+Predictions: valid (90%) hit; SIDE RELATIVE TO SUGAR (50%) missed; FIXED SIDE (25%) hit; DIRECT BRAKE (45%) hit and INDIRECT BRAKE (35%)
+hit, both on a measure that broke as above. 4 of 5 as graded.
+
+## Round H162, REGISTERED 2026-12-18 -- which right LB3b veto MN9, and through which direct inhibitors
+
+### 1. Why
+H159-H161: the 12 right LB3b cut Shiu's MN9 by 86% whichever side the sugar is on, but H160-H161's wide silencing arms sent the whole
+brain into runaway firing and named nothing. This round uses small manipulations only: each right LB3b added singly, and a silencing
+set limited to MN9's own direct inhibitory inputs. Every arm's whole-brain spike count is recorded, and a runaway is refused.
+Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026, Tastekin et al. 2026);
+connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, stepCpuActive, seeds 0-9, 10,000 steps per trial, 150 Hz, both MN9 and every neuron's spike count recorded)
+- **Base:** Shiu's 20. **Veto:** Shiu's 20 + all 12 right LB3b.
+- **Singles:** Shiu's 20 + one right LB3b, for each of the 12.
+- **K:** inhibitory neurons (every outgoing connection negative, as H152) with a direct synapse onto Shiu's MN9 whose mean rate rises by
+  at least 5 Hz and at least 1.5 times from Base to Veto. Arm: Veto with K silenced (only if K is not empty).
+- **Runaway:** an arm whose whole-brain spikes per trial exceed 5 times Base's is a runaway.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and 12 right LB3b found; Shiu's MN9 is the right one.
+2. Base equals Greener's H142 trials 0-9 exactly; Veto equals H159's "Shiu's 20 + right LB3b" trials exactly.
+3. Every voltage finite.
+
+### 4. Verdicts
+- **Singles: CONCENTRATED** if the single with the largest cut of Shiu's MN9 cuts it by at least 50% from Base; otherwise **SPREAD**.
+  A single arm that is a runaway is left out of the ranking and named.
+- **K: K CARRIES** if Veto with K silenced brings Shiu's MN9 back to at least 0.8 times Base and that arm is not a runaway;
+  **K RUNAWAY** if the arm is a runaway; **NOT CARRIES** otherwise; **NONE RISE** if K is empty.
+
+### 5. Predictions
+- Valid (90%).
+- CONCENTRATED (30%).
+- K not empty (70%).
+- K CARRIES (35%).
+- No arm is a runaway (75%).
+
+## Round H162, RESULT (run 2026-12-18 on this box's CPU) -- SPREAD; K RUNAWAY. The "LB3b veto" is a whole-brain runaway
+
+All three checks passed: pins, 12 right LB3b, Base equal to Greener's H142 trials 0-9, Veto equal to H159's trial for trial, every
+voltage finite.
+
+| Arm (10 trials, 150 Hz) | Shiu's MN9 (right) | Whole-brain spikes per trial |
+|---|---|---|
+| Base: Shiu's 20 | 95.3 Hz | 15,821 |
+| Veto: + all 12 right LB3b | 13.3 Hz | **785,016** (50x Base) |
+| + one right LB3b, each of 11 | 95.5 to 101.1 Hz | 15,941 to 16,145 |
+| + right LB3b 720575940629884119 alone | 85.6 Hz | **129,886** (8.2x Base) |
+| Veto with K silenced (7 neurons) | 23.2 Hz | 785,687 |
+
+- **The veto arm is a runaway.** With all 12 right LB3b added, the brain fires 50 times Base's spikes, ten times past the registered 5x
+  bar. Shiu's MN9 falls to 13.3 Hz in that state, not because a specific inhibitory path is switched on. This is the arm H159, H160 and
+  H161 all called "the veto". Their MN9 numbers stand (this round reproduced them exactly), but my reading of them as a selective LB3b
+  veto of the sugar pathway was wrong: what the right LB3b do, together, is tip the whole model into runaway firing, and MN9 goes quiet
+  in it. H160 had already found 2,465 inhibitory neurons rising, and H161 found the all-of-C arm runaway; I should have counted spikes in
+  the veto arm then.
+- **SPREAD, and no single LB3b vetoes.** Eleven of the twelve, added alone, leave Shiu's MN9 at 95.5 to 101.1 Hz with whole-brain
+  activity unchanged. One (720575940629884119, typed LB3b, acetylcholine) alone raises whole-brain spikes 8.2 times and cuts MN9 10%; it
+  is refused from the ranking as a runaway, as registered. The runaway therefore takes several of the right LB3b together, with this one
+  closest to tipping it alone.
+- **K RUNAWAY.** Seven inhibitory neurons that synapse onto Shiu's MN9 rise under the veto (GABA: CB0503, CB0289, CB0487, CB0022;
+  glutamate: DNge123, CB2177, DNge069, by the annotations' predicted transmitter). Silencing them lifts MN9 only to 23.2 Hz and the arm is
+  still a runaway (785,687 spikes), so it is refused as registered.
+- **Consequences for earlier rounds.** H158's right-only and both arms included the right LB3b and are very likely runaways too (not
+  counted); H159's type screen found LB3b alone "suppressing", which is this runaway. Arms without the right LB3b (H159's M arms, H161's
+  side test with M + left LB3b) are not affected by this finding, though their spikes were not counted either.
+
+Gate: `tools/ship/headToHead162-selfcheck.mjs`, 9 rows on a hand graph and made-up readings; 12 sabotages, all red by name.
+
+Predictions: valid (90%) hit; CONCENTRATED (30%) missed; K not empty (70%) hit, 7; K CARRIES (35%) missed, K RUNAWAY; no arm a runaway
+(75%) missed, three were. 2 of 5.
+
+## Round H163, REGISTERED 2026-12-18 -- when the runaway starts, whether it needs the sugar, and whether our stepper makes it
+
+### 1. Why
+H162: Shiu's 20 sugar GRNs plus the 12 right LB3b fire 785,016 spikes per trial against 15,821 for the sugar alone; this runaway is what
+H159-H161 read as a veto. This round finds how many right LB3b it takes, whether it happens without the sugar, at 75 Hz, and in H158's
+right-side arms, and compares our fast stepper (stepCpuActive, which skips neurons near rest) with the plain reference port (stepCpu) on
+the runaway itself. Annotations: H153's pin (cite Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026,
+Tastekin et al. 2026); connectome as in H142; neither in the tree.
+
+### 2. Run (CPU, seeds 0-9, 10,000 steps per trial, both MN9 and whole-brain spikes recorded; stepCpuActive unless said)
+- **Base:** Shiu's 20 at 150 Hz.
+- **Cumulative:** the right LB3b ordered by H162's single-arm whole-brain spikes, highest first (720575940629884119 first); Shiu's 20 +
+  the first k of them at 150 Hz, for k = 2 to 11 (k = 1 and k = 12 are H162's arms).
+- **Alone:** the 12 right LB3b at 150 Hz, no sugar.
+- **At 75 Hz:** Shiu's 20 + the 12 right LB3b, all at 75 Hz.
+- **H158 recount:** H158's 44 right-side neurons alone, and with Shiu's 20, at 150 Hz.
+- **Steppers:** the H162 veto input (Shiu's 20 + 12 right LB3b at 150 Hz), seed 0, 1,000 steps, with stepCpu and with stepCpuActive;
+  every neuron's spike count compared.
+- **Runaway:** whole-brain spikes per trial above 5 times Base's.
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The files match their pins; 20 sugar GRNs, both MN9 and 12 right LB3b found; H158's 44 found.
+2. Base equals Greener's H142 trials 0-9 exactly and its spikes equal H162's Base (15,821.0 per trial).
+3. Every voltage finite.
+
+### 4. Verdicts (each reported)
+- **ONSET k:** the smallest k (1 to 12, using H162's arms for 1 and 12) whose arm is a runaway.
+- **RUNAWAY ALONE** if the 12 right LB3b without sugar are a runaway; **RUNAWAY AT 75** if the 75 Hz arm is.
+- **H158 RUNAWAY** if either of H158's recounted arms is a runaway.
+- **STEPPERS AGREE** if the two steppers give identical spike counts for every neuron on the 1,000-step slice; otherwise **STEPPERS DIFFER**
+  with the number of neurons that differ. This compares our two ports with each other only, not with Shiu's Brian2 code.
+
+### 5. Predictions
+- Valid (90%).
+- ONSET k at most 4 (55%).
+- RUNAWAY ALONE (50%).
+- RUNAWAY AT 75 (35%).
+- H158 RUNAWAY (85%).
+- STEPPERS AGREE (70%).
+
+## Round H163, RESULT (run 2026-12-18 on this box's CPU, 2,509 s) -- ONSET k = 1; RUNAWAY ALONE; RUNAWAY AT 75; H158 RUNAWAY; STEPPERS AGREE
+
+All three checks passed: pins, 20 sugar GRNs, both MN9, all 12 right LB3b in H162's order, H158's 44, Base equal to H142 trials 0-9 with
+exactly H162's 15,821 spikes per trial, every voltage finite.
+
+| Arm (10 trials) | Shiu's MN9 | Whole-brain spikes per trial | x Base |
+|---|---|---|---|
+| Base: Shiu's 20, 150 Hz | 95.3 Hz | 15,821 | 1.0 |
+| + first right LB3b (H162, k = 1) | 85.6 Hz | 129,886 | 8.2 |
+| k = 2 | 84.9 Hz | 129,872 | 8.2 |
+| k = 3 / 4 / 5 | 57.9 / 54.5 / 54.7 Hz | 410,039 / 411,679 / 431,329 | 26-27 |
+| k = 6 / 7 | 40.9 / 46.2 Hz | 519,364 / 488,436 | 31-33 |
+| k = 8 / 9 | 17.1 / 17.0 Hz | 751,758 / 752,390 | 48 |
+| k = 10 / 11 / 12 (H162) | 12.8 / 12.7 / 13.3 Hz | 784,978 / 784,902 / 785,016 | 50 |
+| 12 right LB3b alone, no sugar | 0.0 Hz | 778,289 | 49 |
+| Shiu's 20 + 12 right LB3b at 75 Hz | 45.5 Hz | 93,822 | 5.9 |
+| H158 right only (44) | 6.4 Hz | 801,667 | 51 |
+| H158 both (20 + 44) | 8.2 Hz | 810,018 | 51 |
+
+- **ONSET k = 1.** One right LB3b (720575940629884119) alone already crosses the 5x bar. The runaway then grows in steps, not smoothly:
+  about 8x for k = 1-2, 26x for k = 3-5, about 32x for k = 6-7, 48x for k = 8-9, 50x from k = 10. Shiu's MN9 falls as the runaway grows,
+  from 85.6 to 12.7 Hz; one neuron's whole-brain effect is the size of the change, not which neuron.
+- **RUNAWAY ALONE.** The 12 right LB3b without any sugar input reach 778,289 spikes per trial, as many as with it. The runaway is theirs;
+  the sugar GRNs are not needed.
+- **RUNAWAY AT 75.** At half the rate it is smaller (5.9x, 93,822 spikes) but still over the bar, and Shiu's MN9 holds at 45.5 Hz.
+- **H158 RUNAWAY.** H158's right-only and both arms are runaways (51x). So H158's "SYMMETRIC" verdict, and its finding that both MN9
+  collapse with the right side added, were both read off a runaway. H158's left-only arm is H142 and is not affected.
+- **STEPPERS AGREE.** On 1,000 steps of the runaway input, our plain port (stepCpu) and our fast stepper (stepCpuActive) give identical
+  spike counts for every neuron (36,311 each). So the fast stepper's skipping of resting neurons does not cause the runaway. This does not
+  compare with Shiu's own Brian2 code; whether his model runs away on this input too is still open.
+
+Gate: `tools/ship/headToHead163-selfcheck.mjs`, 10 rows on a hand graph with a recurrent pool and made-up readings; 13 sabotages, all red by
+name (S1, S6, S7 and S13 needed new cases).
+
+Predictions: valid (90%) hit; ONSET k at most 4 (55%) hit, k = 1; RUNAWAY ALONE (50%) hit; RUNAWAY AT 75 (35%) hit; H158 RUNAWAY (85%)
+hit; STEPPERS AGREE (70%) hit. 6 of 6.
+
+## Round H164, REGISTERED 2026-12-18 -- does Shiu's own Brian2 model run away on the right LB3b too?
+
+### 1. Why
+H162-H163: in our port of Shiu et al.'s LIF model, one right LB3b at 150 Hz tips the whole brain into runaway firing (8.2x the sugar
+arm's spikes), and the 12 right LB3b alone reach 49x. Our two steppers agree with each other, but neither had been compared with the
+original. This round runs Shiu et al.'s own code on the same inputs. If it runs away too, the runaway is the published model's own
+behaviour; if not, our port differs from it.
+
+### 2. Run
+- **Code:** `model.py` from philshiu/drosophila_brain_model at commit 91bdd1e7 (MIT licence, Philip Shiu and Nico Spiller), run
+  unmodified through a small harness that calls its `run_trial` with its `default_params` (only `r_poi` set to the arm's rate). Not
+  vendored; fetched to the scratch area. Its `Connectivity_783.parquet` is byte-identical to our pinned file (same SHA-256), and its
+  `Completeness_783.csv` defines its neuron order.
+- **Brian2 2.11.0** (numpy 2.5.5), not the 2.5.1 its environment file pins: 2.5.1 does not build on this box's Python 3.13. Disclosed.
+- **Disclosed before running:** one Brian2 trial of Shiu's 20 at 150 Hz (seed 0) gave 12,446 whole-brain spikes, left MN9 55 and Shiu's
+  MN9 76 spikes, in 57 s.
+- **Arms**, 1 s each, Brian2 seeds 0-9 (Brian2's random streams differ from ours, so trials do not match one for one; means are compared):
+  (1) Shiu's 20 sugar GRNs at 150 Hz; (2) Shiu's 20 + right LB3b 720575940629884119 at 150 Hz; (3) the 12 right LB3b alone at 150 Hz.
+- **Ours** (already measured, 10 seeds): (1) 15,821 spikes per trial, Shiu's MN9 95.3 Hz (H162); (2) 129,886, 85.6 Hz (H162);
+  (3) 778,289, 0.0 Hz (H163).
+
+### 3. Checks (any failure: NOT WEIGHED)
+1. The connectome file Brian2 reads has our pinned SHA-256; all inputs are found in its neuron order (20, 21, 12).
+2. Every arm completes 10 trials.
+
+### 4. Verdicts
+- **BRIAN2 RUNS AWAY** if Brian2's arm (3) mean whole-brain spikes exceed 5 times its arm (1) mean; otherwise **BRIAN2 DOES NOT RUN AWAY**.
+- **ONE NEURON TIPS IT** if Brian2's arm (2) exceeds 5 times its arm (1).
+- **PORT AGREES** if, for all three arms, Brian2's mean whole-brain spikes are within a factor of 1.5 of ours (ratio 0.67 to 1.5), and
+  Brian2's mean Shiu's MN9 rate in arm (1) is within 20% of ours; otherwise **PORT DIFFERS**, naming the arms.
+
+### 5. Predictions
+- Valid (90%).
+- BRIAN2 RUNS AWAY (75%).
+- ONE NEURON TIPS IT (60%).
+- PORT AGREES (55%).
+
+## Round H164, RESULT (run 2026-12-18 on this box's CPU, Brian2 2.11.0) -- BRIAN2 RUNS AWAY; ONE NEURON DOES NOT TIP IT; PORT DIFFERS (one, alone)
+
+Both checks passed: the connectome Brian2 read has our pinned SHA-256, all inputs were found (20, 21, 12), and every arm ran seeds 0-9.
+
+| Arm (1 s, seeds 0-9) | Brian2 spikes per trial | Ours (H162/H163) | Brian2 / ours | Brian2 Shiu's MN9 | Ours |
+|---|---|---|---|---|---|
+| Shiu's 20, 150 Hz | 12,754 | 15,821 | 0.81 | 80.4 Hz | 95.3 Hz |
+| + right LB3b 720575940629884119 | 50,702 | 129,886 | 0.39 | 75.7 Hz | 85.6 Hz |
+| 12 right LB3b alone | 430,640 | 778,289 | 0.55 | 0.0 Hz | 0.0 Hz |
+
+- **BRIAN2 RUNS AWAY.** Shiu et al.'s own code, unmodified, on the identical connectome file, runs away on the 12 right LB3b alone: 430,640
+  spikes per trial, 34 times its own sugar arm, in all ten seeds (413,848 to 451,907). So the runaway H162-H163 found is the published
+  model's behaviour, not something our port adds. Shiu's MN9 is silent in it, as in ours.
+- **ONE NEURON DOES NOT TIP IT, on the mean.** With the single right LB3b added to the sugar, Brian2 ran away on 2 of 10 seeds (274,747 and
+  128,323 spikes) and stayed near the sugar arm on the other 8 (12,612 to 13,308). Its mean is 4.0 times its sugar arm, under the 5x bar.
+  That neuron puts the published model at a tipping point that noise decides.
+- **PORT DIFFERS.** Our port runs hotter than Brian2: 24% more spikes and an 18% faster Shiu's MN9 on the sugar arm (inside the registered
+  1.5x and 20% bars), 1.8x more in the 12-alone runaway, and 2.6x more on the one-neuron arm, where it likely tips on more seeds than
+  Brian2 does (our per-trial totals were not recorded, so I cannot say on how many). The two disagree by more than the bar on two arms. The
+  cause is not found. Candidates: the integration (Brian2 solves the linear equations exactly per step; ours steps them as H142 ported),
+  how a Poisson input spike is applied and refractoriness for input neurons, and the Brian2 version (2.11.0 here, 2.5.1 pinned by Shiu).
+- **What this changes.** H142's "reproduces Shiu's sugar -> MN9 result" stands on the result (MN9 driven, left/right as in his paper), but
+  our port's absolute rates run about a fifth higher than his code's on this box. Rounds H158-H163 stand as statements about our port; the
+  runaway itself is now confirmed in the original model.
+
+Gate: `tools/ship/headToHead164-selfcheck.mjs`, 8 rows on made-up harness output and our recorded means; 13 sabotages, all red by name
+(S2 and S3 needed row 3b; most were run in the working tree on untracked files by mistake, restored, and S2/S3 re-run in a scratch worktree).
+
+Predictions: valid (90%) hit; BRIAN2 RUNS AWAY (75%) hit; ONE NEURON TIPS IT (60%) missed (2 of 10 seeds, mean 4.0x); PORT AGREES (55%)
+missed. 2 of 4.
+
+## Round H165, REGISTERED 2026-12-18 -- why our port fires more than Shiu's Brian2 code (backlog fly-port-gap)
+
+**Why.** H164 ran Shiu et al.'s model.py (MIT, philshiu/drosophila_brain_model @ 91bdd1e, Brian2 2.11) on the same connectome
+and found our port (brain/lifShiuWgsl.mjs, which follows flysim) firing 24% more spikes on sugar alone, 2.6x more on the 12 right
+LB3b alone, and Shiu's MN9 18% faster. The backlog asked for a small deterministic comparison first and a registered bar before any
+change to the port.
+
+**What was found before registering (disclosed, unregistered exploration).** On a 300-neuron random test net (lifShiuWgsl
+randomNet seed 7, 6,000 synapses, counts up to 60, 20% inhibitory senders; 15 neurons driven at 150 Hz by the same hash3 Poisson
+schedule, fed to Brian2 as a SpikeGeneratorGroup in the synapses slot; 5,000 steps), Brian2 fired 12,268 spikes and our stepCpu
+19,378. Two differences between the two step rules account for all of it:
+  1. ORDER. Brian2 runs each step as integrate -> threshold -> inputs (Poisson v +=, synaptic g +=) -> reset. Ours adds the
+     Poisson kick before integrating, so a kicked neuron spikes one step earlier.
+  2. REFRACTORY WRITES. Shiu's equations mark v and g "(unless refractory)". Brian2 then makes EVERY write to them conditional on
+     not_refractory (neurongroup.py: var.set_conditional_write(not_refractory), present in 2.5.1 as well as 2.11): a synaptic
+     arrival or Poisson kick reaching a neuron that is refractory -- including in the step it spikes -- is dropped. Ours (and
+     flysim's) adds arrivals to g during refractory and keeps a kick that lands in the step after a spike.
+A copy of our arithmetic in float64 with both rules changed reproduced Brian2's spikes on that net exactly: 0 differing steps of
+5,000. In float32 it drifts apart at step 795 (12,216 against 12,268 spikes).
+
+**Run.** A Brian2-rule stepper (stepBrian2, in this round's library, NOT in the port), float32 by default and float64 on request,
+same inputs and hash3 Poisson draws as the port:
+  * Test net, float64: the 300-neuron net above against a Brian2 run of the same net (tools/ship/headToHead165Brian2.py, Shiu's
+    equations and params from model.py).
+  * Real connectome (pinned files), float32, 150 Hz, 10,000 steps, through headToHead151's armOf: sugar (Shiu's 20) on seeds
+    0-29; one (Shiu's 20 + 720575940629884119) and alone (the 12 right LB3b) on seeds 0-9. Each compared with H164's Brian2
+    arms (seeds 0-9; a different random stream, so means only). Whole-brain spikes counted in every arm.
+  * H142 re-graded on the sugar arm (its rule: MN9 mean over both sides and all trials >= 20 Hz is REPRODUCED).
+
+**Checks** (any failing makes the round NOT WEIGHED):
+  1. The test-net Brian2 run is Shiu's equations (model.py default_params, sha of model.py recorded) with 15 driven neurons.
+  2. The arms find 20, 21 and 12 driven neurons; every voltage finite.
+  3. stepBrian2 with the port's rules switched back on reproduces stepCpu exactly on the test net (5,000 steps): the stepper
+     differs from the port only by the two registered rules.
+
+**Verdicts.**
+  * EXACT if stepBrian2 (float64) and Brian2 differ on 0 of 5,000 steps on the test net; else NOT EXACT.
+  * MATCHES BRIAN2 if, on the connectome, sugar's mean whole-brain spikes are within 5% of Brian2's 12,754.4, its mean Shiu MN9
+    within 10% of Brian2's 80.4 Hz, and alone's spikes within 5% of Brian2's 430,639.8; else NOT MATCHES (naming which).
+  * H142 under Brian2 rules: REPRODUCED / NOT REPRODUCED by H142's own 20 Hz rule.
+  * The one arm is reported, not graded (Brian2 ran away on 2 of 10 seeds).
+If MATCHES BRIAN2 holds, a later gated change may give the port a Brian2-rule mode; nothing in brain/ changes in this round.
+
+**Predictions.** EXACT 90%. Sugar spikes within 5% 70%. Sugar MN9 within 10% 75%. Alone within 5% 55%. H142 REPRODUCED 90%.
+The one arm runs away on 1-4 of 10 seeds 50%.
+
+## Round H165, RESULT (run 2026-12-18 on this sandbox's CPU; 840 s; brain/rig-results/head-to-head165.json)
+
+**EXACT; MATCHES BRIAN2; H142 REPRODUCED.** All three checks passed: the Brian2 side is model.py's own equations (sha fc45837d7122...)
+with 15 driven neurons; the arms found 20, 21 and 12 driven neurons with every voltage finite; the stepper under the port's rules
+reproduced stepCpu exactly on the test net (19,378 spikes, 0 differing steps).
+
+**The cause of H164's gap is two step rules, and one of them is nearly all of it.** On the 300-neuron test net (5,000 steps):
+
+| Rule | Spikes |
+|---|---|
+| Brian2 (Shiu's model.py, Brian2 2.11) | 12,268 |
+| Brian2 rules, float64 | **12,268 -- 0 differing steps** |
+| Brian2 rules, float32 | 12,216 |
+| Port (stepCpu) | 19,378 |
+| Port + Brian2's order only | 19,279 |
+| Port + Brian2's refractory drop only | 12,312 |
+
+The refractory rule is the one that matters: Shiu marks v and g "(unless refractory)", and Brian2 then drops every write to them while
+a neuron is refractory -- a synaptic arrival during the 2.2 ms, and a Poisson kick that lands in the step a driven neuron spikes. Our
+port, following flysim, adds those arrivals to g and fires on them when the refractory period ends. The order rule (Brian2 applies
+inputs after the threshold check) only shifts a kicked neuron's spike one step later.
+
+**On the real connectome, under Brian2's rules (float32, a different random stream from Brian2's, so means only):**
+
+| Arm | Spikes / trial (Brian2) | Shiu's MN9 (Brian2) | Other MN9 |
+|---|---|---|---|
+| Sugar, 30 seeds | 12,794.7 (12,754.4), **+0.3%** | 78.1 Hz (80.4), **-2.9%** | 58.2 Hz |
+| One (sugar + 720575940629884119), 10 seeds | 77,231.5 (50,701.5) | 78.6 Hz (75.7) | 56.5 Hz |
+| 12 right LB3b alone, 10 seeds | 440,454.0 (430,639.8), **+2.3%** | 0.0 Hz (0) | 0.4 Hz |
+
+All three graded comparisons are inside their bars (5%, 10%, 5%). The one arm ran away on 2 of its 10 seeds (225,793 and 442,998
+spikes), exactly as often as Brian2's did (2 of 10); its mean differs only through which seeds tip. H142 by its own rule: MN9 68.1 Hz
+over both sides and 30 trials, REPRODUCED (the port gave 77.8 Hz there: 95.3 right, 60.2 left).
+
+**What this changes.**
+  * Our port and flysim are not Shiu's model on this point: both keep input that Brian2 drops during refractoriness, and on the
+    real brain that inflates firing by about a quarter at baseline and nearly doubles the runaway. With the rule fixed, the port's
+    arithmetic matches Shiu's code to the spike on a test net and to within 3% on every graded connectome mean.
+  * Every fly number from H142 to H163 is a statement about the port's rule. The qualitative findings checked so far stand under
+    Brian2's rules: sugar drives MN9 (H142), the right MN9 fires faster than the left under Shiu's left-side sugar set (78.1 against
+    58.2 Hz, a ratio of 1.34 where the port gave 1.58, H157), and the 12 right LB3b alone run away (H163, now also H164). Absolute
+    rates, and findings that rest on them (the silencing cuts of H151/H154/H155, the onset count of H163), are not re-checked.
+  * Nothing in brain/ changed: stepBrian2 lives in this round's library. A Brian2-rule mode for the port (CPU, active-set and GPU
+    kernel) is the follow-up, gated, with the rounds above re-graded on it.
+  * A measurement note: the general stepper de-optimised in V8 after a few full-brain trials (about 4x slower from the fourth); the
+    default case got its own float32 loop, held equal to the general one by gate row 6b. The first full run was stopped for this and
+    restarted; it produced no result.
+
+**Predictions:** 6 of 6 hit. EXACT (90%): hit. Sugar spikes within 5% (70%): hit. Sugar MN9 within 10% (75%): hit. Alone within 5%
+(55%): hit. H142 REPRODUCED (90%): hit. One arm runs away on 1-4 of 10 (50%): hit (2).
+
+## Round H166, REGISTERED 2026-12-18 -- the port gets Shiu's refractory rule, and five fly rounds are re-graded on it (backlog fly-port-brian2-mode)
+
+**Why.** H165 found our port keeps synaptic and Poisson input that Shiu's Brian2 code drops while a neuron is refractory, and that
+with Brian2's rule the port's arithmetic matches Brian2 (to the spike on a test net, within 3% on the connectome). Every fly round
+from H142 to H163 used the port's rule.
+
+**Part A -- the port.** brain/lifShiuWgsl.mjs gains `rules: "brian2"` on stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu.
+The default stays the port's rule, so every recorded round reproduces. The Brian2 rule uses the port's own refractory counter r:
+  read and clear the arrival; if r > 0 then r -= 1 else integrate; spike if r == 0 and v > v_th, setting r = max(t_rfc steps, 1);
+  only if r == 0 afterwards add the Poisson kick to v and the arrival to g; on a spike reset v and g and send.
+(r = 1 on a spike with no refractory period reproduces Brian2 freezing a driven neuron for the step after it fires.)
+Checks of Part A (any failing makes the round NOT WEIGHED):
+  A1. stepCpu under the Brian2 rule equals H165's stepBrian2 (float32) spike for spike on H165's test net (5,000 steps).
+  A2. stepCpuActive under the Brian2 rule equals stepCpu under it, spike for spike, on the test net and on 1,000 steps of the real
+      connectome with sugar + the 12 right LB3b at 150 Hz (the runaway input), seed 0.
+  A3. The WGSL kernel under the Brian2 rule equals stepCpu under it on the test net (this sandbox's WebGPU device).
+  A4. The default rule is unchanged: stepCpu still gives 19,378 spikes on the test net and stepCpuActive equals it.
+
+**Part B -- the re-grade** (real connectome, pinned files; each round's own readOn with step = stepCpuActive under the Brian2 rule,
+its own seeds, rates and verdict rule). The rounds' validity checks that compare against the port's recorded trials (H142's trials,
+H162's base) cannot hold under a different rule and are not applied; H166's checks stand in: every voltage finite, and the inputs
+each round requires found (20 sugar GRNs, both MN9, the pairs and the 12 right LB3b).
+  * H151 (silencing screen of 7 neurons, sugar 100 Hz, 30 seeds): its verdict HOLDS / DOES NOT HOLD (the strongest cutter >= 50%).
+  * H154 (the CB0553 pair together): CARRIES MOST / not, with its reference (control and single cuts) taken from H166's own H151 run.
+  * H155 (the residual's direct inputs, pair silenced): DIRECT INPUTS / NOT DIRECT.
+  * H157 (why the two MN9 differ): IN THE DRIVE / NOT IN THE DRIVE.
+  * H163 (runaway onset): its clauses ONSET k / RUNAWAY ALONE / AT 75 / H158 RUNAWAY, with k = 1 and k = 12 run here (sugar + the
+    first LB3b in H162's order; sugar + all 12) since H163 took them from H162. H162's single-addition ORDER is kept as recorded
+    (it was measured under the port's rule; disclosed). H163's STEPPERS clause compares the port-rule steppers and is not graded here
+    (A2 is its Brian2-rule counterpart).
+Each round is reported SAME (its verdict's label unchanged) or CHANGED (with the new verdict). No round is re-weighed as a pass or a
+fail beyond its own rule.
+
+**Predictions.** Part A passes (A1-A4) 85%. H151 DOES NOT HOLD again 60% (the 48% cut sat near the 50% bar). H154 CARRIES MOST 75%.
+H155 DIRECT INPUTS 70%. H157 IN THE DRIVE 85%. H163 ONSET k = 1 again 40% (Brian2 itself tipped on one LB3b on 2 of 10 seeds);
+RUNAWAY ALONE 95%; RUNAWAY AT 75 50%; H158 RUNAWAY 85%.
+
+## Round H166, RESULT (run 2026-12-18 in this sandbox, CPU; Part A's kernel check on the emulated WebGPU device)
+
+**Verdict: WEIGHED. H151 SAME; H154 CHANGED; H155 SAME; H157 SAME; H163 CHANGED (one clause).** The port now has Brian2's rule as an
+option (`rules: "brian2"` on stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu); the default is untouched, so every recorded round
+still reproduces.
+
+**Disclosed amendment, after data:** the first grade read NOT WEIGHED on B1, which asked for "7 screened" neurons in the H151 part. H151
+screened 14 (12 cutters and 2 raisers from H149's screen; its own record says `neuronsFound: 14`), and this run screened the same 14. The 7
+was my miscount when registering. B1 now asks for H151's own count (`H151.NEURONS.length`); no outcome bar moved.
+
+**Part A (all pass).** A1: stepCpu under the Brian2 rule equals H165's stepBrian2 spike for spike on its test net (12,216 / 12,216). A2: the
+skip-resting stepper equals the plain one on the test net and on 1,000 connectome steps of sugar + the 12 right LB3b (21,587 spikes, 32
+driven). A3: the WGSL kernel equals the CPU (12,216). A4: the default rule still gives 19,378.
+
+**Part B, every arm stepped under Brian2's rule:**
+
+| Round | Then (port's rule) | Now (Brian2's rule) | |
+|---|---|---|---|
+| H151 silencing screen, sugar 100 Hz | strongest cutter (CB0553 right) 48%: DOES NOT HOLD | control 62.7 Hz; CB0553 right cuts 38%, left 30%; raisers +42%, +23% | SAME |
+| H154 the CB0553 pair together | 84%: CARRIES MOST | 62.7 -> 16.0 Hz, **74.5%** (bar 75%) | CHANGED |
+| H155 the residual after the pair | DIRECT INPUTS (CB0493 88%) | residual 16.0 Hz; CB0493 alone 80%, CB0051 48%; all 20 together 100% | SAME |
+| H157 why the two MN9 differ | IN THE DRIVE (DNge062 75%) | MN9 77.2 vs 57.7 Hz; drive ratio 1.78; DNge062 69%, CB0493 22% | SAME |
+| H163 runaway onset | ONSET k = 1; ALONE; AT 75; H158 | ONSET k = 1; ALONE; **NOT AT 75**; H158 | CHANGED |
+
+H163 in numbers (spikes per trial against sugar alone, 12,848): k = 1 and 2 about 77,000 (6.0x); k = 3-5 about 250,000; k = 8-12 about
+430,000-448,000 (35x); the 12 alone 440,454; at 75 Hz 55,751 (**4.3x**, under the 5x bar; the port's rule gave 5.9x); H158's right-only and
+both-sides arms 454,640 and 465,189 (both runaways). The k = 1 mean is above the bar, but H165 found Brian2 itself tipping on that one
+neuron on only 2 of 10 seeds, so "one neuron starts it" is a seed-dependent tipping point under either code.
+
+**What this means.** The circuit story from H151-H157 survives the published model's rule: CB0553's pair is still the main relay
+(74.5%, a hair under the "most" bar it passed at 84%), CB0493 still carries most of the rest, and the left/right MN9 difference is
+still one-sided drive through DNge062. The runaway is still real and still starts from one or two right LB3b; it is weaker at half drive,
+below the bar. Rounds not re-graded here (H149, H150, H152, H158-H162) remain statements about the port's rule.
+
+**Predictions:** 7 of 9 hit. Part A passes (85%): hit. H151 DOES NOT HOLD (60%): hit. H154 CARRIES MOST (75%): miss (74.5%). H155 DIRECT
+(70%): hit. H157 IN THE DRIVE (85%): hit. H163 ONSET k = 1 (40%): hit. ALONE (95%): hit. AT 75 (50%): miss. H158 (85%): hit.
+
+**Gates.** brain/lifShiuWgsl-selfcheck.mjs gained rows 13, 13b, 13c and 14; tools/ship/headToHead166-selfcheck.mjs is new. Sabotage P4 (the
+skip-resting stepper kicking while refractory) stayed green at first because driven neurons have a refractory period of 0, so the reset wipes
+the kick; row 13c (a driven neuron with a 5-step refractory period) catches it. All other sabotages were red by name; both gate headers log them.
+
+## Round H167, REGISTERED 2026-12-18 -- the rest of the fly rounds under Brian2's rule, and the fly page on it
+
+**Why.** H166 gave the Shiu port Brian2's refractory rule (`rules: "brian2"`) and re-graded H151, H154, H155, H157 and H163. Eight fly rounds
+are still stated only on the port's rule: H149 (silencing screen), H150 (sugar x water grid), H152 (the water brake), H158 (sugar on both
+sides), H159 (matched right side), H160 (the LB3b veto), H161 (side and tonic inhibitors) and H162 (the right LB3b path). Backlog:
+`fly-brian2-default`.
+
+**Run.** Each round's own `readOn`, unchanged, with `step` = stepCpuActive under `rules: "brian2"` (everything else at its registered
+settings). Dependent rounds take their references from this round's own runs, not from their port-rule records: H152 from H167's H150;
+H160 from H167's H159; H161 from H167's H159 and H160 (M, the M-only trials, C, the veto and C-silenced rates); H162's veto from H167's H159.
+Wherever a round checked an arm against Greener's H142 trials (sugar 150 Hz, seeds 0-9), the reference is H166's Brian2-rule base arm
+(H166-163 `base.trials`, Shiu's MN9 77.2 Hz). Each round is graded by its own `checks` and `verdictOf` with those references.
+
+**Checks (the round is NOT WEIGHED unless all pass).**
+  * V1 every round's own checks pass with the references above, except H150's row 3 (water-only arms equal H147's), which has no
+    Brian2-rule reference and is dropped here.
+  * V2 the shared base arm agrees: every round that runs sugar 150 Hz on seeds 0-9 alone gives H166's base trials exactly (this is V1's
+    row 2 for H149, H150, H158, H159, H160 and H162, stated once).
+  * V3 every voltage finite (each round's own finiteness row).
+
+**Verdicts.** Per round, SAME if its verdict string equals its port-rule verdict exactly, else CHANGED (the clauses that moved are named).
+The round's verdict lists all eight.
+
+**Also in this round (built, not graded):** the fly brain page (fly-brain.html) gains a rule selector, Brian2's rule by default; its
+browser gate checks the GPU against the CPU under both rules.
+
+**Predictions.** All checks pass 75%. SAME: H149 SPARSE 80%; H150 NOT REPRODUCED: not MONOTONE 55%; H152 RECRUITED INHIBITION 70%;
+H158 SYMMETRIC 70%; H159 (NOT HOLDS: not BILATERAL HOLDS; suppresses: LB3b) 60%; H160 (its four-part verdict) 30%; H161 (FIXED SIDE;
+DIRECT BRAKE, INDIRECT BRAKE) 40%; H162 (SPREAD; K RUNAWAY) 65%.
+
+## Round H167, RESULT (run 2026-12-18 in this sandbox, CPU)
+
+**Verdict: WEIGHED. H149 CHANGED; H150 SAME; H152 SAME; H158 SAME; H159 CHANGED; H160 SAME; H161 SAME; H162 SAME.** All three checks
+passed: every round's own checks held with this round's references (H150's water-only row dropped, as registered); every sugar 150 Hz
+arm (H149, H150, H158, H159, H160, H162) gave H166's Brian2-rule base trials exactly; every voltage was finite.
+
+| Round | Port's rule | Brian2's rule | |
+|---|---|---|---|
+| H149 silencing screen (200 neurons, sugar 100 Hz) | control 75.6 Hz; CB0553 right cuts 54%: SPARSE | control 61.8 Hz; CB0553 right cuts **35%**, left 31%, nothing else over 17%: NOT SPARSE (no neuron cuts MN9 by half) | CHANGED |
+| H150 sugar x water grid | NOT REPRODUCED: not MONOTONE | same shape, lower rates (sugar 150 alone 77.2 Hz; with water 100, 95.4; with 260, 90.4) | SAME |
+| H152 the water brake | RECRUITED INHIBITION | RECRUITED INHIBITION | SAME |
+| H158 sugar on both sides (44 right neurons) | SYMMETRIC (both MN9 near silent, 8.2 / 9.6 Hz) | SYMMETRIC (63.5 / 54.1 Hz; right-only 22.0 / 29.7) | SAME |
+| H159 matched right side | right LB3b cut Shiu's MN9 86% (95.3 -> 13.3 Hz): suppresses LB3b | 77.2 -> 57.1 Hz, **26%**: suppresses NONE; still NOT BILATERAL (both sides 77.8 / 58.1) | CHANGED |
+| H160 the LB3b veto | NOT CARRIES; LEFT DOES NOT SUPPRESS; ADDS AT 75 | the same (veto 57.1 Hz; R silenced 40.8; C silenced 75.9; left LB3b added 87.5) | SAME |
+| H161 side and tonic inhibitors | FIXED SIDE; DIRECT BRAKE, INDIRECT BRAKE | the same (M + right LB3b 5.4 Hz from 38.3; Cd silenced 147.5, Ci 133.5) | SAME |
+| H162 the right LB3b path | SPREAD; K RUNAWAY (785,016 spikes a trial) | the same (447,593; K is 5 neurons, was 7) | SAME |
+
+**What this means.** Two findings were artefacts of the port's rule, and both are about how strongly one group silences MN9:
+  * **H149's SPARSE does not hold on the published model's rule.** No single neuron halves MN9; the strongest are still the CB0553 pair
+    (35% and 31%), the same two H149 found. With H166's H151 (38%) and H154 (the pair together 74.5%), the picture on Brian2's rule is a
+    two-neuron relay whose members each carry about a third, not one neuron that carries half.
+  * **The right LB3b do not suppress MN9 on Brian2's rule** (26%, not 86%), though they still send the brain into runaway firing (H162,
+    H163). On the port's rule the runaway drowned MN9; on Brian2's, MN9 keeps firing through it. The "veto" of H159 was the port's rule
+    amplifying the runaway, not a separate effect.
+Everything else -- the water brake, sugar x water not summing monotonically, the left/right symmetry with both sides driven, the side
+dependence of LB3b, the spread-out runaway -- survives the rule change.
+
+With H166, every fly round from H149 to H163 is now graded on Brian2's rule. The library default is still the port's rule, so recorded
+rounds reproduce; the fly page now runs Brian2's rule by default (fly-brain.html, `?rule=port` for flysim's).
+
+**Predictions:** 7 of 9 hit. All checks pass (75%): hit. H149 SAME (80%): miss. H150 (55%): hit. H152 (70%): hit. H158 (70%): hit.
+H159 SAME (60%): miss. H160 (30%): hit. H161 (40%): hit. H162 (65%): hit.
+
+**Gates.** tools/ship/headToHead167-selfcheck.mjs: its main row re-grades every original port-rule record through H167's code with the
+original references and gets each original verdict back. 14 sabotages; one (H161's verdict without its reference) was green at first,
+because the default references are the same original files; row 3d (an altered H160 record) catches it. brain/flyBrainPage-selfcheck.mjs
+gained row 9 and both rules in row 2; one page sabotage (dropping `selected` from the first option) cannot change anything and is logged
+as such, and its real form (flysim's option selected) is red on rows 2, 5 and 9. The self-test now runs 600 steps, because at 180 the two
+rules happen to give the same 162 spikes on its net.
+
+## Round H168, REGISTERED 2026-12-18 -- Brian2's rule as the Shiu port's default
+
+**Why.** After H166 and H167 every fly round from H149 to H163 is graded on Brian2's refractory rule and the fly page runs it by default,
+but brain/lifShiuWgsl.mjs still defaults to the port's (flysim's) rule, and two H167 findings were artefacts of that rule. Backlog:
+`fly-library-default-brian2`. **A correction first:** H167's page change turned two gates red that I did not run --
+tools/ship/headToHead145-selfcheck.mjs (row 2b) and headToHead148-selfcheck.mjs (row 2). Both drive fly-brain.html and compare it with
+Node's stepCpu on the library default; the page moved to Brian2's rule and the library did not.
+
+**Change.**
+  * brain/lifShiuWgsl.mjs: `rules` defaults to "brian2" in stepCpu, stepCpuActive, makeLifCpu, lifWgsl and makeLifGpu; LIF_WGSL becomes
+    the Brian2-rule kernel text.
+  * brain/lifShiuPort.mjs (new): the same library with the port's rule as the default (`export *`, with the five entry points and
+    LIF_WGSL re-defined to default to "port"; an explicit `rules` still wins).
+  * Every recorded fly round's library, command and gate (H141-H167) and tools/ship/takeLifScale.mjs import lifShiuPort.mjs instead, so
+    each runs exactly what it ran when recorded. brain/lifShiuWgsl-selfcheck.mjs keeps its port-rule rows on lifShiuPort.mjs and gains
+    rows for the new default. H145's and H148's page drivers load `fly-brain.html?rule=port`, as those rounds were run.
+  * fly-brain.html, flyBrainPage-selfcheck.mjs and brain/flywireData.mjs (buildNet only) keep importing lifShiuWgsl.mjs.
+
+**Checks (the round is NOT WEIGHED unless all pass).**
+  * C1 the new default: each of stepCpu, stepCpuActive, makeLifCpu and makeLifGpu (its kernel text) called without `rules` equals the same
+    call with `rules: "brian2"`, and differs from `rules: "port"`, on H165's test net.
+  * C2 lifShiuPort.mjs called without `rules` equals `rules: "port"` at all five entry points, and passes an explicit "brian2" through.
+  * C3 no file outside the three named above imports lifShiuWgsl.mjs, and every file that imported it before this round now imports
+    lifShiuPort.mjs (or is one of the three).
+  * C4 every fly gate passes after the change: lifShiuWgsl, flyBrainPage and headToHead141-167 (the ones that exist), including H145 and
+    H148, red before it.
+
+**Verdict.** DEFAULT SWITCHED if C1-C4 pass, else NOT SWITCHED (naming the failing check).
+
+**Predictions.** DEFAULT SWITCHED 85%. H145 and H148 green with `?rule=port` 90%. No other fly gate needs more than its import changed 70%.
+
+## Round H168, RESULT (run 2026-12-18 in this sandbox)
+
+**Verdict: DEFAULT SWITCHED.** All four checks passed.
+  * C1: without `rules`, stepCpu, stepCpuActive, makeLifCpu and the kernel text equal the Brian2-rule calls (3,091 spikes on H165's test
+    net over 1,500 steps) and differ from the port's (4,818). LIF_WGSL is the Brian2 kernel.
+  * C2: brain/lifShiuPort.mjs gives 4,818 without `rules` and the main library's 3,091 when handed "brian2".
+  * C3: the only files importing lifShiuWgsl.mjs are fly-brain.html, brain/flyBrainPage-selfcheck.mjs, brain/flywireData.mjs and this
+    round's own two files (headToHead168.mjs and its gate, which compare the two libraries and so import both; not named in the
+    registration). All 49 recorded fly files and tools/ship/takeLifScale.mjs import lifShiuPort.mjs, a one-line change each.
+  * C4: all 29 fly gates green, run alone one after another (lifShiuWgsl, flyBrainPage, headToHead141-167): 18.6 s in all.
+
+**The correction this round carries:** H167's page change turned headToHead145-selfcheck row 2b and headToHead148-selfcheck row 2 red
+(the page moved to Brian2's rule, their Node references did not), and H167's write-up did not run or mention them. Their page drivers
+now load `fly-brain.html?rule=port`, the rule those rounds were run on, and both are green.
+
+**What changes for later work.** New fly code that imports brain/lifShiuWgsl.mjs gets Shiu's published rule unless it asks for
+flysim's. Every recorded round still reruns exactly as recorded through lifShiuPort.mjs.
+
+**Predictions:** 3 of 3 hit. DEFAULT SWITCHED (85%): hit. H145 and H148 green with `?rule=port` (90%): hit. No other fly gate needed
+more than its import changed (70%): hit.
+
+**Gate.** tools/ship/headToHead168-selfcheck.mjs, 12 sabotages, all red by name; one (a recorded lib added to the kept list) was caught
+only by accident, and row 1a now pins the kept list exactly.
+
+## Round H169, REGISTERED 2026-12-18 -- Shiu et al.'s Ir94e and antennal-grooming predictions, on Brian2's rule
+
+**Why.** Backlog `fly-shiu-more-predictions`: two more of Shiu et al. 2024's model predictions on the v783 graph, now that the port runs
+the published model's refractory rule by default (H168). **Where the bars come from:** Shiu's repository (commit 91bdd1e7, MIT) ships
+the figure code (figures.ipynb) but no figure data, so each bar below is the paper's claim as I recall it, shaped by what the notebook
+measures. They are qualitative on purpose; the paper ran the v630 graph.
+  * Fig. 3b (notebook cells 23-28): a sugar x Ir94e frequency grid read at MN9. The paper's claim: Ir94e GRN activation reduces
+    sugar-evoked MN9 firing (and Ir94e alone does not drive it).
+  * Fig. 5g and S5c (cells 62-72): JON-CE and JON-F driven alone, read at aBN1; then JON-F again with three inhibitory neurons silenced
+    (`three_inhibitory`; two of the notebook's three ids are in v783). The claim: JON-CE drives aBN1, JON-F much less, and silencing
+    those inhibitory neurons lets JON-F drive it.
+  * Fig. 5 (cells 50-60): all JONs driven, read at aDN1 (`id_DN1_1`) and aDN2 (`id_DN2_l`). The claim: the antennal-grooming DNs fire.
+
+**Run.** brain/lifShiuWgsl.mjs's active-set step on its default (Brian2's) rule; 10,000 steps (1 s), seeds 0-9; Poisson input on the
+listed neurons. Neuron lists: flysim's data/shiu_named_sets.json (MIT; neu_ir94e 18, neu_JON_CE 69, neu_JON_F 60, neu_JON_D_m 16, the
+aBN1/aDN1/aDN2 ids, three_inhibitory 2), read with ids as strings; sugar is Shiu's 20 (brain/flywireData.mjs SUGAR_GRN_630). Arms:
+  * sugar 100 Hz alone; sugar 100 + Ir94e 100; sugar 100 + Ir94e 200; Ir94e 200 alone (read: Shiu's MN9).
+  * JON-CE 100; JON-CE 200; JON-F 100; JON-F 200; JON-F 200 with three_inhibitory silenced (read: aBN1).
+  * all JONs (CE + F + D_m) 200 Hz (read: aDN1, aDN2).
+Every arm also counts whole-brain spikes per trial; an arm is a RUNAWAY if that exceeds 5x the sugar 150 Hz base arm of H166
+(12,847.7, so 64,239).
+
+**Checks (the round is NOT WEIGHED unless all pass).** V1 every listed neuron found (20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, MN9, aBN1,
+aDN1, aDN2, both inhibitory). V2 every voltage finite. V3 no arm a RUNAWAY.
+
+**Verdicts (each part on its own).**
+  * IR94E INHIBITS if Shiu's MN9 under sugar + Ir94e is at least 20% below sugar alone at both Ir94e rates and Ir94e alone gives under
+    5 Hz; else IR94E DOES NOT INHIBIT (saying which failed).
+  * CE DRIVES aBN1 if JON-CE gives aBN1 at least 10 Hz at 200 Hz; F WEAKER if JON-F's aBN1 at 200 Hz is under half of JON-CE's;
+    RELEASE if silencing the two inhibitory neurons raises JON-F's aBN1 at 200 Hz by at least 50% and at least 5 Hz.
+  * GROOMING DNs FIRE if all JONs at 200 Hz give aDN1 and aDN2 each at least 10 Hz.
+
+**Predictions.** All checks pass 80%. IR94E INHIBITS 65%. CE DRIVES aBN1 75%. F WEAKER 60%. RELEASE 50%. GROOMING DNs FIRE 60%.
+
+## Round H169, RESULT (run 2026-12-18 on this sandbox's CPU, 678 s; brain/rig-results/head-to-head169.json)
+
+**Verdict: IR94E INHIBITS; CE DRIVES aBN1; F WEAKER; RELEASE; GROOMING DNs FIRE.** All three checks passed: every listed neuron found
+(20 sugar, 18 Ir94e, 69 + 60 + 16 JONs, both inhibitory neurons, and MN9, aBN1, aDN1, aDN2), every voltage finite, and no arm a runaway
+(the largest, all JONs at 200 Hz, is 38,916 spikes per trial against the 64,239 bar).
+
+| Arm (10 trials, 1 s, Brian2's rule) | Read | Hz | Whole-brain spikes per trial |
+|---|---|---|---|
+| Sugar 100 Hz | Shiu's MN9 | 62.2 | 9,035 |
+| Sugar 100 + Ir94e 100 | Shiu's MN9 | 9.9 (cut 84%) | 7,904 |
+| Sugar 100 + Ir94e 200 | Shiu's MN9 | 1.9 (cut 97%) | 11,576 |
+| Ir94e 200 alone | Shiu's MN9 | 0.0 | 7,976 |
+| JON-CE 100 / 200 | aBN1 | 27.3 / 68.5 | 9,467 / 20,523 |
+| JON-F 100 / 200 | aBN1 | 1.0 / 3.2 | 6,395 / 13,130 |
+| JON-F 200, the two inhibitory neurons silenced | aBN1 | 31.1 (9.7x) | 13,822 |
+| All JONs 200 | aDN1 / aDN2 | 34.6 / 35.0 | 38,916 |
+
+- **Ir94e:** the Ir94e taste neurons cut sugar's drive to MN9 sharply (84% at 100 Hz, 97% at 200 Hz) and drive it not at all on their own,
+  as Shiu et al. predict.
+- **Grooming:** JON-CE drives aBN1 strongly; JON-F barely does (3.2 against 68.5 Hz), and silencing the two inhibitory neurons lifts
+  JON-F's aBN1 almost tenfold, to 31 Hz. Driving every JON fires both grooming descending neurons at about 35 Hz.
+- **What the bars rest on:** the paper's claims as I read them (direction, and "weaker" as under half), not its figures' numbers; the
+  registration said so. Each part cleared its bar by a wide margin, so the outcome does not hang on where a bar sits.
+- **After the run, before grading counted:** the gate found that a cut of exactly 20% read as 19.999...% through the division; the
+  library now compares without dividing. This run's cuts are 84% and 97%, so nothing moved, and the gate's row 6 re-grades the record to the
+  same verdict. H168's import check (C3) now treats files of rounds after H168 as allowed on the main library; H168's recorded verdict does
+  not change (its record held no such file).
+- **Gate:** 12 deliberate breaks of the library, each red by name on the first try.
+- **Predictions:** 6 of 6 hit (checks pass 80%, IR94E INHIBITS 65%, CE DRIVES aBN1 75%, F WEAKER 60%, RELEASE 50%, GROOMING DNs FIRE 60%).
+
+The lists are flysim's data/shiu_named_sets.json (MIT, Copyright (c) 2026 Patrick Keough), commit 47b7efd5.
+
+## Round H170, REGISTERED 2026-12-18 -- Shiu et al.'s figure 3b/3c and 5g values, point by point
+
+**Why.** H169 graded the Ir94e and grooming predictions on direction only. This round compares the port's numbers with the
+paper's own figures (Shiu et al. 2024, Nature 634:210, open access as PMC11446845): the MN9 heatmaps for sugar with bitter
+(fig. 3b) and sugar with Ir94e (fig. 3c), and the aBN1 curves for JO-CE and JO-F (fig. 5g). The figures used FlyWire v630,
+21 sugar and 21 bitter neurons and 30 trials per point; this round uses v783 (20 and 20 of those ids exist in it, the same 18
+Ir94e, flysim's 69 JO-CE and 60 JO-F), 10 trials, and Brian2's refractory rule (the main library's default). Shiu's MN9 is the
+same id in both (720575940660219265, the figure notebook's `id_mn9`).
+
+**How the reference values were read** (before any arm was run). The figure images (media.springernature.com, 41586_2024_7763_
+Fig3_HTML.png and Fig5_HTML.png). Fig. 3: each heatmap cell's centre pixel matched to the nearest colour of the figure's own
+colour bar (ticks 0-80 Hz at y 810/717/624/530/436; worst colour distance 7 of 441). Both heatmaps are 11 x 11; their bottom rows
+agree cell for cell (sugar alone), so row and column i are 20 i Hz, 0-200. Fig. 5g: marker centres, 2.866 px per Hz. Reading error
+is about 2 Hz.
+
+| MN9, Hz (fig. 3) | sugar 60 | 100 | 140 | 200 |
+|---|---|---|---|---|
+| sugar alone (mean of 3b and 3c bottom rows) | 36.2 | 66.5 | 79.7 | 92.6 |
+| + Ir94e 40 / 100 / 200 | 6.7 / 1.2 / 1.0 | 54.2 / 16.6 / 3.7 | 73.8 / 53.1 / 25.7 | 88.8 / 77.5 / 63.1 |
+| + bitter 40 / 100 / 200 | 10.8 / 1.0 / 0.5 | 44.6 / 4.2 / 1.0 | 65.3 / 23.4 / 1.2 | 78.7 / 54.2 / 11.2 |
+
+| aBN1, Hz (fig. 5g), JO rate 20-180 | 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 | 180 |
+|---|---|---|---|---|---|---|---|---|---|
+| JO-CE | 0 | 0 | 3.5 | 13.0 | 25.5 | 37.7 | 47.1 | 54.8 | 61.4 |
+| JO-F | 0 | 0 | 0.3 | 0.7 | 1.0 | 0.9 | 1.0 | 1.4 | 2.1 |
+
+**Run.** 46 arms, each 10 seeds x 10,000 steps (1 s): the 28 cells above (sugar alone at 4 rates, with Ir94e at 3 x 4, with
+bitter at 3 x 4), reading Shiu's MN9, and JO-CE and JO-F each at the 9 rates, reading aBN1. Whole-brain spikes counted in every arm.
+
+**Checks.** V1 every listed neuron found (20 sugar, 18 Ir94e, 20 bitter, 69 JO-CE, 60 JO-F; MN9, aBN1). V2 every voltage finite.
+V3 no arm a runaway (whole-brain spikes per trial above 64,239, H169's bar). Any failure: NOT WEIGHED.
+
+**Verdicts.** A point is within tolerance when |port - figure| <= max(10 Hz, 25% of the figure's value).
+- FIG 3 MATCHES: at least 23 of the 28 MN9 cells within tolerance; else FIG 3 DIFFERS.
+- FIG 5G MATCHES: at least 15 of the 18 aBN1 points within tolerance; else FIG 5G DIFFERS.
+- IR94E SPARES STRONG SUGAR: sugar 200 + Ir94e 200 gives MN9 at least 40 Hz and sugar 200 + bitter 200 at most 25 Hz (the
+  paper's headline contrast, 63.1 against 11.2); else NO SPARING.
+The report also gives each figure's RMS error and largest miss.
+
+**Predictions.** All checks pass 80%. FIG 3 MATCHES 65%. FIG 5G MATCHES 75%. IR94E SPARES STRONG SUGAR 55%.
+
+## Round H170, RESULT (run 2026-12-18 on this sandbox's CPU, 2,370 s; brain/rig-results/head-to-head170.json)
+
+**Verdict: NOT WEIGHED.** V1 and V2 passed; V3 failed on one arm: sugar 200 + Ir94e 200 averaged 81,316 whole-brain spikes per
+trial, above the 64,239 bar. Its MN9 trials ran 10-67 spikes, so some seeds ran away and some did not (only the average spike count
+was recorded per arm, so I cannot say which). Everything below is unweighed.
+
+- **Fig. 5g, aBN1: the port reproduces the curve.** All 18 points within tolerance, RMS error 0.7 Hz: JO-CE 3.3 / 14.4 / 27.3 /
+  38.4 / 46.8 / 55.3 / 62.1 Hz at 60-180 Hz against the figure's 3.5 / 13.0 / 25.5 / 37.7 / 47.1 / 54.8 / 61.4, and JO-F at most
+  2.3 Hz throughout (figure at most 2.1).
+- **Fig. 3, MN9: 25 of 28 cells within tolerance, RMS 6.8 Hz** (it would read FIG 3 MATCHES). The port runs a few Hz under the
+  figure almost everywhere (sugar alone 26.8 / 62.2 / 74.7 / 90.4 against 36.2 / 66.5 / 79.7 / 92.6). The bitter half matches in
+  all 12 cells. The three misses are all Ir94e at 100-200 Hz with sugar at 140-200 Hz, where the port's Ir94e cuts harder than the
+  figure: 39.0 vs 53.1, 10.7 vs 25.7, and the runaway arm, 45.6 vs 63.1.
+- **The headline contrast would hold:** at sugar 200, Ir94e 200 leaves MN9 at 45.6 Hz and bitter 200 at 7.1 Hz (figure 63.1 and
+  11.2). It would read IR94E SPARES STRONG SUGAR, but it rests partly on the runaway arm.
+- **Ir94e at 200 Hz pushes the brain toward runaway on its own terms:** with sugar 60 it already averaged 40,036 spikes per trial
+  (sugar 60 alone: 4,186), and with sugar 200 it crossed the bar. Bitter at 200 Hz never did (at most 16,588). I have not checked
+  whether Shiu's own code does the same on v783, or whether v630 (the figures' connectome) does.
+- **Differences from the figures this round could not remove:** v783 rather than v630, 20 rather than 21 sugar neurons, and 10 rather
+  than 30 trials per point. The port running a few Hz low on MN9 is the direction one fewer sugar neuron would push it; that is a
+  guess, not a test.
+- **Gate:** 14 deliberate breaks, each red by name; two of them (an arm list that loses arms) also throw afterwards.
+- **Predictions:** checks pass (80%) missed. The other three cannot be graded; unweighed, all three would have hit.
+
+## Rounds H100/H114, CORRECTION 2026-12-19 -- the motion count in prerequisite 5
+
+Greener's H114 check (after its datasets and `prepare_data.py`) read "55 of 56 motions" and stayed NOT RUN. The 56 was mine,
+copied from NeDO's README ("56 human motion sequences"). It is unreachable: `prepare_data.py` converts every
+`dress/simulations/dress_shape01_*.pkl` in vto-dataset one for one, and vto-dataset (commit 2386902, its latest) holds 55 such
+files. `tools/ship/nedoTrainRig.mjs` now requires 55, and its gate's fake tree and messages follow. No training ran under the old
+count, so no result moves; the next `headToHead114Cmd.mjs check` on Greener should list all five prerequisites as ok.
+
+## Round H114, RESULT (run 2026-12-19/20 on Greener's GTX 1080 in WSL Ubuntu, by hand; brain/rig-results/head-to-head114.json)
+
+**NOT WEIGHED: check 4.4.5 failed, as H99's did on the same reference.** H96's reference L-BFGS converged on 8,897 of 9,000 solves
+(98.86%, DRAPE 2,912 of 3,000) against the 99.5% bar; its energy estimate stayed below 1e-9 of every denominator (worst 2.78e-13)
+and it was beaten on 0 of 2,700 steps. Every other check passed: all five prerequisites, the weights (sha256 the manifest's,
+113,574 of them, from step 500,000), `train.jsonl` at step 500,000, the port equal to NeDO's network in float64 (1.48e-14 of the
+largest update), every arm finite, every pin on target, the scenes as registered, and the reproduced arms carrying H96's record.
+
+- **Training finished on an 8 GB card.** 500,000 steps at batch size 4 in 21,386 s (5 h 56 min) of wall time; final loss -0.3815.
+  The Python that trained reported torch 2.9.1+cu126 and triton 3.5.1 (not the 2.7.1+cu118 tested on 2026-12-16); prerequisite 2
+  ran a Triton kernel on the 6.1 chip with it.
+- **Unweighed, the new weights grade like the released ones.** Median step gap at 5 iterations, H114's weights against the released
+  ones: HANG 0.0214 / 0.0200, DRAPE 0.0602 / 0.0501, TWIST 0.0334 / 0.0303 (ratios 1.07, 1.20, 1.10). At 10 and 20 iterations they
+  stay within the same small factor either way (DRAPE at 10: 0.0265 against 0.0512, better than released). Every NeDO arm is far
+  below XPBD (matched), whose medians sit at 0.86-1.0.
+- **The verdict's parts, unweighed:** A reached 500,000: YES. B median gap at 5: 0.0214 / 0.0602 / 0.0334. C within 2x of the
+  released weights at 5: 3 OF 3. D smaller than XPBD (matched): 9 OF 9.
+- **Predictions:** A YES (60%) hit -- it is a fact of the run, not of the grading. C 3 OF 3 (40%) and D at least 6 OF 9 (45%) cannot
+  be graded; unweighed, both would have hit.
+- **What would weigh it:** H101's stronger reference (memory 50, 5 restarts), which weighed H99 on 8,969 of 9,000 and moved no
+  printed gap. That needs H114's weights, which stayed on Greener (`brain/rig-results/head-to-head114-weights.manifest.json` and
+  `.f32.bin` in its clone); registered below as H171.
+
+## Round H171, REGISTERED 2026-12-20 -- H114 re-graded on H101's reference (not blind)
+
+**Why.** H114's only failed check is the reference's convergence (98.86% against 99.5%), the bar H96's reference also missed for H96,
+H97 and H99 until H101 re-graded them on a stronger one. **Not blind:** H114's gaps on H96's reference are printed above, and H101 found
+the stronger reference moved no printed gap. This round asks only whether H114 can be weighed.
+
+**Run.** On this sandbox's CPU, once Greener's two weight files are in `brain/rig-results/`: H100's arms (H97's seven plus NEDO-REPRO at
+5/10/20, the REPRO arms on H114's weights) in H96's three scenes, 300 steps, with `reference: "h101"`, in 3 parts as H101 ran H99. The
+prerequisites, weights, training and forward-pass checks are taken from H114's record, after checking that the weight files' sha256 is
+the one H114 recorded (51b0adcc...).
+
+**Checks.** H114's checks 1 to 4.5 unchanged, 4.4.5 now on H101's reference; plus W: the weight files' sha256 equals H114's record.
+Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered them.
+
+**Predictions.** W and all checks pass 75%. Given that: every median gap equals H114's record to the four printed digits 80%; C 3 OF
+3 85%; D 9 OF 9 90%.

@@ -836,13 +836,13 @@ export function buildSettingsSchema(ctx) {    const gfx = (key, label, hint) => 
               get: () => ctx.flags?.get("voxelengine.comfyuiAutoStart") !== "0",
               set: (v) => ctx.flags?.set("voxelengine.comfyuiAutoStart", v ? "1" : "0") },
             { id: "llmDialect", label: "Local LLM backend", type: "select",
-              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server); both on your address (:11434 by default). openset-llm = opensetlabs/openset-llm, OpenAI-compatible on :8080, its own model.",
-              options: ["ollama", "llamastash", "openset-llm"],
+              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server); both on your address (:11434 by default). openset-llm = opensetlabs/openset-llm, OpenAI-compatible on :8080, its own model. Magnitude = magnitudedev/magnitude, OpenAI-compatible on :10100/inference, any model it has downloaded.",
+              options: ["ollama", "llamastash", "openset-llm", "magnitude"],
               get: () => {
                   const o = (typeof window !== "undefined") ? window._ollama : null;
                   if (o?.getBackend) return o.getBackend();
                   const saved = ctx.flags?.get("voxelengine.llmBackend");
-                  if (saved === "openset-llm") return saved;
+                  if (saved === "openset-llm" || saved === "magnitude") return saved;
                   return (ctx.flags?.get("voxelengine.llmDialect") || "ollama") === "openai" ? "llamastash" : "ollama";
               },
               set: (v) => {
@@ -851,6 +851,7 @@ export function buildSettingsSchema(ctx) {    const gfx = (key, label, hint) => 
                   ctx.flags?.set("voxelengine.llmDialect", v === "ollama" ? "ollama" : "openai");
                   ctx.flags?.set("voxelengine.llmBackend", v);
                   if (v === "openset-llm") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:8080");
+                  if (v === "magnitude") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:10100/inference");
               } },
             { id: "updates", type: "custom", label: "Tool & model updates",
               render: (box) => {

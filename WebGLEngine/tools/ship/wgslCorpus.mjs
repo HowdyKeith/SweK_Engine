@@ -1001,6 +1001,9 @@ export const EXCLUDED = Object.freeze([
     // harness cannot feed. They are graded on BOTH real backends, through gfx/device.js, by their own gate.
     // (`keeps` is reserved for the ONE shader that stays on the browser harness; these are graded on both real
     // backends by tools/ship/deviceFormats-selfcheck.mjs, which is named in `why` instead.)
+    // v4951 (the ship): the TSNC decoder arrived with claude/wizardly-einstein-wr30pd and crossBackend named it, on the merged tree, in neither list.
+    Object.freeze({ id: "tsncGpu.tsncWgsl", kind: "render pair, graded through the device",
+                    why: "render/tsncGpu.js's tsncWgsl(images) emits a vs+fs pass that samples four bc1-rgba-unorm latent textures (the texture-compression-bc feature) and writes one rgba8unorm attachment per image; the corpus dispatches compute over buffers and binds neither, and its header measured that a bc1 texture read from COMPUTE returns zeros under Dawn on SwiftShader. render/tsncDecode-selfcheck.mjs section 8 runs it on the device against decodeCpu, its CPU twin, at 64, 16 and 128 for three images, within 1 in 8 bits (worst 0 on this box's SwiftShader at v4951); it skips where the adapter lacks the feature" }),
     Object.freeze({ id: "texelProbe.FLOAT_PROBE_WGSL", kind: "render pair, graded through the device",
                     why: "a vs+fs pair reading an rgba16float texture; the corpus dispatches compute over buffers. tools/ship/deviceFormats-selfcheck.mjs reads its bits back on WebGPU and WebGL2" }),
     Object.freeze({ id: "texelProbe.TWO_TEXTURE_PROBE_WGSL", kind: "render pair, graded through the device",
@@ -1334,6 +1337,11 @@ export const EXCLUDED = Object.freeze([
     // kernels share the name. This entry says what the fly's one is, so its accounting no longer rests on the collision; the name match itself is this census's, older than the fly eye, and left as it is.
     Object.freeze({ id: "flyLumaPass.LUMA_WGSL", kind: "lives on its own gate",
                     why: "the fly eye's render target to luminance, one face a dispatch, reading a texture_2d the corpus's buffer harness cannot bind; graded against packLuma by tools/ship/flyCaptureCost-selfcheck and, over six targets in one submit, by tools/ship/flySubmit-selfcheck" }),
+    // v4950 -- the fly-brain line (Shiu et al. 2024's whole-brain LIF model on WebGPU), merged with its WGSL producers unaccounted: the census named both below, so they are named here.
+    Object.freeze({ id: "lifShiuWgsl.lifWgsl", kind: "lives on its own gate",
+                    why: "brain/lifShiuWgsl.mjs's lifWgsl() emits the whole-brain LIF step as one compute kernel with nine bindings (a uniform and eight storage buffers: the state, the spike ring, the connectome rows and synapses, the input and the record) and options for the rule (brian2 or the port), eps and skipLoad; it is graded against the CPU model by brain/lifShiuWgsl-selfcheck.mjs on a real device, spike for spike (the integer ring makes the sums independent of the order threads add them in), not by this corpus" }),
+    Object.freeze({ id: "lifShiuWgsl.LIF_WGSL", kind: "lives on its own gate",
+                    why: "lifWgsl() with the default options, kept as a constant for the census; graded by brain/lifShiuWgsl-selfcheck.mjs (and the live page by brain/flyBrainPage-selfcheck.mjs), not by this corpus" }),
 ]);
 
 /**

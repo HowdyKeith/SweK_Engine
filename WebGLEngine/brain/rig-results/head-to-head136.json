@@ -1,0 +1,290 @@
+{
+ "round": "H136",
+ "adapter": "google / swiftshader / SwiftShader driver 5.0.0",
+ "smoke": false,
+ "steps": 150,
+ "scenes": {
+  "DRAPE": {
+   "paired": {
+    "steps": 150,
+    "worstDiff": 0.00023704001926463936,
+    "worstStep": 70,
+    "pairMismatches": [],
+    "maxPairs": 1076,
+    "haltsPerStep": 0.6533333333333333,
+    "readbacksPerStep": 1.6533333333333333,
+    "msW": 1410.8933333333334,
+    "msR": 1367.9333333333334,
+    "freeSteps": 0,
+    "nonFinite": [],
+    "pinMisses": [],
+    "crossingsInScope": 0,
+    "crossingsAll": 0,
+    "freeMaxPairs": 0
+   },
+   "free": [
+    {
+     "arm": "R",
+     "seed": 0,
+     "steps": 150,
+     "inScope": 52,
+     "all": 306,
+     "crossSteps": 24,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 0,
+     "steps": 150,
+     "inScope": 41,
+     "all": 506,
+     "crossSteps": 32,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 1,
+     "steps": 150,
+     "inScope": 83,
+     "all": 389,
+     "crossSteps": 56,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 1,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 2,
+     "steps": 150,
+     "inScope": 44,
+     "all": 328,
+     "crossSteps": 20,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 2,
+     "steps": 150,
+     "inScope": 0,
+     "all": 90,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 3,
+     "steps": 150,
+     "inScope": 35,
+     "all": 362,
+     "crossSteps": 19,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 3,
+     "steps": 150,
+     "inScope": 294,
+     "all": 1264,
+     "crossSteps": 96,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 4,
+     "steps": 150,
+     "inScope": 109,
+     "all": 637,
+     "crossSteps": 42,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 4,
+     "steps": 150,
+     "inScope": 47,
+     "all": 291,
+     "crossSteps": 29,
+     "finite": true,
+     "pins": true
+    }
+   ]
+  },
+  "FOLD": {
+   "paired": {
+    "steps": 150,
+    "worstDiff": 8.965461028610788e-8,
+    "worstStep": 144,
+    "pairMismatches": [],
+    "maxPairs": 0,
+    "haltsPerStep": 0.38,
+    "readbacksPerStep": 1.38,
+    "msW": 736.6333333333333,
+    "msR": 706.54,
+    "freeSteps": 0,
+    "nonFinite": [],
+    "pinMisses": [],
+    "crossingsInScope": 0,
+    "crossingsAll": 0,
+    "freeMaxPairs": 0
+   },
+   "free": [
+    {
+     "arm": "R",
+     "seed": 0,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 0,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 1,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 1,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 2,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 2,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 3,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 3,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "R",
+     "seed": 4,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    },
+    {
+     "arm": "W",
+     "seed": 4,
+     "steps": 150,
+     "inScope": 0,
+     "all": 0,
+     "crossSteps": 0,
+     "finite": true,
+     "pins": true
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "scene": "DRAPE",
+   "id": 1,
+   "pass": false,
+   "what": "paired: worst 2.37e-4 m at step 70 (bound 0.000005) over 150 steps"
+  },
+  {
+   "scene": "DRAPE",
+   "id": 2,
+   "pass": true,
+   "what": "paired: pair sets differ on 0 step(s); up to 1076 pairs"
+  },
+  {
+   "scene": "DRAPE",
+   "id": 3,
+   "pass": true,
+   "what": "free: R crossings in reach [52, 83, 44, 35, 109] (median 52), W' [41, 0, 0, 294, 47] (largest 294); R non-finite 0, pin misses 0"
+  },
+  {
+   "scene": "FOLD",
+   "id": 1,
+   "pass": true,
+   "what": "paired: worst 8.97e-8 m at step 144 (bound 0.000005) over 150 steps"
+  },
+  {
+   "scene": "FOLD",
+   "id": 2,
+   "pass": true,
+   "what": "paired: pair sets differ on 0 step(s); up to 0 pairs"
+  },
+  {
+   "scene": "FOLD",
+   "id": 3,
+   "pass": true,
+   "what": "free: R crossings in reach [0, 0, 0, 0, 0] (median 0), W' [0, 0, 0, 0, 0] (largest 0); R non-finite 0, pin misses 0"
+  }
+ ],
+ "verdict": "DOES NOT HOLD (DRAPE check 1)",
+ "seconds": 3859.988
+}

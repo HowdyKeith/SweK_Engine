@@ -1,0 +1,65 @@
+{
+ "gate": "tools/ship/spriteStackOvRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 1",
+     0.1
+    ],
+    [
+     "section 2",
+     12.6
+    ],
+    [
+     "the whole gate",
+     12.7
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  },
+  {
+   "title": "the stack path's unclipped quad fragments per frame pixel (pure arithmetic)",
+   "columns": [
+    "N objects",
+    "instances",
+    "fragments per frame pixel"
+   ],
+   "rows": [
+    [
+     60,
+     768,
+     0.853
+    ],
+    [
+     600,
+     7680,
+     8.533
+    ],
+    [
+     6000,
+     76800,
+     85.333
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (LB4 to LB9)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

@@ -150,8 +150,18 @@ export function specifiersIn(src) {
 const PAGE_SPEC = /(?:^|[\s;{])(?:import|export)\s(?:[^"'`;]*?[\s}]from\s)?["'](\.{0,2}\/[^"']+)["']/gm;
 
 /** The <script> bodies of a page, joined. The markup is not code and must not be read as any. */
+// v4951 (the ship) -- AND ONLY THE SCRIPTS A BROWSER RUNS. A <script> whose type is not a JavaScript type or
+// "module" (text/plain, application/json, importmap) is data the page reads, and the browser never executes it.
+// sprite-stack-adapters-standalone.html (tools/ship/standalonePage.mjs, Round P) carries every module it needs as
+// TEXT in text/plain blocks and turns them into blob modules when opened, so reading those blocks as code reported
+// its embedded copies of ./spriteStack.mjs and ./three.core.js as imports that resolve to nothing. The files the
+// text is copied from are in the tree and scanned in place. threeImportmap-selfcheck and videoFrames-selfcheck
+// read pages through this too. avatarstage.html's JSON template is the only other data block in the tree.
+const RUNS_TYPE = /^(?:module|text\/javascript|application\/javascript|text\/ecmascript|application\/ecmascript)$/i;
 export function scriptBodies(src) {
-    return [...src.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+    return [...src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+        .filter((m) => { const t = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(m[1]); return !t || RUNS_TYPE.test(t[1]); })
+        .map((m) => m[2]).join("\n");
 }
 
 /** Resolve a page's specifier: absolute ones are rooted at the SERVED directory, relative ones at the page. */
@@ -264,6 +274,34 @@ export function namedImportsIn(src) {
  * module.exports cannot be enumerated by reading it, and an empty set would make every importer of it look
  * broken. THE REFUSAL IS THE ANSWER -- an unknown export list means the caller must skip, not fail.
  */
+// v4951 (the ship) -- A DECLARATION ENDS AT A `;` AT DEPTH 0, OR AT A LINE BREAK AT DEPTH 0 THAT CANNOT CONTINUE IT.
+// The old reader took `export const ... ;` up to the next semicolon anywhere in the file, so a module written WITHOUT
+// semicolons never closed one: vendor/nightglass-afterstrike's fx/catalog.mjs (merged from claude/code-review-nr3a0i)
+// says `export const catalog = [` and exportResolve reported afterstrikeBomber-selfcheck importing a name the file
+// "does not export". A line break ends the declaration unless the line before ends in an operator or a comma, or the
+// next line starts with one (or with a closing bracket), which is how a continued expression looks in that style.
+export function exportDecls(src) {
+    const out = [];
+    for (const m of src.matchAll(/export\s+(?:const|let|var)\s+/g)) {
+        const start = m.index + m[0].length;
+        let depth = 0, q = null, end = src.length;
+        for (let i = start; i < src.length; i++) {
+            const ch = src[i];
+            if (q) { if (ch === "\\") { i++; continue; } if (ch === q) q = null; continue; }
+            if (ch === '"' || ch === "'" || ch === "`") { q = ch; continue; }
+            if ("([{".includes(ch)) depth++;
+            else if (")]}".includes(ch)) depth--;
+            else if (depth === 0 && ch === ";") { end = i; break; }
+            else if (depth === 0 && ch === "\n") {
+                const before = src.slice(start, i).trimEnd(), after = src.slice(i).trimStart();
+                if (!/[,=+\-*/%&|^?:.(\[{<>!~]$/.test(before) && !/^[,.?:+\-*/%&|^=)\]}]/.test(after)) { end = i; break; }
+            }
+        }
+        out.push(src.slice(start, end));
+    }
+    return out;
+}
+
 export function exportedNames(file, seen = new Set()) {
     if (seen.has(file)) return new Set();
     seen.add(file);
@@ -272,10 +310,10 @@ export function exportedNames(file, seen = new Set()) {
     if (/module\.exports\s*=/.test(src) || /\bexports\.[A-Za-z_$]/.test(src)) return null;   // CJS: unknowable here
     const names = new Set();
     for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function\*?|class)\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
-    for (const m of src.matchAll(/export\s+(?:const|let|var)\s+([\s\S]*?);/g)) {
+    for (const body of exportDecls(src)) {
         let depth = 0, cur = "";
         const parts = [];
-        for (const ch of m[1]) {
+        for (const ch of body) {
             if ("([{".includes(ch)) depth++;
             else if (")]}".includes(ch)) depth--;
             if (ch === "," && depth === 0) { parts.push(cur); cur = ""; continue; }

@@ -122,7 +122,12 @@ console.log("\n2. AN INFERENCE IS NAMED AS ONE, ALL 1,620 OF THEM");
     // could never say, in either direction.
     const ROT = (() => { try { return JSON.parse(fs.readFileSync(path.join(ENG, "tools", "ship", "sweep-rotation.json"), "utf8")); }
                          catch { return null; } })();
-    const rotated = new Set((ROT && ROT.rotated || []).map((r) => r && r.gate).filter(Boolean));
+    // 2026-12-18 (v4950) -- THE LEDGER'S HELD READINGS COUNT AS RE-TIMED. A green reading more than twice from its ring's median is HELD, not written, until same-side
+    // outliers span a day (sweepRotation HOLD_SPAN_MS, v4917); the gate WAS re-timed alone, and the ledger says so in `heldOutliers`. This set read only `rotated`, so twenty
+    // gates re-timed alone at 44..143 s against ring medians of 20.0 s, 2.2x..7.2x (flyCompass*, flyHome*, flyScene*, flyMushroomMany, flyTrainedHome) read "unaccounted" for the rotation
+    // doing its job. They are accounted here and their recorded millisecond stays the old one. NOT established: whether that gap is this box or the code.
+    // SABOTAGED (2026-12-18), restored byte for byte: H1 the held readings left out of the set -> 1 red, "20 are unaccounted for" (the twenty named); with them, 0 red.
+    const rotated = new Set([...(ROT && ROT.rotated || []).map((r) => r && r.gate).filter(Boolean), ...Object.keys((ROT && ROT.heldOutliers) || {})]);
     // Measured at v4641, and each is an entry the rotation ledger does not carry: observed by a --gate run
     // whose row a later merge folded away, or by this arc's own hand-driving of the writer before the
     // rotation had a ledger at all. Named rather than counted, so growth is distinguishable from regression.

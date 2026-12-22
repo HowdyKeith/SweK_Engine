@@ -5,6 +5,9 @@
 //
 // FOLLOW-UP 43 of brain/SUB_FIELD_NAV_WIP.md (the time-only give-up bars), held to its word before HELD43 is flown: the arms and options (the path rule at infinity); the time bars at their boundaries; the study's judgements at each boundary (the verdict, BOTH, V1 to V8); the command.
 "use strict";
+// v4951 (the ship's rig verify) -- the --write row compared the command's NATIVE path (path.join) with a forward-slash endsWith, so it went red on the win32 rig;
+// it now normalises separators before comparing. SABOTAGE (run, then tools/ship/subFleetLateStudy.mjs restored md5-identical): its output file named .json
+// instead of .jsonl -> 2 RED, by name: the arms row and this write row, on linux.
 import * as F from "./subFleetNav.mjs";
 import * as TN from "./subTankNav.mjs";
 import * as S from "../physics/mechanics/subModel6dof.mjs";
@@ -65,7 +68,7 @@ console.log("\n3. THE STUDY");
     ok("!! the command refuses an unknown set or argument, --write with dev, --write with --seeds, --seconds with held43, bad numbers, and a second write (nothing written)", cmd(["--set", "x"]) === 2 && cmd(["--bogus"]) === 2 && cmd(["--write"], { writeFile: () => {} }) === 2 && cmd(["--set", "held43", "--seeds", "2", "--write"], { writeFile: () => {} }) === 2 && cmd(["--set", "held43", "--seconds", "10"]) === 2 && cmd(["--seeds", "0"]) === 2 && cmd(["--seconds", "-1"]) === 2
         && (() => { let w = false; const r = cmd(["--set", "held43", "--write"], { exists: () => true, writeFile: () => { w = true; } }); return r === 2 && !w; })());
     let wrote = null;
-    ok("--set held43 --write writes one line per run (30 x 2 x 5 = 300) to brain/subFleetHeld43.jsonl", cmd(["--set", "held43", "--write"], { writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote[0].endsWith("brain/subFleetHeld43.jsonl") && wrote[1].trim().split("\n").length === 300 && JSON.parse(wrote[1].split("\n")[0]).set === "held43");
+    ok("--set held43 --write writes one line per run (30 x 2 x 5 = 300) to brain/subFleetHeld43.jsonl", cmd(["--set", "held43", "--write"], { writeFile: (f, d) => { wrote = [f, d]; } }) === 0 && wrote[0].replace(/\\/g, "/").endsWith("brain/subFleetHeld43.jsonl") && wrote[1].trim().split("\n").length === 300 && JSON.parse(wrote[1].split("\n")[0]).set === "held43");
     const order = []; cmd(["--set", "dev", "--seeds", "1"], { fly: (seed, n, arm) => { order.push(`${seed}|${n}|${arm}`); return fakeRun(seed, n, arm); } });
     ok("the runs go seed-major, then size, then arm", order.length === 10 && order[0] === "1|4|any+predict" && order[4] === "1|4|fleet-keel-h5w180" && order[5] === "1|8|any+predict" && order[9] === "1|8|fleet-keel-h5w180");
 }

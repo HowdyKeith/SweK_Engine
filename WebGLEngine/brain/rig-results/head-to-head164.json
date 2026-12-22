@@ -1,0 +1,331 @@
+{
+ "round": "H164",
+ "shiuCommit": "91bdd1e7dcf193f3e7ca5a8933497fcef63b7960",
+ "connectomeSha": "efeb23fb99098e9c390f6869969b2a121a2ee92c833cfc45ecb2c1d8e1af0347",
+ "sugar": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "found": 20,
+  "spikes": 12754.4,
+  "shiu": 80.4,
+  "other": 58.8,
+  "trials": [
+   {
+    "seed": 0,
+    "found": 20,
+    "total": 12446,
+    "left": 55,
+    "right": 76,
+    "sec": 7
+   },
+   {
+    "seed": 1,
+    "found": 20,
+    "total": 12019,
+    "left": 49,
+    "right": 71,
+    "sec": 41.8
+   },
+   {
+    "seed": 2,
+    "found": 20,
+    "total": 13135,
+    "left": 58,
+    "right": 85,
+    "sec": 43.1
+   },
+   {
+    "seed": 3,
+    "found": 20,
+    "total": 12867,
+    "left": 61,
+    "right": 88,
+    "sec": 46.4
+   },
+   {
+    "seed": 4,
+    "found": 20,
+    "total": 12996,
+    "left": 65,
+    "right": 80,
+    "sec": 45.1
+   },
+   {
+    "seed": 5,
+    "found": 20,
+    "total": 13144,
+    "left": 59,
+    "right": 89,
+    "sec": 44.6
+   },
+   {
+    "seed": 6,
+    "found": 20,
+    "total": 12316,
+    "left": 60,
+    "right": 81,
+    "sec": 45.9
+   },
+   {
+    "seed": 7,
+    "found": 20,
+    "total": 12536,
+    "left": 62,
+    "right": 75,
+    "sec": 46.7
+   },
+   {
+    "seed": 8,
+    "found": 20,
+    "total": 13438,
+    "left": 61,
+    "right": 85,
+    "sec": 45.7
+   },
+   {
+    "seed": 9,
+    "found": 20,
+    "total": 12647,
+    "left": 58,
+    "right": 74,
+    "sec": 44.2
+   }
+  ]
+ },
+ "one": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "found": 21,
+  "spikes": 50701.5,
+  "shiu": 75.7,
+  "other": 54.9,
+  "trials": [
+   {
+    "seed": 0,
+    "found": 21,
+    "total": 274747,
+    "left": 41,
+    "right": 58,
+    "sec": 10.4
+   },
+   {
+    "seed": 1,
+    "found": 21,
+    "total": 12953,
+    "left": 59,
+    "right": 79,
+    "sec": 42.9
+   },
+   {
+    "seed": 2,
+    "found": 21,
+    "total": 13126,
+    "left": 63,
+    "right": 81,
+    "sec": 45.7
+   },
+   {
+    "seed": 3,
+    "found": 21,
+    "total": 13308,
+    "left": 64,
+    "right": 83,
+    "sec": 48.6
+   },
+   {
+    "seed": 4,
+    "found": 21,
+    "total": 12612,
+    "left": 46,
+    "right": 73,
+    "sec": 40.7
+   },
+   {
+    "seed": 5,
+    "found": 21,
+    "total": 128323,
+    "left": 54,
+    "right": 80,
+    "sec": 47.1
+   },
+   {
+    "seed": 6,
+    "found": 21,
+    "total": 13176,
+    "left": 57,
+    "right": 80,
+    "sec": 46.1
+   },
+   {
+    "seed": 7,
+    "found": 21,
+    "total": 12775,
+    "left": 54,
+    "right": 73,
+    "sec": 48.4
+   },
+   {
+    "seed": 8,
+    "found": 21,
+    "total": 13287,
+    "left": 58,
+    "right": 74,
+    "sec": 49.3
+   },
+   {
+    "seed": 9,
+    "found": 21,
+    "total": 12708,
+    "left": 53,
+    "right": 76,
+    "sec": 50.2
+   }
+  ]
+ },
+ "alone": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "found": 12,
+  "spikes": 430639.8,
+  "shiu": 0,
+  "other": 0.7,
+  "trials": [
+   {
+    "seed": 0,
+    "found": 12,
+    "total": 451907,
+    "left": 1,
+    "right": 0,
+    "sec": 6.9
+   },
+   {
+    "seed": 1,
+    "found": 12,
+    "total": 416471,
+    "left": 0,
+    "right": 0,
+    "sec": 29.5
+   },
+   {
+    "seed": 2,
+    "found": 12,
+    "total": 432035,
+    "left": 0,
+    "right": 0,
+    "sec": 27.5
+   },
+   {
+    "seed": 3,
+    "found": 12,
+    "total": 413848,
+    "left": 1,
+    "right": 0,
+    "sec": 29.4
+   },
+   {
+    "seed": 4,
+    "found": 12,
+    "total": 445616,
+    "left": 3,
+    "right": 0,
+    "sec": 31
+   },
+   {
+    "seed": 5,
+    "found": 12,
+    "total": 440370,
+    "left": 0,
+    "right": 0,
+    "sec": 13.3
+   },
+   {
+    "seed": 6,
+    "found": 12,
+    "total": 417712,
+    "left": 0,
+    "right": 0,
+    "sec": 29
+   },
+   {
+    "seed": 7,
+    "found": 12,
+    "total": 429424,
+    "left": 1,
+    "right": 0,
+    "sec": 23.9
+   },
+   {
+    "seed": 8,
+    "found": 12,
+    "total": 430300,
+    "left": 0,
+    "right": 0,
+    "sec": 32
+   },
+   {
+    "seed": 9,
+    "found": 12,
+    "total": 428715,
+    "left": 1,
+    "right": 0,
+    "sec": 32.6
+   }
+  ]
+ },
+ "checks": [
+  {
+   "name": "1 the connectome Brian2 read has our pinned SHA-256; every input found (20, 21, 12)",
+   "ok": true
+  },
+  {
+   "name": "2 every arm completed 10 trials (seeds 0-9)",
+   "ok": true
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "runs": true,
+  "tips": false,
+  "ratio": {
+   "sugar": 0.8061690158649896,
+   "one": 0.39035324768913093,
+   "alone": 0.5533162693997742
+  },
+  "mn9Diff": 0.15634837355718775,
+  "off": [
+   "one",
+   "alone"
+  ],
+  "verdict": "BRIAN2 RUNS AWAY; ONE NEURON DOES NOT TIP IT; PORT DIFFERS (one, alone)"
+ }
+}

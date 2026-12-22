@@ -310,9 +310,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
         fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
         console.log(`[denoiseStudy] wrote ${ROUND_FRAMEGEN_HOLES.results}`);
-    } else if (args.includes("--harvest-upscale-temporal-train") && roundArg(args) === 94) {
+    } else if (args.includes("--harvest-upscale-temporal-train") && [94, 95, 98].includes(roundArg(args))) {
         // round 94 (section 207): U_TW and U_TL trained on the same sequences, rendered once; each arm's file as a temporal training file (U_TL's c2 null)
-        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), RD = LT.temporalRound(94);
+        // round 95 (section 211): the same for U_TB and U_TN (U_TN's c2 null), each arm's loss and U_TB's family weights in its config
+        // round 98 (section 217): one arm, U_TQN (quarter, crop loss, with its C2)
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), RD = LT.temporalRound(roundArg(args));
         const there = RD.arms.filter((a) => fs.existsSync(path.join(ENG, a.net)));
         if (there.length) { console.log(`[denoiseStudy] ${there.map((a) => a.net).join(", ")} exists -- a harvest's results are never overwritten`); process.exit(2); }
         const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
@@ -326,9 +328,31 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
                           round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
             fs.writeFileSync(path.join(ENG, a.net), JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
             console.log(`[denoiseStudy] wrote ${a.net}`); });
-    } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 94) {
+    } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 98) {
+        // round 98 (section 217): U_TQN (its file's candidate) against round 87's U_TQ (RD.baseline), one hypothesis; C2 is U_TQN's shuffled-target net
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(98);
+        const file = path.join(ENG, RD.results);
+        if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net);
+        const tn = read(RD.arms[0].net), b0 = read(RD.baseline);
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
+        const out = LT.runLossTest({ splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), UR: cand(b0), UN: cand(tn), Uc2: decodeNet(tn.c2.net),
+                                     round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, labels: RD.labels, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        const c = tn.runs.find((x) => x.seed === tn.candidate);
+        out.trained = [{ arm: RD.arms[0].name, file: RD.arms[0].net, candidate: tn.candidate, commit: tn.commit, valMean: c.valMean, finalLoss: c.losses[c.losses.length - 1], runs: tn.runs.map((x) => ({ seed: x.seed, valMean: x.valMean })), loss: tn.config.loss }];
+        out.baseline = { file: RD.baseline, candidate: b0.candidate, commit: b0.commit };
+        out.round = RD.round;
+        out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+        out.commit = startCommit;
+        if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
+        fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+        console.log(`[denoiseStudy] wrote ${RD.results}`);
+    } else if (args.includes("--harvest-upscale-temporal-test") && [94, 95].includes(roundArg(args))) {
         // round 94 (section 207): U_TW and U_TL (each its file's candidate) against round 72's U_TH (RD.baseline); C2 is U_TW's shuffled-target net
-        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(94);
+        // round 95 (section 211): U_TB in U_TW's place and U_TN in U_TL's, named by RD.labels; C2 is U_TB's
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(roundArg(args));
         const file = path.join(ENG, RD.results);
         if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
         const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net);
@@ -337,10 +361,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
         const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
         const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
         const out = LT.runWideTest({ splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), UH: cand(b0), UW: cand(tw), UL: cand(tl), Uc2: decodeNet(tw.c2.net),
-                                     round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+                                     round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, ...(RD.labels ? { labels: RD.labels } : {}), cache, log: (m) => console.log("[denoiseStudy] " + m) });
         // section 207's descriptive training figures: each arm's candidate's validation and its last training loss
         out.trained = RD.arms.map((a, i) => { const tr = [tw, tl][i], c = tr.runs.find((x) => x.seed === tr.candidate);
-            return { arm: a.name, file: a.net, candidate: tr.candidate, commit: tr.commit, valMean: c.valMean, finalLoss: c.losses[c.losses.length - 1] }; });
+            return { arm: a.name, file: a.net, candidate: tr.candidate, commit: tr.commit, valMean: c.valMean, finalLoss: c.losses[c.losses.length - 1], ...(tr.config.loss ? { loss: tr.config.loss } : {}), ...(tr.config.familyWeights ? { familyWeights: tr.config.familyWeights } : {}) }; });
         out.baseline = { file: RD.baseline, candidate: b0.candidate, commit: b0.commit };
         out.round = RD.round;
         out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
@@ -366,6 +390,41 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
                       round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
         fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
         console.log(`[denoiseStudy] wrote ${RD.net}`);
+    } else if (args.includes("--harvest-count-train") && roundArg(args) === 96) {
+        // round 96 (section 213): D_10 (round 11's split again, no C2) and D_10X (twice the set, with C2), every count image rendered once; each arm's file
+        const CS = await import("../render/countDenoiserStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), RD = CS.countRound(96);
+        const there = RD.arms.filter((a) => fs.existsSync(path.join(ENG, a.net)));
+        if (there.length) { console.log(`[denoiseStudy] ${there.map((a) => a.net).join(", ")} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.arms[0].net);
+        const rs = CS.runRetrainTraining({ arms: RD.arms, harvest: true, w: RD.image, sppRef: RD.sppRef, seeds: RD.seeds, train: RD.train, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        rs.forEach((r, i) => { const a = RD.arms[i];
+            const out = { arm: r.name, candidate: r.candidate, runs: r.runs.map((x) => ({ seed: x.seed, valMean: x.valMean, val: x.val, losses: x.losses, net: enc(x.net) })),
+                          c2: r.c2 ? { seed: r.c2.seed, shuffle: r.c2.shuffle, losses: r.c2.losses, net: enc(r.c2.net) } : null, config: r.config, ms: r.ms, commit: startCommit,
+                          round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
+            fs.writeFileSync(path.join(ENG, a.net), JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+            console.log(`[denoiseStudy] wrote ${a.net}`); });
+    } else if (args.includes("--harvest-count-test") && roundArg(args) === 96) {
+        // round 96 (section 213): the shipped denoiser, D_10 and D_10X (each its file's candidate) and D_10X's C2 on the same traces
+        const CS = await import("../render/countDenoiserStudy.mjs"), RD = CS.countRound(96), file = path.join(ENG, RD.results);
+        if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net);
+        const [ta, tx] = RD.arms.map((a) => read(a.net)), r91 = read(RD.r91.results);
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
+        const out = CS.runRetrainTest({ splits: RD.splits, W: RD.testImage, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), da: cand(ta), dx: cand(tx), dxC2: decodeNet(tx.c2.net),
+                                        round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        // section 213's descriptive training figures: each arm's candidate's validation and its last training loss; P5, D_10's candidate against round 91's
+        out.trained = RD.arms.map((a, i) => { const tr = [ta, tx][i], c = tr.runs.find((x) => x.seed === tr.candidate);
+            return { arm: a.name, file: a.net, candidate: tr.candidate, commit: tr.commit, valMean: c.valMean, finalLoss: c.losses[c.losses.length - 1], runs: tr.runs.map((x) => ({ seed: x.seed, valMean: x.valMean })) }; });
+        out.r91 = { results: RD.r91.results, candidate: r91.trained.candidate, sameCandidate: ta.candidate === r91.trained.candidate };
+        out.round = RD.round;
+        out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+        out.commit = startCommit;
+        if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
+        fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+        console.log(`[denoiseStudy] wrote ${RD.results}`);
     } else if (args.includes("--harvest-count-train")) {
         // round 86 (section 192): D_S, round 11's network told each pixel's sample count, trained on round 11's scenes as count images
         const CS = await import("../render/countDenoiserStudy.mjs"), { encodeNet: enc } = await import("../render/denoiseDevice.mjs"), ri = args.indexOf("--round"), RD = CS.countRound(ri >= 0 ? +args[ri + 1] : null);

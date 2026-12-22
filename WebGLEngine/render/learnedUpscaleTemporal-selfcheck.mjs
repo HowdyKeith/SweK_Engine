@@ -516,11 +516,12 @@ console.log("\n6g. ROUND 94 (section 207): U_TW (24 WIDE) AND U_TL (TRAINED TWIC
         ALc.name === "U_TL" && ALc.variant === "half" && ALc.train.steps === 3000 && ALc.train.steps === 2 * R72.train.steps && ALc.train.batch === R72.train.batch && ALc.train.crop === R72.train.crop && ALc.c2 === false &&
         ALc.net === "render/upscale-net-r94l.json" && LT.temporalRound(94) === R94);
     const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8"), br = (head) => { const b0 = cli.indexOf(head); return b0 >= 0 ? cli.slice(b0, cli.indexOf("} else if (", b0 + 10)).replace(/\/\/.*$/gm, "") : ""; };
-    const trH = '} else if (args.includes("--harvest-upscale-temporal-train") && roundArg(args) === 94) {', teH = '} else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 94) {';
+    // round 98 (section 217) added 98 to the training branch's list
+    const trH = '} else if (args.includes("--harvest-upscale-temporal-train") && [94, 95, 98].includes(roundArg(args))) {', teH = '} else if (args.includes("--harvest-upscale-temporal-test") && [94, 95].includes(roundArg(args))) {';
     const ta = br(trH), tb = br(teH);
     ok("!! the training command for round 94 runs runWideTraining on the round's arms, refuses an arm's file that exists, takes the commit before it trains, and writes each arm's file (its C2, or null)",
         /const roundArg = \(args\) => \{ const i = args\.indexOf\("--round"\); return i >= 0 \? \+args\[i \+ 1\] : null; \};/.test(cli) &&
-        /RD = LT\.temporalRound\(94\)/.test(ta) && /RD\.arms\.filter\(\(a\) => fs\.existsSync\(path\.join\(ENG, a\.net\)\)\)/.test(ta) &&
+        /RD = LT\.temporalRound\(roundArg\(args\)\)/.test(ta) && /RD\.arms\.filter\(\(a\) => fs\.existsSync\(path\.join\(ENG, a\.net\)\)\)/.test(ta) &&
         /LT\.runWideTraining\(\{ splits: RD\.splits, arms: RD\.arms, W: RD\.image, sppIn: RD\.sppIn, sppRef: RD\.sppRef, seeds: RD\.seeds, net: decodeNet\(shipped\.net\), harvest: true, cache,/.test(ta) &&
         ta.indexOf("startCommit = git(") >= 0 && ta.indexOf("startCommit = git(") < ta.indexOf("LT.runWideTraining(") && /c2: r\.c2 \? \{/.test(ta) && /fs\.writeFileSync\(path\.join\(ENG, a\.net\)/.test(ta) && /commit: startCommit/.test(ta));
     ok("!! the test command for round 94: U_TH from the baseline's candidate, U_TW and U_TL from their files' candidates, C2 from U_TW's file; the round's C1 and round; each arm's validation and last loss recorded",
@@ -528,6 +529,199 @@ console.log("\n6g. ROUND 94 (section 207): U_TW (24 WIDE) AND U_TL (TRAINED TWIC
         /\[tw, tl\] = RD\.arms\.map\(\(a\) => read\(a\.net\)\), b0 = read\(RD\.baseline\)/.test(tb) && /round: RD\.round, harvest: true, test: RD\.test, c1Min: RD\.c1Min,/.test(tb) &&
         /valMean: c\.valMean, finalLoss: c\.losses\[c\.losses\.length - 1\]/.test(tb) && /existsSync\(file\)/.test(tb) && /commit: startCommit|out\.commit = startCommit/.test(tb) &&
         cli.indexOf(trH) >= 0 && cli.indexOf(trH) < cli.indexOf('} else if (args.includes("--harvest-upscale-temporal-train")) {') && cli.indexOf(teH) < cli.indexOf('} else if (args.includes("--harvest-upscale-temporal-test")) {'));
+}
+
+console.log("\n6i. ROUND 95 (section 211): U_TB (A FAMILY-WEIGHTED LOSS) AND U_TN (A CROP-NORMALISED LOSS) AGAINST U_TH");
+{
+    // SABOTAGED, each restored byte-identical (against this gate, denoiseScenes-selfcheck and studyJobs-selfcheck), 2026-12-15: B3 the normalisation
+    //   without REL_EPS, B4 the zero loss off the accumulation, B5 a family's m over the other family, B6 the weights not averaging 1, B7 w_f = m_f, B9
+    //   the weight-and-normalise refusal gone, B10 the one-weight-per-example refusal gone, B11 C2 trained unweighted, B13 the weights not recorded, B15
+    //   the arms' loss dropped, B16 U_TN on the family loss, B17 U_TB without C2, B20 the baseline round 94's U_TL, B21 the test not passing the labels,
+    //   B22 the loss not recorded in the test's training figures, B25 D_10X's new C seeds shifted, B26 those scenes typed R, B27 the r95 training job
+    //   running round 94, B28 its files in the wrong order -> 1 red each; B12 crop loss unnormalised, B14 every example's family the first's, B18
+    //   temporalRound 95 giving 94's round, B23 the R test seeds shifted, B24 the split not reserved, B29 every weight w_R -> 2 red each; B19 the label
+    //   U_TW -> 3; B2 the loss not scaled -> 4; B1 the gradient not scaled -> 6.
+    //   B8 (every crop weighted by the FIRST example's weight) -> *** 0 RED at first ***: the row read that exactly one example's weight mattered, not
+    //   which. It now reads the drawn example off the seed's stream; re-run, B8 -> 1 red. (The first pass was cut at 30 minutes after B22; the kill left
+    //   B23's edit in denoiseScenes.mjs, which was restored by hand and checked; B8 and B23-B29 re-ran in a second pass.)
+    const { derangement, SHUFFLE_SEED } = await imp("render/learnedUpscaleStudy.mjs");
+    const same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const sameNet = (a, b) => a.layers.length === b.layers.length && a.layers.every((L, i) => same(L.W, b.layers[i].W) && same(L.b, b.layers[i].b));
+    const sameG = (g, h, k = 1) => g.length === h.length && g.every((q, i) => q.dW.every((v, j) => Object.is(v, k * h[i].dW[j])) && q.db.every((v, j) => Object.is(v, k * h[i].db[j])));
+    const mean = (x) => x.reduce((s2, v) => s2 + v, 0) / x.length, rel = (a, b) => Math.abs(a - b) / Math.max(1e-300, Math.abs(a) + Math.abs(b));
+    const nb = T.makeUpscalerT(7, "half"); nb.layers[3].W.fill(0.03); nb.layers[3].b[0] = 0.07;
+    // the loss's two scalings
+    const G0 = T.temporalLoss(nb, ex.x, W, W, ex.ref, ex.cov, ex.E), G1 = T.temporalLoss(nb, ex.x, W, W, ex.ref, ex.cov, ex.E, { weight: 1 }), G2 = T.temporalLoss(nb, ex.x, W, W, ex.ref, ex.cov, ex.E, { weight: 2 });
+    ok("!! weight 1 (and no option at all) is rounds 65-94's loss bit for bit; weight 2 doubles the loss and every gradient exactly",
+        Object.is(G1.loss, G0.loss) && sameG(G1.grads, G0.grads) && Object.is(G2.loss, 2 * G0.loss) && sameG(G2.grads, G0.grads, 2));
+    const z = T.temporalZeroLoss(ex.x, W, W, ex.ref, ex.cov, ex.E), u0 = T.makeUpscalerT(7, "half");
+    ok("!! the zero-correction loss is an untrained U_TH's loss (r = 0, y the accumulation) and an untrained U_TH's chain is Bt; it differs from a trained net's",
+        rel(z, T.temporalLoss(u0, ex.x, W, W, ex.ref, ex.cov, ex.E).loss) < 1e-14 && z > 0 && rel(z, G0.loss) > 1e-6, `zero ${z.toExponential(4)}, net ${G0.loss.toExponential(4)}`);
+    const { REL_EPS } = await imp("render/denoiseStats.mjs"), GN = T.temporalLoss(nb, ex.x, W, W, ex.ref, ex.cov, ex.E, { normalize: true }), kk = 1 / (z + REL_EPS);
+    const REL_EPS_OK = REL_EPS === 0.01 && rel(GN.loss, G0.loss * kk) < 1e-14;
+    ok("!! normalize divides the loss by the crop's own zero-correction loss plus REL_EPS, and every gradient by the same factor",
+        REL_EPS_OK && kk > 1 && GN.grads.every((q, i) => q.dW.every((v, j) => Math.abs(v - kk * G0.grads[i].dW[j]) <= 1e-11 * Math.abs(v) + 1e-300) && q.db.every((v, j) => Math.abs(v - kk * G0.grads[i].db[j]) <= 1e-11 * Math.abs(v) + 1e-300)), `factor ${kk.toExponential(4)}`);
+    // the normalised gradient against central differences, on the synthetic crop of section 2
+    const r = seededRandom(11), n = 64, x = Float64Array.from({ length: n * 17 }, () => r.u()), ref = Float64Array.from({ length: n * 3 }, () => 2 * r.u()), cov = new Float64Array(n), E = new Float64Array(n * 3);
+    for (let p = 0; p < n; p += 5) { cov[p] = 0.3; for (let c = 0; c < 3; c++) E[p * 3 + c] = 0.4; }
+    const nt = T.makeUpscalerT(9); nt.layers[nt.layers.length - 1].W.fill(0.02);
+    for (const opt of [{ normalize: true }, { weight: 0.37 }]) {
+        const G = T.temporalLoss(nt, x, 8, 8, ref, cov, E, opt), L = () => T.temporalLoss(nt, x, 8, 8, ref, cov, E, opt).loss;
+        let worst = 0;
+        for (const [li, wi] of [[0, 9], [1, 500], [2, 3000], [3, 5]]) { const Wt = nt.layers[li].W, keep = Wt[wi], e = 1e-5; Wt[wi] = keep + e; const a1 = L(); Wt[wi] = keep - e; const b1 = L(); Wt[wi] = keep;
+            const fd = (a1 - b1) / (2 * e), an = G.grads[li].dW[wi]; worst = Math.max(worst, Math.abs(fd - an) / Math.max(1e-9, Math.abs(fd) + Math.abs(an))); }
+        ok(`!! the ${opt.normalize ? "normalised" : "weighted"} loss's gradient matches central differences in every layer within 1e-5 relative`, worst < 1e-5, `worst ${worst.toExponential(2)}`);
+    }
+    // the family weights
+    const fams = seqs.map((_, i) => (i % 2 ? "C" : "R")), fw = T.familyWeights(seqs, fams), mOf = (f) => mean(seqs.filter((_, i) => fams[i] === f).map((e) => T.temporalZeroLoss(e.x, e.W, e.H, e.ref, e.cov, e.E)));
+    ok("!! familyWeights: m_f the mean full-frame zero-correction loss over the family's frames; w_f = (1 / m_f) / mean(1 / m_R, 1 / m_C); the weights average 1 and w_f m_f is the same for each family",
+        Object.keys(fw.m).join() === "R,C" && rel(fw.m.R, mOf("R")) < 1e-15 && rel(fw.m.C, mOf("C")) < 1e-15 && rel((fw.w.R + fw.w.C) / 2, 1) < 1e-15 &&
+        rel(fw.w.R, (1 / fw.m.R) / ((1 / fw.m.R + 1 / fw.m.C) / 2)) < 1e-15 && rel(fw.w.R * fw.m.R, fw.w.C * fw.m.C) < 1e-14 && fw.w.R !== fw.w.C, JSON.stringify(fw.w));
+    let e1 = null; try { T.familyWeights(seqs, fams.slice(1)); } catch (e) { e1 = e.message; }
+    ok("  familyWeights refuses a family list that is not one per example", /one family per example/.test(e1 || ""));
+    // the training's two scalings
+    const tc = { steps: 5, batch: 2, crop: 16, variant: "half" }, plain = T.trainTemporal(seqs, { seed: 3, ...tc });
+    const ones = T.trainTemporal(seqs, { seed: 3, ...tc, weights: [1, 1, 1, 1] }), wtd = T.trainTemporal(seqs, { seed: 3, ...tc, weights: fams.map((f) => fw.w[f]) }), nrm = T.trainTemporal(seqs, { seed: 3, ...tc, normalize: true });
+    ok("!! training with every weight 1 is round 72's training bit for bit; family weights and normalisation each train a different net",
+        sameNet(ones.net, plain.net) && same(ones.losses, plain.losses) && !sameNet(wtd.net, plain.net) && !sameNet(nrm.net, plain.net) && !sameNet(wtd.net, nrm.net));
+    const crops = (opt) => { const c = []; T.trainTemporal(seqs, { seed: 4, ...tc, ...opt, onCrop: (cx, cy) => c.push(cx, cy) }); return c; };
+    ok("!! neither scaling draws from the seed's stream: the crops are round 72's, corner for corner", same(crops({}), crops({ normalize: true })) && same(crops({}), crops({ weights: [3, 1, 3, 1] })));
+    // the weight is the crop's own example's: weight on one example only changes the run exactly where that example was drawn
+    let e2 = null, e3 = null; try { T.trainTemporal(seqs, { seed: 1, ...tc, weights: [1, 1] }); } catch (e) { e2 = e.message; } try { T.trainTemporal(seqs, { seed: 1, ...tc, weights: [1, 1, 1, 1], normalize: true }); } catch (e) { e3 = e.message; }
+    ok("  a weight list not one per example, or a weight and normalisation together, is refused", /one weight per example/.test(e2 || "") && /not both/.test(e3 || ""));
+    const one = (w) => T.trainTemporal(seqs, { seed: 5, ...tc, steps: 1, batch: 1, weights: w }), base1 = T.trainTemporal(seqs, { seed: 5, ...tc, steps: 1, batch: 1 }), allTwo = one([2, 2, 2, 2]);
+    const single = [0, 1, 2, 3].map((i) => { const w = [1, 1, 1, 1]; w[i] = 2; return one(w); }), hit = single.map((q) => sameNet(q.net, allTwo.net)), miss = single.map((q) => sameNet(q.net, base1.net));
+    ok("!! a crop is weighted by ITS example's weight: one step of one crop, a weight of 2 on one example alone trains what 2 on every example does for exactly one example (the drawn one) and changes nothing for the other three",
+        hit.filter(Boolean).length === 1 && miss.filter(Boolean).length === 3 && hit.every((h, i) => h !== miss[i]) && !sameNet(allTwo.net, base1.net) &&
+        // sabotage B8 (every crop weighted by the FIRST example's weight) went 0 red: the drawn example is now read off the seed's own stream (the
+        // weights, then the example), and seed 5 draws example 1, not 0
+        (() => { const rr = seededRandom(5); T.makeUpscalerT(rr, "half"); const xi = Math.floor(rr.u() * 4); return xi === 1 && hit[xi]; })());
+    // the study: each loss through runTemporalTraining
+    const miniB = Object.freeze({ train: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C"]), seeds: Object.freeze([990951, 990952]) }),
+                                  val: Object.freeze({ family: "R", families: Object.freeze(["R"]), seeds: Object.freeze([990955]) }) });
+    const trEx = [990951, 990952].map((sd, i) => T.temporalExample(["R", "C"][i], sd, net, o)), fw2 = T.familyWeights(trEx, ["R", "C"]);
+    const tb = LT.runTemporalTraining({ splits: miniB, net, ...o, seeds: [1, 2], train: { steps: 4, batch: 2, crop: 16 }, variant: "half", loss: "family" });
+    const tn = LT.runTemporalTraining({ splits: miniB, net, ...o, seeds: [1, 2], train: { steps: 4, batch: 2, crop: 16 }, variant: "half", loss: "crop", c2: false });
+    const t0r = LT.runTemporalTraining({ splits: miniB, net, ...o, seeds: [1], train: { steps: 4, batch: 2, crop: 16 }, variant: "half", c2: false });
+    const dB = T.trainTemporal(trEx, { seed: 2, steps: 4, batch: 2, crop: 16, variant: "half", weights: [fw2.w.R, fw2.w.C] }), dN = T.trainTemporal(trEx, { seed: 2, steps: 4, batch: 2, crop: 16, variant: "half", normalize: true });
+    ok("!! loss \"family\": the weights come from the training frames by their families and are recorded with their m's; each seed's net and its C2 trained on them",
+        JSON.stringify(tb.config.familyWeights) === JSON.stringify(fw2) && tb.config.loss === "family" && sameNet(tb.runs[1].net, dB.net) && same(tb.runs[1].losses, dB.losses) &&
+        tb.c2 !== null && sameNet(tb.c2.net, T.trainTemporal(trEx.map((e, i) => ({ ...e, ref: trEx[derangement(2, SHUFFLE_SEED)[i]].ref })), { seed: tb.candidate, steps: 4, batch: 2, crop: 16, variant: "half", weights: [fw2.w.R, fw2.w.C] }).net));
+    ok("!! loss \"crop\": each seed's net trained normalised, no weights recorded; no loss is round 72's training and records none",
+        tn.config.loss === "crop" && !("familyWeights" in tn.config) && sameNet(tn.runs[1].net, dN.net) && tn.c2 === null && !("loss" in t0r.config) && !("familyWeights" in t0r.config) &&
+        sameNet(t0r.runs[0].net, T.trainTemporal(trEx, { seed: 1, steps: 4, batch: 2, crop: 16, variant: "half" }).net));
+    let e4 = null; try { LT.runTemporalTraining({ splits: miniB, net, ...o, seeds: [1], train: { steps: 1, batch: 1, crop: 16 }, variant: "half", loss: "Family" }); } catch (e) { e4 = e.message; }
+    ok("  a loss other than null, \"family\" or \"crop\" is refused", /the loss is null, "family" or "crop"/.test(e4 || ""));
+    const armsB = [{ name: "B", variant: "half", train: { steps: 4, batch: 2, crop: 16 }, c2: false, loss: "family" }, { name: "N", variant: "half", train: { steps: 4, batch: 2, crop: 16 }, c2: false, loss: "crop" }];
+    const tw = LT.runWideTraining({ splits: miniB, arms: armsB, net, ...o, seeds: [1, 2] });
+    ok("!! the round's training gives each arm its own loss: the family arm's nets are the family training's, the crop arm's the crop training's",
+        tw[0].config.loss === "family" && tw[1].config.loss === "crop" && sameNet(tw[0].runs[1].net, dB.net) && sameNet(tw[1].runs[1].net, dN.net));
+    // the test's labels
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C"]), seeds: Object.freeze([990956, 990957]) }) });
+    const UH = T.makeUpscalerT(42, "half"), UB = T.makeUpscalerT(51, "half"), UN = T.makeUpscalerT(61, "half"), Uc = T.makeUpscalerT(53, "half");
+    UB.layers[3].b[0] = 0.12; UN.layers[3].b[2] = 0.05; Uc.layers[3].b[2] = 0.3;
+    const R95 = LT.ROUND_UPSCALE_BALANCED_95, o2 = { ...o, sppRef: 8, round: 95, c1Min: 0, labels: R95.labels };
+    const a = LT.runWideTest({ splits: miniT, net, UH, UW: UB, UL: UN, Uc2: Uc, ...o2 }), a94 = LT.runWideTest({ splits: miniT, net, UH, UW: UB, UL: UN, Uc2: Uc, ...o2, labels: undefined, round: 95 });
+    ok("!! round 95's test is round 94's with U_TB in U_TW's place and U_TN in U_TL's: the same tables and verdict, the labels recorded",
+        JSON.stringify(a.secondary.labels) === JSON.stringify({ UH: "U_TH", UW: "U_TB", UL: "U_TN" }) && JSON.stringify(a.tables) === JSON.stringify(a94.tables) &&
+        JSON.stringify(a.verdict) === JSON.stringify(a94.verdict) && a94.secondary.labels.UW === "U_TW" && a.verdict.controls.C2.citedFrom === 95);
+    let e5 = null; try { LT.runWideTest({ splits: miniT, net, UH, UW: UB, Uc2: Uc, ...o2 }); } catch (e) { e5 = e.message; }
+    ok("  a round 95 test without U_TN is refused by name", /round 95's test needs the shipped denoiser, U_TH, U_TB, U_TN and C2's U_TB/.test(e5 || ""), e5);
+    // the round
+    const S95 = D.SPLITS_UPSCALE_BALANCED_95, R72 = LT.ROUND_UPSCALE_TEMPORAL_72, S72 = D.SPLITS_UPSCALE_TEMPORAL_72;
+    const prev = new Set([...D.SPLITS_UPSCALE_WIDE_94.T1.seeds, ...D.SPLITS_UPSCALE_LUMREJECT_93.T1.seeds, ...D.SPLITS_UPSCALE_TEMPORAL_92.T1.seeds, ...D.SPLITS_COUNT_91.T1.seeds, ...S72.T1.seeds, ...S72.train.seeds]);
+    ok("!! SPLITS_UPSCALE_BALANCED_95: round 72's training and validation, the same objects; a new test set of 24 R (107000-107023) then 24 C (108000-108023), reserved",
+        Object.isFrozen(S95) && S95.train === S72.train && S95.val === S72.val && S95.T1.seeds.length === 48 &&
+        S95.T1.seeds.slice(0, 24).every((x, i) => x === 107000 + i && S95.T1.families[i] === "R") && S95.T1.seeds.slice(24).every((x, i) => x === 108000 + i && S95.T1.families[24 + i] === "C") &&
+        S95.T1.seeds.every((x) => D.isDatasetSeed(x) && !prev.has(x)));
+    const [Bc, Nc] = R95.arms;
+    ok("!! ROUND_UPSCALE_BALANCED_95: round 72's settings and seeds on those splits; U_TB half at round 72's schedule, the family loss, with C2; U_TN half, the crop loss, without; its own files; U_TH (r72) the baseline; C1 at 44; temporalRound 95",
+        R95.round === 95 && R95.splits === S95 && R95.c1Min === 44 && R95.net === null && R95.baseline === "render/upscale-net-r72.json" && R95.results === "render/denoise-results-upscale-balanced-r95.json" &&
+        ["image", "sppIn", "sppRef", "sppRefTest", "test", "minGain", "seeds", "train"].every((k) => R95[k] === R72[k]) && !("testOnly" in R95) && !R95.moving && !R95.h2 && !R95.hypFamily &&
+        Object.isFrozen(R95.arms) && R95.arms.length === 2 && R95.arms.every(Object.isFrozen) && Object.isFrozen(R95.labels) &&
+        Bc.name === "U_TB" && Bc.variant === "half" && Bc.train === R72.train && Bc.c2 === true && Bc.loss === "family" && Bc.net === "render/upscale-net-r95b.json" &&
+        Nc.name === "U_TN" && Nc.variant === "half" && Nc.train === R72.train && Nc.c2 === false && Nc.loss === "crop" && Nc.net === "render/upscale-net-r95n.json" &&
+        R95.labels.UW === "U_TB" && R95.labels.UL === "U_TN" && LT.temporalRound(95) === R95 && LT.temporalRound(94) === LT.ROUND_UPSCALE_WIDE_94);
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8");
+    // round 98 (section 217) added 98 to the training branch's list, so the slice now reads [94, 95, 98]
+    const tr = cli.slice(cli.indexOf('"--harvest-upscale-temporal-train") && [94, 95, 98].includes(roundArg(args))'), cli.indexOf('"--harvest-upscale-temporal-test") && [94, 95].includes(roundArg(args))'));
+    const te = cli.slice(cli.indexOf('"--harvest-upscale-temporal-test") && [94, 95].includes(roundArg(args))')).split("} else if (")[0];
+    ok("!! the commands run round 95 through round 94's branches: its round read from --round, the test passing its labels, each arm's loss and weights recorded",
+        tr.length > 0 && /RD = LT\.temporalRound\(roundArg\(args\)\)/.test(tr) && /config: r\.config/.test(tr) && /RD = LT\.temporalRound\(roundArg\(args\)\)/.test(te) &&
+        /\.\.\.\(RD\.labels \? \{ labels: RD\.labels \} : \{\}\)/.test(te) && /loss: tr\.config\.loss/.test(te) && /familyWeights: tr\.config\.familyWeights/.test(te));
+}
+
+console.log("\n6k. ROUND 98 (section 217): U_TQN (U_TQ ON THE CROP-NORMALISED LOSS) AGAINST U_TQ");
+{
+    // SABOTAGED, each restored byte-identical (against this gate, denoiseScenes-selfcheck and studyJobs-selfcheck), 2026-12-18: Q1 the R test seeds
+    //   shifted, Q2 the split not reserved, Q3 the arm half size, Q4 the arm on the family loss, Q5 the arm without C2, Q6 the baseline round 72's U_TH,
+    //   Q10 a family qualifying at -2 %, Q14 C2 from the baseline's file, Q15 U_TQN from the baseline's candidate, Q16 the loss not recorded, Q17 the
+    //   training job running round 95, Q18 the test job producing round 95's file -> 1 red each; Q7 temporalRound 98 giving round 95's -> 2; Q19 the
+    //   reference labelled U_TH -> 3; Q13 the training branch without 98 -> 4.
+    //   Q8 (H1's reference Bt), Q9 (ships without H1), Q11 (C2 against U_TQ), Q12 (determinism off U_TQ's chain), Q20 (only the first family counted)
+    //   -> *** 0 RED at first ***: UR's head was zero, so its chain was Bt exactly, and the fixture's families always agreed. UR's head is set, and a
+    //   row runs U_TQ against itself and a net that qualifies on R but not on C; re-run, Q8, Q11, Q12, Q20 -> 1 red each, Q9 -> 2.
+    const { derangement, SHUFFLE_SEED } = await imp("render/learnedUpscaleStudy.mjs");
+    const same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]));
+    const sameNet = (a, b) => a.layers.length === b.layers.length && a.layers.every((L, i) => same(L.W, b.layers[i].W) && same(L.b, b.layers[i].b));
+    // the training: the quarter variant on the crop loss, through the round's arm path, with its C2 on the same loss
+    const miniQ = Object.freeze({ train: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C"]), seeds: Object.freeze([990961, 990962]) }),
+                                  val: Object.freeze({ family: "R", families: Object.freeze(["R"]), seeds: Object.freeze([990965]) }) });
+    const trEx = [990961, 990962].map((sd, i) => T.temporalExample(["R", "C"][i], sd, net, o)), tq = { steps: 4, batch: 2, crop: 16, variant: "quarter" };
+    const armQ = [{ name: "Q", variant: "quarter", train: { steps: 4, batch: 2, crop: 16 }, c2: true, loss: "crop" }];
+    const [rq] = LT.runWideTraining({ splits: miniQ, arms: armQ, net, ...o, seeds: [1, 2] });
+    const dQ = T.trainTemporal(trEx, { seed: 2, ...tq, normalize: true }), perm = derangement(2, SHUFFLE_SEED);
+    const cQ = T.trainTemporal(trEx.map((e, i) => ({ ...e, ref: trEx[perm[i]].ref })), { seed: rq.candidate, ...tq, normalize: true });
+    ok("!! one quarter arm on the crop loss: each seed's net is the quarter training normalised, its C2 the same on shuffled targets, the loss and the variant recorded",
+        rq.name === "Q" && rq.config.loss === "crop" && rq.config.variant === "quarter" && sameNet(rq.runs[1].net, dQ.net) && same(rq.runs[1].losses, dQ.losses) &&
+        rq.c2 !== null && sameNet(rq.c2.net, cQ.net) && T.scaleOfT(rq.runs[0].net) === 4 && !sameNet(dQ.net, T.trainTemporal(trEx, { seed: 2, ...tq }).net));
+    // the test
+    const miniT = Object.freeze({ T1: Object.freeze({ family: "R+C", families: Object.freeze(["R", "C", "R"]), seeds: Object.freeze([990966, 990967, 990968]) }) });
+    const UR = T.makeUpscalerT(42, "quarter"), UN = T.makeUpscalerT(61, "quarter"), Uc = T.makeUpscalerT(53, "quarter"), UX = T.makeUpscalerT(71, "quarter");
+    // sabotage Q8 (H1's reference Bt) and Q11 (C2 against U_TQ) went 0 red while UR's head was zero -- an untrained net's chain IS Bt -- so UR's head is set
+    UR.layers[3].b[0] = 0.04; UN.layers[3].b[2] = 0.05; Uc.layers[3].b[2] = 0.3; UX.layers[3].b[0] = 0.02;
+    const R98 = LT.ROUND_UPSCALE_QUARTER_98, o2 = { ...o, sppRef: 8, c1Min: 0 };
+    const a = LT.runLossTest({ splits: miniT, net, UR, UN, Uc2: Uc, ...o2, round: 98, labels: R98.labels });
+    const w = LT.runWideTest({ splits: miniT, net, UH: UR, UW: UX, UL: UN, Uc2: Uc, ...o2, round: 98 });
+    ok("!! runLossTest grades as round 94's test does: U_TQ's and U_TQN's tables are runWideTest's U_TH and U_TL for the same nets, scene for scene",
+        same(a.tables.UR, w.tables.UH) && same(a.tables.UN, w.tables.UL) && same(a.tables.bt, w.tables.bt) && same(a.tables.c2, w.tables.c2) && same(a.tables.floor, w.tables.floor));
+    const V = a.verdict, H = V.hypotheses;
+    ok("!! one hypothesis: H1 is U_TQN against U_TQ (U_TQ's chain the reference), alone, so its threshold is 0.05; it is runWideTest's H2 on the same tables; C2 is U_TQN's shuffled net against Bt",
+        Object.keys(H).join() === "H1" && H.H1.threshold === 0.05 && H.H1.meanD === w.verdict.hypotheses.H2.meanD && H.H1.p === w.verdict.hypotheses.H2.p && H.H1.k === w.verdict.hypotheses.H2.k &&
+        V.controls.C2.citedFrom === 98 && V.controls.C2.meanD === w.verdict.controls.C2.meanD);
+    const S = a.secondary, fam = (f) => S.byFamily[f];
+    ok("!! the family condition and the rule: each family's U_TQN against U_TQ is runWideTest's U_TL by family; it qualifies by familyQualifies; it ships only when H1 holds and every family qualifies",
+        ["R", "C"].every((f) => fam(f).overUR.meanD === w.secondary.arms.UL.byFamily[f].overUH.meanD && fam(f).qualifies === LT.familyQualifies(fam(f).overUR.meanD)) &&
+        S.qualifiesFamilies === LT.familiesQualify(["R", "C"].map((f) => fam(f).overUR.meanD)) && S.ships === (H.H1.reject === true && S.qualifiesFamilies) &&
+        S.overUR.meanD === w.secondary.arms.UL.overUH.meanD && JSON.stringify(S.labels) === JSON.stringify({ UR: "U_TQ", UN: "U_TQN" }) && fam("R").n === 2 && fam("C").n === 1);
+    // sabotage Q9 (ships without H1), Q12 (determinism off U_TQ's chain) and Q20 (only the first family counted) went 0 red on the one fixture: three
+    // scenes cannot reject H1, so the identical net (every family level, so qualifying) must not ship; a net R qualifies and C does not, must not qualify
+    const UN2 = T.makeUpscalerT(61, "quarter"); UN2.layers[3].b[0] = 0.08;
+    const sameN = LT.runLossTest({ splits: miniT, net, UR, UN: UR, Uc2: Uc, ...o2, round: 98 }), split = LT.runLossTest({ splits: miniT, net, UR, UN: UN2, Uc2: Uc, ...o2, round: 98 });
+    ok("!! the rule's edges: U_TQ against itself is level on every family (each qualifies) but H1 cannot hold on three scenes, so it does not ship; a net qualifying on R but not on C does not qualify; each run deterministic",
+        a.determinism === true && sameN.determinism === true && sameN.secondary.qualifiesFamilies === true && sameN.verdict.hypotheses.H1.reject === false && sameN.secondary.ships === false &&
+        split.secondary.byFamily.R.qualifies === true && split.secondary.byFamily.C.qualifies === false && split.secondary.qualifiesFamilies === false && split.secondary.ships === false,
+        `R ${split.secondary.byFamily.R.overUR.meanD.toFixed(4)}, C ${split.secondary.byFamily.C.overUR.meanD.toFixed(4)}`);
+    let e1 = null; try { LT.runLossTest({ splits: miniT, net, UR, Uc2: Uc, ...o2, labels: R98.labels }); } catch (e) { e1 = e.message; }
+    ok("  a round 98 test without U_TQN is refused by name", /round 98's test needs the shipped denoiser, U_TQ, U_TQN and C2's U_TQN/.test(e1 || ""), e1);
+    // the round
+    const R72 = LT.ROUND_UPSCALE_TEMPORAL_72, R87 = LT.ROUND_UPSCALE_TEMPORAL_87, [Qa] = R98.arms;
+    ok("!! ROUND_UPSCALE_QUARTER_98: round 72's settings and seeds (round 87's training) on SPLITS_UPSCALE_QUARTER_98; one arm U_TQN, quarter, round 87's schedule, the crop loss, with C2; round 87's U_TQ the baseline; C1 at 44; temporalRound 98",
+        R98.round === 98 && R98.splits === D.SPLITS_UPSCALE_QUARTER_98 && R98.c1Min === 44 && R98.net === null && R98.baseline === "render/upscale-net-r87.json" && R87.net === R98.baseline &&
+        R98.results === "render/denoise-results-upscale-quarter-r98.json" && ["image", "sppIn", "sppRef", "sppRefTest", "test", "minGain", "seeds", "train"].every((k) => R98[k] === R72[k] && R87[k] === R72[k]) &&
+        !("testOnly" in R98) && !R98.moving && !R98.h2 && !R98.hypFamily && Object.isFrozen(R98.arms) && R98.arms.length === 1 && Object.isFrozen(Qa) && Object.isFrozen(R98.labels) &&
+        Qa.name === "U_TQN" && Qa.variant === "quarter" && Qa.variant === R87.variant && Qa.train === R72.train && Qa.c2 === true && Qa.loss === "crop" && Qa.net === "render/upscale-net-r98.json" &&
+        R98.labels.UR === "U_TQ" && R98.labels.UN === "U_TQN" && LT.temporalRound(98) === R98 && LT.temporalRound(95) === LT.ROUND_UPSCALE_BALANCED_95);
+    const cli = fs.readFileSync(path.join(ENG, "tools/denoiseStudy.mjs"), "utf8");
+    const tr = cli.slice(cli.indexOf('"--harvest-upscale-temporal-train") && [94, 95, 98].includes(roundArg(args))')).split("} else if (")[0];
+    const te = cli.slice(cli.indexOf('"--harvest-upscale-temporal-test") && roundArg(args) === 98)')).split("} else if (")[0];
+    ok("!! the commands: round 98 trains through the arms' branch; its test runs runLossTest with U_TQ from the baseline's candidate, U_TQN from its file's, C2 from its file, and records each",
+        cli.indexOf('"--harvest-upscale-temporal-train") && [94, 95, 98].includes(roundArg(args))') > 0 && /RD\.arms\.filter\(\(a\) => fs\.existsSync/.test(tr) &&
+        cli.indexOf('"--harvest-upscale-temporal-test") && roundArg(args) === 98)') > 0 && /RD = LT\.temporalRound\(98\)/.test(te) &&
+        /LT\.runLossTest\(\{ splits: RD\.splits, W: RD\.image, sppIn: RD\.sppIn, sppRef: RD\.sppRefTest, net: decodeNet\(shipped\.net\), UR: cand\(b0\), UN: cand\(tn\), Uc2: decodeNet\(tn\.c2\.net\),/.test(te) &&
+        /round: RD\.round, harvest: true, test: RD\.test, c1Min: RD\.c1Min, labels: RD\.labels,/.test(te) && /tn = read\(RD\.arms\[0\]\.net\), b0 = read\(RD\.baseline\)/.test(te) &&
+        /existsSync\(file\)/.test(te) && /out\.commit = startCommit/.test(te) && /out\.baseline = \{ file: RD\.baseline, candidate: b0\.candidate, commit: b0\.commit \}/.test(te) &&
+        /loss: tn\.config\.loss/.test(te) && cli.indexOf('roundArg(args) === 98)') < cli.indexOf('"--harvest-upscale-temporal-test") && [94, 95].includes(roundArg(args))'));
 }
 
 console.log("\n6h. ROUND 94's VERDICT (section 208), RE-DERIVED FROM THE COMMITTED FILES");
@@ -563,6 +757,45 @@ console.log("\n6h. ROUND 94's VERDICT (section 208), RE-DERIVED FROM THE COMMITT
         /\*\*P1\*\* \(C1 and C3 hold\): held\./.test(s208) && /\*\*The R\s+gap closes as a target for this net's family\.\*\*/.test(s208));
     // SABOTAGED (in the committed files and section 208, each restored byte-identical): V2 H2's p typed 0.0944, V3 the test's commit typed
     //   b04e2852, V4 U_TL's file given a C2, V5 section 208 calling P4 held, V6 section 208 leaving the R gap open -> 1 red each; V1 one U_TW
+    //   grade nudged 1 % -> 3 red.
+}
+
+console.log("\n6j. ROUND 95's VERDICT (section 212), RE-DERIVED FROM THE COMMITTED FILES");
+{
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), mean = (x) => x.reduce((q2, v) => q2 + v, 0) / x.length, near = (a, b, t = 5e-5) => Math.abs(a - b) <= t;
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), out = rd("render/denoise-results-upscale-balanced-r95.json"), Tb = out.tables, V = out.verdict, S = out.secondary;
+    const dB = effects(Tb.UH, Tb.UW), dN = effects(Tb.UH, Tb.UL), lower = (a, ref) => a.filter((v, i) => v < ref[i]).length;
+    ok("!! H95a and H95b re-derive from the tables: U_TB -1.16 % (19 of 48, p 0.960) not supported; U_TN +1.63 % (33 of 48, p 0.0034 under Holm's 0.025) supported",
+        Tb.UH.length === 48 && S.labels.UW === "U_TB" && S.labels.UL === "U_TN" && mean(dB) === V.hypotheses.H1.meanD && near(mean(dB), -0.011605, 1e-6) &&
+        lower(Tb.UW, Tb.UH) === 19 && V.hypotheses.H1.k === 19 && signFlipUpper(dB) === V.hypotheses.H1.p && near(V.hypotheses.H1.p, 0.9604, 1e-4) && !V.hypotheses.H1.reject &&
+        mean(dN) === V.hypotheses.H2.meanD && near(mean(dN), 0.016274, 1e-6) && lower(Tb.UL, Tb.UH) === 33 && signFlipUpper(dN) === V.hypotheses.H2.p &&
+        near(V.hypotheses.H2.p, 0.003408, 1e-6) && V.hypotheses.H2.threshold === 0.025 && V.hypotheses.H2.reject === true && V.run === "reported");
+    ok("!! the controls: C1 48 and 48 of 48 for both, C2 the shuffled net 382 % worse than Bt (its mean d re-derived), determinism, no scene near its floor",
+        ["H1", "H2"].every((h) => V.hypotheses[h].c1.netWins === 48 && V.hypotheses[h].c1.filterWins === 48 && V.hypotheses[h].c3.nearFloor === 0) &&
+        V.controls.C2.meanD === mean(effects(Tb.bt, Tb.c2)) && near(V.controls.C2.meanD, -3.8246, 1e-4) && V.controls.C2.citedFrom === 95 && out.determinism === true);
+    const fam = S.families, at = (a, f) => a.filter((_, i) => fam[i] === f), dF = (a, f) => mean(effects(at(Tb.UH, f), at(a, f)));
+    ok("!! the family condition re-derives: U_TB +0.27 % on R and -2.59 % on C (fails on C); U_TN +3.66 % on R (23 of 24) and -0.41 % on C -- U_TN alone qualifies and ships",
+        near(dF(Tb.UW, "R"), 0.002699, 1e-6) && near(dF(Tb.UW, "C"), -0.025909, 2e-6) && near(dF(Tb.UL, "R"), 0.036619, 2e-6) && near(dF(Tb.UL, "C"), -0.004071, 2e-6) &&
+        dF(Tb.UW, "R") === S.arms.UW.byFamily.R.overUH.meanD && dF(Tb.UL, "C") === S.arms.UL.byFamily.C.overUH.meanD &&
+        !LT.familiesQualify([dF(Tb.UW, "R"), dF(Tb.UW, "C")]) && LT.familiesQualify([dF(Tb.UL, "R"), dF(Tb.UL, "C")]) && S.arms.UW.ships === false && S.arms.UL.ships === true &&
+        at(Tb.UL, "R").filter((v, i) => v < at(Tb.UH, "R")[i]).length === 23 && at(Tb.UW, "C").filter((v, i) => v < at(Tb.UH, "C")[i]).length === 6);
+    ok("  the table: R Bt 0.0007647, U_TH 0.0007459, U_TB 0.0007472, U_TN 0.0007249; C Bt 0.0025729, U_TH 0.0023603, U_TB 0.0024083, U_TN 0.0023624",
+        near(mean(at(Tb.bt, "R")), 0.0007647, 5e-8) && near(mean(at(Tb.UH, "R")), 0.0007459, 5e-8) && near(mean(at(Tb.UW, "R")), 0.0007472, 5e-8) && near(mean(at(Tb.UL, "R")), 0.0007249, 5e-8) &&
+        near(mean(at(Tb.bt, "C")), 0.0025729, 5e-8) && near(mean(at(Tb.UH, "C")), 0.0023603, 5e-8) && near(mean(at(Tb.UW, "C")), 0.0024083, 5e-8) && near(mean(at(Tb.UL, "C")), 0.0023624, 5e-8));
+    const tb = rd("render/upscale-net-r95b.json"), tn = rd("render/upscale-net-r95n.json");
+    ok("!! the nets the test read: U_TB candidate 1 (half, family loss, w_R 1.632 and w_C 0.368, with C2) and U_TN candidate 1 (half, crop loss, no C2), both at a50a0c96; the test at d770dbd2, U_TH r72's candidate 1",
+        tb.candidate === 1 && tb.config.variant === "half" && tb.config.loss === "family" && near(tb.config.familyWeights.w.R, 1.63205, 1e-5) && near(tb.config.familyWeights.w.C, 0.36795, 1e-5) &&
+        tb.runs.every((r) => r.losses.length === 1500) && tb.c2 !== null && tb.commit === "a50a0c96" && tb.round === 95 &&
+        tn.candidate === 1 && tn.config.variant === "half" && tn.config.loss === "crop" && tn.c2 === null && tn.commit === "a50a0c96" && tn.runs.every((r) => r.losses.length === 1500) &&
+        out.trained.map((t) => `${t.arm}:${t.candidate}:${t.commit}`).join() === "U_TB:1:a50a0c96,U_TN:1:a50a0c96" && out.trained[1].valMean === tn.runs.find((r) => r.seed === 1).valMean &&
+        out.commit === "d770dbd2" && out.baseline.candidate === 1 && out.baseline.commit === "670c28bd" && out.cache.hits === 25 && out.cache.misses === 23);
+    const pre = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), s212 = pre.slice(pre.indexOf("## 212. "), pre.indexOf("## 213. "));
+    ok("  section 212 reads it so: H95b holds, U_TN qualifies (One qualifies), P1 held, P3-P5 missed with P4 the other way, U_TQ on the same loss next for the Intel",
+        pre.indexOf("## 212. ") > 0 && pre.indexOf("## 212. ") < pre.indexOf("## 213. ") && /H95b HOLDS/.test(s212) && /"One qualifies\."/.test(s212) &&
+        /\*\*P1\*\* \(C1 and C3 hold\): held\./.test(s212) && /\*\*P4\*\* [^\n]*: \*\*missed, the other way\.\*\*/.test(s212) && /\*\*P5\*\* [^\n]*: missed\./.test(s212) &&
+        /\*\*The same loss for U_TQ becomes the\s+Intel class's next round\*\*/.test(s212));
+    // SABOTAGED (in the committed files and section 212, each restored byte-identical): V1 H2's p typed 0.0034, V3 U_TN's file's commit typed
+    //   a50a0c97, V4 the cache's hits typed 24, V5 section 212 calling P4 held, V6 section 212 reading "Both fail" -> 1 red each; V2 one U_TN
     //   grade nudged 1 % -> 3 red.
 }
 

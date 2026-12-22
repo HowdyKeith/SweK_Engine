@@ -57,6 +57,15 @@ export const MODES = [
     // WebGL2 fallback inside the page, so unlike blobgpu it needs no needsWebGPU gate.
     { id: "orb", label: "\ud83d\udd2e", title: "AI presence orb \u2014 murmur's eighteen orb species (picker in the panel, default still), reacting to voice state", kind: "frame",
       src: "/ai-presence-orb.html?embed=1" },
+    // 2026-12-21 -- Keith: "what about having OpenUltron as a Server.html avatar choice to switch it to?" OpenUltron
+    // (codewithnitish01/openultron, Apache-2.0) is a Windows voice assistant whose face is a red WebGL2 "neural
+    // orb": ~96k grains of dust, a 230-neuron synapse web, ten states from idle to error. Its two orb files are
+    // vendored in vendor/openultron with only their types erased; the page draws them, and ui/openUltronDrive.mjs
+    // moves the orb from this file's own relay (swek:talking -> speaking, swek:move error -> error). Placed right
+    // after the other orb, so the two orbs sit together. It needs WebGL2 float targets, which the page checks and
+    // says so if they are missing -- the same in-page refusal krbn uses, so no `needs` here.
+    { id: "ultron", label: "\ud83d\udd34", title: "OpenUltron neural orb \u2014 Ultron's red WebGL2 dust cloud and synapse web (Apache-2.0), speaking with the voice, wisps on an error", kind: "frame",
+      src: "/openultron-orb.html?embed=1" },
     // v3556 -- the two heavy ones, added last on purpose. Each carries a `heavy` note so the button can say what
     // it is about to cost BEFORE the click, rather than after the download starts.
     { id: "thead", label: "\ud83d\udde3", title: "Talking head — MediaPipe face tracking and speech (~12 MB on first use)", kind: "frame",

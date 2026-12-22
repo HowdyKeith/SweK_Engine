@@ -1,0 +1,193 @@
+{
+ "gate": "tools/ship/vpxProbeRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "A: the probe against a STAND-IN, one run per way it can go (the registered rows P1..P8 as H held, M missed, N not read; a stand-in is NOT VPX and these say nothing about VPX)",
+   "columns": [
+    "stand-in mode",
+    "P1..P8",
+    "the registered sentence"
+   ],
+   "rows": [
+    [
+     "default",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "vexit1",
+     "MHHHHHHN",
+     "VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG"
+    ],
+    [
+     "hangv",
+     "MHHHHHHN",
+     "VPX WAS NOT FOUND OR WOULD NOT RUN ON THE RIG"
+    ],
+    [
+     "packexit",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "exitearly",
+     "HMNNNNNN",
+     "VPX WAS FOUND BUT DID NOT STAY RUNNING UNDER THE PEER RUNNER"
+    ],
+    [
+     "noscript",
+     "HHMNNNNN",
+     "VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT"
+    ],
+    [
+     "nolog",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "nofso",
+     "HHHHHHHN",
+     "THE RIG CAN PRESS A BUTTON IN VPX AND SEE THE BALL MOVE"
+    ],
+    [
+     "nolog,nofso",
+     "HHMNNNNN",
+     "VPX RAN BUT OUR SCRIPT DID NOT RUN IN IT"
+    ],
+    [
+     "noball",
+     "HHHMNNNN",
+     "OUR SCRIPT RUNS IN VPX BUT NO BALL WAS READ WITHOUT INPUT (THIS DOES NOT SAY A BALL CANNOT BE READ)"
+    ],
+    [
+     "noack",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "nolisten",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "slowack",
+     "HHHHMNNN",
+     "THE PLUGIN DID NOT ANSWER OUR DATAGRAM (THE LAYOUT, THE SETTINGS OR THE PLUGIN IS WRONG"
+    ],
+    [
+     "nomove",
+     "HHHHHMNN",
+     "THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL"
+    ],
+    [
+     "longpull",
+     "HHHHHMNN",
+     "THE BALL CAN BE READ AND THE PLUGIN ANSWERS, BUT THE PRESSES DID NOT MOVE A BALL"
+    ]
+   ],
+   "note": "the bounds were shortened for every run here (every record says shortened: true); the words of a run that held end with a median round trip that varies from run to run and is cut off here"
+  },
+  {
+   "title": "A3 (Round N): the probe against the stand-in's pause modes (readings of the stand-in's lines; NOT VPX)",
+   "columns": [
+    "stand-in mode",
+    "pauses (ms)",
+    "gaps of 3 s or more (ms)",
+    "conditional steps",
+    "kept lines",
+    "dropped"
+   ],
+   "rows": [
+    [
+     "(none)",
+     "[]",
+     "[]",
+     "none",
+     "1+0",
+     0
+    ],
+    [
+     "pauseshort",
+     "[1200]",
+     "[]",
+     "none",
+     "1+3",
+     0
+    ],
+    [
+     "pausegap",
+     "[3398]",
+     "[3418]",
+     "none",
+     "1+3",
+     0
+    ],
+    [
+     "pausetwice",
+     "[904,3296]",
+     "[3333]",
+     "none",
+     "1+5",
+     0
+    ],
+    [
+     "pausestall",
+     "[\"open\"]",
+     "[]",
+     "window:- pauseAction:-",
+     "1+1",
+     0
+    ],
+    [
+     "pausetoggle",
+     "[4002]",
+     "[4022]",
+     "window:- pauseAction:unpause",
+     "1+3",
+     0
+    ],
+    [
+     "windowends",
+     "[2511]",
+     "[]",
+     "window:unpause",
+     "1+3",
+     0
+    ],
+    [
+     "datagramunpauses",
+     "[10477]",
+     "[10498]",
+     "none",
+     "1+3",
+     0
+    ],
+    [
+     "pauselate",
+     "[4000]",
+     "[4031]",
+     "window:- pauseAction:-",
+     "1+3",
+     0
+    ],
+    [
+     "noisy,pauseshort",
+     "[1198]",
+     "[]",
+     "none",
+     "400+3",
+     51
+    ]
+   ],
+   "note": "the lines are the stand-in's, and its pauses are timed by its own clock; times are the probe's clock, shortened limits"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "B: the registered rows P1 to P8 against the real VPX",
+   "why": "no VPinballX program under ~/.swek/vpx on this box, so they were NOT READ here; nothing in this report says anything about VPX"
+  }
+ ]
+}

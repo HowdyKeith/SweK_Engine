@@ -189,8 +189,9 @@ try {
 // no Linux run evaluates. The scan is static, so it has the same answer everywhere, and it belongs in the gate
 // that runs every time rather than the suite that takes minutes.
 try {
-    const { scan } = await import("./unboundBuiltin.mjs");
-    const KNOWN = [["kpopFavorites.js", "url"]];   // a LOCAL variable named url; named, not wildcarded
+    // v4951 -- the named exceptions come from unboundBuiltin.mjs's KNOWN, the list its gate grades (each with its reason); this file kept its own copy until
+    // the ship's second verdict found it missing the four sprite-stack page-crypto entries the gate had.
+    const { scan, KNOWN } = await import("./unboundBuiltin.mjs");
     // v3678 -- "." IS THE PAGE ROOT AND IT IS NEW HERE. unboundBuiltin now admits .html (script bodies only) and
     // this is the directory the 379 pages live in, so the rule finally reaches the INLINE SCRIPT version of the
     // defect it was written for: a page reaching for fs or path crashes the moment it opens, on every platform,
@@ -198,7 +199,7 @@ try {
     // page, so this adds a guard and no noise.
     const hits = [".", "ai-bridge", "tools/ship", "tools/roundhouse", "tools/bench", "ui", "render", "physics"]
         .flatMap((d) => scan(path.join(process.cwd(), d)))
-        .filter((r) => !KNOWN.some(([f, m]) => f === r.file && m === r.module));
+        .filter((r) => !KNOWN.some((k) => k.file === r.file && k.module === r.module));
     check(`no builtin used without being imported (${hits.length} unexplained)`, hits.length === 0,
           hits.map((r) => r.file + ":" + r.module).join(", "));
 } catch (e) {

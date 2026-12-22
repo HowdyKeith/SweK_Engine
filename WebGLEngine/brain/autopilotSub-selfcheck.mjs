@@ -1,6 +1,6 @@
 // WebGLEngine/brain/autopilotSub-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/autopilotSub-selfcheck.mjs      (~2 s)
+// Run: node brain/autopilotSub-selfcheck.mjs      (~0.7-2 s; MEASURED alone at v4950: 756, 731 and 722 ms on this box, and the 420793 box's ring in the tree reads 1991, 2048 and 2022 ms for it; was ~2 s)
 //
 // THE HAND-WRITTEN SUBMARINE PILOT HELD TO ITS LAWS AND TO WHAT IT CAN DO. brain/autopilotSub.mjs is a cascade of memoryless PD loops; this gate holds each law to its sign and its closed form, and the whole to a measured capture:
 //

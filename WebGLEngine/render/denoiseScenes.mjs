@@ -220,6 +220,24 @@ export const SPLITS_UPSCALE_LUMREJECT_93 = Object.freeze({
 export const SPLITS_UPSCALE_WIDE_94 = Object.freeze({ train: SPLITS_UPSCALE_TEMPORAL_72.train, val: SPLITS_UPSCALE_TEMPORAL_72.val,
     T1: Object.freeze({ family: "R+C", families: Object.freeze([...rep("R", 24), ...rep("C", 24)]), seeds: Object.freeze([...range(105000, 24), ...range(106000, 24)]) }),
 });
+/** FSR4's round 95 (pre-registration section 211): U_TB and U_TN -- round 72's training and validation (round 65's 100 R + 100 C and 10 + 10), and a new
+ *  test set, 24 R then 24 C. */
+export const SPLITS_UPSCALE_BALANCED_95 = Object.freeze({ train: SPLITS_UPSCALE_TEMPORAL_72.train, val: SPLITS_UPSCALE_TEMPORAL_72.val,
+    T1: Object.freeze({ family: "R+C", families: Object.freeze([...rep("R", 24), ...rep("C", 24)]), seeds: Object.freeze([...range(107000, 24), ...range(108000, 24)]) }),
+});
+/** Round 98 (pre-registration section 217): U_TQN -- round 72's training and validation (the same objects, as round 87's U_TQ), and a new test set, 24 R then 24 C. */
+export const SPLITS_UPSCALE_QUARTER_98 = Object.freeze({ train: SPLITS_UPSCALE_TEMPORAL_72.train, val: SPLITS_UPSCALE_TEMPORAL_72.val,
+    T1: Object.freeze({ family: "R+C", families: Object.freeze([...rep("R", 24), ...rep("C", 24)]), seeds: Object.freeze([...range(113000, 24), ...range(114000, 24)]) }),
+});
+/** Round 96 (pre-registration section 213): D_10 retrained -- round 11's training and validation (the same objects), and a new test set, 24 R then 24 C. */
+export const SPLITS_COUNT_96 = Object.freeze({ train: SPLITS_R11.train, val: SPLITS_R11.val,
+    T1: Object.freeze({ family: "R+C", families: Object.freeze([...rep("R", 24), ...rep("C", 24)]), seeds: Object.freeze([...range(109000, 24), ...range(110000, 24)]) }),
+});
+/** Round 96: D_10X -- round 11's 96 R and 96 C, then 96 new R (111000-111095) and 96 new C (112000-112095), 384 in all; round 11's validation; round 96's test set. */
+export const SPLITS_COUNT_96X = Object.freeze({
+    train: Object.freeze({ family: "R+C", families: Object.freeze([...SPLITS_R11.train.families, ...rep("R", 96), ...rep("C", 96)]), seeds: Object.freeze([...SPLITS_R11.train.seeds, ...range(111000, 96), ...range(112000, 96)]) }),
+    val: SPLITS_R11.val, T1: SPLITS_COUNT_96.T1,
+});
 /** FSR4's round 87 (pre-registration section 195): U_TQ -- round 72's training and validation, and a new test set, 12 R and 12 C. */
 export const SPLITS_UPSCALE_TEMPORAL_87 = Object.freeze({ train: SPLITS_UPSCALE_TEMPORAL_72.train, val: SPLITS_UPSCALE_TEMPORAL_72.val,
     T1: Object.freeze({ family: "R+C", families: Object.freeze([...rep("R", 12), ...rep("C", 12)]), seeds: Object.freeze([...range(95000, 12), ...range(96000, 12)]) }),
@@ -301,7 +319,7 @@ export const SPLITS_TEMPORALUP = Object.freeze({
 export const SPLITS_R47 = Object.freeze({ train: SPLITS_R11.train, val: SPLITS_R11.val, T1: Object.freeze({ family: "R", seeds: range(48000, 12) }), T2: Object.freeze({ family: "C", seeds: range(49000, 12) }) });
 /** The family of a split's i-th scene: its own entry in `families` when the split mixes them, else the split's. */
 export const familyOf = (split, i) => (split.families ? split.families[i] : split.family);
-const RESERVED = new Set([SPLITS, SPLITS_R2, SPLITS_R3, SPLITS_R4, SPLITS_R5, SPLITS_R6, SPLITS_R7, SPLITS_R8, SPLITS_R9, SPLITS_R10, SPLITS_R11, SPLITS_MESH, SPLITS_FSR1, SPLITS_HALFRES, SPLITS_EMITTER, SPLITS_TEMPORALUP, SPLITS_R47, SPLITS_MESH_C, SPLITS_PAGE, SPLITS_FRAMEGEN, SPLITS_FRAMEGEN_LF, SPLITS_FRAMEGEN_DISPLAY, SPLITS_FRAMEGEN_LARGE, SPLITS_FRAMEGEN_HOLES, SPLITS_UPSCALE_LEARNED, SPLITS_UPSCALE_LEARNED_67, SPLITS_UPSCALE_LEARNED_68, SPLITS_UPSCALE_LEARNED_69, SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_COUNT_86, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_COUNT_91, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94].flatMap((S) => Object.values(S).flatMap((s) => s.seeds)));
+const RESERVED = new Set([SPLITS, SPLITS_R2, SPLITS_R3, SPLITS_R4, SPLITS_R5, SPLITS_R6, SPLITS_R7, SPLITS_R8, SPLITS_R9, SPLITS_R10, SPLITS_R11, SPLITS_MESH, SPLITS_FSR1, SPLITS_HALFRES, SPLITS_EMITTER, SPLITS_TEMPORALUP, SPLITS_R47, SPLITS_MESH_C, SPLITS_PAGE, SPLITS_FRAMEGEN, SPLITS_FRAMEGEN_LF, SPLITS_FRAMEGEN_DISPLAY, SPLITS_FRAMEGEN_LARGE, SPLITS_FRAMEGEN_HOLES, SPLITS_UPSCALE_LEARNED, SPLITS_UPSCALE_LEARNED_67, SPLITS_UPSCALE_LEARNED_68, SPLITS_UPSCALE_LEARNED_69, SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_COUNT_86, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_COUNT_91, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_COUNT_96, SPLITS_COUNT_96X].flatMap((S) => Object.values(S).flatMap((s) => s.seeds)));
 export const isDatasetSeed = (seed) => RESERVED.has(seed);
 
 /** The render seeds of a scene: the input, the reference and the second reference -- distinct for every scene seed. */

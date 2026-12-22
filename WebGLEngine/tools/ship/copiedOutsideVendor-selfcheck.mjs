@@ -174,10 +174,15 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // v4939 -- thirty-three: vendor/atlantis/LICENSE and vendor/abyssal-garden/LICENSE (noniv/atlantis and noniv/abyssal-garden, MIT, Copyright (c) 2026 Maksymilian Dendura) arrived with the two
     // garden lifts merged at v4939, under vendor/ where a vendored copy's notice belongs, each with its PROVENANCE.txt and a world/vendoredLicences.mjs entry. The count moved because the vendor tree grew;
     // nothing outside vendor/ gained one (the two patch gates quoted the clause until v4939 and no longer do -- their LICENSE bytes are pinned by sha256).
-    ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, and vendor/atlantis and vendor/abyssal-garden at v4939), quoters and in-file copies aside",
-        preexisting.length === 33, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 32 of those 33 are under vendor/ -- the 33rd is a packaged dependency, not engine code ***",
-        underVendor.length === 32 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+    // v4950 -- thirty-five: vendor/hyparquet/LICENSE and vendor/hyparquet-compressors/LICENSE (hyparam/hyparquet and hyparam/hyparquet-compressors, MIT, Copyright Hyperparam) arrived with the fly-brain
+    // line, merged at v4950, under vendor/ where a vendored copy's notice belongs, each with its PROVENANCE.txt and a world/vendoredLicences.mjs entry (declared at v4950: the branch that vendored them did
+    // not, and vendoredLicences-selfcheck and this gate both went red on the merged tree). The count moved because the vendor tree grew; nothing outside vendor/ gained one.
+    // SABOTAGED v4950, each alone and restored md5-identical: the notice count 35 -> 36 -> 1 red by name (the count row); the vendor/ count 34 -> 33 -> 1 red by name (the 34-of-35 row). And world/vendoredLicences.mjs's
+    // vendor/hyparquet entry renamed -> 4 red by name in vendoredLicences-selfcheck (declared, exists, grant file on disk x2).
+    ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, vendor/atlantis and vendor/abyssal-garden at v4939, and vendor/hyparquet and vendor/hyparquet-compressors at v4950), quoters and in-file copies aside",
+        preexisting.length === 35, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 34 of those 35 are under vendor/ -- the 35th is a packaged dependency, not engine code ***",
+        underVendor.length === 34 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",

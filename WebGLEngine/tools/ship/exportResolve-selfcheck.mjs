@@ -1,5 +1,13 @@
 // WebGLEngine/tools/ship/exportResolve-selfcheck.mjs
 //
+// v4951 (the ship, 2026-12-21) -- deadImportScan.exportDecls: a declaration ends at a `;` at depth 0 OR at a line break that cannot
+// continue it (why: vendor/nightglass-afterstrike is written without semicolons, and this gate reported afterstrikeBomber-selfcheck
+// importing `catalog` from a file that exports it). Fixture (d) and two rows. SABOTAGES, each restored md5-identical, exit codes read:
+//   E1 a line break never ends a declaration       -> 1 RED (the plain-const-after-an-export row: NS_ALSO read as exported)
+//   E2 the old reader (to the next `;` anywhere)    -> 2 RED (the no-semicolon row, and the tree row naming afterstrikeBomber again)
+//   E3 every depth-0 line break ends it              -> 2 RED (the no-semicolon row on NS_Q, and the tree row: a declarator list continued
+//      after its comma exists in the tree too)
+//
 // Run: node tools/ship/exportResolve-selfcheck.mjs   (~1.9s — re-measured v4902: 1.9 s alone; was 3.6 s-3.8 s at v4804, 9.4 s the sweep's serial median)
 // Gated by tools/ship/selfchecks.mjs (auto-discovered).
 //
@@ -101,12 +109,24 @@ const scan = unresolvedNamedImports(ROOT);
     w("cjs.js", "function hidden() { return 1; }\nmodule.exports = { hidden };\n");
     w("use-cjs.mjs", 'import { hidden } from "./cjs.js";\nexport const u = hidden;\n');
 
+    // (d) v4951 (the ship): a module written WITHOUT semicolons, as vendor/nightglass-afterstrike is (deadImportScan.exportDecls has why)
+    w("nosemi.mjs", "const attack = (id) => ({ id })\nexport const NS_LIST = [\n  attack('a'),\n  attack('b')\n]\nexport const NS_N = 5\nexport const NS_X = 1\nconst NS_HIDDEN = 2, NS_ALSO = 3\nexport const NS_LONG = NS_N +\n  NS_X\nexport const NS_P = 1,\n  NS_Q = 2\n");
+    w("use-nosemi.mjs", 'import { NS_LIST, NS_N, NS_X, NS_LONG, NS_P, NS_Q, NS_HIDDEN, NS_ALSO } from "./nosemi.mjs";\nexport const v = [NS_LIST, NS_N, NS_X, NS_LONG, NS_P, NS_Q, NS_HIDDEN, NS_ALSO];\n');
+
     const r = unresolvedNamedImports(tmp);
     ok("!! *** a multi-declarator `export const A = 1, B = 2, C = 3;` exports ALL of them ***",
         !r.missing.some((m) => /^A_/.test(m.name) || m.name === "AFTER" || m.name === "OBJ"),
         "reported " + r.missing.length + " missing, none of them a second declarator. THE INITIALISERS CONTAIN " +
         "COMMAS OF THEIR OWN inside (), [] and {}, so the list is split on TOP-LEVEL commas -- `OBJ = { a: 1, " +
         "b: 2 }, AFTER = 3` is two declarators and not four");
+
+    const SIX = ["NS_LIST", "NS_N", "NS_X", "NS_LONG", "NS_P", "NS_Q"];
+    ok("!! *** a module written without semicolons exports what it says: a bracketed list, a one-line const, one continued onto the next line, and a declarator list continued after its comma ***",
+        !r.missing.some((m) => SIX.includes(m.name)),
+        "missing: " + (r.missing.filter((m) => SIX.includes(m.name)).map((m) => m.name).join(", ") || "none of the six") + ". The reader took a declaration to the NEXT SEMICOLON IN THE FILE, and a file with none never closed one");
+    ok("...and a plain `const` on the line after an export is NOT exported, nor the names declared beside it",
+        ["NS_HIDDEN", "NS_ALSO"].every((n) => r.missing.some((m) => m.name === n)),
+        "a declaration that ran on past its line break would swallow the next statement and report its names as exports");
 
     ok("...and a name arriving through `export * from` counts as exported",
         !r.missing.some((m) => m.name === "fromDeep"),

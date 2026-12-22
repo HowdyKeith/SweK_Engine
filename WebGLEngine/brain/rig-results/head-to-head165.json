@@ -1,0 +1,332 @@
+{
+ "round": "H165",
+ "test": {
+  "brian2": {
+   "spikes": 12268,
+   "driven": 15,
+   "modelSha": "fc45837d7122c6ce2a7f3f2f23c515992e4b232aadb919efabb72337fac88e4e",
+   "equations": "\ndv/dt = (v_0 - v + g) / t_mbr : volt (unless refractory)\ndg/dt = -g / tau               : volt (unless refractory) \nrfc                            : second\n"
+  },
+  "mine": 12268,
+  "port": 19378,
+  "f32": 12216,
+  "orderOnly": 19279,
+  "dropOnly": 12312,
+  "differ": 0,
+  "portDiffer": 0
+ },
+ "connectome": {
+  "n": 138639,
+  "sugar": {
+   "found": 20,
+   "trials": [
+    [
+     60,
+     80
+    ],
+    [
+     52,
+     72
+    ],
+    [
+     56,
+     79
+    ],
+    [
+     57,
+     81
+    ],
+    [
+     52,
+     76
+    ],
+    [
+     61,
+     80
+    ],
+    [
+     60,
+     77
+    ],
+    [
+     57,
+     74
+    ],
+    [
+     59,
+     77
+    ],
+    [
+     63,
+     76
+    ],
+    [
+     60,
+     81
+    ],
+    [
+     58,
+     75
+    ],
+    [
+     55,
+     74
+    ],
+    [
+     58,
+     80
+    ],
+    [
+     58,
+     76
+    ],
+    [
+     56,
+     81
+    ],
+    [
+     59,
+     71
+    ],
+    [
+     66,
+     75
+    ],
+    [
+     70,
+     92
+    ],
+    [
+     66,
+     80
+    ],
+    [
+     55,
+     79
+    ],
+    [
+     55,
+     76
+    ],
+    [
+     60,
+     76
+    ],
+    [
+     58,
+     90
+    ],
+    [
+     56,
+     82
+    ],
+    [
+     63,
+     81
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     59,
+     76
+    ],
+    [
+     47,
+     73
+    ],
+    [
+     52,
+     74
+    ]
+   ],
+   "perTrial": [
+    12398,
+    12781,
+    13235,
+    12958,
+    12367,
+    12923,
+    12799,
+    13099,
+    12911,
+    13006,
+    13073,
+    12717,
+    12388,
+    12874,
+    12554,
+    12746,
+    12521,
+    12860,
+    13323,
+    12845,
+    13214,
+    12986,
+    12729,
+    12709,
+    12667,
+    13000,
+    12818,
+    12644,
+    12510,
+    12186
+   ],
+   "finite": true,
+   "shiu": 78.1,
+   "other": 58.166666666666664,
+   "spikes": 12794.7
+  },
+  "one": {
+   "found": 21,
+   "trials": [
+    [
+     62,
+     86
+    ],
+    [
+     60,
+     85
+    ],
+    [
+     66,
+     89
+    ],
+    [
+     50,
+     73
+    ],
+    [
+     56,
+     78
+    ],
+    [
+     60,
+     78
+    ],
+    [
+     56,
+     88
+    ],
+    [
+     53,
+     77
+    ],
+    [
+     37,
+     49
+    ],
+    [
+     65,
+     83
+    ]
+   ],
+   "perTrial": [
+    13023,
+    13453,
+    13480,
+    225793,
+    12567,
+    12542,
+    12688,
+    12659,
+    442998,
+    13112
+   ],
+   "finite": true,
+   "shiu": 78.6,
+   "other": 56.5,
+   "spikes": 77231.5
+  },
+  "alone": {
+   "found": 12,
+   "trials": [
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "perTrial": [
+    452106,
+    442483,
+    452427,
+    442843,
+    437449,
+    422302,
+    426843,
+    440027,
+    449435,
+    438625
+   ],
+   "finite": true,
+   "shiu": 0,
+   "other": 0.4,
+   "spikes": 440454
+  }
+ },
+ "checks": [
+  {
+   "name": "1 the test-net Brian2 run is Shiu's equations (model.py's sha recorded) with 15 driven neurons",
+   "ok": true,
+   "detail": "driven 15, model.py fc45837d7122"
+  },
+  {
+   "name": "2 the arms find 20, 21 and 12 driven neurons; every voltage finite",
+   "ok": true,
+   "detail": "20/21/12"
+  },
+  {
+   "name": "3 the stepper under the port's rules reproduces stepCpu exactly on the test net",
+   "ok": true,
+   "detail": "0 differing steps; 19378 spikes"
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "verdict": "EXACT; MATCHES BRIAN2; H142 REPRODUCED",
+  "exact": true,
+  "matches": true,
+  "fails": [],
+  "h142": true,
+  "h142Hz": 68.13333333333334,
+  "oneRunaways": 2
+ },
+ "seconds": 840.321
+}

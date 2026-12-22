@@ -1,0 +1,72 @@
+{
+ "round": "H139",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "steps": 150,
+ "scenes": {
+  "DRAPE": {
+   "W": {
+    "steps": 150,
+    "median": 55.328050000000076,
+    "contactMedian": 59.46489999999994,
+    "min": 23.632600000000366,
+    "max": 114.92060000000038,
+    "contactSteps": 105,
+    "maxPairs": 1118,
+    "finite": true,
+    "pins": true,
+    "haltsPerStep": null,
+    "readbacksPerStep": null
+   },
+   "R": {
+    "steps": 150,
+    "median": 85.53794999999991,
+    "contactMedian": 100.39870000000155,
+    "min": 35.58560000000034,
+    "max": 1247.6800000000003,
+    "contactSteps": 105,
+    "maxPairs": 837,
+    "finite": true,
+    "pins": true,
+    "haltsPerStep": 0.64,
+    "readbacksPerStep": 1.64
+   }
+  },
+  "FOLD": {
+   "W": {
+    "steps": 150,
+    "median": 14.941800000000512,
+    "contactMedian": null,
+    "min": 12.001299999999901,
+    "max": 69.40699999999924,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "haltsPerStep": null,
+    "readbacksPerStep": null
+   },
+   "R": {
+    "steps": 150,
+    "median": 23.60414999999921,
+    "contactMedian": null,
+    "min": 18.621399999999994,
+    "max": 121.7931000000026,
+    "contactSteps": 0,
+    "maxPairs": 0,
+    "finite": true,
+    "pins": true,
+    "haltsPerStep": 0.38,
+    "readbacksPerStep": 1.38
+   }
+  }
+ },
+ "checks": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "weighed": true
+ },
+ "verdict": "NOT WORTH IT",
+ "seconds": 32.095
+}

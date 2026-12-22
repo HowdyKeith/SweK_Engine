@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweK -- OpenUltron neural orb</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #050304; color: #e6d6d4; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+  #hud { position: fixed; left: 10px; top: 10px; max-width: 38em; background: rgba(10, 5, 6, 0.82); padding: 10px 12px; border: 1px solid #3a2224; }
+  #hud .row { margin: 6px 0; }
+  button { background: #1a0f10; color: #ffb3ac; border: 1px solid #4a2a2c; border-radius: 3px; padding: 4px 9px; margin: 2px 4px 2px 0; font: inherit; cursor: pointer; }
+  button.active { background: #3a1517; border-color: #ff5a4f; color: #fff0ee; }
+  select { background: #1a0f10; color: #ffb3ac; border: 1px solid #4a2a2c; border-radius: 3px; padding: 2px 5px; font: inherit; }
+  a { color: #ffb3ac; }
+  #why { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #c9a9a6; }
+  /* embed=1 is ui/avatarSwitch.js's frame: the orb alone */
+  body.embed #hud { display: none; }
+</style>
+</head>
+<body>
+<!--
+  OpenUltron's v3 neural orb (codewithnitish01/openultron, Apache-2.0, a derivative of OpenJarvis): the red WebGL2
+  dust cloud that is that app's face, vendored as vendor/openultron/neuralOrb.mjs and orbStates.mjs with only their
+  TypeScript types erased (see each file's header, LICENSE, NOTICE and PROVENANCE.txt beside them).
+
+  This page is the "Ultron" choice in ui/avatarSwitch.js (embed=1). What moves the orb is ui/openUltronDrive.mjs:
+  the voice layer's engine:* events on this window when the page is opened by itself, and in the avatar panel the
+  two messages ui/avatarSwitch.js relays into its frame (swek:talking, swek:move). Standalone, the buttons below
+  hold each of the ten states, and "tour" plays upstream's own preview loop (demoFrame).
+
+  The orb needs WebGL2 with float render targets (EXT_color_buffer_float). Upstream falls back to a classic 2D
+  canvas web; that fallback was not taken, so without them this page says so instead.
+-->
+<canvas id="stage"></canvas>
+<div id="why"></div>
+<div id="hud">
+  <div class="row"><b>OpenUltron neural orb</b> &mdash; <span id="route">starting&hellip;</span></div>
+  <div class="row">state: <b id="stateLabel">idle</b> <span style="color:#9a7d7a">(from the drive, or held by a button)</span></div>
+  <div class="row" id="stateButtons"></div>
+  <div class="row">accent: <select id="accent"></select> <span style="color:#9a7d7a">(upstream's six; the orb is drawn red and hue-turned)</span></div>
+  <div class="row" style="color:#9a7d7a">From <a href="https://github.com/codewithnitish01/openultron" target="_blank" rel="noopener">codewithnitish01/openultron</a>, Apache-2.0 &mdash; see <a href="/vendor/openultron/NOTICE" target="_blank">NOTICE</a>.</div>
+</div>
+<script type="module">
+import { NeuralOrb } from "/vendor/openultron/neuralOrb.mjs";
+import { OrbParams, resolveOrbState, demoFrame, ORB_PARAMS } from "/vendor/openultron/orbStates.mjs";
+import { createUltronDrive } from "/ui/openUltronDrive.mjs";
+
+const params = new URLSearchParams(location.search);
+const embed = params.get("embed") === "1";
+if (embed) document.body.classList.add("embed");
+// upstream's accents (frontend/src/pages/UltronPage.tsx, ACCENTS)
+const ACCENTS = { ultron: ["Ultron red", "#ff2a1f"], neon: ["Neon blue", "#2f9bff"], arc: ["Arc cyan", "#3ee6ff"], crimson: ["Crimson", "#ff4d5e"], gold: ["Gold", "#ffc247"], emerald: ["Emerald", "#3dffa8"] };
+const ACCENT_KEY = "swek.ultronAccent";
+let accent = "ultron";
+try { const a = localStorage.getItem(ACCENT_KEY); if (a && ACCENTS[a]) accent = a; } catch (e) {}
+
+const canvas = document.getElementById("stage"), route = document.getElementById("route"), stateLabel = document.getElementById("stateLabel");
+const orb = NeuralOrb.create(canvas);
+if (!orb) {
+    document.body.dataset.orb = "unavailable";
+    const why = document.getElementById("why");
+    why.style.display = "flex";
+    why.textContent = "The Ultron orb needs WebGL2 with float render targets (EXT_color_buffer_float), and this browser has not got them.";
+    route.textContent = "unavailable";
+} else {
+    document.body.dataset.orb = "running";
+    route.textContent = "WebGL2, " + "96,000 grains";
+    const drive = createUltronDrive(), orbParams = new OrbParams();
+    let held = null, heldUntil = 0, tour = params.get("tour") === "1", tourT0 = 0;
+
+    // the voice layer's own events, when something on this page fires them
+    addEventListener("engine:wakeState", (e) => drive.wakeState(e.detail && e.detail.state, performance.now()));
+    addEventListener("engine:voiceTranscript", () => drive.transcript(performance.now()));
+    addEventListener("engine:voiceReply", () => drive.reply(performance.now()));
+    addEventListener("engine:voiceError", () => drive.error(performance.now()));
+    // ui/avatarSwitch.js's relay: same origin only, two message types, a move name or a boolean
+    addEventListener("message", (e) => {
+        if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
+        if (e.data.type === "swek:talking") drive.talking(!!e.data.on, performance.now());
+        else if (e.data.type === "swek:move" && typeof e.data.move === "string") drive.move(e.data.move, performance.now());
+    });
+
+    if (!embed) {
+        const box = document.getElementById("stateButtons");
+        const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.addEventListener("click", fn); box.appendChild(b); return b; };
+        for (const name of Object.keys(ORB_PARAMS)) mk(name, () => { tour = false; held = name; heldUntil = performance.now() + 4000; });
+        mk("tour", () => { tour = !tour; tourT0 = performance.now(); held = null; });
+        const sel = document.getElementById("accent");
+        for (const [k, [label]] of Object.entries(ACCENTS)) { const o = document.createElement("option"); o.value = k; o.textContent = label; sel.appendChild(o); }
+        sel.value = accent;
+        sel.addEventListener("change", () => { accent = sel.value; try { localStorage.setItem(ACCENT_KEY, accent); } catch (e) {} });
+    }
+
+    let shown = "idle", since = 0, lastT = 0;
+    function size() {
+        const dpr = Math.min(devicePixelRatio || 1, 2), css = Math.max(8, Math.floor(Math.min(innerWidth, innerHeight)));
+        canvas.style.width = canvas.style.height = css + "px";
+        const px = Math.round(css * dpr);
+        if (canvas.width !== px) canvas.width = canvas.height = px;
+    }
+    function frame(t) {
+        requestAnimationFrame(frame);
+        if (document.hidden || orb.contextLost) { lastT = 0; return; }
+        size();
+        if (held && t > heldUntil) held = null;
+        const d = drive.inputs(t), tf = tour ? demoFrame((t - tourT0) / 1000) : null;
+        const state = tf ? tf.state : held || resolveOrbState(d.orb);
+        if (state !== shown) { shown = state; since = t; stateLabel.textContent = state; }
+        const dt = lastT ? (t - lastT) / 1000 : 0;
+        lastT = t;
+        orb.render({
+            t: t / 1000, dt, params: orbParams.step(state, dt), stateAge: (t - since) / 1000,
+            amp: tf ? tf.amp : held === "speak" ? 0.5 : d.amp, listen: tf ? tf.listen : d.listen,
+            sinceWake: tf ? tf.sinceWake : held === "wake" ? (t - since) / 1000 : d.sinceWake,
+            sinceDone: tf ? tf.sinceDone : held === "success" ? (t - since) / 1000 : d.sinceDone,
+            accent: ACCENTS[accent][1],
+        });
+    }
+    requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

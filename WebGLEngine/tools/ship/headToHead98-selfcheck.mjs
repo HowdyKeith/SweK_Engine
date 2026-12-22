@@ -170,7 +170,7 @@ sec("5. THE LAB SCENE");
     // the page's entry
     let release; const gate = new Promise((r) => { release = r; });
     const def = LS.labSceneDef(() => gate.then(() => ({ weights: W, network: null })));
-    const s = def.build(), p = { scene: 0, solver: 1, iters: 0 };
+    const s = def.build(), p = { scene: 0, solver: 1, iters: 1 };
     def.step(s, p);
     ok("!! before the weights arrive the scene runs XPBD and says it is loading NeDO", s.cloth.solver === "XPBD" && s.cloth.frame === 1 && /XPBD matched, 5 it.*\(loading NeDO\.\.\.\)/.test(def.status(s)));
     release(); await gate; await new Promise((r) => setTimeout(r, 0));
@@ -181,20 +181,29 @@ sec("5. THE LAB SCENE");
     ok("!! a new scene starts again from rest (frame 1 of TWIST), positions drawn at four times the sheet's size", s.cloth.scene === "TWIST" && s.cloth.frame === 1 && Math.abs(s.state.pos[3 * 220] - 4 * s.cloth.x[3 * 220]) < 1e-15 && s.state.invMass[0] === 0 && s.state.invMass[1] === 1);
     const fdef = LS.labSceneDef(async () => ({ weights: W, network: async () => { throw new Error("device lost"); } }));
     const fs2 = fdef.build(); await new Promise((r) => setTimeout(r, 0));
-    fdef.step(fs2, { scene: 0, solver: 1, iters: 0 }); await new Promise((r) => setTimeout(r, 5));
-    fs2.lastCpu = 0; fdef.step(fs2, { scene: 0, solver: 1, iters: 0 });
+    fdef.step(fs2, { scene: 0, solver: 1, iters: 1 }); await new Promise((r) => setTimeout(r, 5));
+    fs2.lastCpu = 0; fdef.step(fs2, { scene: 0, solver: 1, iters: 1 });
     ok("!! a network that fails mid-step drops the page to the CPU port and says why", fs2.cloth.path === "cpu" && fs2.cloth.frame === 1 && /WebGPU failed, on the CPU now: device lost/.test(fdef.status(fs2)));
-    const edef = LS.labSceneDef(async () => { throw new Error("404"); }); const es = edef.build(); await new Promise((r) => setTimeout(r, 0)); edef.step(es, { scene: 0, solver: 1, iters: 0 });
+    const edef = LS.labSceneDef(async () => { throw new Error("404"); }); const es = edef.build(); await new Promise((r) => setTimeout(r, 0)); edef.step(es, { scene: 0, solver: 1, iters: 1 });
     ok("!! weights that fail to load leave XPBD running, with the reason on the status line", es.cloth.solver === "XPBD" && /NeDO unavailable: 404/.test(edef.status(es)));
+    // 2026-12-16: the slider's 0 is AUTO (each sheet at the cloth proposer's count); 1, 2, 3 are 5, 10, 20 by hand
+    // Sabotages (2026-12-16, scratch tree): A1 auto always 5, A2 TWIST's auto 10, A3 the status line silent about auto -> this row; A4 the
+    // slider's 0 read as by hand -> the gate threw (no count 0) and says so by name.
+    { const adef = LS.labSceneDef(() => new Promise(() => {})), at = adef.build(), seen = [];
+      for (const [scene, iters] of [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [0, 2], [2, 3]]) { const q = { scene, solver: 0, iters, contact: 1 }; adef.step(at, q); seen.push(`${at.cloth.scene}:${at.cloth.iterations}${at.want.auto ? "a" : ""}`); if (seen.length === 1) seen.said = / 10 it \(auto\)/.test(adef.status(at)); if (seen.length === 5) seen.hand = / 5 it /.test(adef.status(at)) && !/auto/.test(adef.status(at)); }
+      const built = adef.build();
+      ok("!! iterations AUTO (the slider's default) opens HANG 10, DRAPE 10, TWIST 20 and FOLD 5, said on the status line; 1, 2, 3 are 5, 10, 20 by hand",
+         JSON.stringify(LS.LAB_AUTO_ITERS) === '{"HANG":10,"DRAPE":10,"TWIST":20,"FOLD":5}' && built.cloth.iterations === 10 && seen.join(" ") === "HANG:10a DRAPE:10a TWIST:20a FOLD:5a HANG:5 HANG:10 TWIST:20" && seen.said && seen.hand, `${seen.join(" ")}; status says auto ${seen.said}, by hand ${seen.hand}`); }
 }
 
+// SABOTAGE (2026-12-16, scratch worktree): P1 the page put back on makeNedoGpu (import and call) -> the real-page row red.
 sec("6. THE PAGE");
 {
     const w = H.pageWiring(HTML);
     ok("!! check 4 on the real page: imported, in SCENES, loading the weights and asking for WebGPU", w.imported && w.inScenes && w.loader);
     const cut = (from, to = "") => H.pageWiring(HTML.replace(from, to));
     ok("!! and each half removed is seen: the import, the SCENES entry, the WebGPU request",
-        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpu(dev, { manifest, bytes })", "null").loader);
+        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuFused(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuFused } from \"./physics/learned/nedoWgslFused.mjs\"", "makeNedoGpuWide } from \"./physics/learned/nedoWgslWide.mjs\"").imported);
 }
 
 sec("7. THE BROWSER RESULT");

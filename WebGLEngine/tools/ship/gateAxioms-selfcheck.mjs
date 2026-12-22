@@ -187,6 +187,12 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-11-16) -- 40 -> 41: tools/ship/flyRamShow-selfcheck.mjs opens fly-ram.html in headless Chromium and reads its two 2D canvases' pixels (the outside view and the craft's eye), to hold that the craft, the
         // reflex firing and the hulls touching are painted in their colours; its other three sections are arithmetic and need no context. The pictures are 2D lines and a disc: no GPU is asked for.
         "tools/ship/flyRamShow-selfcheck.mjs",
+        // v4951 (the ship merge of the sprite-stack line) -- 45 -> 53: eight Run gates of the sprite-stacking rounds (C, F, J, K twice, L, M, P), each the GPU half of a pure gate. Each opens headless
+        // Chromium and draws the stacks through three.js in WebGL2 -- SwiftShader first, and on the rig (or where SWEK_STACK_HW=1 asks) the hardware adapter hardwareLadder.mjs climbs to -- and reads the
+        // frames back to compare them with the CPU raster or with each other (byte-identical rows, one-draw-call rows, the throughput clock). They arrived on that line without registering here; each skips
+        // by name without a browser (browserSkipReason, or the no-browser branch in spriteStackScaleRun).
+        "tools/ship/spriteStackJRun-selfcheck.mjs", "tools/ship/spriteStackKSRun-selfcheck.mjs", "tools/ship/spriteStackKVRun-selfcheck.mjs", "tools/ship/spriteStackMRun-selfcheck.mjs",
+        "tools/ship/spriteStackOvRun-selfcheck.mjs", "tools/ship/spriteStackPRun-selfcheck.mjs", "tools/ship/spriteStackRun-selfcheck.mjs", "tools/ship/spriteStackScaleRun-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

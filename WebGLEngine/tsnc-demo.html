@@ -81,7 +81,7 @@ let opening = null;   // one shared promise: a Decode pressed while the device w
 function getDevice() { return opening || (opening = openDevice()); }
 async function openDevice() {
   try {
-    if (!navigator.gpu) { gpuNote = "this browser has no WebGPU (or this is not a secure context)"; return null; }
+    if (!navigator.gpu) { gpuNote = window.isSecureContext ? "this browser has no WebGPU" : "WebGPU is hidden here because this address is not a secure context: open the page on localhost"; return null; }
     const ad = adapterRef = await navigator.gpu.requestAdapter(); if (!ad) { gpuNote = "WebGPU found no adapter"; return null; }
     const feats = ad.features.has(TSNC_GPU_FEATURE) ? [TSNC_GPU_FEATURE] : [];
     const lim = {}; for (const k of ["maxStorageBufferBindingSize", "maxBufferSize"]) lim[k] = Math.min(ad.limits[k], 536870912);
@@ -252,5 +252,7 @@ window.tsncDemo = { async snapshot() {
     return { frames: at.length, lost: lostWhy, ms: at.slice(1).map((t, i) => t - at[i]) }; } };
 getDevice().then((d) => log(d ? (d.hasBC ? "WebGPU ready with BC textures" : "WebGPU ready, but " + gpuNote + "; the decode will run in JavaScript") : "no WebGPU: " + gpuNote + "; the decode will run in JavaScript and there is no sphere"));
 </script>
+<!-- v4951 (the ship): the origin notice every WebGPU page carries; on a LAN address navigator.gpu is absent because the page is not a secure context, and this says so. -->
+<script type="module" src="/ui/originNotice.js"></script>
 </body>
 </html>

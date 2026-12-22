@@ -1,0 +1,214 @@
+{
+ "gate": "tools/ship/spriteStackP-selfcheck.mjs",
+ "at": "2026-12-21",
+ "tables": [
+  {
+   "title": "the 39 registered rows and what holds them here",
+   "columns": [
+    "id",
+    "price",
+    "where it is read"
+   ],
+   "rows": [
+    [
+     "PA1",
+     90,
+     "this gate (hard)"
+    ],
+    [
+     "PA2",
+     80,
+     "this gate (hard)"
+    ],
+    [
+     "PA3",
+     92,
+     "this gate (hard)"
+    ],
+    [
+     "PA4",
+     90,
+     "the Run gate"
+    ],
+    [
+     "PA5",
+     75,
+     "the Run gate"
+    ],
+    [
+     "PA6",
+     70,
+     "the Run gate"
+    ],
+    [
+     "PA7",
+     80,
+     "the Run gate"
+    ],
+    [
+     "PA8",
+     55,
+     "the Run gate"
+    ],
+    [
+     "PA9",
+     60,
+     "the Run gate"
+    ],
+    [
+     "PA10",
+     45,
+     "the Run gate"
+    ],
+    [
+     "PA11",
+     55,
+     "the Run gate"
+    ],
+    [
+     "PA12",
+     70,
+     "the Run gate"
+    ],
+    [
+     "PB1",
+     92,
+     "this gate (hard)"
+    ],
+    [
+     "PB2",
+     90,
+     "the Run gate"
+    ],
+    [
+     "PB3",
+     90,
+     "the Run gate"
+    ],
+    [
+     "PB4",
+     65,
+     "the Run gate"
+    ],
+    [
+     "PB5",
+     70,
+     "the Run gate"
+    ],
+    [
+     "PB6",
+     75,
+     "the Run gate"
+    ],
+    [
+     "PB7",
+     55,
+     "the Run gate"
+    ],
+    [
+     "PB8",
+     55,
+     "the Run gate"
+    ],
+    [
+     "PB9",
+     50,
+     "the Run gate"
+    ],
+    [
+     "PB10",
+     60,
+     "the Run gate"
+    ],
+    [
+     "PB11",
+     35,
+     "the Run gate"
+    ],
+    [
+     "PB12",
+     75,
+     "the Run gate"
+    ],
+    [
+     "PB13",
+     45,
+     "a person's words"
+    ],
+    [
+     "PC1",
+     95,
+     "this gate (hard)"
+    ],
+    [
+     "PC2",
+     88,
+     "this gate (hard)"
+    ],
+    [
+     "PC3",
+     60,
+     "the Run gate"
+    ],
+    [
+     "PC4",
+     60,
+     "the Run gate"
+    ],
+    [
+     "PC5",
+     60,
+     "the Run gate"
+    ],
+    [
+     "PC6",
+     55,
+     "the Run gate"
+    ],
+    [
+     "PC7",
+     92,
+     "the Run gate"
+    ],
+    [
+     "PC8",
+     55,
+     "a person's words"
+    ],
+    [
+     "PH1",
+     60,
+     "the round's records"
+    ],
+    [
+     "PH2",
+     85,
+     "the round's records"
+    ],
+    [
+     "PH3",
+     85,
+     "the round's records"
+    ],
+    [
+     "PH4",
+     60,
+     "the round's records"
+    ],
+    [
+     "PH5",
+     80,
+     "the round's records"
+    ],
+    [
+     "PH6",
+     85,
+     "the round's records"
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

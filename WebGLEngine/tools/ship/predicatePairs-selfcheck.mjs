@@ -36,6 +36,11 @@
 //      to find vanishes from the census AND the ratchet notices the adjudicated entry is now unmatched.
 //   D. scanned comments for calls again -> a predicate whose comment mentions fs.readFileSync is dropped.
 "use strict";
+// v4951 (the ship) -- section 1's Jaccard row restated as the exact relation (Jaccard = |licence| / |paper| under containment), and the vendored-licence count 34 -> 37.
+// SABOTAGES on tools/ship/predicatePairs.mjs's relate(), each restored md5-identical, exit codes read:
+//   PJ1 Jaccard computed over the smaller set (it becomes the overlap)  -> 1 RED (the Jaccard row, by name)
+//   PJ2 Jaccard's union off by one (11/23 = 0.48)                      -> 1 RED (the same row) -- the old `< 0.5` bound would have passed this one
+
 import fs from "node:fs";
 import path from "node:path";
 import url, { fileURLToPath } from "node:url";
@@ -75,9 +80,14 @@ console.log("\n1. VALIDATED ON THE PAIR v4418 FOUND BY HAND, in both of its stat
     ok("!! ...and the SAME pair after the fix reads as containment, so the repair is visible in the measure",
         now.shape === "containment" && now.overlap === 1 && now.onlyA.length === 0,
         `overlap ${(now.overlap * 100).toFixed(0)}%, every licence is paperwork and ${now.onlyB.length} paper files are not licences`);
-    ok("...and the measure is OVERLAP, not Jaccard: containment scores 1.0 where Jaccard scores 0.35",
-        now.overlap === 1 && now.jaccard < 0.5,
-        `overlap 1.00, jaccard ${now.jaccard.toFixed(2)} -- Jaccard punishes a hierarchy for being a hierarchy`);
+    // v4951 (the ship) -- THIS ROW READ `now.jaccard < 0.5` UNDER A LABEL SAYING 0.35, and went red at exactly 0.50: render/tsnc-LICENSE.txt (the TSNC decoder's
+    // licence, merged at the ship) is one new basename in BOTH sets, 10/21 -> 11/22. The label had drifted from 0.35 to 0.48 with nobody told, because the bound was an
+    // illustration and not the claim. The claim is a relation, so it is stated as one: under containment Jaccard IS |licence| / |paper|, strictly below the overlap's 1.0
+    // whenever paperwork holds anything that is not a licence -- exact, not a looser number.
+    const nA = PP.accepts(isLicenceFile, CORPUS).length, nB = PP.accepts(isPaperFile, CORPUS).length;
+    ok("...and the measure is OVERLAP, not Jaccard: containment scores 1.0 where Jaccard scores |licence| / |paper|, which is less than 1",
+        now.overlap === 1 && nA < nB && Math.abs(now.jaccard - nA / nB) < 1e-12,
+        `overlap 1.00, jaccard ${now.jaccard.toFixed(2)} = ${nA}/${nB} -- Jaccard punishes a hierarchy for being a hierarchy`);
     ok("...and raw agreement is useless here, which is why it is not used",
         CORPUS.filter((s) => isLicenceFile(s) === isPaperFile(s)).length / CORPUS.length > 0.99,
         "these two agree on 99% of filenames by both saying NO -- two predicates that reject almost everything " +
@@ -167,8 +177,11 @@ console.log("\n4. the widest rule in the tree, checked in the direction nobody c
     // v4895: 28 -> 29, the snowflow body's LICENSE -- Noniv/snowflow_demo's MIT grant, vendored byte for byte by the snow GPU lift; a new body's licence, landing in the bake as this row expects.
     // v4933: 29 -> 30, vendor/smaa/LICENSE -- PlayCanvas's MIT grant, beside the SMAA lookup tables the anti-aliasing pass reads (vendor/smaa/PROVENANCE.md); a new body's licence, landing in the bake as this row expects.
     // v4939: 30 -> 32, vendor/atlantis/LICENSE and vendor/abyssal-garden/LICENSE -- noniv/atlantis's and the abyssal-garden's MIT grants, vendored byte for byte by the garden lift (world/reachedLicences.mjs names both); two new bodies' licences, landing in the bake as this row expects. vendor/vonreyn2017 left in the same round and carried no licence file, so it moves nothing here.
+    // v4950: 32 -> 34, vendor/hyparquet/LICENSE and vendor/hyparquet-compressors/LICENSE -- hyparam's MIT grants, vendored by the fly-brain line (world/vendoredLicences.mjs names both); two new bodies' licences, landing in the bake as this row expects.
+    // v4951 (the ship merge): 34 -> 37, vendor/nightglass-afterstrike/LICENSE, vendor/openultron/LICENSE and vendor/openultron/NOTICE -- the Afterstrike effects' and OpenUltron's grants, vendored by
+    // their lines with the orrery's records (read off orrery.json against main d46faf494, body by body); three new licence files, landing in the bake as this row expects.
     ok("!! ...and the constraint costs the rule NOTHING: every vendored licence is still matched",
-        vendorLicences === 32, `${vendorLicences} of 32 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
+        vendorLicences === 37, `${vendorLicences} of 37 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
     ok("...and one owner holds the rule, so the two copies cannot drift",
         // NOT a source pattern -- the first version of this row matched the exact `export { x } from "y"` line
         // and went red the moment that had to become an import plus an export, which it did, because a

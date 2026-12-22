@@ -422,6 +422,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "bomber.html",
         "dogfight.html",
         "space-battleship.html",
+        "tools/ship/afterstrikeBomber-selfcheck.mjs",   // 2026-12-21: imports vendor/three to check the attacks' turned group
         "tools/ship/treeRead-selfcheck.mjs",
         "ai-bridge/ensureThree.js",
         "ai-bridge/server.js",
@@ -560,6 +561,42 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // vendored module and draws its run with it, and render/xmasPack.mjs, the Christmas pack's part table, loads three's GLTFLoader to read the downloaded pack.
         "render/xmasPack.mjs",
         "sleigh.html",
+        // Round C -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack.html maps "three" to the vendored module and
+        // draws the stacks with it, and the two sprite-stack gates import it to voxelise the demo group (tools/ship/spriteStack-selfcheck.mjs) and to build the three.js geometry in node.
+        "sprite-stack.html",
+        "tools/ship/spriteStack-selfcheck.mjs",
+        "tools/ship/spriteStackRun-selfcheck.mjs",
+        // Round F -- TWO ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the perspective stack's pure gate imports three to voxelise the demo group, and the scale Run gate does
+        // the same and draws N stacks with the three.js side in a headless page.
+        "tools/ship/spriteStackPersp-selfcheck.mjs",
+        "tools/ship/spriteStackScaleRun-selfcheck.mjs",
+        // Round J -- ONE ARRIVAL, by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the sprite-stacking Run gate voxelises the Round C demo group with three, as the two Round F gates above do,
+        // and draws the depth-range ladder, the walk, the four models and the clock jobs with the three.js side in a headless page.
+        "tools/ship/spriteStackJRun-selfcheck.mjs",
+        // Round K -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the pure gate voxelises the models and the stand-ins with three, the two Run gates voxelise the demo group and draw the visibility, perspective and
+        // ladder jobs with the three.js side in a headless page, and sprite-stack-table.html maps "three" to the vendored module and draws the pinball table both ways.
+        "sprite-stack-table.html",
+        "tools/ship/spriteStackK-selfcheck.mjs",
+        "tools/ship/spriteStackKSRun-selfcheck.mjs",
+        "tools/ship/spriteStackKVRun-selfcheck.mjs",
+        // Round L -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-lab.html maps "three" to the vendored module and draws five panels of sprite stacking,
+        // the pure gate voxelises the models with three and reads the front door's panel logic, and the two Run gates voxelise the demo group with three and draw the table scene's cost cells and the lab page in a headless page.
+        "sprite-stack-lab.html",
+        "tools/ship/spriteStackL-selfcheck.mjs",
+        "tools/ship/spriteStackLRun-selfcheck.mjs",
+        "tools/ship/spriteStackOvRun-selfcheck.mjs",
+        // Round M -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-tight.html maps "three" to the vendored module and draws the default and the tight sprite-stack scene side by side,
+        // the pure gate voxelises the models with three to read the tight rects of the merged atlas, and the Run gate voxelises the demo group with three and draws the tight and reversed-order scenes in a headless page.
+        "sprite-stack-tight.html",
+        "tools/ship/spriteStackM-selfcheck.mjs",
+        "tools/ship/spriteStackMRun-selfcheck.mjs",
+        // 2026-12-21 (Round P) -- FIVE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck, which read three at 140 against 135 with no other body moved): sprite-stack-adapters.html and sprite-stack-world.html map "three" to the vendored module and draw the scale ladder, the flicker walk and the world scene,
+        // sprite-stack-adapters-standalone.html carries the vendored three.core.js and three.module.js inline as module text (the one-file page for Keith's laptop, built by the standalone tool), the pure gate voxelises the models with three, and the Run gate imports three inside its headless page to draw the ladder, the walk and the scene.
+        "sprite-stack-adapters-standalone.html",
+        "sprite-stack-adapters.html",
+        "sprite-stack-world.html",
+        "tools/ship/spriteStackP-selfcheck.mjs",
+        "tools/ship/spriteStackPRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -857,6 +894,29 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // v4410 case this record exists for, and the positional rule's `joined` kind is what finds it.
     "mikktspace": Object.freeze([
         "tools/mesh/mikktRef.mjs",
+    ]),
+    // v4950 -- vendor/hyparquet and vendor/hyparquet-compressors arrived with the fly-brain branch (the H142 loader of the FlyWire parquet files), and neither had an entry, which importPosition-selfcheck and
+    // orreryEjecta-selfcheck named at the step-4b grade, each body by name. Measured with this module's own dependantsOf over the merged tree, every hit an import (importPosition's census: 3 import, 0 of the other kinds):
+    // brain/flywireData.mjs imports hyparquet; fly-brain.html and the head-to-head gate import hyparquet-compressors. Recorded here, not excused.
+    "hyparquet": Object.freeze([
+        "brain/flywireData.mjs",
+    ]),
+    "hyparquet-compressors": Object.freeze([
+        "fly-brain.html",
+        "tools/ship/headToHead142-selfcheck.mjs",
+    ]),
+    // 2026-12-21 -- vendor/openultron (codewithnitish01/openultron's neural orb, Apache-2.0) arrived as the "ultron"
+    // avatar choice. Its importers: the page that draws it, its gate, and orreryAuthor's gate (its LICENSE is that gate's Apache fixture). ui/openUltronDrive.mjs names the directory
+    // only in a comment, which the scan strips, so it is not one. Read off this gate.
+    // 2026-12-21 -- vendor/nightglass-afterstrike (kevintngo/nightglass-afterstrike, MIT): bomber.html's Afterstrike effects, and their gate.
+    "nightglass-afterstrike": Object.freeze([
+        "bomber.html",
+        "tools/ship/afterstrikeBomber-selfcheck.mjs",
+    ]),
+    "openultron": Object.freeze([
+        "openultron-orb.html",
+        "tools/ship/openUltronOrb-selfcheck.mjs",
+        "tools/ship/orreryAuthor-selfcheck.mjs",   // reads vendor/openultron/LICENSE as the Apache-2.0 fixture for holderFrom's terms rule
     ]),
 });
 

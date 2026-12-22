@@ -68,9 +68,32 @@ function inLicenceNotice(raw, index) {
            /Permission is hereby granted|THE SOFTWARE IS PROVIDED|WITHOUT WARRANTY|SPDX-License-Identifier/.test(block);
 }
 
+/** A Python target with its `#` comments and docstrings removed -- the instrument a .py file needs, because codeOnly reads
+ *  JavaScript. Quote-aware per line so a `#` inside a string is kept; a triple-quoted block is blanked whole, so a pin
+ *  satisfied ONLY by a docstring or a comment still reads as absent here and stays GENUINE. */
+function pyCode(raw) {
+    const noDoc = String(raw).replace(/("""|\'\'\')[\s\S]*?\1/g, "");
+    return noDoc.split("\n").map((l) => {
+        let q = null;
+        for (let i = 0; i < l.length; i++) {
+            const c = l[i];
+            if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+            if (c === "'" || c === '"') { q = c; continue; }
+            if (c === "#") return l.slice(0, i);
+        }
+        return l;
+    }).join("\n");
+}
+
 /** A flagged case is EXEMPT when the instrument, not the gate, explains it. Each reason is decidable. */
-function exemptReason(targetRel, body, raw, index, hit) {
+function exemptReason(targetRel, body, raw, index, hit, re) {
     if (/\.html?$/.test(targetRel)) return "target is HTML and codeOnly is a JavaScript instrument";
+    // v4950 -- *** A PYTHON TARGET IS THE SAME SHAPE AS AN HTML ONE, WITH THE CHECK THE HTML RULE DOES NOT MAKE. *** headToHead164 and 165
+    // pin the Brian2 scripts they ship (tools/ship/headToHead164Brian2.py, 165Brian2.py) with code-idiom regexes, and codeOnly -- a
+    // JavaScript stripper -- cannot read Python, so it reported four of them as passing on a comment. They do not: read with the
+    // Python instrument (pyCode: `#` comments and docstrings removed) every one still matches, which is decided from the TARGET and not
+    // from the name of the gate. A pin satisfied only by a comment or a docstring does not match pyCode and stays GENUINE (fixture row below).
+    if (re && /\.py$/.test(targetRel) && re.test(pyCode(raw))) return "target is Python, which codeOnly (a JavaScript instrument) cannot read, and the Python code with its comments and docstrings removed still matches the pin";
     if (/\\\/\\\*|\/\*/.test(body)) return "the regex hunts a comment deliberately";
     // *** AN ASSERTION NO CODE COULD SATISFY IS NOT AN ASSERTION ABOUT CODE. ***
     // Found at v4571, by running this gate for the first time in a long while -- it costs 9.6 s against a
@@ -143,7 +166,7 @@ for (const g of gates) {
         if (!re.test(raw) || re.test(codeOnly(raw))) continue;              // fine either way
         const relTarget = path.relative(ENG, cand).replace(/\\/g, "/");
         const hit = raw.match(re);
-        const why = exemptReason(relTarget, body, raw, hit ? hit.index : -1, hit ? hit[0] : "");
+        const why = exemptReason(relTarget, body, raw, hit ? hit.index : -1, hit ? hit[0] : "", re);
         flagged.push({ g, body: body.slice(0, 46), target: relTarget, why });
         if (!why) genuine.push({ g, body: body.slice(0, 46), target: relTarget });
     }
@@ -169,6 +192,24 @@ ok("!! NO gate passes on a comment",
         Object.entries(reasons).map(([k, n]) => n + " " + k).join("; ") +
         ". Each is checked by reading the target, not by matching a filename against an allow-list -- so a new " +
         "case in a new file is judged rather than waved through");
+
+    // SABOTAGED: pyCode made to keep comments -> 1 RED (the fixture row, by name); pyCode made to blank everything -> 3 RED (the census, the reasons row, the fixture row); restored md5-identical.
+    // v4950 -- THE PYTHON RULE, SHOWN BOTH WAYS ON FIXTURES, because on this tree every Python pin is genuinely in code and the branch that
+    // refuses a comment would otherwise never run. The same regex against (a) a code line, (b) a # comment, (c) a docstring, (d) a # inside a string.
+    {
+        const re = /M\.run_trial\(exc, \[\]/;
+        const asCode = "import brian2\nM.run_trial(exc, [], [], comp)\n";
+        const asComment = "import brian2\n# M.run_trial(exc, [], [], comp)\nx = 1  # M.run_trial(exc, [], [])\n";
+        const asDoc = "def f():\n    \"\"\"M.run_trial(exc, [], [])\"\"\"\n    return 1\n";
+        const inString = "s = 'a # b'; M.run_trial(exc, [], [])\n";
+        ok("!! the Python rule exempts a pin that matches the code, and REFUSES one a comment or a docstring alone satisfies",
+            !!exemptReason("tools/ship/x.py", "b", asCode, 0, "", re) && exemptReason("tools/ship/x.py", "b", asComment, 0, "", re) === null &&
+            exemptReason("tools/ship/x.py", "b", asDoc, 0, "", re) === null && !!exemptReason("tools/ship/x.py", "b", inString, 0, "", re),
+            "code line: exempt; a `#` comment (whole line or trailing): GENUINE; a docstring: GENUINE; a `#` inside a string, then code: exempt. A JavaScript target with the same text is not touched by this rule");
+        ok("...and the rule does not reach a JavaScript target",
+            exemptReason("tools/ship/x.mjs", "b", asCode, 0, "", re) === null,
+            "the .py extension is the only door; a .mjs passing on a comment is still the defect this file hunts");
+    }
 
     ok("!! and the flagged set is NOT empty, so the detector is not merely silent",
         flagged.length > 0,

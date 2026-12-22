@@ -101,6 +101,116 @@
    "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
   },
   {
+   "round": "125",
+   "priority": 7,
+   "hours": 0.75,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO's whole step on the GPU with one readback per step (physics/learned/nedoResident.mjs) against H119's per-iteration path and JavaScript at 21, 41 and 81 a side, 10 and 20 iterations",
+   "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter"
+  },
+  {
+   "round": "132",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H131's exact-gradient resident step graded by H131's checks on real hardware",
+   "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter"
+  },
+  {
+   "round": "133",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the physics lab's own cloth (HANG, TWIST) on the resident step against the per-iteration path it replaced, timed on real hardware",
+   "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter"
+  },
+  {
+   "round": "134",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO's network in five dispatches (physics/learned/nedoWgslFused.mjs) against H119's seventeen, bit-identity then time",
+   "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+  },
+  {
+   "round": "139",
+   "priority": 7,
+   "hours": 0.25,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: self-contact on the resident step against the lab's per-iteration GPU-DAT path, timed on real hardware (H136 measured only SwiftShader)",
+   "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter"
+  },
+  {
+   "round": "140",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: where the resident step lost its speed since H125 (gradient, scene, the lab's wrapper, the harness), timed on real hardware",
+   "note": "H140: arms A-G (H125's sheet; TWIST 20, HANG 10: resident direct, nedo and exact gradient; the lab's resident; lab per-iteration fused and wide) + H125's harness; NOT RUN on software"
+  },
+  {
+   "round": "141",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the whole-brain fly LIF model (138,639 neurons, 15M connections, random) on a real card: GPU = CPU spikes, and ms per step against real time",
+   "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software"
+  },
+  {
+   "round": "142",
+   "priority": 7,
+   "hours": 1.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: Shiu et al. 2024's sugar GRNs -> MN9 on the real FlyWire v783 graph, fetched hash-pinned to ~/.swek/flywire (never into the tree)",
+   "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz"
+  },
+  {
+   "round": "143",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: skipping neurons at rest (flysim's active set and snap) on the real FlyWire graph, GPU and CPU, with H142's sugar stimulus",
+   "note": "H143: GPU A plain, B read-first, C + snap 1e-6; CPU F full, S active set; 10,000 steps each; B must equal A bit for bit; uses H142's data folder"
+  },
+  {
+   "round": "145",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: fly-brain.html in headless Chromium on the hardware adapter, handed the real FlyWire files, its own model run against H142's trials",
+   "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder"
+  },
+  {
+   "round": "148",
+   "priority": 7,
+   "hours": 1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: fly-brain.html's live view timed end to end on the hardware adapter at 90, 900 and Fastest steps a frame, the real FlyWire files loaded",
+   "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

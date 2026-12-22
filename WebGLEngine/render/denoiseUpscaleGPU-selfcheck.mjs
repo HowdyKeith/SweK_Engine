@@ -195,6 +195,14 @@
 //   red each; M5 the quarter pack dispatching the half pack -> 2 red; M1 the pack over 15, M2 the pack three rows, M9 packUniform
 //   ignoring its scale -> 3 red each; M4 setUT ignoring the scale -> 4 red. The ?ut=q pilot row was red on its first run: the page's
 //   upscaler switch answered "chain" before the URL was read (it knows ?ut=1 and ?ut=0 only), so ?ut=q is now read first.
+// ROUND 97 (section 215), U_TN in the chain, 2026-12-18, each restored byte-identical: P6 the section 215 line carrying the loop pack's sum, P7
+//   the parity row held to U_TH's CPU image -> 1 red each; P5 the page running U_TH for ?ut=n -> 2 red. A first P7 that changed nothing was replaced
+//   before it ran. With SWEK_HALFCHAIN_RIGSIZE=1 on SwiftShader the rig size's ?ut=n drive printed the section 215 line and readH97 read it (ratio
+//   1.316 on a CPU's times); section 93's row was red there, as it is on any software adapter (the full-size network over its cap).
+// SECTION 216, THE SWITCH (Keith's yes, 2026-12-20), each restored byte-identical, against this gate, denoiseLearnedUpscaleGPU-selfcheck and
+//   temporalLive-selfcheck: Y4 utLabel naming U_TN as U_TH, Y5 one label back on ?ut=n, Y6 and Y7 the section 172 / 174 line without its
+//   round-72 condition (no SwiftShader drive tells them apart, so a source row was added before the run), Y8 the worker's fallback U_TN -> 1 red
+//   each; Y3 the page's select back on U_TH -> 2 red; Y2 the Windows/ 1080 key on U_TH -> 3 red; Y1 the win32/ 1080 key on U_TH -> 4 red.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -660,18 +668,29 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 "section 126: the accumulation by default -- " + ["accum", "accumT"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     (K.temporal && K.temporalUntiled ? `; the half-size chain with its history tiled ${K.temporal.ms.toFixed(3)} ms, untiled ${K.temporalUntiled.ms.toFixed(3)} ms` : "; no sum: a part was not measured"),
                 // round 75 (section 172): U_TH after the history, its passes, and the chain with it beside the chain with its history
-                K.temporalUT ? "section 172: U_TH after the history -- " + ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
+                // section 216 (Keith's yes, 2026-12-20): the 1080 class's default net is U_TN now, so these two lines are U_TH's only where the default
+                // drive ran round 72's file -- elsewhere they say which net ran, and readH75 / readH76 read no time from them
+                K.temporalUT && K.ut === "render/upscale-net-r72.json" ? "section 172: U_TH after the history -- " + ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     `; the half-size chain with its history and U_TH ${K.temporalUT.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUT.ms / K.temporal.ms).toFixed(3)} x`
+                    : K.temporalUT ? `section 172: U_TH after the history -- not this adapter's default net (${K.ut} on ${K.pageKey || "no key"})`
                     : `section 172: U_TH after the history -- off on this adapter (${K.pageKey || "no key"})`,
                 // round 76 (section 174): the coalesced pack beside round 75's, and the chain with U_TH on it
-                K.temporalUTF ? "section 174: the coalesced pack -- " + ["packH", "packHF"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
+                K.temporalUTF && K.ut === "render/upscale-net-r72.json" ? "section 174: the coalesced pack -- " + ["packH", "packHF"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     `; the half-size chain with its history and U_TH ${K.temporalUTF.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUTF.ms / K.temporal.ms).toFixed(3)} x`
+                    : K.temporalUTF ? `section 174: the coalesced pack -- U_TH not this adapter's default net (${K.ut} on ${K.pageKey || "no key"})`
                     : `section 174: the coalesced pack -- U_TH off on this adapter (${K.pageKey || "no key"})`,
                 // round 90 (section 199): U_TQ in the chain, where ?ut=q asked -- its passes, and the chain with it beside the chain with its history
                 K.temporalUTQ ? "section 199: U_TQ in the chain -- " + ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     `; the half-size chain with its history and U_TQ ${K.temporalUTQ.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUTQ.ms / K.temporal.ms).toFixed(3)} x on ${K.pageKey || "no key"}`
                     : "section 199: U_TQ in the chain -- not asked (?ut=q)"];
         };
+        // round 97 (section 215): U_TN in the chain, from a ?ut=n drive (KN), its passes and the chain with it (the coalesced pack, the chain's default)
+        // beside the chain with its history; the chain with U_TH from the same run's default drive (K) where U_TH ran there -- the line readH97 reads
+        const utnLine = (KN, K) => KN && KN.temporalUTF && KN.ut === "render/upscale-net-r95n.json"
+            ? "section 215: U_TN in the chain -- " + ["accumU", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"].map((k) => `${k} ${fine(KN.chain.steps[k]) ? KN.chain.steps[k].ms.toFixed(3) + " ms (" + KN.chain.steps[k].clock + ")" : "not measured"}`).join("; ") +
+              `; the half-size chain with its history and U_TN ${KN.temporalUTF.ms.toFixed(3)} ms, with its history ${KN.temporal.ms.toFixed(3)} ms, ratio ${(KN.temporalUTF.ms / KN.temporal.ms).toFixed(3)} x` +
+              (K && K.temporalUTF && K.ut === "render/upscale-net-r72.json" ? `; with U_TH ${K.temporalUTF.ms.toFixed(3)} ms, U_TN over U_TH ${(KN.temporalUTF.ms / K.temporalUTF.ms).toFixed(3)} x` : "; U_TH not run on this adapter") + ` on ${KN.pageKey || "no key"}`
+            : "section 215: U_TN in the chain -- not asked (?ut=n)";
         ok("!! the page timed every step of the chain and both networks at its pilot size -- each a positive time on a named clock, the table shown, no page error",
             pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 34 && !pg.pageErrors.length,
             pg.ok ? (pg.result?.status || "").slice(0, 200) : pg.reason);
@@ -792,6 +811,16 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 /^section 199: U_TQ in the chain -- accumU/.test(l199) && n(/with its history and U_TQ ([0-9.]+) ms/, l199) === at3(JQ.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l199) === at3(JQ.temporal) &&
                 rigLines(J)[15] === "section 199: U_TQ in the chain -- not asked (?ut=q)",
                 pq.ok ? l199 : pq.reason);
+            // round 97 (section 215): the pilot again with ?ut=n -- U_TN in U_TH's place, U_TH's passes and sums, and the section 215 line
+            const pn = await drive("128x72", 540000, "&ut=n");
+            let JN = null; try { JN = JSON.parse(pn.result?.json || "null"); } catch {}
+            const sn = JN && JN.chain && JN.chain.steps, UTNS = ["accumU", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"], l215 = utnLine(JN, J);
+            ok("!! round 97: with ?ut=n the page runs round 95's U_TN, and the chain with it is the chain with its history, the final pass out and U_TH's passes (the coalesced pack) in -- each one pass on the history's clock; U_TQ's sum is not made; the section 215 line carries both sums",
+                pn.ok && !!JN && JN.ut === "render/upscale-net-r95n.json" && !!JN.temporalUTF && !!JN.temporalUT && !JN.temporalUTQ && UTNS.every((k) => fine(sn[k]) && sn[k].clock === sn.hits.clock) &&
+                Math.abs(JN.temporalUTF.ms - (JN.temporal.ms - sn.final.ms + UTNS.reduce((q2, k) => q2 + sn[k].ms, 0))) < 1e-9 &&
+                /^section 215: U_TN in the chain -- accumU/.test(l215) && n(/with its history and U_TN ([0-9.]+) ms/, l215) === at3(JN.temporalUTF) && n(/, with its history ([0-9.]+) ms/, l215) === at3(JN.temporal) &&
+                utnLine(J, J) === "section 215: U_TN in the chain -- not asked (?ut=n)" && utnLine(null, J) === "section 215: U_TN in the chain -- not asked (?ut=n)",
+                pn.ok ? l215 : pn.reason);
             ok("  round 55: the chain with its history on the plain accumulation (temporalUntiled) is the default's sum with accum in accumT's place, and the rig's section 126 line carries accum, accumT and both chains",
                 !!J.temporalUntiled && Math.abs(J.temporalUntiled.ms - (J.temporal.ms - st.accumT.ms + st.accum.ms)) < 1e-9 && Math.abs(J.temporalUntiled.ms - (hb + hist.reduce((a, k) => a + st[k].ms, 0))) < 1e-9 &&
                 /^section 126: /.test(l126 || "") && n(/accum ([0-9.]+) ms/, l126) === at3(st.accum) && n(/accumT ([0-9.]+) ms/, l126) === at3(st.accumT) &&
@@ -824,6 +853,14 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             ok("!! section 199: at 1920 x 1080 with ?ut=q the page ran U_TQ in the chain -- round 87's net, its seven passes timed -- and printed the line readH90 reads",
                 rq.ok && !!KQ && KQ.ut === "render/upscale-net-r87.json" && !!KQ.temporalUTQ && ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KQ.chain.steps[k])) && /with its history and U_TQ [0-9.]+ ms, with its history [0-9.]+ ms/.test(lq || ""),
                 rq.ok ? (lq || (rq.result?.status || "").slice(0, 200)) : rq.reason);
+            // round 97 (section 215): the rig's size once more with ?ut=n -- U_TN in the chain on every adapter, the line readH97 reads, U_TH's sum from K
+            const rn = await drive("1920x1080", 1500000, "&ut=n");
+            let KN = null; try { KN = JSON.parse(rn.result?.json || "null"); } catch {}
+            const ln = KN && KN.temporalUTF ? utnLine(KN, K) : null;
+            if (ln) say(ln);
+            ok("!! section 215: at 1920 x 1080 with ?ut=n the page ran U_TN in the chain -- round 95's net, its passes timed -- and printed the line readH97 reads",
+                rn.ok && !!KN && KN.ut === "render/upscale-net-r95n.json" && !!KN.temporalUTF && ["accumU", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"].every((k) => fine(KN.chain.steps[k])) && /with its history and U_TN [0-9.]+ ms, with its history [0-9.]+ ms/.test(ln || ""),
+                rn.ok ? (ln || (rn.result?.status || "").slice(0, 200)) : rn.reason);
         }
     }
 }
@@ -1056,6 +1093,33 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
             wy <= 1e-4 && moved > N * N && Q.btY.every((v, i) => Object.is(v, Q.plainY[i])), `worst ${wy.toExponential(2)}; ${moved} of ${N * N * 3} values corrected`);
         ok("  ...a size that does not divide by 4 is refused for U_TQ, and a net naming a scale other than 4 by setUT", /divides by 4/.test(Q.odd || "") && /U_TQ \(scale 4\)/.test(Q.badScale || ""));
     }
+    // ---- ROUND 97 (section 215): U_TN in the chain -- round 95's committed weights (its candidate), not a seeded net, on the same fixture ----------
+    const trn = JSON.parse(fs.readFileSync(path.join(ENG, TG.UTN_NET), "utf8")), Un = decodeNet(trn.runs.find((r) => r.seed === trn.candidate).net);
+    const yN = compositeEmitters(T.temporalUpscale(Un, x, N, N).y, full);
+    const qn = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 600000, args: { pl: { ...pl, net: enc(Un) } }, script: `async (a) => {
+        const P = a.pl, { requestDevice } = await import("/gfx/device.js"), { DenoiseUpscaleGPU } = await import("/render/denoiseUpscaleGPU.mjs");
+        const cv = document.createElement("canvas"); cv.width = 8; cv.height = 8;
+        const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true }), errs = [];
+        if (dev.gpu && dev.gpu.addEventListener) dev.gpu.addEventListener("uncapturederror", (e) => errs.push(String(e.error && e.error.message).slice(0, 200)));
+        const g = new DenoiseUpscaleGPU(dev), fr = P.frames.map((f) => ({ y: Float64Array.from(f.y), shift: f.shift }));
+        const geo = P.geo.map((x) => ({ pos: Float64Array.from(x.pos), nrm: Float64Array.from(x.nrm), obj: Int32Array.from(x.obj) })), full = { cov: Float64Array.from(P.full.cov), E: Float64Array.from(P.full.E) };
+        g.setUT({ layers: P.net.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) });
+        const r = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true }), plain = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full });
+        const A = (x) => Array.from(x);
+        return { y: A(r.ut.y), xh: A(r.ut.xh), plainY: A(plain.y), btY: A(r.y), pack: r.ut.pack, errs };
+    }` });
+    if (qn.skipped) console.log("  SKIP  " + qn.reason);
+    else if (!qn.ok || !qn.result) ok("!! section 215: the device ran U_TN after the history", false, `${qn.reason || "no result"} ${JSON.stringify(qn.pageErrors || []).slice(0, 300)}`);
+    else {
+        const Q = qn.result, rel = (u, v) => { let w = 0; for (let i = 0; i < u.length; i++) w = Math.max(w, Math.abs(u[i] - v[i]) / (1 + Math.abs(v[i]))); return w; };
+        const wx = rel(Q.xh, xh), wy = rel(Q.y, yN); let moved = 0, apart = 0; for (let i = 0; i < yN.length; i++) { if (Math.abs(Q.y[i] - Q.plainY[i]) > 1e-6) moved++; if (Math.abs(yN[i] - yCPU[i]) > 1e-6) apart++; }
+        // the line readH97 reads: U_TN's parity on this adapter, its two worst relative errors
+        say(`section 215: U_TN's parity -- the packed input ${wx.toExponential(3)}, the image ${wy.toExponential(3)}`);
+        ok("!! section 215: with U_TN's committed weights the chain's packed half-size input is halfInput of temporalInput's 17 channels within 1e-5, on the coalesced pack, no WebGPU error",
+            !Q.errs.length && Q.pack === "fast" && wx <= 1e-5 && Q.xh.length === (N / 2) * (N / 2) * 17 && trn.round === 95 && trn.config.loss === "crop", `packed input ${wx.toExponential(2)}; ${Q.errs.join("; ")}`);
+        ok("!! ...and the chain's U_TN image is compositeEmitters(temporalUpscale(U_TN, x)) within 1e-4 -- not Bt's, not U_TH's -- and Bt's own composite is unchanged",
+            wy <= 1e-4 && moved > N * N && apart > N && Q.btY.every((v, i) => Object.is(v, Q.plainY[i])), `worst ${wy.toExponential(2)}; ${moved} of ${N * N * 3} values corrected; ${apart} apart from U_TH's`);
+    }
     { const Sx = makeScene("R", 990000), ex = cameraPath(Sx).eyes[3], pu = UG.packUniform(Sx, ex, 64, 48, 4), u32 = new Uint32Array(pu.buffer), p2 = UG.packUniform(Sx, ex, 64, 48);
       ok("  round 90: packUniform at scale 4 is the quarter and full sizes (the rest as at scale 2), and both new passes validate",
           [16, 12, 64, 48].every((v, i) => u32[i] === v) && pu.slice(16).every((v, i) => v === p2[16 + i]) && validateWgsl(UG.PACKQ_FAST_WGSL).length === 0 && validateWgsl(UG.UPHOLDQ_COMP_WGSL).length === 0); }
@@ -1066,15 +1130,31 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     ok("  round 76: the coalesced pack's dispatch at 960 x 540 x 17 is within 65535 groups a dimension and covers every value; its text is PACKH_WGSL's up to the entry point",
         px <= 65535 && px * py * UG.PACKH_FAST_GROUP >= 960 * 540 * 17 && UG.PACKH_SHARED.length > 500 && UG.PACKH_FAST_WGSL.startsWith(UG.PACKH_SHARED) && UG.PACKH_WGSL.startsWith(UG.PACKH_SHARED) &&
         /xh\[i\] = \(chan\(a, k\) \+ chan\(b, k\) \+ chan\(c, k\) \+ chan\(d, k\)\) \/ 4\.0;/.test(UG.PACKH_FAST_WGSL), `${px} x ${py} groups`);
-    // section 200 put the Intel class on, with U_TQ: this row read "off for the Intel" until then
-    ok("  UTH_BY_ADAPTER: on for the 1080 class (section 171) and, since section 200, the Intel class; off for an unmeasured adapter; UT_NET_BY_ADAPTER names U_TH for the 1080 and U_TQ for the Intel, a net for every key; UTH_NET round 72's file",
+    // section 200 put the Intel class on, with U_TQ: this row read "off for the Intel" until then; section 216 (Keith's yes, 2026-12-20) gave the
+    // 1080 class U_TN: it read U_TH for the 1080 until then
+    ok("  UTH_BY_ADAPTER: on for the 1080 class (section 171) and, since section 200, the Intel class; off for an unmeasured adapter; UT_NET_BY_ADAPTER names U_TN for the 1080 (section 216) and U_TQ for the Intel, a net for every key; UTH_NET round 72's file",
         TG.uthFor("win32/nvidia/pascal") && TG.uthFor("Windows/nvidia/pascal") && TG.uthFor("win32/intel/gen-9") && TG.uthFor("Windows/intel/gen-9") &&
-        TG.utNetFor("win32/nvidia/pascal") === TG.UTH_NET && TG.utNetFor("Windows/nvidia/pascal") === TG.UTH_NET && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
+        TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("Windows/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
         TG.utNetFor("Linux/google/swiftshader") === null && TG.utNetFor(null) === null && Object.keys(TG.UTH_BY_ADAPTER).every((k) => TG.utNetFor(k) !== null) && Object.keys(TG.UT_NET_BY_ADAPTER).length === 4 && !TG.uthFor("Linux/google/swiftshader") && !TG.uthFor(null) &&
         TG.UTH_NET === "render/upscale-net-r72.json" && Object.keys(TG.UTH_BY_ADAPTER).length === 4);
     const dh = fs.readFileSync(path.join(ENG, "denoise.html"), "utf8");
     ok("  section 200: denoise.html's chain runs the GPU class's net when the learned upscaler is on (utNetFor), U_TQ when ?ut=q asks, U_TH for a class with none",
-        /const utNet = askUT === "q" \? UTQ_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q";/.test(dh) && /import \{ uthFor, UTH_NET, UTQ_NET, utNetFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
+        // section 215 (round 97) added ?ut=n to this line and UTN_NET to the import
+        /const utNet = askUT === "q" \? UTQ_NET : askUT === "n" \? UTN_NET : utNetFor\(key\) \|\| UTH_NET, useAny = useUT \|\| askUT === "q" \|\| askUT === "n";/.test(dh) &&
+        /import \{ uthFor, UTH_NET, UTQ_NET, UTN_NET, utNetFor \} from "\/render\/learnedUpscaleTemporalGPU\.mjs";/.test(dh));
+    // section 216: on the 1080 the default drive runs U_TN now, so this gate's section 172 and 174 lines -- which readH75 and readH76 read as U_TH's --
+    // print U_TH's times only where the drive ran round 72's file. SwiftShader runs U_TH, so no drive here tells them apart: the source is read
+    const self = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+    ok("  section 216: the section 172 and 174 lines carry U_TH's times only where the default drive ran round 72's file, and say which net ran elsewhere",
+        // the needles are built in pieces, so this row's own text is not what it finds
+        [["K.temporalUT", "section 172: U_TH after the history -- "], ["K.temporalUTF", "section 174: the coalesced pack -- "]].every(([k, l]) => self.split(k + " && K.ut === " + JSON.stringify(TG.UTH_NET) + ' ? "' + l + '"').length === 2) &&
+        ["section 172: U_TH after the history -- ", "section 174: the coalesced pack -- U_TH "].every((l) => self.split(l + "not this adapter's default net (" + "${K.ut} on").length === 2));
+    // section 216 (Keith's yes, 2026-12-20): the 1080 class runs U_TN by default, and the page's labels name the net that runs (utLabel) -- this row
+    // read that UT_NET_BY_ADAPTER kept U_TH for the 1080, and the labels off ?ut=n, until then
+    ok("!! section 215: ?ut=n is read from the URL before the upscaler switch, as ?ut=q is, and runs UTN_NET -- round 95's U_TN; since section 216 it is the 1080 class's net, and every label names the net that runs",
+        TG.UTN_NET === "render/upscale-net-r95n.json" && /askUT = urlUT === "q" \|\| urlUT === "n" \? urlUT : sw === "uth"/.test(dh) && TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET &&
+        Object.entries(TG.UT_NET_BY_ADAPTER).filter(([, v]) => v === TG.UTN_NET).map(([k]) => k).join() === "win32/nvidia/pascal,Windows/nvidia/pascal" &&
+        /const utLabel = utNet === UTQ_NET \? "U_TQ" : utNet === UTN_NET \? "U_TN" : "U_TH";/.test(dh) && (dh.match(/\$\{utLabel\}/g) || []).length === 3 && !/askUT === "n" \? "U_TN"/.test(dh));
 }
 
 console.log("\n7. SECTION 98: ROUND 33'S VERDICT, RE-DERIVED FROM THE FOUR REPORTS AS COMMITTED");

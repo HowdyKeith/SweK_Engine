@@ -111,6 +111,32 @@ const { fail, report } = partition(all);
     // when it never comes (driven by hand at v4942: a child that obeys reads a plain timeout in 307 ms, one that ignores
     // SIGTERM reads the still-running answer in 5,301 ms). The rule cannot see either check from source, which is why it
     // reports and does not rule; the raise names both files, and nothing else moved (frozen from a run whose only NEW was these two).
+    // 2026-12-19 -- RAISED 100 -> 101 SITES, AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. tools/ship/flyBridgeCold.mjs (Round H's
+    // command, register 53) kills the busy sibling processes it starts so the next condition is not measured beside them. The bare kill was
+    // KILL_NOT_VERIFIED; stop() now waits up to KILL_WAIT_MS (5 s) until none is alive by pid and returns the count still running, and
+    // runCold turns a count above zero into a FAILURE that names the count and the condition. The rule cannot see that wait from source,
+    // which is why it reports and does not rule; the raise names the one file, and nothing else moved (frozen from a run whose only NEW was
+    // this one). Driven by the real-siblings row of flyBridgeCold-selfcheck (two spinning processes killed, found gone by pid the moment
+    // stop() returns) and swept K01-K10 there. A reviewer may overrule this raise; it was not on Keith's direction.
+    // 2026-12-20 -- RAISED 101 -> 102 SITES, AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. tools/ship/vpxProbe.mjs (Round I's command,
+    // the VPX probe, registered at 441d1ca28) kills the VPX process it starts when the run ends, however it ended. stopProc() sends the kill
+    // (taskkill with /T /F on Windows, SIGKILL elsewhere) and then waits up to KILL_WAIT_MS (5 s) for the child's own exit event, and returns 1
+    // if it never came; the probe records that as stopFailed with a note ("VPX was still running 5 s after the kill") rather than throwing,
+    // because its rows are readings and a stuck window must not hide them. The rule cannot see the wait from source, which is why it reports and
+    // does not rule; the raise names the one file, and nothing else moved (frozen from a run whose only NEW was this one). Driven by
+    // tools/ship/vpxProbeRun-selfcheck.mjs against a stand-in process in fifteen modes (every record's stopFailed read, and section B asserts it
+    // is false for the real VPX) and swept there: R07 (the wait removed) and R08 (the kill never sent, five stand-ins left running, stopped by pid
+    // by the sweep) both went red by name. A reviewer may overrule this raise; it was not on Keith's direction.
+    // v4951 (the ship, 2026-12-21) -- RAISED 102 -> 105 SITES (258 -> 261 tells), AFTER EACH KILL WAS READ AND ITS EFFECT MADE OBSERVED.
+    // The merge of claude/swek-engine-upgrade-ugijhw brought Rounds Q, R and S's commands, tools/ship/vpxLoop.mjs, vpxLoopR.mjs and
+    // vpxLoopS.mjs, one KILL_NOT_VERIFIED each, and this row went red on the merged tree (budgetExile named it too). The three share one
+    // stop(): taskkill /T /F on Windows, SIGKILL elsewhere, then a wait of up to killWaitMs (5 s) for the child's own exit event, and the
+    // record says what happened (rec.processGone = the exit event came). Each Run gate asks that processGone is true in every mode it runs.
+    // Round Q's own sweep removed the kill (its R06) and that row went red; R and S had no such sabotage, so it was run here, one edit
+    // each, the gate run whole, restored and md5-checked: vpxLoopR with the kill removed -> vpxLoopRRun 1 RED (the processGone row, naming
+    // all seven modes; seven stand-ins were left running and were stopped by name), vpxLoopS likewise -> vpxLoopSRun 1 RED (five modes,
+    // five stand-ins). The rule cannot see the wait from source, which is why it reports and does not rule; the raise names the three files,
+    // and nothing else moved (frozen from a run whose only NEW was these three). Recorded by me at the ship, not on Keith's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

@@ -154,7 +154,26 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
     // maxStorageBufferBindingSize and maxBufferSize, storage limits only, no workgroup limit. Found by this row at the
     // merge of the chat branches (UNNAMED: tools/ship/headToHead119Cmd.mjs, the red this very row printed before the name was
     // added -- W5, which is therefore the sabotage as well as the finding). Named and re-run green.
-    const STORAGE_LIMIT_SITES = ["fluid-webgpu-3d.html", "render/denoiseDevice.mjs", "tools/denoiseBuildProbe.mjs", "render/learnedUpscaleTemporalGPU.mjs", "tools/ship/headToHead119Cmd.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+    // v4949 -- and the H125/H131/H132 resident-step devices (headToHead125-selfcheck, headToHead125Cmd, headToHead131-selfcheck,
+    // headToHead131Cmd, headToHead132Cmd): each asks for maxStorageBuffersPerShaderStage 8 (H125's command also the adapter's own
+    // maxStorageBufferBindingSize and maxBufferSize), storage limits only, no workgroup limit. Read off each file's requiredLimits; found
+    // UNNAMED by this row at the v4949 verdict, named and re-run green.
+    const STORAGE_LIMIT_SITES = ["fluid-webgpu-3d.html", "render/denoiseDevice.mjs", "tools/denoiseBuildProbe.mjs", "render/learnedUpscaleTemporalGPU.mjs", "tools/ship/headToHead119Cmd.mjs",
+        "tools/ship/headToHead125-selfcheck.mjs", "tools/ship/headToHead125Cmd.mjs", "tools/ship/headToHead131-selfcheck.mjs", "tools/ship/headToHead131Cmd.mjs", "tools/ship/headToHead132Cmd.mjs",
+        // 2026-12-16: the lab-resident gate asks for 8 storage buffers per stage to bind the resident NeDO step; storage only, no workgroup limit
+        "physics/learned/nedoLabResident-selfcheck.mjs",
+        // 2026-12-16: H133 (lab timing) and H135 (self-contact in the resident step) bind the same step, 8 storage buffers per stage, no
+        // workgroup limit; found UNNAMED by this row (the H133 pair was left out when it was built), named and re-run green
+        "tools/ship/headToHead133-selfcheck.mjs", "tools/ship/headToHead133Cmd.mjs", "tools/ship/headToHead135-selfcheck.mjs", "tools/ship/headToHead135Cmd.mjs",
+        // 2026-12-17: H136, H138 and H139 bind the same resident step (H136 and H138 found UNNAMED by this row after their builds), 8
+        // storage buffers per stage, no workgroup limit
+        "tools/ship/headToHead136-selfcheck.mjs", "tools/ship/headToHead136Cmd.mjs", "tools/ship/headToHead138-selfcheck.mjs", "tools/ship/headToHead138Cmd.mjs",
+        "tools/ship/headToHead139-selfcheck.mjs", "tools/ship/headToHead139Cmd.mjs",
+        "tools/ship/headToHead140-selfcheck.mjs", "tools/ship/headToHead140Cmd.mjs",
+        // v4950 -- the fly-brain line (merged): the live page and the H141, H142 and H143 commands and takeLifScale ask for the adapter's own maxStorageBufferBindingSize and
+        // maxBufferSize, to hold the whole-brain network in storage buffers; storage only, no workgroup limit. Read off each file's requiredLimits; found UNNAMED by this row
+        // at the v4950 verdict (UNNAMED: fly-brain.html, tools/ship/headToHead141Cmd.mjs, tools/ship/headToHead142Cmd.mjs, tools/ship/headToHead143Cmd.mjs, tools/ship/takeLifScale.mjs), named and re-run green.
+        "fly-brain.html", "tools/ship/headToHead141Cmd.mjs", "tools/ship/headToHead142Cmd.mjs", "tools/ship/headToHead143Cmd.mjs", "tools/ship/takeLifScale.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {

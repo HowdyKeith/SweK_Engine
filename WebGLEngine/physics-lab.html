@@ -122,20 +122,29 @@ import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
 // H98 -- H96's sheets with an XPBD / NeDO switch; NeDO's network on WebGPU where the browser has it
 import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
 import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
-import { makeNedoGpu } from "./physics/learned/nedoWgsl.mjs";
+// H119 (2026-12-16): the whole-card kernel, bit-identical to H98's one-workgroup network and 8.8-10.9x faster on a GTX 1080.
+import { makeNedoGpuFused } from "./physics/learned/nedoWgslFused.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
+// 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
+// self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
 async function loadNedo() {
   const base = "./physics/learned/nedo/nedo-2026-12-08";
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
   const weights = nedoLoadWeights(manifest, bytes);
-  let network = null, dat = null;
+  let network = null, dat = null, resident = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
-    if (adapter) { const dev = await adapter.requestDevice(); const net = makeNedoGpu(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
-      const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) }; }
-  } catch (e) { network = null; dat = null; }
-  return { weights, network, dat };
+    if (adapter) { const eight = adapter.limits.maxStorageBuffersPerShaderStage >= 8;
+      const dev = await adapter.requestDevice(eight ? { requiredLimits: { maxStorageBuffersPerShaderStage: 8 } } : undefined);
+      // 2026-12-17 (H134, Keith: "do both"): the five-dispatch network, bit-identical to H119's and 0.75x its time at the lab's sheet on the GTX 1080.
+      const net = makeNedoGpuFused(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
+      const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) };
+      // 2026-12-17 (H133, H139, Keith: "do both"): the resident step is no longer handed in. On the GTX 1080 it was 1.03-1.45x slower than this
+      // per-iteration path on HANG and TWIST, and 1.55x with self-contact; the scene entry can still take one (physics/learned/nedoLabScene.mjs).
+    }
+  } catch (e) { network = null; dat = null; resident = null; }
+  return { weights, network, dat, resident };
 }
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 

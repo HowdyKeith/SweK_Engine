@@ -1,0 +1,85 @@
+{
+ "gate": "tools/ship/spriteStackLRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0.2
+    ],
+    [
+     "section 1",
+     0.2
+    ],
+    [
+     "section 2",
+     22.2
+    ],
+    [
+     "the whole gate",
+     22.5
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  },
+  {
+   "title": "the front door, software launch: what each panel reported",
+   "columns": [
+    "panel",
+    "reading"
+   ],
+   "rows": [
+    [
+     "adapter",
+     "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader drive"
+    ],
+    [
+     "wall across",
+     "4800 of 9408"
+    ],
+    [
+     "wall end-on",
+     "16 of 576"
+    ],
+    [
+     "voxeliser hand counts",
+     "3176, 13824, 113104, 6272"
+    ],
+    [
+     "voxeliser counts",
+     "3176, 13824, 119552, 7251"
+    ],
+    [
+     "flicker frame 0",
+     "6 of 654580"
+    ],
+    [
+     "perspective N = 1000, ms",
+     124.175
+    ],
+    [
+     "ladder N = 100,000, ms",
+     "n/a"
+    ],
+    [
+     "scroll width at 390 px",
+     390
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (LA5 to LA7)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

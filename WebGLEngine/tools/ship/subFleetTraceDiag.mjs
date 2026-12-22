@@ -9,8 +9,12 @@ import * as H from "../../brain/subHardNav.mjs";
 import * as S from "../../physics/mechanics/subModel6dof.mjs";
 import * as ST from "../../brain/subTask.mjs";
 import * as S12 from "./subFleetStudy.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+// v4951 (the ship): through cliArgs.parseOrExit -- an unknown or misspelt option, or one with no value, is refused with exit 2 before anything runs,
+// where the old indexOf reader ran on a silent default (cliArgs-selfcheck section 7 found it at the merge).
+const CLI = parseOrExit("subFleetTraceDiag", { values: { "--from": "number", "--count": "number", "--seconds": "number", "--arm": "string", "--step": "number" } }).values;
+const arg = (k, d) => (k in CLI ? CLI[k] : d);
 const from = Number(arg("--from", 41001)), count = Number(arg("--count", 12)), seconds = Number(arg("--seconds", 240)), arm = arg("--arm", "fleet-keel"), stepS = Number(arg("--step", 5));
 const model = S.createSubModel(Object.freeze({ ...S.EXPLORER, seabed: 1000 })), STALL_S = 150, NEAR = 30, deg = (r) => ((r * 180 / Math.PI) % 360 + 360) % 360, angd = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
 

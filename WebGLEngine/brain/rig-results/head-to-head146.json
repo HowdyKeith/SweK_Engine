@@ -1,0 +1,240 @@
+{
+ "round": "H146",
+ "smoke": false,
+ "n": 138639,
+ "found": {
+  "sugar": 20,
+  "water": 18,
+  "bitter": 20
+ },
+ "mn9": {
+  "found": 2
+ },
+ "arms": {
+  "sugar": {
+   "trials": [
+    [
+     60,
+     98
+    ],
+    [
+     59,
+     98
+    ],
+    [
+     69,
+     108
+    ],
+    [
+     62,
+     96
+    ],
+    [
+     61,
+     89
+    ],
+    [
+     57,
+     91
+    ],
+    [
+     57,
+     91
+    ],
+    [
+     57,
+     92
+    ],
+    [
+     60,
+     97
+    ],
+    [
+     60,
+     93
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    60.2,
+    95.3
+   ],
+   "mean": 77.75
+  },
+  "water": {
+   "trials": [
+    [
+     3,
+     14
+    ],
+    [
+     3,
+     13
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     3,
+     16
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    1.8,
+    12
+   ],
+   "mean": 6.9
+  },
+  "bitter": {
+   "trials": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    0,
+    0
+   ],
+   "mean": 0
+  },
+  "sugarBitter": {
+   "trials": [
+    [
+     15,
+     2
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     16,
+     3
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     15,
+     1
+    ]
+   ],
+   "finite": true,
+   "hz": [
+    13.6,
+    1.9
+   ],
+   "mean": 7.75
+  }
+ },
+ "checks": [
+  {
+   "name": "1 the files match their pins; 20 sugar, 18 water and 20 bitter GRNs and both MN9 found",
+   "ok": true,
+   "detail": "{\"sugar\":20,\"water\":18,\"bitter\":20}"
+  },
+  {
+   "name": "2 the sugar arm's per-trial MN9 counts equal the rig's H142 trials 0-9 exactly",
+   "ok": true,
+   "detail": "[[60,98],[59,98],[69,108],[62,96],[61,89],[57,91],[57,91],[57,92],[60,97],[60,93]]"
+  },
+  {
+   "name": "3 every voltage finite in every arm",
+   "ok": true
+  }
+ ],
+ "verdict": {
+  "weighed": true,
+  "waterDrives": false,
+  "bitterSilent": true,
+  "bitterSuppresses": true,
+  "verdict": "NOT REPRODUCED: not WATER DRIVES",
+  "ratio": 0.09967845659163987
+ },
+ "seconds": 214.125
+}

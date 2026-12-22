@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+// WebGLEngine/tools/ship/vpxLoopStandin.mjs -- UNNUMBERED. A STAND-IN for Visual Pinball X for round Q's loop (brain/VPX_LOOP_WIP.md, section 1), so that tools/ship/vpxLoop.mjs can be driven end to end
+// in a box that has no VPX.
+//
+// *** IT IS NOT VPX AND NOTHING IT DOES IS EVIDENCE ABOUT VPX. *** It plays OUR simulator's home table (brain/pinball/pinballVariant.mjs, HOME, PinballSimV) in real time behind the same plumbing the
+// loop uses against VPX: it answers round I's 56-byte datagrams (one byte back), it writes VPX's own `Startup done` and `Unpausing Game` lines to vpinball.log in the preferences folder, and it writes
+// our script's `rec` line every 10 ms and a `drain` line when a ball ends, in VP units through brain/vpxLoop.mjs's inverse map, into the log file the patched script names.
+//
+//   node tools/ship/vpxLoopStandin.mjs -v | -ExtractVBS <table> | -Convert <src> <dst> | -Play <table> -Ini <file> -PrefPath <dir>
+//
+// What it does differently from our simulator, said here so nobody reads it as the sim: a ball waits in the lane (reported at VPX's plunger, X 901, so the loop's lane rule is exercised) until a
+// LaunchBall press is RELEASED, then it is launched at strength 0.5 and played; it reports X 901 for as long as the sim says the ball is in the lane. A ball that drains, lies still for 5 s, or runs
+// to the sim's own 600 s ends with a `drain` line, and a new ball appears in the lane 0.5 s later. The sim steps a sixtieth of a second at a time with the flippers as the datagrams last left them.
+// Modes (SWEK_LOOPSTANDIN_MODE, comma separated), each one a failure a row has to be able to see:
+//   nounpause  never writes `Unpausing Game`          noack   never answers a datagram           nolaunch  a LaunchBall never launches
+//   noflip     flipper datagrams are ignored          slow    records every 40 ms instead of 10   nodrain   a ball that ends writes no `drain` line (the next ball still comes)
+//   noangle    the flippers' angles are written as -999 (as our script does when CurrentAngle cannot be read)
+// ROUND R's modes (brain/VPX_LOOP_R_WIP.md section 1); none changes what the modes above do:
+//   release    a new ball appears at BallRelease (X 840.88, Y 1844.46) and rolls right into the lane over 0.6 s, as the example table's `BallRelease.Kick 90, 7` is READ to do
+//   rollback   each ball's FIRST launch is too weak: the ball leaves the lane, comes back within 1.2 s and lies in the lane again; the next launch is a real one
+//   still      a ball in play freezes dead for 15 s after its first 3 s, then plays on       stall   the same, but it never moves again
+//   noflipmove flipper datagrams are acknowledged and the flippers never move (the same as noflip, under the name the register gives it)
+// In every mode the flippers now move while the ball waits in the lane (before, they were drawn at rest there whatever was held), at the sim's own speed.
+// ROUND S's modes (brain/VPX_LOOP_S_WIP.md section 1); none changes what the modes above do:
+//   deadspot   a ball in play stops dead after its first 3 s and stays stopped until BOTH flippers are held together, then plays on (once a ball)
+//   multiball  once a ball has been in play 4 s a second ball appears high on the table (X 400, from Y 500 down to Y 1100 over 3 s) and drains 3 s later; a drain while two balls are on the
+//              table says n=2, and the next ball comes only when both have drained (once a ball)
+// The drain line says `n=` (the balls on the table, the draining one included) ONLY when the patched script is Round S's (it has SwekBallsAtDrain), so Rounds Q's and R's lines are as they were.
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import dgram from "node:dgram";
+import { decodeStateMsg, actionBit, MARKER } from "../../brain/vpxProbe.mjs";
+import { toVpx, flipAngle, SCALE } from "../../brain/vpxLoop.mjs";
+import { HOME, PinballSimV } from "../../brain/pinball/pinballVariant.mjs";
+import { FLIP_REST, FLIP_UP, FLIP_OMEGA, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
+
+const MODES = new Set(String(process.env.SWEK_LOOPSTANDIN_MODE || "").split(",").map((s) => s.trim()).filter(Boolean));
+const argv = process.argv.slice(2);
+// VPX's own flags (-Play, -Ini, -PrefPath), read as pairs: this program has no command line of ours, it answers the one the loop gives VPX
+const opt = (name) => { for (let i = 0; i < argv.length - 1; i++) if (argv[i] === name) return argv[i + 1]; return null; };
+
+if (argv.includes("-v")) { console.log("SweK loop stand-in (NOT VPX): our simulator's home table behind round I's plumbing"); process.exit(0); }
+if (argv.includes("-ExtractVBS")) process.exit(0);   // nothing to extract: the command falls back to the pack folder's script.vbs
+if (argv.includes("-Convert")) { const src = opt("-Convert"), dst = argv[argv.indexOf("-Convert") + 2]; try { fs.writeFileSync(dst, `converted from ${src}\n`); process.exit(0); } catch (e) { process.exit(1); } }
+const table = opt("-Play");
+if (!table) process.exit(0);
+
+const prefDir = opt("-PrefPath") || path.dirname(table), iniFile = opt("-Ini");
+const ini = iniFile && fs.existsSync(iniFile) ? fs.readFileSync(iniFile, "utf8") : "";
+const port = Number((/^\s*Port\s*=\s*(\d+)/im.exec(ini) || [])[1] || 0);
+const sidecar = table.replace(/\.(vpz|vpx)$/i, ".vbs");
+const script = fs.existsSync(sidecar) ? fs.readFileSync(sidecar, "utf8") : "";
+const logFile = (/OpenTextFile\("((?:[^"]|"")*)"/.exec(script) || [])[1];
+const hooked = /SwekTick/.test(script) && /SwekDrain/.test(script) && /SwekInit/.test(script);
+const drainN = /SwekBallsAtDrain/.test(script);
+const vlog = path.join(prefDir, "vpinball.log");
+fs.mkdirSync(prefDir, { recursive: true });
+const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
+const stamp = () => new Date().toISOString().slice(11, 23);
+const vpxLine = (s) => fs.appendFileSync(vlog, `${stamp()} I [standin] ${s}\n`);
+const ours = (s) => { if (!logFile || !hooked) return; try { fs.appendFileSync(logFile.replace(/""/g, '"'), `${MARKER} ${s}\r\n`); } catch (e) { /* as the script's On Error Resume Next */ } };
+const f4 = (v) => (Math.round(v * 1e4) / 1e4).toString();
+
+vpxLine(`stand-in for VPX, table ${path.basename(table)}, port ${port}`);
+ours(`init t=${f4(now())}`);
+setTimeout(() => vpxLine("Startup done"), 100);
+if (!MODES.has("nounpause")) setTimeout(() => vpxLine("Unpausing Game"), 300);
+
+// ---- the plugin's side of the link
+const held = { left: false, right: false, launch: false };
+let lastSeq = 0, sim = null, ballNo = 0, nextBallAt = 0, launchPending = false;
+const LB = actionBit("LeftFlipper"), RB = actionBit("RightFlipper"), PB = actionBit("LaunchBall");
+const sock = dgram.createSocket("udp4");
+sock.on("message", (msg, rinfo) => {
+    const m = decodeStateMsg(new Uint8Array(msg));
+    if (!m || m.version !== 1 || m.sequence <= lastSeq) return;
+    lastSeq = m.sequence;
+    if (!MODES.has("noack")) sock.send(Buffer.from([1]), rinfo.port, rinfo.address);
+    const st = m.state || m;
+    const bit = (b) => ((st.actionMask & b) ? ((st.actionState & b) !== 0n) : null);
+    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) held.left = l; if (r !== null) held.right = r; }
+    const p = bit(PB);
+    if (p !== null) { if (held.launch && !p) launchPending = true; held.launch = p; }
+});
+if (port) sock.bind(port, "127.0.0.1");
+
+// ---- the table
+const frac = (ang) => (ang - FLIP_REST) / (FLIP_UP - FLIP_REST);
+const restAt = () => ({ x: (LANE_X + W) / 2, y: 1.5 + R + 0.01 });
+let lastStep = Date.now(), lastRec = 0;
+const laneFrac = [0, 0];   // the flippers while no ball is in play: toward held at the sim's speed (FLIP_OMEGA over the swing)
+const SWING = FLIP_UP - FLIP_REST, REL = { x: 840.88, y: 1844.46 };
+let rollFrom = MODES.has("release") ? Date.now() : null, back = null, backDone = 0, playStart = null;
+let dead = false, deadDone = false, extra = null, extraDone = false;
+const drainLine = (n) => { if (!MODES.has("nodrain")) ours(`drain t=${f4(now())}${drainN ? ` n=${n}` : ""}`); };
+const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) rollFrom = nextBallAt; };
+const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
+const laneY = () => toVpx(restAt().x, restAt().y)[1];
+const period = MODES.has("slow") ? 40 : 10;
+const tick = () => {
+    const tNow = Date.now();
+    const rolling = rollFrom !== null && tNow - rollFrom < 600;
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
+    if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
+    if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; extraDone = false; }
+    launchPending = false;
+    if (sim) {
+        let steps = Math.floor((tNow - lastStep) / (1000 / 60));
+        if (MODES.has("deadspot") && !deadDone && !dead && !sim.inLane() && tNow - playStart >= 3000) dead = true;
+        if (dead && held.left && held.right) { dead = false; deadDone = true; }
+        if (MODES.has("multiball") && !extraDone && !extra && !sim.inLane() && tNow - playStart >= 4000) { extra = { t0: tNow }; extraDone = true; }
+        const frozen = dead || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
+        if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
+        else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) sim.tick(held.left, held.right); }
+        if (sim.done) { drainLine(extra ? 2 : 1); sim = null; dead = false; if (extra) nextBallAt = Infinity; else nextBall(tNow); }
+    } else {
+        const dt = (tNow - lastStep) / 1000; lastStep = tNow;
+        [held.left, held.right].forEach((h, i) => { const step = FLIP_OMEGA * dt / SWING; laneFrac[i] = h ? Math.min(1, laneFrac[i] + step) : Math.max(0, laneFrac[i] - step); });
+    }
+    if (extra && tNow - extra.t0 >= EXTRA.ms) { drainLine(sim ? 2 : 1); extra = null; if (!sim) nextBall(tNow); }
+    if (tNow - lastRec >= period) {
+        lastRec = tNow;
+        const s = sim, b = s ? { x: s.x, y: s.y, vx: s.vx, vy: s.vy } : { ...restAt(), vx: 0, vy: 0 };
+        const lane = !s || s.inLane();
+        let [X, Y] = lane ? [901, toVpx(b.x, b.y)[1]] : toVpx(b.x, b.y);
+        const la = MODES.has("noangle") ? -999 : flipAngle("left", s ? frac(s.flip[0].ang) : laneFrac[0]), ra = MODES.has("noangle") ? -999 : flipAngle("right", s ? frac(s.flip[1].ang) : laneFrac[1]);
+        // VelX, VelY in "VP units a 10 ms" (the stand-in's own choice; VPX's units are not known, and the loop does not use them)
+        let vx = (b.vx / SCALE) / 100, vy = -(b.vy / SCALE) / 100;
+        if (!s && rollFrom !== null && tNow >= rollFrom && tNow - rollFrom < 600) { const u = (tNow - rollFrom) / 600; X = REL.x + u * (901 - REL.x); Y = REL.y + u * (laneY() - REL.y); vx = (901 - REL.x) / 60; vy = (laneY() - REL.y) / 60; }
+        if (!s && back) { const u = (tNow - back.t0) / 1200, k = Math.sin(Math.PI * u); X = 901 - 60 * k; Y = laneY() - 300 * k; vx = -60 * Math.PI * Math.cos(Math.PI * u) / 120; vy = -300 * Math.PI * Math.cos(Math.PI * u) / 120; }
+        const bs = [];
+        if (tNow >= nextBallAt || s) bs.push([X, Y, vx, vy]);
+        if (extra) { const u = Math.min(1, (tNow - extra.t0) / EXTRA.ms); bs.push([EXTRA.x, EXTRA.y0 + u * (EXTRA.y1 - EXTRA.y0), 0, (EXTRA.y1 - EXTRA.y0) / EXTRA.ms * 10]); }
+        ours(`rec t=${f4(now())} la=${f4(la)} ra=${f4(ra)} n=${bs.length}` + bs.map((q, i) => ` x${i}=${f4(q[0])} y${i}=${f4(q[1])} vx${i}=${f4(q[2])} vy${i}=${f4(q[3])}`).join(""));
+    }
+};
+setInterval(tick, 2);
+setTimeout(() => process.exit(0), 3 * 3600 * 1000);   // never outlive a job by much

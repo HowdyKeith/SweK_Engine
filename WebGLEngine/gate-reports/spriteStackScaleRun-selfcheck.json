@@ -1,0 +1,47 @@
+{
+ "gate": "tools/ship/spriteStackScaleRun-selfcheck.mjs",
+ "at": "2026-12-19",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 1",
+     0.1
+    ],
+    [
+     "section 2",
+     2
+    ],
+    [
+     "section 4",
+     0
+    ],
+    [
+     "section 9",
+     0
+    ],
+    [
+     "the whole gate",
+     2.2
+    ]
+   ],
+   "note": "taken on the box the report was taken on"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (S3 to S8)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

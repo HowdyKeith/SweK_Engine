@@ -12,6 +12,14 @@
 // scores 32 is a SPIKE and is not the one shipped. Section 6 asserts that neither this gate nor the module it
 // grades is visible to EITHER census -- the trap five rounds in a row have sprung, in the first file that has
 // to hide from two of them at once.
+//
+// v4951 (the ship merge of the sprite-stack line) -- three rows added to the key by hand, the sixth residual (render/spriteStackOverdraw.mjs, an emitter read as a quoter),
+// backendParity's re-take carried into preambleCensus, and section 4's two shape claims replaced: the peak is no longer a spike and the shipped floor is no longer inside
+// its radius' best run (see TUNING in the module). The thresholds did not move. The escape-only note now compares with the record, not with zero (the header names the
+// three since v4943). SABOTAGES, each run on render/shaderEmitters.mjs and restored md5-identical, exit codes read:
+//   SE1 TUNING.bestCells loses "200/4"           -> 1 RED (the bestCells row, by name)
+//   SE2 the overdraw RESIDUALS entry removed      -> 5 RED (agreement, the disagreement list, the reported totals, the best-setting arithmetic, and the floor-lower row)
+//   SE3 DENSITY_FLOOR 5 -> 4 (the shipped floor)  -> 4 RED (agreement, the disagreement list, the reported totals, the shipped setting's score)
 "use strict";
 
 import fs from "node:fs";
@@ -154,8 +162,8 @@ function M_files() {
             R.escapeOnly + R.callOnly + R.both + R.neither === hits &&
             R.callOnly === M.rejections.callOnly && R.both === M.rejections.both,
             `${hits} tells: escape-only ${R.escapeOnly}, call-only ${R.callOnly}, both ${R.both}, neither ${R.neither}` +
-            (R.escapeOnly === 0 ? " -- the escape test still earns nothing here and the header says so"
-                                : " -- *** the escape test has started doing work; update the header ***"));
+            (R.escapeOnly === M.rejections.escapeOnly ? " -- escape-only is what the record says, and the header (v4951) names the three"
+                                : " -- *** escape-only has moved off the record; update the header ***"));
 
         ok("...and no file in the tree is actually paying that cost today -- derived, not asserted",
             flipped.length === 0,
@@ -179,7 +187,7 @@ function M_files() {
     // v4487 -- STATED AS A SHAPE, NOT A PAIR OF LITERALS. This row read "31 of 32" until a round added one
     // file to the tree, and the honest edit turned out to be a number rather than a rethink. What the claim
     // actually is: the shipped thresholds miss exactly one row, whatever the key holds.
-    ok("*** the shipped thresholds agree with all but the rows RESIDUALS names (five since v4896: the four of v4895 and the truncation guard's gate), and the claim is never a clean sweep ***",
+    ok("*** the shipped thresholds agree with all but the rows RESIDUALS names (six since v4951: the four of v4895, the truncation guard's gate, and the sprite-stack overdraw module), and the claim is never a clean sweep ***",
         truth.size - disagree.length === M.v4896.agreement && M.v4896.agreement === M.v4896.rows - E.RESIDUALS.length &&
         M.v4896.rows === E.HAND_VERIFIED.length,
         `${truth.size - disagree.length}/${truth.size}`);
@@ -196,8 +204,8 @@ function M_files() {
 
     // The finding itself, stated as a number the next round can check.
     const emitters = E.HAND_VERIFIED.filter((h) => h.kind === "emitter");
-    ok("*** TWENTY-FIVE files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch) ***",
-        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 25,
+    ok("*** TWENTY-SIX files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch, one at the v4951 merge) ***",
+        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 26,
         `against ${M.preambleCensus.glslBearing} GLSL-bearing and ${M.preambleCensus.wgslBearing} WGSL-bearing`);
     ok("...and every one of them carries a REASON it is invisible, from the four the module names",
         emitters.every((h) => Object.values(E.REASONS).includes(h.why)) &&
@@ -211,7 +219,7 @@ function M_files() {
 
 // ---- 4. *** THE THRESHOLDS ARE FITTED, AND THE SWEEP IS RE-DERIVED RATHER THAN QUOTED *** ---------------------
 {
-    const texts = E.HAND_VERIFIED.map((h) => ({ want: h.kind, t: codeOnly(read(h.file)) }));
+    const texts = E.HAND_VERIFIED.map((h) => ({ file: h.file, want: h.kind, t: codeOnly(read(h.file)) }));
     const score = (r, f) => texts.filter((x) => E.kindWith(x.t, r, f) === x.want).length;
     let mismatched = 0;
     for (const [r, row] of Object.entries(E.TUNING.byRadius)) {
@@ -224,11 +232,15 @@ function M_files() {
     const P = E.TUNING.peak, S = E.TUNING.shipped;
     ok("the best setting in the sweep scores what it says: one row more than the shipped thresholds agree on (the key minus its residuals), and still short of the key (a perfect sweep is not available with four residuals)",
         score(P.radius, P.floor) === P.agreement && P.agreement === E.HAND_VERIFIED.length - E.RESIDUALS.length + 1);
-    ok("*** and it is NOT shipped, because it is a spike: all four of its neighbours score lower ***",
-        P.shipped === false &&
-        [score(P.radius, P.floor - 1), score(P.radius, P.floor + 1), score(100, P.floor), score(200, P.floor)]
-            .every((n) => n < P.agreement),
-        `${P.agreement} at r=${P.radius}/floor=${P.floor}, neighbours ` +
+    // v4951 -- THIS ROW READ "it is NOT shipped, because it is a spike: all four of its neighbours score lower" and was true from v4486 to the fly-eye branch. The sprite-stack
+    // rows ended it (see TUNING): the best score is now reached at seven cells. The claim that remains is pinned rather than softened -- the exact set of best cells -- so
+    // the next change of shape goes red here by name, as this one did.
+    const maxAll = Math.max(...Object.values(E.TUNING.byRadius).flat());
+    const bestNow = Object.entries(E.TUNING.byRadius).flatMap(([r, row]) => E.TUNING.floors.filter((f) => score(Number(r), f) === maxAll).map((f) => r + "/" + f));
+    ok("*** and it is NOT shipped; since v4951 it is no longer a spike, and the best score is reached at exactly the cells TUNING.bestCells names ***",
+        P.shipped === false && P.agreement === maxAll &&
+        bestNow.length === E.TUNING.bestCells.length && bestNow.every((c) => E.TUNING.bestCells.includes(c)),
+        `${maxAll} at ${bestNow.join(", ")}; the peak's neighbours ` +
         [score(P.radius, P.floor - 1), score(P.radius, P.floor + 1), score(100, P.floor), score(200, P.floor)].join(", "));
     ok("...the shipped setting is what the module ships, and it scores what it says",
         S.radius === E.WINDOW.density && S.floor === E.DENSITY_FLOOR &&
@@ -242,11 +254,18 @@ function M_files() {
     ok("...the recorded run lengths are the ones the table actually has",
         Object.entries(E.TUNING.runAtBest).every(([r, n]) => runs[r] === n),
         Object.entries(runs).map(([r, n]) => "r=" + r + ":" + n).join(", "));
-    ok("...the shipped radius has the longest run of all, and the shipped floor is INSIDE it, not on an edge",
-        runs[String(S.radius)] === 4 &&
-        Object.entries(runs).every(([r, n]) => Number(r) === S.radius || n <= 2) &&
-        score(S.radius, S.floor - 1) === S.agreement && score(S.radius, S.floor + 1) === S.agreement,
-        "four floors wide against at most two anywhere else -- the reason the lower score is the honest one");
+    // v4951 -- THIS ROW READ "the shipped radius has the longest run of all, and the shipped floor is INSIDE it, not on an edge" (four floors wide against at most two
+    // anywhere else) and stopped being true at the sprite-stack merge. What is true now, stated so it can go red: the shipped setting scores ONE below the best, the
+    // only row the floor below it reads right and it does not is a named residual (render/spriteStackOverdraw.mjs), and nothing the shipped setting reads right is lost
+    // a floor lower. The thresholds are not moved to win that row back: they are registered, and re-choosing on a grown key is the fit the header refuses.
+    const rightAt = (r, f) => new Set(texts.filter((x) => E.kindWith(x.t, r, f) === x.want).map((x) => x.file));
+    const below = rightAt(S.radius, S.floor - 1), at = rightAt(S.radius, S.floor);
+    const gained = [...below].filter((f) => !at.has(f)), lost = [...at].filter((f) => !below.has(f));
+    ok("...since v4951 the shipped setting scores one below the best, and the one row a floor lower wins back is a named residual -- the thresholds are not refitted to win it",
+        score(S.radius, S.floor) === maxAll - 1 && gained.length === 1 && lost.length === 0 &&
+        E.RESIDUALS.some((r) => r.file === gained[0] && r.truth === "emitter" && r.reported === "quoter"),
+        `r=${S.radius}: floor ${S.floor - 1} ${score(S.radius, S.floor - 1)}, floor ${S.floor} ${score(S.radius, S.floor)}; ` +
+        `a floor lower gains ${gained.join(", ") || "nothing"} and loses ${lost.join(", ") || "nothing"}`);
 }
 function longestRun(row, v) {
     let best = 0, n = 0;
