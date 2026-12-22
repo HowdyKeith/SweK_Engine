@@ -5605,7 +5605,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale4-pitchgain2",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE4-PITCHGAIN2.md): the pitch gain alone head-on, re-run with the stern re-run's first-attack check; PITCH and SHARP against BASE; the direction round's five readings; seeds 4801-4832; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE4-PITCHGAIN2.md RESULT): PITCH (kVsPitch 0.36 alone) head-on reads IT TAKES OUT THE RAMS (7 to 0), GUNFIRE STILL WINS (32 of 32) and THE FIRST PASS FIRES (2,153 rounds against 1,273); cost and gunners NOT SHOWN (0 jets lost); median bomber loss 14 s against 195 s. SHARP VOID by the first-attack check (20 of 96 fired), not a reading this round needed. Not blind (the VOID run's numbers were seen and said). The default is not changed: Keith's decision",
         what: "The first single-gain run's PITCH arm was VOID (every bomber down on the first pass, so no jet left for the re-attack checks). Seen in it, not readings: 32 shot down, 0 rams, 0 jets lost, first pass 2,196 rounds.",
         how: "Registered: the first run's arenas, imported; the check that half the jets fire in their first attack; the five readings.",
         why: "Whether kVsPitch 0.36 alone flies a head-on pass that fires and does not ram, read where it can be read.",
