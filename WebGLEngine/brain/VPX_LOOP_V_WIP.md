@@ -76,3 +76,19 @@
 7. The VPX rows read ONCE, wrong forecasts reported, appended as section 7.
 
 Nothing above this line is edited after the code exists.
+## 6. The simulator's rows, read ONCE (2026-12-22)
+The training ran at 144d75b27 in its own worktree: 114.6 minutes at three jobs, 34 to 39 minutes a brain. The records (`brain/pinballXRound.jsonl`) were committed whole and unread at 0fe77318e, then read with `node tools/ship/pinballX.mjs read`.
+
+| row | forecast, percent | read |
+|---|---|---|
+| VR | 95 | **HELD.** Brain 1 trained twice is the same to the bit (2c15fe3d1b0aae78...) |
+| VA | LONGER 25, CANNOT 45, SHORTER 30 | **CANNOT.** p 0.0126 against alpha 0.01; the higher ranks are SCRIPTED's |
+
+`IN THE VPX-SHAPED SIMULATOR THE BRAIN CANNOT BE TOLD APART FROM THE SCRIPT ON NEW TABLES`
+
+* **The champion X is brain 7** (weights 6582e02ae8c000ed...), validation mean 39.30 s. All eight: 35.37, 38.58, 32.73, 38.69, 38.05, 34.70, 39.30, 37.84.
+* **The word is CANNOT, and it is a near one.** p 0.0126 is just short of the line, on SCRIPTED's side; nothing here says X is as good as SCRIPTED, and nothing says it is better.
+* The audit, mean / median seconds and balls that reached the 60 s limit (of 1,200): X 36.75 / 38.07 / 439; SCRIPTED 38.96 / 45.52 / 507; L600 36.94 / 41.74 / 556; NONE 5.74 / 5.67 / 3.
+* **Described, not scored: training on VX did not show itself better on VX than training on round 6's tables.** L600, which never saw a VX table, cannot be told apart from X there (p 0.47, its ranks the higher). So on this evidence matching gravity and height gave the brain no gain that this audit can see. (L600 was also trained at a 600 s limit, X at 60 s; the two differ by more than the tables.)
+* A limit of the read: 37 to 46 percent of the balls of X, SCRIPTED and L600 ended at the 60 s limit, so differences beyond 60 s are not seen.
+* The forecasts: VR right; VA's word was the likeliest one forecast. V1's forecast stands as registered.

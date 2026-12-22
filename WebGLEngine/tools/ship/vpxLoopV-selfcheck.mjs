@@ -31,6 +31,7 @@ import * as U from "../../brain/vpxLoopU.mjs";
 import * as VV from "../../brain/vpxLoopV.mjs";
 import { makeVariantX, PinballSimX } from "../../brain/pinball/pinballVariantX.mjs";
 import { scriptedOn } from "../../brain/pinball/pinballVariant.mjs";
+import { champion, hashWeights } from "./pinballX.mjs";
 import { scripted } from "../../brain/pinball/pinballPlayers.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -60,6 +61,11 @@ ok("!! X plays its brain's outputs (above 0 presses), SCRIPTED is round 1's scri
     let threw = false; try { VV.playerFnV("X"); } catch (e) { threw = true; }
     return J(x(obs)) === J([true, false]) && J(VV.playerFnV("SCRIPTED")(obs, sim)) === J(scripted(obs, sim)) && J(VV.playerFnV("NONE")(obs, sim)) === J([false, false]) && threw;
 });
+
+ok("!! X is pinned to the committed records' champion (the highest validation mean, a tie to the lower seed), its weights by their sha, and is the brain the audit played", () => {
+    const L = fs.readFileSync(path.join(ENG, VV.X_BRAIN.file), "utf8").trim().split("\n").map((l) => JSON.parse(l)), ch = champion(L.filter((r) => r.kind === "brain")), au = L.find((r) => r.kind === "audit");
+    return VV.X_BRAIN.file === "brain/pinballXRound.jsonl" && ch.seed === VV.X_BRAIN.seed && hashWeights(ch.weights) === VV.X_BRAIN.weightsHash && au.seed === ch.seed && au.weightsHash === VV.X_BRAIN.weightsHash;
+}, `brain ${VV.X_BRAIN.seed}`);
 
 console.log("\n3. the escape");
 ok("!! the schedule to the millisecond: held 0..999, released 1000..1199, on 1200..1299, off ..1399, on ..1499, off ..1599, on ..1699, off ..1799, over at 1800", () => {

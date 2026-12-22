@@ -22,7 +22,7 @@ import { MEASURE, vpxSample, simSample, inPlay, speedsOf, gravityOf, speedOf, ki
 
 export const REGISTRATION_V = Object.freeze({ file: "brain/VPX_LOOP_V_WIP.md", commit: "9e9425ea9", sha256: "91b547600aede77641defa987da1af4dca3afe4aebb95478a5a4afbb570d9c7c" });
 /** X: the champion of the simulator half's records (round 8's rule), pinned by its seed and weights sha once those records were committed. */
-export const X_BRAIN = Object.freeze({ file: "brain/pinballXRound.jsonl", seed: null, weightsHash: null, hidden: Object.freeze([16, 16]) });
+export const X_BRAIN = Object.freeze({ file: "brain/pinballXRound.jsonl", seed: 7, weightsHash: "6582e02ae8c000edb56a3242382aa1d0280a92f72ed526a62f919700de405389", hidden: Object.freeze([16, 16]) });
 export const PLAYERS_V = Object.freeze(["NONE", "SCRIPTED", "X"]);   // lexical order: the order PERMS_V are counted in
 export const PERMS_V = Object.freeze((() => { const out = []; const go = (pre, rest) => { if (!rest.length) { out.push(Object.freeze(pre)); return; } rest.forEach((p, i) => go([...pre, p], rest.filter((_, j) => j !== i))); }; go([], [...PLAYERS_V]); return out; })());
 /** The player of ball i (from 0): block floor(i / 3) uses PERMS_V[block mod 6] (Round Q's rule over round V's players). */

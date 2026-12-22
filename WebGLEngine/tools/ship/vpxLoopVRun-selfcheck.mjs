@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/ship/vpxLoopVRun-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). The RUN gate of round V's VPX half (brain/VPX_LOOP_V_WIP.md, registered at 9e9425ea9
-// before any code). Run: node tools/ship/vpxLoopVRun-selfcheck.mjs   (about five minutes with no VPX; with VPX on the rig, up to 3,300 s more)
+// before any code). Run: node tools/ship/vpxLoopVRun-selfcheck.mjs   (about two and a half minutes with no VPX; with VPX on the rig, up to 3,300 s more)
 // Its pure gate is tools/ship/vpxLoopV-selfcheck.mjs.
 //
 // TWO SECTIONS, as in Rounds Q's to U's Run gates:
-//   A. THE LOOP AGAINST THE STAND-IN (tools/ship/vpxLoopStandin.mjs, our simulator behind round I's plumbing -- NOT VPX), every run in its `release` mode, three runs at a time on ports 48980 and
+//   A. THE LOOP AGAINST THE STAND-IN (tools/ship/vpxLoopStandin.mjs, our simulator behind round I's plumbing -- NOT VPX), every run in its `release` mode, six runs at a time on ports 48980 and
 //      up: a short default play with X (the simulator half's champion, by its sha), the kicker with an ask file the script cannot delete (Round U's mended check carried), the multiball, no
 //      unpause, a brain that holds both flippers for ever, and THE LEFT FLIPPER'S DEAD SPOT (`deadleft`: a ball caught at the left base that a pulse does not free and a 900 ms hold of the left
 //      flipper does). The stand-in plays our own home table, so the yardstick through the whole plumbing must give back its gravity (25). *** ITS PASS ROWS SAY THE LOOP DOES WHAT THE REGISTER
@@ -50,23 +50,23 @@ fs.mkdirSync(pack);
 fs.writeFileSync(path.join(pack, "script.vbs"), ["Option Explicit", "Sub Table1_Init()", "\tBallRelease.CreateBall", "End Sub", "Sub Drain_Hit()", "\tDrain.DestroyBall", "End Sub", "Sub RollingTimer_Timer()", "End Sub", ""].join("\r\n"));
 
 // The hard stops count from the command's start, which waits 15 s to see the program stay up (Round Q's LIMITS.aliveMs) before anything else.
-const CONCURRENT = 3;
+const CONCURRENT = 6;
 const pool = async (jobs, k) => { const out = new Array(jobs.length); let next = 0; await Promise.all(Array.from({ length: Math.min(k, jobs.length) }, async () => { while (next < jobs.length) { const i = next++; out[i] = await jobs[i](); } })); return out; };
 const kitFor = (mode, extra = {}) => ({ exe: process.execPath, exePrefix: [STANDIN], tableSrc: pack, env: { SWEK_LOOPSTANDIN_MODE: ["release", mode].filter(Boolean).join(",") }, play: { perPlayer: 1, maxPlayMs: 600000 }, ...extra });
 const quiet = async (f) => { const log = console.log; const kept = []; console.log = (...a) => kept.push(a.join(" ")); try { return { value: await f(), kept }; } finally { console.log = log; } };
 
 try {
-    sec("A. THE LOOP AGAINST THE STAND-IN in its release mode (our simulator -- NOT VPX), three runs at a time on ports 48980 and up");
+    sec("A. THE LOOP AGAINST THE STAND-IN in its release mode (our simulator -- NOT VPX), six runs at a time on ports 48980 and up");
     const outFile = path.join(tmp, "default.json");
     const refM = VV.referenceMeasuresV(), refU = U.referenceMeasures();   // worked out once BEFORE the runs: the runs share this process, and seconds of our simulator inside one would stall the others
     const never = { act: () => [-1, -1, 0], weightsHash: "never-presses" };
     const jobs = {
         default: () => quiet(() => C.main(["--port", "48980", "--work", path.join(tmp, "w-default"), "--out", outFile], { kit: kitFor("", { limits: { hardStopS: 300 } }) })),
-        sticky: () => C.runLoopV({ port: 48981, work: path.join(tmp, "w-sticky"), kit: kitFor("kicker,stickyask", { brain: never, limits: { hardStopS: 160 } }) }),
+        sticky: () => C.runLoopV({ port: 48981, work: path.join(tmp, "w-sticky"), kit: kitFor("kicker,stickyask", { brain: never, limits: { hardStopS: 140 } }) }),
         multiball: () => C.runLoopV({ port: 48982, work: path.join(tmp, "w-multiball"), kit: kitFor("multiball", { brain: never, limits: { hardStopS: 300 } }) }),
         nounpause: () => C.runLoopV({ port: 48983, work: path.join(tmp, "w-nounpause"), kit: kitFor("nounpause", { brain: never }) }),
-        holdall: () => C.runLoopV({ port: 48984, work: path.join(tmp, "w-holdall"), kit: kitFor("", { brain: { act: () => [1, 1, 0], weightsHash: "holds-both" }, limits: { hardStopS: 45 } }) }),
-        deadleft: () => C.runLoopV({ port: 48985, work: path.join(tmp, "w-deadleft"), kit: kitFor("deadleft", { brain: never, limits: { hardStopS: 150 } }) }),
+        holdall: () => C.runLoopV({ port: 48984, work: path.join(tmp, "w-holdall"), kit: kitFor("", { brain: { act: () => [1, 1, 0], weightsHash: "holds-both" }, limits: { hardStopS: 200 } }) }),
+        deadleft: () => C.runLoopV({ port: 48985, work: path.join(tmp, "w-deadleft"), kit: kitFor("deadleft", { brain: never, limits: { hardStopS: 125 } }) }),
     };
     const names = Object.keys(jobs);
     const got = await pool(names.map((k) => jobs[k]), CONCURRENT);
@@ -114,7 +114,7 @@ try {
     const nu = Rr.nounpause;
     ok("no unpause: V0 MISSED, every other row but VT NOT READ, the words say the loop never reached a game", st(nu, "V0") === "MISSED" && ["VK", "VE", "VG", "VP", "VH", "VN", "V1", "V2"].every((id) => st(nu, id) === "NOT READ") && nu.words === "THE LOOP NEVER REACHED A GAME THAT WAS AWAKE");
     const ha = Rr.holdall;
-    ok("!! a brain that holds both flippers for ever: on the script clock each is held 1.5 s (1,490 to 1,520 ms)", ha.holdMsScript.every((m) => m >= 1490 && m <= 1520), `${ha.holdMsScript.join(" / ")} ms`);
+    ok("!! a brain that holds both flippers for ever: on the script clock each is held 1.5 s (1,490 to 1,520 ms)", ha.balls.some((b) => b.player === "X") && ha.holdMsScript.every((m) => m >= 1490 && m <= 1520), `X's balls ${ha.balls.filter((b) => b.player === "X").length}; ${ha.holdMsScript.join(" / ")} ms`);
     ok("!! every run's program is gone after the loop stops", all.every((x) => x.processGone === true), names.filter((nm, i) => all[i].processGone !== true).join(", ") || "all gone");
     REPORT.table("A: Round V's loop against the stand-in (release mode; NOT VPX), one run each", ["run", "ended", "V0", "VK", "VE", "gravity", "balls", "escapes", "kicks"], names.map((nm, i) => { const x = all[i]; return [nm, x.ended, st(x, "V0"), st(x, "VK"), st(x, "VE"), x.measures ? x.measures.gravity.g : "-", x.balls.length, (x.escapes || []).length, x.kicks.length]; }));
 
