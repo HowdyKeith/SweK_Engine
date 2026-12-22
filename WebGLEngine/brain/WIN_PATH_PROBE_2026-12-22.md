@@ -93,4 +93,7 @@ with the first list in hand. The five: `tvpipeBridge` (`__dirname`), `ntfsMounte
 **Found on the way.** `winPathLint-selfcheck` was RED in the v4951 tree: 29 lines printed or compared a raw `path.relative`, brought in by the merged branches. The gate takes 7.4 s, over the 3 s line, so neither the verdict nor
 `afterVerdict` ran it; the rotation last graded it on 2026-11-27. All 29 are normalised. There are 1,001 gates over that line.
 
+**The step on its own round.** `--probe --native --changed` over the seven gates this round touched first named two: the two shims' own gates, which load a shim inside a shim. The native shim now tells them it is a Windows host
+(they skip those rows, as they do on one), and `winPathLint`'s gate, which runs the older shim in children, is left out of `--changed` and `--all` and printed as NOT PROBED.
+
 **Not covered.** The over-budget gates have not been read under this shim. The set was green on a Windows laptop already, so P6 looked where a bug was least likely.

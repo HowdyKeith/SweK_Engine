@@ -84,6 +84,7 @@ const argBack = (s, cwd) => { const t = textBack(s); return typeof t === "string
 /** A node child's arguments: the script (and what --import and -r load) for node's own loader; what follows the script, or code given with -e or -p, is the child's own and stays as written, as on Windows. */
 const nodeArgs = (list) => { const out = [...list]; for (let i = 0; i < out.length; i++) { const v = String(out[i]); if (/^(-e|-p|-pe|--eval|--print)$/.test(v)) break; if (/^(-r|--require|--import|--loader|--experimental-loader)$/.test(v)) { i++; out[i] = fwd(out[i]); } else if (v.startsWith("-")) out[i] = /^--(import|require|loader)=/.test(v) ? fwd(v) : out[i]; else { out[i] = fwd(out[i]); break; } } return out; };
 const isNode = (c) => c === process.execPath || /^node(\.exe)?$/.test(real.basename(String(fwd(c))));
+if (process.env.SWEK_PRETEND_WIN32_HOST === undefined) process.env.SWEK_PRETEND_WIN32_HOST = "1";   // the two shims' own gates skip, as on a Windows host, the rows that load a shim: one inside another is read by nobody
 const LOAD = "--import=" + SELF, withShim = (env) => (String(env.NODE_OPTIONS || "").includes("winPathNative.mjs") ? env : { ...env, NODE_OPTIONS: (env.NODE_OPTIONS ? env.NODE_OPTIONS + " " : "") + LOAD });
 process.env.NODE_OPTIONS = withShim(process.env).NODE_OPTIONS;
 // a path put in process.env reaches native code through the real environment (the Vulkan loader reads VK_ICD_FILENAMES), so the real value is spelt back and the program reads what it wrote

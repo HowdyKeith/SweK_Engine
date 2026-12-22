@@ -8,6 +8,7 @@
 //   N19 require.cache keys not read -> 7. N20 node:sqlite not patched -> 8, 9. N21 node:sqlite's warning reaches stderr -> 0 RED at first: row 8 removed that very line before it looked; it now asks for an empty stderr, of this program
 //   and of one that never touches sqlite -> 8. N22 process.platform set to win32 -> 1, 2-9. N23 exec loses its promisify form -> 6. L1 --native runs the older shim -> 12. L2 --native on Windows runs anyway -> 12.
 //   L3 probeGate ignores the shim it was given -> 10.
+//   Second pass, rows 10b and 13: H1 the shim no longer says "Windows host" to the shims' own gates -> 10b. L4 the lint's own gate probed under --native -> 13, 10b. L5 left out without a word -> 13, 10b. L6 left out when named outright -> 13, 10b (10b runs this gate again, so it carries any red of rows 1, 12 and 13).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -18,7 +19,7 @@ import * as L from "./winPathLint.mjs";
 
 let fails = 0;
 const ok = (name, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + name + (d ? "   " + d : "")); if (!c) fails++; };
-const HERE = path.dirname(fileURLToPath(import.meta.url)), WIN = process.platform === "win32", J = JSON.stringify;
+const HERE = path.dirname(fileURLToPath(import.meta.url)), WIN = process.platform === "win32" || process.env.SWEK_PRETEND_WIN32_HOST === "1", J = JSON.stringify;
 const text = fs.readFileSync(L.NATIVE, "utf8"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "winPathNative-"));
 const run = (args, o = {}) => new Promise((done) => { const p = spawn(process.execPath, args, { cwd: tmp, timeout: 60000, ...o }); let out = "", err = ""; p.stdout.on("data", (d) => { out += d; }); p.stderr.on("data", (d) => { err += d; }); p.on("close", (code) => done({ out, err, code })); });
 const file = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
@@ -58,7 +59,7 @@ fs.writeFileSync(path.join(tmp, "plain.txt"), "x", { mode: 0o644 });
 gate("xbit-bug-selfcheck.mjs", `let x = true; try { fs.accessSync(path.join(D, "plain.txt"), fs.constants.X_OK); } catch { x = false; } ok("a file with no execute bit is refused", x === false);`);
 
 const FIX = ["ends-bug", "ends-fix", "oneside-bug", "oneside-fix", "xbit-bug"];
-if (WIN) for (const r of ["2 path", "3 named paths", "4 fs", "5 execute bit", "6 children", "7 CommonJS and packages", "8 node:sqlite", "9 no litter", "10 the class", "11 the older shim"]) console.log(`  SKIP  ${r}: this host is Windows; its paths are native without the shim`);
+if (WIN) for (const r of ["2 path", "3 named paths", "4 fs", "5 execute bit", "6 children", "7 CommonJS and packages", "8 node:sqlite", "9 no litter", "10 the class", "11 the older shim"]) console.log(`  SKIP  ${r}: this host is Windows (or pretends to be); its paths are native without the shim`);
 else {
     const [quiet, r, plain, ...probes] = await Promise.all([run([...SHIM, file("quiet.mjs", `import path from "node:path"; console.log(path.join("a", "b"));`)]), run([...SHIM, PROG], { env: { ...process.env, FIX: tmp } }), run([PROG], { env: { ...process.env, FIX: tmp } }), ...FIX.map((f) => L.probeGate(`${f}-selfcheck.mjs`, { cwd: tmp, shim: L.NATIVE, timeout: 60000 })), L.probeGate("ends-bug-selfcheck.mjs", { cwd: tmp, timeout: 60000 })]);
     let o = null; try { o = JSON.parse(r.out); } catch { /* the row below prints what it said */ }
@@ -81,6 +82,8 @@ else {
     }
     const v = Object.fromEntries(FIX.map((f, i) => [f, probes[i].verdict]));
     ok("10 !! THE CLASS: the three bugs that reached a Windows box (a joined real root against a slashed ending; one side of a comparison normalised; the execute bit) are red only under this shim, and the two repaired forms are the same", ["ends-bug", "oneside-bug", "xbit-bug"].every((f) => v[f] === "RED ONLY UNDER THE WIN32 SPELLING") && v["ends-fix"] === "SAME" && v["oneside-fix"] === "SAME", J(v));
+    const w = await run([fileURLToPath(import.meta.url)], { env: { ...process.env, SWEK_PRETEND_WIN32_HOST: "1" } }), inside = await run([...SHIM, fileURLToPath(import.meta.url)]);
+    ok("10b this gate as a Windows host runs it, and as it runs under its own shim: exit 0, the ten shim rows skipped by name, rows 1 and 12 still read", [w, inside].every((x) => x.code === 0 && (x.out.match(/^  SKIP  /gm) || []).length === 10 && /^  PASS  1 /m.test(x.out) && /^  PASS  12 /m.test(x.out) && !/^  FAIL/m.test(x.out)), J([w.code, inside.code]) + w.err + inside.err);
     ok("11 the older shim reads the first of them SAME, which is why this one exists", probes[FIX.length].verdict === "SAME", probes[FIX.length].verdict);
 }
 
@@ -88,6 +91,10 @@ else {
   const a = await L.main(["--probe", "--native", "--changed"], io), b = await L.main(["--probe", "--changed"], io), c = await L.main(["--probe", "--native"], io), d = await L.main(["--probe", "--native", "--changed"], { ...io, platform: "win32" });
   ok("12 !! --native runs the probe under this shim and names it, without it the older shim runs; a red exits 1; --native alone is a usage error; on Windows it says the gate itself is the reading and exits 2",
      a === 1 && b === 1 && c === 2 && d === 2 && seen.length === 2 && seen[0] === L.NATIVE && seen[1] === L.SHIM && say[0].includes("winPathNative.mjs") && say[1].includes("winPathShim.mjs") && /this box IS Windows/.test(err[1]) && L.USAGE.includes("--native"), J([a, b, c, d])); }
+
+{ const OWN = "tools/ship/winPathLint-selfcheck.mjs", go = async (argv) => { const say = [], seen = []; const code = await L.main(argv, { print: (t) => say.push(t), err: () => {}, platform: "linux", changed: () => ["a-selfcheck.mjs", OWN], gates: () => ["b-selfcheck.mjs", OWN], probe: async (g) => { seen.push(g); return { gate: g, plain: { fails: 0, code: 0 }, shim: { fails: 0, code: 0 }, verdict: "SAME" }; } }); return { code, seen: seen.join(), out: say.join("") }; };
+  const a = await go(["--probe", "--native", "--changed"]), b = await go(["--probe", "--native", "--all"]), c = await go(["--probe", "--changed"]), d = await go(["--probe", "--native", OWN]);
+  ok("13 !! under --native the lint's own gate, which loads the older shim itself, is left out of --changed and --all and NAMED as not probed; without --native, or named outright, it is probed", a.code === 0 && a.seen === "a-selfcheck.mjs" && b.seen === "b-selfcheck.mjs" && [a, b].every((x) => x.out.includes("NOT PROBED  " + OWN)) && c.seen === "a-selfcheck.mjs," + OWN && d.seen === OWN && ![c, d].some((x) => x.out.includes("NOT PROBED")), J([a.seen, b.seen, c.seen, d.seen])); }
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `${fails} check(s) FAILED` : "all checks pass");

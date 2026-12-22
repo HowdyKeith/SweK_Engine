@@ -100,6 +100,8 @@ export function changedGates(git = (a) => spawnSync("git", a, { cwd: ENG, encodi
 
 /** Gates that EDIT OTHER GATES to see whether they go red (gateMutation injects a forced failure into a gate and puts it back): never probed beside others, and left out of --all (in the first whole-tree probe eleven gates were left carrying the injected line). Name one explicitly to run it. */
 export const MUTATORS = Object.freeze(["tools/ship/gateMutation-selfcheck.mjs"]);
+/** This lint's own gate runs the OLDER shim in children, so under the native one two shims would be loaded in one process, which is not Windows and not a reading: --native leaves it out of --changed and --all and says so. */
+const NESTED = Object.freeze(["tools/ship/winPathLint-selfcheck.mjs"]);
 export const USAGE = "usage: node tools/ship/winPathLint.mjs [--probe [--native] (<gate> ... | --changed | --all)] [--workers N]";
 /** The command. `io`: { print, err, scan, probe, changed, gates } for the gate. Exit 0 clean; 1 a rule over its baseline or a gate red only under the win32 spelling; 2 usage. */
 export async function main(argv, io = {}) {
@@ -123,8 +125,9 @@ export async function main(argv, io = {}) {
     }
     if (!mode) { err(`${USAGE}   (--probe needs gates, --changed or --all)`); return 2; }
     if (native && (io.platform || process.platform) === "win32") { err("winPathLint --probe --native: this box IS Windows, so the gate itself is the reading; the native shim is for a POSIX box"); return 2; }
-    const list = mode === "--changed" ? (io.changed || changedGates)() : mode === "--all" ? (io.gates || (() => gatherFiles().filter((f) => f.endsWith("-selfcheck.mjs"))))().filter((f) => !MUTATORS.includes(f)) : names;
-    if (!list.length) { print("winPathLint --probe: no gate to probe\n"); return 0; }
+    const asked = mode === "--changed" ? (io.changed || changedGates)() : mode === "--all" ? (io.gates || (() => gatherFiles().filter((f) => f.endsWith("-selfcheck.mjs"))))().filter((f) => !MUTATORS.includes(f)) : names;
+    const nested = native && mode !== "names" ? asked.filter((f) => NESTED.includes(f)) : [], list = asked.filter((f) => !nested.includes(f)), notRead = nested.map((f) => `  NOT PROBED  ${f}: it loads the older shim itself, and two shims in one process are not Windows\n`).join("");
+    if (!list.length) { print("winPathLint --probe: no gate to probe\n" + notRead); return 0; }
     const results = [], queue = [...list], shimFile = native ? NATIVE : SHIM, probe = io.probe ? (g) => io.probe(g, shimFile) : (g) => probeGate(g, { shim: shimFile });
     const worker = async () => { while (queue.length) { const g = queue.shift(); results.push(await probe(g)); } };
     await Promise.all(Array.from({ length: Math.min(workers, list.length) }, worker));
@@ -136,7 +139,7 @@ export async function main(argv, io = {}) {
     const bad = results.filter((r) => r.verdict === "RED ONLY UNDER THE WIN32 SPELLING");
     if (unconfirmed.length) L.push(`  differed beside other gates and not alone (not counted): ${unconfirmed.join(", ")}`);
     L.push(bad.length ? `PROBE: ${bad.length} gate(s) RED ONLY UNDER THE WIN32 SPELLING -- CANDIDATES for a red on the rig, not a verdict (${native ? "the native shim respells every path, and what it cannot reproduce is listed at its head" : "the shim respells relative() always and join() only for invented roots, so it can differ here where Windows would not"}): ${bad.map((r) => r.gate).join(", ")}` : "PROBE: no gate answers differently under the win32 spelling");
-    print(L.join("\n") + "\n"); return bad.length ? 1 : 0;
+    print(L.join("\n") + "\n" + notRead); return bad.length ? 1 : 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(await main(process.argv.slice(2)));
