@@ -11,5 +11,6 @@
  "commit": "be6ec87ddceeaabdf337ea6e1941510da32d6c39",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round V: X (trained on a VPX-shaped sim), SCRIPTED and NONE play VPX's example table, with an escape for the left dead spot. Up to 60 min; VPX opens a window."
+ "note": "Round V: X (trained on a VPX-shaped sim), SCRIPTED and NONE play VPX's example table, with an escape for the left dead spot. Up to 60 min; VPX opens a window.",
+ "sig": "ca1204c2196a866a5dc33f8344b9d98ecea289bbd2d079b1157c0aa3888c9de1"
 }
