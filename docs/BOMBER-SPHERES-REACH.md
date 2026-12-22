@@ -53,3 +53,9 @@ The height round's unflyable-arm rule applies.
 - It covers `regular` gunners and the plain fight. The page's line-up and other gunner settings are not flown.
 
 **Cost:** 320 fights. The tool will be `tools/ship/bomberSpheresReach.mjs`. Its output, `brain/rig-results/bomber-spheres-reach.json`, is committed unread, then read once with `--read`.
+
+## NOTE ADDED 2026-12-22, before any fight of the round (seen on seed 15, not a round seed)
+
+- **On seed 15 no hit landed on an engine in any arm,** so both engine shares were 0. Read literally, "at least 1.5 times as large" is true of 0 against 0.
+- **Reading 3 is read as meaning larger:** it is shown only if RADII's engine share is at least 1.5 times BASE's **and** larger than it. 0 against 0 is "NOT SHOWN".
+- Nothing else registered changes.
