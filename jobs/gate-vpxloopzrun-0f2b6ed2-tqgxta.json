@@ -11,5 +11,6 @@
  "commit": "0f2b6ed21f7681a2abb17bc7008b77fe7ce7f356",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round Z: starts VPX behind your windows, up to an hour. Tests the mended flipper link, then the same brain against the script, 40 balls each."
+ "note": "Round Z: starts VPX behind your windows, up to an hour. Tests the mended flipper link, then the same brain against the script, 40 balls each.",
+ "sig": "be95346bba1a74e13e4eddffbb83619c7c1a32a94fa7e644cfcbc78cce8a3b5a"
 }
