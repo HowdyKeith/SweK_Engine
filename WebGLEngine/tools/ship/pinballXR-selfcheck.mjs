@@ -96,8 +96,8 @@ ok("!! the environment, on its own seed's table, and brainBallXR play one ball t
     for (let t = 0; t < X.RECIPE.maxSteps; t++) { const r = env.step(p.act(obs)); obs = r.obs; info = r.info; sum += r.reward; if (r.done) break; }
     const b = X.brainBallXR(w, VX.makeVariantX(k), k); return Number(info.seconds.toFixed(6)) === b.seconds && info.points === b.points && info.end === b.end && env.sim.table.k === k && env.sim instanceof VXR.PinballSimXR && near(sum, info.seconds, 1e-6) && b.seconds > 0;
 }));
-ok("!! SCRIPTED in the audit is told its own table's flippers (12 balls on table 527 as it plays them; told table 521's, some differ); a rule player that is not one is refused", () => {
-    const t = T(527), seeds = Array.from({ length: 12 }, (_, i) => 1030601 + i), of = (c) => J(seeds.map((q) => { const s = run(sim(527, q), c); return [Number(s.play.toFixed(6)), s.points, s.end]; })), rule = (p) => J(seeds.map((q) => { const b = X.ruleBallXR(p, t, q); return [b.seconds, b.points, b.end]; }));
+ok("!! SCRIPTED in the audit is told its own table's flippers (12 balls on the audit table whose gap is farthest from table 521's; told table 521's, some differ); a rule player that is not one is refused", () => {
+    const k = X.AUDIT_TABLES.reduce((a, b) => (Math.abs(T(b).gap - T(521).gap) > Math.abs(T(a).gap - T(521).gap) ? b : a)), t = T(k), seeds = Array.from({ length: 12 }, (_, i) => 1030001 + 100 * (k - 521) + i), of = (c) => J(seeds.map((q) => { const s = run(sim(k, q), c); return [Number(s.play.toFixed(6)), s.points, s.end]; })), rule = (p) => J(seeds.map((q) => { const b = X.ruleBallXR(p, t, q); return [b.seconds, b.points, b.end]; }));
     return rule("SCRIPTED") === of(CTL.SCRIPTED(t)) && of(scriptedOn(T(521))) !== of(CTL.SCRIPTED(t)) && rule("NONE") === of(none) && (() => { try { X.ruleBallXR("X", t, 1); return false; } catch (e) { return true; } })();
 });
 ok("!! a brain is trained on VXR's environment (one tiny iteration through trainBrain is trainDockES with makeEnvXR to the bit, and not with Round V's)", () => {
