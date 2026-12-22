@@ -62,3 +62,37 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 128 fights, about a minute and a half. The tool will be `tools/ship/bomberScale2Spacing.mjs`. Its output, `brain/rig-results/bomber-scale2-spacing.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early, said again:** seeds 15 and 11 (not round seeds) were flown while the tool was written. On 11, SPACED removed PITCH's jet-jet collision. That was said in the tools' commit before the round was flown.
+
+**The check passed:** jet-bomber collisions equalled the bombers rammed in every arm.
+
+| arm | shot down | rammed | jets in jet-jet collisions | jets collided in all | first attack fired | re-attack fired | jets lost to the gunners |
+|---|---|---|---|---|---|---|---|
+| BASE-S2 | 26 | 1 | 10 | 11 | 1,309 | 660 | 0 |
+| BASE-S2 SPACED | 26 | 4 | **2** | 6 | 891 | 1,039 | 0 |
+| PITCH-S2 | 23 | 7 | 8 | 15 | 1,311 | 519 | 0 |
+| PITCH-S2 SPACED | 24 | 6 | **4** | 10 | 812 | 991 | 0 |
+
+**The readings:**
+- **PITCH SPACED:** SPACING CUTS THE JET COLLISIONS (8 to 4); rams NOT SHOWN (7 to 6); GUNFIRE STILL WINS (24); cost NOT SHOWN.
+- **BASE SPACED:** SPACING CUTS THE JET COLLISIONS (10 to 2); rams NOT SHOWN (1 to 4, more, not fewer); GUNFIRE STILL WINS (26); cost NOT SHOWN.
+- Not VOID.
+
+**Expectations:**
+- Came true: reading 1 (weight 50), reading 3 (60), not VOID (85).
+- Did not: reading 2 (30) and reading 4 (15).
+
+**What it shows.**
+- **Spacing does what it did for trainers:** jets hitting jets fall by half to four fifths in both gain sets.
+- **It does not touch the rams on the bomber:** 7 to 6 for PITCH, and 1 to 4 for BASE.
+- **It moves fire from the first pass to the re-attacks** (first pass about 1,310 to 810-890 rounds, re-attacks about 520-660 to 990-1,040). The wing-tip jets' first passes fire less; the kills hold.
+- At scale 2 the collisions with the bomber are a separate problem from the collisions between jets. The scale-2 rams round found they come on the first pass, within a metre of the bomber's centre height, after the break had fired.
+
+**Not measured, said plainly:**
+- A break that picks a side when the jet is level with the centre, which the scale-2 rams round named for the remaining rams.
+- Spacing at scales 3 and 4, where PITCH already rams none.
+
+No default is changed.

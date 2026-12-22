@@ -5626,7 +5626,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-scale2-spacing",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SCALE2-SPACING.md): the three jets given the spacing round's aim parts (centre, left and right wing tips) at scale 2, BASE and PITCH; jet collisions, rams, gunfire and the kill; seeds 5101-5132; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SCALE2-SPACING.md RESULT): SPACING CUTS THE JET COLLISIONS in both gain sets (PITCH 8 to 4, BASE 10 to 2) and GUNFIRE STILL WINS (24, 26); rams NOT SHOWN (PITCH 7 to 6, BASE 1 to 4); cost NOT SHOWN. Fire moved from the first pass to the re-attacks. Check passed; seeds 15 and 11 seen early",
         what: "The scale-2 rams round: two thirds of the scale-2 collisions are jets hitting each other (8 jets against 4 rams, in both gain sets). Spacing the fighters' aim cut trainer collisions from 12 to 4 of 48.",
         how: "Registered: aimPart from tools/ship/bomberFighterSpacing.mjs on the reach round's scale-2 arena; the scale-2 rams round's collision recorder and check; four readings.",
         why: "Whether giving each jet its own aim point removes the scale-2 collisions the pitch gain does not.",
