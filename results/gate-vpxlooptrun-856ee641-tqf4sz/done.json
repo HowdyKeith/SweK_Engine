@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxlooptrun-856ee641-tqf4sz",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 2663.804,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T07:21:26.368Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL T0 HELD, TM HELD, TL NOT READ below its 10 launches, TK NOT READ with no kick, TN MISSED at one ball a player, TT H"
+}
