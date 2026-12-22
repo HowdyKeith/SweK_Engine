@@ -236,3 +236,52 @@ Everything else is stage 1: the world, the card, MOSAIC, the fast model, the sca
 - `node tools/ship/flyDay.mjs --stage 1b --lead runup --out brain/flyDay-stage1b-runup.swiftshader.json`
 
 Each is then read once with `node tools/flyDayStage1bAgg.mjs` on both files.
+
+## 8. THE GIANT FIBER SCALE ROUND: REGISTRATION (2026-12-22, written while stage 1b's runs were running and before either was read; no code for it exists yet)
+
+**The question.** The chain (section 47, `flyChain.readNAct`, from `flyEmdLplc2Gf.runLattice`) drives the Giant Fiber with the 57-unit lattice count x 30000/57 (= 526.3). That is an estimate of the dense count the paper's Giant Fiber was tuned for. After stage 1's read (6.3), one unit for one frame gives 5 spikes. Is the chain's Giant Fiber, as built, a one-unit detector? And does a graded readout pass the threat rows where the chain's missed?
+
+**Known before this registration (said first):**
+- Stage 1's read (6.3): every burst came from one unit on one frame.
+- In node, the dense model (`flyModelFast.createFastModel` with `units: null`, a unit at every pixel) on the paper's looming square at r/v 0.05 s peaks at N_act 2704, and `loomAnalysis(0.05)` first spikes at 48.3 degrees. I ran both to learn the cost (1.8 ms a frame) before writing this.
+
+**Data.** The answer key's path in node, not the card:
+- the values are `flyEngineView.keyEyeView`, panorama 512 x 256, ss 2, as `flyEyeLattice.keyValues`; the MOSAIC bridge; the eye fixed (no world, no takeoff);
+- fresh seeds **21 to 30** for each kind (the band and generator of 6.1), plus section 47's own geometry (seed null) for each kind, as an integrity check;
+- every frame feeds one frame to two models: the lattice model (57 units) and the dense model (units null), both the fast model;
+- recorded: both N_act series, a flight each.
+
+**Three readouts, on the same series:**
+- **G0:** `gfSimulate(N_act57 x 30000/57)`, the chain's.
+- **G1:** `gfSimulate(N_act57)`, the lattice count unscaled.
+- **G2:** `gfSimulate(N_act_dense)`, the paper's dense readout, unscaled.
+
+**Integrity.** G0 on section 47's LOOM (seed null) must give the chain's key-path reading: 90 spikes, the first at 1.5205 s (stage 1's D2, the same values and the same arithmetic). Otherwise the round is NOT READ.
+
+**Rows (all on seeds 21 to 30):**
+- **H1, a one-unit trigger (G0):** (a) in every flight where G0 spikes, the first spike's frame (floor(t / 10 ms)) is the first frame with N_act57 >= 1; and (b) N_act57 is exactly 1 on that frame in at least 80 percent of those flights. HELD if (a) and (b) both hold.
+- **H2, the threat rows per readout:** LOOM spikes at least once in 10/10, and RECEDE and PASS give 0 spikes in 20/20. Read for G0, G1 and G2 separately.
+- **H3, the unscaled lattice is deaf (G1):** LOOM spikes in 0 of 10.
+- **H4, the dense readout's timing (G2):** for each LOOM, the first spike's angle is within 10 degrees of `loomAnalysis(r / speed)`'s first-spike angle (the paper's square at that flight's r/v). HELD if at least 8/10.
+- **H5 (reported):** under G0, which PASS and RECEDE flights spike, and where: onset (flight frames 0 to 10) or later.
+
+**Forecasts:**
+
+| row | forecast |
+|---|---|
+| H1 | 75% |
+| H2 G0 | 15% (stage 1's card fired in 2 of 10 PASS seeds; the key path may differ in a one-unit flicker) |
+| H2 G1 | 3% |
+| H2 G2 | 40% |
+| H3 | 85% |
+| H4 | 45% |
+| H5 | 1 to 4 PASS flights fire under G0, all at onset: 40% |
+
+**Claims and verdicts:**
+- "The chain's Giant Fiber, as built, is a one-unit detector": SUPPORTED if H1 holds.
+- "The paper's dense readout passes the threat rows on the key path": SUPPORTED if H2 holds for G2.
+- A reading for the demo, written now: if G2 passes, stage 2 should drive the demo's Giant Fiber from a dense model on the same frame (a second model step a frame, about 1.8 ms). If it does not, the readout question stays open, and the demo keeps the chain's.
+
+**NOT CHECKED:** the card's values (key path only; section 47's C4 is the card-to-key link); other scales between 1 and 526; a denser lattice, or lattice units with receptive fields matched to the dense ones; the left eye; any timing.
+
+**Order.** This round's code and gate are written after stage 1b's runs finish (so as not to load the CPU under them), then the round runs, is committed unread and is read once with its reader. Stage 1b's read comes first.
