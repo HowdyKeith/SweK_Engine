@@ -52,3 +52,34 @@ Keith, 2026-12-22: "lets do 1 through 5, as you suggested". This is round 4 of f
 - Pairs of changes, other than NEW-1.0, are not flown.
 
 **Cost:** 768 fights. The tool will be `tools/ship/bomberPageParts.mjs`. Its output, `brain/rig-results/bomber-page-parts.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (`node tools/ship/bomberPageParts.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The sabotages all went red by name and are in the gate's header. The record was committed unread, then read. No arm was unflyable. A planted-reading error in the gate was fixed before the sabotages.
+
+**A correction made after the read.** The tool counted every bomber not shot down as a survivor, so a bomber lost in a collision counted. The registration says "survive". The tool now counts only bombers still airborne at the end, with a gate row that goes red under the old count. The registered rule did not change. Nothing changes here: no bomber was rammed in this round.
+
+Bombers shot down of 32:
+
+| arm | beam | behind | head-on | mixed | total | gain on OLD | jets lost |
+|---|---|---|---|---|---|---|---|
+| OLD | 0 | 24 | 29 | 26 | 79 | | 135 |
+| +RADIUS | 1 | 29 | 30 | 30 | 90 | +11 | 115 |
+| +NOSLIDE | 2 | 27 | 26 | 26 | 81 | +2 | 71 |
+| +BEAMOFF | 1 | 24 | 29 | 17 | 71 | **-8** | 179 |
+| NEW-1.0 | 1 | 27 | 26 | 21 | 75 | **-4** | 169 |
+| **NEW** | **16** | 31 | 29 | 32 | **108** | **+29** | 95 |
+
+**THE READINGS:**
+1. **NO ONE CHANGE CARRIES IT:** the largest, the radius, gives 11 of 29.
+2. **NO CHANGE ALONE WINS THE BEAM.**
+3. **WITHOUT THE RADIUS IT IS TWO-SIDED:** 53 of 128 survive.
+4. **WITHOUT THE RADIUS THE BEAM IS LOST:** 1 against 16.
+
+**What it means.**
+- **As registered, for 3 and 4 together:** the radius is both the beam fix and what makes the page hard on the bomber. Taking it away gives the bomber its chance and costs the beam.
+- **The changes need each other.** Beam-start jets off the line-up lose ground without the radius (-8), and the radius alone does nothing on the beam (1).
+
+**Not registered, worth knowing.** NEW itself left 20 survivors here, over the confirmation round's line of 12. Over the four rounds that have now flown this exact fight (confirmation, gunners, default scale, this one), survivors were 10, 11, 15 and 20: 56 of 512, about 1 in 9. The page sits near that line rather than clearly below it.
+
+**Expectations:** 1 names a change (45) no; some change alone wins the beam (25) no; 3 (45) shown; 4 (80) shown; none unflyable (90) held.

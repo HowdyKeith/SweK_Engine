@@ -8,6 +8,7 @@
 //   P4 reading 3's 12 survivors raised to 40                        -> 1 red (the readings)
 //   P5 NEW-1.0 given the 1.15 radius                                -> 2 red (the setups row, seed 15)
 // A planted-reading error was fixed before the sabotages: the fallen NOSLIDE world planted 29 downs and 4 falls in 32 fights (3 falls).
+//   After the read: survivors counted as every bomber not shot down   -> 1 red (the rammed-bomber row)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,6 +49,8 @@ ok("the readings: gains 10/2/1 of 33 carry nothing, no beam +8, 33 NEW-1.0 survi
     J(rr(Ry)) === J(["NO ONE CHANGE CARRIES IT", "NO CHANGE ALONE WINS THE BEAM", "WITHOUT THE RADIUS IT IS TWO-SIDED", "WITHOUT THE RADIUS THE BEAM IS LOST"]) && J(Ry.gain) === J({ radius: 10, noslide: 2, beamoff: 1, "new-1": 10, new: 33 }) && Ry.new1Survivors === 33 && J(T.report(W())) === J(Ry.per) &&
     J(rr(Rc)) === J(["ONE CHANGE CARRIES IT: radius", "radius ALONE WINS THE BEAM", "NOT SHOWN", "NOT SHOWN"]) && Rg.r1 === "VOID" &&
     J(rr(Ru)) === J(["VOID (UNFLYABLE)", "NO CHANGE ALONE WINS THE BEAM", "WITHOUT THE RADIUS IT IS TWO-SIDED", "WITHOUT THE RADIUS THE BEAM IS LOST"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rc, Rg, Ru].map(rr)));
+const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
+ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(5, "new-1-beam")).new1Survivors === 28);
 const src = fs.readFileSync(path.join(HERE, "bomberPageParts.mjs"), "utf8");
 ok("each setup wraps as registered (wrapJets, wrapPage, line-up alone on every jet, line-up over the slide off the beam); NEW passes no radius option; refuses to fly twice; this gate flies no seed of the round",
     /if \(S\.wrap === "jets"\) JL\.wrapJets\(b\.arena\);/.test(src) && /else if \(S\.wrap === "page"\) JL\.wrapPage\(b\.arena, kinds\);/.test(src) && /else if \(S\.wrap === "noslide"\) b\.arena\.crafts\.slice\(1\)\.forEach\(\(c\) => \{ c\.pilot = JL\.lineupPilot\(c\.pilot, bomber, c\); \}\);/.test(src) &&

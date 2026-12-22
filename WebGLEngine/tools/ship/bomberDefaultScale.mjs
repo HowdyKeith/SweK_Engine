@@ -46,7 +46,7 @@ export function reading(fights) {
     const per = report(fights), valid = ARMS.every((a) => per[a].fights === SEEDS.length), unflyable = ARMS.filter((a) => per[a].fell >= UNFLYABLE_AT), gate = (...as) => (!valid ? "VOID" : as.some((a) => unflyable.includes(a)) ? "VOID (UNFLYABLE)" : null);
     const arms = (s, fc) => KINDS.map((k) => `s${s}-${fc}-${k}`), downs = (s, fc) => arms(s, fc).reduce((n, a) => n + per[a].shotDown, 0), out = { per, valid, unflyable, jetSurvivors: {}, trainerDowns: {}, jetDowns: {} };
     for (const s of SCALES) {
-        out.jetDowns[s] = downs(s, "jet"); out.jetSurvivors[s] = 4 * SEEDS.length - out.jetDowns[s]; out.trainerDowns[s] = downs(s, "trainer");
+        out.jetDowns[s] = downs(s, "jet"); out.jetSurvivors[s] = arms(s, "jet").reduce((n, a) => n + (per[a].bomberEnds.airborne || 0), 0); out.trainerDowns[s] = downs(s, "trainer");
         out[`serves@${s}`] = gate(...arms(s, "jet"), ...arms(s, "trainer")) ?? (out.jetSurvivors[s] >= 12 && out.trainerDowns[s] >= 4 ? `SCALE ${s} SERVES BOTH` : "NOT SHOWN");
     }
     out.r4 = gate(...SCALES.flatMap((s) => arms(s, "jet"))) ?? (SCALES.every((s) => out.jetDowns[s] >= 64) ? "THE JETS WIN AT EVERY SCALE" : "NOT SHOWN");

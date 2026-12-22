@@ -49,3 +49,23 @@ Keith, 2026-12-22: "lets do 1 through 5, as you suggested". This is round 3 of f
 - The trainers fly `BF.build`'s default pilots, not every pilot in the page's box.
 
 **Cost:** 768 fights. The tool will be `tools/ship/bomberDefaultScale.mjs`. Its output, `brain/rig-results/bomber-default-scale.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (`node tools/ship/bomberDefaultScale.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The sabotages all went red by name and are in the gate's header. The record was committed unread, then read. No arm was unflyable.
+
+**A correction made after the read.** The tool counted every bomber not shot down as a survivor, so a bomber lost in a collision counted. The registration says "survive". The tool now counts only bombers still airborne at the end, with a gate row that goes red under the old count. The registered rule did not change. No reading changes here; jet survivors at 3 and 4 first printed as 7 and 23.
+
+| scale | JET bombers downed of 128 (beam / behind / head-on / mixed) | JET survivors | TRAINER bombers downed of 128 | trainers lost of 384 |
+|---|---|---|---|---|
+| 2 | 113 (20 / 31 / 31 / 31) | 15 | **0** | 344 |
+| 3 | 121 (29 / 32 / 29 / 31) | 3 (4 more rammed) | **0** | 107 |
+| 4 | 105 (23 / 32 / 27 / 23) | 9 (14 more rammed) | **0** | 82 |
+
+**THE READINGS:**
+- **SCALE 2, 3 and 4 SERVES BOTH: NOT SHOWN at each.** No trainer downed a bomber at any scale. Scale 2 is the only one whose jet fight is two-sided.
+- **4. THE JETS WIN AT EVERY SCALE:** shown.
+
+**What it means (written first).** No scale serves both, so the numbers give no reason to move the default. Scale 2 stays. The trainer fight against regular gunners is hopeless at every scale, so scale is not what would fix it.
+
+**Expectations:** 2, 3 and 4 serve both (15, 30, 30) none shown; reading 4 (70) shown; none unflyable (85) held.

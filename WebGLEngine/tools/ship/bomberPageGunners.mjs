@@ -43,7 +43,7 @@ export function report(fights) {
 }
 export function reading(fights) {
     const per = report(fights), valid = ARMS.every((a) => per[a].fights === SEEDS.length), unflyable = ARMS.filter((a) => per[a].fell >= UNFLYABLE_AT), gate = (...as) => (!valid ? "VOID" : as.some((a) => unflyable.includes(a)) ? "VOID (UNFLYABLE)" : null);
-    const arms = (g) => KINDS.map((k) => `${g}-${k}`), survivors = Object.fromEntries(SKILLS.map((g) => [g, arms(g).reduce((n, a) => n + per[a].fights - per[a].shotDown, 0)])), downs = (g) => arms(g).reduce((n, a) => n + per[a].shotDown, 0);
+    const arms = (g) => KINDS.map((k) => `${g}-${k}`), survivors = Object.fromEntries(SKILLS.map((g) => [g, arms(g).reduce((n, a) => n + (per[a].bomberEnds.airborne || 0), 0)])), downs = (g) => arms(g).reduce((n, a) => n + per[a].shotDown, 0);
     return { per, valid, unflyable, survivors,
         r1: gate(...arms("ace")) ?? (survivors.ace >= 12 ? "ACE GUNNERS MAKE IT TWO-SIDED" : "NOT SHOWN"),
         r2: gate(...arms("perfect")) ?? (survivors.perfect >= 12 ? "PERFECT GUNNERS MAKE IT TWO-SIDED" : "NOT SHOWN"),

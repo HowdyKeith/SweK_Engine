@@ -51,7 +51,7 @@ export function reading(fights) {
     const per = report(fights), valid = ARMS.every((a) => per[a].fights === SEEDS.length), unflyable = ARMS.filter((a) => per[a].fell >= UNFLYABLE_AT), gate = (...as) => (!valid ? "VOID" : as.some((a) => unflyable.includes(a)) ? "VOID (UNFLYABLE)" : null);
     const arms = (s) => KINDS.map((k) => `${s}-${k}`), downs = (s) => arms(s).reduce((n, a) => n + per[a].shotDown, 0), gain = Object.fromEntries([...SINGLES, "new-1", "new"].map((s) => [s, downs(s) - downs("old")]));
     const G = gain.new, top = SINGLES.reduce((b, s) => (gain[s] > gain[b] ? s : b), SINGLES[0]), beamWins = SINGLES.filter((s) => per[`${s}-beam`].shotDown - per["old-beam"].shotDown >= 8);
-    const new1Survivors = arms("new-1").reduce((n, a) => n + per[a].fights - per[a].shotDown, 0), ALL = ["old", ...SINGLES, "new"].flatMap(arms);
+    const new1Survivors = arms("new-1").reduce((n, a) => n + (per[a].bomberEnds.airborne || 0), 0), ALL = ["old", ...SINGLES, "new"].flatMap(arms);
     return { per, valid, unflyable, gain, new1Survivors,
         r1: gate(...ALL) ?? (G <= 0 ? "VOID" : gain[top] >= G / 2 ? `ONE CHANGE CARRIES IT: ${top}` : "NO ONE CHANGE CARRIES IT"),
         r2: gate("old-beam", ...SINGLES.map((s) => `${s}-beam`)) ?? (beamWins.length ? beamWins.map((s) => `${s} ALONE WINS THE BEAM`).join("; ") : "NO CHANGE ALONE WINS THE BEAM"),

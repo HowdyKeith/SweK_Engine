@@ -51,3 +51,32 @@ Any reading that is not shown reads "**NOT SHOWN**".
 - It flies no trainer fights (round 3 does).
 
 **Cost:** 768 fights. The tool will be `tools/ship/bomberPageScales.mjs`. Its output, `brain/rig-results/bomber-page-scales.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (`node tools/ship/bomberPageScales.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The sabotages all went red by name and are in the gate's header. The record was committed unread, then read. No arm was unflyable.
+
+**A correction made after the read.** The tool counted every bomber not shot down as a survivor, so a bomber lost in a collision counted. The registration says "survive". The tool now counts only bombers still airborne at the end, with a gate row that goes red under the old count. The registered rule did not change. It changes one reading: 4 at scale 3 first printed "TWO-SIDED" on 12, of which 9 had been rammed. It is 3.
+
+Bombers shot down of 32 (rammed in brackets):
+
+| start | s3 OLD | s3 NEW | s3 NEW-1.15 | s4 OLD | s4 NEW | s4 NEW-1.15 |
+|---|---|---|---|---|---|---|
+| beam | 0 | **29** | 29 | 0 | **14** | 14 |
+| behind | 32 | 32 | 32 | 32 | 32 | 32 |
+| head-on | 32 | 26 (+6) | 24 (+8) | 32 | 20 (+12) | 22 (+10) |
+| mixed | 32 | 29 (+3) | 31 (+1) | 32 | 23 (+9) | 21 (+11) |
+
+| reading | scale 3 | scale 4 |
+|---|---|---|
+| 1. wins more beams | **SHOWN** (+29) | **SHOWN** (+14) |
+| 2. the radius is needed | NOT SHOWN (0) | NOT SHOWN (0) |
+| 3. no start is worse | **NOT SHOWN** (head-on -6, mixed -3) | **NOT SHOWN** (head-on -12, mixed -9) |
+| 4. two-sided | **NOT SHOWN** (3 survive) | **SHOWN** (18 survive, all from the beam) |
+
+**What it means.**
+- **The beam carries to both scales, without the radius.** The larger spheres do reach the bomber at 3 and 4, but no beam fight ended differently with them.
+- **Reading 3 fails on ramming.** Every head-on and mixed bomber NEW did not shoot down at these scales was lost in a collision. Head-on, NEW and OLD differ only by the slide, so there the slide was preventing collisions.
+- **The setup does not carry as built.** If the default scale moves, head-on jets need the slide, or another way to avoid ramming, put back.
+
+**Expectations:** reading 1 at 3 and 4 (40, 40) shown; reading 2 (55, 50) not shown; reading 3 at both (65) not shown; reading 4 at both (50) not shown; none unflyable (85) held.

@@ -48,7 +48,7 @@ export function reading(fights) {
     const d = (s, k, t) => per[`s${s}-${k}-${t}`].shotDown, others = ["stern", "head-on", "mixed"], out = { per, valid, unflyable, newSurvivors: {} };
     for (const s of SCALES) {
         const a = (k, t) => `s${s}-${k}-${t}`;
-        out.newSurvivors[s] = KINDS.reduce((n, k) => n + per[a(k, "new")].fights - d(s, k, "new"), 0);
+        out.newSurvivors[s] = KINDS.reduce((n, k) => n + (per[a(k, "new")].bomberEnds.airborne || 0), 0);
         out[`r1@${s}`] = gate(a("beam", "new"), a("beam", "old")) ?? (d(s, "beam", "new") - d(s, "beam", "old") >= 8 ? `THE NEW PAGE WINS MORE BEAMS AT ${s}` : "NOT SHOWN");
         out[`r2@${s}`] = gate(a("beam", "new-1.15"), a("beam", "new")) ?? (d(s, "beam", "new-1.15") - d(s, "beam", "new") >= 8 ? `THE RADIUS IS NEEDED AT ${s}` : "NOT SHOWN");
         out[`r3@${s}`] = gate(...others.flatMap((k) => [a(k, "new"), a(k, "old")])) ?? (others.every((k) => d(s, k, "new") - d(s, k, "old") >= -2) ? `NO START IS WORSE AT ${s}` : "NOT SHOWN");

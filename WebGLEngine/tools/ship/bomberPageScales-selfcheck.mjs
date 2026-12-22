@@ -6,6 +6,7 @@
 //   C2 NEW wrapped by wrapJets, not wrapPage                         -> 2 red (seed 15, the source row)
 //   C3 reading 1's 8 more bombers lowered to 4                      -> 1 red (the readings)
 //   C4 reading 4's 12 survivors lowered to 2                        -> 1 red (the readings)
+//   After the read: survivors counted as every bomber not shot down   -> 1 red (the rammed-bomber row)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -45,6 +46,8 @@ ok("the readings: beam +8, the radius +8, the others -2 and 46 survivors name al
     Rs["r4@4"] === "NOT SHOWN" && Rs.newSurvivors[4] === 3 && Rs["r1@4"] === "THE NEW PAGE WINS MORE BEAMS AT 4" &&
     Ru["r3@3"] === "VOID (UNFLYABLE)" && Ru["r4@3"] === "VOID (UNFLYABLE)" && Ru["r1@3"] === "THE NEW PAGE WINS MORE BEAMS AT 3" && Ru["r3@4"] === "NO START IS WORSE AT 4" && !Rv.valid && keys(Rv).every((x) => x === "VOID"),
     J([Ry, Rn, Rs, Ru].map(keys)));
+const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
+ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(4, "s3-head-on-new")).newSurvivors[3] === 42 && T.reading(ram(4, "s3-head-on-new")).newSurvivors[4] === 46);
 const src = fs.readFileSync(path.join(HERE, "bomberPageScales.mjs"), "utf8");
 ok("NEW passes no radius option (S.radius undefined) and wraps by wrapPage; OLD passes null and wraps by wrapJets; refuses to fly twice; this gate flies no seed of the round",
     /\.\.\.\(S\.radius === undefined \? \{\} : \{ bomberRadiusScale: S\.radius \}\)/.test(src) && /if \(S\.page === "new"\) JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\); else JL\.wrapJets\(b\.arena\);/.test(src) &&

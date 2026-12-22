@@ -47,3 +47,22 @@ Keith, 2026-12-22: "lets do 1 through 5, as you suggested". This is round 5 of f
 - It covers scale 2, the page's only scale.
 
 **Cost:** 1536 fights (the trainer fights are 90 s). The tool will be `tools/ship/bomberPageTrainers.mjs`. Its output, `brain/rig-results/bomber-page-trainers.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-22 (`node tools/ship/bomberPageTrainers.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The sabotages all went red by name and are in the gate's header. The record was committed unread, then read.
+
+| group | fights | differ between PRE and NOW |
+|---|---|---|
+| TRAINER | 512 | **0** |
+| OLDPAGE | 128 | **0** |
+| JETDEFAULT (the control) | 128 | 95 |
+
+**THE READINGS:**
+1. **TRAINER FIGHTS UNCHANGED.**
+2. **THE OLD PAGE IS REPRODUCED.**
+3. **THE CHECK CAN SEE A CHANGE,** so 1 and 2 count.
+
+**What it means.** The three decisions did not touch trainer fights: same ends, same stopping tick, in all 512. The old page can still be rebuilt exactly with `bomberRadiusScale` null and `JL.wrapJets`.
+
+**Expectations:** 1 (97), 2 (97) and 3 (95) all shown.

@@ -6,6 +6,7 @@
 //   D2 trainers given the jets' 300 s                               -> 2 red (seed 15, the source row)
 //   D3 the trainer's 4 downs lowered to 0                            -> 1 red (the readings)
 //   D4 reading 4's 64 jet downs raised to 100                       -> 1 red (the readings)
+//   After the read: survivors counted as every bomber not shot down   -> 1 red (the rammed-bomber row)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -42,6 +43,8 @@ const Ry = T.reading(W()), Rn = T.reading(W({ "s4-jet": [15, 15, 15, 15], "s2-je
 ok("the readings: 8 jet survivors at 2 do not serve, 28 survivors and 5 trainer downs at 3 serve, 0 trainer downs at 4 do not, 120/100/90 jet downs win everywhere; 12 survivors and 4 trainer downs serve at 2 and 60 downs at 4 lose reading 4; a fallen trainer arm at 3 VOIDs scale 3 only; 31 fights VOID everything",
     J(rr(Ry)) === J(["NOT SHOWN", "SCALE 3 SERVES BOTH", "NOT SHOWN", "THE JETS WIN AT EVERY SCALE"]) && J(Ry.jetSurvivors) === J({ 2: 8, 3: 28, 4: 38 }) && J(Ry.trainerDowns) === J({ 2: 2, 3: 5, 4: 0 }) && J(T.report(W())) === J(Ry.per) &&
     J(rr(Rn)) === J(["SCALE 2 SERVES BOTH", "SCALE 3 SERVES BOTH", "NOT SHOWN", "NOT SHOWN"]) && J(rr(Ru)) === J(["NOT SHOWN", "VOID (UNFLYABLE)", "NOT SHOWN", "THE JETS WIN AT EVERY SCALE"]) && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Rn, Ru].map(rr)));
+const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
+ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(2, "s3-jet-beam")).jetSurvivors[3] === 26);
 const src = fs.readFileSync(path.join(HERE, "bomberDefaultScale.mjs"), "utf8");
 ok("jets are the page's build (no radius option, 300 s, wrapPage); trainers the page's (BF.SECONDS, unwrapped); refuses to fly twice; this gate flies no seed of the round",
     /BF\.build\(seed, S\.kind, \{ scale: S\.scale, gunners: "regular", fighterClass: S\.fc, \.\.\.\(S\.fc === "jet" \? \{ seconds: JET_SECONDS \} : \{\}\) \}\);\n\s*if \(S\.fc === "jet"\) JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\);/.test(src) && !/bomberRadiusScale/.test(src) &&

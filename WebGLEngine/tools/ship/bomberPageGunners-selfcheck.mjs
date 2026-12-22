@@ -7,6 +7,7 @@
 //   G3 reading 3 leaving regular >= green out                        -> 1 red (the readings)
 //   G4 reading 4's 32 perfect downs lowered to 1                     -> 1 red (the readings)
 //   G5 every arm given regular gunners                            -> 2 red (the arms row, seed 15)
+//   After the read: survivors counted as every bomber not shot down   -> 1 red (the rammed-bomber row)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -42,6 +43,8 @@ ok("the readings: 40, 20, 10 and 4 survivors with 88 perfect downs name all four
     J(rr(Ry)) === J(["ACE GUNNERS MAKE IT TWO-SIDED", "PERFECT GUNNERS MAKE IT TWO-SIDED", "SKILL ORDERS THE FIGHT", "THE JETS STILL WIN AGAINST PERFECT GUNNERS"]) && J(Ry.survivors) === J({ perfect: 40, ace: 20, regular: 10, green: 4 }) && J(T.report(W())) === J(Ry.per) &&
     Ra.r1 === "NOT SHOWN" && Ra.survivors.ace === 11 && Ra.r3 === "SKILL ORDERS THE FIGHT" && Ro.r3 === "NOT SHOWN" && Rp.r4 === "NOT SHOWN" && Rp.r2 === "PERFECT GUNNERS MAKE IT TWO-SIDED" &&
     Ru.r1 === "ACE GUNNERS MAKE IT TWO-SIDED" && [Ru.r2, Ru.r3, Ru.r4].every((x) => x === "VOID (UNFLYABLE)") && !Rv.valid && rr(Rv).every((x) => x === "VOID"), J([Ry, Ra, Ro, Rp, Ru].map(rr)));
+const ram = (n, arm) => { let k = 0; return W().map((f) => (f.arm === arm && f.bomberStatus === "airborne" && k++ < n ? { ...f, bomberStatus: "collided" } : f)); };   // n of that arm's surviving bombers rammed instead
+ok("a rammed bomber is not a survivor (added after the read, 2026-12-22: the tool had counted every bomber not shot down, against the registration's 'survive')", T.reading(ram(1, "ace-beam")).survivors.ace === 19);
 const src = fs.readFileSync(path.join(HERE, "bomberPageGunners.mjs"), "utf8");
 ok("the build is the page's (no scale, no radius option, wrapPage by each jet's start); refuses to fly twice; this gate flies no seed of the round",
     /BF\.build\(seed, S\.kind, \{ gunners: S\.gunners, fighterClass: "jet", seconds: SECONDS \}\);\n\s*JL\.wrapPage\(b\.arena, b\.scenario\.fighters\.map\(\(q\) => q\.kind\)\);/.test(src) && /if \(fs\.existsSync\(OUT\)\)[^\n]*not flown again/.test(src) && noRoundSeed(T));
