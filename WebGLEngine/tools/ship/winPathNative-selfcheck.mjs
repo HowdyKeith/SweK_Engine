@@ -8,7 +8,7 @@
 //   N19 require.cache keys not read -> 7. N20 node:sqlite not patched -> 8, 9. N21 node:sqlite's warning reaches stderr -> 0 RED at first: row 8 removed that very line before it looked; it now asks for an empty stderr, of this program
 //   and of one that never touches sqlite -> 8. N22 process.platform set to win32 -> 1, 2-9. N23 exec loses its promisify form -> 6. L1 --native runs the older shim -> 12. L2 --native on Windows runs anyway -> 12.
 //   L3 probeGate ignores the shim it was given -> 10.
-//   Second pass, rows 10b and 13: H1 the shim no longer says "Windows host" to the shims' own gates -> 10b. L4 the lint's own gate probed under --native -> 13, 10b. L5 left out without a word -> 13, 10b. L6 left out when named outright -> 13, 10b (10b runs this gate again, so it carries any red of rows 1, 12 and 13).
+//   Second pass, rows 10b and 13: H1 the shim no longer says "Windows host" to the shims' own gates -> 10b (and, before the guard on that row, a gate that started itself without end). L4 the lint's own gate probed under --native -> 13, 10b. L5 left out without a word -> 13, 10b. L6 left out when named outright -> 13, 10b (10b runs this gate again, so it carries any red of rows 1, 12 and 13).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -19,7 +19,7 @@ import * as L from "./winPathLint.mjs";
 
 let fails = 0;
 const ok = (name, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + name + (d ? "   " + d : "")); if (!c) fails++; };
-const HERE = path.dirname(fileURLToPath(import.meta.url)), WIN = process.platform === "win32" || process.env.SWEK_PRETEND_WIN32_HOST === "1", J = JSON.stringify;
+const HERE = path.dirname(fileURLToPath(import.meta.url)), WIN = process.platform === "win32" || process.env.SWEK_PRETEND_WIN32_HOST === "1", CHILD = process.env.SWEK_WPN_CHILD === "1", J = JSON.stringify;
 const text = fs.readFileSync(L.NATIVE, "utf8"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "winPathNative-"));
 const run = (args, o = {}) => new Promise((done) => { const p = spawn(process.execPath, args, { cwd: tmp, timeout: 60000, ...o }); let out = "", err = ""; p.stdout.on("data", (d) => { out += d; }); p.stderr.on("data", (d) => { err += d; }); p.on("close", (code) => done({ out, err, code })); });
 const file = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
@@ -82,8 +82,10 @@ else {
     }
     const v = Object.fromEntries(FIX.map((f, i) => [f, probes[i].verdict]));
     ok("10 !! THE CLASS: the three bugs that reached a Windows box (a joined real root against a slashed ending; one side of a comparison normalised; the execute bit) are red only under this shim, and the two repaired forms are the same", ["ends-bug", "oneside-bug", "xbit-bug"].every((f) => v[f] === "RED ONLY UNDER THE WIN32 SPELLING") && v["ends-fix"] === "SAME" && v["oneside-fix"] === "SAME", J(v));
-    const w = await run([fileURLToPath(import.meta.url)], { env: { ...process.env, SWEK_PRETEND_WIN32_HOST: "1" } }), inside = await run([...SHIM, fileURLToPath(import.meta.url)]);
-    ok("10b this gate as a Windows host runs it, and as it runs under its own shim: exit 0, the ten shim rows skipped by name, rows 1 and 12 still read", [w, inside].every((x) => x.code === 0 && (x.out.match(/^  SKIP  /gm) || []).length === 10 && /^  PASS  1 /m.test(x.out) && /^  PASS  12 /m.test(x.out) && !/^  FAIL/m.test(x.out)), J([w.code, inside.code]) + w.err + inside.err);
+    // A CHILD OF THIS ROW NEVER STARTS ANOTHER (SWEK_WPN_CHILD): the first form of this row had no such guard, and the H1 sabotage, which takes the skip away, left the gate starting itself without end, dozens deep about a quarter of an hour later.
+    const again = { ...process.env, SWEK_WPN_CHILD: "1" }, w = CHILD ? null : await run([fileURLToPath(import.meta.url)], { env: { ...again, SWEK_PRETEND_WIN32_HOST: "1" } }), inside = CHILD ? null : await run([...SHIM, fileURLToPath(import.meta.url)], { env: again });
+    if (CHILD) ok("10b NOT RUN AGAIN: this is already the child of that row, and it should have skipped every shim row", false);
+    else ok("10b this gate as a Windows host runs it, and as it runs under its own shim: exit 0, the ten shim rows skipped by name, rows 1 and 12 still read", [w, inside].every((x) => x.code === 0 && (x.out.match(/^  SKIP  /gm) || []).length === 10 && /^  PASS  1 /m.test(x.out) && /^  PASS  12 /m.test(x.out) && !/^  FAIL/m.test(x.out)), J([w.code, inside.code]) + w.err + inside.err);
     ok("11 the older shim reads the first of them SAME, which is why this one exists", probes[FIX.length].verdict === "SAME", probes[FIX.length].verdict);
 }
 
