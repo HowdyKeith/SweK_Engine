@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopwrun-c3ba4c3e-tqgnyi",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopWRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-22T19:11:06Z",
+ "commit": "c3ba4c3eb9157abae0c2f5b33571f2e12ebf7be7",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round W: brain X plays real VPX, up to 45 min. VPX shows briefly, then goes behind. Use another window; do not minimize or pause VPX."
+}
