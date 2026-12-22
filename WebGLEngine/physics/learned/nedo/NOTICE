@@ -19,3 +19,10 @@ Copyright (c) 2025-2026 The Newton Developers, Apache-2.0.
 Changes made in SweK: the weights are stored as float32 arrays instead of a PyTorch checkpoint;
 the formulas are re-expressed in JavaScript in float64; cloth self-contact and the fused GPU
 kernels are not ported.
+
+physics/learned/nedoWgslTiled.mjs ports the network stages of NeDO Web Sim (src/core/gpu/shaders/nnEncode.wgsl and
+nnUpdate.wgsl), itself derived from NeDO.
+Source:   https://github.com/scottstts/NeDO-Web-Sim, commit 574f9d99c3f1283480f7e383a054dbe2345ba957
+Licence:  Apache License 2.0
+Changes made in SweK: the shader text is generated from our weights' manifest; the pooled mean uses one slot per
+workgroup instead of atomics; solver groups and sleeping bodies are left out; the RMS and scale passes are our own.

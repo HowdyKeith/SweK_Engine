@@ -211,6 +211,16 @@
    "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
   },
   {
+   "round": "176",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against ours from H134, accuracy then time",
+   "note": "H176: TILED vs FUSED; accuracy against the float64 port on 7 cases, 150 paired steps on HANG, DRAPE, TWIST, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
