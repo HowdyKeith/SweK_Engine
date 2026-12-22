@@ -5794,7 +5794,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-spheres-reach",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-SPHERES-REACH.md): what 1.5x hit-sphere radii do beyond the jets' beam -- trainers from behind and head-on, and where the jets' hits land (engines or not) from the beam, behind and head-on; BASE against RADII at scale 2; seeds 7501-7532; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-SPHERES-REACH.md RESULT): trainers gain nothing from 1.5x radii (0 against 0 from behind and head-on; hits roughly double, 53-54 -> 91-105, but no bomber falls); MORE HITS LAND ON ENGINES by the letter only (0 of 5,230 against 3 of 5,762 -- the jets almost never hit an engine either way); the jets' gain repeats (beam 2 -> 29, stern 27 -> 32, head-on 25 -> 30; jets lost 167 -> 39); the default is unchanged",
         what: "1.5x radii win the jets' scale-2 beam (3 -> 31 of 32) and help from behind and head-on; the trainers' beam is unchanged. Trainers from behind and head-on, and which parts are hit, were not looked at.",
         how: "Registered: ten arms, no code change; bombers down, fighters lost, enemy hits by part kind, engine kills; three readings.",
         why: "What a 1.5x-radius default would change that the beam round did not show.",

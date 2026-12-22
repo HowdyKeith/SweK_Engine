@@ -59,3 +59,29 @@ The height round's unflyable-arm rule applies.
 - **On seed 15 no hit landed on an engine in any arm,** so both engine shares were 0. Read literally, "at least 1.5 times as large" is true of 0 against 0.
 - **Reading 3 is read as meaning larger:** it is shown only if RADII's engine share is at least 1.5 times BASE's **and** larger than it. 0 against 0 is "NOT SHOWN".
 - Nothing else registered changes.
+
+## RESULT (read 2026-12-22)
+
+**Valid, and no arm was unflyable.** The tools, gate and pre-round note went in as `064808a`. The record went in unread as `40ebe81`, then I read it once.
+
+| scale 2 as it is | bombers down, BASE / RADII | fighters lost (of 96), BASE / RADII | enemy hits on the bomber, BASE / RADII | of them on engines, BASE / RADII |
+|---|---|---|---|---|
+| trainers, stern | 0 / 0 | 96 / 96 | 54 / 91 | 1 / 0 |
+| trainers, head-on | 0 / 0 | 57 / 57 | 53 / 105 | 19 / 38 |
+| jets, beam | 2 / **29** | 91 / 24 | 588 / 1,918 | 0 / 3 |
+| jets, stern | 27 / 32 | 17 / 1 | 1,842 / 1,930 | 0 / 0 |
+| jets, head-on | 25 / 30 | 59 / 14 | 1,800 / 1,914 | 0 / 0 |
+
+Engine kills: 2 and 2 in the trainers' head-on arms, none anywhere else. Every bomber ended with all four engines running (median).
+
+**Readings:**
+1. **NOT SHOWN.** Trainers from behind: 0 against 0.
+2. **NOT SHOWN.** Trainers head-on: 0 against 0.
+3. **MORE HITS LAND ON ENGINES, by the letter only.** Pooled over the jets' three starts, the engine share is 0 of 5,230 hits under BASE and 3 of 5,762 under RADII (0.05%). That is larger and more than 1.5 times larger, so the registered rule shows it. **It means nothing:** the jets almost never hit an engine either way. The note added before the round covered 0 against 0, but not 0 against 3. I am reporting the reading as the rule gives it and saying so.
+
+**Said plainly:**
+- **For trainers, 1.5x radii change no outcome.** No trainer fight downs a bomber, from behind or head-on, either way. The trainers do land about twice as many hits (53-54 -> 91-105), but the bomber's 60 hit points outlast them.
+- **The jets' gain repeats on fresh seeds:** beam 2 -> 29 (the spheres round: 3 -> 31), stern 27 -> 32, head-on 25 -> 30, with far fewer jets lost (167 -> 39 over the three starts).
+- **Bigger radii do not move the damage model's engines.** The jets' rounds land on the fuselage and wing roots, not the engines, at either radius. Engine kills are as rare as before.
+- **So a 1.5x-radius default would change the jets' fight a great deal and the trainers' outcomes not at all** (on the starts flown). It would still change the trainers' hit counts, and any gate that pins those would move. Keith's call. The default is unchanged.
+- **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
