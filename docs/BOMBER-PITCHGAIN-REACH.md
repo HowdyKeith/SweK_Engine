@@ -64,3 +64,59 @@ The reason, written first:
 - It changes no default.
 
 **Cost:** 192 fights, about two and a half minutes. The tool will be `tools/ship/bomberPitchGainReach.mjs`. Its output, `brain/rig-results/bomber-pitchgain-reach.json`, is committed unread, then read once with `--read`.
+
+## RESULT, read 2026-12-22 (the record was committed unread, then read once)
+
+**Seen early and found, said again:**
+- Seed 15 (not a round seed) was flown while the tool was written. Every PITCH arm shot the bomber down.
+- Head-on on that seed, `perfect` gunners changed nothing at scale 4. The option was shown to reach the seats astern, where `perfect` takes a jet `regular` does not.
+- Both were said in the tools' commit before the round was flown.
+
+**The checks passed:** 83, 93 and 93 of 96 PITCH jets fired in their first attack.
+
+| condition | arm | shot down | rammed | first attack: fired / hit | jets lost to the gunners | jets collided | median time to the bomber's loss |
+|---|---|---|---|---|---|---|---|
+| S2 (scale 2, regular) | BASE | 24 | 5 | 1,619 / 1,570 | 0 | 15 | 181 s |
+| | PITCH | 26 | **5** | 1,592 / 1,505 | 0 | 13 | **16 s** |
+| S3 (scale 3, regular) | BASE | 29 | 3 | 1,424 / 1,385 | 0 | -- | 189 s |
+| | PITCH | **32** | **0** | 2,110 / 1,895 | 0 | 0 | **15 s** |
+| S4P (scale 4, perfect) | BASE | 22 | 8 | 1,381 / 1,320 | 0 | -- | 193 s |
+| | PITCH | **32** | **0** | 2,129 / 1,897 | **0** | 2 | **14 s** |
+
+**The readings:**
+- **S2:** rams NOT SHOWN (5 and 5; BASE rammed under 6, so it could not show); GUNFIRE STILL WINS (26); cost NOT SHOWN; THE FIRST PASS FIRES; gunners NOT SHOWN.
+- **S3:** rams NOT SHOWN (0 against BASE's 3, which could not show); GUNFIRE STILL WINS (32); cost NOT SHOWN; THE FIRST PASS FIRES; gunners NOT SHOWN.
+- **S4P:** **IT TAKES OUT THE RAMS** (8 to 0); GUNFIRE STILL WINS (32); cost NOT SHOWN; THE FIRST PASS FIRES; gunners NOT SHOWN (0 jets lost against `perfect` gunners).
+- No arm is VOID.
+
+**Expectations:**
+- Came true:
+  - reading 2 in all three conditions (weights 70, 70, 55);
+  - reading 4 in all three (75, 75, 70);
+  - S4P reading 1 (55);
+  - no VOID (80).
+- Did not:
+  - reading 1 at S2 (20) and S3 (50);
+  - reading 3 anywhere (15, 15, 25);
+  - reading 5 anywhere (10, 10, 35).
+- The S4P gunners expectation (35) was wrong: `perfect` gunners took no PITCH jet.
+
+**What it shows.**
+- **At scales 3 and 4, against `regular` and `perfect` gunners, PITCH repeats the scale-4 result:**
+  - every bomber by gunfire on the first pass;
+  - no ram, no jet lost;
+  - about 15 s into the fight, against BASE's three minutes.
+- **At scale 2 it does not:**
+  - PITCH rams 5 of 32, as BASE does, with 13 jets collided;
+  - it brings bombers down sooner (16 s) but no more of them by gunfire than BASE.
+- The scale-2 bomber is about half the span. The rams there are not the scale-4 kind this series studied, and the pitch gain does not remove them.
+- **For the default decision:**
+  - PITCH has done no worse than the fighting gains in any condition flown.
+  - It does better at scales 3 and 4, head-on and astern.
+  - At scale 2 it rams as often as the fighting gains do.
+
+**Not measured, said plainly:**
+- What the scale-2 rams are.
+- Trainer-class fighters, `green` gunners, other attack directions at scales 2 and 3.
+
+The default is not changed.

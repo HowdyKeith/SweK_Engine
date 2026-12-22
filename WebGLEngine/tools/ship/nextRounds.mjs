@@ -5612,7 +5612,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-pitchgain-reach",
-        blocker: "OPEN -- REGISTERED 2026-12-22 (docs/BOMBER-PITCHGAIN-REACH.md): the pitch gain alone against BASE at scale 2, scale 3, and scale 4 with perfect gunners, head-on LINE-UP-150; the direction round's five readings per condition; seeds 4901-4932; not yet flown",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-PITCHGAIN-REACH.md RESULT): PITCH reads GUNFIRE STILL WINS and THE FIRST PASS FIRES in all three conditions, and IT TAKES OUT THE RAMS at scale 4 with perfect gunners (8 to 0, 32 of 32 shot down, 0 jets lost). Scale 3: 32 of 32, 0 rams (BASE rammed 3, too few to show). Scale 2: PITCH rams 5, as BASE does, 26 shot down. No arm VOID; seed 15 seen early. The default is not changed",
         what: "The pitch-gain re-run: kVsPitch 0.36 alone brought down 32 of 32 head-on at scale 4 by gunfire, no ram, no jet lost. Keith has not changed the default ('Not yet'); the gain has not been flown at other scales or against better gunners.",
         how: "Registered: the line-up arena takes the gunners' preset (default regular); BASE and PITCH in three conditions; the stern re-run's first-attack check on the PITCH arms.",
         why: "Evidence for the default decision: whether the pitch gain's head-on result holds where it has not been flown.",
