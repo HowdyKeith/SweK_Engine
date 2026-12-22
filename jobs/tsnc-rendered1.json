@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "tsnc-rendered1",
+ "kind": "study",
+ "target": {
+  "gpu": "required"
+ },
+ "created": "2026-12-22T22:08:20Z",
+ "commit": "78e490e5403ebd3cb7936a1a5b718c9372431017",
+ "by": "Greener",
+ "study": "tsnc-rendered",
+ "sig": "33e4cea2f3c881c2f5b96e9a43975f1200c65abe834522d8068ff43b9a077e5b"
+}
