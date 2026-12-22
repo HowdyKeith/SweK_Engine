@@ -75,3 +75,35 @@
 7. The record read ONCE, every row scored, wrong forecasts reported, appended here as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (2026-12-22, read ONCE; nothing above this section was edited)
+
+**The job:** `gate-vpxlooptrun-856ee641-tqf4sz` on Greener at 856ee6413, 2,664 s. The gate exited 1 on ONE stand-in check in section A (below); section B, the real VPX 10.9.0 Beta rev 7328 BGFX 64-bit, ran the full registered play and ended on its balls, **40 balls a player, in 2,461 s**. The record is the line `VPXLOOPT_JSON`.
+
+**THE WORDS: ON VPX'S OWN TABLE THE TRAINED BRAIN KEEPS THE BALL ALIVE SHORTER THAN THE SCRIPT.**
+
+| row | read | status | forecast |
+|---|---|---|---|
+| T0 | unpause 7.2 s after start; median tick 9.8 ms | HELD | 90 |
+| TF | 10 of 10 stage-F presses reached 0.9 within 250 ms (35 to 57 ms) | HELD | 90 |
+| TL | 151 of 151 launches left the lane within 3 presses | HELD | 90 |
+| TM | 1,172 of 1,180 presses in play reached 0.9 within 250 ms | HELD | 85 |
+| TD | 12 of 12 pulses away from the kicker freed the ball (4 at the kicker, not counted) | HELD | 55 |
+| TK | 690 of 690 kicks read freed the table (1 ask, 715 kicks) -- see the defect below | HELD as scored | 70 |
+| TN | L600 40, NONE 40, SCRIPTED 40 | HELD | 60 |
+| TS | SCRIPTED longer than NONE, p 8.0e-9 | HELD | 55 |
+| T1 | L600 against SCRIPTED p 4.0e-7, mean ranks 27.3 / 53.7 | **SHORTER** | LONGER 10, CANNOT 60, SHORTER 30 |
+| T2 | L600 against NONE p 0.56 | MISSED | 40 |
+| TT | 2,461 s against 3,600 | HELD | 85 |
+
+**Wrong forecasts, said plainly.** T1's leading word was CANNOT at 60; the read is SHORTER, which I priced at 30. T2 (L600 longer than NONE, 40) missed: L600 cannot be told apart from not flipping at all. Every other row held as priced.
+
+**Medians of seconds in play** (counted balls, drain or limit): L600 8.45 s, NONE 8.40 s, SCRIPTED 27.58 s. Three SCRIPTED balls ran to the 60 s limit; no other player's did.
+
+**A DEFECT OF MINE, AND WHAT IT TOUCHED.** The job asked for a kick once, 1,731 s into play, when a ball lay held in Kicker1 (four pulses there first, none freeing it). Our script answered, the first kick freed the table -- and then our script called the table's `Gate_Hit` again **every second until the job ended: 715 kicks from one ask** (gaps of 1.0 and 1.1 s). The ask file was evidently never deleted; why, the record does not say (our script does not check that its `DeleteFile` worked, and the stand-in deletes the file itself, so no gate could see it). For the last 715 s of play, then, Kicker1 could not hold a ball for longer than a second: the table was not the table the register describes. And TK's 690 of 690 counts the repeats, each of which "freed the table" only because some ball was moving anyway. Read honestly, TK rests on ONE kick that answered an ask, below its minimum of 3; it is scored as the code scores it, and it is not evidence.
+* **Does the answer hang on it? No.** Ball by ball (the trace's lane-to-play starts number 121, one per booked ball), 81 balls began before the first kick, 80 of them counted: L600 27, NONE 27, SCRIPTED 26. On those alone -- descriptive, not the registered test, but each player at or above the 20-ball minimum -- L600 against SCRIPTED p 5.0e-5, SCRIPTED longer (medians L600 7.9 s, NONE 8.7 s, SCRIPTED 29.7 s), and SCRIPTED against NONE p 1.2e-5. The balls after the first kick (13, 13, 14) read the same way (L600 against SCRIPTED p 3.3e-3).
+
+**The stand-in check that failed (section A, not VPX).** The default run's "TM HELD" check: on the rig the short default play made only 10 presses in play, below TM's minimum of 20, so TM was NOT READ there. That check leans on how much one ball a player happens to flip; it is a fixture's fragility in this gate and says nothing about VPX.
+
+**Also read.** The pulse freed the ball at the right flipper's base (585, 1753) every time (11 of 11) and once at the left flipper's base (289, 1753). The multiball was kept with its player (21 drains inside a multiball; every one of 142 drains had an n equal to the balls in the record before it). One ball was booked `still` (SCRIPTED, 44.3 s), at the kicker, before the kick freed it. Speed ratio median 97.8; longest coil hold on the script clock 1,509 ms.
+
+**What this says, per section 3.** "T1, any word: the first answer to Keith's question on a real table ... CANNOT or SHORTER would lead to `vpx-physics-gap`." On VPX's own example table, round 12's trained brain (L600) keeps the ball alive for a shorter time than the scripted flipper rule, and no longer than not flipping at all; the script keeps it more than three times as long. The trick L600 learned in our physics did not carry to VPX's. Next: `vpx-physics-gap` (why: the brain's six inputs read through our map of VPX's table, against what VPX's ball does), and the kick check mended (delete checked, one kick per ask) before any later round leans on it.
