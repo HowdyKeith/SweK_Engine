@@ -4,7 +4,7 @@
 // FOLLOW-UP 44 of brain/SUB_FIELD_NAV_WIP.md: the rule by hand, the option that changes nothing when it is absent, the seas, the judgements by hand, the command, and (once flown) the recorded flights.
 // SABOTAGES (2026-12-23, 14, each in a copy, restored and compared by checksum; all red): N1 40 m exclusive, N2 distance along x only: the rule row | N3 the height not handed on, N5 the rule on both arms: the flight rows |
 //   N4 the reading ahead ignored: the depth row | N6 seeds not filtered: the seas | N7 one-sided test, N8 groundings free, N9 gained and lost exchanged, N10 robust without groundings, N13 R4 at 45: the judgements |
-//   N11 a second write, N12 --write shows the read, N14 a bad path unsaid: the command
+//   N11 a second write, N12 --write shows the read, N14 a bad path unsaid: the command. Four more after the read, for rows added then: N15 an ending dropped, N16 a band edge: their rows | N17, N18 the height without a rule, its edge: brain/subTerrain3dNav-selfcheck.mjs
 "use strict";
 import fs from "node:fs";
 import * as G from "./subGoalRuleStudy.mjs";
@@ -47,6 +47,11 @@ const e1 = G.expectations(J([40, 12], [48, 9])).map((r) => r[2]), e2 = G.expecta
 ok("R1 to R6 at their edges", same(e1, [true, true, true, true, true, true]) && same(e2, [false, false, false, false, true, true]), `${e1} / ${e2}`);
 ok("two lost seeds miss R5", G.expectations(J([40, 3], [50, 3, 2]))[4][2] === false && G.expectations(J([40, 3], [50, 3, 1]))[4][2] === true);
 
+const mixed = ["reached", "reached", "grounded", "collided", "left", "timeout", "crushed"].map((status, i) => ({ status, reached: status === "reached", t: 10 + 10 * i, minFloor: i }));
+ok("a cell counts each ending once, an unlisted one as other, times over arrivals, floor gaps over all", same(G.cell(mixed), { n: 7, reached: 2, grounded: 1, collided: 1, left: 1, timeout: 1, other: 1, time: 15, minFloor: 3 }));
+const L = G.lines([[3, true], [6, false], [9.9, true], [10, true]].flatMap(([goalGap, hit], i) => R.CONDITIONS.flatMap((condition) => G.ARMS.map((arm) => ({ seed: i, condition, arm, status: hit || arm === G.NEW ? "reached" : "timeout", reached: hit || arm === G.NEW, t: 1, path: 1, minFloor: 1, goalGap }))))).L.join("\n");
+ok("the printed bands are 3 to 6, 6 to 10 and 10 up, each goal in one", /3 to 6 m above the floor: any\+floor 1\/1, any\+floor\+goal 1\/1/.test(L) && /6 to 10 m: any\+floor 1\/2, any\+floor\+goal 2\/2/.test(L) && /10 m or more: any\+floor 1\/1/.test(L));
+
 console.log("\n4. the command");
 const run = (argv, io = {}) => { const o = [], e = [], w = []; const code = G.command(argv, { out: (m) => o.push(m), err: (m) => e.push(m), writeFile: (f, t) => w.push([f.replace(/\\/g, "/"), t]), flights: (s) => s.flatMap((seed) => R.CONDITIONS.flatMap((condition) => G.ARMS.map((arm) => ({ seed, condition, arm, status: "reached", reached: true, t: 1, path: 1, minFloor: 1, goalGap: 5 })))), exists: () => false, ...io }); return { code, o: o.join("\n"), e: e.join("\n"), w }; };
 ok("unknown set, seeds and argument are refused by name", run(["--set", "held34"]).code === 2 && run(["--set"]).code === 2 && run(["--seeds", "0"]).code === 2 && /"--bogus"/.test(run(["--bogus"]).e));
@@ -61,7 +66,8 @@ if (fs.existsSync(file)) {
     console.log("\n5. the recorded flights");
     const F = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l)), again = [0, 77, 154, 231].map((i) => { const r = F[i], { set, ...x } = r; return same(JSON.parse(JSON.stringify(G.fly(pilot, r.seed, r.arm, r.condition))), x); });
     ok("240 flights over the registered seeds, and four of them fly again to the byte", F.length === 240 && same([...new Set(F.map((r) => r.seed))], [...G.SETS.held44]) && again.every(Boolean));
-    // @READ@
+    const j = G.judge(F), e = j.exact;
+    ok("as read on 2026-12-23: 33 and 45 of 60, 12 and 0 timeouts, 10 groundings each, 12 gained and none lost, the same with noise; R4 alone missed", e.old.reached === 33 && e.new.reached === 45 && e.old.timeout === 12 && e.new.timeout === 0 && e.old.grounded === 10 && e.new.grounded === 10 && e.gained.length === 12 && e.lost.length === 0 && j.noisy.new.reached === 45 && j.helps && j.paired && j.robust && same(G.expectations(j).map((r) => r[2]), [true, true, true, false, true, true]));
 }
 console.log(fails ? `\n[subGoalRuleStudy-selfcheck] ${fails} of ${n} FAILED` : `\n[subGoalRuleStudy-selfcheck] all ${n} passed`);
 process.exit(fails ? 1 : 0);

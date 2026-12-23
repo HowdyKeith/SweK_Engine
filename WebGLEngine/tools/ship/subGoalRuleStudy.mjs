@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/subGoalRuleStudy.mjs -- UNNUMBERED (the registration is "FOLLOW-UP 44" in brain/SUB_FIELD_NAV_WIP.md, the floor brain/subRoughFloor.mjs, the flight brain/subTerrain3dNav.mjs)
-//   node tools/ship/subGoalRuleStudy.mjs --set dev|held44 [--seeds N] [--write]     (held44 is READ ONCE; --write puts every flight in brain/subGoalRuleHeld44.jsonl)
+//   node tools/ship/subGoalRuleStudyCmd.mjs --set dev|held44 [--seeds N] [--write]     (held44 is READ ONCE; --write puts every flight in brain/subGoalRuleHeld44.jsonl)
 // A goal closer to the floor than the pilot will go: FOLLOW-UP 34's floor arm against the same arm that holds 3 m instead of 10 m above the floor once it is within 40 m of the goal.
 "use strict";
 import fs from "node:fs";
@@ -71,4 +71,3 @@ export function command(argv, io = {}) {
     if (real) for (const [l, p, held] of expectations(j)) out(`  ${held ? "HELD  " : "MISSED"} ${l} (forecast ${p} percent)`);
     return 0;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = command(process.argv.slice(2));

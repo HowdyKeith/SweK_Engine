@@ -3545,3 +3545,24 @@ The correlation of a leg's duration with its no-route share is 0.16 for `fleet-k
 * **R6**: NOISE-ROBUST. 80 percent.
 
 **What a result would not say.** FOLLOW-UP 34's list stands (one drawn ridge, white error, a perfect fix). One pair of numbers (40 m and 3 m), not a sweep. A goal under the floor or less than 3 m above it is not flown.
+
+### DEV NOTE and RESULT of FOLLOW-UP 44 (flown 2026-12-23; `brain/subGoalRuleHeld44.jsonl`, committed unread at `e4b29b303`, read ONCE): **THE RULE HELPS; EVERY TIMEOUT BECAME AN ARRIVAL AND NOTHING WAS LOST**
+
+DEV (17 clear seeds): the new arm 13 of 17 against 11, both timeouts turned into arrivals, no amendment needed. The gate's 14 sabotages were all red before HELD44 was flown.
+
+| condition | arm | reached | grounded | collided | timeout | median time (s) | median least floor gap (m) |
+|---|---|---|---|---|---|---|---|
+| exact | any+floor | 33/60 | 10 | 5 | 12 | 130.6 | 4.31 |
+| exact | any+floor+goal | **45/60** | 10 | 5 | **0** | 132.3 | 4.15 |
+| noisy | any+floor | 33/60 | 10 | 5 | 12 | 130.5 | 4.30 |
+| noisy | any+floor+goal | **45/60** | 10 | 5 | **0** | 132.3 | 4.15 |
+
+**Verdicts.** RULE HELPS: held (12 more, 8 needed; no more groundings). PAIRED: held (12 seeds to 0, p = 0.0005). NOISE-ROBUST: held (no outcome changed).
+
+**Predictions.** R1, R2, R3, R5 and R6 held. **R4 MISSED**: 45 reached, I forecast at least 48. By goal height (exact): 3 to 6 m above the floor 1 of 16 -> 10 of 16; 6 to 10 m 5 of 11 -> 8 of 11; 10 m or more 27 of 33, the same.
+
+**Post hoc, labelled so: the ten groundings.** The same ten seeds in both arms. In every one the vessel struck the NEAR face of the ridge, 10 to 25 m before its centre line, 16 to 27 m deep and already told to be at 6 to 12 m. The pilot sees the floor 20 m ahead; these ridges rise at up to 26 to 39 degrees, and the climb starts too late. It is not the goal rule and not the altitude.
+
+**What this does not say.** One pair of numbers (40 m, 3 m); a perfect fix; goals at least 3 m above the floor.
+
+**What it leaves open.** `nav-floor-arm-goal-rule` is closed. New: **`nav-floor-look-ahead`**.

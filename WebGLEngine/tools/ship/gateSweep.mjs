@@ -17592,6 +17592,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round RB added (docs/rainbow.md: the optics graded by exact Mie scattering; the sky shader and rainbow.html in headless Chromium): exit 0, every sabotage of their logs red by the row named; four of the 33 were 0 red at first and got rows of their own.",
     }),
+    since677: Object.freeze({
+        at: "navigation FOLLOW-UP 44, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/subGoalRuleStudy-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the goal rule's study (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 44): exit 0, all 14 sabotages of its log red by the row named, before its set was flown.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
