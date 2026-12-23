@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyavatar-ea7c8901-tqiii6",
+ "kind": "gate",
+ "gate": "tools/ship/flyAvatar-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T19:08:30Z",
+ "commit": "ea7c89019552857b103790cf4e86d360a3bcdaa6",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Round R: fly avatar pure gate on the rig (RE1 to RE3)"
+}
