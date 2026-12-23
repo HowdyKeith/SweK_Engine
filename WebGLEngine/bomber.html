@@ -13,7 +13,7 @@
      Against this bomber the trained fighters hit it where the PD ones never do (the gate for brain/bomberFight.mjs pins that) -- and nothing was trained for a bomber.
 
      WHAT IS NOT HERE: wind, a falling wreck (a lost craft goes dark where it was), a crew that can be killed, an interlock that keeps a turret from firing into its own bomber's tail, a formation of bombers, an escort, the fighters breaking away,
-     (2026-11-30: a gunner network TRAINED FOR THIS BOMBER is in the gunners' hand box -- docs/BOMBER-GUNNER-TRAINING.md: both networks, trained behind the green sight, beat the rule on fights no search saw; the rule stays the default). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
+     (2026-11-30: a gunner network TRAINED FOR THIS BOMBER is in the gunners' hand box -- docs/BOMBER-GUNNER-TRAINING.md: both networks, trained behind the green sight, beat the rule on fights no search saw; since 2026-12-23 the page opens with the fruit fly's, behind the green sight -- docs/BOMBER-TRAINED-GUNNERS.md). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -495,7 +495,7 @@ function updateBoard() {
   arena.crafts.forEach((c, i) => {
     const a = F.attitude(c.state), st = c.status === "airborne" ? `<span class="good">flying</span>` : `<span class="bad">${c.status.toUpperCase()}</span>`, left = Math.max(0, c.hp - c.taken);
     let extra;
-    if (c.bomber) extra = `<div class="row">engines ${c.bomber.engines.map((id) => (c.engineHp.get(id) > 0 ? "●" : "○")).join(" ")} ${c.enginesRunning} of 4   gunners (hand rule): ${c.seats.map((s) => s.state.gun.fired).join(" · ")} rounds fired by seat   hits landed ${c.hits}</div>`;
+    if (c.bomber) extra = `<div class="row">engines ${c.bomber.engines.map((id) => (c.engineHp.get(id) > 0 ? "●" : "○")).join(" ")} ${c.enginesRunning} of 4   gunners (${gunnerHand.id === "rule" ? "hand rule" : gunnerHand.label.split(" (")[0]}): ${c.seats.map((s) => s.state.gun.fired).join(" · ")} rounds fired by seat   hits landed ${c.hits}</div>`;
     else extra = `<div class="row">hits landed ${c.hits}${c.friendlyHits ? `   FRIENDLY ${c.friendlyHits}` : ""}   rounds ${c.gun.ammo} left (${c.gun.fired} fired)${c.held ? `   held fire ${c.held} ticks` : ""}</div>`;
     el("card" + i).innerHTML = `<b>${nameOf(c)}</b> · ${c.bomber ? pilots.b.label : pilots.f.label} · ${st}<div class="bar"><i style="width:${(100 * left / c.hp).toFixed(0)}%"></i></div>` +
       `<div class="row">hit points ${left}/${c.hp}</div>${extra}` +
@@ -540,11 +540,15 @@ function frame(now) {
 
 // ---- boot: the pilots' files first, then the fight ------------------------------------------------------------------------------------------------------------------------------------------------------
 const params = new URLSearchParams(location.search);
+// 2026-12-23 (Keith: "Open with trained", docs/BOMBER-TRAINED-GUNNERS.md): the page opens with the fruit fly network trained for this bomber at the guns, behind the green sight, where three fruit fly trainers have a fight from every
+// start, head-on too (18 of 64 bombers down; 3 against the rule and regular gunners). A link that names a hand gets it, and one that names a sight and no hand keeps the rule, as before; if the network's file did not load it is the rule and regular.
+const OPEN_HAND = "flybomber";
+const opening = (q, ok = (id) => HANDS.some((h) => h.id === id && handAvailable(h))) => { const sight = BF.GUNNERS[q.get("gunners")] ? q.get("gunners") : null, hand = ok(q.get("hand")) ? q.get("hand") : sight === null && ok(OPEN_HAND) ? OPEN_HAND : "rule"; return { hand, gunners: sight ?? (GREEN_HANDS.has(hand) ? "green" : BF.DEFAULT_GUNNERS) }; };
 const ready = Promise.allSettled([...CHOICES.filter((c) => c.file).map((c) => loadChoice(c)), ...HANDS.filter((h) => h.file).map((h) => loadHand(h))]).then(() => {
   fillRosters(); fillHands();
   const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && available(c)) ? v : dflt; };
-  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || 3, gunners: BF.GUNNERS[params.get("gunners")] ? params.get("gunners") : BF.DEFAULT_GUNNERS,
-    f: pick("f", available(CHOICES[3]) ? "dogfight" : "hand"), b: pick("b", "pd"), hold: params.get("hold") !== "0", hand: HANDS.some((h) => h.id === params.get("hand") && handAvailable(h)) ? params.get("hand") : "rule" });
+  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || 3, ...opening(params),
+    f: pick("f", available(CHOICES[3]) ? "dogfight" : "hand"), b: pick("b", "pd"), hold: params.get("hold") !== "0" });
   requestAnimationFrame(frame);
 });
 
@@ -592,6 +596,7 @@ window.__bomber = {
   settleCamera() { renderFrame(0, true); },
   mainView() { const v = new THREE.Vector3(); return arena.crafts.map((c) => { v.set(...c.state.pos).project(camera); return [v.x, v.y, v.z]; }); },
   get paused() { return paused; },
+  opening: (query, loaded) => opening(new URLSearchParams(query), loaded ? (id) => loaded.includes(id) : undefined),
   hands: { get choices() { return [...el("hand").options].map((o) => ({ id: o.value, disabled: o.disabled, label: o.textContent })); } },
   roster: { forget(id) { loaded.delete(id); fillRosters(); }, get choices() { return [...el("pilotF").options].map((o) => ({ id: o.value, disabled: o.disabled })); }, get labels() { return [pilots.f.label, pilots.b.label]; }, error: (id) => errors.get(id) || null, loaded: (id) => loaded.has(id), loadChoice: (id, url) => loadChoice(CHOICES.find((c) => c.id === id), url), refill: fillRosters },
 };

@@ -162,3 +162,10 @@ Bombers shot down of 64 (survivors in brackets):
 **What this leaves as it was:** the number of fighters. With the GPU Brain trained to fight the page sets two trainers, which is fair against the rule. Against the trained hand and the green sight two are too few on practice seeds (22 of 128 bombers down, none from the beam), and three are fair (BRAIN3).
 
 **Keith's second call, 2026-12-23:** "Use three with trained". While a hand trained for this bomber is picked, the GPU Brain trained to fight now gets three trainers, and two otherwise, whichever of the two choices is made last and when coming back from the jet. A number set after stays. The gunners' hand moves no other pilot's number, nor the jets'. BRAIN3 is the evidence for the fruit fly's network (119 of 256 bombers down, fair). For the GPU Brain's own gunner network there are only the practice seeds above: 52 of 128 down, and fair by the rule cut in half.
+
+**Keith's third call, 2026-12-23:** "Open with trained", after `docs/BOMBER-TRAINED-CONFIRM.md` settled the jets. bomber.html now opens with FLYNET at the guns and the green sight: this round's FLY3 fight. In its three other fights the numbers are as set above: the GPU Brain trained to fight gets three trainers and the jets two, against these gunners unless another hand is picked.
+- **A link still says what it means.** One that names a hand gets it, one that names a sight and no hand keeps the rule, and one that names neither opens as the page does.
+- **If FLYNET's file does not load,** the page opens as it did before: the rule and `regular` gunners.
+- **The opening fight itself** (beam, seed 1) is close: the gunners shoot down two of the three trainers, and the last brings the bomber down at 27 s.
+- **The bomber's card names who works the guns.** It had said "hand rule" whoever did.
+- `BF.DEFAULT_GUNNERS` stays `regular` and `BF.build` still gives every seat the rule unless told otherwise, so finished rounds reproduce.

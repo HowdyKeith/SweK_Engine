@@ -5976,7 +5976,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trained-gunners",
-        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINED-GUNNERS.md, RESULT): behind the green sight the fruit fly network trained for this bomber makes the page's opening fight fair from every start (94 of 256 bombers down; head-on 18 of 64 against 3 with today's gunners) and suits three GPU Brain trainers (119) and, by one bomber from behind, two jets (180); behind the page's regular sight it leaves the trainers 4 of 256. Keith paired the page's two trained hands with the green sight (2026-12-23)",
+        blocker: "DONE -- read 2026-12-22 (docs/BOMBER-TRAINED-GUNNERS.md, RESULT): behind the green sight the fruit fly network trained for this bomber makes the page's opening fight fair from every start (94 of 256 bombers down; head-on 18 of 64 against 3 with today's gunners) and suits three GPU Brain trainers (119) and, by one bomber from behind, two jets (180); behind the page's regular sight it leaves the trainers 4 of 256. Keith paired the page's two trained hands with the green sight, and then opened the page with the fruit fly's (2026-12-23)",
         what: "The page's gunners' hand box offers networks judged on 12 fights against the trainers of November. On practice seeds they make the fruit fly's fight one from every start behind the green sight, and a hopeless one behind the page's default.",
         how: "Registered: thirty-two arms, no engine or page change; whether they make the opening fight fair, head-on included, and whether the same gunners suit the GPU Brain and the jets, by rules written first.",
         why: "Head-on is the one start of the page's opening fight nothing has made fair.",
