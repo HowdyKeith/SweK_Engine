@@ -3522,3 +3522,26 @@ The correlation of a leg's duration with its no-route share is 0.16 for `fleet-k
 * `fleet-keel-h5` fell on the wrong side of GAIN here by two contacts (59 against 56.5) after holding it twice; contacts for this arm are a boundary measure (44, 50, 59 of 107 to 118), as FOLLOW-UP 41 said.
 
 **What this does not say.** Three bars of one rule on one arm; no rule that keeps the goal (re-plan from the same goal, wait, back off) was flown; a bar later than 180 s would fire on too few legs in a 240 s run to say anything; the stall counts are per run end.
+
+## FOLLOW-UP 44 [SERIES B]: A GOAL CLOSER TO THE FLOOR THAN THE PILOT WILL GO (backlog `nav-floor-arm-goal-rule`; Keith, 2026-12-23: "lets do all 4, in the order you suggest"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 34's floor arm holds the vessel 10 m off the floor everywhere. The diagnosis of its 15 timeouts found every one of them at a goal the clamp does not let it reach. An arrival needs the vessel within 10 m of the goal in plan and 4 m in depth, so a goal less than about 6 m above the floor cannot be arrived at.
+
+**One new arm, `any+floor+goal`.** It is `any+floor` with one change: within **40 m** of the goal in plan, the 10 m is replaced by **3 m**. Everything else is FOLLOW-UP 34's: the same floor, the same two readings (under the hull and 20 m ahead), the same autopilot, the same two conditions (floor read exactly, and with 0.3 m of error), the same arrival and grounding rules. The 3 m is the hull's half height (0.6 m) plus what its 8 m length adds when pitched 20 degrees (1.4 m) plus 1 m.
+
+**The seas.** NEW: **HELD44, the first 60 seeds from 44001 up whose start and goal are both at least 3 m above the floor** (FOLLOW-UP 34's own `endsClear`; 60 of the first 108, the last is 44108; 27 of the 60 goals are less than 10 m above the floor). I counted those numbers while choosing the rule; no flight was flown. 60 seeds x 2 arms x 2 conditions, 240 flights, **flown ONCE**, after the code and its gate are sabotaged. DEV (the 17 clear seeds of 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD44 is read: if on DEV the new arm still times out at most of the goals under 6 m because it cannot get down in 40 m, the 40 m becomes 60 m and it is written here.
+
+**Verdicts (EXACT condition).**
+* **RULE HELPS** = the new arm reaches at least 8 more of 60 than `any+floor` AND grounds at most 2 more times.
+* **PAIRED** = among the seeds where only one of the two arms arrives, the new arm has them by an exact two-sided sign test at 5 percent.
+* **NOISE-ROBUST** = in the NOISY condition the new arm reaches at least its EXACT count minus 3 and grounds at most 2 more times.
+
+**Predictions (moving nothing).**
+* **R1**: `any+floor` times out in at least 8 of 60. 75 percent.
+* **R2**: the new arm times out in at most 3. 65 percent.
+* **R3**: RULE HELPS. 60 percent.
+* **R4**: the new arm reaches at least 48 of 60. 60 percent.
+* **R5**: at most 1 seed is reached by `any+floor` and lost by the new arm. 75 percent.
+* **R6**: NOISE-ROBUST. 80 percent.
+
+**What a result would not say.** FOLLOW-UP 34's list stands (one drawn ridge, white error, a perfect fix). One pair of numbers (40 m and 3 m), not a sweep. A goal under the floor or less than 3 m above it is not flown.
