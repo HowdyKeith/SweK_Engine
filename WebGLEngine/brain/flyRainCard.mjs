@@ -44,6 +44,8 @@ export async function cardStorm(E, job, { only = null, rain: falling = true } = 
     return { rows, values, flash: f };
 }
 /** A registered flight with the tree (brain/flySway.mjs's job) drawn by the card. `only`: just these frames; `rain: false`: the wet ground without the drops; `tree: false`: the same flight, the eye where it would be, with the tree not drawn. */
-export async function cardSway(E, job, { only = null, tree = true, rain = true } = {}) {
-    const A = swayScene(V.makePose(), job), values = []; for (const k of only || A.rows.keys()) { const { t, P, parts, ball } = A.at(k); values.push(await E.values(P, { water: A.water, rain: rain ? A.rain : null, t, tree: tree ? parts : null }, { t: A.t0, ball })); } return { rows: A.rows, values };
+export async function cardSway(E, job, opts = {}) { return cardScene(E, swayScene(V.makePose(), job), opts); }
+/** Any scene in swayScene's shape (brain/flyCalm.mjs's calmScene is one) drawn by the card, with cardSway's options. */
+export async function cardScene(E, A, { only = null, tree = true, rain = true } = {}) {
+    const values = []; for (const k of only || A.rows.keys()) { const { t, P, parts, ball } = A.at(k); values.push(await E.values(P, { water: A.water, rain: rain ? A.rain : null, t, tree: tree ? parts : null }, { t: A.t0, ball })); } return { rows: A.rows, values };
 }

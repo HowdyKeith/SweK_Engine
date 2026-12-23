@@ -437,3 +437,10 @@ On the card: tree 401's PERCH and PERCH LOOM at 5 m/s drawn by the renderer and 
 | C1 | the card and the key agree on both flights: CALM silent (from frame 50) in PERCH, a clean escape in PERCH LOOM | 75 % |
 
 Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** that flies do it this way. It will say whether one simple habit is enough for this model, and what it costs.
+
+### 5.5 Seen and settled between the registration and the run
+
+No forecast, bound, set or rule of 5.1 to 5.4 has moved. Written before the run:
+
+* **Practice with the real code, seed 7 (not registered), one flight of every set.** CALM fired once or twice in the first 16 frames on a branch in wind of 5 m/s or more, while it settled, and then not again until the predator was 55 to 70 degrees wide. FIRM fired once too early, 27 frames before the end, in one flight at 10 m/s. The pale predator seen from the branch was escaped from at 70 degrees, so K13 looks doubtful now.
+* **Not said in 5.3:** on the branch nothing is in sight for the first 50 frames, then the predator is there at 3.5 degrees wide. On the ground it comes from further off for 50 frames, as in section 1.
