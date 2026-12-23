@@ -6,6 +6,15 @@
 // whether it allows a browser on another origin to call it (CORS) -- that is the user's to see on their machine.
 // 2026-12-16, rows 10-15: Magnitude (magnitudedev/magnitude), an address and no fixed model, known by its address; its CLI's auto-install entry. NOT CHECKED HERE:
 // a real Magnitude server, its installer run (the cloud session did not run it), and whether it allows a browser page on another origin (CORS; its docs say nothing).
+// 2026-12-23, rows 16-23: Dory (NVIDIA Nemotron-Labs Dory 2.0 4B), one model that thinks before it answers unless told not to; its start script; the re-probe that overwrote the
+// user's stored Ollama model when a one-model server came up late; and the 3D prompt written for the model saved for Ollama (openset-llm had both too). NOT CHECKED HERE: a real server -- see the llm-backend-dory entry in tools/ship/nextRounds.mjs.
+// SABOTAGED 2026-12-23, each alone in a separate copy, EVERY ONE RED BY NAME: D1 Dory on :8080 4 (16, 18, 21, 22) | D2 no fixed model 5 (16, 18, 20, 22, 23) | D3 not marked as thinking 3
+//   (16, 17, 18) | D4 thinking on by default 1 (17) | D5 the caller's limits sent while thinking 2 (17, 18) | D6 a code fence sent as a stop 1 (17) | D7 the extras sent to every backend 2
+//   (17, 19) | D8 the client never adds them 1 (18) | D9 setThink not stored 1 (18) | D10 not read back 1 (18) | D11 the re-probe overwrites the stored model again 1 (20) | D12 it never
+//   picks an installed one 1 (20) | D13 the hub leaves Dory out 1 (9) | D14 the hub's fallback without its address 1 (21) | D15 the hub's toggle ignoring the client 1 (21) | D16 the hub
+//   reading Dory back as LlamaStash 2 (14, 21) | D17 the panel saying 'ollama serve' for every backend 1 (21) | D18 llm.useDory picking openset-llm 1 (21) | the start script: D19 another
+//   port, D20 another model name, D21 open to the network, D22 a moving branch, D23 the .bat dropping the options, D24 Windows line ends, D26 and D27 the .bat's two answers read with 'if errorlevel 1', 1 each (22) |
+//   D25 the 3D prompt as it was, picked by the model saved for Ollama 1 (23).
 // SABOTAGED 2026-12-16, each restored byte-identical, EVERY ONE RED BY NAME: M1 Magnitude on :10101 3 | M2 a fixed model 'magnitude' 3 | M3 not known by its address 2 | M4 getBackend
 //   without the address 1 | M5 the hub leaves it out 1 | M6 llm.useMagnitude picking LlamaStash 1 | M7 autoRun on 1 | M8 a 150 MB estimate (over the cap) 1 | M9 detected under cli/ 1 |
 //   M10 the script fetched, not run 1 | M11 known by address on the Ollama dialect 1 | M12 a trailing slash defeating it 1 | M13 the hub's fallback without its address 1.
@@ -39,7 +48,7 @@ const row = async (name, fn) => { let ok = false, detail = ""; try { const r = a
 const J = JSON.stringify;
 
 await row("1 THE BACKENDS: Ollama and LlamaStash keep the user's address; openset-llm is OpenAI-compatible at http://127.0.0.1:8080 with the model 'openset-llm'", () =>
-    J(B.LLM_BACKENDS.map((b) => b.id)) === J(["ollama", "llamastash", "openset-llm", "magnitude"]) && Object.isFrozen(B.LLM_BACKENDS) && B.LLM_BACKENDS.every((b) => Object.isFrozen(b) && b.label && b.hint)
+    J(B.LLM_BACKENDS.map((b) => b.id)) === J(["ollama", "llamastash", "openset-llm", "dory", "magnitude"]) && Object.isFrozen(B.LLM_BACKENDS) && B.LLM_BACKENDS.every((b) => Object.isFrozen(b) && b.label && b.hint)
     && B.backendById("ollama").dialect === "ollama" && B.backendById("ollama").url === null && B.backendById("llamastash").dialect === "openai" && B.backendById("llamastash").url === null
     && B.backendById("openset-llm").dialect === "openai" && B.backendById("openset-llm").url === "http://127.0.0.1:8080" && B.backendById("openset-llm").model === "openset-llm"
     && B.DEFAULT_LLM_URL === "http://localhost:11434" && B.backendById("nope") === null);
@@ -89,7 +98,7 @@ await row("8 a direct setDialect('ollama') while on openset-llm leaves the backe
 await row("9 THE USER CAN PICK IT in all three places: the LLM panel builds a button per backend (openset-llm among them) and switches through useBackend; the settings hub offers it and sets it through useBackend; main.js has llm.useOpensetLlm()", () => {
     const panel = fs.readFileSync(path.join(ENG, "ui", "ollamaPanel.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
     return /import \{ LLM_BACKENDS \} from "\.\.\/ai\/llmBackends\.js"/.test(panel) && /for \(const b of LLM_BACKENDS\) \{ const btn = mkDialectBtn\(b\.id, b\.label\)/.test(panel) && /this\.ollama\.useBackend\(key\)/.test(panel)
-        && /options: \["ollama", "llamastash", "openset-llm", "magnitude"\]/.test(hub) && /o\.useBackend\(v\)/.test(hub) && /useOpensetLlm: \(\) => \{ ollama\.useBackend\("openset-llm"\)/.test(main) && /useOllama: +\(\) => \{ ollama\.useBackend\("ollama"\)/.test(main);
+        && /options: \["ollama", "llamastash", "openset-llm", "dory", "magnitude"\]/.test(hub) && /o\.useBackend\(v\)/.test(hub) && /useOpensetLlm: \(\) => \{ ollama\.useBackend\("openset-llm"\)/.test(main) && /useOllama: +\(\) => \{ ollama\.useBackend\("ollama"\)/.test(main);
 });
 
 // 2026-12-16 -- Magnitude (magnitudedev/magnitude): an address, no fixed model
@@ -119,7 +128,7 @@ await row("13 !! LEAVING MAGNITUDE for LlamaStash or Ollama puts the default add
 });
 await row("14 THE USER CAN PICK MAGNITUDE: the panel's buttons come from LLM_BACKENDS (row 9), the settings hub offers it and falls back to its address with no client, main.js has llm.useMagnitude()", () => {
     const hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
-    return /if \(saved === "openset-llm" \|\| saved === "magnitude"\) return saved;/.test(hub) && /if \(v === "magnitude"\) ctx\.flags\?\.set\("voxelengine\.ollamaUrl", "http:\/\/127\.0\.0\.1:10100\/inference"\);/.test(hub)
+    return /if \(saved === "openset-llm" \|\| saved === "dory" \|\| saved === "magnitude"\) return saved;/.test(hub) && /if \(v === "magnitude"\) ctx\.flags\?\.set\("voxelengine\.ollamaUrl", "http:\/\/127\.0\.0\.1:10100\/inference"\);/.test(hub)
         && /useMagnitude: +\(\) => \{ ollama\.useBackend\("magnitude"\)/.test(main);
 });
 await row("15 !! MAGNITUDE AUTO-INSTALLS: ai-bridge/autoInstall.js has it as an app (eligible under the default 100 MB cap, never autoRun), installed by its publisher's own script on each platform, detected at the CLI's and the apps' own paths", async () => {
@@ -129,6 +138,73 @@ await row("15 !! MAGNITUDE AUTO-INSTALLS: ai-bridge/autoInstall.js has it as an 
         && J(e.install.unix) === J(["sh", "-c", "curl -fsSL https://magnitude.dev/install.sh | sh"]) && J(e.install.win) === J(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://magnitude.dev/install.ps1 | iex"])
         && e.detect.kind === "files" && /\.magnitude\/bin\/magnitude$/m.test(paths[0].replace(/\\/g, "/")) && /Programs\/Magnitude CLI\/magnitude\.exe/.test(j) && /Programs\/Magnitude\/Magnitude\.exe/.test(j)
         && /\/Applications\/Magnitude\.app/.test(j) && /\/usr\/lib\/magnitude-desktop\/resources\/magnitude/.test(j) && /\bmagnitude\b/.test(e.powers) && /:10100/.test(e.powers), detail: J({ tier: e && e.tier, mb: e && e.est.downloadMB }) };
+});
+
+// 2026-12-23 -- Dory (NVIDIA Nemotron-Labs Dory 2.0 4B): one model, and it thinks before it answers unless the request says not to
+const CAPTION = { temperature: 0.85, num_predict: 30, stop: ["\n", "."] };   // what NarrativeEngine asks for
+const lastChat = () => calls.filter((x) => x.url.endsWith("/v1/chat/completions")).at(-1);
+await row("16 DORY: OpenAI-compatible at http://127.0.0.1:8081 (8080 is openset-llm's) with the model 'dory', the only backend marked as one that thinks; known by its model on a custom address too; leaving it gives the default address back", () => {
+    const d = B.backendById("dory"), a = B.planBackend("dory", { baseUrl: "http://localhost:11434" }), b = B.planBackend("ollama", { baseUrl: "http://127.0.0.1:8081" });
+    return { ok: !!d && d.label === "Dory" && J(a) === J({ dialect: "openai", baseUrl: "http://127.0.0.1:8081", backendModel: "dory" }) && b.baseUrl === "http://localhost:11434"
+        && J(B.LLM_BACKENDS.filter((x) => x.thinks).map((x) => x.id)) === J(["dory"]) && B.currentBackendId({ dialect: "openai", backendModel: "dory", baseUrl: "http://10.0.0.5:8081" }) === "dory", detail: J([a, b]) };
+});
+await row("17 !! requestExtras: Dory is told whether to think; NOT thinking, the caller's length and stops go along (a code fence never does); THINKING, they stay behind, because the thinking would use them up; any other backend gets nothing", () => {
+    const off = B.requestExtras("dory", CAPTION), on = B.requestExtras("dory", { ...CAPTION, think: true }), bare = B.requestExtras("dory"), obj = B.requestExtras("dory", { stop: ["\n\n\n", "```"] });
+    return { ok: J(off) === J({ chat_template_kwargs: { enable_thinking: false }, max_tokens: 30, stop: ["\n", "."] }) && J(on) === J({ chat_template_kwargs: { enable_thinking: true } })
+        && J(bare) === J({ chat_template_kwargs: { enable_thinking: false } }) && J(obj.stop) === J(["\n\n\n"]) && !("stop" in B.requestExtras("dory", { stop: ["```"] }))
+        && ["ollama", "llamastash", "openset-llm", "magnitude", "nope"].every((id) => J(B.requestExtras(id, { ...CAPTION, think: true })) === "{}"), detail: J([off, on]) };
+});
+await row("18 !! THE CLIENT ON DORY: a caption goes to http://127.0.0.1:8081 as model 'dory' with thinking off and its limits; setThink(true) turns thinking on and drops them, and both choices survive a reload", async () => {
+    store.clear(); const c = new OllamaClient(), r = c.useBackend("dory"); calls.length = 0;
+    await c.generate("Narrate the fleet.", CAPTION); const off = lastChat();
+    c.setThink(true); const again = new OllamaClient(); await again.generate("Narrate the fleet.", CAPTION); const on = lastChat();
+    return { ok: r === "dory" && off.url === "http://127.0.0.1:8081/v1/chat/completions" && off.body.model === "dory" && off.body.chat_template_kwargs.enable_thinking === false && off.body.max_tokens === 30 && J(off.body.stop) === J(["\n", "."])
+        && again.getBackend() === "dory" && again.think === true && on.body.chat_template_kwargs.enable_thinking === true && !("max_tokens" in on.body) && !("stop" in on.body), detail: J({ off: off.body, on: on.body }) };
+});
+await row("19 !! NO OTHER BACKEND'S REQUEST CHANGES, even with thinking left on: model, messages, stream and temperature, as before", async () => {
+    const seen = {};
+    for (const id of ["llamastash", "openset-llm", "magnitude"]) { store.clear(); const c = new OllamaClient(); c.setThink(true); c.useBackend(id); calls.length = 0; await c.generate("x", CAPTION); seen[id] = Object.keys(lastChat().body).join(); }
+    return { ok: Object.values(seen).every((k) => k === "model,messages,stream,temperature"), detail: J(seen) };
+});
+await row("20 !! A ONE-MODEL SERVER THAT COMES UP LATE leaves the user's stored Ollama model alone (the re-probe used to replace it with the server's own name); on plain Ollama-style servers it still picks an installed one", async () => {
+    const real = globalThis.fetch, after = {};
+    for (const id of ["openset-llm", "dory", "llamastash"]) {
+        store.clear(); store.set("voxelengine.ollamaModel", "gemma3:4b"); const c = new OllamaClient(); c.useBackend(id);
+        globalThis.fetch = async () => { throw new TypeError("fetch failed"); }; const warn = console.warn, log = console.log; console.warn = console.log = () => {};
+        try { await c.generate("x"); globalThis.fetch = real; c.startAutoReprobe(5); for (let i = 0; i < 100 && c.available === false; i++) await new Promise((r) => setTimeout(r, 5)); } finally { c.stopAutoReprobe(); globalThis.fetch = real; console.warn = warn; console.log = log; }
+        after[id] = { model: store.get("voxelengine.ollamaModel"), back: c.available !== false };
+    }
+    return { ok: after["openset-llm"].model === "gemma3:4b" && after.dory.model === "gemma3:4b" && after.llamastash.model === "openset-llm" && Object.values(after).every((x) => x.back), detail: J(after) };
+});
+await row("21 THE USER CAN PICK DORY AND ITS THINKING: the settings hub sets the backend, address and thinking with no client and through the client; the panel says how to start the backend that is not answering; main.js has llm.useDory() and llm.think()", async () => {
+    const { buildSettingsSchema } = await import("../ui/settingsHub.js"), { OllamaPanel } = await import("../ui/ollamaPanel.js"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const saved = new Map(), flags = { get: (k) => saved.get(k) ?? null, set: (k, v) => saved.set(k, String(v)) }, found = {};
+    const walk = (x) => { for (const v of Array.isArray(x) ? x : Object.values(x)) if (v && typeof v === "object") { if (v.id === "llmDialect" || v.id === "llmThink") found[v.id] = v; walk(v); } };
+    walk(buildSettingsSchema({ flags })); const { llmDialect: pick, llmThink: think } = found;
+    pick.set("dory"); const alone = [pick.get(), saved.get("voxelengine.ollamaUrl"), think.get()]; think.set(true); alone.push(saved.get("voxelengine.llmThink"), think.get());
+    store.clear(); const c = new OllamaClient(); globalThis.window = { _ollama: c }; let through; try { pick.set("dory"); think.set(true); through = [c.getBackend(), c.baseUrl, c.think, pick.get(), think.get()]; } finally { delete globalThis.window; }
+    const offline = (id) => { const s = { currentRow: {}, listEl: {} }; OllamaPanel.prototype._renderOllamaOffline.call({ ollama: { getBackend: () => id }, _ollamaSection: s }); return s.currentRow.innerHTML; };
+    return { ok: J(alone) === J(["dory", "http://127.0.0.1:8081", false, "1", true]) && J(through) === J(["dory", "http://127.0.0.1:8081", true, "dory", true])
+        && /Dory is not answering/.test(offline("dory")) && /START_DORY\.bat/.test(offline("dory")) && !/ollama serve/.test(offline("dory")) && /ollama serve/.test(offline("ollama"))
+        && /useDory: +\(\) => \{ ollama\.useBackend\("dory"\)/.test(main) && /think: +\(on = true\) => ollama\.setThink\(on\)/.test(main), detail: J({ alone, through }) };
+});
+await row("22 THE START SCRIPT SERVES WHAT THE BACKEND ASKS FOR: tools/dory-serve.sh has its port and model name, this computer only, and a pinned source and model; Root Utils/START_DORY.bat runs that script and reads EVERY exit code but 0 as a failure (wsl.exe's own are -1, which 'if errorlevel 1' misses); both files exist where the hint says", () => {
+    const sh = fs.readFileSync(path.join(ENG, "tools", "dory-serve.sh"), "utf8"), bat = fs.readFileSync(path.join(ENG, "..", "Root Utils", "START_DORY.bat"), "utf8"), d = B.backendById("dory");
+    const port = (sh.match(/^PORT=(\d+)$/m) || [])[1], alias = (sh.match(/--alias (\S+)/) || [])[1];
+    return { ok: d.url === "http://127.0.0.1:" + port && d.model === alias && /--host 127\.0\.0\.1 --port "\$PORT"/.test(sh) && /DORY_COMMIT:-[0-9a-f]{40}\}/.test(sh) && /\/resolve\/[0-9a-f]{40}\//.test(sh) && /^MODEL_SHA256="[0-9a-f]{64}"$/m.test(sh)
+        && !sh.includes("\r") && /cd \/d "%~dp0\.\.\\WebGLEngine\\tools"/.test(bat) && /wsl\.exe %DISTRO% -e bash \.\/dory-serve\.sh %\*/.test(bat)
+        && /^if "%errorlevel%"=="0" set "DISTRO=-d Ubuntu-24\.04"\r$/m.test(bat) && /^if not "%errorlevel%"=="0" \(\r$/m.test(bat) && /START_DORY\.bat/.test(d.hint) && /tools\/dory-serve\.sh/.test(d.hint), detail: J({ port, alias }) };
+});
+await row("23 !! A 3D OBJECT IS ASKED FOR IN THE WORDS OF THE MODEL THAT ANSWERS: with a Blender-Python model (C3D) saved for Ollama, Dory and openset-llm are still asked for OBJ text; a server that gets the saved model's name is asked for Python", async () => {
+    const asked = {}, warn = console.warn, log = console.log; console.warn = console.log = () => {};
+    try {
+        for (const id of ["dory", "openset-llm", "llamastash"]) {
+            store.clear(); store.set("voxelengine.ollamaObjModel", "joshuaokolo/C3Dv0:latest"); const c = new OllamaClient(); c.useBackend(id); calls.length = 0;
+            await c.generateOBJ("a small tower"); const b = lastChat().body, text = b.messages.map((m) => m.content).join("\n");
+            asked[id] = b.model + (/bpy\./.test(text) ? " python" : /Wavefront OBJ/.test(text) ? " obj" : " neither");
+        }
+    } finally { console.warn = warn; console.log = log; }
+    return { ok: asked.dory === "dory obj" && asked["openset-llm"] === "openset-llm obj" && asked.llamastash === "joshuaokolo/C3Dv0:latest python", detail: J(asked) };
 });
 
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);

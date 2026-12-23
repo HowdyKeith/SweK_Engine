@@ -44,7 +44,7 @@ const DEFAULT_NUM_PREDICT = 32;     // ~1-2 sentences
 // Round 160 — narrative hint order matters: earlier wins. gemma3:4b
 // is a fast non-thinking model and is preferred over qwen3 (which is
 // a thinking model that needs much longer timeouts).
-import { planBackend, currentBackendId, requestModel, backendById } from "./llmBackends.js";   // 2026-11-29 -- named backends (openset-llm)
+import { planBackend, currentBackendId, requestModel, requestExtras, backendById } from "./llmBackends.js";   // 2026-11-29 -- named backends (openset-llm)
 
 export const TASK_RECOMMENDATION_HINTS = {
     obj:       ["c3d", "code", "cad", "3d", "coder", "deepseek-coder", "starcoder"],
@@ -116,9 +116,12 @@ export class OllamaClient {
         try { restoredBackend = localStorage.getItem("voxelengine.llmBackend"); } catch {}
         const rb = backendById(opts.backend ?? restoredBackend);
         this.backendModel = rb && rb.dialect === this.dialect ? rb.model : null;
+        // 2026-12-23 -- whether a backend that can think (Dory) does so before it answers. Off by default: the thinking is never shown, only waited for.
+        this.think = false;
+        try { this.think = localStorage.getItem("voxelengine.llmThink") === "1"; } catch {}
     }
 
-    // 2026-11-29 -- switch to a named backend (ai/llmBackends.js: "ollama" | "llamastash" | "openset-llm" | "magnitude"): its dialect, its address (or the user's own, kept),
+    // 2026-11-29 -- switch to a named backend (ai/llmBackends.js: "ollama" | "llamastash" | "openset-llm" | "dory" | "magnitude"): its dialect, its address (or the user's own, kept),
     // and its fixed model name if it has one. Persisted. Returns the backend id, or false for an unknown one.
     useBackend(id) {
         let plan; try { plan = planBackend(id, { baseUrl: this.baseUrl }); } catch { return false; }
@@ -129,6 +132,11 @@ export class OllamaClient {
         return id;
     }
     getBackend() { return currentBackendId({ dialect: this.dialect, backendModel: this.backendModel, baseUrl: this.baseUrl }); }
+    setThink(on) {
+        this.think = !!on;
+        try { localStorage.setItem("voxelengine.llmThink", this.think ? "1" : "0"); } catch {}
+        return this.think;
+    }
 
     // v919 — switch protocol dialect ("ollama" | "openai"). Persisted; resets
     // the probe so the next call re-checks against the new endpoint shape.
@@ -185,6 +193,7 @@ export class OllamaClient {
             messages.push({ role: "user", content: prompt });
             const body = { model: requestModel(this.backendModel, opts.model, this.model), messages, stream: true };
             if (Number.isFinite(opts.temperature)) body.temperature = opts.temperature;
+            Object.assign(body, requestExtras(this.getBackend(), { think: this.think, num_predict: opts.num_predict, stop: opts.stop }));
             resetIdle();
             const res = await fetch(`${this.baseUrl}/v1/chat/completions`, {
                 method: "POST",
@@ -576,7 +585,9 @@ export class OllamaClient {
             // do this when "stuck offline" — i.e. previous generate()
             // failed — so a user who deliberately picked a model that
             // works isn't overridden.
-            const have = models.some(m =>
+            // 2026-12-23 -- a one-model server (openset-llm, Dory) is sent its own name whatever this.model says, so it never means "not
+            // installed": switching here overwrote the user's stored Ollama model with the server's name once the server came up.
+            const have = this.backendModel || models.some(m =>
                 m.name === this.model || m.name.startsWith(`${this.model}:`));
             if (!have) {
                 const best = await this.pickBestModel();
@@ -988,7 +999,8 @@ export class OllamaClient {
         // bad indices). Grammar guarantees format, not quality — the QC gate still runs.
         // Skipped for C3D-style models (they're fine-tuned to emit Blender Python, and
         // grammar-forcing them into raw OBJ produces well-formed junk geometry).
-        const useModelEarly = opts.model || this.objModel || this.model;
+        // 2026-12-23 -- requestModel, so the prompt is written for the model that answers: Dory was asked for Blender Python whenever a C3D model was saved for Ollama.
+        const useModelEarly = requestModel(this.backendModel, opts.model, this.objModel || this.model);
         if (!/c3d|cad/i.test(useModelEarly)) {
             const viaLlama = await this._llamaServerOBJ(description, opts);
             if (viaLlama != null) return viaLlama;   // null = not configured/unreachable → fall through to Ollama
@@ -1001,7 +1013,7 @@ export class OllamaClient {
         // stop sequence (eval=1, 0 tokens received). For these models,
         // we ask for Python in their native style and let c3dPythonToOBJ
         // synthesize the OBJ from extracted primitives.
-        const useModel = opts.model || this.objModel || this.model;
+        const useModel = useModelEarly;
         // Round 165 — match substrings, not word boundaries. The model
         // joshuaokolo/C3Dv0:latest has C3D followed by 'v', so \bc3d\b
         // wouldn't match. We just want any substring presence.
