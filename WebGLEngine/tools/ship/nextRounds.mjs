@@ -336,17 +336,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-older-rounds-stale",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-23 by H189 (brain/HEAD_TO_HEAD.md), WEIGHED: with 30 ms gaps the GTX 1080 parked in its idle power state in all 18 runs (driver reason GpuIdle, memory clock 5,005 -> 405 MHz, power 51 -> 9-14 W) and a step took 2 to 3 times as long; reading the clock does not bring it on (9 of 9 dropped either way, first slow bin at 5 s both). Pass x clock held within 15% in 183 of 216 bins, under the 90% asked, and the 33 misses are bins where nvidia-smi reports 139-411 MHz, which the work (about 440 MHz implied) contradicts: in a parked state the reported clock is the idle clock. So compare only arms run back to back, or at an equal reported clock above 468 MHz; below it quote the pass time alone.",
         what: "H181's and H179's step times do not come back. H185 (NOT WEIGHED) points at the card's clock: given 10-30 ms gaps between steps, or the lab's slow path beside it, the GTX 1080 fell from 1,200-1,850 MHz to 607-835 and a step took 2 to 3 times as long, and pass time x clock held within 15% in 103 of 108 five-second bins. But the drop starts at its own moment, so the read and the unread mixes disagreed and the round's own check failed; the 103 was found after the run.",
         how: "BUILT and waiting on Greener: H189 (brain/HEAD_TO_HEAD.md, rig-h189, about 40 minutes). It registers the bin-by-bin law itself: pass time x SM clock within 15% of the cell's back-to-back value in 90% of five-second bins, on fresh runs of GAP30 and LAB long enough to drop (90 s, dropped or not recorded per run). Ask separately whether reading the clock hastens the drop: the time to the first slow bin, read against unread, several repeats each in alternating order. Compare the old tree with today's back to back only, or at equal clock.",
         why: "Every step time taken on this card with idle gaps carries the clock it ran at. Until that is weighed, compare only arms run back to back, and quote the clock.",
     },
     {
         id: "nedo-cloth-step-waits",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-23 by H190 (brain/HEAD_TO_HEAD.md): five steps sent without waiting take 0.73-0.86 of the time of five awaited one after another on a GTX 1080, the same steps bit for bit, and never more (the most any sheet costs is 0.86 against the 1.02 allowed). The lab's cloth has a rate slider; one step a frame stays the default, because TWIST 20 (22.8 ms) and DRAPE 10 (21.1) do not fit a frame. What is left is the host writing commands (0.64-2.21 ms a step against 0.03-0.08 waiting), so the card is busy 58-79% of the wall, not the 80% asked: nedo-cloth-step-encode.",
         what: "About a third of every device step is the host writing and submitting commands and waiting for the answer (H186), and the lab's cloth runs at a fifth of real time: one 1/300 s step a frame. H190 lets the card form each next step's start itself, in float64 done on 32-bit integers (gfx/float64Wgsl.mjs), so five steps can be sent without waiting; on an emulated card they end where one at a time does, bit for bit.",
         how: "BUILT and waiting on Greener: H190 (brain/HEAD_TO_HEAD.md, rig-h190, about 5 minutes) times it. If its checks pass and NOT WAITING NEVER COSTS reads YES, the lab gets a steps-a-frame setting (five is real time); one stays the default unless REAL TIME AT THE LAB'S ITERATIONS reads YES.",
         why: "Cloth at real speed in the lab needs five steps a frame, and the waits are the part of the step that can go without changing an answer.",
+    },
+    {
+        id: "nedo-cloth-step-encode",
+        blocker: "OPEN",
+        what: "What is left of the cloth step's host time is writing its commands: 0.64-2.21 ms a step on a GTX 1080, against 0.03-0.08 ms waiting for the answer now that five are sent at once (H190). The card is busy 58-79% of the wall, so the 80% H190 asked for was not reached, and TWIST at 20 iterations and DRAPE at 10 miss real time by 4-6 ms a batch.",
+        how: "Register first. The commands for a step are already written while the card runs the one before (H186), and 295 of 300 steps reuse them; what is left is that a step whose pair count, forced search or stamp differs needs its own. Ask whether one set can serve every step of a batch (the uniforms it differs by moved into a buffer the card reads), and time it the same way: ONE, EACH and a one-set arm, bit for bit against ONE.",
+        why: "Real time at the lab's own iteration counts is 4-6 ms a batch away, and all of it is now in one place.",
     },
     {
         id: "nedo-hang-contact-cost",
@@ -380,8 +387,15 @@ export const NEXT_ROUNDS = [
         id: "nedo-bodies-contact-and-gpu",
         blocker: "OPEN",
         what: "What H178 left out was contact between bodies and the GPU. The contact is in since H187 (a stack, a heap, one soft block on another) and H191 (boxes thrown together, a chain that piles up; hinged neighbours never touch, as in Newton's). Built and waiting on Greener: H188, the soft block's step on the card against L-BFGS in the same milliseconds. Still open after it: the rigid network on the GPU. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
-        how: "Grade by time as well as by count: give L-BFGS the milliseconds NeDO takes, on a real card with the network on the GPU. The soft body uses the cloth network unchanged, so H134's or H176's kernel serves it; the rigid network needs its own.",
+        how: "H188 ran on Greener and was NOT WEIGHED (its own reference converged on 99.44% of SOFT8's graded steps and 95.56% of SOFT12's, against 99.5%; two EQUAL arms took more than 15% less time than the NeDO arm they were matched to). Unweighed it showed NeDO's device step 10 to 1,000 times closer at equal time on all four blocks, real time on the two small ones, and a tetrahedron of the 2,197-vertex block turned inside out. Next, registered before anything is rerun: nedo-soft-equal-time-again. The rigid network on the GPU is still unwritten.",
         why: "H178 counts iterations. Which solver the lab should default to depends on time.",
+    },
+    {
+        id: "nedo-soft-equal-time-again",
+        blocker: "OPEN",
+        what: "H188's question asked again, its two failures mended: is NeDO's step on the card closer than L-BFGS given the same milliseconds, on a soft body? And why does the largest block turn a tetrahedron inside out (least det F -0.0241 over NeDO's 10-iteration run on SOFT12, against 0.14 and 0.54 on the smaller blocks)?",
+        how: "Register first, and change two things H188 got wrong. (a) The reference: on SOFT8 and SOFT12 it converged on 99.44% and 95.56% of graded steps. H101's memory and restarts are already in use, so what is left is the stall limit and a nearer start (the arm's own answer rather than the inertial one). (b) Equal time: L-BFGS's cost per iteration RISES with the count on this CPU (SOFT 0.157 ms at 14 iterations, 0.310 at 28), so a count read off straight lines between points timed in an earlier pass buys fewer iterations than the milliseconds allow. Time the curve in the same pass as the arm, and bracket each NeDO time by timing counts until one lands inside 15% of it. The inverted tetrahedron is its own arm: which step, and whether more iterations or a shorter dt mend it.",
+        why: "H188 measured everything and weighed nothing. The numbers it printed say NeDO wins by 10 to 1,000 times at equal time, which is worth asking properly.",
     },
     {
         id: "nedo-h114-training-on-8gb",

@@ -29,6 +29,23 @@
 // 2026-12-23 (H186): the binding with self-contact takes the boxed search and commands written ahead. SABOTAGED the same day: either option left off, or
 // writing ahead turned on without contact, where it was not measured: all red (9; the GPU rows left out).
 //
+// 2026-12-23 (H190): rows 12-14 hold real time -- several steps in one call where the round measured it, the rate slider, what the clock asks for, and the
+// status's ms a step and per cent. SABOTAGED the same day in scratch worktrees, 30 ways and then 15 more. 22 of the first 30 red by name: five at once turned
+// to one or ten; the steps taken one at a time, or chained where they were not measured; the plane rule dropped, or made the floor's, or planesAt not the
+// scene's; all five in one submission; every step given the first step's pins; the planes handed into the step as well; the holder never handed back; one
+// binding for both; only the last step counted; the first real step owed to the next frame; no cap on a frame's steps; slow motion keeping the real-time
+// clock; real time pinned to one step; the per cent never said, or read off the clock; the chain bound with the lagged gradient or without device pairs;
+// the many binding not freed.
+// *** EIGHT GOT THROUGH, WHICH IS A FINDING ABOUT THESE ROWS AND NOT A PASS. *** Row 13 drove the slider's values by hand and never the slider the page draws,
+// never read s.ms, never asked a fresh sheet for real time as its first frame, and had no sheet without a network. Row 14 was written for exactly those, row 13
+// gained the stalled-batch total, and all eight were re-broken: 18, 21, 22, 27, 28 and 29 red at row 14, 20 at row 13. TWO ARE EQUIVALENT, logged rather than
+// chased: the max moved out of its `if` cannot change a thing, because K === 0 means t - s.at < STEP_MS <= most * STEP_MS and Math.max then always picks s.at;
+// and trimming the pace window by its oldest entry while keeping two is a variant of the same rule that nothing the round claims tells apart.
+// The pace window itself was a DEFECT found on the real page after the run: trimmed to the last second alone, a machine finishing fewer than two steps a second
+// left one entry in it and the per cent went silent -- exactly where it is worth reading (measured here at 3.0-3.4 s a batch: nothing said before, 0-1% of real
+// time after). It is now the last second but never fewer than the last two completions, and seven breaks of it and of speedOf (trimmed to one again, never
+// trimmed, keeping three, no least window, the step length forgotten, the pace read off one frame's own ms) are red by name.
+//
 // Rows 1-3, 9 and 10 run anywhere; rows 4-8 and 11 need a headless WebGPU device (SwiftShader here) and say so when there is none.
 // NOT checked here: the frame time on a real card (H125 measured the resident step 39% cheaper per step at 21x21 and 20 iterations on a
 // GTX 1080; this gate times nothing), and the resident step on FOLD's floor, which it is never given.
@@ -47,6 +64,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as LS from "./nedoLabScene.mjs";
+import * as X96 from "../../tools/ship/headToHead96.mjs";
+import { foldScene } from "../../tools/ship/headToHead107.mjs";
 import { loadWeights } from "./nedoNet.mjs";
 import { makeNedoResident } from "./nedoResident.mjs";
 import { makeNedoGpuWide } from "./nedoWgslWide.mjs";
@@ -126,6 +145,104 @@ try {
     fails10.on = true; await tick({ ...P, scene: 0 }); fails10.on = false; await tick({ ...P, scene: 0 }); const after10 = def.status(s), b3 = s.cloth.path === "cpu" && s.cloth.finite && def.loaded().device === false && /WebGPU failed, on the CPU now: device lost/.test(after10);
     ok("10 the scene entry hands the device step over, with self-contact on or off, and the status says so; a replaced sheet's buffers are freed; a failed device step goes on with the CPU", b1 && b2 && b3 && b4, JSON.stringify([b1, b2, b3, b4]) + "  " + said);
 } catch (e) { ok("9, 10 the device route ran to its end on stand-ins", false, String((e && e.message) || e)); }
+
+// 12, 13. REAL TIME (H190, measured on a GTX 1080), on stand-ins: several steps in one call where it was measured, one at a time everywhere else,
+// and how many steps the clock asks for.
+try {
+    const T = 1 / 300, log = [];
+    const pinsOf = (model, st, t) => { let r = 0; model.pinned.forEach((p, i) => { if (p) { for (let q = 0; q < 3; q++) st.positions[3 * i + q] = t[3 * r + q]; r++; } }); };
+    const D = { bind(model, graph, o) {
+        const e = { o, calls: [], loads: [], syncs: 0, gone: 0, iterations: null }; log.push(e);
+        const move = (st, ctx) => { st.previousVelocity = st.velocity; st.positions = Float64Array.from(st.positions, (v) => v + 1e-5); st.velocity = Float64Array.from(st.velocity); if (ctx.pinTargets) pinsOf(model, st, ctx.pinTargets); st.reference = null; st.history = null; st.resident = true; };
+        return { stats: { pairs: 3 }, load: (st) => e.loads.push(st), destroy: () => { e.gone++; }, sync: async (st) => { e.syncs++; st.resident = false; return st; },
+                 step: async (st, ctx, { iterations }) => { e.calls.push([ctx]); e.iterations = iterations; move(st, ctx); },
+                 steps: async (st, ctxs, { iterations }) => { e.calls.push(ctxs); e.iterations = iterations; const taken = []; for (const ctx of ctxs) { move(st, ctx); taken.push({ positions: st.positions, velocity: st.velocity }); } return { taken }; } }; } };
+    const still = async (i) => ({ update: new Float64Array(i.gradient.length), logScale: [-9, -9, -9] }), wait = async (r) => { if (r && r.then) await r; };
+    const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const sheet = (scene, more = {}) => LS.makeCloth({ scene, iterations: 10, weights, network: still, deviceStep: D, ...more });
+
+    // 12a. TWIST, self-contact on: one call of five, the lab's options plus the chain, each step's own pins, no planes handed over
+    const c = sheet("TWIST"); await wait(c.steps(5));
+    const m = log[0], o = m.o, sc = X96.sceneOf("TWIST");
+    const agrees = (at, scene, x) => { const q = at(x), w = scene.planesAt(x); return q === null ? w === null : JSON.stringify(q) === JSON.stringify(w); };
+    const a1 = LS.MOST_AT_ONCE === 5 && log.length === 1 && !!o.chain && o.chain.steps === 5 && o.chain.planes === null && agrees(o.chain.planesAt, sc, sc.rest) && !("together" in o.chain)
+        && o.devicePairs === true && o.pairBoxes === true && o.encodeAhead === true && o.gradient === LS.LAB_GRADIENT && !!o.selfContact && typeof o.selfContact.detect === "function";
+    const a2 = m.loads.length === 1 && m.calls.length === 1 && m.calls[0].length === 5 && m.iterations === 10 && c.frame === 5 && c.pinsOk && c.finite && c.path === "device" && c.pairCount() === 3
+        && m.calls[0].every((x, i) => x.dt === T && x.gravity === sc.gravity && same(x.pinTargets, sc.pinTargets((i + 1) * T)) && !("planes" in x));
+    // 12b. the sheets with planes hand their rule and the host's own planesAt over
+    const f = sheet("FOLD"); await wait(f.steps(2)); const fc = log.at(-1).o.chain;
+    const dr = sheet("DRAPE"); await wait(dr.steps(2)); const dc = log.at(-1).o.chain;
+    const fs = foldScene(), ds = X96.sceneOf("DRAPE");
+    const a3 = !!fc.planes && fc.planes.floor === true && !fc.planes.sphere && agrees(fc.planesAt, fs, fs.rest) && !!fs.planesAt(fs.rest) && X96.sceneOf("TWIST").planesAt(sc.rest) === null;
+    const a3b = !!dc.planes && !!dc.planes.sphere && dc.planes.sphere.radius === ds.sphere.radius && agrees(dc.planesAt, ds, ds.rest) && f.frame === 2 && dr.frame === 2 && f.finite && dr.finite;
+    // 12c. one binding for several steps and another for one: each hands the state back before the other takes it, and both are freed
+    const held = c.nedo; await wait(c.step());
+    const a4 = log.length === 4 && log[3].o.chain === undefined && log[0].syncs === 1 && log[3].loads[0] === held && c.nedo === held && c.frame === 6;
+    await wait(c.steps(3)); const a5 = log.length === 4 && log[3].syncs === 1 && m.loads.length === 2 && m.loads[1] === held && m.calls[1].length === 3 && c.frame === 9;
+    c.release(); const a6 = m.gone === 1 && log[3].gone === 1 && c.onDevice === null;
+    // 12d. where it was not measured, the steps are taken one at a time: self-contact off, the per-iteration path, the CPU, XPBD
+    const off = sheet("HANG", { selfContact: false }); await wait(off.steps(3));
+    const a7 = off.frame === 3 && off.path === "device" && log.at(-1).o.chain === undefined && log.at(-1).calls.length === 3 && log.at(-1).calls.every((q) => q.length === 1);
+    const per = LS.makeCloth({ scene: "HANG", iterations: 10, weights, network: still }); await wait(per.steps(3));
+    const cpu = LS.makeCloth({ scene: "HANG", iterations: 10, weights }); const sync = cpu.steps(2);
+    const xp = LS.makeCloth({ scene: "HANG", solver: "XPBD", iterations: 10, weights, network: still, deviceStep: D }); const sync2 = xp.steps(2);
+    const a8 = per.frame === 3 && per.path === "webgpu" && cpu.frame === 2 && cpu.path === "cpu" && sync === null && xp.frame === 2 && xp.path === "xpbd" && sync2 === null;
+    ok("12 the lab's cloth takes several steps in one call where H190 measured it (self-contact on, the device step, at most MOST_AT_ONCE, each step's own pins and the scene's plane rule) and one at a time everywhere else; the two bindings hand the state across and are both freed",
+       [a1, a2, a3, a3b, a4, a5, a6, a7, a8].every(Boolean), JSON.stringify([a1, a2, a3, a3b, a4, a5, a6, a7, a8]));
+
+    // 13. the scene entry: slow motion is one step a frame; real time asks the clock, five at most, and says how fast it runs
+    let t = 1000; const clock = () => t;
+    const def = LS.labSceneDef(async () => ({ weights, network: still, dat: null, device: D }), { clock });
+    const s13 = def.build(), P = { scene: 2, solver: 1, iters: 0, contact: 1, weights: 0, rate: 0 };
+    const tick = async (p, bump = 0) => { def.step(s13, p); t += bump; for (let i = 0; i < 200 && s13.busy; i++) await new Promise((r) => setTimeout(r, 1)); };
+    const tickOn = async (d, s, p) => { d.step(s, p); for (let i = 0; i < 300 && s.busy; i++) await new Promise((r) => setTimeout(r, 1)); };
+    await new Promise((r) => setTimeout(r, 0));
+    await tick(P); const n0 = s13.cloth.frame; t += 1000; await tick(P);
+    const b1 = n0 === 1 && s13.cloth.frame === 2 && /, 20 it \(auto\)/.test(def.status(s13)) && / 0% of real time/.test(def.status(s13));   // a step of 1/300 s a second: 0%
+    // real time starts its clock when it is asked for: the hour the sheet spent in slow motion is not owed to it
+    t += 10 * T * 1000; await tick({ ...P, rate: 1 }); const b2 = s13.cloth.frame === 3;
+    t += 2 * T * 1000; await tick({ ...P, rate: 1 }); const b3 = s13.cloth.frame === 5;
+    t += 0.4 * T * 1000; await tick({ ...P, rate: 1 }); const b4 = s13.cloth.frame === 5;   // less than a step due: none taken
+    t += 600; await tick({ ...P, rate: 1 }); const b4b = s13.cloth.frame === 5 + LS.MOST_AT_ONCE;   // 180 steps' worth: five, the rest let go
+    t += 5 * T * 1000; await tick({ ...P, rate: 1 }); const said = def.status(s13), b5 = /% of real time/.test(said) && s13.cloth.frame === 15;
+    t += 5000; await tick({ ...P, rate: 0 }); const b6 = s13.cloth.frame === 16;   // slow motion again: one, however long it has been
+    t += 5 * T * 1000; await tick({ ...P, rate: 1 }); const b7 = s13.cloth.frame === 17;   // and real time starts its clock afresh
+    // what the machine could not keep up with is let go, all but one batch: a stalled 600 ms is paid as five and then the clock again, never as 180
+    t += 600; await tick({ ...P, rate: 1 }); let took = s13.cloth.frame - 17;
+    for (let i = 0; i < 3; i++) { t += 2; const was = s13.cloth.frame; await tick({ ...P, rate: 1 }); took += s13.cloth.frame - was; }
+    const b8 = took === 2 * LS.MOST_AT_ONCE + 1 && s13.cloth.frame === 17 + took;   // the kept batch, then one, then none, then one: not 180 steps of debt
+    ok("13 the scene entry's rate slider: 0 one step a frame, 1 as many as the clock asks for (at most MOST_AT_ONCE, none when under a step is due), what it could not keep up with let go, and the status says how fast the sheet runs",
+       [b1, b2, b3, b4, b4b, b5, b6, b7, b8].every(Boolean), JSON.stringify([b1, b2, b3, b4, b4b, b5, b6, b7, b8]) + " took " + took + "  " + said);
+
+    // 14. what the status reports, the slider the page draws, and the two paths that take one step a frame whatever the clock says
+    const near = (x, y) => Math.abs(x - y) < 1e-6;
+    t += 5000; await tick({ ...P, rate: 0 }, 50); const n14 = s13.cloth.frame;
+    const c1 = near(s13.ms, 50) && n14 === 17 + took + 1;   // slow motion: one step, and the ms is that step's own
+    t += 20 * T * 1000; await tick({ ...P, rate: 1 });   // real time afresh after slow motion: one
+    t += 20 * T * 1000; await tick({ ...P, rate: 1 }, 50);
+    const c2 = s13.cloth.frame === n14 + 1 + LS.MOST_AT_ONCE && near(s13.ms, 50 / LS.MOST_AT_ONCE);   // ms a step is the clock across the batch over the steps taken
+    const rp = (def.params || []).filter((q) => q.name === "rate");
+    const c3 = rp.length === 1 && rp[0].min === 0 && rp[0].max === 1 && rp[0].default === 0 && rp[0].step === 1 && /real time/i.test(rp[0].label);   // the page draws it, and slow motion is where it starts
+    // a sheet asked for real time as its very first frame takes one step, however long the page has been open
+    const defB = LS.labSceneDef(async () => ({ weights, network: still, dat: null, device: D }), { clock });
+    const sB = defB.build(); await new Promise((r) => setTimeout(r, 0));
+    t += 10000; await tickOn(defB, sB, { ...P, rate: 1 }); const c4 = sB.cloth.frame === 1 && sB.at !== null;
+    // the JavaScript port is asked for one step a frame in real time too: a few hundred ms each, so a batch of five would stall the page
+    const defC = LS.labSceneDef(async () => ({ weights, network: null, dat: null, device: null }), { clock });
+    const sC = defC.build(); await new Promise((r) => setTimeout(r, 0));
+    t += 10000; await tickOn(defC, sC, { ...P, rate: 1, iters: 1 });
+    t += 10000; await tickOn(defC, sC, { ...P, rate: 1, iters: 1 });
+    const c5 = sC.cloth.path === "cpu" && sC.cloth.frame === 2;
+    // how fast it runs is read across the last two completions at least, so a gap between them reports a small per cent rather than nothing
+    const defD = LS.labSceneDef(async () => ({ weights, network: still, dat: null, device: D }), { clock });
+    const sD = defD.build(); await new Promise((r) => setTimeout(r, 0));
+    t += 1000; await tickOn(defD, sD, { ...P, rate: 1 }); const q1 = defD.status(sD);
+    t += 300; await tickOn(defD, sD, { ...P, rate: 1 }); const q2 = defD.status(sD);
+    t += 5000; await tickOn(defD, sD, { ...P, rate: 1 }); const q3 = defD.status(sD);
+    const c6 = !/% of real time/.test(q1) && / 6% of real time/.test(q2) && / 0% of real time/.test(q3) && sD.cloth.frame === 1 + 2 * LS.MOST_AT_ONCE;
+    ok("14 the status's ms a step is the clock across the batch over the steps taken, the rate slider is the page's own (slow motion by default), a fresh sheet and the JavaScript port take one step a frame in real time, and how fast it runs survives a gap between frames",
+       [c1, c2, c3, c4, c5, c6].every(Boolean), JSON.stringify([c1, c2, c3, c4, c5, c6]) + "  " + q2.slice(-40) + " | " + q3.slice(-40));
+} catch (e) { ok("12, 13 real time ran to its end on stand-ins", false, String((e && e.message) || e)); }
 
 const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  no headless GPU here (" + skip + "): rows 4-8 and 11 not run");

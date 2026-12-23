@@ -9124,6 +9124,92 @@ If the checks pass and NOT WAITING NEVER COSTS reads YES, the lab can take five 
 
 **Predictions.** Checks pass 85%. NOT WAITING IS WORTH IT 65%. NOT WAITING NEVER COSTS 90%. ONE SUBMISSION IS WORSE 80%. THE CARD IS KEPT BUSY 40%. REAL TIME AT FIVE ITERATIONS 85%. REAL TIME AT THE LAB'S ITERATIONS 7%.
 
+## Round H188, RESULT (run 2026-12-23 on Greener's GTX 1080 and its CPU, 428 s): **NOT WEIGHED** -- checks 4 and 5 failed; unweighed, NeDO's step on the card was closer than L-BFGS's at equal time on all four blocks, and turned a tetrahedron of the largest one inside out
+
+**What held.** Hardware adapter (nvidia / pascal, D3D12 32.0.15.8180). Every arm finite over its 90 steps, on its pins, and NeDO's five runs of each arm ended bit for bit alike. One device step from ten states of a CPU NeDO run ended 6.4e-8 m (SOFT) and 2.3e-7 m (STIFF) from the CPU's step, inside the 2e-6 asked.
+
+**Why it is not weighed.**
+- **Check 4, the reference.** It converged on 540 of 540 graded steps of SOFT and of STIFF, but **179 of 180 on SOFT8 (99.44%) and 86 of 90 on SOFT12 (95.56%)**, against the 99.5% registered. The bar is read over each block's arms together, so the two large blocks fail it. No gap was below -1e-6 anywhere (lowest -5.4e-13).
+- **Check 5, equal time.** Of the twelve EQUAL arms, **two took more than 15% less time than the NeDO arm they were matched to**: STIFF at 10 iterations (1.86 ms against NeDO's 2.38, -22%) and SOFT8 at 20 (4.07 against 4.90, -17%). Of the seven arms whose count was read off the curve, **all seven came out at or below** the NeDO arm's time, never above, which points at the curve rather than at one arm: L-BFGS's own cost per iteration on this CPU **rises with the count** (SOFT 0.191 ms at 5 iterations, 0.157 at 14, then 0.310 at 28 and 0.388 at 40), so reading an iteration count off straight lines between its points hands L-BFGS fewer iterations than its milliseconds would buy. The other five sat below the curve's first point and were given 5 iterations, which is MORE time than NeDO had, not less (SOFT8 by 83% and 10%, SOFT12 by 279%, 160% and 45%) -- registered as allowed, and those are the arms where L-BFGS is furthest behind. **A correction, after the read:** this paragraph first said every EQUAL arm came out at or below its NeDO arm's time; five did not, and those five are these.
+
+**The numbers, which decide nothing.**
+
+| Block (vertices) | NeDO 10 it on the card | its gap | L-BFGS at that time | its gap | NeDO 10 it on the CPU |
+|---|---|---|---|---|---|
+| SOFT (216) | 2.62 ms | 5.2e-4 | 16 it, 2.51 ms | 0.0128 | 117.3 ms |
+| STIFF (216) | 2.38 ms | 0.0016 | 11 it, 1.86 ms | 0.0337 | 122.5 ms |
+| SOFT8 (729) | 2.79 ms | 3.0e-4 | 5 it, 3.06 ms | 0.3395 | |
+| SOFT12 (2,197) | 3.80 ms | 0.0019 | 5 it, 9.87 ms | 0.3867 | |
+
+- Unweighed, every part but one would have read YES: **NeDO ahead at equal time on all four blocks** (its gap 10 to 1,000 times smaller), and **real time** (2.62 and 2.38 ms against the 3.33 ms a step of 1/300 s allows).
+- **SAFE would have read NO.** On SOFT12 the least det F over NeDO's 10-iteration run is **-0.0241**: a tetrahedron of the 2,197-vertex block turned inside out. SOFT8's least is 0.1382 and the small blocks' 0.54 and 0.88.
+- **The card's step is about 45 times faster than the CPU's** on the same block and count: 2.62 ms against 117.3 on SOFT, 2.38 against 122.5 on STIFF.
+
+**Predictions, graded.** Checks pass 75%: **no**. The four AHEAD parts (80, 65, 88, 88%), REAL TIME (80%) and SAFE (92%) are not read, the round being unweighed; of what the numbers show, the four AHEAD and REAL TIME are on the side predicted and SAFE is not.
+
+**Said plainly.** The round cannot say whether NeDO is worth its time on a soft body, because its own reference and its own equal-time rule failed on the two large blocks. Nothing here was changed afterwards: the next round is registered from scratch.
+
+**Next, and registered before anything is rerun:** `nedo-soft-equal-time-again` in the backlog -- the reference strengthened for the large blocks (H101's memory and restarts are already in use; the stall limit and a tighter start are what is left), L-BFGS's iterations read off a curve **timed in the same pass as the arm** rather than before it, and the inverted tetrahedron of SOFT12 asked as its own question.
+
+## Round H189, RESULT (run 2026-12-23 on Greener's GTX 1080, 2,227 s): **THE DROP COMES BACK; NOT: THE CLOCK EXPLAINS IT; READING DOES NOT BRING IT ON**
+
+All five checks held: hardware adapter with stamps and `nvidia-smi` answering; every run its full time, finite, on its pins; every run ends step 100 bit for bit where BUSY does; at least 100 readings in every read run; and back to back, pass x clock within 15% of each cell's median in every counted bin.
+
+**1. The drop comes back, in every single run.** All 18 GAP30 runs have a slow bin (9 read, 9 unread), and so do all 3 LAB runs. Back to back, none of the three cells ever has one.
+
+| Cell | back to back | with 30 ms gaps |
+|---|---|---|
+| HANG 5 | 2.23 ms a pass, 1,898-1,911 MHz | 7.1-9.8 ms, 139-607 MHz |
+| HANG 20 | 6.39 ms, 1,354-1,898 MHz | 12.9-18.4 ms, 468-759 MHz |
+| TWIST 20 | 5.44 ms, 1,164 MHz | 10.9-11.2 ms, 607 MHz |
+
+**2. The clock does not explain all of it, and where it fails the reading itself is not believable.** 183 of 216 counted bins have pass x clock within 15% of their cell's back-to-back value, against the 90% registered -- 84.7%, so the part reads NO. The 33 misses are not spread about:
+- **TWIST 20: 0 misses of 72.** Every slow bin sits at 607 MHz and takes 2.0-2.1 times as long, which is what 1,164 / 607 asks for.
+- **HANG 20: 7 of 72**, all in bins whose clock reads 708-961 MHz.
+- **HANG 5: 26 of 72**, and **24 of those are bins where `nvidia-smi` reads 139 MHz**. A pass of 9.6 ms at 139 MHz would be 0.31 of the back-to-back product; but at 139 MHz, one fourteenth of 1,911, a 2.23 ms pass could not come back in 9.6 ms at all. **The work implies about 440 MHz**, and in the four bins where the reading climbs (411, 265, 215, 177 MHz) the pass hardly changes.
+- **The driver says the card is idle.** `clocks_throttle_reasons.active` is `0x1` (GpuIdle) in every bin of every gap run, the memory clock drops from 5,005 to 405 MHz, and the power draw falls from 51 W (P0) to 9-14 W (P8). So between our steps the card parks in its idle power state, and the SM clock `nvidia-smi` reports in that state is the idle clock, not the clock the burst of work ran at. Every bin whose reading is at least 468 MHz obeys the law; the ones below it are where the reading is of an idle card.
+
+**3. Reading the clock does not bring the drop on.** 9 of 9 read runs dropped and 9 of 9 unread; the median time to the first slow bin is 5 s in both; the counts are equal. The clock is read once a second by a separate process, and it changes nothing.
+
+**4. For the record:** the LAB mix (the lab's per-iteration path run beside the device step) drops exactly as the 30 ms gaps do, in all three cells.
+
+**Predictions, graded: 3 of 4.** Checks pass 75%: yes. THE DROP COMES BACK 85%: yes. THE CLOCK EXPLAINS IT 60%: **no**. READING DOES NOT BRING IT ON 55%: yes.
+
+**What it means for the older rounds.** A step time on this card is a step time at the clock it ran at, and with gaps that clock is between a third and a half of the back-to-back one. H181's and H179's readings are not stale code: they are the same code on a parked card. Comparisons stay inside a run, back to back, or at an equal reported clock above 468 MHz. Below that the reported clock means nothing and only the pass time can be quoted.
+
+**What it does not say.** Why the card parks so readily (30 ms of idle is enough), whether a longer-running pass would hold the clock up, or anything about other cards. The implied 440 MHz is arithmetic on our own pass times, not a reading.
+
+## Round H190, RESULT (run 2026-12-23 on Greener's GTX 1080, 39 s): **NOT WAITING IS WORTH IT; NOT WAITING NEVER COSTS; ONE SUBMISSION IS WORSE; NOT: THE CARD IS KEPT BUSY; REAL TIME AT FIVE ITERATIONS; NOT: REAL TIME AT THE LAB'S ITERATIONS**
+
+All five checks held, and the third is the one that matters: **EACH and TOGETHER end every one of the 300 steps where ONE does, positions and velocities bit for bit, and the last start the card formed for itself is `packStep`'s word for word.** The card's float64-on-integers arithmetic reproduces the host's exactly. Also: every arm took its 300 steps, finite, on its pins, every pass stamped; pairs in 196-255 steps of DRAPE and 139 of FOLD and in none of HANG or TWIST; and 295 of 300 steps of every arm used commands written ahead.
+
+| Cell | ONE | EACH | EACH / ONE | TOGETHER / EACH | EACH, five steps | card busy, ONE -> EACH |
+|---|---|---|---|---|---|---|
+| HANG 5 | 3.07 ms | 2.27 ms | 0.74 | 1.16 | 11.4 ms | 50% -> 65% |
+| HANG 10 | 4.28 | 3.16 | 0.74 | 1.26 | 15.8 | 55% -> 76% |
+| TWIST 5 | 2.05 | 1.49 | 0.73 | 1.18 | 7.4 | 45% -> 65% |
+| TWIST 20 | 6.12 | 4.56 | 0.75 | 1.19 | 22.8 | 58% -> 79% |
+| DRAPE 5 | 3.24 | 2.79 | 0.86 | 1.04 | 13.9 | 46% -> 58% |
+| DRAPE 10 | 5.03 | 4.22 | 0.84 | 1.07 | 21.1 | 54% -> 65% |
+| FOLD 5 | 3.60 | 2.76 | 0.77 | 1.09 | 13.8 | 43% -> 61% |
+
+- **Sending five steps without waiting takes 0.73 to 0.86 of the time** of five awaited one after another, five cells of seven at or under 0.8, and **never more**: the most any cell costs is 0.86, well inside the 1.02 the round allowed.
+- **One submission for all five is worse in six cells of seven** (1.04 to 1.26), because the card waits until the last of them is written.
+- **The card is still not kept busy:** 58 to 79% of the wall in EACH, so no cell reaches 0.8. What is left is the host writing commands: 0.64-2.21 ms a step, against 0.03-0.08 ms waiting for the answer. The wait is gone; the writing is not.
+- **Real time at five iterations on all four sheets** (7.4 to 13.9 ms for a sixtieth of a second of cloth). **At the lab's own counts, two sheets fit and two do not:** HANG 10 at 15.8 ms and FOLD 5 at 13.8 are inside a frame; TWIST 20 at 22.8 and DRAPE 10 at 21.1 are not.
+
+**Predictions, graded: 7 of 7 on the likelier side.** Checks pass 85%: yes. NOT WAITING IS WORTH IT 65%: yes. NEVER COSTS 90%: yes. ONE SUBMISSION IS WORSE 80%: yes. THE CARD IS KEPT BUSY 40%: no. REAL TIME AT FIVE ITERATIONS 85%: yes. REAL TIME AT THE LAB'S ITERATIONS 7%: no.
+
+**What the lab got, by the rule registered.** The checks passed and NEVER COSTS read YES, so the lab can take five steps at once; REAL TIME AT THE LAB'S ITERATIONS read NO, so one step a frame stays the default. `physics-lab.html`'s cloth has a **rate slider**: 0 slow motion (one step of 1/300 s a frame, as before), 1 real time (as many steps as the clock asks for since the last, five at most, in one call where this round measured it -- self-contact on, on the device step). The status line says what share of real time the sheet is actually running at. Where the round measured nothing (self-contact off, the per-iteration path, the JavaScript port, XPBD) the steps are taken one at a time, and the JavaScript port is asked for one at a time in real time too.
+
+**A defect the lab's own test found, after the run and before anything was pushed.** The first step after real time is asked for was lost: the clock was set one step back and `t - (t - 3.3333...)` is not exactly 3.3333... in float64, so at t = 2,033.33 ms it floored to no step at all and the step was owed to the next frame. It now gives that first step as one, and the test has a case for it. Nothing in the round's own numbers is touched by this: the lab's call was written after the run.
+
+**A second defect, found on the real page the same day.** How fast the sheet runs was read across the frames of the last second and trimmed to whatever fell inside it, so a machine finishing fewer than two steps a second left one frame in the window and the per cent went silent -- exactly where it is worth reading. It is now the last second but never fewer than the last two frames. Measured on this box's emulated card, which takes 3.0 to 3.4 s for a batch of five: nothing said before, `0% of real time` to `1%` after, with the ms a step unchanged. Seven deliberate breaks of the window and of its reading are red by name.
+
+**And a finding about this round's own tests, which is why both defects are written here.** Thirty deliberate breaks of the lab's real-time code left eight unanswered: the rate slider the page draws was never read (only its values, passed by hand), the ms a step was never checked, no sheet was asked for real time as its very first frame, and no sheet ran without a network. A new row was written for each of those and the stalled-batch total added to the old one; re-broken, all eight are red by name. Two others are equivalent and are logged with their reasons rather than chased: the owed-time `Math.max` moved out of its `if` cannot change a thing (when no step is due the clock is less than a step past the mark, so the max always picks the mark), and trimming the pace window by its oldest frame while keeping two is a variant of the same rule that nothing this round claims tells apart.
+
+**What it does not say.** Anything about the per-iteration path or about self-contact off, which were not run; anything about a card that is not parked (H189: with gaps the clock falls, and these batches have no gaps inside them); and nothing about ten or twenty steps at once, which were not asked.
+
 ## WITHDRAWN 2026-12-23 before any code or run -- a second registration of the Ir94e runaway question
 
 At `23da435b2` I registered a round here (as "H179") on whether the Ir94e runaway comes from v783 or from the model. Another chat had already

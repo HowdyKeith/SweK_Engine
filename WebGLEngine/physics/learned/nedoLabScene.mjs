@@ -25,6 +25,7 @@ import * as X96 from "../../tools/ship/headToHead96.mjs";
 import { foldScene, selfContactOf } from "../../tools/ship/headToHead107.mjs";
 import { meshGraph } from "./nedoNet.mjs";
 import { createState, step, stepAsync } from "./nedoSolver.mjs";
+import { planeRuleOf } from "./nedoResidentChain.mjs";
 import { makeBestForward } from "./nedoNetSimd.mjs";   // H129: SIMD where available, else nedoNetFast (bit-identical)
 // H128 (Keith's call, 2026-12-15): the lab's NeDO is fed the exact gradient on both paths; with no contact it is NeDO's own.
 export const LAB_GRADIENT = "exact";
@@ -66,6 +67,11 @@ export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITER
 // edgeForm "cross", which keeps its digits on nearly parallel edges. With self-contact on it passes over far blocks in the search and writes the next step's
 // commands while the card runs this one: the same steps bit for bit, 24% to 36% less time (H186). It is its own option (deviceStep), beside `resident`, because H133 and H140
 // drive makeCloth with the older step and must reproduce.
+// 2026-12-23 (H190, same card): REAL TIME. With self-contact on, up to five steps are sent without waiting for any of them, the card forming each next start itself:
+// the same steps bit for bit, 0.73x to 0.86x the time of one awaited after another. Five in a sixtieth of a second is real time; HANG at 10 iterations and FOLD at 5
+// fit in it (15.8 and 13.8 ms), DRAPE at 10 and TWIST at 20 do not (21.1 and 22.8), so one step a frame, slow motion, stays the default. c.steps() is that call;
+// where it was not measured (self-contact off, the per-iteration path, the CPU, XPBD) it takes them one at a time.
+export const MOST_AT_ONCE = 5;
 export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
 export const RESIDENT_CHECK_EVERY = 30;
 export function residentEligible(scene, selfContact) { return LAB_SCENES.includes(scene) && (!selfContact || NO_PAIR_SCENES.includes(scene)); }
@@ -95,9 +101,23 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     // resident: makeNedoResident(gpu, ...) on the same device as the network, or null. Bound once per sheet, with the lab's gradient.
     c.setResident = (r) => { r = r || null; if (r !== resident) { resident = r; c.bound = null; c.boundState = null; } };
     c.bound = null; c.boundState = null; c.residentOff = false; c.residentFrames = 0;
-    // deviceStep: makeNedoResident(gpu, { network: "tiled", ... }) on the same device as the network, or null. Bound once per sheet with self-contact and
-    // once without, when first needed. onDevice is the one that holds the sheet's snapshot and history, deviceState the state they belong to.
+    // deviceStep: makeNedoResident(gpu, { network: "tiled", ... }) on the same device as the network, or null. Bound once per sheet with self-contact ("on"),
+    // once without ("off") and once for several steps at a time ("many"), when first needed. onDevice is the one that holds the sheet's snapshot and history,
+    // deviceState the state they belong to.
     let steps = {};
+    const touching = () => ({ gradient: LAB_GRADIENT, selfContact: contact, devicePairs: true, pairBoxes: true, encodeAhead: true });
+    const HOW = { on: touching, off: () => ({ gradient: LAB_GRADIENT, dispatch: "direct" }), many: () => ({ ...touching(), chain: { steps: MOST_AT_ONCE, planes: planeRuleOf(sc), planesAt: sc.planesAt } }) };
+    // the snapshot and history live with the step that ran last; before another takes over they are read back from it
+    const holderOf = () => (!c.nedo.resident ? null : c.deviceState === c.nedo ? c.onDevice : c.boundState === c.nedo ? c.bound : null);
+    const handBack = (holder, then) => { c.boundState = null; return holder.sync(c.nedo).then(then); };
+    // the device step's binding k, holding the sheet's state: false while another holds it
+    const takeOver = (k) => {
+        if (!steps[k]) steps[k] = deviceStep.bind(model, graph, HOW[k]());
+        const holder = holderOf(); if (holder && holder !== steps[k]) return false;
+        c.path = "device"; c.datOnGpu = false;
+        if (!holder) { c.onDevice = steps[k]; c.onDevice.load(c.nedo); c.deviceState = c.nedo; }
+        return true;
+    };
     const forget = () => { steps = {}; c.onDevice = null; c.deviceState = null; };
     c.setDeviceStep = (d) => { d = d || null; if (d !== deviceStep) { deviceStep = d; forget(); } };
     c.release = () => { for (const b of Object.values(steps)) b.destroy(); forget(); };   // the sheet is done with: its GPU buffers go
@@ -108,6 +128,14 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     c.pairCount = () => (c.path === "device" && c.onDevice ? c.onDevice.stats.pairs : c.nedo && c.nedo.pairs ? c.nedo.pairs.vt.length + c.nedo.pairs.ee.length : 0);
     c.setSolver = (s) => { if (!SOLVERS.includes(s)) throw new Error("nedoLabScene: no solver " + s); if (s === "XPBD" && NEDO_ONLY.includes(c.scene)) throw new Error("nedoLabScene: " + c.scene + " runs NeDO only"); if (s !== c.solver) { c.solver = s; c.nedo = null; c.xpbd = null; } };
     c.setIterations = (k) => { if (!LAB_ITERS.includes(k)) throw new Error("nedoLabScene: iterations are 5, 10 or 20"); if (k !== c.iterations) { c.iterations = k; c.xpbd = null; } };
+    const ctxAt = (n) => ({ dt: X96.DT, gravity: sc.gravity, pinTargets: sc.pinTargets((n + 1) * X96.DT) });
+    // K steps, at most MOST_AT_ONCE: sent together on the device step with self-contact, else one after another. A promise unless every one of them was synchronous.
+    c.steps = (K) => {
+        if (!(c.solver === "NEDO" && network && deviceStep && c.selfContact)) { let left = K; const go = () => { while (left-- > 0) { const r = c.step(); if (r && r.then) return r.then(go); } return null; }; return go(); }
+        if (!c.nedo) c.nedo = createState(c.x, c.v);
+        const holder = holderOf(); if (!takeOver("many")) return handBack(holder, () => c.steps(K));
+        return c.onDevice.steps(c.nedo, Array.from({ length: K }, (_, i) => ctxAt(c.frame + i)), { iterations: c.iterations }).then(({ taken }) => { for (const t of taken) after(t.positions, t.velocity); });
+    };
     c.step = () => {
         const n = c.frame;
         if (c.solver === "XPBD") {
@@ -120,16 +148,9 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         // off: no pairs and no DAT fractions, so the step is H98's exactly (the solver's no-pairs path is bit-identical, H107 check 3)
         const sco = c.selfContact ? { selfContact: contact } : {};
         if (!c.selfContact) c.nedo.pairs = null;
-        const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
-        // the snapshot and history live with the step that ran last; before another takes over they are read back from it
-        const holder = !c.nedo.resident ? null : c.deviceState === c.nedo ? c.onDevice : c.boundState === c.nedo ? c.bound : null;
-        const handBack = () => { c.boundState = null; return holder.sync(c.nedo).then(() => c.step()); };
+        const ctx = { ...ctxAt(n), planes: sc.planesAt(c.x) }, holder = holderOf();
         if (network && deviceStep) {
-            const k = c.selfContact ? "on" : "off";
-            if (!steps[k]) steps[k] = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, ...(c.selfContact ? { selfContact: contact, devicePairs: true, pairBoxes: true, encodeAhead: true } : { dispatch: "direct" }) });
-            if (holder && holder !== steps[k]) return handBack();   // self-contact was switched
-            c.path = "device"; c.datOnGpu = false;
-            if (!holder) { c.onDevice = steps[k]; c.onDevice.load(c.nedo); c.deviceState = c.nedo; }
+            if (!takeOver(c.selfContact ? "on" : "off")) return handBack(holder, c.step);   // self-contact was switched, or real time
             return c.onDevice.step(c.nedo, ctx, { iterations: c.iterations }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
         }
         if (network && resident && !c.residentOff && residentEligible(c.scene, c.selfContact)) {
@@ -146,7 +167,7 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         // leaving the device or resident path (self-contact switched on for DRAPE, a pair found, or the device lost): without a device to read the
         // snapshot and history back from, NeDO starts a fresh state where the sheet is
         if (c.nedo.resident) {
-            if (network && holder) return handBack();
+            if (network && holder) return handBack(holder, c.step);
             c.nedo = createState(c.x, c.v);
             if (c.selfContact) c.nedo.pairs = null;
         }
@@ -169,34 +190,51 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
 
 // The lab page's scene entry. load() -> Promise<{ weights, network }> is the page's: it fetches the weights and asks
 // for WebGPU (network null without it). Until it resolves, or if it fails, the scene runs XPBD and says why.
-export function labSceneDef(load) {
+// clock() -> ms: what real time is told by, the page's own unless given (its gate hands one in).
+export function labSceneDef(load, { clock = null } = {}) {
     // one load per weight set, started when that set is first asked for
     const sets = WEIGHT_SETS.map(() => ({ loaded: null, loadErr: null, started: false }));
     let loaded = null, loadErr = null;
-    const now = () => (typeof performance !== "undefined" ? performance : Date).now();
+    const now = clock || (() => (typeof performance !== "undefined" ? performance : Date).now());
     const begin = (w = 0) => { const t = sets[w]; if (t.started) return; t.started = true; Promise.resolve().then(() => load(WEIGHT_SETS[w].stem)).then((r) => { t.loaded = r; }, (e) => { t.loadErr = String((e && e.message) || e); }); };
     const use = (w) => { loaded = sets[w].loaded; loadErr = sets[w].loadErr; };
     const read = (p) => {
         const scene = ALL_SCENES[Math.round(p.scene ?? 0)] || "HANG", k = Math.round(p.iters ?? 0), auto = !(k >= 1 && k <= LAB_ITERS.length);
         const w = Math.round(p.weights ?? 0) === 1 ? 1 : 0, autoIters = LAB_AUTO_ITERS_BY_WEIGHTS[WEIGHT_SETS[w].id];
-        return { scene, solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: auto ? autoIters[scene] : LAB_ITERS[k - 1], auto, selfContact: Math.round(p.contact ?? 1) === 1, weights: w };
+        return { scene, solver: SOLVERS[Math.round(p.solver ?? 1)] || "NEDO", iterations: auto ? autoIters[scene] : LAB_ITERS[k - 1], auto, selfContact: Math.round(p.contact ?? 1) === 1, weights: w, real: Math.round(p.rate ?? 0) === 1 };
     };
+    // real time: how many steps the clock asks for since the last ones, `most` at most. What the machine cannot keep up with is let go, all but one batch of it.
+    const STEP_MS = 1000 * X96.DT;
+    const due = (s, t, most) => {
+        // The first step after real time is asked for is due at once, and is given as one, not worked out from a clock set a step back:
+        // t - (t - STEP_MS) is not exactly STEP_MS in float64, and at t = 2033.3333 ms it floors to no step at all, owed to the next frame.
+        if (s.at === null) { s.at = t; return 1; }
+        const K = Math.min(Math.floor((t - s.at) / STEP_MS), most);
+        if (K > 0) s.at = Math.max(s.at + K * STEP_MS, t - most * STEP_MS);   // what a stalled machine could not keep up with is let go, all but one batch
+        return K;
+    };
+    // how fast the sheet runs: cloth time over clock time, across the last second
+    // the last second, but never fewer than the last two completions: on a machine slower than two frames a second the old trim left one entry
+    // and the per cent went silent -- exactly where it is worth reading (measured 2026-12-23 on this box: 1.3 s a batch, no per cent shown).
+    const pace = (s, t) => { s.pace.push([t, s.cloth.frame]); while (s.pace.length > 2 && t - s.pace[1][0] > 1000) s.pace.shift(); };
+    const speedOf = (s) => { const a = s.pace[0], b = s.pace.at(-1); return a && b[0] - a[0] >= 250 ? ((b[1] - a[1]) * STEP_MS) / (b[0] - a[0]) : null; };
     const show = (s) => { const k = 4; for (let i = 0; i < 3 * s.n; i++) s.state.pos[i] = k * s.cloth.x[i]; };
     const fresh = (want) => {
         const cloth = makeCloth({ scene: want.scene, solver: NEDO_ONLY.includes(want.scene) ? "NEDO" : "XPBD", iterations: want.iterations, selfContact: want.selfContact });
         const invMass = new Float64Array(cloth.n).fill(1); for (let i = 0; i < cloth.n; i++) if (cloth.pinned[i]) invMass[i] = 0;
-        const s = { cloth, n: cloth.n, edges: cloth.edges, state: { pos: new Float64Array(3 * cloth.n), vel: new Float64Array(3 * cloth.n), invMass }, busy: false, ms: 0, want, err: null };
+        const s = { cloth, n: cloth.n, edges: cloth.edges, state: { pos: new Float64Array(3 * cloth.n), vel: new Float64Array(3 * cloth.n), invMass }, busy: false, ms: 0, want, err: null, at: null, pace: [] };
         show(s); return s;
     };
     return {
         label: "Cloth: XPBD or NeDO  (H96's sheets, a learned optimiser)",
-        desc: "H96's 21x21 sheet at NeDO's material, one step of 1/300 s per tick (slow motion). Solver 0 is XPBD at the matched compliance; 1 is NeDO, a learned optimiser (Zhou et al., Apache-2.0) that minimises the same implicit-Euler energy H96 grades. Its network runs on WebGPU where the browser has it, else in JavaScript; the status line says which. Scene: 0 hang, 1 drape onto a sphere (not drawn), 2 twist, 3 fold (H107: the far edge is carried over the top and held 7 mm above the near half, on a floor; NeDO only). Self-contact (NeDO only): on, NeDO keeps the cloth off itself with the pairs and DAT ported from its code; off, the fold passes through itself from about step 188. Iterations: auto (the default) runs each sheet at the cloth proposer's count (HANG 10, DRAPE 10, TWIST 20; FOLD 5), or 5, 10 or 20 by hand.",
+        desc: "H96's 21x21 sheet at NeDO's material, one step of 1/300 s a frame (slow motion), or in real time as many as the clock asks for, five at most at once (the status line says how fast it runs). Solver 0 is XPBD at the matched compliance; 1 is NeDO, a learned optimiser (Zhou et al., Apache-2.0) that minimises the same implicit-Euler energy H96 grades. Its network runs on WebGPU where the browser has it, else in JavaScript; the status line says which. Scene: 0 hang, 1 drape onto a sphere (not drawn), 2 twist, 3 fold (H107: the far edge is carried over the top and held 7 mm above the near half, on a floor; NeDO only). Self-contact (NeDO only): on, NeDO keeps the cloth off itself with the pairs and DAT ported from its code; off, the fold passes through itself from about step 188. Iterations: auto (the default) runs each sheet at the cloth proposer's count (HANG 10, DRAPE 10, TWIST 20; FOLD 5), or 5, 10 or 20 by hand.",
         params: [
             { name: "scene", label: "Hang / Drape / Twist / Fold", min: 0, max: 3, default: 0, step: 1 },
             { name: "solver", label: "XPBD 0 / NeDO 1", min: 0, max: 1, default: 1, step: 1 },
             { name: "iters", label: "Iterations auto / 5 / 10 / 20", min: 0, max: 3, default: 0, step: 1 },
             { name: "contact", label: "NeDO self-contact off 0 / on 1", min: 0, max: 1, default: 1, step: 1 },
             { name: "weights", label: "NeDO weights released 0 / Greener's 1", min: 0, max: 1, default: 0, step: 1 },
+            { name: "rate", label: "Slow motion 0 / real time 1", min: 0, max: 1, default: 0, step: 1 },
         ],
         pointR: 1.6,
         build() { begin(0); return fresh(read({})); },
@@ -218,14 +256,17 @@ export function labSceneDef(load) {
             s.cloth.setSelfContact(want.selfContact);
             s.cloth.setIterations(want.iterations);
             if (nedo) { s.cloth.setWeights(loaded.weights); s.cloth.setNetwork(loaded.network || null); s.cloth.setDat(loaded.network ? loaded.dat || null : null); s.cloth.setDeviceStep(loaded.network ? loaded.device || null : null); }
-            const t0 = now(), r = s.cloth.step();
+            // the JavaScript port takes a few hundred ms a step, so it is asked for one at a time either way
+            const t0 = now(), K = want.real ? due(s, t0, nedo && !loaded.network ? 1 : MOST_AT_ONCE) : 1; if (!want.real) s.at = null;
+            if (K < 1) return;
+            const done = () => { const t = now(); s.ms = (t - t0) / K; pace(s, t); show(s); }, r = want.real ? s.cloth.steps(K) : s.cloth.step();
             if (r && r.then) {
                 s.busy = true;
-                r.then(() => { s.busy = false; s.ms = now() - t0; show(s); },
+                r.then(() => { s.busy = false; done(); },
                        (e) => { s.busy = false; s.err = String((e && e.message) || e); loaded = sets[want.weights].loaded = { ...loaded, network: null, dat: null, device: null }; s.cloth.setNetwork(null); s.cloth.setDat(null); s.cloth.setDeviceStep(null); });
                 return;
             }
-            s.ms = now() - t0; s.lastCpu = now(); show(s);
+            done(); s.lastCpu = now();
         },
         status(s) {
             const c = s.cloth, asked = s.want && (s.want.solver === "NEDO" || NEDO_ONLY.includes(c.scene));
@@ -235,7 +276,7 @@ export function labSceneDef(load) {
             const why = c.solver === "XPBD" && asked ? (loadErr ? "  (NeDO unavailable: " + loadErr + ")" : "  (loading NeDO...)") : "";
             const path = c.solver === "XPBD" ? "XPBD matched" : "NeDO on " + (c.path === "device" ? "WebGPU (the whole step on the device)" : c.path === "webgpu" ? "WebGPU" : "the CPU (JavaScript port)");
             const wl = c.solver === "NEDO" && s.want && s.want.weights === 1 ? "  " + WEIGHT_SETS[1].label : "";
-            return `${c.scene}  ${path}, ${c.iterations} it${s.want && s.want.auto ? " (auto)" : ""}${wl}${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
+            return `${c.scene}  ${path}, ${c.iterations} it${s.want && s.want.auto ? " (auto)" : ""}${wl}${contact}  t ${(c.frame * X96.DT).toFixed(3)} s  ${s.ms.toFixed(0)} ms/step${speedOf(s) === null ? "" : `, ${(100 * speedOf(s)).toFixed(0)}% of real time`}${c.finite ? "" : "  NOT FINITE"}${why}${s.err ? "  (WebGPU failed, on the CPU now: " + s.err + ")" : ""}`;
         },
         weightSet: (s) => WEIGHT_SETS[(s && s.want && s.want.weights) || 0].id,
         loaded: () => ({ loaded: !!loaded, network: !!(loaded && loaded.network), dat: !!(loaded && loaded.dat), device: !!(loaded && loaded.device), loadErr }),
