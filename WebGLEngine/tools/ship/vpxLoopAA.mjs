@@ -282,6 +282,7 @@ export async function runLoopAA(o) {
             if (lastEventT === null) lastEventT = r.t;
             if (book.againInLane(r)) { rec.backs += book.backs; book = new A.BallBookAA(); }
             const st = book.onRec(r);
+            if (halt.paused) book.quietSince = null;   // a record still coming after the pause's line does not count as quiet: the ball must lie quiet for its second again after the pause
             watch.step(r, held, book.playing && player ? playerName : null, ballIndex);   // before the loop acts on this record: held is what it wanted up to here
             trace.push(r, st.state);
             if (st.started) sampler.newBall();

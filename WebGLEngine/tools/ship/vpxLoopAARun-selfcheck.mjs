@@ -83,7 +83,7 @@ try {
         lateLane: run("lateLane", 14, "pauselane", { [P_("MS")]: "3000", [P_("LEAD")]: "2500" }),
         latePlay: run("latePlay", 15, "deadleft,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "1", [P_("LEAD")]: "9000" }),
         openTest: () => within(75, run("openTest", 16, "pausetest", { [P_("MS")]: "600000" }, { limits: { hardStopS: 30 } })),
-        pulse: run("pulse", 17, "deadspot,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "4" }),
+        pulse: run("pulse", 17, "deadspot,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "6" }),
         thrice: run("thrice", 10, "pausetest", { [P_("RAISES")]: "3,6,9" }),
         stuck: run("stuck", 11, "stickleft", {}, { pairs: 4 }),   // it sticks from its 8th raise, the link test's third
         noflip: run("noflip", 12, "noflipmove"),
