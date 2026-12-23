@@ -96,3 +96,7 @@ A gate that crashes now and then is a fourth, and only repeated runs show it.
 Also: a record of "timed out" is a gate nobody has read. doorKinds sat red behind one for five weeks. All 48 were tried here with a longer cap.
 
 Nothing of this is built. The recommendation is the first and the third; the choice is Keith's.
+
+**The mended and unread gates timed again (2026-12-23), one at a time on a quiet machine.** 24 gates, all green. This container is not the box that owns sweep-timings.json, so the rotation wrote none of these there; the ship's own sweep still reads the old numbers for them until the owner's box, or a decision, replaces them. Seconds:
+
+tools/ship/headlessGpu 1.9, tools/ship/doorKinds 16.3, tools/ship/copiedOutsideVendor 5.3, render/movingScenes 20.0, bz/tools/bz-bridge 23.2, tools/ship/traderPolicy 44.4, tools/ship/flyEscapeShow 6.6, tools/ship/cameraPages 29.4, tools/ship/gpuTimerAuto 150.8, tools/ship/gpuTimerGL 6.1, tools/ship/glTimerCheck 10.4, render/snowCoarse 8.2, tools/ship/orphanScan 7.2, tools/ship/baselineHygiene 4.2, tools/ship/gateQuality 1.2, tools/ship/orphanResidue 0.0, tools/ship/recordProvenance 0.3, tools/ship/recordShape 1.5, tools/ship/deadImportScan 2.4, render/denoiseUpscaleGPU 106.9, tools/ship/toolFrontDoor 236.8, tools/ship/subShipGame 681.4, tools/roundhouse/labResults 589.4, physics/sph/levelClaim 664.7.
