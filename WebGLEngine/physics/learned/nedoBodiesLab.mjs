@@ -1,4 +1,4 @@
-// WebGLEngine/physics/learned/nedoBodiesLab.mjs -- H178
+// WebGLEngine/physics/learned/nedoBodiesLab.mjs -- H178; H187's stack, heap and two blocks, whose bodies touch each other
 // ---------------------------------------------------------------------------------------------------------------
 // H178'S SOFT BLOCK AND RIGID BODIES AS PHYSICS LAB SCENES, each with a switch between NeDO and L-BFGS on the same energy. The bodies, the
 // energies and both solvers' steps are the round's own (tools/ship/headToHead178.mjs softAdvance and rigidAdvance), so what the page shows is
@@ -7,7 +7,9 @@
 // load(stem) -> Promise of the weights by tensor name is the page's; this file reads nothing itself.
 // ---------------------------------------------------------------------------------------------------------------
 import * as H from "../../tools/ship/headToHead178.mjs";
+import * as T from "../../tools/ship/headToHead187.mjs";
 import { rigidState, rotate, openHinge } from "./nedoRigid.mjs";
+import { deepestOverlap } from "./nedoBoxContact.mjs";
 import { leastVolume } from "./nedoSoftBody.mjs";
 
 export const STEMS = Object.freeze({ released: "nedo-2026-12-08", local: "nedo-local-pr8", rigid: "nedo-rigid-pr8" });
@@ -40,12 +42,12 @@ export function softSceneDef(load) {
     const SCALE = 5;
     return sceneDef({
         load, label: "Soft block: NeDO or L-BFGS  (H178)",
-        desc: "A 15 cm block of 625 tetrahedra dropped tilted on a floor, 1/300 s per step in slow motion. NeDO is a learned optimiser (Zhou et al., Apache-2.0): its released weights were trained on cloth, and the local-frame set is the Newton developers' (Apache-2.0). L-BFGS takes as many steps on the same energy. No self-contact.",
-        params: [{ name: "body", label: "Soft 30 kPa / firm 600 kPa", min: 0, max: 1, default: 0, step: 1 }, SOLVER, ITERATIONS, { name: "weights", label: "NeDO weights released 0 / local-frame 1", min: 0, max: 1, default: 0, step: 1 }],
-        read: (p) => ({ body: pick(["SOFT", "STIFF"], p.body, 0), solver: pick(["LBFGS", "NEDO"], p.solver, 1), iterations: pick(H.ITERS, p.iters, 1), weights: pick(["released", "local"], p.weights, 0) }),
-        key: (w) => w.body + w.weights, stems: (w) => [STEMS[w.weights]], name: (w) => `${w.body === "SOFT" ? "30 kPa" : "600 kPa"}${w.weights === "local" ? ", local-frame weights" : ""}`,
+        desc: "A 15 cm block of 625 tetrahedra dropped tilted on a floor, 1/300 s per step in slow motion. NeDO is a learned optimiser (Zhou et al., Apache-2.0): its released weights were trained on cloth, and the local-frame set is the Newton developers' (Apache-2.0). L-BFGS takes as many steps on the same energy. The one block does not touch itself; the third choice drops one 9 cm block of 135 onto another, with contact between their surfaces (H187).",
+        params: [{ name: "body", label: "Soft 30 kPa / firm 600 kPa / soft on soft", min: 0, max: 2, default: 0, step: 1 }, SOLVER, ITERATIONS, { name: "weights", label: "NeDO weights released 0 / local-frame 1", min: 0, max: 1, default: 0, step: 1 }],
+        read: (p) => ({ body: pick(["SOFT", "STIFF", "BLOCKS"], p.body, 0), solver: pick(["LBFGS", "NEDO"], p.solver, 1), iterations: pick(H.ITERS, p.iters, 1), weights: pick(["released", "local"], p.weights, 0) }),
+        key: (w) => w.body + w.weights, stems: (w) => [STEMS[w.weights]], name: (w) => `${{ SOFT: "30 kPa", STIFF: "600 kPa", BLOCKS: "30 kPa on 30 kPa" }[w.body]}${w.weights === "local" ? ", local-frame weights" : ""}`,
         make(want) {
-            const model = H.blockModel(H.SOFT.young[want.body]), state = H.softStart(model), shell = new Set(); let nets = null;
+            const model = want.body === "BLOCKS" ? T.blocksModel() : H.blockModel(H.SOFT.young[want.body]), state = H.softStart(model), shell = new Set(); let nets = null;
             for (let f = 0; f < model.surface.length; f += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const i = model.surface[f + a], j = model.surface[f + b]; shell.add(Math.min(i, j) * model.n + Math.max(i, j)); }
             return {
                 n: model.n, edges: [...shell].map((k) => [Math.floor(k / model.n), k % model.n]), ground: true, dt: H.SOFT_DT, state,
@@ -64,18 +66,18 @@ export function softSceneDef(load) {
 export function rigidSceneDef(load) {
     return sceneDef({
         load, label: "Rigid bodies: NeDO or L-BFGS  (H178)",
-        desc: "Six links on hinges let go from the horizontal, or three loose boxes dropped on a floor, 1/240 s per step in slow motion. NeDO rigid is the Newton developers' experimental learned optimiser (Apache-2.0) with its own weights. L-BFGS takes as many steps on the same energy. The boxes do not collide with each other.",
-        params: [{ name: "body", label: "Hinge chain / boxes", min: 0, max: 1, default: 0, step: 1 }, SOLVER, ITERATIONS],
-        read: (p) => ({ body: pick(["CHAIN", "TUMBLE"], p.body, 0), solver: pick(["LBFGS", "NEDO"], p.solver, 1), iterations: pick(H.ITERS, p.iters, 1) }),
-        key: (w) => w.body, stems: () => [STEMS.rigid], name: (w) => (w.body === "CHAIN" ? "Hinge chain" : "Boxes"),
+        desc: "Six links on hinges let go from the horizontal, three loose boxes dropped on a floor, five boxes falling into a stack, or six dropped onto a heap, 1/240 s per step in slow motion. NeDO rigid is the Newton developers' experimental learned optimiser (Apache-2.0) with its own weights. L-BFGS takes as many steps on the same energy. In the stack and the heap the boxes touch each other (H187); the three loose ones pass through each other.",
+        params: [{ name: "body", label: "Hinge chain / loose boxes / stack / heap", min: 0, max: 3, default: 0, step: 1 }, SOLVER, ITERATIONS],
+        read: (p) => ({ body: pick(["CHAIN", "TUMBLE", "STACK", "HEAP"], p.body, 0), solver: pick(["LBFGS", "NEDO"], p.solver, 1), iterations: pick(H.ITERS, p.iters, 1) }),
+        key: (w) => w.body, stems: () => [STEMS.rigid], name: (w) => ({ CHAIN: "Hinge chain", TUMBLE: "Loose boxes", STACK: "Stack", HEAP: "Heap" }[w.body]),
         make(want) {
-            const world = H.worldOf(want.body), state = rigidState(world), chain = want.body === "CHAIN", scale = chain ? 1 : 2, drop = chain ? 1.6 : 0;
+            const world = (T.RIGID.includes(want.body) ? T : H).worldOf(want.body), state = rigidState(world), chain = want.body === "CHAIN", scale = chain ? 1 : 2, drop = chain ? 1.6 : 0;
             const box = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
             return {
                 n: 8 * world.n, edges: Array.from({ length: world.n }, (_, b) => box.map(([i, j]) => [8 * b + i, 8 * b + j])).flat(), ground: !chain, dt: world.cfg.dt, state,
                 draw: (pos) => world.corners.forEach((list, b) => list.forEach((c, i) => rotate(Array.from(state.quat.subarray(4 * b, 4 * b + 4)), c).forEach((v, q) => { pos[3 * (8 * b + i) + q] = scale * (v + state.pos[3 * b + q] - (q === 1 ? drop : 0)); }))),
                 advance: (w, W) => { H.rigidAdvance(world, W[STEMS.rigid], state, w.solver === "NEDO" ? "RIGID" : "LBFGS", w.iterations); },
-                status: () => (chain ? `hinges open ${(1000 * openHinge(world, state)).toFixed(2)} mm at most` : `lowest centre ${Math.min(...[0, 1, 2].map((b) => state.pos[3 * b + 1])).toFixed(3)} m`),
+                status: () => (chain ? `hinges open ${(1000 * openHinge(world, state)).toFixed(2)} mm at most` : `lowest centre ${Math.min(...world.half.map((_, b) => state.pos[3 * b + 1])).toFixed(3)} m${world.cfg.collide ? `, boxes ${(1000 * deepestOverlap(world.half, state.pos, state.quat)).toFixed(2)} mm into each other at most` : ""}`),
             };
         },
     });

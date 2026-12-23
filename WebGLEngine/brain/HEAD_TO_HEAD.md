@@ -8886,3 +8886,28 @@ If the checks pass, the lab takes each option whose NEVER COST part reads YES.
 **Seen before registering.** L-BFGS runs only: converged, the stack stands (heights 0.054 to 0.474 m, no overlap) and the heap's deepest overlap is 10.3 mm; without contact boxes overlap by 100 and 111 mm and the blocks' surfaces cross in 106 places. No NeDO step had been taken on any of the three.
 
 **Predictions.** Checks pass 65% (the blocks' reference is the doubtful one). NO PASSING THROUGH 65%. THE STACK STANDS 60%. NEDO AHEAD ON STACK 65%, ON HEAP 45%, ON BLOCKS 75%.
+
+## Round H187, RESULT (run 2026-12-23 on this box's CPU, 226 s)
+
+**Verdict: NO PASSING THROUGH; THE STACK STANDS; NEDO AHEAD ON STACK; NEDO AHEAD ON HEAP; NEDO AHEAD ON BLOCKS.** All four checks hold: gradients 2.1e-8 or better, the reference converged on every solve of all three scenes, lowest gap -4.5e-13, bodies touching in at least 17% of every arm's steps.
+
+| At 10 iterations | NeDO | L-BFGS |
+|---|---|---|
+| STACK, median gap | 5.7e-7 | 1.6e-6 |
+| HEAP, median gap | 5.5e-14 | 2.1e-6 |
+| BLOCKS, median gap | 0.0013 | 0.0187 |
+| STACK, deepest overlap of two boxes | 0.00 mm | 0.00 mm |
+| HEAP, deepest overlap (converged 10.29) | 5.65 mm | 8.99 mm |
+| BLOCKS, surface crossings | 0 | 0 |
+
+- **The contact holds.** The five boxes end at 0.054, 0.159, 0.264, 0.369 and 0.474 m and still, under every arm. Without the contact boxes sank 100 and 111 mm into each other and the blocks' surfaces crossed in 106 places.
+- **The boxes' medians are mostly boxes at rest**, where every solver is nearly exact; the heap's NeDO median is that and nothing more. Looked at after the run, over the graded steps while things move (graded steps 8 to 40 of the boxes, 10 to 30 of the blocks), NeDO at 10 iterations is still closer: 7.8e-5 against 2.3e-4 on STACK, 7.5e-4 against 8.4e-3 on HEAP, 0.012 against 0.039 on BLOCKS.
+- **The heaps are not one problem.** Each arm follows its own run, and a heap is touchy: every arm ends in another arrangement, some with a box or two still on others and some spread flat. A heap's gap compares solvers on the problems each met.
+- **More iterations turn the boxes around.** At 20, L-BFGS is closer on STACK (2.4e-9 against 1.0e-8) and HEAP (1.4e-9 against 2.6e-8); NeDO stays ahead on BLOCKS.
+- **Single hard steps remain.** NeDO at 10 iterations has gaps up to 0.99 on HEAP, where L-BFGS's worst is 0.073, and 0.077 on STACK against 0.16. L-BFGS at 5 iterations let the blocks' surfaces cross in 6 places.
+- **On BLOCKS the upper block slides off the lower one** and falls beside it in most arms, so the scene is a landing and a slide, not a rest.
+- **This counts iterations, not time.** As in H178, a NeDO step costs far more here than an L-BFGS step.
+
+**Predictions:** checks pass (65%) yes; NO PASSING THROUGH (65%) yes; THE STACK STANDS (60%) yes; NEDO AHEAD ON STACK (65%) yes, ON HEAP (45%) yes, against the odds given, ON BLOCKS (75%) yes.
+
+**In the lab:** "Rigid bodies" has a stack and a heap beside the chain and the loose boxes, and "Soft block" a soft block dropped on another. They run this round's own step functions.

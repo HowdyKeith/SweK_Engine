@@ -366,7 +366,7 @@ export const NEXT_ROUNDS = [
     {
         id: "nedo-bodies-contact-and-gpu",
         blocker: "OPEN",
-        what: "What H178 left out: contact between bodies (boxes pass through each other, a soft block through itself), and the GPU. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
+        what: "What H178 left out was contact between bodies and the GPU. The contact is in since H187 (a stack, a heap, one soft block on another; the hinge chain and the three loose boxes still touch only the floor). The GPU is open. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
         how: "Grade by time as well as by count: give L-BFGS the milliseconds NeDO takes, on a real card with the network on the GPU. The soft body uses the cloth network unchanged, so H134's or H176's kernel serves it; the rigid network needs its own.",
         why: "H178 counts iterations. Which solver the lab should default to depends on time.",
     },

@@ -248,6 +248,8 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          green. compare(), read BEFORE writing, reported GREW, 5 ADDED, 0 REMOVED, reconciles:true: physics/learned +5, all from this branch since
     //          v4951 -- nedoWgslTiled (H176), nedoResidentPairs (H177), nedoSoftBody and nedoRigid (H178) and nedoBodiesLab (their lab scenes) -- each named
     //          in at least one selfcheck. Growth only, live work. Re-recorded with populationCensus.mjs --write AFTER compare() had been read.
+    //   614 -> 2026-12-23 (H187's build) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/learned +1,
+    //          nedoBoxContact (where two boxes touch), named in headToHead187-selfcheck. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

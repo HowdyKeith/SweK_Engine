@@ -35,4 +35,6 @@ Source:   https://github.com/newton-physics/newton-neural, pull request 8, commi
 Licence:  Apache License 2.0; Copyright (c) 2026 The Newton Developers
 Changes made in SweK: the formulas are re-expressed in JavaScript in float64; the local-frame network runs on our three-scale network with
 its one step scale repeated; the frames are fitted with Horn's quaternion instead of an SVD; the rigid energy (inertia, hinges, floor contact
-and friction) is our own scalar; body-body contact, joints other than hinges, truncation and the GPU kernels are not ported.
+and friction) is our own scalar; contact between boxes (physics/learned/nedoBoxContact.mjs, our own search for the points) follows their scheme of
+points and normal held for the step and their load, with friction's load taken from the start of the step, and the box stack of
+example_nedo_box_stack.py is stackWorld in nedoRigid.mjs; joints other than hinges, truncation and the GPU kernels are not ported.
