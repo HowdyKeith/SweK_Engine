@@ -1,0 +1,37 @@
+
+=== 2026-12-23T20:10:44.399Z node tools/ship/headToHead190Cmd.mjs read
+[h190] 10 s: HANG 5 done
+[h190] 14 s: HANG 10 done
+[h190] 17 s: TWIST 5 done
+[h190] 23 s: TWIST 20 done
+[h190] 27 s: DRAPE 5 done
+[h190] 32 s: DRAPE 10 done
+[h190] 35 s: FOLD 5 done
+[h190] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h190] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h190] check 2 ok: every arm took 300 steps, finite, on its pins, stamped
+[h190] check 3 ok: EACH and TOGETHER end every step where ONE does, bit for bit, and the last start the card formed is the host's word for word
+[h190] check 4 ok: pairs in at least 10 steps of DRAPE 10 and FOLD 5, none of HANG and TWIST
+[h190] check 5 ok: commands written ahead used in at least 95% of every arm's steps
+[h190] HANG 5 ONE: 3.07 ms a step (1.00 of ONE), 15.4 ms for 5; pass 1.57 ms, card busy 50% | pack 0.19, encode 0.00, submit 0.97, ahead 1.11, wait 0.46, post 0.07 | 0 pairs at most in 0 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] HANG 5 EACH: 2.27 ms a step (0.74 of ONE), 11.4 ms for 5; pass 1.64 ms, card busy 65% | pack 0.05, encode 0.01, submit 0.96, ahead 1.09, wait 0.04, post 0.04 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] HANG 5 TOGETHER: 2.64 ms a step (0.86 of ONE), 13.2 ms for 5; pass 1.64 ms, card busy 61% | pack 0.05, encode 0.00, submit 0.83, ahead 1.06, wait 0.43, post 0.05 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] HANG 10 ONE: 4.28 ms a step (1.00 of ONE), 21.4 ms for 5; pass 2.42 ms, card busy 55% | pack 0.19, encode 0.00, submit 1.37, ahead 1.59, wait 0.77, post 0.07 | 0 pairs at most in 0 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] HANG 10 EACH: 3.16 ms a step (0.74 of ONE), 15.8 ms for 5; pass 2.49 ms, card busy 76% | pack 0.05, encode 0.01, submit 1.36, ahead 1.54, wait 0.04, post 0.05 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] HANG 10 TOGETHER: 3.96 ms a step (0.93 of ONE), 19.8 ms for 5; pass 2.49 ms, card busy 61% | pack 0.05, encode 0.00, submit 1.23, ahead 1.58, wait 0.82, post 0.05 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] TWIST 5 ONE: 2.05 ms a step (1.00 of ONE), 10.2 ms for 5; pass 0.85 ms, card busy 45% | pack 0.20, encode 0.00, submit 0.69, ahead 0.77, wait 0.33, post 0.07 | 0 pairs at most in 0 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] TWIST 5 EACH: 1.49 ms a step (0.73 of ONE), 7.4 ms for 5; pass 0.98 ms, card busy 65% | pack 0.05, encode 0.01, submit 0.64, ahead 0.67, wait 0.04, post 0.05 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] TWIST 5 TOGETHER: 1.76 ms a step (0.86 of ONE), 8.8 ms for 5; pass 0.98 ms, card busy 58% | pack 0.05, encode 0.00, submit 0.54, ahead 0.70, wait 0.33, post 0.05 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] TWIST 20 ONE: 6.12 ms a step (1.00 of ONE), 30.6 ms for 5; pass 3.47 ms, card busy 58% | pack 0.19, encode 0.00, submit 2.05, ahead 2.47, wait 1.40, post 0.07 | 0 pairs at most in 0 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] TWIST 20 EACH: 4.56 ms a step (0.75 of ONE), 22.8 ms for 5; pass 3.54 ms, card busy 79% | pack 0.05, encode 0.01, submit 1.93, ahead 2.21, wait 0.08, post 0.03 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] TWIST 20 TOGETHER: 5.45 ms a step (0.89 of ONE), 27.2 ms for 5; pass 3.54 ms, card busy 65% | pack 0.05, encode 0.00, submit 1.65, ahead 2.08, wait 1.50, post 0.04 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] DRAPE 5 ONE: 3.24 ms a step (1.00 of ONE), 16.2 ms for 5; pass 1.18 ms, card busy 46% | pack 0.19, encode 0.00, submit 1.07, ahead 1.18, wait 0.42, post 0.07 | 1150 pairs at most in 196 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] DRAPE 5 EACH: 2.79 ms a step (0.86 of ONE), 13.9 ms for 5; pass 1.31 ms, card busy 58% | pack 0.05, encode 0.01, submit 1.00, ahead 1.10, wait 0.04, post 0.03 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] DRAPE 5 TOGETHER: 2.89 ms a step (0.89 of ONE), 14.4 ms for 5; pass 1.31 ms, card busy 56% | pack 0.06, encode 0.00, submit 0.86, ahead 1.07, wait 0.42, post 0.04 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] DRAPE 10 ONE: 5.03 ms a step (1.00 of ONE), 25.1 ms for 5; pass 2.23 ms, card busy 54% | pack 0.19, encode 0.00, submit 1.69, ahead 2.07, wait 0.76, post 0.06 | 1141 pairs at most in 255 steps, 0 retakes, 299 ahead, 300 submissions
+[h190] DRAPE 10 EACH: 4.22 ms a step (0.84 of ONE), 21.1 ms for 5; pass 2.42 ms, card busy 65% | pack 0.05, encode 0.01, submit 1.63, ahead 1.79, wait 0.06, post 0.03 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 300 submissions
+[h190] DRAPE 10 TOGETHER: 4.53 ms a step (0.90 of ONE), 22.6 ms for 5; pass 2.36 ms, card busy 61% | pack 0.05, encode 0.00, submit 1.40, ahead 1.61, wait 0.95, post 0.03 | 0 steps off, 0 start words off, 0 retakes, 295 ahead, 60 submissions
+[h190] FOLD 5 ONE: 3.60 ms a step (1.00 of ONE), 18.0 ms for 5; pass 1.31 ms, card busy 43% | pack 0.19, encode 0.00, submit 1.15, ahead 1.42, wait 0.42, post 0.06 | 2063 pairs at most in 139 steps, 1 retakes, 299 ahead, 301 submissions
+[h190] FOLD 5 EACH: 2.76 ms a step (0.77 of ONE), 13.8 ms for 5; pass 1.38 ms, card busy 61% | pack 0.05, encode 0.01, submit 0.99, ahead 1.06, wait 0.05, post 0.03 | 0 steps off, 0 start words off, 1 retakes, 295 ahead, 305 submissions
+[h190] FOLD 5 TOGETHER: 3.00 ms a step (0.83 of ONE), 15.0 ms for 5; pass 1.38 ms, card busy 59% | pack 0.05, encode 0.00, submit 0.87, ahead 1.11, wait 0.33, post 0.03 | 0 steps off, 0 start words off, 1 retakes, 295 ahead, 61 submissions
+[h190] VERDICT: NOT WAITING IS WORTH IT; NOT WAITING NEVER COSTS; ONE SUBMISSION IS WORSE; NOT: THE CARD IS KEPT BUSY; REAL TIME AT FIVE ITERATIONS; NOT: REAL TIME AT THE LAB'S ITERATIONS
