@@ -46,12 +46,12 @@ export function holdLight(held, L, dt = LIFE.step) {
 export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) return Float64Array.from(v); const k = Math.exp(-dt / LIFE.fade); return Float64Array.from(v, (x, c) => (shown[c] > x ? x + (shown[c] - x) * k : x)); }
 
 /**
- * createRainLife({ units, map, values }) -> { state, setRain(R), send(kind, el), setShadow(on), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPond(on), setPerch(on), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
+ * createRainLife({ units, map, values, wide }) -> { state, setRain(R), send(kind, el), setShadow(on), setWide(on), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPond(on), setPerch(on), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
  * setWorld argument, opts its views' { t, ball }, held the flash for a person's picture (holdLight's, its channel with finer kinks) or null. step() returns the step's record { k, t, values, active, nAct, v, spikes, flight, ball }; state.log holds every escape with what was in the air when it came.
  */
-export function createRainLife({ units, map, values, seed = 1 } = {}) {
+export function createRainLife({ units, map, values, wide = null, seed = 1 } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
-    let level = null; const fresh = () => (level ? createCalmModel({ units, level }) : createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units })), fiber = createFiber(), scale = (B.FRAME.w * B.FRAME.h) / units.length, perch = () => perchOf(S.tree); let model = fresh();
+    const own = { units, map, w: B.FRAME.w, h: B.FRAME.h }; let level = null, screen = own; const fresh = () => { const { w, h, units } = screen; return level ? createCalmModel({ w, h, units, level }) : createFastModel({ w, h, units }); }, fiber = createFiber(), scale = (B.FRAME.w * B.FRAME.h) / units.length, perch = () => perchOf(S.tree); let model = fresh();
     const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
     // the wind or the seat changed, so the picture jumps: the looming model starts afresh, or it would see the jump as an event
@@ -73,6 +73,8 @@ export function createRainLife({ units, map, values, seed = 1 } = {}) {
         setCalm(on) { S.calm = !!on; level = on ? createLevel(RULES.CALM) : null; model = fresh(); },
         /** Whether the predator throws a shadow (world/ballShadow.mjs): the sun's, when it is out, and the bit of sky it hides. */
         setShadow(on) { S.shadow = !!on; },
+        /** Whether the looming cells look at the wide screen handed in as `wide` (brain/flyWide.mjs's makeScreen), where no cell's view is cut off, or at the model's own. */
+        setWide(on) { if (on && !wide) throw new Error("setWide: no wide screen was handed in"); screen = on ? wide : own; model = fresh(); },
         setWalk(on) { S.walk = !!on; },
         /** Whether the rings on the ground are drawn (for the fly and for a person); they go on spreading unseen. */
         setRings(on) { S.ringsOn = !!on; },
@@ -90,7 +92,7 @@ export function createRainLife({ units, map, values, seed = 1 } = {}) {
             if (S.perched) { if (S.wind > 0) S.P = V.makePose(perchFrame(S.blow, t, perch())); } else if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
             const F = S.flight, row = F ? F.rows[F.i] : null; S.ball = row ? V.bodyAt(S.perched ? { ...S.rest, eye: S.P.eye } : F.from, row.az, row.el, row.dist, B.STIM.r) : null; S.t = t;
             const f = S.flash, lit = f ? lightAt(f, t, t + LIFE.step) : null; S.held = holdLight(S.held, lit); 
-            const sky = S.sky ? skyAtTime(S.sky, t) : null, v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs }, tree: S.blow ? poseTree(S.blow, t) : null, sky, pond: S.pond ? pondAtTime(S.pond, t) : null, shade: S.shadow ? shadeOf(S.ball, sky) : null }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(map, v)), g = fiber.step(m.nAct * scale);
+            const sky = S.sky ? skyAtTime(S.sky, t) : null, v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs }, tree: S.blow ? poseTree(S.blow, t) : null, sky, pond: S.pond ? pondAtTime(S.pond, t) : null, shade: S.shadow ? shadeOf(S.ball, sky) : null }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(screen.map, v)), g = fiber.step(m.nAct * scale);
             const rec = { k: S.k, t, values: v, active: m.active, nAct: m.nAct, level: m.level, v: g.v, spikes: g.spikes, flight: F ? F.kind : null, ball: S.ball };
             if (g.spikes) { const e = S.log[S.log.length - 1]; if (e && S.k - e.last <= 20) { e.last = S.k; e.spikes += g.spikes; } else S.log.push({ t, last: S.k, spikes: g.spikes, flight: rec.flight, theta: row ? row.theta : null, R: S.R, swaying: S.perched && S.wind > 0, after: f && t - f.start < LIFE.rest ? Math.max(0, t - f.start) : null }); }
             S.trace.push([m.nAct, g.v, g.spikes]); if (S.trace.length > LIFE.keep) S.trace.shift();
