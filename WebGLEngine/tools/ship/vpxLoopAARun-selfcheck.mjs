@@ -95,7 +95,7 @@ try {
     const lz = Rr.laneZ, la = Rr.lane;
     ok("!! ROUND Z'S LOOP, UNCHANGED, takes it for a ball that will not leave: five presses, then it ends stuck in the lane", lz.ended === "stuck in the lane" && lz.balls.length === 1 && lz.launches.some((l) => !l.left && l.presses === 5), `${lz.ended}; ${say(lz)}`);
     ok("!! THIS ROUND'S LOOP waits: no press inside the pause, every ball is played, none is void, and the game goes on where it stood", la.ended === "balls" && order(la) === "0N 1S 2X" && la.pauses.length === 1 && la.pauses[0].toMs - la.pauses[0].fromMs > 24000 && !presses(la).some((m) => inside(la, m)), `${la.ended}; ${say(la)}`);
-    ok("!! after it the presses begin again: the launch that got the ball out was the first one counted", la.launches.length === 3 && la.launches.every((l) => l.left && l.presses === 1), la.launches.map((l) => l.presses).join());
+    ok("!! after it the presses begin again: the launch that got the ball out was the first one counted", (() => { const f = la.launches.filter((l) => l.kind === "first"); return f.length === 3 && f.every((l) => l.left && l.presses === 1); })(), la.launches.map((l) => `${l.kind} ${l.presses}`).join(", "));   // a ball that only touches the lane in play and leaves it by itself is a `back` with no press
 
     console.log("\n  A2. A PAUSE UNDER A BALL IN PLAY (3 s; the script's clock runs on by 73 s)");
     const pz = Rr.playZ, pa = Rr.play, cut = pa.balls.find((b) => b.end === "void");
