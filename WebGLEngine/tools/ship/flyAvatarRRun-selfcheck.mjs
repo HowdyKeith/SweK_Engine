@@ -10,7 +10,32 @@
 // A person's words (RB7) and the rig (RE1 to RE3) are read elsewhere.
 //
 // PAGE SABOTAGES, BY HAND, BEFORE THIS GATE WAS BELIEVED (docs/fly-avatar-r.md, lesson 1): each is a one-line replacement in the page or a module the page runs, the pure gate and this gate run, the file restored and its md5 checked.
-// Filled in below as each is run, the 0-red-first ones included.
+// Eighteen were run (a harness in the scratchpad ran Round Q's two gates and this round's two for each; the count after each is the reds of that gate, by name in the log):
+//   S1  the page ignores the glow box                                   page gate 1 red (RB5 box ticked, GF replay)
+//   S2  the glow lights the wrong eye (left and right swapped, in tintOf)  pure gate 1 red (RB2 tintOf); THIS GATE 0 red, and it cannot be otherwise: the page and this gate import the same module, so both
+//                                                                         draw the swapped eye; the module's meaning is the pure gate's row, not this one's
+//   S3  a trained pick plays a hand-written episode                     page gate 7 red
+//   S4  the page asks for a result .jsonl                               Round Q pure 2 red (QH5), this round's pure 1 red (RH5), page gate 2 red
+//   S5  the neural flag is ignored (always on)                          page gate 1 red (RB6 without the flag)
+//   S6  the neural mapping is inverted (a low mn9 feeds)                pure gate 5 red, page gate 4 red
+//   S7  the neural hold never ends                                      pure gate 3 red, page gate 3 red
+//   S8  a trained replay shows the plain fly while the box says glow    page gate 2 red
+//   S9  the baked file is asked for again on every replay               page gate 2 red
+//   S10 the embedded page glows by default                              Round Q pure 0 (but see QB4 below), page gate 2 red
+//   S11 the glow is read one tick late                                  page gate 2 red
+//   S12 the picker lacks the trained episodes                           Round Q pure 1 red, Round Q page gate 1 red, page gate 2 red
+//   S13 a trained pick of seed 3 reads seed 4                           page gate 2 red
+//   S14 a hand-written replay keeps the last trained glow               0 RED FIRST (page gate 0). THE GATE'S MISTAKE: it pressed stop between episodes and stop clears the glow, so the
+//                                                                         stale one never showed. Row added (a glowing GF replay, then a hand-written episode picked and played with no stop in between); page gate 1 red
+//   S15 the neural hold is 200 ms, not a second                         pure gate 4 red, page gate 1 red
+//   S16 an error does not outrank the neural feed, first written as `move === "error" && !(feed held)` -> 0 RED, an EQUIVALENT mutant: the error then falls to the generic move branch, which gives takeoff from source move
+//                                                                         as well (MOVE_STATE.error is takeoff). Re-written as the neural branch placed ABOVE the error branch: pure gate 1 red (RB6 priority), page gate 1 red (error outranks neural)
+//   S17 the neural message is accepted without the flag (drive's guard in message() removed)   pure gate 1 red (RB6: returns false without the switch); page gate 0 red and it is partly equivalent: the drive's desired()
+//                                                                         and wantReplay() carry their own `neural &&`, so the state shown cannot change; only message()'s return value does
+//   S18 the neural threshold is 0.9                                     pure gate 2 red, page gate 2 red
+// QB4 (the Round Q cost row, 6 ms) went red in Round Q's pure gate in three of the eighteen first runs of the harness (S5, S10, S14) and in both of the re-runs (S14 and the re-written S16), none of them because of the sabotage: those touch the page or the drive and the painter's
+// timing does not read either. It is the cost row's noise, said here so a red QB4 beside a sabotage is not read as the sabotage's. Alone on an idle box the same row read red once in four (takeoff 6.53 ms) and clean three times (docs/fly-avatar-r.md).
+// Restores: every run's file was checked back to its md5 (IDENTICAL for all).
 //
 // Run: node tools/ship/flyAvatarRRun-selfcheck.mjs
 "use strict";
