@@ -9,6 +9,7 @@
 //   * the build is asked first: when `-v` does not name revision 7447 or later, nothing is started (`ended: the old VPX`);
 //   * from the awakening to the end one helper says twice a second whether VPX is in front, yes or no, and nothing else about the computer;
 //   * the focus test, after stage F and the link test: a small window of our own asks for the focus and stays 12 s, and five pairs are sent during it. Whatever it reads, the match follows;
+//   * a pair of the link test that no record could read is sent again, at most five more;
 //   * the rows BV to BT and the words; the balls played in front and not are described.
 // Both helpers are PowerShell and run on Windows only; elsewhere there is no focus test and nobody says who is in front, so BF and BP are NOT READ.
 "use strict";
@@ -421,7 +422,7 @@ export async function runLoopBB(o) {
                 const pairs = kit.pairs ?? Z.LINK_Z.pairs;
                 stopped(await attempt("link", async (broken) => {
                     rec.link = { mended: [], pairs };
-                    for (let i = 0; i < pairs && !broken(); i++) {
+                    for (let i = 0; Z.linkCounts(rec.link.mended).complete < pairs && i < pairs + B.AGAIN_BB && !broken(); i++) {   // one that no record could read is sent again
                         const recs = [], downMs = rel(); setHeld([true, true]); await listen(downMs + Z.LINK_Z.pressMs, recs, broken);
                         const upMs = rel(); setHeld([false, false]); await listen(upMs + Z.LINK_Z.releaseMs, recs, broken);
                         if (!broken()) rec.link.mended.push({ ...Z.readPairZ(recs, downMs, upMs), downMs: Math.round(downMs), endMs: Math.round(rel()) });
@@ -504,7 +505,7 @@ export function formatReportBB(rec) {
     const lone = A.loneGaps(rec.gaps, rec.pauses, rec.startup.unpauseMs ?? 0), gone = rec.balls.filter((b) => b.end === "void"), ps = A.readPauses(rec);
     out.push(`${TAG} pauses after the awakening: ${ps.length ? ps.map((p) => `at ${(p.fromMs / 1000).toFixed(1)} s for ${p.s.toFixed(1)} s${p.open ? " (to the end)" : ""}`).join(", ") : "none"}; gaps that no pause explains: ${lone.length ? lone.map((g) => `at ${(g.fromMs / 1000).toFixed(1)} s, ${g.s.toFixed(1)} s`).join(", ") : "none"}; tests done again: stage F ${rec.testVoids.stageF}, link ${rec.testVoids.link}; play without the pauses ${rec.playMs === null ? "-" : (rec.playMs / 1000).toFixed(0)} s`);
     out.push(`${TAG} void balls ${gone.length}: ${gone.map((b) => `${b.player} after ${b.inPlayS.toFixed(2)} s`).join(", ") || "none"}`);
-    if (rec.link) { const c = Z.linkCounts(rec.link.mended); out.push(`${TAG} the link test: ${c.complete} pairs, ${c.faulty} lost something`); }
+    if (rec.link) { const c = Z.linkCounts(rec.link.mended); out.push(`${TAG} the link test: ${c.complete} pairs, ${c.faulty} lost something; ${rec.link.mended.length - c.complete} more could not be read`); }
     out.push(`${TAG} balls: ${VV.PLAYERS_V.map((p) => { const s = rec.balls.filter((b) => b.player === p && (b.end === "drain" || b.end === "limit")).map((b) => b.inPlayS); return `${p} ${s.length} (median ${s.length ? V.median(s).toFixed(2) : "-"} s)`; }).join(", ")}; ends ${JSON.stringify(rec.ends)}; back in the lane ${rec.backs}`);
     out.push(`${TAG} escapes ${rec.escapes.length} (freed ${rec.escapes.filter((e) => e.freed === true).length}, not freed ${rec.escapes.filter((e) => e.freed === false).length}, not read ${rec.escapes.filter((e) => e.freed === null).length}): ${rec.escapes.map((e) => `${e.side ? "R" : "L"}@${e.x},${e.y}`).join(" ") || "none"}`);
     out.push(`${TAG} pulses ${rec.pulses.length} (freed ${rec.pulses.filter((p) => p.freed === true).length}, not freed ${rec.pulses.filter((p) => p.freed === false).length}, not read ${rec.pulses.filter((p) => p.freed === null).length}); drains inside a multiball ${rec.multiDrains.length}`);

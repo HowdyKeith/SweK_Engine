@@ -5,7 +5,14 @@
 // It holds brain/vpxLoopBB.mjs to the register: the rows, forecasts, bounds and words; the revision; the stretches in which VPX is not in front and what is read inside them; the two helpers' texts (as text:
 // no Windows here); every way a row can hold, miss or be not read. The clocks, the ball book and the pauses are Round AA's and are held by tools/ship/vpxLoopAA-selfcheck.mjs.
 //
-// SABOTAGES: SWEEP_LOG_PURE
+// SABOTAGES (44, each one edit of brain/vpxLoopBB.mjs in a worktree, the gate run whole; red counts in brackets; the run with no edit was green):
+//   The build: P01 any four digits are the revision (1), P23 above 7447 only (1). Who is in front: P02 in and not in front swapped (11), P03 a look speaks for ever (2), P04 for 0.5 s only (1), P05, P06 not cut at the
+//   beginning, the end (2, 1), P07 each look a stretch of its own (7), P43 5 s for 2 (2). What is read inside: P08 a pair half in it (1), P09 a ball half in it is in front (1), P10 from the awakening on (1),
+//   P11 to P13 the record gaps (1 each), P14 no 1 s before (2), P15 any later pause (4), P16 void balls described (1), P44 1.5 s for 1 (3).
+//   The helpers' texts: P17 a double quote (1), P18 a window on top of all (1), P19 never closed (1), P20, P21 no number asked for (1 each), P22 half a line read (1).
+//   The rows: P24 no VPX called an old one (1), P25 the rest read on an old one (1), P26 BF under 10 s (1), P27 its pauses (3), P28 its gaps (1), P29 25.0 missed (1), P30 no record at all held (1), P31, P32 half of
+//   BP's pairs (1, 3), P33 pairs in front too (2), P34 no minimum (2), P35 a stuck left only (1), P36 Round AA's names in the reasons (2), P37 two rows swapped (2), P38 B1's word lost (2). The words: P39 to P42 (1 each).
+//   P33 had a slip in its edit at first and did not load; it was put right and run again.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

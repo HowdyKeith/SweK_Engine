@@ -60,6 +60,7 @@
 // ROUND BB's modes (brain/VPX_LOOP_BB_WIP.md section 1); none changes the modes above. SWEK_LOOPSTANDIN_AWAYFILE names a file; while it exists the stand-in takes its window for one that is NOT in front
 // (there is no window here: the gate writes the file as its false focus window comes up). *** WHAT WINDOWS DOES WITH A WINDOW THAT LOSES THE FOCUS IS NOT IN THIS. ***
 //   focuspause while the file exists the game is paused, as on the VPX before 7447       focusslow  while it exists a record comes every 40 ms instead of 10
+//   hitch      the whole program stands still once for 0.8 s, from 0.35 s after the left flipper's 7th raise (the link test's second pair): too short for a pause, long enough that no record reads that pair
 //   SWEK_LOOPSTANDIN_VERSION, by environment: what `-v` says after the stand-in's own words, for a revision
 "use strict";
 import fs from "node:fs";
@@ -123,7 +124,7 @@ let newest = null, lastApply = 0, leftRaises = 0;
 const apply = (m) => {
     const st = m.state || m;
     const bit = (b) => ((st.actionMask & b) ? ((st.actionState & b) !== 0n) : null);
-    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) { if (l && !held.left) { leftRaises++; if (MODES.has("pausetest") && PAUSE.raises.includes(leftRaises)) pauseNow(PAUSE.ms ?? 3000); } if (l || !(MODES.has("stickleft") && leftRaises >= 8)) held.left = l; } if (r !== null) held.right = r; }
+    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) { if (l && !held.left) { leftRaises++; if (MODES.has("hitch") && leftRaises === 7) setTimeout(() => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 800), 350); if (MODES.has("pausetest") && PAUSE.raises.includes(leftRaises)) pauseNow(PAUSE.ms ?? 3000); } if (l || !(MODES.has("stickleft") && leftRaises >= 8)) held.left = l; } if (r !== null) held.right = r; }
     const p = bit(PB);
     if (p !== null) { if (held.launch && !p) launchPending = true; if (p && !held.launch && MODES.has("pauselane") && ballNo === PAUSE.ball - 1) pauseOnce(PAUSE.ms ?? 25000); held.launch = p; }
 };

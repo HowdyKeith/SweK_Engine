@@ -11,7 +11,22 @@
 //      `VPXLOOPBB_JSON {...}` and then the log's flippers and ball as VPXLOOPY_EXTRACT lines, because the rig's result brings back this log and no file. The extract is on the SCRIPT'S clock, pauses and
 //      all; `gaps` in the JSON line turns it into the game's. Its hard stop is the command's 3,300 s or what is left of 3,480 s of this gate's own clock. With no VPX, B is not run and says so.
 //
-// SABOTAGES: SWEEP_LOG_RUN
+// SABOTAGES (66, each one edit in its own worktree on its own ports, the gate run whole; C is tools/ship/vpxLoopBB.mjs, T is tools/ship/vpxLoopStandin.mjs; red counts in brackets; every run with no edit was
+// green on the present checks). H06, H28, H29, H04, G03, G04 and G07 were run on checks as they are now or one step before; the others before H06's check, the 60 s check and the hitch run were added:
+//   ROUND AA'S 37, because the loop is a copy (numbers as in that round's gate): G01 (8), G02 (5), G03 (1), G04 (10), G05 (5), G06 (4), G07 (11; 2 and a crash later), G08 (13), G09 (5), G10 (1), G11 (1), G12 (4),
+//   G13 (1), G14 (3), G15 (1), G16 (0), G17 (3), G18 (1), G19 (4), G21 (1), G22 (2), G23 (4), G24 (1), G25 (1), G26 (2), G27 (1), G28 (15), G29 (2), G30 (2), G31 (1), G33 (11), G34 (1), G35 (1), G36 (6), G37 (2),
+//   G38 (1), G39 (1).
+//   The build: H01 an old one started (1), H02 one with no revision started (1). The focus test: H03 left out (2), H04 two pairs for five (3), H05 no second before them (2), H06 not waited for to close (1), H07 a
+//   pause in it ends the job (2), H08 its pause not said (1), H13, H27 pairs go on in a pause (5, 1), H14 no note (2), H20 its presses counted as play (1), H21 the pairs only after it (3), H23 its holds kept (2).
+//   Who is in front: H09 the gaps swapped (1), H10 always in front (6), H11 the balls' times (1), H12 the pairs' (3), H22 stopped by us and said to have ended by itself (1), H24 every record at 0 (3).
+//   The helpers: H15 a line in two parts lost (1), H16 one that never ends left alive (1), H17 waited for (1), H18, H19 the watcher, the window not stopped (1 each).
+//   The link test: H28 no pair in place of an unread one (1), H29 the same by the count (1). T: H25 no pause (3), H26 no slowing (1).
+//   FOUND: (1) H06 was 0 red; the launch must now come after the window has closed, and it is 1. (2) G16 is 0 red here, and 0 in Round AA's gate too when run again: all that its line guards is already cleared as a
+//   pause begins. Round AA's log counts 1 for it; that was its check on the void ball, which has also gone red once with NO edit. The check allowed no ball to live 60 s, and SCRIPTED's ball lived 14.8 to 48.6 s from
+//   run to run; that is the likely cause, not a proven one. Here such a ball is a red only when its records do not cover its 60 s. (3) *** A RUN WITH NO EDIT, WITH SIX GATES GOING AT ONCE, FOUND A FAULT IN THE LOOP:
+//   *** one of the 20 pairs had no record to read it by, and the loop said `the link test was not run` and played no ball. Round AA's loop has the same fault, and its `stuck` run ended with those words on Windows.
+//   Such a pair is now sent again; the `hitch` run holds it.
+//   Not swept: the start of a second program after a first that did not stay up.
 //   Section B is NOT swept and has NOT been run against the real VPX.
 "use strict";
 import fs from "node:fs";
@@ -112,6 +127,7 @@ try {
         fStick: run("fStick", 22, "stickleft", {}, {}, "given"),   // two pairs in the link test: its 8th raise is the focus test's first
         fForEver: run("fForEver", 7, "focuspause", {}, { limits: { hardStopS: 45 } }, "stay"),
         fStays: run("fStays", 24, "nolaunch", {}, {}, "given"),   // the ball never leaves the lane, so nothing is pressed after the focus test
+        hitch: run("hitch", 25, "hitch", {}, { pairs: 4 }),
         old: run("old", 8, "", REV(7328), {}, "given"),
         noRev: run("noRev", 23, "", { SWEK_LOOPSTANDIN_VERSION: "" }, {}, "given"),
     };
@@ -132,7 +148,9 @@ try {
 
     console.log("\n  A2. A PAUSE UNDER A BALL IN PLAY (3 s; the script's clock runs on by 73 s)");
     const pa = Rr.play, cut = pa.balls.find((b) => b.end === "void");
-    ok("!! the loop books it void, whatever it had lived, and the same player gets the next ball; none is booked limit", pa.ended === "balls" && order(pa) === "0N 1S 2X* 2X" && cut.inPlayS > 0.3 && cut.inPlayS < 6 && pa.ends.void === 1 && pa.ends.limit === 0, `${order(pa)}; ${say(pa)}`);
+    /** The seconds of a ball that the log's records really cover: the script's clock without its jumps. */
+    const realS = (nm, b) => { const c = CY.readColumns(path.join(work(nm), "swek-loop.log")), jumped = Rr[nm].gaps.filter((g) => !g.open); let v = 0; for (let i = 1; i < c.recs; i++) { const t = c.t[i] - jumped.filter((g) => g.rawFrom < c.t[i]).reduce((a, g) => a + g.s, 0); if (t > b.startT && t <= b.endT && c.t[i] - c.t[i - 1] < 1) v += c.t[i] - c.t[i - 1]; } return v; };
+    ok("!! the loop books it void, whatever it had lived, and the same player gets the next ball; none is booked limit that did not live its 60 s", pa.ended === "balls" && order(pa) === "0N 1S 2X* 2X" && cut.inPlayS > 0.3 && cut.inPlayS < 6 && pa.ends.void === 1 && pa.balls.every((b) => b.end !== "limit" || realS("play", b) > 59), `${order(pa)}; ${say(pa)}; the void ball's records cover ${cut ? realS("play", cut).toFixed(2) : "?"} s`);
     ok("!! the flipper that was up as the pause came was told to be down within 0.2 s, and nothing was told to be up until its end; BQ HELD", () => { const p = pa.pauses[0], before = pa.tells.filter((q) => q[0] < p.fromMs).pop(), after = pa.tells.find((q) => q[0] >= p.fromMs); return pa.pauses.length === 1 && before[1] && !after[1] && !after[2] && !after[3] && after[0] - p.fromMs < 200 && st(pa, "BQ") === "HELD"; }, rd(pa, "BQ"));
     ok("!! the game's clock: the void ball's end is where the gap begins, and the whole play is shorter than the job, though the script's clock ran on by 73 s", () => { const g = pa.gaps.find((x) => x.s > 70); return !!g && Math.abs(cut.endT - g.t) < 0.05 && pa.trace[pa.trace.length - 1][0] - pa.trace[0][0] < pa.endMs / 1000 && pa.trace.every((x, i) => !i || x[0] - pa.trace[i - 1][0] < 2.1); });
     ok("nothing stood up UNASKED in it, and the void ball is not among the seconds counted", pa.unasked.length === 0 && rd(pa, "BN").startsWith("NONE 1, SCRIPTED 1, X 1; void 1;"), rd(pa, "BN"));
@@ -169,7 +187,7 @@ try {
     ok("!! an old build is told by its own -v and nothing is played: no program started, no work folder written, no record, BV MISSED, and the words", o_.ended === "the old VPX" && o_.revision === 7328 && o_.recs === 0 && o_.sent.total === 0 && o_.attempt === null && !fs.existsSync(work("old")) && st(o_, "BV") === "MISSED" && o_.words === "THE VPX THAT WAS STARTED IS THE OLD ONE; NOTHING WAS PLAYED", `${o_.ended}; ${rd(o_, "BV")}`);
     ok("!! one that names no revision is not played either", nr.ended === "the old VPX" && nr.revision === null && nr.recs === 0 && !fs.existsSync(work("noRev")) && rd(nr, "BV") === "-v named no revision", nr.ended);
     ok("!! a VPX that plays on without the focus: our window gets it for 12 s, five pairs are sent meanwhile and lose nothing, no pause; BF and BP HELD; every ball is played", gv.ended === "balls" && order(gv) === "0N 1S 2X" && F(gv).window.front === 1 && F(gv).pairs.length === 5 && !F(gv).paused && gv.pauses.length === 0 && awayS(gv) > 11 && awayS(gv) < 13.5 && st(gv, "BF") === "HELD" && st(gv, "BP") === "HELD" && /^0 of 5 pairs/.test(rd(gv, "BP")), `${rd(gv, "BF")}; ${rd(gv, "BP")}`);
-    ok("!! the pairs begin a second after the window, all end before it closes, and the ball still lies in the lane: it is launched only afterwards", F(gv).pairs[0].downMs - F(gv).shownMs >= 1000 && F(gv).pairs[0].downMs - F(gv).shownMs < 1300 && F(gv).pairs[4].endMs < F(gv).closed.atMs && F(gv).closed.atMs - F(gv).shownMs > 11900 && F(gv).closed.atMs - F(gv).shownMs < 12500 && presses(gv)[0] > F(gv).toMs, `first pair after ${F(gv).pairs[0].downMs - F(gv).shownMs} ms, last ends at ${F(gv).pairs[4].endMs - F(gv).shownMs}, closed at ${F(gv).closed.atMs - F(gv).shownMs}`);
+    ok("!! the pairs begin a second after the window, all end before it closes, and the ball still lies in the lane: it is launched only afterwards", F(gv).pairs[0].downMs - F(gv).shownMs >= 1000 && F(gv).pairs[0].downMs - F(gv).shownMs < 1300 && F(gv).pairs[4].endMs < F(gv).closed.atMs && F(gv).closed.atMs - F(gv).shownMs > 11900 && F(gv).closed.atMs - F(gv).shownMs < 12500 && presses(gv)[0] > F(gv).closed.atMs && F(gv).toMs >= F(gv).closed.atMs, `first pair after ${F(gv).pairs[0].downMs - F(gv).shownMs} ms, last ends at ${F(gv).pairs[4].endMs - F(gv).shownMs}, closed at ${F(gv).closed.atMs - F(gv).shownMs}`);
     ok("!! one that pauses for it: BF MISSED, the pairs are broken off, nothing is told to be up in the pause, the test is not done again, and the match is played when the window has gone", fp.ended === "balls" && order(fp) === "0N 1S 2X" && F(fp).paused && F(fp).pairs.length === 0 && fp.pauses.length === 1 && fp.pauses[0].toMs - fp.pauses[0].fromMs > 11500 && upIn(fp) === 0 && st(fp, "BF") === "MISSED" && st(fp, "BP") === "NOT READ" && st(fp, "BQ") === "HELD" && J(fp.testVoids) === J({ stageF: 0, link: 0 }), `${rd(fp, "BF")}; ${rd(fp, "BQ")}`);
     ok("!! one that slows down for it, with no pause: BF MISSED by the median gap alone; the gaps in front are apart from those", st(fs_, "BF") === "MISSED" && fs_.pauses.length === 0 && fs_.awayTick.medianMs > 35 && fs_.frontTick.medianMs < 20 && fs_.ended === "balls", rd(fs_, "BF"));
     ok("!! a window that does not get the focus: said so, the pairs are sent, and BF and BP are NOT READ, not held, though nothing paused; the match is played", F(fr).window.front === 0 && F(fr).pairs.length === 5 && st(fr, "BF") === "NOT READ" && st(fr, "BP") === "NOT READ" && fr.ended === "balls" && C.formatReportBB(fr).some((l) => /did NOT get the focus; 5 pairs sent/.test(l)), rd(fr, "BF"));
@@ -196,8 +214,10 @@ try {
 
     console.log("\n  A6. THE REST: THE LINK, AND THE PLUMBING");
     const s = Rr.stuck, nf = Rr.noflip, nu = Rr.nounpause;
-    ok("!! the whole link test on a link that keeps only the newest datagram: 20 pairs, nothing lost, BL HELD", d.link.mended.length === 20 && !("old" in d.link) && st(d, "BL") === "HELD" && d.testVoids.link === 0, rd(d, "BL"));
+    ok("!! the whole link test on a link that keeps only the newest datagram: 20 pairs that were read, nothing lost, BL HELD", Z.linkCounts(d.link.mended).complete === 20 && !("old" in d.link) && st(d, "BL") === "HELD" && d.testVoids.link === 0, rd(d, "BL"));
     ok("!! a flipper that sticks is seen by it, and then no ball is played", s.ended === A.LOST_AA && s.balls.length === 0 && s.launches.length === 0 && s.link.mended.some((p) => p.stuck[0]), s.ended);
+    const hi = Rr.hitch, hc = Z.linkCounts(hi.link.mended);
+    ok("!! a pair that no record could read, because everything stood still for 0.8 s, is neither good nor lost: one more is sent, and the match is played", hi.link.mended.length > 4 && !hi.link.mended[1].complete && hc.complete === 4 && hc.faulty === 0 && hi.testVoids.link === 0 && hi.ended === "balls" && order(hi) === "0N 1S 2X", `${hi.link.mended.length} sent, ${hc.complete} read, ${hc.faulty} faulty; ${hi.ended}`);
     ok("!! flippers that never move: ended by stage F, no link test, no ball, BL NOT READ", nf.ended === "the flippers did not answer" && nf.link === null && nf.balls.length === 0 && st(nf, "BL") === "NOT READ", nf.words);
     ok("no unpause: B0 MISSED, all after it but BT NOT READ, nothing sent", st(nu, "B0") === "MISSED" && st(nu, "BV") === "HELD" && B.ROW_IDS_BB.slice(2, -1).every((id) => st(nu, id) === "NOT READ") && nu.sent.total === 0 && nu.words === "THE LOOP NEVER REACHED A GAME THAT WAS AWAKE");
     ok("!! three balls in Round W's order; BV, B0, BC and BT HELD, BQ NOT READ with no pause, BN MISSED at one ball a player and B1 to BR NOT READ for it; the words are BN's", order(d) === "0N 1S 2X" && ["BV", "B0", "BC", "BT"].every((id) => st(d, id) === "HELD") && st(d, "BQ") === "NOT READ" && st(d, "BN") === "MISSED" && ["B1", "B2", "B3", "B4", "BR"].every((id) => st(d, id) === "NOT READ") && d.words.startsWith("TOO FEW BALLS"), d.rows.map((r) => `${r.id} ${r.status}`).join(", "));

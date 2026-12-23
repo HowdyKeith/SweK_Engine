@@ -16,6 +16,8 @@
 //   * A sample speaks for the time to the next one, at the longest 2 s: where the helper was silent for longer nobody knows who was in front, and it is not counted as away.
 //   * BP counts every pair with its press and its end in the background, the link test's too, should somebody be using the computer then.
 //   * The record gaps are on the game's clock, and the gap that a pause leaves is not one of them.
+//   * A PAIR OF THE LINK TEST THAT NO RECORD COULD READ IS SENT AGAIN, at most 5 more in all. A pair needs a record 0.4 to 0.6 s after its release; when the machine stops for a moment there is none, and Round
+//     AA's loop then had 19 pairs, said that the link test was not run and played nothing. Such a pair is neither good nor lost. BL still asks for 20 that were read. (Found by this round's own Run gate.)
 //   * A locked screen, or no window in front at all, is "not in front".
 "use strict";
 import { BOUNDS, median } from "./vpxLoop.mjs";
@@ -27,6 +29,7 @@ export const VPX_DIR_BB = "vpx7468", REVISION_BB = 7447, OLD_VPX = "the old VPX"
 /** windowMs: how long our window stays. pairs: sent during it. settleMs: from the window's coming up to the first pair (the front helper looks twice a second). everyMs, holeMs: the samples. nearMs: BF's 1 s. */
 export const FOCUS_BB = Object.freeze({ windowMs: 12000, pairs: 5, settleMs: 1000, everyMs: 500, holeMs: 2000, nearMs: 1000, title: "SweK focus test" });
 export const BOUNDS_BB = Object.freeze({ BFms: 25 });
+export const AGAIN_BB = 5;   // link-test pairs sent in place of those that could not be read
 export const MIN_BB = Object.freeze({ BF: 10, BP: 3 });
 export const FORECAST_BB = Object.freeze({ BV: 95, B0: 88, BC: 93, BL: 93, BF: 88, BP: 90, BQ: 90, BU: 90, BN: 82, B1: Object.freeze({ LONGER: 6, CANNOT: 70, SHORTER: 24 }), B2: 90, B3: 15, B4: 10, BR: 90, BT: 92 });
 export const ROW_IDS_BB = Object.freeze(["BV", "B0", "BC", "BL", "BF", "BP", "BQ", "BU", "BN", "B1", "B2", "B3", "B4", "BR", "BT"]);
