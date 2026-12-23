@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h186",
+ "kind": "rounds",
+ "rounds": [
+  "186"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T15:16:02Z",
+ "commit": "b85f5bf4310449aa00a40c21e6e3a56504edea65",
+ "by": "Greener",
+ "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes.",
+ "sig": "7d0ab4590a10d21df8e836d2a9d0480329c243d2c56eaa2430a0a566593dd927"
+}
