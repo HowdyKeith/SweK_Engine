@@ -14,14 +14,15 @@ export const SHADE = Object.freeze({ n: 256, cell: 1.25, levels: 7 });
 export const LEVEL_AT = Object.freeze(Array.from({ length: SHADE.levels + 1 }, (_, l) => { let s = 0; for (let i = 0; i < l; i++) s += (SHADE.n >> i) ** 2; return s; })), SHADE_WORDS = LEVEL_AT[SHADE.levels];
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
-/** Lays the posed parts down along sunDir (pointing to the sun) into a map: { words (the share of the sun let through, level after level), x0, z0 (the first square's corner), over (parts that stuck out past the map, all or part of them) }. `out`: words to use again. */
-export function layShade(parts, sunDir, out = null) {
+/** Lays the posed parts down along sunDir (pointing to the sun) into a map: { words (the share of the sun let through, level after level), x0, z0 (the first square's corner), over (parts that stuck out past the map, all or part of them) }. `out`: words to use again. `got` (a number a part): the parts are laid from the nearest to the sun down, and got[i] is made the share of the sun that those before part i let through to it. */
+export function layShade(parts, sunDir, out = null, got = null) {
     if (!(sunDir[1] > 0.05)) throw new Error(`layShade: the sun at ${sunDir[1]} up -- it must stand clear of the ground`);
     const { n, cell } = SHADE, N = parts.length / PART, words = out && out.length === SHADE_WORDS ? out : new Float32Array(SHADE_WORDS), [dx, dy, dz] = sunDir, sx = dx / dy, sz = dz / dy; words.fill(1, 0, n * n); let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity, over = 0;
     for (let i = 0; i < N; i++) { const o = PART * i, x = parts[o] - sx * parts[o + 1], z = parts[o + 2] - sz * parts[o + 1]; if (x < ax) ax = x; if (x > bx) bx = x; if (z < az) az = z; if (z > bz) bz = z; }
     const x0 = N ? (Math.round((ax + bx) / 2 / cell) - n / 2) * cell : 0, z0 = N ? (Math.round((az + bz) / 2 / cell) - n / 2) * cell : 0, thin = cell * Math.sqrt(dy);   // thin: the side of a square with the area one of the map's has seen from the sun
-    for (let i = 0; i < N; i++) {
-        const o = PART * i, H = parts[o + 3], ex = parts[o + 4], ey = parts[o + 5], ez = parts[o + 6], half = parts[o + 7], wood = parts[o + 12] > 0.5, cy = parts[o + 1], px = parts[o] - sx * cy, pz = parts[o + 2] - sz * cy, far = cy / dy, soft = Math.hypot(1.8 * CLOUDS.sunR * far, thin), ed = ex * dx + ey * dy + ez * dz;   // 1.8 sun radii: a square's side with the area of the sun's disc
+    const order = got ? fromTheSun(parts, sunDir) : null; if (got) { if (got.length !== N) throw new Error(`layShade: got -- ${N} numbers, one a part`); got.fill(1); }
+    for (let k = 0; k < N; k++) {
+        const i = order ? order[k] : k, o = PART * i, H = parts[o + 3], ex = parts[o + 4], ey = parts[o + 5], ez = parts[o + 6], half = parts[o + 7], wood = parts[o + 12] > 0.5, cy = parts[o + 1], px = parts[o] - sx * cy, pz = parts[o + 2] - sz * cy, far = cy / dy, soft = Math.hypot(1.8 * CLOUDS.sunR * far, thin), ed = ex * dx + ey * dy + ez * dz;   // 1.8 sun radii: a square's side with the area of the sun's disc
         let ux, uz, vx, vz, fu, fv, lean = 0, L = H, tip = 0;
         if (wood) {   // u along it, v across it, both as the sun sees them
             const q = Math.max(1e-6, 1 - ed * ed), sn = Math.sqrt(q), lx = (dy * ez - dz * ey) / sn, lz = (dx * ey - dy * ex) / sn; L = H + TREE.lap * half; ux = (ex - ed * dx) / q; uz = (ez - ed * dz) / q; vx = lx; vz = lz; fu = soft / sn; fv = soft; tip = parts[o + 11] / H;
@@ -31,26 +32,29 @@ export function layShade(parts, sunDir, out = null) {
         }
         // the shadow's box on the ground: solve u and v back to x and z
         const D = ux * vz - uz * vx; if (Math.abs(D) < 1e-9) continue; const eu = L + fu / 2, ev = half + Math.abs(tip) * H + fv / 2 + Math.abs(lean) * fu, rx = (Math.abs(vz) * eu + Math.abs(uz) * ev) / Math.abs(D), rz = (Math.abs(vx) * eu + Math.abs(ux) * ev) / Math.abs(D), i0 = Math.ceil((px - rx - x0) / cell - 0.5), i1 = Math.floor((px + rx - x0) / cell - 0.5), j0 = Math.ceil((pz - rz - z0) / cell - 0.5), j1 = Math.floor((pz + rz - z0) / cell - 0.5);
-        if (i0 < 0 || j0 < 0 || i1 >= n || j1 >= n) over++; const iu = 1 / fu, iv = 1 / fv;
+        if (i0 < 0 || j0 < 0 || i1 >= n || j1 >= n) over++; const iu = 1 / fu, iv = 1 / fv; let lit = 0, all = 0;
         for (let j = Math.max(0, j0); j <= Math.min(n - 1, j1); j++) for (let c = Math.max(0, i0); c <= Math.min(n - 1, i1); c++) {
             const x = x0 + (c + 0.5) * cell - px, z = z0 + (j + 0.5) * cell - pz, u = ux * x + uz * z, a = Math.max(-L, u - fu / 2), b = Math.min(L, u + fu / 2); if (b <= a) continue; let v = vx * x + vz * z, w;
             if (wood) w = half + tip * clamp(u, -H, H); else { const p = a / H, r = b / H; v += lean * ((a + b) / 2 - u); w = half * (1 - (p + r) / 8 - (p * p + p * r + r * r) / 3 + ((p + r) * (p * p + r * r)) / 16); }
-            const f = Math.min(v + fv / 2, w) - Math.max(v - fv / 2, -w); if (f > 0) words[j * n + c] *= 1 - (b - a) * iu * Math.min(1, f * iv);
+            const f = Math.min(v + fv / 2, w) - Math.max(v - fv / 2, -w); if (f > 0) { const share = (b - a) * iu * Math.min(1, f * iv), q = j * n + c; lit += share * words[q]; all += share; words[q] *= 1 - share; }
         }
+        if (got && all > 0) got[i] = lit / all;
     }
     for (let l = 1; l < SHADE.levels; l++) { const m = n >> l, A = LEVEL_AT[l - 1], B = LEVEL_AT[l]; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const q = A + 4 * j * m + 2 * i; words[B + j * m + i] = (words[q] + words[q + 1] + words[q + 2 * m] + words[q + 2 * m + 1]) / 4; } }
     return { words, x0, z0, over };
 }
+/** The parts in order from the nearest to the sun. */
+export function fromTheSun(parts, sunDir) { const n = parts.length / PART, s = new Float64Array(n), order = new Uint32Array(n); for (let i = 0; i < n; i++) { const o = PART * i; s[i] = parts[o] * sunDir[0] + parts[o + 1] * sunDir[1] + parts[o + 2] * sunDir[2]; order[i] = i; } return order.sort((a, b) => s[b] - s[a] || a - b); }
 function levelAt(map, l, x, z) {
     const m = SHADE.n >> l, c = SHADE.cell * (1 << l), u = (x - map.x0) / c - 0.5, v = (z - map.z0) / c - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, at = (p, q) => (p < 0 || q < 0 || p >= m || q >= m ? 1 : map.words[LEVEL_AT[l] + q * m + p]);
     return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
 }
 /** The share of the sun the tree lets through to (x, z), for a look `foot` cm across; past the map all of it. */
 export function throughAt(map, x, z, foot = 0) { const l = clamp(Math.log2(Math.max(foot, 1e-6) / SHADE.cell), 0, SHADE.levels - 1), a = Math.floor(l), t = l - a, p = levelAt(map, a, x, z); return t > 0 ? p + t * (levelAt(map, a + 1, x, z) - p) : p; }
-/** The tree's shadow under a sky (world/cloudSky.mjs's skyAtTime), for rainGarden's W.leaves and the card: { map, sun, lost(x, z, foot, shade): how much of lightOn is gone there, `shade` being the predator's (world/ballShadow.mjs's shadeOf), which takes first }. No tree, no sky or no sun: null. */
-export function treeShade(parts, sky, out = null) {
-    const sun = sky ? Math.max(0, sky.light - sky.sky.open) : 0; if (!parts || !(sun > 0)) return null; const dir = sky.sky.sunDir, map = layShade(parts, dir, out);
-    return { map, sun, lost: (x, z, foot, shade = null) => { const t = 1 - throughAt(map, x, z, foot); return t <= 0 ? 0 : sun * t * (shade ? 1 - sunHidden(shade.ball, dir, x, z, foot) : 1); } };
+/** The tree's shadow under a sky (world/cloudSky.mjs's skyAtTime), for rainGarden's W.leaves and the card: { map, sun, lost(x, z, foot, shade): how much of lightOn is gone there, `shade` being the predator's (world/ballShadow.mjs's shadeOf), which takes first, got (layShade's, when handed in) }. No tree, no sky or no sun: null. */
+export function treeShade(parts, sky, out = null, got = null) {
+    const sun = sky ? Math.max(0, sky.light - sky.sky.open) : 0; if (!parts || !(sun > 0)) return null; const dir = sky.sky.sunDir, map = layShade(parts, dir, out, got);
+    return { map, sun, got, lost: (x, z, foot, shade = null) => { const t = 1 - throughAt(map, x, z, foot); return t <= 0 ? 0 : sun * t * (shade ? 1 - sunHidden(shade.ball, dir, x, z, foot) : 1); } };
 }
 /**
  * THE SLOW ANSWER, for checking the map: the share of the sun seen from a square of ground `side` cm across about (x, z), by `rays` rays to places all over its disc from places all over the square, each stopped by the first part it meets

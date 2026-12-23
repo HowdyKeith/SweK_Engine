@@ -13,11 +13,13 @@ import { flashFor, strikeAz, STORMS } from "./flyStorm.mjs";
 import { lightAt, finer } from "../world/stormLight.mjs";
 import { createCalmModel, createLevel, RULES } from "./flyCalm.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
-import { windOn, poseTree, perchOf, perchFrame } from "../world/swayTree.mjs";
+import { windOn, poseTree, perchOf, perchFrame, PART } from "../world/swayTree.mjs";
 import { makeSky, changeSky, skyAtTime } from "../world/cloudSky.mjs";
 import { makePond, pondAtTime } from "../world/pondWater.mjs";
 import { shadeOf } from "../world/ballShadow.mjs";
 import { treeShade } from "../world/treeShade.mjs";
+import { shadeParts } from "../world/crownShade.mjs";
+import { lightOn } from "../world/rainGarden.mjs";
 import { sunBehind } from "./flyTreeShade.mjs";
 import * as R from "../world/rainGarden.mjs";
 
@@ -54,7 +56,7 @@ export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) r
  */
 export function createRainLife({ units, map, values, wide = null, seed = 1, shadeHere = false } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
-    const own = { units, map, w: B.FRAME.w, h: B.FRAME.h }; let level = null, screen = own; const fresh = () => { const { w, h, units } = screen; return level ? createCalmModel({ w, h, units, level }) : createFastModel({ w, h, units }); }, fiber = createFiber(), scale = () => (B.FRAME.w * B.FRAME.h) / screen.units.length, perch = () => perchOf(S.tree); let model = fresh(), words = null;
+    const own = { units, map, w: B.FRAME.w, h: B.FRAME.h }; let level = null, screen = own; const fresh = () => { const { w, h, units } = screen; return level ? createCalmModel({ w, h, units, level }) : createFastModel({ w, h, units }); }, fiber = createFiber(), scale = () => (B.FRAME.w * B.FRAME.h) / screen.units.length, perch = () => perchOf(S.tree); let model = fresh(), words = null, got = null;
     const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, net: true, wide: false, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
     // the wind or the seat changed, so the picture jumps: the looming model starts afresh, or it would see the jump as an event
@@ -76,7 +78,7 @@ export function createRainLife({ units, map, values, wide = null, seed = 1, shad
         setCalm(on) { S.calm = !!on; level = on ? createLevel(RULES.CALM) : null; model = fresh(); },
         /** Whether the predator throws a shadow (world/ballShadow.mjs): the sun's, when it is out, and the bit of sky it hides. */
         setShadow(on) { S.shadow = !!on; },
-        /** Whether the tree throws a shadow (world/treeShade.mjs), while there is a sun. It changes the picture at once, so the looming cells start afresh. */
+        /** Whether the tree throws a shadow on the ground (world/treeShade.mjs) and on its own leaves and wood (world/crownShade.mjs), while there is a sun. It changes the picture at once, so the looming cells start afresh. */
         setTreeShade(on) { S.net = !!on; model = fresh(); },
         /** How many looming cells there are on the screen in use. */
         cells: () => screen.units.length,
@@ -99,8 +101,8 @@ export function createRainLife({ units, map, values, wide = null, seed = 1, shad
             if (S.perched) { if (S.wind > 0) S.P = V.makePose(perchFrame(S.blow, t, perch())); } else if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
             const F = S.flight, row = F ? F.rows[F.i] : null; S.ball = row ? V.bodyAt(S.perched ? { ...S.rest, eye: S.P.eye } : F.from, row.az, row.el, row.dist, B.STIM.r) : null; S.t = t;
             const f = S.flash, lit = f ? lightAt(f, t, t + LIFE.step) : null; S.held = holdLight(S.held, lit); 
-            const sky = S.sky ? skyAtTime(S.sky, t) : null, parts = S.blow ? poseTree(S.blow, t) : null, leaves = S.net ? treeShade(parts, sky, words) : null; if (leaves) words = leaves.map.words;
-            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs }, tree: parts, sky, pond: S.pond ? pondAtTime(S.pond, t) : null, shade: S.shadow ? shadeOf(S.ball, sky) : null, leaves }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(screen.map, v)), g = fiber.step(m.nAct * scale());
+            const sky = S.sky ? skyAtTime(S.sky, t) : null, parts = S.blow ? poseTree(S.blow, t) : null, leaves = S.net && parts ? treeShade(parts, sky, words, got = got && got.length === parts.length / PART ? got : new Float32Array(parts.length / PART)) : null, shade = S.shadow ? shadeOf(S.ball, sky) : null, flash = lit && { ...lit, segs: f.segs }; if (leaves) words = leaves.map.words;
+            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash, tree: parts && shadeParts(parts, { leaves, shade, sky, on: lightOn({ sky, flash }) }), sky, pond: S.pond ? pondAtTime(S.pond, t) : null, shade, leaves }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(screen.map, v)), g = fiber.step(m.nAct * scale());
             const rec = { k: S.k, t, values: v, active: m.active, nAct: m.nAct, level: m.level, v: g.v, spikes: g.spikes, flight: F ? F.kind : null, ball: S.ball };
             if (g.spikes) { const e = S.log[S.log.length - 1]; if (e && S.k - e.last <= 20) { e.last = S.k; e.spikes += g.spikes; } else S.log.push({ t, last: S.k, spikes: g.spikes, flight: rec.flight, theta: row ? row.theta : null, R: S.R, swaying: S.perched && S.wind > 0, after: f && t - f.start < LIFE.rest ? Math.max(0, t - f.start) : null }); }
             S.trace.push([m.nAct, g.v, g.spikes]); if (S.trace.length > LIFE.keep) S.trace.shift();
