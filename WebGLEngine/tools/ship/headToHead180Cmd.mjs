@@ -27,7 +27,7 @@ async function read() {
     const r = { round: "H180", adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed", smoke, ...got, seconds: (Date.now() - t0) / 1000 };
     r.checks = H.checks(r); r.verdict = H.verdictOf(r);
     for (const l of H.report(r)) console.log("[h180] " + l);
-    if (!smoke) { const out = path.join(ENG, "brain/rig-results/head-to-head180.json"); fs.writeFileSync(out, JSON.stringify(r, null, 1) + "\n"); console.log("[h180] written " + path.relative(ENG, out)); }
+    if (!smoke) { const out = path.join(ENG, "brain/rig-results/head-to-head180.json"); fs.writeFileSync(out, JSON.stringify(r, null, 1) + "\n"); console.log("[h180] written " + path.relative(ENG, out).replace(/\\/g, "/")); }
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

@@ -30,12 +30,13 @@ import { L600, mannWhitney, median, ALPHA } from "../../brain/vpxLoop.mjs";
 import * as P8 from "./pinball8.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-export const RESULTS = "brain/pinballXRound.jsonl", VX_FILE = "brain/pinball/pinballVariantX.mjs", TAG = "[pinballX]";
+const VX_FILE = "brain/pinball/pinballVariantX.mjs";
+export const RESULTS = "brain/pinballXRound.jsonl", TAG = "[pinballX]";
 export const LIMIT = 60, STRENGTH = 0.5, BRAIN_SEEDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 export const RECIPE = Object.freeze({ ...P8.RECIPE, maxSteps: (LIMIT + LANE_GRACE) * SUB / ACT_EVERY });
 export const VALID = Object.freeze(Array.from({ length: 100 }, (_, i) => 880001 + i)), validTable = (i) => 341 + (i % 10);
 export const AUDIT_TABLES = Object.freeze(Array.from({ length: 12 }, (_, i) => 501 + i)), AUDIT = Object.freeze(Array.from({ length: 1200 }, (_, j) => 1020001 + j)), auditTable = (j) => 501 + Math.floor(j / 100);
-export const PLAYERS_X = Object.freeze(["SCRIPTED", "NONE", "L600"]), MIN_VA = 1200;
+const PLAYERS_X = Object.freeze(["SCRIPTED", "NONE", "L600"]), MIN_VA = 1200;
 export const VA_WORDS = Object.freeze({
     LONGER: "IN THE VPX-SHAPED SIMULATOR THE BRAIN KEEPS THE BALL ALIVE LONGER THAN THE SCRIPT ON NEW TABLES",
     SHORTER: "IN THE VPX-SHAPED SIMULATOR THE BRAIN KEEPS THE BALL ALIVE SHORTER THAN THE SCRIPT ON NEW TABLES",
@@ -53,7 +54,7 @@ export const LANE_OBS = Object.freeze([(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) /
 
 /** Round 8's environment on VX: the first observation the lane's resting one, the sim built at the first step on tableOf(its seed) at the plunger's 0.5, the reward the tick's
  *  seconds of play. */
-export class PinballEnvX {
+class PinballEnvX {
     constructor(opts = {}) { this.maxSteps = opts.maxSteps || RECIPE.maxSteps; this.tableOf = opts.tableOf || makeVariantX; this.obsDim = 6; this.actDim = 3; this.sim = null; this.ret = 0; }
     reset(seed) { this.seed = seed; this.sim = null; this.ret = 0; return [...LANE_OBS]; }
     step(a) {
@@ -82,7 +83,7 @@ export function ruleBallX(player, table, seed, limit = LIMIT) {
     return { s: seed, seconds: Number(s.play.toFixed(6)), points: s.points, end: s.end, launches: s.launches };
 }
 /** Round 12's champion (L600) by its registered sha. */
-export function loadL600(read = (f) => fs.readFileSync(path.join(ENG, f), "utf8")) {
+function loadL600(read = (f) => fs.readFileSync(path.join(ENG, f), "utf8")) {
     const b = read(L600.file).trim().split("\n").map((l) => JSON.parse(l)).find((r) => r && r.kind === "brain" && r.seed === L600.seed);
     if (!b || hashWeights(b.weights) !== L600.weightsHash) throw new Error(`${TAG} round 12's brain ${L600.seed} is not there by its registered sha`);
     return { seed: b.seed, weights: b.weights, weightsHash: L600.weightsHash };

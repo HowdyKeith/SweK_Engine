@@ -77,8 +77,8 @@ import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
 export const DAY_PAGE_TIMEOUT_MS = 3600000;
-export const DAY_SPEC = Object.freeze({ values: { "--size": "number", "--out": "path", "--stage": "string", "--lead": "string" }, flags: ["--hardware", "--tryout"] });
-export const KEY_PANO = 512;
+const DAY_SPEC = Object.freeze({ values: { "--size": "number", "--out": "path", "--stage": "string", "--lead": "string" }, flags: ["--hardware", "--tryout"] });
+const KEY_PANO = 512;
 
 /** The options as a run, or the refusal. Pure. */
 export function readOptions(values, flags = new Set()) {
@@ -120,7 +120,7 @@ export const runsOf = (tryout, stage = "1") => (tryout ? [{ kind: "loom", seed: 
     ? [...D.DAY_THREAT.kinds.flatMap((kind) => D.DAY_THREAT.seeds1b.map((seed) => ({ kind, seed }))), ...D.DAY_THREAT.extras1b.map((x) => ({ kind: x.kind, seed: x.seed, extra: true }))]
     : D.DAY_THREAT.kinds.flatMap((kind) => D.DAY_THREAT.seeds.map((seed) => ({ kind, seed }))));
 
-export const PAGE_SCRIPT = `async (a) => {
+const PAGE_SCRIPT = `async (a) => {
     const { requestDevice } = await import("/gfx/device.js");
     const P = await import("/brain/flyDayPage.mjs");
     const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
@@ -358,7 +358,7 @@ export function rerunGf(run, nUnits, { w = B.FRAME.w, h = B.FRAME.h } = {}) {
 }
 
 /** D2 on the answer key's path. kit.keyEye(view) and kit.keyValues(eye, rows) may be scripted. Returns { world: { spikes, nAct }, chain: { spikes, nAct, read }, frames }. */
-export async function d2OnKey({ eye, units, lead = "none", kit = {} }) {
+async function d2OnKey({ eye, units, lead = "none", kit = {} }) {
     const K = { keyEye: (view) => V.keyEyeView(view.scene, view.P, eye, { width: KEY_PANO, height: KEY_PANO / 2, ss: 2 }).values, keyValues: latticeKeyValues, ...kit };
     const map = B.makeFrameMap(eye, "mosaic"), spec = D.threatSpec("loom", null);
     const world = await D.runThreat({ spec, takeoff: false, lead, map, model: createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units }), nUnits: units.length, values: (view) => K.keyEye(view) });

@@ -15,8 +15,8 @@ import { pathToFileURL } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";
 import * as Y from "../../brain/vpxLoopY.mjs";
 
-export const LOOP_Y_SPEC = Object.freeze({ values: { "--temp": "path", "--out": "path" }, flags: ["--json"] });
-export const PREFIX = "swek-vpx-loop-", LOG_NAME = "swek-loop.log", EXTRACT = "round-w-extract.csv.gz", EXTRACT_MAX_BYTES = 20e6;
+const LOOP_Y_SPEC = Object.freeze({ values: { "--temp": "path", "--out": "path" }, flags: ["--json"] });
+const PREFIX = "swek-vpx-loop-", LOG_NAME = "swek-loop.log", EXTRACT = "round-w-extract.csv.gz", EXTRACT_MAX_BYTES = 20e6;
 const TAG = "[vpxLoopY]", CHUNK = 4 << 20;
 
 /** The work folders of our flights that hold a log: [{ file, bytes }], in the order of their names. A link is not followed. */
@@ -63,7 +63,7 @@ export function runY({ temp = os.tmpdir(), out = null } = {}) {
     return rec;
 }
 /** The extract as lines of text, for a job whose log comes back and whose files do not (section 6 of the register): `VPXLOOPY_EXTRACT <i>/<n> <base64>`. */
-export const EXTRACT_MARK = "VPXLOOPY_EXTRACT", LINE_CHARS = 100000;
+const EXTRACT_MARK = "VPXLOOPY_EXTRACT", LINE_CHARS = 100000;
 export function extractText(z, chars = LINE_CHARS) {
     const b = Buffer.from(z).toString("base64"), n = Math.max(1, Math.ceil(b.length / chars));
     return Array.from({ length: n }, (_, i) => `${EXTRACT_MARK} ${i + 1}/${n} ${b.slice(i * chars, (i + 1) * chars)}`);

@@ -31,8 +31,9 @@ ok("1b the cells, the mixes and the parts are the registration's", J(H.CELLS.map
 ok("1c every cell takes every mix once, starting somewhere else", [0, 1, 2].every((i) => new Set(H.orderOf(i)).size === 10) && new Set([0, 1, 2].map((i) => H.orderOf(i)[0])).size === 3);
 
 // ---- 2: the older tree and the clock's line
-const srcs = H.oldSources((f) => `import { a } from "./nedoNet.mjs"; import { b } from "./nedoResidentPairs.mjs"; import { c } from "../xpbd/q.mjs"; // ${f}`, (p) => "URL:" + p);
-ok("2 the older files' imports point at this tree, and at each other", J(Object.keys(srcs)) === J(["nedoResidentPairs.mjs", "nedoResident.mjs"]) && Object.keys(srcs).length === H.OLD_FILES.length && srcs["nedoResident.mjs"] === 'import { a } from "URL:./nedoNet.mjs"; import { b } from "./nedoResidentPairs.mjs"; import { c } from "URL:../xpbd/q.mjs"; // nedoResident.mjs');
+const im = "import";   // spelled apart: the made-up sources below are text, and tools/ship/deadImportScan.mjs reads an import statement wherever it stands
+const srcs = H.oldSources((f) => `${im} { a } from "./nedoNet.mjs"; ${im} { b } from "./nedoResidentPairs.mjs"; ${im} { c } from "../xpbd/q.mjs"; // ${f}`, (p) => "URL:" + p);
+ok("2 the older files' imports point at this tree, and at each other", J(Object.keys(srcs)) === J(["nedoResidentPairs.mjs", "nedoResident.mjs"]) && Object.keys(srcs).length === H.OLD_FILES.length && srcs["nedoResident.mjs"] === `${im} { a } from "URL:./nedoNet.mjs"; ${im} { b } from "./nedoResidentPairs.mjs"; ${im} { c } from "URL:../xpbd/q.mjs"; // nedoResident.mjs`);
 ok("2b the older commit is the one named", sec.includes(H.OLD_COMMIT.slice(0, 9)) && H.OLD_COMMIT.length === 40);
 ok("2c a clock line is read, and anything else is refused", J(H.parseRead("1607, 5005, P2, 61, 98\n")) === J({ sm: 1607, mem: 5005, pstate: "P2", temp: 61, util: 98 }) && H.parseRead("") === null && H.parseRead("[N/A], 1, P0, 1, 1") === null && H.parseRead("1, 2, 3") === null && H.READ_ARGS[0].includes("clocks.sm,clocks.mem,pstate,temperature.gpu,utilization.gpu") && H.READ_ARGS[1].includes("nounits"));
 

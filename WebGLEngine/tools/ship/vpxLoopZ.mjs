@@ -32,7 +32,7 @@ import { loadX } from "./vpxLoopV.mjs";
 import { LIMITS_W, putBehind } from "./vpxLoopW.mjs";
 
 const TAG = "[vpxLoopZ]";
-export const LOOP_Z_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
+const LOOP_Z_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
 /** Round W's limits; the keep-alive is the link's own 100 ms (LINK_Z.repeatMs). */
 export const LIMITS_Z = Object.freeze({ ...LIMITS_W, keepAliveMs: Z.LINK_Z.repeatMs });
 

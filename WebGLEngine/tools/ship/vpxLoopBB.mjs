@@ -36,14 +36,14 @@ import { loadX } from "./vpxLoopV.mjs";
 import { LIMITS_W, putBehind } from "./vpxLoopW.mjs";
 
 const TAG = "[vpxLoopBB]";
-export const LOOP_BB_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
+const LOOP_BB_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
 /** Round W's limits; the keep-alive is the link's own 100 ms (LINK_Z.repeatMs). */
 export const LIMITS_BB = Object.freeze({ ...LIMITS_W, keepAliveMs: Z.LINK_Z.repeatMs });
 
 export const vpxDirBB = () => path.join(os.homedir(), ".swek", B.VPX_DIR_BB);
 
 /** A PowerShell helper whose lines are read as they come. -> { kill, closed: a promise of { code, err } }. It never rejects. */
-export function lineHelper(script, onLine, timeoutMs) {
+function lineHelper(script, onLine, timeoutMs) {
     let c = null, done = false, end = null, timer = null, carry = "", err = "";
     const kill = () => { try { if (c) c.kill(); } catch (e) { /* gone */ } };
     const closed = new Promise((res) => { end = (code, why = "") => { if (done) return; done = true; clearTimeout(timer); res({ code, err: (why || err.trim()).replace(/\s+/g, " ").slice(0, 300) }); }; });
