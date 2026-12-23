@@ -235,3 +235,82 @@ them all; but five of the ten coming predators never reached six, so asking for 
 
 `rain-garden.html` has a Strike button with three of the registered storms. The fly gets the real strokes, 10 ms each. A person's picture and the picture of the eye do not: a screen cannot show 10 ms, and strokes 60 ms apart are a strobe. There the flash is held at its brightest and
 fades (1/e in 0.18 s), one flash a strike, at most one every 1.2 s of garden time, and a third as bright for someone whose system asks for less motion. The channel in a person's picture also has finer kinks than the fly's; both hang from the same points.
+
+## 4. The swaying tree (registered before its code)
+
+Keith, 2026-12-23: "Build the swaying tree". It is the first big thing in the garden that moves and is not a predator, and the first place a roaming fly could sit. The question the backlog left with it: does a swaying branch set off the escape, dry and
+in rain?
+
+### 4.1 What the tree and the wind are here
+
+From memory, not looked up; parameters, not findings:
+
+* **A young birch, 2 m tall**, grown from a seed: one trunk (1.4 cm thick at the foot in radius), 24 limbs a golden angle apart, 6 twigs a limb, 8 leaves a twig: 394 tapered pieces of wood and 1,152 leaves of about 5 cm, 0.7 square metres of them. Two seeds, two trees.
+* **It bends as beams do.** Each piece turns by the moment of the wind's drag on everything beyond it, over E I (green wood: 6 GPa, 900 kg/m3). Drag goes with the wind squared, less what the leaves save by folding (Vogel's exponent -0.7 above 3 m/s).
+  The wind is weaker near the ground (a log profile over bare soil); "5 m/s" means at 2 m.
+* **It rocks.** Each branch has one natural frequency, from Rayleigh's method on its own weight and stiffness (2.2 Hz for the trunk, about 6 for a limb, 7 to 50 for a twig), damped at 0.12 of critical. The gusts have Kaimal's spectrum, 30 % of the mean
+  wind, 24 waves from 0.1 to 10 Hz, and pass over the tree at the wind's own speed. Each branch answers each wave as a damped oscillator does, so the pose at any moment is a closed formula: no simulation to keep in step, and the fly's key and the card can ask for the same instant.
+* **Leaves flutter** about their own stalks at 2.5 to 7 Hz, up to 50 degrees in a strong wind. Chosen, not derived.
+* **The rain slants.** Drops drift with the wind all the way down (they need about half a second to notice a change, and cross the box in less). Each drop still lands where stage 1 put it, so puddles and rings do not change.
+* **Not drawn:** the tree's shade on the ground, its reflection in puddles, wet or dripping leaves, a leaf knocked by a drop, sound. The rain falls through the crown as though it were not there, but a leaf hides the drops behind it.
+* **The perch:** 60 % of the way out along the limb nearest 90 cm up, the eye 0.5 cm above the bark, facing out along the limb. The eye is carried and turned with the wood.
+
+TreeGen Studio (samg-coder/procthreetree, MIT) was cloned and read. It makes far handsomer trees, but as three.js meshes of many thousands of triangles with the wind in a vertex shader; the fly's answer key has to compute the same moving tree with no renderer. None of its code is used.
+
+Files: `world/swayTree.mjs` (tree, wind, perch, how one look is covered), `brain/flySway.mjs` (flights and scoring), `tools/ship/flySwayRun.mjs` (the command), two gates; stage 1's world, shader, page loop and page learn to take a tree and a wind, and must give the same bits without them.
+
+### 4.2 Seen before this was written
+
+Throwaway probes, trees 1 to 6, not the ones registered below.
+
+* **A sampling fault that looked like a finding.** With stage 1's 64 looks a cell, each hitting a leaf or not, a tree in a 10 m/s wind set off the escape in 4 of 4 flights. With 256 or 1,024 looks it did not. Thin leaves were slipping between the looks. So every part of the tree now counts by the
+  share of a look it covers, drawn from far to near, with 128 looks a cell; the frame-to-frame error is then under half of the true change, where hard looks at 64 made it 3.9 times that change. The card draws it the same way.
+* **From the ground, silence:** 0 of 6 at 10 m/s and 70 cm, 0 of 6 at 40 cm, 0 of 4 at 20 cm, 0 of 4 at 20 m/s. A predator coming out of the tree was escaped in time in 9 of 9 (0, 5 and 10 m/s).
+* **From the branch, false alarms:** 0 of 4 at 1 m/s, 2 of 4 at 2, 4 of 4 at 3, 5 of 5 at 5 and at 10, often dozens of frames in a second. They stand at 256 looks, and with a second drawing method (true nearest hit, 1,024 hard looks, no drawing order): 109 and 133 spikes in 60 frames against 156 and 153.
+  Keeping the head level (the eye carried, not turned) left 4 of 4 at 5 m/s. No flutter left 4 of 4. The same ride with no tree drawn gave 2 of 4, with 1 and 2 frames.
+
+So S1, S2, S5, S7, S9, S10 and S11 are partly known. Nothing has been seen of rain with a tree or of slanting rain, of OFF, of a predator coming to the perch, or of the card.
+
+### 4.3 The runs
+
+Trees 301 to 310; the wind, its direction (any) and the rain take the same seed. The tree stands to the fly's right (azimuth 60), stage 1's fly on the ground at 1.2 cm. "Fires" is at least one spike. Clouds still, as in stage 1.
+
+| set | what | flights |
+|---|---|---|
+| SWAY | tree at 70 cm, dry, 2, 5 and 10 m/s, 200 frames | 30 |
+| CLOSE | tree at 20 cm, 10 m/s | 10 |
+| GALE | tree at 70 cm, 20 m/s | 10 |
+| RAIN | tree at 70 cm, 10 mm/h, 5 and 10 m/s | 20 |
+| SLANT | no tree, rain blown at 10 m/s, 10 and 50 mm/h | 20 |
+| LOOM | tree at 110 cm, a predator coming from azimuth 60, 25 degrees up, out of the crown's edge; 0, 5 and 10 m/s | 30 |
+| LOOM RAIN | the same at 5 m/s, 10 mm/h | 10 |
+| PERCH | the eye on the perch, 1, 2, 5 and 10 m/s, 100 frames | 40 |
+| HELD | PERCH at 5 m/s, the eye carried but not turned | 10 |
+| STIFF LEAVES | PERCH at 5 m/s, no flutter | 10 |
+| BARE | PERCH at 5 m/s, the tree not drawn: only sky and ground | 10 |
+| OFF | PERCH at 5 m/s, the model's brightening path switched off | 10 |
+| PERCH LOOM | the eye on the perch in still air, stage 1's predator coming from its right | 10 |
+
+For LOOM, the same tree's flight in still air says when: **kept** is a spike within 5 frames of that flight's first; **early** is one more than 20 frames before it.
+
+### 4.4 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| S1 | SWAY: none of 30 fires | 92 % |
+| S2 | CLOSE and GALE: none of 20 | 85 % |
+| S3 | RAIN: none of 20 | 75 % |
+| S4 | SLANT: none of 20 | 75 % |
+| S5 | LOOM and LOOM RAIN: kept in 40 of 40 | 80 % |
+| S6 | LOOM: early in at most 3 of 30 | 75 % |
+| S7 | PERCH: at most 1 of 10 at 1 m/s, at least 9 at 5, 10 of 10 at 10 | 80 % |
+| S8 | PERCH at 2 m/s: 3 to 8 of 10 | 55 % |
+| S9 | HELD: at least 8 of 10, so a level head is no cure | 80 % |
+| S10 | STIFF LEAVES: at least 8 of 10, so it is not the flutter | 75 % |
+| S11 | BARE: under a tenth of PERCH's spike frames at 5 m/s | 80 % |
+| S12 | OFF: at least 5 of 10 still fire | 50 % |
+| S13 | PERCH LOOM: a spike while the predator is 10 to 80 degrees wide, 10 of 10 | 65 % |
+| C1 | what the tree adds to a frame, cell by cell (SWAY at 10 m/s and PERCH at 5 m/s, tree 301, five frames each): the card against the key at 256 looks correlates at 0.98 or better, slope 0.95 to 1.05 | 65 % |
+| C2 | the card flies tree 301's SWAY at 10 m/s, LOOM at 5 m/s and PERCH at 5 m/s: each fires if the key's does, and not if not | 75 % |
+
+Run once by `tools/ship/flySwayRun.mjs`; the record is committed unread and read once; no bound moves after that. **What it will not say:** that a real fly on a twig panics in a breeze. Flies sit in the wind all day. If the model does fire there, it is the model that lacks something a fly has.
