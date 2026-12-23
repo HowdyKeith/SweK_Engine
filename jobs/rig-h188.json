@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h188",
+ "kind": "rounds",
+ "rounds": [
+  "188"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T18:56:56Z",
+ "commit": "61ad4882fa6b914cc09e717a9ec6203bbb0ab532",
+ "by": "Greener",
+ "note": "H188: soft blocks, NeDO on the card against L-BFGS in the same milliseconds. Close other GPU programs. About 10 minutes.",
+ "sig": "53254f035fbe563cd06573ce2c06157e4429a640935a34aa5e1189a31d9224dc"
+}
