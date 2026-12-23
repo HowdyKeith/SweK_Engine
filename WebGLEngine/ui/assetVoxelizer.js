@@ -18,8 +18,7 @@ export function voxelizeObject(THREE, root, opts = {}) {
 
     // ---- bounds -----------------------------------------------------------
     root.updateWorldMatrix(true, true);
-    const posed = !!opts.posed;                               // 2026-12-23: read vertices through their morphs and skeleton; default is the stored mesh, as always
-    const bbox = new THREE.Box3().setFromObject(root, posed);
+    const bbox = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3(); bbox.getSize(size);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const vs = maxDim / resolution;                            // voxel edge (world units)
@@ -83,9 +82,7 @@ export function voxelizeObject(THREE, root, opts = {}) {
         const S = makeSampler(node);
         for (let t = 0; t < triCount; t++) {
             const i0 = index ? index[t * 3] : t * 3, i1 = index ? index[t * 3 + 1] : t * 3 + 1, i2 = index ? index[t * 3 + 2] : t * 3 + 2;
-            if (posed) { node.getVertexPosition(i0, A); node.getVertexPosition(i1, B); node.getVertexPosition(i2, C); }
-            else { A.fromBufferAttribute(pos, i0); B.fromBufferAttribute(pos, i1); C.fromBufferAttribute(pos, i2); }
-            A.applyMatrix4(wm); B.applyMatrix4(wm); C.applyMatrix4(wm);
+            A.fromBufferAttribute(pos, i0).applyMatrix4(wm); B.fromBufferAttribute(pos, i1).applyMatrix4(wm); C.fromBufferAttribute(pos, i2).applyMatrix4(wm);
             const eMax = Math.max(A.distanceTo(B), B.distanceTo(C), C.distanceTo(A));
             const steps = Math.max(1, Math.ceil(eMax / vs) + 1);
             for (let a = 0; a <= steps; a++) {

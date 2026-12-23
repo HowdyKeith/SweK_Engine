@@ -100,12 +100,25 @@ const rgbHex = (r, g, b) => "#" + [r, g, b].map((c) => Math.max(0, Math.min(255,
 let model = null, feeling = null, plain = null;
 const LEAN = 0.6, FRONT = 0;
 const ai = attachAiSignals({ feeling(f) { feeling = f; if (!model) return; if (f) t = FRONT; try { voxels = voxelsFor(f); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); } } });
+/** The model as plain meshes standing where its skeleton puts them now: ui/assetVoxelizer.js reads the stored vertices and is left as it is. */
+function posedCopy(root) {
+  const out = new THREE.Group(), v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const g = o.geometry, n = g.attributes.position.count, at = new Float32Array(n * 3), copy = new THREE.BufferGeometry();
+    for (let i = 0; i < n; i++) o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).toArray(at, i * 3);
+    for (const k of ["uv", "color"]) if (g.attributes[k]) copy.setAttribute(k, g.attributes[k]);
+    copy.setAttribute("position", new THREE.BufferAttribute(at, 3)); copy.setIndex(g.index);
+    out.add(new THREE.Mesh(copy, o.material));
+  });
+  return out;
+}
 function voxelsFor(f) {
   const clip = f ? model.animations[rigLook(f, [], model.animations.map((a) => a.name)).clip] : null, rgb = feelingRgb(f);
   let vox = plain;
   if (clip) {
     poseFromClip(model, THREE, (clip.duration || 0) / 2, null, clip);
-    vox = voxelizeObject(THREE, model.scene, { resolution: RESOLUTION, fill: true, posed: true }).toJSON().voxels;
+    vox = voxelizeObject(THREE, posedCopy(model.scene), { resolution: RESOLUTION, fill: true }).toJSON().voxels;
   }
   if (!rgb) return vox;
   return vox.map(([x, y, z, ...c]) => { const lum = 0.35 + 0.65 * Math.max(...c.slice(0, 3)) / 255; return [x, y, z, ...[0, 1, 2].map((i) => c[i] + (rgb[i] * 255 * lum - c[i]) * LEAN), ...c.slice(3)]; });

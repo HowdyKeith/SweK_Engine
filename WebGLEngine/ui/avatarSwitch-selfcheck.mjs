@@ -64,9 +64,10 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     // v4825 -- "orb" right after "blob", as asked: thirteen.
     // 2026-12-21 -- "ultron" (the OpenUltron neural orb) right after "orb", the two orbs together: fourteen.
     // 2026-12-23 -- "visi" (joshkim456/visi's face) right after "ultron", before the heavy ones: fifteen.
-    const ORDER = "svg,rigged,stickwoman,robotexpressive2,blob,orb,ultron,visi,thead,krbn,ascii,heerich,stage3d,gauges3000,blobgpu";
-    ok("!! fifteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Full stage, Gauges 3000, WebGPU Blobulator",
-       MODES.length === 15 && MODES.map((m) => m.id).join(",") === ORDER,
+    // 2026-12-23 -- "stickman" and "person" (vendor/emotes) after RobotExpressive, which stays choice 4: seventeen.
+    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,stage3d,gauges3000,blobgpu";
+    ok("!! seventeen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Full stage, Gauges 3000, WebGPU Blobulator",
+       MODES.length === 17 && MODES.map((m) => m.id).join(",") === ORDER,
        MODES.map((m) => m.id).join(" -> ") + " — the download-cost modes still sit after the cheap avatar " +
        "slots, so a stray click lands on something cheap rather than starting a 12 MB download");
     // *** THE CHAIN IS DERIVED FROM MODES RATHER THAN RETYPED, AND THAT IS NOT CIRCULAR. *** nextMode walks
@@ -222,19 +223,20 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
 {
     // Keith's box has no RobotWoman.glb (it is not in the repository). set("stickwoman") falls back to svg and records svg, so the corner button went rigged -> stickwoman -> svg -> rigged ... and
     // the orb, the blob and everything after them were unreachable. next() is what the button calls.
+    // 2026-12-23 -- StickWoman.glb now stands in for a missing RobotWoman.glb, so the walk is tried with both gone; the stand-in is held by tools/ship/avatarBodies-selfcheck.mjs.
     const host = mk("span");
-    const sw = mountAvatarSwitch({ host, makeSvg: () => ({ el: mk("span") }), probe: async (u) => !/RobotWoman/.test(u), store: { getItem: () => null, setItem: () => {} } });
+    const sw = mountAvatarSwitch({ host, makeSvg: () => ({ el: mk("span") }), probe: async (u) => !/(Robot|Stick)Woman/.test(u), store: { getItem: () => null, setItem: () => {} } });
     Object.defineProperty(globalThis, "navigator", { value: { gpu: {} }, configurable: true, writable: true });
     const seen = [];
     for (let i = 0; i < MODES.length + 2; i++) { seen.push(await sw.next()); }
     const want = MODES.map((m) => m.id).filter((id) => id !== "stickwoman");
-    ok("!! with RobotWoman.glb absent, pressing the button visits every OTHER mode in order and comes back round to the SVG robot (the orb among them)",
+    ok("!! with RobotWoman.glb and its stand-in absent, pressing the button visits every OTHER mode in order and comes back round to the SVG robot (the orb among them)",
        JSON.stringify(seen.slice(0, want.length)) === JSON.stringify(want.slice(1).concat("svg")) && seen.includes("orb") && seen.includes("blob") && seen.includes("blobgpu") && !seen.includes("stickwoman"),
        seen.join(" > "));
     await sw.set("svg"); await sw.next(); await sw.next();   // rigged, then past stickwoman
     const skipNote = host.children.find((c) => typeof c.textContent === "string" && /skipped/.test(c.textContent));
-    ok("!! ...and the note NAMES what was skipped (RobotWoman.glb not found) while the panel is showing the next mode, not the SVG robot",
-       sw.current === "robotexpressive2" && skipNote && /RobotWoman\.glb not found/.test(skipNote.textContent), skipNote ? '"' + skipNote.textContent + '"' : "no note");
+    ok("!! ...and the note NAMES what was skipped (StickWoman.glb not found) while the panel is showing the next mode, not the SVG robot",
+       sw.current === "robotexpressive2" && skipNote && /StickWoman\.glb not found/.test(skipNote.textContent), skipNote ? '"' + skipNote.textContent + '"' : "no note");
     // with WebGPU absent the GPU blob is skipped too, and the walk still closes
     Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true, writable: true });
     const host2 = mk("span"), sw2 = mountAvatarSwitch({ host: host2, makeSvg: () => ({ el: mk("span") }), probe: async () => true, store: { getItem: () => null, setItem: () => {} } });
