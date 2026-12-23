@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "r101-test",
+ "kind": "study",
+ "target": {
+  "gpu": "any"
+ },
+ "created": "2026-12-23T04:09:19Z",
+ "commit": "edf8a456c9214987617247589a6dfb15fb22b63b",
+ "by": "Greener",
+ "study": "denoise-r101-test",
+ "sig": "312f9d8f4e1194c1371d7e68d7c670ba30e4a541f4f5c2b9d2583177520cdd99"
+}
