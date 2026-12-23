@@ -11,5 +11,6 @@
  "commit": "548b0bc19861eaa8d71b498f42540d28ed4d021d",
  "by": "vm",
  "timeoutS": 300,
- "note": "fly avatar paint probe: where the resting fly's per-frame cost goes on the rig (QC4 read 10.58 percent there); measures and prints, thresholds nothing; register docs/fly-avatar-probe.md"
+ "note": "fly avatar paint probe: where the resting fly's per-frame cost goes on the rig (QC4 read 10.58 percent there); measures and prints, thresholds nothing; register docs/fly-avatar-probe.md",
+ "sig": "79521a5dfefb0c6ef99caffcd6deb61f13ca64cf76ad3b5a91f070331bec3446"
 }
