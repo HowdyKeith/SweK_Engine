@@ -10853,7 +10853,7 @@ Object.defineProperties(window.weather, Object.getOwnPropertyDescriptors({   // 
     snow()     { return window.weather.setState("snow"); },
     storm()    { return window.weather.setState("storm"); },
     blizzard() { return window.weather.setState("blizzard"); },
-    // Round RB (docs/rainbow.md): a rainbow opposite a low sun while it rains. Off until asked for: weather.rainbow() / weather.rainbow(false)
+    // Round RB (docs/rainbow.md): a rainbow opposite a low sun while it rains. On by default (Keith, 2026-12-23: "Turn rainbow on"); weather.rainbow(false) turns it off
     rainbow(on = true) { return gameRainbow.set(on); },
 }));
 
@@ -30443,7 +30443,7 @@ function loop(t, xrFrame) {
     _skyColorParm.horizon = weatherSystem.horizonColor;   // PATCH-H1 -- reused param object
     _skyColorParm.zenith  = weatherSystem.zenithColor;
     skyRenderer.setColors(_skyColorParm);
-    gameRainbow.frame(skyRenderer, weatherSystem);   // Round RB -- does nothing until weather.rainbow() turns it on
+    gameRainbow.frame(skyRenderer, weatherSystem);   // Round RB -- a rainbow in rain by day; weather.rainbow(false) turns it off
     // v823 — stars at night. Sun height drives density:
     //   sunY >  0.3  →   0 (full daylight, no stars)
     //   sunY in [-0.05, 0.3] → fades from 0 to full

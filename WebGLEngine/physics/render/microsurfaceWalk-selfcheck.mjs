@@ -23,7 +23,7 @@
 // CONDUCTOR-ONLY: no transmission, so v4436's rough dielectric still has no ground truth and its
 // multi-scatter loss is still unmeasured. And it is achromatic per run -- three channels means three walks.
 
-import { albedo, walk, rng, sampleVNDF, lambdaSigned, g1AtHeight, C1, invC1, KC_ERROR_AT_V4446 as REC, reportLines }
+import { albedo, walk, rng, metalRows, sampleVNDF, lambdaSigned, g1AtHeight, C1, invC1, KC_ERROR_AT_V4446 as REC, reportLines }
     from "./microsurfaceWalk.mjs";
 import { directionalAlbedo as tableAlbedo, Lambda } from "./microfacet.mjs";
 import { directionalAlbedo as pAlbedo, alphaOf } from "./principled.mjs";
@@ -138,6 +138,9 @@ ok("the sampled visible normal always points up and is normalised", (() => {
 //   Broken once, red by name: microsurfaceWalk.mjs "const now = albedo(0.7, 1.0, F," made "const now = albedo(0.7, 0.5, F,".
 { const t = reportLines({ n: 8000 }), rows = t.filter((l) => /^ +[01]\.\d\d +\d\.\d{6}/.test(l)).map((l) => l.trim().split(/\s+/).map(parseFloat)), last = t.find((l) => /\(total /.test(l)), b = t.filter((l) => /\(running|\(total/.test(l)).map((l) => Number(l.trim().split(/\s+/)[1]));
   ok("reportLines walks again at the count it is given: each albedo is within 0.01 of the record, a white mirror gives back everything, and the bounces add up to the total", /walk n = 8000/.test(t.join()) && rows.length === REC.rows.length && rows.every((r, i) => Math.abs(r[1] - REC.rows[i].truth) < 0.01) && rows[0][1] === 1 && b.length === 6 && Math.abs(b.reduce((s, x) => s + x, 0) - Number(last.match(/total ([\d.]+)/)[1])) < 1e-5, last.trim()); }
+// 2026-12-23 -- the four metals over the walk (metalFresnel-selfcheck.mjs holds the numbers and the sabotages).
+{ const m = metalRows({ n: 4000 });
+  ok("metalRows walks twelve channels of four metals with four curves over the same paths: the tint curve is nearer the exact one than Schlick on aluminium", m.length === 12 && m.filter((r) => r.name === "aluminium").every((r) => Math.abs(r.f82 - r.exact) < Math.abs(r.schlick - r.exact)) && m.every((r) => r.exact > 0 && r.exact < 1)); }
 console.log(`\nmicrosurfaceWalk-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
 // v4534: these numbers used to die with the terminal -- gateReport-selfcheck named this gate for it.
 REPORT.table("the walk against the analytic table, by roughness", ["alpha", "walk albedo", "table albedo", "diff"],

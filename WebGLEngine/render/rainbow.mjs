@@ -147,7 +147,9 @@ export function sunBlur(v, stepDeg, radius = SUN_RADIUS_DEG) {
  * THE TABLE: for angles from the antisolar point (cell centres, 0 to `toAnti` degrees), the share of the light a metre-deep thin layer takes out of the sunbeam that goes to the eye, per steradian, in
  * linear red, green and blue against white sunlight; `Y` is its brightness. Multiply by 1 - exp(-depth x perMetre). Same input, same table.
  */
-export function bowTable({ rate = 5, mean = 0, spread = 0.05, tC = 10, toAnti = 80, cells = 1024, waves = 35, bands = 48 } = {}) {
+export function bowTable(o) { const w = bowTableSteps(o); let r = w.next(); while (!r.done) r = w.next(); return r.value; }
+/** The same work in small pieces (a generator that pauses every 64 cells and returns the table), for a caller that has only a moment in each frame. */
+export function* bowTableSteps({ rate = 5, mean = 0, spread = 0.05, tC = 10, toAnti = 80, cells = 1024, waves = 35, bands = 48 } = {}) {
     const step = toAnti / cells, thetas = Float64Array.from({ length: cells }, (_, j) => Math.PI - (j + 0.5) * step * RAD), d = dropBands({ rate, mean, spread, bands }), B = d.area.length;
     const rgb = [0, 1, 2].map(() => new Float64Array(cells)), Y = new Float64Array(cells), white = [0, 0, 0]; let whiteY = 0;
     const Aold = Array.from({ length: B + 1 }), dl = 340 / waves;
@@ -156,6 +158,7 @@ export function bowTable({ rate = 5, mean = 0, spread = 0.05, tC = 10, toAnti = 
         for (let i = 0; i < 3; i++) white[i] += c[i]; whiteY += e[1];
         const terms = [1, 2].map((k) => bowTerms(n, k, thetas)), q = Array.from(d.edges, (r) => (2 * Math.PI * r / (nm * 1e-6)) ** (2 / 3));
         for (let j = 0; j < cells; j++) {
+            if (j % 64 === 0) yield;
             let s = d.sum * outsideTerm(n, thetas[j]);
             for (const t of terms) {
                 s += d.sum * t.S[j];

@@ -235,9 +235,14 @@ export const HIT_SHADERS = Object.freeze({ lambertian: 0, mirror: 1, microfacet:
  * `msTable` in one dispatch must set the SAME table object, or it throws rather than silently compensating a
  * record with the wrong curve (or not compensating one the CPU oracle would have).
  */
+// 2026-12-23 -- the device has no room for a coloured metal's reflectance (pathTracer.mjs reads F0, tint82 and metal): a record
+// that carries one is refused where it is made and where it is packed, because it would be drawn as a white mirror.
+const noColouredMetal = (r) => { if (r.F0 !== undefined || r.tint82 !== undefined || r.metal !== undefined) throw new Error(
+    "rtPipeline: a coloured metal (F0, tint82 or metal) is not on the device; it would be drawn as a white mirror. Render it with pathTracer.mjs."); };
 export function sbtRecord({ centre = [0, 0, 0], radius = 1, hit = "lambertian", albedo = 0.5, emit = 0,
-                            roughness = undefined, ior = undefined, msTable = undefined } = {}) {
+                            roughness = undefined, ior = undefined, msTable = undefined, F0, tint82, metal } = {}) {
     if (!(hit in HIT_SHADERS)) throw new Error("rtPipeline: no closest-hit shader named " + hit);
+    noColouredMetal({ F0, tint82, metal });
     if (hit === "microfacet" && roughness === undefined) throw new Error(
         "rtPipeline: a microfacet record needs a roughness -- pathTracer.mjs's own material gate is " +
         "`hit.sphere.roughness !== undefined`, so an unset roughness would silently read as Lambertian on the " +
@@ -330,6 +335,7 @@ function sbtRecordFloats(r, { rgb = false } = {}) {
     if (r.hit === "microfacet" && rgb) throw new Error(
         "rtPipeline: microfacet needs the scalar (non-rgb) pipeline -- there is no packing slot for both " +
         "roughness and ior once a record's three spare floats are spent on an rgb albedo triple.");
+    noColouredMetal(r);
     if (rgb) return [HIT_SHADERS[r.hit], ...albedoVec3(r.albedo)];
     const emit = Array.isArray(r.emit) ? r.emit[0] : (r.emit || 0);
     if (r.hit === "microfacet") return [HIT_SHADERS[r.hit], r.roughness, emit, r.ior || 0];

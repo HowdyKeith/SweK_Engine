@@ -34,6 +34,7 @@ import { legsStation } from "../brain/courierTask.mjs";   // v4930: the ROUTE ca
 import * as T from "../brain/needsTask.mjs";
 import * as SS from "../brain/surveySeat.mjs";
 import * as TN from "../brain/subTankNav.mjs";
+import * as RG from "../brain/subTankRidge.mjs";   // FOLLOW-UP 46: a ridge across the floor
 import * as RT from "../brain/subRighting.mjs";   // 2026-11-07 -- the kick event: kickState is the arithmetic brain/FISH_RIGHTING_WIP.md measured
 import * as CP from "./subAquariumCircuit.mjs";   // 2026-11-07 -- the decision circuit as a survey profile (rule, circuit): render/subAquariumCircuit.mjs
 
@@ -124,11 +125,12 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
     // navigation studies tell theirs), the needs model meters thrust through it. null is off, the default, and is exactly the tank as it was ([0, 0, 0] everywhere).
     let current = null; const STILL = Object.freeze([0, 0, 0]);
     let scene = null;   // the sea of obstacles (brain/subTankNav.mjs tankScene) or null; the subs that have a navigator (sub.nav) are flown to goals through it
+    let ridge = null;   // FOLLOW-UP 46: { floor, look, ice, seed, crest } while the sea has a ridge (setRidge), else null: the flat floor, exactly the tank as it was
     let clock = 0, hullName = hull, MODEL = H.model(hull);   // the vessel every sub in the tank is (physics/mechanics/subHulls.mjs); the pilots do not know which
 
     function spawn(entry, rng, atCentre = false) {
         const x = atCentre ? length / 2 + (rng() - 0.5) * 60 : MARGIN + rng() * (length - 2 * MARGIN), y = atCentre ? width / 2 + (rng() - 0.5) * 40 : MARGIN + rng() * (width - 2 * MARGIN);
-        const depth = DEPTH_MIN + rng() * (DEPTH_MAX - DEPTH_MIN), heading = (rng() - 0.5) * 2 * Math.PI;
+        const drawn = DEPTH_MIN + rng() * (DEPTH_MAX - DEPTH_MIN), depth = ridge ? Math.min(drawn, RG.holdOff(ridge.floor, x, y, 0, drawn, RG.OLD_LOOK)) : drawn, heading = (rng() - 0.5) * 2 * Math.PI;
         return S.createState({ depth, pos: [x, y, -depth], speed: 2, heading, model: MODEL });
     }
     // WHAT FLIES A SUB (unnumbered work): an entry names its CIRCUIT (the aquarium's wire: "gfc", the fruit fly's Giant Fiber Circuit, is the default and the only one built in; the entries this tank was written for name none). With 963 weights a gfc sub flies the network of
@@ -215,7 +217,12 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         if (!sv.done && sub.eventT >= sv.seconds) finishSurvey(sub, "submerged");
     }
     // NAVIGATION (UNNUMBERED, brain/SUB_FIELD_NAV_WIP.md FOLLOW-UP 4): a sub with a navigator takes its TARGET from it instead of wandering; its own pilot flies the target as ever. Ending the navigation sends it wandering again with a fresh target.
-    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0, turnAway }); }
+    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0, turnAway, floor: ridge ? ridge.floor : null, iceLook: ridge && ridge.ice ? ridge.look : null }); }
+    /** Lay the ridge of the present sea; a sub with less than 3 m under it is put back in the water. */
+    function layRidge({ look, ice }) {
+        const r = RG.tankRidge(scene.seed, { length }); ridge = Object.freeze({ look, ice, seed: r.seed, crest: r.crest, floor: r.floor });
+        for (const sub of subs.values()) { const a = S.attitude(sub.state); if (RG.underKeel(ridge.floor, MODEL.spec, sub.state.pos[0], sub.state.pos[1], a.depth, a.pitch) < 3) { clearEvent(sub); sub.state = spawn(sub, sub.rng, true); sub.trail.length = 0; sub.wasInside = true; retarget(sub); } }
+    }
     function endNav(sub) { if (!sub.nav) return; sub.nav = null; sub.wasInside = true; retarget(sub); }
     function clearEvent(sub) {
         if (!sub.event) return;
@@ -374,13 +381,32 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
          * sub goes back to wandering. Only the STANDARD tank has a sea (any other size throws and changes nothing). Setting a new seed while subs are navigating gives each a new navigator in the new sea (counters from zero, a new goal).
          */
         setScene(seed) {
-            if (seed === null || seed === undefined) { scene = null; for (const sub of subs.values()) endNav(sub); return null; }
+            if (seed === null || seed === undefined) { scene = null; ridge = null; for (const sub of subs.values()) endNav(sub); return null; }
             if (!Number.isInteger(seed)) throw new Error(`subAquariumSim.setScene: a whole-number seed (or null), got ${JSON.stringify(seed)}`);
             const next = TN.tankScene(seed, { length, width });   // throws for a tank that is not the standard size, before anything changes
-            scene = next;
+            scene = next; if (ridge) layRidge(ridge);
             for (const sub of subs.values()) if (sub.nav) startNav(sub, sub.nav.arm);
             return { seed, obstacles: scene.obstacles.length };
         },
+        /**
+         * FOLLOW-UP 46: a RIDGE across the sea's floor (brain/subTankRidge.mjs tankRidge of the sea's seed), or null for the flat floor (the default). `look` metres ahead every sub's depth target is held off it (0: not at all), `ice`: a courier's plan goes round what the floor will not let it pass under.
+         * A sub the ridge would touch, or nearly, is put back in the water; the couriers get new navigators (counters from zero). No sea, a survey running or a bad look throws and changes nothing. Returns { seed, look, ice, crest } or null.
+         */
+        setRidge(o) {
+            if (o === null || o === undefined || o === false) { if (ridge) { ridge = null; for (const sub of subs.values()) if (sub.nav) startNav(sub, sub.nav.arm); } return null; }
+            const { look = RG.LOOK, ice = false } = o;
+            if (!scene) throw new Error("subAquariumSim.setRidge: start a sea first (setScene)");
+            if (!(Number.isFinite(look) && look >= 0 && look <= 200)) throw new Error(`subAquariumSim.setRidge: look must be 0 to 200 m, got ${look}`);
+            if ([...subs.values()].some((q) => q.event === "survey")) throw new Error("subAquariumSim.setRidge: end the survey first (its planner does not know the ridge)");
+            layRidge({ look, ice: !!ice });
+            for (const sub of subs.values()) if (sub.nav) startNav(sub, sub.nav.arm);
+            return this.ridge;
+        },
+        /** The ridge's floor(x, y) for a view to draw, the same function until the ridge changes; null with a flat floor. */
+        get ridgeFloor() { return ridge ? ridge.floor : null; },
+        get ridge() { return ridge ? { seed: ridge.seed, look: ridge.look, ice: ridge.ice, crest: ridge.crest } : null; },
+        /** The floor's depth (m) at a point of the tank: the ridge's, or 50 everywhere. */
+        floorAt(x, y) { return ridge ? ridge.floor(x, y) : MODEL.spec.seabed; },
         /** The sea as it is now ([{ type, group, x, y, r, keel }], ships where they are at the tank's clock), or [] with none; `scene` is its seed or null. */
         sceneNow() { return scene ? TN.sceneNow(scene, clock) : []; },
         get scene() { return scene ? { seed: scene.seed, length: scene.length, width: scene.width } : null; },
@@ -426,6 +452,7 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
             const sub = subs.get(id);
             if (sub && sub.steer && ev !== null && ev !== undefined && ev !== "") throw new Error("subAquariumSim.setEvent: clear the sub's steer first (an event wraps the pilot it was started with)");
             if (ev !== null && ev !== undefined && ev !== "" && !EVENTS.includes(ev)) throw new Error(`subAquariumSim.setEvent: unknown event "${ev}" (${EVENTS.join(", ")})`);
+            if (ev === "survey" && ridge) throw new Error("subAquariumSim.setEvent: no survey over the ridge (its planner does not know the floor): choose the flat floor first");
             if (isEstimator(ev) && !estimators.has(ev)) throw new Error(`subAquariumSim.setEvent: no builder is registered for "${ev}" (a page registers one with registerEstimator)`);
             const spec = opts === undefined || opts === null ? null : (isCompass(ev) ? compassSpecOf(opts) : (() => { throw new Error("subAquariumSim.setEvent: a compass schedule is only for the compass events"); })());
             if (!sub) return null;
@@ -481,7 +508,8 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
                     }
                     sub.tickDt = dt;   // the navigator integrates over THIS tick, which is shorter than DT when a frame ends mid-tick
                     const ev = sub.event, model = ev ? sub.eventModel : MODEL;
-                    const tg = ev === "surface" ? { ...t, surface: true } : ev === "flood" || ev === "sink" ? { ...t, depth: sub.holdDepth } : t;   // a flooded boat holds the depth it was at; a surfacing one is asked to surface
+                    let tg = ev === "surface" ? { ...t, surface: true } : ev === "flood" || ev === "sink" ? { ...t, depth: sub.holdDepth } : t;   // a flooded boat holds the depth it was at; a surfacing one is asked to surface
+                    if (ridge) { const goal = sub.nav ? sub.nav.snapshot().goal : null; tg = { ...tg, depth: RG.holdOff(ridge.floor, x, y, S.attitude(s).heading, tg.depth, ridge.look, goal) }; sub.tgt = tg; }   // FOLLOW-UP 46: whatever is asked, no deeper than the ridge allows
                     const cmd = (ev ? sub.eventPilot : sub.pilot)(s, tg, current || STILL);
                     let res;
                     if (ev === "needs" && sub.advice) sub.aux = { pump: sub.advice.pump ? 1 : 0, repair: sub.advice.repair ? 1 : 0 };   // the advisor works the pump and the repair itself
@@ -493,6 +521,8 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
                     sub.cmd = { pitch: cmd.pitch, yaw: cmd.yaw, thrust: cmd.thrust, ballast: cmd.ballast };   // what the pilot asked for this tick: the page draws the fins from it
                     if (cmd.blow !== undefined) sub.cmd.blow = cmd.blow; if (cmd.release !== undefined) sub.cmd.release = cmd.release;
                     sub.state = res.state;
+                    if (ridge && res.status === "submerged") { const a = S.attitude(res.state); if (RG.underKeel(ridge.floor, model.spec, res.state.pos[0], res.state.pos[1], a.depth, a.pitch) <= 0) res = { ...res, status: "grounded" }; }
+                    if (res.status === "grounded") sub.aground = (sub.aground || 0) + 1;
                     if (res.status !== "submerged" || !Number.isFinite(res.state.pos[0])) { if (ev === "survey") finishSurvey(sub, res.status); sub.lost++; sub.status = res.status; clearEvent(sub); sub.state = spawn(sub, sub.rng, true); sub.trail.length = 0; sub.wasInside = true; retarget(sub); if (sub.nav) sub.nav.invalidate(); continue; }
                     sub.status = "swimming";
                     if (ev === "survey") surveyTick(sub);
@@ -505,7 +535,7 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         probe(id) { const sub = subs.get(id); return sub ? { id: sub.id, name: sub.name, kind: sub.weights ? "fly" : sub.kindInfo ? sub.kindInfo.circuit : "autopilot", weights: sub.steerW || sub.weights, steer: sub.steer ? { ...sub.steer } : null, state: sub.state, target: sub.tgt || sub.target } : null; },
         /** What a page draws: one plain record per sub. */
         snapshot() {
-            return [...subs.values()].map((sub) => { const a = S.attitude(sub.state); return { hull: hullName, id: sub.id, name: sub.name, hue: sub.hue, pilot: sub.pilotKind, circuit: sub.circuit, kind: sub.kindInfo ? sub.kindInfo.circuit : null, kindError: sub.kindError, kindWait: sub.kindWeights && !sub.kindInfo && !sub.kindError ? (kinds.has(sub.circuit) ? "count" : "kind") : null, from: sub.from, local: sub.local, x: sub.state.pos[0], y: sub.state.pos[1], depth: a.depth, heading: a.heading, pitch: a.pitch, speed: a.speed, cmd: sub.cmd ? { ...sub.cmd } : { pitch: 0, yaw: 0, thrust: 0, ballast: 0 }, event: sub.event, kick: sub.kick ? { sign: sub.kick.sign, at: sub.kick.at, fired: sub.kick.fired } : null, steer: sub.steer ? { ...sub.steer } : null, needs: sub.needs ? { ...N.readings(sub.eventModel, sub.needs, sub.state), pump: sub.aux ? sub.aux.pump : 0, repair: sub.aux ? sub.aux.repair : 0, repairing: !!(sub.aux && sub.aux.repair > 0 && -sub.state.pos[2] <= N.REPAIR.maxDepth && Math.hypot(sub.state.vel[0], sub.state.vel[1], sub.state.vel[2]) <= N.REPAIR.maxSpeed), refilling: !!(sub.eventPilot && sub.eventPilot.refilling), advisor: sub.advisor ? { on: true, ...(sub.advice || { surface: false, pump: false, repair: false, threshold: 0 }) } : { on: false }, watts: sub.needsInfo ? sub.needsInfo.watts : 0, charging: !!(sub.needsInfo && sub.needsInfo.charging), t: sub.eventT, leak: sub.breach ? breachAt(sub) : 0, captain: sub.captainPilot ? { kind: sub.captainKind, con: sub.captainPilot.log ? sub.captainPilot.log.con : "mission", reason: sub.captainPilot.log ? sub.captainPilot.log.reason : null, overrides: sub.captainPilot.log ? sub.captainPilot.log.overrides : [], watch: sub.captainPilot.watch, latch: sub.captainPilot.latch || null, byDefault: !sub.captainChosen } : null } : null, survey: sub.survey ? surveyRecord(sub.survey, sub.eventT) : sub.surveyResult ? { ...sub.surveyResult, finished: true } : null, compass: sub.compass ? { ...sub.compass } : null, tank: sub.state.tank ? { level: sub.state.tank.level, air: sub.state.tank.air, airMax: sub.eventModel ? sub.eventModel.spec.airMax : null, released: sub.state.tank.released, blowing: !!(sub.cmd && sub.cmd.blow > 0.5) } : null, target: sub.target, nav: sub.nav ? sub.nav.snapshot() : null, lost: sub.lost, status: sub.status, trail: sub.trail.slice() }; });
+            return [...subs.values()].map((sub) => { const a = S.attitude(sub.state); return { hull: hullName, id: sub.id, name: sub.name, hue: sub.hue, pilot: sub.pilotKind, circuit: sub.circuit, kind: sub.kindInfo ? sub.kindInfo.circuit : null, kindError: sub.kindError, kindWait: sub.kindWeights && !sub.kindInfo && !sub.kindError ? (kinds.has(sub.circuit) ? "count" : "kind") : null, from: sub.from, local: sub.local, x: sub.state.pos[0], y: sub.state.pos[1], depth: a.depth, heading: a.heading, pitch: a.pitch, speed: a.speed, cmd: sub.cmd ? { ...sub.cmd } : { pitch: 0, yaw: 0, thrust: 0, ballast: 0 }, event: sub.event, kick: sub.kick ? { sign: sub.kick.sign, at: sub.kick.at, fired: sub.kick.fired } : null, steer: sub.steer ? { ...sub.steer } : null, needs: sub.needs ? { ...N.readings(sub.eventModel, sub.needs, sub.state), pump: sub.aux ? sub.aux.pump : 0, repair: sub.aux ? sub.aux.repair : 0, repairing: !!(sub.aux && sub.aux.repair > 0 && -sub.state.pos[2] <= N.REPAIR.maxDepth && Math.hypot(sub.state.vel[0], sub.state.vel[1], sub.state.vel[2]) <= N.REPAIR.maxSpeed), refilling: !!(sub.eventPilot && sub.eventPilot.refilling), advisor: sub.advisor ? { on: true, ...(sub.advice || { surface: false, pump: false, repair: false, threshold: 0 }) } : { on: false }, watts: sub.needsInfo ? sub.needsInfo.watts : 0, charging: !!(sub.needsInfo && sub.needsInfo.charging), t: sub.eventT, leak: sub.breach ? breachAt(sub) : 0, captain: sub.captainPilot ? { kind: sub.captainKind, con: sub.captainPilot.log ? sub.captainPilot.log.con : "mission", reason: sub.captainPilot.log ? sub.captainPilot.log.reason : null, overrides: sub.captainPilot.log ? sub.captainPilot.log.overrides : [], watch: sub.captainPilot.watch, latch: sub.captainPilot.latch || null, byDefault: !sub.captainChosen } : null } : null, survey: sub.survey ? surveyRecord(sub.survey, sub.eventT) : sub.surveyResult ? { ...sub.surveyResult, finished: true } : null, compass: sub.compass ? { ...sub.compass } : null, tank: sub.state.tank ? { level: sub.state.tank.level, air: sub.state.tank.air, airMax: sub.eventModel ? sub.eventModel.spec.airMax : null, released: sub.state.tank.released, blowing: !!(sub.cmd && sub.cmd.blow > 0.5) } : null, target: sub.target, nav: sub.nav ? sub.nav.snapshot() : null, lost: sub.lost, aground: sub.aground || 0, status: sub.status, trail: sub.trail.slice() }; });
         },
     };
 }

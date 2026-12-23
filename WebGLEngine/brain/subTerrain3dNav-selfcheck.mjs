@@ -110,5 +110,9 @@ console.log("\n4. THE FLIGHT");
     const g = { x: 3, y: 4 }, rule = { within: 5, altitude: 3 };
     ok("heightToHold: ALTITUDE without a rule and outside it, the rule's own height from exactly its distance in", T.heightToHold(null, g, 3, 4) === T.ALTITUDE && T.heightToHold(rule, g, 0, 0) === 3 && T.heightToHold(rule, g, -0.1, 0) === T.ALTITUDE);
 }
+{   // FOLLOW-UP 45: how far ahead the floor is read
+    const ramp = (x) => 100 - x;
+    ok("shallowestAhead: 20 m ahead when nothing is said, further when told, never past the reach", T.shallowestAhead(ramp, 0, 0, 0) === 80 && T.shallowestAhead(ramp, 0, 0, 0, 80) === 20 && T.shallowestAhead(ramp, 0, 0, 0, 80, 50) === 60);
+}
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

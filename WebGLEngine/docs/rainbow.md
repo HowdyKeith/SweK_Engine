@@ -56,7 +56,7 @@ Drops above about 1 mm are flattened in life, which weakens the top of a bow; he
 - **The sweep found three unguarded parts** of the formula (signs, second term, lone ray); section 3b of the gate, one polarisation at a time, now holds them.
 
 ### 2.2 In the game
-`weather.rainbow()` turns it on, `weather.rainbow(false)` off; the default is off. It shows while it rains or storms, opposite a sun lower than about 42 degrees, at the strength 1 km of such rain gives against the sky's own brightness. Seen in the running game in the sandbox (software drawing). The first bow of a session stops the game for a moment while its table is worked out.
+`weather.rainbow()` turns it on, `weather.rainbow(false)` off; the default is ON since 2026-12-23 (Keith, asked whether it should be on when it rains: "Turn rainbow on"); before that it was off. It shows while it rains or storms, opposite a sun lower than about 42 degrees, at the strength 1 km of such rain gives against the sky's own brightness. Seen in the running game in the sandbox (software drawing). The table of the first bow is worked out in pieces, a tenth of each frame (2 to 20 ms), so the bow comes about two seconds after the rain starts and the game does not stop (before the default changed, it stopped for about 0.25 s).
 
 **An older fault found on the way and fixed:** a later part of main.js replaced `window.weather` whole, so `rain()`, `storm()`, `snow()`, `pin()` and `setState()` were gone once the game had started, and Settings' weather buttons, the spoken weather commands and the Home Assistant follow did nothing. The two parts are now one object.
 

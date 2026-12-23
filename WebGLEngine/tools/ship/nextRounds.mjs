@@ -279,7 +279,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-ir94e-runaway-v630",
-        blocker: "OPEN -- runs on the CPU in this sandbox; v630's connectivity file is in the scratch clone of Shiu's repository (never committed).",
+        blocker: "CLOSED 2026-12-22 by H172 (brain/HEAD_TO_HEAD.md): on v630 the port matches all 46 figure values (fig. 3 28 of 28, fig. 5g 18 of 18), so H170's misses were v783. The runaway is a seed-by-seed event (port 1 of 10 and Shiu's code 1 of 10 on v630).",
         what: "H170 could not be weighed because sugar 200 + Ir94e 200 ran away on v783, and strong Ir94e alone pushed whole-brain spikes up ten-fold. Find out whether that is v783 or the model: run the same Ir94e arms on v630 (the connectome Shiu's figures used, with all 21 sugar and 21 bitter neurons) and in Shiu's own Brian2 code on v783, recording whole-brain spikes per seed. Then re-grade fig. 3 against the figure on v630.",
         how: "Load 2023_03_23_connectivity_630_final.parquet and its completeness file through a v630 loader beside flywireData (hash-pinned, outside the tree); reuse tools/ship/headToHead170.mjs's arms and reference tables; the Brian2 side as in H164. Register a per-seed runaway bar (a seed is a runaway above 5x its sugar-alone count) and say beforehand how runaway seeds are treated in the fig. 3 score.",
         why: "H170's fig. 5g match is close to exact, and its fig. 3 bitter half matches; whether the strong-Ir94e misses and the runaway belong to the model or to v783 decides whether the port is Shiu's model on taste as well.",
@@ -326,7 +326,7 @@ export const NEXT_ROUNDS = [
     {
         id: "rain-scene-rainbow-geometry",
         blocker: "CLOSED",
-        closed: "2026-12-23 -- built from the published optics and graded by exact scattering (docs/rainbow.md): with real rain the main bow is within 1 percent of exact, the outer bow 5 percent low. Drawn by the engine's own sky shader, off until weather.rainbow() asks for it; rainbow.html shows it. The entry's claim that light drizzle shows extra inner bows did not hold: Marshall-Palmer drops are a broad mixture at every rain rate, so only drops of nearly one size show them.",
+        closed: "2026-12-23 -- built from the published optics and graded by exact scattering (docs/rainbow.md): with real rain the main bow is within 1 percent of exact, the outer bow 5 percent low. Drawn by the engine's own sky shader, on by default since Keith's \"Turn rainbow on\" (weather.rainbow(false) turns it off); rainbow.html shows it. The entry's claim that light drizzle shows extra inner bows did not hold: Marshall-Palmer drops are a broad mixture at every rain rate, so only drops of nearly one size show them.",
         was: "OPEN -- pure arithmetic in the sandbox, no GPU. Stage 2 (the phase table and a fullscreen pass) is OPEN for the table and HARDWARE for the look.",
         what: "A rainbow in the rain scenes, built from the PUBLISHED optics (Descartes, Fresnel, Airy, Marshall-Palmer), not from diluuuu10/Rainbow3D's code (no licence file).",
         how: "Stage 1: a module that returns the bow angles from the water index at each wavelength (cos^2 i = (n^2-1)/(k(k+2)); D = 2(i-r) + k(pi-2r)), gated against the values the review computed by hand: primary 40.67 (violet) to 42.34 (red) degrees from the antisolar point, secondary 50.42 (red) to 53.43 (violet), red outside the primary and reversed in the secondary. "
@@ -446,7 +446,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "turntable-impostors-for-fleets",
-        blocker: "OPEN -- idea only; read ply2d src/cache.ts first.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- measured first, and not built (docs/distant-sprites.md): over the 534 pages no scene is limited by its draw calls, at its default or its largest fleet setting (the most is 894 calls, about 1 ms of main thread here), and the main game draws 1000 extra entities as instances. The two pages above 2 million triangles are the ocean surface and the sprite-stack test sheet, which have no crowd to replace.",
+        was: "OPEN -- idea only; read ply2d src/cache.ts first.",
         what: "Far-away level of detail: render a fleet member (fish, fly, sub) once at N yaw angles into a sprite sheet and draw the sprite past a distance threshold.",
         how: "Read ply2d's turntable cache for the angle-quantised lookup, then write our own for three.js (a billboard InstancedMesh sampling the sheet). Gate: at threshold the swapped sprite and the 3D model differ by less than a stated pixel error, and the draw-call count drops. Measure on the rig.",
         why: "Found in the ply2d review. Useful only if a scene is actually draw-bound, which we have not shown; measure that first.",
@@ -511,8 +513,19 @@ export const NEXT_ROUNDS = [
         why: "Whether the floor arm's arrivals were limited by the clamp's rule or by anything about the ridge; the replay says the rule.",
     },
     {
+        id: "nav-climb-into-ice",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- TRIED IN THE SUB AQUARIUM, DOES NOT HELP (brain/SUB_FIELD_NAV_WIP.md FOLLOW-UP 46): 24 tanks with a ridge, the 40 m look with and without the rule: contacts 210 against 188 (fewer in 9 tanks, more in 11), arrivals 415 against 434. The same round put the 40 m look on the page: it loses 44 boats on the ridge where the 20 m look loses 270. Not tried: the rule in the mission study of FOLLOW-UP 45, where a contact ends the flight.",
+        was: "OPEN -- software only",
+        what: "With the floor seen 40 m or more ahead no flight runs aground (FOLLOW-UP 45), but 1 to 3 of 60 that used to arrive now climb for the ridge into an iceberg. In every case the route was drawn under that berg: its keel is shallower than the route's depth, and the planner does not know that the ridge will push the vessel up.",
+        how: "Let the plan go round every berg the floor will not let the vessel pass under: compare the keel plus its margin with the shallowest floor less 10 m over the berg's footprint grown by the look, in place of the route's depth. Two arms on fresh seeds, the 40 m look with and without it; say beforehand how many arrivals and how much longer a way it may cost.",
+        why: "It is the largest remaining cause of failure once the floor is seen in time: 3 of the 4 misses at 40 m and 5 of the 6 at 60 m are bergs.",
+    },
+    {
         id: "nav-floor-look-ahead",
-        blocker: "OPEN -- software only",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- half an answer (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 45): reading the floor every 20 m out to 40, 60 or 80 m ends every grounding (6 of 60 to 0) at no cost in time, but arrivals rise only from 52 to 56, 54 and 55, short of the registered bar at 60 m, because some flights now climb into an iceberg their route passed under.",
+        was: "OPEN -- software only",
         what: "The floor arm still runs aground on 10 of 60 seas, the same ten with and without the goal rule: each time on the near face of the ridge, 16 to 27 m deep and already told to be at 6 to 12 m. It sees the floor only 20 m ahead and starts its climb too late for a ridge that rises at 26 to 39 degrees.",
         how: "Take the shallowest floor reading along the next 40, 60 and 80 m of the heading in place of one reading 20 m ahead (three arms and the present one), on fresh seeds with the goal rule on; say beforehand how many arrivals and how much added time each may cost.",
         why: "It is the largest remaining cause of failure for that arm: 10 of its 15 misses in FOLLOW-UP 44; the other 5 are bergs.",
@@ -5826,10 +5839,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "conductor-fresnel-wiring",
-        blocker: "OPEN",
-        what: "Read after v4928: still open. physics/render/conductorFresnel-selfcheck.mjs l.171 defers swapping the exact conductor Fresnel or F82-tint into pathTracer.mjs and microsurfaceWalk.mjs; pathTracer imports only the dielectric fresnel and microsurfaceWalk.mjs l.187 is still Schlick.",
-        how: "Route conductors in both files through conductorFresnel.mjs (or f82Tint) and grade the albedo shift against the existing tables.",
-        why: "The exact reference exists and the two renderers do not use it.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- the path tracer reads a metal's exact reflectance (or the F82-tint curve) by angle and in every place light leaves the metal; within its bar of the random walk at all 48 numbers. The walk's report has the four metals. The exact curve is subtle (at most 0.027 from Schlick). What shows is a second correction: a lamp found by direct sampling was reflected white by gold and copper. brain/METAL_FRESNEL_WIP.md.",
+        was: "OPEN",
+        what: "Read after v4928: the exact conductor reflectance and the F82-tint curve had no renderer; the path tracer imported only the dielectric one and the walk's report was Schlick.",
+        how: "Route conductors in both files through the exact curve or the tint and grade the albedo shift against the existing tables.",
+        why: "The exact reference existed and the two renderers did not use it.",
+    },
+    {
+        id: "metal-colour-on-device",
+        blocker: "OPEN -- software only; its device rows want a real card",
+        what: "The GPU ray pipeline has no room in a material record for a coloured metal: it draws a rough surface white, or with one index of refraction. Since 2026-12-23 it refuses a metal by name, and before that it dropped the colour in silence.",
+        how: "Give the microfacet record a second row (F0 and F82 per channel, the tint curve fitted to the exact one is within 0.006), carry three channels through the bounce, the sampled lamp and the compensation, and hold it against the CPU tracer as the other materials are.",
+        why: "The CPU tracer draws gold as gold and the device cannot; every picture of a metal is a slow one until it can.",
     },
     {
         id: "vehicle-models-head-to-head",

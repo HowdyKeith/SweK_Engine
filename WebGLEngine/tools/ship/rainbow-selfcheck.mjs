@@ -4,18 +4,20 @@
 // REGISTERED in docs/rainbow.md section 1.2 (RB1 to RB9; the drawing is rainbowRun-selfcheck.mjs). The registered rows print HELD or MISSED against bounds that are not moved; what is asserted is that each still
 // reads as it was read on 2026-12-23. The judge is itself checked against an outside implementation (miepython 3.4.0, its numbers written below) and against its own integral.
 //
-// SABOTAGES (2026-12-23, 22, each in a copy, restored and compared by checksum; all red):
+// SABOTAGES (2026-12-23, 28, each in a copy, restored and compared by checksum; all red):
 //   P1 a4 times the wavelength squared: RB1      P2 the wrong bow ray: RB2      P4 the phase without the path in the water: RB3      P6 the dark side flat: the mixture rows      P7 Airy's slope beyond -6: the Airy row
 //   P8 bands read at their edges: RB7, false extra bows      P9 drops without their area, P13 extinction once: the closed form      P10 a small sun: the blur row      P11 red and blue exchanged: the order row
 //   P12 no outside reflection: its own row      P14 a bow after sunset: the brightness row      P15 the switch ignored: the switch row      P16 the judge started too near its turning point, P17 its series
 //   exchanged: the outside implementation's numbers      P19 colours not over the sun's: the tint row      P20 the sky's share: the atmosphere row      P21 the camera mirrored: the camera row
 //   P22 window.weather replaced again: the last row
+//   (P23 to P28 with the default changed to on, the same day:) P23 off by default: the default row      P24 the whole table in one frame, P25 an unfinished table shown, P26 one pause a wavelength, P27 the wrong rain,
+//   P28 the slice fixed at 2 ms: the two rows on the first table
 //   P3 amplitudes without signs, P5 the slope term dropped, P18 the lone ray dropped: 0 RED at first; section 3b was written for them, and they are red on it
 //
 // Run: node tools/ship/rainbow-selfcheck.mjs
 "use strict";
 import fs from "node:fs";
-import { waterIndex, bowRay, airy, bowTerms, oneDrop, sunBlur, bowTable, readBow, dropBands, rainShare, outsideTerm, eyeXYZ, bowGain, withBow, bowTexels, edgeFade, SKY_OVER_SUN } from "../../render/rainbow.mjs";
+import { waterIndex, bowRay, airy, bowTerms, oneDrop, sunBlur, bowTable, bowTableSteps, readBow, dropBands, rainShare, outsideTerm, eyeXYZ, bowGain, withBow, bowTexels, edgeFade, SKY_OVER_SUN } from "../../render/rainbow.mjs";
 import { singleScattering, buildTransmittanceLUT, transmittance, EARTH } from "../../render/atmosphere.mjs";
 import { gameRainbow, viewProj, pixelRay, sunBehind } from "../../render/rainbowScene.js";
 
@@ -167,7 +169,15 @@ console.log("\n6. how bright, and the pieces the drawing uses");
     const M = viewProj(0.4, 0.3, 1, 1.5), px = pixelRay(70, 20, 300, 200, 0.4, 0.3, 1), c = [0, 1, 2, 3].map((q) => M[q] * px[0] + M[4 + q] * px[1] + M[8 + q] * px[2] + M[12 + q] * 1);
     ok("the camera's matrix and the pixel's direction are one camera", near(c[0] / c[3], 2 * 70.5 / 300 - 1, 1e-6) && near(c[1] / c[3], 2 * 20.5 / 200 - 1, 1e-6), `${(c[0] / c[3]).toFixed(4)}, ${(c[1] / c[3]).toFixed(4)}`);
     const seen = [], sky = { bowGain: 0, setBow(t, g2 = 0) { this.bowGain = t ? g2 : 0; seen.push(t); } }, w = { state: "rain", sunDir: sunBehind(15), horizonColor: [0.5, 0.5, 0.5], zenithColor: [0.4, 0.4, 0.4] };
-    const off = gameRainbow.frame(sky, w), untouched = seen.length === 0; gameRainbow.set(true); const on = gameRainbow.frame(sky, w), dry = gameRainbow.frame(sky, { ...w, state: "clear" }), after = sky.bowGain, night = gameRainbow.frame(sky, { ...w, sunDir: sunBehind(-5) }); gameRainbow.frame(sky, w); gameRainbow.set(false); gameRainbow.frame(sky, w);
+    const byDefault = gameRainbow.on; gameRainbow.set(false); const off = gameRainbow.frame(sky, w), untouched = seen.length === 0; gameRainbow.set(true);
+    let clock = 0, reads = 0, frames = 0, most = 0; const tick = () => { reads++; return clock++; };   // a clock that moves 1 ms each time it is read: a frame of 2 ms is then at most two pieces
+    while (!gameRainbow.tables[5] && frames < 9999) { reads = 0; gameRainbow.frame(sky, w, tick); most = Math.max(most, reads); frames++; }
+    const early = seen.slice(0, -1).filter(Boolean).length; let pieces = 0; const whole = bowTable({ rate: 5, cells: 512, waves: 24, bands: 24 }); for (const _ of bowTableSteps({ rate: 5, cells: 512, waves: 24, bands: 24 })) pieces++;
+    ok("the game has the rainbow on unless it is turned off", byDefault === true);
+    ok("the first table is worked out over many frames, 2 ms in each, no bow is shown before it is whole, and it is the same table", pieces === 24 * 8 && frames >= pieces / 2 && most <= 3 && early === 0 && ["R", "G", "B"].every((k) => gameRainbow.tables[5][k].every((v, i) => v === whole[k][i])), `${pieces} pieces over ${frames} frames`);
+    let slow = 0; const crawl = { ...w, state: "storm" }; while (!gameRainbow.tables[25] && slow < 9999) { clock += 150; gameRainbow.frame(sky, crawl, tick); slow++; }
+    ok("at 6 frames a second the slices grow with the frame, so the wait stays about two seconds; they never pass 20 ms", slow >= 192 / 20 && slow <= 16, `${slow} frames of 0.15 s`);
+    const on = gameRainbow.frame(sky, w), dry = gameRainbow.frame(sky, { ...w, state: "clear" }), after = sky.bowGain, night = gameRainbow.frame(sky, { ...w, sunDir: sunBehind(-5) }); gameRainbow.frame(sky, w); gameRainbow.set(false); gameRainbow.frame(sky, w);
     ok("the game's switch: off touches nothing; on, a bow in rain by day only; off again clears it", off === 0 && untouched && on > 0 && dry === 0 && after === 0 && night === 0 && sky.bowGain === 0 && seen[0] === seen.filter(Boolean).at(-1));
 }
 {
