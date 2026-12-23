@@ -8636,6 +8636,10 @@ cells gives a = 7.5 ms a search and b = 0.44 ms an iteration, so searches would 
 Cells: HANG and TWIST at 5 and at 20 iterations, all four arms. DRAPE and FOLD at 5 iterations, arms A and B only -- they form pairs, so C would use a stale list and D would spend the run growing its buffer.
 `stats.searches` is added to the device step so the searches are counted on the card in float32, not taken from this box's float64 count.
 
+**What arm C actually removes, said before the run (a clarification, no bar moved).** A rehearsal on this box's emulated GPU showed the point: `searchOnce` leaves out the search's ten kernels altogether, so arm C saves both the distance tests
+AND the cost of dispatching those kernels in every prepare round and iteration, whether or not they do any work. So "search share" is the cost of HAVING the search in the step, not the cost of its arithmetic alone. Should the round come out
+SEARCH, which of the two it is would be a round of its own.
+
 **Validity checks, registered before the run.** Any one failing makes the round NOT WEIGHED.
 1. The adapter is real hardware, not a software rasteriser.
 2. Every arm of every cell finite, with the pins on target at every step.

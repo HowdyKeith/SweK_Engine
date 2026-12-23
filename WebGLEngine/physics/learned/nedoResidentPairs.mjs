@@ -18,8 +18,9 @@ import { CONTACT_WGSL, CWG } from "./nedoResidentContact.mjs";
 import { SELF_CONTACT } from "../xpbd/clothSelfContact.mjs";
 
 export const PWG = 64;
-// wk: force | go | pairs found | the most a search needed this step | each primitive's count then offset (n + E + 1) | a cursor per vertex
-export const WK_HEAD = 4;
+// wk: force | go | pairs found | the most a search needed this step | searches run (H183, never reset: a running count for stats)
+//     | each primitive's count then offset (n + E + 1) | a cursor per vertex
+export const WK_HEAD = 5;
 export const wkWords = (n, E) => WK_HEAD + n + E + 1 + n;
 /** Words of the pair buffer at a capacity: 5 a pair | rows (n + 1) | slots (4 a pair) | the pair count. */
 export const prWords = (n, cap) => 9 * cap + n + 2;
@@ -73,6 +74,8 @@ fn curAt() -> u32 { return ${WK_HEAD}u + S.n + Q.E + 1u; }
 fn rowAt() -> u32 { return 5u * Q.cap; }
 fn slotAt() -> u32 { return 5u * Q.cap + S.n + 1u; }
 fn found() -> u32 { return atomicLoad(&wk[2]); }
+// H183: count a search the moment it is let through, so the card's own float32 count is read rather than the host's guess.
+fn setGo(on: bool) { atomicStore(&wk[1], select(0u, 1u, on)); if (on) { atomicAdd(&wk[4], 1u); } }
 // The snapshot's position of j relative to i's, and an absolute one for the box test.
 fn g3(o: u32, v: u32) -> vec3f { return vec3f(geo[o + 3u * v], geo[o + 3u * v + 1u], geo[o + 3u * v + 2u]); }
 fn rf(v: u32) -> vec3f { let o = 6u * S.n + 3u * v; return vec3f(st[o], st[o + 1u], st[o + 2u]); }
@@ -83,11 +86,11 @@ fn apart(alo: vec3f, ahi: vec3f, blo: vec3f, bhi: vec3f) -> bool { let r = vec3f
 
 // Should the search run? At a step's start only when the host asks (a loaded state); after a commit, when it refreshed the snapshot.
 @compute @workgroup_size(1)
-fn d_force() { atomicStore(&wk[1], atomicLoad(&wk[0])); atomicStore(&wk[0], 0u); }
+fn d_force() { setGo(atomicLoad(&wk[0]) != 0u); atomicStore(&wk[0], 0u); }
 @compute @workgroup_size(1)
-fn d_prep() { atomicStore(&wk[1], select(0u, 1u, atomicLoad(&fl[0]) != 0u && atomicLoad(&fl[1]) == 0u)); }
+fn d_prep() { setGo(atomicLoad(&fl[0]) != 0u && atomicLoad(&fl[1]) == 0u); }
 @compute @workgroup_size(1)
-fn d_iter() { atomicStore(&wk[1], select(0u, 1u, atomicLoad(&fl[0]) != 0u)); }
+fn d_iter() { setGo(atomicLoad(&fl[0]) != 0u); }
 
 @compute @workgroup_size(${PWG})
 fn d_pos(@builtin(global_invocation_id) gid: vec3u) {

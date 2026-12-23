@@ -34,7 +34,7 @@ import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from
 import { pairConstants, withEdgeForm } from "./clothPairsWgsl.mjs";
 import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
 import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
-import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
+import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, WK_HEAD, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
 
 export const SWG = 64;
 export const ARG_SLOTS = 32;   // distinct dispatch sizes one step can use (about 12)
@@ -458,8 +458,12 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const netGrids = netPipes.map((p) => (tiled ? tiledGrid(p.kind, n) : fused ? fusedGrid(p.kind, n) : gridOf(elementsOf(p.kind, n))));
         // H177: opts.devicePairs finds the pairs on the device (nedoResidentPairs.mjs), so nothing halts and every dispatch is direct;
         // opts.dispatch "direct" does the same for a sheet without self-contact ("indirect", H135's way, stays the default).
-        const onDevice = !!(sc && opts.devicePairs), direct = onDevice || (!sc && opts.dispatch === "direct");
+        // H183: opts.searchOnce is a TIMING PROBE -- only the forced search at load time runs, so the pair list is the first step's for the
+        // whole run. On a sheet that never forms a pair it changes no step (H183 check 3 holds that on the card); on one that does, its
+        // trajectory is wrong and it is read for time alone.
+        const onDevice = !!(sc && opts.devicePairs), direct = onDevice || (!sc && opts.dispatch === "direct"), once = !!opts.searchOnce;
         if (opts.devicePairs && !sc) throw new Error("nedoResident: devicePairs needs selfContact");
+        if (once && !onDevice) throw new Error("nedoResident: searchOnce needs devicePairs");
         if (opts.dispatch && !["direct", "indirect"].includes(opts.dispatch)) throw new Error("nedoResident: no dispatch " + opts.dispatch);
         if (sc && !onDevice && opts.dispatch === "direct") throw new Error("nedoResident: a step that can halt needs indirect dispatches; use devicePairs");
         let dcap = 0, dBind = null, sBind = null, plan = null, force = false, near = null;
@@ -515,7 +519,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             if (k < rounds) {
                 if (onDevice) { cdir(pass, "k_frinit", n); cdir(pass, "k_datPrep", dcap); }
                 run(pass, "k_prep", groups(n)); run(pass, "k_pcommit", groups(n));
-                if (onDevice) searchPairs(pass, "d_prep");
+                if (onDevice && !once) searchPairs(pass, "d_prep");
                 run(pass, "k_pfinish", 1);
                 return;
             }
@@ -524,10 +528,10 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             network(pass);
             if (onDevice) { cdir(pass, "k_frinit", n); cdir(pass, "k_datIter", dcap); }
             run(pass, "k_upd", groups(n)); run(pass, "k_commit", groups(n));
-            if (onDevice) searchPairs(pass, "d_iter");
+            if (onDevice && !once) searchPairs(pass, "d_iter");
             run(pass, "k_clear", 1);
         };
-        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0 };
+        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0 };
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -590,14 +594,14 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                         for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
                         pass.end();
                         enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
-                        if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 16);
+                        if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 4 * WK_HEAD);
                         gpu.queue.submit([enc.finish()]); stats.submissions++;
                         await B.read.mapAsync(MapMode.READ);
-                        const raw = B.read.getMappedRange(0, size4(4 * (3 * n + 4))).slice(0);
+                        const raw = B.read.getMappedRange(0, size4(4 * (3 * n + WK_HEAD))).slice(0);
                         B.read.unmap();
                         d = new Float32Array(raw, 0, 3 * n);
                         if (!onDevice) break;
-                        const w = new Uint32Array(raw, 4 * 3 * n, 4); stats.pairs = w[2];
+                        const w = new Uint32Array(raw, 4 * 3 * n, WK_HEAD); stats.pairs = w[2]; stats.searches = w[4];
                         if (w[3] <= dcap) break;
                         // a search found more than the buffer holds: the step is taken again from its start with room for it
                         deviceBuffers(2 * w[3]); stats.retakes++; again = true;

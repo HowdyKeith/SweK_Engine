@@ -261,6 +261,16 @@
    "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
   },
   {
+   "round": "183",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: where the extra time a pairless sheet pays for self-contact goes, the brute-force contact search or the kernels dispatched at the pair buffer's capacity (H181 timed the opening sheet at 12.45 ms a step with self-contact on and 3.45 with it off, though it never forms a pair)",
+   "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter"
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
