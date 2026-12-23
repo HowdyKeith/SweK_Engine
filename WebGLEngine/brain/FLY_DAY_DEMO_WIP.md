@@ -4128,6 +4128,15 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
   - Its video run reads a video's frames, `2018_09_12_NA_3_3ds_5do_IS_1-frames.mat`, from a folder outside the repository. Its loader names folders under `mahmut_demir/analysis`, so these are probably Demir's (an inference).
 - Nothing was downloaded here: Dryad answers this container with 403. Nothing of the file's contents has been seen.
 
+**The file came (2026-12-23, said first, before any run).** Keith put a copy of `10302017_10cms_bounded_2.h5` on Google Drive and shared it by link (Keith: "does this link work?"). This session was allowed Drive's two download hosts for it.
+- **A one-byte request first:** Drive named the file `10302017_10cms_bounded_2.h5` and gave its size as 2,525,646,200 bytes.
+- **The download** took 12 s. The file has 2,525,646,200 bytes, and its sha256 is `a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7`.
+  - That is 1,400 bytes more than the code's extents as float64 alone (computed). The rest would be the HDF5 file's own structure (an inference).
+  - It sits in a new directory of its own, outside the tree, and is not committed (2.5 GB).
+- **No checksum from Dryad was seen,** because Dryad answers this container with 403. What says this is the deposit's file is its name, its size against Dryad's listing (2.53 GB), and, at the run, 19.2's tests on its contents.
+- **Nothing in it has been read.** The first program to open it will be `tools/plumeToRaw.py`, at the registered run.
+- **Its README** (947 B) has not come yet. It will be read, and said here, before any run.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
