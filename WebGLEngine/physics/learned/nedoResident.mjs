@@ -601,14 +601,13 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0, ahead: 0, host: null };
         // The direct step's commands. stamp: which pair of time stamps it writes (-1: none). Everything it depends on is in keyOf.
         // slot (H190): the step's place among those sent together, where its start is kept and its answer goes; chained: its start is formed here, by the
-        // card, from where the step before it ended, and only the most pairs a search needed is cleared (the host clears it for a first step).
+        // card, from where the step before it ended.
         const keyOf = (total, rounds, forced, again, stamp, slot = 0, chained = false) => [buffersMade, total, rounds, forced, again, stamp, slot, chained].join();
         const record = (total, rounds, forced, again, stamp, slot = 0, chained = false) => {
             const enc = gpu.createCommandEncoder(), s1 = 4 * 15 * n, s2 = 4 * (9 * n + 4);
             if (onDevice) {
                 if (again) { enc.copyBufferToBuffer(B.bs, slot * s1, B.st, 0, s1); enc.copyBufferToBuffer(B.bi, slot * s2, B.inp, 0, s2); }
                 else { enc.copyBufferToBuffer(B.st, 0, B.bs, slot * s1, s1); enc.copyBufferToBuffer(B.inp, 0, B.bi, slot * s2, s2); }
-                if (chained) enc.clearBuffer(B.wk, 12, 4);
             }
             const pass = enc.beginComputePass(stamp >= 0 ? { timestampWrites: timestampWrites(qs, 2 * stamp, 2 * stamp + 1) } : undefined);
             if (chained) { pass.setBindGroup(0, hBind); for (const [pipe, g] of hGroups) { pass.setPipeline(pipe); pass.dispatchWorkgroups(g); } }
@@ -789,7 +788,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                     for (; done < K && !again; done += again ? 0 : 1) {
                         const w = new Uint32Array(raw, 4 * (RW * done + 3 * n), WK_HEAD);
                         if (onDevice) {
-                            stats.pairs = w[2]; stats.searches = w[4];
+                            stats.pairs = w[2]; stats.searches = w[4];   // w[3]: the most any search so far needed, so the first step to pass the buffer is the one that spoiled
                             if (w[3] > dcap) { deviceBuffers(2 * w[3]); gpu.queue.writeBuffer(B.wk, 16, new Uint32Array([w[4]])); stats.retakes++; again = true; continue; }
                         }
                         const positions = accept(state, ctxs[done], new Float32Array(raw, 4 * RW * done, 3 * n)); taken.push({ positions, velocity: state.velocity });

@@ -1,12 +1,15 @@
 // WebGLEngine/gfx/float64Wgsl-selfcheck.mjs -- the gate for gfx/float64Wgsl.mjs (F64_WGSL, words64): float64 arithmetic on the card, bit for bit against
 // this engine's own doubles. The outside witness is the machine's IEEE arithmetic; nothing here re-implements it.
-// Built 2026-12-23 for Round H190. SABOTAGE LOG: below the rows' imports.
+// Built 2026-12-23 for Round H190.
+// SABOTAGE LOG (2026-12-23, in scratch worktrees, each beside an unbroken control; 41 breaks, 39 red by name): rounding (ties, sticky bits, the last place), carries, signed zeros, subnormals, overflow, the exponent's edges, division's and
+//   the root's last bit, Math.hypot's compensated sum, float32 to float64 and back, comparisons -> rows 3 to 6. words64 reading a view from its buffer's start got through -> row 1 now takes a view that does not start there.
+//   TWO CHANGE NOTHING: a shift by 64 or more that returns zero without its sticky bit (the larger number's own low places are all zero there, so it is never at a tie and the lost bit cannot turn a rounding), and the length of three zeros worked out rather than returned (0 / 0 is 0 here, so it is 0 either way).
 import { F64_WGSL, words64 } from "./float64Wgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../tools/ship/headlessGpu.mjs";
 
 let fails = 0; const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"} ${name}${detail ? "  -- " + detail : ""}`); };
 console.log("float64Wgsl: float64 arithmetic for WGSL, on the numbers' bits");
-ok("1. words64 is a float64's own two words, low first", (() => { const w = words64([1, -0, Math.PI]); return w[0] === 0 && w[1] === 0x3ff00000 && w[2] === 0 && w[3] === 0x80000000 && w[4] === 0x54442d18 && w[5] === 0x400921fb && words64(new Float64Array(4).subarray(1, 3)).length === 4; })());
+ok("1. words64 is a float64's own two words, low first", (() => { const w = words64([1, -0, Math.PI]); return w[0] === 0 && w[1] === 0x3ff00000 && w[2] === 0 && w[3] === 0x80000000 && w[4] === 0x54442d18 && w[5] === 0x400921fb && Array.from(words64(Float64Array.of(3, -0, 1, 5).subarray(1, 3))).join() === "0,2147483648,0,1072693248"; })());
 ok("2. no float32 arithmetic anywhere in it: a compiler may reorder that, not this", !/f32|f16/.test(F64_WGSL));
 
 // ---- the operands: rows of (a, b, c), every kind of rounding there is

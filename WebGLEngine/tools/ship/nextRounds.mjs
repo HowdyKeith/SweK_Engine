@@ -332,8 +332,15 @@ export const NEXT_ROUNDS = [
         id: "nedo-older-rounds-stale",
         blocker: "OPEN",
         what: "H181's and H179's step times do not come back. H185 (NOT WEIGHED) points at the card's clock: given 10-30 ms gaps between steps, or the lab's slow path beside it, the GTX 1080 fell from 1,200-1,850 MHz to 607-835 and a step took 2 to 3 times as long, and pass time x clock held within 15% in 103 of 108 five-second bins. But the drop starts at its own moment, so the read and the unread mixes disagreed and the round's own check failed; the 103 was found after the run.",
-        how: "Register the bin-by-bin law itself: pass time x SM clock within 15% of the cell's back-to-back value in 90% of five-second bins, on fresh runs of GAP30 and LAB long enough to drop (90 s, dropped or not recorded per run). Ask separately whether reading the clock hastens the drop: the time to the first slow bin, read against unread, several repeats each in alternating order. Compare the old tree with today's back to back only, or at equal clock.",
+        how: "BUILT and waiting on Greener: H189 (brain/HEAD_TO_HEAD.md, rig-h189, about 40 minutes). It registers the bin-by-bin law itself: pass time x SM clock within 15% of the cell's back-to-back value in 90% of five-second bins, on fresh runs of GAP30 and LAB long enough to drop (90 s, dropped or not recorded per run). Ask separately whether reading the clock hastens the drop: the time to the first slow bin, read against unread, several repeats each in alternating order. Compare the old tree with today's back to back only, or at equal clock.",
         why: "Every step time taken on this card with idle gaps carries the clock it ran at. Until that is weighed, compare only arms run back to back, and quote the clock.",
+    },
+    {
+        id: "nedo-cloth-step-waits",
+        blocker: "OPEN",
+        what: "About a third of every device step is the host writing and submitting commands and waiting for the answer (H186), and the lab's cloth runs at a fifth of real time: one 1/300 s step a frame. H190 lets the card form each next step's start itself, in float64 done on 32-bit integers (gfx/float64Wgsl.mjs), so five steps can be sent without waiting; on an emulated card they end where one at a time does, bit for bit.",
+        how: "BUILT and waiting on Greener: H190 (brain/HEAD_TO_HEAD.md, rig-h190, about 5 minutes) times it. If its checks pass and NOT WAITING NEVER COSTS reads YES, the lab gets a steps-a-frame setting (five is real time); one stays the default unless REAL TIME AT THE LAB'S ITERATIONS reads YES.",
+        why: "Cloth at real speed in the lab needs five steps a frame, and the waits are the part of the step that can go without changing an answer.",
     },
     {
         id: "nedo-hang-contact-cost",

@@ -82,6 +82,8 @@ export function chainUniforms(model, pins, dt, rule) {
     if (rule && !s && !rule.floor) throw new Error("nedoResidentChain: a plane rule is null, { floor: true } or { sphere: { centre, radius } }");
     u.set([model.n, model.faces.length / 3, pins, s ? 2 : rule ? 1 : 0]); u.set(words64(s ? [dt, s.radius, ...s.centre] : [dt]), 4); return u;
 }
+/** The rule a scene's planes follow (headToHead96's sceneOf, headToHead107's foldScene): none, the sphere it names, or the plane under each vertex. */
+export const planeRuleOf = (sc) => (!sc.planesAt(sc.rest) ? null : sc.sphere ? { sphere: sc.sphere } : { floor: true });
 /** Words the moving part holds for so many steps sent together. */
 export const chainWords = (n, pins, steps) => 2 + 6 * n + 6 * pins * steps;
 /** The moving part as the first of the steps starts: none formed, the start, every step's pin targets. */

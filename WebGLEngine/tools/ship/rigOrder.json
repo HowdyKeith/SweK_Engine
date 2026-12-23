@@ -321,6 +321,16 @@
    "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes."
   },
   {
+   "round": "190",
+   "priority": 7,
+   "hours": 0.1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "five cloth steps sent without waiting for any of them, the card forming each next start itself",
+   "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes."
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

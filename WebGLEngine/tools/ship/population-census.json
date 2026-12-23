@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/populationCensus.mjs",
  "roots": "physics,simulation,fluid",
- "total": 615,
+ "total": 616,
  "areas": {
   "fluid": 8,
   "physics/acoustics": 2,
@@ -27,7 +27,7 @@
   "physics/info": 1,
   "physics/jolt": 4,
   "physics/langevin": 1,
-  "physics/learned": 21,
+  "physics/learned": 22,
   "physics/md": 13,
   "physics/mechanics": 38,
   "physics/mesh": 33,
@@ -208,6 +208,7 @@
   "physics/learned/nedoNetFast.mjs",
   "physics/learned/nedoNetSimd.mjs",
   "physics/learned/nedoResident.mjs",
+  "physics/learned/nedoResidentChain.mjs",
   "physics/learned/nedoResidentContact.mjs",
   "physics/learned/nedoResidentPairs.mjs",
   "physics/learned/nedoResidentTets.mjs",
