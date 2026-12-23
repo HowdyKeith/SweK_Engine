@@ -131,6 +131,8 @@ try {
     ok("!! one that never ends inside the link test: the loop stops at its hard stop there too, with no ball and nothing pressed in it", ot.ended === "hard stop" && ot.pauses.length === 1 && ot.pauses[0].toMs === null && ot.balls.length === 0 && upIn(ot) === 0 && ot.jobSeconds < 60, `${ot.ended}; ${ot.words}`);
     ok("!! the time played has the pauses taken out", () => la.playMs < la.endMs - (la.pauses[0].toMs - la.pauses[0].fromMs) && op.playMs < op.endMs - 1000 * (op.gaps[op.gaps.length - 1].s - 1) && Math.abs(la.playMs - (la.endMs - presses(la)[0] - (la.pauses[0].toMs - la.pauses[0].fromMs))) < 100, `${(la.playMs / 1000).toFixed(1)} s of ${(la.endMs / 1000).toFixed(1)} s`);
 
+    ok("!! the end of the play is noted as it ends, before the measures are worked out: a pause still open is not made longer by them", () => Math.abs(d.endMs - presses(d)[0] - d.playMs) < 10, `off by ${(d.endMs - presses(d)[0] - d.playMs).toFixed(1)} ms`);
+
     console.log("\n  A5. THE REST: THE LINK, AND THE PLUMBING");
     const s = Rr.stuck, nf = Rr.noflip, nu = Rr.nounpause;
     ok("!! the whole link test on a link that keeps only the newest datagram: 20 pairs, nothing lost, AL HELD", d.link.mended.length === 20 && !("old" in d.link) && st(d, "AL") === "HELD" && d.testVoids.link === 0, rd(d, "AL"));
