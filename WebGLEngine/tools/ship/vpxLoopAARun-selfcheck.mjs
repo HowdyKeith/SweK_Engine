@@ -122,6 +122,9 @@ try {
     ok("!! `Pausing Game` read while records still come (2.5 s of them, a ball quiet in the lane): nothing is pressed all the same, and the ball is played after it", ll.ended === "balls" && ll.pauses.length === 1 && ll.recs > 0 && ll.pauses[0].toMs - ll.pauses[0].fromMs > 5000 && upIn(ll) === 0 && order(ll) === "0N 1S 2X", `told up in it ${upIn(ll)} times; ${ll.ended}; ${order(ll)}`);
     ok("!! the same under a ball that lies at the left base for longer than an escape waits: no escape is begun in the pause, and one frees it afterwards", lp.ended === "balls" && lp.pauses.length === 1 && upIn(lp) === 0 && order(lp) === "0N* 0N 1S 2X" && lp.escapes.length >= 1, `told up in it ${upIn(lp)} times; ${lp.ended}; ${order(lp)}`);
 
+    const jump = (() => { const c = CY.readColumns(path.join(work("back"), "swek-loop.log")); for (let i = 1; i < c.recs; i++) if (c.t[i] - c.t[i - 1] > 1) return Math.hypot(c.x[i] - c.x[i - 1], c.y[i] - c.y[i - 1]); return null; })();
+    ok("!! the stand-in's table stands still in its pause: the ball that was rolling back goes on from where it was", jump !== null && jump < 40, `${jump === null ? "no gap" : jump.toFixed(1)} VP units from the last record before it to the first after`);
+
     console.log("\n  A4. PAUSES IN THE TESTS, AND ONE THAT NEVER ENDS");
     const il = Rr.inLink, th = Rr.thrice, op = Rr.open;
     ok("!! a pause in the link test voids it; it is done again whole, but not before the pause is over, and the play goes on", il.ended === "balls" && upIn(il) === 0 && il.pauses.length === 1 && il.testVoids.link === 1 && il.testVoids.stageF === 0 && il.link.mended.length === 2 && Z.linkCounts(il.link.mended).faulty === 0 && Z.linkCounts(il.link.mended).complete === 2 && order(il) === "0N 1S 2X", `${J(il.testVoids)}; told up in it ${upIn(il)} times`);
