@@ -10,6 +10,15 @@
 //   4  THE SORT              the trap: chance alone looks like help for hard lives when they are sorted in the same gusts, and not in others; a real one is still told
 //   5  THE RECORDS           made here on committed files: every word each way; broken sets refused
 //   6  THE COMMAND           it is this round's
+// SABOTAGE LOG (2026-12-23, before any of the round's lives was flown; each in a private copy of the tree, restored by hash, this gate alone; rows red): B1 the plain gusts left on 4 |
+//   B2 the gusts from the life's own stream 3 | B3 the draw left out of the seed 4 | B4 the life left out of the seed 3 | B5 gusts half as large 2 | B6 gusts from the start 2 |
+//   B7 every 40 to 59 ticks after the first 2 | B8 the gust after the tick 2 | B9 the 11-class scene 1 | B10 any draw taken 1 | B11 sorted and measured in one draw 2 |
+//   B12 every fly in the same two draws 2 | B13 SORT flown in the measuring gusts 1 | B14 SORT flown corrected 1 | B15 the ways each in a draw of its own 1 | B16 AFTER is BEFORE 2 |
+//   B17 sorted by the homes measured 1 | B18 Q2 on the hard lives 3 | B19 Q3 reads the full correction 2 | B20 Q1 not signed 4 | B21 the old way sorted by SORT 1 | B22 one set enough 1 |
+//   B23 another seed 1 | B24 the tie unchecked 1 | B25 only OWN of the tie checked 1 | B26 weights unchecked 1 | B27 SORT not looked for 1 | B28 the recheck unchecked 1 |
+//   B29 the committed file unchecked 1 | B30 the even-cut round's lives 1 | B31 Q1's words turned 2 | B32 the quarters easiest first 1 | B33 the recheck with a tie 1 | B34 the command on one set 1 |
+//   B35 an expectation moved 1 | B36 the prototype called a test 1.
+//   All red the first time. Before them the trap's planted real help was too weak for its own row (0.04, then 0.06, against a bar of t 4 it should only just reach); it is 0.1 and the bar was not moved.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
