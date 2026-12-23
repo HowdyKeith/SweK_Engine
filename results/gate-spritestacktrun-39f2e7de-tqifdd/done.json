@@ -1,0 +1,13 @@
+{
+ "id": "gate-spritestacktrun-39f2e7de-tqifdd",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 277.922,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T18:16:36.237Z",
+ "note": "the gate exited 1; 2 FAIL row(s), the first: FAIL SwiftShader: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the pictu"
+}
