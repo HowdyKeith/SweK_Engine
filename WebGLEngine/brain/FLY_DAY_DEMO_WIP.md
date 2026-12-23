@@ -5010,6 +5010,89 @@ REPORTED:
 - Whether the sound is heard as pips: the samples' bytes and hash are checked, not by ear.
 - Any browser but this container's headless Chromium.
 
+### 22.8 Stage 12b read (2026-12-23): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **Node's:** `brain/flyDay-stage12b.node.json` (4,364,020 bytes, sha256 14cb3172…), made by `node tools/flyDaySongRun.mjs --registered --out brain/flyDay-stage12b.node.json` from a clean tree at 89bbd57e3, with nothing else running.
+  - It took 19.1 s on 4 workers. The 1-minute load was 0.48 before it and 1.48 after. 22.5 said a minute or two.
+  - Committed unread at 6340ef592.
+- **The page's:** `brain/flyDay-stage12b-page.json` (7,770,871 bytes, sha256 d9789e26…), made by `node tools/ship/flyDay.mjs --stage 12b --out brain/flyDay-stage12b-page.json` from a clean tree at 6340ef592, with nothing else running.
+  - It took 174.0 s. The 1-minute load was 0.32 before it and 0.69 after. Stage 10's page run, which 22.5 compared it with, took 199 s (18.8).
+  - Committed unread at 606747b7d.
+- Only each command's own line was seen, and neither prints a row.
+- Read once with `node tools/flyDayStage12bAgg.mjs brain/flyDay-stage12b.node.json brain/flyDay-stage12b-page.json`, the reader of 89bbd57e3 (262 ms). It names any module whose file differs from the node run's hash, and it named none.
+
+**VERDICT: HEARD SUPPORTED; SAFE NOT SUPPORTED.**
+- NET and CHASE-SAME hold. HEARS, PAGE and D3-SONG hold, so the fly's model hears the passer's song, and the page hears it as node does.
+- SAFE misses: the left Giant Fiber spiked on all 100 days.
+
+| row | forecast | result |
+|---|---|---|
+| NET | 97% | **HOLDS.** 12a's circuit (sha256 ef3fe637…; 865 cells, 10,483 edges), every edge's signed count by 22.2's rule. 337 edges are negative, from AVLP761m 148, AVLP762m 136 and AVLP763m 53 |
+| CHASE-SAME | 97% | **HOLDS.** The chases with the song equal stage 10's on 100 of 100 (the seven scores, and days 0 to 9's every tick) |
+| HEARS | 80% | **HOLDS.** A spike of the song relay on 100 of 100 days (bound 95) |
+| SAFE | 3% | **MISSES.** No Giant Fiber spike on 0 of 100 days (bound 95) |
+| PAGE | 93% | **HOLDS.** The page's days 0 to 19 equal node's on 20 of 20. C1′'s largest difference was 1.4e-13 |
+| D3-SONG | 85% | **HOLDS.** Median 1.20 ms (bound 10) and p95 1.70 ms (bound 20), over 16,000 ticks. The longest took 6.70 ms |
+| GF-LEFT | 95% | **HOLDS.** Of the 100 days with a GF spike, the left GF spiked first or alone on 100 |
+| GF-FIRST | 90% | **HOLDS.** At 0°, the left GF spiked out to 2 cm, and no left relay cell spiked beyond it |
+| RIGHT-QUIET | 85% | **HOLDS.** No day with a spike of the right relay (11 cells) |
+| VPN1 | 15% | **MISSES.** No day with a vPN1 spike (bound 50) |
+| PC1-QUIET | 90% | **HOLDS.** No pC1 spike on 100 of 100 days (bound 95) |
+| DNA02-QUIET | 95% | **HOLDS.** No DNa02 spike on 100 of 100 (bound 95) |
+| A1-QUIET | 80% | **HOLDS.** No AMMC-A1 spike on 100 of 100 (bound 95) |
+| HEARD (claim) | 65% | **SUPPORTED** |
+| SAFE (claim) | 3% | **NOT SUPPORTED** |
+
+**The forecasts' score** (Brier, from the reader's line, checked by code against 22.4's table): **0.0216 over 14 terms** (the thirteen rows and HEARD).
+- All 14 went as forecast. The twelve forecast above 50% held or came, and SAFE (3%) and VPN1 (15%) missed.
+- HEARD's 65% gave 0.1225 of the sum 0.3026. HEARS's 80% and A1-QUIET's 80% gave 0.04 each.
+- Stage 9's score was 0.0785 and stage 10's 0.0600. Stage 12a's second read scored 0.2363, and 12a′'s 0.1996.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The relay:** the left relay spiked on all 100 days, 2 to 289 spikes a chase (median 231.5). The right relay never spiked.
+  - Its first spike came at ticks 51 to 752 (median 82).
+  - The passer was then 0.36 to 1.22 cm away (median 0.88), within 10° of straight ahead (−10.0° to 9.8°).
+- **The Giant Fiber:** the left GF spiked on all 100 days, 68 to 225 spikes a chase (median 214). The right GF never spiked.
+  - Its first spike came at ticks 8 to 252 (median 55), with the passer 1.03 to 2.99 cm away (median 1.48), at bearings from −85.9° to 144.6°.
+- **Which came first:** the left GF's first spike came before the left relay's on all 100 days, by 3 to 500 ticks (median 22.5). No day had them on the same tick.
+- **No other recorded group spiked,** on any day: not AMMC-A1, vPN1, pC1 or DNa02.
+- **The JO cells' rates** over a chase:
+
+| JO cells | lowest | median | highest |
+|---|---|---|---|
+| left JO-A | 4.8 Hz | 17.8 Hz | 18.8 Hz |
+| left JO-B | 4.8 Hz | 17.8 Hz | 18.7 Hz |
+| right JO-A | 4.8 Hz | 17.7 Hz | 19.1 Hz |
+| right JO-B | 5.0 Hz | 17.65 Hz | 18.6 Hz |
+
+  - No other JO cell spiked.
+- **The passer:** its least distance was 0.178 to 0.966 cm (median 0.297). On 67,482 of the 80,000 ticks (84.35%, computed), s_L or s_R was at 1, and both medians were 1.
+- **The grid** (the singer held still for 1 s at each of the 64 places):
+  - **At 0°:** the left GF spiked 29, 30, 29, 27, 16, 4 and 2 times from 0.3 to 2 cm, and not at 3 cm. The left relay spiked 35, 23, 32 and 10 times from 0.3 to 1 cm, and not from 1.25 cm.
+  - **The left GF by the left drive:** it spiked in every case with s_L at 0.088 or more. It also spiked once in 1 of the 4 cases at 0.026, and once in 1 of the 2 at 0.037: at 3 cm, at 180° and at 135°.
+  - **The left relay by the left drive:** it spiked in every case with s_L at 0.707 or 1, in 1 of the 2 at 0.512, in 1 of the 4 at 0.362, and in none below.
+  - **In the 16 cases with s_L near 0** (+45° and −135°), the left JO cells never spiked, and no recorded cell spiked, whatever s_R was.
+  - Nowhere in the grid did the right relay, the right GF, AMMC-A1, vPN1, pC1 or DNa02 spike.
+- **The page's chase ticks with the song:** the song's share had a median of 1.10 ms and a p95 of 1.40 ms, over the same 16,000 ticks. The chase's step alone had a median of 0.000 ms on each of the 20 days, as on stage 10's page.
+
+**What it says** (the inferences labelled):
+- **The song is heard, by the left ear.** The relay answered on every chase, the page heard it as node did, and the song's share of a tick was about a millisecond (median 1.10 ms).
+- **But the circuit's first answer to the song is the Giant Fiber's.** On every chase the left GF spiked first, from as far as 3 cm away, at bearings from −86° to 145°. So, in this model, a singing passer this close would set off the escape if the ear's GF drove the takeoff (an inference: 12b draws the ear's GF and does not wire it to the jump, which is why CHASE-SAME holds).
+- **This is what 22.1 and 22.4 expected.** SAFE was forecast at 3%, and the try-out (22.7) had no safe chase in 20.
+- **The courtship side stayed silent.** vPN1, pC1 and DNa02 never spiked. The relay's spikes, as this model sends them, do not bring vPN1 to a spike (an inference from 100 chases and 64 places).
+- **The right ear's input moved nothing recorded.** The right JO cells fired at the left's rates, but the right relay and the right GF never spiked, and the 16 grid cases with the right ear alone moved no recorded cell. 22.4's reasons for RIGHT-QUIET (85%) and GF-LEFT (95%) were the right cells' few JO synapses: 29 from JO-B for the right relay's best-fed cell, and 29 for the right GF.
+- **Against the try-out:** its 20 chases had shown heard 20, safe 0 and vPN1 0, and the registered 100 agree.
+  - On the grid, the left GF spiked at lower drives here than on the try-out: at s_L 0.088 in 4 of 4 cases, against 2 of 4, and once each at 0.026 and 0.037, where the try-out had none.
+  - The grid's LIF seeds differ between the two, so this would be the spikes' scatter (an inference).
+
+**NOT CHECKED (the read):**
+- Whether a real fly's Giant Fiber answers a song this way. The model's GF is the connectome's cell, run with Shiu et al.'s LIF; it is not a measurement.
+- The jump: 12b draws the ear's GF and does not wire it to the takeoff.
+- The near field's falloff: 22.2 chose s₀ = (1 cm / r)³, and no other falloff was tried.
+- Where the relay's spikes go beyond the recorded groups.
+- Whether the sound is heard as pips (no speaker here), and any browser but this container's headless Chromium (as 22.7 says).
+
 ## 23. STAGE 12a′ REGISTRATION: where JO-A's synapses go (2026-12-23, written after section 22 and before any code for it; nothing of the JO cells' outputs beyond 21.11's has been read; Keith: "then check where JO-A's synapses go")
 
 **What this is.** A follow-up of 12a, not a stage of the day. 21.11 left three readings of ESCAPE's reversal, which its read could not tell apart:
