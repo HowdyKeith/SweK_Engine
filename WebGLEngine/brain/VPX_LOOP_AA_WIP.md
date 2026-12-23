@@ -76,3 +76,32 @@
 5. The rows are read once, from the job's record, into section 6. Nothing is moved after the read.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (once, 2026-12-23)
+**The job:** `gate-vpxloopaarun-576c5eb0-tqh9ll` on Greener at 576c5eb0c, status RED, 3,500 s, 33 of 35 checks (the two reds are in the stand-in's part, below); VPX 10.9.0 Beta, revision 7328 (01908a0fb). The flight lasted 3,301 s, of which VPX stood paused for 2,837; from the first launch on there were 414 s without the pauses.
+
+| row | forecast | read | what was read |
+|---|---|---|---|
+| A0 | 93 | HELD | unpaused at 5.3 s; median tick 7.8 ms |
+| AC | 95 | HELD | ask 0 answered in 0.19 s |
+| AL | 95 | HELD | 0 of 20 pairs lost something |
+| AP | 88 | **HELD** | **5 of 5 pauses seen as one**, nothing told to be up in any |
+| AU | 90 | HELD | no stretch UNASKED in 314 s of play |
+| AN | 80 | **MISSED** | NONE 7, SCRIPTED 6, X 6; void 4; ended: hard stop |
+| A1, A2, A3, A4, AR | -- | NOT READ | AN missed |
+| AT | 92 | HELD | 3,301 s |
+
+**Words: TOO FEW BALLS WERE PLAYED TO ASK (NONE 7, SCRIPTED 6, X 6 per player; void: 4; paused for 2837 s; ended: hard stop).**
+
+**What is settled: THE LOOP KNOWS A PAUSE ON THE REAL VPX.** Five pauses, the longest 1,373 s, and after each that ended the game went on: no launch was taken for a stuck ball, no ball was booked for time it had not played, nothing was pressed. Four balls were void, X after 9.81 s, SCRIPTED after 1.60, 3.88 and 2.39 s. The mended link held a second time (AL, AU).
+
+**What is not: X AGAINST THE SCRIPT, for the second flight running, and by pauses alone.** The pauses: from 360.0 s for 1,373.0 s, from 1,766.2 for 40.9, from 1,865.6 for 452.6, from 2,321.9 for 787.1, from 3,114.3 to the end. Between them VPX played for 33, 59, 4 and 5 s. That fits a window that lost the focus and got it back for moments; what took it is not shown, because the loop keeps the lines about the pause and not the line in which this revision of VPX names the program that took the focus. A flight of 45 minutes that needs one window to keep the focus was not a good plan, and a loop that waits patiently does not mend that.
+
+**WHAT I MISSED, AND IT CHANGES WHAT COMES NEXT. VPX itself no longer does this.** Its commit 39720bd (2026-12-17, "Player: remove automatic pause on focus lost") took the rule out: the game goes on in the background, and only the pause key, the game's own menu or its editor pauses it. The rig's build is of 2026-12-12. Round Z's section 6 says that I found no setting for it; that is true of the rig's revision, but a newer source was in my own scratch copy when this round was registered and I did not look there. Two later builds are published for Windows, v10.9.0-7447-53174468b (2026-12-21) and v10.9.0-7468-24fe1d6c7 (2026-12-22), and in the source of both `IsPlaying` no longer asks for the focus. Read from the source and NOT TRIED.
+* What else changed between the rig's build and 7468, as far as I looked (names of files and titles of commits): the remote-control plugin did not; the code of gates, bumpers and the ball did. So a flight on a new build may stand beside itself (X, SCRIPTED and NONE in turn) but not beside Round W's balls, and A3 and A4 would have to go or be asked anew.
+* A commit named "fix sticky flips" is about the keyboard's two Shift keys, not about our link.
+
+**The two reds, in the stand-in's part on Windows:** `stuck` ended with "the link test was not run", `pulse` with no ball and no pulse, so what they check was not reached. The other sixteen runs were right, and all eighteen are green on Linux. WHY IS NOT KNOWN: the gate printed neither how `pulse` ended nor the note on stage F for either. The next gate should print both.
+
+**Described, no row:** whole balls: NONE 24.91, 5.73, 8.25, 5.66, 6.77, 7.76, 9.66 s; SCRIPTED 14.39, 12.59, 13.91, 28.29, 22.85, 15.65 s; X 8.61, 53.05, 19.26, 9.28, 12.68, 17.14 s. No ball needed a rescue. Too few to say anything about X and SCRIPTED, and no test was run on them. 4 of 23 balls were void (17 percent), above the 10 percent at which section 4 says so beside A1.
+
+**Next, Keith's choice (section 3 left it to them, with two ways; the third is new):** (1) VPX brought up to a build that does not pause, and the same flight on it, with its own register; first a short look that the start, the link and the channel still work there, and that a click elsewhere no longer pauses it. (2) A time when nothing else takes the focus. (3) A computer or a login of its own. I would take the first.
