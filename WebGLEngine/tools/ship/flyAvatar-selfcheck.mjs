@@ -279,6 +279,134 @@ const PIN = { rest: "835881f9", groom: "02b0d137", walk: "4c3b729d", feed: "60b4
 }
 
 // ============================================================================================================================================
+// THE PAINTER'S FIRST MUTATION SWEEP (819 mutations, 134 survivors) SAID THE GATE READ ONE CAMERA AT ONE SIZE: the top and the side cameras, fitCam, the elevation clamp, a picture that is not square, a close view, a background that is not
+// the page's, the part plane, and the limbs' axis-parallel branch were all unread, and the bounding boxes (an optimisation) were checked only where their margin hides a smaller box. These rows read them.
+sec("5b. THE PAINTER'S OTHER CAMERAS, SIZES, BACKGROUNDS AND PLANES, AND THE BOXES AGAINST NO BOXES");
+{
+    const pose = (st, t = 0.37) => FB.poseAt(st, t, { gait: 1 });
+    const CLOSE = { ...FP.DEFAULT_CAM, dist: 1.4, target: [-0.2, 0, -0.1] }, INSIDE = { ...FP.DEFAULT_CAM, dist: 0.5, target: [-0.2, 0, -0.1] };
+    const nine = (cam, size, opt) => FB.STATES.map((s) => FP.paintFly(pose(s), cam, size, size, opt).hash);
+    const fold = (cam, size) => FP.hashBytes(Buffer.from(nine(cam, size).join(",")));
+    const near = (a, b, e = 1e-12) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= e);
+    ok("the cameras are the numbers the module's header states and are frozen (default az 0.75, el 0.50, dist 7.6, fov 0.55, target (-0.35, 0, -0.10); top az pi, el 1.50; side az pi/2, el 0.12; the same distance, field and target) and so is the background (5, 7, 13)",
+        eq(FP.DEFAULT_CAM, { az: 0.75, el: 0.5, dist: 7.6, fov: 0.55, target: [-0.35, 0, -0.1] }) && eq(FP.TOP_CAM, { az: Math.PI, el: 1.5, dist: 7.6, fov: 0.55, target: [-0.35, 0, -0.1] }) && eq(FP.SIDE_CAM, { az: Math.PI / 2, el: 0.12, dist: 7.6, fov: 0.55, target: [-0.35, 0, -0.1] })
+        && eq(FP.BG, [5, 7, 13]) && [FP.DEFAULT_CAM, FP.TOP_CAM, FP.SIDE_CAM, FP.BG, FP.DEFAULT_CAM.target, FP.TOP_CAM.target, FP.SIDE_CAM.target].every(Object.isFrozen));
+    const CAMPIN = { top: "8f3bd037", side: "0564c878", close: "bb01b35f", inside: "fa966bb1" };
+    ok("the nine states at t = 0.37 s, 96 x 96, from the top camera, the side camera, a close view (distance 1.4) and a view from inside the thorax (distance 0.5) are the four fingerprints pinned here (a fold of nine hashes each)",
+        fold(FP.TOP_CAM, 96) === CAMPIN.top && fold(FP.SIDE_CAM, 96) === CAMPIN.side && fold(CLOSE, 96) === CAMPIN.close && fold(INSIDE, 96) === CAMPIN.inside, `top ${fold(FP.TOP_CAM, 96)} side ${fold(FP.SIDE_CAM, 96)} close ${fold(CLOSE, 96)} inside ${fold(INSIDE, 96)}`);
+    // the boxes are an optimisation: the picture must be the same bytes with every primitive tested against every pixel
+    {
+        const cases = [["default 160", FP.DEFAULT_CAM, 160], ["default 320", FP.DEFAULT_CAM, 320], ["top 160", FP.TOP_CAM, 160], ["side 160", FP.SIDE_CAM, 160], ["close 192", CLOSE, 192], ["inside 96", INSIDE, 96]];
+        const bad = [];
+        for (const [name, cam, size] of cases) for (const s of FB.STATES) if (FP.paintFly(pose(s), cam, size, size).hash !== FP.paintFly(pose(s), cam, size, size, { exact: true }).hash) bad.push(`${name} ${s}`);
+        ok("the bounding boxes lose nothing: for the nine states from six cameras and sizes (default at 160 and at 320, top, side, close, inside the thorax: 54 pictures) the boxed picture and the picture with every primitive tested against every pixel are the same bytes", bad.length === 0, bad.slice(0, 4).join(", "));
+    }
+    // fitCam: the formula the doc comment states, re-derived here from the pose
+    {
+        let worst = 0, n = 0, bad = 0;
+        for (const s of FB.STATES) for (const t of [0.31, 1.7]) {
+            const p = pose(s, t), c = FP.fitCam(p), z = Math.max(0, p.bodyZ), st = Math.max(0, p.wingStroke);
+            const want = [0.75, 0.5, 0.55, 7.6 * (1 + 0.12 * z + 0.1 * st), -0.35 + p.bodyX, p.bodyY, -0.1 + 0.55 * p.bodyZ], got = [c.az, c.el, c.fov, c.dist, ...c.target];
+            for (let i = 0; i < 7; i++) worst = Math.max(worst, Math.abs(want[i] - got[i]));
+            n++; if (!near(want, got)) bad++;
+        }
+        ok("fitCam follows the body and pulls back as the doc comment says: for the nine states at two times the target is (-0.35 + bodyX, bodyY, -0.10 + 0.55 bodyZ) and the distance is 7.6 (1 + 0.12 height + 0.10 stroke), the angles and the field unchanged, to 1e-12", bad === 0, `${n} cameras, worst ${worst.toExponential(1)}`);
+        const low = FP.fitCam({ ...REST, bodyZ: -0.5, wingStroke: -0.3 }), r0 = FP.fitCam(REST);
+        const off = FP.fitCam({ ...REST, bodyX: 0.4, bodyY: -0.3 });
+        ok("a body that has moved in x and y takes the target with it (bodyX 0.4, bodyY -0.3: target (0.05, -0.30, -0.10)) and the camera does not pull back for it", near(off.target, [0.05, -0.3, -0.1]) && off.dist === 7.6);
+        ok("a body below the ground and a negative stroke do not push the camera in (distance 7.6), but the target follows the body down (-0.10 + 0.55 x -0.5); the rest pose is the default camera exactly", low.dist === 7.6 && Math.abs(low.target[2] - (-0.1 - 0.275)) < 1e-12 && near([r0.az, r0.el, r0.fov, r0.dist, ...r0.target], [0.75, 0.5, 0.55, 7.6, -0.35, 0, -0.1]));
+        const flightFold = FP.hashBytes(Buffer.from(FB.STATES.map((s) => [0.31, 1.7].map((t) => { const c = FP.fitCam(pose(s, t)); return [c.az, c.el, c.fov, c.dist, ...c.target].map((v) => Math.round(v * 1e9) / 1e9).join(" "); }).join("|")).join("\n")));
+        ok("the eighteen cameras and one picture through fitCam are the fingerprints pinned here (the flight picture at 1.7 s, 96 x 96)", flightFold === "6b512920" && FP.paintFly(pose("flight", 1.7), FP.fitCam(pose("flight", 1.7)), 96, 96).hash === "c87ee99b", `${flightFold}`);
+    }
+    // the elevation is clamped to +-1.52 rad (straight up or down would make the picture's up undefined)
+    {
+        const a = (el) => FP.paintFly(REST, { ...FP.DEFAULT_CAM, el }, 96, 96);
+        ok("the camera's elevation is clamped to 1.52 rad either way: 1.6 and 1.52 are the same bytes, -1.6 and -1.52 are the same bytes, the two ends differ, and each still paints a fly (covered > 0, no NaN)", a(1.6).hash === a(1.52).hash && a(-1.6).hash === a(-1.52).hash && a(1.52).hash !== a(-1.52).hash && a(1.6).covered > 0 && a(-1.6).covered > 0, `${a(1.52).hash} ${a(-1.52).hash}`);
+    }
+    // sizes: a picture that is not square is the square one cut or stretched in the way the rays say
+    {
+        const cam = FP.DEFAULT_CAM, cols = (r, from, n) => { const o = Buffer.alloc(n * r.height * 4); for (let y = 0; y < r.height; y++) Buffer.from(r.data.buffer, r.data.byteOffset + (y * r.width + from) * 4, n * 4).copy(o, y * n * 4); return o; };
+        const sq = FP.paintFly(REST, cam, 160, 160), wide = FP.paintFly(REST, cam, 240, 160), tall = FP.paintFly(REST, cam, 160, 240), sq240 = FP.paintFly(REST, cam, 240, 240);
+        ok("a picture 240 wide and 160 high is the 160 x 160 picture with 40 more columns each side (the middle 160 columns are the same bytes: the pixels are square and the field is the height's)", Buffer.compare(cols(wide, 40, 160), Buffer.from(sq.data.buffer, sq.data.byteOffset, sq.data.length)) === 0 && wide.width === 240 && wide.height === 160);
+        ok("a picture 160 wide and 240 high is the middle 160 columns of the 240 x 240 picture (the same pixel size, the height's field)", Buffer.compare(Buffer.from(tall.data.buffer, tall.data.byteOffset, tall.data.length), cols(sq240, 40, 160)) === 0 && tall.width === 160 && tall.height === 240);
+        ok("the sizes the page never uses still paint: a 1 x 1 picture holds the colour on the optical axis, the same as the middle pixel of a 3 x 3 and of a 161 x 161 picture, from a camera aimed at the thorax (143, 98, 44); and a 5 x 3 picture has 15 pixels, 60 bytes", (() => {
+            const RP = pose("rest"), T = { ...FP.DEFAULT_CAM, target: [0, 0, 0.1] }, c1 = FP.paintFly(RP, T, 1, 1), c3 = FP.paintFly(RP, T, 3, 3), c161 = FP.paintFly(RP, T, 161, 161), m = (80 * 161 + 80) * 4, e53 = FP.paintFly(RP, T, 5, 3);
+            return c1.mask[0] === 1 && [...c1.data].join() === "143,98,44,255" && [...c3.data.slice(16, 20)].join() === "143,98,44,255" && [...c161.data.slice(m, m + 4)].join() === "143,98,44,255" && e53.data.length === 60 && e53.mask.length === 15;
+        })());
+        const dflt = FP.paintFly(REST), exp = FP.paintFly(REST, FP.DEFAULT_CAM, 160, 160);
+        ok("with no camera and no size a picture is the default camera at 160 x 160", dflt.hash === exp.hash && dflt.width === 160 && dflt.height === 160);
+        const cl = FP.paintFly(REST, CLOSE, 64, 64), n = 64 * 64;
+        ok("a close view fills the frame (distance 1.4: all four corners and 4,095 of 4,096 pixels are the fly), so a hit nearer than one unit from the camera is painted and the first and the last pixel can be painted", cl.mask[0] === 1 && cl.mask[63] === 1 && cl.mask[n - 64] === 1 && cl.mask[n - 1] === 1 && cl.covered === 4095, `${cl.covered}`);
+    }
+    // the background argument
+    {
+        const px = (r, i) => [...r.data.slice(i * 4, i * 4 + 4)].join();
+        const w1 = FP.paintFly(REST, FP.DEFAULT_CAM, 64, 64, { bg: [255, 255, 255] }), w2 = FP.paintFly(REST, FP.DEFAULT_CAM, 64, 64, { bg: [200, 100, 50] }), w3 = FP.paintFly(REST, FP.DEFAULT_CAM, 64, 64, { bg: [0, 0, 0] });
+        ok("the background argument is honoured byte for byte: the corner pixel is (255, 255, 255), (200, 100, 50) or (0, 0, 0) as asked, opaque, and the fly's pixels are the same under each", px(w1, 0) === "255,255,255,255" && px(w2, 0) === "200,100,50,255" && px(w3, 0) === "0,0,0,255" && w1.covered === w2.covered && w2.covered === w3.covered && px(w1, 32 * 64 + 32) === px(w2, 32 * 64 + 32) && px(w2, 32 * 64 + 32) === px(w3, 32 * 64 + 32));
+    }
+    // the planes: mask, part, parts, covered
+    {
+        const PLANE = { rest: "88d1106e:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", groom: "8dae7802:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", walk: "72f0543b:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", feed: "3fbd0bdf:thorax+head+eye+ocellus+proboscis+abdomen+haltere+leg+wing", freeze: "47284e8d:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", sing: "457b24b0:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", takeoff: "312bc10a:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", flight: "4c995439:thorax+head+eye+ocellus+abdomen+haltere+leg+wing", caught: "7667f554:thorax+head+eye+ocellus+abdomen+haltere+leg+wing" };
+        const bad = [], inc = [];
+        for (const s of FB.STATES) {
+            const r = FP.paintFly(pose(s), FP.DEFAULT_CAM, 96, 96), key = FP.hashBytes(Buffer.from(r.part)) + ":" + r.parts.join("+");
+            if (key !== PLANE[s]) bad.push(s);
+            let sum = 0, mism = 0; for (let i = 0; i < r.mask.length; i++) { sum += r.mask[i]; if ((r.part[i] > 0) !== (r.mask[i] === 1)) mism++; }
+            if (sum !== r.covered || mism || new Set(r.parts).size !== r.parts.length || r.part.some((v) => v > r.parts.length)) inc.push(s);
+        }
+        ok("the part plane of every state (which group is nearest at each pixel, and the list of groups in the order met) is the one pinned here, at 96 x 96", bad.length === 0, bad.join(", "));
+        ok("the planes agree with each other in every state: `covered` is the number of mask pixels, a pixel has a part exactly when it is in the mask, no group is listed twice, no pixel names a group that is not listed", inc.length === 0, inc.join(", "));
+        const om = FP.paintFly(FB.poseAt("flight", 0.5, { gait: 1 }), FP.DEFAULT_CAM, 96, 96, { omit: ["wing"] }), wm = FP.paintFly(FB.poseAt("flight", 0.5, { gait: 1 }), FP.DEFAULT_CAM, 96, 96);
+        ok("omit leaves a part group out of the picture and out of the list of groups (flight without the wings: no `wing`, fewer pixels covered)", !om.parts.includes("wing") && wm.parts.includes("wing") && om.covered < wm.covered);
+    }
+    // sixty cameras from a seeded generator, close and far, near and far fields, anywhere around the body: the boxed picture and the exact picture are the same bytes (the boxes' fallback, margins and clamps are read where the six cameras above do not reach)
+    {
+        let seed = 20261223; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+        const bad = []; let n = 0;
+        for (let k = 0; k < 60; k++) {
+            const cam = { az: rnd() * 2 * Math.PI, el: (rnd() * 2 - 1) * 1.5, dist: 0.3 + rnd() * 2.7, fov: 0.3 + rnd() * 0.9, target: [(rnd() * 2 - 1) * 0.9, (rnd() * 2 - 1) * 0.9, (rnd() * 2 - 1) * 0.6] };
+            for (const s of ["rest", "flight"]) { n++; const p = pose(s, 0.2 + 0.1 * k % 1.3); if (FP.paintFly(p, cam, 48, 48).hash !== FP.paintFly(p, cam, 48, 48, { exact: true }).hash) bad.push(`${k}:${s}`); }
+        }
+        ok("the bounding boxes lose nothing from sixty seeded random cameras (distance 0.3 to 3.0, any azimuth, elevation to 1.5, field 0.3 to 1.2, target within the body's reach), at rest and in flight: 120 pictures, boxed equals exact", bad.length === 0, `${n} pictures; ${bad.slice(0, 4).join(", ")}`);
+    }
+    // the depth plane: pinned for the nine states, and analytic for the capsules' end caps
+    {
+        const DEPTHPIN = { rest: "aa69574f", groom: "d1098a31", walk: "c7278cbc", feed: "b1e92804", freeze: "ca0e7150", sing: "58c8a411", takeoff: "90ac3d82", flight: "cb6be5e2", caught: "83ce5c7f" };
+        const key = (r) => { const f = new Float32Array(r.depth.length); for (let i = 0; i < f.length; i++) f[i] = Number.isFinite(r.depth[i]) ? r.depth[i] : -1; return FP.hashBytes(Buffer.from(f.buffer)); };
+        const bad = FB.STATES.filter((s) => key(FP.paintFly(pose(s), FP.DEFAULT_CAM, 96, 96, { depth: true })) !== DEPTHPIN[s]);
+        ok("the depth plane (the distance to the nearest opaque hit, Infinity for none) of every state at 96 x 96 is the one pinned here; and it is absent unless asked for (null)", bad.length === 0 && FP.paintFly(REST).depth === null, bad.join(", "));
+        const probe = (st, part, sgn) => {
+            const ps = FB.poseAt(st, 0.5, { gait: 1 }), q = FB.primitivesOf(ps).find((x) => x.kind === "cap" && x.part === part), d = [q.p1[0] - q.p0[0], q.p1[1] - q.p0[1], q.p1[2] - q.p0[2]], L = Math.hypot(...d), u = d.map((v) => (v * sgn) / L);
+            const cam = { az: Math.atan2(u[1], u[0]), el: Math.asin(u[2]), dist: 3, fov: 0.55, target: [(q.p0[0] + q.p1[0]) / 2, (q.p0[1] + q.p1[1]) / 2, (q.p0[2] + q.p1[2]) / 2] };
+            const r = FP.paintFly(ps, cam, 1, 1, { depth: true });
+            return { group: r.parts[r.part[0] - 1], depth: r.depth[0], want: 3 - L / 2 - q.r };
+        };
+        const f1 = probe("rest", "leg:L1:femur", 1), f2 = probe("rest", "leg:L1:femur", -1), pr = probe("feed", "proboscis", 1);
+        ok("a ray along a limb's axis hits the nearer end cap at the distance the geometry says (camera 3 from the middle; half the length and the radius nearer): the left front femur from either end (2.615) and the proboscis from its tip (2.7857), to 1e-9, and the proboscis is what the pixel shows, not the head behind it",
+            [f1, f2].every((x) => x.group === "leg" && Math.abs(x.depth - x.want) < 1e-9) && pr.group === "proboscis" && Math.abs(pr.depth - pr.want) < 1e-9, `${f1.depth.toFixed(6)} ${f2.depth.toFixed(6)} ${pr.depth.toFixed(6)}`);
+    }
+    // a ray exactly along a limb's axis (the capsule's other branch): the camera is aimed along the limb and its target is the limb's middle, so the middle pixel of a 1 x 1 picture is that ray
+    {
+        const PARA = [
+        ["leg:L1:femur", 1, "leg", "137,105,60"],
+        ["leg:L1:femur", -1, "leg", "48,36,21"],
+        ["leg:R3:tibia", 1, "leg", "30,22,12"],
+        ["leg:R3:tibia", -1, "wing", "172,156,134"],
+        ["haltere:L", 1, "haltere", "82,78,61"],
+        ["haltere:R", -1, "thorax", "135,93,42"],
+    ];
+        const rows = [];
+        for (const [part, sgn, group, rgb] of PARA) {
+            const q = FB.primitivesOf(pose("rest", 0.5)).find((x) => x.kind === "cap" && x.part === part), d = [q.p1[0] - q.p0[0], q.p1[1] - q.p0[1], q.p1[2] - q.p0[2]], L = Math.hypot(...d), u = d.map((v) => (v * sgn) / L);
+            const cam = { az: Math.atan2(u[1], u[0]), el: Math.asin(u[2]), dist: 3, fov: 0.55, target: [(q.p0[0] + q.p1[0]) / 2, (q.p0[1] + q.p1[1]) / 2, (q.p0[2] + q.p1[2]) / 2] };
+            const r = FP.paintFly(pose("rest", 0.5), cam, 1, 1);
+            rows.push(r.mask[0] === 1 && r.parts[r.part[0] - 1] === group && [...r.data.slice(0, 3)].join() === rgb);
+        }
+        ok("a ray along a limb's axis is painted: aimed along each of six limbs (a femur and a tibia from both ends, two halteres), the middle pixel is the group and the colour pinned here (the capsule's end-cap branch, which no ordinary picture enters)", rows.every(Boolean), rows.map((v) => (v ? "1" : "0")).join(""));
+    }
+}
+
+// ============================================================================================================================================
 sec("6. QD1 (a hard row), QD2, QD3: THE RECORDED EPISODES AND THEIR TIMELINES");
 const TLPIN = { "reflex/1": "b09ab4e8", "fleeAll/1": "f0fc462d", "freeze/1": "7531e16f", "hide/1": "a824c1bd", "reflex/2": "0cd1da24", "fleeAll/2": "516060c6", "freeze/2": "187ae00d", "hide/2": "f645e4c6", "reflex/3": "fe23d3ca", "fleeAll/3": "7435ce1d", "freeze/3": "9a22aa5a", "hide/3": "3faa3a12" };
 const TICKPIN = { "reflex/1": 161, "fleeAll/1": 161, "freeze/1": 42, "hide/1": 161, "reflex/2": 161, "fleeAll/2": 161, "freeze/2": 40, "hide/2": 161, "reflex/3": 21, "fleeAll/3": 21, "freeze/3": 27, "hide/3": 161 };

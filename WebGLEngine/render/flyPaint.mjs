@@ -3,7 +3,7 @@
 // THE FLY PAINTER (registered before this was written: docs/fly-avatar.md, Round Q). A pose of render/flyBody.mjs becomes pixels with no GPU and no canvas API:
 // every primitive is ray-cast only over its own screen box, with a depth buffer; the flat wings are blended over what lies behind them, back to front.
 //
-//   paintFly(pose, cam, width, height, { bg })   { width, height, data (RGBA bytes, opaque), mask (1 where a primitive was hit), covered, hash }
+//   paintFly(pose, cam, width, height, { bg, omit, exact, depth })   { width, height, data (RGBA bytes, opaque), mask (1 where a primitive was hit), part, parts, covered, hash, depth (null, or with `depth` the distance to the nearest opaque hit per pixel, Infinity for none) }
 //   DEFAULT_CAM, TOP_CAM, SIDE_CAM               the cameras the page offers: { az, el, dist, fov, target }
 //   fitCam(pose, cam)                            the camera following the body a little and pulling back as it rises and beats its wings
 //   hashBytes(bytes)                             a 32-bit FNV-1a fold as 8 hex digits: the same in node and in a page
@@ -53,11 +53,16 @@ function raysOf(cam, w, h) {
     rayKey = key; rayDirs = d; return d;
 }
 
-/** The pixel box of a bounding sphere (centre c, radius R) seen from the camera, widened a little: [x0, y0, x1, y1] clipped to the picture, or the whole picture. */
+/** The pixel box of a bounding sphere (centre c, radius R) seen from the camera, widened a little: [x0, y0, x1, y1] clipped to the picture, or the whole picture.
+ *  The sphere's centre is `th0` off the optical axis and the sphere fills a cone of half-angle `al`; in the image plane (tangent units) the cone reaches from tan(th0 - al) to tan(th0 + al) along the way out from the middle
+ *  and tan(al) / cos(th0) across it, which is more than the centre's own size once the field is wide (the first version took the on-axis size times 1.2 and cut an abdomen at a field of 1.05 rad). */
 function boxOf(B, c, R, w, h, th) {
     const v = sub(c, B.pos), z = dot(v, B.f), dist = Math.hypot(v[0], v[1], v[2]);
     if (z <= R * 1.05 || dist <= R * 1.05) return [0, 0, w - 1, h - 1];
-    const k = (h / 2) / th, sx = w / 2 + dot(v, B.r) / z * k, sy = h / 2 - dot(v, B.u) / z * k, rho = k * R / Math.sqrt(dist * dist - R * R) * 1.2 + 2;
+    const ct = z / dist, th0 = Math.acos(Math.min(1, ct)), al = Math.asin(R / dist);
+    if (th0 + al >= 1.5) return [0, 0, w - 1, h - 1];
+    const k = (h / 2) / th, sx = w / 2 + dot(v, B.r) / z * k, sy = h / 2 - dot(v, B.u) / z * k;
+    const out = Math.tan(th0 + al) - Math.tan(th0), inn = Math.tan(th0) - Math.tan(th0 - al), rho = k * Math.max(out, inn, Math.tan(al) / ct) * 1.1 + 2;
     return [Math.max(0, Math.floor(sx - rho)), Math.max(0, Math.floor(sy - rho)), Math.min(w - 1, Math.ceil(sx + rho)), Math.min(h - 1, Math.ceil(sy + rho))];
 }
 
@@ -76,8 +81,8 @@ export function fitCam(pose, cam = DEFAULT_CAM) {
 
 let zbuf = new Float64Array(0), cbuf = new Float64Array(0);
 
-/** Paint a pose. `cam` defaults to DEFAULT_CAM. The picture is opaque; `mask` marks the pixels a primitive covers (a wing counts). `omit` is a list of part-name prefixes left out (a way to see the picture without the wings); `part` is, per pixel, 0 for the background or 1 + the index in `parts` of the part that is nearest there (a wing, which is drawn over what is behind it, counts as the wing). */
-export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { bg = BG, omit = null } = {}) {
+/** Paint a pose. `cam` defaults to DEFAULT_CAM. The picture is opaque; `mask` marks the pixels a primitive covers (a wing counts). `omit` is a list of part-name prefixes left out (a way to see the picture without the wings); `exact` tests every primitive against every pixel with no bounding boxes (slow: the oracle the gate compares the boxed picture with, which must be the same bytes); `depth` also returns the distance to the nearest opaque hit at each pixel (a wing does not write it); `part` is, per pixel, 0 for the background or 1 + the index in `parts` of the part that is nearest there (a wing, which is drawn over what is behind it, counts as the wing). */
+export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { bg = BG, omit = null, exact = false, depth = false } = {}) {
     const w = width | 0, h = height | 0, B = basis(cam), th = Math.tan(cam.fov / 2), dirs = raysOf(cam, w, h), n = w * h;
     const prims = omit ? primitivesOf(pose).filter((q) => !omit.some((o) => q.part.startsWith(o))) : primitivesOf(pose);
     if (zbuf.length < n) { zbuf = new Float64Array(n); cbuf = new Float64Array(n * 3); }
@@ -85,7 +90,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
     const pid = (name) => { const g = name.split(":")[0]; let k = parts.indexOf(g); if (k < 0) { k = parts.length; parts.push(g); } return k + 1; };
     zb.fill(Infinity, 0, n);
     for (let i = 0; i < n; i++) { rgb[i * 3] = bg[0] / 255; rgb[i * 3 + 1] = bg[1] / 255; rgb[i * 3 + 2] = bg[2] / 255; }
-    const O = B.pos, ox = O[0], oy = O[1], oz = O[2], plates = [];
+    const O = B.pos, ox = O[0], oy = O[1], oz = O[2], plates = [], boxFor = exact ? () => [0, 0, w - 1, h - 1] : (c, R) => boxOf(B, c, R, w, h, th);
     for (const q of prims) {
         if (q.kind === "plate") { plates.push(q); continue; }
         const pq = pid(q.part);
@@ -94,7 +99,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
             const ocx = ox - q.c[0], ocy = oy - q.c[1], ocz = oz - q.c[2];
             const al0 = (ocx * a0[0] + ocy * a0[1] + ocz * a0[2]) * i0, al1 = (ocx * a1[0] + ocy * a1[1] + ocz * a1[2]) * i1, al2 = (ocx * a2[0] + ocy * a2[1] + ocz * a2[2]) * i2;
             const C = al0 * al0 + al1 * al1 + al2 * al2 - 1, R = Math.sqrt(Math.max(1 / i0, 1 / i1, 1 / i2));
-            const [x0, y0, x1, y1] = boxOf(B, q.c, R, w, h, th);
+            const [x0, y0, x1, y1] = boxFor(q.c, R);
             for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
                 const idx = py * w + px, di = idx * 3, dx = dirs[di], dy = dirs[di + 1], dz = dirs[di + 2];
                 const b0 = (dx * a0[0] + dy * a0[1] + dz * a0[2]) * i0, b1 = (dx * a1[0] + dy * a1[1] + dz * a1[2]) * i1, b2 = (dx * a2[0] + dy * a2[1] + dz * a2[2]) * i2;
@@ -112,7 +117,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
             const oax = ox - p0[0], oay = oy - p0[1], oaz = oz - p0[2], baoa = bax * oax + bay * oay + baz * oaz, oaoa = oax * oax + oay * oay + oaz * oaz;
             const o1x = ox - p1[0], o1y = oy - p1[1], o1z = oz - p1[2], o1o1 = o1x * o1x + o1y * o1y + o1z * o1z, C = baba * oaoa - baoa * baoa - rr * baba;
             const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2], R = Math.sqrt(baba) / 2 + r;
-            const [x0, y0, x1, y1] = boxOf(B, mid, R, w, h, th);
+            const [x0, y0, x1, y1] = boxFor(mid, R);
             for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
                 const idx = py * w + px, di = idx * 3, dx = dirs[di], dy = dirs[di + 1], dz = dirs[di + 2];
                 const bard = bax * dx + bay * dy + baz * dz, rdoa = dx * oax + dy * oay + dz * oaz;
@@ -144,7 +149,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
     for (const q of plates) {
         const pq = pid(q.part);
         const Lu = Math.hypot(q.u[0], q.u[1], q.u[2]), Lv = Math.hypot(q.v[0], q.v[1], q.v[2]), un = [q.u[0] / Lu, q.u[1] / Lu, q.u[2] / Lu], vn = [q.v[0] / Lv, q.v[1] / Lv, q.v[2] / Lv];
-        const [x0, y0, x1, y1] = boxOf(B, q.c, Math.max(Lu, Lv), w, h, th), on = (q.c[0] - ox) * q.n[0] + (q.c[1] - oy) * q.n[1] + (q.c[2] - oz) * q.n[2];
+        const [x0, y0, x1, y1] = boxFor(q.c, Math.max(Lu, Lv)), on = (q.c[0] - ox) * q.n[0] + (q.c[1] - oy) * q.n[1] + (q.c[2] - oz) * q.n[2];
         const k = 0.78 + 0.22 * Math.abs(dot(q.n, LIGHT)), a = q.alpha, ia = 1 - a, cr = q.color[0] * k * a, cg = q.color[1] * k * a, cb = q.color[2] * k * a;
         for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
             const idx = py * w + px, di = idx * 3, dx = dirs[di], dy = dirs[di + 1], dz = dirs[di + 2], dn = dx * q.n[0] + dy * q.n[1] + dz * q.n[2];
@@ -161,5 +166,5 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
         data[i * 4] = Math.round(Math.min(1, Math.max(0, rgb[i * 3])) * 255); data[i * 4 + 1] = Math.round(Math.min(1, Math.max(0, rgb[i * 3 + 1])) * 255);
         data[i * 4 + 2] = Math.round(Math.min(1, Math.max(0, rgb[i * 3 + 2])) * 255); data[i * 4 + 3] = 255; covered += mask[i];
     }
-    return { width: w, height: h, data, mask, part, parts, covered, hash: hashBytes(data) };
+    return { width: w, height: h, data, mask, part, parts, covered, hash: hashBytes(data), depth: depth ? Float64Array.from(zb.subarray(0, n)) : null };
 }
