@@ -22,7 +22,7 @@
 //     RD1 "the counts are pinned" RED BY NAME, and the "ten edits undone" row of RB1 red (the file is not what it was); Round Q's gate stayed green (the bytes did not change), so ONLY the counts see a slower painter with the same
 //     picture. (My first try replaced the function's own definition too, a syntax error that proved nothing; redone on the call site alone.)
 //  B. THE TEXT MODULE'S NEW LINES, by hand (the mutation harness has six sites in all of ui/flyAvatarText.mjs, none in the new lines: they are template strings): eight; the extras joined with "or", only the first trained fly
-//     described, and the reflex wording changed went 0 RED FIRST in both pure gates; three rows were added (the SW text rows) and each of the eight now goes red by name (T1, T5, T6, T8 on those rows; T2 on RB2, T3 T4 T7 on RB6).
+//     described, the reflex wording changed and the RECORDED wording changed went 0 RED FIRST in both pure gates (T1, T5, T6, T8); three rows were added (the SW text rows) and each of the eight now goes red by name (T1, T5, T6, T8 on those rows; T2 on RB2, T3 T4 T7 on RB6).
 //  C. MUTATION SWEEPS, one mutation at a time over each file against this gate (Round Q's gate beside it for the painter and the drive); sites = the harness's operator, constant and comparison sites:
 //       render/flyGlow.mjs            60 sites: 53 killed, 7 survived -> 6 killed by SW rows; 1 left, EQUIVALENT (m > top becomes m >= top assigns the same value)
 //       tools/ship/flyAvatarBake.mjs  25 sites (1 invalid): 12 killed, 12 survived -> 7 killed by SW rows; 5 left: the extras' kind test (EQUIVALENT: both extras are seed 4), the mismatch exit code 1 to 2 (EQUIVALENT for "a mismatch
@@ -152,7 +152,7 @@ for (const r of rec.runs) counts[r.key] = FA.timelineOf(r.ep).counts;
         baked.episodes["FLY/2"].timeline === TLPIN["reflex/2"] && baked.episodes["FLY/3"].timeline === TLPIN["reflex/3"] && baked.episodes["GF/1"].timeline === TLPIN["reflex/1"] && baked.episodes["GF/2"].timeline === TLPIN["reflex/2"] && baked.episodes["GF/3"].timeline === TLPIN["reflex/3"] && baked.episodes["FLY/1"].timeline !== TLPIN["reflex/1"]
         && baked.episodes["FLY/4"].timeline !== baked.episodes["GF/4"].timeline);
     ok("RA5: the baked file is at most 60 KB, ASCII, and parses as JSON with the format the module reads", onDisk.length <= 60 * 1024 && /^[\x00-\x7f]*$/.test(onDisk) && JSON.parse(onDisk).format === BK.FORMAT && JSON.parse(onDisk).decimals === 3, `${onDisk.length} bytes`);
-    REPORT.table("RA5: the baked file", ["bytes", "limit", "episodes"], [[onDisk.length, 60 * 1024, Object.keys(baked.episodes).length]]);
+    REPORT.table("RA5: the baked file", ["what", "value"], [["bytes", onDisk.length], ["limit in bytes", 60 * 1024], ["episodes", Object.keys(baked.episodes).length]]);
 }
 
 // ============================================================================================================================================

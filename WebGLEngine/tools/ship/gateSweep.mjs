@@ -17563,6 +17563,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round Q added (the fly avatar: its pure gate for the body, the painter, the activity rule and the drive; its Run gate for the page in headless Chromium and the real switch), each run ALONE and serially on 2026-12-23 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 4770 and 24593 ms in the order flyAvatar, flyAvatarRun; the Run gate's page paints with a 2D canvas and needs no GPU, so a rig read adds nothing to it). Each was sabotage-swept in its own header: the pure gate by a mutation harness over its four modules (1610 mutations; after the rows the survivors are 5 in the drive, 5 in the activity rule, 7 in the body and 69 in the painter, every one judged one by one in the header), the Run gate by 22 hand sabotages of the page, the drive, the switch and the painter, three of them 0 red on the first pass and mended with rows, one of them a real bug in the drive (a replay dropped when a frame's clock precedes its start). Recorded by me, not on Keith's direction.",
     }),
+    since674: Object.freeze({
+        at: "Round R, 2026-12-23", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAvatarR-selfcheck.mjs",
+            "tools/ship/flyAvatarRRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round R added (the fly avatar's second round: its pure gate for the trained episodes, the circuit glow, the placement adapter, the cost reading and the house rows; its Run gate for the page in headless Chromium: the picker, the play button, the glow box and the neural message), each run ALONE and serially on 2026-12-23 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 16829 and 26006 ms in the order flyAvatarR, flyAvatarRRun; the page paints with a 2D canvas and needs no GPU, so a rig read adds nothing to the page half). Each was sabotage-swept in its own header: the pure gate by mutation sweeps of this round's new modules and new lines (558 mutations in the first pass; after 28 rows added for the survivors, 23 survive, each judged one by one: 1 in the glow, 2 in the bake tool, 4 in the drive, all equivalent, and 16 in the placement adapter, 14 equivalent and 2 on an asin clamp that no case in 16,000 cameras reaches, said to be untested), eight hand sabotages of the text module's new lines (four 0 red first) and the painter's ray tests widened (red by name on RD1's pinned counts); the Run gate by 18 hand sabotages of the page, the drive and the glow module, two of them 0 red on the first pass (one a gap in the gate's own order of play, one an equivalent mutant) and mended. Recorded by me, not on Keith's direction.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

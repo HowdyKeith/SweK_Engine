@@ -3201,7 +3201,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
   "tools/ship/winPathNative-selfcheck.mjs": 353,
   "tools/ship/flyAvatar-selfcheck.mjs": 4770,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6284,7 +6286,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": 0,
   "tools/ship/winPathNative-selfcheck.mjs": 0,
   "tools/ship/flyAvatar-selfcheck.mjs": 0,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": 0
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9367,7 +9371,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
   "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:37.061Z",
   "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
-  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z"
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12426,7 +12432,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": 600000,
   "tools/ship/winPathNative-selfcheck.mjs": 300000,
   "tools/ship/flyAvatar-selfcheck.mjs": 600000,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": 600000
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15504,7 +15512,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": true,
   "tools/ship/winPathNative-selfcheck.mjs": true,
   "tools/ship/flyAvatar-selfcheck.mjs": true,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": true
+  "tools/ship/flyAvatarRun-selfcheck.mjs": true,
+  "tools/ship/flyAvatarR-selfcheck.mjs": true,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18946,7 +18956,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
   "tools/ship/winPathNative-selfcheck.mjs": 353,
   "tools/ship/flyAvatar-selfcheck.mjs": 4770,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21925,7 +21937,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
   "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:37.061Z",
   "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
-  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z"
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36196,6 +36210,12 @@
   ],
   "tools/ship/flyAvatarRun-selfcheck.mjs": [
    24593
+  ],
+  "tools/ship/flyAvatarR-selfcheck.mjs": [
+   16829
+  ],
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": [
+   26006
   ]
  },
  "contended": {
@@ -39175,7 +39195,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": false,
   "tools/ship/winPathNative-selfcheck.mjs": false,
   "tools/ship/flyAvatar-selfcheck.mjs": false,
-  "tools/ship/flyAvatarRun-selfcheck.mjs": false
+  "tools/ship/flyAvatarRun-selfcheck.mjs": false,
+  "tools/ship/flyAvatarR-selfcheck.mjs": false,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42258,7 +42280,9 @@
   "tools/ship/spriteStackPRun-selfcheck.mjs": "alone",
   "tools/ship/winPathNative-selfcheck.mjs": "alone",
   "tools/ship/flyAvatar-selfcheck.mjs": "alone",
-  "tools/ship/flyAvatarRun-selfcheck.mjs": "alone"
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

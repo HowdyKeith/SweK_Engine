@@ -387,6 +387,12 @@ export const RECORDED = Object.freeze({
         // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 236 -> 236, two ARRIVED and two PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs (Rounds R and S's hand-run commands, merged from claude/swek-engine-upgrade-ugijhw; only their gates import them, and a gate is never a non-gate importer); recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, deleted above: tools/ship/subFleetStudy.mjs and tools/ship/subTerrainStudy.mjs, now imported by the keel-stall studies the merge brought (subFleetShortStudy, subRoughFloorStudy).
         "tools/ship/vpxLoopR.mjs",
         "tools/ship/vpxLoopS.mjs",
+        // 2026-12-23 (Round R, the fly avatar's second round) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 236 -> 239, three ARRIVED, none paid down. ARRIVED: render/flyPlace.mjs (the placement and camera
+        // adapter of the fly body interface, written against the escape environment's frames because the fly world the other chats are building is not in this tree: a module WAITING FOR ITS CALLER, not forgotten), and
+        // tools/ship/flyAvatarBake.mjs and tools/ship/flyAvatarCost.mjs (hand-run COMMANDS, called by their gate and by prose only). Recorded by name here, by me, not on Keith's direction, and NOT wired.
+        "render/flyPlace.mjs",
+        "tools/ship/flyAvatarBake.mjs",
+        "tools/ship/flyAvatarCost.mjs",
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     // 2026-12-18 (v4950) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 481 -> 422. 62 PAID DOWN, and their names are deleted from the set below so a re-arrival is a red and not a
@@ -572,7 +578,6 @@ export const RECORDED = Object.freeze({
         "tools/rigWorklist.mjs",
         "tools/roundhouse/androidRunner.mjs",
         "tools/roundhouse/androidVerdict.mjs",
-        "tools/roundhouse/applyStaged.mjs",
         "tools/roundhouse/backendRotation.mjs",
         "tools/roundhouse/capabilityCard.mjs",
         "tools/roundhouse/claimTrace.mjs",
@@ -865,6 +870,12 @@ export const RECORDED = Object.freeze({
         // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 429 -> 428, two ARRIVED and three PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs, Rounds R and S's hand-run commands (merged from claude/swek-engine-upgrade-ugijhw), whose only callers are their gates and prose, as vpxProbe's were at Round I; recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, each by a real import the merge brought, deleted above so a re-arrival is a red: tools/ship/vpxProbe.mjs (vpxLoopR.mjs imports it), tools/ship/subFleetStudy.mjs (subFleetShortStudy.mjs and subFleetHoldStudy.mjs import it) and tools/ship/subTerrainStudy.mjs (subRoughFloorStudy.mjs imports it).
         "tools/ship/vpxLoopR.mjs",
         "tools/ship/vpxLoopS.mjs",
+        // 2026-12-23 (Round R, the fly avatar's second round) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 428 -> 429, two ARRIVED and one PAID DOWN. ARRIVED: tools/ship/flyAvatarBake.mjs (the command that bakes
+        // the trained flies' episodes into the file the page fetches) and tools/ship/flyAvatarCost.mjs (the command that reads the painter's cost against a reference loop), hand-run COMMANDS whose only callers are their
+        // gates and prose (a gate is never a non-gate importer); recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/roundhouse/applyStaged.mjs, deleted from the set so a re-arrival is a red;
+        // I did not touch it and do not know which change gave it its readers (it has non-gate importers under ai-bridge/ and tools/ship/); the set follows the reading, as at v4950.
+        "tools/ship/flyAvatarBake.mjs",
+        "tools/ship/flyAvatarCost.mjs",
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.

@@ -1098,8 +1098,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-22 (the card's state at GPU timing runs): +1 gate, cardState, the shared spelling: 3097/3062/3011/2896 -> 3098/3063/3012/2897. Read off the gate's own DRIFTED line (gates 3097 -> 3098, usesOk 3062 -> 3063, definesOk 3011 -> 3012, nameFirst 2896 -> 2897).
     // 2026-12-22 (LPLC2's onset term): +1 gate, lplc2Onset, the shared spelling: 3098/3063/3012/2897 -> 3099/3064/3013/2898; distinctDefinitions 67 held. Read off the gate's own DRIFTED line.
     // 2026-12-23 (Round Q, the fly avatar): +2 gates, flyAvatar and flyAvatarRun, the shared spelling: 3099/3064/3013/2898 -> 3101/3066/3015/2900; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3099 -> 3101, usesOk 3064 -> 3066, definesOk 3013 -> 3015, nameFirst 2898 -> 2900).
-    gates: 3101, usesOk: 3066, definesOk: 3015, importsOk: 0,
-    distinctDefinitions: 67, nameFirst: 2900, condFirst: 100, unknownSignature: 66,
+    // 2026-12-23 (Round R, the fly avatar's second round): +2 gates, flyAvatarR and flyAvatarRRun, the shared spelling: 3101/3066/3015/2900 -> 3103/3068/3017/2902; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3101 -> 3103, usesOk 3066 -> 3068, definesOk 3015 -> 3017, nameFirst 2900 -> 2902).
+    gates: 3103, usesOk: 3068, definesOk: 3017, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2902, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

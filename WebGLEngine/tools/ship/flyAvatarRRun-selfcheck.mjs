@@ -116,7 +116,7 @@ else {
             const rp = seenEmbed.filter((s) => s.source === "replay");
             ok("RB5: the embedded page does not glow by default: during a GF replay window.__fly.glow is null and glowOn false, and the page's picture is the modules' picture with no tint, byte for byte", rp.length >= 4 && rp.every((s) => s.glow === null && s.glowOn === false && s.hash === pictureOf(s, null)), `${rp.length} snapshots`);
             ok("RA5/RB5: no page error, nothing requested outside this origin, no *.jsonl result file and no request but the page's own modules and the one baked file", rec.errors.length === 0 && rec.outside.length === 0 && !rec.urls.some((u) => /\.jsonl/.test(u)) && rec.urls.every((u) => /\/fly-avatar\.html|\/(render|ui)\/fly[A-Za-z]+\.(mjs|json)|\/brain\//.test(u.replace(origin, "")) || /favicon/.test(u)), rec.errors.concat(rec.outside).join(" | ").slice(0, 300) + ` | ${rec.urls.filter((u) => /\/brain\//.test(u)).length} brain modules`);
-            REPORT.table("RA5: the embedded page's requests", ["requests", "at load", "of the baked file", "outside the origin"], [[rec.urls.length, loadUrls.length, asked2, rec.outside.length]]);
+            REPORT.table("RA5: the embedded page's requests", ["what", "count"], [["all requests in the run", rec.urls.length], ["at load", loadUrls.length], ["of the baked file", asked2], ["outside the origin", rec.outside.length]]);
             await ctx.close();
         }
         {
