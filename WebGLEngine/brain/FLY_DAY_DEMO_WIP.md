@@ -4144,6 +4144,19 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
   - **It lists an x vector and a y vector** with the upload. Dryad's listing has neither. The file's 1,400 bytes beyond the values look too few to hold them as well (an inference), and `tools/plumeToRaw.py` will list the file's top-level datasets at the run. The port uses the code's axes (19.1).
   - **Nothing in it changes 19.2 or 19.3,** by my reading, so the run goes ahead as 19.5 says.
 
+**The run stopped at the converter (2026-12-23, said first).** `python3 -I tools/plumeToRaw.py <the file> <a new, empty directory>` ran from a clean tree at e419ce957, with nothing else running. It took 45.1 s and exited 2, writing nothing. Its lines:
+- `source 10302017_10cms_bounded_2.h5: 2525646200 bytes, sha256 a45d85c0…`, the download's;
+- `/dataset2: dataset (3600, 406, 216) float64`, the file's only top-level object;
+- `STOP: no dataset /dataset_1`.
+
+**So the deposit's file is not the code's, as 19.2 accepts it.**
+- Its one dataset is `/dataset2`, not `/dataset_1`. h5py shows it as (3600, 406, 216), not (3600, 216, 406). MATLAB's reader would give it as [216 406 3600] against the code's [406 216 3600] (computed: the reverse of h5py's order).
+- Its two axes of space are stored in the other order. By the README's 216 × 406 pixels (x by y), the file holds frames, then rows (y), then columns (x). That is an inference from the sizes.
+- The x and y vectors the README lists are not in it.
+- **No value was read.** The converter stops before it reads any, and it printed only the dataset's name, shape and type.
+
+**As 19.5 says, the stage stops here, before any run.** Going on needs an amendment, registered before any value is read. For example: accept `/dataset2` at (3600, 406, 216), read the value at row y, column x, frame t from h5py's [t − 1, y − 1, x − 1], and have the converter write the code's order. AXES, as registered, would then test the rows' direction. Whether to amend is Keith's call.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
