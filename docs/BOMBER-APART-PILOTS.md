@@ -134,3 +134,12 @@ Bombers shot down of 128, and trainers lost to each other of 384 (in brackets):
 - Readings 1 (97), 5 (92), 6 (96) and 7 (97): shown.
 - Readings 2 (85), 3 (95) and 4 (97), that it helps: shown.
 - No arm unflyable (95): held.
+
+## KEITH'S CALL 2026-12-23: "Switch to middle"
+
+**On `bomber.html`, picking one of the five pilots not trained to fight sets `middle` gunners on the hand gunner's rule,** the fight PD, FLYER and GFLYER flew here. They can still be changed after.
+- **Leaving those pilots puts back the gunners that were there before,** for a pilot trained to fight or for the jet. The fruit fly trained to fight and two jets beat `middle` gunners too often for a fair fight (`docs/BOMBER-TRAINER-SKILLS.md`, `docs/BOMBER-JET-SKILLS.md`). Gunners picked by hand in between stay.
+- **Going from one of the five to another changes nothing.**
+- **A link that names one of those pilots** (`?f=pd`) and no gunners opens on them too. A link that names a hand or a sight gets what it names.
+- **The page's opening fight does not change.**
+- The number of trainers stays what was set, and the fair fight was flown with three.
