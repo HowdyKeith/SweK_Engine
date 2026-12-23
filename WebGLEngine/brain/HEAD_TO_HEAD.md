@@ -8767,3 +8767,50 @@ F. HEAT MOVES IT: 25%.
 G. WAITING, NOT SLOWER: 65%.
 H. THE FORM IS FREE: 85%.
 I. ALONE's 300-step median is within 30% of H183's arm B (that is, the partner arms explain most of the gap): 60%.
+
+## Round H184, RESULT (run 2026-12-23 on Greener, nvidia / pascal / D3D12 driver version 32.0.15.8180, 309 s)
+**VERDICT: NOT MIX MOVES IT; NOT LAB IS H181's; QUAD IS H183's; NOT LATER COSTS MORE; NOT HEAT MOVES IT; NOT WAITING, NOT SLOWER; THE FORM IS FREE.**
+
+All five validity checks passed: a hardware adapter; 4 of 4 cells ran all six mixes to 300 steps, finite and on their pins; in every mix the
+arm under test ended each of its first 150 steps bit-for-bit where ALONE did; stamping moved neither the trajectory nor the median by more
+than 10% (0.3% to 6.7%); and the load phase ran its 180 s, taking 43,364 steps.
+
+| cell | ALONE | GRAM | PAIR | QUAD | LAB | LATE | spread | GPU, ALONE -> LAB |
+|---|---|---|---|---|---|---|---|---|
+| HANG 5  | 4.91 | 4.64 | 4.39 | 4.56 | 4.73 | 4.80 | 1.12x | 2.29 -> 2.29 |
+| HANG 20 | 9.79 | 9.44 | 9.66 | 9.79 | **17.05** | 9.71 | 1.76x | 4.85 -> **10.09** |
+| TWIST 5 | 2.48 | 2.54 | 2.63 | 2.51 | 2.47 | 2.47 | 1.06x | 0.85 -> 0.92 |
+| TWIST 20 | 7.61 | 7.59 | 7.57 | 7.58 | **9.24** | 7.61 | 1.22x | 3.41 -> 4.65 |
+
+ms a step, the median of 300. ALONE has nothing beside it; GRAM swaps only H182's edge form; PAIR adds the no-contact arm; QUAD is H183's
+four arms; LAB puts H181's and H179's own partner, the lab's per-iteration path, beside it; LATE repeats ALONE after the load phase.
+
+**The four candidates this round registered, and what became of them.**
+- **The arms beside it: NO.** ALONE, with nothing beside it at all, lands within 30% of H183's own reading in **4 of 4** cells (22%, 25%,
+  14%, 24%), and QUAD, which rebuilds H183's four arms, does the same (29%, 23%, 12%, 25%). H183's numbers come back whatever is beside it.
+- **H182's edge form: NO, 4 of 4.** GRAM is within 10% of ALONE in every cell, and its GPU pass is the same to three figures.
+- **The run's length and the card's heat: NO, 0 of 4.** After 180 s of continuous load -- 43,364 steps of the same binding -- LATE came back
+  within 2% of ALONE in every cell. Three minutes of load does not slow this card.
+- **Waiting rather than running: NO, 0 of 4.** Where the wall clock did move, the GPU's own clock moved with it and further: HANG 20's pass
+  went 4.85 -> 10.09 ms (2.08x) under a 1.76x wall reading, TWIST 20's 3.41 -> 4.65 (1.36x) under 1.22x. The step was not queued behind the
+  partner; its own pass took longer.
+
+**So the arrangement is not what separates the rounds, and the stale side is the older one.** LAB rebuilds H181's own arrangement exactly,
+and it reproduces H181's number in **1 of 4** cells (HANG 20, 28% out) and misses in three (HANG 5 62%, TWIST 5 49%, TWIST 20 47%). The
+same four cells reproduce H183's numbers from any arrangement, including none. H183's readings are the ones that come back; H181's and
+H179's are not, so the 26-49% gap H183 could not be weighed against was a comparison with numbers that no longer reproduce on this card.
+This does NOT settle what changed: the only commits touching the device step between the two runs were the lab scene taking the device step
+(6634feb90) and H183's own counter and probe (78e1f51ff), and neither plausibly halves a step. That is open and this round does not answer it.
+
+**What the GPU clock also showed, which nothing asked for.** About half of each step is outside the pass in every cell: 2.29 of 4.91 ms on
+HANG 5, 4.85 of 9.79 on HANG 20, 0.85 of 2.48 on TWIST 5, 3.41 of 7.61 on TWIST 20. The rest is submission, the mapped readback and the
+host. So a step's wall time on this card runs about twice its GPU work, and the two must not be read as the same measurement.
+
+**Corrections.** H183's NOT WEIGHED stands as recorded -- its check 4 did fail -- but the reading beneath it is sounder than that verdict
+suggested: its base times reproduce 4 of 4 here, and the bar it failed was pointed at H181's and H179's. I had also said, when the last round
+came back, that the partner arms were the thing to look at first; they are not, and ALONE says so in every cell.
+
+**Predictions, graded: 5 of 9.** A the five checks pass (70%) HIT; B MIX MOVES IT (85%) MISS, 1 of 4; C LAB IS H181's (70%) MISS, 1 of 4;
+D QUAD IS H183's (75%) HIT, 4 of 4; E LATER COSTS MORE (45%) MISS, 0 of 4; F HEAT MOVES IT (25%) HIT as a no, 0 of 4; G WAITING, NOT SLOWER
+(65%) MISS, 0 of 4 -- the GPU clock moved with the wall clock; H THE FORM IS FREE (85%) HIT, 4 of 4; I ALONE within 30% of H183's arm B (60%)
+HIT, 4 of 4.

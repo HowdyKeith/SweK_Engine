@@ -323,10 +323,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-arm-mix-reference",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-23 by H184 (brain/HEAD_TO_HEAD.md): none of the four candidates. The arms beside it are not the cause -- ALONE, with nothing beside it, lands within 30% of H183's own reading in 4 of 4 cells and QUAD rebuilds H183's arms to the same -- H182's edge form is free 4 of 4, 180 s and 43,364 steps of load moved nothing 0 of 4, and where the wall clock did move the GPU's own pass moved further (HANG 20: 2.08x against 1.76x), so it was not queueing. H181's own arrangement reproduces H181's number in 1 of 4 cells. H183's readings come back and H181's and H179's do not.",
         what: "H183 came out NOT WEIGHED: its four arms all ran 26-49% faster than H181 and H179 timed the same bindings, the no-contact arm included, so its shares cannot be tied to either round's medians. Which of the two candidates moved the times -- what the arm is interleaved against, or how long the run is?",
         how: "On Greener, time the device step with self-contact on in three mixes of the same 150 steps: alone, interleaved with a second device step, and interleaved with the lab's per-iteration path as H179's runSheet does, then the two-arm mix again after ten minutes of load so the card is hot. One rig job, four cells of H183's own (HANG and TWIST at 5 and 20). The bar: whichever mix reproduces H181's medians within 30% is the reference H183's arms must be re-graded against, and the round says plainly if none does.",
         why: "H181, H179 and H183 cannot be compared with each other until this is settled, and any fix for the search cost would be designed on one of their numbers.",
+    },
+    {
+        id: "nedo-older-rounds-stale",
+        blocker: "OPEN",
+        what: "H184 showed that H183's step times reproduce from any arrangement (4 of 4 cells, nothing beside it included) while H181's and H179's do not come back even from H181's own arrangement (1 of 4). The commits between the two runs do not account for it: the only ones touching the device step between the two runs were the lab scene taking the device step (6634feb90) and H183's own counter and probe (78e1f51ff), and neither plausibly halves a step. So either those two rounds' numbers were taken under something this tree no longer does, or the card was in a state those runs did not record.",
+        how: "On Greener, check out the commit H181 and H182 ran from and time the four pairless cells again, unchanged, with the GPU clock this round added; then the same cells at HEAD. Same card, same session, interleaved, so the two trees are read against each other rather than against a record. Register first what difference counts as the tree's and what as the run's, and read the card's clocks and temperature before each cell if the driver will give them.",
+        why: "Three rounds of step times (H179, H181, H183) rest on numbers that do not reproduce, and every future comparison on this card has to know which of them to believe. It is also the one candidate H184 could not vary.",
     },
     {
         id: "nedo-hang-contact-cost",
