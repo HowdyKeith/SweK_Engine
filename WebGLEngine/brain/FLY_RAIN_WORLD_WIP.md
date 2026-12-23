@@ -787,3 +787,44 @@ It is earliest (183 to 189) with the sun within about 60 degrees of standing beh
 ### 8.6 On the page
 
 "Its shadow" is on when `rain-garden.html` opens. "Diving at it" sends the predator from 30 degrees up, where one can see the shadow run apart from it. The predator comes in over the pond, whose dark water shows its mirror image but hardly its shadow; with the pond off the shadow is plain on the ground. When the sun is behind a cloud there is only the soft patch beneath it.
+
+## 9. The steep dive (registered 2026-12-23, before any of its code)
+
+**The fault, found in section 8.** The looming model hardly ever sees a predator that comes down from 45 degrees or more.
+**Its cause, worked out from the fly chat's files (read, not changed).** The model's screen is flat, 200 by 150 pixels. A looming cell looks at a cross 100 pixels across and is active only when edges move outward in all four of its arms. Yet the 57 cells sit all over the screen, up to its rim (rows 2 to 145, columns 11 to 184), and past the rim an arm sees nothing. So 17 cells have some of their upper arm cut off, 19 of their lower, 13 and 12 of the side ones. A dive from 45 degrees is centred on row 14: every cell that could see it as a loom lacks its upper arm. The eye itself sees up to 74 degrees; the picture is thrown away between eye and model.
+
+### 9.1 What is built
+
+* **WIDE**: the same flat screen carried on for 50 pixels on every side, 300 by 250 (136 degrees across, 64 up and down). 50 is half a cross, so no cell is cut off. Pixel for pixel the middle is the old screen, and the cells look where they looked. Every new pixel lies within the eye.
+* **Nothing else changes**: the cells, their number, their crosses and thresholds, CALM's level, and the weight with which each counts for the Giant Fiber (30,000 / 57, the paper's screen). **OLD** is the screen as it was.
+* The fly chat's files are used as they are: the size of the screen is already an option of theirs. A new file holds this.
+
+### 9.2 The runs
+
+Seeds 801 to 810. Each flight's cell values are made once, from the key, and read by both screens under both rules (AS IT IS, CALM), so every comparison is of the same flight. 190 flights.
+
+* **DIVE**: section 8's predator with its shadow, clear sky, from 0, 30, 45 and 60 degrees up. 40 flights.
+* **UP THERE, NO THREAT**: from 45 degrees up, RECEDE, VANISH and PASS (section 1's, raised); and section 8's OVER BIG BOTH. 40.
+* **QUIET**: section 7's POND at 10 m/s and RAIN; PERCH at 5 and at 10 m/s with the pond; section 2's lightning at dusk, dry. 50.
+* **LEAVING OVER WATER**: section 7's RECEDE and VANISH. 20.
+* **PERCH LOOM**: section 7's. 10.
+* **FROM THE SIDES**: DIVE's predator, level, from straight ahead (azimuth 10) and from behind (azimuth 110), and from 30 degrees below the level of a fly on the branch in still air. 30.
+
+### 9.3 Forecasts
+
+"In time": the first spike comes with the predator 10 to 70 degrees wide. "False": any spike. All under CALM unless said.
+
+| id | forecast | sure |
+|---|---|---|
+| D1 | DIVE 45, OLD: in time in 2 of 10 at most | 90 |
+| D2 | DIVE 45, WIDE: in time in 8 of 10 at least | 65 |
+| D3 | DIVE 60, WIDE: in time in 5 of 10 at least | 40 |
+| D4 | DIVE 0 and 30, WIDE: in time in 18 of 20 at least | 75 |
+| D5 | DIVE 0 and 30: WIDE's first spike within 5 frames of OLD's on average | 60 |
+| D6 | QUIET: WIDE false in at most 3 more of 50 than OLD | 55 |
+| D7 | LEAVING OVER WATER: WIDE false in at most 2 more of 20 than OLD | 50 |
+| D8 | UP THERE, NO THREAT: WIDE false in 6 of 40 at most | 50 |
+| D9 | PERCH LOOM, WIDE: in time in 9 of 10 at least | 70 |
+| D10 | FROM THE SIDES: WIDE in time in at least as many of 30 as OLD | 80 |
+
+**What will be done with it, said now.** If D2, D4, D6 and D9 hold, WIDE becomes the page's screen. If not, OLD stays the page's and WIDE is offered as a switch, with the reason beside it.
