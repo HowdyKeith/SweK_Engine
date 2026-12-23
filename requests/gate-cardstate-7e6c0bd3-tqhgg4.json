@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "id": "gate-cardstate-7e6c0bd3-tqhgg4",
+ "kind": "gate",
+ "gate": "tools/ship/cardState-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T05:26:28Z",
+ "commit": "7e6c0bd320f2482f01c75a0ae2a5709978908ca5",
+ "by": "vm"
+}
