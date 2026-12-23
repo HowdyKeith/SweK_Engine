@@ -19352,6 +19352,9 @@ window.llm = {
     useOllama:     () => { ollama.useBackend("ollama"); console.log("[LLM] dialect → ollama (native /api/*)."); return ollama.getDialect(); },
     // 2026-11-29 -- opensetlabs/openset-llm: OpenAI-compatible on http://127.0.0.1:8080, model "openset-llm" (ai/llmBackends.js)
     useOpensetLlm: () => { ollama.useBackend("openset-llm"); console.log("[LLM] backend → openset-llm (OpenAI-compatible, http://127.0.0.1:8080). Start it with ./serve."); return ollama.getBackend(); },
+    // 2026-12-23 -- NVIDIA Dory 2.0 4B: OpenAI-compatible on http://127.0.0.1:8081, model "dory" (ai/llmBackends.js). think(true) lets it reason before it answers.
+    useDory:       () => { ollama.useBackend("dory"); console.log("[LLM] backend → Dory (OpenAI-compatible, http://127.0.0.1:8081). Start it with Root Utils\\START_DORY.bat (WSL2) or tools/dory-serve.sh."); return ollama.getBackend(); },
+    think:         (on = true) => ollama.setThink(on),
     // 2026-12-16 -- magnitudedev/magnitude: OpenAI-compatible on http://127.0.0.1:10100/inference/v1, any model it has downloaded (ai/llmBackends.js)
     useMagnitude:  () => { ollama.useBackend("magnitude"); console.log("[LLM] backend → Magnitude (OpenAI-compatible, http://127.0.0.1:10100/inference). Start the app or `magnitude serve`; pick a model with llm.status()."); return ollama.getBackend(); },
     setUrl:        (u) => ollama.setBaseUrl(u),
