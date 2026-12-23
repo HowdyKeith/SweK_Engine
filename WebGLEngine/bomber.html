@@ -581,13 +581,15 @@ const params = new URLSearchParams(location.search);
 // 2026-12-23 (Keith: "Open with trained", docs/BOMBER-TRAINED-GUNNERS.md): the page opens with the fruit fly network trained for this bomber at the guns, behind the green sight, where three fruit fly trainers have a fight from every
 // start, head-on too (18 of 64 bombers down; 3 against the rule and regular gunners). A link that names a hand gets it, and one that names a sight and no hand keeps the rule, as before; if the network's file did not load it is the rule and regular.
 // 2026-12-23 (Keith: "Switch to middle"): a link that names a pilot not trained to fight, and no hand and no sight, opens on that pilot's gunners, the rule and middle.
+// 2026-12-23 (Keith: "Fix links too"): a link that names no number of fighters opens with the number the boxes would set for what it opens on (fightersFor); it opened with three whatever it named.
 const OPEN_HAND = "flybomber";
 const opening = (q, ok = (id) => HANDS.some((h) => h.id === id && handAvailable(h)), f = "dogfight") => { const sight = BF.GUNNERS[q.get("gunners")] ? q.get("gunners") : null, named = ok(q.get("hand")) ? q.get("hand") : null, simple = named === null && simplePilot(f), hand = named ?? (sight === null && !simple && ok(OPEN_HAND) ? OPEN_HAND : "rule"); return { hand, gunners: sight ?? (simple ? "middle" : GREEN_HANDS.has(hand) ? "green" : BF.DEFAULT_GUNNERS) }; };
 const ready = Promise.allSettled([...CHOICES.filter((c) => c.file).map((c) => loadChoice(c)), ...HANDS.filter((h) => h.file).map((h) => loadHand(h))]).then(() => {
   fillRosters(); fillHands();
   const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && available(c)) ? v : dflt; };
   const f = pick("f", available(CHOICES[3]) ? "dogfight" : "hand"); if (simplePilot(f)) gunsBefore = { ...opening(params), set: "rule" };   // what the page would have opened on with a pilot trained to fight
-  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || 3, ...opening(params, undefined, f),
+  const guns = opening(params, undefined, f); putGuns(guns);   // fightersFor reads the boxes
+  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || fightersFor(el("fclass").value, f), ...guns,
     f, b: pick("b", "pd"), hold: params.get("hold") !== "0" });
   requestAnimationFrame(frame);
 });

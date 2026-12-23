@@ -156,4 +156,4 @@ Bombers shot down of 128 (survivors in brackets):
 **Keith's second call, 2026-12-23:** "Set four trainers". While the fruit fly trained to fight flies the trainers against SHIPGPU behind `green`, the page sets **four**, as in GFLY4.
 - **Whichever is picked last,** the pilot, the hand or the sight, and back from the jet. Leaving any of them sets the number that goes with what is picked.
 - **A number set after stays.** No other pilot, hand or sight has four, and the jets keep two.
-- **A link does not set the number.** One that names this hand opens with three trainers unless it names a number, as links do for the page's other pairs.
+- **A link sets the number too** (Keith's third call, 2026-12-23: "Fix links too"). One that names no number of fighters opens with the number the boxes would set for what it opens on, for this pair and for the page's others: two GPU Brain trainers against the rule, one against `middle` (`docs/BOMBER-GPU-FAIR.md`, `docs/BOMBER-TRAINER-SKILLS.md`). Until then every link opened with three unless it named a number, and one that names a number still gets it.
