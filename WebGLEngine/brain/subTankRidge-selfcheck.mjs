@@ -2,11 +2,12 @@
 // WebGLEngine/brain/subTankRidge-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // Run: node brain/subTankRidge-selfcheck.mjs
 // FOLLOW-UP 46 of brain/SUB_FIELD_NAV_WIP.md: the ridge of the Sub Aquarium, the depth held off it, the touch, the ice rule, the tank and its couriers over it (render/subAquariumSim.mjs setRidge, brain/subTankNav.mjs floor and iceLook), and how the page draws it (render/subTankRidgeView.mjs).
-// SABOTAGES (2026-12-23, 26, each in a copy, restored and compared by checksum; all red): K1 a crest above its number, K2 the ridge stops half way: the crossing | K3 look 0 still held, K4 no goal rule, K5 looks past the goal, K6 pitch adds nothing, K7 the look not round the berg, K8 islands blocked: section 2 |
+// SABOTAGES (2026-12-23, 27, each in a copy, restored and compared by checksum; all red): K1 a crest above its number, K2 the ridge stops half way: the crossing | K3 look 0 still held, K4 no goal rule, K5 looks past the goal, K6 pitch adds nothing, K7 the look not round the berg, K8 islands blocked: section 2 |
 //   K11 a touch is no loss, K12 wanderers not held, K13 the panel shows the wish, K14 boats left inside the ridge, K15 boats started under it, K16 a new sea keeps the old ridge, K17 a survey over it, K18 it outlives its sea, K25 losses not counted: section 3 | K9 goals under it, K10 the ice rule not in the plan: section 4 |
-//   K20 the mesh upside down, K21 faces down, K22 the flat floor in it, K23 the skyline deepest, K24 the line at y 0: section 5 | K19 the couriers not told the floor, K26 the ice rule not handed on: no row of their own at first; the two rows on 24 couriers were written for them
+//   K20 the mesh upside down, K21 faces down, K22 the flat floor in it, K23 the skyline deepest, K24 the line at y 0, K27 its foot in another colour than the flat floor's: section 5 | K19 the couriers not told the floor, K26 the ice rule not handed on: no row of their own at first; the two rows on 24 couriers were written for them
 // The page itself is driven in tools/ship/subAquariumPage-selfcheck.mjs; the registered run is tools/ship/subTankRidgeStudy.mjs.
 "use strict";
+import fs from "node:fs";
 import * as R from "./subTankRidge.mjs";
 import * as V from "../render/subTankRidgeView.mjs";
 import * as TN from "./subTankNav.mjs";
@@ -87,6 +88,8 @@ console.log("\n5. how it is drawn");
     ok("the mesh lies on the floor in the scene's frame (X = x, Y = -depth, Z = y)", [0, 777, 3000, 9000].every((k) => { const [X, Y, Z] = at(k); return near(Y, -f(X, Z), 1e-4) && X >= 0 && X <= 500 && Z >= 0 && Z <= 300; }) && m.positions.length === 126 * 76 * 3);
     const tri = (i) => m.index.slice(3 * i, 3 * i + 3).map(at), ups = Array.from({ length: m.index.length / 3 }, (_, i) => { const [a, b, c] = tri(i), u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]); return u[2] * w[0] - u[0] * w[2]; });
     ok("only the raised part is in it, its faces look up, and it reaches from wall to wall", m.index.length / 3 > 3000 && m.index.length / 3 < 9000 && ups.every((v) => v > 0) && Array.from({ length: m.index.length / 6 }, (_, i) => Math.max(...[...tri(2 * i), ...tri(2 * i + 1)].map((p) => p[1]))).every((y) => y > -49.7) && new Set(m.index.map((k) => at(k)[2])).size === 76);
+    const own = /MeshStandardMaterial\(\{ color: 0x([0-9a-f]{6}), roughness: 1 \}\)\); floor\.rotation/.exec(fs.readFileSync(new URL("../render/subAquarium3d.mjs", import.meta.url), "utf8")), foot = (() => { let lo = 0; for (let k = 1; k < m.positions.length / 3; k++) if (at(k)[1] < at(lo)[1]) lo = k; return [...m.colors.slice(3 * lo, 3 * lo + 3)]; })();
+    ok("at its foot it has the flat floor's own colour, so no edge is seen there", !!own && foot.every((v, c) => Math.abs((v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055) * 255 - parseInt(own[1].slice(2 * c, 2 * c + 2), 16)) < 1), foot.map((v) => v.toFixed(4)).join(" "));
     ok("a flat floor has no mesh, and the top is the lightest", V.raisedMesh(() => 50, size).index.length === 0 && (() => { let hi = 0; for (let k = 1; k < m.positions.length / 3; k++) if (at(k)[1] > at(hi)[1]) hi = k; return m.colors[3 * hi] === Math.max(...m.colors); })());
     const sky = V.skyline(f, size), line = V.lineAt(f, 150, size);
     ok("the skyline is the shallowest over the width, never under the line at any one y; the line is the floor at that y", sky.length === 126 && sky.every(([x, d], i) => d <= line[i][1] + 1e-9 && x === line[i][0]) && line[60][1] === f(240, 150) && Math.min(...sky.map((p) => p[1])) < 26);

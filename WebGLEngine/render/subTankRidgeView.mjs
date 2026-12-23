@@ -2,7 +2,7 @@
 //
 // HOW THE SUB AQUARIUM SHOWS A FLOOR THAT IS NOT FLAT (brain/subTankRidge.mjs): the raised part as a triangle mesh for the 3D view, the skyline and the line under one sub for the depth view, and a shade for the plan. Pure arithmetic over floor(x, y) -> depth; the page and render/subAquarium3d.mjs draw it.
 "use strict";
-const LOW = [0.05, 0.09, 0.075], HIGH = [0.5, 0.42, 0.26];   // linear colours: the flat floor's own green, and sand at the top
+const LOW = [0x1d, 0x2a, 0x25].map((v) => ((v / 255 + 0.055) / 1.055) ** 2.4), HIGH = [0.5, 0.42, 0.26];   // linear colours: the flat floor's own (render/subAquarium3d.mjs 0x1d2a25), so the foot has no edge, and sand at the top
 
 /** The raised part of the floor as a mesh in the 3D view's frame (X = x, Y = -depth, Z = y): { positions, colors (Float32Array, xyz and rgb a vertex), index }. Only cells with a corner more than `least` metres above `base` are in it, so the flat floor stays the plane it was. */
 export function raisedMesh(floor, { length, width, base = 50, step = 4, least = 0.3 }) {
