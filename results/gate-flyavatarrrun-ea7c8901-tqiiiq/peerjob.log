@@ -1,0 +1,32 @@
+
+1. RA5 (THE PAGE'S SIDE) AND RB5 IN EMBED MODE: WHAT THE EMBEDDED PAGE ASKS FOR, AND WHEN
+  PASS  RA5: at load the embedded page asks for its page and its six modules (flyBody, flyPaint, flyAvatarDrive, flyAvatarText, flyActivity, flyGlow) and NOT for the baked trained-episode file or any result file   7 requests at load: /fly-avatar.html?embed=1 /render/flyBody.mjs /render/flyPaint.mjs /ui/flyAvatarDrive.mjs /ui/flyAvatarText.mjs /render/flyActivity.mjs /render/flyGlow.mjs
+  PASS  RA5: the baked file is asked for once, when the first trained replay starts, and the second trained replay does not ask again   GF/3: 21 ticks, FLY/1: 161; asked 1 then 1
+  PASS  RB5: the embedded page does not glow by default: during a GF replay window.__fly.glow is null and glowOn false, and the page's picture is the modules' picture with no tint, byte for byte   8 snapshots
+  PASS  RA5/RB5: no page error, nothing requested outside this origin, no *.jsonl result file and no request but the page's own modules and the one baked file    | 0 brain modules
+  PASS  RB5: with ?glow=1 the embedded page glows in a GF replay: its picture is the modules' (poseAt, glowOf of the baked cells, tintOf, paintFly) byte for byte at every sampled tick, and the three numbers it reports are glowOf's   14 of 14 pictures, 14 of 14 glow numbers
+  PASS  RB5: and the glow is not one picture: the sampled glow values of the left eye take at least three distinct values   7 values
+  PASS  RB5: no page error and nothing outside the origin with ?glow=1
+
+2. RA4 AND RB5: THE STANDALONE PAGE'S PICKER, PLAY BUTTON AND GLOW BOX
+  PASS  RA4: the picker lists the twelve hand-written episodes and the six registered trained ones (18) and then the two picked after looking (20 in all), the two extras labelled as picked after looking and the GF ones as having cells   reflex/1 fleeAll/1 freeze/1 hide/1 reflex/2 fleeAll/2 freeze/2 hide/2 reflex/3 fleeAll/3 freeze/3 hide/3 FLY/1 FLY/2 FLY/3 GF/1 GF/2 GF/3 FLY/4 GF/4
+  PASS  RB5: the glow box starts unticked and the glow is off; the page prints the glow rule and the trained-episode lines (the modules' text, character for character), and the NOT lines say a trained replay plays back a recording
+  PASS  RA4: pressing the page's own play on GF/3 shows the trained replay: at least 15 of its ticks are seen, each with the state and pace the baked timeline gives, named GF/3   21 of 21 ticks seen, 0 differ; states feed,freeze,walk,caught
+  PASS  RA4: the baked file was asked for exactly once, no *.jsonl result file was asked for, and nothing outside the origin   asked 1; 0 outside; 
+  PASS  RB5: with the box ticked, a GF replay shows the glow: at every sampled tick the page's picture is the modules' picture with the baked cells' tint, byte for byte, and the box state is reported   14 of 14 pictures
+  PASS  RB5: unticked in the middle of the same replay, the glow goes (glow null, glowOn false) and every sampled picture is the plain picture, byte for byte   8 snapshots
+  PASS  RB5: with the box ticked and a glowing GF replay on screen, picking a hand-written episode and pressing play (no stop between) shows a plain fly: the old cells are not carried over   before: GF/4 glow showing; after: 6 snapshots of reflex/3
+  PASS  RB5: with the box ticked, a trained fly WITHOUT cells (FLY/4) and a hand-written one (reflex/3) show no glow and the plain picture (the page says 'no circuit in this one')   FLY/4 6 snapshots, reflex/3 6
+  PASS  no page error and nothing outside the origin on the standalone page through all of that, and the baked file was still asked for once
+
+3. RB6: THE NEURAL MESSAGE THROUGH THE PAGE'S OWN LISTENER
+  PASS  RB6: with ?neural=1 the page is in neural mode (window.__fly.neural) and a relayed swek:neural of mn9 0.8 shows feed from source neural within 300 ms   first seen after 37 ms (before: rest/idle)
+  PASS  RB6: it holds feed for about a second after the message (still feed 450 ms on) and has let go 1.5 s on   at 450 ms feed/neural, at 1.6 s rest/idle
+  PASS  RB6: an mn9 under 0.5 does nothing   rest/idle
+  PASS  RB6: malformed neural messages (a string, 7, -1, no number) are ignored   rest/idle
+  PASS  RB6: an error outranks the neural feed (takeoff, from source move)   takeoff/move
+  PASS  RB6: no page error and nothing outside the origin in neural mode
+  PASS  RB6: WITHOUT ?neural=1 the same message is ignored: the page is not in neural mode and does not feed   rest/idle
+  PASS  RB6: the page's other two messages still work without the flag (an error shows a takeoff)
+
+all checks pass   (24 passed, 41.6 s)
