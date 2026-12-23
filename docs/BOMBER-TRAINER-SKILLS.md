@@ -112,3 +112,44 @@ These numbers were seen before registering, and the setups below were chosen fro
 **Cost:** 4608 fights of up to 240 s, about eight minutes. The tool will be `tools/ship/bomberTrainerSkills.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trainer-skills.json`, is committed unread, then read once with `--read`.
 
 **Noted 2026-12-23, with the tool written and before any round seed is flown:** with one trainer the `mixed` attack is the attack from behind, so ONE's and GONE's mixed arms fly their arms from behind again and that start counts twice in their totals. The practice table above has the same (23 and 23). The setups and the readings stand as registered.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberTrainerSkills.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 17 of the 36 fights, none of them the PD autopilot's with the trim or five trainers' against `ace`. Twenty-seven sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 4608 fights.** No arm was unflyable. Eight bombers were rammed, all head-on.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| PD: autopilot, the trim (the page) | 0 (128) | 6 (122) | 0 (127) | 3 (125) | **9** | no |
+| **PDPLAIN: without it** | 90 (38) | 88 (40) | 34 (93) | 69 (59) | **281** | **yes** |
+| FLYER: fruit fly trained to fly, the trim (the page) | 27 (101) | 16 (112) | 1 (126) | 0 (128) | 44 | no |
+| **FLYERPLAIN: without it** | 93 (35) | 96 (32) | 29 (98) | 66 (62) | **284** | **yes** |
+| GFLYER: GPU Brain trained to fly, the trim (the page) | 6 (122) | 5 (123) | 0 (128) | 0 (128) | 11 | no |
+| **GFLYERPLAIN: without it** | 90 (38) | 94 (34) | 48 (76) | 55 (73) | **287** | **yes** |
+| ACE5: 5 fruit fly trained to fight, `ace` | 1 (127) | 2 (126) | 12 (116) | 2 (126) | 17 | no |
+| ONE: 1 fruit fly trained to fight, `middle` | 124 (4) | 128 (0) | 53 (75) | 128 (0) | 433 | no |
+| **GONE: 1 GPU Brain trained to fight, `middle`** | 57 (71) | 93 (35) | 84 (44) | 93 (35) | **327** | **yes** |
+
+**THE READINGS:**
+1. **THE TRIM SILENCES THE PD AUTOPILOT:** 9 of 512 bombers down with it, 281 without. With it, its trainers fire no round at all in 416 of 512 fights (128, 101, 94 and 93 of 128: beam, behind, head-on, mixed).
+2. **WITHOUT IT MIDDLE GUNNERS SUIT IT.** Closest: head-on, 34 down where 12 are needed.
+3. **IT HURTS THE FRUIT FLY TRAINED TO FLY:** 44 with it, 284 without.
+4. **AND THE GPU BRAIN TRAINED TO FLY:** 11 with it, 287 without.
+5. **ACE GUNNERS STOP FIVE TRAINERS:** 17 of 512 down.
+6. **ONE FRUIT FLY TRAINER IS TOO MANY FOR MIDDLE GUNNERS:** 433 of 512 down.
+7. **ONE GPU BRAIN TRAINER SUITS THEM.** Closest: from behind, 35 surviving where 12 are needed.
+
+**What it means (per the meaning written first).**
+- **1, 3 and 4 are shown:** the trim is wrong on the page for the PD autopilot, for the two pilots on hand weights, which fly its fights, and for the two trained to fly. The page should fly them without it, as it did before 2026-12-22.
+- **2 is shown:** the gunners box is right about `middle` and the PD autopilot once the trim is off. The two trained to fly are fair against `middle` without it too, and nearly even: 281, 284 and 287 of 512.
+- **5 and 6 are shown:** no number of trainers the page allows suits the fruit fly trained to fight against `ace` or `middle` gunners. The box can say so, and the number stays three.
+- **7 is shown:** the page could set one trainer for the GPU Brain trained to fight against `middle` gunners. Its mixed arm is its arm from behind again; over the three starts that differ it is 234 of 384, 61%.
+- None of the passes a change would rest on is within 2 of a limit, so nothing waits for a confirmation.
+- Changing the page is Keith's call.
+
+**Expectations against the outcome:**
+- Readings 1 (99), 2 (92), 3 (99), 4 (99), 5 (98), 6 (96) and 7 (95): shown.
+- No arm unflyable (92): held.

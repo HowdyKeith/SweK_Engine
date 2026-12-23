@@ -6032,7 +6032,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trainer-skills",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-TRAINER-SKILLS.md): the page's trainers flown by the PD autopilot and the two pilots trained only to fly, with the trim and without, against middle gunners; five fruit fly trainers against ace gunners; and one trainer of each fighting pilot against middle ones, all four starts; seeds 11901-12028; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-TRAINER-SKILLS.md, RESULT): the trim the page put on for every trainer pilot silences the ones it was never flown with. Bombers down of 512 against middle gunners with it and without: the PD autopilot 9 and 281, the fruit fly trained to fly 44 and 284, the GPU Brain trained to fly 11 and 287, all three fair without. Ace gunners stop five trainers (17); one fruit fly trainer is too many for middle ones (433) and one GPU Brain trainer suits them (327, fair). Taking the trim off those pilots, and one GPU Brain trainer against middle gunners, are Keith's calls",
         what: "The page put the trim on for every trainer pilot on 2026-12-22 and had flown two of the seven with it. On practice seeds it keeps the PD autopilot's trainers from firing (0 of 128 bombers down, 81 without) and hurts every pilot not trained to fight.",
         how: "Registered: thirty-six arms at 128 seeds, no engine or page change; whether the trim silences those pilots, whether middle gunners suit the autopilot without it, and whether any number of trainers suits ace or middle gunners, by rules written first.",
         why: "It is a fault on the page, and the gunners box recommends the very fight it broke.",
