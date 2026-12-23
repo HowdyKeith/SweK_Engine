@@ -125,3 +125,55 @@ The settings are given to every jet, whatever its start.
 **What it will not say.** Jets only, at scale 2 and two at a time. The jets' fights with each other, and the bomber at other scales, use the same guidance and are not flown.
 
 **Cost:** 3328 fights of up to 300 s, about five minutes. The tool will be `tools/ship/bomberJetsBeam.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-jets-beam.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberJetsBeam.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 9 of the 26 fights. Twenty-seven sabotages went red by name and are in the gate's header; two first went unnoticed and one crashed the gate, and the gate was mended before the round. The record was committed unread, then read once.
+
+**Valid: all 3328 fights.** No arm was unflyable and no bomber was rammed. Two touched down late in the fight, head-on on seed 11598, with both corrections.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | most less fewest | fair? |
+|---|---|---|---|---|---|---|---|
+| PAGE: FLYNET, steering as now | 28 (100) | 75 (53) | 55 (73) | 56 (72) | 214 | 47 | yes |
+| **AIM: FLYNET, both corrections** | **61** (67) | 81 (47) | 72 (55) | 71 (57) | **285** | **20** | **yes** |
+| LEAD: `leadTime` 2.0 alone | 29 (99) | | | | | | |
+| BANK: the bank trim alone | 21 (107) | | | | | | |
+| GPAGE: GPUNET, steering as now | 27 (101) | 56 (72) | 55 (73) | 53 (75) | 191 | 29 | yes |
+| **GAIM: GPUNET, both corrections** | **61** (67) | 67 (61) | 69 (58) | 63 (65) | **260** | **8** | **yes** |
+| RPAGE: the rule, steering as now | 41 (87) | 61 (67) | 38 (90) | 72 (56) | 212 | 34 | yes |
+| **RAIM: the rule, both corrections** | **89** (39) | 69 (59) | 51 (77) | 92 (36) | **301** | 41 | **yes** |
+
+**THE READINGS:**
+1. **THE TWO CORRECTIONS OPEN THE BEAM FOR THE JETS:** 28 of 128 bombers down on the page, 61 with both, 33 more where 12 were asked for.
+2. **THEY GET THEIR SHOT ON THE FIRST PASS:** 45 of 256 jets had fired by 60 s, and 126 with both.
+3. **NEITHER DOES IT ALONE:** 29 with the lead time and 21 with the bank trim, against 28.
+4. **THE FIGHT STAYS FAIR.** Closest: from behind, 47 surviving where 12 are needed.
+5. **NOT SHOWN** (head-on: 55 -> 72; mixed: 56 -> 71). Behind moved from 75 to 81.
+6. **THE FOUR STARTS ARE MORE ALIKE:** the most less the fewest was 47 and is 20.
+7. **THE WHOLE IS MORE EVEN,** by a little: 214 of 512 down is 42 from even, 285 is 29 from it on the jets' side.
+8. **THE SAME AGAINST THE GPU BRAIN'S GUNNERS:** from the beam 27 to 61, and fair.
+9. **THE SAME AGAINST THE RULE'S GUNNERS:** from the beam 41 to 89, and fair. Closest: mixed, 36 surviving.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the jets' aim in a turn is what kept them from the beam.
+- **3 is shown:** the two errors hid each other, which is why `docs/BOMBER-BANK-TRIM.md` mended one and found nothing.
+- **1, 4, 6 and 7 are shown:** the page's jets could fly both corrections, and the jets would have back in all what the longer watch took. None of these passes is within 2 of its limit, so nothing here waits for a confirmation.
+- **5 is not shown:** the corrections are for more than the beam, and head-on and mixed are to be looked at before the page changes. They are, below.
+- **8 and 9 are shown.**
+- Changing the page, or the engine's default, is Keith's call.
+
+**Head-on and mixed, looked at in the record afterwards; not registered.**
+- **Head-on every bomber goes down after 60 s, as before,** 55 then and 72 now: on the jets' second pass, for which they turn round and come back turning. The first pass is as it was (249 and 250 of 256 jets fire on it).
+- **Mixed is one jet from behind and one from the beam,** so it has a beam attack in it.
+- So it is one thing and not three: the corrections help wherever a jet has to turn onto the bomber.
+- **For FLYNET no start but behind is further from half and half for it:** the distances from 64 of 128 go from 36, 11, 9 and 8 (beam, behind, head-on, mixed) to 3, 17, 8 and 7. For GPUNET all four are nearer: 37, 8, 9 and 11 to 3, 3, 5 and 1.
+- **Against the rule's gunners the fight changes sides and is no more even:** 23, 3, 26 and 8 become 25, 5, 13 and 28, and in all it is 44 from even as it is and 45 with the corrections, on the jets' side.
+
+**From the beam the bomber still falls on the second pass.** Of the 61 brought down, 2 fell before 60 s. The first pass now has shots in it, and what they do for the second was not measured, nor how much of the gain is better aim on the second pass, which turns too.
+
+**Expectations against the outcome:**
+- Readings 1 (91), 2 (97), 3 (82), 4 (97), 6 (72), 7 (85), 8 (94) and 9 (86): shown.
+- Reading 5 (70): **not shown.**
+- No arm unflyable (96): held.

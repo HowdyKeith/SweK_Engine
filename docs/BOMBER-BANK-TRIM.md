@@ -92,3 +92,5 @@ Pooled over beam and head-on, the median signed pitch error is -0.0180 banked an
 - **A low offset remains in a bank** (-0.009). The trim's sideways part (sin(bank) of the offset) is not aimed, and this round did not test it.
 - **The option stays off.** No guide sets `alphaTrimBank`, so no fight outside this round changed. Making it the default would be a separate decision: it improves the aim but did not change the score here.
 - **Seed 15 was seen before the round,** while writing the tool, and is pinned in the gate. It is not a round seed.
+
+**Added 2026-12-23:** the "something else" was measured: in a turn the gun is also half a second ahead of the line to the bomber. With `leadTime` 2.0 beside the bank trim the beam opens, 61 of 128 bombers down against 28, and neither does it alone (`docs/BOMBER-JETS-BEAM.md`).

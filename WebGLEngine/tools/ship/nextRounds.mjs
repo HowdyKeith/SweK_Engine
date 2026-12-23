@@ -6018,7 +6018,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jets-beam",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-JETS-BEAM.md): two jets against the page's three kinds of gunner, steering as they do now and with leadTime 2.0 and the bank trim, all four starts, and each correction alone from the beam; seeds 11501-11628; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JETS-BEAM.md, RESULT): the jets' aim in a turn is what kept them from the beam. With leadTime 2.0 and the bank trim together they bring down 61 of 128 bombers there, not 28; neither does it alone. The fight stays fair against all three kinds of gunner, the four starts are more alike (47 apart, now 20) and the whole a little more even (285 of 512 down, not 214). Head-on and mixed gain too (55 to 72, 56 to 71), on the passes a jet has to turn for; against the rule's gunners the lean changes sides. Putting it on the page, or making it the engine's default, is Keith's call",
         what: "From the beam two jets bring down 23% of bombers, against 44 to 57% from the other starts, and hardly fire on their first pass. On practice seeds their gun is off both ways in the turn they need there: half a second ahead of the line to the bomber, and low.",
         how: "Registered: twenty-six arms at 128 seeds, no engine or page change (two settings the jets' guidance has); whether both corrections together open the beam, give the jets their shot on the first pass, keep the fight fair and leave the other starts as they were, and whether either does it alone, by rules written first.",
         why: "It is the most lopsided start left in the page's jet fight, and what differs on the first pass from the beam had never been measured.",
