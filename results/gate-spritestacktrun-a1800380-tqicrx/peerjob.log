@@ -1,0 +1,58 @@
+
+1. SWIFTSHADER, 24 frames   (0.6 s so far)
+  ----  ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver); depth bits 24; frames 0 to 23; three pages side by side, 130.1, 92.3, 46.1 s
+  PASS  SwiftShader: no page error, and the shader was given the walk's origin and the policy's range at every frame of all twelve walks
+  PASS  SwiftShader: with both fixes, eight frames drawn twice are the same bytes, and the eight differ from one another   8 identical, 8 distinct
+  PASS  SwiftShader: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the picture shows the CPU's winner, every time   3377 of 3377 steady, of 3996 changed
+  ----  exact off: 50 (28 ties, 50 edges, 3 blinks, worst pair 6); tie: 32 (9 ties, 32 edges, 2 blinks, worst pair 4); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  Q     off: 55 (33 ties, 55 edges, 2 blinks, worst pair 7); tie: 32 (9 ties, 32 edges, 2 blinks, worst pair 4); both: 4 (0 ties, 0 edges, 2 blinks, worst pair 2)
+  ----  4Q    off: 44 (24 ties, 44 edges, 2 blinks, worst pair 5); tie: 32 (9 ties, 32 edges, 2 blinks, worst pair 4); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  wide  off: 35 (15 ties, 35 edges, 2 blinks, worst pair 5); tie: 32 (9 ties, 32 edges, 2 blinks, worst pair 4); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  stacks 30 texels apart: 289 without a fix (212 edges), 0 with the pixel texel
+  ----  both fixes against the CPU: frame 0: 0 wrong of 921600; frame 23: 0 wrong of 921600
+  ----  first unexplained pixel that is not an edge pixel, 30 apart, no fix: {"f":1,"x":195,"y":0,"before":-1,"after":263172,"hits":[],"height":null}
+  ----  MISSED  TA1: SwiftShader: at least 99 percent of the unexplained pixels are tie pixels -- 15 of 35
+  ----  MISSED  TA2: SwiftShader: at least 99 percent show a tied stack's colour before and after -- 15 of 35
+  ----  MISSED  TA3: SwiftShader: stacks 30 texels apart, no fix, 0 unexplained pixels -- 289
+  ----  MISSED  TB1: SwiftShader: with the tie-break, one range, 0 unexplained pixels -- 32
+  ----  MISSED  TB2: SwiftShader: with the tie-break, every policy at most 1 percent of itself without -- exact 50 -> 32, Q 55 -> 32, 4Q 44 -> 32, wide 35 -> 32
+  ----  MISSED  TB3: SwiftShader: the tie-break changes a picture only at tie pixels -- 3926 of 3996
+  ----  HELD  TU1: SwiftShader: at least 99 percent of the unexplained pixels are edge pixels at reach 1/16 -- 35 of 35
+  ----  MISSED  TV1: SwiftShader: with both fixes, every policy 0 unexplained pixels -- exact 50 -> 0, Q 55 -> 4, 4Q 44 -> 0, wide 35 -> 0
+  ----  HELD  TV2: SwiftShader: stacks 30 texels apart, the pixel texel alone, 0 unexplained pixels -- 0
+  ----  HELD  TV3: SwiftShader: with both fixes, every pixel of two frames is the CPU's -- 0 wrong of 1843200
+  FAIL  SwiftShader, held since the read of 21.10: with both fixes no policy has an unexplained pixel, the pixel texel alone leaves none in the wide world, no pixel of two frames differs from the CPU's, and without a fix there is something to remove
+  PASS  SwiftShader, held since 21.10: every unexplained pixel without a fix is an edge pixel, and some are ties and some are not
+  ----  WORDS: SWIFTSHADER: THE FLOOR IS STACKS TIED IN DEPTH AND PIXELS ON A TEXEL'S EDGE; BOTH FIXES DO NOT REMOVE IT
+
+2. THE PAGE (sprite-stack-ties.html) on SwiftShader   (144.4 s so far)
+  PASS  the page is ready with no error
+  PASS  A and B draw the same frame, one with both fixes and one with neither, as the page's own draw says; the same one twice gives the same picture   [{"on":false,"h":577706909,"seen":654578,"fixed":"b"},{"on":true,"h":865811609,"seen":654586,"fixed":"b"}]
+  PASS  it says nothing of which is which before the answers
+  PASS  the walk plays by itself
+  PASS  six answers (one `cannot tell`, one wrong, four right) print a block that says 4 of 6, the picks and the key, and end the questions   SWEK-TIES v1 right=4/6 picks=none,b,b,b,b,a fixed=b,b,a,a,a,b speed=15
+  PASS  no horizontal scroll at 1300 px
+
+3. THE BOX'S OWN GPU, 120 frames, and the clock at 30,000 stacks   (155.4 s so far)
+  ----  rung "the harness's hardware pair"; ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11); depth bits 24; 53.8 s
+  PASS  hardware: no page error, and the shader was given the walk's origin and the policy's range at every frame of all twelve walks
+  PASS  hardware: with both fixes, eight frames drawn twice are the same bytes, and the eight differ from one another   8 identical, 8 distinct
+  PASS  hardware: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the picture shows the CPU's winner, every time   3564 of 3564 steady, of 4158 changed
+  ----  exact off: 16047 (15471 ties, 16047 edges, 7114 blinks, worst pair 307); tie: 695 (57 ties, 695 edges, 341 blinks, worst pair 9); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  Q     off: 16318 (15742 ties, 16318 edges, 7296 blinks, worst pair 312); tie: 695 (57 ties, 695 edges, 341 blinks, worst pair 9); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  4Q    off: 15382 (14806 ties, 15382 edges, 7363 blinks, worst pair 311); tie: 695 (57 ties, 695 edges, 341 blinks, worst pair 9); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  wide  off: 15696 (15120 ties, 15696 edges, 7790 blinks, worst pair 263); tie: 695 (57 ties, 695 edges, 341 blinks, worst pair 9); both: 0 (0 ties, 0 edges, 0 blinks, worst pair 0)
+  ----  stacks 30 texels apart: 590 without a fix (590 edges), 0 with the pixel texel
+  ----  both fixes against the CPU: frame 0: 0 wrong of 921600; frame 119: 0 wrong of 921600
+  ----  30,000 stacks, ms a frame: off 6.71 5.97 5.85 5.88 5.84 6.04 5.83 5.83 5.98 6.03; tie 6.20 6.22 5.83 6.28 5.83 6.30 5.80 6.25 5.81 6.37; both 6.81 7.35 7.00 7.40 7.00 7.48 7.03 7.30 7.06 7.63
+  ----  MISSED  TC1: GTX 1080: with the tie-break, every policy at most 1 percent of itself without -- exact 16047 -> 695, Q 16318 -> 695, 4Q 15382 -> 695, wide 15696 -> 695
+  ----  MISSED  TC2: GTX 1080: with the tie-break, wide, 0 unexplained pixels -- 695
+  ----  MISSED  TC3: GTX 1080: at least 99 percent of the unexplained pixels without a fix are tie pixels -- 15120 of 15696
+  ----  HELD  TC4: GTX 1080, 30,000 stacks: the tie-break costs at most 5 percent -- 4.72 percent
+  ----  HELD  TU2: GTX 1080: at least 99 percent of the unexplained pixels are edge pixels at reach 1/64 -- 15696 of 15696
+  ----  HELD  TV4: GTX 1080: with both fixes, every policy 0 unexplained pixels -- exact 16047 -> 0, Q 16318 -> 0, 4Q 15382 -> 0, wide 15696 -> 0
+  ----  MISSED  TV5: GTX 1080, 30,000 stacks: both fixes cost at most 10 percent -- 21.16 percent
+  ----  WORDS: THE GRAPHICS CARD: THE FLOOR IS STACKS TIED IN DEPTH AND PIXELS ON A TEXEL'S EDGE; BOTH FIXES REMOVE ALL OF IT
+
+13/14 checks pass
+1 FAILED

@@ -1,0 +1,13 @@
+{
+ "id": "gate-spritestacktrun-a1800380-tqicrx",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 252.792,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T17:54:53.777Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL SwiftShader, held since the read of 21.10: with both fixes no policy has an unexplained pixel, the pixel texel alon"
+}
