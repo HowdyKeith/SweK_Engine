@@ -281,6 +281,26 @@
    "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter"
   },
   {
+   "round": "185",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "does the card slow its clock when it has gaps between steps, and is the older tree as fast",
+   "note": "H185: does the card slow its clock in the gaps between steps? Old and new tree in one session. Close other GPU programs. About 20 minutes."
+  },
+  {
+   "round": "186",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "a pair search that skips far blocks, and the next step's commands written while the card is busy",
+   "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes."
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
