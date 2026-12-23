@@ -4265,3 +4265,71 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
 - Kim's numbers beyond Table 9 as the agents read it, and FlyWire's numbers from the same female brain;
 - where the two ears meet (the wedge, by Batchelor and Wilson), and the ear's reach to the steering neurons: 12b;
 - the song in the day, the page, and turning toward the singer: 12b.
+
+### 21.7 The build, and what was settled before the fetch (said first)
+
+**Built** (after 21's commit, a6d049ed7, and before any table but the annotations was fetched):
+- `tools/maleCnsEarExtract.py`: the fetch's tool, after `tools/maleCnsFlatExtract.py` (left as it is). It takes types by prefix as well as by name, keeps each body's rootSide and statusLabel, and joins the transmitter table. It stops, writing nothing, when a selector takes no cell or a body is in the annotations twice. It prints how many cells each selector took and the edge and row counts, no weight.
+- `brain/flyEar.mjs`: `EAR` (21's choices), the sides and groups, the counts, the rows, the verdict, the Brier score and FETCH.
+- `tools/flyDayStage12aAgg.mjs`: the reader, as 21.5 has it (`<circuit> <record>`). It reads `giant-fiber-input-signs.json` from its place, for FETCH's cross-check only.
+- `tools/flyEarFetch.mjs`: **new, not in 21.5's list.** It runs the fetch as stage 7's `tools/flyDayDirectionFetch.mjs` did:
+  1. it hashes the three tables and stops unless all three are PROVENANCE.md's;
+  2. it runs the extract twice and stops unless the two agree but for `fetchedAt`;
+  3. it copies the first extract to `vendor/male-cns/ear-circuit.json` and writes the record `brain/flyDay-stage12a.fetch.json`.
+  21.5 said the tool runs twice but named nothing to run it.
+- `tools/ship/flyEar-selfcheck.mjs`: the gate. `tools/flyEarSweep.mjs`: its mutation sweep.
+
+**Added to FETCH, before the fetch** (each makes FETCH stricter; 21.3's checks are all still there):
+- each table's file name is checked as well as its sha256;
+- all the weights' rows were read: 25,568,639, stage 7's count, already in `brain/flyDayDirection.mjs`;
+- the record is stage 12a's (its round and section);
+- the committed circuit is the extracts' circuit (its sha256 without `fetchedAt`);
+- the circuit's cells are 21.2's selectors: the two prefixes and the ten types, in order;
+- `giant-fiber-input-signs.json` was made from the same three tables (its sha256s are PROVENANCE.md's);
+- every JO type listed in that file is in the circuit. 21.3 asked only that a type absent from the file give no synapses; this asks the reverse too.
+
+So FETCH has 14 checks.
+
+**Settled now, where 21 did not say** (each choice was made before any weight was read):
+- **Per cell** is computed by cross-multiplying whole numbers: RELAY holds iff JO-B's synapses × 50 ≥ 10 × JO-A's × 88, and above 0, so a tie is a tie. The 50 and 88 are the circuit's own counts, and FETCH requires them.
+- **Sides:** a JO body's side is its rootSide, any other cell's its somaSide. Only "L" and "R" count; "M", anything else or none is no side. IPSI and GF-IPSI count only JO-A and JO-B cells with a side, in both the own-side and cross-side counts. A cell with none counts in the pooled rows only (21.2).
+- **A-SPLIT** has no "and above 0", as registered. If JO-A gave neither target any synapse, it would come (0 ≥ 0).
+- **GF-IPSI:** a GF with no side, or with no input from JO-A or JO-B cells that have a side, does not come. This is the same as IPSI's "a side with none misses".
+- **NO-FEEDBACK** counts the relay's and the GF's synapses onto JO-A and JO-B only, as 21.3 words it. Synapses onto the other JO subgroups are not counted.
+- **A1 and ZHOU** pool both sides and every cell of their types.
+- **The Brier score** follows 19's reader:
+  - FETCH held: FETCH, the ten rows and SUPPORTED, 12 terms;
+  - FETCH missed: FETCH's term alone.
+- **The reader also reports:** on each side, that side's JO-A and JO-B onto that side's relay and GF, per cell, and whether RELAY's, ESCAPE's and B-SPLIT's rules would hold there; the relay by type and by cell; the other JO subgroups by type; everything onto DNa02 by group; the transmitters by group; the circuit's size.
+
+**The gate** (`tools/ship/flyEar-selfcheck.mjs`): 108 checks, about 5 s.
+- **EAR:** against values written in the gate again, and against the note's 21.1 counts, 21.3 rules, 21.4 forecasts and Kim numbers, and PROVENANCE.md's sha256.
+- **Groups and sides:** the side rule, including misleading somaSides on JO cells and rootSides on others, and every group by its types.
+- **Rows and verdict:** every row at its bound and just past it; each row reading only its own numbers; every verdict; the Brier score.
+- **FETCH:** 33 changes, each making FETCH miss by the checks it should break and those alone (one check for 32 of them, two for the last: the circuit and the file with one GF each).
+- **The reader:** nine made-up worlds, and one where FETCH misses. The nine: all hold; RELAY, ESCAPE, B-SPLIT or IPSI missing; five predicted rows not coming; and three at the edges of the ratio and the per-side lines (JO-A giving the relay nothing; a side whose JO-B gives its own side nothing; a side under RELAY's bound by its own cells while the pooled row holds). In every world, the weighed rows' lines and each side's line are checked against the gate's own arithmetic, and in the first world every line.
+- **The extract:** `python3 -I` on Feather tables that pyarrow writes in the gate, with the weights in batches of 7 rows. Checked: every field; the edges, sorted, none with an untaken cell; every refusal.
+- **End to end:** copies of the fetch, the extract and the reader in a temporary directory. The copy of `flyEar.mjs` has EAR's sha256 set to the made-up tables'. The run:
+  - the fetch runs and writes the circuit and the record there;
+  - the reader reads them, its lines matching the gate's from THE CELLS on;
+  - the fetch refuses the real sha256, a missing table, two extracts that differ and an extract that fails.
+- **The made-up world:** 186 cells, of which the fetch takes 173, and 208 weight rows. Only the two GF bodyIds (10001 and 10010) come from the release, from `giant-fiber-input-signs.json`'s layout as 21.1 says.
+- **Never read:** nothing in the gate reads the release's tables, `ear-circuit.json` or `giant-fiber-input-signs.json`.
+
+**The sweep** (`tools/flyEarSweep.mjs`): 174 mutants across the five files, each one exact replacement, run in two copies of the engine with the gate green unmutated first.
+- **The first run, of 172, left 4 green:**
+  - three in the reader: the ratio's "against none" and two of the per-side rules. No world of the gate's reached those cases. The gate gained the three edge worlds above and the every-world check of the weighed and per-side lines;
+  - one equivalent, in the extract: `not isinstance(t, str)` against `t is None`. The type column is a string column, so a cell's type is a string or none and the two tests are one. It was replaced by a mutant that takes an untyped cell as JO.
+- **Two mutants were added** for the per-side guards that the new worlds reach (RELAY's and ESCAPE's "above 0" on a side).
+- **The rerun:** 174 of 174 red (87 and 87, one part in each copy), none green, none failing to apply, none stalled. The gate was green unmutated in each copy (108 of 108). The six mutants that are new or replaced each fail on the check meant for it.
+
+**Seen in building:** nothing from the release beyond 21.1. No weight was read. The only numbers from the release in the code are 21.1's counts, the two GF bodyIds, the tables' names and sha256 (PROVENANCE.md's) and stage 7's row count.
+
+**The note's gates are now 14:** the thirteen, and `flyEar-selfcheck.mjs`, which reads section 21.
+
+**Next:** the fetch.
+1. Fetch the weights and transmitter tables, each into its own new directory in scratch, and check each sha256 against PROVENANCE.md's. The annotations table fetched for 21.1 is reused.
+2. Link the three into one new directory.
+3. Run `node tools/flyEarFetch.mjs --tables <dir>` with nothing else running.
+4. Commit the circuit, the record and a PROVENANCE.md entry unread.
+5. Read once with `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`, as 21.8.
