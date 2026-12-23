@@ -50,3 +50,7 @@ else {
     ok("the dive from straight overhead of seed 853, flown again, gives the same line; and the shaded one of seed 863 at 128 looks", () => { const i = jobs.findIndex((j) => j.set === "DIVE" && j.el === 90 && j.seed === 853), k = jobs.findIndex((j) => j.set === "SHADE" && j.net && j.seed === 863); return JSON.stringify(T.runTall(kitOf(tall, 64), S, jobs[i])) === JSON.stringify(rec.flights[i]) && JSON.stringify(T.runTall(kitOf(tall, 128), S, jobs[k])) === JSON.stringify(rec.flights[k]); });
 }
 console.log(failed ? `flyTallEye-selfcheck: ${failed} FAILED` : "flyTallEye-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);
+// SABOTAGE LOG (2026-12-23, overlay copies, before the record was made). 22 of 22 RED, the untouched control 0 red. How many rows went red:
+//   the eye ends at 100 behind (3) | no lower limit (1) | the generic lenses cut to the field (the gate stops) | the lattice too short (2) | NOW reads the wrong lenses (1) | a lacking lens is let by (1) | TALL on the narrow scale (2) | TALL is the old eye (2)
+//   old seeds (5) | no 85 (15) | SHADE of ten seeds (15) | SHADE flown as the rest (1) | Y1 forgets 45 (14) | Y3 reads 85 (1) | Y7 takes NOW off (1) | Y8 forgets NOW (1) | Y11 the other way (14) | Y12 reads NOW (2) | Y13 forgets the bare ones (1) | reads as it is (15)
+//   the page keeps the old screen (1) | the page's flat screen reads the wrong lenses (1)

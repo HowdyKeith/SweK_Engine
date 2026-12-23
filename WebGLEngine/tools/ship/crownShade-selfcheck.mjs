@@ -80,3 +80,9 @@ else {
     ok("seed 874's level attack with it, flown again, gives the same line; the parts against rays the same numbers", () => { const i = jobs.findIndex((j) => j.set === "LOOM" && j.crown && j.seed === 874); return JSON.stringify(K.runCrown(kitOf(128), PAGE, jobs[i])) === JSON.stringify(rec.flights[i]) && JSON.stringify(K.crownApart(P)) === JSON.stringify(rec.extra.parts); });
 }
 console.log(failed ? `crownShade-selfcheck: ${failed} FAILED` : "crownShade-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);
+// SABOTAGE LOG (2026-12-23, overlay copies, before the record was made). 31 of 31 RED, the untouched control 0 red. How many rows went red:
+//   crownShade: the light forgets the shade (5) | the sky is shaded too (3) | lightning is dimmed (1) | the ball from the ground (1) | takes no sky (1) | no sun (1) | takes of the whole (1) | it writes in what it was handed (4) | no shares is let by (1) | the daylight it had is lost (2)
+//     rays hit the part itself (2) | rays from its middle (2) | things below it count (3)
+//   treeShade: from the farthest up (4) | as they come in the list (3) | it shades itself (3) | its edges count as its middle (1) | got is not wiped (1) | a wrong length is taken (1)
+//   flyCrownShade: left out (2) | always there (2) | the ball does not shade them (1) | the ground is bare (1) | no predator at the branch (2) | no settling (1) | old seeds (2) | Z2 counts the bare ones (4) | Z6 one-sided (1) | Z7 forgets the bias (1) | Z8 forgets the worst (1) | the parts in one corner (1)
+//   GREEN at first: no shares is let by (another line threw), got is not wiped, the parts in one corner. A list of the wrong length, a leaf seen edge on and three parts by hand were added.

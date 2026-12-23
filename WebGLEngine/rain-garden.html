@@ -90,6 +90,7 @@ import { createRainEye } from "/brain/flyRainCard.mjs";
 import { pageEye } from "/brain/flyTallEye.mjs";
 import { cameraFrame } from "/render/rainGardenGpu.mjs";
 const $ = (id) => document.getElementById(id), out = $("out"), stop = (why) => { $("stop").textContent = why; $("stop").style.display = "block"; for (const b of document.querySelectorAll("main button, main input, main select")) b.disabled = true; };
+const load = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`The page could not load ${url} (${r.status}).`); return r.json(); };
 const cam = { turn: 4.2, tilt: 0.09, far: 12 }; let paused = false, busy = false, slow = null, seen = null, shown = 0, last = performance.now(), owed = 0, marks = [], flashUntil = 0;
 out.addEventListener("pointerdown", (e) => { out.setPointerCapture(e.pointerId); const x0 = e.clientX, y0 = e.clientY, a = cam.turn, b = cam.tilt; out.onpointermove = (m) => { cam.turn = a - (m.clientX - x0) * 0.006; cam.tilt = Math.min(1.35, Math.max(-0.08, b + (m.clientY - y0) * 0.005)); }; out.onpointerup = out.onpointercancel = () => { out.onpointermove = null; }; });
 out.addEventListener("wheel", (e) => { e.preventDefault(); cam.far = Math.min(300, Math.max(4, cam.far * Math.exp(e.deltaY * 0.001))); }, { passive: false });
@@ -97,7 +98,7 @@ try {
   if (!navigator.gpu) throw new Error("This page draws with WebGPU, and this browser does not have it. A current Chrome, Edge or Safari does.");
   const off = document.createElement("canvas"); off.width = off.height = 16; const dev = await requestDevice(off, { backend: "webgpu", offscreen: true }), gpu = dev.gpu, ctx = out.getContext("webgpu"), format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => stop("The graphics card reported an error: " + e.error.message.slice(0, 300)));
-  const units = M.latticeUnits(await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), { side: "R" }).units, { eye, map, wide } = pageEye(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
+  const units = M.latticeUnits(await load("/vendor/male-cns/giant-fiber-visual-retinotopy.json"), { side: "R" }).units, { eye, map, wide } = pageEye(await load("/brain/flyLatticeCalibration48Run.json")), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
   let draw = false, world = {}; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // someone who asked for less motion gets a flash a third as bright
   const life = L.createRainLife({ shadeHere: true, units, map, wide, values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
     const s = life.state, Q = s.perched ? s.rest : P, e = $("look").value === "tree" && s.tree ? [s.tree.at[0], 98, s.tree.at[1]] : $("look").value === "pond" ? [POND.at[0], 0, POND.at[1]] : [Q.eye[0] - 0.3 * Q.f[0], Q.eye[1], Q.eye[2] - 0.3 * Q.f[2]], c = Math.cos(cam.tilt), at = [e[0] + cam.far * c * Math.cos(cam.turn), Math.max(0.4, e[1] + cam.far * Math.sin(cam.tilt)), e[2] + cam.far * c * Math.sin(cam.turn)];
