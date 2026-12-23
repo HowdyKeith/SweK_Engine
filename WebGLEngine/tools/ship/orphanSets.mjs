@@ -439,6 +439,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the bomber line's jets-head-on round command (docs/BOMBER-JET-HEADON-GUNS.md), the same class: run as its registration names, its exports for its own gate
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     // 2026-12-18 (v4950) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 481 -> 422. 62 PAID DOWN, and their names are deleted from the set below so a re-arrival is a red and not a
@@ -926,6 +927,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
