@@ -740,3 +740,50 @@ Written before any registered seed was flown. No forecast, bound or set of 8.1 t
 
 * **Settled:** the soft edge falls off in a straight line across its width, which is the sun's or half the look's, whichever is wider. However soft, a shadow takes the same light in all. (The gate found this before the run: at first a small shadow seen from far off came out up to six times too faint.) A predator's light is not dimmed by its own shadow.
 * Card against key in practice, five stills: 0.04 to 0.09 grey levels on average, 1.6 at most.
+
+### 8.5 RESULT (one run, 2026-12-23, `brain/fly_shadow.json`, committed unread at 437a09326)
+
+**A shadow alone frightens nobody; a shadow with its predator makes the fly flee sooner.** No shadow on its own set either rule off, in 40 flights under the sun and 10 under cloud. But when the predator came in level with its shadow on the ground, CALM fled 12 frames sooner on average (0.12 s), with the predator 26 degrees wide on average and not 51. From 30 degrees up, where the shadow lies apart from the predator, it changed nothing.
+Eight forecasts of fourteen held.
+
+| id | | what was measured |
+|---|---|---|
+| S1 | **MISSED** | OVER SMALL SHADOW, AS IT IS: 0 of 10, where I said 3 at least |
+| S2 | **MISSED** | OVER BIG SHADOW, AS IT IS: 0 of 10, where I said 8 at least |
+| S3 | **MISSED** | the same, CALM: 0 of 10, where I said 5 at least |
+| S4 | **HELD** | PAST, CALM: 0 of 20 |
+| S5 | **HELD** | GREY: 0 of 10 by either rule |
+| S6 | **MISSED** | CALM clean: level 2 of 10, from 45 degrees up 0 of 10 |
+| S7 | **MISSED** | HIGH: only 2 pairs in which both fired, at contact (81 degrees wide) |
+| S8 | **HELD** | leaving and vanishing with shadows: CALM 2 of 20, AS IT IS 3; without them 0 and 0 |
+| S9 | **HELD** | OVER BODY, CALM: 0 of 20 |
+| S10 | **HELD** | SLANT, CALM clean: 9 of 10 |
+| S11 | **HELD** | SLANT: 10 pairs, moved by 0.1 frames on average |
+| C1 | **HELD** | card against key: 0.08, 0.09 and 0.08 grey levels on average, 2.1 at most |
+| C2 | **MISSED** | shadow alone: both silent; HIGH: neither fired, as 8.4 said it would not |
+| C3 | **HELD** | SLANT: both from frame 197 |
+
+**S1 to S3.** I had pictured the shadow from above. From two centimetres up, a shadow on the ground is a thin line until it is almost there, and then darkness takes the whole lower half of the view at once. A looming cell wants an edge moving outward on every side; this one only comes down.
+
+**S6 is not a worse escape.** "Clean" is section 5's word for a spike once the predator is 30 degrees wide, meant to tell an escape from a false alarm. Eight of the ten level flights fled a real predator before that.
+
+**HIGH** fired in 2 of 10, with and without the shadow alike. 8.4 said "not one looming cell" from one seed; ten seeds say: hardly ever, and only at contact.
+
+**Shadow and body together** in OVER set CALM off in 2 of 20, each alone never.
+
+**Looked at after the run (not registered): what in the shadow does it.** LOOM's ten flights again:
+
+| | CALM's first spike, frame |
+|---|---|
+| no shadow (registered) | 202 in all ten |
+| the sky's part alone | 202 in all ten |
+| the sun's part alone | 183 to 202, on average 191 |
+| the whole shadow, the predator not drawn | never |
+
+It is earliest (183 to 189) with the sun within about 60 degrees of standing behind the predator, so that the shadow falls toward the fly, and hardly earlier (197, 202) with the sun on the fly's other side. A likely reason: ball and shadow together are one larger dark thing that grows faster.
+
+**What this does not say.** Whether a real fly flees sooner on a sunny day: that would be a test for real flies, and I know of none. Gibson's flies saw the thing itself overhead. One sun height, flat ground, a ball. The model is all but blind to a dive from 45 degrees up, where real predators often come from.
+
+### 8.6 On the page
+
+"Its shadow" is on when `rain-garden.html` opens. "Diving at it" sends the predator from 30 degrees up, where one can see the shadow run apart from it. When the sun is behind a cloud there is only the soft patch beneath it.

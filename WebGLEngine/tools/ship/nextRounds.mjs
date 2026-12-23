@@ -5590,14 +5590,27 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. What is left:
     {
-        id: "rain-garden-shadows-and-adapting-eye",
+        id: "rain-garden-adapting-eye",
         blocker: "OPEN",
-        what: "What the clouds left out (section 6 of the note): in the rain garden only the clouds cast a shadow, not the tree nor the predator, and the fly's eye does not get used to bright and dim.",
-        how: "The sun's place is known (world/cloudSky.mjs, sunDir), so a ball's shadow on flat ground is an ellipse worked out in plain arithmetic, for the key and the shader; the tree's branches are capsules and can be tried the same way at a price. "
-            + "Register the question first: does a predator's shadow running over the ground set the looming cells off before the predator does? The eye's adaptation needs a published time course.",
-        why: "A real fly meets a predator's shadow as well as the predator. The clouds and the tree themselves are done (2026-12-23), as Keith asked.",
+        what: "What the clouds left out (section 6 of the note): the fly's eye does not get used to bright and dim.",
+        how: "It needs a published time course of a fly's photoreceptors or lamina cells getting used to a new light level; look that up first, then register.",
+        why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
+    },
+    {
+        id: "rain-garden-dive-from-above",
+        blocker: "OPEN",
+        what: "The looming model hardly ever sees a predator that dives from 45 degrees up or more (section 8 of the note: 2 of 10, at contact); from 30 degrees up it always does.",
+        how: "Its screen is flat, 118 degrees across, and ends 51 degrees up, so the looming cells up there have half their view cut off. Try the frame turned up, or two frames, with the fly chat's model code unchanged. Register first; HIGH and SLANT in brain/flyShadow.mjs are the flights.",
+        why: "Birds, wasps and hands come from above. This is also worth telling the chat that trains the flies.",
+    },
+    {
+        id: "rain-garden-tree-shadow",
+        blocker: "OPEN",
+        what: "The birch throws no shadow, and the predator throws none on the birch.",
+        how: "The branches are capsules; the share of the sun each covers from a place on the ground can be worked out as for the ball (world/ballShadow.mjs), at the price of one test a branch. Swaying, it makes moving stripes of light and dark: ask first whether they set the looming cells off.",
+        why: "Moving leaf shade is what a fly on the ground under a tree mostly sees.",
     },
     {
         id: "rain-garden-leaving-over-water",

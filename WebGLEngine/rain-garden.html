@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="demo:title" content="The Rain Garden">
-<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
+<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator with its shadow, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
 <title>SweK The Rain Garden</title>
 <!-- rain-garden.html -- UNNUMBERED (the version is chosen at ship time). The world is world/rainGarden.mjs, drawn by render/rainGardenGpu.mjs for the fly's six faces and for you by one shader; brain/flyRainLife.mjs steps the
      weather and the fly 10 ms at a time. Registered: brain/FLY_RAIN_WORLD_WIP.md. Gate: tools/ship/flyRainLife-selfcheck.mjs. -->
@@ -55,7 +55,8 @@
     </div>
     <div class="controls" id="send">
       <span>Send a predator</span>
-      <button data-k="loom">Coming at it</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
+      <button data-k="loom">Coming at it</button><button data-k="loom" data-el="30" title="From 30 degrees up. From 45 up the model does not see it coming.">Diving at it</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
+      <label title="The predator darkens the ground where it hides the sun, and a little where it hides the sky. When the sun is behind a cloud only the second is left."><input id="shadow" type="checkbox" checked> Its shadow</label>
     </div>
     <div class="controls">
       <label>Lightning <select id="storm"><option value="dusk">close by, at dusk (100 m)</option><option value="far">a kilometre off, at dusk</option><option value="afternoon">close by, in the afternoon (100 m)</option></select></label>
@@ -109,7 +110,7 @@ try {
   const setCalm = () => life.setCalm($("calm").checked); $("calm").onchange = setCalm; setCalm();
   $("look").onchange = () => { [cam.far, cam.tilt] = { tree: [275, -0.08], pond: [62, 0.3] }[$("look").value] || [12, 0.09]; }; setPond();
   $("walk").onchange = () => life.setWalk($("walk").checked); $("rings").onchange = () => life.setRings($("rings").checked); $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Go on" : "Pause"; };
-  for (const b of document.querySelectorAll("#send button")) b.onclick = () => life.send(b.dataset.k);
+  for (const b of document.querySelectorAll("#send button")) b.onclick = () => life.send(b.dataset.k, +b.dataset.el || 0); $("shadow").onchange = () => life.setShadow($("shadow").checked);
   $("strike").onclick = () => life.strike($("storm").value);
   const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.max(16, Math.round(out.clientWidth * d)), h = Math.max(16, Math.round(out.clientHeight * d)); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; } };
   const eyeC = $("eye").getContext("2d"), traceC = $("trace").getContext("2d");
@@ -125,7 +126,7 @@ try {
   const turn = async () => {
     requestAnimationFrame(turn); const now = performance.now(), gone = Math.min(0.1, (now - last) / 1000); last = now; $("flash").classList.toggle("on", now < flashUntil); if (paused) { marks = []; return; } if (busy) { owed = Math.min(0.06, owed + gone); return; }
     busy = true; owed = Math.min(0.06, owed + gone); size();
-    try { const n = Math.max(1, Math.min(4, Math.round(owed / L.LIFE.step))); let rec; for (let i = 0; i < n; i++) { draw = i === n - 1; rec = await life.step(); seen = L.holdEye(seen, rec.values, life.state.held); } owed = Math.max(0, owed - n * L.LIFE.step); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], rate = z[0] - a[0] > 200 ? (1000 * (z[1] - a[1])) / (z[0] - a[0]) : null; { const k = life.state.sky, q = k ? world.sky.seen : 0; $("sun").textContent = !k || !k.sun || k.cover === 1 ? "no sun" : q > 0.7 ? "the sun is out" : q < 0.1 ? "the sun is behind a cloud" : "the sun is half hidden"; } paintEye(seen); paintTrace(life.state.trace); paintLog(); $("rate").textContent = `${life.state.t.toFixed(1)} s of garden time${rate === null ? "" : rate > 0.93 ? ", at real speed" : `, at ${rate < 0.095 ? (100 * rate).toFixed(1) : Math.round(100 * rate)}% of real speed`}`; window.rainGarden = { steps: life.state.k, log: life.state.log, struck: life.state.strikes, high: life.state.P.eye[1], wind: life.state.wind, calm: life.state.calm, cover: life.state.sky.cover, sun: world.sky.seen, pond: !!world.pond, held: !!life.state.held, adapter: dev.adapterInfo || null }; }
+    try { const n = Math.max(1, Math.min(4, Math.round(owed / L.LIFE.step))); let rec; for (let i = 0; i < n; i++) { draw = i === n - 1; rec = await life.step(); seen = L.holdEye(seen, rec.values, life.state.held); } owed = Math.max(0, owed - n * L.LIFE.step); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], rate = z[0] - a[0] > 200 ? (1000 * (z[1] - a[1])) / (z[0] - a[0]) : null; { const k = life.state.sky, q = k ? world.sky.seen : 0; $("sun").textContent = !k || !k.sun || k.cover === 1 ? "no sun" : q > 0.7 ? "the sun is out" : q < 0.1 ? "the sun is behind a cloud" : "the sun is half hidden"; } paintEye(seen); paintTrace(life.state.trace); paintLog(); $("rate").textContent = `${life.state.t.toFixed(1)} s of garden time${rate === null ? "" : rate > 0.93 ? ", at real speed" : `, at ${rate < 0.095 ? (100 * rate).toFixed(1) : Math.round(100 * rate)}% of real speed`}`; window.rainGarden = { steps: life.state.k, log: life.state.log, struck: life.state.strikes, high: life.state.P.eye[1], wind: life.state.wind, calm: life.state.calm, cover: life.state.sky.cover, sun: world.sky.seen, pond: !!world.pond, shade: !!world.shade, held: !!life.state.held, adapter: dev.adapterInfo || null }; }
     catch (e) { paused = true; stop("The garden stopped: " + String(e.message).slice(0, 300)); } busy = false;
   };
   requestAnimationFrame(turn);
