@@ -11,5 +11,6 @@
  "commit": "576c5eb0c9d9a9c9e510f0fa2dbc834b82a1cecf",
  "by": "vm",
  "timeoutS": 3600,
- "note": "Round AA: starts VPX for up to 1 hour. Approve only when the computer can be left alone. If VPX says paused, click its window once."
+ "note": "Round AA: starts VPX for up to 1 hour. Approve only when the computer can be left alone. If VPX says paused, click its window once.",
+ "sig": "e4a4422439b389c42684a44b195b19ac6a7ee6dd3d3674e2e29ed727d10f3fb3"
 }
