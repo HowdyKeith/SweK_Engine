@@ -1366,3 +1366,14 @@ A spike counts from frame 50 where there is a tree and in AGAIN, else from the f
 **What will be done with it, said now.** If H2, H3, H4, H6, H7 and H8 hold, HUSH takes SURE's place on the page and the backlog's item is closed. If H7 or H8 fails it stays off the page, whatever the rest say. If only H3 or H4 fails it goes on the page all the same, as it can only take alarms away, and the item stays open for that case. The page says what it costs. No other number will be tried on these flights.
 
 **What it will not say.** How a fly's cells tell a thing that goes from one that comes, or that they would be right in this garden.
+
+### 16.5 Seen, settled and corrected between the registration and the run
+
+No forecast, bound or set has moved. Written before the run:
+
+* **16.2 is wrong about two of the things tried and left.** "Silent too" was measured on the pond's 50 practice flights and not on all 98. Flown over all of them: a level of at least 150 leaves 14 false, sees the pale one at 56° in every flight and loses the attack from behind on the right; a bar from every change in the cell's arms leaves 14 at 0.00003 and 4 at 0.0002, and loses that attack at both. So they are worse than I wrote, and HUSH is as it was.
+* **"Its first spike cannot come before SURE's"** holds because a flight starts with no cell counting: the detector's first frame gives nothing. In made-up flights that start with cells on it does not hold.
+* **What HUSH does not mend:** when a light thing goes its patch gets darker, and there HUSH counts as SURE does (seen in the gate's small film). The predator in this garden is always dark.
+* **LIGHT** is turned over against what is behind it at the same moment. 16.2's "from other ways" was turned over against the first frame; a thin high cloud drifts even without wind, 0.2 grey levels in a flight. **SUN OUT** has no pond, as on practice.
+* The finished code gives the practice scripts' spikes in 128 of 128 readings of kept flights, and the same lens values in the ten kinds of flight compared.
+* Nothing of the registered seeds has been flown. The gate holds the code: 41 rows, 70 sabotages red.
