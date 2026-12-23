@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h190",
+ "kind": "rounds",
+ "rounds": [
+  "190"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T18:56:58Z",
+ "commit": "61ad4882fa6b914cc09e717a9ec6203bbb0ab532",
+ "by": "Greener",
+ "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes.",
+ "sig": "46062da8afb75cb9f1b3ec5648457f52b169dc16de75be9d849fd0a5d5e26b84"
+}
