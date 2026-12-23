@@ -32,7 +32,7 @@ export function placeOf(bomberState, dir, range) {
 
 /** One cell: the target held at `range` along `dir` from the start; returns { seconds to kill or null, hits taken, the bomber's rounds fired at it }. */
 export function holdTarget(seed, dir, range, cap = CAP) {
-    const { arena } = BF.build(seed, "head-on", { fighters: 1, fighterClass: "trainer", scale: 2, gunners: "regular", seconds: cap }), bomber = arena.crafts[0], tgt = arena.crafts[1];
+    const { arena } = BF.build(seed, "head-on", { bomberRadiusScale: null, fighters: 1, fighterClass: "trainer", scale: 2, gunners: "regular", seconds: cap }), bomber = arena.crafts[0], tgt = arena.crafts[1];
     tgt.fires = false;
     while (!arena.done && tgt.status === "airborne") {
         const b = bomber.state;

@@ -200,7 +200,32 @@
   "tools/ship/pinballXR-selfcheck.mjs": 24878,
   "tools/ship/subTankRidgeStudy-selfcheck.mjs": 19714,
   "tools/ship/avatarVoice-selfcheck.mjs": 6369,
-  "tools/ship/flyDaySong-selfcheck.mjs": 11211
+  "tools/ship/flyDaySong-selfcheck.mjs": 11211,
+  "tools/ship/bomberLineupPath-selfcheck.mjs": 1605,
+  "tools/ship/bomberLineupNoslide-selfcheck.mjs": 2827,
+  "tools/ship/bomberPagePair-selfcheck.mjs": 5921,
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": 5456,
+  "tools/ship/bomberPageBeamfix-selfcheck.mjs": 6691,
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": 5993,
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": 6636,
+  "tools/ship/bomberPageGunners-selfcheck.mjs": 5526,
+  "tools/ship/bomberPageParts-selfcheck.mjs": 13403,
+  "tools/ship/bomberPageScales-selfcheck.mjs": 2602,
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": 10321,
+  "tools/ship/bomberTrainerChance-selfcheck.mjs": 5941,
+  "tools/ship/bomberTrainerHeadon-selfcheck.mjs": 9710,
+  "tools/ship/bomberTrainer240-selfcheck.mjs": 6101,
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": 5841,
+  "tools/ship/bomberAimGunners-selfcheck.mjs": 9070,
+  "tools/ship/bomberTrimConfirm-selfcheck.mjs": 8886,
+  "tools/ship/bomberSmallLead-selfcheck.mjs": 7068,
+  "tools/ship/bomberKeepApart-selfcheck.mjs": 8276,
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": 14785,
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": 6815,
+  "tools/ship/bomberJetFair-selfcheck.mjs": 11389,
+  "tools/ship/bomberGpuFair-selfcheck.mjs": 5051,
+  "tools/ship/bomberPage-selfcheck.mjs": 21357,
+  "tools/ship/bomberTrainedGunners-selfcheck.mjs": 11003
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -400,7 +425,32 @@
   "tools/ship/pinballXR-selfcheck.mjs": "2026-12-23T21:22:15.481Z",
   "tools/ship/subTankRidgeStudy-selfcheck.mjs": "2026-12-23T21:22:15.481Z",
   "tools/ship/avatarVoice-selfcheck.mjs": "2026-12-23T22:18:57.780Z",
-  "tools/ship/flyDaySong-selfcheck.mjs": "2026-12-23T22:18:57.780Z"
+  "tools/ship/flyDaySong-selfcheck.mjs": "2026-12-23T22:18:57.780Z",
+  "tools/ship/bomberLineupPath-selfcheck.mjs": "2026-12-22T13:22:56.349Z",
+  "tools/ship/bomberLineupNoslide-selfcheck.mjs": "2026-12-22T13:36:16.752Z",
+  "tools/ship/bomberPagePair-selfcheck.mjs": "2026-12-22T13:45:29.907Z",
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": "2026-12-22T13:54:57.483Z",
+  "tools/ship/bomberPageBeamfix-selfcheck.mjs": "2026-12-22T14:06:05.781Z",
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": "2026-12-22T14:38:41.772Z",
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageGunners-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageParts-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageScales-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": "2026-12-22T15:04:59.211Z",
+  "tools/ship/bomberTrainerChance-selfcheck.mjs": "2026-12-22T15:22:12.637Z",
+  "tools/ship/bomberTrainerHeadon-selfcheck.mjs": "2026-12-22T15:41:36.629Z",
+  "tools/ship/bomberTrainer240-selfcheck.mjs": "2026-12-22T22:19:38.331Z",
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": "2026-12-22T16:06:42.937Z",
+  "tools/ship/bomberAimGunners-selfcheck.mjs": "2026-12-22T16:17:37.664Z",
+  "tools/ship/bomberTrimConfirm-selfcheck.mjs": "2026-12-22T16:29:19.498Z",
+  "tools/ship/bomberSmallLead-selfcheck.mjs": "2026-12-22T16:45:46.792Z",
+  "tools/ship/bomberKeepApart-selfcheck.mjs": "2026-12-22T17:16:22.823Z",
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": "2026-12-22T17:00:46.400Z",
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": "2026-12-22T18:24:30.220Z",
+  "tools/ship/bomberJetFair-selfcheck.mjs": "2026-12-22T18:45:02.243Z",
+  "tools/ship/bomberGpuFair-selfcheck.mjs": "2026-12-22T19:09:38.284Z",
+  "tools/ship/bomberPage-selfcheck.mjs": "2026-12-22T22:19:38.331Z",
+  "tools/ship/bomberTrainedGunners-selfcheck.mjs": "2026-12-22T22:57:39.915Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -600,7 +650,32 @@
   "tools/ship/pinballXR-selfcheck.mjs": "alone",
   "tools/ship/subTankRidgeStudy-selfcheck.mjs": "alone",
   "tools/ship/avatarVoice-selfcheck.mjs": "alone",
-  "tools/ship/flyDaySong-selfcheck.mjs": "alone"
+  "tools/ship/flyDaySong-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineupPath-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineupNoslide-selfcheck.mjs": "alone",
+  "tools/ship/bomberPagePair-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageBeamfix-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageGunners-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageParts-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageScales-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainerChance-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainerHeadon-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainer240-selfcheck.mjs": "alone",
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": "alone",
+  "tools/ship/bomberAimGunners-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrimConfirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberSmallLead-selfcheck.mjs": "alone",
+  "tools/ship/bomberKeepApart-selfcheck.mjs": "alone",
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": "alone",
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetFair-selfcheck.mjs": "alone",
+  "tools/ship/bomberGpuFair-selfcheck.mjs": "alone",
+  "tools/ship/bomberPage-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainedGunners-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -800,7 +875,32 @@
   "tools/ship/pinballXR-selfcheck.mjs": 0,
   "tools/ship/subTankRidgeStudy-selfcheck.mjs": 0,
   "tools/ship/avatarVoice-selfcheck.mjs": 0,
-  "tools/ship/flyDaySong-selfcheck.mjs": 0
+  "tools/ship/flyDaySong-selfcheck.mjs": 0,
+  "tools/ship/bomberLineupPath-selfcheck.mjs": 0,
+  "tools/ship/bomberLineupNoslide-selfcheck.mjs": 0,
+  "tools/ship/bomberPagePair-selfcheck.mjs": 0,
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": 0,
+  "tools/ship/bomberPageBeamfix-selfcheck.mjs": 0,
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": 0,
+  "tools/ship/bomberPageGunners-selfcheck.mjs": 0,
+  "tools/ship/bomberPageParts-selfcheck.mjs": 0,
+  "tools/ship/bomberPageScales-selfcheck.mjs": 0,
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainerChance-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainerHeadon-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainer240-selfcheck.mjs": 0,
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": 0,
+  "tools/ship/bomberAimGunners-selfcheck.mjs": 0,
+  "tools/ship/bomberTrimConfirm-selfcheck.mjs": 0,
+  "tools/ship/bomberSmallLead-selfcheck.mjs": 0,
+  "tools/ship/bomberKeepApart-selfcheck.mjs": 0,
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": 0,
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": 0,
+  "tools/ship/bomberJetFair-selfcheck.mjs": 0,
+  "tools/ship/bomberGpuFair-selfcheck.mjs": 0,
+  "tools/ship/bomberPage-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainedGunners-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1691,6 +1791,131 @@
   ],
   "tools/ship/flyDaySong-selfcheck.mjs": [
    11211
+  ],
+  "tools/ship/bomberLineupPath-selfcheck.mjs": [
+   1673,
+   1709,
+   1605
+  ],
+  "tools/ship/bomberLineupNoslide-selfcheck.mjs": [
+   2866,
+   3038,
+   2827
+  ],
+  "tools/ship/bomberPagePair-selfcheck.mjs": [
+   7458,
+   6241,
+   5921
+  ],
+  "tools/ship/bomberLineupReattack-selfcheck.mjs": [
+   8825,
+   5977,
+   5456
+  ],
+  "tools/ship/bomberPageBeamfix-selfcheck.mjs": [
+   7507,
+   6164,
+   6691
+  ],
+  "tools/ship/bomberPageConfirm-selfcheck.mjs": [
+   5768,
+   6127,
+   5993
+  ],
+  "tools/ship/bomberDefaultScale-selfcheck.mjs": [
+   6662,
+   5828,
+   6636
+  ],
+  "tools/ship/bomberPageGunners-selfcheck.mjs": [
+   6330,
+   7813,
+   5526
+  ],
+  "tools/ship/bomberPageParts-selfcheck.mjs": [
+   12486,
+   12387,
+   13403
+  ],
+  "tools/ship/bomberPageScales-selfcheck.mjs": [
+   2640,
+   2185,
+   2602
+  ],
+  "tools/ship/bomberPageTrainers-selfcheck.mjs": [
+   10616,
+   9732,
+   10321
+  ],
+  "tools/ship/bomberTrainerChance-selfcheck.mjs": [
+   5462,
+   6730,
+   5941
+  ],
+  "tools/ship/bomberTrainerHeadon-selfcheck.mjs": [
+   9664,
+   8221,
+   9710
+  ],
+  "tools/ship/bomberTrainer240-selfcheck.mjs": [
+   6550,
+   6683,
+   6101
+  ],
+  "tools/ship/bomberHeadonAim-selfcheck.mjs": [
+   4388,
+   6754,
+   5841
+  ],
+  "tools/ship/bomberAimGunners-selfcheck.mjs": [
+   10135,
+   10178,
+   9070
+  ],
+  "tools/ship/bomberTrimConfirm-selfcheck.mjs": [
+   7821,
+   8021,
+   8886
+  ],
+  "tools/ship/bomberSmallLead-selfcheck.mjs": [
+   7040,
+   7515,
+   7068
+  ],
+  "tools/ship/bomberKeepApart-selfcheck.mjs": [
+   7457,
+   7742,
+   8276
+  ],
+  "tools/ship/bomberBigTrainers-selfcheck.mjs": [
+   13901,
+   13842,
+   14785
+  ],
+  "tools/ship/bomberGpuBeam-selfcheck.mjs": [
+   7719,
+   8282,
+   6815
+  ],
+  "tools/ship/bomberJetFair-selfcheck.mjs": [
+   10133,
+   13054,
+   11389
+  ],
+  "tools/ship/bomberGpuFair-selfcheck.mjs": [
+   5291,
+   6584,
+   5051
+  ],
+  "tools/ship/bomberPage-selfcheck.mjs": [
+   22751,
+   22956,
+   21357
+  ],
+  "tools/ship/bomberTrainedGunners-selfcheck.mjs": [
+   11092,
+   12143,
+   11003
   ]
  }
 }

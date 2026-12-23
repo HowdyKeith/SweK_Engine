@@ -52,3 +52,5 @@ So a hand that sprays helps a gunner who cannot see well, and costs a little for
 **What the page does:** `bomber.html`'s gunners' hand box offers both ("trained for this bomber (behind the green sight)") beside the rule, the hand weights and the battleship's weights. **The rule stays the default:** a default that is worse behind two of the four sights is a decision, not a result.
 
 **What it does not say:** the trainer fighters only (the fights the page flies by default, scale 2); one sight trained; the score rewards damage dealt, and rounds are free.
+
+**Changed since (2026-12-23, Keith: "Open with trained"):** the page opens with the fruit fly's network behind the green sight, the one it was trained for. `docs/BOMBER-TRAINED-GUNNERS.md` and `docs/BOMBER-TRAINED-CONFIRM.md` have the numbers. Behind the other sights nothing here has changed, and picking either trained hand brings the green sight with it.

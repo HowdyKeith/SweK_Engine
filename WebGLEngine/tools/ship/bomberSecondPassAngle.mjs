@@ -46,7 +46,7 @@ export function heightRule(pilot, bomber, offset, reach = REACH_M, release = Mat
 
 /** The arena for an arm: build()'s default head-on fight at SECONDS, every fighter's pilot wrapped by the arm's height rule, and for a silent arm the bomber's seats never firing. */
 export function armArena(seed, arm, seconds = SECONDS) {
-    const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0];
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0];
     if (b.partsTrigger !== true) throw new Error("bomberSecondPassAngle: the registered fight flies the parts trigger, the default");
     for (const c of b.arena.crafts.slice(1)) { c.pilot = heightRule(c.pilot, bomber, OFFSETS[heightOf(arm)]); c.heightOffset = OFFSETS[heightOf(arm)]; }
     if (silentArm(arm)) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }

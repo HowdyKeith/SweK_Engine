@@ -1113,8 +1113,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-23 (seven chat branches merged into the work branch): +72 gates, 3110/3075/3023/2908 -> 3182/3147/3088/2973 (sixty-five define their own ok() with the name first); distinctDefinitions 68 -> 74 and
     // unknownSignature 67 -> 74 are the merged gates' own spellings, counted and not judged. Read off the gate, not typed.
     // 2026-12-23 (the four chats' newer work): +3 gates, avatarBodies, avatarVoice and flyDaySong, the shared spelling: 3182/3147/3088/2973 -> 3185/3150/3091/2976. Read off the gate.
-    gates: 3185, usesOk: 3150, definesOk: 3091, importsOk: 0,
-    distinctDefinitions: 74, nameFirst: 2976, condFirst: 100, unknownSignature: 74,
+    // 2026-12-23 (the ship's last merge: the bomber line's 88 gates, two avatars', the plants' and six of rounds 2 to 4): +97 gates, 3185/3150/3091/2976 -> 3282/3247/3188/3073; distinctDefinitions 74 -> 77. Read off the gate.
+    gates: 3282, usesOk: 3247, definesOk: 3188, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3073, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
