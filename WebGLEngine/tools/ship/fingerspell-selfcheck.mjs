@@ -42,6 +42,7 @@ import path from "node:path";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify, rd = (f) => fs.readFileSync(path.join(ENG, f));
 const THREE_URL = pathToFileURL(path.join(ENG, "vendor/three/three.module.js")).href;
@@ -102,10 +103,15 @@ ok("!! each letter is held the way it is made: most upright with the palm to the
 
 // 4. a classifier taught people's recordings of the alphabet reads the letters off the character's joints
 const features = (h, s) => { const raw = h.pts.map((p) => flip(p.clone(), s)), d = HP.boneDirections(raw), q = HP.palmTurn(raw); return [...d.flatMap((v) => v.toArray()), ...V(1, 0, 0).applyQuaternion(q).toArray(), ...V(0, 0, -1).applyQuaternion(q).toArray()]; };
-const name = (v) => LETTERS.map((l) => [READER.weights[l].reduce((a, w, i) => a + w * (i < v.length ? v[i] : 1), 0), l]).sort((a, b) => b[0] - a[0])[0][1];
+const scores = (v) => LETTERS.map((l) => [READER.weights[l].reduce((a, w, i) => a + w * (i < v.length ? v[i] : 1), 0), l]).sort((a, b) => b[0] - a[0]), name = (v) => scores(v)[0][1];
 const people = READER.kept.map(({ letter, points }) => { const side = (m) => { const p = HP.handPoints(points.map(([x, y, z]) => [m * x, y, z]), 1, 0.75), d = HP.boneDirections(p); let b = 0; for (let f = 0; f < 4; f++) for (const k of [0, 1]) b -= V().crossVectors(d[f * 3 + k], d[f * 3 + k + 1]).y; return { p, b }; }, a = side(1), h = a.b > 0 ? side(-1) : a; return [letter, name(features({ pts: h.p }, "r"))]; });
 const said = Object.fromEntries(FL.SIDES.map((s) => [s, LETTERS.map((l) => name(features(hands[l + s], s))).join("")])), wantSaid = LETTERS.map((l) => ({ J: "I", Z: "D" }[l] ?? l)).join(""), right = people.filter(([a, b]) => a === b).length;
 ok("!! a classifier taught 2,070 recordings of people's hands names all 24 letters that stand still, on either hand, and takes J, before it moves, for I and Z for D; of 52 people's hands it was never shown it names 47", people.length === 52 && right === 47 && said.r === wantSaid && said.l === wantSaid, J({ people: `${right}/52`, said }));
+
+// kept as this gate's report (written only under SWEK_GATE_REPORT=1), for whoever looks at a letter next: the lead is how clearly the classifier told it from the next one
+gateReport("tools/ship/fingerspell-selfcheck.mjs").table("the right hand's 26 letters, read off the character's joints", ["letter", "index bend, degrees", "middle bend", "ring bend", "little bend", "the classifier says", "lead over the next letter"],
+    LETTERS.map((l) => { const h = hands[l + "r"], [a, b] = scores(features(h, "r")); return [l, ...[..."IMRP"].map((d) => Math.round(outer(h, d))), a[1], r2(a[0] - b[0])]; })).table("people's hands the classifier was never shown", ["what", "hands"], [["shown", people.length], ["named right", right]])
+    .skip("a fluent signer's opinion", "nobody has been asked yet").write();
 
 // 5. J and Z are drawn with a fingertip. The signer sees the printed letter; the viewer sees it mirrored
 const trail = (l, s) => { const sp = spell[s].say(l, { rate: 1 }), m = sp.marks[0], out = []; for (let i = 0; i <= 60; i++) { sp.show(root, sp.at(m.arrive + (m.leave - m.arrive) * i / 60 * 0.99999)); root.updateMatrixWorld(true); const p = inView(V(0.02, 0, 0).applyMatrix4(root.getObjectByName(`${l === "J" ? "pinky" : "index"}_03_${s}`).matrixWorld)); out.push([-p.x * 100 * (s === "l" ? -1 : 1), p.y * 100]); } return out.map(([x, y]) => [x - out[0][0], y - out[0][1]]); };   // in cm as a right-handed signer sees it, y down
