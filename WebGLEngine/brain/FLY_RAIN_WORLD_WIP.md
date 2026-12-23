@@ -683,3 +683,43 @@ So it is the moving ripples, not the image. It is section 1's finding with rain 
 ### 7.6 On the page
 
 "A pond" is on when `rain-garden.html` opens. "Look at: the pond" takes the person's view there. It may appear or go at once: in 576 trials that never set the model off, so nothing is started afresh for it.
+
+## 8. The predator's shadow (registered 2026-12-23, before any of its code)
+
+**Question.** The sun has stood in the garden since section 6, and the predator has had no shadow. Can a shadow alone, running over the ground, set the looming cells off? And does it change how the fly escapes from a predator it sees?
+Gibson and others (2015, Current Biology 25:1401, doi 10.1016/j.cub.2015.03.058, the abstract read) moved a thing over flies again and again: they ran, hopped, and sometimes froze. Those flies saw the thing itself; which part its shadow had is not said there. This asks only what the model does.
+
+### 8.1 What is built
+
+* **The sun's part.** A place on the ground loses the share of the sun's disc that the ball covers from there: nothing outside the shadow, all inside, and a soft edge between as wide as the sun is (0.53 degrees), softer where the look is wide. How much the sun gives is section 6's: behind a cloud there is no shadow.
+* **The sky's part.** The ball also hides a share of the sky, which for a sky of one brightness is exactly h r^2 / d^3 (h its height, d its distance from the place). So under cloud a low predator still has a soft dark patch beneath it.
+* It darkens soil, wet soil, the bed and the pond's murk. It does not darken what water mirrors.
+* **Left out, and said:** no shadow on the tree, on falling drops, or in a lightning flash; none from the tree; the fly's own body casts none.
+* In the key and in the shader; the note's flights are from the key.
+
+### 8.2 The runs
+
+Seeds 701 to 710. Clear sky (cover 0), sun 35 degrees up, its direction from the seed; dry ground, no wind, no pond, no tree; 64 looks a cell. Both rules read every flight.
+
+* **OVER**: a predator flies level, and its shadow comes in along the ground from 60 degrees to the fly's right, straight at the fly and over it. SMALL: radius 1.5 cm, 20 cm up, 30 cm/s, the shadow from 55 cm out to 10 cm beyond. BIG: radius 10 cm, 150 cm up, 300 cm/s, from 350 cm out to 50 beyond. Each flown three ways: SHADOW (the predator casts but is not drawn), BODY (drawn, casts nothing), BOTH. 60 flights.
+* **PAST**: the shadow alone goes by from front to back, 12 cm off (SMALL) and 40 cm off (BIG), as far to each side as OVER begins. 20 flights.
+* **GREY**: OVER BIG SHADOW under a closed sky (cover 1). 10 flights.
+* **LOOM, HIGH, RECEDE, VANISH**: section 1's predator, level, and HIGH the same coming down from 45 degrees up; each with its shadow and without. 80 flights.
+
+170 flights. On the card: stills from OVER BIG BOTH, HIGH and LOOM with shadows, against a key of 1,024 looks; and OVER BIG SHADOW and HIGH with its shadow whole, seed 701.
+
+### 8.3 Forecasts (fires: any spike; clean: section 5's word)
+
+| id | forecast | sure |
+|---|---|---|
+| S1 | OVER SMALL SHADOW: AS IT IS fires in 3 of 10 at least | 55 |
+| S2 | OVER BIG SHADOW: AS IT IS fires in 8 of 10 at least | 65 |
+| S3 | OVER BIG SHADOW: CALM fires in 5 of 10 at least | 50 |
+| S4 | PAST: CALM fires in 2 of 20 at most | 70 |
+| S5 | GREY: neither rule fires, 0 of 10 | 90 |
+| S6 | LOOM and HIGH with shadows: CALM clean in 18 of 20 at least | 70 |
+| S7 | HIGH: the shadow moves CALM's first spike by 3 frames at most, on average over the pairs in which both fire (8 pairs at least) | 65 |
+| S8 | RECEDE and VANISH with shadows: CALM fires in 3 of 20 at most | 60 |
+| S9 | OVER BODY, both sizes: CALM fires in 2 of 20 at most | 65 |
+| C1 | card stills: mean at most 1 grey level, most at most 8, each | 75 |
+| C2 | card and key agree under CALM: OVER BIG SHADOW both fire or both do not, HIGH's first spikes within 3 frames | 65 |
