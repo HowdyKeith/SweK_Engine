@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a",
+ "head": "15111f3e265150c626861f6fdbf8203531c2be82",
  "bodies": {
   "abyssal-garden": [
    {
@@ -187,13 +187,13 @@
   "emotes": [
    {
     "path": "finger-layer.html",
-    "bytes": 17113,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 19613,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "fingerspell.html",
-    "bytes": 12839,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 19037,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -202,13 +202,23 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 26310,
-    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
+    "bytes": 26306,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
+    "path": "tools/ship/handGrab-selfcheck.mjs",
+    "bytes": 20869,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
-    "bytes": 42595,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 52202,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
+    "path": "tools/ship/letterReader-selfcheck.mjs",
+    "bytes": 26174,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    }
   ],
   "fonts": [
@@ -370,13 +380,13 @@
   "handcraft": [
    {
     "path": "finger-layer.html",
-    "bytes": 17113,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 19613,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "render/armPose.mjs",
-    "bytes": 9791,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 11728,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "render/fingerLayer.mjs",
@@ -385,8 +395,8 @@
    },
    {
     "path": "render/handPose.mjs",
-    "bytes": 14549,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 15577,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -395,13 +405,13 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 26310,
-    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
+    "bytes": 26306,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
-    "bytes": 42595,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 52202,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    }
   ],
   "heerich": [
@@ -1326,13 +1336,13 @@
    },
    {
     "path": "finger-layer.html",
-    "bytes": 17113,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 19613,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "fingerspell.html",
-    "bytes": 12839,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 19037,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "fire-demo.html",
@@ -1446,8 +1456,8 @@
    },
    {
     "path": "render/armPose.mjs",
-    "bytes": 9791,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 11728,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "render/fingerLayer.mjs",
@@ -1456,8 +1466,8 @@
    },
    {
     "path": "render/fingerspell.mjs",
-    "bytes": 14538,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 16177,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "render/gardenDepth-selfcheck.mjs",
@@ -1465,9 +1475,19 @@
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
    },
    {
+    "path": "render/handGrab.mjs",
+    "bytes": 5485,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
     "path": "render/handPose.mjs",
-    "bytes": 14549,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 15577,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
+    "path": "render/letterReader.mjs",
+    "bytes": 11622,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "render/modelRig3d-selfcheck.mjs",
@@ -1741,8 +1761,8 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 26310,
-    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
+    "bytes": 26306,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
@@ -1750,9 +1770,19 @@
     "sha": "d91cce26ae17e45cccfa023432add571a86f840d"
    },
    {
+    "path": "tools/ship/handGrab-selfcheck.mjs",
+    "bytes": 20869,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
     "path": "tools/ship/handPose-selfcheck.mjs",
-    "bytes": 42595,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 52202,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
+    "path": "tools/ship/letterReader-selfcheck.mjs",
+    "bytes": 26174,
+    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
     "path": "tools/ship/orphanSets.mjs",
