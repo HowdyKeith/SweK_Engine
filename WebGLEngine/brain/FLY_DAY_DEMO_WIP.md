@@ -4925,3 +4925,65 @@ REPORTED:
 - **Electrical synapses.**
 - **What the targets do.** Their types are reported by name only.
 - **Whether the right side is under-built** (21.11's left-heavy counts): reported by side, not weighed.
+
+### 23.7 The build, and what was settled before the fetch (said first)
+
+**Built** (after 23's commit, 61ff0b841; the fetch has not run, and nothing of the JO cells' outputs has been read):
+- `tools/maleCnsJoOutExtract.py`: the extract (23.2), after `tools/maleCnsEarExtract.py` (left as it is).
+  - It keeps a row of the weights table when its presynaptic body is a cell, whatever the target.
+  - It writes each target with its annotation, or with all four fields none when no annotation holds it, and counts those.
+  - It stops, writing nothing, on an empty prefix, a prefix with no cell, or a cell or a target in the annotations twice.
+  - It prints how many cells, edges, targets and rows: no weight.
+- `brain/flyJoOut.mjs`: `JOOUT` (23's choices), the groups, sides, transmitters and classes, the counts, the five rows, 23.3's rules for the readings, the Brier score and FETCH.
+- `tools/flyJoOutFetch.mjs`: the fetch, as 23.5 has it, after `tools/flyEarFetch.mjs`. It writes `vendor/male-cns/jo-outputs.json` and the record `brain/flyDay-stage12a-jo.fetch.json`.
+- `tools/flyDayStage12aJoAgg.mjs`: the reader (`<outputs> <record>`). It reads 12a's circuit from its place, for FETCH's cross-check and the target classes.
+- `tools/ship/flyJoOut-selfcheck.mjs`: the gate, 96 checks. `tools/flyJoOutSweep.mjs`: its sweep, 259 mutants.
+
+**Added to FETCH, before the fetch** (each makes it stricter; 23.3's checks are all there):
+- each table's file name is checked as well as its sha256, and the record must name the same three tables;
+- the outputs and 12a's circuit were made from the same three tables;
+- the outputs' prefix is "JO-", and every cell's type begins with it;
+- JO-A has 50 cells and JO-B 88, as well as the 672 in all;
+- every edge comes from one of the cells, once a pair, with a whole weight above 0, and the targets are exactly the edges' targets, each once;
+- every target that is a circuit cell has the circuit's type, instance, somaSide and rootSide, and the counts in the file's head are the file's own.
+
+So FETCH has 13 checks.
+
+**Settled now, where 23 did not say** (each choice was made before any of the outputs were read):
+- **A JO cell's side** is its rootSide, as in 21.7: only L and R count. In the by-side report, a cell with neither is counted apart, as "none".
+- **A target's side** (23.2): no row uses it, and nothing in 23.3's report does, so nothing computes it. The extract still writes each target's somaSide and rootSide.
+- **No predicted transmitter** (NT-FEW) means a cell with no consensus, as 21.11 counted them (18 of JO-A's 50). "Unclear" is its own value, and is on neither side of NT-FEW.
+- **TYPED:** the unclear cells are the type `JO-A-unclear`, and the typed cells are every other JO-A type.
+- **TOP-JO's "the largest"** is strict: a tie with either other class is not the largest.
+- **A type** is the release's type as it stands, so JO-B has eight, as 23.4 counts them: JO-B1_a, JO-B1_b and JO-B1_c are three types, not one.
+- **B-TYPE** sums each JO-B type over both GFs. The GFs are the two DNp01s of 12a's circuit.
+- **The report:**
+  - "JO-A's onto JO by subgroup" is given two ways: by group (JO-A, JO-B, the other JO), and by each JO type it reaches.
+  - "each JO-A type's output ... by transmitter" is given pooled and type by type.
+  - In the target-type lists, a target with no type, or with no annotation, counts as "(untyped)". A share is of the group's whole output. Ties go by name.
+- **The fetch's arguments:** a flag given without its value is refused. The gate caught that the pattern copied from `tools/flyEarFetch.mjs` took a bare `--python` as `python3`. That tool is left as it is.
+
+**The gate** works on a made-up world:
+- 672 JO cells: JO-A 50 (24 of them JO-A-unclear), JO-B 88, the other JO 534;
+- 12 circuit cells and 6 targets elsewhere, one of them in no annotation;
+- two bodies that neither extract may take (`CB10780` and `XJO-A1`).
+
+Every count it expects is written in it by hand. Among its checks:
+- each row at its bound, both ways;
+- 44 faults, each making FETCH miss exactly its own checks;
+- the reader's 30 lines after FETCH, one by one;
+- each of the five rows turned alone;
+- the extract on made-up Feather tables (pyarrow), and the five cases where it must stop (no prefix, an empty one, one with no cell, a cell or a target twice);
+- the fetch and the reader end to end in copies, where 12a's own extract makes the copy's circuit from the same tables.
+
+Its first run passed 94 of 95 checks: the failure was the `--python` case above. Planning the mutants then showed three FETCH sub-checks that no fault reached alone, so three faults and one argument case were added. The gate runs in about 8 seconds.
+
+**The sweep.** The first sweep (two copies of the engine, the gate green unmutated in each) turned 257 of the 259 mutants red. Two stayed green, and each showed a gap in the gate's made-up data:
+- **M185** swapped JO-A and JO-B in the reader's line of JO-A's output onto JO by subgroup. In the made-up world JO-A gives each of the two 3 synapses, so the swap printed the same line. The gate gained a check on a world where they differ (5 and 3).
+- **M239** made the extract read only the first 600 rows of the transmitter table. The made-up table held the world's cells alone, fewer than 600 rows. It now has 700 rows of other bodies first, as the release's table holds far more bodies than the cells.
+
+That made the gate 96 checks. The second sweep ran all 259 against the gate as committed, in two new copies, with the gate green unmutated in each. **All 259 were red** (130 of 130 and 129 of 129), M185 and M239 each on its new check. Each sweep took about 18 minutes, by its output files' times.
+
+**The note's gates** become 15 with this one (96 checks).
+
+**Not checked by the build:** the extract on the real tables (that is the fetch), and how long it takes on 25 million rows.
