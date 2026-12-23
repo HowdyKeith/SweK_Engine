@@ -15,6 +15,9 @@ this series, the row `fly-escape-again`. Keith chose it, ahead of the compass ro
   be told apart from one training. This round waits for the last iteration, where round 34's groups are clean.
 * **How many draws**, from those rates alone (a try without the start is late 79 times in 100, with it 44 to 50): 128 draws and up to
   three tries give Q1 all but certain and Q2 a 90 to 99 in 100 chance of its word.
+  **Corrected 2026-12-23, before any training of this round:** one return does lie between them, 0.937 (NEAR draw 3508, a late fly:
+  audit 0.9419); the gap the cutoff sits in is 0.931 to 0.937. The gate found it. The cutoff has not moved, and it still sorts all 192
+  as said: every lost and every early training below it, and above it only late ones.
 * The cutoff was chosen after seeing those 192 trainings. No training of this round has been seen.
 
 ## 2. The rule and the two arms (128 draws)
