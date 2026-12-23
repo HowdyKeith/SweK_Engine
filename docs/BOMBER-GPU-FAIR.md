@@ -135,3 +135,5 @@ Bombers shot down of 64 (survivors in brackets):
 - No arm unflyable (95): held.
 
 **Keith's call, 2026-12-22:** "Use two for GPU Brain". Picking the GPU Brain trained to fight in bomber.html's fighter-pilot list now sets the number of fighters to two, and leaving it for another pilot sets three. Coming back from the jet with that pilot still chosen sets two as well. The number can be changed after and stays, through a change of attack too, and switching between any other pilots leaves it alone. The page still opens with three fruit fly trainers. Only the page changes: `BF.build` still builds three fighters unless told otherwise, so finished rounds reproduce. Where this doc calls GPU3 "the page", it means the page before this change.
+
+**Changed since (2026-12-23, Keith: "Use three with trained"):** against a gunners' hand trained for this bomber the page gives this pilot three trainers; two are for the other hands. `docs/BOMBER-TRAINED-GUNNERS.md` has the numbers.
