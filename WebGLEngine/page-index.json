@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 534,
+ "count": 538,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1215,10 +1215,24 @@
    "p": 0
   },
   {
+   "f": "finger-layer.html",
+   "t": "SweK &middot; Finger Layer",
+   "d": "A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers. Or your own hands do, through a camera.",
+   "g": "avatars",
+   "p": 0
+  },
+  {
    "f": "fingerprint.html",
    "t": "SweK Fingerprint -- Fleet Reproducibility",
    "d": "",
    "g": "box3d",
+   "p": 0
+  },
+  {
+   "f": "fingerspell.html",
+   "t": "SweK &middot; Fingerspelling",
+   "d": "Type a word and a character spells it with its hand, letter by letter, in the American manual alphabet. Either hand, any speed, and the view the signer has. Copy it in front of your camera and the page says which letter it reads.",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -1331,6 +1345,13 @@
    "t": "SweK &middot; Fly Connectome",
    "d": "34 real neurons from Janelia's male-cns connectome -- the fruit fly's Giant Fiber escape circuit, the fastest reflex in the animal's nervous system -- drawn as their own traced skeletons (not a stylized model) from a one-time Neuprint fetch. Orbit the circuit, pick a neuron, and see its actual synaptic connections to the rest of the circuit. A second mode replays brain/gunnerPolicy.mjs's real turret-gunner AI -- these same 34 neurons ARE its hidden layer -- coloring each one by its real per-tick activation from a recorded duel, hand-tuned versus ES-trained.",
    "g": "rtx",
+   "p": 0
+  },
+  {
+   "f": "fly-day.html",
+   "t": "SweK A Day in the Life: the Threat",
+   "d": "A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.",
+   "g": "",
    "p": 0
   },
   {
@@ -2408,7 +2429,7 @@
    "f": "pinball-brain.html",
    "t": "Pinball brain",
    "d": "An original pinball table the SweK brain trains on: play it with the Shift keys, or watch the scripted player or the trained brain.",
-   "g": "recentnew",
+   "g": "gametheory",
    "p": 0
   },
   {
@@ -3480,6 +3501,13 @@
    "t": "GLB Viewer",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "visi-avatar.html",
+   "t": "- Visi face",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {
