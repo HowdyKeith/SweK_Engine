@@ -186,7 +186,7 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": 125416,
   "tools/ship/vpxLoopS-selfcheck.mjs": 116,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 171633,
-  "brain/lplc2Onset-selfcheck.mjs": 752,
+  "brain/lplc2FlashOnset-selfcheck.mjs": 752,
   "tools/ship/cardState-selfcheck.mjs": 1128,
   "brain/lplc2Sudden-selfcheck.mjs": 294,
   "tools/ship/spriteStackT-selfcheck.mjs": 268,
@@ -380,7 +380,7 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
   "tools/ship/vpxLoopS-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
-  "brain/lplc2Onset-selfcheck.mjs": "2026-12-23T05:26:11.190Z",
+  "brain/lplc2FlashOnset-selfcheck.mjs": "2026-12-23T05:26:11.190Z",
   "tools/ship/cardState-selfcheck.mjs": "2026-12-23T05:26:11.190Z",
   "brain/lplc2Sudden-selfcheck.mjs": "2026-12-23T17:04:33.994Z",
   "tools/ship/spriteStackT-selfcheck.mjs": "2026-12-23T17:04:33.994Z",
@@ -574,7 +574,7 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopS-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone",
-  "brain/lplc2Onset-selfcheck.mjs": "alone",
+  "brain/lplc2FlashOnset-selfcheck.mjs": "alone",
   "tools/ship/cardState-selfcheck.mjs": "alone",
   "brain/lplc2Sudden-selfcheck.mjs": "alone",
   "tools/ship/spriteStackT-selfcheck.mjs": "alone",
@@ -768,7 +768,7 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": 0,
   "tools/ship/vpxLoopS-selfcheck.mjs": 0,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 0,
-  "brain/lplc2Onset-selfcheck.mjs": 0,
+  "brain/lplc2FlashOnset-selfcheck.mjs": 0,
   "tools/ship/cardState-selfcheck.mjs": 0,
   "brain/lplc2Sudden-selfcheck.mjs": 0,
   "tools/ship/spriteStackT-selfcheck.mjs": 0,
@@ -1605,7 +1605,7 @@
    162796,
    140207
   ],
-  "brain/lplc2Onset-selfcheck.mjs": [
+  "brain/lplc2FlashOnset-selfcheck.mjs": [
    775,
    756,
    752

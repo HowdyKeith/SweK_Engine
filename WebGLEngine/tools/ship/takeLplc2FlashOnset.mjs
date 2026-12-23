@@ -1,19 +1,19 @@
-// WebGLEngine/tools/ship/takeLplc2Onset.mjs -- UNNUMBERED (the version is chosen at ship time; the registration is brain/FLY_LPLC2_ONSET_2026-12-22.md, the module brain/lplc2Onset.mjs, the gate brain/lplc2Onset-selfcheck.mjs)
+// WebGLEngine/tools/ship/takeLplc2FlashOnset.mjs -- UNNUMBERED (the version is chosen at ship time; the registration is brain/FLY_LPLC2_ONSET_2026-12-22.md, the module brain/lplc2FlashOnset.mjs, the gate brain/lplc2FlashOnset-selfcheck.mjs)
 //
 // THE ONSET ROUND, IN THREE STEPS, EACH RUN ONCE AND COMMITTED BEFORE THE NEXT.
-//   node tools/ship/takeLplc2Onset.mjs --fit --write    g from T5's flash-to-motion ratio (brain/gruntman2019T5.json), into brain/lplc2OnsetFit.json. No LPLC2 cell is run.
-//   node tools/ship/takeLplc2Onset.mjs --write          the right per-cell population at Ache's position with that g: four looms, their darkenings, six discs that pop on, one loom backwards, into brain/lplc2OnsetRun.json. Commit it unread.
-//   node tools/ship/takeLplc2Onset.mjs --read           the three registered readings, every share recomputed from the committed traces.
+//   node tools/ship/takeLplc2FlashOnset.mjs --fit --write    g from T5's flash-to-motion ratio (brain/gruntman2019T5.json), into brain/lplc2FlashOnsetFit.json. No LPLC2 cell is run.
+//   node tools/ship/takeLplc2FlashOnset.mjs --write          the right per-cell population at Ache's position with that g: four looms, their darkenings, six discs that pop on, one loom backwards, into brain/lplc2FlashOnsetRun.json. Commit it unread.
+//   node tools/ship/takeLplc2FlashOnset.mjs --read           the three registered readings, every share recomputed from the committed traces.
 // Without --write a step says what it would do and does nothing. A result that exists is never written again. Exit 0 done, 1 a check failed (nothing written), 2 refused.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
-import * as O from "../../brain/lplc2Onset.mjs";
+import * as O from "../../brain/lplc2FlashOnset.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), inB = (f) => path.join(ENG, "brain", f), rel = (p) => path.relative(ENG, p).replace(/\\/g, "/"), json = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
-const cli = parseOrExit("takeLplc2Onset", { flags: ["--fit", "--write", "--read"] }), has = (f) => cli.flags.has(f), stop = (code, m) => { console.error("[takeLplc2Onset] " + m); process.exit(code); }, say = (m) => console.log("[takeLplc2Onset] " + m);
-const REG = "brain/FLY_LPLC2_ONSET_2026-12-22.md", T5 = inB("gruntman2019T5.json"), FIT = inB("lplc2OnsetFit.json"), RUN = inB("lplc2OnsetRun.json"), GRID = inB("lplc2PopulationGfGridSigmoidRight.json"), P121 = inB("lplc2PopulationGfPvlp011.json"), S3B = inB("ache2019FigS3B.json"), CAL = inB("flyLatticeCalibration48Run.json");
+const cli = parseOrExit("takeLplc2FlashOnset", { flags: ["--fit", "--write", "--read"] }), has = (f) => cli.flags.has(f), stop = (code, m) => { console.error("[takeLplc2FlashOnset] " + m); process.exit(code); }, say = (m) => console.log("[takeLplc2FlashOnset] " + m);
+const REG = "brain/FLY_LPLC2_ONSET_2026-12-22.md", T5 = inB("gruntman2019T5.json"), FIT = inB("lplc2FlashOnsetFit.json"), RUN = inB("lplc2FlashOnsetRun.json"), GRID = inB("lplc2PopulationGfGridSigmoidRight.json"), P121 = inB("lplc2PopulationGfPvlp011.json"), S3B = inB("ache2019FigS3B.json"), CAL = inB("flyLatticeCalibration48Run.json");
 const save = (p, o) => { fs.writeFileSync(p, JSON.stringify(o, null, 1) + "\n"); say(`wrote ${rel(p)} -- commit it before the next step`); }, peak = (t) => Math.max(...t);
 if (has("--read") && (has("--write") || has("--fit"))) stop(2, "REFUSED: --read goes alone");
 

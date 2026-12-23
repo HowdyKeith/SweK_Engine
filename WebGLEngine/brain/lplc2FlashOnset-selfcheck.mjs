@@ -1,6 +1,6 @@
-// WebGLEngine/brain/lplc2Onset-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). GATE for brain/lplc2Onset.mjs and tools/ship/takeLplc2Onset.mjs (brain/FLY_LPLC2_ONSET_2026-12-22.md)
+// WebGLEngine/brain/lplc2FlashOnset-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). GATE for brain/lplc2FlashOnset.mjs and tools/ship/takeLplc2FlashOnset.mjs (brain/FLY_LPLC2_ONSET_2026-12-22.md)
 //
-//   node brain/lplc2Onset-selfcheck.mjs        exit 0 all pass, 1 a row failed. Node only; no network, no browser.
+//   node brain/lplc2FlashOnset-selfcheck.mjs        exit 0 all pass, 1 a row failed. Node only; no network, no browser.
 //
 // SABOTAGE LOG (2026-12-22, in an isolated checkout, each restored and md5-checked; the rows that went red):
 //   O1 the subtraction off by a thousandth: 1 (x3), 1b, 2e, 2f, 4      O2 the larger half-detector kept: 1b      O3 the mean of the two (y): 1b      O4 no low-pass: 1 (x3), 1b, 1d, 2d-2f, 4, 4b
@@ -18,9 +18,9 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 import * as FE from "./flyEmdLplc2Gf.mjs";
 import * as L from "./lplc2Subunits.mjs";
 import * as P from "./lplc2Population.mjs";
-import * as O from "./lplc2Onset.mjs";
+import * as O from "./lplc2FlashOnset.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, ".."), TAKE = path.join(ENG, "tools", "ship", "takeLplc2Onset.mjs"), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, ".."), TAKE = path.join(ENG, "tools", "ship", "takeLplc2FlashOnset.mjs"), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
 let fails = 0;
 const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
 const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } }, near = (a, b, e = 1e-9) => Math.abs(a - b) <= e, sum = (m) => { let s = 0; for (const x of m) s += x; return s; };
@@ -105,11 +105,11 @@ ok("5f. the lines are the registered ones and cannot be moved", Object.isFrozen(
 { const t = json("gruntman2019T5.json"), med = (r) => { const s = r.map((x) => x.ratio).sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }, own = t.conditions[0];
   ok("6. the T5 record: the registered condition first (9 degrees, 160 ms), at least 8 cells, every median its cells' own, 17 files' checksums, the citation", own.widthDeg === 9 && own.stepMs === 160 && own.cells >= O.ONSET.minCells && t.conditions.length === 6 && t.conditions.every((c) => c.cells === c.perCell.length && near(med(c.perCell), c.rho, 1.01e-4)) && Object.keys(t.sha256).length === 17 && Object.values(t.sha256).every((x) => /^[0-9a-f]{64}$/.test(x)) && /eLife 8:e50706/.test(t.source) && /CC BY-NC/.test(t.source), `rho ${own.rho} over ${own.cells} cells`); }
 const run = (...a) => { const r = spawnSync(process.execPath, [TAKE, ...a], { encoding: "utf8", timeout: 60000 }); return { code: r.status, out: r.stdout + r.stderr }; };
-ok("6b. the command: --read with --write or --fit is refused for that reason, and neither step runs a second time", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }) && [["--fit", "--write"], ["--write"]].every((a) => { const r = run(...a); return r.code === 2 && /REFUSED: brain\/lplc2Onset(Fit|Run)\.json exists/.test(r.out); }));
-{ const F = json("lplc2OnsetFit.json"), T = json("gruntman2019T5.json"), tr = (m) => O.t5Traces(O.barTimeline(m)), g = O.fitG(tr(false), tr(true), T.conditions[0].rho), r = json("lplc2OnsetRun.json");
+ok("6b. the command: --read with --write or --fit is refused for that reason, and neither step runs a second time", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }) && [["--fit", "--write"], ["--write"]].every((a) => { const r = run(...a); return r.code === 2 && /REFUSED: brain\/lplc2FlashOnset(Fit|Run)\.json exists/.test(r.out); }));
+{ const F = json("lplc2FlashOnsetFit.json"), T = json("gruntman2019T5.json"), tr = (m) => O.t5Traces(O.barTimeline(m)), g = O.fitG(tr(false), tr(true), T.conditions[0].rho), r = json("lplc2FlashOnsetRun.json");
   ok("6c. the committed fit is this module's own, from the T5 record's first condition, and the run used it", F.fit.g === g && F.fit.rho === T.conditions[0].rho && F.fit.aperture === 15 && r.g === g && F.reported.length === 4, `g ${g.toFixed(4)}`); }
 { const r = run("--read"), has = (t) => r.out.includes(t);
   ok("6d. the committed run still reads as it was read: NOT SUPPORTED on all three", r.code === 0 && has("READING 1 (S3B): IT ANSWERS, BUT NOT AS THE FLY'S (3 of 6 sizes") && has("READING 2 (the slow darkening): IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT (the largest ratio 0.464") && has("READING 3 (the looms): THEY MOVE (the largest move 159.0 ms") && has("THE ROUND: NOT SUPPORTED")); }
 
-console.log(fails ? `lplc2Onset-selfcheck: ${fails} FAILED` : "lplc2Onset-selfcheck: all checks pass");
+console.log(fails ? `lplc2FlashOnset-selfcheck: ${fails} FAILED` : "lplc2FlashOnset-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

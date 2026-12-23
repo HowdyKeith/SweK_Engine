@@ -18322,7 +18322,7 @@
    "lastMs": 171633,
    "runs": 15
   },
-  "brain/lplc2Onset-selfcheck.mjs": {
+  "brain/lplc2FlashOnset-selfcheck.mjs": {
    "firstSeen": "v4951",
    "lastSeen": "v4951",
    "lastMs": 752,

@@ -3,7 +3,7 @@
  "registered": "brain/FLY_LPLC2_ONSET_2026-12-22.md",
  "g": 0.19388196112634346,
  "from": [
-  "brain/lplc2OnsetFit.json",
+  "brain/lplc2FlashOnsetFit.json",
   "brain/lplc2PopulationGfGridSigmoidRight.json",
   "brain/lplc2PopulationGfPvlp011.json",
   "brain/ache2019FigS3B.json"

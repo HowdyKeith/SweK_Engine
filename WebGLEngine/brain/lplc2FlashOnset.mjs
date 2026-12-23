@@ -1,4 +1,4 @@
-// WebGLEngine/brain/lplc2Onset.mjs -- UNNUMBERED (the version is chosen at ship time; the registration is brain/FLY_LPLC2_ONSET_2026-12-22.md, the gate brain/lplc2Onset-selfcheck.mjs)
+// WebGLEngine/brain/lplc2FlashOnset.mjs -- UNNUMBERED (the version is chosen at ship time; the registration is brain/FLY_LPLC2_ONSET_2026-12-22.md, the gate brain/lplc2FlashOnset-selfcheck.mjs)
 //
 // AN ONSET RESPONSE FOR LPLC2'S FRONT END, OFF UNLESS ASKED FOR. The model's motion detector (brain/flyEmdLplc2Gf.mjs, layer 1) subtracts two half-detectors at each pixel pair, and a disc that pops on
 // drives both alike, so the LPLC2 population gives exactly 0 to it (Part 137), where the fly's does not. The fly's T5 cells answer a flash (Gruntman et al. 2019). This module keeps `g` times what the
@@ -21,11 +21,11 @@ const pos = (x) => (x > 0 ? x : 0), W2 = (POPW) => (POPW - 1) / 2;
  */
 export function createOnsetLayer({ w, h, params = {} }) {
     const Q = { ...FE.PARAMS, ...params }, n = w * h, aHP = Q.tauHP / (Q.tauHP + Q.step), aLP = Q.step / (Q.tauLP + Q.step);
-    if (!["both", "off", "on"].includes(Q.polarity)) throw new Error(`lplc2Onset.createOnsetLayer: polarity is both, off or on, got ${JSON.stringify(Q.polarity)}`);
+    if (!["both", "off", "on"].includes(Q.polarity)) throw new Error(`lplc2FlashOnset.createOnsetLayer: polarity is both, off or on, got ${JSON.stringify(Q.polarity)}`);
     const hp = new Float32Array(n), prev = new Float32Array(n), onLp = new Float32Array(n), offLp = new Float32Array(n), on = new Float32Array(n), off = new Float32Array(n);
     const dh = new Float64Array(n), dv = new Float64Array(n), ch = new Float64Array(n), cv = new Float64Array(n); let started = false;
     return { step(frame) {
-        if (frame.w !== w || frame.h !== h) throw new Error(`lplc2Onset.step: the frame is ${frame.w} x ${frame.h}, the layer ${w} x ${h}`);
+        if (frame.w !== w || frame.h !== h) throw new Error(`lplc2FlashOnset.step: the frame is ${frame.w} x ${frame.h}, the layer ${w} x ${h}`);
         const x = Q.lumScale === 1 ? frame.data : frame.data.map((v) => v * Q.lumScale);
         if (!started) { prev.set(x); started = true; return null; }
         for (let i = 0; i < n; i++) {
@@ -68,7 +68,7 @@ export function t5Traces(xs, { aperture = ONSET.aperture, barW = ONSET.barW, W =
 export const t5Peak = ({ m, c }, g) => m.reduce((best, x, k) => Math.max(best, x + g * c[k]), 0);
 /** The g in [0, 1] at which the flash's peak is `rho` times the moving bar's (the ratio rises with g), or null when no g in [0, 1] gives it. */
 export function fitG(flash, moving, rho) {
-    if (!(rho > 0)) throw new Error(`lplc2Onset.fitG: rho is a number above 0, got ${rho}`);
+    if (!(rho > 0)) throw new Error(`lplc2FlashOnset.fitG: rho is a number above 0, got ${rho}`);
     const ratio = (g) => t5Peak(flash, g) / t5Peak(moving, g); if (!(ratio(1) >= rho)) return null;
     let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (ratio(mid) < rho) lo = mid; else hi = mid; }
     return hi;
@@ -77,14 +77,14 @@ export function fitG(flash, moving, rho) {
 // ---- the cell and the population ----
 /** The cell's response with the onset term: L.cellFromMaps' own sum, plus g times c over each arm's disc (ch for the left and right arms, cv for the up and down ones), then rectified and squared as the cell's is. Returns { R, R0 } (R0: g = 0, cellFromMaps' own R). */
 export function cellWithOnset(w, M, opts, g) {
-    if (opts.surround || opts.offAxis) throw new Error("lplc2Onset.cellWithOnset: the population's cell has no surround and no off-axis term");
+    if (opts.surround || opts.offAxis) throw new Error("lplc2FlashOnset.cellWithOnset: the population's cell has no surround and no off-axis term");
     const r = L.cellFromMaps(w.dh, w.dv, M, opts), a4 = (o) => o["+x"] + o["-x"] + o["+y"] + o["-y"], sum = (m, idx) => { let s = 0; for (const i of idx) s += m[i]; return s; };
     const s = r.D - a4(r.inhib) - a4(r.tanInhib), o = sum(w.ch, M["+x"]) + sum(w.ch, M["-x"]) + sum(w.cv, M["+y"]) + sum(w.cv, M["-y"]), t = s + g * o;
     return { R: t > 0 ? t * t : 0, R0: r.R };
 }
 /** Frames through the layer and the counted cells: { trace, trace0 (g = 0), counted }. `frameOf(k)` is a W x W frame, `cellOf` each cell's { M, opts }. */
 export function runOnset(n, frameOf, cells, { g, cellOf, W = P.POP.frame } = {}) {
-    if (!(Number.isFinite(g) && g >= 0)) throw new Error(`lplc2Onset.runOnset: g is a finite number at least 0, got ${g}`);
+    if (!(Number.isFinite(g) && g >= 0)) throw new Error(`lplc2FlashOnset.runOnset: g is a finite number at least 0, got ${g}`);
     const layer = createOnsetLayer({ w: W, h: W, params: { step: P.POP.step } }), use = cells.filter((c) => c.counted), own = use.map((c) => cellOf(c)), trace = [], trace0 = [];
     for (let k = 0; k < n; k++) {
         const r = layer.step(frameOf(k)); let A = 0, B = 0;
@@ -95,24 +95,24 @@ export function runOnset(n, frameOf, cells, { g, cellOf, W = P.POP.frame } = {})
 }
 /** Klapoetke et al. 2017's luminance-matched darkening: a still disc of D degrees at ((D^2 - d^2) Ibg + d^2 Ifg) / D^2 with Ibg 0.5 and Ifg 0, for the loom's diameter d (at most D). */
 export function darkeningFrame(d, { D = ONSET.D, W = P.POP.frame } = {}) {
-    if (!(d >= 0)) throw new Error(`lplc2Onset.darkeningFrame: a diameter in degrees, got ${d}`);
+    if (!(d >= 0)) throw new Error(`lplc2FlashOnset.darkeningFrame: a diameter in degrees, got ${d}`);
     const f = P.discFrame(D, W), q = Math.min(d, D), dim = (q * q) / (D * D); for (let i = 0; i < f.data.length; i++) f.data[i] = 0.5 - (0.5 - f.data[i]) * dim;
     return f;
 }
 
 // ---- the readings ----
-const six = (xs, who) => { if (!Array.isArray(xs) || xs.length !== P.POPON122.sizes.length || !xs.every(Number.isFinite)) throw new Error(`lplc2Onset.${who}: one share (mV) at each of S3B's sizes`); return xs; };
+const six = (xs, who) => { if (!Array.isArray(xs) || xs.length !== P.POPON122.sizes.length || !xs.every(Number.isFinite)) throw new Error(`lplc2FlashOnset.${who}: one share (mV) at each of S3B's sizes`); return xs; };
 /** Reading 1: the shares against the fly's, size by size. */
 export function readS3b(model, fly, g = ONSET) {
     const m = six(model, "readS3b"), f = six(fly, "readS3b"), near = m.filter((x, i) => Math.abs(x - f[i]) <= g.near + 1e-12).length, most = Math.max(...m);
     return { word: near >= g.sizesNear ? "AS THE FLY'S" : most >= g.answers - 1e-12 ? "IT ANSWERS, BUT NOT AS THE FLY'S" : "STILL BLIND", near, most };
 }
-const ratios = (rows, who) => { if (!Array.isArray(rows) || rows.length !== ONSET.rvs.length || !rows.every((r) => r.loom > 0 && r.other >= 0)) throw new Error(`lplc2Onset.${who}: { loom, other }, L's two peaks, at every r/v`); return rows.map((r) => r.other / r.loom); };
+const ratios = (rows, who) => { if (!Array.isArray(rows) || rows.length !== ONSET.rvs.length || !rows.every((r) => r.loom > 0 && r.other >= 0)) throw new Error(`lplc2FlashOnset.${who}: { loom, other }, L's two peaks, at every r/v`); return rows.map((r) => r.other / r.loom); };
 /** Reading 2: L's peak on the darkening over its peak on the same loom, at every r/v. */
 export function readDarkening(rows, g = ONSET) { const q = ratios(rows, "readDarkening"), worst = Math.max(...q); return { word: worst <= g.silent + 1e-12 ? "SILENT" : "IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT", worst, ratios: q }; }
 /** Reading 3: how far each loom's Giant Fiber peak time moves (s). */
 export function readLooms(withG, without, g = ONSET) {
-    if (![withG, without].every((t) => Array.isArray(t) && t.length === g.rvs.length && t.every(Number.isFinite))) throw new Error("lplc2Onset.readLooms: a peak time at every r/v, twice");
+    if (![withG, without].every((t) => Array.isArray(t) && t.length === g.rvs.length && t.every(Number.isFinite))) throw new Error("lplc2FlashOnset.readLooms: a peak time at every r/v, twice");
     const by = withG.map((t, i) => t - without[i]), worst = Math.max(...by.map(Math.abs)); return { word: worst <= g.moves + 1e-9 ? "THEY HOLD" : "THEY MOVE", worst, by };
 }
 /** SUPPORTED only on the three together. */

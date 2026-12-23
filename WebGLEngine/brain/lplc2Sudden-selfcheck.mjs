@@ -15,7 +15,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 import * as FE from "./flyEmdLplc2Gf.mjs";
 import * as GF from "./flyGfLoomModel.mjs";
 import * as P from "./lplc2Population.mjs";
-import * as O from "./lplc2Onset.mjs";
+import * as O from "./lplc2FlashOnset.mjs";
 import * as S from "./lplc2Sudden.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, ".."), TAKE = path.join(ENG, "tools", "ship", "takeLplc2Sudden.mjs"), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
