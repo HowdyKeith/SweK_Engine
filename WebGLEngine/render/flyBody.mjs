@@ -127,7 +127,7 @@ function takeoffPose(t) {
     const p = restPose(), T = TAKEOFF;
     const wr = smooth(t / T.wingsRaised), le = smooth((t - T.wingsRaised) / (T.legsExtended - T.wingsRaised)), ds = smooth((t - T.legsExtended) / (T.firstDownstroke - T.legsExtended));
     const air = smooth((t - T.legsExtended) / (T.airborne - T.legsExtended));
-    const f = flightPose(t, 0.9);
+    const f = flightPose(t);
     const wingElev = 0.08 + (1.05 - 0.08) * wr * (1 - ds) + 0.32 * ds, wingSweep = 0.12 + (0.9 - 0.12) * wr + (1.30 - 0.9) * ds;
     p.wingLSweep = p.wingRSweep = wingSweep; p.wingLElev = p.wingRElev = wingElev; p.wingLPitch = p.wingRPitch = 0.35 * ds;
     p.wingStroke = FLIGHT_STROKE * ds;

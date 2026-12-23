@@ -209,17 +209,17 @@ const rms = (a, b) => { let s = 0; for (const j of J) s += (a[j] - b[j]) ** 2; r
     ok("QA6: the halteres' phase takes the shortest arc (from 0.1 to 6.2 it goes down through 0, a quarter of the way is about 0.1 - 0.03 not 0.1 + 1.5), and every other joint is the plain mix", (() => { const a = { ...REST, haltPhase: 0.1 }, b = { ...REST, haltPhase: 6.2, bodyZ: 1 }, q = FB.blend(a, b, 0.5); return Math.abs(q.haltPhase - (0.1 + (6.2 - 0.1 - 2 * Math.PI) * 0.5)) < 1e-12 && Math.abs(q.bodyZ - 0.5) < 1e-12; })());
 }
 
-// pose and geometry fingerprints: the numbers of every state at three times that are not special (t = 0.5 s is a zero of most of the sines), rounded to 1e-9, folded by the painter's own FNV hash; a change detector that sees a
+// pose and geometry fingerprints: the numbers of every state at six times that are not special (t = 0.5 s is a zero of most of the sines; 0.05, 0.15 and 0.24 are inside the takeoff's first 0.28 s, which later times never see), rounded to 1e-9, folded by the painter's own FNV hash; a change detector that sees a
 // constant the nine pictures at t = 0.5 s cannot (the first sweep of render/flyBody.mjs read 69 survivors, most of them constants of the poses at times other than 0.5 s)
 const rnd9 = (v) => Math.round(v * 1e9) / 1e9;
 const flat = (q) => { const o = [q.kind, q.part]; for (const k of ["c", "a", "p0", "p1", "r", "u", "v", "n", "color", "alpha", "shine"]) if (q[k] !== undefined) o.push(k, JSON.stringify(q[k], (kk, vv) => (typeof vv === "number" ? rnd9(vv) : vv))); return o.join("|"); };
-const printPose = (st) => { const rows = []; for (const t of [0.31, 0.83, 1.7]) { const p = FB.poseAt(st, t, { gait: 1.3 }); rows.push(FB.JOINTS.map((j) => `${j}=${rnd9(p[j])}`).join(",")); } return FP.hashBytes(Buffer.from(rows.join("\n"))); };
-const printGeom = (st) => { const rows = []; for (const t of [0.31, 0.83, 1.7]) rows.push(FB.primitivesOf(FB.poseAt(st, t, { gait: 1.3 })).map(flat).join("\n")); return FP.hashBytes(Buffer.from(rows.join("\n--\n"))); };
-const POSEPIN = { rest: "78d3ec79", groom: "6172b764", walk: "3f7b5521", feed: "3eb61231", freeze: "0eeb4e0f", sing: "5750c865", takeoff: "3bbc426c", flight: "931f0daa", caught: "8716e196" };
-const GEOMPIN = { rest: "d5cf5daf", groom: "333edc7d", walk: "1ea53cd6", feed: "24598455", freeze: "803b44e9", sing: "1d64a927", takeoff: "8920cf57", flight: "3bfa6f25", caught: "f41c6ac9" };
+const printPose = (st) => { const rows = []; for (const t of [0.05, 0.15, 0.24, 0.31, 0.83, 1.7]) { const p = FB.poseAt(st, t, { gait: 1.3 }); rows.push(FB.JOINTS.map((j) => `${j}=${rnd9(p[j])}`).join(",")); } return FP.hashBytes(Buffer.from(rows.join("\n"))); };
+const printGeom = (st) => { const rows = []; for (const t of [0.05, 0.15, 0.24, 0.31, 0.83, 1.7]) rows.push(FB.primitivesOf(FB.poseAt(st, t, { gait: 1.3 })).map(flat).join("\n")); return FP.hashBytes(Buffer.from(rows.join("\n--\n"))); };
+const POSEPIN = { rest: "5f136fa9", groom: "2b3daf54", walk: "fcbd0acb", feed: "58af9df1", freeze: "3de15454", sing: "e69edebc", takeoff: "b8dd3473", flight: "1b32c148", caught: "7a98d9e3" };
+const GEOMPIN = { rest: "16d9d807", groom: "53650528", walk: "6df6659e", feed: "543a2655", freeze: "03579783", sing: "1b1bbca5", takeoff: "d6e3d88c", flight: "07896855", caught: "07f95a2b" };
 {
-    sec("4b. THE POSES AND THE GEOMETRY, PINNED AT THREE TIMES THAT ARE NOT ZEROS OF THE SINES (a change detector, and what the first sweep asked for)");
-    ok("every state's 43 numbers at t = 0.31, 0.83 and 1.7 s (walk at gait 1.3) are the ones pinned here, to 1e-9", FB.STATES.every((s) => printPose(s) === POSEPIN[s]), FB.STATES.filter((s) => printPose(s) !== POSEPIN[s]).join(", "));
+    sec("4b. THE POSES AND THE GEOMETRY, PINNED AT SIX TIMES THAT ARE NOT ZEROS OF THE SINES (a change detector, and what the first sweep asked for)");
+    ok("every state's 43 numbers at t = 0.05, 0.15, 0.24, 0.31, 0.83 and 1.7 s (walk at gait 1.3) are the ones pinned here, to 1e-9", FB.STATES.every((s) => printPose(s) === POSEPIN[s]), FB.STATES.filter((s) => printPose(s) !== POSEPIN[s]).join(", "));
     ok("and so is every primitive of every state at those times (the ellipsoids' centres and axes, the capsules' ends and radii, the wing plates' frames and alphas, the colours), to 1e-9", FB.STATES.every((s) => printGeom(s) === GEOMPIN[s]), FB.STATES.filter((s) => printGeom(s) !== GEOMPIN[s]).join(", "));
     ok("the fingerprints are eighteen different hashes (nine poses, nine geometries)", new Set([...Object.values(POSEPIN), ...Object.values(GEOMPIN)]).size === 18);
     // left is +y: a part named L is on the left of the body (and its twin R on the right), in every part that has a side
@@ -359,6 +359,7 @@ sec("7. THE DRIVE: THE RELAY'S TWO MESSAGES, TURNED INTO STATES");
     {
         const d = FD.createDrive(), g = FD.IDLE_GROOM, seen = new Set();
         for (let t = 0; t < 40000; t += 250) { const s = d.stateAt(t); seen.add(`${s.state}`); }
+        ok("idle: the groom and the rest carry gait 1 and no replay tick (-1)", d.stateAt(g.startMs).gait === 1 && d.stateAt(g.startMs).tick === -1 && d.stateAt(g.startMs).source === "idle" && d.stateAt(100).gait === 1 && d.stateAt(100).tick === -1);
         ok("idle: rest, with a groom for lengthMs every periodMs starting startMs after the idle began, and nothing else (an ornament, said to be one)", eq([...seen].sort(), ["groom", "rest"]) && d.stateAt(g.startMs - 1).state === "rest" && d.stateAt(g.startMs).state === "groom" && d.stateAt(g.startMs + g.lengthMs - 1).state === "groom" && d.stateAt(g.startMs + g.lengthMs).state === "rest"
             && d.stateAt(g.periodMs + g.startMs).state === "groom" && d.stateAt(g.startMs + 500).t0 === g.startMs && d.stateAt(g.periodMs + g.startMs + 500).t0 === g.periodMs + g.startMs && eq([g.periodMs, g.startMs, g.lengthMs], [9000, 6000, 2400]));
     }

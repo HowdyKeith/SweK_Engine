@@ -5847,6 +5847,27 @@ export const NEXT_ROUNDS = [
         how: "List every reader, decide per reader, and gate the ones that must branch.",
         why: "A capped or loaded reading is read as a clean one.",
     },
+    {
+        id: "fly-avatar-trained-episodes",
+        blocker: "OPEN",
+        what: "Round Q (docs/fly-avatar.md) built a fly avatar for the avatar corner of server.html and fly-avatar.html. Its replay acts out the four HAND-WRITTEN flies (freeze, hide, fleeAll, reflex) on seeds 1 to 3 in the escape environment; the trained flies' episodes, which the rounds' committed result files can replay, are not shown.",
+        how: "Offer the trained flies as episodes on the page (the page already reads a recorded episode through one rule of five lines); read each fly's weights from the committed result files the escape page uses; extend the replay rule only if a trained fly does something the five lines cannot say, and gate the new episodes' timelines by hash as the twelve are.",
+        why: "The replay is the part of the avatar that shows fly activity, and the hand-written flies are the ones nobody trained.",
+    },
+    {
+        id: "fly-avatar-brain-glow",
+        blocker: "OPEN",
+        what: "The fly avatar's body is driven by a state machine over the host's two messages and by recorded episodes; nothing from the fly-brain pages (the 34-neuron portrait, the live whole-brain page, the Giant Fiber circuit) drives it, and the page says so.",
+        how: "Draw the 34-neuron portrait's glow on the body as a second layer, then drive a state from the live page's output behind a switch; register what would count as the body following the circuit before any of it is built.",
+        why: "Keith's idea was a fly avatar that shows fly activity; today it shows rules about a fly, and the difference is the whole point of the brain pages.",
+    },
+    {
+        id: "fly-avatar-rig-hashes",
+        blocker: "OPEN",
+        what: "Round Q's nine picture hashes and the twelve timeline hashes are pinned in node and in headless Chromium on a Linux sandbox; they have not been read on the Windows rig or on the laptop.",
+        how: "Only if wanted: one peer job that runs the pure gate and the Run gate on the rig and reads the same hashes (a hash is a change detector; the rig would add the same bytes on a second platform and a second Chromium).",
+        why: "It would turn 'the same bytes in node and in a page' into 'the same bytes on two machines' for a few minutes of rig time.",
+    },
 ];
 
 // *** v4549 -- THIS REPORT WAS HIDING THREE OF ITS OWN OPEN ITEMS, AND HAD BEEN FOR SEVERAL ROUNDS. ***
