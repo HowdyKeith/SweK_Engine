@@ -3204,7 +3204,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 22729
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6290,7 +6291,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 0,
   "tools/ship/flyAvatarR-selfcheck.mjs": 0,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 0,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 0
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9376,7 +9378,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "2026-12-23T20:58:53.223Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12438,7 +12441,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarR-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15519,7 +15523,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": true,
   "tools/ship/flyAvatarR-selfcheck.mjs": true,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": true,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": true
+  "tools/ship/spriteStackTRun-selfcheck.mjs": true,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18964,7 +18969,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 22729
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21946,7 +21952,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "2026-12-23T20:58:53.223Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36226,6 +36233,9 @@
   ],
   "tools/ship/spriteStackTRun-selfcheck.mjs": [
    78040
+  ],
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": [
+   22729
   ]
  },
  "contended": {
@@ -39208,7 +39218,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": false,
   "tools/ship/flyAvatarR-selfcheck.mjs": false,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": false,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": false
+  "tools/ship/spriteStackTRun-selfcheck.mjs": false,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42294,7 +42305,8 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarR-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

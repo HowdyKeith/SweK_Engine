@@ -1,0 +1,268 @@
+{
+ "gate": "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
+ "at": "2026-12-23",
+ "tables": [
+  {
+   "title": "1: the real page at rest, per painted frame (143 x 143), ms",
+   "columns": [
+    "frame",
+    "callback",
+    "ImageData",
+    "putImageData",
+    "rest"
+   ],
+   "rows": [
+    [
+     1,
+     33,
+     0,
+     0,
+     33
+    ],
+    [
+     2,
+     10.6,
+     0,
+     0.1,
+     10.5
+    ],
+    [
+     3,
+     10.3,
+     0,
+     0.1,
+     10.2
+    ],
+    [
+     4,
+     12.9,
+     0.1,
+     0,
+     12.8
+    ],
+    [
+     5,
+     9.3,
+     0,
+     0.1,
+     9.2
+    ],
+    [
+     6,
+     5.5,
+     0.1,
+     0,
+     5.4
+    ],
+    [
+     7,
+     5.5,
+     0,
+     0,
+     5.5
+    ],
+    [
+     8,
+     21.5,
+     0.1,
+     0.2,
+     21.2
+    ],
+    [
+     9,
+     9.2,
+     0,
+     0.1,
+     9.1
+    ],
+    [
+     10,
+     5.5,
+     0,
+     0,
+     5.5
+    ],
+    [
+     11,
+     6.1,
+     0,
+     0,
+     6.1
+    ],
+    [
+     12,
+     5.2,
+     0.1,
+     0.1,
+     5
+    ],
+    [
+     13,
+     5.3,
+     0.1,
+     0,
+     5.2
+    ],
+    [
+     14,
+     6.8,
+     0,
+     0,
+     6.8
+    ],
+    [
+     15,
+     5.2,
+     0.1,
+     0,
+     5.1
+    ],
+    [
+     16,
+     6.1,
+     0,
+     0.1,
+     6
+    ],
+    [
+     17,
+     4.8,
+     0,
+     0,
+     4.8
+    ],
+    [
+     18,
+     6.7,
+     0,
+     0.1,
+     6.6
+    ],
+    [
+     19,
+     5,
+     0,
+     0.1,
+     4.9
+    ],
+    [
+     20,
+     5.3,
+     0,
+     0,
+     5.3
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2 and 3: the parts of the mean per paint, ms",
+   "columns": [
+    "what",
+    "mean",
+    "first",
+    "steady total",
+    "steady painter",
+    "steady write",
+    "cold excess",
+    "write share percent"
+   ],
+   "rows": [
+    [
+     "the real page at rest",
+     8.99,
+     33,
+     5.3,
+     5.2,
+     0.1,
+     3.69,
+     0.89
+    ],
+    [
+     "bare page, cold, cadence",
+     12.43,
+     44,
+     5.4,
+     5.3,
+     0.1,
+     7.03,
+     0.85
+    ],
+    [
+     "bare page, hot",
+     3.44,
+     3.1,
+     2.8,
+     2.7,
+     0.1,
+     0.64,
+     1.23
+    ],
+    [
+     "bare page, cadence again",
+     4.89,
+     5.1,
+     4.8,
+     4.7,
+     0.1,
+     0.09,
+     1.94
+    ],
+    [
+     "bare page, spin cadence (X1)",
+     5.07,
+     3.6,
+     4.9,
+     4.9,
+     0,
+     0.17,
+     1.35
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the registered rows read by this gate (PR2 and PR3 are scored from two machines' logs)",
+   "columns": [
+    "row",
+    "held or missed",
+    "what was read"
+   ],
+   "rows": [
+    [
+     "PB1",
+     "held",
+     "the bare page's cold cadence mean 12.43 ms against the real page's 8.99 ms: ratio 1.38 (registered 0.67 to 1.5)"
+    ],
+    [
+     "PB2",
+     "held",
+     "the bare page's first cold paint 44.00 ms against the median of its last ten 5.40 ms: 8.15 times (registered 3 or more)"
+    ],
+    [
+     "PB3",
+     "held",
+     "the cadence run after the hot loop has a mean of 4.89 ms against the first's 12.43 ms: 0.39 times (registered 0.6 or less)"
+    ],
+    [
+     "PB4",
+     "held",
+     "the page's hot paint 3.00 ms against node's 4.79 ms: ratio 0.63 (registered 0.5 to 2)"
+    ],
+    [
+     "PC1",
+     "held",
+     "the canvas write is 0.89 percent of the real page's mean per frame (ImageData plus putImageData 0.08 ms of 8.99 ms; registered 15 percent or less)"
+    ],
+    [
+     "PH2",
+     "held",
+     "this gate took 23.1 s on this linux machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

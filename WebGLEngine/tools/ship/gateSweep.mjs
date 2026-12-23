@@ -17638,6 +17638,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of the exact metal reflectance in the path tracer (brain/METAL_FRESNEL_WIP.md): exit 0, all 22 sabotages of its log red by the row named; two were 0 red at first and got a row each.",
     }),
+    since683: Object.freeze({
+        at: "the fly avatar's paint probe, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 1 gate the paint probe added (headless Chromium: the real avatar page at rest instrumented by wrapping the browser's own functions, the same two painter modules in a bare page cold at the cadence, hot and at the cadence again, the same paints in node, and a spun-gap run added after the register with no forecast), run ALONE and serially on 2026-12-23 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (exit 0, 22729 ms, not over its cap; it asks for no GPU, so the rig run is the same gate with the same command and reads the other machine). Sabotage-swept in its own header by sixteen hand runs (fifteen mutations of the gate, two of them of the page itself, restored by md5), none 0 red; one of them (the page never painting) went red only through the gate's catch-all handler on the first pass and was mended with a named row. Its registered readings (PB1 to PB4, PC1, PR1, PH2) are printed and never turn it red. Recorded by me, not on Keith's direction.",
+    }),
     since678: Object.freeze({
         at: "Round R, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([
