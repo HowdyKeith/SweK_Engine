@@ -3204,7 +3204,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/fingerLayer-selfcheck.mjs": 23231,
+  "tools/ship/handPose-selfcheck.mjs": 24851,
+  "tools/ship/fingerspell-selfcheck.mjs": 13240,
+  "tools/ship/letterReader-selfcheck.mjs": 16846,
+  "tools/ship/handGrab-selfcheck.mjs": 13078,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6290,7 +6297,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 0,
   "tools/ship/flyAvatarR-selfcheck.mjs": 0,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 0,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 0
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 0,
+  "tools/ship/fingerLayer-selfcheck.mjs": 0,
+  "tools/ship/handPose-selfcheck.mjs": 0,
+  "tools/ship/fingerspell-selfcheck.mjs": 0,
+  "tools/ship/letterReader-selfcheck.mjs": 0,
+  "tools/ship/handGrab-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 0,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9376,7 +9390,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/fingerLayer-selfcheck.mjs": "2026-12-22T23:47:38.392Z",
+  "tools/ship/handPose-selfcheck.mjs": "2026-12-23T03:24:04.160Z",
+  "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
+  "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
+  "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12438,7 +12459,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarR-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000,
+  "tools/ship/fingerLayer-selfcheck.mjs": 600000,
+  "tools/ship/handPose-selfcheck.mjs": 600000,
+  "tools/ship/fingerspell-selfcheck.mjs": 600000,
+  "tools/ship/letterReader-selfcheck.mjs": 600000,
+  "tools/ship/handGrab-selfcheck.mjs": 600000,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 600000,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15519,7 +15547,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": true,
   "tools/ship/flyAvatarR-selfcheck.mjs": true,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": true,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": true
+  "tools/ship/spriteStackTRun-selfcheck.mjs": true,
+  "tools/ship/fingerLayer-selfcheck.mjs": true,
+  "tools/ship/handPose-selfcheck.mjs": true,
+  "tools/ship/fingerspell-selfcheck.mjs": true,
+  "tools/ship/letterReader-selfcheck.mjs": true,
+  "tools/ship/handGrab-selfcheck.mjs": true,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": true,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18964,7 +18999,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/fingerLayer-selfcheck.mjs": 23231,
+  "tools/ship/handPose-selfcheck.mjs": 24851,
+  "tools/ship/fingerspell-selfcheck.mjs": 13240,
+  "tools/ship/letterReader-selfcheck.mjs": 16846,
+  "tools/ship/handGrab-selfcheck.mjs": 13078,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21946,7 +21988,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/fingerLayer-selfcheck.mjs": "2026-12-22T23:47:38.392Z",
+  "tools/ship/handPose-selfcheck.mjs": "2026-12-23T03:24:04.160Z",
+  "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
+  "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
+  "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36226,6 +36275,32 @@
   ],
   "tools/ship/spriteStackTRun-selfcheck.mjs": [
    78040
+  ],
+  "tools/ship/fingerLayer-selfcheck.mjs": [
+   23231
+  ],
+  "tools/ship/handPose-selfcheck.mjs": [
+   14326,
+   19120,
+   24851
+  ],
+  "tools/ship/fingerspell-selfcheck.mjs": [
+   12102,
+   13240
+  ],
+  "tools/ship/letterReader-selfcheck.mjs": [
+   16846
+  ],
+  "tools/ship/handGrab-selfcheck.mjs": [
+   13078
+  ],
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": [
+   6667,
+   37991
+  ],
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": [
+   76831,
+   69894
   ]
  },
  "contended": {
@@ -39208,7 +39283,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": false,
   "tools/ship/flyAvatarR-selfcheck.mjs": false,
   "tools/ship/flyAvatarRRun-selfcheck.mjs": false,
-  "tools/ship/spriteStackTRun-selfcheck.mjs": false
+  "tools/ship/spriteStackTRun-selfcheck.mjs": false,
+  "tools/ship/fingerLayer-selfcheck.mjs": false,
+  "tools/ship/handPose-selfcheck.mjs": false,
+  "tools/ship/fingerspell-selfcheck.mjs": false,
+  "tools/ship/letterReader-selfcheck.mjs": false,
+  "tools/ship/handGrab-selfcheck.mjs": false,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": false,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42294,7 +42376,14 @@
   "tools/ship/flyAvatarRun-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarR-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone",
-  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone"
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone",
+  "tools/ship/fingerLayer-selfcheck.mjs": "alone",
+  "tools/ship/handPose-selfcheck.mjs": "alone",
+  "tools/ship/fingerspell-selfcheck.mjs": "alone",
+  "tools/ship/letterReader-selfcheck.mjs": "alone",
+  "tools/ship/handGrab-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "alone",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

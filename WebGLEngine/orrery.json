@@ -279,6 +279,30 @@
    ]
   },
   {
+   "name": "emotes",
+   "arrived": "2026-12-22",
+   "sha": "a6582129253d96495e112c041a620114dd255ddb",
+   "bytes": 11557138,
+   "files": [
+    {
+     "path": "LICENSE",
+     "bytes": 1066
+    },
+    {
+     "path": "pack/catalog.json",
+     "bytes": 28148
+    },
+    {
+     "path": "pack/Emotes.glb",
+     "bytes": 11526892
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1032
+    }
+   ]
+  },
+  {
    "name": "fonts",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",
@@ -371,6 +395,42 @@
     {
      "path": "LICENSE",
      "bytes": 1064
+    }
+   ]
+  },
+  {
+   "name": "handcraft",
+   "arrived": "2026-12-22",
+   "sha": "a6582129253d96495e112c041a620114dd255ddb",
+   "bytes": 8880199,
+   "files": [
+    {
+     "path": "library/catalog.json",
+     "bytes": 109790
+    },
+    {
+     "path": "library/hands.glb",
+     "bytes": 8745672
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1066
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1569
+    },
+    {
+     "path": "retarget/adapter.js",
+     "bytes": 8869
+    },
+    {
+     "path": "retarget/fit.js",
+     "bytes": 7506
+    },
+    {
+     "path": "retarget/glb.js",
+     "bytes": 5727
     }
    ]
   },

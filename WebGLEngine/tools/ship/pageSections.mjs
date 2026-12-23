@@ -565,7 +565,9 @@ export const SECTIONS = [
               "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html",
               // v4948 -- Keith filed both here when their week in Recent New Pages ran out: coin-pusher.html (the Jolt arcade coin pusher, beside pachinko.html)
               // and sleigh.html (Santa's Sleigh, the bomber flown over a village; Flight Simulation, where bomber.html lives, is full at 15 of 15).
-              "coin-pusher.html", "sleigh.html"] },
+              "coin-pusher.html", "sleigh.html",
+              // 2026-12-23 -- Keith: "Put pinball-brain.html in the Game Theory drawer", its week in Recent New Pages being over. The original pinball table the SweK brain trains on.
+              "pinball-brain.html"] },
     // v4590 -- bzflag.html, bzflag-info.html, bzflag-test.html and rocket-league.html are NOT filed here (or
     // anywhere), despite fitting this drawer by subject -- see UNPLACED. Each already has a hand-written
     // convenience anchor inside its OWN dedicated gpanel (the "bzflag"/"rocketleague" chips CHIP_GROUPS lifts
@@ -661,7 +663,11 @@ export const SECTIONS = [
     // (a family with zero prior home) rather than a drift out of an existing one.
     { id: "avatars", tab: "avatars", label: "Avatars", note: "character rendering: the ASCII cluster and the Krbn/Heerich rig family",
       pages: ["ascii-avatar.html", "ascii-object.html", "ascii-shape.html",
-              "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html"] },
+              "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html",
+              // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
+              "finger-layer.html",
+              // 2026-12-23 -- fingerspell.html: the same character spelling words in the American manual alphabet.
+              "fingerspell.html"] },
 
     // v4590 -- NEW DRAWER, FROM registerResidue's SECOND (JUDGEMENT) PASS, Keith's explicit yes. Three pages --
     // toroidal-wave, wear-field, fog-of-war -- are a literal sequential family (v3837 a wraparound-buffer wave
@@ -772,8 +778,9 @@ export const SECTIONS = [
       // Round Q (2026-12-23): fly-avatar.html, the procedural fly as an avatar choice in server.html (docs/fly-avatar.md), linked beside the Heerich avatar; first committed 2026-12-23.
       // Recorded by me, not on Keith's direction, because registerResidue named it. Here for its week, then it waits in UNPLACED for the drawer Keith picks (the Avatars drawer is the nearest fit).
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
-      added: { "vpinball.html": "2026-12-15", "pinball-brain.html": "2026-12-15", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["vpinball.html", "pinball-brain.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
+      added: { "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

@@ -24,7 +24,7 @@
 //   leaves the device.
 //
 // CDN sources
-//   Tasks-vision bundle: https://cdn.jsdelivr.net/npm/@mediapipe/[email protected]
+//   Tasks-vision bundle: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21
 //   Model file:           https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 //
 // Public API (post-construction)
@@ -37,7 +37,7 @@
 //   f.stop();                              // release camera, dispose
 
 const DEFAULT_OPTS = {
-    cdnBase:    "https://cdn.jsdelivr.net/npm/@mediapipe/[email protected]",
+    cdnBase:    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21",
     modelUrl:   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
     videoWidth:  640,
     videoHeight: 480,

@@ -744,6 +744,10 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-21 -- the OpenUltron avatar choice: ui/openUltronDrive.mjs and its gate, files 7517 -> 7519, read off runtimeGap.
     // 2026-12-21 -- Afterstrike in bomber.html: render/afterstrikeCues.mjs and its gate, files 7519 -> 7521, read off runtimeGap.
     // v4951 (the ship) -- the merge of claude/swek-engine-upgrade-ugijhw, claude/code-review-nr3a0i, ccr-6c3eeb7c-pxz6kx, ccr-ca830954-770ho4 and claude/wizardly-einstein-wr30pd: files 7583 -> 7647, read off recordDrift.
+    // 2026-12-22 -- the finger layer: render/fingerLayer.mjs and its gate, files 7647 -> 7649, read off runtimeGap.
+    // 2026-12-23 -- the camera's hand: render/handPose.mjs and its gate, files 7649 -> 7651, read off runtimeGap.
+    // 2026-12-23 -- the arm and the alphabet: render/armPose.mjs, render/fingerspell.mjs and its gate, files 7651 -> 7654, read off runtimeGap.
+    // 2026-12-23 -- the letters read off a camera's hand, the things it picks up, escape round 34 and the even-cut round: two modules and their gates, and two rounds' library, command and gate, files 7654 -> 7664, read off runtimeGap.
     // 2026-12-22 (the native Windows path shim and its gate): files 7647 -> 7649, read off recordDrift.
     // 2026-12-22 (the card's state at GPU timing runs and its gate): files 7649 -> 7651, read off recordDrift.
     // 2026-12-22 (LPLC2's onset term, its command and its gate): files 7651 -> 7654, read off the gate.
@@ -1452,6 +1456,10 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-21 -- the OpenUltron drive and gate: ES modules 7163->7165, closures 6893->6895, async 3011->3012, typed arrays 2233->2234, Promises 892->893 (read off runtimeGap).
     // 2026-12-21 -- Afterstrike cues and gate: ES modules 7165->7167, closures 6895->6897, async 3012->3013, typed arrays 2234->2235, Promises 893->894 (read off runtimeGap).
     // v4951 (the ship) -- the same merge: ES modules 7229 -> 7283, closures 6957 -> 7011, async/await 3039 -> 3061, typed arrays 2273 -> 2285, promises 908 -> 916. Read off recordDrift.
+    // 2026-12-22 -- the same 2 files: ES modules 7283 -> 7285, closures 7011 -> 7013, async/await 3061 -> 3062, promises 916 -> 917; the other rows held. Read off runtimeGap.
+    // 2026-12-23 -- the same 2 files: ES modules 7285 -> 7287, closures 7013 -> 7015, async/await 3062 -> 3063, promises 917 -> 918; the other rows held. Read off runtimeGap.
+    // 2026-12-23 -- the same 3 files: ES modules 7287 -> 7290, closures 7015 -> 7018, async/await 3063 -> 3064, promises 918 -> 919; the other rows held. Read off runtimeGap.
+    // 2026-12-23 -- the same 10 files: ES modules 7290 -> 7300, closures 7018 -> 7028, async/await 3064 -> 3068, promises 919 -> 923; the other rows held. Read off runtimeGap.
     // 2026-12-22 (the same two files): ES modules 7283 -> 7285, closures 7011 -> 7013, async/await 3061 -> 3062, promises 916 -> 917. Read off recordDrift.
     // 2026-12-22 (the same two files): ES modules 7285 -> 7287, closures 7013 -> 7015, async/await 3062 -> 3064, promises 917 -> 918. Read off recordDrift.
     // 2026-12-22 (the same three files): ES modules 7287 -> 7290, closures 7015 -> 7018, async/await 3064 -> 3065, typed arrays 2285 -> 2288. Read off the gate.

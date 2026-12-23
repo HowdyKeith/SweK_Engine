@@ -31,8 +31,8 @@ export const WORDS = Object.freeze({ K1: three("ON STRIKES"), K2: three("ON PASS
 const MAX = C23.RECIPE.maxSteps, J = JSON.stringify, meanOf = (v) => v.reduce((a, b) => a + b, 0) / v.length, Q = { K1: "strike", K2: "pass", K3: "none" };
 
 /** The factory's audit loop in the take-off scene, with each tick counted by the mover in sight at its start. `act` is act(obs, env). */
-export function flightOf(act, seeds = LIVES) {
-    const env = new EscapeEnv({ maxSteps: MAX, takeoff: true }), away = { strike: 0, pass: 0, none: 0 }, jumps = { strike: 0, pass: 0, none: 0 }, d = []; let sum = 0, caught = 0, strikes = 0, passes = 0;
+export function flightOf(act, seeds = LIVES, scene = {}) {   // 2026-12-23 (escape round 34): `scene` is more of the scene's options, for a fly told more; without it nothing changes
+    const env = new EscapeEnv({ maxSteps: MAX, takeoff: true, ...scene }), away = { strike: 0, pass: 0, none: 0 }, jumps = { strike: 0, pass: 0, none: 0 }, d = []; let sum = 0, caught = 0, strikes = 0, passes = 0;
     for (const seed of seeds) {
         let o = env.reset(seed), done = false, ret = 0;
         while (!done) {

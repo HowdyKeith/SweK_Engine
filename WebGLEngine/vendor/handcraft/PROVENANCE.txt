@@ -1,0 +1,22 @@
+handcraft -- vendored (its hand motions and the code that fits them to another hand)
+https://github.com/kevintngo/handcraft
+author: Kevin Ngo (kevintngo)
+
+Recorded 2026-12-22, from a clone of the upstream at commit af2c578e6489afe88bf5dcc092a5da5cac11be68.
+
+TAKEN, UNCHANGED (each file is the upstream's blob, checked with git hash-object):
+  library/hands.glb      8,745,672 bytes  sha256 def547a76b6e7d81ea7b1f3398cc8ddcebcc2723f71b480d3b2833252cd6893a
+  library/catalog.json     109,790 bytes  sha256 fde4720fff9b3dd937f0702ebabb0c2e6115a7c4b0e2b136fafac6ff898cf24a
+  retarget/adapter.js        8,869 bytes  sha256 8f62ea135bd07b7593a731631b3f8e52a0eed2ffb9ce42d57e6410932d5e29fd
+  retarget/fit.js            7,506 bytes  sha256 b18489266505feba45a0d6a532950dae6b482d57c2262ce7ed9e0ca03b1ad169
+  retarget/glb.js            5,727 bytes  sha256 b13db359b553595fde5877c015f213bee211041fc808c630c747de94cdc45741
+
+hands.glb holds 64 hand motions for either hand at 60 Hz: 128 finger clips of 15 joints and 128 wrist clips. catalog.json names them.
+retarget/*.js import 'three' by bare name; a page maps it with an import map (finger-layer.html maps it to vendor/three).
+
+NOT TAKEN: the rest of the repository (343 MB, mostly Unreal and Blender files), neutral.glb, objects.json and the props, the preview
+page and the command-line tools. Upstream's NOTICE is not taken either: it carries three.js's licence for their bundled preview, and
+nothing here embeds three.
+
+EVIDENCE:
+  - LICENSE reads "MIT License / Copyright (c) 2026 Kevin Ngo", copied from the upstream root.

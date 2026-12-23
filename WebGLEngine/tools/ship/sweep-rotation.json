@@ -10655,6 +10655,52 @@
    "code": 0,
    "priorMs": 20014,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/fingerLayer-selfcheck.mjs",
+   "ms": 23231,
+   "code": 0,
+   "at": "2026-12-22T23:47:38.392Z"
+  },
+  {
+   "gate": "tools/ship/fingerspell-selfcheck.mjs",
+   "ms": 13240,
+   "code": 0,
+   "priorMs": 12102,
+   "at": "2026-12-23T03:24:52.619Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeLateJump-selfcheck.mjs",
+   "ms": 37991,
+   "code": 0,
+   "priorMs": 6667,
+   "at": "2026-12-23T12:42:19.041Z"
+  },
+  {
+   "gate": "tools/ship/flyGainEvenCut-selfcheck.mjs",
+   "ms": 69894,
+   "code": 0,
+   "priorMs": 76831,
+   "at": "2026-12-23T12:43:29.110Z"
+  },
+  {
+   "gate": "tools/ship/handGrab-selfcheck.mjs",
+   "ms": 13078,
+   "code": 0,
+   "at": "2026-12-23T03:24:34.579Z"
+  },
+  {
+   "gate": "tools/ship/handPose-selfcheck.mjs",
+   "ms": 24851,
+   "code": 0,
+   "priorMs": 19120,
+   "at": "2026-12-23T03:24:04.160Z"
+  },
+  {
+   "gate": "tools/ship/letterReader-selfcheck.mjs",
+   "ms": 16846,
+   "code": 0,
+   "at": "2026-12-23T03:24:21.262Z"
   }
  ]
 }

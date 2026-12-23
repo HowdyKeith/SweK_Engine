@@ -119,3 +119,7 @@ hold at 2.62 cells closes about four fifths of round 23's gap to the model (0.93
   size reading past 0.9, and section 3 set c from a pass's nearest approach (3 cells), so this round does not ask it.
 Of this circuit in this scene and this trainer; the hold is a rule written by hand, not something the animal is known to
 have.
+
+**Added 2026-12-23, from round 34 (`FLY_ESCAPE_LATE_JUMP_WIP.md` section 7).** The 8.9 cells quoted here for round 23's flies is the mean of
+two groups: 24 flies that jump at 13.46 cells and score 0.920 to 0.927, and 24 that jump at 4.39 and score 0.943 to 0.959. No group
+jumps at 8.9.
