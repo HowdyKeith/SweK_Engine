@@ -83,3 +83,5 @@ The browser read was one run. The plain run was cut off by a two-hour limit on t
 
 **subShipGame's cost, taken after the above:** 972 s alone, exit 0 (one pass). A first try gave 200 s three times: boxTimings stops a gate at 200 s and knew a stop only by its signal, and this gate catches the signal. Those were not kept; the tool files such a stop as capped now, and `--cap-s` raises its limit.
 The step went on reckoning by the shared record's 86 s, so it would have cut the gate off again: the limit and A's budget now take this box's own reading of a slow gate when that is the newer.
+
+**The plain step run whole, in its present form:** 125 gates in 28 min 47 s, 121 green, 4 red, no gate stopped at its limit. All four wait for the ship's rebuilds: inputSets, recordDrift, orreryFleet, and budgetExile (it runs orreryFleet, staleness and caseStudy live; the last two hold the page's gate count, 3099 against 3101).
