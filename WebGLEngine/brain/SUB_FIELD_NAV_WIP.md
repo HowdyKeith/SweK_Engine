@@ -3643,3 +3643,9 @@ DEV (17 clear seeds): 13 reached with 20 m, 15 with each of the longer looks, no
 * **T5**: `look40` arrives at least as often as `look20`. 60 percent.
 
 **What a result would not say.** The PD autopilot flew it; a network or fly pilot follows a depth target less closely. Contact with ice is counted and not punished in the tank, so a courier goes on after it.
+
+### FOLLOW-UP 46, DEV NOTE AND AN ADDITION (2026-12-23, BEFORE HELD46 IS FLOWN)
+
+DEV (6 tanks an arm): aground `blind` 225, `look20` 71, `look40` 6, `look40+ice` 7; arrivals 80, 97, 114, 112; contacts 101, 59, 62, 51; couriers without a route at the end 3 to 6 of 36, under the bar for changing the ridge. No amendment to the ridge. T2 (at most 3 lost in 24 tanks at 40 m) now looks wrong; it stands as registered.
+
+**Added, and said plainly to be added after DEV was seen: a fifth arm, `look60`, without the ice rule.** Reason: a boat climbs at about 15 degrees here, the tank's ridge stands up to 35 m high where FOLLOW-UP 34's stood 10 to 30, and from 38 m deep the 40 m look clears it by less than a metre (seen in the gate). No verdict and no prediction above is changed. One rule is added: **the page uses 60 m in place of 40 m if `look60` loses at most half as many boats on the floor as `look40` AND fewer in more tanks by the sign test at 5 percent.** Forecast, **T6**: it does. 65 percent. 24 tanks x 5 arms, 120 tanks.
