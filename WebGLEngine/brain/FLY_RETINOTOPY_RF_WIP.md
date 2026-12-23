@@ -6268,6 +6268,52 @@ Keith, to a list of five suggested rounds whose fifth was "Give the fly model a 
 
 **The code, after this is committed:** `brain/lplc2Onset.mjs` (the two forms, the calcium, the fit, the readings), an option of layer 1 that hands out q (`brain/flyEmdLplc2Gf.mjs`, off by default), `brain/lplc2Onset-selfcheck.mjs`, and `tools/ship/takeLplc2Onset.mjs [--write | --read]`, which writes `brain/lplc2OnsetRun.json` once, committed unread, then read once.
 
+## Part 152. A RESPONSE TO THINGS THAT APPEAR, RESULT OF PART 151 (2026-12-23; `brain/lplc2OnsetRun.json`, run once, committed unread at `078f0dc22`, then read ONCE): **NEITHER FORM FITS THE FLY'S CELLS, SO THE MODEL'S LPLC2 STAYS BLIND TO A DISC THAT POPS ON.** THE BETTER FORM IS EDGE (IT DOES NOT FIT, 3.14; AREA 3.72); SILENCE KEPT; TOO SMALL; NO SIZE OF IT MAKES S3B'S SHARES; THE LOOM'S TIMING LOST
+
+**The checks held** before anything was written: at g = 0 the r/v 10 ms loom and the six popped discs are the committed traces frame for frame, and the four peak times are Part 97's. 83 cells, 31 minutes on four threads.
+
+**1. Neither form has the cells' shape.** A disc held after it appears, per cent of the same cell's growing disc:
+
+| Disc, degrees | 5 | 20 | 40 | 60 | miss |
+|---|---|---|---|---|---|
+| The fly's cells | 3.60 | 6.47 | 3.02 | 1.13 | |
+| No response (the model as it is) | 0 | 0 | 0 | 0 | 4.04 |
+| EDGE, g 0.358 | 0.01 | 1.74 | 4.77 | 0.07 | 3.14 |
+| AREA, g 0.00662 | 0.00 | 0.24 | 1.83 | 2.56 | 3.72 |
+
+The bar was 1.0. The fly's cells answer a 5 degree disc as strongly as a 40 degree one and prefer 20. EDGE peaks at 40, where a centred disc's edge lies inside the sub-fields, and gives a hundredth of a per cent at 5; AREA only grows with the disc.
+
+**2. The five silent stimuli stay silent.** EDGE's largest is 0.05 % (the contracting discs), AREA's 1.07 %; the fly's highest single cells are 4.6 to 6.6 %. The disc that darkens in place moves AREA by 0.02 %, where I had expected it to break it: q multiplies a pixel's change a moment ago by its change now, and a darkening spread over 2.75 s makes almost none of it.
+
+**3. The Giant Fiber's share is 0.00 mV at all six sizes** (the fly's mean over 20 to 90 degrees is 1.41), in all five fits of the band. AREA: 0.03 mV at 90 degrees, 0 elsewhere.
+
+**4. No size of either form makes S3B's shares.** EDGE at its best (g 2.33) gives 0, 0, 0.77, 1.64, 0, 0 mV, 0.90 off; AREA (g 0.0149) gives 0, 0, 0, 0, 0.76, 1.97, 0.79 off; the bar was 0.5. EDGE reaches the middle sizes and AREA the large ones, and each would need cells that answer far more than the fly's do: 97.7 % at 40 degrees for EDGE (the fly 3.02), 11.5 % at 60 for AREA (1.13).
+
+**5. EDGE moves the looms' peaks away from the fly's:** -1.3, -23.6, -74.2, -178.4 ms at r/v 10, 20, 40, 80 ms, against -1.3, -22.6, -70.2, -168.4 without it and the fly's -2.0, -17.8, -64.1, -163.0. The mean miss goes from 4.26 to 8.01 ms (1.0 worse was allowed). AREA would have brought them closer (2.30), but it is not the better form.
+
+**WHAT IT MEANS, AND A CORRECTION TO THE REGISTRATION.** By its letter (TOO SMALL with NO SIZE) this is recorded as a stated limit: the population's cells give nothing to a disc that pops on and holds, and neither registered response mends that. The default is unchanged. But the registration also gave the reason it would mean, that "what LPLC2's cells were seen to do when a disc appears is not enough" for the Giant Fiber's share, a gap "between two fly measurements". **That does not follow, and I no longer hold it.** It took for granted that a fitted form carries the cells' response, and neither does. So, after the read and not graded, the cells' own circles were handed to the coupling with no form at all: every model cell given the fly's per cent of its own growing-disc calcium as one brief response.
+
+| Response peaks at (spread) | 20 ms (10) | 50 ms (20) | 70 ms (30) | 100 ms (50) | 150 ms (100) |
+|---|---|---|---|---|---|
+| Share of the 83 cells that must answer as if centred, to make the fly's share at 20 degrees | 4 % | 8 % | 12 % | 19 % | 37 % |
+| at 30 degrees | 7 % | 15 % | 22 % | 36 % | 68 % |
+| at 60 degrees | 26 % | 62 % | 93 % | more than all | more than all |
+| at 90 degrees | 33 % | 99 % | more than all | more than all | more than all |
+
+So a brief response of the size the cells showed could make the fly's share at 20 and 30 degrees with a modest part of the population, and at 60 and 90 only with most of it. (Between the figure's sizes the circles are read off straight lines, and 90 degrees takes the 60 degree circle.) Whether it does turns on two things neither figure gives: **how long a cell's response lasts** (calcium adds it up and cannot tell) and **how many cells answer a disc that is not centred on them** (Klapoetke's were all centred). Two more cautions. In this model's own geometry only about one cell in thirty has S3B's disc near enough to its centre (EDGE's popped discs at 20 and 30 degrees drive the population to 0.06 and 0.11 % of its growing-disc calcium, against 1.6 and 5.2 % for centred discs of 20 and 40), and that few cells, peaking at 70 ms, would make about 0.15 mV at 20 degrees and nothing at 30. And whatever part of the population makes the share at 20 degrees also makes one at 5 and 10, where the fly has none: with a fifth of the cells and a peak at 70 ms, 1.2 and 1.6 mV.
+
+**Also seen after the read, and worth more than another form: the cells miss the fly's before anything appears.** With no appearance response at all, the model's four partial growths (5 to 20, 20 to 40, 40 to 60, 60 to 80 degrees) end at 6.5, 75.2, 16.9 and 0.1 % of the whole one; the fly's at 40.4, 82.7, 42.5 and 2.0. The model's cells answer the middle of a growth and too little of its beginning and end. The squaring of the output is part of it (without it: 14.4, 70.3, 23.8, 0.3) and not all of it. Every circle above is a per cent of that same growing disc, so this comes first.
+
+**EXPECTATIONS, GRADED.** On the likelier side five times of seven. EDGE the better form (85 %): yes. It fits (35 %): no. SILENCE KEPT (75 %): yes. AREA loses it on the disc that darkens in place (80 %): **no**, it gives 0.02 %. TOO SMALL (55 %): yes. NO SIZE (60 %): yes. The timing KEPT (80 %): **no**.
+
+**Said plainly.**
+- The contracting rings are 5 degrees wide. The paper's text gives no width; its drawing measures 4.9 degrees against the 60 degree circle beside it. Set before any run.
+- Before the run the command was rehearsed on five central cells with every duration ten times shorter, and part of its printout was seen: EDGE better but not fitting (2.12), TOO SMALL, NO SIZE, the timing LOST. The registration was already committed and nothing in it changed.
+- A held disc's rim leaves a motion of at most 0.62 beside a flicker of 7,740, so the peaks do not go exactly as g squared. Every number above is from discs run at the fitted g; only reading 4's search uses the square.
+- The two tables' extra rows (no response; no form) and the partial growths without the square were computed after the read by scratch scripts and are not in the run's file.
+
+**Backlog:** `fly-lplc2-pop-on-blind` is closed as this stated limit. What is left is split in two: `fly-lplc2-partial-growths` (the cells' answer to a growth's beginning and end, which the figure in hand can test here) and `fly-lplc2-onset-reach` (how long and how far off-centre a cell answers a popped disc, which needs a measurement this repository does not have).
+
 ## LINE B: a parallel series of Parts 131 to 150, kept in its own file (v4948)
 
 From Part 130 this series was continued on two branches at once (2026-12-10 to 12-13). This file holds main's continuation. The other, from branch `claude/epic-cori-2hm1my`, is in **`brain/FLY_PVLP011_LINE_B_WIP.md`**, with its code in `brain/lplc2PopulationB.mjs`, `tools/ship/takeLplc2PopulationB.mjs` and `brain/lplc2PopulationB-selfcheck.mjs`. **Its Part numbers are its own**: its Parts 131 to 150 are not this file's Parts 131 to 139. It went from Part 122 to Ache 2019 Figures S3C and S4A, found that the fly has an inhibition LPLC2 does not drive (its Part 139), and left a registration open against a figure not yet in hand (its Part 150). Its open thread is the backlog item `fly-pvlp011-line-b`.

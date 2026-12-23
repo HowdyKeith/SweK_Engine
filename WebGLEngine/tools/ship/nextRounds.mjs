@@ -4488,10 +4488,24 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-pop-on-blind",
-        blocker: "OPEN -- found twice, independently: by Part 122's run on line B (brain/FLY_PVLP011_LINE_B_WIP.md Part 131, 2026-12-11) and on main (brain/FLY_RETINOTOPY_RF_WIP.md Part 137, 2026-12-14, seen after the read); nothing registered",
+        blocker: "CLOSED 2026-12-23 by Part 152 (brain/FLY_RETINOTOPY_RF_WIP.md), recorded as a stated limit: the two registered responses to an appearance, fitted to Klapoetke 2017's calcium, do not fit it (miss 3.14 and 3.72 % against 1.0), make 0 % and 1 % of the Giant Fiber's share and cannot make S3B's shares at any size. The default is unchanged. Found twice before that: Part 122's run on line B (Part 131, 2026-12-11) and on main (Part 137, 2026-12-14). What is left: fly-lplc2-partial-growths and fly-lplc2-onset-reach.",
         what: "The model's right per-cell LPLC2 population gives nothing to a disc that pops on and holds: exactly 0 at every frame for discs of 10 to 90 degrees, 4.3e-4 at 5 (a loom at the same position: 9.9e11 to 1.8e12). The fly's LPLC2 share on the same discs is 1.1 to 1.7 mV from 20 degrees up (Ache 2019 Figure S3B, brain/ache2019FigS3BLineB.json). Layer 1 feeds the cells motion maps, and a held disc has no motion after its first frame.",
         how: "Register first: an onset (luminance-change) response for LPLC2's front end, with the fly figure it is fitted to named before any run -- not S3B, which Part 122 has used as the test -- and the test it must then pass fixed beforehand. Or, if Keith prefers, record the gap as a stated limit of the model and leave it.",
         why: "A model of LPLC2 that is blind to a stimulus the fly's LPLC2 answers by over a millivolt cannot be asked any question that stimulus poses; Part 122 was the first to ask one.",
+    },
+    {
+        id: "fly-lplc2-partial-growths",
+        blocker: "OPEN",
+        what: "The model's LPLC2 cells answer the middle of a disc's growth and too little of its beginning and end. A dark disc growing 5 to 20, 20 to 40, 40 to 60 and 60 to 80 degrees leaves the fly's cells at 40.4, 82.7, 42.5 and 2.0 % of their peak to 5 to 60 (Klapoetke 2017, brain/klapoetke2017FigED4.json); the model's right population leaves 6.5, 75.2, 16.9 and 0.1. Without the squaring of the output: 14.4, 70.3, 23.8, 0.3. Seen after Part 151's read, not graded.",
+        how: "Here, on the CPU (about 15 s for the four growths). Register first: the four ends as the fit, one change of the cell at a time (the output's exponent; the sub-fields' reach and overlap; the opposing inhibition's weight), and as held out the five silent stimuli and the looms' four peak times. brain/lplc2Onset.mjs already draws the stimuli and keeps the calcium. If something fits, ask Part 151's circles again with it.",
+        why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
+    },
+    {
+        id: "fly-lplc2-onset-reach",
+        blocker: "UPSTREAM -- needs a measurement this repository does not have: how long one LPLC2 cell's answer to a popped disc lasts (voltage, or a faster indicator than GCaMP6s), and how far off its centre a cell still answers one",
+        what: "Whether the cells' small calcium answer to an appearing disc (1.1 to 6.5 % of a growing one, Klapoetke 2017) can make the Giant Fiber's 1.1 to 1.7 mV (Ache 2019 Figure S3B). Handed to the model's coupling directly, a response peaking at 70 ms makes the fly's share at 20 and 30 degrees if 12 and 22 % of the cells answer as if centred, and at 60 and 90 only with nearly all of them or more; the same cells would also make a share at 5 and 10 degrees, where the fly has none (Part 152, after the read, not graded).",
+        how: "Look for whole-cell recordings of LPLC2 or its dendrites with discs that appear, or off-centre calcium for discs held in place. Then fix the duration and the reach from them and ask S3B again.",
+        why: "Those two numbers decide between a missing front end and two fly measurements that disagree. Part 151's registration assumed the second; its own run does not show it.",
     },
     {
         id: "abyssal-garden-seen-on-gpu",
