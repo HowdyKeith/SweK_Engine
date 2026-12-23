@@ -153,3 +153,13 @@ Bombers shot down of 128 (survivors in brackets):
 **Expectations against the outcome:**
 - Readings 1 (99), 2 (92), 3 (99), 4 (99), 5 (98), 6 (96) and 7 (95): shown.
 - No arm unflyable (92): held.
+
+## KEITH'S CALL 2026-12-23: "Fix the five pilots"
+
+**On `bomber.html` only the two pilots trained to fight fly with the trim.** The PD autopilot, the two on hand weights and the two trained to fly have `dogfightTask.GUIDE` again, as before 2026-12-22.
+- **It goes by the pilot that flies.** A trained pilot whose file does not load is replaced by the PD autopilot, and that flies without it.
+- **The page's opening fight does not change,** nor any fight of the two pilots trained to fight.
+- **The gunners box is corrected:** `middle` is the fair fight for those five pilots, the ones trained to fight beat it nearly always, the fruit fly even with one trainer, and `ace` stops the trainers however many there are.
+- On practice seeds (21-36, 64 fights each) `regular` gunners stop the PD autopilot's and the two trained to fly's trainers without the trim as well: 0, 0 and 1 bomber down.
+
+**Not changed, and Keith's call:** one trainer for the GPU Brain trained to fight against `middle` gunners (GONE).

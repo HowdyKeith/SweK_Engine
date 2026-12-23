@@ -102,3 +102,5 @@ Bombers shot down of 64:
 **The page's other four pilots (a check, not a registered round).** They were not flown in the rounds, and get the trim too. 64 fights each, seeds 9601-9616 from every start, `regular` gunners: with and without the trim the untrained fruit fly and GPU Brain down 1 bomber each, the trained-to-fly ones none, and no trainer hits the ground.
 
 **Correction, 2026-12-23:** "whichever pilot is chosen" went further than what was flown. The rounds behind the trim flew the fruit fly trained to fight, and later ones the GPU Brain trained to fight. On practice seeds the other five pilots on the page's list do far worse with it: the PD autopilot's three trainers bring down 0 of 128 bombers against `middle` gunners with the trim and 81 without. Registered in `docs/BOMBER-TRAINER-SKILLS.md`.
+
+**And mended the same day** ("Fix the five pilots"): the round found it on fresh seeds as well (9 of 512 bombers down with the trim, 281 without), and `bomber.html` now gives the trim to the two pilots trained to fight and to nobody else. Where this doc says "whichever pilot is chosen", that was so from 2026-12-22 to 2026-12-23.
