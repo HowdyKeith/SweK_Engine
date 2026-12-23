@@ -217,10 +217,10 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         if (!sv.done && sub.eventT >= sv.seconds) finishSurvey(sub, "submerged");
     }
     // NAVIGATION (UNNUMBERED, brain/SUB_FIELD_NAV_WIP.md FOLLOW-UP 4): a sub with a navigator takes its TARGET from it instead of wandering; its own pilot flies the target as ever. Ending the navigation sends it wandering again with a fresh target.
-    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0, turnAway, floor: ridge ? ridge.floor : null, iceLook: ridge && ridge.ice ? ridge.look : null }); }
+    function startNav(sub, arm) { sub.nav = TN.createNavigator(scene, { arm, seed: (hash(sub.id) ^ scene.seed) >>> 0, turnAway, floor: ridge ? ridge.floor : null, iceLook: ridge && ridge.ice ? ridge.look : null, crossing: !!(ridge && ridge.pass), round: !!(ridge && ridge.round) }); }
     /** Lay the ridge of the present sea; a sub with less than 3 m under it is put back in the water. */
-    function layRidge({ look, ice }) {
-        const r = RG.tankRidge(scene.seed, { length }); ridge = Object.freeze({ look, ice, seed: r.seed, crest: r.crest, floor: r.floor });
+    function layRidge({ look, ice, pass, round }) {
+        const full = RG.tankRidge(scene.seed, { length }), r = pass ? RG.tankRidge(scene.seed, { length, pass: RG.passOf(full, scene.obstacles) }) : full; ridge = Object.freeze({ look, ice, seed: r.seed, crest: r.crest, pass: r.pass, round: !!r.pass && round, floor: r.floor });
         for (const sub of subs.values()) { const a = S.attitude(sub.state); if (RG.underKeel(ridge.floor, MODEL.spec, sub.state.pos[0], sub.state.pos[1], a.depth, a.pitch) < 3) { clearEvent(sub); sub.state = spawn(sub, sub.rng, true); sub.trail.length = 0; sub.wasInside = true; retarget(sub); } }
     }
     function endNav(sub) { if (!sub.nav) return; sub.nav = null; sub.wasInside = true; retarget(sub); }
@@ -390,21 +390,23 @@ export function createTank({ hull = "nominal", length = LENGTH, width = WIDTH } 
         },
         /**
          * FOLLOW-UP 46: a RIDGE across the sea's floor (brain/subTankRidge.mjs tankRidge of the sea's seed), or null for the flat floor (the default). `look` metres ahead every sub's depth target is held off it (0: not at all), `ice`: a courier's plan goes round what the floor will not let it pass under.
+         * FOLLOW-UP 47: `pass`: the ridge has a gap (RG.passOf), and goals are drawn clear of the ridge; `round`: the couriers' plans go through the gap and not over the ridge (needs the pass).
          * A sub the ridge would touch, or nearly, is put back in the water; the couriers get new navigators (counters from zero). No sea, a survey running or a bad look throws and changes nothing. Returns { seed, look, ice, crest } or null.
          */
         setRidge(o) {
             if (o === null || o === undefined || o === false) { if (ridge) { ridge = null; for (const sub of subs.values()) if (sub.nav) startNav(sub, sub.nav.arm); } return null; }
-            const { look = RG.LOOK, ice = false } = o;
+            const { look = RG.LOOK, ice = false, pass = false, round = false } = o;
             if (!scene) throw new Error("subAquariumSim.setRidge: start a sea first (setScene)");
             if (!(Number.isFinite(look) && look >= 0 && look <= 200)) throw new Error(`subAquariumSim.setRidge: look must be 0 to 200 m, got ${look}`);
+            if (round && !pass) throw new Error("subAquariumSim.setRidge: the ridge crosses the whole tank: a plan can go round it only through a pass");
             if ([...subs.values()].some((q) => q.event === "survey")) throw new Error("subAquariumSim.setRidge: end the survey first (its planner does not know the ridge)");
-            layRidge({ look, ice: !!ice });
+            layRidge({ look, ice: !!ice, pass: !!pass, round: !!round });
             for (const sub of subs.values()) if (sub.nav) startNav(sub, sub.nav.arm);
             return this.ridge;
         },
         /** The ridge's floor(x, y) for a view to draw, the same function until the ridge changes; null with a flat floor. */
         get ridgeFloor() { return ridge ? ridge.floor : null; },
-        get ridge() { return ridge ? { seed: ridge.seed, look: ridge.look, ice: ridge.ice, crest: ridge.crest } : null; },
+        get ridge() { return ridge ? { seed: ridge.seed, look: ridge.look, ice: ridge.ice, crest: ridge.crest, ...(ridge.pass ? { pass: ridge.pass, round: ridge.round } : {}) } : null; },
         /** The floor's depth (m) at a point of the tank: the ridge's, or 50 everywhere. */
         floorAt(x, y) { return ridge ? ridge.floor(x, y) : MODEL.spec.seabed; },
         /** The sea as it is now ([{ type, group, x, y, r, keel }], ships where they are at the tank's clock), or [] with none; `scene` is its seed or null. */

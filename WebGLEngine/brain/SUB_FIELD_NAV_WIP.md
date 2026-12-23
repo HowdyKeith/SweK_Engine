@@ -3700,3 +3700,11 @@ DEV (6 tanks an arm): aground `blind` 225, `look20` 71, `look40` 6, `look40+ice`
 * **R6**: `over` loses at least 40 boats on the floor in the 48 tanks. 70 percent.
 
 **What a result would not say.** One pass, cut where the sea is most open; a floor the planner knows exactly; the PD autopilot; the full ridge of FOLLOW-UP 46 has no way round and is not helped.
+
+### FOLLOW-UP 47, DEV NOTE AND THE AMENDMENT (2026-12-23, BEFORE HELD47 IS FLOWN)
+
+DEV, 6 tanks an arm, w = 38 m: aground `over` 3, `round` 3; arrivals 115 and 95; contacts 54 and 59; none between subs. **1708 of `round`'s 7224 plans (24 percent) found no way through, above the 20 percent written above, so w is raised to 50 m** as registered. With nothing moving a route exists from nearly everywhere (51 of 54 tried); what closes the pass is the traffic, whose next 30 s the plan also keeps clear of.
+
+Seen on DEV and said before the set is flown: with goals kept away from the ridge `over` loses 3 boats in six tanks, where FOLLOW-UP 46's goals anywhere lost 6 in six, and `round` arrived less often. R1, R3 and R6 now look wrong. They stand as registered.
+
+DEV again at w = 50 m: aground `over` 2, `round` 3; arrivals 116 and 106; contacts 54 and 49; 1486 of 7228 plans (21 percent) without a way through, still a hair over the bar. One amendment was allowed and it is spent: the set is flown as it stands.
