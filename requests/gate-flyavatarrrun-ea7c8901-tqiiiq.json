@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyavatarrrun-ea7c8901-tqiiiq",
+ "kind": "gate",
+ "gate": "tools/ship/flyAvatarRRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T19:08:50Z",
+ "commit": "ea7c89019552857b103790cf4e86d360a3bcdaa6",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "Round R: fly avatar page gate (headless Chromium) on the rig (RE1 to RE3)"
+}
