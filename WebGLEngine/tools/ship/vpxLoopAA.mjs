@@ -248,7 +248,7 @@ export async function runLoopAA(o) {
         /** A pause of VPX's, or a gap in the script's clock: everything told to be down at once, every press of the loop's own forgotten, a ball in play void. */
         const interrupt = () => {
             interrupts++;
-            pending[0] = pending[1] = null; pulseUntil = null; lastOut = [false, false];
+            pending[0] = pending[1] = null; pulseUntil = null;
             if (escape !== null) { escape.le.endedMs = Math.round(rel()); escape = null; }
             const was = launching; launching = false; launchUpAt = null;
             if (held[0] || held[1]) setHeld([false, false]); else if (was) sendState("changes");

@@ -83,6 +83,7 @@ try {
         lateLane: run("lateLane", 14, "pauselane", { [P_("MS")]: "3000", [P_("LEAD")]: "2500" }),
         latePlay: run("latePlay", 15, "deadleft,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "1", [P_("LEAD")]: "9000" }),
         openTest: () => within(75, run("openTest", 16, "pausetest", { [P_("MS")]: "600000" }, { limits: { hardStopS: 30 } })),
+        pulse: run("pulse", 17, "deadspot,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "4" }),
         thrice: run("thrice", 10, "pausetest", { [P_("RAISES")]: "3,6,9" }),
         stuck: run("stuck", 11, "stickleft", {}, { pairs: 4 }),   // it sticks from its 8th raise, the link test's third
         noflip: run("noflip", 12, "noflipmove"),
@@ -116,6 +117,8 @@ try {
     console.log("\n  A3. TWO HARDER PLACES");
     const e = Rr.escape, eb = e.escapes.filter((x) => x.void), bk = Rr.back;
     ok("!! a pause in the middle of an escape ends its presses at once and voids it with its ball; the ball is still freed afterwards, and the next ball's escape counts", () => { const p = e.pauses[0]; return e.ended === "balls" && order(e) === "0N* 0N 1S 2X" && eb.length === 1 && eb[0].player === "NONE" && eb[0].endedMs - p.fromMs < 200 && e.escapes.some((x) => !x.void && x.player === "NONE" && x.ball === 0) && st(e, "AP") === "HELD"; }, `${order(e)}; ${rd(e, "AP")}; escapes ${J(e.escapes.map((x) => [x.player, x.ball, !!x.void]))}`);
+    const pu = Rr.pulse;
+    ok("!! a pause in the middle of a pulse ends it for good: it does not go on when the game does", () => { const p = pu.pauses[0]; return pu.ended === "balls" && order(pu) === "0N* 0N 1S 2X" && pu.pulses.length >= 1 && pu.pulses[0].sentMs <= p.fromMs && p.fromMs - pu.pulses[0].sentMs < 200 && !pu.tells.some((q) => q[0] > p.fromMs + 200 && q[0] < p.toMs + 500 && (q[1] || q[2])); }, `${order(pu)}; the pulse ${pu.pulses.length ? (pu.pauses[0].fromMs - pu.pulses[0].sentMs).toFixed(0) : "?"} ms before the pause`);
     ok("!! a void ball that rolls back into the lane is launched again and is the same player's next ball: the job does not stall on it", bk.ended === "balls" && order(bk) === "0N* 0N 1S 2X" && bk.balls[0].inPlayS < 1 && !bk.stalled, `${bk.ended}; ${say(bk)}`);
 
     const ll = Rr.lateLane, lp = Rr.latePlay, upIn = (x) => x.tells.filter((q) => (q[1] || q[2] || q[3]) && inside(x, q[0])).length;
