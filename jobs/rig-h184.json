@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h184",
+ "kind": "rounds",
+ "rounds": [
+  "184"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T13:23:53Z",
+ "commit": "9937b9700afd7ed46a1bd71bff1c854ab668563a",
+ "by": "Greener",
+ "note": "H184: 4 pairless cells x 6 mixes, 300 stamped steps each, plus 180 s of load; the GPU's own clock around the step's pass; NOT RUN on a software adapter",
+ "sig": "9df97d6fef87e42a9226d2aca9c358abf1ca09d681fbe0d2c19b02b9947c4cdd"
+}
