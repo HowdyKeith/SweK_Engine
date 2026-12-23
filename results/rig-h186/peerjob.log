@@ -1,0 +1,53 @@
+[rig] 2026-12-23T15:39:26.175Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H186
+[rig] plan H186: read
+[rig] 2026-12-23T15:39:26.198Z H186 read: node tools/ship/headToHead186Cmd.mjs read
+[h186] 11 s: HANG 5 done
+[h186] 30 s: HANG 20 done
+[h186] 34 s: TWIST 5 done
+[h186] 50 s: TWIST 20 done
+[h186] 60 s: DRAPE done
+[h186] 67 s: FOLD done
+[h186] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h186] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h186] check 2 ok: every arm took 300 steps, finite, on its pins, stamped
+[h186] check 3 ok: every arm with self-contact ends every step bit-for-bit where A does
+[h186] check 4 ok: pairs in at least 10 steps of DRAPE and FOLD, none elsewhere
+[h186] check 5 ok: the ahead arms used commands written ahead in at least 95% of steps, the others in none
+[h186] HANG 5 N: pass 0.92 ms, wall 2.26 ms | pack 0.15, encode 0.50, submit 0.45, ahead 0.00, wait 1.02, post 0.06 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 5 A: pass 2.69 ms, wall 5.34 ms | pack 0.18, encode 1.09, submit 0.93, ahead 0.00, wait 2.76, post 0.06 | 0.9 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 5 B: pass 1.84 ms, wall 4.51 ms | pack 0.18, encode 1.12, submit 0.99, ahead 0.00, wait 1.93, post 0.06 | 0.9 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 5 E: pass 2.69 ms, wall 4.20 ms | pack 0.18, encode 0.00, submit 0.98, ahead 1.13, wait 1.64, post 0.06 | 0.9 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] HANG 5 BE: pass 1.84 ms, wall 3.42 ms | pack 0.18, encode 0.00, submit 1.04, ahead 1.15, wait 0.77, post 0.06 | 0.9 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] HANG 5 S: pass 0.98 ms, wall 2.73 ms | pack 0.18, encode 0.69, submit 0.59, ahead 0.00, wait 1.11, post 0.06 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 N: pass 3.54 ms, wall 6.17 ms | pack 0.15, encode 1.22, submit 0.96, ahead 0.00, wait 3.61, post 0.07 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 A: pass 5.44 ms, wall 10.80 ms | pack 0.18, encode 2.56, submit 2.01, ahead 0.00, wait 5.53, post 0.08 | 0.9 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 B: pass 4.65 ms, wall 10.24 ms | pack 0.18, encode 2.68, submit 2.12, ahead 0.00, wait 4.77, post 0.08 | 0.9 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 E: pass 5.44 ms, wall 8.41 ms | pack 0.17, encode 0.00, submit 2.15, ahead 2.52, wait 2.89, post 0.07 | 0.9 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 BE: pass 4.72 ms, wall 7.69 ms | pack 0.18, encode 0.00, submit 2.25, ahead 2.63, wait 2.14, post 0.07 | 0.9 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] HANG 20 S: pass 3.80 ms, wall 7.40 ms | pack 0.18, encode 1.71, submit 1.28, ahead 0.00, wait 3.91, post 0.07 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 N: pass 0.79 ms, wall 1.71 ms | pack 0.10, encode 0.34, submit 0.33, ahead 0.00, wait 0.87, post 0.04 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 A: pass 0.92 ms, wall 2.41 ms | pack 0.13, encode 0.61, submit 0.55, ahead 0.00, wait 1.02, post 0.05 | 0.1 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 B: pass 0.92 ms, wall 2.46 ms | pack 0.13, encode 0.63, submit 0.57, ahead 0.00, wait 1.03, post 0.05 | 0.1 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 E: pass 0.92 ms, wall 1.81 ms | pack 0.13, encode 0.00, submit 0.57, ahead 0.63, wait 0.40, post 0.05 | 0.1 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 BE: pass 0.92 ms, wall 1.82 ms | pack 0.13, encode 0.00, submit 0.59, ahead 0.65, wait 0.39, post 0.05 | 0.1 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] TWIST 5 S: pass 0.85 ms, wall 1.98 ms | pack 0.13, encode 0.45, submit 0.41, ahead 0.00, wait 0.92, post 0.05 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 N: pass 3.01 ms, wall 5.44 ms | pack 0.12, encode 1.10, submit 0.87, ahead 0.00, wait 3.11, post 0.06 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 A: pass 3.54 ms, wall 8.27 ms | pack 0.15, encode 2.16, submit 1.69, ahead 0.00, wait 3.70, post 0.07 | 0.1 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 B: pass 3.60 ms, wall 8.31 ms | pack 0.15, encode 2.20, submit 1.77, ahead 0.00, wait 3.69, post 0.07 | 0.1 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 E: pass 3.54 ms, wall 6.23 ms | pack 0.15, encode 0.00, submit 1.82, ahead 2.15, wait 1.58, post 0.06 | 0.1 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 BE: pass 3.60 ms, wall 6.13 ms | pack 0.15, encode 0.00, submit 1.85, ahead 2.21, wait 1.56, post 0.06 | 0.1 searches a step, 0 pairs at most in 0 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] TWIST 20 S: pass 3.21 ms, wall 6.49 ms | pack 0.15, encode 1.51, submit 1.13, ahead 0.00, wait 3.33, post 0.06 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] DRAPE N: pass 1.54 ms, wall 3.40 ms | pack 0.15, encode 0.77, submit 0.67, ahead 0.00, wait 1.63, post 0.06 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] DRAPE A: pass 2.69 ms, wall 7.13 ms | pack 0.18, encode 1.59, submit 1.31, ahead 0.00, wait 2.86, post 0.07 | 0.5 searches a step, 1141 pairs at most in 255 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] DRAPE B: pass 2.56 ms, wall 6.61 ms | pack 0.18, encode 1.68, submit 1.40, ahead 0.00, wait 2.69, post 0.07 | 0.5 searches a step, 1141 pairs at most in 255 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] DRAPE E: pass 2.62 ms, wall 5.68 ms | pack 0.17, encode 0.00, submit 1.41, ahead 1.65, wait 0.95, post 0.06 | 0.5 searches a step, 1141 pairs at most in 255 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] DRAPE BE: pass 2.49 ms, wall 4.85 ms | pack 0.18, encode 0.00, submit 1.46, ahead 1.72, wait 0.76, post 0.06 | 0.5 searches a step, 1141 pairs at most in 255 steps, 299 ahead, 0 retakes, 0 m from A
+[h186] FOLD N: pass 0.79 ms, wall 2.19 ms | pack 0.14, encode 0.49, submit 0.46, ahead 0.00, wait 0.91, post 0.05 | 0.0 searches a step, 0 pairs at most in 0 steps, 0 ahead, 0 retakes, 0 m from A
+[h186] FOLD A: pass 1.44 ms, wall 4.51 ms | pack 0.16, encode 1.09, submit 0.92, ahead 0.00, wait 1.63, post 0.06 | 0.4 searches a step, 2063 pairs at most in 139 steps, 0 ahead, 1 retakes, 0 m from A
+[h186] FOLD B: pass 1.44 ms, wall 4.31 ms | pack 0.17, encode 1.15, submit 1.00, ahead 0.00, wait 1.57, post 0.06 | 0.4 searches a step, 2063 pairs at most in 139 steps, 0 ahead, 1 retakes, 0 m from A
+[h186] FOLD E: pass 1.57 ms, wall 3.56 ms | pack 0.17, encode 0.00, submit 1.01, ahead 1.12, wait 0.40, post 0.06 | 0.4 searches a step, 2063 pairs at most in 139 steps, 299 ahead, 1 retakes, 0 m from A
+[h186] FOLD BE: pass 1.51 ms, wall 3.12 ms | pack 0.17, encode 0.00, submit 1.03, ahead 1.14, wait 0.36, post 0.06 | 0.4 searches a step, 2063 pairs at most in 139 steps, 299 ahead, 1 retakes, 0 m from A
+[h186] VERDICT: NOT BOXES ARE WORTH IT; NOT MOST OF THE SEARCH IS GONE; BOXES NEVER COST; WRITING AHEAD IS WORTH IT; WRITING AHEAD NEVER COSTS; TOGETHER, A FIFTH OFF; WHAT IS LEFT IS WAITING
+[rig] H186 read finished in 69 s (exit 0)
+[rig] wrote rig-out\H186.zip
+[rig] 2026-12-23T15:40:34.983Z done. Timings: brain/rig-results/rig-timings.jsonl

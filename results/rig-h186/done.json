@@ -1,0 +1,15 @@
+{
+ "id": "rig-h186",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 115.337,
+ "files": [
+  "peerjob.log",
+  "rig-out/H186-read.log",
+  "rig-out/H186.zip"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T15:40:40.103Z",
+ "note": ""
+}
