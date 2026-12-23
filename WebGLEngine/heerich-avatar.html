@@ -99,7 +99,8 @@ const rgbHex = (r, g, b) => "#" + [r, g, b].map((c) => Math.max(0, Math.min(255,
 // colours lean toward the feeling's. No face: sixteen voxels tall, the whole head is a few cubes. A voice shows nothing here.
 let model = null, feeling = null, plain = null;
 const LEAN = 0.6, FRONT = 0;
-const ai = attachAiSignals({ feeling(f) { feeling = f; if (!model) return; if (f) t = FRONT; try { voxels = voxelsFor(f); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); } } });
+const ai = attachAiSignals({ feeling: repose, move: () => repose(ai.feeling) });
+function repose(f) { feeling = f; if (!model) return; if (f || ai.move) t = FRONT; try { voxels = voxelsFor(f); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); } }
 /** The model as plain meshes standing where its skeleton puts them now: ui/assetVoxelizer.js reads the stored vertices and is left as it is. */
 function posedCopy(root) {
   const out = new THREE.Group(), v = new THREE.Vector3();
@@ -114,7 +115,7 @@ function posedCopy(root) {
   return out;
 }
 function voxelsFor(f) {
-  const clip = f ? model.animations[rigLook(f, [], model.animations.map((a) => a.name)).clip] : null, rgb = feelingRgb(f);
+  const clip = f || ai.move ? model.animations[rigLook(f, [], model.animations.map((a) => a.name), ai.move).clip] : null, rgb = feelingRgb(f);
   let vox = plain;
   if (clip) {
     poseFromClip(model, THREE, (clip.duration || 0) / 2, null, clip);

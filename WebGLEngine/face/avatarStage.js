@@ -1639,12 +1639,12 @@ export function mountStage(canvas, opts = {}){
 
     const _talking = now < _talkUntil;
     if(_talking !== _lastPubTalk){ _lastPubTalk = _talking; try{ fetch("/avatar/mood",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({talking:_talking})}); }catch(e){} }   // v1393 — avatar->world talk sync (edge only)
-    _talkAmt += ((_talking?1:0) - _talkAmt) * Math.min(1, dt*5);
+    _talkAmt += ((_talking&&!_emoting()?1:0) - _talkAmt) * Math.min(1, dt*5);
     // v1366 — talking envelope -> visor vocoder bars + jaw bone
     { const _ts=now*0.001;
       const ext=(_extTalkLevel>=0 && (now-_extTalkT)<220)?_extTalkLevel:-1;
       const syn=_talking ? Math.min(1, 0.30 + 0.55*Math.abs(Math.sin(_ts*9.2)) + 0.25*Math.abs(Math.sin(_ts*15.7))) : 0;
-      const energy=(ext>=0?ext:syn) * Math.max(_talkAmt, _talking?0.4:0);
+      const energy=(ext>=0?ext:syn) * (ext>=0&&_talking ? 1 : Math.max(_talkAmt, _talking?0.4:0));   // 2026-12-23 -- a level that is given is taken whole. The zoom above waits for a gesture to end, so a bow is seen
       _jawLevel += (energy - _jawLevel) * Math.min(1, dt*14);
       if(_visorMode && _vocBars && _vocBars.length){
         const yb=((typeof _visorCfg.cy==="number"?_visorCfg.cy:38)+12);
@@ -2516,12 +2516,13 @@ export function mountStage(canvas, opts = {}){
   let _emoteUntil=0;
   function _emoting(){ return performance.now() < _emoteUntil; }
   function clipNames(){ return animator&&animator.animations ? animator.animations.map(a=>a.name||"") : []; }
+  const jawLevel=()=>_jawIdx<0?null:_jawLevel;   // 0..1, or null for a model with no jaw
   function clipNow(){ return clipNames()[A.clip] || null; }
   function playClip(idx){
     const c=animator&&animator.animations&&animator.animations[idx];
     if(!c||_cheer) return false;
     try{ animator.setClip(idx,0.2); A.clip=idx; }catch(e){ return false; }
-    _emoteUntil=performance.now()+Math.max(0.4,Math.min(4,c.duration||1))*1000; return true;
+    _emoteUntil=performance.now()+Math.max(0.4,Math.min(6,c.duration||1))*1000; return true;
   }
   // v1221 — cheerleader mode: pom-poms on the hands + a cheer clip + RGB.
   let _priorScene=null;
@@ -2882,7 +2883,7 @@ export function mountStage(canvas, opts = {}){
   // v4304 -- the wander, readable: where the avatar is and where it is going, plus the depth range it may use.
   // A gate that watches z change over a few seconds needs this; nothing else reads it.
   const avatar = () => ({ x: A.x, z: A.z, targetX: A.targetX, targetZ: A.targetZ, yaw: A.yaw, moving: A.moving, roamZ: [ROAM_Z_MIN, ROAM_Z_MAX], compact: _compact });
-  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, playClip, clipNow, clipNames, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
+  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, playClip, clipNow, clipNames, jawLevel, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
   try { if (typeof window !== "undefined") (window.__avatarStages = window.__avatarStages || []).push(api); } catch {}
   return api;
 }

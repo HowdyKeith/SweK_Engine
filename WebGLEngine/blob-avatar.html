@@ -58,7 +58,7 @@ import { makePhysicsDebris, addGround, readDebris, applyXf } from "./fx/fracture
 import { marchScalarField } from "/simulation/MarchingCubes.js";
 import { makeOrbitControls, attachOrbit } from "./ui/touchCamera.js";
 import { attachAiSignals } from "./ui/avatarSignals.mjs";
-import { BLOB_LOOKS, createTintFade } from "./ui/avatarFeelings.mjs";
+import { BLOB_LOOKS, createTintFade, moveOf } from "./ui/avatarFeelings.mjs";
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 function resize() { cv.width = innerWidth; cv.height = innerHeight; } addEventListener("resize", resize); resize();
 
@@ -79,7 +79,7 @@ const ai = attachAiSignals({ feeling(f) {
   const look = BLOB_LOOKS[f];
   if (look) { if (ownMood === null) ownMood = driver.mood; if (look.move) av.react(look.move); }
   else if (ownMood !== null) { driver.mood = ownMood; ownMood = null; }
-} });
+}, move(m) { const r = moveOf(m, "blob"); if (r) av.react(r); } });
 const autoBtn = document.createElement("button"); autoBtn.id = "autoBtn";
 autoBtn.style.cssText = "position:fixed;right:14px;top:52px;z-index:3;background:rgba(16,22,36,.92);color:#9be15d;border:1px solid #2a6a4a;border-radius:20px;padding:9px 15px;font:600 12px ui-monospace,monospace;cursor:pointer;";
 document.body.appendChild(autoBtn);
@@ -159,7 +159,7 @@ function frame() {
   if (ai.feeling) driver.mood = BLOB_LOOKS[ai.feeling].mood;
   if (autonomous) { const chose = driver.step(dt); if (chose) document.getElementById("sub").textContent = (brainInfer ? "GPU brain chose: " : "chose: ") + chose.replace(/([A-Z])/g, " $1").toLowerCase() + " \u00b7 mood " + driver.mood.toFixed(2); }
   const balls = av.step(dt);
-  if (ai.talking) balls[1].r += 0.09 * Math.abs(Math.sin(now / 95));
+  if (ai.talking) balls[1].r += 0.12 * ai.mouth(0.75 * Math.abs(Math.sin(now / 95)));
   const shoulder = balls[3].p;                                   // right arm = the shoulder the limb grows from
   const th = detectThreat(threats, shoulder, 6);
   const tOut = tent.step(dt, shoulder, th);

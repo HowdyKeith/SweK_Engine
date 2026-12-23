@@ -48,12 +48,44 @@ export const RIG_LOOKS = Object.freeze({
     deflated:   { face: "sad",   strength: 1,    clips: [/^cantlook$/i] },
     unsure:     { face: "sad",   strength: 0.45, clips: [/^notme$/i] },
 });
-/** What a model with these morph and clip names can show: { morphs: { name: weight } or null, clip: index or -1 }. */
-export function rigLook(feeling, morphNames = [], clipNames = []) {
+/** ui/aiFeeling.mjs's MOVES, body by body. rig: clips to try in order (the whole-word names are vendor/emotes's, looked at from the front one by one). robot: the SVG
+ *  robot's move; head: thead.html's gesture; blob: the blobulator's reaction; visi: an accent. A body without an entry does nothing extra: no other move stands in. */
+export const BODY_MOVES = Object.freeze({
+    wave:     { rig: [/^royalwave$/i, /^wave/i], robot: "wave", head: "wave", blob: "wave" },
+    bow:      { rig: [/^curtaincall$/i, /^bow/i], head: "bow" },
+    cheer:    { rig: [/^matchpoint$/i, /^cheer/i, /thumbs?.?up/i], robot: "cheer" },
+    clap:     { rig: [/^slowclap$/i, /^clap/i] },
+    nod:      { rig: [/^(yes|nod)/i], robot: "nod", head: "nod", blob: "nod", visi: "soft-nod" },
+    shake:    { rig: [/^veto$/i, /^(no|shake.*)$/i], head: "shake", visi: "shake" },
+    shrug:    { rig: [/^notme$/i, /^shrug/i] },
+    dance:    { rig: [/^switchstep$/i, /^dance/i], robot: "dance", head: "dance", blob: "dance" },
+    jump:     { rig: [/^jump$/i], head: "jump", blob: "bounce" },
+    backflip: { rig: [/^fullsend$/i, /flip/i] },
+    flex:     { rig: [/^peakform$/i, /flex/i] },
+    beckon:   { rig: [/^yourmove$/i, /beckon/i] },
+    hide:     { rig: [/^cantlook$/i] },
+    swoon:    { rig: [/^swoon$/i, /faint/i] },
+    guitar:   { rig: [/^powerchord$/i] },
+    drums:    { rig: [/^rimshot$/i] },
+    lift:     { rig: [/^heavylifting$/i] },
+    glitch:   { rig: [/^shortcircuit$/i] },
+    pose:     { rig: [/^photoop$/i] },
+    listen:   { rig: [/^louder$/i] },
+});
+export const MOVE_MS = 4000;   // how long a drawing that cannot move keeps the pose
+export const moveOf = (move, body) => (Object.prototype.hasOwnProperty.call(BODY_MOVES, move) ? BODY_MOVES[move][body] || null : null);
+/** The clip of a named move among a model's own, or -1. */
+export function moveClip(move, clipNames = []) {
+    for (const re of moveOf(move, "rig") || []) { const i = clipNames.findIndex((n) => re.test(n || "")); if (i >= 0) return i; }
+    return -1;
+}
+/** What a model with these morph and clip names can show: { morphs: { name: weight } or null, clip: index or -1 }. A move it has takes the clip's place. */
+export function rigLook(feeling, morphNames = [], clipNames = [], move = null) {
+    const asked = moveClip(move, clipNames);
     const look = Object.prototype.hasOwnProperty.call(RIG_LOOKS, feeling) ? RIG_LOOKS[feeling] : null;
-    if (!look) return { morphs: null, clip: -1 };
+    if (!look) return { morphs: null, clip: asked };
     const m = look.face ? resolveMorphMap(look.face, morphNames, look.strength) : null;
-    let clip = -1; for (const re of look.clips) if ((clip = clipNames.findIndex((n) => re.test(n || ""))) >= 0) break;
+    let clip = asked; if (clip < 0) for (const re of look.clips) if ((clip = clipNames.findIndex((n) => re.test(n || ""))) >= 0) break;
     return { morphs: m && m.ok ? m.map : null, clip };
 }
 /** Set morph weights on a loaded three.js scene; every other morph goes to 0. null clears them all. */

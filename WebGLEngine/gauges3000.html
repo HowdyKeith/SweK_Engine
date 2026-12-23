@@ -179,7 +179,7 @@ function frame() {
   const dt = Math.min(0.1, t - lastT), felt = aiTint(ai.feeling, dt); lastT = t; phase += dt * (ai.thinking ? 3 : 1);
   core = felt.k ? AMBER.map((c, i) => c + (felt.rgb[i] - c) * felt.k) : AMBER;
   document.body.dataset.core = core.map((c) => c.toFixed(2)).join();
-  const pulse = ai.talking ? 1.6 * Math.abs(Math.sin(t * 9)) : 0.5 + 0.5 * Math.sin(phase * 4);
+  const pulse = ai.talking ? 1.6 * ai.mouth(Math.abs(Math.sin(t * 9))) : 0.5 + 0.5 * Math.sin(phase * 4);
   ctx.clearRect(0, 0, W, H);
   if (useGPU) renderGPU(phase, pulse); else renderCoreCanvas(phase, pulse);
   // gauge cluster: a row across the lower third, plus two flanking the core

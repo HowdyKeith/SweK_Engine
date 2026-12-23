@@ -127,6 +127,7 @@ async function runList(list) {
   }
   $("barFill").style.width = stopped ? $("barFill").style.width : "100%";
   running = false;
+  if (!stopped && i > 1) import("/ui/engineMoods.mjs").then((m) => m.tellAvatars(list.every((g) => (results.get(g) || {}).pass) ? "testsPassed" : "testsFailed")).catch(() => {});   // the avatar on server.html hears how it went
   $("bAll").disabled = $("bFiltered").disabled = false; $("bStop").disabled = true;
 }
 

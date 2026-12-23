@@ -410,7 +410,7 @@ function _frameBody() {
   uF32[4] = fx; uF32[5] = fy; uF32[6] = fz; uF32[7] = tanHalf;
   uF32[8] = rx; uF32[9] = ry; uF32[10] = rz; uF32[11] = aspect;
   uF32[12] = ux; uF32[13] = uy; uF32[14] = uz; uF32[15] = t;
-  uU32[16] = blobCount; uU32[17] = preset; uF32[18] = RES_K; uF32[19] = ai.talking ? 0.7 * Math.abs(Math.sin(now / 105)) : 0;
+  uU32[16] = blobCount; uU32[17] = preset; uF32[18] = RES_K; uF32[19] = ai.talking ? 0.7 * ai.mouth(Math.abs(Math.sin(now / 105))) : 0;
   const felt = aiTint(ai.feeling, dt); uF32.set(felt.rgb, 20); uF32[23] = felt.k;
   document.body.dataset.felt = felt.k.toFixed(2);
   device.queue.writeBuffer(uBuf, 0, uArr);

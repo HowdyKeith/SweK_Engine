@@ -396,7 +396,7 @@ window.addEventListener("message", (e) => {
 
 // 2026-12-23 -- ui/avatarSwitch.js's relay into the avatar panel: the AI's thinking and the feeling it named, a voice starting and
 // stopping, and the error move. The feeling is a face on the rig's own channels; a live camera face is left in charge.
-Promise.all([import("/ui/aiFeeling.mjs"), import("/ui/avatarFeelings.mjs")]).then(([{ cleanSignal }, { createFeelingHold, HEAD_FACES }]) => {
+Promise.all([import("/ui/aiFeeling.mjs"), import("/ui/avatarFeelings.mjs")]).then(([{ cleanSignal }, { createFeelingHold, HEAD_FACES, moveOf }]) => {
   const feel = createFeelingHold(); let shown = null;
   const show = () => {
     const f = feel.at(performance.now());
@@ -407,12 +407,14 @@ Promise.all([import("/ui/aiFeeling.mjs"), import("/ui/avatarFeelings.mjs")]).the
   window.addEventListener("message", (e) => {
     const d = e.data; if (e.origin !== location.origin || !d || typeof d !== "object") return;
     const now = performance.now();
+    if (d.type === "swek:mouth") { if (Number.isFinite(d.level)) { state.voiceLevel = Math.max(0, Math.min(1, d.level)); state.voiceAt = now; } return; }
     if (d.type === "swek:talking") { if (d.on) api.talk(600); else api.stopTalk(); feel.talking(!!d.on, now); }
     else if (d.type === "swek:move" && d.move === "error") { feel.error(now); api.gesture("shake"); }
     else if (d.type === "swek:ai") {
       const sig = cleanSignal(d); if (!sig) return;
       feel.ai(sig, now);
       if (sig.activity === "thinking") api.look(0.5, 0.6); else if (sig.activity) api.autoLook(true);   // looks away to think
+      const g = moveOf(sig.move, "head"); if (g) { api.gesture(g); document.body.dataset.move = sig.move; }
     }
     show();
   });
@@ -493,7 +495,7 @@ function frame(now){
   const mood = state.channels || MOODS[state.mood];
 
   // talking: prefer REAL audio amplitude (from the WAV analyser); else a synthetic syllable envelope.
-  const amp = _liveAmp();
+  const amp = _liveAmp() ?? (state.talking && now - state.voiceAt < 250 ? state.voiceLevel : null);   // or the level server.html relays (swek:mouth)
   if (amp != null) {
     state.talking = true;
     state.talkEnergy += (amp - state.talkEnergy) * 0.55;      // follow real speech RMS

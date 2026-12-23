@@ -101,11 +101,11 @@ let colorOn = false;
 // 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs): the model's own face, its clip played once, the figure turned to face the viewer,
 // and the characters in the feeling's colour (unless the colour toggle is showing the model's own). A voice brightens and dims the text.
 let model = null, look = null, idleAction = null, moveAction = null;
-const ai = attachAiSignals({ feeling: showFeeling });
+const ai = attachAiSignals({ feeling: showFeeling, move: (m) => { if (m) showFeeling(ai.feeling); } });
 function showFeeling(f) {
     out.style.color = f in ORB_HUES ? `hsl(${ORB_HUES[f]} 100% 72%)` : "";
     if (!model) return;
-    look = f ? rigLook(f, morphNamesOf(model.scene), model.animations.map((a) => a.name)) : null;
+    look = f || ai.move ? rigLook(f, morphNamesOf(model.scene), model.animations.map((a) => a.name), ai.move) : null;
     applyMorphs(model.scene, look && look.morphs);
     if (moveAction) { moveAction.fadeOut(0.25); if (idleAction) idleAction.reset().fadeIn(0.25).play(); moveAction = null; }
     if (look && look.clip >= 0 && mixer) {
@@ -222,7 +222,7 @@ function frame() {
 
     const dt = clock ? clock.getDelta() : 0;
     if (mixer) { mixer.update(dt); if (look) applyMorphs(model.scene, look.morphs); }   // after the mixer: a clip may key the same morphs
-    out.style.opacity = ai.talking ? (0.72 + 0.28 * Math.abs(Math.sin(performance.now() / 110))).toFixed(2) : "";
+    out.style.opacity = ai.talking ? (0.62 + 0.38 * ai.mouth(Math.abs(Math.sin(performance.now() / 110)))).toFixed(2) : "";
     if (look) { const y = Math.atan2(Math.sin(group.rotation.y), Math.cos(group.rotation.y)); group.rotation.y = y - y * Math.min(1, dt * 5); }
     else group.rotation.y += 0.008;   // a slow turntable on the SUBJECT, not an orbiting camera -- cheaper, and it
                                   // does not fight whatever local animation the loaded clip is already playing

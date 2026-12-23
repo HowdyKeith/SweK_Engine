@@ -151,15 +151,16 @@ async function loadAvatar(src, label) {
 // voice shows nothing here. The FIT stays the idle pose's, so a raised arm does not shrink the figure.
 let model = null, feeling = null;
 function poseFor(gltf) {
-  const look = rigLook(feeling, morphNamesOf(gltf.scene), (gltf.animations || []).map((a) => a.name));
+  const look = rigLook(feeling, morphNamesOf(gltf.scene), (gltf.animations || []).map((a) => a.name), ai.move);
   applyMorphs(gltf.scene, look.morphs);
   return gltfToMeshInput(gltf, THREE, look.clip >= 0 ? gltf.animations[look.clip] : null);
 }
-attachAiSignals({ feeling(f) {
+const ai = attachAiSignals({ feeling: repose, move: () => repose(ai.feeling) });
+function repose(f) {
   feeling = f; if (!model || !K) return;
-  if (f) t = 0;   // face the viewer; the turntable carries on from there
+  if (f || ai.move) t = 0;   // face the viewer; the turntable carries on from there
   try { mesh = poseFor(model); buildScene(); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); }
-} });
+}
 
 function buildScene() {
   // *** DRAWN SMALL IS NOT DRAWN THE SAME, AND SETTING IT WRONG LOOKS EXACTLY LIKE SETTING IT RIGHT. ***

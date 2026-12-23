@@ -25,11 +25,16 @@ const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) =>
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 const part = () => ({ pos: [], nrm: [], joint: [], idx: [] });
-/** Rings of points, stitched; each ring is n points and their normals. */
+/** Rings of points, stitched; each ring is n points and their normals. joint: an index, or [joint, share], the rest of the share being the head's. */
 function stitch(m, rings, joint) {
     const n = rings[0].length, base = m.pos.length / 3;
     for (const r of rings) for (const [p, q] of r) { m.pos.push(...p); m.nrm.push(...unit(q)); m.joint.push(joint); }
     for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < n; k++) { const a = base + i * n + k, b = base + i * n + (k + 1) % n; m.idx.push(a, a + n, b, b, a + n, b + n); }
+}
+/** A strip between two open rows, seen from either side. */
+function stitchPair(m, a, b, ja, jb) {
+    const n = a.length, base = m.pos.length / 3; [[a, ja], [b, jb]].forEach(([row, j]) => { for (const [p, q] of row) { m.pos.push(...p); m.nrm.push(...unit(q)); m.joint.push(j); } });
+    for (let k = 0; k + 1 < n; k++) { const x = base + k, y = x + n; m.idx.push(x, y, x + 1, x + 1, y, y + 1, x, x + 1, y, x + 1, y + 1, y); }
 }
 /** A tube through points, with round ends. */
 function tube(m, pts, r, joint, n = 10) {
@@ -56,7 +61,11 @@ const onFace = (x, y, lift = 0.004) => [HEAD[0] + x, HEAD[1] + y, HEAD[2] + Math
 function face({ curve = 0.012, gap = 0, wide = 0.062, brow = 0, tilt = 0, eye = 1 } = {}) {
     const m = part(), u = [-1, -0.67, -0.33, 0, 0.33, 0.67, 1], lip = (s) => u.map((t) => onFace(t * wide, -0.066 + curve * (2 * t * t - 1) + s * gap * (1 - t * t)));
     for (const s of [1, -1]) { ball(m, onFace(s * 0.058, 0.03, -0.004), [0.017, 0.026 * eye, 0.012], J.head, 12); tube(m, [0.03, 0.058, 0.088].map((x, i) => onFace(s * x, 0.083 + brow + tilt * (1 - i))), 0.0065, J.head, 6); }
-    tube(m, lip(1), 0.0075, J.head, 6); tube(m, lip(-1), 0.0075, J.jaw, 6);
+    // The lower lip goes 0.6 of the way with the jaw, whose whole swing would put it on the chin; the inside of the mouth is stretched between the
+    // lips in five rows, so that it follows the round of the head. Shut, it has no height.
+    tube(m, lip(1), 0.0075, J.head, 6); tube(m, lip(-1), 0.0075, [J.jaw, 0.6], 6);
+    const rows = [0, 0.25, 0.5, 0.75, 1], top = lip(1), low = lip(-1);
+    rows.slice(1).forEach((t, i) => { const row = (v) => top.map((p, k) => { const q = p.map((c, a) => c + (low[k][a] - c) * v), n = unit(sub(q, HEAD)); return [add(q, n.map((c) => c * 0.007 * 4 * v * (1 - v))), n]; }); stitchPair(m, row(rows[i]), row(t), [J.jaw, 0.6 * rows[i]], [J.jaw, 0.6 * t]); });
     return m;
 }
 const FACES = { Smile: { curve: 0.036, wide: 0.076, brow: 0.01, eye: 0.85 }, Sad: { curve: -0.03, wide: 0.05, tilt: 0.02, eye: 0.8 }, Angry: { curve: -0.018, wide: 0.055, brow: -0.016, tilt: -0.022, eye: 0.7 }, Surprised: { curve: 0, gap: 0.036, wide: 0.034, brow: 0.026, eye: 1.4 } };
@@ -102,7 +111,7 @@ export function stickFigure({ woman = false } = {}) {
         views.push({ buffer: 0, byteOffset: at, byteLength: b.length }); chunks.push(b, Buffer.alloc((4 - (b.length % 4)) % 4)); at += b.length + ((4 - (b.length % 4)) % 4); accessors.push(a); return accessors.length - 1;
     };
     const f32 = (a) => new Float32Array(a), prim = (m, material, targets) => {
-        const n = m.joint.length, j = new Uint8Array(4 * n), w = new Float32Array(4 * n); m.joint.forEach((v, i) => { j[4 * i] = v; w[4 * i] = 1; });
+        const n = m.joint.length, j = new Uint8Array(4 * n), w = new Float32Array(4 * n); m.joint.forEach((v, i) => { const [a, s] = Array.isArray(v) ? v : [v, 1]; j[4 * i] = a; w[4 * i] = s; if (s < 1) { j[4 * i + 1] = J.head; w[4 * i + 1] = 1 - s; } });
         return { attributes: { POSITION: acc(f32(m.pos), "VEC3", 5126, true), NORMAL: acc(f32(m.nrm), "VEC3", 5126), JOINTS_0: acc(j, "VEC4", 5121), WEIGHTS_0: acc(w, "VEC4", 5126) }, indices: acc(new Uint16Array(m.idx), "SCALAR", 5123), material, ...(targets ? { targets } : {}) };
     };
     const b = body(woman), plain = face(), morph = Object.values(FACES).map((f) => { const m = face(f); return { POSITION: acc(f32(m.pos.map((v, i) => v - plain.pos[i])), "VEC3", 5126, true) }; });

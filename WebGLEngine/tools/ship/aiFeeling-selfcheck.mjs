@@ -40,7 +40,7 @@ ok("!! the tag is read and taken off, however a model dresses it", [["[feeling: 
     .every(([s, f, t]) => J(R(s)) === J([f, t])));
 ok("!! no feeling is guessed: no tag, or a word not on the list, is null, and an unknown tag is still not shown to the reader", J(R("I am so angry!")) === J([null, "I am so angry!"]) && J(R("[feeling: furious] No.")) === J([null, "No."]) && J(R("[feeling: __proto__] x")) === J([null, "x"]) && J(R(null)) === J([null, ""]));
 ok("a tag later in the text, or another bracket at the front, is left alone", J(R("See [feeling: warm] here")) === J([null, "See [feeling: warm] here"]) && J(R("[1] First")) === J([null, "[1] First"]));
-ok("!! only known words pass the signal, and nothing else rides along", J(A.cleanSignal({ activity: "thinking", feeling: "x", text: "secret" })) === J({ activity: "thinking", feeling: null }) && A.cleanSignal({ activity: "speaking" }) === null && A.cleanSignal({ feeling: "constructor" }) === null && A.cleanSignal(null) === null);
+ok("!! only known words pass the signal, and nothing else rides along", J(A.cleanSignal({ activity: "thinking", feeling: "x", text: "secret" })) === J({ activity: "thinking", feeling: null, move: null }) && A.cleanSignal({ activity: "speaking" }) === null && A.cleanSignal({ feeling: "constructor" }) === null && A.cleanSignal(null) === null);
 
 // 2. the ask
 const ask = async (reply, opts = {}) => { const sent = [], ev = [];
@@ -48,7 +48,7 @@ const ask = async (reply, opts = {}) => { const sent = [], ev = [];
     return { r, sent, ev: ev.map(([t, d]) => t + ":" + (d.move || `${d.activity}/${d.feeling}`)) }; };
 {
     const g = await ask({ ok: true, text: "[feeling: curious] What is it?" }), k = await ask({ ok: false, error: "no_key_for_claude" }), n = await ask(new Error("down")), e = await ask({ ok: true, text: "[feeling: warm]" });
-    ok("!! a question thinks, then shows the feeling the reply named; the text comes back clean; the provider gets the system prompt", J(g.r) === J({ ok: true, text: "What is it?", feeling: "curious" }) && J(g.ev) === J(["swek:ai:thinking/null", "swek:ai:idle/curious"]) &&
+    ok("!! a question thinks, then shows the feeling the reply named; the text comes back clean; the provider gets the system prompt", J(g.r) === J({ ok: true, text: "What is it?", feeling: "curious", move: null }) && J(g.ev) === J(["swek:ai:thinking/null", "swek:ai:idle/curious"]) &&
         g.sent[0][0] === "/ai/chat" && g.sent[0][1].provider === "claude" && g.sent[0][1].prompt === "hello" && g.sent[0][1].system === A.SYSTEM && !("model" in g.sent[0][1]), J(g.ev));
     const err = J(["swek:ai:thinking/null", "swek:ai:idle/null", "swek:move:error"]);
     ok("!! a failure stops the thinking and is the error move; a missing key says which variable to set, by the name ai-bridge/aiCreds.js reads; a dead bridge and an empty reply are failures too", [k, n, e].every((x) => x.r.ok === false && J(x.ev) === err) && /ANTHROPIC_API_KEY/.test(k.r.error) && ["gemini", "claude", "openai", "grok"].every((p) => { const v = /[A-Z]+_API_KEY/.exec(A.explain("no_key_for_" + p, p)); return v && fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8").includes(`${p}:`) && new RegExp(`${p}:\\s+"${v[0]}"`).test(fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8")); }) && /did not answer/.test(n.r.error), k.r.error);
@@ -62,7 +62,7 @@ const ask = async (reply, opts = {}) => { const sent = [], ev = [];
     const { chat } = createRequire(import.meta.url)("../../ai-bridge/aiProviders.js");
     const r = await A.askAi("sit", { provider: "ollama", model: "m", emit() {}, fetch: async (u, o) => { const j = JSON.parse(o.body); const out = await chat(j.provider, j.prompt, { ...j, ollamaHost: "http://127.0.0.1:" + srv.address().port }); return { json: async () => out }; } });
     srv.close();
-    ok("!! ai-bridge/aiProviders.js carries the prompt to the model as its system message and the tagged reply back", J(r) === J({ ok: true, text: "As you wish.", feeling: "docile" }) && got.model === "m" && got.messages[0].role === "system" && got.messages[0].content === A.SYSTEM && got.messages[1].content === "sit");
+    ok("!! ai-bridge/aiProviders.js carries the prompt to the model as its system message and the tagged reply back", J(r) === J({ ok: true, text: "As you wish.", feeling: "docile", move: null }) && got.model === "m" && got.messages[0].role === "system" && got.messages[0].content === A.SYSTEM && got.messages[1].content === "sit");
 }
 
 // 4. what Visi does with it

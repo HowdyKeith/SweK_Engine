@@ -78,9 +78,11 @@ if (!orb) {
     addEventListener("engine:voiceReply", () => drive.reply(performance.now()));
     addEventListener("engine:voiceError", () => drive.error(performance.now()));
     // ui/avatarSwitch.js's relay: same origin only, three message types: a boolean, a move name, or words from ui/aiFeeling.mjs's lists
+    let voiceLevel = 0, voiceAt = -Infinity;   // the relayed mouth (ui/mouthLevel.mjs); the drive's own rhythm when none comes
     addEventListener("message", (e) => {
         if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
         if (e.data.type === "swek:talking") { drive.talking(!!e.data.on, performance.now()); feel.talking(!!e.data.on, performance.now()); }
+        else if (e.data.type === "swek:mouth") { if (Number.isFinite(e.data.level)) { voiceLevel = Math.max(0, Math.min(1, e.data.level)); voiceAt = performance.now(); } }
         else if (e.data.type === "swek:move" && typeof e.data.move === "string") drive.move(e.data.move, performance.now());
         else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) { drive.ai(sig.activity, performance.now()); feel.ai(sig, performance.now()); } }
     });
@@ -117,7 +119,7 @@ if (!orb) {
         document.body.dataset.state = state; document.body.dataset.feeling = feeling || "neutral"; document.body.dataset.accent = accentNow;
         orb.render({
             t: t / 1000, dt, params: orbParams.step(state, dt), stateAge: (t - since) / 1000,
-            amp: tf ? tf.amp : held === "speak" ? 0.5 : d.amp, listen: tf ? tf.listen : d.listen,
+            amp: tf ? tf.amp : held === "speak" ? 0.5 : d.amp && performance.now() - voiceAt < 250 ? 0.08 + 0.72 * voiceLevel : d.amp, listen: tf ? tf.listen : d.listen,
             sinceWake: tf ? tf.sinceWake : held === "wake" ? (t - since) / 1000 : d.sinceWake,
             sinceDone: tf ? tf.sinceDone : held === "success" ? (t - since) / 1000 : d.sinceDone,
             accent: accentNow,

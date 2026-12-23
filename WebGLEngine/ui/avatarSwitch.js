@@ -33,7 +33,7 @@
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
 import { cleanSignal } from "./aiFeeling.mjs";
-import { ROBOT_MOVES } from "./avatarFeelings.mjs";
+import { ROBOT_MOVES, moveOf } from "./avatarFeelings.mjs";
 
 export const MODES = [
     { id: "svg", label: "\ud83e\udd16", title: "SweK robot (SVG) — cheap, always available, turns red on errors", kind: "svg" },
@@ -313,10 +313,13 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         });
         // the spoken ticker drives the jaw the same way it drives the SVG robot's setTalking()
         window.addEventListener("swek:talking", (e) => relay({ type: "swek:talking", on: !!(e && e.detail && e.detail.on) }));
+        // and how far open the mouth is (ui/mouthLevel.mjs): one number, held to 0..1. The SVG robot's mouth is open or shut.
+        window.addEventListener("swek:mouth", (e) => { const v = e && e.detail && e.detail.level; if (!Number.isFinite(v)) return; const level = Math.max(0, Math.min(1, v)); relay({ type: "swek:mouth", level });
+            if (svgBot && svgBot.mouthPulse && level > 0.3) svgBot.mouthPulse(70); });
         // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
         // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
-        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling });
-            const mv = s && s.feeling && ROBOT_MOVES[s.feeling]; if (mv && svgBot && svgBot.play) svgBot.play(mv); });
+        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling, move: s.move });
+            const mv = s && (moveOf(s.move, "robot") || (s.feeling && ROBOT_MOVES[s.feeling])); if (mv && svgBot && svgBot.play) svgBot.play(mv); });
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {

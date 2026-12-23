@@ -249,15 +249,15 @@
   let _showFeeling = () => {};
   Promise.all([import("/ui/avatarSignals.mjs"), import("/ui/avatarFeelings.mjs")]).then(([{ attachAiSignals }, { rigLook }]) => {
     let now = null;
-    const show = (feeling, move) => {
+    const show = (feeling, move, named = null) => {
       now = feeling; if (!stageHandle || !stageHandle.setMorph) return;
-      const look = rigLook(feeling, stageHandle.morphInfo().names, stageHandle.clipNames());
+      const look = rigLook(feeling, stageHandle.morphInfo().names, stageHandle.clipNames(), named);
       stageHandle.setMorph(look.morphs);
       const played = move && look.clip >= 0 && stageHandle.playClip(look.clip);
       document.body.dataset.shown = JSON.stringify([look.morphs, played ? stageHandle.clipNames()[look.clip] : null]);
     };
     _showFeeling = () => { if (now) show(now, false); };   // a model that finishes loading mid-feeling
-    attachAiSignals({ feeling: (f) => show(f, true), talking: (on) => { if (stageHandle && stageHandle.setTalking) stageHandle.setTalking(on); } });
+    attachAiSignals({ feeling: (f) => show(f, true), move: (m) => { if (m) show(now, true, m); }, mouth: (v) => { if (stageHandle && stageHandle.setTalkLevel) stageHandle.setTalkLevel(v); }, talking: (on) => { if (stageHandle && stageHandle.setTalking) stageHandle.setTalking(on); } });
   }).catch((e) => console.warn("[avatarstage] the AI's feelings are unavailable:", e && e.message));
   // gentle autonomous drift when no live values are arriving (standalone)
   setInterval(() => { if (_haveLive) return; const j = () => (Math.random() - 0.5) * 5;
