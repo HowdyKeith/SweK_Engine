@@ -6,7 +6,7 @@
 // whether it allows a browser on another origin to call it (CORS) -- that is the user's to see on their machine.
 // 2026-12-16, rows 10-15: Magnitude (magnitudedev/magnitude), an address and no fixed model, known by its address; its CLI's auto-install entry. NOT CHECKED HERE:
 // a real Magnitude server, its installer run (the cloud session did not run it), and whether it allows a browser page on another origin (CORS; its docs say nothing).
-// 2026-12-23, rows 16-23: Dory (NVIDIA Nemotron-Labs Dory 2.0 4B), one model that thinks before it answers unless told not to; its start script; the re-probe that overwrote the
+// 2026-12-23, rows 16-25: Dory (NVIDIA Nemotron-Labs Dory 2.0 4B), one model that thinks before it answers unless told not to; its start script; the re-probe that overwrote the
 // user's stored Ollama model when a one-model server came up late; and the 3D prompt written for the model saved for Ollama (openset-llm had both too). NOT CHECKED HERE: a real server -- see the llm-backend-dory entry in tools/ship/nextRounds.mjs.
 // SABOTAGED 2026-12-23, each alone in a separate copy, EVERY ONE RED BY NAME: D1 Dory on :8080 4 (16, 18, 21, 22) | D2 no fixed model 5 (16, 18, 20, 22, 23) | D3 not marked as thinking 3
 //   (16, 17, 18) | D4 thinking on by default 1 (17) | D5 the caller's stops sent while thinking 2 (17, 18) | D6 a code fence sent as a stop 1 (17) | D7 the extras sent to every backend 2
@@ -14,7 +14,9 @@
 //   picks an installed one 1 (20) | D13 the hub leaves Dory out 1 (9) | D14 the hub's fallback without its address 1 (21) | D15 the hub's toggle ignoring the client 1 (21) | D16 the hub
 //   reading Dory back as LlamaStash 2 (14, 21) | D17 the panel saying 'ollama serve' for every backend 1 (21) | D18 llm.useDory picking openset-llm 1 (21) | the start script: D19 another
 //   port, D20 another model name, D21 open to the network, D22 a moving branch, D23 the .bat dropping the options, D24 Windows line ends, D26 and D27 the .bat's two answers read with 'if errorlevel 1', 1 each (22) |
-//   D25 the 3D prompt as it was, picked by the model saved for Ollama 1 (23) | D28 the thinking not capped 2 (17, 18) | D29 no room for the thinking in the length 2 (17, 18).
+//   D25 the 3D prompt as it was, picked by the model saved for Ollama 1 (23) | D28 the thinking not capped 2 (17, 18) | D29 no room for the thinking in the length 2 (17, 18) |
+//   the bridge: D30 no Dory in it, D31 thinking left on, D32 another address, D33 the request's model sent, D34 no length limit, D35 a server still loading reported as an http code, 1 each (24) |
+//   D36 the voice chat's list without it, D37 its note calling it a cloud provider, 1 each (25).
 // SABOTAGED 2026-12-16, each restored byte-identical, EVERY ONE RED BY NAME: M1 Magnitude on :10101 3 | M2 a fixed model 'magnitude' 3 | M3 not known by its address 2 | M4 getBackend
 //   without the address 1 | M5 the hub leaves it out 1 | M6 llm.useMagnitude picking LlamaStash 1 | M7 autoRun on 1 | M8 a 150 MB estimate (over the cap) 1 | M9 detected under cli/ 1 |
 //   M10 the script fetched, not run 1 | M11 known by address on the Ollama dialect 1 | M12 a trailing slash defeating it 1 | M13 the hub's fallback without its address 1.
@@ -206,6 +208,25 @@ await row("23 !! A 3D OBJECT IS ASKED FOR IN THE WORDS OF THE MODEL THAT ANSWERS
         }
     } finally { console.warn = warn; console.log = log; }
     return { ok: asked.dory === "dory obj" && asked["openset-llm"] === "openset-llm obj" && asked.llamastash === "joshuaokolo/C3Dv0:latest python", detail: J(asked) };
+});
+await row("24 THE BRIDGE'S DORY IS THE PAGE'S DORY: /ai/chat's 'dory' goes to the backend's address and model with thinking off and a length limit, whatever model the request names; DORY_URL moves it; a server that is still loading, one that refuses and one that is not running are told apart", async () => {
+    const { createRequire } = await import("node:module"), P = createRequire(import.meta.url)("../ai-bridge/aiProviders.js"), d = B.backendById("dory"), real = globalThis.fetch, was = process.env.DORY_URL, seen = [];
+    let out, loading, refused, gone;
+    try {
+        delete process.env.DORY_URL; globalThis.fetch = async (url, init) => { seen.push({ url, body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: " Hello. " } }] }) }; };
+        out = await P.chat("dory", "Hi", { system: "Be brief.", model: "llama3.2" }); process.env.DORY_URL = "http://10.0.0.5:9000/"; await P.chat("dory", "Hi");
+        globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: { message: "Loading model" } }) }); loading = await P.chat("dory", "Hi");
+        globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: { message: "too long" } }) }); refused = await P.chat("dory", "Hi");
+        globalThis.fetch = async () => { throw new TypeError("fetch failed"); }; gone = await P.chat("dory", "Hi");
+    } finally { globalThis.fetch = real; if (was === undefined) delete process.env.DORY_URL; else process.env.DORY_URL = was; }
+    const { url, body } = seen[0] || { body: {} };
+    return { ok: url === d.url + "/v1/chat/completions" && body.model === d.model && body.stream === false && J(body.messages) === J([{ role: "system", content: "Be brief." }, { role: "user", content: "Hi" }])
+        && J(body.chat_template_kwargs) === J(B.requestExtras("dory").chat_template_kwargs) && body.max_tokens === 1024 && out.ok && out.text === "Hello." && seen[1].url === "http://10.0.0.5:9000/v1/chat/completions"
+        && loading.ok === false && /^dory_loading: .*still starting/.test(loading.error) && refused.error === "dory_http_400: too long" && /^dory_unreachable: .*START_DORY\.bat/.test(gone.error), detail: J({ url, body, moved: seen[1]?.url, loading: loading?.error, gone: gone?.error }) };
+});
+await row("25 THE VOICE CHAT OFFERS DORY, and its note says how to start it rather than that it needs a cloud key", () => {
+    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), list = (main.match(/of \[(\["ollama", "Ollama \(local, offline\)"\].*?)\]\) \{/) || [])[1] || "";
+    return { ok: /\["dory", "[^"]*Dory[^"]*"\]/.test(list) && /p === "dory" \? "[^"]*START_DORY\.bat[^"]*" : "Cloud provider/.test(main), detail: list.slice(0, 330) };
 });
 
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
