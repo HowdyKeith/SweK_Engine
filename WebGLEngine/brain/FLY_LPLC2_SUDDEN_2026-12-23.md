@@ -56,3 +56,13 @@ CELL should rise too steeply from 20 to 90 degrees: a larger disc reaches more c
 **What it could not say:** that T2 is the cell; that 0.25 is the fly's threshold; how LPLC2 answers a darkening of a tenth of a second, which I found no measurement of.
 
 **Data.** The figure stays outside the repository; the values read from it go in, with the citation (doi 10.1038/nature24626).
+
+## 2. ADDENDUM (2026-12-23, after the figure was read and before any code): NOT USABLE, AND WHAT THAT SAYS
+
+`brain/klapoetke2017ED4h.json`. A disc that has just appeared gives a single LPLC2 cell 2.1, 5.0, 2.1 and 0.7 percent of its response to a growing disc, at 5, 20, 40 and 60 degrees; the largest response in the panel is 83 percent. The largest ratio is 0.06, under the registered tenth. **So the size curve is not
+usable, D1 is wrong (45, and I would have needed it), and the round takes its second branch:** `K`, `n` and `A` are fitted to S3B by least squares, reading 1 tests nothing, and the most it can say is POSSIBLE.
+
+A form is **POSSIBLE** if its fit is within 0.5 mV at five sizes or more, the slow darkening is SILENT and the looms HOLD. Else **NOT POSSIBLE**, naming what failed.
+
+**What the figure itself says, and I had not expected.** By LPLC2's own calcium a disc that pops on is nearly as good as nothing, like the slow darkening beside it (about 3 percent, Extended Data Figure 4b). The model's LPLC2 gives nothing to it too. The case for a missing pop-on response in LPLC2 rests on S3B alone, which is
+a voltage in the Giant Fiber with LPLC2 silenced, not a recording of LPLC2. The two can both be right (calcium in the axon can miss a small depolarization; the Giant Fiber sums many cells), but the gap is weaker than the backlog item says.
