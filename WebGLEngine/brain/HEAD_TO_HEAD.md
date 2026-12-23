@@ -8616,3 +8616,45 @@ every sheet, both settings, the switch each way, and XPBD and back.
 
 **Moved, 2026-12-23:** physics-lab.html builds its device step with `edgeForm: "cross"`. Held by nedoLabResident-selfcheck row 3, and row 11 in contact against the per-iteration path. `makeNedoResident`'s default stays the old form, so the
 rounds before this one reproduce.
+
+## Round H183, REGISTERED 2026-12-23 -- where HANG's 9 ms go: the contact search, or the dispatches sized by the pair capacity?
+
+**Why.** HANG never touches itself, yet H181 timed its device step at 12.45 ms a step with self-contact on against 3.45 with it off (5 iterations, Greener's GTX 1080), and 23.68 against 11.80 at 20. TWIST, which forms no pair either,
+pays 4.83 against 3.24. Two things in `physics/learned/nedoResident.mjs` cost time on a sheet with no pairs:
+1. **the search.** Whenever DAT refreshes its snapshot, `nedoResidentPairs.mjs` searches brute force over every vertex against every face and every edge against every later edge: about 1.1 million distance tests, 441 vertices, 800 faces,
+   1,240 edges. Counted on this box's CPU float64 path (the same DAT, 2026-12-23): HANG refreshes 0.91 times a step at 5 iterations, DRAPE 0.76, FOLD 0.39, TWIST 0.11, and HANG 0.42 at 20.
+2. **the capacity.** `k_pairs` is dispatched at `12 * dcap` and `k_datPrep`/`k_datIter` at `dcap`, where dcap is the pair buffer's CAPACITY (2,048 by default), not the number of pairs found. With no pairs every one of those threads
+   returns at once, but the dispatch happens in every prepare round and every iteration.
+The two scale differently, which is what makes this answerable: HANG at 20 iterations searches LESS than at 5 (0.42 against 0.91) and yet pays MORE (11.88 ms against 9.00). Fitting extra = a * searches + b * iterations to those two
+cells gives a = 7.5 ms a search and b = 0.44 ms an iteration, so searches would be 76% of the extra at 5 iterations and 27% at 20. That is a fit to two numbers, not a measurement, and it is what this round tests.
+
+**What runs.** On Greener's GTX 1080, through the peer runner, 150 steps a cell from rest, the arms interleaved one step each in turn as every round since H177 does. Four arms:
+- **A** self-contact off (the device step, direct dispatch, no pairs) -- H181's "off" arm.
+- **B** self-contact on exactly as the tree stands: pairs found on the device, capacity 2,048.
+- **C** B with no search after the first of the run (a probe: `searchOnce`).
+- **D** B at capacity 16 (a probe: `pairCapacity`).
+Cells: HANG and TWIST at 5 and at 20 iterations, all four arms. DRAPE and FOLD at 5 iterations, arms A and B only -- they form pairs, so C would use a stale list and D would spend the run growing its buffer.
+`stats.searches` is added to the device step so the searches are counted on the card in float32, not taken from this box's float64 count.
+
+**Validity checks, registered before the run.** Any one failing makes the round NOT WEIGHED.
+1. The adapter is real hardware, not a software rasteriser.
+2. Every arm of every cell finite, with the pins on target at every step.
+3. **The probes are exact where they are read.** On HANG and TWIST, every arm reports zero pairs at every step, and arms C and D end every step bit-for-bit where B does. (On a sheet that never forms a pair, skipping the search and
+   shrinking the capacity cannot change the step; this check is what says so on the card rather than assuming it.)
+4. Arm B reproduces H181's GT medians for HANG and TWIST at 5 and 20 iterations within 30%.
+
+**The bars, registered before the run.** `extra` is a cell's median ms a step in B minus A; `search share` is (B - C) / extra; `capacity share` is (B - D) / extra.
+- **WHERE 5 / WHERE 20** (HANG, at each count): **SEARCH** if the search share is at least 0.6, **CAPACITY** if the capacity share is at least 0.6, else **SPLIT**.
+- **ADDS UP:** at both counts, |(B - C) + (B - D) - extra| is at most 0.25 * extra. (The two causes are disjoint work, so their savings should sum to the whole extra; if they do not, something else is paying.)
+- **TWIST AGREES:** at each count, whichever share is larger on HANG is also the larger on TWIST.
+- **ONE COST:** ms a search, (B - C) divided by B's searches a step, agrees within 2.5x across HANG and TWIST at the same count (both counts, taking the worst pair).
+No fix is in this round: what to do about it depends on which cause it is, and the answer is a round of its own.
+
+**Predictions (made before the run).**
+A. the four checks pass: 80%.
+B. WHERE 5 = SEARCH: 70%.
+C. WHERE 20 = CAPACITY: 65%.
+D. ADDS UP: 70%.
+E. TWIST AGREES: 60%.
+F. ONE COST: 55%.
+G. ms a search, fitted from arm C, is between 4 and 12 ms: 60%.
