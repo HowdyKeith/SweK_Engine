@@ -57,6 +57,10 @@
 //   Not in the register, for the gate, by environment: SWEK_LOOPSTANDIN_PAUSEMS another length; SWEK_LOOPSTANDIN_PAUSEAT other seconds in play than 2 (and 3 more with no flipper held); SWEK_LOOPSTANDIN_PAUSEBALL another ball than the 2nd; SWEK_LOOPSTANDIN_PAUSERAISES other raises than
 //   the 7th ("3,6"), each one a pause; SWEK_LOOPSTANDIN_PAUSELEAD ms in which the game still writes and moves after its `Pausing Game` line (a line read before the last records; no ball is launched in
 //   them); SWEK_LOOPSTANDIN_PAUSEQUIET=1 writes neither line, so that only the gap shows
+// ROUND BB's modes (brain/VPX_LOOP_BB_WIP.md section 1); none changes the modes above. SWEK_LOOPSTANDIN_AWAYFILE names a file; while it exists the stand-in takes its window for one that is NOT in front
+// (there is no window here: the gate writes the file as its false focus window comes up). *** WHAT WINDOWS DOES WITH A WINDOW THAT LOSES THE FOCUS IS NOT IN THIS. ***
+//   focuspause while the file exists the game is paused, as on the VPX before 7447       focusslow  while it exists a record comes every 40 ms instead of 10
+//   SWEK_LOOPSTANDIN_VERSION, by environment: what `-v` says after the stand-in's own words, for a revision
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -71,7 +75,7 @@ const argv = process.argv.slice(2);
 // VPX's own flags (-Play, -Ini, -PrefPath), read as pairs: this program has no command line of ours, it answers the one the loop gives VPX
 const opt = (name) => { for (let i = 0; i < argv.length - 1; i++) if (argv[i] === name) return argv[i + 1]; return null; };
 
-if (argv.includes("-v")) { console.log("SweK loop stand-in (NOT VPX): our simulator's home table behind round I's plumbing"); process.exit(0); }
+if (argv.includes("-v")) { console.log("SweK loop stand-in (NOT VPX): our simulator's home table behind round I's plumbing" + (process.env.SWEK_LOOPSTANDIN_VERSION ? ` ${process.env.SWEK_LOOPSTANDIN_VERSION}` : "")); process.exit(0); }
 if (argv.includes("-ExtractVBS")) process.exit(0);   // nothing to extract: the command falls back to the pack folder's script.vbs
 if (argv.includes("-Convert")) { const src = opt("-Convert"), dst = argv[argv.indexOf("-Convert") + 2]; try { fs.writeFileSync(dst, `converted from ${src}\n`); process.exit(0); } catch (e) { process.exit(1); } }
 const table = opt("-Play");
@@ -145,8 +149,14 @@ const nextBall = (tNow) => { nextBallAt = tNow + 500; if (MODES.has("release")) 
 const EXTRA = { x: 400, y0: 500, y1: 1100, ms: 3000 };
 const laneY = () => toVpx(restAt().x, restAt().y)[1];
 const noCoil = MODES.has("newest") || MODES.has("stickleft");
-const period = MODES.has("slow") ? 40 : 10;
+const AWAYFILE = process.env.SWEK_LOOPSTANDIN_AWAYFILE || null;   // Round BB
+let away = false, awayPause = false;
+const period = () => (MODES.has("slow") || (away && MODES.has("focusslow")) ? 40 : 10);
 const tick = () => {
+    if (AWAYFILE) {
+        away = fs.existsSync(AWAYFILE);
+        if (MODES.has("focuspause")) { if (away && !awayPause && pauseFrom === null) { awayPause = true; pauseNow(Infinity); } else if (!away && awayPause) { awayPause = false; pauseFor = 0; } }
+    }
     if (pauseFrom !== null && Date.now() < pauseFrom) launchPending = false;   // the line is written, the game not yet still
     else if (pauseFrom !== null) {
         if (newest) { apply(newest); newest = null; }
@@ -197,7 +207,7 @@ const tick = () => {
         [held.left, held.right].forEach((h, i) => { const step = FLIP_OMEGA * dt / SWING; laneFrac[i] = h ? Math.min(1, laneFrac[i] + step) : Math.max(0, laneFrac[i] - step); });
     }
     if (extra && tNow - extra.t0 >= EXTRA.ms) { drainLine(sim ? 2 : 1); extra = null; if (!sim) nextBall(tNow); }
-    if (tNow - lastRec >= period) {
+    if (tNow - lastRec >= period()) {
         lastRec = tNow;
         const s = sim, b = s ? { x: s.x, y: s.y, vx: s.vx, vy: s.vy } : { ...restAt(), vx: 0, vy: 0 };
         const lane = !s || s.inLane();
