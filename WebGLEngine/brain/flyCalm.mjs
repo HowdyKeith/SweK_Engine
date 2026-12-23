@@ -25,9 +25,9 @@ export function createLevel({ level, gain = 0, up = 1, down = 1 }, dt = M.PARAMS
 }
 /** createFastModel that also says how strong each cell's weakest arm is: step(frame) -> { nAct (at the model's own level), weakest (one a cell, REUSED) }. */
 export function createArmModel({ w = B.FRAME.w, h = B.FRAME.h, units }) {
-    const m = createFastModel({ w, h, units }), c = boxCorners(w, h, m.units.map((u) => u.x), m.units.map((u) => u.y), m.params.rfSide), weakest = new Float64Array(m.units.length); let first = true;
+    const m = createFastModel({ w, h, units }), c = boxCorners(w, h, m.units.map((u) => u.x), m.units.map((u) => u.y), m.params.rfSide), weakest = new Float64Array(m.units.length);
     return { units: m.units, step(frame) {
-        const r = m.step(frame), { Ih, Iv } = m.tables(); if (first) { first = false; weakest.fill(0); return { nAct: 0, weakest }; }
+        const r = m.step(frame), { Ih, Iv } = m.tables(); // (all 0 before the second frame)
         for (let k = 0; k < weakest.length; k++) { const o = 16 * k; weakest[k] = Math.min(boxAt(Ih, c, o), -boxAt(Ih, c, o + 4), boxAt(Iv, c, o + 8), -boxAt(Iv, c, o + 12)); } return { nAct: r.nAct, weakest };
     } };
 }

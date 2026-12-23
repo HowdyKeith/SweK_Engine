@@ -444,3 +444,43 @@ No forecast, bound, set or rule of 5.1 to 5.4 has moved. Written before the run:
 
 * **Practice with the real code, seed 7 (not registered), one flight of every set.** CALM fired once or twice in the first 16 frames on a branch in wind of 5 m/s or more, while it settled, and then not again until the predator was 55 to 70 degrees wide. FIRM fired once too early, 27 frames before the end, in one flight at 10 m/s. The pale predator seen from the branch was escaped from at 70 degrees, so K13 looks doubtful now.
 * **Not said in 5.3:** on the branch nothing is in sight for the first 50 frames, then the predator is there at 3.5 degrees wide. On the ground it comes from further off for 50 frames, as in section 1.
+
+### 5.6 RESULT (one run, 2026-12-23, `brain/fly_calm.json`, committed unread at a1f125887)
+
+**The fly can sit in the wind, and still flees.** With looming cells that get used to motion (CALM), 50 flights on a swaying branch, up to 15 m/s and in rain, gave no false alarm once settled; as the model stood, all 40 dry ones did. A coming predator was escaped from cleanly in 50 of 50, at three speeds and three winds. On quiet ground it reacts in the same frame as before. The price is a pale predator seen from a swaying branch: 6 of 10.
+Eleven forecasts of fourteen held.
+
+| id | | what was measured |
+|---|---|---|
+| K1 | **HELD** | AS IT IS: false in 10 of 10 at every wind |
+| K2 | **HELD** | CALM: 0 of 40 |
+| K3 | **MISSED** | FIRM: 0 of 10 at 2 and at 5 m/s, 2 at 10, 7 at 15 |
+| K4 | **HELD** | FLOOR: 0 at 2 m/s, 10 of 10 at 5, 10 and 15 |
+| K5 | **HELD** | CALM: clean escapes 30 of 30 |
+| K6 | **MISSED** | FIRM: 10, 10 and 7 of 10 at 2, 5 and 10 m/s |
+| K7 | **HELD** | CALM: 10 of 10 at 15 cm/s and 10 of 10 at 60 |
+| K8 | **HELD** | CALM in rain: 0 of 10 |
+| K9 | **HELD** | CALM: leaving 0, vanishing 1, rings 0, lightning 0 |
+| K10 | **HELD** | CALM later by 0 frames, 10 of 10 |
+| K11 | **HELD** | FIRM later by 2 frames, 10 of 10 |
+| K12 | **HELD** | pale, on the ground: CALM 10, FIRM 0 |
+| K13 | **MISSED** | pale, from the branch: CALM 6 clean of 10, where I said 5 at most |
+| C1 | **HELD** | card and key: silent with no predator, a clean escape with one |
+
+**K3 and K6 are one miss:** no fixed level is right. Practice had seen the branch reach 970, and 1,000 was set just above it; new trees at 10 m/s reached 2,060, and 15 m/s, not practised, 3,450. A level that follows the wind needed no such guess.
+
+**K13** was missed the good way, and only just. In the other four, the escape came in the last frame (once) or never (three times).
+
+**It startles when the wind first reaches it.** In the first half second, not scored, CALM fired in 2 of 10 flights at 5 m/s, 7 of 10 at 10 and 9 of 10 at 15. Then it was used to it.
+
+**FLOOR did more on the ground than expected (not forecast).** Raising the level from 2 to 20 alone left 2 false alarms in the 40 flights with a leaving or vanishing predator, rings or lightning, where there were 38, and cost no frame in LOOM. CALM's habit leaves 1. So on the ground the trouble was the level, and only on the branch is the habit needed.
+Ten LOOMs in rain are nearly one flight; the ten zeros of K10 and ten twos of K11 count for little more than one.
+
+**Looked at after the run (not registered).** Two seconds cannot show a lull and then a gust. So eight sits of ten seconds, trees of the run, 2 to 15 m/s: after the first 0.3 s CALM did not fire once. AS IT IS fired in 99 frames of 1,000 at 2 m/s and in 405 to 518 at the others.
+
+**What this does not say.** That a fly does it so. The paper it leans on puts the turning-down before the motion detectors and across space; this is after them, in time, one level for the whole eye, with four numbers chosen by hand on six trees. Every predator was the same dark ball, coming level from the right; one that hides behind a leaf, or comes from in front, was not flown.
+A predator that comes just as a fly lands on a moving branch, inside that first half second, was not flown either.
+
+### 5.7 On the page
+
+"It gets used to motion" is on when `rain-garden.html` opens; off, the cells are as the paper has them. What the eye has got used to outlasts a change of wind or seat. A predator sent at a fly on the branch now aims at the fly, not at where the branch hangs in still air.

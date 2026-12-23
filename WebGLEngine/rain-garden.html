@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="demo:title" content="The Rain Garden">
-<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch. Send a predator, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
+<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch and get used to the swaying. Send a predator, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
 <title>SweK The Rain Garden</title>
 <!-- rain-garden.html -- UNNUMBERED (the version is chosen at ship time). The world is world/rainGarden.mjs, drawn by render/rainGardenGpu.mjs for the fly's six faces and for you by one shader; brain/flyRainLife.mjs steps the
      weather and the fly 10 ms at a time. Registered: brain/FLY_RAIN_WORLD_WIP.md. Gate: tools/ship/flyRainLife-selfcheck.mjs. -->
@@ -44,7 +44,8 @@
     <div class="controls">
       <label>Wind <input id="wind" type="range" min="0" max="15" step="1" value="4"> <b class="num" id="windv"></b></label>
       <label><input id="tree" type="checkbox" checked> A young birch</label>
-      <label title="In the tests a swaying tree seen from the ground set off a false alarm in 4 of 70 flights, all in winds of 10 m/s or more. On its own branch the fly had them in 9 of 10 flights at 2 m/s, and in all of them at 5."><input id="perch" type="checkbox"> The fly sits on its branch</label>
+      <label title="In the tests a swaying tree seen from the ground set off a false alarm in 4 of 70 flights, all in winds of 10 m/s or more. On its own branch, unless it gets used to motion, the fly has them almost without a break from 2 m/s up."><input id="perch" type="checkbox"> The fly sits on its branch</label>
+      <label title="Its looming cells turn themselves down in a fifth of a second when a lot is moving, and back up in two. In the tests a fly on a swaying branch then had no false alarm in 50 flights once settled, and still fled every plain predator. It may startle in the first half second. Without this it hardly stops."><input id="calm" type="checkbox" checked> It gets used to motion</label>
       <label>Look at <select id="look"><option value="fly">the fly</option><option value="tree">the whole tree</option></select></label>
     </div>
     <div class="controls" id="send">
@@ -96,6 +97,7 @@ try {
   const setRain = () => { const r = +$("rain").value; life.setRain(r); $("rainv").textContent = r ? r + " mm/h" : "none"; }; $("rain").oninput = setRain; setRain(); const at = +new URLSearchParams(location.search).get("at"); if (at > 0) life.skip(Math.min(600, at));   // ?at=20: opens after 20 s of rain
   const setWind = () => { const u = +$("wind").value; life.setWind(u); $("windv").textContent = u ? u + " m/s" : "still"; }, setTree = () => { const on = $("tree").checked; life.setTree(on); $("perch").disabled = !on; if (!on) { $("perch").checked = false; $("look").value = "fly"; cam.far = Math.min(cam.far, 12); } $("look").disabled = !on; };
   $("wind").oninput = setWind; $("tree").onchange = setTree; setTree(); setWind(); $("perch").onchange = () => life.setPerch($("perch").checked);   // the fly's seat and the tree are the tests' own
+  const setCalm = () => life.setCalm($("calm").checked); $("calm").onchange = setCalm; setCalm();
   $("look").onchange = () => { cam.far = $("look").value === "tree" ? 275 : 12; cam.tilt = $("look").value === "tree" ? -0.08 : 0.09; };
   $("walk").onchange = () => life.setWalk($("walk").checked); $("rings").onchange = () => life.setRings($("rings").checked); $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Go on" : "Pause"; };
   for (const b of document.querySelectorAll("#send button")) b.onclick = () => life.send(b.dataset.k);
@@ -114,7 +116,7 @@ try {
   const turn = async () => {
     requestAnimationFrame(turn); const now = performance.now(), gone = Math.min(0.1, (now - last) / 1000); last = now; $("flash").classList.toggle("on", now < flashUntil); if (paused) { marks = []; return; } if (busy) { owed = Math.min(0.06, owed + gone); return; }
     busy = true; owed = Math.min(0.06, owed + gone); size();
-    try { const n = Math.max(1, Math.min(4, Math.round(owed / L.LIFE.step))); let rec; for (let i = 0; i < n; i++) { draw = i === n - 1; rec = await life.step(); seen = L.holdEye(seen, rec.values, life.state.held); } owed = Math.max(0, owed - n * L.LIFE.step); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], rate = z[0] - a[0] > 200 ? (1000 * (z[1] - a[1])) / (z[0] - a[0]) : null; paintEye(seen); paintTrace(life.state.trace); paintLog(); $("rate").textContent = `${life.state.t.toFixed(1)} s of garden time${rate === null ? "" : rate > 0.93 ? ", at real speed" : `, at ${rate < 0.095 ? (100 * rate).toFixed(1) : Math.round(100 * rate)}% of real speed`}`; window.rainGarden = { steps: life.state.k, log: life.state.log, struck: life.state.strikes, high: life.state.P.eye[1], wind: life.state.wind, held: !!life.state.held, adapter: dev.adapterInfo || null }; }
+    try { const n = Math.max(1, Math.min(4, Math.round(owed / L.LIFE.step))); let rec; for (let i = 0; i < n; i++) { draw = i === n - 1; rec = await life.step(); seen = L.holdEye(seen, rec.values, life.state.held); } owed = Math.max(0, owed - n * L.LIFE.step); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], rate = z[0] - a[0] > 200 ? (1000 * (z[1] - a[1])) / (z[0] - a[0]) : null; paintEye(seen); paintTrace(life.state.trace); paintLog(); $("rate").textContent = `${life.state.t.toFixed(1)} s of garden time${rate === null ? "" : rate > 0.93 ? ", at real speed" : `, at ${rate < 0.095 ? (100 * rate).toFixed(1) : Math.round(100 * rate)}% of real speed`}`; window.rainGarden = { steps: life.state.k, log: life.state.log, struck: life.state.strikes, high: life.state.P.eye[1], wind: life.state.wind, calm: life.state.calm, held: !!life.state.held, adapter: dev.adapterInfo || null }; }
     catch (e) { paused = true; stop("The garden stopped: " + String(e.message).slice(0, 300)); } busy = false;
   };
   requestAnimationFrame(turn);

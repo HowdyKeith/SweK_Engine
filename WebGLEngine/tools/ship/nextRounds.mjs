@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. What is left:
     {
         id: "rain-garden-clouds-and-trees",
         blocker: "OPEN",
@@ -5612,16 +5612,16 @@ export const NEXT_ROUNDS = [
         id: "rain-garden-roaming-flies",
         blocker: "OPEN -- the tree and its perch are there; to be agreed with the chat that trains the flies (its files are not ours to edit).",
         what: "Stage 3: the fly chat's trained flies live in the garden: they walk, fly, feed and flee in it, and see its weather. Today one fly hovers or walks a circle.",
-        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is their day's page pointed at this world, and a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). Seat no fly on a branch in wind before rain-garden-perched-fly-is-never-calm: at 2 m/s it would flee without a break. Measure the frame time on the rig first.",
+        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is their day's page pointed at this world, and a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). A fly on a branch needs brain/flyCalm.mjs's CALM (createCalmModel has the fast model's shape), or from 2 m/s up it flees without a break. Measure the frame time on the rig first.",
         why: "It is what the garden was asked for.",
     },
     {
-        id: "rain-garden-perched-fly-is-never-calm",
-        blocker: "OPEN -- a registered round in the sandbox, about fifteen minutes of flights.",
-        what: "On a branch in a breeze of 2 m/s or more the looming cells and the Giant Fiber never stop firing (9 of 10 flights at 2 m/s, 10 of 10 at 5 and 10), with nothing coming. What does a sitting fly need so that it stays calm and still flees a predator?",
-        how: "Fresh trees (not 301 to 310). Three things were tried and are no cure: a level head, still leaves, the brightening path off. Asking for six cells at once is none either (nine of ten flights at 10 m/s reach six). Left to try, from what is published of real flies: hold the escape down while the fly sits; take away "
-            + "the part of the picture's motion that its own ride explains (its feet and halteres tell it); ask that the motion spreads from one point, not just that many cells see edges. Each is scored twice: false alarms on the perch, and predators escaped from ON a swaying perch, which has not been flown at all.",
-        why: "Found by the swaying tree (brain/FLY_RAIN_WORLD_WIP.md section 4.6). Without it the fly chat's flies cannot live in the tree.",
+        id: "rain-garden-calm-fly-hard-cases",
+        blocker: "OPEN -- a registered round in the sandbox, about twenty minutes of flights.",
+        what: "A fly on a swaying branch is calm now and still flees (brain/flyCalm.mjs, section 5 of the note: 11 of 14). Where does it still fail? A pale predator seen from the branch was fled from in 6 of 10; three cases were not flown at all.",
+        how: "Fresh trees (not 301 to 310 or 401 to 410). Fly: a predator that comes behind leaves or straight from in front; one that comes in the first half second after the fly lands, when it is still startled by the wind; and pale ones at 10 m/s. One change to try: a level for each cell or for its neighbourhood, where today one level serves the whole eye, "
+            + "so that a tree on one side does not dull the other. (On practice trees a level for each cell alone did badly; a neighbourhood was not tried.)",
+        why: "The rule's four numbers were picked by hand on six trees, and every predator so far was one dark ball coming level from the right.",
     },
     {
         id: "rain-garden-more-than-one-cell",
@@ -5630,7 +5630,8 @@ export const NEXT_ROUNDS = [
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
         why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "
             + "Lightning (section 3.6, seeds 201 to 210, post hoc too) says the number is not free: 4 cells would remove every false alarm of the storm, 6 would lose five of the ten coming predators. Put DUSK of brain/flyStorm.mjs among the sets, and 6 cells among the thresholds, since 6 was what cleared stage 1. "
-            + "The swaying tree (section 4.6, seeds 301 to 310, post hoc) adds: from the ground every false alarm was a single cell, so 2 would do there; from a branch no number does.",
+            + "The swaying tree (section 4.6, seeds 301 to 310, post hoc) adds: from the ground every false alarm was a single cell, so 2 would do there; from a branch no number does. "
+            + "The calm fly (section 5.6) may make this round needless: with the cells' level at 20 where it is 2, 2 of 40 such flights on the ground are false where 38 were, and a plain predator is fled from no later (a pale one 1 frame later). Read that before spending flights here.",
     },
     {
         id: "rigged-hands-from-handcraft",

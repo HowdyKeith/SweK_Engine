@@ -74,3 +74,9 @@ const only = [60, 170, 200], run = await runInEngineOrigin({ engineRoot: ENG, ar
 if (!run.ok && run.skipped) { console.log("  SKIP  the card's rows: " + run.reason); done(); }
 ok("the branch and the predator that follows the eye are drawn by the card as in the key (cardScene, three frames: r at least 0.998, slope 0.98 to 1.02)", () => { if (!run.ok || run.result.errs.length) return String(run.reason || run.result.errs.join()).slice(0, 300); const key = T.branchValues(W.makeSwayKit(units, 256), J, { only }).values, g = Y.agreement(key.flatMap((x) => [...x]), run.result.v.flat()); return g.r >= 0.998 && g.slope > 0.98 && g.slope < 1.02 || `r ${g.r}, slope ${g.slope}`; });
 done();
+
+// SABOTAGE LOG. One fault each in brain/flyCalm.mjs or brain/flyRainCard.mjs, in an overlay copy: 24 of 24 RED, the untouched control 0 red. Rows gone red in brackets.
+//   the strongest arm, not the weakest (10) | one arm backwards (9) | up as slow as down (5) | never comes down (1) | the level judges its own frame (2) | a rule reads one frame ahead (5) | the level not handed on (1) | firm is 100 (4)
+//   the predator flies at where the fly was (2) | no quiet before it (3) | always the same speed (2) | pale is not pale, on the branch (1), on the ground (2) | rain over the leaves (1) | rings forgotten (1) | settling is scored (2) | fires counts settling (17)
+//   clean in the last frame (2) | any later spike is clean (2) | a wind of 12, not 15 (3) | K9 forgets the lightning (1) | K12 asks only calm (1) | C1 asks only the key (1) | cardScene forgets the predator (1)
+//   A 25th, the first frame not emptied, was GREEN because it changed nothing: the detector's tables are 0 then anyway. The line was taken out.
