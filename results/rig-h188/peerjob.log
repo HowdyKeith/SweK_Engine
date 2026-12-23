@@ -1,0 +1,57 @@
+[rig] 2026-12-23T18:58:59.807Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H188
+[rig] plan H188: read
+[rig] 2026-12-23T18:58:59.831Z H188 read: node tools/ship/headToHead188Cmd.mjs read
+[h188] 108 s: SOFT timed: NeDO 1.70 / 2.62 / 4.45 ms, L-BFGS gets 10 / 16 / 21 iterations
+[h188] 220 s: STIFF timed: NeDO 1.60 / 2.38 / 4.54 ms, L-BFGS gets 9 / 11 / 16 iterations
+[h188] 255 s: SOFT8 timed: NeDO 1.74 / 2.79 / 4.90 ms, L-BFGS gets 5 / 5 / 7 iterations
+[h188] 306 s: SOFT12 timed: NeDO 2.55 / 3.80 / 6.98 ms, L-BFGS gets 5 / 5 / 5 iterations
+[h188] 336 s: SOFT8 NEDO-10 graded: median gap 0.000295282913619851
+[h188] 337 s: SOFT8 NEDO-5 graded: median gap 0.011590398241690407
+[h188] 366 s: SOFT8 NEDO-20 graded: median gap 0.000007408881227685069
+[h188] 369 s: SOFT12 NEDO-20 graded: median gap 0.000011387275586019308
+[h188] 373 s: SOFT12 NEDO-10 graded: median gap 0.0018974829439704593
+[h188] 379 s: SOFT12 NEDO-5 graded: median gap 0.03463118413000422
+[h188] 389 s: STIFF NEDO-5 graded: median gap 0.014570003266932004
+[h188] 390 s: SOFT8 EQUAL-5 graded: median gap 0.33945450851440007
+[h188] 394 s: STIFF NEDO-10 graded: median gap 0.0015686444546125758
+[h188] 399 s: SOFT12 EQUAL-5 graded: median gap 0.3866522121607285
+[h188] 401 s: SOFT12 EQUAL-10 graded: median gap 0.3866522121607285
+[h188] 401 s: SOFT12 EQUAL-20 graded: median gap 0.3866522121607285
+[h188] 405 s: STIFF NEDO-20 graded: median gap 0.000042495618786757896
+[h188] 409 s: SOFT8 EQUAL-20 graded: median gap 0.09742197702386646
+[h188] 411 s: STIFF EQUAL-5 graded: median gap 0.04336524422877873
+[h188] 415 s: SOFT8 EQUAL-10 graded: median gap 0.33945450851440007
+[h188] 415 s: STIFF EQUAL-10 graded: median gap 0.03365121036596183
+[h188] 415 s: STIFF EQUAL-20 graded: median gap 0.002142407531574903
+[h188] 417 s: SOFT NEDO-5 graded: median gap 0.031055328048361475
+[h188] 418 s: SOFT NEDO-10 graded: median gap 0.0005171578874322422
+[h188] 420 s: SOFT NEDO-20 graded: median gap 0.0000035494142052802163
+[h188] 426 s: SOFT EQUAL-5 graded: median gap 0.02245283878936023
+[h188] 426 s: SOFT EQUAL-10 graded: median gap 0.012797499800442808
+[h188] 428 s: SOFT EQUAL-20 graded: median gap 0.007289693347225233
+[h188] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h188] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h188] check 2 ok: every arm finite over 90 steps, and NeDO's runs end bit for bit alike
+[h188] check 3 ok: one device step ends within 0.000002 m of the CPU's (6.4e-8, 2.3e-7)
+[h188] check 4 FAILED: the reference converges on 99.5% of each block's steps, no gap below -0.000001
+[h188] check 5 FAILED: each EQUAL arm's time is within 15% of its NeDO arm's, or sits at an end of the curve
+[h188] SOFT: 216 vertices, 625 tetrahedra, least volume 0.5362, NeDO-10 on the CPU 117.3 ms; L-BFGS 5: 0.96, 7: 1.20, 10: 1.62, 14: 2.20, 20: 3.16, 28: 8.69, 40: 15.53 ms
+[h188]   NeDO 5 it: 1.70 ms, gap 0.0311 | L-BFGS 10 it: 1.59 ms, gap 0.0225
+[h188]   NeDO 10 it: 2.62 ms, gap 5.2e-4 | L-BFGS 16 it: 2.51 ms, gap 0.0128
+[h188]   NeDO 20 it: 4.45 ms, gap 3.5e-6 | L-BFGS 21 it: 3.88 ms, gap 0.0073
+[h188] STIFF: 216 vertices, 625 tetrahedra, least volume 0.8751, NeDO-10 on the CPU 122.5 ms; L-BFGS 5: 0.94, 7: 1.24, 10: 1.72, 14: 3.19, 20: 6.21, 28: 9.07, 40: 14.92 ms
+[h188]   NeDO 5 it: 1.60 ms, gap 0.0146 | L-BFGS 9 it: 1.56 ms, gap 0.0434
+[h188]   NeDO 10 it: 2.38 ms, gap 0.0016 | L-BFGS 11 it: 1.86 ms, gap 0.0337
+[h188]   NeDO 20 it: 4.54 ms, gap 4.2e-5 | L-BFGS 16 it: 4.01 ms, gap 0.0021
+[h188] SOFT8: 729 vertices, 2560 tetrahedra, least volume 0.1382; L-BFGS 5: 3.36, 7: 4.41, 10: 6.28, 14: 8.89, 20: 13.64 ms
+[h188]   NeDO 5 it: 1.74 ms, gap 0.0116 | L-BFGS 5 it (below the curve): 3.18 ms, gap 0.3395
+[h188]   NeDO 10 it: 2.79 ms, gap 3.0e-4 | L-BFGS 5 it (below the curve): 3.06 ms, gap 0.3395
+[h188]   NeDO 20 it: 4.90 ms, gap 7.4e-6 | L-BFGS 7 it: 4.07 ms, gap 0.0974
+[h188] SOFT12: 2197 vertices, 8640 tetrahedra, least volume -0.0241; L-BFGS 5: 9.54, 7: 12.53, 10: 19.35 ms
+[h188]   NeDO 5 it: 2.55 ms, gap 0.0346 | L-BFGS 5 it (below the curve): 9.65 ms, gap 0.3867
+[h188]   NeDO 10 it: 3.80 ms, gap 0.0019 | L-BFGS 5 it (below the curve): 9.87 ms, gap 0.3867
+[h188]   NeDO 20 it: 6.98 ms, gap 1.1e-5 | L-BFGS 5 it (below the curve): 10.10 ms, gap 0.3867
+[h188] VERDICT: NOT WEIGHED
+[rig] H188 read finished in 428 s (exit 0)
+[rig] wrote rig-out\H188.zip
+[rig] 2026-12-23T19:06:08.255Z done. Timings: brain/rig-results/rig-timings.jsonl
