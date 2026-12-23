@@ -80,3 +80,5 @@ The browser read was one run. The plain run was cut off by a two-hour limit on t
 - budgetExile: led to boundaryLint, red on a kill in cardState nothing re-checked (a real miss of the day before, mended), and to orreryPost, red once in five (it waits for two matching captures now).
 
 **Changed in the step for it:** a gate gets 900 s or twice its recorded cost, whichever is longer, and a red that ran to its limit says so. The browser record says what wrote it. That record still lists the five reds of the first read: it is what that read found, and the next `--browser --write` replaces it.
+
+**subShipGame's cost, taken after the above:** 972 s alone, exit 0 (one pass). A first try gave 200 s three times: boxTimings stops a gate at 200 s and knew a stop only by its signal, and this gate catches the signal. Those were not kept; the tool files such a stop as capped now, and `--cap-s` raises its limit.
