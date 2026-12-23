@@ -1,0 +1,137 @@
+# Round R: the fly avatar, five more things (registered before any code)
+
+Registered 2026-12-23, after Round Q's score (docs/fly-avatar.md, sections 6 and 7), on Keith's words "lets do all 5 items". Nothing below is built yet. The rows are
+priced before the build and each is read once, by the gate named, and a wrong forecast is reported as wrong. No registered threshold is moved to get green; where a
+reading rule changes (RD2) it is a registered row that says so.
+
+## 0. The five items, as Keith accepted them
+
+1. **Trained flies in the replay.** The page replays four hand-written flies on three seeds. Offer the trained flies as episodes, through the same five-line rule.
+2. **Brain glow.** Draw the escape circuit's own units on the body as a glow, and let the avatar accept a neural message behind a switch.
+3. **The fly world.** Make the body something a world can wear: the pose record as the interface, with a placement adapter.
+4. **A cost row that does not flake.** QB4's 6 ms read red one run in six on the host the container restarted on (3.0 to 6.3 ms for the same code).
+5. **The rig's read.** The same hashes on a second platform, as peer jobs Keith approves.
+
+## 1. What I read before registering, and what I have NOT read
+
+Read, not run: `brain/flyEscapeShow.mjs` (the escape module the page already uses: `flyOf(kind, {round, draw, record})`, `episode(fly, seed)`, frames
+`{t, x, z, heading, home, inRoom, atFood, fed, caught, mover, obs}`, `heading = atan2(dz, dx)` of the last move, y up); `brain/rl/maskedCircuitPolicy.mjs` (a
+policy whose `activity(obs)` is the 42 real cells' state: 20 LC4, 20 LPLC2 and 2 Giant Fiber cells of `brain/gfVisualTopology.mjs`, each with a side, R or L);
+the result files `brain/flyEscapeFreshRound.jsonl` (round 3, 368 KB, arms PLAIN FISH MLP SHUF FLY, draws 1 to 16, scores 0.70 to 0.77) and
+`brain/flyEscapeVisionRound.jsonl` (round 5, 169 KB, arms GNONE FREE GSHUF GF, scores 0.65 to 0.77); `brain/flyPortrait.mjs` (the 34-neuron portrait is of a
+SPACESHIP duel, not of an escape episode, so it is not the glow's source); `fly-brain.html` (a WebGPU whole-brain page with `window.__flyBrain`, MN9 watched);
+`tools/ship/peerJobsCmd.mjs request --gate`.
+
+**Not read, and said plainly:**
+* **No trained episode has been run through the five-line rule.** RA3 is a forecast with nothing behind it but the scores (about 0.75, and round 1 says "they hide").
+* **The fly world the other chats are building is NOT in this tree.** I searched every file, every page and every remote branch by name; the only fly pages are
+  fly-brain, fly-connectome, fly-escape, fly-portrait, fly-ram and this round's fly-avatar. So item 3 is the interface side only, read against the one fly world
+  this tree does have (the escape environment's frames); whether their world can wear the body is NOT read and cannot be until their code can be seen.
+* **The live whole-brain page cannot be run here** (it needs WebGPU; headless Chromium here has none). The avatar's side of a neural message can be read; what the
+  page would send cannot, and this round does not edit fly-brain.html (another chat's page).
+* Host noise: the same pure gate read QB4 at 2.7 to 3.5 ms on one host and 3.0 to 6.3 ms on the next (Round Q, section 6). That is all I know about the noise; I have not
+  measured its distribution and have not looked for a cause.
+
+## 2. The design, stated before the code
+
+### 2.1 Trained episodes (item 1)
+Six trained episodes, chosen by a rule fixed here and not by looking at the episodes: **FLY draw 1 of round 3** (the 34-unit Giant Fiber circuit, started at the reflex)
+and **GF draw 1 of round 5** (the real 42-cell circuit seeing only size and looming), each on seeds 1, 2 and 3. They join the twelve hand-written ones in the picker
+(18 in all); the twelve and their pinned hashes do not change. The weights come only from the two committed result files. The page does NOT fetch those files: a tool
+(`tools/ship/flyAvatarBake.mjs --write`) records the six episodes in node and writes one small baked file `render/flyTrainedEpisodes.json` (per tick: state, gait,
+rule index, the four frame fields the rule reads, and for GF episodes the 42 units' activity rounded to three places); the gate re-records them from the weights and
+requires the baked file to equal them, so it cannot drift. The rule is applied unchanged (`stateOfFrame`); I do not extend it if a trained fly does something it cannot say,
+I report that.
+
+### 2.2 The glow and the neural switch (item 2)
+The glow is a DRAWN RULE, mine and printed on the page: the left eye's glow is the mean activity of the left-side LC4 and LPLC2 cells, the right eye's the same on the
+right, and the thorax's is the mean of the two Giant Fiber cells; each divided by the largest value of that group over the episode, then square-rooted (a quiet group still
+shows), 0 to 1. A glow g moves a part's colour toward a glow colour by 0.65 g. It is anatomy-flavoured, not anatomy: the eyes are where the optic cells are, the thorax is where
+the Giant Fibers end up, and nothing says the fly lights up. The painter gains one additive option, `tint` (a map from part name to a colour and an amount); with no tint it is
+byte-identical. Only the GF episodes carry activity; a FLY (34-unit) or hand-written episode has no glow and the page says "no circuit in this one".
+The neural switch is the receiving side only: with `?neural=1` the drive accepts `{type: "swek:neural", mn9: 0..1}` from the host window (the same one-way relay as the
+other two messages); mn9 of 0.5 or more holds `feed` for one second after the last such message; priority sits below error and talking and above replay and idle; without the
+flag, or with a malformed message, it is ignored. **Nothing sends it yet**: fly-brain.html is not edited, so what is read is a host that dispatches the message by hand.
+
+### 2.3 The world interface (item 3)
+`render/flyPlace.mjs`: `placePrimitives(prims, {pos, yaw, scale, up})` returns the same primitives in world coordinates. The body frame is +x forward, +y left, +z up. Placement turns
+the body by `yaw` about the vertical, scales positions, radii and axes by `scale`, and translates by `pos`; `up: "z"` keeps z up, `up: "y"` re-labels to a right-handed y-up
+world (body x to world X, body z to world Y, body -y to world Z), which is what three.js and the escape environment use. `placementOfFrame(frame)` reads an escape frame:
+position `(x, z)` on the ground, yaw `heading` so that the body's forward is `(cos heading, 0, sin heading)`, the direction the environment moves the fly in. Scale is a parameter, not a
+claim. This is the interface; it is NOT a fly world, not a three.js object and not a mesh.
+
+### 2.4 The cost row (item 4)
+Two changes, both registered as rows. (a) The painter counts its work (`stats`: primitives tested, ray tests, hits), which is exact and does not depend on the host, so "the painter
+is not heavier" gets a noise-free row (RD1). (b) QB4's timing reading becomes the MINIMUM over nine windows of twenty frames (noise only adds time, so the minimum estimates the
+cost), against the same 6 ms, with a fixed reference loop timed beside it and printed (RD2, RD3). The 6 ms does not move. This is a change of how the number is read, made after a flake,
+and I say so.
+
+### 2.5 The rig (item 5)
+After everything is pushed, four gate requests for win32 (this round's pure and Run gates and Round Q's two) by `peerJobsCmd.mjs request --gate`, each unsigned until Keith approves on the rig.
+The read is the rig's verdict and the numbers in its log.
+
+### 2.6 What it is NOT
+Not the fly's brain driving the avatar (only a replay of its recorded activity, and a message receiver with no sender). Not the other chats' fly world. Not a measurement of any fly.
+The glow is a mapping I chose; the page prints it.
+
+## 3. The rows
+
+Each row is read once by the gate named. Arm A is read in node by `tools/ship/flyAvatarR-selfcheck.mjs` (the pure gate); the page rows by `tools/ship/flyAvatarRRun-selfcheck.mjs` (headless
+Chromium, no GPU needed); the rig rows by peer jobs. One row is Keith's words.
+
+| row | what it says | forecast, percent |
+|---|---|---|
+| RA1 | **HARD.** The baked file `render/flyTrainedEpisodes.json` equals what the gate re-records in node from the committed weights (FLY draw 1 of round 3 and GF draw 1 of round 5, seeds 1 to 3): every tick's state, gait, rule index and four fields, and each episode's hash | 88 |
+| RA2 | The five-line rule is the rule applied to the trained frames: an independent truth table over (caught, mover, home, atFood) re-derives the state of every frame of the six trained episodes and none differs | 90 |
+| RA3 | The trained flies do things: each of the six episodes shows at least 2 states, and across the six there is at least one flee tick (a walk at gait 2) and at least one freeze tick | 55 |
+| RA4 | In the standalone page the picker lists the twelve and the six (18), the page's own play button plays a trained one and the ticks it shows equal the baked timeline (at least 15 of the ticks seen), and no `*.jsonl` is requested and nothing outside the origin | 80 |
+| RA5 | The baked file is at most 60 KB and ASCII, and the embed page at load still makes 6 requests and requests the file only when a replay starts | 80 |
+| RA6 | The twelve hand-written timeline hashes, the nine picture hashes and `render/flyBody.mjs`'s md5 (e4c1d41df5f8f54b92bbdea1c4b5d530) are unchanged | 90 |
+| RB1 | **HARD.** With no tint the painter's bytes are the old bytes: the nine pinned hashes, the 54 fixed pictures and the 500 random cameras of Round Q's gate all read green unchanged, and the only edit to `render/flyPaint.mjs` is the `tint` and `stats` options | 88 |
+| RB2 | **HARD.** `render/flyGlow.mjs` is pure and prints its rule; the gate re-derives every tick's three glow numbers of the three GF episodes by an independent reading from the topology's sides and types and finds none different | 85 |
+| RB3 | The glow lights what it says: a left-eye glow of 1 moves the left-eye pixels strictly nearer the glow colour in every channel than a glow of 0, changes no pixel of any other part (read by the part plane), and lighting the right eye gives the mirror image of lighting the left | 85 |
+| RB4 | The circuit glows when it sees the mover: for each of the three GF episodes the mean eye glow over ticks with a mover present is higher than over ticks with none (where both kinds exist), and the left eye's glow spans at least 0.2 over the episode | 55 |
+| RB5 | In the standalone page a "circuit glow" tick box turns the glow on for a GF replay: the page's picture at its own tick equals the modules' (poseAt, glow, tint, paintFly) byte for byte, off equals the plain one, and the embed page shows no glow unless `?glow=1` | 80 |
+| RB6 | The neural switch: with `?neural=1`, a relayed `swek:neural` of mn9 0.5 or more shows `feed` within 300 ms and holds it one second, one below 0.5 does nothing, error and talking outrank it; without the flag, or with a malformed message, it is ignored; read in the pure gate and through the real relay in the Run gate with a host that dispatches by hand | 75 |
+| RB7 | **Keith's words.** After he looks, Keith says the glow reads as the circuit working. NOT READ if he does not look; a "no" is a miss and what he says is the finding | 50 |
+| RC1 | **HARD.** `placePrimitives` with the identity placement returns the primitives of `primitivesOf` to 1e-12; a translation moves every centre and endpoint by exactly `pos`; a yaw turns forward to `(cos yaw, sin yaw)` in the ground plane; a scale multiplies positions, axes and radii | 88 |
+| RC2 | Against the environment: for every tick of the 18 episodes where the environment moved the fly, the placed body's forward axis in the y-up world is `(cos h, 0, sin h)` with `h` the frame's heading and the dot product with the direction the fly actually moved is at least 0.999 | 65 |
+| RC3 | The y-up output is a rotation of the z-up one (orthonormal, determinant +1, to 1e-12), a mirrored pose stays mirrored, and the picture of a placed body from a camera given in world coordinates equals (same hash) the picture of the unplaced body from the equivalent body-frame camera | 70 |
+| RC4 | The interface is one short document, `docs/fly-body-interface.md`, and the gate checks it against the module: every exported name of `flyPlace.mjs` and every pose-record field it relies on is described, and every name the document describes exists | 80 |
+| RD1 | **HARD.** `paintFly(..., {stats})` returns exact work counts (primitives, ray tests, hits) that are the same on two runs, pinned for the nine states at 192 x 192, with the bytes unchanged whether stats are on or off; and a painter that does 1.2 times the ray tests (a hand sabotage) goes red on this row by name | 80 |
+| RD2 | The gate's QB4 reads the minimum over nine windows of twenty frames against 6 ms for each of the nine states, prints the reference loop beside it, and over 30 consecutive runs of that section on this host at most one is red | 60 |
+| RD3 | The calibration explains the host: the ratio of each state's minimum window to the reference loop's minimum has a largest over smallest of at most 1.25 across the 30 runs. A miss says the reference loop does not track the noise and the work count (RD1) is the only noise-free cost claim | 50 |
+| RE1 | The four gates (this round's two, Round Q's two) requested as peer jobs for win32 at the final pushed commit and approved by Keith each return ok | 65 |
+| RE2 | On the rig the painter costs at most 6 ms a state at 192 x 192 at the first read (its 12 cores and its own V8 build, not the sandbox's) | 80 |
+| RE3 | The rig's logs show the same pinned hashes as here: the nine pictures, the twelve and the six timelines, and the glow pictures (read as the gates' hash rows green there) | 85 |
+| RH1 | After the build, `afterVerdict --changed` reads every gate of the round green on the FIRST read (Round Q's read was red) | 50 |
+| RH2 | The existing files edited are `render/flyPaint.mjs` (tint and stats only), `render/flyActivity.mjs` (the trained list), `ui/flyAvatarDrive.mjs` (the neural message), `fly-avatar.html`, `ui/flyAvatarText.mjs`, `tools/ship/flyAvatar-selfcheck.mjs` and `tools/ship/flyAvatarRun-selfcheck.mjs` (QB4's reading, said in the header), `tools/ship/nextRounds.mjs` and the records; `fly-brain.html`, `render/flyBody.mjs`, the 33 files of Rounds K to P and everything under `vendor/` are byte-identical | 80 |
+| RH3 | Each pure gate takes 30 s or less alone and each Run gate 110 s or less alone, on this sandbox | 75 |
+| RH4 | orphanScan, baselineHygiene, referenceKind and graveyard show no red caused by this round's files and `tools/ship/orphan-baseline.json` does not grow | 75 |
+| RH5 | Nothing outside enters: the weights come only from the two committed result files, nothing is vendored, no image, font or mesh, and the avatar page imports only this tree's own modules | 95 |
+
+(28 rows.) Expected: 20.99 of 28 hold. By arm: RA 4.83 of 6, RB 5.18 of 7, RC 3.03 of 4, RD 1.90 of 3, RE 2.30 of 3, RH 3.75 of 5. Hard rows: RA1, RB1, RB2, RC1, RD1.
+**Rows I priced lowest because the number rests on a guess:** RD3 (nobody knows whether a reference loop tracks this host's noise), RB7 (a person's words), RA3 and RB4 (the trained
+flies and their activity have not been looked at), RD2 (the flake rate is from one observed host), RE1. **Known weak spots in my own register, said before the read:** the glow
+rule is my mapping and RB4 reads only that the circuit's activity moves with the mover, not that the mapping is right; RC reads an interface against the escape environment's frames and
+not against the fly world, which I cannot see; the neural switch has no sender.
+
+## 4. What each miss would say, and the lessons carried in
+
+* **Lessons from Round Q, written into this register:** (1) the Run gate's page code is sabotaged by hand BEFORE the gate is believed, and the list is in its header including the ones
+  that go 0 red first. Planned: the page ignores the glow box; the glow lights the wrong eye (left and right swapped); the picker plays a hand-written episode when a trained one is chosen;
+  the page requests a result file; the neural flag is ignored (a message accepted without `?neural=1`); the neural mapping is inverted (a low mn9 feeds); the neural hold never ends;
+  a trained replay shows the plain fly while the box says glow. (2) Every new pure module gets a mutation sweep and each survivor is judged by hand. (3) Records are done in the order
+  that found the reds last time: gateReport (numbers stored as numbers, one-row tables labelled), assertionShape, runtimeGap, gateSweep's closing, launch-index, page-index, knowledge index,
+  observed-gates, then afterVerdict once. (4) A timing row is read on the first host and again after a restart before it is believed.
+* **RA3 missed:** the trained flies mostly hide or mostly run, and a replay of them is one pose; that is a finding about the flies, not an error.
+* **RB4 missed:** the circuit's activity does not track the mover in this mapping; the glow is then decoration and the row says so.
+* **RC2 missed:** the placed body does not face the way the environment moved the fly; a convention bug found by the gate, fixed, and counted a miss.
+* **RD2 or RD3 missed:** timing on this host cannot carry a 6 ms claim; the work count is the claim and the timing is diagnostic, and the QB4 row's reading is revisited with Keith.
+* **RE1 or RE3 missed:** a pinned hash differs on Windows; that is a real finding about determinism or about the Chromium there.
+* **RH1 missed again:** the records I did not do in the order above, or a red that is not mine; both are named, one by one.
+
+## 5. Not in this round
+
+The fly-brain.html side of the neural message (the sender); the other chats' fly world itself; a mesh or a GLB; sound; the 34-unit circuit's glow for a FLY episode (its units carry a side in their names, but in round 3 every unit is
+given the whole observation, so an eye mapping would claim something that circuit does not do); any change to the five-line rule; a ship or a pull request (both need Keith's ask).
