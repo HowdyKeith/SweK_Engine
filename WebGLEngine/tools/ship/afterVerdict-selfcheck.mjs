@@ -56,6 +56,7 @@
 //   B10, B15 and B16 at first CRASHED or HUNG this gate and named nothing: B10's row reads with ?. now, and the browser's row went to section 0, before any real command.
 //   2026-12-23: the record not saying what wrote it (recordProvenance named the first real one) 1.
 //   The same day, a gate's limit: the recorded cost ignored 1 | a red at its limit not said 1.
+//   And the costs: an older own reading taken 1 | a cut one taken 1 | the sweep's line ignored 1 | the plan's lists on the shared record alone 1.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -294,6 +295,10 @@ console.log("\n6. 2026-12-19 -- a gate that counts the gates, and (opt in) a gat
         omix.code === 3 && /shallow/.test(omix.line) && /cap/.test(omix.line), oc.line.slice(0, 200));
     // 6f. a record gone stale is said, not silent: >3x and >30 s
     let clock = 0; const dur = { s1: 120000, s2: 120000, s3: 120000, s4: 20000 }, out6 = [];
+    ok("...and every list in the step reckons by it", !/timings \|\| readTimings/.test(fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8")) && (fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8").match(/timings \|\| costs\(\)/g) || []).length >= 7);
+    { const at = (o, t) => Object.fromEntries(Object.keys(o).map((k) => [k, t])), sh = { grew: 86000, older: 50000, quick: 900, sped: 1e5, cut: 5e5, went: 9000 }, ow = { grew: 972000, older: 70000, quick: 9000, sped: 4e4, cut: 2e5, went: 100, only: 7000 };
+      const c = AV.costs({ shared: { budgetMs: 3000, timings: sh, at: at(sh, "2026-12-02") }, own: { timings: ow, at: { ...at(ow, "2026-12-23"), older: "2026-11-01" }, kinds: { cut: "capped" } } }).timings;
+      ok("!! *** a slow gate's cost is this box's own reading when that is the newer; an older one, a cut one that is smaller, and any that would move a gate over or under the sweep's line are not taken ***", JSON.stringify(c) === JSON.stringify({ grew: 972000, older: 50000, quick: 900, sped: 40000, cut: 500000, went: 9000 }), JSON.stringify(c)); }
     { const lim = [], said = []; let c = 0;
       const rr = AV.runAll([{ gate: "u1", ms: 1000, why: ["f"] }, { gate: "u2", ms: 700000, why: ["f"] }, { gate: "u3", ms: null, why: ["f"] }], { timeoutMs: 900000, now: () => c, out: (m) => said.push(m), run: (g, l) => { lim.push(l); c += g === "u3" ? l : 5; return { status: g === "u1" ? 0 : 1 }; } });
       ok("!! a gate gets the limit or twice its recorded cost, whichever is longer; a red that ran to its limit says so, whatever its exit code, and one that did not does not", lim.join() === "900000,1400000,900000" && /exit 1 at its 900 s limit/.test(said[2]) && !/limit/.test(said[1]) && rr.length === 2, lim.join() + " | " + said[2]); }

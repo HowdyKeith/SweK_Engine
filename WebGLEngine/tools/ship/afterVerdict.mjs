@@ -97,6 +97,7 @@ import { noComments } from "./sourceScan.mjs";
 import { parseOrExit } from "./cliArgs.mjs";
 import { specifiers, resolveSpec } from "./moduleRefs.mjs";
 import { resolvePlaywright } from "./playwrightResolve.mjs";
+import { FILES } from "./boxTimings.mjs";
 
 export const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -126,9 +127,18 @@ export function timingReaders({ gates = null, read = readSource } = {}) {
 // quick sweep runs it and it is left off.
 export const GATE_ENUMERATOR = /\b(?:enumerateGates|gateFiles|walkGates|allGates|walkMjs)\b/;
 
+/** The shared timing record, with THIS box's own newer reading in place of the shared one for a gate both put over the sweep's line. Whose box the shared record is decides who may write it, so a gate that grew
+ *  can stand there at an old cost for weeks (subShipGame 86 s, 972 s in truth), and what is run inside a budget or under a limit was reckoned from that. A gate either reading puts under the line keeps the shared one: which gates the sweep ran is not this step's to change. A reading cut at its cap is a floor, taken only when it is the larger. */
+export function costs({ shared = readTimings(ENG), own = ownRecord() } = {}) {
+    const line = shared.budgetMs ?? 3000, timings = { ...(shared.timings || {}) };
+    for (const [g, ms] of Object.entries(own.timings || {})) if (timings[g] > line && ms > line && (own.kinds?.[g] !== "capped" || ms > timings[g]) && String(own.at?.[g] || "") > String(shared.at?.[g] || "")) timings[g] = ms;
+    return { ...shared, timings };
+}
+const ownRecord = () => { try { return JSON.parse(fs.readFileSync(path.join(ENG, FILES.perBox()), "utf8")); } catch { return {}; } };
+
 /** The gates that call a gate-list walker and that the quick sweep does not run (over its line in the record, or never timed). */
 export function gateEnumerators({ gates = null, read = readSource, timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000;
+    const t = timings || costs(), budget = t.budgetMs ?? 3000;
     return codeMatching(GATE_ENUMERATOR, { gates, read }).filter((g) => !(t.timings?.[g] <= budget))
         .map((g) => ({ gate: g, ms: t.timings?.[g] ?? null }));
 }
@@ -156,7 +166,7 @@ export const TREE_RATCHETS = Object.freeze([
 
 /** The TREE_RATCHETS the quick sweep does not run: over its line in the record, or never timed. */
 export function treeRatchets({ timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000;
+    const t = timings || costs(), budget = t.budgetMs ?? 3000;
     return TREE_RATCHETS.filter((x) => !(t.timings?.[x.gate] <= budget))
         .map((x) => ({ gate: x.gate, holds: [...x.holds], ms: t.timings?.[x.gate] ?? null }));
 }
@@ -179,7 +189,7 @@ export function changedFiles({ base = "origin/main", cwd = ENG, probeMs = 30000,
 
 /** The changed files that are gates the quick sweep does not run (over its line in the record, or never timed). */
 export function changedGates({ files = [], gates = null, timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000;
+    const t = timings || costs(), budget = t.budgetMs ?? 3000;
     const isGate = new Set((gates || enumerateGates()).map(rel));
     return files.filter((f) => isGate.has(f)).filter((g) => !(t.timings?.[g] <= budget)).map((g) => ({ gate: g, ms: t.timings?.[g] ?? null }));
 }
@@ -199,7 +209,7 @@ export function namedModules(g, read = readSource) {
 /** 2026-12-23, on by default: the gates the sweep does not run that name a module this range changed, the most particular first. `rank` is the smallest
  *  number of slow gates that name any one of the gate's changed modules: a tool that eighty gates share says little about each of them. */
 export function moduleGates({ files = [], gates = null, read = readSource, timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000, moved = new Set(files.filter((f) => /\.m?js$/.test(f) && !f.endsWith("-selfcheck.mjs"))), fan = new Map();
+    const t = timings || costs(), budget = t.budgetMs ?? 3000, moved = new Set(files.filter((f) => /\.m?js$/.test(f) && !f.endsWith("-selfcheck.mjs"))), fan = new Map();
     const slow = (gates || enumerateGates()).map(rel).filter((g) => !(t.timings?.[g] <= budget)).map((g) => ({ gate: g, ms: t.timings?.[g] ?? null, over: [...namedModules(g, read)].filter((f) => moved.has(f)) })).filter((x) => x.over.length);
     for (const x of slow) for (const f of x.over) fan.set(f, (fan.get(f) || 0) + 1);
     return slow.map((x) => ({ ...x, over: x.over.sort((a, b) => fan.get(a) - fan.get(b) || (a < b ? -1 : 1)), rank: Math.min(...x.over.map((f) => fan.get(f))) }))
@@ -224,7 +234,7 @@ const LAUNCH = /chromium\s*\.\s*launch|launchPersistentContext/;
 
 /** The browser gates the quick sweep does not run. */
 export function browserGates({ gates = null, read = readSource, timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000, memo = new Map([[SHARED_HARNESS, false]]);
+    const t = timings || costs(), budget = t.budgetMs ?? 3000, memo = new Map([[SHARED_HARNESS, false]]);
     const starts = (f) => { if (!memo.has(f)) { let y = false; try { y = LAUNCH.test(noComments(read(f))); } catch { /* a name that is no file */ } memo.set(f, y); } return memo.get(f); };
     const slow = (gates || enumerateGates()).map(rel).filter((g) => !(t.timings?.[g] <= budget)), own = new Set(codeMatching(BROWSER_CODE, { gates: slow, read }));
     return slow.filter((g) => own.has(g) || [...namedModules(g, read)].some(starts)).map((g) => ({ gate: g, ms: t.timings?.[g] ?? null }));
@@ -232,7 +242,7 @@ export function browserGates({ gates = null, read = readSource, timings = null }
 
 /** The slow gates that are not browserGates but whose imports, followed all the way, launch one. */
 export function viaHelper({ gates = null, read = readSource, timings = null } = {}) {
-    const t = timings || readTimings(ENG), budget = t.budgetMs ?? 3000, memo = new Map();
+    const t = timings || costs(), budget = t.budgetMs ?? 3000, memo = new Map();
     const all = (gates || enumerateGates()).map(rel), own = new Set(browserGates({ gates: all, read, timings: t }).map((x) => x.gate));
     const importsOf = (f, src) => specifiers(src).filter((x) => x.spec[0] === ".").map((x) => rel(path.resolve(path.dirname(path.resolve(ENG, f)), x.spec)));
     const node = (f) => { if (!memo.has(f)) { let src = ""; try { src = noComments(read(f)); } catch { /* not a file we can read */ } memo.set(f, { launches: LAUNCH.test(src), to: importsOf(f, src) }); } return memo.get(f); };
@@ -269,7 +279,7 @@ export function withBrowserRead(record, { version, platform = process.platform, 
  *  `range` ({ files, base, minutes }) adds the gates that name a changed module, as many as fit in `minutes` beside what is on the plan already; the rest go onto `left`, if given. */
 export function plan({ gates = null, read, r = null, timings = null, changed = null, range = null, left = [] } = {}) {
     const why = new Map(), ms = new Map();
-    const t = timings || readTimings(ENG);
+    const t = timings || costs();
     const add = (g, w, kind) => { if (!why.has(g)) why.set(g, []); why.get(g).push({ w, kind }); ms.set(g, t.timings?.[g] ?? null); };
     const cost = (m) => m == null ? "never timed" : m + " ms";
     for (const g of timingReaders({ gates, read })) add(g, "reads the timing record the verdict rewrote", "reader");
