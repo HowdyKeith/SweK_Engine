@@ -3595,3 +3595,28 @@ DEV (17 clear seeds): the new arm 13 of 17 against 11, both timeouts turned into
 * **L8**: NOISE-ROBUST. 85 percent.
 
 **What a result would not say.** One drawn ridge a sea; a perfect fix; white reading error with no loss of accuracy over distance (a real sonar reads worse far off); the bergs are untouched.
+
+### DEV NOTE and RESULT of FOLLOW-UP 45 (flown 2026-12-23; `brain/subLookAheadHeld45.jsonl`, committed unread at `f8f0286eb`, read ONCE): **NO FLIGHT RUNS AGROUND ANY MORE, BUT LOOKING HELPS IS NOT HELD: SOME CLIMB INTO AN ICEBERG INSTEAD**
+
+DEV (17 clear seeds): 13 reached with 20 m, 15 with each of the longer looks, no groundings beyond 20 m, no amendment needed. The gate's 18 sabotages were all red before HELD45 was flown (one after a row was written for it). One old seed (44001) was also flown at 60 m by the gate before the set: grounded -> reached.
+
+| condition | arm | reached | grounded | collided | gained / lost against look20 | p | median time added (s) | median least floor gap (m) |
+|---|---|---|---|---|---|---|---|---|
+| exact | look20 | 52/60 | 6 | 2 | | | | 3.09 |
+| exact | look40 | **56/60** | 0 | 4 | 5 / 1 | 0.22 | 0.0 | 6.24 |
+| exact | look60 (designated) | 54/60 | 0 | 6 | 5 / 3 | 0.73 | 0.0 | 7.71 |
+| exact | look80 | 55/60 | 0 | 5 | 6 / 3 | 0.51 | 0.0 | 7.84 |
+| noisy | look20 | 52/60 | 6 | 2 | | | | 3.07 |
+| noisy | look40 | 56/60 | 0 | 4 | 5 / 1 | 0.22 | 0.0 | 6.25 |
+| noisy | look60 | 54/60 | 0 | 6 | 5 / 3 | 0.73 | 0.0 | 7.71 |
+| noisy | look80 | 54/60 | 0 | 6 | 5 / 3 | 0.73 | -0.1 | 7.86 |
+
+**Verdicts (look60 against look20).** LOOKING HELPS: **NOT HELD** (2 more reached, 5 needed; the groundings went from 6 to 0). PAIRED: NOT HELD. CHEAP: held (no time added). NOISE-ROBUST: held. CHOSEN for the game: `look40`, on 56 arrivals; chosen on the set it is scored on, and not separated from look20 by the paired test (p = 0.22).
+
+**Predictions.** L1, L2, L4, L5, L7 and L8 held. **L3 and L6 MISSED**: I forecast that looking further would help by at least 5 and lose at most 1 seed; it helped by 2 and lost 3.
+
+**Post hoc, labelled so: where the new collisions come from.** Four flights end in an iceberg only in the longer looks (45009, 45025, 45031, 45081; 45025 struck the ridge before). In every one the berg's keel (12 to 19 m) is shallower than the route's depth (23 to 26 m), so the route was drawn UNDER it and not round it; the pilot then climbs for the ridge, 17 to 100 m before its crest, and comes up into the ice. A longer look climbs earlier, so it meets more ice. The route planner is not told that the floor will not let the vessel stay deep there. The other two failures (45042 an island, 45075 a berg) are look20's too.
+
+**What this does not say.** One drawn ridge a sea; a perfect fix; reading error that does not grow with distance.
+
+**What it leaves open.** `nav-floor-look-ahead` is closed. New: **`nav-climb-into-ice`**.

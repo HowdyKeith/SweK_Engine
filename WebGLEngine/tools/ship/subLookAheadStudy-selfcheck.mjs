@@ -2,9 +2,10 @@
 // WebGLEngine/tools/ship/subLookAheadStudy-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // Run: node tools/ship/subLookAheadStudy-selfcheck.mjs
 // FOLLOW-UP 45 of brain/SUB_FIELD_NAV_WIP.md: the readings by hand, the option that changes nothing at 20 m, the seas, the judgements by hand, the command, and (once flown) the recorded flights.
-// SABOTAGES (2026-12-23, 18, each in a copy, restored and compared by checksum; all red): N1 the last reading left out, N2 past the goal, N3 the first 20 m cut at the goal too, N4 only the last reading, N5 the heading mirrored: the rows on the readings |
+// SABOTAGES (2026-12-23, 19, each in a copy, restored and compared by checksum; all red): N1 the last reading left out, N2 past the goal, N3 the first 20 m cut at the goal too, N4 only the last reading, N5 the heading mirrored: the rows on the readings |
 //   N6, N7 the look not handed on, N8 no goal rule: the flight rows | N9 groundings free, N10 the longer look on a tie, N12 robust without groundings, N13 L4 one-sided, N18 gained and lost exchanged: the judgements | N14 a second write, N15 --write shows the read,
-//   N16 a bad path unsaid: the command | N17 the seas from 44001: the seas | N11 the added time over lost arrivals too: 0 RED at first; the row on the third arrival's 7 s was written for it, and it is red there
+//   N16 a bad path unsaid: the command | N17 the seas from 44001: the seas | N11 the added time over lost arrivals too: 0 RED at first; the row on the third arrival's 7 s was written for it, and it is red there |
+//   N19 the lost seeds not printed: the row on the table
 "use strict";
 import fs from "node:fs";
 import * as G from "./subLookAheadStudy.mjs";
@@ -51,6 +52,9 @@ const e1 = G.expectations(J([40, 6], [45, 2, 1], { mid: [42, 2], far: [47, 0] })
 ok("L1 to L8 at their edges, all held and all missed", e1.every((x) => x === true) && e2.length === 8 && e2.every((x) => x === false), `${e1} / ${e2}`);
 ok("look40 above look20 in groundings misses L4 too", G.expectations(J([40, 6], [45, 2], { mid: [42, 7] }))[3][2] === false);
 
+const L = G.lines(make(R.CONDITIONS.flatMap((c) => G.ARMS.map((arm, i) => [c, arm, 40 + i, 9 - i, i])))).L;
+ok("the printed table has a line for each arm under each condition, the lost seeds by name, and the verdict line", L.length === 11 && L[0] === "EXACT" && L[5] === "NOISY" && /^ {2}look60 {2}reached 42\/60 {2}grounded 7 .* gained 4 lost 2 \(0, 1\)/.test(L[3]) && /most arrivals: look80$/.test(L[10]), L[3]);
+
 console.log("\n4. the command");
 const run = (argv, io = {}) => { const o = [], e = [], w = []; const code = G.command(argv, { out: (m) => o.push(m), err: (m) => e.push(m), writeFile: (f, t) => w.push([f.replace(/\\/g, "/"), t]), flights: (s) => s.flatMap((seed) => R.CONDITIONS.flatMap((condition) => G.ARMS.map((arm) => ({ seed, condition, arm, status: "reached", reached: true, t: 1, path: 1, minFloor: 1, goalGap: 5 })))), exists: () => false, ...io }); return { code, o: o.join("\n"), e: e.join("\n"), w }; };
 ok("unknown set, seeds and argument are refused by name", run(["--set", "held44"]).code === 2 && run(["--set"]).code === 2 && run(["--seeds", "0"]).code === 2 && /"--bogus"/.test(run(["--bogus"]).e));
@@ -64,6 +68,8 @@ if (fs.existsSync(file)) {
     console.log("\n5. the recorded flights");
     const F = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l)), again = [1, 158, 315, 472].map((i) => { const { set, ...x } = F[i]; return same(J1(G.fly(pilot, x.seed, x.arm, x.condition)), x); });
     ok("480 flights over the registered seeds, and four of them fly again to the byte", F.length === 480 && same([...new Set(F.map((r) => r.seed))], [...G.SETS.held45]) && again.every(Boolean));
+    const j = G.judge(F), e = j.exact, col = (k) => G.ARMS.map((a) => e[a][k]);
+    ok("as read on 2026-12-23: 52, 56, 54, 55 of 60; groundings 6, 0, 0, 0; collisions 2, 4, 6, 5; LOOKING HELPS and PAIRED not held; look40 has most; L3 and L6 missed", same(col("reached"), [52, 56, 54, 55]) && same(col("grounded"), [6, 0, 0, 0]) && same(col("collided"), [2, 4, 6, 5]) && same(e.look60.lost, [45009, 45031, 45081]) && !j.helps && !j.paired && j.cheap && j.robust && j.chosen === "look40" && same(G.expectations(j).map((r) => r[2]), [true, true, false, true, true, false, true, true]));
 }
 console.log(fails ? `\n[subLookAheadStudy-selfcheck] ${fails} of ${n} FAILED` : `\n[subLookAheadStudy-selfcheck] all ${n} passed`);
 process.exit(fails ? 1 : 0);

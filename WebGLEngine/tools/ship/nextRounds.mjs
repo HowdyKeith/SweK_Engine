@@ -513,8 +513,17 @@ export const NEXT_ROUNDS = [
         why: "Whether the floor arm's arrivals were limited by the clamp's rule or by anything about the ridge; the replay says the rule.",
     },
     {
-        id: "nav-floor-look-ahead",
+        id: "nav-climb-into-ice",
         blocker: "OPEN -- software only",
+        what: "With the floor seen 40 m or more ahead no flight runs aground (FOLLOW-UP 45), but 1 to 3 of 60 that used to arrive now climb for the ridge into an iceberg. In every case the route was drawn under that berg: its keel is shallower than the route's depth, and the planner does not know that the ridge will push the vessel up.",
+        how: "Let the plan go round every berg the floor will not let the vessel pass under: compare the keel plus its margin with the shallowest floor less 10 m over the berg's footprint grown by the look, in place of the route's depth. Two arms on fresh seeds, the 40 m look with and without it; say beforehand how many arrivals and how much longer a way it may cost.",
+        why: "It is the largest remaining cause of failure once the floor is seen in time: 3 of the 4 misses at 40 m and 5 of the 6 at 60 m are bergs.",
+    },
+    {
+        id: "nav-floor-look-ahead",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- half an answer (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 45): reading the floor every 20 m out to 40, 60 or 80 m ends every grounding (6 of 60 to 0) at no cost in time, but arrivals rise only from 52 to 56, 54 and 55, short of the registered bar at 60 m, because some flights now climb into an iceberg their route passed under.",
+        was: "OPEN -- software only",
         what: "The floor arm still runs aground on 10 of 60 seas, the same ten with and without the goal rule: each time on the near face of the ridge, 16 to 27 m deep and already told to be at 6 to 12 m. It sees the floor only 20 m ahead and starts its climb too late for a ridge that rises at 26 to 39 degrees.",
         how: "Take the shallowest floor reading along the next 40, 60 and 80 m of the heading in place of one reading 20 m ahead (three arms and the present one), on fresh seeds with the goal rule on; say beforehand how many arrivals and how much added time each may cost.",
         why: "It is the largest remaining cause of failure for that arm: 10 of its 15 misses in FOLLOW-UP 44; the other 5 are bergs.",

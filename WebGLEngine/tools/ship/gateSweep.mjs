@@ -17610,6 +17610,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of the draw counter and the recorded page survey (docs/distant-sprites.md): exit 0, all 16 sabotages of its log red by the row named.",
     }),
+    since680: Object.freeze({
+        at: "navigation FOLLOW-UP 45, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/subLookAheadStudy-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the look-ahead study (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 45): exit 0, all 19 sabotages of its log red by the row named, 18 of them before its set was flown; one was 0 red at first and got a row of its own.",
+    }),
     since678: Object.freeze({
         at: "Round R, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([
