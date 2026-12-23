@@ -22,6 +22,8 @@
 //   K18 an arm unflyable at 4 fallen, the old size's   -> 2 red (the arms row, the fallen row)
 //   K19 rammed bombers counted as survivors            -> 1 red (the rammed row)
 //   K20 the refusal to fly twice commented out         -> 1 red (the refusal row)
+// THE PAGE ROW READS THE HAND BOX AS IT IS SINCE 2026-12-23 (Keith: "Set middle there too"), on temporary copies of the page beside a control copy that stayed green: a trained hand not bringing green, middle whoever flies, the fruit fly
+//   trained to fight counted as one of the five, the jets counted too -> 1 red each (the page row). None went 0 red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -48,7 +50,8 @@ ok("!! seeds 10401-10528, above every earlier bomber round's; JETS, JETSG, BRAIN
     J(Array.from({ length: T.SHARES }, (_, i) => T.shareSeeds(i)).flat().sort((a, b) => a - b)) === J(T.SEEDS) && T.UNFLYABLE_AT === 8 && T.LEAST === 12 && J(T.TOTAL) === J([128, 384]) && J(T.FELL) === J(["touchdown", "crashed"]) && path.basename(T.OUT) === "bomber-trained-confirm.json");
 ok("the registration says the same", /Fresh seeds 10401-10528 \(128,/.test(N) && /at least 12 of 128 down and at least 12 surviving from each start, and between 128 and 384 of 512 down/.test(N) && /unflyable with 8 bombers fallen/.test(N) && /JETS downs at least 10 more of 128 bombers from behind than JETS0/.test(N) &&
     /\*\*JETS\*\* \| 2 jets \| `green` \| FLYNET/.test(N) && /\*\*JETSG\*\* \| 2 jets \| `green` \| GPUNET/.test(N) && /\*\*BRAING\*\* \| 3 GPU Brain trainers \| `green` \| GPUNET/.test(N) && /\| 2 jets \| `regular` \| the rule \|/.test(N));
-ok("!! the page sets up these fights: a hand trained for this bomber brings the green sight; the jet brings two and moves neither the sight nor the hand, and regular is the sight that goes with the rule; the GPU Brain trained to fight has three trainers against such a hand", /const GREEN_HANDS = new Set\(\["flybomber", "mlpbomber"\]\);/.test(page) && /el\("gunners"\)\.value = on \? "green" : BF\.DEFAULT_GUNNERS;/.test(page) &&
+ok("!! the page sets up these fights: a hand trained for this bomber brings the green sight; the jet brings two, and regular is the sight that goes with the rule (2026-12-23: middle for the five pilots not trained to fight, which this round did not fly); the GPU Brain trained to fight has three trainers against such a hand", /const GREEN_HANDS = new Set\(\["flybomber", "mlpbomber"\]\);/.test(page) && /el\("gunners"\)\.value = on \? "green" : simple \? "middle" : BF\.DEFAULT_GUNNERS;/.test(page) && /simple = !on && simpleFlies\(\);/.test(page) &&
+    /const TRIM_PILOTS = new Set\(\["dogfight", "gpuDogfight"\]\);/.test(page) && /const simplePilot = \(id\) => !TRIM_PILOTS\.has\(id\), simpleFlies = \(\) => el\("fclass"\)\.value === "trainer" && simplePilot\(el\("pilotF"\)\.value\)/.test(page) &&
     /const CLASS_FIGHTERS = Object\.freeze\(\{ jet: 2, trainer: 3 \}\);/.test(page) && /id === "gpuDogfight" && !GREEN_HANDS\.has\(el\("hand"\)\.value\) \? 2 : CLASS_FIGHTERS\[fc\]/.test(page) && /GREEN_HANDS\.has\(hand\) \? "green" : BF\.DEFAULT_GUNNERS/.test(page) && BF.DEFAULT_GUNNERS === "regular" && /const JET_SECONDS = 300;/.test(page) && /if \(fc === "jet"\) JL\.wrapPage\(arena,/.test(page));
 const all = T.ARMS.map((a) => T.flyArm(15, a)), get = (a) => all.find((f) => f.arm === a), ends = (f) => J([f.bomber, f.fighters, f.hits, f.tick]), of = (a) => J([a.crafts[0].status, a.crafts.slice(1).map((c) => c.status), BF.tally(a).hitsOnBomber, a.i]);
 const GPU = MF.pilotFor(W32("pilotDogfightMlpWeightsDefault.json")), GPUNET = { module: MG, weights: W32("bomberSeatGunnerMlpWeights.json") };

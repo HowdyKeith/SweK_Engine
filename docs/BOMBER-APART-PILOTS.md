@@ -143,3 +143,8 @@ Bombers shot down of 128, and trainers lost to each other of 384 (in brackets):
 - **A link that names one of those pilots** (`?f=pd`) and no gunners opens on them too. A link that names a hand or a sight gets what it names.
 - **The page's opening fight does not change.**
 - The number of trainers stays what was set, and the fair fight was flown with three.
+
+**Keith's second call, 2026-12-23:** "Set middle there too". While one of those five pilots flies, leaving a gunners' hand trained for this bomber sets `middle` as well, where it set `regular`, which stops those pilots nearly every time.
+- **That `middle` is the page's, not the person's,** so it goes when those pilots leave. The hand picked stays, behind the sight that was there before, or `regular` where that sight went with a trained hand. The same holds for a hand picked while the page's `middle` stands.
+- With any other pilot, and with the jet, leaving a trained hand sets `regular` as before.
+- The two hands trained in the space battleship were not flown behind `middle` against these pilots.
