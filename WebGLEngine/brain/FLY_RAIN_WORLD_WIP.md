@@ -723,3 +723,20 @@ Seeds 701 to 710. Clear sky (cover 0), sun 35 degrees up, its direction from the
 | S9 | OVER BODY, both sizes: CALM fires in 2 of 20 at most | 65 |
 | C1 | card stills: mean at most 1 grey level, most at most 8, each | 75 |
 | C2 | card and key agree under CALM: OVER BIG SHADOW both fire or both do not, HIGH's first spikes within 3 frames | 65 |
+
+### 8.4 Seen, settled and added between the registration and the run
+
+Written before any registered seed was flown. No forecast, bound or set of 8.1 to 8.3 has moved.
+
+* **Practice, seed 7, one flight of each set at 64 looks.** The shadow alone set nothing off, small or big, though in the big one a cell changed by up to 53 grey levels in a frame. So S1, S2 and S3 look doubtful. LOOM was seen with and without its shadow: with it, both rules spiked early, from frame 197 at 35 degrees against 202 at 51.
+* **HIGH set nothing off, with or without a shadow. That is the model, not the shadow.** Flown without shadows from other heights (seed 7, 32 looks, three skies): it fires for a predator from 0, 15 and 30 degrees up and from 15, 30 and 45 degrees below; from 45 and 60 degrees up not one looming cell becomes active. The model's flat screen (118 degrees across, 200 by 150) ends 51 degrees up, so a loom centred at 45 has its upper part cut off, and a looming cell wants motion outward on every side. So S6, S7 and C2 will miss, for a reason that has nothing to do with shadows. They stay.
+* **Added, to ask what HIGH was meant to: SLANT**, the same predator from 30 degrees up, with its shadow and without, the ten seeds: 20 more flights, 190 in all; and on the card, seed 701 with its shadow, whole.
+
+| id | forecast | sure |
+|---|---|---|
+| S10 | SLANT with shadows: CALM clean in 8 of 10 at least | 60 |
+| S11 | SLANT: the shadow moves CALM's first spike by 3 frames at most, on average over the pairs in which both fire (8 pairs at least) | 55 |
+| C3 | SLANT on the card and in the key: CALM's first spikes within 3 frames | 65 |
+
+* **Settled:** the soft edge falls off in a straight line across its width, which is the sun's or half the look's, whichever is wider. However soft, a shadow takes the same light in all. (The gate found this before the run: at first a small shadow seen from far off came out up to six times too faint.) A predator's light is not dimmed by its own shadow.
+* Card against key in practice, five stills: 0.04 to 0.09 grey levels on average, 1.6 at most.
