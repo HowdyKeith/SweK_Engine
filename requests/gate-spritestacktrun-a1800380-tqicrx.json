@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestacktrun-a1800380-tqicrx",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackTRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T17:04:45Z",
+ "commit": "a1800380c85202f500cd08cfa65746da5cc5a247",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "Round T: where the flickering pixels come from, with and without two fixes, on the graphics card"
+}
