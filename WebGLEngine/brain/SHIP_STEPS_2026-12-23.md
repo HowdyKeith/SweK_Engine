@@ -31,6 +31,28 @@ The slow-gate read found seven red gates that the ship's plan had not named. On 
 | S5 | The first `--browser --write` here has no real red (one that is red again alone and is not known) | 80 |
 | S6 | It takes under 1.8 hours | 75 |
 
+## 3b. Changed after a first look at the cost, before the kind was finished
+
+**S1 is wrong.** The first build named 203 gates here that the plan lacks, 158 minutes, not 10 to 60 and 30. Round 4 of 2026-12-22 edited hundreds of modules, and one shared tool alone (headlessGpu) is imported by 80 slow gates. **S3 is wrong too:** 289 gates and 148 minutes at v4950. The 9 minutes
+that Keith was told was v4951's, the only release I had measured; over the last twelve moves of main it runs from 7 to 339 minutes.
+
+**S4 is wrong, and so was the claim behind it** in SLOW_POOL_READ section 7: movingScenes imports nothing by a relative path. It loads its modules through a helper that takes a path from the engine folder, so "imports a changed module" does not find it. I had the claim from a list and had not checked it.
+
+So A is now:
+* a gate over the line whose CODE NAMES a changed module, as an import or as a path in a string, from its own folder or from the engine's; pieces given to path.join are put together. Gates are not modules here;
+* **inside a budget of 10 minutes on record**, the most particular first: a gate's rank is the smallest number of slow gates that name any one of its changed modules, then its cost. One that does not fit is passed over for the next that does. A gate never timed counts as 30 s;
+* what is left out is counted and printed with the option that runs it all (`--range-min N`). It does not change the exit code: most ships will leave some out.
+
+At v4949 this runs 34 gates and movingScenes is the 21st, 4.3 minutes in. That is the one real case there is, and the rule was chosen while looking at it: it is not evidence that the next one is caught. On main's twelve last moves the budget takes 15 to 95 gates.
+
+**C's set changed too, before its first run.** The gate's own row for the four broken gates went red: glTimerCheck names no browser in its code. My 143 had counted a comment at the end of a code line. A browser gate is now one that starts a browser itself or names a module that does. The shared WebGPU
+harness is left out by name (174 gates, 1.7 hours on record): the read on Chromium 158 found none of them broken by it. They are counted and printed. S5 and S6 stand for the new set.
+
+| | Prediction | Confidence |
+|---|---|---|
+| S7 | The budgeted gates on this branch, run once, are all green (in place of S2) | 85 |
+| S8 | They take under 15 minutes | 70 |
+
 ## 4. What this does not do
 
 It does not catch copiedOutsideVendor's kind (a gate that walks the tree), an intermittent crash, or a gate that breaks through a page or a second import.
