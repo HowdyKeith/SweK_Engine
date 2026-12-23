@@ -59,3 +59,55 @@ circuit to ask what training does with it, not a claim about the cell.
 144 trainings and 3 rechecks at about 2.5 minutes: about 6 core-hours. `node tools/ship/takeFlyEscapeLateJump.mjs run [--jobs N]`
 writes `brain/flyEscapeLateJumpRound.jsonl`, committed whole before `... read`. A resumed run is said in the result. The verdict
 will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-23, from `brain/flyEscapeLateJumpRound.jsonl` as committed unread at 97f63b45f; sha256 eeafdf8dd9cb...)
+The checks held: round 23's file as committed and passing its checks, 48 draws trained three ways each once and whole, and draw
+3501 of each arm the same twice. The run was at 2 jobs and was stopped once, at 29 of its 147 records, by a restart of the
+container; it was started again with the same command, which ran only the missing 118 (132.1 minutes). The part file was whole and
+was not read.
+
+* **S1, NOSTART**: the ranks sum to 2829.5 (the middle is 2328), 1 tie; exact two-sided p 1.893e-4.
+  `WITHOUT THE REFLEX START, TRAINING FINDS A BETTER TAKE-OFF FLY THAN ROUND 23'S`
+* **S2, NEAR**: 2362.5, 1 tie; p 0.807. `GIVEN THE TIME TO CONTACT, TRAINING CANNOT BE TOLD APART FROM ROUND 23'S`
+* **S3, BOTH**: 2881, no tie; p 3.428e-5.
+  `GIVEN THE TIME TO CONTACT AND NO REFLEX START, TRAINING FINDS A BETTER TAKE-OFF FLY THAN ROUND 23'S`
+* **M1, M2, M3**: 3, 1 and 0 of 48 above the model fly's 0.9587, the rest below; p 1.3e-10, 3.5e-13, 7.1e-15.
+  `WITHOUT THE REFLEX START, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+  `GIVEN THE TIME TO CONTACT, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+  `GIVEN THE TIME TO CONTACT AND NO REFLEX START, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+
+**Described, not tested** (flown again on the 200 audit lives, every score the same to the bit):
+
+| | mean | median | LOST | EARLY | LATE | a LATE fly's strike jump |
+|---|---|---|---|---|---|---|
+| round 23 | 0.9386 | 0.9353 | 0 | 24 | 24 | 4.39 cells |
+| NOSTART | 0.8744 | 0.9558 | 10 | 0 | 38 | 3.02 cells |
+| NEAR | 0.9372 | 0.9268 | 0 | 27 | 21 | 3.99 cells |
+| BOTH | 0.8710 | 0.9567 | 11 | 0 | 37 | 2.47 cells |
+
+**Against the expectations:** S1 BETTER (70): **came**. S2 CANNOT (53): **came**. S3 BETTER (72): **came**. M1 WORSE (94): **came**.
+M2 WORSE (94): **came**. M3 WORSE (88): **came**. LOST flies in NOSTART and BOTH, 6 to 18 in each, and none in NEAR (75): **came**
+(10, 11 and 0). The scratch trainings of section 1 had pointed at S1 and S3. On NEAR they had pointed the other way: 3 of the 4 were
+late, and of these 48 only 21 were.
+
+**What it says, and what it does not.**
+* The start decided it, not what the circuit was told. Of 96 trainings without the reflex start not one ended in the EARLY group;
+  with it, about half did (24 of 48 in round 23, 27 of 48 here), whether or not the circuit was given the time to contact.
+* **BETTER here is a word about the order of the scores, not about their mean, and the mean went down**: 0.8744 and 0.8710 against
+  0.9386, because about one training in five is lost. Someone who trains one fly and keeps it whatever comes does better, on
+  average, with the reflex start.
+* The model's lead is not explained away. The late flies are close under it (medians 0.9560 and 0.9568 against 0.9587) and still
+  below it nearly to a fly, and they jump at 2.5 to 3 cells where the model waits until 1.41.
+
+**Read after seeing the scores, and not tested:**
+* **The same ten draws are lost in NOSTART and BOTH** (3502, 3507, 3514, 3527, 3528, 3532, 3540, 3542, 3543, 3545), and 3529 in BOTH
+  as well. The draw sets the random network and the lives trained on, so a bad beginning is bad whichever number is told.
+* They are lost in two ways. Four (3507, 3532, 3542, 3543) never take off: 177 of 200 lives caught, the same 0.2840 in both arms,
+  their return flat at 0.27 from the first iteration to the last. The others flee everything: nothing catches them, they take off
+  at all 449 passes and hardly feed (0.63 to 0.79).
+* **Every lost fly shows in its own training return.** At the last iteration the lost flies' returns are 0.753 at most and the
+  others' 0.947 at least, in both arms. So a training could be thrown away and begun again without looking at a test score; whether
+  that gives a better fly on average than the reflex start, at the same cost, is a question for fresh draws.
+* Round 23's flies flown the same way: its 24 early ones jump at 13.46 cells and its 24 late ones at 4.39. The 8.9 cells of
+  rounds 26 and 33 is the mean of those two, and no group of flies jumps there.
+Of this circuit in this scene and this trainer; none of it is of the animal.

@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/flyEscapeLateJump-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/flyEscapeLateJump-selfcheck.mjs      (a few seconds; IT NEVER RUNS THE ROUND -- before the verdict it trains only on draw 900 with recipes of a few iterations and reads no record of the round's)
+// Run: node tools/ship/flyEscapeLateJump-selfcheck.mjs      (about half a minute; IT NEVER RUNS THE ROUND -- before the verdict it trains only on draw 900 with recipes of a few iterations and reads no record of the round's)
 //
 // THE GATE OF ESCAPE ROUND 34 OF THIS SERIES (registered in brain/FLY_ESCAPE_LATE_JUMP_WIP.md before tools/ship/flyEscapeLateJump.mjs and tools/ship/takeFlyEscapeLateJump.mjs existed): round 23's
 // real escape circuit trained without its reflex start, told the time to contact, and both.
@@ -10,6 +10,7 @@
 //   3  THE ARMS              which cells are told what, which arms start at the reflex, and round 23's own training to the bit when both are as round 23's
 //   4  THE RECORDS           made here on round 23's committed file: S and M BETTER, WORSE, CANNOT; broken sets refused
 //   5  THE COMMAND           it is this round's; no training of its draws, no read of its records
+//   6  THE VERDICT           the committed records, their words, what was read after seeing, the note and the backlog row
 // SABOTAGE LOG (2026-12-23, before any training of the round's draws; each in a private copy of the tree, restored by hash, this gate alone; rows red): J1 round 33's draws 4 | J2 the new number's gain 1 2 |
 //   J3 it without the noise 1 | J4 a noise draw of its own 4 | J5 over the last size 1 | J6 the option takes anything 1 | J7 a round drops the option 2 | J8 the size cells told it too 1 | J9 the LC4 cells
 //   keep the looming rate 2 | J10 NOSTART starts at the reflex 2 | J11 NEAR without its start 3 | J12 BOTH told the looming rate 2 | J13 the start one weight short 1 | J14 S the other way 2 | J15 M against
@@ -17,6 +18,11 @@
 //   read for all 2 | J23 the command's recheck another draw 1 | J24 the command skips an arm 1 | J25 an expectation moved 1 | J26 the correction taken out 1 | J27 the flights in the plain scene 1.
 //   TWO WENT 0 RED AT FIRST: J7 (a round whose scene never gave the number would have trained flies told nothing, and every row passed) and J27 (nothing flew the described flights). The row on the round's own
 //   scene and the row on flownOf were added for them, and both are red now.
+// SABOTAGE LOG OF THE VERDICT (2026-12-23, section 6; the same way): V1 a record's hash changed 3 (the file, the reading, and the section stops) | V2 S2's word made BETTER in the note 1 | V3 the note without
+//   its line on the mean 1 | V4 an expectation turned 1 | V5 the restart unsaid 1 | V6 a number of the table moved 1 | V7 the telling return moved 1 | V8 a lost draw left out 1 | V9 round 33's note without the
+//   addition 1 | V10 the row open again 1 | V11 the row without the caveat 1 | V12 the described flights in the plain scene 3 | V13 S against 47 of round 23's flies 3 | V14 a training after the marker 1 |
+//   V15 every fly flown as NOSTART 5 | V16 the results' commit wrong 1 | V17 round 23's late jump moved in the table 1. The row on the note's NUMBERS was added before these were run: the first draft of the
+//   section checked its words and would have let V6, V7, V8 and V17 by.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +33,8 @@ import { ReflexStart } from "../../brain/rl/reflexStart.mjs";
 import { EscapeEnv, NEAR_GAIN, RATE_NOISE } from "../../brain/rl/escapeEnv.mjs";
 import { VISUAL_INPUTS } from "./flyEscapeVision.mjs";
 import * as T from "../../brain/gfVisualTopology.mjs";
+import { flightOf } from "./flyEscapeModelJump.mjs";
+import { unpackWeights } from "./paintingFly.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
@@ -128,6 +136,57 @@ section(() => {
     const me = src("tools/ship/flyEscapeLateJump-selfcheck.mjs"), parts = me.split("// ==" + "= THE VERDICT"), pre = parts[0].replace(/\/\/.*$/gm, "");
     const calls = [...pre.matchAll(/(?:trainJob|trainOne)\(([^)]*)\)/g)].map((m) => m[1]);
     ok("!! BEFORE THE VERDICT THIS GATE TRAINS ONLY DRAW 900 WITH A FEW ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 3 && calls.every((x) => /OWN, (TINY|ten)/.test(x)) && !/path\.join\(ENG, C\.RESULTS\)/.test(pre) && !/import[^;]*child_process/.test(me), J(calls));
+});
+// === THE VERDICT (brain/FLY_ESCAPE_LATE_JUMP_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 97f63b45f before it was read, and is read here from the file; nine flies scored again, and every fly flown again for the described lines)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, r23, r23sha), of = (a) => lines.filter((r) => r.kind === "draw" && r.arm === a), rec = (a, s) => of(a).find((r) => r.s === s);
+    ok("!! the results file is the one the run wrote: 147 records, sha256 eeafdf8dd9cb...", lines.length === 147 && createHash("sha256").update(bytes).digest("hex") === "eeafdf8dd9cbeedf3d6e82f3fbb949e7fabf72b546f7b64d3c9b8fbb590a6418");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: round 23's file as committed and passing its checks; 48 draws trained 3 ways in the take-off scene, each once and whole; draw 3501 of each the same twice",
+        "round 23's 48: mean 0.9386; LOST 0, EARLY 24, LATE 24",
+        "NOSTART (48): mean 0.8744 median 0.9558 least 0.2840 most 0.9590; LOST 10, EARLY 0, LATE 38; a fly's mean caught 14.75, fed 0.8226",
+        "      described, flown again on the 200 audit lives (scores the same): a strike jump at 13.98 cells (1 LOST), none (EARLY), 3.02 cells (38 LATE)",
+        "S1 (against round 23's 48): ranks sum to 2829.5 (the middle is 2328), ties 1; exact two-sided p 1.893e-4",
+        "  WITHOUT THE REFLEX START, TRAINING FINDS A BETTER TAKE-OFF FLY THAN ROUND 23'S",
+        "M1 (against the model fly's 0.9587): 3 above, 45 below, 0 equal; exact two-sided p 1.313e-10",
+        "  WITHOUT THE REFLEX START, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "NEAR (48): mean 0.9372 median 0.9268 least 0.9183 most 0.9589; LOST 0, EARLY 27, LATE 21; a fly's mean caught 0.00, fed 0.8744",
+        "      described, flown again on the 200 audit lives (scores the same): a strike jump at none (LOST), 13.46 cells (27 EARLY), 3.99 cells (21 LATE)",
+        "S2 (against round 23's 48): ranks sum to 2362.5 (the middle is 2328), ties 1; exact two-sided p 8.070e-1",
+        "  GIVEN THE TIME TO CONTACT, TRAINING CANNOT BE TOLD APART FROM ROUND 23'S",
+        "M2 (against the model fly's 0.9587): 1 above, 47 below, 0 equal; exact two-sided p 3.482e-13",
+        "  GIVEN THE TIME TO CONTACT, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "BOTH (48): mean 0.8710 median 0.9567 least 0.2840 most 0.9579; LOST 11, EARLY 0, LATE 37; a fly's mean caught 14.75, fed 0.8157",
+        "      described, flown again on the 200 audit lives (scores the same): a strike jump at 13.98 cells (1 LOST), none (EARLY), 2.47 cells (37 LATE)",
+        "S3 (against round 23's 48): ranks sum to 2881 (the middle is 2328), ties 0; exact two-sided p 3.428e-5",
+        "  GIVEN THE TIME TO CONTACT AND NO REFLEX START, TRAINING FINDS A BETTER TAKE-OFF FLY THAN ROUND 23'S",
+        "M3 (against the model fly's 0.9587): 0 above, 48 below, 0 equal; exact two-sided p 7.105e-15",
+        "  GIVEN THE TIME TO CONTACT AND NO REFLEX START, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL"]), J(C.readingLines(R).slice(1, 3)));
+    ok("!! *** S1 AND S3 BETTER THAN ROUND 23'S (p 1.9e-4, 3.4e-5), S2 CANNOT BE TOLD (p 0.81) *** -- *** M1, M2, M3 WORSE THAN THE MODEL (3, 1 and 0 of 48 above) ***", J(C.ARMS.map((a) => C.WORDS.S[a].indexOf(R.arms[a].S.word))) === J([0, 2, 0]) && J(C.ARMS.map((a) => C.WORDS.M[a].indexOf(R.arms[a].M.word))) === J([1, 1, 1]) && J(C.ARMS.map((a) => R.arms[a].M.above)) === J([3, 1, 0]));
+    ok("!! AND THE MEAN WENT THE OTHER WAY, as the note says: both arms without the start are below round 23's mean, for 10 and 11 lost flies", R.arms.NOSTART.mean < 0.88 && R.arms.BOTH.mean < 0.88 && R.old.mean > 0.938 && J(C.ARMS.map((a) => C.GROUPS.map((g) => R.arms[a].groups[g]))) === J([[10, 0, 38], [0, 27, 21], [11, 0, 37]]));
+    const lost = (a) => of(a).filter((r) => C.groupOf(r.score) === "LOST"), ids = (a) => lost(a).map((r) => r.s).sort((x, y) => x - y), TEN = [3502, 3507, 3514, 3527, 3528, 3532, 3540, 3542, 3543, 3545], still = [3507, 3532, 3542, 3543], ret = (r) => r.history.at(-1).ret;
+    ok("!! AS THE NOTE SAYS, READ AFTER SEEING: the same ten draws are lost in both arms, 3529 in BOTH as well; four never take off (177 of 200 lives caught, the return flat), the rest take off at every pass and nothing catches them",
+        J(ids("NOSTART")) === J(TEN) && J(ids("BOTH")) === J([...TEN, 3529].sort((x, y) => x - y)) && ["NOSTART", "BOTH"].every((a) => lost(a).every((r) => (still.includes(r.s) ? r.caught === 177 && r.fledPass === 0 && r.history.every((h) => Math.abs(h.ret - 0.269) < 0.01) : r.caught === 0 && r.passes === 449 && r.fledPass === 449 && r.score > 0.63 && r.score < 0.79))));
+    const both = ["NOSTART", "BOTH"].flatMap(of), top = Math.max(...both.filter((r) => C.groupOf(r.score) === "LOST").map(ret)), low = Math.min(...both.filter((r) => C.groupOf(r.score) !== "LOST").map(ret));
+    ok("!! ... and every lost fly shows in its own training return at the last iteration: 0.753 at most, the others 0.947 at least", top.toFixed(3) === "0.753" && low.toFixed(3) === "0.947", `${top.toFixed(4)} ${low.toFixed(4)}`);
+    const old = r23.filter((r) => r.kind === "draw").map((r) => { const p = C.C23.ROUND.policyOf(r.arm, r.s); p.setParams(unpackWeights(r.weights)); return { r, f: flightOf((o) => p.act(o), C.C23.ROUND.AUDIT, {}) }; }), far = (g) => { const d = old.filter((x) => C.groupOf(x.r.score) === g && x.f.dist !== null).map((x) => x.f.dist); return `${d.length} ${(d.reduce((a, b) => a + b, 0) / d.length).toFixed(2)}`; };
+    ok("!! round 23's flies flown the same way, each its own score to the bit: the 24 early ones jump at 13.46 cells and the 24 late ones at 4.39", old.every((x) => x.f.score === x.r.score) && far("EARLY") === "24 13.46" && far("LATE") === "24 4.39", `${far("EARLY")}, ${far("LATE")}`);
+    ok("!! SCORED AGAIN AFTER THE READING (chosen before it: the first, middle and last draws of each arm): 3501, 3524 and 3548 give their scores again from their weights to the bit", C.ARMS.every((a) => [3501, 3524, 3548].every((s) => C.ROUND.auditScore(C.flyOf(rec(a, s))).score === rec(a, s).score)));
+    const flat = src("brain/FLY_ESCAPE_LATE_JUMP_WIP.md").replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the six words, the commit, the restart, that BETTER is not of the mean, every expectation against what came, and what was read after seeing",
+        flat.includes("## 7. The result") && C.ARMS.every((a) => res.includes(`\`${R.arms[a].S.word}\``) && res.includes(`\`${R.arms[a].M.word}\``)) && /97f63b45f/.test(res) && /stopped once, at 29 of its 147 records, by a restart of the container/.test(res) && /ran only the missing 118 \(132\.1 minutes\)/.test(res) &&
+        /\*\*BETTER here is a word about the order of the scores, not about their mean, and the mean went down\*\*/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res) &&
+        ["S1 BETTER \\(70\\)", "S2 CANNOT \\(53\\)", "S3 BETTER \\(72\\)", "M1 WORSE \\(94\\)", "M2 WORSE \\(94\\)", "M3 WORSE \\(88\\)", "none in NEAR \\(75\\)"].every((e) => new RegExp(e + ": \\*\\*came\\*\\*").test(res)));
+    const at = (g, x) => (x ? x.by[g].dist.toFixed(2) : "4.39");
+    ok("!! ... and its numbers are the records': the table, the three rank sums, how many beat the model, the two ways of being lost, the returns that tell them",
+        C.ARMS.every((a) => { const x = R.arms[a]; return res.includes(`| ${a} | ${x.mean.toFixed(4)} | ${x.median.toFixed(4)} | ${C.GROUPS.map((g) => x.groups[g]).join(" | ")} | ${at("LATE", x.flown)} cells |`) && res.includes(`${x.S.sumA}`); }) && res.includes("| round 23 | 0.9386 | 0.9353 | 0 | 24 | 24 | 4.39 cells |") &&
+        /3, 1 and 0 of 48 above the model fly's 0\.9587/.test(res) && res.includes(`(${TEN.join(", ")}), and 3529 in BOTH as well`) && res.includes(`Four (${still.join(", ")}) never take off: 177 of 200 lives caught`) && /take off at all 449 passes/.test(res) && res.includes(`the lost flies' returns are ${top.toFixed(3)} at most and the others' ${low.toFixed(3)} at least`) && /24 early ones jump at 13\.46 cells and its 24 late ones at 4\.39/.test(res));
+    ok("the notes of rounds 26 and 33 say that their 8.9 cells is the mean of two groups", ["brain/FLY_ESCAPE_MODEL_JUMP_WIP.md", "brain/FLY_ESCAPE_HOLD_WIP.md"].every((f) => /Added 2026-12-23, from round 34[^]*24 flies that jump at 13\.46 cells[^]*24 that jump at 4\.39/.test(src(f))));
+    const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-late-jump"')[1].split("},")[0];
+    ok("the backlog row is DONE, names section 7 and the results commit, the three words on round 23 and the model's, and that better is not of the mean", /blocker: "DONE -- read 2026-12-23 \(brain\/FLY_ESCAPE_LATE_JUMP_WIP\.md section 7, results 97f63b45f\)/.test(row) && C.ARMS.every((a) => row.includes(R.arms[a].S.word)) && /all three arms ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL/.test(row) && /Better is of the order, not the mean/.test(row) && /was TAKEN 2026-12-23/.test(row));
+    const post = src("tools/ship/flyEscapeLateJump-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it scores and flies flies from their weights and starts no process", !/train(?:Job|One)\((?!\\)/.test(post) && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 console.log(`\nflyEscapeLateJump-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);
