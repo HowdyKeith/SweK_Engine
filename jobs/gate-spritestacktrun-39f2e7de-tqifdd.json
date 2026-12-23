@@ -11,5 +11,6 @@
  "commit": "39f2e7de6ac488efa963875c45ca9ebc8eb9119b",
  "by": "vm",
  "timeoutS": 1500,
- "note": "Round T again: name the 4 stray pixels of the software half; the graphics card rows were read the first time"
+ "note": "Round T again: name the 4 stray pixels of the software half; the graphics card rows were read the first time",
+ "sig": "a1b12dc3d9228e2e055bd0168730fa16821f96029174a34fdac7eccb914f2f44"
 }
