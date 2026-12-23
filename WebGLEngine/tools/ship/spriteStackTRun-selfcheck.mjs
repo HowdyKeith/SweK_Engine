@@ -106,6 +106,8 @@ else {
         mechanics(r, "SwiftShader", 24);
         const pair = (l, ...ks) => Object.fromEntries(ks.map((k) => [k, sum(l, k)]));
         rows({ sw: { ...r, picture: pair(r.pictures, "differ", "ties"), whole: pair(r.whole, "pixels", "wrong") } }, /^T([AB]|U1|V[123])/);
+        ok("SwiftShader, held since the read of 21.10: with both fixes no policy has an unexplained pixel, the pixel texel alone leaves none in the wide world, no pixel of two frames differs from the CPU's, and without a fix there is something to remove", POLICY_IDS.every((p) => r.both[p].unexplained === 0 && r.off[p].unexplained > 0) && r.spreadPixel.unexplained === 0 && r.spread.unexplained > 0 && sum(r.whole, "wrong") === 0);
+        ok("SwiftShader, held since 21.10: every unexplained pixel without a fix is an edge pixel, and some are ties and some are not", POLICY_IDS.every((p) => r.off[p].edges === r.off[p].unexplained && r.off[p].ties > 0 && r.off[p].ties < r.off[p].unexplained));
         say("WORDS: " + tieWords(r, "SWIFTSHADER"));
     } catch (e) { ok("the software launch ran to its end", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
 

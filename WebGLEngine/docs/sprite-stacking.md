@@ -1265,3 +1265,10 @@ Frames 0 to 23. Unexplained pixels without and with the tie-break: exact 50 and 
 
 **TC1 to TC4 stay registered for the tie-break alone** and are read on the card as written; after 21.8 I expect TC1, TC2 and TC3 to miss. **TD1's page compares no fix with BOTH fixes**, if TV1 holds.
 **The failed mechanics check** is replaced, not loosened: where the CPU's answer does not change within 1/16 of a pixel, every changed pixel must show the CPU's winner, with no exceptions.
+
+### 21.10 The SwiftShader read of the second arm, once (2026-12-23)
+Unexplained pixels over 24 frames, no fix / tie-break / both: exact 50 / 32 / **0**, Q 55 / 32 / **0**, 4Q 44 / 32 / **0**, wide 35 / 32 / **0**.
+**TU1 HELD** (35 of 35 are edge pixels at 1/16 of a pixel), **TV1 HELD**, **TV2 HELD** (289 without, 0 with the pixel texel), **TV3 HELD** (0 of 1,843,200 pixels differ from the CPU's picture).
+So on SwiftShader the floor has two causes, ties in depth and texel edges, and the two fixes together leave nothing. The tie-break alone leaves most of it.
+**One thing TU1 does not cover:** with the stacks 30 apart, 77 of the 289 are NOT edge pixels at 1/16; the first is in the window's top row, where a quad is cut by the window's edge and the error is larger. The pixel texel removes those as well.
+**Counts here are small** (about two a frame pair, against 135 on the two cards), so the cards decide (TC, TU2, TV4, TV5). Not read yet.
