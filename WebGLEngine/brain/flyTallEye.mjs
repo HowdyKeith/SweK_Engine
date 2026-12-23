@@ -5,6 +5,7 @@
 // Then the flights that ask if a dive from straight overhead is seen now, and what the birch's shade costs. Pure: no node import, no DOM.
 "use strict";
 import * as F from "./flyEyeView.mjs";
+import * as B from "./flyEyeToFrame.mjs";
 import * as W from "./flyWide.mjs";
 import { evenJobs, measuredCells, makeEvenScreen, BROAD, EVEN_RUNS } from "./flyEven.mjs";
 import { netJobs, runNet, NET_RUNS } from "./flyTreeShade.mjs";
@@ -25,6 +26,9 @@ export function screenThrough(screen, eye, tall) {
 }
 /** Section 13's two screens for TALL's cell values: NOW (section 12's BROAD on the generic eye) and TALL. `cal`: brain/flyLatticeCalibration48Run.json. */
 export function tallScreens(tall, cal) { const cells = measuredCells(cal), eye = F.makeEye(); return { NOW: screenThrough(makeEvenScreen(eye, cells, BROAD.degPerPixel), eye, tall), TALL: makeEvenScreen(tall, cells, BROAD.degPerPixel) }; }
+
+/** What rain-garden.html needs: { eye (TALL), map (the model's own flat screen, as it is on the generic eye), wide (TALL's screen) }. */
+export function pageEye(cal) { const eye = makeTallEye(), own = F.makeEye(); return { eye, map: screenThrough({ map: B.makeFrameMap(own, "mosaic") }, own, eye).map, wide: tallScreens(eye, cal).TALL }; }
 
 // ---- the flights ------------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -12,6 +12,7 @@ import * as E from "../../brain/flyEven.mjs";
 import * as W from "../../brain/flyWide.mjs";
 import * as Y from "../../brain/flyRain.mjs";
 import * as F from "../../brain/flyEyeView.mjs";
+import * as B from "../../brain/flyEyeToFrame.mjs";
 import { netJobs, runNet, NET_RUNS } from "../../brain/flyTreeShade.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), note = fs.readFileSync(path.join(ENG, "brain", "FLY_RAIN_WORLD_WIP.md"), "utf8"), from = note.indexOf("\n## 13. "), to = note.indexOf("\n## 14. "), note13 = note.slice(from, to < 0 ? undefined : to);
@@ -25,6 +26,7 @@ ok("the field's limits are the paper's as the note quotes them", () => T.FIELD.f
 const S = T.tallScreens(tall, cal), kT = kitOf(tall, 16), kO = kitOf(own, 16), OLD = E.broadScreens(own, units, cal).BROAD, pick = (set, el) => ({ ...jobs.find((j) => j.set === set && (el === undefined || j.el === el)), seed: 7 });
 ok("NOW is the page's screen: three flights read through the taller eye give the generic eye's lines bit for bit; an eye that lacks a lens is refused", () => { const one = (k, s, j) => JSON.stringify(W.runWide(k, { X: s }, j)); return Object.keys(S).join() === "NOW,TALL" && [pick("DIVE", 75), pick("DIVE", 0), pick("PASS", 60)].every((j) => one(kT, S.NOW, j) === one(kO, OLD, j)) && throws(() => T.screenThrough(S.TALL, tall, own)); });
 ok("TALL has the same 88 cells at the same scale, every lens is on it, and it reaches straight up", () => { const s = S.TALL, r = (s.w - 1) / 2, g = E.BROAD.degPerPixel, o = (OLD.w - 1) / 2, seen = new Set(s.map.idx), up = s.map.idx[(r - Math.round(88 / g)) * s.w + r]; return s.units.length === 88 && s.units.every((u, i) => u.bodyId === OLD.units[i].bodyId && Math.abs(u.x - r - OLD.units[i].x + o) < 1e-9 && Math.abs(u.y - r - OLD.units[i].y + o) < 1e-9) && [...Array(tall.n).keys()].every((c) => seen.has(c)) && up >= 0 && all[up].el > 80 && OLD.map.idx[(o - Math.round(88 / g)) * OLD.w + o] === undefined; });
+ok("what the page is handed is this eye, TALL's screen, and the model's own flat screen as the generic eye fills it", () => { const p = T.pageEye(cal), m = B.makeFrameMap(own, "mosaic"), v = Float64Array.from(all, (q, c) => (c * 0.37) % 1), old = Float64Array.from({ length: own.n }, (_, c) => { for (let k = 0; k < tall.n; k++) if (own.ij[2 * c] === tall.ij[2 * k] && own.ij[2 * c + 1] === tall.ij[2 * k + 1]) return v[k]; return NaN; }), a = B.eyeFrame(p.map, v).data, b = B.eyeFrame(m, old).data; return p.eye.n === 886 && p.wide.w === S.TALL.w && p.wide.map.idx.every((x, i) => x === S.TALL.map.idx[i]) && a.length === b.length && a.every((x, i) => x === b[i]) && new Set(a).size > 50; });
 ok("a dive from straight overhead changes what TALL's cells see and wakes one of them; NOW's never", () => { const l = W.runWide(kT, S, pick("DIVE", 90)); return l.screens.TALL[A].at.length > 0 && l.screens.NOW[A].at.length === 0 || JSON.stringify(l.screens).slice(0, 200); });
 
 console.log(" 2 the flights");

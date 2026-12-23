@@ -1122,3 +1122,13 @@ Seeds 871 to 880; section 11's clear sky with the sun behind the tree and all it
 | Z8 | the card against the key, NET, PERCH and PERCH LOOM as stills: within section 8's bounds for its stills | 75 |
 
 **What will be done with it, said now.** The page gets it under the switch "Its shade", whatever the forecasts say, as it is what the sun does; what it costs the fly is said beside it.
+
+### 14.4 Seen, settled and added between the registration and the run
+
+Written before any registered seed was flown. No forecast, bound or set of 14.1 to 14.3 has moved.
+
+* **Z7 is a coin toss, and that was seen first.** On seed 7 (not registered) 400 parts were 0.0805 of the sun from the rays on average, against a line of 0.08, with a bias of 0.004. The worst are twigs lying along the shade of other twigs (0.6): both are far thinner than a square of the map, which can only say how much of the square is shaded and not whether it is the same strip.
+* Seed 7 flown once at 32 looks: every flight the same with the shade on the leaves as without, but for one spike on the branch at 10 m/s in the first 50 ms, before the fly is settled, which does not count.
+* It costs a page 2.6 ms more a step on this machine's processor (4.6 to 7.2 ms for the whole map), for putting the parts in order and adding up what each gets.
+* The stills of Z8 are frame 120 of NET, 60 of PERCH at 5 m/s and 190 of PERCH LOOM, all of seed 871 with the shade on the leaves.
+* For a person's view a flash of lightning fades slowly while the fly's is over at once; the leaves' shade is worked out with the fly's, so while it fades the leaves are shaded a little too much in the person's picture.
