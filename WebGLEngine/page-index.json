@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 531,
+ "count": 532,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1310,6 +1310,13 @@
    "t": "SweK &middot; FLIP/PIC Fluid (WebGPU)",
    "d": "",
    "g": "webgpu",
+   "p": 0
+  },
+  {
+   "f": "fly-avatar.html",
+   "t": "SweK &middot; Fly Avatar (a procedural fly, painted in software)",
+   "d": "A fruit fly built from rules (a tripod gait, a takeoff, a song, a groom), painted by a software ray-caster, that stands in the avatar corner and acts out what the host says, and replays what hand-written flies did in the escape environment.",
+   "g": "recentnew",
    "p": 0
   },
   {
