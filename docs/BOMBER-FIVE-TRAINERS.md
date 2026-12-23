@@ -92,3 +92,50 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Four trainers are not flown, nor these hands behind any sight but `green`, nor the hand gunner's rule against five. The two pilots trained to fight are not flown. It covers scale 2.
 
 **Cost:** 7680 fights of up to 240 s, about twenty minutes. The tool will be `tools/ship/bomberFiveTrainers.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-five-trainers.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberFiveTrainers.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 12 of the 60 fights. Thirty-four sabotages went red by name and are in the gate's header; one got through the first time and has a planted result of its own. The record was committed unread, then read once.
+
+**Valid: all 7680 fights.** No arm was unflyable and no bomber fell. Twenty-four were rammed, all head-on, on four of the seeds.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| pilot | setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|---|
+| **PD** | FLYNET5 | 68 (60) | 66 (62) | 61 (66) | 66 (62) | **261** | **yes** |
+| | GPUNET5 | 42 (86) | 57 (71) | 50 (77) | 68 (60) | **217** | **yes** |
+| | SHIPFLY5 | 51 (77) | 62 (66) | 55 (72) | 63 (65) | **231** | **yes** |
+| | SHIPGPU5 | 29 (99) | 34 (94) | 40 (87) | 47 (81) | **150** | **yes** |
+| | SHIPGPU3 (the page) | 6 (122) | 6 (122) | 7 (120) | 7 (121) | 26 | no |
+| **FLYER** | FLYNET5 | 48 (80) | 82 (46) | 72 (55) | 65 (63) | **267** | **yes** |
+| | GPUNET5 | 36 (92) | 55 (73) | 68 (59) | 44 (84) | **203** | **yes** |
+| | SHIPFLY5 | 44 (84) | 59 (69) | 68 (59) | 54 (74) | **225** | **yes** |
+| | SHIPGPU5 | 12 (116) | 39 (89) | 44 (83) | 33 (95) | 128 | yes, with nothing to spare |
+| | SHIPGPU3 (the page) | 2 (126) | 8 (120) | 7 (120) | 9 (119) | 26 | no |
+| **GFLYER** | FLYNET5 | 60 (68) | 83 (45) | 86 (39) | 79 (49) | **308** | **yes** |
+| | GPUNET5 | 38 (90) | 61 (67) | 67 (58) | 56 (72) | **222** | **yes** |
+| | SHIPFLY5 | 43 (85) | 71 (57) | 79 (46) | 61 (67) | **254** | **yes** |
+| | SHIPGPU5 | 6 (122) | 47 (81) | 42 (83) | 38 (90) | 133 | no |
+| | SHIPGPU3 (the page) | 1 (127) | 9 (119) | 11 (115) | 10 (118) | 31 | no |
+
+**THE READINGS:**
+1. **FIVE SUIT THE GUNNERS THE PAGE OPENS WITH:** 261, 267 and 308 of 512. Closest: GFLYER head-on, 39 surviving where 12 are needed.
+2. **AND THE GPU BRAIN'S TRAINED FOR THIS BOMBER:** 217, 203 and 222. Closest: FLYER from the beam, 36 down where 12 are needed.
+3. **AND THE FRUIT FLY'S TRAINED IN THE BATTLESHIP:** 231, 225 and 254. Closest: GFLYER from the beam, 43 down.
+4. "And the GPU Brain's trained in the battleship": **NOT SHOWN.** GFLYER brings down 6 of 128 from the beam, where 12 are needed.
+5. **FIVE HAVE FAR MORE OF A FIGHT THERE THAN THREE:** 150 against 26, 128 against 26 and 133 against 31.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 3 are shown, none of them near a limit:** the page could set five trainers when one of the five pilots flies against FLYNET, GPUNET or SHIPFLY.
+- **4 is not shown, with 5 shown:** five is still the number to set against SHIPGPU, since three have no fight at all and the page allows no more. The page should not call it fair. It is thinnest from the beam: 6 and 12 of 128 for the two pilots trained to fly.
+- **FLYER against SHIPGPU passes with nothing to spare,** 12 from the beam where 12 are needed and 128 in all where 128 are. It would need fresh seeds before anybody called it fair, and the page's change does not rest on it.
+- For PD this covers the two pilots on hand weights, which fly its fights.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):** against FLYNET, the gunners the page opens with, five trainers bring down a little more than half of the bombers: 51%, 52% and 60%.
+
+**Expectations against the outcome:**
+- Readings 1 (95), 2 (93), 3 (94) and 5 (92): shown.
+- Reading 4 (12): not shown, as expected.
+- No arm unflyable (95): held.

@@ -6053,7 +6053,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-five-trainers",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-FIVE-TRAINERS.md): five trainers of each pilot not trained to fight against the four trained gunners' hands behind the green sight, and three against the hardest, all four starts; seeds 12501-12628; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-FIVE-TRAINERS.md, RESULT): five trainers of each pilot not trained to fight are a fair fight against three of the four trained gunners' hands. Bombers down of 512 for the PD autopilot, the fruit fly and the GPU Brain trained to fly: against FLYNET, which the page opens with, 261, 267 and 308; GPUNET 217, 203 and 222; the battleship's fruit fly 231, 225 and 254. Against the battleship's GPU Brain 150, 128 and 133, where three bring down 26, 26 and 31: not fair for the GPU Brain trained to fly (6 of 128 from the beam) and with nothing to spare for the fruit fly. Not on the page yet: Keith's call",
         what: "The page keeps three trainers when a trained gunners' hand is picked while one of the five simpler pilots flies, and three have almost no fight against any of those hands.",
         how: "Registered: sixty arms at 128 seeds, no engine or page change; whether five trainers are a fair fight against each of the four hands for each pilot, and how much more of one than three, by rules written first.",
         why: "It is the main uneven fight left on the page for those pilots. On practice seeds five are fair against three of the four hands and on the edge against the GPU Brain's battleship one.",
