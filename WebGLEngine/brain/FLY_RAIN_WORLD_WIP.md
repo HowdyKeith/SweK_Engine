@@ -1087,6 +1087,37 @@ Seeds 851 to 860, sections 10 and 12's flights on NOW and TALL at once, with a d
 
 **What will be done with it, said now.** If Y1, Y2, Y3, Y4, Y5, Y7 and Y9 hold, TALL becomes the page's eye, with a dive button from straight overhead beside the one from 60. If only Y3 of them misses, TALL still becomes the page's eye (it sees 75 to 85 sooner) and the page says that straight overhead comes too late. Else the page stays as it is.
 
+### 13.5 RESULT (one run, 2026-12-23, `brain/fly_tall.json`, committed unread at 7c78ac15a)
+
+**With an eye that reaches the zenith the fly sees the dive from straight overhead: 10 of 10, where it was 0. It is a late escape. And the birch's shade costs more than was thought: 6 of 20 level attacks.** Eleven forecasts of thirteen held.
+
+| id | result | said |
+|---|---|---|
+| Y1 | **HELD** | from 45 and 60 up, in time: NOW 20, TALL 20 of 20 |
+| Y2 | **HELD** | from 75 and 85 up: NOW 10, TALL 20 of 20 |
+| Y3 | **HELD** | from 90 up: NOW 0, TALL 10 of 10 |
+| Y4 | **HELD** | level and from 30 up: 20 and 20 of 20 |
+| Y5 | **HELD** | passing, false: NOW 0, TALL 1 of 30 |
+| Y6 | **HELD** | leaving or gone, 60 up, false: 0 and 0 of 20 |
+| Y7 | **HELD** | nothing there, false: 0 and 0 of 50 |
+| Y8 | **HELD** | leaving or gone over water, false: 7 and 7 of 20 |
+| Y9 | **HELD** | at the perched fly: 10 and 10 of 10 |
+| Y10 | **HELD** | from the sides: 30 and 30 of 30 |
+| Y11 | **HELD** | from 75 up: TALL 5.2 frames sooner on average |
+| Y12 | **MISSED** | level under the birch with its shade: NOW 15, TALL 14 of 20 |
+| Y13 | **MISSED** | the same without the shade: NOW 20, TALL 20 of 20, so it costs 6 |
+
+By the rule of 13.4 TALL becomes the page's eye.
+
+**Looked at after the run (not registered).**
+
+* From straight overhead every first spike is at frame 205 with the predator 69.9 degrees wide, a tenth of a degree inside the line. The model as it is spikes one frame sooner, at 62. From 85 up it is 56 degrees wide, from 75 it is 35.
+* The dives are over dry ground in still air, so the ten seeds differ in the sky only and give the same frame: it is one flight seen ten times more than it is ten flights.
+* The one false alarm in PASS is at frame 6 of seed 859, level, with the predator 30 degrees wide at the very start.
+* In the shade, five of TALL's six misses have no calm spike at all, and one (seed 870) spikes at frame 7, long before the predator is near, and so is a false alarm. Where it does spike it is later: frame 202 in three flights, against 188 without the shade. The model without CALM spikes in all twenty, mostly far too early. So it reads as section 11.5 guessed: the moving patches keep the cells busy, CALM turns them down, and a predator then has to be larger. That is a reading of the numbers and was not tested.
+
+**What this does not say.** That a fly has these cells' blind end at the zenith or not: the highest measured cell of the right eye looks 69 degrees up and the left's 76, and both eyes together saw the dive sooner in 13.2. That 70 degrees is soon enough for a real fly to get away. Anything about dives in wind, rain or shade from above 45.
+
 ## 14. The birch's shade on its own leaves (registered 2026-12-23, before any of its code; section 13's run is under way and unread)
 
 **The question.** Section 11 put the birch's shade on the ground; its own leaves and wood are still all lit alike. Now each is lit by what of the sun gets to it, and as the wind moves the leaves above, its light flickers. The fly on its branch sits among them. Does that flicker set its looming cells off, and is a predator still seen through it?

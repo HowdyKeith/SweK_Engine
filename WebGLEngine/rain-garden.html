@@ -44,7 +44,7 @@
     <div class="controls">
       <label>Wind <input id="wind" type="range" min="0" max="15" step="1" value="4"> <b class="num" id="windv"></b></label>
       <label><input id="tree" type="checkbox" checked> A young birch</label>
-      <label title="Its leaves and wood throw their own shadow on the ground and the pond, softer the higher they are, while the sun is out."><input id="net" type="checkbox" checked> Its shade</label>
+      <label title="Its leaves and wood throw their shadow on the ground, the pond and each other, softer the higher they are, while the sun is out."><input id="net" type="checkbox" checked> Its shade</label>
       <label title="In the tests a swaying tree seen from the ground set off a false alarm in 4 of 70 flights, all in winds of 10 m/s or more. On its own branch, unless it gets used to motion, the fly has them almost without a break from 2 m/s up."><input id="perch" type="checkbox"> The fly sits on its branch</label>
       <label title="Its looming cells turn themselves down in a fifth of a second when a lot is moving, and back up in two. In the tests a fly on a swaying branch then had no false alarm in 50 flights once settled, and still fled every plain predator. It may startle in the first half second. Without this it hardly stops."><input id="calm" type="checkbox" checked> It gets used to motion</label>
       <label>Look at <select id="look"><option value="fly">the fly</option><option value="tree">the whole tree</option><option value="pond">the pond</option><option value="sky">the sky</option></select></label>
@@ -56,9 +56,9 @@
     </div>
     <div class="controls" id="send">
       <span>Send a predator</span>
-      <button data-k="loom">Coming at it</button><button data-k="loom" data-el="60" title="From 60 degrees up. The fly sees it coming only with the wide view on. From straight overhead it still would not.">Diving at it</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
+      <button data-k="loom">Coming at it</button><button data-k="loom" data-el="60" title="From 60 degrees up. The fly sees it coming only with the wide view on.">Diving at it</button><button data-k="loom" data-el="90" title="In the tests the fly fled this one every time, but late: the predator is by then 70 degrees wide, about four hundredths of a second away. It needs the wide view.">From straight above</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
       <label title="The predator darkens the ground where it hides the sun, and a little where it hides the sky. When the sun is behind a cloud only the second is left. On the dark pond it hardly shows: take the pond away to see it on the ground."><input id="shadow" type="checkbox" checked> Its shadow</label>
-      <label title="Puts the fly's looming cells where they were measured to look, on a screen that keeps angles true. In the tests the fly fled every dive from level to 75 degrees up with this on, and nothing that only passed by startled it. It is still blind straight overhead, and in the shade of leaves it missed 2 of 10 level attacks. Off: the model's own flat screen, which misses steep dives."><input id="wide" type="checkbox" checked> Wide view</label>
+      <label title="Puts the fly's looming cells where they were measured to look, on a screen that keeps angles true. In the tests the fly fled every dive with this on, from level to straight overhead, and 1 of 30 that only passed by startled it. In the moving shade of the birch it missed 6 of 20 level attacks. Off: the model's own flat screen, which misses steep dives."><input id="wide" type="checkbox" checked> Wide view</label>
     </div>
     <div class="controls">
       <label>Lightning <select id="storm"><option value="dusk">close by, at dusk (100 m)</option><option value="far">a kilometre off, at dusk</option><option value="afternoon">close by, in the afternoon (100 m)</option></select></label>
@@ -70,7 +70,7 @@
       <h2>Through the fly's right eye</h2>
       <canvas id="eye" width="712" height="640"></canvas>
       <label style="display:flex;gap:8px;margin-top:6px;font-size:12.5px"><input id="diff" type="checkbox"> Show only what is changing (15 times stronger)</label>
-      <p>757 lenses, one grey each; the fly's front is on the left. Drops are far finer than one lens, so rain is a faint flicker. A lightning flash fades slowly here, as in your picture; the fly gets the real one.</p>
+      <p>886 lenses, one grey each; the fly's front is on the left. They reach from straight up to 70 degrees down, as a real fly's do. Drops are far finer than one lens, so rain is a faint flicker. A lightning flash fades slowly here, as in your picture; the fly gets the real one.</p>
     </section>
     <section>
       <h2>Looming cells and the escape nerve</h2>
@@ -83,12 +83,11 @@
 <script type="module">
 import { requestDevice } from "/gfx/device.js";
 import * as F from "/brain/flyEyeView.mjs";
-import * as B from "/brain/flyEyeToFrame.mjs";
 import * as M from "/brain/flyEmdLplc2Gf.mjs";
 import * as L from "/brain/flyRainLife.mjs";
 import { POND } from "/world/pondWater.mjs";
 import { createRainEye } from "/brain/flyRainCard.mjs";
-import { makeEvenScreen, measuredCells, BROAD } from "/brain/flyEven.mjs";
+import { pageEye } from "/brain/flyTallEye.mjs";
 import { cameraFrame } from "/render/rainGardenGpu.mjs";
 const $ = (id) => document.getElementById(id), out = $("out"), stop = (why) => { $("stop").textContent = why; $("stop").style.display = "block"; for (const b of document.querySelectorAll("main button, main input, main select")) b.disabled = true; };
 const cam = { turn: 4.2, tilt: 0.09, far: 12 }; let paused = false, busy = false, slow = null, seen = null, shown = 0, last = performance.now(), owed = 0, marks = [], flashUntil = 0;
@@ -98,9 +97,9 @@ try {
   if (!navigator.gpu) throw new Error("This page draws with WebGPU, and this browser does not have it. A current Chrome, Edge or Safari does.");
   const off = document.createElement("canvas"); off.width = off.height = 16; const dev = await requestDevice(off, { backend: "webgpu", offscreen: true }), gpu = dev.gpu, ctx = out.getContext("webgpu"), format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => stop("The graphics card reported an error: " + e.error.message.slice(0, 300)));
-  const units = M.latticeUnits(await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), { side: "R" }).units, eye = F.makeEye(), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
+  const units = M.latticeUnits(await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), { side: "R" }).units, { eye, map, wide } = pageEye(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
   let draw = false, world = {}; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // someone who asked for less motion gets a flash a third as bright
-  const life = L.createRainLife({ shadeHere: true, units, map: B.makeFrameMap(eye, "mosaic"), wide: makeEvenScreen(eye, measuredCells(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), BROAD.degPerPixel), values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
+  const life = L.createRainLife({ shadeHere: true, units, map, wide, values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
     const s = life.state, Q = s.perched ? s.rest : P, e = $("look").value === "tree" && s.tree ? [s.tree.at[0], 98, s.tree.at[1]] : $("look").value === "pond" ? [POND.at[0], 0, POND.at[1]] : [Q.eye[0] - 0.3 * Q.f[0], Q.eye[1], Q.eye[2] - 0.3 * Q.f[2]], c = Math.cos(cam.tilt), at = [e[0] + cam.far * c * Math.cos(cam.turn), Math.max(0.4, e[1] + cam.far * Math.sin(cam.tilt)), e[2] + cam.far * c * Math.sin(cam.turn)];
     const sky = $("look").value === "sky", from = [Q.eye[0], 4, Q.eye[2]], lift = cam.tilt + 0.33, to = [from[0] - Math.cos(lift) * Math.cos(cam.turn), from[1] + Math.sin(lift), from[2] - Math.cos(lift) * Math.sin(cam.turn)];
     card.garden.encodeView(enc, ctx.getCurrentTexture().createView(), format, sky ? cameraFrame(from, to, 62, out.width / out.height) : cameraFrame(at, e, 42, out.width / out.height), out.height, { ...opts, flash: held && calm ? { ...held, ground: 0.3 * held.ground, cloud: 0.3 * held.cloud, glow: 0.3 * held.glow } : held, gain: $("bold").checked ? 6 : 1, bodies: L.flyBodies(P, performance.now() < flashUntil) });
@@ -118,8 +117,8 @@ try {
   const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.max(16, Math.round(out.clientWidth * d)), h = Math.max(16, Math.round(out.clientHeight * d)); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; } };
   const eyeC = $("eye").getContext("2d"), traceC = $("trace").getContext("2d");
   const paintEye = (v) => {
-    const W = 712, H = 640, s = 4.0; eyeC.fillStyle = "#0d131d"; eyeC.fillRect(0, 0, W, H); const diff = $("diff").checked; if (!slow) slow = Float64Array.from(v);
-    for (let c = 0; c < v.length; c++) { slow[c] += 0.05 * (v[c] - slow[c]); const g = Math.round(255 * Math.min(1, Math.max(0, diff ? 0.5 + 15 * (v[c] - slow[c]) : v[c]))); eyeC.fillStyle = `rgb(${g},${g},${g})`; eyeC.beginPath(); eyeC.arc(W / 2 + s * places[c][0], H / 2 - s * places[c][1], 10.6, 0, 6.2832); eyeC.fill(); }
+    const W = 712, H = 640, s = 3.65, x0 = W / 2 - 8.35 * s, y0 = H / 2 + 2.3 * s; eyeC.fillStyle = "#0d131d"; eyeC.fillRect(0, 0, W, H); const diff = $("diff").checked; if (!slow) slow = Float64Array.from(v);
+    for (let c = 0; c < v.length; c++) { slow[c] += 0.05 * (v[c] - slow[c]); const g = Math.round(255 * Math.min(1, Math.max(0, diff ? 0.5 + 15 * (v[c] - slow[c]) : v[c]))); eyeC.fillStyle = `rgb(${g},${g},${g})`; eyeC.beginPath(); eyeC.arc(x0 + s * places[c][0], y0 - s * places[c][1], 9.7, 0, 6.2832); eyeC.fill(); }
   };
   const paintTrace = (tr) => {
     const W = 712, H = 210; traceC.fillStyle = "#0d131d"; traceC.fillRect(0, 0, W, H); const x = (i) => W - (tr.length - i) * (W / L.LIFE.keep), line = (f, col) => { traceC.strokeStyle = col; traceC.lineWidth = 2.4; traceC.beginPath(); tr.forEach((r, i) => traceC.lineTo(x(i), f(r))); traceC.stroke(); };
