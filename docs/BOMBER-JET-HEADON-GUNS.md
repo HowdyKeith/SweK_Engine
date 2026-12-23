@@ -115,3 +115,42 @@ Every setup is the page's own fight, at scale 2, from `beam`, `stern`, `head-on`
 **What it will not say.** It covers scale 2. A 900 m reach against trainers is not flown, nor are faster turrets. The same calculation aims the space battleship's guns and other ships', which have not been looked at: whether fast targets silence them too is a question of its own.
 
 **Cost:** 4096 fights of up to 300 s, about six minutes. The tool will be `tools/ship/bomberJetHeadonGuns.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-jet-headon-guns.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberJetHeadonGuns.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it PAGE and FIX lost the bomber from every start but behind, and BOTH only in the mixed one. The option was built as registered. With it off, all 307 gates that reach the two engine files pass, so nothing flown before moves. Nine sabotages of the option and twenty-two of the tool went red by name; two first went unnoticed, and the gates were extended before the round. The record was committed unread, then read once.
+
+**Valid: all 4096 fights.** No arm was unflyable. Three bombers were rammed, all by trainers head-on.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | jets shot down head-on, of 256 | fair? |
+|---|---|---|---|---|---|---|---|
+| PAGE: 2 jets, `green`, FLYNET | 39 (89) | 112 (16) | 109 (19) | 86 (42) | **346** | 0 | yes |
+| FIX: the lead carried on | 39 (89) | 112 (16) | 108 (20) | 86 (42) | 345 | 2 | yes |
+| REACH: 900 m, the lead as it is | 29 (99) | 91 (37) | 109 (19) | 68 (60) | 297 | 0 | yes |
+| **BOTH** | 30 (98) | 90 (38) | **79** (49) | 68 (60) | **267** | **118** | **yes** |
+| RULE: 2 jets, `regular`, the rule | 33 (95) | 99 (29) | 109 (19) | 72 (56) | 313 | 0 | yes |
+| **RULEBOTH** | 29 (99) | 94 (34) | **68** (60) | 63 (65) | **254** | **134** | **yes** |
+| FLY3FIX: 3 fruit fly trainers, the fix alone | 62 (66) | 64 (64) | 38 (88) | 49 (79) | 213 | | yes |
+| BRAIN3FIX: 3 GPU Brain trainers, the fix alone | 40 (88) | 85 (43) | 89 (38) | 51 (77) | 265 | | yes |
+
+**THE READINGS:**
+1. **THE CALCULATION IS WHAT SILENCES THE GUNS.** Head-on, seeing twice as far shoots down no jet while the calculation gives up, and 118 of 256 once it does not.
+2. **FIXING IT ALONE CHANGES LITTLE:** 109 and 108 of 128 bombers down head-on.
+3. **HEAD-ON OPENS UP FOR THE BOMBER:** 109 down on the page, 79 with both.
+4. **THE JET FIGHT STAYS FAIR.** Closest: the beam, 30 down where 12 are needed.
+5. **THE JET FIGHT IS MORE EVEN:** 267 of 512 down, 11 from even, against 346, 90 from even.
+6. **THE RULE'S GUNNERS GAIN TOO:** head-on 109 to 68, and 254 of 512 in all, 2 from even.
+7. **THE FIX LEAVES THE TRAINERS' FIGHTS FAIR.** Closest: the fruit fly head-on, 38 down.
+
+**What it means (per the meaning written first).**
+- **1 is shown:** the cause is a fault in the engine and not a property of the fight. It is worth mending whatever else is decided.
+- **3, 4 and 5 are shown:** the page's jets could meet gunners with the fix and a 900 m reach. It is the evenest jet fight of any round, and no start is near a limit.
+- **7 is shown:** the fix could be on for every fight of the bomber's.
+- **Each change has its own part.** The longer reach is what helps from behind, from the beam and in the mixed start (REACH). The fix adds nothing there and is what opens head-on: BOTH against REACH, 30 fewer bombers down in all, every one of them head-on, give or take one.
+- Making either the default, for the page or for the engine, is Keith's call.
+
+**Expectations against the outcome:**
+- Readings 1 (96), 2 (80), 3 (85), 4 (82), 5 (96), 6 (75) and 7 (90): shown.
+- No arm unflyable (94): held.
