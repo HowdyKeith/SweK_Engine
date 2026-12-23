@@ -32,6 +32,7 @@
 "use strict";
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
+import { cleanSignal } from "./aiFeeling.mjs";
 
 export const MODES = [
     { id: "svg", label: "\ud83e\udd16", title: "SweK robot (SVG) — cheap, always available, turns red on errors", kind: "svg" },
@@ -298,6 +299,9 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         });
         // the spoken ticker drives the jaw the same way it drives the SVG robot's setTalking()
         window.addEventListener("swek:talking", (e) => relay({ type: "swek:talking", on: !!(e && e.detail && e.detail.on) }));
+        // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
+        // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
+        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling }); });
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {

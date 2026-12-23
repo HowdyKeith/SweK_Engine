@@ -28,8 +28,8 @@
   component, with only its TypeScript types erased (see LICENSE and PROVENANCE.txt there).
 
   This page is the "Visi" choice in ui/avatarSwitch.js (embed=1). What moves the face is ui/visiDrive.mjs: the voice
-  layer's engine:* events on this window when the page is opened by itself, and in the avatar panel the two messages
-  ui/avatarSwitch.js relays into its frame (swek:talking, swek:move). Standalone, the buttons below set each one by
+  layer's engine:* events on this window when the page is opened by itself, and in the avatar panel the three messages
+  ui/avatarSwitch.js relays into its frame (swek:talking, swek:move, and swek:ai, the feeling the AI named for its reply). Standalone, the buttons below set each one by
   hand; the character picked here is the one the avatar panel shows next time it opens this choice.
 -->
 <canvas id="stage" role="img" aria-label="A figure with two glowing eyes"></canvas>
@@ -48,6 +48,7 @@ import { FEELING_NAMES } from "/vendor/visi/feelings.mjs";
 import { nearestFeeling } from "/vendor/visi/pad.mjs";
 import { FIGURE_NAMES } from "/vendor/visi/parts/figure.mjs";
 import { createVisiDrive } from "/ui/visiDrive.mjs";
+import { cleanSignal } from "/ui/aiFeeling.mjs";
 
 if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
 const $ = (id) => document.getElementById(id);
@@ -78,11 +79,12 @@ if (view) {
     addEventListener("engine:voiceTranscript", () => drive.transcript());
     addEventListener("engine:voiceReply", () => drive.reply(performance.now()));
     addEventListener("engine:voiceError", () => drive.error());
-    // ui/avatarSwitch.js's relay: same origin only, two message types, a move name or a boolean
+    // ui/avatarSwitch.js's relay: same origin only, three message types: a move name, a boolean, or words from ui/aiFeeling.mjs's lists
     addEventListener("message", (e) => {
         if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
         if (e.data.type === "swek:talking") drive.talking(!!e.data.on);
         else if (e.data.type === "swek:move" && typeof e.data.move === "string") drive.move(e.data.move);
+        else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) drive.ai(sig, performance.now()); }
     });
     setInterval(() => drive.tick(performance.now()), 100);
 
