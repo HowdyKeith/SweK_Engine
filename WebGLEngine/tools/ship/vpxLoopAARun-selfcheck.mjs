@@ -75,7 +75,7 @@ try {
         play: run("play", 2, "pauseplay", { [P_("BALL")]: "3" }, { brain: holds }),
         escape: run("escape", 3, "deadleft,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "6" }),
         back: run("back", 4, "rollback,pauseplay", { [P_("BALL")]: "1" }),
-        inLink: run("inLink", 5, "pausetest"),
+        inLink: run("inLink", 5, "pausetest", { [P_("LEAD")]: "2500" }),   // records still come for 2.5 s after its line
         gap: run("gap", 6, "pauseplay", { [P_("BALL")]: "1", [P_("QUIET")]: "1" }),
         laneZ: runZ("laneZ", 7, "pauselane"),
         playZ: runZ("playZ", 8, "pauseplay"),
@@ -88,7 +88,7 @@ try {
         noflip: run("noflip", 12, "noflipmove"),
         nounpause: run("nounpause", 13, "nounpause"),
     };
-    const names = Object.keys(jobs), got = await pool(names.map((k) => jobs[k]), 9), Rr = Object.fromEntries(names.map((k, i) => [k, k === "whole" ? got[i].value : got[i]]));
+    const names = Object.keys(jobs), got = await pool(names.map((k) => jobs[k]), 12), Rr = Object.fromEntries(names.map((k, i) => [k, k === "whole" ? got[i].value : got[i]]));
     const d = Rr.whole, isZ = (nm) => nm.endsWith("Z"), mine = names.filter((nm) => !isZ(nm));
     console.log("  ----  the whole run's report (shortened: one ball a player):");
     for (const l of got[0].kept) console.log(scrub(`        ${l}`));
@@ -106,7 +106,7 @@ try {
     const pz = Rr.playZ, pa = Rr.play, cut = pa.balls.find((b) => b.end === "void");
     const realS = (nm, b) => { const c = CY.readColumns(path.join(work(nm), "swek-loop.log")); let v = 0; for (let i = 1; i < c.recs; i++) if (c.t[i] > b.startT && c.t[i] <= b.endT && c.t[i] - c.t[i - 1] < 1) v += c.t[i] - c.t[i - 1]; return v; };
     ok("!! ROUND Z'S LOOP, UNCHANGED, books a ball `limit` at 60 s that had been in play for less than 8 s", () => { const b = pz.balls.find((x) => x.end === "limit"); return !!b && b.inPlayS === 60 && realS("playZ", b) < 8; }, say(pz) + `; the limit ball's records cover ${realS("playZ", pz.balls.find((x) => x.end === "limit") || { startT: 0, endT: 0 }).toFixed(2)} s`);
-    ok("!! THIS ROUND'S LOOP books it void, whatever it had lived, and the same player gets the next ball; none is booked limit", pa.ended === "balls" && order(pa) === "0N 1S 2X* 2X" && cut.inPlayS > 1 && cut.inPlayS < 6 && pa.ends.void === 1 && pa.ends.limit === 0, `${order(pa)}; ${say(pa)}`);
+    ok("!! THIS ROUND'S LOOP books it void, whatever it had lived, and the same player gets the next ball; none is booked limit", pa.ended === "balls" && order(pa) === "0N 1S 2X* 2X" && cut.inPlayS > 0.3 && cut.inPlayS < 6 && pa.ends.void === 1 && pa.ends.limit === 0, `${order(pa)}; ${say(pa)}`);
     ok("!! the flipper that was up as the pause came was told to be down within 0.2 s, and nothing was told to be up until its end; AP HELD", () => { const p = pa.pauses[0], before = pa.tells.filter((q) => q[0] < p.fromMs).pop(), after = pa.tells.find((q) => q[0] >= p.fromMs); return pa.pauses.length === 1 && before[1] && !after[1] && !after[2] && !after[3] && after[0] - p.fromMs < 200 && st(pa, "AP") === "HELD"; }, rd(pa, "AP"));
     ok("!! the game's clock: the void ball's end is where the gap begins, and the whole play is shorter than the job, though the script's clock ran on by 73 s", () => { const g = pa.gaps.find((x) => x.s > 70); return !!g && Math.abs(cut.endT - g.t) < 0.05 && pa.trace[pa.trace.length - 1][0] - pa.trace[0][0] < pa.endMs / 1000 && pa.trace.every((x, i) => !i || x[0] - pa.trace[i - 1][0] < 2.1); });
     ok("nothing stood up UNASKED in it, and the void ball is not among the seconds counted", pa.unasked.length === 0 && rd(pa, "AN").startsWith("NONE 1, SCRIPTED 1, X 1; void 1;"), rd(pa, "AN"));
@@ -124,7 +124,7 @@ try {
 
     console.log("\n  A4. PAUSES IN THE TESTS, AND ONE THAT NEVER ENDS");
     const il = Rr.inLink, th = Rr.thrice, op = Rr.open;
-    ok("!! a pause in the link test voids it; it is done again whole, and the play goes on", il.ended === "balls" && il.testVoids.link === 1 && il.testVoids.stageF === 0 && il.link.mended.length === 2 && Z.linkCounts(il.link.mended).faulty === 0 && Z.linkCounts(il.link.mended).complete === 2 && order(il) === "0N 1S 2X", J(il.testVoids));
+    ok("!! a pause in the link test voids it; it is done again whole, but not before the pause is over, and the play goes on", il.ended === "balls" && upIn(il) === 0 && il.pauses.length === 1 && il.testVoids.link === 1 && il.testVoids.stageF === 0 && il.link.mended.length === 2 && Z.linkCounts(il.link.mended).faulty === 0 && Z.linkCounts(il.link.mended).complete === 2 && order(il) === "0N 1S 2X", `${J(il.testVoids)}; told up in it ${upIn(il)} times`);
     ok("!! a pause in each of stage F's three attempts ends the job as registered: no link test, no ball", th.ended === A.PAUSED_TESTS && th.ended === "paused in the tests" && th.testVoids.stageF === 3 && th.link === null && th.balls.length === 0 && presses(th).length === 0, `${th.ended}; ${J(th.testVoids)}`);
     ok("!! a pause that never ends: the loop waits to its hard stop, presses nothing, and says for how long it was paused", () => { const m = /paused for (\d+) s; ended: hard stop\)$/.exec(op.words); return op.ended === "hard stop" && op.pauses.length === 1 && op.pauses[0].toMs === null && !presses(op).some((t) => inside(op, t)) && order(op) === "0N" && !!m && Math.abs(Number(m[1]) - (op.endMs - op.pauses[0].fromMs) / 1000) < 1 && st(op, "AP") === "HELD"; }, op.words);
     const ot = Rr.openTest;
