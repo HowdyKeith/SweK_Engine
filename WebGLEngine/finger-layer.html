@@ -4,9 +4,10 @@
      lays a hand motion over the body clip: it takes the 15 finger joints of a hand and leaves the other joints to the body clip. tools/ship/fingerLayer-selfcheck.mjs is the gate.
      "By joint name only" shows what happens without retargeting: the two rigs name their joints alike and hold the hand a quarter turn apart, so the fingers bend sideways.
      YOUR OWN HANDS: "Use my camera" starts face/MediaPipeHandTracker.js, and render/handPose.mjs turns its 21 points a hand into the same 15 joints (tools/ship/handPose-selfcheck.mjs).
-     The palm's turn goes to the wrist through render/armPose.mjs, which raises the arm to carry it; a box turns that off, and the arm is then the body clip's.
+     The palm's turn goes to the wrist through render/armPose.mjs, which raises the arm to carry it to where your hand is in the picture; a box turns that off, and the arm is then the body clip's.
      Nothing asks for the camera before that button; MediaPipe (about 18 MB) is then loaded from its CDN and runs in this page, and the picture goes nowhere.
-     NOT DONE, said plainly: the raised hand turns and does not move about with yours; the emotes' props, so a clip that holds one mimes it; handcraft's wrist clips. -->
+     THINGS TO PICK UP: the tracker's pinch metric (or a fist) closes the character's hand on what its fingertips cover as you see them; render/handGrab.mjs, gate tools/ship/handGrab-selfcheck.mjs.
+     NOT DONE, said plainly: the emotes' props, so a clip that holds one mimes it; handcraft's wrist clips. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +42,7 @@
 <div id="stage"><div id="msg" role="status">Loading the character and the hand motions (20 MB)&hellip;</div></div>
 <div id="panel">
   <h1>Finger Layer</h1>
-  <p>The body plays one clip. A hand motion takes over the fingers and nothing else. In front of a camera, your own hand moves the fingers and the arm.</p>
+  <p>The body plays one clip. A hand motion takes over the fingers and nothing else. In front of a camera, your own hand moves the fingers, and the arm goes where your hand goes.</p>
   <fieldset><legend>Body</legend><label class="f" for="body">Clip<select id="body" disabled></select></label></fieldset>
   <fieldset><legend>Fingers</legend>
     <label class="f" for="hand">Hand motion<select id="hand" disabled></select></label>
@@ -52,11 +53,12 @@
   <fieldset><legend>Your hands</legend>
     <div class="row"><button id="cam" aria-pressed="false" disabled>Use my camera</button><button id="demo" aria-pressed="false" disabled>Show sample hands</button></div>
     <label class="c"><input type="checkbox" id="mirror" checked disabled> As a mirror: my right hand moves its left</label>
-    <label class="c"><input type="checkbox" id="wrist" checked disabled> Raise the arm and turn the wrist too</label>
+    <label class="c"><input type="checkbox" id="wrist" checked disabled> The arm and wrist follow too</label>
+    <label class="c"><input type="checkbox" id="things" disabled> Things to pick up: pinch one, or close your hand on it</label>
     <p class="say" id="live" role="status"></p>
   </fieldset>
   <fieldset><legend>View</legend>
-    <div class="row" role="group" aria-label="View"><button id="viewB" aria-pressed="true">Body</button><button id="viewL" aria-pressed="false">Left hand</button><button id="viewR" aria-pressed="false">Right hand</button></div>
+    <div class="row" role="group" aria-label="View"><button id="viewB" aria-pressed="true">Body</button><button id="viewF" aria-pressed="false">Front</button><button id="viewL" aria-pressed="false">Left hand</button><button id="viewR" aria-pressed="false">Right hand</button></div>
     <div class="row"><button id="play">Pause</button><button id="slow" aria-pressed="false">Quarter speed</button></div>
   </fieldset>
   <p id="state" role="status"></p>
@@ -69,6 +71,7 @@ import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import * as FL from "/render/fingerLayer.mjs";
 import { LiveHands } from "/render/handPose.mjs";
 import { armSolver, RaisedArm } from "/render/armPose.mjs";
+import { HandGrab, fourThings } from "/render/handGrab.mjs";
 
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), stage = $("stage");
 const get = async (url, as) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r[as](); };
@@ -89,12 +92,12 @@ const target = new THREE.Vector3(), was = new THREE.Vector3(), pressed = (ids, o
 const sidesNow = () => (side === "b" ? FL.SIDES : [side]);
 
 function frameView(v) {
-  view = v; pressed(["viewB", "viewL", "viewR"], { b: "viewB", l: "viewL", r: "viewR" }[v]);
-  if (v === "b") { target.set(0, 0.9, 0); camera.position.set(3.4, 1.35, 1.1); }
+  view = v; pressed(["viewB", "viewF", "viewL", "viewR"], { b: "viewB", f: "viewF", l: "viewL", r: "viewR" }[v]);
+  if (v === "b") { target.set(0, 0.9, 0); camera.position.set(3.4, 1.35, 1.1); } else if (v === "f") { target.set(0, 1.28, 0); camera.position.set(2.3, 1.36, 0); }
   else { gltf.scene.getObjectByName(`middle_01_${v}`).getWorldPosition(target); camera.position.copy(target).add(new THREE.Vector3(0.42, 0.12, v === "l" ? -0.22 : 0.22)); }
   was.copy(target); controls.target.copy(target); controls.update();
 }
-function follow() { if (view === "b") return; gltf.scene.getObjectByName(`middle_01_${view}`).getWorldPosition(target); const d = target.clone().sub(was); camera.position.add(d); controls.target.add(d); was.copy(target); }
+function follow() { if (view === "b" || view === "f") return; gltf.scene.getObjectByName(`middle_01_${view}`).getWorldPosition(target); const d = target.clone().sub(was); camera.position.add(d); controls.target.add(d); was.copy(target); }
 function layFingers(fade, only = FL.SIDES) {
   const id = $("hand").value, naive = $("naive").checked;
   for (const s of only) if (live.has(s)) continue; else if (id && sidesNow().includes(s)) layer.lay(s, naive ? FL.byNameClip(hands, id, s) : sources[s].clip(id), { fade }); else layer.lift(s, { fade });
@@ -108,8 +111,22 @@ function layFingers(fade, only = FL.SIDES) {
 // Your hands: a camera or the sample poses, one at a time, feeding the same LiveHands
 let feed = null, tracker = null, samples = null, shown = -1, shownFor = 0;
 const say = (text) => { $("live").textContent = text; }, showFeed = () => { for (const id of ["cam", "demo"]) $(id).setAttribute("aria-pressed", String(feed === id)); $("cam").textContent = feed === "cam" ? "Stop the camera" : "Use my camera"; };
-const follows = () => { const on = FL.SIDES.filter((s) => live.has(s)).map((s) => ({ l: "left", r: "right" }[s])); if (feed) say(on.length ? `Moving the character's ${on.join(" and ")} hand${on.length > 1 ? "s" : ""}.` : feed === "cam" ? "Looking for a hand. Hold one up, palm to the camera." : ""); };
-function stopFeed() { if (tracker) { tracker.stop(); tracker = null; } feed = null; live.clear(); showFeed(); say(""); }
+// Things to pick up: your pinch, as the tracker's metric has it, closes the character's hand on what its fingertips cover
+let grab = null, pinches = null; const tips = {}, held = () => FL.SIDES.map((s) => grab.holding(s)?.name).filter(Boolean);
+function showThings(on) {
+  if (on && !grab) { grab = new HandGrab(fourThings(), { onTake: () => follows(), onDrop: () => follows() }); for (const t of grab.things) gltf.scene.add(t.object); for (const s of FL.SIDES) tips[s] = ["thumb_03", "index_03"].map((n) => gltf.scene.getObjectByName(`${n}_${s}`)); }
+  if (!grab) return; grab.reset(); for (const t of grab.things) t.object.visible = on; if (on) { if (!$("wrist").checked) { $("wrist").checked = true; $("wrist").onchange(); } if (view === "b") frameView("f"); } follows();
+}
+/** After the arms are posed: between the character's fingertips, and what they hold. */
+function pickUp(dt) {
+  gltf.scene.updateMatrixWorld(true);
+  for (const s of FL.SIDES) { const up = live.has(s) && $("wrist").checked, at = up && tips[s].map((n) => n.localToWorld(new THREE.Vector3(0.018, 0, 0))), hand = up && pinches?.hands[live.from(s)];
+    grab.update(s, up ? { at: at[0].add(at[1]).multiplyScalar(0.5), turn: live.palm(s), pinch: hand ? hand.pinch.active || hand.fist : grab.hands[s].pinched } : null, camera.position, dt); }
+  for (const t of grab.things) t.object.material.emissiveIntensity = FL.SIDES.some((s) => grab.hands[s].over === t) ? 0.55 : 0.12;
+}
+const follows = () => { const on = FL.SIDES.filter((s) => live.has(s)).map((s) => ({ l: "left", r: "right" }[s])); const has = grab && $("things").checked ? held() : [];
+  if (feed) say(on.length ? `Moving the character's ${on.join(" and ")} hand${on.length > 1 ? "s" : ""}.` + (has.length ? ` Holding the ${has.join(" and the ")}.` : feed === "cam" && $("things").checked ? " Pinch a thing to take it, and open your fingers to leave it." : "") : feed === "cam" ? "Looking for a hand. Hold one up, palm to the camera." : ""); };
+function stopFeed() { if (tracker) { tracker.stop(); tracker = null; } feed = pinches = null; live.clear(); showFeed(); say(""); }
 async function startCamera() {
   stopFeed(); feed = "cam"; showFeed(); say("Starting: your browser asks for the camera, then MediaPipe loads (about 18 MB the first time)\u2026");
   const { MediaPipeHandTracker } = await import("/face/MediaPipeHandTracker.js"), mine = tracker = new MediaPipeHandTracker({ previewSide: "left" });
@@ -117,7 +134,7 @@ async function startCamera() {
     say(e?.name === "NotAllowedError" ? "The camera was not allowed. You can allow it for this page in your browser and press again." : e?.name === "NotFoundError" ? "No camera was found." : !navigator.mediaDevices ? "This browser gives a camera only to a page opened on localhost or over https." : "Could not start: " + (e?.message || e)); return; }
   if (tracker !== mine) { mine.stop(); return; }   // stopped while it was loading
   mine.showPreview(true); follows();
-  mine.onUpdate((_, result) => { const f = mine.frameSize(); if (f) live.see(result, f.width, f.height); });
+  mine.onUpdate((metrics, result) => { const f = mine.frameSize(); pinches = metrics; if (f) live.see(result, f.width, f.height); });
 }
 async function startSamples() {
   stopFeed(); feed = "demo"; showFeed(); samples ??= (await get("/render/handPoseSamples.json", "json")).poses; shown = -1; shownFor = Infinity;
@@ -130,9 +147,10 @@ function moveHands(dt) {
 /** One frame of the character: the body clip and the layers, then the arms of the hands a camera has, raised and let down over a third of a second. */
 function frame(dt, seconds) {
   for (const a of arms) a.before(); layer.update(seconds);
-  for (const a of arms) { const up = live.has(a.side) && $("wrist").checked; a.weight = Math.min(1, Math.max(0, a.weight + (up ? dt : -dt) / 0.35)); a.after(HELD[a.side], live.palm(a.side), dt); }
+  for (const a of arms) { const up = live.has(a.side) && $("wrist").checked; a.weight = Math.min(1, Math.max(0, a.weight + (up ? dt : -dt) / 0.35)); a.after(live.place(a.side), live.palm(a.side), dt); }
+  if (grab && $("things").checked) pickUp(dt);
 }
-const HELD = { l: new THREE.Vector3(0.22, 1.25, -0.29), r: new THREE.Vector3(0.22, 1.25, 0.29) }, moving = () => feed || arms.some((a) => a.weight > 0);
+const moving = () => feed || arms.some((a) => a.weight > 0);
 const playBody = () => { layer.playBody(gltf.animations.find((a) => a.name === $("body").value)); };
 
 try {
@@ -152,18 +170,19 @@ try {
   const pick = (id, v, d) => { $(id).value = v ?? d; if ($(id).selectedIndex < 0) $(id).value = d; };
   pick("body", q.get("body"), "PerfectTen"); pick("hand", q.get("hand"), "Ripple"); side = ["l", "r", "b"].includes(q.get("side")) ? q.get("side") : "b"; $("naive").checked = q.has("naive");
   pressed(["sideL", "sideR", "sideB"], { l: "sideL", r: "sideR", b: "sideB" }[side]);
-  for (const id of ["body", "hand", "sideL", "sideR", "sideB", "naive", "cam", "demo", "mirror", "wrist"]) $(id).disabled = false;
+  for (const id of ["body", "hand", "sideL", "sideR", "sideB", "naive", "cam", "demo", "mirror", "wrist", "things"]) $(id).disabled = false;
   playBody(); layFingers(0); if (q.has("t")) { layer.update(Math.max(0, +q.get("t") || 0)); running = false; $("play").textContent = "Play"; }
-  gltf.scene.updateMatrixWorld(true); frameView(["l", "r"].includes(q.get("view")) ? q.get("view") : "b"); $("msg").remove(); document.body.dataset.ready = "1";
+  gltf.scene.updateMatrixWorld(true); frameView(["l", "r", "f"].includes(q.get("view")) ? q.get("view") : "b"); if (q.has("things")) { $("things").checked = true; showThings(true); } $("msg").remove(); document.body.dataset.ready = "1";
 } catch (e) { $("msg").textContent = "Could not load: " + (e && e.message || e); throw e; }
 
 const change = (body) => { if (body) playBody(); layFingers(running && !body ? 0.25 : 0); if (!running) frame(0, 0); };   // while paused there is no next frame to show a choice, so it is posed at once
 $("body").onchange = () => change(true); $("hand").onchange = () => change(); $("naive").onchange = () => change();
 for (const [id, s] of [["sideL", "l"], ["sideR", "r"], ["sideB", "b"]]) $(id).onclick = () => { side = s; pressed(["sideL", "sideR", "sideB"], id); change(); };
-for (const [id, v] of [["viewB", "b"], ["viewL", "l"], ["viewR", "r"]]) $(id).onclick = () => frameView(v);
+for (const [id, v] of [["viewB", "b"], ["viewF", "f"], ["viewL", "l"], ["viewR", "r"]]) $(id).onclick = () => frameView(v);
 $("cam").onclick = () => (feed === "cam" ? stopFeed() : startCamera()); $("demo").onclick = () => (feed === "demo" ? stopFeed() : startSamples());
 $("mirror").onchange = () => { live.mirror = $("mirror").checked; live.clear(); if (feed === "demo") shownFor = Infinity; };
-$("wrist").onchange = () => layFingers(0, []);
+$("wrist").onchange = () => { layFingers(0, []); if (!$("wrist").checked && $("things").checked) { $("things").checked = false; showThings(false); } };
+$("things").onchange = () => showThings($("things").checked);
 addEventListener("pagehide", () => stopFeed());
 $("play").onclick = () => { running = !running; $("play").textContent = running ? "Pause" : "Play"; };
 $("slow").onclick = () => { speed = speed === 1 ? 0.25 : 1; $("slow").setAttribute("aria-pressed", String(speed !== 1)); };

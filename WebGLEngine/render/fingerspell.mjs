@@ -14,7 +14,7 @@
 //
 // WHAT WAS MEASURED, 2026-12-23. A linear classifier was taught 2,070 of those recordings and tried on 52 others: it names 47. Shown these letters, read off
 // the character's own joints, it names all 24 that stand still. J it calls I, which is how J starts, and Z it calls D: both are known by their movement. The
-// gate carries that classifier (tools/ship/fingerspellReader.json) and asks it again. The shapes began in the same recordings, so this says that they still look like
+// gate carries that classifier (render/fingerspellReader.json) and asks it again. The shapes began in the same recordings, so this says that they still look like
 // those people's letters, not that a signer would find them right.
 import * as THREE from "../vendor/three/three.module.js";
 import { handSolver, otherHand } from "./handPose.mjs";
@@ -67,6 +67,15 @@ export const HELD = Object.freeze({ ...Object.fromEntries([..."ABDEFIJKLMNRSTUVW
 export const MOVES = Object.freeze({
     J: { tip: "pinky", path: [[0, 0], [0, 0.05], [0.004, 0.1], [0.026, 0.128], [0.056, 0.126], [0.074, 0.1]], held: [UP, { fingers: [-0.2, -0.8, -0.56], faces: [0.75, 0.18, -0.64] }, { fingers: [0.6, -0.5, -0.62], faces: [0.78, 0.3, 0.55] }], round: true },
     Z: { tip: "index", path: [[0.05, 0], [-0.05, 0], [0.05, 0.09], [-0.05, 0.09]], held: [HELD.Z] },
+});
+/** How each letter is made, in a sentence, for someone copying it: from the chart the shapes were checked against. */
+export const HOW = Object.freeze({
+    A: "A fist, with the thumb up beside it.", B: "Four fingers up and together, the thumb folded across the palm.", C: "Fingers and thumb curved into a C.", D: "The index finger up, the other fingertips meeting the thumb.",
+    E: "Fingertips bent down to the thumb, which lies across the palm.", F: "The thumb and index finger touch in a ring, the other three fingers up.", G: "The index finger and thumb point sideways, a small gap between them.",
+    H: "The index and middle fingers point sideways, together.", I: "The little finger up, the rest a fist.", J: "The little finger up, then draw a J with it: down, and round.", K: "The index finger up, the middle finger away from it, the thumb between them.",
+    L: "The index finger up and the thumb out to the side.", M: "A fist with the thumb under three fingers.", N: "A fist with the thumb under two fingers.", O: "All the fingertips meet the thumb in an O.", P: "The same hand as K, pointing down.", Q: "The same hand as G, pointing down.",
+    R: "The index and middle fingers up and crossed.", S: "A fist, with the thumb across the front.", T: "A fist with the thumb under the index finger.", U: "The index and middle fingers up, together.", V: "The index and middle fingers up, apart.",
+    W: "Three fingers up, apart, the little finger under the thumb.", X: "The index finger hooked, the rest a fist.", Y: "The thumb and little finger out, the rest a fist.", Z: "The index finger out, then draw a Z in the air with it.",
 });
 export const ALPHABET = Object.freeze([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]);
 /** Where the wrist is, in metres in the character's space, for a right hand: in front of the signer's own shoulder; and with the arm down. */

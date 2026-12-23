@@ -16,8 +16,8 @@
 //   h.metrics();                           // latest gesture metrics
 //   h.stop();                              // release camera, dispose
 //
-// First-round scope is data plumbing only — cursor→raycast, pinch→grab,
-// etc. are consumer wiring for a later round (same as the face tracker did).
+// This file is data plumbing only. What its pinch takes hold of is
+// render/handGrab.mjs's business, on finger-layer.html ("Things to pick up").
 
 const DEFAULT_OPTS = {
     cdnBase:    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21",

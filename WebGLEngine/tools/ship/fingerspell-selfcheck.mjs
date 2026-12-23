@@ -54,7 +54,7 @@ let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
 const deg = (r) => r * 180 / Math.PI, r2 = (x) => +x.toFixed(2), V = (...a) => new THREE.Vector3(...a);
 
-const bytes = rd("vendor/emotes/pack/Emotes.glb"), load = () => new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), ""), E = await load(), who = FL.unpack(bytes), READER = JSON.parse(rd("tools/ship/fingerspellReader.json"));
+const bytes = rd("vendor/emotes/pack/Emotes.glb"), load = () => new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), ""), E = await load(), who = FL.unpack(bytes), READER = JSON.parse(rd("render/fingerspellReader.json"));
 const root = E.scene, spell = Object.fromEntries(FL.SIDES.map((s) => [s, new FS.Speller(who, s)])), DIGIT = { I: "index", M: "middle", R: "ring", P: "pinky", T: "thumb" }, LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], MOVING = ["J", "Z"];
 const at = (n) => V().setFromMatrixPosition(root.getObjectByName(n).matrixWorld), inView = (v) => V(-v.z, -v.y, -v.x);   // it faces +x: x to the viewer's right, y down, z away
 /** The hand as it stands: MediaPipe's 21 points as the viewer sees them, in metres, and every bone as a rod in the palm's frame, in palm widths, a left hand mirrored. */

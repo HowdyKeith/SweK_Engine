@@ -1,14 +1,15 @@
 // WebGLEngine/tools/ship/handPose-selfcheck.mjs -- 2026-12-23
 //
 // The gate for a hand in front of a camera moving a character's fingers and arm: render/handPose.mjs, render/armPose.mjs, the camera half of finger-layer.html, and the
-// start, stop and address of face/MediaPipeHandTracker.js. Run: node tools/ship/handPose-selfcheck.mjs (about 14 seconds; one headless page; no camera and no network:
+// start, stop and address of face/MediaPipeHandTracker.js. Run: node tools/ship/handPose-selfcheck.mjs (about 25 seconds; one headless page; no camera and no network:
 // the points come from handcraft's own hands, whose bones are known, and from what MediaPipe answered for seven photographs).
 // NOT CHECKED HERE, because it needs MediaPipe itself: that was run by hand on 2026-12-23, the page in Chromium with a film of the photographs as its camera, first the
 // fingers and then the arm as well. MediaPipe's own palm was 18 degrees off at the median on 740 hands drawn with known bones
 // (6 degrees in the plane of the picture alone), and it named the wrong hand on 77 of 120 seen from the back.
-// SABOTAGED 2026-12-23, 45 ways, each in a copy of the tree, so nothing here was edited and nothing needed restoring; the unbroken copy passes. T15 and T27 passed at first:
+// SABOTAGED 2026-12-23, 61 ways, each in a copy of the tree, so nothing here was edited and nothing needed restoring; the unbroken copy passes. T15 and T27 passed at first:
 // the body row compared the hand with the layer's own idea of it, and nothing looked at the camera's picture size. W13 and W14 passed at first too: nothing asked whether
-// the palm the arm is given follows the camera. Rows were tightened or added, and all four are red now.
+// the palm the arm is given follows the camera. Rows were tightened or added, and all four are red now. P6 passed at first with the sideways half of the same limit taken out:
+// that half did nothing, the end of the arm's own travel being the picture's edge, so it is gone from the module, and P6 is the up-and-down half.
 //   T1  the outer joints follow the points freely                  -> 1 red (only bend and straighten)
 //   T2  no limit to how far a joint bends                          -> 1 red (only bend and straighten)
 //   T3  the thumb's roll is left out                               -> 1 red (the thumb)
@@ -54,6 +55,22 @@
 //   W15 the elbow hangs on the wrong side                          -> 3 red (rows with a raised arm)
 //   W16 one side of the palm read for the other                    -> 8 red (every row that reads points)
 //   W17 the page counts 15 joints when the arm is raised too       -> 2 red (both page rows)
+//   P1  left and right swapped                                     -> 1 red (the place in the picture)
+//   P2  up is down                                                 -> 1 red (the place in the picture)
+//   P3  the picture's shape is left out                            -> 3 red (the place, clear of the body, the page's camera)
+//   P4  a hand may go right across the body                        -> 3 red (the place, clear of the body, the crossing hand)
+//   P5  a hand does not come forward in front of the chest         -> 2 red (the place, clear of the body)
+//   P6  a hand above the picture is followed out of it             -> 1 red (the place in the picture)
+//   P7  the elbow does not mind the body                           -> 1 red (clear of the body)
+//   P8  the body is taken for half its width                       -> 1 red (clear of the body)
+//   P9  the place is not mirrored                                  -> 1 red (the live hands' place)
+//   P10 the arm jumps to the place                                 -> 1 red (the live hands' place)
+//   P11 the arm never leaves its first place                       -> 2 red (the live hands' place, the page's camera)
+//   P12 it starts from the middle                                  -> 2 red (the same two)
+//   P13 the wrong hand of the tracker's answer                     -> 1 red (the live hands' place)
+//   P14 the page holds the hand in one spot                        -> 1 red (the page's camera)
+//   P15 the middle knuckle taken for the wrist                     -> 2 red (the live hands' place, the page's camera)
+//   P16 a hand that is gone still points at an answer              -> 1 red (the live hands' place)
 "use strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -219,6 +236,28 @@ ok("!! over a moving body the raised arm is three joints and no other, keeps the
 let jump = 0, prior = null; const rb = new AP.RaisedArm(fresh.scene, arm.r); for (let i = 0; i <= 120; i++) { const x = i / 120 * Math.PI, w = AP.seenFrom(AP.palmFacing("r", V(0, -1, 0), V(Math.sin(x), 0, -Math.cos(x)))); rb.before(); rb.weight = 1; const joints = rb.after(place("r"), w, 1 / 60).joints; if (prior) joints.forEach((q, k) => { jump = Math.max(jump, deg(q.angleTo(prior[k]))); }); prior = joints; }
 ok("a palm turned right over in two seconds takes the arm with it smoothly: no joint turns more than 5 degrees in a frame", jump < 5, J({ worst: r2(jump) }));
 
+// 7b. the arm goes where the hand goes in the picture
+const spots = { beside: arm.l.place(0.765, 0.56, 0.75), other: arm.r.place(0.235, 0.56, 0.75), up: arm.l.place(0.765, 0.36, 0.75), down: arm.l.place(0.765, 0.76, 0.75), middle: arm.l.place(0.5, 0.5, 0.75), across: arm.l.place(0.2, 0.5, 0.75), edge: arm.l.place(1, 0.5, 0.75), beyond: arm.l.place(1.7, 0.5, 0.75), above: arm.l.place(0.6, -3, 0.75), top: arm.l.place(0.6, 0, 0.75), square: arm.l.place(0.765, 0.36, 1) }, R3 = arm.l.reach;
+ok("!! a hand's place in the picture is a place in front of the character: beside you is beside it, up is up by the same share of the picture's width as sideways, either hand is the other's mirror image, a hand comes forward in front of the chest and stops 22 hundredths of a reach past the middle, and outside the picture is its edge",
+    spots.beside.distanceTo(place("l")) < 0.01 && V(spots.other.x, spots.other.y, -spots.other.z).distanceTo(spots.beside) < 1e-9 && Math.abs(spots.up.y - spots.beside.y - 0.2 * 0.75 * 2.1 * R3) < 1e-9 && Math.abs(spots.beside.y - spots.down.y - 0.2 * 0.75 * 2.1 * R3) < 1e-9 && Math.abs(spots.beside.z - spots.edge.z - 0.235 * 2.1 * R3) < 1e-9 && spots.up.x === spots.beside.x &&
+    spots.middle.x > spots.beside.x + 0.08 && spots.middle.z === 0 && Math.abs(spots.across.z - 0.22 * R3) < 1e-9 && spots.beyond.distanceTo(spots.edge) === 0 && spots.above.distanceTo(spots.top) === 0 && spots.square.y > spots.up.y, J(Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.toArray().map(r2)]))));
+/** The body from the front: for every 2 cm square, how far forward and back its skin reaches; and the forearm's and hand's own skin, in their joints' frames. */
+const skinOf = (scene) => { const out = {}; scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isSkinnedMesh) return; const g = o.geometry.attributes, p = V(); for (let i = 0; i < g.skinIndex.count; i++) { let k = 0; for (let j = 1; j < 4; j++) if (g.skinWeight.getComponent(i, j) > g.skinWeight.getComponent(i, k)) k = j; o.getVertexPosition(i, p); (out[o.skeleton.bones[g.skinIndex.getComponent(i, k)].name] ??= []).push(p.applyMatrix4(o.matrixWorld).clone()); } }); return out; };
+const bare = await load(WHO), hide = skinOf(bare.scene), front = new Map(), square = (v) => Math.round(v.y / 0.02) + "," + Math.round(v.z / 0.02), limb = Object.fromEntries(FL.SIDES.map((s) => [s, [`lowerarm_${s}`, `hand_${s}`, ...FL.fingerJoints(s)].map((n) => { const back = node(bare.scene, n).matrixWorld.clone().invert(); return [n, (hide[n] ?? []).filter((_, i) => i % 5 === 0).map((v) => v.clone().applyMatrix4(back))]; })]));
+for (const n in hide) if (/^(spine|neck|head|pelvis|thigh)/.test(n)) for (const v of hide[n]) { const k = square(v), b = front.get(k) ?? [9, -9]; front.set(k, [Math.min(b[0], v.x), Math.max(b[1], v.x)]); }
+const clear = { l: [0, 0], r: [0, 0] }, v7 = V(), WAYS = [[[0, -1, 0], [0, 0, -1]], [[0, -1, 0], [0, 0, 1]], [[0, -1, 0], [-1, 0, 0]], [[-1, 0, 0], [0, 0, -1]], [[0.5, -0.8, 0], [0, 0, -1]], [[-0.5, -0.8, 0], [0, 0, -1]]]; let inBody = 0, tried = 0;
+for (const s of FL.SIDES) for (const [long, faces] of WAYS) for (let u = 0.05; u < 1; u += 0.1) for (let w = 0.15; w < 0.9; w += 0.14) { const k = s === "l" ? 1 : -1, p = arm[s].solve(arm[s].place(s === "l" ? u : 1 - u, w, 0.75), AP.seenFrom(AP.palmFacing(s, V(k * long[0], long[1], long[2]), V(k * faces[0], faces[1], faces[2])))); arm[s].names.forEach((n, i) => node(bare.scene, n).quaternion.copy(p.joints[i])); bare.scene.updateMatrixWorld(true);
+    let deep = 0; for (const [n, pts] of limb[s]) { const m = node(bare.scene, n).matrixWorld; for (const q of pts) { const b = front.get(square(v7.copy(q).applyMatrix4(m))); if (b) deep = Math.max(deep, v7.x >= (b[0] + b[1]) / 2 ? b[1] - v7.x : v7.x - b[0]); } } clear[s][0] = Math.max(clear[s][0], deep); if (deep > 0.01) clear[s][1]++; tried++; }
+ok("!! wherever in the picture the hand goes, the forearm and hand stay out of the body: held six ways at 60 places, on either side, their skin is a centimetre inside it in no more than 4 of 720, and never 6 centimetres", tried === 720 && clear.l[1] + clear.r[1] <= 4 && Math.max(clear.l[0], clear.r[0]) < 0.06 && front.size > 300, J({ tried, deepestCm: [r2(clear.l[0] * 100), r2(clear.r[0] * 100)], over: [clear.l[1], clear.r[1]] }));
+const palmUp = SAMPLES.poses.find((x) => x.id === "victory"), moved = (dx, dy, shake = 0) => ({ landmarks: palmUp.landmarks.map((l) => l.map(([x, y, z]) => [x + dx + shake * (rnd() - 0.5), y + dy + shake * (rnd() - 0.5), z])), handedness: palmUp.handedness }), Lp = new HP.LiveHands(who, { settle: 0 }), show = (dx, dy, n, shake) => { const path = []; for (let i = 0; i < n; i++) { Lp.see(moved(dx, dy, shake), palmUp.width, palmUp.height); Lp.update(1 / 30); path.push(Lp.place(sp).clone()); } return path; }, sp = (() => { const l = new HP.LiveHands(who, { settle: 0 }); l.see(palmUp, palmUp.width, palmUp.height); l.update(1); return FL.SIDES.find((s) => l.has(s)); })();
+const w0 = palmUp.landmarks[0][0], ratio = palmUp.height / palmUp.width, seen0 = show(0, 0, 1)[0], turn0 = Lp.palm(sp).clone(), fing0 = Lp.hands[sp].pose.map((q) => q.clone()), from0 = Lp.from(sp), went = show(-0.2, 0.1, 30), end0 = arm[sp].place(1 - (w0[0] - 0.2), w0[1] + 0.1, ratio), quiet = show(-0.2, 0.1, 60, 0.008), spread = Math.max(...quiet.map((v) => v.distanceTo(end0)));
+const same0 = deg(Lp.palm(sp).angleTo(turn0)) < 3 && Lp.hands[sp].pose.every((q, i) => deg(q.angleTo(fing0[i])) < 6), Ln = new HP.LiveHands(who, { settle: 0, mirror: false }); Ln.see(moved(0, 0), palmUp.width, palmUp.height); Ln.update(1); const so = sp === "l" ? "r" : "l", plainAt = Ln.place(so).distanceTo(arm[so].place(w0[0], w0[1], ratio));
+Lp.see({ landmarks: [] }, 1, 1); Lp.update(1 / 30); const lost0 = Lp.place(sp).distanceTo(end0) < 0.02 && Lp.from(sp) === null;
+ok("!! and the live hands say where: at once where the hand is when it takes over, then after it, there in a second, with a camera's shake held under a centimetre; the palm and the fingers do not change because the hand has moved; without the mirror it is the other way about; a lost hand stays where it was",
+    seen0.distanceTo(arm[sp].place(1 - w0[0], w0[1], ratio)) < 1e-9 && from0 === 0 && went[0].distanceTo(end0) > 0.1 && went[29].distanceTo(end0) < 0.005 && went.every((v, i) => i === 0 || v.distanceTo(end0) <= went[i - 1].distanceTo(end0) + 1e-12) && spread < 0.01 && same0 && plainAt < 1e-9 && lost0, J({ start: r2(seen0.distanceTo(end0) * 100), afterASecondCm: +(went[29].distanceTo(end0) * 100).toFixed(3), shakeCm: r2(spread * 100), same0, plainAt, lost0 }));
+let quick = 0, prior2 = null; const rc = new AP.RaisedArm(fresh.scene, arm.l), toViewer = AP.seenFrom(AP.palmFacing("l", V(0, -1, 0), V(0, 0, -1))); for (let i = 0; i <= 60; i++) { const x = (1 - Math.cos(i / 60 * Math.PI)) / 2; rc.before(); rc.weight = 1; const joints = rc.after(arm.l.place(0.95 - 0.8 * x, 0.75 - 0.5 * x, 0.75), toViewer, 1 / 60).joints; if (prior2) joints.forEach((q, k) => { quick = Math.max(quick, deg(q.angleTo(prior2[k]))); }); prior2 = joints; }
+ok("a hand that crosses the whole picture in a second takes the arm with it smoothly: no joint turns more than 8 degrees in a frame", quick < 8, J({ worst: r2(quick) }));
+
 // 8. the address MediaPipe is loaded from. Both trackers once carried "[email" "protected]" where the package and version belong, and no camera page could start
 const { MediaPipeHandTracker } = await import("../../face/MediaPipeHandTracker.js"), { MediaPipeFaceTracker } = await import("../../face/MediaPipeFaceTracker.js"), PIN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision" + "@0.10.21";
 const hurt = "[email" + String.fromCharCode(160) + "protected]", hurt2 = "[email" + " protected]", files = execFileSync("git", ["ls-files", "*.js", "*.mjs", "*.html"], { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter((f) => f && !f.startsWith("vendor/") && fs.existsSync(path.join(ENG, f)));
@@ -248,19 +287,20 @@ const SCRIPT = `async (fist) => {
   const c = f.contentDocument.createElement("canvas"); c.width = 480; c.height = 240; const g = c.getContext("2d"); let n = 0; const paint = setInterval(() => { g.fillStyle = n++ % 2 ? "#345" : "#543"; g.fillRect(0, 0, 480, 240); }, 40);
   camera(async () => { await wait(slow); const s = c.captureStream(30); tracks.push(...s.getTracks()); return s; });
   $("cam").click(); await until("the camera's hand", () => /^15 finger joints and the arm follow your hand/.test(text("state"))); await wait(900); out.cam = [text("live"), text("state"), text("cam")]; out.camMoved = differ(own, shot()); out.asSample = differ(s1, shot());
+  w.__answer = { ...fist, landmarks: fist.landmarks.map((l) => l.map((p) => ({ ...p, x: p.x - 0.15 }))) }; await wait(900); out.moved2 = differ(s1, shot()); w.__answer = fist; await wait(2600); out.back2 = differ(s1, shot());
   const held = shot(); $("hand").value = "Point"; $("hand").dispatchEvent(new Event("change")); await wait(400); out.over = [text("state"), differ(held, shot())];
   const pre = [...f.contentDocument.querySelectorAll("canvas")].find((x) => !$("stage").contains(x)); out.preview = pre ? [pre.style.left, pre.style.right] : null;
   $("cam").click(); await wait(900); out.under = [text("state"), differ(held, shot())]; $("hand").value = ""; $("hand").dispatchEvent(new Event("change")); await wait(400); out.off = [text("live"), text("state"), text("cam"), f.contentDocument.querySelectorAll("video").length, f.contentDocument.querySelectorAll("canvas").length, tracks.map((t) => t.readyState).join(), w.__closed, differ(own, shot())];
   slow = 300; $("cam").click(); await wait(100); $("cam").click(); await wait(900); out.early = [text("live"), text("cam"), f.contentDocument.querySelectorAll("video").length, tracks.map((t) => t.readyState).join()];
   clearInterval(paint); return out; }`;
-// the camera's picture is twice as wide as high and the fist's was nearly square: the same fist only if the page asks for the picture's size
-const fist = SAMPLES.poses.find((p) => p.id === "fist"), rr = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, args: { landmarks: fist.landmarks.map((l) => l.map(([x, y, z]) => ({ x: x * fist.width / 480, y: y * fist.height / 240, z: z * fist.width / 480 }))), handedness: fist.handedness }, timeoutMs: 150000 });
+// the camera's picture is twice as wide as high and the fist's was nearly square: the same fist in the same place only if the page asks for the picture's size
+const fist = SAMPLES.poses.find((p) => p.id === "fist"), rr = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, args: { landmarks: fist.landmarks.map((l) => l.map(([x, y, z]) => ({ x: l[0][0] + (x - l[0][0]) * fist.width / 480, y: 0.5 + (l[0][1] - 0.5) * (fist.height / fist.width) / 0.5 + (y - l[0][1]) * fist.height / 240, z: z * fist.width / 480 }))), handedness: fist.handedness }, timeoutMs: 150000 });
 if (rr.skipped) console.log(`  ----  the page rows were not run: ${rr.reason}`);
 else { const x = rr.result || {}, note = J({ ok: rr.ok, reason: rr.reason, x, errors: rr.pageErrors }), OWN = "All 53 joints follow Royal Wave.", MOVING = "Moving the character's left hand.", ARM = "15 finger joints and the arm follow the sample hand; the other 35 follow Royal Wave.";
     ok("!! the page plays the sample hands without a camera: they move the hand in view and raise its arm, or leave the arm alone when that box is off, or move the other hand when it is not a mirror; stopping gives the body clip all of it back",
         rr.ok && (rr.pageErrors || []).length === 2 && rr.pageErrors.every((e) => /webcam denied or unavailable: no$/.test(e)) && J(x.before) === J(["", OWN, "Use my camera"]) && /^A fist: /.test(x.sample?.[0] || "") && x.sample[1] === ARM && x.moved > 200 && x.flat?.[0] === "15 finger joints follow the sample hand; the other 38 follow Royal Wave." && x.flat[1] > 200 && x.raised?.[0] === ARM && x.raised[1] > 200 && x.right === 0 && J(x.stopped) === J(["", OWN, 0]), note);
-    ok("!! the page follows a camera through the tracker's own start: says so when it is refused or missing, moves the hand and keeps it when a motion is chosen for the rest, shows the preview clear of the panel; stopping, or stopping while it loads, lets go of the camera",
-        J(x.refused) === J(["Use my camera", 0]) && J(x.cam) === J([MOVING, "15 finger joints and the arm follow your hand; the other 35 follow Royal Wave.", "Stop the camera"]) && x.camMoved > 200 && x.asSample < 20 && J(x.preview) === J(["16px", ""]) &&
+    ok("!! the page follows a camera through the tracker's own start: says so when it is refused or missing, moves the hand, and the arm when the hand moves in the picture, and keeps it when a motion is chosen for the rest, shows the preview clear of the panel; stopping, or stopping while it loads, lets go of the camera",
+        J(x.refused) === J(["Use my camera", 0]) && J(x.cam) === J([MOVING, "15 finger joints and the arm follow your hand; the other 35 follow Royal Wave.", "Stop the camera"]) && x.camMoved > 200 && x.asSample < 20 && x.moved2 > 200 && x.back2 < 20 && J(x.preview) === J(["16px", ""]) &&
         J(x.over) === J(["15 finger joints and the arm follow your hand; 15 follow Point to a landmark; the other 20 follow Royal Wave.", 0]) && x.under?.[0] === "30 finger joints follow Point to a landmark; the other 23 follow Royal Wave." && x.under[1] > 200 &&
         J(x.off) === J(["", OWN, "Use my camera", 0, 1, "ended", 1, 0]) && J(x.early) === J(["", "Use my camera", 0, "ended,ended"])); }
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

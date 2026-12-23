@@ -106,6 +106,7 @@
   "hdrCost-selfcheck.json",
   "holeFillGPU-selfcheck.json",
   "labHome-selfcheck.json",
+  "letterReader-selfcheck.json",
   "littlePlanet-selfcheck.json",
   "luminancePyramid-selfcheck.json",
   "microsurfaceWalk-selfcheck.json",

@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-23T00:56:32.070Z",
+ "at": "2026-12-23T03:26:16.633Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5283,9 +5283,10 @@
   },
   {
    "gate": "tools/ship/fingerspell-selfcheck.mjs",
-   "ms": 12102,
+   "ms": 13240,
    "code": 0,
-   "at": "2026-12-23T00:56:12.732Z"
+   "priorMs": 12102,
+   "at": "2026-12-23T03:24:52.619Z"
   },
   {
    "gate": "tools/ship/firePaint-selfcheck.mjs",
@@ -5515,6 +5516,12 @@
    "at": "2026-12-18T15:42:35.731Z"
   },
   {
+   "gate": "tools/ship/flyEscapeLateJump-selfcheck.mjs",
+   "ms": 6667,
+   "code": 0,
+   "at": "2026-12-23T03:24:59.536Z"
+  },
+  {
    "gate": "tools/ship/flyEscapeLongTold-selfcheck.mjs",
    "ms": 6736,
    "code": 0,
@@ -5609,6 +5616,12 @@
    "ms": 60479,
    "code": 0,
    "at": "2026-12-09T16:06:18.583Z"
+  },
+  {
+   "gate": "tools/ship/flyGainEvenCut-selfcheck.mjs",
+   "ms": 76831,
+   "code": 0,
+   "at": "2026-12-23T03:26:16.633Z"
   },
   {
    "gate": "tools/ship/flyGainFreshPair-selfcheck.mjs",
@@ -6343,11 +6356,17 @@
    "at": "2026-11-27T23:18:30.664Z"
   },
   {
-   "gate": "tools/ship/handPose-selfcheck.mjs",
-   "ms": 19120,
+   "gate": "tools/ship/handGrab-selfcheck.mjs",
+   "ms": 13078,
    "code": 0,
-   "priorMs": 14326,
-   "at": "2026-12-23T00:56:32.070Z"
+   "at": "2026-12-23T03:24:34.579Z"
+  },
+  {
+   "gate": "tools/ship/handPose-selfcheck.mjs",
+   "ms": 24851,
+   "code": 0,
+   "priorMs": 19120,
+   "at": "2026-12-23T03:24:04.160Z"
   },
   {
    "gate": "tools/ship/headToHead-selfcheck.mjs",
@@ -7035,6 +7054,12 @@
    "code": 0,
    "priorMs": 6068,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/letterReader-selfcheck.mjs",
+   "ms": 16846,
+   "code": 0,
+   "at": "2026-12-23T03:24:21.262Z"
   },
   {
    "gate": "tools/ship/lightingCost-selfcheck.mjs",

@@ -17563,6 +17563,22 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the gate of render/fingerspell.mjs and fingerspell.html (the American manual alphabet on the character's hand) and the widened gate of the camera's hand, each run alone through " +
             "node tools/ship/sweepRotation.mjs --gate <name> --cap-s 600 --write on 2026-12-23, exit 0, 12102 ms and 19120 ms. fingerspell-selfcheck is sabotaged 29 ways in its own header, 29 red.",
     }),
+    since673: Object.freeze({
+        at: "the camera reads the alphabet and picks things up, escape round 34 and the even-cut round, 2026-12-23", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeLateJump-selfcheck.mjs",
+            "tools/ship/flyGainEvenCut-selfcheck.mjs",
+            "tools/ship/handGrab-selfcheck.mjs",
+            "tools/ship/letterReader-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([
+            "tools/ship/handPose-selfcheck.mjs (the arm goes where the hand is in the picture and stays out of the body: four rows and 16 sabotages more; 61 in its header, 61 red)",
+        ]),
+        verdict: "the gates of render/letterReader.mjs and render/handGrab.mjs with their halves of fingerspell.html and finger-layer.html, and of the two rounds' libraries and commands, each run through " +
+            "node tools/ship/sweepRotation.mjs --gate <name> --cap-s 600 --write on 2026-12-23, one after another with the two rounds' own runs (three processes) going on the box, exit 0: letterReader 16846 ms, " +
+            "handGrab 13078, flyEscapeLateJump 6667, flyGainEvenCut 76831, handPose 24851, fingerspell 13240. Sabotaged in their own headers: letterReader 31 ways, handGrab 21, all red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

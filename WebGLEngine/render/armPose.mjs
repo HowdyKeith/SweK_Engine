@@ -17,6 +17,14 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 /** Degrees: the forearm rolled from thumb-up, palm down (+) or up (-); the hand bent toward its palm and back; the hand tipped toward the thumb and the little finger; the elbow swung out from hanging below. */
 export const LIMITS = Object.freeze({ roll: Object.freeze([-85, 85]), bend: Object.freeze([-70, 80]), tip: Object.freeze([-35, 25]), swing: Object.freeze([-30, 110]) });
 export const ARM = Object.freeze(["upperarm", "lowerarm", "hand"]);
+/** The body the forearm keeps out of, front to back and side to side, in half the distance between the shoulders, a forearm's thickness included. */
+export const BODY = Object.freeze({ deep: 0.85, wide: 0.92 });
+/**
+ * WHERE A HAND IN A PICTURE IS IN FRONT OF THE CHARACTER, in arm's reaches: the picture is `wide` across and its middle a little above the shoulders, so an arm covers its own half and the hand that is
+ * beside you in the picture is beside the character. The picture does not say how far off a hand is, so that is chosen: `near` in front of the shoulder when the hand is `side` out to its own side, coming
+ * forward to `far` in front of the chest. It goes `across` past the middle and no further, and stops there: beyond that the forearm would lie in the chest.
+ */
+export const PICTURE = Object.freeze({ wide: 2.1, up: 0.04, side: 0.55, near: 0.42, far: 0.62, across: 0.22, low: 0.85, high: 0.85 });
 
 /** A palm's frame: x toward the fingertips, y toward the index finger's side, z = x cross y (a right palm faces -z, a left palm +z). null when the two directions are one. */
 export function palmFrame(fingers, side) {
@@ -33,7 +41,7 @@ const VIEW = Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1)
 export function armSolver(character, side) {
     const chain = matrices(character), find = (n) => { const c = chain.find((c) => c?.name === `${n}_${side}`); if (!c) throw new Error(`armPose: no joint ${n}_${side}`); return c; };
     const [up, fore, hand] = ARM.map(find), at = (n) => find(n).position, out = side === "l" ? -1 : 1;   // the character's right is +z
-    const upper = at("lowerarm").distanceTo(at("upperarm")), lower = at("hand").distanceTo(at("lowerarm")), above = Q().copy(chain[up.parent].rotation), shoulder = at("upperarm").clone();
+    const upper = at("lowerarm").distanceTo(at("upperarm")), lower = at("hand").distanceTo(at("lowerarm")), reach = upper + lower, above = Q().copy(chain[up.parent].rotation), shoulder = at("upperarm").clone(), half = Math.abs(shoulder.z);
     const palm = palmFrame(at("middle_01").clone().lerp(at("ring_01"), 0.5).sub(at("hand")), at("index_01").clone().sub(at("pinky_01")));
     const along = V(0, 0, out), hinge = V(0, out, 0);   // at rest: down the arm, and the axis the elbow closes about, which brings the forearm to the front
     const frame = (x, y) => Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y))), rest = frame(along, hinge).invert();
@@ -54,7 +62,9 @@ export function armSolver(character, side) {
         const left = R.clone().invert().multiply(rel), hx = V(1, 0, 0).applyQuaternion(palmRest.clone().invert().multiply(left).multiply(palmRest)), bend = Math.atan2(-out * hx.z, hx.x) / RAD, tip = Math.asin(clamp(hx.y, -1, 1)) / RAD;
         const b = clamp(bend, ...LIMITS.bend), t = clamp(tip, ...LIMITS.tip), hc = V(Math.cos(t * RAD) * Math.cos(b * RAD), Math.sin(t * RAD), -out * Math.cos(t * RAD) * Math.sin(b * RAD));
         const F = F0.clone().multiply(R), H = F.clone().multiply(palmRest).multiply(Q().setFromUnitVectors(V(1, 0, 0), hc)), off = H.angleTo(want) / RAD;
-        const strain = (r / 85) ** 2 + (b / 70) ** 2 + (t / 25) ** 2 + ((swing - 15) / 70) ** 2 + (off / 12) ** 2;
+        // how far the forearm is into the body, which is taken as an upright column between the shoulders: nothing while it is clear
+        let into = 0; for (const share of [0, 0.35, 0.7, 1]) { const p = elbow.clone().lerp(end, share).sub(from); if (p.y < 0.03) into = Math.max(into, 1 - Math.hypot(p.x / (BODY.deep * half), (p.z + out * half) / (BODY.wide * half))); }
+        const strain = (r / 85) ** 2 + (b / 70) ** 2 + (t / 25) ** 2 + ((swing - 15) / 70) ** 2 + (off / 12) ** 2 + (into / 0.1) ** 2;
         return { U, F: F.multiply(rest), H: H.multiply(palm.clone().invert()), elbow, wrist: end, roll: r, bend: b, tip: t, swing, off, strain };
     }
     /**
@@ -68,7 +78,12 @@ export function armSolver(character, side) {
         const world = [best.U.multiply(up.rotation), best.F.multiply(fore.rotation), best.H.multiply(hand.rotation)], over = [lead, world[0], world[1]];
         return { ...best, joints: world.map((w, i) => over[i].clone().invert().multiply(w).normalize()) };
     }
-    return { side, names: ARM.map((n) => `${n}_${side}`), parent: chain[up.parent].name, shoulder, reach: upper + lower, palm, solve };
+    /** The wrist's place for a hand at u (0 to 1 to the viewer's right) and v (0 to 1 down) in a picture `shape` times as high as wide. Outside the picture counts as its edge. */
+    function place(u, v, shape) {
+        const own = clamp((0.5 - u) * out * PICTURE.wide, -PICTURE.across, PICTURE.wide / 2), y = clamp(PICTURE.up + (0.5 - clamp(v, 0, 1)) * PICTURE.wide * shape, -PICTURE.low, PICTURE.high);
+        return V(shoulder.x + reach * (PICTURE.near + (PICTURE.far - PICTURE.near) * clamp(1 - own / PICTURE.side, 0, 1)), shoulder.y + reach * y, out * own * reach);
+    }
+    return { side, place, names: ARM.map((n) => `${n}_${side}`), parent: chain[up.parent].name, shoulder, reach, palm, solve };
 }
 
 /**

@@ -416,6 +416,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "render/fingerspell.mjs",
         "fingerspell.html",
         "tools/ship/fingerspell-selfcheck.mjs",
+        // 2026-12-23 -- the letters read off a camera's hand, and the things it picks up: two modules and their gates.
+        "render/letterReader.mjs",
+        "tools/ship/letterReader-selfcheck.mjs",
+        "render/handGrab.mjs",
+        "tools/ship/handGrab-selfcheck.mjs",
         // *** v4647p -- A FIXTURE, AND THE CENSUS CANNOT TELL IT FROM A REAL PATH DEPENDENCY. ***
         // This gate holds `const POSIX = "WebGLEngine/vendor/three/three.module.js"` and its Windows twin as
         // test data for the separator work at c00f2ec3. Nothing imports, loads or joins them; ejecting three
@@ -941,6 +946,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/handPose-selfcheck.mjs",
         "fingerspell.html",
         "tools/ship/fingerspell-selfcheck.mjs",
+        "tools/ship/letterReader-selfcheck.mjs",
+        "tools/ship/handGrab-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

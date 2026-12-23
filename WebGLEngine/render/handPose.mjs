@@ -10,8 +10,8 @@
 // give the same fingers.
 //
 // THE WRIST IS TURNED TOO, WITH THE ARM UNDER IT. How the palm lies in the picture is how the character holds its own: LiveHands gives that turn, smoothed, and
-// render/armPose.mjs raises the arm to carry it, because the camera does not see the forearm. Where the hand is in the picture is not used. Left alone, the
-// wrist and the arm stay with the body clip, as they do for every other hand motion.
+// render/armPose.mjs raises the arm to carry it, because the camera does not see the forearm. The arm also goes where the hand goes in the picture, side to side
+// and up and down; how near the camera the hand is, is not used, because its size in the picture changes as much when it turns. Left alone, the wrist and the arm stay with the body clip, as they do for every other hand motion.
 //
 // THE IMAGE POINTS, NOT THE "WORLD" ONES. MediaPipe answers twice: points in the image (depth in the same units as x) and points in metres. On 740
 // pictures drawn of handcraft's hands, whose bones we know, the image points were nearer (a finger bone 27 degrees off at the median against 31, a
@@ -28,7 +28,7 @@ import * as THREE from "../vendor/three/three.module.js";
 import { resolve } from "../vendor/handcraft/retarget/adapter.js";
 import { fitter, measure } from "../vendor/handcraft/retarget/fit.js";
 import { DIGITS, fingerJoints } from "./fingerLayer.mjs";
-import { palmFrame, seenFrom } from "./armPose.mjs";
+import { armSolver, palmFrame, seenFrom } from "./armPose.mjs";
 
 /**
  * THE THUMB'S ROLL IS LEARNED, BECAUSE THE POINTS DO NOT CARRY IT. Points say where a bone goes and not how it is rolled about itself. A finger's
@@ -107,11 +107,11 @@ export function handSolver(character, side) {
         return joints.map((_, i) => above[i + 1].clone().multiply(t[i % 3 ? i : 0].clone().invert()).multiply(t[i + 1]).multiply(refs[i + 1].rotation).normalize()); } };
 }
 
-/** MediaPipe's answer sorted into hands: { l, r }, each { dirs, palm } (the 15 directions, the palm's turn in the picture) or null. Two hands with one label: the surer keeps it. */
+/** MediaPipe's answer sorted into hands: { l, r }, each { dirs, palm, at, index } (the 15 directions, the palm's turn in the picture, the wrist's place in it from 0 to 1, which of the answer's hands it is) or null. Two hands with one label: the surer keeps it. */
 export function sortHands(result, width, height) {
     const out = { l: null, r: null };
-    const seen = (result?.landmarks ?? []).map((lm, i) => { const p = handPoints(lm, width, height); return { dirs: boneDirections(p), palm: palmTurn(p), side: result.handedness?.[i]?.[0]?.categoryName === "Left" ? "l" : "r", score: result.handedness?.[i]?.[0]?.score ?? 0 }; });
-    for (const h of seen.filter((h) => h.dirs).sort((a, b) => b.score - a.score)) { const s = out[h.side] ? (h.side === "l" ? "r" : "l") : h.side; out[s] ??= { dirs: h.dirs, palm: h.palm }; }
+    const seen = (result?.landmarks ?? []).map((lm, i) => { const p = handPoints(lm, width, height); return { index: i, dirs: boneDirections(p), palm: palmTurn(p), at: p && [p[0].x / width, p[0].y / height], side: result.handedness?.[i]?.[0]?.categoryName === "Left" ? "l" : "r", score: result.handedness?.[i]?.[0]?.score ?? 0 }; });
+    for (const h of seen.filter((h) => h.dirs).sort((a, b) => b.score - a.score)) { const s = out[h.side] ? (h.side === "l" ? "r" : "l") : h.side; out[s] ??= { dirs: h.dirs, palm: h.palm, at: h.at, index: h.index }; }
     return out;
 }
 
@@ -120,7 +120,7 @@ export function sortHands(result, width, height) {
  * A hand takes over once it has been in view for `settle` seconds, so one wrong answer moves nothing, and is given back when it has been out of
  * view for `hold`. mirror true (the default) is a mirror: your right hand moves the character's left, which is on the same side of the screen.
  * onTake(side, clip) and onLose(side) say when to lay the clip and when to give the hand back. palm(side) is how the character should hold that palm, as a turn in
- * its own space, while it stands facing whoever is looking.
+ * its own space, and place(side) where it should hold that wrist, while it stands facing whoever is looking. from(side) is which of the answer's hands moves it, or null.
  */
 export class LiveHands {
     constructor(character, { mirror = true, settle = 0.1, hold = 0.4, onTake = () => {}, onLose = () => {} } = {}) {
@@ -128,29 +128,33 @@ export class LiveHands {
         this.hands = Object.fromEntries(["l", "r"].map((s) => { const solver = handSolver(character, s), pose = solver.joints.map(() => Q());
             // two equal keys: the layer plays this like any clip, and reads whatever the arrays hold at that moment
             const clip = new THREE.AnimationClip(`live_${s}`, 1, solver.joints.map((j) => new THREE.QuaternionKeyframeTrack(`${j}.quaternion`, [0, 1], [0, 0, 0, 1, 0, 0, 0, 1])));
-            return [s, { solver, pose, clip, palm: Q(), want: null, turn: null, on: false, seen: 0, unseen: Infinity }]; }));
+            return [s, { solver, pose, clip, palm: Q(), place: V(0, 0, 0), spot: armSolver(character, s).place, want: null, turn: null, goal: null, index: null, on: false, seen: 0, unseen: Infinity }]; }));
     }
     /** Is this hand of the character following the camera? */
     has(side) { return this.hands[side].on; }
     /** How that hand's palm is turned, smoothed like the fingers. It stays where it was while a lost hand is given back. */
     palm(side) { return this.hands[side].palm; }
+    /** Where its wrist is held, smoothed: a hand that has gone far goes fast, and the camera's shake is a slow drift. */
+    place(side) { return this.hands[side].place; }
+    from(side) { return this.hands[side].index; }
     /** One answer of the tracker, for a picture of width by height pixels. */
     see(result, width, height) {
         const found = sortHands(result, width, height);
         for (const s of ["l", "r"]) { const from = this.mirror ? (s === "l" ? "r" : "l") : s, h = this.hands[s], got = found[from];
-            h.want = got ? h.solver.solve(this.mirror ? otherHand(got.dirs) : got.dirs) : null; h.turn = got ? seenFrom(this.mirror ? mirrorTurn(got.palm) : got.palm) : null; }
+            h.want = got ? h.solver.solve(this.mirror ? otherHand(got.dirs) : got.dirs) : null; h.turn = got ? seenFrom(this.mirror ? mirrorTurn(got.palm) : got.palm) : null;
+            h.goal = got ? h.spot(this.mirror ? 1 - got.at[0] : got.at[0], got.at[1], height / width) : null; h.index = got ? got.index : null; }
     }
     update(seconds) {
         for (const s of ["l", "r"]) { const h = this.hands[s];
             if (h.want) { h.seen += seconds; h.unseen = 0; } else { h.unseen += seconds; if (h.unseen > this.hold) h.seen = 0; }
-            if (h.want && !h.on && h.seen >= this.settle) { h.on = true; h.want.forEach((q, i) => h.pose[i].copy(q)); h.palm.copy(h.turn); this.#write(h); this.onTake(s, h.clip); }
+            if (h.want && !h.on && h.seen >= this.settle) { h.on = true; h.want.forEach((q, i) => h.pose[i].copy(q)); h.palm.copy(h.turn); h.place.copy(h.goal); this.#write(h); this.onTake(s, h.clip); }
             else if (h.on && h.unseen > this.hold) { h.on = false; this.onLose(s); }
-            else if (h.on && h.want) { h.want.forEach((q, i) => h.pose[i].slerp(q, follow(h.pose[i].angleTo(q), seconds))); h.palm.slerp(h.turn, follow(h.palm.angleTo(h.turn), seconds)); this.#write(h); }
+            else if (h.on && h.want) { h.want.forEach((q, i) => h.pose[i].slerp(q, follow(h.pose[i].angleTo(q), seconds))); h.palm.slerp(h.turn, follow(h.palm.angleTo(h.turn), seconds)); h.place.lerp(h.goal, follow(h.place.distanceTo(h.goal), seconds)); this.#write(h); }
         }
     }
     /** Lets go of both hands at once. */
-    clear() { for (const s of ["l", "r"]) { const h = this.hands[s]; Object.assign(h, { want: null, turn: null, seen: 0, unseen: Infinity }); if (h.on) { h.on = false; this.onLose(s); } } }
+    clear() { for (const s of ["l", "r"]) { const h = this.hands[s]; Object.assign(h, { want: null, turn: null, goal: null, index: null, seen: 0, unseen: Infinity }); if (h.on) { h.on = false; this.onLose(s); } } }
     #write(h) { h.pose.forEach((q, i) => { const v = h.clip.tracks[i].values; q.toArray(v, 0); q.toArray(v, 4); }); }
 }
-/** The share of the way to go in one frame: a joint that is far off is fast (a finger moved), one that is nearly there is slow (the camera shook). */
+/** The share of the way to go in one frame, for a turn in radians or a distance in metres: what is far off is fast (the hand moved), what is nearly there is slow (the camera shook). */
 export const follow = (angle, seconds) => 1 - Math.exp(-seconds * (5 + 60 * angle));
