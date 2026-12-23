@@ -24,11 +24,12 @@ const sideName = { L: "left", R: "right" };
 
 /** The one reading: { lines, verdict, rows, numbers, brier, fetch }. Pure: the three files' contents are given. */
 export function readStage12a({ circuitText, record, gfSigns, paths = {} }) {
-    const lines = [`[flyDayStage12aAgg] stage 12a (section ${E.registration.section}): ${paths.circuit ?? "the circuit"}, ${paths.record ?? "the record"}, ${paths.gfSigns ?? E.files.gfSigns}`];
+    const lines = [`[flyDayStage12aAgg] stage 12a (section ${E.registration.section}, as ${E.registration.amendedIn} amends it): ${paths.circuit ?? "the circuit"}, ${paths.record ?? "the record"}, ${paths.gfSigns ?? E.files.gfSigns}`];
     const fetch = Ear.fetchCheck({ circuitText, record, gfSigns });
     lines.push(`FETCH (integrity) ${holds(fetch.held)}`);
     for (const c of fetch.checks) lines.push(`  ${c.held ? "held  " : "MISSED"} ${c.name}${c.detail ? ` (${c.detail})` : ""}`);
-    const brierLine = (b) => `BRIER over ${b.n}${b.n === 1 ? " (FETCH missed: nothing else is weighed)" : ""}: ${b.score.toFixed(4)} (${b.terms.map((t) => `${t.row} ${t.p} -> ${t.o}`).join(", ")})`;
+    const brierLine = (b) => (b.n === 0 ? "BRIER: none (FETCH missed: nothing is weighed, and FETCH is not forecast, 21.9)"
+        : `BRIER over ${b.n} (the ten rows and SUPPORTED; FETCH is not forecast, 21.9): ${b.score.toFixed(4)} (${b.terms.map((t) => `${t.row} ${t.p} -> ${t.o}`).join(", ")})`);
     if (!fetch.held) {
         const brier = Ear.brierOf(false, null, "NOT WEIGHED");
         lines.push("VERDICT: NOT WEIGHED (FETCH missed)", brierLine(brier));

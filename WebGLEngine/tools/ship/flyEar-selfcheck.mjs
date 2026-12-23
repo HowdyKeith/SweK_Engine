@@ -39,7 +39,7 @@ const E = Ear.EAR;
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // Section 21's choices, written here again (not taken from the module)
-const REG = { note: "brain/FLY_DAY_DEMO_WIP.md", section: 21, registeredAt: "a6d049ed7", weighed: ["RELAY", "ESCAPE", "B-SPLIT", "IPSI"], predicted: ["A-SPLIT", "NO-FEEDBACK", "NO-AB", "GF-IPSI", "A1", "ZHOU"] };
+const REG = { note: "brain/FLY_DAY_DEMO_WIP.md", section: 21, registeredAt: "a6d049ed7", amendedIn: "21.9", amendedAt: "f86c0ee7a", weighed: ["RELAY", "ESCAPE", "B-SPLIT", "IPSI"], predicted: ["A-SPLIT", "NO-FEEDBACK", "NO-AB", "GF-IPSI", "A1", "ZHOU"] };
 const PREFIXES = ["JO-", "pC1_"], TYPES = ["CB1078", "CB1542", "SAD051_a", "SAD051_b", "DNp01", "AMMC-A1", "AVLP761m", "AVLP762m", "AVLP763m", "DNa02"];
 const RELAY_T = ["CB1078", "CB1542", "SAD051_a", "SAD051_b"], VPN1_T = ["AVLP761m", "AVLP762m", "AVLP763m"];
 const KIM = { traced: 45, joaOntoGf: 690, jobOntoGf: 251, joaOntoRelay: 3, jobOntoRelay: 587, perRelayCell: [140, 119, 107, 84, 137], makers: { joaRelay: 2, jobRelay: 21, joaGf: 14, jobGf: 24 } };
@@ -54,11 +54,11 @@ const TNAMES = ["annotations", "weights", "neurotransmitters"];
 const GF_R = 10001, GF_L = 10010;
 
 sec("1. EAR: section 21's fixed choices, written here again, and against the note and PROVENANCE.md");
-ok("the registration: the note's section 21, committed at a6d049ed7; the four weighed rows and the six predicted", eq(E.registration, REG));
+ok("the registration: the note's section 21, committed at a6d049ed7 and amended by 21.9 (committed at f86c0ee7a); the four weighed rows and the six predicted", eq(E.registration, REG));
 ok("the cells (21.2): the types beginning JO- or pC1_, then the ten types, in 21.2's order", eq(E.prefixes, PREFIXES) && eq(E.types, TYPES));
 ok("the groups: JO-, JO-A, JO-B and pC1_; the song relay's four types; DNp01, AMMC-A1, vPN1's three, DNa02", E.jo === "JO-" && E.joA === "JO-A" && E.joB === "JO-B" && E.pc1 === "pC1_" && eq(E.relay, RELAY_T)
     && E.gf === "DNp01" && E.a1 === "AMMC-A1" && eq(E.vpn1, VPN1_T) && E.dna02 === "DNa02");
-ok("21.1's counts: JO-A 50, JO-B 88, the song relay 17", eq(E.cells, { joA: 50, joB: 88, relay: 17 }));
+ok("the counts: JO-A 50 and JO-B 88 (21.1), the song relay 24 (21.9)", eq(E.cells, { joA: 50, joB: 88, relay: 24 }));
 ok("Kim et al.'s Table 9, as section 21 gives it", eq(E.kim, KIM));
 ok("the bounds (21.3)", eq(E.bounds, BOUNDS));
 ok("the forecasts (21.4)", eq(E.forecasts, FORECASTS));
@@ -76,6 +76,10 @@ const RULES = ["JO-B's ≥ 10 × JO-A's, and above 0", "JO-A's ≥ 1.5 × JO-B's
     "Predicted: the GF's ≥ 10 × the relay's", "Predicted: at most 5 in all (Kim: none)", "Predicted: ≥ 95% for both", "Predicted: ≥ 50%, with the input above 0", "Predicted: at least 10 synapses each"];
 ok("21.3's rules are the bounds' words (NO-FEEDBACK's and NO-AB's the same words)", RULES.every((p) => s21.includes(p)) && s21.split("Predicted: at most 5 in all (Kim: none)").length - 1 === 2, RULES.filter((p) => !s21.includes(p)).join(" | "));
 ok("21.1's counts are the note's", ["That is 50 cells, 18 with a left root and 32 with a right.", "That is 88 cells, 59 left and 29 right.", "That is 17 cells, 9 left and 8 right."].every((p) => s21.includes(p)));
+const s219 = s21.slice(Math.max(0, s21.indexOf("\n### 21.9 ")));
+ok("21.9 is the note's: its heading and Keith's words; the 24 cells by side and type; FETCH not forecast; the Brier score over eleven terms", s21.includes("\n### 21.9 RE-REGISTRATION: the song relay as its four types' 24 cells")
+    && ['Keith: "Use all 24 cells"', "That is 24 cells, 13 left and 11 right: CB1078 8, CB1542 2, SAD051_a 7 and SAD051_b 7.", "**FETCH′ is neither forecast nor scored.**",
+        "**The Brier score:** the ten rows and SUPPORTED, eleven terms, with 21.4's forecasts. If FETCH′ missed, nothing would be weighed and there would be no score."].every((p) => s219.includes(p)));
 ok("Kim's numbers are the note's", ["587 synapses, from 21 of the 45", "JO-A gave them 3, from 2", "690 synapses, from 14 of the 45", "JO-B gave it 251, from 24", "(140, 119, 107, 84 and 137 onto the five)"].every((p) => s21.includes(p)));
 ok("21.2 names the cells", ["CB1078, CB1542, SAD051_a and SAD051_b", "AVLP761m, AVLP762m and AVLP763m", "every type beginning \"pC1_\"", "every body whose type begins \"JO-\"", "**the GF:** DNp01"].every((p) => s21.includes(p)));
 const prov = read("vendor/male-cns/PROVENANCE.md");
@@ -113,7 +117,7 @@ ok("shareOf: own / (own + cross); none when there is none, or a side is missing"
     && Ear.shareOf(null, 3) === null && Ear.shareOf(3, null) === null);
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// THE MADE-UP WORLD: 50 JO-A, 88 JO-B and 7 other JO cells, the song relay's 17 cells, the two GFs, AMMC-A1, vPN1, pC1 and DNa02, and 13 cells the fetch must not take. Every number is made up.
+// THE MADE-UP WORLD: 50 JO-A, 88 JO-B and 7 other JO cells, the song relay's 24 cells (7 of them silent), the two GFs, AMMC-A1, vPN1, pC1 and DNa02, and 13 cells the fetch must not take. Every number is made up.
 // A JO cell's somaSide is set to mislead (a third of them the other side; those with no rootSide "L"); any other cell's rootSide is the other side. tweak(T) changes the synapses: a world for each verdict.
 function makeWorld(tweak = null, { joAExtra = 0, joBExtra = 0, retype = null } = {}) {
     const cells = [], links = new Map();
@@ -160,6 +164,8 @@ function makeWorld(tweak = null, { joAExtra = 0, joBExtra = 0, retype = null } =
     // with cells the fetch does not take: none of these is in the circuit
     link(joA[0].id, not.LC4, 4321); link(not["XJO-A1"], relay[0].id, 4321); link(not.JO, gfR, 4321); link(not.LC4, gfR, 40); link(not.CB10780, joB[0].id, 4321); link(not.null, gfL, 7);
     for (const id of [joB[3].id, not.LC4]) cells.find((c) => c.bodyId === id).ntMissing = true;   // left out of the made-up transmitter table
+    // the song relay's other 7 cells (24 in all, as 21.9 has them: CB1078 8, CB1542 2, SAD051_a 7, SAD051_b 7), made last and silent: no synapse onto or from them
+    for (const [t, s] of [["CB1078", "L"], ["CB1078", "R"], ["CB1078", "L"], ["SAD051_a", "L"], ["SAD051_a", "R"], ["SAD051_b", "L"], ["SAD051_b", "R"]]) relay.push({ id: cell(t, s), side: s });
     const ids = { joA, joB, joO, relay, rOn, gfR, gfL, a1R, a1L, v1, v2, v3, p1, p2, dR, dL, not };
     if (tweak) tweak({ link, unlink, links, ids });
     if (retype) for (const [from, to] of retype) { const c = cells.find((x) => x.bodyId === from); c.type = to; }
@@ -215,10 +221,10 @@ function gRead(w) {
 
 sec("4. numbersOf on the made-up world, against the gate's own counts");
 const W0 = makeWorld(), C0 = circuitOf(W0), G0 = gRead(W0), N0 = Ear.numbersOf(C0);
-ok("the made-up world: 50 JO-A, 88 JO-B, 7 other JO, 17 relay cells; the fetch takes 173 of its 186 cells", G0.nA === 50 && G0.nB === 88 && G0.count("O") === 7 && G0.count("relay") === 17 && C0.neurons.length === 173
-    && W0.cells.length === 186, `${C0.neurons.length} of ${W0.cells.length}`);
-ok("the cells by group, and by side (a JO body's rootSide, any other cell's somaSide)", eq(N0.cells, { joA: 50, joB: 88, joOther: 7, relay: 17, gf: 2, a1: 2, vpn1: 3, pc1: 2, dna02: 2 })
-    && eq(N0.bySide.joA, { L: 20, R: 25, none: 5 }) && eq(N0.bySide.joB, { L: 40, R: 40, none: 8 }) && eq(N0.bySide.joOther, { L: 2, R: 4, none: 1 }) && eq(N0.bySide.relay, { L: 8, R: 8, none: 1 })
+ok("the made-up world: 50 JO-A, 88 JO-B, 7 other JO, 24 relay cells; the fetch takes 180 of its 193 cells", G0.nA === 50 && G0.nB === 88 && G0.count("O") === 7 && G0.count("relay") === 24 && C0.neurons.length === 180
+    && W0.cells.length === 193, `${C0.neurons.length} of ${W0.cells.length}`);
+ok("the cells by group, and by side (a JO body's rootSide, any other cell's somaSide)", eq(N0.cells, { joA: 50, joB: 88, joOther: 7, relay: 24, gf: 2, a1: 2, vpn1: 3, pc1: 2, dna02: 2 })
+    && eq(N0.bySide.joA, { L: 20, R: 25, none: 5 }) && eq(N0.bySide.joB, { L: 40, R: 40, none: 8 }) && eq(N0.bySide.joOther, { L: 2, R: 4, none: 1 }) && eq(N0.bySide.relay, { L: 12, R: 11, none: 1 })
     && eq(N0.bySide.gf, { L: 1, R: 1, none: 0 }), JSON.stringify(N0.bySide.joA) + JSON.stringify(N0.bySide.relay));
 ok("JO-A and JO-B onto the song relay and onto the GF", N0.joaRelay === G0.ar && N0.jobRelay === G0.jr && N0.joaGf === G0.ag && N0.jobGf === G0.bg && G0.ar === 2, `${N0.jobRelay} ${N0.joaRelay} ${N0.joaGf} ${N0.jobGf}`);
 ok("IPSI's counts: on each side, the relay's synapses from JO-A and JO-B cells of its own side and of the other (cells with no side left out)", eq(N0.ipsi, G0.ipsi) && G0.ipsi.R.cross === 2 && G0.ipsi.L.cross === 0,
@@ -227,11 +233,11 @@ ok("GF-IPSI's counts, per GF", eq(N0.gfIpsi, G0.gfs) && N0.gfIpsi.length === 2 &
 ok("the feedback (the relay and the GF onto JO-A and JO-B: 3, not the 7 onto another JO subgroup); JO-A and JO-B onto each other (1 and 2, not the 9s within)", N0.feedback === 3 && G0.fb === 3
     && eq(N0.ab, { aOntoB: 1, bOntoA: 2, sum: 3 }));
 ok("AMMC-A1's input from JO-A and JO-B; the relay onto vPN1 and vPN1 onto pC1", eq(N0.a1, { joa: 9, job: 4 }) && eq(N0.zhou, { relayVpn1: 12, vpn1Pc1: 11 }));
-ok("numbersOf's groups are groupsOf's", eq(N0.groups.joA, Ear.groupsOf(C0).joA) && N0.groups.side.size === 173);
+ok("numbersOf's groups are groupsOf's", eq(N0.groups.joA, Ear.groupsOf(C0).joA) && N0.groups.side.size === 180);
 ok("the made-up world's rows: all ten hold or come", eq(Ear.rowsOf(N0), G0.rows) && Object.values(G0.rows).every((x) => x === true), JSON.stringify(Ear.rowsOf(N0)));
 
 sec("5. rowsOf: every row at its bound");
-const base = () => ({ cells: { joA: 50, joB: 88, joOther: 7, relay: 17, gf: 2, a1: 2, vpn1: 3, pc1: 2, dna02: 2 }, jobRelay: 880, joaRelay: 5, joaGf: 600, jobGf: 300, feedback: 0, ab: { aOntoB: 0, bOntoA: 0, sum: 0 },
+const base = () => ({ cells: { joA: 50, joB: 88, joOther: 7, relay: 24, gf: 2, a1: 2, vpn1: 3, pc1: 2, dna02: 2 }, jobRelay: 880, joaRelay: 5, joaGf: 600, jobGf: 300, feedback: 0, ab: { aOntoB: 0, bOntoA: 0, sum: 0 },
     ipsi: { L: { own: 100, cross: 1 }, R: { own: 200, cross: 0 } }, gfIpsi: [{ bodyId: GF_R, side: "R", own: 300, cross: 3 }, { bodyId: GF_L, side: "L", own: 280, cross: 0 }], a1: { joa: 30, job: 10 },
     zhou: { relayVpn1: 50, vpn1Pc1: 40 } });
 const R = (f) => { const x = base(); f(x); return Ear.rowsOf(x); };
@@ -274,11 +280,11 @@ ok("FETCH held and the four weighed rows: SUPPORTED", Ear.verdictOf(true, ALL) =
 ok("FETCH held and any one of the four missing: NOT SUPPORTED", REG.weighed.every((k) => Ear.verdictOf(true, miss(k)) === "NOT SUPPORTED") && Ear.verdictOf(true, null) === "NOT SUPPORTED");
 ok("the predicted rows do not enter the verdict", Ear.verdictOf(true, Object.fromEntries(Object.keys(ALL).map((k) => [k, REG.weighed.includes(k)]))) === "SUPPORTED");
 const bNo = Ear.brierOf(false, null, "NOT WEIGHED");
-ok("the Brier score when FETCH missed: FETCH's term alone, (0.92 - 0)^2 = 0.8464", bNo.n === 1 && eq(bNo.terms, [{ row: "FETCH", p: 0.92, o: 0 }]) && Math.abs(bNo.score - 0.8464) < 1e-12);
-const order = ["FETCH", ...REG.weighed, ...REG.predicted, "SUPPORTED"], hand = (o) => order.reduce((s, k) => s + (FORECASTS[k] - o[k]) ** 2, 0) / 12;
+ok("the Brier score when FETCH missed: none (21.9: FETCH is not forecast, and nothing else is weighed)", bNo.n === 0 && eq(bNo.terms, []) && bNo.score === null);
+const order = [...REG.weighed, ...REG.predicted, "SUPPORTED"], hand = (o) => order.reduce((s, k) => s + (FORECASTS[k] - o[k]) ** 2, 0) / 11;
 const bAll = Ear.brierOf(true, ALL, "SUPPORTED"), oAll = Object.fromEntries(order.map((k) => [k, 1]));
-ok("the Brier score when FETCH held: FETCH, the ten rows in 21.3's order and SUPPORTED, 12 terms (all came: 1.3658 / 12)", bAll.n === 12 && eq(bAll.terms.map((t) => t.row), order)
-    && bAll.terms.every((t) => t.p === FORECASTS[t.row] && t.o === 1) && Math.abs(bAll.score - hand(oAll)) < 1e-12 && Math.abs(bAll.score - 1.3658 / 12) < 1e-12, bAll.score.toFixed(6));
+ok("the Brier score when FETCH held (21.9): the ten rows in 21.3's order and SUPPORTED, 11 terms, FETCH not among them (all came: 1.3594 / 11)", bAll.n === 11 && eq(bAll.terms.map((t) => t.row), order)
+    && bAll.terms.every((t) => t.p === FORECASTS[t.row] && t.o === 1) && Math.abs(bAll.score - hand(oAll)) < 1e-12 && Math.abs(bAll.score - 1.3594 / 11) < 1e-12, bAll.score.toFixed(6));
 const mixed = { ...ALL, RELAY: false, ZHOU: false }, bMix = Ear.brierOf(true, mixed, Ear.verdictOf(true, mixed)), oMix = { ...oAll, RELAY: 0, ZHOU: 0, SUPPORTED: 0 };
 ok("... with RELAY and ZHOU missing: their terms and SUPPORTED's are 0", eq(bMix.terms.map((t) => t.o), order.map((k) => oMix[k])) && Math.abs(bMix.score - hand(oMix)) < 1e-12);
 
@@ -297,7 +303,7 @@ function inputs({ world = null, circuit = null, record = null, gf = null } = {})
 }
 const CHECKS = ["the circuit's annotations table is PROVENANCE.md's", "the circuit's weights table is PROVENANCE.md's, all its rows read", "the circuit's neurotransmitters table is PROVENANCE.md's",
     "the fetch hashed the same three tables", "the record is stage 12a's fetch", "the extract ran twice and gave the same circuit but for fetchedAt", "the committed circuit is that circuit",
-    "its cells are 21.2's: the types beginning JO- or pC1_, and the ten types", "every named type has a cell", "JO-A, JO-B and the song relay have 50, 88 and 17 cells (21.1)",
+    "its cells are 21.2's: the types beginning JO- or pC1_, and the ten types", "every named type has a cell", "JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9)",
     "giant-fiber-input-signs.json was made from the same three tables", "the two DNp01s are giant-fiber-input-signs.json's",
     "each JO type's synapses onto each DNp01 are giant-fiber-input-signs.json's (a type absent there gives none)", "every JO type there is in the circuit"];
 const F0 = Ear.fetchCheck(inputs());
@@ -328,7 +334,7 @@ const PERTURB = [
     ["49 JO-A cells (one retyped JO-CA1)", { world: () => makeWorld(null, { retype: [[700010, "JO-CA1"]] }) }, [CHECKS[9]]],
     ["89 JO-B cells", { world: () => makeWorld(null, { joBExtra: 1 }) }, [CHECKS[9]]],
     ["51 JO-A cells", { world: () => makeWorld(null, { joAExtra: 1 }) }, [CHECKS[9]]],
-    ["16 relay cells (one retyped SAD051_c)", { world: () => { const w = makeWorld(); w.cells.find((c) => c.type === "SAD051_b").type = "SAD051_c"; return w; } }, [CHECKS[9]]],
+    ["23 relay cells (one retyped SAD051_c)", { world: () => { const w = makeWorld(); w.cells.find((c) => c.type === "SAD051_b").type = "SAD051_c"; return w; } }, [CHECKS[9]]],
     ["the giant-fiber file made from another weights table", { gf: (g) => { g.tables.weights.sha256 = bad64; } }, [CHECKS[10]]],
     ["... with no transmitter table", { gf: (g) => { delete g.tables.neurotransmitters; } }, [CHECKS[10]]],
     ["the file's GFs another pair", { gf: (g) => { g.giantFibers[0].bodyId = 10002; } }, [CHECKS[11]]],
@@ -387,10 +393,10 @@ const rdBad = Object.keys(WORLDS).filter((k) => !(eq(RD[k].r.rows, wantRows[k]) 
 ok("nine made-up worlds read as the gate reads them: all hold (SUPPORTED); RELAY, ESCAPE, B-SPLIT or IPSI missing (NOT SUPPORTED); five predicted rows not coming (still SUPPORTED); three at the edges of the ratio and the side lines", rdBad.length === 0,
     rdBad.map((k) => `${k}: ${JSON.stringify(RD[k].r.rows)} ${RD[k].r.verdict}`).join(" | ").slice(0, 500));
 const L0 = RD.base.r.lines, g = RD.base.g, line = (lines, start) => lines.find((l) => l.startsWith(start)) ?? null;
-ok("the head: the reader, the section, the three files (default names); FETCH HOLDS and its fourteen held lines", L0[0] === `[flyDayStage12aAgg] stage 12a (section 21): the circuit, the record, ${FILES.gfSigns}`
+ok("the head: the reader, the section, the three files (default names); FETCH HOLDS and its fourteen held lines", L0[0] === `[flyDayStage12aAgg] stage 12a (section 21, as 21.9 amends it): the circuit, the record, ${FILES.gfSigns}`
     && L0[1] === "FETCH (integrity) HOLDS" && L0.slice(2, 16).every((l, i) => l.startsWith(`  held   ${CHECKS[i]}`)), L0.slice(0, 3).join(" | "));
 ok("THE CELLS line: each group by side", line(L0, "THE CELLS") === "THE CELLS (a JO body's side is its rootSide, any other cell's its somaSide): JO-A 50 (L 20, R 25, none 5); JO-B 88 (L 40, R 40, none 8); "
-    + "the other JO 7 (L 2, R 4, none 1); the song relay 17 (L 8, R 8, none 1); the GF 2 (L 1, R 1, none 0); AMMC-A1 2; vPN1 3; pC1 2; DNa02 2", line(L0, "THE CELLS"));
+    + "the other JO 7 (L 2, R 4, none 1); the song relay 24 (L 12, R 11, none 1); the GF 2 (L 1, R 1, none 0); AMMC-A1 2; vPN1 3; pC1 2; DNa02 2", line(L0, "THE CELLS"));
 ok("RELAY's line: per cell, both rates, the ratio, the bound and Kim's", line(L0, "RELAY ") === `RELAY HOLDS: per cell, JO-B onto the song relay ${g.jr} / 88 = ${f3(g.jr / 88)} against JO-A's ${g.ar} / 50 = ${f3(g.ar / 50)}, `
     + `${ratio(g.jr / 88, g.ar / 50)} (bound: at least 10 to 1, and above 0; Kim 13.044 against 0.067, 195.7 to 1)`, line(L0, "RELAY "));
 ok("ESCAPE's line", line(L0, "ESCAPE ") === `ESCAPE HOLDS: per cell, JO-A onto the GF ${g.ag} / 50 = ${f3(g.ag / 50)} against JO-B's ${g.bg} / 88 = ${f3(g.bg / 88)}, ${ratio(g.ag / 50, g.bg / 88)} `
@@ -405,7 +411,7 @@ ok("the predicted rows' lines: CAME, their numbers and their predictions", line(
     && line(L0, "GF-IPSI") === `GF-IPSI (predicted) CAME: the GF ${GF_R} (R) ${ipl(g.gfs[0])}; the GF ${GF_L} (L) ${ipl(g.gfs[1])} (predicted: at least 95.0% from its own side for both)`
     && line(L0, "A1 ") === "A1 (predicted) CAME: AMMC-A1's synapses from JO-A and JO-B that come from JO-A 9 of 13 (69.2%) (predicted: at least 50.0%, the input above 0)"
     && line(L0, "ZHOU") === "ZHOU (predicted) CAME: the song relay onto vPN1 12, vPN1 onto pC1 11 (predicted: at least 10 each)", line(L0, "GF-IPSI"));
-const bl = (o) => `BRIER over 12: ${hand(o).toFixed(4)} (${order.map((k) => `${k} ${FORECASTS[k]} -> ${o[k]}`).join(", ")})`;
+const bl = (o) => `BRIER over 11 (the ten rows and SUPPORTED; FETCH is not forecast, 21.9): ${hand(o).toFixed(4)} (${order.map((k) => `${k} ${FORECASTS[k]} -> ${o[k]}`).join(", ")})`;
 ok("the verdict and the Brier line", line(L0, "VERDICT") === "VERDICT: SUPPORTED" && line(L0, "BRIER") === bl(oAll), line(L0, "BRIER"));
 const rep = (start) => line(L0, `  ${start}`);
 const sideLine = (sd, G = g) => {
@@ -423,16 +429,16 @@ const byCellLine = `  the song relay by cell (JO-B onto each; Kim 140, 119, 107,
 ok("REPORTED: each side's own numbers and the rules on that side, the relay by type and by cell, as the gate reckons them", rep("the left side") === sideLine("L") && rep("the right side") === sideLine("R")
     && rep("the song relay by type") === byTypeLine && rep("the song relay by cell") === byCellLine, rep("the left side"));
 ok("REPORTED: each side's own numbers, Kim's form, the makers, the relay by type and by cell, the other JO, onto DNa02, the transmitters, the circuit", line(L0, "REPORTED:") === "REPORTED:"
-    && !!rep("the left side, its JO cells onto its own side's (JO-A 20, JO-B 40, the relay 8, the GF 1)") && !!rep("the right side, its JO cells onto its own side's (JO-A 25, JO-B 40, the relay 8, the GF 1)")
+    && !!rep("the left side, its JO cells onto its own side's (JO-A 20, JO-B 40, the relay 12, the GF 1)") && !!rep("the right side, its JO cells onto its own side's (JO-A 25, JO-B 40, the relay 11, the GF 1)")
     && rep("Kim's form") === `  Kim's form, the input shares: JO-B's share of the song relay's JO-A + JO-B input ${pc(g.jr / (g.jr + g.ar))} (Kim 99.5%); JO-A's share of the GF's ${pc(g.ag / (g.ag + g.bg))} (Kim 73.3%)`
     && rep("the cells that make each connection") === `  the cells that make each connection: JO-A onto the relay 2 of 50 (Kim 2 of 45), JO-B onto the relay 88 of 88 (Kim 21 of 45), JO-A onto the GF 50 of 50 (Kim 14), JO-B onto the GF ${RD.base.w.ids.joB.filter((b, i) => b.side !== null && i % 4 < 2).length} of 88 (Kim 24)`
-    && !!rep("the song relay by type (cells, sides; JO-A and JO-B synapses onto it): CB1078 5 (L 2, R 3)") && !!rep("the song relay by cell (JO-B onto each; Kim 140, 119, 107, 84, 137 onto his five)")
+    && !!rep("the song relay by type (cells, sides; JO-A and JO-B synapses onto it): CB1078 8 (L 4, R 4)") && !!rep("the song relay by cell (JO-B onto each; Kim 140, 119, 107, 84, 137 onto his five)")
     && rep("the other JO subgroups") === "  the other JO subgroups (3 types, 7 cells) onto the song relay 3 and the GF 4; by type, where any: JO-CA1 (3) 3 and 0, JO-EV2 (2) 0 and 4"
     && rep("onto DNa02") === "  onto DNa02 (2 cells): JO-A 1, JO-B 0, the other JO 0, the song relay 1, the GF 2, AMMC-A1 0, vPN1 0, pC1 0"
     && rep("the predicted transmitters") === "  the predicted transmitters (the release's consensus, cells by transmitter): JO-A: acetylcholine 50; JO-B: acetylcholine 87, none 1; the other JO: acetylcholine 7; pC1_10a: gaba 1; pC1_12b: acetylcholine 1; "
-        + "CB1078: acetylcholine 5; CB1542: acetylcholine 2; SAD051_a: acetylcholine 5; SAD051_b: acetylcholine 5; DNp01: acetylcholine 2; AMMC-A1: acetylcholine 1, gaba 1; AVLP761m: acetylcholine 1; AVLP762m: acetylcholine 1; "
+        + "CB1078: acetylcholine 8; CB1542: acetylcholine 2; SAD051_a: acetylcholine 7; SAD051_b: acetylcholine 7; DNp01: acetylcholine 2; AMMC-A1: acetylcholine 1, gaba 1; AVLP761m: acetylcholine 1; AVLP762m: acetylcholine 1; "
         + "AVLP763m: acetylcholine 1; DNa02: acetylcholine 2"
-    && L0[L0.length - 1] === `  the circuit: 173 neurons, ${C0.edges.length} edges among them, of ${TABLES.weights.rows} rows read; fetched 2026-12-23T00:00:00.000000+00:00`, rep("the predicted transmitters"));
+    && L0[L0.length - 1] === `  the circuit: 180 neurons, ${C0.edges.length} edges among them, of ${TABLES.weights.rows} rows read; fetched 2026-12-23T00:00:00.000000+00:00`, rep("the predicted transmitters"));
 const weighedLinesOf = (G, w) => [`RELAY ${w.RELAY ? "HOLDS" : "MISSES"}: per cell, JO-B onto the song relay ${G.jr} / 88 = ${f3(G.jr / 88)} against JO-A's ${G.ar} / 50 = ${f3(G.ar / 50)}, `
     + `${ratio(G.jr / 88, G.ar / 50)} (bound: at least 10 to 1, and above 0; Kim 13.044 against 0.067, 195.7 to 1)`,
     `ESCAPE ${w.ESCAPE ? "HOLDS" : "MISSES"}: per cell, JO-A onto the GF ${G.ag} / 50 = ${f3(G.ag / 50)} against JO-B's ${G.bg} / 88 = ${f3(G.bg / 88)}, ${ratio(G.ag / 50, G.bg / 88)} `
@@ -455,10 +461,10 @@ ok("each world's lines say HOLDS or MISSES, CAME or DID NOT COME, and its verdic
 ok("the Brier line follows the rows: a world NOT SUPPORTED scores SUPPORTED's term at 0", line(RD["IPSI misses"].r.lines, "BRIER") === bl({ ...oAll, IPSI: 0, SUPPORTED: 0 })
     && line(RD["five predicted rows do not come"].r.lines, "BRIER") === bl({ ...oAll, "NO-FEEDBACK": 0, "NO-AB": 0, "GF-IPSI": 0, A1: 0, ZHOU: 0 }));
 const fm = AGG.readStage12a(inputs({ world: () => makeWorld(null, { joBExtra: 1 }) })), fmL = fm.lines;
-ok("FETCH missing: FETCH MISSES, the check that missed, NOT WEIGHED, the Brier score FETCH's term alone, and no row read", fm.verdict === "NOT WEIGHED" && fm.rows === null && fmL[1] === "FETCH (integrity) MISSES"
-    && fmL.some((l) => l.startsWith(`  MISSED ${CHECKS[9]} (50, 89, 17)`)) && fmL[fmL.length - 2] === "VERDICT: NOT WEIGHED (FETCH missed)"
-    && fmL[fmL.length - 1] === "BRIER over 1 (FETCH missed: nothing else is weighed): 0.8464 (FETCH 0.92 -> 0)" && !fmL.some((l) => /^(RELAY|ESCAPE|IPSI|THE CELLS|REPORTED)/.test(l)), fmL.slice(-2).join(" | "));
-ok("the reader names the files it was given", AGG.readStage12a({ ...inputs(), paths: { circuit: "c.json", record: "r.json", gfSigns: "g.json" } }).lines[0] === "[flyDayStage12aAgg] stage 12a (section 21): c.json, r.json, g.json");
+ok("FETCH missing: FETCH MISSES, the check that missed, NOT WEIGHED, no Brier score (21.9), and no row read", fm.verdict === "NOT WEIGHED" && fm.rows === null && fmL[1] === "FETCH (integrity) MISSES"
+    && fmL.some((l) => l.startsWith(`  MISSED ${CHECKS[9]} (50, 89, 24)`)) && fmL[fmL.length - 2] === "VERDICT: NOT WEIGHED (FETCH missed)"
+    && fmL[fmL.length - 1] === "BRIER: none (FETCH missed: nothing is weighed, and FETCH is not forecast, 21.9)" && !fmL.some((l) => /^(RELAY|ESCAPE|IPSI|THE CELLS|REPORTED)/.test(l)), fmL.slice(-2).join(" | "));
+ok("the reader names the files it was given", AGG.readStage12a({ ...inputs(), paths: { circuit: "c.json", record: "r.json", gfSigns: "g.json" } }).lines[0] === "[flyDayStage12aAgg] stage 12a (section 21, as 21.9 amends it): c.json, r.json, g.json");
 
 sec("10. The fetch's pure parts (tools/flyEarFetch.mjs)");
 ok("its arguments: --tables, and --python (python3 by default); anything else refused", FE.argsOf(["--tables", "/x"]).ok && FE.argsOf(["--tables", "/x"]).tables === "/x" && FE.argsOf(["--tables", "/x"]).python === "python3"
@@ -509,16 +515,16 @@ const tp = (k) => path.join(TAB, TABLES[k].file), stdArgs = (out, over = {}) => 
     "--prefixes", over.prefixes ?? "JO-,pC1_", "--types", over.types ?? TYPES.join(","), "--name", "made up", "--out", out];
 const x1 = path.join(TMP, "x1.json"), r1 = ext(stdArgs(x1)), X1 = r1.status === 0 ? JSON.parse(fs.readFileSync(x1, "utf8")) : null, want = circuitOf(Wt);
 ok("the extract runs (exit 0) and writes a circuit", r1.status === 0 && !!X1, (r1.stdout + r1.stderr).replace(/\n/g, " | ").slice(-300));
-ok("its cells are the made-up world's 173 the fetch takes, by selector, type and bodyId, with every field (rootSide, statusLabel, the transmitter and its confidence to 3 places; none where the table has none)",
-    !!X1 && eq(X1.neurons, want.neurons) && X1.neuronCount === 173, X1 ? JSON.stringify(X1.neurons.find((x, i) => !eq(x, want.neurons[i])) ?? null).slice(0, 300) : "");
+ok("its cells are the made-up world's 180 the fetch takes, by selector, type and bodyId, with every field (rootSide, statusLabel, the transmitter and its confidence to 3 places; none where the table has none)",
+    !!X1 && eq(X1.neurons, want.neurons) && X1.neuronCount === 180, X1 ? JSON.stringify(X1.neurons.find((x, i) => !eq(x, want.neurons[i])) ?? null).slice(0, 300) : "");
 ok("its edges are every connection among them, sorted, across the weights' record batches; none with a cell it does not take", !!X1 && eq(X1.edges, want.edges) && X1.edgeCount === want.edges.length
     && !X1.edges.some((e) => e[2] === 4321));
 ok("its sources: the three tables' names and sha256, all the weights' rows read", !!X1 && eq(X1.sources, { annotations: { file: TABLES.annotations.file, sha256: shaFile(tp("annotations")) },
     weights: { file: TABLES.weights.file, sha256: shaFile(tp("weights")), rows: Wt.edges.length }, neurotransmitters: { file: TABLES.neurotransmitters.file, sha256: shaFile(tp("neurotransmitters")) } }));
 ok("its head: the dataset, the server, the time it ran, the name, the prefixes and the types", !!X1 && X1.dataset === "male-cns:v1.0" && X1.server === TABLES.url && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(X1.fetchedAt)
     && X1.name === "made up" && eq(X1.prefixes, PREFIXES) && eq(X1.types, TYPES) && eq(Object.keys(X1), ["dataset", "server", "fetchedAt", "license", "citation", "name", "prefixes", "types", "sources", "neuronCount", "edgeCount", "neurons", "edges"]));
-const byS = [145, 2, 5, 2, 5, 5, 2, 2, 1, 1, 1, 2];
-ok("it prints its cells by selector, its edges and rows, and no weight", r1.stdout.trim() === `[maleCnsEarExtract] ${x1}: 173 neurons (${[...PREFIXES, ...TYPES].map((s, i) => `${s} ${byS[i]}`).join(", ")}), ${want.edges.length} edges among them, of ${Wt.edges.length} rows read`
+const byS = [145, 2, 8, 2, 7, 7, 2, 2, 1, 1, 1, 2];   // by selector: JO-, pC1_, then the ten types (the relay's four: 8, 2, 7 and 7, 21.9)
+ok("it prints its cells by selector, its edges and rows, and no weight", r1.stdout.trim() === `[maleCnsEarExtract] ${x1}: 180 neurons (${[...PREFIXES, ...TYPES].map((s, i) => `${s} ${byS[i]}`).join(", ")}), ${want.edges.length} edges among them, of ${Wt.edges.length} rows read`
     && !r1.stdout.includes("4321"), r1.stdout.trim().slice(0, 300));
 const x2 = path.join(TMP, "x2.json"), r2 = ext(stdArgs(x2));
 ok("run twice it gives the same circuit but for fetchedAt", r2.status === 0 && Ear.canonicalCircuit(fs.readFileSync(x1, "utf8")) === Ear.canonicalCircuit(fs.readFileSync(x2, "utf8")));
@@ -558,12 +564,12 @@ const ex1 = path.join(e2e.root, "tables", "extract-1.json");
 ok("the circuit is the first extract, byte for byte; the record holds the tables, both extracts, the circuit's sha256, the command and the versions", !!rec && fs.readFileSync(cPath, "utf8") === fs.readFileSync(ex1, "utf8")
     && rec.round === "fly-day-stage12a" && rec.section === 21 && eq(rec.tables, Object.fromEntries(TNAMES.map((k) => [k, { file: TABLES[k].file, bytes: fs.statSync(tp(k)).size, sha256: MADE[k].sha256 }])))
     && rec.url === TABLES.url && rec.extracts.length === 2 && rec.extracts[0].canonical === rec.extracts[1].canonical && rec.extracts[0].canonical === shaText(Ear.canonicalCircuit(fs.readFileSync(cPath, "utf8")))
-    && rec.extracts[0].sha256 === shaFile(ex1) && rec.extracts.every((x) => x.printed.startsWith("[maleCnsEarExtract] ") && x.printed.includes(" 173 neurons ") && x.seconds >= 0)
+    && rec.extracts[0].sha256 === shaFile(ex1) && rec.extracts.every((x) => x.printed.startsWith("[maleCnsEarExtract] ") && x.printed.includes(" 180 neurons ") && x.seconds >= 0)
     && rec.circuit.path === FILES.circuit && rec.circuit.sha256 === shaFile(cPath) && rec.command === ["python", ...FE.extractCommand("python", "<tables>", "<out>")[1]].join(" ")
     && /^Python 3\./.test(rec.python) && /^\d+\.\d+/.test(rec.pyarrow) && typeof rec.when === "string", rec ? JSON.stringify(rec).slice(0, 300) : "");
 const ar = node(e2e.root, "tools/flyDayStage12aAgg.mjs", [cPath, rPath]), AL = ar.stdout.trim().split("\n");
-ok("the reader's copy reads them (and the copy's giant-fiber file): FETCH HOLDS, SUPPORTED, the Brier over 12", ar.status === 0 && AL[1] === "FETCH (integrity) HOLDS" && AL.includes("VERDICT: SUPPORTED")
-    && AL.some((l) => l.startsWith("BRIER over 12: ")) && AL[0] === `[flyDayStage12aAgg] stage 12a (section 21): ${cPath}, ${rPath}, ${FILES.gfSigns}`, (ar.stdout + ar.stderr).replace(/\n/g, " | ").slice(-300));
+ok("the reader's copy reads them (and the copy's giant-fiber file): FETCH HOLDS, SUPPORTED, the Brier over 11", ar.status === 0 && AL[1] === "FETCH (integrity) HOLDS" && AL.includes("VERDICT: SUPPORTED")
+    && AL.some((l) => l.startsWith("BRIER over 11 (the ten rows and SUPPORTED; FETCH is not forecast, 21.9): ")) && AL[0] === `[flyDayStage12aAgg] stage 12a (section 21, as 21.9 amends it): ${cPath}, ${rPath}, ${FILES.gfSigns}`, (ar.stdout + ar.stderr).replace(/\n/g, " | ").slice(-300));
 const from = (L) => L.slice(L.findIndex((l) => l.startsWith("THE CELLS")), -1);
 ok("its lines from THE CELLS on are those of the circuit the gate built (the python's circuit reads as the gate's)", eq(from(AL), from(L0)) && from(L0).length > 20, `${from(AL).length} and ${from(L0).length}`);
 const u1 = node(e2e.root, "tools/flyDayStage12aAgg.mjs", []), u2 = node(e2e.root, "tools/flyDayStage12aAgg.mjs", [cPath, rPath, "x"]), u3 = node(e2e.root, "tools/flyEarFetch.mjs", []);

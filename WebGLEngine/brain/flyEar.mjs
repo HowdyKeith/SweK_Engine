@@ -17,14 +17,14 @@ import { createHash } from "node:crypto";
 
 /** Section 21's fixed choices. */
 export const EAR = Object.freeze({
-    registration: Object.freeze({ note: "brain/FLY_DAY_DEMO_WIP.md", section: 21, registeredAt: "a6d049ed7",
+    registration: Object.freeze({ note: "brain/FLY_DAY_DEMO_WIP.md", section: 21, registeredAt: "a6d049ed7", amendedIn: "21.9", amendedAt: "f86c0ee7a",
         weighed: Object.freeze(["RELAY", "ESCAPE", "B-SPLIT", "IPSI"]), predicted: Object.freeze(["A-SPLIT", "NO-FEEDBACK", "NO-AB", "GF-IPSI", "A1", "ZHOU"]) }),
     prefixes: Object.freeze(["JO-", "pC1_"]),                                                                        // the fetch's cells (21.2): every type beginning with one of these ...
     types: Object.freeze(["CB1078", "CB1542", "SAD051_a", "SAD051_b", "DNp01", "AMMC-A1", "AVLP761m", "AVLP762m", "AVLP763m", "DNa02"]),   // ... and these types
     jo: "JO-", joA: "JO-A", joB: "JO-B", pc1: "pC1_",
-    relay: Object.freeze(["CB1078", "CB1542", "SAD051_a", "SAD051_b"]),                                             // the release's aPN1 ("Vaughan 2014: aPN1"), standing in for AMMC-B1
+    relay: Object.freeze(["CB1078", "CB1542", "SAD051_a", "SAD051_b"]),                                             // the four types the release calls aPN1 ("Vaughan 2014: aPN1"), all their cells (21.9), standing in for AMMC-B1
     gf: "DNp01", a1: "AMMC-A1", vpn1: Object.freeze(["AVLP761m", "AVLP762m", "AVLP763m"]), dna02: "DNa02",
-    cells: Object.freeze({ joA: 50, joB: 88, relay: 17 }),                                                           // 21.1's counts, from the annotation table
+    cells: Object.freeze({ joA: 50, joB: 88, relay: 24 }),                                                           // JO-A's and JO-B's: 21.1's counts; the song relay's: its four types' 24 cells (21.9)
     kim: Object.freeze({ traced: 45, joaOntoGf: 690, jobOntoGf: 251, joaOntoRelay: 3, jobOntoRelay: 587, perRelayCell: Object.freeze([140, 119, 107, 84, 137]),
         makers: Object.freeze({ joaRelay: 2, jobRelay: 21, joaGf: 14, jobGf: 24 }) }),                                // Table 9's totals; the makers, the agent's count of its rows
     bounds: Object.freeze({ relay: 10, escape: 1.5, ipsi: 0.95, aSplit: 10, feedbackMax: 5, abMax: 5, gfIpsi: 0.95, a1: 0.5, zhou: 10 }),
@@ -152,12 +152,11 @@ export function rowsOf(num) {
 /** The verdict (21.3): FETCH missed: NOT WEIGHED; else SUPPORTED iff RELAY, ESCAPE, B-SPLIT and IPSI all hold; else NOT SUPPORTED. The predicted rows do not enter it. */
 export const verdictOf = (fetchHeld, rows) => (!fetchHeld ? "NOT WEIGHED" : EAR.registration.weighed.every((k) => rows && rows[k] === true) ? "SUPPORTED" : "NOT SUPPORTED");
 
-/** The Brier score of 21.4's forecasts: { score, n, terms: [{ row, p, o }] }. FETCH held: FETCH, the ten rows and SUPPORTED (12 terms); FETCH missed: FETCH's term alone. */
+/** The Brier score of 21.4's forecasts: { score, n, terms: [{ row, p, o }] }. As 21.9 amends it: FETCH held, the ten rows and SUPPORTED (11 terms; FETCH is not forecast); FETCH missed, no score (null, no terms). */
 export function brierOf(fetchHeld, rows, verdict) {
     const f = EAR.forecasts, R = EAR.registration;
-    const terms = fetchHeld ? [{ row: "FETCH", p: f.FETCH, o: 1 }, ...[...R.weighed, ...R.predicted].map((k) => ({ row: k, p: f[k], o: rows[k] ? 1 : 0 })), { row: "SUPPORTED", p: f.SUPPORTED, o: verdict === "SUPPORTED" ? 1 : 0 }]
-        : [{ row: "FETCH", p: f.FETCH, o: 0 }];
-    return { score: terms.reduce((s, t) => s + (t.p - t.o) ** 2, 0) / terms.length, n: terms.length, terms };
+    const terms = fetchHeld ? [...[...R.weighed, ...R.predicted].map((k) => ({ row: k, p: f[k], o: rows[k] ? 1 : 0 })), { row: "SUPPORTED", p: f.SUPPORTED, o: verdict === "SUPPORTED" ? 1 : 0 }] : [];
+    return { score: terms.length ? terms.reduce((s, t) => s + (t.p - t.o) ** 2, 0) / terms.length : null, n: terms.length, terms };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -169,7 +168,7 @@ export const sha256 = (s) => createHash("sha256").update(s).digest("hex");
 
 /**
  * FETCH (integrity, 21.3): { held, checks: [{ name, held, detail }] }. circuitText: the committed circuit's text; record: the fetch's record (tools/flyEarFetch.mjs); gfSigns: giant-fiber-input-signs.json.
- * Registered (21.3): the three tables' sha256 against PROVENANCE.md's; the fetch run twice; every named type has a cell, and JO-A, JO-B and the song relay have 50, 88 and 17; for each JO type, its
+ * Registered (21.3): the three tables' sha256 against PROVENANCE.md's; the fetch run twice; every named type has a cell, and JO-A, JO-B and the song relay have 50, 88 and 17 (24, as 21.9 amends it); for each JO type, its
  * synapses onto each DNp01 against giant-fiber-input-signs.json's perGiantFiber, a type absent there giving none; the two DNp01s that file's. Added before the fetch (said in 21.7): all the weights'
  * rows read; the record stage 12a's; the committed circuit the extracts' circuit; its cells 21.2's selectors; that file made from the same three tables; every JO type there in the circuit.
  */
@@ -193,7 +192,7 @@ export function fetchCheck({ circuitText, record, gfSigns }) {
     const has = (p) => c.neurons.some(p), missing = [...EAR.types.filter((t) => !has((n) => n.type === t)), ...EAR.prefixes.filter((p) => !has((n) => typeof n.type === "string" && n.type.startsWith(p)))];
     add("every named type has a cell", missing.length === 0, missing.length ? `none for ${missing.join(", ")}` : "");
     const G = groupsOf(c);
-    add("JO-A, JO-B and the song relay have 50, 88 and 17 cells (21.1)", G.joA.length === EAR.cells.joA && G.joB.length === EAR.cells.joB && G.relay.length === EAR.cells.relay, `${G.joA.length}, ${G.joB.length}, ${G.relay.length}`);
+    add("JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9)", G.joA.length === EAR.cells.joA && G.joB.length === EAR.cells.joB && G.relay.length === EAR.cells.relay, `${G.joA.length}, ${G.joB.length}, ${G.relay.length}`);
     const gt = (gfSigns && gfSigns.tables) || {};
     add("giant-fiber-input-signs.json was made from the same three tables", TABLES.every((k) => gt[k] && gt[k].sha256 === T[k].sha256));
     const fileGfs = (gfSigns && Array.isArray(gfSigns.giantFibers) ? gfSigns.giantFibers.map((g) => g.bodyId) : []).sort((x, y) => x - y), mineGfs = [...G.gf].sort((x, y) => x - y);

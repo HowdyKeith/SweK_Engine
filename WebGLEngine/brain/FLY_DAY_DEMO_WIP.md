@@ -4449,3 +4449,28 @@ No synapse count, sum or weight of the circuit has been printed or read.
 - the 17 labelled cells against the 7: the circuit carries no synonyms, and the 24 are weighed together;
 - whether the 7 are aPN1 by shape or by wiring;
 - everything 21.6 lists.
+
+### 21.10 The build of 21.9 (said first)
+
+**Built after 21.9's commit (f86c0ee7a) and before the second read:**
+- **`brain/flyEar.mjs`:**
+  - EAR records the amendment (`amendedIn` "21.9", `amendedAt` "f86c0ee7a") and the song relay's count, 24;
+  - FETCH's count check is named "JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9)";
+  - the Brier score is over the ten rows and SUPPORTED (11 terms), with no score when FETCH misses;
+  - EAR keeps 21.4's forecast for FETCH (0.92), unused, so that the gate still checks EAR's forecasts against 21.4's table.
+- **`tools/flyDayStage12aAgg.mjs`:** its head line names the amendment ("as 21.9 amends it"). Its Brier line says that FETCH is not forecast, or that there is no score.
+- **`tools/ship/flyEar-selfcheck.mjs`:** 109 checks, about 4 s.
+  - **The made-up world's relay is 24 cells:** CB1078 8, CB1542 2, SAD051_a 7 and SAD051_b 7; 12 left, 11 right and 1 with no side. The 7 new cells are made last and given no synapse. So the world's synapses are 21.7's: 202 edges among the 180 cells taken (of 193), of 208 rows.
+  - **New:** 21.9's words are checked in the note (its heading and "Keith"'s words, the 24 cells by side and type, FETCH not forecast, the eleven-term Brier score).
+  - **Changed:** the counts; the Brier score (all came: 1.3594 / 11; none when FETCH misses); the reader's head and Brier lines; the counts that the world's cells give.
+  - **One slip, caught by the gate before the sweep:** the gate also spelled out the cells by selector in its check of the extract's printed line, and the patch missed it. The gate's first run after the patch failed that check alone (108 of 109). I then changed it to the 24-cell relay's counts.
+- **`tools/flyEarSweep.mjs`:** 183 mutants.
+  - **Changed for 21.9:** the count's mutants (24 against 49, 89, the old 17, and 23); the Brier score's (FETCH's term put back when FETCH held, and when it missed; a score of 0 for none; the squares; the denominator); the reader's Brier lines and its head.
+  - **New:** the amendment's two constants, and FETCH's count check under its old name.
+  - **The run:** 183 of 183 red (92 and 91, one part in each of two fresh copies of the engine): none green, none failing to apply, none stalled. The gate was green unmutated in each copy (109 of 109). The mutants new or changed for 21.9 each failed on the check meant for it.
+
+**Seen in building:** nothing of the circuit or the weights. The build used 21.8's and 21.9's counts only.
+
+**The note's 14 gates** passed before this commit.
+
+**Next:** the second read, with nothing else running, reported as 21.11.
