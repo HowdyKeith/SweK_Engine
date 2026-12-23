@@ -470,7 +470,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         if (opts.dispatch && !["direct", "indirect"].includes(opts.dispatch)) throw new Error("nedoResident: no dispatch " + opts.dispatch);
         if (sc && !onDevice && opts.dispatch === "direct") throw new Error("nedoResident: a step that can halt needs indirect dispatches; use devicePairs");
         // H186: opts.pairBoxes passes over blocks of faces and edges by their boxes (nedoResidentPairs.pairsWgslBoxed): the same pairs, fewer tests.
-        // H187: opts.encodeAhead writes the next step's commands while the card runs this one (they hold no data, only which kernels run on which
+        // H186: opts.encodeAhead writes the next step's commands while the card runs this one (they hold no data, only which kernels run on which
         // buffers); a step that needs other commands writes its own. opts.hostClock keeps the last step's host times in stats.host (ms).
         const boxed = !!opts.pairBoxes, encodeAhead = !!opts.encodeAhead, clocked = !!opts.hostClock;
         if (boxed && !onDevice) throw new Error("nedoResident: pairBoxes needs devicePairs");

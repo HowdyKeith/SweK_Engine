@@ -63,7 +63,8 @@ export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITER
 // 2026-12-23 (H181, H182, same card): so every sheet runs on it, at every count and with self-contact on or off. Off, it needs no pairs and is
 // dispatched directly: 0.36x to 0.56x the per-iteration path's time. At 20 iterations DRAPE and FOLD are touchy: their steps can end up to 6.8e-5 m
 // from the per-iteration path's, where nudging the sheet by a nanometre moves that path's own step about as far or further. The page builds it with
-// edgeForm "cross", which keeps its digits on nearly parallel edges. It is its own option (deviceStep), beside `resident`, because H133 and H140
+// edgeForm "cross", which keeps its digits on nearly parallel edges. With self-contact on it passes over far blocks in the search and writes the next step's
+// commands while the card runs this one: the same steps bit for bit, 24% to 36% less time (H186). It is its own option (deviceStep), beside `resident`, because H133 and H140
 // drive makeCloth with the older step and must reproduce.
 export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
 export const RESIDENT_CHECK_EVERY = 30;
@@ -125,7 +126,7 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         const handBack = () => { c.boundState = null; return holder.sync(c.nedo).then(() => c.step()); };
         if (network && deviceStep) {
             const k = c.selfContact ? "on" : "off";
-            if (!steps[k]) steps[k] = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, ...(c.selfContact ? { selfContact: contact, devicePairs: true } : { dispatch: "direct" }) });
+            if (!steps[k]) steps[k] = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, ...(c.selfContact ? { selfContact: contact, devicePairs: true, pairBoxes: true, encodeAhead: true } : { dispatch: "direct" }) });
             if (holder && holder !== steps[k]) return handBack();   // self-contact was switched
             c.path = "device"; c.datOnGpu = false;
             if (!holder) { c.onDevice = steps[k]; c.onDevice.load(c.nedo); c.deviceState = c.nedo; }

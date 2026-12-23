@@ -8911,3 +8911,36 @@ If the checks pass, the lab takes each option whose NEVER COST part reads YES.
 **Predictions:** checks pass (65%) yes; NO PASSING THROUGH (65%) yes; THE STACK STANDS (60%) yes; NEDO AHEAD ON STACK (65%) yes, ON HEAP (45%) yes, against the odds given, ON BLOCKS (75%) yes.
 
 **In the lab:** "Rigid bodies" has a stack and a heap beside the chain and the loose boxes, and "Soft block" a soft block dropped on another. They run this round's own step functions.
+
+## Round H185, RESULT (run 2026-12-23 on Greener's GTX 1080, 1,208 s)
+
+**Verdict: NOT WEIGHED.** Checks 1 to 3 hold. Check 4 does not: a mix read by `nvidia-smi` and the same mix unread had to agree within 10%, and they were 7.08 against 2.29 ms (HANG 5, GAP30), 6.55 against 5.57 (HANG 20, BUSY), 5.77 against 8.00 (HANG 20, GAP30) and 10.94 against 5.64 (TWIST 20, GAP30). So no part is graded.
+
+**Why the check failed, as far as the record shows.** The card does not settle in 15 s of gaps: it runs at speed for a while and then drops, at a different moment each time. The unread GAP30 mixes dropped too, in their last 5 to 10 s (HANG 5 2.29 -> 6.09 ms, HANG 20 5.64 -> 14.68, TWIST 20 5.18 -> 9.37), and HANG 20's read one never did. A median over the last 15 s then depends on when the drop came. So reading the clock is not needed for a drop, but whether it hastens one cannot be told from this run. BUSY on HANG 20 is a different case: 18% apart with no gaps at all.
+
+**What the parts would have read, unweighed:** GAPS SLOW IT yes (HANG 5 3.0x, TWIST 20 2.1x, HANG 20 0.88x); FILLING RESTORES IT yes (1.00x in both); THE CLOCK DROPS yes; THE CLOCK EXPLAINS IT no (HANG 5 within 2%, TWIST 20 21% over); THE PAGE'S PACE IS SLOWED no (TWIST 20 alone, 1.29x); LAB SLOWS IT yes (HANG 5 2.7x, HANG 20 2.0x); THE OLD TREE IS THE SAME SPEED no (back to back 0.92 to 0.97 of today's in all three cells, but beside the per-iteration path 1.18x on TWIST 20).
+
+**Looked at after the run, not registered:** over all 108 five-second bins that have both, pass time x SM clock stays within 15% of its cell's median in 103, while the pass itself ranges 2.8x to 3.3x. The clock went from 1,200-1,850 MHz down to 607-835. That is strong support for the clock as the reason, and for the old tree's one miss being the card's state and not the code. It needs a registered run to count.
+
+**Predictions:** checks pass (70%) no. The rest are not graded.
+
+## Round H186, RESULT (run 2026-12-23 on Greener's GTX 1080, 69 s)
+
+**Verdict: NOT BOXES ARE WORTH IT; NOT MOST OF THE SEARCH IS GONE; BOXES NEVER COST; WRITING AHEAD IS WORTH IT; WRITING AHEAD NEVER COSTS; TOGETHER, A FIFTH OFF; WHAT IS LEFT IS WAITING.** All five checks hold: every arm with self-contact ended every step bit for bit where today's does.
+
+| Step, ms (wall) | A today | B boxes | E ahead | BE both | BE / A |
+|---|---|---|---|---|---|
+| HANG 5 | 5.34 | 4.51 | 4.20 | 3.42 | 0.64 |
+| HANG 20 | 10.80 | 10.24 | 8.41 | 7.69 | 0.71 |
+| TWIST 5 | 2.41 | 2.46 | 1.81 | 1.82 | 0.76 |
+| TWIST 20 | 8.27 | 8.31 | 6.23 | 6.13 | 0.74 |
+| DRAPE | 7.13 | 6.61 | 5.68 | 4.85 | 0.68 |
+| FOLD | 4.51 | 4.31 | 3.56 | 3.12 | 0.69 |
+
+- **Writing ahead is the bigger gain:** 20 to 25% off the wall in every cell. The work is the same; it is done while the card is busy.
+- **Boxes help only where the search runs often.** HANG searches 0.9 times a step and its pass falls to 0.68x (5 iterations) and 0.86x (20); TWIST searches 0.1 times a step and does not move. DRAPE 0.95x, FOLD 1.00x. 7.1x fewer tests did not make a search 7x cheaper: on HANG half its cost is left (0.50 and 0.48 of it gone).
+- **What is left:** in every cell 30 to 39% of BE's wall is submission and the round trip.
+
+**In the lab:** both NEVER COST parts read YES, so the lab's self-contact binding takes both options. The binding without self-contact has no search, and writing ahead was not measured on it, so it stays as it was.
+
+**Predictions:** checks pass (85%) yes; BOXES ARE WORTH IT (65%) no; MOST OF THE SEARCH IS GONE (75%) no; BOXES NEVER COST (90%) yes; WRITING AHEAD IS WORTH IT (70%) yes; WRITING AHEAD NEVER COSTS (90%) yes; TOGETHER, A FIFTH OFF (60%) yes; WHAT IS LEFT IS WAITING (60%) yes.

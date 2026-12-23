@@ -26,6 +26,9 @@
 // Two went 0 red at first. One was dead code, a mark cleared that nothing read, now gone. The other, leaving the older step without reading its state back, only the
 // GPU rows could see: row 9 has a case for it now.
 //
+// 2026-12-23 (H186): the binding with self-contact takes the boxed search and commands written ahead. SABOTAGED the same day: either option left off, or
+// writing ahead turned on without contact, where it was not measured: all red (9; the GPU rows left out).
+//
 // Rows 1-3, 9 and 10 run anywhere; rows 4-8 and 11 need a headless WebGPU device (SwiftShader here) and say so when there is none.
 // NOT checked here: the frame time on a real card (H125 measured the resident step 39% cheaper per step at 21x21 and 20 iterations on a
 // GTX 1080; this gate times nothing), and the resident step on FOLD's floor, which it is never given.
@@ -95,10 +98,10 @@ try {
                  step: async (st, ctx, { iterations }) => { e.steps.push(iterations); if (o.devicePairs) stats.pairs = 7; st.previousVelocity = st.velocity; st.positions = Float64Array.from(st.positions); st.reference = null; st.history = null; st.resident = true; if (ctx.pinTargets) { let r = 0; model.pinned.forEach((p, i) => { if (p) { for (let q = 0; q < 3; q++) st.positions[3 * i + q] = ctx.pinTargets[3 * r + q]; r++; } }); } } }; } });
     let calls = 0; const still = async (i) => { calls++; return { update: new Float64Array(i.gradient.length), logScale: [-9, -9, -9] }; }, D = stand("device"), old = stand("resident");
     const c = LS.makeCloth({ scene: "DRAPE", iterations: 10, network: still, deviceStep: D, resident: old }), go = async (k) => { for (let i = 0; i < k; i++) { const r = c.step(); if (r && r.then) await r; } };
-    await go(2); const o = log[0].o, a1 = c.path === "device" && log.length === 1 && log[0].tag === "device" && o.devicePairs === true && o.gradient === "exact" && o.selfContact && typeof o.selfContact.detect === "function" && log[0].loads.length === 1 && log[0].steps.join() === "10,10" && calls === 0 && c.pairCount() === 7 && !c.datOnGpu && c.frame === 2 && c.pinsOk;
+    await go(2); const o = log[0].o, a1 = c.path === "device" && log.length === 1 && log[0].tag === "device" && o.devicePairs === true && o.pairBoxes === true && o.encodeAhead === true && o.gradient === "exact" && o.selfContact && typeof o.selfContact.detect === "function" && log[0].loads.length === 1 && log[0].steps.join() === "10,10" && calls === 0 && c.pairCount() === 7 && !c.datOnGpu && c.frame === 2 && c.pinsOk;
     c.setIterations(5); await go(1); const a2 = log[0].steps.join() === "10,10,5" && log[0].loads.length === 1;
     // the switch: a second binding without pairs, dispatched directly; each hands its state back before the other loads it, and is kept
-    const held = c.nedo; c.setDeviceStep(D); c.setResident(null); c.setSelfContact(false); await go(2); const f = log[1] && log[1].o, a3 = c.path === "device" && log.length === 2 && f.dispatch === "direct" && f.gradient === "exact" && !f.selfContact && !f.devicePairs && log[0].syncs === 1 && log[1].loads.length === 1 && log[1].loads[0] === held && c.nedo === held && log[1].steps.join() === "5,5" && c.pairCount() === 0 && calls === 0 && c.frame === 5;
+    const held = c.nedo; c.setDeviceStep(D); c.setResident(null); c.setSelfContact(false); await go(2); const f = log[1] && log[1].o, a3 = c.path === "device" && log.length === 2 && f.dispatch === "direct" && f.gradient === "exact" && !f.selfContact && !f.devicePairs && !f.pairBoxes && !f.encodeAhead && log[0].syncs === 1 && log[1].loads.length === 1 && log[1].loads[0] === held && c.nedo === held && log[1].steps.join() === "5,5" && c.pairCount() === 0 && calls === 0 && c.frame === 5;
     c.setSelfContact(true); await go(1); const a4 = c.path === "device" && log.length === 2 && log[1].syncs === 1 && log[0].loads.length === 2 && log[0].loads[1] === held && c.pairCount() === 7;
     c.setSolver("XPBD"); await go(1); c.setSolver("NEDO"); await go(1); const a5 = c.path === "device" && log[0].loads.length === 3 && log[0].loads[2] !== held && log[0].syncs === 1;
     c.release(); const a6 = log[0].gone === 1 && log[1].gone === 1 && c.onDevice === null; await go(1); const a7 = log.length === 3 && log[2].loads.length === 1 && log[0].syncs + log[1].syncs === 2;
