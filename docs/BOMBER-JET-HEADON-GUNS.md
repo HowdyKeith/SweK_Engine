@@ -154,3 +154,28 @@ Bombers shot down of 128 (survivors in brackets):
 **Expectations against the outcome:**
 - Readings 1 (96), 2 (80), 3 (85), 4 (82), 5 (96), 6 (75) and 7 (90): shown.
 - No arm unflyable (94): held.
+
+## KEITH'S CALL 2026-12-23: "Turn on both"
+
+**On `bomber.html`, both are on.**
+- **The lead is carried on in every fight**, against jets and trainers, for the rule's gunners and every network.
+- **Gunners see jets out to 900 m.** Trainers they still see at 450 m.
+- **A gun seat's window leads a fast target as its gunner does.** It used to say "out of reach" and draw no aiming mark, and would have gone on saying it while the gunner fired. `render/flightViews.mjs` `gunsight` took a `full` option for this, off by default.
+
+**The engine's own defaults are as they were**, so every finished round still reproduces.
+
+**The page's fights are now the round's:** two jets are BOTH behind a trained hand and RULEBOTH behind the rule, and the trainers behind a trained hand are FLY3FIX and BRAIN3FIX. The page gate flies one fight of each against this round's tool.
+
+**One of the page's fights was not in the round:** two GPU Brain trainers against the rule's `regular` gunners. It was flown afterwards on the practice seeds, 21 to 52, with and without the lead carried on: 70 of 128 bombers down either way, and the same number from every start. That is practice, not a registered result.
+
+**Seen on the way, practice only (seeds 21 to 28, 8 fights a row):** the trained fruit fly gunners pull the trigger while the gun is still swinging onto its target. The rule's do not.
+
+| two jets | firing time more than 10 degrees off the lead | median |
+|---|---|---|
+| FLYNET, from the beam, the page before | 61% | 16 degrees |
+| FLYNET, from the beam, BOTH | 51% | 10 degrees |
+| FLYNET, head-on, BOTH | 40% | 7 degrees |
+| the rule, from the beam, RULEBOTH | 2% | 3 degrees |
+| the rule, head-on, RULEBOTH | 9% | 3 degrees |
+
+It came with the training and not with this change. On the page it shows as FIRE lit in a gunner's window with no aiming mark in view. Whether holding the trigger until the gun is near its lead helps the trained gunners has not been tried.

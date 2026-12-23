@@ -5990,7 +5990,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-headon-guns",
-        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JET-HEADON-GUNS.md, RESULT): the lead calculation is what silences the guns head-on. With it carried on until it settles (handGunner's fullLead) and a 900 m reach, the page's gunners shoot down 118 of 256 jets head-on (none before), and the jet fight goes from 346 to 267 of 512 bombers down, fair from every start; the fix alone changes little and leaves the trainers' fights fair. The option is off by default. Changing the page or the default is Keith's call",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JET-HEADON-GUNS.md, RESULT): the lead calculation is what silences the guns head-on. With it carried on until it settles (handGunner's fullLead) and a 900 m reach, the page's gunners shoot down 118 of 256 jets head-on (none before), and the jet fight goes from 346 to 267 of 512 bombers down, fair from every start; the fix alone changes little and leaves the trainers' fights fair. ON THE PAGE since 2026-12-23 (Keith: \"Turn on both\"): the lead carried on in every fight, 900 m against jets only. The engine's default is still off",
         what: "No gunner shoots down a jet head-on because flightGuns.aimSolution stops after 40 steps and answers that no round can reach a target closing at more than about half the muzzle speed.",
         how: "Registered: thirty-two arms at 128 seeds; one engine option, off by default, so nothing flown before changes; whether the fix with a longer reach opens head-on and keeps the jet fight fair, and whether the fix alone leaves the trainers' fights fair.",
         why: "Head-on is the bomber's worst start against jets, and the reason is a fault and not the fight.",
