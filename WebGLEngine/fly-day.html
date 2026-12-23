@@ -70,6 +70,7 @@
   <label>wiring <select id="chaseWiring"><option value="fly:medial">the fly's (front at the medial end)</option><option value="fly:lateral">the fly's (front at the lateral end)</option><option value="flat">no places (a switch)</option><option value="scrambled:1">places scrambled (seed 1)</option><option value="shuffled:3">targets shuffled (seed 3)</option><option value="sine">no circuit (a sine)</option><option value="none">no command</option></select></label>
   <label>delay <select id="chaseDelay"><option value="0">0 ms</option><option value="1">10 ms</option><option value="2">20 ms</option><option value="3" selected>30 ms</option><option value="4">40 ms</option><option value="5">50 ms</option></select></label>
   <label>life <input id="chaseLife" type="number" min="0" max="199" value="0"></label>
+  <label><input id="chaseSong" type="checkbox" checked style="width:auto"> the passer sings (stage 12b)</label>
   </span>
   <span id="dayControls" style="display:none">
   <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
@@ -77,9 +78,10 @@
   <label>in forage <select id="dayForage"><option value="">nothing</option></select></label>
   <label><input id="dayGf" type="checkbox" style="width:auto"> cut the Giant Fiber's output</label>
   <label>eyes <select id="dayEyes"><option value="one">one, the right (stage 8)</option><option value="both">both, with the circuit's direction (stage 10)</option></select></label>
+  <label><input id="daySong" type="checkbox" checked style="width:auto"> the passer sings in the chase (stage 12b)</label>
   </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
-  <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button>
+  <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button><button id="listen" disabled style="display:none">Listen</button>
 </header>
 <main>
   <div class="views">
@@ -93,6 +95,8 @@
     <canvas id="gf" width="480" height="120"></canvas>
     <h2 id="h-gfL" style="display:none">During the threat, with both eyes: the left Giant Fiber</h2>
     <canvas id="gfL" width="480" height="120" style="display:none"></canvas>
+    <h2 id="h-ear" style="display:none">The ear (stage 12b): the antennae's drives, the JO cells by side, and the ear's circuit</h2>
+    <canvas id="ear" width="480" height="280" style="display:none"></canvas>
     <h2 id="h-portrait" style="display:none">The night: the day's record, drawn by a rule</h2>
     <canvas id="portrait" width="720" height="720" style="display:none"></canvas>
   </div>
@@ -134,6 +138,11 @@
        read-out's call is the circuit's, not a measured fly's. It runs on the CPU eye, with or without a card.</p>
     <div id="dayStrip" style="display:none"></div>
     <p id="bothStrip" style="display:none"></p>
+    <p id="songText" style="display:none">With the song (stage 12b), the passer sings as it walks: pips at 225 Hz, one every 34 ms. The fly's two antennae hear it as a figure of eight, the left
+       one strongest along an axis 45 degrees to the right of straight ahead and the right one along 45 degrees to the left, louder as the passer nears; their JO-A and JO-B cells fire at chance times at rates that follow, and the ear's circuit from the male connectome (865 cells, 12a's)
+       runs spike by spike under Shiu et al.'s rule. The panel draws the antennae's drives, the JO cells' firing by side, and the relay, the Giant Fiber, AMMC-A1, vPN1, pC1 and DNa02. The ear's Giant
+       Fiber is drawn and not wired: it starts no takeoff, and nothing the ear does moves the fly. Listen plays the antennae's motion as the fly would hear it, left and right.</p>
+    <p id="songStrip" style="display:none"></p>
     <div id="stealthText" style="display:none"></div>
   </aside>
 </main>
@@ -156,12 +165,15 @@ import * as PC from "/brain/flyDayCpuPage.mjs";
 import * as CD from "/brain/flyDayCpuDay.mjs";
 import * as ES from "/brain/flyDayEscape.mjs";
 import * as EP from "/brain/flyDayEscapePage.mjs";
+import * as SG from "/brain/flyDaySong.mjs";
+import * as SS from "/brain/flyDaySongShow.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
 let device = null, noGpu = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null, forageClasses = null;
 let retino = null, bothKit = null;   // stage 10: the retinotopy (both sides' units and LC4 cells) and the BOTH act, built when BOTH is first played
 const bothCanvases = { world: el("world"), eye: el("eye"), eyeL: el("eyeL"), gf: el("gf"), gfL: el("gfL") };
+let songKit = null, sound = null, playing = null;   // stage 12b: the ear's model, fetched when the song is first played; the last chase's samples, and the sound playing
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
 const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
@@ -192,6 +204,10 @@ function showAct() {
   const both = a === "day" && el("dayEyes").value === "both";
   for (const id of ["h-eyeL", "eyeL", "h-gfL", "gfL", "bothText", "bothStrip"]) el(id).style.display = both ? "" : "none";
   if (both) el("measure").textContent = "Measure the 20 days with both eyes";   // the day's own headings stay: the right eye's canvases show each act's circuit
+  // stage 12b (section 22): the song in the chase act and the day act, on by default
+  const sing = (a === "chase" && el("chaseSong").checked) || (a === "day" && el("daySong").checked);
+  for (const id of ["h-ear", "ear", "songText", "songStrip", "listen"]) el(id).style.display = sing ? "" : "none";
+  el("listen").disabled = !sound;
 }
 // the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
 function showStealth() {
@@ -286,13 +302,27 @@ async function measureForage() {
   stats.textContent = `the 2 registered card days, ${r.fly}:` + r.lives.map((x) => `\nday ${x.seed}: return ${x.ret.toFixed(4)}, ${x.ticks} ticks, landed ${x.visits.map((v) => (v.go ? "1" : "0")).join("")}`).join("") +
     "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage3Agg.mjs from tools/ship/flyDay.mjs --stage 3's file)";
 }
+// stage 12b (section 22): the song for one chase life, its ear drawn on the ear's canvas; the model built once from the ear's circuit (vendor/male-cns/ear-circuit.json)
+async function songOfPage() {
+  if (!songKit) songKit = await SS.songKitOf();
+  return SS.songOf({ model: songKit.model, canvas: el("ear") });
+}
+const heard = (x) => { if (x && x.audio) { sound = x.audio; el("listen").disabled = false; } return x && x.song ? "\n" + SS.songWords(x) : ""; };
+function listen() {
+  if (playing) { try { playing.stop(); } catch (e) { /* already ended */ } playing = null; el("listen").textContent = "Listen"; return; }
+  try { playing = SS.playSound(sound); el("listen").textContent = "Stop the sound"; playing.onended = () => { playing = null; el("listen").textContent = "Listen"; }; }
+  catch (e) { stats.textContent = "The sound could not play: " + (e && e.message || e); }
+}
 async function playChase() {
   stopped = false;
   const wiring = el("chaseWiring").value, delay = Number(el("chaseDelay").value), k = Math.max(0, Math.min(199, Math.round(Number(el("chaseLife").value) || 0))), seed = S4.DAY_CHASE.lives[k];
   const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S4.DAY_CHASE.tickMs)) : null;
-  const r = await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped }), x = r.lives[0];
+  const song = el("chaseSong").checked ? await songOfPage() : null;   // stage 12b: the passer sings, and the ear hears it
+  const r = song ? await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped, song })
+    : await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped }), x = r.lives[0];
   stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${wiring} at ${delay * S4.DAY_CHASE.tickMs} ms: the passer was in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks (${(100 * x.scores.inFront / x.scores.scored).toFixed(1)}%)` +
     `\nfirst in front at tick ${x.scores.first}; ${x.scores.stood} ticks standing; least distance ${x.scores.least.toFixed(2)} cm\ntick median ${x.msMedian.toFixed(3)} ms, p95 ${x.msP95.toFixed(3)} ms`;
+  stats.textContent += heard(x);   // stopped early too: the song heard so far
 }
 async function measureChase() {
   let done = 0;
@@ -307,6 +337,7 @@ function fillDay() {
   add("The portrait's rule:", "var(--ink)"); for (const l of Wh.ruleLines()) add(l);
   add("The honesty strip, what drives each part and its registered verdicts (quoted from brain/FLY_DAY_DEMO_WIP.md):", "var(--ink)"); for (const l of Wh.stripLines()) add(l);
   el("bothStrip").textContent = "The threat with both eyes (stage 10): " + ES.ESCAPE.strip;
+  el("songStrip").textContent = "The hearing (stage 12b): " + SG.SONG.strip;
 }
 // stage 10 (section 18): the BOTH act, its two read-outs built once from the retinotopy and the LC4 direction circuit
 async function bothOfPage() {
@@ -342,14 +373,22 @@ async function playDay() {
   const lesion = { chase: ch ? LS.CHASE_CLASSES[ch] : [], forage: fo ? forageClasses[fo] : [], gfCut: el("dayGf").checked };
   const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
   const named = [ch && "the chase's " + ch, fo && "forage's " + fo, lesion.gfCut && "the Giant Fiber's output"].filter(Boolean);
+  const song = el("daySong").checked ? await songOfPage() : null;   // stage 12b: the passer sings in the chase act
   if (el("dayEyes").value === "both") {   // stage 10: both eyes on the CPU eye, the circuit's direction
     const both = await bothOfPage(), rb = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases: bothCanvases, pace, stop: () => stopped, picture: true, keyCheck: false,
-      eyes: "both", both, onAct: (act) => { stats.textContent = `day ${k} with both eyes: the ${act} is done`; } });
+      eyes: "both", both, song, onAct: (act) => { stats.textContent = `day ${k} with both eyes: the ${act} is done`; } });
     if (rb.picture) PW.drawPortrait(el("portrait").getContext("2d"), rb.picture);
-    stats.textContent = (rb.early ? `stopped (day ${k})` : `day ${k} with both eyes on the CPU${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rb);
+    stats.textContent = (rb.early ? `stopped (day ${k})` : `day ${k} with both eyes on the CPU${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rb) + heard(rb.chase);
     return;
   }
   const onCpu = el("eyeKind").value === "cpu", onAct = (act) => { stats.textContent = `day ${k}: the ${act} is done`; };
+  if (song) {   // stage 12b: the day with the song in its chase act, on the CPU or on the card
+    const rs = onCpu ? await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, stop: () => stopped, picture: true, keyCheck: false, onAct, song })
+      : await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, check: false, picture: true, stop: () => stopped, onAct, song });
+    if (rs.picture) PW.drawPortrait(el("portrait").getContext("2d"), rs.picture);
+    stats.textContent = (rs.early ? `stopped (day ${k})` : `day ${k}${onCpu ? " on the CPU" : ""}${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rs) + heard(rs.chase);
+    return;
+  }
   const r = onCpu ? await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, stop: () => stopped, picture: true, keyCheck: false, onAct })   // stage 8: no card
     : await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, check: false, stop: () => stopped, picture: true, onAct });
   if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
@@ -446,6 +485,7 @@ try {
     : `ready on the CPU eye: ${units.length} LPLC2 units. There is no WebGPU device here (${noGpu}), so every act runs on the CPU: the threat on the CPU eye (stage 6), the orient act, alone and in the day, on the answer key's own ring view (stage 8).`;
   fillForageFlies(); fillDay(); fillStealth();
   el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; el("eyeKind").onchange = showStealth; el("dayEyes").onchange = showAct;
+  el("chaseSong").onchange = showAct; el("daySong").onchange = showAct; el("listen").onclick = listen;   // stage 12b
   if (!device) noCard();
   showAct(); lock(false);
 } catch (e) { stats.textContent = "The page could not start: " + (e && e.message || e); }

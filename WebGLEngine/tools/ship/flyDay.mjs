@@ -43,6 +43,11 @@
 //   The page fetches the retinotopy and the LC4 direction circuit itself and builds both read-outs. Each day's clock, its acts' records and every tick's and frame's time, and the machine's cores and
 //   load average before and after. Read by tools/flyDayStage10Agg.mjs with tools/flyDayEscapeRun.mjs's node file. --size, --lead and --hardware are refused. With --tryout: 18.2's try-outs (LOOM seeds
 //   21 and 22 in stage 4b's two try-out days' lives, on the right as days 100 and 101 and on the left as days 110 and 111), whole.
+// --stage 12b (section 22) runs stage 10's day WITH THE SONG in its chase act, in the page with no WebGPU device asked for (brain/flyDayCpuDay.dayOnCpu with eyes "both" and the song of
+//   brain/flyDaySongShow.songOf: days 0 to 19; the passer sings, the ear's circuit (vendor/male-cns/ear-circuit.json, fetched and hashed by the page) runs spike by spike under Shiu et al.'s rule, its
+//   panel drawn, every chase tick timed whole; the song moves nothing). Each day as stage 10's, its chase also carrying the song's record, its LIF seed and the samples' sha256. Read by
+//   tools/flyDayStage12bAgg.mjs with tools/flyDaySongRun.mjs's node file. --size, --lead and --hardware are refused. With --tryout: stage 10's try-out days 100 and 101 (the chase's try-out lives 0
+//   and 1, LIF seeds 1300000001 and 1300007920), whole.
 //
 // Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here (stages 6 and 8: no browser page here) or the page failed.
 "use strict";
@@ -73,6 +78,7 @@ import * as CPU from "../../brain/flyDayCpuEye.mjs";
 import * as CD from "../../brain/flyDayCpuDay.mjs";
 import * as ES from "../../brain/flyDayEscape.mjs";
 import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
+import * as SG from "../../brain/flyDaySong.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
@@ -87,6 +93,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
+    if (stage !== "12b")   // stage 12b (section 22) is accepted here too
     if (stage !== "10")   // stage 10 (section 18) is accepted here; the list below is the older stages'
     if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3" && stage !== "4a" && stage !== "4b" && stage !== "5" && stage !== "6" && stage !== "8") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9), 3 (section 10), 4a (section 11), 4b (section 12), 5 (section 13), 6 (section 14) or 8 (section 16)`);
     const lead = v["--lead"] === undefined ? null : String(v["--lead"]);
@@ -110,6 +117,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "10" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 10's threat has the day's lead-in, sky (18.2)");
     if (stage === "10" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 10 renders no cube (18.2)");
     if (stage === "10" && flags.has("--hardware")) return bad("--hardware is the card's: stage 10 asks for no device (18.2)");
+    if (stage === "12b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 12b's day is stage 10's, its threat with the day's lead-in, sky (22.2)");
+    if (stage === "12b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 12b renders no cube (22.2)");
+    if (stage === "12b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 12b asks for no device (22.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -351,6 +361,43 @@ export async function runDay10({ tryout = false, kit = {}, engineRoot = ENG, les
         readouts: page.readouts || null, days: page.days, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 12b's page script (section 22): stage 10's BOTH day on the CPU with the song in its chase act; the circuit fetched and hashed by the page; the ear's panel on its own canvas. */
+export const PAGE_SCRIPT_12B = `async (a) => {
+    const CPU = await import("/brain/flyDayCpuDay.mjs"), FP = await import("/brain/flyDayForagePage.mjs"), BP = await import("/brain/flyDayEscapePage.mjs"), SS = await import("/brain/flyDaySongShow.mjs");
+    const getJson = async (u) => { const res = await fetch(u); if (!res.ok) throw new Error(u + " answered " + res.status); return res.json(); };
+    const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const kit = await FP.loadKit(), sk = await SS.songKitOf({ url: "/" + a.files.ear });
+    const both = BP.bothOf({ unitsR: a.units, unitsL: a.unitsL, retino: await getJson("/" + a.files.retinotopy), circuit: await getJson("/" + a.files.circuit) });
+    const views = { world: canvas(480, 270), eye: canvas(480, 270), eyeL: canvas(480, 270), gf: canvas(480, 120), gfL: canvas(480, 120) }, song = SS.songOf({ model: sk.model, canvas: canvas(480, 280) }), out = [];
+    for (let i = 0; i < a.days.length; i++) {
+        const k = a.days[i], seeds = a.seeds ? a.seeds[i] : null, lesion = a.lesions ? a.lesions[i] : {};
+        out.push(await CPU.dayOnCpu({ eyes: "both", both, song, units: a.units, weights: a.weights, kit, k, seeds, lesion, middleAt: a.middleAt, ticks: a.ticks, canvases: views, keyCheck: false,
+            onAct: (act) => { console.log("[swek-step] day " + k + ": " + act); } }));
+    }
+    const total = (w) => Array.from(w).reduce((x, y) => x + y, 0), readouts = {};
+    for (const s of ["R", "L"]) readouts[s] = { units: both.readouts[s].units.length, DNp02: total(both.readouts[s].weights.DNp02), DNp11: total(both.readouts[s].weights.DNp11) };
+    return { r: { days: out, readouts, circuit: { path: a.files.ear, sha256: sk.sha256, cells: sk.model.n, edges: sk.model.E } }, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 12b's days: the registered page days 0 to 19 whole (22.2), or stage 10's try-out days 100 and 101 (the chase's try-out lives 0 and 1) whole. Pure. */
+export const days12bOf = (tryout) => {
+    const T = TRY10.days.slice(0, 2);
+    return tryout ? { days: T.map((x) => x.k), seeds: T.map((x) => ({ ...x.seeds })), middleAt: S5.DAY_WHOLE.homeAt, ticks: null } : { days: SG.SONG.pageDays.slice(), seeds: null, middleAt: S5.DAY_WHOLE.homeAt, ticks: null };
+};
+/** Stage 12b in the page on the CPU (section 22's PAGE and D3-SONG): stage 10's day with the song. No device is asked for. `lesions` and `days` are the page gate's, on a try-out only. */
+export async function runDay12b({ tryout = false, kit = {}, engineRoot = ENG, lesions = null, days = null } = {}) {
+    if (!tryout && (lesions !== null || days !== null)) throw new Error("flyDay --stage 12b: lesions and other days are a try-out's only (the registered page days are 22.2's, intact)");
+    const K = { runPage: runInEngineOrigin, units: (side) => loadUnits(side), weights: () => committedWeights().weights, loadavg: () => os.loadavg(), cores: () => os.cpus().length, ...kit };
+    const uR = K.units("R"), uL = K.units("L"), w = K.weights()[S5.DAY_WHOLE.orient.fly], d = days || days12bOf(tryout), load0 = K.loadavg();
+    const files = { retinotopy: ES.ESCAPE.files.retinotopy, circuit: ES.ESCAPE.files.circuit, ear: SG.SONG.circuit.file }, xy = (u) => ({ x: u.x, y: u.y });
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_12B, args: { ...d, ...(lesions ? { lesions } : {}), files, units: uR.map(xy), unitsL: uL.map(xy), weights: w } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const got = rr.result.r;
+    return { skipped: false, failed: false, round: "fly-day-stage12b", section: SG.SONG.registration.section, registration: SG.SONG.registration, path: "page", tryout, device: null, browser: rr.result.browser || null,
+        nUnits: { R: uR.length, L: uL.length }, machine: { cores: K.cores(), load: { before: load0, after: K.loadavg() } }, middleAt: d.middleAt, ticksCut: d.ticks, weights: Array.from(w),
+        readouts: got.readouts || null, circuit: got.circuit || null, days: got.days, pageErrors: rr.pageErrors || [] };
+}
+
 /** The node re-run of a page run's Giant Fiber: readNAct's scale and gfSimulate on the page's own N_act series. Pure. */
 export function rerunGf(run, nUnits, { w = B.FRAME.w, h = B.FRAME.h } = {}) {
     const scale = (w * h) / nUnits, g = M.gfSimulate(run.nAct.map((v) => v * scale));
@@ -392,10 +439,18 @@ export async function main(argv, io) {
         : o.opts.stage === "5" ? await runDay5({ hardware: o.opts.hardware, tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "6" ? await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} })
-        : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+        : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "12b" ? await runDay12b({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    if (r.skipped && o.opts.stage === "12b") { io.err(`${TAG} no browser page here (stage 12b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
     if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" || o.opts.stage === "8" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "12b") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.days.length} page days with both eyes on the CPU and the song in the chase${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 12b, no device asked for; no row is printed here (tools/flyDayStage12bAgg.mjs reads it with the node file)`);
+        return 0;
+    }
     if (o.opts.stage === "10") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }

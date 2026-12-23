@@ -48,7 +48,7 @@ export function drawPortrait(ctx, P, { background = "#0b0f14" } = {}) {
 }
 
 export async function dayOnCard({ device, units, weights, kit, k = 0, seeds = null, lesion = {}, size = W.DAY_ORIENT.card.size, hear = false, canvases = null, check = true,
-    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, now = () => performance.now() }) {
+    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, now = () => performance.now(), song = null }) {   // song: stage 12b's (section 22)
     const D = Wh.DAY_WHOLE, s = seeds ? { ...seeds } : Wh.daySeeds(k), les = Wh.lesionOf(lesion);
     const rec = { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } }, clock = [], out = { k, seeds: s, lesion: les, middleAt, ticksCut: ticks };
     let at = 0, evening = 0, reached = false, halted = false;
@@ -71,7 +71,7 @@ export async function dayOnCard({ device, units, weights, kit, k = 0, seeds = nu
         if (onAct) await onAct("threat", out.threat);
         if (stop && stop()) { halted = true; return; }
         // the chase, on the day's circuit
-        const lib = L.chaseLibOf(les.chase), c = await P4.chaseActOnPage({ wiring: D.chase.wiring, delay: D.chase.delay, lives: [s.chase], canvases, pace, stop, now, lib });
+        const lib = L.chaseLibOf(les.chase), c = await P4.chaseActOnPage({ wiring: D.chase.wiring, delay: D.chase.delay, lives: [s.chase], canvases, pace, stop, now, lib, song });
         out.chase = c.lives[0]; rec.chase = { ticks: out.chase.ticks, seen: out.chase.trace.seen.slice(), off: lib.off.slice() }; clock.push(Wh.spanOf("chase", at, out.chase.ticks)); at += out.chase.ticks;
         if (onAct) await onAct("chase", out.chase);
         if (out.chase.early) halted = true;

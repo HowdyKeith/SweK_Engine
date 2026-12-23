@@ -4108,6 +4108,26 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
 
 **Still needed: the plume file.** Nothing has been run on it, and nothing about it has been seen.
 
+**Seen since, before the file (2026-12-23, said first).** Keith pasted the deposit's file list, from the Dryad page of g27mq71 (its version of 31 July 2019, 9.47 GB in all):
+
+| file | size |
+|---|---|
+| `10302017_10cms_bounded_2.h5` | 2.53 GB |
+| `10302017_10cms_bounded_README.txt` | 947 B |
+| `AlvarezSalvadoBehaviorData.zip` | 6.94 GB |
+| `README_for_AlvarezSalvadoBehaviorData.rtf` | 7.83 KB |
+
+- **The plume's name there is not the code's.** The code reads `10302017_10cms_bounded.hdf5`, the name 19.2 gives. The deposit's file is `10302017_10cms_bounded_2.h5`.
+  - No step checks the name. `tools/plumeToRaw.py` takes the path it is given and records the name in its header. 19.2's tests decide: `/dataset_1` with the code's extents, a float32 or float64 type, and no infinite value.
+  - What `_2` means is not known here. Its README (947 B) may say. It will be read when the file comes, and said before any run.
+- **Its size fits the code's extents as float64:** 3600 × 216 × 406 values × 8 bytes = 2,525,644,800 bytes (computed), about 2.53 GB. As float32 it would be half that. This is an inference from the listed size alone.
+- **Stage 11a uses neither the behaviour data (the zip) nor its README.**
+- **Keith's list also named two other Dryad deposits:** 4j0zpc87z (listed as Demir 2020) and 1ns1rn8xd (listed as Kadakia 2022). They are other plumes, and neither was opened. Stage 11a is registered on g27mq71's plume. Another plume would need a registration of its own.
+- **The GitHub repository the list gave with g27mq71, emonetlab/plume-temporal-navigation,** was cloned read-only (HEAD eba94d35d, 26 July 2021).
+  - It has 9 Python files, a README and a licence (132 KB), and no data. It has no download link, and does not name `10302017`.
+  - Its video run reads a video's frames, `2018_09_12_NA_3_3ds_5do_IS_1-frames.mat`, from a folder outside the repository. Its loader names folders under `mahmut_demir/analysis`, so these are probably Demir's (an inference).
+- Nothing was downloaded here: Dryad answers this container with 403. Nothing of the file's contents has been seen.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
@@ -4819,6 +4839,259 @@ REPORTED:
 - **The release's labels:** whether the cells it calls JO-B are the ones a song drives (section 23 asks where JO-A's synapses go).
 - **Turning toward the singer, and the wedge:** 12c.
 - **The ear's GF wired into the takeoff:** decided after this read.
+
+### 22.7 Stage 12b built (2026-12-23): what exists, and what I saw before the registered runs (said first)
+
+**What I saw before the registered runs.** All of it is on try-outs, and no registered day's song has been computed:
+- **node's try-out:** the chase's 20 try-out lives (`DAY_CHASE.tryout[k]`, LIF seeds 1300000001 + 7919 k; lives 0 and 1 in full) and the try-out grid (seeds 1500000001 + 7919 j);
+- **the page's try-out:** stage 10's try-out days 100 and 101, whose chases are the chase's try-out lives 0 and 1;
+- **the chase act's lives 150 and 151,** in the page gate's 2l (151 stopped early, point 7), and life 150 in two pictures of the ear's panel. The days' chases are lives 0 to 99, so no row reads either. 2l compares life 150's song's words with node's without printing them;
+- **one registered day, day 12,** played on the page with both eyes and the song and stopped in its morning, before its chase (2l, as 2k does).
+
+1. **Node's try-out** (`tools/flyDaySongRun.mjs --tryout`: 20 chases and 64 grid cases in 8.6 s on 4 workers; the numbers below by code from its file):
+   - **The model is 22.2's:**
+     - driven: left JO-A 18 and JO-B 59, right 32 and 29;
+     - the recorded groups by side (left / right): relay 13 / 11, GF 1 / 1, AMMC-A1 3 / 3, vPN1 6 / 5, pC1 74 / 74, DNa02 1 / 1, and none without a side;
+     - 337 edges are negative.
+   - **The left relay and the left GF spiked in all 20 chases:** the relay 45 to 259 spikes a chase, the GF 70 to 221.
+     - The GF's first spike came at ticks 28 to 375, at 0.99 to 2.82 cm and bearings −4.2° to 77.9°.
+     - The relay's first came at ticks 55 to 677, at 0.74 to 1.06 cm and −6.8° to 7.1°.
+     - On all 20, the GF's first spike came before the relay's.
+   - **No other recorded group spiked on any chase:** not the right relay, the right GF, AMMC-A1, vPN1, pC1 or DNa02.
+   - **The JO cells:** 791 to 2,752 spikes a chase for the left JO-A, 2,672 to 8,720 for the left JO-B, 1,464 to 4,759 and 1,300 to 4,377 on the right. The other JO cells, and the JO-A and JO-B cells with no side, never spiked.
+   - **The passer comes close:** its least distance was 0.29 to 0.67 cm. On 12,372 of the 16,000 ticks, s_L or s_R was at 1 (saturated), and both drives' lower medians were 1.
+2. **The try-out grid** (the singer held still for 1 s at each of the 64 places):
+   - **At 0°:**
+     - The left GF spiked at every distance out to 2 cm (30, 29, 30, 27, 13, 8 and 2 spikes from 0.3 to 2 cm), and not at 3 cm.
+     - The left relay spiked out to 1 cm (36, 30, 41 and 6), and not from 1.25 cm.
+     - So GF-FIRST's rule held on it (flyDaySong.gfFirstOf).
+   - **By the left drive** (by code):
+     - The left GF spiked in every case with s_L at 0.125 or more, in 2 of the 4 at 0.088 (2 cm at 0°, ±90° and 180°), and in none at 0.037 or less.
+     - The left relay spiked in all 24 cases with s_L at 0.707 or 1, in 1 of the 2 at 0.512 (1.25 cm at −45°), and in no other.
+   - **s_L is not 0 at +45° and −135°, nor s_R at −45° and 135°.** cos 90° in doubles is 6.1e-17, so those drives are 2.3e-18 to 2.3e-15.
+     - In those 32 cases, that side's JO cells never spiked.
+     - A chase's bearing is never exactly on those lines, so only the grid meets this (an inference).
+   - **Where s_L was near 0 and s_R up to 1** (+45° and −135°), no recorded cell spiked at any distance. The right JO cells did spike there, 1,204 times at 0.3 cm and +45°.
+     - So, by these 16 cases, the right side's JO input brings none of the recorded groups to a spike (an inference).
+3. **What these say of the forecasts.** By flyDaySong's dayFactsOf over the 20 try-out chases, and gfFirstOf over the try-out grid:
+
+| fact | try-out count |
+|---|---|
+| heard (a relay spike) | 20 of 20 |
+| safe (no GF spike) | 0 of 20 |
+| the left GF first | 20 of 20 |
+| the right relay spiked | 0 of 20 |
+| vPN1 spiked | 0 of 20 |
+| pC1 quiet | 20 of 20 |
+| DNa02 quiet | 20 of 20 |
+| AMMC-A1 quiet | 20 of 20 |
+| GF-FIRST's rule (the grid) | held |
+
+   - So on the try-out, SAFE and VPN1 would miss, and the other node rows would hold. This is an inference: the rows count 100 other chases. 22.4 forecast SAFE at 3% and VPN1 at 15%.
+   - **Two of 22.1's estimates, which 22.4's reasons use, set the bar too high:**
+     - The left GF: 22.1 put its crossing at s = 0.28 (1.36 cm straight ahead). On the grid it spiked at s_L 0.088 (2 cm) in 2 of 4 cases.
+     - The relay: 22.1 said its best-fed cells reach the bar only at full drive. On the grid it spiked at s_L 0.707 in 4 of 4 cases, and at 0.512 in 1 of 2.
+     - Both estimates left out the spikes' scatter, as 22.1 said.
+   - **None of this was known when 22.4 was written.** The forecasts stay as written, and will be scored as written.
+4. **The page's try-out** (`tools/ship/flyDay.mjs --stage 12b --tryout`: 19 s alone, and again in each run of the page gate's 1m):
+   - **The circuit:** the page hashed the ear's circuit as 12a's (sha256 ef3fe637...; 865 cells, 10,483 edges). There was no page error.
+   - **The reader's page checks:** 1m checks that they accept the file relabelled as a registered one, and refuse it as a try-out.
+   - **PAGE's rule held on both days.** Every tick's s_L and s_R, every spike, the JO counts and the samples' sha256 were node's, and the chase was node's by C1′. C1′'s largest difference was 4.97e-14 on day 100 and 1.37e-14 on day 101.
+   - **The page's whole chase ticks with the song** (said, not graded: D3-SONG is the registered run's). Median / p95 / max over the 1,600 ticks:
+
+| run | the whole tick | the song's share (median / p95) |
+|---|---|---|
+| the command alone | 1.00 / 1.50 / 9.00 ms | 1.00 / 1.30 ms |
+| 1m, before the sweeps | 1.00 / 1.30 / 6.30 ms | 1.00 / 1.10 ms |
+| 1m, twice beside two sweep copies | 1.60 / 2.50 / 16.40 and 1.50 / 2.40 / 10.60 ms | 1.60 / 2.10 and 1.50 / 2.10 ms |
+| the whole gate's first run, beside the sweep | 1.70 / 2.50 / 21.80 ms | 1.70 / 2.10 ms |
+| 1m with point 7's check, beside the sweep | 1.60 / 2.40 / 10.10 ms | 1.50 / 2.10 ms |
+| the whole gate's second run | 1.10 / 2.30 / 6.70 ms | 1.10 / 2.10 ms |
+
+     - The song's share is most of each tick. Its median is the whole tick's in six of the seven runs, and 0.10 ms less in the other (computed).
+     - The chase act's own line times the chase's step alone. For life 150 it said median 0.000 ms and p95 0.100 ms.
+   - **The chase act's life 150** (2l): 800 ticks with the song, as fast as it runs, the chase and the panel drawn every 10th tick.
+     - It took 1,168, 1,673, 1,684, 1,415, 1,932 and 1,543 ms in the six runs of the gate, in the table's order.
+     - Its song's words were node's.
+5. **WebAudio:** a probe in this container's headless Chromium. A button's click created an AudioContext at 44.1 kHz, its state "running", and a buffer started from it ran to its end (its onended fired).
+   - In 2l, pressing Listen turned its button to "Stop the sound" with no sound error, and pressing it again turned it back to "Listen".
+   - Nothing was heard: this container has no speaker.
+6. **Two faults in the page, found and fixed before the sweep:**
+   - **The song's words had the antennae's axes on the wrong side.** They said each antenna was "strongest 45 degrees to its own side".
+     - 22.2 says the left antenna's axis points 45° to the right of straight ahead, and the right's 45° to the left. The module computes that, and the try-out grid shows it: the left drive is near 0 at +45°.
+     - The words now give 22.2's axes. A check in each gate reads them, and a mutant that puts the old words back turns each gate red.
+   - **The ear's panel was hard to read at 480 × 200.** The JO cells' heading crossed the drives' curves, and the twelve lanes were 8 pixels high for 10-pixel labels.
+     - The panel is now 480 × 280. The heading has its own row, each lane is 13 pixels high, and the GF mark sits between the JO bars and the lanes.
+     - A layout check in the pure gate reads this, and three mutants undo it.
+     - I looked at life 150's panel, as a picture, before and after the fix. The pictures are not committed.
+7. **A fault in an older section of the page gate, found by its first full run** (beside the sweep: 141 of 142 checks in 1,022 s):
+   - Section 2d plays stage 4a's chase act and stops it early. Its check wanted the page's text to be "stopped after N ticks" and nothing more.
+   - With the song on by default, the song's words now follow that line, as choice 12 says they should. So the check failed, and the page was right.
+   - 2e, 2i and 2k passed with the song on: their days are stopped in the morning, before the chase is heard.
+   - The four older sections that play an act (2d, 2e, 2i and 2k) now turn the song off first, and play as they did before stage 12b (choice 16).
+   - 2l gained a check for the case 2d had hit: life 151 on the chase act, with the song, stopped 1.5 s after its Stop button was enabled.
+     - The page said "stopped after 122 ticks", then the song's words, with their own samples' hash, not life 150's.
+     - A page mutant that leaves the words out when a chase is stopped early is P22, in the sweep's rerun below.
+
+**What exists.**
+- `brain/flyDaySong.mjs` (pure): 22.2's choices; the timing and the tables; the near field and the two antennae; the cells, groups, sides and signs; the model; the ear; node's loops; and the rows, the claims and the Brier score.
+- `brain/flyDaySongShow.mjs` (the page's): the circuit fetched and hashed; the ear's panel; the song for the chase act (one hook per chase life); its words; the sound.
+- The song in `brain/flyDayChasePage.mjs` (an option, `song`; without it the chase record is stage 4a's), `brain/flyDayCpuDay.mjs` and `brain/flyDayWholePage.mjs` (which hand it to the chase act).
+- `tools/flyDaySongRun.mjs` (node's run: `--registered` or `--tryout`, in workers) and `tools/flyDayStage12bAgg.mjs` (the reader).
+- `tools/ship/flyDay.mjs --stage 12b` (the page run) and `fly-day.html`:
+  - the song's two switches, on by default: the chase act's and the day's;
+  - the ear's panel, 480 × 280, after the left Giant Fiber's;
+  - the song's words, the hearing line and a Listen button.
+- **The gates:**
+  - `tools/ship/flyDaySong-selfcheck.mjs` (pure; 143 checks in about 11 s). Every circuit, spike and record in it is made up; it reads no real circuit and no stage-12b run.
+  - The page gate's sections 1m and 2l (`tools/ship/flyDayRun-selfcheck.mjs --12b-only`; 17 checks, 49 s beside the sweep).
+  - The whole page gate (`tools/ship/flyDayRun-selfcheck.mjs`): its first run, beside the sweep, passed 141 of 142 checks in 1,022 s (point 7). After the fix, its second passed all 143 in 753 s, beside the end of the sweep and its rerun.
+  - The older gates that read the changed modules: flyDayChase (89), flyDayCpuDay (137), flyDayWhole (95) and flyDayEscape (166) all passed. They run again among the note's gates.
+  - No older sweep's mutant changed its count on the changed files (308 checked).
+- **The sweep** (`tools/flyDaySongSweep.mjs`): 268 mutants (247 against the pure gate, and 21 against the page gate's 1m and 2l), each an exact replacement of text.
+  - They ran in two copies of the tree, in 1,882 and 1,844 s, each part after its gates passed unmutated.
+  - 266 turned their gate red. None stalled, and each applied once.
+  - Two did not, both in the reader. They were gaps in the pure gate, not faults in the reader:
+    - M203 drops the reader's check of the cells' order. The gate's one order case swapped two cells' ids, which breaks 3 edges too, so the edge check caught it as well.
+    - M222 prints SAFE's verdict for HEARD. The gate read the claims' line only where both claims are SUPPORTED.
+    - Two checks were added (143): the order alone (two cells swapped, every edge renumbered to match, the one miss naming the order), and the claims' line where HEARD and SAFE differ.
+  - One mutant wrote a file in its copy of the tree: z.json, a stage-12b try-out record.
+    - The gate's --hardware case did not refuse writes, so the mutant that lets --hardware through wrote it. That it was M226 is an inference from what the file holds.
+    - It was red all the same. That case now refuses writes too.
+  - M203, M222, M226 and the new page mutant P22 then ran again, in a copy of the tree with these changes, each gate first passing unmutated (143 and 17 checks): all 4 red, in 181 s, and no file written.
+  - A first pass, on the files before point 6's fixes, ran 189 mutants, all red, and was stopped.
+- **The second sweep:** all 269 mutants (247 pure and 22 page) against the gates as they are committed, in two copies of the tree synced afresh, each part after its gates passed unmutated: **all 269 red** (135 of 135 and 134 of 134, in 1,610 and 1,675 s). None stalled, each applied once, and no file was written in either copy.
+
+**The note's gates** become 16 with this one (143 checks).
+
+**The build's choices** (none changes a row, a bound or a forecast):
+1. **The drives and the tables are float32.** Each side's drive is min(1, s₀ G) rounded to float32, and so are the envelope's and the waveform's tables.
+   - This is so that the page's and node's drives agree to the bit, although the two engines' doubles differ in their last bits: C1′'s largest difference on the try-out was 4.97e-14.
+   - The risk is a float32 rounding boundary falling between the two engines' doubles. At 4.97e-14 against float32's relative step of about 6e-8, that is about 1e-6 a drive (computed).
+   - The page has at most 32,000 drives (20 days × 800 ticks × 2 sides, computed). So the chance that one differs is up to about 3% (an estimate). A saturated drive is exactly 1 on both engines.
+   - PAGE would then miss on that day.
+   - The record's first spikes keep the chase's double r and e. PAGE compares the spikes as cell and step only.
+2. **The driven cells have no refractory period:** lifShiuWgsl.inputsOf's rule for activated cells, kept on the steps where their rate is 0 (between the pips).
+3. **The timing is in whole numbers,** so that the pips stay 34 ms apart in the model and in the sound, without drift:
+   - 340 model steps an interval, the envelope above 0 on steps 1 to 88;
+   - audio in units of 1/441,000 s: 14,994 units an interval, 3,920 a pip, 10 a sample, 441 samples a tick.
+4. **The grid's order:** the distances outer, the bearings inner as 0, 45, −45, 90, −90, 135, −135 and 180.
+5. **GF-LEFT** asks nothing on a day without a GF spike, so it holds when no day has one. "First" is strictly earlier: a tie on the same step is not first.
+6. **The model:**
+   - M = L + 1 ring slots;
+   - each chase's LIF seed from its chase seed (`lifSeedOf`);
+   - stepCpu called one step at a time, so the thresholds change every step.
+7. **The song is off by default in the modules** (chaseActOnPage, dayOnCpu, dayOnCard), and on by default only in fly-day.html's two switches.
+8. **D3-SONG's tick** runs from before the chase's step to after all of the tick's drawing (`song.ms.whole`).
+   - The song's share, the ear's tick and the panel's drawing, is `song.ms.song`.
+   - The pace's wait and the page's yield are outside both.
+9. **The record also keeps:**
+   - the other JO cells' counts (`joOther`);
+   - the JO-A and JO-B cells with no side, apart (`none`);
+   - on full days, the JO counts a tick.
+10. **The hearing line is its own paragraph,** beside the honesty strip, as stage 10's line is. A paragraph of the song's words goes with it.
+11. **fly-day.html's song paths are separate branches,** so the song-off lines stay as older gates and sweeps pin them.
+12. **Listen stays disabled** until a chase with samples has played. A chase stopped early keeps its samples so far, and its words are said.
+    - Play does not clear the last samples. During a chase, Listen plays the chase before it.
+13. **The ear's panel is 480 × 280,** laid out as point 6 of what I saw says. 22.2 fixes what it draws, not its size or layout.
+14. **The song's words count pC1's cells with no side, and leave out the other groups' such cells.** The real circuit has no recorded cell without a side (point 1 of what I saw), so nothing is left out of its words. The record keeps them all.
+15. **The reader's page checks are stage 10's:**
+    - the units 57 and 58;
+    - the day's middle;
+    - no cut;
+    - the threat with both eyes;
+    - each day's seeds, key by key.
+16. **The older page sections that play an act turn the song off first** (2d, 2e, 2i and 2k), so each plays as before stage 12b. 2l plays the song.
+
+**NOT CHECKED (the build).**
+- The card's day with the song (`dayOnCard` with a device): only its text is checked. No row reads it.
+- The one-eyed day with the song: only its text, because a registered day can be played only into its morning.
+- Stage 4a's, 4b's, 8's and 10's page sections with the song on: they turn it off (choice 16).
+- Whether the sound is heard as pips: the samples' bytes and hash are checked, not by ear.
+- Any browser but this container's headless Chromium.
+
+### 22.8 Stage 12b read (2026-12-23): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **Node's:** `brain/flyDay-stage12b.node.json` (4,364,020 bytes, sha256 14cb3172…), made by `node tools/flyDaySongRun.mjs --registered --out brain/flyDay-stage12b.node.json` from a clean tree at 89bbd57e3, with nothing else running.
+  - It took 19.1 s on 4 workers. The 1-minute load was 0.48 before it and 1.48 after. 22.5 said a minute or two.
+  - Committed unread at 6340ef592.
+- **The page's:** `brain/flyDay-stage12b-page.json` (7,770,871 bytes, sha256 d9789e26…), made by `node tools/ship/flyDay.mjs --stage 12b --out brain/flyDay-stage12b-page.json` from a clean tree at 6340ef592, with nothing else running.
+  - It took 174.0 s. The 1-minute load was 0.32 before it and 0.69 after. Stage 10's page run, which 22.5 compared it with, took 199 s (18.8).
+  - Committed unread at 606747b7d.
+- Only each command's own line was seen, and neither prints a row.
+- Read once with `node tools/flyDayStage12bAgg.mjs brain/flyDay-stage12b.node.json brain/flyDay-stage12b-page.json`, the reader of 89bbd57e3 (262 ms). It names any module whose file differs from the node run's hash, and it named none.
+
+**VERDICT: HEARD SUPPORTED; SAFE NOT SUPPORTED.**
+- NET and CHASE-SAME hold. HEARS, PAGE and D3-SONG hold, so the fly's model hears the passer's song, and the page hears it as node does.
+- SAFE misses: the left Giant Fiber spiked on all 100 days.
+
+| row | forecast | result |
+|---|---|---|
+| NET | 97% | **HOLDS.** 12a's circuit (sha256 ef3fe637…; 865 cells, 10,483 edges), every edge's signed count by 22.2's rule. 337 edges are negative, from AVLP761m 148, AVLP762m 136 and AVLP763m 53 |
+| CHASE-SAME | 97% | **HOLDS.** The chases with the song equal stage 10's on 100 of 100 (the seven scores, and days 0 to 9's every tick) |
+| HEARS | 80% | **HOLDS.** A spike of the song relay on 100 of 100 days (bound 95) |
+| SAFE | 3% | **MISSES.** No Giant Fiber spike on 0 of 100 days (bound 95) |
+| PAGE | 93% | **HOLDS.** The page's days 0 to 19 equal node's on 20 of 20. C1′'s largest difference was 1.4e-13 |
+| D3-SONG | 85% | **HOLDS.** Median 1.20 ms (bound 10) and p95 1.70 ms (bound 20), over 16,000 ticks. The longest took 6.70 ms |
+| GF-LEFT | 95% | **HOLDS.** Of the 100 days with a GF spike, the left GF spiked first or alone on 100 |
+| GF-FIRST | 90% | **HOLDS.** At 0°, the left GF spiked out to 2 cm, and no left relay cell spiked beyond it |
+| RIGHT-QUIET | 85% | **HOLDS.** No day with a spike of the right relay (11 cells) |
+| VPN1 | 15% | **MISSES.** No day with a vPN1 spike (bound 50) |
+| PC1-QUIET | 90% | **HOLDS.** No pC1 spike on 100 of 100 days (bound 95) |
+| DNA02-QUIET | 95% | **HOLDS.** No DNa02 spike on 100 of 100 (bound 95) |
+| A1-QUIET | 80% | **HOLDS.** No AMMC-A1 spike on 100 of 100 (bound 95) |
+| HEARD (claim) | 65% | **SUPPORTED** |
+| SAFE (claim) | 3% | **NOT SUPPORTED** |
+
+**The forecasts' score** (Brier, from the reader's line, checked by code against 22.4's table): **0.0216 over 14 terms** (the thirteen rows and HEARD).
+- All 14 went as forecast. The twelve forecast above 50% held or came, and SAFE (3%) and VPN1 (15%) missed.
+- HEARD's 65% gave 0.1225 of the sum 0.3026. HEARS's 80% and A1-QUIET's 80% gave 0.04 each.
+- Stage 9's score was 0.0785 and stage 10's 0.0600. Stage 12a's second read scored 0.2363, and 12a′'s 0.1996.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The relay:** the left relay spiked on all 100 days, 2 to 289 spikes a chase (median 231.5). The right relay never spiked.
+  - Its first spike came at ticks 51 to 752 (median 82).
+  - The passer was then 0.36 to 1.22 cm away (median 0.88), within 10° of straight ahead (−10.0° to 9.8°).
+- **The Giant Fiber:** the left GF spiked on all 100 days, 68 to 225 spikes a chase (median 214). The right GF never spiked.
+  - Its first spike came at ticks 8 to 252 (median 55), with the passer 1.03 to 2.99 cm away (median 1.48), at bearings from −85.9° to 144.6°.
+- **Which came first:** the left GF's first spike came before the left relay's on all 100 days, by 3 to 500 ticks (median 22.5). No day had them on the same tick.
+- **No other recorded group spiked,** on any day: not AMMC-A1, vPN1, pC1 or DNa02.
+- **The JO cells' rates** over a chase:
+
+| JO cells | lowest | median | highest |
+|---|---|---|---|
+| left JO-A | 4.8 Hz | 17.8 Hz | 18.8 Hz |
+| left JO-B | 4.8 Hz | 17.8 Hz | 18.7 Hz |
+| right JO-A | 4.8 Hz | 17.7 Hz | 19.1 Hz |
+| right JO-B | 5.0 Hz | 17.65 Hz | 18.6 Hz |
+
+  - No other JO cell spiked.
+- **The passer:** its least distance was 0.178 to 0.966 cm (median 0.297). On 67,482 of the 80,000 ticks (84.35%, computed), s_L or s_R was at 1, and both medians were 1.
+- **The grid** (the singer held still for 1 s at each of the 64 places):
+  - **At 0°:** the left GF spiked 29, 30, 29, 27, 16, 4 and 2 times from 0.3 to 2 cm, and not at 3 cm. The left relay spiked 35, 23, 32 and 10 times from 0.3 to 1 cm, and not from 1.25 cm.
+  - **The left GF by the left drive:** it spiked in every case with s_L at 0.088 or more. It also spiked once in 1 of the 4 cases at 0.026, and once in 1 of the 2 at 0.037: at 3 cm, at 180° and at 135°.
+  - **The left relay by the left drive:** it spiked in every case with s_L at 0.707 or 1, in 1 of the 2 at 0.512, in 1 of the 4 at 0.362, and in none below.
+  - **In the 16 cases with s_L near 0** (+45° and −135°), the left JO cells never spiked, and no recorded cell spiked, whatever s_R was.
+  - Nowhere in the grid did the right relay, the right GF, AMMC-A1, vPN1, pC1 or DNa02 spike.
+- **The page's chase ticks with the song:** the song's share had a median of 1.10 ms and a p95 of 1.40 ms, over the same 16,000 ticks. The chase's step alone had a median of 0.000 ms on each of the 20 days, as on stage 10's page.
+
+**What it says** (the inferences labelled):
+- **The song is heard, by the left ear.** The relay answered on every chase, the page heard it as node did, and the song's share of a tick was about a millisecond (median 1.10 ms).
+- **But the circuit's first answer to the song is the Giant Fiber's.** On every chase the left GF spiked first, from as far as 3 cm away, at bearings from −86° to 145°. So, in this model, a singing passer this close would set off the escape if the ear's GF drove the takeoff (an inference: 12b draws the ear's GF and does not wire it to the jump, which is why CHASE-SAME holds).
+- **This is what 22.1 and 22.4 expected.** SAFE was forecast at 3%, and the try-out (22.7) had no safe chase in 20.
+- **The courtship side stayed silent.** vPN1, pC1 and DNa02 never spiked. The relay's spikes, as this model sends them, do not bring vPN1 to a spike (an inference from 100 chases and 64 places).
+- **The right ear's input moved nothing recorded.** The right JO cells fired at the left's rates, but the right relay and the right GF never spiked, and the 16 grid cases with the right ear alone moved no recorded cell. 22.4's reasons for RIGHT-QUIET (85%) and GF-LEFT (95%) were the right cells' few JO synapses: 29 from JO-B for the right relay's best-fed cell, and 29 for the right GF.
+- **Against the try-out:** its 20 chases had shown heard 20, safe 0 and vPN1 0, and the registered 100 agree.
+  - On the grid, the left GF spiked at lower drives here than on the try-out: at s_L 0.088 in 4 of 4 cases, against 2 of 4, and once each at 0.026 and 0.037, where the try-out had none.
+  - The grid's LIF seeds differ between the two, so this would be the spikes' scatter (an inference).
+
+**NOT CHECKED (the read):**
+- Whether a real fly's Giant Fiber answers a song this way. The model's GF is the connectome's cell, run with Shiu et al.'s LIF; it is not a measurement.
+- The jump: 12b draws the ear's GF and does not wire it to the takeoff.
+- The near field's falloff: 22.2 chose s₀ = (1 cm / r)³, and no other falloff was tried.
+- Where the relay's spikes go beyond the recorded groups.
+- Whether the sound is heard as pips (no speaker here), and any browser but this container's headless Chromium (as 22.7 says).
 
 ## 23. STAGE 12a′ REGISTRATION: where JO-A's synapses go (2026-12-23, written after section 22 and before any code for it; nothing of the JO cells' outputs beyond 21.11's has been read; Keith: "then check where JO-A's synapses go")
 

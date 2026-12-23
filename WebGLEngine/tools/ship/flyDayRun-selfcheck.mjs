@@ -35,6 +35,11 @@
 // the four days (graded: no registered day), the other acts against node's, D3-BOTH's numbers said; and the try-out's mirrored day with the Giant Fibers' output cut (both fibers cut, no takeoff, no
 // call). 2k. fly-day.html's eyes switch: BOTH's canvases and words; a registered day played with both eyes and STOPPED in its morning (its threat is never flown); the BOTH act drawing the try-out's
 // mirrored LOOM 22 on the page's own canvases; back to one eye. No rig row (18.2: BOTH runs on the CPU eye). --10-only runs 1l and 2k alone (for tools/flyDayEscapeSweep.mjs).
+// STAGE 12b (section 22, added before stage 12b's registered runs): 1m. the command's stage-12b try-out (stage 10's first two try-out days, 100 and 101: the chase's try-out lives 0 and 1, whole, BOTH on
+// the CPU with the song, no device asked for): the raw file's shape, which the reader's page check takes once its days are relabelled as the registered ones; the node runner's try-out; PAGE's rule on the
+// two days (graded: no registered day); D3-SONG's numbers said. 2l. fly-day.html's song: the two switches on by default, the ear's panel, the song's words, the hearing line and Listen shown with them
+// and hidden without; a registered day played with both eyes and the song and STOPPED in its morning (its chase is never heard); the chase act's life 150 (no stage-12b row reads lives 100 to 199)
+// played with the song to its end, its words node's; Listen played and stopped. No rig row (22.2: no device). --12b-only runs 1m and 2l alone (for tools/flyDaySongSweep.mjs).
 // WHAT IT CHECKS (1b, section 7: the run-up try-out and the card's view of the hidden ball, added before stage 1b's run): 1. the command's try-out (section 47's LOOM, cube 64, through the engine's own page): the raw file's shape, node's re-run of the page's Giant Fiber, a live N_act series, a clock on every frame.
 // 2. fly-day.html itself: it loads in the engine's origin, finds WebGPU and the 57 units, and plays a flight to its end with the three pictures drawn (its text is checked for shape only and NOT printed: the
 // flight it plays is one of the 30 registered runs). 3. On a HARDWARE adapter only: the registered run (30 runs, cube 256, hearing on), written whole on one DAY_JSON line and graded by NO row here: a peer job names
@@ -75,10 +80,13 @@ if (ONLY8) say("--8-only: stage 8's sections (1j, 1k, 2i and 2j) and 2g alone");
 // --10-only: stage 10's sections (1l, 2k) alone, for tools/flyDayEscapeSweep.mjs's page mutants
 const ONLY10 = process.argv.includes("--10-only");
 if (ONLY10) say("--10-only: stage 10's sections (1l and 2k) alone");
+// --12b-only: stage 12b's sections (1m, 2l) alone, for tools/flyDaySongSweep.mjs's page mutants
+const ONLY12B = process.argv.includes("--12b-only");
+if (ONLY12B) say("--12b-only: stage 12b's sections (1m and 2l) alone");
 
 sec("1. the command's try-out (section 47's LOOM, cube 64: not one of the 30 registered runs)");
 if (why) say(`no browser with WebGPU here (${why}): sections 1 to 3 are not run`);
-else if (!ONLY5 && !ONLY6 && !ONLY8 && !ONLY10) {
+else if (!ONLY5 && !ONLY6 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the command exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 runs \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -92,7 +100,7 @@ else if (!ONLY5 && !ONLY6 && !ONLY8 && !ONLY10) {
 }
 
 sec("1b. stage 1b on the card: the command's try-out with the run-up lead (section 47's LOOM, cube 64), and the hidden ball of the sky lead is seen by no cell");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout1b.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "1b", "--lead", "runup", "--size", "64", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null, x = j && j.page.runs[0];
@@ -114,7 +122,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1c. stage 2 on the card: the command's try-out (one life that is not registered, 610000001, cut to 30 ticks)");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout2.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "2", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-2 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -126,7 +134,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1d. stage 3 on the page: the command's try-out (one day that is not registered, 630000001), against node's same day");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout3.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "3", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-3 try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card days \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -143,7 +151,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1e. stage 4a on the page: the command's try-out (one life that is not registered, 640000001), against node's same life");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout4a.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "4a", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 580000 });
     ok("the stage-4a try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card lives \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -163,7 +171,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1f. stage 4b on the card: the command's try-out (one day on lives that are not registered, its middle acts at tick 20 of an orient life cut at 40), against node's same day");
-if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout4b.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "4b", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
     ok("the stage-4b try-out exits 0 and says where it wrote, and prints no row", r.status === 0 && /wrote .*1 card days \(TRYOUT/.test(r.stdout) && !/HELD|MISSED|HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
@@ -192,7 +200,7 @@ if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1g. stage 4b's lesion switches on the card: the try-out day with the left eye's LC10a, PPL1 and the Giant Fiber's output silenced, against node's same lesioned day");
-if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const Wh = await import("../../brain/flyDayWhole.mjs"), L = await import("../../brain/flyDayLesion.mjs"), RUN = await import("../flyDayWholeRun.mjs"), AG = await import("../flyDayStage4bAgg.mjs"), TD = RUN.TRYOUT.days[0];
     const { committedWeights } = await import("../flyDayOrientRun.mjs"), { committedKit } = await import("../flyDayForageRun.mjs"), kit = committedKit().kit;
     const les = { chase: L.CHASE_CLASSES["left eye"].slice(), forage: L.forageClassesOf(kit.circuit).PPL1.slice(), gfCut: true };
@@ -212,7 +220,7 @@ if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1h. stage 5 on the card: the command's try-out (four flights on the try-out seeds 61 and 62), the striped arms against the striped key, the PLAIN arm against stage 1's act");
-if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10 && !ONLY12B) {
     const St = await import("../../brain/flyDayStealth.mjs"), AG5 = await import("../flyDayStage5Agg.mjs"), { loadUnits } = await import("./flyEyeLattice.mjs"), want = St.flightsOf(true);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout5.json"), kout = path.join(dir, "tryout5.key.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "5", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
@@ -269,7 +277,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10) {
 }
 
 sec("1i. stage 6 on the CPU eye: the command's try-out (four flights on the try-out seeds 81 to 84, no device asked for) and the node runner's try-out; EXACT and EXACT-PAGE graded on them, SAME and D1-SAME said");
-if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const Cpu = await import("../../brain/flyDayCpuEye.mjs"), AG6 = await import("../flyDayStage6Agg.mjs"), want = Cpu.flights6Of(true), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout6.json"), nout = path.join(dir, "tryout6.node.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "6", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
@@ -297,7 +305,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("1j. stage 8 on the CPU: the command's try-out (stage 4b's two try-out days, whole, no device asked for) and the node runner's try-out; GF, EXACT-DAY and SAME-DAY graded on them (no registered day), ORIENT and D3-DAY said");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10 && !ONLY12B) {
     const AG8 = await import("../flyDayStage8Agg.mjs"), Wh = await import("../../brain/flyDayWhole.mjs"), RUN8 = await import("../flyDayCpuDayRun.mjs"), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout8.json"), nout = path.join(dir, "tryout8.node.json");
     const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "8", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
@@ -326,7 +334,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
 }
 
 sec("1k. stage 8's lesion switches on the CPU: stage 4b's try-out day with the left eye's LC10a, PPL1 and the Giant Fiber's output silenced, on the CPU in the page (no device), against node's same lesioned day");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10 && !ONLY12B) {
     const Wh = await import("../../brain/flyDayWhole.mjs"), L = await import("../../brain/flyDayLesion.mjs"), CD = await import("../../brain/flyDayCpuDay.mjs"), RUN8 = await import("../flyDayCpuDayRun.mjs");
     const { cardRows: card3Rows } = await import("../flyDayStage3Agg.mjs"), { cardNear } = await import("../flyDayStage4aAgg.mjs"), TD = RUN8.TRYOUT.days[0], C8 = RUN8.chainOf();
     const les = { chase: L.CHASE_CLASSES["left eye"].slice(), forage: L.forageClassesOf(C8.kit.circuit).PPL1.slice(), gfCut: true };
@@ -349,7 +357,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
 }
 
 sec("1l. stage 10 with both eyes on the CPU: the command's try-out (stage 4b's two try-out lives, each LOOM on either side: days 100, 101, 110 and 111, whole, no device asked for) and the node runner's try-out; PAGE's rule graded on them (no registered day), D3-BOTH's numbers said; the mirrored try-out day with the Giant Fibers' output cut");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY12B) {
     const E10 = await import("../../brain/flyDayEscape.mjs"), Wh = await import("../../brain/flyDayWhole.mjs"), RUN10 = await import("../flyDayEscapeRun.mjs"), AG10 = await import("../flyDayStage10Agg.mjs");
     const { cardRows: card3Rows } = await import("../flyDayStage3Agg.mjs"), { cardNear } = await import("../flyDayStage4aAgg.mjs"), { orientDiffs } = await import("../flyDayStage8Agg.mjs"), { loadUnits } = await import("./flyEyeLattice.mjs");
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), clone = (x) => JSON.parse(JSON.stringify(x)), X10 = E10.ESCAPE;
@@ -403,8 +411,45 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
     fs.rmSync(dir, { recursive: true, force: true });
 }
 
+sec("1m. stage 12b, the song in the day (section 22, no device): the command's try-out (stage 10's first two try-out days, 100 and 101: the chase's try-out lives 0 and 1, whole, BOTH on the CPU with the song) and the node runner's try-out; PAGE's rule graded on them (no registered day), D3-SONG's numbers said");
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10) {
+    const SG = await import("../../brain/flyDaySong.mjs"), Wh = await import("../../brain/flyDayWhole.mjs"), C = await import("../../brain/flyDayChase.mjs"), RUN10 = await import("../flyDayEscapeRun.mjs"), AG12 = await import("../flyDayStage12bAgg.mjs");
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), clone = (x) => JSON.parse(JSON.stringify(x)), XS = SG.SONG;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "flyday-")), out = path.join(dir, "tryout12b.json"), nout = path.join(dir, "tryout12b.node.json");
+    const r = spawnSync(process.execPath, [CMD, "--tryout", "--stage", "12b", "--out", out], { cwd: ENG, encoding: "utf8", timeout: 900000 });
+    ok("the stage-12b try-out exits 0, says where it wrote and that it is the try-out, and prints no row", r.status === 0 && /wrote .*: 2 page days with both eyes on the CPU and the song in the chase \(TRYOUT: not the registered run\), stage 12b, no device asked for/.test(r.stdout)
+        && !/HOLDS|MISSES|VERDICT/.test(r.stdout), (r.stderr || "").slice(0, 200));
+    const j = r.status === 0 ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
+    ok("the file: stage 12b's page round, section 22, its registration, a try-out, no device; the units (57 and 58) and stage 10's read-outs; the middle at 1000, no cut; the ear's circuit as the page hashed it (12a's: 865 cells, 10483 edges); the machine and the browser; no page error",
+        !!j && j.round === "fly-day-stage12b" && j.section === 22 && same(j.registration, XS.registration) && j.path === "page" && j.tryout === true && j.device === null && same(j.nUnits, { R: 57, L: 58 })
+        && same(j.readouts, { R: { units: 31, DNp02: 1159, DNp11: 826 }, L: { units: 42, DNp02: 1395, DNp11: 1054 } }) && j.middleAt === Wh.DAY_WHOLE.homeAt && j.ticksCut === null
+        && same(j.circuit, { path: XS.circuit.file, sha256: XS.circuit.sha256, cells: XS.circuit.cells, edges: XS.circuit.edges }) && !!j.machine && j.machine.cores > 0 && j.machine.load.before.length === 3 && !!j.browser && (j.pageErrors || []).length === 0);
+    ok("its 2 days: 100 and 101, stage 10's first two try-out days (the chase's try-out lives 0 and 1), whole, BOTH on the CPU; each chase heard: its LIF seed 22.2's try-out one, 800 ticks of song, a time for each, the samples' hash",
+        !!j && same(j.days.map((d) => d.k), [100, 101]) && j.days.every((d, i) => same(d.seeds, RUN10.TRYOUT.days[i].seeds) && d.seeds.chase === C.DAY_CHASE.tryout[i] && d.eye === "cpu" && d.eyes === "both" && d.early === false
+            && d.threat.eyes === "both" && d.chase.seed === C.DAY_CHASE.tryout[i] && d.chase.early === false && d.chase.lifSeed === XS.seeds.tryoutLife + XS.seeds.stride * i && AG12.songOk(d.chase.song, true).ok
+            && d.chase.song.ms.whole.length === C.DAY_CHASE.ticks && d.chase.song.ms.song.length === C.DAY_CHASE.ticks && /^[0-9a-f]{64}$/.test(d.chase.samples)));
+    if (j) {
+        const t = j.days[1], rel = { ...j, tryout: false, days: XS.pageDays.map((k) => { const d = clone(t); d.k = k; d.seeds = Wh.daySeeds(k); d.chase.seed = d.seeds.chase; d.chase.lifSeed = XS.seeds.day + XS.seeds.stride * k; return d; }) };
+        const pi = AG12.pageIntegrity(rel), pj = AG12.pageIntegrity(j);
+        ok("the reader's page check takes the command's file once its days are relabelled as 22.2's twenty (the file's shape is the reader's), and refuses the try-out as it is", pi.ok && !pj.ok && pj.bad[0] === "a TRYOUT page file: not the registered run", JSON.stringify(pi.bad).slice(0, 300));
+    }
+    const kr = spawnSync(process.execPath, [path.join(ENG, "tools", "flyDaySongRun.mjs"), "--tryout", "--out", nout], { cwd: ENG, encoding: "utf8", timeout: 900000 });
+    const kj = kr.status === 0 ? JSON.parse(fs.readFileSync(nout, "utf8")) : null;
+    ok("the node runner's try-out exits 0, writes the try-out's 20 chases (lives 0 and 1 in full) and its 64 grid cases, and prints no row", !!kj && kj.round === "fly-day-stage12b" && kj.path === "node" && kj.tryout === true && kj.days.length === 20
+        && kj.days.every((d, i) => d.full === (i < 2) && d.seed === C.DAY_CHASE.tryout[i]) && kj.grid.length === 64 && /20 chases and 64 grid cases \(TRYOUT: not the registered experiment\)/.test(kr.stdout) && !/HOLDS|MISSES|VERDICT/.test(kr.stdout), (kr.stderr || "").slice(0, 200));
+    if (j && kj) {
+        const pg = AG12.pageRow(kj, j);
+        ok("PAGE's rule on the try-out: each day's every tick's s_L and s_R, every spike, the JO counts, the samples' hash and the chase (11.7's C1') node's (graded: no registered day; the row asks for 20 days, so each day is graded)", pg.days.length === 2 && pg.days.every((x) => x.held),
+            JSON.stringify(pg.days.map((x) => ({ k: x.k, miss: x.miss, largest: x.largest }))));
+        const d3 = AG12.d3SongRow(j);
+        say(`said, not graded (D3-SONG is the registered run's): the try-out's whole chase ticks with the song: median ${d3.median.toFixed(2)} ms, p95 ${d3.p95.toFixed(2)} ms, max ${d3.max.toFixed(2)} ms over ${d3.n} ticks; `
+            + `the song's share: median ${d3.song.median.toFixed(2)} ms, p95 ${d3.song.p95.toFixed(2)} ms; the chase's largest difference from node's ${pg.days.map((x) => x.largest.toExponential(2)).join(", ")}`);
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
 sec("2. fly-day.html in the engine's origin (its text is not printed)");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -426,7 +471,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2b. fly-day.html's orient act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -455,7 +500,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2c. fly-day.html's forage act: a registered day played and STOPPED early (no return is made; the text is checked for shape only)");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -486,7 +531,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2d. fly-day.html's chase act: a registered life played and STOPPED early (no score is made; the text is checked for shape only)");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -500,6 +545,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
             && d().getElementById("threatControls").style.display === "none" && d().getElementById("chaseText").style.display !== "none" && /2 card lives/.test(d().getElementById("measure").textContent)
             && sel.options.length === 7 && sel.value === "fly:medial" && del.value === "3" && del.options.length === 6;
         d().getElementById("slow").value = "1"; d().getElementById("chaseLife").value = "0";
+        const song = d().getElementById("chaseSong"); song.checked = false; song.dispatchEvent(new Event("change"));   // as before stage 12b: the song off (its switch is on by default; 2l plays it)
         const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
         const t0 = ink("gf");
         d().getElementById("play").click();
@@ -518,7 +564,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2e. fly-day.html's day act: a registered day played and STOPPED in its morning (no act's score is made; the text is checked for shape only)");
-if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -532,6 +578,7 @@ if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
             && /2 card days/.test(d().getElementById("measure").textContent) && ch.options.length === 9 && ch.value === "" && d().getElementById("dayForage").value === "" && !d().getElementById("dayGf").checked;
         const stripOk = strip.querySelectorAll("p").length >= 13 && /Not the fly expressing itself/.test(strip.textContent) && /Registered: VERDICT for FAR, the demo's world: OPEN \\(section 9\\.8\\)/.test(strip.textContent);
         d().getElementById("slow").value = "1"; d().getElementById("dayK").value = "0";
+        const song = d().getElementById("daySong"); song.checked = false; song.dispatchEvent(new Event("change"));   // as before stage 12b: the song off (its switch is on by default; 2l plays it)
         const ink = (id) => { const c = d().getElementById(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
         const w0 = ink("world");
         d().getElementById("play").click();
@@ -552,7 +599,7 @@ if (!why && !ONLY6 && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2f. fly-day.html's stealth toggle: MOVING's LOOM on the try-out seed 61 played to its end (no registered flight), the lead and the jump held, the words shown, the plain act back");
-if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -585,7 +632,7 @@ if (!why && !ONLY6 && !ONLY4B && !ONLY8 && !ONLY10) {
 }
 
 sec("2g. fly-day.html with no WebGPU device: the browser launched without the WebGPU flag (this container's then has no adapter), and the page asked with ?webgpu=off; each starts on the CPU eye, says why, plays a try-out flight to its end; forage still plays (since stage 8, 16.2: every act on)");
-if (!why && !ONLY4B && !ONLY5 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY10 && !ONLY12B) {
     const script = `async (a) => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html" + a.q; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -628,7 +675,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY10) {
 }
 
 sec("2h. fly-day.html with a device: the eye switched to the CPU plays MOVING's PASS on the try-out seed 83 to its end, the lead and the jump held; back to the card, then to plain, the controls freed");
-if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -665,7 +712,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
 }
 
 sec("2i. fly-day.html with no WebGPU device (?webgpu=off): the orient act and the day on the CPU, a registered life and a registered day each played and STOPPED early (no score is made; the text is checked for shape only)");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html?webgpu=off"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -685,6 +732,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
         el("act").value = "day"; el("act").dispatchEvent(new Event("change"));
         const dShown = vis("eyeControls") && vis("dayControls") && vis("dayText") && vis("cpuDayText") && el("measure").textContent === "Measure the 10 days on the CPU";
         el("slow").value = "1"; el("dayK").value = "0";
+        el("daySong").checked = false; el("daySong").dispatchEvent(new Event("change"));   // as before stage 12b: the song off (its switch is on by default; 2l plays it)
         const w0 = ink("world");
         el("play").click();
         const dStopOn = await until(() => !el("stop").disabled, 30000), dDrawn = await until(() => ink("world") > w0 + 200 && ink("eye") > 50 && ink("gf") > 20, 180000);
@@ -706,7 +754,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
 }
 
 sec("2j. fly-day.html with a device: the eye switch on the orient act and the day; a life no registered row reads (life 50, the landmarks NEAR) played on the CPU to its end; back to the card");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10 && !ONLY12B) {
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 900; f.src = "/fly-day.html"; document.body.appendChild(f);
         await new Promise((r) => f.addEventListener("load", r, { once: true }));
@@ -744,7 +792,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY10) {
 }
 
 sec("2k. fly-day.html's eyes switch (stage 10, no device: ?webgpu=off): BOTH's canvases and words; a registered day played with both eyes and STOPPED in its morning (its threat is never flown); the BOTH act drawing the try-out's mirrored LOOM 22 on the page's own canvases; back to one eye");
-if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY12B) {
     const E10 = await import("../../brain/flyDayEscape.mjs"), { loadUnits } = await import("./flyEyeLattice.mjs"), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const script = `async () => {
         const f = document.createElement("iframe"); f.width = 1200; f.height = 1400; f.src = "/fly-day.html?webgpu=off"; document.body.appendChild(f);
@@ -763,6 +811,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
         // day 12's threat is a registered stage-10 flight (LOOM 13, mirrored), so the day must end in its morning: at 5 x slower the morning alone takes 50 s (1000 ticks of 50 ms), Stop is pressed within 8 s
         // of Play, and if the day has not stopped 15 s later its page is removed, before its threat can come
         el("slow").value = "5"; el("dayK").value = "12";
+        el("daySong").checked = false; el("daySong").dispatchEvent(new Event("change"));   // as before stage 12b: the song off (its switch is on by default; 2l plays it)
         // the BOTH branch builds its read-outs from the LC4 direction circuit's file, which nothing else on the page fetches: its fetch says the day was played with both eyes
         const fetchedCircuit = () => f.contentWindow.performance.getEntriesByType("resource").some((e) => e.name.endsWith("/vendor/male-cns/lc4-direction-circuit.json")), circuitBefore = fetchedCircuit();
         const w0 = ink("world"), t0 = performance.now();
@@ -810,8 +859,87 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
     ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
 }
 
+sec("2l. fly-day.html's song (stage 12b, no device: ?webgpu=off): the switches on by default; the ear's panel, the song's words, the hearing line and Listen shown with them and hidden without; a registered day with both eyes and the song STOPPED in its morning (its chase is never heard); the chase act's life 150 (no stage-12b row reads lives 100 to 199) heard to its end, its words node's; Listen; life 151 stopped early, its words so far");
+if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8 && !ONLY10) {
+    const SG = await import("../../brain/flyDaySong.mjs"), SS = await import("../../brain/flyDaySongShow.mjs"), C = await import("../../brain/flyDayChase.mjs"), RUNS = await import("../flyDaySongRun.mjs");
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), PARTS = ["h-ear", "ear", "songText", "songStrip", "listen"];
+    const script = `async () => {
+        const f = document.createElement("iframe"); f.width = 1200; f.height = 1600; f.src = "/fly-day.html?webgpu=off"; document.body.appendChild(f);
+        await new Promise((r) => f.addEventListener("load", r, { once: true }));
+        const d = () => f.contentDocument, el = (id) => d().getElementById(id), st = () => el("stats").textContent, vis = (id) => el(id).style.display !== "none";
+        const until = async (fn, ms) => { const t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await new Promise((r) => setTimeout(r, 50)); } return true; };
+        const ready = await until(() => /^ready on the CPU eye: /.test(st()), 60000);
+        if (!ready) return { ready, readyText: st() };
+        const ink = (id) => { const c = el(id), g = c.getContext("2d"), p = g.getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] > 120) k++; return k; };
+        const P = ${JSON.stringify(PARTS)}, shown = () => P.filter((id) => vis(id));
+        const pick = (id, v) => { el(id).value = v; el(id).dispatchEvent(new Event("change")); }, tick = (id, on) => { el(id).checked = on; el(id).dispatchEvent(new Event("change")); };
+        const fetchedEar = () => f.contentWindow.performance.getEntriesByType("resource").some((e) => e.name.endsWith("/vendor/male-cns/ear-circuit.json"));
+        const threatShown = shown();
+        pick("act", "day");
+        const dayOn = { checked: el("daySong").checked, shown: shown(), listenOff: el("listen").disabled, strip: el("songStrip").textContent, words: el("songText").textContent, head: el("h-ear").textContent, size: [el("ear").width, el("ear").height] };
+        tick("daySong", false); const dayOff = shown(); tick("daySong", true); const dayBack = shown();
+        // day 12 is a registered day (stage 12b reads days 0 to 99), so it must end in its morning, before its chase: at 5 x slower the morning alone takes 50 s, Stop is pressed within 8 s of Play,
+        // and if the day has not stopped 15 s later its page is removed
+        pick("dayEyes", "both"); el("slow").value = "5"; el("dayK").value = "12";
+        const earBefore = fetchedEar(), w0 = ink("world"), t0 = performance.now();
+        el("play").click();
+        const stopOn = await until(() => !el("stop").disabled, 4000), drawn = await until(() => ink("world") > w0 + 200, 8000 - (performance.now() - t0)), earOnPlay = fetchedEar();
+        el("stop").click();
+        const stopped = await until(() => /^stopped \\(day 12\\)/.test(st()), 15000);
+        if (!stopped) { const text = st(); f.remove(); return { ready, threatShown, dayOn, dayOff, dayBack, stopOn, drawn, stopped, killed: true, dayText: text }; }
+        const dayText = st(), earInkDay = ink("ear"), listenAfterDay = el("listen").disabled;
+        pick("dayEyes", "one");
+        pick("act", "chase");
+        const chaseOn = { checked: el("chaseSong").checked, shown: shown() };
+        tick("chaseSong", false); const chaseOff = shown(); tick("chaseSong", true); const chaseBack = shown();
+        // life 150 as fast as it runs, to its end: the days' chases are lives 0 to 99, so no stage-12b row reads it
+        el("slow").value = "0"; el("chaseLife").value = "150";
+        const t1 = performance.now(); el("play").click();
+        const done = await until(() => /^life 150 \\(seed /.test(st()) && !el("play").disabled, 120000), chaseMs = performance.now() - t1;
+        const chaseText = st(), earInk = ink("ear"), listenOn = !el("listen").disabled;
+        el("listen").click(); const playingText = el("listen").textContent; await new Promise((r) => setTimeout(r, 300));
+        el("listen").click(); const afterStop = el("listen").textContent, soundError = /The sound could not play/.test(st());
+        // a chase-act life with the song STOPPED early (life 151: no stage-12b row reads lives 100 to 199): the page says it stopped, then the song heard so far
+        el("slow").value = "1"; el("chaseLife").value = "151";
+        el("play").click();
+        const stop2On = await until(() => !el("stop").disabled, 30000);
+        await new Promise((r) => setTimeout(r, 1500));
+        el("stop").click();
+        const stopped2 = await until(() => !el("play").disabled && /^stopped after \\d+ ticks\\nthe ear \\(stage 12b\\): the relay \\d+ left and \\d+ right spikes; /.test(st()), 60000), text2 = st();
+        pick("act", "threat"); const threatAgain = shown();
+        return { ready, threatShown, dayOn, dayOff, dayBack, stopOn, drawn, stopped, dayText, earBefore, earOnPlay, earInkDay, listenAfterDay, chaseOn, chaseOff, chaseBack, done, chaseMs, chaseText, earInk, listenOn,
+            playingText, afterStop, soundError, stop2On, stopped2, text2, threatAgain };
+    }`;
+    const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 600000 });
+    const v = rr.result || {}, dn = v.dayOn || {}, cn = v.chaseOn || {};
+    ok("the page starts on the threat act with none of the song's parts shown; the day act shows its song switch, on by default, with the ear's panel (480 by 280) and its heading, the song's words, the hearing line and Listen (disabled: no chase heard yet)",
+        rr.ok && v.ready === true && same(v.threatShown, []) && dn.checked === true && same(dn.shown, PARTS) && dn.listenOff === true && same(dn.size, [480, 280])
+        && dn.head === "The ear (stage 12b): the antennae's drives, the JO cells by side, and the ear's circuit", rr.ok ? String(v.readyText || "").slice(0, 120) : String(rr.reason || "").slice(0, 200));
+    ok("the hearing line is the module's (flyDaySong.SONG.strip); the song's words say the antennae (22.2's axes: the left's 45 degrees to the right, the right's to the left), the 865 cells, Shiu et al.'s rule, and that the ear's Giant Fiber is drawn and not wired", dn.strip === "The hearing (stage 12b): " + SG.SONG.strip
+        && /865/.test(dn.words || "") && /Shiu/.test(dn.words || "") && /antenna/.test(dn.words || "") && /the left\s+one strongest along an axis 45 degrees to the right of straight ahead and the right one along 45 degrees to the left/.test(dn.words || "") && !/own side/.test(dn.words || "") && /The ear's Giant\s+Fiber is drawn and not wired: it starts no takeoff, and nothing the ear does moves the fly\./.test(dn.words || ""), String(dn.words || "").slice(0, 200));
+    ok("the day's switch off hides them all; on shows them again", same(v.dayOff, []) && same(v.dayBack, PARTS));
+    ok("Play starts a registered day with both eyes and the song (the ear's circuit fetched on Play), Stop ends it in its morning: its chase is never heard (the ear's panel blank, no song words, Listen still disabled)",
+        v.stopOn === true && v.drawn === true && v.stopped === true && !v.killed && v.earBefore === false && v.earOnPlay === true && v.earInkDay === 0 && !/the ear \(stage 12b\)/.test(v.dayText || "") && v.listenAfterDay === true,
+        `${String(v.dayText || "").split("\n")[0]}${v.killed ? " (NOT STOPPED: the page was removed)" : ""}; the ear's circuit fetched ${v.earBefore} before Play, ${v.earOnPlay} after`);
+    ok("the chase act shows its own song switch, on by default, with the same parts; off hides them, on shows them again", cn.checked === true && same(cn.shown, PARTS) && same(v.chaseOff, []) && same(v.chaseBack, PARTS));
+    ok("the chase act's life 150 with the song, as fast as it runs, heard to its end: the ear's panel drawn, the song's words said after the chase's, Listen enabled", v.done === true && v.earInk > 300 && v.listenOn === true && /\nthe ear \(stage 12b\): the relay \d+ left and \d+ right spikes; /.test(v.chaseText || ""),
+        `${Math.round(v.chaseMs || 0)} ms; the ear's panel ${v.earInk} lit pixels`);
+    if (v.done) {
+        const M = SG.modelOf(JSON.parse(fs.readFileSync(path.join(ENG, SG.SONG.circuit.file), "utf8"))), seed = C.DAY_CHASE.lives[150];
+        const sc = SG.runSongChase(M, { seed, lifSeed: SG.lifSeedOf(seed), S: C.wiringOf("fly:medial").S, delay: 3 }), words = SS.songWords({ samples: RUNS.samplesSha(sc.ear), song: sc.song });
+        const said = String(v.chaseText).split("\n").pop();
+        ok("its song's words are node's for life 150 (the ear's circuit; flyDaySong.runSongChase on the fly's wiring at 30 ms, the page's defaults; the LIF seed lifSeedOf's): every group's spikes by side, the JO spikes, the samples' hash", said === words, said === words ? "" : `page: ${said.slice(0, 160)} | node: ${words.slice(0, 160)}`);
+    } else ok("its song's words are node's for life 150", false, "the chase did not end");
+    ok("Listen plays the chase's samples (WebAudio) and stops them", v.playingText === "Stop the sound" && v.afterStop === "Listen" && v.soundError === false);
+    const shaOf = (t) => (/the samples' sha256 ([0-9a-f]{12})\.\.\./.exec(String(t || "")) || [])[1], n2 = Number((/^stopped after (\d+) ticks\n/.exec(String(v.text2 || "")) || [])[1]);
+    ok("a chase-act life with the song stopped early (life 151, which no row reads): the page says it stopped (after 1 to 799 ticks), then the song heard so far, its samples' hash not life 150's",
+        v.stop2On === true && v.stopped2 === true && n2 >= 1 && n2 <= 799 && !!shaOf(v.text2) && !!shaOf(v.chaseText) && shaOf(v.text2) !== shaOf(v.chaseText), String(v.text2 || "").split("\n")[0]);
+    ok("back on the threat act, none of the song's parts is shown", same(v.threatAgain, []));
+    ok("no page error", rr.ok && (rr.pageErrors || []).length === 0, (rr.pageErrors || []).join(" | ").slice(0, 300));
+}
+
 sec("3. the registered runs, on a HARDWARE adapter only: stage 1 (the DAY_JSON line), stage 1b's two arms (DAY1B_SKY_JSON, DAY1B_RUNUP_JSON), stage 2's card (DAY2_JSON), stage 4b's (DAY4B_JSON) and stage 5's (DAY5_JSON), graded by no row here");
-if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10) {
+if (!why && !ONLY6 && !ONLY4B && !ONLY5 && !ONLY8 && !ONLY10 && !ONLY12B) {
     const probe = await X.runDay({ size: 32, tryout: true, hardware: true });
     if (probe.skipped || probe.failed) say(`no hardware launch here (${probe.reason}): the registered run is not made by this gate (its software read is the command's own run)`);
     else if (probe.software !== false) say(`the hardware launch ran on a SOFTWARE adapter (${probe.adapter}): the registered run is not made by this gate (its software read is the command's own run)`);

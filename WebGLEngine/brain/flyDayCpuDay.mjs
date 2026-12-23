@@ -114,9 +114,10 @@ export async function orientActOnCpu({ weights = null, fly = "PLASTIC-1", lives 
  * the threat being cpuActOnPage's flight record and threatCpu its CPU eye's { n, maxOff, margin, setupMs, keySeconds }. keyCheck: the page's own key at the threat's stored frames (stage 6's EXACT-PAGE).
  */
 export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesion = {}, canvases = null, middleAt = DW.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true,
-    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView, eyes = "one", both = null } = {}) {
+    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView, eyes = "one", both = null, song = null } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("flyDayCpuDay.dayOnCpu: units -- the LPLC2 units' { x, y }, at least one");
     // eyes and both: stage 10's (section 18): "one" is this stage's day, unchanged; "both" runs the threat act with both eyes and the circuit's jump (both: brain/flyDayEscapePage.bothOf's act)
+    // song: stage 12b's (section 22): the chase act's song (brain/flyDaySongShow.songOf), heard by the ear's circuit; none, the chase is stage 8's and 10's, unchanged
     if (eyes !== "one" && eyes !== "both") throw new Error(`flyDayCpuDay.dayOnCpu: eyes ${eyes} -- one or both`);
     if (eyes === "both" ? !(both && typeof both.act === "function") : both !== null) throw new Error("flyDayCpuDay.dayOnCpu: both -- flyDayEscapePage.bothOf's act, with eyes both (and only then)");
     if (!kit || !kit.circuit) throw new Error("flyDayCpuDay.dayOnCpu: kit -- flyDayForage's kit (the forage act's circuit and teachers)");
@@ -159,7 +160,7 @@ export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesio
         if (stop && stop()) { halted = true; return; }
         // the chase, on the day's circuit
         ta = now();
-        const lib = L.chaseLibOf(les.chase), c = await P4.chaseActOnPage({ wiring: DW.chase.wiring, delay: DW.chase.delay, lives: [s.chase], canvases, pace, stop, now, lib });
+        const lib = L.chaseLibOf(les.chase), c = await P4.chaseActOnPage({ wiring: DW.chase.wiring, delay: DW.chase.delay, lives: [s.chase], canvases, pace, stop, now, lib, song });
         actMs.chase = now() - ta;
         out.chase = c.lives[0]; rec.chase = { ticks: out.chase.ticks, seen: out.chase.trace.seen.slice(), off: lib.off.slice() }; clock.push(Wh.spanOf("chase", at, out.chase.ticks)); at += out.chase.ticks;
         if (onAct) await onAct("chase", out.chase);
