@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h183",
+ "kind": "rounds",
+ "rounds": [
+  "183"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T02:31:53Z",
+ "commit": "78e1f51ff04d9301a8121c9f46368b60bf04894f",
+ "by": "Greener",
+ "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter",
+ "sig": "95994860300acee76b79e57791d8c473f9119f6ff5d20a09e20d840696675eaf"
+}
