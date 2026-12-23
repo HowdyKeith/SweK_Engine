@@ -299,7 +299,7 @@ const PIN = { rest: "835881f9", groom: "02b0d137", walk: "4c3b729d", feed: "60b4
     const med = {}; for (const s of FB.STATES) { med[s] = cost(s); for (let again = 0; again < 2 && med[s] > 6; again++) med[s] = Math.min(med[s], cost(s)); }   // a second and a third read only for a state that read over
     const slow = FB.STATES.filter((s) => med[s] > 6);
     ok("QB4: one 192 x 192 frame takes at most 6 ms (the median of 60 frames; a state that reads over is read twice more and the best median counts, said here, against another process on a 4-core box) for each of the nine states, in node here", !slow.length, FB.STATES.map((s) => `${s} ${med[s].toFixed(2)}`).join(", "));
-    REPORT.table("QB4: milliseconds for one 192 x 192 frame, median of 60 (a state over 6 ms is read up to three times)", ["state", "median ms", "against 6"], FB.STATES.map((s) => [s, med[s].toFixed(3), med[s] <= 6 ? "inside" : "OVER"]));
+    REPORT.table("QB4: milliseconds for one 192 x 192 frame, median of 60 (a state over 6 ms is read up to three times)", ["state", "median ms", "against 6"], FB.STATES.map((s) => [s, Math.round(med[s] * 1000) / 1000, med[s] <= 6 ? "inside" : "OVER"]));
 }
 
 // ============================================================================================================================================

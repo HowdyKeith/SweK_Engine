@@ -128,7 +128,7 @@ else {
             ok("!! QC2: it shows none of its own controls (no select, button, input, link, text block or side panel is visible in the 143 x 210 frame)", info.controls.length === 0 && info.bodyText < 40, info.controls.join(", "));
             ok("!! QC2: its canvas holds a picture: pixels that are not the frame's background cover between 6 and 40 percent of it, counted from the canvas's own bytes (and the page's own count agrees)", info.frac >= 0.06 && info.frac <= 0.40 && Math.abs(info.pageCov - info.frac) < 0.01, `${(100 * info.frac).toFixed(1)}% of ${info.cw} x ${info.ch}`);
             ok("the first state the fly shows is rest, and the picture is a square at least 96 px wide (the paint size follows the frame)", info.state === "rest" && info.cw === info.ch && info.cw >= 96 && info.cw <= 192, `${info.cw}`);
-            REPORT.table("QC2: the embedded page", ["what", "value"], [["requests", rec.urls.length], ["outside this origin", rec.outside.length], ["visible controls", info.controls.length], ["covered", (100 * info.frac).toFixed(1) + "%"], ["canvas", `${info.cw} x ${info.ch}`]]);
+            REPORT.table("QC2: the embedded page", ["what", "value"], [["requests", rec.urls.length], ["outside this origin", rec.outside.length], ["visible controls", info.controls.length], ["covered percent", Math.round(1000 * info.frac) / 10], ["canvas", `${info.cw} x ${info.ch}`]]);
             // QB5: the nine hashes
             const viaPage = await page.evaluate(async (states) => { const out = {}; for (const s of states) out[s] = window.__fly.paintState(s, 0.5); return out; }, [...FB.STATES]);
             const viaModules = await page.evaluate(async (states) => { const B = await import("/render/flyBody.mjs"), P = await import("/render/flyPaint.mjs"); const out = {}; for (const s of states) out[s] = P.paintFly(B.poseAt(s, 0.5), P.DEFAULT_CAM, 160, 160).hash; return out; }, [...FB.STATES]);
@@ -150,7 +150,7 @@ else {
             const share = (z.p - a.p) / (z.w - a.w), frames = z.f - a.f;
             ok("QC4: with the fly at rest in embed mode for 5 s, the time the page spent painting is at most 10 percent of the wall time", share <= 0.10 && frames >= 5 && frames <= 30, `${(100 * share).toFixed(2)}% (${frames} frames in ${((z.w - a.w) / 1000).toFixed(1)} s, ${(z.p - a.p).toFixed(0)} ms painting)`);
             ok("QC4: it was at rest throughout (the first groom is 6 s into idleness, after the window) and raised no error", a.s === "rest" && z.s === "rest" && z.src === "idle" && rec.errors.length === 0, rec.errors.join(" | "));
-            REPORT.table("QC4: idle cost over 5 s", ["frames", "painting ms", "wall ms", "share"], [[frames, (z.p - a.p).toFixed(1), (z.w - a.w).toFixed(0), (100 * share).toFixed(2) + "%"]]);
+            REPORT.table("QC4: idle cost over 5 s", ["window", "frames", "painting ms", "wall ms", "share percent"], [["5 s at rest", frames, Math.round(10 * (z.p - a.p)) / 10, Math.round(z.w - a.w), Math.round(10000 * share) / 100]]);
             await ctx.close();
         }
         // ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -198,7 +198,7 @@ else {
             const switched = await page.evaluate(async () => { await window.__sw.set("svg"); return { current: window.__sw.current, iframes: document.querySelectorAll("#box iframe").length }; });
             ok("switching away tears the fly's iframe down (it is removed, not hidden: no second painter running behind the panel)", switched.current === "svg" && switched.iframes === 0, JSON.stringify(switched));
             ok("no page error in the host page, and nothing was requested from outside this origin", rec.errors.length === 0 && rec.outside.length === 0, rec.errors.concat(rec.outside).join(" | "));
-            REPORT.table("QC3: the real relay, milliseconds from the host's event to the frame's state", ["event", "state", "ms", "bound"], [["swek:move error", "takeoff", dT === null ? "never" : dT.toFixed(0), "300"], ["swek:talking on", "sing", dS === null ? "never" : dS.toFixed(0), "300"], ["swek:talking off", "rest", dR === null ? "never" : dR.toFixed(0), "1000"]]);
+            REPORT.table("QC3: the real relay, milliseconds from the host's event to the frame's state", ["event", "state", "ms", "bound"], [["swek:move error", "takeoff", dT === null ? "never" : Math.round(dT), 300], ["swek:talking on", "sing", dS === null ? "never" : Math.round(dS), 300], ["swek:talking off", "rest", dR === null ? "never" : Math.round(dR), 1000]]);
             await ctx.close();
         }
         // ----------------------------------------------------------------------------------------------------------------------------------------------------------------------

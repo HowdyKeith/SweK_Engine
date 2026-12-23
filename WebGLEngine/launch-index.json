@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 531,
+  "page": 532,
   "demo": 49,
   "builtin": 38
  },
@@ -1520,6 +1520,14 @@
    "display": "Fluid Webgpu",
    "href": "/fluid-webgpu.html",
    "section": "WebGPU",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-avatar.html",
+   "display": "Fly Avatar",
+   "href": "/fly-avatar.html",
+   "section": null,
    "collision": false
   },
   {
