@@ -148,8 +148,10 @@ function* stepBody(state, model, ctx, opts) {
     for (let it = 0; it < opts.iterations; it++) {
         if (sc) ectx.clothPairs = state.pairs;
         // H128: opts.gradient "exact" hands the network the true gradient (friction's load differentiated); default "nedo".
-        const grad = evaluate(model, candidate, ectx, { gradient: opts.gradient || "nedo" }).grad;
-        const out = yield { input: { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale }, pinned: model.pinned, graph: opts.graph };
+        // H178: opts.energy(model, x, ctx, { gradient }) is another body's energy (nedoSoftBody.mjs); default the cloth's. The network call
+        // also carries the candidate's positions, which only a network that works in local frames reads.
+        const grad = (opts.energy || evaluate)(model, candidate, ectx, { gradient: opts.gradient || "nedo" }).grad;
+        const out = yield { input: { gradient: grad, lastGradient: state.history.lastGradient, lastUpdate: state.history.lastUpdate, logScale: state.history.logScale, positions: candidate }, pinned: model.pinned, graph: opts.graph };
         const proposed = new Float64Array(3 * n);
         for (let i = 0; i < 3 * n; i++) proposed[i] = candidate[i] + out.update[i];
         if (ctx.pinTargets) placePins(model, proposed, ctx.pinTargets);

@@ -8024,9 +8024,1109 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 **Predictions.** W and all checks pass 75%. Given that: every median gap equals H114's record to the four printed digits 80%; C 3 OF
 3 85%; D 9 OF 9 90%.
 
+## Round H171, RESULT (run 2026-12-20 on this box's CPU, re-grading Greener's H114 training on H101's reference)
+
+**Verdict: WEIGHED. H114's trained weights stand on H101's stronger reference: within 2x of NeDO's released weights in 3 of 3 scenes, and smaller median step gap than matched XPBD in 9 of 9 arms.**
+
+- **W:** the uploaded weight files' sha256 is H114's record's (51b0adcc...), so this grades the weights Greener trained, not a re-download.
+- **The reference converged on 8,966 of 9,000 solves (99.62%)**, above the registered 99.5% (H114's H96 reference: 8,897, 98.86%). Worst energy estimate 3.87e-13. Every other check (1, 2, 3, 4.3, 4.4.1-4.4.10, 4.5) passed, with the port matching NeDO's PyTorch network to 1.48e-14.
+- **The numbers did not move.** Median step gap at 5 iterations: HANG 0.0214, DRAPE 0.0602, TWIST 0.0334, as H114 printed. Of all 27 gap and drift figures in the record, 26 agree with H114's to four significant digits; the one that moves is a drift (TWIST, released weights at 20 iterations: 7.707e-05 -> 7.708e-05), not a gap. As H101 found for H96/H97/H99, the stronger reference changes whether a result counts, not what it says.
+- **Reading:** Greener's GTX 1080 reproduced NeDO's training (500,000 steps, 5 h 56 min). The reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and both sit about 40x below XPBD.
+
+**Predictions:** 4 of 4 hit. W and all checks pass (75%); every median gap equals H114's to four digits (80%); C 3 of 3 (85%); D 9 of 9 (90%).
+
+## Round H172, REGISTERED 2026-12-22 -- Shiu's figures and the Ir94e runaway on the connectome his figures used (v630), and in his own code
+
+**Why.** H170 compared our port (Brian2's rule) with values read off Shiu's Figures 3 and 5g, but on FlyWire v783, while his figures were made on v630. It came back NOT WEIGHED because one arm, sugar 200 Hz + Ir94e 200 Hz, ran away (81,316 whole-brain spikes per trial). Unweighed, Figure 5g matched 18 of 18 and Figure 3 25 of 28, the three misses all strong-Ir94e cells. This round asks whether the runaway and the misses are a connectome-version difference, and whether Shiu's own code runs away on that arm.
+
+**Data.** v630: `2023_03_23_connectivity_630_final.parquet` (sha256 94db8c65...57b3) and `2023_03_23_completeness_630_final.csv` (sha256 e6b71e17...bfdfb) from philshiu/Drosophila_brain_model @ 91bdd1e (MIT), read through brain/flywireData.connectomeFrom, never committed. v783 as pinned in flywireData.PINS. Brian2 arms run Shiu's model.py unmodified (Brian2 2.11, as in H164).
+
+**Arms.**
+- **Part A (port, Brian2's rule, CPU, 10 seeds of 1 s):** H170's 46 arms unchanged (same lists, rates, figure values and tolerance |port - figure| <= max(10 Hz, 25%)), on v630. Every arm records each seed's whole-brain spike total.
+- **Part B (Shiu's own code, 10 seeds):** sugar 200 Hz alone and sugar 200 + Ir94e 200 Hz, on v783 and on v630 (40 trials), each seed's whole-brain total and MN9 count.
+
+**Runaway rule (new, per connectome and per simulator):** an arm runs away if its mean whole-brain spikes per trial exceed 5 times the sugar-200-alone arm's mean on the same connectome and simulator. Seeds over that bar are counted separately.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- V1 on v630 every listed neuron is found (21 sugar, 18 Ir94e, 20 bitter, 69 JO-CE, 60 JO-F; Shiu's MN9 and aBN1) and all 46 arms run;
+- V2 every voltage finite;
+- V3 all 40 Brian2 trials complete;
+- V4 the port's sugar-200-alone arm on v630 is not itself above H170's fixed bar (64,239), so the per-connectome bar is anchored on a normal arm.
+
+**Verdict parts:**
+- **PORT v630:** RUNS AWAY or DOES NOT, for sugar 200 + Ir94e 200.
+- **BRIAN2 v783 / BRIAN2 v630:** RUNS AWAY or DOES NOT, same arm, plus how many seeds of 10 crossed.
+- **FIG 3 (v630):** MATCHES if at least 23 of 28 within; a runaway arm counts as a miss. **FIG 5G (v630):** MATCHES if at least 15 of 18.
+- **STRONG IR94E:** how many of the three cells H170 missed (sugar 100 + Ir94e 200, sugar 140 + Ir94e 200, sugar 200 + Ir94e 200) are within on v630.
+
+**Predictions.** V passes 85%. Port v630 runs away 40%. Brian2 v783 runs away 60%. Brian2 v630 runs away 35%. FIG 3 MATCHES on v630 70%. FIG 5G MATCHES 85%. At least 2 of the 3 strong-Ir94e cells within on v630 40%.
+
+## Round H173, REGISTERED 2026-12-22 -- FOLD with the cloth actually folded onto itself: H136's pairing and H138's visible count at 300 steps
+
+**Why.** H135, H136, H138 and H139 ran FOLD for 150 steps, but FOLD's pinned edge takes 240 steps to turn over (headToHead107.FOLD_STEPS), so at 150 the halves had not met: H136 recorded 0 self-contact pairs, and every FOLD self-contact number since has really been contact-free. H107 ran FOLD for 300 steps and its NeDO-without-self-contact arm crossed the sheet from step 188, so 300 steps is a setup that does fold. Nothing about the scene changes; only the length.
+
+**Arms (lab settings: FOLD at 5 iterations, the exact gradient, self-contact on; the emulated GPU here, the adapter recorded):**
+- **P (H136's pairing):** the lab's per-iteration path W' (whole-card network, GPU DAT) and the resident step R, R reloaded from W' every step, 300 steps from rest.
+- **V (H138's visible count):** path C (the CPU path, H137's classifier on every projection) and path R, from H136's 5 starts each, 300 steps, visible crossings counted at every step's end.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1 contact is reached:** the paired W' run carries at least one self-contact pair on at least 50 of its 300 steps.
+- **V2** all 11 runs reach 300 steps, finite, every pin on target at every step.
+- **V3** H138's own soundness: no onset H137 traced through a filtered route counts as visible, and visible never exceeds the old in-reach count, on any C run.
+
+**Findings:**
+- **AGREE** if the paired run's worst drift is at most H135's PAIRED_TOL (5e-6 m) and the pair sets match on every step (H136's checks 1 and 2); otherwise DISAGREES, with the first step over the bound.
+- **CLEAN** if no run has a visible crossing at any step; otherwise NOT CLEAN, naming each run and its first visible step.
+
+**Predictions.** V passes 80%. AGREE 35% (H136's DRAPE, the scene with contact, failed check 1). CLEAN 65%. First self-contact pair before step 200 80%.
+
+## Round H174, REGISTERED 2026-12-22 -- does the cloth proposer pick the same iteration counts with Greener's trained weights (H114)?
+
+**Why.** H171 weighed H114: the weights Greener's GTX 1080 trained are within 2x of NeDO's released weights. The lab opens each sheet at the count the cloth proposer accepts with the released weights (physics/learned/nedoLabScene.LAB_AUTO_ITERS: HANG 10, DRAPE 10, TWIST 20). Before the lab offers the trained weights as a second choice, this round asks whether the proposer, run unchanged, would open each sheet at the same count with them.
+
+**Arms.** physics/learned/nedoClothProposer.adjudicateOn exactly as the lab's route runs it (the exact gradient, every sheet on the full energy, H101's reference, 300 steps from rest, the key median <= 0.01 and largest <= 0.1), for HANG, DRAPE and TWIST at 5, 10 and 20 iterations, with each weight set: R the released `nedo-2026-12-08`, T Greener's `head-to-head114-weights` (18 adjudications). A sheet's count is the fewest iterations the key accepts (the proposer's score always prefers fewer).
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1** T's weight file has H114's recorded sha256 (51b0adcc...) and loads against its manifest.
+- **V2** all 18 adjudications ran 300 steps, finite, pins on target.
+- **V3** in every adjudication the reference converged on at least 97% of its steps. (Set from H128's adjudications, which converged on 97.7-99.7%; the proposer itself checks no convergence. H96's 99.5% would have refused H128.)
+- **V4** R reproduces the lab's counts: HANG 10, DRAPE 10, TWIST 20.
+
+**Finding:** SAME COUNTS if T's count equals R's on all three sheets; otherwise DIFFERENT COUNTS, naming each sheet with both counts (a sheet where no count passes reads NONE).
+
+**Predictions.** V passes 75%. SAME COUNTS 60%. T accepts DRAPE at 10 iterations 55%. T's median gap below R's at every accepted count 30%.
+
+## Round H174, RESULT (run 2026-12-22 on this box's CPU): SAME COUNTS
+
+`node tools/ship/headToHead174Cmd.mjs read`; `brain/rig-results/head-to-head174.json`. Gate `tools/ship/headToHead174-selfcheck.mjs`. V1-V4 all passed (lowest reference convergence 293 of 300, bar 291).
+
+| sheet, iterations | R released: median / largest | key | T Greener's: median / largest | key |
+|---|---|---|---|---|
+| HANG 5 | 2.00e-2 / 0.152 | refused | 2.14e-2 / 0.142 | refused |
+| HANG 10 | 3.72e-4 / 0.0643 | accepted | 3.78e-4 / 0.0221 | accepted |
+| HANG 20 | 1.20e-6 / 2.11e-4 | accepted | 1.75e-6 / 3.92e-5 | accepted |
+| DRAPE 5 | 1.65e-2 / 0.139 | refused | 1.56e-2 / 0.0798 | refused |
+| DRAPE 10 | 4.53e-4 / 0.0119 | accepted | 4.79e-4 / 0.0109 | accepted |
+| DRAPE 20 | 1.63e-6 / 2.01e-3 | accepted | 1.86e-6 / 4.93e-3 | accepted |
+| TWIST 5 | 3.03e-2 / 213 | refused | 3.34e-2 / 180 | refused |
+| TWIST 10 | 3.63e-4 / 4.28 | refused | 4.40e-4 / 2.63 | refused |
+| TWIST 20 | 6.44e-7 / 2.14e-3 | accepted | 1.11e-6 / 2.57e-3 | accepted |
+
+- **The proposer opens each sheet at the same count with either set: HANG 10, DRAPE 10, TWIST 20.** Every one of the nine accept/refuse decisions agrees.
+- T's median gap is a little above R's at every accepted count (1.02 to 1.7 times), and its largest gap is below R's at three of the five accepted counts. Neither changes a decision.
+- **The lab now offers both** (physics-lab.html, the cloth scene's "NeDO weights" slider: 0 released, the default; 1 Greener's), at the same AUTO counts. A switch restarts the sheet and holds it until the set has loaded. Checked on the real page in Chromium: WebGPU, no errors, Greener's files fetched only when asked for.
+- **Not covered:** FOLD has no proposer count for either set, so its 5 iterations with Greener's weights is unchecked.
+
+**Predictions:** 4 of 4. V passed (75%); SAME COUNTS (60%); T accepts DRAPE at 10 (55%); T's median below R's at every accepted count (30%) did not happen.
+
+## Round H172, RESULT (run 2026-12-22 on this box's CPU): PORT v630 DOES NOT RUN AWAY; BRIAN2 v783 DOES NOT RUN AWAY (0 of 10 seeds); BRIAN2 v630 DOES NOT RUN AWAY (1 of 10 seeds); FIG 3 MATCHES; FIG 5G MATCHES; STRONG IR94E 3 OF 3
+
+`node tools/ship/headToHead172Cmd.mjs port`, `brian2`, `grade`; `brain/rig-results/head-to-head172.json` (parts `-port`, `-brian2`). V1-V4 all passed.
+
+**On the connectome Shiu's figures used, the port reproduces all 46 values: figure 3 28 of 28 (RMS 2.7 Hz, worst 7.3), figure 5g 18 of 18 (RMS 0.5 Hz, worst 1.3).** On v783 (H170, not weighed) the same arms gave 25 of 28 (RMS 6.8) and 18 of 18.
+
+| arm, Shiu's MN9 | figure | port v630 | port v783 (H170) | Brian2 v630 | Brian2 v783 |
+|---|---|---|---|---|---|
+| sugar 140 + Ir94e 100 | 53.1 | 53.8 | 39.0 | - | - |
+| sugar 140 + Ir94e 200 | 25.7 | 20.4 | 10.7 | - | - |
+| sugar 200 + Ir94e 200 | 63.1 | 61.8 | 45.6 | 64.0 | 51.3 |
+
+- **H170's three figure-3 misses were the connectome, not the port.** All three match on v630, and Shiu's own code moves the same way on the one it was run on (64.0 on v630, 51.3 on v783). In both simulators Ir94e suppresses harder on v783.
+- **The runaway is an occasional event, decided by the seed.** On sugar 200 + Ir94e 200, v630, one seed of ten tipped in the port and one of ten in Shiu's code; the other nine sit near 20,000 spikes. Two other v630 port arms had tipped seeds: sugar 60 + Ir94e 200 (1 of 10) and sugar 140 + Ir94e 200 (2 of 10). **DOES NOT RUN AWAY therefore means the ten-seed mean stayed under the bar, not that no seed tipped.**
+- **A mean over ten seeds is a poor way to call a runaway that hits one seed in ten.** Two tipped seeds out of ten is what made H170 NOT WEIGHED. A later round should count tipped seeds.
+
+**Registration error, found after the run.** The registration names "the three cells H170 missed" as sugar 100, 140 and 200 with Ir94e 200. H170's misses were sugar 140 + Ir94e **100**, sugar 140 + Ir94e 200 and sugar 200 + Ir94e 200; sugar 100 + Ir94e 200 had matched. The graded part (STRONG IR94E 3 OF 3) is on the cells as registered. The cell left out matches too (53.8 against 53.1), so the count is 3 of 3 on either list.
+
+**A probe after the run, not graded** (`head-to-head172-probe.json`): the same arm on v783 with 20 seeds each. The port tipped on 3 of 20 (seeds 1, 5, 18), Shiu's code on 0 of 20. Fisher's exact test gives p = 0.23, so this does not show that the port tips more easily; it does not rule it out either.
+
+**Predictions:** 5 of 7. Hit: V passes (85%), port v630 does not run away (given 40% to), Brian2 v630 does not (35% to), FIG 3 (70%), FIG 5G (85%). Missed: Brian2 v783 runs away (60%), and at least 2 of 3 strong-Ir94e cells within (given only 40%).
+
+## Round H173, RESULT (run 2026-12-22 here on SwiftShader, an emulated GPU): AGREE; CLEAN
+
+`node tools/ship/headToHead173Cmd.mjs read`, 3,109 s; `brain/rig-results/head-to-head173.json`. V1-V3 all passed.
+
+- **FOLD now touches itself.** The paired run's first self-contact pair is at step 163, thirteen steps after the earlier rounds stopped, and it carries pairs on every step from there to 300 (137 steps, at most 2,054 pairs). H135, H136, H138 and H139 said nothing about self-contact on FOLD.
+- **AGREE:** reloaded from the lab's per-iteration path at each step, the resident step ends within 2.98e-6 m of it (bound 5e-6; the worst is step 192, no other step is over 1.1e-7), with the same pair set on all 300 steps. H136's DRAPE failed this check.
+- **CLEAN:** no visible crossing on any of the ten runs (paths C and R, five starts each), and none in the old in-reach count either.
+- **Two runs had crossings outside self-contact's reach:** C seed 0 (34, summed over steps) and R seed 4 (18). These are an edge against a triangle with both of its ends inside the 2-ring filter, so neither path is ever shown them.
+- **Not covered:** this is per-step agreement, not two free runs compared; no real card was used; and there is no XPBD arm, since the lab's XPBD has no self-contact.
+
+**Predictions:** 3 of 4. Hit: V passes (80%), CLEAN (65%), first pair before step 200 (80%). Missed: AGREE, given only 35%.
+
+## Round H175, REGISTERED 2026-12-22 -- does our port tip into a runaway more often than Shiu's own code?
+
+**Why.** H172's probe ran sugar 200 Hz + Ir94e 200 Hz on v783 with 20 seeds a side: the port tipped on 3, Shiu's code on 0 (Fisher p = 0.23). That settles nothing. H170 was NOT WEIGHED on two tipped seeds of ten, so the rate matters to every strong-drive round.
+
+**Arms.** One input, sugar 200 Hz + Ir94e 200 Hz on v783, 1 s trials, **200 seeds a side, seeds 100 to 299** (fresh: H170, H172 and its probe used 0 to 19, and none of those trials count here):
+- **P:** the port (brain/lifShiuWgsl.mjs, Brian2's rule, stepCpuActive).
+- **B:** Shiu's model.py @ 91bdd1e unmodified, Brian2 2.11, through tools/ship/shiuBrian2Harness.py.
+
+**A seed is tipped** if its whole-brain spike total is above **80,000**: 5 times sugar 200 alone, which is 16,208 in the port (H170) and 16,119 in Brian2 (H172); one number for both sides. A seed that tips late in its second can end under the bar, so counts above 40,000 are reported too, not graded.
+
+**Validity (all must hold, else NOT WEIGHED):**
+- **V1** each side has exactly seeds 100 to 299, once each, and every trial found 38 driven neurons (20 sugar, 18 Ir94e);
+- **V2** every voltage finite in the port;
+- **V3** the control seeds reproduce earlier records exactly: port seeds 1 and 5 total 294,858 and 365,238, Brian2 seeds 0 and 3 total 18,620 and 21,467.
+
+**Verdict,** from the two tipped counts:
+- **PORT TIPS MORE** or **PORT TIPS LESS** if Fisher's exact test, two-sided, gives p < 0.05;
+- otherwise **ALIKE** if the 95% interval of the difference in rates (Newcombe's, from Wilson intervals) lies inside -10 to +10 points;
+- otherwise **UNRESOLVED**.
+
+**Reported, not graded:** each side's rate with its Wilson 95% interval; and, over untipped seeds only, mean whole-brain spikes and MN9 rate on each side.
+
+**Predictions.** V passes 90%. ALIKE 60%, PORT TIPS MORE 30%, UNRESOLVED 9%, PORT TIPS LESS 1%. The port's rate between 5% and 20% 75%. Brian2's between 1% and 10% 65%.
+
+## Round H176, REGISTERED 2026-12-22 -- NeDO Web Sim's tiled network kernel against our fused one, on Greener's GTX 1080
+
+**Why.** H125 and H134 left the network's own arithmetic as the GPU cost: 19.1 ms a call at 81 x 81 with H134's kernel (FUSED). NeDO Web Sim (github.com/scottstts/NeDO-Web-Sim @ 574f9d9, Apache-2.0) runs the same network with 32 vertices a workgroup and the weights copied into workgroup memory. Its README reports an Apple M5 only and says NVIDIA and D3D12 are untested, so nothing is known about Greener.
+
+**Arms.** TILED (`physics/learned/nedoWgslTiled.mjs`: its encode and update stages ported, our RMS and scale passes, and a pool without atomics) and FUSED (`nedoWgslFused.mjs`, H134). Both with NeDO's released weights (H97's file).
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware (H103's rule);
+2. **accuracy:** on H97's 3 network fixtures and the sheets at 21, 41, 81 and 161, TILED's update is within **2e-5** of the largest update of the float64 port, and its log scale within **1e-5**;
+3. **steps:** on H97's solver fixtures (3 steps of 5 iterations, H98's check) every vertex is within **1e-6 m** of the float64 solver;
+4. **the lab's sheets:** HANG at 10, DRAPE at 10 and TWIST at 20 iterations, 150 steps each, driven by FUSED; at every step TILED takes the same step from the same state and ends within **5e-6 m** (H136's bound). Self-contact is off, so only the network differs;
+5. **repeatable:** two TILED calls on the same input give the same bits, on all 7 cases;
+6. every timing is finite and positive.
+
+**Timing.** H134's method: per side, 3 warm-ups each, then 20 interleaved awaited calls, medians.
+
+**Verdict** at 81 x 81: **2X FASTER** if TILED is at most 0.5 x FUSED; **FASTER** if at most 0.9; otherwise **NOT FASTER**. On either of the first two, the lab page and the resident step move to TILED in a later, gated change.
+
+**Seen before registering.** On this box's emulated GPU the kernel had already run on the fixtures and the two smaller sheets: worst update error 9.9e-6 (FUSED 8.7e-6 on the same fixture), log scale under 1.1e-6, and 4 to 5 times FUSED's speed at 41 x 41. H98's bar was 1e-5 for the update; it is 2e-5 here because FUSED itself reaches 1.09e-5 with Greener's weights, and a different card rounds differently. Nothing has run on Greener.
+
+**Predictions.** Checks 2 to 5 all hold 75%. 2X FASTER 75%. At most 0.2 x at 81 x 81 45%. The ratio is lower at 161 than at 21 70%.
+
+## Round H175, RESULT (run 2026-12-22 on this box's CPU) -- ALIKE: OUR PORT TIPS NO MORE OFTEN THAN SHIU'S OWN CODE
+Raw results: `brain/rig-results/head-to-head175.json`. All three validity checks pass: seeds 100 to 299 once each a side with 38 driven neurons found, no non-finite voltage, and all four control seeds to the spike.
+
+| Sugar 200 Hz + Ir94e 200 Hz on v783, 200 seeds a side | Port | Shiu's code |
+|---|---|---|
+| Tipped (above 80,000 spikes) | 5 (**2.5%**, 95% 1.1% to 5.7%) | 3 (**1.5%**, 95% 0.5% to 4.3%) |
+| Above 40,000 (reported) | 6 | 4 |
+| Untipped seeds: spikes per trial | 19,043 (sd 4,235) | 18,999 (sd 3,611) |
+| Untipped seeds: MN9 | 52.9 Hz (sd 6.7) | 53.1 Hz (sd 6.7) |
+
+**Verdict: ALIKE.** Fisher p = 0.72; the difference is 1.0 point, 95% interval -2.2 to 4.4, inside the registered 10 either way. A difference smaller than about 4 points is not excluded.
+- **H172's 3 of 20 against 0 of 20 was chance.** Seeds 0 to 19 held more tipped trials for the port than its rate of 2.5% gives on average.
+- **What it means for the fly rounds:** at this drive about 1 trial in 50 runs away, in the published model as in the port. A 10-seed round meets at least one about one time in five, and one such trial moves a mean, so strong-drive rounds should count tipped seeds and report medians or untipped means beside the plain mean.
+- Away from the runaway the two agree to 0.2% in spikes and 0.4% in MN9.
+- **Predictions: 3 of 4.** V passes (90%): hit. ALIKE (60%): hit. Port rate 5 to 20% (75%): missed (2.5%). Brian2's rate 1 to 10% (65%): hit.
+
+## Round H177, REGISTERED 2026-12-22 -- the resident step with its contact pairs found on the GPU, on Greener's GTX 1080
+
+**Why.** H139: with self-contact, the resident step is 1.55x slower than the lab's per-iteration path. H140: it is slower without contact too, and the untested suspect is H135's `dispatchWorkgroupsIndirect`, which exists only so that a halt can zero the rest of a step. NeDO Web Sim (@ 574f9d9) searches for pairs on the device and never halts. `physics/learned/nedoResidentPairs.mjs` does the same for our step (its idea, our code): a brute-force search at every snapshot refresh, in the host detector's own order, with every dispatch direct and one readback a step.
+
+**Arms.** NeDO's released weights, the lab's exact gradient, 150 steps from rest, each arm on its own trajectory, interleaved step by step with the order rotated.
+- DRAPE (10 iterations) and FOLD (5), self-contact on: **L** per-iteration, H134's network, GPU DAT (H109); **R** H135's resident step, H134's network; **G** the new step, H134's network; **LT** and **GT**: L and G with H176's tiled network.
+- TWIST (20 iterations), no self-contact: **I** the resident step with indirect dispatches; **D** the same with direct ones; **L0** per-iteration; **DT** D with the tiled network. H134's network unless named.
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware;
+2. every arm finishes 150 steps, finite, pins on target;
+3. L and G each carry pairs on at least 10 DRAPE steps;
+4. **the same step:** on DRAPE and FOLD, driven by L for 150 steps, G and R take each step from the same state and end within **5e-6 m** of each other, and their pair lists differ only by pairs whose distance is within **1e-6 m** of the 0.02 m query radius (the host searches in float64, the device in float32).
+
+**Verdict,** three parts, on the median ms per step:
+- **SELF-CONTACT: WORTH IT** if G is at most **0.8 x L** on both DRAPE and FOLD, else NOT WORTH IT;
+- **WITH THE TILED NETWORK: WORTH IT** if GT is at most **0.8 x LT** on both, else NOT WORTH IT;
+- **INDIRECT DISPATCH: THE COST** if D is at most **0.8 x I** on TWIST, else NOT THE COST.
+
+If the network H176 picks has its part WORTH IT, the lab's self-contact sheets move to the new step in a later, gated change.
+
+**Seen before registering,** on this box's emulated GPU: G against R from the same start gave the same bits and the same pair buffers on FOLD steps 0 to 3 and DRAPE steps 50 to 57 (up to 269 pairs), and again with a 60-pair buffer that overflowed and retook the step. Emulated times say nothing about the card. Nothing has run on Greener.
+
+**Predictions.** Checks all hold 80%. SELF-CONTACT WORTH IT 55%. WITH THE TILED NETWORK WORTH IT 65%. INDIRECT THE COST 65%. G at most 0.7 x R on DRAPE 75%.
+
+## Round H178, REGISTERED 2026-12-22 -- NeDO on soft bodies and rigid bodies, for two new kinds of physics-lab scene
+
+**Asked by Keith** ("port their network code next, and the other 2 items you listed"; this is the last). Our cloth port of NeDO has no
+solid and no rigid body. NeDO's own soft-body scenes run the ordinary cloth weights on tetrahedra. The Newton developers' open pull request
+(newton-physics/newton-neural pull/8 @ 6491141, Apache-2.0) adds two more weight sets: one for particles that works in each vertex's local
+frame, and an experimental one for rigid bodies. NeDO Web Sim ships both; its soft bodies use the ordinary weights and refuse the local ones.
+
+**Built:** `physics/learned/nedoSoftBody.mjs` (stable Neo-Hookean tetrahedra; both weight sets) and `physics/learned/nedoRigid.mjs` (bodies,
+hinges, a floor, the rigid network), with the two weight sets converted. The energies are our own scalars, so a reference minimises the same
+number the arms do. Neither has body-body contact or self-contact.
+
+**Scenes, all on this box's CPU in float64:** SOFT, a tilted 5x5x5-cell block (15 cm, 30 kPa, Poisson 0.3, 600 kg/m3) dropped 3 cm on a floor,
+90 steps of 1/300 s; STIFF, the same at 600 kPa; CHAIN, Newton's six links on hinges with alternating axes, released from the horizontal, 240
+steps of 1/240 s; TUMBLE, three loose turned boxes dropped on the floor, 150 steps of 1/240 s.
+
+**Arms at K = 5, 10, 20, each on its own trajectory:** RELEASED (soft scenes: NeDO's released weights), LOCAL (soft scenes: the local-frame
+weights), RIGID (rigid scenes), and LBFGS from NeDO's own start point with K accepted steps, which is K + 1 gradients plus the energies its
+line search needs: at least as much work as NeDO's K gradients, not counting the network.
+
+**Measure:** H96's gap at every step, (E(arm) - E*) / (E(free motion) - E*), against a converged minimiser of that arm's own step; a step
+counts when the bottom is above 1e-9 J (a body in free fall has nothing to solve). Median over the counted steps.
+
+**Checks (any failure: NOT WEIGHED):** (1) the networks reproduce Newton's recorded tensors, step to 1e-4 relative and log scale to 1e-4;
+(2) both gradients match central differences to 1e-5; (3) the reference converges on at least 99.5% of the solves of every scene; (4) every arm
+is finite at every step and no gap is below -1e-6.
+
+**Verdict, four parts:** SOFT AHEAD if RELEASED-10's median is under LBFGS-10's on SOFT and STIFF; LOCAL BETTER if LOCAL-10's is under
+RELEASED-10's on both; RIGID AHEAD if RIGID-10's is under LBFGS-10's on CHAIN and TUMBLE; SOUND if, at K = 10, no tetrahedron is ever inside out
+and no hinge ever opens 5 mm (Newton's own bar). The lab gets the scenes either way; the verdict decides which weights they default to.
+
+**Seen before registering:** the parity numbers (step 1e-6), and one run of the module on CHAIN and TUMBLE at K = 10 with no reference and no
+other arm (hinges 0.8 mm at worst, the boxes at rest). No gap, and nothing on the soft scenes, has been computed.
+
+**Predictions:** checks pass 75%; SOFT AHEAD 60%; LOCAL BETTER 45%; RIGID AHEAD 65%; SOUND 80%.
+
+**H178, amended before the round (2026-12-22, after smokes of 16 and 24 steps of every arm).** In the first smoke H116's reference converged on 0 to 8% of
+SOFT, STIFF and CHAIN: near the bottom an energy difference is mostly rounding, so its line search stops short of the 1e-8 bar. The reference is now
+H101's minimiser followed by a second pass that judges a step by gradients, (g(a) + g(b)).(a - b)/2, run from two starts (the free motion and the
+arm's own answer), keeping the lower. In the second smoke it converged on every solve, worst gradient 2.2e-10 N. No bar, arm or scene moved. **The
+smokes showed gaps,** over the fall and the first contact only: at K = 10, SOFT 1.5e-9 RELEASED against 6.8e-10 LBFGS, STIFF 4.0e-11 against
+2.3e-7, CHAIN 0.040 RIGID against 0.102; the predictions above were written before them and stay.
+
+**H178, the run restarted (2026-12-22).** The gate found the soft blocks were not the registered material: this Neo-Hookean's lambda is the Lame
+constant plus mu (NeDO's own config adds it), and without it a 1% swell stored 0.55 of what 30 kPa and Poisson 0.3 give. I stopped the run about
+three minutes in, before any result file, fixed the constant, and started all four scenes again. Seen by then, all at the wrong material for the
+soft scenes: SOFT RELEASED-10 6.7e-4, STIFF RELEASED-10 1.1e-3, no L-BFGS arm on either; on the unaffected rigid scenes, CHAIN RIGID-10 0.030
+against LBFGS-10 0.46, and all of TUMBLE. No bar moved.
+
+## Round H178, RESULT (run 2026-12-22 on this box's CPU, 261 s)
+
+**Verdict: SOFT AHEAD; LOCAL NOT BETTER; RIGID NOT AHEAD; SOUND.** All four checks pass: networks 1.9e-6 and 8.9e-7 from Newton's recorded
+tensors, gradients 1.5e-7 or better, the reference converged on 809 of 810 (SOFT), 810 of 810, 1,440 of 1,440 and 900 of 900 solves, everything finite,
+lowest gap -1.5e-11.
+
+| Median step gap | K = 5 | K = 10 | K = 20 |
+|---|---|---|---|
+| SOFT, NeDO released | 0.0223 | **0.000591** | 4.15e-6 |
+| SOFT, NeDO local-frame | 0.0283 | 0.00107 | 1.19e-5 |
+| SOFT, L-BFGS | 0.0683 | 0.0225 | 0.00916 |
+| STIFF, NeDO released | 0.0141 | **0.00178** | 5.07e-5 |
+| STIFF, NeDO local-frame | 0.0339 | 0.00304 | 0.000225 |
+| STIFF, L-BFGS | 0.245 | 0.0483 | 0.000523 |
+| CHAIN, NeDO rigid | 0.0860 | **0.0297** | 0.00964 |
+| CHAIN, L-BFGS | 0.789 | 0.463 | 0.114 |
+| TUMBLE, NeDO rigid | 0.00174 | 2.14e-5 | 8.23e-9 |
+| TUMBLE, L-BFGS | 0.00103 | **3.10e-7** | 6.99e-15 |
+
+- **Soft bodies:** weights trained only on cloth beat L-BFGS at 10 iterations, by 38x on the soft block and 27x on the stiff one. The local-frame
+  weights beat L-BFGS too, but trail the released ones by 1.7 to 1.8x, so the lab defaults to the released set.
+- **Rigid bodies:** split. On the hinge chain NeDO is 16x closer at 10 iterations; on three loose boxes L-BFGS is closer at every count. Loose boxes
+  are three separate small problems, which L-BFGS finishes; the chain is one coupled one.
+- **SOUND at K = 10:** least tetrahedron volume 0.53 of rest, hinges 0.77 mm at worst. L-BFGS at K = 5 opened a hinge 5.35 mm and squeezed a
+  tetrahedron to 0.02 of rest.
+- **Medians hide the hard steps.** Every soft arm has single steps with a gap near 1 (NeDO released at K = 10: 0.857 SOFT, 0.663 STIFF), and so does
+  NeDO on TUMBLE (0.99), where L-BFGS's worst is 0.028.
+- **This counts iterations, not time.** In JavaScript on this CPU a NeDO step at K = 10 takes about 90 ms on the block and 20 ms on the chain, L-BFGS
+  about 5 ms and 1 ms. L-BFGS given the same time was not tried, so nothing here says NeDO is the faster way to a given gap.
+- **Not ported:** contact between bodies and self-contact.
+
+**Predictions:** checks pass (75%) yes; SOFT AHEAD (60%) yes; LOCAL BETTER (45%) no; RIGID AHEAD (65%) no; SOUND (80%) yes. The one called wrongly is RIGID
+AHEAD.
+
+**In the lab:** physics-lab.html has "Soft block" and "Rigid bodies", each with a switch between NeDO and L-BFGS, 5, 10 or 20 iterations, and the body;
+the soft one also switches weight sets. They run the round's own step functions.
+
+**Gate:** 29 sabotages; ten got through at first and have rows of their own now.
+
+## Round H176, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h176`, 40 s)
+
+**Verdict: 2X FASTER.** All six checks pass: worst update error 1.16e-5 of the largest (bar 2e-5), log scale 2.01e-6, solver steps within 8.4e-8 m,
+the lab's sheets within 2.74e-6 m a step (DRAPE, step 76; bar 5e-6), and the same bits twice on 7 of 7.
+
+| Sheet | FUSED (H134) | TILED | ratio |
+|---|---|---|---|
+| 21 x 21 (the lab's size) | 6.49 ms | 1.53 ms | 0.235 |
+| 41 x 41 | 5.92 ms | 0.99 ms | 0.168 |
+| 81 x 81 (the graded one) | 20.31 ms | 2.96 ms | **0.146** |
+| 161 x 161 | 76.17 ms | 11.13 ms | 0.146 |
+
+- Both kernels are slower at 21 than at 41. The reason was not looked into, so the 21 x 21 times should be read loosely.
+- TILED is not bit-identical to FUSED, as FUSED was to H119's. It is inside the registered bars.
+
+**Predictions:** 4 of 4 (checks 75%; 2X FASTER 75%; at most 0.2x at 81 45%; lower ratio at 161 than at 21 70%).
+
+**Moved:** physics-lab.html now builds TILED for the cloth scene (H98's page check pins it; HANG, DRAPE and FOLD run in Chromium on an emulated GPU). The
+resident step already takes `network: "tiled"`. Its default stays H119's network, because the only callers that rely on the default are recorded
+rounds that must reproduce, and the page builds no resident step.
+
+## Round H177, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h177`, 90 s)
+
+**Verdict: SELF-CONTACT: NOT WORTH IT; WITH THE TILED NETWORK: NOT WORTH IT; INDIRECT DISPATCH: THE COST.** All four checks pass: 14 of 14 arms finished on
+their pins; L and G carried pairs on 105 DRAPE steps; G and R agree within 2.1e-9 m on DRAPE (same bits on 147 of 150 steps) and bit for bit on
+FOLD, with the same pair lists at every step.
+
+| Median ms per step | L | R | G | LT | GT | G / L | GT / LT |
+|---|---|---|---|---|---|---|---|
+| DRAPE | 50.34 | 61.27 | 19.11 | 34.55 | **7.11** | 0.38 | **0.21** |
+| FOLD | 10.33 | 13.17 | 10.16 | 4.99 | 4.04 | 0.98 | 0.81 |
+
+TWIST: indirect 42.26, direct 29.12 (0.69 x), per-iteration 38.63, direct with the tiled network 5.22.
+
+- **Both self-contact parts fail on FOLD alone,** the tiled one by a hundredth (0.81 against 0.80).
+- **The FOLD half did not test self-contact.** It formed no pair in 150 steps. H173 had already found that FOLD first touches itself at step 163, so
+  registering 150 steps was a mistake of mine, and I should have caught it. The verdict stands as registered: nothing moves on it.
+- **On DRAPE, which does touch,** the new step takes 0.21 x the per-iteration time with the same network, and never halts (R halted 96 times).
+- **Indirect dispatch was a real cost,** as H140 suspected: direct dispatch alone takes 0.69 x the time on TWIST.
+- LT carried pairs on 83 DRAPE steps against 105 for the others. Each arm runs its own trajectory, and the difference was not traced.
+
+**Predictions:** 3 of 5. Hit: checks (80%), INDIRECT THE COST (65%), G at most 0.7 x R on DRAPE (75%; it was 0.31). Missed: SELF-CONTACT WORTH IT (55%) and WITH
+THE TILED NETWORK WORTH IT (65%).
+
+## Round H179, REGISTERED 2026-12-22 -- H177's self-contact question again, this time while the cloth touches itself, on Greener's GTX 1080
+
+**Why, and that this is a second look.** H177 read NOT WORTH IT because FOLD came in at 0.98 x and 0.81 x against a bar of 0.8 x. FOLD formed no pair in
+its 150 steps: H173 had already put the first one at step 163. So that half measured a sheet without contact. This round asks the same question with the
+bar unchanged, and **it is registered after H177's times were seen** (DRAPE: GT 7.3 ms against LT 40.6 ms on steps in contact; FOLD without contact:
+4.04 against 4.99). H177's verdict stands whatever happens here.
+
+**Two flaws of H177's design are fixed, not only the length.** (1) At 300 steps FOLD would still spend over half its steps free, so a median over the
+whole run would again be a contact-free step. Steps in contact are now graded apart. (2) H177 compared the new step with H135's, not with the path
+the lab uses. The paired run here is against the lab's path.
+
+**Arms.** Both use H176's tiled network, NeDO's released weights, the lab's exact gradient, and self-contact on, which is how the lab runs every sheet:
+**LT**, the lab's per-iteration path; **GT**, the resident step with its pairs found on the GPU (H177). DRAPE and HANG at 10 iterations, FOLD at 5, TWIST at 20.
+300 steps from rest, each arm on its own trajectory, interleaved step by step, the first arm alternating.
+
+**Checks (all must hold, else NOT WEIGHED):**
+1. the adapter is hardware;
+2. all 8 arms finish 300 steps, finite, pins on target;
+3. on DRAPE and on FOLD both arms carry pairs on at least **50** steps, and neither does on at least **10**;
+4. the four paired runs finish, finite.
+
+**Verdict, four parts:**
+- **IN CONTACT: WORTH IT** if on both DRAPE and FOLD GT's median is at most **0.8 x LT** over the steps where both arms carry pairs, and at most
+  **1.0 x LT** over the steps where neither does; else NOT WORTH IT;
+- **HANG AND TWIST: WORTH IT** if GT is at most **0.8 x LT** over all steps on both; else NOT WORTH IT;
+- **SAME STEP: AGREES** if, with LT driving for 300 steps and GT taking each step from LT's state, the two end within **5e-6 m**, sheet by sheet; else
+  DIFFERS, naming the sheets. A step over that is allowed only if all three hold: the lab's own step fails the same bar there (LT is taken again from
+  the same state with every free coordinate nudged by at most **1e-9 m**, **8** tries, and the largest move is over 5e-6 m); the gap is at most **2.5e-4 m**, 1% of the
+  sheet's 25 mm spacing; and at most **6** steps of the sheet's 300 (2%) are over;
+- **CLEAN** if no step of GT's own run has a visible crossing (H138's count) on any sheet; else NOT CLEAN, naming them.
+
+**What moves.** DRAPE and FOLD move to the new step in the lab, together, if IN CONTACT is WORTH IT and neither sheet differs or crosses. HANG and TWIST
+move on the same terms with their own part. The move is a later, gated change.
+
+**Where the allowance comes from.** A rehearsal on this box's emulated GPU, not a guess. On DRAPE the two paths ended 5.3e-5 m apart at step 59 and within 5e-6 m at
+the other 299. Step 59 is one where the lab's own step is ill-conditioned: nudging its start by a nanometre moves its end by up to 1.9e-5 m, at the
+same vertices (323 and 211). At 13 of the 14 other steps tried (60 to 73, all in contact) the same nudge moved it by 7e-7 m or less, and GT differed by
+4.2e-7 m or less at every one of them. So the bar stays strict where the lab's step is well-conditioned, and the allowance was written with that one step in
+view. H136's unexplained gap on DRAPE (2.37e-4 m at step 70) may be the same thing; that was not tested.
+
+**Seen before registering,** all of it at full length on the emulated GPU (SwiftShader), whose times say nothing about the card (there GT was 1.3 to 1.7 x LT):
+both arms were in contact on 222 of DRAPE's steps and 137 of FOLD's, neither on 45 and 162; no visible crossing on any arm of any sheet; the paired runs'
+worst gaps were 5.33e-5 m on DRAPE (the step above), 3.98e-7 on FOLD, 6.97e-8 on HANG and 2.20e-7 on TWIST. HANG and TWIST formed no pair. Nothing has run on Greener.
+
+**Predictions.** All checks hold 85%. IN CONTACT WORTH IT 85%. HANG AND TWIST WORTH IT 80%. SAME STEP AGREES 80%. CLEAN 92%. All four sheets move 60%.
+
+## Round H179, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h179`, 140 s)
+
+**Verdict: IN CONTACT: WORTH IT; HANG AND TWIST: WORTH IT; SAME STEP: AGREES; CLEAN. All four sheets move.** All four checks pass.
+
+| Median ms per step | graded on | LT (the lab's path) | GT (the device step) | GT / LT |
+|---|---|---|---|---|
+| DRAPE | 233 steps in contact | 29.51 | 11.71 | **0.40** |
+| DRAPE | 45 steps free | 10.71 | 6.95 | 0.65 |
+| FOLD | 135 steps in contact | 19.30 | 10.78 | **0.56** |
+| FOLD | 161 steps free | 8.36 | 7.67 | 0.92 |
+| HANG | all 300 | 43.34 | 14.20 | **0.33** |
+| TWIST | all 300 | 30.66 | 17.31 | **0.56** |
+
+- **The allowance for touchy steps was not used.** On the card no paired step was over 5e-6 m: worst 1.45e-6 on DRAPE, 3.70e-6 on FOLD, 5.65e-8 on HANG, 1.38e-7 on
+  TWIST. DRAPE's worst is again step 59, the ill-conditioned step the rehearsal found.
+- **No visible crossing** on either arm of any sheet in 300 steps, and both arms' pair counts agree at every paired step. GT took one FOLD step again for want of room.
+- **Read the ratios, not the milliseconds.** H177 timed GT at 7.3 ms on DRAPE in contact, this run 11.7; LT went the other way, 40.6 to 29.5. The arms are interleaved,
+  so the ratio is between two paths under the same conditions, but the difference between the runs was not looked into. Nor was HANG's per-iteration
+  time, higher than DRAPE's although HANG never touches itself.
+
+**Predictions:** 6 of 6 (checks 85%; IN CONTACT 85%; HANG AND TWIST 80%; SAME STEP 80%; CLEAN 92%; all four move 60%).
+
+**Moved, the same day:** physics-lab.html builds the device step with the tiled network, and `nedoLabScene.makeCloth` runs every sheet on it when self-contact is on (its
+own option, `deviceStep`; the older `resident` option stays as it was, because H133 and H140 drive it). With self-contact off the per-iteration
+path stays, since this round did not time that. Counts of 5, 10 or 20 set by hand run on it too and were not timed. Held by nedoLabResident-selfcheck
+rows 3 and 9 to 11, and run in Chromium on an emulated GPU through every sheet and switch.
+
+## Round H180, REGISTERED 2026-12-22 -- H136's gap on DRAPE: does the lab's own step wobble as much there?
+
+**Why.** H136 paired the resident step (R) with the lab's per-iteration path (W', the network and DAT on the GPU in float32) and found them 2.37e-4 m apart at DRAPE's step
+70, against a bar of 5e-6 m, with no cause. It kept only the worst step. H179's rehearsal then found a different DRAPE step (59) where the lab's own step is
+ill-conditioned: moving its start by a nanometre moved its end by 1.9e-5 m. This round asks whether step 70 is the same kind of step.
+
+**Paths.** H136's, unchanged: DRAPE at 10 iterations, self-contact on, the exact gradient, H119's network; W' drives for 150 steps from rest, and R takes each step from W''s state. Run
+here on the emulated GPU (SwiftShader), where H136 ran. R's code has changed since (H177 added routes beside this one); H136's route is meant to be the same.
+
+**Probes.** From the same start state, W' takes the step again:
+- **nudged:** every free coordinate of the start moved by at most **1e-9 m**: **16** tries at each step over the bar (the 10 largest if there are more), **8** at each
+  control. Controls are the steps in contact whose number divides by 5 and which are under the bar;
+- **other arithmetic** (steps over the bar only): the same step with DAT in float64 on the CPU, with the network in float64 on the CPU, and with both. Same algorithm, different rounding.
+
+**Checks (all must hold, else NOT WEIGHED):** (1) 150 paired steps, both paths finite, pins on target; (2) the pair sets agree at every step, as in H136; (3) W' taken again with no nudge
+ends bit for bit where it did, so any move a probe shows is the probe's; (4) at least 15 controls.
+
+**Verdict, five parts:**
+- **REPRODUCED** if the worst step is 70 and its gap is within 10% of 2.37e-4 m; else NOT REPRODUCED, and what follows is about the steps this run finds over the bar;
+- **TOUCHY** if at every step over the bar the nudged W' moves by more than 5e-6 m, and at 90% or more of the controls it does not; else NOT TOUCHY;
+- **SIZE REACHED** if at the worst step the probe that moves W' most moves it by at least **half** of the gap; else SIZE NOT REACHED;
+- **SAME PLACE** if that probe's move and the gap point the same way: |cosine| of (probe - W') and (R - W') over all coordinates at least **0.9**; else ELSEWHERE;
+- **JUMP** if, following the worst step iteration by iteration, one iteration multiplies the gap by 10 or more (gaps under 1e-8 m counted as 1e-8); else GROWTH.
+
+**EXPLAINED** if TOUCHY, SIZE REACHED and SAME PLACE all hold; else NOT EXPLAINED. H136's verdict (DOES NOT HOLD, on its bar) stands either way. EXPLAINED means that the miss
+belongs to the step and not to R's code.
+
+**Reported, not graded:** the gap at every step; the cosine at the controls, which shows whether a high one is automatic; how near any probe ends to R's end; which vertices move; and at the
+iteration where the gap opens, whether either path refreshed its snapshot and what DAT cut there.
+
+**Seen before registering:** H136's result, and H179's step 59, on the tiled network and the device step. Nothing has been run on step 70.
+
+**Predictions.** Checks hold 85%. REPRODUCED 75%. TOUCHY 75%. SIZE REACHED 60%. SAME PLACE 75%. JUMP 60%. EXPLAINED 50%.
+
+## Round H180, RESULT (run 2026-12-22 here on SwiftShader, 150 paired steps, 20 min): REPRODUCED; TOUCHY; SIZE REACHED; SAME PLACE; JUMP: **EXPLAINED**
+
+**H136's miss belongs to the step, not to R's code.** All four checks pass, and the gap came back exactly: 2.37e-4 m at step 70. Moving the start of the lab's own step by a
+nanometre moves its end by up to **2.72e-4 m**, more than the two paths differ.
+
+| step over the bar | gap W' to R | W' nudged by 1e-9 m moves | W' with DAT in float64 | cosine |
+|---|---|---|---|---|
+| 70 | 2.37e-4 m | 2.72e-4 m | 2.18e-4 m | 0.908 |
+| 66 | 1.50e-5 | 2.76e-5 | 0 | -0.537 |
+| 61 | 1.36e-5 | 9.22e-5 | 7.95e-5 | -0.227 |
+| 71 | 7.52e-6 | 1.30e-5 | 1.09e-5 | 0.977 |
+| 89 | 5.00e-6 | 7.85e-6 | 0 | 0.807 |
+
+- **A nudge lands on R's answer.** Two of the 16 nudged runs of the lab's path end 2.1e-5 and 2.3e-5 m from R (cosine 0.998 and 0.997), ten times nearer R than the lab's own un-nudged end.
+- **Two parts passed narrowly.** 18 of 20 controls stay under the bar, exactly the 90% asked for (steps 60 and 80 are touchy too, though R agrees there). The cosine is 0.908 against 0.9. SAME PLACE was
+  registered for the worst step alone; at steps 66 and 61 the probe that moves W' most points elsewhere.
+- **How it opens.** 2.7e-7 m apart when the iterations start, 12.6 x more after the first, then a steady climb to 2.4e-4 by the eighth. The snapshots refresh together on both paths.
+- **Why step 70** (looked at afterwards, not graded). Vertex 16 is driven at the edge between vertices 103 and 104. Each prepare round lets a pair close at most 85% of what separates it, so the pair goes from
+  0.99 mm to 0.15 to **0.025 mm**, and each cut multiplies the difference the last one left. At 0.025 mm the direction of the contact force is set by the last digits. No pair is
+  closer than 1.96 mm when the step starts, so a look at the start alone does not show it.
+
+**A real weakness in R's code turned up on the way, and it is not this one.** This round's gate sets two flat, grid-aligned halves of the sheet closing at 3 m/s. There R and W' part by 2.9 mm,
+nine times what a nudge does (0.32 mm). The cause is one line of the GPU's edge-edge closest point (`clothPairsWgsl.mjs`): `a e - b b` in float32 loses its digits when two edges are nearly parallel. The lab's
+per-iteration path takes that gradient in float64. Written as |d1 x d2|^2, the same number, the device's contact-gradient error at that state falls from 8.5e-5 to 9.3e-7 and the step's
+end from 2.9 mm to 0.06 mm off, inside the nudge. The device step (GT's route) gives the same numbers as R. On step 70
+the rewrite changes nothing (still 2.37e-4). The device step the lab now runs uses that line; H179 found no paired step over 3.7e-6 m on Greener, so nothing is known to be wrong in the lab.
+Not changed here: backlog `nedo-parallel-edge-float32`.
+
+**Predictions: 7 of 7** (checks 85%, REPRODUCED 75%, TOUCHY 75%, SIZE REACHED 60%, SAME PLACE 75%, JUMP 60%, EXPLAINED 50%).
+
+## Round H181, REGISTERED 2026-12-22 -- the lab's cloth with self-contact off, and at iteration counts set by hand, on Greener's GTX 1080
+
+**Why.** H179 moved the lab's cloth to the device step, but only what it timed: self-contact on, each sheet at the lab's own iteration count. Two gaps are left.
+With self-contact OFF the lab still runs the per-iteration path, so switching it off may now make a sheet slower. And with it ON the lab uses the device step at every
+count a person can pick (5, 10, 20), though H179 timed one count a sheet.
+
+**Arms.** Both use H176's tiled network, NeDO's released weights and the lab's exact gradient. **LT** is the lab's per-iteration path. **GT** is the resident step: with pairs found on the
+GPU when self-contact is on (H179's arm), and with no pairs and direct dispatch when it is off (H177's arm DT).
+
+**20 cells**, a cell being a sheet, a count and self-contact on or off: 12 with it off (4 sheets at 5, 10 and 20 iterations, **150 steps**) and 8 with it on (the two counts a sheet that H179 did not
+time, **300 steps**). In each, both arms run from rest on their own trajectories, interleaved step by step; then LT drives again and GT takes each step from LT's state. H179's loops, unchanged.
+
+**Checks (all must hold, else NOT WEIGHED, and nothing moves):**
+1. the adapter is hardware;
+2. in all 20 cells both arms finish, finite, pins on target;
+3. in the 4 cells of DRAPE and FOLD with self-contact on, both arms carry pairs on at least **50** steps and neither does on at least **10**;
+4. all 20 paired runs finish, finite.
+
+**Verdict, four parts:**
+- **CONTACT OFF: WORTH IT (sheets)**, naming each sheet where GT's median is at most **0.8 x LT** at the lab's own count and at most **1.0 x LT** at the other two; NOT WORTH IT if there is none;
+- **BY HAND: NOT SLOWER** if GT is at most **1.0 x LT** in all 8 cells with self-contact on (DRAPE and FOLD: over the steps in contact, and over the free ones too); else SLOWER, naming the cells;
+- **SAME STEP: AGREES** if every paired run stays within **5e-6 m**, with H179's allowance for steps where the lab's own step fails the same bar (gap at most **2.5e-4 m**, at most **2%** of the
+  cell's steps: 6 of 300, 3 of 150); else DIFFERS, naming the cells;
+- **CLEAN** if in no cell with self-contact on GT has a visible crossing on more steps than LT; else CROSSES MORE, naming them. Not CLEAN's old form (no crossing at all): 5 iterations may be too few for
+  either path to hold DRAPE apart. With self-contact off nothing stops the sheet crossing itself, so that is not graded.
+
+**What moves.** With self-contact off, each sheet that is WORTH IT and differs in none of its three cells goes to the device step. With it on, each cell that is slower, differs or crosses more goes back
+to the per-iteration path. Both are later, gated changes.
+
+**Seen before registering.** From Greener: H179's free steps on FOLD at 5 iterations, 7.67 ms against 8.36 (0.92 x), with the pair search still running; H177's DT on TWIST, 5.2 ms. On this box's emulated GPU: six
+cells for 2 or 3 steps each, to see that they run; its times say nothing about the card. Four of the cells in contact (DRAPE at 5 and 20, FOLD at 10 and 20) are being rehearsed there at
+full length as this is written. If a number here has to change for what they show, that will be an amendment, said as one, before Greener runs.
+H180 found a float32 weakness in the pair gradient GT uses, on flat cloth landing hard; the unchanged code is what is timed here.
+
+**Predictions.** Checks hold 80%. CONTACT OFF names HANG 85%, TWIST 80%, DRAPE 80%, FOLD 45%. BY HAND NOT SLOWER 75%. SAME STEP AGREES 65%. CLEAN 85%.
+
+**AMENDED 2026-12-22, before Greener ran: SAME STEP no longer counts the steps over 5e-6 m, it holds each one against the lab's own step.** The rehearsal on this box's emulated GPU is done. DRAPE at 5 and 20
+iterations and FOLD at 10 kept every limit (0, 5 and 1 steps over 5e-6 m, each where the lab's own step fails it too), and all four cells had the contact and the free steps they need and no visible
+crossing on either path. FOLD at 20 did not keep them: **78** of its 300 steps were over, against 6 allowed.
+
+No device step could be expected to keep that limit there. At 77 of the 78 steps the lab's own step fails the same 5e-6 m when its start is moved by 1e-9 m, and at 70 of them GT ends nearer to LT than such a
+nudge moves LT's own step (a median of 0.6 x that move, 1.7 x at most). Nor is it the edge formula of H182: taken again with H182's new form, 77 of the 78 are still over, by the same amount to 1% at 72, and no
+other step from 57 on is. The count says how touchy the sheet is, not that GT takes another step.
+
+The rule now, at each step over 5e-6 m: the lab's own step, nudged (H179's 8 tries of 1e-9 m), must move
+- at least **a tenth** as far as GT is off (H182's 10 x);
+- at least **half** as far once GT is off by more than 2.5e-4 m (H180's test of size). Nothing here broke that limit, but at DRAPE's step 59 at 20 iterations the lab's own step moves 3.9e-3 m, so on Greener
+  chance could.
+
+One step that fails makes its cell DIFFER, however few there are. The rule as first registered is still read out beside the verdict, and SAME STEP's 65% is graded on that one. With the rehearsal seen, the amended
+rule AGREES 85%. Everything else stands.
+
+## Round H182, REGISTERED 2026-12-22 -- the GPU contact force on nearly parallel edges, rewritten, on Greener's GTX 1080
+
+**Why.** H180 found that the device step the lab runs since H179 loses its digits where two cloth edges are nearly parallel: `a e - b b` in float32, in the edge-edge closest point of the contact gradient
+(`clothPairsWgsl.mjs`). The point can then land anywhere along the edge, and the force goes to the wrong ends of it. The rewrite is the same number as |d1 x d2|^2, with the numerator
+(d1 x d2).(d2 x r), where nothing cancels. It is an option (`edgeForm: "cross"`); the old form (`"gram"`) stays the default, so H135 to H181 still reproduce.
+
+**Only the force changes.** Two other GPU kernels hold the same formula, and are left alone: the pair search and DAT use the distance and direction between the edges, not the point.
+On 20,000 random edge pairs at each of seven angles the old form's point is off by up to the whole edge below 1e-4 rad, but its distance by at most 2.8e-6 m. The search looks out to 20 mm for a contact that starts at 2.
+
+**Part A, 12 landings.** DRAPE's sheet folded flat over itself, halves **5 mm** apart, the upper one falling at **0.5, 1, 2 and 4 m/s**, turned against the lower by **0, 1e-4 and 3e-3 rad**. The lab's per-iteration path (LT)
+drives **3 steps** of each, 36 steps in all, at 10 iterations. At every position its iterations visit, the contact force is taken by both GPU forms and by the float64 reference, summed by vertex. At
+every step the device step also starts from LT's state, once with each form, and LT is taken again from **8** starts nudged by at most 1e-9 m (H179's nudges).
+
+**Part B, the four sheets as the lab runs them.** The device step with the new form: 300 paired steps against LT on each sheet (H179's loop and its allowance), and on DRAPE and FOLD
+300 steps from rest beside the old form, interleaved, for the time and the crossings.
+
+**Checks (all must hold, else NOT WEIGHED):** 1. the adapter is hardware; 2. every run finishes, finite, pins on target; 3. the contact force is not zero on at least **24** of the 36 landing steps;
+4. on DRAPE and on FOLD both forms carry pairs on at least **50** of the 300 steps.
+
+**Verdict, five parts:**
+- **FORCE: FIXED** if the new form's largest error is at most **1e-3** of the largest contact force of the same step, on every landing step, and the old form's is over **1e-2** on at least one; else NOT FIXED (new form over the bar) or NOT SHOWN (old form never over);
+- **LANDINGS: HOLD** if the new form's step ends further from LT than both 5e-6 m and LT's own largest nudged move on at most **3** of the 36 steps, and on no more steps than the old form's; else DO NOT HOLD;
+- **SAME STEP: AGREES** by H179's rule (5e-6 m, its allowance for touchy steps) on all four sheets; else DIFFERS, naming them;
+- **CLEAN** if the new form's own runs of DRAPE and FOLD have no visible crossing; else NOT CLEAN;
+- **TIME: NOT SLOWER** if on DRAPE and on FOLD its median over the steps where both forms carry pairs is at most **1.05 x** the old form's; else SLOWER.
+
+**What moves.** The lab's device step takes the new form if all five come out well. A later, gated change.
+
+**Seen before registering, on this box's emulated GPU.** Other landings (12 mm apart at 3 m/s; 4 mm apart at 0.3, 1 and 3 m/s; turned by 0, 3e-5 and 1e-3): the old form's force was off by up to 24 where the largest force was 20, and
+the new form's by at most 2.7e-3 where it was 20 to 100. The step's end went from 7.1 mm to 0.09 mm off LT in the worst case, but there a nanometre moves LT itself by 7.8 mm: a sheet lying exactly flat on itself has no
+one right point on two parallel edges. That is why the force is graded where the positions are the same, and the step only against LT's own noise. None of the 12 graded landings has been run, and nothing on Greener.
+
+**Predictions.** Checks hold 85%. FORCE FIXED 88%. LANDINGS HOLD 65%. SAME STEP AGREES 80%. CLEAN 90%. TIME NOT SLOWER 85%. All five 45%.
+
+**AMENDED 2026-12-22, after registering and before any of the 12 graded landings ran: how FORCE is judged.** An ungraded landing (5 mm, 3 m/s, not turned) run through this round's own loop on the emulated GPU put the
+new form's largest error at 1.7e-3 of the largest force, over the bar of 1e-3. The old form's there was 5.4e-1. The miss is at one position, and at that position nudging the coordinates by at most 1e-9 m moved the **float64** force by 31 times the
+largest force in one try of four: two exactly parallel edges, where the reference has no steady answer. Rounding a 25 mm edge to float32 is itself about 1e-9 m. So the noise the LANDINGS part
+already allows is now allowed to the force as well, position by position:
+- at each position the float64 force is taken again from **8** starts nudged by at most 1e-9 m, and the largest change is that position's noise;
+- **FORCE: FIXED** if at every position the new form's error is at most the larger of **1e-3** of the step's largest force and that noise, and at one or more the old form's is over **1e-2** of that force *and* over the noise. NOT FIXED and NOT SHOWN as before.
+This loosens the bar for the new form, and tightens what counts against the old one. Three more ungraded landings were looked at for it (3 m/s turned by 3e-5 and 1e-3, 0.3 m/s by 3e-4): the new form passes both rules there; the old form is over the noise
+by up to 14,000 times. The predictions stand.
+
+**AMENDED AGAIN 2026-12-22, still before any of the 12 graded landings ran: whose noise an error is held against.** The first amendment gives a position one noise, the largest anywhere on the sheet. Rehearsing the command on ungraded
+landings showed what that hides. At 1.5 and at 3 m/s, turned by 1.5e-4, the old form's force is off by 97% of the largest force, and the rule counts 0.26% and 1.1% of it; at 3 m/s, not turned, it is off by 54% and 0.92%
+counts. One vertex where the float64 force has no steady answer sets the allowance for every other. The 12 landings could then have come back NOT SHOWN with the old form failing on most of them. Held against its own noise
+instead, the old form is wrong at 27, 29 and 56 places (a vertex at a position), each more than 30 times over the noise there; the new form's largest error over its own vertex's noise is 5e-6 of the largest force. So:
+- a vertex's noise is the largest change of the float64 force on it over the same **8** nudged starts, and an error on a vertex *counts* if it is over **10 x** that vertex's noise;
+- **FORCE: FIXED** if the new form keeps to the first amendment's bar at every position, no error of it that counts is over **1e-3** of the step's largest force, and at least one of the old form's that counts is over **1e-2** of it.
+  NOT FIXED if the new form fails either; else NOT SHOWN if the old form has none.
+For the new form this only adds a bar. For the old one it replaces the test of the first amendment. The other four parts and the predictions stand.
+
+## Round H181, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h181`, 8 min)
+
+**Verdict: CONTACT OFF: WORTH IT (DRAPE, FOLD, HANG, TWIST); BY HAND: NOT SLOWER; SAME STEP: AGREES; CLEAN.** All four checks pass. With self-contact off, all four sheets move to the device step. With it on, no cell
+goes back.
+
+| Median ms per step, LT -> GT (GT / LT) | 5 iterations | 10 iterations | 20 iterations |
+|---|---|---|---|
+| DRAPE, contact off | 4.55 -> 2.20 (0.48) | **11.34 -> 5.35 (0.47)** | 20.14 -> 7.21 (0.36) |
+| FOLD, contact off | **6.15 -> 3.46 (0.56)** | 13.03 -> 6.34 (0.49) | 27.04 -> 11.93 (0.44) |
+| HANG, contact off | 6.55 -> 3.45 (0.53) | **12.60 -> 6.22 (0.49)** | 25.58 -> 11.80 (0.46) |
+| TWIST, contact off | 6.81 -> 3.24 (0.48) | 12.39 -> 5.99 (0.48) | **26.41 -> 11.65 (0.44)** |
+| DRAPE, contact on: steps in contact; free | 17.63 -> 10.77 (0.61); 7.89 -> 6.69 (0.85) | H179 | 67.94 -> 23.20 (0.34); 33.37 -> 18.51 (0.55) |
+| FOLD, contact on: steps in contact; free | H179 | 43.66 -> 17.03 (0.39); 33.73 -> 12.71 (0.38) | 98.64 -> 28.09 (0.28); 44.00 -> 19.34 (0.44) |
+| HANG, contact on | 34.82 -> 12.45 (0.36) | H179 | 63.27 -> 23.68 (0.37) |
+| TWIST, contact on | 6.32 -> 4.83 (0.76) | 11.21 -> 7.27 (0.65) | H179 |
+
+Bold: the lab's own count, held to 0.8 x. Everything else is held to 1.0 x.
+
+- **SAME STEP rests on the amendment.** By the rule as first registered it DIFFERS at 20 iterations on DRAPE and FOLD, with self-contact off and on. Those four cells would then stay on, or go back to, the per-iteration path,
+  and with contact off only HANG and TWIST would have moved.
+- **What the card says for the amended reading.** Over 5e-6 m were 6 and 19 of 150 steps (DRAPE and FOLD, off) and 10 and 79 of 300 (on). GT's gap there is a median 0.5 to 0.8 x what a nanometre does to the lab's own step, and at most
+  3.0 x (DRAPE) and 1.3 x (FOLD), against 10 allowed. At three steps the lab's own step keeps the 5e-6 m bar and GT does not (DRAPE's 11, FOLD's 76 and 293); GT is at most 1.2e-5 m off there. The largest gap anywhere is 6.8e-5 m (FOLD at 20, step 170),
+  so the stricter test for gaps over 2.5e-4 m was never reached.
+- **HANG pays for a contact it never makes.** It forms no pair, yet its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off, and 23.68 against 11.80 at 20. TWIST, which forms none either, pays far less
+  (4.83 against 3.24). The per-iteration path shows the same. Not looked into: `nedo-hang-contact-cost` in the backlog.
+- With self-contact off DRAPE passes through itself on 92 to 96 of the 150 steps, on either path. That is what the switch does, and was not graded.
+
+**Predictions:** 6 of 8. Hit: the checks (80%), CONTACT OFF naming HANG (85%), TWIST (80%) and DRAPE (80%), BY HAND (75%), CLEAN (85%). Missed: FOLD was named (45%, so I leaned against it), and SAME STEP (65%), graded on the first rule as said.
+The forecast made with the amendment (AGREES, 85%) held.
+
+**Moved, 2026-12-23:** `nedoLabScene.makeCloth` runs every sheet on the device step at every count, with self-contact on or off. Off, it is a second binding with no pairs, dispatched directly. Switching mid-run reads the snapshot and history
+back from the one that ran last and loads them into the other. The per-iteration path is now the fallback, for a GPU without 8 storage buffers a stage. Held by nedoLabResident-selfcheck rows 9 to 11, and run in Chromium on an emulated GPU through
+every sheet, both settings, the switch each way, and XPBD and back.
+
+## Round H182, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h182`, 5 min)
+
+**Verdict: FORCE: FIXED; LANDINGS: HOLD; SAME STEP: AGREES; CLEAN; TIME: NOT SLOWER. The lab's device step takes the new form.** All four checks pass (contact force on 33 of the 36 landing steps).
+
+| | old form | new form |
+|---|---|---|
+| largest force error that counts, of the step's largest force | **98%** | **0.0006%** |
+| landing steps with one over 1% | 6 of 36 | none |
+| landing steps ending beyond 5e-6 m and LT's own noise | 6 of 36 | 2 of 36 (3 allowed) |
+| ms per step in contact, DRAPE / FOLD | 7.80 / 6.19 | 7.88 / 6.19 (1.01 x / 1.00 x) |
+| steps with a visible crossing, DRAPE / FOLD | none | none |
+
+- **The old form fails on the first step of 6 of the 12 landings**, with the halves flat or almost flat on each other: at 2 and 4 m/s not turned (68%, 53%), at 1, 2 and 4 m/s turned by 1e-4 rad (51%, 98%, 98%) and at 4 m/s turned by 3e-3 (10%).
+- **Neither amendment decided this.** By the rule as first registered the new form's largest error is 6.2e-5 of the largest force, against 1e-3 allowed, and the old form's is 1.05: FIXED too. The noise the first amendment brought in was over that bar at 11 of
+  382 positions.
+- **On the four sheets the allowance was not used:** the new form's worst paired step is 4.0e-6 m (DRAPE, step 59 again), 4.6e-7 (FOLD), 5.7e-8 (HANG) and 1.4e-7 (TWIST).
+- **A flat landing still has no one right answer.** With the right force the step can still end 7.6e-3 m from LT, where a nanometre moves LT's own end 8.6e-3 m. The round fixes the force, not that.
+
+**Predictions:** 7 of 7 (checks 85%; FORCE FIXED 88%; LANDINGS HOLD 65%; SAME STEP 80%; CLEAN 90%; TIME NOT SLOWER 85%; all five 45%).
+
+**Moved, 2026-12-23:** physics-lab.html builds its device step with `edgeForm: "cross"`. Held by nedoLabResident-selfcheck row 3, and row 11 in contact against the per-iteration path. `makeNedoResident`'s default stays the old form, so the
+rounds before this one reproduce.
+
+## Round H183, REGISTERED 2026-12-23 -- where HANG's 9 ms go: the contact search, or the dispatches sized by the pair capacity?
+
+**Why.** HANG never touches itself, yet H181 timed its device step at 12.45 ms a step with self-contact on against 3.45 with it off (5 iterations, Greener's GTX 1080), and 23.68 against 11.80 at 20. TWIST, which forms no pair either,
+pays 4.83 against 3.24. Two things in `physics/learned/nedoResident.mjs` cost time on a sheet with no pairs:
+1. **the search.** Whenever DAT refreshes its snapshot, `nedoResidentPairs.mjs` searches brute force over every vertex against every face and every edge against every later edge: about 1.1 million distance tests, 441 vertices, 800 faces,
+   1,240 edges. Counted on this box's CPU float64 path (the same DAT, 2026-12-23): HANG refreshes 0.91 times a step at 5 iterations, DRAPE 0.76, FOLD 0.39, TWIST 0.11, and HANG 0.42 at 20.
+2. **the capacity.** `k_pairs` is dispatched at `12 * dcap` and `k_datPrep`/`k_datIter` at `dcap`, where dcap is the pair buffer's CAPACITY (2,048 by default), not the number of pairs found. With no pairs every one of those threads
+   returns at once, but the dispatch happens in every prepare round and every iteration.
+The two scale differently, which is what makes this answerable: HANG at 20 iterations searches LESS than at 5 (0.42 against 0.91) and yet pays MORE (11.88 ms against 9.00). Fitting extra = a * searches + b * iterations to those two
+cells gives a = 7.5 ms a search and b = 0.44 ms an iteration, so searches would be 76% of the extra at 5 iterations and 27% at 20. That is a fit to two numbers, not a measurement, and it is what this round tests.
+
+**What runs.** On Greener's GTX 1080, through the peer runner, 150 steps a cell from rest, the arms interleaved one step each in turn as every round since H177 does. Four arms:
+- **A** self-contact off (the device step, direct dispatch, no pairs) -- H181's "off" arm.
+- **B** self-contact on exactly as the tree stands: pairs found on the device, capacity 2,048.
+- **C** B with no search after the first of the run (a probe: `searchOnce`).
+- **D** B at capacity 16 (a probe: `pairCapacity`).
+Cells: HANG and TWIST at 5 and at 20 iterations, all four arms. DRAPE and FOLD at 5 iterations, arms A and B only -- they form pairs, so C would use a stale list and D would spend the run growing its buffer.
+`stats.searches` is added to the device step so the searches are counted on the card in float32, not taken from this box's float64 count.
+
+**What arm C actually removes, said before the run (a clarification, no bar moved).** A rehearsal on this box's emulated GPU showed the point: `searchOnce` leaves out the search's ten kernels altogether, so arm C saves both the distance tests
+AND the cost of dispatching those kernels in every prepare round and iteration, whether or not they do any work. So "search share" is the cost of HAVING the search in the step, not the cost of its arithmetic alone. Should the round come out
+SEARCH, which of the two it is would be a round of its own.
+
+**Validity checks, registered before the run.** Any one failing makes the round NOT WEIGHED.
+1. The adapter is real hardware, not a software rasteriser.
+2. Every arm of every cell finite, with the pins on target at every step.
+3. **The probes are exact where they are read.** On HANG and TWIST, every arm reports zero pairs at every step, and arms C and D end every step bit-for-bit where B does. (On a sheet that never forms a pair, skipping the search and
+   shrinking the capacity cannot change the step; this check is what says so on the card rather than assuming it.)
+4. Arm B reproduces H181's GT medians for HANG and TWIST at 5 and 20 iterations within 30%.
+
+**The bars, registered before the run.** `extra` is a cell's median ms a step in B minus A; `search share` is (B - C) / extra; `capacity share` is (B - D) / extra.
+- **WHERE 5 / WHERE 20** (HANG, at each count): **SEARCH** if the search share is at least 0.6, **CAPACITY** if the capacity share is at least 0.6, else **SPLIT**.
+- **ADDS UP:** at both counts, |(B - C) + (B - D) - extra| is at most 0.25 * extra. (The two causes are disjoint work, so their savings should sum to the whole extra; if they do not, something else is paying.)
+- **TWIST AGREES:** at each count, whichever share is larger on HANG is also the larger on TWIST.
+- **ONE COST:** ms a search, (B - C) divided by B's searches a step, agrees within 2.5x across HANG and TWIST at the same count (both counts, taking the worst pair).
+No fix is in this round: what to do about it depends on which cause it is, and the answer is a round of its own.
+
+**Predictions (made before the run).**
+A. the four checks pass: 80%.
+B. WHERE 5 = SEARCH: 70%.
+C. WHERE 20 = CAPACITY: 65%.
+D. ADDS UP: 70%.
+E. TWIST AGREES: 60%.
+F. ONE COST: 55%.
+G. ms a search, fitted from arm C, is between 4 and 12 ms: 60%.
+
+## Round H183, RESULT (ran 2026-12-23 on Greener's GTX 1080 through the peer runner, 24 s, rig-h183) -- NOT WEIGHED
+
+**VERDICT: NOT WEIGHED.** Check 4 failed: 0 of 4 cells have arms A and B within 30% of H181's and H179's medians. Checks 1, 2 and 3 passed -- a real adapter (nvidia / pascal / D3D12 driver 32.0.15.8180), all 6 cells ran
+150 steps on every arm finite and on their pins, and on all 4 pairless cells every arm reported zero pairs at every step with arms C and D ending every step bit-for-bit where B does (C 0 m, D 0 m, four cells).
+
+| cell | A off | B the tree | C no search | D capacity 16 | extra | search share | capacity share | B searches a step | ms a search |
+|---|---|---|---|---|---|---|---|---|---|
+| HANG 5 | 2.555 | 6.332 | 3.107 | 6.409 | 3.777 | **85%** | -2% | 1.013 | 3.18 |
+| HANG 20 | 7.169 | 13.038 | 8.543 | 13.098 | 5.869 | **77%** | -1% | 1.013 | 4.44 |
+| TWIST 5 | 1.996 | 2.884 | 2.350 | 2.843 | 0.888 | **60%** | 5% | 0.107 | 5.01 |
+| TWIST 20 | 6.406 | 10.063 | 7.708 | 9.819 | 3.657 | **64%** | 7% | 0.107 | 22.08 |
+| DRAPE 5 | 2.235 | 5.765 | -- | -- | 3.530 | -- | -- | 0.620 | -- |
+| FOLD 5 | 2.132 | 4.660 | -- | -- | 2.528 | -- | -- | 0.387 | -- |
+
+**Unweighed, the reading the bars would have given: WHERE 5: SEARCH; WHERE 20: SEARCH; ADDS UP; TWIST AGREES; NOT ONE COST.** It is not a result of this round. What it rests on:
+- **The search pays for nearly all of it, at both counts.** Leaving the search out after the first saves 85% and 77% of HANG's extra, and 60% and 64% of TWIST's.
+- **The capacity pays for none of it.** Cutting the pair buffer from 2,048 to 16 changed nothing measurable: -2%, -1%, 5%, 7%, two of them the wrong way. So `k_pairs` at `12 * dcap` and `k_datPrep`/`k_datIter` at `dcap`
+  cost nothing on a sheet with no pairs, which is the opposite of what this round's own pre-run fit said at 20 iterations (it put searches at 27% of the extra there).
+- **Why that fit was wrong: the search rate it was fitted to.** Counted on the card, HANG searches 1.013 times a step at BOTH 5 and 20 iterations (152 searches in 150 steps). The registration's figures, counted on this box's
+  CPU float64 path, said 0.91 at 5 and 0.42 at 20. TWIST's 0.107 matches its CPU figure of 0.11, so the CPU count was right for TWIST and wrong for HANG at 20 -- by 2.4x, which is the whole of the fit's error.
+- **NOT ONE COST is the clarification coming true.** TWIST at 20 reads 22.08 ms "a search" against HANG's 4.44. With 0.107 searches a step, TWIST's 2.355 ms a step cannot all be per-search: arm C also removes the ten
+  kernels' dispatch in every prepare round and every iteration, whether they find anything or not. So the search share measures the cost of HAVING the search in the step, as the registration said before the run, and
+  dividing it by the search rate is only "ms a search" where the rate is near one. HANG's own 3.18 -> 4.44 from 5 to 20 iterations is the per-iteration part of the same thing.
+- **FOLD forms no pair in its first 150 steps** (its floor contact comes later) and still pays 2.53 ms a step; DRAPE forms 1,150 and pays 3.53.
+
+**Why it is NOT WEIGHED, and what I think happened.** Every cell came out 26% to 49% faster than H181 and H179 measured, on BOTH arms:
+
+| cell | A now vs H181 | B now vs H181 |
+|---|---|---|
+| HANG 5 | 2.555 vs 3.449, -25.9% | 6.332 vs 12.453, -49.1% |
+| HANG 20 | 7.169 vs 11.803, -39.3% | 13.038 vs 23.679, -44.9% |
+| TWIST 5 | 1.996 vs 3.238, -38.4% | 2.884 vs 4.826, -40.2% |
+| TWIST 20 | 6.406 vs 11.646, -45.0% | 10.063 vs 17.313, -41.9% |
+
+Arm A is the same binding as H181's "off" arm and is 26-45% faster too, so this is not about self-contact. Two candidates, neither tested: (1) **what the arm was interleaved against.** H179's `runSheet` alternates the device
+step with the lab's per-iteration path, which submits far more work a step and reads back; a step awaited behind that queue measures the wait. Here all four arms are device steps. (2) **the run's length.** 24 s against 476 s,
+so the card was cold rather than eight minutes into sustained load. The first would explain a factor; the second would not explain 45% on a GTX 1080. **Until that is settled, no number in H181 or H179 and no number here
+should be compared with the other**, and the shares above -- which are ratios inside this one run and never touch H181's medians -- are the only part that does not depend on it.
+
+**Nothing was changed after the data.** The checks, the bars and the predictions are as registered in the section above; the clarification about what arm C removes was written before the run and is what NOT ONE COST turned out to be.
+
+**Predictions, graded.** A the four checks pass (80%): MISS. B WHERE 5 = SEARCH (70%): HIT. C WHERE 20 = CAPACITY (65%): MISS, it is SEARCH. D ADDS UP (70%): HIT. E TWIST AGREES (60%): HIT. F ONE COST (55%): MISS.
+G ms a search between 4 and 12 (60%): MISS -- 2 of the 4 cells are inside (4.44, 5.01), HANG 5 is 3.18 and TWIST 20 is 22.08. 3 of 7.
+
+**Follow-up:** nedo-arm-mix-reference -- re-grade this round against arm B measured in the same four-arm mix, and settle which of the two candidates moved the times, before any fix is designed on these numbers.
+
+## Round H184, REGISTERED 2026-12-23 -- what moved the device step's times: the arms beside it, the length of the run, or the card's heat?
+
+**Why.** H183 is NOT WEIGHED because the same binding -- the resident step with self-contact on, pairs on the device, the tiled network -- read 26% to 49% faster than H181 and H179 timed it, the no-contact arm included, so none of
+the three rounds can be compared with the others. The references and what each was measured IN, read out of their own records on 2026-12-23:
+
+| cell | reference ms | from | steps | what it was interleaved with, and that arm's own median |
+|---|---|---|---|---|
+| HANG 5 | 12.453 | H181 | 300 | the lab's per-iteration path, 34.82 ms a step |
+| HANG 20 | 23.679 | H181 | 300 | the same path, 63.27 |
+| TWIST 5 | 4.826 | H181 | 300 | the same path, 6.32 |
+| TWIST 20 | 17.313 | H179 | 300 | the same path, 30.66 |
+
+H183 read 6.332, 13.038, 2.884 and 10.063 for the same four, over 150 steps, interleaved with three other device steps (2.56 to 7.17 ms each). So four things differ at once: **the arms beside it**, **the number of steps**,
+**how hot the card was** (24 s against 478 s of work) and **the contact module's edge form** (H182's "cross" here, "gram" there). This round changes them one at a time.
+
+**The instrument.** `nedoResident.mjs` gains `stampSteps` (H184): the GPU's own clock is held around the step's one compute pass with `timestamp-query`, resolved into a buffer inside the SAME command buffer, and read back once
+after the run, so no step waits on it. Wall clock around the step's awaited map cannot tell waiting from slow execution; this can. Rehearsed on this box's emulated GPU (google / swiftshader) 2026-12-23: the stamped and
+unstamped arms give identical trajectories (0 m) and medians within 1.2% (338 against 342 ms); the probe refuses the indirect dispatch and a device without the feature, by name; Dawn refuses a resolve offset of 16 bytes, so
+each step's pair of stamps gets a 256-byte block. On a software device the magnitude is not a GPU number (gfx/gpuTimer.mjs's rule) and the rehearsal claims nothing about it.
+
+**What runs.** On Greener's GTX 1080 through the peer runner. Four cells, HANG and TWIST at 5 and at 20 iterations -- H183's four pairless cells. In every mix the arm under test is the same binding and starts from rest:
+self-contact on, pairs on the device, capacity 2,048, the tiled network, 300 steps, stamped. The mixes:
+- **ALONE** -- nothing else runs. The baseline.
+- **GRAM** -- alone, with H181's edge form instead of H182's. Isolates the module.
+- **PAIR** -- interleaved with one device step with self-contact off, one step each in turn. H183's A and B.
+- **QUAD** -- interleaved with H183's other three arms (off, no-search, capacity 16). H183's own mix.
+- **LAB** -- interleaved with the lab's per-iteration path with H181's edge form (H177's "LT" arm). H181's and H179's own mix.
+- **LATE** -- ALONE again, after a load phase of 180 s of continuous device steps, so the card has been working for minutes.
+One more run a cell, ALONE unstamped, says what the instrument costs. Medians are reported over all 300 steps, over the first 150 and over the last 150, with the searches a step in each half, so a run's own length is visible.
+
+**Validity checks, registered before the run.** Any one failing makes the round NOT WEIGHED.
+1. The adapter is real hardware, not a software rasteriser.
+2. Every arm of every mix ran its full steps, finite, with the pins on target at every step.
+3. **The mixes differ only in timing.** The arm under test ends every one of its first 150 steps bit-for-bit where it ends in ALONE, in GRAM, PAIR, QUAD, LAB and LATE alike. (Rehearsed here: the two edge forms give identical
+   steps on a sheet that forms no pair, 0 m.)
+4. **The instrument changes nothing.** The stamped and unstamped ALONE arms end every step in the same place, and their medians over 300 steps differ by at most 10%.
+5. The load phase ran at least 180 s and at least 1,000 steps.
+
+**The bars, registered before the run.** `spread` is a cell's largest median across ALONE, PAIR, QUAD and LAB divided by its smallest, over all 300 steps. A part reads YES when at least 3 of the 4 cells say so.
+- **MIX MOVES IT:** spread is at least 1.3.
+- **LAB IS H181's:** LAB's 300-step median is within 30% of the cell's reference above.
+- **QUAD IS H183's:** QUAD's first-150 median is within 30% of H183's arm B above.
+- **LATER COSTS MORE:** ALONE's last-150 median is at least 1.2 times its first-150.
+- **HEAT MOVES IT:** LATE's 300-step median differs from ALONE's by at least 1.2 times, either way.
+- **WAITING, NOT SLOWER:** the GPU-side median varies by at most 1.15 times across ALONE, PAIR, QUAD and LAB while the wall median varies by at least 1.3 times. NOT RUN where the device offers no timestamp-query.
+- **THE FORM IS FREE:** GRAM's 300-step median is within 10% of ALONE's.
+No fix and no re-grade is in this round: which number H183's shares should be tied to follows from what this finds, and that is a round of its own.
+
+**Predictions (made before the run).**
+A. the five checks pass: 70%.
+B. MIX MOVES IT: 85%.
+C. LAB IS H181's: 70%.
+D. QUAD IS H183's: 75%.
+E. LATER COSTS MORE: 45%.
+F. HEAT MOVES IT: 25%.
+G. WAITING, NOT SLOWER: 65%.
+H. THE FORM IS FREE: 85%.
+I. ALONE's 300-step median is within 30% of H183's arm B (that is, the partner arms explain most of the gap): 60%.
+
+## Round H184, RESULT (run 2026-12-23 on Greener, nvidia / pascal / D3D12 driver version 32.0.15.8180, 309 s)
+**VERDICT: NOT MIX MOVES IT; NOT LAB IS H181's; QUAD IS H183's; NOT LATER COSTS MORE; NOT HEAT MOVES IT; NOT WAITING, NOT SLOWER; THE FORM IS FREE.**
+
+All five validity checks passed: a hardware adapter; 4 of 4 cells ran all six mixes to 300 steps, finite and on their pins; in every mix the
+arm under test ended each of its first 150 steps bit-for-bit where ALONE did; stamping moved neither the trajectory nor the median by more
+than 10% (0.3% to 6.7%); and the load phase ran its 180 s, taking 43,364 steps.
+
+| cell | ALONE | GRAM | PAIR | QUAD | LAB | LATE | spread | GPU, ALONE -> LAB |
+|---|---|---|---|---|---|---|---|---|
+| HANG 5  | 4.91 | 4.64 | 4.39 | 4.56 | 4.73 | 4.80 | 1.12x | 2.29 -> 2.29 |
+| HANG 20 | 9.79 | 9.44 | 9.66 | 9.79 | **17.05** | 9.71 | 1.76x | 4.85 -> **10.09** |
+| TWIST 5 | 2.48 | 2.54 | 2.63 | 2.51 | 2.47 | 2.47 | 1.06x | 0.85 -> 0.92 |
+| TWIST 20 | 7.61 | 7.59 | 7.57 | 7.58 | **9.24** | 7.61 | 1.22x | 3.41 -> 4.65 |
+
+ms a step, the median of 300. ALONE has nothing beside it; GRAM swaps only H182's edge form; PAIR adds the no-contact arm; QUAD is H183's
+four arms; LAB puts H181's and H179's own partner, the lab's per-iteration path, beside it; LATE repeats ALONE after the load phase.
+
+**The four candidates this round registered, and what became of them.**
+- **The arms beside it: NO.** ALONE, with nothing beside it at all, lands within 30% of H183's own reading in **4 of 4** cells (22%, 25%,
+  14%, 24%), and QUAD, which rebuilds H183's four arms, does the same (29%, 23%, 12%, 25%). H183's numbers come back whatever is beside it.
+- **H182's edge form: NO, 4 of 4.** GRAM is within 10% of ALONE in every cell, and its GPU pass is the same to three figures.
+- **The run's length and the card's heat: NO, 0 of 4.** After 180 s of continuous load -- 43,364 steps of the same binding -- LATE came back
+  within 2% of ALONE in every cell. Three minutes of load does not slow this card.
+- **Waiting rather than running: NO, 0 of 4.** Where the wall clock did move, the GPU's own clock moved with it and further: HANG 20's pass
+  went 4.85 -> 10.09 ms (2.08x) under a 1.76x wall reading, TWIST 20's 3.41 -> 4.65 (1.36x) under 1.22x. The step was not queued behind the
+  partner; its own pass took longer.
+
+**So the arrangement is not what separates the rounds, and the stale side is the older one.** LAB rebuilds H181's own arrangement exactly,
+and it reproduces H181's number in **1 of 4** cells (HANG 20, 28% out) and misses in three (HANG 5 62%, TWIST 5 49%, TWIST 20 47%). The
+same four cells reproduce H183's numbers from any arrangement, including none. H183's readings are the ones that come back; H181's and
+H179's are not, so the 26-49% gap H183 could not be weighed against was a comparison with numbers that no longer reproduce on this card.
+This does NOT settle what changed: the only commits touching the device step between the two runs were the lab scene taking the device step
+(6634feb90) and H183's own counter and probe (78e1f51ff), and neither plausibly halves a step. That is open and this round does not answer it.
+
+**What the GPU clock also showed, which nothing asked for.** About half of each step is outside the pass in every cell: 2.29 of 4.91 ms on
+HANG 5, 4.85 of 9.79 on HANG 20, 0.85 of 2.48 on TWIST 5, 3.41 of 7.61 on TWIST 20. The rest is submission, the mapped readback and the
+host. So a step's wall time on this card runs about twice its GPU work, and the two must not be read as the same measurement.
+
+**Corrections.** H183's NOT WEIGHED stands as recorded -- its check 4 did fail -- but the reading beneath it is sounder than that verdict
+suggested: its base times reproduce 4 of 4 here, and the bar it failed was pointed at H181's and H179's. I had also said, when the last round
+came back, that the partner arms were the thing to look at first; they are not, and ALONE says so in every cell.
+
+**Predictions, graded: 5 of 9.** A the five checks pass (70%) HIT; B MIX MOVES IT (85%) MISS, 1 of 4; C LAB IS H181's (70%) MISS, 1 of 4;
+D QUAD IS H183's (75%) HIT, 4 of 4; E LATER COSTS MORE (45%) MISS, 0 of 4; F HEAT MOVES IT (25%) HIT as a no, 0 of 4; G WAITING, NOT SLOWER
+(65%) MISS, 0 of 4 -- the GPU clock moved with the wall clock; H THE FORM IS FREE (85%) HIT, 4 of 4; I ALONE within 30% of H183's arm B (60%)
+HIT, 4 of 4.
+
+## Round H185, REGISTERED 2026-12-23 -- does the card slow down when it has gaps between steps, and is the older tree the same speed?
+
+**Why.** H184 found that beside the lab's per-iteration path the device step's own GPU pass took longer (HANG 20: 4.85 -> 10.09 ms) and that its wall time grew DURING that run (12.81 ms in the first half, 18.35 in the second; TWIST 20 8.28 and 9.48). Its heat test kept the card busy for 180 s, so it could not see an idle card. The idea tested here: the driver lowers the card's clock when work arrives with gaps, and H179 and H181, which ran for minutes beside the slow path, timed a slowed card. H184's text called their numbers stale; if this holds they were right for the state the card was in, and the lab page, which also leaves gaps between frames, runs in that state.
+
+**What runs.** Greener's GTX 1080. Three pairless cells: HANG 5, HANG 20, TWIST 20. The arm under test is H184's (self-contact on, pairs on the device, tiled network, edge form "cross"), stamped, in episodes of 300 steps from rest. Every mix runs for 30 s after 10 s of settling (the same arm back to back), and is read over the samples of its last 15 s. Mixes, in an order that rotates by cell:
+- **BUSY** back to back. **GAP10**, **GAP30** the host spins 10 or 30 ms before every step with nothing submitted.
+- **FILL30** the same 30 ms filled with awaited device steps of a second, contact-free sheet: the host's pattern of GAP30 without the idle card.
+- **FRAME** one step every 1/60 s, the rest slept: the lab page's pace. **LAB** the lab's per-iteration path takes a step before each one.
+- **BUSYQ**, **GAP30Q** BUSY and GAP30 with no clock reading.
+- **OLDBUSY**, **OLDLAB** BUSYQ and LAB with nedoResident.mjs and nedoResidentPairs.mjs as they stood at fcc3a04eb (the commit H181 and H182 ran), loaded from git into a temporary folder. Unstamped (that code has no clock), wall time only, no clock reading.
+The card is asked its SM clock, memory clock, power state, temperature and utilisation by `nvidia-smi` twice a second, outside the timed region.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every mix ran its 30 s, finite, on its pins. (3) Every new-tree mix ends step 100 of its first episode bit-for-bit where BUSY does. (4) Reading the clock moves the median GPU pass by at most 10% (BUSY against BUSYQ, GAP30 against GAP30Q), and every read mix has at least 20 clock readings. If `nvidia-smi` is missing, check 4 is skipped and the two clock parts are NOT RUN.
+
+**Parts.** GPU time is the median stamped pass; "in two cells" is of three.
+- **GAPS SLOW IT:** GAP30's pass is at least 1.3 x BUSY's in two cells.
+- **FILLING RESTORES IT:** in every cell where GAP30 is that slow, FILL30's pass is at most 1.15 x BUSY's. NOT ASKED if there is no such cell.
+- **THE CLOCK DROPS:** GAP30's median SM clock is at most 0.8 x BUSY's in two cells.
+- **THE CLOCK EXPLAINS IT:** pass x SM clock in GAP30 is within 15% of BUSY's, in every cell where GAP30 is that slow. NOT ASKED if there is none.
+- **THE PAGE'S PACE IS SLOWED:** FRAME's pass is at least 1.2 x BUSY's in two cells.
+- **LAB SLOWS IT:** LAB's pass is at least 1.3 x BUSY's in two cells.
+- **THE OLD TREE IS THE SAME SPEED:** OLDBUSY's median wall is within 15% of BUSYQ's and OLDLAB's within 15% of LAB's, in all three cells. NOT RUN if the older files cannot be read.
+
+**Predictions.** Checks pass 70%. GAPS SLOW IT 65%. FILLING RESTORES IT (if asked) 75%. THE CLOCK DROPS 60%. THE CLOCK EXPLAINS IT (if asked) 60%. THE PAGE'S PACE IS SLOWED 55%. LAB SLOWS IT 70%. THE OLD TREE IS THE SAME SPEED 80%.
+
+## Round H186, REGISTERED 2026-12-23 -- a search that skips far blocks, and the next step's commands written while the card is busy
+
+**Why.** Two costs of the device step that need no change to the physics. H183 (not weighed) put 60-85% of what self-contact costs a sheet that never touches itself in the search for pairs, which tests every vertex against every face and every edge against every later edge: 1,120,980 tests a search. And H184's wall times are about twice its GPU pass, more so at more iterations.
+
+**What is new** (options of `physics/learned/nedoResident.mjs`, off by default):
+- **pairBoxes**: a box around each run of 16 consecutive faces or edges, and a block whose box is out of reach is passed over. Counted here on the four sheets at rest: 156,997 tests instead of 1,120,980, 7.1x fewer (8 or 32 to a block: 6.0x). The blocks are taken in order and a box holds its members' boxes, so the pairs and their order cannot change.
+- **encodeAhead**: the commands of a step say which kernels run on which buffers and hold no data, so the next step's are written while the card runs this one. Measured here on the emulated GPU (the host side is this box's CPU): writing a HANG step's commands takes 0.8 ms at 5 iterations and 1.8 at 20 for 221 and 566 dispatches; written ahead, the step itself waits 0.02 ms for them. Dropping repeated pipeline and bind-group calls saved nothing and is not in.
+- **hostClock**: the step's host time in parts (pack, encode, submit, wait, post).
+
+**What runs.** Greener's GTX 1080. Six cells: HANG 5, HANG 20, TWIST 5, TWIST 20 (no pairs), DRAPE and FOLD at the lab's own iterations (pairs). 300 steps from rest, the arms one step each in turn with the first rotating, tiled network, edge form "cross", stamped, clocked: **N** self-contact off; **A** the lab's step today; **B** A with pairBoxes; **E** A with encodeAhead; **BE** both; and on the pairless cells **S**, A with the search run once at the start (H183's probe), the floor.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm took its 300 steps, finite, on its pins. (3) A, B, E and BE end every step bit-for-bit together in every cell, and S ends every step where A does. (4) The four pairless cells form no pair; DRAPE and FOLD have pairs in at least 10 steps. (5) E and BE used commands written ahead in at least 95% of their steps, and A and B in none.
+
+**Parts.** Medians over the 300 steps. "Pass" is the card's own clock, "wall" the awaited step.
+- **BOXES ARE WORTH IT:** B's pass is at most 0.9 x A's in four cells of six.
+- **MOST OF THE SEARCH IS GONE:** (A - B) / (A - S) of the pass is at least 0.5 in three pairless cells of four.
+- **BOXES NEVER COST:** B's pass is at most 1.05 x A's in every cell.
+- **WRITING AHEAD IS WORTH IT:** E's wall is at most 0.9 x A's in four cells of six.
+- **WRITING AHEAD NEVER COSTS:** E's wall is at most 1.05 x A's in every cell.
+- **TOGETHER, A FIFTH OFF:** BE's wall is at most 0.8 x A's in four cells of six.
+- **WHAT IS LEFT IS WAITING:** in BE, submit + wait beyond the pass is at least a fifth of the wall in four cells of six. That is the time only fewer round trips could remove.
+If the checks pass, the lab takes each option whose NEVER COST part reads YES.
+
+**Predictions.** Checks pass 85%. BOXES ARE WORTH IT 65%. MOST OF THE SEARCH IS GONE 75%. BOXES NEVER COST 90%. WRITING AHEAD IS WORTH IT 70%. WRITING AHEAD NEVER COSTS 90%. TOGETHER, A FIFTH OFF 60%. WHAT IS LEFT IS WAITING 60%.
+
+## Round H187, REGISTERED 2026-12-23 -- bodies that touch each other: a stack, a heap, and one soft block on another
+
+**Why.** In H178's soft and rigid scenes bodies met the floor and nothing else: boxes passed through each other, and the lab page says so. This round adds the contact and asks whether it holds up, and whether NeDO is still closer than L-BFGS at the same number of iterations.
+
+**What is new.**
+- **Boxes** (`physics/learned/nedoBoxContact.mjs`, `nedoRigid.mjs`): Newton's scheme. At the start of a step each near pair of boxes gives a normal and up to eight points, each fixed on both boxes for the step; the load is 3e4 N/m times the depth into a 5 mm band, on the floor too, the law and margins of the scenes these weights ship with. Contacts add no edge to the network's graph, as in Newton's.
+- **Friction's load is taken from the start of the step** in these scenes. H178 took it from the pose itself. Under Newton's law that puts a kink in the energy where a contact opens: the reference then converged on 578 of 720 steps of the stack and 58 of 720 of the heap. With the load held it converged on all of them. H178's scenes keep their own law and rerun to the recorded gaps.
+- **Soft blocks** (`nedoSoftBody.mjs` surfaceContact): the cloth's vertex-face and edge-edge pairs over the blocks' surfaces, radius 5 mm, stiffness 1e4, with NeDO's own truncation of moves (H107).
+
+**What runs.** This box's CPU, H178's step functions and reference. **STACK**: Newton's example, five boxes falling 2.5 cm onto each other, 720 steps of 1/240 s. **HEAP**: six boxes of three shapes dropped onto one spot, 720 steps. **BLOCKS**: two soft 9 cm blocks of 135 tetrahedra, 30 kPa, the second turned and dropped 4 cm onto the first, 120 steps of 1/300 s. Arms: NeDO (rigid weights on boxes, released weights on blocks) and L-BFGS at 5, 10 and 20 iterations, and on boxes L-BFGS run to its end (2,000), which says how deep the contact law itself lets boxes press. Every sixth step of the boxes and every fourth of the blocks is graded: (E(arm) - E(ref)) / (E(inertial) - E(ref)). On the blocks the reference starts from the step's own start and from the arm's answer, never from the inertial target, which can lie on the wrong side of a surface.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Each energy's gradient matches central differences to 1e-5 where bodies press and slide. (2) The reference converges on at least 99.5% of every scene's solves. (3) Every arm finite, graded at every registered step, no gap below -1e-6. (4) Bodies touch in at least a tenth of every arm's steps.
+
+**Parts.**
+- **NO PASSING THROUGH:** at 10 iterations, under both solvers, the deepest overlap of two boxes is at most 1.5 x the converged run's plus 1 mm, and the blocks' surfaces never cross.
+- **THE STACK STANDS:** at 10 iterations, under both solvers, Newton's own test after 3 s: start order kept, each box over 8 cm above the one below, none faster than 0.1 m/s.
+- **NEDO AHEAD ON STACK, ON HEAP, ON BLOCKS:** NeDO's median gap at 10 iterations is below L-BFGS's.
+
+**Seen before registering.** L-BFGS runs only: converged, the stack stands (heights 0.054 to 0.474 m, no overlap) and the heap's deepest overlap is 10.3 mm; without contact boxes overlap by 100 and 111 mm and the blocks' surfaces cross in 106 places. No NeDO step had been taken on any of the three.
+
+**Predictions.** Checks pass 65% (the blocks' reference is the doubtful one). NO PASSING THROUGH 65%. THE STACK STANDS 60%. NEDO AHEAD ON STACK 65%, ON HEAP 45%, ON BLOCKS 75%.
+
+## Round H187, RESULT (run 2026-12-23 on this box's CPU, 226 s)
+
+**Verdict: NO PASSING THROUGH; THE STACK STANDS; NEDO AHEAD ON STACK; NEDO AHEAD ON HEAP; NEDO AHEAD ON BLOCKS.** All four checks hold: gradients 2.1e-8 or better, the reference converged on every solve of all three scenes, lowest gap -4.5e-13, bodies touching in at least 17% of every arm's steps.
+
+| At 10 iterations | NeDO | L-BFGS |
+|---|---|---|
+| STACK, median gap | 5.7e-7 | 1.6e-6 |
+| HEAP, median gap | 5.5e-14 | 2.1e-6 |
+| BLOCKS, median gap | 0.0013 | 0.0187 |
+| STACK, deepest overlap of two boxes | 0.00 mm | 0.00 mm |
+| HEAP, deepest overlap (converged 10.29) | 5.65 mm | 8.99 mm |
+| BLOCKS, surface crossings | 0 | 0 |
+
+- **The contact holds.** The five boxes end at 0.054, 0.159, 0.264, 0.369 and 0.474 m and still, under every arm. Without the contact boxes sank 100 and 111 mm into each other and the blocks' surfaces crossed in 106 places.
+- **The boxes' medians are mostly boxes at rest**, where every solver is nearly exact; the heap's NeDO median is that and nothing more. Looked at after the run, over the graded steps while things move (graded steps 8 to 40 of the boxes, 10 to 30 of the blocks), NeDO at 10 iterations is still closer: 7.8e-5 against 2.3e-4 on STACK, 7.5e-4 against 8.4e-3 on HEAP, 0.012 against 0.039 on BLOCKS.
+- **The heaps are not one problem.** Each arm follows its own run, and a heap is touchy: every arm ends in another arrangement, some with a box or two still on others and some spread flat. A heap's gap compares solvers on the problems each met.
+- **More iterations turn the boxes around.** At 20, L-BFGS is closer on STACK (2.4e-9 against 1.0e-8) and HEAP (1.4e-9 against 2.6e-8); NeDO stays ahead on BLOCKS.
+- **Single hard steps remain.** NeDO at 10 iterations has gaps up to 0.99 on HEAP, where L-BFGS's worst is 0.073, and 0.077 on STACK against 0.16. L-BFGS at 5 iterations let the blocks' surfaces cross in 6 places.
+- **On BLOCKS the upper block slides off the lower one** and falls beside it in most arms, so the scene is a landing and a slide, not a rest.
+- **This counts iterations, not time.** As in H178, a NeDO step costs far more here than an L-BFGS step.
+
+**Predictions:** checks pass (65%) yes; NO PASSING THROUGH (65%) yes; THE STACK STANDS (60%) yes; NEDO AHEAD ON STACK (65%) yes, ON HEAP (45%) yes, against the odds given, ON BLOCKS (75%) yes.
+
+**In the lab:** "Rigid bodies" has a stack and a heap beside the chain and the loose boxes, and "Soft block" a soft block dropped on another. They run this round's own step functions.
+
+## Round H185, RESULT (run 2026-12-23 on Greener's GTX 1080, 1,208 s)
+
+**Verdict: NOT WEIGHED.** Checks 1 to 3 hold. Check 4 does not: a mix read by `nvidia-smi` and the same mix unread had to agree within 10%, and they were 7.08 against 2.29 ms (HANG 5, GAP30), 6.55 against 5.57 (HANG 20, BUSY), 5.77 against 8.00 (HANG 20, GAP30) and 10.94 against 5.64 (TWIST 20, GAP30). So no part is graded.
+
+**Why the check failed, as far as the record shows.** The card does not settle in 15 s of gaps: it runs at speed for a while and then drops, at a different moment each time. The unread GAP30 mixes dropped too, in their last 5 to 10 s (HANG 5 2.29 -> 6.09 ms, HANG 20 5.64 -> 14.68, TWIST 20 5.18 -> 9.37), and HANG 20's read one never did. A median over the last 15 s then depends on when the drop came. So reading the clock is not needed for a drop, but whether it hastens one cannot be told from this run. BUSY on HANG 20 is a different case: 18% apart with no gaps at all.
+
+**What the parts would have read, unweighed:** GAPS SLOW IT yes (HANG 5 3.0x, TWIST 20 2.1x, HANG 20 0.88x); FILLING RESTORES IT yes (1.00x in both); THE CLOCK DROPS yes; THE CLOCK EXPLAINS IT no (HANG 5 within 2%, TWIST 20 21% over); THE PAGE'S PACE IS SLOWED no (TWIST 20 alone, 1.29x); LAB SLOWS IT yes (HANG 5 2.7x, HANG 20 2.0x); THE OLD TREE IS THE SAME SPEED no (back to back 0.92 to 0.97 of today's in all three cells, but beside the per-iteration path 1.18x on TWIST 20).
+
+**Looked at after the run, not registered:** over all 108 five-second bins that have both, pass time x SM clock stays within 15% of its cell's median in 103, while the pass itself ranges 2.8x to 3.3x. The clock went from 1,200-1,850 MHz down to 607-835. That is strong support for the clock as the reason, and for the old tree's one miss being the card's state and not the code. It needs a registered run to count.
+
+**Predictions:** checks pass (70%) no. The rest are not graded.
+
+## Round H186, RESULT (run 2026-12-23 on Greener's GTX 1080, 69 s)
+
+**Verdict: NOT BOXES ARE WORTH IT; NOT MOST OF THE SEARCH IS GONE; BOXES NEVER COST; WRITING AHEAD IS WORTH IT; WRITING AHEAD NEVER COSTS; TOGETHER, A FIFTH OFF; WHAT IS LEFT IS WAITING.** All five checks hold: every arm with self-contact ended every step bit for bit where today's does.
+
+| Step, ms (wall) | A today | B boxes | E ahead | BE both | BE / A |
+|---|---|---|---|---|---|
+| HANG 5 | 5.34 | 4.51 | 4.20 | 3.42 | 0.64 |
+| HANG 20 | 10.80 | 10.24 | 8.41 | 7.69 | 0.71 |
+| TWIST 5 | 2.41 | 2.46 | 1.81 | 1.82 | 0.76 |
+| TWIST 20 | 8.27 | 8.31 | 6.23 | 6.13 | 0.74 |
+| DRAPE | 7.13 | 6.61 | 5.68 | 4.85 | 0.68 |
+| FOLD | 4.51 | 4.31 | 3.56 | 3.12 | 0.69 |
+
+- **Writing ahead is the bigger gain:** 20 to 25% off the wall in every cell. The work is the same; it is done while the card is busy.
+- **Boxes help only where the search runs often.** HANG searches 0.9 times a step and its pass falls to 0.68x (5 iterations) and 0.86x (20); TWIST searches 0.1 times a step and does not move. DRAPE 0.95x, FOLD 1.00x. 7.1x fewer tests did not make a search 7x cheaper: on HANG half its cost is left (0.50 and 0.48 of it gone).
+- **What is left:** in every cell 30 to 39% of BE's wall is submission and the round trip.
+
+**In the lab:** both NEVER COST parts read YES, so the lab's self-contact binding takes both options. The binding without self-contact has no search, and writing ahead was not measured on it, so it stays as it was.
+
+**Predictions:** checks pass (85%) yes; BOXES ARE WORTH IT (65%) no; MOST OF THE SEARCH IS GONE (75%) no; BOXES NEVER COST (90%) yes; WRITING AHEAD IS WORTH IT (70%) yes; WRITING AHEAD NEVER COSTS (90%) yes; TOGETHER, A FIFTH OFF (60%) yes; WHAT IS LEFT IS WAITING (60%) yes.
+
+## Round H188, REGISTERED 2026-12-23 -- on a soft body, is NeDO on the card closer than L-BFGS given the same milliseconds?
+
+**Why.** H178 and H187 found NeDO closer than L-BFGS at the same iteration count on the soft blocks, and said why that settles little: a NeDO step cost 85-145 ms on this box's CPU against L-BFGS's 1-5. A count is not a price. This round gives both the same time on one machine: NeDO's whole step on the GTX 1080, L-BFGS on that machine's CPU.
+
+**What is new.**
+- `physics/learned/nedoResidentTets.mjs`: the tetrahedra's gradient on the device, so `nedoResident.mjs` steps a soft model whole (tiled network, released weights, commands written ahead). On this box's emulated GPU one device step from the CPU run's own state ends within 3.8e-7 m of the CPU's step, over 28 states of three blocks.
+- `flatSoft` (`nedoSoftBody.mjs`): the soft energy with nothing allocated and each point's deformation kept for the next question. The same numbers bit for bit as H178's, and L-BFGS runs 2 to 3.4 times faster on it, so L-BFGS is timed on its own work and not on ours.
+
+**What runs.** Greener. Four blocks, H178's drop, 90 steps of 1/300 s: **SOFT** (5 cells a side, 216 vertices, 30 kPa), **STIFF** (the same, 600 kPa), **SOFT8** (8 cells, 729 vertices), **SOFT12** (12 cells, 2,197 vertices). A step's time is the wall time of the awaited step; an arm runs its 90 steps five times back to back after a warm-up run, each step takes the median of its five times, and the arm's time is their mean. Timing comes first, alone on the machine; the grading after it.
+1. NeDO on the device at 5, 10 and 20 iterations is timed.
+2. L-BFGS is timed at 5, 7, 10, 14, 20, 28, 40, 56, 80, 112 and 160 iterations (stopping once it takes twice NeDO-20's time).
+3. For each NeDO arm L-BFGS gets the count whose time, read off that curve by straight lines between its points and rounded down, is NeDO's. That arm (**EQUAL-5, -10, -20**) is timed too. Below the curve's first point it gets 5 iterations, which is then more time than NeDO had.
+4. NeDO's CPU step at 10 iterations is timed on SOFT and STIFF, for the record.
+5. Every arm's own run is graded as in H178, against a converged minimiser of each step's problem: every step for the small blocks, every third for SOFT8, every sixth for SOFT12.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm finite over its 90 steps, and NeDO's five runs end bit for bit alike. (3) One device step from each of ten states of a CPU NeDO run (every ninth step) ends within 2e-6 m of the CPU's step, on SOFT and STIFF. (4) The reference converges on at least 99.5% of each block's graded steps, and no gap is below -1e-6. (5) Each EQUAL arm's own time is within 15% of its NeDO arm's, unless it sits at either end of the curve.
+
+**Parts.**
+- **NEDO AHEAD AT EQUAL TIME ON SOFT, ON STIFF, ON SOFT8, ON SOFT12:** NeDO-10's median gap is below EQUAL-10's.
+- **REAL TIME:** NeDO-10's step takes at most 1/300 s on SOFT and on STIFF.
+- **SAFE:** no tetrahedron turns inside out in any NeDO-10 run.
+If the checks pass, the lab's soft block takes the device step where it runs NeDO and nothing touches.
+
+**Predictions.** Checks pass 75%. AHEAD ON SOFT 80%, ON STIFF 65%, ON SOFT8 88%, ON SOFT12 88%. REAL TIME 80%. SAFE 92%.
+
+**Amended before any run on hardware (2026-12-23).** The curve is read with no point slower than a later one: a point slower than a later count takes that count's time. A hiccup while timing one count would otherwise give L-BFGS too few iterations. Seen in a rehearsal on the emulated card, whose times mean nothing.
+
+**Not asked.** L-BFGS on the card, which nobody here has written; a verdict against it is a verdict against the CPU's. Contact between blocks (H187's scene) stays on the CPU.
+
+## Round H189, REGISTERED 2026-12-23 -- is a slowed step the card's clock, bin by bin, and does reading the clock bring the drop on?
+
+**Why.** H185 was NOT WEIGHED: with gaps the card dropped its clock at its own moment, so a mix read by `nvidia-smi` and the same mix unread disagreed. Looked at afterwards, pass time x SM clock stayed within 15% of the cell's median in 103 of 108 five-second bins. That was found, not asked. Here it is asked, on fresh runs long enough to drop, and the reading is tested as a cause by itself.
+
+**What runs.** Greener's GTX 1080, H185's arm and its cells HANG 5, HANG 20 and TWIST 20. Per cell, each run after 10 s of settling back to back: one **BUSY** (30 s, back to back, clock read), then three pairs of **GAP30** (30 ms spun before each step) for 90 s, one read and one unread, the order swapped from pair to pair and from cell to cell, then one **LAB** (the lab's per-iteration path before each step) for 90 s, read. About 40 minutes.
+
+A bin is five seconds; its pass and clock are medians. A bin counts if it has at least 3 stamped steps, and for the clock at least 3 readings. A bin is SLOW if its pass is at least 1.5 x the median of its cell's BUSY bins.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter with time stamps, and `nvidia-smi` answers. (2) Every run took its time, finite, on its pins. (3) Every run ends step 100 bit for bit where BUSY does. (4) Every read GAP30 and LAB run has at least 100 readings. (5) In each BUSY every counted bin's product is within 15% of the cell's BUSY median.
+
+**Parts.**
+- **THE DROP COMES BACK:** at least half of the 18 GAP30 runs have a slow bin.
+- **THE CLOCK EXPLAINS IT:** of the counted bins of the read GAP30 and LAB runs, at least 90% have pass x SM clock within 15% of their cell's BUSY median. NOT ASKED with fewer than 10 slow bins among them.
+- **READING DOES NOT BRING IT ON:** the time to a run's first slow bin (90 s if none), median of the nine read against the nine unread, differs by at most 15 s, and the numbers of runs that drop by at most 3.
+
+**Amended before any run on hardware (2026-12-23).** Three changes, from reading H185's bins again.
+- **A bin's product is now the median over its steps of pass x the clock reading nearest that step** (at most 1 s away), where it was median pass x median clock. When the clock moves partway through a bin those two medians come from different moments: of the 36 bins of H185's GAP30 and LAB, 4 miss the 15%, and one of them (HANG 5 LAB, 5-10 s: 3.90 ms at 708 MHz, 0.65 of the base) cannot be anything else, since a slower clock does not make a card do less work. The bar stays 90% within 15%.
+- **Every step's pass and every reading are kept in the record.** H185 kept only its bins, so this could not be recomputed there.
+- **Also read, and not graded:** power draw and the driver's own reason for the clock (`clocks_throttle_reasons.active`), if the driver answers for them.
+
+**Predictions.** Checks pass 75%. THE DROP COMES BACK 85%. THE CLOCK EXPLAINS IT 60% (TWIST 20's slowest bins ran 20-30% over in H185, where the memory clock was down too). READING DOES NOT BRING IT ON 55%.
+
+## Round H191, REGISTERED 2026-12-23 -- loose boxes that knock into each other, and links that fold onto each other
+
+**Why, and a correction.** The lab page and H187 say H178's three loose boxes "pass through each other". They would, but they never meet: over 720 steps no two of them come within reach, and in 1,200 steps no link of H178's hanging chain comes near a link it is not hinged to (converged L-BFGS runs, 2026-12-23). Switching contact on there would test nothing. So the bodies are the same and the scenes are new.
+
+**What runs.** This box's CPU, 1/240 s a step, H187's box contact and floor.
+- **KNOCK**: H178's three loose boxes in the air, the outer two thrown at the middle one at 1.5 m/s. They meet above the floor and come down together. 180 steps.
+- **PILE**: Newton's chain with nothing holding it and eight links, hanging end down a little off the vertical, let go 5 cm above the floor, so that it piles up on itself. 300 steps. Links joined by a hinge do not touch each other, as in Newton's, whose joints leave their two shapes out of contact; every other pair does.
+
+Arms: NeDO's rigid weights and L-BFGS at 5, 10 and 20 iterations, and L-BFGS run to its end (2,000). Two measures, kept apart because H187 mixed them:
+- **Own runs.** Each arm runs the scene by itself: how deep two bodies sink into each other, how far a hinge opens, and on KNOCK how far the boxes' sideways momentum strays before any corner reaches the floor (as a share of the sum of m |v| at the start; nothing but contact between boxes acts sideways in the air, and it acts equally on both).
+- **The same problems.** Every arm answers each step of the converged run from the same start. The gap is (E(arm) - E(ref)) / (E(inertial) - E(ref)); an arm's number is its median over the steps in which two bodies are in contact. NeDO keeps its own history of gradients from step to step.
+
+A change to H178's reference, in `pickReference`: of its two starts it kept the lower energy, and on 3 of 150 steps of the pile that was a solve that had stalled a hair above the tolerance beside one that had met it, at the same energy to 1e-15 J. Now the one that converged is kept when the two agree to 1e-13 J. No step whose reference had converged can change.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) The energy's gradient matches central differences to 1e-5 where bodies press on each other. (2) The reference converges on at least 99.5% of each scene's steps. (3) Every run finite to its last step, no gap below -1e-6. (4) Two bodies meet in at least 40 steps of each converged run, and sink over 4 cm into each other when the contact is left out. (5) Run to its end, the step keeps the thrown boxes' sideways momentum to one part in a million.
+
+**Parts,** all at 10 iterations.
+- **NEDO LETS NOTHING THROUGH:** in both scenes NeDO's deepest overlap is at most 1.5 x the converged run's plus 1 mm (H187's bar).
+- **NEDO HOLDS THE HINGES:** on PILE NeDO's widest hinge opening is at most 1.5 x the converged run's plus 1 mm.
+- **NEDO KEEPS MOMENTUM:** on KNOCK NeDO's sideways momentum strays by at most 1%.
+- **NEDO AHEAD IN CONTACT ON KNOCK, ON PILE:** NeDO's median gap in contact is below L-BFGS's.
+
+**Seen before registering.** L-BFGS runs only; no NeDO step has been taken on either scene. The scenes were shaped, and the checks tried, on L-BFGS: reference 180 of 180 and 299 of 300, 56 and 149 steps in contact, 144 and 66 mm deep without the contact, momentum kept to 5.2e-9. L-BFGS's own numbers at 10 iterations are therefore known: gap in contact 3.4e-5 on KNOCK and 0.10 on PILE; on KNOCK 0.23 mm deep and momentum off by 0.4%; on PILE 13.8 mm deep (converged 2.34) and hinges 10.2 mm open (converged 2.93), so at 10 iterations L-BFGS does let links through and does not hold the hinges.
+
+The lab's "Rigid bodies" scene gets both worlds whatever the verdict: the contact is the same for both solvers.
+
+**Predictions.** Checks pass 93%. LETS NOTHING THROUGH 60%. HOLDS THE HINGES 50%. KEEPS MOMENTUM 40%. AHEAD ON KNOCK 45%, ON PILE 65%.
+
+## Round H191, RESULT (run 2026-12-23 on this box's CPU, 91 s)
+
+**Verdict: NEDO LETS NOTHING THROUGH; NEDO HOLDS THE HINGES; NOT: NEDO KEEPS MOMENTUM; NOT: NEDO AHEAD IN CONTACT ON KNOCK; NEDO AHEAD IN CONTACT ON PILE.** All five checks hold: gradients 1.2e-9 or better, the reference converged on 180 of 180 and 299 of 300 steps, lowest gap -3.2e-13, 56 and 149 steps in contact, 144 and 66 mm deep without the contact, and the step run to its end keeps the sideways momentum to 5.2e-9.
+
+| At 5 / 10 / 20 iterations | NeDO | L-BFGS | run to its end |
+|---|---|---|---|
+| KNOCK, median gap in contact | 0.0018 / 5.6e-5 / 1.1e-7 | 0.0024 / 3.4e-5 / 1.7e-10 | |
+| KNOCK, worst step's gap | 1.0 / 0.75 / 0.032 | 0.11 / 0.026 / 0.0010 | |
+| KNOCK, sideways momentum strays by | 17.9% / 2.3% / 0.71% | 1.5% / 0.37% / 0.05% | 5.2e-7% |
+| KNOCK, deepest overlap, mm | 4.86 / 1.15 / 0.30 | 1.39 / 0.23 / 0.31 | 0.32 |
+| PILE, median gap in contact | 0.063 / 0.044 / 0.023 | 0.144 / 0.105 / 0.040 | |
+| PILE, deepest overlap, mm | 0 / 0 / 0 | 20.9 / 13.8 / 0.21 | 2.34 |
+| PILE, widest hinge opening, mm | 2.68 / 2.01 / 2.20 | 24.0 / 10.2 / 2.51 | 2.93 |
+
+- **Hinges are where NeDO earns its place.** On the falling chain it is 2.3x closer at 5 and at 10 iterations, its hinges stay as tight as the converged run's, and no link goes into another. L-BFGS at 10 iterations opens a hinge by a centimetre and lets links 14 mm into each other. H178's hanging chain said the same without contact.
+- **Loose boxes are where it does not.** As on H178's loose boxes, L-BFGS is closer at 10 and 20 iterations, and far closer on the hard steps, the ones in which the boxes hit.
+- **NeDO does not conserve momentum.** Its network gives each body its own move, and nothing makes the moves of two bodies that push on each other cancel. At 10 iterations the boxes gain or lose 2.3% of their sideways momentum in the air, at 5 iterations 18%. L-BFGS strays six to twelve times less at the same count.
+- **The piles are not one fall.** Each own run falls its own way: links touch in 146 of 300 steps of the converged run, in 33 of NeDO's at 10 iterations and 21 of L-BFGS's. So "no link into another" is NeDO's on a run that asked for it less often. The gaps are free of this: every arm answered the same 300 steps.
+- **Links joined by a hinge still pass through each other** at the joint, as in Newton's.
+
+**Predictions:** checks pass (93%) yes; LETS NOTHING THROUGH (60%) yes; HOLDS THE HINGES (50%) yes; KEEPS MOMENTUM (40%) no; AHEAD ON KNOCK (45%) no; ON PILE (65%) yes.
+
+**In the lab:** "Rigid bodies" gets both scenes, "thrown together" and "chain in a pile", and its text no longer says that the loose boxes pass through each other.
+
+## Round H190, REGISTERED 2026-12-23 -- several cloth steps sent without waiting for any of them
+
+**Why.** H186 left 30-39% of the device step's wall to submission and the round trip. Its record says where: on the GTX 1080 writing and submitting a step's commands takes the host 1.2 to 4.9 ms and the card's own pass 0.9 to 4.7 ms, one after the other, so the card works 48-61% of the time. The host has to wait because it forms each step's start itself, in float64, from the last step's answer.
+
+**What is new.**
+- **The card forms the next start** (`physics/learned/nedoResidentChain.mjs`): the position, velocity, pin offsets, planes and each face's deformation, in the host's own float64 arithmetic. WebGPU has no float64, so `gfx/float64Wgsl.mjs` does it on the bits, in 32-bit integers, which a shader compiler may not reorder. The host still reads every step back and keeps its own float64 state; the two must agree to the last bit.
+- **`steps()`** in `nedoResident.mjs`: up to five steps sent at once or one after another, read back together. **Contact pairs that outgrow their buffer partway through** spoil that step and the ones after it, never one before: the ones before are kept, the buffer grows as it would have, and the rest are sent again from the spoiled step's own start.
+- Seen before registering, on the emulated GPU (no timing means anything there): 166,400 operand rows through each operation with no bit wrong; ten steps on each of the four sheets, and eight on a folded sheet with 6,000 to 15,000 pairs and buffers too small at the first step, a later one and twice, all ending where one step at a time does, bit for bit.
+
+**What runs.** Greener's GTX 1080, the lab's step (tiled network, edge form "cross", self-contact with the boxed search, commands written ahead). Seven cells: HANG 5, HANG 10, TWIST 5, TWIST 20, DRAPE 5, DRAPE 10, FOLD 5 (the sheet and its iterations; the lab's own are HANG 10, TWIST 20, DRAPE 10, FOLD 5). 300 steps from rest in 60 batches of five, the arms a batch each in turn, the first rotating: **ONE** five calls of `step()`, as the lab does now; **EACH** five steps, each submitted as soon as it is written; **TOGETHER** five steps in one submission. A step's time is its batch's wall clock over five, from the call to the last step's state on the host.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm took its 300 steps, finite, on its pins, every pass stamped. (3) EACH and TOGETHER end every step where ONE does, positions and velocities bit for bit, and the last start the card formed is `packStep`'s word for word. (4) Pairs in at least 10 steps of DRAPE 10 and FOLD 5, and in none of HANG and TWIST. (5) At least 95% of every arm's steps used commands written ahead.
+
+**Parts.** Medians over the 60 batches.
+- **NOT WAITING IS WORTH IT:** EACH takes at most 0.8 x ONE's time in five cells of seven.
+- **NOT WAITING NEVER COSTS:** at most 1.02 x ONE's in every cell.
+- **ONE SUBMISSION IS WORSE:** TOGETHER takes at least 1.05 x EACH's time in five cells of seven (its card waits until all five are submitted).
+- **THE CARD IS KEPT BUSY:** in EACH the card's own passes fill at least 0.8 of the batch's wall in five cells of seven.
+- **REAL TIME AT FIVE ITERATIONS:** EACH takes at most 16.7 ms a batch, a sixtieth of a second of cloth in a sixtieth of a second, on all four sheets at 5 iterations.
+- **REAL TIME AT THE LAB'S ITERATIONS:** the same at HANG 10, TWIST 20, DRAPE 10 and FOLD 5.
+If the checks pass and NOT WAITING NEVER COSTS reads YES, the lab can take five steps a frame this way; one a frame, as now, stays the default unless REAL TIME AT THE LAB'S ITERATIONS reads YES.
+
+**Predictions.** Checks pass 85%. NOT WAITING IS WORTH IT 65%. NOT WAITING NEVER COSTS 90%. ONE SUBMISSION IS WORSE 80%. THE CARD IS KEPT BUSY 40%. REAL TIME AT FIVE ITERATIONS 85%. REAL TIME AT THE LAB'S ITERATIONS 7%.
+
 ## WITHDRAWN 2026-12-23 before any code or run -- a second registration of the Ir94e runaway question
 
 At `23da435b2` I registered a round here (as "H179") on whether the Ir94e runaway comes from v783 or from the model. Another chat had already
-run it: rounds H172 and H175, 2026-12-22, on the branch `claude/fly-shiu-predictions`, not yet merged here. On v630 the port matches all 28
+run it: rounds H172 and H175, 2026-12-22, on the branch `claude/fly-shiu-predictions`, merged here the same day. On v630 the port matches all 28
 fig. 3 cells; the runaway is a rare event of single seeds, in 5 of 200 trials for the port and 3 of 200 for Shiu's own code on v783. Nothing of
 mine was coded or simulated, and the number is free (another branch uses H179). I had not searched the other branches' round notes first.

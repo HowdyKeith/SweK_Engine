@@ -286,22 +286,106 @@ export const NEXT_ROUNDS = [
         why: "H170's fig. 5g match is close to exact, and its fig. 3 bitter half matches; whether the strong-Ir94e misses and the runaway belong to the model or to v783 decides whether the port is Shiu's model on taste as well.",
     },
     {
+        id: "fly-runaway-seed-rate",
+        blocker: "CLOSED 2026-12-22 by H175 (brain/HEAD_TO_HEAD.md): ALIKE. The port tipped on 5 of 200 fresh seeds, Shiu's code on 3 of 200 (Fisher p = 0.72; difference 1.0 point, 95% -2.2 to 4.4).",
+        what: "Does our port tip into a runaway more often than Shiu's own code? H172's probe: sugar 200 + Ir94e 200 on v783 tipped the port on 3 of 20 seeds and his code on 0 of 20 (Fisher p = 0.23), too few to say.",
+        how: "Count tipped seeds, not the mean: register the bar per seed and about 100 seeds a side (3 in 20 against 0 in 20 is resolved at that size), port and Brian2 on v783. If the rates differ, the likely places are the Poisson input's timing and the order of a step's updates (H165).",
+        why: "H170 was NOT WEIGHED on two tipped seeds of ten; every strong-drive fly round carries the same risk.",
+    },
+    {
         id: "nedo-fold-self-contact",
-        blocker: "OPEN -- runs in this sandbox (CPU and the emulated GPU); the timing half, if any, is a rig job.",
+        blocker: "CLOSED 2026-12-22 by H173 (brain/HEAD_TO_HEAD.md): AGREE; CLEAN. The earlier rounds stopped at step 150 and FOLD first touches itself at 163; at 300 steps the resident step matches the lab's path within 2.98e-6 m a step and no run has a visible crossing.",
         what: "FOLD never produced a self-contact pair in H136 or H139, so every FOLD self-contact number so far is really contact-free. Find a FOLD setup (fold depth, sheet size, initial velocity) where the cloth actually folds onto itself, then re-run H136's agreement and H138's visible-crossing count on it.",
         how: "tools/ship/headToHead136.mjs and headToHead138.mjs are the harnesses; register the setup and the minimum number of self-contact pairs it must produce before grading anything on it.",
         why: "Keith planned it for after the v4950 ship; it does not depend on the ship.",
     },
     {
+        id: "nedo-tiled-network",
+        blocker: "CLOSED 2026-12-22 by H176 (brain/HEAD_TO_HEAD.md): 2X FASTER, 0.146x H134's kernel at 81 x 81 on the GTX 1080. physics-lab.html moved to it; the resident step takes it by option.",
+        what: "NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against H134's: accuracy, then time. On this box's emulated GPU it is 4 to 5 times faster at 21 and 41 a side.",
+        how: "Sign rig-h176. If the verdict is 2X FASTER or FASTER, move physics-lab.html and the resident step (nedoResident.mjs, netCode and phases) to it behind their gates.",
+        why: "The network is most of the GPU time of a NeDO cloth step (H125, H134).",
+    },
+    {
         id: "nedo-resident-indirect-dispatch",
-        blocker: "HARDWARE -- a rig job on Greener's card. Only worth doing if the resident GPU step is wanted back in the lab.",
-        what: "H140 found the resident NeDO step about 2x slower than at H125 on the same card and driver; its leading suspect is H135's switch of every dispatch to dispatchWorkgroupsIndirect. Time the resident step with and without indirect dispatch.",
-        how: "A switch in physics/learned/nedoResident.mjs behind an option, gated for identical output, and an H140-style rig round.",
-        why: "Says whether the resident step can be repaired; the lab uses the per-iteration path meanwhile.",
+        blocker: "CLOSED 2026-12-22 by H177 (brain/HEAD_TO_HEAD.md): NOT WORTH IT as registered, on FOLD alone, which made no contact in the 150 steps; DRAPE took 0.21x. Indirect dispatch was THE COST.",
+        what: "H177: the resident NeDO step with its contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs), so it never halts for the host, against the lab's per-iteration path; and direct against indirect dispatch, H140's suspect for the resident step's slowdown.",
+        how: "Sign rig-h177. If the part for the network H176 picks is WORTH IT, move the lab's self-contact sheets to the new step behind nedoLabResident-selfcheck.",
+        why: "Says whether the whole NeDO step, self-contact included, can live on the GPU at a gain.",
+    },
+    {
+        id: "nedo-device-pairs-in-contact",
+        blocker: "CLOSED 2026-12-22 by H179 (brain/HEAD_TO_HEAD.md): WORTH IT on all four sheets (0.40x DRAPE and 0.56x FOLD in contact, 0.33x HANG, 0.56x TWIST), same step, no crossing. The lab runs every self-contact sheet on it.",
+        what: "H177's self-contact question asked where there is self-contact: the GPU-pairs resident step with the tiled network (GT) against the lab's per-iteration path (LT), on DRAPE and on FOLD run past step 163, where H173 found its first pair.",
+        how: "Sign rig-h179 (H179, tools/ship/headToHead179.mjs): 300 steps, steps in contact graded apart, the 0.8 bar kept, HANG and TWIST timed with self-contact on as the lab runs them. If its MOVES line names sheets, move those in physics/learned/nedoLabScene.mjs and physics-lab.html behind nedoLabResident-selfcheck.",
+        why: "On DRAPE the new step took 0.21x the time (7.1 ms against 34.6 ms). If it holds in contact on FOLD, the lab's self-contact sheets should move to it.",
+    },
+    {
+        id: "nedo-device-step-contact-off",
+        blocker: "CLOSED 2026-12-22 by H181 (brain/HEAD_TO_HEAD.md): with self-contact off the device step takes 0.36 to 0.56 x the per-iteration path's time on all four sheets, and with it on 0.28 to 0.85 x at the counts set by hand. The lab moves.",
+        what: "The lab's cloth with self-contact switched OFF still runs the per-iteration path: H179 timed the device step with self-contact on only. Time it off (direct dispatch, tiled network) against the per-iteration path on all four sheets, and at 5, 10 and 20 iterations set by hand with it on.",
+        how: "tools/ship/headToHead179.mjs is the harness; bind with { dispatch: direct } and no selfContact (H177's arm DT). Needs Greener's card; a few minutes.",
+        why: "Switching self-contact off may now make a sheet slower than leaving it on.",
+    },
+    {
+        id: "nedo-arm-mix-reference",
+        blocker: "CLOSED 2026-12-23 by H184 (brain/HEAD_TO_HEAD.md): none of the four candidates. The arms beside it are not the cause -- ALONE, with nothing beside it, lands within 30% of H183's own reading in 4 of 4 cells and QUAD rebuilds H183's arms to the same -- H182's edge form is free 4 of 4, 180 s and 43,364 steps of load moved nothing 0 of 4, and where the wall clock did move the GPU's own pass moved further (HANG 20: 2.08x against 1.76x), so it was not queueing. H181's own arrangement reproduces H181's number in 1 of 4 cells. H183's readings come back and H181's and H179's do not.",
+        what: "H183 came out NOT WEIGHED: its four arms all ran 26-49% faster than H181 and H179 timed the same bindings, the no-contact arm included, so its shares cannot be tied to either round's medians. Which of the two candidates moved the times -- what the arm is interleaved against, or how long the run is?",
+        how: "On Greener, time the device step with self-contact on in three mixes of the same 150 steps: alone, interleaved with a second device step, and interleaved with the lab's per-iteration path as H179's runSheet does, then the two-arm mix again after ten minutes of load so the card is hot. One rig job, four cells of H183's own (HANG and TWIST at 5 and 20). The bar: whichever mix reproduces H181's medians within 30% is the reference H183's arms must be re-graded against, and the round says plainly if none does.",
+        why: "H181, H179 and H183 cannot be compared with each other until this is settled, and any fix for the search cost would be designed on one of their numbers.",
+    },
+    {
+        id: "nedo-older-rounds-stale",
+        blocker: "OPEN",
+        what: "H181's and H179's step times do not come back. H185 (NOT WEIGHED) points at the card's clock: given 10-30 ms gaps between steps, or the lab's slow path beside it, the GTX 1080 fell from 1,200-1,850 MHz to 607-835 and a step took 2 to 3 times as long, and pass time x clock held within 15% in 103 of 108 five-second bins. But the drop starts at its own moment, so the read and the unread mixes disagreed and the round's own check failed; the 103 was found after the run.",
+        how: "BUILT and waiting on Greener: H189 (brain/HEAD_TO_HEAD.md, rig-h189, about 40 minutes). It registers the bin-by-bin law itself: pass time x SM clock within 15% of the cell's back-to-back value in 90% of five-second bins, on fresh runs of GAP30 and LAB long enough to drop (90 s, dropped or not recorded per run). Ask separately whether reading the clock hastens the drop: the time to the first slow bin, read against unread, several repeats each in alternating order. Compare the old tree with today's back to back only, or at equal clock.",
+        why: "Every step time taken on this card with idle gaps carries the clock it ran at. Until that is weighed, compare only arms run back to back, and quote the clock.",
+    },
+    {
+        id: "nedo-cloth-step-waits",
+        blocker: "OPEN",
+        what: "About a third of every device step is the host writing and submitting commands and waiting for the answer (H186), and the lab's cloth runs at a fifth of real time: one 1/300 s step a frame. H190 lets the card form each next step's start itself, in float64 done on 32-bit integers (gfx/float64Wgsl.mjs), so five steps can be sent without waiting; on an emulated card they end where one at a time does, bit for bit.",
+        how: "BUILT and waiting on Greener: H190 (brain/HEAD_TO_HEAD.md, rig-h190, about 5 minutes) times it. If its checks pass and NOT WAITING NEVER COSTS reads YES, the lab gets a steps-a-frame setting (five is real time); one stays the default unless REAL TIME AT THE LAB'S ITERATIONS reads YES.",
+        why: "Cloth at real speed in the lab needs five steps a frame, and the waits are the part of the step that can go without changing an answer.",
+    },
+    {
+        id: "nedo-hang-contact-cost",
+        blocker: "CLOSED 2026-12-23 by H183 (brain/HEAD_TO_HEAD.md): NOT WEIGHED on check 4 -- every cell ran 26-49% faster than H181 measured, on the no-contact arm too. Unweighed: the search pays 85% and 77% of HANG's extra and 60% and 64% of TWIST's, the pair capacity none of it (-2% to 7% from 2,048 down to 16). Counted on the card, HANG searches 1.013 times a step at BOTH 5 and 20 iterations, not 0.91 and 0.42 as the CPU float64 path said, which is the whole of the pre-run fit's error. Follow-up: nedo-arm-mix-reference.",
+        what: "HANG never forms a contact pair, but its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off (H181, Greener). TWIST, which forms none either, pays 4.83 against 3.24. Where do HANG's extra 9 ms go?",
+        how: "Count DAT's snapshot refreshes a step on the four sheets (each one runs nedoResidentPairs.mjs's brute-force search over all vertices, faces and edges), here on the emulated GPU. If HANG refreshes more, skip the searches that cannot find anything: a longer reach searched less often, with the sheet's mean motion taken off first, since moving the whole sheet changes no distance within it. The step must stay bit-identical; then time it on Greener.",
+        why: "It is the lab's opening sheet, and self-contact is on by default.",
+    },
+    {
+        id: "nedo-h136-gap-touchy-step",
+        blocker: "CLOSED 2026-12-22 by H180 (brain/HEAD_TO_HEAD.md): EXPLAINED. A nanometre's nudge moves the lab's own step 2.72e-4 m at step 70, more than the 2.37e-4 m gap, and can land on the resident step's answer.",
+        what: "H136's unexplained 2.37e-4 m gap on DRAPE at step 70: is it a step where the per-iteration path itself is ill-conditioned, as H179's rehearsal found at step 59?",
+        how: "Rebuild H136's two paths to step 70 and nudge the start by a nanometre (headToHead179.mjs labMoves). Runs here on the emulated GPU.",
+        why: "It is the one disagreement between the two NeDO paths still without a cause.",
+    },
+    {
+        id: "nedo-parallel-edge-float32",
+        blocker: "CLOSED 2026-12-22 by H182 (brain/HEAD_TO_HEAD.md): FIXED. Off by up to 98% of the largest force on a flat landing before, 0.0006% now, and no slower. The lab takes the new form; the pair search and DAT keep theirs, since they use the distance and not the point.",
+        what: "The GPU contact gradient's edge-edge closest point (physics/learned/clothPairsWgsl.mjs eeClosestD) forms a e - b b in float32, which loses its digits when two edges are nearly parallel: 8.5e-5 off in H180's crash state, 2.9 mm at the step's end. As |d1 x d2|^2, with the numerator (d1 x d2).(d2 x r), it is 9.3e-7 off, and 0.06 mm at the end.",
+        how: "Change the two expressions behind an option, so H135 to H179 still reproduce; register a round on hard contact (two halves closing at 0.3 to 3 m/s, all four sheets as they are) against the lab's float64 gradient; then the lab takes it. Check datWgsl.mjs and nedoResidentPairs.mjs for the same form.",
+        why: "The lab's cloth runs this code since H179. Nothing is known to be wrong there, but a hard landing of flat cloth on itself is where it would show.",
+    },
+    {
+        id: "nedo-soft-and-rigid-bodies",
+        blocker: "CLOSED 2026-12-22 by H178 (brain/HEAD_TO_HEAD.md): SOFT AHEAD; LOCAL NOT BETTER; RIGID NOT AHEAD; SOUND. Two physics-lab scenes, soft and rigid, on NeDO's released weights and Newton's rigid weights.",
+        what: "Soft bodies and rigid bodies as physics-lab scenes, using the two extra weight sets NeDO Web Sim ships.",
+        how: "physics/learned/nedoSoftBody.mjs, nedoRigid.mjs and nedoBodiesLab.mjs; tools/ship/headToHead178.mjs is the harness.",
+        why: "Keith asked for it with the tiled network and the GPU self-contact.",
+    },
+    {
+        id: "nedo-bodies-contact-and-gpu",
+        blocker: "OPEN",
+        what: "What H178 left out was contact between bodies and the GPU. The contact is in since H187 (a stack, a heap, one soft block on another) and H191 (boxes thrown together, a chain that piles up; hinged neighbours never touch, as in Newton's). Built and waiting on Greener: H188, the soft block's step on the card against L-BFGS in the same milliseconds. Still open after it: the rigid network on the GPU. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
+        how: "Grade by time as well as by count: give L-BFGS the milliseconds NeDO takes, on a real card with the network on the GPU. The soft body uses the cloth network unchanged, so H134's or H176's kernel serves it; the rigid network needs its own.",
+        why: "H178 counts iterations. Which solver the lab should default to depends on time.",
     },
     {
         id: "nedo-h114-training-on-8gb",
-        blocker: "HARDWARE -- waiting on Keith's Ubuntu (WSL) retest on Greener: torch 2.7.1 cu118 on Python 3.12, since the cu132 build lacks sm_61 for the GTX 1080; then Triton's check, the datasets (SMPL and the archives in NeDO's README) and prepare_data.",
+        blocker: "CLOSED 2026-12-20 by H114 and H171 (brain/HEAD_TO_HEAD.md): Greener's GTX 1080 trained all 500,000 steps (5 h 56 min); NOT WEIGHED on H96's reference, WEIGHED on H101's (8,966 of 9,000 converged). Reproduced weights are 1.07-1.20x the released weights' median gap at 5 iterations, and below matched XPBD in 9 of 9 arms.",
         what: "H114: NeDO's own trainer at batch size 4 on an 8 GB card. node tools/ship/headToHead114Cmd.mjs check lists what is missing.",
         how: "See H114's registration in brain/HEAD_TO_HEAD.md and the steps given in chat on 2026-12-17.",
         why: "Our own NeDO weights, graded against the released ones.",
@@ -1458,7 +1542,7 @@ export const NEXT_ROUNDS = [
         what: "Cutting a tetrahedral mesh along an arbitrary path -- Ruprecht-Muller (1998) edge-cut subdivision, so a surface separates the way a scalpel does rather than the way a thread snaps.",
         how: "The algorithm is 1998 published academic work, not any repository's IP: 11 deterministically generated equivalence classes of cutting template, a 6-bit edge mask looked up against ~64 entries, corner-peeling and optimal-apex coning. matthias-research/tet-cut is a from-scratch WebGL prototype of it with a Node regression twin -- the same 'hand-written pair, gate with a runnable twin' shape this tree uses -- and carries no licence, which does not matter for a published algorithm reimplemented from the paper.",
         why: "*** THE CAPABILITY IS GENUINELY ABSENT AND GENUINELY DIFFERENT FROM WHAT IS HERE. *** physics/xpbd/tear.js is a FAILURE RESPONSE, and says so in its own first line: 'tearing REMOVES constraints whose strain, measured against a snapshot, has exceeded a breaking threshold ... a tear is PERMANENT'. Removing constraints is not refining topology along a path, and fx/fracture/cellFracture.js (Voronoi) is not either. Nothing in the tree cuts.",
-        upstream: "A DEFORMABLE TETRAHEDRAL BODY, WHICH THIS TREE DOES NOT HAVE -- and the sweep that raised this assumed it does. Its words were that tet-cut 'pairs naturally with the volumetric soft-body constraints (volume.js, muscle.js, plastic.js) already built', and all three are edge- or surface-based: volume.js is ONE global pressure constraint over a closed TRIANGLE mesh whose 'tetrahedra' are the divergence-theorem signed tets used to integrate enclosed volume, not a mesh; muscle.js and plastic.js modulate per-constraint rest lengths. A grep for a deformable tet mesh across physics/, fx/ and world/ returns NOTHING. Tetrahedra appear in exactly two unrelated places: marching TETRAHEDRA in physics/mesh/marchingCubes.js (isosurface extraction) and finite-volume gradient reconstruction in physics/mesh/tetReconstruct.mjs (CFD). Ruprecht-Muller subdivides a tet mesh; there is none to subdivide, so the prerequisite is a tetrahedralised soft body with volumetric constraints -- a substantial piece this tree has never needed. Worth building the day something wants to be cut open rather than torn.",
+        upstream: "A DEFORMABLE TETRAHEDRAL BODY, WHICH THIS TREE DOES NOT HAVE -- and the sweep that raised this assumed it does. Its words were that tet-cut 'pairs naturally with the volumetric soft-body constraints (volume.js, muscle.js, plastic.js) already built', and all three are edge- or surface-based: volume.js is ONE global pressure constraint over a closed TRIANGLE mesh whose 'tetrahedra' are the divergence-theorem signed tets used to integrate enclosed volume, not a mesh; muscle.js and plastic.js modulate per-constraint rest lengths. A grep for a deformable tet mesh across physics/, fx/ and world/ returns NOTHING. Tetrahedra appear in exactly two unrelated places: marching TETRAHEDRA in physics/mesh/marchingCubes.js (isosurface extraction) and finite-volume gradient reconstruction in physics/mesh/tetReconstruct.mjs (CFD). Ruprecht-Muller subdivides a tet mesh; there is none to subdivide, so the prerequisite is a tetrahedralised soft body with volumetric constraints -- a substantial piece this tree has never needed. Worth building the day something wants to be cut open rather than torn. *** H178 (2026-12-22) BUILT ONE: *** physics/learned/nedoSoftBody.mjs holds a tetrahedral grid with a stable Neo-Hookean energy, on the CPU and for blocks only; nothing has tried to cut it.",
     },
     {
         id: "transvoxel-transition-cells",
@@ -4471,11 +4555,25 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-pop-on-blind",
-        blocker: "OPEN -- WAITS FOR A MEASUREMENT: a recording of LPLC2's voltage, or of the Giant Fiber's input from it, on a disc that pops on. Two terms were tried and neither works (see progress), and LPLC2's own calcium hardly answers such a disc (Klapoetke 2017 Extended Data Figure 4h: at most 6 percent of its response to a growing one), so the gap rests on Ache 2019 Figure S3B alone. Do not try a third term without one.",
-        progress: "2026-12-22 -- ONE TERM TESTED, NOT SUPPORTED (brain/FLY_LPLC2_ONSET_2026-12-22.md): an onset term fitted to T5's flash response answers the disc, but also a slow darkening the fly ignores, and moves the looms' peaks 75 to 159 ms late. The model is still blind to these discs. Next: a term that answers the sudden step and not the slow one, and hardly grows with size (Keith, 2026-12-23: do it). 2026-12-23 -- THAT TERM TESTED TOO, NOT POSSIBLE (brain/FLY_LPLC2_SUDDEN_2026-12-23.md): with a threshold and a levelling-off it takes the fly's sizes and ignores a slow darkening, but it delays the Giant Fiber's peak on looms, by 9 to 16 ms when each cell levels off and by 0, 2, 3 and 8 ms when the whole field does (the line was 5).",
+        blocker: "CLOSED 2026-12-23 by Part 152 (brain/FLY_RETINOTOPY_RF_WIP.md), recorded as a stated limit: the two registered responses to an appearance, fitted to Klapoetke 2017's calcium, do not fit it (miss 3.14 and 3.72 % against 1.0), make 0 % and 1 % of the Giant Fiber's share and cannot make S3B's shares at any size. The default is unchanged. Found twice before that: Part 122's run on line B (Part 131, 2026-12-11) and on main (Part 137, 2026-12-14). What is left: fly-lplc2-partial-growths and fly-lplc2-onset-reach.",
+        progress: "2026-12-22 -- ONE TERM TESTED, NOT SUPPORTED (brain/FLY_LPLC2_ONSET_2026-12-22.md): an onset term fitted to T5's flash response answers the disc, but also a slow darkening the fly ignores, and moves the looms' peaks 75 to 159 ms late. The model is still blind to these discs. Next: a term that answers the sudden step and not the slow one, and hardly grows with size (Keith, 2026-12-23: do it). 2026-12-23 -- THAT TERM TESTED TOO, NOT POSSIBLE (brain/FLY_LPLC2_SUDDEN_2026-12-23.md): with a threshold and a levelling-off it takes the fly's sizes and ignores a slow darkening, but it delays the Giant Fiber's peak on looms, by 9 to 16 ms when each cell levels off and by 0, 2, 3 and 8 ms when the whole field does (the line was 5). Two chats asked the same question on the same days by four different terms, and none of the four works.",
         what: "The model's right per-cell LPLC2 population gives nothing to a disc that pops on and holds: exactly 0 at every frame for discs of 10 to 90 degrees, 4.3e-4 at 5 (a loom at the same position: 9.9e11 to 1.8e12). The fly's LPLC2 share on the same discs is 1.1 to 1.7 mV from 20 degrees up (Ache 2019 Figure S3B, brain/ache2019FigS3BLineB.json). Layer 1 feeds the cells motion maps, and a held disc has no motion after its first frame.",
         how: "Register first: an onset (luminance-change) response for LPLC2's front end, with the fly figure it is fitted to named before any run -- not S3B, which Part 122 has used as the test -- and the test it must then pass fixed beforehand. Or, if Keith prefers, record the gap as a stated limit of the model and leave it.",
         why: "A model of LPLC2 that is blind to a stimulus the fly's LPLC2 answers by over a millivolt cannot be asked any question that stimulus poses; Part 122 was the first to ask one.",
+    },
+    {
+        id: "fly-lplc2-partial-growths",
+        blocker: "OPEN",
+        what: "The model's LPLC2 cells answer the middle of a disc's growth and too little of its beginning and end. A dark disc growing 5 to 20, 20 to 40, 40 to 60 and 60 to 80 degrees leaves the fly's cells at 40.4, 82.7, 42.5 and 2.0 % of their peak to 5 to 60 (Klapoetke 2017, brain/klapoetke2017FigED4.json); the model's right population leaves 6.5, 75.2, 16.9 and 0.1. Without the squaring of the output: 14.4, 70.3, 23.8, 0.3. Seen after Part 151's read, not graded.",
+        how: "Here, on the CPU (about 15 s for the four growths). Register first: the four ends as the fit, one change of the cell at a time (the output's exponent; the sub-fields' reach and overlap; the opposing inhibition's weight), and as held out the five silent stimuli and the looms' four peak times. brain/lplc2Onset.mjs already draws the stimuli and keeps the calcium. If something fits, ask Part 151's circles again with it.",
+        why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
+    },
+    {
+        id: "fly-lplc2-onset-reach",
+        blocker: "UPSTREAM -- needs a measurement this repository does not have: how long one LPLC2 cell's answer to a popped disc lasts (voltage, or a faster indicator than GCaMP6s), and how far off its centre a cell still answers one",
+        what: "Whether the cells' small calcium answer to an appearing disc (1.1 to 6.5 % of a growing one, Klapoetke 2017) can make the Giant Fiber's 1.1 to 1.7 mV (Ache 2019 Figure S3B). Handed to the model's coupling directly, a response peaking at 70 ms makes the fly's share at 20 and 30 degrees if 12 and 22 % of the cells answer as if centred, and at 60 and 90 only with nearly all of them or more; the same cells would also make a share at 5 and 10 degrees, where the fly has none (Part 152, after the read, not graded).",
+        how: "Look for whole-cell recordings of LPLC2 or its dendrites with discs that appear, or off-centre calcium for discs held in place. Then fix the duration and the reach from them and ask S3B again.",
+        why: "Those two numbers decide between a missing front end and two fly measurements that disagree. Part 151's registration assumed the second; its own run does not show it.",
     },
     {
         id: "abyssal-garden-seen-on-gpu",
@@ -6038,7 +6136,7 @@ export function lines() {
  *   `blocker: "HARDWARE" | "UPSTREAM"`  16 entries -- not a status at all, but the KIND of thing blocking
  *
  * The third is the one that bites. HARDWARE and UPSTREAM entries are OPEN -- browser-screenshot-floor needs
- * real devices, tet-cut needs a deformable tetrahedral body this tree does not have -- but neither word is
+ * real devices, tet-cut needed a deformable tetrahedral body this tree did not have (H178 has since built one) -- but neither word is
  * the word "OPEN", so a filter looking for it drops them silently.
  *
  * *** MEASURED, AND THE MEASUREMENT IS ON THE ROUND THAT FOUND IT. *** An answer to "what are the open
