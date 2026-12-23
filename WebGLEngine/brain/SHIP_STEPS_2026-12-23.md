@@ -85,3 +85,5 @@ The browser read was one run. The plain run was cut off by a two-hour limit on t
 The step went on reckoning by the shared record's 86 s, so it would have cut the gate off again: the limit and A's budget now take this box's own reading of a slow gate when that is the newer.
 
 **The plain step run whole, in its present form:** 125 gates in 28 min 47 s, 121 green, 4 red, no gate stopped at its limit. All four wait for the ship's rebuilds: inputSets, recordDrift, orreryFleet, and budgetExile (it runs orreryFleet, staleness and caseStudy live; the last two hold the page's gate count, 3099 against 3101).
+
+**A red keeps its output (round of 2026-12-23, asked by Keith).** gpuTimerAuto was red once and what failed is lost, because the step threw a gate's output away. Now a red's first three FAIL lines are printed under it (a crash or a stop at the limit: its last lines), and all of it is kept in `swek-afterverdict/` in the temp folder until that gate next runs. A green gate leaves nothing.
