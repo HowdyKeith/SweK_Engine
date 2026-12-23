@@ -54,6 +54,7 @@
 //   green count 1 | B12 due read as shallow 1 | B13 silent beside a red 1 | B14 never said to be due 1 | B15 the browser left running 1 | B16 a failed start throws 1 |
 //   B17 --write alone ignored 1 | B18 --browser takes --changed 1 | B19 the reds not kept 1
 //   B10, B15 and B16 at first CRASHED or HUNG this gate and named nothing: B10's row reads with ?. now, and the browser's row went to section 0, before any real command.
+//   2026-12-23: the record not saying what wrote it (recordProvenance named the first real one) 1.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -345,7 +346,7 @@ console.log("\n6. 2026-12-19 -- a gate that counts the gates, and (opt in) a gat
         st("158.0.8.9").state === "changed" && /158\.0\.8\.9/.test(st("158.0.8.9").line) && /153\.0\.1\.2/.test(st("158.0.8.9").line) && /afterVerdict\.mjs --browser --write/.test(st("158.0.8.9").line) && st("153.9.9.9").state === "same" && /x\/a-selfcheck/.test(st("153.9.9.9").line));
     ok("!! ...another platform's record does not answer for this one, and no browser is said, not taken for the same", st("153.0.1.2", "win32").state === "unrecorded" && st(null).state === "no-browser" && /NOT ASKED/.test(st(null).line) && AV.browserState({ version: "1.0", record: { platforms: {} }, platform: "linux" }).state === "unrecorded");
     const w2 = AV.withBrowserRead(rec, { version: "158.0.1.1", platform: "win32", at: "d", gates: 3, reds: ["b", "a"] });
-    ok("!! writing one platform's reading keeps the other's, and the reds are kept with it", w2.platforms.linux?.version === "153.0.1.2" && w2.platforms.win32.version === "158.0.1.1" && w2.platforms.win32.reds.join() === "a,b" && w2.platforms.win32.gates === 3);
+    ok("!! writing one platform's reading keeps the other's, the reds are kept with it, and the record says what wrote it", /^tools\/ship\/afterVerdict\.mjs/.test(w2.generatedFrom || "") && w2.platforms.linux?.version === "153.0.1.2" && w2.platforms.win32.version === "158.0.1.1" && w2.platforms.win32.reds.join() === "a,b" && w2.platforms.win32.gates === 3);
     const due = [{ gate: "(b)", kind: "browser", why: "BROWSER DUE" }], od = AV.outcome({ ungraded: due, total: 5 }), or = AV.outcome({ reds: [{ gate: "r" }], ungraded: due, total: 5 });
     ok("!! *** browser gates that are due keep the run from being a pass: exit 3, all 5 of the plan still green, and the reason said; beside a red it is exit 1 and still said ***", od.code === 3 && /^5 green, 1 NOT GRADED/.test(od.line) && /BROWSER DUE/.test(od.line) && !/shallow/.test(od.line) && or.code === 1 && /BROWSER DUE/.test(or.line), od.line + " | " + or.line);
     const src = fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8");

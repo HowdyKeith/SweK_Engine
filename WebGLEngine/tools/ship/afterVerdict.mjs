@@ -261,7 +261,7 @@ export function browserState({ version, record, platform = process.platform }) {
 
 /** The record with this platform's entry replaced. It says the gates were READ, and names the reds. */
 export function withBrowserRead(record, { version, platform = process.platform, at, gates, reds }) {
-    return { platforms: { ...(record?.platforms || {}), [platform]: { version, at, gates, reds: [...reds].sort() } } };
+    return { generatedFrom: "tools/ship/afterVerdict.mjs --browser --write", platforms: { ...(record?.platforms || {}), [platform]: { version, at, gates, reds: [...reds].sort() } } };
 }
 
 /** All the lists, joined, each gate with why it is on the plan and what the record says it costs. Sorted by path so two boxes print the same order.
