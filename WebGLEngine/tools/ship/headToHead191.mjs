@@ -71,6 +71,10 @@ export function gradientAt(scene) {
     return { error: bad / size, pressed, step };
 }
 
+/** A run's gaps as the record keeps them ({ g, meet: "0110.." } an arm), and back. */
+export const packed = (same) => ({ ...same, gaps: Object.fromEntries(Object.entries(same.gaps).map(([id, l]) => [id, { g: l.map((x) => x.g), meet: l.map((x) => (x.meet ? 1 : 0)).join("") }])) });
+export const unpacked = (same) => ({ ...same, gaps: Object.fromEntries(Object.entries(same.gaps).map(([id, { g, meet }]) => [id, g.map((v, i) => ({ g: v, meet: meet[i] === "1" }))])) });
+
 // ---------- grading ----------
 // r: { runs: { SCENE: { ARM: ownRun } }, same: { SCENE: sameProblems }, gradients: { SCENE: gradientAt }, without: { SCENE: m } }
 const pct = (v) => (100 * v).toFixed(2) + "%", mm = (v) => (1000 * v).toFixed(2) + " mm", sci = (v) => (v === null ? "n/a" : Math.abs(v) >= 0.001 ? v.toFixed(4) : v.toExponential(1));

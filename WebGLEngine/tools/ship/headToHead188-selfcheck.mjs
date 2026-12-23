@@ -52,7 +52,7 @@ ok("2c a model whose surface touches is refused", /no surface contact/.test(thro
 const p = packTets(small), T = small.volume.length, n = small.n, row = p.topo.slice(4 * T, 4 * T + n + 1), slots = p.topo.slice(4 * T + n + 1);
 ok("3 every corner of every tetrahedron is in its vertex's row, once", p.T === T && p.topo.length === 8 * T + n + 1 && row[0] === 0 && row[n] === 4 * T && new Set(slots).size === 4 * T && Array.from({ length: n }, (_, v) => v).every((v) => slots.slice(row[v], row[v + 1]).every((s) => small.tets[s] === v)) && small.tets.every((v, i) => p.topo[i] === v));
 ok("3b the rest inverses, volumes and material are the model's", p.rest.length === 10 * T && small.inv.every((v, i) => p.rest[i] === Math.fround(v)) && small.volume.every((v, i) => p.rest[9 * T + i] === Math.fround(v)) && new Uint32Array(p.uniforms)[0] === T && new Float32Array(p.uniforms)[1] === Math.fround(small.mu) && new Float32Array(p.uniforms)[2] === Math.fround(small.lambda));
-ok("3c two kernels, eight storage-and-uniform bindings, seven of them storage at most", J(TETS_ENTRIES) === J(["k_tets", "k_tgather"]) && TETS_ENTRIES.every((e) => TETS_WGSL.includes(`fn ${e}(`)) && (TETS_WGSL.match(/@binding\(\d\)/g) || []).length === 8 && (TETS_WGSL.match(/var<storage/g) || []).length === 6 && TWG === 64 && TETS_WGSL.split(`@workgroup_size(${TWG})`).length === 3);
+ok("3c two kernels, eight storage-and-uniform bindings, six of them storage, two uniform", J(TETS_ENTRIES) === J(["k_tets", "k_tgather"]) && TETS_ENTRIES.every((e) => TETS_WGSL.includes(`fn ${e}(`)) && (TETS_WGSL.match(/@binding\(\d\)/g) || []).length === 8 && (TETS_WGSL.match(/var<storage/g) || []).length === 6 && TWG === 64 && TETS_WGSL.split(`@workgroup_size(${TWG})`).length === 3);
 
 // ---- 4: equal time
 const curve = [[5, 1], [7, 1.4], [10, 2], [14, 5], [20, 4]];
@@ -102,7 +102,7 @@ const skip = headlessGpuSkipReason();
 if (skip) console.log("  ----  rows 8 to 8d NOT RUN: " + skip);
 else {
     configureVulkanIcd(); const { mod } = resolveWebgpu(), inst = mod.create([]), G = mod.globals || globalThis; globalThis.__h188gate = inst;
-    const dev = await (await inst.requestAdapter()).requestDevice({ requiredLimits: { maxStorageBuffersPerShaderStage: 8 } }), wrong = []; dev.onuncapturederror = (e) => wrong.push(e.error.message.slice(0, 200));
+    const dev = await (await inst.requestAdapter()).requestDevice(), wrong = []; dev.onuncapturederror = (e) => wrong.push(e.error.message.slice(0, 200));
     const R = makeNedoResident(dev, { manifest, bytes, network: "tiled", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
     const on = {}; for (const key of H.AGREE_ON) { const m = H.modelOf(H.CELLS.find((c) => c.key === key)); on[key] = await H.agreement(m, X.softForwards(m, weights), R, { every: 24, states: 3 }); }
     ok("8 one device step ends within 2e-6 m of the CPU's, falling, landing and squashed, soft and stiff", H.AGREE_ON.every((k) => on[k].length === 3 && on[k].every((v) => v > 0 && v <= H.AGREE)), J(on));

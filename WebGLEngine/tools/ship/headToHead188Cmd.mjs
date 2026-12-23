@@ -37,7 +37,7 @@ async function read() {
     const { mod } = resolveWebgpu(), inst = mod.create([]), G = mod.globals || globalThis; globalThis.__h188Instance = inst;
     const adapter = await inst.requestAdapter({ powerPreference: "high-performance" }), info = (adapter && adapter.info) || {}, name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed";
     if (!adapterIsHardware(name) && !SMOKE) { write({ round: "H188", adapter: name }); return exitCleanly(0); }
-    const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBuffersPerShaderStage: 8 } }), resident = makeNedoResident(dev, { manifest, bytes, network: "tiled", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
+    const dev = await adapter.requestDevice(), resident = makeNedoResident(dev, { manifest, bytes, network: "tiled", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
     const steps = Number(opt("--steps", H.STEPS)), repeats = Number(opt("--repeats", H.REPEATS)), only = opt("--only", null), jobs = [], r = { round: "H188", adapter: name, smoke: SMOKE, cpu: os.cpus()[0].model, node: process.version, agreement: {}, cells: {} };
     for (const c of H.CELLS) {
         if (only && !only.split(",").includes(c.key)) continue;

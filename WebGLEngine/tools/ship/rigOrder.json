@@ -301,6 +301,26 @@
    "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes."
   },
   {
+   "round": "188",
+   "priority": 7,
+   "hours": 0.3,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "is NeDO worth its time on a soft block: its step on the card against L-BFGS given the same milliseconds",
+   "note": "H188: soft blocks, NeDO on the card against L-BFGS in the same milliseconds. Close other GPU programs. About 10 minutes."
+  },
+  {
+   "round": "189",
+   "priority": 7,
+   "hours": 0.75,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "does the card's clock explain the slow steps, second by second, and does reading it bring the drop on",
+   "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes."
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

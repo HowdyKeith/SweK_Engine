@@ -25,5 +25,5 @@ if (!isMainThread) {
     })));
     for (const s of H.SCENES) r.runs[s] = Object.fromEntries(H.ARMS.map((id) => [id, r.runs[s][id]]));
     const checks = H.checksOf(r); console.log(H.report(r, checks).join("\n"));
-    if (mode === "read") fs.writeFileSync(at("brain/rig-results/head-to-head191.json"), JSON.stringify({ round: "H191", seconds: (Date.now() - t0) / 1000, node: process.version, verdict: H.verdictOf(r, checks), parts: H.partsOf(r), checks, ...r }, (k, v) => (k === "gaps" ? Object.fromEntries(Object.entries(v).map(([id, l]) => [id, { g: l.map((x) => x.g), meet: l.map((x) => (x.meet ? 1 : 0)).join("") }])) : v)));
+    if (mode === "read") fs.writeFileSync(at("brain/rig-results/head-to-head191.json"), JSON.stringify({ round: "H191", seconds: (Date.now() - t0) / 1000, node: process.version, verdict: H.verdictOf(r, checks), parts: H.partsOf(r), checks, ...r, same: Object.fromEntries(Object.entries(r.same).map(([s, v]) => [s, H.packed(v)])) }));
 }

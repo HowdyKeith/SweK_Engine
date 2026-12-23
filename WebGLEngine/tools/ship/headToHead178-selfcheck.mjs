@@ -13,6 +13,7 @@
 //     L-BFGS's transport [15 only: the minimiser still arrives, by other steps].
 //   lab: the other weights [16-20]; the solver switch restarts, rigid [18b*] and soft [17*]; a failed load hangs [19]; wrong drawing scale [18].
 //   (* got through the first gate.)
+// 2026-12-23, row 9f added with H191's pickReference: the tie rule dropped, its width ten times larger, a converged solve always preferred, the higher picked: all red [9f].
 // 2026-12-22, rows 14b added; the report's verdict blanked [14b]: red by name.
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -66,6 +67,9 @@ try { const w = H.worldOf("CHAIN"), s = R.rigidState(w), cfg = JSON.parse(text(D
   const g = R.rigidEnergy(w, p.start.pos, p.start.quat, p.ctx).grad, net = R.rigidNetwork(weights.rigid, R.rigidFeatures(body(g), s.past.map((v) => ({ gradient: body(v.gradient), direction: body(v.direction) })), new Uint8Array(6), w.object), w.graph, w.group, s.logScale);
   const by = Float64Array.from(q.flatMap((r, b) => [0, 3].flatMap((o, i) => R.rotate(r, Array.from(net.direction.subarray(6 * b + o, 6 * b + o + 3))).map((v) => v * Math.exp(net.logScale[i]))))), want = R.moved(p.start.pos, p.start.quat, by), past = s.past, got = R.rigidIterate(w, s, p, weights.rigid, 1);
   ok("9c. one iteration, put together by hand: every stored vector in its body's frame, a length and an angle scale, three past pairs carried from the last step", past.length === 3 && past.every((v) => v.gradient.some((x) => x !== 0)) && far(got.pos, want.pos) < 1e-15 && far(got.quat, want.quat) < 1e-15 && s.past[1] === past[0] && R.WINDOW === cfg.history_window && R.INITIAL_SCALE === cfg.initial_scale && R.INITIAL_SCALE === cfg.initial_rotational_scale && R.CARRY_RATIO === cfg.scale_carry_ratio && cfg.scale_response === "log_reciprocal" && net.logScale[0] !== net.logScale[1]); } catch (e) { ok("9c. one iteration can be put together by hand", false, String(e.message)); }
+{ const d = (b, a) => b.e - a.e, at = (e, converged) => ({ e, converged }), pick = (a, b) => H.pickReference([a, b], d), both = (a, b, want) => pick(a, b) === want && pick(b, a) === want;
+  const stalled = at(0, false), done = at(0.5 * H.EVEN_J, true), higher = at(3 * H.EVEN_J, true), low = at(-1, true), rough = at(1, false);
+  ok("9f. the reference is the lower of two solves; one that stalled gives way to one that converged only when they agree to EVEN_J, 1e-13 J (H191)", H.EVEN_J === 1e-13 && both(stalled, done, done) && both(stalled, higher, stalled) && both(low, done, low) && both(done, rough, done)); }
 { const w = H.worldOf("TUMBLE"), s = R.rigidState(w); s.follow = Float64Array.from([0, 0.5, 1]); const p = R.rigidProblem(w, s), drop = 9.81 / 240 ** 2; ok("9d. a body starts its step falling only as far as it followed gravity last time", [0, 0.5, 1].every((f, b) => Math.abs(p.start.pos[3 * b + 1] - s.pos[3 * b + 1] + f * drop) < 1e-15 && Math.abs(p.target.pos[3 * b + 1] - s.pos[3 * b + 1] + drop) < 1e-15)); }
 { const m = H.blockModel(H.SOFT.young.SOFT), s = H.softStart(m), nets = H.softForwards(m, weights); for (let k = 0; k < 2; k++) H.softAdvance(m, nets, s, "RELEASED", 5); const copy = () => structuredClone(s), a1 = copy(), b1 = copy(), c1 = H.softAdvance(m, nets, a1, "LBFGS", 0); step(b1, m, H.softContext(s.positions), { graph: nets.graph, energy: B.softEnergy, gradient: "exact", iterations: 0 });
   ok("9e. the L-BFGS arm starts where NeDO does, not at the free motion", far(a1.positions, b1.positions) === 0 && far(a1.positions, c1.inertial) > 1e-5); }

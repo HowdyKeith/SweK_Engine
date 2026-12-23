@@ -9023,3 +9023,27 @@ A change to H178's reference, in `pickReference`: of its two starts it kept the 
 The lab's "Rigid bodies" scene gets both worlds whatever the verdict: the contact is the same for both solvers.
 
 **Predictions.** Checks pass 93%. LETS NOTHING THROUGH 60%. HOLDS THE HINGES 50%. KEEPS MOMENTUM 40%. AHEAD ON KNOCK 45%, ON PILE 65%.
+
+## Round H191, RESULT (run 2026-12-23 on this box's CPU, 91 s)
+
+**Verdict: NEDO LETS NOTHING THROUGH; NEDO HOLDS THE HINGES; NOT: NEDO KEEPS MOMENTUM; NOT: NEDO AHEAD IN CONTACT ON KNOCK; NEDO AHEAD IN CONTACT ON PILE.** All five checks hold: gradients 1.2e-9 or better, the reference converged on 180 of 180 and 299 of 300 steps, lowest gap -3.2e-13, 56 and 149 steps in contact, 144 and 66 mm deep without the contact, and the step run to its end keeps the sideways momentum to 5.2e-9.
+
+| At 5 / 10 / 20 iterations | NeDO | L-BFGS | run to its end |
+|---|---|---|---|
+| KNOCK, median gap in contact | 0.0018 / 5.6e-5 / 1.1e-7 | 0.0024 / 3.4e-5 / 1.7e-10 | |
+| KNOCK, worst step's gap | 1.0 / 0.75 / 0.032 | 0.11 / 0.026 / 0.0010 | |
+| KNOCK, sideways momentum strays by | 17.9% / 2.3% / 0.71% | 1.5% / 0.37% / 0.05% | 5.2e-7% |
+| KNOCK, deepest overlap, mm | 4.86 / 1.15 / 0.30 | 1.39 / 0.23 / 0.31 | 0.32 |
+| PILE, median gap in contact | 0.063 / 0.044 / 0.023 | 0.144 / 0.105 / 0.040 | |
+| PILE, deepest overlap, mm | 0 / 0 / 0 | 20.9 / 13.8 / 0.21 | 2.34 |
+| PILE, widest hinge opening, mm | 2.68 / 2.01 / 2.20 | 24.0 / 10.2 / 2.51 | 2.93 |
+
+- **Hinges are where NeDO earns its place.** On the falling chain it is 2.3x closer at 5 and at 10 iterations, its hinges stay as tight as the converged run's, and no link goes into another. L-BFGS at 10 iterations opens a hinge by a centimetre and lets links 14 mm into each other. H178's hanging chain said the same without contact.
+- **Loose boxes are where it does not.** As on H178's loose boxes, L-BFGS is closer at 10 and 20 iterations, and far closer on the hard steps, the ones in which the boxes hit.
+- **NeDO does not conserve momentum.** Its network gives each body its own move, and nothing makes the moves of two bodies that push on each other cancel. At 10 iterations the boxes gain or lose 2.3% of their sideways momentum in the air, at 5 iterations 18%. L-BFGS strays six to twelve times less at the same count.
+- **The piles are not one fall.** Each own run falls its own way: links touch in 146 of 300 steps of the converged run, in 33 of NeDO's at 10 iterations and 21 of L-BFGS's. So "no link into another" is NeDO's on a run that asked for it less often. The gaps are free of this: every arm answered the same 300 steps.
+- **Links joined by a hinge still pass through each other** at the joint, as in Newton's.
+
+**Predictions:** checks pass (93%) yes; LETS NOTHING THROUGH (60%) yes; HOLDS THE HINGES (50%) yes; KEEPS MOMENTUM (40%) no; AHEAD ON KNOCK (45%) no; ON PILE (65%) yes.
+
+**In the lab:** "Rigid bodies" gets both scenes, "thrown together" and "chain in a pile", and its text no longer says that the loose boxes pass through each other.

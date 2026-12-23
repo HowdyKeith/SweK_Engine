@@ -218,7 +218,7 @@ export function chainWorld(links = 6, height = 1.6) {
     return rigidWorld(Array.from({ length: links }, (_, i) => ({ half: [x, y, y], density: 1000, pos: [x + 2 * x * i, height, 0] })),
         Array.from({ length: links }, (_, i) => ({ parent: i - 1, child: i, axis: i % 2 ? [0, s, -s] : [0, 0, -1], parentAnchor: i ? [x, 0, 0] : [0, height, 0], childAnchor: [-x, 0, 0] })));
 }
-/** Three loose boxes, turned, dropped apart from each other on the floor. They pass through each other: H178's scene, kept as it ran. */
+/** Three loose boxes, turned, dropped apart from each other on the floor: H178's scene, kept as it ran. Contact between bodies is off, and no two of them ever come within reach of each other (H191). */
 export const tumbleWorld = () => rigidWorld([[0.07, 0.07, 0.07], [0.1, 0.04, 0.06], [0.05, 0.1, 0.05]].map((half, i) => ({ half, density: 1000, pos: [0.35 * (i - 1), 0.3, 0], quat: expq([0.5 + 0.3 * i, 0.2, 0.6 - 0.4 * i]) })), [], { floor: true });
 
 // H187: boxes that touch each other. Newton's law and margins (2.5 mm a shape) on the floor and between boxes.
