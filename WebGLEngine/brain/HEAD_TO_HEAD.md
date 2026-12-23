@@ -8023,3 +8023,39 @@ Any failure: NOT WEIGHED. **Verdict:** H100's four parts, as H114 registered the
 
 **Predictions.** W and all checks pass 75%. Given that: every median gap equals H114's record to the four printed digits 80%; C 3 OF
 3 85%; D 9 OF 9 90%.
+
+## Round H179, REGISTERED 2026-12-23 -- does strong Ir94e run away because of v783 or because of the model, and fig. 3 on the figures' own connectome
+
+(Numbers H172 to H178 are used by other branches. Backlog `fly-ir94e-runaway-v630`; Keith, 2026-12-23: "lets do all 4, in the order you suggest".)
+
+**Why.** H170 was NOT WEIGHED: with sugar 200 + Ir94e 200 some of its 10 seeds ran away on FlyWire v783. The paper's figures used v630. H164
+showed that Shiu et al.'s own Brian2 code can run away on v783 too, with other neurons. This round asks which it is, seed by seed.
+
+**Data.** Shiu et al.'s repository at commit 91bdd1e7, both connectomes, hash-pinned and kept outside the tree. Read before registering, no
+simulation run: v630 has 127,400 neurons and 14,687,178 connections; all 21 sugar, 21 bitter and 18 Ir94e neurons of the figure notebook and
+its MN9 (720575940660219265) are in it. v783 has 138,639 and 15,091,983; 20, 20 and 18 are in it. The lists are the notebook's own (cell 23).
+
+**Arms** (1 s, 10,000 steps, the port on Brian2's refractory rule, 30 seeds 0-29, the paper's own number of trials).
+* PORT v630: all 28 cells of fig. 3 that H170 read, 840 trials. PORT v783: sugar 60, 100, 140, 200 alone and with Ir94e 200, 240 trials.
+* SHIU'S CODE (model.py unmodified, Brian2 2.10.1; the paper's environment names 2.5.1), on each connectome: sugar 60 and 200 with Ir94e 200, 30
+  seeds; sugar 60 and 200 alone, 10 seeds. 160 trials.
+
+**What a runaway is.** A trial whose whole-brain spike count is above 5 times the mean of the sugar-alone arm at the same sugar rate, on the same
+connectome and the same simulator. Every trial's count is recorded.
+
+**Checks (any failure: NOT WEIGHED).** V1 the pinned hashes and the counts above. V2 every voltage finite (port). V3 every arm complete.
+V4 no sugar-alone trial is itself a runaway. V5 the port's v783 seeds 0-9 give H170's MN9 counts exactly.
+
+**Verdicts.** Runaways are counted over the four sugar + Ir94e 200 arms (120 trials) for the port and over two arms (60) for Shiu's code.
+* RUNS AWAY ON V630: at least 3 of 120. RUNS AWAY ON V783: at least 3 of 120.
+* V783 TIPS IT: more on v783 than on v630 by Fisher's exact test, two-sided, at 5 percent.
+* SHIU'S CODE DOES IT TOO: at least 3 of its 60 on v783.
+* **The answer:** V783 if RUNS AWAY ON V783 and V783 TIPS IT and not RUNS AWAY ON V630; THE MODEL if RUNS AWAY ON V630 and SHIU'S CODE DOES IT TOO; else UNDECIDED.
+* FIG 3 on v630: H170's rule and bars unchanged (at least 23 of 28 cells within the larger of 10 Hz and 25 percent; IR94E SPARES STRONG SUGAR at 40 and 25 Hz).
+  Every seed is scored, runaways included, because the notebook leaves none out; the score without them is reported beside it.
+
+**Predictions.** P1 the port runs away in 4 to 20 of 120 on v783: 75%. P2 RUNS AWAY ON V630: 55%. P3 V783 TIPS IT: 30%. P4 SHIU'S CODE DOES IT TOO: 85%.
+P5 port and Shiu's code differ by Fisher's test at 5 percent on the shared 60 trials of v783: 15%. P6 FIG 3 MATCHES on v630: 80%. P7 its RMS error is below H170's 6.8 Hz: 75%. P8 IR94E SPARES: 75%.
+
+**Seen before registering.** H170's results, its two high arms' mean spike counts and MN9 counts (seeds 0-9 on v783), and H164's Brian2 trials.
+Nothing has been simulated on v630.
