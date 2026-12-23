@@ -64,10 +64,10 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     // v4825 -- "orb" right after "blob", as asked: thirteen.
     // 2026-12-21 -- "ultron" (the OpenUltron neural orb) right after "orb", the two orbs together: fourteen.
     // 2026-12-23 -- "visi" (joshkim456/visi's face) right after "ultron", before the heavy ones: fifteen.
-    // 2026-12-23 -- "stickman" and "person" (vendor/emotes) after RobotExpressive, which stays choice 4: seventeen.
-    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,stage3d,gauges3000,blobgpu";
-    ok("!! seventeen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Full stage, Gauges 3000, WebGPU Blobulator",
-       MODES.length === 17 && MODES.map((m) => m.id).join(",") === ORDER,
+    // 2026-12-23 -- "stickman" and "person" (vendor/emotes) after RobotExpressive, which stays choice 4: seventeen. "duet" (two of them talking) before the full stage, whose place in the tail is asked for: eighteen.
+    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,duet,stage3d,gauges3000,blobgpu";
+    ok("!! eighteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, two avatars, Full stage, Gauges 3000, WebGPU Blobulator",
+       MODES.length === 18 && MODES.map((m) => m.id).join(",") === ORDER,
        MODES.map((m) => m.id).join(" -> ") + " — the download-cost modes still sit after the cheap avatar " +
        "slots, so a stray click lands on something cheap rather than starting a 12 MB download");
     // *** THE CHAIN IS DERIVED FROM MODES RATHER THAN RETYPED, AND THAT IS NOT CIRCULAR. *** nextMode walks

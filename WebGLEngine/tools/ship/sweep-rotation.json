@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-23T21:52:58.670Z",
+ "at": "2026-12-23T22:29:39.249Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -4324,6 +4324,12 @@
    "at": "2026-10-19T16:02:57.620Z"
   },
   {
+   "gate": "tools/ship/avatarDuet-selfcheck.mjs",
+   "ms": 9488,
+   "code": 0,
+   "at": "2026-12-23T22:29:21.280Z"
+  },
+  {
    "gate": "tools/ship/avatarFraming-selfcheck.mjs",
    "ms": 23784,
    "code": 0,
@@ -4336,6 +4342,12 @@
    "code": 0,
    "priorMs": 20008,
    "at": "2026-10-14T17:20:19.116Z"
+  },
+  {
+   "gate": "tools/ship/avatarVoice-selfcheck.mjs",
+   "ms": 6602,
+   "code": 0,
+   "at": "2026-12-23T22:29:11.614Z"
   },
   {
    "gate": "tools/ship/avatarZWander-selfcheck.mjs",
@@ -6902,6 +6914,12 @@
    "code": 0,
    "priorMs": 105,
    "at": "2026-09-20T18:02:53.070Z"
+  },
+  {
+   "gate": "tools/ship/humanoidRig-selfcheck.mjs",
+   "ms": 17799,
+   "code": 0,
+   "at": "2026-12-23T22:29:39.249Z"
   },
   {
    "gate": "tools/ship/img2three-selfcheck.mjs",

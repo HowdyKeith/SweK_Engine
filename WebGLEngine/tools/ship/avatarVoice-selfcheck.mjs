@@ -4,6 +4,8 @@
 // the mouth is (ui/mouthLevel.mjs) and the engine's own moods (ui/engineMoods.mjs), each taken the whole way through server.html to an avatar.
 // Run: node tools/ship/avatarVoice-selfcheck.mjs (about half a minute; two headless pages at once). No voice is heard: section 3 stands in for the
 // browser's speech, and hands the measured voice a tone in place of what /tts/speak renders.
+// Broken on copies 2026-12-23, each caught: the AI's move ignored, the level not relayed, a game won twice, a mouth open all the time, muting that leaves the
+// sound playing, old live lines kept.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

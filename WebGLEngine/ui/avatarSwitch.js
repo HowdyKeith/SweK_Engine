@@ -129,6 +129,9 @@ export const MODES = [
     { id: "heerich", label: "🧊", title: "Heerich voxel avatar — the loaded GLB voxelized and drawn as colored voxel-art SVG (rebuilds every ~0.7s)", kind: "frame",
       src: "/heerich-avatar.html?glb=RobotExpressive&embed=1", heavy: "rebuilds the voxel CSG and re-renders to SVG every ~0.7s",
       needs: "/GPU_Assets/RobotExpressive.glb" },
+    // 2026-12-23 -- two figures at once: the left one is the AI, the right one listens and joins in.
+    { id: "duet", label: "\ud83d\udc65", title: "Two avatars \u2014 the AI and a listener who nods along, with a high five when the news is good", kind: "frame",
+      src: "/avatar-duet.html?embed=1", needs: "/vendor/emotes/pack/Emotes.glb" },
     // v4033 -- Keith: "the last avatar choice, can we swap out the gauges and avatar scene, and swap in the
     // WebGPU gauges and avatar we already made? I think that is called Avatar3000." The page is gauges3000.html
     // ("Gauges 3000" in its own demo:title -- close enough a name that the swap is unambiguous): a WebGPU

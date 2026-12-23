@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 532,
+ "count": 534,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -190,6 +190,13 @@
    "t": "SweK &middot; Atlantis host",
    "d": "The vendored Atlantis (noniv, MIT), a garden city at golden hour drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "avatar-duet.html",
+   "t": "SweK &middot; Two Avatars Talking",
+   "d": "Two rigged figures hold a conversation, each voiced by an AI you pick, with gestures and moves they do together: a high five, a duel, a spar.",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -2675,6 +2682,13 @@
    "t": "- ledger reports (for human eyes)",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "rig-avatar.html",
+   "t": "SweK &middot; Rig a Model",
+   "d": "Give a standing figure that has no skeleton one of its own: joints found from its shape, eight moves to try, then save it as an avatar.",
+   "g": "recentnew",
    "p": 0
   },
   {

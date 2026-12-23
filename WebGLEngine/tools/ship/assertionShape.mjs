@@ -1097,8 +1097,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-23: +1 gate, aiFeeling, the same shape: 3097/3062/3011/2896 -> 3098/3063/3012/2897; distinctDefinitions 67 held. Read off the census.
     // 2026-12-23: +1 gate, visiAvatar, the same shape: 3096/3061/3010/2895 -> 3097/3062/3011/2896; distinctDefinitions 67 held. Read off the census.
     // 2026-12-23: +1 gate, avatarBodies, the same shape: 3098/3063/3012/2897 -> 3099/3064/3013/2898; distinctDefinitions 67 held. Read off the census.
-    gates: 3099, usesOk: 3064, definesOk: 3013, importsOk: 0,
-    distinctDefinitions: 67, nameFirst: 2898, condFirst: 100, unknownSignature: 66,
+    // 2026-12-23: +3 gates, avatarVoice, avatarDuet and humanoidRig, the same shape: read off the census.
+    gates: 3102, usesOk: 3067, definesOk: 3016, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2901, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

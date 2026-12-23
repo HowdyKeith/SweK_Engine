@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Two Avatars Talking</title>
+<meta name="demo:title" content="Two Avatars Talking" />
+<meta name="demo:desc" content="Two rigged figures hold a conversation, each voiced by an AI you pick, with gestures and moves they do together: a high five, a duel, a spar." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  html,body { margin:0; height:100%; background:#0b0f16; overflow:hidden; color:#dbe6f5; font:14px system-ui,sans-serif; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .bubble { position:absolute; width:min(32vw,320px); padding:9px 12px; border-radius:12px; background:#17212ff2; border:1px solid #33465f; line-height:1.35; transform:translate(-50%,-100%); opacity:0; transition:opacity .2s; pointer-events:none; }
+  .bubble.on { opacity:1; } .bubble b { display:block; font-size:12px; color:#9fb6d3; }
+  #bar { position:absolute; left:0; right:0; bottom:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f1622ee; border-top:1px solid #223149; }
+  #bar input[type=text] { flex:1 1 220px; min-width:0; } #bar label { display:flex; gap:5px; align-items:center; color:#a9bbd2; }
+  #bar input, #bar select, #bar button { font:inherit; font-size:14px; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 9px; } #bar button { cursor:pointer; } #bar button:disabled { opacity:.45; cursor:default; }
+  #say { position:absolute; left:0; right:0; top:12px; text-align:center; color:#ffb4a8; }
+  html[data-embed="1"] #bar { display:none; } html[data-embed="1"] .bubble { display:none; }
+</style>
+<script>if (new URLSearchParams(location.search).get("embed") === "1") document.documentElement.setAttribute("data-embed", "1");</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="bubble" id="b0"></div><div class="bubble" id="b1"></div>
+<div id="say" role="status"></div>
+<div id="bar">
+  <input id="topic" type="text" aria-label="What they talk about" value="whether robots should have hobbies" />
+  <label>Ada <select id="ai0"></select></label><label>Bo <select id="ai1"></select></label>
+  <label>lines <input id="turns" type="number" min="2" max="12" value="6" style="width:52px" /></label>
+  <label><input id="voice" type="checkbox" checked /> aloud</label>
+  <button id="go">Let them talk</button><button id="stop" disabled>Stop</button><button id="demo" title="A short scene that needs no AI">Demo</button>
+  <select id="stunt" aria-label="Something to do together"><option value="">together…</option></select>
+</div>
+<script type="module">
+// avatar-duet.html -- 2026-12-23. Two of vendor/emotes's figures (Kevin Ngo, MIT) in conversation: ui/duet.mjs is who speaks and what they are told, this
+// page is the bodies. Embedded in ui/avatarSwitch.js's panel (?embed=1) the left one is the AI, with the signals every avatar gets, and the right one listens.
+// THE PAIRED CLIPS ONLY MEET AT THEIR OWN DISTANCE, a different one for each: vendor/emotes/pack/catalog.json says how far apart, so the two step to it first.
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { clone } from "/vendor/three/jsm/utils/SkeletonUtils.js";
+import { createDuet, CAST, TOGETHER } from "/ui/duet.mjs";
+import { PROVIDERS, explain } from "/ui/aiFeeling.mjs";
+import { rigLook, feelingRgb } from "/ui/avatarFeelings.mjs";
+import { attachAiSignals } from "/ui/avatarSignals.mjs";
+import { createTextMouth } from "/ui/mouthLevel.mjs";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, embed = document.documentElement.dataset.embed === "1", TALK_APART = 1.55, OPEN = 0.5;   // radians each turns toward the viewer while talking
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), quick = new URLSearchParams(location.search).get("quick") === "1";
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+renderer.outputColorSpace = THREE.SRGBColorSpace; scene.background = new THREE.Color(0x0b0f16); scene.add(new THREE.HemisphereLight(0xdfeaff, 0x2a2f3a, 2.2));
+{ const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(4, 5, 1); scene.add(sun); const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64), new THREE.MeshStandardMaterial({ color: 0x182130, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor); }
+
+let apart = TALK_APART, wantApart = TALK_APART, open = OPEN, wantOpen = OPEN; const both = [];
+/** One figure: a held standing pose under everything, and one clip at a time over it. */
+function figure(root, clips, i) {
+    const mixer = new THREE.AnimationMixer(root), rest = mixer.clipAction(clips[0]); rest.play(); rest.paused = true; rest.time = 0;
+    const head = root.getObjectByName("head"), spine = root.getObjectByName("spine_02"), names = clips.map((c) => c.name); let now = null;
+    return {
+        root, head, names, mouth: 0, nod: 0, feeling: null,
+        play(name) {
+            const clip = clips.find((c) => c.name === name); if (!clip) return 0;
+            const a = mixer.clipAction(clip.name === clips[0].name ? (this.first ||= clip.clone()) : clip).reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.setEffectiveWeight(1).play();
+            if (now && now !== a) now.crossFadeTo(a, 0.2, false); else rest.crossFadeTo(a, 0.2, false); now = a; this.doing = name; this.until = performance.now() + clip.duration * 1000; return clip.duration * 1000;
+        },
+        step(dt, t) {
+            if (now && performance.now() > this.until) { rest.reset(); rest.paused = true; rest.setEffectiveWeight(1).play(); now.crossFadeTo(rest, 0.25, false); now = null; this.doing = null; }
+            mixer.update(dt); this.nod *= Math.exp(-3 * dt);
+            head.rotateZ(0.02 * Math.sin(t * 0.9 + i * 2) + 0.13 * this.mouth + 0.22 * this.nod * Math.sin(t * 9)); spine.rotateZ(0.012 * Math.sin(t * 1.4 + i));   // the figure has no face: the voice is in the head
+            const s = i ? -1 : 1; root.position.z = s * apart / 2; root.rotation.y = s * (Math.PI / 2 - open);
+        },
+    };
+}
+let spacing = {};
+async function load() {
+    const [gltf, cat] = await Promise.all([new GLTFLoader().loadAsync("/vendor/emotes/pack/Emotes.glb"), fetch("/vendor/emotes/pack/catalog.json").then((r) => r.json())]);
+    spacing = Object.fromEntries(cat.emotes.filter((e) => e.type === "pair").map((e) => [e.id, e.spacing]));
+    for (const i of [0, 1]) {
+        const root = clone(gltf.scene); root.traverse((o) => { o.frustumCulled = false; if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(i ? 0x9cc4ff : 0xffd9ae)); o.userData.own = o.material.color.clone(); } });
+        scene.add(root); both.push(figure(root, gltf.animations, i));
+    }
+}
+/** Something the two do together. Resolves when they are back where they talk. */
+async function together(name, who = 0) {
+    if (!spacing[name]) return; wantApart = spacing[name]; wantOpen = 0; await wait(500);
+    const ms = Math.max(both[who].play(name + "A"), both[1 - who].play(name + "B")); data.together = name;
+    await wait(ms + 150); wantApart = TALK_APART; wantOpen = OPEN; data.together = ""; await wait(300);
+}
+function wear(f, feeling, move) {
+    f.feeling = feeling; const look = rigLook(feeling, [], f.names, move); if (look.clip >= 0) f.play(f.names[look.clip]);
+}
+
+/** Says a line in its own voice, or shows it for as long as it takes to read. */
+let cut = null;
+function speak(who, text) {
+    const f = both[who], mouth = createTextMouth(text, 1.05), other = both[1 - who];
+    return new Promise((done) => {
+        let timer = 0, over = false; const end = () => { if (over) return; over = true; clearInterval(timer); clearTimeout(limit); f.mouth = 0; cut = null; done(); };
+        const start = () => { mouth.start(performance.now()); clearInterval(timer); timer = setInterval(() => { f.mouth = mouth.level(performance.now()); if (Math.random() < 0.008) other.nod = 1; }, 33); };
+        const readMs = quick ? 60 : 900 + text.length * 62; let limit = 0; cut = () => { try { speechSynthesis.cancel(); } catch (e) {} end(); };
+        const voices = $("voice").checked && window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)) : null;
+        if (!voices) { start(); limit = setTimeout(end, readMs); return; }
+        const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; if (voices.length > 1) u.voice = voices[who ? voices.length - 1 : 0]; u.pitch = who ? 0.8 : 1.25;
+        u.onstart = start; u.onboundary = (e) => mouth.boundary(e.charIndex || 0, performance.now()); u.onend = u.onerror = end;
+        limit = setTimeout(end, readMs * 2 + 4000);   // a browser with no voice installed never calls back
+        speechSynthesis.speak(u);
+    });
+}
+const bubble = (who, text) => { const b = $("b" + who); b.replaceChildren(); if (text) { const n = document.createElement("b"); n.textContent = CAST[who].name; b.append(n, text); } b.classList.toggle("on", !!text); };
+const AI = (who) => $("ai" + who).value;
+const duet = createDuet({
+    async ask(who, system, prompt) {
+        try { const res = await fetch("/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: AI(who), prompt, system }) }); if (!res.ok) return { ok: false, error: "the bridge answered HTTP " + res.status }; const r = await res.json(); return r && r.ok ? r : { ok: false, error: explain(r && r.error, AI(who)) }; }
+        catch (e) { return { ok: false, error: "the bridge did not answer (" + ((e && e.message) || e) + ")" }; }
+    },
+    async say(who, l) { data.line = `${who}:${l.feeling || ""}:${l.move || ""}:${l.together || ""}`; bubble(1 - who, null); bubble(who, l.text); wear(both[who], l.feeling, l.move); await speak(who, l.text); },
+    async act(name, who) { bubble(0, null); bubble(1, null); await together(name, who); },
+    onThink(who, on) { if (on) { bubble(who, "…"); bubble(1 - who, null); } },
+});
+let busy = false;
+async function perform(fn) {
+    if (busy) return; busy = true; data.busy = "1"; $("say").textContent = ""; $("stop").disabled = false; $("go").disabled = $("demo").disabled = $("stunt").disabled = true;
+    const r = await fn(); if (r && r.error) $("say").textContent = "They stopped: " + r.error;
+    bubble(0, null); bubble(1, null); for (const f of both) f.feeling = null; busy = false; data.busy = ""; $("stop").disabled = true; $("go").disabled = $("demo").disabled = $("stunt").disabled = false;
+}
+$("go").onclick = () => perform(() => duet.run($("topic").value.trim() || "the weather", +$("turns").value || 6)); $("demo").onclick = () => perform(() => duet.demo());
+$("stop").onclick = () => { duet.stop(); if (cut) cut(); };
+$("stunt").onchange = () => { const k = $("stunt").value; $("stunt").value = ""; if (k) perform(() => together(TOGETHER[k])); };
+{ let was = null; try { was = localStorage.getItem("voxelengine.sttProvider"); } catch (e) {} for (const who of [0, 1]) { for (const p of PROVIDERS) $("ai" + who).add(new Option(p, p)); $("ai" + who).value = PROVIDERS.includes(was) ? was : "gemini"; } }
+for (const [k, label] of [["highfive", "high five"], ["lefthanging", "left hanging"], ["duel", "duel"], ["fistbump", "fist bump"], ["puppet", "puppet"], ["spar", "spar"]]) $("stunt").add(new Option(label, k));
+
+// in the panel: the left one is the AI. The other nods along, answers a big feeling, and joins in the happiest one.
+const ANSWER = { angry: "NotMe", startled: "JumpScare", disdainful: "Swoon", deflated: "SlowClap" };
+const ai = attachAiSignals({
+    async feeling(f) { if (!both.length || busy) return; if (f === "delighted" && !ai.move) return perform(() => together("HighFlyers")); wear(both[0], f, ai.move); if (ANSWER[f]) { await wait(1400); if (ai.feeling === f && !busy) both[1].play(ANSWER[f]); } },
+    move(m) { if (m && both.length && !busy) wear(both[0], ai.feeling, m); }, talking(on) { if (!on && both.length && !busy) both[0].mouth = 0; },
+});
+
+const tmp = new THREE.Vector3(), colour = new THREE.Color(), felt = new THREE.Color(); let last = 0;
+function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0), t = ms / 1000; last = ms; if (document.hidden) return;
+    const w = innerWidth, h = innerHeight, bar = embed ? 0 : $("bar").offsetHeight; if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) || cam.userData.h !== h) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.userData.h = h; cam.aspect = w / h; }
+    const need = Math.max(1.3 * h / Math.max(120, h - bar), 1.45 / cam.aspect), dist = need / Math.tan(cam.fov * Math.PI / 360); cam.position.set(dist, 1.35, 0); cam.lookAt(0, 1.08, 0); cam.setViewOffset(w, h, 0, bar / 2, w, h); cam.updateProjectionMatrix();
+    const k = 1 - Math.exp(-9 * dt); apart += (wantApart - apart) * k; open += (wantOpen - open) * k;
+    if (embed && both.length && ai.talking && !busy) { both[0].mouth = ai.mouth(0.5 + 0.5 * Math.sin(t * 13)); if (Math.random() < 0.01) both[1].nod = 1; }
+    both.forEach((f, i) => {
+        f.step(dt, t); const rgb = feelingRgb(f.feeling); f.root.traverse((o) => { if (o.isMesh) { colour.copy(o.userData.own); if (rgb) colour.lerp(felt.setRGB(...rgb), 0.45); o.material.color.lerp(colour, k * 0.6); } });
+        f.head.getWorldPosition(tmp); tmp.y += 0.3; tmp.project(cam); $("b" + i).style.left = Math.max(w * 0.17, Math.min(w * 0.83, (tmp.x * 0.5 + 0.5) * w)) + "px"; $("b" + i).style.top = (0.5 - tmp.y * 0.5) * h + "px";
+    });
+    renderer.render(scene, cam);
+}
+load().then(() => { both.forEach((f) => f.step(0, 0)); requestAnimationFrame(frame); data.duet = "ready"; window.duet = { both, together, run: duet }; }).catch((e) => { data.duet = "failed"; $("say").textContent = "The figures could not be loaded: " + ((e && e.message) || e); });
+</script>
+</body>
+</html>
