@@ -254,7 +254,6 @@ export async function runLoopAA(o) {
             if (held[0] || held[1]) setHeld([false, false]); else if (was) sendState("changes");
             const gone = book.interrupt(lastRecT);
             if (gone) bookBall(gone, lastRecT);
-            inputs.reset(); sampler.seg++; pulse.lastN = null; kick.lastN = null;   // no speed is read across it
         };
         // one record: the book, the trace, the player's want through the coil rule
         const take = (tMs, raw, allowPlay) => {
