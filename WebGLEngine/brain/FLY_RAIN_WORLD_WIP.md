@@ -314,3 +314,12 @@ For LOOM, the same tree's flight in still air says when: **kept** is a spike wit
 | C2 | the card flies tree 301's SWAY at 10 m/s, LOOM at 5 m/s and PERCH at 5 m/s: each fires if the key's does, and not if not | 75 % |
 
 Run once by `tools/ship/flySwayRun.mjs`; the record is committed unread and read once; no bound moves after that. **What it will not say:** that a real fly on a twig panics in a breeze. Flies sit in the wind all day. If the model does fire there, it is the model that lacks something a fly has.
+
+### 4.5 Seen and settled between the registration and the run
+
+No forecast, bound or set of 4.3 and 4.4 has moved. Written before the run:
+
+* **Practice flights with the real code, tree 1 and 4 (not registered).** From the ground at 10 m/s, and at 5 m/s in 10 mm/h: silent. From the perch at 5 m/s: 14 and 18 of 60 frames with a spike. A predator from the crown's edge at 5 m/s: escaped. **A predator coming to the perch in still air: escaped, at 50 degrees**, so S13 is no longer blind.
+* **Mended before the run, all in how the tree is drawn or grown:** pieces of the trunk now reach a little into the next one (a bright seam showed between them); a twig is no thicker than the limb it leaves; a leaf seen nearly edge-on spread its share too wide (the look's spot on it is a slanted ellipse, not a box);
+  and the card works out each pixel's direction from the pixel, not from corners that a card snaps to a fraction of one.
+* **The physics holds against the textbook** (gate `swayTree-selfcheck`): a rod made by hand rocks at a cantilever's 3.516 / 2 pi sqrt(E I / m L^4) within 1.5 % and bends by w L^4 / 8 E I within 3 %.

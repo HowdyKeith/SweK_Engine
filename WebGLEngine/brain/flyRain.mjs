@@ -57,17 +57,18 @@ export function withRings(E, bd, W, near) { const v = Float64Array.from(bd.value
 export const fallSteps = (len, flat) => Math.max(1, Math.min(64, Math.ceil(len / Math.sqrt(flat * flat + 0.25) / (1.5 * DEG))));
 /**
  * The drops of the frame that starts at time t, laid over cell values: each drop covers its own solid angle for its share of the frame and shows `dropGrey`. A drop behind the predator (`ball`) is hidden. `gain` multiplies every
- * drop's effect (set STRONGER; 1 is the rain as it is). Returns new values.
+ * drop's effect (set STRONGER; 1 is the rain as it is). `through` (brain/flySway.mjs): what stands before the drops, { slabOf, slabs, clear, front }: for each cell and slab, the share of the view still open in front of it and the light of what is in front.
+ * Returns new values.
  */
-export function withRain(E, P, rain, t, values, { gain = 1, exposure = R.GARDEN.exposure, ball = null, lit = 1 } = {}) {
-    const out = Float64Array.from(values), cd = E.eye.dirs, p = {};
+export function withRain(E, P, rain, t, values, { gain = 1, exposure = R.GARDEN.exposure, ball = null, lit = 1, through = null } = {}) {
+    const out = Float64Array.from(values), cd = E.eye.dirs, p = {}, wx = rain.wind ? rain.wind[0] * exposure : 0, wz = rain.wind ? rain.wind[1] * exposure : 0;
     for (let i = 0; i < rain.n; i++) {
-        R.dropAt(rain, i, t, p); const r = rain.D[i] / 20, len = rain.v[i] * exposure, dx = p.x - P.eye[0], dz = p.z - P.eye[2], flat = Math.sqrt(dx * dx + dz * dz), m = fallSteps(len, flat);
+        R.dropAt(rain, i, t, p); const r = rain.D[i] / 20, len = rain.v[i] * exposure; let dx = p.x - P.eye[0], dz = p.z - P.eye[2], flat = Math.sqrt(dx * dx + dz * dz); const x0 = dx, z0 = dz, m = rain.wind ? fallSteps(Math.sqrt(len * len + wx * wx + wz * wz), flat) : fallSteps(len, flat);
         for (let s = 0; s < m; s++) {
-            const y = p.y - (len * (s + 0.5)) / m; if (y < 0) break;
+            const y = p.y - (len * (s + 0.5)) / m; if (y < 0) break; if (rain.wind) { dx = x0 + (wx * (s + 0.5)) / m; dz = z0 + (wz * (s + 0.5)) / m; flat = Math.sqrt(dx * dx + dz * dz); }
             const dy = y - P.eye[1], d = Math.sqrt(flat * flat + dy * dy), w = [dx / d, dy / d, dz / d]; if (ball) { const h = R.hitBall(ball, P.eye, w); if (h > 0 && h < d) continue; }
-            const f = V.toFly(P, w), omega = (gain * 2 * Math.PI * (1 - Math.cos(Math.asin(Math.min(1, r / d))))) / m, grey = R.dropGrey(w[1], lit);
-            for (const c of E.patches[patchOf(f)]) { const q = f[0] * cd[3 * c] + f[1] * cd[3 * c + 1] + f[2] * cd[3 * c + 2]; if (q < E.cutCos) continue; const th = Math.acos(q > 1 ? 1 : q); out[c] += ((omega * Math.exp(-E.k4 * th * th)) / E.coneArea) * (grey - values[c]); }
+            const f = V.toFly(P, w), omega = (gain * 2 * Math.PI * (1 - Math.cos(Math.asin(Math.min(1, r / d))))) / m, grey = R.dropGrey(w[1], lit), slab = through ? through.slabOf(d) : 0;
+            for (const c of E.patches[patchOf(f)]) { const q = f[0] * cd[3 * c] + f[1] * cd[3 * c + 1] + f[2] * cd[3 * c + 2]; if (q < E.cutCos) continue; const th = Math.acos(q > 1 ? 1 : q), o = c * (through ? through.slabs : 0) + slab; out[c] += ((omega * Math.exp(-E.k4 * th * th)) / E.coneArea) * (through ? through.clear[o] * grey - (values[c] - through.front[o]) : grey - values[c]); }
         }
     }
     return out;

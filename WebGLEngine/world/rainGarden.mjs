@@ -61,18 +61,23 @@ export const speedOf = (D) => 100 * Math.max(0.5, 9.65 - 10.3 * Math.exp(-0.6 * 
 /** Drops in a cubic metre between dMin and dMax. */
 export const dropsPerCubicMetre = (R) => { const L = slopeOf(R); return (G.n0 / L) * (Math.exp(-L * G.dMin) - Math.exp(-L * G.dMax)); };
 /**
- * The rain at `R` mm/h (0 for none) from a seed: a fixed set of drops, each falling round and round through the box at its own speed and landing somewhere new each time. Returns { R, seed, n, D (mm), v (cm/s), phase }.
+ * The rain at `R` mm/h (0 for none) from a seed: a fixed set of drops, each falling round and round through the box at its own speed and landing somewhere new each time. Returns { R, seed, n, D (mm), v (cm/s), phase, wind }.
+ * wind: null, or [x, z] in cm/s, how fast every drop drifts as it falls (it lands where it would have landed without).
  */
-export function makeRain(R, seed = 1) {
+export function makeRain(R, seed = 1, wind = null) {
     need("makeRain", "R (mm/h)", R, 0, 200);
-    if (!Number.isInteger(seed)) throw new Error(`makeRain: seed ${seed} -- a whole number`);
+    if (!Number.isInteger(seed)) throw new Error(`makeRain: seed ${seed} -- a whole number`); if (wind) for (const x of wind) need("makeRain", "wind (cm/s)", x, -5000, 5000);
     const vol = Math.pow((2 * G.rainHalf) / 100, 2) * (G.rainTop / 100), n = R > 0 ? Math.round(dropsPerCubicMetre(R) * vol) : 0, D = new Float64Array(n), v = new Float64Array(n), phase = new Float64Array(n);
     if (n) { const L = slopeOf(R), e0 = Math.exp(-L * G.dMin), e1 = Math.exp(-L * G.dMax); for (let i = 0; i < n; i++) { D[i] = -Math.log(e0 + (e1 - e0) * hash3(i, 1, seed)) / L; v[i] = speedOf(D[i]); phase[i] = hash3(i, 2, seed); } }
-    return { R, seed, n, D, v, phase };
+    return { R, seed, n, D, v, phase, wind: wind && (wind[0] || wind[1]) ? [wind[0], wind[1]] : null };
 }
 const placeX = (rain, i, k) => (2 * hash3(i, k + 11, rain.seed + 3) - 1) * G.rainHalf, placeZ = (rain, i, k) => (2 * hash3(i, k + 11, rain.seed + 5) - 1) * G.rainHalf;
-/** Drop i at time t: where it is at the START of a frame ({ x, y, z }); over the frame it falls v x exposure straight down. */
-export function dropAt(rain, i, t, out = {}) { const c = (t * rain.v[i]) / G.rainTop + rain.phase[i], k = Math.floor(c); out.x = placeX(rain, i, k); out.z = placeZ(rain, i, k); out.y = G.rainTop * (1 - (c - k)); return out; }
+const wrap = (x) => x - 2 * G.rainHalf * Math.floor((x + G.rainHalf) / (2 * G.rainHalf));
+/** Drop i at time t: where it is at the START of a frame ({ x, y, z }); over the frame it falls v x exposure, straight down or drifting with rain.wind. A drop that drifts out of one side of the box comes in at the other. */
+export function dropAt(rain, i, t, out = {}) {
+    const c = (t * rain.v[i]) / G.rainTop + rain.phase[i], k = Math.floor(c); out.x = placeX(rain, i, k); out.z = placeZ(rain, i, k); out.y = G.rainTop * (1 - (c - k));
+    if (rain.wind) { const left = out.y / rain.v[i]; out.x = wrap(out.x - rain.wind[0] * left); out.z = wrap(out.z - rain.wind[1] * left); } return out;
+}
 /** Calls f(x, z, D, time) for every drop that lands in (t0, t1]. */
 export function landings(rain, t0, t1, f) {
     for (let i = 0; i < rain.n; i++) {

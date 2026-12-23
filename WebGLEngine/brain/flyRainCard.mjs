@@ -12,6 +12,7 @@ import * as B from "./flyEyeToFrame.mjs";
 import * as R from "../world/rainGarden.mjs";
 import { flashFor, STORM_RUNS } from "./flyStorm.mjs";
 import { lightAt } from "../world/stormLight.mjs";
+import { swayScene } from "./flySway.mjs";
 
 /** createRainEye({ gpu, eye (flyEyeView.makeEye()), P, size }) -> { garden, values(P, world, opts, also), destroy() }: values draws the world (setWorld's), reads the 757 cells back, and lets `also(enc)` add passes to the same submit. */
 export async function createRainEye({ gpu, eye, P = V.makePose(), size = 256 } = {}) {
@@ -41,4 +42,8 @@ export async function cardStorm(E, job, { only = null, rain: falling = true } = 
     const rows = flightRows("alone", { frames: STORM_RUNS.frames }), P = V.makePose(), rain = falling && job.R > 0 ? R.makeRain(job.R, job.seed) : null, water = job.R > 0 ? R.makeWater(R.steadyFilm(job.R)) : null, t0 = RAIN_RUNS.start, values = [], f = job.storm ? flashFor(P, job.seed, job.storm, STORM_RUNS.strike) : null;
     for (const k of only || rows.keys()) { const t = t0 + k * B.STIM.step, L = f ? lightAt(f, t, t + B.STIM.step) : null; values.push(await E.values(P, { water, rain, t, flash: L && { ...L, segs: f.segs } }, { t: t0 })); }
     return { rows, values, flash: f };
+}
+/** A registered flight with the tree (brain/flySway.mjs's job) drawn by the card. `only`: just these frames; `rain: false`: the wet ground without the drops; `tree: false`: the same flight, the eye where it would be, with the tree not drawn. */
+export async function cardSway(E, job, { only = null, tree = true, rain = true } = {}) {
+    const A = swayScene(V.makePose(), job), values = []; for (const k of only || A.rows.keys()) { const { t, P, parts, ball } = A.at(k); values.push(await E.values(P, { water: A.water, rain: rain ? A.rain : null, t, tree: tree ? parts : null }, { t: A.t0, ball })); } return { rows: A.rows, values };
 }
