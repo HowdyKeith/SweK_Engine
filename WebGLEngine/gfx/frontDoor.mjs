@@ -416,6 +416,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ev/shipDebris.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
     Object.freeze({ module: "physics/md/maxwellSpeed.mjs", why: "2026-12-23 -- reached through physics/thermal/blackbody.mjs." }),
     Object.freeze({ module: "ui/logMoves.mjs", why: "2026-12-23 -- reached through ui/swekRobot.js: the engine's own events that move an avatar, merged with the avatars that answer the AI." }),
+    Object.freeze({ module: "render/wetGround.mjs", why: "2026-12-23 -- reached from main.js, render/voxelrenderer.js and render/rainbowScene.js: the ground darkens and shines while it is wet (Round WG)." }),
+    Object.freeze({ module: "render/groundCover.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js, and through render/vegetation.js, render/mossPatches.js and render/rootArchLandmark.js: grass, moss, trees, decor and the root arch are drawn only where the ground under them is drawn. Measured against the walk of main.js before it (785 -> 786), the one module in the difference." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

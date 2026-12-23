@@ -992,6 +992,14 @@ ${WET_GROUND_FS}
                  count: vertsArr.length / 3 };
     }
 
+    // Is this chunk's ground on screen? It has to be in the list render() was last given AND have a mesh with
+    // something in it. A chunk whose data has loaded but whose mesh is still being built shows nothing, and
+    // neither does one the world has dropped, though its old mesh stays in the Map until the orphan sweep.
+    // Whatever stands on the ground asks this before it is drawn (render/groundCover.mjs).
+    hasGround(key) {
+        return !!this._chunkMap?.has(key) && this.meshes.get(key)?.count > 0;
+    }
+
     // PATCH-VR4 -- public eviction: free a chunk's GPU mesh by key ("cx,cz").
     // Wired to ChunkStreamer.onChunkUnloaded in main.js; also safe to call
     // from the console (window.renderer?.removeChunkMesh?.("3,-2")).

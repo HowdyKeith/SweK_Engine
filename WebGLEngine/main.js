@@ -7212,6 +7212,7 @@ import { MarchingCubesDemo }  from "./simulation/MarchingCubesDemo.js";   // rou
 import { AquariumDemo }      from "./simulation/AquariumDemo.js";       // v1378 — tank + MC sea floor + sea creatures
 import { OpenSeaDemo }       from "./simulation/OpenSeaDemo.js";        // v1380 — open-water reuse of AquaticLife
 import { DungeonKit }       from "./simulation/DungeonKit.js";        // v1388 — modular-model dungeon (KayKit/Kenney)
+import { onDrawnGround } from "./render/groundCover.mjs";   // what stands on the ground is drawn only where the ground is
 import { makeKitScatter }   from "./simulation/KitScatter.js";       // v1403 — folder-driven prop scatter
 import { gridFromAscii, gridFromImage } from "./simulation/DungeonLayout.js";   // v1405 — import map layouts
 import { blendMorphPositions, listMorphTargets, weightsFromMap, applyMorphToVBO, resetMorphVBO } from "./gpu/morphTargets.js";   // v1391/1394 — blendshapes
@@ -9719,7 +9720,8 @@ window.autoFog = {
 };
 window.drawDistance = {
     get: () => world.gridRadius,
-    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))); try { world.growGrid?.(r); } catch {} world.gridRadius = r; _lastFogRadius = -1; return r; },
+    // growGrid takes how many rings to ADD. Given the radius itself, picking 8 loaded 15 rings and picking 6 loaded 13.
+    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogRadius = -1; return r; },
 };
 let _lastFogRadius = -1;
 setInterval(() => {
@@ -9788,6 +9790,14 @@ try {
         rootArchLandmark.enabled = false;
     }
 } catch {}
+
+// What stands on the ground is drawn only where the ground is drawn (render/groundCover.mjs). A chunk whose mesh is
+// not built yet, or that the world has dropped, takes its grass, moss, trees, decor and scattered props with it, so
+// far ones do not hang in the sky. Kaiju, civilians, vehicles and anything in the air are left alone, and so is a
+// stage that hides the ground on purpose.
+const _hasGround = (key) => renderer.hasGround(key);
+const _isPlanted = (id) => treeSpawner.isPlanted(id) || !!window.biomeDecorPool?.isPlanted(id) || !!window.kitScatter?.isPlanted(id);
+const _overGround = (ents) => _stageHidesBackground() ? ents : onDrawnGround(ents, _isPlanted, _hasGround, world.chunkSize);
 
 // v419 — WAD Doom sprite billboard renderer. Draws window._wadBillboards
 // (a BillboardManager, set when a WAD is voxelized in Doom mode) as
@@ -13738,7 +13748,7 @@ window._stage = {
     _floorId: null,
     _floorTopY: null,        // v677 — swimmer helper reads this in isolation mode
     enter(opts = {}) {
-        this.leave();
+        this._clear();
         window._demoIsolation = "exclusive";
         const ids = new Set();
         if (opts.floor !== false) {
@@ -13765,11 +13775,18 @@ window._stage = {
         if (id != null && window._isolationShowIds) { window._isolationShowIds.add(id); this._ids.push(id); }
     },
     active() { return window._demoIsolation === "exclusive"; },
-    leave() {
+    _clear() {
         for (const id of this._ids) { try { router.exec({ type: "entity:despawn", id }); } catch {} }
         this._ids = []; this._floorId = null;
         window._isolationShowIds = null;
-        if (window._demoIsolation === "exclusive") window._demoIsolation = "active";
+    },
+    leave() {
+        this._clear();
+        if (window._demoIsolation !== "exclusive") return;
+        window._demoIsolation = "active";
+        // The world is on show again, so its ground follows the camera again: start-up and the demo switcher had stopped it.
+        let optedOut = false; try { optedOut = localStorage.getItem("voxelengine.streamer.disabled") === "1"; } catch {}
+        if (!optedOut) chunkStreamer.setEnabled(true);
     },
 };
 window.blank = () => {
@@ -14227,7 +14244,7 @@ if (window.ai) {
     // v1403 — scatter GLB props from a GPU_Assets folder onto the world (placeholders
     // until you import the kit). spaceProps() rings the lunar-lander pad with KayKit
     // Space Base Bits; cityHouses() drops KayKit City Builder houses on the terrain.
-    window.kitScatter = makeKitScatter({ router: window.router, assetLoader, heightAt: (x, z) => { try { return world._heightAt ? world._heightAt(x, z) : 1; } catch { return 1; } } });
+    window.kitScatter = makeKitScatter({ router, assetLoader, heightAt: (x, z) => { try { return world._heightAt ? world._heightAt(x, z) : 1; } catch { return 1; } } });
     window.spaceProps = (o = {}) => window.kitScatter.scatter({ folder: "Space", cx: Math.round(camera.position.x), cz: Math.round(camera.position.z), count: o.count ?? 20, radius: o.radius ?? 70, minR: o.minR ?? 16, scale: o.scale ?? 1, ...o });
     window.cityHouses = (o = {}) => window.kitScatter.scatter({ folder: "city", cx: Math.round(camera.position.x), cz: Math.round(camera.position.z), count: o.count ?? 28, radius: o.radius ?? 90, minR: o.minR ?? 6, scale: o.scale ?? 1, ...o });
     // v1404 — Characters (KayKit Adventurers) as people / defenders, Nature as trees.
@@ -30355,8 +30372,8 @@ function loop(t, xrFrame) {
         window._wadAnimator.tick(t);
     }
 
-    // v332 — chunk streaming. Cheap early-return when disabled.
-    chunkStreamer.tick();
+    // v332 — chunk streaming. Cheap early-return when disabled, and while a stage hides the ground.
+    chunkStreamer.tick(!_stageHidesBackground());
 
     // v430 — spread hydraulic-erosion tile generation across frames,
     // ahead of the camera, so crossing into a new 128-unit tile no longer
@@ -31402,6 +31419,7 @@ function loop(t, xrFrame) {
             // v418 — grass after opaque terrain, before transparent water.
             // Atmosphere-matched to the terrain renderer's sun + fog.
             vegetation.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31413,6 +31431,7 @@ function loop(t, xrFrame) {
             });
             // v4076 — moss after grass, same fog/sun so it fades into the horizon identically.
             mossPatches.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31421,6 +31440,7 @@ function loop(t, xrFrame) {
             // v4077 — the root/arch landmark, same fog/sun. Its own render() is a no-op once placed except for
             // one static draw call -- no rebuild, no rescatter, unlike the ground covers above it.
             rootArchLandmark.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31440,7 +31460,7 @@ function loop(t, xrFrame) {
         // Round 203 — advance reveal animations before snapshotting transforms.
         birthSpawner.update(performance.now());
         if (entityRenderer) {
-            const allEntities = _filterStageEntities(renderBridge.getVisibleEntities());
+            const allEntities = _overGround(_filterStageEntities(renderBridge.getVisibleEntities()));
             const consumedByMesh = entityMeshRenderer.render(allEntities, camera);
             const cubeEntities = consumedByMesh.size > 0
                 ? allEntities.filter((e) => !consumedByMesh.has(e.id))
@@ -31542,7 +31562,7 @@ function loop(t, xrFrame) {
                 //     depth pass (same fall-through as color pass).
                 // Both reuse already-built VAOs + instance buffers.
                 if (entityRenderer?.renderDepth) {
-                    const allEntities = renderBridge.getVisibleEntities();
+                    const allEntities = _overGround(renderBridge.getVisibleEntities());
                     const meshShadowCasters = [];
                     const cubeShadowCasters = [];
                     for (const e of allEntities) {
@@ -31641,6 +31661,7 @@ function loop(t, xrFrame) {
         // rendered at all ("is there grass?" — yes, it just wasn't shown).
         if (!_stageClean) {
             vegetation.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31652,6 +31673,7 @@ function loop(t, xrFrame) {
             // v4076 — moss, same fog/sun as grass. See the primary-viewport call above for why this exists
             // as a second call site at all (v442's note): the normal single-view path renders here too.
             mossPatches.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31659,6 +31681,7 @@ function loop(t, xrFrame) {
             });
             // v4077 — the root/arch landmark, same second call site as moss above.
             rootArchLandmark.render(camera, t / 1000, {
+                hasGround: _hasGround,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31711,7 +31734,7 @@ function loop(t, xrFrame) {
         profEnd("render.debris+markers");
         if (entityRenderer) {
             profStart("render.entities");
-            const allEntities = _filterStageEntities(renderBridge.getVisibleEntities());
+            const allEntities = _overGround(_filterStageEntities(renderBridge.getVisibleEntities()));
             const consumedByMesh = entityMeshRenderer.render(allEntities, camera);
             const cubeEntities = consumedByMesh.size > 0
                 ? allEntities.filter((e) => !consumedByMesh.has(e.id))
