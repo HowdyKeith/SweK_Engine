@@ -6025,7 +6025,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet-skills",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-JET-SKILLS.md): two, three and four jets against ace gunners and two against middle ones, the page's jets and gunners as they are now, all four starts; seeds 11701-11828; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JET-SKILLS.md, RESULT): ace gunners stop the two jets the page sets (31 of 512 bombers down) and three jets give them an even fight (246, fair from every start); four are too many head-on (4 of 128 survive). Two jets are too many for middle gunners (413), as the page says. Setting three jets while ace is picked is Keith's call",
         what: "The page sets two jets whatever the gunners' skill. On practice seeds ace gunners now stop two jets (7 of 128 bombers down) and three make it a fight (52); middle gunners lose 101 of 128 to two.",
         how: "Registered: sixteen arms at 128 seeds, no engine or page change; whether ace gunners stop two jets, whether three or four are fair against them, which is evener, and whether two are too many for middle gunners, by rules written first.",
         why: "Picking a skill in the gunners box can end the fight before it starts, and the page does not say so.",

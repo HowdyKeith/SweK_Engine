@@ -85,3 +85,38 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** `perfect` and `green` with the rule are not flown: on practice seeds the first loses no bomber to two jets and the second loses nearly every one. `perfect` against three or four jets was not tried. Nor are the networks behind any sight but `green`, one jet, or five.
 
 **Cost:** 2048 fights of up to 300 s, about three minutes. The tool will be `tools/ship/bomberJetSkills.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-jet-skills.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberJetSkills.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 4 of the 16 fights. Twenty-six sabotages went red by name and are in the gate's header; one first went unnoticed, and the gate was extended before the round. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| ACE2: 2 jets, `ace` (the page) | 11 (117) | 3 (125) | 3 (125) | 14 (114) | **31** | no |
+| **ACE3: 3 jets, `ace`** | 49 (79) | 42 (86) | 101 (27) | 54 (74) | **246** | **yes** |
+| ACE4: 4 jets, `ace` | 86 (42) | 88 (40) | 124 (4) | 84 (44) | 382 | no |
+| MIDDLE2: 2 jets, `middle` (the page) | 106 (22) | 107 (21) | 85 (42) | 115 (13) | **413** | no |
+
+**THE READINGS:**
+1. **ACE GUNNERS STOP TWO JETS:** 31 of 512 bombers down.
+2. **THREE JETS GIVE THEM A FIGHT.** Closest: head-on, 27 surviving where 12 are needed.
+3. **NOT SHOWN** (head-on: 4 survive).
+4. **THREE IS THE EVENER NUMBER:** 246 of 512 is 10 from even, 382 is 126 from it.
+5. **TWO JETS ARE TOO MANY FOR MIDDLE GUNNERS:** 413 of 512 down.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the page could set three jets while `ace` is picked, as it sets the trainers' number by who flies them and who is at the guns. A number set after would stay. 2 is nowhere near a limit, so nothing waits for a confirmation.
+- **3 is not shown:** four jets leave `ace` gunners almost nothing head-on.
+- **5 is shown:** the box's word on `middle` holds against today's jets: they bring down 81% of bombers. It says nothing of `ace`, whose gunners stop two jets 94 times in 100.
+- **With three jets, head-on is the bomber's worst start by far,** 101 of 128 down, and the other starts lean to the bomber, 42 to 54. In all it is even; start by start it is not as alike as the opening gunners' fight (AIM, 61 to 81).
+- **Only the rule was at the guns.** What a trained hand does behind the `ace` sight was not flown.
+- Changing the page is Keith's call.
+
+**Expectations against the outcome:**
+- Readings 1 (99), 2 (93), 4 (80) and 5 (74): shown.
+- Reading 3 (64): **not shown,** and it failed as expected if it did, on too few surviving head-on (85).
+- No arm unflyable (95): held.
