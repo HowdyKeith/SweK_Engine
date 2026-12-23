@@ -8944,3 +8944,47 @@ If the checks pass, the lab takes each option whose NEVER COST part reads YES.
 **In the lab:** both NEVER COST parts read YES, so the lab's self-contact binding takes both options. The binding without self-contact has no search, and writing ahead was not measured on it, so it stays as it was.
 
 **Predictions:** checks pass (85%) yes; BOXES ARE WORTH IT (65%) no; MOST OF THE SEARCH IS GONE (75%) no; BOXES NEVER COST (90%) yes; WRITING AHEAD IS WORTH IT (70%) yes; WRITING AHEAD NEVER COSTS (90%) yes; TOGETHER, A FIFTH OFF (60%) yes; WHAT IS LEFT IS WAITING (60%) yes.
+
+## Round H188, REGISTERED 2026-12-23 -- on a soft body, is NeDO on the card closer than L-BFGS given the same milliseconds?
+
+**Why.** H178 and H187 found NeDO closer than L-BFGS at the same iteration count on the soft blocks, and said why that settles little: a NeDO step cost 85-145 ms on this box's CPU against L-BFGS's 1-5. A count is not a price. This round gives both the same time on one machine: NeDO's whole step on the GTX 1080, L-BFGS on that machine's CPU.
+
+**What is new.**
+- `physics/learned/nedoResidentTets.mjs`: the tetrahedra's gradient on the device, so `nedoResident.mjs` steps a soft model whole (tiled network, released weights, commands written ahead). On this box's emulated GPU one device step from the CPU run's own state ends within 3.8e-7 m of the CPU's step, over 28 states of three blocks.
+- `flatSoft` (`nedoSoftBody.mjs`): the soft energy with nothing allocated and each point's deformation kept for the next question. The same numbers bit for bit as H178's, and L-BFGS runs 2 to 3.4 times faster on it, so L-BFGS is timed on its own work and not on ours.
+
+**What runs.** Greener. Four blocks, H178's drop, 90 steps of 1/300 s: **SOFT** (5 cells a side, 216 vertices, 30 kPa), **STIFF** (the same, 600 kPa), **SOFT8** (8 cells, 729 vertices), **SOFT12** (12 cells, 2,197 vertices). A step's time is the wall time of the awaited step; an arm runs its 90 steps five times back to back after a warm-up run, each step takes the median of its five times, and the arm's time is their mean. Timing comes first, alone on the machine; the grading after it.
+1. NeDO on the device at 5, 10 and 20 iterations is timed.
+2. L-BFGS is timed at 5, 7, 10, 14, 20, 28, 40, 56, 80, 112 and 160 iterations (stopping once it takes twice NeDO-20's time).
+3. For each NeDO arm L-BFGS gets the count whose time, read off that curve by straight lines between its points and rounded down, is NeDO's. That arm (**EQUAL-5, -10, -20**) is timed too. Below the curve's first point it gets 5 iterations, which is then more time than NeDO had.
+4. NeDO's CPU step at 10 iterations is timed on SOFT and STIFF, for the record.
+5. Every arm's own run is graded as in H178, against a converged minimiser of each step's problem: every step for the small blocks, every third for SOFT8, every sixth for SOFT12.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm finite over its 90 steps, and NeDO's five runs end bit for bit alike. (3) One device step from each of ten states of a CPU NeDO run (every ninth step) ends within 2e-6 m of the CPU's step, on SOFT and STIFF. (4) The reference converges on at least 99.5% of each block's graded steps, and no gap is below -1e-6. (5) Each EQUAL arm's own time is within 15% of its NeDO arm's, unless it sits at either end of the curve.
+
+**Parts.**
+- **NEDO AHEAD AT EQUAL TIME ON SOFT, ON STIFF, ON SOFT8, ON SOFT12:** NeDO-10's median gap is below EQUAL-10's.
+- **REAL TIME:** NeDO-10's step takes at most 1/300 s on SOFT and on STIFF.
+- **SAFE:** no tetrahedron turns inside out in any NeDO-10 run.
+If the checks pass, the lab's soft block takes the device step where it runs NeDO and nothing touches.
+
+**Predictions.** Checks pass 75%. AHEAD ON SOFT 80%, ON STIFF 65%, ON SOFT8 88%, ON SOFT12 88%. REAL TIME 80%. SAFE 92%.
+
+**Not asked.** L-BFGS on the card, which nobody here has written; a verdict against it is a verdict against the CPU's. Contact between blocks (H187's scene) stays on the CPU.
+
+## Round H189, REGISTERED 2026-12-23 -- is a slowed step the card's clock, bin by bin, and does reading the clock bring the drop on?
+
+**Why.** H185 was NOT WEIGHED: with gaps the card dropped its clock at its own moment, so a mix read by `nvidia-smi` and the same mix unread disagreed. Looked at afterwards, pass time x SM clock stayed within 15% of the cell's median in 103 of 108 five-second bins. That was found, not asked. Here it is asked, on fresh runs long enough to drop, and the reading is tested as a cause by itself.
+
+**What runs.** Greener's GTX 1080, H185's arm and its cells HANG 5, HANG 20 and TWIST 20. Per cell, each run after 10 s of settling back to back: one **BUSY** (30 s, back to back, clock read), then three pairs of **GAP30** (30 ms spun before each step) for 90 s, one read and one unread, the order swapped from pair to pair and from cell to cell, then one **LAB** (the lab's per-iteration path before each step) for 90 s, read. About 40 minutes.
+
+A bin is five seconds; its pass and clock are medians. A bin counts if it has at least 3 stamped steps, and for the clock at least 3 readings. A bin is SLOW if its pass is at least 1.5 x the median of its cell's BUSY bins.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter with time stamps, and `nvidia-smi` answers. (2) Every run took its time, finite, on its pins. (3) Every run ends step 100 bit for bit where BUSY does. (4) Every read GAP30 and LAB run has at least 100 readings. (5) In each BUSY every counted bin's product is within 15% of the cell's BUSY median.
+
+**Parts.**
+- **THE DROP COMES BACK:** at least half of the 18 GAP30 runs have a slow bin.
+- **THE CLOCK EXPLAINS IT:** of the counted bins of the read GAP30 and LAB runs, at least 90% have pass x SM clock within 15% of their cell's BUSY median. NOT ASKED with fewer than 10 slow bins among them.
+- **READING DOES NOT BRING IT ON:** the time to a run's first slow bin (90 s if none), median of the nine read against the nine unread, differs by at most 15 s, and the numbers of runs that drop by at most 3.
+
+**Predictions.** Checks pass 75%. THE DROP COMES BACK 85%. THE CLOCK EXPLAINS IT 60% (TWIST 20's slowest bins ran 20-30% over in H185, where the memory clock was down too). READING DOES NOT BRING IT ON 55%.

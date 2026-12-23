@@ -105,6 +105,54 @@ export function softDifference(model, xa, xb, ctx) {
     }
     return s;
 }
+/** The same energy, gradient and difference as softEnergy (gradient "exact") and softDifference, bit for bit, with nothing allocated per tetrahedron and
+ *  each point's F kept for the next question about it (H188: a solver timed on them is timed on its own work). Not for a model whose surface touches.
+ *  flatSoft(model)(ctx) -> { evaluate(x), difference(a, b) }, the bench lbfgs takes. */
+export function flatSoft(model) {
+    if (model.touch) throw new Error("nedoSoftBody: flatSoft has no surface contact");
+    const T = model.volume.length, { tets, inv, volume, mu, lambda } = model, slot = () => ({ x: new Float64Array(3 * model.n), F: new Float64Array(9 * T), J: new Float64Array(T), full: false }), slots = [slot(), slot()], shift = mu / lambda;
+    const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+    const at = (x) => {
+        for (let k = 0; k < 2; k++) if (slots[k].full && same(slots[k].x, x)) { if (k) slots.reverse(); return slots[0]; }
+        slots.reverse(); const s = slots[0], F = s.F; s.x.set(x); s.full = true;
+        for (let t = 0; t < T; t++) {
+            const i = 3 * tets[4 * t], j = 3 * tets[4 * t + 1], k = 3 * tets[4 * t + 2], l = 3 * tets[4 * t + 3], o = 9 * t;
+            const ax = x[j] - x[i], ay = x[j + 1] - x[i + 1], az = x[j + 2] - x[i + 2], bx = x[k] - x[i], by = x[k + 1] - x[i + 1], bz = x[k + 2] - x[i + 2], cx = x[l] - x[i], cy = x[l + 1] - x[i + 1], cz = x[l + 2] - x[i + 2];
+            for (let c = 0; c < 3; c++) { const p = inv[o + c], q = inv[o + 3 + c], r = inv[o + 6 + c]; F[o + 3 * c] = ax * p + bx * q + cx * r; F[o + 3 * c + 1] = ay * p + by * q + cy * r; F[o + 3 * c + 2] = az * p + bz * q + cz * r; }
+            s.J[t] = F[o] * (F[o + 4] * F[o + 8] - F[o + 5] * F[o + 7]) + F[o + 1] * (F[o + 5] * F[o + 6] - F[o + 3] * F[o + 8]) + F[o + 2] * (F[o + 3] * F[o + 7] - F[o + 4] * F[o + 6]);
+        }
+        return s;
+    };
+    return (ctx) => {
+        const base = inContact(model, ctx);
+        return {
+            evaluate(x) {
+                const r = evaluate(model, x, base, { gradient: "exact" }), g = r.grad, { F, J } = at(x); let e = 0;
+                for (let t = 0; t < T; t++) {
+                    const i = 3 * tets[4 * t], j = 3 * tets[4 * t + 1], k = 3 * tets[4 * t + 2], l = 3 * tets[4 * t + 3], o = 9 * t, a = F[o], b = F[o + 1], c = F[o + 2], d = F[o + 3], f = F[o + 4], h = F[o + 5], p = F[o + 6], q = F[o + 7], s = F[o + 8];
+                    const z = J[t] - 1 - shift, V = volume[t], pr = lambda * z;
+                    const C0 = f * s - h * q, C1 = h * p - d * s, C2 = d * q - f * p, C3 = q * c - s * b, C4 = s * a - p * c, C5 = p * b - q * a, C6 = b * h - c * f, C7 = c * d - a * h, C8 = a * f - b * d;
+                    const i0 = inv[o], i1 = inv[o + 1], i2 = inv[o + 2], i3 = inv[o + 3], i4 = inv[o + 4], i5 = inv[o + 5], i6 = inv[o + 6], i7 = inv[o + 7], i8 = inv[o + 8];
+                    for (let u = 0; u < 3; u++) {
+                        const P0 = V * (mu * F[o + u] + pr * (u === 0 ? C0 : u === 1 ? C1 : C2)), P1 = V * (mu * F[o + 3 + u] + pr * (u === 0 ? C3 : u === 1 ? C4 : C5)), P2 = V * (mu * F[o + 6 + u] + pr * (u === 0 ? C6 : u === 1 ? C7 : C8));
+                        const gj = P0 * i0 + P1 * i1 + P2 * i2, gk = P0 * i3 + P1 * i4 + P2 * i5, gl = P0 * i6 + P1 * i7 + P2 * i8;
+                        g[j + u] += gj; g[k + u] += gk; g[l + u] += gl; g[i + u] -= gj + gk + gl;
+                    }
+                    e += V * (0.5 * mu * (a * a + b * b + c * c + d * d + f * f + h * h + p * p + q * q + s * s - 3) + 0.5 * lambda * z * z - 0.5 * mu * mu / lambda);
+                }
+                r.terms.elastic = e; r.total += e; return r;
+            },
+            difference(xa, xb) {
+                let s = difference(model, xa, xb, base); const B = at(xb), A = at(xa), FA = A.F, FB = B.F;
+                for (let t = 0; t < T; t++) {
+                    let q = 0; for (let i = 9 * t; i < 9 * t + 9; i++) q += (FA[i] - FB[i]) * (FA[i] + FB[i]);
+                    s += volume[t] * (0.5 * mu * q + 0.5 * lambda * (A.J[t] - B.J[t]) * (A.J[t] + B.J[t] - 2 - 2 * mu / lambda));
+                }
+                return s;
+            },
+        };
+    };
+}
 /** The smallest det F over the body: 1 at rest, below 0 where a tetrahedron is inside out. */
 export const leastVolume = (model, x) => { let m = Infinity; for (let t = 0; t < model.volume.length; t++) m = Math.min(m, tet(model, t, x, null).J); return m; };
 /** A floor at y = 0 as the energy's per-vertex planes. */

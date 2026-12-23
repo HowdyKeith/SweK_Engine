@@ -39,9 +39,16 @@ function minimise(model, ctx, from, bench) {
     const second = lbfgs(model, ctx, first.x, { ...REFERENCES.h101, stall: 60, maxIterations: 2000 }, { evaluate: at, difference: flat });
     return second.gmax < first.gmax ? second : first;
 }
-const softBench = (model, ctx) => ({ evaluate: (y) => B.softEnergy(model, y, ctx, { gradient: "exact" }), difference: (a, b) => B.softDifference(model, a, b, ctx) });
+// H188: without surface contact the flat energy answers, the same numbers bit for bit
+const flats = new WeakMap();
+const softBench = (model, ctx) => {
+    if (model.touch) return { evaluate: (y) => B.softEnergy(model, y, ctx, { gradient: "exact" }), difference: (a, b) => B.softDifference(model, a, b, ctx) };
+    if (!flats.has(model)) flats.set(model, B.flatSoft(model));
+    return flats.get(model)(ctx);
+};
 
-/** One step of the soft body, in place: kind RELEASED or LOCAL (NeDO with those weights) or LBFGS. Returns the step's problem. The lab's step too. */
+/** One step of the soft body, in place: kind RELEASED or LOCAL (NeDO with those weights), LBFGS, or REPLAY (nets.replay(x) says where it ended: H188 grades
+ *  the device's steps with it). Returns the step's problem. The lab's step too. */
 export function softAdvance(model, nets, state, kind, K) {
     const x = state.positions, v = state.velocity, common = { graph: nets.graph, energy: B.softEnergy, gradient: "exact", selfContact: model.touch || null }, planes = softContext(x);
     const inertial = x.map((p, i) => p + SOFT_DT * v[i]), ctx = { ...planes, inertial, current: x, ...(model.touch ? { clothPairs: model.touch.wide(x) } : {}) }, bench = softBench(model, ctx);
@@ -50,7 +57,8 @@ export function softAdvance(model, nets, state, kind, K) {
         // NeDO's own start point (its step with no iterations), then K accepted L-BFGS steps
         const from = step(state, model, planes, { ...common, iterations: 0 }).positions, y = lbfgs(model, ctx, from, { ...REFERENCES.h101, maxIterations: K }, bench).x;
         state.positions = y; state.velocity = y.map((p, i) => (p - x[i]) / SOFT_DT);
-    } else step(state, model, planes, { ...common, iterations: K, forward: nets[kind] });
+    } else if (kind === "REPLAY") { const y = nets.replay(x); state.velocity = y.map((p, i) => (p - x[i]) / SOFT_DT); state.positions = y; }
+    else step(state, model, planes, { ...common, iterations: K, forward: nets[kind] });
     return { ctx, inertial, bench };
 }
 export const softStart = (model) => createState(model.rest, new Float64Array(3 * model.n));
@@ -101,9 +109,9 @@ function rigidArm(world, weights, id, watch) {
 
 // ---------- a scene ----------
 /** weights: { released, local, rigid }. { scene, steps, arms: { id: { gaps (null where a step has nothing to solve), solves, converged, finite, sound, end } } }
- *  H187 hands in its own: opts.model (a soft model) or opts.world (makes a rigid world), opts.stride (grade every so many steps), opts.watch(id) -> a function of the state after each step. */
+ *  H187 and H188 hand in their own: opts.model (a soft model) or opts.world (makes a rigid world), opts.stride (grade every so many steps), opts.watch(id) -> a function of the state after each step. */
 export function runScene(scene, weights, opts = {}) {
-    const steps = opts.steps ?? STEPS[scene], arms = {}, model = opts.model ?? (isSoft(scene) ? blockModel(SOFT.young[scene]) : null), stride = opts.stride ?? 1, nets = model && softForwards(model, weights);
+    const steps = opts.steps ?? STEPS[scene], arms = {}, model = opts.model ?? (isSoft(scene) ? blockModel(SOFT.young[scene]) : null), stride = opts.stride ?? 1, nets = model && { ...softForwards(model, weights), replay: opts.replay };
     for (const id of opts.arms ?? armsOf(scene)) {
         const watch = opts.watch && opts.watch(id), arm = model ? softArm(model, nets, id, watch) : rigidArm(opts.world ? opts.world() : worldOf(scene), weights, id, watch), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
         for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; o.gaps.push(gapOf(s)); }

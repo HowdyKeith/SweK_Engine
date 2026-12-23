@@ -33,6 +33,7 @@ import { NEDO_SOLVER, datRadius, maxLogScale } from "./nedoSolver.mjs";
 import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from "./nedoResidentContact.mjs";
 import { pairConstants, withEdgeForm } from "./clothPairsWgsl.mjs";
 import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
+import { TETS_WGSL, TETS_ENTRIES, TWG, packTets } from "./nedoResidentTets.mjs";
 import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
 import { timestampWrites, elapsedFrom } from "../../gfx/gpuTimer.mjs";
 
@@ -405,6 +406,14 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
         return (C = { bgl, P: Object.fromEntries(CONTACT_ENTRIES.map((e) => [e, gpu.createComputePipeline({ layout: lay, compute: { module: cModule, entryPoint: e } })])) });
     };
+    // H188: a soft body's tetrahedra (nedoResidentTets.mjs), built on first use
+    let tetSet = null;
+    const tetPipes = () => {
+        if (tetSet) return tetSet;
+        const m = gpu.createShaderModule({ code: TETS_WGSL }), bgl = gpu.createBindGroupLayout({ entries: ["uniform", "read-only-storage", "read-only-storage", "read-only-storage", "read-only-storage", "storage", "storage", "uniform"].map((t, b) => entry(b, t)) });
+        const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
+        return (tetSet = { bgl, P: TETS_ENTRIES.map((e) => gpu.createComputePipeline({ layout: lay, compute: { module: m, entryPoint: e } })) });
+    };
     // H177: the pair search, and the contact kernels reading the count it leaves on the device
     let onDev = null;
     const devicePipes = () => {
@@ -465,6 +474,13 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         // whole run. On a sheet that never forms a pair it changes no step (H183 check 3 holds that on the card); on one that does, its
         // trajectory is wrong and it is read for time alone.
         const onDevice = !!(sc && opts.devicePairs), direct = onDevice || (!sc && opts.dispatch === "direct"), once = !!opts.searchOnce;
+        // H188: a soft model (nedoSoftBody.softModel) brings tetrahedra and no faces or hinges
+        const tets = model.tets ? packTets(model) : null; let tBind = null;
+        if (tets && (sc || !direct)) throw new Error("nedoResident: a soft body needs the direct dispatch and has no self-contact here");
+        if (tets) {
+            for (const [k, data, u] of [["tt", tets.topo, S | D], ["tf", tets.rest, S | D], ["tu", tets.uniforms, BufferUsage.UNIFORM | D]]) { B[k] = mk(data.byteLength, u); gpu.queue.writeBuffer(B[k], 0, data); }
+            B.tg = mk(4 * 12 * tets.T, S); tBind = bg(tetPipes().bgl, [B.su, B.st, B.geo, B.tt, B.tf, B.tg, B.inp, B.tu]);
+        }
         if (opts.devicePairs && !sc) throw new Error("nedoResident: devicePairs needs selfContact");
         if (once && !onDevice) throw new Error("nedoResident: searchOnce needs devicePairs");
         if (opts.dispatch && !["direct", "indirect"].includes(opts.dispatch)) throw new Error("nedoResident: no dispatch " + opts.dispatch);
@@ -511,7 +527,11 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
 
         const run = (pass, name, count) => { pass.setPipeline(P[name]); pass.setBindGroup(0, stBind); if (HALTERS.includes(name)) pass.setBindGroup(1, haltBind); pass.dispatchWorkgroups(count); };
         const network = (pass) => { pass.setBindGroup(0, netBind); netPipes.forEach((p, i) => { pass.setPipeline(p.pipe); pass.dispatchWorkgroups(netGrids[i][0], netGrids[i][1]); }); };
-        const gradient = (pass) => { run(pass, "k_face", groups(F)); run(pass, "k_hinge", groups(H)); run(pass, "k_grad", groups(n)); };
+        const gradient = (pass) => {
+            if (!tets) { run(pass, "k_face", groups(F)); run(pass, "k_hinge", groups(H)); }
+            run(pass, "k_grad", groups(n));
+            if (tets) { pass.setBindGroup(0, tBind); [tets.T, n].forEach((count, i) => { pass.setPipeline(tetPipes().P[i]); pass.dispatchWorkgroups(Math.ceil(count / TWG)); }); }
+        };
         // The step's dispatches go through dispatchWorkgroupsIndirect: each distinct size gets a slot in B.args, written before the
         // submission, and a halt zeroes every slot, so the rest of the step's kernels (the network above all) do no work.
         const indirect = () => {
