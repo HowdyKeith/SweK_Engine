@@ -1,0 +1,73 @@
+[rig] 2026-12-23T15:17:56.694Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H185
+[rig] plan H185: read
+[rig] 2026-12-23T15:17:56.718Z H185 read: node tools/ship/headToHead185Cmd.mjs read
+[h185] 0 s: clock {"sm":1607,"mem":5005,"pstate":"P0","temp":36,"util":0}, older tree loaded
+[h185] 40 s: HANG 5 BUSY: 5197 steps, pass 2.36 ms
+[h185] 81 s: HANG 5 GAP10: 1470 steps, pass 5.77 ms
+[h185] 121 s: HANG 5 GAP30: 744 steps, pass 7.08 ms
+[h185] 161 s: HANG 5 FILL30: 743 steps, pass 2.36 ms
+[h185] 201 s: HANG 5 FRAME: 1723 steps, pass 2.49 ms
+[h185] 241 s: HANG 5 LAB: 709 steps, pass 6.36 ms
+[h185] 282 s: HANG 5 BUSYQ: 5779 steps, pass 2.29 ms
+[h185] 322 s: HANG 5 GAP30Q: 824 steps, pass 2.29 ms
+[h185] 362 s: HANG 5 OLDBUSY: 5673 steps, pass null ms
+[h185] 402 s: HANG 5 OLDLAB: 688 steps, pass null ms
+[h185] 442 s: HANG 20 FILL30: 620 steps, pass 6.55 ms
+[h185] 482 s: HANG 20 FRAME: 1663 steps, pass 5.90 ms
+[h185] 523 s: HANG 20 LAB: 403 steps, pass 13.17 ms
+[h185] 563 s: HANG 20 BUSYQ: 2481 steps, pass 5.57 ms
+[h185] 603 s: HANG 20 GAP30Q: 664 steps, pass 8.00 ms
+[h185] 643 s: HANG 20 OLDBUSY: 2511 steps, pass null ms
+[h185] 683 s: HANG 20 OLDLAB: 409 steps, pass null ms
+[h185] 724 s: HANG 20 BUSY: 2180 steps, pass 6.55 ms
+[h185] 764 s: HANG 20 GAP10: 1165 steps, pass 6.36 ms
+[h185] 804 s: HANG 20 GAP30: 665 steps, pass 5.77 ms
+[h185] 844 s: TWIST 20 BUSYQ: 2658 steps, pass 5.18 ms
+[h185] 884 s: TWIST 20 GAP30Q: 697 steps, pass 5.64 ms
+[h185] 924 s: TWIST 20 OLDBUSY: 2744 steps, pass null ms
+[h185] 965 s: TWIST 20 OLDLAB: 665 steps, pass null ms
+[h185] 1005 s: TWIST 20 BUSY: 2441 steps, pass 5.18 ms
+[h185] 1045 s: TWIST 20 GAP10: 1057 steps, pass 10.94 ms
+[h185] 1085 s: TWIST 20 GAP30: 644 steps, pass 10.94 ms
+[h185] 1125 s: TWIST 20 FILL30: 640 steps, pass 5.18 ms
+[h185] 1165 s: TWIST 20 FRAME: 1664 steps, pass 6.68 ms
+[h185] 1205 s: TWIST 20 LAB: 750 steps, pass 5.05 ms
+[h185] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h185] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h185] check 2 ok: every mix ran 30 s, finite, on its pins
+[h185] check 3 ok: every new-tree mix ends step 100 bit-for-bit where BUSY does
+[h185] check 4 FAILED: reading the clock moved the pass by at most 10%, with at least 20 readings a mix
+[h185] HANG 5 BUSY: pass 2.36 ms, wall 4.58 ms, gap 0.0 ms, 5197 steps | SM 1797 MHz, memory 5005, P0, 41 C, 43% | pass by 5 s: 2.75 2.49 2.49 2.36 2.36 2.36
+[h185] HANG 5 GAP10: pass 5.77 ms, wall 8.69 ms, gap 10.0 ms, 1470 steps | SM 759 MHz, memory 810, P0/P2/P5/P8, 40 C, 26% | pass by 5 s: 2.42 5.77 7.21 5.77 5.77 5.70
+[h185] HANG 5 GAP30: pass 7.08 ms, wall 10.03 ms, gap 30.0 ms, 744 steps | SM 607 MHz, memory 405, P0/P2/P5/P8, 42 C, 14% | pass by 5 s: 2.36 2.42 2.36 5.77 7.14 7.34
+[h185] HANG 5 FILL30: pass 2.36 ms, wall 5.17 ms, gap 31.1 ms, 743 steps | SM 1847 MHz, memory 5005, P0, 48 C, 36% | pass by 5 s: 2.29 2.36 2.29 2.36 2.29 2.95
+[h185] HANG 5 FRAME: pass 2.49 ms, wall 6.50 ms, gap 9.3 ms, 1723 steps | SM 1695 MHz, memory 5005, P0, 50 C, 14% | pass by 5 s: 2.49 2.49 2.49 2.49 2.49 2.49
+[h185] HANG 5 LAB: pass 6.36 ms, wall 9.04 ms, gap 30.2 ms, 709 steps | SM 708 MHz, memory 810, P0/P2/P5/P8, 48 C, 20% | pass by 5 s: 2.49 3.90 7.41 7.67 6.36 6.09
+[h185] HANG 5 BUSYQ: pass 2.29 ms, wall 4.45 ms, gap 0.0 ms, 5779 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 2.29 2.29 2.29 2.29 2.29 2.29
+[h185] HANG 5 GAP30Q: pass 2.29 ms, wall 6.23 ms, gap 30.0 ms, 824 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 2.23 2.29 2.29 2.29 2.29 6.09
+[h185] HANG 5 OLDBUSY: pass - ms, wall 4.31 ms, gap 0.0 ms, 5673 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 4.26 4.39 4.33 4.31 4.35 4.27
+[h185] HANG 5 OLDLAB: pass - ms, wall 10.13 ms, gap 31.6 ms, 688 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 5.59 8.73 9.94 13.69 10.08 10.04
+[h185] HANG 20 BUSY: pass 6.55 ms, wall 11.48 ms, gap 0.0 ms, 2180 steps | SM 1366 MHz, memory 5005, P0, 55 C, 42% | pass by 5 s: 6.23 6.23 6.09 6.03 6.55 6.62
+[h185] HANG 20 GAP10: pass 6.36 ms, wall 13.52 ms, gap 10.0 ms, 1165 steps | SM 1544 MHz, memory 5005, P0/P2/P5, 55 C, 26% | pass by 5 s: 5.83 5.83 5.83 5.83 5.83 11.27
+[h185] HANG 20 GAP30: pass 5.77 ms, wall 11.33 ms, gap 30.0 ms, 665 steps | SM 1569 MHz, memory 5005, P0, 56 C, 12% | pass by 5 s: 5.77 5.83 5.77 5.83 5.83 5.77
+[h185] HANG 20 FILL30: pass 6.55 ms, wall 11.60 ms, gap 31.1 ms, 620 steps | SM 1392 MHz, memory 5005, P0, 55 C, 39% | pass by 5 s: 5.96 6.09 6.03 5.96 6.55 6.49
+[h185] HANG 20 FRAME: pass 5.90 ms, wall 12.10 ms, gap 0.0 ms, 1663 steps | SM 1531 MHz, memory 5005, P0, 55 C, 31% | pass by 5 s: 5.96 5.90 5.90 5.90 5.90 5.90
+[h185] HANG 20 LAB: pass 13.17 ms, wall 18.81 ms, gap 49.2 ms, 403 steps | SM 708 MHz, memory 810, P0/P2/P5/P8, 53 C, 29% | pass by 5 s: 5.64 13.24 15.66 13.17 13.11 13.83
+[h185] HANG 20 BUSYQ: pass 5.57 ms, wall 10.31 ms, gap 0.0 ms, 2481 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 6.09 6.03 5.18 5.70 5.57 5.51
+[h185] HANG 20 GAP30Q: pass 8.00 ms, wall 16.92 ms, gap 30.0 ms, 664 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 5.57 5.64 5.57 5.64 8.06 14.68
+[h185] HANG 20 OLDBUSY: pass - ms, wall 9.94 ms, gap 0.0 ms, 2511 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 10.54 10.32 10.11 10.09 9.84 9.89
+[h185] HANG 20 OLDLAB: pass - ms, wall 18.44 ms, gap 51.9 ms, 409 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 10.35 20.65 21.52 19.08 17.96 21.07
+[h185] TWIST 20 BUSY: pass 5.18 ms, wall 9.83 ms, gap 0.0 ms, 2441 steps | SM 1240 MHz, memory 5005, P0, 54 C, 41% | pass by 5 s: 5.31 5.31 5.18 5.18 5.18 5.24
+[h185] TWIST 20 GAP10: pass 10.94 ms, wall 16.28 ms, gap 10.0 ms, 1057 steps | SM 759 MHz, memory 810, P0/P2/P5/P8, 52 C, 37% | pass by 5 s: 5.70 9.24 11.27 11.01 10.52 9.80
+[h185] TWIST 20 GAP30: pass 10.94 ms, wall 16.71 ms, gap 30.0 ms, 644 steps | SM 708 MHz, memory 810, P0/P2/P5/P8, 52 C, 24% | pass by 5 s: 4.06 4.06 4.06 5.77 11.40 12.12
+[h185] TWIST 20 FILL30: pass 5.18 ms, wall 10.52 ms, gap 31.3 ms, 640 steps | SM 1252 MHz, memory 5005, P0, 53 C, 42% | pass by 5 s: 5.18 5.11 5.11 5.11 5.51 5.11
+[h185] TWIST 20 FRAME: pass 6.68 ms, wall 12.43 ms, gap 0.0 ms, 1664 steps | SM 987 MHz, memory 810, P0/P2/P5, 52 C, 40% | pass by 5 s: 5.37 6.88 6.95 6.88 6.88 5.96
+[h185] TWIST 20 LAB: pass 5.05 ms, wall 12.15 ms, gap 19.5 ms, 750 steps | SM 1607 MHz, memory 5005, P0/P2/P5, 53 C, 34% | pass by 5 s: 5.18 5.18 5.77 8.59 4.65 4.06
+[h185] TWIST 20 BUSYQ: pass 5.18 ms, wall 9.51 ms, gap 0.0 ms, 2658 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 4.85 4.85 4.85 4.85 5.31 5.18
+[h185] TWIST 20 GAP30Q: pass 5.64 ms, wall 10.81 ms, gap 30.0 ms, 697 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 5.18 5.18 5.18 5.18 5.18 9.37
+[h185] TWIST 20 OLDBUSY: pass - ms, wall 8.70 ms, gap 0.0 ms, 2744 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 9.37 8.95 8.88 8.81 8.58 8.76
+[h185] TWIST 20 OLDLAB: pass - ms, wall 14.31 ms, gap 23.2 ms, 665 steps | SM - MHz, memory -, -, - C, -% | pass by 5 s: 9.89 13.17 13.61 14.07 13.95 14.92
+[h185] VERDICT: NOT WEIGHED
+[rig] H185 read finished in 1208 s (exit 0)
+[rig] wrote rig-out\H185.zip
+[rig] 2026-12-23T15:38:04.471Z done. Timings: brain/rig-results/rig-timings.jsonl
