@@ -37,3 +37,26 @@ Known before this was written, from reading the code (no picture was rendered an
 - M3 (70 percent) Exact against the flat F0 is not subtle: in the white furnace, gold's blue channel, averaged over the sphere, gains more than 0.03 at alpha 0.3, and over the outer tenth of the radius more than 0.15.
 - M4 (65 percent) With compensation the tracer is within 5 percent of the full walk for all 12 at alpha 1, cosine 0.7. (Recorded for Schlick: 7.3 percent under at F0 = 0.5, so this can miss on the dark channels.)
 - M5 (60 percent) In the before and after pictures at 8 bits, gold under a lamp and sky, more than half of the metal's pixels change by at least 3 of 255 in some channel (flat against exact).
+
+## PART 2, RESULT (2026-12-23)
+
+Built as registered; gate physics/render/metalFresnel-selfcheck.mjs, 22 sabotages all red (two went unnoticed at first and got a row each). The GPU pipeline refuses a coloured metal where the record is made and where it is packed.
+
+All five that must hold, hold:
+
+- H1: 27 pictures (nine materials, three strategies) old tracer against new: 0 floats differ, but for F0 with nee or mis, which is the correction. The gate keeps thirteen of them as a checksum at 12 digits.
+- H2: 54 runs, no float differs.
+- H3: all 48 at the first correct build; the worst at 43 percent of its bar (60000 paths).
+- H4: bounce, direct and weighted agree for exact gold, flat gold and compensated gold. Before the correction the lamp in gold's blue was about 1/F0, or 3 times, too bright.
+- H5: nothing over 1.
+
+Forecasts: 2 right, 3 wrong.
+
+- M1 right. M2 right: Schlick is off by at most 0.0267 (aluminium red); F82-tint by at most 0.006.
+- M3 WRONG: against the flat colour, gold's blue gains 0.016 over the ball and 0.048 at the rim, not 0.03 and 0.15. The curve only rises within a few degrees of grazing, and at alpha 0.3 few micro-normals are met there, while the masking takes that light away again.
+- M4 WRONG: with compensation the tracer is 7.4 percent under the walk on copper's green and blue, not within 5. It is the error already recorded for Schlick (7.3 percent at F0 = 0.5): it belongs to the one-lobe compensation, not to the reflectance.
+- M5 WRONG: flat against exact changes 10 percent of the metals' pixels by 3 of 255 or more, not half; the most is 14 of 255. Against the picture as it was drawn before this round 39 percent change, by up to 71: nearly all of that is the lamp, which gold and copper now colour.
+
+In short: the exact formula is subtle, as said beforehand. What can be seen is the second correction, the highlight.
+
+Seen beside this and left: `ior` with `msTable` still compensates as a white mirror would. A dielectric has no such colour, but its lost light is not all returned either.

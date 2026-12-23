@@ -93,6 +93,7 @@ console.log("\n5. how it is drawn");
     const sh = V.shade(f, size), hi = sh.reduce((a, c) => (c.up > a.up ? c : a));
     ok("the plan's shade has a square wherever the floor stands more than a metre up, in steps of a tenth, darkest on the ridge", sh.length > 500 && sh.every((c) => 50 - f(c.x + 2.5, c.y + 2.5) > 1 && near(c.up * 10, Math.round(c.up * 10), 1e-9) && c.up <= 1) && Math.abs(hi.x - R.tankRidge(3).mid) < 25 && V.shade(() => 50, size).length === 0);
 }
+ok("the page's two looks: LOOK is the one the round chose, OLD_LOOK the 20 m it had", R.CHOICES.ahead.look === R.LOOK && R.CHOICES.old.look === R.OLD_LOOK && R.OLD_LOOK === 20 && R.LOOK > R.OLD_LOOK);
 ok("the page's choices: flat, 40 m, 20 m", R.CHOICES[""] === null && R.CHOICES.ahead.look === 40 && same(R.CHOICES.old, { look: 20, ice: false }) && R.GOAL_FLOOR === 3 && same(R.GOAL_RULE, { within: 40, altitude: 3 }));
 console.log(fails ? `\n[subTankRidge-selfcheck] ${fails} of ${n} FAILED` : `\n[subTankRidge-selfcheck] all ${n} passed`);
 process.exit(fails ? 1 : 0);

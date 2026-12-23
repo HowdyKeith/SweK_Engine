@@ -17619,6 +17619,25 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of the look-ahead study (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 45): exit 0, all 19 sabotages of its log red by the row named, 18 of them before its set was flown; one was 0 red at first and got a row of its own.",
     }),
+    since682: Object.freeze({
+        at: "navigation FOLLOW-UP 46, 2026-12-23", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "brain/subTankRidge-selfcheck.mjs",
+            "tools/ship/subTankRidgeStudy-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates of the ridge in the Sub Aquarium (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 46: the ridge, the floor held off, the ice rule, the drawing; the study): exit 0, all 36 sabotages of their logs red by the row named before the set was flown; one was seen only by a row built wrong at the time, and two rows were written for it.",
+    }),
+    since681: Object.freeze({
+        at: "metals in the path tracer, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "physics/render/metalFresnel-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the exact metal reflectance in the path tracer (brain/METAL_FRESNEL_WIP.md): exit 0, all 22 sabotages of its log red by the row named; two were 0 red at first and got a row each.",
+    }),
     since678: Object.freeze({
         at: "Round R, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([

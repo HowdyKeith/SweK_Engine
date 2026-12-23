@@ -156,6 +156,62 @@ export const METALS = Object.freeze({
     silver:    { eta: [0.155, 0.116, 0.138], kappa: [4.820, 3.120, 2.140] },
 });
 
+// ---- 2026-12-23 -- A METAL AS A MATERIAL (brain/METAL_FRESNEL_WIP.md) ----------------------------------------
+//
+// *** THE HEADER ABOVE IS WRONG ABOUT THE PATH TRACER, AND IS LEFT AS IT WAS WRITTEN. *** pathTracer.mjs never had a
+// Schlick metal: it multiplied by `F0`, one number at every angle, so its metals had no Fresnel at all.
+
+const three = (x) => (typeof x === "number" ? [x, x, x] : x);
+
+/** 2 INT F(mu) mu dmu: the average of a reflectance curve over cosine-weighted directions. */
+export function cosineAverage(F, n = 256) {
+    let s = 0;
+    for (let i = 0; i < n; i++) { const mu = (i + 0.5) / n; s += F(mu) * mu; }
+    return 2 * s / n;
+}
+
+/** The share of the compensation lobe a coloured metal keeps: light that scatters again is coloured again, a
+ *  geometric series in the average reflectance `Fa` (principled.mjs derives it). 1 for a white mirror. */
+export const scatterColour = (Fa, Eavg) => (Fa > 0 ? (Fa * Fa * Eavg) / Math.max(1e-12, 1 - Fa * (1 - Eavg)) : 0);
+
+/**
+ * A material's reflectance per channel: `metal: { eta, kappa }` is the exact curve, `F0` with `tint82` the F82-tint
+ * curve (tint82 = 1 is Schlick), `F0` alone is FLAT, the same at every angle, as the path tracer has always read it.
+ * Returns null when the material has no colour of its own, else { flat, at(mu) -> [r, g, b], average: [r, g, b] }.
+ */
+export function metalColour({ metal, F0, tint82, ior } = {}) {
+    const curve = metal !== undefined || tint82 !== undefined;
+    if (!curve && !F0) return null;
+    if (curve && ior) throw new Error("conductorFresnel: a metal has no `ior` beside `metal` or `tint82`; it would be reflected twice");
+    if (metal !== undefined && (F0 !== undefined || tint82 !== undefined)) throw new Error("conductorFresnel: `metal` already says what F0 and tint82 are; give one or the other");
+    const good = (v, lo) => v !== undefined && v !== null && three(v).length === 3 && Array.from(three(v)).every((x) => Number.isFinite(x) && x >= lo);
+    if (metal !== undefined && !(metal && good(metal.eta, 1e-9) && good(metal.kappa, 0))) throw new Error("conductorFresnel: `metal` needs eta (over 0) and kappa (0 or more), a number or three each");
+    if (tint82 !== undefined && !(good(F0, 0) && good(tint82, 0))) throw new Error("conductorFresnel: `tint82` needs F0 beside it, a number or three each");
+    let at;
+    if (metal !== undefined) { const e = three(metal.eta), k = three(metal.kappa); at = (mu) => [conductorF(mu, e[0], k[0]), conductorF(mu, e[1], k[1]), conductorF(mu, e[2], k[2])]; }
+    else if (tint82 !== undefined) { const f = three(F0), t = three(tint82); at = (mu) => [f82TintFromTint(mu, f[0], t[0]), f82TintFromTint(mu, f[1], t[1]), f82TintFromTint(mu, f[2], t[2])]; }
+    else { const f = three(F0); at = () => f; }
+    return { flat: !curve, at, average: curve ? [0, 1, 2].map((c) => cosineAverage((mu) => at(mu)[c])) : three(F0) };
+}
+
+/** One of METALS as a material: "exact", "schlick" (F0 with tint82 1) or "flat" (F0 alone, the tracer before 2026-12-23). */
+export function metalMaterial(name, form = "exact") {
+    const m = METALS[name];
+    if (!m) throw new Error("conductorFresnel: no metal called " + name + " (" + Object.keys(METALS).join(", ") + ")");
+    const F0 = m.eta.map((e, c) => conductorF(1, e, m.kappa[c]));
+    if (form === "exact") return { metal: { eta: m.eta, kappa: m.kappa } };
+    if (form === "schlick") return { F0, tint82: 1 };
+    if (form === "flat") return { F0 };
+    throw new Error("conductorFresnel: a metal's form is exact, schlick or flat, not " + form);
+}
+
+/** Channel k of a material as a grey material of its own, for the check that colour changes nothing but colour. */
+export function oneChannel({ metal, F0, tint82 }, k) {
+    const at = (x) => (typeof x === "number" ? x : x[k]);
+    if (metal) return { metal: { eta: at(metal.eta), kappa: at(metal.kappa) } };
+    return tint82 === undefined ? { F0: at(F0) } : { F0: at(F0), tint82: at(tint82) };
+}
+
 export function reportLines() {
     const L = [];
     L.push("[conductorFresnel] worst absolute error against the EXACT conductor curve, over 2001 angles:");

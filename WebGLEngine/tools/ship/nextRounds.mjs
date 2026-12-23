@@ -5837,10 +5837,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "conductor-fresnel-wiring",
-        blocker: "OPEN",
-        what: "Read after v4928: still open. physics/render/conductorFresnel-selfcheck.mjs l.171 defers swapping the exact conductor Fresnel or F82-tint into pathTracer.mjs and microsurfaceWalk.mjs; pathTracer imports only the dielectric fresnel and microsurfaceWalk.mjs l.187 is still Schlick.",
-        how: "Route conductors in both files through conductorFresnel.mjs (or f82Tint) and grade the albedo shift against the existing tables.",
-        why: "The exact reference exists and the two renderers do not use it.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- the path tracer reads a metal's exact reflectance (or the F82-tint curve) by angle and in every place light leaves the metal; within its bar of the random walk at all 48 numbers. The walk's report has the four metals. The exact curve is subtle (at most 0.027 from Schlick). What shows is a second correction: a lamp found by direct sampling was reflected white by gold and copper. brain/METAL_FRESNEL_WIP.md.",
+        was: "OPEN",
+        what: "Read after v4928: the exact conductor reflectance and the F82-tint curve had no renderer; the path tracer imported only the dielectric one and the walk's report was Schlick.",
+        how: "Route conductors in both files through the exact curve or the tint and grade the albedo shift against the existing tables.",
+        why: "The exact reference existed and the two renderers did not use it.",
+    },
+    {
+        id: "metal-colour-on-device",
+        blocker: "OPEN -- software only; its device rows want a real card",
+        what: "The GPU ray pipeline has no room in a material record for a coloured metal: it draws a rough surface white, or with one index of refraction. Since 2026-12-23 it refuses a metal by name, and before that it dropped the colour in silence.",
+        how: "Give the microfacet record a second row (F0 and F82 per channel, the tint curve fitted to the exact one is within 0.006), carry three channels through the bounce, the sampled lamp and the compensation, and hold it against the CPU tracer as the other materials are.",
+        why: "The CPU tracer draws gold as gold and the device cannot; every picture of a metal is a slow one until it can.",
     },
     {
         id: "vehicle-models-head-to-head",
