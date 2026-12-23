@@ -28,3 +28,24 @@ Rows are read once. No line moves afterwards.
 
 ### 1.3 What it will not show
 No puddles, no rings where drops land, no water running downhill. Ground under a roof gets as wet as ground in the open. Walls stay dry. The mirrored sky has no hills, houses or rainbow in it. The film's numbers (0.05, 0.1 and 0.2 mm, 20 s, the 0.5 to 1.5) are chosen, not measured.
+
+### 1.4 Changed after a first look, before any row was read (2026-12-23)
+Soaked, the first picture was a lake: a film as flat as glass, seen at a few degrees, mirrors nearly the whole sky. Ground is not flat and grass has no closed film. Two things were added, both chosen by eye and not measured: the ground's slopes are about 0.2, so the cosine Fresnel sees is sqrt(c^2 + 0.2^2); and green ground keeps a quarter of the shine. The page's ground also got a bare track and some grain, dry and wet alike.
+
+## 2. Results (2026-12-23, each row read once)
+
+| row | read | |
+|---|---|---|
+| WG1 | HELD | 0.066458 by integration and by Walsh's closed form |
+| WG2 | HELD | soaked ground of albedo 0.1 to 0.3 loses 48.5 to 42.8 percent of its light |
+| WG3 | **MISSED** | worst 4.11 of 255, line 2; 202 of the colour samples on 94140 ground pixels were over |
+| WG4 | HELD | the game's dry ground is the same bytes as before the round, also against the real old file |
+| WG5 | HELD | walls, water, glowing blocks and steep faces do not change |
+| WG6 | **MISSED** | software drawing, 1280 by 720, all of it ground: 11.9 ms dry, 27.7 ms soaked, 132 percent more; line 5 |
+| WG7 | waits for Keith | |
+
+**WG3.** The fault is in how I compared. The CPU starts from the dry picture's bytes, which are rounded, and the wet colour can multiply that rounding. What the rounding does not explain is at most 0.44 of 255. The row stays missed; the gate holds the shader to 0.6 beyond the rounding.
+
+**WG6.** My line was a guess and a bad one: the wet colour alone needs nine powers a pixel. After the read two things that did not change a byte of the picture were done. Where the store is full every patch is soaked whatever its share, so the spots are not worked out; and the sky's two colours are turned to linear light once a frame, not at every pixel. It is then 10.9 ms dry and 18.5 ms soaked, 71 percent more, still far over the line. That is a processor drawing a full screen of nothing but ground. What it costs a graphics card was not measured. It is paid while the ground is wet and never when it is dry; `weather.wetGround(false)` turns it off.
+
+Forecasts: right on WG1, WG2, WG4 and WG5; wrong on WG3 (70 percent) and WG6 (60 percent).

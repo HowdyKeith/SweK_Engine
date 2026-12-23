@@ -548,7 +548,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-wet-ground-from-rayengine",
-        blocker: "OPEN -- idea only; nothing built. Rederive from the cited papers, do not copy code.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- built from Lekner and Dorf 1988 and Fresnel, no outside code (docs/wet-ground.md): soaked ground of albedo 0.1 to 0.3 loses 43 to 49 percent, shines as the film closes and dries by a factor e in 20 s, ten times life's pace. In rainbow.html (a switch stops the rain) and on the game's ground, on by default (weather.wetGround(false) turns it off). Dry ground is drawn as before to the byte. It costs far more than forecast in software drawing, 71 percent on a screen of nothing but ground; not measured on a card. Keith has yet to say whether it looks right.",
+        was: "OPEN -- idea only; nothing built. Rederive from the cited papers, do not copy code.",
         what: "Wet ground for the rain scenes: darken diffuse colour by up to 45 percent when soaked, drop roughness to about 0.08 while a water film lies on it, and dry over about 20 seconds.",
         how: "Read docs/decisions/0015-wet-ground.md and Lekner and Dorf 1988. Add a wetness value per ground cell, driven by rain hits, applied after the ground material in our shader. Gate: a soaked cell is darker and less rough than a dry one by the stated factors, and drying returns it toward dry on the stated time constant. Compare the look with and without on the rain scene.",
         why: "Found in the RayEngine review. Rain on dry-looking ground is the obvious missing cue in our rain scenes.",

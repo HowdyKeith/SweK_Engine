@@ -7116,7 +7116,8 @@ import { AssetMenu } from "./ui/assetMenu.js";
 import { TreeSpawner } from "./world/treeSpawner.js";
 import { ProjectileManager } from "./simulation/ProjectileManager.js";
 import { SkyRenderer } from "./render/skyRenderer.js";
-import { gameRainbow } from "./render/rainbowScene.js";
+import { gameRainbow, RAIN_OF } from "./render/rainbowScene.js";
+import { gameWet } from "./render/wetGround.mjs";
 import { ParticleSystem } from "./render/particleSystem.js";
 import { LavaEmberEmitter, ImpactBurstEmitter, MemoryShimmerEmitter } from "./render/particleEmitters.js";
 import { SpriteAtlas } from "./render/spriteAtlas.js";
@@ -10855,6 +10856,8 @@ Object.defineProperties(window.weather, Object.getOwnPropertyDescriptors({   // 
     blizzard() { return window.weather.setState("blizzard"); },
     // Round RB (docs/rainbow.md): a rainbow opposite a low sun while it rains. On by default (Keith, 2026-12-23: "Turn rainbow on"); weather.rainbow(false) turns it off
     rainbow(on = true) { return gameRainbow.set(on); },
+    // Round WG (docs/wet-ground.md): the ground darkens and shines while it rains, then dries. On by default; weather.wetGround(false) turns it off
+    wetGround(on = true) { return gameWet.set(on); },
 }));
 
 // v823 — Patch WeatherSystem.tick to honor pause + pin without forking
@@ -30537,6 +30540,7 @@ function loop(t, xrFrame) {
     }
     renderer.sunDir = weatherSystem.sunDir;
     renderer.fogColor = weatherSystem.horizonColor;
+    gameWet.frame(renderer, weatherSystem, dt, RAIN_OF);   // Round WG -- wet ground
     // v823 — refresh HUD (throttled internally to ~4Hz)
     if (window.dayNight?._tickHud) window.dayNight._tickHud();
     // Round 157 — atmosphere ticks after weather so it sees the
