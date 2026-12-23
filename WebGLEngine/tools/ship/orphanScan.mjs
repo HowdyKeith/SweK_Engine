@@ -288,6 +288,34 @@ export const SHADER_POP = Object.freeze({
     name: "shader", test: SHADER, wholeName: true, requireExports: false,
 });
 
+/**
+ * For each name, up to two of the files whose text contains it as a substring (two are enough to answer "any file other than this one?").
+ * 2026-12-23: ONE PASS OVER THE TEXT FOR ALL THE NAMES (Aho-Corasick), where the scan asked `text.includes(name)` for every name of every file in turn. That had grown to 455 s, past toolFrontDoor's cap
+ * and the tools page's, as the recorded data grew. The answer is the same substring test; the gate holds it to `includes` on texts made to be awkward.
+ */
+export function filesNaming(names, files, textOf) {
+    const found = new Map(names.map((n) => [n, []])), W = 128, plain = [];
+    const next = [new Int32Array(W)], ends = [null];
+    for (const n of found.keys()) {
+        if (n === "" || /[^\x00-\x7f]/.test(n)) { plain.push(n); continue; }
+        let q = 0; for (let i = 0; i < n.length; i++) { const c = n.charCodeAt(i); if (!next[q][c]) { next[q][c] = next.length; next.push(new Int32Array(W)); ends.push(null); } q = next[q][c]; }
+        ends[q] = found.get(n);
+    }
+    // fail links folded into the table, breadth first; `link` is the nearest shorter name that ends at the same place
+    const S = next.length, go = new Int32Array(S * W), fail = new Int32Array(S), link = new Int32Array(S), order = [0];
+    for (let h = 0; h < order.length; h++) {
+        const q = order[h]; link[q] = q === 0 ? 0 : ends[fail[q]] ? fail[q] : link[fail[q]];
+        for (let c = 0; c < W; c++) { const t = next[q][c]; if (t) { fail[t] = q === 0 ? 0 : go[fail[q] * W + c]; go[q * W + c] = t; order.push(t); } else go[q * W + c] = q === 0 ? 0 : go[fail[q] * W + c]; }
+    }
+    const hit = new Uint8Array(S); for (let q = 0; q < S; q++) hit[q] = ends[q] || link[q] ? 1 : 0;
+    for (const g of files) {
+        const t = textOf(g), L = t.length; let q = 0;
+        for (let i = 0; i < L; i++) { const c = t.charCodeAt(i); q = c < W ? go[q * W + c] : 0; if (hit[q]) for (let e = q; e; e = link[e]) { const f = ends[e]; if (f && f.length < 2 && f[f.length - 1] !== g) f.push(g); } }
+        for (const n of plain) { const f = found.get(n); if (f.length < 2 && t.includes(n)) f.push(g); }
+    }
+    return found;
+}
+
 export function orphanScan(root, pop = MODULE_POP) {
     const codeFiles = walk(root, pop.test);
     const corpusFiles = walk(root, CORPUS);
@@ -303,14 +331,15 @@ export function orphanScan(root, pop = MODULE_POP) {
         } catch { texts.set(f, ""); }
     }
 
-    // 2026-12-22 -- SMALLEST FIRST. The question below is "does ANY other file contain the name", so the order cannot change an answer; walk order put hundreds of megabytes of recorded data ahead of the
-    // source that names most modules, and the scan had grown to 455 s, past toolFrontDoor's cap and the tools page's. Files with no text left (a generated record, a gate) are dropped here, once.
-    const searched = corpusFiles.filter((g) => texts.get(g) && !/selfcheck/.test(g)).sort((a, b) => texts.get(a).length - texts.get(b).length);
+    // Files with no text left (a generated record) and gates are dropped here, once.
+    const searched = corpusFiles.filter((g) => texts.get(g) && !/selfcheck/.test(g));
+    const baseOf = (f) => (pop.wholeName ? path.basename(f) : path.basename(f).replace(pop.test, ""));
+    const whereNamed = filesNaming(codeFiles.map(baseOf), searched, (g) => texts.get(g));
     const candidates = [];
     for (const f of codeFiles) {
         const rel = path.relative(root, f).replace(/\\/g, "/");
         // whole filename for a fetched asset; extension stripped for an importable module -- see SHADER above
-        const base = pop.wholeName ? path.basename(f) : path.basename(f).replace(pop.test, "");
+        const base = baseOf(f);
         const dir = path.dirname(rel);
 
         let src = texts.get(f);
@@ -325,19 +354,13 @@ export function orphanScan(root, pop = MODULE_POP) {
         if (inRegisteredDir(rel)) continue;
         if (isGateTool(rel)) continue;
 
-        let reached = false;
-        for (const g of searched) {
-            if (g === f) continue;
-            // v3126 -- A GATE IS NOT A CALL SITE. Excluding selfchecks from the corpus is not a convenience: a
-            // module whose ONLY referrer is its own test is still unreachable in the sense that matters, and that
-            // is precisely the meshMerge case -- proven, gated, and called by nothing. Leaving them in also let
-            // this gate's own message strings mark SSAOPass and SpatialHash reachable, which is the fourth face
-            // of the same self-reference trap in one round.
-            // (the filter that builds `searched` leaves them out)
-            const t = texts.get(g);
-            // (1) basename  (2) directory  (3) engine-relative path
-            if (t.includes(base) || t.includes(rel)) { reached = true; break; }
-        }
+        // v3126 -- A GATE IS NOT A CALL SITE. Excluding selfchecks from the corpus is not a convenience: a
+        // module whose ONLY referrer is its own test is still unreachable in the sense that matters, and that
+        // is precisely the meshMerge case -- proven, gated, and called by nothing. Leaving them in also let
+        // this gate's own message strings mark SSAOPass and SpatialHash reachable, which is the fourth face
+        // of the same self-reference trap in one round. (`searched` leaves them out.)
+        // The basename is inside the engine-relative path, so a text that holds the path holds the name: one question, not two.
+        const reached = whereNamed.get(base).some((g) => g !== f);
         if (!reached) candidates.push({ file: rel, bytes: src.length, exports: (src.match(/^export /gm) || []).length });
     }
     candidates.sort((a, b) => b.bytes - a.bytes);

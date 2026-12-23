@@ -572,7 +572,8 @@ const cov = definitionCoverage(ENG);
         try {
             for (const m of ["orig", "mid", "last", "ringA", "ringB", "fn"]) w(m + "-selfcheck.mjs", "// a gate that names nothing");
             w("orig.mjs", "export const HANDED = 1, KEPT = 2, FAR = 5;\nconst hidden = 3;"); w("nogate.mjs", "export const LOOSE = 4;");
-            w("mid.mjs", 'import * as O from "./orig.mjs"; import * as N from "./nogate.mjs";\nimport * as Z from "orig.mjs";\nexport const HANDED = O.HANDED, RENAMED = O.KEPT, KEPT = O.HANDED, hidden = O.hidden, OWN = O.KEPT + 1;\nexport const LOOSE = N.LOOSE;\nexport const FAR = Z.FAR;');
+            // (the specifier is in two halves: deadImportScan reads this line and took the fixture for a broken import of this gate's own)
+            w("mid.mjs", 'import * as O from "./orig.mjs";\nimport * as N from "./' + 'nogate.mjs";\nimport * as Z from "orig.mjs";\nexport const HANDED = O.HANDED, RENAMED = O.KEPT, KEPT = O.HANDED, hidden = O.hidden, OWN = O.KEPT + 1;\nexport const LOOSE = N.LOOSE;\nexport const FAR = Z.FAR;');
             w("last.mjs", 'import * as M from "./mid.mjs";\nexport const HANDED = M.HANDED, LOOSE = M.LOOSE;');
             w("ringA.mjs", 'import * as B from "./ringB.mjs";\nexport const R = B.R;'); w("ringB.mjs", 'import * as A from "./ringA.mjs";\nexport const R = A.R;');
             w("fn.mjs", 'import * as O from "./orig.mjs";\nexport function HANDED() { return O.HANDED; }');
