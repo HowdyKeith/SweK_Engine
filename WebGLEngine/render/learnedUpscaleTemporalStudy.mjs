@@ -5,7 +5,7 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOTION_101, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, familyWeights, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
@@ -13,7 +13,7 @@ import { FRAMES } from "./denoiseTemporal.mjs";
 import { UP_TRAIN } from "./learnedUpscale.mjs";
 import { UPSCALE_SEEDS, SHUFFLE_SEED, derangement, gradeDisplay } from "./learnedUpscaleStudy.mjs";
 import { cached } from "./denoiseCache.mjs";
-import { relMSE, verdict, effects, signFlipUpper } from "./denoiseStats.mjs";
+import { relMSE, verdict, effects, signFlipUpper, holm } from "./denoiseStats.mjs";
 import { toPerceptual } from "./denoiseUpscale.mjs";
 
 export const ROUND_UPSCALE_TEMPORAL = Object.freeze({ splits: SPLITS_UPSCALE_TEMPORAL, image: 256, sppIn: 4, sppRef: 512, sppRefTest: 2048, test: "signflip", c1Of: "candidate", c1Min: 22,
@@ -103,8 +103,41 @@ export const FAMILY_COST_MAX = 0.01;
 export const familyQualifies = (meanD) => meanD >= -FAMILY_COST_MAX;
 /** Section 207: every family qualifies -- given each family's mean d against U_TH. */
 export const familiesQualify = (meanDs) => meanDs.length > 0 && meanDs.every(familyQualifies);
-/** The temporal round a harvest runs: 70 (section 161) unless --round 72 (section 167), 77 (176, a test only), 78 (178), 79 (180), 80 (182), 81 (184), 82 (186) or 83 (188), the last five tests only. */
-export const temporalRound = (n) => (n === 98 ? ROUND_UPSCALE_QUARTER_98 : n === 95 ? ROUND_UPSCALE_BALANCED_95 : n === 94 ? ROUND_UPSCALE_WIDE_94 : n === 93 ? ROUND_UPSCALE_LUMREJECT_93 : n === 92 ? ROUND_UPSCALE_TEMPORAL_92 : n === 89 ? ROUND_UPSCALE_TEMPORAL_89 : n === 87 ? ROUND_UPSCALE_TEMPORAL_87 : n === 84 ? ROUND_UPSCALE_TEMPORAL_84 : n === 83 ? ROUND_UPSCALE_LIGHTS : n === 82 ? ROUND_UPSCALE_SAMPLING : n === 81 ? ROUND_UPSCALE_SPEED : n === 80 ? ROUND_UPSCALE_CHECK : n === 79 ? ROUND_UPSCALE_VECTORS : n === 78 ? ROUND_UPSCALE_MOVING_78 : n === 77 ? ROUND_UPSCALE_MOVING : n === 72 ? ROUND_UPSCALE_TEMPORAL_72 : n === 70 || n == null ? ROUND_UPSCALE_TEMPORAL : (() => { throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- 70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92, 93, 94 or 95`); })());
+/**
+ * Section 224, ROUND 101: the two nets the GPU classes run by default, each against the net it replaced, when the scene moves -- a test only, on 48 new
+ * scenes rendered still, with their objects moving (sceneMotion) and with their lights moving (lightMotion). Each pair names both files and the file whose
+ * shuffled-target network is its C2 (U_TN was trained with none, so round 72's). C1 at 44 of 48. `net` is null: the pairs name the files.
+ */
+export const MOTION_PAIRS = Object.freeze([
+    Object.freeze({ name: "U_TN", net: "render/upscale-net-r95n.json", ref: "U_TH", refNet: "render/upscale-net-r72.json", c2: "render/upscale-net-r72.json" }),
+    Object.freeze({ name: "U_TQN", net: "render/upscale-net-r98.json", ref: "U_TQ", refNet: "render/upscale-net-r87.json", c2: "render/upscale-net-r98.json" }),
+]);
+export const MOTION_HYPOTHESES = Object.freeze([
+    Object.freeze({ id: "H101a", motion: "objects", net: "U_TN" }), Object.freeze({ id: "H101b", motion: "lights", net: "U_TN" }),
+    Object.freeze({ id: "H101c", motion: "objects", net: "U_TQN" }), Object.freeze({ id: "H101d", motion: "lights", net: "U_TQN" }),
+]);
+export const ROUND_UPSCALE_MOTION_101 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_72, splits: SPLITS_UPSCALE_MOTION_101, round: 101, moving: true, testOnly: true, pairs: MOTION_PAIRS, net: null, c1Min: 44,
+    results: "render/denoise-results-upscale-motion-r101.json" });
+/**
+ * Section 224's harm rule over ONE net's four cells (motion x family), each { motion, family, meanD, pRefLower }: HARM where the mean effect is below
+ * -FAMILY_COST_MAX and the replaced net is lower under Holm over the four, SUSPECT where only the first is so, CLEAR otherwise.
+ */
+export function harmCells(cells, alpha = 0.05) {
+    const h = holm(cells.map((c) => c.pRefLower), alpha);
+    return cells.map((c, i) => ({ ...c, threshold: h[i].threshold, status: familyQualifies(c.meanD) ? "CLEAR" : h[i].reject ? "HARM" : "SUSPECT" }));
+}
+/** Section 224's reading for one net, from its harmCells and whether each of its hypotheses holds: "HARM" and "SUSPECT" come before either, then "SHOWN" or "NOT SHOWN". */
+export const motionOutcome = (cells, holds) => (cells.some((c) => c.status === "HARM") ? "HARM" : cells.some((c) => c.status === "SUSPECT") ? "SUSPECT" : holds.length > 0 && holds.every(Boolean) ? "SHOWN" : "NOT SHOWN");
+/** Every temporal round, in order. The refusal below names them from here: a list typed into the message went stale in rounds 92, 95 and 98. */
+export const TEMPORAL_ROUNDS = Object.freeze([ROUND_UPSCALE_TEMPORAL, ROUND_UPSCALE_TEMPORAL_72, ROUND_UPSCALE_MOVING, ROUND_UPSCALE_MOVING_78, ROUND_UPSCALE_VECTORS, ROUND_UPSCALE_CHECK, ROUND_UPSCALE_SPEED, ROUND_UPSCALE_SAMPLING,
+    ROUND_UPSCALE_LIGHTS, ROUND_UPSCALE_TEMPORAL_84, ROUND_UPSCALE_TEMPORAL_87, ROUND_UPSCALE_TEMPORAL_89, ROUND_UPSCALE_TEMPORAL_92, ROUND_UPSCALE_LUMREJECT_93, ROUND_UPSCALE_WIDE_94, ROUND_UPSCALE_BALANCED_95,
+    ROUND_UPSCALE_QUARTER_98, ROUND_UPSCALE_MOTION_101]);
+/** The temporal round a harvest runs: 70 (section 161) unless --round names another of TEMPORAL_ROUNDS. */
+export function temporalRound(n) {
+    const r = TEMPORAL_ROUNDS.find((x) => x.round === (n ?? 70)), names = TEMPORAL_ROUNDS.map((x) => x.round);
+    if (!r) throw new Error(`learnedUpscaleTemporalStudy: no temporal round ${n} -- ${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
+    return r;
+}
 /** A sequence's cache key: everything it depends on. */
 export const temporalKey = (family, seed, { W, sppIn, sppRef, ref2 = false, harvest = false }) => `upscale-temporal-${family}-${seed}-${W}-${sppIn}-${sppRef}-${ref2 ? "ref2" : "ref1"}-${harvest ? "harvest" : "gate"}`;
 const cachedSeq = (cache, family, seed, net, o) => cached(cache, temporalKey(family, seed, o), () => temporalExample(family, seed, net, o));
@@ -364,6 +397,57 @@ export function runMovingTest({ splits = SPLITS_UPSCALE_MOVING, net, U, Uc2, U0 
                           dropByScene: T.U.map((u, i) => (1 - still.U[i] / still.bt[i]) - (1 - u / T.bt[i])),
                           history: hist, mover: { ...mover, gain: gain(mover.U, mover.bt) }, rest: { ...rest, gain: gain(rest.U, rest.bt) }, speeds, ...(vsU0 ? { vsU0 } : {}),
                           ...(lights ? { lights: true, btOverB1: { moving: gain(T.bt, T.b1), still: gain(still.bt, T.b1) } } : {}) } };
+}
+
+/**
+ * Round 101 (section 224): each pair's new net against the net it replaced on every test scene, still, with its objects moving and with its lights
+ * moving. `nets` holds the four networks by name, `c2` each new net's shuffled-target network by the new net's name. The four hypotheses
+ * (MOTION_HYPOTHESES) go through verdict() together, the replaced net's chain the reference; `holds` adds section 159's 1 %. C2 is asked of both
+ * shuffled networks under both motions and the worst is reported. The three sequences of a scene must share the measured frame and the references bit
+ * for bit, or this throws. Then section 224's harm rule and outcome for each new net; everything else is descriptive.
+ */
+export function runMotionTest({ splits = SPLITS_UPSCALE_MOTION_101, net, nets = {}, c2 = {}, pairs = MOTION_PAIRS, round = 101, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, minGain = 0.01, cache = null, log = () => {} } = {}) {
+    const names = pairs.flatMap((p) => [p.ref, p.name]), missing = [...names.filter((k) => !nets[k]), ...pairs.filter((p) => !c2[p.name]).map((p) => `C2's ${p.name}`)];
+    if (!net || missing.length) throw new Error(`learnedUpscaleTemporalStudy: round ${round}'s test needs the shipped denoiser, ${names.join(", ")} and each new net's C2 -- missing ${[...(net ? [] : ["the shipped denoiser"]), ...missing].join(", ")}`);
+    const t0 = Date.now(), MOTIONS = { objects: { of: sceneMotion, key: "" }, lights: { of: lightMotion, key: "-lights" } }, arms = ["still", "objects", "lights"], every = splits.T1.seeds.map((_, i) => i);
+    const lists = (ks) => Object.fromEntries(ks.map((k) => [k, []])), T = { noisy: [], b1: [], floor: [], ...Object.fromEntries(arms.map((a) => [a, lists(["bt", ...names])])) };
+    const c2T = { objects: lists(pairs.map((p) => p.name)), lights: lists(pairs.map((p) => p.name)) }, correction = Object.fromEntries(arms.map((a) => [a, lists(names)])), history = lists(arms), speeds = { objects: [], lights: [] };
+    const mover = { share: [], ...lists(["bt", ...names]) }, rest = lists(["bt", ...names]), same = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+    let determinism = true;
+    splits.T1.seeds.forEach((sd, i) => {
+        const fam = familyOf(splits.T1, i), o = { harvest, W, sppIn, sppRef, ref2: true }, s = cachedSeq(cache, fam, sd, net, o), S = makeScene(fam, sd), ex = { still: s };
+        for (const [a, m] of Object.entries(MOTIONS)) {
+            const motion = m.of(S);
+            ex[a] = cached(cache, movingKey(fam, sd, o) + m.key, () => temporalExample(fam, sd, net, { ...o, motion, refs: { ref: s.ref, ref2: s.ref2 } })); speeds[a].push(motion.map((q) => Math.hypot(q.v[0], q.v[2])));
+            for (const k of ["noisy", "b1", "ref", "ref2", "cov", "E"]) if (!same(ex[a][k], s[k])) throw new Error(`learnedUpscaleTemporalStudy: scene ${fam} ${sd} with its ${a} moving does not share the still twin's ${k} (section 224)`);
+        }
+        T.noisy.push(gradeDisplay(s.noisy, s)); T.b1.push(gradeDisplay(s.b1, s)); T.floor.push(relMSE(toD(s.ref2), toD(s.ref)));
+        const inv = Uint8Array.from(ex.objects.mover, (m) => 1 - m), part = (k, y) => { mover[k].push(maskedDisplay(y, s.ref, ex.objects.mover)); rest[k].push(maskedDisplay(y, s.ref, inv)); };
+        mover.share.push(mean(ex.objects.mover));
+        for (const a of arms) {
+            const e = ex[a]; T[a].bt.push(gradeDisplay(e.bt, e)); history[a].push(meanHistory(e)); if (a === "objects") part("bt", e.bt);
+            for (const k of names) { const y = temporalChain(nets[k], e); T[a][k].push(gradeDisplay(y, e)); correction[a][k].push(temporalCorrection(nets[k], e)); if (a === "objects") part(k, y);
+                if (i === 0 && a !== "still" && pairs.some((p) => p.name === k)) determinism = determinism && same(temporalChain(nets[k], e), y); }
+            if (a !== "still") for (const p of pairs) c2T[a][p.name].push(gradeDisplay(temporalChain(c2[p.name], e), e));
+        }
+        log(`scene ${i + 1} of ${splits.T1.seeds.length}, still and both motions, at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    });
+    const refOf = (k) => pairs.find((p) => p.name === k).ref, hyps = MOTION_HYPOTHESES.filter((h) => pairs.some((p) => p.name === h.net));
+    const c2D = Object.fromEntries(Object.keys(c2T).map((a) => [a, Object.fromEntries(pairs.map((p) => [p.name, mean(effects(T[a].bt, c2T[a][p.name]))]))])), worst = Math.max(...Object.values(c2D).flatMap((x) => Object.values(x)));
+    const V = verdict({ sets: Object.fromEntries(hyps.map((h) => [h.id, { noisy: T.noisy, filter: T[h.motion][refOf(h.net)], net: [T[h.motion][h.net]], floor: T.floor }])), shuffled: null, c2Prior: { round, meanD: worst, ok: worst <= 0 },
+                        determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
+    // one comparison, `a` against the reference `ref`, over the scenes `k` where both were graded (a scene may show no mover pixel): d positive where a is lower
+    const cmp = (ref, a, k = every) => { const q = k.filter((i) => ref[i] !== null && a[i] !== null); if (!q.length) return null; const r = q.map((i) => ref[i]), x = q.map((i) => a[i]), d = effects(r, x);
+        return { meanD: mean(d), lower: x.filter((v, i) => v < r[i]).length, n: q.length, pLower: signFlipUpper(d), pRefLower: signFlipUpper(d.map((v) => -v)), ratio: 1 - mean(x) / mean(r) }; };
+    const fams = every.map((i) => familyOf(splits.T1, i)), famList = [...new Set(fams)], idx = (f) => every.filter((i) => fams[i] === f), per = (f) => Object.fromEntries(arms.map((a) => [a, f(a)]));
+    const byNet = Object.fromEntries(pairs.map((p) => {
+        const holds = Object.fromEntries(hyps.filter((h) => h.net === p.name).map((h) => [h.id, V.hypotheses[h.id].status === "supported" && V.hypotheses[h.id].meanD >= minGain]));
+        const cells = harmCells(Object.keys(MOTIONS).flatMap((a) => famList.map((f) => { const o = cmp(T[a][p.ref], T[a][p.name], idx(f)); return { motion: a, family: f, ...o }; })));
+        const d = per((a) => effects(T[a][p.ref], T[a][p.name])), change = Object.fromEntries(Object.keys(MOTIONS).map((a) => { const x = d[a].map((v, i) => v - d.still[i]); return [a, { mean: mean(x), pUp: signFlipUpper(x), pDown: signFlipUpper(x.map((v) => -v)) }]; }));
+        return [p.name, { ref: p.ref, holds, cells, outcome: V.run === "reported" ? motionOutcome(cells, Object.values(holds)) : null, overRef: per((a) => cmp(T[a][p.ref], T[a][p.name])),
+                          stillByFamily: Object.fromEntries(famList.map((f) => [f, cmp(T.still[p.ref], T.still[p.name], idx(f))])), change, mover: cmp(mover[p.ref], mover[p.name]), rest: cmp(rest[p.ref], rest[p.name]) }]; }));
+    const overBt = per((a) => Object.fromEntries(names.map((k) => [k, { all: cmp(T[a].bt, T[a][k]), ...Object.fromEntries(famList.map((f) => [f, cmp(T[a].bt, T[a][k], idx(f))])) }])));
+    return { verdict: V, tables: T, determinism, secondary: { families: fams, pairs: pairs.map((p) => ({ ...p })), byNet, overBt, btOverB1: per((a) => cmp(T.b1, T[a].bt)), c2: c2T, c2MeanD: c2D, history, correction, speeds, mover, rest }, ms: Date.now() - t0 };
 }
 
 /** Round 79: a vectors sequence's cache key -- the still one's, marked moving with vectors (it holds both accumulations). */

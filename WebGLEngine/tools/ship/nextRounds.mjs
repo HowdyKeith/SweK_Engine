@@ -3357,6 +3357,13 @@ export const NEXT_ROUNDS = [
         why: "Section 217 fixed it: a qualifying U_TQN replaces U_TQ once its chain and page check passes. U_TQ's own ratio there was 1.221-1.230 against 1.25, so the margin is measured, not assumed.",
     },
     {
+        id: "fsr4-motion-default-nets",
+        blocker: "OPEN",
+        what: "Round 101 (section 224), REGISTERED AND CODED, its run waits on the rig: do U_TN (the 1080 class) and U_TQN (the Intel class) keep their gain over the nets they replaced when the objects or the lights move? 48 new scenes, each still, with its objects moving and with its lights moving; four hypotheses under Holm at the 1 % rule, and a harm rule on eight cells (motion x family, each net's four under Holm).",
+        how: "One peer-runner fly job, denoise-r101-test, at the round's code commit; render/denoise-results-upscale-motion-r101.json committed unread; section 225 reads it. A HARM cell recommends that class goes back to its old net (Keith's call); a SUSPECT cell keeps the net and asks for more scenes.",
+        why: "Both nets took their class's place on still scenes only (sections 216 and 223 left motion open). Motion has been asked of U_TH alone: section 177 (4.49 % over Bt against 5.71 % still) and section 189 (no drop with the lights).",
+    },
+    {
         id: "fsr4-utqn-switch",
         blocker: "CLOSED",
         what: "CLOSED, SWITCHED (2026-12-23, Keith's yes): the Intel class runs U_TQN -- UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET, so denoise.html's chain runs it there by default, on the tile pack. ?ut=q still runs U_TQ, which is no class's net now. The conditions: U_TQN is 1.30 % better per scene (section 218), its weights hold to the CPU on the Intel, and with the tile pack its chain is 1.149 and 1.141 x the chain there (section 223). Tested on still scenes only.",
