@@ -1,0 +1,20 @@
+  PASS  1 nvidia-smi's line is read field by field, each card its own; a field it will not answer is null and never 0   {"index":0,"name":"NVIDIA GeForce GT 710","usePct":null,"usedMiB":312,"totalMiB":2048,"clockMHz":null,"clockMaxMHz":954,"pstate":"P8","tempC":40}
+  PASS  1b words that are not a card's line are not a card
+  PASS  2 a reading is six answers half a second apart: the median use, the largest memory taken, every sample kept   [5,900,2.5]
+  PASS  2b a sample that fails, first or later, or lists no card, makes the reading NOT READ with the reason; one unanswered use makes the use unknown
+  PASS  2c a reading carries no process, user, host or path: these are pushed to the repository
+  PASS  3 the limits are the registered ones: 10 percent, half the memory, six samples half a second apart
+  PASS  3b QUIET needs both readings and no busy sign in either; exactly at a limit is quiet
+  PASS  3c !! BUSY from either reading, by use or by memory, saying which and when   ["before: 4097 of 8192 MiB taken"]
+  PASS  3d !! a missing reading or a card that will not say is UNKNOWN, never QUIET   ["after: no nvidia-smi on this box"]
+  PASS  3e a busy sign beside a missing reading is still BUSY
+  PASS  3f with two cards the busy one is named, for which of them the run used is not known here
+  PASS  4 the printed line: QUIET with both readings; BUSY says why and that the times are not to be cited alone; UNKNOWN says the card was not shown to be free   CARD BUSY (after: 63% in use): DO NOT CITE THESE TIMES ALONE, run it again on a quiet card; before 2% in use, 700 of 8192 MiB, 1607 MHz P2; after 63% in use, 710 of 8192 MiB, 1607 MHz P2
+  PASS  4b the record keeps the line, the verdict, the reasons and both readings
+  PASS  5 !! every command that times the GPU reads the card before and after and prints the line: const card = await startCard(); ... r.card = await card.end(); ... console.log(r.card.line)   19 commands
+  PASS  5b the scan finds the nineteen it was built on, so it is not green by finding nothing
+  PASS  5c each of the four left out by name is still a command the scan would ask, and still records no card
+  PASS  5d control: H119's command as it stood when it ran slow is named by the scan, all three missing; a mention in a comment does not count   ["startCard()",".end()","the card's line printed"]
+  SKIP  6, 6b, 6c, 7: the stand-in nvidia-smi is a shell script; this box is Windows
+  ----  THIS BOX'S CARD, printed and not asserted: QUIET {"seconds":3.721,"gpus":[{"index":0,"name":"NVIDIA GeForce GTX 1080","usePct":6,"usedMiB":1461,"totalMiB":8192,"clockMHz":607,"clockMaxMHz":1911,"pstate":"P8","tempC":44,"usePcts":[6,7,7,6,5,6]}]}
+all checks pass

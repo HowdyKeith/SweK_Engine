@@ -1,0 +1,13 @@
+{
+ "id": "gate-cardstate-7e6c0bd3-tqhgg4",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 55.876,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T15:44:08.016Z",
+ "note": ""
+}
