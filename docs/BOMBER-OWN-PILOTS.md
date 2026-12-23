@@ -125,3 +125,11 @@ Each with every pilot the page offers for the bomber: **PD** (the page's own), *
 - GFIGHTER flies the bomber 28 m off its height. The other pilots' median is 5 m or less.
 
 **Expectations against the outcome:** readings 1 (99), 2 (96), 3 (88), 4 (98) and 5 (92): all shown.
+
+## KEITH'S CALL 2026-12-23: "Fix the bomber list"
+
+**On `bomber.html`, the "bomber flies" box no longer offers the fruit fly trained to fight.** Its line is there, off, with the reason: "flies the bomber into the ground".
+- **A link that asks for it** (`?b=dogfight`) gets the PD autopilot at the bomber, and the bomber's card says why.
+- **It still flies the trainers,** in their own box and as the page's own choice.
+- **The GPU Brain trained to fight stays in the list,** marked "an uneven fight".
+- The other five are as they were, and the page's opening fight does not change.
