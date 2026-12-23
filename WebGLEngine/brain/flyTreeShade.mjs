@@ -18,10 +18,10 @@ export const NET_BOUNDS = Object.freeze({ netAtMost: 3, addAtMost: 5, asideAtMos
 
 /** Where the sun stands for a tree seen from P: behind it, `turn` degrees further round from +x toward +z. */
 export const sunBehind = (P, tree, turn = 0) => (Math.atan2(tree.at[1] - P.eye[2], tree.at[0] - P.eye[0]) * 180) / Math.PI + turn;
-/** A flight's scene, in the shape brain/flyWide.mjs's sceneValues and brain/flyRainCard.mjs's cardScene take. job = { on: "ground" | "branch", kind, U, seed, turn, el, net (whether the tree throws its shadow) }. */
+/** A flight's scene, in the shape brain/flyWide.mjs's sceneValues and brain/flyRainCard.mjs's cardScene take. job = { on: "ground" | "branch", kind, U, seed, turn, el, az, net (whether the tree throws its shadow) }. */
 export function netScene(P0, job, q = NET_RUNS) {
     const branch = job.on === "branch", A = branch ? calmScene(P0, { U: job.U, seed: job.seed }) : swayScene(P0, { kind: "alone", U: job.U, seed: job.seed, frames: q.frames }), sky = makeSky({ cover: 0, speed: job.U, toward: windToward(job.seed), seed: job.seed, sunAz: sunBehind(P0, A.tree, job.turn || 0) });
-    const rows = branch ? A.rows : Y.flightRows(job.kind, { frames: q.frames }).map((r) => r && { ...r, el: job.el ?? r.el }); let words = null;
+    const rows = branch ? A.rows : Y.flightRows(job.kind, { frames: q.frames }).map((r) => r && { ...r, el: job.el ?? r.el, az: job.az ?? r.az }); let words = null;
     return { ...A, rows, sky, skyAt: (t) => skyAtTime(sky, t), at(k) { const a = A.at(branch ? k : Math.min(k, A.rows.length - 1)), t = A.t0 + k * B.STIM.step, r = rows[k], ball = r ? V.bodyAt(P0, r.az, r.el, r.dist, B.STIM.r) : null, now = skyAtTime(sky, t); const leaves = job.net ? treeShade(a.parts, now, words) : null; if (leaves) words = leaves.map.words; return { ...a, ball, sky: now, shade: shadeOf(ball, now), leaves }; } };
 }
 /** A flight's line, read on every screen by both rules. */

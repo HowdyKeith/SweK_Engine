@@ -1249,3 +1249,9 @@ Every flight is drawn once through both eyes and read by CALM, LATE and SURE on 
 | A16 | the card against the key through both eyes, NET and PERCH LOOM as stills: within section 8's bounds for its stills | 80 |
 
 **What will be done with it, said now.** If A1, A5, A6, A9 and A13 hold, SURE takes CALM's place on the page. If A3, A5, A6 and A10 hold, the page's fly gets the left eye, with its own cells and Giant Fiber, and a predator can be sent from the left. A half that fails stays off the page. There will be no third rule tried on these flights.
+
+### 15.5 Seen, settled and added between the registration and the run
+
+* **A16 was seen on a practice seed** (7) while its code was tried: NET 0.082 grey levels apart on average and 2.4 at most, PERCH LOOM 0.138 and 1.4. It is a check of the drawing rather than a forecast from here on.
+* `netScene` (section 11's) takes a way for the predator to come from (`az`); without one it is what it was.
+* Nothing of the registered seeds has been flown. The gate holds the code, 46 sabotages red.
