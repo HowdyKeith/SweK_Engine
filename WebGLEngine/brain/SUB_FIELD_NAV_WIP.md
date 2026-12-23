@@ -3672,3 +3672,31 @@ DEV (6 tanks an arm): aground `blind` 225, `look20` 71, `look40` 6, `look40+ice`
 **What it says.** Reading the floor 40 m ahead takes away five of six of the losses 20 m leaves, and is worth more arrivals too. It does not make the tank safe: about two boats a tank in ten minutes still touch. Two reasons are known from the gate and neither was measured here as a share: the ridge can stand 35 m above the bottom, more than a 15 degree climb wins in 40 m from the deepest water, and a flooded boat first sinks about 4 m whatever it is told. The backlog's ice rule, tried here for the first time, does not pay in the tank, so FOLLOW-UP 45's lost arrivals under the ice are not answered by it.
 
 **What it does not say.** As registered: a PD autopilot flew it, and contact with ice is counted, not punished.
+
+## FOLLOW-UP 47 [SERIES B]: ROUND THE RIDGE, NOT ONLY OVER IT (backlog `nav-ridge-in-the-plan`; Keith, 2026-12-23: "lets do 1 through 4"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** In FOLLOW-UP 46 a courier only climbs over the ridge, and with the 40 m look about two boats a tank still touch it in ten minutes. The backlog entry asks for the plan to go round. FOLLOW-UP 34's sea is where that entry was written, but there FOLLOW-UP 45's 40 m look already grounds 0 of 60, so going round has nothing to save; the tank is where boats are still lost. The tank's ridge crosses the whole width, so there is nothing to go round either. **It gets a pass.**
+
+**The pass.** A third shape of floor: the same ridge of the same sea, cut by one gap across which the floor goes back to 50 m. The gap is flat-bottomed (the ridge's height times 1 - exp(-(dy / w)^4)), w = 38 m, so the floor is within 5 m of flat over about 45 m. Its middle is the one of 41 places between y = 70 and 230 m on the ridge's line that is farthest from the sea's islands and bergs (measured disc to disc edge), the lower y on a tie. The full ridge and the flat floor stay as they are, bit for bit.
+
+**The rule (`round`).** Wherever the floor is less than 10 m under the depth of the goal, which is where the look-ahead would make the boat climb, the plan is told of an obstacle of full depth. Those places are read off the floor every 2.5 m on lines 10 m apart and given to the planner as capsules of 5 m radius; the planner adds its own margin (4 m of hull and 12, 8, 6 or 3 m). If no route is left at any margin, the plan is made again without them: round if it can, over if it must. The 40 m look stays on in both arms.
+
+**Goals.** A goal over the pass floor, in BOTH arms, is drawn at least 28 m (the clearance goals keep from everything else) from every such place at its own depth. So the ridge is something to cross and never somewhere to go, and the two arms draw by one rule.
+
+**The run.** Two arms on the pass floor: `over` (the plan does not know the ridge: FOLLOW-UP 46's `look40`) and `round`. **HELD47: tank seeds 47001 to 47048**, 6 couriers, 600 s, all else as in FOLLOW-UP 46. 96 tanks, **flown ONCE** after the code and its gate are sabotaged. DEV is seeds 1 to 6, a sanity run and NOT a result. The one amendment allowed on it, written here: if more than one plan in five of `round` finds no way through, w is raised to 50 m.
+
+**Verdicts (`round` against `over`).**
+* **GOING ROUND SAVES BOATS** = it loses at most half as many on the floor, and fewer in more tanks than more, by an exact two-sided sign test at 5 percent.
+* **IT KEEPS ITS ARRIVALS** = at least 0.95 of `over`'s.
+* **THE PASS CROWDS** = contacts between subs are more in more tanks than fewer, by the same test.
+* **What the page uses.** The pass is offered on the page with both plans. `round` stands first if the first two verdicts hold, else `over`.
+
+**Predictions (moving nothing).**
+* **R1**: GOING ROUND SAVES BOATS. 75 percent.
+* **R2**: `round` loses at most a fifth of what `over` loses. 45 percent.
+* **R3**: IT KEEPS ITS ARRIVALS. 60 percent.
+* **R4**: THE PASS CROWDS. 45 percent.
+* **R5**: `round` has fewer contacts with the sea's obstacles in total (it does not climb into the ice). 55 percent.
+* **R6**: `over` loses at least 40 boats on the floor in the 48 tanks. 70 percent.
+
+**What a result would not say.** One pass, cut where the sea is most open; a floor the planner knows exactly; the PD autopilot; the full ridge of FOLLOW-UP 46 has no way round and is not helped.
