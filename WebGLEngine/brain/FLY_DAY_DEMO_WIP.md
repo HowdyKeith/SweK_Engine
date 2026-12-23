@@ -4474,3 +4474,94 @@ No synapse count, sum or weight of the circuit has been printed or read.
 **The note's 14 gates** passed before this commit.
 
 **Next:** the second read, with nothing else running, reported as 21.11.
+
+### 21.11 The second read, as 21.9 amends 21: NOT SUPPORTED. The song relay is JO-B's, as in the female; the GF's ear input is JO-B's too, unlike hers
+
+**Done, in order:**
+1. The build was committed (c195cec28), with the 14 gates green.
+2. The circuit and its record were checked unchanged since ec55c54cf (sha256 `ef3fe637…` and `bdd920c1…`), with nothing else running.
+3. The read ran once more: `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aAgg] stage 12a (section 21, as 21.9 amends it): vendor/male-cns/ear-circuit.json, brain/flyDay-stage12a.fetch.json, vendor/male-cns/giant-fiber-input-signs.json
+FETCH (integrity) HOLDS
+  held   the circuit's annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the circuit's weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the circuit's neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a's fetch (fly-day-stage12a, section 21)
+  held   the extract ran twice and gave the same circuit but for fetchedAt (78a518f641fe | 78a518f641fe)
+  held   the committed circuit is that circuit (78a518f641fe)
+  held   its cells are 21.2's: the types beginning JO- or pC1_, and the ten types (["JO-","pC1_"] ["CB1078","CB1542","SAD051_a","SAD051_b","DNp01","AMMC-A1","AVLP761m","AVLP762m","AVLP763m","DNa02"])
+  held   every named type has a cell
+  held   JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9) (50, 88, 24)
+  held   giant-fiber-input-signs.json was made from the same three tables
+  held   the two DNp01s are giant-fiber-input-signs.json's (10001, 10010 and 10001, 10010)
+  held   each JO type's synapses onto each DNp01 are giant-fiber-input-signs.json's (a type absent there gives none) (34 JO types)
+  held   every JO type there is in the circuit
+THE CELLS (a JO body's side is its rootSide, any other cell's its somaSide): JO-A 50 (L 18, R 32, none 0); JO-B 88 (L 59, R 29, none 0); the other JO 534 (L 271, R 263, none 0); the song relay 24 (L 13, R 11, none 0); the GF 2 (L 1, R 1, none 0); AMMC-A1 6; vPN1 11; pC1 148; DNa02 2
+RELAY HOLDS: per cell, JO-B onto the song relay 1440 / 88 = 16.364 against JO-A's 18 / 50 = 0.360, 45.5 to 1 (bound: at least 10 to 1, and above 0; Kim 13.044 against 0.067, 195.7 to 1)
+ESCAPE MISSES: per cell, JO-A onto the GF 3 / 50 = 0.060 against JO-B's 695 / 88 = 7.898, 0.0 to 1 (bound: at least 1.5 to 1, and above 0; Kim 15.333 against 5.578, 2.75 to 1)
+B-SPLIT HOLDS: JO-B onto the song relay 1440 against onto the GF 695 (bound: the relay's at least the GF's, and above 0; Kim 587 against 251)
+IPSI HOLDS: the song relay's synapses from JO-A and JO-B cells with a side that come from its own side: left 1325 of 1325 (100.0%), right 133 of 133 (100.0%) (bound: at least 95.0% on both sides; a side with none misses)
+A-SPLIT (predicted) DID NOT COME: JO-A onto the GF 3 against onto the song relay 18 (predicted: the GF's at least 10 x the relay's; Kim 690 against 3)
+NO-FEEDBACK (predicted) DID NOT COME: the song relay and the GF onto JO-A and JO-B 11 (predicted: at most 5; Kim none)
+NO-AB (predicted) CAME: JO-A onto JO-B 0, JO-B onto JO-A 0, 0 in all (predicted: at most 5; Kim none)
+GF-IPSI (predicted) CAME: the GF 10001 (R) 30 of 30 (100.0%); the GF 10010 (L) 668 of 668 (100.0%) (predicted: at least 95.0% from its own side for both)
+A1 (predicted) DID NOT COME: AMMC-A1's synapses from JO-A and JO-B that come from JO-A 6 of 52 (11.5%) (predicted: at least 50.0%, the input above 0)
+ZHOU (predicted) CAME: the song relay onto vPN1 531, vPN1 onto pC1 1494 (predicted: at least 10 each)
+VERDICT: NOT SUPPORTED
+BRIER over 11 (the ten rows and SUPPORTED; FETCH is not forecast, 21.9): 0.2363 (RELAY 0.8 -> 1, ESCAPE 0.6 -> 0, B-SPLIT 0.75 -> 1, IPSI 0.8 -> 1, A-SPLIT 0.7 -> 0, NO-FEEDBACK 0.85 -> 0, NO-AB 0.75 -> 1, GF-IPSI 0.85 -> 1, A1 0.6 -> 0, ZHOU 0.45 -> 1, SUPPORTED 0.37 -> 0)
+REPORTED:
+  the left side, its JO cells onto its own side's (JO-A 18, JO-B 59, the relay 13, the GF 1): JO-B onto the relay 1307 (22.153 a cell), JO-A 18 (1.000); JO-A onto the GF 2 (0.111), JO-B 666 (11.288); RELAY's rule would hold, ESCAPE's would miss, B-SPLIT's would hold (reported)
+  the right side, its JO cells onto its own side's (JO-A 32, JO-B 29, the relay 11, the GF 1): JO-B onto the relay 133 (4.586 a cell), JO-A 0 (0.000); JO-A onto the GF 1 (0.031), JO-B 29 (1.000); RELAY's rule would hold, ESCAPE's would miss, B-SPLIT's would hold (reported)
+  Kim's form, the input shares: JO-B's share of the song relay's JO-A + JO-B input 98.8% (Kim 99.5%); JO-A's share of the GF's 0.4% (Kim 73.3%)
+  the cells that make each connection: JO-A onto the relay 9 of 50 (Kim 2 of 45), JO-B onto the relay 62 of 88 (Kim 21 of 45), JO-A onto the GF 2 of 50 (Kim 14), JO-B onto the GF 24 of 88 (Kim 24)
+  the song relay by type (cells, sides; JO-A and JO-B synapses onto it): CB1078 8 (L 4, R 4): JO-A 1, JO-B 178; CB1542 2 (L 1, R 1): JO-A 0, JO-B 214; SAD051_a 7 (L 4, R 3): JO-A 16, JO-B 479; SAD051_b 7 (L 4, R 3): JO-A 1, JO-B 569
+  the song relay by cell (JO-B onto each; Kim 140, 119, 107, 84, 137 onto his five): 11275 (L) 53, 11285 (R) 0, 12329 (R) 14, 12496 (R) 4, 13619 (L) 45, 16231 (L) 61, 375384 (L) 0, 512615 (R) 1, 12150 (R) 29, 12530 (L) 185, 10795 (L) 113, 11451 (R) 5, 12040 (R) 13, 12066 (L) 116, 12077 (R) 22, 13546 (L) 104, 522302 (L) 106, 10153 (L) 185, 10784 (R) 14, 11301 (R) 18, 12246 (R) 13, 12820 (L) 129, 13522 (L) 188, 516334 (L) 22
+  the other JO subgroups (21 types, 534 cells) onto the song relay 1301 and the GF 11; by type, where any: JO-CA1 (10) 30 and 10, JO-CA2 (9) 16 and 1, JO-CL (19) 208 and 0, JO-CM (30) 108 and 0, JO-DA (5) 68 and 0, JO-ED1 (18) 12 and 0, JO-ED2_a (38) 27 and 0, JO-ED2_b (21) 23 and 0, JO-ED2_c (14) 2 and 0, JO-EV1 (50) 75 and 0, JO-EV2 (36) 1 and 0, JO-EV3 (45) 45 and 0, JO-EV6 (21) 218 and 0, JO-FV (70) 5 and 0, JO-mz (11) 351 and 0, JO-unclear (102) 112 and 0
+  onto DNa02 (2 cells): JO-A 0, JO-B 0, the other JO 0, the song relay 0, the GF 0, AMMC-A1 0, vPN1 0, pC1 64
+  the predicted transmitters (the release's consensus, cells by transmitter): JO-A: acetylcholine 26, none 18, unclear 6; JO-B: acetylcholine 75, unclear 7, none 6; the other JO: acetylcholine 500, none 34; pC1_10a: acetylcholine 2; pC1_10b: acetylcholine 4; pC1_10c: acetylcholine 4; pC1_10d: acetylcholine 3; pC1_11a: acetylcholine 2; pC1_11b: acetylcholine 2; pC1_12a: acetylcholine 2; pC1_12b: acetylcholine 4; pC1_13a: acetylcholine 2; pC1_13b: acetylcholine 4; pC1_13c: acetylcholine 2; pC1_14a: acetylcholine 6; pC1_14b: acetylcholine 2; pC1_15a: acetylcholine 2; pC1_15b: acetylcholine 2; pC1_15c: acetylcholine 3; pC1_16a: acetylcholine 5; pC1_16b: acetylcholine 8; pC1_17a: acetylcholine 3; pC1_17b: acetylcholine 5; pC1_18a: acetylcholine 2; pC1_18b: acetylcholine 4; pC1_19: acetylcholine 7; pC1_1a: acetylcholine 7; pC1_1b: acetylcholine 2; pC1_2a: acetylcholine 4; pC1_2a/2b: acetylcholine 1; pC1_2b: acetylcholine 2; pC1_2c: acetylcholine 2; pC1_3a: acetylcholine 2; pC1_3b: acetylcholine 2; pC1_3c: acetylcholine 4; pC1_4a: acetylcholine 6; pC1_4b: acetylcholine 2; pC1_5a: acetylcholine 2; pC1_5b: acetylcholine 4; pC1_6a: acetylcholine 6; pC1_6b: acetylcholine 2; pC1_7a: acetylcholine 4; pC1_7b: acetylcholine 4; pC1_8a: acetylcholine 2; pC1_8b: acetylcholine 2; pC1_8c: acetylcholine 2; pC1_9a: acetylcholine 4; pC1_9b: acetylcholine 2; CB1078: acetylcholine 8; CB1542: acetylcholine 2; SAD051_a: acetylcholine 7; SAD051_b: acetylcholine 7; DNp01: acetylcholine 2; AMMC-A1: acetylcholine 6; AVLP761m: gaba 4; AVLP762m: gaba 5; AVLP763m: gaba 2; DNa02: acetylcholine 2
+  the circuit: 865 neurons, 10483 edges among them, of 25568639 rows read; fetched 2026-12-23T06:06:30.919927+00:00
+```
+
+**The verdict, as 21.9 registered it: NOT SUPPORTED.** FETCH′ held on all fourteen checks. Of the four weighed rows, three held and ESCAPE missed. The numbers are the reader's:
+
+| row | kind | result | the numbers | forecast (21.4) |
+|---|---|---|---|---|
+| RELAY | weighed | HOLDS | per cell, JO-B 16.364 against JO-A 0.360, 45.5 to 1 (Kim 195.7 to 1) | 80% |
+| ESCAPE | weighed | MISSES | per cell, JO-A 0.060 against JO-B 7.898 (Kim 15.333 against 5.578) | 60% |
+| B-SPLIT | weighed | HOLDS | JO-B onto the relay 1440 against onto the GF 695 (Kim 587 against 251) | 75% |
+| IPSI | weighed | HOLDS | from its own side: left 1325 of 1325, right 133 of 133 | 80% |
+| A-SPLIT | predicted | DID NOT COME | JO-A onto the GF 3 against onto the relay 18 (Kim 690 against 3) | 70% |
+| NO-FEEDBACK | predicted | DID NOT COME | the relay and the GF onto JO-A and JO-B: 11 | 85% |
+| NO-AB | predicted | CAME | 0 either way | 75% |
+| GF-IPSI | predicted | CAME | the right GF 30 of 30, the left 668 of 668 | 85% |
+| A1 | predicted | DID NOT COME | JO-A's share of AMMC-A1's JO input: 6 of 52 (11.5%) | 60% |
+| ZHOU | predicted | CAME | the relay onto vPN1 531, vPN1 onto pC1 1494 | 45% |
+| SUPPORTED | verdict | no | ESCAPE missed | 37% |
+
+**The Brier score:** 0.2363 over eleven terms. A forecast of 50% on every row would have scored 0.2500 (computed). This score and 21.8's (0.8464, FETCH's term alone) are separate, and neither replaces the other.
+
+**What it says (inferences, labelled as such):**
+- **The song relay is JO-B's, as in Kim's female.** JO-B gives 98.8% of its JO-A + JO-B input (Kim 99.5%). That input comes from the relay's own side on both sides. The relay reaches vPN1 (531) and vPN1 reaches pC1 (1494), so the aPN1 to vPN1 to pC1 chain is there in synapses in this male.
+- **ESCAPE's miss is a reversal, not a near miss.** The GF's JO-A + JO-B input is JO-B's: 695 of 698, 99.6%. In the female it was mostly JO-A's: 690 of 941 (73.3%). Here JO-A gives the GF 3 synapses, from 2 of its 50 cells; Kim's JO-A gave 690, from 14 cells.
+- **The amendment did not decide the verdict.** ESCAPE counts only JO-A's and JO-B's synapses onto the GF, so it is one of the four rows the 7 cells cannot touch (21.9). With the relay as the 17 labelled cells, ESCAPE would have missed the same, and so would SUPPORTED.
+- **Three readings, which this read cannot tell apart:**
+  1. the male's ear is wired unlike the female's;
+  2. the release's JO-A and JO-B are not Kim's A and B cell for cell (each was typed in its own volume, by its own team);
+  3. JO-A is under-built or under-typed in the release. For this: 18 of the 50 JO-A cells have no predicted transmitter (JO-B 6 of 88, the other JO 34 of 534), and JO-A reaches the relay (18), AMMC-A1 (6) and the GF (3) only weakly.
+- **The left side carries most of everything.** JO-B gives the left relay 1307 against the right's 133, and the left GF 666 against 29. The right GF has 30 synapses from typed JO-A and JO-B in all. 21.1 counted JO-B's cells 59 left and 29 right, but the counts do not explain it alone: per cell, JO-B gives the left relay 22.153 and the right 4.586, the left GF 11.288 and the right 1.000. Probably the ear is typed or proofread differently on the two sides.
+- **B-SPLIT held:** JO-B reaches the relay about twice as strongly as the GF (1440 against 695). But its path onto the GF is not small. For 12b, a song carried by JO-B would reach the escape neuron too, as the wiring stands.
+- **The relay takes almost as much from the other JO subgroups** (1301; JO-mz 351, JO-EV6 218, JO-CL 208) as from JO-B. 21.3 did not weigh it, and Kim's Table 9 counts only A and B.
+
+**NOT CHECKED (21.11):**
+- which of the three readings is right. It would take JO-A's own outputs (the circuit holds only 21.2's cells), or Kim's zones in this male;
+- where JO-A's synapses go, if not to the GF, the relay or AMMC-A1;
+- whether the significant-only table drops JO-A's weak synapses onto the GF (Kim counted each synapse);
+- the 17 labelled relay cells against the 7 (21.9): the circuit carries no synonyms;
+- the other JO subgroups' input to the relay: reported, not weighed;
+- vPN1's predicted transmitter. The release predicts GABA for all 11 cells, and what that means for the chain is not asked here;
+- electrical synapses, and what the ear hears (21.6).
