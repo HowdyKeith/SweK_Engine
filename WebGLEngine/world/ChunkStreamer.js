@@ -80,9 +80,10 @@ export class ChunkStreamer {
 
     isEnabled() { return this._enabled; }
 
-    /** Per-frame tick. Cheap no-op when disabled (early return). */
-    tick() {
+    /** Per-frame tick. Cheap no-op when disabled (early return). `shown` false: the ground is hidden, so load none, and look around the camera afresh when it is back. */
+    tick(shown = true) {
         if (!this._enabled) return;
+        if (!shown) { this._lastCameraChunkKey = null; return; }
         const cs = this.world.chunkSize;
         const cx = Math.floor(this.camera.position.x / cs);
         const cz = Math.floor(this.camera.position.z / cs);
