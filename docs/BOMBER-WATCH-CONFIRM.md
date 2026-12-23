@@ -99,3 +99,14 @@ Bombers shot down of 256 (survivors in brackets):
 - Readings 1 (66), 2 (96), 3 (98), 4 (95) and 5 (98): shown.
 - Reading 6 (78): **not shown.**
 - No arm unflyable (97): held.
+
+## KEITH'S CALL 2026-12-23: "Put it on the page"
+
+**On `bomber.html`, gunners watch a jet for 1.5 s.**
+- **Against jets only.** Trainers are watched as before, 0.5 to 0.6 s by the skill.
+- **For every kind of gunner the page has:** FLYNET, GPUNET and the rule, which were flown, and the battleship's two networks and the hand weights, which were not.
+- **For every skill but `perfect`,** which is told a target's speed and has nothing to watch with. `regular` and `green` were flown; `ace` and `middle` were not.
+
+**The engine's own sights are as they were** (`BF.GUNNERS`), so every finished round still reproduces.
+
+**The page's two-jet fights are now WATCH, GWATCH and RWATCH** of `docs/BOMBER-JETS-BEHIND.md`, all fair. The page gate flies one fight of WATCH and one of RWATCH against that round's tool.

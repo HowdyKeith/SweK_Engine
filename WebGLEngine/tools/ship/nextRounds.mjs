@@ -6011,7 +6011,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-watch-confirm",
-        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-WATCH-CONFIRM.md, RESULT): confirmed, narrowly. Watching a jet for 1.5 s, the page's opening gunners lose 141 of 256 bombers from behind, not 168, and 122 head-on, not 171; the beam stays as it was, the fight stays fair, and the four starts are more alike by 25 where 24 were asked. Not shown: that the whole stays about as even; 427 of 1024 down, not 525, because the page's lopsided starts had cancelled. Changing the page is Keith's call",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-WATCH-CONFIRM.md, RESULT): confirmed, narrowly. Watching a jet for 1.5 s, the page's opening gunners lose 141 of 256 bombers from behind, not 168, and 122 head-on, not 171; the beam stays as it was, the fight stays fair, and the four starts are more alike by 25 where 24 were asked. Not shown: that the whole stays about as even; 427 of 1024 down, not 525, because the page's lopsided starts had cancelled. ON THE PAGE since 2026-12-23 (Keith: \"Put it on the page\"), against jets only; the engine's own sights are as they were",
         what: "Watching a jet for longer opens the attack from behind and keeps the fight fair, but that it makes the four starts more alike passed by 2 of 128, and a pass that close is confirmed before it goes on the page.",
         how: "Registered: eight arms at 256 seeds, no engine or page change, every limit the round before's doubled with the seeds; whether the starts are more alike, the attack from behind still opens and the fight stays fair and about as even in all.",
         why: "It is one of the three readings that make the case for changing the page's gunners.",

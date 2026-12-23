@@ -179,3 +179,5 @@ Bombers shot down of 128 (survivors in brackets):
 **Expectations against the outcome:**
 - Readings 1 (95), 2 (93), 3 (85), 4 (94), 5 (80), 6 (90), 7 (78) and 8 (92): shown.
 - No arm unflyable (96): held.
+
+**Keith's call, 2026-12-23:** "Put it on the page", after `docs/BOMBER-WATCH-CONFIRM.md`. `bomber.html`'s gunners now watch jets for 1.5 s, all three kinds, and trainers as before.
