@@ -1295,3 +1295,74 @@ Every flight is drawn once through both eyes and read by CALM, LATE and SURE on 
 **What was done with it.** A1, A5, A6, A9 and A13 hold, so SURE takes CALM's place on the page. A3, A5, A6 and A10 hold, so the page's fly has its left eye, 93 cells and the Giant Fiber of that side, and a predator can be sent from the left. The page says what leaving costs. Two eyes make the page's step about 5% longer on this machine's software card (1.24 s against 1.18 s; two runs of 12 steps each, and the runs differ among themselves by as much, so roughly); on a real card it has not been measured.
 
 **What this does not say.** Nothing about a real fly's habituation: the rule and its numbers are this repo's. LC4, the other large input of the Giant Fiber, and the crossing cells (PVLP151) are not modelled; nothing here says how a fly picks which way to jump. The left eye is the right one's mirror, not a measured left eye; only its LPLC2 cells are measured. (The fly chat's flies have a mirrored left eye too, since their stage 9, on the flat screen and the shorter eye.) One predator size, one tree, and a birch that always stands to the right.
+
+## 16. The pond's alarms (registered 2026-12-23, before its code and its run)
+
+A predator that leaves the fly, or is suddenly gone, beside the rippling pond still startles it: 7 of 20 in section 15.
+
+### 16.1 Why, and what is built
+
+**The cause, on practice.** It takes two things at once. Five flights in which the predator vanishes (seeds 1 to 5) were flown again with one thing changed: with the pond's water stopped at the moment it goes, no looming cell answers at all; with the ripples but never a predator, none does either. When a dark thing goes, the patch it covered brightens, and the detector's first filter holds on to a change for a quarter of a second. While it does, every ripple in that patch counts for many times what it should. That is section 1's finding in the rain (F5, F6). Section 7.5's, that the ripples matter, is the other half. Section 15.6's guess, that what comes back into view does it, is half right: it is the brightening of that patch, not what is in it.
+
+**And not only at the pond.** On practice SURE is wrong as well when the predator leaves or vanishes in the birch's shade (16 of 26), beside the perched fly (4 of 8) and in heavy rain (5 of 8). So the mend has to be in the cells, not in the water.
+
+**What a real cell does.** Klapoetke et al. 2017 (doi 10.1038/nature24626) recorded these cells, LPLC2: "highly responsive to dark looming" and "slightly responsive to bright looming", and they "did not respond to dark receding looming". The model here counts brightening for as much as darkening.
+
+* **HUSH**, a rule on top of SURE. Each cell gets a bar of its own beside the eye's level: **one thousandth of how much has just brightened in its four arms**. How much: of what the detector's first filter holds at a pixel (0.25 s), the part above zero, squared, added up over the arms; the arms' motion signals are sums of products of two such numbers, so the two can be held against each other. A cell counts when its weakest arm passes the level and its bar; one cell alone counts only at three times both, as SURE has it. The level goes on following the strongest cell, hushed or not.
+* So HUSH only takes cells away. No cell counts that did not count under SURE, and its first spike cannot come before SURE's.
+* It is this repo's device. That these cells answer brightening weakly is published; that it is done like this is not.
+
+**What it should cost.** A light predator before a dark ground brightens what it covers, so it will be noticed later or not at all. The paper's cells are weak there too, but how weak they are was not used to set the number.
+
+### 16.2 Seen before this was written
+
+211 practice flights (seeds 1 to 25, some of them section 15's), each drawn once through both eyes. One number was chosen on them, so their score flatters it.
+
+| practice | SURE | HUSH |
+|---|---|---|
+| leaving or gone: over the pond 50, in the birch's shade 26, at the perched fly 8, from the left 6, in rain 8, false of 98 | 38 | 0 |
+| nothing comes 23, false | 0 | 0 |
+| a dark one comes, 65 flights of all the kinds in 15.2, and from under the branch: seen in time | 64 | 64, each in the same frame |
+| a second one comes 0.15 to 0.4 s after the first has vanished (9), in time | 9, at 24° wide | 9, at 38° |
+| one comes just as the sun comes out (8), in time | 8, at 27° | 8, at 31° |
+| one comes in a flash of lightning (4), in time | 4, at 33° | 4, at 40° |
+| a light one, half as much lighter than its background as the usual one is darker (4), in time | 4, at 40° | 4, at 50° |
+
+* **The number.** At 0.0003 one of the 98 is still false; from 0.0004 to 0.003 none is, and none of the 64 is a frame later. The light one is seen in time up to 0.003. 0.001 lies between.
+* The light one from other ways (one flight each, 10 ways round and three heights): in time in 11 of 13 by SURE and 8 by HUSH, which loses those from straight overhead and from 120 and 150° round to the left.
+* **Tried and left:** a higher level for all (150 for 20: silent too, but a pale predator is seen at 50 to 56° instead of 46°); a bar from every change in the cell's arms, dark or bright, or in the whole eye (silent too, but the attack from behind on the right, seen by one cell at the eye's rim, is lost at a third of the number needed); the brightening path turned down to a quarter (3 of the 98 left, and one new false alarm on the branch); that path off (none of the 98, but the same new one, and a light predator is never seen).
+
+### 16.3 The runs
+
+Every flight is drawn once through section 15's two eyes and read by SURE and HUSH on each. Seeds from 901, none flown before. 128 looks a lens where there is a tree, else 64. 239 flights.
+
+* **LEAVE**: over the pond, cloud cover 0.5, 10 m/s, from the right: leaving and gone, seeds 901 to 920. 40. **LEAVE LEFT**: the same from the left, 901 to 905. 10. **LEAVE RAIN**: at 4 m/s in 50 mm/h with every ring, 901 to 905. 10.
+* **LEAVE SHADE**: under the birch with every shadow, 5 m/s, 901 to 910. 20. **LEAVE PERCH**: beside the fly on the branch over the pond, 5 m/s, 901 to 910. 20.
+* **STILL**: nothing comes: under the birch and on its branch, 10 m/s, 901 to 905. 10.
+* **COME**, a dark one: SHADE, SHADE LEFT (5 m/s) and SHADE GUSTY (10 m/s) as in 15.3, 901 to 910, 30; DIVE from 45, 75 and 90 up, 901 to 905, 15; PERCH LOOM, FAST and BELOW (from under the branch), 901 to 905, 15; PALE, 901 to 910, 10; AROUND, from the 11 ways that are not straight behind, 901 and 902, 22. 92.
+* **AGAIN**: the first vanishes, and at that moment a second is on its way, 0.25 or 0.4 s from the fly, over the pond, 901 to 905. 10. **SUN OUT**: the sun comes out 0.17 s before the predator is there, 901 to 905. 5.
+* **LIGHT**: AROUND's 22 with the predator lighter than what is behind it, half as much as it was darker. 22.
+
+A spike counts from frame 50 where there is a tree and in AGAIN, else from the first, as in 15.3.
+
+### 16.4 Forecasts
+
+"False" is a counted spike in either eye; "in time" is the first one with the predator 10 to 70° wide.
+
+| id | forecast | sure |
+|---|---|---|
+| H1 | LEAVE: SURE false in 6 of 40 at least (else these flights test nothing) | 85 |
+| H2 | LEAVE: HUSH false in 1 of 40 at most | 85 |
+| H3 | LEAVE SHADE: HUSH false in 1 of 20 at most | 80 |
+| H4 | LEAVE PERCH: HUSH false in 1 of 20 at most | 75 |
+| H5 | LEAVE LEFT and LEAVE RAIN: HUSH false in 1 of 20 at most | 80 |
+| H6 | STILL: HUSH false in no more than SURE, and in 1 of 10 at most | 75 |
+| H7 | COME: HUSH in time in 88 of 92 at least, and in at most 1 fewer than SURE | 80 |
+| H8 | COME, where both are in time: HUSH's first spike in the same frame in 9 of 10 at least, and never more than 2 frames later | 80 |
+| H9 | AGAIN: HUSH in time in 8 of 10 at least | 80 |
+| H10 | SUN OUT: HUSH in time in 5 of 5 | 85 |
+| H11 | LIGHT, the price: HUSH in time in 2 to 10 fewer than SURE | 65 |
+
+**What will be done with it, said now.** If H2, H3, H4, H6, H7 and H8 hold, HUSH takes SURE's place on the page and the backlog's item is closed. If H7 or H8 fails it stays off the page, whatever the rest say. If only H3 or H4 fails it goes on the page all the same, as it can only take alarms away, and the item stays open for that case. The page says what it costs. No other number will be tried on these flights.
+
+**What it will not say.** How a fly's cells tell a thing that goes from one that comes, or that they would be right in this garden.
