@@ -158,7 +158,7 @@ try {
 function compactAA(rec, extra) {
     const r2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null), { trace, wants, tells, ...rest } = rec, out = { ...rest, ...extra };
     for (const key of ["tickGapsMs", "decisionGapsMs", "ratios", "drains", "flips", "launches", "gameLines", "measuresU", "referenceU6", "work"]) delete out[key];
-    return { ...out, tickMedianMs: V.median(rec.tickGapsMs), decisionGapMedianMs: V.median(rec.decisionGapsMs), flips: { n: rec.flips.length, reached: rec.flips.filter((x) => Number.isFinite(x.fracReachedMs) && x.fracReachedMs <= V.BOUNDS.flipMs).length }, gameLines: rec.gameLines.slice(0, 20), trace, wants: wants.map(([t, a, b]) => [r2(t), a, b]) };
+    return { ...out, pausesRead: A.readPauses(rec), tickMedianMs: V.median(rec.tickGapsMs), decisionGapMedianMs: V.median(rec.decisionGapsMs), flips: { n: rec.flips.length, reached: rec.flips.filter((x) => Number.isFinite(x.fracReachedMs) && x.fracReachedMs <= V.BOUNDS.flipMs).length }, gameLines: rec.gameLines.slice(0, 20), trace, wants: wants.map(([t, a, b]) => [r2(t), a, b]) };
 }
 REPORT.write();
 console.log(fails ? `\n${fails} FAILED of ${n}` : `\n${n}/${n} checks pass`);
