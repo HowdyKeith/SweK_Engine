@@ -371,8 +371,13 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "arrived", bodiesTouched: 1,
             cause: "visi (from claude/busy-wozniak-3g5zgb) joins handcraft and emotes (from claude/tier-2-keys-patch-4lwhzk): 40 bodies; no body present on both sides differs in any field",
             control: "measured with the merged bake (seed 7, 400 ticks): taking out ONLY visi gives 308a4ead and taking out handcraft and emotes gives 86d7cce7, the two branches' own keys; ONLY handcraft out gives e25a41ae, ONLY emotes 21bec53d, all three 6775c558, v4951's" }),
+        // 2026-12-23 -- the same merge, re-baked: vendor/male-cns's three new data files (claude/swek-engine-upgrade-ugijhw's fly-day stages 7 and 12a, whose branch did not re-bake the orrery).
+        Object.freeze({ version: "2026-12-23, the merge re-baked", commit: "4694f68ad", hash: "f252c01d", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "male-cns gained three data files (lc4-direction-circuit.json, ear-circuit.json, jo-outputs.json) and its PROVENANCE.md grew, 33,582 to 39,267 bytes, cargo at max(1, round(bytes / 4096)) each; its `bytes` moved too and reaches nothing, as recorded",
+            control: "with the three files out AND PROVENANCE.md at its old size the key is 1298f5e5 again; the files out alone gives bd90d2f4, the old PROVENANCE.md alone 669cde02, and the body's `bytes` put back changes nothing (f252c01d)" }),
     ]),
-    current: "1298f5e5",
+    current: "f252c01d",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made

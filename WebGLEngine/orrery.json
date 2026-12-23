@@ -1854,7 +1854,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 12446471,
+   "bytes": 14186334,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1863,6 +1863,10 @@
     {
      "path": "cx-steering-inputs-circuit.json",
      "bytes": 164680
+    },
+    {
+     "path": "ear-circuit.json",
+     "bytes": 323910
     },
     {
      "path": "epg-compass-circuit.json",
@@ -1893,6 +1897,10 @@
      "bytes": 68865
     },
     {
+     "path": "jo-outputs.json",
+     "bytes": 1302235
+    },
+    {
      "path": "lc-inhibition.json",
      "bytes": 1903216
     },
@@ -1919,6 +1927,10 @@
     {
      "path": "lc16-positions.json",
      "bytes": 17847
+    },
+    {
+     "path": "lc4-direction-circuit.json",
+     "bytes": 108033
     },
     {
      "path": "lc4-loom-circuit.json",
@@ -1974,7 +1986,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 33582
+     "bytes": 39267
     },
     {
      "path": "ring-compass-circuit.json",
