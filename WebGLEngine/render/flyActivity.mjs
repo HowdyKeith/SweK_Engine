@@ -8,6 +8,7 @@
 //   timelineOf(episode)          { entries: [{ state, gait }], counts, hash, ticks }
 //   EPISODES                     the twelve episodes the avatar goes through when it is idle (four hand-written flies on seeds 1 to 3), in a fixed order
 //   recordEpisode(kind, seed)    the episode itself (imports brain/flyEscapeShow.mjs, so a page loads this file only when it wants a replay)
+//   TRAINED, TRAINED_EPISODES, trainedEpisode(baked, key)   ROUND R: six trained episodes read from a baked file, not from the weights (below)
 //
 // WHAT THIS IS NOT, SAID PLAINLY: the fly is not driven by the Giant Fiber circuit or by any trained fly; these are four rules a person wrote (freeze, hide, fleeAll, reflex),
 // run in a grid-world escape environment, and the pictures are of what those rules did. "Going home" is the environment's own word for the action's sign.
@@ -45,6 +46,34 @@ export function timelineOf(ep) {
         h ^= STATE_INDEX[s.state] * 4 + s.gait; h = Math.imul(h, 0x01000193) >>> 0;
     }
     return { entries, counts, ticks: entries.length, hash: (h >>> 0).toString(16).padStart(8, "0") };
+}
+
+// ---- ROUND R: the trained flies (docs/fly-avatar-r.md, RA1 to RA6) ----------------------------------------------------------------------------------------------
+// Six trained episodes join the twelve: FLY draw 1 of round 3 (brain/flyEscapeFreshRound.jsonl) and GF draw 1 of round 5 (brain/flyEscapeVisionRound.jsonl), seeds 1 to 3.
+// The page does NOT read those result files: tools/ship/flyAvatarBake.mjs records the six episodes in node from the committed weights and writes render/flyTrainedEpisodes.json
+// (per tick the four fields the rule reads as one number, and for a GF episode the 42 cells' activity in thousandths), and the gate re-records them and requires the file to equal them.
+// The rule is applied to a trained frame exactly as to a hand-written one; nothing in it is extended.
+export const TRAINED = Object.freeze([
+    Object.freeze({ kind: "FLY", round: 3, draw: 1, file: "brain/flyEscapeFreshRound.jsonl", what: "trained: the fly's wiring (round 3, draw 1)" }),
+    Object.freeze({ kind: "GF", round: 5, draw: 1, file: "brain/flyEscapeVisionRound.jsonl", what: "trained: the real Giant Fiber circuit, 42 cells (round 5, draw 1)" }),
+]);
+export const TRAINED_EPISODES = Object.freeze(TRAINED.flatMap((t) => SEEDS.map((seed) => Object.freeze({ kind: t.kind, seed }))));
+// TWO EXTRAS, ADDED AFTER THE REGISTER AND AFTER LOOKING: on seeds 1 to 3 five of the six registered trained episodes are exactly the hand-written reflex's (the same episode hash; a trained fly
+// here starts AT the reflex and its network overrules the rule only when its output passes 0.5). Over seeds 1 to 30 FLY draw 1 differs from the reflex on 14 and GF draw 1 on 4. Seed 4 is the
+// first seed where both differ, so FLY/4 and GF/4 are in the file and the picker, labelled as chosen for that. No registered row forecast them.
+export const TRAINED_EXTRAS = Object.freeze([Object.freeze({ kind: "FLY", seed: 4 }), Object.freeze({ kind: "GF", seed: 4 })]);
+export const TRAINED_PICKER = Object.freeze([...TRAINED_EPISODES, ...TRAINED_EXTRAS]);
+export const TRAINED_FILE = "/render/flyTrainedEpisodes.json";
+export const MASK = Object.freeze({ caught: 1, mover: 2, home: 4, atFood: 8 });
+export const isTrained = (kind) => TRAINED.some((t) => t.kind === kind);
+export const episodeKey = (e) => `${e.kind}/${e.seed}`;
+export const maskOf = (f) => (f.caught ? MASK.caught : 0) | (f.mover ? MASK.mover : 0) | (f.home ? MASK.home : 0) | (f.atFood ? MASK.atFood : 0);
+/** A baked episode as the frames the rule reads (and, for a GF episode, each frame's 42 activities in thousandths; null for a FLY one). */
+export function trainedEpisode(baked, key) {
+    const e = baked && baked.episodes && Object.hasOwn(baked.episodes, key) ? baked.episodes[key] : null;
+    if (!e) throw new Error(`flyActivity.trainedEpisode: no baked episode ${key}`);
+    const frames = e.masks.map((m, k) => ({ caught: (m & MASK.caught) !== 0, mover: (m & MASK.mover) !== 0, home: (m & MASK.home) !== 0, atFood: (m & MASK.atFood) !== 0, units: e.units ? e.units[k] : null }));
+    return { kind: key.split("/")[0], seed: e.seed, ticks: frames.length - 1, hash: e.hash, frames, trained: true };
 }
 
 export async function recordEpisode(kind, seed) {

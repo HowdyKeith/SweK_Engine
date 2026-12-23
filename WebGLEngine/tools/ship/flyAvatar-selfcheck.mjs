@@ -44,11 +44,17 @@
 // names, a precedence bug in `canon()`, a nonsense plate form, QA5's takeoff end (0.95, not 0.9), QA6's worst (0.314), QB1 comparing REST with poseAt("rest", 0.5). THE ONE REAL MODULE BUG THE ROWS FOUND BEFORE ANY SWEEP: a wing's pitch rotated the chord
 // the same way on both sides, so equal pitch was not a mirror image (QA1 went red on a mirrored pose); fixed as `sd * pitch`, and the takeoff and flight hashes moved.
 //
+// ROUND R EDITED SEVEN ROWS OF THIS GATE AND ONE OF THE RUN GATE'S (2026-12-23, docs/fly-avatar-r.md), each because Round R changed what the row pinned and not because a row was red for a bug: the mapping text has 15 lines (the
+// neural line), the page imports six modules (flyGlow joins), the text module imports four (flyGlow joins), the page looks up fifteen ids (the glow box, its note and its rules), the page makes ONE fetch (the baked trained-episode
+// file on its own origin; it is taken out of the old no-fetch ban and checked by its own row), and the Run gate's replay picker lists the twelve and then the trained eight. Nothing else in this gate's rows moved, and the
+// nine picture hashes, the twelve timeline hashes and flyBody's md5 are unchanged.
+//
 // Run: node tools/ship/flyAvatar-selfcheck.mjs
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { readCost } from "./flyAvatarCost.mjs";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { gateReport } from "./gateReport.mjs";
@@ -293,13 +299,14 @@ const PIN = { rest: "835881f9", groom: "02b0d137", walk: "4c3b729d", feed: "60b4
     ok("QB3: and over the thorax: some 20 or more pixels where a wing lies over the thorax are strictly between the thorax's own colour there and the wing's in every channel, and none is not", overThorax >= 20 && overThoraxBad === 0, `${overThorax} pixels, ${overThoraxBad} outside`);
     ok("QB3: the picture without the wings is the picture with them at every pixel the wings do not reach (the wings change nothing else), and the wings do reach some", same > 0 && withW.covered > noW.covered && withW.hash !== noW.hash && noW.parts.indexOf("wing") < 0 && withW.parts.indexOf("wing") >= 0);
     ok("QB3: at rest the single wing plate is more opaque than a ghost of the stroke (alpha 0.42 against 0.16 to 0.26), so a resting wing reads as a wing and a beating one as a blur", (() => { const pr = FB.primitivesOf(REST).filter((q) => q.kind === "plate"), fp = FB.primitivesOf(fl).filter((q) => q.kind === "plate"); return pr.length === 2 && pr.every((q) => q.alpha === 0.42) && fp.length === 6 && fp.every((q) => q.alpha < 0.3) && Math.abs(fp.reduce((a, q) => a + q.alpha, 0) / 2 - 0.58) < 1e-9; })());
-    // QB4
-    const cost = (s) => { const ts = []; for (let i = 0; i < 60; i++) { const p = FB.poseAt(s, 0.5 + i * 0.01), a = performance.now(); FP.paintFly(p, FP.DEFAULT_CAM, 192, 192); ts.push(performance.now() - a); } ts.sort((a, b) => a - b); return ts[30]; };
+    // QB4 -- ROUND R CHANGED HOW THIS NUMBER IS READ (docs/fly-avatar-r.md RD2), NOT THE 6 ms. Round Q read the median of 60 frames and read a state over the limit twice more; on a restarted host that went red one run in six
+    // (3.0 to 6.3 ms for the same code). The reading is now tools/ship/flyAvatarCost.mjs's: nine windows of twenty frames, each summarised by its median, the state's cost the SMALLEST window (noise only adds time), with a
+    // fixed reference (the same painter at 64 x 64) printed beside it. There is no re-read rule any more: one reading, taken once.
     FP.paintFly(FB.poseAt("rest", 0), FP.DEFAULT_CAM, 192, 192);
-    const med = {}; for (const s of FB.STATES) { med[s] = cost(s); for (let again = 0; again < 2 && med[s] > 6; again++) med[s] = Math.min(med[s], cost(s)); }   // a second and a third read only for a state that read over
+    const costRead = readCost({ FB, FP }), med = Object.fromEntries(FB.STATES.map((s) => [s, costRead.states[s].ms]));
     const slow = FB.STATES.filter((s) => med[s] > 6);
-    ok("QB4: one 192 x 192 frame takes at most 6 ms (the median of 60 frames; a state that reads over is read twice more and the best median counts, said here, against another process on a 4-core box) for each of the nine states, in node here", !slow.length, FB.STATES.map((s) => `${s} ${med[s].toFixed(2)}`).join(", "));
-    REPORT.table("QB4: milliseconds for one 192 x 192 frame, median of 60 (a state over 6 ms is read up to three times)", ["state", "median ms", "against 6"], FB.STATES.map((s) => [s, Math.round(med[s] * 1000) / 1000, med[s] <= 6 ? "inside" : "OVER"]));
+    ok("QB4: one 192 x 192 frame takes at most 6 ms (the smallest of nine windows' medians of twenty frames, read once: tools/ship/flyAvatarCost.mjs) for each of the nine states, in node here", !slow.length, FB.STATES.map((s) => `${s} ${med[s].toFixed(2)}`).join(", ") + `; reference ${costRead.ref.toFixed(3)} ms`);
+    REPORT.table("QB4: milliseconds for one 192 x 192 frame, the smallest of nine windows' medians of twenty (read once)", ["state", "ms", "against 6", "ratio to the 64 x 64 reference"], FB.STATES.map((s) => [s, Math.round(med[s] * 1000) / 1000, med[s] <= 6 ? "inside" : "OVER", Math.round(costRead.states[s].ratio * 100) / 100]));
 }
 
 // ============================================================================================================================================
@@ -641,22 +648,25 @@ sec("9. QC1 (a hard row): THE ENTRY IN THE SWITCH; THE WORDS; THE PAGE'S SHAPE (
     }
     const lines = FT.mappingLines(), text = lines.join("\n");
     ok("QC5 (the words): the mapping text has a line for each of the seven moves with its state and hold, the talking line, the priority line, the idle ornament, the takeoff table and the nine states, all from the tables (and is the same twice)",
-        lines.length === 14 && Object.entries(FD.MOVE_STATE).every(([mv, st]) => lines.some((l) => l.includes(`swek:move ${mv}`) && l.includes(`-> ${st}`) && (FD.HOLD_MS[mv] ? l.includes(`held ${FD.HOLD_MS[mv]} ms`) : l.includes("at once")))) && /talking on -> sing/.test(text)
+        lines.length === 15 && Object.entries(FD.MOVE_STATE).every(([mv, st]) => lines.some((l) => l.includes(`swek:move ${mv}`) && l.includes(`-> ${st}`) && (FD.HOLD_MS[mv] ? l.includes(`held ${FD.HOLD_MS[mv]} ms`) : l.includes("at once")))) && /talking on -> sing/.test(text)
         && /an error beats talking; talking beats the other moves; a move beats a replay/.test(text) && /a 2.4 s groom 6 s into every 9 s of idleness/.test(text) && /wings raised by 0\.1 s, legs extended by 0\.2 s, first downstroke by 0\.28 s, airborne by 0\.7 s/.test(text) && text.includes(FB.STATES.join(", ")) && eq(lines, FT.mappingLines()));
     const rl = FT.replayLines();
     ok("QC5 (the words): the replay text gives the idle wait and the tick, the twelve episodes, and every line of the rule (flyActivity's RULE_LINES) indented", rl.length === 2 + FA.RULE_LINES.length && /after 20 s of idleness/.test(rl[0]) && /120 ms each/.test(rl[0]) && /12 episodes/.test(rl[1]) && FA.RULE_LINES.every((l, k) => rl[2 + k] === "  " + l));
     ok("QC5 (the words): what it is NOT is four frozen lines: not the fly's brain, not a measurement (proportions from memory), replays of hand-written rules, software only", Object.isFrozen(FT.NOT_LINES) && FT.NOT_LINES.length === 4 && /not the fly's brain/.test(FT.NOT_LINES[0]) && /from memory/.test(FT.NOT_LINES[1]) && /REPLAYS/.test(FT.NOT_LINES[2]) && /software only/.test(FT.NOT_LINES[3]) && [...lines, ...rl, ...FT.NOT_LINES].every((l) => /^[\x20-\x7e]*$/.test(l)));
     const page = fs.readFileSync(path.join(ENG, "fly-avatar.html"), "utf8"), srv = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
     const imps = [...page.matchAll(/(?:from\s+|import\()["']([^"']+)["']/g)].map((x) => x[1]);
-    ok("QH5: the page's imports are this round's own modules and nothing else (/render/flyBody.mjs, flyPaint.mjs, flyActivity.mjs, /ui/flyAvatarDrive.mjs, flyAvatarText.mjs)", eq(imps.slice().sort(), ["/render/flyActivity.mjs", "/render/flyBody.mjs", "/render/flyPaint.mjs", "/ui/flyAvatarDrive.mjs", "/ui/flyAvatarText.mjs"]), imps.join(", "));
-    ok("QH5: nothing outside enters the page: no image, no font, no stylesheet link, no model file, no script src, no fetch or request, no worker, no WebGL or WebGPU, no eval", !/<img|<link|<script[^>]*\ssrc=|url\(|@font-face|\.(glb|gltf|png|jpe?g|gif|webp|svg|woff2?|ttf|obj)\b|\bfetch\s*\(|XMLHttpRequest|new\s+Worker|WebSocket|getContext\(["'](webgl|webgl2|webgpu|bitmaprenderer)|navigator\.gpu|\beval\s*\(|new Function/.test(page) && /getContext\("2d"\)/.test(page));
+    ok("QH5: the page's imports are this round's own modules and nothing else (/render/flyBody.mjs, flyPaint.mjs, flyActivity.mjs, /ui/flyAvatarDrive.mjs, flyAvatarText.mjs)", eq(imps.slice().sort(), ["/render/flyActivity.mjs", "/render/flyBody.mjs", "/render/flyGlow.mjs", "/render/flyPaint.mjs", "/ui/flyAvatarDrive.mjs", "/ui/flyAvatarText.mjs"]), imps.join(", "));
+    // ROUND R: the page now makes ONE fetch, of the baked trained-episode file on its own origin (FA.TRAINED_FILE, "/render/flyTrainedEpisodes.json"); that single call is taken out before the old ban is read, and is checked on its own below
+    const pageSansBaked = page.replace("fetch(FA.TRAINED_FILE)", "");
+    ok("QH5 (Round R: one fetch): the page's only fetch is of flyActivity's TRAINED_FILE, a path on its own origin under /render/", (page.match(/\bfetch\s*\(/g) || []).length === 1 && /fetch\(FA\.TRAINED_FILE\)/.test(page) && /^\/render\/[A-Za-z]+\.json$/.test(FA.TRAINED_FILE));
+    ok("QH5: nothing outside enters the page: no image, no font, no stylesheet link, no model file, no script src, no fetch or request (but the one above), no worker, no WebGL or WebGPU, no eval", !/<img|<link|<script[^>]*\ssrc=|url\(|@font-face|\.(glb|gltf|png|jpe?g|gif|webp|svg|woff2?|ttf|obj)\b|\bfetch\s*\(|XMLHttpRequest|new\s+Worker|WebSocket|getContext\(["'](webgl|webgl2|webgpu|bitmaprenderer)|navigator\.gpu|\beval\s*\(|new Function/.test(pageSansBaked) && /getContext\("2d"\)/.test(page));
     ok("QH5: the page reads the embed flag by the word the frame sends and hides every control of its own in that mode (the side panel is display:none under body.embed)", /params\.get\("embed"\) === "1"/.test(page) && /classList\.add\("embed"\)/.test(page) && /body\.embed #side \{ display:none; \}/.test(page));
     const used = [...page.matchAll(/getElementById\("([^"]+)"\)/g)].map((x) => x[1]), have = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
-    ok("every element the page's script looks up by id is in its markup (a typo in an id is a control that does nothing)", new Set(used).size === 12 && used.every((x) => have.has(x)), used.filter((x) => !have.has(x)).join(", "));
+    ok("every element the page's script looks up by id is in its markup (a typo in an id is a control that does nothing)", new Set(used).size === 15 && used.every((x) => have.has(x)), used.filter((x) => !have.has(x)).join(", "));
     ok("the page's messages are checked for origin and shape before they reach the drive, and it exposes what the Run gate reads (window.__fly with ready, state, source, tick, gait, hash, covered, frames, paintMs, replay, t, cam) and its ready flag", /e\.origin !== location\.origin/.test(page) && /typeof e\.data !== "object"/.test(page) && ["ready", "state", "source", "tick", "gait", "hash", "frames", "paintMs", "covered", "replay", "t", "cam"].every((k) => new RegExp(`\\b${k}\\b`).test(page.slice(page.indexOf("window.__fly = {"), page.indexOf("window.__fly = {") + 300))) && /window\.__flyReady = true/.test(page));
     ok("server.html has ONE door link to /fly-avatar.html, beside the other avatar pages (after the Heerich link)", (srv.match(/href="\/fly-avatar\.html"/g) || []).length === 1 && srv.indexOf('href="/fly-avatar.html"') > srv.indexOf('href="/heerich-avatar.html"') && srv.indexOf('href="/fly-avatar.html"') - srv.indexOf('href="/heerich-avatar.html"') < 900);
     for (const f of ["fly-avatar.html", "ui/flyAvatarText.mjs", "tools/ship/flyAvatarRun-selfcheck.mjs"]) ok(`${f} is ASCII`, /^[\x00-\x7f]*$/.test(fs.readFileSync(path.join(ENG, f), "utf8")));
-    ok("ui/flyAvatarText.mjs imports only the drive, the body and the activity module, and names no clock, random source, fetch or DOM", eq([...fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").matchAll(/^import .* from "([^"]+)"/gm)].map((x) => x[1]), ["./flyAvatarDrive.mjs", "../render/flyBody.mjs", "../render/flyActivity.mjs"]) && !/\b(Date|performance|fetch|document|window|Math\s*\.\s*random|setTimeout)\b/.test(fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").replace(/\/\/.*$/gm, "")));
+    ok("ui/flyAvatarText.mjs imports only the drive, the body, the activity module and the glow module, and names no clock, random source, fetch or DOM", eq([...fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").matchAll(/^import .* from "([^"]+)"/gm)].map((x) => x[1]), ["./flyAvatarDrive.mjs", "../render/flyBody.mjs", "../render/flyActivity.mjs", "../render/flyGlow.mjs"]) && !/\b(Date|performance|fetch|document|window|Math\s*\.\s*random|setTimeout)\b/.test(fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").replace(/\/\/.*$/gm, "")));
 }
 
 REPORT.table("the 27 registered rows and where each is read", ["id", "price", "where it is read"], REGROWS.map((r) => [r.id, r.pct, /^QA|^QD[123]$|^QB[1234]$/.test(r.id) ? "this gate" : /^QB5$|^QC|^QD4$/.test(r.id) ? "the Run gate (headless Chromium)" : /^QB6$|^QD5$/.test(r.id) ? "a person's words" : "records and other gates"]));
