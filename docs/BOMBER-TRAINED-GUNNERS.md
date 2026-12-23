@@ -169,3 +169,5 @@ Bombers shot down of 64 (survivors in brackets):
 - **The opening fight itself** (beam, seed 1) is close: the gunners shoot down two of the three trainers, and the last brings the bomber down at 27 s.
 - **The bomber's card names who works the guns.** It had said "hand rule" whoever did.
 - `BF.DEFAULT_GUNNERS` stays `regular` and `BF.build` still gives every seat the rule unless told otherwise, so finished rounds reproduce.
+
+**Added 2026-12-23:** MLP3, which missed being fair here by 3 bombers, was flown again with the page's gunners as they are now, the lead carried on: 146 of 512 down, fair (`docs/BOMBER-PAGE-FIGHTS.md`).

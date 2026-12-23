@@ -5997,7 +5997,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-page-fights",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-PAGE-FIGHTS.md): two jets, three GPU Brain trainers and three and four fruit fly trainers against the GPU Brain's gunners trained for this bomber, and two GPU Brain trainers against the rule, all with the lead carried on (900 m against the jets), all four starts; seeds 10801-10928; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-PAGE-FIGHTS.md, RESULT): all five are fair from every start with the page's gunners as they are now. Against the GPU Brain's gunners two jets bring down 291 of 512 bombers, three GPU Brain trainers 188, three fruit fly trainers 146 (fair by 18; they had missed by 3 of 256 before) and four 293, the evener number; against the rule two GPU Brain trainers 274. Nothing on the page needs to change; four fruit fly trainers against those gunners is Keith's call",
         what: "The page's gunners changed in every fight on 2026-12-23, and five of its fights have no round behind them as they are now; one of them, three fruit fly trainers against the GPU Brain's gunners, missed fair by three bombers before that.",
         how: "Registered: twenty arms at 128 seeds, no engine or page change; whether each fight is fair from every start, and whether four fruit fly trainers are evener than three, by rules written first.",
         why: "The page should not set up a fight nobody has checked.",

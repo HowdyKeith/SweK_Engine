@@ -88,3 +88,52 @@ With the lead as it was, the last of these also gave 70, with the same number fr
 **What it will not say.** The page also offers other pilots, the battleship's two gunner networks, other sights and other numbers of fighters; none of those are flown. The opening fight as it was before 2026-12-23, three fruit fly trainers against the rule, is already known not to be fair (head-on, 3 of 64 down) and is not flown again.
 
 **Cost:** 2560 fights of up to 300 s, about four minutes. The tool will be `tools/ship/bomberPageFights.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-page-fights.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberPageFights.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 13 of the 20 fights. Twenty-six sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 2560 fights.** No arm was unflyable. Two bombers were rammed, both by fruit fly trainers head-on.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| **JETG: 2 jets, GPUNET** | 45 (83) | 86 (42) | 94 (34) | 66 (62) | **291** | **yes** |
+| **BRAING: 3 GPU Brain trainers, GPUNET** | 17 (111) | 71 (57) | 66 (62) | 34 (94) | **188** | **yes** |
+| **FLY3G: 3 fruit fly trainers, GPUNET** | 31 (97) | 43 (85) | 29 (98) | 43 (85) | **146** | **yes** |
+| **FLY4G: 4 fruit fly trainers, GPUNET** | 64 (64) | 78 (50) | 63 (64) | 88 (40) | **293** | **yes** |
+| **GPU2R: 2 GPU Brain trainers, the rule** | 29 (99) | 101 (27) | 58 (70) | 86 (42) | **274** | **yes** |
+
+**THE READINGS:**
+1. **THE GPU BRAIN'S GUNNERS SUIT THE JETS.** Closest: head-on, 34 surviving where 12 are needed.
+2. **THEY SUIT THREE GPU BRAIN TRAINERS.** Closest: the beam, 17 down where 12 are needed.
+3. **THEY SUIT THREE FRUIT FLY TRAINERS.** Closest: 146 down in all where 128 are needed.
+4. **THEY SUIT FOUR FRUIT FLY TRAINERS.** Closest: mixed, 40 surviving.
+5. **FOUR IS THE EVENER NUMBER AGAINST THEM:** 293 of 512 down, 37 from even, against 146, 110 from even.
+6. **TWO GPU BRAIN TRAINERS SUIT THE RULE.** Closest: from behind, 27 surviving.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 6 are shown:** those fights stay as the page sets them.
+- **3 is shown, by 18 of 512:** three trainers can stay for the fruit fly whichever trained hand is picked. That is outside the 8 that would have made it borderline. It still leans to the bomber, which lives through 365 of 512.
+- **5 is shown:** four trainers would make that fight nearly even. Nothing needs it, since three are fair.
+- **The page's fights in this doc now all have a fair round behind them** with the gunners as they are.
+- Changing the page is Keith's call.
+
+**Against the rounds before,** on other seeds and with the lead as it was:
+
+| fight | before | now |
+|---|---|---|
+| 2 jets, GPUNET | 347 of 512 | 291 of 512 |
+| 3 GPU Brain trainers, GPUNET | 199 of 512 | 188 of 512 |
+| 3 fruit fly trainers, GPUNET | 61 of 256, not fair | 146 of 512, fair |
+| 4 fruit fly trainers, GPUNET | 144 of 256 | 293 of 512 |
+| 2 GPU Brain trainers, the rule | 145 of 256 | 274 of 512 |
+
+The jets lose ground, as they did against FLYNET with the longer reach. The trainers' fights are much as they were. This round does not say whether three fruit fly trainers pass now because of the lead or because the seeds are others: 61 of 256 is 24%, 146 of 512 is 29%, and the limit is 25%.
+
+**Expectations against the outcome:**
+- Readings 1 (96), 2 (95), 4 (95), 5 (96) and 6 (94): shown.
+- Reading 3 (50): shown.
+- If reading 3 fails, on too few down in all (90): did not arise.
+- No arm unflyable (94): held.
