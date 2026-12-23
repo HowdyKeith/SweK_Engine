@@ -120,3 +120,9 @@ Bombers shot down of 128 (survivors in brackets):
 - Readings 1 (99), 2 (93), 4 (80) and 5 (74): shown.
 - Reading 3 (64): **not shown,** and it failed as expected if it did, on too few surviving head-on (85).
 - No arm unflyable (95): held.
+
+**Keith's call, 2026-12-23:** "Use three jets for ace". On `bomber.html`, `ace` gunners against jets now set three jets, whichever of the two is picked last, and leaving `ace` sets two.
+- **With the rule at the guns,** as flown, and with the two networks whose weights are the rule written out, which fly its fight to the tick. Any other hand behind the `ace` sight keeps two: that was not flown.
+- **A number set after stays,** through a change of attack or of anything else that does not cross that line.
+- **Trainers' numbers do not move,** and `middle` keeps two jets: this round has no better number for it.
+- The gunners' and the fighters' boxes say so.
