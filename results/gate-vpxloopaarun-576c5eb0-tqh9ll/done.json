@@ -1,0 +1,13 @@
+{
+ "id": "gate-vpxloopaarun-576c5eb0-tqh9ll",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 3499.82,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T04:03:41.972Z",
+ "note": "the gate exited 1; 2 FAIL row(s), the first: FAIL !! a pause in the middle of a pulse ends it for good: it does not go on when the game does ; the pulse ? ms before "
+}
