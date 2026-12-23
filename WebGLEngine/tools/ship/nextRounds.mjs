@@ -4267,6 +4267,13 @@ export const NEXT_ROUNDS = [
         why: "Sides helped and no one knows why; receptive fields are the next fact of the eye the data holds.",
     },
     {
+        id: "fly-gain-even-cut",
+        blocker: "TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_EVEN_CUT_WIP.md (the overlap round's 48 flies four ways on fresh K9 = mixedLives(850000000) and K10 = mixedLives(860000000); Q1 the overlap with the lives cut on the mean of all four ways, Q2 whom the correction helps with the lives cut on the mean of OWN and BEFORE, Q3 the overlap round's own cut over again)",
+        what: "The overlap round cut its lives on their OWN homes, and OWN is also in what it measured. On its own committed lives an even cut takes the overlap away (+0.0005, -0.0014), and the series' finding that the correction helps the poorly homed lives and costs the well homed turns round when the lives are cut on the corrected tally's homes instead.",
+        how: "Register first: fresh lives, the same flies and ways, a difference of two ways set against their mean and not against one of them; the old cut flown beside it to see the old word come again.",
+        why: "Whether two findings of this series are about the lives or about how the lives were cut.",
+    },
+    {
         id: "fly-gain-len-dir-overlap",
         blocker: "DONE -- read 2026-12-17 (brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md section 7, results 8a5b61093): THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE (signed overlap K7 +0.0069, t 3.56; K8 +0.0053, t 2.67; both above by t and bootstrap), X about +0.003 on the LOW halves and about -0.009 on the HIGH; the run was stopped once at 15 of 97 jobs and resumed -- was TAKEN 2026-12-17 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_LEN_DIR_OVERLAP_WIP.md (OWN, BEFORE, LEN and DIR flown on all 1,200 lives of fresh K7 = mixedLives(830000000) and K8 = mixedLives(840000000); the signed overlap X = LEN + DIR less BEFORE less OWN, X on LOW lives and minus X on HIGH; the many-lives rule on each set, a word on both)",
         what: "From the short-tally mixed round (brain/FLY_GAIN_SHORT_TALLY_MIXED_WIP.md section 7): LEN + DIR differed from BEFORE (both together) on all four halves of K1 and K2 in the same direction as the gain: above it on the LOW halves by 0.004, below it on the HIGH halves by 0.006 to 0.007. In size, the two parts of the correction add to a little more than the whole, help and harm alike.",
@@ -4335,6 +4342,13 @@ export const NEXT_ROUNDS = [
         what: "From round 29 (brain/FLY_ESCAPE_W90_RESCUE_WIP.md section 7): training W90 twice and keeping the better by its own return took the failures from 28 of 192 to 4, at twice the cost. Is it the second try that rescues, or only the doubled training?",
         how: "Register first: LONG, one W90 training of 300 iterations on each of round 29's draws (the trainer's walk does not depend on its length, so LONG carries on W90's walk), against round 29's TWO from its committed records; failing paired by draw (McNemar's exact test) and the score paired by draw (sign test).",
         why: "If carrying on rescues as well, a stuck wide-field training needs no restart; if starting again rescues more, the second draw is what helps, not the budget.",
+    },
+    {
+        id: "fly-escape-late-jump",
+        blocker: "TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_LATE_JUMP_WIP.md (escape round 34: round 23's circuit, scene and recipe on fresh draws 3501 to 3548 three ways: NOSTART without the reflex start, NEAR told the time to contact in place of the looming rate, BOTH; S1-S3 the exact rank-sum against round 23's 48 flies, M1-M3 the sign test against the model's 0.9587)",
+        what: "Round 23's 48 trained take-off flies are two groups: 24 jump early, as the reflex they start from does (0.920 to 0.927), and 24 jump late (0.943 to 0.959). What decides which: where training starts, or what the circuit is told of a strike's nearness? The looming rate was always among its inputs.",
+        how: "Register first: the reflex start left out, the time to contact in place of the looming rate, and both, on the same fresh draws against round 23's committed flies; the scene's new number is an option off by default that draws nothing new.",
+        why: "Whether the model's lead is out of training's reach or only behind a hand-written start.",
     },
     {
         id: "fly-escape-hold",
