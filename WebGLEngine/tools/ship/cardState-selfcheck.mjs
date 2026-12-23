@@ -15,6 +15,7 @@
 //   The wiring: K14 the runner's second reading taken at once -> 7. K15 no card in the timing row -> 7. K16 H119 without startCard() -> 5. K17 H143 not printing the line -> 5. K26 the peer's log without the line -> peerJobs-selfcheck's own row.
 //   The scan: K18 blind to every device -> 5, 5b, 5c, 5d. K19 H119 left out by name -> 5b, 5c. K25 imports not followed -> 5b, 5c, 5d.
 //   K27 the shortened copy of rows 6 to 7 also moves the use limit -> 6a. After rows 6 to 7 went onto the copy, K5, K8, K12 to K15, K21 and K22 were run again: each red as above.
+// 2026-12-23, the stop handed to node's own spawn timeout (boundaryLint named the kill nothing re-checked): the timeout option left out 6c | nothing answering for an output left open 6d | a stopped one said as an exit 6c.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -97,7 +98,9 @@ else {
     const absent = cmd([], { ...env, PATH: path.join(T, "empty") }); stand("exit 9\n"); const nine = cmd([]);
     ok("6b no nvidia-smi, and one that fails, are each said and are UNKNOWN", /^CARD NOW UNKNOWN: no nvidia-smi on this box/.test(absent.stdout) && absent.status === 0 && /^CARD NOW UNKNOWN: nvidia-smi exited 9/.test(nine.stdout), absent.stdout.trim() + " | " + nine.stdout.trim());
     stand("exec sleep 30\n"); const t0 = Date.now(), old = process.env.PATH; process.env.PATH = env.PATH; const hung = await C.readCard({ rule: { ...C.RULE, timeoutMs: 400 } }); process.env.PATH = old;
-    ok("6c one that hangs is stopped at the limit and said", !hung.ok && /did not answer in 0.4 s/.test(hung.why) && Date.now() - t0 < 5000, hung.why);
+    ok("6c one that hangs is stopped at the limit and said", !hung.ok && /did not answer in 0.4 s$/.test(hung.why) && Date.now() - t0 < 2000, hung.why);
+    stand("sleep 6\n"); const t1 = Date.now(); process.env.PATH = env.PATH; const held = await C.readCard({ rule: { ...C.RULE, timeoutMs: 400 } }); process.env.PATH = old;
+    ok("6d one that leaves its output open behind it is given 2 s more, then said, and the run goes on", !held.ok && /did not answer in 0.4 s, and its output was still open/.test(held.why) && Date.now() - t1 >= 2300 && Date.now() - t1 < 5000, held.why);
     // 7: the runner, on a round of its own
     const W = path.join(T, "eng", "tools", "ship"); fs.mkdirSync(W, { recursive: true }); fs.copyFileSync(path.join(HERE, "rigRunner.mjs"), path.join(W, "rigRunner.mjs")); fs.copyFileSync(copy, path.join(W, "cardState.mjs"));
     fs.writeFileSync(path.join(W, "headToHead99Cmd.mjs"), 'import fs from "node:fs"; const args = process.argv.slice(2); if (args[0] === "read") { fs.appendFileSync(process.env.ASKED, "RUN\\n"); console.log("ran"); }\n');

@@ -87,7 +87,7 @@ One reading, on Linux with a software GPU. A gate green here can be red on Windo
 
 **What the ship would need.** Three holes, and one step does not close them:
 
-1. *A changed module's slow gates.* `--changed` could also name the slow gates that import a changed module directly. At v4951 that is 22 more gates and 9 minutes. It would have caught movingScenes, at v4949.
+1. *A changed module's slow gates.* `--changed` could also name the slow gates that import a changed module directly. At v4951 that is 22 more gates and 9 minutes. It would have caught movingScenes, at v4949. **Wrong, found on 2026-12-23 when the step was built:** movingScenes loads its modules through a helper and imports none by a relative path, and 9 minutes was the cost of one small release (7 to 339 minutes over twelve). See brain/SHIP_STEPS_2026-12-23.md section 3b.
 2. *Gates that walk the whole tree.* 45 more and 34 minutes a ship. It would have caught copiedOutsideVendor.
 3. *The machine changes.* Nothing in a diff points at a new browser. A read of the browser gates when the browser's version changes would have caught four of the seven.
 

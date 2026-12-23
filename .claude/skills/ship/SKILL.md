@@ -199,6 +199,14 @@ an hour: v4950's range was 35 gates, 1,513 s recorded and 2,336 s measured (the 
 off the gates recorded over N seconds and lists each NOT RUN with its cost -- exit 3, never a pass. A base it cannot
 resolve is refused (exit 2); on a shallow clone `--base HEAD` is the answer that always works.
 
+*** THE PLAIN RUN ASKS TWO MORE THINGS (2026-12-23), measured in brain/SHIP_STEPS_2026-12-23.md. *** (1) The slow gates whose code
+names a module this range changed, the most particular first, as many as fit in ten minutes of recorded time. It prints how many it
+left out and the `--range-min N` that runs them all; read that number after a round that edited many modules. The range starts at
+origin/main unless `--base <ref>` says otherwise, so run this BEFORE main moves. (2) Whether the browser's major version is the one the
+slow browser gates were last read on (tools/ship/browser-read.json, one entry a platform). If not, the run exits 3 and names the
+command: `node tools/ship/afterVerdict.mjs --browser --write`, over an hour, alone on the machine. Run it, mend or explain each red,
+and commit the record. A platform with no record is told so and nothing changes; do not start that hour on the rig without asking Keith.
+
 ### 4c. Fold the sweep's timings into the monotone ledger -- AFTER verify, not only before (carried from the orrery-seeded branch, where it was numbered 4b; renumbered at its merge into the line that already had a 4b)
 
     node tools/ship/observedGates.mjs --write          # again; step 3 ran it against the PREVIOUS sweep

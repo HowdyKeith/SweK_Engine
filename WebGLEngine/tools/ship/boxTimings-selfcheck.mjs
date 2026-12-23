@@ -138,6 +138,12 @@ console.log("\n4. *** recordLocal WRITES WHAT IT CLAIMS, AND A CAP KILL IS A FLO
         w.kinds["slow-selfcheck.mjs"] === "capped" && w.codes["slow-selfcheck.mjs"] === null,
         "and its code is null rather than 0: a gate that was killed did not pass, and recording 0 there would " +
         "be the missing-measurement-as-clean-bill shape this tree keeps finding");
+    const T2 = path.join(TMP, "trap"); fs.mkdirSync(path.join(T2, "tools", "ship"), { recursive: true });
+    fs.writeFileSync(path.join(T2, "trap-selfcheck.mjs"), 'process.on("SIGTERM", () => process.exit(1)); setTimeout(() => {}, 60000);\n');
+    BT.recordLocal(["trap-selfcheck.mjs"], { root: T2, id: ME, capMs: 1500 });
+    const wt = JSON.parse(fs.readFileSync(path.join(T2, BT.FILES.perBox(ME)), "utf8"));
+    ok("!! ...and so is a real one that CATCHES the stop and leaves by its own exit code", wt.kinds["trap-selfcheck.mjs"] === "capped" && wt.codes["trap-selfcheck.mjs"] === null && !wt.serialRing?.["trap-selfcheck.mjs"],
+        `${wt.kinds["trap-selfcheck.mjs"]}, ${wt.timings["trap-selfcheck.mjs"]} ms, code ${wt.codes["trap-selfcheck.mjs"]}`);
     ok("...and it MERGES rather than replaces, so timing one gate does not erase the box's other readings",
         w.timings["legacy-selfcheck.mjs"] === undefined && Object.keys(w.timings).length === 2 &&
         BT.recordLocal(["third-selfcheck.mjs"], { root: TMP, id: ME, run: fakeRun, now: "S2" }).total === 3,
@@ -197,6 +203,7 @@ console.log("\nunchecked here: WHETHER A FOREIGN READING IS A GOOD ENOUGH ANSWER
     "when it has one; what it does NOT do is scale a foreign reading on a box's first sweep, which still chooses " +
     "by the shared record and says so -- origin/claude/v4672-relative-budget's scale machinery is the place for that.");
 
+// SABOTAGE (2026-12-23): the timeout read from the signal alone -> 1 red, the row of the gate that catches the stop.
 // SABOTAGE (2026-12-09, in an isolated copy of tools/ship): the seed made to overwrite a checkout's own file -> 1 red, the profile row, by name.
 // 2026-12-09 -- THE PROFILE FALLBACK (Keith: "Isn't the prior sweep timing stored in local profile, instead of copying old timing from folder?"). A fake checkout and a fake profile folder.
 {

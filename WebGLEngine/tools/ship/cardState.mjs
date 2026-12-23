@@ -28,10 +28,12 @@ export function parseCard(text) {
 
 const ask = (timeoutMs) => new Promise((resolve) => {
     let out = "", over = false; const done = (r) => { if (!over) { over = true; clearTimeout(k); resolve(r); } };
-    const c = spawn("nvidia-smi", [...ARGS], { stdio: ["ignore", "pipe", "ignore"], windowsHide: true }), k = setTimeout(() => { c.kill("SIGKILL"); done({ ok: false, why: "nvidia-smi did not answer in " + timeoutMs / 1000 + " s" }); }, timeoutMs);
+    // Node stops it at the limit and `close` below says it has gone; k answers for one whose output stays open, so a run never waits on it.
+    const late = "nvidia-smi did not answer in " + timeoutMs / 1000 + " s";
+    const c = spawn("nvidia-smi", [...ARGS], { stdio: ["ignore", "pipe", "ignore"], windowsHide: true, timeout: timeoutMs, killSignal: "SIGKILL" }), k = setTimeout(() => { c.unref(); c.stdout.destroy(); done({ ok: false, why: late + ", and its output was still open 2 s after it was stopped" }); }, timeoutMs + 2000);
     c.stdout.on("data", (d) => { out += d; });
     c.on("error", (e) => done({ ok: false, why: e.code === "ENOENT" ? "no nvidia-smi on this box" : "nvidia-smi could not be started (" + e.code + ")" }));
-    c.on("close", (code) => done(code === 0 ? { ok: true, out } : { ok: false, why: "nvidia-smi exited " + code }));
+    c.on("close", (code, signal) => done(code === 0 ? { ok: true, out } : { ok: false, why: c.killed ? late : "nvidia-smi exited " + (code === null ? signal : code) }));
 });
 
 /** One reading: `rule.samples` answers, `rule.everyMs` apart. { ok, at, seconds, samples, gpus: [{ index, name, usePct (the median), usePcts, usedMiB (the largest), totalMiB, clockMHz, clockMaxMHz, pstate, tempC }] } or { ok: false, at, why }. */

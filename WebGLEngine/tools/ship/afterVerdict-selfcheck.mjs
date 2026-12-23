@@ -44,11 +44,24 @@
 //   S17 an unresolvable base reads as an empty list (ok:true, no files)       -> 3 RED (the refusal row, the real depth-1 clone, the command line)
 // definitionGates-selfcheck went RED on the first build (555 / 1689 / 1388 against 554 / 1687 / 1386): gateEnumerators and GATE_ENUMERATOR were exported and
 // named by no gate. They are now named by rows here (the live gateEnumerators() row and the pattern row) and the ratchets are NOT raised.
+// 2026-12-23 -- SECTIONS 0 AND 7 (the gates that name a changed module; the browser gates when the browser changes). Thirty-two sabotages of
+// tools/ship/afterVerdict.mjs, run in three checkouts, the file md5-identical after; all 32 red, each naming a row. The count is the red rows:
+//   A1 path.join's pieces not joined 1 | A2 engine-relative names dropped 6 | A3 comments name modules 1 | A4 a changed gate is a module 4 | A5 fast gates kept 4 | A6 the
+//   shared tools first 3 | A7 the cost tie dropped 3 | A8 the budget stops at the first misfit 1 | A9 an untimed gate is free 2 | A10 a gate already planned spends it 1 |
+//   A11 what is left out not handed back 1 | A12 the kind never added 2 | A13 an asked base that fails let through 1
+//   B1 no hop to a module that starts one 2 | B2 the harness not left out 1 | B3 fast ones kept 1 | B4 the far ones not followed 1 | B5 a comment starts one 1 | B6 whole
+//   versions compared 1 | B7 any version the same 1 | B8 any platform answers 1 | B9 no browser is the same 1 | B10 writing drops the other platform 1 | B11 due gates off the
+//   green count 1 | B12 due read as shallow 1 | B13 silent beside a red 1 | B14 never said to be due 1 | B15 the browser left running 1 | B16 a failed start throws 1 |
+//   B17 --write alone ignored 1 | B18 --browser takes --changed 1 | B19 the reds not kept 1
+//   B10, B15 and B16 at first CRASHED or HUNG this gate and named nothing: B10's row reads with ?. now, and the browser's row went to section 0, before any real command.
+//   2026-12-23: the record not saying what wrote it (recordProvenance named the first real one) 1.
+//   The same day, a gate's limit: the recorded cost ignored 1 | a red at its limit not said 1.
+//   And the costs: an older own reading taken 1 | a cut one taken 1 | the sweep's line ignored 1 | the plan's lists on the shared record alone 1.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as AV from "./afterVerdict.mjs";
 import { reach } from "./recordReach.mjs";
@@ -58,6 +71,13 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 const ROOT = path.resolve(ENG, "..");
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
+
+// ---- 0. asking the browser its version. First, because a browser left running hangs every real command below ----
+{
+    const B1 = "chrom" + "ium", fake = (o) => ({ resolve: () => ({ [B1]: o }) }), ask = (o) => AV.askBrowser(fake(o)).catch(() => "THREW"); let shut = 0;
+    const v1 = await ask({ launch: async () => ({ version: () => "9.1", close: async () => { shut++; } }) }), v2 = await ask({ launch: async () => { throw new Error("no"); } }), v3 = await ask(null);
+    ok("!! the version is the started browser's own, and the browser is closed; one that will not start, or none, is null and never a throw", v1 === "9.1" && shut === 1 && v2 === null && v3 === null, [v1, shut, v2, v3].join(" "));
+}
 const say = (m) => console.log("  ----  " + m);
 // v4904 -- SECTION 5 now names FIVE history gates; two more sabotages: G a staleness gate's own guard removed (`if (!shallow) try` -> `try`) -> 1 RED (the own-guard row); H mutationScore dropped from NEEDS_HISTORY -> 2 RED (the count and the own-guard rows).
 // v4838 -- SECTION 5 (a shallow clone cannot grade the two gates that read git history). Six sabotages, each applied to tools/ship/afterVerdict.mjs, the gate run, the file restored (md5-identical):
@@ -275,16 +295,80 @@ console.log("\n6. 2026-12-19 -- a gate that counts the gates, and (opt in) a gat
         omix.code === 3 && /shallow/.test(omix.line) && /cap/.test(omix.line), oc.line.slice(0, 200));
     // 6f. a record gone stale is said, not silent: >3x and >30 s
     let clock = 0; const dur = { s1: 120000, s2: 120000, s3: 120000, s4: 20000 }, out6 = [];
+    ok("...and every list in the step reckons by it", !/timings \|\| readTimings/.test(fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8")) && (fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8").match(/timings \|\| costs\(\)/g) || []).length >= 7);
+    { const at = (o, t) => Object.fromEntries(Object.keys(o).map((k) => [k, t])), sh = { grew: 86000, older: 50000, quick: 900, sped: 1e5, cut: 5e5, went: 9000 }, ow = { grew: 972000, older: 70000, quick: 9000, sped: 4e4, cut: 2e5, went: 100, only: 7000 };
+      const c = AV.costs({ shared: { budgetMs: 3000, timings: sh, at: at(sh, "2026-12-02") }, own: { timings: ow, at: { ...at(ow, "2026-12-23"), older: "2026-11-01" }, kinds: { cut: "capped" } } }).timings;
+      ok("!! *** a slow gate's cost is this box's own reading when that is the newer; an older one, a cut one that is smaller, and any that would move a gate over or under the sweep's line are not taken ***", JSON.stringify(c) === JSON.stringify({ grew: 972000, older: 50000, quick: 900, sped: 40000, cut: 500000, went: 9000 }), JSON.stringify(c)); }
+    { const lim = [], said = []; let c = 0;
+      const rr = AV.runAll([{ gate: "u1", ms: 1000, why: ["f"] }, { gate: "u2", ms: 700000, why: ["f"] }, { gate: "u3", ms: null, why: ["f"] }], { timeoutMs: 900000, now: () => c, out: (m) => said.push(m), run: (g, l) => { lim.push(l); c += g === "u3" ? l : 5; return { status: g === "u1" ? 0 : 1 }; } });
+      ok("!! a gate gets the limit or twice its recorded cost, whichever is longer; a red that ran to its limit says so, whatever its exit code, and one that did not does not", lim.join() === "900000,1400000,900000" && /exit 1 at its 900 s limit/.test(said[2]) && !/limit/.test(said[1]) && rr.length === 2, lim.join() + " | " + said[2]); }
     AV.runAll([{ gate: "s1", ms: 10000, why: ["f"] }, { gate: "s2", ms: 100000, why: ["f"] }, { gate: "s3", ms: null, why: ["f"] }, { gate: "s4", ms: 1000, why: ["f"] }],
         { now: () => clock, run: (g) => { clock += dur[g]; return { status: 0 }; }, out: (m) => out6.push(m) });
     ok("!! a gate that takes more than 3x its recorded cost AND over 30 s says its record is stale (12.0x); at 1.2x, with no record, or under 30 s it says nothing",
         /12\.0x stale/.test(out6[0]) && !/stale/.test(out6[1]) && !/stale/.test(out6[2]) && !/stale/.test(out6[3]), out6.map((l) => l.replace(/\s+/g, " ")).join(" | ").slice(0, 260));
     // 6g. the real command line
     const cli = (args) => spawnSync(process.execPath, [path.join(ENG, "tools", "ship", "afterVerdict.mjs"), ...args], { cwd: ENG, encoding: "utf8", timeout: 120000 });
-    const r1 = cli(["--base", "HEAD", "--list"]), r2 = cli(["--cap-s", "5", "--list"]), r3 = cli(["--changed", "--base", "no-such-ref-xyz", "--list"]), r4 = cli(["--changed", "--base", "HEAD", "--list"]), r5 = cli(["--list"]);
-    ok("!! *** --base or --cap-s without --changed is REFUSED (exit 2), not ignored; a base that does not exist is refused (exit 2) and names --base ***",
-        r1.status === 2 && /only mean something with --changed/.test(r1.stderr) && r2.status === 2 && /only mean something with --changed/.test(r2.stderr) && r3.status === 2 && /--changed:/.test(r3.stderr) && /--base/.test(r3.stderr), (r1.stderr + r3.stderr).split("\n").filter(Boolean).join(" | ").slice(0, 240));
+    const r1 = cli(["--base", "no-such-ref-xyz", "--list"]), r2 = cli(["--cap-s", "5", "--list"]), r3 = cli(["--changed", "--base", "no-such-ref-xyz", "--list"]), r4 = cli(["--changed", "--base", "HEAD", "--list"]), r5 = cli(["--list"]);
+    ok("!! *** --cap-s without --changed is REFUSED (exit 2), not ignored; a base that was asked for and does not exist is refused (exit 2) and names --base, with --changed and without ***",
+        r1.status === 2 && /--base/.test(r1.stderr) && r2.status === 2 && /only means something with --changed/.test(r2.stderr) && r3.status === 2 && /--changed:/.test(r3.stderr) && /--base/.test(r3.stderr), (r1.stderr + r3.stderr).split("\n").filter(Boolean).join(" | ").slice(0, 240));
     ok("...--changed --base HEAD --list answers (exit 0) and names the range; the plain --list names the enumerator count", r4.status === 0 && /changed since HEAD/.test(r4.stdout) && r5.status === 0 && /\d+ enumerate the gate list/.test(r5.stdout), (r4.stdout.split("\n")[1] || "").slice(0, 160));
+}
+
+// ---- 7. 2026-12-23: the gates that name a changed module, inside a budget; the browser gates when the browser changes ----
+{
+    const B1 = "chrom" + "ium", B2 = "play" + "wright";   // spelled in halves so this gate is not itself a browser gate
+    // 7a. what a gate names
+    const nsrc = 'import { a } from "./near.mjs"; // "never/said.mjs"\nconst m = await imp("render/far.mjs"), c = path.join(ENG, "tools", "deep", "cli.mjs"), d = path.join(ENG, `x`, \'y.js\');';
+    const N = AV.namedModules("fx/sub/t-selfcheck.mjs", () => nsrc);
+    ok("!! *** a gate names a module by an import from its own folder, by a string from the engine's folder, and by the pieces of a path.join; a comment names nothing ***",
+        N.has("fx/sub/near.mjs") && N.has("render/far.mjs") && N.has("tools/deep/cli.mjs") && N.has("x/y.js") && ![...N].some((f) => /said/.test(f)), [...N].join(", "));
+    ok("!! *** movingScenes-selfcheck, the gate this kind is for, names the study module whose rounds moved under it at v4949 -- and has no relative import at all, which is why the first rule missed it ***",
+        AV.namedModules("render/movingScenes-selfcheck.mjs").has("render/learnedUpscaleTemporalStudy.mjs") && !/from\s*["']\.|import\(\s*["']\./.test(fs.readFileSync(path.join(ENG, "render/movingScenes-selfcheck.mjs"), "utf8")));
+    ok("...a file that cannot be read names nothing", AV.namedModules("no/such-selfcheck.mjs").size === 0);
+    // 7b. which gates, in which order
+    const msrc = { "x/p-selfcheck.mjs": 'imp("m/own.mjs"); imp("m/hub.mjs")', "x/q-selfcheck.mjs": 'imp("m/hub.mjs")', "x/r-selfcheck.mjs": 'imp("m/hub.mjs")', "x/fast-selfcheck.mjs": 'imp("m/own.mjs")', "x/none-selfcheck.mjs": 'imp("m/still.mjs")', "x/new-selfcheck.mjs": 'imp("m/hub.mjs")', "x/g-selfcheck.mjs": 'imp("x/p-selfcheck.mjs")' };
+    const Tm = { budgetMs: 3000, timings: { "x/p-selfcheck.mjs": 90000, "x/q-selfcheck.mjs": 50000, "x/r-selfcheck.mjs": 40000, "x/fast-selfcheck.mjs": 100, "x/none-selfcheck.mjs": 9000, "x/g-selfcheck.mjs": 9000 } };
+    const files = ["m/own.mjs", "m/hub.mjs", "x/p-selfcheck.mjs", "m/notes.txt"], gs = Object.keys(msrc), read = (g) => msrc[g], nm = (l) => l.map((x) => x.gate.slice(2, -14)).join();
+    const M = AV.moduleGates({ files, gates: gs, read, timings: Tm });
+    ok("!! *** the gates over the line that name a changed module: one under the line is out, one over an unchanged module is out, and a changed GATE is not a module; the most particular is first although it costs most, then the cheaper ***",
+        nm(M) === "p,new,r,q" && M[0].rank === 1 && M[1].rank === 4 && M[1].ms === null && M[0].over.join() === "m/own.mjs,m/hub.mjs", M.map((x) => x.gate + " " + x.rank).join(" | "));
+    const W = AV.withinBudget(M, 2.4);
+    ok("!! *** the budget: p 90 s and the untimed one at 30 s fit in 144 s, r and q do not, and a cheap one after one that does not fit is still taken ***",
+        nm(W.take) === "p,new" && nm(W.leave) === "r,q" && nm(AV.withinBudget([{ gate: "x/big-selfcheck.mjs", ms: 99000 }, { gate: "x/sml-selfcheck.mjs", ms: 5000 }], 1).take) === "sml" && AV.UNTIMED_MS === 30000 && AV.withinBudget(M, 0).take.length === 0);
+    const left = [], PM = AV.plan({ gates: gs, read, r: { blockers: [] }, timings: Tm, range: { files, base: "B", minutes: 2.4 }, left }).filter((x) => x.gate.startsWith("x/"));
+    ok("!! *** the plan holds the ones that fit, each saying which changed module it names and since when, and hands back the ones left out ***",
+        PM.map((x) => x.gate).join() === "x/new-selfcheck.mjs,x/p-selfcheck.mjs" && PM.every((x) => x.kinds.join() === "module" && /^names m\//.test(x.why[0]) && /changed since B/.test(x.why[0])) && nm(left) === "r,q", PM.map((x) => x.why[0]).join(" | "));
+    const rsrc = { ...msrc, "x/p-selfcheck.mjs": msrc["x/p-selfcheck.mjs"] + '; "./sweep-timings.json"' }, left2 = [];
+    const PR = AV.plan({ gates: gs, read: (g) => rsrc[g], r: { blockers: [] }, timings: Tm, range: { files, base: "B", minutes: 2.4 }, left: left2 }).filter((x) => x.gate.startsWith("x/"));
+    ok("!! ...a gate already on the plan for another reason spends none of the budget: with p a timing reader, r and q fit as well", PR.length === 4 && left2.length === 0 && PR.find((x) => x.gate === "x/p-selfcheck.mjs").kinds.join() === "reader", PR.map((x) => x.gate.slice(2, 5) + " " + x.kinds.join("+")).join(" | "));
+    // 7c. the browser gates
+    const bsrc = { "x/own-selfcheck.mjs": `const { ${B1} } = 1;`, "x/pw-selfcheck.mjs": `import "${B2}";`, "x/say-selfcheck.mjs": `// ${B1}`, "x/fast-selfcheck.mjs": `${B1}`, "x/far-selfcheck.mjs": 'import { h } from "./h.mjs";', "x/h.mjs": 'import "./deep.mjs";', "x/deep.mjs": `await ${B1}.launch()`, "x/hop-selfcheck.mjs": 'await imp("x/deep.mjs")', "x/har-selfcheck.mjs": 'await imp("tools/ship/webgpuHarness.mjs")', "tools/ship/webgpuHarness.mjs": `${B1}.launch()`, "x/no-selfcheck.mjs": 'import "./lone.mjs";', "x/lone.mjs": `// ${B1}.launch()` };
+    const bg = Object.keys(bsrc).filter((g) => g.endsWith("-selfcheck.mjs")), Tb = { budgetMs: 3000, timings: { ...Object.fromEntries(bg.map((g) => [g, 9000])), "x/fast-selfcheck.mjs": 10 } }, bread = (g) => { if (!(g in bsrc)) throw new Error("no file"); return bsrc[g]; };
+    ok("!! *** a browser gate names one in its CODE, or names a module that starts one, and is over the line; a comment does not count, one under the line is the sweep's, and the shared harness is left out ***", nm(AV.browserGates({ gates: bg, read: bread, timings: Tb })) === "own,pw,hop" && AV.SHARED_HARNESS === "tools/ship/webgpuHarness.mjs" && AV.BROWSER_CODE.test("import { " + B1 + " }") && AV.BROWSER_CODE.test("resolve" + "Play" + "wright(") && !AV.BROWSER_CODE.test("webgpu"), nm(AV.browserGates({ gates: bg, read: bread, timings: Tb })));
+    ok("!! *** the ones that reach a browser by imports from two away are counted apart; an import that only mentions a launch in a comment is not one ***", nm(AV.viaHelper({ gates: bg, read: bread, timings: Tb })) === "far", nm(AV.viaHelper({ gates: bg, read: bread, timings: Tb })));
+    const live = AV.browserGates({ timings: { timings: {} } }).map((x) => x.gate);
+    const four = ["tools/ship/cameraPages-selfcheck.mjs", "tools/ship/gpuTimerAuto-selfcheck.mjs", "tools/ship/glTimerCheck-selfcheck.mjs", "tools/ship/flyEscapeShow-selfcheck.mjs"], lost = four.filter((g) => !live.includes(g));
+    ok("!! *** the four gates Chromium 158 broke are browser gates on this tree, whatever the record says they cost ***", lost.length === 0, lost.join(", ") || live.length + " browser gates in all, fast ones too");
+    // 7d. is it due
+    const rec = { platforms: { linux: { version: "153.0.1.2", at: "2026-10-01", gates: 9, reds: ["x/a-selfcheck.mjs"] } } }, st = (v, p = "linux") => AV.browserState({ version: v, record: rec, platform: p });
+    ok("!! *** a new major version is CHANGED and names both versions and the command; the same major is not, and still names what was red then ***",
+        st("158.0.8.9").state === "changed" && /158\.0\.8\.9/.test(st("158.0.8.9").line) && /153\.0\.1\.2/.test(st("158.0.8.9").line) && /afterVerdict\.mjs --browser --write/.test(st("158.0.8.9").line) && st("153.9.9.9").state === "same" && /x\/a-selfcheck/.test(st("153.9.9.9").line));
+    ok("!! ...another platform's record does not answer for this one, and no browser is said, not taken for the same", st("153.0.1.2", "win32").state === "unrecorded" && st(null).state === "no-browser" && /NOT ASKED/.test(st(null).line) && AV.browserState({ version: "1.0", record: { platforms: {} }, platform: "linux" }).state === "unrecorded");
+    const w2 = AV.withBrowserRead(rec, { version: "158.0.1.1", platform: "win32", at: "d", gates: 3, reds: ["b", "a"] });
+    ok("!! writing one platform's reading keeps the other's, the reds are kept with it, and the record says what wrote it", /^tools\/ship\/afterVerdict\.mjs/.test(w2.generatedFrom || "") && w2.platforms.linux?.version === "153.0.1.2" && w2.platforms.win32.version === "158.0.1.1" && w2.platforms.win32.reds.join() === "a,b" && w2.platforms.win32.gates === 3);
+    const due = [{ gate: "(b)", kind: "browser", why: "BROWSER DUE" }], od = AV.outcome({ ungraded: due, total: 5 }), or = AV.outcome({ reds: [{ gate: "r" }], ungraded: due, total: 5 });
+    ok("!! *** browser gates that are due keep the run from being a pass: exit 3, all 5 of the plan still green, and the reason said; beside a red it is exit 1 and still said ***", od.code === 3 && /^5 green, 1 NOT GRADED/.test(od.line) && /BROWSER DUE/.test(od.line) && !/shallow/.test(od.line) && or.code === 1 && /BROWSER DUE/.test(or.line), od.line + " | " + or.line);
+    const src = fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8");
+    ok('...and the command line does it for "changed" and for nothing else, before the outcome is asked', /if \(browser\.state === "changed"\) ungraded\.push\(\{[^\n]*kind: "browser"[^\n]*\n\s*const o = outcome\(/.test(src));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "av-rec-")), f = path.join(dir, "r.json"); fs.writeFileSync(f, JSON.stringify(rec));
+    ok("...the record is read from its file; a missing or broken one is an empty record", AV.readBrowserRecord(f).platforms.linux.gates === 9 && Object.keys(AV.readBrowserRecord(path.join(dir, "none")).platforms).length === 0 && AV.BROWSER_RECORD === "tools/ship/browser-read.json");
+    fs.rmSync(dir, { recursive: true, force: true });
+    // 7f. the real command line
+    const cli = (args) => new Promise((res) => { const c = spawn(process.execPath, [path.join(ENG, "tools", "ship", "afterVerdict.mjs"), ...args], { cwd: ENG }); let out = "", err = ""; c.stdout.on("data", (d) => { out += d; }); c.stderr.on("data", (d) => { err += d; }); const k = setTimeout(() => c.kill("SIGKILL"), 120000); c.on("close", (status) => { clearTimeout(k); res({ status, stdout: out, stderr: err }); }); });
+    const [c1, c2, c3, c4] = await Promise.all([cli(["--list", "--base", "HEAD"]), cli(["--write"]), cli(["--browser", "--changed"]), cli(["--browser", "--list"])]);
+    ok("!! *** the plain run asks the range and the browser without a flag, and says both ***", c1.status === 0 && /name a module changed since HEAD/.test(c1.stdout) && /\[afterVerdict\] (the )?(no )?browser/.test(c1.stdout), c1.stdout.split("\n").slice(0, 4).join(" | ").slice(0, 300));
+    ok("!! --write without --browser, and --browser with --changed, are refused (exit 2) by name", c2.status === 2 && /--write only means something with --browser/.test(c2.stderr) && c3.status === 2 && /--browser runs the browser gates and nothing else/.test(c3.stderr), (c2.stderr + c3.stderr).slice(0, 200));
+    ok("...--browser --list names the gates and how many it leaves out, and runs nothing", c4.status === 0 && /NOT included: \d+ that reach one only through the shared harness/.test(c4.stdout) && /tools\/ship\/cameraPages-selfcheck\.mjs/.test(c4.stdout) && !/ ok  /.test(c4.stdout), (c4.stdout.split("\n")[1] || "").slice(0, 200));
 }
 
 console.log(fails ? `\nafterVerdict-selfcheck: ${fails} FAILED` : "\nafterVerdict-selfcheck: all checks pass");

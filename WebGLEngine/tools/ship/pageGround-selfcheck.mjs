@@ -33,6 +33,11 @@
 // predicate, not a guess -- a page using neither cannot vary. So the set is recomputed from source on every run
 // and a NEW page that reaches for either is pulled in automatically and has to justify itself. The roster below
 // is separate and much smaller: the pages found bare THIS round, pinned by name so they cannot quietly go back.
+//
+// SABOTAGES 2026-12-23 (separate checkout, put back, md5 the same), after the elements were hidden: the sea page with no
+// background 2 red (0 red while the gate read the panel over it) | join.html back to `light dark` with no background, the
+// v3961 defect, red | the sea page's light scheme given its own ground 1 red. NOT a red, and right: join.html as it is,
+// `color-scheme: dark`, with only its background removed -- the browser then paints dark in both schemes.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -96,7 +101,12 @@ for (const scheme of ["light", "dark"]) {
     for (const f of roster) {
         await page.goto("http://localhost:8787/" + f, { waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => { });
         await page.waitForTimeout(250);
-        // Bottom-right corner: the least likely 8x8 to hold a header, a canvas or a first paragraph.
+        // *** WHAT STANDS ON THE GROUND IS HIDDEN FIRST *** (2026-12-23). The bottom-right corner was chosen as the least
+        // likely 8x8 to hold a header, a canvas or a paragraph, and on sub-vs-ship3d.html it holds two: a log panel 86%
+        // opaque over a moving sea. The pixel moved between #091b22 and #091b23 from run to run in ONE scheme, which this
+        // gate called the viewer's OS; and with that page's background REMOVED every row stayed green, because the panel's
+        // tint was what it read. A page whose ground is a container's, not html's or body's, reads bare here and is red.
+        await page.addStyleTag({ content: "body * { visibility: hidden !important; }" });
         const shot = await page.screenshot({ clip: { x: 880, y: 580, width: 8, height: 8 } });
         const px = await page.evaluate(async (b64) => {
             const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
