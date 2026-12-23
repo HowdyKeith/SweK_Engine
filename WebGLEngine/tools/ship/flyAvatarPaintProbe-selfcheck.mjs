@@ -15,7 +15,26 @@
 // The three parts of a machine's mean per frame (this is what PR2 and PR3 are scored from) are by identity: the steady painter (the median of the last ten frames' totals less their median write), the steady canvas
 // write (the median of the last ten frames' write), and the cold excess (the mean over the series less the steady total). They add to the mean.
 //
-// PAGE AND GATE SABOTAGES, BY HAND, BEFORE THIS GATE WAS BELIEVED: filled in below as each is run (docs/fly-avatar-probe.md, PH3). None run yet.
+// PAGE AND GATE SABOTAGES, BY HAND, BEFORE THIS GATE WAS BELIEVED (docs/fly-avatar-probe.md, PH3): a harness in the scratchpad copied this gate to a throw-away name (the G rows) or edited the page in place and put it back (the P rows, restored
+// by md5, IDENTICAL), ran the gate, and listed its reds BY NAME. Sixteen runs, none 0 red:
+//   G1  the frame callback's total is halved in the wrapper               1 red  (PA2, the sum against the page's own counter)
+//   G2  the putImageData wrapper never records a call                     5 red  (PA1, the wrappers-saw-the-frames row, PA2, the real-page cadence row, the parts-add row)
+//   G3  the cold excess is figured against 1.1 times the steady total     2 red  (the parts-add row of the page and of the bare series)
+//   G4  the bare page paints the walk pose, not the rest pose             1 red  (the bare page's picture is the modules' picture; the hash differs from node's)
+//   G5  the bare cold cadence run uses a 50 ms gap                        1 red  (the bare page's two cadence runs are at the cadence: 59.6 ms)
+//   G6  the gate's size is 160, the page's is 143                         1 red  (PA1)
+//   G7  the bare page fetches a file                                      1 red  (the bare page imports the two modules and fetches nothing)
+//   G8  a non-ASCII character in the gate                                 1 red  (the ASCII row)
+//   G9  the register's pinned sha off by one digit                        1 red  (the register as committed)
+//   G10 one pinned file hash (the page) off by one digit                  1 red  (PH1)
+//   G12 the requestAnimationFrame wrapper never calls the page's callback FIRST PASS: red, but NOT BY NAME: the page never painted, never became ready, the 30 s wait threw and the catch-all handler printed it.
+//                                                                          A row was added (the instrumented page became ready); re-run: 2 red, the new row by name and the handler's line
+//   G13 the hot run is 100 paints, not 200                                1 red  (the bare page ran what was asked)
+//   G14 a bare paint's total carries 1 ms the four parts do not           1 red  (the same row, its four-parts-add part)
+//   G15 the bare page imports a third module                              1 red  (the bare page imports the two modules and nothing else)
+//   P1  PAGE: the resting paint gap is 125 ms, not 250                    2 red  (PH1, and the real page's resting cadence: the gate reads the page's rhythm, not only its bytes)
+//   P2  PAGE: the paint counter counts twice what the page paints         2 red  (PH1, and PA2: the gate reads the page's own counter against its own timers)
+// (G11 was not used.) The registered readings (PB1 to PB4, PC1, PR1, PH2) are printed and never turn this gate red; no sabotage can make them go red, by design, and none was run against them.
 //
 // Run: node tools/ship/flyAvatarPaintProbe-selfcheck.mjs      (prints the series, the parts and the environment; a peer job on the rig runs it the same way, with no arguments)
 "use strict";
