@@ -79,3 +79,31 @@
 4. The rows are read once, from the job's record, into section 6. The job prints a compact copy of its log's flippers and ball into its own log, as Round Y's second job did, so that no second job is needed. Nothing is moved after the read.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (once, 2026-12-23)
+**The job:** `gate-vpxloopzrun-0f2b6ed2-tqgxta` on Greener at 0f2b6ed21, status ok, 1,438 s, 25 of 25 checks; VPX 10.9.0 Beta, revision 7328 (01908a0fb). The play lasted 1,241 s, of which VPX stood paused for about 970.
+
+| row | forecast | read | what was read |
+|---|---|---|---|
+| Z0 | 92 | HELD | unpaused at 5.8 s; median tick 11.7 ms |
+| ZC | 93 | HELD | ask 0 answered in 0.18 s |
+| ZA | 80 | **HELD** | the old way lost something in **20 of 20** pairs, the same thing each time: the left did not come UP |
+| ZB | 88 | **HELD** | the new way lost something in **0 of 20** |
+| ZU | 85 | **HELD** | no stretch UNASKED in 147 s of play |
+| ZN | 80 | **MISSED** | NONE 3, SCRIPTED 4, X 3; ended: stuck in the lane |
+| Z1, Z2, Z3, Z4, ZR | -- | NOT READ | ZN missed |
+| ZT | 88 | HELD | 1,241 s |
+
+**Words: TOO FEW BALLS WERE PLAYED TO ASK (NONE 3, SCRIPTED 4, X 3 per player; ended: stuck in the lane).**
+
+**What is settled: THE LINK IS MENDED ON VPX.** Two datagrams sent together were one too many every time, and it was always the first, the left's, that was lost. One datagram that names everything lost nothing in 20, and in play no flipper stood up unasked. As first registered, ZA would have been MISSED here (STUCK 0 of 20): the amendment made before the code is what let the row see the fault. It also fits Round Y's YP: in its three pulses the right was UP already, so the left's datagram went alone and had nothing to be lost to.
+
+**Why there were only ten balls: VPX was paused, and that was my mistake twice over.** Its log has three pauses after the start: from 246.0 to 592.1 s, from 596.7 to 1,204.2 s, and from 1,218.3 s to the end. In the source of the rig's own revision the game plays only while its window has the keyboard's focus (`IsPlaying`, src/core/player.h), and a change of focus is looked at when it happens (`OnFocusChanged`, src/core/player.cpp). A click on any other window pauses it; a click on VPX's lets it go on.
+* Round W's register says that VPX's source "pauses the game on a key, not on lost focus". For this revision that is WRONG. Round W put the window behind the others without taking its focus, nobody clicked, and it had no pause; so its balls are not touched by this.
+* I told Keith that they could go on using the computer. Doing so is the likely cause of the pauses. The P key would leave the same lines in the log, so the cause of each pause is not shown; that it was a pause is.
+* The flag that switches the rule off (`s_ignoreWndFocus`) belongs to VPX's own test program. I found no setting and no command-line option for it.
+
+**What the loop did wrong with a pause.** It took the last one for a ball that would not leave the lane: five presses of LaunchBall into a game that stood still, then `stuck in the lane`. And our script's clock runs on through a pause, so two balls were booked `limit` at 60 s which had been in play for 7.96 s (ball 8, X) and 0.31 s (ball 9, SCRIPTED) when the pause came. No row was read on them. The stand-in never pauses, so no gate could see either.
+
+**Described, no row:** the eight balls without a pause: NONE 8.12, 10.25, 6.63 s; SCRIPTED 20.11, 22.65, 28.48 s; X 16.50, 26.07 s. No ball needed a rescue. Far too few to say anything about X and SCRIPTED.
+
+**Next, with its own register:** the same flight again, by a loop that knows a pause: it holds its clocks while VPX is paused, does not count a ball that was in play when a pause came but plays it again, and presses nothing meanwhile; the stand-in learns to pause, and this round's loop must go wrong on it first. And the computer is best left alone for the length of the flight.
