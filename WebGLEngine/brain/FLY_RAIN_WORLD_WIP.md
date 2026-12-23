@@ -368,3 +368,72 @@ kind of tree, made here and not measured; one place in the crown; and gusts that
 
 `rain-garden.html` has the tree, a wind from still to 15 m/s that bends it and blows the rain, a switch that seats the fly on the branch, and a view of the whole tree. The tree is the registered kind, 70 cm off. When the wind, the tree or the seat changes, the looming cells start afresh: without that, climbing down or losing the tree set off a false alarm in 17 of 20 trees, from the jump in the picture alone.
 How fast it runs on a real graphics card has not been measured; the sandbox draws in software, at about one percent of real speed.
+
+## 5. A perched fly that stays calm (registered before its code)
+
+Section 4 left a fly that cannot rest on a branch in a breeze. Asked for: let it be calm there, and still flee a predator.
+
+### 5.1 What is tried
+
+A looming cell here multiplies four arms, and is on when the weakest of them passes a level. The level is 2, the paper's number, but the paper gives no unit for it and this repo's scale (grey levels 0 to 255) was a guess (`brain/flyEmdLplc2Gf.mjs` says so). So the level was never pinned. Four rules, all reading the SAME drawn flights:
+
+| rule | the level the weakest arm must pass |
+|---|---|
+| AS IT IS | 2 |
+| FLOOR | 20 |
+| FIRM | 1,000 |
+| CALM | 20 + 20 e, where e follows the strongest weakest-arm of all 57 cells: up with a time constant of 0.2 s, down with 2 s, as it stood one frame before |
+
+CALM is a cell population that gets used to motion that goes on. Fly motion cells do turn their sensitivity down when what surrounds them is busy (Drews et al. 2020, Current Biology 30:209-221; known to me from its abstract and highlights, not read in full). That paper places it before the motion detectors and in space; here it is after them and in time, one level for the whole eye.
+**That is my simplification, and 20, 20, 0.2 and 2 were picked by looking at the practice below.** Nothing here is a claim about where a fly does it. The Giant Fiber itself is unchanged.
+
+### 5.2 Seen before this was written
+
+Practice, trees 1 to 6 (not registered), 207 frames a flight, the predator flying at the moving fly:
+
+* The weakest arm of the best cell on a swaying branch reaches 2 to 11 at 2 m/s, 39 to 220 at 5, 330 to 970 at 10. A predator at 30 cm/s takes it to 15,000 and more. The two hardly overlap.
+* FIRM: silent on every branch, 0 of 18; every predator at 30 cm/s escaped from, 18 of 18. CALM: the same. FLOOR: 12 of 18 still false.
+* The cost of FIRM: on quiet ground the escape comes at 62 degrees wide, not 50. A pale predator, 5 or 10 percent of the usual contrast, is never escaped from; at 20 percent it is, at 70 degrees. CALM keeps 50 degrees on quiet ground and escapes from the palest.
+* Dividing the detectors' input by the picture's activity (nearer to the published way) also worked with a raised level, no better than FIRM and with FIRM's cost.
+* On the ground's old false alarms (a predator leaving in heavy rain, one vanishing, rings, lightning at dusk) CALM left 1 of 12, FIRM none.
+* At 90 cm/s FIRM and CALM fired only in the last frame or near it.
+
+### 5.3 The runs
+
+Trees and seeds 401 to 410, new. 128 looks a cell. On a branch: seat 70 cm off as in section 4, 207 frames; the first 50 frames let the rule settle and are not scored (their spikes are kept in the record). The predator (radius 1.5 cm) comes from 60 degrees to the right, level, straight at the fly's eye where the eye is at each moment.
+
+| set | flights | what |
+|---|---|---|
+| PERCH | 40 | on the branch, no predator, 2, 5, 10 and 15 m/s |
+| PERCH RAIN | 10 | 5 m/s and 25 mm/h |
+| PERCH LOOM | 30 | predator at 30 cm/s, wind 2, 5 and 10 m/s |
+| PERCH SPEED | 20 | predator at 15 and at 60 cm/s, wind 5 m/s |
+| PALE PERCH | 10 | PERCH LOOM at 5 m/s with a fifth of the predator's contrast |
+| RECEDE, VANISH, RINGS, DUSK | 40 | the ground's false alarms of sections 1 and 3, 50 mm/h, ten each |
+| LOOM | 10 | on the ground, 25 mm/h |
+| PALE | 10 | on the ground, 10 mm/h, a tenth of the contrast |
+
+170 flights, each read by all four rules. **False:** any spike in a flight with no coming predator (from frame 50 on a branch). **A clean escape:** from frame 50 on, the first spike comes when the predator is at least 30 degrees wide and before the last frame. Pale: the cells' change due to the predator, times the contrast.
+
+On the card: tree 401's PERCH and PERCH LOOM at 5 m/s drawn by the renderer and read by CALM.
+
+### 5.4 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| K1 | AS IT IS: PERCH false in at least 9 of 10 at 5 and at 10 m/s | 95 % |
+| K2 | CALM: PERCH false in at most 2 of 40 | 75 % |
+| K3 | FIRM: PERCH false in at most 2 of 40 | 75 % |
+| K4 | FLOOR: PERCH false in at least 8 of 10 at 10 m/s, so the small raise alone is no cure | 90 % |
+| K5 | CALM: PERCH LOOM a clean escape in at least 28 of 30 | 75 % |
+| K6 | FIRM: the same | 75 % |
+| K7 | CALM: PERCH SPEED a clean escape in at least 18 of 20 | 60 % |
+| K8 | CALM: PERCH RAIN false in at most 1 of 10 | 75 % |
+| K9 | CALM: RECEDE, VANISH, RINGS and DUSK together false in at most 5 of 40 | 75 % |
+| K10 | LOOM: CALM's first spike comes at most 1 frame after AS IT IS's first at 30 degrees or more, 10 of 10 | 75 % |
+| K11 | LOOM: FIRM's first spike comes at least 2 frames after AS IT IS's first at 30 degrees or more, 10 of 10 | 75 % |
+| K12 | PALE: CALM escapes (a spike at 30 degrees or more, before or in the last frame) in at least 9 of 10, FIRM in at most 1 | 80 % |
+| K13 | PALE PERCH: CALM makes a clean escape in at most 5 of 10: getting used to the wind costs it the pale predator | 55 % |
+| C1 | the card and the key agree on both flights: CALM silent (from frame 50) in PERCH, a clean escape in PERCH LOOM | 75 % |
+
+Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** that flies do it this way. It will say whether one simple habit is enough for this model, and what it costs.
