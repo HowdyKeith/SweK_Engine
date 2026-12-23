@@ -4565,3 +4565,257 @@ REPORTED:
 - the other JO subgroups' input to the relay: reported, not weighed;
 - vPN1's predicted transmitter. The release predicts GABA for all 11 cells, and what that means for the chain is not asked here;
 - electrical synapses, and what the ear hears (21.6).
+
+## 22. STAGE 12b REGISTRATION: the song in the day, through the ear's circuit (2026-12-23, written after 12a's read and before any stage-12b code exists; no model has been run on the ear's circuit; Keith: "Register stage 12b")
+
+**Stage 12b is defined here, and this reading is mine.** As with stages 7 to 12a, Keith can redirect it.
+
+**Where things stand.**
+- 12a's circuit (21.11) has two findings for the day:
+  - the song relay is JO-B's, as in Kim's female;
+  - the left Giant Fiber's ear input is JO-B's too: 666 synapses from the left JO-B cells, against 29 onto the right GF from the right's.
+- So a song carried by JO-B reaches the escape neuron as well as the relay. 21 asked that 12b weigh this before the passer sings.
+- The chase act's passer makes no sound, and the day's fly has no ears.
+
+**The question.** The passer sings during the chase, and the day's fly hears it through the male CNS's ear circuit, run spike by spike:
+- does the song reach the song relay?
+- does it leave the escape neuron silent?
+- does the page play it and give node's spikes, in real time?
+
+**The circuit's rule** is Shiu et al. 2024's whole-brain leaky integrate-and-fire model: one weight a synapse, signed by the source's transmitter. Its port is `brain/lifShiuWgsl.mjs`. The ear's own circuit is 12a's file, `vendor/male-cns/ear-circuit.json`.
+
+**Changed from 21's plan, and why.**
+- **21 gave 12b turning toward the singer** (Batchelor and Wilson 2019). 12a's circuit cannot do it.
+  - Nothing of the ear reaches DNa02, the chase's steering neuron: JO, the relay, the GF, AMMC-A1 and vPN1 give it 0 synapses (21.11).
+  - Only pC1 reaches it, with 64. pC1 gets the relay's song only through vPN1, which the release predicts is GABA.
+  - Steering toward the singer needs the wedge's wiring, where the two ears meet. That needs its own fetch. It is left to a later stage, **12c**, registered after this one's read. Here a predicted row (DNA02-QUIET) asks only that the song move DNa02 not at all.
+- **The ear's Giant Fiber is recorded and drawn, and it moves nothing.**
+  - The day's takeoff stays the threat act's: Zhao et al.'s Giant Fiber, on the eye's counts.
+  - The ear's circuit has its own two DNp01s. Wiring them into the takeoff is decided after this read: 12b asks first whether they would fire. Stage 7 did the same before stage 10 used its call.
+
+**Next, by Keith's request:** "then check where JO-A's synapses go". That is section 23, registered after this one. 12b's rows do not depend on it. 12b takes the release's labels as they stand: the song drives the cells the release calls JO-A and JO-B.
+
+### 22.1 What was read, computed or seen before this registration (said first)
+
+- **12a's read (21.11):** all its numbers. 12b uses these:
+  - **onto the left GF:** JO-B 666 and JO-A 2, from the left's 59 JO-B and 18 JO-A cells. **Onto the right GF:** JO-B 29 and JO-A 1, from the right's 29 and 32.
+  - **onto the relay:** left JO-B 1307 and JO-A 18, onto the 13 left cells; right JO-B 133 and JO-A 0, onto the 11 right cells.
+  - **the most any one relay cell gets from JO-B:** 188 (cell 13522), then 185 (12530 and 10153). On the right the most is 29.
+  - AMMC-A1 gets 52 from JO-A and JO-B, 46 of them from JO-B, over its 6 cells.
+  - the relay gives vPN1 531, and vPN1 gives pC1 1494. Every vPN1 cell (11) is predicted GABA. Onto DNa02: pC1 64, and nothing from the ear's other cells.
+  - the transmitters: every cell in the circuit is predicted acetylcholine, but vPN1 (GABA) and the JO cells with none (58) or unclear (13).
+- **Code read, none run:**
+  - `brain/lifShiuWgsl.mjs`'s header, its constants (`LIF_PARAMS`: dt 0.1 ms, v_0 and v_rst −52 mV, v_th −45 mV, t_mbr 20 ms, tau 5 ms, t_rfc 2.2 ms, t_dly 1.8 ms, w_syn 0.275 mV, f_poi 250) and its function names. Also `brain/lifShiuPort.mjs`, which defaults to flysim's refractory rule;
+  - `brain/flyEmdLplc2Gf.mjs`'s Giant Fiber (`gfInput`, `lifRun`), `brain/flyChain.mjs`'s `readNAct`;
+  - `brain/flyDayChase.mjs`'s exports and `brain/flyDayWhole.mjs`'s chase lines. Each day's chase is life `DAY_CHASE.lives[k]`, fly:medial at 3 ticks, and its trace keeps every tick's bearing e and both flies' positions.
+  - `tools/ship/takeLifScale.mjs` drives its neurons at 150 Hz.
+- **One estimate, by code, before this registration.** It is a mean-field estimate, not a run: no network, no spikes, no 12b code, no life.
+  - It used Shiu's constants, with every presynaptic JO-B cell firing at 150 Hz × s under each pip's envelope (22.2's song), and asked for the peak of v − v_0 over a period.
+
+| target, and its synapses from JO-B | peak at s = 1 | s at which the peak reaches 7 mV (v_th − v_0) |
+|---|---|---|
+| the left GF, 666 | 24.84 mV | 0.282: 1.36 cm away, straight ahead (by 22.2's law) |
+| the right GF, 29 | 1.08 mV | never |
+| a relay cell with 188 | 7.01 mV | 0.998: 0.89 cm away, straight ahead |
+| a relay cell with 129, 104 or 53 | 4.81, 3.88, 1.98 mV | never |
+| AMMC-A1, all 46 as if onto one cell | 1.72 mV | never |
+
+  - **So, by this estimate, the left GF is the ear's most excitable cell.** At full drive it is about 3.5 times over the bar, and the best-fed relay cell just reaches it. The estimate leaves out the spikes' scatter, which can carry a cell over the bar on some pips.
+  - The forecasts in 22.4 rest on it.
+- **The chase's distances, on its try-out lives** (a scratch script, `flyDayChase.runChase` on `DAY_CHASE.tryout`, fly:medial at 3 ticks; no ear, no circuit, no registered life):
+  - of the 16,000 ticks, 68.2% have the passer within 0.5 cm, 78.9% within 1 cm and 84.6% within 1.36 cm. It is in the front half on 98.3%;
+  - each life's median distance ran from 0.309 to 1.763 cm (median 0.313), and its least from 0.295 to 0.672 cm;
+  - every life had the passer within 1.36 cm and 45° of straight ahead by tick 42 to 505.
+  - So for most of a chase the song is at full drive: s₀ G is 23.7 at 0.31 cm straight ahead, against the saturation at 1.
+- **Not read:** any paper beyond 21.1's; any recording of the Giant Fiber's response to sound. Nothing of the circuit beyond 21.11's output.
+- **No stage-12b code exists**, and no model has been run on the ear's circuit.
+
+### 22.2 Fixed choices
+
+**The song** (the passer's):
+- **pips at 225 Hz, one every 34 ms:** Batchelor and Wilson's stimulus (21.1: "10 pips at 225 Hz, with an inter-pip interval of 34 ms"), sung all through the chase. The first pip starts at the chase's tick 0, and the interval runs from one pip's start to the next.
+- **a pip:** two cycles of a 225 Hz sine (8.89 ms) under a Hann window. **Chosen:** neither the paper's pip shape nor its length was read.
+- **its loudness at the chaser:** the near field of a dipole, falling as the cube of the distance r. Its scale is s₀(r) = (1 cm / r)³, with s₀ = 1 at 1 cm. **Chosen:** the song is as loud at 1 cm as the level at which the ear saturates (below).
+
+**The ear** (two antennae, a stand-in):
+- **each antenna moves with the component of the air's motion along its own axis:** a figure of eight. The left antenna's axis points 45° to the right of straight ahead, and the right's 45° to the left.
+  - With the bearing e positive to the left: G_L(e) = |cos(e + 45°)| and G_R(e) = |cos(e − 45°)|.
+  - **Why 45°:** the figure of eight gives Batchelor and Wilson's three quoted facts with any axis between 0° and 90°:
+    - in the front half, the far antenna moves more;
+    - in the back half, the near one does;
+    - the two are equal at 0°, 90° and 180°.
+  - 45° is the choice that makes the front and back halves mirror each other. The real axis is not known here.
+- **each side's drive:** s_side = min(1, s₀(r_t) G_side(e_t)), from the chase's tick: its distance r_t and its true bearing e_t. Saturating at 1 is chosen.
+
+**The ear's cells** (the release's labels, by rootSide, as in 21):
+- every JO-A and JO-B cell on a side fires as a Poisson process at 150 Hz × s_side × the pip's envelope at that step (0 to 1). That is 18 JO-A and 59 JO-B cells on the left, and 32 and 29 on the right.
+  - **150 Hz:** the rate at which this repo's LIF rounds drive a neuron (`tools/ship/takeLifScale.mjs`). I recall it as Shiu et al.'s default, but have not checked.
+  - **Chosen:** JO-A and JO-B are driven alike. Neither's tuning at 225 Hz is read here.
+- every other JO cell (534) is silent but for what the circuit gives it. **Chosen:** subgroups C to F, mz and unclear are not driven by the song.
+- every other cell is driven only by the circuit.
+
+**The circuit and its rule:**
+- **the network:** `vendor/male-cns/ear-circuit.json` (sha256 ef3fe637…), every cell (865) and every edge (10483), with its synapse count.
+- **the sign:** an edge is negative when its source is predicted GABA or glutamate, and positive otherwise (acetylcholine, none, unclear or any other). In this circuit only vPN1's 11 cells inhibit.
+  - This is `brain/flySteering.mjs`'s rule, but there every cell that is not acetylcholine is negative. Here, JO cells with no prediction excite: they are sensory neurons, and 601 of the 672 JO cells are predicted acetylcholine.
+- **the model:** `brain/lifShiuWgsl.mjs`'s CPU reference, `stepCpu`, with its constants and its default rule (Brian2's, as in Shiu et al.'s code). A JO cell's Poisson events are its "activation" (68.75 mV each). The state starts at rest at the chase's tick 0.
+- **the steps:** each tick of the chase is 100 steps of 0.1 ms. A tick's s_side holds over its 100 steps. The pip's envelope is taken at each step's start.
+- **the draws:** the model's counter hash, seed 1200000001 + 7919 k for day k.
+
+**What the song moves:** nothing.
+- The chase's turns and walk are the chase's own (11.2).
+- The ear's GF spikes are recorded and drawn, and no takeoff follows.
+- The day's other acts do not hear it.
+
+**The chases:** days 0 to 99, each day's own chase (`DAY_CHASE.lives[k]`, fly:medial at 3 ticks, 800 ticks).
+
+**The grid** (reported, but GF-FIRST reads it):
+- the singer held still for 1 s (100 ticks), from a fresh state at rest;
+- at the distances 0.3, 0.5, 0.75, 1, 1.25, 1.5, 2 and 3 cm, and the bearings 0°, ±45°, ±90°, ±135° and 180°: 64 cases, the distances outer;
+- seed 1400000001 + 7919 j for case j.
+
+**The try-outs:**
+- the chase's try-out lives (640000001 + 7919 k, k 0 to 19), with LIF seeds 1300000001 + 7919 k;
+- a grid with seeds 1500000001 + 7919 j.
+- No registered chase, day or grid case is run before the registered runs.
+
+**The record**, for each chase:
+- every tick's s_L and s_R;
+- the JO-A and JO-B spike counts on each side;
+- every spike of the relay (24), the GF (2), AMMC-A1 (6), vPN1 (11), pC1 (148) and DNa02 (2), as (cell, step);
+- each group's first spike on each side, with the tick's distance and bearing;
+- and, for the page, the sha256 of the song's samples (below).
+
+**The page** (fly-day.html):
+- **the chase, in the chase act and in the day act,** gets a song switch, on by default. The ear's panel draws:
+  - the two antennae's drives;
+  - the JO cells' firing by side;
+  - a raster of the relay, the GF, AMMC-A1, vPN1, pC1 and DNa02. A GF spike is marked "the ear's Giant Fiber: no takeoff (12b)".
+- **the sound:** the antennae's motion, as the fly would hear it. Left is s_L and right is s_R, times the pip's waveform, times 0.5, at 44.1 kHz.
+  - A Listen button plays it with WebAudio (a browser needs a click to start sound).
+  - The samples are computed whether or not they play, and their sha256 is kept.
+- **the honesty strip** gets a hearing line:
+  - the song is Batchelor and Wilson's synthetic pips;
+  - the ear is a stand-in (two figure-of-eight antennae, a near-field law, Poisson rates);
+  - the ear's circuit is the male CNS's (12a), run by Shiu et al.'s rule;
+  - its Giant Fiber is drawn and not wired to the takeoff.
+
+**The runs:**
+- **node:** `tools/flyDaySongRun.mjs --registered`: the 100 chases and the grid, written to `brain/flyDay-stage12b.node.json`.
+- **the page:** `tools/ship/flyDay.mjs --stage 12b`, in headless Chromium on this container:
+  - days 0 to 19, the BOTH day on the CPU eye (stage 10's page days), with the song, not paced;
+  - written to `brain/flyDay-stage12b-page.json`. The page runs after node's run, with the machine to itself.
+
+### 22.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **NET** (integrity) | The model's network against `ear-circuit.json`, counted again by the reader: the file's sha256 (21's), 865 cells and 10483 edges, and every edge's signed count by 22.2's rule | All hold, or nothing is weighed |
+| **CHASE-SAME** (integrity) | The 100 chases with the song against `brain/flyDay-stage10.node.json`: every chase's scores, and every tick of days 0 to 9's traces | Equal on all, or nothing is weighed |
+| **HEARS** | Days with at least one spike of the song relay (either side) during the chase | At least 95 of the 100 |
+| **SAFE** | Days with no spike of either GF during the chase | At least 95 of the 100 |
+| **PAGE** | The page's days 0 to 19 against node's same days: every tick's s_L and s_R, every recorded spike, the JO counts, and the song's sha256; and the chase's every tick, by 11.7's C1′ | Equal on 20 of 20 |
+| **D3-SONG** | The page's chase ticks with the song: the chase's step, the ear, the model's 100 steps, the samples and the drawing, over the 20 days | Median ≤ 10 ms and p95 ≤ 20 ms (16.3's tick bounds) |
+| GF-LEFT | The days on which a GF spikes | Predicted: on every one, the left GF spikes first, or alone |
+| GF-FIRST | The grid at 0° | Predicted: the left GF spikes at some distance, and no left relay cell spikes at a distance beyond the farthest at which the left GF does |
+| RIGHT-QUIET | The right relay (11 cells) | Predicted: no spike on any of the 100 days |
+| VPN1 | Days with a vPN1 spike | Predicted: at least 50 of the 100 |
+| PC1-QUIET | Days with no pC1 spike | Predicted: at least 95 |
+| DNA02-QUIET | Days with no DNa02 spike | Predicted: at least 95 |
+| A1-QUIET | Days with no AMMC-A1 spike | Predicted: at least 95 |
+| reported | see below | - |
+
+**Reported, not rows:**
+- for each day: each group's spikes by side, its first spike's tick, and that tick's distance and bearing; the JO cells' mean rates; the chase's least distance;
+- the grid: each group's spikes by side, in every case;
+- the page's tick times, with the song's share, beside stage 10's;
+- the song's loudness over the chase: the ticks with s_L or s_R at 1, and the median s.
+
+**Two claims, weighed apart** (as section 8 did):
+- **HEARD** ("the day's fly hears the song through its ear's circuit, in node and on the page, in real time"): **SUPPORTED** if HEARS, PAGE and D3-SONG hold.
+- **SAFE** ("a singing passer leaves the escape neuron silent"): **SUPPORTED** if SAFE holds.
+- **NOT SUPPORTED**, for each claim: the integrity rows hold and one of its rows misses.
+- If NET or CHASE-SAME misses, nothing is weighed.
+- The predicted rows are scored, and neither claim uses them.
+
+**What each miss would say:**
+- **HEARS:** by Shiu's rule, the relay's JO-B synapses are spread too thinly over its cells (at most 188 a cell) to fire any of them at the chase's loudness. The relay that 12a found to be JO-B's would not hear the song in this model.
+- **SAFE:** by Shiu's rule, the male's 666 JO-B synapses onto the left GF make a singer within about 1.4 cm, straight ahead, an escape trigger (22.1's estimate).
+  - Whether a real fly's Giant Fiber fires to a song is not checked here.
+  - It would say that the rule, the circuit, or the ear's stand-in lacks something the fly has. Candidates:
+    - inhibition from cells outside 12a's circuit;
+    - JO-A's electrical synapses, which Kim et al. cite (21.6), against the chemical count used here;
+    - what the release's labels mean (section 23).
+  - Wiring the ear's GF into the takeoff would then make the day's fly jump away from a singer. That would be decided after the read.
+- **PAGE:** the page's song act is not node's. That is a slip in this build.
+- **D3-SONG:** the song is exact but too slow on this machine.
+
+### 22.4 Forecasts (written now, before any stage-12b code)
+
+| row | forecast | why |
+|---|---|---|
+| NET | 97% | The network is built from the file the reader counts again. The risk is the sign rule's "none" and "unclear" |
+| CHASE-SAME | 97% | The song writes nothing the chase reads. The risk is a slip in the day's new record |
+| HEARS | 80% | By 22.1's estimate, only the best-fed relay cells reach the bar, and only at full drive: 7.01 mV against 7. But on the try-out lives the passer is within 1 cm on 79% of the ticks, about 180 pips a chase, so the spikes' scatter should fire them on nearly every day |
+| SAFE | 3% | By 22.1's estimate, the left GF crosses the bar at s = 0.28, 1.36 cm away straight ahead. On every try-out life the passer came that near, in front |
+| PAGE | 93% | The page runs node's code. New here: the model on the page, and the samples |
+| D3-SONG | 85% | A tick's 100 steps of 865 cells should take well under 2 ms. The drawing grows |
+| GF-LEFT | 95% | The right GF's 29 synapses never reach the bar by the estimate |
+| GF-FIRST | 90% | 666 against at most 188 |
+| RIGHT-QUIET | 85% | The right relay's best-fed cell gets 29 synapses from JO-B |
+| VPN1 | 15% | vPN1 has only the relay to drive it, and the relay should fire sparsely |
+| PC1-QUIET | 90% | pC1 gets vPN1's inhibition. Any excitation from the relay is not known here, and the relay is sparse |
+| DNA02-QUIET | 95% | DNa02's only input in the circuit is pC1's 64 |
+| A1-QUIET | 80% | AMMC-A1's whole JO input, put onto one cell, stays under the bar by the estimate |
+| HEARD (claim) | 65% | HEARS × PAGE × D3-SONG, about 0.80 × 0.93 × 0.88 (D3-SONG given the rest) |
+| SAFE (claim) | 3% | SAFE: the claim is the row |
+
+**The Brier score:** over the thirteen rows and HEARD (14 terms). The SAFE claim is its row, so it is counted once. If an integrity row misses, the score is over NET and CHASE-SAME alone.
+
+### 22.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDaySong.mjs` (pure, no node import). It holds:
+    - `SONG`: 22's choices, the registration and the forecasts;
+    - the pips and their samples, the loudness, the antennae and the JO rates;
+    - the network from the circuit, by 22.2's sign rule;
+    - the chase's ear and model, tick by tick;
+    - the grid, the record, the rows, the claims and the Brier score.
+  - `tools/flyDaySongRun.mjs`: node's run (`--registered` or `--tryout`). It writes raw JSON and prints no row.
+  - `tools/flyDayStage12bAgg.mjs <node record> <page record>`: the one reader. It counts NET again from the circuit file.
+  - `brain/flyDaySongShow.mjs`: the ear's panel and the sound. The chase act and the day act of fly-day.html get the switch and the panel, and `tools/ship/flyDay.mjs --stage 12b` runs the page.
+  - `tools/ship/flyDaySong-selfcheck.mjs`: the pure gate, on made-up circuits and lives, never the registered ones. It checks:
+    - the antennae against Batchelor and Wilson's three facts;
+    - the model's steps against `lifShiuWgsl.stepCpu` called directly;
+    - the reader on made-up records;
+    - section 22's words in this note.
+  - `tools/flyDaySongSweep.mjs`: its mutation sweep. The page gate gets the song's checks.
+- **Then:** node's run, committed unread. Then the page's run, committed unread. Then the read, once, as 22.8.
+- **Cost:**
+  - node: 100 chases of 80,000 steps of 865 cells, about 7 billion cell steps. With the grid, a minute or two in forked workers;
+  - the page: stage 10's 20 days, with about a millisecond more a chase tick.
+- **The note's gates** gain this stage's.
+
+### 22.6 NOT CHECKED (planned)
+
+- **The song:**
+  - its real level and how it falls with distance;
+  - the pip's shape;
+  - sine song;
+  - a passer that sings all the time, whatever it does.
+- **The ear:**
+  - the antennae's real axes, and their pattern beyond the three facts;
+  - JO-A's and JO-B's real rates and tuning at 225 Hz;
+  - the antennae's own active amplification;
+  - the other JO subgroups' response to sound.
+- **The rule:**
+  - one weight per synapse, from a model of a female's brain, on a male's circuit;
+  - electrical synapses;
+  - the significant-only table's dropped weak synapses.
+- **What the circuit leaves out:**
+  - the GF's other inputs during the chase (the passer's image on the eye);
+  - the inhibition from cells outside 12a's circuit.
+- **Whether a real fly's Giant Fiber fires to a song,** or a fly jumps at one.
+- **The release's labels:** whether the cells it calls JO-B are the ones a song drives (section 23 asks where JO-A's synapses go).
+- **Turning toward the singer, and the wedge:** 12c.
+- **The ear's GF wired into the takeoff:** decided after this read.
