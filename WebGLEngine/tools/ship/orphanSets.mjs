@@ -439,6 +439,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/battleshipGuns.mjs",   // 2026-12-23 -- the space battleship's guns round command (docs/BATTLESHIP-GUNS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberOwnPilots.mjs",   // 2026-12-23 -- the bomber line's own-pilots round command (docs/BOMBER-OWN-PILOTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberFiveTrainers.mjs",   // 2026-12-23 -- the bomber line's five-trainers round command (docs/BOMBER-FIVE-TRAINERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the bomber line's battleship-hands round command (docs/BOMBER-SHIP-HANDS.md), the same class: run as its registration names, its exports for its own gate
@@ -937,6 +938,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/battleshipGuns.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberOwnPilots.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberFiveTrainers.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
