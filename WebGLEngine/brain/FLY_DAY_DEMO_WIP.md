@@ -3830,3 +3830,192 @@ node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stag
 - a second run of either registered run.
 
 Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hearing were offered to Keith as the next two; the choice is Keith's.
+
+## 19. STAGE 11a REGISTRATION: the published plume-navigation model, ported, in the measured plume (2026-12-23, written before any stage-11 code exists and before the plume it tests is fetched; Keith: "lets do plume and then hearing")
+
+**Stage 11 is defined here, and this reading is mine.** As with stages 7 to 10 (section 15), Keith can redirect it.
+
+**Where things stand.**
+- The day's only odour is the forage act's stand-in (section 4): each flower has a radius inside which the fly smells it. Nothing models how odour spreads.
+- Keith chose the plume next, then hearing. The plume I offered was one measured at a walking fly's scale, with a published, fitted model of how walking flies turn and surge in it.
+
+**The model and the plume.**
+- Álvarez-Salvado et al. 2018 (eLife 7:e37815; PMC6103744) fitted a model to how walking flies respond to odour in wind:
+  - an ON filter (odour arriving, adapting) drives upwind turning and speed, and suppresses random turns;
+  - an OFF filter (odour lost) drives random turns and slows the fly;
+  - a downwind drive acts all the time.
+- They ran it in a plume of acetone measured by PLIF in a wind tunnel at 10 cm/s: 4 min at 15 Hz, 0.74 mm a pixel, up to 30 cm downwind and 8 cm to either side, 6 mm above the floor.
+- With the fitted values, 66% of 500 model trials came within 2 cm of the source. Of real flies in a matching tunnel, 37 of 66 did (56%).
+- Their code holds the model and its fitted values: github.com/nagellab/AlvarezSalvado_ElementaryTransformations, MIT licence, © 2018 Katherine I Nagel.
+- The plume is on Dryad, doi:10.5061/dryad.g27mq71 (CC0).
+
+**The split.**
+- **Stage 11a (this section)** ports the model and runs it in the measured plume, in node only. Does the port reproduce the paper's model?
+- **Stage 11b** puts the port into the day, as a new act, and onto the page.
+  - It needs a copy of the plume small enough to commit and to load on the page, and that copy can only be designed from the data.
+  - So 11b is registered after 11a's read, as section 20, before any of its code.
+- **Hearing** is stage 12, after 11b.
+- **The steering is a behaviour model fitted to flies, not a connectome circuit.** The strip will say so.
+
+### 19.1 What was computed or seen before this registration (said first)
+
+- **Read, not run:** the authors' code at HEAD 46795a6 (2018-06-29):
+  - `Code/navigation_model_vec.m`, the model. Its 'Crimaldi' case is the measured plume;
+  - `Code/Elifenavmodel_bilateral.m` (Figure 7's bilateral variant) and `Code/runmodel.m` (its parameter sweeps);
+  - `Code/MODEL FITTED PARAMETERS Alvarez-Salvado et al. 2018.txt`: "THESE ARE THE FITTED VALUES USED FOR ALL COMPUTATIONAL MODEL SIMULATIONS DONE FOR THE ARTICLE". Its values are the model file's.
+  - The repository holds no plume data, and no script that sets Figure 6I's trial length.
+  - **The start:** the code draws x uniformly over ±8 cm (`x(1,:) = (rand(1,ntrials).*16)-8;`), but its comment says "gaussian distribution of initial X positions centered around 0, with sigma=4". A commented-out alternative on the same line draws over ±5 cm, and commented-out lines above it load a saved file of starting positions "IF RUNNING MULTIPLE SIMULATIONS TO COMPARE".
+- **Read:** the paper's text on PMC. elifesciences.org serves this container a script challenge, which was not worked around.
+  - The model: 66% came within 2 cm; 17% "searched but failed to locate the source"; 17% "'missed' the plume and moved downwind" (n = 500).
+  - With variable ON and OFF scaling: 45%, 27% and 28%.
+  - The SE of a success rate: √(p(1 − p)/n), which is 2.1 points at 66% of 500.
+  - On Figure 7D: "almost no flies find the source when the wind coefficients are set to zero".
+  - On Figure 6L: "performance increased with both functions, but that ON was more critical for success in the plume".
+  - Video 2: "The video shows 3 min long trial" of a model fly in the plume.
+- **Not found in the paper or the code:** the model's trial length for Figure 6I, and how its "failed" and "missed" trials were told apart.
+- **Read and not used:** Demir et al. 2020 (eLife 9:e57524; PMC7609052) and its code (emonetlab/fly-walk 6a9266e, fly-walk-sims be9bb7a). Their model is fitted to their own plumes, which are also on Dryad.
+- **Dryad refuses this container** (403, from both the page and the API). This was not worked around.
+- **No plume data has been seen:** no frame, no file listing, no size.
+- **Computed** (by code, from the model file):
+  - **the 15 Hz values:**
+    - τ_Aon 147, τ_Aoff 151.2, τ_ON 10.8, τ_OFF1 9.3 and τ_OFF2 72.6 samples;
+    - kup 16.667 and kdown 1.667 degrees a sample;
+    - turnbase 0.4, tmodON 0.1, tmodOFF 2.5;
+  - **the base speed:** 6 mm/s, or 0.04 cm a sample;
+  - **the frame:** 406 rows (y) by 216 columns (x), 30.04 by 15.98 cm.
+    - The source is at row 1, column 108.
+    - 10 cm downwind is row 136, and 25 cm is row 339.
+  - **the file's expected size:** 315,705,600 values, 1.26 GB as float32 or 2.53 GB as float64.
+- **Installed:** GNU Octave 8.4.0 (for the gate's cross-check, 19.5) and h5py 3.16.0 (to read the file). None of the authors' code has been run.
+- **No trial of the model has been run,** on any plume.
+
+### 19.2 Fixed choices
+
+- **The model:** `navigation_model_vec.m`'s 'Crimaldi' case, ported line for line into `brain/flyPlume.mjs`, with the MIT notice.
+  - **Its values:** the fitted ones, converted to 15 Hz as the code does (19.1).
+  - **Its loop:** as written (lines 177 to 255), with the order and indices kept:
+    - the ON compression C uses Aon(i), from before Aon's update;
+    - R and Rh are fed Coff(i), which was computed from odour(i − 1);
+    - OFF(i + 1) = max(0, Rh(i) − R(i));
+    - the turn probability, the wind terms and the speed use ON(i) and OFF(i);
+    - the step moves along heading(i), by v(i)/150 cm.
+  - **Its quirks, kept:**
+    - the wind index H = round(mod(heading, 359)) + 1;
+    - D(H) = −sin(H°);
+    - the odour is 0 outside the frame, and each sample is clipped at 0;
+    - a NaN sample is read as 0, because MATLAB's max(0, NaN) is 0. JavaScript's Math.max(0, NaN) is NaN, so the port does not use it there.
+  - MATLAB's round (halves away from zero) and mod (the divisor's sign), as MATLAB defines them.
+- **The random draws:** each trial has its own stream.
+  - **The stream:** xoshiro128**, seeded by splitmix32 from the trial's seed. Uniforms carry 53 bits (two 32-bit draws). Normals come from Marsaglia's polar method.
+  - **The start**, in the code's order: x = 16u − 8 cm, y = 5u − 30 cm, heading 360u degrees.
+  - **Each sample** draws the turn's uniform, then the sign's uniform, then one normal, whether or not the fly turns.
+  - MATLAB's streams are not reproduced; only the distributions are.
+- **The arithmetic:** + − × ÷, sqrt, floor, abs, max, min and comparisons, with my own pure-JS kernels for sin, cos and log (fdlibm's polynomials, with Sun's notice).
+  - This is so that 11b's page can repeat node's trials bit for bit.
+  - sin and cos are taken in degrees, after the angle is reduced to [0°, 360°). The code's cos and sin of (heading − 90)·2π/360 are the same up to the last bits.
+- **The plume:** the file the code reads, `10302017_10cms_bounded.hdf5` (dataset `/dataset_1`), to be uploaded by Keith from Dryad g27mq71.
+  - It goes into a new, empty directory as untrusted data, and is opened only by Python run with `-I`.
+  - It is read once, by `tools/plumeToRaw.py` (h5py), into a raw array in the dataset's own order. The sha256 of both is recorded.
+  - It is accepted only with the code's extents and no infinite value. The extents are MATLAB's [406 216 3600], which h5py shows as (3600, 216, 406). Otherwise the stage stops, and nothing is run.
+  - The value at row y, column x, frame t (1-based, as the code's h5read takes them) is h5py's [t − 1, x − 1, y − 1]. MATLAB's HDF5 reader lists the dimensions in the reverse of h5py's order.
+  - The values are kept as stored (float32 or float64). The file is not committed.
+- **The trials:**
+  - **2000 registered trials**, seeds 770000001 + k (k = 0 to 1999). Every condition below runs the same seeds.
+  - **Length:** each runs 3600 samples (4 min, the plume once through), from the plume's first frame, as the code does.
+  - **Success** (the rows'): a position at samples 1 to 2700 within 2 cm of the source, √(x² + y²) ≤ 2. The code's y / sin(atan2(y, x)) is the same distance, except at y = 0 exactly.
+  - **2700 samples (3 min) is my choice,** after Video 2's model trial: the paper gives no trial length for Figure 6I. Success by sample 3600 is reported beside it.
+  - **The classes are mine:** SUCCESS; MISSED (no success, and at sample 2700 the fly is downwind of the frame, y < −30 cm); FAILED (the rest). The paper names its classes but does not define them.
+- **The conditions:**
+  - **FULL:** the model as published;
+  - **NO-ODOUR:** every odour sample 0;
+  - **WIND-OFF:** kup = kdown = 0 (Figure 7D's wind coefficients set to zero);
+  - **ON×0:** scaleON = 0, and **OFF×0:** scaleOFF = 0 (Figure 6L's scaling factors at zero).
+- **The try-outs:** seeds 870000001 + k, on synthetic plumes and on the measured one. No registered seed is run before the registered run.
+- **Node only.** Nothing in the day or on the page changes in 11a.
+
+### 19.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **AXES** (integrity) | The plume's time-mean over its 3600 frames, as the model samples it (clipped at 0, NaN as 0), in 5 × 5-pixel boxes on the midline (columns 106 to 110): at the source (rows 1 to 5), 10 cm downwind (rows 134 to 138) and 25 cm downwind (rows 337 to 341) | source > 10 cm > 25 cm; or nothing is weighed |
+| **PORT** | FULL's success by sample 2700 | Within 7 points of the paper's 66%: 1180 to 1460 of 2000 |
+| **NO-ODOUR** | NO-ODOUR's success by sample 2700 | At most 1% (20 of 2000) |
+| **WIND-OFF** | WIND-OFF's success by sample 2700 | At most 5% (100 of 2000) |
+| **ON×0** | ON×0's success by sample 2700 | At most 5% (100 of 2000) |
+| **OFF×0** | OFF×0's success by sample 2700, against FULL's | Lower by at least 3 points (60 trials) |
+| reported | see below | - |
+
+**The bounds:**
+- PORT's 7 points are about three standard errors of the difference, 2.37 points: the paper's 2.12 (n = 500) and the port's 1.06 (n = 2000), at 66%.
+- OFF×0's 3 points are two standard errors of an unpaired difference at these rates (1.5 points). The conditions share their seeds, which narrows it.
+- The other three bounds are mine. The paper gives their direction, not numbers.
+
+**Reported, not rows:**
+- **the plume file:** its size, dtype and sha256, the share of its values below 0, its count of NaNs, and the time-means in the AXES boxes;
+- **each condition:** its success by sample 2700 and by 3600, its classes at 2700, and its median latency;
+- **FULL's success** by every 150 samples (10 s);
+- **FULL's mean ON and OFF** by distance from the midline. Figure 6J–K found ON highest along the centre, and OFF at the edges;
+- **10 of FULL's trials whole** (k = 0 to 9), for 11b's design;
+- **the run's time.**
+
+**The verdict:**
+- **SUPPORTED** (the port reproduces the published model in the measured plume): AXES holds, and PORT, NO-ODOUR, WIND-OFF, ON×0 and OFF×0 all hold.
+- **NOT SUPPORTED:** AXES holds, and any of the five misses.
+- **If AXES misses,** nothing is weighed: the file is not being read as the code reads it.
+
+**What each miss would say:**
+- **PORT below the band, with success by 3600 inside it:** the paper's trials were probably longer than my choice. That is an inference, and 11a would not test it.
+- **PORT missing otherwise:** the port is not the published model, or the paper's runs differed from its code in a way it does not state.
+- **NO-ODOUR missing:** the port's flies reach the source without odour, which is a bug.
+- **WIND-OFF or ON×0 missing:** the port's flies find the source without the wind terms, or without the ON response, against Figures 7D and 6L. Or my 5% is too tight.
+- **OFF×0 missing:** in the port, the OFF response does not help by 3 points in this plume at the fitted values.
+
+### 19.4 Forecasts (written now, before any stage-11 code)
+
+| row | forecast | why |
+|---|---|---|
+| AXES | 92% | The code's indexing is explicit, and the file is the one it reads. The risk is that the uploaded file is laid out otherwise |
+| PORT | 65% | The port is the published loop with the fitted values. But the paper does not state its trial length, and the code's start is in doubt (19.1): its comment names a Gaussian of σ 4 cm, which would start more flies in the plume than the uniform ±8 cm it draws (an inference). MATLAB's streams are not reproduced. A slip in MATLAB's round, mod or indices would show here too |
+| NO-ODOUR | 97% | Without odour, only the downwind drive steers. The flies start 25 to 30 cm downwind and drift away |
+| WIND-OFF | 88% | Figure 7D's "almost no flies" (read in the text; the figure was not seen). Without the wind terms nothing steers the flies upwind: they wander, and the odour changes only how often they turn and how fast they walk. A 2-cm circle 25 to 30 cm away is a small target in 3 min. That is an inference; nothing was computed |
+| ON×0 | 93% | Without ON there is no upwind drive, and the downwind drive carries the flies away |
+| OFF×0 | 70% | Figure 6L's text says OFF helps, but not by how much at the fitted values. A gain under 3 points would miss |
+| SUPPORTED | 33% | 0.92 × 0.65 × 0.97 × 0.88 × 0.93 × 0.70 = 0.33, the rows taken as independent |
+
+### 19.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - **`brain/fixedMath.mjs`** (pure): the kernels (sin and cos in degrees, and log), xoshiro128** with splitmix32 seeding, 53-bit uniforms and polar normals.
+  - **`brain/flyPlume.mjs`** (pure): the port. It holds the constants and the 15 Hz conversion, one sample's update, a trial on a plume, success and the classes, and the conditions. The plume comes in as an array with its extents.
+  - **`tools/plumeToRaw.py <hdf5> <dir>`:** the reader (h5py, run with python3 -I), with the extents check. It writes the raw array and a header (dtype, shape, the sha256s), and prints only those.
+  - **`tools/flyPlumeRun.mjs --plume <dir> --registered | --tryout --out <file>`:** the conditions' trials, into `brain/flyDay-stage11a.node.json`. It prints no row.
+  - **`tools/flyDayStage11aAgg.mjs <file>`:** the reader, committed before the run.
+  - **`tools/plumeOctaveRef.m`, with a node driver:** my own Octave transcription of the loop (lines 177 to 255). It is fed the port's draws on a synthetic plume, and its output is committed as `brain/flyPlume-octave-ref.json`.
+    - It is a transcription, by me, of code I have read. None of the authors' files is run.
+    - What it checks is MATLAB's own round, mod, indexing and pol2cart against the port's.
+  - **`tools/ship/flyPlume-selfcheck.mjs`:** the pure gate. It checks:
+    - the kernels against Math's on 10^6 arguments each, within 2 ulps;
+    - the streams: the same seed gives the same draws, and different seeds different ones;
+    - the 15 Hz values, and MATLAB's round, mod and max(0, NaN);
+    - each line of the update, on hand-made inputs;
+    - the port against the Octave fixture: every turn equal, and x and y within 1e-9 cm, on 20 try-out trials of 900 samples;
+    - the conditions' switches, the success rule and the classes;
+    - the run file's shape.
+  - **`tools/flyPlumeSweep.mjs --dry`:** the mutation sweep, on try-out seeds only.
+- **Then the run**, committed unread:
+  - `python3 -I tools/plumeToRaw.py <the upload> <a scratch dir>`;
+  - `node tools/flyPlumeRun.mjs --plume <the scratch dir> --registered --out brain/flyDay-stage11a.node.json`.
+  - It is read once, with `node tools/flyDayStage11aAgg.mjs brain/flyDay-stage11a.node.json`.
+- **Estimated cost:** the conversion in a few minutes. The run's 36 million samples (5 conditions × 2000 trials × 3600) should take a few minutes on one thread; that is an estimate.
+- **If the plume cannot be had** (the upload is too large, or the file is not the code's), the stage stops before any run, and I say so. A smaller copy made on Keith's side would need an amendment here first.
+
+### 19.6 NOT CHECKED (planned)
+
+- the bilateral model (Figure 7), and the variable ON and OFF scaling (45%, Figure 6I);
+- real flies: Dryad's behaviour data are not used, and the 56% is not compared;
+- Demir et al. 2020's model and plumes;
+- the paper's own trial length, starting positions and random streams, and its classes' definitions;
+- the model in its other environments: the 50 Hz odour pulses (Figure 5) and the Gaussian gradient without wind (Figure 6M);
+- other plumes (other heights and wind speeds), and the plume past its 4 minutes. The code loops it; 11a's trials end at sample 3600;
+- the day act and the page (stage 11b, section 20);
+- a connectome circuit for the steering: the ON and OFF filters and the wind drive are fitted to behaviour, not taken from neurons.
