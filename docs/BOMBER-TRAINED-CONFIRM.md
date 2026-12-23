@@ -111,3 +111,5 @@ Bombers shot down of 128 (survivors in brackets):
 - Reading 1 (80), 2 (88), 3 (66), 4 (55) and 5 (85): shown.
 - If a jet setup fails, how (90): none failed.
 - No arm unflyable (95): held.
+
+**Corrected 2026-12-23.** "No change of gunner will move it", said above of the jets' head-on attack, holds only for the engine as it is. The gunners' sight gives up its lead calculation on targets that close at more than about 150 m/s, so their guns stay silent whoever is at them. `docs/BOMBER-JET-HEADON-GUNS.md` has the cause and the round registered on it.
