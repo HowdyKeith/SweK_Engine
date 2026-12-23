@@ -323,3 +323,43 @@ No forecast, bound or set of 4.3 and 4.4 has moved. Written before the run:
 * **Mended before the run, all in how the tree is drawn or grown:** pieces of the trunk now reach a little into the next one (a bright seam showed between them); a twig is no thicker than the limb it leaves; a leaf seen nearly edge-on spread its share too wide (the look's spot on it is a slanted ellipse, not a box);
   and the card works out each pixel's direction from the pixel, not from corners that a card snaps to a fraction of one.
 * **The physics holds against the textbook** (gate `swayTree-selfcheck`): a rod made by hand rocks at a cantilever's 3.516 / 2 pi sqrt(E I / m L^4) within 1.5 % and bends by w L^4 / 8 E I within 3 %.
+
+### 4.6 RESULT (one run, 2026-12-23, `brain/fly_sway.json`, committed unread at 5863c060d)
+
+A fly on the ground beside a swaying tree is hardly ever fooled: none of 30 flights up to 5 m/s, 4 of 40 at 10 and 20 m/s. A predator coming past the tree was escaped from in 40 of 40. **On the tree's own branch the model cannot rest:** silent at 1 m/s, but 9 of 10 fired at 2 m/s and every one at 5 and at 10.
+Eleven forecasts of fifteen held.
+
+| id | | flights that fired, or what was measured |
+|---|---|---|
+| S1 | **MISSED** | SWAY: 0 of 10 at 2 m/s, 0 at 5, 1 at 10 (tree 305) |
+| S2 | **MISSED** | 20 cm off 0 of 10; at 20 m/s 2 of 10 (trees 301 and 305) |
+| S3 | **MISSED** | tree and rain: 1 of 20 (tree 305 at 10 m/s, in the same three frames as without rain) |
+| S4 | **HELD** | blown rain and no tree: 0 of 20 |
+| S5 | **HELD** | kept in 30 of 30 dry and 10 of 10 in rain |
+| S6 | **HELD** | early in 1 of 30 |
+| S7 | **HELD** | from the perch: 0 of 10 at 1 m/s, 10 at 5, 10 at 10 |
+| S8 | **MISSED** | from the perch at 2 m/s: 9 of 10, where I said 3 to 8 |
+| S9 | **HELD** | head held level: 10 of 10 |
+| S10 | **HELD** | leaves not fluttering: 10 of 10 |
+| S11 | **HELD** | tree not drawn: 7 frames with a spike, against 288 with it |
+| S12 | **HELD** | brightening path off: 10 of 10 |
+| S13 | **HELD** | a predator seen from the perch in still air: 10 of 10, first at 50.5 degrees wide |
+| C1 | **HELD** | r 0.9997, slope 1.004 (software renderer) |
+| C2 | **HELD** | SWAY 0 spikes and 0; LOOM 65 and 65; PERCH 85 (key), 53 (card): each fires or not alike |
+
+**S1, S2 and S3 are not three misses but one or two trees.** The rain in S3 did nothing: tree 305 at 10 m/s fires in the same frames dry and wet. S1 and S2 rested on six practice trees that never fired at any wind; with ten more, two of them do. The practice was too few to say "none".
+
+**S8:** the step from quiet to never quiet lies between 1 and 2 m/s, lower than the practice (2 of 4 at 2 m/s) had it.
+
+**What sets it off on the perch.** Not the turning head, not the flutter, not the brightening path: each was taken away and all ten still fired. Take the tree away and leave the ride, and almost nothing is left. So it is the tree's own leaves and twigs, near the eye and moving against it. S11's "7" are four flights that fired
+with only ground and sky to see, so the ride alone is not quite harmless.
+
+**Looked at after the run (not registered).**
+
+* *Are the false alarms from the ground a sampling fault, like the one in 4.2?* No. Flown again with 512 looks a cell instead of 128, tree 305 still fires at 10 m/s (10 spikes) and 301 and 305 at 20 m/s (20 and 25), at nearly the same frames, and a silent flight (304) stays silent. **The one early alarm of S6 (tree 309, 0.6 s early) does not survive:**
+  at 512 looks it is gone. The perch (tree 301 at 5 m/s) fires as before.
+* *Would asking for more than one looming cell help?* From the ground, yes: every false alarm was a single cell, and every coming predator reached six. On the perch, no: at 10 m/s nine of ten flights reach six cells by themselves (three of ten at 5 m/s). The rule that would have fixed stage 1 does not fix a branch.
+* *S5 and PERCH LOOM are nearly one flight each.* In still air a tree 110 cm off that never moves, or a level view past a still branch, hardly depends on the seed: ten trees gave the same frames. The ten of ten counts there say little more than one would.
+
+**What this does not say.** Flies do sit on moving branches. A real fly has things this model lacks: it feels its own motion, it steadies its gaze, and its escape is held down while it sits or walks. This says that the 57 looming cells and the Giant Fiber alone, with nothing to tell them the eye is moving, are not enough there. It is one
+kind of tree, made here and not measured; one place in the crown; and gusts that are the same for the whole crown apart from a delay.

@@ -73,7 +73,7 @@ if (!fs.existsSync(recFile)) console.log("  SKIP  the record: brain/fly_sway.jso
 else {
     const rec = JSON.parse(fs.readFileSync(recFile, "utf8")), all = { ...T.scoreSway(rec.flights), ...T.scoreSwayCard(rec.card) };
     ok("it is every registered flight, in order, at 128 looks a cell, and every forecast is read", () => rec.rays === Q.rays && rec.flights.length === 220 && T.swayJobs().every((j, i) => Object.entries(j).every(([k, v]) => rec.flights[i][k] === v)) && Object.values(all).every((x) => x.held !== null));
-    ok("the note says of each forecast what the record says", () => { const bad = Object.entries(all).filter(([id, x]) => !new RegExp(`\\| ${id} \\| ${x.held ? "HELD" : "MISSED"} \\|`).test(note)).map(([id]) => id); return bad.length === 0 || "not in the note: " + bad.join(" "); });
+    ok("the note says of each forecast what the record says", () => { const bad = Object.entries(all).filter(([id, x]) => !new RegExp(`\\| ${id} \\| \\*\\*${x.held ? "HELD" : "MISSED"}\\*\\* \\|`).test(note)).map(([id]) => id); return bad.length === 0 || "not in the note: " + bad.join(" "); });
     const pick = [["SWAY", 10, 301], ["PERCH", 5, 304], ["PERCH", 2, 302], ["HELD", 5, 303], ["BARE", 5, 305], ["OFF", 5, 306]]; ok("six of its flights flown again give the same line", () => { const bad = pick.filter(([s, U, seed]) => { const r = rec.flights.find((x) => x.set === s && x.U === U && x.seed === seed), { set, kind, R: rate, ...x } = r, j = T.swayJobs().find((q) => q.set === s && q.U === U && q.seed === seed); return JSON.stringify(T.runSway(kit, j)) !== JSON.stringify(r); }); return bad.length === 0 || JSON.stringify(bad); });
 }
 
