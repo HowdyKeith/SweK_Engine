@@ -25,11 +25,12 @@ export const ARM_SPECS = Object.freeze(Object.fromEntries([
     ...KINDS.map((kind) => [`jetdefault-${kind}`, Object.freeze({ group: "jetdefault", gunners: "regular", kind })])]));
 export const ARMS = Object.freeze(Object.keys(ARM_SPECS)), TREES = Object.freeze(["pre", "now"]);
 
-/** Runs fn with PRE's bomberFight module: written from git beside today's, imported, then deleted whatever happens. */
+/** Runs fn with PRE's bomberFight module: written from git beside today's, imported, and deleted before fn runs (2026-12-23: it was after, and a sweep that killed the gate at its cap mid-flight left the file in the tree). */
 export async function withPre(fn) {
     const src = execFileSync("git", ["show", `${PRE_COMMIT}:WebGLEngine/brain/bomberFight.mjs`], { cwd: HERE, encoding: "utf8", maxBuffer: 1 << 26 });
     fs.writeFileSync(PRE_FILE, src);
-    try { return await fn(await import(pathToFileURL(PRE_FILE).href)); } finally { fs.rmSync(PRE_FILE, { force: true }); }
+    let pre; try { pre = await import(pathToFileURL(PRE_FILE).href); } finally { fs.rmSync(PRE_FILE, { force: true }); }
+    return await fn(pre);
 }
 /** The arm's arena, built by the given bomberFight module (PRE's or today's). */
 export function armArena(seed, name, bf = BF) {

@@ -8,6 +8,7 @@
 //   T4 reading 3 always shown (never blind)                         -> 1 red (the readings)
 //   T5 PRE read from HEAD instead of 77cf6cb^                       -> 1 red (seed 15: PRE has the radius default, the control no longer differs)
 //   T6 every trainer arm given regular gunners                    -> 2 red (the arms row, seed 15)
+//   T7 (2026-12-23) the PRE file deleted after the fights, as before -> 1 red (seed 15)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,12 +33,12 @@ ok("!! seeds 8901-8932, fresh in the bomber line and among the five rounds; 16 t
 const N = note("BOMBER-PAGE-TRAINERS.md");
 ok("the registration says the same", /Fresh seeds 8901-8932/.test(N) && /all 512 TRAINER fights record the same in PRE and NOW/.test(N) && /all 128 OLDPAGE fights record the same/.test(N) && /at least 1 of the 128 JETDEFAULT fights records differently/.test(N) && /"VOID \(BLIND\)"/.test(N));
 const key = (f) => J([f.bomberStatus, f.jets, f.tick]);
-const seen = await T.withPre((pre) => ({ hasRadius: "DEFAULT_RADIUS_SCALE" in pre, rows: T.ARMS.map((a) => [a, T.flyArm(15, a, "pre", pre), T.flyArm(15, a, "now", BF)]) }));
+const seen = await T.withPre((pre) => ({ gone: !fs.existsSync(T.PRE_FILE), hasRadius: "DEFAULT_RADIUS_SCALE" in pre, rows: T.ARMS.map((a) => [a, T.flyArm(15, a, "pre", pre), T.flyArm(15, a, "now", BF)]) }));
 let threw = false; try { await T.withPre(() => { throw new Error("planted"); }); } catch { threw = true; }
-ok("!! seed 15 as flown when this tool was written (seen before the round, said in the RESULT): PRE has no radius default; every trainer and old-page arm records the same in both trees and the jet default differs from behind, head-on and mixed; the temporary file is gone after a run and after a throw",
+ok("!! seed 15 as flown when this tool was written (seen before the round, said in the RESULT): PRE has no radius default; every trainer and old-page arm records the same in both trees and the jet default differs from behind, head-on and mixed; the temporary file is gone before the first fight, after a run and after a throw",
     !seen.hasRadius && "DEFAULT_RADIUS_SCALE" in BF && seen.rows.filter(([a]) => !a.startsWith("jetdefault")).every(([, p, n]) => key(p) === key(n)) &&
     J(seen.rows.filter(([a]) => a.startsWith("jetdefault")).map(([, p, n]) => key(p) === key(n))) === "[true,false,false,false]" && seen.rows.find(([a]) => a === "trainer-green-stern")[2].tick === 1881 &&
-    threw && !fs.existsSync(T.PRE_FILE), J(seen.rows.map(([a, p, n]) => `${a}:${key(p) === key(n) ? "=" : "x"}`)));
+    seen.gone && threw && !fs.existsSync(T.PRE_FILE), J(seen.rows.map(([a, p, n]) => `${a}:${key(p) === key(n) ? "=" : "x"}`)));
 const W = (diff = {}, drop = null) => T.TREES.flatMap((tree) => T.SEEDS.flatMap((seed) => T.ARMS.map((arm) => ({ seed, arm, tree, bomberStatus: "airborne", jets: ["airborne"], tick: tree === "now" && (diff[arm] ?? 0) > T.SEEDS.indexOf(seed) ? 1 : 0 })))).filter((f) => !(drop && f.arm === drop && f.tree === "now" && f.seed === T.SEEDS[31]));
 const rr = (r) => [r.r1, r.r2, r.r3];
 const Ry = T.reading(W({ "jetdefault-stern": 3 })), Rt = T.reading(W({ "jetdefault-stern": 1, "trainer-ace-mixed": 2, "oldpage-beam": 1 })), Rb = T.reading(W()), Rv = T.reading(W({ "jetdefault-stern": 3 }, "trainer-green-beam"));
