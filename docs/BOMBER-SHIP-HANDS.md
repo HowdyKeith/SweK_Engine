@@ -150,5 +150,10 @@ Bombers shot down of 128 (survivors in brackets):
 - **From one trained hand to another the sight stays,** and so does one set by hand since. Leaving them for the rule or the hand weights sets `regular`, or `middle` while one of the five pilots not trained to fight flies the trainers.
 - **The GPU Brain trained to fight gets three trainers against them,** where it had two (FBRAIN3 and GBRAIN3).
 - **A link that names one of them** and no sight opens behind `green`. One that names a sight gets it.
-- **Not fair as the page sets it:** three fruit fly trainers against SHIPGPU (GFLY3, 82 of 512 bombers down). Four are (GFLY4, 193); that number is not set.
+- **Not fair as the page sets it:** three fruit fly trainers against SHIPGPU (GFLY3, 82 of 512 bombers down). Four are (GFLY4, 193). Set later the same day, below.
 - The five pilots not trained to fight, with three trainers, have no fight against these hands behind `green` either (13 and 2 of 128 down on practice seeds). The page gives those pilots the rule and `middle`.
+
+**Keith's second call, 2026-12-23:** "Set four trainers". While the fruit fly trained to fight flies the trainers against SHIPGPU behind `green`, the page sets **four**, as in GFLY4.
+- **Whichever is picked last,** the pilot, the hand or the sight, and back from the jet. Leaving any of them sets the number that goes with what is picked.
+- **A number set after stays.** No other pilot, hand or sight has four, and the jets keep two.
+- **A link does not set the number.** One that names this hand opens with three trainers unless it names a number, as links do for the page's other pairs.
