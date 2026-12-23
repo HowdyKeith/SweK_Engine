@@ -969,6 +969,8 @@ export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
     bodiesNow: 40,   // 39 -> 40, visi
     arrivedSince4475: Object.freeze({
         ...COMMIT_BELT_DRIFT_20261222.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["4694f68a", "ec55c54c", "b9643f53", ...COMMIT_BELT_DRIFT_20261222.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_20261222.arrivedSince4475["male-cns"].why + "; 2026-12-22 and 23 then added the fly day's three circuits, each with its PROVENANCE entry: lc4-direction-circuit.json (b9643f53), ear-circuit.json (ec55c54c) and jo-outputs.json (4694f68a)" }),
         visi: Object.freeze({ now: Object.freeze(["20db0480"]),
             why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
     }),

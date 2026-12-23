@@ -4421,7 +4421,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-gain-hard-lives",
-        blocker: "TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_HARD_LIVES_WIP.md (the 48 flies on two fresh mixed sets of 1,200 lives in a scene whose gusts have a stream of their own; each life sorted hard or easy by OWN homes flown in other gusts than the ones measured in; Q1 the full correction's gain on hard lives against easy, Q2 on the easy ones alone, Q3 as Q1 for the correction laid only on the way home)",
+        blocker: "OPEN -- TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_HARD_LIVES_WIP.md (the 48 flies on two fresh mixed sets of 1,200 lives in a scene whose gusts have a stream of their own; each life sorted hard or easy by OWN homes flown in other gusts than the ones measured in; Q1 the full correction's gain on hard lives against easy, Q2 on the easy ones alone, Q3 as Q1 for the correction laid only on the way home)",
         what: "The even-cut round took back this series' most repeated finding (the correction helps the lives the fly homes badly on and costs the ones it homes well on) because the lives were sorted by homes that stood in the difference. Is any of it so when a life's hardness is read from flights in other gusts?",
         how: "Register first: a scene that keeps a life's landmarks and goals and redraws only its gusts, one flight to sort by and three to measure with, no gust shared between the two.",
         why: "Whether a rule that lays the correction on some lives and not others has anything to work with.",
@@ -6091,9 +6091,9 @@ export const NEXT_ROUNDS = [
     {
         id: "fly-avatar-rig-hashes",
         blocker: "OPEN",
-        what: "Round R requested the four fly-avatar gates (Round Q's two and its own two) as peer jobs for win32; until they are approved and read, the nine picture hashes, the twelve and the eight timeline hashes and the glow pictures are pinned in node and in headless Chromium on a Linux sandbox only.",
-        how: "Keith approves the four requests on the rig; read each result before status; a hash that differs on Windows is a finding about determinism or about that Chromium.",
-        why: "It turns 'the same bytes in node and in a page' into 'the same bytes on two machines' for a few minutes of rig time.",
+        what: "READ on 2026-12-23 (Greener, win32, GTX 1080): the four fly-avatar gates were approved and read at the pushed tip. THE PINNED HASHES ARE THE SAME ON WINDOWS: three gates returned ok (both pure gates and Round R's page gate), covering the nine pictures, the twelve and the eight timelines, the glow pictures, the painter's work counts and, in headless Chromium there, the page's pictures byte for byte; the painter's cost in node there is 3.6 to 4.4 ms a state, the sandbox's own. ONE ROW IS RED ON THE RIG: Round Q's page gate, QC4 (the fly at rest in embed mode for 5 s paints at most 10 percent of the wall time) read 10.58 percent there (530 ms painting in 19 frames, about 28 ms a frame) against 3.66 percent here (about 10 ms a frame). The painter itself costs the same in node on both machines, so the extra is in the page's own painting on that Chromium (the canvas path), not in the pictures.",
+        how: "Keith's call: raise the 10 percent for the rig, or make the resting fly paint less (smaller or fewer frames), or find what the page's canvas path costs on that machine (a probe of the page's own painting split into the painter and the canvas write, run on the rig). Not changed here: no threshold was moved and the page was not touched.",
+        why: "The avatar page runs in a corner of the server page on machines like the rig, and a resting fly that costs a tenth of a frame budget there is the kind of idle cost the register meant to refuse.",
     },
     {
         id: "fly-avatar-cost-row",

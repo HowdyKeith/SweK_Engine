@@ -407,6 +407,14 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/peerRequestNotify.js", why: "v4943 -- reached through ui/dockedGauges.js's lazy import (claude/code-review-nr3a0i, merged for this publish): the dock card for peer job requests waiting for approval, with Approve and Reject. Measured against origin/main's walk (695 -> 697)." }),
     Object.freeze({ module: "ui/dockNotify.js", why: "v4943 -- reached through ui/peerRequestNotify.js, which imports it: the dock's generic notification card the peer request card is built on." }),
     Object.freeze({ module: "ui/peerKeyNotify.js", why: "v4945 -- reached through ui/dockedGauges.js's lazy import (ccr-ca830954-770ho4, merged for this publish): the dock card for a new SweK box asking this one for its signing key, shown only to a browser on this computer. Measured against origin/main's walk of main.js (784 -> 785), the one module in the difference. Found by this gate in the ship skill's step 4b run." }),
+    Object.freeze({ module: "render/rainbowScene.js", why: "2026-12-23 -- reached through main.js, which imports it: where the rainbow stands in a rain scene (Round RB). Eight arrived with that round and none recorded itself; measured against v4945's walk of main.js (785 -> 793), these are the whole difference." }),
+    Object.freeze({ module: "render/rainbow.mjs", why: "2026-12-23 -- reached through render/skyRenderer.js: the bow itself, drawn in the sky shader." }),
+    Object.freeze({ module: "render/fireColour.mjs", why: "2026-12-23 -- reached through render/rainbow.mjs, which takes the eye's colour curves from it." }),
+    Object.freeze({ module: "render/doomFire.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
+    Object.freeze({ module: "fx/voxelize/fireRamp.js", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
+    Object.freeze({ module: "physics/thermal/blackbody.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
+    Object.freeze({ module: "ev/shipDebris.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
+    Object.freeze({ module: "physics/md/maxwellSpeed.mjs", why: "2026-12-23 -- reached through physics/thermal/blackbody.mjs." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

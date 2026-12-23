@@ -98,8 +98,8 @@ const say = (m) => console.log("  ----  " + m);
     ok("!! the tail is stage3d -> gauges3000 -> blobgpu, the order that was asked for",
         MODES.slice(-3).map((m) => m.id).join(",") === "stage3d,gauges3000,blobgpu",
         MODES.slice(-3).map((m) => m.id).join(" -> "));
-    ok("the cycle still wraps with fifteen modes (v4825 added the presence orb after blob; 2026-12-21 the OpenUltron orb after it; 2026-12-23 the Visi face after that)",
-        MODES.length === 15 && nextMode(MODES[MODES.length - 1].id) === MODES[0].id,
+    ok("the cycle still wraps with sixteen modes (v4825 added the presence orb after blob; 2026-12-21 the OpenUltron orb after it; 2026-12-23 the Visi face after that and, the same day on another branch, the fly)",
+        MODES.length === 16 && nextMode(MODES[MODES.length - 1].id) === MODES[0].id,
         MODES.length + " modes, last -> " + nextMode(MODES[MODES.length - 1].id));
     // *** AND THE STAGE MODE IS THE ONLY ONE ASKING FOR A PET, which is what stops a later edit from turning
     // the llama on in the compact rigged slots that were never meant to have it.

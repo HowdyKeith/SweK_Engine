@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-23T19:53:03.555Z",
+ "captured": "2026-12-23T21:22:15.481Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -194,7 +194,11 @@
   "tools/ship/rainbowRun-selfcheck.mjs": 19679,
   "tools/ship/subGoalRuleStudy-selfcheck.mjs": 895,
   "tools/ship/drawSurvey-selfcheck.mjs": 685,
-  "tools/ship/subLookAheadStudy-selfcheck.mjs": 669
+  "tools/ship/subLookAheadStudy-selfcheck.mjs": 669,
+  "brain/subTankRidge-selfcheck.mjs": 8252,
+  "physics/render/metalFresnel-selfcheck.mjs": 4656,
+  "tools/ship/pinballXR-selfcheck.mjs": 24878,
+  "tools/ship/subTankRidgeStudy-selfcheck.mjs": 19714
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -388,7 +392,11 @@
   "tools/ship/rainbowRun-selfcheck.mjs": "2026-12-23T18:55:17.493Z",
   "tools/ship/subGoalRuleStudy-selfcheck.mjs": "2026-12-23T19:04:18.029Z",
   "tools/ship/drawSurvey-selfcheck.mjs": "2026-12-23T19:39:03.758Z",
-  "tools/ship/subLookAheadStudy-selfcheck.mjs": "2026-12-23T19:53:03.555Z"
+  "tools/ship/subLookAheadStudy-selfcheck.mjs": "2026-12-23T19:53:03.555Z",
+  "brain/subTankRidge-selfcheck.mjs": "2026-12-23T21:22:15.481Z",
+  "physics/render/metalFresnel-selfcheck.mjs": "2026-12-23T21:22:15.481Z",
+  "tools/ship/pinballXR-selfcheck.mjs": "2026-12-23T21:22:15.481Z",
+  "tools/ship/subTankRidgeStudy-selfcheck.mjs": "2026-12-23T21:22:15.481Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -582,7 +590,11 @@
   "tools/ship/rainbowRun-selfcheck.mjs": "alone",
   "tools/ship/subGoalRuleStudy-selfcheck.mjs": "alone",
   "tools/ship/drawSurvey-selfcheck.mjs": "alone",
-  "tools/ship/subLookAheadStudy-selfcheck.mjs": "alone"
+  "tools/ship/subLookAheadStudy-selfcheck.mjs": "alone",
+  "brain/subTankRidge-selfcheck.mjs": "alone",
+  "physics/render/metalFresnel-selfcheck.mjs": "alone",
+  "tools/ship/pinballXR-selfcheck.mjs": "alone",
+  "tools/ship/subTankRidgeStudy-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -776,7 +788,11 @@
   "tools/ship/rainbowRun-selfcheck.mjs": 0,
   "tools/ship/subGoalRuleStudy-selfcheck.mjs": 0,
   "tools/ship/drawSurvey-selfcheck.mjs": 0,
-  "tools/ship/subLookAheadStudy-selfcheck.mjs": 0
+  "tools/ship/subLookAheadStudy-selfcheck.mjs": 0,
+  "brain/subTankRidge-selfcheck.mjs": 0,
+  "physics/render/metalFresnel-selfcheck.mjs": 0,
+  "tools/ship/pinballXR-selfcheck.mjs": 0,
+  "tools/ship/subTankRidgeStudy-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1649,6 +1665,18 @@
    604,
    626,
    669
+  ],
+  "brain/subTankRidge-selfcheck.mjs": [
+   8252
+  ],
+  "physics/render/metalFresnel-selfcheck.mjs": [
+   4656
+  ],
+  "tools/ship/pinballXR-selfcheck.mjs": [
+   24878
+  ],
+  "tools/ship/subTankRidgeStudy-selfcheck.mjs": [
+   19714
   ]
  }
 }

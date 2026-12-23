@@ -1,6 +1,6 @@
 {
  "gate": "physics/render/microsurfaceWalk-selfcheck.mjs",
- "at": "2026-10-20",
+ "at": "2026-12-23",
  "tables": [
   {
    "title": "the walk against the analytic table, by roughness",

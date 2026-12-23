@@ -1,6 +1,6 @@
 {
  "gate": "ev/shipDebris-selfcheck.mjs",
- "at": "2026-09-15",
+ "at": "2026-12-23",
  "tables": [
   {
    "title": "how far each fragment gets from where the ship died",

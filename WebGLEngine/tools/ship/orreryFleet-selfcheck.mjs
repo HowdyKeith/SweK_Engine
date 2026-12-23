@@ -607,8 +607,8 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
     {   // 2026-12-23 -- the newest record by name: 2026-12-22's with ONE body added (visi, 20db0480); the fleet 40; everything else 2026-12-22's own objects
         const O = F.COMMIT_BELT_DRIFT_20261222, N = F.COMMIT_BELT_DRIFT_20261223;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort();
-        ok("!! the 2026-12-23 belt record is 2026-12-22's with ONE arrived body added (visi: 20db0480, the avatar choice) and the fleet 40 bodies; its moves and every other arrival 2026-12-22's own objects",
-           changed.join(",") === "visi" && N.at === "2026-12-23" && N.bodiesNow === 40 && O.bodiesNow === 39 && N.movedSince4475 === O.movedSince4475 &&
+        ok("!! the 2026-12-23 belt record is 2026-12-22's with ONE arrived body added (visi: 20db0480, the avatar choice), three commits in front of male-cns's (the fly day's circuits) and the fleet 40 bodies; its moves and every other arrival 2026-12-22's own objects",
+           changed.join(",") === "male-cns,visi" && N.arrivedSince4475["male-cns"].now.slice(0, 3).join() === "4694f68a,ec55c54c,b9643f53" && N.arrivedSince4475["male-cns"].now.slice(3).join() === O.arrivedSince4475["male-cns"].now.join() && N.at === "2026-12-23" && N.bodiesNow === 40 && O.bodiesNow === 39 && N.movedSince4475 === O.movedSince4475 &&
            N.arrivedSince4475.visi.now.join() === "20db0480" && !O.arrivedSince4475.visi && Object.isFrozen(N),
            `arrived ${changed.join(", ")}`);
     }

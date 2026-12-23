@@ -614,6 +614,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "sprite-stack-world.html",
         "tools/ship/spriteStackP-selfcheck.mjs",
         "tools/ship/spriteStackPRun-selfcheck.mjs",
+        // 2026-12-23 (branches merged): four files of this line's sprite-stack Rounds T and the draw survey; the gate named them.
+        "sprite-stack-ties.html",
+        "tools/ship/drawSurveyCmd.mjs",
+        "tools/ship/spriteStackT-selfcheck.mjs",
+        "tools/ship/spriteStackTRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -801,6 +806,28 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // v4948 -- 37 -> 38, ONE ARRIVED (named by orreryEjecta-selfcheck in afterVerdict): line B's take script, lifted from claude/epic-cori-2hm1my with
         // takeLplc2Population's preamble, reads giant-fiber-visual-retinotopy.json the same way. Its gate does not read the body.
         "tools/ship/takeLplc2PopulationB.mjs",
+        // 2026-12-23 (branches merged): the fly day's stages 5 to 12a and the ear (claude/swek-engine-upgrade-ugijhw), read off the fleet scan.
+        "brain/flyDayDirection.mjs",
+        "brain/flyDayEscape.mjs",
+        "brain/flyDayForage.mjs",
+        "brain/flyEar.mjs",
+        "brain/flyJoOut.mjs",
+        "fly-day.html",
+        "tools/flyDayBinocularRun.mjs",
+        "tools/flyDayCpuDayRun.mjs",
+        "tools/flyDayCpuRun.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayStealthRun.mjs",
+        "tools/flyEarSweep.mjs",
+        "tools/flyJoOutSweep.mjs",
+        "tools/ship/flyDayBinocular-selfcheck.mjs",
+        "tools/ship/flyDayCpuDay-selfcheck.mjs",
+        "tools/ship/flyDayDirection-selfcheck.mjs",
+        "tools/ship/flyDayEscape-selfcheck.mjs",
+        "tools/ship/flyDayRun-selfcheck.mjs",
+        "tools/ship/flyDayStealth-selfcheck.mjs",
+        "tools/ship/flyEar-selfcheck.mjs",
+        "tools/ship/flyJoOut-selfcheck.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -917,6 +944,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // brain/flywireData.mjs imports hyparquet; fly-brain.html and the head-to-head gate import hyparquet-compressors. Recorded here, not excused.
     "hyparquet": Object.freeze([
         "brain/flywireData.mjs",
+        // 2026-12-23: named by path in the orphan register, which is a mention and not a load; the scan counts it as it does for krbn, snowflow and web-ocean.
+        "tools/ship/orphanSets.mjs",
     ]),
     "hyparquet-compressors": Object.freeze([
         "fly-brain.html",
@@ -953,6 +982,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "visi": Object.freeze([
         "tools/ship/visiAvatar-selfcheck.mjs",
         "visi-avatar.html",
+        // 2026-12-23: the gate of the look the AI names.
+        "tools/ship/aiFeeling-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

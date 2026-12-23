@@ -283,6 +283,23 @@ export const MEASURED_V3608 = {
         "tools/bakeGfVisualTopology.mjs": "the same shape: writes the giant fibre's visual wiring from a vendored file, and flyEscapeVision-selfcheck holds the module to a fresh bake on every run.",
         "tools/ship/spriteStackBlock.mjs": "reads a file a person saved from their own clipboard and names on the command line; a button has no file to give it.",
         "tools/ship/standalonePage.mjs": "takes the page to pack and the file to write as arguments; its one product, sprite-stack-adapters-standalone.html, is committed and spriteStackP-selfcheck holds it to its sources.",
+        // 2026-12-23 -- READ, THEN REFUSED, at the merge that brought them: the fly day's run, fetch and read-once commands, and the avatar round's cost reader.
+        "tools/flyDayChaseRun.mjs": "makes one registered run of the fly day, once: its record is committed unread and read once, so a button that makes it again would write over the evidence.",
+        "tools/flyDayDirectionRun.mjs": "makes one registered run of the fly day, once: its record is committed unread and read once, so a button that makes it again would write over the evidence.",
+        "tools/flyPlumeRun.mjs": "makes one registered run of the fly day, once: its record is committed unread and read once, so a button that makes it again would write over the evidence.",
+        "tools/flyDayDirectionFetch.mjs": "fetched one vendored circuit from a multi-gigabyte release a person downloads and names on the command line; the extract is committed and its gate holds it.",
+        "tools/flyJoOutFetch.mjs": "fetched one vendored circuit from a multi-gigabyte release a person downloads and names on the command line; the extract is committed and its gate holds it.",
+        "tools/flyDayStage10Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage12aAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage12aJoAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage1bAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage4bAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage5Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage6Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage7Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage9Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyGfScaleAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/ship/flyAvatarCost.mjs": "times the avatar's painter against a reference loop on the machine it runs on, for a figure in docs/fly-avatar-r.md; a timing taken while a browser page is open is not that figure.",
     },
     genuinelyOwed: {
         "physics/backend-qa-check.mjs": "needs a rig where box3d's WASM builds; a gate importing " +
