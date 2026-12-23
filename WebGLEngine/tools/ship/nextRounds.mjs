@@ -6046,7 +6046,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-ship-hands",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-SHIP-HANDS.md): the two gunners' hands trained in the space battleship, behind the page's regular sight and behind the green one, against three and four fruit fly trainers, three GPU Brain trainers and two jets, all four starts; seeds 12301-12428; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-SHIP-HANDS.md, RESULT): the two hands trained in the battleship belong behind the green sight they were trained with. Behind the page's regular one three fruit fly trainers bring down 9 and 4 of 512 bombers. Behind green: against the fruit fly's hand three fruit fly trainers 179, three GPU Brain trainers 241, two jets 273; against the GPU Brain's hand three fruit fly trainers 82 (too few), four 193, three GPU Brain trainers 249 (from the beam 14 of 128, 12 needed), two jets 305; all fair but the one. Not on the page yet: Keith's call",
         what: "The page offers two gunners' hands trained in the battleship and gives them the regular sight. They were trained behind a green one, and no round has flown them.",
         how: "Registered: thirty-six arms at 128 seeds, no engine or page change; whether trainers are hopeless behind the page's sight, whether the green one makes each hand a fair fight, and with how many fighters, by rules written first.",
         why: "Picking one of them ends the fight before it starts: on practice seeds three fruit fly trainers bring down 0 and 1 of 128 bombers behind regular, and 41 and 23 behind green.",

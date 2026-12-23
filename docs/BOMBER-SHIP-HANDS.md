@@ -104,3 +104,42 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** The five pilots not trained to fight are not flown, nor these hands behind `middle`, `ace` and `perfect`, nor two GPU Brain trainers or the jets behind `regular`. It covers scale 2. These networks reward firing, and rounds are free.
 
 **Cost:** 4608 fights of up to 300 s, about seven minutes. The tool will be `tools/ship/bomberShipHands.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-ship-hands.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberShipHands.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 15 of the 36 fights, none of them behind `regular`. Thirty-eight sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 4608 fights.** No arm was unflyable. Three bombers were rammed, all head-on.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| FPAGE: SHIPFLY, `regular`, 3 fruit fly trainers (the page) | 0 (128) | 3 (125) | 2 (126) | 4 (124) | **9** | no |
+| **FFLY3: SHIPFLY, `green`, 3 fruit fly trainers** | 36 (92) | 63 (65) | 32 (95) | 48 (80) | **179** | **yes** |
+| **FBRAIN3: SHIPFLY, `green`, 3 GPU Brain trainers** | 31 (97) | 77 (51) | 79 (49) | 54 (74) | **241** | **yes** |
+| **FJET2: SHIPFLY, `green`, 2 jets** | 65 (63) | 76 (52) | 53 (75) | 79 (49) | **273** | **yes** |
+| GPAGE: SHIPGPU, `regular`, 3 fruit fly trainers (the page) | 0 (128) | 1 (127) | 2 (126) | 1 (127) | **4** | no |
+| GFLY3: SHIPGPU, `green`, 3 fruit fly trainers | 9 (119) | 22 (106) | 26 (101) | 25 (103) | 82 | no |
+| **GFLY4: SHIPGPU, `green`, 4 fruit fly trainers** | 33 (95) | 51 (77) | 59 (68) | 50 (78) | **193** | **yes** |
+| **GBRAIN3: SHIPGPU, `green`, 3 GPU Brain trainers** | 14 (114) | 80 (48) | 97 (31) | 58 (70) | **249** | **yes** |
+| **GJET2: SHIPGPU, `green`, 2 jets** | 88 (40) | 65 (63) | 63 (65) | 89 (39) | **305** | **yes** |
+
+**THE READINGS:**
+1. **BEHIND THE PAGE'S SIGHT THE TRAINERS ARE HOPELESS:** 9 and 4 of 512 bombers down.
+2. **GREEN MAKES THE FRUIT FLY'S HAND A FAIR FIGHT:** 179 of 512. Closest: head-on, 32 down where 12 are needed.
+3. **THREE TRAINERS ARE TOO FEW FOR THE GPU BRAIN'S HAND:** 82 of 512, where 128 are needed.
+4. **FOUR ARE ENOUGH:** 193 of 512. Closest: the beam, 33 down.
+5. **THREE GPU BRAIN TRAINERS SUIT THE FRUIT FLY'S HAND:** 241 of 512. Closest: the beam, 31 down.
+6. **AND THE GPU BRAIN'S HAND, narrowly:** 249 of 512, but 14 down from the beam where 12 are needed.
+7. **TWO JETS SUIT BOTH:** 273 and 305 of 512. Closest: 39 surviving, GJET2 mixed.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown, and so are 5 and 7:** picking SHIPFLY should bring `green` with it, as the hands trained for this bomber do. That one change makes every fight the page sets up with it fair, for the pilots trained to fight and the jets.
+- **1 is shown, with 3, 4, 6 and 7:** the same for SHIPGPU. **3 and 4 are shown:** the page could also set four fruit fly trainers against it.
+- **6 is within 2 of a limit.** Bringing `green` with SHIPGPU does not rest on it: the registration says that holds whether or not each fight is fair, and that the number stays three if the beam alone falls short. A claim that three GPU Brain trainers have a fight from the beam against SHIPGPU would need fresh seeds first.
+- Changing the page is Keith's call.
+
+**Expectations against the outcome:**
+- Readings 1 (98), 2 (88), 3 (93), 4 (95), 5 (95), 6 (55) and 7 (96): shown.
+- No arm unflyable (95): held.
