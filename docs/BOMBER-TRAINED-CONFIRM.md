@@ -77,3 +77,37 @@ Seeds 21-52 (32, not round seeds), flown for the trained gunners round and shown
 **What it will not say.** It covers scale 2 and the page's own numbers of fighters. The battleship's two networks, and a trained gunner behind any other sight, are not flown.
 
 **Cost:** 2048 fights of up to 300 s. The tool will be `tools/ship/bomberTrainedConfirm.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trained-confirm.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberTrainedConfirm.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it every setup but BRAING downed the bomber from every start but behind, and BRAING from every start but the beam. Twenty sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable. Four bombers were rammed, all by GPU Brain trainers head-on.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| **JETS: 2 jets, `green`, FLYNET** | 33 (95) | 113 (15) | 114 (14) | 83 (45) | **343** | **yes** |
+| **JETSG: 2 jets, `green`, GPUNET** | 36 (92) | 109 (19) | 114 (14) | 88 (40) | **347** | **yes** |
+| **BRAING: 3 GPU Brain, `green`, GPUNET** | 25 (103) | 71 (57) | 67 (57) | 36 (92) | **199** | **yes** |
+| **JETS0: 2 jets, `regular`, the rule (the page)** | 36 (92) | 99 (29) | 114 (14) | 71 (57) | **320** | **yes** |
+
+**THE READINGS:**
+1. **THE TRAINED GUNNERS SUIT THE JETS.** Closest: head-on, 14 surviving where 12 are needed; from behind, 15.
+2. **THE GPU BRAIN'S GUNNERS SUIT ITS TRAINERS.** Closest: the beam, 25 down where 12 are needed.
+3. **THE GPU BRAIN'S GUNNERS SUIT THE JETS.** Closest: head-on, 14 surviving.
+4. **FROM BEHIND THE JETS WIN MORE AGAINST THEM:** 113 of 128 down against FLYNET, 99 against the page's own gunners.
+5. **THE PAGE'S JETS STAY FAIR.** Closest: head-on, 14 surviving.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 3 are shown:** every fight the page sets up with a trained gunner has a fair round behind it, but for three fruit fly trainers against GPUNET, which missed by 3 bombers of 256. Nothing on the page needs to change. The one doubt about opening the page with FLYNET for every fight is gone.
+- **The jets' passes are narrow and hold twice.** From behind against FLYNET, 7 of 64 and now 15 of 128 survive: 22 of 192 in all, about 1 in 9.
+- **4 is shown:** the trained gunners cost the bomber something from behind against jets. They do not make that start unfair.
+
+**Worth knowing, not registered: head-on, the gunners do not matter to the jets.** All three kinds end the head-on fight the same way, on the same tick, on every one of the 128 seeds, and not one jet is shot down there in 384 fights. The page's own gunners fire a median of 2 rounds. Head-on is the jets' best start whoever is at the guns, and no change of gunner will move it.
+
+**Expectations against the outcome:**
+- Reading 1 (80), 2 (88), 3 (66), 4 (55) and 5 (85): shown.
+- If a jet setup fails, how (90): none failed.
+- No arm unflyable (95): held.

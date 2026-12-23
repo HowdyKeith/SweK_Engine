@@ -5983,7 +5983,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-trained-confirm",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-TRAINED-CONFIRM.md): two jets against each of the two gunner networks trained for this bomber, three GPU Brain trainers against the GPU Brain's, and the page's own jets beside them, all four starts; seeds 10401-10528; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-TRAINED-CONFIRM.md, RESULT): every fight checked is fair from every start: two jets against the fruit fly's network (343 of 512 bombers down) and the GPU Brain's (347), three GPU Brain trainers against the GPU Brain's (199), and the page's own jets (320). From behind the jets win more against the trained gunners (113 of 128 against 99); head-on no gunner shoots down a jet",
         what: "The page now pairs those gunners with the green sight. Two jets passed as fair against the fruit fly's network by one bomber from behind, and the GPU Brain's network has met neither jets nor GPU Brain trainers in a round.",
         how: "Registered: sixteen arms at 128 seeds, no engine or page change; whether each fight the page sets up is fair from every start, by the usual rule doubled with the seeds.",
         why: "The page should not set up a fight nobody has checked.",
