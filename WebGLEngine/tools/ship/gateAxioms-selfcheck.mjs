@@ -197,6 +197,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/spriteStackTRun-selfcheck.mjs",
         // UNNUMBERED (2026-12-23, Round RB): the engine's sky shader with a rainbow, read back in headless Chromium (SwiftShader) and compared with the CPU's sum pixel by pixel; skips by name without a browser.
         "tools/ship/rainbowRun-selfcheck.mjs",
+        "tools/ship/drawSurvey-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

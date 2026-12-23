@@ -446,7 +446,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "turntable-impostors-for-fleets",
-        blocker: "OPEN -- idea only; read ply2d src/cache.ts first.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- measured first, and not built (docs/distant-sprites.md): over the 534 pages no scene is limited by its draw calls, at its default or its largest fleet setting (the most is 894 calls, about 1 ms of main thread here), and the main game draws 1000 extra entities as instances. The two pages above 2 million triangles are the ocean surface and the sprite-stack test sheet, which have no crowd to replace.",
+        was: "OPEN -- idea only; read ply2d src/cache.ts first.",
         what: "Far-away level of detail: render a fleet member (fish, fly, sub) once at N yaw angles into a sprite sheet and draw the sprite past a distance threshold.",
         how: "Read ply2d's turntable cache for the angle-quantised lookup, then write our own for three.js (a billboard InstancedMesh sampling the sheet). Gate: at threshold the swapped sprite and the 3D model differ by less than a stated pixel error, and the draw-call count drops. Measure on the rig.",
         why: "Found in the ply2d review. Useful only if a scene is actually draw-bound, which we have not shown; measure that first.",

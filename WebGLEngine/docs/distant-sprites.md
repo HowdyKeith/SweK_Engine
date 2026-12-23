@@ -21,3 +21,23 @@ if at least one page is either, and for that page. If none is, nothing is built 
 **Predictions.** DS1: at default settings no page is either: 70%. DS2: at the largest settings at least one page is: 45%. DS3: the median drawing page makes under 50 calls a frame: 80%.
 
 **What it will not say.** Software drawing gives counts, not frame times; a call's price is this machine's processor, not Keith's; scenes that need the server, a camera, a file or a second player are not reached.
+
+## 2. Read 2026-12-23: no scene is limited by how many models it draws, so the sprites are not built
+
+`docs/distant-sprites-survey.json`; counter `tools/ship/drawSurvey.mjs`, command `tools/ship/drawSurveyCmd.mjs`.
+
+* **Reached.** 156 of the 534 pages drew something, 378 did not. Most of those have no 3D view; 43 do have graphics code and need the server, a file, a click or a camera. They are NOT covered.
+* **A call costs 1.34 microseconds of main thread here** (0.1 ms for an empty three.js scene, 2.8 ms for 2,000 separate models). 4 ms is then about 3,000 repeated calls.
+* **Limited by calls: none.** The median drawing page makes 5 calls a frame. The most repeated calls of one mesh is 387 (atlantis-host, one frame).
+  The most calls of any kind is 894: space-battleship with 12 fighters and 12 escorts, up from 489. That page gives each ship its own copy of the geometry, which the registered count does not see as repeats;
+  counting every mesh of one size as the same model gives 813, or 1.1 ms. It would reach 4 ms at 4.9 microseconds a call.
+* **The main game** draws 165 calls in its normal world; with 1,000 extra entities near the camera, 380. The rest of that rise is more of the landscape loading; the entities are drawn as instances and add no repeated calls. Its city crowds are capped at 20.
+* **Heavy in triangles: two pages.** ocean-spike (2.35 million: 1,148 tiles of one wave surface) and sprite-stack-lab (3.92 million: a test sheet that draws every size of a sprite stack once, in one frame).
+
+**Predictions.** DS1 (no page is either at default): **MISSED**, by those two. DS2 (at the largest settings at least one is): held only through the same two; no enlarged fleet reached either bar. DS3 (median under 50): held.
+
+**Where I depart from the rule as written.** It says stage 2 is built for a page that is heavy in triangles. I did not build it: a wave surface has no members to replace by pictures, and the other page is itself made of pictures. The rule should have said "a page with a fleet".
+
+**What this does not say.** The price is the page's own thread only; the driver's share is not in it, and it is this machine's processor. Kenney-kit, race-track and ev draw through indirect calls, whose triangles are not counted. No frame time was measured on a real card.
+
+**If space-battleship is ever slow on a real card,** the first thing to try is one shared geometry drawn as instances for its fighters (a fall from hundreds of calls to a few), not sprites.

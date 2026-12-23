@@ -17601,6 +17601,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of the goal rule's study (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 44): exit 0, all 14 sabotages of its log red by the row named, before its set was flown.",
     }),
+    since679: Object.freeze({
+        at: "Round DS, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/drawSurvey-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the draw counter and the recorded page survey (docs/distant-sprites.md): exit 0, all 16 sabotages of its log red by the row named.",
+    }),
     since678: Object.freeze({
         at: "Round R, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([
