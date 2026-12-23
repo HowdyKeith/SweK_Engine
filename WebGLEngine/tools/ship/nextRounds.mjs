@@ -6004,7 +6004,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jets-behind",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-JETS-BEHIND.md): two jets against the page's three kinds of gunner, each watching as long as it does now and for 1.5 s, all four starts; seeds 11001-11128; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JETS-BEHIND.md, RESULT): the gunners' guess at a jet's speed is what loses the race from behind. Watching a jet for 1.5 s and not 0.5, the page's gunners lose 76 of 128 bombers from behind, not 96, and 48 head-on, not 79; the beam stays as it was and the fight fair, and all three kinds of gunner gain. The price: 220 of 512 bombers down in all, not 278. That the four starts are more alike passed by 2, so it wants confirming before the page changes, which is Keith's call",
         what: "From behind two jets bring down 90 of 128 bombers. The gunners open fire three seconds before the jets and land nothing until the jets are firing too, because their sight guesses a jet's speed from half a second of watching: on practice seeds 34 m/s off, which puts the lead 94 m wide.",
         how: "Registered: twenty-four arms at 128 seeds, no engine or page change (handGunner's own observe.window); whether watching for 1.5 s opens the attack from behind, leaves the beam as it was and keeps the fight fair, and what it costs the jets in all, by rules written first.",
         why: "It is the bomber's worst start, and the beam is the jets'; better eyes or faster rounds would help the bomber from both.",

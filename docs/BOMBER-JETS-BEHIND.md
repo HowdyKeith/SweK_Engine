@@ -138,3 +138,44 @@ These numbers were seen before registering, and the 1.5 s was chosen from them.
 **What it will not say.** Jets only: trainers turn harder and are met inside 450 m, and none are flown. Nor are the other sights, or the battleship's two gunner networks.
 
 **Cost:** 3072 fights of up to 300 s, about five minutes. The tool will be `tools/ship/bomberJetsBehind.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-jets-behind.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberJetsBehind.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 10 of the 24 fights, once behind the page's gunners and twice behind the same ones watching longer. Twenty-six sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 3072 fights.** No arm was unflyable. Six bombers were rammed, all head-on on seed 11001, one in each setup.
+
+Bombers shot down of 128 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | most less fewest | fair? |
+|---|---|---|---|---|---|---|---|
+| PAGE: FLYNET, 0.5 s | 36 (92) | 96 (32) | 79 (48) | 67 (61) | **278** | 60 | yes |
+| **WATCH: FLYNET, 1.5 s** | 30 (98) | **76** (52) | **48** (79) | 66 (62) | **220** | 46 | **yes** |
+| GPAGE: GPUNET, 0.5 s | 38 (90) | 94 (34) | 86 (41) | 67 (61) | 285 | 56 | yes |
+| **GWATCH: GPUNET, 1.5 s** | 29 (99) | **57** (71) | **53** (74) | 51 (77) | **190** | 28 | **yes** |
+| RPAGE: the rule, 0.6 s | 37 (91) | 95 (33) | 81 (46) | 71 (57) | 284 | 58 | yes |
+| **RWATCH: the rule, 1.5 s** | 47 (81) | **70** (58) | **30** (97) | 80 (48) | **227** | 50 | **yes** |
+
+**THE READINGS:**
+1. **WATCHING LONGER OPENS THE ATTACK FROM BEHIND:** 96 of 128 bombers down on the page, 76 watching for 1.5 s. On the same seeds, 21 bombers lost before now live and one that lived is lost.
+2. **HEAD-ON GAINS TOO:** 79 to 48.
+3. **THE BEAM STAYS AS IT WAS:** 36 and 30.
+4. **THE FIGHT STAYS FAIR.** Closest: the beam, 30 down where 12 are needed.
+5. **THE FOUR STARTS ARE MORE ALIKE,** narrowly: the most bombers down from any start less the fewest was 60 and is 46, 14 smaller where 12 were needed.
+6. **THE GPU BRAIN'S GUNNERS GAIN TOO:** from behind 94 to 57, and fair.
+7. **THE RULE'S GUNNERS GAIN TOO:** from behind 95 to 70, and fair.
+8. **THE PRICE: THE JETS LOSE GROUND IN ALL:** 278 of 512 bombers down on the page, 220 watching longer.
+
+**What it means (per the meaning written first).**
+- **1 is shown:** the gunners' guess at the jets' speed is what loses the race from behind. It is not all of it: 76 of 128 still go down there.
+- **1, 4 and 5 are shown:** the page's gunners could watch jets for 1.5 s, and with 3 shown the beam pays nothing for it. **5 is within 2 of its limit,** and by the rule kept in these rounds a pass that close is confirmed on fresh seeds before it goes on the page.
+- **6 and 7 are shown:** it is for all three of the page's gunners, not one.
+- **8 is shown, and the price differs.** How far from an even 256 the whole fight is: FLYNET 22 as it is and 36 watching longer, GPUNET 29 and 66, the rule 28 and 29. All three move from the jets' side of even to the bomber's.
+- **For the rule's gunners the jets gain from two starts:** the beam (37 to 47) and mixed (71 to 80). Nothing was registered on that.
+- Changing the page is Keith's call.
+
+**Against practice:** the gain from behind is smaller than the practice seeds had it (22 of 32 to 14, which would be 32 fewer of 128; it is 20).
+
+**Expectations against the outcome:**
+- Readings 1 (95), 2 (93), 3 (85), 4 (94), 5 (80), 6 (90), 7 (78) and 8 (92): shown.
+- No arm unflyable (96): held.
