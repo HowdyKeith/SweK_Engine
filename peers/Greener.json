@@ -15,7 +15,7 @@
   "phase": "read"
  },
  "since": "2026-12-23T19:17:31.645Z",
- "seen": "2026-12-23T19:17:31.645Z",
+ "seen": "2026-12-23T19:27:31.970Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
