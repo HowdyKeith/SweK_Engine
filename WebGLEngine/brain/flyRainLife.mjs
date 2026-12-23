@@ -15,6 +15,7 @@ import { createCalmModel, createLevel, RULES } from "./flyCalm.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
 import { windOn, poseTree, perchOf, perchFrame } from "../world/swayTree.mjs";
 import { makeSky, changeSky, skyAtTime } from "../world/cloudSky.mjs";
+import { makePond, pondAtTime } from "../world/pondWater.mjs";
 import * as R from "../world/rainGarden.mjs";
 
 export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5, fade: 0.18, rest: 1.2 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps; s, a flash held for a person's picture falls by 1/e in this; s, from one strike to the next at the least
@@ -44,13 +45,13 @@ export function holdLight(held, L, dt = LIFE.step) {
 export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) return Float64Array.from(v); const k = Math.exp(-dt / LIFE.fade); return Float64Array.from(v, (x, c) => (shown[c] > x ? x + (shown[c] - x) * k : x)); }
 
 /**
- * createRainLife({ units, map, values }) -> { state, setRain(R), send(kind), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPerch(on), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
+ * createRainLife({ units, map, values }) -> { state, setRain(R), send(kind), setWalk(on), setRings(on), setTree(on), setWind(speed), setCover(share), setPond(on), setPerch(on), setCalm(on), strike(storm), skip(seconds), step() }. values({ P, world, opts, held }) gives the eye's cell values for a pose and a world (async allowed): world is render/rainGardenGpu's
  * setWorld argument, opts its views' { t, ball }, held the flash for a person's picture (holdLight's, its channel with finer kinks) or null. step() returns the step's record { k, t, values, active, nAct, v, spikes, flight, ball }; state.log holds every escape with what was in the air when it came.
  */
 export function createRainLife({ units, map, values, seed = 1 } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
     let level = null; const fresh = () => (level ? createCalmModel({ units, level }) : createFastModel({ w: B.FRAME.w, h: B.FRAME.h, units })), fiber = createFiber(), scale = (B.FRAME.w * B.FRAME.h) / units.length, perch = () => perchOf(S.tree); let model = fresh();
-    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
+    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
     // the wind or the seat changed, so the picture jumps: the looming model starts afresh, or it would see the jump as an event
     const settle = () => { S.blow = S.tree ? windOn(S.tree, { speed: S.wind, toward }) : null; S.rest = S.perched ? V.makePose(perchFrame(windOn(S.tree, { speed: 0, toward }), 0)) : S.walked ? walkPose(S.walked) : home; S.P = S.rest; model = fresh(); };
@@ -60,9 +61,11 @@ export function createRainLife({ units, map, values, seed = 1 } = {}) {
         /** The swaying tree (world/swayTree.mjs), 70 cm to the fly's right as in the tests, or none. */
         setTree(on) { S.tree = on ? treeBy(home, seed, SWAY_RUNS.mid) : null; if (!on) S.perched = false; settle(); },
         /** The wind, m/s at 2 m: it bends the tree and blows the rain and the clouds. */
-        setWind(speed) { S.wind = speed; if (S.sky) S.sky = changeSky(S.sky, { speed }, S.t); settle(); fall(); },
+        setWind(speed) { S.wind = speed; if (S.sky) S.sky = changeSky(S.sky, { speed }, S.t); if (S.pond) S.pond = makePond({ seed, speed, toward }); settle(); fall(); },
         /** The clouds (world/cloudSky.mjs): the share of the sky they cover, 0 to 1, with a sun behind them, blown by the wind; null for the plain grey overcast. */
         setCover(share) { S.sky = share === null ? null : S.sky ? changeSky(S.sky, { cover: share }, S.t) : makeSky({ cover: share, speed: S.wind, toward, seed }); model = fresh(); },
+        /** The pond to the fly's right (world/pondWater.mjs), its ripples raised by the wind, or none. A change of wind changes how steep they are, not where. (It may come or go at once: in 576 trials that never set the looming cells off, so they are not started afresh.) */
+        setPond(on) { S.pond = on ? makePond({ seed, speed: S.wind, toward }) : null; },
         /** Whether the fly sits on the tree's branch, carried and turned with it, or is on the ground. */
         setPerch(on) { if (on && !S.tree) throw new Error("setPerch: there is no tree to sit on"); S.perched = !!on; settle(); },
         /** Whether the looming cells get used to motion that goes on (brain/flyCalm.mjs's CALM), or are as the paper has them. What they have got used to outlasts a change of wind or seat. */
@@ -84,7 +87,7 @@ export function createRainLife({ units, map, values, seed = 1 } = {}) {
             if (S.perched) { if (S.wind > 0) S.P = V.makePose(perchFrame(S.blow, t, perch())); } else if (S.walk) { S.walked += LIFE.walkSpeed * LIFE.step; S.P = walkPose(S.walked); }
             const F = S.flight, row = F ? F.rows[F.i] : null; S.ball = row ? V.bodyAt(S.perched ? { ...S.rest, eye: S.P.eye } : F.from, row.az, row.el, row.dist, B.STIM.r) : null; S.t = t;
             const f = S.flash, lit = f ? lightAt(f, t, t + LIFE.step) : null; S.held = holdLight(S.held, lit); 
-            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs }, tree: S.blow ? poseTree(S.blow, t) : null, sky: S.sky ? skyAtTime(S.sky, t) : null }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(map, v)), g = fiber.step(m.nAct * scale);
+            const v = await values({ P: S.P, world: { water: S.water, rings: S.ringsOn ? S.rings : null, rain: S.rain, t, flash: lit && { ...lit, segs: f.segs }, tree: S.blow ? poseTree(S.blow, t) : null, sky: S.sky ? skyAtTime(S.sky, t) : null, pond: S.pond ? pondAtTime(S.pond, t) : null }, opts: { t, ball: S.ball }, held: S.held && { ...S.held, segs: S.flashFine } }), m = model.step(B.eyeFrame(map, v)), g = fiber.step(m.nAct * scale);
             const rec = { k: S.k, t, values: v, active: m.active, nAct: m.nAct, level: m.level, v: g.v, spikes: g.spikes, flight: F ? F.kind : null, ball: S.ball };
             if (g.spikes) { const e = S.log[S.log.length - 1]; if (e && S.k - e.last <= 20) { e.last = S.k; e.spikes += g.spikes; } else S.log.push({ t, last: S.k, spikes: g.spikes, flight: rec.flight, theta: row ? row.theta : null, R: S.R, swaying: S.perched && S.wind > 0, after: f && t - f.start < LIFE.rest ? Math.max(0, t - f.start) : null }); }
             S.trace.push([m.nAct, g.v, g.spikes]); if (S.trace.length > LIFE.keep) S.trace.shift();

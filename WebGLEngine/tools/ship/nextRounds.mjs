@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. What is left:
     {
         id: "rain-garden-shadows-and-adapting-eye",
         blocker: "OPEN",
@@ -5600,12 +5600,18 @@ export const NEXT_ROUNDS = [
         why: "A real fly meets a predator's shadow as well as the predator. The clouds and the tree themselves are done (2026-12-23), as Keith asked.",
     },
     {
-        id: "rain-garden-pond",
+        id: "rain-garden-leaving-over-water",
         blocker: "OPEN",
-        what: "A pond in the garden with ripples the fly sees, from the sea the submarine pages already draw: physics/ocean/oceanSurface.mjs (sub-aquarium.html, sub-vs-ship3d.html, battleship3d.html).",
-        how: "The surface is a sum of a few waves worked out in plain arithmetic, so the answer key and the shader can both have it. Two things to change for water centimetres across: the dispersion needs surface tension (w^2 = g k + (sigma / rho) k^3; the module has g k alone, which is right for waves of metres and wrong under about 5 cm), "
-            + "and the slopes must be small. Mirror the sky in it as the puddles do (skyLit), let the rain's rings run over it, and register the question: does a sky moving in ripples set the escape off, dry and in wind?",
-        why: "Keith pointed (2026-12-22) at the ocean surface of the submarine pages as something we already have.",
+        what: "The pond's one trouble (section 7 of the note): a predator leaving or vanishing beside rippling water still sets the calm fly off in 4 of 20 flights, and the model as it is in 18.",
+        how: "Flat water does not do it and the predator's mirror image does not matter; the moving ripples do. CALM's level (brain/flyCalm.mjs) is one for the whole eye. Try one level for each part of the eye, so ripples below do not count against a predator above. Register first; the pond's flights are in brain/flyPond.mjs.",
+        why: "A fly in the garden will often have water, leaves or rain moving somewhere in its view.",
+    },
+    {
+        id: "rain-garden-tree-in-the-pond",
+        blocker: "OPEN",
+        what: "The pond mirrors the sky and the predator but not the birch behind it.",
+        how: "In still air a second copy of the tree's parts, turned upside down, drawn only where there is water, would do for a person. In ripples the image must be broken up by the slopes, for the key as well as the card.",
+        why: "A person looking at the still pond expects the tree in it.",
     },
     {
         id: "rain-garden-roaming-flies",

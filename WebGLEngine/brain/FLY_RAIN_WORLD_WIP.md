@@ -644,3 +644,42 @@ No forecast, bound or set has moved. Written before the run:
 * **Practice with the real code, seeds 7 and 8 (not registered), one flight of every set.** The ripples alone set nothing off at any wind, under either rule. So Q2 looks doubtful, and Q3 may hold for no reason but zeros. A predator leaving or vanishing over the ripples did set off the model as it is, 4 of 4; CALM none. Rain with rings: as it is 2 of 2, CALM none. Every coming predator was escaped from cleanly under CALM.
 * **Settled:** a look's patch is taken as long along its way and narrow across, so ripples running at the eye blur first. The slopes it cannot tell are taken at five points. The ripples on the page keep their places when the wind changes, and only grow or flatten. The predator's image is drawn in the pond alone, not in puddles.
 * Card against key in practice: 0.14 grey levels on average, 1.9 at most.
+
+### 7.5 RESULT (one run, 2026-12-23, `brain/fly_pond.json`, committed unread at c82cd9134)
+
+**The pond does not frighten the fly; it makes it easier to frighten.** Ripples alone set the model off once in 40 flights as it is, and never under CALM. But a predator leaving or vanishing beside rippling water set it off in 18 of 20 as it is, and in 4 of 20 under CALM. A coming predator was escaped from cleanly in 20 of 20 on the ground and 9 of 10 from the branch.
+Seven forecasts of ten held.
+
+| id | | what was measured |
+|---|---|---|
+| Q1 | **HELD** | AS IT IS: 0 of 10 in still air |
+| Q2 | **MISSED** | AS IT IS in wind: 0 at 4, 1 at 10, 0 at 15 m/s, where I said 10 of 30 at least |
+| Q3 | **MISSED** | 0, 1, 0: one false alarm, and not at the strongest wind |
+| Q4 | **HELD** | CALM: 0 of 40 |
+| Q5 | **HELD** | CALM: clean in 20 of 20 |
+| Q6 | **MISSED** | CALM: leaving 2, vanishing 2 of 10, where I said 2 of 20 at most; AS IT IS 8 and 10 |
+| Q7 | **HELD** | rain and rings: AS IT IS 9 of 10, CALM 0 |
+| Q8 | **HELD** | CALM on the branch: 0 of 10 false, 9 of 10 clean |
+| C1 | **HELD** | card against key: 0.12, 0.13 and 0.14 grey levels on average, 1.7 at most |
+| C2 | **HELD** | no predator: both silent; predator: both from frame 201 |
+
+**Q2 and Q3.** From two centimetres up, one look takes in a dozen ripples running at the eye, and their glitter averages out: a cell changes by at most 4 grey levels a frame. I had thought of the pond as a person sees it.
+
+**Q8's one unclean flight** (seed 608) fled early, with the predator 22 degrees wide. That is an escape from a real predator, but not by section 5's word.
+
+**Looked at after the run (not registered): what in the pond does it.** The 20 leaving and vanishing flights again, changed in one thing each:
+
+| | AS IT IS, false of 20 | CALM |
+|---|---|---|
+| as registered | 18 | 4 |
+| without the predator's mirror image | 18 | 4 |
+| with flat water | 8 | 1 |
+| with no pond | 7 | 1 |
+
+So it is the moving ripples, not the image. It is section 1's finding with rain in another dress: when something large leaves, small motion all round tips the model over. And 7 of 20 with no pond, against 1 of 20 in section 6, says that broken cloud (0.5, 10 m/s) is worse than nearly closed cloud (0.85, 4 m/s) for this.
+
+**What this does not say.** That a fly would. Real water glints with polarised light, which flies see and this eye does not. One pond, one place, always on the right. The steepness of the ripples is a guess for so small a water.
+
+### 7.6 On the page
+
+"A pond" is on when `rain-garden.html` opens. "Look at: the pond" takes the person's view there. It may appear or go at once: in 576 trials that never set the model off, so nothing is started afresh for it.
