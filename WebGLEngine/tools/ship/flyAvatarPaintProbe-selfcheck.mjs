@@ -77,7 +77,12 @@ sec("0. THE REGISTER AS COMMITTED, THE FILES THE AVATAR RUNS AS THEY WERE, AND T
     const moved = Object.entries(PINS).filter(([f, h]) => sha(fs.readFileSync(path.join(ENG, f))) !== h).map(([f]) => f);
     ok("PH1 (a hard row): fly-avatar.html and the six modules it imports are byte-identical to the commit before this round (sha-256), so this probe changed nothing the avatar runs", moved.length === 0, moved.join(", ") || Object.keys(PINS).length + " files");
     const me = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
-    ok("this gate is ASCII and imports only from this tree, node: and playwright's resolver", /^[\x00-\x7f]*$/.test(me) && [...me.matchAll(/^import .* from "([^"]+)";/gm)].every((m) => /^(\.\.?\/|node:)/.test(m[1])));
+    // *** FIRST READ OF THIS ROW FAILED, AND THE GATE WAS WRONG, NOT THE FILE: it matched the `import` lines inside the bare page's own template string ("/render/flyBody.mjs", a path on the page's origin) as if they were the gate's imports. The template is now cut out
+    // before the gate's imports are read, and read for itself: the bare page imports the two modules and nothing else. The readings of record (the numbers below) are the FIRST run's, taken before this fix; the run after it only shows this row green.
+    // (anchored on the line start: this very line holds the text "const BARE = " inside a regex, and the first try matched IT, an empty template, and read the real page's imports as the gate's)
+    const bare = me.match(/^const BARE = `([\s\S]*?)`;/m), rest = me.replace(/^const BARE = `[\s\S]*?`;/m, "");
+    ok("this gate is ASCII and imports only from this tree, node: and playwright's resolver", /^[\x00-\x7f]*$/.test(me) && [...rest.matchAll(/^import .* from "([^"]+)";/gm)].every((m) => /^(\.\.?\/|node:)/.test(m[1])));
+    ok("the bare page imports the two modules of the avatar's painter and nothing else, and fetches nothing", !!bare && [...bare[1].matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]).join() === "/render/flyBody.mjs,/render/flyPaint.mjs" && !/fetch\(|XMLHttpRequest|import\(/.test(bare[1]));
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -97,7 +102,7 @@ function one(t, size) {
     const e = performance.now();
     ctx.putImageData(img, 0, 0);
     const f = performance.now();
-    return { pose: b - a, paint: d - b, ctor: e - d, put: f - e, total: f - a, hash: r.hash };
+    return { pose: b - a, paint: d - b, ctor: e - d, put: f - e, total: f - a, hash: r.hash, at: a };
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 window.__bare = {
@@ -108,6 +113,14 @@ window.__bare = {
         for (let i = 0; i < n; i++) {
             await wait(gap);
             await new Promise((res) => requestAnimationFrame(() => { out.push(one(0.5 + i * 0.25, size)); res(); }));
+        }
+        return out;
+    },
+    async spin(n, gap, size) {                     // UNREGISTERED (added after the register, no forecast): the same cadence, but the gap is filled by a busy loop so the thread never sleeps
+        const out = [];
+        for (let i = 0; i < n; i++) {
+            const until = performance.now() + gap; while (performance.now() < until) { /* spin */ }
+            out.push(one(0.5 + i * 0.25, size));
         }
         return out;
     },
@@ -170,7 +183,7 @@ else {
             const a = await page.evaluate(() => ({ p: window.__fly.paintMs, w: performance.now(), f: window.__fly.frames, idx: window.__probe.frames.length }));
             await sleep(5000);
             const z = await page.evaluate(() => ({ p: window.__fly.paintMs, w: performance.now(), f: window.__fly.frames, s: window.__fly.state, src: window.__fly.source, size: window.__fly.size, all: window.__probe.frames.length, ctor: window.__probe.ctor.length, put: window.__probe.put.length }));
-            const series = (await page.evaluate((i) => window.__probe.frames.slice(i), a.idx)).map((r) => ({ total: r.total, ctor: r.ctor, put: r.put }));
+            const series = (await page.evaluate((i) => window.__probe.frames.slice(i), a.idx)).map((r) => ({ total: r.total, ctor: r.ctor, put: r.put, at: r.at }));
             const env = await page.evaluate(() => {
                 let attrs = "n/a", gl = "none";
                 try { const g = document.getElementById("fly").getContext("2d"); attrs = JSON.stringify(g.getContextAttributes ? g.getContextAttributes() : "no getContextAttributes"); } catch (e) { attrs = "error " + e.message; }
@@ -182,6 +195,9 @@ else {
                 series.length >= 15 && z.size === SIZE && z.s === "rest" && z.src === "idle" && rec.errors.length === 0 && rec.outside.length === 0, `${series.length} frames, size ${z.size}, ${z.s}/${z.src}, ${rec.errors.length} errors, ${rec.outside.length} outside`);
             ok("the wrappers saw exactly the page's own frames: one frame record, one ImageData and one putImageData for every frame the page counted (nothing missed, nothing double-counted)", z.all === z.f && z.ctor === z.f && z.put === z.f, `page ${z.f}, records ${z.all}, ImageData ${z.ctor}, putImageData ${z.put}`);
             ok("PA2: the probe is honest about the page's counter: over the window the sum of the frame callbacks' totals is within 15 percent of the page's own paintMs counter, and the frame counts agree", series.length === z.f - a.f && Math.abs(sumTotals - counted) / counted <= 0.15, `sum of callbacks ${f2(sumTotals)} ms, the page's counter ${f2(counted)} ms (${f2(100 * (sumTotals - counted) / counted)} percent)`);
+            const gapsOf = (arr) => arr.slice(1).map((r, i) => r.at - arr[i].at);
+            ok("the real page painted at its resting cadence: the median gap between painted frames in the window is 250 to 300 ms (a resting fly paints every 250 ms), so the series is the QC4 regime and not a faster or slower one", median(gapsOf(series)) >= 245 && median(gapsOf(series)) <= 300, `median gap ${f2(median(gapsOf(series)))} ms over ${series.length - 1} gaps`);
+            ok("the three parts add to the mean (steady painter + steady write + cold excess = mean per frame, to 1e-9), so what is printed as 'where the time went' is a decomposition and not three numbers", Math.abs(P1.steadyPainter + P1.steadyWrite + P1.coldExcess - P1.mean) < 1e-9, `${f2(P1.steadyPainter + P1.steadyWrite + P1.coldExcess)} against ${f2(P1.mean)}`);
             say(`QC4's own reading in this run: ${f2(100 * share)} percent (${series.length} frames in ${f2((z.w - a.w) / 1000)} s, ${f2(counted)} ms painting)`);
             console.log("\n    frame   callback ms   ImageData ms   putImageData ms   rest ms (pose, camera, painter, the callback's own bookkeeping)");
             series.forEach((r, i) => console.log(`    ${String(i + 1).padStart(5)}   ${f2(r.total).padStart(11)}   ${f2(r.ctor).padStart(12)}   ${f2(r.put).padStart(15)}   ${f2(r.total - r.ctor - r.put).padStart(7)}`));
@@ -205,18 +221,25 @@ else {
             const cold = await page.evaluate((s) => window.__bare.cadence(19, 250, s), SIZE);
             const hot = await page.evaluate((s) => window.__bare.hot(200, s), SIZE);
             const cold2 = await page.evaluate((s) => window.__bare.cadence(19, 250, s), SIZE);
+            const spin = await page.evaluate((s) => window.__bare.spin(19, 250, s), SIZE);
             const pageHash = await page.evaluate((s) => window.__bare.hashAt(0.5, s), SIZE);
             // node: the same pose, camera and painter, hot, 200 times at 143
             const nodeMs = [];
             for (let i = 0; i < 230; i++) { const a = performance.now(), pose = FB.poseAt("rest", 0.5 + i * 0.01, { gait: 1 }); FP.paintFly(pose, FP.fitCam(pose, { ...FP.DEFAULT_CAM }), SIZE, SIZE); if (i >= 30) nodeMs.push(performance.now() - a); }
             const nPose = FB.poseAt("rest", 0.5, { gait: 1 }), nodeHash = FP.paintFly(nPose, FP.fitCam(nPose, { ...FP.DEFAULT_CAM }), SIZE, SIZE).hash;
             const sane = (arr) => arr.every((r) => [r.pose, r.paint, r.ctor, r.put, r.total].every((v) => Number.isFinite(v) && v >= 0) && Math.abs(r.pose + r.paint + r.ctor + r.put - r.total) < 1e-6);
-            ok("the bare page ran what was asked: 19 cold paints, 200 hot paints and 19 more at the cadence, every time finite and not negative, and each paint's four parts add to its total", cold.length === 19 && hot.length === 200 && cold2.length === 19 && sane(cold) && sane(hot) && sane(cold2), `${cold.length}/${hot.length}/${cold2.length}`);
+            ok("the bare page ran what was asked: 19 cold paints, 200 hot paints, 19 more at the cadence and 19 with the gap spun, every time finite and not negative, and each paint's four parts add to its total", cold.length === 19 && hot.length === 200 && cold2.length === 19 && spin.length === 19 && sane(cold) && sane(hot) && sane(cold2) && sane(spin), `${cold.length}/${hot.length}/${cold2.length}/${spin.length}`);
+            const gapsB = (arr) => arr.slice(1).map((r, i) => r.at - arr[i].at);
+            ok("the bare page's two cadence runs are at the cadence: the median gap between paints is 250 to 300 ms in each", [cold, cold2].every((arr) => median(gapsB(arr)) >= 245 && median(gapsB(arr)) <= 300), `${f2(median(gapsB(cold)))} and ${f2(median(gapsB(cold2)))} ms`);
+            ok("the three parts of each bare series add to its mean to 1e-9", [cold, hot, cold2].every((arr) => { const q = parts(arr); return Math.abs(q.steadyPainter + q.steadyWrite + q.coldExcess - q.mean) < 1e-9; }));
             ok("the bare page paints the modules' picture: its hash at t = 0.5 is the hash node's painter gives for the same pose and camera at 143", pageHash === nodeHash && /^[0-9a-f]{8}$/.test(String(pageHash)), `${pageHash} / ${nodeHash}`);
             ok("no page error and nothing outside the origin in the bare page", rec.errors.length === 0 && rec.outside.length === 0, rec.errors.join(" | "));
             const Pc = parts(cold), Pc2 = parts(cold2), Ph = parts(hot), hotPaint = median(hot.map((r) => r.pose + r.paint)), nodeMedian = median(nodeMs);
             const row = (name, p) => say(`${name.padEnd(28)} mean ${f2(p.mean).padStart(6)} ms | first ${f2(p.first).padStart(6)} | steady total ${f2(p.steadyTotal).padStart(6)} = painter ${f2(p.steadyPainter).padStart(6)} + write ${f2(p.steadyWrite).padStart(5)} | cold excess ${f2(p.coldExcess).padStart(6)} | write share ${f2(100 * p.writeShare).padStart(5)} percent`);
             row("the real page at rest", SUMMARY.page); row("bare page, cold, cadence", Pc); row("bare page, hot (200)", Ph); row("bare page, cadence again", Pc2);
+            const Ps = parts(spin);
+            row("bare page, spin cadence (X1)", Ps);
+            say(`IDLE PENALTY (printed ratios of the steady painter, not asserted): the real page's steady painter at the cadence is ${f2(SUMMARY.page.steadyPainter / hotPaint)} times the hot loop's median (${f2(SUMMARY.page.steadyPainter)} against ${f2(hotPaint)} ms); the bare page's second cadence run is ${f2(Pc2.steadyPainter / hotPaint)} times it; with the gap spun instead of slept (X1, added after the register, no forecast) ${f2(Ps.steadyPainter / hotPaint)} times it`);
             say(`hot loop in the page: median pose + camera + paintFly ${f2(hotPaint)} ms; the same in node ${f2(nodeMedian)} ms (median of 200 after 30 warm-up paints)`);
             const P1 = SUMMARY.page, sandboxFirst10 = cold.slice(-10).map((r) => r.total);
             reading("PB1", Pc.mean / P1.mean >= 0.67 && Pc.mean / P1.mean <= 1.5, `the bare page's cold cadence mean ${f2(Pc.mean)} ms against the real page's ${f2(P1.mean)} ms: ratio ${f2(Pc.mean / P1.mean)} (registered 0.67 to 1.5)`);
@@ -224,16 +247,17 @@ else {
             reading("PB3", Pc2.mean <= 0.6 * Pc.mean, `the cadence run after the hot loop has a mean of ${f2(Pc2.mean)} ms against the first's ${f2(Pc.mean)} ms: ${f2(Pc2.mean / Pc.mean)} times (registered 0.6 or less)`);
             reading("PB4", hotPaint / nodeMedian >= 0.5 && hotPaint / nodeMedian <= 2, `the page's hot paint ${f2(hotPaint)} ms against node's ${f2(nodeMedian)} ms: ratio ${f2(hotPaint / nodeMedian)} (registered 0.5 to 2)`);
             reading("PC1", P1.writeShare <= 0.15, `the canvas write is ${f2(100 * P1.writeShare)} percent of the real page's mean per frame (ImageData plus putImageData ${f2(P1.meanWrite)} ms of ${f2(P1.mean)} ms; registered 15 percent or less)`);
-            reading("PR1", P1.mean >= 20, `the real page's mean per painted frame at rest is ${f2(P1.mean)} ms on THIS machine (registered: at least 20 ms on the rig; here the number is the reference the rig is read against)`);
+            if (process.platform === "win32") reading("PR1", P1.mean >= 20, `the real page's mean per painted frame at rest is ${f2(P1.mean)} ms on this (win32) machine, the rig (registered: at least 20 ms)`);
+            else say(`PR1 is a rig row and this machine is ${process.platform}: the real page's mean per painted frame at rest is ${f2(P1.mean)} ms here, the reference the rig is read against (registered for the rig: at least 20 ms)`);
             REPORT.table("2 and 3: the parts of the mean per paint, ms", ["what", "mean", "first", "steady total", "steady painter", "steady write", "cold excess", "write share percent"],
-                [["the real page at rest", P1], ["bare page, cold, cadence", Pc], ["bare page, hot", Ph], ["bare page, cadence again", Pc2]].map(([n, p]) => [n, ...[p.mean, p.first, p.steadyTotal, p.steadyPainter, p.steadyWrite, p.coldExcess, 100 * p.writeShare].map((v) => Math.round(100 * v) / 100)]));
+                [["the real page at rest", P1], ["bare page, cold, cadence", Pc], ["bare page, hot", Ph], ["bare page, cadence again", Pc2], ["bare page, spin cadence (X1)", Ps]].map(([n, p]) => [n, ...[p.mean, p.first, p.steadyTotal, p.steadyPainter, p.steadyWrite, p.coldExcess, 100 * p.writeShare].map((v) => Math.round(100 * v) / 100)]));
             await ctx.close();
         }
     } finally { await b.close(); srv.close(); }
 }
 
 const secs = (Date.now() - t0) / 1000;
-reading("PH2", secs <= 60, `this gate took ${secs.toFixed(1)} s on this machine (registered: 60 s or less here, 120 s or less on the rig)`);
+reading("PH2", secs <= (process.platform === "win32" ? 120 : 60), `this gate took ${secs.toFixed(1)} s on this ${process.platform} machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)`);
 REPORT.table("the registered rows read by this gate (PR2 and PR3 are scored from two machines' logs)", ["row", "held or missed", "what was read"], readings);
 REPORT.write();
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed, ${secs.toFixed(1)} s; ${readings.filter((r) => r[1] === "held").length} of ${readings.length} registered readings held)`);
