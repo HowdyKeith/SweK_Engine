@@ -11,7 +11,8 @@ import { createFastModel } from "./flyModelFast.mjs";
 import { flightRows, FLIGHTS } from "./flyRain.mjs";
 import { flashFor, strikeAz, STORMS } from "./flyStorm.mjs";
 import { lightAt, finer } from "../world/stormLight.mjs";
-import { createSureModel, createLateLevel, SURE_RULES } from "./flyBothEyes.mjs";
+import { createLateLevel } from "./flyBothEyes.mjs";
+import { createHushModel, HUSH_RULES } from "./flyHush.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
 import { windOn, poseTree, perchOf, perchFrame, PART } from "../world/swayTree.mjs";
 import { makeSky, changeSky, skyAtTime } from "../world/cloudSky.mjs";
@@ -59,7 +60,7 @@ export function createRainLife({ units, map, values, wide = null, left = null, s
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
     const own = { units, map, w: B.FRAME.w, h: B.FRAME.h }, one = (screen) => ({ screen, level: null, model: null, fiber: createFiber() }), right = one(own), other = one(left), perch = () => perchOf(S.tree); let words = null, got = null;
     // the looming cells of both eyes start afresh; what each eye has got used to stays
-    const fresh = () => { for (const e of [right, other]) if (e.screen) { const { w, h, units } = e.screen; e.model = e.level ? createSureModel({ w, h, units, level: e.level }) : createFastModel({ w, h, units }); } }; fresh();
+    const fresh = () => { for (const e of [right, other]) if (e.screen) { const { w, h, units } = e.screen; e.model = e.level ? createHushModel({ w, h, units, level: e.level }) : createFastModel({ w, h, units }); } }; fresh();
     const see = (e, v) => { const m = e.model.step(B.eyeFrame(e.screen.map, v)), g = e.fiber.step((m.nAct * B.FRAME.w * B.FRAME.h) / e.screen.units.length); return { active: m.active, nAct: m.nAct, level: m.level, v: g.v, spikes: g.spikes }; };
     const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, net: true, wide: false, left: false, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
@@ -78,8 +79,8 @@ export function createRainLife({ units, map, values, wide = null, left = null, s
         setPond(on) { S.pond = on ? makePond({ seed, speed: S.wind, toward }) : null; },
         /** Whether the fly sits on the tree's branch, carried and turned with it, or is on the ground. */
         setPerch(on) { if (on && !S.tree) throw new Error("setPerch: there is no tree to sit on"); S.perched = !!on; settle(); },
-        /** Whether the looming cells get used to motion that goes on (brain/flyBothEyes.mjs's SURE, each eye by itself), or are as the paper has them. What they have got used to outlasts a change of wind or seat. */
-        setCalm(on) { S.calm = !!on; for (const e of [right, other]) e.level = on ? createLateLevel(SURE_RULES.SURE) : null; fresh(); },
+        /** Whether the looming cells get used to motion that goes on and hold back where the view has just brightened (brain/flyHush.mjs's HUSH, each eye by itself), or are as the paper has them. What they have got used to outlasts a change of wind or seat. */
+        setCalm(on) { S.calm = !!on; for (const e of [right, other]) e.level = on ? createLateLevel(HUSH_RULES.HUSH) : null; fresh(); },
         /** Whether the predator throws a shadow (world/ballShadow.mjs): the sun's, when it is out, and the bit of sky it hides. */
         setShadow(on) { S.shadow = !!on; },
         /** Whether the tree throws a shadow on the ground (world/treeShade.mjs) and on its own leaves and wood (world/crownShade.mjs), while there is a sun. It changes the picture at once, so the looming cells start afresh. */

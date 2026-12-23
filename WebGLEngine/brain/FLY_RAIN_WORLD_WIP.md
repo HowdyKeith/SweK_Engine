@@ -1377,3 +1377,34 @@ No forecast, bound or set has moved. Written before the run:
 * **LIGHT** is turned over against what is behind it at the same moment. 16.2's "from other ways" was turned over against the first frame; a thin high cloud drifts even without wind, 0.2 grey levels in a flight. **SUN OUT** has no pond, as on practice.
 * The finished code gives the practice scripts' spikes in 128 of 128 readings of kept flights, and the same lens values in the ten kinds of flight compared.
 * Nothing of the registered seeds has been flown. The gate holds the code: 41 rows, 70 sabotages red.
+
+### 16.6 RESULT (one run, 2026-12-23, `brain/fly_hush.json`, committed unread at 60c9cea23)
+
+239 of 239 flights, 56 minutes. **11 of 11 held.** Counts are SURE, HUSH.
+
+| id | result | SURE, HUSH |
+|---|---|---|
+| H1 | **HELD** | leaving or gone over the pond, SURE false: 11 of 40 |
+| H2 | **HELD** | the same, false: 11, **0** of 40 |
+| H3 | **HELD** | leaving or gone in the birch's shade, false: 7, **0** of 20 |
+| H4 | **HELD** | leaving or gone beside the perched fly, false: 9, **0** of 20 |
+| H5 | **HELD** | leaving or gone from the left, and in heavy rain, false: 6, **0** of 20 (all six in the rain) |
+| H6 | **HELD** | nothing comes, false: 0, **0** of 10 |
+| H7 | **HELD** | a dark one comes, in time: 92, **92** of 92 |
+| H8 | **HELD** | those 92: HUSH's first spike in the same frame in all of them |
+| H9 | **HELD** | a second one comes as the first vanishes, in time: 10, **10** of 10 |
+| H10 | **HELD** | one comes as the sun comes out, in time: 5, **5** of 5 |
+| H11 | **HELD** | a light one comes, in time: 20, **18** of 22 |
+
+**What it means.** In 100 flights the predator left or was gone, over the pond, in the birch's shade, on its branch and in heavy rain. SURE startled in 33 of them and HUSH in none, with a number that had been chosen on other flights. Nothing was paid for it with a dark predator: 92 of 92, each in the frame in which SURE saw it. None of 100 still leaves room for about one in 30 (95%).
+
+**What it costs, H11.** Light predators. The two that HUSH lost both came from 150° round to the left, where SURE saw them late (50° wide); neither rule sees in time what comes from as far round on the right. In the 18 that both saw, the predator was 37° wide at the first spike against 27° (medians), 4 frames later, 15 at most. The forecast held on its lower edge: the price is smaller than practice made me expect. No light one from straight overhead was flown; on practice HUSH lost the one there was.
+
+**Seen in the record, not forecast:**
+* 30 of SURE's 33 false alarms come within 0.2 s of the predator's going, and all 33 in the right eye, the one it was in front of (none of the ten from the left was false).
+* A second predator that comes as the first vanishes is seen later by HUSH: 6 to 14 frames when it is 0.25 s away, 2 to 25 when it is 0.4 s away, and then 35 to 37° wide where SURE had it at 14 to 31. SURE's early spike is mostly not the false alarm for the first one: in the same world without the second, SURE was silent for four of the five seeds. Likely, not tested: the cells that had just been uncovered are that touchy to a small dark thing as well. As the sun comes out HUSH is 2 or 3 frames later.
+* The start: on the branch SURE had spikes in the first half second in 20 of 40 flights and HUSH in 4. They do not count here, but it is the startle at landing that 15.6 names.
+
+**What was done with it.** H2, H3, H4, H6, H7 and H8 hold, so HUSH takes SURE's place on the page and the backlog's item is closed. The page says what it costs. On this machine's processor a step of one eye takes 1.6 to 1.8 ms where it took 0.9 to 1.4 (120 garden frames, three times each). One row of the page's gate had to change: clouds growing over the whole sky at once no longer startle the calm fly when its cells are not started afresh, as they brighten the view, so the row now drags the slider both ways and shows it with clouds that clear.
+
+**What this does not say.** How a fly's cells tell a thing that goes from one that comes, or that they would be right here. Nothing about a light thing that goes, which HUSH does not mend, nor about light predators as light as the usual one is dark. A predator that only passes was not flown again; HUSH cannot startle where SURE does not. One predator size, one speed when it leaves, one tree.
