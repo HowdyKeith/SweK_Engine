@@ -60,6 +60,10 @@ export const fieldOf = (f) => Object.freeze({ az: f.az, reads: f.reads, ...(f.si
 // reach, not feeding, not at its food -- and a strike gives it up, as one gives up a fly in its room. It stays away AWAY ticks, and lands back at its food on the first tick after that on which it
 // does not ask to be away. Obs[8] (in the room) reads 1 while it is away and obs[9] (at the food) 0. Without the option nothing changes.
 export const AWAY = 8;
+// 2026-12-23 (escape round 34, brain/FLY_ESCAPE_LATE_JUMP_WIP.md) -- THE TIME TO CONTACT, an option off by default (`near: true`): one number more, the observation's last: NEAR_GAIN x (the size's change a
+// tick) / (the size), through the looming rate's own noise draw, held to [-1, 1]; 0 whenever the looming rate is. For a small mover coming straight in it is NEAR_GAIN over the ticks left before contact, so
+// it goes on growing where the size has stopped at 1. It draws nothing new: the numbers before it are the same to the bit with the option on or off.
+export const NEAR_GAIN = 2;
 export const YARD_LO = -4, YARD = SITE + 8;                       // cells YARD_LO .. YARD_LO + YARD - 1 each way: the site and four cells around it
 export const FLY_SPEED = 0.5, BIRD_RADIUS = 0.6, CATCH = 0.7, P_STRIKE = 0.5, RATE_NOISE = 0.2;
 export const BIRD_SPEED = Object.freeze([0.4, 0.7]), BIRD_START = Object.freeze([12, 16]), PASS_MISS = Object.freeze([3, 6]), GAP = Object.freeze([6, 14]), FOOD_WAY = Object.freeze([3, 8]), PASS_BEYOND = 6;
@@ -85,7 +89,9 @@ export class EscapeEnv {
         this.takeoff = opts.takeoff === true; this.away = 0;
         if (opts.fields !== undefined && !(this.sides && Array.isArray(opts.fields) && opts.fields.length >= 1 && opts.fields.every(fieldOk))) throw new Error("escapeEnv.EscapeEnv: fields is a list of { az in [-180, 180], reads 1 or 2, sigma? above 0, gain? above 0 }, and only with sides: true");
         this.fields = opts.fields === undefined ? null : Object.freeze(opts.fields.map(fieldOf));
-        this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
+        if (opts.near !== undefined && opts.near !== true) throw new Error(`escapeEnv.EscapeEnv: near is true or left out (got ${opts.near})`);
+        this.near = opts.near === true;
+        this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0) + (this.near ? 1 : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
         this.report = opts.report || "lived";   // what the last step tells a trainer: see REPORT below
@@ -126,7 +132,9 @@ export class EscapeEnv {
             o[0] = 1; o[1] = clamp(now.size * 2, 0, 1); o[4] = Math.cos(now.bearing); o[5] = Math.sin(now.bearing);
             if (before) {
                 let turn = now.bearing - before.bearing; if (turn > Math.PI) turn -= 2 * Math.PI; else if (turn < -Math.PI) turn += 2 * Math.PI;
-                o[2] = clamp((now.size - before.size) * 20 * (1 + RATE_NOISE * (this._r() * 2 - 1)), -1, 1);
+                const seen = 1 + RATE_NOISE * (this._r() * 2 - 1);
+                o[2] = clamp((now.size - before.size) * 20 * seen, -1, 1);
+                if (this.near) o[this.obsDim - 1] = clamp(NEAR_GAIN * (now.size - before.size) / now.size * seen, -1, 1);
                 o[3] = clamp(turn * 5 * (1 + RATE_NOISE * (this._r() * 2 - 1)), -1, 1);
             }
         }
