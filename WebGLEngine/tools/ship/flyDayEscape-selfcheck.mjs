@@ -1,7 +1,8 @@
 // WebGLEngine/tools/ship/flyDayEscape-selfcheck.mjs -- UNNUMBERED. The PURE gate of A Day in the Life, stage 10 (brain/FLY_DAY_DEMO_WIP.md section 18): brain/flyDayEscape.mjs (the constants, the day's
 // side and path, stage 7's read-out copied, the call, the jump, runThreat3, the day's two-eyed threat, the rows), the two-eyed record and day in brain/flyDayWhole.mjs and brain/flyDayCpuDay.mjs
 // (dayOnCpu's eyes option, run in node), the node runner tools/flyDayEscapeRun.mjs (its pure parts, and its try-out end to end with its workers) and the reader tools/flyDayStage10Agg.mjs (scripted
-// files: every row, every branch of the verdict, the files' checks, the Brier score, the reported lines; and the runner's try-out file).
+// files: every row, every branch of the verdict, the files' checks, the Brier score, the reported lines; and the runner's try-out file); the command tools/ship/flyDay.mjs --stage 10 on a scripted page,
+// and fly-day.html's stage-10 text (sections 6b and 6c; the page itself is tools/ship/flyDayRun-selfcheck.mjs's 1l and 2k).
 // EVERY FLIGHT FLOWN HERE IS A TRY-OUT: LOOM seeds 21 and 22 (18.2), in stage 4b's try-out lives. Sections 1 to 7 fly nothing, and if any of their checks fails the gate stops before section 8, so a change
 // that turned the try-out into registered flights (the try-out's seeds, the days, the jobs) stops here unflown. The runner is spawned only as --tryout (its refusals are argsOf's, checked in section 7).
 // SABOTAGE LOG: tools/flyDayEscapeSweep.mjs applies its mutants one at a time and runs this gate; every mutant must turn it red.
@@ -32,6 +33,7 @@ import { TRYOUT as TRY4B } from "../flyDayWholeRun.mjs";
 import { committedWeights } from "../flyDayOrientRun.mjs";
 import { committedKit } from "../flyDayForageRun.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
+import * as XF from "./flyDay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 let n = 0, fails = 0, finished = false;
@@ -218,6 +220,89 @@ sec("6. the rows' helpers (18.3) on constructed flights");
     const all = { actsSame: true, threatSame: true, callR: true, callL: true, escape: true, page: true, d3: true };
     ok("the verdict: SUPPORTED with all seven; any of the five missing NOT SUPPORTED; an integrity row missing NOT WEIGHED", E.verdictOf(all) === "SUPPORTED"
         && ["callR", "callL", "escape", "page", "d3"].every((k) => E.verdictOf({ ...all, [k]: false }) === "NOT SUPPORTED") && ["actsSame", "threatSame"].every((k) => E.verdictOf({ ...all, [k]: false, callR: false }) === "NOT WEIGHED"));
+}
+
+sec("6b. the command: tools/ship/flyDay.mjs --stage 10 (a scripted page; every call a try-out, so no broken kit can start the registered run)");
+{
+    const ro = (v, f = []) => XF.readOptions({ "--out": "x.json", ...v }, new Set(f));
+    ok("stage 10 is a stage; --lead, --size and --hardware are refused (18.2), and --tryout is taken", ro({ "--stage": "10" }).ok && ro({ "--stage": "10" }).opts.stage === "10" && ro({ "--stage": "10" }).opts.tryout === false
+        && !ro({ "--stage": "10", "--lead": "sky" }).ok && /stage 10's threat has the day's lead-in, sky/.test(ro({ "--stage": "10", "--lead": "sky" }).message) && !ro({ "--stage": "10", "--size": "256" }).ok
+        && /stage 10 renders no cube/.test(ro({ "--stage": "10", "--size": "256" }).message) && !ro({ "--stage": "10" }, ["--hardware"]).ok && /stage 10 asks for no device/.test(ro({ "--stage": "10" }, ["--hardware"]).message)
+        && ro({ "--stage": "10" }, ["--tryout"]).ok && ro({ "--stage": "10" }, ["--tryout"]).opts.tryout === true && !ro({ "--stage": "9" }).ok && !ro({ "--stage": "11" }).ok);
+    const S = XF.PAGE_SCRIPT_10;
+    ok("the page script asks for no device; it fetches the retinotopy and the circuit itself, builds BOTH from the units sent, and runs the day with both eyes on five canvases, each day's seeds and lesion as sent, without the page's key",
+        !/requestDevice|gfx\/device/.test(S) && S.includes('const P = await import("/brain/flyDayCpuDay.mjs"), P3 = await import("/brain/flyDayForagePage.mjs"), EP = await import("/brain/flyDayEscapePage.mjs");')
+        && S.includes('retino = await json("/" + a.files.retinotopy), circuit = await json("/" + a.files.circuit);') && S.includes("const both = EP.bothOf({ unitsR: a.units, unitsL: a.unitsL, retino, circuit })")
+        && S.includes("const canvases = { world: mk(480, 270), eye: mk(480, 270), eyeL: mk(480, 270), gf: mk(480, 120), gfL: mk(480, 120) }, days = [];")
+        && S.includes('P.dayOnCpu({ eyes: "both", both, units: a.units, weights: a.weights, kit, k: a.days[i], seeds: a.seeds ? a.seeds[i] : null, middleAt: a.middleAt, ticks: a.ticks,')
+        && S.includes("lesion: a.lesions ? a.lesions[i] : {}, canvases, keyCheck: false,") && S.includes("const kit = await P3.loadKit()")
+        && S.includes('const readouts = Object.fromEntries(["R", "L"].map((s) => [s, { units: both.readouts[s].units.length, DNp02: sum(both.readouts[s].weights.DNp02), DNp11: sum(both.readouts[s].weights.DNp11) }]));')
+        && S.includes("return { r: { days, readouts }, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };"));
+    const d10 = XF.days10Of(false), t10 = XF.days10Of(true);
+    ok("the page's days: 18.2's registered page days 0 to 19 whole, or the try-out's four (stage 4b's two lives on each side, as days 100, 101, 110 and 111) whole; a copy each time", eq(d10, { days: range(0, 19), seeds: null, middleAt: 1000, ticks: null })
+        && eq(t10, { days: [100, 101, 110, 111], seeds: [TRY4B.days[0], TRY4B.days[1], TRY4B.days[0], TRY4B.days[1]], middleAt: 1000, ticks: null }) && (() => { d10.days.push(99); t10.seeds[0].threat = 11; return eq(X.pageDays, range(0, 19)) && eq(RUN.TRYOUT.days[0].seeds, TRY4B.days[0]); })());
+    const WTS = committedWeights().weights, WK = WTS[Wh.DAY_WHOLE.orient.fly], UR = loadUnits("R"), UL = loadUnits("L"), xy = (us) => us.map((u) => ({ x: u.x, y: u.y }));
+    let asked = null, calls = 0;
+    const RO = { R: { units: 31, DNp02: 1159, DNp11: 826 }, L: { units: 42, DNp02: 1395, DNp11: 1054 } }, fake = (a) => ({ days: a.days.map((k, i) => ({ k, seeds: a.seeds ? a.seeds[i] : null, eyes: "both" })), readouts: RO });
+    const kit = (extra = {}) => { let la = 0; return { units: (side) => loadUnits(side), weights: () => WTS, loadavg: () => [0.5 + la++, 0.4, 0.3], cores: () => 4,
+        runPage: async (o) => { asked = o; calls++; return { ok: true, result: { r: fake(o.args), browser: { userAgent: "UA", cores: 4, gpu: false } }, pageErrors: [] }; }, ...extra }; };
+    const t = await XF.runDay10({ tryout: true, kit: kit() });
+    ok("runDay10 sends the try-out's days, the right eye's 57 units and the left's 58, PLASTIC draw 1's weights, the two files' paths, the page script, no launch arguments, the hour's time-out", !!asked && eq(asked.args.days, [100, 101, 110, 111])
+        && eq(asked.args.seeds, XF.days10Of(true).seeds) && asked.args.middleAt === 1000 && asked.args.ticks === null && !("lesions" in asked.args) && eq(asked.args.units, xy(UR)) && eq(asked.args.unitsL, xy(UL)) && UR.length === 57 && UL.length === 58
+        && eq(Array.from(asked.args.weights), Array.from(WK)) && eq(asked.args.files, { retinotopy: X.files.retinotopy, circuit: X.files.circuit }) && asked.script === S && !("launchArgs" in asked) && asked.timeoutMs === XF.DAY_PAGE_TIMEOUT_MS);
+    ok("its file: stage 10's page round, section 18, its registration, a try-out, no device, the browser and the machine, both eyes' units, the middle, no cut, the weights, the read-outs, the page's days", !!t && t.round === "fly-day-stage10" && t.section === 18
+        && eq(t.registration, E.REGISTRATION) && t.path === "page" && t.tryout === true && t.device === null && t.browser.userAgent === "UA" && eq(t.machine, { cores: 4, load: { before: [0.5, 0.4, 0.3], after: [1.5, 0.4, 0.3] } })
+        && eq(t.nUnits, { R: 57, L: 58 }) && t.middleAt === 1000 && t.ticksCut === null && eq(t.weights, Array.from(WK)) && eq(t.readouts, RO) && eq(t.days, fake(XF.days10Of(true)).days) && eq(t.pageErrors, []) && t.skipped === false && t.failed === false);
+    const les = [{ gfCut: true }], other = { days: [111], seeds: [TRY4B.days[1]], middleAt: 20, ticks: 40 };
+    const t2 = await XF.runDay10({ tryout: true, kit: kit(), lesions: les, days: other });
+    ok("on a try-out, the page gate's lesions and other days are sent as given", eq(asked.args.lesions, les) && eq(asked.args.days, [111]) && asked.args.middleAt === 20 && asked.args.ticks === 40 && t2.middleAt === 20 && t2.ticksCut === 40);
+    calls = 0;
+    ok("lesions or other days on the registered run are refused before the page is asked", await athrows(() => XF.runDay10({ tryout: false, kit: kit(), lesions: les }), /a try-out's only/) && await athrows(() => XF.runDay10({ tryout: false, kit: kit(), days: other }), /a try-out's only/) && calls === 0);
+    const src = read("tools/ship/flyDay.mjs"), body = src.slice(src.indexOf("export async function runDay10"), src.indexOf("/** The node re-run of a page run's Giant Fiber"));
+    ok("without --tryout it asks for days10Of(false), the registered page days (read in its text: nothing registered is run here)", body.length > 200 && body.includes("d = days || days10Of(tryout)") && body.includes("tryout = false") && !body.includes("launchArgs") && body.includes("device: null")
+        && src.includes(': o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })'));
+    ok("a skipped page and a failed page are said, not written", (await XF.runDay10({ tryout: true, kit: kit({ runPage: async () => ({ skipped: true, reason: "none" }) }) })).skipped === true
+        && (await XF.runDay10({ tryout: true, kit: kit({ runPage: async () => ({ ok: false, reason: "bad" }) }) })).failed === true && (await XF.runDay10({ tryout: true, kit: kit({ runPage: async () => ({ ok: true, result: {} }) }) })).failed === true);
+    const lines = [], wrote = {}, code = await XF.main(["--stage", "10", "--tryout", "--out", "y.json"], { out: (l) => lines.push(l), err: (l) => lines.push(l), kit: kit(), writeFile: (p, s) => { wrote[p] = s; } });
+    ok("the command writes the file and prints no row", code === 0 && !!wrote["y.json"] && JSON.parse(wrote["y.json"]).round === "fly-day-stage10"
+        && /wrote y\.json: 4 page days with both eyes on the CPU \(TRYOUT: not the registered run\), stage 10, no device asked for; no row is printed here \(tools\/flyDayStage10Agg\.mjs reads it with the node file\)/.test(lines.join("\n")) && !/HOLDS|MISSES|VERDICT/.test(lines.join("\n")));
+    const l2 = [], c2 = await XF.main(["--stage", "10", "--tryout", "--out", "z.json"], { out: (l) => l2.push(l), err: (l) => l2.push(l), kit: kit({ runPage: async () => ({ skipped: true, reason: "no chromium" }) }), writeFile: () => { throw new Error("no write"); } });
+    ok("no browser: exit 3, said as no browser page (stage 10 asks for no device), not as no WebGPU", c2 === 3 && /no browser page here \(stage 10 asks for no device\): no chromium/.test(l2.join("\n")) && !/WebGPU/.test(l2.join("\n")));
+    const l3 = [], c3 = await XF.main(["--stage", "10", "--tryout", "--hardware", "--out", "z.json"], { out: (l) => l3.push(l), err: (l) => l3.push(l), kit: kit() });
+    ok("--hardware with stage 10: refused (exit 2)", c3 === 2 && /asks for no device/.test(l3.join("\n")));
+    const l4 = [], c4 = await XF.main(["--stage", "10", "--tryout", "--out", "w.json"], { out: (l) => l4.push(l), err: (l) => l4.push(l), kit: kit(), writeFile: () => { throw new Error("disk full"); } });
+    ok("a file that cannot be written: exit 1, said", c4 === 1 && /could not write --out w\.json: disk full/.test(l4.join("\n")));
+}
+
+sec("6c. fly-day.html's stage-10 text: the eyes switch on the day, the left eye's canvases, BOTH's words and strip, the day played and measured with both eyes (the page itself is tools/ship/flyDayRun-selfcheck.mjs's 2k)");
+{
+    const html = read("fly-day.html"), script = html.slice(html.indexOf('<script type="module">'));
+    const sw = '<label>eyes <select id="dayEyes"><option value="one">one, the right (stage 8)</option><option value="both">both, with the circuit\'s direction (stage 10)</option></select></label>';
+    const dc = html.indexOf('<span id="dayControls" style="display:none">'), dcEnd = html.indexOf("</span>", html.indexOf(sw));
+    ok("the eyes switch is the day's own control, once, inside the day's controls, one eye first", html.split(sw).length === 2 && dc > 0 && dc < html.indexOf(sw) && html.slice(dc, html.indexOf(sw)).split("<span").length === 2);
+    ok("the left eye's canvases, hidden: the eye 480 by 270 and the fiber 480 by 120, each with its heading", html.includes('<h2 id="h-eyeL" style="display:none">During the threat, with both eyes: the fly\'s left eye, and the frame its looming circuit sees</h2>\n    <canvas id="eyeL" width="480" height="270" style="display:none"></canvas>')
+        && html.includes('<h2 id="h-gfL" style="display:none">During the threat, with both eyes: the left Giant Fiber</h2>\n    <canvas id="gfL" width="480" height="120" style="display:none"></canvas>'));
+    ok("BOTH's words: the side by tens, the mirror, either fiber, the connectome's call by DNp02 and DNp11, the jump along the body's axis with no sideways part, the stand-in, the CPU eye", html.includes('<p id="bothText" style="display:none">With both eyes (stage 10), the day\'s threat comes from the right on days 0 to 9, from the left on days 10 to 19, and so on by tens')
+        && html.includes("the fly jumps when either fiber spikes") && html.includes("cells' synapses onto DNp02 (backward takeoffs) and DNp11 (forward ones)") && html.includes("no lateral DN is modelled, so it has no sideways part")
+        && html.includes("The LC4 cells' motion is LPLC2's measure standing in for LC4's, and the\n       read-out's call is the circuit's, not a measured fly's. It runs on the CPU eye, with or without a card.</p>") && html.includes('<p id="bothStrip" style="display:none"></p>'));
+    ok("the modules and the canvases: flyDayEscape and flyDayEscapePage imported; the five canvases BOTH draws on", script.includes('import * as ES from "/brain/flyDayEscape.mjs";') && script.includes('import * as EP from "/brain/flyDayEscapePage.mjs";')
+        && script.includes('const bothCanvases = { world: el("world"), eye: el("eye"), eyeL: el("eyeL"), gf: el("gf"), gfL: el("gfL") };'));
+    ok("showAct: the left eye's canvases and BOTH's words shown on the day with both eyes only, with the twenty days' measurement; the day's own headings kept; the switch calls it", script.includes('const both = a === "day" && el("dayEyes").value === "both";')
+        && script.includes('for (const id of ["h-eyeL", "eyeL", "h-gfL", "gfL", "bothText", "bothStrip"]) el(id).style.display = both ? "" : "none";') && script.includes('if (both) el("measure").textContent = "Measure the 20 days with both eyes";')
+        && !/el\("h-eye"\)\.textContent = "Through the fly's right eye, and its frame"/.test(script) && script.includes('el("dayEyes").onchange = showAct;'));
+    ok("the strip is the module's (flyDayEscape.ESCAPE.strip)", script.includes('el("bothStrip").textContent = "The threat with both eyes (stage 10): " + ES.ESCAPE.strip;'));
+    ok("BOTH is built once from the retinotopy the page loads (the right eye's units from it, the left's from it) and the circuit's file", script.includes("retino = await res.json(); units = M.latticeUnits(retino, { side: \"R\" }).units.map((u) => ({ x: u.x, y: u.y }));")
+        && script.includes('const res = await fetch("/" + ES.ESCAPE.files.circuit);') && script.includes('const unitsL = M.latticeUnits(retino, { side: "L" }).units.map((u) => ({ x: u.x, y: u.y }));')
+        && script.includes("bothKit = EP.bothOf({ unitsR: units, unitsL, retino, circuit: await res.json() });") && script.includes("if (bothKit) return bothKit;"));
+    const pb = script.indexOf('if (el("dayEyes").value === "both") {   // stage 10'), p1 = script.indexOf('const onCpu = el("eyeKind").value === "cpu", onAct');
+    ok("Play with both eyes: dayOnCpu with eyes both and BOTH's act on the chosen day and lesions, stopped by Stop, without the page's key, before the one-eyed day", pb > 0 && p1 > pb
+        && script.includes('rb = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases: bothCanvases, pace, stop: () => stopped, picture: true, keyCheck: false,\n      eyes: "both", both,'));
+    const mb = script.slice(script.indexOf("async function measureDayBoth() {"), script.indexOf("async function measureDayBoth() {") + 1500);
+    ok("Measure with both eyes: 18.2's twenty page days, intact, each printing its side, call and jump; dispatched before the one-eyed measurements", mb.includes("for (const k of ES.ESCAPE.pageDays) {")
+        && mb.includes('const r = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, canvases: bothCanvases, picture: true, keyCheck: false, eyes: "both", both,') && !/lesion/.test(mb.slice(0, mb.indexOf("onAct")))
+        && script.includes('if (el("act").value === "day" && el("dayEyes").value === "both") { try { await measureDayBoth(); }'));
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    ok("every id is the page's once", ids.length === new Set(ids).size && ["dayEyes", "h-eyeL", "eyeL", "h-gfL", "gfL", "bothText", "bothStrip"].every((x) => ids.includes(x)));
 }
 
 sec("7. the runner's pure parts (tools/flyDayEscapeRun.mjs): its modules, its try-out, its jobs, its arguments and its assembly; nothing is flown");

@@ -87,11 +87,11 @@
     <canvas id="world" width="480" height="270"></canvas>
     <h2 id="h-eye">Through the fly's right eye, and the frame the looming circuit sees</h2>
     <canvas id="eye" width="480" height="270"></canvas>
-    <h2 id="h-eyeL" style="display:none">Through the fly's left eye, and its frame</h2>
+    <h2 id="h-eyeL" style="display:none">During the threat, with both eyes: the fly's left eye, and the frame its looming circuit sees</h2>
     <canvas id="eyeL" width="480" height="270" style="display:none"></canvas>
     <h2 id="h-gf">The Giant Fiber</h2>
     <canvas id="gf" width="480" height="120"></canvas>
-    <h2 id="h-gfL" style="display:none">The left Giant Fiber</h2>
+    <h2 id="h-gfL" style="display:none">During the threat, with both eyes: the left Giant Fiber</h2>
     <canvas id="gfL" width="480" height="120" style="display:none"></canvas>
     <h2 id="h-portrait" style="display:none">The night: the day's record, drawn by a rule</h2>
     <canvas id="portrait" width="720" height="720" style="display:none"></canvas>
@@ -191,7 +191,7 @@ function showAct() {
   // stage 10 (section 18): the day with both eyes, on the CPU eye whichever eye is chosen
   const both = a === "day" && el("dayEyes").value === "both";
   for (const id of ["h-eyeL", "eyeL", "h-gfL", "gfL", "bothText", "bothStrip"]) el(id).style.display = both ? "" : "none";
-  if (both) { el("h-eye").textContent = "Through the fly's right eye, and its frame"; el("h-gf").textContent = "The right Giant Fiber"; el("measure").textContent = "Measure the 20 days with both eyes"; }
+  if (both) el("measure").textContent = "Measure the 20 days with both eyes";   // the day's own headings stay: the right eye's canvases show each act's circuit
 }
 // the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
 function showStealth() {
