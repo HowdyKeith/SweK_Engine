@@ -43,15 +43,19 @@ export function wideScene(P0, job, q = WIDE_RUNS) {
 /** Any such scene's cell values from the answer key: ground, pond and shadow behind, then the tree, the predator and the drops. `only`: just these frames, in order. */
 export function sceneValues(kit, A, { only = null } = {}) {
     const { E } = kit, out = []; for (const k of only || A.rows.keys()) {
-        const { t, P, parts, ball, sky, pond = null, rings = null, shade = null } = A.at(k), lit = sky.light, bd = Y.backdrop(E, { water: A.water, rings: rings && R.ringAges(rings, t), ball: null, mirrored: ball, sky, pond, shade }, P, t);
+        const { t, P, parts, ball, sky, pond = null, rings = null, shade = null, leaves = null } = A.at(k), lit = sky.light, bd = Y.backdrop(E, { water: A.water, rings: rings && R.ringAges(rings, t), ball: null, mirrored: ball, sky, pond, shade, leaves }, P, t);
         const s = parts ? withTree(E, bd, orderParts(parts, P.eye), { ball, lit }) : { values: Y.withBall(E, bd, ball, lit), through: null }; out.push(A.rain ? Y.withRain(E, P, A.rain, t, s.values, { ball, lit, through: s.through }) : s.values);
     } return out;
+}
+/** A flight's line in a record, from its rows and cell values: { ...job, n, from, screens }; spikes count from frame `from`. */
+export function lineOf(job, rows, values, screens, from = 0) {
+    const width = (k) => { const r = rows[Math.min(k, rows.length - 1)]; return r ? Math.round(10 * r.theta) / 10 : null; };
+    return { ...job, n: rows.length, from, screens: Object.fromEntries(Object.entries(screens).map(([name, s]) => [name, Object.fromEntries(Object.entries(readScreen(s, values)).map(([rule, x]) => { const at = spikeFrames(x.spikes); return [rule, { at, wide: at.map(width) }]; }))])) };
 }
 /** One flight read on both screens: { ...job, n, from, screens: { OLD, WIDE: { rule: { at (frames with a spike), wide (the predator's width in each) } } } }. `screens`: { OLD, WIDE } from makeScreen. */
 export function runWide(kit, screens, job) {
     let rows, values; if (job.scene === "dusk") ({ rows, values } = stormValues(kit, { kind: "alone", R: 0, seed: job.seed, storm: STORMS.dusk })); else { const A = wideScene(kit.P, job); rows = A.rows; values = sceneValues(kit, A); }
-    const width = (k) => { const r = rows[Math.min(k, rows.length - 1)]; return r ? Math.round(10 * r.theta) / 10 : null; };
-    return { ...job, n: rows.length, from: job.on === "branch" ? CALM_RUNS.settle : 0, screens: Object.fromEntries(Object.entries(screens).map(([name, s]) => [name, Object.fromEntries(Object.entries(readScreen(s, values)).map(([rule, x]) => { const at = spikeFrames(x.spikes); return [rule, { at, wide: at.map(width) }]; }))])) };
+    return lineOf(job, rows, values, screens, job.on === "branch" ? CALM_RUNS.settle : 0);
 }
 /** The registered flights of section 9.2, in order. */
 export function wideJobs(q = WIDE_RUNS) {

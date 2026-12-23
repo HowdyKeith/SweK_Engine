@@ -4,6 +4,7 @@
 //   node tools/ship/flyWideRun.mjs --read brain/fly_wide.json              the record against the forecasts
 //
 //   ... --overhead --out | --read brain/fly_even.json                     the same for section 10's 220 flights (brain/flyEven.mjs) on its three screens
+//   ... --net --out | --read brain/fly_tree_shade.json                    the same for section 11's 140 flights under the birch's shadow (brain/flyTreeShade.mjs), then its map against rays and three stills on the card in a headless browser
 //
 // The registered flights of the steep dive: 190 flights from the answer key on four worker processes (the branch's at twice the rays), each read on the old screen and the wide one by both rules. It writes the record and prints only how much it ran, so a record can be
 // committed unread; --read scores it. No exports on purpose. Exit: 0 it ran, 2 a bad option.
@@ -15,23 +16,25 @@ import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as T from "../../brain/flyWide.mjs";
 import * as E from "../../brain/flyEven.mjs";
+import * as N from "../../brain/flyTreeShade.mjs";
+import { runInEngineOrigin } from "./webgpuHarness.mjs";
 import { makeKit } from "../../brain/flyRain.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, say = (s) => console.log("[flyWideRun] " + s);
 
-const high = argv.includes("--overhead") || process.env.SWEK_FLYWIDE_WORKER === "overhead", cal = () => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8"));
-const ROUND = high ? { jobs: E.evenJobs, score: E.scoreEven, what: "the dive from overhead and the even screen: brain/FLY_RAIN_WORLD_WIP.md section 10", screens: (k) => E.threeScreens(k.E.eye, k.units, cal()) } : { jobs: T.wideJobs, score: T.scoreWide, what: "the steep dive and the wide screen: brain/FLY_RAIN_WORLD_WIP.md section 9", screens: (k) => ({ OLD: T.makeScreen(k.E.eye, k.units, 0), WIDE: T.makeScreen(k.E.eye, k.units) }) };
+const kind = process.env.SWEK_FLYWIDE_WORKER || (argv.includes("--overhead") ? "overhead" : argv.includes("--net") ? "net" : "wide"), cal = () => JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8"));
+const ROUND = kind === "net" ? { jobs: N.netJobs, rays: N.NET_RUNS.rays, run: N.runNet, score: (f, x) => N.scoreNet(f, x), extra: netExtra, what: "the fly under the birch's shadow: brain/FLY_RAIN_WORLD_WIP.md section 11", screens: (k) => { const { WIDE, EVEN } = E.threeScreens(k.E.eye, k.units, cal()); return { WIDE, EVEN }; } } : kind === "overhead" ? { jobs: E.evenJobs, score: E.scoreEven, what: "the dive from overhead and the even screen: brain/FLY_RAIN_WORLD_WIP.md section 10", screens: (k) => E.threeScreens(k.E.eye, k.units, cal()) } : { jobs: T.wideJobs, score: T.scoreWide, what: "the steep dive and the wide screen: brain/FLY_RAIN_WORLD_WIP.md section 9", screens: (k) => ({ OLD: T.makeScreen(k.E.eye, k.units, 0), WIDE: T.makeScreen(k.E.eye, k.units) }) };
 
 if (process.env.SWEK_FLYWIDE_WORKER) {
-    let screens = null; const kits = new Map(), kitOf = (n) => { if (!kits.has(n)) kits.set(n, makeKit(loadUnits("R"), { rays: n })); return kits.get(n); }; process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } const kit = kitOf(m.job.on === "branch" ? 2 * m.rays : m.rays); screens ??= ROUND.screens(kit); process.send({ i: m.i, row: T.runWide(kit, screens, m.job) }); }); process.send("ready");
+    let screens = null; const kits = new Map(), kitOf = (n) => { if (!kits.has(n)) kits.set(n, makeKit(loadUnits("R"), { rays: n })); return kits.get(n); }; process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } const kit = kitOf(m.job.on === "branch" && !ROUND.run ? 2 * m.rays : m.rays); screens ??= ROUND.screens(kit); process.send({ i: m.i, row: (ROUND.run || T.runWide)(kit, screens, m.job) }); }); process.send("ready");
 } else if (arg("--read")) {
-    const rec = JSON.parse(fs.readFileSync(path.resolve(ENG, arg("--read")), "utf8")), all = ROUND.score(rec.flights);
+    const rec = JSON.parse(fs.readFileSync(path.resolve(ENG, arg("--read")), "utf8")), all = ROUND.score(rec.flights, rec.extra);
     say(`${rec.flights.length} flights at ${rec.rays} rays a cell, ${rec.date}`); for (const [id, r] of Object.entries(all)) say(`${id.padEnd(3)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`);
 } else {
-    const out = arg("--out"), rays = Number(arg("--rays") ?? T.WIDE_RUNS.rays); if (!out || !Number.isInteger(rays) || rays < 4) { say("--out <file> is needed, and --rays a whole number at least 4"); process.exit(2); }
-    const t0 = Date.now(), jobs = ROUND.jobs(), flights = await flyAll(jobs, rays);
-    fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: ROUND.what, date: new Date().toISOString().slice(0, 10), rays, flights }, null, 0).replace(/\},\{"set"/g, "},\n{\"set\"") + "\n");
+    const out = arg("--out"), rays = Number(arg("--rays") ?? ROUND.rays ?? T.WIDE_RUNS.rays); if (!out || !Number.isInteger(rays) || rays < 4) { say("--out <file> is needed, and --rays a whole number at least 4"); process.exit(2); }
+    const t0 = Date.now(), jobs = ROUND.jobs(), flights = await flyAll(jobs, rays), extra = ROUND.extra ? await ROUND.extra() : undefined;
+    fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: ROUND.what, date: new Date().toISOString().slice(0, 10), rays, extra, flights }, null, 0).replace(/\},\{"set"/g, "},\n{\"set\"") + "\n");
     say(`${flights.length} of ${jobs.length} flights ran, ${Math.round((Date.now() - t0) / 1000)} s; written to ${out}, not read here`);
 }
 
@@ -39,9 +42,21 @@ if (process.env.SWEK_FLYWIDE_WORKER) {
 function flyAll(jobs, rays) {
     const rows = new Array(jobs.length), n = Math.min(4, Math.max(1, os.cpus().length)); let next = 0, live = n;
     return new Promise((done, fail) => { for (let k = 0; k < n; k++) {
-        const w = fork(fileURLToPath(import.meta.url), [], { env: { ...process.env, SWEK_FLYWIDE_WORKER: high ? "overhead" : "1" } });
+        const w = fork(fileURLToPath(import.meta.url), [], { env: { ...process.env, SWEK_FLYWIDE_WORKER: kind } });
         w.on("message", (m) => { if (m !== "ready") rows[m.i] = m.row; if (next < jobs.length) { const i = next++; w.send({ i, job: jobs[i], rays }); } else w.send("end"); });
         w.on("exit", (code) => { if (code) fail(new Error("a worker ended with " + code)); else if (--live === 0) done(rows); });
     } });
 }
 
+
+/** Section 11's T8 and T9: the map against rays, and three moments of the first seed drawn by the card against the answer key at 1024 looks a cell. */
+async function netExtra() {
+    const fine = makeKit(loadUnits("R"), { rays: 1024 }), jobs = N.netJobs(), stills = N.NET_RUNS.stills.map(([set, U, k]) => [`${set} at ${U} m/s`, jobs.find((j) => j.set === set && j.U === U && j.net), k]), round = (x) => Math.round(1000 * x) / 1000;
+    const script = `async (a) => {
+        const { requestDevice } = await import("/gfx/device.js"), F = await import("/brain/flyEyeView.mjs"), V = await import("/brain/flyEngineView.mjs"), C = await import("/brain/flyRainCard.mjs"), N = await import("/brain/flyTreeShade.mjs");
+        const cv = document.createElement("canvas"); cv.width = cv.height = 64; const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true }), errs = []; dev.gpu.addEventListener("uncapturederror", (e) => errs.push(String(e.error.message).slice(0, 300)));
+        const E = await C.createRainEye({ gpu: dev.gpu, eye: F.makeEye() }), still = []; for (const [, j, k] of a.stills) still.push(Array.from((await C.cardScene(E, N.netScene(V.makePose(), j), { only: [k] })).values[0])); E.destroy(); dev.destroy(); return { errs, still };
+    }`;
+    const r = await runInEngineOrigin({ engineRoot: ENG, script, args: { stills }, timeoutMs: 600000 }); if (!r.ok) throw new Error("the card part did not run: " + r.reason + " " + (r.pageErrors || []).join(" | ")); if (r.result.errs.length) throw new Error("the device reported errors: " + r.result.errs.join(" | "));
+    const still = stills.map(([what, job, k], i) => { const v = T.sceneValues(fine, N.netScene(fine.P, job), { only: [k] })[0], d = r.result.still[i].map((x, c) => 255 * Math.abs(x - v[c])); return { what, frame: k, mean: round(d.reduce((a, b) => a + b, 0) / d.length), most: round(Math.max(...d)) }; }); return { map: N.mapApart(fine.P), card: { still } };
+}

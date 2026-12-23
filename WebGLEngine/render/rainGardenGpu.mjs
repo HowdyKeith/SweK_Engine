@@ -8,6 +8,7 @@ import { GARDEN, GRID, RING_GRID, RING_WORDS, DIFFUSE_REFLECT, TRAPPED, makeWate
 import { TREE, PART, SLABS, orderParts, slabOf } from "../world/swayTree.mjs";
 import { CLOUDS } from "../world/cloudSky.mjs";
 import { POND } from "../world/pondWater.mjs";
+import { SHADE, SHADE_WORDS, LEVEL_AT } from "../world/treeShade.mjs";
 import { FACES } from "./cubeBake.js";
 
 const G = GARDEN, C = CLOUDS, O = POND, f = (x) => { const s = String(x); return /[.e]/.test(s) ? s : s + ".0"; }, v3 = (a) => `vec3f(${a.map(f).join(", ")})`;
@@ -15,7 +16,7 @@ const G = GARDEN, C = CLOUDS, O = POND, f = (x) => { const s = String(x); return
 export const STREAK = Object.freeze({ segments: 6, leastHalfPx: 0.6 });
 /** The extra bodies a person's view may show and the fly never does (its own body): at most this many spheres. */
 export const MAX_BODIES = 6;
-export const VIEW_FLOATS = 56 + 8 * MAX_BODIES + 4 * POND.waves;
+export const VIEW_FLOATS = 60 + 8 * MAX_BODIES + 4 * POND.waves;
 
 // a box's 36 corners, each side's two triangles wound the same way seen from outside
 function boxCorners() { const out = []; for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const b = (a + 1) % 3, c = (a + 2) % 3; for (const [u, v] of s > 0 ? [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] : [[-1, -1], [1, 1], [1, -1], [-1, -1], [-1, 1], [1, 1]]) { const p = [0, 0, 0]; p[a] = s; p[b] = u; p[c] = v; out.push(v3(p)); } } return out.join(", "); }
@@ -23,10 +24,11 @@ function boxCorners() { const out = []; for (let a = 0; a < 3; a++) for (const s
 /** The world in WGSL, shared by all passes. */
 export const WORLD_WGSL = /* wgsl */ `
 struct Body { at: vec4f, col: vec4f };
-struct View { eye: vec3f, ang: f32, fwd: vec3f, t: f32, right: vec3f, least: f32, up: vec3f, wetOn: f32, ball: vec4f, ringsOn: f32, gain: f32, exposure: f32, bodies: f32, light: vec4f, body: array<Body, ${MAX_BODIES}>, flash: vec4f, wind: vec4f, sky: array<vec4f, 3>, pond: vec4f, waves: array<vec4f, ${O.waves}>, caster: vec4f };   // caster: the ball that throws a shadow (radius 0: none); pond: whether there is one, then the open sky's light and the sun's that it takes from; waves: each ripple's k along x and z (per cm), its slope, its phase; sky: whether there are clouds, the noise where they begin, the open sky's light, the sun's; the way to the sun, how grey; what part of the low sheet and of the veil is overhead; wind: how far (cm, along x and z) a drop drifts in the frame; light: a flash's cloud, ground, glow and the channel's height as an angle; flash: the way it stands (x, z), how white its channel and its branches are
+struct View { eye: vec3f, ang: f32, fwd: vec3f, t: f32, right: vec3f, least: f32, up: vec3f, wetOn: f32, ball: vec4f, ringsOn: f32, gain: f32, exposure: f32, bodies: f32, light: vec4f, body: array<Body, ${MAX_BODIES}>, flash: vec4f, wind: vec4f, sky: array<vec4f, 3>, pond: vec4f, waves: array<vec4f, ${O.waves}>, caster: vec4f, canopy: vec4f };   // canopy: the corner of the tree's shadow map (x, z), the sun's light it takes from (0: no shadow); caster: the ball that throws a shadow (radius 0: none); pond: whether there is one, then the open sky's light and the sun's that it takes from; waves: each ripple's k along x and z (per cm), its slope, its phase; sky: whether there are clouds, the noise where they begin, the open sky's light, the sun's; the way to the sun, how grey; what part of the low sheet and of the veil is overhead; wind: how far (cm, along x and z) a drop drifts in the frame; light: a flash's cloud, ground, glow and the channel's height as an angle; flash: the way it stands (x, z), how white its channel and its branches are
 @group(0) @binding(0) var<uniform> V: View;
 @group(0) @binding(1) var<storage, read> film: array<f32>;
 @group(0) @binding(2) var<storage, read> rings: array<vec4f>;
+@group(0) @binding(3) var<storage, read> leaves: array<f32>;   // world/treeShade.mjs's map, level after level
 fn smooth1(t: f32) -> f32 { return t * t * (3.0 - 2.0 * t); }
 fn hash3(a: i32, b: i32, c: i32) -> f32 {
     var h = (bitcast<u32>(a) * 0x8da6b343u) ^ (bitcast<u32>(b) * 0xd8163841u) ^ (bitcast<u32>(c) * 0xcb1ab31fu);
@@ -102,9 +104,16 @@ fn lowAt(x: f32, z: f32, foot: f32) -> f32 { return smooth1(clamp((0.5 - fbm(x, 
 fn shoreAt(x: f32, z: f32, foot: f32) -> f32 { let u = (x - ${f(O.at[0])}) / ${f(O.half[0])}; let v = (z - ${f(O.at[1])}) / ${f(O.half[1])}; return ${f(O.half[1])} * (1.0 - sqrt(u * u + v * v) + ${f(O.wobble)} * (fbm(x, z, ${O.wobbleSeed}, 2, ${f(O.wobbleWave)}, foot) - 0.5)); }
 fn ballLinear(ny: f32) -> vec3f { return ${v3(G.ballAlbedo)} * (${f(G.zenith * (7 / 9))} * (0.5 + 0.5 * ny) * 0.9 + 0.02) * (1.0 + V.light.y); }
 fn hitFrom(b: vec4f, eye: vec3f, d: vec3f) -> f32 { if (b.w <= 0.0) { return -1.0; } let o = eye - b.xyz; let h = dot(o, d); let q = h * h - (dot(o, o) - b.w * b.w); if (q < 0.0) { return -1.0; } let s = -h - sqrt(q); if (s > 0.0) { return s; } return -1.0; }
+fn sunHidden(x: f32, z: f32, foot: f32) -> f32 {
+    if (V.caster.w <= 0.0) { return 0.0; } let v = V.caster.xyz - vec3f(x, 0.0, z); let r = V.caster.w; let s = dot(v, V.sky[1].xyz); if (s <= 0.0) { return 0.0; } let w = max(max(${f(C.sunR)} * s, foot / 2.0), 1e-6); let k = w / r; return clamp((r + w - length(v - s * V.sky[1].xyz)) / (2.0 * w), 0.0, 1.0) * select(6.0 * k / ((1.0 + k) * (1.0 + k) * (1.0 + k)), 1.0 / (1.0 + k * k / 3.0), k < 1.0);
+}
+fn leafAt(l: i32, i: i32, j: i32) -> f32 { let m = ${SHADE.n} >> u32(l); if (i < 0 || j < 0 || i >= m || j >= m) { return 1.0; } var at = array<i32, ${SHADE.levels}>(${LEVEL_AT.slice(0, SHADE.levels).join(", ")}); return leaves[at[l] + j * m + i]; }
+fn leafLevel(l: i32, x: f32, z: f32) -> f32 { let c = ${f(SHADE.cell)} * f32(1 << u32(l)); let u = vec2f(x - V.canopy.x, z - V.canopy.y) / c - 0.5; let i = vec2i(floor(u)); let a = u - floor(u); return mix(mix(leafAt(l, i.x, i.y), leafAt(l, i.x + 1, i.y), a.x), mix(leafAt(l, i.x, i.y + 1), leafAt(l, i.x + 1, i.y + 1), a.x), a.y); }
+fn leafLost(x: f32, z: f32, foot: f32) -> f32 {
+    if (V.canopy.z <= 0.0) { return 0.0; } let l = clamp(log2(max(foot, 1e-6) / ${f(SHADE.cell)}), 0.0, ${f(SHADE.levels - 1)}); let a = i32(floor(l)); var p = leafLevel(a, x, z); let t = l - floor(l); if (t > 0.0) { p = mix(p, leafLevel(a + 1, x, z), t); } if (p >= 1.0) { return 0.0; } return V.canopy.z * (1.0 - p) * (1.0 - sunHidden(x, z, foot));
+}
 fn shade(x: f32, z: f32, foot: f32) -> f32 {
-    if (V.caster.w <= 0.0) { return 0.0; } let v = V.caster.xyz - vec3f(x, 0.0, z); let r = V.caster.w; let q = dot(v, v); var lost = V.pond.z * clamp(v.y * r * r / (q * sqrt(q)), 0.0, 1.0); let s = dot(v, V.sky[1].xyz);
-    if (V.pond.w > 0.0 && s > 0.0) { let w = max(max(${f(C.sunR)} * s, foot / 2.0), 1e-6); let k = w / r; lost += V.pond.w * clamp((r + w - length(v - s * V.sky[1].xyz)) / (2.0 * w), 0.0, 1.0) * select(6.0 * k / ((1.0 + k) * (1.0 + k) * (1.0 + k)), 1.0 / (1.0 + k * k / 3.0), k < 1.0); } return lost;
+    var lost = leafLost(x, z, foot); if (V.caster.w <= 0.0) { return lost; } let v = V.caster.xyz - vec3f(x, 0.0, z); let r = V.caster.w; let q = dot(v, v); lost += V.pond.z * clamp(v.y * r * r / (q * sqrt(q)), 0.0, 1.0); if (V.pond.w > 0.0) { lost += V.pond.w * sunHidden(x, z, foot); } return lost;
 }
 fn waterColour(x: f32, z: f32, d: vec3f, dist: f32, soil: vec3f, edge: f32, light: f32) -> vec3f {
     let h = d.xz / max(1e-6, length(d.xz)); let across = dist * V.ang; let along = across / max(1e-3, -d.y); let near = clamp(edge / ${f(O.calmShore)}, 0.0, 1.0); var g = ringSlopeAt(x, z, across / sqrt(max(1e-3, -d.y))); var lost = 0.0;
@@ -219,13 +228,13 @@ export function cameraFrame(eye, target, fovDeg, aspect) {
     const fwd = unit(sub(target, eye)), r = unit(cross(fwd, [0, 1, 0])), u = cross(r, fwd), h = Math.tan((fovDeg * Math.PI) / 360); return { eye, fwd, right: r.map((x) => x * h * aspect), up: u.map((x) => x * h) };
 }
 /** One view's uniform words. `px` is the picture's height in pixels; the look's angle is one pixel's at the middle. */
-export function viewWords(frame, eye, px, { t = 0, ball = null, wet = false, rings = false, gain = 1, exposure = G.exposure, bodies = [], flash = null, wind = null, sky = null, pond = null, shade = null } = {}) {
+export function viewWords(frame, eye, px, { t = 0, ball = null, wet = false, rings = false, gain = 1, exposure = G.exposure, bodies = [], flash = null, wind = null, sky = null, pond = null, shade = null, leaves = null } = {}) {
     if (bodies.length > MAX_BODIES) throw new Error(`viewWords: ${bodies.length} bodies -- at most ${MAX_BODIES}`);
     const ang = (2 * Math.hypot(...frame.up)) / px, w = new Float32Array(VIEW_FLOATS);
     w.set([...eye, ang, ...frame.fwd, t, ...frame.right, STREAK.leastHalfPx * ang, ...frame.up, wet ? 1 : 0, ...(ball ? [...ball.c, ball.r] : [0, 0, 0, 0]), rings ? 1 : 0, gain, exposure, bodies.length]);
     bodies.forEach((b, i) => w.set([...b.c, b.r, ...b.colour, b.shine || 0], 28 + 8 * i)); if (flash) { w.set([flash.cloud, flash.ground, flash.glow, flash.top], 24); w.set([flash.u[0], flash.u[1], flash.line, flash.branches], 28 + 8 * MAX_BODIES); } if (wind) w.set([wind[0] * exposure, wind[1] * exposure], 32 + 8 * MAX_BODIES);
     if (sky) { const S = sky.sky; w[25] += sky.light - 1; w.set([1, S.edge, S.open, S.sun, ...S.sunDir, S.grey, ...sky.low, ...sky.veil], 36 + 8 * MAX_BODIES); }
-    if (pond) { const at = 48 + 8 * MAX_BODIES; w[at] = 1; pond.pond.waves.forEach((q, i) => w.set([q.kx, q.kz, q.a, pond.phases[i]], at + 4 + 4 * i)); } if (shade) { w.set([shade.open, shade.sun], 50 + 8 * MAX_BODIES); w.set([...shade.ball.c, shade.ball.r], VIEW_FLOATS - 4); } return w;
+    if (pond) { const at = 48 + 8 * MAX_BODIES; w[at] = 1; pond.pond.waves.forEach((q, i) => w.set([q.kx, q.kz, q.a, pond.phases[i]], at + 4 + 4 * i)); } if (shade) { w.set([shade.open, shade.sun], 50 + 8 * MAX_BODIES); w.set([...shade.ball.c, shade.ball.r], VIEW_FLOATS - 8); } if (leaves) w.set([leaves.map.x0, leaves.map.z0, leaves.sun], VIEW_FLOATS - 4); return w;
 }
 /** The drops' words put in the order the tree's slabs are drawn in, far to near, for an eye: { first, count } a slab. */
 export function orderDrops(words, n, eye, out) { const slab = new Uint8Array(n), first = new Uint32Array(SLABS), count = new Uint32Array(SLABS), next = new Uint32Array(SLABS); for (let i = 0; i < n; i++) count[slab[i] = slabOf(Math.hypot(words[5 * i] - eye[0], words[5 * i + 1] - eye[1], words[5 * i + 2] - eye[2]))]++; let at = 0; for (let s = SLABS - 1; s >= 0; s--) { first[s] = next[s] = at; at += count[s]; } for (let i = 0; i < n; i++) { const o = 5 * next[slab[i]]++; for (let k = 0; k < 5; k++) out[o + k] = words[5 * i + k]; } return { first, count }; }
@@ -233,10 +242,11 @@ export function orderDrops(words, n, eye, out) { const slab = new Uint8Array(n),
 export function dropWords(rain, t, exposure = G.exposure, out = null) { const n = rain ? rain.n : 0, w = out && out.length >= 5 * n ? out : new Float32Array(5 * Math.max(1, n)), p = {}; for (let i = 0; i < n; i++) { dropAt(rain, i, t, p); w[5 * i] = p.x; w[5 * i + 1] = p.y; w[5 * i + 2] = p.z; w[5 * i + 3] = rain.D[i] / 20; w[5 * i + 4] = rain.v[i] * exposure; } return w; }
 
 /**
- * createRainGarden({ gpu, size (of a face), U }) -> { faces: six { view }, setWorld({ water, rings, rain, t, exposure, flash, tree, sky, pond, shade }), encodeFaces(enc, eye, opts), encodeView(enc, view, format, frame, px, opts), destroy() }.
+ * createRainGarden({ gpu, size (of a face), U }) -> { faces: six { view }, setWorld({ water, rings, rain, t, exposure, flash, tree, sky, pond, shade, leaves }), encodeFaces(enc, eye, opts), encodeView(enc, view, format, frame, px, opts), destroy() }.
  * `flash` is world/stormLight.mjs's lightAt for the frame with the flash's own `segs` beside it ({ ...lightAt(f, t, t + 0.01), segs: f.segs }), or null.
  * `sky` is world/cloudSky.mjs's skyAtTime for the frame, or null for the plain overcast.
  * `pond` is world/pondWater.mjs's pondAtTime for the frame, or null.
+ * `shade` and `leaves` are the predator's shadow (world/ballShadow.mjs's shadeOf) and the tree's (world/treeShade.mjs's treeShade), or null.
  * `tree` is world/swayTree.mjs's poseTree for the frame, or null. It is put in order for the eye that looks, so the fly's faces and a person's view each have their own copy, and the rain is drawn between its slabs.
  * setWorld uploads what moved (t, the world's time, is needed with rain or rings); the opts of the two encoders are viewWords' ({ t, ball, gain, exposure, bodies }). Throws by name on a shader that does not compile.
  */
@@ -244,7 +254,7 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
     if (!gpu || typeof gpu.createShaderModule !== "function") throw new Error("createRainGarden: gpu is not a GPUDevice");
     if (!Number.isInteger(size) || size < 8) throw new Error(`createRainGarden: size ${size} -- a whole number, at least 8`);
     const mods = {}; for (const [id, code] of [["back", BACK_WGSL], ["rain", RAIN_WGSL], ["bolt", BOLT_WGSL], ["tree", TREE_WGSL]]) { const m = gpu.createShaderModule({ code }), bad = (await m.getCompilationInfo()).messages.filter((x) => x.type === "error"); if (bad.length) throw new Error(`createRainGarden: the ${id} shader did not compile: ` + bad.map((x) => `${x.lineNum}:${x.linePos} ${x.message}`).join(" | ")); mods[id] = m; }
-    const both = 3, layout = gpu.createBindGroupLayout({ entries: [{ binding: 0, visibility: both, buffer: { type: "uniform" } }, { binding: 1, visibility: both, buffer: { type: "read-only-storage" } }, { binding: 2, visibility: both, buffer: { type: "read-only-storage" } }] }), pl = gpu.createPipelineLayout({ bindGroupLayouts: [layout] }), pipes = new Map();
+    const both = 3, layout = gpu.createBindGroupLayout({ entries: [{ binding: 0, visibility: both, buffer: { type: "uniform" } }, { binding: 1, visibility: both, buffer: { type: "read-only-storage" } }, { binding: 2, visibility: both, buffer: { type: "read-only-storage" } }, { binding: 3, visibility: both, buffer: { type: "read-only-storage" } }] }), pl = gpu.createPipelineLayout({ bindGroupLayouts: [layout] }), pipes = new Map();
     const pipesFor = (format) => {
         if (!pipes.has(format)) pipes.set(format, {
             back: gpu.createRenderPipeline({ layout: pl, vertex: { module: mods.back, entryPoint: "vs" }, fragment: { module: mods.back, entryPoint: "fs", targets: [{ format }] }, primitive: { topology: "triangle-list" } }),
@@ -258,10 +268,10 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
         return pipes.get(format);
     };
     const made = [], buf = (bytes, usage) => { const b = gpu.createBuffer({ size: bytes, usage: usage | U.COPY_DST }); made.push(b); return b; };
-    const filmBuf = buf(GRID * GRID * 4, U.STORAGE), ringBuf = buf(RING_WORDS * 4, U.STORAGE), views = Array.from({ length: 7 }, () => buf(VIEW_FLOATS * 4, U.UNIFORM));
-    const binds = views.map((b) => gpu.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: b } }, { binding: 1, resource: { buffer: filmBuf } }, { binding: 2, resource: { buffer: ringBuf } }] }));
+    const filmBuf = buf(GRID * GRID * 4, U.STORAGE), ringBuf = buf(RING_WORDS * 4, U.STORAGE), leafBuf = buf(SHADE_WORDS * 4, U.STORAGE), views = Array.from({ length: 7 }, () => buf(VIEW_FLOATS * 4, U.UNIFORM));
+    const binds = views.map((b) => gpu.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: b } }, { binding: 1, resource: { buffer: filmBuf } }, { binding: 2, resource: { buffer: ringBuf } }, { binding: 3, resource: { buffer: leafBuf } }] }));
     const FACE = "rgba16float", faces = Array.from({ length: 6 }, () => { const x = gpu.createTexture({ size: [size, size], format: FACE, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING | T.COPY_SRC }); made.push(x); return { gpu: x, view: x.createView() }; });
-    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, bolts = [0, 1].map(() => ({ buf: null, room: 0, n: 0, shown: null })), words = null, ages = new Float32Array(RING_WORDS), tree = null, wind = null, clouds = null, pool = null, dark = null;
+    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, bolts = [0, 1].map(() => ({ buf: null, room: 0, n: 0, shown: null })), words = null, ages = new Float32Array(RING_WORDS), tree = null, wind = null, clouds = null, pool = null, dark = null, net = null;
     const stands = [0, 1].map(() => ({ buf: null, room: 0, words: null, tree: null, drops: null, dropRoom: 0, dropWords: null, rain: null }));
     const putBolt = (b, segs) => { b.n = segs ? segs.length / 8 : 0; if (b.n && segs !== b.shown) { if (b.n > b.room) { if (b.buf) b.buf.destroy(); b.room = b.n; b.buf = gpu.createBuffer({ size: b.room * 32, usage: U.VERTEX | U.COPY_DST }); } gpu.queue.writeBuffer(b.buf, 0, segs); b.shown = segs; } return b; };
     // the tree and the drops, in order for this eye, in this eye's own buffers
@@ -277,17 +287,17 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
     };
     return {
         size, faces, get drops() { return drops; },
-        setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure, flash: lit = null, tree: standing = null, sky = null, pond = null, shade = null } = {}) {
+        setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure, flash: lit = null, tree: standing = null, sky = null, pond = null, shade = null, leaves = null } = {}) {
             if ((rings || (rain && rain.n)) && !Number.isFinite(t)) throw new Error("setWorld: rain and rings need t, the world's time in seconds (without it nothing would show, and nothing would say so)");
             wet = !!water; ringsOn = !!rings; if (water) gpu.queue.writeBuffer(filmBuf, 0, water); if (rings) gpu.queue.writeBuffer(ringBuf, 0, ringAges(rings, t, ages));
-            if (standing && (!(standing instanceof Float32Array) || standing.length % PART || !standing.length)) throw new Error("setWorld: tree -- world/swayTree.mjs's poseTree"); flash = lit; tree = standing; clouds = sky; pool = pond; dark = shade; wind = rain ? rain.wind || null : null;
+            if (standing && (!(standing instanceof Float32Array) || standing.length % PART || !standing.length)) throw new Error("setWorld: tree -- world/swayTree.mjs's poseTree"); flash = lit; tree = standing; clouds = sky; pool = pond; dark = shade; net = leaves; if (net) gpu.queue.writeBuffer(leafBuf, 0, net.map.words); wind = rain ? rain.wind || null : null;
             drops = rain ? rain.n : 0; if (!drops) return;
             if (drops > dropRoom) { if (dropBuf) dropBuf.destroy(); dropRoom = Math.ceil(drops * 1.25); dropBuf = gpu.createBuffer({ size: dropRoom * 20, usage: U.VERTEX | U.COPY_DST }); words = new Float32Array(5 * dropRoom); }
             gpu.queue.writeBuffer(dropBuf, 0, dropWords(rain, t, exposure, words), 0, 5 * drops);
         },
-        encodeFaces(enc, eye, opts = {}) { const bolt = flash && putBolt(bolts[0], flash.segs), stand = tree && putTree(stands[0], eye); FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, wind, sky: clouds, pond: pool, shade: dark, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i], bolt, stand); }); },
+        encodeFaces(enc, eye, opts = {}) { const bolt = flash && putBolt(bolts[0], flash.segs), stand = tree && putTree(stands[0], eye); FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, wind, sky: clouds, pond: pool, shade: dark, leaves: net, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i], bolt, stand); }); },
         /** A person's view. opts.flash, given (or null), is the light in this view instead of the world's: a screen cannot show 10 ms, so a page holds a flash and lets it fade. Its channel has a buffer of its own. */
-        encodeView(enc, view, format, frame, px, opts = {}) { const lit = opts.flash === undefined ? flash : opts.flash; gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash: lit, wind, sky: clouds, pond: pool, shade: dark })); draw(enc, view, format, binds[6], lit && putBolt(bolts[1], lit.segs), tree && putTree(stands[1], frame.eye)); },
+        encodeView(enc, view, format, frame, px, opts = {}) { const lit = opts.flash === undefined ? flash : opts.flash; gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash: lit, wind, sky: clouds, pond: pool, shade: dark, leaves: net })); draw(enc, view, format, binds[6], lit && putBolt(bolts[1], lit.segs), tree && putTree(stands[1], frame.eye)); },
         destroy() { for (const x of made) x.destroy(); if (dropBuf) dropBuf.destroy(); for (const b of bolts) if (b.buf) b.buf.destroy(); for (const b of stands) { if (b.buf) b.buf.destroy(); if (b.drops) b.drops.destroy(); } },
     };
 }

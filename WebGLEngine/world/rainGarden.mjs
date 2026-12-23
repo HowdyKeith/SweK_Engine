@@ -153,8 +153,8 @@ export function glowAt(L, d) {
 export const skyLit = (d, t, foot, L) => { const s = skyAt(d[0], d[1], d[2], t, foot); return L ? s * (1 + L.cloud) + G.zenith * (7 / 9) * L.glow * glowAt(L, d) : s; };
 /** The light on the ground and on what stands there, 1 for the plain overcast: the clouds' (W.sky, world/cloudSky.mjs's skyAtTime) and a flash's. */
 export const lightOn = (W) => (W.sky ? W.sky.light : 1) + (W.flash ? W.flash.ground : 0);
-/** The same at a place on the ground, for a look `foot` cm across: less what W.shade (world/ballShadow.mjs's shadeOf) takes. */
-export const lightAt = (W, x, z, foot) => lightOn(W) - (W.shade ? W.shade.lost(x, z, foot) : 0);
+/** The same at a place on the ground, for a look `foot` cm across: less what W.shade (world/ballShadow.mjs's shadeOf) and W.leaves (world/treeShade.mjs's treeShade) take. */
+export const lightAt = (W, x, z, foot) => lightOn(W) - (W.shade ? W.shade.lost(x, z, foot) : 0) - (W.leaves ? W.leaves.lost(x, z, foot, W.shade) : 0);
 /** The sky's linear colour in direction d: W.sky's clouds with a flash in them, or the plain overcast. */
 export function skyColour(W, d, t, foot) { if (!W.sky) { const s = skyLit(d, t, foot, W.flash); return G.skyTint.map((k) => s * k); } const c = W.sky.colour(d, foot), L = W.flash; if (!L) return c; const g = G.zenith * (7 / 9) * L.glow * glowAt(L, d); return c.map((x, k) => x * (1 + L.cloud) + g * G.skyTint[k]); }
 /** The dry soil's albedo at a place, linear [r, g, b]: earth of several shades, with moss, and a grit of a few millimetres. */
@@ -196,7 +196,7 @@ export const ballColour = (ny, lit = 1) => ballLinear(ny, lit).map(encode);
 export function ballLinear(ny, lit = 1) { const e = (G.zenith * (7 / 9) * (0.5 + 0.5 * ny) * 0.9 + 0.02) * lit; return [0, 1, 2].map((k) => G.ballAlbedo[k] * e); }
 /**
  * THE ANSWER KEY: the stored colour along unit direction `d` from `eye` at time `t`, without the falling drops (they are a fraction of a pixel and a fraction of a frame: brain/flyRain.mjs and the card's streaks add them).
- * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null), sky (world/cloudSky.mjs's skyAtTime, or none for the plain overcast), flash, pond (world/pondWater.mjs's pondAtTime, or none), mirrored (a predator that only the pond shows), shade (world/ballShadow.mjs's shadeOf, or none) }; `ang` is the angle in radians the look covers.
+ * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null), sky (world/cloudSky.mjs's skyAtTime, or none for the plain overcast), flash, pond (world/pondWater.mjs's pondAtTime, or none), mirrored (a predator that only the pond shows), shade (world/ballShadow.mjs's shadeOf, or none), leaves (world/treeShade.mjs's treeShade, or none) }; `ang` is the angle in radians the look covers.
  */
 export function look(W, eye, d, ang, t = 0) {
     const g = d[1] < 0 ? Math.min(G.farthest, -eye[1] / d[1]) : Infinity, b = hitBall(W.ball, eye, d);
