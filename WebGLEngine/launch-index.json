@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 532,
+  "page": 533,
   "demo": 49,
   "builtin": 38
  },
@@ -1428,6 +1428,14 @@
   },
   {
    "kind": "page",
+   "id": "fingerspell.html",
+   "display": "Fingerspell",
+   "href": "/fingerspell.html",
+   "section": "Avatars",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fire-demo.html",
    "display": "Fire Demo",
    "href": "/fire-demo.html",
@@ -2775,7 +2783,7 @@
    "id": "pinball-brain.html",
    "display": "Pinball Brain",
    "href": "/pinball-brain.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -4055,7 +4063,7 @@
    "id": "vpinball.html",
    "display": "Vpinball",
    "href": "/vpinball.html",
-   "section": "Recent New Pages",
+   "section": "Opt-in: somebody else's work",
    "collision": false
   },
   {

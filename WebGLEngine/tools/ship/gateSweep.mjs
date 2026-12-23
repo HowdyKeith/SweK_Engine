@@ -17546,6 +17546,23 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the gate of render/handPose.mjs and the camera half of finger-layer.html, run alone through node tools/ship/sweepRotation.mjs --gate handPose-selfcheck --cap-s 600 --write " +
             "on 2026-12-23, exit 0, 14326 ms. Sabotaged 28 ways in its own header, 28 red.",
     }),
+    since672: Object.freeze({
+        at: "the raised arm and the manual alphabet, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/fingerspell-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([
+            "tools/ship/handPose-selfcheck.mjs (render/armPose.mjs: the arm a camera's hand raises and the wrist it turns, seven rows and 17 sabotages more; 45 in its header, 45 red)",
+        ]),
+        elsewhere: Object.freeze([
+            Object.freeze({ gate: "tools/ship/tslRace-selfcheck.mjs", was: "red", now: "green",
+                why: "red four runs of four on this branch and green twice on main, and neither was the reason: its page row wants one picture in six to name a Chaos ship, and 25 pictures on each tree " +
+                     "named one in 5 and in 4. At one in five, six pictures miss about one run in four. It takes up to forty now; with the pick broken it is still red, forty zeros." }),
+        ]),
+        verdict: "the gate of render/fingerspell.mjs and fingerspell.html (the American manual alphabet on the character's hand) and the widened gate of the camera's hand, each run alone through " +
+            "node tools/ship/sweepRotation.mjs --gate <name> --cap-s 600 --write on 2026-12-23, exit 0, 12102 ms and 19120 ms. fingerspell-selfcheck is sabotaged 29 ways in its own header, 29 red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 532,
+ "count": 533,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1229,6 +1229,13 @@
    "p": 0
   },
   {
+   "f": "fingerspell.html",
+   "t": "SweK &middot; Fingerspelling",
+   "d": "Type a word and a character spells it with its hand, letter by letter, in the American manual alphabet. Either hand, any speed, and the view the signer has.",
+   "g": "avatars",
+   "p": 0
+  },
+  {
    "f": "fire-demo.html",
    "t": "SweK &middot; Fire Demo",
    "d": "",
@@ -2408,7 +2415,7 @@
    "f": "pinball-brain.html",
    "t": "Pinball brain",
    "d": "An original pinball table the SweK brain trains on: play it with the Shift keys, or watch the scripted player or the trained brain.",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
