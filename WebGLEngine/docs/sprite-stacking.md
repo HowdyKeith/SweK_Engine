@@ -1288,3 +1288,7 @@ The second run was asked for only to name the stray pixels; the registered card 
 **The unfixed card counts moved too:** exact 16,047 to 16,056, Q 16,318 to 16,330, 4Q 15,382 to 15,385, and 5, 7 and 3 of those pixels are not edge pixels, where the first run (and Round P's, whose totals are the same) had none. The places change from run to run. The sandbox has never shown one.
 **Reading (an inference; one pixel was seen in full):** a bit is now and then changed in memory on Greener, in the frames themselves or in their copies. A bad memory module, or memory or a processor run too fast, does that. A memory test decides it; this gate cannot. Both fixes left 0 on the card in both runs, so TV4 is not touched.
 The gate is NOT loosened: red on Greener for this reason is a true report about Greener. It costs 20.9 percent for both fixes and 2.7 for the tie-break in this run (21.2 and 4.7 before).
+
+### 21.13 Keith's look, and where the round ends (2026-12-23)
+Keith, on the Intel laptop: "i dont think i saw any flickering on the intel laptop". No answer line of the six questions came with it, so **TD1 is NOT READ** (the row needs all six), and the laptop is not the GTX 1080. It is still the only look there is since the page existed, and it gives no reason to pay for a fix. **Both fixes stay off unless asked for**: the tie-break for about 3 to 5 percent, both for about 21,
+in `render/spriteStackTieThree.js`, for a scene where someone does see it. After Round P's walk, with its red marks on by default, Keith's words were "i think there was flicker".
