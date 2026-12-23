@@ -37,7 +37,7 @@ import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.
 import { timestampWrites, elapsedFrom } from "../../gfx/gpuTimer.mjs";
 
 const TS_STRIDE = 256;   // resolveQuerySet's destination offset alignment
-import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, WK_HEAD, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
+import { boxCount, pairsWgslBoxed, PAIRS_WGSL, PAIRS_ENTRIES, PWG, WK_HEAD, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
 
 export const SWG = 64;
 export const ARG_SLOTS = 32;   // distinct dispatch sizes one step can use (about 12)
@@ -412,7 +412,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const mod = (code) => gpu.createShaderModule({ code }), set = (bgl, m, names) => { const layout_ = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] }); return Object.fromEntries(names.map((e) => [e, gpu.createComputePipeline({ layout: layout_, compute: { module: m, entryPoint: e } })])); };
         const sBgl = gpu.createBindGroupLayout({ entries: ["uniform", "uniform", "read-only-storage", "read-only-storage", "read-only-storage", "read-only-storage", "storage", "storage", "storage", "storage"].map((t, b) => entry(b, t)) });
         const c = contactPipes();
-        return (onDev = { sBgl, S: set(sBgl, mod(PAIRS_WGSL), PAIRS_ENTRIES), C: set(c.bgl, mod(contactWgslOnDevice(contactCode)), CONTACT_ENTRIES) });
+        return (onDev = { sBgl, S: set(sBgl, mod(PAIRS_WGSL), PAIRS_ENTRIES), boxed: null, boxedPipes() { return (this.boxed ??= set(sBgl, mod(pairsWgslBoxed()), [...PAIRS_ENTRIES, "d_box"])); }, C: set(c.bgl, mod(contactWgslOnDevice(contactCode)), CONTACT_ENTRIES) });
     };
     const wbuf = gpu.createBuffer({ size: tiled ? tw.data.byteLength : bytes.byteLength, usage: BufferUsage.STORAGE | BufferUsage.COPY_DST });
     if (tiled) gpu.queue.writeBuffer(wbuf, 0, tw.data); else gpu.queue.writeBuffer(wbuf, 0, bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -469,13 +469,21 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         if (once && !onDevice) throw new Error("nedoResident: searchOnce needs devicePairs");
         if (opts.dispatch && !["direct", "indirect"].includes(opts.dispatch)) throw new Error("nedoResident: no dispatch " + opts.dispatch);
         if (sc && !onDevice && opts.dispatch === "direct") throw new Error("nedoResident: a step that can halt needs indirect dispatches; use devicePairs");
+        // H186: opts.pairBoxes passes over blocks of faces and edges by their boxes (nedoResidentPairs.pairsWgslBoxed): the same pairs, fewer tests.
+        // H187: opts.encodeAhead writes the next step's commands while the card runs this one (they hold no data, only which kernels run on which
+        // buffers); a step that needs other commands writes its own. opts.hostClock keeps the last step's host times in stats.host (ms).
+        const boxed = !!opts.pairBoxes, encodeAhead = !!opts.encodeAhead, clocked = !!opts.hostClock;
+        if (boxed && !onDevice) throw new Error("nedoResident: pairBoxes needs devicePairs");
+        if (encodeAhead && !direct) throw new Error("nedoResident: encodeAhead needs the direct dispatch (one pass a step)");
+        if (clocked && !direct) throw new Error("nedoResident: hostClock needs the direct dispatch (one pass a step)");
+        let ahead = null, buffersMade = 0, searchKernels = null;
         let dcap = 0, dBind = null, sBind = null, plan = null, force = false, near = null;
         const deviceBuffers = (cap_) => {
             const DP = devicePipes(), first = !near;
             if (first) {
                 near = packSearch(sc.edges, n);
                 B.ed = mk(4 * near.data.length, S | D); gpu.queue.writeBuffer(B.ed, 0, near.data);
-                B.wk = mk(4 * wkWords(n, near.E), S | D | R); B.ps = mk(12 * n, S); B.du = mk(32, BufferUsage.UNIFORM | D); B.cu = mk(32, BufferUsage.UNIFORM | D);
+                B.wk = mk(4 * wkWords(n, near.E), S | D | R); B.ps = mk(12 * n + (boxed ? 24 * boxCount(F, near.E) : 0), S); searchKernels = boxed ? DP.boxedPipes() : DP.S; B.du = mk(32, BufferUsage.UNIFORM | D); B.cu = mk(32, BufferUsage.UNIFORM | D);
                 B.bs = mk(4 * 15 * n, D | R); B.bi = mk(4 * (9 * n + 4), D | R);   // the step's start, for a step taken again
             } else { B.pr.destroy(); B.pg.destroy(); }
             dcap = cap_;
@@ -483,7 +491,8 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             gpu.queue.writeBuffer(B.du, 0, searchUniforms(near.E, near.W, dcap));
             dBind = bg(contactPipes().bgl, [B.su, B.st, B.geo, B.tp, B.scr, B.fl, B.pr, B.pg, B.cu, B.inp]);
             sBind = bg(DP.sBgl, [B.su, B.du, B.st, B.geo, B.tp, B.ed, B.fl, B.pr, B.wk, B.ps]);
-            plan = searchPlan(n, near.E, dcap).map(([e, k]) => [DP.S[e], Math.max(1, Math.ceil(k / PWG))]);
+            buffersMade++;
+            plan = searchPlan(n, near.E, dcap, boxed ? boxCount(F, near.E) : 0).map(([e, k]) => [searchKernels[e], Math.max(1, Math.ceil(k / PWG))]);
         };
         if (onDevice) deviceBuffers(opts.pairCapacity || 2048);
         // stampSteps (H184): hold the GPU's own clock around the step's one compute pass, for this many submissions. The query set is
@@ -528,7 +537,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         };
         // The same phase with every dispatch direct (H177); with pairs on the device their count lives in B.pr.
         const cdir = (pass, name, count) => { pass.setPipeline(onDev.C[name]); pass.setBindGroup(0, dBind); pass.dispatchWorkgroups(Math.max(1, Math.ceil(count / CWG))); };
-        const searchPairs = (pass, flag) => { pass.setBindGroup(0, sBind); pass.setPipeline(onDev.S[flag]); pass.dispatchWorkgroups(1); for (const [pipe, g] of plan) { pass.setPipeline(pipe); pass.dispatchWorkgroups(g); } };
+        const searchPairs = (pass, flag) => { pass.setBindGroup(0, sBind); pass.setPipeline(searchKernels[flag]); pass.dispatchWorkgroups(1); for (const [pipe, g] of plan) { pass.setPipeline(pipe); pass.dispatchWorkgroups(g); } };
         const directPhase = (pass, k, rounds) => {
             if (k < rounds) {
                 if (onDevice) { cdir(pass, "k_frinit", n); cdir(pass, "k_datPrep", dcap); }
@@ -545,7 +554,26 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             if (onDevice && !once) searchPairs(pass, "d_iter");
             run(pass, "k_clear", 1);
         };
-        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0 };
+        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0, ahead: 0, host: null };
+        // The direct step's commands. stamp: which pair of time stamps it writes (-1: none). Everything it depends on is in keyOf.
+        const keyOf = (total, rounds, forced, again, stamp) => [buffersMade, total, rounds, forced, again, stamp].join();
+        const record = (total, rounds, forced, again, stamp) => {
+            const enc = gpu.createCommandEncoder();
+            if (onDevice) {
+                if (again) { enc.copyBufferToBuffer(B.bs, 0, B.st, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.bi, 0, B.inp, 0, 4 * (9 * n + 4)); }
+                else { enc.copyBufferToBuffer(B.st, 0, B.bs, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.inp, 0, B.bi, 0, 4 * (9 * n + 4)); }
+            }
+            const pass = enc.beginComputePass(stamp >= 0 ? { timestampWrites: timestampWrites(qs, 2 * stamp, 2 * stamp + 1) } : undefined);
+            run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
+            if (onDevice && (forced || again)) searchPairs(pass, "d_force");
+            for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
+            pass.end();
+            if (stamp >= 0) enc.resolveQuerySet(qs, 2 * stamp, 2, B.ts, TS_STRIDE * stamp);
+            enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
+            if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 4 * WK_HEAD);
+            return enc.finish();
+        };
+        const nextStamp = () => (qs !== null && stampAt < stampN ? stampAt : -1), clock = clocked ? () => performance.now() : () => 0;
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -580,6 +608,8 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             // One step: state is nedoSolver's ({ positions, velocity, previousVelocity, ... }); ctx as nedoSolver.step's.
             async step(state, ctx, { iterations }) {
                 if (!loaded) load(state);
+                const host = { pack: 0, encode: 0, submit: 0, ahead: 0, wait: 0, post: 0 }; let at = clock();
+                const lap = (k) => { const t = clock(); host[k] += t - at; at = t; };
                 const X = state.positions, v = state.velocity, prev = state.previousVelocity || Float64Array.from(v);
                 if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
                 const uni = uniformsOf(model, ctx, cfg, grad);
@@ -597,22 +627,18 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                             gpu.queue.writeBuffer(B.cu, 0, contactUniforms(dcap, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
                             gpu.queue.writeBuffer(B.wk, 0, new Uint32Array([forced || again ? 1 : 0, 0])); gpu.queue.writeBuffer(B.wk, 12, new Uint32Array([0]));
                         }
-                        const enc = gpu.createCommandEncoder();
-                        if (onDevice) {
-                            if (again) { enc.copyBufferToBuffer(B.bs, 0, B.st, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.bi, 0, B.inp, 0, 4 * (9 * n + 4)); }
-                            else { enc.copyBufferToBuffer(B.st, 0, B.bs, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.inp, 0, B.bi, 0, 4 * (9 * n + 4)); }
-                        }
-                        const stamping = qs !== null && stampAt < stampN;
-                        const pass = enc.beginComputePass(stamping ? { timestampWrites: timestampWrites(qs, 2 * stampAt, 2 * stampAt + 1) } : undefined);
-                        run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
-                        if (onDevice && (forced || again)) searchPairs(pass, "d_force");
-                        for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
-                        pass.end();
-                        if (stamping) { enc.resolveQuerySet(qs, 2 * stampAt, 2, B.ts, TS_STRIDE * stampAt); stampAt++; stats.stamped = stampAt; }
-                        enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
-                        if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 4 * WK_HEAD);
-                        gpu.queue.submit([enc.finish()]); stats.submissions++;
-                        await B.read.mapAsync(MapMode.READ);
+                        lap("pack");
+                        const stamp = nextStamp(), key = keyOf(total, rounds, forced, again, stamp), ready = ahead && ahead.key === key ? ahead.commands : null;
+                        ahead = null; if (ready) stats.ahead++;
+                        const commands = ready || record(total, rounds, forced, again, stamp);
+                        lap("encode");
+                        gpu.queue.submit([commands]); stats.submissions++;
+                        if (stamp >= 0) stats.stamped = ++stampAt;
+                        lap("submit");
+                        const mapped = B.read.mapAsync(MapMode.READ);
+                        if (encodeAhead) { const next = nextStamp(); ahead = { key: keyOf(total, rounds, false, false, next), commands: record(total, rounds, false, false, next) }; lap("ahead"); }
+                        await mapped;
+                        lap("wait");
                         const raw = B.read.getMappedRange(0, size4(4 * (3 * n + WK_HEAD))).slice(0);
                         B.read.unmap();
                         d = new Float32Array(raw, 0, 3 * n);
@@ -661,6 +687,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                 state.positions = positions;
                 state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;   // null with devicePairs: readPairs()
                 lastX = Float64Array.from(X); expected = Float64Array.from(positions);
+                if (clocked) { lap("post"); stats.host = host; }
                 return { positions };
             },
             // Reads the snapshot and the history back into the state, so nedoSolver.step can carry on from it.

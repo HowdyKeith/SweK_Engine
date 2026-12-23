@@ -8839,3 +8839,28 @@ The card is asked its SM clock, memory clock, power state, temperature and utili
 - **THE OLD TREE IS THE SAME SPEED:** OLDBUSY's median wall is within 15% of BUSYQ's and OLDLAB's within 15% of LAB's, in all three cells. NOT RUN if the older files cannot be read.
 
 **Predictions.** Checks pass 70%. GAPS SLOW IT 65%. FILLING RESTORES IT (if asked) 75%. THE CLOCK DROPS 60%. THE CLOCK EXPLAINS IT (if asked) 60%. THE PAGE'S PACE IS SLOWED 55%. LAB SLOWS IT 70%. THE OLD TREE IS THE SAME SPEED 80%.
+
+## Round H186, REGISTERED 2026-12-23 -- a search that skips far blocks, and the next step's commands written while the card is busy
+
+**Why.** Two costs of the device step that need no change to the physics. H183 (not weighed) put 60-85% of what self-contact costs a sheet that never touches itself in the search for pairs, which tests every vertex against every face and every edge against every later edge: 1,120,980 tests a search. And H184's wall times are about twice its GPU pass, more so at more iterations.
+
+**What is new** (options of `physics/learned/nedoResident.mjs`, off by default):
+- **pairBoxes**: a box around each run of 16 consecutive faces or edges, and a block whose box is out of reach is passed over. Counted here on the four sheets at rest: 156,997 tests instead of 1,120,980, 7.1x fewer (8 or 32 to a block: 6.0x). The blocks are taken in order and a box holds its members' boxes, so the pairs and their order cannot change.
+- **encodeAhead**: the commands of a step say which kernels run on which buffers and hold no data, so the next step's are written while the card runs this one. Measured here on the emulated GPU (the host side is this box's CPU): writing a HANG step's commands takes 0.8 ms at 5 iterations and 1.8 at 20 for 221 and 566 dispatches; written ahead, the step itself waits 0.02 ms for them. Dropping repeated pipeline and bind-group calls saved nothing and is not in.
+- **hostClock**: the step's host time in parts (pack, encode, submit, wait, post).
+
+**What runs.** Greener's GTX 1080. Six cells: HANG 5, HANG 20, TWIST 5, TWIST 20 (no pairs), DRAPE and FOLD at the lab's own iterations (pairs). 300 steps from rest, the arms one step each in turn with the first rotating, tiled network, edge form "cross", stamped, clocked: **N** self-contact off; **A** the lab's step today; **B** A with pairBoxes; **E** A with encodeAhead; **BE** both; and on the pairless cells **S**, A with the search run once at the start (H183's probe), the floor.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm took its 300 steps, finite, on its pins. (3) A, B, E and BE end every step bit-for-bit together in every cell, and S ends every step where A does. (4) The four pairless cells form no pair; DRAPE and FOLD have pairs in at least 10 steps. (5) E and BE used commands written ahead in at least 95% of their steps, and A and B in none.
+
+**Parts.** Medians over the 300 steps. "Pass" is the card's own clock, "wall" the awaited step.
+- **BOXES ARE WORTH IT:** B's pass is at most 0.9 x A's in four cells of six.
+- **MOST OF THE SEARCH IS GONE:** (A - B) / (A - S) of the pass is at least 0.5 in three pairless cells of four.
+- **BOXES NEVER COST:** B's pass is at most 1.05 x A's in every cell.
+- **WRITING AHEAD IS WORTH IT:** E's wall is at most 0.9 x A's in four cells of six.
+- **WRITING AHEAD NEVER COSTS:** E's wall is at most 1.05 x A's in every cell.
+- **TOGETHER, A FIFTH OFF:** BE's wall is at most 0.8 x A's in four cells of six.
+- **WHAT IS LEFT IS WAITING:** in BE, submit + wait beyond the pass is at least a fifth of the wall in four cells of six. That is the time only fewer round trips could remove.
+If the checks pass, the lab takes each option whose NEVER COST part reads YES.
+
+**Predictions.** Checks pass 85%. BOXES ARE WORTH IT 65%. MOST OF THE SEARCH IS GONE 75%. BOXES NEVER COST 90%. WRITING AHEAD IS WORTH IT 70%. WRITING AHEAD NEVER COSTS 90%. TOGETHER, A FIFTH OFF 60%. WHAT IS LEFT IS WAITING 60%.

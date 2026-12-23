@@ -195,6 +195,33 @@ fn d_sort(@builtin(global_invocation_id) gid: vec3u) {
 }
 `;
 export const PAIRS_ENTRIES = ["d_force", "d_prep", "d_iter", "d_pos", "d_count", "d_scan", "d_write", "d_rows", "d_fill", "d_sort"];
-/** The search's dispatches after its flag kernel: [entry, invocations] for n vertices, E edges, a capacity. */
-export const searchPlan = (n, E, cap) => [["d_pos", n], ["d_count", n + E], ["d_scan", 0], ["d_write", n + E], ["d_rows", 0], ["d_fill", cap], ["d_sort", n]];
+// H186: the same search with whole blocks of BOX consecutive faces or edges passed over when the box around the block is out of reach. The
+// sheets number faces and edges row by row, so a block is a short strip. A block's box holds its members' boxes and "apart" is the same test, so
+// a block passed over holds nothing the plain search would keep: the pairs, their order and every later sum are the same words.
+export const BOX = 16;
+export const boxCount = (F, E) => Math.ceil(F / BOX) + Math.ceil(E / BOX);
+export function pairsWgslBoxed(code = PAIRS_WGSL) {
+    let t = code;
+    const swap = (a, b) => { if (t.split(a).length !== 2) throw new Error("nedoResidentPairs: PAIRS_WGSL has moved: " + a); t = t.replace(a, () => b); };
+    swap("for (var f = 0u; f < S.F; f++) {", `for (var z = 0u; z < S.F; z += ${BOX}u) { if (far(z / ${BOX}u, p, p)) { continue; } for (var f = z; f < min(z + ${BOX}u, S.F); f++) {`);
+    swap("            m++;\n        }\n        return m;", "            m++;\n        } }\n        return m;");
+    swap("for (var o = e + 1u; o < Q.E; o++) {", `for (var z = (e + 1u) / ${BOX}u * ${BOX}u; z < Q.E; z += ${BOX}u) { if (far(faceBoxes() + z / ${BOX}u, lo, hi)) { continue; } for (var o = max(z, e + 1u); o < min(z + ${BOX}u, Q.E); o++) {`);
+    swap("        m++;\n    }\n    return m;\n}", "        m++;\n    } }\n    return m;\n}");
+    swap("fn search(i: u32,", `fn faceBoxes() -> u32 { return (S.F + ${BOX - 1}u) / ${BOX}u; }
+fn far(b: u32, lo: vec3f, hi: vec3f) -> bool { let o = S.n + 2u * b; return apart(lo, hi, pa(o), pa(o + 1u)); }
+fn search(i: u32,`);
+    return t + `
+// The box around block b: faces first, then edges. Kept after the positions, two points a box.
+@compute @workgroup_size(${PWG})
+fn d_box(@builtin(global_invocation_id) gid: vec3u) {
+    let b = gid.x; let fb = faceBoxes(); if (b >= fb + (Q.E + ${BOX - 1}u) / ${BOX}u || !go()) { return; }
+    var lo = vec3f(1e30); var hi = vec3f(-1e30);
+    if (b < fb) { for (var k = 3u * ${BOX}u * b; k < min(3u * ${BOX}u * (b + 1u), 3u * S.F); k++) { let p = pa(tp[k]); lo = min(lo, p); hi = max(hi, p); } }
+    else { for (var k = 2u * ${BOX}u * (b - fb); k < min(2u * ${BOX}u * (b - fb + 1u), 2u * Q.E); k++) { let p = pa(ed[k]); lo = min(lo, p); hi = max(hi, p); } }
+    let o = 3u * S.n + 6u * b; ps[o] = lo.x; ps[o + 1u] = lo.y; ps[o + 2u] = lo.z; ps[o + 3u] = hi.x; ps[o + 4u] = hi.y; ps[o + 5u] = hi.z;
+}
+`;
+}
+/** The search's dispatches after its flag kernel: [entry, invocations] for n vertices, E edges, a capacity; boxes: boxCount, or 0 for the plain search. */
+export const searchPlan = (n, E, cap, boxes = 0) => [["d_pos", n], ...(boxes ? [["d_box", boxes]] : []), ["d_count", n + E], ["d_scan", 0], ["d_write", n + E], ["d_rows", 0], ["d_fill", cap], ["d_sort", n]];
 export { CWG };
