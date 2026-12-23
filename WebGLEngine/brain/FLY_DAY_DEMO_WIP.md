@@ -4333,3 +4333,75 @@ So FETCH has 14 checks.
 3. Run `node tools/flyEarFetch.mjs --tables <dir>` with nothing else running.
 4. Commit the circuit, the record and a PROVENANCE.md entry unread.
 5. Read once with `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`, as 21.8.
+
+### 21.8 The registered read: NOT WEIGHED (FETCH missed on the song relay's count of cells)
+
+**Done, in order:**
+1. The build was committed (1d655271a).
+2. The weights and transmitter tables were fetched into new directories, and each sha256 and byte count was checked against PROVENANCE.md's. All three tables matched, the annotations included.
+3. `node tools/flyEarFetch.mjs --tables <dir>` ran with nothing else running (6 s). The two extracts were the same but for `fetchedAt`.
+4. The circuit, the record and the PROVENANCE.md entry were committed unread (ec55c54cf).
+5. The registered read ran once: `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`.
+
+**Seen before the read:** the extract's own line. It gave the cells by selector: 865 neurons (JO- 672, pC1_ 148, CB1078 8, CB1542 2, SAD051_a 7, SAD051_b 7, DNp01 2, AMMC-A1 6, AVLP761m 4, AVLP762m 5, AVLP763m 2, DNa02 2) and 10,483 edges among them, of 25,568,639 rows read. The four relay types sum to 24 cells there, not 17. So FETCH's count was seen to miss before the read.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aAgg] stage 12a (section 21): vendor/male-cns/ear-circuit.json, brain/flyDay-stage12a.fetch.json, vendor/male-cns/giant-fiber-input-signs.json
+FETCH (integrity) MISSES
+  held   the circuit's annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the circuit's weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the circuit's neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a's fetch (fly-day-stage12a, section 21)
+  held   the extract ran twice and gave the same circuit but for fetchedAt (78a518f641fe | 78a518f641fe)
+  held   the committed circuit is that circuit (78a518f641fe)
+  held   its cells are 21.2's: the types beginning JO- or pC1_, and the ten types (["JO-","pC1_"] ["CB1078","CB1542","SAD051_a","SAD051_b","DNp01","AMMC-A1","AVLP761m","AVLP762m","AVLP763m","DNa02"])
+  held   every named type has a cell
+  MISSED JO-A, JO-B and the song relay have 50, 88 and 17 cells (21.1) (50, 88, 24)
+  held   giant-fiber-input-signs.json was made from the same three tables
+  held   the two DNp01s are giant-fiber-input-signs.json's (10001, 10010 and 10001, 10010)
+  held   each JO type's synapses onto each DNp01 are giant-fiber-input-signs.json's (a type absent there gives none) (34 JO types)
+  held   every JO type there is in the circuit
+VERDICT: NOT WEIGHED (FETCH missed)
+BRIER over 1 (FETCH missed: nothing else is weighed): 0.8464 (FETCH 0.92 -> 0)
+```
+
+**The verdict, as registered: NOT WEIGHED.** FETCH missed on one check of its fourteen: the song relay has 24 cells, not 17. The other thirteen held:
+- the three tables are PROVENANCE.md's, and all the weights' rows were read;
+- the two extracts agree, and the committed circuit is theirs;
+- the cells are 21.2's selectors, and every named type has a cell;
+- the GF file was made from the same tables, its two DNp01s are the circuit's, all 34 JO types' synapses onto each DNp01 are the file's, and every JO type in the file is in the circuit.
+
+So none of the ten rows is weighed or reported, and no synapse count was printed. **The Brier score:** 0.8464 over one term (FETCH 0.92 -> 0), as 21.7 settled.
+
+**Why the count missed (read after the registered read, from the annotations alone).** A scratch script, not committed, read the annotations' bodyId, type, somaSide and synonyms for the four relay types. No weight was read. Of the 24 cells:
+
+| type | cells | carrying "Vaughan 2014: aPN1" (L, R) | carrying only "Cachero 2010: aDT-e" (L, R) |
+|---|---|---|---|
+| CB1078 | 8 | 6 (3, 3) | 2 (1, 1) |
+| CB1542 | 2 | 1 (0, 1) | 1 (1, 0) |
+| SAD051_a | 7 | 4 (3, 1) | 3 (1, 2) |
+| SAD051_b | 7 | 6 (3, 3) | 1 (1, 0) |
+| **all** | **24** | **17 (9, 8)** | **7 (4, 3)** |
+
+21.1's counts ("CB1078 (3 left, 3 right) ... That is 17 cells, 9 left and 8 right") are exactly the cells carrying the aPN1 synonym. 21.1's script counted the synonym hits, and I wrote them down as the types' cells. So 21 contradicted itself:
+- 21.2 names the song relay as the four types (24 cells);
+- 21.2's "the song relay is all 17 cells", 21.1's count and FETCH's 17 are only the cells labelled aPN1.
+
+FETCH caught the contradiction, as it is meant to. The error was mine, in the registration, not in the fetch.
+
+**What this leaves (inferences, not checked):**
+- The data is still unweighed: no synapse count of the circuit has been printed, summed or seen.
+- A new registration could weigh it. "Keith" decides whether to make one, and how; nothing is registered here. It would need to choose the song relay:
+  - **(a) the four types' 24 cells**, as 21.2 names them. Only FETCH's count changes, to 24. The circuit already committed holds them.
+  - **(b) the 17 cells labelled aPN1.** The circuit does not carry the synonyms, so the extract would have to keep that column, and the fetch would be run again.
+  - **(c) one of the two weighed, the other reported.**
+- A new registration would also break this note's rule that the data is read once, by a second read. The first read printed only FETCH's checks, so in substance nothing tested has been read. But that is the letter of the rule, and the choice is "Keith"'s.
+
+**NOT CHECKED (21.8):**
+- every row of 21.3: nothing was weighed;
+- whether the 7 cells without the aPN1 label are aPN1 by shape or by wiring (a question for the release's typing, or for Vaughan et al. 2014);
+- whether 21.1's other counts were the types' own: JO-A's 50 and JO-B's 88 held here, and the extract's JO- count (672) is not one 21.1 gave;
+- whether the other types 21.1 took from synonyms are whole: AMMC-A1's 6 in the extract's line match 21.1's "3 and 3" (and the GF's and DNa02's 2 match), but 21.1 named the vPN1 and pC1 types without counting them, so nothing checks those.
