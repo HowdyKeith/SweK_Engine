@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopbbrun-17284862-tqhtfb",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopBBRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T10:06:47Z",
+ "commit": "172848624861ab51c06e85c0e16888a2ba38cf8d",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round BB on the NEW VPX. FIRST unzip build 7468 into .swek/vpx7468, then approve. Up to an hour; a small test window opens for 12 s. Do not close VPX."
+}
