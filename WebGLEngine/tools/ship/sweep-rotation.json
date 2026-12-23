@@ -10725,6 +10725,24 @@
    "ms": 6770,
    "code": 0,
    "at": "2026-12-23T21:52:58.670Z"
+  },
+  {
+   "gate": "tools/ship/avatarDuet-selfcheck.mjs",
+   "ms": 9488,
+   "code": 0,
+   "at": "2026-12-23T22:29:21.280Z"
+  },
+  {
+   "gate": "tools/ship/avatarVoice-selfcheck.mjs",
+   "ms": 6602,
+   "code": 0,
+   "at": "2026-12-23T22:29:11.614Z"
+  },
+  {
+   "gate": "tools/ship/humanoidRig-selfcheck.mjs",
+   "ms": 17799,
+   "code": 0,
+   "at": "2026-12-23T22:29:39.249Z"
   }
  ]
 }

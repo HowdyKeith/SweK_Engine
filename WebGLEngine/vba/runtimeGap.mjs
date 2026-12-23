@@ -746,6 +746,9 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // v4951 (the ship) -- the merge of claude/swek-engine-upgrade-ugijhw, claude/code-review-nr3a0i, ccr-6c3eeb7c-pxz6kx, ccr-ca830954-770ho4 and claude/wizardly-einstein-wr30pd: files 7583 -> 7647, read off recordDrift.
     // 2026-12-23 -- the Visi avatar choice: ui/visiDrive.mjs and its gate, files 7647 -> 7649, read off runtimeGap.
     // 2026-12-23 -- the AI picks the avatar's feeling: ui/aiFeeling.mjs and its gate, files 7649 -> 7651, read off runtimeGap.
+    // 2026-12-23 -- ui/avatarFeelings.mjs, the four other avatars and the AI's signal: files 7651 -> 7652, read off runtimeGap.
+    // 2026-12-23 -- ui/avatarSignals.mjs, tools/stickFigures.mjs and the avatarBodies gate: files 7652 -> 7655, read off runtimeGap.
+    // 2026-12-23 -- the voice, mood, duet and rigging modules and their three gates: files 7655 -> 7665, read off runtimeGap.
     // 2026-12-22 -- the finger layer: render/fingerLayer.mjs and its gate, files 7647 -> 7649, read off runtimeGap.
     // 2026-12-23 -- the camera's hand: render/handPose.mjs and its gate, files 7649 -> 7651, read off runtimeGap.
     // 2026-12-23 -- the arm and the alphabet: render/armPose.mjs, render/fingerspell.mjs and its gate, files 7651 -> 7654, read off runtimeGap.
@@ -1463,6 +1466,9 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // v4951 (the ship) -- the same merge: ES modules 7229 -> 7283, closures 6957 -> 7011, async/await 3039 -> 3061, typed arrays 2273 -> 2285, promises 908 -> 916. Read off recordDrift.
     // 2026-12-23 -- the Visi drive and gate: ES modules 7283->7285, closures 7011->7013, async 3061->3062, Promises 916->917, requestAnimationFrame 148->149 (read off recordDrift).
     // 2026-12-23 -- ui/aiFeeling.mjs and its gate: ES modules 7285->7287, closures 7013->7015, async 3062->3064, Promises 917->918 (read off recordDrift).
+    // 2026-12-23 -- ui/avatarFeelings.mjs: ES modules 7287->7288, closures 7015->7016 (read off recordDrift).
+    // 2026-12-23 -- ui/avatarSignals.mjs, tools/stickFigures.mjs and the avatarBodies gate: ES modules 7288->7291, closures 7016->7019, async 3064->3065, typed arrays 2285->2286, Promises 918->919 (read off recordDrift).
+    // 2026-12-23 -- the same ten files: ES modules 7291->7301, closures 7019->7028, async 3065->3070, typed arrays 2286->2291, Promises 919->922, fetch 280->281, performance.now 425->429.
     // 2026-12-22 -- the same 2 files: ES modules 7283 -> 7285, closures 7011 -> 7013, async/await 3061 -> 3062, promises 916 -> 917; the other rows held. Read off runtimeGap.
     // 2026-12-23 -- the same 2 files: ES modules 7285 -> 7287, closures 7013 -> 7015, async/await 3062 -> 3063, promises 917 -> 918; the other rows held. Read off runtimeGap.
     // 2026-12-23 -- the same 3 files: ES modules 7287 -> 7290, closures 7015 -> 7018, async/await 3063 -> 3064, promises 918 -> 919; the other rows held. Read off runtimeGap.
@@ -1489,6 +1495,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-06 -- the v4939 merge: fetch/XHR 270 -> 273, performance.now 297 -> 298, requestAnimationFrame 145 -> 147, WebGPU 99 -> 100, threads 33 -> 34; WebGL and WebAssembly held. Read off recordDrift.
     // v4951 (the ship) -- the five merged chat branches and Rounds Q to S: fetch/XHR 278 -> 279, performance.now 415 -> 422, WebGPU 149 -> 150; the other rows on this line held. Read off recordDrift.
     // 2026-12-23 -- the AI picks the avatar's feeling: performance.now 422 -> 423, the aiFeeling gate's; read off recordDrift.
+    // 2026-12-23 -- the same: fetch/XHR 279 -> 280 (the gate), performance.now 423 -> 425 (the gate and the listener); read off recordDrift.
     // 2026-12-23 (the same merge): performance.now 424 -> 426 and WebGL 234 -> 235, read off recordDrift; the other rows on this line held.
     // 2026-12-23 (the fly avatar's paint probe, the same one file): fetch/XHR 280 -> 281, performance.now 426 -> 427, requestAnimationFrame 149 -> 150, WebGL 235 -> 236; WebGPU, threads and WebAssembly held. Mine only, as above.
     // 2026-12-23 (the same seven branches): fetch/XHR 281 -> 286, performance.now 427 -> 469, requestAnimationFrame 150 -> 154, WebGL 236 -> 238, WebGPU 150 -> 181, threads 36 -> 44; WebAssembly held. Read off recordDrift.
