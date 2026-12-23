@@ -1046,3 +1046,43 @@ Section 10's 220 flights with new seeds, 841 to 850, on WIDE, EVEN and BROAD at 
 **What this does not say.** The scale was chosen after looking at section 10's misses, and confirmed on new seeds of the same kinds of flight only. In the birch's shade BROAD lost 2 of 10 level attacks (11.5). Whether a real fly's cells are 60 or 80 degrees wide is not asked here.
 
 **On the page.** `rain-garden.html` has BROAD, and its sun stands behind the birch so that the shade falls over the fly, as in section 11's flights. When BROAD went in, the page still gave each cell the weight it has among 57 cells, not 88, so its Giant Fiber was driven 1.5 times too hard; that is mended, and a check now holds the page's fly to the tested one frame by frame, voltage and all. In the dive tried the spikes came in the same frames with the fault as without. The registered flights never went through that code.
+
+## 13. The dive from straight overhead (registered 2026-12-24, before its code and its run)
+
+**What section 12 left:** a predator from straight overhead is never seen (0 of 10), and section 12 promised no third width of cross without a reason from outside its flights.
+
+**The cause, looked up.** It is not the width. The garden's eye is the generic one of `brain/flyEyeView.mjs`: every lens within 78 degrees of an axis that looks level to the side. So it ends about 75 degrees up, and what is straight overhead is outside it until it is so near that its rim comes down into view. A real eye does not end there: Zhao et al. 2025 (Nature, doi 10.1038/s41586-025-09276-5, the text of the paper) measured that the field of view "spans from directly above to -70 degrees in elevation, and in azimuth, from less than 10 degrees into the opposite hemisphere in front to around 155 degrees behind".
+
+### 13.1 What is built
+
+* **TALL**: the same lens lattice (5 degrees, the same axis) carried on over the whole of that published field: every lens of the lattice between 10 degrees across the front and 155 behind, from 70 down to straight up, and the 757 that were there already. 886 lenses. The three limits are the paper's; nothing is chosen. The eye of the other chats' files is not touched.
+* The cells, the scale (BROAD), the detector, CALM and the Giant Fiber are section 12's. **NOW** is section 12's BROAD on the 757 lenses, the page's now.
+* An honest limit: near the zenith the lattice is Lambert's and its lenses there stand up to 7 degrees apart one way; the highest lens looks 86 degrees up.
+
+### 13.2 Seen before this was written
+
+Seeds 701 to 706 (not registered), 32 or 64 looks. On TALL the calm fly spikes for a dive from 90 up with the predator 69.9 degrees wide (both seeds; the line for "in time" is 70, so this is at its edge), from 85 at 56, from 80 at 43, from 75 at 35 (NOW: 56). Dives from 0 to 60 gave the same frames as NOW. No false alarm in PASS or UP. With section 10's narrow cross TALL does not see 90 at all, so what EVEN fired at there was the predator's rim coming in at the eye's edge. The cells of the LEFT eye, some of which look higher (76 against 69 degrees), mirrored onto TALL, spike for 90 with it 56 degrees wide, 20 ms sooner: a fly with both eyes would do better, and that is not built here.
+
+### 13.3 The runs
+
+Seeds 851 to 860, sections 10 and 12's flights on NOW and TALL at once, with a dive from 85 up added: 230 flights. And **SHADE**: section 11's LOOM under the birch at 5 m/s, seeds 851 to 870, with its shade and without, at 128 looks: 40 flights, as ten were too few to say what the shade costs the page's fly (2 of 10).
+
+### 13.4 Forecasts (TALL, under CALM, unless said)
+
+| id | forecast | sure |
+|---|---|---|
+| Y1 | DIVE 45 and 60: in time in 18 of 20 at least | 85 |
+| Y2 | DIVE 75 and 85: in time in 18 of 20 at least | 80 |
+| Y3 | DIVE 90: in time in 7 of 10 at least | 60 |
+| Y4 | DIVE 0 and 30: in time in 18 of 20 at least | 85 |
+| Y5 | PASS: false in 3 of 30 at most | 85 |
+| Y6 | UP: false in 2 of 20 at most | 80 |
+| Y7 | QUIET: false in 3 of 50 at most | 65 |
+| Y8 | LEAVE: false in at most 3 more of 20 than NOW | 70 |
+| Y9 | PERCH LOOM: in time in 9 of 10 at least | 85 |
+| Y10 | SIDE: in time in at least as many of 30 as NOW, less one | 80 |
+| Y11 | DIVE 75: the first spike comes 3 frames or more sooner than NOW's, on average | 80 |
+| Y12 | SHADE, with the shade: in time in 16 of 20 at least | 60 |
+| Y13 | SHADE: the shade costs 4 of 20 at most, against the same flights without it | 65 |
+
+**What will be done with it, said now.** If Y1, Y2, Y3, Y4, Y5, Y7 and Y9 hold, TALL becomes the page's eye, with a dive button from straight overhead beside the one from 60. If only Y3 of them misses, TALL still becomes the page's eye (it sees 75 to 85 sooner) and the page says that straight overhead comes too late. Else the page stays as it is.
