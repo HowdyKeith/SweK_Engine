@@ -17582,6 +17582,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of brain/lplc2Sudden.mjs, a term for sudden darkening that levels off with size, tried once in two forms and NOT POSSIBLE for either (brain/FLY_LPLC2_SUDDEN_2026-12-23.md): exit 0, every sabotage of its log red by the row named.",
     }),
+    since676: Object.freeze({
+        at: "Round RB, 2026-12-23", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/rainbow-selfcheck.mjs",
+            "tools/ship/rainbowRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round RB added (docs/rainbow.md: the optics graded by exact Mie scattering; the sky shader and rainbow.html in headless Chromium): exit 0, every sabotage of their logs red by the row named; four of the 33 were 0 red at first and got rows of their own.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

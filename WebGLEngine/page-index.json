@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 533,
+ "count": 534,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2577,6 +2577,13 @@
    "t": "SweK &middot; Ragdoll &mdash; a rig is a joint graph",
    "d": "",
    "g": "box3d",
+   "p": 0
+  },
+  {
+   "f": "rainbow.html",
+   "t": "Rainbow",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {

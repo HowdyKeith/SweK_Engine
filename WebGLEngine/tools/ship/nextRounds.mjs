@@ -325,7 +325,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-scene-rainbow-geometry",
-        blocker: "OPEN -- pure arithmetic in the sandbox, no GPU. Stage 2 (the phase table and a fullscreen pass) is OPEN for the table and HARDWARE for the look.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- built from the published optics and graded by exact scattering (docs/rainbow.md): with real rain the main bow is within 1 percent of exact, the outer bow 5 percent low. Drawn by the engine's own sky shader, off until weather.rainbow() asks for it; rainbow.html shows it. The entry's claim that light drizzle shows extra inner bows did not hold: Marshall-Palmer drops are a broad mixture at every rain rate, so only drops of nearly one size show them.",
+        was: "OPEN -- pure arithmetic in the sandbox, no GPU. Stage 2 (the phase table and a fullscreen pass) is OPEN for the table and HARDWARE for the look.",
         what: "A rainbow in the rain scenes, built from the PUBLISHED optics (Descartes, Fresnel, Airy, Marshall-Palmer), not from diluuuu10/Rainbow3D's code (no licence file).",
         how: "Stage 1: a module that returns the bow angles from the water index at each wavelength (cos^2 i = (n^2-1)/(k(k+2)); D = 2(i-r) + k(pi-2r)), gated against the values the review computed by hand: primary 40.67 (violet) to 42.34 (red) degrees from the antisolar point, secondary 50.42 (red) to 53.43 (violet), red outside the primary and reversed in the secondary. "
             + "Stage 2: the phase table (exact Descartes deposit per ray, Airy near each caustic, integrated over 31 radii, convolved with the 0.53 degree sun disc), gated on DLMF's Ai(0)=0.35503, Ai(1)=0.13529, Ai(-1)=0.53556; then one fullscreen pass reading phase(theta) per pixel. Stage 3: drop size from a rain rate (Marshall-Palmer: light drizzle shows supernumerary bows, heavy rain washes them out).",

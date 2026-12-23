@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-23T17:04:33.994Z",
+ "captured": "2026-12-23T18:55:17.493Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -189,7 +189,9 @@
   "brain/lplc2Onset-selfcheck.mjs": 752,
   "tools/ship/cardState-selfcheck.mjs": 1128,
   "brain/lplc2Sudden-selfcheck.mjs": 294,
-  "tools/ship/spriteStackT-selfcheck.mjs": 268
+  "tools/ship/spriteStackT-selfcheck.mjs": 268,
+  "tools/ship/rainbow-selfcheck.mjs": 9164,
+  "tools/ship/rainbowRun-selfcheck.mjs": 19679
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -378,7 +380,9 @@
   "brain/lplc2Onset-selfcheck.mjs": "2026-12-23T05:26:11.190Z",
   "tools/ship/cardState-selfcheck.mjs": "2026-12-23T05:26:11.190Z",
   "brain/lplc2Sudden-selfcheck.mjs": "2026-12-23T17:04:33.994Z",
-  "tools/ship/spriteStackT-selfcheck.mjs": "2026-12-23T17:04:33.994Z"
+  "tools/ship/spriteStackT-selfcheck.mjs": "2026-12-23T17:04:33.994Z",
+  "tools/ship/rainbow-selfcheck.mjs": "2026-12-23T18:55:17.493Z",
+  "tools/ship/rainbowRun-selfcheck.mjs": "2026-12-23T18:55:17.493Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -567,7 +571,9 @@
   "brain/lplc2Onset-selfcheck.mjs": "alone",
   "tools/ship/cardState-selfcheck.mjs": "alone",
   "brain/lplc2Sudden-selfcheck.mjs": "alone",
-  "tools/ship/spriteStackT-selfcheck.mjs": "alone"
+  "tools/ship/spriteStackT-selfcheck.mjs": "alone",
+  "tools/ship/rainbow-selfcheck.mjs": "alone",
+  "tools/ship/rainbowRun-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -756,7 +762,9 @@
   "brain/lplc2Onset-selfcheck.mjs": 0,
   "tools/ship/cardState-selfcheck.mjs": 0,
   "brain/lplc2Sudden-selfcheck.mjs": 0,
-  "tools/ship/spriteStackT-selfcheck.mjs": 0
+  "tools/ship/spriteStackT-selfcheck.mjs": 0,
+  "tools/ship/rainbow-selfcheck.mjs": 0,
+  "tools/ship/rainbowRun-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1604,6 +1612,16 @@
    281,
    265,
    268
+  ],
+  "tools/ship/rainbow-selfcheck.mjs": [
+   9089,
+   9330,
+   9164
+  ],
+  "tools/ship/rainbowRun-selfcheck.mjs": [
+   19800,
+   19810,
+   19679
   ]
  }
 }

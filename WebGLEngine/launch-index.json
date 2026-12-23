@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 533,
+  "page": 534,
   "demo": 49,
   "builtin": 38
  },
@@ -2968,6 +2968,14 @@
    "display": "Ragdoll",
    "href": "/ragdoll.html",
    "section": "Box3D & Cross-Arch",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rainbow.html",
+   "display": "Rainbow",
+   "href": "/rainbow.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {

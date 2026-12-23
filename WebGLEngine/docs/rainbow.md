@@ -11,7 +11,7 @@ Round RB, backlog entry `rain-scene-rainbow-geometry`. Written from published op
 4. **The drops**: Marshall and Palmer 1948, N(D) = 8000 exp(-4.1 R^-0.21 D) per m^3 per mm; and a narrow gamma distribution for comparison.
 5. **The sun's disc** (0.53 degrees) and **the colour** (Wyman, Sloan and Shirley 2013, Listing 1; a 5778 K sun counted as white).
 6. **The picture**: a table read by scattering angle inside the engine's own sky shader (render/skyRenderer.js), off unless asked for, and a page to look at it. The strength follows from the rain rate and the depth of the rain, not from a slider: extinction is twice the drops' area, light sent to the eye is phase / (4 pi) x (1 - exp(-depth)).
-7. **The judge**: exact Mie scattering for one sphere, written separately, itself checked against an outside implementation. The fast formula is graded by it; it is never tuned to it.
+7. **The judge**: exact Mie scattering for one sphere, written separately (inside the gate), itself checked against an outside implementation. The fast formula is graded by it; it is never tuned to it.
 
 ### 1.2 Rows, with my forecast
 | row | claim | line | my odds |
@@ -32,3 +32,33 @@ Rows are read once. No line moves afterwards.
 
 ### 1.3 What it will not show
 Drops above about 1 mm are flattened in life, which weakens the top of a bow; here every drop is a sphere. No light scattered twice, no fog bow, no polarised view.
+
+## 2. Read 2026-12-23, once
+
+| row | result | what was read |
+|---|---|---|
+| RB1 | HELD | off by 2e-7, 4e-7 and -2e-7 |
+| RB2 | HELD | within 0.004 degrees |
+| RB3 | HELD | within 0.03 degrees |
+| RB4 | **MISSED** | -2.9, **-5.9**, -2.5 and 2.1 % (line 5 %): the 0.1 mm drop in red |
+| RB5 | **MISSED** | -6.3, **-21**, -2.7 and -4.6 % (line 10 %): the same drop |
+| RB6 | HELD | -27 and -32 %: fog bows are outside this formula |
+| RB7 | HELD | none at any rate: the backlog's "light drizzle shows supernumerary bows" is not so with Marshall-Palmer drops |
+| RB8 | HELD | five |
+| RB9 | **MISSED** | 0.13, not 0.30 to 0.55: my forecast took the ratio of the two bows' whole light for the ratio of their peaks |
+| RB10 | HELD | worst pixel 1.0 of 255 |
+| RB11 | not read | waits for Keith |
+
+### 2.1 After the read
+- **What the two misses mean for the picture.** They are single small drops. Rain is a mixture: 5 mm/h of it, computed exactly (Mie, 160 sizes, 650 nm), gives a main bow the fast formula matches to 1 %, an outer bow it has 5 % too dim and a dark band 12 % too dark. The exact outer bow is 0.14 of the main one, so RB9's number is right and the forecast was wrong.
+- **The judge had a fault first.** The textbook starts its downward recurrence 15 terms past the turning point; for a clear drop at size 1,000 that put the total off by 0.003. Caught against an outside implementation before anything was graded; now it agrees to 10 digits there.
+- **Two guesses of mine about the tint were wrong too**, and the exact answer settled it: inside the bow the light is 13 to 16 % bluer from 36 down to 20 degrees and whitens only near the centre.
+- **The sweep found three unguarded parts** of the formula (signs, second term, lone ray); section 3b of the gate, one polarisation at a time, now holds them.
+
+### 2.2 In the game
+`weather.rainbow()` turns it on, `weather.rainbow(false)` off; the default is off. It shows while it rains or storms, opposite a sun lower than about 42 degrees, at the strength 1 km of such rain gives against the sky's own brightness. Seen in the running game in the sandbox (software drawing). The first bow of a session stops the game for a moment while its table is worked out.
+
+**An older fault found on the way and fixed:** a later part of main.js replaced `window.weather` whole, so `rain()`, `storm()`, `snow()`, `pin()` and `setState()` were gone once the game had started, and Settings' weather buttons, the spoken weather commands and the Home Assistant follow did nothing. The two parts are now one object.
+
+### 2.3 Not measured
+The cost on a real graphics card.
