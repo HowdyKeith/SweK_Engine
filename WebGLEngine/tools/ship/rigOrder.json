@@ -261,6 +261,16 @@
    "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
   },
   {
+   "round": "184",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only, and it settles whether three rounds can be compared at all: the same binding read 26-49% faster in H183 than H181 and H179 timed it, so six mixes change the arms beside it, the run's length, the card's heat and H182's edge form one at a time, with the GPU's own clock to tell waiting from slower execution",
+   "note": "H184: 4 pairless cells x 6 mixes, 300 stamped steps each, plus 180 s of load; the GPU's own clock around the step's pass; NOT RUN on a software adapter"
+  },
+  {
    "round": "183",
    "priority": 7,
    "hours": 0.5,
