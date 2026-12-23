@@ -87,3 +87,50 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Other distances and turns are not tried, nor other numbers of trainers. The two pilots trained to fight are not flown again. `regular`, `ace` and `green` gunners with the rule at the guns are not flown.
 
 **Cost:** 6144 fights of up to 240 s, about eleven minutes. The tool will be `tools/ship/bomberApartPilots.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-apart-pilots.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberApartPilots.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber went down in 15 of the 48 fights. Thirty-nine sabotages went red by name and are in the gate's header; one got through the first time and has a row of its own. The record was committed unread, then read once.
+
+**Valid: all 6144 fights.** No arm was unflyable.
+
+Bombers shot down of 128, and trainers lost to each other of 384 (in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 512 | survived | rammed | lost to each other, of 1536 |
+|---|---|---|---|---|---|---|---|---|
+| **PD** (the page) | 91 (28) | 84 (2) | 25 (16) | 63 (22) | **263** | 249 | 0 | **68** |
+| PDFREE | 60 (204) | 59 (178) | 31 (72) | 63 (70) | 213 | 299 | 0 | 524 |
+| **FLYER** (the page) | 99 (16) | 87 (2) | 41 (24) | 72 (0) | **299** | 213 | 0 | **42** |
+| FLYERFREE | 57 (184) | 56 (170) | 33 (84) | 64 (57) | 210 | 302 | 0 | 495 |
+| **GFLYER** (the page) | 99 (22) | 100 (2) | 53 (18) | 58 (2) | **310** | 197 | 5 | **44** |
+| GFLYERFREE | 61 (162) | 52 (176) | 32 (124) | 58 (60) | 203 | 305 | 4 | 522 |
+| PDNET (the page) | 24 (26) | 24 (2) | 7 (14) | 7 (14) | 62 | 450 | 0 | 56 |
+| PDNETFREE | 28 (38) | 17 (34) | 8 (26) | 8 (14) | 61 | 451 | 0 | 112 |
+| FLYERNET (the page) | 10 (12) | 28 (2) | 23 (14) | 6 (0) | 67 | 445 | 0 | 28 |
+| FLYERNETFREE | 6 (26) | 22 (40) | 21 (30) | 6 (4) | 55 | 457 | 0 | 100 |
+| GFLYERNET (the page) | 12 (12) | 26 (2) | 35 (12) | 15 (0) | 88 | 419 | 5 | 26 |
+| GFLYERNETFREE | 14 (28) | 23 (40) | 37 (40) | 15 (10) | 89 | 419 | 4 | 118 |
+
+**THE READINGS:**
+1. **IT KEEPS THEM APART:** 68 against 524, 42 against 495 and 44 against 522. A quarter was needed; the most is about an eighth.
+2. **IT HELPS THE PD AUTOPILOT:** 263 of 512 bombers down with it, 213 without, so 50 more. 32 were needed.
+3. **IT HELPS THE FRUIT FLY TRAINED TO FLY:** 299 with it, 210 without, 89 more.
+4. **IT HELPS THE GPU BRAIN TRAINED TO FLY:** 310 with it, 203 without, 107 more.
+5. **THEIR FIGHTS ARE FAIR.** Closest: the PD autopilot head-on, 25 down where 12 are needed.
+6. **IT DOES NOT RAM:** 5 bombers rammed with it, 4 without, of 1536.
+7. **NO HARM AGAINST THE OPENING GUNNERS:** 217 of 1536 bombers down with it, 205 without.
+
+**What it means (per the meaning written first).**
+- **No pilot is hurt, and 1, 6 and 7 are shown:** the page is right to keep every pilot's trainers apart, and nothing changes. For the PD autopilot this covers the two pilots on hand weights, which fly its fights.
+- **5 is shown:** the gunners box is right that `middle` is the fair fight for these five pilots.
+
+**Also seen (no reading rests on these):**
+- **Without the rule a third of the trainers collide,** 1545 of 4608, and 1402 of those had not fired a round.
+- **The gain is from the beam and behind.** Mixed it is 0 to 8 of 128. Head-on it is 8 and 21 for the two pilots trained to fly, and 6 fewer for the PD autopilot (25 against 31).
+- **PDFREE, FLYERFREE and GFLYERFREE are fair too,** with fewer bombers down.
+- **Against the gunners the page opens with, none of these pilots' fights is fair,** with the rule or without: 62, 67 and 88 of 512 bombers down on the page, where 128 are needed. Somebody who changes only the pilot gets that fight.
+
+**Expectations against the outcome:**
+- Readings 1 (97), 5 (92), 6 (96) and 7 (97): shown.
+- Readings 2 (85), 3 (95) and 4 (97), that it helps: shown.
+- No arm unflyable (95): held.

@@ -111,4 +111,4 @@ One bomber was rammed: the fruit fly, PAGE, head-on.
 
 No bomber was rammed in any of them. With five trainers the fruit fly's fight leans further to the trainers: 49 of 64 down, and from behind all 16.
 
-**Noted 2026-12-23:** the check above flew every pilot with the trim, which silences the five not trained to fight (`docs/BOMBER-TRAINER-SKILLS.md`), so its bombers down say nothing about the rule for them. They fly without the trim now, and `docs/BOMBER-APART-PILOTS.md` asks it again.
+**Noted 2026-12-23:** the check above flew every pilot with the trim, which silences the five not trained to fight (`docs/BOMBER-TRAINER-SKILLS.md`), so its bombers down say nothing about the rule for them. They fly without the trim now, and `docs/BOMBER-APART-PILOTS.md` asked it again: the rule helps all five, and the page keeps it.
