@@ -17779,6 +17779,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the gates four of the branches brought without a closing (head-to-heads 98 and 172 to 191 and the nedo lab, Fly Part 151's onset, the fly day's stages and the ear, pinball X and XR, the VPX loop's rounds T to BB, the face and the look it names), each run once on the merged tree on 2026-12-23, exit 0 and no red row (pinballXR on its second run: the first was red while an edit of this merge's stood in a file it pins, and the edit was put back), up to three at a time on 4 cores; their times are in sweep-timings.json. " +
             "Each was sabotaged by the chat that wrote it, in its own header; not swept again here, except that the kill was taken out of seven VPX rounds (tools/ship/boundaryLint-selfcheck.mjs says why).",
     }),
+    since689: Object.freeze({
+        at: "four chats' newer work merged, 2026-12-23", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "tools/ship/avatarBodies-selfcheck.mjs",
+            "tools/ship/avatarVoice-selfcheck.mjs",
+            "tools/ship/flyDaySong-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gates two branches brought without a closing (the avatars that answer the AI, their mouths and moves, and the fly day's song), each run once on the merged tree, exit 0 and no red row. Sabotaged by the chats that wrote them, not swept again here.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

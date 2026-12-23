@@ -18,17 +18,18 @@
 //                            where visi plays gestures (listening, speaking); idle -> idle, resting mood; spin -> nothing
 //
 // Visi's "working" activity (it gathers into a ball) is never set: SweK sends no such signal into the frame, and
-// inventing it would be drawing a state nothing caused. visi.voice() is not called for the same reason -- no level is
-// relayed -- so the face speaks to upstream's own rhythm.
+// inventing it would be drawing a state nothing caused. visi.voice() gets the relayed level (swek:mouth); when none has come
+// lately the face speaks to upstream's own rhythm.
 "use strict";
+import { moveOf } from "./avatarFeelings.mjs";
 
-export const REPLY_MS = 3000;
+export const REPLY_MS = 3000, VOICE_MS = 250;
 export const LOOK_S = 2.5;   // how long a passing look is held before the resting mood returns, seconds
 export const AI_LOOK_S = 8;    // and the AI's own feeling, which a reader needs time to see beside the text
 export const MOVE_FEELINGS = Object.freeze({ error: "startled", cheer: "delighted", dance: "delighted", wave: "warm", nod: "warm" });
 
 export function createVisiDrive(visi) {
-    let replyUntil = null, talking = false, ai = null, aiUntil = 0;   // ai: the feeling the AI named, until it is spoken or runs out
+    let replyUntil = null, talking = false, ai = null, aiUntil = 0, heardAt = null;   // ai: the feeling the AI named, until it is spoken or runs out
     const look = (feeling) => visi.feel(feeling, { hold: LOOK_S });
     const finish = () => { replyUntil = null; visi.idle(); look(ai || "warm"); ai = null; };
     return {
@@ -46,15 +47,18 @@ export function createVisiDrive(visi) {
             if (on) { talking = true; replyUntil = null; visi.speak(); if (ai) visi.feel(ai); }
             else if (talking) { talking = false; finish(); }
         },
-        ai({ activity, feeling }, now) {
+        mouth(level, now) { if (!talking || !Number.isFinite(level)) return; heardAt = now; visi.voice(Math.max(0, Math.min(1, level))); },
+        ai({ activity, feeling, move }, now) {
             if (activity === "thinking") { ai = null; replyUntil = null; visi.think(); }
             else if (activity === "listening") visi.listen();
             else if (activity === "idle" && !talking) visi.idle();
             if (feeling) { ai = feeling; aiUntil = now + AI_LOOK_S * 1000; visi.feel(feeling, { hold: AI_LOOK_S }); }
+            const nod = moveOf(move, "visi"); if (nod) visi.accent(nod);
         },
         move(name) {
             if (name === "idle") { talking = false; replyUntil = null; ai = null; visi.idle(); visi.feel(null); return; }
             if (!Object.prototype.hasOwnProperty.call(MOVE_FEELINGS, name)) return;
+            if (ai && name !== "error") return;   // the SVG robot's moves come at random; the AI's own feeling outranks them
             look(MOVE_FEELINGS[name]);
             if (name === "nod") visi.accent("soft-nod");
         },
@@ -62,6 +66,7 @@ export function createVisiDrive(visi) {
         tick(now) {
             if (replyUntil !== null && now >= replyUntil) finish();
             if (ai && !talking && now >= aiUntil) ai = null;
+            if (heardAt !== null && (!talking || now - heardAt > VOICE_MS)) { heardAt = null; visi.voice(null); }
         },
     };
 }

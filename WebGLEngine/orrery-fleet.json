@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "69c15abaa39b59e4c41f642d981e40f8dace8a37",
+ "head": "509283ce15c2542977c16929b86f3d6153de81f5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -196,6 +196,16 @@
     "sha": "e8e04177edd3cf1ce86d132d5877e5c5a7b999ef"
    },
    {
+    "path": "tools/ship/avatarBodies-selfcheck.mjs",
+    "bytes": 11187,
+    "sha": null
+   },
+   {
+    "path": "tools/ship/avatarVoice-selfcheck.mjs",
+    "bytes": 15151,
+    "sha": null
+   },
+   {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
     "bytes": 18795,
     "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
@@ -219,6 +229,16 @@
     "path": "tools/ship/letterReader-selfcheck.mjs",
     "bytes": 26174,
     "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+   },
+   {
+    "path": "ui/avatarOrientation.js",
+    "bytes": 5499,
+    "sha": "66db97c45b5286d98d1c018506effca552f05a23"
+   },
+   {
+    "path": "ui/avatarSwitch.js",
+    "bytes": 36644,
+    "sha": "291a6d572ddc6ead4759d8c8eed6c5fecc91fca6"
    }
   ],
   "fonts": [
@@ -417,7 +437,7 @@
   "heerich": [
    {
     "path": "heerich-avatar.html",
-    "bytes": 11793,
+    "bytes": 14683,
     "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
    }
   ],
@@ -586,7 +606,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 961038,
+    "bytes": 964917,
     "sha": "1a563114fdc240f429789637725f2bfff7febb17"
    },
    {
@@ -680,7 +700,7 @@
   "krbn": [
    {
     "path": "krbn-avatar.html",
-    "bytes": 14036,
+    "bytes": 15358,
     "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
    },
    {
@@ -749,6 +769,11 @@
     "path": "brain/flyDayForage.mjs",
     "bytes": 18316,
     "sha": "8c3b39e58a388f171b6601f4472b554c6d710cf5"
+   },
+   {
+    "path": "brain/flyDaySong.mjs",
+    "bytes": 27313,
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "brain/flyEar.mjs",
@@ -827,8 +852,8 @@
    },
    {
     "path": "fly-day.html",
-    "bytes": 48170,
-    "sha": "13dfd097074f7477df646b3c6e11394b537876a4"
+    "bytes": 52507,
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -932,8 +957,13 @@
    },
    {
     "path": "tools/ship/flyDayRun-selfcheck.mjs",
-    "bytes": 109772,
-    "sha": "18cbc0c420d8a1b2e44537a3f0f7391d85e5d72f"
+    "bytes": 128098,
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
+   },
+   {
+    "path": "tools/ship/flyDaySong-selfcheck.mjs",
+    "bytes": 93106,
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "tools/ship/flyDayStealth-selfcheck.mjs",
@@ -1050,7 +1080,7 @@
   "openultron": [
    {
     "path": "openultron-orb.html",
-    "bytes": 7787,
+    "bytes": 8901,
     "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
    },
    {
@@ -1321,7 +1351,7 @@
    },
    {
     "path": "ascii-avatar.html",
-    "bytes": 17231,
+    "bytes": 19211,
     "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
    },
    {
@@ -1501,7 +1531,7 @@
    },
    {
     "path": "heerich-avatar.html",
-    "bytes": 11793,
+    "bytes": 14683,
     "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
    },
    {
@@ -1511,7 +1541,7 @@
    },
    {
     "path": "krbn-avatar.html",
-    "bytes": 14036,
+    "bytes": 15358,
     "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
    },
    {
@@ -1541,8 +1571,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3876157,
-    "sha": "20bf9d1b58595d9499cd81d072e333968d4b01cc"
+    "bytes": 3876356,
+    "sha": "3698df62aa273c705ace9276bc349cefecb507c2"
    },
    {
     "path": "mpm3d.html",
@@ -1706,7 +1736,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 961038,
+    "bytes": 964917,
     "sha": "1a563114fdc240f429789637725f2bfff7febb17"
    },
    {
@@ -1796,7 +1826,7 @@
    },
    {
     "path": "sub-vs-ship3d.html",
-    "bytes": 164617,
+    "bytes": 164765,
     "sha": "9b6cfc5677bc5e0633c8d631b97a56d43180ef10"
    },
    {
@@ -1806,7 +1836,7 @@
    },
    {
     "path": "thead.html",
-    "bytes": 36973,
+    "bytes": 38885,
     "sha": "27332a7234321c2162109bef307a74ccd8d39caa"
    },
    {
@@ -2098,7 +2128,7 @@
   "three-webgpu": [
    {
     "path": "ai-presence-orb.html",
-    "bytes": 12187,
+    "bytes": 13125,
     "sha": "7338fb6ff11ccea964e72cea567fa3a0193b65de"
    },
    {
@@ -2492,8 +2522,13 @@
   "visi": [
    {
     "path": "tools/ship/aiFeeling-selfcheck.mjs",
-    "bytes": 11768,
+    "bytes": 19906,
     "sha": "291a6d572ddc6ead4759d8c8eed6c5fecc91fca6"
+   },
+   {
+    "path": "tools/ship/avatarVoice-selfcheck.mjs",
+    "bytes": 15151,
+    "sha": null
    },
    {
     "path": "tools/ship/visiAvatar-selfcheck.mjs",
@@ -2502,7 +2537,7 @@
    },
    {
     "path": "visi-avatar.html",
-    "bytes": 6586,
+    "bytes": 6679,
     "sha": "291a6d572ddc6ead4759d8c8eed6c5fecc91fca6"
    }
   ],

@@ -6116,6 +6116,63 @@ export const NEXT_ROUNDS = [
         how: "When that world lands, read its pose fields against the interface document's fields before anything is wired; the adapter is the placement and the camera, nothing else. One known limit: the painter's light is fixed in the world, so a turned body is lit from a different side and a hash of a placed body is not a hash of the unplaced one.",
         why: "The avatar is meant to be the fly in that world; the interface is only worth what it meets there.",
     },
+    // ---- 2026-12-23 -- THE REST OF THE AVATARS AND THE AI'S FEELING, by Keith's direction. Each is its own round and any can go first, except where its blocker says. ----
+    {
+        id: "avatar-ai-rigged",
+        blocker: "CLOSED 2026-12-23 -- avatarstage.html, for the rigged, robotexpressive2, stage3d and promoted-favourite modes and any model: ui/avatarFeelings.mjs rigLook picks the face morphs and the clip a model ships. RobotExpressive had never made a face at all: gpu/GLBParser.js read morphs from the first of its head's three parts, which carries zeros. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "RobotExpressive in the avatar panel shows the AI's feeling, talks with the voice and shows an error. avatarstage.html serves the rigged, robotexpressive2, stage3d and promoted-favourite modes, so one round covers them.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). avatarstage.html hears neither type today. Its model ships three face morphs, Angry, Surprised and Sad, and face/avatarStage.js has setMorph and setTalking; ui/avatarExpression.js resolveMorphMap turns an expression into a morph. So angry and disdainful, startled, deflated and unsure have a face, and the happy ones do not: use its clips for those (Yes, Wave, ThumbsUp, Dance) or say it has none. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-blobulator",
+        blocker: "CLOSED 2026-12-23 -- blob-avatar.html: a move, the driver's mood held and handed back, the feeling's colour, and a head that pulses with the voice. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The Blobulator avatar (blob-avatar.html) reacts to the AI's feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). The page has no message listener. fx/avatar/avatarBrain.js's driver has a mood from 0 to 1 that weights which reactions it picks, and fx/avatar/blobAvatar.js has moves to fire at once (nod, wave, bounce, dance). Mood drifts by itself, so a feeling must hold it and then give it back. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-stickwoman",
+        blocker: "CLOSED 2026-12-23 -- The panel shows the box's own RobotWoman.glb if it has one, and otherwise GPU_Assets/StickWoman.glb, drawn by tools/stickFigures.mjs with a face; StickMan.glb came with her, and so did the vendored person (vendor/emotes). A box's own RobotWoman.glb is still unread: tools/robotGenerator.py, which made it, no longer runs on this tree's RobotExpressive.glb. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "StickWoman shows the AI's feeling, if her model can.",
+        how: "On a box that has GPU_Assets/RobotWoman.glb, list its morph targets and animation names. With usable morphs avatar-ai-rigged's code should serve her as it is; without them, clips only, or a plain note that she cannot.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-krbn",
+        blocker: "CLOSED 2026-12-23 -- krbn-avatar.html: the face, the middle of the clip and the feeling's ink, redrawn at once and turned to the viewer. No talking mouth. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The Krbn pencil avatar draws the AI's feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). krbn-avatar.html redraws every 2.6 s or so and has no listener. Set the feeling's morphs on the loaded model before tools/krbn/glbMesh.js's gltfToMeshInput poses it (check first whether that function applies morph targets at all), and redraw when the feeling changes. At 0.5 s of CPU a drawing there is no talking mouth. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-ascii",
+        blocker: "CLOSED 2026-12-23 -- ascii-avatar.html: the clip, the face and the feeling's colour, turned to the viewer; the text brightens and dims with a voice. The face is not readable at panel size, so the colour carries it. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The ASCII avatar shows the AI's feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). ascii-avatar.html renders the model with three.js itself, so morphTargetInfluences and another clip on its mixer should both work. Whether a face change survives being sampled into characters at panel size is the question: measure it, and tint the text if it does not. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-heerich",
+        blocker: "CLOSED 2026-12-23 -- heerich-avatar.html: voxelized again in the clip's pose, colours leaning to the feeling's. The figure had also been drawn upside down, from behind and grey. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The Heerich voxel avatar shows the AI's feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). heerich-avatar.html voxelizes the loaded model again every 0.7 s or so (ui/assetVoxelizer.js). Check whether the voxelizer reads morphed positions; if not, a clip's pose or the voxels' colour is what is left. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-gauges3000",
+        blocker: "CLOSED 2026-12-23 -- gauges3000.html: the core alone takes the feeling's colour, turns faster while the AI thinks and beats with the voice; the gauges are untouched. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The Gauges 3000 energy core answers the AI's thinking, speaking, error and feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). gauges3000.html has no listener and no face: a core drawn by a WGSL shader and again by a Canvas2D fallback, so both need the same colour and pulse. ORB_HUES in ui/avatarFeelings.mjs is the colour table. The amber core and the gauges already mean something; do not let a feeling read as a gauge. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
+    {
+        id: "avatar-ai-blobgpu",
+        blocker: "CLOSED 2026-12-23 -- blobulator-gpu.html: the feeling's colour, a glow that beats with the voice, the page's own quake on an error. Its shader had not compiled since v4427 (a `let` on the end of a comment), so the page had always left for blobulator.html. Seen in software WebGPU only, not on a real adapter. Held by tools/ship/avatarBodies-selfcheck.mjs.",
+        what: "The Blobulator GPU avatar answers the AI's feeling.",
+        how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). The page has no listener. Its raymarched material takes an 80-byte uniform block, which is where a colour or an agitation would go. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
+        why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
+    },
 ];
 
 // *** v4549 -- THIS REPORT WAS HIDING THREE OF ITS OWN OPEN ITEMS, AND HAD BEEN FOR SEVERAL ROUNDS. ***

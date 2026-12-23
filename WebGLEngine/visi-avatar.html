@@ -83,6 +83,7 @@ if (view) {
     addEventListener("message", (e) => {
         if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
         if (e.data.type === "swek:talking") drive.talking(!!e.data.on);
+        else if (e.data.type === "swek:mouth") drive.mouth(e.data.level, performance.now());
         else if (e.data.type === "swek:move" && typeof e.data.move === "string") drive.move(e.data.move);
         else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) drive.ai(sig, performance.now()); }
     });

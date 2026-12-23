@@ -393,6 +393,17 @@ function mulV4(M,x,y,z,w){ return [ M[0]*x+M[4]*y+M[8]*z+M[12]*w, M[1]*x+M[5]*y+
 // that imports it (phone phone.html, the KPop avatar window, the PC mini
 // stamp). Named export (phone.html does `const { mountStage } = await import`)
 // plus the existing `export default mountStage` at the bottom.
+/** 2026-12-23 -- an idle for a model that ships gestures and no idle (vendor/emotes): the first clip's opening pose, held, with a breath in the spine. */
+export function heldIdle(parsed){
+  const clip=(parsed.animations||[])[0]; if(!clip || parsed.animations.some(a=>/idle/i.test(a.name||""))) return false;
+  const S=4, samplers=clip.samplers.map((s)=>{ const n=s.values.length/s.times.length, k=s.interpolation==="CUBICSPLINE"?n/3:n, v=Array.from(s.values.slice(k===n?0:k, k===n?n:2*k)); return { times:new Float32Array([0,S/2,S]), values:new Float32Array([...v,...v,...v]), interpolation:"LINEAR" }; });
+  for(const ch of clip.channels) if(ch.path==="rotation" && /^spine_0[23]$/.test((parsed.nodes[ch.targetNode]||{}).name||"")){
+    const v=samplers[ch.samplerIdx].values, [x,y,z,w]=v.slice(4,8), a=0.012, c=Math.cos(a), s=Math.sin(a);   // v * a small turn about the joint's own z
+    v.set([x*c+y*s, y*c-x*s, z*c+w*s, w*c-z*s],4);
+  }
+  parsed.animations.push({ name:"Idle", duration:S, samplers, channels:clip.channels.slice() });
+  return true;
+}
 export function mountStage(canvas, opts = {}){
   const url = opts.url || "RobotExpressive";
   let scene = opts.scene || "diorama";   // v895 — "diorama" | "wave" | "cradle"
@@ -733,6 +744,7 @@ export function mountStage(canvas, opts = {}){
     for(let i=0;i<p.length;i+=3){ if(p[i]<mnX)mnX=p[i]; if(p[i]>mxX)mxX=p[i]; if(p[i+1]<mnY)mnY=p[i+1]; if(p[i+1]>mxY)mxY=p[i+1]; if(p[i+2]<mnZ)mnZ=p[i+2]; if(p[i+2]>mxZ)mxZ=p[i+2]; }
     rawBBox={ minX:mnX,minY:mnY,minZ:mnZ,maxX:mxX,maxY:mxY,maxZ:mxZ };
 
+    if(opts.heldIdle) heldIdle(parsed);
     try{ animator=new SkeletalAnimator(parsed); if(animator.animations&&animator.animations.length){ let idx=animator.animations.findIndex(a=>/idle|breath|stand/i.test(a.name||"")); idleIdx = idx>=0?idx:0; walkIdx = animator.animations.findIndex(a=>/walk/i.test(a.name||"")); cheerIdx = animator.animations.findIndex(a=>/dance|wave|cheer|jump|excit|celebrat|hooray|yes/i.test(a.name||"")); animator.setClip(idleIdx,0); A.clip=idleIdx; } }catch(e){ animator=null; }
     // *** v4032 CANDIDATE -- Keith reported the RobotExpressive avatar tiny and pushed to the bottom of the
     // panel. rawBBox (just above) is the mesh's BIND POSE -- parsed.positions with no joint transform applied
@@ -881,7 +893,7 @@ export function mountStage(canvas, opts = {}){
     if(_compact){ A.targetX = 0; A._wantPick = -1; A.targetZ = clamp(A.targetZ, -0.25, ROAM_Z_MAX); }   // v1875 — dock: stand centered among the gauges; v4304: a small step back is allowed, it keeps the whole figure in a tight frame
     // move toward target -- v4304: in x AND z, one speed along the path, so a diagonal walk is not faster
     const dx = A.targetX - A.x, dz = A.targetZ - A.z, dist = Math.hypot(dx, dz);
-    if(dist > 0.05){
+    if(dist > 0.05 && !_emoting()){
       const step = Math.min(dist, WALK_SPEED*(_mood==="alarm"?1.6:_mood==="souring"?0.6:1.0)*dt);   // v1226 — mood paces the moose
       A.x += dx / dist * step; A.z += dz / dist * step;
       A.moving = true;
@@ -898,7 +910,7 @@ export function mountStage(canvas, opts = {}){
     A.yaw += (A.desiredYaw - A.yaw) * Math.min(1, dt*6);
     // clip switch (walk while moving, idle while stopped)
     const want = (A.moving && walkIdx>=0) ? walkIdx : idleIdx;
-    if(animator && !_cheer && want>=0 && A.clip!==want){ try{ animator.setClip(want, 0.22); }catch{} A.clip=want; }
+    if(animator && !_cheer && !_emoting() && want>=0 && A.clip!==want){ try{ animator.setClip(want, 0.22); }catch{} A.clip=want; }
   }
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 
@@ -1562,7 +1574,7 @@ export function mountStage(canvas, opts = {}){
     A.x = 0; A.z = 0;
     A.yaw += (Math.sin(tSec*0.22)*0.5 - A.yaw) * Math.min(1, dt*1.5);   // slow idle turn
     if(mesh){
-      if(animator && !_cheer && idleIdx>=0 && A.clip!==idleIdx){ try{ animator.setClip(idleIdx,0.25); }catch{} A.clip=idleIdx; }
+      if(animator && !_cheer && !_emoting() && idleIdx>=0 && A.clip!==idleIdx){ try{ animator.setClip(idleIdx,0.25); }catch{} A.clip=idleIdx; }
       drawAvatarMesh(vp, dt);
     }
     if(petEnabled){ updatePet(dt, tSec); drawPetLlama(vp, tSec); }   // small companion, doesn't steal focus
@@ -1592,7 +1604,7 @@ export function mountStage(canvas, opts = {}){
     gl.bindVertexArray(null);
     // rider (idle/balance clip; drawAvatarMesh advances the animator)
     if(mesh){
-      if(animator && !_cheer && idleIdx>=0 && A.clip!==idleIdx){ try{ animator.setClip(idleIdx,0.25); }catch{} A.clip=idleIdx; }
+      if(animator && !_cheer && !_emoting() && idleIdx>=0 && A.clip!==idleIdx){ try{ animator.setClip(idleIdx,0.25); }catch{} A.clip=idleIdx; }
       drawAvatarMesh(vp, dt);
     }
   }
@@ -1627,12 +1639,12 @@ export function mountStage(canvas, opts = {}){
 
     const _talking = now < _talkUntil;
     if(_talking !== _lastPubTalk){ _lastPubTalk = _talking; try{ fetch("/avatar/mood",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({talking:_talking})}); }catch(e){} }   // v1393 — avatar->world talk sync (edge only)
-    _talkAmt += ((_talking?1:0) - _talkAmt) * Math.min(1, dt*5);
+    _talkAmt += ((_talking&&!_emoting()?1:0) - _talkAmt) * Math.min(1, dt*5);
     // v1366 — talking envelope -> visor vocoder bars + jaw bone
     { const _ts=now*0.001;
       const ext=(_extTalkLevel>=0 && (now-_extTalkT)<220)?_extTalkLevel:-1;
       const syn=_talking ? Math.min(1, 0.30 + 0.55*Math.abs(Math.sin(_ts*9.2)) + 0.25*Math.abs(Math.sin(_ts*15.7))) : 0;
-      const energy=(ext>=0?ext:syn) * Math.max(_talkAmt, _talking?0.4:0);
+      const energy=(ext>=0?ext:syn) * (ext>=0&&_talking ? 1 : Math.max(_talkAmt, _talking?0.4:0));   // 2026-12-23 -- a level that is given is taken whole. The zoom above waits for a gesture to end, so a bow is seen
       _jawLevel += (energy - _jawLevel) * Math.min(1, dt*14);
       if(_visorMode && _vocBars && _vocBars.length){
         const yb=((typeof _visorCfg.cy==="number"?_visorCfg.cy:38)+12);
@@ -2499,6 +2511,19 @@ export function mountStage(canvas, opts = {}){
   // v991 — selfie: one-shot. Pull the camera back + up and tilt down, flash at
   // the peak, then ease back to the normal framing.
   function selfie(){ _selfieT0=performance.now(); _selfieDur=2400; _selfieFlashed=false; }
+  // 2026-12-23 -- one clip, once, over the idle and the walk: the AI's feeling (avatarstage.html, ui/avatarFeelings.mjs). The scenes put
+  // their own clip back when it is over, because A.clip no longer matches; the avatar stands still meanwhile rather than sliding.
+  let _emoteUntil=0;
+  function _emoting(){ return performance.now() < _emoteUntil; }
+  function clipNames(){ return animator&&animator.animations ? animator.animations.map(a=>a.name||"") : []; }
+  const jawLevel=()=>_jawIdx<0?null:_jawLevel;   // 0..1, or null for a model with no jaw
+  function clipNow(){ return clipNames()[A.clip] || null; }
+  function playClip(idx){
+    const c=animator&&animator.animations&&animator.animations[idx];
+    if(!c||_cheer) return false;
+    try{ animator.setClip(idx,0.2); A.clip=idx; }catch(e){ return false; }
+    _emoteUntil=performance.now()+Math.max(0.4,Math.min(6,c.duration||1))*1000; return true;
+  }
   // v1221 — cheerleader mode: pom-poms on the hands + a cheer clip + RGB.
   let _priorScene=null;
   const cheerleader = {
@@ -2858,7 +2883,7 @@ export function mountStage(canvas, opts = {}){
   // v4304 -- the wander, readable: where the avatar is and where it is going, plus the depth range it may use.
   // A gate that watches z change over a few seconds needs this; nothing else reads it.
   const avatar = () => ({ x: A.x, z: A.z, targetX: A.targetX, targetZ: A.targetZ, yaw: A.yaw, moving: A.moving, roamZ: [ROAM_Z_MIN, ROAM_Z_MAX], compact: _compact });
-  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
+  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, playClip, clipNow, clipNames, jawLevel, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
   try { if (typeof window !== "undefined") (window.__avatarStages = window.__avatarStages || []).push(api); } catch {}
   return api;
 }

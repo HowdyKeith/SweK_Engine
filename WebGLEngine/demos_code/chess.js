@@ -3,6 +3,7 @@
 // pure ChessGame engine. Round 1 is the 2D board that proves the engine; later
 // rounds put it on a 3D board and let peer SweK engines play each other.
 import * as C from "../simulation/ChessGame.js";
+import { tellAvatars } from "../ui/engineMoods.mjs";
 
 let _ov = null, _ai = null;
 
@@ -52,6 +53,7 @@ function open() {
             board.appendChild(cell);
         }
         const st = C.status(game);
+        if (game.winner) tellAvatars(game.winner === "draw" ? "gameDrawn" : game.winner === "w" ? "gameWon" : "gameLost", game);
         if (game.winner === "draw") status.textContent = "Stalemate \u2014 draw.";
         else if (game.winner) status.textContent = (game.winner === "w" ? "White (you) win" : "Black (AI) wins") + " by checkmate!";
         else if (thinking) status.textContent = "Black is thinking\u2026";

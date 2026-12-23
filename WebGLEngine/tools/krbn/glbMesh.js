@@ -73,22 +73,26 @@ export async function loadGLTF(src, GLTFLoaderCtor) {
     return new Promise((res, rej) => new GLTFLoaderCtor().parse(buf, "", res, rej));
 }
 
-export function gltfToMeshInput(gltf, THREE) {
-    const posedBy = poseFromClip(gltf, THREE);
+export function gltfToMeshInput(gltf, THREE, clip = null) {   // clip: hold the middle of this clip instead of the idle's first frame
+    const posedBy = clip ? poseFromClip(gltf, THREE, (clip.duration || 0) / 2, null, clip) : poseFromClip(gltf, THREE);
     const { positions, triangles } = skinnedGeometry(gltf, THREE);
     if (!positions.length) throw new Error("no mesh geometry found in that glTF");
     const skinned = gltf.scene && (() => { let s = false; gltf.scene.traverse((o) => { if (o.isSkinnedMesh) s = true; }); return s; })();
     return dropDegenerate({ positions, triangles, skinned: !!skinned, posedBy });   // (4)
 }
 
+const restOf = new WeakMap();
 /**
  * Place the skeleton from a clip and return the clip's name. Separated so a PLAYER can re-pose to any time
  * without rebuilding geometry -- see skinPositions() below, which is the whole basis of the rigged drawing.
  */
-export function poseFromClip(gltf, THREE, time = 0, mixerOut = null) {
+export function poseFromClip(gltf, THREE, time = 0, mixerOut = null, clip = null) {
     let name = "";
+    // 2026-12-23 -- start from the pose the file was loaded in, so a joint this clip does not key is not left where the LAST clip put it.
+    if (!restOf.has(gltf)) { const r = []; gltf.scene.traverse((o) => r.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()])); restOf.set(gltf, r); }
+    else for (const [o, p, q, s] of restOf.get(gltf)) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }
     if (gltf.animations && gltf.animations.length) {
-        const idle = gltf.animations.find((a) => /idle|breath|stand/i.test(a.name || "")) || gltf.animations[0];
+        const idle = clip || gltf.animations.find((a) => /idle|breath|stand/i.test(a.name || "")) || gltf.animations[0];
         try {
             const mx = new THREE.AnimationMixer(gltf.scene);
             mx.clipAction(idle).play();
@@ -110,9 +114,11 @@ function skinnedGeometry(gltf, THREE, positionsOnly = false) {
         if (!pos) return;
         const isSkin = !!o.isSkinnedMesh && !!o.skeleton && !!g3.getAttribute("skinIndex");
         if (isSkin) { try { o.skeleton.update(); } catch (e) {} }
+        const morphed = (o.morphTargetInfluences || []).some((w) => w !== 0);
         const off = positions.length, v = new THREE.Vector3();
         for (let i = 0; i < pos.count; i++) {
             v.fromBufferAttribute(pos, i);
+            if (morphed) THREE.Mesh.prototype.getVertexPosition.call(o, i, v);   // 2026-12-23: the face morphs, before the skin as three does it
             if (isSkin) o.applyBoneTransform(i, v);   // (1) bind space -> posed LOCAL space, three's own skinning
             v.applyMatrix4(o.matrixWorld);            // ...and both paths then go to world space
             positions.push([v.x, v.z, v.y]);          // (3) Y-up -> Z-up
