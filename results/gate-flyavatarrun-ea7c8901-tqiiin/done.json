@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyavatarrun-ea7c8901-tqiiin",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 72.351,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-23T20:16:46.277Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL QC4: with the fly at rest in embed mode for 5 s, the time the page spent painting is at most 10 percent of the wall"
+}

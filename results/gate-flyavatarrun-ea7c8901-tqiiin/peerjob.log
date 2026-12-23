@@ -1,0 +1,42 @@
+
+1. QC2 (a hard row) AND QB5: THE EMBEDDED PAGE
+  PASS  !! QC2 (a hard row): /fly-avatar.html?embed=1 sets its ready flag (window.__flyReady and __fly.ready) and says it is in embed mode   rest
+  PASS  !! QC2: no page error and no console error
+  PASS  !! QC2: it requests nothing from outside this origin (every request is to the gate's own server, a data: or a blob: URL)   7 requests, 0 outside
+  PASS  !! QC2: it shows none of its own controls (no select, button, input, link, text block or side panel is visible in the 143 x 210 frame)
+  PASS  !! QC2: its canvas holds a picture: pixels that are not the frame's background cover between 6 and 40 percent of it, counted from the canvas's own bytes (and the page's own count agrees)   17.6% of 143 x 143
+  PASS  the first state the fly shows is rest, and the picture is a square at least 96 px wide (the paint size follows the frame)   143
+  PASS  QB5: the modules imported into the page paint the nine states at t = 0.5 s from the default camera at 160 x 160 and get the nine hashes the pure gate pins
+  PASS  QB5: and through the page's own canvas (its putImageData, read back with getImageData) the same nine hashes
+
+2. QC4: THE COST OF A FLY AT REST
+  FAIL  QC4: with the fly at rest in embed mode for 5 s, the time the page spent painting is at most 10 percent of the wall time   10.58% (19 frames in 5.0 s, 530 ms painting)
+  PASS  QC4: it was at rest throughout (the first groom is 6 s into idleness, after the window) and raised no error
+
+3. QC3: THE REAL RELAY (ui/avatarSwitch.js mounted over a host page, `fly` chosen, the host's own window events dispatched)
+  PASS  the real switch mounts the fly: `fly` is the current mode, ONE iframe is mounted, and its src is /fly-avatar.html?embed=1   {"current":"fly","src":"/fly-avatar.html?embed=1","iframes":1}
+  PASS  QC3: the page's state is takeoff within 300 ms of a swek:move error on the host window   70 ms
+  PASS  QC3: and is rest again within 4 s of the move's end (the error's hold is 2.8 s; rest by 6.8 s after the dispatch)   3021 ms after the dispatch
+  PASS  QC3: the page's state is sing within 300 ms of a swek:talking on   29 ms
+  PASS  QC3: and is rest within 1 s of talking off   30 ms
+  PASS  QC3: each of the other five moves reaches its state through the relay (nod feed, wave groom, cheer flight, spin walk, dance sing; source move), and idle takes it back to rest   nod:feed wave:groom cheer:flight spin:walk dance:sing
+  PASS  a relayed message the drive does not know leaves the fly at rest   rest
+  PASS  switching away tears the fly's iframe down (it is removed, not hidden: no second painter running behind the panel)   {"current":"svg","iframes":0}
+  PASS  no page error in the host page, and nothing was requested from outside this origin
+
+4. QC5 AND QD4: THE PAGE BY ITSELF, AND A REPLAY
+  PASS  QC5: opened by itself (no embed) the page shows its controls: a state picker, a camera picker, a gait slider, the replay picker with play and stop, the status line, and the three text blocks
+  PASS  QC5: the picker offers the nine states and the replay picker the twelve hand-written episodes and then Round R's trained ones (six registered and two added after looking), as the modules list them
+  PASS  QC5: the mapping text on the page IS the modules' text (character for character): the move table with its holds, the takeoff table, the idle ornament     swek:move idle  -> rest, at once
+  PASS  QC5: the replay rule on the page is flyActivity's RULE_LINES, and what the fly is NOT is the module's NOT_LINES, character for character
+  PASS  QC5: the state picker holds the fly in the state chosen (walk, then caught), and the two pictures differ   walk 0c1718e5 / caught 4e8b20dc
+  PASS  QC5: dragging the picture turns the camera (the hash changes) and the camera picker changes it again   ee5b7835 5dbf6150 943c34eb
+  PASS  QC5: the camera picker: for the 3/4, the top and the side camera the page's picture is the picture the modules make (poseAt at the page's own time, fitCam of that camera, paintFly at the page's size), byte for byte, and the three pictures differ   default ok 9ed70ed7; top ok 5d5032e6; side ok 95f1e45e
+  PASS  QD4: the page starts the replay of freeze/1 and names it (replay freeze/1, 42 ticks)   {"name":"freeze/1","ticks":42}
+  PASS  QD4: for 10 sampled ticks of freeze/1 the state and gait the page shows (read from window.__fly) equal the module's timeline's   10 ticks sampled: 0:feed 2:feed 4:feed 6:feed 8:feed 11:feed 13:feed 15:freeze 17:freeze 20:freeze; 0 differ
+  PASS  QD4: the sampled ticks span more than one state (the replay is not one pose)   feed, freeze
+  PASS  QD4: pressing the page's play on fleeAll/3 shows the replay: at least 15 of its 21 ticks are seen, every one with the state and the pace the module's timeline gives (flee is a walk at gait 2), at least three of them flee ticks, named fleeAll/3   21 of 21 ticks seen, 0 differ, 11 flee ticks
+  PASS  QD4: the page's stop ends a replay that is running (reflex/3 is showing, then after stop the source is no longer replay and no episode is named)   {"source":"replay","replay":"reflex/3"} then {"source":"idle","replay":""}
+  PASS  no page error and nothing requested from outside this origin on the standalone page (it loads the escape module and its imports from the same server)
+
+1 FAIL   (31 passed, 26.3 s)
