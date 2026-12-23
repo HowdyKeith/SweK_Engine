@@ -318,7 +318,7 @@ export async function runLoopAA(o) {
             for (const from = awakeNow(); ;) {
                 poll(); drainQueue();
                 if (h.exited || over()) return false;
-                if (!halt.paused && book.state === "lane" && book.quietSince !== null && book.lastT - book.quietSince >= V.LAUNCH.quietS) return true;
+                if (book.state === "lane" && book.quietSince !== null && book.lastT - book.quietSince >= V.LAUNCH.quietS) return true;
                 if (awakeNow() - from >= L.stageFWaitMs) return false;
                 repeat();
                 await sleep(L.pollMs);

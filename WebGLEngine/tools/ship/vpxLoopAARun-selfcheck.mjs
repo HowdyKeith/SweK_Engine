@@ -1,17 +1,32 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/ship/vpxLoopAARun-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). The RUN gate of round AA (brain/VPX_LOOP_AA_WIP.md, registered at 7a8687c3d, before any code).
-// Run: node tools/ship/vpxLoopAARun-selfcheck.mjs   (about two minutes with no VPX; with VPX on the rig, up to 3,300 s more). Its pure gate is tools/ship/vpxLoopAA-selfcheck.mjs.
+// Run: node tools/ship/vpxLoopAARun-selfcheck.mjs   (about three and a half minutes with no VPX; with VPX on the rig, up to 3,300 s more). Its pure gate is tools/ship/vpxLoopAA-selfcheck.mjs.
 //
 // TWO SECTIONS, as in Round Z's Run gate:
 //   A. THE LOOP AGAINST THE STAND-IN (tools/ship/vpxLoopStandin.mjs, our simulator behind round I's plumbing -- NOT VPX), every run in its `release` mode, on ports 49810 and up. The chief ones are the
 //      stand-in's pauses: ROUND Z'S LOOP, UNCHANGED, must end `stuck in the lane` when the game pauses under a ball in the lane, and book `limit` a ball that did not live 60 s when it pauses under one
 //      in play; this round's loop must do neither. Also: a pause in the link test, one in each attempt at stage F, one that never ends, a gap with no pause in the log, a pause in the middle of an
-//      escape, a void ball that comes back into the lane, a flipper that sticks, flippers that never move, no unpause. *** NOTHING HERE SAYS WHAT VPX'S OWN PAUSE DOES. ***
+//      escape or a pulse, one whose line is read before the last records, a void ball that comes back into the lane, a flipper that sticks, flippers that never move, no unpause. *** NOTHING HERE SAYS WHAT VPX'S OWN PAUSE DOES. ***
 //   B. THE LOOP AGAINST THE REAL VPX, only if a VPinballX program is under ~/.swek/vpx. The FULL registered play. The rows A0 to AT are READ and PRINTED, NOT ASSERTED, with one line `VPXLOOPAA_JSON {...}`
 //      and then the log's flippers and ball as VPXLOOPY_EXTRACT lines, because the rig's result brings back this log and no file. The extract is on the SCRIPT'S clock, pauses and all; `gaps` in the JSON
 //      line turns it into the game's. Its hard stop is the command's 3,300 s or what is left of 3,480 s of this gate's own clock. With no VPX, B is not run and says so.
 //
-// SABOTAGES: not swept yet.
+// SABOTAGES (39, each one edit in its own worktree on its own ports, the gate run whole; C is tools/ship/vpxLoopAA.mjs, T is tools/ship/vpxLoopStandin.mjs; red counts in brackets; the run with no edit was
+// green in both passes). Those marked * were run on the present checks, the others on the 27 checks of the first pass and not again:
+//   C, the pause seen: G01 its line not passed on (6), G02 the loop's clock not stopped (6), G28* never started again (14), G03 a gap voids nothing (1), G04 the script's clock for the game's (8).
+//   C, what it stops: G05 the flippers left up (2), G06 LaunchBall left down (2), G10 an escape goes on (1), G38* a pulse goes on (1), G21* players and rescues allowed in it (1), G16* the play not held still (1),
+//   G17 the waits by the machine's clock (1), G39* records after its line count as quiet (1).
+//   C, the balls: G07 the void ball not booked (7), G08 the next player's turn (5), G09* its rescues not void (1), G11 a void ball back in the lane not the next one (1).
+//   C, the tests: G12* done once only (3), G13 up to six times (1), G14* a paused one taken as done (3), G15 a pause does not break one off (1), G19* no hard stop while it waits (3), G26 the first try's pairs kept
+//   (1), G29 the void ones not counted (2), G37 `paused in the tests` not said (1), G24 the link's verdict not heeded (1), G25 five pairs for twenty (1), G30 the link tested on dead flippers (1).
+//   C, the record: G18 the pauses in the time played (1), G22 the open gap not kept (2), G23 what was told not kept (2), G27* the end noted after the measures (1), G31 a short play called whole (1).
+//   T: G33 pauses of no length (8), G34 no 70 s more (2), G35* the table moving in one (1), G36 no `Pausing Game` line (9).
+//   G20 and G32 took out a line each and are 0 red: neither line did anything, and both are gone from the loop.
+//   FOUND: (1) the sweep's first start had a red with NO edit: a ball that only touched the lane in play was read as a launch with no press. The check was put right and the sweep begun again. (2) Seen by nothing
+//   in the first pass: G16, G19, G21, G27, G35, G38. Four runs (lateLane, latePlay, openTest, pulse) and six checks were added. G09 and G28 had not loaded; their edits were put right. (3) *** THE ADDED RUNS
+//   FOUND A FAULT IN THE LOOP: *** with records still coming after `Pausing Game`, the link test began again before the gap was read, and one pause cost two of its three tries, against the register's "the ball
+//   must lie quiet for its second again". It is put right; G39 takes it out again.
+//   Section B is NOT swept and has NOT been run against the real VPX.
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
