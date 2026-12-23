@@ -32,12 +32,11 @@ import { X_BRAIN } from "../../brain/vpxLoopV.mjs";
 import * as PX from "./pinballX.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-const VXR_FILE = "brain/pinball/pinballVariantXR.mjs";
-export const RESULTS = "brain/pinballXRRound.jsonl", TAG = "[pinballXR]";
+export const RESULTS = "brain/pinballXRRound.jsonl", VXR_FILE = "brain/pinball/pinballVariantXR.mjs", TAG = "[pinballXR]";
 export const LIMIT = PX.LIMIT, STRENGTH = PX.STRENGTH, BRAIN_SEEDS = PX.BRAIN_SEEDS, RECIPE = PX.RECIPE;
 export const VALID = Object.freeze(Array.from({ length: 100 }, (_, i) => 900001 + i)), validTable = (i) => 381 + (i % 10);
 export const AUDIT_TABLES = Object.freeze(Array.from({ length: 12 }, (_, i) => 521 + i)), AUDIT = Object.freeze(Array.from({ length: 1200 }, (_, j) => 1030001 + j)), auditTable = (j) => 521 + Math.floor(j / 100);
-const PLAYERS_XR = Object.freeze(["X", "SCRIPTED", "NONE"]), MIN_BALLS = 1200, SP_BAND = Object.freeze([0.28, 0.58]), STOP_UNDER = 0.10;
+export const PLAYERS_XR = Object.freeze(["X", "SCRIPTED", "NONE"]), MIN_BALLS = 1200, SP_BAND = Object.freeze([0.28, 0.58]), STOP_UNDER = 0.10;
 export const STOP_WORDS = "THE OLD BRAIN IS NOT CAUGHT IN THE NEW SIMULATOR; NOTHING WAS TRAINED";
 const J = JSON.stringify, sha256 = (b) => createHash("sha256").update(b).digest("hex");
 export const hashWeights = PX.hashWeights, champion = PX.champion;
@@ -51,7 +50,7 @@ export const LANE_OBS = PX.LANE_OBS;
 
 /** Round V's environment on VXR: the first observation the lane's resting one, the sim built at the first step on tableOf(its seed) at the plunger's 0.5, the reward the tick's
  *  seconds of play. */
-class PinballEnvXR {
+export class PinballEnvXR {
     constructor(opts = {}) { this.maxSteps = opts.maxSteps || RECIPE.maxSteps; this.tableOf = opts.tableOf || makeVariantX; this.obsDim = 6; this.actDim = 3; this.sim = null; this.ret = 0; }
     reset(seed) { this.seed = seed; this.sim = null; this.ret = 0; return [...LANE_OBS]; }
     step(a) {
@@ -88,7 +87,7 @@ export function loadX(read = (f) => fs.readFileSync(path.join(ENG, f), "utf8")) 
 
 const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 export const auditBalls = () => AUDIT.map((s, j) => [s, auditTable(j)]);
-function validOf(weights) {
+export function validOf(weights) {
     const p = policyOf(weights), v = VALID.map((s, i) => ({ k: validTable(i), ...brainBallXR(weights, tableX(validTable(i)), s, LIMIT, p) }));
     return { validReturn: mean(v.map((b) => b.seconds)), valid: v.map(({ s, k, seconds, points, end }) => ({ s, k, seconds, points, end })) };
 }
@@ -96,11 +95,11 @@ export function trainBrain(seed, recipe = RECIPE) {
     const t0 = Date.now(), out = trainDockES({ ...recipe, envFactory: makeEnvXR, seed, obsDim: 6, actDim: 3 }), w = Array.from(out.params), trainMs = Date.now() - t0;
     return { kind: "brain", seed, recipe, limit: LIMIT, simHash: simHash(), weights: w, weightsHash: hashWeights(w), history: out.history, trainMs, ...validOf(w) };
 }
-function auditOf(brain, balls = auditBalls()) {
+export function auditOf(brain, balls = auditBalls()) {
     const p = policyOf(brain.weights);
     return { kind: "audit", seed: brain.seed, weightsHash: brain.weightsHash, simHash: simHash(), balls: balls.map(([s, k]) => ({ k, ...brainBallXR(brain.weights, tableX(k), s, LIMIT, p) })) };
 }
-function playersOf(x = loadX(), balls = auditBalls()) {
+export function playersOf(x = loadX(), balls = auditBalls()) {
     const p = policyOf(x.weights), players = {};
     for (const name of PLAYERS_XR) players[name] = balls.map(([s, k]) => ({ k, ...(name === "X" ? brainBallXR(x.weights, tableX(k), s, LIMIT, p) : ruleBallXR(name, tableX(k), s)) }));
     return { kind: "players", simHash: simHash(), xHash: x.weightsHash, tables: AUDIT_TABLES.map((k) => ({ k, g: tableX(k).g, hash: sha256(J(tableX(k))) })), players };
@@ -110,7 +109,7 @@ const fin = (x) => Number.isFinite(x), ENDS = ["drain", "time", "still", "rest"]
 const sameBalls = (v) => Array.isArray(v) && v.length === AUDIT.length && J(v.map((b) => [b.s, b.k])) === J(auditBalls());
 const ballsOk = (v) => v.every((b) => fin(b.seconds) && b.seconds >= 0 && b.seconds <= LIMIT + 1e-6 && fin(b.points) && ENDS.includes(b.end));
 /** [] when the players' record is there once and whole. */
-function checkPlayers(lines, hash = simHash()) {
+export function checkPlayers(lines, hash = simHash()) {
     const pl = lines.filter((r) => r && r.kind === "players");
     if (pl.length !== 1) return [`the players' record is there ${pl.length} times (once is registered)`];
     if (pl[0].simHash !== hash || pl[0].xHash !== X_BRAIN.weightsHash || !pl[0].players || !PLAYERS_XR.every((p) => sameBalls(pl[0].players[p]) && ballsOk(pl[0].players[p]))) return ["the players' record is not X, SCRIPTED and NONE on every audit ball, on this simulation"];
@@ -160,7 +159,7 @@ export function reading(lines, hash) {
     return { checks, champSeed: ch.seed, champHash: ch.weightsHash, champValid: ch.validReturn, valid: BRAIN_SEEDS.map((s) => { const q = brains.find((x) => x.seed === s); return { seed: s, v: q.validReturn, min: q.trainMs / 60000 }; }), SP: readSP(lines, hash).SP, SR, SA, SB, desc, perTable,
         described: { xrVsNone: mannWhitney(sec(au.balls), sec(pl.NONE)), xVsScripted: mannWhitney(sec(pl.X), sec(pl.SCRIPTED)) } };
 }
-const spLine = (r) => `SP (X caught on ${SP_BAND[0]} to ${SP_BAND[1]} of the audit's balls): ${r.SP.status} (${r.SP.caught} of ${r.SP.n}, ${r.SP.share.toFixed(3)})`;
+export const spLine = (r) => `SP (X caught on ${SP_BAND[0]} to ${SP_BAND[1]} of the audit's balls): ${r.SP.status} (${r.SP.caught} of ${r.SP.n}, ${r.SP.share.toFixed(3)})`;
 export function spLines(r) {
     if (r.checks.length) return ["A CHECK FAILED, AND SP IS NOT READ:", ...r.checks.map((c) => "  " + c)];
     return [spLine(r), r.stop ? `THE STOP APPLIES (under ${STOP_UNDER}): ${STOP_WORDS}` : `the stop does not apply (${STOP_UNDER} or more); the training may start`];

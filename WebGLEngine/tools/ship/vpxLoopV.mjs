@@ -34,7 +34,7 @@ import { LIMITS } from "./vpxLoop.mjs";
 
 const TAG = "[vpxLoopV]";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-const LOOP_V_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
+export const LOOP_V_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
 /** How long the command waits for the first ball to lie quiet in the lane before stage F, and gives up on stage F (a limit of the command's, not a registered number). */
 export const LIMITS_V = Object.freeze({ ...LIMITS, stageFWaitMs: 30000 });
 

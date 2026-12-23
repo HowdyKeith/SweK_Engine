@@ -26,13 +26,11 @@ import { SplitTally } from "../../brain/rl/splitTally.mjs";
 import { GustDrawHomeEnv } from "../../brain/rl/gustDrawEnv.mjs";
 import { mixedLives } from "../../brain/rl/mixedLives.mjs";
 
-const BASES = Object.freeze({ 11: 870000000, 12: 880000000 });
+export const BASES = Object.freeze({ 11: 870000000, 12: 880000000 });
 export const K11 = mixedLives(BASES[11], 1200), K12 = mixedLives(BASES[12], 1200), SETS = Object.freeze({ 11: K11, 12: K12 }), NAMES = Object.freeze([11, 12]);
 export const N_LIVES = 1200, RESULTS = "brain/flyGainHardLivesRound.jsonl", SEED = 20261224, TIE = 3, RECHECK = 50;
 export const { ARMS, SEEDS, SOM_SHA256, fileOf } = EC, TAU = SO.TAU;
-export const WAYS = Object.freeze({ own: SO.WAYS.own, corr: SO.WAYS.corr, after: SO.WAYS.after });
-const MEASURED = Object.freeze(Object.keys(WAYS));
-export const KEYS = Object.freeze(["sort", ...MEASURED]);
+export const WAYS = Object.freeze({ own: SO.WAYS.own, corr: SO.WAYS.corr, after: SO.WAYS.after }), MEASURED = Object.freeze(Object.keys(WAYS)), KEYS = Object.freeze(["sort", ...MEASURED]);
 const S = "SORTED BY HOMES FLOWN IN OTHER GUSTS,", H = "ON THE EASY LIVES THE FULL CORRECTION";
 const three = (what) => Object.freeze([`${S} ${what} HELPS THE HARD LIVES MORE THAN THE EASY ONES`, `${S} ${what} HELPS THE HARD LIVES LESS THAN THE EASY ONES`, `${S} ${what} CANNOT BE TOLD TO HELP EITHER MORE`]);
 export const WORDS = Object.freeze({
@@ -47,7 +45,7 @@ export function placeOf(arm, s) { const a = ARMS.indexOf(arm), d = SEEDS.indexOf
 /** The gust draws a fly sorts in and measures in: no two of the 96 are the same. */
 export function drawsOf(arm, s) { const i = placeOf(arm, s); return { sort: 2 * i + 1, measure: 2 * i + 2 }; }
 /** One life in one gust draw, flown by a homing fly made fresh: its home. */
-function lifeIn(fly, seed, draw) { const env = new GustDrawHomeEnv(draw); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
+export function lifeIn(fly, seed, draw) { const env = new GustDrawHomeEnv(draw); let o = env.reset(seed), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); }
 /** One fly on a set's lives, its four flights a life; on K11 the tie, K1's first TIE lives in the plain scene the three measured ways. */
 export function flyOne(arm, s, k, F, lives = SETS[k], tie = k === 11 ? SOM.K1.slice(0, TIE) : null) {
     if (!NAMES.includes(k)) throw new Error(`flyGainHardLives.flyOne: the set is 11 or 12, got ${k}`);

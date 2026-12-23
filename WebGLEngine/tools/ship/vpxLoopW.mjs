@@ -32,7 +32,7 @@ import { findVpx, findTable, readNewLines, defaultVpxDir } from "./vpxProbe.mjs"
 import { LIMITS_V, loadX } from "./vpxLoopV.mjs";
 
 const TAG = "[vpxLoopW]";
-const LOOP_W_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
+export const LOOP_W_SPEC = Object.freeze({ values: { "--vpx-dir": "path", "--port": "number", "--work": "path", "--out": "path" }, flags: ["--json"] });
 /** Round V's limits, and how long a window helper may run before it is stopped (the command's own, not a registered number). */
 export const LIMITS_W = Object.freeze({ ...LIMITS_V, helperMs: 30000 });
 

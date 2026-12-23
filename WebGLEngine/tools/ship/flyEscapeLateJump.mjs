@@ -23,8 +23,7 @@ import { rankSum, hashWeights, unpackWeights, hashEdges } from "./paintingFly.mj
 
 export { C23 };
 export const C23_SHA256 = "a329675b56bf8c21bfcc26ab8bd89c296d0f03a23d308e726fb18bde5240cec6", DRAWS = Object.freeze(Array.from({ length: 48 }, (_, k) => 3501 + k)), RESULTS = "brain/flyEscapeLateJumpRound.jsonl";
-const KEYS = Object.freeze({ NOSTART: "1", NEAR: "2", BOTH: "3" });
-export const ARMS = Object.freeze(["NOSTART", "NEAR", "BOTH"]), SCENE = Object.freeze({ near: true });
+export const ARMS = Object.freeze(["NOSTART", "NEAR", "BOTH"]), KEYS = Object.freeze({ NOSTART: "1", NEAR: "2", BOTH: "3" }), SCENE = Object.freeze({ near: true });
 export const CONTACT = OBS_DIM;   // the time to contact is the scene's last number: 13, after the plain view's 0 to 12
 /** VISUAL_INPUTS with the time to contact wherever the looming rate was: the LC4 cells' number, the LPLC2 cells' size left alone. */
 export const TOLD_NEAR = Object.freeze(VISUAL_INPUTS.map(([u, o]) => Object.freeze([u, o === LOOM ? CONTACT : o])));

@@ -14,8 +14,7 @@ import { LAB_GRADIENT } from "../../physics/learned/nedoLabScene.mjs";
 import { packPairs, pairConstants } from "../../physics/learned/clothPairsWgsl.mjs";
 import { clothTerms, intersections } from "../../physics/xpbd/clothSelfContact.mjs";
 
-export const FORMS = Object.freeze(["gram", "cross"]), GAP = 0.005, SPEEDS = Object.freeze([0.5, 1, 2, 4]), TURNS = Object.freeze([0, 1e-4, 3e-3]), LAND_STEPS = 3;
-const FOLD_AT = 0.26;
+export const FORMS = Object.freeze(["gram", "cross"]), GAP = 0.005, SPEEDS = Object.freeze([0.5, 1, 2, 4]), TURNS = Object.freeze([0, 1e-4, 3e-3]), LAND_STEPS = 3, FOLD_AT = 0.26;
 export const FORCE_BAR = 1e-3, WEAK = 1e-2, OWN_NOISE = 10, MAX_BEYOND = 3, MIN_LANDED = 24, SLOWER = 1.05, TIMED = H179.TOUCHING;
 export const LANDINGS = Object.freeze(TURNS.flatMap((turn) => SPEEDS.map((speed) => Object.freeze({ key: `${speed} m/s, ${turn} rad`, speed, turn }))));
 
