@@ -1184,3 +1184,68 @@ Z7 held by 0.0008, a coin toss as 14.4 said: read it as "about 0.08", not as a p
 **What this does not say.** That shade on leaves never matters: the birch is thin, and only a fifth of the sun is taken from a part of it on average. A dense crown was not tried. The shade on the ground is there in both halves of every pair, so nothing here is about what that costs; section 13.5 has it (6 of 20 level attacks), and here one of ten was missed with both.
 
 **On the page** it comes with "Its shade".
+
+## 15. The shade's misses, and the left eye (registered 2026-12-23, before its code and its run)
+
+Section 13 left a level predator unseen in 6 of 20 flights in the birch's moving shade. And the fly has had one eye, the right.
+
+### 15.1 Why it missed, and what is built
+
+**The cause is not the one the backlog guessed.** It guessed that one level for the whole eye is too coarse: the shade stirs one part and the bar goes up everywhere. On practice flights (seeds 1 to 12) the bar is raised by *the predator itself*. CALM's level follows the strongest cell with a gain of 20 and a rise of 0.2 s, so one frame of 10 ms lifts the level by 20 x 0.01 / 0.2 = 1.0 times that cell's own signal. A signal that grows over a few frames therefore pushes its own bar ahead of it. In still light the first frames get through, as the level starts low. In the shade the level is up already (practice seed 4: 515 against a signal of 333 some 160 ms before contact), the first frames do not get through, and from there the signal never catches the bar (9,000 against 26,792 four frames before the end).
+
+* **SURE**, a rule beside CALM. (1) The level is what the eye was used to **50 ms ago** (5 frames; CALM: 1 frame), so a predator is held against what came before it. (2) **One cell alone counts only at three times the level**; two or more count at the level, as before. Everything else is CALM's: level 20, gain 20, up 0.2 s, down 2 s. The second part is there because the first alone let one more leaving predator through (4 of 5 against 3 of 5 on practice), and two eyes are twice the chances to be wrong. **LATE** is the first part alone; it is read too, with no forecast on it.
+* **The left eye**: the right eye's 886 lenses mirrored, and the 93 left LPLC2 cells the calibration has inside the field (the same measured positions the right eye's 88 come from), on section 13's screen. Each eye has its own level, so what one side sees does not deafen the other.
+* **Two Giant Fibers.** In the male CNS wiring this repo holds (`vendor/male-cns/lplc2-loom-circuit.json`), 94 left LPLC2 cells give the left Giant Fiber 2,642 synapses and 91 right ones give the right Giant Fiber 2,220; none crosses. So each eye drives the one on its own side, and an escape is a spike in either. What crosses in that wiring, PVLP151, is not modelled, and neither is LC4. That LPLC2 cells end on the Giant Fiber and that its spike sets off the short takeoff is published: Klapoetke et al. 2017 (doi 10.1038/nature24626), Ache et al. 2019 (doi 10.1016/j.cub.2019.01.079), von Reyn et al. 2014 (doi 10.1038/nn.3741).
+
+### 15.2 Seen before this was written
+
+86 practice flights on seeds 1 to 12, each drawn once through both eyes and read by about 40 rules; SURE's two numbers were chosen on them, so its practice scores flatter it. Counted from frame 50 (15.3), over both eyes, CALM then SURE:
+
+| practice | CALM | SURE |
+|---|---|---|
+| level, in the shade, from the right (12) / from the left (6), in time | 8 / 6 | 12 / 6 |
+| the same at 10 m/s (4) | 1 | 4, at 46° wide on average |
+| at the perched fly over the pond (6), at 60 cm/s (2), pale (3), in time | 6, 2, 3 | 6, 2, 3 |
+| dives level, from 60, from 90 up (3), in time | 3 | 3 |
+| from 12 ways round, those tried (10), in time | 8 | 9; none from straight behind |
+| nothing comes: under the tree 3, on the branch 10, pond 3, pond in rain 2, dusk 3, passing 2, false | 0 | 0 |
+| leaving or gone over water (10), false | 5 | 3 |
+
+Where both rules see it, SURE's first spike comes 0.4 frames later on average (27 pairs), 2 at most. CALM's own record is not touched: its flights stay as they were scored.
+
+### 15.3 The runs
+
+Every flight is drawn once through both eyes and read by CALM, LATE and SURE on each. Seeds 881 to 890 unless said; 128 looks a lens where there is a tree, else 64. 286 flights.
+
+* **SHADE**: section 11's level predator under the birch with every shadow, section 14's shade on the leaves not drawn as it made no difference, 5 m/s, seeds 881 to 900. 20. **SHADE LEFT**: the same from the left (-60°). 20. **SHADE GUSTY**: from the right at 10 m/s. 10.
+* **NET**: under the tree, nothing comes, 10 m/s. 10. **PERCH**: on the branch with the shade below, nothing comes, 5, 10 and 15 m/s. 30.
+* **QUIET**: section 13's by the pond, in rain, and dusk lightning. 30. **LEAVE** 20, **PASS** 30, **UP** 20: section 13's.
+* **DIVE**: from 45, 75 and 90 up. 30. **PERCH LOOM** (30 cm/s) and **FAST** (60 cm/s): at the perched fly over the pond, 5 m/s. 20. **PALE**: section 5's pale predator in rain. 10.
+* **AROUND**: a level predator from 12 ways round, every 30°, seeds 881 to 883. 36.
+
+**From which frame a spike counts.** In a flight with the tree's shade the first half second does not count, as already on the branch (`CALM_RUNS.settle`, 50 frames): the first frame puts a moving net of light before an eye that is used to nothing. Section 13 counted from frame 0 and one of its six misses, seed 870, was such a spike at frame 7. The early spikes stay in the record and will be said. On the page the eye is fed all the time.
+
+### 15.4 Forecasts (SURE, unless said)
+
+"Both" is a spike in either eye's Giant Fiber; "in time" is the first spike with the predator 10 to 70° wide.
+
+| id | forecast | sure |
+|---|---|---|
+| A1 | SHADE, the right eye: in time in 18 of 20 at least | 80 |
+| A2 | SHADE, the right eye: in time in at least 3 more than CALM | 75 |
+| A3 | SHADE LEFT, the left eye: in time in 18 of 20 at least | 75 |
+| A4 | SHADE GUSTY, both: in time in 7 of 10 at least | 65 |
+| A5 | NET and PERCH, both: false in 3 of 40 at most | 70 |
+| A6 | QUIET, both: false in 2 of 30 at most | 75 |
+| A7 | LEAVE, both: false in at least 1 fewer than CALM | 65 |
+| A8 | PASS and UP, both: false in 3 of 50 at most | 75 |
+| A9 | DIVE 45 and 75, both: in time in 18 of 20 at least | 85 |
+| A10 | DIVE 90, both: in time in 8 of 10 at least | 70 |
+| A11 | AROUND, both, from the 11 ways that are not straight behind: in time in 30 of 33 at least | 75 |
+| A12 | AROUND, straight behind: no spike in either eye in 3 of 3 | 70 |
+| A13 | PERCH LOOM and FAST, both: in time in 18 of 20 at least | 80 |
+| A14 | PALE, both: in time in 9 of 10 at least | 80 |
+| A15 | SHADE aside, where CALM and SURE both fire in time in the same eye: SURE's first spike 2 frames later at most on average | 80 |
+| A16 | the card against the key through both eyes, NET and PERCH LOOM as stills: within section 8's bounds for its stills | 80 |
+
+**What will be done with it, said now.** If A1, A5, A6, A9 and A13 hold, SURE takes CALM's place on the page. If A3, A5, A6 and A10 hold, the page's fly gets the left eye, with its own cells and Giant Fiber, and a predator can be sent from the left. A half that fails stays off the page. There will be no third rule tried on these flights.
