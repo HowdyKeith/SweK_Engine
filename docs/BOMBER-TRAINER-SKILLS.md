@@ -162,4 +162,6 @@ Bombers shot down of 128 (survivors in brackets):
 - **The gunners box is corrected:** `middle` is the fair fight for those five pilots, the ones trained to fight beat it nearly always, the fruit fly even with one trainer, and `ace` stops the trainers however many there are.
 - On practice seeds (21-36, 64 fights each) `regular` gunners stop the PD autopilot's and the two trained to fly's trainers without the trim as well: 0, 0 and 1 bomber down.
 
-**Not changed, and Keith's call:** one trainer for the GPU Brain trained to fight against `middle` gunners (GONE).
+**Keith's second call, 2026-12-23:** "Set one for middle". While the GPU Brain trained to fight flies the trainers against `middle` gunners, the page sets **one** trainer, as in GONE.
+- **With the rule at the guns,** as flown, and with the two networks whose weights are the rule written out. Any other hand behind the `middle` sight keeps that pilot's own number: two, or three for a hand trained for this bomber.
+- **A number set after stays,** and leaving `middle` or that pilot sets the number that goes with what is picked. No other pilot's number moves with the skill, and jets keep two against `middle`.
