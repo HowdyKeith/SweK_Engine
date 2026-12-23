@@ -58,3 +58,44 @@ In that round the page's opening gunners (`green` sight, FLYNET) met two jets wa
 | No arm unflyable | | 97 |
 
 **Cost:** 2048 fights of up to 300 s, about two and a half minutes. The tool will be `tools/ship/bomberWatchConfirm.mjs`, flying the seeds in parallel shares through that round's own `armArena`. Its output, `brain/rig-results/bomber-watch-confirm.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberWatchConfirm.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed, and that round had shown its fights already. Twenty-one sabotages went red by name and are in the gate's header; one first went unnoticed, and the gate was extended before the round. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable and no bomber was rammed.
+
+Bombers shot down of 256 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 1024 | most less fewest | fair? |
+|---|---|---|---|---|---|---|---|
+| PAGE, 0.5 s | 65 (191) | 168 (88) | 171 (85) | 121 (135) | 525 | 106 | |
+| **WATCH, 1.5 s** | 60 (196) | **141** (115) | **122** (134) | 104 (152) | **427** | 81 | **yes** |
+
+**THE READINGS:**
+1. **THE FOUR STARTS ARE MORE ALIKE,** by one: the most less the fewest was 106 and is 81, 25 smaller where 24 were needed.
+2. **WATCHING LONGER OPENS THE ATTACK FROM BEHIND:** 168 to 141, 27 fewer where 24 were needed. On the same seeds 35 bombers lost before now live, and 8 that lived are lost.
+3. **HEAD-ON GAINS TOO:** 171 to 122.
+4. **THE BEAM STAYS AS IT WAS:** 65 and 60.
+5. **THE FIGHT STAYS FAIR.** Closest: the beam, 60 down where 24 are needed.
+6. **NOT SHOWN** (525 -> 427 of 1024): the whole is 85 from even watching longer and 13 as it is, 72 further where 52 were allowed.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 5 are shown:** the case for the page stands as the round before had it, and the page's gunners could watch jets for 1.5 s.
+- **6 is not shown:** what the bomber gains from behind and head-on is paid for by a fight that leans further to it in all.
+- **Both narrow readings are narrow in truth and not by luck.** Two rounds now put the evening of the starts at about the size that was asked for, 14 of 128 and 25 of 256, and the gain from behind a little over it, 20 of 128 and 27 of 256. Neither is large.
+- Changing the page is Keith's call.
+
+**Both rounds together, 384 seeds, as information:**
+
+| setup | beam | behind | head-on | mixed | down of 1536 |
+|---|---|---|---|---|---|
+| PAGE | 101 (26%) | 264 (69%) | 250 (65%) | 188 (49%) | 803 (52%) |
+| WATCH | 90 (23%) | 217 (57%) | 170 (44%) | 170 (44%) | 647 (42%) |
+
+**Worked out afterwards, and not registered: why the total moves.** The page's fight is even in all because its lopsided starts cancel: the jets win from behind and head-on, the bomber from the beam. Watching longer brings behind and head-on close to even and leaves the beam, so there is less to cancel it. Start by start the fight is nearer even: the four starts' distances from half, added up, go from 225 to 171 of 384 seeds. A person at the page flies one start at a time.
+
+**Expectations against the outcome:**
+- Readings 1 (66), 2 (96), 3 (98), 4 (95) and 5 (98): shown.
+- Reading 6 (78): **not shown.**
+- No arm unflyable (97): held.

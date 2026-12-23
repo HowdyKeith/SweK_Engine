@@ -6004,14 +6004,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jets-behind",
-        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JETS-BEHIND.md, RESULT): the gunners' guess at a jet's speed is what loses the race from behind. Watching a jet for 1.5 s and not 0.5, the page's gunners lose 76 of 128 bombers from behind, not 96, and 48 head-on, not 79; the beam stays as it was and the fight fair, and all three kinds of gunner gain. The price: 220 of 512 bombers down in all, not 278. That the four starts are more alike passed by 2, so it wants confirming before the page changes, which is Keith's call",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-JETS-BEHIND.md, RESULT): the gunners' guess at a jet's speed is what loses the race from behind. Watching a jet for 1.5 s and not 0.5, the page's gunners lose 76 of 128 bombers from behind, not 96, and 48 head-on, not 79; the beam stays as it was and the fight fair, and all three kinds of gunner gain. The price: 220 of 512 bombers down in all, not 278. That the four starts are more alike passed by 2 and was confirmed, by 1, in docs/BOMBER-WATCH-CONFIRM.md",
         what: "From behind two jets bring down 90 of 128 bombers. The gunners open fire three seconds before the jets and land nothing until the jets are firing too, because their sight guesses a jet's speed from half a second of watching: on practice seeds 34 m/s off, which puts the lead 94 m wide.",
         how: "Registered: twenty-four arms at 128 seeds, no engine or page change (handGunner's own observe.window); whether watching for 1.5 s opens the attack from behind, leaves the beam as it was and keeps the fight fair, and what it costs the jets in all, by rules written first.",
         why: "It is the bomber's worst start, and the beam is the jets'; better eyes or faster rounds would help the bomber from both.",
     },
     {
         id: "bomber-watch-confirm",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-WATCH-CONFIRM.md): two jets against the page's opening gunners watching a jet for 0.5 s, as they do now, and for 1.5 s, all four starts; seeds 11201-11456; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-WATCH-CONFIRM.md, RESULT): confirmed, narrowly. Watching a jet for 1.5 s, the page's opening gunners lose 141 of 256 bombers from behind, not 168, and 122 head-on, not 171; the beam stays as it was, the fight stays fair, and the four starts are more alike by 25 where 24 were asked. Not shown: that the whole stays about as even; 427 of 1024 down, not 525, because the page's lopsided starts had cancelled. Changing the page is Keith's call",
         what: "Watching a jet for longer opens the attack from behind and keeps the fight fair, but that it makes the four starts more alike passed by 2 of 128, and a pass that close is confirmed before it goes on the page.",
         how: "Registered: eight arms at 256 seeds, no engine or page change, every limit the round before's doubled with the seeds; whether the starts are more alike, the attack from behind still opens and the fight stays fair and about as even in all.",
         why: "It is one of the three readings that make the case for changing the page's gunners.",
