@@ -147,6 +147,13 @@ else {
             for (let i = 0; i < 8; i++) { off.push(await snapOf(page)); await sleep(150); }
             const offRp = off.filter((s) => s.source === "replay");
             ok("RB5: unticked in the middle of the same replay, the glow goes (glow null, glowOn false) and every sampled picture is the plain picture, byte for byte", offRp.length >= 3 && offRp.every((s) => s.glow === null && s.glowOn === false && s.hash === pictureOf(s, null)), `${offRp.length} snapshots`);
+            // no stop between (found by page sabotage S14, which went 0 red first: this gate pressed stop between episodes, and stop clears the glow): a glowing trained replay, then a hand-written one picked and played at once
+            await page.check("#glowBox"); await page.selectOption("#epSel", "GF/4"); await page.click("#play"); await sleep(600);
+            const lit0 = await snapOf(page);
+            await page.selectOption("#epSel", "reflex/3"); await page.click("#play"); await sleep(500);
+            const carry = []; for (let i = 0; i < 6; i++) { carry.push(await snapOf(page)); await sleep(120); }
+            const carryRp = carry.filter((s) => s.source === "replay" && s.replay === "reflex/3");
+            ok("RB5: with the box ticked and a glowing GF replay on screen, picking a hand-written episode and pressing play (no stop between) shows a plain fly: the old cells are not carried over", lit0.source === "replay" && lit0.glow !== null && carryRp.length >= 3 && carryRp.every((s) => s.glow === null && s.hash === pictureOf(s, null)), `before: ${lit0.replay} glow ${lit0.glow ? "showing" : "none"}; after: ${carryRp.length} snapshots of reflex/3`);
             // a trained fly without cells, and a hand-written one: the box ticked, no glow
             await page.check("#glowBox"); await page.click("#stop"); await sleep(200);
             const none = {};
