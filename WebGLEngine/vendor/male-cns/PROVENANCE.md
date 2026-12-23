@@ -407,3 +407,21 @@ They were fetched by hand with `curl` into a new, empty directory outside the re
 The extract's own line: 134 neurons (`LC4` 126, `DNp01` 2, `DNp02` 2, `DNp04` 2, `DNp11` 2), 5,938 edges among them, of 25,568,639 rows read.
 
 It is the data that A Day in the Life's stage 7 tests (`brain/FLY_DAY_DEMO_WIP.md` section 15), and it was committed **UNREAD**. No synapse count between an LC4 cell and a descending neuron was read or summed before the registered run; the reader (`tools/flyDayStage7Agg.mjs`) reports them. Only the extract's own line above (its neurons by type and its edge count) was seen.
+
+## The ear's first synapse (Johnston's organ, the song relay aPN1, the Giant Fiber) -- ear-circuit.json, fly day stage 12a, 2026-12-23, the same route
+
+`ear-circuit.json` was read off three of the same public flat tables (above). Each was fetched by hand with `curl` into a new, empty directory outside the repository: the annotations before
+section 21 was registered (for 21.1's count of cells), the other two after the build was committed (1d655271a):
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`, the same file as above
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`, the same file as above
+- `body-neurotransmitters-male-cns-v1.0.feather`: 43,282,834 bytes, sha256 `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621`, the same file as above
+
+`tools/flyEarFetch.mjs` hashed the three tables. It then ran `tools/maleCnsEarExtract.py` twice (`python3 -I`, Python 3.13.18, pyarrow 27.0.0) with the prefixes `JO-` and `pC1_` and the types
+`CB1078`, `CB1542`, `SAD051_a` and `SAD051_b` (the song relay, aPN1), `DNp01` (the Giant Fiber), `AMMC-A1`, `AVLP761m`, `AVLP762m` and `AVLP763m` (vPN1), and `DNa02`. The two runs gave the same
+circuit but for their `fetchedAt`. The circuit's sha256 is `ef3fe6370ebad6dab4c2f99a059f6f710331a5b2b79e0cc6c369efd5c2128e76`; its record is `brain/flyDay-stage12a.fetch.json`.
+
+The extract's own line: 865 neurons (`JO-` 672, `pC1_` 148, `CB1078` 8, `CB1542` 2, `SAD051_a` 7, `SAD051_b` 7, `DNp01` 2, `AMMC-A1` 6, `AVLP761m` 4, `AVLP762m` 5, `AVLP763m` 2, `DNa02` 2),
+10,483 edges among them, of 25,568,639 rows read. The song relay's four types have 24 cells there, where section 21 expected 17 (see its 21.8).
+
+It is the data that A Day in the Life's stage 12a tests (`brain/FLY_DAY_DEMO_WIP.md` section 21), and it was committed **UNREAD**. No synapse count among its cells was read or summed before the
+registered read; the reader (`tools/flyDayStage12aAgg.mjs`) was committed before the fetch. Only the extract's own line above was seen. Same licence and caution as the files above.
