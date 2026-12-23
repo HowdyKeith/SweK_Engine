@@ -89,10 +89,11 @@ export function tieStepper(THREE, ctx, stack, plan, fix) {
     return st;
 }
 
-/** One policy over `count` frames from `start`: { unexplained, blinks, maxPair, pairs, drawn, covered, ties, swaps, edges, first, usedBad }. */
-export async function tieWalk(THREE, ctx, stack, plan, { policy, fix, start = 0, count = plan.frames, finder = null, reach = REACH, onFrame = null }) {
+/** One policy over `count` frames from `start`: { unexplained, blinks, maxPair, pairs, drawn, covered, ties, swaps, edges, first, usedBad, odd }. With `probe`,
+ * the first six unexplained pixels are named in odd, with the CPU's winner now and before, and both frames are drawn `probe` times more: again = how often each showed the same colour there. */
+export async function tieWalk(THREE, ctx, stack, plan, { policy, fix, start = 0, count = plan.frames, finder = null, reach = REACH, probe = 0, onFrame = null }) {
     const st = tieStepper(THREE, ctx, stack, plan, fix), { width, height } = WALK, reader = new BlinkReader({ width, height, pan: plan.pan, changed: rangeChangedPairs(plan.ranges[policy].slice(start, start + count)) });
-    const out = { policy, fix, ties: 0, swaps: 0, edges: 0, first: null, usedBad: 0 };
+    const out = { policy, fix, ties: 0, swaps: 0, edges: 0, first: null, usedBad: 0, odd: [] };
     let prev = null;
     try {
         for (let i = 0; i < count; i++) {
@@ -102,6 +103,12 @@ export async function tieWalk(THREE, ctx, stack, plan, { policy, fix, start = 0,
             if (finder && prev && reader.pairIndex.length) {
                 const c = classify(finder, reader.pairIndex, prev.data, frame.data, w, plan.pan, reach);
                 out.ties += c.ties; out.swaps += c.swaps; out.edges += c.edges; out.first = out.first || c.first && { f, ...c.first };
+            }
+            if (probe && finder && prev && reader.pairIndex.length && out.odd.length < 6) {
+                const b0 = offsetsOf(stack, plan), W = width, w0 = walkFrame(f - 1, "z", plan.view), top = (x, y, fr) => { const h = winnerOf(finder.at(x, y, fr).hits, b0); return h ? h.rgb : -1; };
+                const list = reader.pairIndex.slice(0, 6 - out.odd.length).map((p) => ({ f, x: p % W, y: Math.floor(p / W), before: rgbAt(prev.data, p + plan.pan * W), after: rgbAt(frame.data, p), cpuBefore: top(p % W, Math.floor(p / W) + plan.pan, w0), cpuAfter: top(p % W, Math.floor(p / W), w), again: [0, 0], p }));
+                for (let k = 0; k < probe; k++) { const a = st.read(policy, f - 1).data, b = st.read(policy, f).data; for (const o of list) { if (rgbAt(a, o.p + plan.pan * W) === o.before) o.again[0]++; if (rgbAt(b, o.p) === o.after) o.again[1]++; } }
+                out.odd.push(...list.map(({ p, ...o }) => o));
             }
             if (onFrame) onFrame(f, frame);
             prev = frame;
@@ -153,6 +160,20 @@ export function tieCost(THREE, ctx, stack, N, { rounds = 5, K = 20, warm = 5, no
         const mid = (a) => { const s = [...a].sort((p, q) => p - q), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
         return { N, ...ms, cost: mid(ms.tie) / mid(ms.off), costBoth: mid(ms.both) / mid(ms.off) };
     } finally { for (const id of ids) meshes[id].dispose(); }
+}
+
+/** Frames start to start + count - 1 under a policy with both fixes, drawn `rounds` times: { drawn, changed: [{ round, f, pixels, first }] }, a frame against its own first drawing. */
+export function sameAgain(THREE, ctx, stack, plan, { policy, start, count, rounds }) {
+    const st = tieStepper(THREE, ctx, stack, plan, "both"), first = [], changed = []; let drawn = 0;
+    try {
+        for (let round = 0; round < rounds; round++) for (let i = 0; i < count; i++) {
+            const { data } = st.read(policy, start + i); drawn++;
+            if (!round) { first.push(data); continue; }
+            const d = pairDiff({ data: first[i] }, { data }, WALK.width, WALK.height, 0);
+            if (d.unexplained) { const p = d.index[0]; changed.push({ round, f: start + i, pixels: d.unexplained, first: [p % WALK.width, Math.floor(p / WALK.width), rgbAt(first[i], p), rgbAt(data, p)] }); }
+        }
+        return { drawn, changed };
+    } finally { st.dispose(); }
 }
 
 /** A finder for a plan's world. */

@@ -58,7 +58,8 @@ async function pageScript(job) {
     const ctx = LAB.glContext(T, document.createElement("canvas")), stack = LAB.demoStack(T, voxelizeObject), plan = TT.tiePlan(stack), finder = TT.planFinder(stack, plan);
     const start = job.full ? 0 : Math.max(0, plan.firstSwitch - 4), count = job.full ? plan.frames : 24, out = { renderer: ctx.name, depthBits: ctx.gl.getParameter(ctx.gl.DEPTH_BITS), start, count };
     const hash = async (fr) => [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", fr.data))].join();
-    for (const fix of job.fixes || []) { out[fix] = {}; for (const policy of TP.POLICY_IDS) out[fix][policy] = await TT.tieWalk(T, ctx, stack, plan, { policy, fix, start, count, finder, reach: job.reach }); }
+    for (const fix of job.fixes || []) { out[fix] = {}; for (const policy of TP.POLICY_IDS) out[fix][policy] = await TT.tieWalk(T, ctx, stack, plan, { policy, fix, start, count, finder, reach: job.reach, probe: fix === "both" ? 5 : 0 }); }
+    if (job.again) out.again = TT.sameAgain(T, ctx, stack, plan, { policy: "Q", start, count, rounds: job.again });
     if (job.twice) { const twice = []; for (let k = 0; k < 2; k++) { const hs = []; await TT.tieWalk(T, ctx, stack, plan, { policy: "Q", fix: "both", start, count: 8, onFrame: (f, fr) => hs.push(hash(fr)) }); twice.push(await Promise.all(hs)); }
     out.identical = twice[0].filter((h, i) => h === twice[1][i]).length; out.distinct = new Set(twice[0]).size; }
     if (job.spread) { const p2 = TT.tiePlan(stack, 2); const f2 = TT.planFinder(stack, p2); for (const [k, fix] of [["spread", "off"], ["spreadPixel", "pixel"]]) out[k] = await TT.tieWalk(T, ctx, stack, p2, { policy: "wide", fix, start, count, finder: f2, reach: job.reach }); }
@@ -93,6 +94,7 @@ const mechanics = (r, tag, frames) => {
     ok(`${tag}: with both fixes, eight frames drawn twice are the same bytes, and the eight differ from one another`, r.identical === 8 && r.distinct === 8, `${r.identical} identical, ${r.distinct} distinct`);
     ok(`${tag}: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the picture shows the CPU's winner, every time`, sum(r.pictures, "steady") > 1000 && sum(r.pictures, "won") === sum(r.pictures, "steady"), `${sum(r.pictures, "won")} of ${sum(r.pictures, "steady")} steady, of ${sum(r.pictures, "differ")} changed`);
     for (const p of POLICY_IDS) say(`${p.padEnd(5)} ` + FIX3.map((x) => { const v = r[x][p]; return `${x}: ${v.unexplained} (${v.ties} ties, ${v.edges} edges, ${v.blinks} blinks, worst pair ${v.maxPair})`; }).join("; "));
+    for (const p of POLICY_IDS) for (const o of r.both[p].odd) say(`!! both fixes, ${p}, an unexplained pixel (again = of 5 more drawings, how many showed the same colour before and after): ${JSON.stringify(o)}`);
     say(`stacks 30 texels apart: ${r.spread.unexplained} without a fix (${r.spread.edges} edges), ${r.spreadPixel.unexplained} with the pixel texel`);
     say(`both fixes against the CPU: ${r.whole.map((p) => `frame ${p.f}: ${p.wrong} wrong of ${p.pixels}${p.first ? " " + JSON.stringify(p.first) : ""}`).join("; ")}`);
     for (const [k, v] of [["no fix", r.off.wide], ["tie-break", r.tie.wide], ["both", r.both.wide], ["30 apart, no fix", r.spread], ["30 apart, pixel texel", r.spreadPixel]]) if (v.first) say(`first unexplained pixel that is not an edge pixel, ${k}: ${JSON.stringify(v.first)}`);
@@ -104,10 +106,11 @@ if (skip) say("no browser on this box, so nothing is drawn: " + skip);
 else {
     sec("1. SWIFTSHADER, 24 frames");
     try {
-        const args = [...webglLaunchArgs().args, ...WEBGL_FLAGS], reach = 1 / 16, parts = await Promise.all([{ fixes: ["off", "tie"], reach }, { fixes: ["both"], reach, twice: true }, { spread: true, pictures: true, reach }].map((job) => run(chromium, args, job)));
+        const args = [...webglLaunchArgs().args, ...WEBGL_FLAGS], reach = 1 / 16, parts = await Promise.all([{ fixes: ["off", "tie"], reach }, { fixes: ["both"], reach, twice: true }, { spread: true, pictures: true, reach, again: process.platform === "win32" ? 6 : 2 }].map((job) => run(chromium, args, job)));
         const r = Object.assign({}, ...parts, { pageErrors: parts.flatMap((p) => p.pageErrors) });
         say(`${r.renderer}; depth bits ${r.depthBits}; frames ${r.start} to ${r.start + r.count - 1}; three pages side by side, ${parts.map((p) => p.secs.toFixed(1)).join(", ")} s`);
         mechanics(r, "SwiftShader", 24);
+        say(`the Q walk with both fixes drawn again: ${r.again.drawn} frames, ${r.again.changed.length} differ from their own first drawing${r.again.changed.length ? " " + JSON.stringify(r.again.changed.slice(0, 6)) : ""}`);
         const pair = (l, ...ks) => Object.fromEntries(ks.map((k) => [k, sum(l, k)]));
         rows({ sw: { ...r, picture: pair(r.pictures, "differ", "ties"), whole: pair(r.whole, "pixels", "wrong") } }, /^T([AB]|U1|V[123])/);
         ok("SwiftShader, held since the read of 21.10: with both fixes no policy has an unexplained pixel, the pixel texel alone leaves none in the wide world, no pixel of two frames differs from the CPU's, and without a fix there is something to remove", POLICY_IDS.every((p) => r.both[p].unexplained === 0 && r.off[p].unexplained > 0) && r.spreadPixel.unexplained === 0 && r.spread.unexplained > 0 && sum(r.whole, "wrong") === 0);

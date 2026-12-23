@@ -1272,3 +1272,12 @@ Unexplained pixels over 24 frames, no fix / tie-break / both: exact 50 / 32 / **
 So on SwiftShader the floor has two causes, ties in depth and texel edges, and the two fixes together leave nothing. The tie-break alone leaves most of it.
 **One thing TU1 does not cover:** with the stacks 30 apart, 77 of the 289 are NOT edge pixels at 1/16; the first is in the window's top row, where a quad is cut by the window's edge and the error is larger. The pixel texel removes those as well.
 **Counts here are small** (about two a frame pair, against 135 on the two cards), so the cards decide (TC, TU2, TV4, TV5). Not read yet.
+
+### 21.11 The GTX 1080 read, once (2026-12-23, Greener, job gate-spritestacktrun-a1800380-tqicrx at `a1800380c`)
+Unexplained pixels over 120 frames, no fix / tie-break / both: exact 16,047 / 695 / **0**, Q 16,318 / 695 / **0**, 4Q 15,382 / 695 / **0**, wide 15,696 / 695 / **0**. The first column is Round P's (20.3) to the pixel.
+**TC1 MISSED** (695 is 4 percent), **TC2 MISSED** (695), **TC3 MISSED** (15,120 of 15,696, 96 percent; the line was 99), **TC4 HELD** (the tie-break costs 4.72 percent), **TU2 HELD** (15,696 of 15,696), **TV4 HELD**, **TV5 MISSED** (both fixes cost 21.2 percent; the line was 10: medians near 5.9 and 7.2 ms at 30,000 stacks).
+Described: both fixes give the CPU's picture at all 921,600 pixels of frames 0 and 119; stacks 30 apart, 590 without a fix, 0 with the pixel texel.
+**So on the card the floor is mostly ties** (96 percent; on SwiftShader under half), the rest texel edges. The tie-break alone removes 95.7 percent for about 5 percent of the time; both remove all of it for about 21.
+
+**The gate was red on Greener, on its SwiftShader half.** With both fixes the policy Q had 4 unexplained pixels in 24 frames (worst pair 2, 2 of them blinks), neither ties nor texel edges; every other policy 0, and every other SwiftShader number the sandbox's. So TV1, held in the sandbox (21.10), did not hold on the same software renderer on Greener. Two wrong pixels in one frame would give exactly these counts,
+but the gate did not say where they were. In the sandbox 1,296 redrawn frames of that walk, in five browsers side by side, had no changed pixel. The cause is not known. The guard stays as it is; the gate now names such pixels, says what the CPU wants there and draws the frame again.
