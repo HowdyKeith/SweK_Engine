@@ -3733,3 +3733,100 @@ node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json
 node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json
 node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json
 ```
+
+### 18.8 Stage 10 read (2026-12-23): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **Node's:** `brain/flyDay-stage10.node.json` (4,737,075 bytes, sha256 96c9763a…), made by `node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json` from a clean tree at 18cbc0c42.
+  - It took 109 s on 4 workers (the file says 109.1 s). The 1-minute load was 0.41 before it and 3.47 after. 18.5 said about 5 minutes.
+  - Committed unread at cebcefebc.
+- **The page's:** `brain/flyDay-stage10-page.json` (6,872,280 bytes, sha256 c4aaa29c…), made by `node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json` from a clean tree at cebcefebc, with nothing else running.
+  - It took 199 s. The 1-minute load was 0.51 before it and 1.10 after. 18.5 said 5 to 8 minutes.
+  - The session's machine restarted after the run and before the commit. The file's size and sha256, printed before the restart, were the same after it.
+  - Committed unread at 8aa2c8431.
+- Only each command's own line was seen, and neither prints a row.
+- Read once with `node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json`, the reader of e62bc73fe (1,599 ms).
+
+**VERDICT: SUPPORTED.** ACTS-SAME and THREAT-SAME hold, and CALL-R, CALL-L, ESCAPE, PAGE and D3-BOTH all hold.
+
+| row | forecast | result |
+|---|---|---|
+| ACTS-SAME | 97% | **HOLDS.** Node's 100 days equal stage 8's node run on 100 of 100: the seeds, the clock, the orient life, forage, the chase, and days 0 to 9 in full |
+| THREAT-SAME | 98% | **HOLDS.** The 20 day flights with the circuit's jump equal stage 9's, up to and including the takeoff frame, on 20 of 20 |
+| CALL-R | 85% | **HOLDS.** BACKWARD on 10 of 10 right day LOOMs (bound 9) |
+| CALL-L | 70% | **HOLDS.** BACKWARD on 10 of 10 mirrored day LOOMs (bound 9) |
+| ESCAPE | 93% | **HOLDS.** D4 on 20 of 20 flights with the circuit's jump |
+| PAGE | 95% | **HOLDS.** The page's threat record, call, drives and takeoff equal node's on 20 of 20 days |
+| D3-BOTH | 85% | **HOLDS.** Median 6.00 ms (bound 16.7) and p95 12.90 ms (bound 33), over 4,130 frames. The longest took 24.70 ms, and 90 (2.2%) took over 16.7 ms |
+| SUPPORTED | 42% | **came** |
+
+**The forecasts' score** (Brier, from the reader's line, checked by code against 18.4's table): **0.0600 over 8 rows, all 8 came.**
+- SUPPORTED's 42% gave 0.3364 of the sum 0.4801, CALL-L's 70% gave 0.09, and the other six 0.0537.
+- Stage 7's was 0.1454, stage 8's 0.1237 and stage 9's 0.0785.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The calls:** BACKWARD on all 20 day flights, and on all 100 days (50 a side).
+  - The right's D_DNp02 / D_DNp11 ran from 1.0809 (seed 20) to 1.8883 (seed 17), median 1.2868. The two lowest were seeds 20 and 15, the two that 18.1 put nearest the neutral point (69.31° and 69.01°).
+  - The left's ran from 1.2924 (seed 15) to 2.1662 (seed 17), median 1.5996. It was the larger of the two on all 10 seeds, by 1.15 to 1.32 times.
+  - On every flight, the side that did not see the ball had both drives 0.
+- **The takeoffs:** each flight took off by its own side's fiber, the right's at frames 180 to 222 and the left's at 182 to 223.
+  - The left's frame less the right's, seed by seed, ran from −2 to 4. It was 0 on seeds 12, 15 and 19.
+  - The first-spike frames over the whole flights, past the takeoff too, were equal to stage 9's on 20 of 20.
+- **D4** held on the frame after the takeoff on all 20 flights, with the circuit's jump and with stage 9's.
+- **The distances**, from the eye to the ball's centre:
+  - With the circuit's jump, the closest after the takeoff was 3.35 to 5.21 cm, and the distance at the last frame 3.62 to 6.98 cm. With stage 9's jump, they were 3.67 to 5.39 cm and 4.34 to 7.52 cm.
+  - The circuit's jump left the fly nearer the ball on all 20: at the closest by 0.16 to 0.36 cm (median 0.235), and at the last frame by 0.42 to 0.91 cm (median 0.625).
+  - On seeds 12, 15 and 19, where the two sides took off on the same frame, the left's four distances were the right's to the reported digit. On the other 7 seeds they differed.
+- **The days:** each day's threat equals its seed's flight on its side (the takeoff frame, and the call with its drives) on 100 of 100.
+- **The portraits:** 100 hashes, all different, of 124,431 to 138,660 segments (median 132,121). None has its day's hash in stage 8's one-eyed run.
+- **The page's other acts**, against node's on days 0 to 9:
+  - forage and the chase were equal on 10 of 10;
+  - the orient life (16.7's ORIENT) was equal on 1, with `out` bit for bit on 1, as in stage 8 (16.8);
+  - φ's largest angle differed by 3.6e-15 to 5.5e-10.
+- **The times on the page:**
+  - the ticks of the morning and the evening: median 2.00 ms and p95 2.60 ms, over 30,000;
+  - the threat's frames: 6.00 / 12.90 ms over 4,130;
+  - the two CPU eyes' build: 282.8 to 401.3 ms.
+  - Stage 8's one-eyed page took 2.30 / 4.40 ms a tick over 15,000, and 3.60 / 7.90 ms a frame over 2,065. So the two-eyed frame took 1.67 times the one-eyed at the median and 1.63 times at p95.
+- **The machines:** 4 cores for both runs; the browser HeadlessChrome 159.0.8154.112.
+
+**What it says.**
+- **The model fly's day now escapes by its circuit, with both eyes.** Each of the 20 day LOOMs, 10 on the right and 10 mirrored on the left, was fled by the Giant Fiber of the side the ball came from.
+- **The jump's direction came from the circuit's read-out**, the LC4 cells' synapses onto DNp02 and DNp11: BACKWARD every time, in node and on the page.
+- **The left read-out made the right's call** on every mirrored LOOM. It is built from its own 42 LC4 units and the left DNs' synapses, not from the right's 31 (18.1).
+- **The straight-back jump slowed the ball's growth on the frame after the takeoff** on all 20, as stage 9's jump away from the ball did.
+- **The rest of the day did not change.** The other acts equal stage 8's on 100 of 100 days, and the flights equal stage 9's up to the takeoff on 20 of 20.
+- **The page plays the same day,** flight for flight, in real time, with both eyes on the CPU.
+
+**Inferences (not rows; untested here):**
+- **The left's larger ratios come from its own read-out.**
+  - Each drive divides out its DN's total weight. So a larger ratio means that, compared with the right, the left DNp02's weights sit more on the units the ball drives than DNp11's do.
+  - By the totals alone, the left's DNp02-to-DNp11 synapse ratio is the lower one: 1,395 to 1,054 (1.32), against the right's 1,159 to 826 (1.40) (18.1).
+  - Which units carried the drives was not read.
+- **CALL-L's 70% was too low.** 18.4 doubted the left read-out because none had been run. On these LOOMs its ratios were further from 1 than the right's.
+- **The circuit's jump gains less distance than stage 9's**, by the geometry:
+  - stage 9's moves the fly straight away from the ball, and the circuit's moves it straight back;
+  - these balls come from 50° to 69° off the nose, so only part of the backward jump is away from the ball.
+  - D4 asks only that the ball's growth slow on one frame, so it held anyway. A predator that kept coming after the takeoff would test the difference. None does here: the ball's path is fixed.
+- **The mirror is exact where the takeoff frames agree.** With no sideways part to the jump, a left flight that takes off on the right's frame is the right's mirror image, and seeds 12, 15 and 19 show it in the distances.
+- **The two-eyed frame cost less than 18.4's "about double"** (1.67 times at the median). The ticks, which are the same work in both runs, were also faster in this run (2.00 ms against 2.30). So part of the difference may be the machine's state.
+
+**Said before the reading** (in 18.7 and the commits):
+- the try-outs' calls: BACKWARD on all 4 circuit flights, with LOOM 22's right ratio at 1.148, near the neutral point;
+- D4 on all 8 try-out flights, and the frame it held on;
+- the one frame of N_act on every try-out flight;
+- the page's try-out timings, and that the registered page run would be made with nothing else running;
+- the sweep's one green, which is equivalent, and the gates' corrections;
+- the accident with stage 1's sweep, and how it was put right.
+
+**NOT CHECKED (beyond 18.6 and 18.7):**
+- which LC4 units carried each side's drives, and why the left's ratios are the larger;
+- a day LOOM past the right's neutral point. The day's go up to 69.31°, and the neutral point near 76° is an inference (18.1);
+- a predator that keeps coming after the takeoff;
+- which page day's orient life equals node's (the reader counts 1; in stage 8 it was day 1);
+- whether the portraits tell the sides apart. The 100 hashes differ, but every day has its own seeds for the other acts, so that says nothing about the sides (18.7 item 4);
+- the page's portraits against node's (the reader does not compare them);
+- why the registered page run's frames were faster than any of the gate's try-outs (18.7 item 5: medians 9.90 to 12.60 ms);
+- a second run of either registered run.
+
+Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hearing were offered to Keith as the next two; the choice is Keith's.
