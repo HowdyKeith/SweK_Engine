@@ -75,7 +75,7 @@
     <section>
       <h2>Looming cells and the escape nerve</h2>
       <canvas id="trace" width="712" height="210"></canvas>
-      <p><span style="color:var(--blue)">Blue</span>: how many of the 57 looming cells are active. <span style="color:#ffd27a">Yellow</span>: the Giant Fiber's voltage; a <span style="color:var(--red)">red</span> tick is a spike, which means escape.</p>
+      <p><span style="color:var(--blue)">Blue</span>: how many of the <span id="cells">57</span> looming cells are active. <span style="color:#ffd27a">Yellow</span>: the Giant Fiber's voltage; a <span style="color:var(--red)">red</span> tick is a spike, which means escape.</p>
     </section>
     <section><h2>Escapes</h2><ul id="log"><li style="color:var(--dim)">None yet.</li></ul></section>
   </aside>
@@ -100,7 +100,7 @@ try {
   ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => stop("The graphics card reported an error: " + e.error.message.slice(0, 300)));
   const units = M.latticeUnits(await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), { side: "R" }).units, eye = F.makeEye(), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
   let draw = false, world = {}; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // someone who asked for less motion gets a flash a third as bright
-  const life = L.createRainLife({ units, map: B.makeFrameMap(eye, "mosaic"), wide: makeEvenScreen(eye, measuredCells(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), BROAD.degPerPixel), values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
+  const life = L.createRainLife({ shadeHere: true, units, map: B.makeFrameMap(eye, "mosaic"), wide: makeEvenScreen(eye, measuredCells(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), BROAD.degPerPixel), values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
     const s = life.state, Q = s.perched ? s.rest : P, e = $("look").value === "tree" && s.tree ? [s.tree.at[0], 98, s.tree.at[1]] : $("look").value === "pond" ? [POND.at[0], 0, POND.at[1]] : [Q.eye[0] - 0.3 * Q.f[0], Q.eye[1], Q.eye[2] - 0.3 * Q.f[2]], c = Math.cos(cam.tilt), at = [e[0] + cam.far * c * Math.cos(cam.turn), Math.max(0.4, e[1] + cam.far * Math.sin(cam.tilt)), e[2] + cam.far * c * Math.sin(cam.turn)];
     const sky = $("look").value === "sky", from = [Q.eye[0], 4, Q.eye[2]], lift = cam.tilt + 0.33, to = [from[0] - Math.cos(lift) * Math.cos(cam.turn), from[1] + Math.sin(lift), from[2] - Math.cos(lift) * Math.sin(cam.turn)];
     card.garden.encodeView(enc, ctx.getCurrentTexture().createView(), format, sky ? cameraFrame(from, to, 62, out.width / out.height) : cameraFrame(at, e, 42, out.width / out.height), out.height, { ...opts, flash: held && calm ? { ...held, ground: 0.3 * held.ground, cloud: 0.3 * held.cloud, glow: 0.3 * held.glow } : held, gain: $("bold").checked ? 6 : 1, bodies: L.flyBodies(P, performance.now() < flashUntil) });
@@ -113,7 +113,7 @@ try {
   const setCalm = () => life.setCalm($("calm").checked); $("calm").onchange = setCalm; setCalm();
   $("look").onchange = () => { [cam.far, cam.tilt] = { tree: [275, -0.08], pond: [62, 0.3] }[$("look").value] || [12, 0.09]; }; setPond();
   $("walk").onchange = () => life.setWalk($("walk").checked); $("rings").onchange = () => life.setRings($("rings").checked); $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Go on" : "Pause"; };
-  for (const b of document.querySelectorAll("#send button")) b.onclick = () => life.send(b.dataset.k, +b.dataset.el || 0); $("shadow").onchange = () => life.setShadow($("shadow").checked); const setWide = () => life.setWide($("wide").checked); $("wide").onchange = setWide; setWide(); $("net").onchange = () => life.setTreeShade($("net").checked);
+  for (const b of document.querySelectorAll("#send button")) b.onclick = () => life.send(b.dataset.k, +b.dataset.el || 0); $("shadow").onchange = () => life.setShadow($("shadow").checked); const setWide = () => { life.setWide($("wide").checked); $("cells").textContent = life.cells(); }; $("wide").onchange = setWide; setWide(); $("net").onchange = () => life.setTreeShade($("net").checked);
   $("strike").onclick = () => life.strike($("storm").value);
   const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.max(16, Math.round(out.clientWidth * d)), h = Math.max(16, Math.round(out.clientHeight * d)); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; } };
   const eyeC = $("eye").getContext("2d"), traceC = $("trace").getContext("2d");

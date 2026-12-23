@@ -1044,3 +1044,5 @@ Section 10's 220 flights with new seeds, 841 to 850, on WIDE, EVEN and BROAD at 
 **So, by the rule of 12.4: BROAD is the page's "Wide view", and "Diving at it" comes from 60 degrees up.** The narrow cross was what cost EVEN its level dives. The price is the dive from straight overhead, which EVEN sees and BROAD does not.
 
 **What this does not say.** The scale was chosen after looking at section 10's misses, and confirmed on new seeds of the same kinds of flight only. In the birch's shade BROAD lost 2 of 10 level attacks (11.5). Whether a real fly's cells are 60 or 80 degrees wide is not asked here.
+
+**On the page.** `rain-garden.html` has BROAD, and its sun stands behind the birch so that the shade falls over the fly, as in section 11's flights. When BROAD went in, the page still gave each cell the weight it has among 57 cells, not 88, so its Giant Fiber was driven 1.5 times too hard; that is mended, and a check now holds the page's fly to the tested one frame by frame. The registered flights never went through that code.
