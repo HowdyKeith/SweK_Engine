@@ -2847,6 +2847,110 @@
    ]
   },
   {
+   "name": "visi",
+   "arrived": "2026-12-23",
+   "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed",
+   "bytes": 230460,
+   "files": [
+    {
+     "path": "accents.mjs",
+     "bytes": 47522
+    },
+    {
+     "path": "activities.mjs",
+     "bytes": 4078
+    },
+    {
+     "path": "attention.mjs",
+     "bytes": 7137
+    },
+    {
+     "path": "colours.mjs",
+     "bytes": 5122
+    },
+    {
+     "path": "data.mjs",
+     "bytes": 6306
+    },
+    {
+     "path": "feelings.mjs",
+     "bytes": 18282
+    },
+    {
+     "path": "follow-through.mjs",
+     "bytes": 4557
+    },
+    {
+     "path": "framing.mjs",
+     "bytes": 1479
+    },
+    {
+     "path": "gl.mjs",
+     "bytes": 3300
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1067
+    },
+    {
+     "path": "melt.mjs",
+     "bytes": 10652
+    },
+    {
+     "path": "pad.mjs",
+     "bytes": 5725
+    },
+    {
+     "path": "parts/bodies.mjs",
+     "bytes": 3045
+    },
+    {
+     "path": "parts/curve.mjs",
+     "bytes": 2581
+    },
+    {
+     "path": "parts/figure.mjs",
+     "bytes": 11726
+    },
+    {
+     "path": "parts/heads.mjs",
+     "bytes": 4062
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 882
+    },
+    {
+     "path": "render.mjs",
+     "bytes": 21837
+    },
+    {
+     "path": "shader/ball-glsl.mjs",
+     "bytes": 10030
+    },
+    {
+     "path": "shader/colour-glsl.mjs",
+     "bytes": 2845
+    },
+    {
+     "path": "shader/shader.mjs",
+     "bytes": 27423
+    },
+    {
+     "path": "sprouts.mjs",
+     "bytes": 13883
+    },
+    {
+     "path": "state.mjs",
+     "bytes": 16211
+    },
+    {
+     "path": "temperaments.mjs",
+     "bytes": 708
+    }
+   ]
+  },
+  {
    "name": "wasm",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",

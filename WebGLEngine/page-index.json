@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 531,
+ "count": 532,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -3459,6 +3459,13 @@
    "t": "GLB Viewer",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "visi-avatar.html",
+   "t": "- Visi face",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {

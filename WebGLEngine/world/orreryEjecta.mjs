@@ -913,6 +913,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "bomber.html",
         "tools/ship/afterstrikeBomber-selfcheck.mjs",
     ]),
+    // 2026-12-23 -- vendor/visi (joshkim456/visi's face, MIT) arrived as the "visi" avatar choice: the page that draws it, and its gate.
+    "visi": Object.freeze([
+        "tools/ship/visiAvatar-selfcheck.mjs",
+        "visi-avatar.html",
+    ]),
     "openultron": Object.freeze([
         "openultron-orb.html",
         "tools/ship/openUltronOrb-selfcheck.mjs",

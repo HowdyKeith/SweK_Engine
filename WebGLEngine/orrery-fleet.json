@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2bf08e855b686fb7ee36bf7befe2be68a4b6b80f",
+ "head": "20db0480fdc119f0ed3a9d554208ce6fffc74fed",
  "bodies": {
   "abyssal-garden": [
    {
@@ -512,8 +512,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 955196,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "bytes": 955842,
+    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1482,8 +1482,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 955196,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "bytes": 955842,
+    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
    },
    {
     "path": "shipavatar.html",
@@ -2218,6 +2218,18 @@
     "path": "tools/ship/threeUpstream-selfcheck.mjs",
     "bytes": 74343,
     "sha": "ac60bb4c9d5ff445d285b3bc3258c0a7483089a7"
+   }
+  ],
+  "visi": [
+   {
+    "path": "tools/ship/visiAvatar-selfcheck.mjs",
+    "bytes": 9474,
+    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
+   },
+   {
+    "path": "visi-avatar.html",
+    "bytes": 6318,
+    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
    }
   ],
   "wasm": [

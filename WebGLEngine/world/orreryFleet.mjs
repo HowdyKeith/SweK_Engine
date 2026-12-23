@@ -947,3 +947,15 @@ export const COMMIT_BELT_DRIFT_20261221 = Object.freeze({
             why: "arrived as bomber.html's Afterstrike effects (0b8f261b: kevintngo/nightglass-afterstrike's two effect libraries, MIT)" }),
     }),
 });
+
+// 2026-12-23 -- one arrival on top of 2026-12-21's record: vendor/visi, joshkim456/visi's face (MIT), the server.html avatar choice "visi".
+export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261221,
+    at: "2026-12-23",
+    bodiesNow: 38,   // 37 -> 38, visi
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261221.arrivedSince4475,
+        visi: Object.freeze({ now: Object.freeze(["20db0480"]),
+            why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
+    }),
+});

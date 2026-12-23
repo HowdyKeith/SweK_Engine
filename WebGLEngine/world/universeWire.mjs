@@ -353,18 +353,24 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             cause: "nightglass-afterstrike and openultron arrived as new bodies (37 now, 35 on main) with their files and arrival dates; no body present on both sides differs in any field",
             control: "on main's v4950 bake (2cae9e6e), ONLY nightglass-afterstrike added gives ef7a5157 and ONLY openultron added gives 8286c92a; on today's, taking out ONLY nightglass-afterstrike gives 8286c92a, " +
                      "ONLY openultron ef7a5157 and both 2cae9e6e -- so the two arrivals move it together and nothing else does" }),
+        // 2026-12-23 -- ONE BODY, NEW. vendor/visi (24 files, the server.html avatar choice "visi") arrived 2026-12-23. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks,
+        // against the v4951 bake, 37 bodies, whose key is 6775c558), not read off the diff. Dated rather than numbered: this line does not choose version numbers.
+        Object.freeze({ version: "2026-12-23", commit: "20db0480", hash: "86d7cce7", file: "orrery.json",
+            field: "arrived", bodiesTouched: 1,
+            cause: "visi arrived as a new body (38 now, 37 at v4951) with its files and arrival date; no body present on both sides differs in any field",
+            control: "taking ONLY visi out of today's bake gives 6775c558, v4951's key, and the other 37 bodies are identical on both sides -- so the arrival moves it and nothing else does" }),
     ]),
-    current: "6775c558",
+    current: "86d7cce7",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
     // again in the same file four moves later. `sha` reaches NOTHING: each of the 18 bodies' sha set to
     // forty zeros in turn, one at a time, and the hash never moved. A DIFF NAMES WHAT CHANGED, NOT WHAT
     // COUNTED, and the only way to tell them apart is to run it.
-    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 37, movedTheHash: 0,
+    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 38, movedTheHash: 0,
         note: "against `arrived`, the same probe on the same 22 bodies: 22 of 22 moved the hash. 18 at " +
               "v4534; xatlas made it 19 at v4560; draco-encoder made it 20 at v4535; male-cns and mikktspace " +
-              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951, and the probe is re-run rather than the count adjusted" }),
+              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and visi made it 38 on 2026-12-23, and the probe is re-run rather than the count adjusted" }),
     // WHY THE 2026-09-07 DRIFT SHIPPED ANYWAY, read from tools/ship/sweep-timings.json rather than argued:
     // the gate is over the ship-time budget, so quickSweep does not run it, so its recorded verdict is a
     // snapshot of a tree that no longer exists. The RELATION (gate slower than budget) is asserted live in
