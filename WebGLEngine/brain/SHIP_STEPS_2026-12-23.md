@@ -56,3 +56,27 @@ harness is left out by name (174 gates, 1.7 hours on record): the read on Chromi
 ## 4. What this does not do
 
 It does not catch copiedOutsideVendor's kind (a gate that walks the tree), an intermittent crash, or a gate that breaks through a page or a second import.
+
+## 5. RESULT, the first real runs (2026-12-23, this sandbox, browser 158.0.8127.36)
+
+| | Prediction | Read | |
+|---|---|---|---|
+| S5 | no real red in the first browser read (80) | five red of 152; two gates at fault (compassView, pageGround), one stale census (orreryFleet), two at first try only | WRONG |
+| S6 | under 1.8 hours (75) | 96 minutes | right |
+| S7 | the budgeted gates all green (85) | 45 of 46; compassView, a fault in the gate | WRONG |
+| S8 | under 15 minutes (70) | 10.8 minutes against 8.5 on record | right |
+
+S1, S3 and S4 were wrong before any run (section 3b). S2 was replaced by S7.
+
+The browser read was one run. The plain run was cut off by a two-hour limit on the job after 100 of its 125 gates; the other 25 were run after the fixes below, each alone. So S7 and S8 are read across two runs, and the plain step has not yet been run whole in its present form.
+
+**The reds, each run again alone:**
+
+- compassView: red 4 of 4. The page is right (dark from 10 s to 26 s of tank time). The gate waited a fixed 500 ms after the first DARK, at 10x speed, and read past the end. It now takes the lines in the look that finds them.
+- pageGround: green 4 of 4 after one more red. Its corner of sub-vs-ship3d.html is a log panel 86% opaque over a moving sea. The gate read the panel, called one level of movement the viewer's OS, and stayed green with the page's background removed. It now hides what stands on the ground.
+- orreryFleet, inputSets, recordDrift: censuses behind the tree, rebuilt at ship.
+- gpuTimerAuto: green twice alone, 157 s. What failed is not known: the runner keeps no output of a red.
+- subShipGame: stopped at 900 s; ALL PASS alone in 1,036 s, beside other checks (681 s on 2026-12-22, alone). Its 86 s was taken on 2026-12-02, before sections 18 to 29 were written, and those are most of the time. No fault in the page was looked for or found.
+- budgetExile: led to boundaryLint, red on a kill in cardState nothing re-checked (a real miss of the day before, mended), and to orreryPost, red once in five (it waits for two matching captures now).
+
+**Changed in the step for it:** a gate gets 900 s or twice its recorded cost, whichever is longer, and a red that ran to its limit says so. The browser record says what wrote it. That record still lists the five reds of the first read: it is what that read found, and the next `--browser --write` replaces it.

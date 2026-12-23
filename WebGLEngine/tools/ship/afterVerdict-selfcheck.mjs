@@ -55,6 +55,7 @@
 //   B17 --write alone ignored 1 | B18 --browser takes --changed 1 | B19 the reds not kept 1
 //   B10, B15 and B16 at first CRASHED or HUNG this gate and named nothing: B10's row reads with ?. now, and the browser's row went to section 0, before any real command.
 //   2026-12-23: the record not saying what wrote it (recordProvenance named the first real one) 1.
+//   The same day, a gate's limit: the recorded cost ignored 1 | a red at its limit not said 1.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -293,6 +294,9 @@ console.log("\n6. 2026-12-19 -- a gate that counts the gates, and (opt in) a gat
         omix.code === 3 && /shallow/.test(omix.line) && /cap/.test(omix.line), oc.line.slice(0, 200));
     // 6f. a record gone stale is said, not silent: >3x and >30 s
     let clock = 0; const dur = { s1: 120000, s2: 120000, s3: 120000, s4: 20000 }, out6 = [];
+    { const lim = [], said = []; let c = 0;
+      const rr = AV.runAll([{ gate: "u1", ms: 1000, why: ["f"] }, { gate: "u2", ms: 700000, why: ["f"] }, { gate: "u3", ms: null, why: ["f"] }], { timeoutMs: 900000, now: () => c, out: (m) => said.push(m), run: (g, l) => { lim.push(l); c += g === "u3" ? l : 5; return { status: g === "u1" ? 0 : 1 }; } });
+      ok("!! a gate gets the limit or twice its recorded cost, whichever is longer; a red that ran to its limit says so, whatever its exit code, and one that did not does not", lim.join() === "900000,1400000,900000" && /exit 1 at its 900 s limit/.test(said[2]) && !/limit/.test(said[1]) && rr.length === 2, lim.join() + " | " + said[2]); }
     AV.runAll([{ gate: "s1", ms: 10000, why: ["f"] }, { gate: "s2", ms: 100000, why: ["f"] }, { gate: "s3", ms: null, why: ["f"] }, { gate: "s4", ms: 1000, why: ["f"] }],
         { now: () => clock, run: (g) => { clock += dur[g]; return { status: 0 }; }, out: (m) => out6.push(m) });
     ok("!! a gate that takes more than 3x its recorded cost AND over 30 s says its record is stale (12.0x); at 1.2x, with no record, or under 30 s it says nothing",
