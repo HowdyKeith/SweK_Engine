@@ -1194,3 +1194,45 @@ Then, as a check and not a read: `node tools/ship/afterVerdict.mjs --changed --b
 
 ### 20.8 PC8, closed (2026-12-21)
 Asked once more for his words on the world page, Keith answered "Leave PC8 unread". **PC8 is NOT READ**, and that is final. The totals of 20.6 are the round's: 39 rows, 38 read, 32 held, 6 missed (PA10, PB5, PB9, PB13, PH1, PH5), 1 not read (PC8); expected over the rows read 26.84, over all 39 27.39; the hard rows 9 of 9. Round P is closed. Left open by it and not planned in 19.6: the six sprite-stack pages are linked from no index (the ship's page-index step, 20.1 item 23), and the case-study count is left for the ship (20.1 item 22).
+
+## 21. ROUND T REGISTER (2026-12-23; written BEFORE any Round T code exists; sections 0 to 20 above are as written and are not edited)
+
+### 21.0 What this is
+Keith, 2026-12-23: "lets start rounds 1 and 2, and also do 4 and then 5". Round 5 was offered to Keith as "is the flicker visible? ... never checked whether they flicker from one frame to the next". **That was wrong: Round P measured exactly that** (20.3, 20.5: about 135 pixels a frame pair, nearly all blinks, on both cards, under every
+depth policy) and left the cause open. So this round asks what the floor is, whether it can be removed, and only then whether a person can tell.
+
+### 21.1 What I know (read before registering; nothing was run for this round)
+* From `STACK_VERT`: a pixel's ray meets the plane of height y at one point, so its closeness is `tilt y + lift (v / k + lift y) / tilt`. **It depends on the pixel and on y, not on the stack.** Two stacks whose slices of one height both have a texel at that point have exactly the same depth, and rounding picks the winner.
+* Round J's world puts stacks 15 texels apart; `sixOverlapping`'s comment gives the model's footprint as 24 by 18. So neighbours stand inside one another, and equal heights are everywhere. Section 14 found the changed pixels of a wider range to be exact ties.
+* 20.1 item 2: SwiftShader has unexplained pixels on pairs whose range did not change.
+
+### 21.2 The claim and the fix
+**Claim:** the floor is z-fighting between stacks that overlap in the world, and nothing else.
+**Fix:** each stack gets a constant added to its closeness, `b(i) = 0.25 g frac(i 0.6180339887)`, where `i` is its place in the list and `g` the closeness between two neighbouring slices, `(tilt + lift^2 / tilt)` times the smallest step in height. At most a quarter of a slice, so no order between heights can change; the same every frame, so a tie always breaks the same way.
+It is off unless asked for: `render/spriteStack.mjs` and `spriteStackThree.js` are not edited. New files: `render/spriteStackTie.mjs` (pure), `render/spriteStackTieThree.js`, `sprite-stack-ties.html`, a pure gate and a Run gate.
+**A tie pixel** is one where, on the CPU from the same data, the highest slice with a texel there has one in two stacks or more, with different colours.
+
+### 21.3 The rows (each with my probability; frozen here; a bound is not moved after a read)
+
+| row | text | p |
+|---|---|---|
+| TA1 | SwiftShader, one fixed range, 24 frames: at least 99 percent of the unexplained pixels are tie pixels in the later frame | 85 |
+| TA2 | the same pixels: at least 99 percent show, before and after, a colour of one of the tied stacks | 82 |
+| TA3 | the same world with the stacks 30 texels apart (their turning discs do not overlap), no fix: 0 unexplained pixels | 78 |
+| TB1 | SwiftShader, fix on, one fixed range: 0 unexplained pixels | 75 |
+| TB2 | SwiftShader, fix on, every one of the four range policies: at most 1 percent of the same policy without it | 75 |
+| TB3 | SwiftShader: a frame with the fix differs from the frame without it only at tie pixels | 85 |
+| TC1 | GTX 1080, 120 frames: fix on, the exact, Q, 4Q and wide policies each at most 1 percent of the same policy without it | 72 |
+| TC2 | GTX 1080: fix on, wide: 0 unexplained pixels | 58 |
+| TC3 | GTX 1080: at least 99 percent of the unexplained pixels without the fix are tie pixels | 75 |
+| TC4 | GTX 1080, 30,000 stacks: the fix costs at most 5 percent of the frame time | 75 |
+| TD1 | Keith, on a page that plays the walk twice as A and B (which is which is drawn at random and hidden): picks the one without the fix as the one that flickers. "Cannot tell" is a miss. NOT READ if Keith does not look | 50 |
+
+### 21.4 What each miss would say
+TA1 or TA2 missed: part of the floor is something else (a texel edge at a pixel centre), and TC1 would then miss too. TA3 missed: stacks need not overlap for it. TB1 or TC2 missed with TB2 or TC1 held: a few pixels remain and I would say which. TB3 missed: the fix changes the picture where it has no business to. TD1 missed: the floor is measurable and not worth a default.
+
+### 21.5 Not in this round
+Making the fix the default; stacks that are culled or re-ordered between frames (then `i` must be the stack's own number, not its place); the perspective path; the tight quads.
+
+### 21.6 The order
+The pure module and its gate, sabotaged; the three.js half, the page and the Run gate; the SwiftShader read, once; the request to Greener; the page for Keith.
