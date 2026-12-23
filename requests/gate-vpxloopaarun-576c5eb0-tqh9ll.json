@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-vpxloopaarun-576c5eb0-tqh9ll",
+ "kind": "gate",
+ "gate": "tools/ship/vpxLoopAARun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T02:58:33Z",
+ "commit": "576c5eb0c9d9a9c9e510f0fa2dbc834b82a1cecf",
+ "by": "vm",
+ "timeoutS": 3600,
+ "note": "Round AA: starts VPX for up to 1 hour. Approve only when the computer can be left alone. If VPX says paused, click its window once."
+}
