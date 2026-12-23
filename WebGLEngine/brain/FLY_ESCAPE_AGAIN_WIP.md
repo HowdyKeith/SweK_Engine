@@ -72,3 +72,52 @@ rechecks, then the second tries the rule asks for, then the third; about 390 tra
 returns to know which tries to start; it prints none of them, nor which draws went on, and the count of jobs it prints is all that can
 be seen before the file is committed whole. Then `... read`. A resumed run is said in the result. The verdict will be section 7, "The
 result".
+
+## 7. The result (read once, 2026-12-23, from `brain/flyEscapeAgainRound.jsonl` as committed unread at 00e3f02fa; sha256 e81feef9e3b0...)
+The checks held: round 23's file as committed and passing its checks, every try the rule asks for there once and whole and no other,
+and try 4001 of each arm the same twice. The run was at 4 jobs, in one piece: 418 records (416 trainings and the two rechecks) in 254.6
+minutes.
+
+* **Q1, lost flies**: the rule alone loses 0, one try alone 32, both 4, neither 92; exact two-sided p 4.7e-10.
+  `STARTING AGAIN WHEN A TRAINING'S OWN RETURN IS LOW LOSES FEWER FLIES THAN ONE TRY`
+* **Q2, late flies**: NOSTART alone is late on 22 draws, START alone on 3, both 102, neither 1; p 1.6e-4.
+  `UNDER THE SAME RULE, TRAINING WITHOUT THE REFLEX START FINDS THE LATE JUMP MORE OFTEN THAN TRAINING FROM IT`
+* **Q3, the model**: 13 of 128 above the model fly's 0.9587, 115 below; p 1.4e-21.
+  `STARTED AGAIN WHEN ITS RETURN IS LOW, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+
+**Described, not tested** (128 draws each):
+
+| | mean | median | least | LOST | EARLY | LATE | trainings a draw |
+|---|---|---|---|---|---|---|---|
+| NOSTART, one try | 0.8474 | 0.9557 | 0.2840 | 36 | 0 | 92 | 1 |
+| NOSTART, the rule | 0.94837 | 0.9560 | 0.5992 | 4 | 0 | 124 | 1.336 |
+| START, one try | 0.9357 | 0.9260 | 0.9196 | 0 | 77 | 51 | 1 |
+| START, the rule | 0.94842 | 0.9525 | 0.9226 | 0 | 23 | 105 | 1.914 |
+
+NOSTART began 128, 36 and 7 tries, of them low 36, 7 and 4. START began 128, 77 and 40, of them low 77, 40 and 24. The cutoff and the
+audit disagreed on two trainings of 416: START's tries 4309 and 4491 were thrown away (returns 0.9259 and 0.9338) and were late.
+
+**Against the expectations:** Q1 FEWER (97): **came**. Q2 MORE (88): **came**. Q3 WORSE (97): **came**. NOSTART loses 0 to 5 of 128 (85):
+**came** (4). START none (92): **came**. Trainings a draw, NOSTART 1.15 to 1.45 (85) and START 1.55 to 2.05 (85): **came**, both (1.336 and
+1.914). NOSTART's mean above START's (75): **missed**. START's is above by 0.00005: they are level.
+
+**What it says, and what it does not.**
+* The rule works on fresh draws: from 36 lost flies in 128 to 4, for a third more training. The lost flies are thrown away by their own
+  return, without a look at a test score.
+* The hand-written start is in the way even when its early flies are thrown away by the same rule: 105 late flies against 124, for 1.914
+  trainings a draw against 1.336.
+* **On the mean the two are level**, and which to use depends on what a lost fly costs. Four lost flies in 128 are enough to undo what
+  the other 124 gain. With the start no fly is lost, and the least is 0.9226; without it the least is 0.5992.
+* Q1 was close to built in, as section 5 says. What it adds is that second tries are mostly good: 29 of 36.
+* The model's lead stands. It is small for the flies the rule finds (median 0.9560 against 0.9587), and only 13 of 128 are above it.
+
+**Read after seeing the scores, and not tested:**
+* **The four lost flies are the draws where all three tries were low** (k = 12, 42, 96 and 106). The rule knows them: each ends below the
+  cutoff, so "no fly from this draw" could be said, or a fourth try begun, still without a test score. 47 of the 171 trainings
+  without the start were lost.
+* They are lost in round 34's two ways. 15 of the 47 never take off (177 of 200 lives caught, 0.2840, the return flat at 0.27 from the
+  first iteration to the last); 29 take off at every pass; the other three at all but 2 to 5.
+* **Waiting to the end was right.** The lost end at a return of 0.787 at most and the late begin at 0.949, so any cutoff between
+  sorts the 171 alike. At iteration 100 some flies that end late are still at 0.27; at 125 no longer. A rule that stopped a flat training
+  sooner would have thrown good ones away.
+Of this circuit in this scene and this trainer; none of it is of the animal.

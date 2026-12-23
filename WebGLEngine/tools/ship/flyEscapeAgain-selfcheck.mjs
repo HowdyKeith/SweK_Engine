@@ -10,6 +10,7 @@
 //   3  THE ARMS              round 34's NOSTART and round 23's start, to the bit
 //   4  THE RECORDS           made here: Q1, Q2 and Q3 each way and at 0.01; broken sets refused, a try not asked for among them
 //   5  THE COMMAND           it is this round's; no training of its draws, no read of its records
+//   6  THE VERDICT           the committed records, read once; the missed expectation; what was read after seeing; six flies scored again
 // SABOTAGE LOG (2026-12-23, before any training of the round's tries; each in a private copy of the tree, restored by hash, this gate alone; rows red): A1 round 34's draws 5 | A2 the cutoff 0.93 3 | A3 the
 //   return read at 125 7 | A4 low at the cutoff too 1 | A5 low by the audit score 3 | A6 the last try when none is good 1 | A7 the best audit then 1 | A8 a tie to the later 1 | A9 the best try and not the first
 //   good one 1 | A10 a next try after a good one 4 | A11 a third whatever the second did 4 | A12 NOSTART with the start 2 | A13 NOSTART told the time to contact 1 | A14 START without the start 2 | A15 tries not
@@ -19,6 +20,10 @@
 //   correction taken out 1 | A37 the scene's tag unchecked 1 | A38 thrown away late flies uncounted 1.
 //   THREE WENT 0 RED AT FIRST: A13 (after two iterations the two flies were the same to the bit: the gate trains ten now), A21 (no planted early fly was rescued by the rule) and A25 (no planted set told the kept
 //   flies from the first tries on Q3). Each was closed and is red. The gate also found the registration wrong: one committed return, 0.937, lies where it said none does (corrected there before any training).
+// THE VERDICT'S SABOTAGES (2026-12-23, after the reading, the same way; rows red): V1 one kept fly's score changed 4 | V2 a try taken out 3 | V3 a try's return raised over the cutoff 3 |
+//   V4 the cutoff 0.93 5 | V5 the last try kept when all are low 4 | V6 Q3's words turned 1 | V7 the missed expectation called met 1 | V8 the level means called a lead 1 |
+//   V9 a number of the note's table 1 | V10 the lost draws misnamed 1 | V11 what was read after seeing said as tested 1 | V12 the results commit 1 | V13 the row not DONE 1 |
+//   V14 a training after the marker 1 | V15 a stored fly's weights changed 3. All red the first time.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -118,6 +123,47 @@ section(() => {
     ok("!! AND PRINTS NO SCORE, RETURN OR DRAW WHILE IT RUNS", (run.match(/console\./g) || []).length === 4 && logs.length === 4 && J(said) === J(["todo.length", "args.jobs", "++done", "((Date.now() - t) / 60000).toFixed(1)", "failed.message", "((Date.now() - t0) / 60000).toFixed(1)", "FP.RESULTS"]) && !/argv\.join/.test(c) && /no score, return or draw is printed/.test(run), J(said));
     const me = src("tools/ship/flyEscapeAgain-selfcheck.mjs"), pre = me.split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, ""), calls = [...pre.matchAll(/(?:trainJob|trainOne)\(([^)]*)\)/g)].map((m) => m[1]).filter((x) => !/^args|\\/.test(x));
     ok("!! BEFORE THE VERDICT THIS GATE TRAINS ONLY DRAW 900 WITH TEN ITERATIONS, READS NO RECORD OF THE ROUND'S, and starts no process", calls.length === 3 && calls.every((x) => /OWN, TINY/.test(x)) && !/path\.join\(ENG, C\.RESULTS\)/.test(pre) && !/import[^;]*child_process/.test(me), J(calls));
+});
+
+// === THE VERDICT (read once, 2026-12-23) ===
+console.log("\n6. THE VERDICT (the committed records, read once)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = parse(bytes), R = C.reading(lines, r23, r23sha), draws = lines.filter((r) => r.kind === "draw"), of = (a) => draws.filter((r) => r.arm === a), rec1 = (a, s) => of(a).find((r) => r.s === s), ret = (r) => r.history.at(-1).ret;
+    ok("!! the results file is the one the run wrote: 418 records, sha256 e81feef9e3b0...", lines.length === 418 && createHash("sha256").update(bytes).digest("hex") === "e81feef9e3b05ea59c9b72b2999b14202c1b1e3764012cf2704b38e663f32228");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: round 23's file as committed and passing its checks; 128 draws of each arm, every try the rule asks for there once and whole and no other; try 4001 of each arm the same twice",
+        "way       mean    median  least   LOST EARLY LATE  trainings a draw",
+        "ONE       0.8474  0.9557  0.2840    36    0   92  1.000",
+        "NOSTART   0.9484  0.9560  0.5992     4    0  124  1.336",
+        "START 1st 0.9357  0.9260  0.9196     0   77   51  1.000",
+        "START     0.9484  0.9525  0.9226     0   23  105  1.914",
+        "Q1 (LOST, paired by draw): the rule alone loses 0, one try alone 32; both 4, neither 92; exact two-sided p 4.657e-10",
+        "  STARTING AGAIN WHEN A TRAINING'S OWN RETURN IS LOW LOSES FEWER FLIES THAN ONE TRY",
+        "Q2 (LATE, paired by draw): NOSTART alone is late on 22, START alone on 3; both 102, neither 1; exact two-sided p 1.565e-4",
+        "  UNDER THE SAME RULE, TRAINING WITHOUT THE REFLEX START FINDS THE LATE JUMP MORE OFTEN THAN TRAINING FROM IT",
+        "Q3 (against the model fly's 0.9587): 13 above, 115 below, 0 equal; exact two-sided p 1.400e-21",
+        "  STARTED AGAIN WHEN ITS RETURN IS LOW, THE TRAINED ESCAPE CIRCUIT ESCAPES WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "described, NOSTART: tries begun 128, 36, 7, of them low 36, 7, 4; 4 draws with no try at 0.935; kept at or above it and not LATE 0; thrown away and LATE 0",
+        "described, START: tries begun 128, 77, 40, of them low 77, 40, 24; 24 draws with no try at 0.935; kept at or above it and not LATE 0; thrown away and LATE 2"]), J(C.readingLines(R).slice(6, 8)));
+    ok("!! *** Q1 FEWER LOST FLIES (32 against 0, p 4.7e-10), Q2 MORE LATE ONES THAN FROM THE REFLEX START (22 against 3, p 1.6e-4) *** -- *** Q3 WORSE THAN THE MODEL (13 of 128 above) ***", J(["Q1", "Q2", "Q3"].map((q) => C.WORDS[q].indexOf(R.tests[q].word))) === J([0, 0, 1]) && J([R.tests.Q1.xOnly, R.tests.Q1.yOnly, R.tests.Q2.xOnly, R.tests.Q2.yOnly, R.tests.Q3.above, R.tests.Q3.below]) === J([0, 32, 22, 3, 13, 115]));
+    // the rule and the groups worked out a second way, from the scores and returns alone
+    const kept = (arm) => C.KS.map((k) => { const t = [4000, 4200, 4400].map((f) => rec1(arm, f + k)).filter(Boolean), good = t.filter((r) => ret(r) >= 0.935); return { k, t, fly: good.length ? good[0] : [...t].sort((a, b) => ret(b) - ret(a) || a.s - b.s)[0] }; }), N = kept("NOSTART"), S = kept("START"), mean = (V) => V.reduce((a, x) => a + x.fly.score, 0) / V.length;
+    ok("!! THE EXPECTATION THAT MISSED: the two means are level, START's above by 0.00005 (0.94842 and 0.94837), worked out here a second way", mean(S) > mean(N) && mean(S) - mean(N) < 0.0001 && mean(S).toFixed(5) === "0.94842" && mean(N).toFixed(5) === "0.94837" && Math.abs(mean(N) - R.ways.AGAIN.mean) < 1e-12 && Math.abs(mean(S) - R.ways.START.mean) < 1e-12, `${mean(S)} ${mean(N)}`);
+    const bad = N.filter((x) => x.fly.score < 0.9), lost = of("NOSTART").filter((r) => r.score < 0.9), late = of("NOSTART").filter((r) => r.score >= 0.935), still = lost.filter((r) => r.fledPass === 0), at = (r, it) => r.history.find((h) => h.it === it).ret;
+    ok("!! AS THE NOTE SAYS, READ AFTER SEEING: the four lost flies are draws 12, 42, 96 and 106, all three tries low; 47 of 171 trainings lost, 15 never taking off (177 caught, the return flat), 29 at every pass, three at all but 2 to 5", J(bad.map((x) => x.k)) === J([12, 42, 96, 106]) && bad.every((x) => x.t.length === 3 && x.t.every((r) => ret(r) < 0.935)) && lost.length === 47 && of("NOSTART").length === 171 && late.length === 124 &&
+        still.length === 15 && still.every((r) => r.caught === 177 && r.score.toFixed(4) === "0.2840" && r.history.every((h) => Math.abs(h.ret - 0.269) < 0.01)) && lost.filter((r) => r.fledPass === r.passes).length === 29 && lost.filter((r) => r.fledPass !== 0 && r.fledPass !== r.passes).every((r) => r.passes - r.fledPass >= 2 && r.passes - r.fledPass <= 5));
+    ok("!! ... the lost end at 0.787 at most and the late begin at 0.949; at iteration 100 some that end late are still at 0.27, at 125 none", Math.max(...lost.map(ret)).toFixed(3) === "0.787" && Math.min(...late.map(ret)).toFixed(3) === "0.949" && late.some((r) => at(r, 100) < 0.28) && Math.min(...late.map((r) => at(r, 125))) > 0.93);
+    ok("!! the two trainings the cutoff and the audit disagree on: START 4309 and 4491", J(of("START").filter((r) => (ret(r) < 0.935) === (r.score >= 0.935)).map((r) => r.s).sort()) === J([4309, 4491]) && of("NOSTART").every((r) => (ret(r) < 0.935) === (r.score < 0.935)));
+    ok("!! SCORED AGAIN AFTER THE READING (round 34's choice, the first, middle and last, of each arm's first tries; not written down for this round before it): 4001, 4064 and 4128 give their scores again from their weights to the bit", C.ARMS.every((a) => [4001, 4064, 4128].every((s) => C.ROUND.auditScore(C.flyOf(rec1(a, s))).score === rec1(a, s).score)));
+    const flat = src("brain/FLY_ESCAPE_AGAIN_WIP.md").replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result"));
+    ok("the registration's RESULT SECTION (section 7) carries the three words, the commit, the one unbroken run, every expectation against what came, the one that missed, that the means are level, and what was read after seeing", flat.includes("## 7. The result") && ["Q1", "Q2", "Q3"].every((q) => res.includes(`\`${R.tests[q].word}\``)) && /00e3f02fa/.test(res) && /in one piece: 418 records/.test(res) &&
+        ["Q1 FEWER \\(97\\)", "Q2 MORE \\(88\\)", "Q3 WORSE \\(97\\)", "loses 0 to 5 of 128 \\(85\\)", "START none \\(92\\)", "START 1\\.55 to 2\\.05 \\(85\\)"].every((e) => new RegExp(e + ": \\*\\*came\\*\\*").test(res)) && /NOSTART's mean above START's \(75\): \*\*missed\*\*/.test(res) && /\*\*On the mean the two are level\*\*/.test(res) && /\*\*Read after seeing the scores, and not tested:\*\*/.test(res));
+    const row4 = (name, w, d) => { const x = R.ways[w]; return `| ${name} | ${x.mean.toFixed(d)} | ${x.median.toFixed(4)} | ${x.least.toFixed(4)} | ${C.GROUPS.map((g) => x.groups[g]).join(" | ")} | ${x.cost === 1 ? 1 : x.cost.toFixed(3)} |`; };
+    ok("the note's table is the reading's, all four rows; and its counts: 47 of the 171 lost, 29 of 36 second tries good, draws 12, 42, 96 and 106", [["NOSTART, one try", "ONE", 4], ["NOSTART, the rule", "AGAIN", 5], ["START, one try", "STARTONE", 4], ["START, the rule", "START", 5]].every((v) => res.includes(row4(...v))) && /k = 12, 42, 96 and 106/.test(res) && /47 of the 171 trainings/.test(res) &&
+        /second tries are mostly good: 29 of 36/.test(res) && J(R.odd.NOSTART.tries) === J([128, 36, 7]) && J(R.odd.NOSTART.low) === J([36, 7, 4]));
+    ok("the row is DONE and carries the three words", (() => { const row = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-again"')[1].split("\n    },")[0]; return /blocker: "DONE -- read 2026-12-23/.test(row) && ["Q1", "Q2", "Q3"].every((q) => row.includes(R.tests[q].word)); })());
+    const post = src("tools/ship/flyEscapeAgain-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it scores flies from their weights and starts no process", !/train(?:Job|One)\((?!\?)/.test(post) && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 
 console.log(`\nflyEscapeAgain-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
