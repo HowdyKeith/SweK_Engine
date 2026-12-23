@@ -8559,3 +8559,53 @@ instead, the old form is wrong at 27, 29 and 56 places (a vertex at a position),
 - **FORCE: FIXED** if the new form keeps to the first amendment's bar at every position, no error of it that counts is over **1e-3** of the step's largest force, and at least one of the old form's that counts is over **1e-2** of it.
   NOT FIXED if the new form fails either; else NOT SHOWN if the old form has none.
 For the new form this only adds a bar. For the old one it replaces the test of the first amendment. The other four parts and the predictions stand.
+
+## Round H181, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h181`, 8 min)
+
+**Verdict: CONTACT OFF: WORTH IT (DRAPE, FOLD, HANG, TWIST); BY HAND: NOT SLOWER; SAME STEP: AGREES; CLEAN.** All four checks pass. With self-contact off, all four sheets move to the device step. With it on, no cell
+goes back.
+
+| Median ms per step, LT -> GT (GT / LT) | 5 iterations | 10 iterations | 20 iterations |
+|---|---|---|---|
+| DRAPE, contact off | 4.55 -> 2.20 (0.48) | **11.34 -> 5.35 (0.47)** | 20.14 -> 7.21 (0.36) |
+| FOLD, contact off | **6.15 -> 3.46 (0.56)** | 13.03 -> 6.34 (0.49) | 27.04 -> 11.93 (0.44) |
+| HANG, contact off | 6.55 -> 3.45 (0.53) | **12.60 -> 6.22 (0.49)** | 25.58 -> 11.80 (0.46) |
+| TWIST, contact off | 6.81 -> 3.24 (0.48) | 12.39 -> 5.99 (0.48) | **26.41 -> 11.65 (0.44)** |
+| DRAPE, contact on: steps in contact; free | 17.63 -> 10.77 (0.61); 7.89 -> 6.69 (0.85) | H179 | 67.94 -> 23.20 (0.34); 33.37 -> 18.51 (0.55) |
+| FOLD, contact on: steps in contact; free | H179 | 43.66 -> 17.03 (0.39); 33.73 -> 12.71 (0.38) | 98.64 -> 28.09 (0.28); 44.00 -> 19.34 (0.44) |
+| HANG, contact on | 34.82 -> 12.45 (0.36) | H179 | 63.27 -> 23.68 (0.37) |
+| TWIST, contact on | 6.32 -> 4.83 (0.76) | 11.21 -> 7.27 (0.65) | H179 |
+
+Bold: the lab's own count, held to 0.8 x. Everything else is held to 1.0 x.
+
+- **SAME STEP rests on the amendment.** By the rule as first registered it DIFFERS at 20 iterations on DRAPE and FOLD, with self-contact off and on. Those four cells would then stay on, or go back to, the per-iteration path,
+  and with contact off only HANG and TWIST would have moved.
+- **What the card says for the amended reading.** Over 5e-6 m were 6 and 19 of 150 steps (DRAPE and FOLD, off) and 10 and 79 of 300 (on). GT's gap there is a median 0.5 to 0.8 x what a nanometre does to the lab's own step, and at most
+  3.0 x (DRAPE) and 1.3 x (FOLD), against 10 allowed. At three steps the lab's own step keeps the 5e-6 m bar and GT does not (DRAPE's 11, FOLD's 76 and 293); GT is at most 1.2e-5 m off there. The largest gap anywhere is 6.8e-5 m (FOLD at 20, step 170),
+  so the stricter test for gaps over 2.5e-4 m was never reached.
+- **HANG pays for a contact it never makes.** It forms no pair, yet its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off, and 23.68 against 11.80 at 20. TWIST, which forms none either, pays far less
+  (4.83 against 3.24). The per-iteration path shows the same. Not looked into: `nedo-hang-contact-cost` in the backlog.
+- With self-contact off DRAPE passes through itself on 92 to 96 of the 150 steps, on either path. That is what the switch does, and was not graded.
+
+**Predictions:** 6 of 8. Hit: the checks (80%), CONTACT OFF naming HANG (85%), TWIST (80%) and DRAPE (80%), BY HAND (75%), CLEAN (85%). Missed: FOLD was named (45%, so I leaned against it), and SAME STEP (65%), graded on the first rule as said.
+The forecast made with the amendment (AGREES, 85%) held.
+
+## Round H182, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h182`, 5 min)
+
+**Verdict: FORCE: FIXED; LANDINGS: HOLD; SAME STEP: AGREES; CLEAN; TIME: NOT SLOWER. The lab's device step takes the new form.** All four checks pass (contact force on 33 of the 36 landing steps).
+
+| | old form | new form |
+|---|---|---|
+| largest force error that counts, of the step's largest force | **98%** | **0.0006%** |
+| landing steps with one over 1% | 6 of 36 | none |
+| landing steps ending beyond 5e-6 m and LT's own noise | 6 of 36 | 2 of 36 (3 allowed) |
+| ms per step in contact, DRAPE / FOLD | 7.80 / 6.19 | 7.88 / 6.19 (1.01 x / 1.00 x) |
+| steps with a visible crossing, DRAPE / FOLD | none | none |
+
+- **The old form fails on the first step of 6 of the 12 landings**, with the halves flat or almost flat on each other: at 2 and 4 m/s not turned (68%, 53%), at 1, 2 and 4 m/s turned by 1e-4 rad (51%, 98%, 98%) and at 4 m/s turned by 3e-3 (10%).
+- **Neither amendment decided this.** By the rule as first registered the new form's largest error is 6.2e-5 of the largest force, against 1e-3 allowed, and the old form's is 1.05: FIXED too. The noise the first amendment brought in was over that bar at 11 of
+  382 positions.
+- **On the four sheets the allowance was not used:** the new form's worst paired step is 4.0e-6 m (DRAPE, step 59 again), 4.6e-7 (FOLD), 5.7e-8 (HANG) and 1.4e-7 (TWIST).
+- **A flat landing still has no one right answer.** With the right force the step can still end 7.6e-3 m from LT, where a nanometre moves LT's own end 8.6e-3 m. The round fixes the force, not that.
+
+**Predictions:** 7 of 7 (checks 85%; FORCE FIXED 88%; LANDINGS HOLD 65%; SAME STEP 80%; CLEAN 90%; TIME NOT SLOWER 85%; all five 45%).

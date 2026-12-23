@@ -316,10 +316,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-device-step-contact-off",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-22 by H181 (brain/HEAD_TO_HEAD.md): with self-contact off the device step takes 0.36 to 0.56 x the per-iteration path's time on all four sheets, and with it on 0.28 to 0.85 x at the counts set by hand. The lab moves.",
         what: "The lab's cloth with self-contact switched OFF still runs the per-iteration path: H179 timed the device step with self-contact on only. Time it off (direct dispatch, tiled network) against the per-iteration path on all four sheets, and at 5, 10 and 20 iterations set by hand with it on.",
         how: "tools/ship/headToHead179.mjs is the harness; bind with { dispatch: direct } and no selfContact (H177's arm DT). Needs Greener's card; a few minutes.",
         why: "Switching self-contact off may now make a sheet slower than leaving it on.",
+    },
+    {
+        id: "nedo-hang-contact-cost",
+        blocker: "OPEN",
+        what: "HANG never forms a contact pair, but its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off (H181, Greener). TWIST, which forms none either, pays 4.83 against 3.24. Where do HANG's extra 9 ms go?",
+        how: "Count DAT's snapshot refreshes a step on the four sheets (each one runs nedoResidentPairs.mjs's brute-force search over all vertices, faces and edges), here on the emulated GPU. If HANG refreshes more, try a longer reach or a coarse test that skips a search which cannot find anything, then time it on Greener.",
+        why: "It is the lab's opening sheet, and self-contact is on by default.",
     },
     {
         id: "nedo-h136-gap-touchy-step",
@@ -330,7 +337,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-parallel-edge-float32",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-22 by H182 (brain/HEAD_TO_HEAD.md): FIXED. Off by up to 98% of the largest force on a flat landing before, 0.0006% now, and no slower. The lab takes the new form; the pair search and DAT keep theirs, since they use the distance and not the point.",
         what: "The GPU contact gradient's edge-edge closest point (physics/learned/clothPairsWgsl.mjs eeClosestD) forms a e - b b in float32, which loses its digits when two edges are nearly parallel: 8.5e-5 off in H180's crash state, 2.9 mm at the step's end. As |d1 x d2|^2, with the numerator (d1 x d2).(d2 x r), it is 9.3e-7 off, and 0.06 mm at the end.",
         how: "Change the two expressions behind an option, so H135 to H179 still reproduce; register a round on hard contact (two halves closing at 0.3 to 3 m/s, all four sheets as they are) against the lab's float64 gradient; then the lab takes it. Check datWgsl.mjs and nedoResidentPairs.mjs for the same form.",
         why: "The lab's cloth runs this code since H179. Nothing is known to be wrong there, but a hard landing of flat cloth on itself is where it would show.",
