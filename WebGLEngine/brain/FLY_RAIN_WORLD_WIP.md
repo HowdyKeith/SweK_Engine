@@ -1047,7 +1047,7 @@ Section 10's 220 flights with new seeds, 841 to 850, on WIDE, EVEN and BROAD at 
 
 **On the page.** `rain-garden.html` has BROAD, and its sun stands behind the birch so that the shade falls over the fly, as in section 11's flights. When BROAD went in, the page still gave each cell the weight it has among 57 cells, not 88, so its Giant Fiber was driven 1.5 times too hard; that is mended, and a check now holds the page's fly to the tested one frame by frame, voltage and all. In the dive tried the spikes came in the same frames with the fault as without. The registered flights never went through that code.
 
-## 13. The dive from straight overhead (registered 2026-12-24, before its code and its run)
+## 13. The dive from straight overhead (registered 2026-12-23, before its code and its run)
 
 **What section 12 left:** a predator from straight overhead is never seen (0 of 10), and section 12 promised no third width of cross without a reason from outside its flights.
 
