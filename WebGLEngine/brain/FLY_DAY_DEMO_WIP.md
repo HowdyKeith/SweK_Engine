@@ -4405,3 +4405,47 @@ FETCH caught the contradiction, as it is meant to. The error was mine, in the re
 - whether the 7 cells without the aPN1 label are aPN1 by shape or by wiring (a question for the release's typing, or for Vaughan et al. 2014);
 - whether 21.1's other counts were the types' own: JO-A's 50 and JO-B's 88 held here, and the extract's JO- count (672) is not one 21.1 gave;
 - whether the other types 21.1 took from synonyms are whole: AMMC-A1's 6 in the extract's line match 21.1's "3 and 3" (and the GF's and DNa02's 2 match), but 21.1 named the vPN1 and pC1 types without counting them, so nothing checks those.
+
+### 21.9 RE-REGISTRATION: the song relay as its four types' 24 cells (2026-12-23, written after 21.8 and before any code for it; no synapse count of the circuit has been read; Keith: "Use all 24 cells")
+
+**Seen before this re-registration (said first):** what 21.8 lists, and nothing more:
+- the extract's own line (its cells by selector, its edge count);
+- the registered read's output, quoted whole in 21.8: FETCH's fourteen checks (the tables' hashes, the counts 50, 88 and 24, the 34 JO types, the two GF bodyIds), the verdict and the Brier score;
+- from the annotations alone, the 24 relay cells' types, soma sides and synonyms (21.8's table).
+
+No synapse count, sum or weight of the circuit has been printed or read.
+
+**The choice ("Keith"'s):** the song relay is every cell of CB1078, CB1542, SAD051_a and SAD051_b, as 21.2 names them. That is 24 cells, 13 left and 11 right: CB1078 8, CB1542 2, SAD051_a 7 and SAD051_b 7. Of them, 17 carry the synonym "Vaughan 2014: aPN1" and 7 carry only "Cachero 2010: aDT-e" (21.8). Where 21.2 says "the song relay is all 17 cells", read "all 24 cells".
+
+**What changes:**
+- **FETCH becomes FETCH′:** the same fourteen checks, with the song relay's count 24.
+- **FETCH′ is neither forecast nor scored.** It reads the same committed files as 21.8, where its thirteen other checks held and the count was seen to be 24. Its outcome is known before this registration.
+- **The Brier score:** the ten rows and SUPPORTED, eleven terms, with 21.4's forecasts. If FETCH′ missed, nothing would be weighed and there would be no score.
+- **The verdict:** as 21.3, with FETCH′ for FETCH:
+  - SUPPORTED iff FETCH′ holds and RELAY, ESCAPE, B-SPLIT and IPSI all hold;
+  - NOT SUPPORTED if FETCH′ holds and any of the four misses;
+  - NOT WEIGHED if FETCH′ misses.
+
+**What does not change:**
+- **The circuit and its record:** the same files, committed unread at ec55c54cf (sha256 `ef3fe637…` and `bdd920c1…`).
+- **Every row of 21.3:** its rule, its bound, its kind. Every choice of 21.2 and 21.7 stands but the count and 21.7's Brier rule.
+- **21.4's forecasts:** they were written for a relay of 17 cells, and they stand and are scored as written (the 11.7 precedent). No forecast is made or changed after the fetch.
+- **What the 7 more cells can do**, from the rules alone (no data):
+  - they can only add synapses onto the relay and from it, so they can only help B-SPLIT and ZHOU, and only hurt A-SPLIT and NO-FEEDBACK;
+  - they can move RELAY and IPSI either way;
+  - they cannot touch ESCAPE, NO-AB, GF-IPSI or A1.
+- **The reader and its command:** the same, `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`. It reads EAR, whose count and Brier rule change.
+
+**The second read.** It breaks the letter of this note's rule that data is read once: the read below is the circuit's second. The first printed only FETCH's checks (21.8 quotes it whole), so nothing that a row tests has been read. "Keith" chose it.
+
+**The build (after this commit):**
+- `brain/flyEar.mjs`: EAR's relay count 24; FETCH's count check naming 21.9; the Brier score without FETCH; the registration recording 21.9.
+- `tools/flyDayStage12aAgg.mjs`: the Brier line's words.
+- `tools/ship/flyEar-selfcheck.mjs`: the made-up world's relay as 24 cells (8, 2, 7 and 7); the new count, Brier rule and 21.9's words.
+- `tools/flyEarSweep.mjs`: its mutants for the lines that change.
+- Then the gate, the sweep and the 14 note gates; 21.10, the build, said first; and the read, once more, as 21.11.
+
+**NOT CHECKED (21.9, planned):**
+- the 17 labelled cells against the 7: the circuit carries no synonyms, and the 24 are weighed together;
+- whether the 7 are aPN1 by shape or by wiring;
+- everything 21.6 lists.
