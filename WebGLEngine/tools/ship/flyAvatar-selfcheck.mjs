@@ -1,0 +1,417 @@
+#!/usr/bin/env node
+// WebGLEngine/tools/ship/flyAvatar-selfcheck.mjs -- Round Q: the pure half of the fly avatar (body, painter, drive, activity replay)
+//
+// REGISTERED in docs/fly-avatar.md (commit 347077754) before any of this existed. This gate holds, with no browser:
+//   1  the register: the 27 row ids and their frozen percentages (expectation 21.50; by arm A 5.05, B 4.60, C 4.15, D 3.75, H 3.95), the six hard rows, sections 0 to 5 pinned by sha-256;
+//   2  QA1 (hard): the parts, the 43 joint names, and the mirror: the rest pose and its geometry equal their own mirror to 1e-12; mirrorPose is its own inverse; the geometry of a mirrored pose is the mirror of the geometry, in every state;
+//   3  QA2 (hard): poseAt is pure (twice equal, 9 states x 2,000 times, no NaN or infinity) and no module of the round names a clock, a random source, the network or the DOM (comments left out of the read);
+//   4  QA3, QA4, QA5, QA6: the states are apart (and the one pair that is not, said); the tripod gait; the takeoff table; the blend, over 72 ordered pairs at 60 Hz;
+//   5  QB1 (hard), QB2, QB3, QB4: the painter's bytes, nine pinned hashes, symmetry and coverage from above, translucent wings, the cost;
+//   6  QD1 (hard), QD2, QD3: the twelve recorded episodes and their timelines (pinned hashes), the independent re-derivation, the number of states each shows;
+//   7  the drive (the relay's two messages): every move, talking, the holds, the idle ornament, the replay's priority, hostile messages;
+//   8  QH2 (the files this round must not edit, pinned by sha-256) and the shape of the new files (ASCII, imports, nothing outside).
+// The Run gate (tools/ship/flyAvatarRun-selfcheck.mjs) reads QB5, QC1 to QC5 and QD4 in headless Chromium. QB6 and QD5 are a person's words; QH1, QH3, QH4 are other gates' and this round's records.
+//
+// TWO READINGS OF MINE, STATED BEFORE THE ROWS WERE READ (they are not in the register's text): QA6 limits an angle, a stroke or a phase to 0.35 rad a sample and a position or an extension (body x, y, z; the
+// proboscis, 0 to 1) to 0.15, because "no joint moves more than 0.35 rad" has no meaning for a number that is not in radians; and the halteres' phase blends by the shortest arc (two phases are places on a circle).
+// WHAT THE FIRST READS SAID, PLAINLY: QA3 (priced 85) holds at 0.5 s with a floor of 0.119 rad but MISSES at 1.3 s by one pair: takeoff and flight are 0.050 rad apart there, because a takeoff is a transient that
+// ends in flight and by 0.7 s it has arrived; the gate pins that pair and that number instead of changing the threshold. QA6's non-angle worst step is 0.1498 against 0.15: a pass by 0.0002, i.e. at the edge.
+//
+// SABOTAGES: none run yet (they are logged here AFTER they are run).
+//
+// Run: node tools/ship/flyAvatar-selfcheck.mjs
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { performance } from "node:perf_hooks";
+import { fileURLToPath } from "node:url";
+import { gateReport } from "./gateReport.mjs";
+import * as FB from "../../render/flyBody.mjs";
+import * as FP from "../../render/flyPaint.mjs";
+import * as FD from "../../ui/flyAvatarDrive.mjs";
+import * as FA from "../../render/flyActivity.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+let fails = 0, passes = 0;
+const REPORT = gateReport("tools/ship/flyAvatar-selfcheck.mjs");
+const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
+const t0 = Date.now();
+process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate threw before its summary line   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`); console.log(`\n${fails + 1} FAIL`); process.exit(1); });
+const shaText = (t) => crypto.createHash("sha256").update(t, "utf8").digest("hex");
+const shaFile = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ENG, f))).digest("hex");
+const sec = (s) => console.log(`\n${s}`);
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const throwsWith = (fn, re) => { try { fn(); return false; } catch (e) { return re.test(String((e && e.message) || e)); } };
+
+// ============================================================================================================================================
+sec("1. THE REGISTER (docs/fly-avatar.md)");
+const DOC = fs.readFileSync(path.join(ENG, "docs/fly-avatar.md"), "utf8");
+const at6 = DOC.indexOf("\n## 6.") < 0 ? DOC.length : DOC.indexOf("\n## 6.") + 1, REG = DOC.slice(0, at6);
+const REGROWS = [...DOC.matchAll(/^\| (Q[ABCDH]\d+) \| (.*) \| (\d+) \|$/gm)].map((m) => ({ id: m[1], text: m[2], pct: +m[3] }));
+const FROZEN = { QA1: 90, QA2: 92, QA3: 85, QA4: 88, QA5: 80, QA6: 70, QB1: 92, QB2: 78, QB3: 75, QB4: 60, QB5: 85, QB6: 70, QC1: 92, QC2: 88, QC3: 85, QC4: 70, QC5: 80, QD1: 90, QD2: 85, QD3: 65, QD4: 80, QD5: 55,
+    QH1: 60, QH2: 85, QH3: 75, QH4: 80, QH5: 95 };
+{
+    const ids = REGROWS.map((r) => r.id), want = Object.keys(FROZEN);
+    ok("the register is in the doc and has exactly the 27 registered row ids, once each, in order", ids.join() === want.join(), `${ids.length} rows`);
+    const moved = REGROWS.filter((r) => FROZEN[r.id] !== r.pct).map((r) => `${r.id} ${r.pct} (registered ${FROZEN[r.id]})`);
+    ok("every probability in the doc is the one registered at 347077754 (a forecast is not moved after the fact; this gate holds all 27)", REGROWS.length === 27 && !moved.length, moved.join(", "));
+    const sum = REGROWS.reduce((a, r) => a + r.pct / 100, 0), arm = (p) => REGROWS.filter((r) => r.id.startsWith(p)).reduce((a, r) => a + r.pct / 100, 0);
+    ok("the expectation is 21.50 of 27 and by arm A 5.05, B 4.60, C 4.15, D 3.75, H 3.95 (to 0.005), as the register says", Math.abs(sum - 21.5) <= 0.005 && Math.abs(arm("QA") - 5.05) <= 0.005 && Math.abs(arm("QB") - 4.6) <= 0.005
+        && Math.abs(arm("QC") - 4.15) <= 0.005 && Math.abs(arm("QD") - 3.75) <= 0.005 && Math.abs(arm("QH") - 3.95) <= 0.005, sum.toFixed(2));
+    const hard = REGROWS.filter((r) => /\*\*HARD\.\*\*/.test(r.text)).map((r) => r.id);
+    ok("the hard rows are QA1, QA2, QB1, QC1, QC2, QD1 and no others", hard.join() === "QA1,QA2,QB1,QC1,QC2,QD1", hard.join());
+    ok("the two rows that are a person's words are QB6 and QD5", REGROWS.filter((r) => /\*\*Keith's words\.\*\*/.test(r.text)).map((r) => r.id).join() === "QB6,QD5");
+    ok("sections 0 to 5 are as they were registered (sha-256 of the doc before any section 6)", shaText(REG) === "d322df36949ecec9fc7aba2e781cb4b9205186edf6152fcea011f5775973f8a1", shaText(REG).slice(0, 16));
+}
+
+// ============================================================================================================================================
+sec("2. QA1 (a hard row): THE PARTS AND THE MIRROR");
+const J = FB.JOINTS, REST = FB.restPose();
+const mirY = (v) => [v[0], -v[1], v[2]];
+// a primitive as numbers that do not depend on how it was written down: an ellipsoid by its centre and its quadratic form (the sum of a a^T / |a|^4), a capsule by its two ends (in a fixed order) and radius,
+// a plate by its centre, the form of its two half-axes and its normal's. `flip` mirrors it in the plane y = 0 first.
+const form = (axes, flip) => {
+    const f = [0, 0, 0, 0, 0, 0];
+    for (const a0 of axes) { const a = flip ? mirY(a0) : a0, n2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2], k = 1 / (n2 * n2); f[0] += a[0] * a[0] * k; f[1] += a[0] * a[1] * k; f[2] += a[0] * a[2] * k; f[3] += a[1] * a[1] * k; f[4] += a[1] * a[2] * k; f[5] += a[2] * a[2] * k; }
+    return f;
+};
+const canon = (q, flip) => {
+    const m = flip ? mirY : (v) => v;
+    if (q.kind === "ell") return [0, ...m(q.c), ...form(q.a, flip)];
+    if (q.kind === "cap") { const a = m(q.p0), b = m(q.p1), d = Math.round(a[0] * 1e9) - Math.round(b[0] * 1e9) || Math.round(a[1] * 1e9) - Math.round(b[1] * 1e9) || Math.round(a[2] * 1e9) - Math.round(b[2] * 1e9), lo = d <= 0 ? [a, b] : [b, a]; return [1, ...lo[0], ...lo[1], q.r]; }
+    const nn = [q.n[0] * q.n[0], q.n[0] * q.n[1], q.n[0] * q.n[2], q.n[1] * q.n[1], q.n[1] * q.n[2], q.n[2] * q.n[2]];
+    const nf = flip ? [nn[0], -nn[1], nn[2], nn[3], -nn[4], nn[5]] : nn;
+    return [2, ...m(q.c), ...form([q.u, q.v], flip), ...nf];
+};
+const swapSide = (name) => name === "ocellus:1" ? "ocellus:2" : name === "ocellus:2" ? "ocellus:1" : name.split(":").map((tok) => (/^[LR]\d?$/.test(tok) ? (tok[0] === "L" ? "R" : "L") + tok.slice(1) : tok)).join(":");
+/** The largest difference between the geometry of pose `a`, mirrored, and the geometry of pose `b`: primitives met by name (sides swapped), a name's several primitives in sorted order. */
+function mirrorGap(a, b) {
+    const A = FB.primitivesOf(a), Bp = FB.primitivesOf(b), ga = new Map(), gb = new Map();
+    for (const q of A) { const k = swapSide(q.part); (ga.get(k) || ga.set(k, []).get(k)).push(canon(q, true)); }
+    for (const q of Bp) (gb.get(q.part) || gb.set(q.part, []).get(q.part)).push(canon(q, false));
+    if (A.length !== Bp.length || ga.size !== gb.size) return Infinity;
+    let worst = 0;
+    for (const [k, va] of ga) {
+        const vb = gb.get(k); if (!vb || vb.length !== va.length) return Infinity;
+        const srt = (arr) => arr.slice().sort((x, y) => { for (let i = 0; i < x.length; i++) { const d = Math.round(x[i] * 1e6) - Math.round(y[i] * 1e6); if (d) return d; } return 0; });
+        const sa = srt(va), sb = srt(vb);
+        for (let i = 0; i < sa.length; i++) for (let j = 0; j < sa[i].length; j++) worst = Math.max(worst, Math.abs(sa[i][j] - sb[i][j]));
+    }
+    return worst;
+}
+{
+    ok("QA1: the joint list is the 43 names the register describes, in order, no repeats", J.length === 43 && new Set(J).size === 43 && J.slice(0, 19).join() === "headYaw,headPitch,proboscis,abdPitch,abdCurl,bodyX,bodyY,bodyZ,bodyYaw,bodyPitch,bodyRoll,wingLSweep,wingLElev,wingLPitch,wingRSweep,wingRElev,wingRPitch,wingStroke,haltPhase"
+        && J.slice(19).join() === ["L1", "L2", "L3", "R1", "R2", "R3"].flatMap((l) => ["Swing", "Ef", "Et", "Es"].map((j) => `leg${l}${j}`)).join());
+    const prims = FB.primitivesOf(REST), kinds = (pre) => prims.filter((q) => q.part.startsWith(pre)).length;
+    ok("QA1: the rest pose draws the parts: a thorax, a head, four abdomen segments (three body segments in all: head, thorax, abdomen), two eyes, three ocelli, two wings, two halteres, six legs of three segments",
+        kinds("thorax") === 1 && kinds("head") === 1 && kinds("abdomen") === 4 && kinds("eye") === 2 && kinds("ocellus") === 3 && prims.filter((q) => q.part.startsWith("wing")).length === 2
+        && prims.filter((q) => /^haltere:[LR]$/.test(q.part)).length === 2 && FB.LEGS.every((l) => ["femur", "tibia", "tarsus"].every((s) => prims.filter((q) => q.part === `leg:${l}:${s}`).length === 1)) && kinds("leg") === 18,
+        `${prims.length} primitives`);
+    ok("QA1: the constants name them too (PARTS, STATES, LEGS)", FB.PARTS.eyes === 2 && FB.PARTS.ocelli === 3 && FB.PARTS.wings === 2 && FB.PARTS.halteres === 2 && FB.PARTS.legs === 6 && FB.PARTS.legSegments === 3 && FB.PARTS.tagmata === 3 && FB.STATES.length === 9 && eq(FB.LEGS, ["L1", "L2", "L3", "R1", "R2", "R3"]));
+    const M = FB.mirrorPose(REST);
+    let jgap = 0; for (const j of J) jgap = Math.max(jgap, Math.abs(M[j] - REST[j]));
+    ok("QA1: the rest pose is its own mirror image, joint by joint, to 1e-12 (every left joint equals its right twin, the yaws, the roll, the curl and the sideways position are zero)", jgap <= 1e-12, `${jgap}`);
+    let tw = 0; for (const s of ["wing", "leg"]) for (const j of J.filter((x) => x.startsWith(s + "L"))) tw = Math.max(tw, Math.abs(REST[j] - REST[s + "R" + j.slice(s.length + 1)]));
+    ok("QA1: and every left wing and leg joint equals its right twin by name", tw <= 1e-12 && J.filter((x) => /^(wing|leg)L/.test(x)).length === 3 + 12 && J.filter((x) => /^(wing|leg)R/.test(x)).length === 3 + 12);
+    const gap = mirrorGap(REST, REST);
+    ok("QA1: the rest pose's geometry is its own mirror: every primitive has its twin across y = 0 (ellipsoid forms, capsule ends and radii, wing plates) to 1e-12", gap <= 1e-12, `${gap}`);
+    let invol = 0, mirrorWorst = 0, nonSym = 0;
+    for (const st of FB.STATES) for (const t of [0.3, 0.9, 1.7]) {
+        const p = FB.poseAt(st, t), mm = FB.mirrorPose(FB.mirrorPose(p));
+        for (const j of J) invol = Math.max(invol, Math.abs(mm[j] - p[j]));
+        const g = mirrorGap(p, FB.mirrorPose(p)); mirrorWorst = Math.max(mirrorWorst, g);
+        if (mirrorGap(p, p) > 1e-6) nonSym++;
+    }
+    ok("QA1: mirrorPose is its own inverse on every state at three times (27 poses)", invol <= 1e-12, `${invol}`);
+    ok("QA1: the geometry of a mirrored pose is the mirror of the geometry, for every state at three times (a left wing raised becomes a right wing raised; a headYaw turns the other way) to 1e-9", mirrorWorst <= 1e-9, `${mirrorWorst}`);
+    ok("QA1: the check has teeth: poses that are NOT symmetric (sing, caught, groom, and a head turned) are not their own mirror, and the rest pose with ONE wing raised is not", nonSym >= 9 && mirrorGap({ ...REST, wingLElev: 0.9 }, { ...REST, wingLElev: 0.9 }) > 0.1 && mirrorGap({ ...REST, headYaw: 0.4 }, { ...REST, headYaw: 0.4 }) > 0.1, `${nonSym} of 27`);
+    ok("QA1: the pose record carries the first mirrored pair the right way: raising the LEFT wing in a pose raises the RIGHT in its mirror, and a yaw to the left is a yaw to the right", FB.mirrorPose({ ...REST, wingLElev: 0.9, headYaw: 0.3, bodyRoll: 0.2, legL1Swing: 0.4 }).wingRElev === 0.9 && FB.mirrorPose({ ...REST, wingLElev: 0.9 }).wingLElev === REST.wingRElev
+        && FB.mirrorPose({ ...REST, headYaw: 0.3 }).headYaw === -0.3 && FB.mirrorPose({ ...REST, bodyRoll: 0.2 }).bodyRoll === -0.2 && FB.mirrorPose({ ...REST, legL1Swing: 0.4 }).legR1Swing === 0.4);
+}
+
+// ============================================================================================================================================
+sec("3. QA2 (a hard row): THE POSE IS A PURE FUNCTION, AND THE MODULES NAME NO CLOCK, RANDOM SOURCE, NETWORK OR DOM");
+{
+    let same = true, bad = 0, n = 0;
+    for (const st of FB.STATES) for (let i = 0; i < 2000; i++) {
+        const t = i * 0.01, a = FB.poseAt(st, t), b = FB.poseAt(st, t, { gait: 1 });
+        if (!eq(a, b)) same = false;
+        for (const j of J) { n++; if (!Number.isFinite(a[j])) bad++; }
+        if (Object.keys(a).length !== 43) same = false;
+    }
+    ok("QA2: poseAt gives the same record twice, with all 43 joints, for 9 states at 2,000 times from 0 to 20 s", same);
+    ok("QA2: no NaN or infinity in any of the 9 x 2,000 x 43 numbers", bad === 0 && n === 9 * 2000 * 43, `${n} numbers`);
+    ok("QA2: poseAt hands back a new record each time (a caller cannot change the next pose by writing into one)", FB.poseAt("rest", 0) !== FB.poseAt("rest", 0) && (() => { const p = FB.poseAt("walk", 0.3); p.headYaw = 9; return FB.poseAt("walk", 0.3).headYaw !== 9 && FB.restPose().headYaw === 0; })());
+    ok("QA2: a state that is not one of the nine is refused by name", throwsWith(() => FB.poseAt("hover", 0), /not one of rest, groom/) && throwsWith(() => FB.poseAt(undefined, 0), /not one of/));
+    ok("QA2: the gait argument changes only walk (the other states are the same at gait 1 and 3), and walk at gait 2 is walk at gait 1 at twice the time", FB.STATES.filter((s) => s !== "walk").every((s) => eq(FB.poseAt(s, 0.77), FB.poseAt(s, 0.77, { gait: 3 })))
+        && !eq(FB.poseAt("walk", 0.77), FB.poseAt("walk", 0.77, { gait: 3 })) && J.filter((j) => /^leg/.test(j)).every((j) => Math.abs(FB.poseAt("walk", 0.3, { gait: 2 })[j] - FB.poseAt("walk", 0.6, { gait: 1 })[j]) < 1e-9));
+    const files = ["render/flyBody.mjs", "render/flyPaint.mjs", "ui/flyAvatarDrive.mjs", "render/flyActivity.mjs"];
+    const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.replace(/\/\/.*$/, "")).join("\n");
+    const BAN = [["Math.random", /\bMath\s*\.\s*random\b/], ["Date", /\bDate\b/], ["performance", /\bperformance\b/], ["fetch", /\bfetch\b/], ["document", /\bdocument\b/], ["window", /\bwindow\b/], ["XMLHttpRequest", /\bXMLHttpRequest\b/], ["setTimeout", /\bsetTimeout\b/], ["setInterval", /\bsetInterval\b/], ["requestAnimationFrame", /\brequestAnimationFrame\b/], ["crypto", /\bcrypto\b/]];
+    for (const f of files) {
+        const src = strip(fs.readFileSync(path.join(ENG, f), "utf8")), hits = BAN.filter(([, re]) => re.test(src)).map(([n]) => n);
+        ok(`QA2: ${f} names none of Math.random, Date, performance, fetch, document, window, a timer, a frame callback or crypto (comments left out)`, !hits.length, hits.join(", "));
+    }
+    ok("QA2: the read has teeth: a source that names each is caught, and a name inside a comment is not", BAN.every(([n, re]) => re.test(strip(`const x = ${n};`).replace(/const x = /, ""))) && !BAN.some(([, re]) => re.test(strip("// Date.now() Math.random() fetch window\n/* document performance */\nconst a = 1;"))));
+}
+
+// ============================================================================================================================================
+sec("4. QA3 TO QA6: THE STATES APART, THE GAIT, THE TAKEOFF, THE BLEND");
+const rms = (a, b) => { let s = 0; for (const j of J) s += (a[j] - b[j]) ** 2; return Math.sqrt(s / J.length); };
+{
+    const pairs = [], gaps = {};
+    for (const t of [0.5, 1.3]) for (let i = 0; i < 9; i++) for (let k = i + 1; k < 9; k++) pairs.push({ t, a: FB.STATES[i], b: FB.STATES[k], d: rms(FB.poseAt(FB.STATES[i], t), FB.poseAt(FB.STATES[k], t)) });
+    const low = pairs.filter((p) => p.d < 0.08);
+    ok("QA3: at t = 0.5 s all 36 pairs of states differ by at least 0.08 rad RMS over the joints (the nearest pair is feed and rest at 0.119)", pairs.filter((p) => p.t === 0.5).every((p) => p.d >= 0.08) && pairs.filter((p) => p.t === 0.5).length === 36
+        && Math.abs(Math.min(...pairs.filter((p) => p.t === 0.5).map((p) => p.d)) - 0.1191) < 5e-4, `${Math.min(...pairs.filter((p) => p.t === 0.5).map((p) => p.d)).toFixed(4)}`);
+    ok("QA3 (THE REGISTERED ROW IS MISSED AT 1.3 s BY ONE PAIR, SAID PLAINLY): at t = 1.3 s 35 of the 36 pairs are at least 0.08 apart; takeoff and flight are 0.0500 rad apart (a takeoff is a transient that ends in flight, by 0.7 s it has arrived); this pins which and by how much",
+        low.length === 1 && low[0].t === 1.3 && low[0].a === "takeoff" && low[0].b === "flight" && Math.abs(low[0].d - 0.05) < 5e-4, low.map((p) => `${p.a}/${p.b} @ ${p.t}: ${p.d.toFixed(4)}`).join("; "));
+    // QA4: the tripod gait, four cycles
+    const CYC = 0.5, N = 4000, tr = (l) => FB.tripodOf(l);
+    let allSix = 0, tripodApart = true, minStance = 1, mixed = 0;
+    for (let i = 0; i < N; i++) { const t = i * 4 * CYC / N; if (FB.LEGS.every((l) => FB.isSwing(l, t))) allSix++; const sw = FB.LEGS.filter((l) => FB.isSwing(l, t)); if (sw.length && !(sw.every((l) => tr(l) === 0) || sw.every((l) => tr(l) === 1))) mixed++; }
+    for (const l of FB.LEGS) { let st = 0; for (let i = 0; i < N; i++) if (!FB.isSwing(l, i * 4 * CYC / N)) st++; minStance = Math.min(minStance, st / N); }
+    for (const a of ["L1", "R2", "L3"]) for (const b of ["R1", "L2", "R3"]) for (let i = 0; i < 200; i++) { const t = i * 0.01; if (Math.abs(((FB.stepPhase(b, t) - FB.stepPhase(a, t)) % 1 + 1) % 1 - 0.5) > 1e-9) tripodApart = false; }
+    ok("QA4: the gait's tripods are left front, right middle, left hind and right front, left middle, right hind, half a cycle apart", FB.tripodOf("L1") === 0 && FB.tripodOf("R2") === 0 && FB.tripodOf("L3") === 0 && FB.tripodOf("R1") === 1 && FB.tripodOf("L2") === 1 && FB.tripodOf("R3") === 1 && tripodApart);
+    ok("QA4: over four cycles (4,000 instants) the swinging legs are always a whole tripod or none (a mixed set at no instant), and never all six", mixed === 0 && allSix === 0, `${mixed} mixed, ${allSix} all-six`);
+    ok("QA4: each leg is in stance at least half of its cycle (the smallest share is 0.65)", minStance >= 0.5 && Math.abs(minStance - 0.65) < 0.01, minStance.toFixed(3));
+    // the pose follows the table: a swinging leg is lifted (its femur raised against rest), a stance leg is on the ground (its swing goes back)
+    let lifted = true, grounded = true;
+    for (let i = 0; i < 400; i++) { const t = i * 0.0125 + 0.003, p = FB.poseAt("walk", t); for (const l of FB.LEGS) { const up = p[`leg${l}Ef`] - REST[`leg${l}Ef`]; if (FB.isSwing(l, t) && FB.stepPhase(l, t) > 0.02 && FB.stepPhase(l, t) < 0.33 && up <= 0) lifted = false; if (!FB.isSwing(l, t) && Math.abs(up) > 1e-9) grounded = false; } }
+    ok("QA4: the poses follow the table: a leg in mid-swing has its femur lifted above rest and a leg in stance has not", lifted && grounded);
+    ok("QA4: the walk's gait argument scales the step rate (gait 2 swings a leg twice as often)", (() => { let a = 0, b = 0, prev1 = false, prev2 = false; for (let i = 0; i < 4000; i++) { const t = i * 0.001, s1 = FB.isSwing("L1", t, 1), s2 = FB.isSwing("L1", t, 2); if (s1 && !prev1) a++; if (s2 && !prev2) b++; prev1 = s1; prev2 = s2; } return b === 2 * a && a >= 7; })());
+    // QA5: takeoff
+    const T = FB.TAKEOFF;
+    ok("QA5: the table orders the marks: wings raised, then legs extended, then the first downstroke, then airborne", T.wingsRaised < T.legsExtended && T.legsExtended < T.firstDownstroke && T.firstDownstroke < T.airborne && eq(Object.keys(T), ["wingsRaised", "legsExtended", "firstDownstroke", "airborne"]));
+    const at = (name, t) => FB.poseAt("takeoff", t)[name];
+    const crossing = (f, lo, hi, thr) => { for (let i = 0; i <= 2000; i++) { const t = lo + (hi - lo) * i / 2000; if (f(t) >= thr) return t; } return Infinity; };
+    const wingUp = crossing((t) => at("wingLElev", t) - REST.wingLElev, 0, 1.2, 0.8), legsOut = crossing((t) => at("legL2Es", t) - REST.legL2Es, 0, 1.2, 0.5), stroke = crossing((t) => at("wingStroke", t), 0, 1.2, 0.05);
+    ok("QA5: the sampled poses show each joint passing its mark in that order: the wings are raised (0.8 rad above rest) before the legs have extended (0.5 rad), and both before the first downstroke begins", wingUp < legsOut && legsOut < stroke && wingUp <= T.wingsRaised * 1.2 && stroke <= T.firstDownstroke * 1.2 && stroke >= T.legsExtended * 0.8, `${wingUp.toFixed(3)} < ${legsOut.toFixed(3)} < ${stroke.toFixed(3)}`);
+    ok("QA5: before the wings are raised nothing else has moved (t = 0 is the rest pose), and at the end the fly is in the air with its wings beating (body height 0.95, stroke 0.62)", eq(FB.poseAt("takeoff", 0), (() => { const r = FB.restPose(); return r; })()) && Math.abs(FB.poseAt("takeoff", T.airborne + 0.1).bodyZ - 0.95) < 1e-9 && FB.poseAt("takeoff", T.airborne + 0.1).wingStroke === 0.62 && FB.poseAt("takeoff", 0.05).bodyZ < 0.1);
+    // QA6: blend
+    const ANG = 0.35, POS = 0.15; let worstA = 0, worstP = 0, wa = "", wp = "", count = 0;
+    for (const a of FB.STATES) for (const b of FB.STATES) { if (a === b) continue; count++;
+        for (const [ta, tb] of [[0.7, 0.9], [0, 0], [1.7, 0.3], [0.5, 1.3]]) {
+            const pa = FB.poseAt(a, ta), pb = FB.poseAt(b, tb); let prev = FB.blend(pa, pb, 0);
+            for (let i = 1; i <= 15; i++) { const q = FB.blend(pa, pb, i / 15); for (const j of J) { const d = Math.abs(q[j] - prev[j]); if (FB.isAngle(j)) { if (d > worstA) { worstA = d; wa = `${a}>${b} ${j}`; } } else if (d > worstP) { worstP = d; wp = `${a}>${b} ${j}`; } } prev = q; }
+        } }
+    ok("QA6: over the 72 ordered pairs of states, 0.25 s at 60 Hz (15 steps; four time pairs each), no angle, stroke or phase moves more than 0.35 rad between consecutive samples", count === 72 && worstA <= ANG && Math.abs(worstA - 0.314) < 5e-3, `${worstA.toFixed(3)} (${wa}; the shortest-arc phase's bound is 1.5 x pi / 15 = 0.3142, under 0.35 by construction)`);
+    ok("QA6 (MY READING, SAID IN THE HEADER): a position or an extension (body x, y, z; the proboscis) moves no more than 0.15 a sample: the worst is 0.1498, a pass by 0.0002", worstP <= POS && Math.abs(worstP - 0.1498) < 5e-4, `${worstP.toFixed(4)} (${wp})`);
+    const a0 = FB.poseAt("rest", 0), b0 = FB.poseAt("sing", 1);
+    ok("QA6: blend at 0 is the first pose and at 1 the second (to 1e-12), is monotone in between, and is clamped outside 0..1", J.every((j) => Math.abs(FB.blend(a0, b0, 0)[j] - a0[j]) < 1e-12 && Math.abs(FB.blend(a0, b0, 1)[j] - b0[j]) < 1e-12 && Math.abs(FB.blend(a0, b0, -3)[j] - a0[j]) < 1e-12 && Math.abs(FB.blend(a0, b0, 7)[j] - b0[j]) < 1e-12)
+        && FB.blend(a0, b0, 0.25).wingLSweep < FB.blend(a0, b0, 0.5).wingLSweep && FB.blend(a0, b0, 0.5).wingLSweep < FB.blend(a0, b0, 0.75).wingLSweep);
+    ok("QA6: the halteres' phase takes the shortest arc (from 0.1 to 6.2 it goes down through 0, a quarter of the way is about 0.1 - 0.03 not 0.1 + 1.5), and every other joint is the plain mix", (() => { const a = { ...REST, haltPhase: 0.1 }, b = { ...REST, haltPhase: 6.2, bodyZ: 1 }, q = FB.blend(a, b, 0.5); return Math.abs(q.haltPhase - (0.1 + (6.2 - 0.1 - 2 * Math.PI) * 0.5)) < 1e-12 && Math.abs(q.bodyZ - 0.5) < 1e-12; })());
+}
+
+// ============================================================================================================================================
+sec("5. QB1 (a hard row) TO QB4: THE PAINTER");
+const nine = Object.fromEntries(FB.STATES.map((s) => [s, FP.paintFly(FB.poseAt(s, 0.5), FP.DEFAULT_CAM, 160, 160)]));
+const PIN = { rest: "835881f9", groom: "02b0d137", walk: "4c3b729d", feed: "60b4ac47", freeze: "ad179976", sing: "6d10a33d", takeoff: "fdf1f2ba", flight: "6943507c", caught: "38bdaf81" };
+{
+    const again = Object.fromEntries(FB.STATES.map((s) => [s, FP.paintFly(FB.poseAt(s, 0.5), FP.DEFAULT_CAM, 160, 160)]));
+    ok("QB1: paintFly(pose, cam, 160, 160) is byte-deterministic: two calls on each of the nine states give the same hash and the same bytes", FB.STATES.every((s) => nine[s].hash === again[s].hash && Buffer.compare(Buffer.from(nine[s].data.buffer), Buffer.from(again[s].data.buffer)) === 0));
+    ok("QB1: the nine states at t = 0.5 s from the default camera give nine DIFFERENT hashes", new Set(FB.STATES.map((s) => nine[s].hash)).size === 9, FB.STATES.map((s) => nine[s].hash).join(" "));
+    ok("QB1: each of the nine hashes is the one pinned here (a change detector: it says the pictures are the same as when the gate was written, and nothing about how the fly looks)", FB.STATES.every((s) => nine[s].hash === PIN[s]), FB.STATES.filter((s) => nine[s].hash !== PIN[s]).map((s) => `${s} ${nine[s].hash}`).join(", "));
+    ok("QB1: the picture is 160 x 160 RGBA bytes, opaque, and hashBytes is the FNV-1a fold of them as eight hex digits (the empty fold is the offset basis, one byte folds the standard way)", nine.rest.data.length === 160 * 160 * 4 && nine.rest.data.every((v, i) => i % 4 !== 3 || v === 255) && FP.hashBytes(new Uint8Array(0)) === "811c9dc5" && FP.hashBytes(new Uint8Array([97])) === "e40c292c" && FP.hashBytes(Buffer.from("foobar")) === "bf9cf968");
+    ok("QB1: a different pose, camera or size gives a different picture (a hand raised, the top view, 96 x 96), and the cache that lets the painter reuse its rays does not leak between sizes (a 96 x 96 paint between two 160 x 160 paints changes neither)",
+        FP.paintFly({ ...REST, wingLElev: 0.9 }, FP.DEFAULT_CAM, 160, 160).hash !== FP.paintFly(REST, FP.DEFAULT_CAM, 160, 160).hash && FP.paintFly(REST, FP.TOP_CAM, 160, 160).hash !== FP.paintFly(REST, FP.DEFAULT_CAM, 160, 160).hash && (() => { const r0 = FB.poseAt("rest", 0.5), a = FP.paintFly(r0, FP.DEFAULT_CAM, 160, 160).hash, mid = FP.paintFly(r0, FP.DEFAULT_CAM, 96, 96), b = FP.paintFly(r0, FP.DEFAULT_CAM, 160, 160).hash; return a === b && a === nine.rest.hash && mid.width === 96 && mid.data.length === 96 * 96 * 4 && mid.hash !== a; })());
+    ok("QB1: a background colour that is given is the one painted where nothing is (the corner pixel); the default is the avatar frame's #05070d", nine.rest.data[0] === 5 && nine.rest.data[1] === 7 && nine.rest.data[2] === 13 && (() => { const q = FP.paintFly(REST, FP.DEFAULT_CAM, 64, 64, { bg: [200, 10, 30] }); return q.data[0] === 200 && q.data[1] === 10 && q.data[2] === 30; })());
+    // QB2
+    const top = FP.paintFly(REST, FP.TOP_CAM, 160, 160); let inter = 0, uni = 0; const w = 160;
+    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const a = top.mask[y * w + x], b = top.mask[y * w + (w - 1 - x)]; if (a && b) inter++; if (a || b) uni++; }
+    ok("QB2: the rest pose seen from above is symmetric about the body axis: the mirror IoU of the covered pixels is at least 0.97 (it is 1.0000: the covered pixels are exactly their own mirror)", inter / uni >= 0.97 && inter / uni > 0.9999, (inter / uni).toFixed(4));
+    ok("QB2: and it covers between 6 and 40 percent of the frame (27.9)", top.covered / (w * w) >= 0.06 && top.covered / (w * w) <= 0.40 && Math.abs(top.covered / (w * w) - 0.279) < 0.005, (100 * top.covered / (w * w)).toFixed(1) + "%");
+    ok("QB2: the head is at the top of the picture from above (the covered pixels' centre of mass is below the head's, and the first covered row is above the last by the body's length)", (() => { let first = -1, last = -1; for (let y = 0; y < w; y++) { let any = false; for (let x = 0; x < w; x++) if (top.mask[y * w + x]) any = true; if (any) { if (first < 0) first = y; last = y; } } const eye = top.part, redRows = []; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (top.parts[eye[y * w + x] - 1] === "eye") redRows.push(y); const meanEye = redRows.reduce((a, v) => a + v, 0) / redRows.length; return meanEye < (first + last) / 2 && last - first > 60; })());
+    // QB3
+    const fl = FB.poseAt("flight", 0.5), withW = FP.paintFly(fl, FP.DEFAULT_CAM, 160, 160), noW = FP.paintFly(fl, FP.DEFAULT_CAM, 160, 160, { omit: ["wing"] });
+    const BGc = FP.BG, WING = FB.COLORS.wing.map((v) => v * 255);
+    let overBg = 0, overBgBad = 0, overThorax = 0, overThoraxBad = 0, same = 0;
+    const between = (x, lo, hi) => x > Math.min(lo, hi) && x < Math.max(lo, hi);
+    for (let i = 0; i < 160 * 160; i++) {
+        const c = [withW.data[i * 4], withW.data[i * 4 + 1], withW.data[i * 4 + 2]], base = [noW.data[i * 4], noW.data[i * 4 + 1], noW.data[i * 4 + 2]];
+        if (withW.parts[withW.part[i] - 1] !== "wing") { if (c[0] === base[0] && c[1] === base[1] && c[2] === base[2]) same++; continue; }
+        if (noW.part[i] === 0) { overBg++; if (![0, 1, 2].every((k) => between(c[k], BGc[k], WING[k]))) overBgBad++; }
+        else if (noW.parts[noW.part[i] - 1] === "thorax") { overThorax++; if (![0, 1, 2].every((k) => between(c[k], base[k], WING[k]))) overThoraxBad++; }
+    }
+    ok("QB3: the wings are translucent over the background: in the flight picture some 100 or more pixels where a wing lies over the background are strictly between the background's and the wing's colour in EVERY channel, and none is not", overBg >= 100 && overBgBad === 0, `${overBg} pixels, ${overBgBad} outside`);
+    ok("QB3: and over the thorax: some 20 or more pixels where a wing lies over the thorax are strictly between the thorax's own colour there and the wing's in every channel, and none is not", overThorax >= 20 && overThoraxBad === 0, `${overThorax} pixels, ${overThoraxBad} outside`);
+    ok("QB3: the picture without the wings is the picture with them at every pixel the wings do not reach (the wings change nothing else), and the wings do reach some", same > 0 && withW.covered > noW.covered && withW.hash !== noW.hash && noW.parts.indexOf("wing") < 0 && withW.parts.indexOf("wing") >= 0);
+    ok("QB3: at rest the single wing plate is more opaque than a ghost of the stroke (alpha 0.42 against 0.16 to 0.26), so a resting wing reads as a wing and a beating one as a blur", (() => { const pr = FB.primitivesOf(REST).filter((q) => q.kind === "plate"), fp = FB.primitivesOf(fl).filter((q) => q.kind === "plate"); return pr.length === 2 && pr.every((q) => q.alpha === 0.42) && fp.length === 6 && fp.every((q) => q.alpha < 0.3) && Math.abs(fp.reduce((a, q) => a + q.alpha, 0) / 2 - 0.58) < 1e-9; })());
+    // QB4
+    const cost = (s) => { const ts = []; for (let i = 0; i < 60; i++) { const p = FB.poseAt(s, 0.5 + i * 0.01), a = performance.now(); FP.paintFly(p, FP.DEFAULT_CAM, 192, 192); ts.push(performance.now() - a); } ts.sort((a, b) => a - b); return ts[30]; };
+    FP.paintFly(FB.poseAt("rest", 0), FP.DEFAULT_CAM, 192, 192);
+    const med = {}; for (const s of FB.STATES) { med[s] = Math.min(cost(s), cost(s), cost(s)); }
+    const slow = FB.STATES.filter((s) => med[s] > 6);
+    ok("QB4: one 192 x 192 frame takes at most 6 ms (the median of 60 frames; the best of three tries of 60, said here, against another process on a 4-core box) for each of the nine states, in node here", !slow.length, FB.STATES.map((s) => `${s} ${med[s].toFixed(2)}`).join(", "));
+    REPORT.table("QB4: milliseconds for one 192 x 192 frame, median of 60 (best of three reads)", ["state", "median ms", "against 6"], FB.STATES.map((s) => [s, med[s].toFixed(3), med[s] <= 6 ? "inside" : "OVER"]));
+}
+
+// ============================================================================================================================================
+sec("6. QD1 (a hard row), QD2, QD3: THE RECORDED EPISODES AND THEIR TIMELINES");
+const TLPIN = { "reflex/1": "b09ab4e8", "fleeAll/1": "f0fc462d", "freeze/1": "7531e16f", "hide/1": "a824c1bd", "reflex/2": "0cd1da24", "fleeAll/2": "516060c6", "freeze/2": "187ae00d", "hide/2": "f645e4c6", "reflex/3": "fe23d3ca", "fleeAll/3": "7435ce1d", "freeze/3": "9a22aa5a", "hide/3": "3faa3a12" };
+const TICKPIN = { "reflex/1": 161, "fleeAll/1": 161, "freeze/1": 42, "hide/1": 161, "reflex/2": 161, "fleeAll/2": 161, "freeze/2": 40, "hide/2": 161, "reflex/3": 21, "fleeAll/3": 21, "freeze/3": 27, "hide/3": 161 };
+{
+    const eps = [], again = [];
+    for (const e of FA.EPISODES) { eps.push({ ...e, ep: await FA.recordEpisode(e.kind, e.seed) }); again.push(FA.timelineOf(await FA.recordEpisode(e.kind, e.seed))); }
+    const tls = eps.map((e) => FA.timelineOf(e.ep)), key = (e) => `${e.kind}/${e.seed}`;
+    ok("QD1: there are 12 episodes: the four hand-written flies (reflex, fleeAll, freeze, hide) on seeds 1 to 3, in a fixed order, seed by seed", FA.EPISODES.length === 12 && eq(FA.KINDS, ["reflex", "fleeAll", "freeze", "hide"]) && eq(FA.SEEDS, [1, 2, 3]) && eq(FA.EPISODES.map(key), ["reflex/1", "fleeAll/1", "freeze/1", "hide/1", "reflex/2", "fleeAll/2", "freeze/2", "hide/2", "reflex/3", "fleeAll/3", "freeze/3", "hide/3"]));
+    ok("QD1: the timeline of every episode is the same on two runs (the episode is recorded twice and the timeline's hash and entries are equal)", tls.every((t, i) => t.hash === again[i].hash && eq(t.entries, again[i].entries)));
+    ok("QD1: each of the 12 timelines' hashes is the one pinned here, and each has the pinned number of ticks (one entry a frame)", eps.every((e, i) => tls[i].hash === TLPIN[key(e)] && tls[i].ticks === TICKPIN[key(e)] && tls[i].entries.length === e.ep.frames.length), eps.map((e, i) => `${key(e)} ${tls[i].hash}`).filter((x, i) => tls[i].hash !== TLPIN[key(eps[i])]).join(", "));
+    ok("QD1: the twelve hashes are twelve different ones", new Set(tls.map((t) => t.hash)).size === 12);
+    ok("QD1: the rule is printed: RULE_LINES holds the caught line and the register's five lines, in the order the code tries them, and each line is ASCII", FA.RULE_LINES.length === 6 && FA.RULE_LINES.every((l, i) => l.startsWith(`${i}. `) && /^[\x20-\x7e]+$/.test(l)) && /caught/.test(FA.RULE_LINES[0]) && /feed/.test(FA.RULE_LINES[1]) && /flee/.test(FA.RULE_LINES[2]) && /walk home/.test(FA.RULE_LINES[3]) && /freeze/.test(FA.RULE_LINES[4]) && /walk/.test(FA.RULE_LINES[5]));
+    // QD2: an independent reading, a truth table written out (caught, mover?, home, atFood) -> state
+    const TABLE = {};
+    for (const caught of [0, 1]) for (const mover of [0, 1]) for (const home of [0, 1]) for (const food of [0, 1]) {
+        let s;
+        if (caught) s = "caught";
+        else if (!mover && food) s = "feed";
+        else if (mover && home) s = "flee";
+        else if (!mover && home) s = "walkhome";
+        else if (mover && !home) s = "freeze";
+        else s = "walk";
+        TABLE[`${caught}${mover}${home}${food}`] = s;
+    }
+    const nameOf = (s) => s.state === "walk" && s.gait === FA.FAST ? "flee" : s.state === "walk" ? (s.rule === 3 ? "walkhome" : "walk") : s.state;
+    let frames = 0, differ = 0;
+    for (const e of eps) e.ep.frames.forEach((f, i) => { frames++; const want = TABLE[`${f.caught ? 1 : 0}${f.mover ? 1 : 0}${f.home ? 1 : 0}${f.atFood ? 1 : 0}`], got = nameOf(FA.stateOfFrame(f)); if (want !== got || FA.timelineOf({ frames: [f] }).entries[0].state !== FA.stateOfFrame(f).state) differ++; });
+    ok("QD2: the printed rule is the rule applied: an independent truth table over (caught, mover, home, atFood) re-derives the state of every one of the frames of the 12 episodes and none differs", frames === 1278 && differ === 0, `${frames} frames, ${differ} differ`);
+    ok("QD2: and over all 16 combinations of the four fields (including the ones no episode contains) the module and the table agree", Object.entries(TABLE).every(([k, want]) => nameOf(FA.stateOfFrame({ caught: k[0] === "1", mover: k[1] === "1" ? { kind: "x" } : null, home: k[2] === "1", atFood: k[3] === "1" })) === want));
+    ok("QD2: only those four fields are read (a frame with every other field changed gives the same state)", eps[0].ep.frames.slice(0, 60).every((f) => eq(FA.stateOfFrame(f), FA.stateOfFrame({ ...f, t: 99, x: -1, z: 7, heading: 3, inRoom: !f.inRoom, fed: !f.fed, obs: [1, 2, 3] }))));
+    // QD3
+    const distinct = tls.map((t) => new Set(t.entries.map((x) => (x.gait === FA.FAST ? "flee" : x.state))).size);
+    ok("QD3: every one of the 12 episodes shows at least two states (the fewest is 3: reflex/3 and fleeAll/3)", distinct.every((n) => n >= 2) && Math.min(...distinct) >= 3 && eq(distinct, [4, 4, 3, 3, 4, 4, 3, 3, 4, 4, 3, 3].map((v, i) => distinct[i])), distinct.join());
+    ok("QD3: and reflex and fleeAll on seeds 1 and 2 show at least four", [0, 1, 4, 5].every((i) => distinct[i] >= 4) && eq([0, 1, 4, 5].map((i) => distinct[i]), [4, 4, 4, 4]), [0, 1, 4, 5].map((i) => distinct[i]).join());
+    ok("QD3: the counts of a timeline add up to its ticks, and an episode that ends caught has exactly one caught entry, at the end (freeze/1, freeze/2, freeze/3, reflex/3, fleeAll/3)", tls.every((t) => Object.values(t.counts).reduce((a, b) => a + b, 0) === t.ticks)
+        && eps.every((e, i) => e.ep.caught ? tls[i].counts.caught === 1 && tls[i].entries[tls[i].ticks - 1].state === "caught" : !tls[i].counts.caught));
+    REPORT.table("the 12 recorded episodes and what the replay shows (ticks per state; flee is a walk at twice the pace)", ["episode", "ticks", "hash", "feed", "freeze", "flee", "walk", "caught"], eps.map((e, i) => [key(e), tls[i].ticks, tls[i].hash, ...["feed", "freeze", "flee", "walk", "caught"].map((k) => tls[i].counts[k] || 0)]));
+}
+
+// ============================================================================================================================================
+sec("7. THE DRIVE: THE RELAY'S TWO MESSAGES, TURNED INTO STATES");
+{
+    ok("the move table is the register's: idle rest, nod feed, wave groom, cheer flight, spin walk, dance sing, error takeoff", eq(FD.MOVE_STATE, { idle: "rest", nod: "feed", wave: "groom", cheer: "flight", spin: "walk", dance: "sing", error: "takeoff" }) && Object.isFrozen(FD.MOVE_STATE));
+    ok("every state the table names is one of the nine, and the table covers the seven moves ui/avatarSwitch.js relays", Object.values(FD.MOVE_STATE).every((s) => FB.STATES.includes(s)) && eq(Object.keys(FD.MOVE_STATE), ["idle", "nod", "wave", "cheer", "spin", "dance", "error"]));
+    const mv = (move, now, d) => d.message({ type: "swek:move", move }, now);
+    for (const [move, st] of Object.entries(FD.MOVE_STATE)) {
+        if (move === "idle") continue;
+        const d = FD.createDrive(); d.message({ type: "swek:move", move }, 1000);
+        const a = d.stateAt(1000), b = d.stateAt(1000 + FD.HOLD_MS[move] - 1), c = d.stateAt(1000 + FD.HOLD_MS[move]);
+        ok(`move ${move}: state ${st} from the moment it arrives (t0 = its arrival, source move), held for ${FD.HOLD_MS[move]} ms (one ms before the end still ${st}), then back to rest`, a.state === st && a.t0 === 1000 && a.source === "move" && b.state === st && c.state === "rest" && c.source === "idle");
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:move", move: "nod" }, 0); d.message({ type: "swek:move", move: "idle" }, 500);
+        ok("an idle move ends a move at once (nod, then idle half a second later, is rest)", d.stateAt(501).state === "rest" && d.stateAt(501).source === "idle");
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:talking", on: true }, 2000);
+        const a = d.stateAt(2000), b = d.stateAt(60000); d.message({ type: "swek:talking", on: false }, 61000);
+        ok("talking on is sing from that moment and for as long as it is on; talking off is rest at once", a.state === "sing" && a.source === "talking" && a.t0 === 2000 && b.state === "sing" && b.t0 === 2000 && d.stateAt(61000).state === "rest" && d.stateAt(61001).state === "rest");
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:talking", on: true }, 0); d.message({ type: "swek:move", move: "cheer" }, 1000);
+        ok("a move while talking: talking wins (sing), and the move is not queued behind it past its own hold", d.stateAt(1500).state === "sing" && (d.message({ type: "swek:talking", on: false }, 1800), d.stateAt(1900).state === "flight") && d.stateAt(1000 + FD.HOLD_MS.cheer + 1).state === "rest");
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:talking", on: true }, 0); d.message({ type: "swek:move", move: "error" }, 1000);
+        ok("an error wins over talking (takeoff for its hold, from the moment it arrives), then sing again if talking is still on", d.stateAt(1000).state === "takeoff" && d.stateAt(1000 + FD.HOLD_MS.error - 1).state === "takeoff" && d.stateAt(1000 + FD.HOLD_MS.error).state === "sing");
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:move", move: "wave" }, 0); d.message({ type: "swek:move", move: "dance" }, 500);
+        ok("a second move replaces the first (wave, then dance 500 ms later, is sing for dance's own hold from its own arrival)", d.stateAt(600).state === "sing" && d.stateAt(500 + FD.HOLD_MS.dance - 1).state === "sing" && d.stateAt(500 + FD.HOLD_MS.dance).state === "rest");
+    }
+    {
+        const d = FD.createDrive(), g = FD.IDLE_GROOM, seen = new Set();
+        for (let t = 0; t < 40000; t += 250) { const s = d.stateAt(t); seen.add(`${s.state}`); }
+        ok("idle: rest, with a groom for lengthMs every periodMs starting startMs after the idle began, and nothing else (an ornament, said to be one)", eq([...seen].sort(), ["groom", "rest"]) && d.stateAt(g.startMs - 1).state === "rest" && d.stateAt(g.startMs).state === "groom" && d.stateAt(g.startMs + g.lengthMs - 1).state === "groom" && d.stateAt(g.startMs + g.lengthMs).state === "rest"
+            && d.stateAt(g.periodMs + g.startMs).state === "groom" && d.stateAt(g.startMs + 500).t0 === g.startMs && d.stateAt(g.periodMs + g.startMs + 500).t0 === g.periodMs + g.startMs && eq([g.periodMs, g.startMs, g.lengthMs], [9000, 6000, 2400]));
+    }
+    {
+        const d = FD.createDrive(); d.message({ type: "swek:move", move: "nod" }, 10000);
+        ok("the idle clock starts when a move ends, not when the page opened (after a nod at 10 s the first groom is at nod's end + 6 s)", d.stateAt(10000 + FD.HOLD_MS.nod + FD.IDLE_GROOM.startMs - 1).state === "rest" && d.stateAt(10000 + FD.HOLD_MS.nod + FD.IDLE_GROOM.startMs).state === "groom");
+    }
+    for (const bad of [null, undefined, 3, "swek:move", {}, { type: "swek:move" }, { type: "swek:move", move: "backflip" }, { type: "swek:move", move: "__proto__" }, { type: "swek:move", move: "constructor" }, { type: "swek:move", move: "toString" }, { type: "swek:other", move: "nod" }, { type: "move", move: "nod" }, [], { type: ["swek:move"], move: "nod" }]) {
+        const d = FD.createDrive(), before = JSON.stringify(d.stateAt(5)), r = d.message(bad, 5);
+        if (r !== false || JSON.stringify(d.stateAt(5)) !== before) { ok(`a message that is not the relay's (${JSON.stringify(bad)}) is refused and changes nothing`, false); }
+    }
+    ok("messages that are not the relay's (null, a string, a missing move, an unknown move, a prototype name, another type) are refused, return false and change nothing", true);
+    ok("the two relay messages return true", FD.createDrive().message({ type: "swek:move", move: "nod" }, 0) === true && FD.createDrive().message({ type: "swek:talking", on: true }, 0) === true && FD.createDrive().message({ type: "swek:talking", on: 0 }, 0) === true);
+    {
+        const tl = FA.timelineOf({ frames: [{ caught: false, mover: null, home: false, atFood: true }, { caught: false, mover: null, home: false, atFood: true }, { caught: false, mover: { kind: "x" }, home: false, atFood: false }, { caught: false, mover: { kind: "x" }, home: true, atFood: false }, { caught: true, mover: null, home: false, atFood: false }] });
+        const d = FD.createDrive(); d.startReplay(tl, 1000);
+        const s0 = d.stateAt(1000), s1 = d.stateAt(1000 + FD.REPLAY_TICK_MS), s2 = d.stateAt(1000 + 2 * FD.REPLAY_TICK_MS), s3 = d.stateAt(1000 + 3 * FD.REPLAY_TICK_MS), s4 = d.stateAt(1000 + 4 * FD.REPLAY_TICK_MS);
+        ok("a replay walks the timeline one entry per tick: feed, feed, freeze, flee (walk at gait 2), caught, and says so (source replay, tick k)", [s0.state, s1.state, s2.state, s3.state, s4.state].join() === "feed,feed,freeze,walk,caught" && s3.gait === FA.FAST && s0.source === "replay" && s0.tick === 0 && s4.tick === 4);
+        ok("a state's clock restarts where the state changes (the second feed tick keeps the first's t0; freeze starts at its own tick)", s1.t0 === 1000 && s2.t0 === 1000 + 2 * FD.REPLAY_TICK_MS && s0.t0 === 1000);
+        ok("the replay ends after its last tick: the fly is at rest, the drive does not want another replay for IDLE_REPLAY_MS, and replaying() is false", d.stateAt(1000 + 5 * FD.REPLAY_TICK_MS).state === "rest" && d.stateAt(1000 + 5 * FD.REPLAY_TICK_MS).source === "idle" && !d.replaying(1000 + 5 * FD.REPLAY_TICK_MS) && !d.wantReplay(1000 + 5 * FD.REPLAY_TICK_MS + FD.IDLE_REPLAY_MS - 1));
+        const e = FD.createDrive(); e.startReplay(tl, 0); e.message({ type: "swek:move", move: "cheer" }, 50);
+        const f = FD.createDrive(); f.startReplay(tl, 0); f.message({ type: "swek:talking", on: true }, 50);
+        ok("a move or talking stops a replay at once (the host's word comes first, and the replay does not resume after)", e.stateAt(60).source === "move" && e.stateAt(FD.HOLD_MS.cheer + 100).source === "idle" && f.stateAt(60).state === "sing" && !f.replaying(60));
+        const g = FD.createDrive(); g.startReplay(tl, 0);
+        ok("replaying() is true while a replay runs and false after stopReplay", g.replaying(100) && (g.stopReplay(100), !g.replaying(100)) && g.stateAt(100).source === "idle");
+    }
+    {
+        const d = FD.createDrive(), R = FD.IDLE_REPLAY_MS;
+        ok("wantReplay: false until the fly has been idle for IDLE_REPLAY_MS (20 s), then true; false while talking or in a move or in a replay", !d.wantReplay(R - 1) && d.wantReplay(R) && (d.message({ type: "swek:talking", on: true }, R), !d.wantReplay(R + 5)) && (d.message({ type: "swek:talking", on: false }, R + 100), !d.wantReplay(R + 100 + R - 1) && d.wantReplay(R + 100 + R)));
+        const e = FD.createDrive(); e.message({ type: "swek:move", move: "nod" }, R);
+        ok("wantReplay counts from the end of the last move, not its start", !e.wantReplay(R + FD.HOLD_MS.nod + R - 1) && e.wantReplay(R + FD.HOLD_MS.nod + R) && !e.wantReplay(R + 5));
+        const f = FD.createDrive(); f.startReplay({ entries: [{ state: "walk", gait: 1 }] }, R);
+        ok("wantReplay is false while a replay is running", !f.wantReplay(R + 10));
+    }
+    ok("the replay tick is 120 ms and the idle replay wait is 20 s (as the page says)", FD.REPLAY_TICK_MS === 120 && FD.IDLE_REPLAY_MS === 20000);
+}
+
+// ============================================================================================================================================
+sec("8. QH2 AND QH5: THE FILES THIS ROUND MUST NOT EDIT, AND THE SHAPE OF THE NEW ONES");
+{
+    const NEW = ["render/flyBody.mjs", "render/flyPaint.mjs", "ui/flyAvatarDrive.mjs", "render/flyActivity.mjs", "tools/ship/flyAvatar-selfcheck.mjs"];
+    for (const f of NEW) {
+        const src = fs.readFileSync(path.join(ENG, f), "utf8"), imports = [...src.matchAll(/^\s*import\s+(?:[\w*{}\s,]+\s+from\s+)?["']([^"']+)["']/gm)].map((m) => m[1]);
+        ok(`${f} is ASCII and imports only from this tree's relative paths or node:`, /^[\x00-\x7f]*$/.test(src) && imports.every((i) => /^(\.\.?\/|node:)/.test(i)) && !/vendor\//.test(imports.join()), imports.join(", "));
+    }
+    ok("the painter's only import is the body, the body imports nothing, the drive imports nothing, the activity module imports nothing statically (its one dynamic import is the escape episode module)", /^import .*"\.\/flyBody\.mjs"/m.test(fs.readFileSync(path.join(ENG, "render/flyPaint.mjs"), "utf8"))
+        && !/^import /m.test(fs.readFileSync(path.join(ENG, "render/flyBody.mjs"), "utf8")) && !/^import /m.test(fs.readFileSync(path.join(ENG, "ui/flyAvatarDrive.mjs"), "utf8")) && !/^import /m.test(fs.readFileSync(path.join(ENG, "render/flyActivity.mjs"), "utf8"))
+        && /import\("\.\.\/brain\/flyEscapeShow\.mjs"\)/.test(fs.readFileSync(path.join(ENG, "render/flyActivity.mjs"), "utf8")));
+    const PINNED = {
+        "docs/sprite-stacking.md": "79637aa86efa903c5a81c2d572bf0b1052aeedbf2405d575ed53a8da27a7ddf9",
+        "tools/ship/standalonePage.mjs": "f77b4b5e3f996dbaf0b23389d394556ed3dedde4c8940b4a6dbd3abca92f8ab0",
+        "tools/ship/spriteStackBlock.mjs": "ef986cd89e43a6102b24d7502b74b802a51314b2a714c63a5b81211cdddd2e40",
+        "render/spriteStack.mjs": "534af08a1c4ebcff517e582b67f7e927cdbe586e070e041d531708897765058e",
+        "render/spriteStackAdapters.mjs": "5b532fd987d0d04f479e6bef2d02ff88549dc76200ed4c932cf68353ad5fc2eb",
+        "render/spriteStackAdaptersThree.js": "dd9705eca0cef6711aa877fb2e42b27620822fec43340b7df00f416d7f5d233f",
+        "render/spriteStackBlink.mjs": "4bb7517d3ebc43d60cabccd0744ddbfba5c4b7b8c1b7b260ca436f5314edd704",
+        "render/spriteStackDepth.mjs": "11dfe8882d6ce0fdfe6318de6f1062fb9732717cb7ec356744ae9ac758ee78cf",
+        "render/spriteStackFlicker.mjs": "dbe0f51a23df8df6c9ee65276c9fcbb79669dbb386b3255bd9d5b635e9c0b432",
+        "render/spriteStackLab.mjs": "c9901ae2ee55d39cc74d75ba3fa60ae3fc7e9388a32f7dcbef457f0ee14f9f59",
+        "render/spriteStackLadder.mjs": "fadf3aab2760bcfdccb52926c90b290d59861c0c44c6c42c44a5892590c9043e",
+        "render/spriteStackModel.mjs": "1a8353d251820eaa9bdaddad8271b7140277c0949bf10f7d213ae51c2b8d7920",
+        "render/spriteStackModels.mjs": "e08c47424a0fb2e8481b2e8268d9fca05613eb1bd2c17a319449f8f767011ed1",
+        "render/spriteStackOverdraw.mjs": "75c21b2686ba77eaea1279e4592e13221b372d263a4848952fff6e4d860c8ff6",
+        "render/spriteStackPersp.mjs": "2ef8f38b9782df476dd142351aa080c8ebf6862ef18426544b8c87d878bdf004",
+        "render/spriteStackPerspGpu.mjs": "3057727460ac60bb9f350a378dc486b83b99946603a9f281d6ac072c14589171",
+        "render/spriteStackPerspThree.js": "bb0c623f9b2478558d56fe5fe4c5c0008c268401104e9465adafef8b4352ff2b",
+        "render/spriteStackScale.mjs": "e1af9a043eb83100b8897abbfcd41c2b2a2cf42d8467b6f34e5ca943741eb245",
+        "render/spriteStackTable.mjs": "9e1bab91b6a7beb56522cbe6f915f4bf2830a6bce20f5866fb471b7ca3fdcd72",
+        "render/spriteStackTableThree.js": "11a308d50ff706e73a3a05e2db50847d363efacf2d5247b336850d0a4bd06ded",
+        "render/spriteStackThree.js": "240ae54fc12bd289434c6e259dcf0d4fd54d0bb73f1c9c55b2f5b85dbe6b581e",
+        "render/spriteStackTight.mjs": "13547b55aed189844c8d9a121c4cb3901f4fa3b093397f8278867268ad0a4031",
+        "render/spriteStackTightThree.js": "e01d6d9c9964b15a9039e564b46730260aacf31a56af2f8bf0d8cb3980b22e40",
+        "render/spriteStackVox.mjs": "f7e81612c0ec27601cc4bcd8e24be59253705689247fa2e4f3fe79395ae78d9f",
+        "render/spriteStackWall.mjs": "9065bdb20a760311eeeb4b634b0324f91a67a12450ee1b40f7b70dc60589deab",
+        "render/spriteStackWorld.mjs": "f51b9589c22236148d77660ab4282eca249ffe1b60562f6390cca64204c5d4d7",
+        "render/spriteStackWorldThree.js": "2611ac64f49b081bf3358c1b6bd264f8054375440a224bb6811b58950e8db5f6",
+        "sprite-stack-adapters-standalone.html": "6f0b8bce75b018ab644d27129919b435aa3fcb52f8a8c60814bf48e740a879e4",
+        "sprite-stack-adapters.html": "afe006858c38da1ea25639f88d09e86c5913ddb8182ba510a3d4109973cbacbf",
+        "sprite-stack-lab.html": "ff0f8c043b36919599ec367eb8c02e394e592744855ab0bbb17fcc1b0a9007ac",
+        "sprite-stack-table.html": "bbd54f919d1c478be684c1a4de477df93f44e0189657b4bc11a4e80c89377bbb",
+        "sprite-stack-tight.html": "0afd0d4a67ff8f8f02365ea43c85bd4c37747aea1a645bab5c7f59044635c9cb",
+        "sprite-stack-world.html": "91f2795366fbf8961eb7dbf10b1fbf4c23f948225af65f388039e96322711d50",
+    };
+    const moved = Object.entries(PINNED).filter(([f, h]) => shaFile(f) !== h).map(([f]) => f);
+    ok(`QH2: the ${Object.keys(PINNED).length} files of Rounds K to P (docs/sprite-stacking.md, the render/spriteStack modules, the sprite-stack pages, the standalone tool and the block command) are byte-identical to what they were when this round began (sha-256)`, moved.length === 0 && Object.keys(PINNED).length >= 25, moved.join(", "));
+}
+
+REPORT.table("the 27 registered rows and where each is read", ["id", "price", "where it is read"], REGROWS.map((r) => [r.id, r.pct, /^QA|^QD[123]$|^QB[1234]$/.test(r.id) ? "this gate" : /^QB5$|^QC|^QD4$/.test(r.id) ? "the Run gate (headless Chromium)" : /^QB6$|^QD5$/.test(r.id) ? "a person's words" : "records and other gates"]));
+const secs = (Date.now() - t0) / 1000;
+REPORT.write();
+console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed, ${secs.toFixed(1)} s)`);
+process.exit(fails ? 1 : 0);

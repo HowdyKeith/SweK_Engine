@@ -11,7 +11,7 @@
 // CAMERA: it orbits `target` at `dist`, `az` from +x towards +y and `el` above the ground plane (radians); `fov` is the vertical field of view. Up is +z, except
 // that at a high `el` the picture's up is the way the camera looks along the ground, so a top view has the head at the top.
 // One light, fixed in the world; Lambert plus a rim; the eyes and ocelli carry a highlight. No shadows, no ground: the box behind is the background colour.
-// Pure arithmetic over numbers: the same bytes in node and in a page. No I/O, no clock, no Math.random, no DOM.
+// Pure arithmetic over numbers: the same bytes in node and in a page. No I/O, no clock, no random source, no DOM.
 "use strict";
 import { primitivesOf } from "./flyBody.mjs";
 
@@ -76,16 +76,19 @@ export function fitCam(pose, cam = DEFAULT_CAM) {
 
 let zbuf = new Float64Array(0), cbuf = new Float64Array(0);
 
-/** Paint a pose. `cam` defaults to DEFAULT_CAM. The picture is opaque; `mask` marks the pixels a primitive covers (a wing counts). */
-export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { bg = BG } = {}) {
-    const w = width | 0, h = height | 0, B = basis(cam), th = Math.tan(cam.fov / 2), dirs = raysOf(cam, w, h), prims = primitivesOf(pose), n = w * h;
+/** Paint a pose. `cam` defaults to DEFAULT_CAM. The picture is opaque; `mask` marks the pixels a primitive covers (a wing counts). `omit` is a list of part-name prefixes left out (a way to see the picture without the wings); `part` is, per pixel, 0 for the background or 1 + the index in `parts` of the part that is nearest there (a wing, which is drawn over what is behind it, counts as the wing). */
+export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { bg = BG, omit = null } = {}) {
+    const w = width | 0, h = height | 0, B = basis(cam), th = Math.tan(cam.fov / 2), dirs = raysOf(cam, w, h), n = w * h;
+    const prims = omit ? primitivesOf(pose).filter((q) => !omit.some((o) => q.part.startsWith(o))) : primitivesOf(pose);
     if (zbuf.length < n) { zbuf = new Float64Array(n); cbuf = new Float64Array(n * 3); }
-    const zb = zbuf, rgb = cbuf, mask = new Uint8Array(n);
+    const zb = zbuf, rgb = cbuf, mask = new Uint8Array(n), part = new Uint8Array(n), parts = [];
+    const pid = (name) => { const g = name.split(":")[0]; let k = parts.indexOf(g); if (k < 0) { k = parts.length; parts.push(g); } return k + 1; };
     zb.fill(Infinity, 0, n);
     for (let i = 0; i < n; i++) { rgb[i * 3] = bg[0] / 255; rgb[i * 3 + 1] = bg[1] / 255; rgb[i * 3 + 2] = bg[2] / 255; }
     const O = B.pos, ox = O[0], oy = O[1], oz = O[2], plates = [];
     for (const q of prims) {
         if (q.kind === "plate") { plates.push(q); continue; }
+        const pq = pid(q.part);
         if (q.kind === "ell") {
             const a = q.a, a0 = a[0], a1 = a[1], a2 = a[2], i0 = 1 / dot(a0, a0), i1 = 1 / dot(a1, a1), i2 = 1 / dot(a2, a2);
             const ocx = ox - q.c[0], ocy = oy - q.c[1], ocz = oz - q.c[2];
@@ -102,7 +105,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
                 const q0 = al0 + t * b0, q1 = al1 + t * b1, q2 = al2 + t * b2;
                 const nn = norm([q0 * a0[0] * i0 + q1 * a1[0] * i1 + q2 * a2[0] * i2, q0 * a0[1] * i0 + q1 * a1[1] * i1 + q2 * a2[1] * i2, q0 * a0[2] * i0 + q1 * a1[2] * i1 + q2 * a2[2] * i2]);
                 const d = [dx, dy, dz], c = lit(q.color, nn, [-dx, -dy, -dz], q.shine, d);
-                zb[idx] = t; rgb[di] = c[0]; rgb[di + 1] = c[1]; rgb[di + 2] = c[2]; mask[idx] = 1;
+                zb[idx] = t; rgb[di] = c[0]; rgb[di + 1] = c[1]; rgb[di + 2] = c[2]; mask[idx] = 1; part[idx] = pq;
             }
         } else {   // capsule
             const p0 = q.p0, p1 = q.p1, bax = p1[0] - p0[0], bay = p1[1] - p0[1], baz = p1[2] - p0[2], baba = bax * bax + bay * bay + baz * baz, r = q.r, rr = r * r;
@@ -132,13 +135,14 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
                 const px3 = ox + dx * t, py3 = oy + dy * t, pz3 = oz + dz * t, s = Math.min(1, Math.max(0, ((px3 - p0[0]) * bax + (py3 - p0[1]) * bay + (pz3 - p0[2]) * baz) / baba));
                 const nn = norm([px3 - (p0[0] + bax * s), py3 - (p0[1] + bay * s), pz3 - (p0[2] + baz * s)]);
                 const col = lit(q.color, nn, [-dx, -dy, -dz], 0, [dx, dy, dz]);
-                zb[idx] = t; rgb[di] = col[0]; rgb[di + 1] = col[1]; rgb[di + 2] = col[2]; mask[idx] = 1;
+                zb[idx] = t; rgb[di] = col[0]; rgb[di + 1] = col[1]; rgb[di + 2] = col[2]; mask[idx] = 1; part[idx] = pq;
             }
         }
     }
     // the wings, far to near, over what is behind them
     plates.sort((p, q) => { const a = Math.hypot(p.c[0] - ox, p.c[1] - oy, p.c[2] - oz), b = Math.hypot(q.c[0] - ox, q.c[1] - oy, q.c[2] - oz); return b - a; });
     for (const q of plates) {
+        const pq = pid(q.part);
         const Lu = Math.hypot(q.u[0], q.u[1], q.u[2]), Lv = Math.hypot(q.v[0], q.v[1], q.v[2]), un = [q.u[0] / Lu, q.u[1] / Lu, q.u[2] / Lu], vn = [q.v[0] / Lv, q.v[1] / Lv, q.v[2] / Lv];
         const [x0, y0, x1, y1] = boxOf(B, q.c, Math.max(Lu, Lv), w, h, th), on = (q.c[0] - ox) * q.n[0] + (q.c[1] - oy) * q.n[1] + (q.c[2] - oz) * q.n[2];
         const k = 0.78 + 0.22 * Math.abs(dot(q.n, LIGHT)), a = q.alpha, ia = 1 - a, cr = q.color[0] * k * a, cg = q.color[1] * k * a, cb = q.color[2] * k * a;
@@ -149,7 +153,7 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
             if (!(t > 0) || t >= zb[idx]) continue;
             const rx = ox + dx * t - q.c[0], ry = oy + dy * t - q.c[1], rz = oz + dz * t - q.c[2], uu = (rx * un[0] + ry * un[1] + rz * un[2]) / Lu, vv = (rx * vn[0] + ry * vn[1] + rz * vn[2]) / Lv;
             if (uu * uu + vv * vv > 1) continue;
-            rgb[di] = rgb[di] * ia + cr; rgb[di + 1] = rgb[di + 1] * ia + cg; rgb[di + 2] = rgb[di + 2] * ia + cb; mask[idx] = 1;
+            rgb[di] = rgb[di] * ia + cr; rgb[di + 1] = rgb[di + 1] * ia + cg; rgb[di + 2] = rgb[di + 2] * ia + cb; mask[idx] = 1; part[idx] = pq;
         }
     }
     const data = new Uint8ClampedArray(n * 4); let covered = 0;
@@ -157,5 +161,5 @@ export function paintFly(pose, cam = DEFAULT_CAM, width = 160, height = 160, { b
         data[i * 4] = Math.round(Math.min(1, Math.max(0, rgb[i * 3])) * 255); data[i * 4 + 1] = Math.round(Math.min(1, Math.max(0, rgb[i * 3 + 1])) * 255);
         data[i * 4 + 2] = Math.round(Math.min(1, Math.max(0, rgb[i * 3 + 2])) * 255); data[i * 4 + 3] = 255; covered += mask[i];
     }
-    return { width: w, height: h, data, mask, covered, hash: hashBytes(data) };
+    return { width: w, height: h, data, mask, part, parts, covered, hash: hashBytes(data) };
 }

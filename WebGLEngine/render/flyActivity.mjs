@@ -3,7 +3,7 @@
 // THE FLY'S ACTIVITIES, REPLAYED (registered before this was written: docs/fly-avatar.md, Round Q). An episode that brain/flyEscapeShow.mjs recorded -- a hand-written
 // fly in the escape environment, tick by tick -- becomes a timeline of the nine states of render/flyBody.mjs by a rule printed below, and nothing else in a frame is read.
 //
-//   RULE_LINES                   the rule, as lines a page shows; tried IN THIS ORDER, the first that fits a frame wins
+//   RULE_LINES                   the rule, as lines a page shows (line 0, caught, and the register's five lines 1 to 5); tried IN THIS ORDER, the first that fits a frame wins
 //   stateOfFrame(frame)          { state, gait, rule } for one frame: its `caught`, `mover`, `home` and `atFood`
 //   timelineOf(episode)          { entries: [{ state, gait }], counts, hash, ticks }
 //   EPISODES                     the twelve episodes the avatar goes through when it is idle (four hand-written flies on seeds 1 to 3), in a fixed order
@@ -19,21 +19,21 @@ export const EPISODES = Object.freeze(SEEDS.flatMap((seed) => KINDS.map((kind) =
 export const FAST = 2;   // the gait of a flee, against a walk's 1
 
 export const RULE_LINES = Object.freeze([
-    "1. the frame says the fly was caught: caught",
+    "0. the frame says the fly was caught: caught",
+    "1. no mover and the fly is at its food: feed",
     "2. a mover is in the sky and the fly is going home: flee (a walk at twice the pace)",
     "3. no mover and the fly is going home: walk home",
     "4. a mover is in the sky and the fly is not going home: freeze",
-    "5. no mover and the fly is at its food: feed",
-    "6. none of those: walk",
+    "5. none of those: walk",
 ]);
 
 export function stateOfFrame(f) {
-    if (f.caught) return { state: "caught", gait: 1, rule: 1 };
+    if (f.caught) return { state: "caught", gait: 1, rule: 0 };
+    if (!f.mover && f.atFood) return { state: "feed", gait: 1, rule: 1 };
     if (f.mover && f.home) return { state: "walk", gait: FAST, rule: 2 };
-    if (f.home) return { state: "walk", gait: 1, rule: 3 };
-    if (f.mover) return { state: "freeze", gait: 1, rule: 4 };
-    if (f.atFood) return { state: "feed", gait: 1, rule: 5 };
-    return { state: "walk", gait: 1, rule: 6 };
+    if (!f.mover && f.home) return { state: "walk", gait: 1, rule: 3 };
+    if (f.mover && !f.home) return { state: "freeze", gait: 1, rule: 4 };
+    return { state: "walk", gait: 1, rule: 5 };
 }
 
 const STATE_INDEX = Object.freeze({ rest: 0, groom: 1, walk: 2, feed: 3, freeze: 4, sing: 5, takeoff: 6, flight: 7, caught: 8 });

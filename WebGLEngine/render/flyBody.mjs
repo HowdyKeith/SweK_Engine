@@ -15,7 +15,7 @@
 // anatomically exact. *** The poses are rules: a tripod gait (left front, right middle, left hind together; the other three half a cycle later), a takeoff
 // ORDERED BY A RULE WRITTEN HERE (wings raised, then the legs extend, then the first downstroke; not a measurement of a fly), a song that is one wing held
 // out and vibrated, and a wing beat that is DRAWN as three ghosts of the stroke because a painter at ten or twenty frames a second cannot show a beat of a
-// couple of hundred a second. Pure: no I/O, no clock, no Math.random, no DOM. Runs in node and in a page.
+// couple of hundred a second. Pure: no I/O, no clock, no random source, no DOM. Runs in node and in a page.
 "use strict";
 
 export const SIDES = Object.freeze(["L", "R"]);
@@ -34,8 +34,8 @@ export const JOINTS = Object.freeze([
     "haltPhase",
     ...LEG_NAMES.flatMap((l) => LEG_JOINTS.map((j) => `leg${l}${j}`)),
 ]);
-const ANGLE_FREE = new Set(["proboscis", "bodyX", "bodyY", "bodyZ", "wingStroke", "haltPhase"]);
-/** The joints whose number is an angle in radians (the rest are a position, an extension or a phase). */
+const ANGLE_FREE = new Set(["proboscis", "bodyX", "bodyY", "bodyZ"]);
+/** The joints whose number is in radians (an angle, a stroke or a phase); the rest are a position or an extension of 0 to 1. */
 export const isAngle = (name) => !ANGLE_FREE.has(name);
 
 // the leg's rest: outward azimuth from +x, the attachment point on the thorax (for the LEFT side; the right mirrors y), the three segment lengths and the three rest elevations
@@ -158,10 +158,11 @@ export function poseAt(state, t, { gait = 1 } = {}) {
     }
 }
 
-/** The smoothstep mix of two poses: u 0 is `a`, 1 is `b`. */
+const wrapPi = (x) => x - TAU * Math.round(x / TAU);
+/** The smoothstep mix of two poses: u 0 is `a`, 1 is `b`. A phase (the halteres') takes the shortest arc, because two phases are places on a circle. */
 export function blend(a, b, u) {
     const k = smooth(u), out = {};
-    for (const j of JOINTS) out[j] = a[j] + (b[j] - a[j]) * k;
+    for (const j of JOINTS) out[j] = a[j] + (j === "haltPhase" ? wrapPi(b[j] - a[j]) : b[j] - a[j]) * k;
     return out;
 }
 
@@ -231,7 +232,7 @@ export function primitivesOf(p) {
             const th = elev + de, dir = norm([-Math.cos(sweep) * Math.cos(th), sd * Math.sin(sweep) * Math.cos(th), Math.sin(th)]);
             let b = mul(norm(cross([0, 0, 1], dir)), sd);
             if (Math.hypot(b[0], b[1], b[2]) < 1e-9) b = [0, sd, 0];
-            const b2 = add(mul(b, Math.cos(pitch)), mul(cross(dir, b), Math.sin(pitch)));
+            const sp = sd * pitch, b2 = add(mul(b, Math.cos(sp)), mul(cross(dir, b), Math.sin(sp)));   // sd * pitch: the same number on both sides is a mirror image
             out.push({ kind: "plate", part: `wing:${s}`, c: place(add(pivot, mul(dir, 1.15))), u: B(mul(dir, 1.15)), v: B(mul(b2, 0.42)), n: B(norm(cross(dir, b2))), color: WING, alpha });
         }
     }
@@ -256,4 +257,6 @@ export function primitivesOf(p) {
     return out;
 }
 
+/** The colours the parts are drawn in (0 to 1 per channel), by name: what a reader of the picture can compare a pixel with. */
+export const COLORS = Object.freeze({ thorax: THORAX, head: TAN, eye: EYE, wing: WING, leg: LEG, tarsus: TARSUS, tan: TAN, dark: DARK, pale: PALE });
 export { REST as REST_POSE };
