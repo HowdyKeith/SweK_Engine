@@ -5590,13 +5590,12 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. What is left:
     {
         id: "rain-garden-clouds-and-trees",
         blocker: "OPEN",
-        what: "Stage 2: clouds with shape and trees that move in the wind, in the garden the fly sees. Today the sky is a drifting overcast and the ground has nothing standing on it.",
-        how: "Trees first: they are the first large thing that moves and is no predator. One tree on the ground a fly can perch on, its branches swaying by a stated wind, in the answer key (world/rainGarden.mjs) and in the shader alike, held to each other as stage 1 is; then a registered set: does a swaying branch set off the escape, dry and in rain? "
-            + "Then the clouds: rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees. "
+        what: "Stage 2, the half that is left: clouds with shape in the garden the fly sees. Today the sky is a drifting overcast. THE TREE IS DONE (2026-12-23, section 4 of the note): world/swayTree.mjs, a young birch that bends and rocks by beam arithmetic, in the answer key and on the card, with a perch.",
+        how: "rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees, for a person's picture: a mesh has no answer key. "
             + "A better source of clouds than cloud-lab for this scene (read 2026-12-22, not tried): the ocean we already run, vendor/web-ocean/js/wgsl/sky.js (MIT), has two cloud layers in WGSL (cloudFbm, hitLayer, shadeLayer, cloudLayers), so it needs no second canvas and has arithmetic a CPU key can repeat. "
             + "Its waves are metres long and the fly hovers 1.2 cm up, so that sea is no use as it is. The comic reader's Ripple filter (ui/pageFxOverlay.js) and waterTank.js draw water over a page, not in a world a fly could see.",
         why: "Keith asked (2026-12-22) for wet ground, dynamic trees and dynamic clouds for the flies to roam in, seen by the fly.",
@@ -5611,10 +5610,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-roaming-flies",
-        blocker: "OPEN -- after rain-garden-clouds-and-trees, and agreed with the chat that trains the flies (its files are not ours to edit).",
+        blocker: "OPEN -- the tree and its perch are there; to be agreed with the chat that trains the flies (its files are not ours to edit).",
         what: "Stage 3: the fly chat's trained flies live in the garden: they walk, fly, feed and flee in it, and see its weather. Today one fly hovers or walks a circle.",
-        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is a height to stand on, things to perch on, and their day's page pointed at this world. Measure the frame time on the rig first.",
+        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is their day's page pointed at this world, and a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). Seat no fly on a branch in wind before rain-garden-perched-fly-is-never-calm: at 2 m/s it would flee without a break. Measure the frame time on the rig first.",
         why: "It is what the garden was asked for.",
+    },
+    {
+        id: "rain-garden-perched-fly-is-never-calm",
+        blocker: "OPEN -- a registered round in the sandbox, about fifteen minutes of flights.",
+        what: "On a branch in a breeze of 2 m/s or more the looming cells and the Giant Fiber never stop firing (9 of 10 flights at 2 m/s, 10 of 10 at 5 and 10), with nothing coming. What does a sitting fly need so that it stays calm and still flees a predator?",
+        how: "Fresh trees (not 301 to 310). Three things were tried and are no cure: a level head, still leaves, the brightening path off. Asking for six cells at once is none either (nine of ten flights at 10 m/s reach six). Left to try, from what is published of real flies: hold the escape down while the fly sits; take away "
+            + "the part of the picture's motion that its own ride explains (its feet and halteres tell it); ask that the motion spreads from one point, not just that many cells see edges. Each is scored twice: false alarms on the perch, and predators escaped from ON a swaying perch, which has not been flown at all.",
+        why: "Found by the swaying tree (brain/FLY_RAIN_WORLD_WIP.md section 4.6). Without it the fly chat's flies cannot live in the tree.",
     },
     {
         id: "rain-garden-more-than-one-cell",
@@ -5622,7 +5629,8 @@ export const NEXT_ROUNDS = [
         what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
         why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "
-            + "Lightning (section 3.6, seeds 201 to 210, post hoc too) says the number is not free: 4 cells would remove every false alarm of the storm, 6 would lose five of the ten coming predators. Put DUSK of brain/flyStorm.mjs among the sets, and 6 cells among the thresholds, since 6 was what cleared stage 1.",
+            + "Lightning (section 3.6, seeds 201 to 210, post hoc too) says the number is not free: 4 cells would remove every false alarm of the storm, 6 would lose five of the ten coming predators. Put DUSK of brain/flyStorm.mjs among the sets, and 6 cells among the thresholds, since 6 was what cleared stage 1. "
+            + "The swaying tree (section 4.6, seeds 301 to 310, post hoc) adds: from the ground every false alarm was a single cell, so 2 would do there; from a branch no number does.",
     },
     {
         id: "rigged-hands-from-handcraft",

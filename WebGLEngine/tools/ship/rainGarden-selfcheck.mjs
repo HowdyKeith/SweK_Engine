@@ -77,3 +77,4 @@ console.log(failed ? `rainGarden-selfcheck: ${failed} FAILED` : "rainGarden-self
 //   a drop lands where it landed before (1) | landings told a cycle early (2) | landings at the next place (1) | water added ten times over (2) | the ground never dries (2) | film read half a square off (1)
 //   rings at half speed (1) | only one square of rings looked at (1) | one slot for rings (1) | a drop shows the ground from below (1) | wet soil as bright as dry (2) | the predator seen through the ground (1)
 //   puddles everywhere (2) | puddles do not mirror (2) | clouds stand still (1)
+// AND FOR BLOWN RAIN: 2 of 2 RED, the control 0 red. the drift added, not taken (1) | drops leave the box (1)

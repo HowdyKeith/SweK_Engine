@@ -78,3 +78,9 @@ ok("one look through the tree is what laying each part over by hand gives; the g
 });
 
 console.log(failed ? `swayTree-selfcheck: ${failed} FAILED` : "swayTree-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);
+
+// SABOTAGE LOG. One fault each in world/swayTree.mjs, in an overlay copy: 22 of 22 RED, the untouched control 0 red. Rows gone red in brackets.
+//   beam stiffness by the cube (4) | lever from the foot of the tree (2) | own frequency without the root (2) | folding leaves save nothing (3) | gusts not scaled (1) | no resonance (2) | the lag forgotten (1) | twigs do not ride on limbs (3)
+//   bends into the wind (3) | turns without limit (1) | leaves all flutter together (1) | leaves let go of the twig (1) | perch on a twig (1) | eye in the bark (1) | near to far (1) | thin wood as wide as the look (2) | the ground does not hide (1)
+//   the wind the same at all heights (2) | a leaf twice its area (2) | twigs thicker than their limb (1)
+//   GREEN at first: a leaf's slant ignored (its total area is right all the same), and wood that stops at its end. The rows "askew" and "no seam" were added for them: 1 red each.

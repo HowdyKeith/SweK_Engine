@@ -363,3 +363,8 @@ with only ground and sky to see, so the ride alone is not quite harmless.
 
 **What this does not say.** Flies do sit on moving branches. A real fly has things this model lacks: it feels its own motion, it steadies its gaze, and its escape is held down while it sits or walks. This says that the 57 looming cells and the Giant Fiber alone, with nothing to tell them the eye is moving, are not enough there. It is one
 kind of tree, made here and not measured; one place in the crown; and gusts that are the same for the whole crown apart from a delay.
+
+### 4.7 On the page
+
+`rain-garden.html` has the tree, a wind from still to 15 m/s that bends it and blows the rain, a switch that seats the fly on the branch, and a view of the whole tree. The tree is the registered kind, 70 cm off. When the wind, the tree or the seat changes, the looming cells start afresh: without that, climbing down or losing the tree set off a false alarm in 17 of 20 trees, from the jump in the picture alone.
+How fast it runs on a real graphics card has not been measured; the sandbox draws in software, at about one percent of real speed.
