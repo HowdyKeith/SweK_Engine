@@ -484,3 +484,67 @@ A predator that comes just as a fly lands on a moving branch, inside that first 
 ### 5.7 On the page
 
 "It gets used to motion" is on when `rain-garden.html` opens; off, the cells are as the paper has them. What the eye has got used to outlasts a change of wind or seat. A predator sent at a fly on the branch now aims at the fly, not at where the branch hangs in still air.
+
+## 6. Clouds with shape (registered before their code)
+
+Asked for: clouds in the garden. Until now the sky was one drifting grey. Now it gets broken cloud, blue between, a sun that comes and goes, and the light on the ground that goes with it.
+
+### 6.1 What the clouds are here
+
+`world/cloudSky.mjs` (new), in plain arithmetic, so the answer key and the shader both have it. The layout is that of the ocean page's sky (vendor/web-ocean, MIT): a low layer and a high veil, each a flat sheet of noise seen from below, shaded by looking a little way toward the sun. The noise, the light and the numbers are this garden's.
+
+* **Low cloud** at 1.2 km, noise cells of 1.3 km, six octaves. `cover` (0 to 1) is the share of the sheet that is cloud. **Veil** at 5 km, thin, half the sky.
+* **They drift with the wind:** the low cloud at 5 m/s plus 2.5 times the wind at 2 m, the veil at 5 plus 3.5 times. The shapes do not change as they go.
+* **The sun** stands 35 degrees up. The light on the ground is the open sky's plus the sun's, times the share of the sun's disc seen through the clouds. In sun it is about 3.5 times what it is in shade. At full cover there is no sun and the light is the old overcast's.
+* **Measured shadows it can be held against** (Lappalainen 2017, thesis, Tampere, 43,456 transitions of 40 percent or more): shadow speed 13.1 m/s on average; shadow length 315 m median, 759 mean; the edge 98 to 106 m median; a fall takes 16.5 s on average, 1.0 at the fastest.
+
+**Only chosen, or left out:** every brightness; how the picture's exposure goes with cover; that the light is even over the garden (an edge is a hundred metres, the garden one); that nothing but the clouds casts a shadow, not the tree, not the predator; that the fly's eye does not adapt.
+
+### 6.2 Seen before this was written
+
+A prototype in a scratch folder, seeds 1 to 4, 64 looks a cell:
+
+* Along a line, cells of 1.3 km give shadows of 276 m median, 686 mean, and edges of 100 m median. The size and softness were picked for that.
+* Drifting cloud changes a cell by 0.1 to 0.3 grey levels a frame. No false alarm in 8 flights. Nor in 8 with the fastest shadow edge of 25 minutes going over.
+* A predator under cloud is escaped from at 50 to 56 degrees wide, also as the shade falls.
+* The whole sky hurried 10 times: 2 false of 4. A hundred times: 8 of 8. With CALM none.
+* One predator leaving and one vanishing in front of cloud, dry, gave a false alarm (seed 3, in shade); the other three seeds did not.
+
+Published, for the real cells: LPLC2 does not answer darkening without motion (its abstract, Ache et al. and Klapoetke et al. as told in later papers; not read in full).
+
+### 6.3 The runs
+
+Seeds 501 to 510, new. On the ground, dry, 64 looks a cell, wind 4 m/s, unless said. Every flight read by AS IT IS (level 2) and CALM (section 5).
+
+| set | flights | what |
+|---|---|---|
+| DRIFT | 60 | nothing but the sky, 2 s: cover 0.5 at wind 0, 4, 10, 15; cover 0.3 and 0.85 at wind 10 |
+| SHADE, SUN | 20 | 2 s about the fastest fall, or rise, of the light in 25 minutes; cover 0.5, wind 10 |
+| LOOM | 20 | the predator comes; cover 0.5 and 0.85 |
+| LOOM SHADE | 10 | the same, the fastest fall in the middle of its last second; cover 0.5 |
+| RECEDE, VANISH | 20 | cover 0.85 |
+| SNAP | 30 | the sky held still, the ground's light alone falls from sun to shade, in 1 s, in 0.1 s, in one frame; it starts at frame 50 of 150 |
+| RAIN | 10 | 25 mm/h, wet ground, cover 0.85, 2 s |
+| PERCH, PERCH LOOM | 20 | section 5's flights on the branch, wind 5, cover 0.5, 128 looks |
+
+190 flights. **False** and **clean escape** as in section 5.3. On the card: three still skies (cover 0.5, 0.85, 1), and seed 501's SHADE and LOOM (cover 0.5) drawn whole.
+
+### 6.4 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| N1 | AS IT IS: DRIFT false in at most 1 of 60 | 85 % |
+| N2 | AS IT IS: SHADE and SUN false in at most 1 of 20 | 80 % |
+| N3 | AS IT IS: LOOM's first spike with the predator 43 to 63 degrees wide, 20 of 20 | 80 % |
+| N4 | the same for LOOM SHADE, AS IT IS and CALM, 10 of 10 each | 70 % |
+| N5 | AS IT IS: RECEDE and VANISH false in at least 5 of 20: cloud alone, with no rain, is enough | 60 % |
+| N6 | CALM: RECEDE and VANISH false in at most 1 of 20 | 80 % |
+| N7 | AS IT IS: SNAP false in at most 1 of 10 in 1 s and in at least 5 of 10 in one frame | 50 % |
+| N8 | CALM: SNAP false in at most 1 of 30 | 75 % |
+| N9 | AS IT IS: RAIN false in at most 1 of 10 | 80 % |
+| N10 | CALM: PERCH false in at most 1 of 10, PERCH LOOM clean in at least 9 of 10 | 80 % |
+| W1 | the low cloud's shadows, cover 0.5, 200 km for each seed: median length 200 to 450 m, median edge (from over 93 percent of the sun to under 9) 65 to 150 m | 85 % |
+| C1 | the card's still skies: 757 cells within 1.5 grey levels of the key on average, 8 at most, all three | 75 % |
+| C2 | the card and the key agree on both flights: SHADE silent, LOOM's first spike within 3 frames | 80 % |
+
+Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** what a fly feels about a cloud. It will say whether this sky can be put over the garden without frightening this model, and what in it would.
