@@ -8814,3 +8814,28 @@ came back, that the partner arms were the thing to look at first; they are not, 
 D QUAD IS H183's (75%) HIT, 4 of 4; E LATER COSTS MORE (45%) MISS, 0 of 4; F HEAT MOVES IT (25%) HIT as a no, 0 of 4; G WAITING, NOT SLOWER
 (65%) MISS, 0 of 4 -- the GPU clock moved with the wall clock; H THE FORM IS FREE (85%) HIT, 4 of 4; I ALONE within 30% of H183's arm B (60%)
 HIT, 4 of 4.
+
+## Round H185, REGISTERED 2026-12-23 -- does the card slow down when it has gaps between steps, and is the older tree the same speed?
+
+**Why.** H184 found that beside the lab's per-iteration path the device step's own GPU pass took longer (HANG 20: 4.85 -> 10.09 ms) and that its wall time grew DURING that run (12.81 ms in the first half, 18.35 in the second; TWIST 20 8.28 and 9.48). Its heat test kept the card busy for 180 s, so it could not see an idle card. The idea tested here: the driver lowers the card's clock when work arrives with gaps, and H179 and H181, which ran for minutes beside the slow path, timed a slowed card. H184's text called their numbers stale; if this holds they were right for the state the card was in, and the lab page, which also leaves gaps between frames, runs in that state.
+
+**What runs.** Greener's GTX 1080. Three pairless cells: HANG 5, HANG 20, TWIST 20. The arm under test is H184's (self-contact on, pairs on the device, tiled network, edge form "cross"), stamped, in episodes of 300 steps from rest. Every mix runs for 30 s after 10 s of settling (the same arm back to back), and is read over the samples of its last 15 s. Mixes, in an order that rotates by cell:
+- **BUSY** back to back. **GAP10**, **GAP30** the host spins 10 or 30 ms before every step with nothing submitted.
+- **FILL30** the same 30 ms filled with awaited device steps of a second, contact-free sheet: the host's pattern of GAP30 without the idle card.
+- **FRAME** one step every 1/60 s, the rest slept: the lab page's pace. **LAB** the lab's per-iteration path takes a step before each one.
+- **BUSYQ**, **GAP30Q** BUSY and GAP30 with no clock reading.
+- **OLDBUSY**, **OLDLAB** BUSYQ and LAB with nedoResident.mjs and nedoResidentPairs.mjs as they stood at fcc3a04eb (the commit H181 and H182 ran), loaded from git into a temporary folder. Unstamped (that code has no clock), wall time only, no clock reading.
+The card is asked its SM clock, memory clock, power state, temperature and utilisation by `nvidia-smi` twice a second, outside the timed region.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every mix ran its 30 s, finite, on its pins. (3) Every new-tree mix ends step 100 of its first episode bit-for-bit where BUSY does. (4) Reading the clock moves the median GPU pass by at most 10% (BUSY against BUSYQ, GAP30 against GAP30Q), and every read mix has at least 20 clock readings. If `nvidia-smi` is missing, check 4 is skipped and the two clock parts are NOT RUN.
+
+**Parts.** GPU time is the median stamped pass; "in two cells" is of three.
+- **GAPS SLOW IT:** GAP30's pass is at least 1.3 x BUSY's in two cells.
+- **FILLING RESTORES IT:** in every cell where GAP30 is that slow, FILL30's pass is at most 1.15 x BUSY's. NOT ASKED if there is no such cell.
+- **THE CLOCK DROPS:** GAP30's median SM clock is at most 0.8 x BUSY's in two cells.
+- **THE CLOCK EXPLAINS IT:** pass x SM clock in GAP30 is within 15% of BUSY's, in every cell where GAP30 is that slow. NOT ASKED if there is none.
+- **THE PAGE'S PACE IS SLOWED:** FRAME's pass is at least 1.2 x BUSY's in two cells.
+- **LAB SLOWS IT:** LAB's pass is at least 1.3 x BUSY's in two cells.
+- **THE OLD TREE IS THE SAME SPEED:** OLDBUSY's median wall is within 15% of BUSYQ's and OLDLAB's within 15% of LAB's, in all three cells. NOT RUN if the older files cannot be read.
+
+**Predictions.** Checks pass 70%. GAPS SLOW IT 65%. FILLING RESTORES IT (if asked) 75%. THE CLOCK DROPS 60%. THE CLOCK EXPLAINS IT (if asked) 60%. THE PAGE'S PACE IS SLOWED 55%. LAB SLOWS IT 70%. THE OLD TREE IS THE SAME SPEED 80%.
