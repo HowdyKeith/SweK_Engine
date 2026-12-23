@@ -548,3 +548,11 @@ Seeds 501 to 510, new. On the ground, dry, 64 looks a cell, wind 4 m/s, unless s
 | C2 | the card and the key agree on both flights: SHADE silent, LOOM's first spike within 3 frames | 80 % |
 
 Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** what a fly feels about a cloud. It will say whether this sky can be put over the garden without frightening this model, and what in it would.
+
+### 6.5 Seen and settled between the registration and the run
+
+No forecast, bound or set of 6.1 to 6.4 has moved. Written before the run:
+
+* **A fault found by the card.** The first code blurred the cloud's noise over a look and then asked "cloud or gap?". Low in the sky, where one look covers kilometres, that turned broken cloud into an even haze: the key at 64 looks was up to 60 grey levels off, and at 1,024 looks still up to 6. The prototype of 6.2 had it too. A look now averages cloud and gap over what it cannot tell apart, in the key and in the shader; the two agree to 0.1 grey levels on average, 2 at most.
+* **Practice with the real code, seeds 7 and 8 (not registered), one flight of every set.** No false alarm in any ground flight under either rule, SNAP in one frame included, and none from the predator leaving or vanishing. So N5 and N7 look doubtful now. They stay as they are.
+* **Settled:** the predator's lead-in, rain and light are section 1's; LOOM SHADE's edge is at frame 157 of 207; in SNAP the light starts to fall at frame 50 and is down at frame 49 + n. Shadow lengths are along the wind, on the cloud sheet, the veil left out.

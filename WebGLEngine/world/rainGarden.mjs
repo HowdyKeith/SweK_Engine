@@ -151,6 +151,10 @@ export function glowAt(L, d) {
 }
 /** The sky in direction d with a flash's light in it: the cloud lit from inside, and the glow about the channel. Without a flash it is skyAt. */
 export const skyLit = (d, t, foot, L) => { const s = skyAt(d[0], d[1], d[2], t, foot); return L ? s * (1 + L.cloud) + G.zenith * (7 / 9) * L.glow * glowAt(L, d) : s; };
+/** The light on the ground and on what stands there, 1 for the plain overcast: the clouds' (W.sky, world/cloudSky.mjs's skyAtTime) and a flash's. */
+export const lightOn = (W) => (W.sky ? W.sky.light : 1) + (W.flash ? W.flash.ground : 0);
+/** The sky's linear colour in direction d: W.sky's clouds with a flash in them, or the plain overcast. */
+export function skyColour(W, d, t, foot) { if (!W.sky) { const s = skyLit(d, t, foot, W.flash); return G.skyTint.map((k) => s * k); } const c = W.sky.colour(d, foot), L = W.flash; if (!L) return c; const g = G.zenith * (7 / 9) * L.glow * glowAt(L, d); return c.map((x, k) => x * (1 + L.cloud) + g * G.skyTint[k]); }
 /** The dry soil's albedo at a place, linear [r, g, b]: earth of several shades, with moss, and a grit of a few millimetres. */
 export function soilAt(x, z, foot) {
     const a = fbm(x, z, 11, 6, 9, foot), m = 0.85 * smooth(clamp((fbm(x, z, 71, 3, 40, foot) - 0.52) * 9, 0, 1)), t = clamp((a - 0.5) * 2.4 + 0.42, 0, 1), g = 1.5 * (0.55 + 0.9 * (a - 0.05));
@@ -163,13 +167,13 @@ export const lowAt = (x, z, foot) => smooth(clamp((0.5 - fbm(x, z, 131, 3, 14, f
 export function groundAt(W, x, z, foot = 0) { const film = filmAt(W.water, x, z), wet = clamp(film / G.fullFilm, 0, 1); return { film, wet, pool: smooth(clamp((film - G.fullFilm) / G.puddleBand, 0, 1)) * lowAt(x, z, foot) }; }
 /** The stored colour of the ground at (x, z), seen along the unit direction d from `dist` away; `ang` is the angle the look covers. */
 export function groundColour(W, x, z, d, dist, ang, t) {
-    const down = Math.max(1e-3, -d[1]), foot = (dist * ang) / Math.sqrt(down), a = soilAt(x, z, foot), { wet, pool } = groundAt(W, x, z, foot), shine = 0.35 * wet * (1 - pool) + pool, light = G.zenith * (7 / 9) * (W.flash ? 1 + W.flash.ground : 1);
-    let F = 0, mirror = 0;
+    const down = Math.max(1e-3, -d[1]), foot = (dist * ang) / Math.sqrt(down), a = soilAt(x, z, foot), { wet, pool } = groundAt(W, x, z, foot), shine = 0.35 * wet * (1 - pool) + pool, light = G.zenith * (7 / 9) * lightOn(W);
+    let F = 0, mirror = 0, clouds = null;
     if (shine > 0) {
         const g = ringSlopeAt(W.rings, x, z, foot), l = 1 / Math.sqrt(1 + g[0] * g[0] + g[1] * g[1]), n = [-g[0] * l, l, -g[1] * l], c = clamp(-(d[0] * n[0] + d[1] * n[1] + d[2] * n[2]), 0.001, 1);
-        F = fresnel(c); mirror = skyLit([d[0] + 2 * c * n[0], Math.max(0.001, d[1] + 2 * c * n[1]), d[2] + 2 * c * n[2]], t, ang * 2, W.flash);
+        F = fresnel(c); const r = [d[0] + 2 * c * n[0], Math.max(0.001, d[1] + 2 * c * n[1]), d[2] + 2 * c * n[2]]; if (W.sky) clouds = skyColour(W, r, t, ang * 2); else mirror = skyLit(r, t, ang * 2, W.flash);
     }
-    return [0, 1, 2].map((k) => encode(mix(a[k], wetAlbedo(a[k]), wet) * light * (1 - pool * F) + mirror * F * shine * G.skyTint[k]));
+    return [0, 1, 2].map((k) => encode(mix(a[k], wetAlbedo(a[k]), wet) * light * (1 - pool * F) + (clouds ? clouds[k] * F * shine : mirror * F * shine * G.skyTint[k])));
 }
 /** Where a ray from `eye` along unit d meets the ball { c, r }: the distance, or -1. */
 export function hitBall(ball, eye, d) { if (!ball) return -1; const x = eye[0] - ball.c[0], y = eye[1] - ball.c[1], z = eye[2] - ball.c[2], b = x * d[0] + y * d[1] + z * d[2], q = b * b - (x * x + y * y + z * z - ball.r * ball.r); if (q < 0) return -1; const s = -b - Math.sqrt(q); return s > 0 ? s : -1; }
@@ -177,11 +181,11 @@ export function hitBall(ball, eye, d) { if (!ball) return -1; const x = eye[0] -
 export function ballColour(ny, lit = 1) { const e = (G.zenith * (7 / 9) * (0.5 + 0.5 * ny) * 0.9 + 0.02) * lit; return [0, 1, 2].map((k) => encode(G.ballAlbedo[k] * e)); }
 /**
  * THE ANSWER KEY: the stored colour along unit direction `d` from `eye` at time `t`, without the falling drops (they are a fraction of a pixel and a fraction of a frame: brain/flyRain.mjs and the card's streaks add them).
- * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null) }; `ang` is the angle in radians the look covers.
+ * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null), sky (world/cloudSky.mjs's skyAtTime, or none for the plain overcast), flash }; `ang` is the angle in radians the look covers.
  */
 export function look(W, eye, d, ang, t = 0) {
     const g = d[1] < 0 ? Math.min(G.farthest, -eye[1] / d[1]) : Infinity, b = hitBall(W.ball, eye, d);
-    if (b > 0 && b < g) return ballColour((eye[1] + b * d[1] - W.ball.c[1]) / W.ball.r, W.flash ? 1 + W.flash.ground : 1);
+    if (b > 0 && b < g) return ballColour((eye[1] + b * d[1] - W.ball.c[1]) / W.ball.r, lightOn(W));
     if (g < Infinity) return groundColour(W, eye[0] + g * d[0], eye[2] + g * d[2], d, g, ang, t);
-    const s = skyLit(d, t, ang, W.flash); return G.skyTint.map((k) => encode(s * k));
+    return skyColour(W, d, t, ang).map(encode);
 }
