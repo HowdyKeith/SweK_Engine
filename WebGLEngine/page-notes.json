@@ -409,6 +409,8 @@
   "brain/FISH_VISUAL_INPUTS_WIP.md": "Fish1 CAVE: whether the retinal and tectal inputs to the two Mauthner candidates are in the data (read-only, 2026-11-15; the signed top-30 circuit is vendor/zebrafish/fish1-escape-top30.json); nothing to run",
   "brain/BRANCH_EXPORTS_2026-12-22.md": "The exports no gate names: which nothing reads, which only pass another definition on, and which get a row; registered, with its result when it is done.",
   "brain/FLY_LPLC2_ONSET_2026-12-22.md": "Whether T5's own flash response, sized from recordings, ends the model LPLC2's blindness to a disc that pops on: NOT SUPPORTED, read once.",
+  "brain/FLY_LPLC2_SUDDEN_2026-12-23.md": "Whether a signal for sudden darkening that levels off with size ends the model LPLC2's blindness to a disc that pops on: NOT POSSIBLE, read once.",
+  "brain/SHIP_STEPS_2026-12-23.md": "Two steps added to the ship: the slow gates that import a changed module, and the browser gates when the browser changes; registered, with how each was checked.",
   "brain/FLY_PVLP011_LINE_B_WIP.md": "line B of the fly PVLP011 question: Parts 131 to 150 run on branch claude/epic-cori-2hm1my in parallel with brain/FLY_RETINOTOPY_RF_WIP.md (its own part numbers), registrations and their results as each was read; nothing for a reader to run",
   "brain/FLY_RETINOTOPY_RF_WIP.md": "the fly: where LC4 and LPLC2 look (retinotopy from the male-cns data) and what they respond to (published behaviour), read-only 2026-11-15; nothing to run",
   "brain/FLY_VISUAL_INPUTS_WIP.md": "the fly: whether the visual inputs to the Giant Fiber are wired cells in the male-cns data (read-only, 2026-11-15; vendor/male-cns/giant-fiber-visual-circuit.json); nothing to run",

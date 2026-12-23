@@ -57,6 +57,7 @@
 //   2026-12-23: the record not saying what wrote it (recordProvenance named the first real one) 1.
 //   The same day, a gate's limit: the recorded cost ignored 1 | a red at its limit not said 1.
 //   And the costs: an older own reading taken 1 | a cut one taken 1 | the sweep's line ignored 1 | the plan's lists on the shared record alone 1.
+//   A red's output (same day, a separate checkout, md5 the same): thrown away 4 | standard error not kept 1 | a green gate's file left 1 | the tally taken for a row 1 | every row printed 1 | a crash shows nothing 2 | the home folder left in 1 | the tree's folder left in 1 | the step without the runner 1 | the lines not printed 3.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -173,6 +174,25 @@ console.log("\n4. a red is named and the run says so; a timeout is a red");
     ok("!! *** the failing gate and the killed one are both RED, by name; the passing one is not ***",
         reds.length === 2 && reds.some((r) => r.gate === "x/fail-selfcheck.mjs") && reds.some((r) => r.gate === "x/hang-selfcheck.mjs" && /killed/.test(String(r.code))),
         lines.join(" | "));
+    // 4b: what a red said. Real gates, run by the step's own runner, in a folder of their own.
+    const W = fs.mkdtempSync(path.join(os.tmpdir(), "av-red-")), D = path.join(W, "logs"), put = (n, t) => fs.writeFileSync(path.join(W, n + "-selfcheck.mjs"), t);
+    try {
+        put("rows", 'for (let i = 0; i < 5; i++) console.log("  FAIL  row " + i + " in " + process.cwd()); console.log("  PASS  fine"); console.log("FAIL -- 5 check(s)"); process.exit(1);');
+        put("crash", 'console.log("  PASS  one"); console.error("boom: no such thing"); process.exit(7);');
+        put("stuck", 'console.log("  PASS  before it hung"); process.on("SIGTERM", () => process.exit(1)); setTimeout(() => {}, 60000);');
+        put("fine", 'console.log("  PASS  yes");'); put("mute", "process.exit(1);");
+        const said = [], names = ["rows", "crash", "stuck", "fine", "mute"].map((n) => ({ gate: n + "-selfcheck.mjs", why: ["fixture"] }));
+        const rr = AV.runAll(names, { timeoutMs: 1500, out: (m) => said.push(m), run: AV.gateRunner({ cwd: W, dir: D }) });
+        const under = (n) => { const i = said.findIndex((l) => l.includes(n + "-selfcheck.mjs") && /^  (RED|ok)/.test(l)), o = []; for (let k = i + 1; k < said.length && said[k].startsWith("          | "); k++) o.push(said[k].slice(12)); return o; };
+        ok("4b !! *** a red's first three FAIL lines are printed under it, the rest counted, and the tally line is not taken for a row ***", rr.length === 4 && under("rows").length === 4 && under("rows").slice(0, 3).every((l, i) => l.startsWith("FAIL  row " + i)) && /^\(2 more FAIL line\(s\)\) all of it: logs\/rows-selfcheck\.log/.test(under("rows")[3]), under("rows").join(" | "));
+        ok("4b !! a crash has no FAIL line: its last lines are shown, standard error with them", under("crash").includes("boom: no such thing") && /no FAIL line/.test(under("crash").at(-1)), under("crash").join(" | "));
+        ok("4b !! a gate stopped at its limit shows what it had said by then", under("stuck").includes("PASS  before it hung"), under("stuck").join(" | "));
+        ok("4b a gate that says nothing is said to have said nothing; a green one prints nothing and leaves no file", /it printed nothing/.test(under("mute").join()) && under("fine").length === 0 && fs.readdirSync(D).sort().join() === "crash-selfcheck.log,mute-selfcheck.log,rows-selfcheck.log,stuck-selfcheck.log", fs.readdirSync(D).join());
+        ok("4b the file holds the whole output", fs.readFileSync(path.join(D, "rows-selfcheck.log"), "utf8").split("\n").filter((l) => /row \d/.test(l)).length === 5);
+        const f = AV.failLines("  FAIL  at /home/kk/tree/x.mjs and /home/kk/other\n", { tree: "/home/kk/tree", home: "/home/kk" }).rows[0];
+        ok("4b !! the tree's folder and the home folder are not in the lines: a rig's log is pushed", f === "FAIL  at <tree>/x.mjs and ~/other", f);
+        ok("4b the step's own runner is the one used when none is given", /run = gateRunner\(\{ cwd \}\)/.test(fs.readFileSync(path.join(ENG, "tools/ship/afterVerdict.mjs"), "utf8")));
+    } finally { fs.rmSync(W, { recursive: true, force: true }); }
     // The real CLI, driven: --list writes nothing and exits 0; an unknown option is refused before anything runs.
     const cli = (args) => spawnSync(process.execPath, [path.join(ENG, "tools", "ship", "afterVerdict.mjs"), ...args], { cwd: ENG, encoding: "utf8", timeout: 120000 });
     const l = cli(["--list"]);

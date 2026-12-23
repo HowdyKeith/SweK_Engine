@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-23T17:37:07.718Z",
+ "at": "2026-12-23T19:01:19.465Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -8763,6 +8763,12 @@
    "ms": 2056,
    "code": 0,
    "at": "2026-12-19T12:37:26.356Z"
+  },
+  {
+   "gate": "tools/ship/spriteStackTRun-selfcheck.mjs",
+   "ms": 78040,
+   "code": 0,
+   "at": "2026-12-23T19:01:19.465Z"
   },
   {
    "gate": "tools/ship/staleQueue-selfcheck.mjs",

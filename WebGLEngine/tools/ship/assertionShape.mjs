@@ -1099,8 +1099,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-22 (LPLC2's onset term): +1 gate, lplc2Onset, the shared spelling: 3098/3063/3012/2897 -> 3099/3064/3013/2898; distinctDefinitions 67 held. Read off the gate's own DRIFTED line.
     // 2026-12-23 (Round Q, the fly avatar): +2 gates, flyAvatar and flyAvatarRun, the shared spelling: 3099/3064/3013/2898 -> 3101/3066/3015/2900; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3099 -> 3101, usesOk 3064 -> 3066, definesOk 3013 -> 3015, nameFirst 2898 -> 2900).
     // 2026-12-23 (Round R, the fly avatar's second round): +2 gates, flyAvatarR and flyAvatarRRun, the shared spelling: 3101/3066/3015/2900 -> 3103/3068/3017/2902; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3101 -> 3103, usesOk 3066 -> 3068, definesOk 3015 -> 3017, nameFirst 2900 -> 2902).
-    gates: 3103, usesOk: 3068, definesOk: 3017, importsOk: 0,
-    distinctDefinitions: 67, nameFirst: 2902, condFirst: 100, unknownSignature: 66,
+    // 2026-12-23 (the merge of the other chats' branch into Round R's): +5 gates that are the other chats' (brain/lplc2Sudden-selfcheck.mjs, tools/ship/rainbow-selfcheck.mjs, tools/ship/rainbowRun-selfcheck.mjs, tools/ship/spriteStackT-selfcheck.mjs, tools/ship/spriteStackTRun-selfcheck.mjs): 3103/3068/3017/2902/66 -> 3108/3073/3021/2906/67 (unknownSignature one more). Read off the gate's own DRIFTED line (gates 3103 -> 3108, usesOk 3068 -> 3073, definesOk 3017 -> 3021, nameFirst 2902 -> 2906, unknownSignature 66 -> 67); caught up to the merge, not mine.
+    gates: 3108, usesOk: 3073, definesOk: 3021, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2906, condFirst: 100, unknownSignature: 67,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

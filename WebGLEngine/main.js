@@ -7116,6 +7116,7 @@ import { AssetMenu } from "./ui/assetMenu.js";
 import { TreeSpawner } from "./world/treeSpawner.js";
 import { ProjectileManager } from "./simulation/ProjectileManager.js";
 import { SkyRenderer } from "./render/skyRenderer.js";
+import { gameRainbow } from "./render/rainbowScene.js";
 import { ParticleSystem } from "./render/particleSystem.js";
 import { LavaEmberEmitter, ImpactBurstEmitter, MemoryShimmerEmitter } from "./render/particleEmitters.js";
 import { SpriteAtlas } from "./render/spriteAtlas.js";
@@ -10818,7 +10819,7 @@ window.dayNight = {
 // reasserts itself every 60-120s. Use .pin() to lock a state until
 // you call .unpin().
 window.weather = window.weather || {};
-Object.assign(window.weather, {
+Object.defineProperties(window.weather, Object.getOwnPropertyDescriptors({   // not Object.assign: that read each getter once, so state stayed "clear" for good
     get state()   { return weatherSystem.state; },
     get pinned()  { return !!weatherSystem._pinned; },
     setState(s) {
@@ -10852,7 +10853,9 @@ Object.assign(window.weather, {
     snow()     { return window.weather.setState("snow"); },
     storm()    { return window.weather.setState("storm"); },
     blizzard() { return window.weather.setState("blizzard"); },
-});
+    // Round RB (docs/rainbow.md): a rainbow opposite a low sun while it rains. Off until asked for: weather.rainbow() / weather.rainbow(false)
+    rainbow(on = true) { return gameRainbow.set(on); },
+}));
 
 // v823 — Patch WeatherSystem.tick to honor pause + pin without forking
 // the file. We wrap the original method.
@@ -22871,12 +22874,14 @@ const weather = new Weather({
     camera, particles, ollamaLevelGen,
     kpop,
 });
-window.weather = {
+// ADDED to the v823 block's window.weather, not in place of it (Round RB, 2026-12-23): replacing it removed rain(), storm(), snow(), pin(), setState() and the rest, which Settings' weather buttons,
+// the voice commands and the Home Assistant follow all call. clear() belongs to both blocks, so it does both: a clear sky, and no overlay held.
+Object.assign(window.weather, {
     kind:  () => weather.getKind(),
     force: (k) => weather.force(k),
-    clear: () => weather.force(null),
+    clear: () => { const r = window.weather.setState("clear"); weather.force(null); return r; },
     stats: () => weather.getStats(),
-};
+});
 console.log("[WEATHER] weather.force('rain'|'mist'|'snow'|'clear') · weather.clear() to revert");
 
 // Round 215 — FPS shooter mode. Built on top of the engine's "fp"
@@ -30438,6 +30443,7 @@ function loop(t, xrFrame) {
     _skyColorParm.horizon = weatherSystem.horizonColor;   // PATCH-H1 -- reused param object
     _skyColorParm.zenith  = weatherSystem.zenithColor;
     skyRenderer.setColors(_skyColorParm);
+    gameRainbow.frame(skyRenderer, weatherSystem);   // Round RB -- does nothing until weather.rainbow() turns it on
     // v823 — stars at night. Sun height drives density:
     //   sunY >  0.3  →   0 (full daylight, no stars)
     //   sunY in [-0.05, 0.3] → fades from 0 to full

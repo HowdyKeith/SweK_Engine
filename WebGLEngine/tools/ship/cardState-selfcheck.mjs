@@ -101,7 +101,7 @@ else {
     ok("6c one that hangs is stopped at the limit and said", !hung.ok && /did not answer in 0.4 s$/.test(hung.why) && Date.now() - t0 < 2000, hung.why);
     stand("sleep 6\n"); const t1 = Date.now(); process.env.PATH = env.PATH; const held = await C.readCard({ rule: { ...C.RULE, timeoutMs: 400 } }); process.env.PATH = old;
     ok("6d one that leaves its output open behind it is given 2 s more, then said, and the run goes on", !held.ok && /did not answer in 0.4 s, and its output was still open/.test(held.why) && Date.now() - t1 >= 2300 && Date.now() - t1 < 5000, held.why);
-    // 7: the runner, on a round of its own
+    // 7: the runner, with its own test queue
     const W = path.join(T, "eng", "tools", "ship"); fs.mkdirSync(W, { recursive: true }); fs.copyFileSync(path.join(HERE, "rigRunner.mjs"), path.join(W, "rigRunner.mjs")); fs.copyFileSync(copy, path.join(W, "cardState.mjs"));
     fs.writeFileSync(path.join(W, "headToHead99Cmd.mjs"), 'import fs from "node:fs"; const args = process.argv.slice(2); if (args[0] === "read") { fs.appendFileSync(process.env.ASKED, "RUN\\n"); console.log("ran"); }\n');
     stand(`echo ask >> ${log}\nn=$(wc -l < ${log})\nif [ $n -gt 7 ]; then echo "${row(63, 812)}"; else echo "${row(4, 812)}"; fi\n`);

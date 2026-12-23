@@ -3203,7 +3203,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": 4770,
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6288,7 +6289,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": 0,
   "tools/ship/flyAvatarRun-selfcheck.mjs": 0,
   "tools/ship/flyAvatarR-selfcheck.mjs": 0,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": 0
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 0,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9373,7 +9375,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z"
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12434,7 +12437,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarRun-selfcheck.mjs": 600000,
   "tools/ship/flyAvatarR-selfcheck.mjs": 600000,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15514,7 +15518,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": true,
   "tools/ship/flyAvatarRun-selfcheck.mjs": true,
   "tools/ship/flyAvatarR-selfcheck.mjs": true,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": true
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": true,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18958,7 +18963,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": 4770,
   "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
   "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21939,7 +21945,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
   "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
   "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z"
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36216,6 +36223,9 @@
   ],
   "tools/ship/flyAvatarRRun-selfcheck.mjs": [
    26006
+  ],
+  "tools/ship/spriteStackTRun-selfcheck.mjs": [
+   78040
   ]
  },
  "contended": {
@@ -39197,7 +39207,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": false,
   "tools/ship/flyAvatarRun-selfcheck.mjs": false,
   "tools/ship/flyAvatarR-selfcheck.mjs": false,
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": false
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": false,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42282,7 +42293,8 @@
   "tools/ship/flyAvatar-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarRun-selfcheck.mjs": "alone",
   "tools/ship/flyAvatarR-selfcheck.mjs": "alone",
-  "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone"
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

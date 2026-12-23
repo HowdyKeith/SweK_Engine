@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 532,
+ "count": 534,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2580,6 +2580,13 @@
    "p": 0
   },
   {
+   "f": "rainbow.html",
+   "t": "Rainbow",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "rank-repair-3d.html",
    "t": "The verdict carries, the trade does not (v3643)",
    "d": "The same three repairs in three dimensions: the verdicts carry exactly, but a false zero-Neumann now reads 1.134 against the refusal's 1.000 - worse than doing nothing, where in 2D it looked better. And the vertex widening is 14.8x the rows against 2D's 3.9x, yet cheaper per defect fixed.",
@@ -3142,6 +3149,13 @@
   {
    "f": "sprite-stack-table.html",
    "t": "Sprite Stack Table",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-ties.html",
+   "t": "Sprite Stack Ties",
    "d": "",
    "g": "recentnew",
    "p": 0

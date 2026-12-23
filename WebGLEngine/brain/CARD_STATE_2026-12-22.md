@@ -49,4 +49,22 @@ The round runner reads the card around every phase and writes it in the phase's 
 * **Not covered:** a page that times itself in a browser. The browser rounds record what the page reports, and nothing here reads the card for them unless they go through the round runner or the peer runner.
 * **New commands on other branches:** H172 to H178's commands are not in this branch. If one of them times a GPU and does not read the card, the gate names it when they are merged.
 
-R1 to R4 are not read yet.
+## 6. RESULT (2026-12-23, job gate-cardstate-7e6c0bd3-tqhgg4 on Greener, read once)
+
+QUIET: GTX 1080, six samples 6, 7, 7, 6, 5, 6 percent (median 6), 1,461 of 8,192 MiB, 607 MHz, P8, 44 C, in 3.72 s. The gate passed (exit 0); its rows 6, 6b, 6c and 7 need a stand-in shell script and are skipped on Windows.
+
+| | Prediction | Read | |
+|---|---|---|---|
+| R1 | Greener, idle, reads QUIET (80) | QUIET | right |
+| R2 | idle median use 5 percent or less (65) | 6 | WRONG |
+| R3 | six samples under 5 s (85) | 3.72 s | right |
+| R4 | the laptop reads UNKNOWN and says why (90) | not read | open |
+
+The limits stay at 10 percent and half the memory. R2 leaves 4 points between this idle desktop and BUSY, less than I expected, so an idle Greener may read BUSY now and then: that costs a second run and never a wrong verdict. How often is not known from one reading.
+
+**What this does not show:**
+
+* Greener was taken as idle because the job was to be approved only then; nothing else checked it.
+* It is one reading by the gate, not a before and after around a timing run.
+* The peer runner's own card line is NOT in the job's log. That line is on this branch and not in main's runner (v4951), which would explain it if Greener's runner is the released copy; which copy it runs was not checked. Look for the line in the first gate job after the next ship.
+* The job ran commit 7e6c0bd3. On 2026-12-23 the stop of an `nvidia-smi` that does not answer was rewritten (SHIP_STEPS section 5), and that code has not run on Windows.

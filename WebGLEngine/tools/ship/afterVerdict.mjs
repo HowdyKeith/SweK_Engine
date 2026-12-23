@@ -89,6 +89,7 @@
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { enumerateGates } from "./gateSweep.mjs";
@@ -338,9 +339,30 @@ export function outcome({ reds = [], ungraded = [], total = 0 } = {}) {
     return { code: 0, line: "all " + total + " green" };
 }
 
-/** Run each gate alone and serially. `run` is injectable so the gate can drive a red and a timeout cheaply. When `shallow`, the NEEDS_HISTORY gates are not run: they are pushed onto `ungraded` (if given). A `capped` entry is not run either: it is pushed with kind "cap" and its recorded cost. A gate that takes more than three times its recorded cost (and over 30 s) says its record is stale. A gate gets `timeoutMs` or twice its recorded cost, whichever is longer, and one that reaches it says so. */
+/** What a red said for itself: its FAIL lines, else (a crash, a stop at the limit) its last lines. The tree's and the home folder's paths are shortened: a rig's log is pushed to the repository. */
+export function failLines(text, { max = 3, width = 300, tree = ENG, home = os.homedir() } = {}) {
+    const short = (l) => [[tree, "<tree>"], [home, "~"]].reduce((t, [p, w]) => (p && p.length > 1 ? [p, p.split(path.sep).join("/")].reduce((x, q) => x.split(q).join(w), t) : t), l).trim().slice(0, width);
+    const all = String(text || "").split(/\r?\n/).filter((l) => l.trim()), fails = all.filter((l) => /^\s*(?:\[[\w-]+\]\s+)?(?:FAIL|not ok)\s/.test(l) && !/^\s*FAIL\s+--\s/.test(l));   // "FAIL -- 2 check(s)" is a gate's tally, not a row
+    const rows = fails.length ? fails.slice(0, max) : all.slice(-max);
+    return { rows: rows.map(short), more: Math.max(0, fails.length - max), fails: fails.length };
+}
+/** Where a red's whole output is kept, one file a gate, outside the tree so that no gate that walks it finds one. */
+const RED_DIR = path.join(os.tmpdir(), "swek-afterverdict");
+const redFile = (gate, dir = RED_DIR) => path.join(dir, gate.replace(/\.mjs$/, "").replace(/[^\w.-]+/g, "_") + ".log");
+/** The runner that keeps a gate's output in its file while it runs (a file has no size limit and holds what a killed gate had said), and removes it again when the gate is green. */
+export function gateRunner({ cwd = ENG, dir = RED_DIR } = {}) {
+    return (g, limitMs) => {
+        let fd = "ignore", file = null;
+        try { fs.mkdirSync(dir, { recursive: true }); file = redFile(g, dir); fd = fs.openSync(file, "w"); } catch { file = null; }   // no room for a log is no reason not to run the gate
+        const r = spawnSync(process.execPath, [g], { cwd, timeout: limitMs, stdio: ["ignore", fd, fd] });
+        if (file) { fs.closeSync(fd); if (r.status === 0 && !r.signal) fs.rmSync(file, { force: true }); else { r.file = file; r.said = fs.readFileSync(file, "utf8"); } }
+        return r;
+    };
+}
+
+/** Run each gate alone and serially. `run` is injectable so the gate can drive a red and a timeout cheaply. When `shallow`, the NEEDS_HISTORY gates are not run: they are pushed onto `ungraded` (if given). A `capped` entry is not run either: it is pushed with kind "cap" and its recorded cost. A gate that takes more than three times its recorded cost (and over 30 s) says its record is stale. A gate gets `timeoutMs` or twice its recorded cost, whichever is longer, and one that reaches it says so. A red's first FAIL lines are printed under it and the whole output is kept (gateRunner). */
 export function runAll(list, { timeoutMs = 900000, cwd = ENG, out = (m) => console.log(m), shallow = false, ungraded = [], now = () => Date.now(),
-                               run = (g, limitMs) => spawnSync(process.execPath, [g], { cwd, timeout: limitMs, stdio: "ignore" }) } = {}) {
+                               run = gateRunner({ cwd }) } = {}) {
     const reds = [];
     for (const [i, p] of list.entries()) {
         if (shallow && NEEDS_HISTORY[p.gate]) { ungraded.push({ gate: p.gate, why: NEEDS_HISTORY[p.gate] }); out(`  SKIP  ${i + 1}/${list.length}  ${p.gate}  -- needs git history; this clone is shallow (git fetch --unshallow)`); continue; }
@@ -351,7 +373,8 @@ export function runAll(list, { timeoutMs = 900000, cwd = ENG, out = (m) => conso
         const stale = p.ms != null && ms > 30000 && ms > 3 * p.ms ? `  (recorded ${p.ms} ms: the record is ${(ms / p.ms).toFixed(1)}x stale)` : "";
         const code = (r.signal ? "killed (" + r.signal + ")" : r.status) + (ms >= limitMs ? ` at its ${limitMs / 1000} s limit` : "");   // a gate that catches the stop leaves by its own exit code
         if (r.status === 0 && !r.signal) out(`  ok    ${i + 1}/${list.length}  ${p.gate}  ${ms} ms${stale}`);
-        else { reds.push({ gate: p.gate, code, ms, why: p.why }); out(`  RED   ${i + 1}/${list.length}  ${p.gate}  exit ${code}  ${ms} ms${stale}  -- ${p.why.join("; ")}`); }
+        else { reds.push({ gate: p.gate, code, ms, why: p.why }); out(`  RED   ${i + 1}/${list.length}  ${p.gate}  exit ${code}  ${ms} ms${stale}  -- ${p.why.join("; ")}`);
+            if (r.said !== undefined) { const f = failLines(r.said); for (const l of f.rows) out("          | " + l); out(`          | ${f.more ? `(${f.more} more FAIL line(s)) ` : f.fails ? "" : f.rows.length ? "(no FAIL line: its last lines) " : "(it printed nothing) "}all of it: ${path.basename(path.dirname(r.file))}/${path.basename(r.file)} in the temp folder`); } }
     }
     return reds;
 }

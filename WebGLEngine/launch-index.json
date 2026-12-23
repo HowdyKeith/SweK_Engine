@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 532,
+  "page": 534,
   "demo": 49,
   "builtin": 38
  },
@@ -2972,6 +2972,14 @@
   },
   {
    "kind": "page",
+   "id": "rainbow.html",
+   "display": "Rainbow",
+   "href": "/rainbow.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "rank-repair-3d.html",
    "display": "Rank Repair 3d",
    "href": "/rank-repair-3d.html",
@@ -3615,6 +3623,14 @@
    "id": "sprite-stack-table.html",
    "display": "Sprite Stack Table",
    "href": "/sprite-stack-table.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-ties.html",
+   "display": "Sprite Stack Ties",
+   "href": "/sprite-stack-ties.html",
    "section": "Recent New Pages",
    "collision": false
   },
