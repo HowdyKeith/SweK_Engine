@@ -828,6 +828,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyDayStealth-selfcheck.mjs",
         "tools/ship/flyEar-selfcheck.mjs",
         "tools/ship/flyJoOut-selfcheck.mjs",
+        // 2026-12-23: the fly day's song (stage 12b) and its gate.
+        "brain/flyDaySong.mjs",
+        "tools/ship/flyDaySong-selfcheck.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -977,6 +980,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/fingerspell-selfcheck.mjs",
         "tools/ship/letterReader-selfcheck.mjs",
         "tools/ship/handGrab-selfcheck.mjs",
+        // 2026-12-23: the avatars that answer the AI; the rigged person is this pack's.
+        "tools/ship/avatarBodies-selfcheck.mjs",
+        "tools/ship/avatarVoice-selfcheck.mjs",
+        "ui/avatarOrientation.js",
+        "ui/avatarSwitch.js",
     ]),
     // 2026-12-23 -- vendor/visi (joshkim456/visi's face, MIT) arrived as the "visi" avatar choice: the page that draws it, and its gate.
     "visi": Object.freeze([
@@ -984,6 +992,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "visi-avatar.html",
         // 2026-12-23: the gate of the look the AI names.
         "tools/ship/aiFeeling-selfcheck.mjs",
+        // 2026-12-23: the gate of the avatars' mouths.
+        "tools/ship/avatarVoice-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

@@ -415,6 +415,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "physics/thermal/blackbody.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
     Object.freeze({ module: "ev/shipDebris.mjs", why: "2026-12-23 -- reached through render/fireColour.mjs." }),
     Object.freeze({ module: "physics/md/maxwellSpeed.mjs", why: "2026-12-23 -- reached through physics/thermal/blackbody.mjs." }),
+    Object.freeze({ module: "ui/logMoves.mjs", why: "2026-12-23 -- reached through ui/swekRobot.js: the engine's own events that move an avatar, merged with the avatars that answer the AI." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

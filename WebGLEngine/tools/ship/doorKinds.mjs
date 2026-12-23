@@ -298,6 +298,8 @@ export const MEASURED_V3608 = {
         "tools/flyDayStage6Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
         "tools/flyDayStage7Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
         "tools/flyDayStage9Agg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/flyDayStage12bAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
+        "tools/stickFigures.mjs": "writes the two stick figures the avatar page loads; they are committed, the output is the same bytes every run, and its gate compares them.",
         "tools/flyGfScaleAgg.mjs": "the one reader of a registered run, read once; its verdict is written down in brain/FLY_DAY_DEMO_WIP.md, and a button would only print it again.",
         "tools/ship/flyAvatarCost.mjs": "times the avatar's painter against a reference loop on the machine it runs on, for a figure in docs/fly-avatar-r.md; a timing taken while a browser page is open is not that figure.",
     },
