@@ -2,6 +2,7 @@
 //
 // AN EVEN SCREEN, AND THE LOOMING CELLS WHERE THEY WERE MEASURED. The fly chat's model places its cells by a rule of thumb on a flat screen: a third of them fall off it, the high ones among them, and what is far from its middle is stretched. EVEN keeps
 // angles from its middle true at the model's own 0.59 degrees a pixel and holds the right eye's LPLC2 cells at the directions of brain/flyLatticeCalibration48Run.json (derived from Zhao et al. 2025's eye map, Nature, doi 10.1038/s41586-025-09276-5).
+// BROAD (section 12) is the same screen at the scale where a cell's cross is as wide everywhere as in the middle of the flat one.
 // Then the flights that ask whether a dive from overhead is seen, and at what price in false alarms. A screen is { map, units, w, h }, as brain/flyWide.mjs's; the models are used as they are. Pure: no node import, no DOM.
 "use strict";
 import * as B from "./flyEyeToFrame.mjs";
@@ -11,6 +12,8 @@ import { fires } from "./flyCalm.mjs";
 
 const DEG = Math.PI / 180, dot = (a, b, o = 0) => a[0] * b[o] + a[1] * b[o + 1] + a[2] * b[o + 2];
 export const EVEN = Object.freeze({ degPerPixel: B.FRAME.fovDeg / B.FRAME.w });
+/** Section 12's scale: a cross of CROSS pixels spans on it what it spans in the middle of the flat screen. */
+const CROSS = 100; export const BROAD = Object.freeze({ degPerPixel: (2 * Math.atan(((CROSS / 2) * Math.tan((B.FRAME.fovDeg / 2) * DEG)) / (B.FRAME.w / 2))) / DEG / CROSS });
 
 /** The right eye's LPLC2 cells that Part 48 found inside the eye map: [{ bodyId, az, el, dir }]. `cal`: brain/flyLatticeCalibration48Run.json. */
 export function measuredCells(cal) {
@@ -40,6 +43,8 @@ export function cellsOnFlat(eye, screen, cells) {
 }
 /** Section 10's three screens. `units`: the model's own 57. */
 export function threeScreens(eye, units, cal) { const WIDE = W.makeScreen(eye, units), cells = measuredCells(cal); return { WIDE, CELLS: cellsOnFlat(eye, WIDE, cells), EVEN: makeEvenScreen(eye, cells) }; }
+/** Section 12's three. */
+export function broadScreens(eye, units, cal) { const { WIDE, EVEN: even } = threeScreens(eye, units, cal); return { WIDE, EVEN: even, BROAD: makeEvenScreen(eye, measuredCells(cal), BROAD.degPerPixel) }; }
 
 // ---- the flights ------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -58,4 +63,15 @@ export function scoreEven(rows, q = EVEN_RUNS, b = EVEN_BOUNDS) {
     put("V5", of("PASS"), 3 * n, bad, (e) => e <= b.passAtMost, "passing, false"); put("V6", of("UP"), 2 * n, bad, (e) => e <= b.upAtMost, "leaving or gone, 60 up, false"); put("V7", of("QUIET"), 5 * n, bad, (e) => e <= b.quietAtMost, "nothing there, false"); put("V8", of("LEAVE"), 2 * n, bad, (e, w) => e - w <= b.leaveMore, "leaving or gone over water, false");
     put("V9", of("PERCH LOOM"), n, timely, (e) => e >= b.perchAtLeast, "at the perched fly, in time"); put("V10", of("SIDE"), 3 * n, timely, (e, w) => e >= w, "from the sides, in time");
     const s = dive(60), t = dive(75); out.V11 = s.length === n && t.length === n ? { held: timely(s, "CELLS") >= b.cellsAtLeast && timely(t, "CELLS") <= b.cellsAtMost, said: `CELLS alone, in time: from 60 up ${timely(s, "CELLS")}, from 75 up ${timely(t, "CELLS")} of ${n}` } : { held: null, said: "NOT READ" }; return out;
+}
+
+export const BROAD_RUNS = Object.freeze({ ...EVEN_RUNS, seeds: Object.freeze([841, 842, 843, 844, 845, 846, 847, 848, 849, 850]) });
+export const BROAD_BOUNDS = Object.freeze({ steepAtLeast: 18, steeperAtLeast: 8, topAtMost: 2, plainAtLeast: 18, passAtMost: 3, upAtMost: 2, quietAtMost: 3, leaveMore: 5, perchAtLeast: 9 });
+/** Section 12.4, X1 to X11: { id: { held (null when a set is not whole), said } }. */
+export function scoreBroad(rows, q = BROAD_RUNS, b = BROAD_BOUNDS) {
+    const n = q.seeds.length, of = (set, ...els) => rows.filter((r) => r.set === set && (!els.length || els.includes(r.el))), timely = (a, s) => a.filter((r) => W.firstSpike(r, s).inTime).length, bad = (a, s) => a.filter((r) => fires({ from: r.from, rules: r.screens[s] }, "CALM")).length, out = {};
+    const put = (id, a, full, f, held, what) => { const [w, e, x] = ["WIDE", "EVEN", "BROAD"].map((s) => (a.length === full ? f(a, s) : null)); out[id] = x === null ? { held: null, said: "NOT READ" } : { held: held(x, w, e), said: `${what}: WIDE ${w}, EVEN ${e}, BROAD ${x} of ${full}` }; };
+    put("X1", of("DIVE", 45, 60), 2 * n, timely, (x) => x >= b.steepAtLeast, "from 45 and 60 up, in time"); put("X2", of("DIVE", 75), n, timely, (x) => x >= b.steeperAtLeast, "from 75 up, in time"); put("X3", of("DIVE", 90), n, timely, (x) => x <= b.topAtMost, "from 90 up, in time"); put("X4", of("DIVE", 0, 30), 2 * n, timely, (x) => x >= b.plainAtLeast, "level and from 30 up, in time");
+    put("X5", of("PASS"), 3 * n, bad, (x) => x <= b.passAtMost, "passing, false"); put("X6", of("UP"), 2 * n, bad, (x) => x <= b.upAtMost, "leaving or gone, 60 up, false"); put("X7", of("QUIET"), 5 * n, bad, (x) => x <= b.quietAtMost, "nothing there, false"); put("X8", of("LEAVE"), 2 * n, bad, (x, w) => x - w <= b.leaveMore, "leaving or gone over water, false");
+    put("X9", of("PERCH LOOM"), n, timely, (x) => x >= b.perchAtLeast, "at the perched fly, in time"); put("X10", of("SIDE"), 3 * n, timely, (x, w) => x >= w, "from the sides, in time"); put("X11", of("DIVE", 0), n, timely, (x, w, e) => e < x, "level, in time"); return out;
 }

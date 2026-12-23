@@ -38,7 +38,7 @@ export function mapApart(P0, { places = NET_RUNS.places, looks = NET_RUNS.looks,
     return { places: n, mean: sum / n, bias: bias / n, most, dark: dark / n, over: m.over };
 }
 /** Section 11.3, T1 to T9, for a screen: { id: { held (null when a part is missing), said } }. `extra`: { map: mapApart's, card: { still: [{ what, mean, most }] } } or null. */
-export function scoreNet(rows, extra = null, screen = "EVEN", q = NET_RUNS, b = NET_BOUNDS) {
+export function scoreNet(rows, extra = null, screen = "WIDE", q = NET_RUNS, b = NET_BOUNDS) {
     const n = q.seeds.length, of = (set, net) => rows.filter((r) => r.set === set && r.net === net), bad = (a, rule = "CALM") => a.filter((r) => fires({ from: r.from, rules: r.screens[screen] }, rule)).length, timely = (a) => a.filter((r) => firstSpike(r, screen).inTime).length, out = {};
     const put = (id, set, full, f, held, what) => { const a = of(set, true), c = of(set, false); out[id] = a.length === full && c.length === full ? { held: held(f(a), f(c)), said: `${what}: with the shadow ${f(a)}, without ${f(c)} of ${full}` } : { held: null, said: "NOT READ" }; };
     put("T1", "NET", 2 * n, bad, (x) => x <= b.netAtMost, "over the fly, false"); put("T2", "NET", 2 * n, (a) => bad(a, "AS IT IS"), (x, y) => x - y <= b.addAtMost, "over the fly, as it is, false"); put("T3", "ASIDE", n, bad, (x) => x <= b.asideAtMost, "to one side, false"); put("T4", "PERCH", 2 * n, bad, (x) => x <= b.perchAtMost, "on the branch, false");
