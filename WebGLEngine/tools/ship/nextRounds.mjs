@@ -322,8 +322,15 @@ export const NEXT_ROUNDS = [
         why: "Switching self-contact off may now make a sheet slower than leaving it on.",
     },
     {
-        id: "nedo-hang-contact-cost",
+        id: "nedo-arm-mix-reference",
         blocker: "OPEN",
+        what: "H183 came out NOT WEIGHED: its four arms all ran 26-49% faster than H181 and H179 timed the same bindings, the no-contact arm included, so its shares cannot be tied to either round's medians. Which of the two candidates moved the times -- what the arm is interleaved against, or how long the run is?",
+        how: "On Greener, time the device step with self-contact on in three mixes of the same 150 steps: alone, interleaved with a second device step, and interleaved with the lab's per-iteration path as H179's runSheet does, then the two-arm mix again after ten minutes of load so the card is hot. One rig job, four cells of H183's own (HANG and TWIST at 5 and 20). The bar: whichever mix reproduces H181's medians within 30% is the reference H183's arms must be re-graded against, and the round says plainly if none does.",
+        why: "H181, H179 and H183 cannot be compared with each other until this is settled, and any fix for the search cost would be designed on one of their numbers.",
+    },
+    {
+        id: "nedo-hang-contact-cost",
+        blocker: "CLOSED 2026-12-23 by H183 (brain/HEAD_TO_HEAD.md): NOT WEIGHED on check 4 -- every cell ran 26-49% faster than H181 measured, on the no-contact arm too. Unweighed: the search pays 85% and 77% of HANG's extra and 60% and 64% of TWIST's, the pair capacity none of it (-2% to 7% from 2,048 down to 16). Counted on the card, HANG searches 1.013 times a step at BOTH 5 and 20 iterations, not 0.91 and 0.42 as the CPU float64 path said, which is the whole of the pre-run fit's error. Follow-up: nedo-arm-mix-reference.",
         what: "HANG never forms a contact pair, but its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off (H181, Greener). TWIST, which forms none either, pays 4.83 against 3.24. Where do HANG's extra 9 ms go?",
         how: "Count DAT's snapshot refreshes a step on the four sheets (each one runs nedoResidentPairs.mjs's brute-force search over all vertices, faces and edges), here on the emulated GPU. If HANG refreshes more, skip the searches that cannot find anything: a longer reach searched less often, with the sheet's mean motion taken off first, since moving the whole sheet changes no distance within it. The step must stay bit-identical; then time it on Greener.",
         why: "It is the lab's opening sheet, and self-contact is on by default.",

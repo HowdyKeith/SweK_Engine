@@ -8662,3 +8662,49 @@ D. ADDS UP: 70%.
 E. TWIST AGREES: 60%.
 F. ONE COST: 55%.
 G. ms a search, fitted from arm C, is between 4 and 12 ms: 60%.
+
+## Round H183, RESULT (ran 2026-12-23 on Greener's GTX 1080 through the peer runner, 24 s, rig-h183) -- NOT WEIGHED
+
+**VERDICT: NOT WEIGHED.** Check 4 failed: 0 of 4 cells have arms A and B within 30% of H181's and H179's medians. Checks 1, 2 and 3 passed -- a real adapter (nvidia / pascal / D3D12 driver 32.0.15.8180), all 6 cells ran
+150 steps on every arm finite and on their pins, and on all 4 pairless cells every arm reported zero pairs at every step with arms C and D ending every step bit-for-bit where B does (C 0 m, D 0 m, four cells).
+
+| cell | A off | B the tree | C no search | D capacity 16 | extra | search share | capacity share | B searches a step | ms a search |
+|---|---|---|---|---|---|---|---|---|---|
+| HANG 5 | 2.555 | 6.332 | 3.107 | 6.409 | 3.777 | **85%** | -2% | 1.013 | 3.18 |
+| HANG 20 | 7.169 | 13.038 | 8.543 | 13.098 | 5.869 | **77%** | -1% | 1.013 | 4.44 |
+| TWIST 5 | 1.996 | 2.884 | 2.350 | 2.843 | 0.888 | **60%** | 5% | 0.107 | 5.01 |
+| TWIST 20 | 6.406 | 10.063 | 7.708 | 9.819 | 3.657 | **64%** | 7% | 0.107 | 22.08 |
+| DRAPE 5 | 2.235 | 5.765 | -- | -- | 3.530 | -- | -- | 0.620 | -- |
+| FOLD 5 | 2.132 | 4.660 | -- | -- | 2.528 | -- | -- | 0.387 | -- |
+
+**Unweighed, the reading the bars would have given: WHERE 5: SEARCH; WHERE 20: SEARCH; ADDS UP; TWIST AGREES; NOT ONE COST.** It is not a result of this round. What it rests on:
+- **The search pays for nearly all of it, at both counts.** Leaving the search out after the first saves 85% and 77% of HANG's extra, and 60% and 64% of TWIST's.
+- **The capacity pays for none of it.** Cutting the pair buffer from 2,048 to 16 changed nothing measurable: -2%, -1%, 5%, 7%, two of them the wrong way. So `k_pairs` at `12 * dcap` and `k_datPrep`/`k_datIter` at `dcap`
+  cost nothing on a sheet with no pairs, which is the opposite of what this round's own pre-run fit said at 20 iterations (it put searches at 27% of the extra there).
+- **Why that fit was wrong: the search rate it was fitted to.** Counted on the card, HANG searches 1.013 times a step at BOTH 5 and 20 iterations (152 searches in 150 steps). The registration's figures, counted on this box's
+  CPU float64 path, said 0.91 at 5 and 0.42 at 20. TWIST's 0.107 matches its CPU figure of 0.11, so the CPU count was right for TWIST and wrong for HANG at 20 -- by 2.4x, which is the whole of the fit's error.
+- **NOT ONE COST is the clarification coming true.** TWIST at 20 reads 22.08 ms "a search" against HANG's 4.44. With 0.107 searches a step, TWIST's 2.355 ms a step cannot all be per-search: arm C also removes the ten
+  kernels' dispatch in every prepare round and every iteration, whether they find anything or not. So the search share measures the cost of HAVING the search in the step, as the registration said before the run, and
+  dividing it by the search rate is only "ms a search" where the rate is near one. HANG's own 3.18 -> 4.44 from 5 to 20 iterations is the per-iteration part of the same thing.
+- **FOLD forms no pair in its first 150 steps** (its floor contact comes later) and still pays 2.53 ms a step; DRAPE forms 1,150 and pays 3.53.
+
+**Why it is NOT WEIGHED, and what I think happened.** Every cell came out 26% to 49% faster than H181 and H179 measured, on BOTH arms:
+
+| cell | A now vs H181 | B now vs H181 |
+|---|---|---|
+| HANG 5 | 2.555 vs 3.449, -25.9% | 6.332 vs 12.453, -49.1% |
+| HANG 20 | 7.169 vs 11.803, -39.3% | 13.038 vs 23.679, -44.9% |
+| TWIST 5 | 1.996 vs 3.238, -38.4% | 2.884 vs 4.826, -40.2% |
+| TWIST 20 | 6.406 vs 11.646, -45.0% | 10.063 vs 17.313, -41.9% |
+
+Arm A is the same binding as H181's "off" arm and is 26-45% faster too, so this is not about self-contact. Two candidates, neither tested: (1) **what the arm was interleaved against.** H179's `runSheet` alternates the device
+step with the lab's per-iteration path, which submits far more work a step and reads back; a step awaited behind that queue measures the wait. Here all four arms are device steps. (2) **the run's length.** 24 s against 476 s,
+so the card was cold rather than eight minutes into sustained load. The first would explain a factor; the second would not explain 45% on a GTX 1080. **Until that is settled, no number in H181 or H179 and no number here
+should be compared with the other**, and the shares above -- which are ratios inside this one run and never touch H181's medians -- are the only part that does not depend on it.
+
+**Nothing was changed after the data.** The checks, the bars and the predictions are as registered in the section above; the clarification about what arm C removes was written before the run and is what NOT ONE COST turned out to be.
+
+**Predictions, graded.** A the four checks pass (80%): MISS. B WHERE 5 = SEARCH (70%): HIT. C WHERE 20 = CAPACITY (65%): MISS, it is SEARCH. D ADDS UP (70%): HIT. E TWIST AGREES (60%): HIT. F ONE COST (55%): MISS.
+G ms a search between 4 and 12 (60%): MISS -- 2 of the 4 cells are inside (4.44, 5.01), HANG 5 is 3.18 and TWIST 20 is 22.08. 3 of 7.
+
+**Follow-up:** nedo-arm-mix-reference -- re-grade this round against arm B measured in the same four-arm mix, and settle which of the two candidates moved the times, before any fix is designed on these numbers.
