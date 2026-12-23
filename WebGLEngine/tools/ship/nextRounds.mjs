@@ -6045,6 +6045,13 @@ export const NEXT_ROUNDS = [
         why: "The trim went on for every pilot the same way and silenced five of them. On practice seeds this rule helps them instead: a third of their trainers fly into each other without it.",
     },
     {
+        id: "bomber-ship-hands",
+        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-SHIP-HANDS.md): the two gunners' hands trained in the space battleship, behind the page's regular sight and behind the green one, against three and four fruit fly trainers, three GPU Brain trainers and two jets, all four starts; seeds 12301-12428; not yet flown",
+        what: "The page offers two gunners' hands trained in the battleship and gives them the regular sight. They were trained behind a green one, and no round has flown them.",
+        how: "Registered: thirty-six arms at 128 seeds, no engine or page change; whether trainers are hopeless behind the page's sight, whether the green one makes each hand a fair fight, and with how many fighters, by rules written first.",
+        why: "Picking one of them ends the fight before it starts: on practice seeds three fruit fly trainers bring down 0 and 1 of 128 bombers behind regular, and 41 and 23 behind green.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
