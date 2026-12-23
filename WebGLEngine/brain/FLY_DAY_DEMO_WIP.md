@@ -4982,8 +4982,125 @@ Its first run passed 94 of 95 checks: the failure was the `--python` case above.
 - **M185** swapped JO-A and JO-B in the reader's line of JO-A's output onto JO by subgroup. In the made-up world JO-A gives each of the two 3 synapses, so the swap printed the same line. The gate gained a check on a world where they differ (5 and 3).
 - **M239** made the extract read only the first 600 rows of the transmitter table. The made-up table held the world's cells alone, fewer than 600 rows. It now has 700 rows of other bodies first, as the release's table holds far more bodies than the cells.
 
-That made the gate 96 checks. The second sweep ran all 259 against the gate as committed, in two new copies, with the gate green unmutated in each. **All 259 were red** (130 of 130 and 129 of 129), M185 and M239 each on its new check. Each sweep took about 18 minutes, by its output files' times.
+That made the gate 96 checks. The second sweep ran all 259 against the gate as committed, in two new copies, with the gate green unmutated in each. **All 259 were red** (130 of 130 and 129 of 129), M185 and M239 each on its new check. The two sweeps took 17 and 18 minutes, by their output files' times.
 
 **The note's gates** become 15 with this one (96 checks).
 
 **Not checked by the build:** the extract on the real tables (that is the fetch), and how long it takes on 25 million rows.
+
+### 23.8 The registered read: FEW did not come. The typed JO-A cells make many synapses, and almost none reach the GF
+
+**Said first:** before the read, the fetch's printed line was seen (672 cells, 51,059 edges, 3,282 targets, 0 not in the annotations, 25,568,639 rows read), as were the record's versions, hashes and times (PROVENANCE.md). Nothing else of the file was seen. 23.7's choices were all made before the fetch.
+
+**Done, in order:**
+1. The build was committed (7c4a25e1b), with the 15 note gates green.
+2. The fetch ran once, with nothing else running: 16 s, two extracts of 2.2 s each, the same but for `fetchedAt`. The file, its record and the PROVENANCE.md entry were committed unread (4694f68ad), with the six gates that read PROVENANCE.md green.
+3. The read ran once: `node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aJoAgg] stage 12a′ (section 23): vendor/male-cns/jo-outputs.json, brain/flyDay-stage12a-jo.fetch.json, vendor/male-cns/ear-circuit.json
+FETCH (integrity) HOLDS
+  held   the outputs' annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the outputs' weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the outputs' neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a′'s fetch (fly-day-stage12a-jo, section 23)
+  held   the extract ran twice and gave the same outputs but for fetchedAt (28c1327306f2 | 28c1327306f2)
+  held   the committed outputs are those outputs (28c1327306f2)
+  held   the outputs and 12a's circuit were made from the same three tables
+  held   its cells are every body whose type begins JO- ("JO-", 672 cells)
+  held   they are 12a's circuit's JO cells, the same bodies, types and sides: 672, JO-A 50 and JO-B 88 (21.1) (672 (circuit 672), 50, 88)
+  held   every edge comes from one of its cells, once a pair, and its targets are its edges' targets, each once (51059 edges, 51059 pairs, 3282 targets)
+  held   every edge from a JO cell onto a circuit cell is the circuit's, with its weight, and every circuit edge from a JO cell is here (4545 here, 4545 in the circuit)
+  held   every target that is a circuit cell has the circuit's type, instance, somaSide and rootSide; the counts in the head are the file's (561 such targets)
+THE CELLS: JO-A 50 (L 18, R 32), JO-B 88 (L 59, R 29), the other JO 534 (L 271, R 263); 51059 edges out of them onto 3282 targets (0 not in the annotations)
+FEW (predicted) DID NOT COME: JO-A's output per cell 354.980 (17749 synapses, 50 cells) against JO-B's 252.284 (22201, 88) (predicted: at most half of JO-B's)
+NT-FEW (predicted) CAME: JO-A's cells with no predicted transmitter 0.000 a cell (0, 18 cells) against those predicted acetylcholine 682.500 (17745, 26) (predicted: at most half)
+TYPED (predicted) CAME: JO-A-unclear 0.167 a cell (4, 24 cells) against the typed JO-A cells' 682.500 (17745, 26) (predicted: at most half)
+TOP-JO (predicted) DID NOT COME: JO-A's output onto JO 225 (1.3%), the circuit 137 (0.8%), elsewhere 17387 (98.0%) (predicted: JO the largest of the three)
+B-TYPE (predicted) CAME: JO-B onto the GF (both DNp01s) 695; the largest type JO-B1_a 545 (78.4%); by type JO-B1_a 545, JO-B1_c 148, JO-B3 2 (predicted: one type gives at least half)
+WHAT THE READ CAN SAY (23.3's rules, fixed before the fetch; inferences, not verdicts):
+  reading 3 (JO-A under-built or under-typed in the release) LOSES (FEW did not come)
+  readings 1 and 2 (the male wired unlike the female; the release's JO-A and JO-B not Kim's A and B) GAIN: JO-A makes its synapses, and the targets say where; this read cannot tell the two apart
+  NT-FEW came: the missing transmitter predictions go with missing synapses (under-built cells make no presynapses to predict from: an inference)
+  B-TYPE came: most of JO-B's input to the GF is one type's, which could be cells Kim would call JO-A: a hint toward reading 2, not a test of it
+  there is no verdict and no claim
+BRIER over 6 (FETCH and the five rows): 0.1996 (FETCH 0.95 -> 1, FEW 0.65 -> 0, NT-FEW 0.8 -> 1, TYPED 0.65 -> 1, TOP-JO 0.5 -> 0, B-TYPE 0.4 -> 1)
+REPORTED (23.3; not rows):
+  output per cell, pooled and by side: JO-A 354.980 (L 937.167 over 18 cells, R 27.500 over 32); JO-B 252.284 (L 357.814 over 59 cells, R 37.586 over 29); the other JO 421.522 (L 588.557 over 271 cells, R 249.407 over 263)
+  each JO-A type's output per cell (cells): JO-A-unclear (24) 0.167, JO-A1 (8) 384.250, JO-A2 (13) 778.538, JO-A3 (2) 1818.500, JO-A4 (3) 304.333
+  each JO-B type's output per cell (cells): JO-B-unclear (13) 1.308, JO-B1_a (17) 261.059, JO-B1_b (12) 131.333, JO-B1_c (10) 296.000, JO-B2 (9) 310.111, JO-B3 (12) 311.667, JO-B4_a (3) 522.667, JO-B4_b (12) 425.917
+  each other JO type's output per cell (cells): JO-CA1 (10) 243.100, JO-CA2 (9) 435.444, JO-CL (19) 319.947, JO-CM (30) 437.600, JO-DA (5) 343.600, JO-DP (3) 257.000, JO-ED1 (18) 457.833, JO-ED2_a (38) 466.421, JO-ED2_b (21) 795.000, JO-ED2_c (14) 703.714, JO-EV1 (50) 577.380, JO-EV2 (36) 534.444, JO-EV3 (45) 751.756, JO-EV4 (1) 542.000, JO-EV5 (23) 632.957, JO-EV6 (21) 531.952, JO-FD1 (4) 554.000, JO-FD2 (4) 387.500, JO-FV (70) 268.114, JO-mz (11) 924.636, JO-unclear (102) 35.500
+  cells with no output edge: JO-A 22 of 50 (44.0%), JO-B 7 of 88 (8.0%), the other JO 57 of 534 (10.7%)
+  JO-A's output by class: JO 225 (1.3%), the circuit 137 (0.8%), elsewhere 17387 (98.0%)
+  JO-B's output by class: JO 870 (3.9%), the circuit 2181 (9.8%), elsewhere 19150 (86.3%)
+  the other JO's output by class: JO 6954 (3.1%), the circuit 1344 (0.6%), elsewhere 216795 (96.3%)
+  JO-A onto JO, by subgroup: JO-A 221, JO-B 0, the other JO 4; by target type: JO-A2 171, JO-A3 24, JO-A1 23, JO-A4 3, JO-mz 2, JO-DA 1, JO-EV3 1
+  JO-A's 20 largest target types (synapses, cells reached, share of its output): SAD108 798, 2, 4.5%; SAD097 717, 2, 4.0%; GNG301 711, 2, 4.0%; AN08B007 529, 2, 3.0%; SAD107 521, 2, 2.9%; CB4176 465, 6, 2.6%; CB0307 460, 2, 2.6%; DNg29 414, 2, 2.3%; CB0591 412, 4, 2.3%; SAD103 395, 1, 2.2%; CB3364 379, 3, 2.1%; WED196 370, 1, 2.1%; AVLP609 359, 2, 2.0%; WED190 345, 1, 1.9%; CB4248 323, 5, 1.8%; SAD096 320, 1, 1.8%; CB3024 307, 7, 1.7%; DNg24 301, 2, 1.7%; WED117 301, 7, 1.7%; SAD112_c 292, 2, 1.6%
+  JO-B's 20 largest target types (synapses, cells reached, share of its output): SAD001 991, 10, 4.5%; DNp01 695, 2, 3.1%; AMMC035 691, 9, 3.1%; GNG636 598, 4, 2.7%; CB1076 584, 6, 2.6%; SAD051_b 569, 7, 2.6%; SAD064 560, 6, 2.5%; AMMC034_a 489, 3, 2.2%; SAD051_a 479, 7, 2.2%; SAD057 479, 12, 2.2%; CB0758 413, 4, 1.9%; SAD053 404, 2, 1.8%; DNg29 388, 2, 1.7%; CB2789 386, 4, 1.7%; SAD052 339, 4, 1.5%; AMMC023 336, 4, 1.5%; DNge145 330, 4, 1.5%; WED025 303, 6, 1.4%; CB4094 293, 5, 1.3%; SAD103 279, 1, 1.3%
+  onto the GF 10001, by type: JO-A: JO-A-unclear 1; JO-B: JO-B1_a 27, JO-B1_c 2; the other JO: none
+  onto the GF 10010, by type: JO-A: JO-A2 2; JO-B: JO-B1_a 518, JO-B1_c 146, JO-B3 2; the other JO: JO-CA1 10, JO-CA2 1
+  JO-A by predicted transmitter (cells, output per cell): acetylcholine 26, 682.500; none 18, 0.000; unclear 6, 0.667
+  each JO-A type by predicted transmitter (cells, output per cell): JO-A-unclear: none 18, 0.000; unclear 6, 0.667 | JO-A1: acetylcholine 8, 384.250 | JO-A2: acetylcholine 13, 778.538 | JO-A3: acetylcholine 2, 1818.500 | JO-A4: acetylcholine 3, 304.333
+  the file: 672 cells, 51059 edges, 3282 targets (0 not in the annotations), of 25568639 rows read; fetched 2026-12-23T14:46:35.266500+00:00
+```
+
+**The rows:** FETCH held on all 13 checks. There is no verdict. The numbers are the reader's:
+
+| row | kind | result | the numbers | forecast (23.4) |
+|---|---|---|---|---|
+| FETCH | integrity | HOLDS | all 13 checks; the 4545 edges from JO cells onto 12a's circuit's cells are the circuit's own, with their weights | 95% |
+| FEW | predicted | DID NOT COME | per cell, JO-A 354.980 (17,749 synapses, 50 cells) against JO-B 252.284 (22,201, 88) | 65% |
+| NT-FEW | predicted | CAME | JO-A's 18 cells with no predicted transmitter make 0 synapses; its 26 acetylcholine cells make 682.500 a cell | 80% |
+| TYPED | predicted | CAME | JO-A-unclear 0.167 a cell (4 synapses, 24 cells) against the typed JO-A cells' 682.500 (17,745, 26) | 65% |
+| TOP-JO | predicted | DID NOT COME | JO-A's output onto JO 225 (1.3%), 12a's circuit 137 (0.8%), elsewhere 17,387 (98.0%) | 50% |
+| B-TYPE | predicted | CAME | JO-B onto the GF 695, JO-B1_a's 545 of it (78.4%) | 40% |
+
+**The Brier score:** 0.1996 over six terms (FETCH and the five rows). A forecast of 50% on every term would have scored 0.2500 (computed). TOP-JO's term is 0.25 either way, since its forecast was 50%.
+
+**What the read can say, by 23.3's rules (fixed before the fetch):**
+- **Reading 3** (JO-A under-built or under-typed in the release) **LOSES:** FEW did not come.
+- **Readings 1 and 2** (the male wired unlike the female; the release's JO-A and JO-B not Kim's A and B) **GAIN.** This read cannot tell them apart.
+- **NT-FEW came:** the missing transmitter predictions go with missing synapses. JO-A's 18 cells with no prediction have no output synapse in this table.
+- **B-TYPE came:** one type, JO-B1_a, gives most of JO-B's input to the GF. It could be cells that Kim would call JO-A. That is a hint toward reading 2, not a test of it.
+- There is no verdict and no claim.
+
+**What it says beyond the rules (inferences, labelled as such):**
+- **The release's JO-A is two sets of cells.**
+  - The 26 typed cells (JO-A1 to JO-A4) make 17,745 of JO-A's 17,749 synapses. That is 682.500 a cell, more than JO-B's 252.284.
+  - The 24 JO-A-unclear cells make 4 synapses in all, and 22 of the 50 JO-A cells have no output edge.
+  - 23.3's rule took reading 3 as a statement about JO-A as a whole, and on that it loses. As a statement about the unclear half alone, the numbers fit it: TYPED and NT-FEW came. The rule was fixed before the fetch, and it stands.
+- **12a's ESCAPE miss does not come from too few synapses.** The 26 typed JO-A cells give the two GFs 2 synapses (JO-A2, onto the left GF 10010), and the unclear cells give 1 (onto the right GF 10001). JO-B gives them 695. The typed cells make their synapses, and almost none of them reach the GF.
+- **Their synapses go elsewhere, spread wide.**
+  - 98.0% of JO-A's output goes to bodies that are neither JO cells nor 12a's circuit.
+  - The largest target type, SAD108, takes 4.5% and the 20th, SAD112_c, 1.6%.
+  - By name prefix, counted by code from the list of 20: six SAD types, six CB, three WED, two descending (DNg29, DNg24), and one each of GNG, AVLP and AN.
+  - What these targets do is not asked here (23.6).
+- **JO-A and JO-B share only two of their 20 largest target types:** DNg29 (JO-A 414, JO-B 388) and SAD103 (395 and 279). JO-B's list holds two of the song relay's four types (SAD051_a and SAD051_b) and the GF (DNp01, its second largest). JO-A's holds none of the relay's types and not the GF.
+- **JO-A's synapses onto JO are onto JO-A.** Of its 225 onto JO, 221 are onto JO-A cells (JO-A2 171), 4 onto the other JO, and none onto JO-B.
+- **Every group's output is lopsided by side.**
+  - Per cell, left against right: JO-A 937.167 against 27.500, JO-B 357.814 against 37.586, the other JO 588.557 against 249.407.
+  - Section 23 has no row on sides, and 23.6 left them unweighed. FEW does not turn on them: on each side alone, JO-A's output per cell is more than half of JO-B's (computed from these four numbers).
+  - With 21.11's finding that the left carries most of everything, this fits a right side less complete in the release. This read does not weigh that.
+- **For 12b** (section 22, registered, not built):
+  - Its circuit is 12a's 865 cells. It holds 2.0% of JO-A's output (225 + 137 of 17,749) and 13.7% of JO-B's (870 + 2181 of 22,201), both computed.
+  - A song in 12b would drive the GF through JO-B, as 21.11 said. Most of what both subgroups do in this male lies outside the circuit that 12b models.
+
+**The cost** (23.5 estimated a few minutes an extract, a file of at most a few megabytes, and a sweep under an hour):
+- the fetch took 16 s, with extracts of 2.2 s each;
+- the file is 1.3 MB;
+- the two sweeps took 17 and 18 minutes;
+- nothing was downloaded.
+
+**NOT CHECKED (23.8):**
+- which of readings 1 and 2 is right (23.6). It would take the cells' shapes (the AMMC zones that Kim's names come from) or recordings;
+- whether the typed JO-A cells reach the GF in two steps, through their targets. No path longer than one synapse was counted;
+- the weak synapses that the significant-only table drops (23.6). A JO-A to GF link made only of weak synapses would not be here;
+- electrical synapses (23.6): the tables count chemical synapses only;
+- JO-A's inputs (23.6);
+- what the targets do (23.6). They are reported by name only;
+- whether the right side is under-built (23.6): reported by side, not weighed;
+- JO-A's types by side. The report does not split them, so this read does not show which side the 24 unclear cells are on;
+- how many targets have no type. All 3,282 are in the annotations, and "(untyped)" is in neither list of 20, but the rest was not looked at.
