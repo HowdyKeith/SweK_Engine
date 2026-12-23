@@ -279,7 +279,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-ir94e-runaway-v630",
-        blocker: "OPEN -- runs on the CPU in this sandbox; v630's connectivity file is in the scratch clone of Shiu's repository (never committed).",
+        blocker: "CLOSED 2026-12-22 by H172 (brain/HEAD_TO_HEAD.md): on v630 the port matches all 46 figure values (fig. 3 28 of 28, fig. 5g 18 of 18), so H170's misses were v783. The runaway is a seed-by-seed event (port 1 of 10 and Shiu's code 1 of 10 on v630).",
         what: "H170 could not be weighed because sugar 200 + Ir94e 200 ran away on v783, and strong Ir94e alone pushed whole-brain spikes up ten-fold. Find out whether that is v783 or the model: run the same Ir94e arms on v630 (the connectome Shiu's figures used, with all 21 sugar and 21 bitter neurons) and in Shiu's own Brian2 code on v783, recording whole-brain spikes per seed. Then re-grade fig. 3 against the figure on v630.",
         how: "Load 2023_03_23_connectivity_630_final.parquet and its completeness file through a v630 loader beside flywireData (hash-pinned, outside the tree); reuse tools/ship/headToHead170.mjs's arms and reference tables; the Brian2 side as in H164. Register a per-seed runaway bar (a seed is a runaway above 5x its sugar-alone count) and say beforehand how runaway seeds are treated in the fig. 3 score.",
         why: "H170's fig. 5g match is close to exact, and its fig. 3 bitter half matches; whether the strong-Ir94e misses and the runaway belong to the model or to v783 decides whether the port is Shiu's model on taste as well.",
