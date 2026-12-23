@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "15111f3e265150c626861f6fdbf8203531c2be82",
+ "head": "4abe791a80b14fcdaeb54d6d06782b82ac88e1d9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -207,8 +207,8 @@
    },
    {
     "path": "tools/ship/handGrab-selfcheck.mjs",
-    "bytes": 20869,
-    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+    "bytes": 21054,
+    "sha": "4abe791a80b14fcdaeb54d6d06782b82ac88e1d9"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
@@ -1771,8 +1771,8 @@
    },
    {
     "path": "tools/ship/handGrab-selfcheck.mjs",
-    "bytes": 20869,
-    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+    "bytes": 21054,
+    "sha": "4abe791a80b14fcdaeb54d6d06782b82ac88e1d9"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
