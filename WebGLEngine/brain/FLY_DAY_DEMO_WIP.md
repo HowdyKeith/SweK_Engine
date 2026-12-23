@@ -5104,3 +5104,118 @@ REPORTED (23.3; not rows):
 - whether the right side is under-built (23.6): reported by side, not weighed;
 - JO-A's types by side. The report does not split them, so this read does not show which side the 24 unclear cells are on;
 - how many targets have no type. All 3,282 are in the annotations, and "(untyped)" is in neither list of 20, but the rest was not looked at.
+
+## 24. STAGE 12a″ REGISTRATION: does JO-A reach the Giant Fiber in two steps? (2026-12-23, written after 23.8's read and before any code for it; no input of any GF input has been computed for this; Keith: "register 2 step check and also build 12b")
+
+**Stage 12a″ is defined here, and this reading is mine.** Keith can redirect it.
+
+**Where things stand.**
+- 23.8 found that the release's typed JO-A cells make many synapses, 682.500 a cell, and give the two GFs 2. 98.0% of JO-A's output goes to bodies outside JO and 12a's circuit.
+- 23.8's NOT CHECKED asks whether JO-A reaches the GF in two steps, through its targets. That is this section's question.
+- 12b (section 22) is built as registered, and does not wait on this. 12b's circuit is 12a's cells, so a two-step route outside them is not in its model. 22.3 names inhibition from cells outside 12a's circuit as the first candidate if SAFE misses.
+
+**The question.** Through the GF's direct inputs, how strongly do JO-A and JO-B reach each GF in two steps, and with which sign?
+
+### 24.1 What was read or seen before this registration (said first)
+
+- **23.8's output, whole.** For this section:
+  - JO-A's direct synapses onto the GFs are 3: 2 onto the left (10010), 1 onto the right (10001). JO-B's are 695, and onto the left GF JO-A and JO-B give 668 together (21.11).
+  - JO-A's 20 largest target types include **CB0307 (460), SAD096 (320) and SAD107 (521)**.
+  - JO-B's include **SAD064 (560), SAD053 (404)**, the relay's SAD051_a and SAD051_b, and DNp01 itself (695).
+- **The visual work, read on 2026-11-30 and recalled now from `brain/FLY_VISUAL_INPUTS_WIP.md`** (the same three tables):
+  - **FOLLOW-UP 1:** the GFs' inputs are 1,455 rows from 1,261 cells, 36,735 synapses. By the input cell's transmitter: acetylcholine 23,468 (63.9%), GABA 11,191 (30.5%), glutamate 1,928 (5.2%). Its largest types include SAD064, 1,215 synapses, acetylcholine.
+  - **FOLLOW-UP 2:** the GABAergic input types with at least 200 synapses onto the GFs are SAD073, CL367, AN12B001, GNG300, SAD109, LHAD1g1, SAD091, **CB0307**, AVLP202, IN00A062, **SAD096**, SAD023, CB4179 and **SAD107**.
+  - FOLLOW-UP 2 also weighed what drives those inhibitory inputs, by their synapses onto the GFs. All sensory sources came to 3.7% ("Johnston's organ cells among the top sources of the SAD types"). The largest single sources were LC4, untyped cells, DNg40, SAD051, SAD053, AN19A038 and **JO-A2**.
+  - **So three of JO-A's 20 largest target types are GABAergic inputs of the GF, and JO-A2 is among the largest sources of the GF's inhibitory inputs.** The forecasts in 24.4 lean on this.
+- **`giant-fiber-input-signs.json`: its layout only, looked at for this registration to word FETCH,** as 21.1 did. Only its key names and its entries' field names were printed, no value. It holds:
+  - the two GFs;
+  - FOLLOW-UP 1's totals, its counts by transmitter and by type (`Q3`);
+  - one row for each of the 311 LC input cells (`lcCells`). It has no row for the other input cells.
+- **Not opened for this registration:** `giant-fiber-inhibition.json`, and `jo-outputs.json` beyond its reader's output (23.8).
+- **No code for this exists.** No GF input's total input has been computed for this section.
+
+### 24.2 Fixed choices
+
+- **The GFs:** 12a's two DNp01s, 10001 (right) and 10010 (left).
+- **An input of a GF:** a body with a row onto it in the significant-only weights (FOLLOW-UP 1's definition).
+- **The groups:** JO-A, JO-B and the other JO, by the release's types, as in 23.
+- **One step:** D1(S, g) is group S's synapses onto GF g.
+- **Two steps,** through each input x of g that is not a JO cell:
+  - D2(S, g) = Σ over x of w(x → g) × w(S → x) / in(x), where in(x) is x's input synapses in the table (all its rows). A term with in(x) = 0 is 0.
+  - The unit is synapses onto the GF, each weighted by the share of x's input that S gives. A direct synapse counts 1 in it.
+  - **Why this measure:** it is FOLLOW-UP 2's weighting ("weighted by synapses onto the Giant Fibers"), taken group by group. It puts a two-step path in the same unit as a direct one. It is a proxy from the wiring, not a model of activity.
+- **The sign of a two-step path** is x's predicted transmitter (consensus_nt):
+  - E2 through acetylcholine;
+  - I2 through GABA or glutamate;
+  - O2 through anything else, or none.
+  - D2 = E2 + I2 + O2. Unlike 22.2's rule for the ear's circuit, "none" does not count as exciting here: the intermediates are not sensory cells.
+- **"The GF"** without a side is both GFs summed.
+- **The data:**
+  - S → x: `vendor/male-cns/jo-outputs.json` (23's, committed).
+  - New: `vendor/male-cns/gf-two-step.json`. It holds every input row of the two GFs. For each input cell it gives the annotation (type, instance, somaSide, rootSide, statusLabel), the predicted transmitter, and the cell's input synapses and input rows in the table.
+  - It comes from the same three tables (in scratch, checked by sha256), by a new extract run twice.
+- **The numbers** are floating point; the reader prints them to 3 places.
+
+### 24.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' sha256 against PROVENANCE.md's, all the weights' rows read; the extract run twice and equal but for `fetchedAt`; the record this section's. The inputs: FOLLOW-UP 1's counts (1,455 rows, 1,261 cells, 36,735 synapses); the edges onto the GFs from JO cells are `jo-outputs.json`'s, both ways; those from 12a's circuit cells are `ear-circuit.json`'s, both ways; the inputs agree with `giant-fiber-input-signs.json` on its totals, on its counts by transmitter and by type (`Q3`), and on each of its 311 LC cells (the build settles the fields before the fetch). Every input's in(x) is at least its synapses from JO cells | All hold, or nothing is read |
+| **TWO-A** | JO-A's two-step drive onto the GF, all signs (D2) | Predicted: at least 10 times its direct drive (D1, 3 in 23.8) |
+| **A-INHIB** | JO-A's two-step drive onto the GF, by sign | Predicted: I2 greater than E2 |
+| **B-EXCITE** | JO-B onto the GF | Predicted: D1 + E2 greater than I2 |
+| **SONG-INHIB** | JO-A and JO-B together, onto the left GF (10010) | Predicted: I2 at least a quarter of their D1 onto it (668 in 21.11, so at least 167) |
+| **OUTSIDE** | JO-A's two-step drive onto the GF, by where x is | Predicted: at least half of D2 through cells that are not in 12a's circuit |
+| reported | see below | - |
+
+**Reported, not rows:**
+- D1, E2, I2 and O2 for each group onto each GF;
+- JO-A's and JO-B's 20 largest intermediates by their terms: type, transmitter, cells, synapses from the group, input, and synapses onto each GF;
+- D2 by sign for each JO-A type and each JO-B type;
+- the GFs' inputs by transmitter;
+- how much of each group's D2 passes through 12a's circuit cells, and through which.
+
+**What the read can say** (rules fixed now; inferences, not verdicts):
+- **TWO-A holding** says JO-A reaches the GF far more in two steps than in one. **If it misses,** JO-A has no strong route to the GF in two steps either.
+- **A-INHIB holding, with TWO-A,** says JO-A's two-step route to the GF runs mostly through inhibitory cells. GABA and glutamate are read as inhibitory by inference. As the wiring stands, JO-A would hold the escape neuron back in this male, not drive it. This read cannot say which of 23.8's readings 1 and 2 that fits.
+- **B-EXCITE holding** says JO-B's drive onto the GF is mostly excitatory, with its direct synapses (21.11) at its core.
+- **SONG-INHIB holding** says the song's two subgroups drive the left GF's inhibitory inputs at least a quarter as strongly as they drive the GF directly. 12b's SAFE row is then to be read with it: the inhibition 22.3 names as a candidate is in the wiring, at that size. The report says how much of it 12a's circuit holds.
+- **OUTSIDE holding** says most of JO-A's two-step route lies outside 12a's circuit, and so outside 12b's model.
+- There is no verdict and no claim.
+
+### 24.4 Forecasts (written now, before any code for this)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 93% | A new extract on 12a's tables, checked against FOLLOW-UP 1's counts and three committed files. The risk is a definition of an input that differs from FOLLOW-UP 1's tool |
+| TWO-A | 85% | Three of JO-A's 20 largest targets are GABAergic GF inputs of at least 200 synapses a type (FOLLOW-UP 2). JO-A gives them 1,301 synapses (computed). A tenth of each type's input from JO-A would make about 20 apiece |
+| A-INHIB | 70% | The same three, and JO-A2 among the largest sources of the GF's inhibitory inputs. None of the largest input types that FOLLOW-UP 1 lists is among JO-A's 20 largest targets |
+| B-EXCITE | 95% | JO-B's direct 695 alone. JO-B also reaches SAD064, a cholinergic GF input of 1,215 |
+| SONG-INHIB | 25% | FOLLOW-UP 2 put every sensory source together at 3.7% of the GABAergic drive, about 414 weighted synapses onto both GFs (computed from 11,191). The row asks 167 from JO-A and JO-B onto the left GF alone |
+| OUTSIDE | 95% | JO-A gives 12a's circuit cells 137 synapses in all (23.8), and none of FOLLOW-UP 2's 14 inhibitory types is a type of 12a's circuit |
+
+**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone.
+
+### 24.5 The build (after Keith says go), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsGfTwoStepExtract.py`: the extract (24.2);
+  - `brain/flyGfTwoStep.mjs`: the measures, the rows, the readings, the Brier score and FETCH;
+  - `tools/flyGfTwoStepFetch.mjs`: it hashes the tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file and writes the record;
+  - `tools/flyDayStage12aTwoAgg.mjs <inputs> <record>`: the one reader, committed before the fetch. It reads `jo-outputs.json`, `ear-circuit.json` and `giant-fiber-input-signs.json` from their places;
+  - `tools/ship/flyGfTwoStep-selfcheck.mjs`: the pure gate, on made-up tables, never the release's. It also checks this section's words;
+  - `tools/flyGfTwoStepSweep.mjs`: its mutation sweep.
+- **Then the fetch,** from the tables in scratch, checked by sha256. The file, its record and the PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aTwoAgg.mjs vendor/male-cns/gf-two-step.json brain/flyDay-stage12a-two.fetch.json`, once, as 24.8.
+- **Cost:** nothing downloaded. Seconds an extract. The file well under a few megabytes (1,261 cells). The sweep under an hour.
+- **The note's gates** gain this one.
+
+### 24.6 NOT CHECKED (planned)
+
+- **Paths of three steps or more.** For example JO-B → the relay → an inhibitory input → the GF: FOLLOW-UP 2 named SAD051 and SAD053 among the inhibitors' largest sources.
+- **The sign.** GABA and glutamate are read as inhibitory and acetylcholine as exciting, by inference. The transmitters are predictions.
+- **The measure.** A share of a cell's input is not a share of its drive. It leaves out each cell's threshold, its other inputs' activity and timing. It is not a model.
+- **Electrical synapses,** and the weak synapses that the significant-only table drops.
+- **What the intermediates do.** They are reported by name only.
+- **Which of 23.8's readings 1 and 2 is right.**
+- **The female's two-step paths.** Kim et al. counted direct synapses.
