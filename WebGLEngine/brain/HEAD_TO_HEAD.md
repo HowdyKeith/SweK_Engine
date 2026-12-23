@@ -8708,3 +8708,62 @@ should be compared with the other**, and the shares above -- which are ratios in
 G ms a search between 4 and 12 (60%): MISS -- 2 of the 4 cells are inside (4.44, 5.01), HANG 5 is 3.18 and TWIST 20 is 22.08. 3 of 7.
 
 **Follow-up:** nedo-arm-mix-reference -- re-grade this round against arm B measured in the same four-arm mix, and settle which of the two candidates moved the times, before any fix is designed on these numbers.
+
+## Round H184, REGISTERED 2026-12-23 -- what moved the device step's times: the arms beside it, the length of the run, or the card's heat?
+
+**Why.** H183 is NOT WEIGHED because the same binding -- the resident step with self-contact on, pairs on the device, the tiled network -- read 26% to 49% faster than H181 and H179 timed it, the no-contact arm included, so none of
+the three rounds can be compared with the others. The references and what each was measured IN, read out of their own records on 2026-12-23:
+
+| cell | reference ms | from | steps | what it was interleaved with, and that arm's own median |
+|---|---|---|---|---|
+| HANG 5 | 12.453 | H181 | 300 | the lab's per-iteration path, 34.82 ms a step |
+| HANG 20 | 23.679 | H181 | 300 | the same path, 63.27 |
+| TWIST 5 | 4.826 | H181 | 300 | the same path, 6.32 |
+| TWIST 20 | 17.313 | H179 | 300 | the same path, 30.66 |
+
+H183 read 6.332, 13.038, 2.884 and 10.063 for the same four, over 150 steps, interleaved with three other device steps (2.56 to 7.17 ms each). So four things differ at once: **the arms beside it**, **the number of steps**,
+**how hot the card was** (24 s against 478 s of work) and **the contact module's edge form** (H182's "cross" here, "gram" there). This round changes them one at a time.
+
+**The instrument.** `nedoResident.mjs` gains `stampSteps` (H184): the GPU's own clock is held around the step's one compute pass with `timestamp-query`, resolved into a buffer inside the SAME command buffer, and read back once
+after the run, so no step waits on it. Wall clock around the step's awaited map cannot tell waiting from slow execution; this can. Rehearsed on this box's emulated GPU (google / swiftshader) 2026-12-23: the stamped and
+unstamped arms give identical trajectories (0 m) and medians within 1.2% (338 against 342 ms); the probe refuses the indirect dispatch and a device without the feature, by name; Dawn refuses a resolve offset of 16 bytes, so
+each step's pair of stamps gets a 256-byte block. On a software device the magnitude is not a GPU number (gfx/gpuTimer.mjs's rule) and the rehearsal claims nothing about it.
+
+**What runs.** On Greener's GTX 1080 through the peer runner. Four cells, HANG and TWIST at 5 and at 20 iterations -- H183's four pairless cells. In every mix the arm under test is the same binding and starts from rest:
+self-contact on, pairs on the device, capacity 2,048, the tiled network, 300 steps, stamped. The mixes:
+- **ALONE** -- nothing else runs. The baseline.
+- **GRAM** -- alone, with H181's edge form instead of H182's. Isolates the module.
+- **PAIR** -- interleaved with one device step with self-contact off, one step each in turn. H183's A and B.
+- **QUAD** -- interleaved with H183's other three arms (off, no-search, capacity 16). H183's own mix.
+- **LAB** -- interleaved with the lab's per-iteration path with H181's edge form (H177's "LT" arm). H181's and H179's own mix.
+- **LATE** -- ALONE again, after a load phase of 180 s of continuous device steps, so the card has been working for minutes.
+One more run a cell, ALONE unstamped, says what the instrument costs. Medians are reported over all 300 steps, over the first 150 and over the last 150, with the searches a step in each half, so a run's own length is visible.
+
+**Validity checks, registered before the run.** Any one failing makes the round NOT WEIGHED.
+1. The adapter is real hardware, not a software rasteriser.
+2. Every arm of every mix ran its full steps, finite, with the pins on target at every step.
+3. **The mixes differ only in timing.** The arm under test ends every one of its first 150 steps bit-for-bit where it ends in ALONE, in GRAM, PAIR, QUAD, LAB and LATE alike. (Rehearsed here: the two edge forms give identical
+   steps on a sheet that forms no pair, 0 m.)
+4. **The instrument changes nothing.** The stamped and unstamped ALONE arms end every step in the same place, and their medians over 300 steps differ by at most 10%.
+5. The load phase ran at least 180 s and at least 1,000 steps.
+
+**The bars, registered before the run.** `spread` is a cell's largest median across ALONE, PAIR, QUAD and LAB divided by its smallest, over all 300 steps. A part reads YES when at least 3 of the 4 cells say so.
+- **MIX MOVES IT:** spread is at least 1.3.
+- **LAB IS H181's:** LAB's 300-step median is within 30% of the cell's reference above.
+- **QUAD IS H183's:** QUAD's first-150 median is within 30% of H183's arm B above.
+- **LATER COSTS MORE:** ALONE's last-150 median is at least 1.2 times its first-150.
+- **HEAT MOVES IT:** LATE's 300-step median differs from ALONE's by at least 1.2 times, either way.
+- **WAITING, NOT SLOWER:** the GPU-side median varies by at most 1.15 times across ALONE, PAIR, QUAD and LAB while the wall median varies by at least 1.3 times. NOT RUN where the device offers no timestamp-query.
+- **THE FORM IS FREE:** GRAM's 300-step median is within 10% of ALONE's.
+No fix and no re-grade is in this round: which number H183's shares should be tied to follows from what this finds, and that is a round of its own.
+
+**Predictions (made before the run).**
+A. the five checks pass: 70%.
+B. MIX MOVES IT: 85%.
+C. LAB IS H181's: 70%.
+D. QUAD IS H183's: 75%.
+E. LATER COSTS MORE: 45%.
+F. HEAT MOVES IT: 25%.
+G. WAITING, NOT SLOWER: 65%.
+H. THE FORM IS FREE: 85%.
+I. ALONE's 300-step median is within 30% of H183's arm B (that is, the partner arms explain most of the gap): 60%.

@@ -34,6 +34,9 @@ import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from
 import { pairConstants, withEdgeForm } from "./clothPairsWgsl.mjs";
 import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
 import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
+import { timestampWrites, elapsedFrom } from "../../gfx/gpuTimer.mjs";
+
+const TS_STRIDE = 256;   // resolveQuerySet's destination offset alignment
 import { PAIRS_WGSL, PAIRS_ENTRIES, PWG, WK_HEAD, contactWgslOnDevice, packSearch, searchUniforms, searchPlan, prWords, wkWords } from "./nedoResidentPairs.mjs";
 
 export const SWG = 64;
@@ -483,6 +486,17 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             plan = searchPlan(n, near.E, dcap).map(([e, k]) => [DP.S[e], Math.max(1, Math.ceil(k / PWG))]);
         };
         if (onDevice) deviceBuffers(opts.pairCapacity || 2048);
+        // stampSteps (H184): hold the GPU's own clock around the step's one compute pass, for this many submissions. The query set is
+        // resolved into a buffer inside the SAME command buffer, so no step waits on it: readStamps() maps it once, after the run.
+        // Without it the step's time is wall clock around an awaited map, which includes waiting behind whatever else was submitted.
+        const stampN = Math.max(0, Math.floor(opts.stampSteps || 0));
+        if (stampN && !(gpu.features && gpu.features.has && gpu.features.has("timestamp-query"))) throw new Error("nedoResident: stampSteps needs a device with timestamp-query");
+        if (stampN && !direct) throw new Error("nedoResident: stampSteps needs the direct dispatch (one pass a step)");
+        const qs = stampN ? gpu.createQuerySet({ type: "timestamp", count: 2 * stampN }) : null;
+        // resolveQuerySet's destination offset must be a multiple of 256 (measured 2026-12-23: Dawn refuses 16 by name), so each
+        // step's pair of timestamps gets a 256-byte block and only its first 16 bytes are written.
+        if (stampN) B.ts = mk(TS_STRIDE * stampN, BufferUsage.QUERY_RESOLVE | R);
+        let stampAt = 0;
         const groups = (e) => Math.max(1, Math.ceil(e / SWG));
         let lastX = null, expected = null, loaded = false;
 
@@ -531,7 +545,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             if (onDevice && !once) searchPairs(pass, "d_iter");
             run(pass, "k_clear", 1);
         };
-        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0 };
+        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0 };
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -588,11 +602,13 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                             if (again) { enc.copyBufferToBuffer(B.bs, 0, B.st, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.bi, 0, B.inp, 0, 4 * (9 * n + 4)); }
                             else { enc.copyBufferToBuffer(B.st, 0, B.bs, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.inp, 0, B.bi, 0, 4 * (9 * n + 4)); }
                         }
-                        const pass = enc.beginComputePass();
+                        const stamping = qs !== null && stampAt < stampN;
+                        const pass = enc.beginComputePass(stamping ? { timestampWrites: timestampWrites(qs, 2 * stampAt, 2 * stampAt + 1) } : undefined);
                         run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
                         if (onDevice && (forced || again)) searchPairs(pass, "d_force");
                         for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
                         pass.end();
+                        if (stamping) { enc.resolveQuerySet(qs, 2 * stampAt, 2, B.ts, TS_STRIDE * stampAt); stampAt++; stats.stamped = stampAt; }
                         enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
                         if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 4 * WK_HEAD);
                         gpu.queue.submit([enc.finish()]); stats.submissions++;
@@ -658,6 +674,18 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                 return state;
             },
             // devicePairs: the packed pair buffer as the device holds it ({ count, cap, data }, packContact's layout at the capacity).
+            // The GPU's own nanoseconds for each stamped step's pass, oldest first. One map, after the run, so it perturbs no step.
+            async readStamps() {
+                if (!qs) throw new Error("nedoResident: readStamps is for stampSteps");
+                if (!stampAt) return [];
+                const buf = mk(TS_STRIDE * stampAt, BufferUsage.COPY_DST | BufferUsage.MAP_READ), enc = gpu.createCommandEncoder();
+                enc.copyBufferToBuffer(B.ts, 0, buf, 0, TS_STRIDE * stampAt); gpu.queue.submit([enc.finish()]);
+                await buf.mapAsync(MapMode.READ);
+                const raw = new BigUint64Array(buf.getMappedRange().slice(0, TS_STRIDE * stampAt)); buf.unmap(); buf.destroy();
+                const out = [], per = TS_STRIDE / 8;
+                for (let k = 0; k < stampAt; k++) out.push(elapsedFrom([raw[per * k], raw[per * k + 1]]));
+                return out;
+            },
             async readPairs() {
                 if (!onDevice) throw new Error("nedoResident: readPairs is for devicePairs");
                 const words = prWords(n, dcap), buf = mk(4 * words, D | BufferUsage.MAP_READ), enc = gpu.createCommandEncoder();
@@ -678,7 +706,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                 loaded = false;
                 return Float64Array.from((await readBack([[B.inp, 0, 3 * n]], 3 * n)).subarray(0, 3 * n));
             },
-            destroy() { for (const b of Object.values(B)) if (b) b.destroy(); sims.delete(this); },
+            destroy() { for (const b of Object.values(B)) if (b) b.destroy(); if (qs) qs.destroy(); sims.delete(this); },
         };
     }
     return { bind, destroy() { wbuf.destroy(); } };
