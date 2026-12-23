@@ -68,7 +68,7 @@ export function textOf(baked) {
 export function summary(baked) {
     const rows = [];
     for (const [k, e] of Object.entries(baked.episodes)) {
-        const ep = { frames: e.masks.map((m) => ({ caught: !!(m & 1), mover: !!(m & 2), home: !!(m & 4), atFood: !!(m & 8) })) }, tl = A.timelineOf(ep);
+        const ep = { frames: e.masks.map((m) => ({ caught: !!(m & A.MASK.caught), mover: !!(m & A.MASK.mover), home: !!(m & A.MASK.home), atFood: !!(m & A.MASK.atFood) })) }, tl = A.timelineOf(ep);
         rows.push(`${k.padEnd(6)} ${String(e.ticks).padStart(3)} ticks  ${JSON.stringify(tl.counts)}  episode ${e.hash}  timeline ${tl.hash}${e.units ? "  (42 cells)" : ""}`);
     }
     return rows;

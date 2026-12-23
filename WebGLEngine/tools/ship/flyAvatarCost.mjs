@@ -19,6 +19,8 @@ import { parseOrExit } from "./cliArgs.mjs";
 export const WINDOWS = 9, FRAMES = 20, LIMIT_MS = 6, SIZE = 192, REF_SIZE = 64;
 export const DEFAULT_RUNS = 30, MAX_RUNS = 200;   // the registered spread is 30 consecutive readings; the tool takes 1 to 200
 /** The number of readings to take for `--runs v` (undefined: the default), or null when v is not a whole number from 1 to MAX_RUNS. */
+/** A reading is red when its worst state is OVER the limit (a reading of exactly the limit is not). */
+export const isRed = (r) => r.worst > r.limit;
 export const runsOf = (v) => { const r = v === undefined ? DEFAULT_RUNS : v; return Number.isInteger(r) && r >= 1 && r <= MAX_RUNS ? r : null; };
 
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
@@ -44,7 +46,7 @@ export function readCost({ FB, FP, now = () => performance.now() }) {
 export function spread(read, runs) {
     const rows = [], per = {};
     for (let k = 0; k < runs; k++) {
-        const r = read(); rows.push({ k: k + 1, worst: r.worst, ref: r.ref, red: r.worst > r.limit });
+        const r = read(); rows.push({ k: k + 1, worst: r.worst, ref: r.ref, red: isRed(r) });
         for (const [s, v] of Object.entries(r.states)) (per[s] = per[s] || []).push(v.ratio);
     }
     const ratios = Object.fromEntries(Object.entries(per).map(([s, a]) => [s, { min: Math.min(...a), max: Math.max(...a), over: Math.max(...a) / Math.min(...a) }]));
@@ -58,7 +60,7 @@ if (RUN) {
     if (runs === null) { console.error(`flyAvatarCost: --runs is a whole number from 1 to ${MAX_RUNS}`); process.exit(2); }
     const FB = await import("../../render/flyBody.mjs"), FP = await import("../../render/flyPaint.mjs");
     let n = 0;
-    const out = spread(() => { const r = readCost({ FB, FP }); console.log(`run ${String(++n).padStart(2)}: ${r.worst.toFixed(2)} ms worst, reference ${r.ref.toFixed(3)} ms${r.worst > r.limit ? "  RED" : ""}`); return r; }, runs);
+    const out = spread(() => { const r = readCost({ FB, FP }); console.log(`run ${String(++n).padStart(2)}: ${r.worst.toFixed(2)} ms worst, reference ${r.ref.toFixed(3)} ms${isRed(r) ? "  RED" : ""}`); return r; }, runs);
     console.log(`[flyAvatarCost] ${out.red} of ${runs} readings red against ${LIMIT_MS} ms`);
     for (const [s, v] of Object.entries(out.ratios)) console.log(`  ${s.padEnd(8)} ratio to the reference ${v.min.toFixed(1)} to ${v.max.toFixed(1)}  (largest over smallest ${v.over.toFixed(3)})`);
     console.log(`[flyAvatarCost] the widest ratio spread over the nine states: ${out.worstOver.toFixed(3)}`);
