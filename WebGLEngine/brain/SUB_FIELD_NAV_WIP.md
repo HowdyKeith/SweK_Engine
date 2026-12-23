@@ -3620,3 +3620,26 @@ DEV (17 clear seeds): 13 reached with 20 m, 15 with each of the longer looks, no
 **What this does not say.** One drawn ridge a sea; a perfect fix; reading error that does not grow with distance.
 
 **What it leaves open.** `nav-floor-look-ahead` is closed. New: **`nav-climb-into-ice`**.
+
+## FOLLOW-UP 46 [SERIES B]: A RIDGE IN THE SUB AQUARIUM (Keith, 2026-12-23: "and do all 4."; round 3 of that request, the better navigation where it can be watched; it also tries backlog `nav-climb-into-ice`; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is built.** The tank of `sub-aquarium.html` has a flat floor at 50 m. With the navigation sea on, the page gets a choice of floor: flat (as now, bit for bit) or a RIDGE across the whole width near the middle of the 500 m length: Gaussian along the length (sigma 22 m, FOLLOW-UP 34's), crest 15 to 24 m deep, its line wandering a few metres, 50 m deep again by the ends. With the ridge every sub's depth target is held off the floor as in FOLLOW-UP 45: 10 m over the shallowest reading under it and every 20 m ahead out to the look, 3 m within 40 m of a courier's goal. A goal is only drawn where it is at least 3 m above the floor. A hull that touches the floor is lost and put back, as every other loss in the tank.
+
+**The ice rule (new).** A berg or a ship the floor will not let the vessel pass under is planned ROUND: it counts as full depth when its keel plus the 5.6 m clearance is deeper than the shallowest floor less 10 m at the nine points of its disc grown by the look. Without the rule the plan asks only whether the keel is shallower than the present depth and the goal's.
+
+**The run.** Four arms: `blind` (nothing holds the subs off the floor), `look20`, `look40`, `look40+ice`. **HELD46: tank seeds 46001 to 46024**, each a sea, a ridge and 6 couriers (the plan-ahead arm, the PD autopilot, fleet avoidance and turning away on, no current), 600 s of tank time. 96 tanks, **flown ONCE** after the code and its gate are sabotaged. DEV is seeds 1 to 6, a sanity run and NOT a result; what may change on it is only the ridge's shape if no route is left (more than one courier in five without a route), written here.
+
+**Verdicts.**
+* **THE RIDGE MATTERS** = `blind` loses at least 24 subs on the floor (one a tank).
+* **LOOKING SAVES BOATS** = `look40` loses at most half as many as `look20`, and fewer in more tanks than it loses more in, by an exact two-sided sign test at 5 percent.
+* **THE ICE RULE HELPS** = `look40+ice` has fewer contacts with obstacles than `look40` in more tanks than the other way round by the same test, AND at least 0.95 of its arrivals.
+* **What the page uses** = `look40+ice` if THE ICE RULE HELPS, else `look40`. The 20 m look stays on the page as the second choice, so the two can be compared by eye.
+
+**Predictions (moving nothing).**
+* **T1**: THE RIDGE MATTERS. 95 percent.
+* **T2**: `look40` loses at most 3 subs in all 24 tanks. 65 percent.
+* **T3**: LOOKING SAVES BOATS. 60 percent.
+* **T4**: THE ICE RULE HELPS. 45 percent.
+* **T5**: `look40` arrives at least as often as `look20`. 60 percent.
+
+**What a result would not say.** The PD autopilot flew it; a network or fly pilot follows a depth target less closely. Contact with ice is counted and not punished in the tank, so a courier goes on after it.
