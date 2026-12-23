@@ -76,6 +76,8 @@
 // ui/modelPicker.js this round for exactly this reuse) rather than a third copy.
 import { gltfToMeshInput, computeFit, fitDistance, loadGLTF } from "./tools/krbn/glbMesh.js";
 import { mountModelPicker } from "./ui/modelPicker.js";
+import { attachAiSignals } from "./ui/avatarSignals.mjs";
+import { rigLook, applyMorphs, morphNamesOf, ORB_HUES } from "./ui/avatarFeelings.mjs";
 
 const q = new URLSearchParams(location.search);
 let GLB = (q.get("glb") || "RobotExpressive").replace(/[^A-Za-z0-9_.-]/g, "");   // no traversal into GPU_Assets
@@ -131,14 +133,35 @@ function draw() {
 async function loadAvatar(src, label) {
   loadErr = "";   // a NEW attempt clears any previous one -- see draw()'s own note on why this has to be sticky
   say("loading " + label + "…");
-  let newMesh;
+  let newMesh, gltf;
   try {
-    const gltf = await loadGLTF(src, GLTFLoader);
-    newMesh = gltfToMeshInput(gltf, THREE);     // skinned, posed, Z-up, sanitised -- one shared implementation
+    gltf = await loadGLTF(src, GLTFLoader);
+    newMesh = poseFor(gltf);     // skinned, posed, Z-up, sanitised -- one shared implementation
   } catch (e) { loadErr = "could not load " + label + ": " + (e && e.message ? e.message : e); say(loadErr, true); return; }
 
-  mesh = newMesh; GLB = label;
+  mesh = newMesh; GLB = label; model = gltf;
   fit = computeFit(mesh);
+  t = 0;
+  buildScene();
+  draw();
+}
+
+// 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs): the model's own face and the middle of its clip, drawn in the feeling's ink. The ink
+// is there because a face is a few strokes at panel size. One redraw per change; a pencil frame is too dear for a moving mouth, so a
+// voice shows nothing here. The FIT stays the idle pose's, so a raised arm does not shrink the figure.
+let model = null, feeling = null;
+function poseFor(gltf) {
+  const look = rigLook(feeling, morphNamesOf(gltf.scene), (gltf.animations || []).map((a) => a.name));
+  applyMorphs(gltf.scene, look.morphs);
+  return gltfToMeshInput(gltf, THREE, look.clip >= 0 ? gltf.animations[look.clip] : null);
+}
+attachAiSignals({ feeling(f) {
+  feeling = f; if (!model || !K) return;
+  if (f) t = 0;   // face the viewer; the turntable carries on from there
+  try { mesh = poseFor(model); buildScene(); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); }
+} });
+
+function buildScene() {
   // *** DRAWN SMALL IS NOT DRAWN THE SAME, AND SETTING IT WRONG LOOKS EXACTLY LIKE SETTING IT RIGHT. ***
   // RobotExpressive is 3349 strokes; in a 143px panel a 3234-triangle mesh puts several crease lines inside
   // every few pixels and they merge into a smudge. Krbn's own stage-3 `abstraction.minFeaturePx` ("drop
@@ -158,9 +181,7 @@ async function loadAvatar(src, label) {
   scene = new K.Scene({ svg: { background: "#f4f1ea" }, light: { direction: [-0.4,-0.5,-0.7] },
                         style: { wobble: 0.4 }, abstraction: { minFeaturePx: 14 } });
   scene.add(new K.Mesh(mesh)).setImportance(0.45, { role: "subject" })
-       .style({ weight: 1.1, hatch: { mode: "cross", angle: 20, spacingPx: 9, field: true } });
-  t = 0;
-  draw();
+       .style({ ...(feeling in ORB_HUES ? { color: `hsl(${ORB_HUES[feeling]} 85% 32%)` } : {}), weight: 1.1, hatch: { mode: "cross", angle: 20, spacingPx: 9, field: true } });
 }
 
 (async function boot() {

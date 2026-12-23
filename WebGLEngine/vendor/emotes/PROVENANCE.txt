@@ -1,0 +1,17 @@
+emotes -- vendored (its character and body clips)
+https://github.com/kevintngo/emotes
+author: Kevin Ngo (kevintngo)
+
+Recorded 2026-12-22, from a clone of the upstream at commit f5ee4b27edd63a7b7bd450a7afa5f62786d7ede6.
+
+TAKEN, UNCHANGED (each file is the upstream's blob, checked with git hash-object):
+  pack/Emotes.glb      11,526,892 bytes  sha256 fa8ce727a9359f5ee28fc3fbce99feb2a7080e466f5854e894e4e3ded6cdc4f2
+  pack/catalog.json        28,148 bytes  sha256 cdeeea443723163331773854a8ffc321c0a2a6f3ad3c98c03143fc978bdc4759
+
+Emotes.glb holds one character (53 joints, no textures) and 36 body clips at 60 Hz; catalog.json names them, 30 emotes, six of them pairs.
+
+NOT TAKEN: the rest of the repository (336 MB, mostly Unreal and Blender files), the props, the guides and the examples. Upstream's
+THIRD_PARTY.txt is not taken either: it carries three.js's licence for their bundled viewer, and nothing here embeds three.
+
+EVIDENCE:
+  - LICENSE reads "MIT License / Copyright (c) 2026 Kevin Ngo", copied from the upstream root.

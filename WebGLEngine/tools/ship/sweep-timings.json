@@ -3200,7 +3200,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": 1285,
   "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
   "tools/ship/visiAvatar-selfcheck.mjs": 3636,
-  "tools/ship/aiFeeling-selfcheck.mjs": 2720
+  "tools/ship/aiFeeling-selfcheck.mjs": 2720,
+  "tools/ship/avatarBodies-selfcheck.mjs": 6770
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6282,7 +6283,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": 0,
   "tools/ship/spriteStackPRun-selfcheck.mjs": 0,
   "tools/ship/visiAvatar-selfcheck.mjs": 0,
-  "tools/ship/aiFeeling-selfcheck.mjs": 0
+  "tools/ship/aiFeeling-selfcheck.mjs": 0,
+  "tools/ship/avatarBodies-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9364,7 +9366,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
   "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
   "tools/ship/visiAvatar-selfcheck.mjs": "2026-12-23T17:17:55.029Z",
-  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z"
+  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z",
+  "tools/ship/avatarBodies-selfcheck.mjs": "2026-12-23T21:52:58.670Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12422,7 +12425,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": 600000,
   "tools/ship/spriteStackPRun-selfcheck.mjs": 600000,
   "tools/ship/visiAvatar-selfcheck.mjs": 60000,
-  "tools/ship/aiFeeling-selfcheck.mjs": 60000
+  "tools/ship/aiFeeling-selfcheck.mjs": 60000,
+  "tools/ship/avatarBodies-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15499,7 +15503,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": true,
   "tools/ship/spriteStackPRun-selfcheck.mjs": true,
   "tools/ship/visiAvatar-selfcheck.mjs": true,
-  "tools/ship/aiFeeling-selfcheck.mjs": true
+  "tools/ship/aiFeeling-selfcheck.mjs": true,
+  "tools/ship/avatarBodies-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18940,7 +18945,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": 1285,
   "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
   "tools/ship/visiAvatar-selfcheck.mjs": 3636,
-  "tools/ship/aiFeeling-selfcheck.mjs": 2720
+  "tools/ship/aiFeeling-selfcheck.mjs": 2720,
+  "tools/ship/avatarBodies-selfcheck.mjs": 6770
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21918,7 +21924,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
   "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
   "tools/ship/visiAvatar-selfcheck.mjs": "2026-12-23T17:17:55.029Z",
-  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z"
+  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z",
+  "tools/ship/avatarBodies-selfcheck.mjs": "2026-12-23T21:52:58.670Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36186,6 +36193,9 @@
   ],
   "tools/ship/aiFeeling-selfcheck.mjs": [
    2720
+  ],
+  "tools/ship/avatarBodies-selfcheck.mjs": [
+   6770
   ]
  },
  "contended": {
@@ -39164,7 +39174,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": false,
   "tools/ship/spriteStackPRun-selfcheck.mjs": false,
   "tools/ship/visiAvatar-selfcheck.mjs": false,
-  "tools/ship/aiFeeling-selfcheck.mjs": false
+  "tools/ship/aiFeeling-selfcheck.mjs": false,
+  "tools/ship/avatarBodies-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42246,7 +42257,8 @@
   "tools/ship/spriteStackP-selfcheck.mjs": "alone",
   "tools/ship/spriteStackPRun-selfcheck.mjs": "alone",
   "tools/ship/visiAvatar-selfcheck.mjs": "alone",
-  "tools/ship/aiFeeling-selfcheck.mjs": "alone"
+  "tools/ship/aiFeeling-selfcheck.mjs": "alone",
+  "tools/ship/avatarBodies-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

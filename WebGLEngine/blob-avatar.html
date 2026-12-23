@@ -57,6 +57,8 @@ import { selectBackend } from "./physics/backend.js";
 import { makePhysicsDebris, addGround, readDebris, applyXf } from "./fx/fracture/debrisPhysics.js";
 import { marchScalarField } from "/simulation/MarchingCubes.js";
 import { makeOrbitControls, attachOrbit } from "./ui/touchCamera.js";
+import { attachAiSignals } from "./ui/avatarSignals.mjs";
+import { BLOB_LOOKS, createTintFade } from "./ui/avatarFeelings.mjs";
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 function resize() { cv.width = innerWidth; cv.height = innerHeight; } addEventListener("resize", resize); resize();
 
@@ -70,6 +72,14 @@ document.getElementById("persona").onclick = () => { pIdx = (pIdx + 1) % 3; av.p
 const brainInfer = (typeof window.__swekBrainInfer === "function") ? window.__swekBrainInfer : null;
 const driver = makeAvatarDriver(av, { infer: brainInfer, mood: 0.6 });
 let autonomous = true;
+// 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs): a move at the start, the driver's mood held where the feeling puts it and handed
+// back after, and the persona's colour turned to the feeling's. A material skin keeps its own colours. A voice pulses the head.
+let ownMood = null; const aiTint = createTintFade();
+const ai = attachAiSignals({ feeling(f) {
+  const look = BLOB_LOOKS[f];
+  if (look) { if (ownMood === null) ownMood = driver.mood; if (look.move) av.react(look.move); }
+  else if (ownMood !== null) { driver.mood = ownMood; ownMood = null; }
+} });
 const autoBtn = document.createElement("button"); autoBtn.id = "autoBtn";
 autoBtn.style.cssText = "position:fixed;right:14px;top:52px;z-index:3;background:rgba(16,22,36,.92);color:#9be15d;border:1px solid #2a6a4a;border-radius:20px;padding:9px 15px;font:600 12px ui-monospace,monospace;cursor:pointer;";
 document.body.appendChild(autoBtn);
@@ -146,8 +156,10 @@ let last = performance.now();
 function frame() {
   const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
   orbit.autospin(dt, 0.14);
+  if (ai.feeling) driver.mood = BLOB_LOOKS[ai.feeling].mood;
   if (autonomous) { const chose = driver.step(dt); if (chose) document.getElementById("sub").textContent = (brainInfer ? "GPU brain chose: " : "chose: ") + chose.replace(/([A-Z])/g, " $1").toLowerCase() + " \u00b7 mood " + driver.mood.toFixed(2); }
   const balls = av.step(dt);
+  if (ai.talking) balls[1].r += 0.09 * Math.abs(Math.sin(now / 95));
   const shoulder = balls[3].p;                                   // right arm = the shoulder the limb grows from
   const th = detectThreat(threats, shoulder, 6);
   const tOut = tent.step(dt, shoulder, th);
@@ -165,7 +177,8 @@ function frame() {
   const az = orbit.st.az, el = orbit.st.el, d = orbit.st.dist, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
   const proj = (x, y, z) => { let X = x * ca + z * sa, Z = -x * sa + z * ca, Y = y * ce - Z * se, Zc = y * se + Z * ce; const persp = 3.0 / (d - Zc); return [W / 2 + X * S * persp, H / 2 - Y * S * persp, Zc]; };
   lastMesh = mesh;
-  const tint = av.personaTint(), L = [0.4, 0.75, 0.5], tris = [];
+  const felt = aiTint(ai.feeling, dt); document.body.dataset.felt = felt.k.toFixed(2) + " " + driver.mood.toFixed(2);
+  const tint = av.personaTint().map((c, i) => c + (felt.rgb[i] - c) * felt.k * 0.85), L = [0.4, 0.75, 0.5], tris = [];
   const src = [];
   if (pBodies && pWorld) {                        // shattered, real solver: collide + settle
     pWorld.step(Math.min(dt, 1 / 30), 1); shatterT += dt;

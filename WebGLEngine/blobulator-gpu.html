@@ -124,6 +124,8 @@ import { createJoltBackend } from "/physics/jolt/joltLoader.js";
 let useJolt = false, joltBackend = null;
 import { makeBlobBrain } from "/brain/blobBrain.js";
 import { installRecorder } from "/ui/canvasRecorder.js";
+import { attachAiSignals } from "/ui/avatarSignals.mjs";
+import { createTintFade } from "/ui/avatarFeelings.mjs";
 installRecorder();
 
 const canvas = document.getElementById("c");
@@ -137,6 +139,8 @@ function fallback(why) {
 
 // ---------------- tank + physics (CPU / Box3D WASM), same model as box3d-blobs ----------------
 const TW = 8, TH = 20, MAXBLOBS = 64;
+// 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs) colours the blobs' light, a voice makes the glow beat, and an error throws them up.
+const aiTint = createTintFade(), ai = attachAiSignals({ error: () => { try { document.getElementById("quake").onclick(); } catch (e) {} } });
 let RES_K = 1.4, preset = 0, fountain = 0.55, wantBlobs = 34;
 let world = null, ready = false;
 const blobData = new Float32Array(MAXBLOBS * 4);      // x,y,z,radius per blob (uploaded to GPU)
@@ -220,7 +224,8 @@ struct U {
   fwd: vec3f, tanHalf: f32,
   right: vec3f, aspect: f32,
   up: vec3f, time: f32,
-  count: u32, preset: u32, k: f32, _p1: f32,
+  count: u32, preset: u32, k: f32, voice: f32,
+  felt: vec4f,
 };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var<storage, read> blobs: array<vec4f>;
@@ -257,7 +262,8 @@ fn calcN(p: vec3f) -> vec3f {
 fn fireRamp(hh: f32) -> vec3f {
   let x = clamp(hh, 0.0, 1.0);
   let c0 = vec3f(0.06, 0.0, 0.0); let c1 = vec3f(0.55, 0.04, 0.0); let c2 = vec3f(1.0, 0.22, 0.0);
-  let c3 = vec3f(1.0, 0.55, 0.08); let c4 = vec3f(1.0, 0.82, 0.32);   // v4427 -- was (1.0, 0.85, 0.35); the shared fx/voxelize/fireRamp.js stop is 0.82/0.32 let c5 = vec3f(1.0, 1.0, 0.86);
+  let c3 = vec3f(1.0, 0.55, 0.08); let c4 = vec3f(1.0, 0.82, 0.32);   // v4427 -- was (1.0, 0.85, 0.35); the shared fx/voxelize/fireRamp.js stop is 0.82/0.32
+  let c5 = vec3f(1.0, 1.0, 0.86);   // 2026-12-23 -- this was on the end of the comment above, so the shader never compiled and the page always left for /blobulator.html
   if (x < 0.22) { return mix(c0, c1, x / 0.22); }
   if (x < 0.45) { return mix(c1, c2, (x - 0.22) / 0.23); }
   if (x < 0.68) { return mix(c2, c3, (x - 0.45) / 0.23); }
@@ -277,6 +283,11 @@ struct VSOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
   o.pos = vec4f(p, 0.0, 1.0);
   o.uv = p;
   return o;
+}
+// the AI's feeling: the same light in the feeling's colour, felt.a from 0 (untouched) to 1
+fn feltAs(col: vec3f) -> vec3f {
+  let lum = max(col.r, max(col.g, col.b));
+  return mix(col, u.felt.rgb * lum * 1.15, u.felt.a * 0.85);
 }
 @fragment fn fs(inp: VSOut) -> @location(0) vec4f {
   let uv = inp.uv;
@@ -302,8 +313,8 @@ struct VSOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
       let fres = pow(1.0 - max(dot(n, -rd), 0.0), 2.0);
       col = base * (0.6 + 0.4 * max(n.y, 0.0)) + vec3f(1.0, 0.6, 0.2) * fres * 0.7;
     }
-    col = col + vec3f(1.0, 0.45, 0.12) * glow * 0.9;       // ember haze glow
-    return vec4f(col, 1.0);
+    col = col + vec3f(1.0, 0.45, 0.12) * glow * (0.9 + u.voice);       // ember haze glow
+    return vec4f(feltAs(col), 1.0);
   }
   // --- WATER ---
   if (!hit) { return vec4f(sky(rd), 1.0); }
@@ -314,8 +325,8 @@ struct VSOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
   let shallow = vec3f(0.10, 0.42, 0.5);
   let body = mix(deep, shallow, clamp(max(n.y, 0.0), 0.0, 1.0));
   let spec = pow(max(dot(reflect(rd, n), lightDir), 0.0), 80.0);
-  let col = mix(body, refl, fres) + vec3f(spec) + vec3f(0.1, 0.3, 0.4) * glow * 0.25;
-  return vec4f(col, 1.0);
+  let col = mix(body, refl, fres) + vec3f(spec) + vec3f(0.1, 0.3, 0.4) * glow * (0.25 + u.voice);
+  return vec4f(feltAs(col), 1.0);
 }
 `;
 
@@ -334,8 +345,8 @@ async function initGPU() {
   format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device, format, alphaMode: "opaque" });
 
-  uArr = new ArrayBuffer(80); uF32 = new Float32Array(uArr); uU32 = new Uint32Array(uArr);
-  uBuf = device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  uArr = new ArrayBuffer(96); uF32 = new Float32Array(uArr); uU32 = new Uint32Array(uArr);
+  uBuf = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   sBuf = device.createBuffer({ size: MAXBLOBS * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
 
   let mod;
@@ -399,7 +410,9 @@ function _frameBody() {
   uF32[4] = fx; uF32[5] = fy; uF32[6] = fz; uF32[7] = tanHalf;
   uF32[8] = rx; uF32[9] = ry; uF32[10] = rz; uF32[11] = aspect;
   uF32[12] = ux; uF32[13] = uy; uF32[14] = uz; uF32[15] = t;
-  uU32[16] = blobCount; uU32[17] = preset; uF32[18] = RES_K; uF32[19] = 0;
+  uU32[16] = blobCount; uU32[17] = preset; uF32[18] = RES_K; uF32[19] = ai.talking ? 0.7 * Math.abs(Math.sin(now / 105)) : 0;
+  const felt = aiTint(ai.feeling, dt); uF32.set(felt.rgb, 20); uF32[23] = felt.k;
+  document.body.dataset.felt = felt.k.toFixed(2);
   device.queue.writeBuffer(uBuf, 0, uArr);
 
   const enc = device.createCommandEncoder();

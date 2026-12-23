@@ -47,7 +47,15 @@ export const MODES = [
     // Named slots, so each named avatar is one click away instead of routed through the "rigged" slot's
     // favorite-of-the-moment (which shows whatever GLB is starred, RobotExpressive by default -- unchanged above).
     { id: "stickwoman", label: "\ud83d\udc57", title: "StickWoman — RobotWoman.glb, framed as the avatar view", kind: "frame",
-      src: "/avatarstage.html?voice=M1&glb=RobotWoman&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotWoman.glb" },
+      src: "/avatarstage.html?voice=M1&glb=RobotWoman&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotWoman.glb",
+      // 2026-12-23 -- RobotWoman.glb is a file a box has or has not; StickWoman.glb is in the repository. The box's own copy wins.
+      otherwise: { needs: "/GPU_Assets/StickWoman.glb", src: "/avatarstage.html?voice=M1&glb=StickWoman&camdock=1&embed=1&pet=0&saver=0", title: "StickWoman \u2014 StickWoman.glb, framed as the avatar view" } },
+    // 2026-12-23 -- "We should also have a robot man / stick man. We may have made rigged person too?" The stick man is drawn by
+    // tools/stickFigures.mjs. The person is kevintngo/emotes's character (MIT, vendor/emotes): 53 joints and 36 emotes, no face to move.
+    { id: "stickman", label: "\ud83e\uddcd\u200d\u2642\ufe0f", title: "StickMan \u2014 a stick figure with a face; the mouth opens with the voice", kind: "frame",
+      src: "/avatarstage.html?voice=M1&glb=StickMan&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/StickMan.glb" },
+    { id: "person", label: "\ud83e\uddd1", title: "Rigged person \u2014 kevintngo's emotes character (MIT), acting out feelings with its own emotes", kind: "frame",
+      src: "/avatarstage.html?voice=M1&glb=/vendor/emotes/pack/Emotes.glb&idle=held&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/vendor/emotes/pack/Emotes.glb" },
     { id: "robotexpressive2", label: "\ud83e\udd16", title: "RobotExpressive — RobotExpressive.glb, framed as the avatar view", kind: "frame",
       src: "/avatarstage.html?voice=M1&glb=RobotExpressive&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotExpressive.glb" },
     { id: "blob", label: "\ud83e\udee7", title: "Blobulator avatar — Avataro / Avatarina, the reactive metaball avatar", kind: "frame",
@@ -244,7 +252,10 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         surface = null; svgBot = null;
     }
 
+    let shown = null;   // the mode as built, its stand-in included
+    async function present(mode) { return mode.otherwise && probe && !(await probe(mode.needs)) ? { ...mode, ...mode.otherwise } : mode; }
     function build(mode) {
+        shown = mode;
         teardown();
         if (mode.kind === "svg") {
             const bot = makeSvg ? makeSvg({ width, height }) : null;
@@ -309,7 +320,7 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {
-        const mode = modeById(id);
+        const mode = await present(modeById(id));
         // *** WEBGPU ABSENCE IS TREATED EXACTLY LIKE A MISSING FILE. *** A browser without WebGPU renders the
         // GPU blobulator as a blank canvas with a console error nobody on this page will read, which is
         // indistinguishable from a broken panel. Checked BEFORE mounting, and named when it fails.
@@ -362,7 +373,7 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         let id = current;
         for (let n = 0; n < all.length; n++) {
             id = nextMode(id);
-            const m = modeById(id);
+            const m = await present(modeById(id));
             if (m.needsWebGPU && typeof navigator !== "undefined" && !navigator.gpu) { skipped.push(m.id + " (no WebGPU)"); continue; }
             if (m.needs && probe && !(await probe(m.needs))) { const f = m.needs.split("/").pop(); if (!skipped.includes(f + " not found")) skipped.push(f + " not found"); continue; }
             const landed = await set(id);
@@ -402,10 +413,10 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
                 if (!surface) return;
                 if (surface.tagName === "IFRAME") {
                     surface.width = width; surface.height = height;
-                    const mode = modeById(current);
+                    const mode = shown;
                     if (mode && mode.frameFromBox && Math.abs(width / height - oldAspect) > ASPECT_EPS) build(mode);
                 } else {
-                    const mode = modeById(current);
+                    const mode = shown;
                     if (mode) build(mode);
                 }
                 if (onResize) { try { onResize({ width, height }); } catch {} }

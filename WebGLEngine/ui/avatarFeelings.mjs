@@ -6,9 +6,13 @@
 //   the Ultron orb      a colour for each (the orb is drawn red and hue-turned), and its own thinking state
 //   the AI presence orb no feelings; murmur's thinking, responding, success and error states
 //   the SVG robot       a move where one honestly fits, and nothing where none does
+//   a rigged model      whatever face morphs and clips THAT model ships (RIG_LOOKS, rigLook): RobotExpressive, StickWoman, and
+//                       the pencil, character and voxel drawings of them, which add a tint because a face is lost at their size
+//   the blobulator      a colour, a mood and a move; Gauges 3000's core and the GPU blobulator, a colour
 // Pure: no DOM and no clock of its own; every `now` is the page's performance.now(). Gate: tools/ship/aiFeeling-selfcheck.mjs.
 "use strict";
 import { AI_LOOK_S, LOOK_S } from "./visiDrive.mjs";
+import { resolveMorphMap } from "./avatarExpression.js";
 
 /** brow -0.4..0.4, mouthCurve -1..1, eye 0.6..1.4, o: a round open mouth. neutral is absent: the head's own resting face. */
 export const HEAD_FACES = Object.freeze({
@@ -29,6 +33,40 @@ export const ORB_HUES = Object.freeze({ warm: 30, delighted: 52, disdainful: 85,
 
 /** The SVG robot's own moves. The rest are absent on purpose: a wave would misreport "unsure", and red means an error on this robot, not anger. */
 export const ROBOT_MOVES = Object.freeze({ delighted: "cheer", warm: "wave", calm: "nod", docile: "nod", curious: "nod", startled: "spin" });
+
+/** For a rigged model: a face by ui/avatarExpression.js's expression names, and clips to try in order. A model without either shows nothing for that feeling.
+ *  The whole-word names (MatchPoint, RoyalWave, Veto ...) are vendor/emotes's, and come first because "wave" also finds its Shockwave. */
+export const RIG_LOOKS = Object.freeze({
+    delighted:  { face: "smile", strength: 1,    clips: [/^matchpoint$/i, /thumbs?.?up|cheer|clap/i, /dance/i] },
+    warm:       { face: "smile", strength: 0.6,  clips: [/^royalwave$/i, /wave/i] },
+    calm:       { face: "smile", strength: 0.3,  clips: [] },
+    curious:    { face: null,    strength: 0,    clips: [/^(yes|nod)/i] },
+    docile:     { face: null,    strength: 0,    clips: [/^(yes|nod)/i] },
+    startled:   { face: "shock", strength: 1,    clips: [/^(jump|startle)/i] },
+    angry:      { face: "angry", strength: 1,    clips: [/^veto$/i, /^(no|shake.*)$/i] },
+    disdainful: { face: "glare", strength: 0.55, clips: [/^slowclap$/i, /^(no|shake.*)$/i] },
+    deflated:   { face: "sad",   strength: 1,    clips: [/^cantlook$/i] },
+    unsure:     { face: "sad",   strength: 0.45, clips: [/^notme$/i] },
+});
+/** What a model with these morph and clip names can show: { morphs: { name: weight } or null, clip: index or -1 }. */
+export function rigLook(feeling, morphNames = [], clipNames = []) {
+    const look = Object.prototype.hasOwnProperty.call(RIG_LOOKS, feeling) ? RIG_LOOKS[feeling] : null;
+    if (!look) return { morphs: null, clip: -1 };
+    const m = look.face ? resolveMorphMap(look.face, morphNames, look.strength) : null;
+    let clip = -1; for (const re of look.clips) if ((clip = clipNames.findIndex((n) => re.test(n || ""))) >= 0) break;
+    return { morphs: m && m.ok ? m.map : null, clip };
+}
+/** Set morph weights on a loaded three.js scene; every other morph goes to 0. null clears them all. */
+export function applyMorphs(root, morphs) {
+    root.traverse((o) => { if (o.morphTargetDictionary && o.morphTargetInfluences) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = (morphs && morphs[n]) || 0; });
+}
+export const morphNamesOf = (root) => { const s = new Set(); root.traverse((o) => { for (const n of Object.keys(o.morphTargetDictionary || {})) s.add(n); }); return [...s]; };
+
+/** The blobulator avatar: the driver's mood while the feeling lasts (over 0.5 it picks lively moves) and one move at the start. */
+export const BLOB_LOOKS = Object.freeze({
+    delighted: { mood: 0.95, move: "dance" }, warm: { mood: 0.7, move: "wave" }, calm: { mood: 0.3, move: "nod" }, curious: { mood: 0.6, move: "rotateHead" }, docile: { mood: 0.25, move: "nod" },
+    startled: { mood: 0.9, move: "bounce" }, angry: { mood: 0.8, move: null }, disdainful: { mood: 0.2, move: null }, deflated: { mood: 0.05, move: null }, unsure: { mood: 0.3, move: null },
+});
 
 /** The feeling to show now: held AI_LOOK_S if nothing is spoken, through the voice if one starts in that time, and LOOK_S after it. Visi's timing. */
 export function createFeelingHold() {
@@ -51,6 +89,20 @@ const hueOf = (hex) => {
     return ((M === r ? (g - b) / d : M === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360;
 };
 const hexOf = (h) => "#" + [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (0.6 - 0.4 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }).join("");
+
+/** A feeling's colour as [r, g, b] in 0..1, or null for neutral. */
+export const feelingRgb = (feeling) => (Object.prototype.hasOwnProperty.call(ORB_HUES, feeling) ? rgbOf(hexOf(ORB_HUES[feeling])) : null);
+export const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+/** Eases a tint in and out: (feeling, dt) -> { rgb, k }, k from 0 (none) to 1. The colour stays put while it fades. */
+export function createTintFade() {
+    let rgb = [1, 1, 1], k = 0;
+    return (feeling, dt) => {
+        const to = feelingRgb(feeling), a = 1 - Math.exp(-6 * dt);
+        if (to) { rgb = k < 0.01 ? to : rgb.map((c, i) => c + (to[i] - c) * a); k += (1 - k) * a; }
+        else { k -= k * a; if (k < 0.01) k = 0; }
+        return { rgb, k };
+    };
+}
 
 /** The orb's accent: the viewer's own, turning to a feeling's hue the short way round and back again, about half a second each way. */
 export function createOrbTint() {

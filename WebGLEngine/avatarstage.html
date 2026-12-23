@@ -15,6 +15,7 @@
   Query params:
     ?glb=RobotExpressive | ?asset=BrainStem   avatar (else /avatar/current)
     ?glb2=CesiumMan                            second avatar → duo interaction
+    ?idle=held                                 a model with no idle clip: hold its first clip's opening pose
     ?pet=0                                     disable the wandering pet
     ?voice=M1                                  cosmetic label (PIP passes it)
 
@@ -243,6 +244,21 @@
     }
     // head-lock / tts_boundary / cycleView etc. — ignored gracefully
   });
+  // 2026-12-23 -- the avatar panel's relay: a voice starting and stopping, and the feeling the AI named for its reply, as whatever face
+  // and clip THIS model has (ui/avatarFeelings.mjs's rigLook). Nothing is shown for a feeling the model has neither for.
+  let _showFeeling = () => {};
+  Promise.all([import("/ui/avatarSignals.mjs"), import("/ui/avatarFeelings.mjs")]).then(([{ attachAiSignals }, { rigLook }]) => {
+    let now = null;
+    const show = (feeling, move) => {
+      now = feeling; if (!stageHandle || !stageHandle.setMorph) return;
+      const look = rigLook(feeling, stageHandle.morphInfo().names, stageHandle.clipNames());
+      stageHandle.setMorph(look.morphs);
+      const played = move && look.clip >= 0 && stageHandle.playClip(look.clip);
+      document.body.dataset.shown = JSON.stringify([look.morphs, played ? stageHandle.clipNames()[look.clip] : null]);
+    };
+    _showFeeling = () => { if (now) show(now, false); };   // a model that finishes loading mid-feeling
+    attachAiSignals({ feeling: (f) => show(f, true), talking: (on) => { if (stageHandle && stageHandle.setTalking) stageHandle.setTalking(on); } });
+  }).catch((e) => console.warn("[avatarstage] the AI's feelings are unavailable:", e && e.message));
   // gentle autonomous drift when no live values are arriving (standalone)
   setInterval(() => { if (_haveLive) return; const j = () => (Math.random() - 0.5) * 5;
     tama.hunger = Math.max(20, Math.min(95, tama.hunger + j()));
@@ -366,6 +382,7 @@
           o.room = (qs.get("room") !== null) ? (qs.get("room") !== "0") : (_comp.room !== undefined ? !!_comp.room : true);   // v1013/1352 — composition default
           { const _fa = parseFloat(qs.get("frame")); if (_fa > 0.3 && _fa < 3) o.frameAspect = _fa; }   // v1017 — tune diorama framing to match the phone
           o.onSelfie = (dataURL) => { try { parent.postMessage({ type: "selfie:captured", dataURL, scene: _curScene }, "*"); } catch {} };   // v1018 — hand the captured frame to the gallery
+          if (qs.get("idle") === "held") o.heldIdle = true;   // 2026-12-23: a model with gestures and no idle clip
           if (url2) o.url2 = url2;
           o.onAvatarLoaded = (path, requested, fellBack) => {   // v1007/1016 — fade-in name overlay + missing-file surfacing
             const key = requested || path;
@@ -373,6 +390,7 @@
             let nm = null;
             try { nm = avatarRegistry.getName(key); } catch {}                       // a saved rename wins
             if (!nm) nm = String((fellBack ? (requested || path) : path) || "").split("/").pop().replace(/\.(glb|gltf)$/i, "");
+            setTimeout(_showFeeling, 0);   // this callback runs just BEFORE the mesh is built
             showName(fellBack ? (nm + " \u00B7 offline") : nm);                       // CesiumMan stays "CesiumMan \u00B7 offline", not silently "Stick Woman"
             try { parent.postMessage({ type: "avatarLoaded", path: path, requested: key, fellBack: !!fellBack }, "*"); } catch {}
           };
