@@ -4135,7 +4135,14 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
   - It sits in a new directory of its own, outside the tree, and is not committed (2.5 GB).
 - **No checksum from Dryad was seen,** because Dryad answers this container with 403. What says this is the deposit's file is its name, its size against Dryad's listing (2.53 GB), and, at the run, 19.2's tests on its contents.
 - **Nothing in it has been read.** The first program to open it will be `tools/plumeToRaw.py`, at the registered run.
-- **Its README** (947 B) has not come yet. It will be read, and said here, before any run.
+- **Its README came next, the same day (said first, before any run).** Keith sent it here as a file (Keith: "readme"). It has 947 bytes, Dryad's listed size, and its sha256 is `db8cddf811740d7a7250760e2d749eb455d9f637d1cb127cf0dfe8fec5c14722`. It is kept outside the tree, and no checksum from Dryad was seen for it either. What it says, against 19.1 and 19.2:
+  - **What `_2` means:** the session, "10302017_10cms_bounded" (October 30, 2017, by Erin Connor, shared November 3, 2017), was "10 x 3600 images" at 15 Hz, 4 min a run. The upload's folder holds one run, `10302017_10cms_bounded_2`: "due to start-up transient, runs 1 was omitted; names were left as is for consistency between lab notebooks". So `_2` is the session's second run.
+  - That the code's `10302017_10cms_bounded.hdf5` is this run under another name is an inference: the README names no other run. What accepts the file is 19.2's test of its extents and of infinite values.
+  - **As 19.1 and 19.2 have it:** 15 Hz; 3600 images a run; 0.74 mm a pixel; 216 × 406 pixels, which it gives as 160 × 300 mm (19.1: 15.98 by 30.04 cm); 10 cm/s; the laser sheet about 6 mm above the bed.
+  - **One pixel apart:** it puts the source at (x, y) = (0 mm, 0 mm), "pixel (109,1)". 19.1 computed row 1, column 108 from the code. The port keeps the code's, as 19.2 fixes. AXES's source box, rows 1 to 5 of columns 106 to 110, holds both.
+  - **New here:** the flow is "isokinetic, bounded". The plume leaves a tube at the centre of the test section, with a false bed directly below the tube, and a box from the laser to the tunnel's side kept out cross-flow. The carrier gas is 59% air and 41% helium by volume. It does not name the odour, which the paper gives as acetone.
+  - **It lists an x vector and a y vector** with the upload. Dryad's listing has neither. The file's 1,400 bytes beyond the values look too few to hold them as well (an inference), and `tools/plumeToRaw.py` will list the file's top-level datasets at the run. The port uses the code's axes (19.1).
+  - **Nothing in it changes 19.2 or 19.3,** by my reading, so the run goes ahead as 19.5 says.
 
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
