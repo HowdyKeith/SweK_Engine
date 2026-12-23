@@ -34,6 +34,8 @@
 //       node tools/denoiseStudy.mjs --harvest-upscale-temporal-test    FSR4 round 70: the 24 test sequences -> render/denoise-results-upscale-temporal-r70.json
 //                                       ... --round 77                 FSR4 round 77 (section 176): round 72's U_TH on 24 moving scenes -> render/denoise-results-upscale-moving-r77.json
 //                                                  (either with --round 72 for section 167's U_TH, half size and 16 wide)
+//                                       ... --round 101                round 101 (section 224): U_TN and U_TQN, each against the net it replaced, on 48 scenes still, objects moving and lights moving
+//                                                                      -> render/denoise-results-upscale-motion-r101.json
 //       node tools/denoiseStudy.mjs --harvest-r47  round 11 with the network 16 channels wide, the 32-channel one beside it (section 116) -> render/denoise-results-r47.json
 //       node tools/denoiseStudy.mjs --harvest-r11  one large network trained on families R and C together (section 32) -> render/denoise-results-r11.json
 //       node tools/denoiseStudy.mjs --secondary-r11  round 11 again, for section 32's secondary the first run skipped (section 33)
@@ -328,6 +330,25 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
                           round: RD.round, ...(cache ? { cache: { hits: cache.hits, misses: cache.misses } } : {}) };
             fs.writeFileSync(path.join(ENG, a.net), JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
             console.log(`[denoiseStudy] wrote ${a.net}`); });
+    } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 101) {
+        // round 101 (section 224): U_TN against U_TH and U_TQN against U_TQ, the scenes still, their objects moving and their lights moving; nothing is trained
+        const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(101);
+        const file = path.join(ENG, RD.results);
+        if (fs.existsSync(file)) { console.log(`[denoiseStudy] ${RD.results} exists -- a harvest's results are never overwritten`); process.exit(2); }
+        const read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (tr) => decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net);
+        const from = RD.pairs.flatMap((p) => [[p.ref, p.refNet], [p.name, p.net]]).map(([name, f]) => ({ name, file: f, tr: read(f) }));
+        const bytes = fs.readFileSync(path.join(ENG, SHIPPED_NET)), shipped = JSON.parse(bytes.toString("utf8"));
+        const git = (...a) => execFileSync("git", a, { cwd: ENG, encoding: "utf8", maxBuffer: 1 << 28 });
+        const startCommit = git("rev-parse", "--short=8", "HEAD").trim(), cache = upscaleCache(args, git, RD.results);
+        const out = LT.runMotionTest({ splits: RD.splits, W: RD.image, sppIn: RD.sppIn, sppRef: RD.sppRefTest, net: decodeNet(shipped.net), pairs: RD.pairs, nets: Object.fromEntries(from.map((x) => [x.name, cand(x.tr)])),
+                                       c2: Object.fromEntries(RD.pairs.map((p) => [p.name, decodeNet(read(p.c2).c2.net)])), round: RD.round, harvest: true, test: RD.test, c1Min: RD.c1Min, minGain: RD.minGain, cache, log: (m) => console.log("[denoiseStudy] " + m) });
+        out.trained = from.map((x) => ({ net: x.name, file: x.file, candidate: x.tr.candidate, commit: x.tr.commit }));
+        out.round = RD.round;
+        out.shipped = { file: SHIPPED_NET, sha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+        out.commit = startCommit;
+        if (cache) out.cache = { hits: cache.hits, misses: cache.misses };
+        fs.writeFileSync(file, JSON.stringify(out, (k, v) => (v instanceof Float64Array ? Array.from(v) : v), 1) + "\n");
+        console.log(`[denoiseStudy] wrote ${RD.results}`);
     } else if (args.includes("--harvest-upscale-temporal-test") && roundArg(args) === 98) {
         // round 98 (section 217): U_TQN (its file's candidate) against round 87's U_TQ (RD.baseline), one hypothesis; C2 is U_TQN's shuffled-target net
         const LT = await import("../render/learnedUpscaleTemporalStudy.mjs"), RD = LT.temporalRound(98);

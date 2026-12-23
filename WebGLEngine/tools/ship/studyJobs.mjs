@@ -98,6 +98,13 @@ export const STUDIES = Object.freeze([
         argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "98", "--cache", cache],
         produces: Object.freeze(["render/denoise-results-upscale-quarter-r98.json"]),
     }),
+    // 2026-12-23: round 101 (section 224) -- a test only, at its code commit
+    Object.freeze({
+        id: "denoise-r101-test", mode: "fly", parts: 1,
+        what: "Round 101's test (section 224): U_TN against U_TH and U_TQN against U_TQ on 48 new scenes (R 115000-115023, C 116000-116023), each still, with its objects moving and with its lights moving -- one CPU harvest, nothing trained",
+        argv: (k, K, dir, cache) => ["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "101", "--cache", cache],
+        produces: Object.freeze(["render/denoise-results-upscale-motion-r101.json"]),
+    }),
     // 2026-12-21 (Keith: "write the rig run sheet ... i would rather the peer rig-runner run reports"): Intel's TSNC encoder and decoder on the nine texture sets of brain/TSNC_VS_BCN.md part 5. The peer needs the built tools and the sets (brain/TSNC_RIG_RUNSHEET.md).
     Object.freeze({
         id: "tsnc-own-sets-smoke", mode: "fly", parts: 1,

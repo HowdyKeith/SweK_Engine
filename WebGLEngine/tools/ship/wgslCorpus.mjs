@@ -1314,6 +1314,12 @@ export const EXCLUDED = Object.freeze([
     // round 90 (section 199) -- U_TQ in the chain: its pack and its upsample-hold-composite, first and last of its passes after the history
     Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_FAST_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "U_TQ's quarter-size 17 channels built from the history's two accumulations, the shifted frame and the first hits, which only the chain's passes before it write; render/denoiseUpscaleGPU-selfcheck.mjs holds it to quarterInput(temporalInput(...)) within 1e-5" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_PIXEL_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a quarter-size pixel; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_SOURCE_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a source of a quarter-size pixel; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_TILE_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a quarter-size pixel, its values written through workgroup memory; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
     Object.freeze({ id: "denoiseUpscaleGPU.UPHOLDQ_COMP_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "the upsample by 4, the hold on Bt's light and the composite, reading U_TQ's head output; held with the chain to compositeEmitters(temporalUpscale(U_TQ, x)) within 1e-4" }),
     // round 88 (section 195) -- U_TQ's own two passes, by 4: first and last of its six

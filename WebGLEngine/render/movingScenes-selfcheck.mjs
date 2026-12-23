@@ -3,6 +3,7 @@
 // scenes at 16-32 px:
 //   1. the motion: who moves, how fast, in which plane, from which stream; each frame's spheres; the mover pixels
 //   2. the moving example against its still twin: the same measured frame, references, light sources and B1; a different history
+//  17. round 101 (section 224): the two default nets against the ones they replaced, the objects or the lights moving -- the test, its harm rule and its command
 //   3. round 77's study code: the round, the cache key, the masked grade, the history length, the moving test's arms and verdict,
 //      and the commands
 //
@@ -83,6 +84,14 @@
 // SECTION 189 CORRECTED (2026-12-01): its text-row asked for "committed unread", which was not so (the file came unzipped and was shown on
 //   upload). The row now asks for the true statement and refuses the false one: C1 the false sentence restored and C2 the true one removed
 //   -> 1 red each, restored byte-identical.
+// ROUND 101 (section 224), against this gate, denoiseScenes-selfcheck and studyJobs-selfcheck, each in its own worktree: N1 the objects' arm
+//   moving the lights -> 3 red; N2 the two motions sharing a cache entry -> 5; N4 H101b on the objects, N15 every cell over both families and N18
+//   the C seeds round 98's -> 2 each; N3 Bt the reference, N5 C2 the best of the four, N6 HARM without Holm, N7 Holm over the other side's p, N8 a
+//   HARM cell overridden by the hypotheses, N9 the 1 % rule at 0, N10 the twins compared on the references alone, N11 an outcome for a run not
+//   reported, N12 the movers graded with the lights moving, N13 the rest graded on the movers, N14 the change's sign, N16 C2 against the still Bt,
+//   N17 the seeds not reserved, N19 C1 at 22, N20 U_TQN against U_TH, N21 the command's C2 a candidate, N22 it dropping the 1 % rule, N23 the job
+//   running round 98, N24 round 98 out of TEMPORAL_ROUNDS, N25 the default round 72, N26 one arm's history for all, N27 Bt over B1 from the still
+//   arm, N28 any loss SUSPECT -> 1 each.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -177,10 +186,14 @@ console.log("\n3. ROUND 77's STUDY CODE");
     let bad = null; try { LT.temporalRound(73); } catch (e) { bad = e.message; }
     // 2026-12-05: the list grew with rounds 92 and 93. Round 92's commit (7f929e13) added 92 to the message and left this row red: this gate was not in that round's census.
     //   2026-12-09: round 94 (section 207) added 94; this row read "... 92 or 93" until then.
+    //   2026-12-23: round 95's commit (a50a0c96) wrote "94 or 95" into the message and left this row red again, through rounds 95, 98 and 100, unseen for the
+    //   same reason (round 98 was never named in it at all). The message is now built from TEMPORAL_ROUNDS, and this row reads the same list, so a new round cannot make it stale.
     //   And the sampling row's dispatch pattern now allows round 93's branch (RD.lumTaus ? LT.runLumRejectTest :) before RD.sampling, where it read "(RD.sampling" at the start.
-    //   2026-12-22: the row held the list by hand and went red with round 95, and the message itself never learned round 98. It now compares the list with what the function accepts.
-    const takes = Array.from({ length: 300 }, (_, n) => n).filter((n) => { try { return !!LT.temporalRound(n); } catch { return false; } });
-    ok("  ...and temporalRound refuses any other round, naming exactly the rounds it takes", takes.includes(77) && takes.length >= 17 && bad !== null && bad.split(" -- ")[1] === takes.slice(0, -1).join(", ") + " or " + takes.at(-1), `${bad} | takes ${takes.join(" ")}`);
+    const nums = LT.TEMPORAL_ROUNDS.map((x) => x.round), exported = Object.values(LT).filter((v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.round === "number");
+    ok("!! TEMPORAL_ROUNDS holds every round this module exports, once, in order; temporalRound returns each by its number, and refuses any other, naming them all",
+        Object.isFrozen(LT.TEMPORAL_ROUNDS) && exported.length === nums.length && exported.every((r) => LT.TEMPORAL_ROUNDS.includes(r)) && nums.every((n, i) => (i === 0 || n > nums[i - 1]) && LT.temporalRound(n) === LT.TEMPORAL_ROUNDS[i]) &&
+        [70, 72, 77, 78, 79, 80, 81, 82, 83, 84, 87, 89, 92, 93, 94, 95, 98, 101].every((n) => nums.includes(n)) && LT.temporalRound(null) === LT.ROUND_UPSCALE_TEMPORAL && LT.temporalRound() === LT.ROUND_UPSCALE_TEMPORAL &&
+        (bad || "").endsWith(`no temporal round 73 -- ${nums.slice(0, -1).join(", ")} or ${nums.at(-1)}`), bad);
     const o = { W: 256, sppIn: 4, sppRef: 2048, ref2: true, harvest: true };
     ok("  movingKey is the still sequence's key marked moving, so the two never share a cache entry", LT.movingKey("R", 77000, o) === LT.temporalKey("R", 77000, o) + "-moving");
     const y = Float64Array.from({ length: 12 }, (_, i) => 0.1 + i / 20), r = Float64Array.from({ length: 12 }, (_, i) => 0.12 + i / 21), m = Uint8Array.of(1, 0, 1, 0);
@@ -709,6 +722,93 @@ console.log("\n16. SECTION 189: ROUND 83's VERDICT, RE-DERIVED FROM ITS COMMITTE
     ok("  section 189 says both hold, each figure, P2 and P3 missed, that the chain does not change and the luminance round is not opened, and that the file was read before it was committed (shown on upload)",
         i189 > 0 && /H83a SUPPORTED/.test(s189) && /H83b SUPPORTED/.test(s189) && /\*\*P2 MISSED:\*\*/.test(s189) && /\*\*P3 MISSED:\*\*/.test(s189) && /\*\*P4 HELD:\*\*/.test(s189) &&
         /Nothing changes in the chain\./.test(s189) && /is not opened\./.test(s189) && /read before it was committed/.test(s189) && /shown on upload/.test(s189) && !/\*\*It was\s+committed unread\*\*/.test(s189) && /0\.68 %/.test(s189));
+}
+
+console.log("\n17. ROUND 101 (section 224): THE TWO DEFAULT NETS, THE OBJECTS OR THE LIGHTS MOVING");
+{
+    const R = LT.ROUND_UPSCALE_MOTION_101, R72 = LT.ROUND_UPSCALE_TEMPORAL_72, Sp = D.SPLITS_UPSCALE_MOTION_101, G = await imp("render/learnedUpscaleTemporalGPU.mjs"), [ph, pq] = LT.MOTION_PAIRS;
+    ok("!! ROUND_UPSCALE_MOTION_101: a test only at round 72's settings, 48 new scenes (115000-115023 R, 116000-116023 C), C1 at 44, the 1 % rule, its own file; the pairs are the GPU classes' default nets against the ones they replaced",
+        R.round === 101 && R.testOnly === true && R.moving === true && !R.trainMoving && R.net === null && R.c1Min === 44 && R.minGain === 0.01 && ["image", "sppIn", "sppRefTest", "test"].every((k) => R[k] === R72[k]) &&
+        R.results === "render/denoise-results-upscale-motion-r101.json" && R.splits === Sp && Sp.T1.seeds.length === 48 && Sp.T1.seeds[0] === 115000 && Sp.T1.seeds[23] === 115023 && Sp.T1.seeds[24] === 116000 && Sp.T1.seeds[47] === 116023 &&
+        R.pairs === LT.MOTION_PAIRS && Object.isFrozen(LT.MOTION_PAIRS) && LT.MOTION_PAIRS.length === 2 && LT.MOTION_PAIRS.every(Object.isFrozen) &&
+        ph.name === "U_TN" && ph.net === G.UTN_NET && ph.net === G.utNetFor("win32/nvidia/pascal") && ph.ref === "U_TH" && ph.refNet === G.UTH_NET && ph.c2 === G.UTH_NET &&
+        pq.name === "U_TQN" && pq.net === G.UTQN_NET && pq.net === G.utNetFor("win32/intel/gen-9") && pq.ref === "U_TQ" && pq.refNet === G.UTQ_NET && pq.c2 === G.UTQN_NET);
+    ok("  the four hypotheses are section 224's table: H101a and b U_TN with the objects and the lights moving, H101c and d U_TQN",
+        Object.isFrozen(LT.MOTION_HYPOTHESES) && LT.MOTION_HYPOTHESES.map((h) => `${h.id} ${h.motion} ${h.net}`).join("; ") === "H101a objects U_TN; H101b lights U_TN; H101c objects U_TQN; H101d lights U_TQN");
+    // the harm rule's edges, on numbers
+    const cell = (meanD, pRefLower) => ({ motion: "objects", family: "R", meanD, pRefLower }), st4 = (cs) => LT.harmCells(cs).map((c) => c.status).join();
+    ok("!! harmCells: HARM needs the mean below -1 % AND Holm over the net's four (0.0125 first, then 0.05 / 3); below -1 % alone is SUSPECT; -1 % itself is CLEAR, and so is a cell above it however small its p",
+        st4([cell(-0.0101, 0.0124), cell(0, 0.5), cell(0.01, 0.9), cell(0.02, 0.99)]) === "HARM,CLEAR,CLEAR,CLEAR" && st4([cell(-0.0101, 0.0126), cell(0, 0.5), cell(0.01, 0.9), cell(0.02, 0.99)]) === "SUSPECT,CLEAR,CLEAR,CLEAR" &&
+        st4([cell(-0.01, 0.0001), cell(-0.03, 0.016), cell(-0.03, 0.03), cell(0, 0.5)]) === "CLEAR,HARM,SUSPECT,CLEAR" && LT.harmCells([cell(-0.02, 0.01), cell(0, 0.5), cell(0, 0.6), cell(0, 0.7)])[0].threshold === 0.0125);
+    const cs = (...x) => x.map((status) => ({ status }));
+    ok("!! motionOutcome: one HARM cell decides whatever the hypotheses say, then SUSPECT, then SHOWN only if every hypothesis of the net holds",
+        LT.motionOutcome(cs("CLEAR", "HARM", "SUSPECT", "CLEAR"), [true, true]) === "HARM" && LT.motionOutcome(cs("CLEAR", "SUSPECT"), [true, true]) === "SUSPECT" && LT.motionOutcome(cs("CLEAR", "CLEAR"), [true, true]) === "SHOWN" &&
+        LT.motionOutcome(cs("CLEAR", "CLEAR"), [true, false]) === "NOT SHOWN" && LT.motionOutcome(cs("CLEAR"), []) === "NOT SHOWN");
+    // the test itself, on eight non-dataset scenes at 32 px, against each arm graded by hand
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), cand = (t) => decodeNet(t.runs.find((x) => x.seed === t.candidate).net);
+    const nets = Object.fromEntries(LT.MOTION_PAIRS.flatMap((p) => [[p.ref, cand(rd(p.refNet))], [p.name, cand(rd(p.net))]])), c2 = Object.fromEntries(LT.MOTION_PAIRS.map((p) => [p.name, decodeNet(rd(p.c2).c2.net)]));
+    const seeds = [990950, 990952, 990954, 990956, 990951, 990953, 990955, 990957], sp = { T1: { family: "R+C", families: ["R", "R", "R", "R", "C", "C", "C", "C"], seeds } }, o = { W: 32, sppIn: 2, sppRef: 4 };
+    const { openCache, saveRecord, loadRecord } = await imp("render/denoiseCache.mjs"), os = await import("node:os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "r101-")), stamp = { results: "x", commit: "y", diff: "z" }, cache = openCache(dir, stamp);
+    const run = (more = {}) => LT.runMotionTest({ splits: sp, net, nets, c2, c1Min: 0, cache, ...o, ...more }), out = run(), T1 = out.tables, S2 = out.secondary, names = ["U_TH", "U_TN", "U_TQ", "U_TQN"];
+    const mean = (a) => a.reduce((q, v) => q + v, 0) / a.length, byHand = seeds.map((sd, i) => { const f = sp.T1.families[i], S = D.makeScene(f, sd), so = { ...o, ref2: true }, s0 = T.temporalExample(f, sd, net, so), r2 = { ref: s0.ref, ref2: s0.ref2 };
+        return { still: s0, objects: T.temporalExample(f, sd, net, { ...so, motion: M.sceneMotion(S), refs: r2 }), lights: T.temporalExample(f, sd, net, { ...so, motion: M.lightMotion(S), refs: r2 }) }; });
+    ok("!! *** each scene graded three ways: still, sceneMotion's objects and lightMotion's lights, each of the four nets and Bt on that arm's own history; B1 and the noisy input from the shared frame ***",
+        ["still", "objects", "lights"].every((a) => same(T1[a].bt, byHand.map((e) => gradeDisplay(e[a].bt, e[a]))) && names.every((k) => same(T1[a][k], byHand.map((e) => gradeDisplay(T.temporalChain(nets[k], e[a]), e[a]))))) &&
+        same(T1.b1, byHand.map((e) => gradeDisplay(e.still.b1, e.still))) && same(T1.noisy, byHand.map((e) => gradeDisplay(e.still.noisy, e.still))) && !same(T1.objects.U_TN, T1.still.U_TN) && !same(T1.lights.U_TN, T1.still.U_TN) && !same(T1.lights.U_TN, T1.objects.U_TN),
+        `U_TN over Bt ${["still", "objects", "lights"].map((a) => a + " " + (100 * S2.overBt[a].U_TN.all.meanD).toFixed(1) + " %").join(", ")}`);
+    const H = out.verdict.hypotheses;
+    ok("!! *** the four hypotheses read the right arm, the replaced net the reference, together under Holm ***",
+        Object.keys(H).join() === "H101a,H101b,H101c,H101d" && same(H.H101a.d, effects(T1.objects.U_TH, T1.objects.U_TN)) && same(H.H101b.d, effects(T1.lights.U_TH, T1.lights.U_TN)) && same(H.H101c.d, effects(T1.objects.U_TQ, T1.objects.U_TQN)) &&
+        same(H.H101d.d, effects(T1.lights.U_TQ, T1.lights.U_TQN)) && Object.values(H).map((h) => h.threshold).sort((a, b) => a - b).join() === [0.05 / 4, 0.05 / 3, 0.05 / 2, 0.05].join() && out.determinism === true);
+    const c2h = (a, k) => mean(effects(T1[a].bt, byHand.map((e) => gradeDisplay(T.temporalChain(c2[k], e[a]), e[a])))), all4 = ["objects", "lights"].flatMap((a) => ["U_TN", "U_TQN"].map((k) => c2h(a, k)));
+    ok("!! C2 is both shuffled-target nets under both motions, and the worst of the four is the one the verdict carries",
+        S2.c2MeanD.objects.U_TN === all4[0] && S2.c2MeanD.objects.U_TQN === all4[1] && S2.c2MeanD.lights.U_TN === all4[2] && S2.c2MeanD.lights.U_TQN === all4[3] && out.verdict.controls.C2.meanD === Math.max(...all4) && out.verdict.controls.C2.citedFrom === 101 && new Set(all4).size === 4,
+        all4.map((v) => v.toFixed(2)).join(", "));
+    const { signFlipUpper } = await imp("render/denoiseStats.mjs"), cellOf = (k, a, f) => S2.byNet[k].cells.find((c) => c.motion === a && c.family === f), four = (x, f) => (f === "R" ? x.slice(0, 4) : x.slice(4));
+    ok("!! each net's four cells are its two motions on its two families, each the family's own mean effect, with the p that the REPLACED net is lower",
+        LT.MOTION_PAIRS.every((p) => S2.byNet[p.name].cells.length === 4 && ["objects", "lights"].every((a) => ["R", "C"].every((f) => { const c = cellOf(p.name, a, f), d = effects(four(T1[a][p.ref], f), four(T1[a][p.name], f));
+            return c.n === 4 && c.meanD === mean(d) && c.pRefLower === signFlipUpper(d.map((v) => -v)) && c.lower === d.filter((v) => v > 0).length; }))));
+    const maskG = (y, e, inv) => { const m = Uint8Array.from(e.objects.mover, (v) => (inv ? 1 - v : v)); return LT.maskedDisplay(y, e.still.ref, m); };
+    ok("  the change with motion is each scene's effect moving less its effect still; the mover pixels and the rest are graded on the object-moving arm alone, their share beside them",
+        LT.MOTION_PAIRS.every((p) => ["objects", "lights"].every((a) => { const dm = effects(T1[a][p.ref], T1[a][p.name]), ds = effects(T1.still[p.ref], T1.still[p.name]); return Math.abs(S2.byNet[p.name].change[a].mean - mean(dm.map((v, i) => v - ds[i]))) < 1e-15; })) &&
+        names.every((k) => same(S2.mover[k], byHand.map((e) => maskG(T.temporalChain(nets[k], e.objects), e, false))) && same(S2.rest[k], byHand.map((e) => maskG(T.temporalChain(nets[k], e.objects), e, true)))) &&
+        same(S2.mover.share, byHand.map((e) => mean([...e.objects.mover]))) && same(S2.history.objects, byHand.map((e) => LT.meanHistory(e.objects))) && same(S2.history.lights, byHand.map((e) => LT.meanHistory(e.lights))));
+    const cmp = (r, x) => { const d = effects(r, x); return [mean(d), d.filter((v) => v > 0).length, r.length, signFlipUpper(d), signFlipUpper(d.map((v) => -v)), 1 - mean(x) / mean(r)]; }, eq = (o2, r, x) => same([o2.meanD, o2.lower, o2.n, o2.pLower, o2.pRefLower, o2.ratio], cmp(r, x)), Cf = (x) => x.slice(4);
+    ok("  the descriptive tables: each new net over its old one on every arm and family, on the movers and on the rest; every net over Bt; Bt over B1; the corrections and the speeds",
+        LT.MOTION_PAIRS.every((p) => { const b = S2.byNet[p.name]; return b.ref === p.ref && ["still", "objects", "lights"].every((a) => eq(b.overRef[a], T1[a][p.ref], T1[a][p.name])) && eq(b.stillByFamily.C, Cf(T1.still[p.ref]), Cf(T1.still[p.name])) &&
+            eq(b.mover, S2.mover[p.ref], S2.mover[p.name]) && eq(b.rest, S2.rest[p.ref], S2.rest[p.name]); }) &&
+        ["still", "objects", "lights"].every((a) => names.every((k) => eq(S2.overBt[a][k].all, T1[a].bt, T1[a][k]) && eq(S2.overBt[a][k].C, Cf(T1[a].bt), Cf(T1[a][k])) && same(S2.correction[a][k], byHand.map((e) => T.temporalCorrection(nets[k], e[a])))) && eq(S2.btOverB1[a], T1.b1, T1[a].bt)) &&
+        same(S2.speeds.objects[0], M.sceneMotion(D.makeScene("R", 990950)).map((q) => Math.hypot(q.v[0], q.v[2]))) && same(S2.speeds.lights[4], M.lightMotion(D.makeScene("C", 990951)).map((q) => Math.hypot(q.v[0], q.v[2]))));
+    // a new net that plainly wins (a shuffled-target net in the replaced one's place), then the 1 % rule raised past it, then the two swapped
+    // 64-sample references: at 4 most of these scenes sit near the reference floor (C3), which is the last of the four runs
+    const cache2 = openCache(fs.mkdtempSync(path.join(dir, "c-")), stamp), clean = { sppRef: 64, cache: cache2 }, weak = { ...nets, U_TH: c2.U_TN, U_TQ: c2.U_TQN };
+    const win = run({ nets: weak, ...clean }), strict = run({ nets: weak, minGain: 100, ...clean }), lose = run({ nets: { ...nets, U_TN: c2.U_TN, U_TQN: c2.U_TQN }, ...clean }), floor = run({ nets: weak });
+    const holds = (r) => Object.values(r.secondary.byNet).flatMap((x) => Object.values(x.holds)).join();
+    ok("!! *** a hypothesis holds only if it is supported AND its mean effect is at least the round's 1 %; a net whose cells are all clear reads SHOWN with both and NOT SHOWN without; a net worse in every cell reads SUSPECT here (four scenes a cell cannot reach Holm) ***",
+        Object.values(win.verdict.hypotheses).every((h) => h.status === "supported" && h.p < h.threshold) && holds(win) === "true,true,true,true" && win.secondary.byNet.U_TN.outcome === "SHOWN" && win.secondary.byNet.U_TQN.outcome === "SHOWN" &&
+        Object.values(strict.verdict.hypotheses).every((h) => h.status === "supported") && holds(strict) === "false,false,false,false" && strict.secondary.byNet.U_TN.outcome === "NOT SHOWN" &&
+        holds(lose) === "false,false,false,false" && lose.secondary.byNet.U_TQN.outcome === "SUSPECT" && lose.secondary.byNet.U_TQN.cells.every((c) => c.status === "SUSPECT"),
+        Object.values(win.verdict.hypotheses).map((h) => `${(100 * h.meanD).toFixed(1)} % p ${h.p.toFixed(4)}`).join(", "));
+    ok("!! ...and the same win with its scenes near the reference floor (C3) is not resolvable, so nothing holds and the nets read NOT SHOWN, though every p is under Holm's",
+        Object.values(floor.verdict.hypotheses).every((h) => h.status === "not resolvable" && h.reject && h.meanD > 0) && holds(floor) === "false,false,false,false" && floor.secondary.byNet.U_TN.outcome === "NOT SHOWN" && floor.secondary.byNet.U_TQN.outcome === "NOT SHOWN");
+    const gone = run({ c1Min: 9 });
+    ok("!! a run the controls stop has no outcome: with C1 out of reach the verdict is not reported, no hypothesis holds and neither net is read",
+        gone.verdict.run === "not reported" && holds(gone) === "false,false,false,false" && gone.secondary.byNet.U_TN.outcome === null && gone.secondary.byNet.U_TQN.outcome === null);
+    ok("  the cache holds three sequences a scene and a second run renders none: the same tables bit for bit", cache.misses === 24 && cache.hits === 24 * 2 && ["still", "objects", "lights"].every((a) => names.every((k) => same(gone.tables[a][k], T1[a][k]))));
+    const key = LT.movingKey("C", 990951, { ...o, harvest: false, ref2: true }) + "-lights", rec = loadRecord(dir, key), bent = Float64Array.from(rec.noisy); bent[5] += 1e-9; saveRecord(dir, key, { ...rec, noisy: bent });
+    let e1 = null, e2 = null, e3 = null; try { run(); } catch (e) { e1 = e.message; } try { run({ nets: { ...nets, U_TQ: null } }); } catch (e) { e2 = e.message; } try { run({ c2: { U_TN: c2.U_TN } }); } catch (e) { e3 = e.message; }
+    ok("!! a moving sequence whose measured frame is not its still twin's stops the run by name; a missing network or C2 is refused by name",
+        /scene C 990951 with its lights moving does not share the still twin's noisy/.test(e1 || "") && /missing U_TQ$/.test(e2 || "") && /missing C2's U_TQN$/.test(e3 || ""), e1);
+    fs.rmSync(dir, { recursive: true, force: true });
+    const cli = fs.readFileSync(path.join(ENG, "tools", "denoiseStudy.mjs"), "utf8"), i101 = cli.indexOf('"--harvest-upscale-temporal-test") && roundArg(args) === 101)'), br = cli.slice(i101).split("} else if (")[0];
+    ok("!! the command: round 101's test runs runMotionTest, before the general test's branch; the four nets are their files' candidates, C2 each pair's own file, the round's rule and C1 handed on; it refuses to overwrite and records each net",
+        i101 > 0 && i101 < cli.lastIndexOf('args.includes("--harvest-upscale-temporal-test")') && /RD = LT\.temporalRound\(101\)/.test(br) && /existsSync\(file\)/.test(br) && /\[\[p\.ref, p\.refNet\], \[p\.name, p\.net\]\]/.test(br) &&
+        /LT\.runMotionTest\(\{ splits: RD\.splits, W: RD\.image, sppIn: RD\.sppIn, sppRef: RD\.sppRefTest, net: decodeNet\(shipped\.net\), pairs: RD\.pairs,/.test(br) && /\[p\.name, decodeNet\(read\(p\.c2\)\.c2\.net\)\]/.test(br) &&
+        /harvest: true, test: RD\.test, c1Min: RD\.c1Min, minGain: RD\.minGain, cache,/.test(br) && /x\.seed === tr\.candidate/.test(br) && /out\.commit = startCommit/.test(br) && /commit: x\.tr\.commit/.test(br));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i224 = reg.indexOf("\n## 224. "), n225 = reg.indexOf("\n## 225. "), s224 = reg.slice(i224, n225 > 0 ? n225 : undefined);
+    ok("  section 224 states the seeds, the four hypotheses, the harm rule and its -1 % and four cells, what each outcome means, and the file",
+        i224 > 0 && /R \(115000-115023\) and 24 C \(116000-116023\)/.test(s224) && ["H101a", "H101b", "H101c", "H101d"].every((h) => s224.includes(`| **${h}** |`)) && /\*\*HARM:\*\* the cell's mean effect is below -1 % AND/.test(s224) &&
+        /four cells \(0\.05\)/.test(s224) && /\*\*Any HARM cell:\*\* I recommend/.test(s224) && /\*\*All CLEAR, both its hypotheses hold:\*\*/.test(s224) && s224.includes(R.results));
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

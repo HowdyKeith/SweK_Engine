@@ -799,6 +799,55 @@ console.log("\n6j. ROUND 95's VERDICT (section 212), RE-DERIVED FROM THE COMMITT
     //   grade nudged 1 % -> 3 red.
 }
 
+console.log("\n6l. ROUND 98's VERDICT (section 218), RE-DERIVED FROM THE COMMITTED FILES");
+{
+    const { effects, signFlipUpper } = await imp("render/denoiseStats.mjs"), mean = (x) => x.reduce((q2, v) => q2 + v, 0) / x.length, near = (a, b, t = 5e-5) => Math.abs(a - b) <= t;
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")), out = rd("render/denoise-results-upscale-quarter-r98.json"), Tb = out.tables, V = out.verdict, S = out.secondary, H = V.hypotheses.H1;
+    const d = effects(Tb.UR, Tb.UN), lower = (a, ref) => a.filter((v, i) => v < ref[i]).length;
+    ok("!! H98 re-derives from the tables: U_TQN +1.30 % against U_TQ (35 of 48, p 0.00029 under 0.05), supported",
+        Tb.UR.length === 48 && S.labels.UR === "U_TQ" && S.labels.UN === "U_TQN" && mean(d) === H.meanD && near(mean(d), 0.012980, 1e-6) &&
+        lower(Tb.UN, Tb.UR) === 35 && H.k === 35 && signFlipUpper(d) === H.p && near(H.p, 0.00029147, 1e-8) && H.threshold === 0.05 && H.reject === true && H.status === "supported" &&
+        Object.keys(V.hypotheses).join() === "H1" && V.run === "reported" && V.reasons.length === 0);
+    ok("!! the controls: C1 48 and 48 of 48, C2 the shuffled net 149 % worse than Bt (its mean d re-derived), C4, C5, determinism, no scene near its floor",
+        H.c1.netWins === 48 && H.c1.filterWins === 48 && H.c1.ok && H.c3.nearFloor === 0 && V.controls.C1 === true && V.controls.C4 === true && V.controls.C5 === true &&
+        V.controls.C2.meanD === mean(effects(Tb.bt, Tb.c2)) && near(V.controls.C2.meanD, -1.48913, 1e-5) && V.controls.C2.ok && V.controls.C2.citedFrom === 98 && out.determinism === true);
+    const fam = S.families, at = (a, f) => a.filter((_, i) => fam[i] === f), dF = (a, f, ref = Tb.UR) => mean(effects(at(ref, f), at(a, f))), lF = (a, f, ref = Tb.UR) => at(a, f).filter((v, i) => v < at(ref, f)[i]).length;
+    ok("!! the family condition re-derives: U_TQN +2.91 % on R (23 of 24) and -0.32 % on C (12 of 24) -- it qualifies and ships by section 217's rule",
+        fam.filter((f) => f === "R").length === 24 && fam.filter((f) => f === "C").length === 24 &&
+        near(dF(Tb.UN, "R"), 0.029144, 1e-6) && near(dF(Tb.UN, "C"), -0.003184, 1e-6) && lF(Tb.UN, "R") === 23 && lF(Tb.UN, "C") === 12 &&
+        dF(Tb.UN, "R") === S.byFamily.R.overUR.meanD && dF(Tb.UN, "C") === S.byFamily.C.overUR.meanD && LT.familiesQualify([dF(Tb.UN, "R"), dF(Tb.UN, "C")]) &&
+        S.qualifiesFamilies === true && S.ships === true);
+    ok("  the descriptive tables: relMSE R Bt 0.0007557, U_TQ 0.0007343, U_TQN 0.0007173; C Bt 0.0029555, U_TQ 0.0027338, U_TQN 0.0027471; against Bt U_TQ 3.94 / 7.46 / 5.70 %, U_TQN 6.85 / 7.14 / 7.00 %",
+        near(mean(at(Tb.bt, "R")), 0.0007557, 5e-8) && near(mean(at(Tb.UR, "R")), 0.0007343, 5e-8) && near(mean(at(Tb.UN, "R")), 0.0007173, 5e-8) &&
+        near(mean(at(Tb.bt, "C")), 0.0029555, 5e-8) && near(mean(at(Tb.UR, "C")), 0.0027338, 5e-8) && near(mean(at(Tb.UN, "C")), 0.0027471, 5e-8) &&
+        near(dF(Tb.UR, "R", Tb.bt), 0.03939, 5e-6) && near(dF(Tb.UR, "C", Tb.bt), 0.07462, 5e-6) && near(mean(effects(Tb.bt, Tb.UR)), 0.05700, 5e-6) &&
+        near(dF(Tb.UN, "R", Tb.bt), 0.06853, 5e-6) && near(dF(Tb.UN, "C", Tb.bt), 0.07143, 5e-6) && near(mean(effects(Tb.bt, Tb.UN)), 0.06998, 5e-6) &&
+        lF(Tb.UR, "R", Tb.bt) === 14 && lF(Tb.UR, "C", Tb.bt) === 22 && lF(Tb.UN, "R", Tb.bt) === 18 && lF(Tb.UN, "C", Tb.bt) === 23);
+    const tn = rd("render/upscale-net-r98.json");
+    ok("!! the nets the test read: U_TQN candidate 1 (quarter, crop loss, 1,500 steps, with C2) at 3670a72d; the test at f30f2eed from a full cache (48 hits), U_TQ r87's candidate 1 at 3b0075c2",
+        tn.candidate === 1 && tn.config.variant === "quarter" && tn.config.loss === "crop" && tn.round === 98 && tn.commit === "3670a72d" && tn.c2 !== null &&
+        tn.runs.length === 3 && tn.runs.every((r) => r.losses.length === 1500) && out.trained.length === 1 && out.trained[0].arm === "U_TQN" && out.trained[0].candidate === 1 &&
+        out.trained[0].commit === "3670a72d" && out.trained[0].valMean === tn.runs.find((r) => r.seed === 1).valMean && near(out.trained[0].valMean, 1.7175e-3, 5e-8) &&
+        out.commit === "f30f2eed" && out.baseline.file === "render/upscale-net-r87.json" && out.baseline.candidate === 1 && out.baseline.commit === "3b0075c2" &&
+        out.cache.hits === 48 && out.cache.misses === 0);
+    const pre = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i218 = pre.indexOf("## 218. "), s218 = pre.slice(i218);
+    ok("  section 218 reads it so: H98 holds, U_TQN qualifies, P1-P4 held, the failed first attempt said, the Intel chain and page check next with Keith's call after",
+        i218 > pre.indexOf("## 217. ") && pre.indexOf("(Section 218 is held for round 98's verdict.)") < i218 && /H98 HOLDS/.test(s218) && /\*\*U_TQN qualifies by section 217's rule:\*\*/.test(s218) &&
+        ["P1", "P2", "P3", "P4"].every((k) => new RegExp("\\*\\*" + k + "\\*\\* \\([^\\n]*\\): held").test(s218)) && /\*\*Its first attempt exited 1 after about ten hours\*\*/.test(s218) &&
+        /committed unread at 5569223a/.test(s218) && /\| H98, U_TQN against U_TQ \| \*\*\+1\.30 %\*\* \| 35 of 48 \| \*\*0\.00029\*\* \|/.test(s218) && /Then the switch is Keith's call/.test(s218));
+    // the correction: C1 is each chain against the NOISY input; the references against Bt are 35, 32 and 36 of 48 (rounds 94, 95, 98)
+    const t94 = rd("render/denoise-results-upscale-wide-r94.json").tables, t95 = rd("render/denoise-results-upscale-balanced-r95.json").tables;
+    ok("  section 218's correction: C1 counts the new nets and the references against the noisy input, 48 of 48 each in rounds 94, 95 and 98; against Bt the references are lower on 35, 32 and 36",
+        [[t94.UH, t94], [t94.UW, t94], [t94.UL, t94], [t95.UH, t95], [t95.UW, t95], [t95.UL, t95], [Tb.UR, Tb], [Tb.UN, Tb]].every(([a, t]) => lower(a, t.noisy) === 48) &&
+        lower(t94.UH, t94.bt) === 35 && lower(t95.UH, t95.bt) === 32 && lower(Tb.UR, Tb.bt) === 36 && /\*\*A correction to this section's C1 line/.test(s218) &&
+        /U_TH on 35 of 48 \(round 94\) and 32 of 48 \(round 95\), U_TQ on 36 of 48 \(round 98\)/.test(s218));
+    // SABOTAGED (in the committed files and section 218, each restored byte-identical): Z1 H98's p typed 0.00029, Z2 the cache's hits typed 47,
+    //   Z3 the baseline's commit typed 3b0075c3, Z4 section 218 calling P3 missed, Z5 it leaving the failed attempt out, Z6 its table reading
+    //   36 of 48 -> 1 red each; Z7 one U_TQN grade nudged 1 % -> 3 red.
+    //   The correction's row, each in its own worktree: Z8 the correction saying U_TQ beats Bt on 48 of 48 -> 1 red; Z9 one round 94 Bt grade set
+    //   below U_TH's -> 3 red.
+}
+
 console.log("\n6f. ROUND 93 (section 205): Bt_L AGAINST Bt WITH THE LIGHTS MOVING -- A TEST ONLY");
 {
     // SABOTAGED, each restored byte-identical (against this gate, denoiseTemporalUpscale-selfcheck, denoiseScenes-selfcheck and studyJobs-selfcheck): L9 Bt_L's light Bt's, L10 H2 the

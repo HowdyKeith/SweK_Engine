@@ -13242,3 +13242,436 @@ condition: the mean of the family's per-scene effects).
 Section 218 reads them.
 
 (Section 218 is held for round 98's verdict.)
+
+## 218. ROUND 98's VERDICT -- H98 HOLDS: U_TQN (U_TQ ON THE CROP-NORMALISED LOSS) BEATS U_TQ BY 1.30 % (35 OF 48, p 0.00029), +2.91 % ON R AND -0.32 % ON C, AND QUALIFIES
+
+**How it ran.** Both jobs went through the Brain Job Repo Report Runner, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0).
+- **The training,** job r98-train at the round's code commit 3670a72d, finished with exit 0 in 24,239 s. render/upscale-net-r98.json came
+  back at 457,287 bytes, sha-256 81325023...75e5d3, matching the report, and was committed byte for byte and unread at 32e982b6.
+- **The test,** job r98-test at f30f2eed. **Its first attempt exited 1 after about ten hours**, with the scene cache filled; the runner kept no
+  log of that attempt, so the cause is not known. The second attempt read all 48 sequences from that cache (48 hits, 0 misses) and finished
+  with exit 0 in 134 s. render/denoise-results-upscale-quarter-r98.json came back at 17,883 bytes, sha-256 14b84c22...86b132b5, matching the
+  report, and was committed unread at 5569223a. determinism: true.
+- **The candidate:** U_TQN's is seed 1 (validation 1.7175e-3; seeds 2 and 3 1.7306e-3 and 1.7411e-3). The reference is round 87's U_TQ,
+  candidate 1 at 3b0075c2.
+
+**The hypothesis** (verdict(), the exact sign-flip test over 48; one hypothesis, so the threshold is 0.05; U_TQ's chain is the reference;
+positive means U_TQN is lower):
+
+| | mean effect | scenes lower | p | threshold | status |
+|---|---|---|---|---|---|
+| H98, U_TQN against U_TQ | **+1.30 %** | 35 of 48 | **0.00029** | 0.05 | **supported** |
+
+H98 clears section 159's rule: its mean effect is above 1 % and its p is below the threshold.
+
+**The controls hold.** C1: U_TQ's chain beats the noisy input and Bt on 48 of 48, against the 44 required. C3: no scene is near its floor.
+C2 (U_TQN's shuffled-target net) is 149 % worse than Bt. C4 and C5 hold.
+
+**Section 207's family condition (as section 217 applies it):**
+
+| | R against U_TQ | C against U_TQ | qualifies |
+|---|---|---|---|
+| U_TQN | **+2.91 %** (23 of 24, p 1.8e-7) | -0.32 % (12 of 24; p 0.17 for U_TQ lower) | **yes** |
+
+**U_TQN qualifies by section 217's rule:** H98 holds, and on neither family is it more than 1 % worse than U_TQ.
+
+**Descriptive.**
+- **Mean display relMSE:**
+
+  | family | Bt | B1 | U_TQ | U_TQN |
+  |---|---|---|---|---|
+  | R | 0.0007557 | 0.0008746 | 0.0007343 | 0.0007173 |
+  | C | 0.0029555 | 0.0031748 | 0.0027338 | 0.0027471 |
+- **Against Bt** (the per-scene mean effect, scenes lower):
+
+  | | R | C | all 48 |
+  |---|---|---|---|
+  | U_TQ | 3.94 % (14) | 7.46 % (22) | 5.70 % (36) |
+  | U_TQN | **6.85 %** (18) | 7.14 % (23) | **7.00 %** (41) |
+
+  As with U_TN in section 212, the loss nearly doubles the net's gain over Bt on R and keeps C's.
+- **Mean correction:** R 0.00391 (U_TQ) and 0.00408 (U_TQN); C 0.01228 and 0.00976. The crop-normalised loss moves the net's effort from
+  C, where the corrections are large, toward R.
+
+**The predictions.**
+- **P1** (C1 and C3 hold): held.
+- **P2** (H98 holds, at 1-3 %): held, at 1.30 %.
+- **P3** (U_TQN at least 2 % below U_TQ on R): held, at 2.91 %.
+- **P4** (U_TQN qualifies, no more than 1 % worse on C): held, at -0.32 %.
+
+**What it means, as section 217 fixed it** ("U_TQN qualifies"). **U_TQN is the candidate to replace U_TQ on the Intel class.** It has U_TQ's
+shape, so its device cost should be U_TQ's. The next step is a chain and page check like section 215's, on the Intel: U_TQN's weights hold
+to the CPU on the device, and the chain with U_TQN stays within 1.25 x the chain. U_TQ's ratio there was 1.221-1.230 in section 200, so the
+margin is small, and the check has to measure it, not assume it. Then the switch is Keith's call. **The crop-normalised loss now holds at
+both sizes:** it took 1.63 % off U_TH (section 212) and 1.30 % off U_TQ.
+
+**A correction to this section's C1 line, and to sections 208's and 212's (2026-12-22, after 2c7cacbbe).** Each says the reference's chain
+"beats the noisy input and Bt on 48 of 48". That is not what C1 counts. C1 counts the scenes on which the new net's chain beats the noisy
+input, and those on which the reference's chain does: 48 and 48 of 48 in all three rounds, so C1 holds in each. Against Bt the references are
+lower on fewer scenes: U_TH on 35 of 48 (round 94) and 32 of 48 (round 95), U_TQ on 36 of 48 (round 98), as the tables against Bt give for
+rounds 95 and 98. No verdict changes: none of the hypotheses is against Bt.
+
+## 219. ROUND 99 -- U_TQN IN THE INTEL's DEVICE CHAIN: THE CHAIN AND PAGE CHECK SECTION 218 NAMED. FIXED BEFORE ITS CODE
+
+**Why.** Section 218: U_TQN (round 98's crop-normalised U_TQ, render/upscale-net-r98.json, candidate seed 1) beats U_TQ by 1.30 % per scene (35
+of 48, p 0.00029) and qualifies on both families. Section 217 fixed what follows: a chain and page check as section 215's, then Keith's call.
+Keith asked for it to be registered as round 99.
+
+**What is the same and what is not.** U_TQN has U_TQ's four layers, shapes and scale (4): the device code that runs U_TQ runs U_TQN with other
+weights, and no pass is written or changed. What has never been done is to run *these* weights through the device chain and hold them to the
+CPU, on the Intel above all. The cost should be U_TQ's, but U_TQ's own margin there was 0.02-0.03 (section 200: 1.230 and 1.221 against 1.25),
+so it is measured, not assumed.
+
+**ROUND 99's code (no new pass).**
+- **UTQN_NET** (render/learnedUpscaleTemporalGPU.mjs): "render/upscale-net-r98.json", beside UTQ_NET.
+- **denoise.html's ?ut=qn** runs U_TQN in U_TQ's place, read from the URL before the upscaler switch as ?ut=q and ?ut=n are; the labels name it.
+- **The parity rows, with U_TQN's committed weights** (not a seeded net), at 64 x 64 on round 33's fixture (family R's seed 990000), as round
+  90's --
+  - the packed quarter-size input against quarterInput of temporalInput's 17 channels, within 1e-5 relative;
+  - the image against compositeEmitters(temporalUpscale(U_TQN, x)) within 1e-4.
+- **The gate times it at 1920 x 1080 on every adapter:** a line "section 219: U_TQN in the chain", the chain with its history and U_TQN beside
+  the chain with its history from the same drive, and beside the same two sums of the ?ut=q drive (U_TQ) in the same run. A reader, readH99,
+  reads it and the parity line; h97 is the verdict rule.
+- **UT_NET_BY_ADAPTER is not changed by this round's code.** The Intel class keeps U_TQ until section 220 and Keith's call.
+
+**H99: on the Intel, in every run that counts, (1) U_TQN's parity rows hold, and (2) the chain with its history and U_TQN costs at most 1.25 x
+the chain with its history** (h75's rule, section 172's threshold). A 1080 run is reported, deciding nothing: the 1080 class runs U_TN.
+
+**Descriptive, deciding nothing:** what U_TQN adds to its drive's chain beside what U_TQ adds to its own, in ms, in each run; each added pass's
+time. The two nets are compared by what they add, not by the ratio of their chains: round 97's P3 missed by comparing two drives' whole chains,
+whose spread is the chain's own (section 216).
+
+**The page.** The page check is denoise.html's chain with ?ut=qn: the net loads, its seven passes are timed, the labels name U_TQN. The temporal
+view on path-tracer.html is not part of it. It runs half-size nets only and has never offered U_TQ, so there is nothing there to switch.
+
+**The runs, under section 209's timing rule (as section 210 amends it), on the Intel at the round's code commit:** tools/render-qa's npm install
+first (Playwright), then one warm-up run **w** and the counted runs **a, b, ...** of `realGpuRun --only denoise`, each to its own file name,
+stopping at the second run that counts or at six. Every report is committed byte for byte and unread before it is read. Section 220 reads them.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** U_TQN's parity rows hold on SwiftShader and on the Intel.
+- **P2:** H99 holds on the Intel, at 1.21-1.24 (U_TQ's was 1.221-1.230 in the runs that counted in section 200, and 1.233 in the one that did
+  not). The risk is a chain that has got faster since, as the 1080's had by round 97, while the added passes have not: that alone would raise
+  the ratio.
+- **P3:** in each counting run, what U_TQN adds is within 5 % of what U_TQ adds in the same run. The passes are the same; U_TQ's own added time
+  spread by 2.6 % between section 200's two counting runs.
+- **P4** (section 209's P2): the warm-up's chain with U_TQN reads slower than both counting runs'.
+
+**What each outcome means, fixed now.**
+- **H99 holds:** U_TQN is ready to replace U_TQ on the Intel class. **The switch is Keith's call.** On his yes, UT_NET_BY_ADAPTER's two Intel
+  entries name UTQN_NET, and denoise.html's chain runs it there.
+- **H99 fails on parity:** the device path does not reproduce U_TQN's weights. The cause is found before anything else; U_TQN does not go in.
+- **H99 fails on cost alone:** U_TQN does not go in by this round. U_TQ's ratio in the same runs is reported beside it, because the passes are the
+  same. If U_TQ is over 1.25 there too, the finding is about the shape, not the weights: U_TQ's own place in the Intel's chain is then in
+  question, and the quarter pack (42.5-44.2 ms, section 200) is the cost to cut next. That is a round of its own.
+- **No verdict** (six runs, fewer than two that count): U_TQ stays, and the reasons are reported.
+
+**Not asked here:** whether U_TQN keeps its gain when the objects or the lights move. Round 98 tested still scenes only.
+
+(Section 220 is held for round 99's verdict.)
+
+## 220. ROUND 99's VERDICT -- H99 FAILS ON COST ALONE, BY 0.002 IN ONE RUN: THE CHAIN WITH U_TQN COSTS THE INTEL 1.252 AND 1.223 x THE CHAIN. U_TQN DOES NOT GO IN; U_TQ, WITH THE SAME PASSES, IS AT THE SAME EDGE
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the Intel (gen-9, D3D12 driver 31.0.101.2137, Chromium 161.0.8219.4), all at
+006b72313, section 221's fix, made in one session in letter order (20:30, 20:49 and 21:10 UTC on 2026-12-22). They were committed byte for byte
+and unread (3668c20b6) before they were read. The one report made before the fix, at 962b91d5, is red and does not count (section 221).
+
+**Which runs count, by section 209's rule: w is the warm-up; a and b both count** (every gate green, exit 0), so the runs stop at b.
+
+**The verdict: H99 FAILS** (h97 over a and b). Parity holds in both; run a's ratio is over 1.25, and every counting run must be within it.
+
+| run | U_TQN's packed input | U_TQN's image | the chain with U_TQN | the chain with its history | **ratio** |
+|---|---|---|---|---|---|
+| a | 6.917e-7 | 2.127e-7 | 666.241 ms | 532.175 ms | **1.252** (1.2519) |
+| b | 6.917e-7 | 2.127e-7 | 498.229 ms | 407.234 ms | **1.223** |
+| w (not counted) | 6.917e-7 | 2.127e-7 | 597.362 ms | 485.831 ms | 1.230 |
+
+The miss is 0.0019 in one run of two. It is a miss: the threshold was fixed in section 172, "every counting run" in section 219, and the stopping
+point in section 209, so no run is added to change it.
+
+**U_TQ in the same runs,** which section 219 asked to be reported beside it. Each run drives U_TQ twice: by ?ut=q, the drive section 219 named,
+and by the page's default, since U_TQ is this class's net.
+
+| run | U_TQ by ?ut=q | U_TQ by default | what U_TQN adds | what U_TQ adds (?ut=q) | U_TQN over U_TQ |
+|---|---|---|---|---|---|
+| a | 1.245 | **1.254** | 134.066 ms | 127.752 ms | 1.049 |
+| b | 1.220 | 1.217 | 90.995 ms | 89.100 ms | 1.021 |
+| w (not counted) | 1.235 | 1.247 | 111.531 ms | 135.165 ms | 0.825 |
+
+**So U_TQ is over 1.25 in one of its two drives in run a, and under it in the other.** Section 219's "if U_TQ is over 1.25 there too" is not met by
+the drive it named (1.245) and is met by the other (1.254). It is not settled either way by these runs. What they do show is that the two nets cannot
+be told apart by cost: the passes are the same, and the spread between two drives of U_TQ in run a (0.009) is larger than U_TQN's distance from
+either (0.002 and 0.007).
+
+**The description, deciding nothing, and made after the runs were read.**
+- **The GPU was slower in run a.** The chain without either net took 532 ms in a against 407 in b, 426-431 in section 200's counting runs. In w it
+  went from 575 to 486 ms between two drives. The cause is not known; nothing in the reports names it.
+- **The ratio is higher when the GPU is slower.** Over the nine drives of the two nets in w, a and b, the ratio is 1.217-1.223 where the chain took
+  405-410 ms and 1.230-1.254 where it took 486-575. What the nets add grew faster than the chain did: 134 ms against 91 (x 1.47) where the chain grew
+  x 1.31. U_TQ's margin in section 200 was 0.02-0.03, and this spread uses it up.
+- **Where U_TQN's added time goes** (a, b): the quarter pack 57.9 and 41.6 ms, the four layers 35.0 and 23.2, the twin accumulation 30.1 and 21.7,
+  the upsample-hold-composite 11.1 and 4.5 more than the final pass it replaces. **The pack is the largest part in both runs,** 43 and 46 % of what
+  is added.
+
+**The predictions.**
+- **P1 HELD:** the parity rows held on SwiftShader (7.303e-7, 1.233e-7) and on the Intel in every run.
+- **P2 MISSED:** H99 does not hold, and run a's 1.252 is outside 1.21-1.24 (b's 1.223 is inside). The risk P2 named, a chain that had got faster, is
+  not what happened: the miss is in the run where everything was slower.
+- **P3 HELD, by a hair in a:** what U_TQN adds is 4.9 % above what U_TQ adds in a, and 2.1 % above in b, against the 5 % allowed.
+- **P4 MISSED:** the warm-up's chain with U_TQN (597 ms) is slower than b's (498) and faster than a's (666).
+
+**What it means, as section 219 fixed it** (its "fails on cost alone" reading).
+- **U_TQN does not go in by this round.** UT_NET_BY_ADAPTER is unchanged and the Intel class keeps U_TQ. Section 218's result stands: U_TQN is the
+  better net (+1.30 % per scene), its weights hold to the CPU on the Intel, and it stays available by ?ut=qn.
+- **The finding is about the shape's cost, not U_TQN's weights,** to the extent these runs can say (above). U_TQ's place in the Intel's chain rests on
+  section 200, which these runs neither repeat nor overturn; its margin is thinner than section 200 showed.
+- **The cost to cut next is the quarter pack,** as section 219 named, in a round of its own, for both nets at once. If it holds the ratio under 1.25 on
+  a slow run as well as a fast one, U_TQN's chain check is asked again there. It is not registered yet.
+
+## 221. AN AMENDMENT TO SECTION 219 -- ROUND 99's RUNS START AGAIN AT A FIXED GATE. FIXED BEFORE ITS CODE, AND AFTER THE WARM-UP WAS READ
+
+(Section 220 is held for round 99's verdict.)
+
+**What happened.** Round 99's warm-up run w on the Intel, at 962b91d5 (render/denoise-rig-s219-w-intel.json, committed unread at 6b46efb50),
+came back red in render/denoiseUpscaleGPU-selfcheck.mjs: three rows of the pilot, rounds 75's, 76's and 90's. **The fault is the gate's, not the
+rig's.** The pilot asks denoise.html for U_TH with ?ut=1. Since section 200, ?ut=1 has meant "the learned upscaler on", with the GPU class's own
+net, so on the Intel the pilot runs U_TQ and the rows that hold U_TH fail. No Intel run had been made since section 200's wiring, and
+SwiftShader has no class, so nothing here showed it. The same rows fail on the 1080 class since it was switched to U_TN (f30f2eed). Both were
+reproduced here on SwiftShader, with the page's adapter key answered as each GPU's: three red rows each.
+
+**What it costs.** Every run of `realGpuRun --only denoise` at 962b91d5 is red on the Intel, whatever U_TQN does, so H99 could get no verdict there.
+
+**What was already read, said plainly.** The warm-up was read before this was written: the chain with U_TQN 1.232 x the chain (513.978 / 417.082
+ms), U_TQ's 1.233 in the same run, parity 6.917e-7 and 2.127e-7. A warm-up never counts, and H99, its threshold, its reading and section 219's
+predictions stand unchanged.
+
+**The fix (no pass, net or timing changes).**
+- **denoise.html's ?ut=h** runs round 72's U_TH whatever the GPU class, read from the URL as ?ut=q, ?ut=n and ?ut=qn are. ?ut=1 keeps its
+  meaning.
+- **The gate's pilot** asks for ?ut=h, so its U_TH rows hold U_TH on every adapter.
+- **The gate is run here with the page's adapter key answered as the Intel's and as the 1080's,** the rig-size rows included at the pilot's size,
+  and must be green under both before the runs start.
+
+**The runs, in place of section 219's.** All of them are made again on the Intel at the fix's commit, under section 209's rule: a new warm-up
+**w**, then **a, b, ...**, stopping at the second that counts or at six, in files named denoise-rig-s221-*-intel.json. Any run made at 962b91d5
+is committed and reported, and none of them counts, w or lettered, toward either the two or the six. Section 220 reads the new ones.
+
+## 222. ROUND 100 -- THE QUARTER PACK, EACH VALUE READ ONCE: THREE SHAPES, THE WARM-UP CHOOSES ONE, AND U_TQN's CHAIN CHECK ASKED AGAIN WITH IT. FIXED BEFORE ITS CODE
+
+**Why.** Section 220: the chain with U_TQN costs the Intel 1.252 and 1.223 x the chain, over 1.25 in one counting run of two, and U_TQ, with the
+same passes, is at the same edge. The quarter pack is the largest part of what either net adds: 57.9 ms of 134 in run a and 41.6 of 91 in run b.
+Sections 219 and 220 named it as the cost to cut next, for both nets at once. Keith asked for it to be registered as round 100.
+
+**What the pack does now (PACKQ_FAST_WGSL, round 90).** One thread per quarter-size value, 17 a quarter-size pixel. Each thread reads its channel at
+the block's sixteen full-size pixels, one float at a time. Counted from its text, a full-size pixel on a sphere costs 26 one-float reads: Bt's
+history 4, its twin 3, the frame 3, the first hits 13 (the sphere's number is read again by each of seven channels), the albedo table 3. In run b
+that is about 1.3 billion reads a second. The 17 channels need 20 different floats a pixel, and every buffer they sit in can be read four floats at
+a time: 5.75 four-float reads a pixel.
+
+**What the record says about shapes, and why three are written.**
+- One thread per pixel, looping over the channels, was slow on both GPUs: the down pass took 72 ms so on the Intel and 20.7 with one thread a value
+  (section 171), and the 1080's pack 5.2 ms and then 1.34 (sections 173, 175). Those loops read one float at a time and wrote with a stride of 17.
+- Four-float reads made the convolution 1.46 x as fast in Chrome on the Intel at 1024 (section 60's table).
+- A workgroup tile halved the Intel's accumulation (section 123: 0.523 and 0.544 x).
+So reading each value once should help, and how the results are written may undo it. The record does not say which of the two wins.
+
+**ROUND 100's passes (render/denoiseUpscaleGPU.mjs).** All three read the history, its twin, the frame, the first hits and the albedo table (padded to
+four floats a sphere) as vec4s, each full-size pixel's values once. All three sum a block's sixteen values in PACKQ_FAST_WGSL's order, row by row
+from zero, and divide by 16. They differ in how the work is cut and written:
+- **pixel** (packQP): one thread per quarter-size pixel, 64 to a group along x. It writes its own 17 values.
+- **source** (packQS): four threads per quarter-size pixel, one for each source (the history; its twin; the frame; the first hits with the albedo),
+  the source fixed for a whole workgroup. Each writes the 3 to 7 values of its source.
+- **tile** (packQT): pixel, but its 64 threads put their values in workgroup memory, and after a barrier write the group's 1,088 values in order, 64
+  neighbours at a time.
+PACKQ_FAST_WGSL is kept, unchanged, as the reference. No other pass, no net and no default changes in this round's code.
+
+**Rows.**
+- **On SwiftShader:** each shape's packed input is PACKQ_FAST_WGSL's bit for bit, at 64 x 64 and at a size that is not square.
+- **On every adapter, with U_TQN's committed weights** (64 x 64, round 33's fixture, family R's seed 990000, as section 219's rows): each shape's packed
+  input is within 1e-5 of quarterInput(temporalInput(...)), and the image made with it within 1e-4 of compositeEmitters(temporalUpscale(U_TQN, x)).
+  Whether it is bit for bit PACKQ_FAST_WGSL's on a real GPU is printed, not required: a driver may contract the depth's dot product its own way.
+- **At 1920 x 1080,** each of the gate's quarter-size drives (the page's default on the Intel, ?ut=q, ?ut=qn) times all four packs, and prints a line
+  "section 222: the quarter pack" with the chain with its history and the drive's net under each. readH100 reads it.
+
+**How the shape is chosen: by the warm-up, never by a counting run.** The choice is the shape whose times, summed over run w's three quarter-size
+drives, are the least. Section 209 says w never counts, and it still does not: it picks which shape is tested, and a, b, ... test that shape alone. If
+w has no such reading (it crashed, or a line is missing), the choice is **tile**. The other two shapes' times in the counting runs are reported and decide
+nothing, even if one of them was the faster there.
+
+**H100: on the Intel, in every run that counts, with the chosen shape in the pack's place, (1) its parity rows hold, and (2) the chain with its history
+and U_TQN (the ?ut=qn drive) costs at most 1.25 x the chain with its history; and at most 1.22 x where that chain takes under 450 ms.**
+- 1.25 is section 172's threshold, unchanged.
+- The 1.22 is there because section 220 found the ratio rises when the GPU is slow: 1.217-1.223 where the chain took 405-410 ms, 1.230-1.254 where it
+  took 486-575. A net's two readings differed by 0.025 to 0.037 between runs a and b. If both counting runs happened to be fast, 1.25 alone would
+  say nothing about a slow one. 1.22 leaves the slow run 0.03. The 450 ms lies between the two groups.
+
+**Descriptive, deciding nothing:** all four packs' times in every drive; U_TQ's ratio with the chosen shape in the same runs, by ?ut=q and by the page's
+default; each added pass. A 1080 run is not asked for; if one is made it is reported, because the 1080 class runs U_TN.
+
+**The runs, under section 209's rule as section 210 amends it, on the Intel at the round's code commit:** tools/render-qa's npm install first, then the
+warm-up **w** and the counted runs **a, b, ...** of `realGpuRun --only denoise`, back to back, each to its own file
+(denoise-rig-s222-w-intel.json, -a-, -b-, ...), stopping at the second run that counts or at six. Every report is committed byte for byte and unread
+before it is read. Section 223 reads them. **Before they start, the gate is run here with the page's adapter key answered as the Intel's and as the
+1080's, the rig-size rows driven at the pilot's size, and must be green under both** (section 221's lesson).
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** each shape is PACKQ_FAST_WGSL's bit for bit on SwiftShader, and every parity row holds on the Intel.
+- **P2:** the warm-up chooses **tile**.
+- **P3:** the chosen shape costs 0.35-0.60 of PACKQ_FAST_WGSL in each counting run (about 15-25 ms where the pack was 41.6).
+- **P4:** H100 holds, at 1.15-1.18 in a fast run and 1.17-1.21 in a slow one.
+- **P5:** U_TQ with the chosen shape is under 1.22 in every drive of every counting run.
+
+**What each outcome means, fixed now.**
+- **H100 holds:** the chosen shape becomes the quarter pack for both nets, and U_TQN is ready to replace U_TQ on the Intel class. **The switch is
+  Keith's call.** On that yes, UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET.
+- **H100 fails on cost, and the chosen shape is faster than PACKQ_FAST_WGSL in every counting run's ?ut=qn drive:** it becomes the quarter pack, since
+  its output is the same and it costs less. U_TQN does not go in, and the twin accumulation is the cost to cut next.
+- **H100 fails on cost, and the chosen shape is not faster in every counting run:** the pack stays as it is, U_TQN does not go in, and the twin is next.
+- **H100 fails on parity:** the shape does not go in, whatever it costs, and the cause is found first.
+- **No verdict** (six runs, fewer than two that count): nothing changes, and the reasons are reported.
+
+**Not asked here:** the half-size pack (U_TH's and U_TN's, on the 1080), the twin accumulation, and moving scenes.
+
+(Section 223 is held for round 100's verdict.)
+
+## 223. ROUND 100's VERDICT -- H100 HOLDS: WITH THE TILE PACK THE CHAIN WITH U_TQN COSTS THE INTEL 1.149 AND 1.141 x THE CHAIN. THE TILE PACK BECOMES THE QUARTER PACK, AND U_TQN IS READY FOR THE INTEL
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the Intel (gen-9, D3D12 driver 31.0.101.2137, Chromium 161.0.8219.4), all at
+48f984d0, round 100's code, made in one session in letter order (23:13, 23:31 and 23:49 UTC on 2026-12-22). They were committed byte for byte and
+unread (44b74bd51) before they were read.
+
+**Which runs count, by section 209's rule: w is the warm-up; a and b both count** (every gate green, exit 0), so the runs stop at b.
+
+**The choice, from run w alone: tile.** Summed over w's three quarter-size drives, tile took 42.625 ms, pixel 43.490 and source 56.004. It was close:
+2 % between the first two, and in w's ?ut=qn drive pixel was the faster (12.946 against 13.493).
+
+**The verdict: H100 HOLDS** for tile (h100 over a and b). The chain took under 450 ms in both, so the limit in both is 1.22.
+
+| run | tile's packed input | tile's image | the chain with U_TQN, tile | the chain with its history | **ratio** | the same with the old pack |
+|---|---|---|---|---|---|---|
+| a | 6.917e-7 | 2.127e-7 | 467.977 ms | 407.145 ms | **1.149** | 1.212 |
+| b | 6.917e-7 | 2.127e-7 | 486.625 ms | 426.373 ms | **1.141** | 1.202 |
+| w (not counted) | 6.917e-7 | 2.127e-7 | 563.803 ms | 493.139 ms | 1.143 | 1.212 |
+
+**What these runs do not show.** Neither counting run was a slow one, and in both the old pack would have been within 1.22 as well. So the runs do not
+repeat section 220's miss and then mend it. What they show is that tile takes 25 to 26 ms off what U_TQN adds, about 0.06 of the ratio, with the same
+bits. The slowest drives here are w's, which does not count: 1.248 with the old pack became 1.175 with tile where the old one was worst.
+
+**The packs, in ms.**
+
+| run | drive | the old pack | **tile** | pixel | source | tile over the old |
+|---|---|---|---|---|---|---|
+| a | U_TQ, the default | 37.858 | **11.616** | 12.509 | 15.306 | 0.307 |
+| a | U_TQ, ?ut=q | 40.021 | **11.085** | 12.957 | 16.546 | 0.277 |
+| a | U_TQN, ?ut=qn | 36.977 | **11.627** | 13.359 | 16.314 | 0.314 |
+| b | U_TQ, the default | 36.654 | **11.118** | 12.588 | 15.392 | 0.303 |
+| b | U_TQ, ?ut=q | 36.735 | **10.920** | 12.285 | 15.409 | 0.297 |
+| b | U_TQN, ?ut=qn | 37.086 | **11.272** | 12.375 | 16.062 | 0.304 |
+
+- **Tile was the fastest in every drive of both counting runs,** by 0.9 to 1.9 ms over pixel. All three shapes would have held H100.
+- **Reading each value once is most of the gain.** All three shapes do it, and all three take 0.28 to 0.44 of the old pack. How the values are written
+  is worth the rest: tile against pixel is the same reads with the writes put in order.
+- **All three are the old pack's bits on the Intel too,** at 64 x 64 and 76 x 44. That was printed, not required.
+- **What U_TQN adds with tile** is 60.8 ms in a and 60.3 in b, against 86.2 and 86.1 with the old pack. The pack is now a fifth of it. The twin
+  accumulation (19.9 and 20.7) and the four layers (21.5 and 23.7) are the largest parts.
+- **Section 220's description does not hold drive by drive.** It read the ratio as rising when the GPU is slow. In w the drive with the slowest chain
+  (552 ms) has the lowest old-pack ratio of the three, 1.183.
+
+**The predictions.**
+- **P1 HELD:** bit for bit on SwiftShader, and every parity row holds on the Intel.
+- **P2 HELD:** the warm-up chose tile, by 2 %.
+- **P3 MISSED, low:** tile costs 0.314 and 0.304 of the old pack in the ?ut=qn drives, under the 0.35-0.60 predicted.
+- **P4 HELD as to the verdict and MISSED the range, low:** 1.149 and 1.141 against 1.15-1.18 for a fast run. No counting run was slow.
+- **P5 HELD:** U_TQ with tile is 1.144 and 1.138 in a and 1.145 and 1.137 in b, under 1.22 in every drive.
+
+**What it means, as section 222 fixed it** (its "H100 holds" reading).
+- **The tile pack becomes the quarter pack for both nets.** The chain, the page and accumulate run it by default at quarter size. PACKQ_FAST_WGSL stays as
+  the reference, timed beside it, as earlier defaults have.
+- **U_TQN is ready to replace U_TQ on the Intel class.** Section 218 found it better by 1.30 % per scene; it now runs there at 1.14-1.15 x the chain. **The
+  switch is Keith's call.** Until then UT_NET_BY_ADAPTER keeps U_TQ there.
+- **U_TQ's place in the Intel's chain, which section 220 put in question, is settled for as long as it stays:** 1.14-1.15 with tile.
+- **Still not asked:** the half-size pack on the 1080, the twin accumulation, and moving scenes.
+
+## 224. ROUND 101 -- THE TWO DEFAULT NETS WHEN THE SCENE MOVES: DO U_TN AND U_TQN KEEP THEIR GAIN OVER THE NETS THEY REPLACED WHEN THE OBJECTS OR THE LIGHTS MOVE? FIXED BEFORE ITS CODE
+
+**Why.** The 1080 class runs U_TN (section 216) and the Intel class U_TQN (section 223). Each took its place on still scenes only: U_TN beat U_TH by
+1.63 % per scene (section 212), U_TQN beat U_TQ by 1.30 % (section 218), and in both the gain was R's, with C level. Sections 216 and 223 left open
+whether the gain survives motion. Motion has been asked of U_TH alone: its gain over Bt fell from 5.71 % to 4.49 % when the objects moved
+(section 177) and did not fall when the lights did (section 189). Nothing has asked it of either new net, or of U_TQ. Keith asked for this round.
+
+**A test only.** No network is trained and no code the chain runs changes. The four networks are the committed files' candidates, unchanged and read:
+U_TH (render/upscale-net-r72.json), U_TN (upscale-net-r95n.json), U_TQ (upscale-net-r87.json), U_TQN (upscale-net-r98.json).
+
+**The scenes.** 48 new, 24 R (115000-115023) and 24 C (116000-116023), seeds in no earlier set, at round 72's settings (256 x 256, 4 samples in, two
+2,048-sample references). **Each is rendered three ways:**
+- **still:** temporalExample as every still round ran it;
+- **objects moving:** section 176's motion (sceneMotion: every sphere but the ground and the lights, 0.01-0.08 units a frame);
+- **lights moving:** section 188's motion (lightMotion: every light and nothing else, the same speeds).
+
+Both motions run backwards from the measured frame, so the three share the measured frame, its guides and its references bit for bit, and only the
+seven history frames differ. On each, all four networks' chains, Bt and B1 are graded.
+
+**The hypotheses.** Four, on the 48 scenes, together under Holm (0.05), each through verdict() with the exact sign-flip test and the replaced net's chain
+as the reference:
+
+| | the scenes move by | the new net | against |
+|---|---|---|---|
+| **H101a** | objects | U_TN | U_TH |
+| **H101b** | lights | U_TN | U_TH |
+| **H101c** | objects | U_TQN | U_TQ |
+| **H101d** | lights | U_TQN | U_TQ |
+
+A hypothesis holds by section 159's rule as sections 212 and 218 applied it: the mean per-scene effect (log of the reference's display relMSE over the
+new net's) is at least 1 %, and its p is under Holm's threshold.
+
+**The controls.**
+- **C1:** the new net beats the noisy input on at least 44 of 48, for each hypothesis.
+- **C2:** a shuffled-target network does not beat Bt, under each motion: round 72's (U_TN was trained with none, section 211) and round 98's. All
+  four must hold; the worst is the one reported.
+- **C3, C4, C5** as before. C4 is asked of both new nets on the first scene, moving.
+- **The twins:** the noisy measured frame and the references must be the still twin's bit for bit on every scene, or the run stops.
+
+**The harm rule, fixed now.** Eight cells: each new net, under each motion, on each family (24 scenes a cell). Section 207's family condition was a limit
+of 1 % on the cell's mean. As a reason to undo a switch that limit is too noisy alone: U_TN's effect on C has a standard error of 0.78 % over 24 scenes
+(round 95's file), so at section 212's own -0.41 % a cell passes -1 % about one time in five by chance. So, for each net, its four cells together:
+- **HARM:** the cell's mean effect is below -1 % AND the one-sided sign-flip p that the replaced net is lower is under Holm's threshold over that net's
+  four cells (0.05).
+- **SUSPECT:** the mean is below -1 % and the p is not under the threshold.
+- **CLEAR:** the mean is -1 % or better.
+
+**What each outcome means, fixed now, for each net on its own.**
+- **Any HARM cell:** I recommend that net's GPU class goes back to the net it replaced, and the switch is Keith's call. This holds even if the net's
+  hypotheses do: section 207 does not let a net trade one family for the other.
+- **No HARM cell, a SUSPECT cell:** the net stays, the cell is said wherever the net's gain is, and the next round for it is more scenes of that family
+  under that motion.
+- **All CLEAR, a hypothesis fails:** the net stays. Its gain is not shown under that motion, and that is said wherever the gain is.
+- **All CLEAR, both its hypotheses hold:** the net stays and "tested on still scenes only" comes off it.
+
+**Descriptive, deciding nothing.**
+- The still twins: each new net against the one it replaced. This is a fresh set of 48, so it is also a second look at sections 212 and 218; it does not
+  reopen them.
+- The change with motion: each scene's effect moving less its effect still, the mean and the sign-flip p each way.
+- With the objects moving, the effect on the mover pixels alone and on the rest; the movers' share of the frame.
+- Every net against Bt, by motion and by family; the ratio of the means beside the mean effect; Bt's mean history length; each net's mean correction.
+- File: render/denoise-results-upscale-motion-r101.json.
+
+**How much this can see.** From the committed files, the per-scene effect's spread is 3.99 % for U_TN (standard error 0.58 % over 48) and 2.50 % for U_TQN
+(0.36 %). If motion changes nothing, the hardest Holm threshold (0.0125) is passed about 7 times in 10 for U_TN and 9 in 10 for U_TQN. If motion halves
+the gains, no hypothesis is likely to hold. **So a hypothesis that fails here says "not shown", never "gone".**
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the controls hold.
+- **P2:** with the lights moving, both nets keep their gain: H101b and H101d hold, each mean effect within 1 point of its still twins'. Moving lights
+  took nothing from U_TH's gain over Bt (section 189).
+- **P3:** with the objects moving, neither H101a nor H101c holds: both mean effects are positive but under 1 %. The movers are about a quarter of the
+  frame and carry most of its error (section 177: 5.8 x the rest's), and all four networks learned from still scenes, so I expect the new and the old
+  net to be level there and the image's gain to shrink to the rest's share.
+- **P4:** on the mover pixels each new net is within 1 % of the one it replaced, either way; on the rest it is ahead by at least the still twins' gain
+  less half a point.
+- **P5:** no cell is HARM. If one is SUSPECT it is U_TN's on C.
+
+**The run: one peer-runner fly job (the Brain Job Repo Report Runner), on the CPU,** denoise-r101-test at the round's code commit: 48 scenes, 144 sequences,
+the references shared, so about the ten hours of the last tests on Greener. Its file is returned through rig-out with its sha-256 and committed byte for
+byte and unread, its hash checked against the report. Section 225 reads it.
+
+(Section 225 is held for round 101's verdict.)
