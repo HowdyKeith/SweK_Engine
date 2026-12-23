@@ -3566,3 +3566,32 @@ DEV (17 clear seeds): the new arm 13 of 17 against 11, both timeouts turned into
 **What this does not say.** One pair of numbers (40 m, 3 m); a perfect fix; goals at least 3 m above the floor.
 
 **What it leaves open.** `nav-floor-arm-goal-rule` is closed. New: **`nav-floor-look-ahead`**.
+
+## FOLLOW-UP 45 [SERIES B]: THE FLOOR SEEN FURTHER AHEAD (backlog `nav-floor-look-ahead`; Keith, 2026-12-23: "Start with round 2", then "and do all 4."; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** In FOLLOW-UP 44 ten of 60 flights struck the near face of the ridge, with and without the goal rule. The pilot reads the floor under the hull and 20 m ahead; the ridges rise at up to 26 to 39 degrees, so it is told to climb too late.
+
+**Three new arms.** The present arm is FOLLOW-UP 44's `any+floor+goal`, called `look20` here. `look40`, `look60` and `look80` differ in one thing: the floor is read every 20 m along the heading out to 40, 60 or 80 m, and the shallowest reading counts. **No reading beyond 20 m is taken further away than the goal is** (in plan), so a ridge behind the goal does not hold the vessel off it. Everything else is as it was: 10 m above the floor, 3 m within 40 m of the goal, the autopilot, the two conditions, the arrival and grounding rules. With 20 m the flight must be FOLLOW-UP 44's to the last bit.
+
+**The seas.** NEW: **HELD45, the first 60 seeds from 45001 up whose start and goal are both at least 3 m above the floor** (the last is 45100; 23 of the goals are less than 10 m above the floor). I counted those numbers before writing this; nothing was flown. 60 seeds x 4 arms x 2 conditions, 480 flights, **flown ONCE**, after the code and its gate are sabotaged. DEV (the 17 clear seeds of 1 to 30) is flown once as a sanity run and is NOT a result.
+
+**DESIGNATED: `look60`.** A 20 m rise at a 20 degree climb takes 55 m. The other two are reported beside it. The one amendment allowed before HELD45 is read: if on DEV `look60` still grounds on a ridge where `look80` does not, `look80` becomes the designated arm and it is written here.
+
+**Verdicts (EXACT condition, the designated arm against `look20`).**
+* **LOOKING HELPS** = at least 5 more of 60 reached AND at most half as many groundings.
+* **PAIRED** = among the seeds where only one of the two arrives, the new arm has them by an exact two-sided sign test at 5 percent.
+* **CHEAP** = over the seeds where both arrive, the median added time is at most 5 s.
+* **NOISE-ROBUST** = in the NOISY condition it reaches at least its EXACT count minus 3 and grounds at most 2 more times.
+* **CHOSEN for the game** (round 3 of the same request) = the arm with most arrivals in the EXACT condition, the shorter look on a tie. Chosen on the same set it is scored on, so its count is flattering; that is said wherever it is used.
+
+**Predictions (moving nothing).**
+* **L1**: `look20` grounds at least 6 times. 75 percent.
+* **L2**: `look60` grounds at most 2 times. 65 percent.
+* **L3**: LOOKING HELPS. 60 percent.
+* **L4**: `look40` lies between `look20` and `look60` in groundings (ties allowed). 75 percent.
+* **L5**: `look80` reaches at most 2 more than `look60`. 80 percent.
+* **L6**: at most 1 seed is reached by `look20` and lost by `look60`. 70 percent.
+* **L7**: CHEAP. 80 percent.
+* **L8**: NOISE-ROBUST. 85 percent.
+
+**What a result would not say.** One drawn ridge a sea; a perfect fix; white reading error with no loss of accuracy over distance (a real sonar reads worse far off); the bergs are untouched.
