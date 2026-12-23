@@ -135,7 +135,6 @@ not against the fly world, which I cannot see; the neural switch has no sender.
 
 The fly-brain.html side of the neural message (the sender); the other chats' fly world itself; a mesh or a GLB; sound; the 34-unit circuit's glow for a FLY episode (its units carry a side in their names, but in round 3 every unit is
 given the whole observation, so an eye mapping would claim something that circuit does not do); any change to the five-line rule; a ship or a pull request (both need Keith's ask).
-
 ## 6. Changes made after the register, and what I saw, said when they happened (2026-12-23)
 
 Written while building, before the Round R gates were read through Chromium or on the rig, and before any score. Nothing in sections 0 to 5 is edited (the pure gate pins their sha-256).
