@@ -898,3 +898,7 @@ Seeds 811 to 820, section 9's flights and way of reading, three screens at once.
 | V11 | CELLS: in time in 5 of 10 at least from 60 up, and in 2 of 10 at most from 75 up | 60 |
 
 **What will be done with it, said now.** If V1, V4, V5, V7 and V9 hold, EVEN becomes the page's "Wide view" and the dive's button comes from 60 degrees up. If not, the page stays as it is and EVEN is written up only.
+
+### 10.5 Seen between the registration and the run
+
+Nothing has moved. The built screen gives the practice flights' first spikes in the frames the throwaway script gave them. EVEN is 287 pixels square, as nothing past the eye's rim can move; CELLS holds 80 of the 88.
