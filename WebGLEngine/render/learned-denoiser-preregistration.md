@@ -13675,3 +13675,72 @@ the references shared, so about the ten hours of the last tests on Greener. Its 
 byte and unread, its hash checked against the report. Section 225 reads it.
 
 (Section 225 is held for round 101's verdict.)
+
+## 225. ROUND 101's VERDICT -- NO HARM IN ANY CELL, SO BOTH NETS STAY; ONE HYPOTHESIS OF FOUR HOLDS (U_TN WITH THE LIGHTS MOVING, 1.10 %). U_TQN's GAIN IS NOT SHOWN UNDER EITHER MOTION, AND WITH THE OBJECTS MOVING IT IS GONE FROM THIS SET
+
+**How it ran.** Job r101-test at the round's code commit edf8a456, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0). It ran from 04:10 to
+13:21 UTC on 2026-12-23, then stopped with its watcher; the watcher was restarted several times, one attempt exited 1 after about a minute (15:42; its log was
+not kept, so the cause is not known), and the run that finished took 6,939 s: 120 sequences from the job's cache and 24 rendered, 144 in all.
+render/denoise-results-upscale-motion-r101.json came back at 94,785 bytes, sha-256 0b4c122d...caaf3dd5, matching the report, and was committed byte for
+byte and unread at 66c902dd. determinism: true. The four nets are the committed candidates (all seed 1).
+
+**The hypotheses** (verdict(), the exact sign-flip test over 48, Holm over the four; the replaced net the reference; positive means the new net is lower):
+
+| | | mean effect | scenes lower | p | Holm's threshold | at least 1 % | holds |
+|---|---|---|---|---|---|---|---|
+| H101a | U_TN, objects moving | +0.83 % | 29 of 48 | 0.0056 | 0.0167 | no | **no** |
+| H101b | U_TN, lights moving | **+1.10 %** | 32 of 48 | 0.0037 | 0.0125 | yes | **yes** |
+| H101c | U_TQN, objects moving | -0.08 % | 22 of 48 | 0.64 | 0.05 | no | **no** |
+| H101d | U_TQN, lights moving | +0.40 % | 31 of 48 | 0.048 | 0.025 | no | **no** |
+
+The file calls H101a "supported": its p passes Holm. It fails section 159's 1 %, which section 224 made part of holding.
+
+**The controls hold.** C1: the new net beats the noisy input on 48, 47, 47 and 46 of 48, against 44. C2: the best of the four shuffled-target readings is 134 %
+worse than Bt. C3: no scene is near its floor. C4 and C5 hold. Every moving sequence shared its still twin's measured frame.
+
+**The harm rule: all eight cells are CLEAR.**
+
+| | objects, R | objects, C | lights, R | lights, C |
+|---|---|---|---|---|
+| U_TN against U_TH | +1.92 % (21 of 24) | -0.26 % (8) | +2.52 % (23) | -0.32 % (9) |
+| U_TQN against U_TQ | +0.37 % (14) | -0.53 % (8) | +0.96 % (19) | -0.16 % (12) |
+
+**What it means, as section 224 fixed it: "All CLEAR, a hypothesis fails", for both nets.**
+- **U_TN stays on the 1080 class.** Its gain over U_TH is shown with the lights moving and not shown, at the 1 % rule, with the objects moving.
+- **U_TQN stays on the Intel class.** Its gain over U_TQ is not shown under either motion.
+- Both are said where the gain is: beside UT_NET_BY_ADAPTER and in nextRounds.
+
+**Descriptive, deciding nothing.**
+- **The still twins, a fresh look at sections 212 and 218, are both smaller than the rounds that chose the nets.** U_TN is 1.04 % ahead of U_TH (31 of 48,
+  p 0.0036) against section 212's 1.63 %. **U_TQN is 0.43 % ahead of U_TQ (32 of 48, p 0.038) against section 218's 1.30 %.** So most of what U_TQN lacks here it
+  lacks still as well. On R the still effects are 2.42 % and 0.97 %, on C -0.33 % and -0.11 %.
+- **The change with motion.** The lights changed neither gain (+0.06 and -0.03 points). The objects took 0.21 points from U_TN's (p 0.14) and **0.51 from
+  U_TQN's (p 0.0009)**, which is all of it.
+- **Where, with the objects moving.** The movers are 29 % of the frame and Bt's error there is 6.7 x the rest's. On the movers U_TN is 0.76 % ahead and U_TQN
+  0.06 %; on the rest 1.45 % and 0.10 %.
+- **C leans against both new nets in every arm,** by 0.1-0.5 %, as it did in sections 212 and 218 (-0.41 % and -0.32 %). No cell is significant. The gain is
+  R's alone.
+- **Against Bt every net still pays under both motions:**
+
+  | | still | objects | lights |
+  |---|---|---|---|
+  | U_TH | 6.39 % | 4.97 % | 6.13 % |
+  | U_TN | 7.44 % | 5.80 % | 7.23 % |
+  | U_TQ | 4.54 % | 4.17 % | 4.41 % |
+  | U_TQN | 4.97 % | 4.09 % | 4.81 % |
+- **Bt against one frame (B1):** 12.18 % ahead still, 9.84 % with the lights moving, and **1.90 % behind with the objects moving** (24 of 48, p 0.23 that B1 is
+  lower). Section 185 put the crossing at 1.36 x these speeds; this set is at it already. Bt's mean history is 5.17, 5.15 and 4.49 frames.
+- **The ratio of the means,** which the darker, noisier scenes dominate, is level between new and old: U_TN +0.07 %, -0.04 %, +0.11 %; U_TQN -0.11 %,
+  -0.49 %, -0.12 % (still, objects, lights). The per-scene gain is on scenes whose error is already small.
+
+**The predictions.**
+- **P1 HELD:** the controls.
+- **P2 MISSED in part:** H101b holds and H101d does not. Both mean effects are within 1 point of their still twins', as predicted; U_TQN's still gain was the
+  part that was too small.
+- **P3 HELD on the verdicts, MISSED on a sign:** neither H101a nor H101c holds; U_TN's effect is positive and under 1 %, U_TQN's is just below zero.
+- **P4 HELD:** on the movers each new net is within 1 % of the old, and on the rest each is ahead by at least its still gain less half a point.
+- **P5 HELD:** no cell is HARM, and none is SUSPECT.
+
+**What is open.** Nothing here asks for a change. Section 224 opens more scenes only for a SUSPECT cell, and there is none. A loss that weighs crops by their own
+error has given R 1-4 % and C nothing in three sets now; the larger term with moving objects is Bt's history itself, which rounds 79 and 80 tried to mend and
+closed (section 183).

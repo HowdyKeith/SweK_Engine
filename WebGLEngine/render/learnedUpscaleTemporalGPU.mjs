@@ -317,7 +317,9 @@ export const UTQN_NET = "render/upscale-net-r98.json";
 /**
  * Which learned temporal upscaler each GPU class's chain runs: on the Intel class U_TQN since section 223 (H100 held; Keith said yes on
  * 2026-12-23), U_TQ before it (sections 196, 198, 200); on the 1080 class U_TN since
- * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175). Every key of UTH_BY_ADAPTER has a net here.
+ * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175).
+ * When the scene moves (section 225, 48 scenes): no harm to either family from either net. U_TN's gain over U_TH is shown with the lights moving (1.10 %)
+ * and not shown at the 1 % rule with the objects moving (0.83 %); U_TQN's over U_TQ is shown under neither (0.40 % and -0.08 %). Every key of UTH_BY_ADAPTER has a net here.
  */
 export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQN_NET, "Windows/intel/gen-9": UTQN_NET });
 /** This GPU class's net, from UT_NET_BY_ADAPTER; null for a class with none. */

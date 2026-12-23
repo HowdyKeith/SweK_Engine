@@ -92,6 +92,8 @@
 //   N17 the seeds not reserved, N19 C1 at 22, N20 U_TQN against U_TH, N21 the command's C2 a candidate, N22 it dropping the 1 % rule, N23 the job
 //   running round 98, N24 round 98 out of TEMPORAL_ROUNDS, N25 the default round 72, N26 one arm's history for all, N27 Bt over B1 from the still
 //   arm, N28 any loss SUSPECT -> 1 each.
+// SECTION 225 (round 101's verdict), section 18's rows: Q1 the run's commit in the results file, Q2 U_TQN said to leave, Q3 P2 said to hold, Q5 the note beside the
+//   default nets gone, Q6 H101b said to fail -> 1 red each; Q4 the harm line at half a per cent -> 2 red. Each restored byte-identical.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -809,6 +811,47 @@ console.log("\n17. ROUND 101 (section 224): THE TWO DEFAULT NETS, THE OBJECTS OR
     ok("  section 224 states the seeds, the four hypotheses, the harm rule and its -1 % and four cells, what each outcome means, and the file",
         i224 > 0 && /R \(115000-115023\) and 24 C \(116000-116023\)/.test(s224) && ["H101a", "H101b", "H101c", "H101d"].every((h) => s224.includes(`| **${h}** |`)) && /\*\*HARM:\*\* the cell's mean effect is below -1 % AND/.test(s224) &&
         /four cells \(0\.05\)/.test(s224) && /\*\*Any HARM cell:\*\* I recommend/.test(s224) && /\*\*All CLEAR, both its hypotheses hold:\*\*/.test(s224) && s224.includes(R.results));
+}
+
+console.log("\n18. SECTION 225: ROUND 101's VERDICT, RE-DERIVED FROM ITS COMMITTED FILE");
+{
+    const R = LT.ROUND_UPSCALE_MOTION_101, bytes = fs.readFileSync(path.join(ENG, R.results)), r = JSON.parse(bytes.toString("utf8")), H = r.verdict.hypotheses, T = r.tables, S = r.secondary, { signFlipUpper: exact, holm } = await imp("render/denoiseStats.mjs"), seen = new Map(), signFlipUpper = (d) => { const k = d.join(); if (!seen.has(k)) seen.set(k, exact(d)); return seen.get(k); };   // 3.5 s a call at 48: each once
+    const { createHash } = await import("node:crypto"), mean = (a) => a.reduce((q, v) => q + v, 0) / a.length, near = (a, b, e = 5e-5) => Math.abs(a - b) <= e, up = (d) => d.filter((v) => v > 0).length, neg = (d) => d.map((v) => -v);
+    const d = (net, arm) => { const p = LT.MOTION_PAIRS.find((x) => x.name === net); return effects(T[arm][p.ref], T[arm][net]); }, fam = R.splits.T1.families, of = (x, f) => x.filter((_, i) => fam[i] === f);
+    ok("!! the run is round 101's: the file as it came back (sha-256 0b4c122d...caaf3dd5), at edf8a456, the four committed candidates, 48 scenes and 144 sequences, 120 from the cache and 24 rendered",
+        createHash("sha256").update(bytes).digest("hex") === "0b4c122db42231739d5b75871cd3341e5b6b541bc71c6ce69ac07304caaf3dd5" && r.round === 101 && r.commit === "edf8a456" && r.cache.hits === 120 && r.cache.misses === 24 && r.determinism === true && T.b1.length === 48 &&
+        r.trained.map((t) => `${t.net}:${t.candidate}:${t.commit}`).join() === "U_TH:1:670c28bd,U_TN:1:a50a0c96,U_TQ:1:3b0075c2,U_TQN:1:3670a72d" && same(S.families, fam));
+    const want = { H101a: ["U_TN", "objects", 0.00831, 29, 0.005571], H101b: ["U_TN", "lights", 0.01104, 32, 0.003729], H101c: ["U_TQN", "objects", -0.00081, 22, 0.638725], H101d: ["U_TQN", "lights", 0.00399, 31, 0.047835] };
+    const ds = Object.fromEntries(Object.entries(want).map(([k, w]) => [k, d(w[0], w[1])])), hl = holm(Object.keys(want).map((k) => signFlipUpper(ds[k]))), holds = Object.keys(want).map((k, i) => hl[i].reject && mean(ds[k]) >= R.minGain);
+    ok("!! *** the four hypotheses re-derive: U_TN +0.83 % with the objects moving (p 0.0056) and +1.10 % with the lights (p 0.0037), U_TQN -0.08 % and +0.40 %; at the 1 % rule H101b alone holds ***",
+        r.verdict.run === "reported" && Object.entries(want).every(([k, w], i) => same(H[k].d, ds[k]) && near(mean(ds[k]), w[2], 6e-6) && up(ds[k]) === w[3] && near(signFlipUpper(ds[k]), w[4], 6e-7) && H[k].threshold === hl[i].threshold && H[k].reject === hl[i].reject) &&
+        holds.join() === "false,true,false,false" && H.H101a.status === "supported" && [...Object.values(S.byNet.U_TN.holds), ...Object.values(S.byNet.U_TQN.holds)].join() === holds.join());
+    ok("  the controls: C1 48, 47, 47 and 46 of 48, C2's best shuffled reading 134 % worse than Bt, no scene near its floor, C4 and C5",
+        Object.values(H).map((h) => h.c1.netWins).join() === "48,47,47,46" && Object.values(H).every((h) => h.c3.nearFloor === 0) && r.verdict.controls.C1 && r.verdict.controls.C4 && r.verdict.controls.C5 && r.verdict.controls.C2.ok &&
+        near(r.verdict.controls.C2.meanD, -1.33754, 1e-5) && r.verdict.controls.C2.meanD === Math.max(...["objects", "lights"].flatMap((a) => ["U_TN", "U_TQN"].map((k) => mean(effects(T[a].bt, S.c2[a][k]))))));
+    const cells = (net) => LT.harmCells(["objects", "lights"].flatMap((motion) => ["R", "C"].map((family) => { const x = of(d(net, motion), family); return { motion, family, meanD: mean(x), pRefLower: signFlipUpper(neg(x)), lower: up(x) }; })));
+    const cw = { U_TN: [[0.01919, 21], [-0.00257, 8], [0.02523, 23], [-0.00315, 9]], U_TQN: [[0.00368, 14], [-0.00530, 8], [0.00961, 19], [-0.00164, 12]] };
+    ok("!! *** the harm rule re-derives: all eight cells CLEAR, so neither net is sent back; both read NOT SHOWN ***",
+        Object.entries(cw).every(([k, w]) => { const c = cells(k); return c.every((x, i) => near(x.meanD, w[i][0], 6e-6) && x.lower === w[i][1] && x.status === "CLEAR" && S.byNet[k].cells[i].status === "CLEAR" && S.byNet[k].cells[i].meanD === x.meanD) &&
+            S.byNet[k].outcome === "NOT SHOWN" && LT.motionOutcome(c, k === "U_TN" ? holds.slice(0, 2) : holds.slice(2)) === "NOT SHOWN"; }));
+    const ch = (net, a) => { const s0 = d(net, "still"); return d(net, a).map((v, i) => v - s0[i]); };
+    ok("!! the still twins: U_TN +1.04 % (31, p 0.0036) and U_TQN +0.43 % (32, p 0.038); the lights change neither, the objects take 0.21 points from U_TN (p 0.14) and 0.51 from U_TQN (p 0.0009)",
+        near(mean(d("U_TN", "still")), 0.01040, 6e-6) && up(d("U_TN", "still")) === 31 && near(signFlipUpper(d("U_TN", "still")), 0.00361, 6e-6) && near(mean(d("U_TQN", "still")), 0.00431, 6e-6) && up(d("U_TQN", "still")) === 32 && near(signFlipUpper(d("U_TQN", "still")), 0.0375, 6e-5) &&
+        near(mean(ch("U_TN", "lights")), 0.00064, 6e-6) && near(mean(ch("U_TQN", "lights")), -0.00032, 6e-6) && near(mean(ch("U_TN", "objects")), -0.00210, 6e-6) && near(signFlipUpper(neg(ch("U_TN", "objects"))), 0.14494, 1e-5) &&
+        near(mean(ch("U_TQN", "objects")), -0.00511, 6e-6) && near(signFlipUpper(neg(ch("U_TQN", "objects"))), 0.000873, 1e-6) &&
+        near(mean(of(d("U_TN", "still"), "R")), 0.02415, 6e-6) && near(mean(of(d("U_TQN", "still"), "R")), 0.00973, 6e-6) && ["U_TN", "U_TQN"].every((k) => ["still", "objects", "lights"].every((a) => mean(of(d(k, a), "C")) < 0)));
+    const md = (o, a, b) => { const k = o[a].map((v, i) => i).filter((i) => o[a][i] !== null); return mean(effects(k.map((i) => o[a][i]), k.map((i) => o[b][i]))); }, nn = (x) => x.filter((v) => v !== null), bt = (a, k) => mean(effects(T[a].bt, T[a][k]));
+    ok("  the movers: 29 % of the frame at 6.7 x the rest's error under Bt; there U_TN +0.76 % and U_TQN +0.06 %, on the rest +1.45 % and +0.10 %",
+        near(mean(S.mover.share), 0.2899) && near(mean(nn(S.mover.bt)) / mean(S.rest.bt), 6.73, 6e-3) && near(md(S.mover, "U_TH", "U_TN"), 0.00761, 6e-6) && near(md(S.mover, "U_TQ", "U_TQN"), 0.00058, 6e-6) && near(md(S.rest, "U_TH", "U_TN"), 0.01450, 6e-6) && near(md(S.rest, "U_TQ", "U_TQN"), 0.00100, 6e-6));
+    const tb = { U_TH: [0.0639, 0.0497, 0.0613], U_TN: [0.0744, 0.0580, 0.0723], U_TQ: [0.0454, 0.0417, 0.0441], U_TQN: [0.0497, 0.0409, 0.0481] }, arms = ["still", "objects", "lights"];
+    ok("  every net over Bt under each motion, and Bt over one frame: 12.18 % still, 9.84 % lights, -1.90 % objects (24 of 48); its history 5.17, 4.49 and 5.15 frames; the ratios of the means level",
+        Object.entries(tb).every(([k, w]) => arms.every((a, i) => near(bt(a, k), w[i], 6e-5))) && [0.12179, -0.01898, 0.09840].every((w, i) => near(mean(effects(T.b1, T[arms[i]].bt)), w, 6e-6)) && up(effects(T.b1, T.objects.bt)) === 24 &&
+        [5.168, 4.488, 5.154].every((w, i) => near(mean(S.history[arms[i]]), w, 6e-4)) && [0.0007, -0.0004, 0.0011].every((w, i) => near(1 - mean(T[arms[i]].U_TN) / mean(T[arms[i]].U_TH), w, 6e-5)) && [-0.0011, -0.0049, -0.0012].every((w, i) => near(1 - mean(T[arms[i]].U_TQN) / mean(T[arms[i]].U_TQ), w, 6e-5)));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i225 = reg.indexOf("\n## 225. "), n = reg.indexOf("\n## ", i225 + 1), s225 = reg.slice(i225, n > 0 ? n : undefined), gpu = fs.readFileSync(path.join(ENG, "render", "learnedUpscaleTemporalGPU.mjs"), "utf8"), G = await imp("render/learnedUpscaleTemporalGPU.mjs");
+    ok("  section 225 says each of these, both nets stay, H101a fails on the 1 % though its p passes, P2 missed in part and P3 on a sign, that the file was committed unread; and the default-net table says what motion showed",
+        i225 > reg.indexOf("\n## 224. ") && /\*\*The harm rule: all eight cells are CLEAR\.\*\*/.test(s225) && /\*\*U_TN stays on the 1080 class\.\*\*/.test(s225) && /\*\*U_TQN stays on the Intel class\.\*\*/.test(s225) && /It fails section 159's 1 %/.test(s225) &&
+        /\| H101b \| U_TN, lights moving \| \*\*\+1\.10 %\*\* \| 32 of 48 \| 0\.0037 \| 0\.0125 \| yes \| \*\*yes\*\* \|/.test(s225) && /\*\*P1 HELD:\*\*/.test(s225) && /\*\*P2 MISSED in part:\*\*/.test(s225) && /\*\*P3 HELD on the verdicts, MISSED on a sign:\*\*/.test(s225) && /\*\*P4 HELD:\*\*/.test(s225) && /\*\*P5 HELD:\*\*/.test(s225) &&
+        /committed byte for\nbyte and unread at 66c902dd/.test(s225) && /When the scene moves \(section 225, 48 scenes\)/.test(gpu) && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET && G.utNetFor("win32/intel/gen-9") === G.UTQN_NET);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +
