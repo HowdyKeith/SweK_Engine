@@ -11,5 +11,6 @@
  "commit": "ea7c89019552857b103790cf4e86d360a3bcdaa6",
  "by": "vm",
  "timeoutS": 900,
- "note": "Round R: fly avatar page gate (headless Chromium) on the rig (RE1 to RE3)"
+ "note": "Round R: fly avatar page gate (headless Chromium) on the rig (RE1 to RE3)",
+ "sig": "3160a79c681c44444f418641860f51745af6b68a2af1b5ba94836e6254c63b0a"
 }
