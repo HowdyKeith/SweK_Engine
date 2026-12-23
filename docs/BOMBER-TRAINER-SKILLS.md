@@ -110,3 +110,5 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Why the trim keeps a pilot from firing that was not trained to fight is not measured. The trained gunners are not flown against these pilots, nor `regular` and `green` gunners.
 
 **Cost:** 4608 fights of up to 240 s, about eight minutes. The tool will be `tools/ship/bomberTrainerSkills.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-trainer-skills.json`, is committed unread, then read once with `--read`.
+
+**Noted 2026-12-23, with the tool written and before any round seed is flown:** with one trainer the `mixed` attack is the attack from behind, so ONE's and GONE's mixed arms fly their arms from behind again and that start counts twice in their totals. The practice table above has the same (23 and 23). The setups and the readings stand as registered.
