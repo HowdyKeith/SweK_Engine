@@ -11,5 +11,6 @@
  "commit": "a1800380c85202f500cd08cfa65746da5cc5a247",
  "by": "vm",
  "timeoutS": 1500,
- "note": "Round T: where the flickering pixels come from, with and without two fixes, on the graphics card"
+ "note": "Round T: where the flickering pixels come from, with and without two fixes, on the graphics card",
+ "sig": "c678eb92903bb6b6023f40a8321d86c9146396a2cb62dbfa5e5db05b596690ba"
 }
