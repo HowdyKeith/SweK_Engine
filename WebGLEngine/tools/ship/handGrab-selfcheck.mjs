@@ -9,6 +9,8 @@
 //   4  LETTING GO            on opening, not on a slip; when the hand is lost; and everything back in its place
 //   5  THE PAGE              a recorded track takes the ball, carries it and leaves it
 //
+// RUN BY HAND 2026-12-23, because it needs MediaPipe itself: the page in Chromium with photographs of an open hand and a fist as its camera took the ring, carried it and let it go.
+//
 // NOT CHECKED: a live camera and a person's own pinch. Where a thing is held off from the fingers is not seen by the eye that looks along the hand, so a thing taken comes to the hand from in front or behind.
 //
 // SABOTAGED 2026-12-23, 21 ways, each in a copy of the tree, so nothing here was edited and nothing needed restoring; the unbroken copy passes. G14 and G16 passed at first: no two things were ever within reach
