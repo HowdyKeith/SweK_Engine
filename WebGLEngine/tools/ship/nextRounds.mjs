@@ -5590,15 +5590,14 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. What is left:
     {
-        id: "rain-garden-clouds-and-trees",
+        id: "rain-garden-shadows-and-adapting-eye",
         blocker: "OPEN",
-        what: "Stage 2, the half that is left: clouds with shape in the garden the fly sees. Today the sky is a drifting overcast. THE TREE IS DONE (2026-12-23, section 4 of the note): world/swayTree.mjs, a young birch that bends and rocks by beam arithmetic, in the answer key and on the card, with a perch.",
-        how: "rain-scene-cloud-lab-sky as the picture for a person, and for the fly only if its cost and its answer key can be had. rain-scene-treegen-glb-trees is the other source of trees, for a person's picture: a mesh has no answer key. "
-            + "A better source of clouds than cloud-lab for this scene (read 2026-12-22, not tried): the ocean we already run, vendor/web-ocean/js/wgsl/sky.js (MIT), has two cloud layers in WGSL (cloudFbm, hitLayer, shadeLayer, cloudLayers), so it needs no second canvas and has arithmetic a CPU key can repeat. "
-            + "Its waves are metres long and the fly hovers 1.2 cm up, so that sea is no use as it is. The comic reader's Ripple filter (ui/pageFxOverlay.js) and waterTank.js draw water over a page, not in a world a fly could see.",
-        why: "Keith asked (2026-12-22) for wet ground, dynamic trees and dynamic clouds for the flies to roam in, seen by the fly.",
+        what: "What the clouds left out (section 6 of the note): in the rain garden only the clouds cast a shadow, not the tree nor the predator, and the fly's eye does not get used to bright and dim.",
+        how: "The sun's place is known (world/cloudSky.mjs, sunDir), so a ball's shadow on flat ground is an ellipse worked out in plain arithmetic, for the key and the shader; the tree's branches are capsules and can be tried the same way at a price. "
+            + "Register the question first: does a predator's shadow running over the ground set the looming cells off before the predator does? The eye's adaptation needs a published time course.",
+        why: "A real fly meets a predator's shadow as well as the predator. The clouds and the tree themselves are done (2026-12-23), as Keith asked.",
     },
     {
         id: "rain-garden-pond",

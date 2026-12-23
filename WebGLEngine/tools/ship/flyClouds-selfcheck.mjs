@@ -68,3 +68,8 @@ const J = job("PERCH LOOM"), G = job("LOOM SHADE"), only = [200], run = await ru
 if (!run.ok && run.skipped) { console.log("  SKIP  the card's rows: " + run.reason); done(); }
 ok("the flights are drawn by the card as in the key, on the branch and on the ground (two frames: r at least 0.9995, slope 0.99 to 1.01, 0.3 grey levels on average)", () => { if (!run.ok || run.result.errs.length) return String(run.reason || run.result.errs.join()).slice(0, 300); const k = Y.makeKit(units, { rays: 1024 }), a = [J, G].flatMap((j) => T.cloudValues(k, j, { only }).values.flatMap((x) => [...x])), b = run.result.v.flat(), g = Y.agreement(a, b), m = a.reduce((s, x, i) => s + 255 * Math.abs(x - b[i]), 0) / a.length; return g.r >= 0.9995 && g.slope > 0.99 && g.slope < 1.01 && m < 0.3 || `r ${g.r}, slope ${g.slope}, ${m} levels`; });
 done();
+
+// SABOTAGE LOG (2026-12-23, overlay copies, before the note had its result, so its row was red in every one, the control too, and is not counted). 19 of 19 RED. How many rows went red:
+//   the fastest rise taken for a fall (1) | the edge not in the middle (1) | the first frame's sky all along (2) | a snap moves the sky (1) | the old light on the predator (1), the rain (1), the tree (2) | rain falls straight (1)
+//   the sky of another moment on the branch (1) | the branch scored from the start (1) | a drawn frame used again in other light (3) | shadows measured across the wind (1) | cardScene forgets the sky (1)
+//   N4 asks only calm (1) | N3 takes any escape (1) | N7 forgets the slow fall (1) | N10 forgets the quiet half (1) | W1 forgets the edges (1) | C2 forgets the card in the shade (1)

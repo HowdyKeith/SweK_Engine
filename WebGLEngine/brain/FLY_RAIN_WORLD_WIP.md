@@ -556,3 +556,38 @@ No forecast, bound or set of 6.1 to 6.4 has moved. Written before the run:
 * **A fault found by the card.** The first code blurred the cloud's noise over a look and then asked "cloud or gap?". Low in the sky, where one look covers kilometres, that turned broken cloud into an even haze: the key at 64 looks was up to 60 grey levels off, and at 1,024 looks still up to 6. The prototype of 6.2 had it too. A look now averages cloud and gap over what it cannot tell apart, in the key and in the shader; the two agree to 0.1 grey levels on average, 2 at most.
 * **Practice with the real code, seeds 7 and 8 (not registered), one flight of every set.** No false alarm in any ground flight under either rule, SNAP in one frame included, and none from the predator leaving or vanishing. So N5 and N7 look doubtful now. They stay as they are.
 * **Settled:** the predator's lead-in, rain and light are section 1's; LOOM SHADE's edge is at frame 157 of 207; in SNAP the light starts to fall at frame 50 and is down at frame 49 + n. Shadow lengths are along the wind, on the cloud sheet, the veil left out.
+
+### 6.6 RESULT (one run, 2026-12-23, `brain/fly_clouds.json`, committed unread at 495f28c12)
+
+**This sky can go over the garden.** In 120 flights with nothing but clouds, their shadows, rain or a sudden loss of the sun, the fly on the ground never fled, under either rule. A predator under broken cloud was escaped from in 30 of 30, no later when the shade fell in its last second. On the branch the calm fly sat still in 10 of 10 and fled cleanly in 10 of 10. The one false alarm on the ground was a predator leaving.
+Eleven forecasts of thirteen held.
+
+| id | | what was measured |
+|---|---|---|
+| N1 | **HELD** | AS IT IS: 0 of 60 false; a cell changed by at most 0.7 grey levels a frame |
+| N2 | **HELD** | AS IT IS: shade 0, sun 0 of 10 |
+| N3 | **HELD** | 20 of 20, at 50 to 56 degrees |
+| N4 | **HELD** | AS IT IS 10 of 10 at 50 to 56 degrees, CALM 10 of 10 at 56 |
+| N5 | **MISSED** | AS IT IS: leaving 1, vanishing 0 of 10, where I said 5 of 20 at least |
+| N6 | **HELD** | CALM: leaving 1, vanishing 0 of 10 (the same flight) |
+| N7 | **MISSED** | AS IT IS: 0 of 10 in 1 s, and 0 of 10 in one frame, where I said 5 at least |
+| N8 | **HELD** | CALM: 0 of 30 |
+| N9 | **HELD** | AS IT IS: 0 of 10 in rain |
+| N10 | **HELD** | CALM on the branch: 0 of 10 false, 10 of 10 clean |
+| W1 | **HELD** | 1,304 shadows, median 256 m (mean 796); 643 edges, median 100 m (mean 134) |
+| C1 | **HELD** | card against key: 0.10, 0.07 and 0.04 grey levels on average, 2.0 at most |
+| C2 | **HELD** | shade: both silent; predator: both from frame 202 |
+
+**N7 was missed the good way.** The ground lost two thirds of its light in a hundredth of a second, up to 54 grey levels in a cell, and the model did not stir. The real cells are reported not to answer darkening without motion; here that comes out of the wiring and was not put in.
+
+**N5:** cloud behind a leaving predator is not enough by itself. One practice flight in eight of the prototype had given an alarm, and I made too much of it.
+
+**Fewer than they look.** With cover 0.5 the same ten skies serve several sets, four of them in shade from start to end at 4 m/s. The skies of LOOM at 0.85, RECEDE, VANISH and RAIN are the same ten.
+
+**Looked at after the run (not registered).** A cloud that changes shape is another matter. With the cover going from 0 to all, or back, in 20 steps within 0.2 to 1 s, seeds 1 to 24, the model fired in nearly every sky, CALM too. Only the page's slider can do that, so there the looming cells start afresh at each step, and then none fired. Real cloud takes minutes.
+
+**What this does not say.** That a fly ignores clouds: this is one path, the looming cells to the Giant Fiber. The skies are seen from ten places for two seconds each. At a wind of 10 m/s these shadows go at 30 m/s, over twice the measured average of 13; the harder case, but not the usual one. A shadow here falls on the whole garden at once. The shadow of a predator, which a fly may well heed, is not drawn.
+
+### 6.7 On the page
+
+`rain-garden.html` opens with 70 percent cloud. "Clouds" sets the cover; the wind drives them; a line says whether the sun is out. "Look at: the sky" turns the person's view up.
