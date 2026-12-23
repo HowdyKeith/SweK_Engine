@@ -1,0 +1,5 @@
+[study] denoise-r101-test (fly, 1 parts, 1 at once): Round 101's test (section 224): U_TN against U_TH and U_TQN against U_TQ on 48 new scenes (R 115000-115023, C 116000-116023), each still, with its objects moving and with its lights moving -- one CPU harvest, nothing trained
+[study] denoise-r101-test part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 101 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r101-test
+[study] denoise-r101-test part 1/1 exit 0 in 6939.0 s
+[study] render/denoise-results-upscale-motion-r101.json: produced, 94785 bytes, returned as rig-out/denoise-r101-test--denoise-results-upscale-motion-r101.json
+[study] denoise-r101-test: FLOWN (6939 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r101-test-report.json
