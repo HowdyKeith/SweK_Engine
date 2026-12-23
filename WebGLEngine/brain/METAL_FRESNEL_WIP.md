@@ -85,3 +85,19 @@ Part 2 left the GPU pipeline (physics/render/rtPipeline.mjs) refusing a coloured
 - N4 (70 percent) D3 holds at the first correct build.
 
 What it will not say: how fast this is on Greener's GTX 1080 (that needs the card); and the tracer's own limits stay: one compensation lobe, three wavelengths.
+
+### Part 3, results (2026-12-23)
+
+* **D1 HELD.** 4096 sets of options, compared with the old module: no shader differs. The record of a plain rough surface is the bytes it was.
+* **D2 HELD.** Worst 7.2e-7 (silver, green, exact, at a cosine of 0.375).
+* **D3 HELD.** 72 pictures (four metals, three light strategies, with and without the compensation, three channels) against the CPU tracer with the same random numbers: worst 0.81 standard errors.
+* **D4 HELD. D5 HELD.**
+* **N1 right** (under 5e-6). **N2 right, by a hair**: 30794 of 31104 pixels, 99.003 percent, within 1 of 255. **N3 right**: 13.3 percent longer (394 and 447 ms, medians of 15, software drawing, set-up included). **N4 WRONG**: the first run failed D3 at 11.8 standard errors.
+
+**Why the first run failed, and it is older than this round.** A path starts again a small step off the surface it left. The pipeline's default step is the CPU tracer's 1e-6, and in 32-bit numbers a plain grey ball of radius 1 then partly shadows itself: 0.91415 where the CPU has 0.91920, on the old shader too. At 1e-4 the two agree to every digit printed. The metals' code was not changed for the second run; the gate passes 1e-4, as the older rows of rtPipeline-selfcheck that compare pixel by pixel do. The default itself was left alone, since other gates name it: a caller that draws SPHERES must pass `eps: 1e-4`. Meshes are not touched by it; they scale the step (v4925).
+
+**Found on the page.** rtx-viewer.html under `material=microfacet` drew three small copies of the picture across the top and black below, and had since that material was added: the rough-metal pipeline writes one number a pixel and the viewer read three. No gate had looked at where a pixel lands. Fixed (`accumulateWgsl`'s `scalar`), with a gate of its own (tools/ship/rtViewerMetal-selfcheck.mjs).
+
+**The page shows metals now**: `metal=gold`, `silver`, `copper` or `aluminium` and a link that goes round them. The frames take turns, red, green, blue; the first after a move is grey.
+
+What is still not known: the speed on a real card. What stays: one compensation lobe, three wavelengths, no metal that is also a lamp.
