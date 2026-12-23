@@ -5,7 +5,7 @@
 #   Linux:   bash WebGLEngine/tools/dory-serve.sh
 #
 #   --loops N   how often Dory runs its looped layers per token, 1 to 4 (default 2, NVIDIA's advice; 1 is fastest, 4 is most accurate)
-#   --cpu       no GPU: works anywhere, slowly
+#   --cpu       no GPU: works anywhere, slowly (5 tokens a second on 4 cores: a caption takes seconds, a level 4 minutes)
 #
 # The first run builds the server and downloads the model (3.4 GB) into ~/.swek-dory; later runs only start it. Nothing is installed for you: if
 # a package is missing, this prints the commands that install it and stops.
@@ -15,8 +15,8 @@
 #   DORY_REPO=https://github.com/ggml-org/llama.cpp.git DORY_COMMIT=<tag> bash dory-serve.sh
 # DORY_GGUF=/path/to/model.gguf serves another file, DORY_HOME moves ~/.swek-dory.
 #
-# CHECKED 2026-12-23, on Linux, with stock llama.cpp and a small stand-in model: the CUDA 12.9 build for a GTX 1080, the --cpu build, the download's
-# resume and checksum, and the launch. NOT CHECKED: Dory itself on that branch, a real GPU, and WSL 2.
+# CHECKED 2026-12-23, on Linux: all of it with --cpu and the real Dory, at 1, 2 and 4 loops, answering SweK's captions and levels well and its 3D objects
+# badly; and that the branch compiles with CUDA 12.9 for a GTX 1080. NOT CHECKED: a real GPU, and WSL 2.
 set -euo pipefail
 
 REPO="${DORY_REPO:-https://github.com/shan18/llama.cpp.git}"

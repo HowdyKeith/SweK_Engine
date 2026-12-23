@@ -9,12 +9,12 @@
 // 2026-12-23, rows 16-23: Dory (NVIDIA Nemotron-Labs Dory 2.0 4B), one model that thinks before it answers unless told not to; its start script; the re-probe that overwrote the
 // user's stored Ollama model when a one-model server came up late; and the 3D prompt written for the model saved for Ollama (openset-llm had both too). NOT CHECKED HERE: a real server -- see the llm-backend-dory entry in tools/ship/nextRounds.mjs.
 // SABOTAGED 2026-12-23, each alone in a separate copy, EVERY ONE RED BY NAME: D1 Dory on :8080 4 (16, 18, 21, 22) | D2 no fixed model 5 (16, 18, 20, 22, 23) | D3 not marked as thinking 3
-//   (16, 17, 18) | D4 thinking on by default 1 (17) | D5 the caller's limits sent while thinking 2 (17, 18) | D6 a code fence sent as a stop 1 (17) | D7 the extras sent to every backend 2
+//   (16, 17, 18) | D4 thinking on by default 1 (17) | D5 the caller's stops sent while thinking 2 (17, 18) | D6 a code fence sent as a stop 1 (17) | D7 the extras sent to every backend 2
 //   (17, 19) | D8 the client never adds them 1 (18) | D9 setThink not stored 1 (18) | D10 not read back 1 (18) | D11 the re-probe overwrites the stored model again 1 (20) | D12 it never
 //   picks an installed one 1 (20) | D13 the hub leaves Dory out 1 (9) | D14 the hub's fallback without its address 1 (21) | D15 the hub's toggle ignoring the client 1 (21) | D16 the hub
 //   reading Dory back as LlamaStash 2 (14, 21) | D17 the panel saying 'ollama serve' for every backend 1 (21) | D18 llm.useDory picking openset-llm 1 (21) | the start script: D19 another
 //   port, D20 another model name, D21 open to the network, D22 a moving branch, D23 the .bat dropping the options, D24 Windows line ends, D26 and D27 the .bat's two answers read with 'if errorlevel 1', 1 each (22) |
-//   D25 the 3D prompt as it was, picked by the model saved for Ollama 1 (23).
+//   D25 the 3D prompt as it was, picked by the model saved for Ollama 1 (23) | D28 the thinking not capped 2 (17, 18) | D29 no room for the thinking in the length 2 (17, 18).
 // SABOTAGED 2026-12-16, each restored byte-identical, EVERY ONE RED BY NAME: M1 Magnitude on :10101 3 | M2 a fixed model 'magnitude' 3 | M3 not known by its address 2 | M4 getBackend
 //   without the address 1 | M5 the hub leaves it out 1 | M6 llm.useMagnitude picking LlamaStash 1 | M7 autoRun on 1 | M8 a 150 MB estimate (over the cap) 1 | M9 detected under cli/ 1 |
 //   M10 the script fetched, not run 1 | M11 known by address on the Ollama dialect 1 | M12 a trailing slash defeating it 1 | M13 the hub's fallback without its address 1.
@@ -148,18 +148,19 @@ await row("16 DORY: OpenAI-compatible at http://127.0.0.1:8081 (8080 is openset-
     return { ok: !!d && d.label === "Dory" && J(a) === J({ dialect: "openai", baseUrl: "http://127.0.0.1:8081", backendModel: "dory" }) && b.baseUrl === "http://localhost:11434"
         && J(B.LLM_BACKENDS.filter((x) => x.thinks).map((x) => x.id)) === J(["dory"]) && B.currentBackendId({ dialect: "openai", backendModel: "dory", baseUrl: "http://10.0.0.5:8081" }) === "dory", detail: J([a, b]) };
 });
-await row("17 !! requestExtras: Dory is told whether to think; NOT thinking, the caller's length and stops go along (a code fence never does); THINKING, they stay behind, because the thinking would use them up; any other backend gets nothing", () => {
+await row("17 !! requestExtras: Dory is told whether to think; NOT thinking, the caller's length and stops go along (a code fence never does); THINKING, it gets THINK_LIMIT tokens for that on top of the caller's length, and the stops, which would end it, stay behind; any other backend gets nothing", () => {
     const off = B.requestExtras("dory", CAPTION), on = B.requestExtras("dory", { ...CAPTION, think: true }), bare = B.requestExtras("dory"), obj = B.requestExtras("dory", { stop: ["\n\n\n", "```"] });
-    return { ok: J(off) === J({ chat_template_kwargs: { enable_thinking: false }, max_tokens: 30, stop: ["\n", "."] }) && J(on) === J({ chat_template_kwargs: { enable_thinking: true } })
+    return { ok: J(off) === J({ chat_template_kwargs: { enable_thinking: false }, max_tokens: 30, stop: ["\n", "."] }) && J(on) === J({ chat_template_kwargs: { enable_thinking: true }, reasoning_budget_tokens: 512, max_tokens: 542 }) && B.THINK_LIMIT === 512
+        && J(B.requestExtras("dory", { think: true })) === J({ chat_template_kwargs: { enable_thinking: true }, reasoning_budget_tokens: 512 })
         && J(bare) === J({ chat_template_kwargs: { enable_thinking: false } }) && J(obj.stop) === J(["\n\n\n"]) && !("stop" in B.requestExtras("dory", { stop: ["```"] }))
         && ["ollama", "llamastash", "openset-llm", "magnitude", "nope"].every((id) => J(B.requestExtras(id, { ...CAPTION, think: true })) === "{}"), detail: J([off, on]) };
 });
-await row("18 !! THE CLIENT ON DORY: a caption goes to http://127.0.0.1:8081 as model 'dory' with thinking off and its limits; setThink(true) turns thinking on and drops them, and both choices survive a reload", async () => {
+await row("18 !! THE CLIENT ON DORY: a caption goes to http://127.0.0.1:8081 as model 'dory' with thinking off and its limits; setThink(true) turns thinking on, capped, with room for it and without the stops, and both choices survive a reload", async () => {
     store.clear(); const c = new OllamaClient(), r = c.useBackend("dory"); calls.length = 0;
     await c.generate("Narrate the fleet.", CAPTION); const off = lastChat();
     c.setThink(true); const again = new OllamaClient(); await again.generate("Narrate the fleet.", CAPTION); const on = lastChat();
     return { ok: r === "dory" && off.url === "http://127.0.0.1:8081/v1/chat/completions" && off.body.model === "dory" && off.body.chat_template_kwargs.enable_thinking === false && off.body.max_tokens === 30 && J(off.body.stop) === J(["\n", "."])
-        && again.getBackend() === "dory" && again.think === true && on.body.chat_template_kwargs.enable_thinking === true && !("max_tokens" in on.body) && !("stop" in on.body), detail: J({ off: off.body, on: on.body }) };
+        && again.getBackend() === "dory" && again.think === true && on.body.chat_template_kwargs.enable_thinking === true && on.body.reasoning_budget_tokens === 512 && !("reasoning_budget_tokens" in off.body) && on.body.max_tokens === 542 && !("stop" in on.body), detail: J({ off: off.body, on: on.body }) };
 });
 await row("19 !! NO OTHER BACKEND'S REQUEST CHANGES, even with thinking left on: model, messages, stream and temperature, as before", async () => {
     const seen = {};
