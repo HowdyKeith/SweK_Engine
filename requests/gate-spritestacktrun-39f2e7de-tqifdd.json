@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-spritestacktrun-39f2e7de-tqifdd",
+ "kind": "gate",
+ "gate": "tools/ship/spriteStackTRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T18:00:49Z",
+ "commit": "39f2e7de6ac488efa963875c45ca9ebc8eb9119b",
+ "by": "vm",
+ "timeoutS": 1500,
+ "note": "Round T again: name the 4 stray pixels of the software half; the graphics card rows were read the first time"
+}
