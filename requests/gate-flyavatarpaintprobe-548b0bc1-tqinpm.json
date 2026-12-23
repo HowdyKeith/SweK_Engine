@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyavatarpaintprobe-548b0bc1-tqinpm",
+ "kind": "gate",
+ "gate": "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-23T21:00:58Z",
+ "commit": "548b0bc19861eaa8d71b498f42540d28ed4d021d",
+ "by": "vm",
+ "timeoutS": 300,
+ "note": "fly avatar paint probe: where the resting fly's per-frame cost goes on the rig (QC4 read 10.58 percent there); measures and prints, thresholds nothing; register docs/fly-avatar-probe.md"
+}
