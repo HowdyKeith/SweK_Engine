@@ -78,6 +78,8 @@ try {
         laneZ: runZ("laneZ", 7, "pauselane"),
         playZ: runZ("playZ", 8, "pauseplay"),
         open: run("open", 9, "pauselane", { [P_("MS")]: "600000" }, { limits: { hardStopS: 45 } }),
+        lateLane: run("lateLane", 14, "pauselane", { [P_("MS")]: "3000", [P_("LEAD")]: "2500" }),
+        latePlay: run("latePlay", 15, "deadleft,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "1", [P_("LEAD")]: "9000" }),
         thrice: run("thrice", 10, "pausetest", { [P_("RAISES")]: "3,6,9" }),
         stuck: run("stuck", 11, "stickleft", {}, { pairs: 4 }),   // it sticks from its 8th raise, the link test's third
         noflip: run("noflip", 12, "noflipmove"),
@@ -112,6 +114,10 @@ try {
     const e = Rr.escape, eb = e.escapes.filter((x) => x.void), bk = Rr.back;
     ok("!! a pause in the middle of an escape ends its presses at once and voids it with its ball; the ball is still freed afterwards, and the next ball's escape counts", () => { const p = e.pauses[0]; return e.ended === "balls" && order(e) === "0N* 0N 1S 2X" && eb.length === 1 && eb[0].player === "NONE" && eb[0].endedMs - p.fromMs < 200 && e.escapes.some((x) => !x.void && x.player === "NONE" && x.ball === 0) && st(e, "AP") === "HELD"; }, `${order(e)}; ${rd(e, "AP")}; escapes ${J(e.escapes.map((x) => [x.player, x.ball, !!x.void]))}`);
     ok("!! a void ball that rolls back into the lane is launched again and is the same player's next ball: the job does not stall on it", bk.ended === "balls" && order(bk) === "0N* 0N 1S 2X" && bk.balls[0].inPlayS < 1 && !bk.stalled, `${bk.ended}; ${say(bk)}`);
+
+    const ll = Rr.lateLane, lp = Rr.latePlay, upIn = (x) => x.tells.filter((q) => (q[1] || q[2] || q[3]) && inside(x, q[0])).length;
+    ok("!! `Pausing Game` read while records still come (2.5 s of them, a ball quiet in the lane): nothing is pressed all the same, and the ball is played after it", ll.ended === "balls" && ll.pauses.length === 1 && ll.recs > 0 && ll.pauses[0].toMs - ll.pauses[0].fromMs > 5000 && upIn(ll) === 0 && order(ll) === "0N 1S 2X", `told up in it ${upIn(ll)} times; ${ll.ended}; ${order(ll)}`);
+    ok("!! the same under a ball that lies at the left base for longer than an escape waits: no escape is begun in the pause, and one frees it afterwards", lp.ended === "balls" && lp.pauses.length === 1 && upIn(lp) === 0 && order(lp) === "0N* 0N 1S 2X" && lp.escapes.length >= 1, `told up in it ${upIn(lp)} times; ${lp.ended}; ${order(lp)}`);
 
     console.log("\n  A4. PAUSES IN THE TESTS, AND ONE THAT NEVER ENDS");
     const il = Rr.inLink, th = Rr.thrice, op = Rr.open;

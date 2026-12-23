@@ -55,7 +55,8 @@
 //   pausetest  for 3 s, at the left flipper's 7th raise: with stage F's five, the link test's second pair
 //              With `rollback` it comes 0.4 s into the weak launch, so that a ball that was out of the lane comes back into it
 //   Not in the register, for the gate, by environment: SWEK_LOOPSTANDIN_PAUSEMS another length; SWEK_LOOPSTANDIN_PAUSEAT other seconds in play than 2 (and 3 more with no flipper held); SWEK_LOOPSTANDIN_PAUSEBALL another ball than the 2nd; SWEK_LOOPSTANDIN_PAUSERAISES other raises than
-//   the 7th ("3,6"), each one a pause; SWEK_LOOPSTANDIN_PAUSEQUIET=1 writes neither line, so that only the gap shows
+//   the 7th ("3,6"), each one a pause; SWEK_LOOPSTANDIN_PAUSELEAD ms in which the game still writes and moves after its `Pausing Game` line (a line read before the last records; no ball is launched in
+//   them); SWEK_LOOPSTANDIN_PAUSEQUIET=1 writes neither line, so that only the gap shows
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -123,9 +124,9 @@ const apply = (m) => {
     if (p !== null) { if (held.launch && !p) launchPending = true; if (p && !held.launch && MODES.has("pauselane") && ballNo === PAUSE.ball - 1) pauseOnce(PAUSE.ms ?? 25000); held.launch = p; }
 };
 // ---- Round AA's pauses
-const PAUSE = { at: Number(process.env.SWEK_LOOPSTANDIN_PAUSEAT) || 2, ms: Number(process.env.SWEK_LOOPSTANDIN_PAUSEMS) || null, ball: Number(process.env.SWEK_LOOPSTANDIN_PAUSEBALL) || 2, raises: String(process.env.SWEK_LOOPSTANDIN_PAUSERAISES || "7").split(",").map(Number), quiet: process.env.SWEK_LOOPSTANDIN_PAUSEQUIET === "1" };
+const PAUSE = { lead: Number(process.env.SWEK_LOOPSTANDIN_PAUSELEAD) || 0, at: Number(process.env.SWEK_LOOPSTANDIN_PAUSEAT) || 2, ms: Number(process.env.SWEK_LOOPSTANDIN_PAUSEMS) || null, ball: Number(process.env.SWEK_LOOPSTANDIN_PAUSEBALL) || 2, raises: String(process.env.SWEK_LOOPSTANDIN_PAUSERAISES || "7").split(",").map(Number), quiet: process.env.SWEK_LOOPSTANDIN_PAUSEQUIET === "1" };
 let pauseFrom = null, pauseFor = 0, pausedMs = 0, pauseDone = false;   // pausedMs: all pauses so far; the table's clock is the machine's less these
-const pauseNow = (ms) => { if (pauseFrom !== null) return; pauseFrom = Date.now(); pauseFor = ms; if (!PAUSE.quiet) vpxLine("Pausing Game"); };
+const pauseNow = (ms) => { if (pauseFrom !== null) return; pauseFrom = Date.now() + PAUSE.lead; pauseFor = ms; if (!PAUSE.quiet) vpxLine("Pausing Game"); };
 const pauseOnce = (ms) => { if (!pauseDone) { pauseDone = true; pauseNow(ms); } };
 if (port) sock.bind(port, "127.0.0.1");
 
@@ -146,7 +147,8 @@ const laneY = () => toVpx(restAt().x, restAt().y)[1];
 const noCoil = MODES.has("newest") || MODES.has("stickleft");
 const period = MODES.has("slow") ? 40 : 10;
 const tick = () => {
-    if (pauseFrom !== null) {
+    if (pauseFrom !== null && Date.now() < pauseFrom) launchPending = false;   // the line is written, the game not yet still
+    else if (pauseFrom !== null) {
         if (newest) { apply(newest); newest = null; }
         launchPending = false;
         if (Date.now() - pauseFrom < pauseFor) return;
