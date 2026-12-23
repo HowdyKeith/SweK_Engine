@@ -156,3 +156,7 @@ Bombers shot down of 64 (survivors in brackets):
 - Reading 6 (97): shown.
 - Reading 7, not fair (60): yes.
 - No arm unflyable (92): held.
+
+**Keith's call, 2026-12-23:** "Pair with green sight". In bomber.html's gunners' hand list, picking either hand trained for this bomber now sets the gunners' sight to `green`, and leaving them for another hand sets it back to `regular`. A sight set after stays, through a change of attack and between the two trained hands; switching between any other hands leaves it alone. The page still opens with the rule and `regular` gunners, and the battleship's two hands, trained for another ship, do not move the sight.
+
+**What this leaves as it was:** the number of fighters. With the GPU Brain trained to fight the page sets two trainers, which is fair against the rule. Against the trained hand and the green sight two are too few on practice seeds (22 of 128 bombers down, none from the beam), and three are fair (BRAIN3).
