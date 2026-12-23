@@ -5,7 +5,16 @@
 // IT STARTS NOTHING AND SAYS NOTHING ABOUT VPX: the register and its numbers, the game's clock, the loop's clock without the pauses, the void ball, the link's verdict, the reading of the pauses, the rows
 // and the words, all on records made here.
 //
-// SABOTAGES: not swept yet.
+// SABOTAGES (59, each one edit of brain/vpxLoopAA.mjs in its own worktree, the gate run whole; red counts in brackets; the run with no edit was green):
+//   The game's clock: P01 only a step forward is a gap (1), P02 no shift (3), P03 the last shift only (1), P04 a second short (3), P05 a small step back taken as the clock's place (1), P06 every end of the play an open gap (1),
+//   P07 0.9 s for 1 (5), P59 a second gap's own time on the script's clock (1). The pauses: P08 one opened twice (1), P09 the last one only taken out (1), P10 the clock running on inside one (1).
+//   The book: P11 the presses kept (1), P12 the quiet kept (1), P13 the last number kept (1), P14 a ball on its way back made void (1), P15 none made void (2), P16 booked `drain` (2), P17 any booked ball back in
+//   the lane is the next one (1), P18 anywhere on the table (1).
+//   The link's verdict: P19 too few pairs passed (1), P20 only a stuck left (1). What was told in a pause: P21 no 0.2 s (8), P22 1 s (1), P23 LaunchBall not looked at (1), P24 up before it not looked at (2),
+//   P25 up in it not looked at (4), P26 to the end of the job (8), P27 an open one of no length (1), P28 any gap is its gap (2), P29 the start-up's gaps too (1).
+//   The rows: P30, P31 AL (1 each), P32 to P35 AP (1, 2, 1, 1), P36, P37 AU (1 each), P38 a void ball counted (2), P39 to P41 AN let through or stopped for the wrong reason (1 each), P42 to P46 the wrong lives
+//   compared (1 each), P47 to P51 AR (1 each), P52 one void ball is already too many (1). The words: P53 to P58 (2, 1, 2, 1, 2, 2).
+//   FOUND: P59 was 0 red in the first sweep. A check was added to "the gaps add up"; the count above is with it.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
