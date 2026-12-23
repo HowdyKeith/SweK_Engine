@@ -859,3 +859,42 @@ The first start of the run was cut off by a ten-minute limit of the shell's, bef
 **Done with it, as section 9.3 said it would be:** D2, D4, D6 and D9 held, so WIDE is the page's screen. The old one is a switch.
 
 **What this does not say.** The cells' places are the fly chat's (one column 5 degrees, their middle at the eye's axis); where a real fly's highest LPLC2 cells look was not looked up. 45 and 60 were flown, nothing between. That the false alarm at a high passer is wrong for a real fly is not known either. One predator, one speed, clear sky for the dives.
+
+## 10. The dive from overhead (registered 2026-12-23, before any of its code)
+
+**What section 9 left:** a predator that dives from 60 degrees up is never seen, and one that only passes, 45 degrees up, startles the fly in 6 of 10.
+
+**The cause, looked up.** This note has a second measure of where the looming cells look: Parts 48 and 49 of `brain/FLY_RETINOTOPY_RF_WIP.md` gave each of the male fly's cells its direction from Zhao et al. 2025's eye map (doi 10.1038/s41586-025-09276-5). By that the right eye's highest LPLC2 cells look 69 degrees up. The looming model places them by a rule of thumb instead (5 degrees a lattice column both ways); that puts 34 of the 91 off its screen, and they are dropped, all the high ones among them. And the screen is flat, so its scale is not one scale: a cell's cross is 80 degrees wide in the middle and much less near the rim, and a thing that keeps its size and passes far from the middle changes size on the screen.
+
+### 10.1 What is built
+
+* **EVEN**: a screen that keeps angles from its middle true: a pixel at n pixels from the middle looks n times 0.59 degrees from the eye's axis, every way. 0.59 is the model's own figure (118 degrees over 200 pixels), so nothing is chosen. On it stand the right eye's LPLC2 cells that Part 48 found inside the map (88), each where it was measured to look. It reaches as far as the eye does.
+* **CELLS**: the same measured cells on section 9's flat WIDE screen, those it can hold. It tells what the cells do from what the screen does.
+* **WIDE**: section 9's, the page's now.
+* The crosses (100 pixels), thresholds, CALM and the Giant Fiber are as they were; each cell counts 30,000 / (the number of cells), the fly chat's rule. A cross is then 59 degrees wide everywhere. Their files are not touched. The measured angles come from the repository's own file; nothing of the eye map itself is used.
+
+### 10.2 Seen before this was written
+
+Practice, seed 7 (not registered), one flight of each kind, a throwaway script. Under CALM EVEN fled dives from 0, 30, 45, 60 and 75 degrees up, with the predator 20, 33, 28, 29 and 35 degrees wide, and had no false alarm in passes at 0, 45 and 60, in RECEDE and VANISH at 60, over water, in wind, rain and on the branch. CELLS missed the dive from 75. Two other scales of EVEN (0.80 and 0.95) also saw every dive, later. A dive from 90 was not tried.
+
+### 10.3 The runs
+
+Seeds 811 to 820, section 9's flights and way of reading, three screens at once. 220 flights: **DIVE** from 0, 30, 45, 60, 75 and 90 degrees up (60); **PASS** at 0, 45 and 60 (30); **UP**: RECEDE and VANISH at 60 (20); **QUIET** (50), **LEAVE** (20), **PERCH LOOM** (10), **SIDE** (30) as in 9.2.
+
+### 10.4 Forecasts (EVEN, under CALM, unless said)
+
+| id | forecast | sure |
+|---|---|---|
+| V1 | DIVE 45 and 60: in time in 18 of 20 at least | 80 |
+| V2 | DIVE 75: in time in 7 of 10 at least | 60 |
+| V3 | DIVE 90: in time in 2 of 10 at most | 55 |
+| V4 | DIVE 0 and 30: in time in 18 of 20 at least | 80 |
+| V5 | PASS: false in 3 of 30 at most | 65 |
+| V6 | UP: false in 2 of 20 at most | 65 |
+| V7 | QUIET: false in 3 of 50 at most | 65 |
+| V8 | LEAVE: false in at most 2 more of 20 than WIDE | 60 |
+| V9 | PERCH LOOM: in time in 9 of 10 at least | 75 |
+| V10 | SIDE: in time in at least as many of 30 as WIDE | 75 |
+| V11 | CELLS: in time in 5 of 10 at least from 60 up, and in 2 of 10 at most from 75 up | 60 |
+
+**What will be done with it, said now.** If V1, V4, V5, V7 and V9 hold, EVEN becomes the page's "Wide view" and the dive's button comes from 60 degrees up. If not, the page stays as it is and EVEN is written up only.
