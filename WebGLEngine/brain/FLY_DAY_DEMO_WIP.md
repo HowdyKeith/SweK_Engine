@@ -4019,3 +4019,91 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
 - other plumes (other heights and wind speeds), and the plume past its 4 minutes. The code loops it; 11a's trials end at sample 3600;
 - the day act and the page (stage 11b, section 20);
 - a connectome circuit for the steering: the ON and OFF filters and the wind drive are fitted to behaviour, not taken from neurons.
+
+### 19.7 The build, and what was computed or seen before the registered run (said first)
+
+**Built after 81f543b47, as 19.5 planned:**
+- **`brain/fixedMath.mjs`:**
+  - FreeBSD msun's `__kernel_sin` and `__kernel_cos` (with no tail) and its `log`, with Sun's notice;
+  - sin and cos in degrees: the angle is reduced to [0°, 360°), then to within 45° of a multiple of 90° (both steps exact), then turned to radians by one product;
+  - the streams: xoshiro128** seeded by a 32-bit splitmix, 53-bit uniforms, and polar normals.
+- **`brain/flyPlume.mjs`:** the port, with the MIT notice.
+- **`tools/plumeToRaw.py`, `tools/flyPlumeRun.mjs` and the reader `tools/flyDayStage11aAgg.mjs`.**
+- **The Octave cross-check:** `tools/plumeOctaveRef.m` (my transcription of lines 177 to 255, with the MIT notice) and its driver `tools/plumeOctaveRef.mjs`, which wrote `brain/flyPlume-octave-ref.json`.
+- **The gate and the sweep:** `tools/ship/flyPlume-selfcheck.mjs` (120 checks, about 5 s) and `tools/flyPlumeSweep.mjs` (129 mutants).
+
+**Changed from 19.5's plan, before any registered trial:**
+- **`plumeToRaw.py` takes `--shape T,X,Y`,** for the gate's small test files, and the header then says `testShape`.
+  - The registered command is unchanged.
+  - The runner refuses any header that does not give the code's extents, or that is a test file's.
+- **The rows' bounds are held in points of the trials** (PORT 59 to 73, NO-ODOUR 1, WIND-OFF 5, ON×0 5, OFF×0 3) and compared in whole numbers.
+  - At 2000 trials they are exactly 19.3's counts; the gate checks this.
+  - A try-out of another size is read by the same rule.
+- **The trace keeps each sample's heading too,** for the gate's line-by-line check.
+- **The run file's 10 whole trials** keep x, y, the odour, ON and OFF to 9 significant digits, and the turns as a string of 0s and 1s.
+- **`plumeToRaw.py` also prints the names, shapes and types of the file's top-level datasets,** besides the header. It prints no value.
+
+**Checked by the gate, unmutated (120 of 120):**
+- **The kernels:**
+  - kernelSin and kernelCos are within 1 ulp of Math.sin and Math.cos on 10^6 arguments in [−π/4, π/4];
+  - logFixed is within 0 ulps of Math.log on 10^6 arguments;
+  - all 22 constants are their words.
+- **Sin and cos in degrees:**
+  - exact at the multiples of 90°;
+  - within 1.3e−15 of Math's on 10^6 angles in [0°, 360°);
+  - the same bits for an angle 360k away.
+- **The streams:**
+  - The first values from five seeds equal an independent Python transcription's (the normals within 2e−15; they were equal).
+  - On 10^6 draws, the uniforms' mean was 0.49982 and their variance 0.08329. The normals' mean was −0.00002, their variance 0.99913 and their kurtosis 2.9881.
+- **MATLAB's arithmetic, against Octave 8.4.0:** round, mod and max(0, ·) on 26 values give Octave's answers (max(0, −0) aside, below), and the 15 Hz values are Octave's doubles.
+  - The port keeps two edges as Octave has them: mod(−1e−20, 359) is 359, so H can be 360; and round(−0.4) is −0.
+- **Where the port differs from MATLAB, in the last bits:**
+  - **max(0, −0)** is −0 in Octave and +0 in the port. The model only adds and divides the odour, and neither can tell them apart.
+  - **D(H):** the code takes −sin(2πH/360) and the port takes −sin(H°). They differ by at most 9.4e−16. At H = 180 the code's value is −1.2e−16 and the port's is 0.
+- **Each line of the update**, on 4 hand-made plumes × 5 conditions, 120 samples each, with hand-made draws. The port matches the gate's own statement of the loop, written in the code's array form with Math's sin and cos:
+  - every turn is equal;
+  - x, y and the heading are within 1e−11 (the largest gaps seen: 6.6e−15 cm and 2.6e−13°);
+  - the odour, ON and OFF are within 1e−12 (seen: equal).
+- **The Octave cross-check:** 20 try-out trials of 900 samples on the synthetic plume, with Octave fed the port's own draws.
+  - All 18,000 turns are equal.
+  - x and y agree within 1.87e−13 and 5.7e−14 cm.
+  - 131 lookups fell on NaN pixels, and each read 0 on both sides.
+  - Octave took 1.4 s.
+- **The success rule, the classes and the switches**, on hand-made walks and on try-out trials.
+- **The reader**, on scripted files: every row at its bounds, every verdict and the Brier lines.
+- **`plumeToRaw.py`**, on small test files: the order of the values, the header, and 8 refusals.
+  - Where python3 has no h5py, the gate skips this section and says so in its last line. The sweep refuses to count any mutant after an unmutated gate that skips.
+  - Here h5py was present, and nothing was skipped.
+
+**Found while building:**
+- **The code's x and y grow to T + 1 rows,** so its success search also covers position T + 1. Its loop writes x(i + 1) at i = T, and the rows are not trimmed.
+  - The rows score positions 1 to 2700 (19.2), which this does not touch.
+  - The reported "by 3600" covers positions 1 to 3600, one fewer than the code's would.
+
+**Run before the registered run** (try-out seeds only, and nothing on the measured plume):
+- **A smoke test**, on an earlier synthetic plume (NaN only where its hash was exactly 7):
+  - 200 FULL trials took 303 ms (421 ns a sample). 91 came within 2 cm by sample 2700 (SUCCESS 91, MISSED 79, FAILED 30).
+  - 100 trials of each condition, by sample 2700: FULL 45, NO-ODOUR 0, WIND-OFF 0, ON×0 0, OFF×0 38.
+- **The reader's try-out:** 200 trials of each condition on the synthetic plume.
+  - FULL: 82 by sample 2700, 90 by 3600. NO-ODOUR: 0. WIND-OFF: 0, and 1 by 3600. ON×0: 0. OFF×0: 76 and 80.
+  - The synthetic plume is a hash inside a cone, not a plume. Its AXES boxes read 0.4008, 0.4008 and 0.4009, so nothing on it is weighed. These counts say nothing about the measured plume.
+- **The gate's own try-outs** (12 to 40 trials of 900 or 2700 samples on the synthetic plume) print only PASS or FAIL lines, plus the reader's verdict on its try-out file.
+- **Two full-size test files** at the code's extents, holding synthAt's values: float64 (2.53 GB) and float32 (1.26 GB).
+  - Each converted in about 8 s and loaded in 3.4 s.
+  - On the float64 file, 150 trials were equal bit for bit to those on the synthetic plume. On the float32 file, 40 trials were equal to those on synthAt rounded to float32.
+  - Both files were deleted.
+- **One registered seed's stream was drawn.** Before the gate existed, I drew 10^6 uniforms and 10^6 normals, alternately, from seed 770000001's stream (k = 0), and printed only their moments: the uniforms' mean 0.50032 and variance 0.08319; the normals' mean −0.00036, variance 0.99918 and fourth moment 3.0008.
+  - No trial was run on that seed, and the draws were not taken in a trial's order. Raw draws say nothing about a trial without the plume.
+  - The gate's stream checks now use other seeds.
+
+**The sweep:** 129 mutants, each one exact replacement in fixedMath.mjs, flyPlume.mjs, the runner, the reader or plumeToRaw.py. It ran in two copies of the engine, after the gate ran green unmutated in each.
+- 127 turned the gate red on the first pass.
+- Two stayed green, and both were equivalent:
+  - kernelCos with u = 1 + hz. Its compensated sum u + ((1 − u) − hz) gives 1 − hz either way, to an ulp.
+  - A shorter decimal for Lg3 that is the same double.
+- Each was replaced (hz = 0.25 z, and a decimal 2 ulps away), and both replacements are red.
+- The sweep's header names these two, and the other mutants left out as equivalent.
+
+**The note's gates are now 13:** the twelve, and `flyPlume-selfcheck.mjs`, which reads section 19.
+
+**Still needed: the plume file.** Nothing has been run on it, and nothing about it has been seen.
