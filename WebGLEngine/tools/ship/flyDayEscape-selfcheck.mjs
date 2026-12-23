@@ -68,7 +68,9 @@ sec("1. the constants (18.2 to 18.4) and the note's section 18");
     ok("D3-BOTH's bounds are 16.3's (median 16.7 ms, p95 33 ms)", eq(X.bounds, { frameMedian: 16.7, frameP95: 33 }) && X.bounds.frameMedian === CD.CPU_DAY.bounds.frameMedian && X.bounds.frameP95 === CD.CPU_DAY.bounds.frameP95);
     ok("the files: the two runs, stage 8's node file, the retinotopy and the LC4 direction circuit", eq(X.files, { node: "brain/flyDay-stage10.node.json", page: "brain/flyDay-stage10-page.json", stage8: "brain/flyDay-stage8.node.json",
         retinotopy: "vendor/male-cns/giant-fiber-visual-retinotopy.json", circuit: "vendor/male-cns/lc4-direction-circuit.json" }));
-    ok("the strip says the direction is the read-out's call through stand-in units, and that the jump has no sideways part", /the call of LC4's synapses onto DNp02 \(backward\) and DNp11 \(forward\)/.test(X.strip) && /stand-in units/.test(X.strip) && /no sideways part/.test(X.strip));
+    ok("the strip says the direction is the read-out's call through stand-in units, and that the jump has no sideways part, as no lateral DN is modelled: word for word (made exact after the sweep: 18.7)",
+        /the call of LC4's synapses onto DNp02 \(backward\) and DNp11 \(forward\)/.test(X.strip) && /stand-in units/.test(X.strip) && /no sideways part/.test(X.strip)
+        && X.strip === "The jump's fore-aft direction is the call of LC4's synapses onto DNp02 (backward) and DNp11 (forward), read through stand-in units on the side whose Giant Fiber fired (stages 7 and 10); the jump has no sideways part, as no lateral DN is modelled.");
     const NOTE = read(X.note), i18 = NOTE.indexOf("## 18. STAGE 10 REGISTRATION"), S18 = i18 >= 0 ? NOTE.slice(i18, NOTE.indexOf("### 18.6", i18)) : "";
     const f4 = S18.slice(S18.indexOf("### 18.4"), S18.indexOf("### 18.5")), table = Object.fromEntries([...f4.matchAll(/^\| ([A-Z0-9-]+) \| (\d+)% \|/gm)].map((m) => [m[1], Number(m[2]) / 100]));
     ok("the note's 18.4 table is ESCAPE's forecasts", eq(table, X.forecasts) && Object.keys(table).length === 8, JSON.stringify(table));
@@ -109,6 +111,10 @@ sec("3. the read-out: stage 7's arithmetic copied (each copy held to brain/flyDa
     ok("createLc4Layer's read equals stage 7's on two random tables, on both sides' units", [t1, t2].every((t) => bitEq(lR.read(t), DIR.createLc4Layer({ units: uR.units }).read(t)) && bitEq(lL.read(t), DIR.createLc4Layer({ units: uL.units }).read(t))));
     ok("the layer refuses tables of another size and an empty unit list", throws(() => lR.read({ Ih: new Float64Array(10), Iv: new Float64Array(10) }), /tables/) && throws(() => E.createLc4Layer({ units: [] }), /units/));
     const ids = { R: uR.units.map((u) => u.bodyId), L: uL.units.map((u) => u.bodyId) }, sum = (w) => Array.from(w).reduce((a, b) => a + b, 0);
+    // the real circuit has no LC4 synapse onto the other side's DNp02 or DNp11 (0 of each, by code), so the side's filter is held on a scripted one (added after the sweep: 18.7)
+    const C2 = { neurons: [{ type: "DNp02", somaSide: "R", bodyId: 1 }, { type: "DNp02", somaSide: "L", bodyId: 2 }], edges: [[10, 1, 3], [10, 2, 5]] };
+    ok("weightsOf counts only the side's own DN: one scripted LC4 onto both sides' DNp02 weighs 3 on the right and 5 on the left", eq(Array.from(E.weightsOf(C2, [10], "DNp02", { side: "R" })), [3])
+        && eq(Array.from(E.weightsOf(C2, [10], "DNp02", { side: "L" })), [5]));
     ok("weightsOf equals stage 7's for DNp02 and DNp11 on each side", ["R", "L"].every((s) => ["DNp02", "DNp11", "DNp01", "DNp04"].every((t) => bitEq(E.weightsOf(circuit, ids[s], t, { side: s }), DIR.weightsOf(circuit, ids[s], t, { side: s })))));
     ok("the weights' sums are 18.1's: the right 1,159 onto DNp02 and 826 onto DNp11; the left 1,395 and 1,054", sum(E.weightsOf(circuit, ids.R, "DNp02", { side: "R" })) === 1159 && sum(E.weightsOf(circuit, ids.R, "DNp11", { side: "R" })) === 826
         && sum(E.weightsOf(circuit, ids.L, "DNp02", { side: "L" })) === 1395 && sum(E.weightsOf(circuit, ids.L, "DNp11", { side: "L" })) === 1054);
@@ -167,6 +173,10 @@ sec("5. the two-eyed record (brain/flyDayWhole.mjs) and the day's eyes option (b
         && throws(() => Wh.dayInNode(100, { weights, kit, seeds, threat2: t21, threatSide: "L" }), /two-eyed threat is not its LOOM/)
         && throws(() => Wh.dayInNode(100, { weights, kit, seeds, threat2: t21, threatSide: "R", lesion: { gfCut: true } }), /two-eyed threat is not its LOOM/)
         && throws(() => Wh.dayInNode(100, { weights, kit, seeds, threat2: t21, threatSide: "R", threat: { seed: 21, takeoff: true, frames: 1, active: ["0"], spikeFrames: [] } }), /or a one-eyed threat came with it/));
+    // no caller reads the threat dayInNode hands back (the runner keeps the record's and its own flight's), so this checks the day's own contract (added after the sweep: 18.7)
+    const dn = Wh.dayInNode(100, { weights, kit, seeds, threat2: t21, threatSide: "R", record: true });
+    ok("dayInNode hands back the two-eyed threat it was given; the day's record keeps twoEyedRecordOf's, and its clock's threat is the record's frames (added after the sweep: 18.7)", dn.threat2 === t21 && !("threat" in dn) && eq(dn.record.threat, Wh.twoEyedRecordOf(t21))
+        && dn.clock[2].act === "threat" && dn.clock[2].ticks === t21.frames);
     const units = loadUnits("R").map((u) => ({ x: u.x, y: u.y }));
     ok("dayOnCpu's eyes: one or both only; both needs the BOTH act, and the act goes with both only (before any act runs)",
         await athrows(() => CD.dayOnCpu({ units, weights, kit, eyes: "two" }), /eyes two -- one or both/) && await athrows(() => CD.dayOnCpu({ units, weights, kit, eyes: "both" }), /bothOf's act/)
@@ -175,8 +185,9 @@ sec("5. the two-eyed record (brain/flyDayWhole.mjs) and the day's eyes option (b
     ok("dayOnCpu's BOTH branch: the act on the day's seed with the takeoff as the lesion leaves it, its record checked by threatOk2, the day's record twoEyedRecordOf's, the clock its frames",
         src.includes("t2 = await both.act({ k, seed: s.threat, takeoff: !les.gfCut, canvases, now, pace, yieldEach });") && src.includes("if (!Wh.threatOk2(t2.record, s.threat, !les.gfCut, t2.record.side)) throw")
         && src.includes("rec.threat = Wh.twoEyedRecordOf(t2.record);") && src.includes('clock.push(Wh.spanOf("threat", at, t2.record.frames)); at += t2.record.frames;') && src.includes('if (eyes === "both") out.eyes = "both";'));
-    ok("bothOf refuses missing units, retinotopy or circuit", throws(() => EP.bothOf({ unitsR: units, unitsL: [], retino, circuit }), /unitsR and unitsL/) && throws(() => EP.bothOf({ unitsR: units, unitsL: units, retino: {}, circuit }), /retino/)
-        && throws(() => EP.bothOf({ unitsR: units, unitsL: units, retino, circuit: {} }), /circuit/));
+    ok("bothOf refuses missing units, retinotopy or circuit, in its own words (made exact after the sweep: 18.7)", throws(() => EP.bothOf({ unitsR: units, unitsL: [], retino, circuit }), /^flyDayEscapePage\.bothOf: unitsR and unitsL/)
+        && throws(() => EP.bothOf({ unitsR: units, unitsL: units, retino: {}, circuit }), /^flyDayEscapePage\.bothOf: retino/) && throws(() => EP.bothOf({ unitsR: units, unitsL: units, retino, circuit: {} }), /^flyDayEscapePage\.bothOf: circuit/)
+        && throws(() => EP.bothOf({ unitsR: units, unitsL: units, retino, circuit: { neurons: circuit.neurons } }), /^flyDayEscapePage\.bothOf: circuit/));
     ok("callWords: the call, the summed drives of the eyes that saw it, and which eyes", EP.callWords({ call: "BACKWARD", by: { R: { DNp02: 4.14, DNp11: 2.91 }, L: { DNp02: 0, DNp11: 0 } } }) === "BACKWARD: DNp02 4.1 > DNp11 2.9 (the right eye)"
         && EP.callWords({ call: "FORWARD", by: { R: { DNp02: 1, DNp11: 2 }, L: { DNp02: 1, DNp11: 3 } } }) === "FORWARD: DNp02 2.0 < DNp11 5.0 (the right eye and the left eye)" && EP.callWords(null) === "");
 }
@@ -197,6 +208,8 @@ sec("6. the rows' helpers (18.3) on constructed flights");
     ok("a difference up to the takeoff frame misses: N_act at frame 1, a spike moved into frame 2, the first spike, the takeoff frame, its fibers, the frames",
         !E.sameUntilTakeoff(a, before).held && !E.sameUntilTakeoff(a, before).nAct && !E.sameUntilTakeoff(a, spk).spikes && !E.sameUntilTakeoff(a, fir).first && !E.sameUntilTakeoff(a, fl({ takeoffFrame: 2 })).takeoff
         && !E.sameUntilTakeoff(a, fl({ takeoffBy: ["R", "L"] })).takeoff && !E.sameUntilTakeoff(a, fl({ frames: 7 })).held && !E.sameUntilTakeoff(a, null).held);
+    ok("N_act at the takeoff frame itself is compared: a difference on frame 3 alone misses (added after the sweep: 18.7)", !E.sameUntilTakeoff(a, fl({ jump: "true", sides: [side("R", [0, 0, 1, 4, 5, 6], [0.0305, 0.055], 3), side("L", [0, 0, 0, 0, 0, 1], [0.0555], 5)] })).nAct
+        && !E.sameUntilTakeoff(a, fl({ jump: "true", sides: [side("R", [0, 0, 1, 3, 5, 6], [0.0305, 0.055], 3), side("L", [0, 0, 0, 1, 0, 1], [0.0555], 5)] })).held);
     ok("a spike at the takeoff frame's end counts as the takeoff frame's (frame 3 spans (0.03, 0.04] s)", !E.sameUntilTakeoff(fl({ sides: [side("R", [0, 0, 1, 3, 5, 6], [0.0305, 0.04], 3), side("L", [0, 0, 0, 0, 0, 1], [], null)] }),
         fl({ sides: [side("R", [0, 0, 1, 3, 5, 6], [0.0305], 3), side("L", [0, 0, 0, 0, 0, 1], [], null)] })).held
         && E.sameUntilTakeoff(fl({ sides: [side("R", [0, 0, 1, 3, 5, 6], [0.0305, 0.0405], 3), side("L", [0, 0, 0, 0, 0, 1], [], null)] }), fl({ sides: [side("R", [0, 0, 1, 3, 5, 6], [0.0305], 3), side("L", [0, 0, 0, 0, 0, 1], [], null)] })).held);
@@ -344,7 +357,7 @@ const W1 = committedWeights().weights[Wh.DAY_WHOLE.orient.fly], KIT = committedK
         ["another jump", { ...base, jump: "sideways" }, /circuit or true/], ["a takeoff that is not true or false", { ...base, takeoff: 1 }, /true or false/]];
     const res = []; for (const [name, a, re] of bad) res.push([name, await athrows(() => E.runThreat3(a), re)]);
     ok("runThreat3 refuses " + bad.map((b) => b[0]).join(", "), res.every((r) => r[1]), JSON.stringify(res.filter((r) => !r[1]).map((r) => r[0])));
-    ok("dayThreat2 refuses a seed that is not whole, eyes that are not eyesOf's (one side, or the two swapped) and another side", await athrows(() => E.dayThreat2(21.5, "R", { eyes }), /seed/)
+    ok("dayThreat2 refuses a seed that is not whole, eyes that are not eyesOf's (one side, or the two swapped) and another side", await athrows(() => E.dayThreat2(21.5, "R", { eyes }), /^flyDayEscape\.dayThreat2: seed/)
         && await athrows(() => E.dayThreat2(21, "R", { eyes: { sides: [sR], readouts: RO } }), /eyesOf's/) && await athrows(() => E.dayThreat2(21, "R", { eyes: { sides: [sL, sR], readouts: RO } }), /eyesOf's/)
         && await athrows(() => E.dayThreat2(21, "X", { eyes }), /R or L/));
 }
@@ -360,6 +373,24 @@ let t9 = null, tc = null, tl = null, d21 = null, pa = null, trail = [];
         t9.takeoffFrame !== null && tt.frames === t9.frames && tt.leadFrames === t9.leadFrames && tt.takeoffFrame === t9.takeoffFrame && eq(tt.takeoffBy, t9.takeoffBy) && bitEq(tt.theta, t9.theta)
         && tt.sides.length === 2 && tt.sides.every((x, i) => K9.every((f) => eq(x[f], t9.sides[i][f]))), `takeoff ${t9.takeoffFrame} by ${t9.takeoffBy}`);
     ok("its velocity is takeoffVelocity's, from the eye at the takeoff frame away from the ball's centre", eq(tt.vel, D.takeoffVelocity(pR.P0.eye, pR.centres[tt.takeoffFrame])));
+    // the lead's frames are all one image, so the sky frame is checked on LOOM 21's frames from the lead's end on (no lead), whose first two frames differ (added after the sweep: 18.7)
+    const pN = { ...pR, rows: pR.rows.slice(pR.leadFrames), centres: pR.centres.slice(pR.leadFrames), leadFrames: 0 };
+    const n9 = await BI.runThreat2({ path: pN, sides: eyes.sides }), n3 = await E.runThreat3({ path: pN, sides: eyes.sides, readouts: RO, jump: "true" });
+    ok("with no lead (LOOM 21's frames from the lead's end on), runThreat3's changed pixels are runThreat2's on both sides: each side's sky frame is its first frame", n9.sides[0].changed[1] > 0
+        && n3.sides.length === 2 && n3.sides.every((x, i) => eq(x.changed, n9.sides[i].changed) && eq(x.nAct, n9.sides[i].nAct)), `right ${n9.sides[0].changed.slice(0, 4).join(" ")}..., left ${n9.sides[1].changed.slice(0, 4).join(" ")}...`);
+    // on LOOM 21 the left eye never sees the ball, so the left side is checked on the mirrored LOOM 22, where only it does (added after the sweep: 18.7)
+    const VR = [], VL = [], t9L = await BI.runThreat2({ path: pL, sides: eyes.sides }), ttL = await E.runThreat3({ path: pL, sides: eyes.sides, readouts: RO, jump: "true", onFrame: (k, st) => { VR.push(st.V[0]); VL.push(st.V[1]); } });
+    ok("on the mirrored LOOM 22 too, runThreat3 with stage 9's jump is runThreat2 bit for bit (each side's N_act, changed pixels, spikes and first spike; the takeoff by the left fiber, the angles)",
+        t9L.takeoffFrame !== null && eq(t9L.takeoffBy, ["L"]) && ttL.frames === t9L.frames && ttL.takeoffFrame === t9L.takeoffFrame && eq(ttL.takeoffBy, t9L.takeoffBy) && bitEq(ttL.theta, t9L.theta)
+        && ttL.sides.length === 2 && ttL.sides.every((x, i) => K9.every((f) => eq(x[f], t9L.sides[i][f]))), `takeoff ${t9L.takeoffFrame} by ${t9L.takeoffBy}`);
+    // the fiber's spikes fall on the integrator's sub-steps, so a slightly larger input can leave them where they were: the potentials are compared too (added after the sweep: 18.7)
+    const feed = (nAct, nUnits) => { const g = D.createGfOnline(), sc = (B.FRAME.w * B.FRAME.h) / nUnits; return nAct.map((n) => g.step(n * sc).V); };
+    ok("on the mirrored LOOM 22, each fiber's potential at every frame is a fresh fiber's fed the side's N_act times the frame's pixels over the side's own units (57 on the right, 58 on the left; 57 on the left would differ) (added after the sweep: 18.7)",
+        VL.length === ttL.frames && bitEq(VR, feed(ttL.sides[0].nAct, 57)) && bitEq(VL, feed(ttL.sides[1].nAct, 58)) && !bitEq(VL, feed(ttL.sides[1].nAct, 57)),
+        `the left's potential at the takeoff frame ${VL[ttL.takeoffFrame]}, with 57 units ${feed(ttL.sides[1].nAct, 57)[ttL.takeoffFrame]}`);
+    ok("each side's spike frames begin at its first spike's frame, the takeoff frame on the side that fired; a side that never spiked has none (added after the sweep: 18.7)",
+        [tt, ttL].every((r) => r.sides.every((x) => x.firstSpikeFrame === null ? x.spikeFrames.length === 0 : x.spikeFrames[0] === x.firstSpikeFrame)
+            && r.takeoffBy.every((b) => r.sides.find((x) => x.label === b).spikeFrames[0] === r.takeoffFrame)), [tt, ttL].map((r) => r.sides.map((x) => `${x.label} ${x.spikeFrames.join(",")}`).join(" ")).join(" | "));
     const framesR = [], framesL = [], keep = (img) => ({ w: img.w, h: img.h, data: Float32Array.from(img.data) });
     tc = await E.runThreat3({ path: pR, sides: eyes.sides, readouts: RO, jump: "circuit", keepActs: true, onFrame: (k, st) => { trail.push(st.P.eye.slice()); framesR.push(keep(st.imgs[0])); framesL.push(keep(st.imgs[1])); } });
     const K = tc.takeoffFrame, same = E.sameUntilTakeoff(tc, tt);
@@ -382,6 +413,18 @@ let t9 = null, tc = null, tl = null, d21 = null, pa = null, trail = [];
     ok("the mirrored LOOM: the takeoff by the left fiber alone; the call the left side's drives (the right eye's 0), BACKWARD (a try-out fact); the jump jumpOf's", tl.takeoffFrame !== null && eq(tl.takeoffBy, ["L"]) && eq(tl.call.by, drives(tl))
         && tl.call.by.R.DNp02 === 0 && tl.call.by.R.DNp11 === 0 && tl.call.call === E.callOfSides(tl.call.by, ["L"]) && tl.call.call === "BACKWARD" && eq(tl.vel, E.jumpOf("BACKWARD", pL.P0)), `takeoff ${tl.takeoffFrame}`);
     ok("the other fiber never spikes: the right on the mirrored LOOM, the left on the right's (try-out facts)", tl.sides[0].firstSpikeFrame === null && tc.sides[1].firstSpikeFrame === null && !tl.sides[0].spikes.length && !tc.sides[1].spikes.length);
+    // on LOOM 21 the ball's angle shrinks on the frame after the takeoff, where D4 holds against any step; on the mirrored LOOM 22 it still grows, so D4 is checked there against the loom's own (added after the sweep: 18.7)
+    const d4L = E.d4Of3(tl), KL = tl.takeoffFrame, stepOf = (a) => a[KL + 1] - a[KL];
+    ok("on the mirrored LOOM 22 the ball's angle still grows on the frame after the takeoff, by less than D4's share of the loom's own step, and D4 holds on that frame: d4Of3 is flyDay.d4Of against the loom's angles (try-out facts)",
+        stepOf(tl.theta) > 0 && stepOf(tl.theta) <= D.DAY_THREAT.d4.ratio * stepOf(tl.thetaLoom) && d4L.held && d4L.frame === KL + 1
+        && eq(d4L, D.d4Of({ takeoffFrame: KL, records: tl.theta.map((theta) => ({ theta })), thetaLoom: pL.rows.map((r) => r.theta) })), `the angle's step ${stepOf(tl.theta).toFixed(4)}, the loom's ${stepOf(tl.thetaLoom).toFixed(4)}`);
+    // the stand-in LC4 activities weigh nothing on the lead's end frame of LOOM 21, so the window's first frame is checked with the window begun 10 frames before the takeoff (added after the sweep: 18.7)
+    const pW = { ...pR, leadFrames: K - 10 }, tw = await E.runThreat3({ path: pW, sides: eyes.sides, readouts: RO, jump: "circuit", keepActs: true });
+    const termOf = (t, f) => RO.R.weights.DNp02.reduce((a, w, i) => a + w * t.sides[0].acts[f][i], 0);
+    const drivesW = Object.fromEntries(LBL.map((l, i) => [l, { DNp02: E.driveOf(tw.sides[i].acts, RO[l].weights.DNp02, K - 10, K), DNp11: E.driveOf(tw.sides[i].acts, RO[l].weights.DNp11, K - 10, K) }]));
+    ok("with LOOM 21's window begun 10 frames before the takeoff, the flight is the same up to the takeoff and the call's window and drives are that window's: its first frame counts (its DNp02 term is not 0)",
+        tw.takeoffFrame === K && eq(tw.theta.slice(0, K + 1), tc.theta.slice(0, K + 1)) && tw.call.from === K - 10 && tw.call.to === K && eq(tw.call.by, drivesW) && termOf(tw, K - 10) > 0,
+        `the DNp02 term on the lead's end frame (${LEAD}): ${termOf(tc, LEAD)}, at frame ${K - 10}: ${termOf(tw, K - 10).toFixed(1)}; the call ${tw.call.call}`);
     d21 = await E.dayThreat2(21, "R", { eyes });
     ok("dayThreat2: runThreat3's flight of the LOOM on its side with the circuit's jump, with its seed, side, takeoff, jump and D4", d21.eyes === "both" && d21.seed === 21 && d21.side === "R" && d21.takeoff === true && d21.jump === "circuit"
         && ["frames", "leadFrames", "takeoffFrame", "takeoffBy", "call", "vel", "theta", "thetaLoom"].every((f) => eq(d21[f], tc[f])) && eq(d21.sides, strip(tc).sides) && eq(d21.d4, d4));
@@ -389,6 +432,7 @@ let t9 = null, tc = null, tl = null, d21 = null, pa = null, trail = [];
     const dOff = await E.dayThreat2(22, "L", { eyes, takeoff: false });
     ok("with the takeoff cut, the left fiber still spikes and nothing moves: no takeoff, call or velocity; the angles are the path's", dOff.takeoffFrame === null && dOff.takeoffBy === null && dOff.call === null && dOff.vel === null
         && dOff.sides[1].spikeFrames.length > 0 && dOff.sides[1].firstSpikeFrame === tl.sides[1].firstSpikeFrame && dOff.theta.every((x, i) => Math.abs(x - dOff.thetaLoom[i]) < 1e-9) && Wh.threatOk2(dOff, 22, false, "L"));
+    ok("threatOk2 refuses the record with the takeoff cut when a takeoff is asked: its call is null, so only its takeoff tells (added after the sweep: 18.7)", dOff.call === null && !Wh.threatOk2(dOff, 22, true, "L"));
     const both = EP.bothOf({ unitsR, unitsL, retino, circuit }), paced = [];
     let clk = 0;
     pa = await both.act({ k: 111, seed: 22, now: () => (clk += 0.25), pace: async (fk) => { paced.push(fk); } });
@@ -447,6 +491,8 @@ let kj = null, day111 = null;
     day111 = await CD.dayOnCpu({ units: unitsR.map((u) => ({ x: u.x, y: u.y })), weights: W1, kit: KIT, k: 111, seeds: TRY4B.days[1], eyes: "both", both: stub, keyCheck: false, yieldEach: false, picture: false, onAct: (a, x) => { onActs.push([a, x]); } });
     ok("dayOnCpu with eyes both: the BOTH act once, on the day's LOOM with the takeoff on; its flight the day's threat, its record the day's (twoEyedRecordOf), its build the day's threatCpu", eq(calls, [{ k: 111, seed: 22, takeoff: true, yieldEach: false }])
         && day111.eyes === "both" && day111.threat === pa.flight && eq(day111.threatCpu, { setupMs: 0.25 }) && eq(day111.record.threat, Wh.twoEyedRecordOf(pa.record)) && onActs.some(([a, x]) => a === "threat" && x === pa.flight));
+    ok("its acts' wall times: morning, forage, the threat, the chase and the evening, each a time (added after the sweep: 18.7)", ["morning", "forage", "threat", "chase", "evening"].every((a) => Number.isFinite(day111.actMs[a]) && day111.actMs[a] >= 0),
+        JSON.stringify(day111.actMs));
     ok("its clock: the threat's span is its frames, between forage and the chase; the clock node's", Wh.clockOk(day111.clock) && day111.clock[2].act === "threat" && day111.clock[2].ticks === pa.record.frames && eq(day111.clock, D10(111).clock));
     ok("PAGE's rule on the try-out: the day's threat record and takeoff equal node's day 111", E.sameThreat({ record: day111.record.threat, takeoffFrame: day111.threat.takeoffFrame }, { record: D10(111).threat.record, takeoffFrame: D10(111).threat.takeoffFrame }));
     const n111 = D10(111), fo = card3Rows({ card: { days: [n111.full.forage] } }, { lives: [day111.forage] }), ch = card4Near({ card: { lives: [n111.full.chase] } }, { lives: [day111.chase] }), od = orientDiffs(day111, n111);
@@ -500,6 +546,9 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
     ok("reported: THREAT-SAME with the whole flights' first-spike frames", L0[31].startsWith(`  THREAT-SAME with the whole flights' first-spike frames (after the takeoff the jumps differ): equal on ${fwN} of 20`), L0[31]);
     ok("reported: the 100 days' calls by side and day by day; each day's threat against its seed's flight on its side (the try-out's mirrored day on the 50 left days only)", L0[32] === `  the 100 days: right {"BACKWARD":50}, left {"BACKWARD":50}; each day's call: ${"B".repeat(100)}`
         && L0[33] === "  each day's threat against its seed's flight on its side (the takeoff frame and the call with its drives): equal on 50 of 100", `${L0[32]} | ${L0[33]}`);
+    const Ld = rd10(setND(atK(10), (d) => { d.threat.record.call.by.L.DNp02 += 1; return d; })).lines;
+    ok("reported: a left day whose call's drive is not its flight's, at the same takeoff frame, is not counted (49 of 100; added after the sweep: 18.7)",
+        Ld[33] === "  each day's threat against its seed's flight on its side (the takeoff frame and the call with its drives): equal on 49 of 100", Ld[33]);
     ok("reported: the two-eyed portraits, and against stage 8's one-eyed ones", L0[34] === `  the two-eyed portraits (day: hash/segments): ${range(0, 99).map((k) => `${k}:${nd.portrait.hash}/${nd.portrait.segments}`).join(" ")}`
         && L0[35] === "  the portraits against stage 8's one-eyed ones: the same hash on 0 of 100");
     const od = orientDiffs(pageDay(0), nodeDay(0)), oN = od.outEqual && AG.SIX.filter((x) => x !== "out").every((x) => od.fields[x] <= 1e-9) && od.phi.largest <= 1e-9 ? 10 : 0;
@@ -509,6 +558,8 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
     const Rp = rd10({ s8page: { days: [{ orient: { whole: [1, 2, 3] }, threat: { ms: [{ whole: 4 }] } }] }, modulesNow: ["brain/flyDay.mjs"] });
     ok("reported: the node run's modules that differ from the files now (first, not a row), and stage 8's one-eyed page beside", Rp.verdict === "SUPPORTED" && Rp.lines[1] === "(reported) the node run's modules that differ from the files as they are now: brain/flyDay.mjs"
         && Rp.lines.includes("  beside stage 8's one-eyed page (its 10 days): ticks 2.00 / 3.00 ms over 3; the threat's frames 4.00 / 4.00 ms over 1"));
+    ok("pageRow counts the page's days itself: the scripted 20 hold, and 19 of them, each held, miss (added after the sweep: 18.7)", AG.pageRow(node, page).held === true && AG.pageRow(node, page).days.length === 20
+        && AG.pageRow(node, { ...page, days: page.days.slice(1) }).held === false && AG.pageRow(node, { ...page, days: page.days.slice(1) }).days.every((x) => x.held));
     ok("modulesChanged: none on the try-out's file; a sha256 that is not the file's now is named", eq(AG.modulesChanged(kj), []) && eq(AG.modulesChanged({ modules: { ...kj.modules, "brain/flyDay.mjs": "0".repeat(64) } }), ["brain/flyDay.mjs"]));
 
     // each row's branches
@@ -524,6 +575,8 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
         ["a stage-9 flight's N_act changed in the lead: THREAT-SAME misses: NOT WEIGHED", setF((x) => x.side === "R" && x.seed === 16 && x.jump === "true", (x) => { x.sides[0].nAct[LEAD] = x.sides[0].nAct[LEAD] === 0 ? 1 : 0; return x; }),
             { "THREAT-SAME": false }, "NOT WEIGHED", (L) => L[2] === "THREAT-SAME MISSES (integrity): the circuit's jump against stage 9's, up to and including the takeoff frame, on 19 of 20; missed: R 16 (nAct)"],
         ["a circuit flight's spike at the takeoff moved a frame on: THREAT-SAME misses", setF(circ("L", [19]), (x) => { x.sides[1].spikes[0] += 0.01; return x; }), { "THREAT-SAME": false }, "NOT WEIGHED", (L) => L[2].endsWith("missed: L 19 (spikes)")],
+        ["a circuit flight's first spike a frame earlier, within the window, its spikes unchanged: THREAT-SAME misses", setF(circ("R", [14]), (x) => { x.sides[0].firstSpikeFrame -= 1; return x; }), { "THREAT-SAME": false }, "NOT WEIGHED",
+            (L) => L[2].endsWith("missed: R 14 (first)")],
         ["a first spike after the takeoff, on stage 9's jump only: THREAT-SAME holds, the whole first spikes are reported", fwFlip, { "THREAT-SAME": true }, "SUPPORTED", (L) => L[31].includes(`equal on ${fwN - (pairSame("L") ? 1 : 0)} of 20`) && (!pairSame("L") || L[31].endsWith("; differ: L 13"))],
         ["stage 8's day 42 with another forage return: ACTS-SAME misses: NOT WEIGHED", setS8(atK(42), (d) => { d.forage.ret += 1; return d; }), { "ACTS-SAME": false }, "NOT WEIGHED", (L) => L[1].endsWith("on 99 of 100; missed: day 42 (forage)")],
         ["stage 8's day 3 with one tick's phi apart by 1e-12: ACTS-SAME misses on the full record", setS8(atK(3), (d) => { d.full.phi.morning[500] += 1e-12; return d; }), { "ACTS-SAME": false }, "NOT WEIGHED", (L) => L[1].endsWith("missed: day 3 (full)")],
@@ -558,7 +611,15 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
         ["a circuit flight with no velocity", setF(circ("L", [13]), (x) => { x.vel = null; return x; }), "the flights are not"], ["a stage-9 flight with a call", setF((x) => x.jump === "true" && x.seed === 14, (x) => { x.call = clone(tf("R", "circuit").call); return x; }), "the flights are not"],
         ["a flight's lead", setF(circ("L", [15]), (x) => { x.leadFrames = 0; return x; }), "the flights are not"], ["N_act over the side's units", setF(circ("R", [16]), (x) => { x.sides[0].nAct[60] = 58; return x; }), "the flights are not"],
         ["no distances", setF(circ("R", [17]), (x) => { delete x.dist; return x; }), "the flights are not"], ["a spike frame off the flight", setF(circ("L", [18]), (x) => { x.sides[1].spikeFrames = [x.frames]; return x; }), "the flights are not"],
-        ["a takeoff by no side", setF(circ("R", [19]), (x) => { x.takeoffBy = ["X"]; return x; }), "the flights are not"], ["the angles a frame short", setF(circ("R", [20]), (x) => { x.theta = x.theta.slice(1); return x; }), "the flights are not"],
+        ["a takeoff by no side", setF(circ("R", [19]), (x) => { x.takeoffBy = ["X"]; return x; }), "the flights are not"],
+        ["a stage-9 flight with a velocity", setF((x) => x.side === "R" && x.seed === 18 && x.jump === "true", (x) => { x.vel = [0, 60, 0]; return x; }), "the flights are not"],
+        ["a stage-9 flight with no takeoff that names its fibers", setF((x) => x.side === "L" && x.seed === 15 && x.jump === "true", (x) => { x.takeoffFrame = null; return x; }), "the flights are not"],
+        ["a stage-9 flight's lead (no call to tell it)", setF((x) => x.side === "R" && x.seed === 13 && x.jump === "true", (x) => { x.leadFrames = 0; return x; }), "the flights are not"],
+        ["a circuit flight's drive that is not a number", setF(circ("L", [14]), (x) => { x.call.by.L.DNp02 = String(x.call.by.L.DNp02); return x; }), "the flights are not"],
+        ["a day's forage flowers a visit short", setND(atK(3), (d) => { d.forage.flowers = d.forage.flowers.slice(1); return d; }), "the days are not 0 to 99"],
+        ["a day's threat span a tick longer than its record, the clock still whole (the chase and the evening a tick later)", setND(atK(6), (d) => { const c = d.clock; c[2].ticks += 1; c[2].to += 1;
+            for (const x of c.slice(3)) { x.from += 1; x.to += 1; } if (!Wh.clockOk(c)) throw new Error("the scripted clock is not whole"); return d; }), "the days are not 0 to 99"],
+        ["a full day's chase trace a tick short", setND(atK(1), (d) => { d.full.chase.trace.e = d.full.chase.trace.e.slice(1); return d; }), "the days are not 0 to 99"], ["the angles a frame short", setF(circ("R", [20]), (x) => { x.theta = x.theta.slice(1); return x; }), "the flights are not"],
         ["a day missing", { node: { ...node, days: node.days.slice(0, 99) } }, "the days are not 0 to 99"], ["day 12 on the right", setND(atK(12), (d) => { d.side = "R"; d.threat.record.side = "R"; return d; }), "the days are not 0 to 99"],
         ["day 30's seeds", setND(atK(30), (d) => { d.seeds = { ...d.seeds, threat: d.seeds.threat === 20 ? 11 : d.seeds.threat + 1 }; return d; }), "the days are not 0 to 99"], ["day 5's threat span", setND(atK(5), (d) => { d.clock[2].ticks += 1; return d; }), "the days are not 0 to 99"],
         ["day 6's record on the other side", setND(atK(6), (d) => { d.threat.record.side = "L"; return d; }), "the days are not 0 to 99"],
@@ -587,6 +648,9 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
         ["day 16's seeds", setPD(atK(16), (d) => { d.seeds = { ...d.seeds, chase: d.seeds.chase + 1 }; return d; }), "the days are not 18.2's page days"], ["a forage visit short", setPD(atK(17), (d) => { d.forage.visits.pop(); return d; }), "the days are not 18.2's page days"],
         ["no chase trace", setPD(atK(18), (d) => { delete d.chase.trace; return d; }), "the days are not 18.2's page days"], ["no portrait segments", setPD(atK(19), (d) => { delete d.portrait.segments; return d; }), "the days are not 18.2's page days"],
         ["the record's left units 57", setPD(atK(0), (d) => { d.record.threat.sides[1].active = d.record.threat.sides[1].active.map((a) => a.slice(1)); return d; }), "the days are not 18.2's page days"],
+        ["day 12's threat and its record both on the right (the record agreeing with the threat)", setPD(atK(12), (d) => { d.threat.side = "R"; d.record.threat.side = "R"; return d; }), "the days are not 18.2's page days"],
+        ["the record a frame shorter than the threat, the record whole", setPD(atK(11), (d) => { const r = d.record.threat; r.frames -= 1; for (const x of r.sides) { x.active = x.active.slice(0, r.frames); x.spikeFrames = x.spikeFrames.filter((f) => f < r.frames); }
+            if (!Wh.threatOk2({ ...r, seed: d.seeds.threat, takeoff: true }, d.seeds.threat, true, d.threat.side)) throw new Error("the scripted record is not whole"); return d; }), "the days are not 18.2's page days"],
         ["the threat's eyes", setPD(atK(1), (d) => { d.threat.eyes = "one"; return d; }), "the days are not 18.2's page days"],
     ];
     const SV = [["stage 8's file not the one recorded", { s8Sha: "cd".repeat(32) }, "its sha256 differs"], ["stage 8's another round", { s8: { ...s8, round: "fly-day-stage4b" } }, "not stage 8's registered node run of 100 days"],
@@ -608,11 +672,15 @@ sec("11. the reader (tools/flyDayStage10Agg.mjs) on scripted files built from th
     const r1 = spawnSync(process.execPath, [AGP, np, pp], { cwd: ENG, encoding: "utf8", timeout: 300000 }), r0 = spawnSync(process.execPath, [AGP], { cwd: ENG, encoding: "utf8", timeout: 60000 });
     fs.writeFileSync(np, JSON.stringify({ ...node, stage8: kj.stage8 }));
     const r2 = spawnSync(process.execPath, [AGP, np, pp], { cwd: ENG, encoding: "utf8", timeout: 300000 });
+    fs.writeFileSync(np, JSON.stringify({ ...node, stage8: { ...kj.stage8, sha256: "ab".repeat(32) } }));
+    const r3 = spawnSync(process.execPath, [AGP, np, pp], { cwd: ENG, encoding: "utf8", timeout: 300000 });
     fs.rmSync(dir, { recursive: true, force: true });
     ok("the command: the try-out's node file is refused and nothing weighed; with no files, the usage and exit 2", r1.status === 0 && r1.stdout.includes("THE FILES' CHECKS FAILED: nothing is weighed.") && r1.stdout.includes("  node: a TRYOUT node file: not the registered experiment")
         && !/VERDICT/.test(r1.stdout) && r0.status === 2 && /usage: node tools\/flyDayStage10Agg\.mjs <node json> <page json>/.test(r0.stderr), (r1.stderr || "").slice(0, 200));
     ok("the command reads stage 8's committed node file by its bytes: with the sha256 the try-out recorded, stage 8's check passes and the rows are read (the scripted days are not stage 8's: ACTS-SAME misses)",
         r2.status === 0 && !r2.stdout.includes("THE FILES' CHECKS FAILED") && r2.stdout.includes("ACTS-SAME MISSES (integrity)") && r2.stdout.includes("VERDICT: NOT WEIGHED"), (r2.stderr || r2.stdout.split("\n").slice(0, 3).join(" | ")).slice(0, 300));
+    ok("the command: with a sha256 that is not stage 8's committed file's, stage 8's check refuses it and nothing is weighed (added after the sweep: 18.7)", r3.status === 0 && r3.stdout.includes("THE FILES' CHECKS FAILED: nothing is weighed.")
+        && r3.stdout.includes("  stage 8: stage 8's node file is not the one the node run recorded (its sha256 differs)") && !/VERDICT/.test(r3.stdout), (r3.stderr || r3.stdout.split("\n").slice(0, 3).join(" | ")).slice(0, 300));
 }
 
 finish();

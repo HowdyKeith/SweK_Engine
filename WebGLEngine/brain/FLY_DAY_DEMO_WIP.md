@@ -3497,3 +3497,239 @@ Then:
 - LC4's synapses onto the Giant Fibers (as 17.6);
 - the portrait's two-eyed ring as a picture: only its hash and segments are recorded;
 - where the left read-out's neutral point lies, and the right's between 60° and 100° (15.8).
+
+### 18.7 Stage 10 built (2026-12-23): what exists, and what I saw before the registered runs (said first)
+
+**What I saw before the registered runs.** All of it is on try-outs: LOOM seeds 21 and 22, each on either side, in stage 4b's two try-out lives. They are asked for as days 100 and 101 (right) and 110 and 111 (left). No registered flight has been flown, and no registered day's threat. One registered day's morning was played on the page and stopped (item 7).
+
+1. **The calls** (node's try-out, the circuit's jump; by code from the try-out file):
+
+| flight | the LOOM's azimuth | takeoff (frame, fiber) | D_DNp02 | D_DNp11 | ratio | call | D4 |
+|---|---|---|---|---|---|---|---|
+| R 21 | 56.03° | 216, right | 267,534.2 | 192,008.3 | 1.393 | BACKWARD | held, frame 217 |
+| R 22 | 68.44° | 198, right | 93,102.8 | 81,104.9 | 1.148 | BACKWARD | held, 199 |
+| L 21 | 56.03°, mirrored | 216, left | 308,333.1 | 168,141.9 | 1.834 | BACKWARD | held, 217 |
+| L 22 | 68.44°, mirrored | 199, left | 169,094.3 | 132,217.6 | 1.279 | BACKWARD | held, 200 |
+
+   - The drives sum over frames 50 (the lead's end) to the takeoff frame. The side that did not spike had drives of 0 and 0, N_act 0 at every frame, and no spike.
+   - **LOOM 22 is at 68.44°**, near the day's seeds 15 (69.01°) and 20 (69.31°). Its right ratio, 1.148, is below stage 7's SIDE range at 60° (1.19 to 1.38), and still BACKWARD. On both seeds the left ratio was higher than the right's.
+   - **D4 held on all 8 flights** (4 with the circuit's jump, 4 with stage 9's), each on the frame after the takeoff.
+     - With stage 9's jump the ball's angle shrank on that frame on all 4 (by 1.62° to 3.26°).
+     - With the circuit's jump it shrank on LOOM 21 (by 0.82°, either side). On LOOM 22 it still grew, by 0.185 of the loom's own step on the right and 0.178 on the left. D4's bound is 0.5, and 18.1's probe of a straight-back jump put this first step at up to 0.441.
+   - **This was not known when 18.4 was written.** CALL-R (85%), CALL-L (70%) and ESCAPE (93%) stay as written, and will be scored as written.
+2. **One frame.** On every try-out flight, the side that spiked had N_act above 0 on one frame only, the takeoff frame (N_act 1). Its 5 spikes fell in that frame.
+   - So, as in 17.7, three cases are read in the code but not seen: the takeoff kept at the first spiking frame, a first spike after the takeoff, and a takeoff by both fibers.
+   - L 22 took off at 199, a frame after the unmirrored flight's 198. Stage 9's mirrored LOOM 123 did the same (200 and 203, 17.7).
+3. **THREAT-SAME's rule held on the try-out's 4 pairs.** N_act, the spikes, the first-spike frames and the takeoff were equal up to and including the takeoff frame.
+   - **After the takeoff, the circuit's jump let the ball come nearer** than stage 9's jump did. The circuit's jump goes straight back, climbing 30°; stage 9's goes away from the ball's centre. Distances are from the eye to the ball's centre:
+
+| flight | closest after the takeoff: circuit / stage 9 | at the last frame: circuit / stage 9 |
+|---|---|---|
+| R 21 | 3.84 / 4.04 cm | 5.02 / 5.58 cm |
+| R 22 | 5.03 / 5.33 cm | 7.02 / 7.94 cm |
+| L 21 | 3.84 / 4.04 cm | 5.02 / 5.58 cm |
+| L 22 | 4.73 / 5.03 cm | 6.44 / 7.35 cm |
+
+4. **The days in node** (4 days, whole):
+   - **The threat:** takeoffs at 216, 198, 216 and 199, each BACKWARD, and D4 held on each.
+   - **The side changes nothing else** (a gate check). Days 100 and 110 have the same seeds, clock, orient life, forage, chase and full records, and so do days 101 and 111.
+   - **The portraits cannot tell the sides apart on the try-outs.** Days 100 and 110 share one hash (240b1029, 127,539 segments), and days 101 and 111 share another (101c15b9, 133,415).
+     - In each, the threat's only activity is one unit and its fiber, at the takeoff frame.
+     - That frame's point on the ring is j = 108 (216 / 2) or 99 (198 / 2 and 199 / 2). Both are multiples of the wave's 9 points, where its sine is about 1e-15. So the stroke swings by about 1e-16 rad, which the hash's float32s do not hold.
+     - By code: with the threat's units and spikes removed, each try-out record's portrait keeps its hash.
+     - A takeoff on another point would swing its stroke (an inference; not seen).
+5. **The page's try-out:** the card command's `--stage 10 --tryout`, 4 days on the CPU with both eyes. It ran once alone, and five times in the page gate's 1l.
+   - **PAGE's rule held on 4 of 4.** Each day's threat record, its call with its window and drives, and its takeoff frame were node's to the bit.
+   - **The other acts:**
+     - the clock, forage (by C1) and the chase (by C1') were node's on 4 of 4;
+     - the orient life's `out` was not bit-equal on any day. Its other five fields were within 1e-9;
+     - φ's largest difference from node's was 2.34e-12 rad on days 100 and 110, and 1.24e-8 on days 101 and 111.
+     - Stage 8 saw the same (16.7's ORIENT). No stage-10 row reads these.
+   - **The page's whole threat frames** (said, not graded: D3-BOTH is the registered run's). Times are median / p95 / max:
+
+| run | whole frame | the frame's work | the drawing | frames over 16.7 ms |
+|---|---|---|---|---|
+| alone (load 0.26 before) | 8.10 / 15.70 / 40.80 ms | 3.10 ms median | 4.70 ms median | 37 of 864 |
+| the gate's five runs of 1l | 11.20 / 18.10 / 52.60, 9.90 / 23.20 / 44.10, 9.90 / 20.90 / 42.60, 11.80 / 21.90 / 44.80 and 9.95 / 22.80 / 75.50 ms (the last beside the sweeps) | - | - | - |
+| the whole page gate's 1l, beside two sweep copies | 12.60 / 28.80 / 54.70 ms | - | - | - |
+
+     - Every run was under the bounds (16.7 and 33 ms). Stage 8's one-eyed frame was 3.60 / 7.90 ms (16.8).
+     - **Beside two sweeps, the p95 came to 28.8 ms, near its bound.** The registered page run will be made with nothing else running, as stage 8's was.
+     - D3-BOTH's forecast (85%) was written before these were known. It stays as written.
+   - **The two CPU eyes' build**, before the first frame: 362.6 to 465.9 ms alone, and 306 to 833 ms in the gate's runs.
+   - **The portraits:** the page's hash differed from node's on all 4 days, with the same segment counts. Days 100 and 110 had 62a74c36 against node's 240b1029. Days 101 and 111 had 3aabbff4 against node's 101c15b9.
+6. **16.7 and 16.8 gave only part of the reason the portraits' hashes differ.** They said the hashes differ because the φ trails differ in their last bits. By code, on the page file's own records:
+   - **Days 101 and 111:** node's portrait of the page's record has the page's hash. With node's φ put in its place, it has node's hash. Here, the φ trails are the whole difference.
+   - **Days 100 and 110:** node's portrait of the page's record has node's hash, and the browser's portrait of the same record has the page's.
+     - One stroke of 581 differs, the chase's unit 244. Its first point's y is 209.90206838667618 in node and 209.90206838667615 in the browser.
+     - The page's `Math.sin` and `Math.cos` differ from node's in the last bit on some arguments. Over the 581 strokes' starting angles, sin differed on 15 and cos on 23. Node is 22.24.0 (V8 12.4); the page's browser is HeadlessChrome 159.
+   - I did not look at stage 8's registered days again.
+   - **What this means for PAGE** (an inference): PAGE compares the drives to the bit. Any arithmetic in the threat that met such an argument would make PAGE miss. On the try-outs none did: the 4 threats were node's to the bit, as stage 8's EXACT-DAY days were. PAGE's forecast (95%) stays as written.
+7. **One registered day's morning, on the page.** The page gate's 2k plays day 12 (LOOM 13, on the left) with both eyes and stops it in its morning. Its threat is never flown, and nothing of the day is kept.
+   - **The first two runs** played it at slow 1 (10 ms a tick). The gate waited up to 180 s for the drawing, and as long again for Stop, so a broken Stop would have let the day reach its threat.
+     - Stop worked both times. The day stopped in its morning, and the left eye's canvases stayed blank.
+   - **2k was then bounded**, before any sweep:
+     - slow 5, so the morning alone takes 50 s;
+     - Stop pressed within 8 s of Play;
+     - the page removed if the day has not stopped 15 s later.
+     - In my four runs since, the whole page gate's included, the day drew 159 to 367 ms after Play and stopped 210 to 417 ms after it (the longest beside the sweeps).
+   - **2k also ran in each of the page sweep's gate runs:** 25 with a mutant and 2 without. Each time, the bound would remove the page about 17 s after Play, and the morning alone takes 50 s. So none of these runs could reach day 12's threat, whatever its mutant did.
+8. **Time.** Node's try-out (8 flights and 4 whole days) took 14.2 s on 4 workers. The page's try-out days took 13.2 to 16.6 s each, with the acts' times summed; the threat act with the eyes' build was 2.4 to 3.5 s of that.
+   - So the page's 20 registered days should take about 5 minutes, at the low end of 18.5's estimate (5 to 8 minutes).
+   - Node's 100 days and 40 flights should take about 5 minutes on 4 workers (stage 8's 100 days took 249 s).
+
+**What exists** (committed at e62bc73fe and 13dfd0970, before any registered flight; the gates' added checks are committed with this section):
+- **`brain/flyDayEscape.mjs`:**
+  - `ESCAPE` and `REGISTRATION`: 18.2's choices, 18.3's rows and bounds, and 18.4's forecasts.
+  - `daySide(k)` and `pathFor(side, seed)`: stage 9's DAY path on the right, and its LEFT path on the left.
+  - Stage 7's read-out (`placeAbout`, `lc4Units`, `createLc4Layer`, `weightsOf`, `driveOf`).
+    - It is copied line for line so that the page can load it: `flyDayDirection` imports `node:crypto`.
+    - The gate holds each copy to stage 7's, bit for bit, on both sides.
+  - `readoutOf(side, retino, circuit)`: one side's LC4 units, their layer, and their synapses onto that side's DNp02 and DNp11. The right has 31 units (DNp02 1,159, DNp11 826) and the left 42 (1,395 and 1,054), as 18.1 said.
+  - `callOfSides` (the call) and `jumpOf` (the jump).
+  - `runThreat3`: stage 9's `runThreat2` frame loop, with each side's LC4 layer read off its own model's tables after the model's step (it writes nothing the chain reads). At the takeoff frame it makes the drives, the call and the jump: "circuit", or "true" (stage 9's).
+  - `dayThreat2`: the day's threat with both eyes, as the record `dayInNode` takes.
+  - The rows' helpers: `sameUntilTakeoff` and `threatSameRow`, `callRow`, `escapeRow`, `sameThreat` (PAGE's rule on one day) and `verdictOf`.
+- **`brain/flyDayEscapePage.mjs`:** `bothOf`, the BOTH act that `dayOnCpu` takes. It draws the world, both eyes and their frames, both fibers, and the call with its drives.
+- **`brain/flyDayWhole.mjs`:**
+  - `dayInNode` takes a two-eyed threat (`threat2` and `threatSide`), checked by `threatOk2`;
+  - `twoEyedRecordOf` makes the day's record of it;
+  - `activityOf` and the portrait's threat ring draw the right's units and fiber, then the left's.
+  - The one-eyed day is unchanged.
+- **`brain/flyDayCpuDay.mjs`:** `dayOnCpu`'s eyes option: "one" (stage 8's, the default) or "both".
+- **`fly-day.html`:** the day act's eyes switch (ONE, the default, or BOTH), with:
+  - the left eye's and fiber's canvases and their headings;
+  - BOTH's words and the strip's threat line;
+  - Play with both eyes;
+  - "Measure the 20 days with both eyes".
+- **`tools/ship/flyDay.mjs --stage 10 [--tryout]`:** the page's 20 days, written to `brain/flyDay-stage10-page.json`.
+- **`tools/flyDayEscapeRun.mjs --registered | --tryout [--workers N]`:** the 40 flights (20 with the circuit's jump, 20 with stage 9's) and the 100 days, written to `brain/flyDay-stage10.node.json`. It prints no row.
+- **`tools/flyDayStage10Agg.mjs <node> <page>`:** the one reader. It refuses a try-out file.
+- **`tools/ship/flyDayEscape-selfcheck.mjs`:** the pure gate, 166 checks (152 before the sweep), in 38 s alone before the sweep and up to 102 s under the sweeps' load.
+  - It flies only the try-outs.
+  - It stops before any flight if a check in its sections 1 to 7 fails.
+- **`tools/ship/flyDayRun-selfcheck.mjs`:** the page gate's new sections 1l and 2k, run alone with `--10-only` (16 checks in 92 to 112 s).
+- **`tools/flyDayEscapeSweep.mjs`:** 254 mutants against the pure gate and 22 against the page gate's `--10-only`. It runs each gate unmutated first, and counts no mutant if that run is red.
+
+**Choices made in the build** (not in 18.2):
+- **THREAT-SAME compares the first-spike frames only up to and including the takeoff frame K.**
+  - A first spike after K is reported (as the count of whole first spikes that are equal), not compared. After K the two jumps put the fly in different places, so a later spike on the other side can differ.
+  - 18.3's row says "the first-spike frames" with no window; this is my reading of it.
+  - On the try-outs, no first spike came after K.
+- **The call is NONE when a drive is null**, as in stage 7's `callOf`.
+  - A drive is null when a DN's weights over a side's units sum to 0, or when the takeoff came in the lead. 18.2 does not say what happens then.
+  - Neither happened on the try-outs, and the four weight sums are all over 800.
+- **The page's BOTH day has no answer-key check.**
+  - Stage 8's one-eyed day checks its CPU eye's values against the page's own key (stage 6's EXACT-PAGE). The BOTH act does not, for either eye.
+  - PAGE's comparison with node's threat stands in for it.
+- **`dayOnCpu` checks the two-eyed record against the side the record names** (`threatOk2` with the record's own side).
+  - The page's act takes the side from `daySide(k)`, and the reader checks each page day's side against `daySide(k)`.
+  - `flyDayCpuDay` does not import `flyDayEscape`.
+- **`runThreat3` keeps each side's LC4 activity per frame only when asked** (`keepActs`, used by the gate).
+- **The page's slow motion and its yield to the event loop come after the frame's clock is read.** So D3-BOTH times only the frame's work and its drawing, as in stage 8.
+- **The page gate says ORIENT and does not grade it,** as stage 8's 1j does. It grades the clock, forage and the chase.
+- **A wart in the command:** `tools/ship/flyDay.mjs`'s refusal of an unknown stage (e.g. `--stage 9`) still lists the stages up to 8, and not 10.
+  - Stage 10 is accepted by a line placed before the old list.
+  - The old list's line is kept as it was, because the older gates and mutants read it.
+
+**The gates' first runs** (said because they changed the gates):
+- **The page gate's first run passed 14 of 16:**
+  1. 1l required the page's orient life's `out` to be bit-equal to node's. It is not, on any try-out day (item 5). ORIENT is now said, not graded.
+  2. 2k's check of the left headings looked for "the left eye", but the heading reads "the fly's left eye". The headings are now returned and compared whole.
+- **Its second run passed 16 of 16.** 2k was then bounded (item 7), and the gate passed each run since, 16 of 16, in 92 to 112 s.
+- **The pure gate** had 129 checks before sections 6b and 6c and 152 with them. It passed all of them each time it was run, and so did each version since the sweep (up to 166 checks).
+
+**The sweep** (276 mutants, each applying once; the pure list in four parts in two tar copies of the engine, the page list in a third; in each copy the gate unmutated was green first):
+- **The first full run,** against the gates as they were (the pure gate's 152 checks, the page gate's 16): **248 of 276 red, 28 green**, none stalled, none that did not apply.
+  - The pure list: 227 of 254 red and 27 green, in four parts of 1,694, 1,697, 2,132 and 2,122 s. Each red's FAIL line fits its mutant. Six reds printed no FAIL of a check, and each fits:
+    - M7 (the try-out seeds 21 and 23): the runner refuses at import a try-out that is not 18.2's, so the gate stopped before its first check, with nothing flown;
+    - M96, M125, M201, M215 and M227 ended in an uncaught exception. Their mutants: a left read-out built for the right (`eyesOf` refuses it); a two-eyed portrait drawn as one-eyed; the reader going on past a stage-8 file of 99 days (two mutants); the page's day list frozen and then pushed to.
+  - The page list: 21 of 22 red, 1 green, none stalled, in 2,708 s. Each red's FAIL line fits its mutant. P20's red is an uncaught exception, and a fitting one: 2k's day with the fibers cut asks for the middle at tick 20 of 40, and with the command's middle fixed at 1000 the day never reaches its threat.
+- **The greens, and what closed each:**
+  - **M16**, the strip's last clause cut ("as no lateral DN is modelled"). The gate asked only for "no sideways part"; it now asks for the strip word for word.
+  - **M27**, `weightsOf` counting either side's DN. **Equivalent on the circuit's file:** no LC4 unit of either side's read-out has a synapse onto the other side's DNp02 or DNp11 (0 of each, by code). The gate now holds the side's filter on a scripted circuit, one LC4 onto both sides' DNp02 (3 on the right, 5 on the left).
+  - **M48**, the left fiber's input scaled by the right's unit count (57 for 58).
+    - The bit-for-bit comparison with stage 9's `runThreat2` was on LOOM 21, which the left eye never sees (its N_act is 0 throughout). It now runs on the mirrored LOOM 22 too.
+    - **M48 stayed green against that.** On LOOM 22 the left's N_act jumps from 0 to 1 on the takeoff frame alone, and a 1.7% larger input fires the fiber on the same sub-steps of its integrator, so the flight is the same.
+    - The gate now also compares each fiber's potential at every frame with a fresh fiber's, fed the side's N_act scaled by its own units. On the takeoff frame the left's is −59.252, and would be −58.875 with 57 units.
+  - **M50**, the sky frame taken again at frame 1. The lead's 50 frames are one image, so on every path with the sky lead nothing changes, and the changed pixels go to no file and no row. The gate now compares `runThreat3` with `runThreat2` on LOOM 21's frames with no lead, where the first two frames differ (by 342 pixels on the right).
+  - **M51**, the spike frames a frame late. Nothing tied them to the first spike's frame; the gate now asks that each side's begin there, at the takeoff frame on the side that fired.
+  - **M55**, the DNp02 drive's window begun a frame after the lead's end. On LOOM 21 the stand-in LC4 activities weigh exactly 0 on the lead's end frame (frame 50), so the drive was the same. The gate now also flies LOOM 21 with the window begun 10 frames before the takeoff, where the frame's DNp02 term is 5,637,945.5.
+  - **M63**, the circuit's D4 taken against the flight's own angles in place of the loom's. On LOOM 21 the angle shrinks after the takeoff, and D4 holds there against any step. The gate now checks D4 on the mirrored LOOM 22, where the angle still grows on that frame (by 0.4469°, against the loom's 2.5139°). Unlike M146, M63 is not equivalent.
+  - **M66**, `dayThreat2`'s own seed check removed. `threatSpec` still refuses 21.5 with "seed" in its message, which was all the gate asked; but it takes null, and flies section 47's geometry. The check now asks for `dayThreat2`'s own message.
+  - **M75**, N_act compared only up to the frame before the takeoff. No scripted pair differed on the takeoff frame alone; one now does.
+  - **M78**, THREAT-SAME held without the first-spike frames. On the runner's flights the first spike's frame follows from the spikes, but the reader's file checks do not hold it to them. The row's branches now include a circuit flight whose first spike is a frame earlier with its spikes unchanged: THREAT-SAME misses.
+  - **M95**, `bothOf`'s circuit check loosened to "a circuit given". The gate's `/circuit/` also matched the refusal of `weightsOf`, which `bothOf` then reaches. The checks now ask for `bothOf`'s own words.
+  - **M108**, `dayInNode` not handing back the two-eyed threat it was given. **No caller reads that field:** the runner keeps the day's record and its own flight. The gate now checks it anyway, on a scripted record.
+  - **M111**, `threatOk2` without its takeoff check. The record with the takeoff cut has a null call, so only its takeoff tells it apart, and no check asked for a takeoff on it; one now does.
+  - **M136**, the BOTH day's threat act given no wall time. The gate now asks each act of the node day for one.
+  - **M146**, stage 9's D4 computed against the flight's own angles in place of the loom's. **Equivalent on every stage-10 flight**, by the speeds (an argument, not a run):
+    - stage 9's jump moves the eye away from the ball's centre at 51.96 cm/s along the ground, faster than any day LOOM comes (26.14 to 34.35 cm/s, 18.1);
+    - so the ball's angle shrinks on the first frame after the takeoff (by 1.62° to 3.26° on the try-outs), and D4 holds there against any loom's step, the flight's own included.
+    - Stage 9's D4 is reported, not a row.
+  - **M167, M168, M169, M172, M173 and M177**, six of the reader's file checks loosened. The gate's scripted files had no refusal for any of them, and each now has one:
+    - a circuit flight's drive that is not a number;
+    - a day's forage flowers a visit short;
+    - a full day's chase trace of any length;
+    - a stage-9 flight's lead. The gate's one case of a wrong lead was on a circuit flight, whose call's window refuses it too;
+    - a flight with no takeoff that names its fibers;
+    - a stage-9 flight with a velocity.
+  - **M187, M196 and M199**, three more of the reader's day checks, each dropping a clause whose one scripted case another check also refused:
+    - a node day whose threat span is not its record's frames. The gate's case broke the clock too; the new one lengthens the span and moves the chase and the evening a tick later, so the clock stays whole;
+    - a page day whose threat is not on the day's side. The gate's case moved the threat alone, and the record's own side then refused it; the new one moves both;
+    - a page day whose record is shorter than its threat. The gate's case lengthened the record's frames alone, and its units then refused it; the new one shortens the record whole.
+  - **M210**, PAGE's row without its own count of days. The page file's checks already refuse a file without the 20 days, so the reading cannot tell; the gate now calls `pageRow` on 19 days itself.
+  - **M217**, the reported count of days whose threat is its flight's, without the call. The gate now counts a left day whose call's drive was changed at the same takeoff frame (49 of 100).
+  - **M221**, the reader's command taking stage 8's sha256 from the node file in place of the file's bytes. The gate now runs the command with a sha256 that is not the committed file's: stage 8's check refuses it.
+  - **P9**, the BOTH act not drawing the world. 2k's ink check counted the ink day 12's morning had left on the world's canvas. 2k now clears the five canvases before the act; the act's own ink is the same as before (8,189 bright pixels on the world).
+- **The greens again, against the gates as they now are,** in the same three copies. Each copy was first made equal to the main tree, file for file (17,822 tracked files compared), and each gate was green unmutated first:
+  - **26 of the 27 pure greens red**, each on the check written for it. Twenty-five were red against the gate's 165 checks. M48 was still green against those (above), and red against the 166th, the fibers' potentials.
+  - **M146 stayed green.** It is equivalent (above).
+  - **P7, P8 and P9 red** against the page gate's 16 checks, P9 on the canvases now cleared first.
+- **The first run's 248 reds stand** (an argument, with one re-run):
+  - an added check can only add a failure;
+  - each changed check asks more of the same thing (`dayThreat2`'s and `bothOf`'s own messages, the strip whole), so it fails wherever it failed before;
+  - the one changed check that measures is 2k's ink, now on cleared canvases. It was re-run on the two mutants it had caught, P7 and P8: red again.
+  - **So 275 of the 276 mutants are red against the gates committed with this section, and the one green, M146, is equivalent.**
+- **No mutant made a gate fly a registered flight.**
+  - The pure gate flies only the try-outs, and stops before any flight if a check in its sections 1 to 7 fails.
+  - The page mutants change neither the try-out's days nor Stop or the pace.
+  - 2k is the one place the page plays a registered day (day 12), and its bound (item 7) removes the page long before that day's threat, even under a mutant that broke Stop.
+
+**The older gates and sweeps** (after stage 10's edits of `fly-day.html`, `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `brain/flyDayCpuDay.mjs`):
+- **The eleven older pure gates**, one after another in the main tree, beside two sweep copies (a load average of 7 to 10). Each passed:
+  - flyDay 79/79 (3 s), flyDayCompass 89/89 (71 s), flyDayForage 111/111 (41 s), flyDayChase 89/89 (17 s), flyDayWhole 95/95 (60 s), flyDayStealth 112/112 (10 s);
+  - flyDayCpu 85/85 (61 s), flyDayDirection 101/101 (26 s), flyDayCpuDay 137/137 (108 s), flyDayBinocular 111/111 (37 s), flyGfScale 27/27 (6 s).
+- **The page gate, whole** (every section, its stage-10 sections included), in the main tree beside two sweep copies: **126/126 in 1,777 s.** Its section 3 found only a software adapter (SwiftShader) and made no registered run, as in the earlier stages.
+- **The older sweeps' mutants all still apply once.** Each `--dry` was run in a copy, after its source showed that `--dry` returns before any mutant is written:
+  - Compass 68/68, Forage 107/107, Chase 175/175, Whole 137/137, Stealth 142/142, Cpu 134/134, Direction 133/133, CpuDay 204/204, Binocular 117/117 (and stage 10's own 276/276).
+  - Stage 1's sweep has no `--dry`. Its 66 mutants were read as text by a short Python reader and counted in their files: 66 of 66 apply once. The same reader counts stage 10's 254 pure mutants as the sweep does.
+- `--dry` runs no gate (16.7), so this shows only that each older mutant still finds its text. The older gates passing shows that stage 10's edits broke none of their checks.
+
+**An accident while checking the older sweeps** (said in full):
+- **What happened.** After stage 10's changes to `tools/ship/flyDay.mjs`, I checked that every older sweep's mutants still apply, using each sweep's `--dry`.
+  - Stage 1's `tools/flyDaySweep.mjs` has no `--dry`. It ignored the flag and ran its sweep in the main tree, under a 120 s timeout.
+  - The timeout stopped it while its 57th mutant was applied. That mutant replaces stage 1b's registration field with the plain one in `tools/ship/flyDay.mjs`, so the file was left mutated.
+- **How it was put back.**
+  - About a minute later I read every one of the sweep's mutants on that file against the file and against HEAD, as text, without importing the sweep. That found the mutated line, and I put it back.
+  - Every mutant's text was then as at HEAD. `git status` showed no changed file but stage 10's own. Since the registration (84fdf0ec3), the only lines of `tools/ship/flyDay.mjs` changed or removed are stage 10's two (its usage line and the stage's dispatch).
+- **What was affected.**
+  - The 56 mutants before it were each applied and put back in turn. Their gate, stage 1's, runs no browser: its page is scripted.
+  - Nothing was committed while the file was mutated, and no stage-10 try-out or gate ran with it.
+- **Since then,** an older sweep's dry check runs only where the sweep's source shows a `--dry`, and only in a copy.
+
+**NOT CHECKED (added):**
+- why the browser's `Math.sin` and `Math.cos` differ from node's, and whether the orient life's last bits (16.7's ORIENT) come from the same difference;
+- stage 8's registered portraits against item 6's reason;
+- a takeoff by both fibers, a spike in two frames, and a first spike after the takeoff (as 17.7);
+- the portrait's ring telling the sides apart (on the try-outs it cannot: item 4);
+- stage 9's D4 on a flight whose ball still nears after the takeoff (M146 above: no stage-10 flight can be one);
+- the fibers' potentials against stage 9's own: `runThreat2` does not hand them out, so M48's check feeds a fresh fiber by stage 9's rule instead.
+
+**The runs, next.** Each is committed unread, and then the two are read once, together:
+
+```
+node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json
+node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json
+node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json
+```

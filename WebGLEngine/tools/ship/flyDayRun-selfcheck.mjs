@@ -775,6 +775,9 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
         const EP = await import("/brain/flyDayEscapePage.mjs"), M = await import("/brain/flyEmdLplc2Gf.mjs");
         const rt = await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), cc = await (await fetch("/vendor/male-cns/lc4-direction-circuit.json")).json();
         const uR = M.latticeUnits(rt, { side: "R" }).units.map((u) => ({ x: u.x, y: u.y })), uL = M.latticeUnits(rt, { side: "L" }).units.map((u) => ({ x: u.x, y: u.y }));
+        // the five canvases cleared first, so that each one's ink is the act's own (day 12's morning drew on the day's own three; added after the sweep: 18.7)
+        for (const id of ["world", "eye", "eyeL", "gf", "gfL"]) { const c = el(id); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+        const cleared = ["world", "eye", "eyeL", "gf", "gfL"].every((id) => ink(id) === 0);
         const a = await EP.bothOf({ unitsR: uR, unitsL: uL, retino: rt, circuit: cc }).act({ k: 111, seed: 22, canvases: { world: el("world"), eye: el("eye"), eyeL: el("eyeL"), gf: el("gf"), gfL: el("gfL") } });
         const actInk = { world: ink("world"), eye: ink("eye"), eyeL: ink("eyeL"), gf: ink("gf"), gfL: ink("gfL") };
         const flight = { side: a.flight.side, takeoffFrame: a.flight.takeoffFrame, takeoffBy: a.flight.takeoffBy, call: a.flight.call && a.flight.call.call, frames: a.flight.frames, ms: a.flight.ms.length };
@@ -782,7 +785,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
         const back = L.every((id) => !vis(id)) && el("measure").textContent === "Measure the 10 days on the CPU";
         el("act").value = "threat"; el("act").dispatchEvent(new Event("change"));
         const threatNo = L.every((id) => !vis(id)) && !vis("dayControls");
-        return { ready, oneShown, bothShown, strip, words, stopOn, drawn, drawnMs, stopped, stopMs, idle, stoppedText, leftBlank, circuitBefore, circuitAfter, actInk, flight, back, threatNo };
+        return { ready, oneShown, bothShown, strip, words, stopOn, drawn, drawnMs, stopped, stopMs, idle, stoppedText, leftBlank, circuitBefore, circuitAfter, cleared, actInk, flight, back, threatNo };
     }`;
     const rr = await H.runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 600000 });
     const v = rr.result || {};
@@ -800,7 +803,7 @@ if (!why && !ONLY4B && !ONLY5 && !ONLY6 && !ONLY8) {
         const rd = (rel) => JSON.parse(fs.readFileSync(path.join(ENG, rel), "utf8")), eyes = E10.eyesOf({ unitsR: loadUnits("R"), unitsL: loadUnits("L"), retino: rd(E10.ESCAPE.files.retinotopy), circuit: rd(E10.ESCAPE.files.circuit) });
         const th = await E10.dayThreat2(22, "L", { eyes });
         ok("the BOTH act on the try-out's mirrored LOOM 22 (day 111) draws on the page's own canvases: the world, both eyes and both fibers; its flight node's (the side, the takeoff, its fiber, the call; a time each frame)",
-            !!v.actInk && v.actInk.world > 200 && v.actInk.eye > 50 && v.actInk.eyeL > 200 && v.actInk.gf > 20 && v.actInk.gfL > 20 && v.flight.side === "L" && v.flight.takeoffFrame === th.takeoffFrame && same(v.flight.takeoffBy, th.takeoffBy)
+            v.cleared === true && !!v.actInk && v.actInk.world > 200 && v.actInk.eye > 50 && v.actInk.eyeL > 200 && v.actInk.gf > 20 && v.actInk.gfL > 20 && v.flight.side === "L" && v.flight.takeoffFrame === th.takeoffFrame && same(v.flight.takeoffBy, th.takeoffBy)
             && v.flight.call === th.call.call && v.flight.frames === th.frames && v.flight.ms === th.frames, JSON.stringify(v.actInk));
     } else ok("the BOTH act on the try-out's mirrored LOOM 22 ran on the page's canvases", false, String(rr.reason || "").slice(0, 200));
     ok("back to one eye, the left eye's canvases and BOTH's words are hidden and stage 8's measurement is back; the threat act shows none of them", v.back === true && v.threatNo === true);
