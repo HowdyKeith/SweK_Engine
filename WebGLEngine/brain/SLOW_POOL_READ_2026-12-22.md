@@ -50,3 +50,49 @@ For each red: would today's ship steps (`afterVerdict`, with `--changed`) have n
 ## 6. What this does not say
 
 One reading, on Linux with a software GPU. A gate green here can be red on Windows or on a real card, and a gate that prints SKIP was not read at all; the skips are listed.
+
+## 7. RESULT (2026-12-23)
+
+**What ran.** 1,023 gates, once each, 16.0 hours of gate time in about four hours. **Not as clean as section 3 says:** for the first 100 seconds or so the runner let four browser gates run together, and other gates, comparisons and sabotage runs of mine shared the machine for much of the read. That makes false reds likelier. It does not make a red gate green.
+
+| Set | Gates | Green | Red | Cut off |
+|---|---|---|---|---|
+| A, recorded green | 953 | 933 | 18 | 2 |
+| B, no verdict | 48 | 43 | 2 | 3 |
+| C, never timed | 22 | 22 | 0 | 0 |
+
+**Read again alone.** Of the 18 red in A, 12 were green alone at the first try: statedRuntime, tslPhysics, fsrFrameGenLayerCost, flyBrainPage, compassView, snowCoarse, flyGatherWgsl, flyGatherBench, flyEngineView, effectMerge, splatRendererGPU, flightLights. The two that were cut off are green too, denoiseUpscaleGPU in 114 s and subShipGame in 721 s against 86 s on record. **Six of A are findings, and snowCoarse makes seven:** it had crashed, not failed, and more runs showed that load was not the reason.
+
+| Gate | Cause | Mended in |
+|---|---|---|
+| tools/ship/copiedOutsideVendor (A) | render/tsncDecode.js carries borrowed code and was not on the notice list | the list and the notice |
+| render/movingScenes (A) | red since v4949: a refusal and a row still held the old list of rounds | the page's message and the row |
+| tools/ship/cameraPages, gpuTimerAuto, glTimerCheck (A) | the sandbox's Chromium 158 hides the GPU timer extension on the software GPU unless a developer flag is given; 153 did not | the gates pass the flag |
+| tools/ship/flyEscapeShow (A) | Chromium 158 blends the crossings of grid lines twice; the row counted those pixels | the row counts inside the lens lines only |
+| render/snowCoarse (A) | crashes in half its runs, 6 of 12: the GPU instance is a local variable, which V8 may collect after its last use although the function is still running | tools/ship/headlessGpu.mjs holds every instance; 0 of 16 after |
+| tools/ship/doorKinds (B) | red since 2026-11-16: four tools with no reason on file. Its record said "timeout at 90 s"; it takes 19 | four reasons |
+| tools/ship/toolFrontDoor (B) | orphanScan, and baselineHygiene which calls it, outlast the 120 s given to each tool | orphanScan: 455 s to under 10 s of work, the same output |
+
+**toolFrontDoor, read once more:** one row was red, from the new helper in orphanScan: the row takes a tool's first function by name, and that was no longer the one its main block calls. It now takes the one the main block calls. Green whole after that, 312 s, all 66 tools inside the cap.
+
+**The three of B that were cut off:** labResults had one red row when it was cut: the optics convergence baseline predates a change of method (8d85dc8c5, 2026-11-23). The baseline was taken again on Linux and the gate is green alone in 837 s; the Windows value is marked unread. levelClaim: green, in 644 s beside other work and in 916 s in another run. libmSensitivity: **red, and it stays red.** It finished in 26 minutes with one row red, "the chaotic quantity amplifies hardest". That is not new: it was measured on 2026-11-29 (99effdd31), where the cause is written down (two error fractions kept to four figures come out above chaos) and a standing-red entry at ship time was decided. Nothing was changed here.
+
+**What snowCoarse's crash leads to.** v4691 had found this fault and mended it for the shared helpers; some fifty gates and commands make their own instance, several with a comment saying it is kept reachable, and most did not keep it. Among them are the rig's timing commands. The known crash of a process that ends while it holds a device is the same fault: 40 of 40 runs with the instance let go, 0 of 40 with it held. With every instance held, the 158 gates that use the shared helper, the gather bench or the real-GPU runner were run again, two at a time: 155 green, three red, no crash. graveyard and referenceKind named the fly avatar's new modules: the copies they ran in held that round half done, before its page called them, and both are green on the branch as it is now. cliArgs was a real miss of mine: the onset round's command, takeLplc2Onset, was not on its list of commands to drive. Added; green.
+
+**Two gates left the tree changed.** bz-bridge wrote its state into the repository and now writes to a temporary directory. traderPolicy rewrote its two results files and now does so only with `--write`; the numbers had moved because world/orrery.json was baked again with 37 bodies in place of 32.
+
+**Not wholly read.** 25 gates printed a line saying something was skipped: tsncDecode, murmurSpecies8, afterVerdict, fleetMask, opticalFlowTsl, frameDirtyProbes, gateReport, headToHead109, stabilityBind, flyWholeFrame, flyTurn, flyOneSubmit, denoiseUpscaleGPU, flyMotionFrame, flyEngineGpu, flyAtlas, denoiseCompile, flyChainDeltaRun, peerJobs, conv2d, flyEyeLattice, denoiseDevice, denoiseTiming, hydrostatic, flyEyeOptics.
+
+**Predictions.** Q1 right. Q2 right (seven). Q3 did not happen, as forecast at 20. **Q4 wrong:** two of the seven are a list a merge or a new round moved; four are the browser having changed under the gates, which I had not thought of; one is the crash. Q5 did not happen: no fault in engine code, forecast at 35; the crash was in the tool that runs the gates. Q6 right (45 of 48). Q7 right. Q8 right (two). Q9 right, and starker than forecast: v4951's own plan named none of the seven.
+
+**What the ship would need.** Three holes, and one step does not close them:
+
+1. *A changed module's slow gates.* `--changed` could also name the slow gates that import a changed module directly. At v4951 that is 22 more gates and 9 minutes. It would have caught movingScenes, at v4949.
+2. *Gates that walk the whole tree.* 45 more and 34 minutes a ship. It would have caught copiedOutsideVendor.
+3. *The machine changes.* Nothing in a diff points at a new browser. A read of the browser gates when the browser's version changes would have caught four of the seven.
+
+A gate that crashes now and then is a fourth, and only repeated runs show it.
+
+Also: a record of "timed out" is a gate nobody has read. doorKinds sat red behind one for five weeks. All 48 were tried here with a longer cap.
+
+Nothing of this is built. The recommendation is the first and the third; the choice is Keith's.
