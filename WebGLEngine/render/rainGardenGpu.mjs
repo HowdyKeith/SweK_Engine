@@ -7,14 +7,15 @@
 import { GARDEN, GRID, RING_GRID, RING_WORDS, DIFFUSE_REFLECT, TRAPPED, makeWater, ringAges, dropAt } from "../world/rainGarden.mjs";
 import { TREE, PART, SLABS, orderParts, slabOf } from "../world/swayTree.mjs";
 import { CLOUDS } from "../world/cloudSky.mjs";
+import { POND } from "../world/pondWater.mjs";
 import { FACES } from "./cubeBake.js";
 
-const G = GARDEN, C = CLOUDS, f = (x) => { const s = String(x); return /[.e]/.test(s) ? s : s + ".0"; }, v3 = (a) => `vec3f(${a.map(f).join(", ")})`;
+const G = GARDEN, C = CLOUDS, O = POND, f = (x) => { const s = String(x); return /[.e]/.test(s) ? s : s + ".0"; }, v3 = (a) => `vec3f(${a.map(f).join(", ")})`;
 /** Segments a streak is cut into along its fall, and the least half-width of a streak in pixels (a thinner drop is drawn this wide and fainter by as much). */
 export const STREAK = Object.freeze({ segments: 6, leastHalfPx: 0.6 });
 /** The extra bodies a person's view may show and the fly never does (its own body): at most this many spheres. */
 export const MAX_BODIES = 6;
-export const VIEW_FLOATS = 48 + 8 * MAX_BODIES;
+export const VIEW_FLOATS = 52 + 8 * MAX_BODIES + 4 * POND.waves;
 
 // a box's 36 corners, each side's two triangles wound the same way seen from outside
 function boxCorners() { const out = []; for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const b = (a + 1) % 3, c = (a + 2) % 3; for (const [u, v] of s > 0 ? [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] : [[-1, -1], [1, 1], [1, -1], [-1, -1], [-1, 1], [1, 1]]) { const p = [0, 0, 0]; p[a] = s; p[b] = u; p[c] = v; out.push(v3(p)); } } return out.join(", "); }
@@ -22,7 +23,7 @@ function boxCorners() { const out = []; for (let a = 0; a < 3; a++) for (const s
 /** The world in WGSL, shared by all passes. */
 export const WORLD_WGSL = /* wgsl */ `
 struct Body { at: vec4f, col: vec4f };
-struct View { eye: vec3f, ang: f32, fwd: vec3f, t: f32, right: vec3f, least: f32, up: vec3f, wetOn: f32, ball: vec4f, ringsOn: f32, gain: f32, exposure: f32, bodies: f32, light: vec4f, body: array<Body, ${MAX_BODIES}>, flash: vec4f, wind: vec4f, sky: array<vec4f, 3> };   // sky: whether there are clouds, the noise where they begin, the open sky's light, the sun's; the way to the sun, how grey; what part of the low sheet and of the veil is overhead; wind: how far (cm, along x and z) a drop drifts in the frame; light: a flash's cloud, ground, glow and the channel's height as an angle; flash: the way it stands (x, z), how white its channel and its branches are
+struct View { eye: vec3f, ang: f32, fwd: vec3f, t: f32, right: vec3f, least: f32, up: vec3f, wetOn: f32, ball: vec4f, ringsOn: f32, gain: f32, exposure: f32, bodies: f32, light: vec4f, body: array<Body, ${MAX_BODIES}>, flash: vec4f, wind: vec4f, sky: array<vec4f, 3>, pond: vec4f, waves: array<vec4f, ${O.waves}> };   // pond: whether there is one; waves: each ripple's k along x and z (per cm), its slope, its phase; sky: whether there are clouds, the noise where they begin, the open sky's light, the sun's; the way to the sun, how grey; what part of the low sheet and of the veil is overhead; wind: how far (cm, along x and z) a drop drifts in the frame; light: a flash's cloud, ground, glow and the channel's height as an angle; flash: the way it stands (x, z), how white its channel and its branches are
 @group(0) @binding(0) var<uniform> V: View;
 @group(0) @binding(1) var<storage, read> film: array<f32>;
 @group(0) @binding(2) var<storage, read> rings: array<vec4f>;
@@ -98,18 +99,33 @@ fn soilAt(x: f32, z: f32, foot: f32) -> vec3f {
     return (0.4 + 1.2 * fbm(x, z, 211, 3, 0.4, foot)) * mix(mix(${v3(G.soilLow)}, ${v3(G.soilHigh)}, t), ${v3(G.moss)} * g, m);
 }
 fn lowAt(x: f32, z: f32, foot: f32) -> f32 { return smooth1(clamp((0.5 - fbm(x, z, 131, 3, 14.0, foot)) * 8.0 + 0.2, 0.0, 1.0)); }
+fn shoreAt(x: f32, z: f32, foot: f32) -> f32 { let u = (x - ${f(O.at[0])}) / ${f(O.half[0])}; let v = (z - ${f(O.at[1])}) / ${f(O.half[1])}; return ${f(O.half[1])} * (1.0 - sqrt(u * u + v * v) + ${f(O.wobble)} * (fbm(x, z, ${O.wobbleSeed}, 2, ${f(O.wobbleWave)}, foot) - 0.5)); }
+fn ballLinear(ny: f32) -> vec3f { return ${v3(G.ballAlbedo)} * (${f(G.zenith * (7 / 9))} * (0.5 + 0.5 * ny) * 0.9 + 0.02) * (1.0 + V.light.y); }
+fn hitFrom(b: vec4f, eye: vec3f, d: vec3f) -> f32 { if (b.w <= 0.0) { return -1.0; } let o = eye - b.xyz; let h = dot(o, d); let q = h * h - (dot(o, o) - b.w * b.w); if (q < 0.0) { return -1.0; } let s = -h - sqrt(q); if (s > 0.0) { return s; } return -1.0; }
+fn waterColour(x: f32, z: f32, d: vec3f, dist: f32, soil: vec3f, edge: f32, light: f32) -> vec3f {
+    let h = d.xz / max(1e-6, length(d.xz)); let across = dist * V.ang; let along = across / max(1e-3, -d.y); let near = clamp(edge / ${f(O.calmShore)}, 0.0, 1.0); var g = ringSlopeAt(x, z, across / sqrt(max(1e-3, -d.y))); var lost = 0.0;
+    for (var i = 0; i < ${O.waves}; i++) { let w = V.waves[i]; let k = length(w.xy); let to = dot(w.xy, h) / k; let side = abs(w.x * h.y - w.y * h.x) / k; let m = survives(${f(2 * Math.PI)} / k, abs(to) * along + side * across); let s = near * w.z; g += w.xy * (m * s * cos(dot(w.xy, vec2f(x, z)) + w.w) / k); lost += 0.5 * s * s * (1.0 - m * m) * to * to; }
+    let left = sqrt(lost); let nodes = array<f32, 5>(${O.nodes.map(f).join(", ")}); var out = vec3f(0.0); var all = 0.0; var through = 0.0;
+    for (var i = 0; i < 5; i++) {
+        let p = g + nodes[i] * left * h; let l = 1.0 / sqrt(1.0 + dot(p, p)); let n = vec3f(-p.x, 1.0, -p.y) * l; let c = clamp(-dot(d, n), 0.001, 1.0); let w = c / l; let F = fresnel(c); var r = d + 2.0 * c * n; r.y = max(0.001, r.y); let e = normalize(r);
+        let b = hitFrom(V.ball, vec3f(x, 0.0, z), e); var seen = vec3f(0.0); if (b > 0.0) { seen = ballLinear((b * e.y - V.ball.y) / V.ball.w); } else { seen = skyColour(e, 2.0 * V.ang + 1.6 * left); }
+        out += w * F * seen; through += w * (1.0 - F); all += w;
+    }
+    return (out + through * light * mix(${v3(O.deep)}, wetAlbedo(soil), exp(-2.0 * clamp(${f(O.bank)} * edge, 0.0, ${f(O.deepest)}) / ${f(O.murk)}))) / all;
+}
 fn groundColour(x: f32, z: f32, d: vec3f, dist: f32) -> vec3f {
     let down = max(1e-3, -d.y); let foot = dist * V.ang / sqrt(down); let a = soilAt(x, z, foot); var mm = 0.0; if (V.wetOn > 0.5) { mm = filmAt(x, z); }
-    let wet = clamp(mm / ${f(G.fullFilm)}, 0.0, 1.0); let pool = smooth1(clamp((mm - ${f(G.fullFilm)}) / ${f(G.puddleBand)}, 0.0, 1.0)) * lowAt(x, z, foot); let shine = 0.35 * wet * (1.0 - pool) + pool; let light = ${f(G.zenith * (7 / 9))} * (1.0 + V.light.y);
+    var wet = clamp(mm / ${f(G.fullFilm)}, 0.0, 1.0); var edge = -1e6; if (V.pond.x > 0.5) { edge = shoreAt(x, z, foot); wet = max(wet, clamp(1.0 + edge / ${f(O.rim)}, 0.0, 1.0)); } let pool = smooth1(clamp((mm - ${f(G.fullFilm)}) / ${f(G.puddleBand)}, 0.0, 1.0)) * lowAt(x, z, foot); let shine = 0.35 * wet * (1.0 - pool) + pool; let light = ${f(G.zenith * (7 / 9))} * (1.0 + V.light.y);
     var F = 0.0; var mirror = vec3f(0.0);
     if (shine > 0.0) {
         let g = ringSlopeAt(x, z, foot); let n = vec3f(-g.x, 1.0, -g.y) / sqrt(1.0 + dot(g, g)); let c = clamp(-dot(d, n), 0.001, 1.0); var r = d + 2.0 * c * n; r.y = max(0.001, r.y);
         F = fresnel(c); mirror = skyColour(r, V.ang * 2.0);
     }
-    return encode(mix(a, wetAlbedo(a), wet) * light * (1.0 - pool * F) + mirror * F * shine);
+    let land = mix(a, wetAlbedo(a), wet) * light * (1.0 - pool * F) + mirror * F * shine; let water = clamp(edge / max(0.3, foot) + 0.5, 0.0, 1.0); if (water <= 0.0) { return encode(land); }
+    return encode(mix(land, waterColour(x, z, d, dist, a, edge, light), water));
 }
-fn hitBall(b: vec4f, d: vec3f) -> f32 { if (b.w <= 0.0) { return -1.0; } let o = V.eye - b.xyz; let h = dot(o, d); let q = h * h - (dot(o, o) - b.w * b.w); if (q < 0.0) { return -1.0; } let s = -h - sqrt(q); if (s > 0.0) { return s; } return -1.0; }
-fn ballColour(ny: f32) -> vec3f { return encode(${v3(G.ballAlbedo)} * (${f(G.zenith * (7 / 9))} * (0.5 + 0.5 * ny) * 0.9 + 0.02) * (1.0 + V.light.y)); }
+fn hitBall(b: vec4f, d: vec3f) -> f32 { return hitFrom(b, V.eye, d); }
+fn ballColour(ny: f32) -> vec3f { return encode(ballLinear(ny)); }
 fn look(d: vec3f) -> vec3f {
     var g = 1e9; if (d.y < 0.0) { g = min(${f(G.farthest)}, -V.eye.y / d.y); }
     var best = hitBall(V.ball, d); var col = vec3f(0.0); var have = false;
@@ -199,12 +215,13 @@ export function cameraFrame(eye, target, fovDeg, aspect) {
     const fwd = unit(sub(target, eye)), r = unit(cross(fwd, [0, 1, 0])), u = cross(r, fwd), h = Math.tan((fovDeg * Math.PI) / 360); return { eye, fwd, right: r.map((x) => x * h * aspect), up: u.map((x) => x * h) };
 }
 /** One view's uniform words. `px` is the picture's height in pixels; the look's angle is one pixel's at the middle. */
-export function viewWords(frame, eye, px, { t = 0, ball = null, wet = false, rings = false, gain = 1, exposure = G.exposure, bodies = [], flash = null, wind = null, sky = null } = {}) {
+export function viewWords(frame, eye, px, { t = 0, ball = null, wet = false, rings = false, gain = 1, exposure = G.exposure, bodies = [], flash = null, wind = null, sky = null, pond = null } = {}) {
     if (bodies.length > MAX_BODIES) throw new Error(`viewWords: ${bodies.length} bodies -- at most ${MAX_BODIES}`);
     const ang = (2 * Math.hypot(...frame.up)) / px, w = new Float32Array(VIEW_FLOATS);
     w.set([...eye, ang, ...frame.fwd, t, ...frame.right, STREAK.leastHalfPx * ang, ...frame.up, wet ? 1 : 0, ...(ball ? [...ball.c, ball.r] : [0, 0, 0, 0]), rings ? 1 : 0, gain, exposure, bodies.length]);
     bodies.forEach((b, i) => w.set([...b.c, b.r, ...b.colour, b.shine || 0], 28 + 8 * i)); if (flash) { w.set([flash.cloud, flash.ground, flash.glow, flash.top], 24); w.set([flash.u[0], flash.u[1], flash.line, flash.branches], 28 + 8 * MAX_BODIES); } if (wind) w.set([wind[0] * exposure, wind[1] * exposure], 32 + 8 * MAX_BODIES);
-    if (sky) { const S = sky.sky; w[25] += sky.light - 1; w.set([1, S.edge, S.open, S.sun, ...S.sunDir, S.grey, ...sky.low, ...sky.veil], 36 + 8 * MAX_BODIES); } return w;
+    if (sky) { const S = sky.sky; w[25] += sky.light - 1; w.set([1, S.edge, S.open, S.sun, ...S.sunDir, S.grey, ...sky.low, ...sky.veil], 36 + 8 * MAX_BODIES); }
+    if (pond) { const at = 48 + 8 * MAX_BODIES; w[at] = 1; pond.pond.waves.forEach((q, i) => w.set([q.kx, q.kz, q.a, pond.phases[i]], at + 4 + 4 * i)); } return w;
 }
 /** The drops' words put in the order the tree's slabs are drawn in, far to near, for an eye: { first, count } a slab. */
 export function orderDrops(words, n, eye, out) { const slab = new Uint8Array(n), first = new Uint32Array(SLABS), count = new Uint32Array(SLABS), next = new Uint32Array(SLABS); for (let i = 0; i < n; i++) count[slab[i] = slabOf(Math.hypot(words[5 * i] - eye[0], words[5 * i + 1] - eye[1], words[5 * i + 2] - eye[2]))]++; let at = 0; for (let s = SLABS - 1; s >= 0; s--) { first[s] = next[s] = at; at += count[s]; } for (let i = 0; i < n; i++) { const o = 5 * next[slab[i]]++; for (let k = 0; k < 5; k++) out[o + k] = words[5 * i + k]; } return { first, count }; }
@@ -212,9 +229,10 @@ export function orderDrops(words, n, eye, out) { const slab = new Uint8Array(n),
 export function dropWords(rain, t, exposure = G.exposure, out = null) { const n = rain ? rain.n : 0, w = out && out.length >= 5 * n ? out : new Float32Array(5 * Math.max(1, n)), p = {}; for (let i = 0; i < n; i++) { dropAt(rain, i, t, p); w[5 * i] = p.x; w[5 * i + 1] = p.y; w[5 * i + 2] = p.z; w[5 * i + 3] = rain.D[i] / 20; w[5 * i + 4] = rain.v[i] * exposure; } return w; }
 
 /**
- * createRainGarden({ gpu, size (of a face), U }) -> { faces: six { view }, setWorld({ water, rings, rain, t, exposure, flash, tree, sky }), encodeFaces(enc, eye, opts), encodeView(enc, view, format, frame, px, opts), destroy() }.
+ * createRainGarden({ gpu, size (of a face), U }) -> { faces: six { view }, setWorld({ water, rings, rain, t, exposure, flash, tree, sky, pond }), encodeFaces(enc, eye, opts), encodeView(enc, view, format, frame, px, opts), destroy() }.
  * `flash` is world/stormLight.mjs's lightAt for the frame with the flash's own `segs` beside it ({ ...lightAt(f, t, t + 0.01), segs: f.segs }), or null.
  * `sky` is world/cloudSky.mjs's skyAtTime for the frame, or null for the plain overcast.
+ * `pond` is world/pondWater.mjs's pondAtTime for the frame, or null.
  * `tree` is world/swayTree.mjs's poseTree for the frame, or null. It is put in order for the eye that looks, so the fly's faces and a person's view each have their own copy, and the rain is drawn between its slabs.
  * setWorld uploads what moved (t, the world's time, is needed with rain or rings); the opts of the two encoders are viewWords' ({ t, ball, gain, exposure, bodies }). Throws by name on a shader that does not compile.
  */
@@ -239,7 +257,7 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
     const filmBuf = buf(GRID * GRID * 4, U.STORAGE), ringBuf = buf(RING_WORDS * 4, U.STORAGE), views = Array.from({ length: 7 }, () => buf(VIEW_FLOATS * 4, U.UNIFORM));
     const binds = views.map((b) => gpu.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer: b } }, { binding: 1, resource: { buffer: filmBuf } }, { binding: 2, resource: { buffer: ringBuf } }] }));
     const FACE = "rgba16float", faces = Array.from({ length: 6 }, () => { const x = gpu.createTexture({ size: [size, size], format: FACE, usage: T.RENDER_ATTACHMENT | T.TEXTURE_BINDING | T.COPY_SRC }); made.push(x); return { gpu: x, view: x.createView() }; });
-    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, bolts = [0, 1].map(() => ({ buf: null, room: 0, n: 0, shown: null })), words = null, ages = new Float32Array(RING_WORDS), tree = null, wind = null, clouds = null;
+    let dropBuf = null, dropRoom = 0, drops = 0, wet = false, ringsOn = false, flash = null, bolts = [0, 1].map(() => ({ buf: null, room: 0, n: 0, shown: null })), words = null, ages = new Float32Array(RING_WORDS), tree = null, wind = null, clouds = null, pool = null;
     const stands = [0, 1].map(() => ({ buf: null, room: 0, words: null, tree: null, drops: null, dropRoom: 0, dropWords: null, rain: null }));
     const putBolt = (b, segs) => { b.n = segs ? segs.length / 8 : 0; if (b.n && segs !== b.shown) { if (b.n > b.room) { if (b.buf) b.buf.destroy(); b.room = b.n; b.buf = gpu.createBuffer({ size: b.room * 32, usage: U.VERTEX | U.COPY_DST }); } gpu.queue.writeBuffer(b.buf, 0, segs); b.shown = segs; } return b; };
     // the tree and the drops, in order for this eye, in this eye's own buffers
@@ -255,17 +273,17 @@ export async function createRainGarden({ gpu, size = 256, U = globalThis.GPUBuff
     };
     return {
         size, faces, get drops() { return drops; },
-        setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure, flash: lit = null, tree: standing = null, sky = null } = {}) {
+        setWorld({ water = null, rings = null, rain = null, t = null, exposure = G.exposure, flash: lit = null, tree: standing = null, sky = null, pond = null } = {}) {
             if ((rings || (rain && rain.n)) && !Number.isFinite(t)) throw new Error("setWorld: rain and rings need t, the world's time in seconds (without it nothing would show, and nothing would say so)");
             wet = !!water; ringsOn = !!rings; if (water) gpu.queue.writeBuffer(filmBuf, 0, water); if (rings) gpu.queue.writeBuffer(ringBuf, 0, ringAges(rings, t, ages));
-            if (standing && (!(standing instanceof Float32Array) || standing.length % PART || !standing.length)) throw new Error("setWorld: tree -- world/swayTree.mjs's poseTree"); flash = lit; tree = standing; clouds = sky; wind = rain ? rain.wind || null : null;
+            if (standing && (!(standing instanceof Float32Array) || standing.length % PART || !standing.length)) throw new Error("setWorld: tree -- world/swayTree.mjs's poseTree"); flash = lit; tree = standing; clouds = sky; pool = pond; wind = rain ? rain.wind || null : null;
             drops = rain ? rain.n : 0; if (!drops) return;
             if (drops > dropRoom) { if (dropBuf) dropBuf.destroy(); dropRoom = Math.ceil(drops * 1.25); dropBuf = gpu.createBuffer({ size: dropRoom * 20, usage: U.VERTEX | U.COPY_DST }); words = new Float32Array(5 * dropRoom); }
             gpu.queue.writeBuffer(dropBuf, 0, dropWords(rain, t, exposure, words), 0, 5 * drops);
         },
-        encodeFaces(enc, eye, opts = {}) { const bolt = flash && putBolt(bolts[0], flash.segs), stand = tree && putTree(stands[0], eye); FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, wind, sky: clouds, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i], bolt, stand); }); },
+        encodeFaces(enc, eye, opts = {}) { const bolt = flash && putBolt(bolts[0], flash.segs), stand = tree && putTree(stands[0], eye); FACE_FRAMES.forEach((fr, i) => { gpu.queue.writeBuffer(views[i], 0, viewWords(fr, eye, size, { ...opts, wet, rings: ringsOn, flash, wind, sky: clouds, pond: pool, bodies: [] })); draw(enc, faces[i].view, FACE, binds[i], bolt, stand); }); },
         /** A person's view. opts.flash, given (or null), is the light in this view instead of the world's: a screen cannot show 10 ms, so a page holds a flash and lets it fade. Its channel has a buffer of its own. */
-        encodeView(enc, view, format, frame, px, opts = {}) { const lit = opts.flash === undefined ? flash : opts.flash; gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash: lit, wind, sky: clouds })); draw(enc, view, format, binds[6], lit && putBolt(bolts[1], lit.segs), tree && putTree(stands[1], frame.eye)); },
+        encodeView(enc, view, format, frame, px, opts = {}) { const lit = opts.flash === undefined ? flash : opts.flash; gpu.queue.writeBuffer(views[6], 0, viewWords(frame, frame.eye, px, { ...opts, wet, rings: ringsOn, flash: lit, wind, sky: clouds, pond: pool })); draw(enc, view, format, binds[6], lit && putBolt(bolts[1], lit.segs), tree && putTree(stands[1], frame.eye)); },
         destroy() { for (const x of made) x.destroy(); if (dropBuf) dropBuf.destroy(); for (const b of bolts) if (b.buf) b.buf.destroy(); for (const b of stands) { if (b.buf) b.buf.destroy(); if (b.drops) b.drops.destroy(); } },
     };
 }

@@ -636,3 +636,11 @@ On the card: the first seed's pond in still air, at 10 and at 15 m/s against a k
 | C2 | the card and the key agree under CALM: POND both silent or both not, LOOM's first spike within 3 frames | 65 % |
 
 "Clean" is section 5's word. Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** what a fly makes of water. Real flies see its polarised light, and this eye does not.
+
+### 7.4 Seen and settled between the registration and the run
+
+No forecast, bound or set has moved. Written before the run:
+
+* **Practice with the real code, seeds 7 and 8 (not registered), one flight of every set.** The ripples alone set nothing off at any wind, under either rule. So Q2 looks doubtful, and Q3 may hold for no reason but zeros. A predator leaving or vanishing over the ripples did set off the model as it is, 4 of 4; CALM none. Rain with rings: as it is 2 of 2, CALM none. Every coming predator was escaped from cleanly under CALM.
+* **Settled:** a look's patch is taken as long along its way and narrow across, so ripples running at the eye blur first. The slopes it cannot tell are taken at five points. The ripples on the page keep their places when the wind changes, and only grow or flatten. The predator's image is drawn in the pond alone, not in puddles.
+* Card against key in practice: 0.14 grey levels on average, 1.9 at most.

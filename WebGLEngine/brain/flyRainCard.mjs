@@ -47,5 +47,5 @@ export async function cardStorm(E, job, { only = null, rain: falling = true } = 
 export async function cardSway(E, job, opts = {}) { return cardScene(E, swayScene(V.makePose(), job), opts); }
 /** Any scene in swayScene's shape (brain/flyCalm.mjs's calmScene is one) drawn by the card, with cardSway's options. */
 export async function cardScene(E, A, { only = null, tree = true, rain = true } = {}) {
-    const values = []; for (const k of only || A.rows.keys()) { const { t, P, parts, ball, sky = null } = A.at(k); values.push(await E.values(P, { water: A.water, rain: rain ? A.rain : null, t, tree: tree ? parts : null, sky }, { t: A.t0, ball })); } return { rows: A.rows, values };
+    const values = []; for (const k of only || A.rows.keys()) { const { t, P, parts, ball, sky = null, pond = null, rings = null } = A.at(k); values.push(await E.values(P, { water: A.water, rain: rain ? A.rain : null, t, tree: tree ? parts : null, sky, pond, rings }, { t: A.t0, ball })); } return { rows: A.rows, values };
 }

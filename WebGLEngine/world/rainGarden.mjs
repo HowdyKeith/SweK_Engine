@@ -165,23 +165,36 @@ export function soilAt(x, z, foot) {
 export const lowAt = (x, z, foot) => smooth(clamp((0.5 - fbm(x, z, 131, 3, 14, foot)) * 8 + 0.2, 0, 1));
 /** The ground at a place: { film (mm), wet (0 to 1), pool (0 to 1) }. What a walking fly's circuits can ask. */
 export function groundAt(W, x, z, foot = 0) { const film = filmAt(W.water, x, z), wet = clamp(film / G.fullFilm, 0, 1); return { film, wet, pool: smooth(clamp((film - G.fullFilm) / G.puddleBand, 0, 1)) * lowAt(x, z, foot) }; }
+/** The linear colour of the pond's water at (x, z), seen along d: the sky or the predator mirrored, averaged over the slopes the look cannot tell apart, each by how far it faces the eye; and under it the bed (`soil`, its dry albedo) through dark water. `q`: W.pond.at's answer; `deep`: the water's own albedo. */
+export function waterColour(W, x, z, d, dist, ang, t, soil, q) {
+    const s = W.pond.tilt(x, z, d, dist, ang, q.edge), g = ringSlopeAt(W.rings, x, z, (dist * ang) / Math.sqrt(Math.max(1e-3, -d[1]))), light = G.zenith * (7 / 9) * lightOn(W), ball = W.ball || W.mirrored, out = [0, 0, 0]; let all = 0, through = 0;
+    for (const u of W.pond.nodes) {
+        const gx = s.gx + g[0] + u * s.left * s.hx, gz = s.gz + g[1] + u * s.left * s.hz, l = 1 / Math.sqrt(1 + gx * gx + gz * gz), n = [-gx * l, l, -gz * l], face = -(d[0] * n[0] + d[1] * n[1] + d[2] * n[2]), c = clamp(face, 0.001, 1), w = c / l, F = fresnel(c);
+        const r = [d[0] + 2 * c * n[0], Math.max(0.001, d[1] + 2 * c * n[1]), d[2] + 2 * c * n[2]], m = 1 / Math.sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]), e = r.map((k) => k * m), b = hitBall(ball, [x, 0, z], e), seen = b > 0 ? ballLinear((b * e[1] - ball.c[1]) / ball.r, lightOn(W)) : skyColour(W, e, t, 2 * ang + 1.6 * s.left);
+        for (let k = 0; k < 3; k++) out[k] += w * F * seen[k]; through += w * (1 - F); all += w;
+    }
+    return out.map((v, k) => (v + through * light * mix(W.pond.deep[k], wetAlbedo(soil[k]), q.clear)) / all);
+}
 /** The stored colour of the ground at (x, z), seen along the unit direction d from `dist` away; `ang` is the angle the look covers. */
 export function groundColour(W, x, z, d, dist, ang, t) {
-    const down = Math.max(1e-3, -d[1]), foot = (dist * ang) / Math.sqrt(down), a = soilAt(x, z, foot), { wet, pool } = groundAt(W, x, z, foot), shine = 0.35 * wet * (1 - pool) + pool, light = G.zenith * (7 / 9) * lightOn(W);
+    const down = Math.max(1e-3, -d[1]), foot = (dist * ang) / Math.sqrt(down), a = soilAt(x, z, foot), q = W.pond ? W.pond.at(x, z, foot) : null; let { wet, pool } = groundAt(W, x, z, foot); if (q) wet = Math.max(wet, q.wet); const shine = 0.35 * wet * (1 - pool) + pool, light = G.zenith * (7 / 9) * lightOn(W);
     let F = 0, mirror = 0, clouds = null;
     if (shine > 0) {
         const g = ringSlopeAt(W.rings, x, z, foot), l = 1 / Math.sqrt(1 + g[0] * g[0] + g[1] * g[1]), n = [-g[0] * l, l, -g[1] * l], c = clamp(-(d[0] * n[0] + d[1] * n[1] + d[2] * n[2]), 0.001, 1);
         F = fresnel(c); const r = [d[0] + 2 * c * n[0], Math.max(0.001, d[1] + 2 * c * n[1]), d[2] + 2 * c * n[2]]; if (W.sky) clouds = skyColour(W, r, t, ang * 2); else mirror = skyLit(r, t, ang * 2, W.flash);
     }
-    return [0, 1, 2].map((k) => encode(mix(a[k], wetAlbedo(a[k]), wet) * light * (1 - pool * F) + (clouds ? clouds[k] * F * shine : mirror * F * shine * G.skyTint[k])));
+    const land = [0, 1, 2].map((k) => mix(a[k], wetAlbedo(a[k]), wet) * light * (1 - pool * F) + (clouds ? clouds[k] * F * shine : mirror * F * shine * G.skyTint[k])); if (!q || q.water <= 0) return land.map(encode);
+    const water = waterColour(W, x, z, d, dist, ang, t, a, q); return land.map((v, k) => encode(mix(v, water[k], q.water)));
 }
 /** Where a ray from `eye` along unit d meets the ball { c, r }: the distance, or -1. */
 export function hitBall(ball, eye, d) { if (!ball) return -1; const x = eye[0] - ball.c[0], y = eye[1] - ball.c[1], z = eye[2] - ball.c[2], b = x * d[0] + y * d[1] + z * d[2], q = b * b - (x * x + y * y + z * z - ball.r * ball.r); if (q < 0) return -1; const s = -b - Math.sqrt(q); return s > 0 ? s : -1; }
 /** The predator's stored colour where its surface normal points up by `ny`: nearly black, a little lighter on top. */
-export function ballColour(ny, lit = 1) { const e = (G.zenith * (7 / 9) * (0.5 + 0.5 * ny) * 0.9 + 0.02) * lit; return [0, 1, 2].map((k) => encode(G.ballAlbedo[k] * e)); }
+export const ballColour = (ny, lit = 1) => ballLinear(ny, lit).map(encode);
+/** The same before it is stored. */
+export function ballLinear(ny, lit = 1) { const e = (G.zenith * (7 / 9) * (0.5 + 0.5 * ny) * 0.9 + 0.02) * lit; return [0, 1, 2].map((k) => G.ballAlbedo[k] * e); }
 /**
  * THE ANSWER KEY: the stored colour along unit direction `d` from `eye` at time `t`, without the falling drops (they are a fraction of a pixel and a fraction of a frame: brain/flyRain.mjs and the card's streaks add them).
- * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null), sky (world/cloudSky.mjs's skyAtTime, or none for the plain overcast), flash }; `ang` is the angle in radians the look covers.
+ * W = { water (makeWater, or null for dry), rings (ringAges' list, or null), ball ({ c, r } or null), sky (world/cloudSky.mjs's skyAtTime, or none for the plain overcast), flash, pond (world/pondWater.mjs's pondAtTime, or none), mirrored (a predator that only the pond shows) }; `ang` is the angle in radians the look covers.
  */
 export function look(W, eye, d, ang, t = 0) {
     const g = d[1] < 0 ? Math.min(G.farthest, -eye[1] / d[1]) : Infinity, b = hitBall(W.ball, eye, d);
