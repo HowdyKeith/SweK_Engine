@@ -59,10 +59,12 @@ export const LAB_AUTO_ITERS_BY_WEIGHTS = Object.freeze({ released: LAB_AUTO_ITER
 // slower than the per-iteration path on HANG and TWIST, and 1.55x with self-contact. The routing below stays for the rounds that time it.
 // 2026-12-22 (H179 on the GTX 1080): THE DEVICE STEP. The resident step with its contact pairs found on the GPU (nedoResidentPairs.mjs, H177) and the
 // tiled network (H176) never stops for the host. With self-contact on it took 0.40x the per-iteration path's time on DRAPE and 0.56x on FOLD while in
-// contact, 0.33x on HANG and 0.56x on TWIST, took the same step within 3.7e-6 m, and let nothing cross. So every sheet runs on it when self-contact is
-// on. With self-contact off the per-iteration path stays: H179 did not time that. It is its own option (deviceStep), beside `resident`, because
-// H133 and H140 drive makeCloth with the older step and must reproduce.
-export const deviceEligible = (scene, selfContact) => ALL_SCENES.includes(scene) && !!selfContact;
+// contact, 0.33x on HANG and 0.56x on TWIST, took the same step within 3.7e-6 m, and let nothing cross.
+// 2026-12-23 (H181, H182, same card): so every sheet runs on it, at every count and with self-contact on or off. Off, it needs no pairs and is
+// dispatched directly: 0.36x to 0.56x the per-iteration path's time. At 20 iterations DRAPE and FOLD are touchy: their steps can end up to 6.8e-5 m
+// from the per-iteration path's, where nudging the sheet by a nanometre moves that path's own step about as far or further. The page builds it with
+// edgeForm "cross", which keeps its digits on nearly parallel edges. It is its own option (deviceStep), beside `resident`, because H133 and H140
+// drive makeCloth with the older step and must reproduce.
 export const NO_PAIR_SCENES = Object.freeze(["HANG", "TWIST"]);
 export const RESIDENT_CHECK_EVERY = 30;
 export function residentEligible(scene, selfContact) { return LAB_SCENES.includes(scene) && (!selfContact || NO_PAIR_SCENES.includes(scene)); }
@@ -92,10 +94,13 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
     // resident: makeNedoResident(gpu, ...) on the same device as the network, or null. Bound once per sheet, with the lab's gradient.
     c.setResident = (r) => { r = r || null; if (r !== resident) { resident = r; c.bound = null; c.boundState = null; } };
     c.bound = null; c.boundState = null; c.residentOff = false; c.residentFrames = 0;
-    // deviceStep: makeNedoResident(gpu, { network: "tiled", ... }) on the same device as the network, or null. Bound once per sheet.
-    c.setDeviceStep = (d) => { d = d || null; if (d !== deviceStep) { deviceStep = d; c.onDevice = null; c.deviceState = null; } };
-    c.onDevice = null; c.deviceState = null;
-    c.release = () => { if (c.onDevice) c.onDevice.destroy(); c.onDevice = null; c.deviceState = null; };   // the sheet is done with: its GPU buffers go
+    // deviceStep: makeNedoResident(gpu, { network: "tiled", ... }) on the same device as the network, or null. Bound once per sheet with self-contact and
+    // once without, when first needed. onDevice is the one that holds the sheet's snapshot and history, deviceState the state they belong to.
+    let steps = {};
+    const forget = () => { steps = {}; c.onDevice = null; c.deviceState = null; };
+    c.setDeviceStep = (d) => { d = d || null; if (d !== deviceStep) { deviceStep = d; forget(); } };
+    c.release = () => { for (const b of Object.values(steps)) b.destroy(); forget(); };   // the sheet is done with: its GPU buffers go
+    forget();
     c.datOnGpu = false;
     c.selfContact = !!selfContact;
     c.setSelfContact = (on) => { c.selfContact = !!on; };   // the pairs are re-detected at the next step's snapshot either way
@@ -115,10 +120,15 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
         const sco = c.selfContact ? { selfContact: contact } : {};
         if (!c.selfContact) c.nedo.pairs = null;
         const ctx = { dt: X96.DT, gravity: sc.gravity, planes: sc.planesAt(c.x), pinTargets: sc.pinTargets((n + 1) * X96.DT) };
-        if (network && deviceStep && deviceEligible(c.scene, c.selfContact)) {
+        // the snapshot and history live with the step that ran last; before another takes over they are read back from it
+        const holder = !c.nedo.resident ? null : c.deviceState === c.nedo ? c.onDevice : c.boundState === c.nedo ? c.bound : null;
+        const handBack = () => { c.boundState = null; return holder.sync(c.nedo).then(() => c.step()); };
+        if (network && deviceStep) {
+            const k = c.selfContact ? "on" : "off";
+            if (!steps[k]) steps[k] = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, ...(c.selfContact ? { selfContact: contact, devicePairs: true } : { dispatch: "direct" }) });
+            if (holder && holder !== steps[k]) return handBack();   // self-contact was switched
             c.path = "device"; c.datOnGpu = false;
-            if (!c.onDevice) { c.onDevice = deviceStep.bind(model, graph, { gradient: LAB_GRADIENT, selfContact: contact, devicePairs: true }); c.deviceState = null; }
-            if (c.deviceState !== c.nedo) { c.onDevice.load(c.nedo); c.deviceState = c.nedo; }
+            if (!holder) { c.onDevice = steps[k]; c.onDevice.load(c.nedo); c.deviceState = c.nedo; }
             return c.onDevice.step(c.nedo, ctx, { iterations: c.iterations }).then(() => { after(c.nedo.positions, c.nedo.velocity); });
         }
         if (network && resident && !c.residentOff && residentEligible(c.scene, c.selfContact)) {
@@ -132,12 +142,10 @@ export function makeCloth({ scene = "HANG", solver = "NEDO", iterations = 5, wei
                 if (c.selfContact && c.residentFrames % RESIDENT_CHECK_EVERY === 0 && pairsAt(c.x) > 0) c.residentOff = true;
             });
         }
-        // leaving the device or resident path (self-contact switched off, or on for DRAPE, a pair found, or the device lost): the snapshot and history come
-        // back from the device first; without a device to read them from, NeDO starts a fresh state where the sheet is
+        // leaving the device or resident path (self-contact switched on for DRAPE, a pair found, or the device lost): without a device to read the
+        // snapshot and history back from, NeDO starts a fresh state where the sheet is
         if (c.nedo.resident) {
-            const b = c.deviceState === c.nedo ? c.onDevice : c.bound;
-            c.boundState = null; c.deviceState = null;
-            if (network && b) return b.sync(c.nedo).then(() => c.step());
+            if (network && holder) return handBack();
             c.nedo = createState(c.x, c.v);
             if (c.selfContact) c.nedo.pairs = null;
         }

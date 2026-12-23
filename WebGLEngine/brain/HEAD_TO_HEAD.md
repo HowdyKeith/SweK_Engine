@@ -8590,6 +8590,10 @@ Bold: the lab's own count, held to 0.8 x. Everything else is held to 1.0 x.
 **Predictions:** 6 of 8. Hit: the checks (80%), CONTACT OFF naming HANG (85%), TWIST (80%) and DRAPE (80%), BY HAND (75%), CLEAN (85%). Missed: FOLD was named (45%, so I leaned against it), and SAME STEP (65%), graded on the first rule as said.
 The forecast made with the amendment (AGREES, 85%) held.
 
+**Moved, 2026-12-23:** `nedoLabScene.makeCloth` runs every sheet on the device step at every count, with self-contact on or off. Off, it is a second binding with no pairs, dispatched directly. Switching mid-run reads the snapshot and history
+back from the one that ran last and loads them into the other. The per-iteration path is now the fallback, for a GPU without 8 storage buffers a stage. Held by nedoLabResident-selfcheck rows 9 to 11, and run in Chromium on an emulated GPU through
+every sheet, both settings, the switch each way, and XPBD and back.
+
 ## Round H182, RESULT (run 2026-12-22 on Greener's GTX 1080 through the peer runner, `rig-h182`, 5 min)
 
 **Verdict: FORCE: FIXED; LANDINGS: HOLD; SAME STEP: AGREES; CLEAN; TIME: NOT SLOWER. The lab's device step takes the new form.** All four checks pass (contact force on 33 of the 36 landing steps).
@@ -8609,3 +8613,6 @@ The forecast made with the amendment (AGREES, 85%) held.
 - **A flat landing still has no one right answer.** With the right force the step can still end 7.6e-3 m from LT, where a nanometre moves LT's own end 8.6e-3 m. The round fixes the force, not that.
 
 **Predictions:** 7 of 7 (checks 85%; FORCE FIXED 88%; LANDINGS HOLD 65%; SAME STEP 80%; CLEAN 90%; TIME NOT SLOWER 85%; all five 45%).
+
+**Moved, 2026-12-23:** physics-lab.html builds its device step with `edgeForm: "cross"`. Held by nedoLabResident-selfcheck row 3, and row 11 in contact against the per-iteration path. `makeNedoResident`'s default stays the old form, so the
+rounds before this one reproduce.

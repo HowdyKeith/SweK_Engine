@@ -128,8 +128,9 @@ import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
 import { makeNedoGpuTiled } from "./physics/learned/nedoWgslTiled.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
 import { makeNedoResident } from "./physics/learned/nedoResident.mjs";
-// 2026-12-22 (H179): with self-contact on, the whole NeDO step runs on the device, contact pairs included (physics/learned/nedoLabScene.mjs
-// deviceEligible): 0.33x to 0.56x the per-iteration path's time on a GTX 1080. It binds 8 storage buffers, so the device asks for 8.
+// 2026-12-23 (H179, H181): the whole NeDO step runs on the device, contact pairs included (physics/learned/nedoLabScene.mjs): 0.28x to 0.92x the
+// per-iteration path's time on a GTX 1080. It binds 8 storage buffers, so the device asks for 8. edgeForm "cross" (H182): the contact force of nearly
+// parallel edges, which the first form lost on flat cloth landing on itself.
 // 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
 async function nedoFiles(stem) {
   const base = "./physics/learned/nedo/" + stem;
@@ -149,7 +150,7 @@ async function loadNedo(stem = "nedo-2026-12-08") {
       const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) };
       // H133 and H139 had taken an older resident step off this page: it stopped for the host at every contact search. This one does not (H177).
       // If it cannot be built, the per-iteration path above still runs.
-      if (eight) try { device = makeNedoResident(dev, { network: "tiled", manifest, bytes }); } catch (e) { device = null; }
+      if (eight) try { device = makeNedoResident(dev, { network: "tiled", edgeForm: "cross", manifest, bytes }); } catch (e) { device = null; }
     }
   } catch (e) { network = null; dat = null; device = null; }
   return { weights, network, dat, device };

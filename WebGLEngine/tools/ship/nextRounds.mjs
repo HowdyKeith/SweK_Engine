@@ -325,7 +325,7 @@ export const NEXT_ROUNDS = [
         id: "nedo-hang-contact-cost",
         blocker: "OPEN",
         what: "HANG never forms a contact pair, but its device step takes 12.45 ms at 5 iterations with self-contact on and 3.45 with it off (H181, Greener). TWIST, which forms none either, pays 4.83 against 3.24. Where do HANG's extra 9 ms go?",
-        how: "Count DAT's snapshot refreshes a step on the four sheets (each one runs nedoResidentPairs.mjs's brute-force search over all vertices, faces and edges), here on the emulated GPU. If HANG refreshes more, try a longer reach or a coarse test that skips a search which cannot find anything, then time it on Greener.",
+        how: "Count DAT's snapshot refreshes a step on the four sheets (each one runs nedoResidentPairs.mjs's brute-force search over all vertices, faces and edges), here on the emulated GPU. If HANG refreshes more, skip the searches that cannot find anything: a longer reach searched less often, with the sheet's mean motion taken off first, since moving the whole sheet changes no distance within it. The step must stay bit-identical; then time it on Greener.",
         why: "It is the lab's opening sheet, and self-contact is on by default.",
     },
     {
