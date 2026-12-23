@@ -565,7 +565,9 @@ export const SECTIONS = [
               "fallout.html", "flight.html", "fpscontrol.html", "fpsmirror.html", "eve.html",
               // v4948 -- Keith filed both here when their week in Recent New Pages ran out: coin-pusher.html (the Jolt arcade coin pusher, beside pachinko.html)
               // and sleigh.html (Santa's Sleigh, the bomber flown over a village; Flight Simulation, where bomber.html lives, is full at 15 of 15).
-              "coin-pusher.html", "sleigh.html"] },
+              "coin-pusher.html", "sleigh.html",
+              // 2026-12-23 -- Keith: "Put pinball-brain.html in the Game Theory drawer", its week in Recent New Pages being over. The original pinball table the SweK brain trains on.
+              "pinball-brain.html"] },
     // v4590 -- bzflag.html, bzflag-info.html, bzflag-test.html and rocket-league.html are NOT filed here (or
     // anywhere), despite fitting this drawer by subject -- see UNPLACED. Each already has a hand-written
     // convenience anchor inside its OWN dedicated gpanel (the "bzflag"/"rocketleague" chips CHIP_GROUPS lifts
@@ -773,7 +775,7 @@ export const SECTIONS = [
       // found them linked from nowhere; all first committed 2026-12-20. Recorded by me, not on Keith's direction. Here for their week, then they wait in UNPLACED for the drawer Keith picks.
       // v4951 (the ship): openultron-orb.html, OpenUltron's neural orb as a server.html avatar choice (merged from claude/code-review-nr3a0i, which linked it on server.html and placed it nowhere;
       // registerResidue named it on the merged tree). First committed 2026-12-21. Here for its week by Keith's default, then it waits in UNPLACED for the drawer Keith picks.
-      // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and pinball-brain.html waits in UNPLACED for one.
+      // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       added: { "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20" },
       pages: ["fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html"] },
 ];
@@ -810,7 +812,6 @@ export const UNPLACED = new Map([
     ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
     ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],
-    ["pinball-brain.html", "its week in Recent New Pages ran out (added 2026-12-15, moved here 2026-12-23) with no drawer chosen; which drawer is Keith's call (the original pinball table the SweK brain trains on)."],
     ["gl-timer-check.html", "its week in Recent New Pages ran out (added 2026-12-01, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the GPU timer query check)."],
     ["splat-gpu.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (Gaussian splats on the card)."],
     ["gizmo-demo.html", "its week in Recent New Pages ran out on 2026-12-02 (v4937) with no drawer chosen; the WebGPU drawer is full at 15 of 15, and which drawer is Keith's call (the gizmos, view cube and grid)."],
