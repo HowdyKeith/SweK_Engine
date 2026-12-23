@@ -359,15 +359,17 @@ sec("5b. THE PAINTER'S OTHER CAMERAS, SIZES, BACKGROUNDS AND PLANES, AND THE BOX
         const om = FP.paintFly(FB.poseAt("flight", 0.5, { gait: 1 }), FP.DEFAULT_CAM, 96, 96, { omit: ["wing"] }), wm = FP.paintFly(FB.poseAt("flight", 0.5, { gait: 1 }), FP.DEFAULT_CAM, 96, 96);
         ok("omit leaves a part group out of the picture and out of the list of groups (flight without the wings: no `wing`, fewer pixels covered)", !om.parts.includes("wing") && wm.parts.includes("wing") && om.covered < wm.covered);
     }
-    // sixty cameras from a seeded generator, close and far, near and far fields, anywhere around the body: the boxed picture and the exact picture are the same bytes (the boxes' fallback, margins and clamps are read where the six cameras above do not reach)
+    // five hundred cameras from a seeded generator, close and far, narrow and wide fields, anywhere around the body, every state in turn: the boxed picture and the exact picture are the same bytes (the boxes' fallback, margins and clamps are
+    // read where the six cameras above do not reach; the first run of sixty found a real defect, a box cut at a field of 1.05 rad, now fixed in boxOf)
     {
         let seed = 20261223; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
         const bad = []; let n = 0;
-        for (let k = 0; k < 60; k++) {
-            const cam = { az: rnd() * 2 * Math.PI, el: (rnd() * 2 - 1) * 1.5, dist: 0.3 + rnd() * 2.7, fov: 0.3 + rnd() * 0.9, target: [(rnd() * 2 - 1) * 0.9, (rnd() * 2 - 1) * 0.9, (rnd() * 2 - 1) * 0.6] };
-            for (const s of ["rest", "flight"]) { n++; const p = pose(s, 0.2 + 0.1 * k % 1.3); if (FP.paintFly(p, cam, 48, 48).hash !== FP.paintFly(p, cam, 48, 48, { exact: true }).hash) bad.push(`${k}:${s}`); }
+        for (let k = 0; k < 500; k++) {
+            const cam = { az: rnd() * 2 * Math.PI, el: (rnd() * 2 - 1) * 1.5, dist: 0.3 + rnd() * 3.5, fov: 0.2 + rnd() * 1.4, target: [(rnd() * 2 - 1) * 1.2, (rnd() * 2 - 1) * 1.2, (rnd() * 2 - 1) * 0.8] };
+            const s = FB.STATES[k % 9], p = pose(s, rnd() * 2); n++;
+            if (FP.paintFly(p, cam, 40, 40).hash !== FP.paintFly(p, cam, 40, 40, { exact: true }).hash) bad.push(`${k}:${s}`);
         }
-        ok("the bounding boxes lose nothing from sixty seeded random cameras (distance 0.3 to 3.0, any azimuth, elevation to 1.5, field 0.3 to 1.2, target within the body's reach), at rest and in flight: 120 pictures, boxed equals exact", bad.length === 0, `${n} pictures; ${bad.slice(0, 4).join(", ")}`);
+        ok("the bounding boxes lose nothing from five hundred seeded random cameras (distance 0.3 to 3.8, any azimuth, elevation to 1.5, field 0.2 to 1.6 rad, target within 1.2 of the body), the nine states in turn at a random time: boxed equals exact, 500 pictures", bad.length === 0, `${n} pictures; ${bad.slice(0, 4).join(", ")}`);
     }
     // the depth plane: pinned for the nine states, and analytic for the capsules' end caps
     {
@@ -375,15 +377,17 @@ sec("5b. THE PAINTER'S OTHER CAMERAS, SIZES, BACKGROUNDS AND PLANES, AND THE BOX
         const key = (r) => { const f = new Float32Array(r.depth.length); for (let i = 0; i < f.length; i++) f[i] = Number.isFinite(r.depth[i]) ? r.depth[i] : -1; return FP.hashBytes(Buffer.from(f.buffer)); };
         const bad = FB.STATES.filter((s) => key(FP.paintFly(pose(s), FP.DEFAULT_CAM, 96, 96, { depth: true })) !== DEPTHPIN[s]);
         ok("the depth plane (the distance to the nearest opaque hit, Infinity for none) of every state at 96 x 96 is the one pinned here; and it is absent unless asked for (null)", bad.length === 0 && FP.paintFly(REST).depth === null, bad.join(", "));
-        const probe = (st, part, sgn) => {
+        const probe = (st, part, sgn, dist = 3) => {
             const ps = FB.poseAt(st, 0.5, { gait: 1 }), q = FB.primitivesOf(ps).find((x) => x.kind === "cap" && x.part === part), d = [q.p1[0] - q.p0[0], q.p1[1] - q.p0[1], q.p1[2] - q.p0[2]], L = Math.hypot(...d), u = d.map((v) => (v * sgn) / L);
-            const cam = { az: Math.atan2(u[1], u[0]), el: Math.asin(u[2]), dist: 3, fov: 0.55, target: [(q.p0[0] + q.p1[0]) / 2, (q.p0[1] + q.p1[1]) / 2, (q.p0[2] + q.p1[2]) / 2] };
+            const cam = { az: Math.atan2(u[1], u[0]), el: Math.asin(u[2]), dist, fov: 0.55, target: [(q.p0[0] + q.p1[0]) / 2, (q.p0[1] + q.p1[1]) / 2, (q.p0[2] + q.p1[2]) / 2] };
             const r = FP.paintFly(ps, cam, 1, 1, { depth: true });
-            return { group: r.parts[r.part[0] - 1], depth: r.depth[0], want: 3 - L / 2 - q.r };
+            return { group: r.parts[r.part[0] - 1], depth: r.depth[0], want: dist - L / 2 - q.r };
         };
         const f1 = probe("rest", "leg:L1:femur", 1), f2 = probe("rest", "leg:L1:femur", -1), pr = probe("feed", "proboscis", 1);
+        const c1 = probe("rest", "leg:L1:femur", 1, 0.8), c2 = probe("rest", "leg:L1:femur", -1, 0.8), c3 = probe("feed", "proboscis", 1, 0.8);
         ok("a ray along a limb's axis hits the nearer end cap at the distance the geometry says (camera 3 from the middle; half the length and the radius nearer): the left front femur from either end (2.615) and the proboscis from its tip (2.7857), to 1e-9, and the proboscis is what the pixel shows, not the head behind it",
-            [f1, f2].every((x) => x.group === "leg" && Math.abs(x.depth - x.want) < 1e-9) && pr.group === "proboscis" && Math.abs(pr.depth - pr.want) < 1e-9, `${f1.depth.toFixed(6)} ${f2.depth.toFixed(6)} ${pr.depth.toFixed(6)}`);
+            [f1, f2, c1, c2].every((x) => x.group === "leg" && Math.abs(x.depth - x.want) < 1e-9) && [pr, c3].every((x) => x.group === "proboscis" && Math.abs(x.depth - x.want) < 1e-9), `${f1.depth.toFixed(6)} ${f2.depth.toFixed(6)} ${pr.depth.toFixed(6)}`);
+        ok("and the same from 0.8 away (the femur 0.415 from either end, the proboscis 0.5857: a hit nearer than one unit is the nearer cap, not the far one)", c1.depth === c1.depth && Math.abs(c1.depth - 0.415) < 1e-9 && Math.abs(c2.depth - 0.415) < 1e-9 && Math.abs(c3.depth - 0.585722) < 1e-6, `${c1.depth.toFixed(6)} ${c2.depth.toFixed(6)} ${c3.depth.toFixed(6)}`);
     }
     // a ray exactly along a limb's axis (the capsule's other branch): the camera is aimed along the limb and its target is the limb's middle, so the middle pixel of a 1 x 1 picture is that ray
     {
