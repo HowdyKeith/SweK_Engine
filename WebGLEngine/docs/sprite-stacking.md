@@ -1236,3 +1236,8 @@ Making the fix the default; stacks that are culled or re-ordered between frames 
 
 ### 21.6 The order
 The pure module and its gate, sabotaged; the three.js half, the page and the Run gate; the SwiftShader read, once; the request to Greener; the page for Keith.
+
+### 21.7 ADDENDUM, before any Round T code
+**TD1 asks six times, not once.** One choice between two would be right half the time by guessing. The page draws which of A and B has the fix afresh for each of six questions; TD1 holds if at least five of the six name the one without it (by guessing: 7 of 64, 11 percent). "Cannot tell" counts against. The probability stays at 50.
+**The world of TA3** is Round J's with every x and z doubled, so 30 texels apart; the window and its movement are the same.
+**The frames of the SwiftShader rows** are 24 consecutive ones around the first change of the stable range, as Round P's PB2. TB3 reads the first and the last of them.
