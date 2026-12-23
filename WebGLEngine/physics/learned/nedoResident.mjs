@@ -34,6 +34,7 @@ import { CONTACT_WGSL, CONTACT_ENTRIES, CWG, packContact, contactUniforms } from
 import { pairConstants, withEdgeForm } from "./clothPairsWgsl.mjs";
 import { nedoKernelTiled, packTiled, tiledGrid, scratchFloats, stateVec4s, TILED } from "./nedoWgslTiled.mjs";
 import { TETS_WGSL, TETS_ENTRIES, TWG, packTets } from "./nedoResidentTets.mjs";
+import { CHAIN_WGSL, CHAIN_ENTRIES, HWG, packChain, chainUniforms, chainWords, packStart } from "./nedoResidentChain.mjs";
 import { nedoKernelFused, fusedGrid, extraFloats, FUSED } from "./nedoWgslFused.mjs";
 import { timestampWrites, elapsedFrom } from "../../gfx/gpuTimer.mjs";
 
@@ -414,6 +415,14 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
         return (tetSet = { bgl, P: TETS_ENTRIES.map((e) => gpu.createComputePipeline({ layout: lay, compute: { module: m, entryPoint: e } })) });
     };
+    // H190: the kernels that form the next step's start (nedoResidentChain.mjs), built on first use
+    let chainSet = null;
+    const chainPipes = () => {
+        if (chainSet) return chainSet;
+        const m = gpu.createShaderModule({ code: CHAIN_WGSL }), bgl = gpu.createBindGroupLayout({ entries: ["uniform", "read-only-storage", "storage", "read-only-storage", "read-only-storage", "storage"].map((t, b) => entry(b, t)) });
+        const lay = gpu.createPipelineLayout({ bindGroupLayouts: [bgl] });
+        return (chainSet = { bgl, P: CHAIN_ENTRIES.map((e) => gpu.createComputePipeline({ layout: lay, compute: { module: m, entryPoint: e } })) });
+    };
     // H177: the pair search, and the contact kernels reading the count it leaves on the device
     let onDev = null;
     const devicePipes = () => {
@@ -434,11 +443,17 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         const mk = (bytesLen, usage) => gpu.createBuffer({ size: size4(bytesLen), usage });
         const S = BufferUsage.STORAGE, D = BufferUsage.COPY_DST, R = BufferUsage.COPY_SRC;
         const lay = layout(n), topoNet = packTopology(model.pinned, graph);
+        // H190: opts.chain = { steps, planes, planesAt, together } gives the sim steps(): up to that many sent without waiting, the card forming each next
+        // start itself. planes: the rule the scene's planes follow (nedoResidentChain.mjs), planesAt(x) the same on the host, for a start the host forms.
+        // together: all in one submission; else each as soon as it is written.
+        const chain = opts.chain || null, many = chain ? Math.floor(chain.steps) : 1, RW = 3 * n + WK_HEAD;   // RW: what one step sends back, in words
+        if (!(many >= 1)) throw new Error("nedoResident: chain needs a number of steps");
+        if (chain && chain.planes && !chain.planesAt) throw new Error("nedoResident: chain needs planesAt beside its plane rule");
         const B = {
-            st: mk(4 * 15 * n, S | D | R), su: mk(80, BufferUsage.UNIFORM | D), geo: mk(4 * (27 * n + 9 * F + pm.stat.length), S | D),
+            st: mk(4 * 15 * n, S | D | R), su: mk(80, BufferUsage.UNIFORM | D), geo: mk(4 * (27 * n + 9 * F + pm.stat.length), S | D | R),
             tp: mk(4 * pm.tp.length, S | D), inp: mk(4 * (9 * n + 4), S | D | R), scr: mk(4 * (tiled ? scratchFloats(n) : lay.total + (fused ? extraFloats(n) : 0)), S | R), fl: mk(4 * (4 + n), S | D | R),
             fg: mk(4 * (9 * F + 12 * H), S), nu: mk(16, BufferUsage.UNIFORM | D), topo: mk(4 * topoNet.length, S | D),
-            read: mk(4 * (15 * n + 9 * n + 4), BufferUsage.COPY_DST | BufferUsage.MAP_READ),
+            read: mk(4 * Math.max(15 * n + 9 * n + 4, many * RW), BufferUsage.COPY_DST | BufferUsage.MAP_READ),
             args: mk(4 * 3 * ARG_SLOTS, S | D | BufferUsage.INDIRECT),
         };
         // self-contact (opts.selfContact: { faces, edges, detect(x) -> pairs }, as nedoSolver takes it): the pairs belong to the
@@ -492,6 +507,15 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         if (boxed && !onDevice) throw new Error("nedoResident: pairBoxes needs devicePairs");
         if (encodeAhead && !direct) throw new Error("nedoResident: encodeAhead needs the direct dispatch (one pass a step)");
         if (clocked && !direct) throw new Error("nedoResident: hostClock needs the direct dispatch (one pass a step)");
+        if (chain && (!direct || tets)) throw new Error("nedoResident: chain needs a sheet on the direct dispatch");
+        let hBind = null, hGroups = null, pinRows = 0;
+        if (chain) {
+            const CP = chainPipes(), pc = packChain(model); pinRows = pc.pins;
+            B.cs = mk(pc.data.byteLength, S | D); gpu.queue.writeBuffer(B.cs, 0, pc.data);
+            B.hu = mk(64, BufferUsage.UNIFORM | D); B.cd = mk(4 * chainWords(n, pinRows, many), S | D);
+            hBind = gpu.createBindGroup({ layout: CP.bgl, entries: [B.hu, B.st, B.geo, B.tp, B.cs, B.cd].map((buffer, binding) => ({ binding, resource: { buffer } })) });
+            hGroups = [n, F, 1].map((c, i) => [CP.P[i], i === 2 ? 1 : Math.ceil(c / HWG)]);
+        }
         let ahead = null, buffersMade = 0, searchKernels = null;
         let dcap = 0, dBind = null, sBind = null, plan = null, force = false, near = null;
         const deviceBuffers = (cap_) => {
@@ -500,7 +524,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                 near = packSearch(sc.edges, n);
                 B.ed = mk(4 * near.data.length, S | D); gpu.queue.writeBuffer(B.ed, 0, near.data);
                 B.wk = mk(4 * wkWords(n, near.E), S | D | R); B.ps = mk(12 * n + (boxed ? 24 * boxCount(F, near.E) : 0), S); searchKernels = boxed ? DP.boxedPipes() : DP.S; B.du = mk(32, BufferUsage.UNIFORM | D); B.cu = mk(32, BufferUsage.UNIFORM | D);
-                B.bs = mk(4 * 15 * n, D | R); B.bi = mk(4 * (9 * n + 4), D | R);   // the step's start, for a step taken again
+                B.bs = mk(4 * 15 * n * many, D | R); B.bi = mk(4 * (9 * n + 4) * many, D | R);   // each step's start, for a step taken again
             } else { B.pr.destroy(); B.pg.destroy(); }
             dcap = cap_;
             B.pr = mk(4 * prWords(n, dcap), S | D | R); B.pg = mk(4 * 12 * dcap, S);
@@ -576,24 +600,28 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         };
         const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0, ahead: 0, host: null };
         // The direct step's commands. stamp: which pair of time stamps it writes (-1: none). Everything it depends on is in keyOf.
-        const keyOf = (total, rounds, forced, again, stamp) => [buffersMade, total, rounds, forced, again, stamp].join();
-        const record = (total, rounds, forced, again, stamp) => {
-            const enc = gpu.createCommandEncoder();
+        // slot (H190): the step's place among those sent together, where its start is kept and its answer goes; chained: its start is formed here, by the
+        // card, from where the step before it ended, and only the most pairs a search needed is cleared (the host clears it for a first step).
+        const keyOf = (total, rounds, forced, again, stamp, slot = 0, chained = false) => [buffersMade, total, rounds, forced, again, stamp, slot, chained].join();
+        const record = (total, rounds, forced, again, stamp, slot = 0, chained = false) => {
+            const enc = gpu.createCommandEncoder(), s1 = 4 * 15 * n, s2 = 4 * (9 * n + 4);
             if (onDevice) {
-                if (again) { enc.copyBufferToBuffer(B.bs, 0, B.st, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.bi, 0, B.inp, 0, 4 * (9 * n + 4)); }
-                else { enc.copyBufferToBuffer(B.st, 0, B.bs, 0, 4 * 15 * n); enc.copyBufferToBuffer(B.inp, 0, B.bi, 0, 4 * (9 * n + 4)); }
+                if (again) { enc.copyBufferToBuffer(B.bs, slot * s1, B.st, 0, s1); enc.copyBufferToBuffer(B.bi, slot * s2, B.inp, 0, s2); }
+                else { enc.copyBufferToBuffer(B.st, 0, B.bs, slot * s1, s1); enc.copyBufferToBuffer(B.inp, 0, B.bi, slot * s2, s2); }
+                if (chained) enc.clearBuffer(B.wk, 12, 4);
             }
             const pass = enc.beginComputePass(stamp >= 0 ? { timestampWrites: timestampWrites(qs, 2 * stamp, 2 * stamp + 1) } : undefined);
+            if (chained) { pass.setBindGroup(0, hBind); for (const [pipe, g] of hGroups) { pass.setPipeline(pipe); pass.dispatchWorkgroups(g); } }
             run(pass, "k_reset", 1); run(pass, "k_init", groups(n));
             if (onDevice && (forced || again)) searchPairs(pass, "d_force");
             for (let k = 0; k < total; k++) directPhase(pass, k, rounds);
             pass.end();
             if (stamp >= 0) enc.resolveQuerySet(qs, 2 * stamp, 2, B.ts, TS_STRIDE * stamp);
-            enc.copyBufferToBuffer(B.st, 0, B.read, 0, 4 * 3 * n);
-            if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * 3 * n, 4 * WK_HEAD);
+            enc.copyBufferToBuffer(B.st, 0, B.read, 4 * RW * slot, 4 * 3 * n);
+            if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * (RW * slot + 3 * n), 4 * WK_HEAD);
             return enc.finish();
         };
-        const nextStamp = () => (qs !== null && stampAt < stampN ? stampAt : -1), clock = clocked ? () => performance.now() : () => 0;
+        const nextStamp = (k = 0) => (qs !== null && stampAt + k < stampN ? stampAt + k : -1), clock = clocked ? () => performance.now() : () => 0;
 
         async function readBack(copies, floats) {
             const enc = gpu.createCommandEncoder();
@@ -619,6 +647,21 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             lastX = Float64Array.from(X); expected = null; loaded = true;
             if (onDevice) { force = true; pairs = null; return; }   // the pairs are the snapshot's: searched at the next step's start
             if (sc) { pairs = state.pairs || sc.detect(state.reference || X); if (!state.pairs) stats.detections++; }
+        }
+
+        // A step's displacements taken into the host's state, in float64.
+        function accept(state, ctx, d) {
+            const X = state.positions, positions = new Float64Array(3 * n), velocity = new Float64Array(3 * n);
+            for (let i = 0; i < 3 * n; i++) positions[i] = X[i] + d[i];
+            // pins placed exactly (nedoSolver's placePins): X + float32(target - X) can miss the target by an ulp
+            if (ctx.pinTargets) { let r = 0; for (let i = 0; i < n; i++) if (model.pinned[i]) { for (let q = 0; q < 3; q++) positions[3 * i + q] = ctx.pinTargets[3 * r + q]; r++; } }
+            for (let i = 0; i < 3 * n; i++) velocity[i] = (positions[i] - X[i]) / ctx.dt;
+            state.previousVelocity = state.velocity;
+            state.velocity = velocity;
+            state.positions = positions;
+            state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;   // null with devicePairs: readPairs()
+            lastX = Float64Array.from(X); expected = Float64Array.from(positions);
+            return positions;
         }
 
         return {
@@ -697,18 +740,70 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                     gpu.queue.writeBuffer(B.fl, 0, new Uint32Array([0])); gpu.queue.writeBuffer(B.fl, 12, new Uint32Array([0]));
                     from = flags[2];
                 }
-                const positions = new Float64Array(3 * n), velocity = new Float64Array(3 * n);
-                for (let i = 0; i < 3 * n; i++) positions[i] = X[i] + d[i];
-                // pins placed exactly (nedoSolver's placePins): X + float32(target - X) can miss the target by an ulp
-                if (ctx.pinTargets) { let r = 0; for (let i = 0; i < n; i++) if (model.pinned[i]) { for (let q = 0; q < 3; q++) positions[3 * i + q] = ctx.pinTargets[3 * r + q]; r++; } }
-                for (let i = 0; i < 3 * n; i++) velocity[i] = (positions[i] - X[i]) / ctx.dt;
-                state.previousVelocity = state.velocity;
-                state.velocity = velocity;
-                state.positions = positions;
-                state.reference = null; state.history = null; state.resident = true; if (sc) state.pairs = pairs;   // null with devicePairs: readPairs()
-                lastX = Float64Array.from(X); expected = Float64Array.from(positions);
+                const positions = accept(state, ctx, d);
                 if (clocked) { lap("post"); stats.host = host; }
                 return { positions };
+            },
+            // H190: several steps (at most opts.chain.steps) sent without waiting for any of them. ctxs: one a step, as step()'s, less the planes. Ends where so many calls of step() end, bit for bit. A search that finds more pairs than the buffers hold
+            // spoils its own step and those after it, never one before: the ones before are kept, the buffers grow as step() would grow them, and the rest are
+            // sent again from the spoiled step's own start. Returns every step's { positions, velocity }.
+            async steps(state, ctxs, { iterations }) {
+                const K = ctxs.length, first = ctxs[0];
+                if (!chain || K < 1 || K > many) throw new Error("nedoResident: steps needs opts.chain with room for " + K);
+                if (ctxs.some((c) => c.dt !== first.dt || c.gravity !== first.gravity || (pinRows && !c.pinTargets))) throw new Error("nedoResident: steps sent together share dt and gravity, and each names its pins");
+                if (!loaded) load(state);
+                const host = { pack: 0, encode: 0, submit: 0, ahead: 0, wait: 0, post: 0 }; let at = clock();
+                const lap = (k) => { const t = clock(); host[k] += t - at; at = t; };
+                const rounds = first.gravity * first.dt * first.dt !== 0 ? cfg.prepareRefreshes : 1, total = rounds + iterations, taken = [], none = new Float64Array(0);
+                gpu.queue.writeBuffer(B.hu, 0, chainUniforms(model, pinRows, first.dt, chain.planes));
+                for (let done = 0, again = false; done < K;) {
+                    const X = state.positions, v = state.velocity, ctx = { ...ctxs[done], planes: chain.planes ? chain.planesAt(X) : null };
+                    if (expected && expected.some((q, i) => q !== X[i])) throw new Error("nedoResident: the state moved outside this sim since its last step; load() it again");
+                    gpu.queue.writeBuffer(B.su, 0, uniformsOf(model, ctx, cfg, grad));
+                    gpu.queue.writeBuffer(B.geo, 0, packStep(model, X, v, state.previousVelocity || Float64Array.from(v), ctx));
+                    gpu.queue.writeBuffer(B.cd, 0, packStart(X, ctxs.slice(done).map((c) => (pinRows ? c.pinTargets : none)), pinRows));
+                    if (onDevice) {
+                        gpu.queue.writeBuffer(B.cu, 0, contactUniforms(dcap, grad === "exact", pairConstants(ctx.dt, { friction: model.material.clothFriction ?? model.material.friction }), cfg.gamma));
+                        gpu.queue.writeBuffer(B.wk, 0, new Uint32Array([force || again ? 1 : 0, 0])); gpu.queue.writeBuffer(B.wk, 12, new Uint32Array([0]));
+                    }
+                    lap("pack");
+                    const args = (k, forced, retaken) => [total, rounds, forced && k === done, retaken && k === done, nextStamp(k - done), k, k !== done], ready = ahead; ahead = null;
+                    const batch = [];
+                    for (let k = done; k < K; k++) {
+                        const a = args(k, force, again), key = keyOf(...a), kept = ready && ready.batch && ready.batch[k] && ready.batch[k].key === key ? ready.batch[k].commands : null;
+                        if (kept) stats.ahead++;
+                        const commands = kept || record(...a); lap("encode");
+                        if (chain.together) batch.push(commands); else { gpu.queue.submit([commands]); stats.submissions++; lap("submit"); }
+                    }
+                    if (chain.together) { gpu.queue.submit(batch); stats.submissions++; lap("submit"); }
+                    if (qs !== null) stats.stamped = stampAt = Math.min(stampN, stampAt + K - done);
+                    const mapped = B.read.mapAsync(MapMode.READ);
+                    if (encodeAhead) {
+                        const next = []; for (let k = 0; k < K; k++) { const a = [total, rounds, false, false, nextStamp(k), k, k !== 0]; next.push({ key: keyOf(...a), commands: record(...a) }); }
+                        ahead = { key: null, batch: next }; lap("ahead");
+                    }
+                    await mapped;
+                    lap("wait");
+                    const raw = B.read.getMappedRange(0, size4(4 * RW * K)).slice(0);
+                    B.read.unmap(); force = false; again = false;
+                    for (; done < K && !again; done += again ? 0 : 1) {
+                        const w = new Uint32Array(raw, 4 * (RW * done + 3 * n), WK_HEAD);
+                        if (onDevice) {
+                            stats.pairs = w[2]; stats.searches = w[4];
+                            if (w[3] > dcap) { deviceBuffers(2 * w[3]); gpu.queue.writeBuffer(B.wk, 16, new Uint32Array([w[4]])); stats.retakes++; again = true; continue; }
+                        }
+                        const positions = accept(state, ctxs[done], new Float32Array(raw, 4 * RW * done, 3 * n)); taken.push({ positions, velocity: state.velocity });
+                    }
+                    lap("post");
+                }
+                if (clocked) stats.host = host;
+                return { taken };
+            },
+            // The block the last step sent started from, as the card holds it: packStep's 27 n + 9 F float32, their bits.
+            async readStart() {
+                const words = 27 * n + 9 * F, buf = mk(4 * words, D | BufferUsage.MAP_READ), enc = gpu.createCommandEncoder();
+                enc.copyBufferToBuffer(B.geo, 0, buf, 0, 4 * words); gpu.queue.submit([enc.finish()]);
+                await buf.mapAsync(MapMode.READ); const data = new Uint32Array(buf.getMappedRange().slice(0, 4 * words)); buf.unmap(); buf.destroy(); return data;
             },
             // Reads the snapshot and the history back into the state, so nedoSolver.step can carry on from it.
             async sync(state) {

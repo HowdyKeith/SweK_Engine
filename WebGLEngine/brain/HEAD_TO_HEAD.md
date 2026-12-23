@@ -9047,3 +9047,27 @@ The lab's "Rigid bodies" scene gets both worlds whatever the verdict: the contac
 **Predictions:** checks pass (93%) yes; LETS NOTHING THROUGH (60%) yes; HOLDS THE HINGES (50%) yes; KEEPS MOMENTUM (40%) no; AHEAD ON KNOCK (45%) no; ON PILE (65%) yes.
 
 **In the lab:** "Rigid bodies" gets both scenes, "thrown together" and "chain in a pile", and its text no longer says that the loose boxes pass through each other.
+
+## Round H190, REGISTERED 2026-12-23 -- several cloth steps sent without waiting for any of them
+
+**Why.** H186 left 30-39% of the device step's wall to submission and the round trip. Its record says where: on the GTX 1080 writing and submitting a step's commands takes the host 1.2 to 4.9 ms and the card's own pass 0.9 to 4.7 ms, one after the other, so the card works 48-61% of the time. The host has to wait because it forms each step's start itself, in float64, from the last step's answer.
+
+**What is new.**
+- **The card forms the next start** (`physics/learned/nedoResidentChain.mjs`): the position, velocity, pin offsets, planes and each face's deformation, in the host's own float64 arithmetic. WebGPU has no float64, so `gfx/float64Wgsl.mjs` does it on the bits, in 32-bit integers, which a shader compiler may not reorder. The host still reads every step back and keeps its own float64 state; the two must agree to the last bit.
+- **`steps()`** in `nedoResident.mjs`: up to five steps sent at once or one after another, read back together. **Contact pairs that outgrow their buffer partway through** spoil that step and the ones after it, never one before: the ones before are kept, the buffer grows as it would have, and the rest are sent again from the spoiled step's own start.
+- Seen before registering, on the emulated GPU (no timing means anything there): 166,400 operand rows through each operation with no bit wrong; ten steps on each of the four sheets, and eight on a folded sheet with 6,000 to 15,000 pairs and buffers too small at the first step, a later one and twice, all ending where one step at a time does, bit for bit.
+
+**What runs.** Greener's GTX 1080, the lab's step (tiled network, edge form "cross", self-contact with the boxed search, commands written ahead). Seven cells: HANG 5, HANG 10, TWIST 5, TWIST 20, DRAPE 5, DRAPE 10, FOLD 5 (the sheet and its iterations; the lab's own are HANG 10, TWIST 20, DRAPE 10, FOLD 5). 300 steps from rest in 60 batches of five, the arms a batch each in turn, the first rotating: **ONE** five calls of `step()`, as the lab does now; **EACH** five steps, each submitted as soon as it is written; **TOGETHER** five steps in one submission. A step's time is its batch's wall clock over five, from the call to the last step's state on the host.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Hardware adapter. (2) Every arm took its 300 steps, finite, on its pins, every pass stamped. (3) EACH and TOGETHER end every step where ONE does, positions and velocities bit for bit, and the last start the card formed is `packStep`'s word for word. (4) Pairs in at least 10 steps of DRAPE 10 and FOLD 5, and in none of HANG and TWIST. (5) At least 95% of every arm's steps used commands written ahead.
+
+**Parts.** Medians over the 60 batches.
+- **NOT WAITING IS WORTH IT:** EACH takes at most 0.8 x ONE's time in five cells of seven.
+- **NOT WAITING NEVER COSTS:** at most 1.02 x ONE's in every cell.
+- **ONE SUBMISSION IS WORSE:** TOGETHER takes at least 1.05 x EACH's time in five cells of seven (its card waits until all five are submitted).
+- **THE CARD IS KEPT BUSY:** in EACH the card's own passes fill at least 0.8 of the batch's wall in five cells of seven.
+- **REAL TIME AT FIVE ITERATIONS:** EACH takes at most 16.7 ms a batch, a sixtieth of a second of cloth in a sixtieth of a second, on all four sheets at 5 iterations.
+- **REAL TIME AT THE LAB'S ITERATIONS:** the same at HANG 10, TWIST 20, DRAPE 10 and FOLD 5.
+If the checks pass and NOT WAITING NEVER COSTS reads YES, the lab can take five steps a frame this way; one a frame, as now, stays the default unless REAL TIME AT THE LAB'S ITERATIONS reads YES.
+
+**Predictions.** Checks pass 85%. NOT WAITING IS WORTH IT 65%. NOT WAITING NEVER COSTS 90%. ONE SUBMISSION IS WORSE 80%. THE CARD IS KEPT BUSY 40%. REAL TIME AT FIVE ITERATIONS 85%. REAL TIME AT THE LAB'S ITERATIONS 7%.
