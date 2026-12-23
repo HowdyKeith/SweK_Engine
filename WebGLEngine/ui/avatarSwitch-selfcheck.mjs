@@ -63,9 +63,10 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     // is pinned as a sequence rather than as an endpoint.
     // v4825 -- "orb" right after "blob", as asked: thirteen.
     // 2026-12-21 -- "ultron" (the OpenUltron neural orb) right after "orb", the two orbs together: fourteen.
-    const ORDER = "svg,rigged,stickwoman,robotexpressive2,blob,orb,ultron,thead,krbn,ascii,heerich,stage3d,gauges3000,blobgpu";
-    ok("!! fourteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, Blobulator, presence orb, Ultron orb, talking head, Krbn pencil, ASCII, Heerich voxels, Full stage, Gauges 3000, WebGPU Blobulator",
-       MODES.length === 14 && MODES.map((m) => m.id).join(",") === ORDER,
+    // 2026-12-23 -- "fly" (Round Q, docs/fly-avatar.md) right after "heerich", among the other non-WebGL surfaces: fifteen.
+    const ORDER = "svg,rigged,stickwoman,robotexpressive2,blob,orb,ultron,thead,krbn,ascii,heerich,fly,stage3d,gauges3000,blobgpu";
+    ok("!! fifteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, Blobulator, presence orb, Ultron orb, talking head, Krbn pencil, ASCII, Heerich voxels, Fly, Full stage, Gauges 3000, WebGPU Blobulator",
+       MODES.length === 15 && MODES.map((m) => m.id).join(",") === ORDER,
        MODES.map((m) => m.id).join(" -> ") + " — the download-cost modes still sit after the cheap avatar " +
        "slots, so a stray click lands on something cheap rather than starting a 12 MB download");
     // *** THE CHAIN IS DERIVED FROM MODES RATHER THAN RETYPED, AND THAT IS NOT CIRCULAR. *** nextMode walks
@@ -237,7 +238,7 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     // with WebGPU absent the GPU blob is skipped too, and the walk still closes
     Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true, writable: true });
     const host2 = mk("span"), sw2 = mountAvatarSwitch({ host: host2, makeSvg: () => ({ el: mk("span") }), probe: async () => true, store: { getItem: () => null, setItem: () => {} } });
-    const seen2 = []; for (let i = 0; i < MODES.length - 1; i++) seen2.push(await sw2.next());   // twelve modes can be shown without WebGPU
+    const seen2 = []; for (let i = 0; i < MODES.length - 1; i++) seen2.push(await sw2.next());   // fourteen modes can be shown without WebGPU
     const gpuNote = host2.children.find((c) => typeof c.textContent === "string" && /no WebGPU/.test(c.textContent));
     ok("  without WebGPU the walk skips the GPU blob, SAYS so (blobgpu (no WebGPU)) and still closes on the SVG robot", !seen2.includes("blobgpu") && seen2[seen2.length - 2] === "gauges3000" && seen2[seen2.length - 1] === "svg" && !!gpuNote && /blobgpu \(no WebGPU\)/.test(gpuNote.textContent), seen2.join(" > ") + (gpuNote ? "  [" + gpuNote.textContent + "]" : ""));
     // nothing at all can be shown but the SVG: the walk ends there instead of looping

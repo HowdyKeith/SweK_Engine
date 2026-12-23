@@ -113,6 +113,14 @@ export const MODES = [
     { id: "heerich", label: "🧊", title: "Heerich voxel avatar — the loaded GLB voxelized and drawn as colored voxel-art SVG (rebuilds every ~0.7s)", kind: "frame",
       src: "/heerich-avatar.html?glb=RobotExpressive&embed=1", heavy: "rebuilds the voxel CSG and re-renders to SVG every ~0.7s",
       needs: "/GPU_Assets/RobotExpressive.glb" },
+    // 2026-12-23 -- Round Q (docs/fly-avatar.md): a fruit fly built from rules (render/flyBody.mjs) and painted by a software
+    // ray-caster (render/flyPaint.mjs), so it needs no GPU, no mesh and no download, and costs a few milliseconds a frame
+    // while it moves and next to nothing at rest. What moves it is ui/flyAvatarDrive.mjs, from this file's own relay
+    // (swek:move error -> a takeoff, swek:talking -> the courtship song). After a long idleness it acts out what four
+    // hand-written flies did in the escape environment, and the page says "replay". Placed after heerich, among its own
+    // kind (a non-WebGL surface) and before the stage, and so it carries no `heavy`, no `needs` and no `needsWebGPU`.
+    { id: "fly", label: "\ud83e\udeb0", title: "Fly -- a fruit fly made of rules, painted in software: takes off on an error, sings while talking, grooms when idle, and replays what hand-written flies did in the escape environment", kind: "frame",
+      src: "/fly-avatar.html?embed=1" },
     // v4033 -- Keith: "the last avatar choice, can we swap out the gauges and avatar scene, and swap in the
     // WebGPU gauges and avatar we already made? I think that is called Avatar3000." The page is gauges3000.html
     // ("Gauges 3000" in its own demo:title -- close enough a name that the swap is unambiguous): a WebGPU

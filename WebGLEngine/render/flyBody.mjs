@@ -181,9 +181,7 @@ export function mirrorPose(p) {
 
 // ---- small vector helpers ----
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a) => { const n = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
 const rotZ = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]; };
@@ -230,8 +228,7 @@ export function primitivesOf(p) {
         const ghosts = p.wingStroke > 0.01 ? [[-p.wingStroke, 0.16], [0, 0.26], [p.wingStroke, 0.16]] : [[0, 0.42]];
         for (const [de, alpha] of ghosts) {
             const th = elev + de, dir = norm([-Math.cos(sweep) * Math.cos(th), sd * Math.sin(sweep) * Math.cos(th), Math.sin(th)]);
-            let b = mul(norm(cross([0, 0, 1], dir)), sd);
-            if (Math.hypot(b[0], b[1], b[2]) < 1e-9) b = [0, sd, 0];
+            const side = cross([0, 0, 1], dir), b = Math.hypot(side[0], side[1], side[2]) < 1e-9 ? [0, sd, 0] : mul(norm(side), sd);   // a wing held straight up has its chord along the side axis
             const sp = sd * pitch, b2 = add(mul(b, Math.cos(sp)), mul(cross(dir, b), Math.sin(sp)));   // sd * pitch: the same number on both sides is a mirror image
             out.push({ kind: "plate", part: `wing:${s}`, c: place(add(pivot, mul(dir, 1.15))), u: B(mul(dir, 1.15)), v: B(mul(b2, 0.42)), n: B(norm(cross(dir, b2))), color: WING, alpha });
         }
