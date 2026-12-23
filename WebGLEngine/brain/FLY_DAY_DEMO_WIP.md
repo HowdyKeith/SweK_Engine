@@ -4107,3 +4107,161 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
 **The note's gates are now 13:** the twelve, and `flyPlume-selfcheck.mjs`, which reads section 19.
 
 **Still needed: the plume file.** Nothing has been run on it, and nothing about it has been seen.
+
+## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
+
+**Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
+
+**Why it comes before 11b.**
+- Section 19 put hearing after 11b. But 11a's registered run is waiting for the plume file, and 11b can only be registered after 11a's read.
+- Asked whether to start registering stage 12 now or to plan stages 13 and 14 first, Keith said "start hearing in 1 hour".
+- Section 20 stays 11b's, as 19 says, so this is section 21.
+
+**Where things stand.**
+- The model fly has no ears. The engine's "hear" option is a way of reading the GPU back sooner (FLY_ENGINE_VIEW_WIP section 28), not hearing.
+- The chase act (section 11) has a second fly, the passer. It makes no sound.
+- The Giant Fiber (DNp01) is the day's escape neuron, and every input it has in the day is visual.
+
+**The split, as with stage 11.**
+- **12a (this section):** the ear's first synapse, fetched from the male CNS and read in node. Is the male fly's ear wired the way Kim et al. 2020 found in a female brain?
+- **12b:** the song in the day. The passer sings, the ear hears it, and the page plays it.
+  - It needs 12a's circuit, so it is registered after 12a's read, as section 22, before any of its code.
+  - It will also take up whether the ear can steer the chase toward the singer, as walking flies turn toward a song (Batchelor and Wilson 2019).
+
+**The paper this rests on.** Kim et al. 2020 (J Comp Neurol 528:2068–2098; PMC7676477) traced the first auditory synapse on the right side of one female brain: 45 JO-A and 45 JO-B neurons of Johnston's organ (about half of each subgroup), 5 AMMC-B1 neurons and the Giant Fiber (GF).
+- **The song relay:** the low-frequency JO-B neurons gave the AMMC-B1 neurons 587 synapses, from 21 of the 45. JO-A gave them 3, from 2.
+- **The escape pathway:** the high-frequency JO-A neurons gave the GF 690 synapses, from 14 of the 45. JO-B gave it 251, from 24.
+- These are Table 9's totals, read in the page's text by a fetching agent. The cell counts are that agent's count of the table's rows (21.1).
+
+**The question.**
+- Does the male CNS show the same split? It is a second animal, of the other sex, with both sides typed.
+- Does each half of the song relay hear only its own side's ear? Recordings found that for the AMMC (Patella and Wilson 2018, as Batchelor and Wilson cite it).
+- **Why it matters for the day:** if the male's ear feeds the GF as the female's does, a singing passer reaches the escape neuron. 12b must weigh that before the passer sings.
+
+### 21.1 What was read and seen before this registration (said first)
+
+- **Read through fetching agents** (pmc.ncbi.nlm.nih.gov only; the quotes are as the agents gave them):
+  - **Batchelor and Wilson 2019** (J Exp Biol 222:jeb191213; PMC6381992), the whole text in two passes.
+    - Tethered flies walked on a ball. A speaker 22 cm away played "10 pips at 225 Hz, with an inter-pip interval of 34 ms", at 1.25 mm/s peak particle velocity.
+    - "sounds in the front hemifield elicited positive phonotaxis, whereas sounds in the back hemifield elicited negative phonotaxis." At 0°, 90° and 180° the turning was not consistent.
+    - "When a sound is in the front hemifield, it is the contralateral antenna that vibrates more."
+    - With one antenna's distal joint glued, "every fly steered away from the intact antenna". Their abstract: "the fly steers away from the antenna with the larger vibration amplitude".
+    - "phonotaxis was similar in males and females."
+    - "the AMMC is unresponsive to vibration of the contralateral antenna" (citing Patella and Wilson 2018); the wedge is "driven by both ipsilateral and contralateral antennae".
+    - "Data and analysis routines are available upon request."
+  - **Kim et al. 2020** (PMC7676477), the author manuscript: word for word up to Methods 2.7, and Table 9; the rest only as the fetching tool's summary.
+    - "We reconstructed neurons located on the right side of the brain." "We traced 45 JO-A and 45 JO-B neurons." "We traced 5 AMMC-B1 neurons." The GF was one neuron, traced by others.
+    - The abstract: "low-frequency tuned Johnston's organ (JO)-B neurons and high-frequency tuned JO-A neurons".
+    - Table 9's totals: JO-A onto the GF 690, JO-B onto the GF 251, JO-A onto AMMC-B1 3, and JO-B onto AMMC-B1 587 (140, 119, 107, 84 and 137 onto the five).
+    - "We did not attempt to identify electrical synapses (gap junctions)".
+    - From the summary only, not checked word for word: "no synapses between JO-A and JO-B neurons were observed"; "the AMMC-B1 and GF neurons had no synaptic output to JO neurons"; "8.6% of type-1 JO-A neuron output synapses were connected to the GF neuron"; and the data are "available from the corresponding author upon request".
+    - A second agent could not open the PDF (it got a placeholder page). It read Table 9 again in the HTML and found the same four totals.
+  - **Zhou et al. 2015** (eLife 4:e08477; PMC4575990), word for word up to Figure 5's legends; the rest only as a summary.
+    - "the aPN1-vPN1-pC1 pathway as a labeled line for the processing and transformation of courtship song in males".
+    - "vPN1 neurons likely target dsx+ pC1 neurons directly." In their response to review: "our data do not prove that aPN1-vPN1-pC1 neurons are mono-synaptically connected".
+    - Males' chaining was highest at a 35 ms inter-pulse interval.
+  - **Yamada et al. 2018** (J Neurosci 38:4329; PMC6596007), from Kim's lab: one sentence of the Introduction, "second-order AMMC-B1 (also known as aPN1) neurons".
+  - Web searches' summaries of these papers.
+- **The release's annotation table.** `body-annotations-male-cns-v1.0-minconf-0.5.feather` was fetched from the bucket into scratch, and its sha256 is PROVENANCE.md's. I read its column names, and the types whose names or synonyms match the ear's, with counts by side. Nothing else.
+  - **JO-A:** JO-A1 8, JO-A2 13, JO-A3 2, JO-A4 3 and JO-A-unclear 24. That is 50 cells, 18 with a left root and 32 with a right.
+  - **JO-B:** JO-B1_a 17, JO-B1_b 12, JO-B1_c 10, JO-B2 9, JO-B3 12, JO-B4_a 3, JO-B4_b 12 and JO-B-unclear 13. That is 88 cells, 59 left and 29 right.
+  - **All JO bodies** (subgroups A to F, mz and unclear): 348 left and 324 right, every one "RT Hard to trace". None has a soma side, and all enter by the antennal nerve.
+  - **The song relay:** no type is named AMMC-B1. The synonyms give "Vaughan 2014: aPN1" to four types: CB1078 (3 left, 3 right), CB1542 (1 right), SAD051_a (3 left, 1 right) and SAD051_b (3 left, 3 right). That is 17 cells, 9 left and 8 right.
+  - **The GF:** DNp01, one on each side. **DNa02:** one on each side.
+  - **Also named:** AMMC-A1 (3 and 3); vPN1, as "Zhou 2015: vPN1": AVLP761m, AVLP762m and AVLP763m; the pC1 types (pC1_10a onward); pC2l and pC2m types; aLN(al) (CB2380); and AMMC001 to AMMC038.
+- **`vendor/male-cns/giant-fiber-input-signs.json`** already holds every typed input of the two GFs, made from the same three tables (its sha256s are PROVENANCE.md's). So any JO lines in it are data this stage tests.
+  - I read only its layout: its keys, its tables' names and sha256, its two GFs (10001 on the right, 10010 on the left), and the fields of an entry that is not a JO's. That entry was LC4's: 6362 synapses onto the two, from 126 cells.
+  - Nothing else in it was read. Earlier sessions made it, and what they saw of its JO inputs is not in my context.
+- **Not opened:** the weights table and the neurotransmitter table.
+- **No stage-12 code exists.**
+
+### 21.2 Fixed choices
+
+**The fetch** (new, and recorded in PROVENANCE.md as the earlier ones were):
+- **The tables:** from the release bucket, the files and sha256 that PROVENANCE.md records, the ones stage 7 used:
+  - the annotations (2177e246…);
+  - the significant-only weights (`connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`, 5c536423…);
+  - the neurotransmitters (`body-neurotransmitters-male-cns-v1.0.feather`, 95c92892…).
+- **The cells,** with every connection among them:
+  - **JO:** every body whose type begins "JO-". JO-A is the types beginning "JO-A", and JO-B those beginning "JO-B" (21.1's thirteen types);
+  - **the song relay:** CB1078, CB1542, SAD051_a and SAD051_b. They are the release's aPN1, standing in for Kim's AMMC-B1 on Yamada et al.'s "also known as";
+  - **the GF:** DNp01;
+  - **for the predicted and reported lines:** AMMC-A1; vPN1 (AVLP761m, AVLP762m and AVLP763m); every type beginning "pC1_"; and DNa02, the chase's steering neuron.
+- **The tool:** a new `tools/maleCnsEarExtract.py`, after `tools/maleCnsFlatExtract.py`. It also takes types by prefix, and it keeps each body's rootSide and predicted transmitter.
+- **The output:** `vendor/male-cns/ear-circuit.json`. The fetch runs twice, and the two must give the same bytes but for `fetchedAt`.
+- **When:** after the stage-12a code is built and gated on made-up tables. It is committed unread, and nothing reads it before the reader.
+
+**The sides.** A JO body's side is its rootSide, and any other cell's is its somaSide. A cell with neither, or with "M", counts in the pooled rows and is left out of the side rows.
+
+**The counts.**
+- Synapses are the weights table's weights, summed over a group's cells. The GF is both DNp01s and the song relay is all 17 cells, unless a row names a side.
+- **Per cell** means a group's synapses divided by its number of typed cells: 50 for JO-A and 88 for JO-B (21.1), counting every cell whether or not it makes the synapse. Kim's per-cell numbers divide by the 45 traced in each subgroup.
+
+### 21.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' sha256 against PROVENANCE.md's. The fetch run twice. Every named type has a cell, and JO-A, JO-B and the song relay have 50, 88 and 17 (21.1). For each JO type, its synapses onto each DNp01 against `giant-fiber-input-signs.json`'s `perGiantFiber`, where a type absent there must give none; the two DNp01s are that file's | All hold, or nothing is weighed |
+| **RELAY** | Per cell, JO-B's synapses onto the song relay against JO-A's | JO-B's ≥ 10 × JO-A's, and above 0 (Kim: 13.04 against 0.067, 196 to 1) |
+| **ESCAPE** | Per cell, JO-A's synapses onto the GF against JO-B's | JO-A's ≥ 1.5 × JO-B's, and above 0 (Kim: 15.33 against 5.58, 2.75 to 1) |
+| **B-SPLIT** | JO-B's synapses onto the song relay against onto the GF | The relay's ≥ the GF's, and above 0 (Kim: 587 against 251) |
+| **IPSI** | On each side, the share of the song relay's synapses from JO-A and JO-B that come from its own side's JO | ≥ 95% on both sides; a side with none misses |
+| A-SPLIT | JO-A's synapses onto the GF against onto the song relay | Predicted: the GF's ≥ 10 × the relay's (Kim: 690 against 3) |
+| NO-FEEDBACK | Synapses from the song relay and the GF onto JO-A and JO-B | Predicted: at most 5 in all (Kim: none) |
+| NO-AB | Synapses between JO-A and JO-B, either way | Predicted: at most 5 in all (Kim: none) |
+| GF-IPSI | Each GF's share of its synapses from JO-A and JO-B that come from its own side | Predicted: ≥ 95% for both |
+| A1 | AMMC-A1's share of its synapses from JO-A and JO-B that come from JO-A | Predicted: ≥ 50%, with the input above 0 |
+| ZHOU | The song relay onto vPN1, and vPN1 onto the pC1 types, both pooled | Predicted: at least 10 synapses each |
+| reported | each row's numbers on each side; Kim's own form of RELAY and ESCAPE, each target's input shares (Kim: 99.5% and 73.3%); how many cells make each connection; the other JO subgroups onto the song relay and the GF; anything onto DNa02 from these cells; each type's predicted transmitter | - |
+
+**The verdict:**
+- **SUPPORTED** (the male's ear makes the female's split): FETCH holds, and RELAY, ESCAPE, B-SPLIT and IPSI all hold.
+- **NOT SUPPORTED:** FETCH holds, and any of the four misses.
+- If FETCH misses, nothing is weighed.
+- The predicted rows are scored, but the verdict does not use them.
+
+**What each miss would say:**
+- **RELAY:** the release's aPN1 does not take its ear input from JO-B as Kim's AMMC-B1 did. Either the male differs, or aPN1 is not AMMC-B1 cell for cell: the stand-in rests on one sentence.
+- **ESCAPE:** a typed cell at a time, the male's JO-A does not favour the GF over JO-B by even half of Kim's margin. It is another animal and sex, and the release types JO-A and JO-B unevenly from side to side.
+- **B-SPLIT:** the male's JO-B gives the GF at least as many synapses as the song relay. A song would reach the escape neuron about as strongly as the relay.
+- **IPSI:** the song relay takes JO input from both ears directly, unlike the recordings of the AMMC.
+
+### 21.4 Forecasts (written now, before any stage-12 code and before the fetch)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 92% | The route reproduced Neuprint circuits exactly before. New here: types by prefix, the rootSide, and the cross-check against a file made from the same tables |
+| RELAY | 80% | Kim's margin is about 200 to 1 a cell. The risk is the stand-in |
+| ESCAPE | 60% | Kim's margin is 2.75 to 1, and the bar is 1.5. The release types JO-A and JO-B unevenly (18 and 59 on the left, 32 and 29 on the right) |
+| B-SPLIT | 75% | Kim's 2.3 to 1 came from 5 AMMC-B1 cells; the male's relay has 17 over both sides |
+| IPSI | 80% | As I understand them (not read here), JO axons end in their own side's AMMC. A relay cell whose soma lies across from its dendrites would count against it |
+| A-SPLIT | 70% | Kim's 230 to 1, and the stand-in again |
+| NO-FEEDBACK | 85% | Kim saw none, by the summary |
+| NO-AB | 75% | Kim saw none, by the summary. But JO axons have postsynaptic sites, and the male's types may mix |
+| GF-IPSI | 85% | An inference: the GF's dendrites lie on its own soma's side |
+| A1 | 60% | An inference from the name: zone A of the AMMC is where JO-A ends |
+| ZHOU | 45% | Zhou's authors: "our data do not prove that aPN1-vPN1-pC1 neurons are mono-synaptically connected" |
+| SUPPORTED | 37% | 0.80 × 0.60 × 0.90 × 0.85: B-SPLIT given RELAY, and IPSI given the rest |
+
+### 21.5 The build (after this commit), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsEarExtract.py`: the fetch's tool (21.2). It downloads nothing: the tables are fetched by hand and checked by sha256, as before;
+  - `brain/flyEar.mjs`: the constants (`EAR`: the types, Kim's numbers, the bounds), the groups and sides, the counts, the rows, the verdict and the Brier score;
+  - `tools/flyDayStage12aAgg.mjs <circuit> <record>`: the reader, committed before the fetch;
+  - `tools/ship/flyEar-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's;
+  - `tools/flyEarSweep.mjs`: its mutation sweep.
+- **Then the fetch:** the three tables into scratch, checked by sha256, and the tool run twice. The circuit, its record `brain/flyDay-stage12a.fetch.json` and its PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`, once, reported as 21.8.
+- **Estimated cost:** about 0.56 GB from the bucket; a few minutes an extract (the weights are 25 million rows); the sweep under an hour.
+
+### 21.6 NOT CHECKED (planned)
+
+- whether the release's aPN1 types are Kim's AMMC-B1 cell for cell: the stand-in rests on Yamada et al.'s one sentence;
+- the JO cells the release types "unclear" (102), and the other subgroups (C to F, and mz): only reported;
+- electrical synapses. The EM shows chemical synapses only, and Kim et al. cite Pézier et al. 2014 for mixed synapses from JO-A onto the GF;
+- what the ear hears: JO-A's and JO-B's tuning, and any sound. 12a plays none;
+- whether the significant-only table drops weak synapses that Kim counted;
+- Kim's numbers beyond Table 9 as the agents read it, and FlyWire's numbers from the same female brain;
+- where the two ears meet (the wedge, by Batchelor and Wilson), and the ear's reach to the steering neurons: 12b;
+- the song in the day, the page, and turning toward the singer: 12b.
