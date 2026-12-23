@@ -1,0 +1,8 @@
+{
+ "id": "gate-flyavatar-ea7c8901-tqiii6",
+ "n": 1,
+ "peer": "Greener",
+ "exit": -1,
+ "note": "this peer has no engine checkout (a git clone): give --engine-dir, and --engine-url to clone it",
+ "at": "2026-12-23T20:01:02.440Z"
+}
