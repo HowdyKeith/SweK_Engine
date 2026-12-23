@@ -924,6 +924,7 @@ export const RECORDED = Object.freeze({
         "tools/flyDayStage7Agg.mjs",
         "tools/flyDayStage9Agg.mjs",
         "tools/flyDayStealthSweep.mjs",
+        "tools/flyDaySongSweep.mjs",   // 2026-12-23, later: ARRIVED with stage 12b, the same kind as the line below
         "tools/flyDaySweep.mjs",
         "tools/flyDayWholeSweep.mjs",
         "tools/flyEarSweep.mjs",

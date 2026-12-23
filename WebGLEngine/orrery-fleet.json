@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "f4e9bc78616910a5764f6d0aab1705a63d6f0411",
+ "head": "e58297b54415c5e58b1743599d04f40ee6d19a36",
  "bodies": {
   "abyssal-garden": [
    {
@@ -628,8 +628,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    }
   ],
   "hyparquet-compressors": [
@@ -740,8 +740,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    }
   ],
   "male-cns": [
@@ -1297,8 +1297,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1936,8 +1936,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2505,8 +2505,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2586,8 +2586,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 69380,
-    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+    "bytes": 69497,
+    "sha": "e58297b54415c5e58b1743599d04f40ee6d19a36"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",
