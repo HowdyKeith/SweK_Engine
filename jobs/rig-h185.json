@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h185",
+ "kind": "rounds",
+ "rounds": [
+  "185"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T15:16:01Z",
+ "commit": "b85f5bf4310449aa00a40c21e6e3a56504edea65",
+ "by": "Greener",
+ "note": "H185: does the card slow its clock in the gaps between steps? Old and new tree in one session. Close other GPU programs. About 20 minutes.",
+ "sig": "1a81fafe213bdceff596e89993019f0daf2dc91726c11e1b5d0cdca0c45d82bb"
+}
