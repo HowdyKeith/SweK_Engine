@@ -439,6 +439,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetsBehind.mjs",   // 2026-12-23 -- the bomber line's jets-from-behind round command (docs/BOMBER-JETS-BEHIND.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the bomber line's page-fights round command (docs/BOMBER-PAGE-FIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the bomber line's jets-head-on round command (docs/BOMBER-JET-HEADON-GUNS.md), the same class: run as its registration names, its exports for its own gate
     ]),
@@ -928,6 +929,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberJetsBehind.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
     ]),
